@@ -67,16 +67,21 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                     <ThemeChanger compact />
                 </div>
                 <div className={styles.welcomeContent}>
-                    <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt=""
-                        className="mx-auto h-auto w-24 sm:w-32" />
-                    <h1 ref={heading} tabIndex={-1} className="mt-5 text-3xl font-bold tracking-tight focus:outline-none sm:text-4xl">아침 종목 메일</h1>
-                    <div className="mt-3 space-y-3 leading-relaxed text-[var(--muted)] sm:text-lg">
-                        <p>한국 시간 오전 9시, 운영팀이 고른 국내외 종목의 조회 가격과 전략별 목표가 도달 여부를 무료 메일로 받아보세요.</p>
-                        <p>관심 시장과 투자 조건을 고르면 최근 스캔에서 조건에 맞는 종목도 미리 볼 수 있어요.</p>
+                    <div className={styles.welcomeIllustration}>
+                        <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
                     </div>
-                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                        시작하기
-                    </button>
+                    <div className={styles.welcomeCopy}>
+                        <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 오전 9시 (한국 시간)</p>
+                        <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
+                        <p className={styles.welcomeSummary}>
+                            운영팀이 고른 국내외 종목을 살펴보세요.<br />
+                            전략별 목표가 도달 여부도 알려드려요.
+                        </p>
+                        <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
+                            예시 메일 보기
+                        </button>
+                        <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
+                    </div>
                 </div>
             </div>
         );
