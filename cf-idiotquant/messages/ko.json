@@ -1,6 +1,6 @@
 {
   "nav": {
-    "today": "오늘",
+    "mailing": "메일링",
     "discover": "발굴",
     "analyze": "분석",
     "discoverStocks": "종목 발굴",
@@ -219,7 +219,7 @@
     "signedIn": "로그인",
     "guest": "비로그인",
     "removeDate": "{date} 날짜 제거",
-    "empty": "상단 검색에서 비교할 종목을 추가하세요.",
+    "empty": "사용자 메뉴의 검색에서 비교할 종목을 추가하세요.",
     "emptyHint": "기본값은 최근 거래일입니다. 다른 날의 가격은 ‘비교 날짜 추가·변경’에서 조회하세요.",
     "results": "종목 비교 결과",
     "priceLoading": "가격 조회 중",

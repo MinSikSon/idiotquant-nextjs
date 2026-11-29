@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import ThemeChanger from "@/components/theme_changer";
 import styles from "./mailing.module.css";
 import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
@@ -63,9 +62,6 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
     if (step === "welcome") {
         return (
             <div className={`${styles.page} ${styles.welcome} ${home ? styles.homePage : ""} relative`}>
-                <div className="absolute right-4 top-2 sm:right-8">
-                    <ThemeChanger compact />
-                </div>
                 <div className={home ? styles.homeWelcome : "contents"}>
                     {home && (
                         <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
@@ -183,9 +179,6 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
 
     return (
         <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center pb-[calc(7rem+env(safe-area-inset-bottom))] ${step === "mail" ? "px-3 pt-10 sm:pt-5" : "px-6 pt-14"}`}>
-            <div className="absolute right-4 top-2 sm:right-8">
-                <ThemeChanger compact />
-            </div>
             <div className={`mx-auto w-full ${step === "mail" ? "max-w-[51rem]" : step === 3 ? "max-w-3xl" : "max-w-md"}`}>
                 {step !== "mail" && (
                     <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}

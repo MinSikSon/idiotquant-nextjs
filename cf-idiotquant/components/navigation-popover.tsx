@@ -60,7 +60,7 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
       callback.current?.(false);
     };
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || (event.target instanceof Element && event.target.closest('dialog[open], [data-radix-popper-content-wrapper]'))) return;
+      if (event.defaultPrevented || event.key !== "Escape" || (event.target instanceof Element && event.target.closest('dialog[open], [data-radix-popper-content-wrapper]'))) return;
       event.preventDefault();
       setState({ pathname, open: false });
       callback.current?.(false);
