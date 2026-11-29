@@ -23,12 +23,12 @@ const config = {
      자리표시자는 보이라고 두는 것이라, 얹히는 카드보다 확실히 진해야 한다.
      예전에는 색 조합이 열한 가지였고 balance/shared.tsx 의 한 스켈레톤 안에서도
      막대마다 색이 갈렸다. 카드 모양 스켈레톤의 **껍데기**는 예외로, 카드 색
-     (bg-white dark:bg-surface-dark-card)을 그대로 쓴다 — 그건 자리표시자가
+     (bg-surface-card dark:bg-surface-dark-card)을 그대로 쓴다 — 그건 자리표시자가
      아니라 카드 자신이다.
 
      카드 표면도 하나다:
-       bg-white dark:bg-surface-dark-card rounded-2xl
-       border border-neutral-200 dark:border-border-subtle-dark
+       bg-surface-card dark:bg-surface-dark-card rounded-2xl
+       border border-border-subtle dark:border-border-subtle-dark
      shadow 는 얹지 않는다. 테두리가 이미 카드를 갈라 주고, 50개 카드에 전부
      그림자를 깔면 무엇이 떠 있는 것인지가 사라진다. */
   theme: {
@@ -93,41 +93,41 @@ const config = {
         background: "var(--background)",
         foreground: "var(--foreground)",
 
-        // 브랜드 채움색과 테마별 글자색을 분리해 흰 버튼 글자의 대비를 유지한다.
         brand: {
           DEFAULT: "rgb(var(--service-action-rgb) / <alpha-value>)",
           hover: "rgb(var(--service-action-hover-rgb) / <alpha-value>)",
-          light: "rgb(var(--service-accent-rgb) / <alpha-value>)",
-          muted: "rgb(var(--service-accent-rgb) / <alpha-value>)",
+          on: "rgb(var(--service-action-ink-rgb) / <alpha-value>)",
+          light: "rgb(var(--service-soft-rgb) / <alpha-value>)",
+          muted: "rgb(var(--service-soft-rgb) / <alpha-value>)",
           ink: "rgb(var(--brand-ink) / <alpha-value>)",
           "ink-hover": "rgb(var(--brand-ink-hover) / <alpha-value>)",
-          "light-hover": "#c8e4dc",
+          "light-hover": "rgb(var(--service-line-rgb) / <alpha-value>)",
         },
 
         // 라이트 모드 표면
         surface: {
           canvas: "rgb(var(--service-canvas-rgb) / <alpha-value>)",
-          card: "#ffffff",
-          muted: "#f4f4f5",
-          "muted-hover": "#f7f7f8",
+          card: "rgb(var(--service-panel-rgb) / <alpha-value>)",
+          muted: "rgb(var(--service-soft-rgb) / <alpha-value>)",
+          "muted-hover": "rgb(var(--service-hover-rgb) / <alpha-value>)",
         },
 
         // 다크 모드 표면 (7단계 계층)
         "surface-dark": {
           canvas: "rgb(var(--service-canvas-rgb) / <alpha-value>)",
-          DEFAULT: "#18181b",
+          DEFAULT: "rgb(var(--service-canvas-rgb) / <alpha-value>)",
           card: "rgb(var(--service-panel-rgb) / <alpha-value>)",
-          hover: "#252529",
-          muted: "#2d2d33",
+          hover: "rgb(var(--service-hover-rgb) / <alpha-value>)",
+          muted: "rgb(var(--service-soft-rgb) / <alpha-value>)",
           // 테두리는 아래 border-subtle.dark 와 같은 값이다. 이름이 둘인 것은
           // 역사적 이유이고, 값이 갈라지면 안 된다 — 아래 주석 참고.
           border: "rgb(var(--service-line-rgb) / <alpha-value>)",
-          elevated: "#52525b",
+          elevated: "rgb(var(--service-elevated-rgb) / <alpha-value>)",
         },
 
         // 카드·패널의 테두리는 surface-dark.border와 같은 값을 쓴다.
         "border-subtle": {
-          DEFAULT: "#e5e5e5",
+          DEFAULT: "rgb(var(--service-line-rgb) / <alpha-value>)",
           dark: "rgb(var(--service-line-rgb) / <alpha-value>)",
         },
       },

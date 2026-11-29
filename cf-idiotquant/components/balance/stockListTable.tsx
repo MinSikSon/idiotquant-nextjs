@@ -583,13 +583,13 @@ function StockListTable({
                 <div key={`batch-${amt}`} className="inline-flex rounded-lg shadow-none border border-red-200 dark:border-red-800 overflow-hidden">
                   <button
                     onClick={() => doTokenPlusAll(amt)}
-                    className="bg-white dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors border-r border-red-100 dark:border-red-800"
+                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors border-r border-red-100 dark:border-red-800"
                   >
                     +{amt / 10000}만
                   </button>
                   <button
                     onClick={() => doTokenMinusAll(amt)}
-                    className="bg-white dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-2 py-1.5 text-red-600 transition-colors"
+                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-2 py-1.5 text-red-600 transition-colors"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -599,7 +599,7 @@ function StockListTable({
                 <button
                   onClick={() => { if (window.confirm("전체 활성 종목의 토큰을 0으로 리셋할까요?")) doTokenResetAll(); }}
                   title="전체 종목 토큰 리셋"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-surface-dark-card px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-surface-card dark:bg-surface-dark-card px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> 전체 리셋
                 </button>
@@ -640,7 +640,7 @@ function StockListTable({
 
       {/* ===== 선택 종목 작업 ===== */}
       {isMaster && picked.size > 0 && (
-        <fieldset disabled={groupActionPending} aria-busy={groupActionPending} aria-label="선택 종목 작업" className="sticky top-2 z-20 space-y-3 rounded-none border-0 border-y border-neutral-200 bg-white px-2 py-3 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card sm:px-2 sm:py-3">
+        <fieldset disabled={groupActionPending} aria-busy={groupActionPending} aria-label="선택 종목 작업" className="sticky top-2 z-20 space-y-3 rounded-none border-0 border-y border-neutral-200 bg-surface-card px-2 py-3 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card sm:px-2 sm:py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0"><h3 className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="03" />선택 종목 작업</h3><p className="mt-1 text-sm font-bold text-neutral-900 dark:text-neutral-100">{pickedSymbols.length}개 종목 선택됨</p></div>
             <button type="button" onClick={clearPick} className="flex min-h-11 items-center gap-1 px-2 text-xs text-neutral-500 dark:text-neutral-400"><X size={14} />선택 해제</button>
@@ -792,7 +792,7 @@ function StockListTable({
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300" onClick={closeModal} />
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-none dark:bg-surface-dark-card animate-in zoom-in-95 duration-300">
+          <div className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-surface-card shadow-none dark:bg-surface-dark-card animate-in zoom-in-95 duration-300">
             <div className="flex items-center justify-between border-b border-neutral-100 p-4 dark:border-border-subtle-dark">
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 p-1.5 text-white">
@@ -1204,7 +1204,7 @@ function GroupSection({
                         {row.movable ? (
                           <div className="flex justify-end gap-1.5 flex-wrap">
                             {tokenAmounts.map(amt => (
-                              <div key={`indiv-${amt}`} className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card overflow-hidden shadow-none">
+                              <div key={`indiv-${amt}`} className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card overflow-hidden shadow-none">
                                 <button onClick={() => doTokenPlusOne(amt, row.symbol)} className="px-2 py-1 hover:bg-[#f5f1eb] dark:hover:bg-surface-dark-muted text-xs font-bold border-r border-neutral-100 dark:border-border-subtle-dark">
                                   {amt / 10000}만
                                 </button>
@@ -1214,7 +1214,7 @@ function GroupSection({
                               </div>
                             ))}
                             {doTokenResetOne && Number(row.token) > 0 && (
-                              <button onClick={() => doTokenResetOne(row.symbol)} title="토큰 0으로 리셋" className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card px-1.5 py-1 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors">
+                              <button onClick={() => doTokenResetOne(row.symbol)} title="토큰 0으로 리셋" className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card px-1.5 py-1 text-neutral-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 transition-colors">
                                 <RotateCcw className="w-3 h-3" />
                               </button>
                             )}
@@ -1326,7 +1326,7 @@ function GroupSection({
                           </div>
                         ))}
                         {doTokenResetOne && Number(row.token) > 0 && (
-                          <button onClick={() => doTokenResetOne(row.symbol)} title="리셋" className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card px-2 py-1.5 text-neutral-400 active:text-red-500 active:bg-red-50 dark:active:bg-red-950">
+                          <button onClick={() => doTokenResetOne(row.symbol)} title="리셋" className="flex items-center rounded-md border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card px-2 py-1.5 text-neutral-400 active:text-red-500 active:bg-red-50 dark:active:bg-red-950">
                             <RotateCcw className="w-3 h-3" />
                           </button>
                         )}

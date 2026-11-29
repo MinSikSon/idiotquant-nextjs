@@ -14,7 +14,7 @@ import { useStockSearchModal } from '@/components/stock-search-provider';
 
 import { WatchlistPriceLegend, WatchlistStockRow } from '@/components/watchlist-stock-row';
 const panel = 'rounded-xl border border-[var(--newsletter-line)] bg-[var(--newsletter-card)] p-3 sm:p-5';
-const action = 'service-button inline-flex min-h-11 items-center justify-center gap-2 border border-neutral-200 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:border-neutral-700 disabled:opacity-50';
+const action = 'service-button inline-flex min-h-11 items-center justify-center gap-2 border border-neutral-200 px-4 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-neutral-700 disabled:opacity-50';
 
 export function HomeWatchlist() {
   const t = useTranslations("home");
@@ -74,11 +74,11 @@ export function HomeWatchlist() {
                 <section className={panel} aria-labelledby="watchlist-title">
                     <div className="flex flex-wrap items-center justify-between gap-x-3"><h2 id="watchlist-title" className="text-lg font-semibold">{t("watchlist")} <span className="font-normal tabular-nums text-[var(--newsletter-muted)]">· {items.length}</span></h2><Link href={WATCHLIST_HREF} className="service-button-quiet inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-ink">{t("manage")}<ArrowRight size={16} aria-hidden="true" /></Link></div>
                     <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-[var(--newsletter-line)]">
-                        <div role="group" aria-label={t("watchlistFilter")} className="flex flex-wrap gap-x-3">{filters.map(option => <button key={option.key} type="button" aria-pressed={filter === option.key} onClick={() => { setFilter(option.key); setExpanded([]); }} className={`min-h-11 border-b-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand ${filter === option.key ? 'border-brand font-semibold text-brand-ink' : 'border-transparent text-[var(--newsletter-muted)]'}`}>
+                        <div role="group" aria-label={t("watchlistFilter")} className="flex flex-wrap gap-x-3">{filters.map(option => <button key={option.key} type="button" aria-pressed={filter === option.key} onClick={() => { setFilter(option.key); setExpanded([]); }} className={`min-h-11 border-b-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink ${filter === option.key ? 'border-brand font-semibold text-brand-ink' : 'border-transparent text-[var(--newsletter-muted)]'}`}>
                             {option.label} <span className="tabular-nums">{option.count}</span>
                         </button>)}</div>
                         <label className="flex items-center gap-2 text-xs text-[var(--newsletter-muted)]"><span className="sr-only">{t("groupWatchlist")}</span>
-                            <select value={grouping} onChange={event => { setGrouping(event.target.value as 'market' | 'strategy'); setExpanded([]); }} className="service-button min-h-11 bg-transparent pl-2 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-neutral-100">
+                            <select value={grouping} onChange={event => { setGrouping(event.target.value as 'market' | 'strategy'); setExpanded([]); }} className="service-button min-h-11 bg-transparent pl-2 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-100">
                                 <option value="market">{t("byMarket")}</option><option value="strategy">{t("byStrategy")}</option>
                             </select>
                         </label>
@@ -134,7 +134,7 @@ function WatchlistItems({ items, grouping, expanded, onToggle }: { items: Watchl
                 </li>;
             })}
         </ul>
-        {stocks.length > 5 && <button type="button" aria-expanded={expanded.includes(key)} onClick={() => onToggle(key)} className="service-button flex min-h-11 w-full items-center justify-center border border-neutral-200 text-sm font-medium text-brand-ink hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:border-neutral-700 dark:hover:bg-neutral-800/50">{expanded.includes(key) ? t("collapse") : t("moreStocks", { count: stocks.length - 5 })}</button>}
+        {stocks.length > 5 && <button type="button" aria-expanded={expanded.includes(key)} onClick={() => onToggle(key)} className="service-button flex min-h-11 w-full items-center justify-center border border-neutral-200 text-sm font-medium text-brand-ink hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-neutral-700 dark:hover:bg-neutral-800/50">{expanded.includes(key) ? t("collapse") : t("moreStocks", { count: stocks.length - 5 })}</button>}
     </section>)}</div>;
 }
 

@@ -133,7 +133,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap gap-2">
         <Link
           href="/admin/ticker-map"
-          className="flex min-h-11 items-center gap-2 px-4 py-2 bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-brand hover:text-brand-ink transition-colors group"
+          className="flex min-h-11 items-center gap-2 px-4 py-2 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-brand hover:text-brand-ink transition-colors group"
         >
           <BookOpen size={13} className="text-neutral-600 dark:text-neutral-300 group-hover:text-brand-ink transition-colors" />
           종목명 매핑 관리
@@ -141,7 +141,7 @@ export default function AdminPage() {
         </Link>
         <Link
           href="/admin/billing"
-          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
+          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
         >
           <CreditCard size={14} aria-hidden="true" />
           구독관리
@@ -149,7 +149,7 @@ export default function AdminPage() {
         </Link>
         <Link
           href="/admin/mailing"
-          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
+          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
         >
           <Mail size={14} aria-hidden="true" />
           발송 종목 관리
@@ -157,14 +157,14 @@ export default function AdminPage() {
         </Link>
       </div>
 
-      <Link href="/admin/trading" className="flex min-h-11 items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-neutral-200 bg-white p-4 text-sm font-semibold text-neutral-800 hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink">
+      <Link href="/admin/trading" className="flex min-h-11 items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card p-4 text-sm font-semibold text-neutral-800 hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink">
         자동매매 운영 현황 <ArrowRight size={14} />
       </Link>
 
       <OpenDartUsage />
 
       {/* 재가입 쿨다운 설정 */}
-      <div className="bg-white dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-5">
+      <div className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-5">
         <div className="flex items-center gap-2 mb-1">
           <Clock size={14} className="text-neutral-600 dark:text-neutral-300" />
           <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">재가입 쿨다운</span>
@@ -177,13 +177,13 @@ export default function AdminPage() {
             max={3650}
             value={cooldownDays}
             onChange={(e) => setCooldownDays(e.target.value)}
-            className="min-h-11 w-28 px-3 py-2 rounded-[var(--radius-control)] border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/30"
+            className="min-h-11 w-28 px-3 py-2 rounded-[var(--radius-control)] border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-brand-ink focus-visible:ring-2 focus-visible:ring-brand-ink"
           />
           <span className="text-sm text-neutral-500 dark:text-neutral-400">일</span>
           <button
             onClick={saveCooldown}
             disabled={cooldownSaving || cooldownDays === ""}
-            className="ml-1 min-h-11 px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold text-white bg-brand hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+            className="ml-1 min-h-11 px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold text-brand-on bg-brand hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
           >
             {cooldownSaving ? "저장 중…" : "저장"}
           </button>
@@ -199,7 +199,7 @@ export default function AdminPage() {
           { label: "Business",   value: users.filter(u => u.plan === "business").length },
           { label: "어드민",     value: users.filter(u => u.role === "admin").length },
         ].map(stat => (
-          <div key={stat.label} className="bg-white dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-4">
+          <div key={stat.label} className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-4">
             <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-1">{stat.label}</p>
             <p className="text-2xl font-black text-neutral-900 dark:text-white">
               {loading ? "—" : stat.value}
@@ -209,7 +209,7 @@ export default function AdminPage() {
       </div>
 
       {/* User Table */}
-      <div className="bg-white dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] overflow-hidden">
+      <div className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-neutral-100 dark:border-surface-dark-hover">
           <Users size={14} className="text-neutral-600 dark:text-neutral-300" />
           {/* 문이 둘이 됐으므로 "카카오 가입자" 가 아니다 — 가입 경로는 줄마다 배지로 적는다 */}

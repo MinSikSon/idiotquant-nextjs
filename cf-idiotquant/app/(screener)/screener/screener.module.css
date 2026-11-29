@@ -303,19 +303,18 @@
 .resultsWorkbench .resultPanel { background: var(--service-panel); }
 /* 스크리너 전용: 종이빛 바탕과 선명한 테두리의 리서치 작업판. */
 .page, .marketMenu, .stockMenu {
-  --screener-paper: #f8f8ef;
-  --screener-panel: #efefe5;
-  --screener-line: #bdbeb0;
-  --screener-ink: #20221c;
-  --screener-muted: #55584c;
-  --screener-strategy-fill: #f9e7bd;
+  --screener-paper: var(--service-canvas);
+  --screener-panel: var(--service-panel);
+  --screener-line: var(--service-line);
+  --screener-ink: var(--service-ink);
+  --screener-muted: var(--service-muted);
+  --screener-strategy-fill: var(--service-accent);
   --screener-strategy-border: #b68132;
 }
 .page {
   background: var(--screener-paper);
   color: var(--screener-ink);
 }
-.page ::selection { background: #f4c86e; color: #20221c; }
 .overview {
   overflow: visible;
   border: 0;
@@ -421,7 +420,7 @@
 .page .tab[aria-pressed="true"], .page .tab[data-state="active"] { color: #22241c; border-bottom-color: #e89419; }
 .filterToolbar { padding-block: 10px; }
 .resultsWorkbench { border-color: var(--screener-line); background: var(--screener-panel); }
-.resultsHeading { min-height: 64px; border-color: var(--screener-line); background: #e4e5d9; }
+.resultsHeading { min-height: 64px; border-color: var(--screener-line); background: var(--service-soft); }
 .resultsHeading h2 { font-size: 1.2rem; font-weight: 800; }
 .resultsWorkbench .resultToolbar { border-color: var(--screener-line); background: var(--screener-panel); }
 .resultsWorkbench .resultPanel { background: var(--screener-panel); }
@@ -482,17 +481,10 @@
   .worldcupSection, .filterSection { margin-top: 24px; }
 }
 :global(.dark) .page, :global(.dark) .marketMenu, :global(.dark) .stockMenu {
-  --screener-paper: #22241f;
-  --screener-panel: #30332b;
-  --screener-line: #606457;
-  --screener-ink: #f2f1e8;
-  --screener-muted: #c5c8b9;
-  --screener-strategy-fill: #51402a;
   --screener-strategy-border: #d09d53;
 }
-:global(.dark) .overviewIntro p, :global(.dark) .overviewMetric > :is(span, label), :global(.dark) .overviewMetric small, :global(.dark) .page .tab { color: #c5c8b9; }
-:global(.dark) .page .tab[aria-pressed="true"], :global(.dark) .page .tab[data-state="active"] { color: #fff9e8; }
-:global(.dark) .resultsHeading { background: #393c32; }
+:global(.dark) .overviewIntro p, :global(.dark) .overviewMetric > :is(span, label), :global(.dark) .overviewMetric small, :global(.dark) .page .tab { color: var(--service-muted); }
+:global(.dark) .page .tab[aria-pressed="true"], :global(.dark) .page .tab[data-state="active"] { color: var(--service-ink); }
 
 /* 상세 필터와 보조 화면에서 같은 버튼, 테두리, 선택 상태를 사용한다. */
 .action, .actionPrimary, .actionQuiet, .drawerChip {
@@ -512,11 +504,11 @@
   line-height: 1.3;
 }
 .actionQuiet { min-width: 44px; border-color: transparent; background: transparent; }
-.actionPrimary { border-color: transparent; background: rgb(var(--brand-ink)); color: var(--screener-paper); }
+.actionPrimary { border-color: transparent; background: var(--service-action); color: var(--service-action-ink); }
 .action:hover:not(:disabled), .actionQuiet:hover:not(:disabled), .drawerChip:hover:not([aria-pressed="true"]) {
   background: var(--screener-panel);
 }
-.actionPrimary:hover:not(:disabled) { background: rgb(var(--brand-ink-hover)); }
+.actionPrimary:hover:not(:disabled) { background: var(--service-action-hover); }
 .actionQuiet[aria-expanded="true"], .drawerChip[aria-pressed="true"], .guideOption[aria-pressed="true"] {
   border-color: var(--screener-strategy-border);
   background: var(--screener-strategy-fill);
@@ -687,7 +679,7 @@
 
 /* 주요 실행 버튼의 아래쪽 면은 누르는 동안 안쪽으로 들어간다. */
 .actionPrimary, .actionRaised {
-  --screener-button-edge: color-mix(in srgb, rgb(var(--brand-ink)) 58%, #22241f);
+  --screener-button-edge: var(--service-action-ink);
   box-shadow: inset 0 0 0 1px var(--screener-button-edge), inset 0 -3px var(--screener-button-edge);
 }
 .actionRaised {

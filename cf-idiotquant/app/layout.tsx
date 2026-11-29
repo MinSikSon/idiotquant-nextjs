@@ -159,7 +159,7 @@ export default async function RootLayout({
       </head>
       <body className={cn(
         "desktop-workspace min-h-screen font-sans antialiased",
-        "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-50"
+        "bg-surface-canvas dark:bg-surface-dark-canvas text-[var(--service-ink)]"
       )}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }} />

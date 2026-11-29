@@ -13,7 +13,7 @@ import {
 // 토큰 하나에서 막대·점·스택 색이 전부 나온다 — 항목마다 색 클래스를 따로 붙이면
 // 다크 모드 대응이 두 배가 되고 색이 어긋나기 시작한다.
 const TONE_BG: Record<Tone, string> = {
-    green: "bg-brand",
+    green: "bg-brand-ink",
     rose: "bg-[#d4525c]",
     emerald: "bg-emerald-500",
     indigo: "bg-indigo-500",

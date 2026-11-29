@@ -187,7 +187,7 @@ function SidebarUser({ session, status }: { session: any; status: string }) {
     <div className="px-3 pb-4">
       <Link
         href="/login"
-        className="flex items-center justify-center gap-2 service-button w-full py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-bold"
+        className="flex items-center justify-center gap-2 service-button w-full py-2.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-bold"
       >
         <LogIn size={14} />
         {t("signIn")}
@@ -219,7 +219,7 @@ function MiniSession({ session, status }: { session: any; status: string }) {
     <Link
       href="/login"
       aria-label={t("signIn")}
-      className="service-button px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-xs font-semibold"
+      className="service-button px-3 py-1.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-semibold"
     >
       <LogIn size={16} className="navigation-login-icon hidden" aria-hidden="true" />
       <span className="navigation-login-label">{t("signIn")}</span>
@@ -419,7 +419,7 @@ export function NavbarWithSimpleLinks() {
     </div>;
   };
 
-  const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-neutral-900 dark:text-white";
+  const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-[color:var(--service-ink)]";
   const logoText = <span>idiot<span className="text-brand-ink">quant</span></span>;
   const identityScrolled = identityOffset >= 56;
   const mobileTitle = <>
@@ -432,17 +432,17 @@ export function NavbarWithSimpleLinks() {
     <>
       {/* 게임은 전체 높이 지도에 맞춘 사이드바를 유지한다. */}
       {inGame && <aside className={cn("desktop-game-sidebar hidden lg:flex flex-col fixed left-0 top-0 h-full w-[220px] z-40 border-r",
-        barStyle ? "" : "bg-white dark:bg-surface-dark border-neutral-200/70 dark:border-surface-dark-border")}
+        barStyle ? "" : "bg-surface-card dark:bg-surface-dark border-neutral-200/70 dark:border-surface-dark-border")}
         style={barStyle}>
 
         {/* Logo */}
         <div className="h-14 flex items-center px-4 border-b border-neutral-100 dark:border-surface-dark-hover shrink-0">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center shadow-md shadow-brand/25 shrink-0">
-              <span className="text-white text-[10px] font-black italic leading-none">IQ</span>
+              <span className="text-brand-on text-[10px] font-black italic leading-none">IQ</span>
             </div>
             <span className="font-black tracking-tighter text-sm text-neutral-900 dark:text-white">
-              IDIOT<span className="text-brand">{brandSuffix}</span>
+              IDIOT<span className="text-brand-ink">{brandSuffix}</span>
             </span>
             <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase tracking-wide border border-brand/40 text-brand-ink dark:text-brand-ink bg-brand-light/60 dark:bg-brand-muted/40">
               BETA
@@ -663,7 +663,7 @@ export function NavbarWithSimpleLinks() {
                 <LogOut size={18} aria-hidden="true" />{t("signOut")}
               </button>
             </div> : status === "unauthenticated" && pathname !== "/login" ?
-              <Link href="/login" className="service-button flex min-h-12 items-center justify-center gap-2 bg-[var(--service-accent-ink)] px-4 font-semibold text-[var(--service-canvas)]">
+              <Link href="/login" className="service-button flex min-h-12 items-center justify-center gap-2 bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">
                 <LogIn size={18} aria-hidden="true" />{t("signIn")}
               </Link> : status === "loading" ?
               <p role="status" className="px-2 py-2 text-[var(--service-muted)]">{t("checkingAccount")}</p> : null}
@@ -682,11 +682,11 @@ export function NavbarWithSimpleLinks() {
         <button
           type="button"
           onClick={() => setViewAsUser(false)}
-          className="fixed z-50 bottom-[calc(var(--mobile-bottom-inset)+12px)] left-3 md:bottom-4 md:left-4 flex items-center gap-2 rounded-xl border border-brand-light-hover bg-brand-light px-3.5 py-2 text-[11px] font-bold text-brand-ink shadow-lg hover:bg-[#e5e3ff] dark:border-brand/40 dark:bg-brand-muted dark:text-brand-ink-hover"
+          className="fixed z-50 bottom-[calc(var(--mobile-bottom-inset)+12px)] left-3 md:bottom-4 md:left-4 flex items-center gap-2 rounded-xl border border-brand-light-hover bg-brand-light px-3.5 py-2 text-[11px] font-bold text-brand-ink shadow-lg hover:bg-surface-muted-hover dark:border-brand/40 dark:bg-brand-muted dark:text-brand-ink-hover"
         >
           <EyeOff size={13} className="shrink-0" />
           일반 사용자 화면
-          <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-extrabold text-white">
+          <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-extrabold text-brand-on">
             끄기
           </span>
         </button>

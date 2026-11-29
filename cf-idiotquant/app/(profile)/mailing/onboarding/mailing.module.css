@@ -1,0 +1,97 @@
+.page {
+  --canvas: var(--service-canvas);
+  --paper: var(--service-panel);
+  --field: var(--service-soft);
+  --ink: var(--service-ink);
+  --muted: var(--service-muted);
+  --line: #918473;
+  --gold: var(--service-action);
+  --gold-ink: var(--service-action-ink);
+  --gold-border: #795018;
+  --edge: #9c7d54;
+  --gold-edge: #a96a0d;
+  --texture: url("/images/onboarding/newsletter-paper.webp");
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+:global(.dark) .page {
+  --line: #776653;
+  --gold-border: #a7814f;
+  --edge: #8b7761;
+  --gold-edge: #956a3b;
+  --texture: none;
+}
+
+.actions {
+  background: var(--paper);
+  border-color: var(--line);
+}
+
+.field {
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+
+.page .control, .page .providers button {
+  --button-rest-depth: 3px;
+  --button-edge: var(--edge);
+  --button-face: transparent;
+  --button-rest-pressed: transparent;
+  min-height: 48px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.page .primary, .page .choice:has(input:checked) .control {
+  --button-edge: var(--gold-edge);
+  border-color: var(--gold-border);
+  background: var(--gold) var(--texture) repeat;
+  color: var(--gold-ink);
+}
+
+.page .choice:active .control {
+  --button-depth: 0px;
+  --button-pressed: var(--button-edge);
+}
+
+.page :is(button:focus-visible, .choice:has(input:focus-visible) .control, summary:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.page .control:disabled {
+  opacity: .57;
+  cursor: not-allowed;
+}
+
+.providers > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .providers > div { grid-template-columns: 1fr; }
+}
+
+.welcome {
+  display: grid;
+  min-height: calc(100svh - 4rem);
+  place-items: center;
+  padding: 28px 24px max(42px, env(safe-area-inset-bottom));
+}
+
+.welcomeContent {
+  width: min(100%, 24rem);
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.startButton {
+  width: 100%;
+  margin-top: 24px;
+}

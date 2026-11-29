@@ -18,7 +18,7 @@ export default function AssetGoal({ target, current, onChange, format, unit, max
     const [draft, setDraft] = useState<string | null>(null);
     const progress = current === null ? null : assetGoalProgress(current, target);
     return (
-        <section aria-label="목표 자산" className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-4 text-neutral-800 dark:text-neutral-100">
+        <section aria-label="목표 자산" className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-4 text-neutral-800 dark:text-neutral-100">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="text-[13px] font-bold flex flex-wrap items-center gap-2">
                     목표 자산

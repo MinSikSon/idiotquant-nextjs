@@ -93,7 +93,7 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
     <div className="flex flex-wrap justify-end gap-2">
       <button type="button" className={buttonClass} onClick={onClose}>닫기</button>
       <button type="button" className={buttonClass} disabled={!valid || stale || busy !== null || !onPreview} onClick={() => run("preview")}>{busy === "preview" ? "잔고 조회 중…" : "주문 미리보기"}</button>
-      <button type="button" className={`${buttonClass} bg-brand text-white`} disabled={!valid || stale || !changed || busy !== null} onClick={() => run("save")}>{busy === "save" ? "저장 중…" : "목표 비중 적용"}</button>
+      <button type="button" className={`${buttonClass} bg-brand text-brand-on`} disabled={!valid || stale || !changed || busy !== null} onClick={() => run("save")}>{busy === "save" ? "저장 중…" : "목표 비중 적용"}</button>
     </div>
     {policy && onAction && <RebalancingExecutionPanel policy={policy} currency={currency} canExecute={!!shownPreview && !changed && !stale && busy === null} onAction={onAction} onBusyChange={onBusyChange} />}
     {shownPreview && <section aria-label="리밸런싱 주문 미리보기" className="space-y-2 rounded-lg border border-neutral-200 p-3 dark:border-border-subtle-dark">

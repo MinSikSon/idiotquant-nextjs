@@ -11,7 +11,7 @@ export function ShareServiceBanner({ snapshot }: { snapshot: ResultSnapshot }) {
   return (
     <section
       aria-label="원래 서비스에서 이어 보기"
-      className="mb-6 rounded-2xl border border-brand/20 bg-white p-4 dark:border-brand/30 dark:bg-surface-dark-card sm:p-5"
+      className="mb-6 rounded-2xl border border-brand/20 bg-surface-card p-4 dark:border-brand/30 dark:bg-surface-dark-card sm:p-5"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
@@ -32,7 +32,7 @@ export function ShareServiceBanner({ snapshot }: { snapshot: ResultSnapshot }) {
         <Link
           href={target.href}
           prefetch={false}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center service-button gap-2 bg-brand px-5 py-3 text-sm font-semibold text-white hover:bg-brand-hover"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center service-button gap-2 bg-brand px-5 py-3 text-sm font-semibold text-brand-on hover:bg-brand-hover"
         >
           {target.label}
           <ArrowRight size={16} aria-hidden="true" />
@@ -64,7 +64,7 @@ export function ShareServiceMenu() {
             key={page.href}
             href={page.href}
             prefetch={false}
-            className="group rounded-2xl border border-neutral-200 bg-white p-4 transition-colors hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:hover:border-brand"
+            className="group rounded-2xl border border-neutral-200 bg-surface-card p-4 transition-colors hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:hover:border-brand"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold">{page.label}</span>

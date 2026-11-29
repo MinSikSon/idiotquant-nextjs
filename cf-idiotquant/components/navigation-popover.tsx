@@ -91,7 +91,7 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
       onClick={event => {
         if ((event.target as Element).closest('a[href]')) { setState({ pathname, open: false }); callback.current?.(false); }
       }}
-      className={`navigation-popover fixed z-50 w-72 max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 text-sm text-neutral-700 shadow-xl dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200 ${className}`}>
+      className={`navigation-popover fixed z-50 w-72 max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-surface-card p-2 text-sm text-neutral-700 shadow-xl dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200 ${className}`}>
       {children}
     </div>, document.body)}
   </>;
