@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/pageHeader";
 import SearchAutocomplete from "@/components/searchAutoComplete";
 import { apiRequest } from "@/lib/features/apiRequest";
@@ -25,6 +25,7 @@ export default function MailingStocks() {
     const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
     const [formatBusy, setFormatBusy] = useState(false);
     const [testEmail, setTestEmail] = useState("");
+    const subscriberTestId = useRef<string | null>(null);
     const [formatMessage, setFormatMessage] = useState("");
 
     useEffect(() => {
@@ -64,15 +65,27 @@ export default function MailingStocks() {
         setNotice(action === "add" ? `${stock.name} 종목을 추가했습니다.` : `${stock.name} 종목을 제외했습니다.`);
     }
 
-    async function updateFormat(action: "format" | "preview" | "test") {
+    async function updateFormat(action: "format" | "preview" | "test" | "test-subscribers") {
         if (!format || formatBusy) return;
+        if (action === "test-subscribers") {
+            if (!window.confirm("현재 입력 내용으로 활성 구독자 전체에게 [테스트] 메일을 보내시겠어요?")) return;
+            subscriberTestId.current ??= crypto.randomUUID();
+        }
         setFormatBusy(true);
         setFormatMessage("");
-        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: testEmail } : {}) } });
+        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: testEmail } : {}),
+            ...(action === "test-subscribers" ? { requestId: subscriberTestId.current } : {}) } });
         setFormatBusy(false);
         if (!result.success) { setFormatMessage(result.error); return; }
         if (action === "preview") setPreview(result.data);
         else if (action === "test") setFormatMessage(`${result.data.recipient}에 테스트 메일 발송을 요청했습니다.`);
+        else if (action === "test-subscribers") {
+            subscriberTestId.current = null;
+            const { sent, failed } = result.data;
+            setFormatMessage(sent || failed
+                ? `구독자 테스트 메일 발송 성공 ${sent}건 · 실패 ${failed}건`
+                : "이번 요청에서 새로 발송된 메일이 없습니다.");
+        }
         else { setFormat(result.data); setFormatMessage("메일 포맷을 저장했습니다."); }
     }
 
@@ -148,6 +161,12 @@ export default function MailingStocks() {
                                 className="min-h-11 rounded-md border border-neutral-400 px-4 text-sm font-semibold disabled:opacity-50">테스트 메일 보내기</button>
                         </div>
                     </form>
+                    <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-border-subtle-dark">
+                        <p className="text-sm text-neutral-600 dark:text-neutral-300">현재 입력 내용으로 수신 중인 구독자에게 [테스트] 제목을 붙여 보냅니다.</p>
+                        <button type="button" disabled={formatBusy || !format.title.trim() || !format.note.trim()}
+                            onClick={() => void updateFormat("test-subscribers")}
+                            className="min-h-11 rounded-md border border-neutral-400 px-4 text-sm font-semibold disabled:opacity-50">구독자 전체에 테스트 메일 보내기</button>
+                    </div>
                 </> : <p className="text-sm">{formatMessage || "메일 포맷을 불러오는 중입니다."}</p>}
                 {format && formatMessage && <p role="status" className="text-sm">{formatMessage}</p>}
                 {preview && <div className="space-y-2">
