@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
 import { isResearchPaywallEnabled, requireResearchAccess } from "@/lib/server/researchAccess";
 import { NextResponse } from "next/server";
+import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, previewScanQuery } from "@/lib/researchPreview";
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
     try {
@@ -57,17 +58,27 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const method = req.method;
         const isGetOrHead = ['GET', 'HEAD'].includes(method);
 
+        const scanPreview = path === "scan/preview";
+        if (scanPreview) {
+            const country = urlObj.searchParams.get("country");
+            const strategy = PREVIEW_STRATEGIES.find(id => id === urlObj.searchParams.get("strategy"));
+            if (method !== "GET" || (country !== "KR" && country !== "US") || !strategy) {
+                return NextResponse.json({ success: false }, { status: 400 });
+            }
+            urlObj.search = previewScanQuery(country, strategy).toString();
+        }
+
         const search = urlObj.search;
 
         const baseUrl = (isBilling ? billingWorkerUrl : process.env.NEXT_PUBLIC_API_URL)?.replace(/\/$/, "");
         if (!baseUrl) return NextResponse.json(
             { success: false, error: "서버 연결 설정을 확인 중입니다." }, { status: 503 },
         );
-        const backendUrl = `${baseUrl}/${path}${search}`;
+        const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
         const upstreamPath = new URL(backendUrl).pathname;
         const isScanPreview = isGetOrHead && /^\/scan\/daily\/ticker\/[A-Za-z0-9.-]+\/?$/.test(upstreamPath) &&
             urlObj.searchParams.getAll("limit").length === 1 && urlObj.searchParams.get("limit") === "1";
-        const isResearchScan = isResearchPaywallEnabled() && !isScanPreview &&
+        const isResearchScan = isResearchPaywallEnabled() && !scanPreview && !isScanPreview &&
             ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
             /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath));
         if (isResearchScan) {
@@ -75,19 +86,20 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             if (denied) return denied;
         }
 
+        const signedScanPreview = scanPreview && !!session?.user?.id && !!process.env.INTERNAL_JWT_SECRET;
         const backendHeaders = await createBackendHeaders(
             req.headers,
             isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
             isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
             isTradingOperations || isBilling,
-            isResearchScan,
+            isResearchScan || signedScanPreview,
         );
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
-            ...((isBilling || isResearchScan) ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan) ? { cache: 'no-store' as const } : {}),
+            ...((isBilling || isResearchScan || scanPreview) ? { redirect: 'manual' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan || scanPreview) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.
@@ -116,6 +128,15 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const response = await fetch(backendUrl, fetchOptions);
         if (isBilling && response.status >= 300 && response.status < 400) {
             return NextResponse.json({ success: false, error: "결제 Worker 주소를 확인해 주세요." }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+        }
+
+        if (scanPreview) {
+            const result = response.ok ? await response.json() : null;
+            if (result?.success !== true || !Array.isArray(result.data)) {
+                return NextResponse.json({ success: false }, { status: 502 });
+            }
+            return NextResponse.json({ success: true, data: result.data.slice(0, PREVIEW_RESULT_LIMIT)
+                .map(({ ticker, name, last_price, per, pbr }: { ticker: string; name: string; last_price?: number; per?: number; pbr?: number }) => ({ ticker, name, price: last_price, per, pbr })) });
         }
 
         const newResponseHeaders = new Headers(response.headers);

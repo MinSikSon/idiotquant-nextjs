@@ -1,5 +1,7 @@
 'use client';
 
+import { parsePreviewStock } from "@/lib/researchPreview";
+
 import { useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import { SecondarySection } from "@/components/secondary-section";
@@ -233,6 +235,34 @@ function ComparePageContent() {
   useEffect(() => {
     if (!comparisonReady || sessionLoading || loading || dateLoading) return;
     const params = searchParams;
+    const previewStocks = [...new Set(params.getAll('stock'))].map(parsePreviewStock).filter(stock => stock !== undefined).slice(0, 2);
+    if (params.get('detail') === '1' && previewStocks.length) {
+      const source = JSON.stringify(previewStocks);
+      if (importedRef.current === source) return;
+      importedRef.current = source;
+      const selected = previewStocks.filter(item => !stocks.some(stock => stock.ticker === item.ticker && stock.market === item.market));
+      if (selected.length + stocks.length > limits.stocks) {
+        dispatch(setError(`종목은 최대 ${limits.stocks}개까지 비교할 수 있습니다. 기존 종목을 지운 뒤 이 링크를 다시 열어 주세요.`));
+        return;
+      }
+      if (!selected.length) return;
+      const selectedDates = dates.length ? dates : [defaultComparisonDates()[0]];
+      dispatch(importStarted({ source, date: selectedDates[0], total: selected.length, keepExisting: true }));
+      void (async () => {
+        let failed = 0;
+        try {
+          for (const [index, { ticker, market }] of selected.entries()) {
+            try {
+              const stock = await loadStock(ticker, market, ticker, selectedDates);
+              dispatch(stockReceived({ stock, limit: limits.stocks }));
+            } catch { failed++; }
+            dispatch(importAdvanced(index + 1));
+          }
+          if (failed) dispatch(setError(`${failed}개 종목의 시세를 불러오지 못했습니다.`));
+        } finally { dispatch(importFinished()); }
+      })();
+      return;
+    }
     const market = params.get('country');
     const date = params.get('date');
     if ((market !== 'KR' && market !== 'US') || !date || !/^\d{8}$/.test(date)) return;

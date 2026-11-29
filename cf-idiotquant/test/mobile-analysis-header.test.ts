@@ -67,7 +67,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   function render() {
     cursor = 0;
     effects = [];
-    const tree = nodes(output.exports.default());
+    const tree = nodes(output.exports.default({ paywallEnabled }));
     const header = tree.find(node => 'data-navigation-header' in (node.props ?? {}));
     return {
       identity: tree.find(node => node.props?.className?.includes('navigation-analysis-identity')),
@@ -97,7 +97,7 @@ test('주요 메뉴는 발굴과 분석을 순서대로 표시하고 현재 경�
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
     assert.equal(bottomNav, undefined);
     assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[0]), ['오늘', '발굴', '분석']);
-    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[1]?.props['aria-label']), [undefined, '유료 구독 필요', '유료 구독 필요']);
+    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[1]?.props['aria-label']), [undefined, undefined, undefined]);
     assert.deepEqual(Array.from(mobileLinks, (node: any) => node.props.href), ['/', '/screener', '/analyze']);
     assert.equal(desktopLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
     assert.equal(mobileLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
@@ -109,17 +109,19 @@ test('운영 결제가 꺼져 있으면 비로그인 메뉴에도 잠금을 표�
   assert.equal(desktopNav.props.children[0][1].props.children[1], null);
 });
 
-test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라진다', async () => {
+test('미리보기 메뉴는 열고 관심종목 잠금은 구독 상태를 따른다', async () => {
   for (const access of ['granted', 'subscription-required'] as const) {
     const app = header(0, '/', 'user', false, access);
     await app.entitlementReady();
     const { desktopNav, serviceMenus } = app.render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
-    assert.equal(desktopNav.props.children[0][1].props.children[1]?.props['aria-label'], locked);
+    assert.equal(desktopNav.props.children[0][1].props.children[1], null);
     for (const menu of serviceMenus) {
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
       const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
-      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
+      assert.equal(compare.props.children[2], null);
+      const watchlist = research.props.children[1].find((link: any) => link.props.href === '/screener?filter=liked');
+      assert.equal(watchlist.props.children[2]?.props['aria-label'], locked);
     }
   }
 });

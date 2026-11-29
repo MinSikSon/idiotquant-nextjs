@@ -4,7 +4,7 @@ import { hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
 export function isResearchPaywallEnabled() {
-    return process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
+    return (process.env.RESEARCH_SUBSCRIPTION_REQUIRED ?? process.env.NEXT_PUBLIC_PADDLE_CHECKOUT) === "true";
 }
 
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {

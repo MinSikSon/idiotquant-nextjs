@@ -13,7 +13,6 @@ import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
 import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
-import { isResearchPath } from "@/lib/researchAccess";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import {
   Home,
@@ -228,7 +227,7 @@ function MiniSession({ session, status }: { session: any; status: string }) {
 }
 
 /* ─── MAIN EXPORT ─────────────────────────────────────────────────── */
-export function NavbarWithSimpleLinks() {
+export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabled?: boolean } = {}) {
   const t = useTranslations("nav");
   const { data: session, status } = useSession();
   const pathname = usePathname();
@@ -251,7 +250,6 @@ export function NavbarWithSimpleLinks() {
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
   const isAdmin = realAdmin && !viewAsUser;
 
-  const paywallEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
   const userId = paywallEnabled ? session?.user?.id : undefined;
   const [researchAccess, setResearchAccess] = useState<{ userId: string; granted: boolean }>();
   const researchGranted = !!userId && researchAccess?.userId === userId && researchAccess.granted;
@@ -279,7 +277,7 @@ export function NavbarWithSimpleLinks() {
     };
   }, [pathname, userId]);
 
-  const lockFor = (href: string) => paywallEnabled && !researchGranted && isResearchPath(href.split("?")[0])
+  const lockFor = (href: string) => paywallEnabled && !researchGranted && (href === "/backtest" || href === "/screener?filter=liked")
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
