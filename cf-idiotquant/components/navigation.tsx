@@ -396,7 +396,7 @@ export function NavbarWithSimpleLinks() {
     </div>;
   };
 
-  const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-neutral-900 dark:text-white";
+  const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-[color:var(--service-ink)]";
   const logoText = <span>idiot<span className="text-brand-ink">quant</span></span>;
   const identityScrolled = identityOffset >= 56;
   const mobileTitle = <>
