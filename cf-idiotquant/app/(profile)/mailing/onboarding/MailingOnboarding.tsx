@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ThemeChanger from "@/components/theme_changer";
+import styles from "./mailing.module.css";
 import AuthButton from "@/components/authButton";
 import { getScanDailyList } from "@/lib/features/algorithmTrade/algorithmTradeAPI";
 import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
@@ -16,12 +18,12 @@ type Market = (typeof markets)[number]["id"];
 type Preview = { stocks: { ticker: string; name: string }[] } | { error: true };
 
 const criteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가", "활발한 거래"];
-const button = "service-button min-h-11 border border-current/20 bg-[var(--service-soft)] px-4 py-2 font-semibold";
-const choice = "relative grid min-h-12 min-w-0 cursor-pointer place-items-center";
-const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm peer-checked:[--button-rest-depth:0px] peer-checked:bg-[var(--service-ink)] peer-checked:text-[var(--service-canvas)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2`;
+const button = `service-button ${styles.control} px-3 py-2`;
+const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
+const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
 
 export default function MailingOnboarding({ signedIn, email }: { signedIn: boolean; email: string | null }) {
-    const [step, setStep] = useState(1);
+    const [step, setStep] = useState(signedIn ? 1 : 0);
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, true]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
@@ -63,33 +65,48 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
         return () => { active = false; };
     }, [step, selectedMarkets, selectedCriteria]);
 
-    return (
-        <main className="min-h-[calc(100svh-4rem)] bg-[var(--service-canvas)] px-4 pb-32 pt-6 text-[var(--service-ink)] sm:px-8 lg:grid lg:content-center">
-            <div className="mx-auto grid w-full max-w-xl items-center gap-5 lg:max-w-7xl lg:grid-cols-[1fr_minmax(0,34rem)_1fr]">
-                <aside className="mx-auto flex w-full max-w-72 items-center justify-center gap-3 lg:col-start-3 lg:row-start-1 lg:flex-col">
-                    <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}
-                        width={404} height={440} alt="" className="h-auto w-20 lg:w-full" />
-                    {step === 1 && <p className="order-first rounded-[40%_55%_44%_51%] border-2 border-current bg-[var(--service-soft)] px-5 py-4 text-center text-sm font-semibold break-keep shadow-[2px_3px_currentColor] lg:-rotate-3">{title}</p>}
-                </aside>
+    if (step === 0) {
+        return (
+            <div className={styles.welcome}>
+                <div className={styles.welcomeContent}>
+                    <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt=""
+                        className="mx-auto h-auto w-24 sm:w-32" />
+                    <h1 ref={heading} tabIndex={-1} className="mt-5 text-3xl font-bold tracking-tight focus:outline-none sm:text-4xl">아침 종목 메일</h1>
+                    <p className="mt-3 text-base text-[#554b3c] sm:text-lg">관심 시장과 투자 조건을 골라보세요.</p>
+                    <button type="button" className={`service-button ${styles.startButton}`} onClick={() => setStep(1)}>
+                        시작하기
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
-                <section aria-labelledby="mailing-step" className="min-w-0 rounded-2xl border border-current/15 p-5 sm:p-8 lg:col-start-2 lg:row-start-1">
-                    <h1 id="mailing-step" ref={heading} tabIndex={-1} className="mb-5 text-2xl font-bold break-keep focus:outline-none sm:text-3xl">
-                        {step === 1 ? "아침 종목 메일" : title}
+    return (
+        <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center px-6 pb-28 pt-14`}>
+            <div className="absolute right-4 top-2 sm:right-8">
+                <ThemeChanger compact />
+            </div>
+            <div className={`mx-auto w-full ${step === 3 ? "max-w-3xl" : "max-w-md"}`}>
+                <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}
+                    width={404} height={440} alt="" className="mx-auto h-auto w-24 sm:w-32" />
+                <section aria-labelledby="mailing-step" className="mt-5 min-w-0">
+                    <h1 id="mailing-step" ref={heading} tabIndex={-1} className="mb-6 break-keep text-center text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl">
+                        {step === 1 && signedIn && email ? "수신 이메일을 확인하세요" : title}
                     </h1>
 
                     {step === 1 && (signedIn ? (
                         <div className="space-y-2">
                             <h2 className="text-sm font-semibold">수신 이메일</h2>
-                            {email ? <p className="break-all rounded-lg bg-[var(--service-soft)] p-3 font-medium">{email}</p>
+                            {email ? <p className={`${styles.field} break-all rounded-lg p-3 font-medium`}>{email}</p>
                                 : <p className="break-keep">계정에 연결된 이메일이 없습니다. 이메일 주소 등록과 인증은 수신 설정에서 할 수 있습니다.</p>}
                         </div>
-                    ) : <AuthButton callbackUrl="/mailing/onboarding" />)}
+                    ) : <div className={styles.providers}><AuthButton callbackUrl="/mailing/onboarding" /></div>)}
 
                     {step === 2 && (
-                        <div className="space-y-6">
+                        <div className="space-y-4 lg:space-y-6">
                             <fieldset>
                                 <legend className="mb-2 font-semibold">관심 시장</legend>
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-2 gap-x-2 gap-y-3">
                                     {markets.map(({ id, label, flag }) => (
                                         <label key={id} className={choice}>
                                             <input type="checkbox" className="peer sr-only" checked={selectedMarkets.includes(id)}
@@ -115,16 +132,16 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                     )}
 
                     {step === 3 && (
-                        <div className="space-y-4">
-                            <p className="break-all text-sm"><strong>수신 이메일</strong> {email}</p>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <p className={`${styles.field} rounded-lg p-3 text-sm [overflow-wrap:anywhere] sm:col-span-2`}><strong>수신 이메일</strong> {email}</p>
                             {markets.filter(({ id }) => selectedMarkets.includes(id)).map(({ id, label, flag }) => (
-                                <section key={id} className="rounded-lg border border-current/15 p-4">
+                                <section key={id} className={`${styles.field} rounded-lg p-3 sm:p-4`}>
                                     <h2 className="font-semibold"><span aria-hidden="true">{flag} </span>{label}</h2>
-                                    <dl className="mt-2 divide-y divide-current/15 text-sm">
+                                    <dl className="mt-2 divide-y divide-[var(--line)] text-sm">
                                         {worldcupRounds(id).map((round, index) => (
-                                            <div key={round.label} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2">
+                                            <div key={round.label} className="flex justify-between gap-2 py-2 break-keep">
                                                 <dt>{round.label}</dt>
-                                                <dd className="font-medium">{(selectedCriteria[index] ? round.a : round.b).value}</dd>
+                                                <dd className="text-right font-medium">{(selectedCriteria[index] ? round.a : round.b).value}</dd>
                                             </div>
                                         ))}
                                     </dl>
@@ -133,7 +150,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                                     </div>
                                 </section>
                             ))}
-                            <p role="status" className="break-keep text-sm">맞춤 메일 신청은 준비 중입니다.</p>
+                            <p role="status" className="break-keep text-sm sm:col-span-2">맞춤 메일 신청은 준비 중입니다.</p>
                         </div>
                     )}
                     {signedIn && step === 1 && (
@@ -142,10 +159,10 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                 </section>
             </div>
 
-            <nav aria-label="단계 이동" className="fixed inset-x-0 bottom-0 z-30 border-t border-current/15 bg-[var(--service-canvas)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <div className="mx-auto grid max-w-xl grid-cols-[1fr_2fr] gap-3">
-                    <button type="button" className={`${button} disabled:opacity-40`} disabled={step === 1} onClick={() => setStep(step - 1)}>이전</button>
-                    <button type="button" className={`${button} disabled:opacity-40`}
+            <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
+                <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
+                    <button type="button" className={button} disabled={step === 1 && signedIn} onClick={() => setStep(step - 1)}>이전</button>
+                    <button type="button" className={`${button} ${styles.primary}`}
                         disabled={(step === 1 && !email) || (step === 2 && selectedMarkets.length === 0) || step === 3}
                         onClick={() => {
                             if (step === 2) setPreviews({});
@@ -153,7 +170,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                         }}>다음 ({step}/4)</button>
                 </div>
             </nav>
-        </main>
+        </div>
     );
 }
 
