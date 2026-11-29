@@ -114,29 +114,29 @@
 
 /* ── Layout tokens ── */
 :root {
-  --service-canvas-rgb: 250 241 226;
+  --service-canvas-rgb: 246 243 237;
   --service-canvas: rgb(var(--service-canvas-rgb));
-  --service-panel-rgb: 252 244 231;
+  --service-panel-rgb: 253 251 247;
   --service-panel: rgb(var(--service-panel-rgb));
-  --service-ink-rgb: 33 30 25;
+  --service-ink-rgb: 36 35 31;
   --service-ink: rgb(var(--service-ink-rgb));
-  --service-muted-rgb: 91 80 68;
+  --service-muted-rgb: 94 91 82;
   --service-muted: rgb(var(--service-muted-rgb));
-  --service-line-rgb: 215 197 175;
+  --service-line-rgb: 217 211 200;
   --service-line: rgb(var(--service-line-rgb));
-  --service-soft-rgb: 243 231 212;
+  --service-soft-rgb: 237 233 225;
   --service-soft: rgb(var(--service-soft-rgb));
-  --service-hover-rgb: 247 235 217;
-  --service-elevated-rgb: 223 207 185;
-  --service-action-rgb: 255 203 88;
+  --service-hover-rgb: 240 236 228;
+  --service-elevated-rgb: 226 220 209;
+  --service-action-rgb: 242 196 94;
   --service-action: rgb(var(--service-action-rgb));
-  --service-action-hover-rgb: 243 188 72;
+  --service-action-hover-rgb: 231 181 73;
   --service-action-hover: rgb(var(--service-action-hover-rgb));
-  --service-action-ink-rgb: 33 30 25;
+  --service-action-ink-rgb: 38 33 23;
   --service-action-ink: rgb(var(--service-action-ink-rgb));
-  --service-accent-rgb: 250 228 169;
+  --service-accent-rgb: 229 236 231;
   --service-accent: rgb(var(--service-accent-rgb));
-  --service-accent-ink-rgb: 82 56 24;
+  --service-accent-ink-rgb: 38 79 70;
   --service-accent-ink: rgb(var(--service-accent-ink-rgb));
   --font-sans: "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-sans);
@@ -147,8 +147,8 @@
   --mobile-bottom-inset: env(safe-area-inset-bottom, 0px);
   --navigation-h: var(--topbar-h);
   --service-error: #b42318;
-  --brand-ink: 8 101 87;
-  --brand-ink-hover: 6 77 66;
+  --brand-ink: 22 94 84;
+  --brand-ink-hover: 16 73 65;
   --radius-control: 4px;
   --radius-input: 4px;
   --radius-panel: 8px;
@@ -156,19 +156,19 @@
 
 html.dark:not(:has([data-newsletter-light])) {
   color-scheme: dark;
-  --service-canvas-rgb: 34 29 24;
-  --service-panel-rgb: 45 38 32;
-  --service-ink-rgb: 251 236 216;
-  --service-muted-rgb: 203 182 158;
-  --service-line-rgb: 96 79 64;
-  --service-soft-rgb: 55 46 37;
-  --service-hover-rgb: 57 47 38;
-  --service-elevated-rgb: 94 77 62;
-  --service-accent-rgb: 73 57 31;
-  --service-accent-ink-rgb: 255 221 156;
+  --service-canvas-rgb: 32 32 29;
+  --service-panel-rgb: 41 41 37;
+  --service-ink-rgb: 243 238 228;
+  --service-muted-rgb: 196 189 177;
+  --service-line-rgb: 81 78 68;
+  --service-soft-rgb: 48 47 42;
+  --service-hover-rgb: 52 51 45;
+  --service-elevated-rgb: 67 65 57;
+  --service-accent-rgb: 52 66 59;
+  --service-accent-ink-rgb: 197 231 217;
   --service-error: #fca5a5;
-  --brand-ink: 131 214 190;
-  --brand-ink-hover: 159 231 210;
+  --brand-ink: 160 215 197;
+  --brand-ink-hover: 183 232 215;
 }
 
 /* 게임은 서비스 카드·입력 규칙과 별도의 기기 UI를 사용한다. */
