@@ -325,8 +325,8 @@
   max-width: 65ch;
   justify-self: center;
   color: var(--muted);
-  font-size: .9375rem;
-  line-height: 1.5;
+  font-size: .875rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
