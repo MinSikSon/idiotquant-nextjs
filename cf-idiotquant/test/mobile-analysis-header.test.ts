@@ -6,7 +6,7 @@ import test from 'node:test';
 import ts from 'typescript';
 import * as researchAccess from '@/lib/researchAccess';
 
-function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', paywallEnabled = true) {
+function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', paywallEnabled = true, mobile = true) {
   const states: unknown[] = [];
   let cursor = 0;
   let effects: (() => unknown)[] = [];
@@ -14,7 +14,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   const listeners = new Map<string, () => void>();
   const window = {
     scrollY: initialY, innerHeight: 800,
-    matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
+    matchMedia: () => ({ matches: mobile, addEventListener() {}, removeEventListener() {} }),
     addEventListener: (name: string, callback: () => void) => listeners.set(name, callback),
     removeEventListener: (name: string) => listeners.delete(name),
   };
@@ -73,12 +73,12 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       identity: tree.find(node => node.props?.className?.includes('navigation-analysis-identity')),
       header,
       sidebar: tree.find(node => node.props?.className?.includes('desktop-game-sidebar')),
-      desktopNav: tree.find(node => node.props?.['aria-label'] === '주요 서비스'),
+      desktopMenu: tree.find(node => node.props?.trigger?.props?.className?.includes('navigation-account')),
+      headerNav: nodes(header).filter(node => node.type === 'nav'),
       bottomNav: tree.find(node => 'data-bottom-navigation' in (node.props ?? {})),
       mobileMenu: tree.find(node => node.type === 'dialog' && node.props.id === 'mobile-service-menu'),
       mobileTrigger: nodes(header).find(node => node.props?.['aria-controls'] === 'mobile-service-menu'),
-      mobileLinks: tree.find(node => node.type === 'section' && node.props?.['aria-label'] === '주요 서비스')?.props.children[1],
-      serviceMenus: tree.filter(node => ['추가 서비스', '전체 서비스'].includes(node.props?.['aria-label'])),
+      serviceMenus: tree.filter(node => node.type === 'nav' && node.props?.['aria-label'] === '전체 서비스'),
       fixedLogo: nodes(header).find(node => node.props?.['aria-label'] === 'idiotquant 홈'),
       logoCount: tree.filter(node => node.props?.['aria-label'] === 'idiotquant 홈' && !nodes(tree.find(node => node.type === 'dialog')).includes(node)).length,
       title: tree.find(node => 'data-navigation-scroll-title' in (node.props ?? {})),
@@ -89,33 +89,40 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   return { render, entitlementReady: async () => { await entitlementRequest; await new Promise(resolve => setImmediate(resolve)); }, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
 }
 
-test('주요 메뉴는 발굴과 분석을 순서대로 표시하고 현재 경로의 항목을 선택한다', () => {
+test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
   for (const pathname of ['/screener', '/analyze']) {
-    const { desktopNav, bottomNav, mobileMenu, mobileLinks, mobileTrigger } = header(0, pathname).render();
-    const desktopLinks = desktopNav.props.children[0];
+    const { headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
+    const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, true, false).render();
+    assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
+    assert.equal(desktopMenus.length, 2);
+    assert.equal(serviceMenus.length, 1);
+    assert.equal(mobileTrigger.props['aria-label'], '사용자 및 서비스 메뉴');
     assert.equal(mobileTrigger.props['aria-haspopup'], 'dialog');
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
     assert.equal(bottomNav, undefined);
-    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[0]), ['오늘', '발굴', '분석']);
-    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[1]?.props['aria-label']), [undefined, undefined, undefined]);
-    assert.deepEqual(Array.from(mobileLinks, (node: any) => node.props.href), ['/', '/screener', '/analyze']);
-    assert.equal(desktopLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
-    assert.equal(mobileLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
+    assert.equal(headerNav.length, 0);
+    for (const menu of desktopMenus) {
+      const links = menu.props.children[0].props.children[1];
+      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/', '/screener', '/analyze']);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링', '종목 발굴', '종목 분석']);
+      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
+    }
   }
 });
 
 test('운영 결제가 꺼져 있으면 비로그인 메뉴에도 잠금을 표시하지 않는다', () => {
-  const { desktopNav } = header(0, '/', undefined, false, undefined, false).render();
-  assert.equal(desktopNav.props.children[0][1].props.children[1], null);
+  const { serviceMenus } = header(0, '/', undefined, false, undefined, false).render();
+  for (const menu of serviceMenus) {
+    assert.equal(menu.props.children[0].props.children[1][1].props.children[2], null);
+  }
 });
 
 test('미리보기 메뉴는 열고 관심종목 잠금은 구독 상태를 따른다', async () => {
   for (const access of ['granted', 'subscription-required'] as const) {
     const app = header(0, '/', 'user', false, access);
     await app.entitlementReady();
-    const { desktopNav, serviceMenus } = app.render();
+    const { serviceMenus } = app.render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
-    assert.equal(desktopNav.props.children[0][1].props.children[1], null);
     for (const menu of serviceMenus) {
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
       const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
@@ -126,7 +133,7 @@ test('미리보기 메뉴는 열고 관심종목 잠금은 구독 상태를 따�
   }
 });
 
-test('데스크톱과 모바일 더 보기에서 기타 서비스는 관리자에게만 표시한다', () => {
+test('데스크톱과 모바일 사용자 메뉴에서 기타 서비스는 관리자에게만 표시한다', () => {
   const sessions = [
     { role: undefined, viewAsUser: false },
     { role: 'user', viewAsUser: false },
@@ -134,7 +141,7 @@ test('데스크톱과 모바일 더 보기에서 기타 서비스는 관리자�
     { role: 'admin', viewAsUser: true },
   ] as const;
   for (const { role, viewAsUser } of sessions) {
-    const { serviceMenus } = header(0, '/', role, viewAsUser).render();
+    const { serviceMenus } = header(0, '/', role, viewAsUser, undefined, true, false).render();
     assert.equal(serviceMenus.length, 2);
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);

@@ -76,15 +76,16 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-export function StockSearchTrigger({ showDesktopLabel = false }: { showDesktopLabel?: boolean }) {
-  const t = useTranslations("search");
+export function StockSearchTrigger({ inMenu = false }: { inMenu?: boolean }) {
   const { openSearch, label, open, guideTrigger } = useStockSearchModal();
   return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={label}
     aria-haspopup="dialog" aria-controls="stock-search-modal" aria-expanded={open}
-    onClick={openSearch} className="service-button navigation-action navigation-stock-search relative">
-    {guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
+    onClick={openSearch} className={inMenu
+      ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
+      : "service-button navigation-action navigation-stock-search relative"}>
+    {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
     <Search size={17} aria-hidden="true" />
-    {showDesktopLabel && <span className="hidden whitespace-nowrap md:inline">{t("title")}</span>}
+    {inMenu && <span>{label}</span>}
   </button>;
 }

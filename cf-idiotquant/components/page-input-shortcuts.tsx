@@ -34,7 +34,7 @@ export default function PageInputShortcuts() {
       const searchInput = () => {
         if (window.location.pathname !== '/analyze') return null;
         const trigger = document.querySelector<HTMLButtonElement>('[data-page-search-trigger]');
-        if (trigger && visible(trigger) && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
+        if (trigger && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
         return document.querySelector<HTMLInputElement>('[data-search-content] [data-page-input]');
       };
       if (window.location.pathname === '/analyze') {
@@ -127,7 +127,7 @@ export default function PageInputShortcuts() {
       }
       if (event.key !== "/" || event.shiftKey || event.repeat || editing(active)) return;
       const search = document.querySelector<HTMLButtonElement>("[data-page-search-trigger]");
-      if (search && visible(search)) {
+      if (search) {
         event.preventDefault();
         search.click();
         return;
@@ -146,7 +146,7 @@ export default function PageInputShortcuts() {
     if (pathname === "/analyze" && new URLSearchParams(window.location.search).get("search") === "1") {
       const openSearch = () => {
         const trigger = document.querySelector<HTMLButtonElement>("[data-page-search-trigger]");
-        if (!trigger || !visible(trigger)) return false;
+        if (!trigger) return false;
         // 자동 진입은 React effect 이후에 열어 모달의 동기 포커스와 충돌하지 않게 한다.
         if (trigger.getAttribute("aria-expanded") !== "true") queueMicrotask(() => {
           if (trigger.isConnected && trigger.getAttribute("aria-expanded") !== "true") trigger.click();

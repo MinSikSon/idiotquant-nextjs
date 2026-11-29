@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import {
-  Home,
+  Mail,
   Filter,
   ChartLine,
   Calculator,
@@ -24,9 +24,7 @@ import {
   Eye,
   ShieldCheck,
   MoreHorizontal,
-  Menu,
   X,
-  ChevronRight,
   ChevronDown,
   Check,
   UserRound,
@@ -57,15 +55,10 @@ type NavItem = {
 
 // 홈 온보딩 순서에 맞춰 발굴 다음에 분석을 표시한다.
 const MAIN_NAV: NavItem[] = [
-  { label: "오늘", message: "today", href: "/", icon: Home, exact: true },
+  { label: "메일링", message: "mailing", href: "/", icon: Mail, exact: true },
   { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇" },
   { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine },
 ];
-
-const DESKTOP_NAV_CONTROL = cn(
-  "navigation-menubar-item inline-flex min-h-7 items-center whitespace-nowrap px-2.5 font-medium lg:px-3",
-  CONTROL_FOCUS_CLS,
-);
 
 const RESEARCH_NAV: NavItem[] = [
   { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows },
@@ -377,44 +370,68 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
     return () => observer.disconnect();
   }, []);
 
-  const serviceMenu = (compact: boolean) => {
+  const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
+  const userMenu = (compact: boolean) => {
     const groups = [
-      ...(compact ? [{ label: t("mainMenu"), items: mainNav.map(item => ({
+      { label: t("mainMenu"), items: mainNav.map(item => ({
         ...item,
         label: item.href === "/screener" ? t("discoverStocks") : item.href === "/analyze" ? t("analyzeStocks") : item.label,
-      })) }] : []),
+      })) },
       { label: t("research"), items: researchNav },
       { label: t("other"), items: otherServicesNav },
       { label: "관리", items: adminNav },
     ];
-    const pageTools = !inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group py-1.5">
-      <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
-      <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined}>
-        {mobile === compact && !pageHeader?.active && <PageShareTools key={pathname} inMenu share={pathname.startsWith("/ledger/join/") ? { path: "/ledger" } : undefined} />}
-      </div>
-    </section>;
+
     return <div className="navigation-service-menu text-base md:text-sm">
-      {!compact && pageTools}
-      <nav aria-label={compact ? t("allServices") : t("extraServices")}>
+      <div className="navigation-menu-group flex items-center gap-2 px-2.5 py-2">
+        <div className="[&>button]:size-11"><ThemeChanger compact /></div>
+        <div className="min-w-0 flex-1"><LanguageSelect /></div>
+      </div>
+      {(status !== "unauthenticated" || pathname !== "/login") && <div className="navigation-menu-group pb-1.5">
+        {status === "authenticated" ?
+          <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={cn(menuRow, "font-semibold")}>
+            <UserRound size={18} aria-hidden="true" className="shrink-0" />
+            <span className="min-w-0 flex-1 break-words">
+              {session?.user?.name || t("account")}
+              {session?.user?.name && <span className="ml-2 text-xs font-medium text-[var(--service-muted)]">{t("account")}</span>}
+            </span>
+          </Link> : status === "unauthenticated" ?
+          <Link href="/login" className={cn(menuRow, "font-semibold")}>
+            <LogIn size={18} aria-hidden="true" className="shrink-0" />{t("signIn")}
+          </Link> :
+          <p role="status" className="px-2.5 py-3 text-[var(--service-muted)]">{t("checkingAccount")}</p>}
+      </div>}
+      <nav aria-label={t("allServices")}>
         {groups.filter(group => group.items.length).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
           <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{group.label}</p>
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
             return <Link key={item.href} href={item.href}
               aria-current={isActive ? "page" : undefined}
-              className={cn("navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6", compact && "!min-h-14 font-semibold")}>
+              className={cn(menuRow, compact && "font-semibold")}>
               <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">
                 <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">{item.label}</span>
               {lockFor(item.href)}
-              {isActive ? <Check size={16} aria-hidden="true" className="shrink-0" /> : compact && <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[var(--service-muted)]" />}
+              {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
             </Link>;
           })}
+          {group.items === researchNav && <StockSearchTrigger inMenu />}
         </section>)}
       </nav>
-      {compact && pageTools}
-      <div className="navigation-menu-group flex flex-wrap items-center gap-2 px-2.5 pt-2"><ThemeChanger compact /><QuickNavigation compact={compact} items={[...mainNav, ...utilityNav]} /></div>
+      {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
+      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group py-1.5">
+        <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
+        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined}>
+          {mobile === compact && !pageHeader?.active && <PageShareTools key={pathname} inMenu share={pathname.startsWith("/ledger/join/") ? { path: "/ledger" } : undefined} />}
+        </div>
+      </section>}
+      {status === "authenticated" && <div className="navigation-menu-group pt-1.5">
+        <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={cn(menuRow, "w-full text-left")}>
+          <LogOut size={18} aria-hidden="true" className="shrink-0" />{t("signOut")}
+        </button>
+      </div>}
     </div>;
   };
 
@@ -540,22 +557,6 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
           <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "navigation-brand inline-flex md:min-h-7")}>
             {logoText}
           </Link>
-          <nav aria-label={t("mainMenu")} className="hidden shrink-0 items-center gap-1 md:flex">
-            {mainNav.map(item => {
-              const isActive = active(pathname, item.href, item.exact);
-              return <Link key={item.href} href={item.href} aria-current={isActive ? "page" : undefined}
-                className={cn(DESKTOP_NAV_CONTROL, "gap-1.5")}>
-                {item.label}{lockFor(item.href)}
-              </Link>;
-            })}
-            <NavigationPopover label={t("userMenu")} align="start" className="navigation-service-popover" trigger={
-              <button type="button" data-current-section={(!inScreener && moreActive) || undefined} className={DESKTOP_NAV_CONTROL}>
-                {t("more")}
-              </button>
-            }>
-              {serviceMenu(false)}
-            </NavigationPopover>
-          </nav>
           <div ref={!mobile ? pageHeader?.setTitleTarget : undefined} data-navigation-desktop-context className={cn("hidden min-w-0 flex-1 md:block lg:flex-[0_1_16rem]", !pageHeader?.active && "md:hidden")} />
           {!pageHeader?.active && !inScreener && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{pathname === "/" || inEtfFeed ? null : mobilePageTitle}</span>}
           <div className="min-w-0 flex-1 md:hidden">
@@ -570,28 +571,16 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
             {inEtfFeed && <Link href="/etfs/draft" className={cn("service-button-quiet order-first inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-sm font-semibold text-brand-ink sm:px-2 md:min-h-7", CONTROL_FOCUS_CLS)}>
               <Plus size={16} aria-hidden="true" />{t("createEtf")}
             </Link>}
-            <StockSearchTrigger showDesktopLabel />
-            <div className="hidden md:block">
-              <NavigationPopover label={t("account")} className="navigation-service-popover text-base md:text-sm" trigger={
-                <button type="button" aria-label={t("account")} className="service-button navigation-action navigation-account">
+            {!mobile && <div className="hidden md:block">
+              <NavigationPopover label={t("userMenu")} className="navigation-service-popover" trigger={
+                <button type="button" aria-label={t("userMenu")} className={cn("service-button navigation-action navigation-account", CONTROL_FOCUS_CLS)}>
                   <UserRound size={18} aria-hidden="true" />
                 </button>
               }>
-                {(status !== "unauthenticated" || pathname !== "/login") && <div className="mb-1 border-b border-[var(--service-line)] pb-1">
-                  {status === "authenticated" ? <>
-                    <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className="navigation-menu-link flex min-h-11 items-center gap-3 px-2.5 py-2">
-                      <UserRound size={18} aria-hidden="true" className="shrink-0" />
-                      <span className="min-w-0 flex-1 break-words">{session?.user?.name || t("account")}{session?.user?.name && <span className="ml-2 text-xs text-[var(--service-muted)]">{t("account")}</span>}</span>
-                    </Link>
-                    <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="navigation-menu-link flex min-h-11 w-full items-center gap-3 px-2.5 py-2 text-left"><LogOut size={18} aria-hidden="true" className="shrink-0" />{t("signOut")}</button>
-                  </> : status === "unauthenticated" ?
-                    <Link href="/login" className="navigation-menu-link flex min-h-11 items-center gap-3 px-2.5 py-2"><LogIn size={18} aria-hidden="true" className="shrink-0" />{t("signIn")}</Link> :
-                    <span className="block px-2.5 py-3 text-[var(--service-muted)]">{t("checkingAccount")}</span>}
-                </div>}
-                <LanguageSelect />
+                {userMenu(false)}
               </NavigationPopover>
-            </div>
-            <button type="button" aria-label={t("serviceMenu")} aria-haspopup="dialog"
+            </div>}
+            <button type="button" aria-label={t("userMenu")} aria-haspopup="dialog"
               aria-controls="mobile-service-menu" aria-expanded={menuOpen}
               onClick={() => {
                 menuPagePosition.current = { x: window.scrollX, y: window.scrollY, url: window.location.href };
@@ -599,7 +588,7 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
                 setMenuPath(pathname);
               }}
               className={cn("navigation-action service-button md:!hidden", CONTROL_FOCUS_CLS)}>
-              <Menu size={22} aria-hidden="true" />
+              <UserRound size={22} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -639,7 +628,7 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
         <div ref={pageHeader?.setActionsTarget} data-navigation-actions className={cn("navigation-mobile-actions px-4 pb-1.5", !pageHeader?.active && "hidden")} />
       </header>}
 
-      {!inGame && <dialog ref={mobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("serviceMenu")}
+      {!inGame && <dialog ref={mobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
         onClose={() => setMenuPath(null)}
         onClick={event => {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();
@@ -653,22 +642,7 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
               <X size={22} aria-hidden="true" />
             </button>
           </div>
-          <div className="mb-4 border-b border-[var(--service-line)] py-4">
-            {status === "authenticated" ? <div className="flex flex-wrap items-center justify-between gap-x-2">
-              <Link href="/profile" className="navigation-menu-link flex min-h-11 items-center gap-2 px-2 font-semibold">
-                <UserRound size={18} aria-hidden="true" />{session?.user?.name || t("account")}
-              </Link>
-              <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="navigation-menu-link flex min-h-11 items-center gap-2 px-2">
-                <LogOut size={18} aria-hidden="true" />{t("signOut")}
-              </button>
-            </div> : status === "unauthenticated" && pathname !== "/login" ?
-              <Link href="/login" className="service-button flex min-h-12 items-center justify-center gap-2 bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">
-                <LogIn size={18} aria-hidden="true" />{t("signIn")}
-              </Link> : status === "loading" ?
-              <p role="status" className="px-2 py-2 text-[var(--service-muted)]">{t("checkingAccount")}</p> : null}
-          </div>
-          {serviceMenu(true)}
-          <div className="mt-4"><LanguageSelect /></div>
+          {userMenu(true)}
         </div>
       </dialog>}
 

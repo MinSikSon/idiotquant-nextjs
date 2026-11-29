@@ -1,6 +1,6 @@
 {
   "nav": {
-    "today": "Home",
+    "mailing": "Newsletter",
     "discover": "Discover",
     "analyze": "Analyze",
     "discoverStocks": "Stock screener",
@@ -219,7 +219,7 @@
     "signedIn": "Signed in",
     "guest": "Guest",
     "removeDate": "Remove date {date}",
-    "empty": "Use the search at the top to add stocks to compare.",
+    "empty": "Use search in the user menu to add stocks to compare.",
     "emptyHint": "The latest trading day is used by default. Use “Add or change comparison dates” to look up prices for other days.",
     "results": "Stock comparison results",
     "priceLoading": "Loading price",

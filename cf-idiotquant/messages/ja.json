@@ -1,6 +1,6 @@
 {
   "nav": {
-    "today": "ホーム",
+    "mailing": "メール配信",
     "discover": "発掘",
     "analyze": "分析",
     "discoverStocks": "銘柄発掘",
@@ -219,7 +219,7 @@
     "signedIn": "ログイン済み",
     "guest": "ゲスト",
     "removeDate": "{date}を削除",
-    "empty": "上部の検索から比較する銘柄を追加してください。",
+    "empty": "ユーザーメニューの検索から比較する銘柄を追加してください。",
     "emptyHint": "初期値は直近の取引日です。別の日の株価は「比較日の追加・変更」から確認できます。",
     "results": "銘柄比較結果",
     "priceLoading": "株価を取得中",
