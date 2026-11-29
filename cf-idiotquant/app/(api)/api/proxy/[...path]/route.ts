@@ -4,6 +4,7 @@ export const runtime = 'edge';
 
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
+import { isResearchPaywallEnabled, requireResearchAccess } from "@/lib/server/researchAccess";
 import { NextResponse } from "next/server";
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -58,24 +59,35 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
 
         const search = urlObj.search;
 
-        const backendHeaders = await createBackendHeaders(
-            req.headers,
-            isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
-            isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
-            isTradingOperations || isBilling,
-        );
-
         const baseUrl = (isBilling ? billingWorkerUrl : process.env.NEXT_PUBLIC_API_URL)?.replace(/\/$/, "");
         if (!baseUrl) return NextResponse.json(
             { success: false, error: "서버 연결 설정을 확인 중입니다." }, { status: 503 },
         );
         const backendUrl = `${baseUrl}/${path}${search}`;
+        const upstreamPath = new URL(backendUrl).pathname;
+        const isScanPreview = isGetOrHead && /^\/scan\/daily\/ticker\/[A-Za-z0-9.-]+\/?$/.test(upstreamPath) &&
+            urlObj.searchParams.getAll("limit").length === 1 && urlObj.searchParams.get("limit") === "1";
+        const isResearchScan = isResearchPaywallEnabled() && !isScanPreview &&
+            ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
+            /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath));
+        if (isResearchScan) {
+            const denied = await requireResearchAccess(session?.user?.id);
+            if (denied) return denied;
+        }
+
+        const backendHeaders = await createBackendHeaders(
+            req.headers,
+            isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
+            isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
+            isTradingOperations || isBilling,
+            isResearchScan,
+        );
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
-            ...(isBilling ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling) ? { cache: 'no-store' as const } : {}),
+            ...((isBilling || isResearchScan) ? { redirect: 'manual' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.
@@ -110,6 +122,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         // 응답 본문 가공 및 압축 해제 전달을 위해 압축 관련 메타 헤더 제거
         newResponseHeaders.delete('content-encoding');
         newResponseHeaders.delete('content-length');
+        if (isResearchScan) newResponseHeaders.set('Cache-Control', 'private, no-store');
 
         if (response.status >= 500) {
             const errText = await response.text();

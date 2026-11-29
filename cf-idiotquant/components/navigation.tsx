@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useState, useRef, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,6 +13,7 @@ import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
 import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
+import { isResearchPath } from "@/lib/researchAccess";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import {
   Home,
@@ -36,6 +37,7 @@ import {
   Swords,
   GitCompareArrows,
   Layers,
+  LockKeyhole,
   Plus,
 } from "lucide-react";
 
@@ -50,7 +52,6 @@ type NavItem = {
   icon: any;
   emoji?: string;   // 홈 온보딩 3D 모티브(돛단배·금화·젬)를 활용한 아이콘
   exact?: boolean;
-  badge?: string;
   adminOnly?: boolean;
   authOnly?: boolean;   // 로그인해야 보이는 항목 (미들웨어가 어차피 막지만, 못 쓸 메뉴를 띄우지 않는다)
 };
@@ -58,7 +59,7 @@ type NavItem = {
 // 홈 온보딩 순서에 맞춰 발굴 다음에 분석을 표시한다.
 const MAIN_NAV: NavItem[] = [
   { label: "오늘", message: "today", href: "/", icon: Home, exact: true },
-  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", badge: "Pro" },
+  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇" },
   { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine },
 ];
 
@@ -117,9 +118,9 @@ function active(pathname: string, href: string, exact = false) {
 
 /* ─── SIDEBAR NAV ITEM ────────────────────────────────────────────── */
 function SideItem({
-  href, label, icon: Icon, emoji, isActive, badge,
+  href, label, icon: Icon, emoji, isActive, locked,
 }: {
-  href: string; label: string; icon?: any; emoji?: string; isActive: boolean; badge?: string | null;
+  href: string; label: string; icon?: any; emoji?: string; isActive: boolean; locked?: React.ReactNode;
 }) {
   return (
     <Link
@@ -141,16 +142,7 @@ function SideItem({
         />
       )}
       <span className="flex-1 truncate">{label}</span>
-      {badge && (
-        <span className={cn(
-          "text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-tight",
-          isActive
-            ? "bg-brand-light dark:bg-brand-muted/50 text-brand-ink dark:text-brand-ink"
-            : "bg-neutral-200/60 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-400"
-        )}>
-          {badge}
-        </span>
-      )}
+      {locked}
     </Link>
   );
 }
@@ -259,6 +251,37 @@ export function NavbarWithSimpleLinks() {
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
   const isAdmin = realAdmin && !viewAsUser;
 
+  const paywallEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
+  const userId = paywallEnabled ? session?.user?.id : undefined;
+  const [researchAccess, setResearchAccess] = useState<{ userId: string; granted: boolean }>();
+  const researchGranted = !!userId && researchAccess?.userId === userId && researchAccess.granted;
+  const locale = useLocale();
+  const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
+  useEffect(() => {
+    if (!userId) return;
+    let controller: AbortController | undefined;
+    function updateAccess() {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      void fetch("/api/research-access", { cache: "no-store", signal: request.signal })
+        .then(async response => response.ok && (await response.json()).access === "granted")
+        .catch(() => false)
+        .then(granted => {
+          if (!request.signal.aborted && userId) setResearchAccess({ userId, granted });
+        });
+    }
+    updateAccess();
+    window.addEventListener("focus", updateAccess);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", updateAccess);
+    };
+  }, [pathname, userId]);
+
+  const lockFor = (href: string) => paywallEnabled && !researchGranted && isResearchPath(href.split("?")[0])
+    ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
+    : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
   const mainNav = MAIN_NAV.map(item => ({ ...item, label: labelFor(item) }));
   const canShow = (item: NavItem) => !item.authOnly || status === "authenticated";
@@ -386,6 +409,7 @@ export function NavbarWithSimpleLinks() {
                 <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">{item.label}</span>
+              {lockFor(item.href)}
               {isActive ? <Check size={16} aria-hidden="true" className="shrink-0" /> : compact && <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[var(--service-muted)]" />}
             </Link>;
           })}
@@ -439,7 +463,7 @@ export function NavbarWithSimpleLinks() {
                   icon={item.icon}
                   emoji={item.emoji}
                   isActive={isActive}
-                  badge={item.badge}
+                  locked={lockFor(item.href)}
                 />
               </Fragment>
             );
@@ -467,6 +491,7 @@ export function NavbarWithSimpleLinks() {
               label={item.label}
               icon={item.icon}
               isActive={active(pathname, item.href, item.exact)}
+              locked={lockFor(item.href)}
             />
           ))}
 
@@ -521,8 +546,8 @@ export function NavbarWithSimpleLinks() {
             {mainNav.map(item => {
               const isActive = active(pathname, item.href, item.exact);
               return <Link key={item.href} href={item.href} aria-current={isActive ? "page" : undefined}
-                className={DESKTOP_NAV_CONTROL}>
-                {item.label}
+                className={cn(DESKTOP_NAV_CONTROL, "gap-1.5")}>
+                {item.label}{lockFor(item.href)}
               </Link>;
             })}
             <NavigationPopover label={t("userMenu")} align="start" className="navigation-service-popover" trigger={

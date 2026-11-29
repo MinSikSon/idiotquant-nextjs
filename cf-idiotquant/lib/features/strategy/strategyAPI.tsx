@@ -1,17 +1,9 @@
+import { apiRequest } from "../apiRequest";
 
-export const getNcavList: any = async (financialInfoDate: string, marketInfoDate: string) => {
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/strategy/ncav?financialInfoDate=${financialInfoDate}&marketInfoDate=${marketInfoDate}`
-    const options: RequestInit = {
-        credentials: 'include',  // include credentials (like cookies) in the request
-        headers: {
-        }
-    }
-    let res = await fetch(url, options);
-    // console.log(`[getNcavList] financialInfoDate:`, financialInfoDate, `, marketInfoDate:`, marketInfoDate, `, url:`, url);
-    // console.log(`[getNcavList] res`, res);
-
-    return res.json();
-}
+export const getNcavList = (financialInfoDate: string, marketInfoDate: string) => {
+    const query = new URLSearchParams({ financialInfoDate, marketInfoDate });
+    return apiRequest(`/stock/strategy/ncav?${query}`);
+};
 
 export const setNcavList: any = async (financialInfoDate: string, marketInfoDate: string, ncavList: string) => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/strategy/ncav`

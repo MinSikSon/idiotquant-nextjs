@@ -65,7 +65,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
     './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },
   };
-  const source = readFileSync(new URL('../app/(screener)/screener/page.tsx', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../app/(screener)/screener/ScreenerScreen.tsx', import.meta.url), 'utf8');
   const script = ts.transpileModule(`${source}\nexport { ScreenerContent };`, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText;

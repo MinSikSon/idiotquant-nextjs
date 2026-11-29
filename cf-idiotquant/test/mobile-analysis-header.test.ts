@@ -4,11 +4,13 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import * as researchAccess from '@/lib/researchAccess';
 
-function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false) {
+function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', paywallEnabled = true) {
   const states: unknown[] = [];
   let cursor = 0;
   let effects: (() => unknown)[] = [];
+  let entitlementRequest: Promise<unknown> | undefined;
   const listeners = new Map<string, () => void>();
   const window = {
     scrollY: initialY, innerHeight: 800,
@@ -22,7 +24,9 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   runInNewContext(script, {
-    exports: output.exports, module: output, window, process: { env: {} },
+    exports: output.exports, module: output, window, process: { env: { NEXT_PUBLIC_PADDLE_CHECKOUT: String(paywallEnabled) } },
+    AbortController,
+    fetch: () => entitlementRequest = Promise.resolve({ ok: true, json: async () => ({ access }) }),
     document: {
       body: {},
       documentElement: { scrollHeight: 3000, classList: { add() {}, remove() {} } },
@@ -50,9 +54,10 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       if (name === 'next/navigation') return { usePathname: () => pathname };
       if (name === 'next-auth/react') return { useSession: () => ({
         status: role ? 'authenticated' : 'unauthenticated',
-        data: role ? { user: { role } } : null,
+        data: role ? { user: { id: access ? 'research-test' : undefined, role } } : null,
       }) };
       if (name === '@/lib/viewAsUser') return { useViewAsUser: () => viewAsUser };
+      if (name === '@/lib/researchAccess') return researchAccess;
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ active: true }) };
       return {};
@@ -81,7 +86,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   }
   render();
   for (const effect of effects) effect();
-  return { render, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
+  return { render, entitlementReady: async () => { await entitlementRequest; await new Promise(resolve => setImmediate(resolve)); }, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
 }
 
 test('주요 메뉴는 발굴과 분석을 순서대로 표시하고 현재 경로의 항목을 선택한다', () => {
@@ -91,10 +96,31 @@ test('주요 메뉴는 발굴과 분석을 순서대로 표시하고 현재 경�
     assert.equal(mobileTrigger.props['aria-haspopup'], 'dialog');
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
     assert.equal(bottomNav, undefined);
-    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children), ['오늘', '발굴', '분석']);
+    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[0]), ['오늘', '발굴', '분석']);
+    assert.deepEqual(Array.from(desktopLinks, (node: any) => node.props.children[1]?.props['aria-label']), [undefined, '유료 구독 필요', '유료 구독 필요']);
     assert.deepEqual(Array.from(mobileLinks, (node: any) => node.props.href), ['/', '/screener', '/analyze']);
     assert.equal(desktopLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
     assert.equal(mobileLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
+  }
+});
+
+test('운영 결제가 꺼져 있으면 비로그인 메뉴에도 잠금을 표시하지 않는다', () => {
+  const { desktopNav } = header(0, '/', undefined, false, undefined, false).render();
+  assert.equal(desktopNav.props.children[0][1].props.children[1], null);
+});
+
+test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라진다', async () => {
+  for (const access of ['granted', 'subscription-required'] as const) {
+    const app = header(0, '/', 'user', false, access);
+    await app.entitlementReady();
+    const { desktopNav, serviceMenus } = app.render();
+    const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
+    assert.equal(desktopNav.props.children[0][1].props.children[1]?.props['aria-label'], locked);
+    for (const menu of serviceMenus) {
+      const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
+      const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
+      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
+    }
   }
 });
 
