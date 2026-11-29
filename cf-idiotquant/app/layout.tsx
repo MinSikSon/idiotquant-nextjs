@@ -17,7 +17,6 @@ import { StockSearchProvider } from "@/components/stock-search-provider";
 import PageInputShortcuts from "@/components/page-input-shortcuts";
 import NavbarWithSimpleLinks from "@/components/navigation";
 import { ThemeProviderClient } from "./ThemeProviderClient";
-import { isResearchPaywallEnabled } from "@/lib/server/researchAccess";
 import { AuthProvider } from "@/components/auth-provider";
 import { MobilePageHeaderProvider } from "@/components/mobile-page-header";
 import { cn } from "@/lib/utils";
@@ -177,7 +176,7 @@ export default async function RootLayout({
             <AuthProvider>
               <StockSearchProvider>
               <MobilePageHeaderProvider>
-              <NavbarWithSimpleLinks paywallEnabled={isResearchPaywallEnabled()} />
+              <NavbarWithSimpleLinks />
               {/* 모바일 상단 헤더와 하단 안전 영역. 데스크톱 헤더는 문서 흐름 안에 있다. */}
               {/* min-h-screen(100vh) 이 아니라 100dvh 다.
                   모바일 브라우저에서 100vh 는 주소창이 접혔을 때의 큰 높이라, 주소창이

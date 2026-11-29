@@ -6,10 +6,15 @@ import test from 'node:test';
 import ts from 'typescript';
 
 // 공통 Provider를 실행하고 React 렌더링·라우터 경계만 대체한다.
-function harness() {
+function harness(initialUser: string | null = 'paid', granted = true, initialPath = '/compare', role: 'user' | 'admin' = 'user') {
   const slots: any[] = [];
   let cursor = 0;
-  let pathname = '/compare';
+  let pathname = initialPath;
+  let userId = initialUser;
+  let reads = 0;
+  const accessReplies: (() => void)[] = [];
+  const effects: { deps: unknown[]; cleanup?: () => void }[] = [];
+  let nextEffects: (() => void)[] = [];
   let tree: any;
   const routes: string[] = [];
   const jsx = (type: unknown, props: unknown) => ({ type, props });
@@ -20,6 +25,15 @@ function harness() {
       const index = cursor++;
       if (!(index in slots)) slots[index] = initial;
       return [slots[index], (value: any) => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
+    },
+    useEffect(callback: () => (() => void) | undefined, deps: unknown[]) {
+      const index = cursor++;
+      const previous = effects[index];
+      if (previous && deps.every((dep, i) => dep === previous.deps[i])) return;
+      nextEffects.push(() => {
+        previous?.cleanup?.();
+        effects[index] = { deps, cleanup: callback() };
+      });
     },
     useRef(initial: unknown) {
       const index = cursor++;
@@ -37,24 +51,42 @@ function harness() {
   class HTMLElement {}
   runInNewContext(script, {
     module: output, exports: output.exports, HTMLElement, document: { activeElement: new HTMLElement() },
+    window: { addEventListener() {}, removeEventListener() {} }, AbortController,
+    fetch: () => {
+      reads++;
+      return new Promise(resolve => accessReplies.push(() => resolve({
+        ok: true, json: async () => ({ access: granted ? 'granted' : 'subscription-required' }),
+      })));
+    },
     require(name: string) {
       if (name === 'next-intl') return koreanIntl;
+      if (name === 'next-auth/react') return { useSession: () => ({ status: userId ? 'authenticated' : 'unauthenticated', data: userId ? { user: { id: userId, role } } : null }) };
       if (name === 'react') return react;
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (name === 'react-dom') return { flushSync: (callback: () => void) => { callback(); render(); } };
       if (name === 'next/navigation') return { usePathname: () => pathname, useRouter: () => ({ push: (url: string) => routes.push(url) }) };
-      if (name === 'lucide-react') return { Search: 'Search' };
+      if (name === 'lucide-react') return { Search: 'Search', LockKeyhole: 'Lock' };
       if (name.endsWith('stock-search-modal')) return { StockSearchModal: 'Modal' };
       throw new Error(`예상하지 못한 import: ${name}`);
     },
   });
   function render() {
     cursor = 0;
+    nextEffects = [];
     tree = output.exports.StockSearchProvider({ children: 'page' });
+    for (const effect of nextEffects) effect();
   }
   render();
   return {
     render, routes,
+    accessReady: async () => {
+      for (const reply of accessReplies.splice(0)) reply();
+      await new Promise(resolve => setImmediate(resolve));
+      render();
+    },
+    reads: () => reads,
+    trigger: () => output.exports.StockSearchTrigger({}),
+    signIn: (value: string | null) => { userId = value; render(); },
     context: () => tree.props.value,
     modal: () => tree.props.children[1].props,
     route: (value: string) => { pathname = value; render(); },
@@ -62,8 +94,9 @@ function harness() {
 }
 
 for (const label of ['종목 검색', '비교할 종목 검색', '발굴 종목 검색', '잔고 종목 검색', '티커 매핑 검색']) {
-  test(`${label}: 선택은 모달을 닫은 뒤 현재 페이지 콜백으로 전달한다`, () => {
+  test(`${label}: 선택은 모달을 닫은 뒤 현재 페이지 콜백으로 전달한다`, async () => {
     const app = harness();
+    await app.accessReady();
     const selected: string[] = [];
     app.context().register({ label, onSelect(value: string) { assert.equal(app.modal().open, false); selected.push(value); } });
     app.render();
@@ -76,15 +109,17 @@ for (const label of ['종목 검색', '비교할 종목 검색', '발굴 종목 
   });
 }
 
-test('페이지가 등록되지 않은 곳에서는 분석 주소로 이동한다', () => {
+test('페이지가 등록되지 않은 곳에서는 분석 주소로 이동한다', async () => {
   const app = harness();
+  await app.accessReady();
   app.context().openSearch();
   app.modal().onSelect('삼성전자');
   assert.deepEqual(app.routes, [`/analyze?ticker=${encodeURIComponent('삼성전자')}`]);
 });
 
-test('이전 페이지의 늦은 해제는 새 페이지 검색 설정을 지우지 않는다', () => {
+test('이전 페이지의 늦은 해제는 새 페이지 검색 설정을 지우지 않는다', async () => {
   const app = harness();
+  await app.accessReady();
   const oldCleanup = app.context().register({ label: '이전', onSelect() {} });
   const cleanup = app.context().register({ label: '현재', market: 'US', options: ['AAPL'], onSelect() {} });
   oldCleanup();
@@ -94,12 +129,14 @@ test('이전 페이지의 늦은 해제는 새 페이지 검색 설정을 지우
   assert.equal(app.modal().options[0], 'AAPL');
   cleanup();
   app.render();
+  app.context().openSearch();
   app.modal().onSelect('AAPL');
   assert.deepEqual(app.routes, ['/analyze?ticker=AAPL']);
 });
 
-test('작업 중이거나 한도에 도달해도 가이드는 열리고 선택 실행은 막는다', () => {
+test('작업 중이거나 한도에 도달해도 가이드는 열리고 선택 실행은 막는다', async () => {
   const app = harness();
+  await app.accessReady();
   let selected = false;
   app.context().register({ disabled: true, onSelect() { selected = true; } });
   app.render();
@@ -109,8 +146,9 @@ test('작업 중이거나 한도에 도달해도 가이드는 열리고 선택 �
   assert.equal(selected, false);
 });
 
-test('닫기는 선택을 실행하지 않고, 페이지 이동 시 열린 모달을 닫는다', () => {
+test('닫기는 선택을 실행하지 않고, 페이지 이동 시 열린 모달을 닫는다', async () => {
   const app = harness();
+  await app.accessReady();
   app.context().openSearch();
   app.modal().onClose();
   app.render();
@@ -119,6 +157,62 @@ test('닫기는 선택을 실행하지 않고, 페이지 이동 시 열린 모�
   app.context().openSearch();
   app.route('/screener');
   assert.equal(app.modal().open, false);
+});
+
+test('비로그인과 무료 회원에게는 종목 검색 대신 구독 안내를 연다', async () => {
+  for (const user of [null, 'free']) {
+    const app = harness(user, false);
+    await app.accessReady();
+    assert.match(app.trigger().props['aria-label'], /유료 구독 필요/);
+    assert.equal(app.trigger().props['aria-haspopup'], undefined);
+    app.context().openSearch();
+    assert.equal(app.modal().open, false);
+    assert.deepEqual(app.routes, ['/search']);
+    assert.equal(app.reads(), user ? 1 : 0);
+  }
+});
+
+test('계정을 바꾸면 이전 계정의 응답과 열린 검색창을 재사용하지 않는다', async () => {
+  const app = harness('first');
+  app.signIn('second');
+  assert.equal(app.context().locked, true);
+  await app.accessReady();
+  app.context().openSearch();
+  assert.equal(app.modal().open, true);
+  app.signIn('third');
+  assert.equal(app.modal().open, false);
+  assert.equal(app.context().locked, true);
+  await app.accessReady();
+  assert.equal(app.modal().open, false);
+});
+
+test('메일링 관심종목 선택은 무료 회원도 사용하고 페이지 이동 후에는 닫힌다', async () => {
+  const app = harness('free', false, '/newsletter');
+  await app.accessReady();
+  const selected: string[] = [];
+  app.context().register({ purpose: 'mailing', onSelect: (ticker: string) => selected.push(ticker) });
+  app.render();
+  app.context().openSearch();
+  app.modal().onSelect('AAPL');
+  assert.deepEqual(selected, ['AAPL']);
+  app.route('/compare');
+  app.context().openSearch();
+  assert.equal(app.modal().open, false);
+  assert.deepEqual(app.routes, ['/search']);
+});
+
+test('관리자 종목 선택은 지정된 도구와 관리자 계정에서만 열고 리서치 권한은 그대로 둔다', async () => {
+  for (const [pathname, purpose] of [['/balance', 'balance'], ['/admin/ticker-map', 'ticker-map']]) {
+    for (const role of ['user', 'admin'] as const) {
+      const app = harness('account', false, pathname, role);
+      await app.accessReady();
+      app.context().register({ purpose, onSelect() {} });
+      app.render();
+      app.context().openSearch();
+      assert.equal(app.modal().open, role === 'admin');
+      assert.equal(app.context().researchGranted, false);
+    }
+  }
 });
 
 test('페이지가 다시 렌더링되면 최신 선택 함수를 사용하고 해제 시 등록을 정리한다', () => {

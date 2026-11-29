@@ -282,7 +282,7 @@ export default function NewsletterFlow({ checkoutEnabled, memberSandbox, sandbox
                                 <p className={styles.lede}>우상단 사용자 메뉴에서 관심종목 검색을 선택하고 종목명이나 티커를 입력해 주세요. 다음 단계로 가면 선택한 종목을 계정에 저장합니다.</p>
                             </div>
                             <div className={styles.stack}>
-                                <PageSearch label="관심종목 검색" onSelect={add} disabled={!ready || !!working} />
+                                <PageSearch purpose="mailing" label="관심종목 검색" onSelect={add} disabled={!ready || !!working} />
                                 {working === "search" && <p role="status">종목 확인 중</p>}
                                 {!ready && <p role="status">관심종목을 불러오는 중입니다.</p>}
                                 {listError && !error && !working && <RequestError message={listError} retry={() => {

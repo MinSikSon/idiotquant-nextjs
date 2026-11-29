@@ -7,11 +7,12 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import ThemeChanger from "@/components/theme_changer";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
-import { StockSearchTrigger } from "@/components/stock-search-provider";
+import { StockSearchTrigger, useStockSearchModal } from "@/components/stock-search-provider";
 import { PageShareTools } from "@/components/page-share";
 import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
 import { cn } from "@/lib/utils";
+import { isResearchPath } from "@/lib/researchAccess";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import {
@@ -220,7 +221,7 @@ function MiniSession({ session, status }: { session: any; status: string }) {
 }
 
 /* ─── MAIN EXPORT ─────────────────────────────────────────────────── */
-export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabled?: boolean } = {}) {
+export function NavbarWithSimpleLinks() {
   const t = useTranslations("nav");
   const { data: session, status } = useSession();
   const pathname = usePathname();
@@ -243,34 +244,10 @@ export function NavbarWithSimpleLinks({ paywallEnabled = false }: { paywallEnabl
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
   const isAdmin = realAdmin && !viewAsUser;
 
-  const userId = paywallEnabled ? session?.user?.id : undefined;
-  const [researchAccess, setResearchAccess] = useState<{ userId: string; granted: boolean }>();
-  const researchGranted = !!userId && researchAccess?.userId === userId && researchAccess.granted;
+  const { researchGranted } = useStockSearchModal();
   const locale = useLocale();
   const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
-  useEffect(() => {
-    if (!userId) return;
-    let controller: AbortController | undefined;
-    function updateAccess() {
-      controller?.abort();
-      const request = new AbortController();
-      controller = request;
-      void fetch("/api/research-access", { cache: "no-store", signal: request.signal })
-        .then(async response => response.ok && (await response.json()).access === "granted")
-        .catch(() => false)
-        .then(granted => {
-          if (!request.signal.aborted && userId) setResearchAccess({ userId, granted });
-        });
-    }
-    updateAccess();
-    window.addEventListener("focus", updateAccess);
-    return () => {
-      controller?.abort();
-      window.removeEventListener("focus", updateAccess);
-    };
-  }, [pathname, userId]);
-
-  const lockFor = (href: string) => paywallEnabled && !researchGranted && (href === "/backtest" || href === "/screener?filter=liked")
+  const lockFor = (href: string) => !researchGranted && isResearchPath(href.split("?")[0])
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
