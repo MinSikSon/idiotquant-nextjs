@@ -12,7 +12,7 @@ import { EtfShareButton } from "../EtfShareButton";
 
 const PAGE_SIZE = 20;
 const actionClass = `min-h-11 rounded px-2 text-sm font-semibold text-brand-ink hover:underline disabled:opacity-50 ${CONTROL_FOCUS_CLS}`;
-const fieldClass = `mt-1 w-full bg-white px-3 py-2 text-base dark:bg-surface-dark-card ${CONTROL_INPUT_CLS}`;
+const fieldClass = `mt-1 w-full bg-surface-card px-3 py-2 text-base dark:bg-surface-dark-card ${CONTROL_INPUT_CLS}`;
 
 type Action = { id: string; kind: "edit"; description: CommunityEtfDescription } | { id: string; kind: "delete" };
 

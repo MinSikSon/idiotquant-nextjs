@@ -108,7 +108,7 @@ test("게임에서는 공통 헤더의 서비스 이름도 idiotgames로 바뀐�
         "게임 경로에서 브랜드 접미사를 GAMES로 바꾸지 않는다",
     );
     assert.equal(
-        (nav.match(/IDIOT<span className="text-brand">\{brandSuffix\}<\/span>/g) ?? []).length,
+        (nav.match(/IDIOT<span className="[^"]*">\{brandSuffix\}<\/span>/g) ?? []).length,
         1,
         "공통 게임 내비게이션이 같은 브랜드 변수를 쓰지 않는다",
     );

@@ -88,7 +88,7 @@ export const SearchGuide = ({ onSelect, market, showAnalysis = true }: { showAna
               { label: "PER",       value: "12.5x", desc: t("perBasis"),       color: "text-neutral-700 dark:text-neutral-200" },
               { label: "EPS",       value: "₩6.3K", desc: t("epsBasis"),         color: "text-neutral-700 dark:text-neutral-200" },
             ].map(m => (
-              <div key={m.label} className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-3.5">
+              <div key={m.label} className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-3.5">
                 <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-1">{m.label}</p>
                 <p className={cn("text-xl font-semibold font-mono tabular-nums leading-none", m.color)}>{m.value}</p>
                 <p className="text-[9px] text-neutral-400 mt-1">{m.desc}</p>
@@ -96,7 +96,7 @@ export const SearchGuide = ({ onSelect, market, showAnalysis = true }: { showAna
             ))}
           </div>
 
-          <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+          <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
             <div className="px-5 py-3.5 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-2">
               <BarChart3 className="w-3.5 h-3.5 text-neutral-400" />
               <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t("target")}</span>
@@ -126,7 +126,7 @@ export const SearchGuide = ({ onSelect, market, showAnalysis = true }: { showAna
       </section>
 
       {/* ── Grade + Models ── */}
-      <section className="px-4 py-14 border-t border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark">
+      <section className="px-4 py-14 border-t border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark">
         <div className="max-w-[1600px] lg:max-w-none mx-auto space-y-12">
 
           {/* Grade scale */}
@@ -191,7 +191,7 @@ export const SearchGuide = ({ onSelect, market, showAnalysis = true }: { showAna
                       onBlur={() => setHoveredModel(null)}
                       aria-expanded={isExplained}
                       aria-controls={isExplained ? `guide-model-${m.name}` : undefined}
-                      className="w-full flex items-center gap-3.5 text-left rounded-md focus-visible:outline-2 focus-visible:outline-brand"
+                      className="w-full flex items-center gap-3.5 text-left rounded-md focus-visible:outline-2 focus-visible:outline-brand-ink"
                     >
                       <span className={cn("px-2.5 py-1.5 rounded-lg font-semibold font-mono text-sm tracking-tight shrink-0 min-w-[3.5rem] text-center", m.bg, m.color)}>
                         {"label" in m ? m.label : m.name}

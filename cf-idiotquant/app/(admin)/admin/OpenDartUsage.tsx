@@ -34,7 +34,7 @@ export default function OpenDartUsage() {
   }, [refresh]);
 
   return (
-    <section aria-label="OpenDART API 사용량" className="mb-6 rounded-xl border border-neutral-200/70 bg-white p-5 dark:border-surface-dark-border dark:bg-surface-dark">
+    <section aria-label="OpenDART API 사용량" className="mb-6 rounded-xl border border-neutral-200/70 bg-surface-card p-5 dark:border-surface-dark-border dark:bg-surface-dark">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">OpenDART API 사용량</h2>
         <button type="button" onClick={() => { setLoading(true); setError(null); setRefresh(value => value + 1); }} disabled={loading} className="min-h-11 rounded-lg border border-neutral-200 px-3 text-xs disabled:opacity-50 dark:border-border-subtle-dark">

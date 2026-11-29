@@ -144,7 +144,7 @@ export default function TradingActivityPanel({
         {onRefresh && (
           <button
             onClick={onRefresh}
-            className="min-h-11 sm:min-h-0 shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-neutral-500 dark:text-neutral-400 bg-white dark:bg-surface-dark border border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-300/50 dark:hover:border-neutral-600/50 transition-colors"
+            className="min-h-11 sm:min-h-0 shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-neutral-500 dark:text-neutral-400 bg-surface-card dark:bg-surface-dark border border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-300/50 dark:hover:border-neutral-600/50 transition-colors"
           >
             <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
             새로고침

@@ -44,7 +44,7 @@ export function ErrorFallback({
         
         <button
           onClick={() => window.location.reload()}
-          className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark text-neutral-700 dark:text-neutral-300 rounded-2xl font-bold hover:bg-[#f5f1eb] dark:hover:bg-surface-dark-muted transition-all active:scale-95"
+          className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark text-neutral-700 dark:text-neutral-300 rounded-2xl font-bold hover:bg-[#f5f1eb] dark:hover:bg-surface-dark-muted transition-all active:scale-95"
         >
           <RotateCw size={18} />
           페이지 새로고침

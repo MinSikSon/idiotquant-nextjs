@@ -34,13 +34,13 @@ import { DEFAULT_BALANCE_RANGE, netWorth } from "@/lib/features/ledger/balances"
 const CTL_CLS =
     "w-full px-3 min-h-[44px] bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark " +
     "rounded-xl text-sm font-bold text-neutral-900 dark:text-white " +
-    "focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand";
+    "focus:outline-none focus:ring-1 focus:ring-brand-ink focus:border-brand-ink";
 
 const FIELD_LABEL_CLS =
     "text-[10px] font-black text-neutral-400 dark:text-neutral-500 uppercase tracking-widest";
 
 const CARD_CLS =
-    "bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl";
+    "bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl";
 
 const CHIP_CLS =
     "min-h-[40px] px-3.5 rounded-xl border text-[13px] font-bold transition-colors";
@@ -517,7 +517,7 @@ export default function LedgerPage() {
                         </p>
                         <Link
                             href="/login?callbackUrl=/ledger"
-                            className="inline-block service-button mt-4 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-xs font-black"
+                            className="inline-block service-button mt-4 px-5 py-2.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black"
                         >
                             다시 로그인
                         </Link>
@@ -534,7 +534,7 @@ export default function LedgerPage() {
             {toast && (
                 <div
                     role="status"
-                    className="fixed top-[60px] md:top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-brand text-white text-xs font-black shadow-lg shadow-brand/30"
+                    className="fixed top-[60px] md:top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-brand text-brand-on text-xs font-black shadow-lg shadow-brand/30"
                 >
                     {toast}
                 </div>
@@ -557,7 +557,7 @@ export default function LedgerPage() {
                                     className={cn(
                                         "shrink-0 min-h-[40px] px-3.5 rounded-xl text-[13px] font-bold transition-colors",
                                         on
-                                            ? "bg-brand text-white"
+                                            ? "bg-brand text-brand-on"
                                             : "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover"
                                     )}
                                 >
@@ -642,7 +642,7 @@ export default function LedgerPage() {
                                             <span className={cn(
                                                 "w-6 h-[18px] flex items-center justify-center rounded-full text-[11px] font-black tabular-nums",
                                                 isToday
-                                                    ? "bg-brand text-white"
+                                                    ? "bg-brand text-brand-on"
                                                     : i % 7 === 0 ? "text-red-500"
                                                         : i % 7 === 6 ? "text-sky-500"
                                                             : "text-neutral-700 dark:text-neutral-300"
@@ -865,7 +865,7 @@ export default function LedgerPage() {
                                         "px-3 min-h-[34px] text-[11px] font-black transition-colors",
                                         barKind === k
                                             ? KIND_STYLE[k].solid
-                                            : "bg-white dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
+                                            : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
                                     )}
                                 >
                                     {KIND_STYLE[k].label}
@@ -953,7 +953,7 @@ export default function LedgerPage() {
             {shareOpen && (
                 <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
                     <div className="absolute inset-0 bg-neutral-900/45" onClick={() => setShareOpen(false)} aria-hidden />
-                    <div className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-white dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl">
+                    <div className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface-card dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl">
                         <div className="sm:hidden w-9 h-1 rounded-full bg-neutral-200 dark:bg-surface-dark-muted mx-auto mt-1 mb-3" aria-hidden />
                         <h2 className="text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white mb-1">
                             함께 쓰기
@@ -998,7 +998,7 @@ export default function LedgerPage() {
                                             setCopied(true);
                                             setToast("링크를 복사했습니다");
                                         }}
-                                        className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-white text-sm font-black flex items-center justify-center gap-1.5"
+                                        className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-brand-on text-sm font-black flex items-center justify-center gap-1.5"
                                     >
                                         {copied ? <Check size={16} strokeWidth={2.6} /> : <Link2 size={16} strokeWidth={2.4} />}
                                         {copied ? "복사했습니다" : "링크 복사"}
@@ -1012,7 +1012,7 @@ export default function LedgerPage() {
                                     type="button"
                                     onClick={() => dispatch(reqCreateLedgerInvite())}
                                     disabled={mutating}
-                                    className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-white text-sm font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
+                                    className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-brand-on text-sm font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
                                 >
                                     <Link2 size={16} strokeWidth={2.4} />
                                     {mutating ? "만드는 중…" : "초대 링크 만들기"}
@@ -1048,7 +1048,7 @@ export default function LedgerPage() {
                     <form
                         onSubmit={handleSubmit}
                         style={dragY ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined}
-                        className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-white dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl transition-transform duration-200"
+                        className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface-card dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl transition-transform duration-200"
                     >
                         {/* 손잡이·제목 줄이 드래그 영역 — 본문은 스크롤이라 여기서만 잡는다 */}
                         <div
@@ -1098,7 +1098,7 @@ export default function LedgerPage() {
                         {/* 금액 — 이 화면에서 가장 자주 치는 값이라 가장 크게 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <label htmlFor="f-amt" className={FIELD_LABEL_CLS}>금액</label>
-                            <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
+                            <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand-ink focus-within:ring-1 focus-within:ring-brand-ink">
                                 <input
                                     ref={amountRef}
                                     id="f-amt" type="text" inputMode="numeric" required placeholder="0"
@@ -1119,7 +1119,7 @@ export default function LedgerPage() {
                                         key={v}
                                         type="button"
                                         onClick={() => { setAmountNumber(amountValue() + v); setFormError(null); }}
-                                        className={cn(CHIP_CLS, "flex-1 border-neutral-200 dark:border-surface-dark-border bg-white dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
+                                        className={cn(CHIP_CLS, "flex-1 border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
                                     >
                                         +{(v / 10000).toLocaleString("ko-KR")}만
                                     </button>
@@ -1127,7 +1127,7 @@ export default function LedgerPage() {
                                 <button
                                     type="button"
                                     onClick={() => { setFAmount(""); amountRef.current?.focus(); }}
-                                    className={cn(CHIP_CLS, "w-11 px-0 border-neutral-200 dark:border-surface-dark-border bg-white dark:bg-surface-dark-card text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
+                                    className={cn(CHIP_CLS, "w-11 px-0 border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
                                     aria-label="금액 지우기"
                                 >
                                     ←
@@ -1224,7 +1224,7 @@ export default function LedgerPage() {
                                     />
                                     <button type="button" onClick={handleSaveCategory}
                                         disabled={mutating || !newCatLabel.trim()}
-                                        className="service-button min-h-[44px] px-4 bg-brand hover:bg-brand-hover text-white text-xs font-black disabled:opacity-50">
+                                        className="service-button min-h-[44px] px-4 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black disabled:opacity-50">
                                         {catEditId !== null ? "저장" : "추가"}
                                     </button>
                                     <button type="button" onClick={closeCatForm}
@@ -1245,11 +1245,11 @@ export default function LedgerPage() {
                             <label htmlFor="f-date" className={FIELD_LABEL_CLS}>날짜</label>
                             <div className="flex gap-1.5 items-center">
                                 <button type="button" onClick={() => setFDate(todayKst())}
-                                    className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-white dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
+                                    className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
                                     오늘
                                 </button>
                                 <button type="button" onClick={() => setFDate(shiftDay(todayKst(), -1))}
-                                    className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-white dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
+                                    className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
                                     어제
                                 </button>
                                 <input id="f-date" type="date" required value={fDate}

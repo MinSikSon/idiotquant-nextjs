@@ -42,7 +42,7 @@ export const PAGE_ACTION_CLS =
 // 다크 채움은 흰 글자 4.5:1과 캔버스 대비 3:1을 함께 확보한다.
 export const PAGE_PRIMARY_ACTION_CLS =
   "service-button inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold " +
-  "bg-brand text-white hover:bg-brand-hover " +
+  "bg-brand text-brand-on hover:bg-brand-hover " +
   CONTROL_FOCUS_CLS + " " + CONTROL_DISABLED_CLS;
 
 export function PageHeader({

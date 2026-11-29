@@ -43,7 +43,7 @@ const BS_SECTIONS: SectionDef[] = [
         label: "자산",
         labelEn: "ASSETS",
         accent: "border-brand/50 bg-brand-light text-brand-ink-hover dark:bg-brand-muted/40 dark:text-brand-ink",
-        dotColor: "bg-brand",
+        dotColor: "bg-brand-ink",
         items: [
             {
                 label: "현금 및 현금성 자산",
@@ -282,7 +282,7 @@ function SectionTable({
     return (
         <div className="min-w-0">
             <p className="border-b border-neutral-200 px-3 py-2 text-[13px] leading-5 text-neutral-600 dark:border-border-subtle-dark dark:text-neutral-300 sm:hidden">{t("scrollHint")}</p>
-        <div className="relative max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand" role="region" aria-label={t("financialPeriods")} tabIndex={0}>
+        <div className="relative max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-ink" role="region" aria-label={t("financialPeriods")} tabIndex={0}>
             <table className="w-full table-fixed border-separate border-spacing-0 text-[15px]" style={{ minWidth: `${128 + columns.length * 144}px` }}>
                 <caption className="sr-only">{t("caption")}</caption>
                 <colgroup>
@@ -361,7 +361,7 @@ function SectionTable({
                                             "sticky left-0 z-10 border-b border-r border-neutral-200 px-4 py-4 text-left font-normal transition-colors duration-100 dark:border-border-subtle-dark sm:px-5",
                                             item.isTotal
                                                 ? "bg-surface-canvas dark:bg-surface-dark-card group-hover:bg-surface-muted-hover dark:group-hover:bg-surface-dark-muted"
-                                                : "bg-white dark:bg-surface-dark-card group-hover:bg-surface-muted-hover/60 dark:group-hover:bg-surface-dark-muted/10"
+                                                : "bg-surface-card dark:bg-surface-dark-card group-hover:bg-surface-muted-hover/60 dark:group-hover:bg-surface-dark-muted/10"
                                         )}>
                                             <InfoPopover label={item.label} description={item.description} isTotal={item.isTotal} />
                                         </th>

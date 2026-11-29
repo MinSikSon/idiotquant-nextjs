@@ -11,7 +11,7 @@ import { etfPickerHref, readEtfDraft, writeEtfDraft } from "@/lib/features/commu
 import { CONTROL_FOCUS_CLS, CONTROL_INPUT_CLS } from "@/lib/ui-controls";
 import { EtfShareButton } from "../EtfShareButton";
 
-const fieldClass = `mt-2 w-full bg-white px-3 py-2 text-base dark:bg-surface-dark-card ${CONTROL_INPUT_CLS}`;
+const fieldClass = `mt-2 w-full bg-surface-card px-3 py-2 text-base dark:bg-surface-dark-card ${CONTROL_INPUT_CLS}`;
 
 export default function NewCommunityEtfPage() {
     const { status } = useSession();

@@ -46,7 +46,7 @@ export default function RefillSettings({
     const editorOpen = editing;
 
     return (
-        <section className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4" aria-label="자동매매 토큰 리필">
+        <section className="rounded-xl border border-neutral-200 bg-surface-card px-2.5 py-1.5 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4" aria-label="자동매매 토큰 리필">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <h4 className="flex items-center gap-1.5 text-sm font-bold text-neutral-900 dark:text-neutral-100"><Coins size={15} className="text-neutral-900 dark:text-neutral-100" />토큰 자동 리필<DetailHelp label="토큰 자동 리필">월 예산을 바탕으로 활성 종목에 원화 포인트를 나눠 적립합니다. 리필 주기는 {data.period_minutes}분으로 고정이며, 충전 시간은 {data.market_hours || "설정된 장중 시간"}입니다. 아래 금액은 저장된 계좌 기본 예산의 배분값이며, 풀별 예산 설정에 따라 실제 충전액은 달라질 수 있습니다. 실제 충전 내역은 충전 그래프에서 확인할 수 있습니다.</DetailHelp></h4>
                 {canEdit ? <button type="button" aria-expanded={editorOpen} aria-controls={editorId} disabled={saving} onClick={() => { if (!editorOpen) setBudget(String(data.monthly_budget_krw ?? 0)); setEditing(!editorOpen); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-neutral-900 dark:text-neutral-100 hover:bg-neutral-900/10 dark:hover:bg-neutral-100/10 disabled:opacity-50"><Pencil size={12} />예산 변경</button> : <span className="text-xs text-neutral-400">{data.has_account ? "읽기 전용" : "계좌 미등록"}</span>}

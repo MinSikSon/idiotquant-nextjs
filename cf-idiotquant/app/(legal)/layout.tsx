@@ -14,7 +14,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                 <div className="flex justify-center mb-8">
                     <Link href="/" className="group flex items-center gap-3">
                         <div className="w-10 h-10 bg-brand rounded-2xl flex items-center justify-center shadow-sm shadow-brand/20">
-                            <span className="text-white text-[12px] font-black italic leading-none">IQ</span>
+                            <span className="text-brand-on text-[12px] font-black italic leading-none">IQ</span>
                         </div>
                         <span className="font-black tracking-tighter text-lg text-neutral-900 dark:text-white">
                             IDIOT<span className="text-brand-ink">QUANT</span>
@@ -22,7 +22,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                     </Link>
                 </div>
 
-                <article className="desktop-document bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-6 py-8 md:px-10 md:py-10">
+                <article className="desktop-document bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-6 py-8 md:px-10 md:py-10">
                     {children}
                 </article>
 

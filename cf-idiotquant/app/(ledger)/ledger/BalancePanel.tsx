@@ -32,7 +32,7 @@ import {
 const FIELD_LABEL_CLS =
     "text-[10px] font-black text-neutral-400 dark:text-neutral-500 uppercase tracking-widest";
 const CARD_CLS =
-    "bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl";
+    "bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl";
 
 interface DraftItem {
     id: number;
@@ -209,7 +209,7 @@ function CompareTooltip({ active, payload }: { active?: boolean; payload?: { pay
     if (!active || !payload?.length) return null;
     const p = payload[0]!.payload;
     return (
-        <div className="rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card px-3 py-2 shadow-lg">
+        <div className="rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card px-3 py-2 shadow-lg">
             <div className="text-[11px] font-black text-neutral-500 dark:text-neutral-400">{p.month}</div>
             {([
                 [SERIES.net, p.net],
@@ -367,20 +367,20 @@ export function BalancePanel({
                                                 <input type="text" maxLength={80} value={item.name}
                                                     placeholder={kind === "asset" ? "예: 예금, 주식, 부동산" : "예: 주택담보대출, 카드값"}
                                                     onChange={e => updateItem(item.id, { name: e.target.value })}
-                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-2 text-sm text-neutral-900 dark:text-white" />
+                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-2 text-sm text-neutral-900 dark:text-white" />
                                             </label>
                                             <label className="min-w-0 text-[11px] font-bold text-neutral-500">
                                                 금액 (원)
                                                 <input type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={item.amount}
                                                     onChange={e => updateItem(item.id, { amount: fmt(digits(e.target.value)) })}
                                                     onFocus={e => e.currentTarget.select()}
-                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-2 text-right text-sm tabular-nums text-neutral-900 dark:text-white" />
+                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-2 text-right text-sm tabular-nums text-neutral-900 dark:text-white" />
                                             </label>
                                             <label className="min-w-0 text-[11px] font-bold text-neutral-500">
                                                 {rateLabel}
                                                 <input type="text" inputMode={kind === "asset" ? "text" : "decimal"} autoComplete="off" placeholder="선택 입력" value={item.rate}
                                                     onChange={e => updateItem(item.id, { rate: e.target.value })}
-                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-2 text-right text-sm tabular-nums text-neutral-900 dark:text-white" />
+                                                    className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-2 text-right text-sm tabular-nums text-neutral-900 dark:text-white" />
                                             </label>
                                             <button type="button" aria-label={`${label} ${index + 1} ${item.name} 삭제`}
                                                 onClick={() => setDraft(prev => prev.filter(row => row.id !== item.id))}
@@ -429,7 +429,7 @@ export function BalancePanel({
                         )}
                         <button
                             type="button" onClick={save} disabled={mutating}
-                            className="service-button flex-1 min-h-[44px] bg-brand text-white text-[13px] font-black disabled:opacity-40"
+                            className="service-button flex-1 min-h-[44px] bg-brand text-brand-on text-[13px] font-black disabled:opacity-40"
                         >
                             {mutating ? "저장 중…" : "저장"}
                         </button>
@@ -493,8 +493,8 @@ export function BalancePanel({
                                     className={cn(
                                         "px-2.5 min-h-[30px] text-[11px] font-black transition-colors",
                                         range === r.months
-                                            ? "bg-brand text-white"
-                                            : "bg-white dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted",
+                                            ? "bg-brand text-brand-on"
+                                            : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted",
                                     )}
                                 >
                                     {r.label}

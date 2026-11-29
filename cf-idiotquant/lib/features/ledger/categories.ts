@@ -57,7 +57,7 @@ export const KIND_STYLE: Record<LedgerKind, {
 }> = {
     income: {
         label: "수입",
-        solid: "bg-brand border-brand text-white",
+        solid: "bg-brand border-brand text-brand-on",
         bar: "bg-brand",
         badge: "bg-brand-light text-brand-ink dark:bg-brand-muted/60 dark:text-brand-ink",
         amount: "text-brand-ink",

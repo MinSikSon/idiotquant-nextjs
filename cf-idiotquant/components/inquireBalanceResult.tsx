@@ -226,7 +226,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             </div>
 
             {/* 메인 요약 카드 (계좌 선택기는 페이지 상단 AccountSelector로 이동됨) */}
-            <details className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">보유 주식 기준 상세 지표</summary>
+            <details className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">보유 주식 기준 상세 지표</summary>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-neutral-100 dark:divide-border-subtle-dark">
                     <SummaryItem
                         icon={<Percent size={13} />}
@@ -267,7 +267,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             })()}
 
             {/* 테이블 섹션 */}
-            <div className="overflow-hidden bg-white dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
+            <div className="overflow-hidden bg-surface-card dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
                 <SortableBalanceTable
                     inventoryData={props.kiBalance.output1 || []}
                     isUs={isUs}
@@ -681,7 +681,7 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[2rem] p-6 shadow-none space-y-6 relative mx-4">
+            <div className="w-full max-w-md bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[2rem] p-6 shadow-none space-y-6 relative mx-4">
                 
                 <div className="flex items-center justify-between">
                     <div>

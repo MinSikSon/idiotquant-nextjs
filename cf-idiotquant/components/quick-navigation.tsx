@@ -90,7 +90,7 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
         {!compact && <><span className="hidden xl:inline">{t("title")}</span><kbd className="text-[10px]">{modifier} K</kbd></>}
       </button>
       {modifier && createPortal(<dialog ref={dialog} aria-label={t("title")} onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}
-        className="fixed inset-0 m-auto w-[calc(100%_-_32px)] max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-100">
+        className="fixed inset-0 m-auto w-[calc(100%_-_32px)] max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-surface-card p-0 text-neutral-900 shadow-2xl backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-100">
         <div className="flex items-center gap-3 border-b border-neutral-500 px-4 dark:border-neutral-500">
           <Search size={17} aria-hidden="true" className="shrink-0 text-neutral-600 dark:text-neutral-400" />
           <input ref={input} value={query} onChange={event => { setQuery(event.target.value); setSelected(0); }}
