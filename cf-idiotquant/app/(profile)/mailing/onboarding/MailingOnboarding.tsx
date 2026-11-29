@@ -67,13 +67,16 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
 
     if (step === 0) {
         return (
-            <div className={styles.welcome}>
+            <div className={`${styles.page} ${styles.welcome} relative`}>
+                <div className="absolute right-4 top-2 sm:right-8">
+                    <ThemeChanger compact />
+                </div>
                 <div className={styles.welcomeContent}>
                     <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt=""
                         className="mx-auto h-auto w-24 sm:w-32" />
                     <h1 ref={heading} tabIndex={-1} className="mt-5 text-3xl font-bold tracking-tight focus:outline-none sm:text-4xl">아침 종목 메일</h1>
-                    <p className="mt-3 text-base text-[#554b3c] sm:text-lg">관심 시장과 투자 조건을 골라보세요.</p>
-                    <button type="button" className={`service-button ${styles.startButton}`} onClick={() => setStep(1)}>
+                    <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">관심 시장과 투자 조건을 골라보세요.</p>
+                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep(1)}>
                         시작하기
                     </button>
                 </div>
