@@ -3,6 +3,7 @@
   --paper: #fff8ed;
   --field: #fffaf1;
   --ink: #211e19;
+  --muted: #554b3c;
   --line: #918473;
   --gold: #ffcb58;
   --gold-ink: #211e19;
@@ -19,6 +20,7 @@
   --paper: #2d2620;
   --field: #382f25;
   --ink: #fbecd8;
+  --muted: #d5c1aa;
   --line: #776653;
   --gold: #dcb478;
   --gold-ink: #241b12;
@@ -87,9 +89,6 @@
   min-height: calc(100svh - 4rem);
   place-items: center;
   padding: 28px 24px max(42px, env(safe-area-inset-bottom));
-  background: #fffdfa;
-  color: #211e19;
-  color-scheme: light;
 }
 
 .welcomeContent {
@@ -99,19 +98,7 @@
   text-wrap: balance;
 }
 
-.welcome .startButton {
-  --button-edge: #a96a0d;
-  --button-rest-depth: 3px;
+.startButton {
   width: 100%;
-  min-height: 48px;
   margin-top: 24px;
-  border: 1px solid #795018;
-  border-radius: 10px;
-  background: #ffcb58;
-  color: #211e19;
-  font-weight: 750;
-}
-
-.welcome .startButton:focus-visible {
-  outline-color: #795018;
 }
