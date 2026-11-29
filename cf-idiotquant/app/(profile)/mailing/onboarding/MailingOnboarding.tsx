@@ -29,16 +29,16 @@ const button = `service-button ${styles.control} px-3 py-2`;
 const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
 
-export default function MailingOnboarding({ signedIn, email }: { signedIn: boolean; email: string | null }) {
-    const [step, setStep] = useState<Step>(signedIn ? 1 : "welcome");
+export default function MailingOnboarding({ home = false, signedIn, email }: { home?: boolean; signedIn: boolean; email: string | null }) {
+    const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, true]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
     const heading = useRef<HTMLHeadingElement>(null);
 
     useEffect(() => {
-        heading.current?.focus();
-    }, [step]);
+        heading.current?.focus({ preventScroll: home && step === "welcome" });
+    }, [home, step]);
 
     useEffect(() => {
         if (step !== 3) return;
@@ -62,26 +62,102 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
 
     if (step === "welcome") {
         return (
-            <div className={`${styles.page} ${styles.welcome} relative`}>
+            <div className={`${styles.page} ${styles.welcome} ${home ? styles.homePage : ""} relative`}>
                 <div className="absolute right-4 top-2 sm:right-8">
                     <ThemeChanger compact />
                 </div>
-                <div className={styles.welcomeContent}>
-                    <div className={styles.welcomeIllustration}>
-                        <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
+                <div className={home ? styles.homeWelcome : "contents"}>
+                    {home && (
+                        <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
+                            <p>
+                                <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익과 자산 대비 주가로 좁혀 보세요.
+                                수익성 조건과 자산 조건을 함께 사용해 살펴볼 후보를 추릴 수 있어요.
+                            </p>
+                            <p>
+                                <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                가격 차이가 눈에 띈다면 분석 화면에서 매출과 이익이 어떻게 바뀌었는지, 부채나 거래 상태에 위험 신호가 있는지 살펴보세요.
+                                같은 기업이라도 어떤 재무 항목과 가정을 쓰는지에 따라 적정가치 추정치가 달라질 수 있어요.
+                                같은 전략을 비교할 때도 재무 자료가 어느 기간의 것인지 함께 확인해 보세요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                자산을 기준으로 볼 때는 장부에 적힌 자산이 무엇으로 이루어졌는지부터 살펴보세요.
+                                예를 들어 현금과 매출채권은 같은 유동자산에 들어가도 회수되는 시점이 다릅니다.
+                                순유동자산 전략은 유동자산에서 부채를 뺀 값과 그 기업의 시가총액을 비교하는 데서 출발해요.
+                                이익을 기준으로 볼 때는 최근 흑자가 일회성인지, 앞선 기간에도 비슷한 수준을 유지했는지 재무 흐름에서 확인할 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                종목을 비교할 때는 가격만 나란히 보기보다 기준일과 통화, 재무 기간도 함께 확인해 보세요.
+                                한국과 미국 기업의 금액을 읽을 때는 원화와 달러를 구분하고, 주당 가격과 회사 전체의 시가총액도 따로 봐야 해요.
+                                처음에 고른 후보를 다시 확인하고 싶다면 로그인 후 관심종목에 저장해 둘 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                분석 화면의 전략별 적정가치에는 같은 현재가가 기준으로 표시됩니다. 기준선보다 높거나 낮게 나온 전략을 살펴보고,
+                                그 차이가 매출이나 이익 추정에서 생겼는지, 장부상 자산에 어떤 가정을 적용해서 생겼는지 확인해 보세요.
+                                재무 흐름을 볼 때는 한 분기의 값과 여러 분기의 방향을 함께 읽으면 최근에 달라진 부분을 찾아보기 쉬워요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                거래량 조건을 적용하면 관심 있는 가격대라도 거래가 드문 종목을 걸러 볼 수 있어요.
+                                비교해 볼 후보를 고른 뒤에는 사업이 비슷한 기업끼리 같은 지표를 놓고 보거나,
+                                사업이 다른 기업의 이익률과 자산 구성이 왜 다른지 살펴볼 수 있어요.
+                            </p>
+                        </section>
+                    )}
+                    <div className={styles.welcomeContent}>
+                        <div className={styles.welcomeIllustration}>
+                            <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
+                        </div>
+                        <div className={styles.welcomeCopy}>
+                            <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 오전 9시 (한국 시간)</p>
+                            <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
+                            <p className={styles.welcomeSummary}>
+                                운영팀이 고른 국내외 종목을 살펴보세요.<br />
+                                전략별 목표가 도달 여부도 알려드려요.
+                            </p>
+                            <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
+                                예시 메일 보기
+                            </button>
+                            <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
+                        </div>
                     </div>
-                    <div className={styles.welcomeCopy}>
-                        <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 오전 9시 (한국 시간)</p>
-                        <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
-                        <p className={styles.welcomeSummary}>
-                            운영팀이 고른 국내외 종목을 살펴보세요.<br />
-                            전략별 목표가 도달 여부도 알려드려요.
-                        </p>
-                        <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                            예시 메일 보기
-                        </button>
-                        <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
-                    </div>
+                    {home && (
+                        <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label="아침 종목 메일과 종목 살펴보기">
+                            <p>
+                                무료 아침 종목 메일은 한국 시간 오전 9시에 운영팀이 고른 국내외 종목과 전략별 목표가 도달 여부를 알려드려요.
+                                예시 메일은 로그인 없이 열 수 있어요.
+                            </p>
+                            <p>
+                                구독하려면 예시 메일을 연 뒤 계정을 선택하고 수신 주소를 확인하세요.
+                                메일에서 궁금해진 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                예시 메일을 보면 종목별 주가와 전략별 목표가가 어떻게 표시되는지 확인할 수 있어요.
+                                가입 과정에서 국내주식이나 미국주식을 골라 관심 조건에 맞는 최근 발굴 결과를 미리 볼 수 있습니다.
+                                이때 고른 조건은 미리보기에 적용되며, 무료 메일에는 운영팀이 선정한 종목이 실립니다.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                메일에 실린 종목을 더 자세히 보고 싶다면 종목 분석에서 최근 주가와 전략별 적정가치 추정치를 함께 보세요.
+                                어떤 전략에서 가격 차이가 크게 나타나는지 확인한 뒤 주요 지표와 재무 흐름을 보면 어떤 수치를 더 살펴볼지 정하기 쉬워요.
+                                위험 점검에서는 기업의 재무 상태나 거래에 주의할 신호가 있는지도 확인할 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                메일에 소개된 기업과 비슷한 곳을 더 찾아보고 싶다면 발굴 화면에서 같은 시장을 선택해 보세요.
+                                이익을 내는 기업부터 보고 싶을 때와 보유 자산에 비해 주가가 낮은 기업이 궁금할 때는 살펴볼 조건이 달라집니다.
+                                거래량까지 함께 보면 같은 재무 기준을 통과한 후보들의 거래 규모도 가늠할 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                메일에서 본 종목과 직접 발굴한 종목은 비교 화면에서 함께 살펴볼 수 있어요.
+                                비교할 날짜를 선택해 당시 가격을 확인하고, 현재 기준의 주요 재무 지표와 구분해서 읽어 보세요.
+                                조건에 맞는 후보가 여럿일 때는 이익 규모나 자산 구성이 얼마나 다른지 같은 화면에서 확인할 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                메일에 표시된 목표가 도달 여부는 그 전략의 기준을 살펴볼 출발점이에요.
+                                종목 분석에서 계산에 쓰인 재무 항목을 확인하고, 종목 비교에서 다른 후보와 같은 지표를 대조해 보세요.
+                                메일을 받는 주소를 바꾸거나 수신을 해제할 때는 로그인 후 메일 수신 설정에서 변경할 수 있어요.
+                            </p>
+                        </section>
+                    )}
                 </div>
             </div>
         );
@@ -171,7 +247,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
 
             <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
-                    <button type="button" className={button} disabled={step === 1 && signedIn} onClick={() => setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2)}>이전</button>
+                    <button type="button" className={button} disabled={step === 1 && signedIn && !home} onClick={() => setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2)}>이전</button>
                     {step === 3 ? (
                         <Link href="/mailing" className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             무료 종목 메일 신청
