@@ -47,3 +47,18 @@ test('관리자 운영 조회는 프론트 키가 없으면 서명 없는 요청
     assert.ok(headers.get('authorization')?.startsWith('Bearer '));
     assert.equal(headers.has('x-user-id'), false);
 });
+
+test('구독 확인을 마친 요청에만 서명된 발굴 권한을 넣는다', async () => {
+    const user = { id: 'verified' };
+    const secret = 'test-research-signing-key';
+    const incoming = new Headers({ Authorization: 'Bearer forged' });
+    const verify = async (entitled: boolean) => {
+        const headers = await createBackendHeaders(incoming, user, secret, false, entitled);
+        return (await jwtVerify(headers.get('authorization')!.slice(7), new TextEncoder().encode(secret))).payload;
+    };
+
+    assert.equal((await verify(false)).researchAccess, undefined);
+    assert.equal((await verify(true)).researchAccess, true);
+    await assert.rejects(createBackendHeaders(incoming, user, undefined, false, true), (error: unknown) =>
+        error instanceof ProxyIdentityError && error.status === 503);
+});

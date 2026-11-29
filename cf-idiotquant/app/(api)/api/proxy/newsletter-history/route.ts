@@ -39,13 +39,16 @@ export async function GET(request: Request) {
             return failure("과거 비교에는 활성 이용권이 필요합니다.", 403, "PASS_REQUIRED");
         }
 
+        const historyIdentity = await createBackendHeaders(
+            new Headers(), { id: user.id }, process.env.INTERNAL_JWT_SECRET, true, true,
+        );
         const now = Date.now();
         const through = seoulDate(now);
         // The quote API can include a still-trading candle on the current calendar day.
         const closedThrough = seoulDate(now - 86_400_000);
-        const marketData = async (path: string, timeout = 8000) => {
+        const marketData = async (path: string, timeout = 8000, identity?: Headers) => {
             const response = await fetch(marketBase + path, {
-                cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(timeout),
+                headers: identity, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(timeout),
             });
             if (!response.ok) throw new Error("market source failed");
             return response.json();
@@ -125,7 +128,7 @@ export async function GET(request: Request) {
         };
         const [sources, market] = await Promise.all([
             Promise.allSettled((["monthly", "weekly", "daily"] as const).map(async source => {
-                const payload = await marketData(scanPath(stock, source));
+                const payload = await marketData(scanPath(stock, source), 8000, historyIdentity);
                 if (payload.success !== true || !Array.isArray(payload.data)) throw new Error("invalid scan data");
                 return payload.data.flatMap((row: Record<string, unknown> | null) => {
                     const snapshot = row && scanSnapshot(row, stock);

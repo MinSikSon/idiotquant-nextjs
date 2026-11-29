@@ -13,10 +13,14 @@ export async function GET(request: Request) {
     new Date(date).toISOString().slice(0, 10) !== date || date > new Date().toISOString().slice(0, 10)) {
     return Response.json({ marketCapError: '종목과 거래일을 확인해 주세요.' }, { status: 400 });
   }
+  const { getCurrentResearchAccess, researchAccessDenial } = await import("@/lib/server/researchAccess");
+  const denied = researchAccessDenial(await getCurrentResearchAccess());
+  if (denied) return denied;
+
   const result = await fetchHistoricalMarketCap(ticker, market, date, {
     dataGoKr: process.env.DATA_GO_KR_SERVICE_KEY,
   });
   return Response.json(result, {
-    headers: { 'Cache-Control': result.marketCap ? 'public, s-maxage=86400' : 'no-store' },
+    headers: { 'Cache-Control': 'private, no-store' },
   });
 }

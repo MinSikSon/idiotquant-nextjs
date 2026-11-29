@@ -4,6 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
+import { hasPaidResearchAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { newsletterUrl, parseStockKey } from "@/lib/utils/newsletterValuation";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 
@@ -52,13 +53,14 @@ type BillingData = {
     } | null;
 };
 
-export default function BillingCheckout({ adminSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, newsletterStock }: {
+export default function BillingCheckout({ adminSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, newsletterStock, researchDestination }: {
     adminSandbox?: boolean;
     paddleEnabled: boolean;
     returnedSessionId: string | null;
     canceled: boolean;
     failed: boolean;
     newsletterStock?: string;
+    researchDestination?: { path: ResearchPath; href: string };
 }) {
     const billingEndpoint = adminSandbox ? "/billing/sandbox" : "/billing";
     const submitting = useRef(false);
@@ -159,6 +161,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
             const success = new URL(adminSandbox ? "/admin/billing/paddle" : "/billing", window.location.origin);
             success.searchParams.set("session_id", checkout.checkoutId);
             if (newsletterStock) success.searchParams.set("newsletter", newsletterStock);
+            if (researchDestination) success.searchParams.set("research", researchDestination.href);
             if (checkout.pending) {
                 window.location.assign(success.href);
                 return;
@@ -241,13 +244,15 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
                 <Link href={adminSandbox ? "/admin/billing" : "/profile"} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">
                     {adminSandbox ? "구독관리" : "내 계정"}
                 </Link>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{adminSandbox ? "Paddle 구독 테스트" : newsletter ? "과거 적정가 이용권" : "이용권 관리"}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{adminSandbox ? "Paddle 구독 테스트" : newsletter ? "과거 적정가 이용권" : researchDestination ? "종목 리서치 구독" : "이용권 관리"}</h1>
                 {(adminSandbox || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle 테스트 결제 · 실제 청구 없음</p>}
             </div>
 
             {!adminSandbox && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
-                <h2 id="alert-benefits-title" className="text-lg font-semibold">과거 적정가 월 구독</h2>
+                <h2 id="alert-benefits-title" className="text-lg font-semibold">{researchDestination ? "월 구독 혜택" : "과거 적정가 월 구독"}</h2>
                 <dl className="mt-3 grid gap-3 break-keep text-sm leading-relaxed sm:grid-cols-[auto_1fr] sm:gap-x-5">
+                    <dt className="font-semibold">종목 리서치</dt>
+                    <dd className="text-neutral-600 dark:text-neutral-300">종목 발굴, 분석, 비교를 이용할 수 있습니다.</dd>
                     <dt className="font-semibold">받는 내용</dt>
                     <dd className="text-neutral-600 dark:text-neutral-300">종목의 과거 주가와 전략별 적정가를 비교할 수 있습니다.</dd>
                     <dt className="font-semibold">관심종목 메일</dt>
@@ -267,6 +272,12 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
             )}
             {billing && (
                 <>
+                    {researchDestination && !loading && !loadError && hasPaidResearchAccess({ success: true, data: billing }) && <Link
+                        href={researchDestination.href}
+                        prefetch={false}
+                        className="service-button inline-flex min-h-11 items-center px-3 font-semibold">
+                        {RESEARCH_FEATURES[researchDestination.path].title} 이용하기
+                    </Link>}
                     {newsletter && !pending && !redirecting && <Link
                         href={newsletterUrl("result", newsletter)}
                         className="service-button inline-flex min-h-11 items-center px-3 font-semibold">
