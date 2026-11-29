@@ -153,7 +153,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                                     </div>
                                 </section>
                             ))}
-                            <p role="status" className="break-keep text-sm sm:col-span-2">맞춤 메일 신청은 준비 중입니다.</p>
+                            <p className="break-keep text-sm sm:col-span-2">선택한 조건은 미리보기에만 적용됩니다. 무료 종목 메일은 관리자가 지정한 종목을 보내드립니다.</p>
                         </div>
                     )}
                     {signedIn && step === 1 && (
@@ -165,12 +165,18 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
             <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
                     <button type="button" className={button} disabled={step === 1 && signedIn} onClick={() => setStep(step - 1)}>이전</button>
-                    <button type="button" className={`${button} ${styles.primary}`}
-                        disabled={(step === 1 && !email) || (step === 2 && selectedMarkets.length === 0) || step === 3}
-                        onClick={() => {
-                            if (step === 2) setPreviews({});
-                            setStep(step + 1);
-                        }}>다음 ({step}/4)</button>
+                    {step === 3 ? (
+                        <Link href="/mailing" className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
+                            무료 종목 메일 신청
+                        </Link>
+                    ) : (
+                        <button type="button" className={`${button} ${styles.primary}`}
+                            disabled={(step === 1 && !email) || (step === 2 && selectedMarkets.length === 0)}
+                            onClick={() => {
+                                if (step === 2) setPreviews({});
+                                setStep(step + 1);
+                            }}>다음 ({step}/3)</button>
+                    )}
                 </div>
             </nav>
         </div>
