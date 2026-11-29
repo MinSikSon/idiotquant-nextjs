@@ -95,3 +95,108 @@
   width: 100%;
   margin-top: 24px;
 }
+
+.chartMail {
+  color: #282218;
+  font-variant-numeric: tabular-nums;
+}
+
+.mailSubject {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  padding: .5rem .75rem;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.mailPaper {
+  padding: .75rem;
+  background: #fffcf4;
+  border: 1px solid #ad9e85;
+}
+
+.mailHeading, .mailQuote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .375rem;
+}
+
+.mailHeading {
+  padding-bottom: .5rem;
+  border-bottom: 1px solid #b7aa95;
+}
+
+.mailHeading h2 {
+  font-size: clamp(1.25rem, 3vw, 1.625rem);
+  letter-spacing: -.035em;
+  font-weight: 750;
+}
+
+.mailHeading p, .mailFoot {
+  color: #574d3f;
+  font-size: .75rem;
+}
+
+.mailLegend, .mailValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem .65rem;
+  font-size: .75rem;
+}
+
+.mailLegend { padding-block: .375rem; }
+
+.mailLegend i, .mailValues i {
+  display: inline-block;
+  vertical-align: middle;
+  width: .625rem;
+  margin-right: .25rem;
+  border-top-width: 2px;
+  border-right-width: 0;
+  border-bottom-width: 0;
+  border-left-width: 0;
+}
+
+.mailCharts {
+  display: grid;
+  gap: .5rem 1rem;
+}
+
+.mailStock {
+  min-width: 0;
+  border-top: 1px solid #baa990;
+}
+
+.mailQuote {
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding-top: .375rem;
+  font-size: .75rem;
+}
+
+.mailQuote h3 {
+  font-weight: 750;
+  font-size: .875rem;
+}
+
+.mailQuote h3 span, .mailQuote p, .mailValues li span { color: #574d3f; }
+.mailQuote h3 span { font-size: .75rem; }
+.mailQuote p, .mailValues li { white-space: nowrap; }
+.mailPlot { height: 8.5rem; }
+
+.mailFoot {
+  border-top: 1px solid #baa990;
+  margin-top: .65rem;
+  padding-top: .5rem;
+}
+
+@media (min-width: 640px) {
+  .mailPaper { padding: .75rem 1rem; }
+  .mailCharts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mailStock:first-child { grid-column: 1 / -1; }
+  .mailPlot { height: 7rem; }
+  .mailStock:first-child .mailPlot { height: 8.75rem; }
+}

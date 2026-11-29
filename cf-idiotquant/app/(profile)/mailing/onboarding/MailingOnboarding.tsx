@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ThemeChanger from "@/components/theme_changer";
 import styles from "./mailing.module.css";
+import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
 import { worldcupRounds } from "@/app/(screener)/screener/worldcup";
 
@@ -13,7 +14,15 @@ const markets = [
     { id: "US", label: "미국주식", flag: "🇺🇸" },
 ] as const;
 type Market = (typeof markets)[number]["id"];
+type Step = "welcome" | "mail" | 1 | 2 | 3;
 type Preview = { stocks: { ticker: string; name: string }[] } | { error: true };
+
+const stepTitles = {
+    mail: "아침 메일 미리보기",
+    1: "아침 메일을 받을 계정을 선택하세요",
+    2: "어떤 종목을 받아볼까요?",
+    3: "내 투자 조건에 맞는 종목",
+};
 
 const criteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가", "활발한 거래"];
 const button = `service-button ${styles.control} px-3 py-2`;
@@ -21,12 +30,11 @@ const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
 
 export default function MailingOnboarding({ signedIn, email }: { signedIn: boolean; email: string | null }) {
-    const [step, setStep] = useState(signedIn ? 1 : 0);
+    const [step, setStep] = useState<Step>(signedIn ? 1 : "welcome");
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, true]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
     const heading = useRef<HTMLHeadingElement>(null);
-    const title = ["아침 메일을 받을 계정을 선택하세요", "어떤 종목을 받아볼까요?", "내 투자 조건에 맞는 종목"][step - 1];
 
     useEffect(() => {
         heading.current?.focus();
@@ -52,7 +60,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
         return () => { active = false; };
     }, [step, selectedMarkets, selectedCriteria]);
 
-    if (step === 0) {
+    if (step === "welcome") {
         return (
             <div className={`${styles.page} ${styles.welcome} relative`}>
                 <div className="absolute right-4 top-2 sm:right-8">
@@ -62,8 +70,11 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                     <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt=""
                         className="mx-auto h-auto w-24 sm:w-32" />
                     <h1 ref={heading} tabIndex={-1} className="mt-5 text-3xl font-bold tracking-tight focus:outline-none sm:text-4xl">아침 종목 메일</h1>
-                    <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">관심 시장과 투자 조건을 골라보세요.</p>
-                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep(1)}>
+                    <div className="mt-3 space-y-3 leading-relaxed text-[var(--muted)] sm:text-lg">
+                        <p>한국 시간 오전 9시, 운영팀이 고른 국내외 종목의 조회 가격과 전략별 목표가 도달 여부를 무료 메일로 받아보세요.</p>
+                        <p>관심 시장과 투자 조건을 고르면 최근 스캔에서 조건에 맞는 종목도 미리 볼 수 있어요.</p>
+                    </div>
+                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
                         시작하기
                     </button>
                 </div>
@@ -72,17 +83,21 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
     }
 
     return (
-        <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center px-6 pb-28 pt-14`}>
+        <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center pb-[calc(7rem+env(safe-area-inset-bottom))] ${step === "mail" ? "px-3 pt-10 sm:pt-5" : "px-6 pt-14"}`}>
             <div className="absolute right-4 top-2 sm:right-8">
                 <ThemeChanger compact />
             </div>
-            <div className={`mx-auto w-full ${step === 3 ? "max-w-3xl" : "max-w-md"}`}>
-                <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}
-                    width={404} height={440} alt="" className="mx-auto h-auto w-24 sm:w-32" />
+            <div className={`mx-auto w-full ${step === "mail" ? "max-w-[51rem]" : step === 3 ? "max-w-3xl" : "max-w-md"}`}>
+                {step !== "mail" && (
+                    <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}
+                        width={404} height={440} alt="" className="mx-auto h-auto w-24 sm:w-32" />
+                )}
                 <section aria-labelledby="mailing-step" className="mt-5 min-w-0">
-                    <h1 id="mailing-step" ref={heading} tabIndex={-1} className="mb-6 break-keep text-center text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl">
-                        {step === 1 && signedIn && email ? "수신 이메일을 확인하세요" : title}
+                    <h1 id="mailing-step" ref={heading} tabIndex={-1} className={`${step === "mail" ? "mb-3" : "mb-6"} break-keep text-center text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl`}>
+                        {step === 1 && signedIn && email ? "수신 이메일을 확인하세요" : stepTitles[step]}
                     </h1>
+
+                    {step === "mail" && <MailingChartPreview />}
 
                     {step === 1 && (signedIn ? (
                         <div className="space-y-2">
@@ -151,7 +166,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
 
             <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
-                    <button type="button" className={button} disabled={step === 1 && signedIn} onClick={() => setStep(step - 1)}>이전</button>
+                    <button type="button" className={button} disabled={step === 1 && signedIn} onClick={() => setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2)}>이전</button>
                     {step === 3 ? (
                         <Link href="/mailing" className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             무료 종목 메일 신청
@@ -161,8 +176,8 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                             disabled={(step === 1 && !email) || (step === 2 && selectedMarkets.length === 0)}
                             onClick={() => {
                                 if (step === 2) setPreviews({});
-                                setStep(step + 1);
-                            }}>다음 ({step}/3)</button>
+                                setStep(step === "mail" ? 1 : step === 1 ? 2 : 3);
+                            }}>{step === "mail" ? "계정 선택하기" : `다음 (${step}/3)`}</button>
                     )}
                 </div>
             </nav>
