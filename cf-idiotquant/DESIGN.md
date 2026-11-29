@@ -8,8 +8,9 @@ Calm financial research. Put the evidence people need to judge a company first; 
 
 The shared palette lives in [app/global.css](app/global.css) and is exposed through [tailwind.config.ts](tailwind.config.ts).
 
-- The onboarding paywall sets the service palette. Use cream `#FAF1E2` and dark brown `#221D18` for the canvas, with the shared panel and border tokens.
-- Use gold `#FFCB58` with dark ink `#211E19` for primary actions. Use deep teal `#086557` in light mode and pale teal `#83D6BE` in dark mode for links and focus.
+- Use warm neutrals for the canvas and panels. Light mode uses `#F6F3ED` and `#FDFBF7`. Dark mode uses `#20201D` and `#292925`.
+- Use gold `#F2C45E` with dark ink `#262117` for primary actions. Use deep teal `#165E54` in light mode and pale teal `#A0D7C5` in dark mode for links.
+- Use muted teal fills for selection and a higher-contrast teal for focus. Light mode pairs `#E5ECE7` with `#264F46`. Dark mode pairs `#34423B` with `#C5E7D9`.
 - Reserve paper texture for newsletter surfaces.
 - Keep positive and negative market movement separate from brand color. Pair color with a signed value or label.
 - Do not add gradients, glow, or colored card rails without a clear informational purpose.
@@ -39,7 +40,7 @@ The shared palette lives in [app/global.css](app/global.css) and is exposed thro
 
 ## Components
 
-- Shared navigation uses a warm paper-colored surface. Desktop navigation items use plain text and neutral hover and active fills.
+- Shared navigation uses the warm neutral surface. Desktop navigation items use plain text, a neutral hover fill, and a muted teal active fill.
 - Provide one shared stock-search entry point in the navigation.
 - Valuation comparisons use one shared price scale with aligned current-price and model-price marks.
 - Show loading, empty, error, and missing-data states with clear next steps.
