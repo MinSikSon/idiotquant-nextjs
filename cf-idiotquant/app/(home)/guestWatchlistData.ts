@@ -1,4 +1,3 @@
-import { apiRequest } from '@/lib/features/apiRequest';
 import { getWatchlistSample, WATCHLIST_SAMPLE_COMPANIES } from '@/lib/features/stockLikes/sample';
 import { profitableScanStock } from '@/lib/utils/scanFinancials';
 import { isValuationEligible } from '@/lib/utils/stockValuationEligibility';
@@ -59,11 +58,13 @@ export async function loadGuestWatchlist(group: GuestWatchlistGroup): Promise<{ 
         return { stocks: result.groups.large_cap.flatMap((row: Record<string, unknown>) => stockFromScan(row, group.country)).slice(0, 2), partialFailure: false };
     }
 
-    const result = await apiRequest(`/scan/daily?country=${group.country}&date=latest&strategy=low_per&limit=20&sort=market_cap&order=desc`);
-    if (result.success === false || !Array.isArray(result.data)) throw new Error('저PER 종목 조회 실패');
-    const stocks = result.data
+    const response = await fetch(`/api/public/home-stocks?country=${group.country}&view=discovery`);
+    const result = await response.json();
+    if (!response.ok || !Array.isArray(result.groups?.per10)) throw new Error('저PER 종목 조회 실패');
+    const stocks = result.groups.per10
         .filter((row: Record<string, any>) => row.per > 0 && row.per < PER_VALUATION_MULTIPLE
             && profitableScanStock({ ...row, country: group.country }) && isValuationEligible(row, group.country))
+        .sort((a: { market_cap: number }, b: { market_cap: number }) => b.market_cap - a.market_cap)
         .flatMap((row: Record<string, unknown>) => stockFromScan(row, group.country))
         .slice(0, 2);
     return { stocks, partialFailure: false };

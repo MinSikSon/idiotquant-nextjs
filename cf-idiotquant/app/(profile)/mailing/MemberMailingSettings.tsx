@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -44,9 +45,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
         const next: Settings = result.data;
         setSettings(next);
         setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
-        setNotice(body.action === "unsubscribe" ? "메일 수신을 해제했습니다."
-            : next.pendingRecipient ? "인증 메일을 보냈습니다. 메일의 링크를 열어 주소를 확인해 주세요."
-                : "무료 종목 메일 수신을 신청했습니다.");
+        if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
         if (confirmToken) router.replace("/mailing");
     }
 
@@ -69,8 +68,28 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
             {settings && (
                 <section aria-labelledby="mailing-settings" className="space-y-4 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                     <h2 id="mailing-settings" className="text-lg font-semibold">수신 설정</h2>
-                    {settings.recipient && <p className="break-all text-sm">수신 중 <strong>{settings.recipient}</strong></p>}
-                    {settings.pendingRecipient && <p className="break-all text-sm">인증 대기 <strong>{settings.pendingRecipient}</strong></p>}
+                    <div role="status" aria-atomic="true" className="space-y-2">
+                        {settings.recipient && (
+                            <div className="flex items-start gap-3 rounded-md border border-emerald-700/30 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-950 dark:text-emerald-100">
+                                <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                                <div className="min-w-0">
+                                    <p className="font-semibold">무료 종목 메일 신청 완료</p>
+                                    <p className="break-all text-sm">수신 주소 <strong>{settings.recipient}</strong></p>
+                                </div>
+                            </div>
+                        )}
+                        {settings.pendingRecipient && (
+                            <div className="flex items-start gap-3 rounded-md border border-amber-700/30 bg-amber-50 p-3 text-amber-950 dark:border-amber-400/40 dark:bg-amber-950 dark:text-amber-100">
+                                <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                                <div className="min-w-0">
+                                    <p className="font-semibold">이메일 인증 대기</p>
+                                    <p className="break-all text-sm">인증 주소 <strong>{settings.pendingRecipient}</strong></p>
+                                    <p className="mt-1 break-keep text-sm">인증 메일의 링크를 열어 주소를 확인해 주세요.</p>
+                                </div>
+                            </div>
+                        )}
+                        {notice && <p className="text-sm">{notice}</p>}
+                    </div>
                     {confirmToken && (
                         <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
                             className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
@@ -102,7 +121,6 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                     </form>
                 </section>
             )}
-            {notice && <p role="status" className="text-sm">{notice}</p>}
             {error && (
                 <div>
                     <p role="alert" className="text-sm">{error}</p>

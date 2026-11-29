@@ -1,6 +1,5 @@
 import { isUsTicker } from "./utils/stockSearchInput";
 
-export const RESEARCH_PATHS = new Set(["/search", "/analyze", "/screener", "/compare"]);
 export const PREVIEW_STRATEGIES = ["low_per", "low_pbr", "ncav"] as const;
 export const PREVIEW_RESULT_LIMIT = 5;
 

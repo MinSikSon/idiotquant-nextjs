@@ -4,20 +4,9 @@ export const runtime = 'edge';
 
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
+import { isResearchPaywallEnabled, requireResearchAccess } from "@/lib/server/researchAccess";
 import { NextResponse } from "next/server";
-import { getResearchAccess, researchSubscriptionRequired } from "@/lib/server/researchAccess";
-
 import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, previewScanQuery } from "@/lib/researchPreview";
-
-function isGuestWatchlistPreview(request: Request, query: URLSearchParams) {
-    if (request.method !== "GET") return false;
-    const country = query.get("country");
-    if (country !== "KR" && country !== "US") return false;
-    const preview = new URLSearchParams({ country, date: "latest", strategy: "low_per", limit: "20", sort: "market_cap", order: "desc" });
-    query.sort();
-    preview.sort();
-    return query.toString() === preview.toString();
-}
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
     try {
@@ -29,13 +18,16 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const isTradingOperations = pathArray[0] === 'admin' && pathArray[1] === 'trading';
         const isWatchReview = path === 'user/likes/review';
         const isBilling = pathArray[0] === 'billing';
-        const isBillingSandbox = isBilling && pathArray[1] === 'sandbox';
-        const isBillingAdmin = isBillingSandbox || (isBilling && pathArray[1] === 'admin') || path === 'billing/mailing/stocks';
+        const isAdminSandbox = isBilling && pathArray[1] === 'sandbox';
+        const isMemberSandbox = isBilling && pathArray[1] === 'test';
+        const isBillingSandbox = isAdminSandbox || isMemberSandbox;
+        const isBillingAdmin = isAdminSandbox || (isBilling && pathArray[1] === 'admin') || path === 'billing/mailing/stocks';
         if (isBilling && ![
             'billing', 'billing/checkout', 'billing/confirm', 'billing/cancellation', 'billing/portal',
             'billing/admin', 'billing/admin/members', 'billing/admin/subscriptions', 'billing/admin/cancellation',
             'billing/mailing', 'billing/mailing/stocks',
             'billing/sandbox', 'billing/sandbox/checkout', 'billing/sandbox/portal',
+            'billing/test', 'billing/test/checkout', 'billing/test/portal',
         ].includes(path)) {
             return NextResponse.json({ success: false, error: "요청한 결제 경로가 없습니다." }, { status: 404 });
         }
@@ -44,6 +36,9 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         }
         if (isBillingAdmin && (session?.user as { role?: string } | undefined)?.role !== 'admin') {
             return NextResponse.json({ success: false, error: "관리자 권한이 필요합니다." }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+        }
+        if (isMemberSandbox && process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT !== 'true') {
+            return NextResponse.json({ success: false, error: "테스트 구독을 이용할 수 없습니다." }, { status: 404 });
         }
         const billingWorkerUrl = isBillingSandbox ? process.env.BILLING_SANDBOX_WORKER_URL : process.env.BILLING_WORKER_URL;
         const billingSecret = isBillingSandbox ? process.env.BILLING_SANDBOX_INTERNAL_JWT_SECRET : process.env.BILLING_INTERNAL_JWT_SECRET;
@@ -73,40 +68,38 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             urlObj.search = previewScanQuery(country, strategy).toString();
         }
 
-        const protectedDiscovery = researchSubscriptionRequired() &&
-            (["scan/daily", "scan/daily/dates", "scan/archive"].includes(path)) &&
-            !(path === "scan/daily" && isGuestWatchlistPreview(req, new URLSearchParams(urlObj.search)));
-
-        if (protectedDiscovery) {
-            const access = await getResearchAccess(session?.user?.id);
-            if (access !== "allowed") {
-                const status = access === "sign-in" ? 401 : access === "subscribe" ? 403 : 503;
-                const error = access === "sign-in" ? "로그인이 필요합니다." :
-                    access === "subscribe" ? "유료 구독이 필요한 기능입니다." : "구독 상태를 확인할 수 없습니다.";
-                return NextResponse.json({ success: false, error }, { status, headers: { "Cache-Control": "private, no-store" } });
-            }
-        }
-
         const search = urlObj.search;
-
-        const backendHeaders = await createBackendHeaders(
-            req.headers,
-            isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
-            isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
-            isTradingOperations || isBilling,
-        );
 
         const baseUrl = (isBilling ? billingWorkerUrl : process.env.NEXT_PUBLIC_API_URL)?.replace(/\/$/, "");
         if (!baseUrl) return NextResponse.json(
             { success: false, error: "서버 연결 설정을 확인 중입니다." }, { status: 503 },
         );
         const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
+        const upstreamPath = new URL(backendUrl).pathname;
+        const isScanPreview = isGetOrHead && /^\/scan\/daily\/ticker\/[A-Za-z0-9.-]+\/?$/.test(upstreamPath) &&
+            urlObj.searchParams.getAll("limit").length === 1 && urlObj.searchParams.get("limit") === "1";
+        const isResearchScan = isResearchPaywallEnabled() && !scanPreview && !isScanPreview &&
+            ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
+            /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath));
+        if (isResearchScan) {
+            const denied = await requireResearchAccess(session?.user?.id);
+            if (denied) return denied;
+        }
+
+        const signedScanPreview = scanPreview && !!session?.user?.id && !!process.env.INTERNAL_JWT_SECRET;
+        const backendHeaders = await createBackendHeaders(
+            req.headers,
+            isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
+            isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
+            isTradingOperations || isBilling,
+            isResearchScan || signedScanPreview,
+        );
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
-            ...(isBilling ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling || protectedDiscovery) ? { cache: 'no-store' as const } : {}),
+            ...((isBilling || isResearchScan || scanPreview) ? { redirect: 'manual' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan || scanPreview) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.
@@ -138,8 +131,8 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         }
 
         if (scanPreview) {
-            const result = await response.json();
-            if (!response.ok || result.success !== true || !Array.isArray(result.data)) {
+            const result = response.ok ? await response.json() : null;
+            if (result?.success !== true || !Array.isArray(result.data)) {
                 return NextResponse.json({ success: false }, { status: 502 });
             }
             return NextResponse.json({ success: true, data: result.data.slice(0, PREVIEW_RESULT_LIMIT)
@@ -150,7 +143,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         // 응답 본문 가공 및 압축 해제 전달을 위해 압축 관련 메타 헤더 제거
         newResponseHeaders.delete('content-encoding');
         newResponseHeaders.delete('content-length');
-        if (protectedDiscovery) newResponseHeaders.set('Cache-Control', 'private, no-store');
+        if (isResearchScan) newResponseHeaders.set('Cache-Control', 'private, no-store');
 
         if (response.status >= 500) {
             const errText = await response.text();

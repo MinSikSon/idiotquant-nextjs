@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getCurrentResearchAccess } from "@/lib/server/researchAccess";
+import { redirect } from "next/navigation";
 import { researchDetailPath } from "@/lib/researchPreview";
 import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import styles from "./research-access.module.css";
@@ -22,7 +24,13 @@ export default async function ResearchAccessPage({ searchParams }: {
     const preview = retry ? new URL(retry, "https://example.invalid") : null;
     preview?.searchParams.delete("detail");
     const feature = preview ? featureDetails[preview.pathname] : undefined;
-    const unavailable = status === "unavailable";
+    const access = await getCurrentResearchAccess();
+    if (access === "granted" && retry) redirect(retry);
+    const unavailable = status === "unavailable" || access === "unavailable";
+    const signedOut = access === "signed-out";
+    const actionHref = unavailable ? retry ?? "/" : signedOut
+        ? `/login?${new URLSearchParams({ callbackUrl: retry ?? "/" })}`
+        : billing;
     return <>
         <PageHeader title={unavailable ? "구독 상태를 확인할 수 없습니다" : "유료 구독이 필요한 기능입니다"}
             icon={<Lock size={20} aria-hidden="true" />} />
@@ -32,10 +40,10 @@ export default async function ResearchAccessPage({ searchParams }: {
                     <h2>{unavailable ? "잠시 후 다시 시도해 주세요." : feature?.title ?? "종목 서비스 이용권"}</h2>
                     {!unavailable && <p>{feature?.description ?? "상세 분석, 전체 발굴 결과와 상세 필터, 날짜별 종목 비교를 볼 수 있습니다."}</p>}
                     <div className={styles.actions}>
-                        <Link className={PAGE_PRIMARY_ACTION_CLS} href={unavailable ? retry ?? "/" : billing} prefetch={false}>
-                            {unavailable ? "다시 확인하기" : "이용권 관리"}
+                        {(unavailable || signedOut || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true") && <Link className={PAGE_PRIMARY_ACTION_CLS} href={actionHref} prefetch={false}>
+                            {unavailable ? "다시 확인하기" : signedOut ? "로그인" : "이용권 관리"}
                             <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
+                        </Link>}
                         <Link className={PAGE_ACTION_CLS} href={preview ? preview.pathname + preview.search : "/"}>
                             {preview ? "미리보기로 돌아가기" : "홈으로"}
                         </Link>

@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { fillHistoryQuarters, historyPricePath, historyQuotes, type DartBalance } from "@/lib/utils/newsletterHistory";
 import { historyQuarterEnds, mergeValuationSnapshots, parseStockKey, scanPath, scanSnapshot, seoulDate, type ValuationSnapshot } from "@/lib/utils/newsletterValuation";
@@ -17,9 +18,7 @@ export async function GET(request: Request) {
     if (!user?.id) return failure("로그인이 필요합니다.", 401, "SIGN_IN_REQUIRED");
 
     const billingBase = process.env.BILLING_WORKER_URL?.replace(/\/$/, "");
-    const marketBase = (process.env.NODE_ENV === "development"
-        ? process.env.LOCAL_NEWSLETTER_MARKET_URL || process.env.NEXT_PUBLIC_API_URL
-        : process.env.NEXT_PUBLIC_API_URL)?.replace(/\/$/, "");
+    const marketBase = newsletterMarketBase();
     const secret = process.env.BILLING_INTERNAL_JWT_SECRET;
     if (!billingBase || !marketBase || !secret) {
         return failure("이용권과 과거 비교 서버 연결을 확인 중입니다.", 503);
@@ -39,13 +38,15 @@ export async function GET(request: Request) {
             return failure("과거 비교에는 활성 이용권이 필요합니다.", 403, "PASS_REQUIRED");
         }
 
+        const marketSecret = process.env.INTERNAL_JWT_SECRET;
+        const historyIdentity = marketSecret ? await createBackendHeaders(new Headers(), { id: user.id }, marketSecret, true, true) : undefined;
         const now = Date.now();
         const through = seoulDate(now);
         // The quote API can include a still-trading candle on the current calendar day.
         const closedThrough = seoulDate(now - 86_400_000);
-        const marketData = async (path: string, timeout = 8000) => {
+        const marketData = async (path: string, timeout = 8000, identity?: Headers) => {
             const response = await fetch(marketBase + path, {
-                cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(timeout),
+                headers: identity, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(timeout),
             });
             if (!response.ok) throw new Error("market source failed");
             return response.json();
@@ -125,7 +126,7 @@ export async function GET(request: Request) {
         };
         const [sources, market] = await Promise.all([
             Promise.allSettled((["monthly", "weekly", "daily"] as const).map(async source => {
-                const payload = await marketData(scanPath(stock, source));
+                const payload = await marketData(scanPath(stock, source), 8000, historyIdentity);
                 if (payload.success !== true || !Array.isArray(payload.data)) throw new Error("invalid scan data");
                 return payload.data.flatMap((row: Record<string, unknown> | null) => {
                     const snapshot = row && scanSnapshot(row, stock);
