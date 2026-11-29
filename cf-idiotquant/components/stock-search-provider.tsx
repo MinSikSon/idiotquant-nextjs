@@ -1,10 +1,11 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, LockKeyhole, Search } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { StockSearchModal } from "@/components/stock-search-modal";
 
 import type { StockSearchName } from "@/lib/utils/stockSuggestions";
@@ -30,6 +31,8 @@ type SearchContext = {
   label: string;
   open: boolean;
   guideTrigger: boolean;
+  locked: boolean;
+  researchGranted: boolean;
 };
 const Context = createContext<SearchContext | null>(null);
 
@@ -43,32 +46,69 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("search");
   const pathname = usePathname();
   const router = useRouter();
-  const [config, setConfig] = useState<PageSearchConfig | null>(null);
-  const [state, setState] = useState({ pathname, open: false });
-  if (state.pathname !== pathname) setState({ pathname, open: false });
-  const open = state.pathname === pathname && state.open;
+  const { data: session, status } = useSession();
+  const userId = status === "authenticated" ? session?.user?.id : undefined;
+  const [access, setAccess] = useState({ userId, granted: false });
+  if (access.userId !== userId) setAccess({ userId, granted: false });
+  const [registered, setRegistered] = useState<{ pathname: string; config: PageSearchConfig } | null>(null);
+  const config = registered?.pathname === pathname ? registered.config : undefined;
+  const mailingPicker = config?.purpose === "mailing" && pathname === "/newsletter";
+  const admin = !!userId && (session?.user as { role?: string } | undefined)?.role === "admin";
+  const adminPicker = admin && ((config?.purpose === "ticker-map" && pathname === "/admin/ticker-map") ||
+    (config?.purpose === "balance" && pathname === "/balance"));
+  const researchGranted = !!userId && access.userId === userId && access.granted;
+  const locked = !(mailingPicker || adminPicker || researchGranted);
+  useEffect(() => {
+    if (!userId) return;
+    let controller: AbortController | undefined;
+    function checkAccess() {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      void fetch("/api/research-access", { cache: "no-store", signal: request.signal })
+        .then(async response => response.ok && (await response.json()).access === "granted")
+        .catch(() => false)
+        .then(granted => {
+          if (!request.signal.aborted && userId) setAccess({ userId, granted });
+        });
+    }
+    checkAccess();
+    window.addEventListener("focus", checkAccess);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", checkAccess);
+    };
+  }, [pathname, userId]);
+  const [openFor, setOpenFor] = useState<{ pathname: string; userId: string | undefined }>();
+  const open = !locked && openFor?.pathname === pathname && openFor.userId === userId;
+  if (openFor && !open) setOpenFor(undefined);
   const trigger = useRef<HTMLElement | null>(null);
   const register = useCallback((value: PageSearchConfig) => {
-    setConfig(value);
-    return () => setConfig(current => current === value ? null : current);
-  }, []);
+    const registration = { pathname, config: value };
+    setRegistered(registration);
+    return () => setRegistered(current => current === registration ? null : current);
+  }, [pathname]);
   const openSearch = useCallback(() => {
+    if (locked) {
+      router.push("/search");
+      return;
+    }
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     // 클릭 안에서 렌더링하고 포커스해야 iOS에서도 키보드가 열린다.
-    flushSync(() => setState({ pathname, open: true }));
-  }, [pathname]);
-  const close = useCallback(() => setState({ pathname, open: false }), [pathname]);
+    flushSync(() => setOpenFor({ pathname, userId }));
+  }, [locked, pathname, router, userId]);
+  const close = useCallback(() => setOpenFor(undefined), []);
 
   const select = (value: string) => {
-    if (config?.disabled) return;
-    flushSync(() => setState({ pathname, open: false }));
+    if (!open || config?.disabled) return;
+    flushSync(close);
     if (config) void config.onSelect(value);
     else router.push(`/analyze?ticker=${encodeURIComponent(value)}`);
   };
   const label = config?.label ?? t("title");
-  const guideTrigger = !!config?.guideTrigger && !open;
-  const context = useMemo(() => ({ register, openSearch, label, open, guideTrigger }),
-    [register, openSearch, label, open, guideTrigger]);
+  const guideTrigger = !!config?.guideTrigger && !open && !locked;
+  const context = useMemo(() => ({ register, openSearch, label, open, guideTrigger, locked, researchGranted }),
+    [register, openSearch, label, open, guideTrigger, locked, researchGranted]);
   return <Context.Provider value={context}>
     {children}
     <StockSearchModal purpose={config?.purpose ?? "analyze"} disabledMessage={config?.disabledMessage} open={open} label={label} market={config?.market} options={config?.options} stockNames={config?.stockNames} requireSelection={config?.requireSelection}
@@ -77,15 +117,17 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
 }
 
 export function StockSearchTrigger({ inMenu = false }: { inMenu?: boolean }) {
-  const { openSearch, label, open, guideTrigger } = useStockSearchModal();
-  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={label}
-    aria-haspopup="dialog" aria-controls="stock-search-modal" aria-expanded={open}
+  const locale = useLocale();
+  const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
+  const { openSearch, label, open, guideTrigger, locked } = useStockSearchModal();
+  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${label} · ${lockedLabel}` : label}
+    aria-haspopup={locked ? undefined : "dialog"} aria-controls={locked ? undefined : "stock-search-modal"} aria-expanded={locked ? undefined : open}
     onClick={openSearch} className={inMenu
       ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
       : "service-button navigation-action navigation-stock-search relative"}>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
-    <Search size={17} aria-hidden="true" />
+    {locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
     {inMenu && <span>{label}</span>}
   </button>;
 }

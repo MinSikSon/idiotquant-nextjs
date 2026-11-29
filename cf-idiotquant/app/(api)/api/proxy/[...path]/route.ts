@@ -4,7 +4,7 @@ export const runtime = 'edge';
 
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
-import { isResearchPaywallEnabled, requireResearchAccess } from "@/lib/server/researchAccess";
+import { requireResearchAccess } from "@/lib/server/researchAccess";
 import { NextResponse } from "next/server";
 import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, previewScanQuery } from "@/lib/researchPreview";
 
@@ -76,30 +76,29 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         );
         const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
         const upstreamPath = new URL(backendUrl).pathname;
-        const isScanPreview = isGetOrHead && /^\/scan\/daily\/ticker\/[A-Za-z0-9.-]+\/?$/.test(upstreamPath) &&
-            urlObj.searchParams.getAll("limit").length === 1 && urlObj.searchParams.get("limit") === "1";
-        const isResearchScan = isResearchPaywallEnabled() && !scanPreview && !isScanPreview &&
+        const isWatchlistSample = isGetOrHead && /^\/scan\/daily\/ticker\/(?:005930|000660)$/.test(upstreamPath) &&
+            search === "?limit=1";
+        const isResearchScan = scanPreview || (!isWatchlistSample &&
             ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
-            /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath));
+            /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath)));
         if (isResearchScan) {
             const denied = await requireResearchAccess(session?.user?.id);
             if (denied) return denied;
         }
 
-        const signedScanPreview = scanPreview && !!session?.user?.id && !!process.env.INTERNAL_JWT_SECRET;
         const backendHeaders = await createBackendHeaders(
             req.headers,
             isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
             isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
             isTradingOperations || isBilling,
-            isResearchScan || signedScanPreview,
+            isResearchScan,
         );
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
-            ...((isBilling || isResearchScan || scanPreview) ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan || scanPreview) ? { cache: 'no-store' as const } : {}),
+            ...((isBilling || isResearchScan) ? { redirect: 'manual' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.
@@ -136,7 +135,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
                 return NextResponse.json({ success: false }, { status: 502 });
             }
             return NextResponse.json({ success: true, data: result.data.slice(0, PREVIEW_RESULT_LIMIT)
-                .map(({ ticker, name, last_price, per, pbr }: { ticker: string; name: string; last_price?: number; per?: number; pbr?: number }) => ({ ticker, name, price: last_price, per, pbr })) });
+                .map(({ ticker, name, last_price, per, pbr }: { ticker: string; name: string; last_price?: number; per?: number; pbr?: number }) => ({ ticker, name, price: last_price, per, pbr })) }, { headers: { "Cache-Control": "private, no-store" } });
         }
 
         const newResponseHeaders = new Headers(response.headers);

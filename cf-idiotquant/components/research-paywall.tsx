@@ -10,8 +10,9 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
 }) {
     const feature = RESEARCH_FEATURES[path];
     const english = (await getLocale()) === "en";
-    const titles = { "/screener": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison", "/backtest": "Backtest" };
+    const titles = { "/search": "Stock search", "/screener": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison", "/backtest": "Backtest" };
     const descriptions = {
+        "/search": "Find Korean and US stocks by company name or ticker.",
         "/screener": "Find Korean and US stocks using financial filters and investing strategies.",
         "/analyze": "Review financial statements, valuation estimates, and risk indicators for a stock.",
         "/compare": "Compare financial metrics and historical price changes across stocks.",
@@ -41,7 +42,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 <p className="mt-2 leading-7 text-[var(--service-muted)]">{english ? descriptions[path] : feature.description}</p>
                 <p className="mt-5 font-semibold">
                     {retry ? (english ? "We couldn’t verify your subscription. Please try again." : "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.")
-                        : (english ? "Stock screening, analysis, and comparison require a paid subscription." : "유료 구독으로 종목 발굴·분석·비교를 이용할 수 있습니다.")}
+                        : (english ? "Stock search, screening, analysis, and comparison require a paid subscription." : "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.")}
                 </p>
                 {(retry || access === "signed-out" || billingEnabled) ? (
                     <Link href={href} prefetch={false} className="service-button mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-ink px-4 font-semibold text-[var(--service-canvas)]">

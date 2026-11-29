@@ -3,12 +3,7 @@ import { auth } from "@/auth";
 import { hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
-export function isResearchPaywallEnabled() {
-    return (process.env.RESEARCH_SUBSCRIPTION_REQUIRED ?? process.env.NEXT_PUBLIC_PADDLE_CHECKOUT) === "true";
-}
-
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {
-    if (!isResearchPaywallEnabled()) return "granted";
     if (!userId) return "signed-out";
 
     const base = process.env.BILLING_WORKER_URL?.replace(/\/$/, "");

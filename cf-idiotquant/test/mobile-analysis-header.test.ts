@@ -6,11 +6,10 @@ import test from 'node:test';
 import ts from 'typescript';
 import * as researchAccess from '@/lib/researchAccess';
 
-function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', paywallEnabled = true, mobile = true) {
+function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', mobile = true) {
   const states: unknown[] = [];
   let cursor = 0;
   let effects: (() => unknown)[] = [];
-  let entitlementRequest: Promise<unknown> | undefined;
   const listeners = new Map<string, () => void>();
   const window = {
     scrollY: initialY, innerHeight: 800,
@@ -24,9 +23,8 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   runInNewContext(script, {
-    exports: output.exports, module: output, window, process: { env: { NEXT_PUBLIC_PADDLE_CHECKOUT: String(paywallEnabled) } },
+    exports: output.exports, module: output, window, process: { env: { NEXT_PUBLIC_PADDLE_CHECKOUT: "false" } },
     AbortController,
-    fetch: () => entitlementRequest = Promise.resolve({ ok: true, json: async () => ({ access }) }),
     document: {
       body: {},
       documentElement: { scrollHeight: 3000, classList: { add() {}, remove() {} } },
@@ -57,6 +55,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
         data: role ? { user: { id: access ? 'research-test' : undefined, role } } : null,
       }) };
       if (name === '@/lib/viewAsUser') return { useViewAsUser: () => viewAsUser };
+      if (name === '@/components/stock-search-provider') return { useStockSearchModal: () => ({ researchGranted: access === 'granted' }) };
       if (name === '@/lib/researchAccess') return researchAccess;
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ active: true }) };
@@ -67,7 +66,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   function render() {
     cursor = 0;
     effects = [];
-    const tree = nodes(output.exports.default({ paywallEnabled }));
+    const tree = nodes(output.exports.default());
     const header = tree.find(node => 'data-navigation-header' in (node.props ?? {}));
     return {
       identity: tree.find(node => node.props?.className?.includes('navigation-analysis-identity')),
@@ -86,13 +85,13 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   }
   render();
   for (const effect of effects) effect();
-  return { render, entitlementReady: async () => { await entitlementRequest; await new Promise(resolve => setImmediate(resolve)); }, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
+  return { render, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
 }
 
 test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
   for (const pathname of ['/screener', '/analyze']) {
     const { headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
-    const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, true, false).render();
+    const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, false).render();
     assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
     assert.equal(desktopMenus.length, 2);
     assert.equal(serviceMenus.length, 1);
@@ -110,23 +109,23 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
   }
 });
 
-test('운영 결제가 꺼져 있으면 비로그인 메뉴에도 잠금을 표시하지 않는다', () => {
-  const { serviceMenus } = header(0, '/', undefined, false, undefined, false).render();
+test('운영 결제가 꺼져 있어도 비로그인 메뉴에는 잠금을 표시한다', () => {
+  const { serviceMenus } = header(0, '/').render();
   for (const menu of serviceMenus) {
-    assert.equal(menu.props.children[0].props.children[1][1].props.children[2], null);
+    assert.equal(menu.props.children[0].props.children[1][1].props.children[2]?.props['aria-label'], '유료 구독 필요');
   }
 });
 
-test('미리보기 메뉴는 열고 관심종목 잠금은 구독 상태를 따른다', async () => {
+test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라진다', () => {
   for (const access of ['granted', 'subscription-required'] as const) {
     const app = header(0, '/', 'user', false, access);
-    await app.entitlementReady();
     const { serviceMenus } = app.render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
     for (const menu of serviceMenus) {
+      assert.equal(menu.props.children[0].props.children[1][1].props.children[2]?.props['aria-label'], locked);
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
       const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
-      assert.equal(compare.props.children[2], null);
+      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
       const watchlist = research.props.children[1].find((link: any) => link.props.href === '/screener?filter=liked');
       assert.equal(watchlist.props.children[2]?.props['aria-label'], locked);
     }
@@ -141,7 +140,7 @@ test('데스크톱과 모바일 사용자 메뉴에서 기타 서비스는 관�
     { role: 'admin', viewAsUser: true },
   ] as const;
   for (const { role, viewAsUser } of sessions) {
-    const { serviceMenus } = header(0, '/', role, viewAsUser, undefined, true, false).render();
+    const { serviceMenus } = header(0, '/', role, viewAsUser, undefined, false).render();
     assert.equal(serviceMenus.length, 2);
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);

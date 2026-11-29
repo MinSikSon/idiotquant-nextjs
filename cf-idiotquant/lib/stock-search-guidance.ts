@@ -1,4 +1,4 @@
-export type StockSearchPurpose = 'analyze' | 'compare' | 'screener' | 'balance' | 'ticker-map';
+export type StockSearchPurpose = 'analyze' | 'compare' | 'screener' | 'balance' | 'ticker-map' | 'mailing';
 
 export const STOCK_SEARCH_GUIDANCE = {
   analyze: {
@@ -21,6 +21,13 @@ export const STOCK_SEARCH_GUIDANCE = {
     placeholder: '목록에서 종목명 또는 코드 검색',
     steps: ['선택한 종목을 현재 발굴 목록의 검색 조건에 적용해요.', '시장·날짜·전략·필터는 유지돼요. 다른 조건에 맞지 않으면 결과가 없을 수 있어요.'],
     note: '발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다.',
+  },
+  mailing: {
+    title: '메일로 받아볼 관심종목을 찾아보세요',
+    description: '종목명이나 티커로 검색할 수 있어요.',
+    placeholder: '관심종목 이름 또는 티커 검색',
+    steps: ['선택한 종목을 메일링 관심종목에 추가해요.'],
+    note: '메일링 설정에서 관심종목을 관리할 수 있어요.',
   },
   balance: {
     title: '현재 계좌에서 거래할 종목을 찾아보세요',

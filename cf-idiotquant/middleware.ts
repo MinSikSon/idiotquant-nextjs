@@ -28,7 +28,7 @@ export default auth((req: any) => {
         if (!isAdmin) return Response.redirect(new URL("/", req.nextUrl));
     }
 
-    if (path.startsWith("/api/auth") || path.startsWith("/api/proxy")) {
+    if (path.startsWith("/api/auth") || path.startsWith("/api/proxy") || path === "/api/research-access") {
         return NextResponse.next();
     }
 
