@@ -67,7 +67,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
 
     if (step === 0) {
         return (
-            <main className={styles.welcome}>
+            <div className={styles.welcome}>
                 <div className={styles.welcomeContent}>
                     <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt=""
                         className="mx-auto h-auto w-24 sm:w-32" />
@@ -77,12 +77,12 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                         시작하기
                     </button>
                 </div>
-            </main>
+            </div>
         );
     }
 
     return (
-        <main className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center px-6 pb-28 pt-14`}>
+        <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center px-6 pb-28 pt-14`}>
             <div className="absolute right-4 top-2 sm:right-8">
                 <ThemeChanger compact />
             </div>
@@ -170,7 +170,7 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
                         }}>다음 ({step}/4)</button>
                 </div>
             </nav>
-        </main>
+        </div>
     );
 }
 
