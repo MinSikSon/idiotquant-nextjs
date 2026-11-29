@@ -81,14 +81,51 @@
   display: grid;
   min-height: calc(100svh - 4rem);
   place-items: center;
-  padding: 28px 24px max(42px, env(safe-area-inset-bottom));
+  padding: 64px 24px max(40px, env(safe-area-inset-bottom));
 }
 
 .welcomeContent {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
   width: min(100%, 24rem);
   text-align: center;
   word-break: keep-all;
+}
+
+.welcomeIllustration {
+  display: grid;
+  width: 112px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold) 16%, var(--paper));
+}
+
+.welcomeIllustration img {
+  width: 88px;
+  height: auto;
+}
+
+.welcomeCopy h1 {
+  margin-top: 8px;
+  font-size: clamp(1.875rem, 6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.045em;
   text-wrap: balance;
+}
+
+.welcomeSchedule {
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.welcomeSummary {
+  margin-top: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .startButton {
@@ -96,9 +133,62 @@
   margin-top: 24px;
 }
 
+.welcomeHint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+@media (min-width: 768px) {
+  .welcomeContent {
+    width: min(100%, 48rem);
+    grid-template-columns: 1fr 1.65fr;
+    align-items: center;
+    gap: 48px;
+    text-align: left;
+  }
+
+  .welcomeIllustration {
+    width: min(100%, 224px);
+  }
+
+  .welcomeIllustration img {
+    width: 176px;
+  }
+
+  .startButton {
+    max-width: 18rem;
+  }
+}
+
 .chartMail {
-  color: #282218;
+  --mail-paper: #fffcf4;
+  --mail-ink: #282218;
+  --mail-muted: #574d3f;
+  --mail-border: #ad9e85;
+  --mail-heading-rule: #b7aa95;
+  --mail-rule: #baa990;
+  --mail-grid: #dfd5c3;
+  --mail-price: var(--mail-ink);
+  --mail-srim: #9b450d;
+  --mail-per: #086557;
+  --mail-ncav: #60449a;
+
+  color: var(--mail-ink);
   font-variant-numeric: tabular-nums;
+}
+
+:global(.dark) .chartMail {
+  --mail-paper: #302820;
+  --mail-ink: #fff0db;
+  --mail-muted: #d3c1ab;
+  --mail-border: #796752;
+  --mail-heading-rule: #796752;
+  --mail-rule: #695846;
+  --mail-grid: #514437;
+  --mail-srim: #f7ae70;
+  --mail-per: #8ad9c9;
+  --mail-ncav: #c7aff7;
 }
 
 .mailSubject {
@@ -113,8 +203,8 @@
 
 .mailPaper {
   padding: .75rem;
-  background: #fffcf4;
-  border: 1px solid #ad9e85;
+  background: var(--mail-paper);
+  border: 1px solid var(--mail-border);
 }
 
 .mailHeading, .mailQuote {
@@ -126,7 +216,7 @@
 
 .mailHeading {
   padding-bottom: .5rem;
-  border-bottom: 1px solid #b7aa95;
+  border-bottom: 1px solid var(--mail-heading-rule);
 }
 
 .mailHeading h2 {
@@ -136,7 +226,7 @@
 }
 
 .mailHeading p, .mailFoot {
-  color: #574d3f;
+  color: var(--mail-muted);
   font-size: .75rem;
 }
 
@@ -167,7 +257,7 @@
 
 .mailStock {
   min-width: 0;
-  border-top: 1px solid #baa990;
+  border-top: 1px solid var(--mail-rule);
 }
 
 .mailQuote {
@@ -182,13 +272,13 @@
   font-size: .875rem;
 }
 
-.mailQuote h3 span, .mailQuote p, .mailValues li span { color: #574d3f; }
+.mailQuote h3 span, .mailQuote p, .mailValues li span { color: var(--mail-muted); }
 .mailQuote h3 span { font-size: .75rem; }
 .mailQuote p, .mailValues li { white-space: nowrap; }
 .mailPlot { height: 8.5rem; }
 
 .mailFoot {
-  border-top: 1px solid #baa990;
+  border-top: 1px solid var(--mail-rule);
   margin-top: .65rem;
   padding-top: .5rem;
 }
