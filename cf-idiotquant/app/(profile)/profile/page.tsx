@@ -234,11 +234,11 @@ export default function ProfilePage() {
                 compactMeta={likesState === "fulfilled" && likedList.length > 0 ? `관심 ${filteredLikedList.length}종목` : undefined}
             />
             <div className={cn(PROFILE_CONTAINER, "py-4 sm:py-6")}>
-                <div className="overflow-hidden rounded-lg border border-neutral-300 bg-white dark:border-border-subtle-dark dark:bg-surface-dark-card md:grid md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+                <div className="overflow-hidden rounded-lg border border-neutral-300 bg-surface-card dark:border-border-subtle-dark dark:bg-surface-dark-card md:grid md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
                     <section aria-label="관심종목 요약" className="border-b border-neutral-300 dark:border-border-subtle-dark md:col-span-2">
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-white px-4 py-2 dark:bg-surface-dark-card sm:px-6 md:py-5">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-surface-card px-4 py-2 dark:bg-surface-dark-card sm:px-6 md:py-5">
                             <h2 className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 dark:text-neutral-50 md:text-4xl">내 관심종목</h2>
-                            <Link href="/screener" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded border border-neutral-500 px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:border-neutral-500 dark:text-neutral-100 dark:hover:bg-surface-dark-hover">종목 발굴 <ChevronRight size={16} aria-hidden="true" /></Link>
+                            <Link href="/screener" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded border border-neutral-500 px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-neutral-500 dark:text-neutral-100 dark:hover:bg-surface-dark-hover">종목 발굴 <ChevronRight size={16} aria-hidden="true" /></Link>
                         </div>
                         <div className="grid grid-cols-2 border-t border-neutral-300 bg-surface-canvas dark:border-border-subtle-dark dark:bg-surface-dark-muted">
                             <div className="border-r border-neutral-300 px-4 py-3 dark:border-border-subtle-dark sm:px-6 md:py-5">
@@ -275,7 +275,7 @@ export default function ProfilePage() {
                                     <span className={cn(
                                         "grid size-5 shrink-0 place-items-center rounded-full border",
                                         s.done
-                                            ? "bg-brand border-brand text-white"
+                                            ? "bg-brand border-brand text-brand-on"
                                             : s.now
                                                 ? "border-2 border-brand"
                                                 : "border-neutral-300 dark:border-neutral-500"
@@ -298,7 +298,7 @@ export default function ProfilePage() {
                         <div className="px-5 pt-2.5 pb-4">
                             <Link
                                 href="/screener"
-                                className="flex min-h-11 items-center justify-center gap-1.5 service-button w-full px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+                                className="flex min-h-11 items-center justify-center gap-1.5 service-button w-full px-4 py-2 bg-brand hover:bg-brand-hover text-brand-on text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
                             >
                                 싼 종목 찾아보기
                                 <ChevronRight size={15} aria-hidden="true" />
@@ -325,7 +325,7 @@ export default function ProfilePage() {
                         </div>
                         <Link
                             href="/screener?filter=liked"
-                            className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                            className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
                         >
                             발굴 페이지에서 보기
                         </Link>
@@ -337,7 +337,7 @@ export default function ProfilePage() {
                                 aria-label="관심 종목 시장·거래소 필터"
                                 value={watchlistMarket}
                                 onChange={event => setWatchlistMarket(event.target.value as WatchlistMarket)}
-                                className="min-h-11 max-w-full rounded border border-neutral-400 bg-white px-2 text-base font-medium text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-neutral-500 dark:bg-surface-dark-card dark:text-neutral-100 dark:[color-scheme:dark]"
+                                className="min-h-11 max-w-full rounded border border-neutral-400 bg-white px-2 text-base font-medium text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink dark:border-neutral-500 dark:bg-surface-dark-card dark:text-neutral-100 dark:[color-scheme:dark]"
                             >
                                 {WATCHLIST_MARKETS.map(market => {
                                     const count = likedList.filter(item => matchesWatchlistMarket(item, market.value)).length;
@@ -358,7 +358,7 @@ export default function ProfilePage() {
                     ) : likesState === "rejected" ? (
                         <div role="alert" className="px-5 py-6 text-sm text-neutral-600 dark:text-neutral-300">
                             관심 종목을 불러오지 못했습니다.
-                            <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">다시 불러오기</button>
+                            <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">다시 불러오기</button>
                         </div>
                     ) : likedList.length === 0 ? (
                         <div className="px-5 py-6 text-center">
@@ -371,7 +371,7 @@ export default function ProfilePage() {
                     ) : filteredLikedList.length === 0 ? (
                         <div className="px-5 py-6 text-center">
                             <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">선택한 시장의 관심 종목이 없습니다</p>
-                            <button type="button" onClick={() => setWatchlistMarket("all")} className="mt-2 min-h-11 text-xs font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                            <button type="button" onClick={() => setWatchlistMarket("all")} className="mt-2 min-h-11 text-xs font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                                 전체보기
                             </button>
                         </div>
@@ -445,7 +445,7 @@ export default function ProfilePage() {
                                     </div>
                                     <Link
                                         href={`/analyze?ticker=${encodeURIComponent(item.stock_name ?? item.ticker)}&from=screener`}
-                                        className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-neutral-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand hover:text-brand-ink hover:bg-brand-light dark:hover:bg-brand-muted/30 motion-safe:transition-colors"
+                                        className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-neutral-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink hover:text-brand-ink hover:bg-brand-light dark:hover:bg-brand-muted/30 motion-safe:transition-colors"
                                         aria-label={`${item.stock_name ?? item.ticker} 분석 보기`}
                                         title="분석 보기"
                                     >
@@ -457,7 +457,7 @@ export default function ProfilePage() {
                                             name: item.stock_name ?? undefined,
                                             isUs: !!item.is_us,
                                         }))}
-                                        className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-rose-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand hover:bg-rose-50 dark:hover:bg-rose-950/20 motion-safe:transition-colors"
+                                        className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-rose-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink hover:bg-rose-50 dark:hover:bg-rose-950/20 motion-safe:transition-colors"
                                         aria-label={`${item.stock_name ?? item.ticker} 관심 해제`}
                                         title="관심 해제"
                                     >
@@ -619,14 +619,14 @@ export default function ProfilePage() {
                                 maxLength={20}
                                 minLength={2}
                                 autoComplete="nickname"
-                                className="min-h-11 min-w-0 flex-1 rounded border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:border-border-subtle-dark dark:bg-surface-dark-muted dark:text-neutral-50"
+                                className="min-h-11 min-w-0 flex-1 rounded border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-muted dark:text-neutral-50"
                                 placeholder="2~20자"
                             />
                             <button
                                 type="button"
                                 onClick={saveNickname}
                                 disabled={savingNickname || !nicknameCanChange || nicknameInput.trim() === nickname}
-                                className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:cursor-not-allowed disabled:opacity-50"
                             >{savingNickname ? "저장 중" : "저장"}</button>
                         </div>
                         <p role="status" className="mt-2 min-h-5 text-xs text-neutral-500 dark:text-neutral-400">
@@ -639,12 +639,12 @@ export default function ProfilePage() {
                     </div>
                 </div>
 
-                <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
+                <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
                     무료 종목 메일
                     <ChevronRight size={16} aria-hidden="true" />
                 </Link>
                 {(process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT === "true") && (
-                    <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
+                    <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
                         이용권 관리
                         <ChevronRight size={16} aria-hidden="true" />
                     </Link>

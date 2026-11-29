@@ -1,3 +1,5 @@
+import { auth } from "@/auth";
+import { getResearchAccess, researchSubscriptionRequired } from "@/lib/server/researchAccess";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import "@/app/global.css";
@@ -134,7 +136,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const locale = await getLocale();
+  const researchRequiresSubscription = researchSubscriptionRequired();
+  const [locale, researchAccess] = await Promise.all([
+    getLocale(),
+    researchRequiresSubscription ? auth().then(session => getResearchAccess(session?.user?.id)) : "allowed" as const,
+  ]);
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -159,7 +165,7 @@ export default async function RootLayout({
       </head>
       <body className={cn(
         "desktop-workspace min-h-screen font-sans antialiased",
-        "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-50"
+        "bg-surface-canvas dark:bg-surface-dark-canvas text-[var(--service-ink)]"
       )}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }} />
@@ -174,7 +180,7 @@ export default async function RootLayout({
         <StoreProvider>
           <ThemeProviderClient>
             <AuthProvider>
-              <StockSearchProvider>
+              <StockSearchProvider researchPreview={researchAccess !== "allowed"}>
               <MobilePageHeaderProvider>
               <NavbarWithSimpleLinks />
               {/* 모바일 상단 헤더와 하단 안전 영역. 데스크톱 헤더는 문서 흐름 안에 있다. */}

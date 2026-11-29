@@ -1,9 +1,10 @@
+import { isUsTicker } from "@/lib/utils/stockSearchInput";
 import { createPublicRequestCache } from '@/lib/utils/publicRequestCache';
 
 export const runtime = 'edge';
 
 const ttlSeconds = 45;
-const quotes = createPublicRequestCache<{ price: number; expiresAt: number }>(ttlSeconds * 1000, 64);
+const quotes = createPublicRequestCache<{ price: number; per?: number; pbr?: number; expiresAt: number }>(ttlSeconds * 1000, 64);
 const noStore = { 'Cache-Control': 'no-store' };
 
 export async function GET(request: Request) {
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
     const country = searchParams.get('country');
     const ticker = searchParams.get('ticker') ?? '';
     if ((country !== 'KR' && country !== 'US') ||
-        !(country === 'KR' ? /^\d{6}$/ : /^[A-Z][A-Z0-9.-]{0,9}$/).test(ticker)) {
+        !(country === 'KR' ? /^[A-Z0-9]{6}$/.test(ticker) : isUsTicker(ticker))) {
         return Response.json({ error: '시장과 종목 코드를 확인해 주세요.' }, { status: 400, headers: noStore });
     }
 
@@ -21,8 +22,8 @@ export async function GET(request: Request) {
     try {
         const isUs = country === 'US';
         const path = isUs ? 'overseas-price/v1/quotations/price-detail' : 'domestic-stock/v1/quotations/inquire-price';
-        const quote = await quotes(`${country}:${ticker}`, async () => {
-            const response = await fetch(`${base}/uapi/${path}?PDNO=${ticker}`, {
+        const quote = await quotes(`${country}:${encodeURIComponent(ticker)}`, async () => {
+            const response = await fetch(`${base}/uapi/${path}?PDNO=${encodeURIComponent(ticker)}`, {
                 cache: 'no-store',
                 signal: AbortSignal.timeout(8000),
             });
@@ -32,12 +33,16 @@ export async function GET(request: Request) {
             const rawPrice = isUs ? row?.last : row?.stck_prpr;
             const price = typeof rawPrice === 'number' || typeof rawPrice === 'string' ? Number(rawPrice) : NaN;
             if (result?.rt_cd !== '0' || !Number.isFinite(price) || price <= 0) throw new Error('시세 조회 실패');
-            return { price, expiresAt: Date.now() + ttlSeconds * 1000 };
+            const ratio = (value: unknown) => {
+                const parsed = typeof value === "string" || typeof value === "number" ? Number(value) : NaN;
+                return Number.isFinite(parsed) && parsed !== 0 ? parsed : undefined;
+            };
+            return { price, per: ratio(isUs ? row?.perx : row?.per), pbr: ratio(isUs ? row?.pbrx : row?.pbr), expiresAt: Date.now() + ttlSeconds * 1000 };
         });
 
         // 서버에서 이미 보낸 시간만큼 CDN 캐시의 수명도 줄인다.
         const remaining = Math.max(0, Math.floor((quote.expiresAt - Date.now()) / 1000));
-        return Response.json({ price: quote.price }, {
+        return Response.json({ price: quote.price, per: quote.per, pbr: quote.pbr }, {
             headers: { 'Cache-Control': `public, max-age=0, s-maxage=${remaining}` },
         });
     } catch {

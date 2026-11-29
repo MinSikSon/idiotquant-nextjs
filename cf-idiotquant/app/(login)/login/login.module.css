@@ -1,17 +1,10 @@
 .page {
-  --login-line: #d8ddd7;
-  --login-muted: #59645f;
-  --login-paper: #fffefa;
-  --login-tint: #e8efe7;
-  color: #263c34;
+  --login-line: var(--service-line);
+  --login-muted: var(--service-muted);
+  --login-paper: var(--service-panel);
+  --login-tint: var(--service-soft);
+  color: var(--service-ink);
   padding: 32px 24px;
-}
-:global(.dark) .page {
-  --login-line: #39443e;
-  --login-muted: #acb8af;
-  --login-paper: #242a26;
-  --login-tint: #2b3930;
-  color: #e4ece5;
 }
 .content { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; align-items: start; max-width: 900px; margin: 0 auto; padding: 24px 0; }
 .research { min-width: 0; }

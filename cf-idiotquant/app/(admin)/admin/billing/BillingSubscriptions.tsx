@@ -21,7 +21,7 @@ type Subscription = {
 type SubscriptionPage = { subscriptions: Subscription[]; nextOffset: number | null };
 
 const passLabel = { active: "활성", expired: "만료", canceled: "취소" };
-const panel = "rounded-[var(--radius-panel)] border border-neutral-200 bg-white dark:border-border-subtle-dark dark:bg-surface-dark-card";
+const panel = "rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card dark:border-border-subtle-dark dark:bg-surface-dark-card";
 const input = "min-h-11 rounded-[var(--radius-control)] border border-neutral-400 bg-transparent px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card";
 
 function Time({ value }: { value: string }) {

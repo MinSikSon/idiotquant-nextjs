@@ -5,6 +5,19 @@ export const runtime = 'edge';
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
 import { NextResponse } from "next/server";
+import { getResearchAccess, researchSubscriptionRequired } from "@/lib/server/researchAccess";
+
+import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, previewScanQuery } from "@/lib/researchPreview";
+
+function isGuestWatchlistPreview(request: Request, query: URLSearchParams) {
+    if (request.method !== "GET") return false;
+    const country = query.get("country");
+    if (country !== "KR" && country !== "US") return false;
+    const preview = new URLSearchParams({ country, date: "latest", strategy: "low_per", limit: "20", sort: "market_cap", order: "desc" });
+    query.sort();
+    preview.sort();
+    return query.toString() === preview.toString();
+}
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
     try {
@@ -50,6 +63,30 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const method = req.method;
         const isGetOrHead = ['GET', 'HEAD'].includes(method);
 
+        const scanPreview = path === "scan/preview";
+        if (scanPreview) {
+            const country = urlObj.searchParams.get("country");
+            const strategy = PREVIEW_STRATEGIES.find(id => id === urlObj.searchParams.get("strategy"));
+            if (method !== "GET" || (country !== "KR" && country !== "US") || !strategy) {
+                return NextResponse.json({ success: false }, { status: 400 });
+            }
+            urlObj.search = previewScanQuery(country, strategy).toString();
+        }
+
+        const protectedDiscovery = researchSubscriptionRequired() &&
+            (["scan/daily", "scan/daily/dates", "scan/archive"].includes(path)) &&
+            !(path === "scan/daily" && isGuestWatchlistPreview(req, new URLSearchParams(urlObj.search)));
+
+        if (protectedDiscovery) {
+            const access = await getResearchAccess(session?.user?.id);
+            if (access !== "allowed") {
+                const status = access === "sign-in" ? 401 : access === "subscribe" ? 403 : 503;
+                const error = access === "sign-in" ? "로그인이 필요합니다." :
+                    access === "subscribe" ? "유료 구독이 필요한 기능입니다." : "구독 상태를 확인할 수 없습니다.";
+                return NextResponse.json({ success: false, error }, { status, headers: { "Cache-Control": "private, no-store" } });
+            }
+        }
+
         const search = urlObj.search;
 
         const backendHeaders = await createBackendHeaders(
@@ -63,13 +100,13 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         if (!baseUrl) return NextResponse.json(
             { success: false, error: "서버 연결 설정을 확인 중입니다." }, { status: 503 },
         );
-        const backendUrl = `${baseUrl}/${path}${search}`;
+        const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
             ...(isBilling ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling) ? { cache: 'no-store' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isBilling || protectedDiscovery) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.
@@ -100,10 +137,20 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             return NextResponse.json({ success: false, error: "결제 Worker 주소를 확인해 주세요." }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
         }
 
+        if (scanPreview) {
+            const result = await response.json();
+            if (!response.ok || result.success !== true || !Array.isArray(result.data)) {
+                return NextResponse.json({ success: false }, { status: 502 });
+            }
+            return NextResponse.json({ success: true, data: result.data.slice(0, PREVIEW_RESULT_LIMIT)
+                .map(({ ticker, name, last_price, per, pbr }: { ticker: string; name: string; last_price?: number; per?: number; pbr?: number }) => ({ ticker, name, price: last_price, per, pbr })) });
+        }
+
         const newResponseHeaders = new Headers(response.headers);
         // 응답 본문 가공 및 압축 해제 전달을 위해 압축 관련 메타 헤더 제거
         newResponseHeaders.delete('content-encoding');
         newResponseHeaders.delete('content-length');
+        if (protectedDiscovery) newResponseHeaders.set('Cache-Control', 'private, no-store');
 
         if (response.status >= 500) {
             const errText = await response.text();

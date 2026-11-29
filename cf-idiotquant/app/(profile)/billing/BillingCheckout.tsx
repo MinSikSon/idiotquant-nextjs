@@ -52,13 +52,14 @@ type BillingData = {
     } | null;
 };
 
-export default function BillingCheckout({ adminSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, newsletterStock }: {
+export default function BillingCheckout({ adminSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, newsletterStock, researchReturn }: {
     adminSandbox?: boolean;
     paddleEnabled: boolean;
     returnedSessionId: string | null;
     canceled: boolean;
     failed: boolean;
     newsletterStock?: string;
+    researchReturn?: string;
 }) {
     const billingEndpoint = adminSandbox ? "/billing/sandbox" : "/billing";
     const submitting = useRef(false);
@@ -93,6 +94,11 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
                     window.location.replace(newsletterUrl("history", stock));
                     return;
                 }
+                if (researchReturn && result.data.paddle?.sandbox === false && result.data.alerts?.provider === "paddle" &&
+                    result.data.alerts.status === "active" && Date.parse(result.data.alerts.expiresAt) > Date.now()) {
+                    window.location.replace(researchReturn);
+                    return;
+                }
                 setLoadError("");
                 setBilling(result.data);
                 if (result.data.returnStatus === "pending" && remaining > 0) {
@@ -106,7 +112,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
         }
         void load(10);
         return () => { current = false; clearTimeout(timer); };
-    }, [adminSandbox, billingEndpoint, newsletterStock, refresh, returnedSessionId]);
+    }, [adminSandbox, billingEndpoint, newsletterStock, refresh, researchReturn, returnedSessionId]);
 
     const token = billing?.paddle?.clientToken;
     const sandbox = billing?.paddle?.sandbox;
@@ -159,6 +165,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
             const success = new URL(adminSandbox ? "/admin/billing/paddle" : "/billing", window.location.origin);
             success.searchParams.set("session_id", checkout.checkoutId);
             if (newsletterStock) success.searchParams.set("newsletter", newsletterStock);
+            if (researchReturn) success.searchParams.set("research", researchReturn);
             if (checkout.pending) {
                 window.location.assign(success.href);
                 return;
@@ -245,7 +252,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
                 {(adminSandbox || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle 테스트 결제 · 실제 청구 없음</p>}
             </div>
 
-            {!adminSandbox && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
+            {!adminSandbox && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                 <h2 id="alert-benefits-title" className="text-lg font-semibold">과거 적정가 월 구독</h2>
                 <dl className="mt-3 grid gap-3 break-keep text-sm leading-relaxed sm:grid-cols-[auto_1fr] sm:gap-x-5">
                     <dt className="font-semibold">받는 내용</dt>
@@ -278,7 +285,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
                             {pending && <button type="button" onClick={reload} disabled={loading} className="min-h-11 font-semibold text-brand-ink">결제 상태 새로고침</button>}
                         </div>
                     )}
-                    <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
+                    <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                         <h2 id="billing-offer" className="text-lg font-semibold">내 이용권</h2>
                         <p className="mt-2 text-sm font-semibold" role="status">
                             {subscriptionStatus === "past_due" ? "갱신 결제 확인 필요" : subscriptionStatus === "paused" ? "구독 일시 중지" : billing.alerts?.status === "active" ? "이용권 활성" : billing.alerts?.status === "expired" ? "이용권 만료" : billing.alerts?.status === "canceled" ? "이용권 취소" : "활성 이용권 없음"}
@@ -313,7 +320,7 @@ export default function BillingCheckout({ adminSandbox = false, paddleEnabled, r
                                             }}
                                             className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
                                     </label>
-                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 dark:text-surface-dark-canvas">
+                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
                                         {redirecting ? "Paddle 결제창 여는 중" : billing.paddle.pendingRecipient ? "진행 중인 결제 열기" : "월 구독 시작하기"}
                                     </button>
                                 </fieldset>

@@ -1,0 +1,204 @@
+.page {
+    color: var(--service-ink);
+}
+
+main.content,
+.page:has(.sheet) {
+    background: var(--service-canvas);
+}
+
+.sheet {
+    --result-inset: clamp(1rem, 4vw, 3rem);
+    overflow: hidden;
+    border: 1px solid var(--service-line);
+    border-radius: var(--radius-panel);
+    background: var(--service-panel);
+    color: var(--service-ink);
+}
+
+.feature,
+.sheetHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem) var(--result-inset);
+    border-bottom: 1px solid var(--service-line);
+    background: var(--service-soft);
+}
+
+.feature h2,
+.sheetHeading h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.2vw, 3.625rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+
+.feature p,
+.sheetHeading p {
+    margin-block-start: .6rem;
+    color: var(--service-muted);
+}
+
+.feature img {
+    flex: 0 0 auto;
+    width: clamp(6rem, 15vw, 11rem);
+    height: auto;
+    object-fit: contain;
+}
+
+.discovery {
+    background: var(--service-accent);
+    color: var(--service-accent-ink);
+}
+
+.discovery p {
+    color: inherit;
+}
+
+.discovery a {
+    margin-block-start: 1rem;
+}
+
+.sheetHeading {
+    flex-wrap: wrap;
+}
+
+.compareTools {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.compareTools img {
+    width: clamp(4.5rem, 8vw, 7rem);
+    height: auto;
+}
+
+.ratios {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+}
+
+.ratios > div {
+    padding: clamp(1.125rem, 4vw, 2.5rem) var(--result-inset);
+    overflow-wrap: anywhere;
+}
+
+.ratios > div + div {
+    border-inline-start: 1px solid var(--service-line);
+}
+
+.ratios dt,
+.table thead th {
+    color: var(--service-muted);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.ratios dd {
+    margin: 0;
+    font-size: clamp(1.125rem, 3vw, 2.5rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9375rem;
+}
+
+.table :is(th, td) {
+    padding: .875rem clamp(.5rem, 1.8vw, 1.5rem);
+    text-align: start;
+}
+
+.table :is(th, td):first-child {
+    padding-inline-start: var(--result-inset);
+}
+
+.table :is(th, td):last-child {
+    padding-inline-end: var(--result-inset);
+}
+
+.table:not(.matrix) :is(th, td):not(:first-child) {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.table tbody tr {
+    border-block-start: 1px solid var(--service-line);
+}
+
+.table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.company {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--service-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.company div > span {
+    display: block;
+    color: var(--service-muted);
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+.matrix {
+    table-layout: fixed;
+}
+
+.matrix :is(th, td):first-child {
+    width: 20%;
+}
+
+.matrix thead th {
+    background: color-mix(in srgb, var(--service-accent) 45%, var(--service-panel));
+}
+
+.matrix :is(th, td):nth-child(3) {
+    border-inline-start: 1px solid var(--service-line);
+}
+
+.matrix thead th {
+    padding-block: 1.5rem;
+}
+
+.matrix tbody :is(th, td) {
+    padding-block: 1.125rem;
+}
+
+.matrix tbody td {
+    font-size: clamp(1rem, 2.4vw, 1.75rem);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+    .feature img,
+    .compareTools img {
+        display: none;
+    }
+
+    .matrix .company {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .matrix :is(th, td):first-child {
+        padding-inline-end: .25rem;
+    }
+}

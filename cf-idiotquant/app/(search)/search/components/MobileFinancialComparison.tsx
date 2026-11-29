@@ -34,7 +34,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
                 </button>
             </Popover.Trigger>
             <Popover.Portal>
-                <Popover.Content sideOffset={6} collisionPadding={12} className="z-[200] w-72 max-w-[calc(100vw-24px)] rounded-xl border border-neutral-200 bg-white p-3 text-xs leading-relaxed text-neutral-700 shadow-lg dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
+                <Popover.Content sideOffset={6} collisionPadding={12} className="z-[200] w-72 max-w-[calc(100vw-24px)] rounded-xl border border-neutral-200 bg-surface-card p-3 text-xs leading-relaxed text-neutral-700 shadow-lg dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
                     {children}
                 </Popover.Content>
             </Popover.Portal>
@@ -63,7 +63,7 @@ export function MobileFinancialComparison({ periods, sections, formatValue }: Pr
                 {hasComparison && (
                     <label className="min-w-0 text-right">
                         <span className="block text-[11px] text-neutral-600 dark:text-neutral-400">비교 공시</span>
-                        <select aria-label="비교할 공시 기간" value={comparisonIndex} onChange={event => setSelectedPeriod(Number(event.target.value))} className="min-h-11 w-full min-w-0 rounded-md border border-neutral-200 bg-white px-2 text-xs font-medium tabular-nums text-neutral-700 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
+                        <select aria-label="비교할 공시 기간" value={comparisonIndex} onChange={event => setSelectedPeriod(Number(event.target.value))} className="min-h-11 w-full min-w-0 rounded-md border border-neutral-200 bg-surface-card px-2 text-xs font-medium tabular-nums text-neutral-700 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
                             {periods.slice(1).map((period, index) => <option key={index + 1} value={index + 1}>{shortPeriod(period)}</option>)}
                         </select>
                     </label>

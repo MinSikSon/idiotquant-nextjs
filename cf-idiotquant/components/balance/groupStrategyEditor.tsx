@@ -182,7 +182,7 @@ export default function GroupStrategyEditor({ groupRebalancing, stocks = [], cur
           <button type="button" className={buttonClass} onClick={() => { setDraft(previous => ({ ...previous, budget: "", count: "", ncav: "", details: Object.fromEntries(selectionFields.map(({ key }) => [key, ""])), warrants: "", keywordMode: "inherit", keywords: "" })); setResetRule(true); setError(""); }}>조건·예산 기본값</button>
           <button type="button" className={buttonClass} onClick={() => { setDraft(baseline); setResetRule(false); setError(""); }} disabled={!dirty}>변경 취소</button>
           <button type="button" className={buttonClass} onClick={onClose}>닫기</button>
-          <button type="button" onClick={apply} disabled={!dirty || !valid || stale || saving} className={`${buttonClass} border-transparent bg-brand text-white hover:bg-brand-hover`}>{saving ? "적용 중…" : draft.mode !== baseline.mode ? "이 전략으로 적용" : "변경사항 적용"}</button>
+          <button type="button" onClick={apply} disabled={!dirty || !valid || stale || saving} className={`${buttonClass} border-transparent bg-brand text-brand-on hover:bg-brand-hover`}>{saving ? "적용 중…" : draft.mode !== baseline.mode ? "이 전략으로 적용" : "변경사항 적용"}</button>
         </div>}
         {tradingActive && dirty && draft.mode !== "weight" && <p className="text-xs text-neutral-500 dark:text-neutral-400">적용하면 다음 자동매매 판단부터 새 설정을 사용합니다.</p>}
         {resetRule && <p className="text-xs text-neutral-500 dark:text-neutral-400">적용 시 이 그룹의 선정 조건 전체와 예산을 기본값으로 되돌립니다. 방향과 전략은 현재 선택을 유지합니다.</p>}

@@ -2,6 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
+import { ResearchPreview } from "@/components/research-preview";
+import { useStockSearchModal } from "@/components/stock-search-provider";
 import { useLocale, useTranslations } from "next-intl";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -1327,9 +1329,9 @@ function ScreenerContent() {
                 </div>
             )}
 
-            {isAdmin && <div className="border-b border-neutral-200 bg-white dark:border-surface-dark-border dark:bg-surface-dark-card">
+            {isAdmin && <div className="border-b border-neutral-200 bg-surface-card dark:border-surface-dark-border dark:bg-surface-dark-card">
                 <div className="service-container flex items-center gap-2">
-                        <div className="relative ml-auto min-w-0 max-w-[168px] rounded-full py-1.5 focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 dark:focus-within:ring-offset-surface-dark-card">
+                        <div className="relative ml-auto min-w-0 max-w-[168px] rounded-full py-1.5 focus-within:ring-2 focus-within:ring-brand-ink focus-within:ring-offset-2 dark:focus-within:ring-offset-surface-dark-card">
                             <div className={cn(
                                 "pointer-events-none flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold",
                                 datesError ? "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/30 dark:text-red-400" : "border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-surface-dark-border dark:bg-surface-dark-hover dark:text-neutral-300",
@@ -2118,7 +2120,7 @@ function ScreenerContent() {
                             <>
                                 {viewMode === 'valuation' && <div className="px-3 pb-1"><WatchlistPriceLegend /></div>}
                                 {groups ? (
-                                    <div className="bg-white dark:bg-surface-dark-card rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+                                    <div className="bg-surface-card dark:bg-surface-dark-card rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                                         <GroupedResults {...groupedProps} bodyClassName={styles.stockGrid}
                                             renderRow={(item: any) => (
                                                 <ChartRow isUs={country === "US"} key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={likedTickers.has(watchTickerFor(item.ticker, item.name))} onToggleLike={handleToggleLike} comparison={comparisonFor(item.ticker)} />
@@ -2133,7 +2135,7 @@ function ScreenerContent() {
                                 )}
                             </>
                         ) : (
-                        <div className="bg-white dark:bg-surface-dark-card overflow-x-auto">
+                        <div className="bg-surface-card dark:bg-surface-dark-card overflow-x-auto">
                             <div className="min-w-[17rem]">
                                 <div className={cn("grid gap-0.5 min-[360px]:gap-1 lg:gap-4 items-center px-2 sm:px-4 sm:py-2.5 lg:px-6 lg:py-1 bg-surface-canvas dark:bg-surface-dark border-b border-neutral-200 dark:border-border-subtle-dark", TABLE_COLUMNS)}>
                                     <SortableHeader label={t("stockName")} sortKey="ticker" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} />
@@ -2217,13 +2219,14 @@ function ScreenerContent() {
 // 페이지 내보내기
 // =========================================================================
 export default function ScreenerPage() {
+    const { researchPreview } = useStockSearchModal();
     return (
         <Suspense fallback={
             <div className="flex items-center justify-center min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
                 <Loader2 className="animate-spin text-brand-ink" size={24} />
             </div>
         }>
-            <ScreenerContent />
+            {researchPreview ? <ResearchPreview mode="screener" /> : <ScreenerContent />}
         </Suspense>
     );
 }

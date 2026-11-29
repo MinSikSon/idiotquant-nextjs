@@ -30,6 +30,7 @@ type SearchContext = {
   label: string;
   open: boolean;
   guideTrigger: boolean;
+  researchPreview: boolean;
 };
 const Context = createContext<SearchContext | null>(null);
 
@@ -39,7 +40,10 @@ export function useStockSearchModal() {
   return context;
 }
 
-export function StockSearchProvider({ children }: { children: ReactNode }) {
+export function StockSearchProvider({ children, researchPreview = false }: {
+  children: ReactNode;
+  researchPreview?: boolean;
+}) {
   const t = useTranslations("search");
   const pathname = usePathname();
   const router = useRouter();
@@ -67,8 +71,8 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   };
   const label = config?.label ?? t("title");
   const guideTrigger = !!config?.guideTrigger && !open;
-  const context = useMemo(() => ({ register, openSearch, label, open, guideTrigger }),
-    [register, openSearch, label, open, guideTrigger]);
+  const context = useMemo(() => ({ register, openSearch, label, open, guideTrigger, researchPreview }),
+    [register, openSearch, label, open, guideTrigger, researchPreview]);
   return <Context.Provider value={context}>
     {children}
     <StockSearchModal purpose={config?.purpose ?? "analyze"} disabledMessage={config?.disabledMessage} open={open} label={label} market={config?.market} options={config?.options} stockNames={config?.stockNames} requireSelection={config?.requireSelection}

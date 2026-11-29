@@ -227,7 +227,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-bold text-neutral-500 transition-colors hover:bg-neutral-50 dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-400"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-surface-card px-3 py-2 text-xs font-bold text-neutral-500 transition-colors hover:bg-neutral-50 dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-400"
           >
             <RotateCcw className="h-3.5 w-3.5" /> 기본값으로
           </button>

@@ -98,7 +98,7 @@ export default function TradingFlowSummary({
               "min-h-11 sm:min-h-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all shrink-0 disabled:opacity-60",
               isOn
                 ? "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white border-neutral-300 dark:border-neutral-600 hover:bg-neutral-900 dark:hover:bg-neutral-100"
-                : "bg-white dark:bg-surface-dark-card text-neutral-500 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400"
+                : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400"
             )}
           >
             <Power size={13} />
@@ -112,7 +112,7 @@ export default function TradingFlowSummary({
         {steps.map((s, i) => (
           <div key={s.key} className="flex items-center gap-1.5">
             <div className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-white dark:bg-surface-dark-card",
+              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-surface-card dark:bg-surface-dark-card",
               s.ok ? "border-neutral-300 dark:border-neutral-600/60" : "border-neutral-200 dark:border-border-subtle-dark"
             )}>
               <span className={cn(

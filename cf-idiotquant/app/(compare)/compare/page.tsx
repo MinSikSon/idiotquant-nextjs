@@ -1,5 +1,8 @@
 'use client';
 
+import { parsePreviewStock } from "@/lib/researchPreview";
+import { ResearchPreview } from "@/components/research-preview";
+import { useStockSearchModal } from "@/components/stock-search-provider";
 import { useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import { SecondarySection } from "@/components/secondary-section";
@@ -233,6 +236,34 @@ function ComparePageContent() {
   useEffect(() => {
     if (!comparisonReady || sessionLoading || loading || dateLoading) return;
     const params = searchParams;
+    const previewStocks = [...new Set(params.getAll('stock'))].map(parsePreviewStock).filter(stock => stock !== undefined).slice(0, 2);
+    if (params.get('detail') === '1' && previewStocks.length) {
+      const source = JSON.stringify(previewStocks);
+      if (importedRef.current === source) return;
+      importedRef.current = source;
+      const selected = previewStocks.filter(item => !stocks.some(stock => stock.ticker === item.ticker && stock.market === item.market));
+      if (selected.length + stocks.length > limits.stocks) {
+        dispatch(setError(`종목은 최대 ${limits.stocks}개까지 비교할 수 있습니다. 기존 종목을 지운 뒤 이 링크를 다시 열어 주세요.`));
+        return;
+      }
+      if (!selected.length) return;
+      const selectedDates = dates.length ? dates : [defaultComparisonDates()[0]];
+      dispatch(importStarted({ source, date: selectedDates[0], total: selected.length, keepExisting: true }));
+      void (async () => {
+        let failed = 0;
+        try {
+          for (const [index, { ticker, market }] of selected.entries()) {
+            try {
+              const stock = await loadStock(ticker, market, ticker, selectedDates);
+              dispatch(stockReceived({ stock, limit: limits.stocks }));
+            } catch { failed++; }
+            dispatch(importAdvanced(index + 1));
+          }
+          if (failed) dispatch(setError(`${failed}개 종목의 시세를 불러오지 못했습니다.`));
+        } finally { dispatch(importFinished()); }
+      })();
+      return;
+    }
     const market = params.get('country');
     const date = params.get('date');
     if ((market !== 'KR' && market !== 'US') || !date || !/^\d{8}$/.test(date)) return;
@@ -251,7 +282,7 @@ function ComparePageContent() {
     const request: ScreenerImport = { source, market, date: selectedDate, tickers };
     if (planComparisonImport(stocks, tickers, market, limits.stocks).exceedsLimit) setPendingImport(request);
     else void runImport(request, false);
-  }, [comparisonReady, sessionLoading, limits.stocks, importSource, loading, dateLoading, stocks, runImport, searchParams]);
+  }, [comparisonReady, sessionLoading, limits.stocks, importSource, loading, dateLoading, stocks, runImport, searchParams, dates, dispatch]);
   useEffect(() => {
     if (sessionLoading) return;
     dispatch(applyLimits(limits));
@@ -381,7 +412,7 @@ function ComparePageContent() {
           <button type="button" onClick={() => setRecentStocks([])} className="inline-flex min-h-11 items-center px-3 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200">{t("clearHistory")}</button>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
-          {recentStocks.map(stock => <button key={`${stock.market}:${stock.ticker}`} type="button" onClick={() => void addStock(stock.market === 'US' ? stock.ticker : stock.name)} disabled={loading || dateLoading || stocks.some(item => item.ticker === stock.ticker && item.market === stock.market)} className="min-h-11 rounded border border-neutral-200 bg-white px-3 py-2 text-left text-sm font-medium hover:border-brand-ink hover:text-brand-ink disabled:cursor-default disabled:opacity-45 dark:border-neutral-700 dark:bg-surface-dark-card dark:hover:text-brand-ink">
+          {recentStocks.map(stock => <button key={`${stock.market}:${stock.ticker}`} type="button" onClick={() => void addStock(stock.market === 'US' ? stock.ticker : stock.name)} disabled={loading || dateLoading || stocks.some(item => item.ticker === stock.ticker && item.market === stock.market)} className="min-h-11 rounded border border-neutral-200 bg-surface-card px-3 py-2 text-left text-sm font-medium hover:border-brand-ink hover:text-brand-ink disabled:cursor-default disabled:opacity-45 dark:border-neutral-700 dark:bg-surface-dark-card dark:hover:text-brand-ink">
             {stock.name} <span className="ml-1 font-mono text-neutral-600 dark:text-neutral-400">{stock.ticker} · {stock.market}</span>
           </button>)}
         </div>
@@ -393,7 +424,7 @@ function ComparePageContent() {
         <div className="mt-4 grid min-w-0 gap-3 sm:flex sm:items-end">
           <label className="block min-w-0 text-xs font-medium text-neutral-600 dark:text-neutral-300">
             {t("priceDate")}
-            <input type="date" value={dateInput} max={today} aria-invalid={dateInvalid || undefined} aria-describedby={dateInvalid ? "compare-date-error" : undefined} onChange={e => dispatch(setDateInput(e.target.value))} disabled={sessionLoading || dateLoading || loading} className={cn(CONTROL_INPUT_CLS, "relative mt-1 block h-11 w-full min-w-0 max-w-full appearance-none bg-white px-3 text-center text-base text-neutral-900 outline-none dark:bg-surface-dark-card dark:text-neutral-100 sm:w-56 sm:text-sm [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:flex [&::-webkit-date-and-time-value]:h-full [&::-webkit-date-and-time-value]:w-full [&::-webkit-date-and-time-value]:min-h-0 [&::-webkit-date-and-time-value]:items-center [&::-webkit-date-and-time-value]:justify-center [&::-webkit-date-and-time-value]:text-center [&::-webkit-datetime-edit]:flex [&::-webkit-datetime-edit]:h-full [&::-webkit-datetime-edit]:w-full [&::-webkit-datetime-edit]:items-center [&::-webkit-datetime-edit]:justify-center [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2")} />
+            <input type="date" value={dateInput} max={today} aria-invalid={dateInvalid || undefined} aria-describedby={dateInvalid ? "compare-date-error" : undefined} onChange={e => dispatch(setDateInput(e.target.value))} disabled={sessionLoading || dateLoading || loading} className={cn(CONTROL_INPUT_CLS, "relative mt-1 block h-11 w-full min-w-0 max-w-full appearance-none bg-surface-card px-3 text-center text-base text-neutral-900 outline-none dark:bg-surface-dark-card dark:text-neutral-100 sm:w-56 sm:text-sm [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:flex [&::-webkit-date-and-time-value]:h-full [&::-webkit-date-and-time-value]:w-full [&::-webkit-date-and-time-value]:min-h-0 [&::-webkit-date-and-time-value]:items-center [&::-webkit-date-and-time-value]:justify-center [&::-webkit-date-and-time-value]:text-center [&::-webkit-datetime-edit]:flex [&::-webkit-datetime-edit]:h-full [&::-webkit-datetime-edit]:w-full [&::-webkit-datetime-edit]:items-center [&::-webkit-datetime-edit]:justify-center [&::-webkit-datetime-edit]:p-0 [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2")} />
           </label>
           <button type="button" onClick={() => void addDate()} disabled={sessionLoading || !isComparisonDate(dateInput, today) || dates.includes(dateInput) || dates.length >= limits.dates || dateLoading || loading} className={PAGE_PRIMARY_ACTION_CLS}>
             {dateLoading ? <Loader2 size={16} className="shrink-0 animate-spin" /> : <Plus size={16} className="shrink-0" />} {t("addDate")}
@@ -402,7 +433,7 @@ function ComparePageContent() {
         {dateInvalid && <p id="compare-date-error" role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t("invalidDate")}</p>}
         <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("dateCount", { count: dates.length, limit: limits.dates, access: t(sessionStatus === "authenticated" ? "signedIn" : "guest") })}</p>
         {dates.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
-          {dates.map(date => <span key={date} className="inline-flex items-center gap-1.5 rounded border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium dark:border-neutral-700 dark:bg-surface-dark-card">
+          {dates.map(date => <span key={date} className="inline-flex items-center gap-1.5 rounded border border-neutral-200 bg-surface-card px-3 py-1.5 text-xs font-medium dark:border-neutral-700 dark:bg-surface-dark-card">
             {formatDate(date.replaceAll('-', ''))}
             <button type="button" onClick={() => removeDate(date)} disabled={dateLoading || loading} aria-label={t("removeDate", { date })} className={CONTROL_ICON_BUTTON_CLS}><X size={13} /></button>
           </span>)}
@@ -421,7 +452,7 @@ function ComparePageContent() {
             const latestPrice = latestDate ? comparison.prices[latestDate] : undefined;
             const latestReturn = latestDate ? priceReturns.get(`${stock.id}:${latestDate}`) : undefined;
             const hasReturn = latestReturn && latest?.priceDate !== latestReturn.baselineDate;
-            return <details key={stock.id} className="group overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-surface-dark-card">
+            return <details key={stock.id} className="group overflow-hidden rounded-lg border border-neutral-200 bg-surface-card dark:border-neutral-700 dark:bg-surface-dark-card">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-ink">
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={stock.name}>{stock.name}</span>
                 <span className={`shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums ${latest?.error ? 'text-rose-600 dark:text-rose-400' : ''}`} title={latestDate ? `${formatDate(latest?.priceDate ?? latestDate.replaceAll('-', ''))} ${comparison.closing ? t("closing") : t("adjusted")}` : undefined}>
@@ -486,15 +517,15 @@ function ComparePageContent() {
             </details>;
           })}
         </div>
-        <div className="hidden overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-surface-dark-card md:block">
+        <div className="hidden overflow-x-auto rounded-lg border border-neutral-200 bg-surface-card dark:border-neutral-700 dark:bg-surface-dark-card md:block">
           <table className="w-full min-w-max border-collapse text-sm">
             <thead><tr className="border-b border-neutral-200 dark:border-neutral-700">
-              <th className="sticky left-0 z-10 min-w-44 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-600 dark:text-neutral-400 dark:bg-surface-dark-card">{t("stock")}</th>
+              <th className="sticky left-0 z-10 min-w-44 bg-surface-card px-4 py-4 text-left text-sm font-medium text-neutral-600 dark:text-neutral-400 dark:bg-surface-dark-card">{t("stock")}</th>
               {dates.map(date => <th key={date} className="min-w-40 px-4 py-4 text-left text-sm font-medium text-neutral-600 dark:text-neutral-400">{t("priceOn", { date: formatDate(date.replaceAll('-', '')) })}</th>)}
               {rows.map(row => <th key={row.label} className="min-w-24 px-4 py-4 text-left text-sm font-medium text-neutral-600 dark:text-neutral-400">{row.label}<span className="block text-xs font-normal">{t("onLookup")}</span></th>)}
             </tr></thead>
             <tbody>{stocks.map(stock => <tr key={stock.id} className="border-b border-neutral-100 last:border-0 dark:border-neutral-800">
-              <th className="sticky left-0 z-10 bg-white px-4 py-4 text-left dark:bg-surface-dark-card">
+              <th className="sticky left-0 z-10 bg-surface-card px-4 py-4 text-left dark:bg-surface-dark-card">
                 <div className="flex items-start justify-between gap-2"><div><p className="font-semibold">{stock.name}</p><p className="mt-1 text-xs font-normal text-neutral-600 dark:text-neutral-400">{stock.ticker} · {stock.market}</p></div><button type="button" aria-label={t("removeStock", { stock: stock.name })} onClick={() => dispatch(removeStock(stock.id))} disabled={loading || dateLoading} className={CONTROL_ICON_BUTTON_CLS}><X size={15} /></button></div>
                 <Link href={`/analyze?ticker=${encodeURIComponent(stock.market === 'US' ? stock.ticker : stock.name)}`} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink dark:text-brand-ink">{t("analyze")} <ArrowRight size={13} /></Link>
               </th>
@@ -507,7 +538,7 @@ function ComparePageContent() {
       {returnStats.length > 0 && <SecondarySection title={t("stats")} className="mt-5">
         <p className="mt-1 hidden text-xs text-neutral-600 dark:text-neutral-400 sm:block">{t("statsHint")}</p>
         <div className="mt-2 grid gap-1.5 sm:mt-3 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {returnStats.map(({ date, summary }) => summary && <div key={date} className="rounded-xl border border-neutral-200 bg-white px-3 py-2 dark:border-neutral-700 dark:bg-surface-dark-card sm:p-4">
+          {returnStats.map(({ date, summary }) => summary && <div key={date} className="rounded-xl border border-neutral-200 bg-surface-card px-3 py-2 dark:border-neutral-700 dark:bg-surface-dark-card sm:p-4">
             <div className="flex items-center justify-between gap-2 sm:block">
               <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{formatDate(date.replaceAll('-', ''))} · {t("count", { count: summary.count })}</p>
               <p className={`text-sm font-semibold tabular-nums sm:mt-2 sm:text-xl ${summary.average >= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'}`}>{t("average", { value: `${summary.average >= 0 ? "+" : ""}${show(summary.average)}` })}</p>
@@ -529,6 +560,7 @@ function ComparePageContent() {
 }
 
 export default function ComparePage() {
+    const { researchPreview } = useStockSearchModal();
   const t = useTranslations("compare");
-  return <Suspense fallback={<p className="p-6 text-sm text-neutral-500">{t("opening")}</p>}><ComparePageContent /></Suspense>;
+  return <Suspense fallback={<p className="p-6 text-sm text-neutral-500">{t("opening")}</p>}>{researchPreview ? <ResearchPreview mode="compare" /> : <ComparePageContent />}</Suspense>;
 }

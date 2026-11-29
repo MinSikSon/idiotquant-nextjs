@@ -1,13 +1,16 @@
 import NextAuth from 'next-auth';
 import { authConfig } from '@/auth.config';
 import { NextResponse } from 'next/server';
+import { getResearchAccess, researchSubscriptionRequired } from '@/lib/server/researchAccess';
+
+import { RESEARCH_PATHS } from '@/lib/researchPreview';
 
 const { auth } = NextAuth(authConfig);
 
 // auth((req) => ...) 패턴: req.auth에 JWT 세션이 올바르게 주입됨.
 // 기존 export async function + export default 이중 구조에서
 // export default가 실제 미들웨어로 사용되면서 authorized 콜백 없이 모든 경로를 허용하던 버그 수정.
-export default auth((req: any) => {
+export default auth(async (req: any) => {
     const session = req.auth;
     const isLoggedIn = !!session;
     const isAdmin = session?.user?.role === "admin";
@@ -16,6 +19,16 @@ export default auth((req: any) => {
     // 전략 히스토리 페이지는 일시적으로 비활성화한다. 기존 북마크와 직접 URL도 발굴 화면으로 보낸다.
     if (path.startsWith("/backtest")) {
         return NextResponse.redirect(new URL("/screener", req.nextUrl));
+    }
+
+    if (researchSubscriptionRequired() && RESEARCH_PATHS.has(path.replace(/\/$/, '')) && req.nextUrl.searchParams.get('detail') === '1') {
+        const access = await getResearchAccess(session?.user?.id);
+        if (access !== 'allowed') {
+            const target = new URL('/research-access', req.url);
+            target.searchParams.set('returnTo', path + req.nextUrl.search);
+            if (access === 'unavailable') target.searchParams.set('status', 'unavailable');
+            return NextResponse.redirect(target, { headers: { 'Cache-Control': 'private, no-store' } });
+        }
     }
 
     // admin 전용 페이지: 서버 단에서 차단 (페이지 코드가 비admin에게 전달되지 않음)
@@ -51,6 +64,7 @@ export default auth((req: any) => {
         path === "/ads.txt" ||
         path === "/" ||
         path === "/search" ||
+        path === "/research-access" ||
         path === "/newsletter" ||
         // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||

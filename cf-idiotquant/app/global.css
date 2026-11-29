@@ -114,25 +114,29 @@
 
 /* ── Layout tokens ── */
 :root {
-  --service-canvas-rgb: 250 250 249;
+  --service-canvas-rgb: 246 243 237;
   --service-canvas: rgb(var(--service-canvas-rgb));
-  --service-panel-rgb: 255 255 255;
+  --service-panel-rgb: 253 251 247;
   --service-panel: rgb(var(--service-panel-rgb));
-  --service-ink-rgb: 38 37 45;
+  --service-ink-rgb: 36 35 31;
   --service-ink: rgb(var(--service-ink-rgb));
-  --service-muted-rgb: 98 94 109;
+  --service-muted-rgb: 94 91 82;
   --service-muted: rgb(var(--service-muted-rgb));
-  --service-line-rgb: 222 220 229;
+  --service-line-rgb: 217 211 200;
   --service-line: rgb(var(--service-line-rgb));
-  --service-soft-rgb: 245 244 247;
+  --service-soft-rgb: 237 233 225;
   --service-soft: rgb(var(--service-soft-rgb));
-  --service-action-rgb: 18 101 87;
+  --service-hover-rgb: 240 236 228;
+  --service-elevated-rgb: 226 220 209;
+  --service-action-rgb: 242 196 94;
   --service-action: rgb(var(--service-action-rgb));
-  --service-action-hover-rgb: 14 79 68;
+  --service-action-hover-rgb: 231 181 73;
   --service-action-hover: rgb(var(--service-action-hover-rgb));
-  --service-accent-rgb: 228 242 238;
+  --service-action-ink-rgb: 38 33 23;
+  --service-action-ink: rgb(var(--service-action-ink-rgb));
+  --service-accent-rgb: 229 236 231;
   --service-accent: rgb(var(--service-accent-rgb));
-  --service-accent-ink-rgb: 18 101 87;
+  --service-accent-ink-rgb: 38 79 70;
   --service-accent-ink: rgb(var(--service-accent-ink-rgb));
   --font-sans: "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-sans);
@@ -142,26 +146,29 @@
   --topbar-h: 48px;
   --mobile-bottom-inset: env(safe-area-inset-bottom, 0px);
   --navigation-h: var(--topbar-h);
-  --brand-ink: 18 101 87;
-  --brand-ink-hover: 14 79 68;
+  --service-error: #b42318;
+  --brand-ink: 22 94 84;
+  --brand-ink-hover: 16 73 65;
   --radius-control: 4px;
   --radius-input: 4px;
   --radius-panel: 8px;
 }
 
-html.dark {
-  --service-canvas-rgb: 23 23 27;
-  --service-panel-rgb: 30 30 36;
-  --service-ink-rgb: 238 237 244;
-  --service-muted-rgb: 181 177 193;
-  --service-line-rgb: 61 59 70;
-  --service-soft-rgb: 37 37 46;
-  --service-action-rgb: 115 209 187;
-  --service-action-hover-rgb: 147 224 205;
-  --service-accent-rgb: 28 56 49;
-  --service-accent-ink-rgb: 115 209 187;
-  --brand-ink: 115 209 187;
-  --brand-ink-hover: 147 224 205;
+html.dark:not(:has([data-newsletter-light])) {
+  color-scheme: dark;
+  --service-canvas-rgb: 32 32 29;
+  --service-panel-rgb: 41 41 37;
+  --service-ink-rgb: 243 238 228;
+  --service-muted-rgb: 196 189 177;
+  --service-line-rgb: 81 78 68;
+  --service-soft-rgb: 48 47 42;
+  --service-hover-rgb: 52 51 45;
+  --service-elevated-rgb: 67 65 57;
+  --service-accent-rgb: 52 66 59;
+  --service-accent-ink-rgb: 197 231 217;
+  --service-error: #fca5a5;
+  --brand-ink: 160 215 197;
+  --brand-ink-hover: 183 232 215;
 }
 
 /* 게임은 서비스 카드·입력 규칙과 별도의 기기 UI를 사용한다. */
@@ -409,7 +416,16 @@ html.dark {
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  background-color: var(--service-canvas);
+}
+
+:where(body:not(:has(#game-canvas))) ::selection {
+  background: var(--service-action);
+  color: var(--service-action-ink);
+}
 
 body:not(:has(.desktop-game-sidebar, [data-admin-screen])) {
   --font-sans: "Open Runde", "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -697,7 +713,7 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 .navigation-main { height: var(--topbar-h); min-height: var(--topbar-h); overflow-anchor: none; }
 .navigation-action {
   --button-rest-depth: 2px;
-  --button-edge: var(--service-accent-ink);
+  --button-edge: var(--service-action-ink);
   --button-face: var(--button-edge);
   display: inline-flex;
   width: 44px;
@@ -707,14 +723,14 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  background: var(--service-accent);
-  color: var(--service-accent-ink);
+  background: var(--service-action);
+  color: var(--service-action-ink);
   font-size: .875rem;
   font-weight: 600;
 }
 
 .navigation-action:is(:hover, [aria-expanded="true"]) {
-  background: color-mix(in srgb, var(--service-accent) 90%, var(--service-accent-ink));
+  background: var(--service-action-hover);
 }
 .navigation-action[aria-expanded="true"] { --button-depth: 0px; }
 
@@ -812,8 +828,9 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 [data-compact-tabs] [role="tab"], [data-header-market-switch] button { min-height: 44px; min-width: 44px; flex: 1 1 0; }
 
 .navigation-header {
-  background: color-mix(in srgb, var(--service-canvas) 67%, var(--service-accent));
-  border-color: color-mix(in srgb, var(--service-line) 75%, var(--service-accent-ink));
+  background: var(--service-canvas);
+  color: var(--service-ink);
+  border-color: var(--service-line);
 }
 
 .navigation-header [data-share-controls] { gap: 4px; }
@@ -839,7 +856,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 }
 
 .navigation-service-popover {
-  color-scheme: light;
   width: 18.5rem;
   border: 0;
   border-radius: 12px;
@@ -847,8 +863,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   color: var(--service-ink);
   box-shadow: 0 10px 28px rgb(0 0 0 / 20%), 0 2px 7px rgb(0 0 0 / 12%);
 }
-
-.dark .navigation-service-popover { color-scheme: dark; }
 
 .navigation-menu-group + .navigation-menu-group,
 .navigation-service-menu > .navigation-menu-group:not(:first-child),
@@ -925,10 +939,9 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   [data-screener-navigation] {
     --screener-nav-accent: #e89419;
     --screener-nav-hover: color-mix(in srgb, var(--service-ink) 8%, transparent);
-    background: #f8f8ef;
+    background: var(--service-canvas);
     box-shadow: inset 0 -1px var(--service-line);
   }
-  .dark [data-screener-navigation] { background: #22241f; }
 
   [data-screener-navigation] .navigation-main { border-bottom: 0; }
   [data-screener-navigation] [data-navigation-desktop-context] {
@@ -1043,8 +1056,7 @@ html:has(.stock-search-modal:modal) { overflow: hidden; }
 .stock-search-modal [role="option"][aria-selected="true"] { background: var(--service-accent); color: var(--service-accent-ink); box-shadow: none; transform: none; }
 .stock-search-guidance > h3 { margin: 12px 0 8px; font-size: 20px; line-height: 1.5; font-weight: 600; letter-spacing: -.025em; }
 .stock-search-description, .stock-search-status { color: var(--service-muted); font-size: 14px; line-height: 1.8; margin-bottom: 20px; }
-.stock-search-error { color: #b42318; font-size: 14px; margin-bottom: 16px; }
-html.dark .stock-search-error { color: #fca5a5; }
+.stock-search-error { color: var(--service-error); font-size: 14px; margin-bottom: 16px; }
 .stock-search-guidance > div { background: transparent; }
 .stock-search-steps { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 32px; }
 .stock-search-steps > li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }

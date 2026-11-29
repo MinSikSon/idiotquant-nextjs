@@ -1,3 +1,4 @@
+import { getResearchAccess, researchSubscriptionRequired } from '@/lib/server/researchAccess';
 import { fetchHistoricalMarketCap } from '@/lib/server/historicalMarketCap';
 
 export const runtime = 'edge';
@@ -13,10 +14,20 @@ export async function GET(request: Request) {
     new Date(date).toISOString().slice(0, 10) !== date || date > new Date().toISOString().slice(0, 10)) {
     return Response.json({ marketCapError: '종목과 거래일을 확인해 주세요.' }, { status: 400 });
   }
+  const gated = researchSubscriptionRequired();
+  if (gated) {
+    const { auth } = await import('@/auth');
+    const access = await getResearchAccess((await auth())?.user?.id);
+    if (access !== 'allowed') {
+      const status = access === 'sign-in' ? 401 : access === 'subscribe' ? 403 : 503;
+      return Response.json({ marketCapError: '유료 구독 상태를 확인해 주세요.' }, { status, headers: { 'Cache-Control': 'private, no-store' } });
+    }
+  }
+
   const result = await fetchHistoricalMarketCap(ticker, market, date, {
     dataGoKr: process.env.DATA_GO_KR_SERVICE_KEY,
   });
   return Response.json(result, {
-    headers: { 'Cache-Control': result.marketCap ? 'public, s-maxage=86400' : 'no-store' },
+    headers: { 'Cache-Control': gated ? 'private, no-store' : result.marketCap ? 'public, s-maxage=86400' : 'no-store' },
   });
 }
