@@ -146,7 +146,7 @@ export default function SolidityPlane({
                                     p.quadrant === "trap"
                                         ? "fill-rose-500 dark:fill-rose-400"
                                         : p.quadrant === "solid"
-                                            ? "fill-brand dark:fill-[#22c55e]"
+                                            ? "fill-brand-ink dark:fill-[#22c55e]"
                                             : "fill-neutral-300 dark:fill-[#57534a]"
                                 )}
                             >
