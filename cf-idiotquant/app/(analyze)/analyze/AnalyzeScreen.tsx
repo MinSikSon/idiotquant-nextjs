@@ -54,15 +54,17 @@ const DESKTOP_ANALYZE_ACTION_CLS = "service-button navigation-action";
 
 // =========================================================================
 // Dynamic imports
+// Keep SSR enabled here. next-on-pages can corrupt the empty server loader
+// emitted for ssr: false when deduplicating Webpack modules.
 // =========================================================================
 const StockCard = dynamic(
   () => import('@/app/(search)/search/components/StockCard').then(mod => ({ default: mod.StockCard })),
-  { loading: () => <StockCardSkeleton />, ssr: false }
+  { loading: () => <StockCardSkeleton /> }
 );
 
 const StockMetrics = dynamic(
   () => import('@/app/(search)/search/components/StockMetrics').then(mod => ({ default: mod.StockMetrics })),
-  { loading: () => <MetricsSkeleton />, ssr: false }
+  { loading: () => <MetricsSkeleton /> }
 );
 
 const ValuationSection = dynamic(
@@ -71,28 +73,23 @@ const ValuationSection = dynamic(
 );
 
 const DelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk })),
-  { ssr: false }
+  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk }))
 );
 
 const UsDelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk })),
-  { ssr: false }
+  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk }))
 );
 
 const FinancialTables = dynamic(
-  () => import('@/app/(search)/search/components/FinancialTables'),
-  { ssr: false }
+  () => import('@/app/(search)/search/components/FinancialTables')
 );
 
 const FinnhubTable = dynamic(
-  () => import('@/app/(search)/search/components/FinnhubTable'),
-  { ssr: false }
+  () => import('@/app/(search)/search/components/FinnhubTable')
 );
 
 const FinancialBars = dynamic(
-  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars })),
-  { ssr: false }
+  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars }))
 );
 
 const AnalysisIntro = dynamic(() => import('./components/AnalysisIntro'));
