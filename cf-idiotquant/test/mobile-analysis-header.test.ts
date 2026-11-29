@@ -6,7 +6,7 @@ import test from 'node:test';
 import ts from 'typescript';
 import * as researchAccess from '@/lib/researchAccess';
 
-function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required') {
+function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', paywallEnabled = true) {
   const states: unknown[] = [];
   let cursor = 0;
   let effects: (() => unknown)[] = [];
@@ -24,7 +24,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   runInNewContext(script, {
-    exports: output.exports, module: output, window, process: { env: {} },
+    exports: output.exports, module: output, window, process: { env: { NEXT_PUBLIC_PADDLE_CHECKOUT: String(paywallEnabled) } },
     AbortController,
     fetch: () => entitlementRequest = Promise.resolve({ ok: true, json: async () => ({ access }) }),
     document: {
@@ -102,6 +102,11 @@ test('주요 메뉴는 발굴과 분석을 순서대로 표시하고 현재 경�
     assert.equal(desktopLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
     assert.equal(mobileLinks.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
   }
+});
+
+test('운영 결제가 꺼져 있으면 비로그인 메뉴에도 잠금을 표시하지 않는다', () => {
+  const { desktopNav } = header(0, '/', undefined, false, undefined, false).render();
+  assert.equal(desktopNav.props.children[0][1].props.children[1], null);
 });
 
 test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라진다', async () => {
