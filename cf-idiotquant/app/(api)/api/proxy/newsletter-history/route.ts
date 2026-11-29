@@ -38,9 +38,8 @@ export async function GET(request: Request) {
             return failure("과거 비교에는 활성 이용권이 필요합니다.", 403, "PASS_REQUIRED");
         }
 
-        const historyIdentity = await createBackendHeaders(
-            new Headers(), { id: user.id }, process.env.INTERNAL_JWT_SECRET, true, true,
-        );
+        const marketSecret = process.env.INTERNAL_JWT_SECRET;
+        const historyIdentity = marketSecret ? await createBackendHeaders(new Headers(), { id: user.id }, marketSecret, true, true) : undefined;
         const now = Date.now();
         const through = seoulDate(now);
         // The quote API can include a still-trading candle on the current calendar day.

@@ -4,7 +4,7 @@ export const runtime = 'edge';
 
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
-import { requireResearchAccess } from "@/lib/server/researchAccess";
+import { isResearchPaywallEnabled, requireResearchAccess } from "@/lib/server/researchAccess";
 import { NextResponse } from "next/server";
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -67,7 +67,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const upstreamPath = new URL(backendUrl).pathname;
         const isScanPreview = isGetOrHead && /^\/scan\/daily\/ticker\/[A-Za-z0-9.-]+\/?$/.test(upstreamPath) &&
             urlObj.searchParams.getAll("limit").length === 1 && urlObj.searchParams.get("limit") === "1";
-        const isResearchScan = !isScanPreview &&
+        const isResearchScan = isResearchPaywallEnabled() && !isScanPreview &&
             ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
             /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath));
         if (isResearchScan) {

@@ -251,7 +251,8 @@ export function NavbarWithSimpleLinks() {
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
   const isAdmin = realAdmin && !viewAsUser;
 
-  const userId = session?.user?.id;
+  const paywallEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
+  const userId = paywallEnabled ? session?.user?.id : undefined;
   const [researchAccess, setResearchAccess] = useState<{ userId: string; granted: boolean }>();
   const researchGranted = !!userId && researchAccess?.userId === userId && researchAccess.granted;
   const locale = useLocale();
@@ -278,7 +279,7 @@ export function NavbarWithSimpleLinks() {
     };
   }, [pathname, userId]);
 
-  const lockFor = (href: string) => !researchGranted && isResearchPath(href.split("?")[0])
+  const lockFor = (href: string) => paywallEnabled && !researchGranted && isResearchPath(href.split("?")[0])
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;

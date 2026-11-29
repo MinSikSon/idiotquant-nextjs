@@ -6,9 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import ThemeChanger from "@/components/theme_changer";
 import styles from "./mailing.module.css";
 import AuthButton from "@/components/authButton";
-import { getScanDailyList } from "@/lib/features/algorithmTrade/algorithmTradeAPI";
-import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
-import { worldcupFilters, worldcupRounds } from "@/app/(screener)/screener/worldcup";
+import { worldcupRounds } from "@/app/(screener)/screener/worldcup";
 
 const markets = [
     { id: "KR", label: "국내주식", flag: "🇰🇷" },
@@ -41,21 +39,10 @@ export default function MailingOnboarding({ signedIn, email }: { signedIn: boole
             void (async () => {
                 let preview: Preview;
                 try {
-                    const result = await getScanDailyList(undefined, undefined, undefined, market);
-                    const matches = applyFilters(result.data, {
-                        country: market,
-                        strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
-                        excludeHoldings: false, excludePreferred: false, excludeAdr: false,
-                        excludeHalted: false, excludeManaged: false, excludeDelisting: false,
-                        maxW52Pos: 0, minMarketCap: 0, minRoe: 0, minNcav: 0,
-                        ...worldcupFilters(selectedCriteria.map(checked => checked ? "a" : "b"), market),
-                    });
-                    preview = {
-                        stocks: sortList(matches, DEFAULT_SORT, "desc").slice(0, 20).map(stock => ({
-                            ticker: String(stock.ticker),
-                            name: String(stock.name || stock.ticker),
-                        })),
-                    };
+                    const criteria = selectedCriteria.map(checked => checked ? "1" : "0").join("");
+                    const response = await fetch(`/api/mailing-preview?country=${market}&criteria=${criteria}`);
+                    if (!response.ok) throw new Error("Preview unavailable");
+                    preview = await response.json();
                 } catch {
                     preview = { error: true };
                 }

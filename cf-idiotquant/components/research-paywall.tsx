@@ -10,11 +10,12 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
 }) {
     const feature = RESEARCH_FEATURES[path];
     const english = (await getLocale()) === "en";
-    const titles = { "/screener": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison" };
+    const titles = { "/screener": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison", "/backtest": "Backtest" };
     const descriptions = {
         "/screener": "Find Korean and US stocks using financial filters and investing strategies.",
         "/analyze": "Review financial statements, valuation estimates, and risk indicators for a stock.",
         "/compare": "Compare financial metrics and historical price changes across stocks.",
+        "/backtest": "Evaluate strategies and portfolio performance using historical stock screening data.",
     };
     const billingEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
     const retry = access === "unavailable";
