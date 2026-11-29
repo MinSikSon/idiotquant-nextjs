@@ -71,7 +71,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                         <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
                             <p>
                                 <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익과 자산 대비 주가로 좁혀 보세요.
-                                수익성 조건과 자산 조건을 함께 사용해 살펴볼 후보를 추릴 수 있어요.
+                                수익성 조건과 자산 조건을 함께 사용해 살펴볼 후보를 추릴 수 있어요. 국내주식과 미국주식을 바꿔 각각의 후보를 확인할 수 있습니다.
                             </p>
                             <p>
                                 <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
@@ -102,6 +102,10 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                                 비교해 볼 후보를 고른 뒤에는 사업이 비슷한 기업끼리 같은 지표를 놓고 보거나,
                                 사업이 다른 기업의 이익률과 자산 구성이 왜 다른지 살펴볼 수 있어요.
                             </p>
+                            <p className={styles.desktopProse}>
+                                비교할 종목을 정했다면 같은 날짜의 가격을 맞춰 보고, 해당 기준일에 실제 거래가 없었다면 화면에 표시된 거래일을 확인해 보세요.
+                                가격 차이가 커진 이유를 더 살펴보고 싶을 때는 각 기업의 분석 화면에서 재무 흐름을 다시 확인할 수 있어요.
+                            </p>
                         </section>
                     )}
                     <div className={styles.welcomeContent}>
@@ -129,7 +133,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                             </p>
                             <p>
                                 구독하려면 예시 메일을 연 뒤 계정을 선택하고 수신 주소를 확인하세요.
-                                메일에서 궁금해진 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요.
+                                메일에서 궁금해진 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요. 수신 주소 변경과 수신 해제는 메일 설정에서 할 수 있어요.
                             </p>
                             <p className={styles.desktopProse}>
                                 예시 메일을 보면 종목별 주가와 전략별 목표가가 어떻게 표시되는지 확인할 수 있어요.
@@ -155,6 +159,10 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                                 메일에 표시된 목표가 도달 여부는 그 전략의 기준을 살펴볼 출발점이에요.
                                 종목 분석에서 계산에 쓰인 재무 항목을 확인하고, 종목 비교에서 다른 후보와 같은 지표를 대조해 보세요.
                                 메일을 받는 주소를 바꾸거나 수신을 해제할 때는 로그인 후 메일 수신 설정에서 변경할 수 있어요.
+                            </p>
+                            <p className={styles.desktopProse}>
+                                처음 보는 기업이라면 메일에서 어떤 전략이 표시됐는지 확인한 뒤 분석에서 현재가와 적정가치가 얼마나 차이 나는지 살펴보세요.
+                                다른 후보도 궁금하다면 발굴에서 같은 시장의 종목을 찾고, 비교 화면에서 기업별 수치를 한곳에 놓고 볼 수 있어요.
                             </p>
                         </section>
                     )}

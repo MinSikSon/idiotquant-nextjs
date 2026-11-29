@@ -292,7 +292,7 @@
 }
 
 .homePage {
-  padding: 48px 16px max(24px, env(safe-area-inset-bottom));
+  padding: 48px 16px max(12px, env(safe-area-inset-bottom));
 }
 
 .homeWelcome {
@@ -390,7 +390,7 @@
 
 @media (min-width: 64rem) {
   .homePage {
-    padding: 48px 24px max(28px, env(safe-area-inset-bottom));
+    padding: 16px 24px max(12px, env(safe-area-inset-bottom));
   }
 
   .homeWelcome {
@@ -427,6 +427,10 @@
   .homeProse {
     max-width: none;
     line-height: 1.55;
+  }
+
+  .homeMailing p:first-of-type {
+    padding-inline-end: 3rem;
   }
 
   .homeProse::before {
