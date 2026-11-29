@@ -143,7 +143,7 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                 </div>
                 <button
                     onClick={onNavigate}
-                    className="flex items-center gap-1 service-button px-3 py-1.5 bg-brand hover:bg-brand-hover text-white text-xs font-bold"
+                    className="flex items-center gap-1 service-button px-3 py-1.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-bold"
                 >
                     상세 분석
                     <ChevronRight size={11} />
@@ -255,7 +255,7 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
 
     if (loading) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-40">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-40">
                 <Loader2 size={20} className="animate-spin text-brand-ink/50" />
             </div>
         );
@@ -270,7 +270,7 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
     const maxAbs = Math.max(...chartData.map(d => Math.abs(d.pct)), 0.1);
 
     return (
-        <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+        <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
             <div className="px-5 py-3.5 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-2">
                 <p className="text-sm font-black text-neutral-900 dark:text-white">구간별 수익률</p>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-light dark:bg-brand-muted/40 text-brand-ink">
@@ -382,7 +382,7 @@ function PortfolioChart({ result, loading, strategy }: {
 
     if (loading) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
                 <Loader2 size={22} className="animate-spin text-brand-ink/50" />
             </div>
         );
@@ -390,7 +390,7 @@ function PortfolioChart({ result, loading, strategy }: {
 
     if (!result || result.candidate_count === 0) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-36">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-36">
                 <p className="text-xs text-neutral-400">{result?.note ?? "포트폴리오 시뮬레이션 데이터가 없습니다."}</p>
             </div>
         );
@@ -403,7 +403,7 @@ function PortfolioChart({ result, loading, strategy }: {
     const hasTickerSeries = (result.ticker_series?.length ?? 0) > 0;
 
     return (
-        <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+        <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
             {/* Header */}
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
@@ -611,7 +611,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 
     if (loading) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
                 <Loader2 size={22} className="animate-spin text-brand-ink/50" />
             </div>
         );
@@ -619,7 +619,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 
     if (effectiveCandidates.length === 0) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
                 <Info size={20} className="text-neutral-300" />
                 <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">표시할 후보 종목이 없습니다</p>
                 <p className="text-[11px] text-neutral-400 max-w-xs leading-relaxed">
@@ -631,7 +631,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 
     if (snapshotData.length === 0) {
         return (
-            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center gap-3">
+            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center gap-3">
                 <Loader2 size={16} className="animate-spin text-brand-ink/50 shrink-0" />
                 <div>
                     <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">
@@ -650,7 +650,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
     const chartHeight = Math.max(180, snapshotData.length * 24);
 
     return (
-        <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+        <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
             {/* Header */}
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
@@ -1172,7 +1172,7 @@ function BacktestContent() {
                             const hasAnyFilter = filterStrategies.size > 0 || minMarketCap > 0 || excludeHoldings || excludeDeficit || searchQuery !== '' || filterNcav !== 'all' || filterReturn !== 'all' || filterPbr !== 'all' || filterPer !== 'all';
                             const resetAll = () => { setFilterStrategies(new Set()); setMinMarketCap(0); setExcludeHoldings(false); setExcludeDeficit(false); setSearchQuery(''); setFilterNcav('all'); setFilterReturn('all'); setFilterPbr('all'); setFilterPer('all'); };
                             return (
-                            <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
+                            <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                                 {/* ── 전략 필터 (전체 9종) ── */}
                                 <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-neutral-100 dark:border-border-subtle-dark">
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -1206,7 +1206,7 @@ function BacktestContent() {
                                                         className={cn(
                                                             "px-2 py-1 text-[10px] font-bold transition-colors",
                                                             filterStrategyMode === mode
-                                                                ? "bg-brand text-white"
+                                                                ? "bg-brand text-brand-on"
                                                                 : "text-neutral-400 dark:text-neutral-500 hover:text-neutral-600"
                                                         )}
                                                     >{mode}</button>
@@ -1230,7 +1230,7 @@ function BacktestContent() {
                                             value={searchQuery}
                                             onChange={e => setSearchQuery(e.target.value)}
                                             placeholder="종목명·티커"
-                                            className="text-xs px-3 py-1.5 pr-6 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 w-28 focus:outline-none focus:ring-1 focus:ring-brand/40"
+                                            className="text-xs px-3 py-1.5 pr-6 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 w-28 focus:outline-none focus:ring-1 focus:ring-brand-ink"
                                         />
                                         {searchQuery && (
                                             <button onClick={() => setSearchQuery('')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 text-sm leading-none">×</button>
@@ -1308,7 +1308,7 @@ function BacktestContent() {
                                         <SlidersHorizontal size={10} />
                                         고급
                                         {(minMarketCap > 0 || excludeHoldings || excludeDeficit) && (
-                                            <span className="w-3.5 h-3.5 flex items-center justify-center rounded-full bg-brand text-white text-[8px] font-black">
+                                            <span className="w-3.5 h-3.5 flex items-center justify-center rounded-full bg-brand text-brand-on text-[8px] font-black">
                                                 {[minMarketCap > 0, excludeHoldings, excludeDeficit].filter(Boolean).length}
                                             </span>
                                         )}
@@ -1375,7 +1375,7 @@ function BacktestContent() {
                                                     className={cn(
                                                         "px-2.5 py-1 rounded-lg border text-[10px] font-bold transition-all",
                                                         minMarketCap === p.value
-                                                            ? "bg-brand border-brand text-white"
+                                                            ? "bg-brand border-brand text-brand-on"
                                                             : "bg-white dark:bg-transparent border-neutral-200 dark:border-border-subtle-dark text-neutral-500 hover:border-neutral-300 dark:hover:border-neutral-500"
                                                     )}
                                                 >{p.label}</button>
@@ -1457,7 +1457,7 @@ function BacktestContent() {
                         <>
 
                         {/* ── Bar Chart ── */}
-                        <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 shadow-sm">
+                        <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 shadow-sm">
                             <div className="flex items-center gap-2 mb-4">
                                 <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                                     일별 후보 수 추이 (필터 반영)
@@ -1531,7 +1531,7 @@ function BacktestContent() {
                                           }
                                         : { label: '평균 PER', value: stats.avgPer > 0 ? stats.avgPer.toFixed(1) : '—', color: '' },
                                 ].map(card => (
-                                    <div key={card.label} className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-4 text-center">
+                                    <div key={card.label} className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-4 text-center">
                                         <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{card.label}</p>
                                         <p className={cn("text-lg font-black mt-1 font-mono tabular-nums", card.color || "text-neutral-900 dark:text-white")}>
                                             {card.value}
@@ -1548,7 +1548,7 @@ function BacktestContent() {
                         {viewTab === 'portfolio' && (
                         <>
                             {loadingPortfolio ? (
-                                <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
+                                <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-48">
                                     <Loader2 size={22} className="animate-spin text-brand-ink/50" />
                                 </div>
                             ) : augmentedPortfolioResult ? (
@@ -1579,7 +1579,7 @@ function BacktestContent() {
                                 </>
                             ) : (
                                 /* 후보 없음 또는 가격 데이터 없음 */
-                                <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
+                                <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
                                     <Info size={20} className="text-neutral-300" />
                                     <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">표시할 데이터가 없습니다</p>
                                     <p className="text-[11px] text-neutral-400 max-w-xs leading-relaxed">
@@ -1617,7 +1617,7 @@ function BacktestContent() {
                         <>
 
                         {/* ── Table ── */}
-                        <div className="bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden shadow-sm">
+                        <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden shadow-sm">
                             <div className="px-5 sm:px-6 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-3">
                                 <p className="text-sm font-black text-neutral-900 dark:text-white">
                                     {formattedSelectedDate ? `${formattedSelectedDate} 후보 종목` : '후보 종목'}

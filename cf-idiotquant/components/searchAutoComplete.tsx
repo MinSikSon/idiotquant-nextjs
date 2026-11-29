@@ -154,7 +154,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
                     id={listboxId}
                     role="listbox"
                     aria-label={t("results")}
-                    className="absolute top-full mt-2 left-0 w-full bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark/80 rounded-xl shadow-sm max-h-[min(19rem,40dvh)] overflow-y-auto overscroll-contain touch-pan-y p-1.5 z-[70] animate-in fade-in zoom-in-95 duration-200 origin-top"
+                    className="absolute top-full mt-2 left-0 w-full bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark/80 rounded-xl shadow-sm max-h-[min(19rem,40dvh)] overflow-y-auto overscroll-contain touch-pan-y p-1.5 z-[70] animate-in fade-in zoom-in-95 duration-200 origin-top"
                 >
                     {suggestions.map((suggestion: string, index: number) => {
                             const isSelected = activeIndex === index;
@@ -177,7 +177,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
                                     className={cn(
                                         "flex items-center justify-between min-h-11 gap-2 text-sm py-2.5 px-3 cursor-pointer rounded transition-all duration-150 font-medium my-0.5",
                                         isSelected
-                                            ? "bg-brand dark:bg-brand text-white font-bold"
+                                            ? "bg-brand dark:bg-brand text-brand-on font-bold"
                                             : "text-neutral-700 dark:text-neutral-300 hover:bg-surface-muted-hover/70 dark:hover:bg-surface-dark-hover/70 "
                                     )}
                                 >
@@ -207,7 +207,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
                 data-search-field
                 className={cn(
                     "relative flex items-center gap-2.5 w-full px-3.5 py-2 pb-1.5 rounded-xl border transition-colors duration-150",
-                    "bg-white dark:bg-surface-dark-card border-neutral-500 dark:border-neutral-500",
+                    "bg-surface-card dark:bg-surface-dark-card border-neutral-500 dark:border-neutral-500",
                     isFocused
                         ? "bg-white dark:bg-surface-dark-canvas border-brand-ink dark:border-brand-ink ring-2 ring-brand-ink dark:ring-brand-ink"
                         : "hover:border-neutral-600 dark:hover:border-neutral-400"

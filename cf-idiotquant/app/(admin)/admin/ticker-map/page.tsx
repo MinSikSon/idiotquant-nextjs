@@ -223,7 +223,7 @@ export default function TickerMapPage() {
           <button
             onClick={() => { setShowAddForm(v => !v); setAddError(null); }}
             aria-label="오버라이드 추가"
-            className="flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-brand text-white rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
+            className="flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-brand text-brand-on rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
           >
             <Plus size={14} /><span className="hidden sm:inline">추가</span>
           </button>
@@ -232,25 +232,25 @@ export default function TickerMapPage() {
       <main className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-5")}>
 
         {isAdmin && showAddForm && (
-          <div className="bg-white dark:bg-surface-dark-card border border-brand/30 rounded-2xl p-4 space-y-3">
+          <div className="bg-surface-card dark:bg-surface-dark-card border border-brand/30 rounded-2xl p-4 space-y-3">
             <p className="text-xs font-black text-neutral-500 uppercase tracking-wider">새 오버라이드 추가</p>
             <div className="flex flex-wrap gap-2">
               <input
                 value={addTicker}
                 onChange={e => setAddTicker(e.target.value.toUpperCase())}
                 placeholder="티커 (예: 005930, AAPL)"
-                className="min-h-11 flex-1 min-w-[120px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base font-mono focus:outline-none focus:ring-2 focus:ring-brand/30 dark:text-white"
+                className="min-h-11 flex-1 min-w-[120px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base font-mono focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               />
               <input
                 value={addName}
                 onChange={e => setAddName(e.target.value)}
                 placeholder="종목명 (예: 삼성전자, Apple Inc.)"
-                className="min-h-11 flex-1 min-w-[160px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base focus:outline-none focus:ring-2 focus:ring-brand/30 dark:text-white"
+                className="min-h-11 flex-1 min-w-[160px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               />
               <select
                 value={addCountry}
                 onChange={e => setAddCountry(e.target.value)}
-                className="min-h-11 px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand/30 dark:text-white"
+                className="min-h-11 px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               >
                 <option value="KR">국내(KR)</option>
                 <option value="US">미국(US)</option>
@@ -258,7 +258,7 @@ export default function TickerMapPage() {
               <button
                 onClick={handleAdd}
                 disabled={addLoading}
-                className="flex min-h-11 items-center gap-1 px-3 py-2 bg-brand text-white rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover disabled:opacity-50 transition-colors"
+                className="flex min-h-11 items-center gap-1 px-3 py-2 bg-brand text-brand-on rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover disabled:opacity-50 transition-colors"
               >
                 {addLoading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} 저장
               </button>
@@ -283,8 +283,8 @@ export default function TickerMapPage() {
                 className={cn(
                   "min-h-[44px] min-w-[44px] flex-1 px-3 py-1.5 text-xs font-black transition-colors",
                   country === opt.value
-                    ? "bg-brand text-white"
-                    : "bg-white dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
+                    ? "bg-brand text-brand-on"
+                    : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
                 )}
               >{opt.label}</button>
             ))}
@@ -332,7 +332,7 @@ export default function TickerMapPage() {
           </div>
         )}
 
-        <div className="bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl overflow-hidden">
+        <div className="bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

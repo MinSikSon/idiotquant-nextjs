@@ -94,7 +94,7 @@ export default function QuantPage() {
           </h2>
           <div className="mt-6 grid gap-3">
             {STEPS.map(s => (
-              <div key={s.n} className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-4 sm:p-5">
+              <div key={s.n} className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-4 sm:p-5">
                 <span className="shrink-0 w-7 h-7 rounded-full bg-brand-light dark:bg-brand-muted/60 text-brand-ink grid place-items-center text-[13px] font-black">
                   {s.n}
                 </span>
@@ -124,7 +124,7 @@ export default function QuantPage() {
             {STRATEGY_PRESETS_CLIENT.map(s => (
               <li
                 key={s.id}
-                className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-4"
+                className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-4"
               >
                 <h3 className="text-[14.5px] font-black text-neutral-900 dark:text-white">{s.label}</h3>
                 <p className="mt-1 font-mono text-[12.5px] text-brand-ink break-all">{s.formula}</p>
@@ -137,7 +137,7 @@ export default function QuantPage() {
 
           <Link
             href="/screener?mincap=500"
-            className="mt-5 inline-flex items-center service-button gap-2 bg-brand hover:bg-brand-hover px-5 py-3 text-[14px] font-bold text-white"
+            className="mt-5 inline-flex items-center service-button gap-2 bg-brand hover:bg-brand-hover px-5 py-3 text-[14px] font-bold text-brand-on"
           >
             종목 발굴에서 기준 적용하기
             <ArrowRight size={15} />
@@ -151,7 +151,7 @@ export default function QuantPage() {
           </h2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {LIMITS.map(l => (
-              <div key={l.title} className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-4 sm:p-5">
+              <div key={l.title} className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-4 sm:p-5">
                 <h3 className="text-[14.5px] font-black text-neutral-900 dark:text-white break-keep">{l.title}</h3>
                 <p className="mt-1.5 text-[13px] leading-[1.8] text-neutral-600 dark:text-neutral-300 break-keep">{l.body}</p>
               </div>
@@ -171,7 +171,7 @@ export default function QuantPage() {
                 <Link
                   key={t.href}
                   href={t.href}
-                  className="group rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-4 sm:p-5 hover:border-brand/60 transition-colors"
+                  className="group rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-4 sm:p-5 hover:border-brand/60 transition-colors"
                 >
                   <div className="flex items-center gap-2">
                     <Icon size={15} className="text-brand-ink shrink-0" />
@@ -189,7 +189,7 @@ export default function QuantPage() {
           <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
             퀀트 투자 자주 묻는 질문
           </h2>
-          <div className="mt-6 divide-y divide-neutral-100 dark:divide-border-subtle-dark/60 rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card">
+          <div className="mt-6 divide-y divide-neutral-100 dark:divide-border-subtle-dark/60 rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card">
             {FAQ.map(f => (
               <div key={f.q} className="p-4 sm:p-5">
                 <h3 className="text-[14.5px] font-black text-neutral-900 dark:text-white break-keep">{f.q}</h3>

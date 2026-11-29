@@ -86,7 +86,7 @@ export default function MailingStocks() {
         <PageHeader icon={<Mail size={18} />} title="발송 종목 관리" mobileTitleInNavigation />
         <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
             <Link href="/admin" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">어드민 대시보드</Link>
-            <section aria-labelledby="mailing-picks" className="space-y-3 rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+            <section aria-labelledby="mailing-picks" className="space-y-3 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-picks" className="text-lg font-semibold">무료 메일 발송 종목</h2>
                 <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">이 목록의 전략별 목표가 도달 여부를 수신을 신청한 회원에게 보냅니다.</p>
                 <div className="flex flex-wrap items-start gap-2">
@@ -122,7 +122,7 @@ export default function MailingStocks() {
                     ? <p className="text-sm text-neutral-600 dark:text-neutral-300">등록된 발송 종목이 없습니다.</p>
                     : !error && <p role="status" className="text-sm">발송 종목을 불러오는 중입니다.</p>}
             </section>
-            <section aria-labelledby="mailing-format" className="space-y-3 rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+            <section aria-labelledby="mailing-format" className="space-y-3 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-format" className="text-lg font-semibold">메일 포맷</h2>
                 <p className="text-sm text-neutral-600 dark:text-neutral-300">제목과 안내 문구는 저장 후 다음 발송부터 적용됩니다. 미리보기는 현재 입력 내용과 발송 종목을 사용합니다.</p>
                 {format ? <>
@@ -134,7 +134,7 @@ export default function MailingStocks() {
                         className="w-full rounded-md border border-neutral-400 bg-transparent p-3 text-base dark:border-border-subtle-dark" />
                     <div className="flex flex-wrap gap-2">
                         <button type="button" disabled={formatBusy || !format.title.trim() || !format.note.trim()} onClick={() => void updateFormat("format")}
-                            className="min-h-11 rounded-md bg-brand px-4 text-sm font-semibold text-white disabled:opacity-50">저장</button>
+                            className="min-h-11 rounded-md bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">저장</button>
                         <button type="button" disabled={formatBusy || !format.title.trim() || !format.note.trim()} onClick={() => void updateFormat("preview")}
                             className="min-h-11 rounded-md border border-neutral-400 px-4 text-sm font-semibold disabled:opacity-50">{formatBusy ? "처리 중…" : "메일 미리보기"}</button>
                     </div>

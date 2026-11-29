@@ -23,7 +23,7 @@ const DETAIL_KEY = "compound_calc_detail_v1";
 /* 공통 카드 표면 안에 조건과 결과를 나란히 배치한다. */
 
 const CARD = cn(
-    "rounded-2xl border bg-white dark:bg-surface-dark-card",
+    "rounded-2xl border bg-surface-card dark:bg-surface-dark-card",
     "border-neutral-200 dark:border-border-subtle-dark"
 );
 const DIVIDE = "border-neutral-100 dark:border-border-subtle-dark";
@@ -112,7 +112,7 @@ function SliderRow({ id, label, hint, unit, value, range, format, onChange }: {
                 aria-valuetext={`${format(value)}${unit}`}
                 className={cn(
                     "block w-full mt-0 sm:mt-2.5 h-9 sm:h-6 bg-transparent cursor-pointer accent-brand",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg"
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink rounded-lg"
                 )}
             />
             <div className="hidden group-data-[help=on]:flex sm:flex justify-between text-[10.5px] text-neutral-600 dark:text-neutral-400 -mt-0.5">
@@ -160,7 +160,7 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
                     aria-valuetext={`${value.toFixed(1)}%`}
                     className={cn(
                         "flex-1 min-w-0 h-11 sm:h-6 bg-transparent cursor-pointer accent-brand",
-                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg"
+                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink rounded-lg"
                     )}
                 />
                 {/* 수익률은 음수가 될 수 있다 — 잃는 해를 넣어 보는 것이 이 칸의 쓸모다. */}
@@ -212,7 +212,7 @@ function RerollRow({ onReroll }: { onReroll: () => void }) {
                     "border-neutral-200 dark:border-surface-dark-border",
                     "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-700 dark:text-neutral-300",
                     "hover:border-brand/50 dark:hover:border-brand/60", LIFT,
-                    "focus:outline-none focus:ring-2 focus:ring-brand"
+                    "focus:outline-none focus:ring-2 focus:ring-brand-ink"
                 )}
             >
                 <Dice5 size={13} strokeWidth={2} />
@@ -261,7 +261,7 @@ function Segmented<T extends string | number>({
                         i > 0 && "border-l border-neutral-200 dark:border-surface-dark-border",
                         value === o.v
                             ? "bg-neutral-900 dark:bg-neutral-100 text-[#faf9f7] dark:text-surface-dark-canvas underline decoration-2 underline-offset-4"
-                            : "bg-white dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-[#f2efe9] dark:hover:bg-surface-dark-hover",
+                            : "bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-[#f2efe9] dark:hover:bg-surface-dark-hover",
                         CONTROL_FOCUS_CLS, "focus-visible:z-10"
                     )}
                 >
@@ -374,7 +374,7 @@ function Calculator() {
                                 "sm:hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-2 min-h-11 min-w-11 justify-center rounded-xl border", LIFT,
                                 showHelp
                                     ? "border-neutral-300 bg-neutral-100 text-neutral-900 underline decoration-2 underline-offset-4 dark:border-neutral-600 dark:bg-surface-dark-hover dark:text-neutral-100"
-                                    : cn("border-neutral-200 dark:border-surface-dark-border bg-white dark:bg-surface-dark-card",
+                                    : cn("border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card",
                                          "text-neutral-700 dark:text-neutral-300")
                             )}
                         >
@@ -800,9 +800,9 @@ function Calculator() {
                         className={cn(
                             "mt-2 w-full text-[11.5px] font-bold py-2.5 rounded-xl border",
                             "border-neutral-200 dark:border-surface-dark-border",
-                            "bg-white dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-300",
+                            "bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-300",
                             "hover:border-brand/50 dark:hover:border-brand/60",
-                            "focus:outline-none focus:ring-2 focus:ring-brand", LIFT
+                            "focus:outline-none focus:ring-2 focus:ring-brand-ink", LIFT
                         )}
                     >
                         {tableOpen ? "접기" : `나머지 ${yearRows.length - TABLE_PREVIEW}년 더 보기`}

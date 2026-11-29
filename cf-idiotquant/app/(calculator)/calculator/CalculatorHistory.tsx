@@ -108,7 +108,7 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
                 </p>
                 <Link
                     href="/login?callbackUrl=/calculator"
-                    className="inline-block mt-3 service-button px-4 py-2 bg-brand hover:bg-brand-hover text-white text-[12px] font-bold"
+                    className="inline-block mt-3 service-button px-4 py-2 bg-brand hover:bg-brand-hover text-brand-on text-[12px] font-bold"
                 >
                     로그인
                 </Link>
@@ -127,13 +127,13 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") handleSave(); }}
-                    className="flex-1 min-w-0 bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-surface-dark-border rounded-xl px-3 py-2 text-[12px] font-bold text-neutral-900 dark:text-neutral-50 outline-none focus:ring-2 focus:ring-brand"
+                    className="flex-1 min-w-0 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-surface-dark-border rounded-xl px-3 py-2 text-[12px] font-bold text-neutral-900 dark:text-neutral-50 outline-none focus:ring-2 focus:ring-brand-ink"
                 />
                 <button
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="service-button px-4 py-2 bg-brand hover:bg-brand-hover text-white text-[12px] font-bold shrink-0 disabled:opacity-50"
+                    className="service-button px-4 py-2 bg-brand hover:bg-brand-hover text-brand-on text-[12px] font-bold shrink-0 disabled:opacity-50"
                 >
                     {saving ? "저장 중…" : "저장"}
                 </button>

@@ -117,7 +117,7 @@ import {
 // 스켈레톤 컴포넌트
 // =========================================================================
 const StockCardSkeleton = memo(() => (
-  <div className="w-full bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden animate-pulse">
+  <div className="w-full bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden animate-pulse">
     <div className="h-[3px] w-full bg-neutral-200 dark:bg-surface-dark-muted" />
     <div className="p-5 space-y-4">
       <div className="flex items-center gap-4">
@@ -144,7 +144,7 @@ const StockCardSkeleton = memo(() => (
 StockCardSkeleton.displayName = 'StockCardSkeleton';
 
 const MetricsSkeleton = memo(() => (
-  <div className="w-full h-[380px] bg-white dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark animate-pulse p-6">
+  <div className="w-full h-[380px] bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark animate-pulse p-6">
     <div className="h-5 bg-neutral-200 dark:bg-surface-dark-card rounded w-1/3 mb-5" />
     <div className="grid grid-cols-2 gap-3">
       {[...Array(6)].map((_, i) => (
@@ -159,7 +159,7 @@ const MetricsSkeleton = memo(() => (
 MetricsSkeleton.displayName = 'MetricsSkeleton';
 
 const ValuationSkeleton = memo(() => (
-  <div className="w-full h-[280px] bg-white dark:bg-surface-dark-card rounded-2xl animate-pulse p-6">
+  <div className="w-full h-[280px] bg-surface-card dark:bg-surface-dark-card rounded-2xl animate-pulse p-6">
     <div className="h-5 bg-neutral-200 dark:bg-surface-dark-card rounded w-1/3 mb-5" />
     <div className="space-y-3">
       {[...Array(3)].map((_, i) => <div key={i} className="h-14 bg-neutral-200 dark:bg-surface-dark-card rounded-xl" />)}
@@ -172,7 +172,7 @@ ValuationSkeleton.displayName = 'ValuationSkeleton';
 const ResultSkeleton = memo(() => (
   <div className="space-y-5 animate-in fade-in duration-300">
     {/* 종합 판단 (레이블 + 결론 + 체크 4개) */}
-    <div className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-card p-5 sm:p-6 animate-pulse">
+    <div className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-5 sm:p-6 animate-pulse">
       <div className="h-2.5 w-44 bg-neutral-200 dark:bg-surface-dark-muted rounded mb-3" />
       <div className="h-4 w-2/3 bg-neutral-200 dark:bg-surface-dark-muted rounded" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3.5">
@@ -614,7 +614,7 @@ function AnalyzeContent() {
                   <button type="button" onClick={() => { if (tickerFromUrl) onSearch(tickerFromUrl); }} className={`${PAGE_ACTION_CLS} mt-3`}>{t("retry")}</button>
                 </div>
               ) :
-              <div role="status" aria-live="polite" className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+              <div role="status" aria-live="polite" className="rounded-2xl border border-neutral-200 bg-surface-card p-5 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <div className="flex items-center gap-2 text-[15px] text-neutral-600 dark:text-neutral-300">
                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                   {t("financialLoading")}
@@ -862,7 +862,7 @@ function AnalyzeContent() {
                           ? <FinancialBars {...buildKrBars(data.kiBS, data.kiIS)} unit="eok" showHistory={isLoggedIn} />
                           : <FinancialBars {...buildUsBars(data.finnhubData?.data ?? [])} unit="usd" showHistory={isLoggedIn} />
                       ) : (
-                        <div className="min-w-0 overflow-hidden bg-white dark:bg-surface-dark-card sm:rounded-2xl sm:border border-neutral-200 dark:border-border-subtle-dark">
+                        <div className="min-w-0 overflow-hidden bg-surface-card dark:bg-surface-dark-card sm:rounded-2xl sm:border border-neutral-200 dark:border-border-subtle-dark">
                           {krOrUs === 'KR'
                             ? <FinancialTables kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} />
                             : <FinnhubTable data={data.finnhubData.data} source={data.finnhubData.source} showHistory={isLoggedIn} />

@@ -189,10 +189,10 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
 
     return <article ref={articleRef} aria-label={`${item.name} 가상 ETF`} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
         <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-            <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-white dark:text-neutral-900">{(item.creator.name || "투").slice(0, 1)}</span>
+            <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-brand-on">{(item.creator.name || "투").slice(0, 1)}</span>
             <span className="min-w-0 flex-1 break-words">@{item.creator.name || "투자자"}</span>
             <span>{isUs ? "미국" : "국내"}</span>
-            <button type="button" disabled={busy} onClick={onLike} aria-pressed={item.likedByMe} aria-label={`${item.name} 좋아요 ${item.likeCount}개`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded px-1.5 font-semibold tabular-nums hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50 aria-pressed:text-brand-ink dark:hover:bg-white/10">
+            <button type="button" disabled={busy} onClick={onLike} aria-pressed={item.likedByMe} aria-label={`${item.name} 좋아요 ${item.likeCount}개`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded px-1.5 font-semibold tabular-nums hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink disabled:opacity-50 aria-pressed:text-brand-ink dark:hover:bg-white/10">
                 <Heart size={18} aria-hidden="true" fill={item.likedByMe ? "currentColor" : "none"} />
                 <span>{item.likeCount}</span>
             </button>
@@ -283,7 +283,7 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
                 <button type="button" onClick={() => showPage(page + 1)} disabled={page >= pageCount - 1} aria-label="다음 상세 페이지" className={CONTROL_ICON_BUTTON_CLS}><ChevronRight size={18} aria-hidden="true" /></button>
             </div>
         </div>
-        <div ref={scroller} aria-label="가상 ETF 요약과 상세 페이지" tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+        <div ref={scroller} aria-label="가상 ETF 요약과 상세 페이지" tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
             <section aria-label="가상 ETF 요약" aria-hidden={page !== 0} className={slideClass}>
                 <div className={slideContentClass(0)}>
                     <div className="grid grid-cols-2 gap-x-3 py-3 md:py-4">

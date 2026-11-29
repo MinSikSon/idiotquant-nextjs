@@ -247,7 +247,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 {(sandboxOnly || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.</p>}
             </div>
 
-            {!sandboxOnly && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
+            {!sandboxOnly && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                 <h2 id="alert-benefits-title" className="text-lg font-semibold">과거 적정가 월 구독</h2>
                 <dl className="mt-3 grid gap-3 break-keep text-sm leading-relaxed sm:grid-cols-[auto_1fr] sm:gap-x-5">
                     <dt className="font-semibold">받는 내용</dt>
@@ -280,7 +280,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                             {pending && <button type="button" onClick={reload} disabled={loading} className="min-h-11 font-semibold text-brand-ink">결제 상태 새로고침</button>}
                         </div>
                     )}
-                    <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-white p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
+                    <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                         <h2 id="billing-offer" className="text-lg font-semibold">내 이용권</h2>
                         <p className="mt-2 text-sm font-semibold" role="status">
                             {subscriptionStatus === "past_due" ? "갱신 결제 확인 필요" : subscriptionStatus === "paused" ? "구독 일시 중지" : billing.alerts?.status === "active" ? (memberSandbox ? "테스트 이용권 활성" : "이용권 활성") : billing.alerts?.status === "expired" ? "이용권 만료" : billing.alerts?.status === "canceled" ? "이용권 취소" : "활성 이용권 없음"}
@@ -315,7 +315,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                                             }}
                                             className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
                                     </label>
-                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 dark:text-surface-dark-canvas">
+                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
                                         {redirecting ? "Paddle 결제창 여는 중" : billing.paddle.pendingRecipient ? "진행 중인 결제 열기" : memberSandbox ? "테스트 구독 시작하기" : "월 구독 시작하기"}
                                     </button>
                                 </fieldset>

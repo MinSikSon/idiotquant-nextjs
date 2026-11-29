@@ -79,7 +79,7 @@ export function SharedTable({
                     <th
                       key={column}
                       scope="row"
-                      className="sticky left-0 z-10 bg-white px-4 py-4 text-left align-top font-semibold dark:bg-surface-dark-card"
+                      className="sticky left-0 z-10 bg-surface-card px-4 py-4 text-left align-top font-semibold dark:bg-surface-dark-card"
                     >
                       <span className="block w-32 break-words sm:w-44">
                         {stock?.name ?? value}

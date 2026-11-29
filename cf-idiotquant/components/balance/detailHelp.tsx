@@ -21,7 +21,7 @@ export function DetailHelp({ label, children }: { label: string; children: React
             </button>
         </Popover.Trigger>
         <Popover.Portal>
-            <Popover.Content aria-label={`${label} 설명`} sideOffset={6} collisionPadding={12} onOpenAutoFocus={event => event.preventDefault()} onPointerEnter={cancelClose} onPointerLeave={closeLater} className="z-[100] w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-neutral-200 bg-white p-4 text-xs leading-relaxed text-neutral-600 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300">
+            <Popover.Content aria-label={`${label} 설명`} sideOffset={6} collisionPadding={12} onOpenAutoFocus={event => event.preventDefault()} onPointerEnter={cancelClose} onPointerLeave={closeLater} className="z-[100] w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-neutral-200 bg-surface-card p-4 text-xs leading-relaxed text-neutral-600 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300">
                 <div className="mb-2 flex items-center justify-between gap-3"><span className="font-bold text-neutral-900 dark:text-neutral-100">{label}</span><Popover.Close aria-label="설명 닫기" className={cn("-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-surface-dark-muted", CONTROL_FOCUS_CLS)}><X size={15} /></Popover.Close></div>
                 {children}
             </Popover.Content>
