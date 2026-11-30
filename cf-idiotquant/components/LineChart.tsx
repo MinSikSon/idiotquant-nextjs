@@ -85,19 +85,14 @@ export default function LineChart(props: any) {
     const data = useMemo(() => {
         const categories = props.category_array || [];
         const series = props.data_array || [];
-        const overlays = props.overlays || [];
         return categories.map((label: any, idx: number) => {
             const row: any = { label };
             series.forEach((s: any) => {
                 row[s.name] = s.data[idx] ?? null;
             });
-            // 보조지표 — 값이 없는 앞 구간은 null 로 두어 선이 바닥까지 떨어지지 않게 한다
-            overlays.forEach((o: any) => {
-                row[o.name] = o.data[idx] ?? null;
-            });
             return row;
         });
-    }, [props.data_array, props.category_array, props.overlays]);
+    }, [props.data_array, props.category_array]);
 
     // 상단 미니바 혹은 인라인 배치를 판단하는 플래그
     const isMiniMode = props.height <= 36 || props.show_yaxis_label === false;
@@ -116,12 +111,9 @@ export default function LineChart(props: any) {
     };
 
     // 차트 외곽 마진 설정 (미니모드일 때는 패딩 공백 없이 영역을 꽉 채우도록 수치 극소화)
-    // 마커 라벨은 점 바깥에 그려진다. 마지막 캔들에 찍힌 마커는 오른쪽 끝에 붙으므로
-    // 기본 마진(10)으로는 라벨이 잘린다 — 마커가 있을 때만 상/우 여백을 넓힌다.
-    const hasMarkers = !!props.markers?.length;
     const chartMargin = isMiniMode
         ? { top: 2, right: 2, left: 2, bottom: 2 }
-        : { top: hasMarkers ? 18 : 10, right: hasMarkers ? 24 : 10, left: 0, bottom: 5 };
+        : { top: 10, right: 10, left: 0, bottom: 5 };
 
     return (
         <div>
@@ -249,52 +241,6 @@ export default function LineChart(props: any) {
                         strokeWidth={1.5}
                     />
                 )}
-
-                {/* 선택 옵션: 가격 위에 겹쳐 그리는 보조지표(이동평균선·볼린저밴드).
-                    별도 영역을 만들지 않고 겹치는 이유는 모바일에서 차트 높이를 더 못 쓰기
-                    때문이다. 면은 칠하지 않고 얇은 선만 남긴다. */}
-                {props.overlays?.map((o: any) => (
-                    <Area
-                        key={`ov_${o.name}`}
-                        type="monotone"
-                        dataKey={o.name}
-                        name={o.name}
-                        stroke={o.color}
-                        strokeWidth={1.2}
-                        strokeDasharray={o.dash}
-                        fill="none"
-                        fillOpacity={0}
-                        dot={false}
-                        activeDot={false}
-                        isAnimationActive={false}
-                        // 보조지표는 범례를 차지하지 않는다(작은 화면에서 이름만 늘어난다).
-                        // 다만 legend 를 켠 겹선은 무슨 선인지 알아야 해서 범례에 넣는다.
-                        legendType={o.legend ? "line" : "none"}
-                        connectNulls={false}
-                    />
-                ))}
-
-                {/* 선택 옵션: 특정 지점에 점을 찍는다. x 는 category_array 의 값과 같아야 한다.
-                    (모의투자에서 매수·매도 시점을 표시하는 데 쓴다) */}
-                {props.markers?.map((m: any, i: number) => (
-                    <ReferenceDot
-                        key={`marker_${i}`}
-                        x={m.x}
-                        y={m.y}
-                        r={4}
-                        fill={m.color}
-                        stroke={mode === "dark" ? "#09090b" : "#ffffff"}
-                        strokeWidth={1.5}
-                        label={m.label ? {
-                            value: m.label,
-                            position: m.labelPosition ?? "top",
-                            fontSize: 9,
-                            fontWeight: 600,
-                            fontFamily: "Pretendard Variable, sans-serif",
-                            fill: m.color,
-                        } : undefined}
-                    />
-                ))}
             </AreaChart>
         </ResponsiveContainer>
         </div>

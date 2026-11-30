@@ -43,8 +43,7 @@ export function fmtKrw(v: number | string) {
 // =========================================================================
 // Toast 시스템 — components/ui/toast.tsx 로 옮겼다.
 // analyze 가 같은 것을 따로 갖고 있어 화면마다 알림이 다르게 나타났다.
-// 여기서 다시 내보내는 것은 이 파일을 통해 import 하던 곳(잔고 뷰, 매매창,
-// 모의투자)을 그대로 두기 위해서다.
+// 잔고 뷰와 매매창에서도 쓸 수 있도록 다시 내보낸다.
 // =========================================================================
 export { useToast, ToastNotification, ToastContainer } from "@/components/ui/toast";
 export type { ToastType, ToastItem } from "@/components/ui/toast";
