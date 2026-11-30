@@ -10,6 +10,7 @@ import { PageSearch } from "@/components/page-search";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { getMyLikes, toggleLike } from "@/lib/features/stockLikes/stockLikesAPI";
 import type { LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
+import { hasValuationHistoryAccess } from "@/lib/researchAccess";
 import { formatBillingAmount } from "@/lib/utils/billingFormat";
 import { loadStaticStockData } from "@/lib/utils/stockSearchData";
 import {
@@ -378,18 +379,26 @@ const currentScan = (data: unknown) => data as ValuationSnapshot | null;
 const historyRows = (data: unknown): ValuationSnapshot[] => Array.isArray(data) ? data : [];
 const billingData = (data: unknown) => data as Billing;
 
+function useValuationHistoryAccess(memberSandbox: boolean, enabled = true) {
+    const billing = useRequest(enabled ? memberSandbox ? "/billing/test" : "/billing" : null, billingData);
+    const active = hasValuationHistoryAccess({ success: true, data: billing.data }, memberSandbox);
+    const legacy = useRequest(enabled && memberSandbox && !active ? "/billing" : null, billingData);
+    const granted = active || hasValuationHistoryAccess({ success: true, data: legacy.data }, false);
+    const loading = !granted && (billing.loading || legacy.loading);
+    return { ...billing, active: granted, loading, error: granted || loading ? undefined : billing.error };
+}
+
 function ValuationResult({ stock, name, checkoutEnabled, memberSandbox = false, canTestCheckout = false, through, openHistory = false, onPaywall }: {
     stock: StockKey; name?: string; checkoutEnabled: boolean; through: string;
     memberSandbox?: boolean; canTestCheckout?: boolean; openHistory?: boolean; onPaywall?: () => void;
 }) {
     const request = useRequest(`/newsletter-current?stock=${encodeURIComponent(stockKey(stock))}`, currentScan);
-    const access = useRequest(openHistory ? null : "/billing", billingData);
+    const access = useValuationHistoryAccess(memberSandbox, !openHistory);
     const snapshot = request.data ?? undefined;
-    if (openHistory || access.data?.alerts?.status === "active") return <>
+    if (openHistory || access.active) return <>
         <ComparisonHeading name={snapshot?.name || name || stock.ticker} />
         {request.error && <RequestError message={request.error} retry={request.retry} />}
         <History stock={stock} through={through} current={snapshot} currentLoading={request.loading} onPaywall={onPaywall} />
-        {memberSandbox && <MemberSandboxLink />}
         {canTestCheckout && <SandboxCheckoutLink />}
     </>;
 
@@ -413,7 +422,7 @@ function ValuationResult({ stock, name, checkoutEnabled, memberSandbox = false, 
                 적정가 비교 보기<ArrowRight size={17} aria-hidden />
             </Link> : <p role="status">현재 새 이용권 구매를 받지 않고 있습니다.</p>}
         </div>}
-        {memberSandbox && <MemberSandboxLink />}
+        {memberSandbox && !access.loading && !access.error && <MemberSandboxLink stock={stock} />}
         {canTestCheckout && <SandboxCheckoutLink />}
     </>;
 }
@@ -450,9 +459,9 @@ function SandboxCheckoutLink() {
     </div>;
 }
 
-function MemberSandboxLink() {
+function MemberSandboxLink({ stock }: { stock: StockKey }) {
     return <div className={styles.inlineActions}>
-        <Link className={styles.button} href="/billing">테스트 구독 시작하기<ArrowRight size={17} aria-hidden /></Link>
+        <Link className={styles.button} href={checkoutUrl(stock)}>테스트 구독 시작하기<ArrowRight size={17} aria-hidden /></Link>
         <p className={styles.note}>Paddle Sandbox 테스트 · 실제 청구 없음</p>
     </div>;
 }
@@ -460,8 +469,8 @@ function MemberSandboxLink() {
 function Paywall({ checkoutEnabled, memberSandbox, canTestCheckout, endDate, stock }: {
     checkoutEnabled: boolean; memberSandbox: boolean; canTestCheckout: boolean; endDate: string; stock: StockKey;
 }) {
-    const access = useRequest("/billing", billingData);
-    const active = access.data?.alerts?.status === "active";
+    const access = useValuationHistoryAccess(memberSandbox);
+    const active = access.active;
     const checkout = checkoutEnabled && !!access.data?.paddle && !active;
     const label = access.data?.offer ? `월 ${formatBillingAmount(access.data.offer)} 구독하기` : "월 구독 시작하기";
     return <div className={`${styles.stack} ${styles.actionStep} ${styles.paywallContent}`}>
@@ -479,7 +488,7 @@ function Paywall({ checkoutEnabled, memberSandbox, canTestCheckout, endDate, sto
             </Link>
         </div>}
         {!active && !checkout && !memberSandbox && !canTestCheckout && !access.loading && !access.error && <p role="status">현재 새 이용권 구매를 받지 않고 있습니다.</p>}
-        {memberSandbox && <MemberSandboxLink />}
+        {memberSandbox && !active && !access.loading && !access.error && <MemberSandboxLink stock={stock} />}
         {canTestCheckout && <SandboxCheckoutLink />}
     </div>;
 }

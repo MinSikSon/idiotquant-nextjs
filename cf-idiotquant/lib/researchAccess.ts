@@ -24,14 +24,23 @@ function record(value: unknown): Record<string, unknown> | undefined {
     return typeof value === "object" && value !== null ? value as Record<string, unknown> : undefined;
 }
 
-export function hasPaidResearchAccess(payload: unknown, now = Date.now()): boolean {
-    const response = record(payload);
-    const data = record(response?.data);
+function activePass(data: Record<string, unknown> | undefined, now: number) {
     const pass = record(data?.alerts);
+    if (pass?.status === "active" && typeof pass.expiresAt === "string" && Date.parse(pass.expiresAt) > now) return pass;
+}
+
+export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = Date.now()): boolean {
+    const response = record(payload);
+    if (response?.success !== true) return false;
+    const data = record(response.data);
     const paddle = record(data?.paddle);
 
-    return response?.success === true && pass?.provider === "paddle" &&
-        pass.status === "active" && typeof pass.expiresAt === "string" &&
-        Date.parse(pass.expiresAt) > now &&
-        paddle?.sandbox === false && paddle.subscriptionStatus === "active";
+    return activePass(data, now)?.provider === "paddle" &&
+        paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
+}
+
+export function hasValuationHistoryAccess(payload: unknown, sandbox: boolean, now = Date.now()): boolean {
+    if (sandbox) return hasPaidResearchAccess(payload, true, now);
+    const response = record(payload);
+    return response?.success === true && !!activePass(record(response.data), now);
 }

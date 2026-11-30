@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasPaidResearchAccess, parseResearchDestination } from "@/lib/researchAccess";
+import { hasPaidResearchAccess, hasValuationHistoryAccess, parseResearchDestination } from "@/lib/researchAccess";
 
 const now = Date.parse("2026-11-29T00:00:00Z");
 const pass = { provider: "paddle", status: "active", expiresAt: "2026-12-29T00:00:00Z" };
@@ -8,10 +8,10 @@ const subscription = { sandbox: false, subscriptionStatus: "active" };
 
 test("운영 유료 구독은 현재 이용 기간이 남아 있으면 리서치를 열 수 있다", () => {
     const alerts = { ...pass, scheduledAction: "cancel", scheduledEndAt: pass.expiresAt };
-    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts, paddle: subscription } }, now), true);
+    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts, paddle: subscription } }, false, now), true);
 });
 
-test("만료, 테스트 결제, 체험 및 보류 상태는 리서치를 열 수 없다", () => {
+test("운영 모드에서는 만료, 테스트 결제, 체험 및 보류 상태로 리서치를 열 수 없다", () => {
     const payloads = [
         null,
         { success: false, data: { alerts: pass, paddle: subscription } },
@@ -24,7 +24,30 @@ test("만료, 테스트 결제, 체험 및 보류 상태는 리서치를 열 수
         ...["trialing", "past_due", "paused", null].map(subscriptionStatus =>
             ({ success: true, data: { alerts: pass, paddle: { ...subscription, subscriptionStatus } } })),
     ];
-    for (const payload of payloads) assert.equal(hasPaidResearchAccess(payload, now), false);
+    for (const payload of payloads) assert.equal(hasPaidResearchAccess(payload, false, now), false);
+});
+
+test("회원 테스트 모드에서 결제가 활성화된 기간 동안 리서치와 과거 적정가를 열 수 있다", () => {
+    const paddle = { ...subscription, sandbox: true };
+    const active = { success: true, data: { alerts: pass, paddle } };
+    assert.equal(hasPaidResearchAccess(active, true, now), true);
+    assert.equal(hasValuationHistoryAccess(active, true, now), true);
+
+    for (const payload of [
+        { ...active, data: { alerts: pass, paddle: subscription } },
+        { ...active, data: { alerts: null, paddle } },
+        { ...active, data: { alerts: pass, paddle: { ...paddle, subscriptionStatus: "past_due" } } },
+        { ...active, data: { alerts: { ...pass, expiresAt: new Date(now).toISOString() }, paddle } },
+    ]) {
+        assert.equal(hasPaidResearchAccess(payload, true, now), false);
+        assert.equal(hasValuationHistoryAccess(payload, true, now), false);
+    }
+});
+
+test("기존 결제 이용권으로 과거 적정가를 계속 열 수 있다", () => {
+    const legacy = { success: true, data: { alerts: { ...pass, provider: "toss" } } };
+    assert.equal(hasValuationHistoryAccess(legacy, false, now), true);
+    assert.equal(hasPaidResearchAccess(legacy, false, now), false);
 });
 
 test("구독 후 같은 기능으로 돌아가며 외부 주소는 허용하지 않는다", () => {

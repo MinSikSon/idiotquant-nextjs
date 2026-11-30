@@ -4,7 +4,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { hasPaidResearchAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
+import { hasPaidResearchAccess, hasValuationHistoryAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { newsletterUrl, parseStockKey } from "@/lib/utils/newsletterValuation";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 
@@ -93,7 +93,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                     setLoading(false);
                     return;
                 }
-                if (!memberSandbox && stock && result.data.alerts?.status === "active") {
+                if (!adminSandbox && stock && hasValuationHistoryAccess(result, memberSandbox)) {
                     window.location.replace(newsletterUrl("history", stock));
                     return;
                 }
@@ -110,7 +110,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         }
         void load(10);
         return () => { current = false; clearTimeout(timer); };
-    }, [memberSandbox, sandboxOnly, billingEndpoint, newsletterStock, refresh, returnedSessionId]);
+    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, newsletterStock, refresh, returnedSessionId]);
 
     const token = billing?.paddle?.clientToken;
     const sandbox = billing?.paddle?.sandbox;
@@ -163,7 +163,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
             const success = new URL(adminSandbox ? "/admin/billing/paddle" : "/billing", window.location.origin);
             success.searchParams.set("session_id", checkout.checkoutId);
             if (newsletterStock) success.searchParams.set("newsletter", newsletterStock);
-            if (!sandboxOnly && researchDestination) success.searchParams.set("research", researchDestination.href);
+            if (!adminSandbox && researchDestination) success.searchParams.set("research", researchDestination.href);
             if (checkout.pending) {
                 window.location.assign(success.href);
                 return;
@@ -250,21 +250,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 {(sandboxOnly || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.</p>}
             </div>
 
-            {!sandboxOnly && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
-                <h2 id="alert-benefits-title" className="text-lg font-semibold">{researchDestination ? "월 구독 혜택" : "과거 적정가 월 구독"}</h2>
-                <dl className="mt-3 grid gap-3 break-keep text-sm leading-relaxed sm:grid-cols-[auto_1fr] sm:gap-x-5">
-                    <dt className="font-semibold">종목 리서치</dt>
-                    <dd className="text-neutral-600 dark:text-neutral-300">종목 발굴, 분석, 비교를 이용할 수 있습니다.</dd>
-                    <dt className="font-semibold">받는 내용</dt>
-                    <dd className="text-neutral-600 dark:text-neutral-300">종목의 과거 주가와 전략별 적정가를 비교할 수 있습니다.</dd>
-                    <dt className="font-semibold">관심종목 메일</dt>
-                    <dd className="text-neutral-600 dark:text-neutral-300">지정된 테스트 계정은 오전 9시(한국 시간) 발송 작업에서 관심종목 분석을 받습니다. 등록한 주소로 하루 최대 한 통을 보냅니다.</dd>
-                    <dt className="font-semibold">이용 기간</dt>
-                    <dd className="text-neutral-600 dark:text-neutral-300">구독은 매월 자동 갱신됩니다. Paddle에서 해지하면 현재 결제 기간이 끝날 때까지 이용할 수 있습니다.</dd>
-                </dl>
-                <Link href="/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink hover:underline">오늘에서 관심종목 확인</Link>
-            </section>}
-
             {loading && <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">결제 정보를 불러오는 중입니다.</p>}
             {loadError && (
                 <div>
@@ -274,7 +259,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
             )}
             {billing && (
                 <>
-                    {!sandboxOnly && researchDestination && !loading && !loadError && hasPaidResearchAccess({ success: true, data: billing }) && <Link
+                    {!adminSandbox && researchDestination && !loading && !loadError && hasPaidResearchAccess({ success: true, data: billing }, memberSandbox) && <Link
                         href={researchDestination.href}
                         prefetch={false}
                         className="service-button inline-flex min-h-11 items-center px-3 font-semibold">
@@ -361,7 +346,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                         )}
                     </section>
                     <section aria-labelledby="billing-history">
-                        <h2 id="billing-history" className="text-lg font-semibold">최근 결제</h2>
+                        <h2 id="billing-history" className="text-lg font-semibold">결제 내역</h2>
                         {billing.payments.length ? (
                             <ul className="mt-2 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
                                 {billing.payments.map(payment => (
@@ -375,6 +360,23 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                     </section>
                 </>
             )}
+            {!adminSandbox && <section id="alert-benefits" aria-labelledby="alert-benefits-title" className="scroll-mt-16 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
+                <h2 id="alert-benefits-title" className="text-lg font-semibold">월 구독 혜택</h2>
+                <dl className="mt-3 space-y-2 break-keep text-sm leading-relaxed">
+                    {(["/screener", "/analyze", "/compare"] as const).map(path => (
+                        <div key={path}>
+                            <dt className="inline font-semibold">{RESEARCH_FEATURES[path].title}</dt>{" "}
+                            <dd className="inline text-neutral-600 dark:text-neutral-300">{RESEARCH_FEATURES[path].description}</dd>
+                        </div>
+                    ))}
+                    <div>
+                        <dt className="inline font-semibold">과거 적정가 비교</dt>{" "}
+                        <dd className="inline text-neutral-600 dark:text-neutral-300">최근 5년간 종목의 분기별 주가와 전략별 적정가를 비교할 수 있습니다.</dd>
+                    </div>
+                </dl>
+                {!memberSandbox && <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">관심종목 분석 메일은 지정된 테스트 계정에만 발송됩니다.</p>}
+                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">구독은 매월 자동 갱신됩니다. Paddle에서 해지하면 현재 결제 기간이 끝날 때까지 이용할 수 있습니다.</p>
+            </section>}
         </main>
     );
 }
