@@ -49,6 +49,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         const next: Settings = result.data;
         setSettings(next);
         setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
+        if (body.action === "subscribe" && next.preference !== body.preference) {
+            setError("메일 수신 조건을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+            return;
+        }
         if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
         if (body.action === "check-verification") {
             setNotice(next.pendingRecipient ? "아직 인증이 완료되지 않았습니다." : "수신 주소 상태를 확인했습니다.");
