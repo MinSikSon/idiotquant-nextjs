@@ -102,6 +102,6 @@ test("billing can request 12 completed quarters and missing periods stay empty",
     assert.equal(response.status, 200);
     const { quarters } = await response.json();
     assert.equal(quarters.length, 12);
-    assert.deepEqual(quarters[0], { end: "2023-12-31", price: null, srim: null, per: null, ncav: null });
-    assert.deepEqual(quarters.at(-1), { end: "2026-09-30", price: 125, srim: null, per: null, ncav: null });
+    assert.deepEqual(quarters[0], { end: "2023-12-31", price: null, srim: null, per: null, ncav: null, lossMaking: false });
+    assert.deepEqual(quarters.at(-1), { end: "2026-09-30", price: 125, srim: null, per: null, ncav: null, lossMaking: false });
 });
