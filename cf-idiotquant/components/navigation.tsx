@@ -269,7 +269,8 @@ export function NavbarWithSimpleLinks() {
   const inGame = pathname.startsWith("/games");
   const inEtfFeed = pathname === "/etfs";
   const inScreener = pathname === "/screener";
-  const fixedPageIdentity = pathname === "/analyze" || inScreener;
+  const inAnalysis = pathname === "/analyze";
+  const fixedPageIdentity = inAnalysis || inScreener;
   // 게임의 데스크톱 사이드바는 별도 브랜드를 유지한다.
   const brandSuffix = inGame ? "GAMES" : "QUANT";
   const barStyle = inGame
@@ -350,9 +351,9 @@ export function NavbarWithSimpleLinks() {
   const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
   const userMenu = (compact: boolean) => {
     const groups = [
-      { label: t("mainMenu"), items: mainNav.map(item => ({
+      { label: t("mainMenu"), items: mainNav.filter(item => item.href !== "/analyze").map(item => ({
         ...item,
-        label: item.href === "/screener" ? t("discoverStocks") : item.href === "/analyze" ? t("analyzeStocks") : item.label,
+        label: item.href === "/screener" ? t("discoverStocks") : item.label,
       })) },
       { label: t("research"), items: researchNav },
       { label: t("other"), items: otherServicesNav },
@@ -394,7 +395,7 @@ export function NavbarWithSimpleLinks() {
               {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
             </Link>;
           })}
-          {group.items === researchNav && <StockSearchTrigger inMenu />}
+          {!inAnalysis && group.items === researchNav && <StockSearchTrigger inMenu />}
         </section>)}
       </nav>
       {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
@@ -548,6 +549,7 @@ export function NavbarWithSimpleLinks() {
             {inEtfFeed && <Link href="/etfs/draft" className={cn("service-button-quiet order-first inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-sm font-semibold text-brand-ink sm:px-2 md:min-h-7", CONTROL_FOCUS_CLS)}>
               <Plus size={16} aria-hidden="true" />{t("createEtf")}
             </Link>}
+            {inAnalysis && <StockSearchTrigger buttonLabel={t("analyzeStocks")} />}
             {!mobile && <div className="hidden md:block">
               <NavigationPopover label={t("userMenu")} className="navigation-service-popover" trigger={
                 <button type="button" aria-label={t("userMenu")} className={cn("service-button navigation-action navigation-account", CONTROL_FOCUS_CLS)}>

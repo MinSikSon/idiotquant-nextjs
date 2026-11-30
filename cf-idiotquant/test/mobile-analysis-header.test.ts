@@ -73,6 +73,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       header,
       sidebar: tree.find(node => node.props?.className?.includes('desktop-game-sidebar')),
       desktopMenu: tree.find(node => node.props?.trigger?.props?.className?.includes('navigation-account')),
+      analysisButton: nodes(header).find(node => node.props?.buttonLabel === '종목 분석'),
       headerNav: nodes(header).filter(node => node.type === 'nav'),
       bottomNav: tree.find(node => 'data-bottom-navigation' in (node.props ?? {})),
       mobileMenu: tree.find(node => node.type === 'dialog' && node.props.id === 'mobile-service-menu'),
@@ -90,7 +91,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
 
 test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
   for (const pathname of ['/screener', '/analyze']) {
-    const { headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
+    const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
     const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, false).render();
     assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
     assert.equal(desktopMenus.length, 2);
@@ -100,11 +101,12 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
     assert.equal(bottomNav, undefined);
     assert.equal(headerNav.length, 0);
+    assert.equal(Boolean(analysisButton), pathname === '/analyze');
     for (const menu of desktopMenus) {
       const links = menu.props.children[0].props.children[1];
-      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/', '/screener', '/analyze']);
-      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링', '종목 발굴', '종목 분석']);
-      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/', '/screener']);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링', '종목 발굴']);
+      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/screener' ? pathname : undefined);
     }
   }
 });
