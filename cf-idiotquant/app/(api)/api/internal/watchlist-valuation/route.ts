@@ -1,4 +1,5 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
+import { loadMailingScan, mailingScanMasks } from "@/lib/server/mailingScan";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -28,6 +29,14 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
+    if (searchParams.get("mode") === "mailing-scan") {
+        if (market !== "KR" && market !== "US") return new Response(null, { status: 400, headers });
+        try {
+            return Response.json(mailingScanMasks(await loadMailingScan(market, "member-mailing"), market), { headers });
+        } catch {
+            return new Response(null, { status: 502, headers });
+        }
+    }
     const ticker = searchParams.get("ticker") ?? "";
     const stock = parseStockKey(`${market}:${ticker}`);
     if (!stock) return new Response(null, { status: 400, headers });

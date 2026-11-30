@@ -8,10 +8,8 @@ import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
 import { worldcupRounds } from "@/app/(screener)/screener/worldcup";
 
-const markets = [
-    { id: "KR", label: "국내주식", flag: "🇰🇷" },
-    { id: "US", label: "미국주식", flag: "🇺🇸" },
-] as const;
+import { mailingMarkets as markets, mailingCriteria as criteria } from "@/lib/mailingPreferences";
+
 type Market = (typeof markets)[number]["id"];
 type Step = "welcome" | "mail" | 1 | 2 | 3;
 type Preview = { stocks: { ticker: string; name: string }[] } | { error: true };
@@ -23,7 +21,6 @@ const stepTitles = {
     3: "내 투자 조건에 맞는 종목",
 };
 
-const criteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가", "활발한 거래"];
 const button = `service-button ${styles.control} px-3 py-2`;
 const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
@@ -139,7 +136,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                             <p className={styles.desktopProse}>
                                 예시 메일을 보면 종목별 주가와 전략별 적정가가 어떻게 표시되는지 확인할 수 있어요.
                                 가입 과정에서 국내주식이나 미국주식을 골라 관심 조건에 맞는 최근 발굴 결과를 미리 볼 수 있습니다.
-                                이때 고른 조건은 미리보기에 적용되며, 무료 메일에는 운영팀이 선정한 종목이 실립니다.
+                                무료 메일에는 운영팀이 선정한 종목 중 신청할 때 고른 조건에 맞는 종목이 실립니다.
                             </p>
                             <p className={styles.desktopProse}>
                                 메일에 실린 종목을 더 자세히 보고 싶다면 종목 분석에서 최근 주가와 전략별 적정가치 추정치를 함께 보세요.
@@ -247,7 +244,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                                     </div>
                                 </section>
                             ))}
-                            <p className="break-keep text-sm sm:col-span-2">선택한 조건은 미리보기에만 적용됩니다. 무료 종목 메일은 관리자가 지정한 종목을 보내드립니다.</p>
+                            <p className="break-keep text-sm sm:col-span-2">무료 메일에는 발송 후보 중 선택한 조건에 맞는 종목이 실립니다.</p>
                         </div>
                     )}
                     {signedIn && step === 1 && (
@@ -260,7 +257,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
                     <button type="button" className={button} disabled={step === 1 && signedIn && !home} onClick={() => setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2)}>이전</button>
                     {step === 3 ? (
-                        <Link href="/mailing" className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
+                        <Link href={{ pathname: "/mailing", query: { preference: `${[...selectedMarkets].sort().join(",")}:${selectedCriteria.map(Number).join("")}` } }} className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             무료 종목 메일 신청
                         </Link>
                     ) : (

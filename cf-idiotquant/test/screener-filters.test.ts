@@ -8,6 +8,26 @@ import assert from "node:assert/strict";
 
 import { applyFilters, parseIncomeTaxBound, sortList, roeOf, grahamOk, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
 
+import { mailingScanMasks, filterMailingScan } from "@/lib/server/mailingScan";
+
+test("the mailing scan applies the same combined criteria as the application preview", () => {
+    for (const country of ["KR", "US"] as const) {
+        const rows = [
+            { ticker: "PASS", country, eps: 1, net_income: 1, per: 20, pbr: 1.5, acml_tr_pbmn: 1_000_000_000 },
+            { ticker: "DEAR", country, eps: 1, net_income: 1, per: 21, pbr: 1.6, acml_tr_pbmn: 1_000_000_000 },
+            { ticker: "LOSS", country, eps: -1, net_income: -1, per: -3, pbr: 0.5, acml_tr_pbmn: 100 },
+            { ticker: "QUIET", country, eps: 1, net_income: 1, per: 15, pbr: 0.5, acml_tr_pbmn: 100 },
+        ];
+        const masks = mailingScanMasks(rows, country);
+        assert.equal(masks.PASS, 15);
+        for (let mask = 1; mask < 16; mask++) {
+            const criteria = [0, 1, 2, 3].map(bit => (mask >> bit) & 1).join("");
+            const expected = filterMailingScan(rows, country, criteria).map(({ ticker }) => ticker);
+            assert.deepEqual(rows.filter(({ ticker }) => (masks[ticker] & mask) === mask).map(({ ticker }) => ticker), expected);
+        }
+    }
+});
+
 /** 아무것도 안 거르는 기본값. 테스트마다 한 조건씩만 켠다. */
 const none = (over: Partial<ScreenerFilters> = {}): ScreenerFilters => ({
     strategies: new Set(), q: "",
