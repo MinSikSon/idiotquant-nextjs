@@ -7,7 +7,7 @@ import { cancellationLabel, type Cancellation, type CancellationStatus } from "@
 import { billingDate } from "@/lib/utils/billingFormat";
 
 type Decision = Exclude<CancellationStatus, "pending">;
-type Filter = "subscriptions" | "all" | CancellationStatus;
+type Filter = "all" | CancellationStatus;
 type Subscription = {
     accountId: string;
     email: string | null;
@@ -45,7 +45,7 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
         let current = true;
         void apiRequest("/billing/admin/subscriptions", {
             method: "POST",
-            body: { offset, accountId, requestStatus: filter === "subscriptions" ? null : filter },
+            body: { offset, accountId, requestStatus: filter },
         }).then(result => {
             if (!current) return;
             setPage(result.success ? result.data : null);
@@ -96,7 +96,7 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
             <section aria-labelledby="subscription-list" className={panel}>
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                     <div className="min-w-0">
-                        <h2 id="subscription-list" className="font-semibold">이용권과 취소 요청</h2>
+                        <h2 id="subscription-list" className="font-semibold">취소 요청</h2>
                         {accountId && <p className="text-sm [overflow-wrap:anywhere]">계정 ID {accountId}</p>}
                     </div>
                     <label className="flex flex-wrap items-center gap-2 text-sm">
@@ -110,7 +110,6 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                             setPageOffsets([0]);
                             setFilter(event.target.value as Filter);
                         }}>
-                            <option value="subscriptions">전체 이용권</option>
                             <option value="pending">대기 중인 취소 요청</option>
                             <option value="all">모든 취소 요청</option>
                             <option value="approved">승인된 취소 요청</option>
@@ -174,7 +173,7 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                         ))}
                     </ul>
                 ) : (
-                    <p className="px-4 pb-4 text-sm">{filter === "subscriptions" ? "결제가 확인된 이용권이 없습니다." : "선택한 상태의 취소 요청이 없습니다."}</p>
+                    <p className="px-4 pb-4 text-sm">선택한 상태의 취소 요청이 없습니다.</p>
                 )}
                 {!loading && !error && (pageOffsets.length > 1 || page?.nextOffset != null) && (
                     <div className="flex flex-wrap gap-2 px-4 py-3">
