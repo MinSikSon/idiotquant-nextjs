@@ -9,9 +9,18 @@ import { apiRequest } from "@/lib/features/apiRequest";
 import { loadStaticStockData, type StaticStockData } from "@/lib/utils/stockSearchData";
 
 type Market = "KR" | "US";
+type DestinationUsage = {
+    registered: number;
+    verified: number;
+    limit: number;
+    addresses: { email: string; verified: boolean }[];
+};
 type Stock = { market: Market; ticker: string; name: string };
 
 export default function MailingStocks() {
+    const [destinationUsage, setDestinationUsage] = useState<DestinationUsage | null>(null);
+    const [destinationTestMessage, setDestinationTestMessage] = useState("");
+    const [destinationError, setDestinationError] = useState("");
     const [stocks, setStocks] = useState<Stock[] | null>(null);
     const [directory, setDirectory] = useState<StaticStockData | null>(null);
     const [directoryError, setDirectoryError] = useState(false);
@@ -40,6 +49,11 @@ export default function MailingStocks() {
             if (result.success) setFormat(result.data);
             else setFormatMessage(result.error);
         });
+        void apiRequest("/billing/mailing/stocks?destinations=1").then(result => {
+            if (!current) return;
+            if (result.success) setDestinationUsage(result.data);
+            else setDestinationError(result.error);
+        });
         void loadStaticStockData().then(result => {
             if (current) setDirectory(result);
         }).catch(() => { if (current) setDirectoryError(true); });
@@ -65,20 +79,21 @@ export default function MailingStocks() {
         setNotice(action === "add" ? `${stock.name} 종목을 추가했습니다.` : `${stock.name} 종목을 제외했습니다.`);
     }
 
-    async function updateFormat(action: "format" | "preview" | "test" | "test-subscribers") {
+    async function updateFormat(action: "format" | "preview" | "test" | "test-subscribers", recipient?: string) {
         if (!format || formatBusy) return;
         if (action === "test-subscribers") {
             if (!window.confirm("현재 입력 내용으로 활성 구독자 전체에게 [테스트] 메일을 보내시겠어요?")) return;
             subscriberTestId.current ??= crypto.randomUUID();
         }
         setFormatBusy(true);
-        setFormatMessage("");
-        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: testEmail } : {}),
+        const setMessage = recipient ? setDestinationTestMessage : setFormatMessage;
+        setMessage("");
+        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: recipient ?? testEmail } : {}),
             ...(action === "test-subscribers" ? { requestId: subscriberTestId.current } : {}) } });
         setFormatBusy(false);
-        if (!result.success) { setFormatMessage(result.error); return; }
+        if (!result.success) { setMessage(result.error); return; }
         if (action === "preview") setPreview(result.data);
-        else if (action === "test") setFormatMessage(`${result.data.recipient}에 테스트 메일 발송을 요청했습니다.`);
+        else if (action === "test") setMessage(`${result.data.recipient}에 테스트 메일 발송을 요청했습니다.`);
         else if (action === "test-subscribers") {
             subscriberTestId.current = null;
             const { sent, failed } = result.data;
@@ -99,6 +114,40 @@ export default function MailingStocks() {
         <PageHeader icon={<Mail size={18} />} title="발송 종목 관리" mobileTitleInNavigation />
         <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
             <Link href="/admin" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">어드민 대시보드</Link>
+            <section aria-labelledby="mailing-destinations" className="space-y-2 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+                <h2 id="mailing-destinations" className="text-lg font-semibold">Cloudflare 수신 주소</h2>
+                <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm tabular-nums" aria-live="polite">
+                    {destinationUsage && <>
+                        <div><dt className="inline">계정 전체 등록 </dt><dd className="inline font-semibold">{destinationUsage.registered} / {destinationUsage.limit}개</dd></div>
+                        <div><dt className="inline">인증 완료 </dt><dd className="inline font-semibold">{destinationUsage.verified}개</dd></div>
+                        <div><dt className="inline">인증 대기 </dt><dd className="inline font-semibold">{destinationUsage.registered - destinationUsage.verified}개</dd></div>
+                    </>}
+                </dl>
+                {destinationUsage?.addresses && <details className="border-t border-neutral-200 pt-2 dark:border-border-subtle-dark">
+                    <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">등록 이메일 목록</summary>
+                    {destinationUsage.addresses.length ? (
+                        <ul className="max-h-96 divide-y divide-neutral-200 overflow-y-auto dark:divide-border-subtle-dark">
+                            {destinationUsage.addresses.map(({ email, verified }) => (
+                                <li key={email} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                                    <div className="min-w-0 flex-1 basis-44 break-all">
+                                        <div>{email}</div>
+                                        <div className="text-neutral-600 dark:text-neutral-300">{verified ? "인증 완료" : "인증 대기"}</div>
+                                    </div>
+                                    {verified && <button type="button" aria-label={`${email}에 테스트 메일 보내기`}
+                                        disabled={formatBusy || !format?.title.trim() || !format.note.trim()}
+                                        onClick={() => void updateFormat("test", email)}
+                                        className="min-h-11 rounded-md border border-neutral-400 px-3 font-semibold disabled:opacity-50">
+                                        {formatBusy ? "처리 중…" : "테스트 메일 보내기"}
+                                    </button>}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : <p className="text-sm">등록된 이메일이 없습니다.</p>}
+                    {destinationTestMessage && <p role="status" className="mt-2 text-sm">{destinationTestMessage}</p>}
+                </details>}
+                {destinationError && <p role="alert" className="text-sm">{destinationError}</p>}
+                {!destinationUsage && !destinationError && <p role="status" className="text-sm">등록 주소를 불러오는 중입니다.</p>}
+            </section>
             <section aria-labelledby="mailing-picks" className="space-y-3 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-picks" className="text-lg font-semibold">무료 메일 발송 종목</h2>
                 <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">이 목록의 전략별 목표가 도달 여부를 수신을 신청한 회원에게 보냅니다.</p>
