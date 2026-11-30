@@ -57,7 +57,8 @@ export async function GET(request: Request) {
             const quarters = valuationQuarters(data, through).slice(-quarterCount).map(({ end, snapshot }) => {
                 const models = new Map(snapshot?.models.map(model => [model.label, model.targetPrice]));
                 return { end, price: snapshot?.price ?? null, srim: models.get("SRIM") ?? null,
-                    per: models.get("PER") ?? null, ncav: models.get("NCAV") ?? null };
+                    per: models.get("PER") ?? null, ncav: models.get("NCAV") ?? null,
+                    lossMaking: snapshot?.lossMaking === true };
             });
             return Response.json({ quarters }, { headers });
         } catch {
