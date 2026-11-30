@@ -1,3 +1,7 @@
+import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
+import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
+import { createBackendHeaders } from "@/lib/server/proxyIdentity";
+import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
 import { jwtVerify } from "jose";
 import { valuationModels } from "@/lib/utils/valuationModels";
 import { valuationSummary } from "@/lib/utils/valuationSummary";
@@ -25,10 +29,31 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
     const ticker = searchParams.get("ticker") ?? "";
-    const isUs = market === "US";
-    if ((market !== "KR" && !isUs) ||
-        !(isUs ? /^[A-Z][A-Z0-9.-]{0,14}$/ : /^\d{6}$/).test(ticker)) {
-        return new Response(null, { status: 400, headers });
+    const stock = parseStockKey(`${market}:${ticker}`);
+    if (!stock) return new Response(null, { status: 400, headers });
+    const isUs = stock.market === "US";
+
+    if (searchParams.get("history") === "quarterly") {
+        const marketBase = newsletterMarketBase();
+        if (!marketBase) return new Response(null, { status: 503, headers });
+        const now = Date.now();
+        const through = latestCompletedQuarter(seoulDate(now));
+        try {
+            const secret = process.env.INTERNAL_JWT_SECRET;
+            const identity = secret
+                ? await createBackendHeaders(new Headers(), { id: "member-mailing" }, secret, true, true)
+                : undefined;
+            const quarterCount = 12;
+            const { data } = await loadNewsletterHistory(stock, marketBase, identity, now, through, quarterCount);
+            const quarters = valuationQuarters(data, through).slice(-quarterCount).map(({ end, snapshot }) => {
+                const models = new Map(snapshot?.models.map(model => [model.label, model.targetPrice]));
+                return { end, price: snapshot?.price ?? null, srim: models.get("SRIM") ?? null,
+                    per: models.get("PER") ?? null, ncav: models.get("NCAV") ?? null };
+            });
+            return Response.json({ quarters }, { headers });
+        } catch {
+            return new Response(null, { status: 502, headers });
+        }
     }
     const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
     if (!base) return new Response(null, { status: 503, headers });

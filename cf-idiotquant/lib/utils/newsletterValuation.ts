@@ -102,11 +102,11 @@ export function latestCompletedQuarter(date: string) {
     return quarterEnd(Number(date.slice(0, 4)), quarterNumber(date) - 1);
 }
 
-export function historyQuarterEnds(date: string) {
+export function historyQuarterEnds(date: string, count = HISTORY_QUARTERS) {
     const year = Number(date.slice(0, 4));
     const quarter = quarterNumber(date);
-    return Array.from({ length: HISTORY_QUARTERS }, (_, index) =>
-        quarterEnd(year, quarter - HISTORY_QUARTERS + 1 + index));
+    return Array.from({ length: count }, (_, index) =>
+        quarterEnd(year, quarter - count + 1 + index));
 }
 
 export function valuationQuarters(snapshots: ValuationSnapshot[], through: string) {

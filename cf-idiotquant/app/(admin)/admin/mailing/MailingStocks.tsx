@@ -150,7 +150,7 @@ export default function MailingStocks() {
             </section>
             <section aria-labelledby="mailing-picks" className="space-y-3 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-picks" className="text-lg font-semibold">무료 메일 발송 종목</h2>
-                <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">이 목록의 전략별 목표가 도달 여부를 수신을 신청한 회원에게 보냅니다.</p>
+                <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">이 목록의 최근 3년 분기별 주가와 전략별 적정가를 수신을 신청한 회원에게 보냅니다.</p>
                 <div className="flex flex-wrap items-start gap-2">
                     <label className="sr-only" htmlFor="mailing-market">시장</label>
                     <select id="mailing-market" value={market} disabled={busy}
@@ -221,7 +221,7 @@ export default function MailingStocks() {
                 {preview && <div className="space-y-2">
                     <h3 className="font-semibold">메일 미리보기</h3>
                     <p className="break-words text-sm"><strong>제목:</strong> {preview.subject}</p>
-                    <p className="text-sm text-neutral-600 dark:text-neutral-300">조회 시점의 가격과 목표가입니다. 발송 시 다시 조회합니다.</p>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-300">최근 완료 분기까지의 주가와 적정가입니다. 발송 시 다시 조회합니다.</p>
                     <iframe title="실제 메일 본문 미리보기" sandbox="" srcDoc={preview.html} className="h-[600px] w-full rounded-md border border-neutral-300 bg-white" />
                 </div>}
             </section>

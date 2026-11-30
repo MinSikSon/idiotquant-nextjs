@@ -63,7 +63,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                 <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
                 <h1 className="text-2xl font-semibold tracking-tight">무료 종목 메일</h1>
                 <p className="mt-2 break-keep text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                    오전 9시(한국 시간)에 관리자가 지정한 한국·미국 종목의 조회 가격과 전략별 목표가 도달 여부를 이메일로 확인할 수 있습니다.
+                    오전 9시(한국 시간)에 관리자가 지정한 한국·미국 종목의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다.
                 </p>
             </div>
 
