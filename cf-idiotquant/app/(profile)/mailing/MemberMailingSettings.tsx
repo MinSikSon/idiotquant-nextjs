@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
 
-type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null };
+type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean };
 
 export default function MemberMailingSettings({ confirmToken }: { confirmToken: string | null }) {
     const router = useRouter();
@@ -31,7 +31,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
         return () => { current = false; };
     }, [refresh]);
 
-    async function update(body: { action: "unsubscribe" | "confirm" | "subscribe"; email?: string; token?: string }) {
+    async function update(body: { action: "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string }) {
         if (busy) return;
         setBusy(true);
         setError("");
@@ -46,6 +46,9 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
         setSettings(next);
         setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
         if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
+        if (body.action === "check-verification") {
+            setNotice(next.pendingRecipient ? "아직 인증이 완료되지 않았습니다." : "수신 주소 상태를 확인했습니다.");
+        }
         if (confirmToken) router.replace("/mailing");
     }
 
@@ -69,7 +72,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                 <section aria-labelledby="mailing-settings" className="space-y-4 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                     <h2 id="mailing-settings" className="text-lg font-semibold">수신 설정</h2>
                     <div role="status" aria-atomic="true" className="space-y-2">
-                        {settings.recipient && (
+                        {settings.recipient && !settings.recipientNeedsVerification && (
                             <div className="flex items-start gap-3 rounded-md border border-emerald-700/30 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-950 dark:text-emerald-100">
                                 <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
                                 <div className="min-w-0">
@@ -78,18 +81,27 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                                 </div>
                             </div>
                         )}
+                        {settings.recipientNeedsVerification && !settings.pendingRecipient && (
+                            <p className="break-keep text-sm">기존 수신 주소의 인증이 필요합니다. 아래에서 다시 신청해 주세요.</p>
+                        )}
                         {settings.pendingRecipient && (
                             <div className="flex items-start gap-3 rounded-md border border-amber-700/30 bg-amber-50 p-3 text-amber-950 dark:border-amber-400/40 dark:bg-amber-950 dark:text-amber-100">
                                 <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
                                 <div className="min-w-0">
                                     <p className="font-semibold">이메일 인증 대기</p>
                                     <p className="break-all text-sm">인증 주소 <strong>{settings.pendingRecipient}</strong></p>
-                                    <p className="mt-1 break-keep text-sm">인증 메일의 링크를 열어 주소를 확인해 주세요.</p>
+                                    <p className="mt-1 break-keep text-sm">{settings.cloudflarePending ? "Cloudflare 인증 메일의 링크를 열고 아래 버튼을 눌러 주세요." : "인증 메일의 링크를 열어 주소를 확인해 주세요."}</p>
                                 </div>
                             </div>
                         )}
                         {notice && <p className="text-sm">{notice}</p>}
                     </div>
+                    {settings.pendingRecipient && settings.cloudflarePending && (
+                        <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
+                            className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">
+                            인증 상태 확인
+                        </button>
+                    )}
                     {confirmToken && (
                         <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
                             className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
@@ -107,7 +119,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                         <div className="flex flex-wrap gap-2">
                             <button type="submit" disabled={busy}
                                 className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                                {settings.recipient ? "수신 주소 저장" : "무료 수신 신청"}
+                                {settings.recipient && !settings.recipientNeedsVerification ? "수신 주소 저장" : "무료 수신 신청"}
                             </button>
                             {settings.accountEmail && email !== settings.accountEmail && (
                                 <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
