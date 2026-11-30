@@ -1,4 +1,4 @@
-import { getDollarRates, getGoldPrice } from "./marketData";
+import { dollarSources, getDollarRates, getGoldPrice } from "./marketData";
 import styles from "./marketIndicators.module.css";
 
 const format = new Intl.NumberFormat("ko-KR", {
@@ -17,6 +17,7 @@ export function MarketDrops({ dollars, gold, pending = false }: {
     gold?: Awaited<ReturnType<typeof getGoldPrice>>;
     pending?: boolean;
 }) {
+    const dollarSource = dollarSources[dollars?.source ?? "fred"];
     const indicators = [
         { label: "원·달러 환율", value: dollars?.rate, unit: "원 / 1달러" },
         { label: "3년 평균 환율", value: dollars?.average, unit: "원 / 1달러" },
@@ -38,7 +39,7 @@ export function MarketDrops({ dollars, gold, pending = false }: {
                 ))}
             </dl>
             <p className={styles.sources}>
-                <span>환율 <a href="https://fred.stlouisfed.org/series/DEXKOUS">FRED</a>{dollars && <> · {dollars.date} 공표값</>}</span>
+                <span>환율 <a href={dollarSource.url}>{dollarSource.name}</a>{dollars && <> · {dollars.date} 관측값</>}</span>
                 {dollars && <span>평균 기간 {dollars.startDate} ~ {dollars.date}</span>}
                 <span>금값 <a href="https://gold-api.com/">Gold API</a>{gold && <> · {goldTime.format(new Date(gold.date))} 한국 시간</>}</span>
             </p>

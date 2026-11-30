@@ -1,5 +1,14 @@
 type DollarObservation = { date: string; rate: number };
-type DollarRates = DollarObservation & { average: number; startDate: string };
+export const dollarSources = {
+    fred: { name: "FRED", url: "https://fred.stlouisfed.org/series/DEXKOUS" },
+    fed: { name: "미 연준 H.10", url: "https://www.federalreserve.gov/releases/h10/hist/dat00_ko.htm" },
+} as const;
+
+type DollarRates = DollarObservation & {
+    average: number;
+    startDate: string;
+    source: keyof typeof dollarSources;
+};
 type GoldPrice = { date: string; price: number };
 
 function threeYearsBefore(date: Date): Date {
@@ -10,9 +19,9 @@ function threeYearsBefore(date: Date): Date {
     return start;
 }
 
-function parseDollarRates(csv: string): DollarRates | null {
+function parseFredRates(csv: string): DollarObservation[] {
     const [header, ...rows] = csv.trim().split(/\r?\n/);
-    if (header !== "observation_date,DEXKOUS") return null;
+    if (header !== "observation_date,DEXKOUS") return [];
 
     const observations: DollarObservation[] = [];
     for (const row of rows) {
@@ -22,6 +31,26 @@ function parseDollarRates(csv: string): DollarRates | null {
             observations.push({ date, rate });
         }
     }
+    return observations;
+}
+
+function parseFedRates(html: string): DollarObservation[] {
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const rows = html.matchAll(/<th[^>]*>\s*(\d{2})-([A-Z]{3})-(\d{2})\s*<\/th>\s*<td[^>]*>\s*(\d+(?:\.\d+)?)\s*<\/td>/g);
+    const observations: DollarObservation[] = [];
+    for (const [, day, month, year, value] of rows) {
+        const monthNumber = months.indexOf(month) + 1;
+        const rate = Number(value);
+        if (monthNumber === 0 || !Number.isFinite(rate) || rate <= 0) continue;
+
+        const century = Number(year) >= 81 ? "19" : "20";
+        const date = `${century}${year}-${String(monthNumber).padStart(2, "0")}-${day}`;
+        observations.push({ date, rate });
+    }
+    return observations;
+}
+
+function summarizeDollarRates(observations: DollarObservation[], source: DollarRates["source"]): DollarRates | null {
     const latest = observations.at(-1);
     if (!latest) return null;
 
@@ -31,7 +60,20 @@ function parseDollarRates(csv: string): DollarRates | null {
 
     const period = observations.filter(({ date }) => date >= startDate);
     const average = period.reduce((sum, { rate }) => sum + rate, 0) / period.length;
-    return { ...latest, average, startDate };
+    return { ...latest, average, startDate, source };
+}
+
+async function fetchDollarRates(
+    url: URL | string,
+    parse: (text: string) => DollarObservation[],
+    source: DollarRates["source"],
+): Promise<DollarRates | null> {
+    try {
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+        return response.ok ? summarizeDollarRates(parse(await response.text()), source) : null;
+    } catch {
+        return null;
+    }
 }
 
 export async function getDollarRates(): Promise<DollarRates | null> {
@@ -41,12 +83,8 @@ export async function getDollarRates(): Promise<DollarRates | null> {
     url.searchParams.set("id", "DEXKOUS");
     url.searchParams.set("cosd", start.toISOString().slice(0, 10));
 
-    try {
-        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(4000) });
-        return response.ok ? parseDollarRates(await response.text()) : null;
-    } catch {
-        return null;
-    }
+    return await fetchDollarRates(url, parseFredRates, "fred")
+        ?? await fetchDollarRates(dollarSources.fed.url, parseFedRates, "fed");
 }
 
 export async function getGoldPrice(): Promise<GoldPrice | null> {
