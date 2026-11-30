@@ -4,14 +4,17 @@ import { CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { apiRequest } from "@/lib/features/apiRequest";
 
-type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean };
+type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string };
 
-export default function MemberMailingSettings({ confirmToken }: { confirmToken: string | null }) {
+export default function MemberMailingSettings({ confirmToken, initialPreference }: { confirmToken: string | null; initialPreference: string | null }) {
     const router = useRouter();
     const [settings, setSettings] = useState<Settings | null>(null);
     const [email, setEmail] = useState("");
+    const [preference, setPreference] = useState(initialPreference ?? "KR,US:0000");
+    const [markets, criteria] = preference.split(":");
     const [busy, setBusy] = useState(false);
     const [loading, setLoading] = useState(true);
     const [refresh, setRefresh] = useState(0);
@@ -24,14 +27,15 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
             if (!current) return;
             if (result.success) {
                 setSettings(result.data);
+                setPreference(initialPreference ?? result.data.preference ?? "KR,US:0000");
                 setEmail(result.data.pendingRecipient ?? result.data.recipient ?? result.data.accountEmail ?? "");
             } else setError(result.error);
             setLoading(false);
         });
         return () => { current = false; };
-    }, [refresh]);
+    }, [refresh, initialPreference]);
 
-    async function update(body: { action: "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string }) {
+    async function update(body: { action: "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string; preference?: string }) {
         if (busy) return;
         setBusy(true);
         setError("");
@@ -49,12 +53,12 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
         if (body.action === "check-verification") {
             setNotice(next.pendingRecipient ? "아직 인증이 완료되지 않았습니다." : "수신 주소 상태를 확인했습니다.");
         }
-        if (confirmToken) router.replace("/mailing");
+        if (confirmToken || (initialPreference && body.action === "subscribe")) router.replace("/mailing");
     }
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        void update({ action: "subscribe", email: email.trim() });
+        void update({ action: "subscribe", email: email.trim(), preference });
     }
 
     return (
@@ -63,7 +67,7 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                 <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
                 <h1 className="text-2xl font-semibold tracking-tight">무료 종목 메일</h1>
                 <p className="mt-2 break-keep text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                    오전 9시(한국 시간)에 관리자가 지정한 한국·미국 종목의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다.
+                    오전 9시(한국 시간)에 선택한 시장과 투자 조건에 맞는 발송 종목의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다.
                 </p>
             </div>
 
@@ -116,10 +120,39 @@ export default function MemberMailingSettings({ confirmToken }: { confirmToken: 
                                 className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
                         </label>
                         <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">가입 이메일을 사용하거나 다른 주소를 입력해 인증할 수 있습니다.</p>
+                        <fieldset disabled={busy} className="space-y-1 text-sm">
+                            <legend className="font-semibold">관심 시장</legend>
+                            {mailingMarkets.map(({ id, label }) => (
+                                <label key={id} className="flex min-h-11 items-center gap-2">
+                                    <input type="checkbox" checked={markets.split(",").includes(id)}
+                                        onChange={event => {
+                                            const next = new Set(markets.split(",").filter(Boolean));
+                                            if (event.target.checked) next.add(id);
+                                            else next.delete(id);
+                                            setPreference(`${[...next].sort().join(",")}:${criteria}`);
+                                        }} />
+                                    {label}
+                                </label>
+                            ))}
+                        </fieldset>
+                        <fieldset disabled={busy} className="space-y-1 text-sm">
+                            <legend className="font-semibold">투자 조건</legend>
+                            {mailingCriteria.map((label, index) => (
+                                <label key={label} className="flex min-h-11 items-center gap-2">
+                                    <input type="checkbox" checked={criteria[index] === "1"}
+                                        onChange={event => {
+                                            const next = [...criteria];
+                                            next[index] = event.target.checked ? "1" : "0";
+                                            setPreference(`${markets}:${next.join("")}`);
+                                        }} />
+                                    {label}
+                                </label>
+                            ))}
+                        </fieldset>
                         <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={busy}
+                            <button type="submit" disabled={busy || !markets}
                                 className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                                {settings.recipient && !settings.recipientNeedsVerification ? "수신 주소 저장" : "무료 수신 신청"}
+                                {settings.recipient && !settings.recipientNeedsVerification ? "수신 설정 저장" : "무료 수신 신청"}
                             </button>
                             {settings.accountEmail && email !== settings.accountEmail && (
                                 <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
