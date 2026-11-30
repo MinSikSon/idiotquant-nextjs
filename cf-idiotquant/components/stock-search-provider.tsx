@@ -116,18 +116,19 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-export function StockSearchTrigger({ inMenu = false }: { inMenu?: boolean }) {
+export function StockSearchTrigger({ inMenu = false, buttonLabel }: { inMenu?: boolean; buttonLabel?: string }) {
   const locale = useLocale();
   const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
   const { openSearch, label, open, guideTrigger, locked } = useStockSearchModal();
-  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${label} · ${lockedLabel}` : label}
+  const text = buttonLabel ?? label;
+  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${text} · ${lockedLabel}` : text}
     aria-haspopup={locked ? undefined : "dialog"} aria-controls={locked ? undefined : "stock-search-modal"} aria-expanded={locked ? undefined : open}
     onClick={openSearch} className={inMenu
       ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
-      : "service-button navigation-action navigation-stock-search relative"}>
+      : `service-button navigation-action navigation-stock-search relative${buttonLabel ? " !w-auto px-2" : ""}`}>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
     {locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
-    {inMenu && <span>{label}</span>}
+    {(inMenu || buttonLabel) && <span>{text}</span>}
   </button>;
 }
