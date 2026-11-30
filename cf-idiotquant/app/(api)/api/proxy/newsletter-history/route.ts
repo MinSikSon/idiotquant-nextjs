@@ -32,7 +32,7 @@ export async function GET(request: Request) {
         if (!hasValuationHistoryAccess(billing, memberSandbox)) {
             const legacy = legacySource ? await fetchMemberBilling(legacySource, user.id).catch(() => null) : null;
             if (!hasValuationHistoryAccess(legacy, false)) {
-                if (!billing) return failure("이용권 정보를 불러오지 못했습니다.", 502);
+                if (!billing && !legacy) return failure("이용권 정보를 불러오지 못했습니다.", 502);
                 return failure("과거 비교에는 활성 이용권이 필요합니다.", 403, "PASS_REQUIRED");
             }
         }

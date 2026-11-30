@@ -1,21 +1,23 @@
 import { cache } from "react";
 import { auth } from "@/auth";
 import { hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
-import { fetchMemberBilling, getMemberBillingSource } from "@/lib/server/billingAccess";
+import { fetchMemberBilling, getMemberBillingSource, isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {
     if (!userId) return "signed-out";
 
-    const source = getMemberBillingSource();
-    if (!source) return "unavailable";
-
-    try {
-        const payload = await fetchMemberBilling(source, userId);
-        if (!payload) return "unavailable";
-        return hasPaidResearchAccess(payload, source.sandbox) ? "granted" : "subscription-required";
-    } catch {
-        return "unavailable";
+    const sources = isMemberSandboxCheckout()
+        ? [getMemberBillingSource(true), getMemberBillingSource(false)]
+        : [getMemberBillingSource(false)];
+    let checked = false;
+    for (const source of sources) {
+        if (!source) continue;
+        const payload = await fetchMemberBilling(source, userId).catch(() => null);
+        if (!payload) continue;
+        if (hasPaidResearchAccess(payload, source.sandbox)) return "granted";
+        checked = true;
     }
+    return checked ? "subscription-required" : "unavailable";
 }
 
 export const getCurrentResearchAccess = cache(async () => getResearchAccess((await auth())?.user?.id));
