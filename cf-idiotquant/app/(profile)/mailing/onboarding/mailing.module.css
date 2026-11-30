@@ -298,7 +298,7 @@
 .homeWelcome {
   display: grid;
   width: min(100%, 90rem);
-  grid-template-areas: "research" "mail" "mailing";
+  grid-template-areas: "mail" "research" "mailing";
   gap: 20px clamp(24px, 3vw, 48px);
   align-items: center;
 }
@@ -398,7 +398,7 @@
   }
 
   .homeWelcome {
-    --wrap-height: 47rem;
+    --wrap-height: 51rem;
     --wrap-radius: clamp(14rem, 21vw, 19rem);
     grid-template-areas: "research mailing";
     grid-template-rows: auto;
@@ -445,11 +445,11 @@
 
   .homeResearch::before {
     float: right;
-    shape-outside: ellipse(100% 43% at right center);
+    shape-outside: polygon(100% 0, calc(100% - 13rem) 0, 0 40%, 0 60%, calc(100% - 13rem) 100%, 100% 100%);
   }
 
   .homeMailing::before {
     float: left;
-    shape-outside: ellipse(100% 43% at left center);
+    shape-outside: polygon(0 0, 13rem 0, 100% 40%, 100% 60%, 13rem 100%, 0 100%);
   }
 }

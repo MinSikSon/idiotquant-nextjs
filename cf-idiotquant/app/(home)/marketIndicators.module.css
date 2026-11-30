@@ -1,0 +1,70 @@
+.market {
+  width: min(100%, 23rem);
+  margin-top: 8px;
+  color: var(--service-ink);
+  text-align: center;
+}
+
+.drops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 12px);
+}
+
+.drop {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 92px;
+  aspect-ratio: 1.1;
+  padding: 12px 2px;
+  border: 1px solid color-mix(in srgb, var(--service-ink) 22%, transparent);
+  border-radius: 54% 46% 52% 48% / 58% 35% 65% 42%;
+  background: var(--service-soft);
+  line-height: 1.2;
+}
+
+.drop:nth-child(2) {
+  border-radius: 42% 58% 45% 55% / 35% 55% 45% 65%;
+  background: var(--service-panel);
+}
+
+.drop:nth-child(3) {
+  border-radius: 58% 42% 49% 51% / 62% 36% 64% 38%;
+  background: color-mix(in srgb, var(--service-action) 20%, var(--service-panel));
+}
+
+.drop dt {
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.drop dd {
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.drop strong {
+  font-size: clamp(1rem, 2.4vw, 1.375rem);
+}
+
+.drop span, .sources {
+  color: var(--service-muted);
+  font-size: .75rem;
+}
+
+.sources {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+
+.sources a {
+  color: var(--service-ink);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}

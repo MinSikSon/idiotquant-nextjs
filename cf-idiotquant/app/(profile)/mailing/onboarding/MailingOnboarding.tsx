@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./mailing.module.css";
 import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
@@ -25,7 +25,7 @@ const button = `service-button ${styles.control} px-3 py-2`;
 const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
 
-export default function MailingOnboarding({ home = false, signedIn, email }: { home?: boolean; signedIn: boolean; email: string | null }) {
+export default function MailingOnboarding({ home = false, signedIn, email, marketIndicators }: { home?: boolean; signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, true]);
@@ -60,6 +60,24 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
         return (
             <div className={`${styles.page} ${styles.welcome} ${home ? styles.homePage : ""} relative`}>
                 <div className={home ? styles.homeWelcome : "contents"}>
+                    <div className={styles.welcomeContent}>
+                        <div className={styles.welcomeIllustration}>
+                            <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
+                        </div>
+                        <div className={styles.welcomeCopy}>
+                            <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 오전 9시 (한국 시간)</p>
+                            <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
+                            <p className={styles.welcomeSummary}>
+                                운영팀이 고른 국내외 종목을 살펴보세요.<br />
+                                최근 3년 분기별 주가와 전략별 적정가를 알려드려요.
+                            </p>
+                            <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
+                                예시 메일 보기
+                            </button>
+                            <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
+                        </div>
+                        {home && marketIndicators}
+                    </div>
                     {home && (
                         <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
                             <p>
@@ -68,6 +86,9 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                             </p>
                             <p>
                                 <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
+                            </p>
+                            <p>
+                                <strong>원·달러 환율</strong>은 1달러를 사는 데 필요한 원화 금액이에요. 미국 주가가 그대로여도 환율이 오르면 보유 주식의 원화 환산액이 커지고, 새로 달러를 사는 비용도 늘어요.
                             </p>
                             <p className={styles.desktopProse}>
                                 가격 차이가 눈에 띈다면 분석 화면에서 매출과 이익이 어떻게 바뀌었는지, 부채나 거래 상태에 위험 신호가 있는지 살펴보세요.
@@ -106,25 +127,14 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                             </p>
                         </section>
                     )}
-                    <div className={styles.welcomeContent}>
-                        <div className={styles.welcomeIllustration}>
-                            <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
-                        </div>
-                        <div className={styles.welcomeCopy}>
-                            <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 오전 9시 (한국 시간)</p>
-                            <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
-                            <p className={styles.welcomeSummary}>
-                                운영팀이 고른 국내외 종목을 살펴보세요.<br />
-                                최근 3년 분기별 주가와 전략별 적정가를 알려드려요.
-                            </p>
-                            <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                                예시 메일 보기
-                            </button>
-                            <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
-                        </div>
-                    </div>
                     {home && (
                         <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label="아침 종목 메일과 종목 살펴보기">
+                            <p>
+                                <strong>3년 평균 환율</strong>은 최근 환율이 지난 3년의 일별 공표값 평균보다 어느 정도 높거나 낮은지 가늠하는 기준이에요.
+                            </p>
+                            <p>
+                                <strong>국제 금값</strong>은 시장이 불안할 때 금을 찾는 수요가 어떻게 변하는지 살펴볼 때 참고할 수 있어요. 원화로 본 금값에는 국제 금값과 원·달러 환율이 모두 반영돼요.
+                            </p>
                             <p>
                                 무료 아침 종목 메일은 한국 시간 오전 9시에 운영팀이 고른 국내외 종목의 분기별 주가와 전략별 적정가를 알려드려요.
                                 예시 메일은 로그인 없이 열 수 있어요.
