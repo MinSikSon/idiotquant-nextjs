@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCurrentResearchAccess } from "@/lib/server/researchAccess";
+import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { redirect } from "next/navigation";
 import { researchDetailPath } from "@/lib/researchPreview";
 import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
@@ -38,7 +39,7 @@ export default async function ResearchAccessPage({ searchParams }: {
                     <h2>{unavailable ? "잠시 후 다시 시도해 주세요." : feature?.title ?? "종목 서비스 이용권"}</h2>
                     {!unavailable && <p>{feature?.description ?? "상세 분석, 전체 발굴 결과와 상세 필터, 날짜별 종목 비교를 볼 수 있습니다."}</p>}
                     <div className={styles.actions}>
-                        {(unavailable || signedOut || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true") && <Link className={PAGE_PRIMARY_ACTION_CLS} href={actionHref} prefetch={false}>
+                        {(unavailable || signedOut || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout()) && <Link className={PAGE_PRIMARY_ACTION_CLS} href={actionHref} prefetch={false}>
                             {unavailable ? "다시 확인하기" : signedOut ? "로그인" : "이용권 관리"}
                             <ArrowRight size={16} aria-hidden="true" />
                         </Link>}

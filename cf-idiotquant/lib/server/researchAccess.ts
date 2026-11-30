@@ -1,27 +1,23 @@
 import { cache } from "react";
 import { auth } from "@/auth";
 import { hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
-import { createBackendHeaders } from "@/lib/server/proxyIdentity";
+import { fetchMemberBilling, getMemberBillingSource, isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {
     if (!userId) return "signed-out";
 
-    const base = process.env.BILLING_WORKER_URL?.replace(/\/$/, "");
-    const secret = process.env.BILLING_INTERNAL_JWT_SECRET;
-    if (!base || !secret) return "unavailable";
-
-    try {
-        const headers = await createBackendHeaders(new Headers(), { id: userId }, secret, true);
-        const response = await fetch(`${base}/billing`, {
-            headers, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(8000),
-        });
-        if (!response.ok) return "unavailable";
-        const payload = await response.json();
-        if (payload?.success !== true || !payload.data) return "unavailable";
-        return hasPaidResearchAccess(payload) ? "granted" : "subscription-required";
-    } catch {
-        return "unavailable";
+    const sources = isMemberSandboxCheckout()
+        ? [getMemberBillingSource(true), getMemberBillingSource(false)]
+        : [getMemberBillingSource(false)];
+    let checked = false;
+    for (const source of sources) {
+        if (!source) continue;
+        const payload = await fetchMemberBilling(source, userId).catch(() => null);
+        if (!payload) continue;
+        if (hasPaidResearchAccess(payload, source.sandbox)) return "granted";
+        checked = true;
     }
+    return checked ? "subscription-required" : "unavailable";
 }
 
 export const getCurrentResearchAccess = cache(async () => getResearchAccess((await auth())?.user?.id));

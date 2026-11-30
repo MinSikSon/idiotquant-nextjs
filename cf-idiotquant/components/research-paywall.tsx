@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { getLocale } from "next-intl/server";
 import { RESEARCH_FEATURES, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
+import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
 export default async function ResearchPaywall({ path, access, searchParams }: {
     path: ResearchPath;
@@ -18,7 +19,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         "/compare": "Compare financial metrics and historical price changes across stocks.",
         "/backtest": "Evaluate strategies and portfolio performance using historical stock screening data.",
     };
-    const billingEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
+    const billingEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
     const retry = access === "unavailable";
     const query = new URLSearchParams();
     for (const [key, values] of Object.entries(searchParams)) {
