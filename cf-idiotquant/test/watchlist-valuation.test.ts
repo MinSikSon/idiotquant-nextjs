@@ -64,3 +64,44 @@ test("watchlist valuation checks the billing signature and uses Analyze prices a
     assert.equal(us.price, 125.25);
     assert.deepEqual(us.targets.map(({ type }: { type: string }) => type), ["NCAV", "SRIM", "PEG", "DCF", "PER"]);
 });
+
+test("billing can request 12 completed quarters and missing periods stay empty", async t => {
+    const secret = "quarterly-test-secret";
+    const previousSecret = process.env.BILLING_INTERNAL_JWT_SECRET;
+    const previousBase = process.env.NEXT_PUBLIC_API_URL;
+    t.after(() => {
+        if (previousSecret === undefined) delete process.env.BILLING_INTERNAL_JWT_SECRET;
+        else process.env.BILLING_INTERNAL_JWT_SECRET = previousSecret;
+        if (previousBase === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+        else process.env.NEXT_PUBLIC_API_URL = previousBase;
+    });
+    process.env.BILLING_INTERNAL_JWT_SECRET = secret;
+    process.env.NEXT_PUBLIC_API_URL = "https://market.example";
+    t.mock.method(Date, "now", () => Date.parse("2026-11-30T00:00:00Z"));
+    const token = await new SignJWT({})
+        .setProtectedHeader({ alg: "HS256" })
+        .setIssuer("idiotquant-billing")
+        .setAudience("watchlist-valuation")
+        .setExpirationTime(4102444800)
+        .sign(new TextEncoder().encode(secret));
+    const url = "https://frontend.example/api/internal/watchlist-valuation?market=US&ticker=AAPL&history=quarterly";
+    const fetch = t.mock.method(globalThis, "fetch", async (input: string) => {
+        const path = new URL(input);
+        if (path.pathname.endsWith("/dailyprice")) {
+            assert.equal(path.searchParams.get("FID_INPUT_DATE_1"), "20260930");
+            return Response.json({ rt_cd: "0", output2: [{ xymd: "20260930", clos: "125" }] });
+        }
+        return path.pathname.startsWith("/ncav")
+            ? Response.json({ success: true, data: [] })
+            : Response.json({ data: [] });
+    });
+    assert.equal((await GET(new Request(url))).status, 401);
+    assert.equal(fetch.mock.callCount(), 0);
+
+    const response = await GET(new Request(url, { headers: { Authorization: `Bearer ${token}` } }));
+    assert.equal(response.status, 200);
+    const { quarters } = await response.json();
+    assert.equal(quarters.length, 12);
+    assert.deepEqual(quarters[0], { end: "2023-12-31", price: null, srim: null, per: null, ncav: null });
+    assert.deepEqual(quarters.at(-1), { end: "2026-09-30", price: 125, srim: null, per: null, ncav: null });
+});

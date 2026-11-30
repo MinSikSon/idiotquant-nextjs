@@ -17,7 +17,7 @@ type Filing = {
     report?: { bs?: Fact[]; ic?: Fact[] };
 };
 
-export function historyPricePath(stock: HistoryStock, through: string, adjusted = false, unadjusted = false) {
+export function historyPricePath(stock: HistoryStock, through: string, adjusted = false, unadjusted = false, quarterCount?: number) {
     const query = new URLSearchParams({ PDNO: stock.ticker });
     const end = through.replaceAll("-", "");
     if (stock.market === "US") {
@@ -25,7 +25,7 @@ export function historyPricePath(stock: HistoryStock, through: string, adjusted 
         if (adjusted) query.set("adjusted", "true");
         return `/uapi/overseas-price/v1/quotations/dailyprice?${query}`;
     }
-    const firstQuarter = historyQuarterEnds(through)[0];
+    const firstQuarter = historyQuarterEnds(through, quarterCount)[0];
     // Load two earlier quarters so the oldest chart point can verify the share-count price basis.
     const from = new Date(Date.UTC(Number(firstQuarter.slice(0, 4)), Number(firstQuarter.slice(5, 7)) - 9, 1));
     query.set("FID_INPUT_DATE_1", from.toISOString().slice(0, 10).replaceAll("-", ""));

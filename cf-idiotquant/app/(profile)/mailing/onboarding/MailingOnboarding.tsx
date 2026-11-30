@@ -118,7 +118,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                             <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
                             <p className={styles.welcomeSummary}>
                                 운영팀이 고른 국내외 종목을 살펴보세요.<br />
-                                전략별 목표가 도달 여부도 알려드려요.
+                                최근 3년 분기별 주가와 전략별 적정가를 알려드려요.
                             </p>
                             <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
                                 예시 메일 보기
@@ -129,7 +129,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                     {home && (
                         <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label="아침 종목 메일과 종목 살펴보기">
                             <p>
-                                무료 아침 종목 메일은 한국 시간 오전 9시에 운영팀이 고른 국내외 종목과 전략별 목표가 도달 여부를 알려드려요.
+                                무료 아침 종목 메일은 한국 시간 오전 9시에 운영팀이 고른 국내외 종목의 분기별 주가와 전략별 적정가를 알려드려요.
                                 예시 메일은 로그인 없이 열 수 있어요.
                             </p>
                             <p>
@@ -137,7 +137,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                                 메일에서 궁금해진 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요. 낮은 가격이 눈에 띈다면 매출과 이익이 함께 줄고 있는지도 확인해 보세요.
                             </p>
                             <p className={styles.desktopProse}>
-                                예시 메일을 보면 종목별 주가와 전략별 목표가가 어떻게 표시되는지 확인할 수 있어요.
+                                예시 메일을 보면 종목별 주가와 전략별 적정가가 어떻게 표시되는지 확인할 수 있어요.
                                 가입 과정에서 국내주식이나 미국주식을 골라 관심 조건에 맞는 최근 발굴 결과를 미리 볼 수 있습니다.
                                 이때 고른 조건은 미리보기에 적용되며, 무료 메일에는 운영팀이 선정한 종목이 실립니다.
                             </p>
@@ -157,7 +157,7 @@ export default function MailingOnboarding({ home = false, signedIn, email }: { h
                                 조건에 맞는 후보가 여럿일 때는 이익 규모나 자산 구성이 얼마나 다른지 같은 화면에서 확인할 수 있어요.
                             </p>
                             <p className={styles.desktopProse}>
-                                메일에 표시된 목표가 도달 여부는 그 전략의 기준을 살펴볼 출발점이에요.
+                                메일에서는 최근 분기 주가와 전략별 적정가의 차이도 확인할 수 있어요.
                                 종목 분석에서 계산에 쓰인 재무 항목을 확인하고, 종목 비교에서 다른 후보와 같은 지표를 대조해 보세요.
                                 메일을 받는 주소를 바꾸거나 수신을 해제할 때는 로그인 후 메일 수신 설정에서 변경할 수 있어요.
                             </p>
