@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/pageHeader";
 import SearchAutocomplete from "@/components/searchAutoComplete";
 import { apiRequest } from "@/lib/features/apiRequest";
+import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { loadStaticStockData, type StaticStockData } from "@/lib/utils/stockSearchData";
 
 type Market = "KR" | "US";
@@ -16,6 +17,14 @@ type DestinationUsage = {
     addresses: { email: string; verified: boolean }[];
 };
 type Stock = { market: Market; ticker: string; name: string };
+
+function subscriberFilter(preference: string | null) {
+    if (!preference) return "구독 정보가 없어 전체 발송 종목으로";
+    const [markets, criteria] = preference.split(":");
+    const labels = [...mailingMarkets.filter(({ id }) => markets.includes(id)).map(({ label }) => label),
+        ...mailingCriteria.filter((_, index) => criteria[index] === "1")];
+    return `회원 조건(${labels.join(" · ")})으로`;
+}
 
 export default function MailingStocks() {
     const [destinationUsage, setDestinationUsage] = useState<DestinationUsage | null>(null);
@@ -88,12 +97,12 @@ export default function MailingStocks() {
         setFormatBusy(true);
         const setMessage = recipient ? setDestinationTestMessage : setFormatMessage;
         setMessage("");
-        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: recipient ?? testEmail } : {}),
+        const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: recipient ?? testEmail, subscriber: Boolean(recipient) } : {}),
             ...(action === "test-subscribers" ? { requestId: subscriberTestId.current } : {}) } });
         setFormatBusy(false);
         if (!result.success) { setMessage(result.error); return; }
         if (action === "preview") setPreview(result.data);
-        else if (action === "test") setMessage(`${result.data.recipient}에 테스트 메일 발송을 요청했습니다.`);
+        else if (action === "test") setMessage(`${result.data.recipient}에 ${recipient ? `${subscriberFilter(result.data.preference)} ` : ""}테스트 메일 발송을 요청했습니다.`);
         else if (action === "test-subscribers") {
             subscriberTestId.current = null;
             const { sent, failed } = result.data;
