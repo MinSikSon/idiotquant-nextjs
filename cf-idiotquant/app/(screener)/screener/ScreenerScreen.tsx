@@ -36,7 +36,6 @@ import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, 
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
 import { LiquidityBadge, w52Position } from "./components/LiquidityBadge";
-import { scanTradingAmount } from "@/lib/utils/scanFinancials";
 import { isUsTicker } from "@/lib/utils/stockSearchInput";
 import ScanRefreshNotice from "@/components/scan-refresh-notice";
 import { useStrategyText } from "@/i18n/strategy-labels";
@@ -77,9 +76,6 @@ const NCAV_MIN_PRESETS = [0.7, 1.0, 1.5];   // NCAV 비율 이상
 // 두 테마 모두 같은 값을 쓴다: 채도가 있는 면 위에 흰 글씨라 바탕색이 바뀌어도 대비가 유지된다.
 const MIX_COLORS = ['#126557', '#218774', '#4a9d8b', '#78b5a6', '#93a89b', '#a8a29e'];
 
-// 일 거래대금 하한 프리셋 (단위: 억원, 0 = 미적용)
-const KR_TR_AMT_PRESETS = [1, 3, 10, 50]; // 억원
-const US_TR_AMT_PRESETS = [0.1, 0.3, 1, 5]; // 백만 달러
 const US_MKTCAP_PRESETS = [
     { label: "$50M+", value: 50 },
     { label: "$100M+", value: 100 },
@@ -565,8 +561,6 @@ function ScreenerContent() {
     });
     // 52주 위치 상한 (%, URL param: w52)
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
-    // 일 거래대금 하한 (KR: 억원, US: 백만 달러, URL param: mintr)
-    const [minTrAmt, setMinTrAmt] = useState<number>(() => initNum('mintr', 'mintr', country === 'US' ? US_TR_AMT_PRESETS : KR_TR_AMT_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup'>(sharedWorldcup && !fromSharedScreen ? 'worldcup' : 'manual');
     const filterButton = useRef<HTMLButtonElement>(null);
@@ -667,7 +661,7 @@ function ScreenerContent() {
         const params = new URLSearchParams();
         const proposal = worldcupFilters(worldcupAnswers, country);
         const code = worldcupCode(country, worldcupAnswers);
-        const compact = code && proposal.excludeDeficit === excludeDeficit && proposal.maxPer === maxPer && proposal.maxPbr === maxPbr && proposal.minTrAmt === minTrAmt;
+        const compact = code && proposal.excludeDeficit === excludeDeficit && proposal.maxPer === maxPer && proposal.maxPbr === maxPbr;
         if (compact) params.set('w', code);
         else if (country === 'US') params.set('country', 'US');
         if (activeStrategyIds.size > 0)
@@ -693,7 +687,6 @@ function ScreenerContent() {
         if (sectors.size > 0) params.set('sectors', Array.from(sectors).join(','));
         if (markets.size > 0) params.set('markets', Array.from(markets).join(','));
         if (maxW52Pos > 0) params.set('w52', String(maxW52Pos));
-        if (!compact && minTrAmt > 0) params.set('mintr', String(minTrAmt));
         if (minMarketCap > 0) params.set('mincap', String(minMarketCap));
         if (!compact && maxPbr > 0) params.set('maxpbr', String(maxPbr));
         if (!compact && maxPer > 0) params.set('maxper', String(maxPer));
@@ -707,7 +700,7 @@ function ScreenerContent() {
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minTrAmt, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     // 필터 상태 → URL 동기화 + localStorage 저장 (페이지 이동 후 재진입 시에도 전체 필터 유지)
     useEffect(() => {
@@ -738,7 +731,6 @@ function ScreenerContent() {
         if (sectors.size > 0) snapshot.sectors = Array.from(sectors);
         if (markets.size > 0) snapshot.markets = Array.from(markets);
         if (maxW52Pos > 0) snapshot.w52 = maxW52Pos;
-        if (minTrAmt > 0) snapshot.mintr = minTrAmt;
         if (minMarketCap > 0) snapshot.mincap = minMarketCap;
         if (maxPbr > 0) snapshot.maxpbr = maxPbr;
         if (maxPer > 0) snapshot.maxper = maxPer;
@@ -759,7 +751,7 @@ function ScreenerContent() {
         localStorage.removeItem('screener:filterMode');
         }, 300);
         return () => clearTimeout(debounce);
-    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minTrAmt, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, router]);
+    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, router]);
 
     const handleRefresh = useCallback(() => {
         if (showLikedOnly) void dispatch(reqGetMyLikes());
@@ -804,7 +796,6 @@ function ScreenerContent() {
         setSectors(new Set());
         setMarkets(new Set());
         setMaxW52Pos(0);
-        setMinTrAmt(0);
         setMinMarketCap(0);
         setMaxPbr(0);
         setMaxPer(0);
@@ -851,9 +842,9 @@ function ScreenerContent() {
         strategies: activeStrategyIds,
         q: '',
         excludeHoldings, excludeDeficit, excludePreferred, excludeAdr: country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting,
-        sectors, markets, maxW52Pos, minTrAmt,
+        sectors, markets, maxW52Pos, minTrAmt: 0,
         minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax,
-    }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minTrAmt, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
+    }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
 
     const [usEnglishNames, setUsEnglishNames] = useState<Map<string, string> | null>(null);
     useEffect(() => {
@@ -963,7 +954,7 @@ function ScreenerContent() {
             { label: '가치 지표', patch: { minMarketCap: filters.minMarketCap, maxPbr: filters.maxPbr, maxPer: filters.maxPer, minNcav: filters.minNcav } },
             { label: '수익·제외', patch: { minRoe: filters.minRoe, minIncomeTax: filters.minIncomeTax, maxIncomeTax: filters.maxIncomeTax, excludeDeficit: filters.excludeDeficit, excludeHoldings: filters.excludeHoldings, excludePreferred: filters.excludePreferred, excludeAdr: filters.excludeAdr, excludeChinaSmall: filters.excludeChinaSmall, excludeLowLiquidity: filters.excludeLowLiquidity, excludeCashBurn: filters.excludeCashBurn } },
             { label: '시장·업종', patch: { markets: filters.markets, sectors: filters.sectors } },
-            { label: '위치·유동성', patch: { maxW52Pos: filters.maxW52Pos, minTrAmt: filters.minTrAmt, excludeHalted: filters.excludeHalted, excludeManaged: filters.excludeManaged, excludeDelisting: filters.excludeDelisting } },
+            { label: '위치·유동성', patch: { maxW52Pos: filters.maxW52Pos, excludeHalted: filters.excludeHalted, excludeManaged: filters.excludeManaged, excludeDelisting: filters.excludeDelisting } },
         ];
         let acc = { ...none };
         return steps.map(s => {
@@ -1077,15 +1068,12 @@ function ScreenerContent() {
         : null;
     const scanningInProgress = ncavDailyList.scanningInProgress;
 
-    const activeFilterCount = [excludeHoldings, excludeDeficit, excludePreferred, country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors.size > 0, markets.size > 0, maxW52Pos > 0, minTrAmt > 0, minMarketCap > 0, maxPbr > 0, maxPer > 0, minRoe > 0, minNcav > 0, minIncomeTax !== null, maxIncomeTax !== null].filter(Boolean).length;
+    const activeFilterCount = [excludeHoldings, excludeDeficit, excludePreferred, country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors.size > 0, markets.size > 0, maxW52Pos > 0, minMarketCap > 0, maxPbr > 0, maxPer > 0, minRoe > 0, minNcav > 0, minIncomeTax !== null, maxIncomeTax !== null].filter(Boolean).length;
     const isAllActive = activeStrategyIds.size === 0;
-    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minTrAmt > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc' || showLikedOnly;
+    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc' || showLikedOnly;
     const isFiltered = !showLikedOnly && filteredList.length !== ncavDailyList.list.length;
     // 업종 묶기는 응답에 sector/industry 가 있을 때만. 없으면 세그먼트에서 비활성.
     const hasSectorData = ncavDailyList.list.some((i: any) => i.sector ?? i.industry);
-    // 워커가 아직 이 값을 채우기 전(migration 0013 배포 전)에는 해당 서랍 카드를 아예 띄우지
-    // 않는다. 조작해도 아무 일이 없는 손잡이를 두는 것보다 없는 편이 낫다.
-    const hasTrAmtData = useMemo(() => baseList.some(i => scanTradingAmount(i, country) !== null), [baseList, country]);
     // 거래정지 판정은 stat_cls_code(58) 도 본다 → 둘 중 하나라도 있으면 손잡이를 띄운다.
     const hasHaltData = useMemo(() => baseList.some(i => i.temp_stop_yn != null || i.stat_cls_code != null), [baseList]);
     // 관리종목은 전용 플래그(migration 0014) 우선, 옛 데이터는 stat_cls_code(51) 로도 잡힌다.
@@ -1141,12 +1129,11 @@ function ScreenerContent() {
         excludeHalted    && { label: '거래정지 제외',             override: { excludeHalted: false } as Partial<ScreenerFilters>,    clear: () => setExcludeHalted(false) },
         excludeManaged   && { label: '관리종목 제외',             override: { excludeManaged: false } as Partial<ScreenerFilters>,   clear: () => setExcludeManaged(false) },
         excludeDelisting && { label: '정리매매 제외',             override: { excludeDelisting: false } as Partial<ScreenerFilters>, clear: () => setExcludeDelisting(false) },
-        minTrAmt > 0     && { label: `거래대금 ${minTrAmt}${country === 'US' ? 'M달러' : '억'}+`, override: { minTrAmt: 0 } as Partial<ScreenerFilters>, clear: () => setMinTrAmt(0) },
         maxW52Pos > 0    && { label: `52주 저점권 ${maxW52Pos}%`, override: { maxW52Pos: 0 } as Partial<ScreenerFilters>,            clear: () => setMaxW52Pos(0) },
         sectors.size > 0 && { label: `업종 ${sectors.size}개`,    override: { sectors: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setSectors(new Set()) },
         markets.size > 0 && { label: `시장 ${Array.from(markets).join('·')}`, override: { markets: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setMarkets(new Set()) },
     ].filter(Boolean) as { label: string; override: Partial<ScreenerFilters>; clear: () => void }[]),
-    [country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, minTrAmt, maxW52Pos, sectors, markets]);
+    [country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
 
     // 결과가 0개일 때 — "무엇을 풀면 몇 개가 돌아오는지"를 짚어준다. 그냥 "없습니다"로 끝내면
     // 어떤 조건이 결과를 죽였는지 사용자가 하나씩 꺼보며 찾아야 한다.
@@ -1164,7 +1151,7 @@ function ScreenerContent() {
         setMinIncomeTax(null); setMaxIncomeTax(null);
         setExcludeHoldings(false); setExcludeDeficit(false); setExcludePreferred(false); setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false);
         setExcludeHalted(false); setExcludeManaged(false); setExcludeDelisting(false);
-        setSectors(new Set()); setMarkets(new Set()); setMaxW52Pos(0); setMinTrAmt(0);
+        setSectors(new Set()); setMarkets(new Set()); setMaxW52Pos(0);
         setDisplayCount(DAILY_PAGE_SIZE);
     }, []);
 
@@ -1202,7 +1189,6 @@ function ScreenerContent() {
         setSectors(new Set((p.get('sectors') ?? '').split(',').map(v => v.trim()).filter(Boolean)));
         setMarkets(new Set((p.get('markets') ?? '').split(',').map(v => v.trim().toUpperCase()).filter(Boolean)));
         setMaxW52Pos(safeNum(p.get('w52')));
-        setMinTrAmt(safeNum(p.get('mintr')));
         setMinMarketCap(safeNum(p.get('mincap')));
         setMaxPbr(safeNum(p.get('maxpbr')));
         setMaxPer(safeNum(p.get('maxper')));
@@ -1239,9 +1225,8 @@ function ScreenerContent() {
         setWeeklyPeriods([]);
         setMarkets(new Set());
         setSectors(new Set());
-        // 두 시장의 시가총액·거래대금 입력 단위가 달라 이전 값을 옮길 수 없다.
+        // 두 시장의 시가총액 입력 단위가 달라 이전 값을 옮길 수 없다.
         setMinMarketCap(0);
-        setMinTrAmt(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
         setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false);
         setExcludeHalted(false);
@@ -1419,13 +1404,13 @@ function ScreenerContent() {
                     >
                         직접 필터로 돌아가기
                     </button>
-                    <FilterWorldcup key={`${country}:${worldcupAnswers.join()}`} country={country} initialAnswers={worldcupAnswers} hasTradingAmount={hasTrAmtData} loading={scanLoading}
+                    <FilterWorldcup key={`${country}:${worldcupAnswers.join()}`} country={country} initialAnswers={worldcupAnswers} loading={scanLoading}
                         previewCount={proposal => applyFilters(baseList, { ...filters, ...proposal }).length}
                         onSharePathChange={setWorldcupSharePath}
                         onApply={(proposal, answers) => {
                             setWorldcupAnswers(answers);
                             setExcludeDeficit(proposal.excludeDeficit); setMaxPer(proposal.maxPer);
-                            setMaxPbr(proposal.maxPbr); setMinTrAmt(proposal.minTrAmt);
+                            setMaxPbr(proposal.maxPbr);
                             setDisplayCount(DAILY_PAGE_SIZE); setFilterOpen(false); setFilterMethod('manual');
                         }} />
                 </div>
@@ -1530,7 +1515,6 @@ function ScreenerContent() {
                         if (excludeHalted)   chips.push({ key: 'halt', label: '거래정지 제외', clear: () => setExcludeHalted(false) });
                         if (excludeManaged)  chips.push({ key: 'mang', label: '관리종목 제외', clear: () => setExcludeManaged(false) });
                         if (excludeDelisting) chips.push({ key: 'slt', label: '정리매매 제외', clear: () => setExcludeDelisting(false) });
-                        if (minTrAmt > 0)    chips.push({ key: 'tr',   label: `거래대금 ${minTrAmt}${country === 'US' ? 'M달러' : '억'}+`, clear: () => { setMinTrAmt(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (maxW52Pos > 0)   chips.push({ key: 'w52',  label: `52주 저점권 ${maxW52Pos}%`, clear: () => { setMaxW52Pos(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (sectors.size > 0) chips.push({ key: 'sec', label: `업종 ${sectors.size}개`, clear: () => { setSectors(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (markets.size > 0) chips.push({ key: 'mkt', label: `시장 ${Array.from(markets).join('·')}`, clear: () => { setMarkets(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
@@ -1785,19 +1769,6 @@ function ScreenerContent() {
                                                 onClick={() => { setMaxW52Pos(maxW52Pos === v ? 0 : v); setDisplayCount(DAILY_PAGE_SIZE); }}
                                             >
                                                 저점권 {v}%
-                                            </DrawerChip>
-                                        ))}
-                                    </div>
-                                </DrawerCard>
-                            )}
-
-                            {/* 유동성 — 지표가 아무리 좋아도 하루 거래대금이 적으면 원하는 수량을 담을 수 없다. */}
-                            {hasTrAmtData && (
-                                <DrawerCard label="일 거래대금" remain={cumulativeCounts.liquidity}>
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                        {(country === 'US' ? US_TR_AMT_PRESETS : KR_TR_AMT_PRESETS).map(v => (
-                                            <DrawerChip key={v} active={minTrAmt === v} onClick={() => { setMinTrAmt(minTrAmt === v ? 0 : v); setDisplayCount(DAILY_PAGE_SIZE); }}>
-                                                {v}{country === 'US' ? 'M달러' : '억'} 이상
                                             </DrawerChip>
                                         ))}
                                     </div>

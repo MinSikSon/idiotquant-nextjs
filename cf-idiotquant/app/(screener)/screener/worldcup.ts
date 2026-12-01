@@ -1,19 +1,20 @@
 import type { ScreenerFilters } from './filters';
 
 export type WorldcupAnswer = 'a' | 'b' | 'unknown' | 'neither';
-export type WorldcupFilters = Pick<ScreenerFilters, 'excludeDeficit' | 'maxPer' | 'maxPbr' | 'minTrAmt'>;
+export type WorldcupFilters = Pick<ScreenerFilters, 'excludeDeficit' | 'maxPer' | 'maxPbr'>;
 
-// 시장 한 글자 + 네 답변. 서버 저장 없이도 같은 선택을 다시 열 수 있다.
+// 시장 한 글자 + 세 답변. 서버 저장 없이도 같은 선택을 다시 열 수 있다.
 export function worldcupCode(country: 'KR' | 'US', answers: readonly WorldcupAnswer[]) {
-    if (answers.length !== 4 || answers.some(answer => !['a', 'b', 'unknown', 'neither'].includes(answer))) return null;
+    if (answers.length !== 3 || answers.some(answer => !['a', 'b', 'unknown', 'neither'].includes(answer))) return null;
     return `${country === 'US' ? 'u' : 'k'}${answers.map(answer => answer === 'unknown' ? 'u' : answer === 'neither' ? 'n' : answer).join('')}`;
 }
 
 export function readWorldcupCode(code: string | null) {
-    if (!code || !/^[ku][abun]{4}$/.test(code)) return null;
+    // 거래 규모 질문이 있던 때의 네 자리 링크도 넷째 답을 버리고 연다.
+    if (!code || !/^[ku][abun]{3,4}$/.test(code)) return null;
     return {
         country: code[0] === 'u' ? 'US' as const : 'KR' as const,
-        answers: [...code.slice(1)].map(value => value === 'u' ? 'unknown' : value === 'n' ? 'neither' : value) as WorldcupAnswer[],
+        answers: [...code.slice(1, 4)].map(value => value === 'u' ? 'unknown' : value === 'n' ? 'neither' : value) as WorldcupAnswer[],
     };
 }
 
@@ -23,7 +24,7 @@ export function expandWorldcupParams(query: string) {
     if (!selection) return params;
     const proposal = worldcupFilters(selection.answers, selection.country);
     if (!params.has('country')) params.set('country', selection.country);
-    for (const [key, value] of [['maxper', proposal.maxPer], ['maxpbr', proposal.maxPbr], ['mintr', proposal.minTrAmt]] as const) {
+    for (const [key, value] of [['maxper', proposal.maxPer], ['maxpbr', proposal.maxPbr]] as const) {
         if (!params.has(key)) params.set(key, String(value));
     }
     const exclude = new Set(params.get('exclude')?.split(',').filter(Boolean));
@@ -37,7 +38,6 @@ export function worldcupFilters(answers: readonly (WorldcupAnswer | undefined)[]
         excludeDeficit: answers[0] === 'a',
         maxPer: answers[1] === 'a' ? 20 : 0,
         maxPbr: answers[2] === 'a' ? 1.5 : 0,
-        minTrAmt: answers[3] === 'a' ? (country === 'US' ? 1 : 10) : 0,
     };
 }
 
@@ -62,12 +62,6 @@ export function worldcupRounds(country: 'KR' | 'US') {
             context: 'PBR은 주가를 주당순자산(BPS)으로 나눈 값입니다. 상한을 선택하면 PBR이 0 이하이거나 자료가 없는 기업도 빠집니다.',
             a: { title: 'PBR 1.5배 이하', value: 'PBR 1.5배 이하' },
             b: { title: '제한 없음', value: 'PBR 상한 없음' },
-        },
-        {
-            label: '거래 규모', question: '거래가 적은 종목도 살펴볼까요?',
-            context: '스캔일 하루 거래대금으로 비교합니다. 거래대금이 적은 종목은 원하는 가격이나 시점에 거래하기 어려울 수 있습니다.',
-            a: { title: country === 'US' ? '100만 달러 이상' : '10억원 이상', value: country === 'US' ? '거래대금 1백만 달러 이상' : '거래대금 10억원 이상' },
-            b: { title: '제한 없음', value: '거래대금 하한 없음' },
         },
     ];
 }

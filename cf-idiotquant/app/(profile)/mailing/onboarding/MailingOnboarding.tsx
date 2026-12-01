@@ -28,7 +28,7 @@ const face = `${button} flex w-full items-center justify-center gap-2 break-keep
 export default function MailingOnboarding({ home = false, signedIn, email, marketIndicators }: { home?: boolean; signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
-    const [selectedCriteria, setCriteria] = useState([true, true, true, true]);
+    const [selectedCriteria, setCriteria] = useState([true, true, true, false]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
     const heading = useRef<HTMLHeadingElement>(null);
 
