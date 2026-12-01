@@ -27,7 +27,7 @@ export function filterMailingScan(rows: ScanRow[], country: Market, criteria: st
         strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
         excludeHoldings: false, excludePreferred: false, excludeAdr: false,
         excludeHalted: false, excludeManaged: false, excludeDelisting: false,
-        maxW52Pos: 0, minMarketCap: 0, minRoe: 0, minNcav: 0,
+        maxW52Pos: 0, minTrAmt: 0, minMarketCap: 0, minRoe: 0, minNcav: 0,
         ...worldcupFilters([...criteria].map(value => value === "1" ? "a" : "b"), country),
     });
 }

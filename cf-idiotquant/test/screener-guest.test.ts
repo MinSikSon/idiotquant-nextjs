@@ -175,17 +175,18 @@ test('비로그인 비교는 4종목까지 선택한다', () => {
 
 
 test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원하고 복귀 주소도 짧게 유지한다', () => {
+  // 거래 규모 질문이 있던 때의 네 자리 링크는 넷째 답을 버리고 세 자리로 줄인다.
   const page = screen('w=kaabu', false, { maxper: 5, sectors: ['없는 업종'], filter: 'liked', country: 'US' });
-  assert.deepEqual(Array.from(page.find('FilterWorldcup').props.initialAnswers), ['a', 'a', 'b', 'unknown']);
+  assert.deepEqual(Array.from(page.find('FilterWorldcup').props.initialAnswers), ['a', 'a', 'b']);
   assert.equal(page.find('FilterWorldcup').props.country, 'KR');
-  assert.equal(page.find('FilterWorldcup').props.previewCount(worldcup.worldcupFilters(['a', 'a', 'b', 'unknown'], 'KR')), 45);
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kaabu');
-  page.find('FilterWorldcup').props.onSharePathChange('/screener?w=kbbbb');
+  assert.equal(page.find('FilterWorldcup').props.previewCount(worldcup.worldcupFilters(['a', 'a', 'b'], 'KR')), 45);
+  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kaab');
+  page.find('FilterWorldcup').props.onSharePathChange('/screener?w=kbbb');
   page.render();
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kbbbb');
-  const applied = screen('w=kaabu&from=share');
+  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kbbb');
+  const applied = screen('w=kaab&from=share');
   assert.equal(applied.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, true);
-  assert.equal(applied.find('PageHeader').props.share.path, '/screener?w=kaabu&from=share');
+  assert.equal(applied.find('PageHeader').props.share.path, '/screener?w=kaab&from=share');
   assert.equal(page.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, false);
   page.nodes().find(node => node.type === 'button' && node.props.children === '직접 필터로 돌아가기').props.onClick();
   page.render();
