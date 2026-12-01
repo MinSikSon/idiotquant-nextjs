@@ -140,6 +140,12 @@ function SideItem({
   );
 }
 
+/** 플랜이 pro 인 계정의 이름 옆 배지. 메뉴 두 곳(사이드바·서비스 메뉴)이 같이 쓴다. */
+function ProBadge({ session }: { session: any }) {
+  if (session?.user?.plan !== "pro") return null;
+  return <span className="ml-1.5 inline-block shrink-0 rounded px-1.5 py-0.5 align-middle text-[0.625rem] font-extrabold uppercase leading-none tracking-tight bg-brand text-brand-on">Pro</span>;
+}
+
 /* ─── SIDEBAR USER SECTION ────────────────────────────────────────── */
 function SidebarUser({ session, status }: { session: any; status: string }) {
   const t = useTranslations("nav");
@@ -163,6 +169,7 @@ function SidebarUser({ session, status }: { session: any; status: string }) {
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 truncate min-w-0">
               {session?.user?.name}
             </span>
+            <ProBadge session={session} />
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
@@ -371,6 +378,7 @@ export function NavbarWithSimpleLinks() {
             <UserRound size={18} aria-hidden="true" className="shrink-0" />
             <span className="min-w-0 flex-1 break-words">
               {session?.user?.name || t("account")}
+              <ProBadge session={session} />
               {session?.user?.name && <span className="ml-2 text-xs font-medium text-[var(--service-muted)]">{t("account")}</span>}
             </span>
           </Link> : status === "unauthenticated" ?
