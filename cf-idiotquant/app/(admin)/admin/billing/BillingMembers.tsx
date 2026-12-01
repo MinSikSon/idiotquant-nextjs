@@ -56,11 +56,31 @@ export default function BillingMembers({ onSelect, revision }: {
     const [response, setResponse] = useState<{ key: string; page: MemberPage | null; error: string }>();
     const after = cursors[cursors.length - 1];
     const [accounts, setAccounts] = useState<Map<string, AccountInfo>>(new Map());
+    const [subscribedAt, setSubscribedAt] = useState<Map<string, string>>(new Map());
 
     useEffect(() => {
         void apiRequest("/admin/users").then(result => {
             if (result.success) setAccounts(new Map((result.users as AccountInfo[]).map(user => [user.id, user])));
         });
+    }, []);
+
+    // 회원 목록에는 결제일이 없다. 전체 이용권을 끝까지 넘기며 계정별 첫 결제일을 모은다.
+    useEffect(() => {
+        let current = true;
+        void (async () => {
+            const first = new Map<string, string>();
+            for (let offset: number | null = 0; offset !== null && current;) {
+                const result = await apiRequest("/billing/admin/subscriptions", { method: "POST", body: { offset, accountId: null, requestStatus: null } });
+                if (!result.success) return;
+                for (const row of result.data.subscriptions as { accountId: string; paidAt: string }[]) {
+                    const seen = first.get(row.accountId);
+                    if (!seen || row.paidAt < seen) first.set(row.accountId, row.paidAt);
+                }
+                offset = result.data.nextOffset;
+            }
+            if (current) setSubscribedAt(first);
+        })();
+        return () => { current = false; };
     }, []);
 
     const requestKey = JSON.stringify([query, provider, status, after, refresh, revision]);
@@ -138,7 +158,7 @@ export default function BillingMembers({ onSelect, revision }: {
                     <table className="w-full text-sm">
                         <thead className="bg-surface-canvas dark:bg-surface-dark-hover">
                             <tr>
-                                {["이름 / 닉네임", "로그인 이메일", "로그인 수단", "플랜", "역할", "이용권", "가입일", "마지막 로그인", ""].map(label =>
+                                {["이름 / 닉네임", "로그인 이메일", "로그인 수단", "플랜", "역할", "이용권", "구독일", "가입일", "마지막 로그인", ""].map(label =>
                                     <th key={label} scope="col" className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap">{label || <span className="sr-only">이력</span>}</th>
                                 )}
                             </tr>
@@ -158,6 +178,7 @@ export default function BillingMembers({ onSelect, revision }: {
                                         <td className="px-4 py-2 whitespace-nowrap">{account ? planLabels[account.plan] ?? account.plan : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap">{account?.role === "admin" ? "관리자" : account ? "user" : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap font-medium">{billingStatusLabels[member.status]}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{subscribedAt.has(member.id) ? new Date(subscribedAt.get(member.id)!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.createdAt ?? null)}</td>
                                         <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.lastLoginAt ?? null)}</td>
                                         <td className="px-4 py-2">
