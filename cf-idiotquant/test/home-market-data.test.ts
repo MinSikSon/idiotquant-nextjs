@@ -23,3 +23,14 @@ test("home exchange rates and average use the Fed when FRED is unavailable", asy
     });
     assert.equal(fetchRates.mock.callCount(), 2);
 });
+
+test("home still shows dated exchange rates when both sources are unavailable", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+
+    const rates = await getDollarRates();
+    assert.equal(rates.saved, true);
+    assert.equal(rates.source, "fed");
+    assert.equal(rates.date, "2026-11-27");
+    assert.equal(rates.rate, 1332.74);
+    assert.equal(rates.average.toFixed(2), "1404.02");
+});

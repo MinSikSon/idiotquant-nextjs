@@ -39,7 +39,7 @@ export function MarketDrops({ dollars, gold, pending = false }: {
                 ))}
             </dl>
             <p className={styles.sources}>
-                <span>환율 <a href={dollarSource.url}>{dollarSource.name}</a>{dollars && <> · {dollars.date} 관측값</>}</span>
+                <span>환율 <a href={dollarSource.url}>{dollarSource.name}</a>{dollars && <> · {dollars.date} {dollars.saved ? "저장된 관측값" : "관측값"}</>}</span>
                 {dollars && <span>평균 기간 {dollars.startDate} ~ {dollars.date}</span>}
                 <span>금값 <a href="https://gold-api.com/">Gold API</a>{gold && <> · {goldTime.format(new Date(gold.date))} 한국 시간</>}</span>
             </p>

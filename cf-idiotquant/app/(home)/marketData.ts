@@ -8,6 +8,16 @@ type DollarRates = DollarObservation & {
     average: number;
     startDate: string;
     source: keyof typeof dollarSources;
+    saved?: true;
+};
+
+const savedDollarRates: DollarRates = {
+    source: "fed",
+    date: "2026-11-27",
+    startDate: "2023-11-27",
+    rate: 1332.74,
+    average: 1404.0179433962264,
+    saved: true,
 };
 type GoldPrice = { date: string; price: number };
 
@@ -76,7 +86,7 @@ async function fetchDollarRates(
     }
 }
 
-export async function getDollarRates(): Promise<DollarRates | null> {
+export async function getDollarRates(): Promise<DollarRates> {
     const start = threeYearsBefore(new Date());
     start.setUTCDate(start.getUTCDate() - 62);
     const url = new URL("https://fred.stlouisfed.org/graph/fredgraph.csv");
@@ -84,7 +94,8 @@ export async function getDollarRates(): Promise<DollarRates | null> {
     url.searchParams.set("cosd", start.toISOString().slice(0, 10));
 
     return await fetchDollarRates(url, parseFredRates, "fred")
-        ?? await fetchDollarRates(dollarSources.fed.url, parseFedRates, "fed");
+        ?? await fetchDollarRates(dollarSources.fed.url, parseFedRates, "fed")
+        ?? savedDollarRates;
 }
 
 export async function getGoldPrice(): Promise<GoldPrice | null> {
