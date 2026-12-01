@@ -22,6 +22,12 @@ export type BillingMember = {
 
 type MemberPage = { members: BillingMember[]; nextAfter: string | null };
 
+/** `/admin/users` 의 한 줄. 이용권 목록에 없는 가입·로그인 정보만 골라 계정 ID 로 붙인다. */
+type AccountInfo = { id: string; nickname?: string | null; plan: string; role: string; createdAt: number | null; lastLoginAt: number | null };
+
+const planLabels: Record<string, string> = { free: "Free", pro: "Pro", business: "Business" };
+const day = (seconds: number | null) => seconds ? new Date(seconds * 1000).toLocaleDateString("ko-KR") : "—";
+
 export const billingPanel = "rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card dark:border-border-subtle-dark dark:bg-surface-dark-card";
 const input = "min-h-11 rounded-[var(--radius-control)] border border-neutral-400 bg-transparent px-3 text-base focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card";
 
@@ -49,6 +55,13 @@ export default function BillingMembers({ onSelect, revision }: {
     const [refresh, setRefresh] = useState(0);
     const [response, setResponse] = useState<{ key: string; page: MemberPage | null; error: string }>();
     const after = cursors[cursors.length - 1];
+    const [accounts, setAccounts] = useState<Map<string, AccountInfo>>(new Map());
+
+    useEffect(() => {
+        void apiRequest("/admin/users").then(result => {
+            if (result.success) setAccounts(new Map((result.users as AccountInfo[]).map(user => [user.id, user])));
+        });
+    }, []);
 
     const requestKey = JSON.stringify([query, provider, status, after, refresh, revision]);
     const loading = response?.key !== requestKey;
@@ -76,7 +89,7 @@ export default function BillingMembers({ onSelect, revision }: {
                 setQuery(inputQuery.trim());
                 setRefresh(value => value + 1);
             }}>
-                <h2 id="billing-members" className="sr-only">회원별 구독</h2>
+                <h2 id="billing-members" className="sr-only">회원 목록</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="col-span-2 min-w-0 sm:col-span-1">
                         <label htmlFor="billing-account" className="mb-1 block text-sm">로그인 이메일 또는 계정 ID</label>
@@ -122,12 +135,20 @@ export default function BillingMembers({ onSelect, revision }: {
                 </div>
             ) : page?.members.length ? (
                 <ul className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-                    {page.members.map(member => (
+                    {page.members.map(member => {
+                        const account = accounts.get(member.id);
+                        return (
                         <li key={member.id} className="grid items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
                             <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                                 <p className="font-semibold">{member.name || member.email || "이름·로그인 이메일 없음"}</p>
                                 {member.name && member.email && <p className="text-sm">{member.email}</p>}
+                                {account?.nickname && <p className="text-sm">닉네임 {account.nickname}</p>}
                                 <p className="text-sm text-neutral-700 dark:text-neutral-300">계정 ID {member.id}</p>
+                                {account && (
+                                    <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                                        {planLabels[account.plan] ?? account.plan} 플랜{account.role === "admin" && " · 관리자"} · 가입 {day(account.createdAt)} · 마지막 로그인 {day(account.lastLoginAt)}
+                                    </p>
+                                )}
                             </div>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:items-start sm:flex-col">
                                 <MemberProviders providers={member.providers} />
@@ -137,7 +158,8 @@ export default function BillingMembers({ onSelect, revision }: {
                                 aria-label={`${member.name || member.email || member.id} 결제·발송 이력 보기`}
                                 onClick={() => onSelect(member.id, member)}>이력 보기</button>
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
             ) : (
                 <div className="space-y-2 px-4 pb-4 text-sm">
