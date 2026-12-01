@@ -134,33 +134,43 @@ export default function BillingMembers({ onSelect, revision }: {
                     <button type="button" className={PAGE_ACTION_CLS} onClick={() => setRefresh(value => value + 1)}>다시 불러오기</button>
                 </div>
             ) : page?.members.length ? (
-                <ul className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-                    {page.members.map(member => {
-                        const account = accounts.get(member.id);
-                        return (
-                        <li key={member.id} className="grid items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
-                            <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
-                                <p className="font-semibold">{member.name || member.email || "이름·로그인 이메일 없음"}</p>
-                                {member.name && member.email && <p className="text-sm">{member.email}</p>}
-                                {account?.nickname && <p className="text-sm">닉네임 {account.nickname}</p>}
-                                <p className="text-sm text-neutral-700 dark:text-neutral-300">계정 ID {member.id}</p>
-                                {account && (
-                                    <p className="text-sm text-neutral-700 dark:text-neutral-300">
-                                        {planLabels[account.plan] ?? account.plan} 플랜{account.role === "admin" && " · 관리자"} · 가입 {day(account.createdAt)} · 마지막 로그인 {day(account.lastLoginAt)}
-                                    </p>
+                <div className="relative overflow-x-auto border-t border-neutral-200 dark:border-border-subtle-dark">
+                    <table className="w-full text-sm">
+                        <thead className="bg-surface-canvas dark:bg-surface-dark-hover">
+                            <tr>
+                                {["이름 / 닉네임", "로그인 이메일", "로그인 수단", "플랜", "역할", "이용권", "가입일", "마지막 로그인", ""].map(label =>
+                                    <th key={label} scope="col" className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap">{label || <span className="sr-only">이력</span>}</th>
                                 )}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:items-start sm:flex-col">
-                                <MemberProviders providers={member.providers} />
-                                <span className="font-medium">이용권 {billingStatusLabels[member.status]}</span>
-                            </div>
-                            <button type="button" className={`${PAGE_ACTION_CLS} justify-self-start`}
-                                aria-label={`${member.name || member.email || member.id} 결제·발송 이력 보기`}
-                                onClick={() => onSelect(member.id, member)}>이력 보기</button>
-                        </li>
-                        );
-                    })}
-                </ul>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
+                            {page.members.map(member => {
+                                const account = accounts.get(member.id);
+                                return (
+                                    <tr key={member.id}>
+                                        <td className="px-4 py-2 min-w-40 [overflow-wrap:anywhere]">
+                                            <span className="block font-semibold">{member.name || "—"}</span>
+                                            {account?.nickname && <span className="block text-xs">닉네임 {account.nickname}</span>}
+                                            <span className="block text-xs text-neutral-700 dark:text-neutral-300">ID {member.id}</span>
+                                        </td>
+                                        <td className="px-4 py-2 [overflow-wrap:anywhere]">{member.email ?? "—"}</td>
+                                        <td className="px-4 py-2"><MemberProviders providers={member.providers} /></td>
+                                        <td className="px-4 py-2 whitespace-nowrap">{account ? planLabels[account.plan] ?? account.plan : "—"}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap">{account?.role === "admin" ? "관리자" : account ? "user" : "—"}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap font-medium">{billingStatusLabels[member.status]}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.createdAt ?? null)}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.lastLoginAt ?? null)}</td>
+                                        <td className="px-4 py-2">
+                                            <button type="button" className={`${PAGE_ACTION_CLS} whitespace-nowrap`}
+                                                aria-label={`${member.name || member.email || member.id} 결제·발송 이력 보기`}
+                                                onClick={() => onSelect(member.id, member)}>이력 보기</button>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             ) : (
                 <div className="space-y-2 px-4 pb-4 text-sm">
                     <p role="status">{nextAfter ? "이 구간에 조건과 일치하는 회원이 없습니다." : "조건과 일치하는 회원이 없습니다."}</p>
