@@ -100,7 +100,7 @@ export default function MailingStocks() {
         const result = await apiRequest("/billing/mailing/stocks", { method: "POST", body: { action, ...format, ...(action === "test" ? { email: recipient ?? testEmail, subscriber: Boolean(recipient) } : {}),
             ...(action === "test-subscribers" ? { requestId: subscriberTestId.current } : {}) } });
         setFormatBusy(false);
-        if (!result.success) { setMessage(result.error); return; }
+        if (!result.success) { setMessage(recipient ? `${recipient}: ${result.error}` : result.error); return; }
         if (action === "preview") setPreview(result.data);
         else if (action === "test") setMessage(`${result.data.recipient}에 ${recipient ? `${subscriberFilter(result.data.preference)} ` : ""}테스트 메일 발송을 요청했습니다.`);
         else if (action === "test-subscribers") {
