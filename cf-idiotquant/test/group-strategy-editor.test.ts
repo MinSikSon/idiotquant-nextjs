@@ -153,8 +153,8 @@ test("세부 조건을 그룹에 저장하고 빈 값은 상속하며 0·false·
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls[0].quant_rule)), { active_count: 20, ncav_ratio: 1.5, max_pbr: 1.2, min_eps: 0, min_bps: -100, exclude_call_warrants: false, exclude_key_word: [] });
 });
 
-test("정액 적립·매도에도 세부 선정 조건을 저장하며 개별 조건을 계좌값으로 복원한다", async () => {
-  const h = editor({ groupDca: true, groupSide: "sell", groupQuantRule: { max_pbr: 2, min_per: 1 } });
+test("정액 적립에도 세부 선정 조건을 저장하며 개별 조건을 계좌값으로 복원한다", async () => {
+  const h = editor({ groupDca: true, groupQuantRule: { max_pbr: 2, min_per: 1 } });
   h.change("최대 PBR", "");
   h.change("최소 PER", "3");
   h.change("제외 키워드 설정", "custom");
@@ -163,17 +163,15 @@ test("정액 적립·매도에도 세부 선정 조건을 저장하며 개별 �
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls[0].quant_rule)), { min_per: 3, exclude_key_word: ["지주", "Holding"] });
 });
 
-test("콜워런트 제외 기본값은 매수와 매도에 맞춰 표시하고 매도에서 제외를 저장한다", async () => {
-  const h = editor({ accountQuantRule: { exclude_call_warrants: true } });
-  const defaultOption = () => h.nodes(h.render()).filter(node => node.type === "option" && node.props.value === "")
-    .map(h.text).find(label => label.includes("기본값"));
-  assert.equal(defaultOption(), "계좌 기본값 (제외)");
+test("매도 그룹은 선정 조건과 활성 종목 수를 표시하지 않고 기존 값을 그대로 저장한다", async () => {
+  const h = editor({ groupQuantRule: { max_pbr: 2 } });
+  const labels = () => h.nodes(h.render()).filter(node => node.type === "label").map(h.text);
+  assert.equal(labels().some(label => label.includes("활성 종목 수")), true);
   h.change("방향", "sell");
-  assert.equal(defaultOption(), "매도 기본값 (포함)");
-  h.change("콜워런트 제외", "true");
+  assert.equal(labels().some(label => label.includes("활성 종목 수") || label.includes("최대 PBR") || label.includes("콜워런트 제외")), false);
   await h.click("변경사항 적용");
   assert.equal(h.calls[0].side, "sell");
-  assert.equal(h.calls[0].quant_rule.exclude_call_warrants, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls[0].quant_rule)), { max_pbr: 2 });
 });
 
 test("PBR 범위 오류는 저장을 막고 계좌 조건이 편집 중 바뀌면 재열기를 요구한다", () => {
