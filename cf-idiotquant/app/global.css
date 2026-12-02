@@ -908,6 +908,8 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 }
 
 .navigation-menu-tools:has(> div:empty) { display: none; }
+/* 데스크톱 메뉴에서는 좁은 화면 전용 도구만 있으면 제목만 남으므로 칸을 숨긴다. */
+.navigation-service-popover .navigation-menu-tools:not(:has(:is(button, a, select, input):not(.sm\:hidden, .md\:hidden))) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .navigation-menu-link { transition: none; }

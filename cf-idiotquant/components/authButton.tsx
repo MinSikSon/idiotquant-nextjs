@@ -56,7 +56,7 @@ function ProviderAuthButton({ provider, pending, onClick, label }: {
     )
 }
 
-export default function AuthButton({ callbackUrl = "/screener" }: { callbackUrl?: string }) {
+export default function AuthButton({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const t = useTranslations("login");
     const { data: session, status } = useSession()
     const [pending, setPending] = useState<Pending>(null)

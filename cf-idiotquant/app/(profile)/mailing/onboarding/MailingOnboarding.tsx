@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSession } from "next-auth/react";
+import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
 import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
@@ -27,6 +29,10 @@ const face = `${button} flex w-full items-center justify-center gap-2 break-keep
 
 export default function MailingOnboarding({ home = false, signedIn, email, marketIndicators }: { home?: boolean; signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
+    const { data: session } = useSession();
+    const viewAsUser = useViewAsUser();
+    // 종목 발굴·분석·비교는 관리자에게만 보이는 메뉴라 그 안내도 관리자에게만 둔다.
+    const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, false]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
@@ -80,6 +86,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                     </div>
                     {home && (
                         <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
+                            {isAdmin && <>
                             <p>
                                 <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익과 자산 대비 주가로 좁혀 보세요.
                                 수익성 조건과 자산 조건을 함께 사용해 살펴볼 후보를 추릴 수 있어요. 퀀트 투자를 시작한다면 PBR처럼 수치로 확인할 수 있는 기준 하나부터 정해 보세요.
@@ -87,6 +94,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                             <p>
                                 <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
                             </p>
+                            </>}
                             <p>
                                 <strong>원·달러 환율</strong>은 1달러를 사는 데 필요한 원화 금액이에요. 미국 주가가 그대로여도 환율이 오르면 보유 주식의 원화 환산액이 커지고, 새로 달러를 사는 비용도 늘어요.
                             </p>

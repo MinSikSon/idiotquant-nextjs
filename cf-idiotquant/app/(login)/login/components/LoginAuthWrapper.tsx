@@ -4,6 +4,6 @@ import AuthButton from "@/components/authButton";
 
 export function LoginAuthWrapper() {
     const searchParams = useSearchParams();
-    const callbackUrl = searchParams.get("callbackUrl") ?? "/screener";
+    const callbackUrl = searchParams.get("callbackUrl") ?? "/";
     return <AuthButton callbackUrl={callbackUrl} />;
 }
