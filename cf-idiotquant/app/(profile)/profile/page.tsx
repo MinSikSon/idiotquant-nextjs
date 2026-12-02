@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
-import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Heart, Trash2, Blocks, EyeOff, UserRound, Check, Grid2X2, Settings } from "lucide-react";
+import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Heart, Trash2, EyeOff, UserRound, Check, Grid2X2, Settings } from "lucide-react";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
 
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
@@ -15,24 +15,10 @@ import {
     reqGetMyLikes, reqToggleLike,
 } from "@/lib/features/stockLikes/stockLikesSlice";
 import { cn } from "@/lib/utils";
-import { computeValueScore, type ValueTone } from "@/lib/utils/valueScore";
-import { computeSolidity, quadrantOf, type SolidityPoint } from "@/lib/utils/portfolioSolidity";
-import SolidityPlane from "@/components/profile/solidityPlane";
+import { computeSolidity } from "@/lib/utils/portfolioSolidity";
 import UsageCard from "@/components/profile/usageCard";
 import { WATCHLIST_MARKETS, matchesWatchlistMarket, type WatchlistMarket } from "@/lib/features/stockLikes/markets";
 
-// 아직 아무것도 담지 않은 사용자에게 좌표평면이 무엇을 말하는지 보여주기 위한 예시.
-// 실제 종목이 아니며 카드 머리에 "예시"라고 못박는다 — 자기 종목으로 오해하면
-// 담기도 전에 위험 신호를 본 것이 된다.
-const SAMPLE_POINTS: SolidityPoint[] = [
-    { name: "싸고 팔 수 있는 종목", ticker: "s1", value: 86, safety: 100 },
-    { name: "싸고 팔 수 있는 종목", ticker: "s2", value: 72, safety: 100 },
-    { name: "싸고 팔 수 있는 종목", ticker: "s3", value: 64, safety: 90 },
-    { name: "특별히 싸지 않은 종목", ticker: "s4", value: 34, safety: 100 },
-    { name: "상장폐지가 정해진 종목", ticker: "s5", value: 95, safety: 30 },
-    { name: "관리종목으로 지정된 종목", ticker: "s6", value: 78, safety: 50 },
-].map(p => ({ ...p, quadrant: quadrantOf(p.value, p.safety) }));
-import PortfolioLegoTower from "@/components/profile/portfolioLegoTower";
 // 위험 배지는 스크리너와 같은 기준·같은 모양이어야 한다 — 같은 종목이 두 화면에서
 // 다르게 보이면 어느 쪽을 믿어야 할지 알 수 없다. 그래서 판정까지 한 모듈에서 가져온다.
 import { LiquidityBadge, w52Position } from "@/app/(screener)/screener/components/LiquidityBadge";
@@ -54,32 +40,10 @@ const STRATEGY_LABEL: Record<string, string> = {
     near_ncav: "NCAV근접", balanced_value: "균형가치",
 };
 
-// 등급(tone) 표시 — 게임/valueScore 와 통일 (강한 순서)
-const TONE_ORDER: ValueTone[] = ["legend", "treasure", "diamond", "gold", "silver", "bronze", "iron", "raw", "clay", "explore"];
-const TONE_LABEL: Record<ValueTone, string> = {
-    legend: "전설", treasure: "보물", diamond: "다이아", gold: "금", silver: "은", bronze: "동", iron: "철", raw: "원석", clay: "흙", explore: "탐색",
-};
-const TONE_MEDAL: Record<ValueTone, string> = {
-    legend: "👑", treasure: "🏆", diamond: "💎", gold: "🥇", silver: "🥈", bronze: "🥉", iron: "🔩", raw: "🪨", clay: "🟤", explore: "🧭",
-};
-const TONE_CSS: Record<ValueTone, string> = {
-    legend: "bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300",
-    treasure: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
-    diamond: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300",
-    gold: "bg-yellow-100 text-yellow-700 dark:bg-yellow-950/40 dark:text-yellow-300",
-    silver: "bg-neutral-100 text-neutral-600 dark:bg-surface-dark-muted dark:text-neutral-300",
-    bronze: "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300",
-    iron: "bg-zinc-100 text-zinc-600 dark:bg-zinc-900/40 dark:text-zinc-400",
-    raw: "bg-stone-100 text-stone-600 dark:bg-stone-900/40 dark:text-stone-400",
-    clay: "bg-lime-100 text-lime-800 dark:bg-lime-950/40 dark:text-lime-500",
-    explore: "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-hover dark:text-neutral-400",
-};
-
 const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 const PROFILE_SECTIONS = [
     { value: "watchlist", label: "관심 종목", Icon: Grid2X2 },
-    { value: "score", label: "관심종목 점수", Icon: Blocks },
     { value: "settings", label: "계정 설정", Icon: Settings },
 ] as const;
 
@@ -102,11 +66,7 @@ export default function ProfilePage() {
     const filteredLikedList = likedList.filter(item => matchesWatchlistMarket(item, watchlistMarket));
 
     // 포트폴리오 탄탄함 — 저평가 점수를 거래상태·업종 쏠림으로 깎은 값 (computeSolidity 주석 참고)
-    const scored = likedList.map(item => computeValueScore(item));
-    const solid = computeSolidity(likedList);
-    const solidity = solid.score;
-    const solidityLabel = solid.label;
-    const toneCounts = scored.reduce((acc, v) => { acc[v.tone] = (acc[v.tone] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const solidity = computeSolidity(likedList).score;
 
     // 관리자가 일반 사용자 화면을 보는 중인가. 스위치는 **접히지 않는다** — 이 화면의
     // 관리자 칸이 통째로 사라지면 켜 놓고 끌 자리가 없어진다(lib/viewAsUser.ts).
@@ -282,7 +242,7 @@ export default function ProfilePage() {
                     </div>
                 </section>
                 <Tabs.Root value={section} onValueChange={setSection}>
-                    <Tabs.List aria-label="프로필 메뉴" className="grid grid-cols-3 border-y border-neutral-200 dark:border-border-subtle-dark">
+                    <Tabs.List aria-label="프로필 메뉴" className="grid grid-cols-2 border-y border-neutral-200 dark:border-border-subtle-dark">
                         {PROFILE_SECTIONS.map(({ value, label, Icon }) => (
                             <Tabs.Trigger
                                 key={value}
@@ -490,126 +450,6 @@ export default function ProfilePage() {
                     )}
                 </div>
                 )}
-                    </Tabs.Content>
-                    <Tabs.Content value="score" className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-                {likesState === "rejected" && (
-                    <div role="alert" className="px-4 py-4 text-sm text-neutral-600 dark:text-neutral-300">
-                        관심 종목을 불러오지 못했습니다.
-                        <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">다시 불러오기</button>
-                    </div>
-                )}
-                {(likesState === "pending" || likesState === "init") && (
-                    <p role="status" className="px-4 py-4 text-sm text-neutral-600 dark:text-neutral-300">관심 종목을 불러오는 중입니다.</p>
-                )}
-
-                {isNewUser && (
-                    <section aria-label="관심종목 점수 예시">
-                    <div className="overflow-hidden">
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-4">
-                            <div className="flex items-center gap-1.5">
-                                <Blocks size={12} className="text-brand-ink" />
-                                <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                    저평가 점수와 거래 상태
-                                </span>
-                            </div>
-                            <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-surface-dark-muted text-neutral-500 dark:text-neutral-400">
-                                예시
-                            </span>
-                        </div>
-                        <SolidityPlane points={SAMPLE_POINTS} value={72} safety={78} trapCount={2} sample />
-                    </div>
-                    </section>
-                )}
-
-                {/* 포트폴리오 탄탄함 (관심 종목 기반 3D 레고 타워) */}
-                {likesState === "fulfilled" && likedList.length > 0 && (
-                    <section aria-label="관심종목 점수">
-                    <div className="overflow-hidden">
-                        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-4">
-                            <div className="flex items-center gap-1.5">
-                                <Blocks size={12} className="text-brand-ink" />
-                                <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                    저평가 점수에 거래 상태와 업종 쏠림을 반영
-                                </span>
-                            </div>
-                            <span className="text-xs text-neutral-600 dark:text-neutral-400">관심 {likedList.length}종목 기반</span>
-                        </div>
-
-                        {/* 3D 레고 타워 */}
-                        <div className="h-60 sm:h-72 bg-surface-canvas dark:bg-surface-dark-card">
-                            <PortfolioLegoTower items={likedList} />
-                        </div>
-
-                        {/* 탄탄함 지수 */}
-                        <div className="px-5 py-4 flex items-end gap-4 border-t border-neutral-100 dark:border-border-subtle-dark">
-                            <div className="shrink-0">
-                                <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-wide">조정 점수</p>
-                                <p className="text-3xl font-semibold text-neutral-900 dark:text-neutral-50 tabular-nums tracking-tight leading-[1.1] mt-1">
-                                    {solidity}<span className="text-base text-neutral-600 dark:text-neutral-400 font-semibold">/100</span>
-                                </p>
-                            </div>
-                            <div className="flex-1 min-w-0 pb-0.5">
-                                <div className="flex items-center justify-between mb-1.5">
-                                    <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">{solidityLabel}</span>
-                                    <span className="text-xs text-neutral-600 dark:text-neutral-400">
-                                        블록 {Math.min(likedList.length, 18)}{likedList.length > 18 ? ` / ${likedList.length}` : ""}
-                                    </span>
-                                </div>
-                                <div className="h-2 rounded-full bg-neutral-100 dark:bg-surface-dark-muted overflow-hidden">
-                                    <div className="h-full rounded-full bg-brand" style={{ width: `${solidity}%` }} />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* 지수를 두 축으로 편 좌표평면 — 같은 72점이라도 "싸지만 위험"과
-                            "안 싸지만 안전"은 전혀 다른 상태다. 막대 하나로는 구분되지 않는다. */}
-                        <SolidityPlane
-                            points={solid.points}
-                            value={solid.base}
-                            safety={solid.safety}
-                            trapCount={solid.trapCount}
-                        />
-
-                        {/* 왜 깎였는지 — 근거 없이 낮은 숫자만 보여주면 예전보다 못하다.
-                            깎일 이유가 없으면 이 줄 자체가 뜨지 않는다. */}
-                        {solidity < solid.base && (
-                            <div className="px-5 -mt-1 pb-3 flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs text-neutral-600 dark:text-neutral-400">
-                                    저평가 <span className="font-mono font-semibold">{solid.base}</span>
-                                    <span className="mx-1">→</span>
-                                    조정 점수 <span className="font-mono font-semibold">{solidity}</span>
-                                </span>
-                                {solid.riskCount > 0 && (
-                                    <span
-                                        className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400"
-                                        title="정리매매·거래정지·관리종목·시장경고·저유동성에 해당하는 종목의 점수를 낮춥니다."
-                                    >
-                                        거래 위험 {solid.riskCount}종목
-                                    </span>
-                                )}
-                                {solid.concentrationPenalty > 0 && solid.topSector && (
-                                    <span
-                                        className="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-                                        title="업종을 확인할 수 있는 종목 중 절반을 넘는 종목이 한 업종에 몰리면 점수를 낮춥니다."
-                                    >
-                                        {solid.topSector.name} {Math.round(solid.topSector.ratio * 100)}% 쏠림
-                                    </span>
-                                )}
-                            </div>
-                        )}
-
-                        {/* 등급 분포 */}
-                        <div className="px-5 pb-4 flex flex-wrap gap-1.5">
-                            {TONE_ORDER.filter(t => toneCounts[t]).map(t => (
-                                <span key={t} className={cn("inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full", TONE_CSS[t])}>
-                                    <span aria-hidden>{TONE_MEDAL[t]}</span>{TONE_LABEL[t]} {toneCounts[t]}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                    </section>
-                )}
-
                     </Tabs.Content>
                     <Tabs.Content value="settings" className="mx-auto max-w-xl divide-y divide-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:divide-border-subtle-dark">
                 {/* Profile card */}
