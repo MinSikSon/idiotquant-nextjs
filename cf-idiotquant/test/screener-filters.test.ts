@@ -8,22 +8,28 @@ import assert from "node:assert/strict";
 
 import { applyFilters, parseIncomeTaxBound, sortList, roeOf, grahamOk, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
 
-import { mailingScanMasks, filterMailingScan } from "@/lib/server/mailingScan";
+import { MAILING_PICKS_PER_MARKET, mailingPicks, mailingPicksByCriteria } from "@/lib/server/mailingScan";
 
-test("the mailing scan applies the same combined criteria as the application preview", () => {
+test("member mail picks the top stocks for each criteria combination in screener order", () => {
     for (const country of ["KR", "US"] as const) {
         const rows = [
-            { ticker: "PASS", country, eps: 1, net_income: 1, per: 20, pbr: 1.5, acml_tr_pbmn: 1_000_000_000 },
-            { ticker: "DEAR", country, eps: 1, net_income: 1, per: 21, pbr: 1.6, acml_tr_pbmn: 1_000_000_000 },
-            { ticker: "LOSS", country, eps: -1, net_income: -1, per: -3, pbr: 0.5, acml_tr_pbmn: 100 },
-            { ticker: "QUIET", country, eps: 1, net_income: 1, per: 15, pbr: 0.5, acml_tr_pbmn: 100 },
+            { ticker: "PASS", name: "통과", country, eps: 1, net_income: 1, per: 20, pbr: 1.5, ncav_ratio: 0.5 },
+            { ticker: "DEAR", country, eps: 1, net_income: 1, per: 21, pbr: 1.6, ncav_ratio: 0.9 },
+            { ticker: "LOSS", country, eps: -1, net_income: -1, per: -3, pbr: 0.5, ncav_ratio: 0.7 },
+            ...Array.from({ length: 6 }, (_, index) => ({ ticker: `CHEAP${index}`, country, eps: 1, net_income: 1, per: 10, pbr: 1, ncav_ratio: 0.1 - index / 100 })),
         ];
-        const masks = mailingScanMasks(rows, country);
-        assert.equal(masks.PASS, 15);
-        for (let mask = 1; mask < 16; mask++) {
-            const criteria = [0, 1, 2, 3].map(bit => (mask >> bit) & 1).join("");
-            const expected = filterMailingScan(rows, country, criteria).map(({ ticker }) => ticker);
-            assert.deepEqual(rows.filter(({ ticker }) => (masks[ticker] & mask) === mask).map(({ ticker }) => ticker), expected);
+        // 조건이 없으면 NCAV 비율 순서로 다섯 개만 싣는다.
+        assert.deepEqual(mailingPicks(rows, country, "000").map(({ ticker }) => ticker), ["DEAR", "LOSS", "PASS", "CHEAP0", "CHEAP1"]);
+        assert.deepEqual(mailingPicks(rows, country, "100").map(({ ticker }) => ticker), ["DEAR", "PASS", "CHEAP0", "CHEAP1", "CHEAP2"]);
+        assert.deepEqual(mailingPicks(rows, country, "111").map(({ ticker }) => ticker), ["PASS", "CHEAP0", "CHEAP1", "CHEAP2", "CHEAP3"]);
+        assert.deepEqual(mailingPicks(rows, country, "111")[0], { ticker: "PASS", name: "통과" });
+        // 예전 네 자리 조건은 넷째 자리(거래대금)를 무시한다.
+        assert.deepEqual(mailingPicks(rows, country, "1111"), mailingPicks(rows, country, "111"));
+        const all = mailingPicksByCriteria(rows, country);
+        assert.equal(Object.keys(all).length, 8);
+        for (const [criteria, picks] of Object.entries(all)) {
+            assert.ok(picks.length <= MAILING_PICKS_PER_MARKET);
+            assert.deepEqual(picks, mailingPicks(rows, country, criteria));
         }
     }
 });

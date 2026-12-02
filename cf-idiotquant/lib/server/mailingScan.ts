@@ -1,4 +1,4 @@
-import { applyFilters } from "@/app/(screener)/screener/filters";
+import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
 import { worldcupFilters } from "@/app/(screener)/screener/worldcup";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
@@ -32,14 +32,19 @@ export function filterMailingScan(rows: ScanRow[], country: Market, criteria: st
     });
 }
 
-export function mailingScanMasks(rows: ScanRow[], country: Market) {
-    const masks: Record<string, number> = Object.create(null);
-    for (let bit = 0; bit < 4; bit++) {
-        const criteria = ["0", "0", "0", "0"];
-        criteria[bit] = "1";
-        for (const row of filterMailingScan(rows, country, criteria.join(""))) {
-            masks[row.ticker] = (masks[row.ticker] ?? 0) | (1 << bit);
-        }
-    }
-    return masks;
+/** 회원 메일에 시장별로 싣는 종목 수. 신청 미리보기와 실제 메일이 같은 값을 쓴다. */
+export const MAILING_PICKS_PER_MARKET = 5;
+
+/** 조건(앞 세 자리)에 맞는 종목을 스크리너 기본 정렬 순서로 시장별 상위 몇 개만 고른다. */
+export function mailingPicks(rows: ScanRow[], country: Market, criteria: string) {
+    return sortList(filterMailingScan(rows, country, criteria), DEFAULT_SORT, "desc").slice(0, MAILING_PICKS_PER_MARKET)
+        .map(stock => ({ ticker: String(stock.ticker), name: String(stock.name || stock.ticker) }));
+}
+
+/** 세 조건의 켬·끔 조합 여덟 가지마다 고른 종목. 워커가 시장마다 한 번만 받아 회원 조건으로 꺼내 쓴다. */
+export function mailingPicksByCriteria(rows: ScanRow[], country: Market) {
+    return Object.fromEntries(Array.from({ length: 8 }, (_, mask) => {
+        const criteria = [0, 1, 2].map(bit => (mask >> bit) & 1).join("");
+        return [criteria, mailingPicks(rows, country, criteria)];
+    }));
 }

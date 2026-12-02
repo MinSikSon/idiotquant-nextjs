@@ -254,7 +254,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                                     </div>
                                 </section>
                             ))}
-                            <p className="break-keep text-sm sm:col-span-2">무료 메일에는 발송 후보 중 선택한 조건에 맞는 종목이 실립니다.</p>
+                            <p className="break-keep text-sm sm:col-span-2">무료 메일에는 선택한 조건에 맞는 종목이 시장별로 위 순서대로 최대 5개 실립니다. 종목은 발송할 때 최신 스캔으로 다시 고릅니다.</p>
                         </div>
                     )}
                     {signedIn && step === 1 && (

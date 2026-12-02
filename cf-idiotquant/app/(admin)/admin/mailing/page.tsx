@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import MailingStocks from "./MailingStocks";
 
 export const runtime = "edge";
-export const metadata: Metadata = { title: "발송 종목 관리 | Admin" };
+export const metadata: Metadata = { title: "회원 메일 관리 | Admin" };
 
 export default async function AdminMailingPage() {
     const session = await auth();

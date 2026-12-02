@@ -1,6 +1,5 @@
 import { auth } from "@/auth";
-import { DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
-import { filterMailingScan, loadMailingScan } from "@/lib/server/mailingScan";
+import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 
 export const runtime = "edge";
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -17,10 +16,7 @@ export async function GET(request: Request) {
     if (!userId) return Response.json({ error: true }, { status: 401, headers: privateHeaders });
     if (!process.env.NEXT_PUBLIC_API_URL) return Response.json({ error: true }, { status: 503, headers: privateHeaders });
     try {
-        const matches = filterMailingScan(await loadMailingScan(country, userId), country, criteria);
-        const stocks = sortList(matches, DEFAULT_SORT, "desc").slice(0, 20).map(stock => ({
-            ticker: String(stock.ticker), name: String(stock.name || stock.ticker),
-        }));
+        const stocks = mailingPicks(await loadMailingScan(country, userId), country, criteria);
         return Response.json({ stocks }, { headers: privateHeaders });
     } catch {
         return Response.json({ error: true }, { status: 502, headers: privateHeaders });
