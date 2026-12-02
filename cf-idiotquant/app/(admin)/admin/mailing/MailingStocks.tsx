@@ -17,13 +17,19 @@ type DestinationUsage = {
     addresses: { email: string; verified: boolean }[];
 };
 type Stock = { market: Market; ticker: string; name: string };
+type SubscriberSummary = {
+    stocks: number;
+    subscribers: { recipient: string; preference: string; verified: boolean | null; matched: number }[];
+};
+
+function preferenceLabel(preference: string) {
+    const [markets, criteria] = preference.split(":");
+    return [...mailingMarkets.filter(({ id }) => markets.includes(id)).map(({ label }) => label),
+        ...mailingCriteria.filter((_, index) => criteria[index] === "1")].join(" · ");
+}
 
 function subscriberFilter(preference: string | null) {
-    if (!preference) return "구독 정보가 없어 전체 발송 종목으로";
-    const [markets, criteria] = preference.split(":");
-    const labels = [...mailingMarkets.filter(({ id }) => markets.includes(id)).map(({ label }) => label),
-        ...mailingCriteria.filter((_, index) => criteria[index] === "1")];
-    return `회원 조건(${labels.join(" · ")})으로`;
+    return preference ? `회원 조건(${preferenceLabel(preference)})으로` : "구독 정보가 없어 전체 발송 종목으로";
 }
 
 export default function MailingStocks() {
@@ -45,6 +51,8 @@ export default function MailingStocks() {
     const [testEmail, setTestEmail] = useState("");
     const subscriberTestId = useRef<string | null>(null);
     const [formatMessage, setFormatMessage] = useState("");
+    const [subscriberSummary, setSubscriberSummary] = useState<SubscriberSummary | null>(null);
+    const [subscriberError, setSubscriberError] = useState("");
 
     useEffect(() => {
         let current = true;
@@ -68,6 +76,19 @@ export default function MailingStocks() {
         }).catch(() => { if (current) setDirectoryError(true); });
         return () => { current = false; };
     }, [refresh]);
+
+    // 발송 종목이 바뀌면 회원별로 맞는 종목 수도 다시 센다.
+    useEffect(() => {
+        if (!stocks) return;
+        let current = true;
+        setSubscriberError("");
+        void apiRequest("/billing/mailing/stocks?subscribers=1").then(result => {
+            if (!current) return;
+            if (result.success) setSubscriberSummary(result.data);
+            else setSubscriberError(result.error);
+        });
+        return () => { current = false; };
+    }, [stocks]);
 
     const marketStocks = useMemo(() => market === "KR" ? directory?.krStocks ?? [] : directory?.usStocks ?? [], [directory, market]);
     const symbols = useMemo(() => [...new Set(marketStocks.map(stock => stock.symbol))], [marketStocks]);
@@ -192,6 +213,31 @@ export default function MailingStocks() {
                 ) : stocks
                     ? <p className="text-sm text-neutral-600 dark:text-neutral-300">등록된 발송 종목이 없습니다.</p>
                     : !error && <p role="status" className="text-sm">발송 종목을 불러오는 중입니다.</p>}
+            </section>
+            <section aria-labelledby="mailing-subscribers" className="space-y-2 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+                <h2 id="mailing-subscribers" className="text-lg font-semibold">구독 회원</h2>
+                {subscriberSummary && <>
+                    <p className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
+                        구독 {subscriberSummary.subscribers.length}명 · 발송 종목 {subscriberSummary.stocks}개 · 종목 수는 각 회원의 시장·투자 조건에 맞는 발송 종목입니다.
+                    </p>
+                    {subscriberSummary.subscribers.length ? (
+                        <ul className="max-h-96 divide-y divide-neutral-200 overflow-y-auto dark:divide-border-subtle-dark">
+                            {subscriberSummary.subscribers.map(({ recipient, preference, verified, matched }) => (
+                                <li key={recipient} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                                    <div className="min-w-0 flex-1 basis-52">
+                                        <div className="break-all">{recipient}</div>
+                                        <div className="text-neutral-600 dark:text-neutral-300">
+                                            {preferenceLabel(preference)}{verified === false && " · Cloudflare 미인증으로 발송 제외"}
+                                        </div>
+                                    </div>
+                                    <div className="font-semibold tabular-nums">{matched}종목</div>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : <p className="text-sm">구독 중인 회원이 없습니다.</p>}
+                </>}
+                {subscriberError && <p role="alert" className="text-sm">{subscriberError}</p>}
+                {!subscriberSummary && !subscriberError && <p role="status" className="text-sm">구독 회원을 불러오는 중입니다.</p>}
             </section>
             <section aria-labelledby="mailing-format" className="space-y-3 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-format" className="text-lg font-semibold">메일 포맷</h2>
