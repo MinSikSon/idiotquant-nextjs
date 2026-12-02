@@ -57,12 +57,12 @@ type NavItem = {
 // 홈 온보딩 순서에 맞춰 발굴 다음에 분석을 표시한다.
 const MAIN_NAV: NavItem[] = [
   { label: "메일링", message: "mailing", href: "/", icon: Mail, exact: true },
-  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇" },
-  { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine },
+  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
+  { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
 ];
 
 const RESEARCH_NAV: NavItem[] = [
-  { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows },
+  { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows, adminOnly: true },
   { label: "내 관심종목", message: "watchlist", href: "/screener?filter=liked", icon: Heart, authOnly: true },
 ];
 
@@ -258,8 +258,9 @@ export function NavbarWithSimpleLinks() {
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
-  const mainNav = MAIN_NAV.map(item => ({ ...item, label: labelFor(item) }));
-  const canShow = (item: NavItem) => !item.authOnly || status === "authenticated";
+  // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다.
+  const canShow = (item: NavItem) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
+  const mainNav = MAIN_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const researchNav = RESEARCH_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const otherServicesNav = status === "authenticated" && isAdmin ? OTHER_SERVICES_NAV.map(item => ({ ...item, label: labelFor(item) })) : [];
   const moreNav = [...researchNav, ...otherServicesNav];
@@ -388,7 +389,7 @@ export function NavbarWithSimpleLinks() {
           <p role="status" className="px-2.5 py-3 text-[var(--service-muted)]">{t("checkingAccount")}</p>}
       </div>}
       <nav aria-label={t("allServices")}>
-        {groups.filter(group => group.items.length).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
+        {groups.filter(group => group.items.length || group.items === researchNav).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
           <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{group.label}</p>
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
@@ -454,7 +455,7 @@ export function NavbarWithSimpleLinks() {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-          {MAIN_NAV.filter(item => !item.adminOnly || isAdmin).map(item => {
+          {MAIN_NAV.filter(canShow).map(item => {
             const isActive = active(pathname, item.href, item.exact);
             return (
               <Fragment key={item.href}>

@@ -90,7 +90,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
 }
 
 test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
-  for (const pathname of ['/screener', '/analyze']) {
+  for (const pathname of ['/', '/screener', '/analyze']) {
     const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
     const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, false).render();
     assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
@@ -104,17 +104,19 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
     assert.equal(Boolean(analysisButton), pathname === '/analyze');
     for (const menu of desktopMenus) {
       const links = menu.props.children[0].props.children[1];
-      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/', '/screener']);
-      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링', '종목 발굴']);
-      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/screener' ? pathname : undefined);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/']);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링']);
+      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/' ? pathname : undefined);
     }
   }
 });
 
-test('운영 결제가 꺼져 있어도 비로그인 메뉴에는 잠금을 표시한다', () => {
+test('비로그인 메뉴에서 리서치 항목이 없어도 종목 검색은 남긴다', () => {
   const { serviceMenus } = header(0, '/').render();
   for (const menu of serviceMenus) {
-    assert.equal(menu.props.children[0].props.children[1][1].props.children[2]?.props['aria-label'], '유료 구독 필요');
+    const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
+    assert.equal(research.props.children[1].length, 0);
+    assert.equal(research.props.children[2].props.inMenu, true);
   }
 });
 
@@ -124,17 +126,14 @@ test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라�
     const { serviceMenus } = app.render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
     for (const menu of serviceMenus) {
-      assert.equal(menu.props.children[0].props.children[1][1].props.children[2]?.props['aria-label'], locked);
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-      const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
-      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
       const watchlist = research.props.children[1].find((link: any) => link.props.href === '/screener?filter=liked');
       assert.equal(watchlist.props.children[2]?.props['aria-label'], locked);
     }
   }
 });
 
-test('데스크톱과 모바일 사용자 메뉴에서 기타 서비스는 관리자에게만 표시한다', () => {
+test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·내 계정만 남고 나머지는 관리자에게만 표시한다', () => {
   const sessions = [
     { role: undefined, viewAsUser: false },
     { role: 'user', viewAsUser: false },
@@ -147,9 +146,11 @@ test('데스크톱과 모바일 사용자 메뉴에서 기타 서비스는 관�
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);
       const linksIn = (item: any) => Array.from(item.props.children[1], (link: any) => link.props.href);
-      assert.deepEqual(linksIn(section('종목 리서치')), role ? ['/compare', '/screener?filter=liked'] : ['/compare']);
+      const admin = role === 'admin' && !viewAsUser;
+      assert.deepEqual(linksIn(section('주요 서비스')), admin ? ['/', '/screener'] : ['/']);
+      assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/screener?filter=liked'] : role ? ['/screener?filter=liked'] : []);
       const otherServices = section('기타 서비스');
-      if (role === 'admin' && !viewAsUser) {
+      if (admin) {
         assert.deepEqual(linksIn(otherServices), ['/calculator', '/etfs', '/ledger', '/games']);
       } else {
         assert.equal(otherServices, undefined);
