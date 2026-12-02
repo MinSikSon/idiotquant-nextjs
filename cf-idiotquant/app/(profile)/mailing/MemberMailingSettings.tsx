@@ -54,7 +54,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             setError(result.error);
             return;
         }
-        const subscribed = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
         const next: Settings = result.data;
         setSettings(next);
         setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
@@ -65,7 +64,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         if (body.action === "subscribe") {
             setNotice(next.pendingRecipient
                 ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
-                : `${subscribed ? "수신 설정을 저장했습니다." : "무료 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
+                : `${subscribedNow ? "수신 설정을 저장했습니다." : "무료 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
         }
         if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
         if (body.action === "check-verification") {
@@ -78,6 +77,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         event.preventDefault();
         void update({ action: "subscribe", email: email.trim(), preference });
     }
+
+    const subscribedNow = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
+    const unchanged = subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
+        && preference === (settings?.preference ?? "KR,US:0000");
 
     return (
         <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
@@ -168,9 +171,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             ))}
                         </fieldset>
                         <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={busy || !markets}
+                            <button type="submit" disabled={busy || !markets || unchanged}
                                 className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                                {settings.recipient && !settings.recipientNeedsVerification ? "수신 설정 저장" : "무료 수신 신청"}
+                                {subscribedNow ? "수신 설정 저장" : "무료 수신 신청"}
                             </button>
                             {settings.accountEmail && email !== settings.accountEmail && (
                                 <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
