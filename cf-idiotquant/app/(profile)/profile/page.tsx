@@ -224,14 +224,14 @@ export default function ProfilePage() {
                         </dl>
                     </div>
                     <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:flex-wrap">
-                        {!isNewUser && (
+                        {isAdmin && !isNewUser && (
                             <Link href="/screener" className={PAGE_PRIMARY_ACTION_CLS}>
                                 종목 발굴 <ChevronRight size={16} aria-hidden="true" />
                             </Link>
                         )}
                         <button
                             type="button"
-                            className={cn(PAGE_ACTION_CLS, isNewUser && "col-span-2")}
+                            className={cn(PAGE_ACTION_CLS, (isNewUser || !isAdmin) && "col-span-2")}
                             onClick={() => {
                                 setSection("settings");
                                 settingsTab.current?.focus();
@@ -256,7 +256,7 @@ export default function ProfilePage() {
                         ))}
                     </Tabs.List>
                     <Tabs.Content value="watchlist" className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-                {isNewUser && (
+                {isAdmin && isNewUser && (
                     <div className="overflow-hidden">
                         <div className="px-5 flex min-h-11 items-center justify-between gap-3">
                             <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">진행 상황</span>
@@ -307,6 +307,10 @@ export default function ProfilePage() {
                             </Link>
                         </div>
                     </div>
+                )}
+
+                {!isAdmin && isNewUser && (
+                    <p className="px-5 py-6 text-center text-sm text-neutral-600 dark:text-neutral-300">아직 관심 종목이 없습니다. 종목 검색에서 마음에 드는 종목을 담아 보세요.</p>
                 )}
 
                 {!isNewUser && (

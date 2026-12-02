@@ -2,36 +2,10 @@
   --login-line: var(--service-line);
   --login-muted: var(--service-muted);
   --login-paper: var(--service-panel);
-  --login-tint: var(--service-soft);
   color: var(--service-ink);
   padding: 32px 24px;
 }
-.content { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; align-items: start; max-width: 900px; margin: 0 auto; padding: 24px 0; }
-.research { min-width: 0; }
-.steps { display: flex; border-bottom: 1px solid var(--login-line); }
-.steps button { display: flex; flex: 1; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 48px; padding: 8px 4px; border-bottom: 2px solid transparent; font-size: 14px; color: var(--login-muted); }
-.steps button[aria-pressed="true"] { border-color: rgb(var(--brand-ink)); color: rgb(var(--brand-ink)); font-weight: 650; }
-.notebook { margin-top: 16px; border: 1px solid var(--login-line); border-radius: 8px; background: var(--login-paper); overflow: hidden; }
-.noteHeader { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--login-line); font-size: 12px; font-weight: 600; }
-.sample { color: var(--login-muted); font-weight: 400; }
-.demo { min-height: 174px; padding: 20px; }
-.filterLabel { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--login-muted); }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.filters span { padding: 5px 8px; border-radius: 4px; background: var(--login-tint); font-size: 12px; }
-.company { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-.companyIcon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--login-line); border-radius: 8px; font-size: 22px; color: rgb(var(--brand-ink)); }
-.company > div { flex: 1; min-width: 0; }
-.company strong { display: block; font-size: 16px; font-weight: 600; }
-.company div span { display: block; margin-top: 3px; font-size: 12px; color: var(--login-muted); }
-.company > svg { color: rgb(var(--brand-ink)); }
-.comparison > div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; padding: 9px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
-.comparison > div:first-child { font-size: 12px; border-bottom: 1px solid var(--login-line); padding-top: 0; }
-.comparison strong, .comparison b { font-weight: 600; text-align: right; }
-.comparison span { color: var(--login-muted); }
-.save { display: grid; place-items: center; flex-shrink: 0; width: 44px; min-height: 44px; border-radius: 4px; color: rgb(var(--brand-ink)); }
-.save:hover { background: var(--login-tint); }
-.savedNote:empty { display: none; }
-.savedNote { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 12px; color: var(--login-muted); }
+.content { max-width: 400px; margin: 0 auto; padding: 24px 0; }
 .login { border: 1px solid var(--login-line); border-radius: 8px; background: var(--login-paper); }
 .loginBody { padding: 32px 28px 24px; }
 .loginBody h1 { font-size: 24px; line-height: 1.35; }
@@ -40,21 +14,15 @@
 .accountNote { text-align: center; margin-top: 12px; font-size: 12px; color: var(--login-muted); }
 .terms { margin-top: 24px; font-size: 12px; line-height: 1.8; color: var(--login-muted); }
 .terms a { text-decoration: underline; text-underline-offset: 3px; }
-.ticketBottom { display: flex; flex-direction: column; gap: 4px; padding: 16px 28px; border-top: 1px dashed var(--login-line); background: var(--login-tint); border-radius: 0 0 8px 8px; }
-.ticketBottom a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: rgb(var(--brand-ink)); }
 .page :is(a, button):focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: 4px; }
 @media (max-width: 850px) {
-  .content { gap: 28px; grid-template-columns: 330px minmax(0, 1fr); }
   .loginBody { padding-left: 24px; padding-right: 24px; }
 }
 @media (max-width: 700px) {
   .page { padding: 16px 20px 28px; }
-  .content { display: flex; flex-direction: column; align-items: stretch; gap: 28px; max-width: 440px; padding: 8px 0; }
+  .content { max-width: 440px; padding: 8px 0; }
   .loginBody { padding: 24px 20px 20px; }
   .loginBody h1 { font-size: 22px; }
   .auth { margin-top: 20px; }
   .terms { margin-top: 16px; }
-  .ticketBottom { padding: 12px 20px; }
-  .demo { padding: 16px; }
-  .noteHeader { padding-left: 16px; padding-right: 16px; }
 }
