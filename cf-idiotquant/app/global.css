@@ -848,37 +848,47 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 .navigation-service-menu > .navigation-menu-group:not(:first-child),
 .navigation-service-menu > .navigation-menu-group + nav { border-top: 1px solid var(--service-line); }
 
+/* 메뉴의 모든 행은 같은 입체 버튼이다. 아래 테두리가 두께가 되고, 올리면 떠오르고 누르면 가라앉는다. */
 .navigation-menu-link {
-  border-radius: 7px;
-  transition: background-color 120ms ease-out;
+  --menu-edge: rgb(var(--service-muted-rgb) / 55%);
+  --menu-depth: 3px;
+  border: 1px solid var(--menu-edge);
+  border-radius: 8px;
+  background: var(--service-panel);
+  font-weight: 600;
+  box-shadow: 0 var(--menu-depth) 0 var(--menu-edge);
+  translate: 0 calc(3px - var(--menu-depth));
+  transition: translate 100ms ease-out, box-shadow 100ms ease-out, background-color 120ms ease-out;
 }
+.navigation-menu-link + .navigation-menu-link { margin-top: 8px; }
+.navigation-menu-group > .navigation-menu-link:last-child { margin-bottom: 3px; }
 
-.navigation-menu-link:hover { background: var(--service-soft); }
+@media (hover: hover) {
+  .navigation-menu-link:hover { --menu-depth: 4px; }
+}
+.navigation-menu-link:active { --menu-depth: 0px; }
 .navigation-menu-link[aria-current="page"] {
-  background: var(--service-accent);
-  color: var(--service-accent-ink);
+  --menu-edge: var(--service-action-ink);
+  background: var(--service-action);
+  color: var(--service-action-ink);
   font-weight: 600;
 }
 
 .navigation-menu-link:focus-visible {
   outline: 2px solid var(--service-accent-ink);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .navigation-menu-icon {
-  background: var(--service-accent);
-  color: var(--service-accent-ink);
+  background: var(--service-soft);
+  color: var(--service-ink);
+}
+.navigation-menu-link[aria-current="page"] .navigation-menu-icon {
+  background: rgb(0 0 0 / 10%);
+  color: inherit;
 }
 
-.navigation-menu-group:nth-child(2) .navigation-menu-icon {
-  background: light-dark(#f6ebdc, #453425);
-  color: light-dark(#79531e, #f1c68d);
-}
-
-.navigation-menu-group:nth-child(3) .navigation-menu-icon {
-  background: light-dark(#e7edf7, #30394f);
-  color: light-dark(#385480, #b4c9f0);
-}
+.navigation-menu-tools:has(> div:empty) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .navigation-menu-link { transition: none; }

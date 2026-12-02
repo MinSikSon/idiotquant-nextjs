@@ -128,7 +128,9 @@ export function StockSearchTrigger({ inMenu = false, buttonLabel }: { inMenu?: b
       : `service-button navigation-action navigation-stock-search relative${buttonLabel ? " !w-auto px-2" : ""}`}>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
-    {locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
+    {inMenu
+      ? <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">{locked ? <LockKeyhole size={17} strokeWidth={1.8} aria-hidden="true" /> : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</span>
+      : locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
     {(inMenu || buttonLabel) && <span>{text}</span>}
   </button>;
 }
