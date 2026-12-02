@@ -117,7 +117,7 @@ export default function AdminPage() {
           className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
         >
           <Mail size={14} aria-hidden="true" />
-          발송 종목 관리
+          회원 메일 관리
           <ArrowRight size={11} aria-hidden="true" />
         </Link>
       </div>
