@@ -29,11 +29,11 @@
     --button-depth: var(--button-rest-depth);
     --button-rest-inset: 0px;
     --button-inset: var(--button-rest-inset);
-    --button-edge: rgb(var(--service-muted-rgb) / 38%);
+    --button-edge: var(--service-edge);
     --button-face: transparent;
     --button-rest-pressed: transparent;
     --button-pressed: var(--button-rest-pressed);
-    box-shadow: inset 0 0 0 1px var(--button-face),
+    box-shadow: inset 0 0 0 1.5px var(--button-face),
                 inset 0 -2px 0 var(--button-pressed),
                 inset 0 var(--button-inset) var(--button-inset) var(--button-edge),
                 0 var(--button-depth) 0 var(--button-edge);
@@ -43,9 +43,15 @@
   :where(button:not([role], [aria-pressed], [aria-expanded], [aria-haspopup], .service-button-quiet,
                     th *, [data-navigation-header] *, .navigation-mobile-menu *, .navigation-popover *, #game-canvas *),
          input:is([type="button"], [type="submit"], [type="reset"]), .service-button) {
-    --button-rest-depth: 2px;
-    --button-face: var(--button-edge);
+    --button-rest-depth: 3px;
+    --button-face: var(--service-edge-border);
     border-radius: var(--radius-control);
+  }
+
+  /* 주황 버튼은 어두운 화면에서도 주황 두께로 같은 버튼임을 보인다. */
+  .bg-brand {
+    --button-edge: var(--service-action-edge);
+    --button-face: var(--service-action-edge);
   }
 
   .service-button {
@@ -114,30 +120,35 @@
 
 /* ── Layout tokens ── */
 :root {
-  --service-canvas-rgb: 246 243 237;
+  --service-canvas-rgb: 238 239 233;
   --service-canvas: rgb(var(--service-canvas-rgb));
-  --service-panel-rgb: 253 251 247;
+  --service-panel-rgb: 253 253 248;
   --service-panel: rgb(var(--service-panel-rgb));
-  --service-ink-rgb: 36 35 31;
+  --service-ink-rgb: 21 21 21;
   --service-ink: rgb(var(--service-ink-rgb));
-  --service-muted-rgb: 94 91 82;
+  --service-muted-rgb: 77 79 70;
   --service-muted: rgb(var(--service-muted-rgb));
-  --service-line-rgb: 217 211 200;
+  --service-line-rgb: 191 193 183;
   --service-line: rgb(var(--service-line-rgb));
-  --service-soft-rgb: 237 233 225;
+  --service-soft-rgb: 229 231 224;
   --service-soft: rgb(var(--service-soft-rgb));
-  --service-hover-rgb: 240 236 228;
-  --service-elevated-rgb: 226 220 209;
-  --service-action-rgb: 242 196 94;
+  --service-hover-rgb: 229 231 224;
+  --service-elevated-rgb: 214 216 208;
+  --service-action-rgb: 247 165 1;
   --service-action: rgb(var(--service-action-rgb));
-  --service-action-hover-rgb: 231 181 73;
+  --service-action-hover-rgb: 235 150 0;
   --service-action-hover: rgb(var(--service-action-hover-rgb));
-  --service-action-ink-rgb: 38 33 23;
+  --service-action-ink-rgb: 21 21 21;
   --service-action-ink: rgb(var(--service-action-ink-rgb));
-  --service-accent-rgb: 229 236 231;
+  --service-accent-rgb: 255 236 214;
   --service-accent: rgb(var(--service-accent-rgb));
-  --service-accent-ink-rgb: 38 79 70;
+  --service-accent-ink-rgb: 184 60 0;
   --service-accent-ink: rgb(var(--service-accent-ink-rgb));
+  /* 입체 버튼·카드의 테두리와 아래 두께. 주황 버튼은 따로 둔다. */
+  --service-edge: rgb(21 21 21);
+  --service-edge-border: rgb(21 21 21);
+  --service-action-edge: rgb(21 21 21);
+  --service-card-border: rgb(21 21 21 / 45%);
   --font-sans: "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-sans);
   --font-serif-latin: var(--font-sans);
@@ -147,8 +158,8 @@
   --mobile-bottom-inset: env(safe-area-inset-bottom, 0px);
   --navigation-h: var(--topbar-h);
   --service-error: #b42318;
-  --brand-ink: 22 94 84;
-  --brand-ink-hover: 16 73 65;
+  --brand-ink: 184 60 0;
+  --brand-ink-hover: 150 48 0;
   --radius-control: 4px;
   --radius-input: 4px;
   --radius-panel: 8px;
@@ -156,19 +167,25 @@
 
 html.dark:not(:has([data-newsletter-light])) {
   color-scheme: dark;
-  --service-canvas-rgb: 32 32 29;
-  --service-panel-rgb: 41 41 37;
-  --service-ink-rgb: 243 238 228;
-  --service-muted-rgb: 196 189 177;
-  --service-line-rgb: 81 78 68;
-  --service-soft-rgb: 48 47 42;
-  --service-hover-rgb: 52 51 45;
-  --service-elevated-rgb: 67 65 57;
-  --service-accent-rgb: 52 66 59;
-  --service-accent-ink-rgb: 197 231 217;
+  --service-canvas-rgb: 29 31 39;
+  --service-panel-rgb: 37 39 48;
+  --service-ink-rgb: 238 239 233;
+  --service-muted-rgb: 170 172 180;
+  --service-line-rgb: 74 76 86;
+  --service-soft-rgb: 45 47 57;
+  --service-hover-rgb: 45 47 57;
+  --service-elevated-rgb: 58 60 70;
+  --service-accent-rgb: 74 46 20;
+  --service-accent-ink-rgb: 255 176 100;
   --service-error: #fca5a5;
-  --brand-ink: 160 215 197;
-  --brand-ink-hover: 183 232 215;
+  --brand-ink: 255 136 64;
+  --brand-ink-hover: 255 160 100;
+  /* 어두운 배경에서는 검은 두께가 묻힌다. 테두리는 밝게, 두께는 배경보다 밝은 회색·진한 주황으로 둔다. */
+  --service-edge: rgb(98 101 114);
+  --service-edge-border: rgb(238 239 233 / 60%);
+  --service-action-edge: rgb(176 98 0);
+  --service-card-border: rgb(238 239 233 / 35%);
+  --service-card-edge: rgb(64 67 79);
 }
 
 /* 게임은 서비스 카드·입력 규칙과 별도의 기기 UI를 사용한다. */
@@ -712,8 +729,8 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 
 .navigation-main { height: var(--topbar-h); min-height: var(--topbar-h); overflow-anchor: none; }
 .navigation-action {
-  --button-rest-depth: 2px;
-  --button-edge: var(--service-action-ink);
+  --button-rest-depth: 3px;
+  --button-edge: var(--service-action-edge);
   --button-face: var(--button-edge);
   display: inline-flex;
   width: 44px;
@@ -850,9 +867,10 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 
 /* 메뉴의 모든 행은 같은 입체 버튼이다. 아래 테두리가 두께가 되고, 올리면 떠오르고 누르면 가라앉는다. */
 .navigation-menu-link {
-  --menu-edge: rgb(var(--service-muted-rgb) / 55%);
+  --menu-edge: var(--service-edge);
+  --menu-border: var(--service-edge-border);
   --menu-depth: 3px;
-  border: 1px solid var(--menu-edge);
+  border: 1.5px solid var(--menu-border);
   border-radius: 8px;
   background: var(--service-panel);
   font-weight: 600;
@@ -868,7 +886,8 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 }
 .navigation-menu-link:active { --menu-depth: 0px; }
 .navigation-menu-link[aria-current="page"] {
-  --menu-edge: var(--service-action-ink);
+  --menu-edge: var(--service-action-edge);
+  --menu-border: var(--service-action-edge);
   background: var(--service-action);
   color: var(--service-action-ink);
   font-weight: 600;
@@ -1059,4 +1078,14 @@ html:has(.stock-search-modal:modal) { overflow: hidden; }
 }
 @media (max-width: 639px) {
   .service-container { padding-inline: 1rem; }
+}
+
+/* 카드는 진한 테두리로 구분한다. 어두운 화면에서는 가장 바깥 카드에만 얇은 두께를 더한다. */
+.bg-surface-card:is(.border, .border-y, .border-t, .border-b) { border-color: var(--service-card-border); }
+html.dark .bg-surface-card.border:not(.bg-surface-card *) { box-shadow: 0 3px 0 var(--service-card-edge); }
+/* 눌러서 여닫는 카드와 토글 묶음은 버튼과 같은 입체 테두리를 쓴다. */
+details.bg-surface-card.border,
+[role="group"].border:has(> button[aria-pressed]) {
+  border-color: var(--service-edge-border);
+  box-shadow: 0 3px 0 var(--service-edge);
 }
