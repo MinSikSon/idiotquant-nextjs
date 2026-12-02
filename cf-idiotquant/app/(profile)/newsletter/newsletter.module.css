@@ -8,7 +8,7 @@
     --newsletter-gold: var(--service-action);
     --newsletter-hint: var(--service-accent);
     --newsletter-teal: rgb(var(--brand-ink));
-    --newsletter-texture: url("/images/onboarding/newsletter-paper.webp");
+    --newsletter-texture: none;
     --newsletter-paper: var(--newsletter-bg) var(--newsletter-texture) repeat;
     --newsletter-gold-ink: var(--service-action-ink);
     --newsletter-chart: rgb(255 252 244 / 22%);

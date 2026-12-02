@@ -22,10 +22,9 @@ type ShareContent =
   | { kind: "link"; url?: string }
   | { kind: "image"; capture?: Awaited<ReturnType<typeof captureScreen>>; preview?: string };
 
-export function PageShareTools({ share, children, inMenu = false }: {
+export function PageShareTools({ share, children }: {
   share?: ScreenShare;
   children?: ReactNode;
-  inMenu?: boolean;
 }) {
   const t = useTranslations("sharing");
   const hasMenu = Boolean(children);
@@ -120,13 +119,13 @@ export function PageShareTools({ share, children, inMenu = false }: {
   const menuItems = <>
     <div className="flex flex-col">
       <button type="button" onClick={() => void open("link")} className={MENU_ITEM} aria-haspopup="dialog"><Link2 size={17} aria-hidden="true" /> {t("shareLink")}</button>
-      <button type="button" onClick={() => void open("image")} className={cn(MENU_ITEM, !inMenu && "md:hidden")} aria-haspopup="dialog"><Camera size={17} aria-hidden="true" /> {t("captureScreen")}</button>
+      <button type="button" onClick={() => void open("image")} className={cn(MENU_ITEM, "md:hidden")} aria-haspopup="dialog"><Camera size={17} aria-hidden="true" /> {t("captureScreen")}</button>
     </div>
     {children}
   </>;
 
   return <>
-    {inMenu ? menuItems : <div data-share-controls className="flex shrink-0 items-center">
+    <div data-share-controls className="flex shrink-0 items-center">
       <button type="button" onClick={() => void open("image")} className={TOOL + " service-button hidden justify-center md:inline-flex"} aria-haspopup="dialog">
         <Camera size={17} aria-hidden="true" /> {t("capture")}
       </button>
@@ -141,7 +140,7 @@ export function PageShareTools({ share, children, inMenu = false }: {
       }>
         {menuItems}
       </NavigationPopover>
-    </div>}
+    </div>
     <dialog ref={dialog} onClose={close} aria-label={title} data-screen-share data-html2canvas-ignore
       className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_32px)] max-w-lg overflow-auto rounded-lg border border-neutral-200 bg-surface-canvas p-4 text-neutral-900 backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-canvas dark:text-neutral-100">
       <div className="flex items-center justify-between gap-3">

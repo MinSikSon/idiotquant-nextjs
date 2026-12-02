@@ -7,20 +7,16 @@
   --line: #918473;
   --gold: var(--service-action);
   --gold-ink: var(--service-action-ink);
-  --gold-border: #795018;
-  --edge: #9c7d54;
-  --gold-edge: #a96a0d;
-  --texture: url("/images/onboarding/newsletter-paper.webp");
+  --gold-border: var(--service-action-edge);
+  --edge: var(--service-edge);
+  --gold-edge: var(--service-action-edge);
+  --texture: none;
   background: var(--canvas);
   color: var(--ink);
 }
 
 :global(.dark) .page {
   --line: #776653;
-  --gold-border: #a7814f;
-  --edge: #8b7761;
-  --gold-edge: #956a3b;
-  --texture: none;
 }
 
 .actions {

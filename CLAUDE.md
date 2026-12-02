@@ -10,6 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Read the UI rules before UI work.** Before creating or changing financial screen layouts, headers, buttons, spacing, or collapsible panels, read [반복 UI 수정 방지 규칙](cf-idiotquant/docs/ui-request-rules.md) and apply it alongside existing design guidelines. Preserve these rules during later UI changes; update the relevant rule when the user repeats a design correction. New explicit user requests take precedence.
 
+**Show an example image before coding.** 코드를 고치기 전에 결과물 예시 사진부터 보여주고 사용자의 확인을 받는다. 화면 변경은 실행 중인 앱에 스타일·요소를 임시로 주입하거나 버리는 HTML 목업을 만들어 캡처한다. 화면이 없는 작업은 바뀐 뒤의 출력·응답 예시를 보여준다. 예시는 저장소에 커밋하지 않고, 확인을 받은 뒤에 실제 코드를 고친다(2026-12-02 직접 요청).
+
 **Do not print diffs.** To save tokens, never output `git diff` contents in progress updates or final responses. Report only a file + line-count summary (`git diff --stat`) and reference relevant code as `path:line`. Show a full diff only when the user explicitly asks for it.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.

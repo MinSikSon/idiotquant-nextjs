@@ -57,12 +57,12 @@ type NavItem = {
 // 홈 온보딩 순서에 맞춰 발굴 다음에 분석을 표시한다.
 const MAIN_NAV: NavItem[] = [
   { label: "메일링", message: "mailing", href: "/", icon: Mail, exact: true },
-  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇" },
-  { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine },
+  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
+  { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
 ];
 
 const RESEARCH_NAV: NavItem[] = [
-  { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows },
+  { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows, adminOnly: true },
   { label: "내 관심종목", message: "watchlist", href: "/screener?filter=liked", icon: Heart, authOnly: true },
 ];
 
@@ -258,8 +258,9 @@ export function NavbarWithSimpleLinks() {
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
-  const mainNav = MAIN_NAV.map(item => ({ ...item, label: labelFor(item) }));
-  const canShow = (item: NavItem) => !item.authOnly || status === "authenticated";
+  // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다.
+  const canShow = (item: NavItem) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
+  const mainNav = MAIN_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const researchNav = RESEARCH_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const otherServicesNav = status === "authenticated" && isAdmin ? OTHER_SERVICES_NAV.map(item => ({ ...item, label: labelFor(item) })) : [];
   const moreNav = [...researchNav, ...otherServicesNav];
@@ -372,29 +373,29 @@ export function NavbarWithSimpleLinks() {
         <div className="[&>button]:size-11"><ThemeChanger compact /></div>
         <div className="min-w-0 flex-1"><LanguageSelect /></div>
       </div>
-      {(status !== "unauthenticated" || pathname !== "/login") && <div className="navigation-menu-group pb-1.5">
+      {(status !== "unauthenticated" || pathname !== "/login") && <div className="navigation-menu-group py-1.5">
         {status === "authenticated" ?
-          <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={cn(menuRow, "font-semibold")}>
-            <UserRound size={18} aria-hidden="true" className="shrink-0" />
+          <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={menuRow}>
+            <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><UserRound size={17} strokeWidth={1.8} aria-hidden="true" /></span>
             <span className="min-w-0 flex-1 break-words">
               {session?.user?.name || t("account")}
               <ProBadge session={session} />
               {session?.user?.name && <span className="ml-2 text-xs font-medium text-[var(--service-muted)]">{t("account")}</span>}
             </span>
           </Link> : status === "unauthenticated" ?
-          <Link href="/login" className={cn(menuRow, "font-semibold")}>
-            <LogIn size={18} aria-hidden="true" className="shrink-0" />{t("signIn")}
+          <Link href="/login" className={menuRow}>
+            <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogIn size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signIn")}
           </Link> :
           <p role="status" className="px-2.5 py-3 text-[var(--service-muted)]">{t("checkingAccount")}</p>}
       </div>}
       <nav aria-label={t("allServices")}>
-        {groups.filter(group => group.items.length).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
+        {groups.filter(group => group.items.length || group.items === researchNav).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
           <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{group.label}</p>
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
             return <Link key={item.href} href={item.href}
               aria-current={isActive ? "page" : undefined}
-              className={cn(menuRow, compact && "font-semibold")}>
+              className={menuRow}>
               <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">
                 <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
               </span>
@@ -407,15 +408,13 @@ export function NavbarWithSimpleLinks() {
         </section>)}
       </nav>
       {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
-      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group py-1.5">
+      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
         <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
-        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined}>
-          {mobile === compact && !pageHeader?.active && <PageShareTools key={pathname} inMenu share={pathname.startsWith("/ledger/join/") ? { path: "/ledger" } : undefined} />}
-        </div>
+        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined} />
       </section>}
       {status === "authenticated" && <div className="navigation-menu-group pt-1.5">
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={cn(menuRow, "w-full text-left")}>
-          <LogOut size={18} aria-hidden="true" className="shrink-0" />{t("signOut")}
+          <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signOut")}
         </button>
       </div>}
     </div>;
@@ -454,7 +453,7 @@ export function NavbarWithSimpleLinks() {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-          {MAIN_NAV.filter(item => !item.adminOnly || isAdmin).map(item => {
+          {MAIN_NAV.filter(canShow).map(item => {
             const isActive = active(pathname, item.href, item.exact);
             return (
               <Fragment key={item.href}>
