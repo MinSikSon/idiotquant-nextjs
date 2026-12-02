@@ -3,7 +3,7 @@
 import { CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { apiRequest } from "@/lib/features/apiRequest";
 
@@ -20,6 +20,14 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [refresh, setRefresh] = useState(0);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const status = useRef<HTMLDivElement>(null);
+
+    // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
+    useEffect(() => {
+        if (!notice) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        status.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    }, [notice]);
 
     useEffect(() => {
         let current = true;
@@ -46,12 +54,18 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             setError(result.error);
             return;
         }
+        const subscribed = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
         const next: Settings = result.data;
         setSettings(next);
         setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
         if (body.action === "subscribe" && next.preference !== body.preference) {
             setError("메일 수신 조건을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
             return;
+        }
+        if (body.action === "subscribe") {
+            setNotice(next.pendingRecipient
+                ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
+                : `${subscribed ? "수신 설정을 저장했습니다." : "무료 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
         }
         if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
         if (body.action === "check-verification") {
@@ -79,7 +93,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             {settings && (
                 <section aria-labelledby="mailing-settings" className="space-y-4 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                     <h2 id="mailing-settings" className="text-lg font-semibold">수신 설정</h2>
-                    <div role="status" aria-atomic="true" className="space-y-2">
+                    <div ref={status} role="status" aria-atomic="true" className="space-y-2">
                         {settings.recipient && !settings.recipientNeedsVerification && (
                             <div className="flex items-start gap-3 rounded-md border border-emerald-700/30 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-950 dark:text-emerald-100">
                                 <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
