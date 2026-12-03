@@ -9,11 +9,12 @@ const won = (n: number) => new Intl.NumberFormat("ko-KR").format(Math.trunc(n ||
 
 // 등록된 자동매매 계정 목록 (admin 전용). 항목을 누르면 그 계정이 선택되어
 // 아래 계정 편집 패널·자동매매 토글이 해당 계정을 대상으로 동작한다.
-export default function TradingAccountList({ country, balanceKey, onSelect, refreshToken }: {
+export default function TradingAccountList({ country, balanceKey, onSelect, refreshToken, compactDesktop }: {
   country: "KR" | "US";
   balanceKey: string;
   onSelect: (userId: string) => void;
   refreshToken?: number;
+  compactDesktop?: boolean;
 }) {
   const [accounts, setAccounts] = useState<TradingAccountSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,7 +28,7 @@ export default function TradingAccountList({ country, balanceKey, onSelect, refr
   useEffect(() => { load(); }, [load, refreshToken]);
 
   return (
-    <div className="mb-2 md:mb-3 rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas p-2.5 md:p-4">
+    <div data-account-list className="mb-2 md:mb-3 rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas p-2.5 md:p-4">
       <div className="mb-2 md:mb-3 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 dark:text-neutral-400">
           <Users className="w-3.5 h-3.5" />
@@ -70,7 +71,8 @@ export default function TradingAccountList({ country, balanceKey, onSelect, refr
                     <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{acc.is_active ? "대상" : "제외"}
                   </span>
                   <span className="ml-auto text-xs text-neutral-400">
-                    {acc.account_number || "계좌번호 미등록"} · 월 {won(acc.monthly_budget_krw)}원
+                    {compactDesktop ? (acc.account_number ? `•••• ${acc.account_number.slice(-4)}` : "계좌번호 미등록")
+                      : `${acc.account_number || "계좌번호 미등록"} · 월 ${won(acc.monthly_budget_krw)}원`}
                   </span>
                 </button>
               </li>

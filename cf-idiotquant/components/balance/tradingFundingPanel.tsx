@@ -110,12 +110,12 @@ export default function TradingFundingPanel({ country, capital, cash, tradingAct
                 </div>
                 <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs"><span className="text-neutral-900 dark:text-neutral-100">● 매수 +{won(buyTotal)}</span><span className="text-rose-500 dark:text-rose-400">■ 매도 +{won(sellTotal)}</span><span className="text-neutral-500 dark:text-neutral-400">최대 {won(maxLabel)} / {unit}</span></div>
                 <svg viewBox="0 0 320 144" className="mt-3 h-36 w-full" preserveAspectRatio="none" role="img" aria-labelledby={chartId}>
-                    <title id={chartId}>{range === 60 ? "최근 1시간" : "최근 24시간"} 실제 자동 충전 {tickCount}회, 매수 {won(buyTotal)}, 매도 {won(sellTotal)}. 비어 있는 구간은 충전 기록이 없습니다.</title>
+                    <title id={chartId}>{`${range === 60 ? "최근 1시간" : "최근 24시간"} 실제 자동 충전 ${tickCount}회, 매수 ${won(buyTotal)}, 매도 ${won(sellTotal)}. 비어 있는 구간은 충전 기록이 없습니다.`}</title>
                     {[12, 72, 132].map(y => <line key={y} x1="0" x2="320" y1={y} y2={y} stroke="currentColor" className="text-neutral-100 dark:text-border-subtle-dark" />)}
                     {buckets.map((bucket, i) => {
                         const width = 320 / buckets.length;
                         const buyHeight = bucket.buy / max * 112, sellHeight = bucket.sell / max * 112;
-                        return <g key={bucket.at}><title>{time(bucket.at)} · 충전 {bucket.count}회 · 매수 {won(bucket.buy)} · 매도 {won(bucket.sell)}</title><rect x={i * width + 2} y={132 - buyHeight} width={width - 4} height={buyHeight} rx="1" fill="currentColor" className="text-neutral-900 dark:text-neutral-100" /><rect x={i * width + 2} y={132 - buyHeight - sellHeight} width={width - 4} height={sellHeight} rx="1" fill="currentColor" className="text-rose-400" /></g>;
+                        return <g key={bucket.at}><title>{`${time(bucket.at)} · 충전 ${bucket.count}회 · 매수 ${won(bucket.buy)} · 매도 ${won(bucket.sell)}`}</title><rect x={i * width + 2} y={132 - buyHeight} width={width - 4} height={buyHeight} rx="1" fill="currentColor" className="text-neutral-900 dark:text-neutral-100" /><rect x={i * width + 2} y={132 - buyHeight - sellHeight} width={width - 4} height={sellHeight} rx="1" fill="currentColor" className="text-rose-400" /></g>;
                     })}
                 </svg>
                 <div className="flex justify-between text-xs tabular-nums text-neutral-500 dark:text-neutral-400"><span>{observedAt ? time(buckets[0].at) : "—"}</span><span>{observedAt ? time(buckets[Math.floor(buckets.length / 2)].at) : "—"}</span><span>{observedAt ? time(observedAt) : "—"}</span></div>

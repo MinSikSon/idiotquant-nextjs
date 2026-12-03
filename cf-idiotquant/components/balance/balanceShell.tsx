@@ -31,7 +31,7 @@ export function BalanceShell({
   countryToggle, autoRefresh, onToggleAutoRefresh, isLoading, onRefresh, headerExtra, footerBadge,
   accountSelector, scrollLabel, orderNotice,
   navSections, mobileTab, onMobileTabChange,
-  sections,
+  sections, compactDesktop = false,
 }: {
   toasts: ToastItem[];
   onRemoveToast: (id: string) => void;
@@ -52,33 +52,45 @@ export function BalanceShell({
   mobileTab: string;
   onMobileTabChange: (id: string) => void;
   sections: BalanceSection[];
+  compactDesktop?: boolean;
 }) {
+  const tabs = <SectionNav sections={navSections} mobileTab={mobileTab} onMobileTabChange={onMobileTabChange} />;
+  const actions = <BalanceHeaderActions
+    autoRefresh={autoRefresh}
+    onToggleAutoRefresh={onToggleAutoRefresh}
+    isLoading={isLoading}
+    onRefresh={onRefresh}
+    extra={headerExtra}
+  />;
   return (
-    <div className={styles.page}>
+    <div className={cn(styles.page, compactDesktop && styles.desktop)}>
 
       <ToastContainer toasts={toasts} onRemove={onRemoveToast} />
 
-      <PageHeader
-        title={title}
-        description={breadcrumb}
-        meta={<>
-          {lastUpdated && <span className="inline-flex items-center gap-1"><Clock size={10} />{lastUpdated.toLocaleTimeString("ko-KR")} 기준</span>}
-          {footerBadge}
-        </>}
-        tabs={<SectionNav sections={navSections} mobileTab={mobileTab} onMobileTabChange={onMobileTabChange} />}
-        actions={<>
-          <BalanceHeaderActions
-            autoRefresh={autoRefresh}
-            onToggleAutoRefresh={onToggleAutoRefresh}
-            isLoading={isLoading}
-            onRefresh={onRefresh}
-            extra={headerExtra}
-          />
-        </>}
-      />
-      <div className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-6")}>
-
-        {(countryToggle || accountSelector) && <BalanceScrollControls label={scrollLabel}>
+      {compactDesktop ? (
+        <header className={cn(PAGE_WIDTH.data, styles.portfolioBar)}>
+          <h1 className="sr-only">포트폴리오</h1>
+          {tabs}
+          <div className={styles.portfolioControls}>
+            {countryToggle}
+            {accountSelector}
+            {actions}
+          </div>
+        </header>
+      ) : (
+        <PageHeader
+          title={title}
+          description={breadcrumb}
+          meta={<>
+            {lastUpdated && <span className="inline-flex items-center gap-1"><Clock size={10} />{lastUpdated.toLocaleTimeString("ko-KR")} 기준</span>}
+            {footerBadge}
+          </>}
+          tabs={tabs}
+          actions={actions}
+        />
+      )}
+      <div className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-6", compactDesktop && styles.content)} data-balance-tab={mobileTab}>
+        {!compactDesktop && (countryToggle || accountSelector) && <BalanceScrollControls label={scrollLabel}>
           {countryToggle}
           {accountSelector}
         </BalanceScrollControls>}
@@ -88,7 +100,7 @@ export function BalanceShell({
         {/* 섹션 본문 — 활성 탭에 속한 패널을 모두 표시한다.
             탭 id 와 패널 id 를 1:1 로 보면, 탭을 묶는 순간 짝 없는 패널이 조용히 사라진다. */}
         {sections.map(s => (
-          <div key={s.id} className={cn(mobileTab !== (s.tab ?? s.id) && "hidden")}>
+          <div key={s.id} data-balance-panel={s.id} className={cn(mobileTab !== (s.tab ?? s.id) && "hidden")}>
             {s.node}
           </div>
         ))}
