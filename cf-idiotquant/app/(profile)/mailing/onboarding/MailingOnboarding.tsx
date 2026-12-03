@@ -77,10 +77,18 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                                 운영팀이 고른 국내외 종목을 살펴보세요.<br />
                                 최근 3년 분기별 주가와 전략별 적정가를 알려드려요.
                             </p>
-                            <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                                예시 메일 보기
-                            </button>
-                            <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
+                            {signedIn ? (
+                                <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton} inline-flex items-center justify-center`}>
+                                    메일 수신 설정
+                                </Link>
+                            ) : (
+                                <>
+                                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
+                                        예시 메일 보기
+                                    </button>
+                                    <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
+                                </>
+                            )}
                         </div>
                         {home && marketIndicators}
                     </div>
@@ -212,7 +220,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                             {email ? <p className={`${styles.field} break-all rounded-lg p-3 font-medium`}>{email}</p>
                                 : <p className="break-keep">계정에 연결된 이메일이 없습니다. 이메일 주소 등록과 인증은 수신 설정에서 할 수 있습니다.</p>}
                         </div>
-                    ) : <div className={styles.providers}><AuthButton callbackUrl="/mailing/onboarding" /></div>)}
+                    ) : <div className={styles.providers}><AuthButton callbackUrl="/mailing" /></div>)}
 
                     {step === 2 && (
                         <div className="space-y-4 lg:space-y-6">

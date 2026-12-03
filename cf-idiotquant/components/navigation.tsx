@@ -88,6 +88,7 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "label" | "exact" | "message">[
   { href: "/screener", label: "종목 발굴", message: "discoverStocks" },
   { href: "/analyze", label: "종목 분석", message: "analyzeStocks" },
   ...MAIN_NAV,
+  { href: "/mailing", label: "메일링", message: "mailing", exact: true },
   ...RESEARCH_NAV,
   ...OTHER_SERVICES_NAV,
   ...PORTFOLIO_NAV,
@@ -261,7 +262,11 @@ export function NavbarWithSimpleLinks() {
   const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
   // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다.
   const canShow = (item: NavItem) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
-  const mainNav = MAIN_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
+  const mainNav = MAIN_NAV.filter(canShow).map(item => ({
+    ...item,
+    href: item.href === "/" && status === "authenticated" ? "/mailing" : item.href,
+    label: labelFor(item),
+  }));
   const researchNav = RESEARCH_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const otherServicesNav = status === "authenticated" && isAdmin ? OTHER_SERVICES_NAV.map(item => ({ ...item, label: labelFor(item) })) : [];
   const moreNav = [...researchNav, ...otherServicesNav];
@@ -454,7 +459,7 @@ export function NavbarWithSimpleLinks() {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-          {MAIN_NAV.filter(canShow).map(item => {
+          {mainNav.map(item => {
             const isActive = active(pathname, item.href, item.exact);
             return (
               <Fragment key={item.href}>
