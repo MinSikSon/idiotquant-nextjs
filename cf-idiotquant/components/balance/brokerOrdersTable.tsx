@@ -7,13 +7,21 @@ import { EmptyRow, TableHeader } from "./shared";
 import styles from "./balanceTheme.module.css";
 
 type OrderView = "ccnl" | "nccs";
+type OrderSide = "buy" | "sell";
+
+export function brokerOrderSide(code: unknown, name?: string): OrderSide | undefined {
+  if (code === "02") return "buy";
+  if (code === "01") return "sell";
+  if (name?.includes("매수")) return "buy";
+  if (name?.includes("매도")) return "sell";
+}
 
 export type BrokerOrder = {
   id?: string;
   code?: string;
   name?: string;
-  buy: boolean;
-  side: string;
+  side?: OrderSide;
+  sideLabel?: string;
   time: string;
   orderPrice: string;
   orderQuantity?: string;
@@ -42,7 +50,7 @@ export default function BrokerOrdersTable({ orders, view, onChange, filledCount,
   const query = search.trim().toLowerCase();
   const filtered = orders.filter(order => (
     `${order.name ?? ""} ${order.code ?? ""}`.toLowerCase().includes(query) &&
-    (!side || order.buy === (side === "buy"))
+    (!side || order.side === side)
   ));
   const align = "text-right";
   const headers = [
@@ -85,7 +93,7 @@ export default function BrokerOrdersTable({ orders, view, onChange, filledCount,
               <tr key={`${order.id}-${index}`}>
                 <td className="whitespace-nowrap">{order.time}</td>
                 <th scope="row" className="font-semibold">{order.name || order.code || "—"} {order.name && order.code && <span className="text-xs font-normal text-neutral-400">{order.code}</span>} {order.market && <span className="text-xs font-normal text-neutral-400">{order.market}</span>}</th>
-                <td><span className={cn("rounded px-1.5 py-0.5 text-xs font-semibold", order.buy ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300")}>{order.side}</span></td>
+                <td><span className={cn("rounded px-1.5 py-0.5 text-xs font-semibold", order.side === "buy" && "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300", order.side === "sell" && "bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300")}>{order.sideLabel || (order.side === "buy" ? "매수" : order.side === "sell" ? "매도" : "미확인")}</span></td>
                 <td className={align}>{order.orderPrice}</td>
                 <td className={align}>{order.orderQuantity ?? "—"}</td>
                 <td className={cn(align, "font-semibold")}>{order.fillPrice}</td>

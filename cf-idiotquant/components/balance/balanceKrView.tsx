@@ -10,7 +10,7 @@ import {
   User, ClipboardList, Power, Bot, KeyRound,
   ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Landmark,
 } from "lucide-react";
-import BrokerOrdersTable from "@/components/balance/brokerOrdersTable";
+import BrokerOrdersTable, { brokerOrderSide } from "@/components/balance/brokerOrdersTable";
 import TradingAccountManager from "@/components/balance/tradingAccountManager";
 import { useSession } from "next-auth/react";
 import { useBalanceAccount } from "@/components/balance/useBalanceAccount";
@@ -783,11 +783,11 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
                   setMobileTab("section-stocks");
                 } : undefined}
                 orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
-                  const buy = item.ord_dvsn_name?.includes("매수") || ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
+                  const sideCode = "sll_buy_dvsn_cd" in item ? item.sll_buy_dvsn_cd : undefined;
                   const filled = Number(item.tot_ccld_qty ?? 0);
                   return {
-                    id: item.odno, code: item.pdno, name: item.prdt_name, buy,
-                    side: item.ord_dvsn_name || (buy ? "매수" : "매도"),
+                    id: item.odno, code: item.pdno, name: item.prdt_name,
+                    side: brokerOrderSide(sideCode, item.ord_dvsn_name), sideLabel: item.ord_dvsn_name,
                     time: viewerTab === "ccnl" ? formatTime(item.ccld_time) : filled > 0 ? "부분 체결" : "대기 중",
                     orderPrice: Number(item.ord_unpr) > 0 ? Number(item.ord_unpr).toLocaleString("ko-KR") : "—",
                     orderQuantity: item.ord_qty, fillQuantity: item.tot_ccld_qty,

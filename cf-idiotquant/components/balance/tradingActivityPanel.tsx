@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import { DetailHelp } from "./detailHelp";
 import { Activity, Clock, RefreshCw, Gauge, Layers, ArrowDownCircle, ArrowUpCircle, ChevronDown } from "lucide-react";
-import { executionAmount, numericValue, stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
+import { currentLogGroup, executionAmount, executionTotals, numericValue, stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
 import { cn } from "@/lib/utils";
 import { formatTradingTime } from "@/lib/features/capital/tradingTime";
 import { KrUsCapitalType, TradingActivityState, TradingLog, UsCapitalStockItem, LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
@@ -137,8 +137,6 @@ export default function TradingActivityPanel({
     const receipts = view === "receipts";
     const query = search.trim().toLowerCase();
     const matchesStock = (name: string, code: string) => `${name} ${code}`.toLowerCase().includes(query);
-    const currentGroups = new Map(stockList.map(stock => [stock.symbol, stock.group_id ?? ""]));
-    const logCode = (log: TradingLog) => log.stock_code || log.symbol || "";
     const logDay = (log: TradingLog) => Number.isFinite(log.ts)
       ? dayFormatter.format(log.ts) : "";
     const dates = Array.from(new Set(logs.map(logDay).filter(Boolean))).sort().reverse();
@@ -148,17 +146,19 @@ export default function TradingActivityPanel({
       (!groupFilter || stock.group_id === groupFilter) &&
       (!resultFilter || (getResult(stock)?.code || "waiting") === resultFilter)
     ));
-    const shownLogs = logs.filter(log => (
-      matchesStock(log.stock_name ?? "", logCode(log)) &&
-      (!groupFilter || currentGroups.get(logCode(log)) === groupFilter) &&
+    const shownLogs = receipts ? logs.map(log => {
+      const code = (country === "KR" ? log.stock_code || log.symbol : log.symbol) || "";
+      return {
+        log, code, day: logDay(log), name: displayName(code, log.stock_name),
+        group: currentLogGroup(log, stockList, country),
+      };
+    }).filter(({ log, code, day, name, group }) => (
+      matchesStock(name, code) &&
+      (!groupFilter || group === groupFilter) &&
       (!sideFilter || log.buyOrSell === sideFilter) &&
-      (!dateFilter || logDay(log) === dateFilter)
-    )).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    const totals = shownLogs.reduce((sum, log) => {
-      const side = log.buyOrSell;
-      if (side === "buy" || side === "sell") sum[side] += executionAmount(log) ?? 0;
-      return sum;
-    }, { buy: 0, sell: 0 });
+      (!dateFilter || day === dateFilter)
+    )).sort((a, b) => (b.log.ts || 0) - (a.log.ts || 0)) : [];
+    const totals = executionTotals(shownLogs.map(({ log }) => log));
     const errors = shownStocks.filter(stock => RESULT_META[getResult(stock)?.code ?? ""]?.tone === "red").length;
     const empty = !loading && (receipts ? shownLogs.length === 0 : shownStocks.length === 0);
     return (
@@ -205,19 +205,17 @@ export default function TradingActivityPanel({
             <tbody className="divide-y divide-[var(--service-line)]">
               {empty && <tr><td colSpan={receipts ? 8 : 6} className="p-3 text-center text-sm">표시할 {receipts ? "접수 기록" : "매매 대상 종목"}이 없습니다.</td></tr>}
               {loading && receipts && shownLogs.length === 0 && <tr><td colSpan={8} className="p-3 text-center text-sm">불러오는 중…</td></tr>}
-              {receipts ? shownLogs.map((log, index) => {
-                const code = logCode(log);
+              {receipts ? shownLogs.map(({ log, code, day, name, group }, index) => {
                 const timestamp = Number.isFinite(log.ts) ? timeFormatter.format(log.ts) : "—";
-                const day = logDay(log);
                 const amount = executionAmount(log);
                 const points = numericValue(log.remaining_token);
                 const side = log.buyOrSell === "sell" ? "매도 접수" : log.buyOrSell === "buy" ? "매수 접수" : "미확인";
                 return <Fragment key={`${code}-${log.ts}-${index}`}>
-                  {day && (index === 0 || day !== logDay(shownLogs[index - 1])) && <tr><th colSpan={8} className="bg-[var(--service-canvas)]">{day}</th></tr>}
+                  {day && (index === 0 || day !== shownLogs[index - 1].day) && <tr><th colSpan={8} className="bg-[var(--service-canvas)]">{day}</th></tr>}
                   <tr>
                     <td className="whitespace-nowrap">{timestamp}</td>
-                    <td><b>{log.stock_name || displayName(code) || "—"}</b> {log.stock_name && code && <span className="text-xs text-neutral-400">{code}</span>}</td>
-                    <td>{gmap.get(currentGroups.get(code) ?? "")?.name ?? "미확인"}</td>
+                    <td><b>{name || "—"}</b> {code && code !== name && <span className="text-xs text-neutral-400">{code}</span>}</td>
+                    <td>{gmap.get(group ?? "")?.name ?? "미확인"}</td>
                     <td><span className={cn("rounded px-1 py-0.5 text-xs font-semibold", RESULT_TONE_CLS[log.buyOrSell === "sell" ? "red" : log.buyOrSell === "buy" ? "green" : "neutral"])}>{side}</span></td>
                     <td className="text-right">{log.ORD_QTY ?? "—"}</td>
                     <td className="text-right">{fmtPrice(log.stck_prpr)}</td>

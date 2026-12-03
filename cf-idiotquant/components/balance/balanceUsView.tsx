@@ -11,7 +11,7 @@ import {
   PieChart, ClipboardList, TrendingDown, Power, Bot, KeyRound,
   ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Landmark, Banknote, Layers, Coins,
 } from "lucide-react";
-import BrokerOrdersTable from "@/components/balance/brokerOrdersTable";
+import BrokerOrdersTable, { brokerOrderSide } from "@/components/balance/brokerOrdersTable";
 import TradingAccountManager from "@/components/balance/tradingAccountManager";
 import { useSession } from "next-auth/react";
 import { useBalanceAccount } from "@/components/balance/useBalanceAccount";
@@ -801,10 +801,9 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
                   setMobileTab("section-stocks");
                 } : undefined}
                 orders={(viewerTab === "ccnl" ? kiCcnl.output ?? [] : kiNccs.output ?? []).map(item => {
-                  const buy = item.sll_buy_dvsn_cd_name?.includes("매수") || item.sll_buy_dvsn_cd === "02";
                   return {
-                    id: item.odno, code: item.pdno, name: item.prdt_name, buy,
-                    side: item.sll_buy_dvsn_cd_name || (buy ? "매수" : "매도"),
+                    id: item.odno, code: item.pdno, name: item.prdt_name,
+                    side: brokerOrderSide(item.sll_buy_dvsn_cd, item.sll_buy_dvsn_cd_name), sideLabel: item.sll_buy_dvsn_cd_name,
                     time: formatTime(item.ord_tmd), market: item.tr_mket_name || item.tr_crcy_cd,
                     orderPrice: Number(item.ft_ord_unpr3) > 0 ? fmtUsd(item.ft_ord_unpr3) : "—",
                     orderQuantity: item.ft_ord_qty, fillQuantity: item.ft_ccld_qty,
