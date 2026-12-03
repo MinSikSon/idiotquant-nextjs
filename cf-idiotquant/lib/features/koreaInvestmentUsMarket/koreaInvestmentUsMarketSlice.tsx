@@ -1,5 +1,6 @@
 import { PayloadAction } from "@reduxjs/toolkit";
 import { createAppSlice } from "@/lib/createAppSlice";
+import type { OrderQuery } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 import { getOverseasPriceQuotationsDailyPrice, getOverseasStockTradingInquireBalance, getOverseasStockTradingInquireNccs, getOverseasStockTradingInquireCcnl, getOverseasStockTradingInquirePresentBalance, getQuotationsPriceDetail, getQuotationsSearchInfo, postOrderUs, getkiOverseasInquirePeriodProfit } from "./koreaInvestmentUsMarketAPI";
 
 export interface KoreaInvestmentOverseasSearchInfoOutput {
@@ -196,6 +197,7 @@ export interface KoreaInvestmentOverseasCcnlOutput {
 
 
 export interface KoreaInvestmentOverseasCcnl {
+    orderQuery?: OrderQuery;
     state: "init" | "req" | "pending" | "fulfilled" | "rejected";
     rt_cd: string;
     msg_cd: string;
@@ -238,6 +240,7 @@ export interface KoreaInvestmentOverseasNccsOutput {
 }
 
 export interface KoreaInvestmentOverseasNccs {
+    orderQuery?: OrderQuery;
     state: "init" | "req" | "pending" | "fulfilled" | "rejected";
     rt_cd: string; // #성공 실패 여부
     msg_cd: string; // #응답코드
@@ -861,9 +864,14 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 },
             }
         ),
-        reqGetOverseasStockTradingInquireCcnl: create.asyncThunk(
-            async (key?: string) => {
-                return await getOverseasStockTradingInquireCcnl(key);
+        reqGetOverseasStockTradingInquireCcnl: create.asyncThunk<KoreaInvestmentOverseasCcnl, string | undefined, { fulfilledMeta: { orderQuery: OrderQuery } }>(
+            async (key, { fulfillWithValue }) => {
+                const requestedAt = Date.now();
+                const response = await getOverseasStockTradingInquireCcnl(key);
+                if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
+                    throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
+                }
+                return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },
             {
                 pending: (state, action) => {
@@ -874,7 +882,7 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireCcnl !== action.meta.requestId) return;
                     // console.log(`[reqGetOverseasStockTradingInquireCcnl] fulfilled`, `action.payload`, action.payload);
-                    state.ccnl = { ...action.payload, state: "fulfilled" };
+                    state.ccnl = { ...action.payload, state: "fulfilled", orderQuery: action.meta.orderQuery };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireCcnl !== action.meta.requestId) return;
@@ -883,9 +891,14 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 },
             }
         ),
-        reqGetOverseasStockTradingInquireNccs: create.asyncThunk(
-            async (key?: string) => {
-                return await getOverseasStockTradingInquireNccs(key);
+        reqGetOverseasStockTradingInquireNccs: create.asyncThunk<KoreaInvestmentOverseasNccs, string | undefined, { fulfilledMeta: { orderQuery: OrderQuery } }>(
+            async (key, { fulfillWithValue }) => {
+                const requestedAt = Date.now();
+                const response = await getOverseasStockTradingInquireNccs(key);
+                if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
+                    throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
+                }
+                return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },
             {
                 pending: (state, action) => {
@@ -896,7 +909,7 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireNccs !== action.meta.requestId) return;
                     // console.log(`[reqGetOverseasStockTradingInquireNccs] fulfilled`, `action.payload`, action.payload);
-                    state.nccs = { ...action.payload, state: "fulfilled" };
+                    state.nccs = { ...action.payload, state: "fulfilled", orderQuery: action.meta.orderQuery };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireNccs !== action.meta.requestId) return;

@@ -14,6 +14,7 @@ import {
   getInquireBalanceRlzPl,
   getInquireNccsApi,
   getInquireCcnlApi,
+  type OrderQuery,
 } from "./koreaInvestmentAPI";
 
 // =========================================================================
@@ -489,6 +490,7 @@ export interface KoreaInvestmentInquireCcnlOutput {
  * 🛠️ 국내주식 당일 주문 체결 내역 조회 API 응답 래퍼 인터페이스
  */
 export interface KoreaInvestmentInquireCcnl {
+  orderQuery?: OrderQuery;
   state: ApiState;              // 클라이언트 사이드 데이터 fetching 상태 관리 플래그
   error: any;                   // 에러 발생 시 Error 객체 또는 백엔드 커스텀 에러 페이로드 저장
   rt_cd: string;                // 성공/실패 여부 (0: 성공, 0 이외의 값: 실패)
@@ -501,6 +503,7 @@ export interface KoreaInvestmentInquireCcnl {
  * 🛠️ 국내주식 당일 미체결 내역 조회 API 응답 래퍼 인터페이스
  */
 export interface KoreaInvestmentInquireNccs {
+  orderQuery?: OrderQuery;
   state: ApiState;              // 클라이언트 사이드 데이터 fetching 상태 관리 플래그
   error: any;                   // 에러 발생 시 데이터 구조화 캐싱
   rt_cd: string;                // 성공/실패 여부 (0: 성공, 0 이외의 값: 실패)
@@ -994,14 +997,15 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
     // 💡 추가: 국내주식 당일 체결 내역 조회 비동기 액션
-    reqGetInquireCcnl: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string }>(
-      async (params, { rejectWithValue }) => {
+    reqGetInquireCcnl: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string; fulfilledMeta: { orderQuery: OrderQuery } }>(
+      async (params, { rejectWithValue, fulfillWithValue }) => {
+        const requestedAt = Date.now();
         try {
           const response = await getInquireCcnlApi(params?.DV, params?.kakaoId);
-          if (response && response.rt_cd && response.rt_cd !== "0") {
+          if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
             return rejectWithValue(response.msg1 || "체결 내역 조회 실패 (증권사 오류)");
           }
-          return response;
+          return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
           return rejectWithValue(error.message || "체결 내역 네트워크 통신 실패");
         }
@@ -1018,6 +1022,7 @@ export const koreaInvestmentSlice = createAppSlice({
           state.koreaInvestmentInquireKrCcnl = {
             ...state.koreaInvestmentInquireKrCcnl,
             ...action.payload,
+            orderQuery: action.meta.orderQuery,
             state: "fulfilled",
             error: null
           };
@@ -1031,14 +1036,15 @@ export const koreaInvestmentSlice = createAppSlice({
     ),
 
     // 💡 추가: 국내주식 당일 미체결 내역 조회 비동기 액션
-    reqGetInquireNccs: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string }>(
-      async (params, { rejectWithValue }) => {
+    reqGetInquireNccs: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string; fulfilledMeta: { orderQuery: OrderQuery } }>(
+      async (params, { rejectWithValue, fulfillWithValue }) => {
+        const requestedAt = Date.now();
         try {
           const response = await getInquireNccsApi(params?.DV, params?.kakaoId);
-          if (response && response.rt_cd && response.rt_cd !== "0") {
+          if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
             return rejectWithValue(response.msg1 || "미체결 내역 조회 실패 (증권사 오류)");
           }
-          return response;
+          return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
           return rejectWithValue(error.message || "미체결 내역 네트워크 통신 실패");
         }
@@ -1055,6 +1061,7 @@ export const koreaInvestmentSlice = createAppSlice({
           state.koreaInvestmentInquireKrNccs = {
             ...state.koreaInvestmentInquireKrNccs,
             ...action.payload,
+            orderQuery: action.meta.orderQuery,
             state: "fulfilled",
             error: null
           };

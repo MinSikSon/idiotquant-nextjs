@@ -455,6 +455,9 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
   // 있나"(자동매매)를 가르는 기준이다. 예전엔 이 둘이 8칸에 번갈아 섞여 있어서, 자동매매를
   // 한 번 손보려면 종목관리 → 조건 → 현황을 오가야 했다.
   // 각 항목은 묶음의 첫 패널로 스크롤한다(패널 자체의 id 는 그대로라 링크는 살아 있다).
+  const filledOrders = krCcnl.orderQuery?.accountKey === balanceKey ? krCcnl.output ?? [] : [];
+  const pendingOrders = krNccs.orderQuery?.accountKey === balanceKey ? krNccs.output ?? [] : [];
+  const activeOrderQuery = viewerTab === "ccnl" ? krCcnl : krNccs;
   const navSections: NavSection[] = [
     { id: "section-kpi", label: "자산", icon: <Wallet size={14} /> },
     ...(hasCapital ? [{ id: "section-stocks", label: "자동매매", icon: <Bot size={14} /> }] : []),
@@ -586,7 +589,7 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
         {
           id: "section-kpi",
           node: (
-            <>
+            <div data-asset-summary>
               <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
                 <KpiCard
                   label="총 평가 금액"
@@ -621,7 +624,11 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
               </section>
 
               {!isFirstLoad && (
-                <details className="group/metrics mt-2"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">추가 자산 지표<ChevronRight size={14} className="transition-transform group-open/metrics:rotate-90" /></summary>
+                <details className="group/metrics mt-2">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
+                    {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+                    <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
+                  </summary>
                   <div className="flex flex-wrap gap-2 pb-0.5">
                     <MetricChip
                       icon={<PnlIcon positive={isDailyPositive} size={13} />}
@@ -658,7 +665,7 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
                   </div>
                 </details>
               )}
-            </>
+            </div>
           ),
         },
         {
@@ -680,6 +687,7 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
           node: (
             <SectionPanel id="section-balance">
               <InquireBalanceResult
+                compactDesktop={compactDesktop}
                 balanceKey={balanceKey}
                 kiBalance={kiBalance as any}
                 reqGetInquireBalance={reqGetInquireBalance}
@@ -773,16 +781,17 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
               {compactDesktop ? <BrokerOrdersTable
                 view={viewerTab}
                 onChange={setViewerTab}
-                filledCount={krCcnl.output?.length ?? 0}
-                pendingCount={krNccs.output?.length ?? 0}
+                filledCount={filledOrders.length}
+                pendingCount={pendingOrders.length}
                 loading={krCcnl.state === "pending" || krNccs.state === "pending"}
-                failed={(viewerTab === "ccnl" ? krCcnl : krNccs).state === "rejected"}
+                failed={activeOrderQuery.state === "rejected"}
+                orderQuery={activeOrderQuery.orderQuery?.accountKey === balanceKey ? activeOrderQuery.orderQuery : undefined}
                 onRefresh={() => fetchOrderHistory(balanceKey)}
                 onViewReceipts={hasCapital ? () => {
                   setTradingView("receipts");
                   setMobileTab("section-stocks");
                 } : undefined}
-                orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
+                orders={(viewerTab === "ccnl" ? filledOrders : pendingOrders).map(item => {
                   const sideCode = "sll_buy_dvsn_cd" in item ? item.sll_buy_dvsn_cd : undefined;
                   const filled = Number(item.tot_ccld_qty ?? 0);
                   return {

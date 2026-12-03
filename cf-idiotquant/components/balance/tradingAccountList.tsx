@@ -48,37 +48,42 @@ export default function TradingAccountList({ country, balanceKey, onSelect, refr
           등록된 {country} 자동매매 계정이 없습니다. 아래에서 계정을 등록하세요.
         </p>
       ) : (
-        <ul className="flex flex-col gap-1.5">
-          {accounts.map(acc => {
-            const selected = String(acc.user_id) === String(balanceKey);
-            return (
-              <li key={acc.user_id}>
-                <button
-                  onClick={() => onSelect(String(acc.user_id))}
-                  aria-current={selected}
-                  className={cn(
-                    "w-full flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-left transition-colors",
-                    selected
-                      ? "border-neutral-300 dark:border-neutral-600 bg-neutral-100 dark:bg-neutral-800/20"
-                      : "border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-300 dark:hover:border-surface-dark-elevated"
-                  )}
-                >
-                  <span className="tabular-nums text-xs font-bold dark:text-white">{acc.user_id}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold",
-                    acc.is_active
-                      ? "bg-neutral-100 text-neutral-900 dark:text-neutral-100 dark:bg-neutral-800/40"
-                      : "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-muted")}>
-                    <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{acc.is_active ? "대상" : "제외"}
-                  </span>
-                  <span className="ml-auto text-xs text-neutral-400">
-                    {compactDesktop ? (acc.account_number ? `•••• ${acc.account_number.slice(-4)}` : "계좌번호 미등록")
-                      : `${acc.account_number || "계좌번호 미등록"} · 월 ${won(acc.monthly_budget_krw)}원`}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {compactDesktop && (
+            <div data-account-columns aria-hidden="true">
+              <span>계좌번호</span><span>관리 ID</span><span>스케줄러</span>
+            </div>
+          )}
+          <ul className="flex flex-col gap-1.5">
+            {accounts.map(acc => {
+              const selected = String(acc.user_id) === String(balanceKey);
+              return (
+                <li key={acc.user_id}>
+                  <button
+                    onClick={() => onSelect(String(acc.user_id))}
+                    aria-current={selected}
+                    className={cn(
+                      "w-full flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-left transition-colors",
+                      selected
+                        ? "border-neutral-300 dark:border-neutral-600 bg-neutral-100 dark:bg-neutral-800/20"
+                        : "border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-300 dark:hover:border-surface-dark-elevated"
+                    )}
+                  >
+                    {compactDesktop && <span className="text-xs font-bold tabular-nums">{acc.account_number ? `•••• ${acc.account_number.slice(-4)}` : "계좌번호 미등록"}</span>}
+                    <span className={cn("tabular-nums text-xs", compactDesktop ? "text-neutral-500 dark:text-neutral-400" : "font-bold dark:text-white")}>{acc.user_id}</span>
+                    <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold",
+                      acc.is_active
+                        ? "bg-neutral-100 text-neutral-900 dark:text-neutral-100 dark:bg-neutral-800/40"
+                        : "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-muted")}>
+                      <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{acc.is_active ? "대상" : "제외"}
+                    </span>
+                    {!compactDesktop && <span className="ml-auto text-xs text-neutral-400">{acc.account_number || "계좌번호 미등록"} · 월 {won(acc.monthly_budget_krw)}원</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );
