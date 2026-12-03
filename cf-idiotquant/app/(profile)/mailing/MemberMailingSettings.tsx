@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleCheck, Mail } from "lucide-react";
+import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -18,11 +18,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [markets, criteria] = preference.split(":");
     const [pendingAction, setPendingAction] = useState<string | null>(null);
     const busy = pendingAction !== null;
+    const sendingTest = pendingAction === "send-now";
     const [loading, setLoading] = useState(true);
     const [refresh, setRefresh] = useState(0);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
+    const [testRequest, setTestRequest] = useState<{ id: string; recipient: string } | null>(null);
     const status = useRef<HTMLDivElement>(null);
     const [showExample, setShowExample] = useState(false);
 
@@ -47,17 +49,58 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         return () => { current = false; };
     }, [refresh, initialPreference]);
 
+    useEffect(() => {
+        if (!testRequest) return;
+        const { id, recipient } = testRequest;
+        const startedAt = Date.now();
+        let active = true;
+        let timer: ReturnType<typeof setTimeout>;
+        function finish(message: string, error: boolean) {
+            setSendResult({ message, error });
+            setTestRequest(null);
+        }
+        async function checkStatus() {
+            const result = await apiRequest(`/billing/mailing?testRequestId=${encodeURIComponent(id)}`);
+            if (!active) return;
+            const elapsed = Date.now() - startedAt;
+            if (result.success && result.data.status === "sent") {
+                finish(`테스트 메일을 보냈습니다. 수신 주소 ${recipient}`, false);
+            } else if (result.success && result.data.status === "failed") {
+                finish("테스트 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
+            } else if (elapsed >= 600_000 || [400, 401, 403, 404].includes(result.status)) {
+                finish("발송 요청은 접수됐지만 완료 여부를 확인하지 못했습니다.", true);
+            } else {
+                timer = setTimeout(checkStatus, elapsed < 60_000 ? 2000 : 10_000);
+            }
+        }
+        void checkStatus();
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [testRequest]);
+
     async function update(body: { action: "send-now" | "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string; preference?: string }) {
         if (busy) return;
         setPendingAction(body.action);
         setError("");
         setNotice("");
-        setSendResult(null);
+        if (body.action === "send-now") {
+            setSendResult(null);
+            setTestRequest(null);
+        }
         const result = await apiRequest("/billing/mailing", { method: "POST", body });
         setPendingAction(null);
         if (body.action === "send-now") {
+            if (result.success && result.status === 202 && typeof result.data.requestId === "string") {
+                setTestRequest({ id: result.data.requestId, recipient: result.data.recipient });
+            }
             setSendResult({
-                message: result.success ? `테스트 메일을 보냈습니다. 수신 주소 ${result.data.recipient}` : result.error,
+                message: result.success
+                    ? result.status === 202
+                        ? `발송 요청을 접수했어요. 수신 주소 ${result.data.recipient}`
+                        : `테스트 메일을 보냈습니다. 수신 주소 ${result.data.recipient}`
+                    : result.error,
                 error: !result.success,
             });
             return;
@@ -78,7 +121,11 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                 ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
                 : `${subscribedNow ? "수신 설정을 저장했습니다." : "무료 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
         }
-        if (body.action === "unsubscribe") setNotice("메일 수신을 해제했습니다.");
+        if (body.action === "unsubscribe") {
+            setSendResult(null);
+            setTestRequest(null);
+            setNotice("메일 수신을 해제했습니다.");
+        }
         if (body.action === "check-verification") {
             setNotice(next.pendingRecipient ? "아직 인증이 완료되지 않았습니다." : "수신 주소 상태를 확인했습니다.");
         }
@@ -147,12 +194,28 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     )}
                     {subscribedNow && (
                         <div className="space-y-2">
-                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy}
-                                className="service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold disabled:opacity-50">
-                                <Mail aria-hidden="true" className="size-4" />
-                                {pendingAction === "send-now" ? "테스트 메일 발송 중…" : "내게 테스트 메일 보내기"}
+                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || testRequest !== null}
+                                className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
+                                {sendingTest
+                                    ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+                                    : <Mail aria-hidden="true" className="size-4 shrink-0" />}
+                                <span className="inline-grid">
+                                    <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
+                                        내게 테스트 메일 보내기
+                                    </span>
+                                    {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">요청 중…</span>}
+                                </span>
                             </button>
-                            {sendResult && <p role={sendResult.error ? "alert" : "status"} className="break-words text-sm">{sendResult.message}</p>}
+                            <div role="status" className={sendResult && !sendResult.error
+                                ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                                : "sr-only"}>
+                                {sendingTest && "테스트 메일 발송을 요청하고 있습니다."}
+                                {sendResult && !sendResult.error && <>
+                                    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                    <span className="min-w-0">{sendResult.message}</span>
+                                </>}
+                            </div>
+                            {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
                         </div>
                     )}
                     <form onSubmit={submit} className="space-y-3">
