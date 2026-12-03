@@ -1,70 +1,88 @@
-.market {
-  width: min(100%, 23rem);
-  margin-top: 8px;
-  color: var(--service-ink);
-  text-align: center;
-}
-
-.drops {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.ticker {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: clamp(4px, 1.2vw, 12px);
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid #333;
+  border-radius: 3px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px #111, inset 0 2px 6px rgb(0 0 0 / .9);
 }
 
-.drop {
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  min-height: 92px;
-  aspect-ratio: 1.1;
-  padding: 12px 2px;
-  border: 1px solid color-mix(in srgb, var(--service-ink) 22%, transparent);
-  border-radius: 54% 46% 52% 48% / 58% 35% 65% 42%;
-  background: var(--service-soft);
-  line-height: 1.2;
+.ticker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / .35) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .25) 0 1px, transparent 1px 3px);
 }
 
-.drop:nth-child(2) {
-  border-radius: 42% 58% 45% 55% / 35% 55% 45% 65%;
-  background: var(--service-panel);
+.track {
+  display: flex;
+  width: max-content;
+  animation: ticker 24s linear infinite;
 }
 
-.drop:nth-child(3) {
-  border-radius: 58% 42% 49% 51% / 62% 36% 64% 38%;
-  background: color-mix(in srgb, var(--service-action) 20%, var(--service-panel));
+.ticker:hover .track {
+  animation-play-state: paused;
 }
 
-.drop dt {
-  font-size: .8125rem;
-  font-weight: 700;
+.run {
+  display: flex;
 }
 
-.drop dd {
-  display: grid;
-  gap: 3px;
+.item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0 22px;
+  border-right: 1px solid #2a2a2a;
+  white-space: nowrap;
+  font: 700 .8125rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
 }
 
-.drop strong {
-  font-size: clamp(1rem, 2.4vw, 1.375rem);
+.label {
+  color: #e8e8e8;
 }
 
-.drop span, .sources {
-  color: var(--service-muted);
-  font-size: .75rem;
+.price {
+  color: #ffd83a;
+  text-shadow: 0 0 4px rgb(255 216 58 / .8);
 }
 
-.sources {
-  display: grid;
-  gap: 2px;
-  margin-top: 8px;
-  font-variant-numeric: tabular-nums;
-  pointer-events: auto;
+.up {
+  color: #ff4040;
+  text-shadow: 0 0 4px rgb(255 64 64 / .8);
 }
 
-.sources a {
-  color: var(--service-ink);
-  text-decoration: underline;
-  text-underline-offset: .16em;
+.down {
+  color: #3d8bff;
+  text-shadow: 0 0 4px rgb(61 139 255 / .8);
+}
+
+.note {
+  color: #9a9a9a;
+}
+
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    overflow-x: auto;
+  }
+
+  .track {
+    animation: none;
+  }
+
+  .run[aria-hidden] {
+    display: none;
+  }
 }

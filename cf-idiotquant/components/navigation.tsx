@@ -548,9 +548,10 @@ export function NavbarWithSimpleLinks() {
           <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "navigation-brand inline-flex md:min-h-7")}>
             {logoText}
           </Link>
+          {pathname === "/" && <div data-navigation-ticker className="min-w-0 flex-1" />}
           <div ref={!mobile ? pageHeader?.setTitleTarget : undefined} data-navigation-desktop-context className={cn("hidden min-w-0 flex-1 md:block lg:flex-[0_1_16rem]", !pageHeader?.active && "md:hidden")} />
-          {!pageHeader?.active && !inScreener && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{pathname === "/" || inEtfFeed ? null : mobilePageTitle}</span>}
-          <div className="min-w-0 flex-1 md:hidden">
+          {!pageHeader?.active && !inScreener && pathname !== "/" && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{inEtfFeed ? null : mobilePageTitle}</span>}
+          <div className={cn("min-w-0 flex-1 md:hidden", pathname === "/" && "hidden")}>
             <div ref={pageHeader?.setInfoTarget} data-navigation-info />
             {fixedPageIdentity
               ? <div ref={pageHeader?.setScrollTitleTarget} data-navigation-scroll-title hidden={!identityScrolled} />
