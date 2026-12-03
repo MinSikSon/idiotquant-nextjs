@@ -1005,6 +1005,9 @@ export const koreaInvestmentSlice = createAppSlice({
           if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
             return rejectWithValue(response.msg1 || "체결 내역 조회 실패 (증권사 오류)");
           }
+          if (!Array.isArray(response?.output)) {
+            return rejectWithValue("주문 내역 응답 형식이 올바르지 않습니다.");
+          }
           return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
           return rejectWithValue(error.message || "체결 내역 네트워크 통신 실패");
@@ -1012,7 +1015,10 @@ export const koreaInvestmentSlice = createAppSlice({
       },
       {
         pending: (state, action) => {
-            state.accountRequests.reqGetInquireCcnl = action.meta.requestId;
+          state.accountRequests.reqGetInquireCcnl = action.meta.requestId;
+          if (state.koreaInvestmentInquireKrCcnl.orderQuery?.accountKey !== action.meta.arg?.kakaoId) {
+            state.koreaInvestmentInquireKrCcnl = { ...initialState.koreaInvestmentInquireKrCcnl };
+          }
           state.koreaInvestmentInquireKrCcnl.state = "pending";
           state.koreaInvestmentInquireKrCcnl.error = null;
         },
@@ -1044,6 +1050,9 @@ export const koreaInvestmentSlice = createAppSlice({
           if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
             return rejectWithValue(response.msg1 || "미체결 내역 조회 실패 (증권사 오류)");
           }
+          if (!Array.isArray(response?.output)) {
+            return rejectWithValue("주문 내역 응답 형식이 올바르지 않습니다.");
+          }
           return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
           return rejectWithValue(error.message || "미체결 내역 네트워크 통신 실패");
@@ -1051,7 +1060,10 @@ export const koreaInvestmentSlice = createAppSlice({
       },
       {
         pending: (state, action) => {
-            state.accountRequests.reqGetInquireNccs = action.meta.requestId;
+          state.accountRequests.reqGetInquireNccs = action.meta.requestId;
+          if (state.koreaInvestmentInquireKrNccs.orderQuery?.accountKey !== action.meta.arg?.kakaoId) {
+            state.koreaInvestmentInquireKrNccs = { ...initialState.koreaInvestmentInquireKrNccs };
+          }
           state.koreaInvestmentInquireKrNccs.state = "pending";
           state.koreaInvestmentInquireKrNccs.error = null;
         },

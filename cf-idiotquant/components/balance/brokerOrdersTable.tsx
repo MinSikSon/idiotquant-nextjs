@@ -87,7 +87,7 @@ export default function BrokerOrdersTable({ orders, view, onChange, filledCount,
         </select>
         <div className={styles.tableActions}>
           <div className={styles.orderQuery} role="group" aria-label="한국투자증권 주문 조회 시각">
-            <span>조회 기준일 {lastQuery ? <time dateTime={new Date(lastQuery.requestedAt).toISOString()}>{queryDateFormat.format(lastQuery.requestedAt).replace("/", ".")}</time> : "—"}</span>
+            <span title="한국 시간 기준으로 주문 조회를 요청한 날짜">조회 기준일 {lastQuery ? <time dateTime={new Date(lastQuery.requestedAt).toISOString()}>{queryDateFormat.format(lastQuery.requestedAt).replace("/", ".")}</time> : "—"}</span>
             <span>마지막 조회 {lastQuery ? <time dateTime={new Date(lastQuery.retrievedAt).toISOString()}>{queryTimeFormat.format(lastQuery.retrievedAt)} KST</time> : "—"}</span>
           </div>
           {onViewReceipts && <button type="button" onClick={onViewReceipts}>자동매매 접수 기록 보기</button>}

@@ -871,12 +871,17 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
                     throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
                 }
+                if (!Array.isArray(response?.output)) {
+                    throw new Error("주문 내역 응답 형식이 올바르지 않습니다.");
+                }
                 return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },
             {
                 pending: (state, action) => {
                     state.accountRequests.reqGetOverseasStockTradingInquireCcnl = action.meta.requestId;
-                    // console.log(`[reqGetOverseasStockTradingInquireCcnl] pending`);
+                    if (state.ccnl.orderQuery?.accountKey !== action.meta.arg) {
+                        state.ccnl = { ...initialState.ccnl };
+                    }
                     state.ccnl.state = "pending";
                 },
                 fulfilled: (state, action) => {
@@ -898,12 +903,17 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
                     throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
                 }
+                if (!Array.isArray(response?.output)) {
+                    throw new Error("주문 내역 응답 형식이 올바르지 않습니다.");
+                }
                 return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },
             {
                 pending: (state, action) => {
                     state.accountRequests.reqGetOverseasStockTradingInquireNccs = action.meta.requestId;
-                    // console.log(`[reqGetOverseasStockTradingInquireNccs] pending`);
+                    if (state.nccs.orderQuery?.accountKey !== action.meta.arg) {
+                        state.nccs = { ...initialState.nccs };
+                    }
                     state.nccs.state = "pending";
                 },
                 fulfilled: (state, action) => {
