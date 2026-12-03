@@ -7,17 +7,11 @@ import { currentLogGroup, executionAmount, executionTotals, numericValue, stockB
 import { cn } from "@/lib/utils";
 import { formatTradingTime } from "@/lib/features/capital/tradingTime";
 import { KrUsCapitalType, TradingActivityState, TradingLog, UsCapitalStockItem, LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
-import validCorpCodeArray from "@/public/data/validCorpCodeArray.json";
-import validCorpNameArray from "@/public/data/validCorpNameArray.json";
+import validCorpCode from "@/public/data/validCorpCode.json";
 
-// KR 종목코드(6자리) → 종목명. stockListTable 과 동일 소스(병렬 배열).
-const KR_CODE_TO_NAME: Record<string, string> = (() => {
-  const codes = validCorpCodeArray as string[];
-  const names = validCorpNameArray as string[];
-  const map: Record<string, string> = {};
-  for (let i = 0; i < codes.length; i++) map[codes[i]] = names[i];
-  return map;
-})();
+const KR_CODE_TO_NAME: Record<string, string> = Object.fromEntries(
+  Object.entries(validCorpCode).map(([name, data]) => [data.stock_code, name])
+);
 const displayName = (symbol: string, name?: string | null) => {
   const n = (name ?? "").trim();
   if (n && n !== symbol) return n;
