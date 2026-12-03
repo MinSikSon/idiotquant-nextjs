@@ -292,19 +292,32 @@
 }
 
 .homeWelcome {
+  --wrap-height: calc(100svh - 64px);
+  --wrap-radius: 150px;
   display: grid;
   width: min(100%, 90rem);
-  grid-template-areas: "mail" "research" "mailing";
-  gap: 20px clamp(24px, 3vw, 48px);
-  align-items: center;
+  grid-template-areas: "research mailing";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+  align-items: start;
 }
 
+/* 가운데 문구는 양쪽 단 위에 겹쳐 놓고, 원의 한가운데에 둔다 */
 .homeWelcome .welcomeContent {
-  grid-area: mail;
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  z-index: 1;
   grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-self: center;
   width: min(100%, 25rem);
+  min-height: var(--wrap-height);
   text-align: center;
+  pointer-events: none;
+}
+
+.homeWelcome .startButton {
+  pointer-events: auto;
 }
 
 .homeResearch {
@@ -339,6 +352,24 @@
 .homeProse a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* 양옆 글이 가운데를 원으로 비켜 가 빈 공간이 하나의 원이 된다 */
+.homeProse::before {
+  content: "";
+  width: var(--wrap-radius);
+  height: var(--wrap-height);
+  shape-margin: .75rem;
+}
+
+.homeResearch::before {
+  float: right;
+  shape-outside: circle(var(--wrap-radius) at 100% 50%);
+}
+
+.homeMailing::before {
+  float: left;
+  shape-outside: circle(var(--wrap-radius) at 0 50%);
 }
 
 .homeWelcome .welcomeCopy h1 {
@@ -386,7 +417,27 @@
 .tickDown { fill: #3b82f6; }
 
 .homeOrbit {
-  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: calc(var(--wrap-radius) * 2.15);
+  height: calc(var(--wrap-radius) * 2.15);
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.homeOrbit ellipse {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  opacity: .4;
+}
+
+.homeOrbit .fairValue {
+  stroke-dasharray: 2 9;
+  opacity: .35;
 }
 
 .homeWelcome .startButton {
@@ -395,39 +446,63 @@
   font-size: 1.0625rem;
 }
 
+/* 모바일은 원 안에 코요테·제목·버튼만 두고, 둘레 글을 작게 해 원을 그린다 */
 @media (max-width: 63.99rem) {
   .homePage {
     align-items: start;
-    padding-top: 0;
-  }
-
-  .desktopProse {
-    display: none;
+    padding: 8px 10px max(12px, env(safe-area-inset-bottom));
   }
 
   .homeWelcome .welcomeContent {
-    gap: 8px;
+    width: calc(var(--wrap-radius) * 1.4);
+    gap: 4px;
+  }
+
+  .homeWelcome :is(.welcomeSchedule, .welcomeSummary, .welcomeHint) {
+    display: none;
   }
 
   .homeWelcome .welcomeIllustration {
-    width: 96px;
+    width: 112px;
   }
 
   .homeWelcome .welcomeIllustration img {
-    width: 80px;
+    width: 92px;
   }
 
   .homeWelcome .welcomeCopy h1 {
-    font-size: clamp(1.5rem, 6.5vw, 2rem);
-  }
-
-  .homeWelcome .welcomeSummary,
-  .homeWelcome .welcomeHint {
     margin-top: 6px;
+    font-size: 1.25rem;
+    line-height: 1.2;
   }
 
   .homeWelcome .startButton {
-    margin-top: 12px;
+    max-width: calc(var(--wrap-radius) * 1.25);
+    min-height: 36px;
+    margin-top: 8px;
+    padding-inline: 12px;
+    font-size: .8125rem;
+  }
+
+  .homeProse {
+    max-width: none;
+    font-size: .625rem;
+    line-height: 1.5;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  .homeProse::before {
+    shape-margin: 6px;
+  }
+
+  /* 화면 원이 데스크톱의 3분의 1 크기라 선이 사라지지 않게 굵힌다 */
+  .homeOrbit ellipse {
+    stroke-width: 2.4;
+  }
+
+  .homeOrbit .fairValue {
+    stroke-width: 3;
   }
 }
 
@@ -439,21 +514,11 @@
   .homeWelcome {
     --wrap-height: 51rem;
     --wrap-radius: clamp(18rem, 26vw, 25rem);
-    grid-template-areas: "research mailing";
-    grid-template-rows: auto;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 24px;
-    align-items: start;
   }
 
   .homeWelcome .welcomeContent {
-    position: relative;
-    grid-area: 1 / 1 / 2 / -1;
-    z-index: 1;
-    align-content: center;
-    min-height: var(--wrap-height);
     gap: 28px;
-    pointer-events: none;
   }
 
   .homeWelcome .welcomeIllustration {
@@ -464,65 +529,18 @@
     width: 192px;
   }
 
-  .homeWelcome .startButton {
-    pointer-events: auto;
-  }
-
   .homeProse {
     max-width: none;
-    line-height: 1.55;
   }
 
   .homeMailing p:first-of-type {
     padding-inline-end: 3rem;
   }
+}
 
+/* 1024~1279px 에서는 연필 원이 버튼을 가로지르므로 그리지 않는다 */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
   .homeOrbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: -1;
-    width: calc(var(--wrap-radius) * 2.15);
-    height: calc(var(--wrap-radius) * 2.15);
-    overflow: visible;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-
-  .homeOrbit ellipse {
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 1.2;
-    opacity: .4;
-  }
-
-  .homeOrbit .fairValue {
-    stroke-dasharray: 2 9;
-    opacity: .35;
-  }
-
-  /* 가운데 문구가 원 안에 들어가는 넓은 화면에서만 연필 원을 그린다 */
-  @media (min-width: 80rem) {
-    .homeOrbit {
-      display: block;
-    }
-  }
-
-  /* 양옆 글이 가운데를 원으로 비켜 가 빈 공간이 하나의 원이 된다 */
-  .homeProse::before {
-    content: "";
-    width: var(--wrap-radius);
-    height: var(--wrap-height);
-    shape-margin: .75rem;
-  }
-
-  .homeResearch::before {
-    float: right;
-    shape-outside: circle(var(--wrap-radius) at 100% 50%);
-  }
-
-  .homeMailing::before {
-    float: left;
-    shape-outside: circle(var(--wrap-radius) at 0 50%);
+    display: none;
   }
 }
