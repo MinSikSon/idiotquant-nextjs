@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
     title: "개인정보 처리방침",
     robots: { index: true, follow: true },
+    alternates: { canonical: '/privacy' },
 };
 
 const EFFECTIVE_DATE = "2026년 6월 19일";
