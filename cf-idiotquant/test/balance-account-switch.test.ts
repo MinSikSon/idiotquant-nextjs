@@ -124,6 +124,49 @@ test('국내 잔고는 계좌 전환 후 오류 응답을 실패 처리하고 �
     assert.equal(balance().output1.length, 1);
 });
 
+for (const [market, sliceName, apiNames, orderFields] of [
+    ['KR', 'koreaInvestment', ['getInquireCcnlApi', 'getInquireNccsApi'], ['koreaInvestmentInquireKrCcnl', 'koreaInvestmentInquireKrNccs']],
+    ['US', 'koreaInvestmentUsMarket', ['getOverseasStockTradingInquireCcnl', 'getOverseasStockTradingInquireNccs'], ['ccnl', 'nccs']],
+] as const) {
+    for (const [index, kind] of (['Ccnl', 'Nccs'] as const).entries()) {
+        test(`${market} ${kind}: 주문 조회 응답이 누락되면 이전 계좌의 주문과 조회 시각이 새 계좌에 남지 않는다`, async () => {
+            let response: unknown = { rt_cd: '0', output: [{ odno: 'A-order' }] };
+            const { [`${sliceName}Slice`]: slice } = load(`../lib/features/${sliceName}/${sliceName}Slice.tsx`, {
+                [`./${sliceName}API`]: { [apiNames[index]]: async () => response },
+            });
+            const store = configureStore({ reducer: slice.reducer });
+            const fetch = slice.actions[market === 'KR' ? `reqGetInquire${kind}` : `reqGetOverseasStockTradingInquire${kind}`];
+            const request = (account: string) => store.dispatch(fetch(market === 'KR' ? { kakaoId: account } : account));
+            const orders = () => store.getState()[orderFields[index]];
+
+            await request('A');
+            assert.equal(orders().output[0].odno, 'A-order');
+            const lastQuery = orders().orderQuery;
+            assert.equal(lastQuery.accountKey, 'A');
+
+            response = { rt_cd: '0' };
+            await request('A');
+            assert.equal(orders().state, 'rejected');
+            assert.equal(orders().orderQuery, lastQuery);
+            assert.equal(orders().output[0].odno, 'A-order');
+
+            const switchAccount = request('B');
+            assert.equal(orders().output.length, 0);
+            assert.equal(orders().orderQuery, undefined);
+            await switchAccount;
+            assert.equal(orders().state, 'rejected');
+            assert.equal(orders().output.length, 0);
+            assert.equal(orders().orderQuery, undefined);
+
+            response = { rt_cd: '0', output: [] };
+            await request('B');
+            assert.equal(orders().state, 'fulfilled');
+            assert.equal(orders().orderQuery.accountKey, 'B');
+            assert.equal(orders().output.length, 0);
+        });
+    }
+}
+
 test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되돌리지 않는다', () => {
     const location = { href: 'https://example.com/balance?country=us&key=A#assets' };
     const effects: (() => void)[] = [];

@@ -88,12 +88,54 @@
 .portfolioControls :global([data-header-market-switch]) button { min-height: 25px; }
 .desktop .content { gap: 6px; padding-block-start: 0; }
 .desktop [data-balance-panel="section-portfolio"] { order: 1; }
-.desktop :global(#section-kpi) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--service-line); border-radius: var(--radius-panel); background: var(--service-panel); }
-.desktop :global(#section-kpi) > div { border: 0; border-radius: 0; background: transparent; padding: 6px 10px; gap: 3px; }
+.desktop [data-asset-summary] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--service-line);
+  border-radius: var(--radius-panel);
+  background: var(--service-panel);
+}
+.desktop :global(#section-kpi) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.desktop :global(#section-kpi) > div {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0 4px;
+  min-height: 34px;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .desktop :global(#section-kpi) > div + div { border-inline-start: 1px solid var(--service-line); }
-.desktop :global(#section-kpi) > div > div:nth-child(2) > div:first-child { font-size: 1.125rem; line-height: 1.35; }
-.desktop :global(#section-kpi) + details { margin-top: 2px; }
-.desktop :global(#section-kpi) + details > summary,
+.desktop [data-kpi-label] > span { display: flex; align-items: center; letter-spacing: 0; }
+.desktop [data-kpi-icon], .desktop [data-kpi-skeleton] > div:first-child,
+.desktop [data-kpi-skeleton] [data-kpi-value] > :not(:first-child) { display: none; }
+.desktop [data-kpi-value] > div { font-size: .875rem; line-height: 1.35; }
+.desktop [data-kpi-skeleton] [data-kpi-label] > div:first-child { width: 4em; }
+.desktop [data-kpi-skeleton] [data-kpi-value] > div:first-child { width: 5em; height: 1em; margin: 0; }
+.desktop [data-asset-summary] > details { margin: 0 6px 0 0; }
+.desktop [data-asset-summary] summary {
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--service-line);
+  border-radius: var(--radius-control);
+  color: var(--service-ink);
+  white-space: nowrap;
+}
+.desktop [data-asset-summary] > details > div {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--service-line);
+  border-radius: var(--radius-panel);
+  background: var(--service-panel);
+}
 .desktop :global(#section-portfolio) > details > summary,
 .desktop :global(#section-balance) :global([data-holdings-summary]) > summary { min-height: 26px; padding-block: 2px; }
 .desktop :is(:global(#section-balance), :global(#section-portfolio), :global(#section-stocks), :global(#section-orders), :global(#section-account)) {
@@ -119,7 +161,12 @@
 .desktop :global([data-holding-actions]) button:hover,
 .desktop :global([data-account-list]) li button:hover { background: var(--service-canvas); }
 .desktop :global([data-holdings-heading]) :is(button, input) { min-height: 28px; }
-.desktop :global(#section-kpi) > div button { width: 24px; height: 24px; min-height: 24px; }
+.desktop :is([data-kpi-label], :global([data-holdings-result])) button {
+  width: 20px;
+  height: 22px;
+  min-height: 22px;
+  box-shadow: none;
+}
 
 .desktop :is(:global(#section-balance), :global(#section-stocks), :global(#section-orders)) table {
   font-size: .8125rem;
@@ -129,11 +176,9 @@
 .desktop :is(:global(#section-balance), :global(#section-stocks), :global(#section-orders)) thead tr { background: var(--service-panel-alt, var(--service-canvas)); }
 .desktop :is(:global(#section-balance), :global(#section-stocks), :global(#section-orders)) tbody tr:nth-child(even) { background-color: color-mix(in srgb, var(--service-canvas) 45%, var(--service-panel)); }
 .desktop :is(:global(#section-balance), :global(#section-stocks), :global(#section-orders)) tbody tr:hover { background-color: var(--service-canvas); }
-.desktop :global(#section-balance) :global([data-holding-name]),
-.desktop :global(#section-balance) :global([data-holding-prices]) { display: flex; align-items: center; flex-flow: row wrap; gap: 2px 6px; }
-.desktop :global(#section-balance) :global([data-holding-prices]) { justify-content: flex-end; }
-.desktop :global(#section-balance) :global([data-holding-name]) > *,
-.desktop :global(#section-balance) :global([data-holding-prices]) > * { margin: 0; }
+.desktop :global(#section-balance) td:not([colspan]) { padding-block: 2px; }
+.desktop :global(#section-balance) :global([data-holding-name]) { display: flex; align-items: center; flex-flow: row wrap; gap: 2px 6px; }
+.desktop :global(#section-balance) :global([data-holding-name]) > * { margin: 0; }
 .desktop :global(#section-balance) :global([data-holding-actions]) { opacity: 1; }
 .desktop :global(#section-balance) :global([data-holding-actions]) button { padding: 2px 4px; }
 
@@ -223,12 +268,35 @@
 .desktop [data-group-tools] :is(button, select) { min-height: 25px; padding-block: 2px; }
 .desktop [data-group-financial-pair] { flex-direction: row; justify-content: center; align-items: baseline; gap: 5px; white-space: nowrap; }
 .desktop [data-group-financial-pair] > span + span::before { content: "/ "; }
+.desktop :global(#section-stocks) [data-group-stock-table] :is(th, td:not([colspan])) { padding-block: 1px; }
+.desktop [data-group-stock-table] thead tr { height: 27px; }
+.desktop [data-group-stock-table] tbody tr:has([data-group-company]) { height: 26px; }
+.desktop [data-group-stock-table] :is(button, input[type="checkbox"]) { vertical-align: middle; }
+.desktop [data-group-stock-table] button { box-shadow: none; }
 .desktop [data-group-company] { white-space: nowrap; }
-.desktop [data-group-company] > div { display: inline-flex; margin: 0 4px 0 0; }
-.desktop [data-group-company] > button { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.desktop [data-group-company] > div { display: inline-flex; vertical-align: middle; margin: 0 4px 0 0; }
+.desktop [data-group-company] > button { display: inline-flex; gap: 4px; min-height: 23px; padding: 0; }
+.desktop [data-group-company] > button:hover { text-decoration: underline; text-underline-offset: 2px; }
 .desktop [data-group-company] > button > div { display: none; }
 .desktop [data-group-company] > button > span { flex-direction: row; align-items: baseline; gap: 4px; }
 .desktop [data-group-company] > button > span > span:first-child { font-size: .8125rem; }
+.desktop [data-group-token-progress] { flex-direction: row; justify-content: flex-end; align-items: center; gap: 4px; }
+.desktop [data-group-token-progress] > div { width: 20px; }
+.desktop [data-group-token-actions] { flex-wrap: nowrap; gap: 3px; white-space: nowrap; }
+.desktop [data-group-token-actions] button, .desktop [data-group-remove] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 22px;
+  padding: 0 3px;
+  border-radius: 0;
+  font-size: .6875rem;
+  line-height: 1;
+}
+.desktop [data-group-token-actions] > button, .desktop [data-group-remove] { border-radius: var(--radius-control); }
+.desktop [data-group-token-actions] > div { overflow: visible; }
+.desktop [data-group-token-actions] > div button:focus-visible { position: relative; z-index: 1; }
 
 :is(.tableToolbar, .desktop :global([data-activity-toolbar])) {
   display: flex;
@@ -271,6 +339,9 @@
 }
 .orderTabs button[aria-pressed="true"] { border-color: var(--service-ink); color: var(--service-ink); }
 .orderTabs span { margin-inline-start: 3px; font-size: .6875rem; }
+.orderQuery { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.orderQuery span { white-space: nowrap; }
+.orderQuery time { color: var(--service-ink); font-weight: 600; }
 
 .accountLayout { display: grid; grid-template-columns: minmax(215px, 300px) minmax(0, 1fr); align-items: start; gap: 7px; }
 .desktop :global(#section-account):has(.accountLayout) { background: transparent; border: 0; }
@@ -289,9 +360,9 @@
   padding: 4px 8px;
 }
 .accountLayout :global([data-account-list]) ul { gap: 0; }
-.accountLayout :global([data-account-list]) li button {
+.accountLayout :is(:global([data-account-columns]), :global([data-account-list]) li button) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) 3.5rem;
   gap: 6px;
   align-items: center;
   min-height: 33px;
@@ -301,6 +372,14 @@
   border-top: 1px solid var(--service-line);
   overflow-wrap: anywhere;
 }
+.accountLayout :global([data-account-columns]) {
+  min-height: 25px;
+  background: var(--service-panel-alt, var(--service-canvas));
+  color: var(--service-muted);
+  font-size: .6875rem;
+  font-weight: 600;
+}
+.accountLayout :is(:global([data-account-columns]), :global([data-account-list]) li button) > :last-child { justify-self: center; }
 .accountLayout :global([data-account-list]) li button[aria-current="true"] {
   background: var(--service-canvas);
   box-shadow: inset 2px 0 var(--service-ink);

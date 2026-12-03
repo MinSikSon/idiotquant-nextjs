@@ -98,6 +98,9 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
 
   const inputCls = "w-full min-w-0 min-h-11 rounded-lg border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-3 py-2 text-base md:text-sm";
   const exists = !!info?.exists;
+  const maskedAccountNumber = info?.account_number
+    ? `•••• ${info.account_number.slice(-4)}`
+    : "";
 
   const budgetField = (
     <label className="min-w-0 flex flex-col gap-1">
@@ -118,9 +121,9 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
     <button type="button" onClick={onSave} disabled={saving || loading || checking}
       className={cn(
         "flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50",
-        compactDesktop ? "service-button ml-auto" : "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100"
+        compactDesktop ? "service-button ml-auto bg-brand text-brand-on hover:bg-brand-hover" : "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100"
       )}>
-      <Save className="w-3.5 h-3.5" /> {saving ? "저장 중…" : "저장"}
+      <Save className="w-3.5 h-3.5" /> {saving ? "저장 중…" : compactDesktop ? "변경사항 저장" : "저장"}
     </button>
   );
 
@@ -129,7 +132,9 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
       <div data-account-editor-heading className="mb-3 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 dark:text-neutral-400">
           <KeyRound className="w-3.5 h-3.5" />
-          {exists ? "등록된 계정" : "계정 미등록"}
+          {compactDesktop && maskedAccountNumber ? (
+            <span className="tabular-nums text-neutral-900 dark:text-neutral-100">한국투자증권 · {maskedAccountNumber}</span>
+          ) : exists ? "등록된 계정" : "계정 미등록"}
           {exists && (
             <span className={cn("ml-1 rounded-full px-2 py-0.5 text-xs font-semibold",
               info?.is_active ? "bg-neutral-100 text-neutral-900 dark:text-neutral-100 dark:bg-neutral-800/30" : "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-muted")}>
@@ -156,7 +161,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
         <label className="min-w-0 flex flex-col gap-1">
           <span className="text-xs text-neutral-500">계좌번호</span>
           <input className={inputCls} value={accountNumber ?? (compactDesktop ? "" : info?.account_number ?? "")} onChange={e => setAccountNumber(e.target.value)}
-            placeholder={compactDesktop && info?.account_number ? `•••• ${info.account_number.slice(-4)}` : "예: 50123456"} autoComplete="off" />
+            placeholder={compactDesktop && maskedAccountNumber ? maskedAccountNumber : "예: 50123456"} autoComplete="off" />
         </label>
         {!compactDesktop && budgetField}
       </div>

@@ -1,3 +1,9 @@
+export type OrderQuery = {
+    accountKey?: string;
+    requestedAt: number;
+    retrievedAt: number;
+};
+
 export interface AdditionalHeaders {
     authorization?: string;
     kakaoId?: string;

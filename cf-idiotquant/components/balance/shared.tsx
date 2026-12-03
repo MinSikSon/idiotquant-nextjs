@@ -238,11 +238,11 @@ export function KpiCard({ label, value, sub, icon, valueColor = "text-neutral-90
   return (
     <div className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
 
-      <div className="flex items-center justify-between gap-1">
+      <div data-kpi-label className="flex items-center justify-between gap-1">
         <span className="text-xs md:text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wide leading-tight">{label}<DetailHelp label={label}>{sub}</DetailHelp></span>
-        <div aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
+        <div data-kpi-icon aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
       </div>
-      <div className="min-w-0 text-left">
+      <div data-kpi-value className="min-w-0 text-left">
         <div className={cn("text-[clamp(0.8rem,3.6vw,1.125rem)] md:text-2xl font-semibold tracking-tight tabular-nums break-words", valueColor)}>{value}</div>
       </div>
     </div>
@@ -266,11 +266,11 @@ export function UsdKpiCard({
   return (
     <div className="relative bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl p-2.5 md:p-5 shadow-none overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 md:gap-3">
 
-      <div className="flex items-center justify-between gap-1">
+      <div data-kpi-label className="flex items-center justify-between gap-1">
         <span className="text-xs md:text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wide leading-tight">{label}<DetailHelp label={label}>{subLabel}: <b className={subColor}>{subValue}</b></DetailHelp></span>
-        <div aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
+        <div data-kpi-icon aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
       </div>
-      <div className="min-w-0 text-left">
+      <div data-kpi-value className="min-w-0 text-left">
         <div className={cn("text-[clamp(0.8rem,3.6vw,1.125rem)] md:text-2xl font-semibold tracking-tight tabular-nums break-words", mainColor)}>{mainValue}</div>
 
       </div>
@@ -385,13 +385,13 @@ export function pnlValueColor(positive: boolean) {
 // =========================================================================
 export function KpiCardSkeleton() {
   return (
-    <div className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
+    <div data-kpi-skeleton className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
       <div className="absolute top-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-surface-dark-elevated animate-pulse" />
-      <div className="flex items-center justify-between">
+      <div data-kpi-label className="flex items-center justify-between">
         <div className="h-3 w-20 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-        <div className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
+        <div data-kpi-icon className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
       </div>
-      <div>
+      <div data-kpi-value>
         <div className="h-5 w-3/4 md:h-7 md:w-32 bg-neutral-200 dark:bg-surface-dark-elevated rounded-lg animate-pulse mb-2" />
         <div className="h-3 w-24 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
       </div>
@@ -401,13 +401,13 @@ export function KpiCardSkeleton() {
 
 export function UsdKpiCardSkeleton() {
   return (
-    <div className="relative bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl p-4 sm:p-5 shadow-none overflow-hidden flex flex-col justify-between gap-3">
+    <div data-kpi-skeleton className="relative bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl p-4 sm:p-5 shadow-none overflow-hidden flex flex-col justify-between gap-3">
       <div className="absolute top-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-surface-dark-elevated animate-pulse" />
-      <div className="flex items-center justify-between">
+      <div data-kpi-label className="flex items-center justify-between">
         <div className="h-3 w-20 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-        <div className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
+        <div data-kpi-icon className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
       </div>
-      <div>
+      <div data-kpi-value>
         <div className="h-5 w-3/4 md:h-7 md:w-32 bg-neutral-200 dark:bg-surface-dark-elevated rounded-lg animate-pulse mb-2" />
         <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-border-subtle-dark">
           <div className="h-3 w-24 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />

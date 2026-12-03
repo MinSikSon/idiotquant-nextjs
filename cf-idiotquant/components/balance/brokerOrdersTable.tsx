@@ -3,11 +3,19 @@
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { OrderQuery } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 import { EmptyRow, TableHeader } from "./shared";
 import styles from "./balanceTheme.module.css";
 
 type OrderView = "ccnl" | "nccs";
 type OrderSide = "buy" | "sell";
+
+const queryDateFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit",
+});
+const queryTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
 
 export function brokerOrderSide(code: unknown, name?: string): OrderSide | undefined {
   if (code === "02") return "buy";
@@ -33,7 +41,7 @@ export type BrokerOrder = {
   status?: string;
 };
 
-export default function BrokerOrdersTable({ orders, view, onChange, filledCount, pendingCount, loading, failed, onRefresh, onViewReceipts, overseas }: {
+export default function BrokerOrdersTable({ orders, view, onChange, filledCount, pendingCount, loading, failed, orderQuery: lastQuery, onRefresh, onViewReceipts, overseas }: {
   orders: BrokerOrder[];
   view: OrderView;
   onChange: (view: OrderView) => void;
@@ -41,6 +49,7 @@ export default function BrokerOrdersTable({ orders, view, onChange, filledCount,
   pendingCount: number;
   loading: boolean;
   failed: boolean;
+  orderQuery?: OrderQuery;
   onRefresh: () => void;
   onViewReceipts?: () => void;
   overseas?: boolean;
@@ -77,7 +86,10 @@ export default function BrokerOrdersTable({ orders, view, onChange, filledCount,
           <option value="">매수·매도 전체</option><option value="buy">매수</option><option value="sell">매도</option>
         </select>
         <div className={styles.tableActions}>
-          <span>한국투자증권</span>
+          <div className={styles.orderQuery} role="group" aria-label="한국투자증권 주문 조회 시각">
+            <span title="한국 시간 기준으로 주문 조회를 요청한 날짜">조회 기준일 {lastQuery ? <time dateTime={new Date(lastQuery.requestedAt).toISOString()}>{queryDateFormat.format(lastQuery.requestedAt).replace("/", ".")}</time> : "—"}</span>
+            <span>마지막 조회 {lastQuery ? <time dateTime={new Date(lastQuery.retrievedAt).toISOString()}>{queryTimeFormat.format(lastQuery.retrievedAt)} KST</time> : "—"}</span>
+          </div>
           {onViewReceipts && <button type="button" onClick={onViewReceipts}>자동매매 접수 기록 보기</button>}
           <button type="button" className="service-button-quiet" onClick={onRefresh} disabled={loading}>
             <RefreshCw size={13} aria-hidden="true" className={loading ? "animate-spin" : ""} /> 주문 새로고침

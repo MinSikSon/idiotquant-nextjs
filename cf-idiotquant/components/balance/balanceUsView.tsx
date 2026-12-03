@@ -442,6 +442,9 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
 
   // 섹션 네비게이션 — 8개를 4개로 묶는다(국내 화면과 같은 기준). "내 돈이 지금 어떤가"(자산)와
   // "기계가 뭘 하고 있나"(자동매매)를 가른다. 각 항목은 묶음의 첫 패널로 스크롤한다.
+  const filledOrders = kiCcnl.orderQuery?.accountKey === balanceKey ? kiCcnl.output ?? [] : [];
+  const pendingOrders = kiNccs.orderQuery?.accountKey === balanceKey ? kiNccs.output ?? [] : [];
+  const activeOrderQuery = viewerTab === "ccnl" ? kiCcnl : kiNccs;
   const navSections: NavSection[] = [
     { id: "section-kpi", label: "자산", icon: <Wallet size={14} /> },
     ...(hasCapital ? [{ id: "section-stocks", label: "자동매매", icon: <Bot size={14} /> }] : []),
@@ -562,7 +565,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
         {
           id: "section-kpi",
           node: (
-            <>
+            <div data-asset-summary>
               <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
                 <UsdKpiCard
                   label="총 자산 (USD)"
@@ -602,7 +605,11 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
               </section>
 
               {!isFirstLoad && (
-                <details className="group/metrics mt-2"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">추가 자산 지표<ChevronRight size={14} className="transition-transform group-open/metrics:rotate-90" /></summary>
+                <details className="group/metrics mt-2">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
+                    {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+                    <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
+                  </summary>
                   <div className="flex flex-wrap gap-2 pb-0.5">
                     <MetricChip
                       icon={<Banknote size={13} />}
@@ -669,7 +676,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
                   </div>
                 </details>
               )}
-            </>
+            </div>
           ),
         },
         {
@@ -691,6 +698,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
           node: (
             <SectionPanel id="section-balance">
               <InquireBalanceResult
+                compactDesktop={compactDesktop}
                 balanceKey={balanceKey}
                 kiBalance={kiBalance}
                 reqGetInquireBalance={reqGetOverseasStockTradingInquirePresentBalance}
@@ -788,10 +796,11 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
                 overseas
                 view={viewerTab}
                 onChange={setViewerTab}
-                filledCount={kiCcnl.output?.length ?? 0}
-                pendingCount={kiNccs.output?.length ?? 0}
+                filledCount={filledOrders.length}
+                pendingCount={pendingOrders.length}
                 loading={kiCcnl.state === "pending" || kiNccs.state === "pending"}
-                failed={(viewerTab === "ccnl" ? kiCcnl : kiNccs).state === "rejected"}
+                failed={activeOrderQuery.state === "rejected"}
+                orderQuery={activeOrderQuery.orderQuery?.accountKey === balanceKey ? activeOrderQuery.orderQuery : undefined}
                 onRefresh={() => {
                   dispatch(reqGetOverseasStockTradingInquireCcnl(balanceKey));
                   dispatch(reqGetOverseasStockTradingInquireNccs(balanceKey));
@@ -800,7 +809,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
                   setTradingView("receipts");
                   setMobileTab("section-stocks");
                 } : undefined}
-                orders={(viewerTab === "ccnl" ? kiCcnl.output ?? [] : kiNccs.output ?? []).map(item => {
+                orders={(viewerTab === "ccnl" ? filledOrders : pendingOrders).map(item => {
                   return {
                     id: item.odno, code: item.pdno, name: item.prdt_name,
                     side: brokerOrderSide(item.sll_buy_dvsn_cd, item.sll_buy_dvsn_cd_name), sideLabel: item.sll_buy_dvsn_cd_name,

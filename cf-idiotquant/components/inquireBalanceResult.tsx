@@ -81,6 +81,7 @@ type BalanceTradingGroup = {
 };
 
 interface InquireBalanceResultProps {
+    compactDesktop?: boolean;
     balanceKey: any;
     kiBalance: any;
     reqGetInquireBalance: any;
@@ -102,6 +103,14 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
 
     const isUs = !!props.kiBalance?.output3 || !!props.kiBalance?.output1?.[0]?.ovrs_item_name;
     const exRate = Number(props.kiBalance?.output2?.[0]?.frst_bltn_exrt || 0);
+    const balanceMessage = props.kiBalance.msg1;
+    const balanceFailed = props.kiBalance.state === "rejected" ||
+        (props.kiBalance.rt_cd != null && String(props.kiBalance.rt_cd) !== "0");
+    const balanceSuccess = balanceMessage && !balanceFailed ? (
+        <span data-holdings-result className="inline-flex items-center text-xs text-neutral-500 dark:text-neutral-400">
+            잔고 조회 완료<DetailHelp label="잔고 조회 결과">{balanceMessage}</DetailHelp>
+        </span>
+    ) : null;
 
     // 운용 종목(capital stock_list)의 ticker → 그룹 매핑 (잔고 종목에 그룹 배지 표시용)
     const groupByTicker = useMemo(() => {
@@ -195,6 +204,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                         </h1>
                         <p className="text-xs text-neutral-500 font-medium uppercase tracking-wider">Real-time Portfolio</p>
                     </div>
+                    {props.compactDesktop && balanceSuccess}
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -252,20 +262,15 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                 </div>
             </details>
 
-            {props.kiBalance.msg1 && (() => {
-                // KIS rt_cd: "0" = 정상. 그 외 값이면 오류/경고로 보고 강조.
-                const isError = props.kiBalance.state === "rejected" ||
-                    (props.kiBalance.rt_cd != null && String(props.kiBalance.rt_cd) !== "0");
-                if (!isError) return <div className="flex items-center text-xs text-neutral-500 dark:text-neutral-400">잔고 조회 완료<DetailHelp label="잔고 조회 결과">{props.kiBalance.msg1}</DetailHelp></div>;
-                return (
-                    <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-2.5 dark:border-red-900/50 dark:bg-red-950/30 md:gap-3 md:p-4">
-                        <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-500" />
-                        <p className="text-sm font-medium leading-relaxed text-red-700 dark:text-red-300">
-                            {props.kiBalance.msg1}
-                        </p>
-                    </div>
-                );
-            })()}
+            {balanceMessage && balanceFailed && (
+                <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-2.5 dark:border-red-900/50 dark:bg-red-950/30 md:gap-3 md:p-4">
+                    <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-500" />
+                    <p className="text-sm font-medium leading-relaxed text-red-700 dark:text-red-300">
+                        {balanceMessage}
+                    </p>
+                </div>
+            )}
+            {!props.compactDesktop && balanceSuccess && <div>{balanceSuccess}</div>}
 
             {/* 테이블 섹션 */}
             <div data-holdings-table className="overflow-hidden bg-surface-card dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
@@ -275,6 +280,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                     onOpenOrder={handleOpenOrderModal}
                     groupByTicker={groupByTicker}
                     countryTradingActive={props.countryTradingActive}
+                    compactDesktop={props.compactDesktop}
                 />
             </div>
 
@@ -305,7 +311,14 @@ function SummaryItem({ icon, label, value, subValue, colorClass = "dark:text-whi
     );
 }
 
-function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker, countryTradingActive }: { inventoryData: any[], isUs: boolean, onOpenOrder: (stock: any, mode?: "buy" | "sell", qty?: string) => void, groupByTicker?: Map<string, BalanceTradingGroup>; countryTradingActive?: boolean | null }) {
+function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker, countryTradingActive, compactDesktop }: {
+    inventoryData: any[];
+    isUs: boolean;
+    onOpenOrder: (stock: any, mode?: "buy" | "sell", qty?: string) => void;
+    groupByTicker?: Map<string, BalanceTradingGroup>;
+    countryTradingActive?: boolean | null;
+    compactDesktop?: boolean;
+}) {
     const [sortConfig, setSortConfig] = useState<any>({ key: "evlu_amt", direction: "desc" });
     const router = useRouter();
 
@@ -465,7 +478,8 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                             <th className="p-4 text-center w-16 text-[10px] font-semibold text-neutral-400 uppercase">#</th>
                             <TableHeader label="종목명" icon={<Building2 size={12} />} sortKey="name" currentConfig={sortConfig} onSort={handleSort} />
                             <TableHeader label="보유수량" icon={<Layers size={12} />} sortKey="qty" align="right" currentConfig={sortConfig} onSort={handleSort} />
-                            <TableHeader label={isUs ? "현재가 / 매입단가 (KRW 환산)" : "현재가 / 매입단가 (KRW)"} icon={<Banknote size={12} />} sortKey="price" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={compactDesktop ? "현재가" : isUs ? "현재가 / 매입단가 (KRW 환산)" : "현재가 / 매입단가 (KRW)"} icon={<Banknote size={12} />} sortKey="price" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            {compactDesktop && <TableHeader label="매입단가" sortKey="avg_price" align="right" currentConfig={sortConfig} onSort={handleSort} />}
                             <TableHeader label="수익률" icon={<Percent size={12} />} sortKey="profit_rt" align="right" currentConfig={sortConfig} onSort={handleSort} />
                             <TableHeader label="매입금액" icon={<Wallet size={12} />} sortKey="pchs_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
                             <TableHeader label="평가금액" icon={<BadgeDollarSign size={12} />} sortKey="evlu_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
@@ -474,7 +488,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                     </thead>
                     <tbody className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
                         {sortedItems.length === 0 && (
-                            <EmptyRow colSpan={8} message="보유 종목이 없습니다" />
+                            <EmptyRow colSpan={compactDesktop ? 9 : 8} message="보유 종목이 없습니다" />
                         )}
                         {sortedItems.map((item, idx) => {
                             const profitRt = Number(getFieldValue(item, "profit_rt"));
@@ -498,14 +512,15 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                     <td className="p-4 text-right tabular-nums text-sm font-bold dark:text-neutral-300">
                                         {formatValue(qty, "QTY")}
                                     </td>
-                                    <td className="p-4 text-right tabular-nums text-sm"><div data-holding-prices className="space-y-0.5">
+                                    <td className="p-4 text-right tabular-nums text-sm"><div className="space-y-0.5">
                                         <div className="font-semibold dark:text-neutral-200">
                                             {formatValue(price, "MONEY")}
                                         </div>
-                                        <div className="text-[11px] text-neutral-400 font-medium">
+                                        {!compactDesktop && <div className="text-[11px] text-neutral-400 font-medium">
                                             {formatValue(avgPrice, "MONEY")}
-                                        </div>
+                                        </div>}
                                     </div></td>
+                                    {compactDesktop && <td className="whitespace-nowrap p-4 text-right text-sm tabular-nums text-neutral-500 dark:text-neutral-400">{formatValue(avgPrice, "MONEY")}</td>}
                                     <td className={`p-4 text-right tabular-nums text-sm font-semibold ${isPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}`}>
                                         {isPositive ? "▲ +" : "▼ "}{profitRt.toFixed(2)}%
                                     </td>
@@ -560,7 +575,7 @@ function TableHeader({ label, icon, sortKey, align = "left", currentConfig, onSo
             onClick={() => onSort(sortKey)}
         >
             <div className={`flex items-center gap-1.5 ${align === "right" ? "justify-end" : "justify-start"}`}>
-                <span aria-hidden="true" className="shrink-0 text-neutral-400">{icon}</span>
+                {icon && <span aria-hidden="true" className="shrink-0 text-neutral-400">{icon}</span>}
                 <span className={`text-[10px] font-semibold uppercase tracking-widest ${isActive ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-400"}`}>
                     {label}
                 </span>
