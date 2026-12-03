@@ -12,6 +12,9 @@ export const getFinnhubUsFinancialsReported: any = async (PDNO: string) => {
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
+export const getSecShareHistory = async (PDNO: string) =>
+    getKoreaInvestmentRequest(`/finnhub/api/v1/stock/financials-reported?${new URLSearchParams({ PDNO, history: 'shares' })}`);
+
 interface AdditionalHeaders {
     authorization?: string;
     kakaoId?: string;

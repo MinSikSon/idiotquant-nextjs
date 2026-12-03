@@ -232,6 +232,7 @@
     "marketCapSource": "Historical market cap and source",
     "portal": "Korea Public Data Portal",
     "savedPrice": "Stored daily data",
+    "secShares": "SEC filed share count × close",
     "baseline": "Baseline",
     "returnBaseline": "Return baseline",
     "relativeTo": "Versus {date}",
@@ -254,8 +255,8 @@
     "median": "Median {value}% · {rising}/{total} stocks rose",
     "returnNotice": "Price changes exclude dividends, fees, and taxes.",
     "method": "Pricing method and data",
-    "methodKr": "A Korean stock’s adjusted price is its market cap on the trading day divided by the listed share count at lookup. If stored data and the historical price and share count cannot provide the market cap, it is fetched from the Korea Public Data Portal.",
-    "methodUs": "U.S. stocks and stocks missing an adjusted price for any selected day use closing prices for all dates. For a market holiday, the nearest prior trading day is used.",
+    "methodKr": "The adjusted price is the market cap on the trading day divided by the listed share count on the latest compared trading day. For a Korean stock, if stored data and the historical price and share count cannot provide the market cap, it is fetched from the Korea Public Data Portal. For a U.S. stock, the market cap is the close times the share count in the SEC filing at that time. Days with a split or reverse split after the filing date are not converted.",
+    "methodUs": "Stocks missing an adjusted price for any selected day use closing prices for all dates. For a market holiday, the nearest prior trading day is used.",
     "methodAdjusted": "Adjusted prices reflect share-count changes from splits, reverse splits, and capital increases or reductions. They use market cap as recorded and may differ from the closing price. Closing prices may omit share-count changes if the source quotes are unadjusted.",
     "methodMetrics": "P/E, P/B, EPS, BPS, and ROE reflect values at lookup. Values stored in the browser are not updated automatically.",
     "opening": "Loading comparison…"
