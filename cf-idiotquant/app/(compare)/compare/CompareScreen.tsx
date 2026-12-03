@@ -23,8 +23,9 @@ import { getOverseasPriceQuotationsDailyPrice, getQuotationsPriceDetail, getQuot
 import { calculatePriceReturns, summarizeReturns } from './priceReturns';
 import { historicalPrice } from './historicalPrice';
 import { getScanDailyByTicker } from '@/lib/features/algorithmTrade/algorithmTradeAPI';
-import { comparisonPrices, historicalMarketCap } from '@/lib/features/compare/pricing';
-import { getExternalMarketCap } from '@/lib/features/compare/marketCap';
+import { comparisonPrices, historicalMarketCap, secShareCounts, usHistoricalMarketCap, type ShareCount } from '@/lib/features/compare/pricing';
+import { getSecShareHistory } from '@/lib/features/finnhubUsMarket/finnhubUsMarketAPI';
+import { getExternalMarketCap, type MarketCapUpdate } from '@/lib/features/compare/marketCap';
 import { loadStaticStockData, type StaticStockData } from '@/lib/utils/stockSearchData';
 import { isUsTicker, resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
@@ -58,7 +59,16 @@ const positiveShares = (value: unknown): number | undefined => {
 const show = (n: number | undefined, digits = 2) => n == null ? '—' : n.toLocaleString('ko-KR', { maximumFractionDigits: digits });
 const formatDate = (date: string) => /^\d{8}$/.test(date) ? `${date.slice(0, 4)}.${date.slice(4, 6)}.${date.slice(6)}` : date;
 
-async function getHistoricalPrice(ticker: string, market: 'KR' | 'US', date: string, history: unknown) {
+type PriceSources = { history?: unknown; shareCounts: ShareCount[] };
+
+// 국내는 스캔 기록의 시총, 미국은 SEC 공시 주식 수로 과거 시총을 만든다.
+async function getPriceSources(ticker: string, market: 'KR' | 'US'): Promise<PriceSources> {
+  return market === 'KR'
+    ? { history: await getScanDailyByTicker(ticker, 200).catch(() => undefined), shareCounts: [] }
+    : { shareCounts: await getSecShareHistory(ticker).then(secShareCounts).catch(() => []) };
+}
+
+async function getHistoricalPrice(ticker: string, market: 'KR' | 'US', date: string, { history, shareCounts }: PriceSources) {
   const end = date.replaceAll('-', '');
   const startDate = new Date(`${date}T00:00:00Z`);
   startDate.setUTCDate(startDate.getUTCDate() - 14);
@@ -66,18 +76,28 @@ async function getHistoricalPrice(ticker: string, market: 'KR' | 'US', date: str
     ? await getInquireDailyItemChartPrice(ticker, startDate.toISOString().slice(0, 10).replaceAll('-', ''), end)
     : await getOverseasPriceQuotationsDailyPrice(ticker, end);
   const price = historicalPrice(result, market, end);
+  if (market === 'US') return { ...price, ...await getUsMarketCap(ticker, price.priceDate, shareCounts, result) };
   const marketCap = historicalMarketCap(history, market, price.priceDate);
   if (marketCap) return { ...price, marketCap };
-  if (market === 'US') return price;
   // 휴장일에는 선택일이 아니라 KIS가 확인한 실제 거래일로 외부 시총을 조회한다.
   return { ...price, ...await getExternalMarketCap(ticker, price.priceDate) };
 }
 
+async function getUsMarketCap(ticker: string, priceDate: string, shareCounts: ShareCount[], raw?: unknown): Promise<MarketCapUpdate> {
+  if (!shareCounts.length) return {};
+  const [rawResult, adjusted] = await Promise.all([
+    raw ?? getOverseasPriceQuotationsDailyPrice(ticker, priceDate).catch(() => undefined),
+    getOverseasPriceQuotationsDailyPrice(ticker, priceDate, true).catch(() => undefined),
+  ]);
+  const marketCap = usHistoricalMarketCap(rawResult, adjusted, shareCounts, priceDate);
+  return marketCap ? { marketCap, marketCapSource: 'sec' } : {};
+}
+
 async function loadStock(ticker: string, market: 'KR' | 'US', nameHint: string, dates: string[]): Promise<ComparisonStock> {
   const domesticName = Object.entries(corpCodes as Record<string, { stock_code?: string }>).find(([, item]) => item.stock_code === ticker)?.[0] ?? nameHint;
-  const historyPromise = market === 'KR' ? getScanDailyByTicker(ticker, 200).catch(() => undefined) : Promise.resolve(undefined);
+  const sourcesPromise = getPriceSources(ticker, market);
   const pricesPromise = Promise.all(dates.map(async date => {
-    try { return [date, await getHistoricalPrice(ticker, market, date, await historyPromise)] as const; }
+    try { return [date, await getHistoricalPrice(ticker, market, date, await sourcesPromise)] as const; }
     catch (e) { return [date, { error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }] as const; }
   }));
   let stock: ComparisonStock;
@@ -151,7 +171,6 @@ function ComparePageContent() {
   useEffect(() => {
     if (!comparisonReady || sessionLoading || loading || dateLoading) return;
     for (const stock of stocks) {
-      if (stock.market !== 'KR') continue;
       const missing = dates.flatMap(date => {
         const price = stock.prices[date];
         const key = `${stock.id}:${date}:${price?.priceDate}`;
@@ -160,9 +179,13 @@ function ComparePageContent() {
         return [{ date, priceDate: price.priceDate }];
       });
       // 같은 종목의 날짜는 순차 조회해 저장본 복원 시 요청이 몰리지 않게 한다.
+      if (!missing.length) continue;
       void (async () => {
+        const { shareCounts } = stock.market === 'US' ? await getPriceSources(stock.ticker, 'US') : { shareCounts: [] };
         for (const { date, priceDate } of missing) {
-          const update = await getExternalMarketCap(stock.ticker, priceDate);
+          const update = stock.market === 'US'
+            ? await getUsMarketCap(stock.ticker, priceDate, shareCounts)
+            : await getExternalMarketCap(stock.ticker, priceDate);
           dispatch(marketCapReceived({ id: stock.id, date, priceDate, update }));
         }
       })();
@@ -214,8 +237,7 @@ function ComparePageContent() {
     try {
       if (!replace && !dates.includes(request.date)) {
         for (const stock of stocks) {
-          const history = stock.market === 'KR' ? await getScanDailyByTicker(stock.ticker, 200).catch(() => undefined) : undefined;
-          const price = await getHistoricalPrice(stock.ticker, stock.market, request.date, history)
+          const price = await getHistoricalPrice(stock.ticker, stock.market, request.date, await getPriceSources(stock.ticker, stock.market))
             .catch(e => ({ error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }));
           dispatch(datePriceReceived({ id: stock.id, date: request.date, price }));
         }
@@ -334,8 +356,7 @@ function ComparePageContent() {
     if (!isComparisonDate(date) || sessionLoading || dates.includes(date) || dates.length >= limits.dates || loading || dateLoading) return;
     dispatch(dateLoadStarted(date));
     await Promise.all(stocks.map(async stock => {
-      const history = stock.market === 'KR' ? await getScanDailyByTicker(stock.ticker, 200).catch(() => undefined) : undefined;
-      const result = await getHistoricalPrice(stock.ticker, stock.market, date, history)
+      const result = await getHistoricalPrice(stock.ticker, stock.market, date, await getPriceSources(stock.ticker, stock.market))
         .catch(e => ({ error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }));
       dispatch(datePriceReceived({ id: stock.id, date, price: result }));
     }));
@@ -355,7 +376,7 @@ function ComparePageContent() {
     return item?.loading ? <Loader2 size={16} className="animate-spin" aria-label={t("priceLoading")} /> : item?.price ? <>
       <p>{`${stock.currency}${show(value)}`}</p>
       <p className="mt-1 text-xs font-normal text-neutral-600 dark:text-neutral-400">{formatDate(item.priceDate!)} {comparison.closing ? t("closing") : t("adjusted")}</p>
-      {item.marketCap && <p className="mt-1 text-xs font-normal text-neutral-500">{t("marketCap")} {stock.currency}{show(item.marketCap, 0)} · {item.marketCapSource === 'data-go-kr' ? t("portal") : t("savedPrice")}</p>}
+      {item.marketCap && <p className="mt-1 text-xs font-normal text-neutral-500">{t("marketCap")} {stock.currency}{show(item.marketCap, 0)} · {t(item.marketCapSource === 'data-go-kr' ? "portal" : item.marketCapSource === 'sec' ? "secShares" : "savedPrice")}</p>}
       {item.marketCapError && <p className="mt-1 text-xs font-normal text-amber-700 dark:text-amber-400">{item.marketCapError}</p>}
       {result && <p className={`mt-1 text-xs font-semibold ${result.baseline ? 'text-neutral-600 dark:text-neutral-400' : result.percent >= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'}`}>{result.baseline ? t("returnBaseline") : `${result.percent >= 0 ? '+' : ''}${show(result.percent)}%`}</p>}
     </> : <span className="text-xs font-normal text-rose-600 dark:text-rose-400">{item?.error ?? t("noPrice")}</span>;
@@ -496,7 +517,7 @@ function ComparePageContent() {
                 <div className="space-y-1 px-3 pb-2 text-xs text-neutral-600 dark:text-neutral-400">
                   {dates.map(date => {
                     const item = stock.prices[date];
-                    return item?.marketCap ? <p key={date} className="break-words tabular-nums">{formatDate(item.priceDate ?? date.replaceAll('-', ''))} · {stock.currency}{show(item.marketCap, 0)} · {item.marketCapSource === 'data-go-kr' ? t("portal") : t("savedPrice")}</p> : null;
+                    return item?.marketCap ? <p key={date} className="break-words tabular-nums">{formatDate(item.priceDate ?? date.replaceAll('-', ''))} · {stock.currency}{show(item.marketCap, 0)} · {t(item.marketCapSource === 'data-go-kr' ? "portal" : item.marketCapSource === 'sec' ? "secShares" : "savedPrice")}</p> : null;
                   })}
                 </div>
               </details>}

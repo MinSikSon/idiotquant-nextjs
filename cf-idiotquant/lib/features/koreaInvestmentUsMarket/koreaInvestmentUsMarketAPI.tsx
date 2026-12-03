@@ -1,7 +1,7 @@
 import { getKoreaInvestmentRequest, postKoreaInvestmentRequest } from "../koreaInvestment/koreaInvestmentAPI";
 
-export const getOverseasPriceQuotationsDailyPrice: any = async (PDNO: string, FID_INPUT_DATE_1: string) => {
-    const subUrl = `/uapi/overseas-price/v1/quotations/dailyprice?PDNO=${PDNO}&FID_INPUT_DATE_1=${FID_INPUT_DATE_1}`;
+export const getOverseasPriceQuotationsDailyPrice: any = async (PDNO: string, FID_INPUT_DATE_1: string, adjusted = false) => {
+    const subUrl = `/uapi/overseas-price/v1/quotations/dailyprice?PDNO=${PDNO}&FID_INPUT_DATE_1=${FID_INPUT_DATE_1}${adjusted ? '&adjusted=true' : ''}`;
     const additionalHeaders: AdditionalHeaders = {
         // "kakaoId": getCookie("kakaoId"),
         // "PDNO": PDNO,

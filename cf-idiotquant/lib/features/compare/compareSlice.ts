@@ -3,7 +3,7 @@ import type { ComparisonSnapshot } from './storage';
 import { reducerRegistry } from '../../reducerRegistry';
 import type { MarketCapUpdate } from './marketCap';
 
-export type ComparisonPrice = { price?: number; marketCap?: number; marketCapSource?: 'data-go-kr'; marketCapError?: string; priceDate?: string; loading?: boolean; error?: string };
+export type ComparisonPrice = { price?: number; marketCap?: number; marketCapSource?: 'data-go-kr' | 'sec'; marketCapError?: string; priceDate?: string; loading?: boolean; error?: string };
 export type ComparisonStock = {
   id: string; name: string; ticker: string; market: 'KR' | 'US';
   currentShares?: number;
@@ -63,7 +63,7 @@ export const compareSlice = createSlice({
       const stock = state.stocks.find(item => item.id === id);
       const price = stock?.prices[date];
       // 삭제·재조회 중이거나 더 최신인 조회값은 늦게 도착한 보정으로 덮지 않는다.
-      if (stock?.market === 'KR' && price && !price.loading && price.priceDate === priceDate && !price.marketCap) {
+      if (stock && price && !price.loading && price.priceDate === priceDate && !price.marketCap) {
         Object.assign(price, update);
       }
     },
