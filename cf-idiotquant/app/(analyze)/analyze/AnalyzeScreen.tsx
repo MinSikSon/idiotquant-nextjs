@@ -26,16 +26,14 @@ import { selectLikedList, selectTogglePending, selectLikesState, reqGetMyLikes, 
 import dynamic from 'next/dynamic';
 import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { useStockSearch } from '@/app/(search)/search/hooks/useStockSearch';
-import { selectKrMarketHistory } from '@/lib/features/searchHistory/searchHistorySlice';
 import {
-  AlertCircle, Loader2, Flame, CheckCircle,
+  AlertCircle, Loader2, CheckCircle,
   Heart, ChevronDown, FileText, Plus, GitCompareArrows,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from '@/components/pageHeader';
 import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
-import StockLikeStats from '@/components/stockLikeStats';
 import FinancialFreshnessNotice from '@/components/financial-freshness';
 import { analysisFinancialPeriods } from '@/lib/utils/financialFreshness';
 import { usAnalysisAvailability } from '@/lib/utils/usAnalysisAvailability';
@@ -92,16 +90,9 @@ const FinancialBars = dynamic(
   () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars }))
 );
 
-const AnalysisIntro = dynamic(() => import('./components/AnalysisIntro'));
-
-import { krStockCode, krStockDisplayName } from "@/lib/utils/krStockNames";
+import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import { useUsStockDirectory, usStockDisplayName } from "@/lib/utils/usStockNames";
 import { loadStaticStockData, type StaticStockData } from '@/lib/utils/stockSearchData';
-
-import {
-  reqGetSearchLog,
-  selectPopularStocks,
-} from '@/lib/features/searchLog/searchLogSlice';
 
 import {
   calculateKrNcavRatio, calculateKrNcavValue,
@@ -324,9 +315,6 @@ function AnalyzeContent() {
   const searchParams = useSearchParams();
   const { onSearch, krOrUs, data, name, waitResponse } = useStockSearch();
 
-  const krMarketHistory = useAppSelector(selectKrMarketHistory);
-  const popularStocks = useAppSelector(selectPopularStocks) || [];
-
   const { data: session } = useSession();
   const isLoggedIn = !!session;
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
@@ -370,11 +358,10 @@ function AnalyzeContent() {
 
   useEffect(() => {
     setHasMounted(true);
-    dispatch(reqGetSearchLog('10'));
     loadStaticStockData().then(setStaticStockData).catch(() => {
       addToast('error', t("directoryError"));
     });
-  }, [dispatch, addToast, t]);
+  }, [addToast, t]);
 
 
   const handleSearch = useCallback((stockName: string) => {
@@ -561,15 +548,9 @@ function AnalyzeContent() {
 
   // 헤더와 카드가 함께 쓰는 표시용 값 (같은 식을 두 곳에 적으면 한쪽만 고쳐진다)
   const tickerLabel = krOrUs === 'US' ? name : (stockData?.stockTicker || tickerFromUrl || '');
-  const usDirectory = useUsStockDirectory(!tickerFromUrl || krOrUs === 'US');
+  const usDirectory = useUsStockDirectory(krOrUs === 'US');
   const localizedDisplayName = krOrUs === 'KR' ? krStockDisplayName(tickerLabel, displayName, locale)
     : usStockDisplayName(usDirectory?.get(tickerLabel.toUpperCase()), displayName, locale);
-  const shortcutLabel = (ticker: string, name: string) => {
-    const code = krStockCode(ticker) ?? krStockCode(name);
-    const localized = code ? krStockDisplayName(code, name, locale)
-      : usStockDisplayName(usDirectory?.get(ticker.toUpperCase()), name, locale);
-    return locale !== 'ko' && localized !== (code ?? ticker) ? `${localized} · ${code ?? ticker}` : localized;
-  };
   const etfMarket = krOrUs === 'US' ? 'US' : 'KR';
   const isInEtfDraft = etfDraft?.market === etfMarket && etfDraft.holdings.some(holding => holding.ticker === tickerLabel);
   useEffect(() => {
@@ -633,10 +614,9 @@ function AnalyzeContent() {
       {/* ── 헤더 ── */}
       <PageHeader
         icon={isPriceLoaded ? <StockLogo key={tickerLabel} ticker={tickerLabel} name={displayName} isUs={krOrUs === 'US'} /> : undefined}
-        className={cn(styles.header, !tickerFromUrl && styles.emptyHeader)}
+        className={styles.header}
         containerClassName={ANALYZE_WIDTH}
-        title={isPriceLoaded ? <StockName key={tickerFromUrl} name={localizedDisplayName || tickerLabel} /> : !tickerFromUrl ? t("search") : t("title")}
-        description={!tickerFromUrl ? t("description") : undefined}
+        title={isPriceLoaded ? <StockName key={tickerFromUrl} name={localizedDisplayName || tickerLabel} /> : t("title")}
         meta={tickerFromUrl ? <>
           <div className="flex min-w-0 items-center gap-1.5" aria-label={t("quote")}>
             <span className={styles.quoteTicker}>{isPriceLoaded ? tickerLabel : tickerFromUrl}</span>
@@ -680,43 +660,6 @@ function AnalyzeContent() {
       >
         <PageSearch purpose="analyze" onSelect={handleSearch} />
 
-        {/* 인기 종목 + 최근 검색 — 검색 화면에서만 보여준다 */}
-        {!isPriceLoaded && (popularStocks.length > 0 || krMarketHistory.length > 0) && (
-          <div data-header-detail className={cn(styles.history, "md:border-t")}>
-            {popularStocks.length > 0 && (
-              <div className={cn(ANALYZE_WIDTH, "py-2 flex items-center gap-3")}>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Flame size={11} className="text-amber-500" />
-                  <span className="text-sm font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-normal" title={t("popularHint")}>{t("popular")}</span>
-                </div>
-                <div className={styles.historyList}>
-                  {popularStocks.slice(0, 8).map((s: any, i: number) => (
-                    <button key={s.ticker} type="button" onClick={() => handleSearch(s.ticker)}
-                      className={cn("service-button", styles.stockShortcut)}
-                    >
-                      <span className={cn(styles.rank, "w-3.5 h-3.5 flex items-center justify-center rounded-full text-sm shrink-0")}>{i + 1}</span>
-                      {shortcutLabel(s.ticker, s.name)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {krMarketHistory.length > 0 && (
-              <div className={cn(ANALYZE_WIDTH, "py-2 flex items-center gap-3", !isPriceLoaded && popularStocks.length > 0 && "border-t border-neutral-100 dark:border-border-subtle-dark/40")}>
-                <span className="text-sm font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-normal shrink-0">{t("recent")}</span>
-                <div className={styles.historyList}>
-                  {krMarketHistory.slice().reverse().slice(0, 8).map((s, i) => (
-                    <button key={i} type="button" onClick={() => handleSearch(s)}
-                      className={cn("service-button", styles.stockShortcut)}
-                    >
-                      {shortcutLabel(s, s)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
       </PageHeader>
 
       {/* ── 메인 ── */}
@@ -727,12 +670,7 @@ function AnalyzeContent() {
           시작선이 다른 쪽이 더 크게 걸린다. 카드 여백이 다시 두꺼워지면 여기가
           아니라 카드 쪽을 줄인다. */}
       <main className={cn(ANALYZE_WIDTH, styles.content, "pb-8")}>
-        {!tickerFromUrl ? (
-          <>
-            <StockLikeStats />
-            <AnalysisIntro />
-          </>
-        ) : (
+        {tickerFromUrl && (
           <>
             {waitResponse && !isPriceLoaded && <ResultSkeleton />}
             {!waitResponse && tickerFromUrl === name && krOrUs === 'US' && !isPriceLoaded && (
