@@ -19,11 +19,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         "/compare": "Compare financial metrics and historical price changes across stocks.",
         "/backtest": "Evaluate strategies and portfolio performance using historical stock screening data.",
     };
-    // 내 관심종목은 발굴 화면의 필터로 열리지만, 일반 사용자에게는 별개의 기능이다.
-    const watchlist = path === "/screener" && searchParams.filter === "liked";
-    const feature = watchlist
-        ? { title: english ? "My watchlist" : "내 관심종목", description: english ? "See the stocks you saved and how their prices change." : "관심 있는 종목을 모아 보고 가격 변화를 확인할 수 있습니다." }
-        : english ? { title: titles[path], description: descriptions[path] } : RESEARCH_FEATURES[path];
+    const feature = english ? { title: titles[path], description: descriptions[path] } : RESEARCH_FEATURES[path];
     const billingEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
     const retry = access === "unavailable";
     const query = new URLSearchParams();

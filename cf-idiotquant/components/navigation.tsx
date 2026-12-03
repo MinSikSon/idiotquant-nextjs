@@ -12,6 +12,7 @@ import { PageShareTools } from "@/components/page-share";
 import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
 import { cn } from "@/lib/utils";
+import { WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { isResearchPath } from "@/lib/researchAccess";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
@@ -63,7 +64,7 @@ const MAIN_NAV: NavItem[] = [
 
 const RESEARCH_NAV: NavItem[] = [
   { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows, adminOnly: true },
-  { label: "내 관심종목", message: "watchlist", href: "/screener?filter=liked", icon: Heart, authOnly: true },
+  { label: "내 관심종목", message: "watchlist", href: WATCHLIST_HREF, icon: Heart, authOnly: true },
 ];
 
 const OTHER_SERVICES_NAV: NavItem[] = [

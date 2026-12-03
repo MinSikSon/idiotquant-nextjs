@@ -81,7 +81,7 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
             }
             if (name.endsWith('/sample')) return { getWatchlistSample: () => sample() };
             if (name.endsWith('/changes')) return changes;
-            if (name.endsWith('/investmentFlow')) return { analysisHref: (ticker: string) => `/analyze?ticker=${ticker}`, WATCHLIST_HREF: '/screener?filter=liked' };
+            if (name.endsWith('/investmentFlow')) return { analysisHref: (ticker: string) => `/analyze?ticker=${ticker}`, WATCHLIST_HREF: '/watchlist' };
             if (name.endsWith('/strategy-labels')) return { useStrategyText: () => (id: string) => id };
             if (name.endsWith('/stock-search-provider')) return { useStockSearchModal: () => ({ openSearch() {} }) };
             if (name.endsWith('/review')) return {
@@ -120,6 +120,7 @@ test('홈은 변화 확인과 수동 새로고침 없이 관심종목을 바로 
     await h.settle();
     assert.match(h.text(), /내 관심종목 · 1/);
     assert.match(h.text(), /삼성전자/);
+    assert.ok(h.nodes().some(node => node.props?.href === '/watchlist'));
     assert.doesNotMatch(h.text(), /지난 확인|확인 완료|새로고침|내 관심종목, 매일 짧게/);
     assert.equal(h.nodes().find(node => node.type === 'section').props['aria-labelledby'], 'watchlist-title');
     h.focus(); await h.settle();

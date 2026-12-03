@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 import * as researchAccess from '@/lib/researchAccess';
+import { WATCHLIST_HREF } from '@/lib/investmentFlow';
 
 function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', viewAsUser = false, access?: 'granted' | 'subscription-required', mobile = true) {
   const states: unknown[] = [];
@@ -57,6 +58,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       if (name === '@/lib/viewAsUser') return { useViewAsUser: () => viewAsUser };
       if (name === '@/components/stock-search-provider') return { useStockSearchModal: () => ({ researchGranted: access === 'granted' }) };
       if (name === '@/lib/researchAccess') return researchAccess;
+      if (name === '@/lib/investmentFlow') return { WATCHLIST_HREF };
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ active: true }) };
       return {};
@@ -120,15 +122,17 @@ test('비로그인 메뉴에서 리서치 항목이 없어도 종목 검색은 �
   }
 });
 
-test('구독 상태를 확인하면 활성 구독자의 메뉴 잠금만 사라진다', () => {
+test('구독 상태는 리서치 메뉴 잠금에 반영되고 관심종목은 로그인으로 열 수 있다', () => {
   for (const access of ['granted', 'subscription-required'] as const) {
-    const app = header(0, '/', 'user', false, access);
+    const app = header(0, '/', 'admin', false, access);
     const { serviceMenus } = app.render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
     for (const menu of serviceMenus) {
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-      const watchlist = research.props.children[1].find((link: any) => link.props.href === '/screener?filter=liked');
-      assert.equal(watchlist.props.children[2]?.props['aria-label'], locked);
+      const watchlist = research.props.children[1].find((link: any) => link.props.href === '/watchlist');
+      assert.equal(watchlist.props.children[2], null);
+      const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
+      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
     }
   }
 });
@@ -148,7 +152,7 @@ test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·
       const linksIn = (item: any) => Array.from(item.props.children[1], (link: any) => link.props.href);
       const admin = role === 'admin' && !viewAsUser;
       assert.deepEqual(linksIn(section('주요 서비스')), admin ? ['/', '/screener'] : ['/']);
-      assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/screener?filter=liked'] : role ? ['/screener?filter=liked'] : []);
+      assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/watchlist'] : role ? ['/watchlist'] : []);
       const otherServices = section('기타 서비스');
       if (admin) {
         assert.deepEqual(linksIn(otherServices), ['/calculator', '/etfs', '/ledger', '/games']);
