@@ -26,6 +26,9 @@ const stepTitles = {
 const button = `service-button ${styles.control} px-3 py-2`;
 const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
+// 분기별 주가처럼 지그재그로 들어와 적정가 원(r=112)으로 수렴하는 선
+const PRICE_TICKS = [[64, 274], [74, 284], [86, 262], [96, 270], [104, 250]];
+const PRICE_SPIRAL = "M52 292L64 274L74 284L86 262L96 270L104 250L92 241L82 231L74 219L67 206L63 191L62 176L62 162L66 147L71 134L78 121L87 110L97 100L107 91L119 83L131 76L144 71L157 67L172 65L186 65L201 67L215 71L229 77L241 86L252 96L261 108L268 122L272 136L275 150L276 165L274 179L271 193L267 207L261 220L254 232L245 244L235 254L223 263L211 271L197 276L182 280L167 281L152 280L137 276L123 270L110 262L99 253L89 242L80 229L74 216L69 202L65 188L64 174L64 159L65 145L69 130L75 116L82 103L92 91L103 81L115 72L129 66L144 61L159 59L174 59L189 61L204 66L217 72L230 79L242 89L252 99L261 111L269 124L275 138L279 152L281 167L281 183L278 198L274 212L267 226L259 239L248 250L236 260L223 268L209 274L195 278L180 280L164 280L149 278L135 275L121 269L108 262L95 252L85 242L75 229L68 216L62 202L59 187L58 171L59 156L62 141L67 127L74 113L82 100L93 89L105 79L118 71L132 65L146 61L162 58L177 58";
 
 export default function MailingOnboarding({ home = false, signedIn, email, marketIndicators }: { home?: boolean; signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
@@ -67,7 +70,21 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
             <div className={`${styles.page} ${styles.welcome} ${home ? styles.homePage : ""} relative`}>
                 <div className={home ? styles.homeWelcome : "contents"}>
                     <div className={styles.welcomeContent}>
+                        {home && (
+                            <svg className={styles.homeOrbit} viewBox="0 0 900 900" aria-hidden="true">
+                                <ellipse cx="450" cy="450" rx="402" ry="392" transform="rotate(-6 450 450)" />
+                                <ellipse cx="452" cy="446" rx="396" ry="405" transform="rotate(11 450 450)" />
+                                <circle className={styles.fairValue} cx="450" cy="450" r="398" />
+                            </svg>
+                        )}
                         <div className={styles.welcomeIllustration}>
+                            {home && (
+                                <svg className={styles.priceSpiral} viewBox="0 0 340 340" aria-hidden="true">
+                                    <circle className={styles.fairValue} cx="170" cy="170" r="112" />
+                                    <path d={PRICE_SPIRAL} />
+                                    {PRICE_TICKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" className={i % 2 ? styles.tickDown : styles.tickUp} />)}
+                                </svg>
+                            )}
                             <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
                         </div>
                         <div className={styles.welcomeCopy}>
@@ -84,7 +101,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                             ) : (
                                 <>
                                     <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                                        예시 메일 보기
+                                        아침 종목 메일 미리보기
                                     </button>
                                     <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
                                 </>
