@@ -346,6 +346,49 @@
   letter-spacing: -.04em;
 }
 
+.homeWelcome .welcomeIllustration {
+  position: relative;
+}
+
+.homeWelcome .welcomeIllustration img {
+  position: relative;
+}
+
+.priceSpiral {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 142%;
+  height: 142%;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.priceSpiral path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+
+.fairValue {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.tickUp { fill: #ef4444; }
+.tickDown { fill: #3b82f6; }
+
+.homeOrbit {
+  display: none;
+}
+
 .homeWelcome .startButton {
   max-width: 19rem;
   min-height: 3.25rem;
@@ -395,7 +438,7 @@
 
   .homeWelcome {
     --wrap-height: 51rem;
-    --wrap-radius: clamp(14rem, 21vw, 19rem);
+    --wrap-radius: clamp(18rem, 26vw, 25rem);
     grid-template-areas: "research mailing";
     grid-template-rows: auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -404,6 +447,7 @@
   }
 
   .homeWelcome .welcomeContent {
+    position: relative;
     grid-area: 1 / 1 / 2 / -1;
     z-index: 1;
     align-content: center;
@@ -433,19 +477,52 @@
     padding-inline-end: 3rem;
   }
 
+  .homeOrbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    width: calc(var(--wrap-radius) * 2.15);
+    height: calc(var(--wrap-radius) * 2.15);
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .homeOrbit ellipse {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.2;
+    opacity: .4;
+  }
+
+  .homeOrbit .fairValue {
+    stroke-dasharray: 2 9;
+    opacity: .35;
+  }
+
+  /* 가운데 문구가 원 안에 들어가는 넓은 화면에서만 연필 원을 그린다 */
+  @media (min-width: 80rem) {
+    .homeOrbit {
+      display: block;
+    }
+  }
+
+  /* 양옆 글이 가운데를 원으로 비켜 가 빈 공간이 하나의 원이 된다 */
   .homeProse::before {
     content: "";
     width: var(--wrap-radius);
     height: var(--wrap-height);
+    shape-margin: .75rem;
   }
 
   .homeResearch::before {
     float: right;
-    shape-outside: polygon(100% 0, calc(100% - 13rem) 0, 0 40%, 0 60%, calc(100% - 13rem) 100%, 100% 100%);
+    shape-outside: circle(var(--wrap-radius) at 100% 50%);
   }
 
   .homeMailing::before {
     float: left;
-    shape-outside: polygon(0 0, 13rem 0, 100% 40%, 100% 60%, 13rem 100%, 0 100%);
+    shape-outside: circle(var(--wrap-radius) at 0 50%);
   }
 }
