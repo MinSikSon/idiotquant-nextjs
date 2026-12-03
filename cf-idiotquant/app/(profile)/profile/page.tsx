@@ -2,60 +2,19 @@
 
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import * as Tabs from "@radix-ui/react-tabs";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Heart, Trash2, EyeOff, UserRound, Check, Grid2X2, Settings } from "lucide-react";
-import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
-
-import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks";
-import {
-    selectLikedList, selectLikesState,
-    reqGetMyLikes, reqToggleLike,
-} from "@/lib/features/stockLikes/stockLikesSlice";
-import { cn } from "@/lib/utils";
-import { computeSolidity } from "@/lib/utils/portfolioSolidity";
+import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
+import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
 import UsageCard from "@/components/profile/usageCard";
-import { WATCHLIST_MARKETS, matchesWatchlistMarket, type WatchlistMarket } from "@/lib/features/stockLikes/markets";
-
-// 위험 배지는 스크리너와 같은 기준·같은 모양이어야 한다 — 같은 종목이 두 화면에서
-// 다르게 보이면 어느 쪽을 믿어야 할지 알 수 없다. 그래서 판정까지 한 모듈에서 가져온다.
-import { LiquidityBadge, w52Position } from "@/app/(screener)/screener/components/LiquidityBadge";
-
-const STRATEGY_BADGE: Record<string, string> = {
-    ncav:           "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400",
-    low_pbr:        "bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-400",
-    low_per:        "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-400",
-    s_rim:          "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-400",
-    graham_number:  "bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-400",
-    magic_formula:  "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400",
-    quality_value:  "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
-    near_ncav:      "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400",
-    balanced_value: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-400",
-};
-const STRATEGY_LABEL: Record<string, string> = {
-    ncav: "NCAV", low_pbr: "저PBR", low_per: "저PER", s_rim: "S-RIM",
-    graham_number: "그레이엄", magic_formula: "마법공식", quality_value: "퀄리티",
-    near_ncav: "NCAV근접", balanced_value: "균형가치",
-};
+import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
+import { cn } from "@/lib/utils";
 
 const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
-
-const PROFILE_SECTIONS = [
-    { value: "watchlist", label: "관심 종목", Icon: Grid2X2 },
-    { value: "settings", label: "계정 설정", Icon: Settings },
-] as const;
 
 export default function ProfilePage() {
     const { data: session, status } = useSession();
     const router = useRouter();
-    const dispatch = useAppDispatch();
-    const likedList = useAppSelector(selectLikedList);
-    const likesState = useAppSelector(selectLikesState);
-    const [section, setSection] = useState<string>(PROFILE_SECTIONS[0].value);
-    const settingsTab = useRef<HTMLButtonElement>(null);
-    const [watchlistMarket, setWatchlistMarket] = useState<WatchlistMarket>("all");
     const [nickname, setNickname] = useState("");
     const [nicknameInput, setNicknameInput] = useState("");
     const [nicknameMessage, setNicknameMessage] = useState("");
@@ -63,11 +22,6 @@ export default function ProfilePage() {
     const [nicknameUnlimited, setNicknameUnlimited] = useState(false);
     const [nicknameNextChangeAt, setNicknameNextChangeAt] = useState<number | null>(null);
     const [savingNickname, setSavingNickname] = useState(false);
-    const filteredLikedList = likedList.filter(item => matchesWatchlistMarket(item, watchlistMarket));
-
-    // 포트폴리오 탄탄함 — 저평가 점수를 거래상태·업종 쏠림으로 깎은 값 (computeSolidity 주석 참고)
-    const solidity = computeSolidity(likedList).score;
-
     // 관리자가 일반 사용자 화면을 보는 중인가. 스위치는 **접히지 않는다** — 이 화면의
     // 관리자 칸이 통째로 사라지면 켜 놓고 끌 자리가 없어진다(lib/viewAsUser.ts).
     const viewAsUser = useViewAsUser();
@@ -78,10 +32,6 @@ export default function ProfilePage() {
     // 관리자인지 아닌지는 **역할**로 판단한다.
     const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
     const isAdmin = realAdmin && !viewAsUser;
-
-    // 아직 아무것도 담지 않은 사용자. 불러오는 중에는 켜지 않는다 — 목록이 있는 사용자에게
-    // 온보딩 카드가 잠깐 떴다 사라지면 방금 본 것이 무엇인지 알 수 없다.
-    const isNewUser = likesState === "fulfilled" && likedList.length === 0;
 
     const DELETE_CONFIRM_PHRASE = "탈퇴";
     // 회원 탈퇴는 한 단계 안에 둔다. 가입 직후 화면에서 가장 큰 액션이 계정 삭제일 이유가 없다.
@@ -169,10 +119,7 @@ export default function ProfilePage() {
         if (status === "unauthenticated") {
             router.replace("/login");
         }
-        if (status === "authenticated") {
-            dispatch(reqGetMyLikes());
-        }
-    }, [status, router, dispatch]);
+    }, [status, router]);
 
     if (status === "loading") {
         return (
@@ -200,516 +147,271 @@ export default function ProfilePage() {
                 mobileTitleOnScroll
             />
             <div className={cn(PROFILE_CONTAINER, "pb-8")}>
-                <section aria-label="프로필 요약" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 py-5 sm:gap-x-8 sm:py-8">
-                    <div aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-light text-2xl font-semibold text-brand-ink dark:bg-brand-muted sm:row-span-2 sm:size-28 sm:text-4xl">
-                        {initial}
-                    </div>
-                    <div className="min-w-0">
-                        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
+                <div className="mx-auto max-w-xl">
+                    <section aria-label="프로필 요약" className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
+                        <div aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-light text-2xl font-semibold text-brand-ink dark:bg-brand-muted sm:size-24 sm:text-3xl">
+                            {initial}
+                        </div>
+                        <p className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
                             {displayName}
-                        </h2>
-                        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300 sm:gap-x-6">
-                            <div className="flex flex-wrap items-baseline gap-x-1.5">
-                                <dt>관심 종목</dt>
-                                <dd className="font-semibold tabular-nums text-neutral-900 dark:text-neutral-50">
-                                    {likesState === "fulfilled" ? likedList.length : likesState === "rejected" ? "조회 실패" : "불러오는 중"}
-                                </dd>
-                            </div>
-                            {likesState === "fulfilled" && !isNewUser && (
-                                <div className="flex flex-wrap items-baseline gap-x-1.5">
-                                    <dt>조정 점수</dt>
-                                    <dd className="font-semibold tabular-nums text-neutral-900 dark:text-neutral-50">{solidity}<span className="font-normal text-neutral-500 dark:text-neutral-400"> / 100</span></dd>
+                        </p>
+                    </section>
+                    <section aria-labelledby="account-settings" className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
+                        <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">계정 설정</h2>
+                        {/* Profile card */}
+                        <div className="overflow-hidden">
+                            {(session.user?.name || session.user?.email || isMasterUser) && (
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-4 text-sm text-neutral-600 dark:text-neutral-300">
+                                    {session.user?.name && <p className="break-words [overflow-wrap:anywhere]">{session.user.name}</p>}
+                                    {session.user?.email && <p className="break-all">{session.user.email}</p>}
+                                    {isMasterUser && (
+                                        <span className="rounded bg-brand-light px-1.5 py-0.5 text-xs font-semibold uppercase text-brand-ink dark:bg-brand-muted">Admin</span>
+                                    )}
                                 </div>
                             )}
-                        </dl>
-                    </div>
-                    <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex sm:flex-wrap">
-                        {isAdmin && !isNewUser && (
-                            <Link href="/screener" className={PAGE_PRIMARY_ACTION_CLS}>
-                                종목 발굴 <ChevronRight size={16} aria-hidden="true" />
+                            <div className="border-t border-neutral-100 dark:border-border-subtle-dark px-5 py-4">
+                                <label htmlFor="account-nickname" className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">닉네임</label>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        id="account-nickname"
+                                        value={nicknameInput}
+                                        onChange={event => { setNicknameInput(event.target.value); setNicknameMessage(""); }}
+                                        maxLength={20}
+                                        minLength={2}
+                                        autoComplete="nickname"
+                                        className="min-h-11 min-w-0 flex-1 rounded border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-muted dark:text-neutral-50"
+                                        placeholder="2~20자"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={saveNickname}
+                                        disabled={savingNickname || !nicknameCanChange || nicknameInput.trim() === nickname}
+                                        className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:cursor-not-allowed disabled:opacity-50"
+                                    >{savingNickname ? "저장 중" : "저장"}</button>
+                                </div>
+                                <p role="status" className="mt-2 min-h-5 text-xs text-neutral-500 dark:text-neutral-400">
+                                    {nicknameMessage || (nicknameUnlimited
+                                        ? "관리자 계정은 변경 횟수 제한이 없습니다."
+                                        : nicknameCanChange
+                                            ? "닉네임은 한 달에 한 번 변경할 수 있습니다."
+                                            : `다음 변경 가능: ${nextNicknameChangeLabel ?? "한 달 후"}`)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
+                            무료 종목 메일
+                            <ChevronRight size={16} aria-hidden="true" />
+                        </Link>
+                        {(process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT === "true" || process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT === "true") && (
+                            <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
+                                이용권 관리
+                                <ChevronRight size={16} aria-hidden="true" />
                             </Link>
                         )}
-                        <button
-                            type="button"
-                            className={cn(PAGE_ACTION_CLS, (isNewUser || !isAdmin) && "col-span-2")}
-                            onClick={() => {
-                                setSection("settings");
-                                settingsTab.current?.focus();
-                            }}
-                        >
-                            <Settings size={16} aria-hidden="true" /> 프로필 편집
-                        </button>
-                    </div>
-                </section>
-                <Tabs.Root value={section} onValueChange={setSection}>
-                    <Tabs.List aria-label="프로필 메뉴" className="grid grid-cols-2 border-y border-neutral-200 dark:border-border-subtle-dark">
-                        {PROFILE_SECTIONS.map(({ value, label, Icon }) => (
-                            <Tabs.Trigger
-                                key={value}
-                                value={value}
-                                ref={value === "settings" ? settingsTab : undefined}
-                                className="flex min-h-11 items-center justify-center gap-1.5 border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-ink data-[state=active]:border-brand data-[state=active]:text-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover dark:data-[state=active]:text-brand-ink"
-                            >
-                                <Icon size={16} aria-hidden="true" className="hidden shrink-0 min-[360px]:block" />
-                                {label}
-                            </Tabs.Trigger>
-                        ))}
-                    </Tabs.List>
-                    <Tabs.Content value="watchlist" className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-                {isAdmin && isNewUser && (
-                    <div className="overflow-hidden">
-                        <div className="px-5 flex min-h-11 items-center justify-between gap-3">
-                            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">진행 상황</span>
-                            <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200 font-mono tabular-nums">1 / 3 완료</span>
-                        </div>
-                        <div className="px-5">
-                            <div role="progressbar" aria-label="온보딩 진행률" aria-valuemin={0} aria-valuemax={3} aria-valuenow={1} aria-valuetext="3단계 중 1단계 완료" className="h-1 rounded-full bg-neutral-100 dark:bg-surface-dark-muted overflow-hidden">
-                                <div className="h-full w-1/3 rounded-full bg-brand" />
+
+                        {/* Admin: Portfolio section */}
+                        {isMasterUser && (
+                            <div className="overflow-hidden">
+                                <div className="px-5 pt-4 pb-1">
+                                    <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
+                                        Portfolio
+                                    </span>
+                                </div>
+                                <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
+                                    <Link
+                                        href="/balance-kr"
+                                        className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
+                                    >
+                                        <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
+                                            <Eye size={15} className="text-neutral-500 dark:text-neutral-400" />
+                                        </div>
+                                        <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                                            KR 포트폴리오
+                                        </span>
+                                        <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
+                                    </Link>
+                                    <Link
+                                        href="/balance-us"
+                                        className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
+                                    >
+                                        <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
+                                            <DollarSign size={15} className="text-neutral-500 dark:text-neutral-400" />
+                                        </div>
+                                        <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                                            US 포트폴리오
+                                        </span>
+                                        <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
+                                    </Link>
+                                </div>
                             </div>
-                        </div>
-                        <ol className="px-5 pt-3 pb-1 flex flex-col gap-2">
-                            {[
-                                { done: true, label: "가입했습니다" },
-                                { done: false, now: true, label: "싼 종목을 찾아 관심에 담기" },
-                                { done: false, label: "탄탄함으로 위험한 종목 걸러내기" },
-                            ].map(s => (
-                                <li key={s.label} aria-current={s.now ? "step" : undefined} className="flex min-h-7 items-center gap-2.5">
-                                    <span className={cn(
-                                        "grid size-5 shrink-0 place-items-center rounded-full border",
-                                        s.done
-                                            ? "bg-brand border-brand text-brand-on"
-                                            : s.now
-                                                ? "border-2 border-brand-ink"
-                                                : "border-neutral-300 dark:border-neutral-500"
-                                    )}>
-                                        {s.done ? <Check size={12} aria-hidden="true" /> : s.now ? <span className="size-1.5 rounded-full bg-brand" /> : null}
+                        )}
+
+                        {/* 오늘 남은 무료 한도. 미리보기(viewAsUser) 중에는 접는다 — 일반 사용자에게
+                            보일 화면을 확인하는 모드이므로, 관리자에게만 보이는 칸은 그때 없어야 한다. */}
+                        {isAdmin && <UsageCard />}
+
+                        {/* Admin section — 미리보기 중에도 이 칸만은 남는다(끌 자리가 필요하다) */}
+                        {realAdmin && (
+                            <div className="overflow-hidden">
+                                <div className="px-5 pt-4 pb-1">
+                                    <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
+                                        Admin
                                     </span>
-                                    <span className={cn(
-                                        "text-sm",
-                                        s.done
-                                            ? "text-neutral-600 dark:text-neutral-300"
-                                            : s.now
-                                                ? "font-semibold text-neutral-900 dark:text-neutral-50"
-                                                : "text-neutral-600 dark:text-neutral-300"
-                                    )}>
-                                        {s.label}
-                                    </span>
-                                </li>
-                            ))}
-                        </ol>
-                        <div className="px-5 pt-2.5 pb-4">
-                            <Link
-                                href="/screener"
-                                className="flex min-h-11 items-center justify-center gap-1.5 service-button w-full px-4 py-2 bg-brand hover:bg-brand-hover text-brand-on text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
-                            >
-                                싼 종목 찾아보기
-                                <ChevronRight size={15} aria-hidden="true" />
-                            </Link>
-                        </div>
-                    </div>
-                )}
-
-                {!isAdmin && isNewUser && (
-                    <p className="px-5 py-6 text-center text-sm text-neutral-600 dark:text-neutral-300">아직 관심 종목이 없습니다. 종목 검색에서 마음에 드는 종목을 담아 보세요.</p>
-                )}
-
-                {!isNewUser && (
-                <div>
-                    {likesState === "fulfilled" && likedList.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 sm:py-3">
-                            <select
-                                aria-label="관심 종목 시장·거래소 필터"
-                                value={watchlistMarket}
-                                onChange={event => setWatchlistMarket(event.target.value as WatchlistMarket)}
-                                className="min-h-11 max-w-full rounded border border-neutral-400 bg-surface-card px-2 text-base font-medium text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink dark:border-neutral-500 dark:bg-surface-dark-card dark:text-neutral-100 dark:[color-scheme:dark]"
-                            >
-                                {WATCHLIST_MARKETS.map(market => {
-                                    const count = likedList.filter(item => matchesWatchlistMarket(item, market.value)).length;
-                                    if (market.value === "unknown" && count === 0 && watchlistMarket !== market.value) return null;
-                                    return <option key={market.value} value={market.value}>{market.label} ({count})</option>;
-                                })}
-                            </select>
-                            <span role="status" className="text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">
-                                {watchlistMarket !== "all" && `전체 ${likedList.length}개 중 ${filteredLikedList.length}개`}
-                            </span>
-                            <Link
-                                href="/screener?filter=liked"
-                                className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
-                            >
-                                발굴 페이지에서 보기
-                            </Link>
-                        </div>
-                    )}
-
-                    {likesState === "pending" || likesState === "init" ? (
-                        <div role="status" className="px-5 py-5 flex justify-center">
-                            <span className="sr-only">관심 종목을 불러오는 중입니다.</span>
-                            <div aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-neutral-200 border-t-brand motion-safe:animate-spin" />
-                        </div>
-                    ) : likesState === "rejected" ? (
-                        <div role="alert" className="px-5 py-6 text-sm text-neutral-600 dark:text-neutral-300">
-                            관심 종목을 불러오지 못했습니다.
-                            <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">다시 불러오기</button>
-                        </div>
-                    ) : filteredLikedList.length === 0 ? (
-                        <div className="px-5 py-6 text-center">
-                            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">선택한 시장의 관심 종목이 없습니다</p>
-                            <button type="button" onClick={() => setWatchlistMarket("all")} className="mt-2 min-h-11 text-xs font-semibold text-brand-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-                                전체보기
-                            </button>
-                        </div>
-                    ) : (
-                        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredLikedList.map(item => (
-                                <li key={item.ticker} className="flex min-w-0 items-center gap-1 rounded-lg border border-neutral-200 bg-surface-card py-2 pl-3 pr-1 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:flex-col sm:items-stretch sm:gap-y-0 sm:p-3">
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="text-sm font-semibold leading-tight tracking-tight text-neutral-800 dark:text-neutral-200 [overflow-wrap:anywhere]">
-                                                {item.stock_name ?? item.ticker}
-                                            </span>
-                                            {!!item.is_us && (
-                                                <span className="text-xs font-semibold px-1 py-0.5 rounded bg-brand-light text-brand-ink shrink-0">
-                                                    US
-                                                </span>
-                                            )}
-                                            {/* 담아두고 잊은 사이 상태가 바뀐 종목을 여기서 알린다.
-                                                정상 종목에는 아무것도 붙지 않는다. */}
-                                            <LiquidityBadge item={item} />
-                                        </div>
-                                        {/* 지표 요약 — 항목이 늘어 좁은 화면에서는 줄바꿈시킨다 */}
-                                        <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap mt-0.5">
-                                            {item.ncav_ratio != null && item.ncav_ratio > 0 && (
-                                                <span className={cn(
-                                                    "text-xs font-mono tabular-nums font-semibold",
-                                                    item.ncav_ratio >= 1 ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"
-                                                )}>
-                                                    NCAV {item.ncav_ratio.toFixed(2)}x
-                                                </span>
-                                            )}
-                                            {item.pbr != null && item.pbr > 0 && (
-                                                <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums">PBR {item.pbr.toFixed(2)}</span>
-                                            )}
-                                            {item.per != null && item.per > 0 && (
-                                                <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums">PER {item.per.toFixed(1)}</span>
-                                            )}
-                                            {/* 52주 구간에서 현재가가 선 위치. 0=저점, 100=고점.
-                                                "싸다"의 근거는 아니지만, 담아둔 뒤 얼마나 움직였는지가 한눈에 보인다. */}
-                                            {(() => {
-                                                const pos = w52Position(item);
-                                                if (pos === null) return null;
-                                                return (
-                                                    <span
-                                                        className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums"
-                                                        title={`52주 저점~고점 구간에서 ${pos.toFixed(0)}% 지점 (0=저점, 100=고점)`}
-                                                    >
-                                                        52주 {pos.toFixed(0)}%
-                                                    </span>
-                                                );
-                                            })()}
-                                            {item.sector && (
-                                                <span className="text-xs text-neutral-600 dark:text-neutral-400">{item.sector}</span>
-                                            )}
-                                        </div>
-                                        {item.strategies.length > 0 && (
-                                            <div className="flex flex-wrap gap-1 mt-1">
-                                                {item.strategies.map(s => (
-                                                    <span
-                                                        key={s}
-                                                        className={cn(
-                                                            "text-xs font-semibold px-1.5 py-0.5 rounded-md",
-                                                            STRATEGY_BADGE[s] ?? "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
-                                                        )}
-                                                    >
-                                                        {STRATEGY_LABEL[s] ?? s}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="ml-auto flex shrink-0 items-center">
+                                </div>
+                                <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
+                                    {isAdmin && (
                                         <Link
-                                            href={`/analyze?ticker=${encodeURIComponent(item.stock_name ?? item.ticker)}&from=screener`}
-                                            className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-neutral-600 dark:text-neutral-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink hover:text-brand-ink hover:bg-brand-light dark:hover:bg-brand-muted/30 motion-safe:transition-colors"
-                                            aria-label={`${item.stock_name ?? item.ticker} 분석 보기`}
-                                            title="분석 보기"
+                                            href="/admin"
+                                            className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
                                         >
-                                            <ChevronRight size={14} />
+                                            <div className="w-8 h-8 rounded-xl bg-brand-light dark:bg-brand-muted/50 flex items-center justify-center shrink-0">
+                                                <ShieldCheck size={15} className="text-brand-ink" />
+                                            </div>
+                                            <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                                                회원 관리
+                                            </span>
+                                            <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
                                         </Link>
+                                    )}
+
+                                    {/* 일반 사용자 화면으로 보기 — 관리자 전용 메뉴와 조회 기능을 접어 두고 본다.
+                                        권한은 그대로다: 주소를 직접 치면 관리자 화면이 열린다. */}
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewAsUser(!viewAsUser)}
+                                        aria-pressed={viewAsUser}
+                                        className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors"
+                                    >
+                                        <div className={cn(
+                                            "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
+                                            viewAsUser
+                                                ? "bg-brand-light dark:bg-brand-muted/50"
+                                                : "bg-surface-canvas dark:bg-surface-dark-muted",
+                                        )}>
+                                            <EyeOff size={15} className={viewAsUser ? "text-brand-ink" : "text-neutral-500 dark:text-neutral-400"} />
+                                        </div>
+                                        <span className="flex-1 min-w-0">
+                                            <span className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                                                일반 사용자 화면으로 보기
+                                            </span>
+                                            <span className="block text-xs text-neutral-600 dark:text-neutral-400">
+                                                {viewAsUser
+                                                    ? "일반 사용자 화면을 보는 중입니다 · 종목 발굴은 최신 데이터만 조회합니다"
+                                                    : "관리자 전용 메뉴와 과거 일자·주간 조회를 숨겨 봅니다"}
+                                            </span>
+                                        </span>
+                                        <span className={cn(
+                                            "relative h-6 w-11 shrink-0 rounded-full motion-safe:transition-colors",
+                                            viewAsUser ? "bg-brand" : "bg-neutral-200 dark:bg-surface-dark-border",
+                                        )}>
+                                            <span className={cn(
+                                                "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow motion-safe:transition-all",
+                                                viewAsUser ? "left-[22px]" : "left-0.5",
+                                            )} />
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Account actions */}
+                        <div className="overflow-hidden">
+                            <div className="px-5 pt-4 pb-1">
+                                <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
+                                    계정
+                                </span>
+                            </div>
+                            <button
+                                onClick={() => signOut({ callbackUrl: "/" })}
+                                className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left"
+                            >
+                                <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
+                                    <LogOut size={15} className="text-neutral-500 dark:text-neutral-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
+                                </div>
+                                <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-red-400 motion-safe:transition-colors">
+                                    로그아웃
+                                </span>
+                            </button>
+
+                            <div className="border-t border-neutral-200/70 dark:border-border-subtle-dark" />
+
+                            {/* 탈퇴는 접어 둔다 — 로그아웃 바로 아래에서 가장 큰 빨간 버튼일 이유가 없다.
+                                열려 있는 동안에는 지금과 똑같이 동작한다. */}
+                            {!showDanger && !confirmingDelete ? (
+                                <button
+                                    onClick={() => setShowDanger(true)}
+                                    className="min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
+                                >
+                                    계정 설정 더 보기
+                                </button>
+                            ) : !confirmingDelete ? (
+                                // 잠금은 미리보기와 무관하게 **실제 역할**로 판단한다 — 화면을
+                                // 접었다고 못 하던 일이 되면 안 된다.
+                                <button
+                                    onClick={() => setConfirmingDelete(true)}
+                                    disabled={realAdmin}
+                                    className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                >
+                                    <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
+                                        <Trash2 size={15} className="text-red-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <span className="block text-sm font-semibold text-red-600 dark:text-red-400">
+                                            회원 탈퇴
+                                        </span>
+                                        <span className="block text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
+                                            {realAdmin ? "관리자 계정은 탈퇴할 수 없습니다" : "계정과 모든 데이터가 영구 삭제됩니다"}
+                                        </span>
+                                    </div>
+                                </button>
+                            ) : (
+                                <div className="px-5 py-4 bg-red-50/60 dark:bg-red-950/20">
+                                    <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">
+                                        정말 탈퇴하시겠어요?
+                                    </p>
+                                    <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 mb-3">
+                                        <b>카카오 로그인 정보 등 회원님의 개인정보</b>가 영구 삭제되며 복구할 수 없습니다.
+                                        {cooldownDays > 0 && (
+                                            <><br />탈퇴 후 <b>{cooldownDays}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.</>
+                                        )}
+                                    </p>
+                                    {process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" && <p className="mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                                        Paddle 구독을 이용 중이라면 탈퇴 전에 <Link href="/billing" className="font-semibold underline">이용권 관리</Link>에서 해지해 주세요.
+                                    </p>}
+                                    <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">
+                                        계속하려면 <span className="font-semibold text-red-600 dark:text-red-400">{DELETE_CONFIRM_PHRASE}</span> 을(를) 입력하세요
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={deleteConfirmText}
+                                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                                        disabled={deleting}
+                                        placeholder={DELETE_CONFIRM_PHRASE}
+                                        autoFocus
+                                        className="min-h-11 w-full px-3 py-2 rounded border border-red-200 dark:border-red-900/50 bg-surface-card dark:bg-surface-dark-muted text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-red-400 dark:focus:border-red-600 mb-3"
+                                    />
+                                    <div className="flex gap-2">
                                         <button
-                                            onClick={() => dispatch(reqToggleLike({
-                                                ticker: item.ticker,
-                                                name: item.stock_name ?? undefined,
-                                                isUs: !!item.is_us,
-                                            }))}
-                                            className="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded text-rose-600 dark:text-rose-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink hover:bg-rose-50 dark:hover:bg-rose-950/20 motion-safe:transition-colors"
-                                            aria-label={`${item.stock_name ?? item.ticker} 관심 해제`}
-                                            title="관심 해제"
+                                            onClick={cancelDelete}
+                                            disabled={deleting}
+                                            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-surface-dark-muted hover:bg-neutral-200 dark:hover:bg-surface-dark-hover motion-safe:transition-colors disabled:opacity-50"
                                         >
-                                            <Heart size={14} fill="currentColor" />
+                                            취소
+                                        </button>
+                                        <button
+                                            onClick={handleDeleteAccount}
+                                            disabled={deleting || deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE}
+                                            className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                        >
+                                            {deleting ? "탈퇴 처리 중…" : "영구 삭제"}
                                         </button>
                                     </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-                )}
-                    </Tabs.Content>
-                    <Tabs.Content value="settings" className="mx-auto max-w-xl divide-y divide-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:divide-border-subtle-dark">
-                {/* Profile card */}
-                <div className="overflow-hidden">
-                    {(session.user?.name || session.user?.email || isMasterUser) && (
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-4 text-sm text-neutral-600 dark:text-neutral-300">
-                            {session.user?.name && <p className="break-words [overflow-wrap:anywhere]">{session.user.name}</p>}
-                            {session.user?.email && <p className="break-all">{session.user.email}</p>}
-                            {isMasterUser && (
-                                <span className="rounded bg-brand-light px-1.5 py-0.5 text-xs font-semibold uppercase text-brand-ink dark:bg-brand-muted">Admin</span>
+                                </div>
                             )}
                         </div>
-                    )}
-                    <div className="border-t border-neutral-100 dark:border-border-subtle-dark px-5 py-4">
-                        <label htmlFor="account-nickname" className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">닉네임</label>
-                        <div className="flex items-center gap-2">
-                            <input
-                                id="account-nickname"
-                                value={nicknameInput}
-                                onChange={event => { setNicknameInput(event.target.value); setNicknameMessage(""); }}
-                                maxLength={20}
-                                minLength={2}
-                                autoComplete="nickname"
-                                className="min-h-11 min-w-0 flex-1 rounded border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-muted dark:text-neutral-50"
-                                placeholder="2~20자"
-                            />
-                            <button
-                                type="button"
-                                onClick={saveNickname}
-                                disabled={savingNickname || !nicknameCanChange || nicknameInput.trim() === nickname}
-                                className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:cursor-not-allowed disabled:opacity-50"
-                            >{savingNickname ? "저장 중" : "저장"}</button>
-                        </div>
-                        <p role="status" className="mt-2 min-h-5 text-xs text-neutral-500 dark:text-neutral-400">
-                            {nicknameMessage || (nicknameUnlimited
-                                ? "관리자 계정은 변경 횟수 제한이 없습니다."
-                                : nicknameCanChange
-                                    ? "닉네임은 한 달에 한 번 변경할 수 있습니다."
-                                    : `다음 변경 가능: ${nextNicknameChangeLabel ?? "한 달 후"}`)}
-                        </p>
-                    </div>
+                    </section>
                 </div>
-
-                <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
-                    무료 종목 메일
-                    <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-                {(process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT === "true" || process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT === "true") && (
-                    <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
-                        이용권 관리
-                        <ChevronRight size={16} aria-hidden="true" />
-                    </Link>
-                )}
-
-                {/* Admin: Portfolio section */}
-                {isMasterUser && (
-                    <div className="overflow-hidden">
-                        <div className="px-5 pt-4 pb-1">
-                            <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                Portfolio
-                            </span>
-                        </div>
-                        <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
-                            <Link
-                                href="/balance-kr"
-                                className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
-                            >
-                                <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
-                                    <Eye size={15} className="text-neutral-500 dark:text-neutral-400" />
-                                </div>
-                                <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                    KR 포트폴리오
-                                </span>
-                                <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
-                            </Link>
-                            <Link
-                                href="/balance-us"
-                                className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
-                            >
-                                <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
-                                    <DollarSign size={15} className="text-neutral-500 dark:text-neutral-400" />
-                                </div>
-                                <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                    US 포트폴리오
-                                </span>
-                                <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
-                            </Link>
-                        </div>
-                    </div>
-                )}
-
-                {/* 오늘 남은 무료 한도. 미리보기(viewAsUser) 중에는 접는다 — 일반 사용자에게
-                    보일 화면을 확인하는 모드이므로, 관리자에게만 보이는 칸은 그때 없어야 한다. */}
-                {isAdmin && <UsageCard />}
-
-                {/* Admin section — 미리보기 중에도 이 칸만은 남는다(끌 자리가 필요하다) */}
-                {realAdmin && (
-                    <div className="overflow-hidden">
-                        <div className="px-5 pt-4 pb-1">
-                            <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                Admin
-                            </span>
-                        </div>
-                        <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
-                            {isAdmin && (
-                                <Link
-                                    href="/admin"
-                                    className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
-                                >
-                                    <div className="w-8 h-8 rounded-xl bg-brand-light dark:bg-brand-muted/50 flex items-center justify-center shrink-0">
-                                        <ShieldCheck size={15} className="text-brand-ink" />
-                                    </div>
-                                    <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                        회원 관리
-                                    </span>
-                                    <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
-                                </Link>
-                            )}
-
-                            {/* 일반 사용자 화면으로 보기 — 관리자 전용 메뉴와 조회 기능을 접어 두고 본다.
-                                권한은 그대로다: 주소를 직접 치면 관리자 화면이 열린다. */}
-                            <button
-                                type="button"
-                                onClick={() => setViewAsUser(!viewAsUser)}
-                                aria-pressed={viewAsUser}
-                                className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors"
-                            >
-                                <div className={cn(
-                                    "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
-                                    viewAsUser
-                                        ? "bg-brand-light dark:bg-brand-muted/50"
-                                        : "bg-surface-canvas dark:bg-surface-dark-muted",
-                                )}>
-                                    <EyeOff size={15} className={viewAsUser ? "text-brand-ink" : "text-neutral-500 dark:text-neutral-400"} />
-                                </div>
-                                <span className="flex-1 min-w-0">
-                                    <span className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                        일반 사용자 화면으로 보기
-                                    </span>
-                                    <span className="block text-xs text-neutral-600 dark:text-neutral-400">
-                                        {viewAsUser
-                                            ? "일반 사용자 화면을 보는 중입니다 · 종목 발굴은 최신 데이터만 조회합니다"
-                                            : "관리자 전용 메뉴와 과거 일자·주간 조회를 숨겨 봅니다"}
-                                    </span>
-                                </span>
-                                <span className={cn(
-                                    "relative h-6 w-11 shrink-0 rounded-full motion-safe:transition-colors",
-                                    viewAsUser ? "bg-brand" : "bg-neutral-200 dark:bg-surface-dark-border",
-                                )}>
-                                    <span className={cn(
-                                        "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow motion-safe:transition-all",
-                                        viewAsUser ? "left-[22px]" : "left-0.5",
-                                    )} />
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {/* Account actions */}
-                <div className="overflow-hidden">
-                    <div className="px-5 pt-4 pb-1">
-                        <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                            계정
-                        </span>
-                    </div>
-                    <button
-                        onClick={() => signOut({ callbackUrl: "/" })}
-                        className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left"
-                    >
-                        <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
-                            <LogOut size={15} className="text-neutral-500 dark:text-neutral-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
-                        </div>
-                        <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-red-400 motion-safe:transition-colors">
-                            로그아웃
-                        </span>
-                    </button>
-
-                    <div className="border-t border-neutral-200/70 dark:border-border-subtle-dark" />
-
-                    {/* 탈퇴는 접어 둔다 — 로그아웃 바로 아래에서 가장 큰 빨간 버튼일 이유가 없다.
-                        열려 있는 동안에는 지금과 똑같이 동작한다. */}
-                    {!showDanger && !confirmingDelete ? (
-                        <button
-                            onClick={() => setShowDanger(true)}
-                            className="min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
-                        >
-                            계정 설정 더 보기
-                        </button>
-                    ) : !confirmingDelete ? (
-                        // 잠금은 미리보기와 무관하게 **실제 역할**로 판단한다 — 화면을
-                        // 접었다고 못 하던 일이 되면 안 된다.
-                        <button
-                            onClick={() => setConfirmingDelete(true)}
-                            disabled={realAdmin}
-                            className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                        >
-                            <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
-                                <Trash2 size={15} className="text-red-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
-                            </div>
-                            <div className="flex-1">
-                                <span className="block text-sm font-semibold text-red-600 dark:text-red-400">
-                                    회원 탈퇴
-                                </span>
-                                <span className="block text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
-                                    {realAdmin ? "관리자 계정은 탈퇴할 수 없습니다" : "계정과 모든 데이터가 영구 삭제됩니다"}
-                                </span>
-                            </div>
-                        </button>
-                    ) : (
-                        <div className="px-5 py-4 bg-red-50/60 dark:bg-red-950/20">
-                            <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">
-                                정말 탈퇴하시겠어요?
-                            </p>
-                            <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 mb-3">
-                                <b>카카오 로그인 정보 등 회원님의 개인정보</b>가 영구 삭제되며 복구할 수 없습니다.
-                                {cooldownDays > 0 && (
-                                    <><br />탈퇴 후 <b>{cooldownDays}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.</>
-                                )}
-                            </p>
-                            {process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" && <p className="mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                                Paddle 구독을 이용 중이라면 탈퇴 전에 <Link href="/billing" className="font-semibold underline">이용권 관리</Link>에서 해지해 주세요.
-                            </p>}
-                            <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">
-                                계속하려면 <span className="font-semibold text-red-600 dark:text-red-400">{DELETE_CONFIRM_PHRASE}</span> 을(를) 입력하세요
-                            </label>
-                            <input
-                                type="text"
-                                value={deleteConfirmText}
-                                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                                disabled={deleting}
-                                placeholder={DELETE_CONFIRM_PHRASE}
-                                autoFocus
-                                className="min-h-11 w-full px-3 py-2 rounded border border-red-200 dark:border-red-900/50 bg-surface-card dark:bg-surface-dark-muted text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-red-400 dark:focus:border-red-600 mb-3"
-                            />
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={cancelDelete}
-                                    disabled={deleting}
-                                    className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-surface-dark-muted hover:bg-neutral-200 dark:hover:bg-surface-dark-hover motion-safe:transition-colors disabled:opacity-50"
-                                >
-                                    취소
-                                </button>
-                                <button
-                                    onClick={handleDeleteAccount}
-                                    disabled={deleting || deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE}
-                                    className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                                >
-                                    {deleting ? "탈퇴 처리 중…" : "영구 삭제"}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </div>
-                    </Tabs.Content>
-                </Tabs.Root>
             </div>
         </div>
     );
