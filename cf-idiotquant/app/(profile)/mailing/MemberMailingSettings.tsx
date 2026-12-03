@@ -1,11 +1,12 @@
 "use client";
 
-import { CircleCheck, Mail } from "lucide-react";
+import { ChevronDown, CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { apiRequest } from "@/lib/features/apiRequest";
+import MailingChartPreview from "./onboarding/MailingChartPreview";
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string };
 
@@ -15,12 +16,15 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [email, setEmail] = useState("");
     const [preference, setPreference] = useState(initialPreference ?? "KR,US:0000");
     const [markets, criteria] = preference.split(":");
-    const [busy, setBusy] = useState(false);
+    const [pendingAction, setPendingAction] = useState<string | null>(null);
+    const busy = pendingAction !== null;
     const [loading, setLoading] = useState(true);
     const [refresh, setRefresh] = useState(0);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
     const status = useRef<HTMLDivElement>(null);
+    const [showExample, setShowExample] = useState(false);
 
     // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
     useEffect(() => {
@@ -43,13 +47,21 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         return () => { current = false; };
     }, [refresh, initialPreference]);
 
-    async function update(body: { action: "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string; preference?: string }) {
+    async function update(body: { action: "send-now" | "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string; preference?: string }) {
         if (busy) return;
-        setBusy(true);
+        setPendingAction(body.action);
         setError("");
         setNotice("");
+        setSendResult(null);
         const result = await apiRequest("/billing/mailing", { method: "POST", body });
-        setBusy(false);
+        setPendingAction(null);
+        if (body.action === "send-now") {
+            setSendResult({
+                message: result.success ? `테스트 메일을 보냈습니다. 수신 주소 ${result.data.recipient}` : result.error,
+                error: !result.success,
+            });
+            return;
+        }
         if (!result.success) {
             setError(result.error);
             return;
@@ -133,6 +145,16 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             수신 주소 인증하기
                         </button>
                     )}
+                    {subscribedNow && (
+                        <div className="space-y-2">
+                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy}
+                                className="service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold disabled:opacity-50">
+                                <Mail aria-hidden="true" className="size-4" />
+                                {pendingAction === "send-now" ? "테스트 메일 발송 중…" : "내게 테스트 메일 보내기"}
+                            </button>
+                            {sendResult && <p role={sendResult.error ? "alert" : "status"} className="break-words text-sm">{sendResult.message}</p>}
+                        </div>
+                    )}
                     <form onSubmit={submit} className="space-y-3">
                         <label className="block text-sm font-semibold">
                             수신 이메일
@@ -194,6 +216,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         onClick={() => { setError(""); setLoading(true); setRefresh(count => count + 1); }}>다시 불러오기</button>}
                 </div>
             )}
+            <details onToggle={event => setShowExample(event.currentTarget.open)} className="group border-y border-[var(--service-line)]">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink [&::-webkit-details-marker]:hidden">
+                    예시 메일 보기
+                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
+                </summary>
+                {showExample && <div className="pb-4"><MailingChartPreview /></div>}
+            </details>
         </main>
     );
 }

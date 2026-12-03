@@ -145,13 +145,16 @@ test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·
     { role: 'admin', viewAsUser: true },
   ] as const;
   for (const { role, viewAsUser } of sessions) {
-    const { serviceMenus } = header(0, '/', role, viewAsUser, undefined, false).render();
+    const { serviceMenus } = header(0, role ? '/mailing' : '/', role, viewAsUser, undefined, false).render();
     assert.equal(serviceMenus.length, 2);
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);
       const linksIn = (item: any) => Array.from(item.props.children[1], (link: any) => link.props.href);
       const admin = role === 'admin' && !viewAsUser;
-      assert.deepEqual(linksIn(section('주요 서비스')), admin ? ['/', '/screener'] : ['/']);
+      const primaryHref = role ? '/mailing' : '/';
+      const primary = section('주요 서비스');
+      assert.deepEqual(linksIn(primary), admin ? ['/mailing', '/screener'] : [primaryHref]);
+      assert.equal(primary.props.children[1][0].props['aria-current'], 'page');
       assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/watchlist'] : role ? ['/watchlist'] : []);
       const otherServices = section('기타 서비스');
       if (admin) {
