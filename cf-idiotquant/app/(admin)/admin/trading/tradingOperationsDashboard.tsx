@@ -9,6 +9,7 @@ import { fetchOperations, operationStatus, stepStatus, OPERATION_STATUS_LABELS,
     type OperationDetail, type OperationJob, type OperationRun, type OperationStage,
     type OperationStatus, type OperationsOverview, type OperationsPage } from '@/lib/features/algorithmTrade/operations';
 import styles from './tradingOperations.module.css';
+import AdminOrderReviews from './adminOrderReviews';
 
 const JOBS: { id: OperationJob; label: string }[] = [
     { id: 'trade', label: '자동매매' }, { id: 'scan', label: '종목 스캔' },
@@ -167,6 +168,7 @@ export default function TradingOperationsDashboard() {
         <main className={cn(PAGE_WIDTH.content, styles.dashboard)}>
             <div className={styles.toolbar}><Link href="/admin" className={styles.back}><ArrowLeft size={14} />관리자 홈</Link><div className={styles.refresh}><button onClick={() => setRefresh(value => value + 1)} disabled={loading} className={styles.button}><RefreshCw size={13} className={loading ? 'animate-spin' : ''} />새로고침</button></div></div>
             {(error || detailError) && <div role="alert" className={styles.error}>{error || detailError} {(meta || run) && '· 마지막으로 조회한 데이터가 표시될 수 있습니다.'}</div>}
+            <AdminOrderReviews refresh={refresh} />
             <div className={styles.stats}>
                 <div className={styles.stat}><p>스케줄러</p><strong>{!meta ? '확인 중' : !meta.scheduler_enabled ? 'OFF' : !scheduler ? '실행 기록 없음' : schedulerStale ? '최근 3분간 실행 기록 없음' : 'ON · 매 분 확인'}</strong><small>마지막 진입 {time(scheduler?.started_at ?? null)} KST</small></div>
                 <div className={styles.stat}><p>{country} 매매 스케줄</p><strong>{currentWindow ? `${String(currentWindow.start).padStart(2, '0')}:00 ~ ${String(currentWindow.end).padStart(2, '0')}:00` : '확인 중'}</strong><small>5분마다 실행을 확인합니다. 개장 시간은 시장 일정을 따릅니다.</small></div>

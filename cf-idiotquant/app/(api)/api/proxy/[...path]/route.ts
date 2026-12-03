@@ -15,7 +15,6 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         const path = pathArray.join('/');
 
         const session = await auth();
-        const isTradingOperations = pathArray[0] === 'admin' && pathArray[1] === 'trading';
         const isWatchReview = path === 'user/likes/review';
         const isBilling = pathArray[0] === 'billing';
         const isAdminSandbox = isBilling && pathArray[1] === 'sandbox';
@@ -46,10 +45,6 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             const error = isBillingSandbox ? "Paddle Sandbox 결제 Worker 연결 설정이 필요합니다." : "결제 Worker 연결 설정이 필요합니다.";
             return NextResponse.json({ success: false, error }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
         }
-        if (isTradingOperations &&
-            (session?.user as { role?: string } | undefined)?.role !== 'admin') {
-            return NextResponse.json({ success: false, error: "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.", code: "FRONTEND_ADMIN_REQUIRED" }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
-        }
         const urlObj = new URL(req.url);
 
         // 💡 [핵심 교정 1]: Next.js가 [...path] 구조 때문에 searchParams에 강제로 주입한 path 쿼리 제거
@@ -76,6 +71,18 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         );
         const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
         const upstreamPath = new URL(backendUrl).pathname;
+        const isTradingOperations = /^\/admin\/trading(?:\/|$)/.test(upstreamPath);
+        const isOrderReview = /^\/trading\/order-reviews(?:\/|$)/.test(upstreamPath);
+        if ((isOrderReview || isTradingOperations) && method === "POST" && req.headers.get("origin") !== urlObj.origin) {
+            return NextResponse.json({ success: false, error: "잘못된 요청입니다." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+        }
+        if (isOrderReview && !session?.user?.id) {
+            return NextResponse.json({ success: false, error: "로그인이 필요합니다." }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+        }
+        if (isTradingOperations &&
+            (session?.user as { role?: string } | undefined)?.role !== 'admin') {
+            return NextResponse.json({ success: false, error: "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.", code: "FRONTEND_ADMIN_REQUIRED" }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+        }
         const isWatchlistSample = isGetOrHead && /^\/scan\/daily\/ticker\/(?:005930|000660)$/.test(upstreamPath) &&
             search === "?limit=1";
         const isResearchScan = scanPreview || (!isWatchlistSample &&
@@ -90,15 +97,15 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             req.headers,
             isBilling ? { id: session?.user?.id } : session?.user as { id?: string; role?: string } | undefined,
             isBilling ? billingSecret : process.env.INTERNAL_JWT_SECRET,
-            isTradingOperations || isBilling,
+            isTradingOperations || isBilling || isOrderReview,
             isResearchScan,
         );
 
         const fetchOptions: RequestInit = {
             method,
             headers: backendHeaders,
-            ...((isBilling || isResearchScan) ? { redirect: 'manual' as const } : {}),
-            ...((isTradingOperations || isWatchReview || isBilling || isResearchScan) ? { cache: 'no-store' as const } : {}),
+            ...((isTradingOperations || isBilling || isOrderReview || isResearchScan) ? { redirect: 'manual' as const } : {}),
+            ...((isTradingOperations || isWatchReview || isOrderReview || isBilling || isResearchScan) ? { cache: 'no-store' as const } : {}),
         };
 
         /* 본문은 보낸 그대로 넘긴다.

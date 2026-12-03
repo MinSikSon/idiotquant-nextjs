@@ -21,3 +21,21 @@
 .dashboard .empty{font-size:14px}
 .dashboard :is(.timeline button,.account){min-height:44px;border-radius:var(--radius-control)}
 .dashboard .error{border-radius:var(--radius-panel)}
+
+.orderReviews{margin-bottom:20px}
+.orderReviews .panelHead p{font-size:14px;line-height:1.5}
+.reviewStatus,.reviewError{font-size:14px;line-height:1.5;margin-top:8px}
+.reviewStatus{color:var(--ops-muted)}
+.reviewError{color:var(--ops-red)}
+.reviewList{list-style:none;margin:12px 0 0;padding:0}
+.reviewRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:12px 0;border-top:1px solid var(--ops-line)}
+.reviewRow:last-child{padding-bottom:0}
+.reviewDetails{min-width:0;display:grid;gap:3px;font-size:14px;overflow-wrap:anywhere}
+.reviewDetails p,.reviewDetails time,.reviewDetails code{color:var(--ops-muted)}
+.reviewDetails time{font-variant-numeric:tabular-nums}
+.reviewDetails code{font-size:12px}
+.reviewActions{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.reviewActions label{display:inline-flex;align-items:center;min-height:44px;gap:8px;font-size:14px}
+.reviewActions input{width:16px;height:16px;flex-shrink:0;accent-color:var(--ops-green)}
+.reviewActions input:focus-visible{outline:2px solid var(--ops-green);outline-offset:3px}
+.reviewRelease:not(:disabled){background:var(--ops-soft);color:var(--ops-green);font-weight:650}

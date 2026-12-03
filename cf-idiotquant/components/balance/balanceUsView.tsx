@@ -64,6 +64,7 @@ import QuantRuleEditor from "@/components/balance/quantRuleEditor";
 import TradingFundingPanel from "@/components/balance/tradingFundingPanel";
 import { tradingCash } from "@/lib/features/capital/fundingInsights";
 import TradingMobileWorkspace from "@/components/balance/tradingMobileWorkspace";
+import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
 import TradingProgressHeader from "@/components/balance/tradingProgressHeader";
 import TradingCyclePanel from "@/components/balance/tradingCyclePanel";
 import TradingFlowSummary from "@/components/balance/tradingFlowSummary";
@@ -467,6 +468,9 @@ export function BalanceUsView({ countryToggle }: { countryToggle?: React.ReactNo
           userId={portfolioUserId}
         />
       }
+      orderNotice={session?.user?.id && balanceKey && (
+        <TradingOrderReviewBanner key={`${session.user.id}:${balanceKey}`} country="US" account={balanceKey} />
+      )}
       navSections={navSections}
       mobileTab={mobileTab}
       onMobileTabChange={setMobileTab}
