@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import { DetailHelp } from "./detailHelp";
 import { Activity, Clock, RefreshCw, Gauge, Layers, ArrowDownCircle, ArrowUpCircle, ChevronDown } from "lucide-react";
 import { executionAmount, numericValue, stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
@@ -87,14 +88,24 @@ function Stat({ icon, label, value, hint }: { icon: React.ReactNode; label: stri
   );
 }
 
+const dayFormatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
+const timeFormatter = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+
 export default function TradingActivityPanel({
-  country, capital, activity, onRefresh,
+  country, capital, activity, onRefresh, view, onViewOrders,
 }: {
   country: "KR" | "US";
   capital: KrUsCapitalType;
   activity: TradingActivityState;
   onRefresh?: () => void;
+  view?: "receipts" | "targets";
+  onViewOrders?: () => void;
 }) {
+  const [search, setSearch] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [sideFilter, setSideFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
+  const [resultFilter, setResultFilter] = useState("");
   const open = isWindowOpen(country);
   const windowLabel = country === "KR" ? "08:00~18:00 KST" : "21:00~06:00 KST";
 
@@ -121,6 +132,118 @@ export default function TradingActivityPanel({
     if (!Number.isFinite(n)) return "-";
     return `${priceUnit}${n.toLocaleString("ko-KR")}`;
   };
+
+  if (view) {
+    const receipts = view === "receipts";
+    const query = search.trim().toLowerCase();
+    const matchesStock = (name: string, code: string) => `${name} ${code}`.toLowerCase().includes(query);
+    const currentGroups = new Map(stockList.map(stock => [stock.symbol, stock.group_id ?? ""]));
+    const logCode = (log: TradingLog) => log.stock_code || log.symbol || "";
+    const logDay = (log: TradingLog) => Number.isFinite(log.ts)
+      ? dayFormatter.format(log.ts) : "";
+    const dates = Array.from(new Set(logs.map(logDay).filter(Boolean))).sort().reverse();
+    const getResult = (stock: UsCapitalStockItem) => (stock as UsCapitalStockItem & { last_result?: LastResult }).last_result;
+    const shownStocks = activeStocks.filter(stock => (
+      matchesStock(displayName(stock.symbol, stock.name), stock.symbol) &&
+      (!groupFilter || stock.group_id === groupFilter) &&
+      (!resultFilter || (getResult(stock)?.code || "waiting") === resultFilter)
+    ));
+    const shownLogs = logs.filter(log => (
+      matchesStock(log.stock_name ?? "", logCode(log)) &&
+      (!groupFilter || currentGroups.get(logCode(log)) === groupFilter) &&
+      (!sideFilter || log.buyOrSell === sideFilter) &&
+      (!dateFilter || logDay(log) === dateFilter)
+    )).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const totals = shownLogs.reduce((sum, log) => {
+      const side = log.buyOrSell;
+      if (side === "buy" || side === "sell") sum[side] += executionAmount(log) ?? 0;
+      return sum;
+    }, { buy: 0, sell: 0 });
+    const errors = shownStocks.filter(stock => RESULT_META[getResult(stock)?.code ?? ""]?.tone === "red").length;
+    const empty = !loading && (receipts ? shownLogs.length === 0 : shownStocks.length === 0);
+    return (
+      <section aria-label={receipts ? "주문 접수 기록" : "현재 매매 대상·최근 결과"}>
+        <div data-activity-toolbar>
+          <input type="search" aria-label="종목명 또는 코드" placeholder="종목명 또는 코드" value={search} onChange={event => setSearch(event.target.value)} />
+          <select aria-label="현재 소속 그룹" value={groupFilter} onChange={event => setGroupFilter(event.target.value)}>
+            <option value="">현재 소속 그룹 · 전체</option>
+            {Array.from(gmap.values()).map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+          </select>
+          {receipts ? <>
+            <select aria-label="매수·매도 구분" value={sideFilter} onChange={event => setSideFilter(event.target.value)}>
+              <option value="">매수·매도 전체</option><option value="buy">매수</option><option value="sell">매도</option>
+            </select>
+            <select aria-label="접수일 (KST)" value={dateFilter} onChange={event => setDateFilter(event.target.value)}>
+              <option value="">접수일 · 전체</option>
+              {dates.map(date => <option key={date}>{date}</option>)}
+            </select>
+          </> : (
+            <select aria-label="최근 결과" value={resultFilter} onChange={event => setResultFilter(event.target.value)}>
+              <option value="">최근 결과 · 전체</option><option value="waiting">대기</option>
+              {Object.entries(RESULT_META).map(([code, result]) => <option key={code} value={code}>{result.label}</option>)}
+            </select>
+          )}
+          <div data-activity-actions>
+            {receipts ? <>
+              <span>조회 <b>{shownLogs.length}건</b></span><span>매수 <b>{fmtPrice(totals.buy)}</b></span><span>매도 <b>{fmtPrice(totals.sell)}</b></span>
+              {onViewOrders && <button type="button" onClick={onViewOrders}>체결 내역 보기</button>}
+              <DetailHelp label="표 읽는 법">주문금액은 주문 기준가 × 수량입니다. 포인트는 차감 전 값이며, 그룹은 현재 소속 기준입니다.</DetailHelp>
+            </> : <>
+              <span>마지막 실행 <b>{formatTradingTime(capital.time_stamp?.current, true)}</b></span>
+              <span>매매 대상 <b>{shownStocks.length}종목</b></span><span>조회·주문 오류 <b>{errors}종목</b></span>
+            </>}
+            {onRefresh && <button type="button" disabled={loading} onClick={onRefresh} className="service-button-quiet" aria-label="기록 새로고침" title="기록 새로고침"><RefreshCw size={13} className={loading ? "animate-spin" : ""} /></button>}
+          </div>
+        </div>
+        {receipts && activity.state === "rejected" && <p role="alert" className="px-2 py-1 text-xs text-rose-600 dark:text-rose-400">접수 기록 조회에 실패했습니다. 새로고침해 주세요.</p>}
+        <div className="overflow-x-auto" role="region" aria-label={receipts ? "주문 접수 표" : "매매 대상 표"} tabIndex={0}>
+          <table className="w-full min-w-[680px] text-left">
+            <thead><tr>{(receipts
+              ? ["시각 (KST)", "종목", "현재 소속 그룹", "구분", "수량", "주문 기준가", "주문금액", "차감 전 포인트 (원)"]
+              : ["종목", "그룹", "최근 결과", "결과 시각 (KST)", "NCAV", "적립 포인트 (원)"]
+            ).map((label, index) => <th key={label} scope="col" className={index >= 4 ? "text-right" : undefined}>{label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-[var(--service-line)]">
+              {empty && <tr><td colSpan={receipts ? 8 : 6} className="p-3 text-center text-sm">표시할 {receipts ? "접수 기록" : "매매 대상 종목"}이 없습니다.</td></tr>}
+              {loading && receipts && shownLogs.length === 0 && <tr><td colSpan={8} className="p-3 text-center text-sm">불러오는 중…</td></tr>}
+              {receipts ? shownLogs.map((log, index) => {
+                const code = logCode(log);
+                const timestamp = Number.isFinite(log.ts) ? timeFormatter.format(log.ts) : "—";
+                const day = logDay(log);
+                const amount = executionAmount(log);
+                const points = numericValue(log.remaining_token);
+                const side = log.buyOrSell === "sell" ? "매도 접수" : log.buyOrSell === "buy" ? "매수 접수" : "미확인";
+                return <Fragment key={`${code}-${log.ts}-${index}`}>
+                  {day && (index === 0 || day !== logDay(shownLogs[index - 1])) && <tr><th colSpan={8} className="bg-[var(--service-canvas)]">{day}</th></tr>}
+                  <tr>
+                    <td className="whitespace-nowrap">{timestamp}</td>
+                    <td><b>{log.stock_name || displayName(code) || "—"}</b> {log.stock_name && code && <span className="text-xs text-neutral-400">{code}</span>}</td>
+                    <td>{gmap.get(currentGroups.get(code) ?? "")?.name ?? "미확인"}</td>
+                    <td><span className={cn("rounded px-1 py-0.5 text-xs font-semibold", RESULT_TONE_CLS[log.buyOrSell === "sell" ? "red" : log.buyOrSell === "buy" ? "green" : "neutral"])}>{side}</span></td>
+                    <td className="text-right">{log.ORD_QTY ?? "—"}</td>
+                    <td className="text-right">{fmtPrice(log.stck_prpr)}</td>
+                    <td className="text-right font-semibold">{amount === null ? "미확인" : fmtPrice(amount)}</td>
+                    <td className="text-right">{points === null ? "기록 없음" : won(points)}</td>
+                  </tr>
+                </Fragment>;
+              }) : shownStocks.map((stock, index) => {
+                const lr = getResult(stock);
+                const name = displayName(stock.symbol, stock.name);
+                const ncav = Number(stock.ncavRatio);
+                return <tr key={`${stock.symbol}-${index}`}>
+                  <td><b>{name}</b> {name !== stock.symbol && <span className="text-xs text-neutral-400">{stock.symbol}</span>}</td>
+                  <td>{gmap.get(stock.group_id ?? "")?.name ?? "—"}</td>
+                  <td>{lr?.msg ? <details><summary className="cursor-pointer"><StatusBadge lr={lr} /></summary><p className="max-w-sm break-words py-1 text-xs">{lr.msg}</p></details> : <StatusBadge lr={lr} />}</td>
+                  <td className="whitespace-nowrap">{lr?.at ? formatTradingTime(lr.at).replace(/ KST$/, "") : "—"}</td>
+                  <td className="text-right">{Number.isFinite(ncav) ? `${ncav.toFixed(2)}×` : "—"}</td>
+                  <td className="text-right font-semibold">{won(stock.token ?? 0)}</td>
+                </tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div>

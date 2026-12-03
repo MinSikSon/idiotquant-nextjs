@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LoadingState } from "@/components/balance/shared";
 import { BalanceKrView } from "@/components/balance/balanceKrView";
@@ -42,7 +42,18 @@ function CountryToggle({ country, onChange }: { country: Country; onChange: (c: 
 // =========================================================================
 // 통합 페이지 본문
 // =========================================================================
+const desktopQuery = "(min-width: 1024px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const query = window.matchMedia(desktopQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 function BalancePage() {
+  const compactDesktop = useSyncExternalStore(
+    subscribeDesktop, () => window.matchMedia(desktopQuery).matches, () => false,
+  );
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const country: Country = searchParams.get("country") === "us" ? "us" : "kr";
@@ -59,8 +70,8 @@ function BalancePage() {
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 
   return country === "us"
-    ? <BalanceUsView countryToggle={toggle} />
-    : <BalanceKrView countryToggle={toggle} />;
+    ? <BalanceUsView countryToggle={toggle} compactDesktop={compactDesktop} />
+    : <BalanceKrView countryToggle={toggle} compactDesktop={compactDesktop} />;
 }
 
 // =========================================================================

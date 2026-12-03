@@ -4,9 +4,16 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Keep both views mounted so switching never resets selections or pending edits. */
-export default function TradingMobileWorkspace({ overview, children }: { overview: ReactNode; children: ReactNode }) {
+export default function TradingMobileWorkspace({ overview, children, desktop, showStocks }: {
+  overview: ReactNode;
+  children: ReactNode;
+  desktop?: boolean;
+  showStocks?: boolean;
+}) {
   const [view, setView] = useState<"stocks" | "overview">("stocks");
   const id = useId();
+
+  if (desktop) return <div hidden={!showStocks}>{children}</div>;
 
   return (
     <div>

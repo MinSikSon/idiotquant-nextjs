@@ -3,10 +3,11 @@ import { LIKES_GROUP_ID, type KrUsCapitalType } from "@/lib/features/capital/cap
 import { stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
 import { SectionHeader } from "./shared";
 
-export default function TradingProgressHeader({ country, capital, tradingActive }: {
+export default function TradingProgressHeader({ country, capital, tradingActive, compact }: {
   country: "KR" | "US";
   capital: KrUsCapitalType;
   tradingActive: boolean | null;
+  compact?: boolean;
 }) {
   const loaded = capital.state === "fulfilled";
   const groups = new Map((capital.groups ?? [])
@@ -38,6 +39,17 @@ export default function TradingProgressHeader({ country, capital, tradingActive 
     : tradingActive === null ? "가동 상태 미확인"
     : !tradingActive ? "자동매매 OFF"
     : active > 0 ? `활성 ${active}종목` : "대상 선정 대기";
+
+  if (compact) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 text-xs text-neutral-600 dark:text-neutral-300">
+        <span>{status}</span>
+        {loaded && <span>가동 그룹 <strong>{groups.size}</strong></span>}
+        {priced > 0 && <span>1주 예산 확보 <strong>{funded}/{priced}</strong></span>}
+        {unknown > 0 && <span>예산 미확인 <strong>{unknown}</strong></span>}
+      </div>
+    );
+  }
 
   return (
     <SectionHeader

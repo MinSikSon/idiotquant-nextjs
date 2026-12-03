@@ -1,4 +1,6 @@
 "use client";
+
+import balanceStyles from "./balanceTheme.module.css";
 import type { RebalancingPolicy, RebalancingPreview, RebalancingActionHandler, RebalancingAction } from "@/lib/features/capital/rebalancing";
 
 import { tradingCursorIndex } from "@/lib/features/capital/tradingSummary";
@@ -166,6 +168,9 @@ interface Props {
   doTokenResetAll?: () => void;
   doTokenResetOne?: (sym: string) => void;
   className?: string;
+  compactDesktop?: boolean;
+  requestedGroup?: string | null;
+  onSelectGroup?: (id: string) => void;
   session: any;
   // 그룹 관리
   onCreateGroup?: (name: string, tickers?: string[]) => Promise<unknown> | void;
@@ -271,6 +276,7 @@ function StockListTable({
   quantRule,
   metricsOverride,
   monthlyPerStock = 0,
+  compactDesktop = false, requestedGroup, onSelectGroup,
 }: Props) {
   const stockList = data?.stock_list ?? [];
   const cursorIndex = tradingCursorIndex(data?.token_info?.refill_stock_index, stockList.length);
@@ -483,8 +489,97 @@ function StockListTable({
     }
   };
 
+  const [groupSearch, setGroupSearch] = useState("");
+  const [groupStatus, setGroupStatus] = useState("all");
+  const groupOptions = [
+    ...realGroups.map(group => ({
+      id: group.id, name: group.name, count: byGroup.get(group.id)?.length ?? 0,
+      active: group.is_trading_active !== false,
+    })),
+    { id: LIKES_GROUP_ID, name: "좋아요 종목", count: likedRows.length, active: null },
+    { id: "__unassigned__", name: "미지정", count: unassigned.length, active: null },
+  ];
+  const selectedGroup = groupOptions.find(group => group.id === requestedGroup)?.id ?? groupOptions[0].id;
+  const visibleGroups = groupOptions.filter(group => (
+    group.name.toLowerCase().includes(groupSearch.trim().toLowerCase()) &&
+    (groupStatus === "all" || (group.active !== null && group.active === (groupStatus === "on")))
+  ));
+  const groupTools = isMaster && (
+    <section className="overflow-hidden rounded-none border-0 border-b border-neutral-200 bg-neutral-50 p-0 dark:border-neutral-800 dark:bg-surface-dark-card">
+          <div className="hidden items-center justify-between px-2.5 py-2 md:flex md:px-4 md:py-3 border-b border-red-100 dark:border-red-900/20">
+            <div className="flex items-center gap-2">
+              <Key className="w-4 h-4 text-red-600" />
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="02" />포인트 수동 관리</h3>
+            </div>
+            <span className="px-2 py-0.5 text-xs tabular-nums font-bold bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 rounded uppercase tracking-wider">
+              Master Only
+            </span>
+          </div>
+          <div className="px-2.5 py-0.5 md:p-4 flex flex-wrap items-center gap-2 md:gap-4">
+            <details className="group/manual min-w-0"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 [&::-webkit-details-marker]:hidden"><span className="md:hidden"><ComponentNumber value="02" /></span>수동 충전·차감<ChevronDown size={13} className="transition-transform group-open/manual:rotate-180" /></summary>
+            <div className="flex flex-wrap gap-2 pb-2">
+              {[50000, 100000, 500000, 1000000].map(amt => (
+                <div key={`batch-${amt}`} className="inline-flex rounded-lg shadow-none border border-red-200 dark:border-red-800 overflow-hidden">
+                  <button
+                    onClick={() => doTokenPlusAll(amt)}
+                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors border-r border-red-100 dark:border-red-800"
+                  >
+                    +{amt / 10000}만
+                  </button>
+                  <button
+                    onClick={() => doTokenMinusAll(amt)}
+                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-2 py-1.5 text-red-600 transition-colors"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+              {doTokenResetAll && (
+                <button
+                  onClick={() => { if (window.confirm("전체 활성 종목의 토큰을 0으로 리셋할까요?")) doTokenResetAll(); }}
+                  title="전체 종목 토큰 리셋"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-surface-card dark:bg-surface-dark-card px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> 전체 리셋
+                </button>
+              )}
+            </div>
+            </details>
+            {/* 새 그룹 추가 */}
+            <div className="ml-auto flex items-center gap-2">
+              {creating ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    autoFocus
+                    value={newGroupName}
+                    onChange={(e) => setNewGroupName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") commitCreate(); if (e.key === "Escape") { setCreating(false); setNewGroupName(""); } }}
+                    placeholder="그룹 이름"
+                    className="w-28 rounded-md border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-2 py-1 text-xs"
+                  />
+                  <button onClick={commitCreate} className="rounded-md bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 p-1.5 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100">
+                    <Check className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => { setCreating(false); setNewGroupName(""); }} className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-surface-dark-muted">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setCreating(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/40 dark:border-neutral-600/40 bg-neutral-900/10 dark:bg-neutral-100/10 px-3 py-1.5 text-xs font-bold text-neutral-900 dark:text-neutral-100 hover:bg-neutral-900/20 dark:hover:bg-neutral-100/20 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" /> 새 그룹
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+  );
+
   return (
-    <div className={cn("w-full space-y-1.5 md:space-y-5", className)}>
+    <div className={cn("w-full space-y-1.5 md:space-y-5", compactDesktop && balanceStyles.groupWorkspace, className)}>
+      {!compactDesktop && <>
       {/* ===== 0. 자동매매 요약 대시보드 ===== */}
       <section className="rounded-none border-0 border-b border-neutral-200 bg-neutral-50 px-2 py-2 md:bg-white md:px-2 md:py-3 shadow-none dark:bg-neutral-900/40 md:dark:border-border-subtle-dark md:dark:bg-surface-dark-canvas">
         <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="01" />운용 현황</h3>
@@ -564,79 +659,9 @@ function StockListTable({
         )}
       </section>
 
-      {/* ===== 1. Global Token Control + 새 그룹 추가 (Master) ===== */}
-      {isMaster && (
-        <section className="overflow-hidden rounded-none border-0 border-b border-neutral-200 bg-neutral-50 p-0 dark:border-neutral-800 dark:bg-surface-dark-card">
-          <div className="hidden items-center justify-between px-2.5 py-2 md:flex md:px-4 md:py-3 border-b border-red-100 dark:border-red-900/20">
-            <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-red-600" />
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="02" />포인트 수동 관리</h3>
-            </div>
-            <span className="px-2 py-0.5 text-xs tabular-nums font-bold bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 rounded uppercase tracking-wider">
-              Master Only
-            </span>
-          </div>
-          <div className="px-2.5 py-0.5 md:p-4 flex flex-wrap items-center gap-2 md:gap-4">
-            <details className="group/manual min-w-0"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 [&::-webkit-details-marker]:hidden"><span className="md:hidden"><ComponentNumber value="02" /></span>수동 충전·차감<ChevronDown size={13} className="transition-transform group-open/manual:rotate-180" /></summary>
-            <div className="flex flex-wrap gap-2 pb-2">
-              {[50000, 100000, 500000, 1000000].map(amt => (
-                <div key={`batch-${amt}`} className="inline-flex rounded-lg shadow-none border border-red-200 dark:border-red-800 overflow-hidden">
-                  <button
-                    onClick={() => doTokenPlusAll(amt)}
-                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors border-r border-red-100 dark:border-red-800"
-                  >
-                    +{amt / 10000}만
-                  </button>
-                  <button
-                    onClick={() => doTokenMinusAll(amt)}
-                    className="bg-surface-card dark:bg-surface-dark-card hover:bg-red-50 dark:hover:bg-red-950 px-2 py-1.5 text-red-600 transition-colors"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-              {doTokenResetAll && (
-                <button
-                  onClick={() => { if (window.confirm("전체 활성 종목의 토큰을 0으로 리셋할까요?")) doTokenResetAll(); }}
-                  title="전체 종목 토큰 리셋"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 dark:border-red-800 bg-surface-card dark:bg-surface-dark-card px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950 transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> 전체 리셋
-                </button>
-              )}
-            </div>
-            </details>
-            {/* 새 그룹 추가 */}
-            <div className="ml-auto flex items-center gap-2">
-              {creating ? (
-                <div className="flex items-center gap-1">
-                  <input
-                    autoFocus
-                    value={newGroupName}
-                    onChange={(e) => setNewGroupName(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Enter") commitCreate(); if (e.key === "Escape") { setCreating(false); setNewGroupName(""); } }}
-                    placeholder="그룹 이름"
-                    className="w-28 rounded-md border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-2 py-1 text-xs"
-                  />
-                  <button onClick={commitCreate} className="rounded-md bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 p-1.5 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100">
-                    <Check className="w-3.5 h-3.5" />
-                  </button>
-                  <button onClick={() => { setCreating(false); setNewGroupName(""); }} className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-surface-dark-muted">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setCreating(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/40 dark:border-neutral-600/40 bg-neutral-900/10 dark:bg-neutral-100/10 px-3 py-1.5 text-xs font-bold text-neutral-900 dark:text-neutral-100 hover:bg-neutral-900/20 dark:hover:bg-neutral-100/20 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" /> 새 그룹
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      </>}
+
+      {!compactDesktop && groupTools}
 
       {/* ===== 선택 종목 작업 ===== */}
       {isMaster && picked.size > 0 && (
@@ -683,10 +708,34 @@ function StockListTable({
 
       {picked.size === 0 && groupActionError && <p role="alert" className="text-sm text-rose-600">{groupActionError}</p>}
 
-      <section aria-label="종목 그룹" className="space-y-1.5 md:space-y-3">
-        <h2 className="flex items-center gap-2 px-2 py-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100"><ComponentNumber value={groupsSectionNumber} />종목 그룹</h2>
+      <section aria-label="종목 그룹" className={compactDesktop ? balanceStyles.groupLayout : "space-y-1.5 md:space-y-3"}>
+        {compactDesktop ? (
+          <aside className={balanceStyles.groupDirectory} aria-label="그룹 선택">
+            <header><h2>종목 그룹 <span>{realGroups.length}</span></h2></header>
+            <div className={balanceStyles.groupFilters}>
+              <input type="search" aria-label="그룹 이름 검색" placeholder="그룹 이름 검색" value={groupSearch} onChange={event => setGroupSearch(event.target.value)} />
+              <select aria-label="그룹 가동 상태" value={groupStatus} onChange={event => setGroupStatus(event.target.value)}>
+                <option value="all">전체</option><option value="on">ON</option><option value="off">OFF</option>
+              </select>
+            </div>
+            <div className={balanceStyles.groupOptions}>
+              {visibleGroups.map(group => (
+                <button key={group.id} type="button" aria-pressed={group.id === selectedGroup} onClick={() => onSelectGroup?.(group.id)}>
+                  <strong>{group.name}</strong><span>{group.count}</span>
+                  {group.active !== null && <span data-group-active={group.active}>{group.active ? "ON" : "OFF"}</span>}
+                </button>
+              ))}
+              {visibleGroups.length === 0 && <p className="px-2 py-1 text-xs">검색 결과가 없습니다.</p>}
+            </div>
+            {groupTools}
+          </aside>
+        ) : (
+          <h2 className="flex items-center gap-2 px-2 py-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100"><ComponentNumber value={groupsSectionNumber} />종목 그룹</h2>
+        )}
+        <div className={compactDesktop ? balanceStyles.groupContent : "contents"}>
       {/* ===== 2. 좋아요(찜) 그룹 섹션 — 예약 그룹 ===== */}
-      <GroupSection
+      {(!compactDesktop || selectedGroup === LIKES_GROUP_ID) && <GroupSection
+        compactDesktop={compactDesktop}
         numberLabel={`${groupsSectionNumber}.1`}
         sectionKey={LIKES_GROUP_ID}
         title="좋아요 종목"
@@ -699,7 +748,7 @@ function StockListTable({
         tradingActive={false}
         hideTrading
         emptyText="좋아요한 종목이 없습니다. 검색·분석 페이지에서 ♥ 를 눌러 추가하세요."
-        collapsed={!expandedGroups.has(LIKES_GROUP_ID)}
+        collapsed={!compactDesktop && !expandedGroups.has(LIKES_GROUP_ID)}
         onToggleCollapse={() => toggleCollapse(LIKES_GROUP_ID)}
         picked={picked}
         onTogglePick={togglePick}
@@ -709,11 +758,12 @@ function StockListTable({
         doTokenResetOne={doTokenResetOne}
         openDetail={openDetail}
         monthlyPerStock={monthlyPerStock}
-      />
+      />}
 
       {/* ===== 3. 사용자 그룹 섹션들 ===== */}
-      {realGroups.map((g, index) => (
+      {realGroups.map((g, index) => (!compactDesktop || selectedGroup === g.id) && (
         <GroupSection
+          compactDesktop={compactDesktop}
           key={g.id}
           numberLabel={`${groupsSectionNumber}.${index + 2}`}
           sectionKey={g.id}
@@ -735,7 +785,7 @@ function StockListTable({
             if (window.confirm(`'${g.name}' 그룹을 삭제할까요? 소속 종목은 '미지정'으로 이동합니다.`)) onDeleteGroup(g.id);
           } : undefined}
           emptyText="이 그룹에 종목이 없습니다."
-          collapsed={!expandedGroups.has(g.id)}
+          collapsed={!compactDesktop && !expandedGroups.has(g.id)}
           onToggleCollapse={() => toggleCollapse(g.id)}
           picked={picked}
           onTogglePick={togglePick}
@@ -761,7 +811,8 @@ function StockListTable({
       ))}
 
       {/* ===== 4. 미지정 섹션 ===== */}
-      <GroupSection
+      {(!compactDesktop || selectedGroup === "__unassigned__") && <GroupSection
+        compactDesktop={compactDesktop}
         numberLabel={`${groupsSectionNumber}.${realGroups.length + 2}`}
         sectionKey="__unassigned__"
         title="미지정"
@@ -773,7 +824,7 @@ function StockListTable({
         isMaster={isMaster}
         tradingActive={false}
         emptyText="미지정 종목이 없습니다."
-        collapsed={!expandedGroups.has("__unassigned__")}
+        collapsed={!compactDesktop && !expandedGroups.has("__unassigned__")}
         onToggleCollapse={() => toggleCollapse("__unassigned__")}
         picked={picked}
         onTogglePick={togglePick}
@@ -784,8 +835,8 @@ function StockListTable({
         openDetail={openDetail}
         monthlyPerStock={monthlyPerStock}
         onDeleteStock={onDeleteStock}
-      />
-
+      />}
+        </div>
       </section>
 
       {/* 상세 분석 모달 */}
@@ -841,6 +892,7 @@ function StockListTable({
 // 그룹 섹션
 // =========================================================================
 interface GroupSectionProps {
+  compactDesktop?: boolean;
   numberLabel: string;
   sectionKey: string;
   title: string;
@@ -886,7 +938,7 @@ interface GroupSectionProps {
 }
 
 function GroupSection({
-  numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
+  compactDesktop, numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
   conditionChips, editing, editingName, onEditNameChange, onStartRename, onCommitRename, onDelete,
   emptyText, collapsed, onToggleCollapse, picked, onTogglePick, onPickMany,
   doTokenPlusOne, doTokenMinusOne, doTokenResetOne, openDetail, monthlyPerStock = 0, onDeleteStock,
@@ -914,7 +966,16 @@ function GroupSection({
     : null;
   return (
     <section id={`trading-pool-${sectionKey}`} className="scroll-mt-36 overflow-hidden rounded-none border-0 border-b border-neutral-200 bg-white shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-canvas">
-      <button type="button" onClick={onToggleCollapse} aria-expanded={!collapsed} aria-controls={`pool-content-${sectionKey}`} aria-label={`${title}${direction ? ` · ${direction}` : ""}${containsCursor ? " · 다음 순회" : ""} ${collapsed ? "펼치기" : "접기"}`}
+      {compactDesktop ? (
+        <header className={balanceStyles.groupHeading}>
+          <h2>{title}</h2><span>{count}종목</span>
+          {!hideTrading && <span>풀 {tradingActive ? "ON" : "OFF"}</span>}
+          {direction && <span>{direction} · {groupDca ? "정액" : "퀀트"}</span>}
+          {groupRebalancing && <span>목표 비중</span>}
+          {containsCursor && <TradingCursorBadge />}
+          {tokenTotal > 0 && <span>적립 ₩{Math.round(tokenTotal).toLocaleString("ko-KR")}</span>}
+        </header>
+      ) : <button type="button" onClick={onToggleCollapse} aria-expanded={!collapsed} aria-controls={`pool-content-${sectionKey}`} aria-label={`${title}${direction ? ` · ${direction}` : ""}${containsCursor ? " · 다음 순회" : ""} ${collapsed ? "펼치기" : "접기"}`}
         className={cn("flex min-h-14 w-full items-center gap-2 px-2 py-3 text-left",
           containsCursor ? "bg-blue-50 shadow-[inset_3px_0_0_0] shadow-blue-600 hover:bg-blue-100 dark:bg-blue-950/50 dark:shadow-blue-400 dark:hover:bg-blue-950"
             : highlightTrading ? "bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
@@ -940,11 +1001,11 @@ function GroupSection({
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">{collapsed ? "펼치기" : "접기"}<ChevronDown size={16} className={cn("transition-transform", !collapsed && "rotate-180")} /></span>
-      </button>
+      </button>}
       <div id={`pool-content-${sectionKey}`} hidden={collapsed}>
       {/* 그룹 관리 도구 */}
-      <p className="flex items-center gap-2 px-2 pt-3 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.1`} />그룹 관리</p>
-      <div className={cn("flex items-center gap-2 border-b border-neutral-100 bg-white px-2 py-2 dark:border-border-subtle-dark dark:bg-surface-dark-canvas sm:gap-3 sm:py-3", hideTrading ? "flex-nowrap overflow-x-auto whitespace-nowrap [&>*]:shrink-0" : "flex-wrap")}>
+      <p data-group-caption className="flex items-center gap-2 px-2 pt-3 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.1`} />그룹 관리</p>
+      <div data-group-tools className={cn("flex items-center gap-2 border-b border-neutral-100 bg-white px-2 py-2 dark:border-border-subtle-dark dark:bg-surface-dark-canvas sm:gap-3 sm:py-3", hideTrading ? "flex-nowrap overflow-x-auto whitespace-nowrap [&>*]:shrink-0" : "flex-wrap")}>
         <div className={hideTrading ? "contents" : "grid w-full grid-cols-2 gap-2"}>
           {/* 그룹별 트레이딩 조건 편집 버튼 */}
           {onSaveGroupSettings && (
@@ -1075,7 +1136,7 @@ function GroupSection({
       {/* 본문 — 데스크탑: 테이블 / 모바일: 한 줄 요약 + 펼침 */}
       {!collapsed && (
         <>
-        <p className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.${showRuleEditor && onSaveGroupSettings ? 3 : 2}`} />종목 목록</p>
+        <p data-group-caption className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.${showRuleEditor && onSaveGroupSettings ? 3 : 2}`} />종목 목록</p>
         <div className="hidden md:block relative overflow-x-auto">
           <table className="w-full text-left text-[12px] border-collapse">
             <thead className="bg-neutral-50/80 text-neutral-500 dark:bg-surface-dark-card/50 dark:text-neutral-400">
@@ -1099,8 +1160,8 @@ function GroupSection({
                 <th className="px-4 py-2.5 font-semibold uppercase tracking-wider">BPS / EPS</th>
                 <th className="px-4 py-2.5 font-semibold uppercase tracking-wider">시가총액</th>
                 <th className="px-4 py-2.5 font-semibold uppercase tracking-wider text-center">NCAV 비율</th>
-                <th className="px-4 py-2.5 font-semibold uppercase tracking-wider text-right">Token</th>
-                {showRefill && <th className="px-4 py-2.5 font-semibold uppercase tracking-wider text-right">Refill</th>}
+                <th className="px-4 py-2.5 font-semibold uppercase tracking-wider text-right">적립 포인트</th>
+                {showRefill && <th className="px-4 py-2.5 font-semibold uppercase tracking-wider text-right">충전·차감</th>}
                 {onDeleteStock && <th className="px-4 py-2.5 w-10"></th>}
               </tr>
             </thead>
@@ -1131,7 +1192,7 @@ function GroupSection({
                         />
                       </td>
                     )}
-                    <td className="px-4 py-3">
+                    <td data-group-company className="px-4 py-3">
                       {row.currentCursor && <div className="mb-1"><TradingCursorBadge /></div>}
                       <button onClick={() => openDetail(row.raw)} className="flex items-center gap-2 group/btn min-w-0">
                         <div className="shrink-0 p-1.5 rounded-md bg-surface-canvas dark:bg-surface-dark-muted transition-all">
@@ -1163,13 +1224,13 @@ function GroupSection({
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <div className="flex flex-col items-center tabular-nums">
+                      <div data-group-financial-pair className="flex flex-col items-center tabular-nums">
                         <span className="text-neutral-700 dark:text-neutral-300">{row.per ?? "-"}</span>
                         <span className="text-xs text-neutral-400">{row.pbr ?? "-"}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3 tabular-nums leading-tight">
-                      <div className="flex flex-col">
+                      <div data-group-financial-pair className="flex flex-col">
                         <span className="font-bold text-neutral-700 dark:text-neutral-300">B: {row.bps?.toLocaleString() ?? "-"}</span>
                         <span className="text-xs text-neutral-400">E: {row.eps?.toLocaleString() ?? "-"}</span>
                       </div>
@@ -1184,7 +1245,7 @@ function GroupSection({
                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
                           : "bg-surface-canvas text-neutral-500 dark:bg-surface-dark-muted dark:text-neutral-500"
                       )}>
-                        {row.ncavRatio ?? "-"}
+                        {row.ncavRatio == null ? "-" : compactDesktop && Number.isFinite(Number(row.ncavRatio)) ? Number(row.ncavRatio).toFixed(2) : row.ncavRatio}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">

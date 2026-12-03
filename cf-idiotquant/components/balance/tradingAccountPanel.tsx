@@ -9,8 +9,8 @@ import {
 } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 
 // 자동매매 계정(trading_accounts) 등록/수정/삭제 패널 (admin 전용, 선택 계정 kakaoId 대상)
-export default function TradingAccountPanel({ country, balanceKey, onChanged }: {
-  country: "KR" | "US"; balanceKey: string; onChanged?: () => void;
+export default function TradingAccountPanel({ country, balanceKey, onChanged, compactDesktop }: {
+  country: "KR" | "US"; balanceKey: string; onChanged?: () => void; compactDesktop?: boolean;
 }) {
   const [info, setInfo] = useState<TradingAccountInfo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -20,7 +20,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
   const checkRequest = useRef(0);
   const [appkey, setAppkey] = useState("");
   const [appsecret, setAppsecret] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState<string | null>(null);
   const [budget, setBudget] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -36,7 +36,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
     setInfo(d);
     setAppkey("");
     setAppsecret("");
-    setAccountNumber(d?.account_number ?? "");
+    setAccountNumber(null);
     setBudget(d?.exists ? String(d.monthly_budget_krw ?? "") : "");
     setIsActive(d?.exists ? !!d.is_active : true);
     setLoading(false);
@@ -68,7 +68,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
       user_id: balanceKey,
       appkey: appkey.trim() || undefined,       // 빈값이면 기존 유지
       appsecret: appsecret.trim() || undefined, // 빈값이면 기존 유지
-      account_number: accountNumber.trim() || undefined,
+      account_number: accountNumber?.trim() || undefined,
       monthly_budget_krw: budgetNum,
       is_active: isActive,
     });
@@ -99,9 +99,34 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
   const inputCls = "w-full min-w-0 min-h-11 rounded-lg border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-3 py-2 text-base md:text-sm";
   const exists = !!info?.exists;
 
+  const budgetField = (
+    <label className="min-w-0 flex flex-col gap-1">
+      <span className="text-xs text-neutral-500">계좌 기본 월 예산(원)</span>
+      <input type="number" min={0} step={100000} className={inputCls} value={budget} onChange={e => setBudget(e.target.value)}
+        placeholder="예: 2000000" />
+    </label>
+  );
+  const activeField = (
+    <label className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer">
+      <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)}
+        className="h-4 w-4 rounded border-neutral-300 text-neutral-900 dark:text-neutral-100 focus:ring-neutral-500 dark:focus:ring-neutral-400" />
+      스케줄러 대상 계정으로 등록
+    </label>
+  );
+
+  const saveButton = (
+    <button type="button" onClick={onSave} disabled={saving || loading || checking}
+      className={cn(
+        "flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50",
+        compactDesktop ? "service-button ml-auto" : "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100"
+      )}>
+      <Save className="w-3.5 h-3.5" /> {saving ? "저장 중…" : "저장"}
+    </button>
+  );
+
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas p-2.5 md:p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <div data-account-editor className="rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas p-2.5 md:p-4">
+      <div data-account-editor-heading className="mb-3 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 dark:text-neutral-400">
           <KeyRound className="w-3.5 h-3.5" />
           {exists ? "등록된 계정" : "계정 미등록"}
@@ -112,10 +137,12 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
             </span>
           )}
         </span>
-        <span className="text-xs tabular-nums text-neutral-400">{balanceKey || "-"}</span>
+        <span className="text-xs tabular-nums text-neutral-400">{compactDesktop && "편집 대상 "}{balanceKey || "-"}</span>
+        {compactDesktop && saveButton}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 md:gap-3">
+      {compactDesktop && <h3 className="mb-2 text-sm font-semibold">증권사 연결</h3>}
+      <div data-account-fields className="grid grid-cols-2 gap-2 md:gap-3">
         <label className="min-w-0 col-span-2 sm:col-span-1 flex flex-col gap-1">
           <span className="text-xs text-neutral-500">App Key</span>
           <input className={inputCls} value={appkey} onChange={e => setAppkey(e.target.value)}
@@ -128,18 +155,14 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
         </label>
         <label className="min-w-0 flex flex-col gap-1">
           <span className="text-xs text-neutral-500">계좌번호</span>
-          <input className={inputCls} value={accountNumber} onChange={e => setAccountNumber(e.target.value)}
-            placeholder="예: 50123456" autoComplete="off" />
+          <input className={inputCls} value={accountNumber ?? (compactDesktop ? "" : info?.account_number ?? "")} onChange={e => setAccountNumber(e.target.value)}
+            placeholder={compactDesktop && info?.account_number ? `•••• ${info.account_number.slice(-4)}` : "예: 50123456"} autoComplete="off" />
         </label>
-        <label className="min-w-0 flex flex-col gap-1">
-          <span className="text-xs text-neutral-500">계좌 기본 월 예산(원)</span>
-          <input type="number" min={0} step={100000} className={inputCls} value={budget} onChange={e => setBudget(e.target.value)}
-            placeholder="예: 2000000" />
-        </label>
+        {!compactDesktop && budgetField}
       </div>
 
       {exists && (
-        <div className="mt-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark p-3">
+        <div data-token-status className="mt-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-neutral-600 dark:text-neutral-300">KIS 토큰 유효성</span>
             <button type="button" onClick={onCheckToken} disabled={checking || saving || loading}
@@ -161,12 +184,18 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer">
-          <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-neutral-300 text-neutral-900 dark:text-neutral-100 focus:ring-neutral-500 dark:focus:ring-neutral-400" />
-          스케줄러 대상 계정으로 등록
-        </label>
+      {compactDesktop && (
+        <section className="mt-2 border-t border-[var(--service-line)] pt-2" aria-label="자동매매 설정">
+          <h3 className="mb-2 text-sm font-semibold">자동매매 설정</h3>
+          <div data-account-settings className="flex flex-wrap items-end gap-x-5 gap-y-2">
+            {budgetField}
+            {activeField}
+          </div>
+        </section>
+      )}
+
+      <div data-account-actions className="mt-3 flex flex-wrap items-center gap-3">
+        {!compactDesktop && activeField}
         {msg && (
           <span role={msg.type === "err" ? "alert" : "status"} className={cn("text-xs font-bold", msg.type === "ok" ? "text-neutral-900 dark:text-neutral-100" : "text-red-500")}>{msg.text}</span>
         )}
@@ -177,10 +206,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged }: 
               <Trash2 className="w-3.5 h-3.5" /> 삭제
             </button>
           )}
-          <button onClick={onSave} disabled={saving || loading || checking}
-            className="flex items-center gap-1.5 rounded-lg bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-900 dark:hover:bg-neutral-100 disabled:opacity-50">
-            <Save className="w-3.5 h-3.5" /> {saving ? "저장 중…" : "저장"}
-          </button>
+          {!compactDesktop && saveButton}
         </div>
       </div>
 

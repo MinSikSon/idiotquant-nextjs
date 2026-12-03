@@ -181,12 +181,12 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
     const searchOptions = useMemo(() => [...new Set(MARKET_STOCK_MASTER.flatMap(stock => [stock.prdt_name, stock.pdno]))], [MARKET_STOCK_MASTER]);
 
     return (
-        <div className="space-y-2 md:space-y-6">
+        <div data-holdings-body className="space-y-2 md:space-y-6">
             <ToastContainer toasts={toasts} onRemove={removeToast} />
             {/* 헤더 섹션 */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4">
+            <div data-holdings-heading className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 rounded-xl text-white">
+                    <div data-holdings-icon className="p-2.5 bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 rounded-xl text-white">
                         {isUs ? <Globe size={20} /> : <TrendingUp size={20} />}
                     </div>
                     <div>
@@ -210,6 +210,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                             {isUs ? "KRW (고시환율 정산)" : "KRW"}
                         </span>
                         <button
+                            data-holdings-refresh
                             disabled={props.kiBalance.state === "pending"}
                             onClick={() => {
                                 dispatch(props.reqGetInquireBalance(props.balanceKey));
@@ -226,7 +227,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             </div>
 
             {/* 메인 요약 카드 (계좌 선택기는 페이지 상단 AccountSelector로 이동됨) */}
-            <details className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">보유 주식 기준 상세 지표</summary>
+            <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">보유 주식 기준 상세 지표</summary>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-neutral-100 dark:divide-border-subtle-dark">
                     <SummaryItem
                         icon={<Percent size={13} />}
@@ -267,7 +268,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             })()}
 
             {/* 테이블 섹션 */}
-            <div className="overflow-hidden bg-surface-card dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
+            <div data-holdings-table className="overflow-hidden bg-surface-card dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
                 <SortableBalanceTable
                     inventoryData={props.kiBalance.output1 || []}
                     isUs={isUs}
@@ -486,7 +487,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 <tr key={idx} className="group hover:bg-[#f5f1eb] dark:hover:bg-surface-dark-muted/30 transition-colors">
                                     <td className="p-4 text-center tabular-nums text-xs text-neutral-400">{idx + 1}</td>
                                     <td className="p-4">
-                                        <div className="flex flex-col">
+                                        <div data-holding-name className="flex flex-col">
                                             <span className="font-semibold text-sm dark:text-neutral-100 leading-none mb-1 group-hover:text-neutral-900 dark:group-hover:text-neutral-100 transition-colors">
                                                 {getFieldValue(item, "name")}
                                             </span>
@@ -497,14 +498,14 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                     <td className="p-4 text-right tabular-nums text-sm font-bold dark:text-neutral-300">
                                         {formatValue(qty, "QTY")}
                                     </td>
-                                    <td className="p-4 text-right tabular-nums text-sm space-y-0.5">
+                                    <td className="p-4 text-right tabular-nums text-sm"><div data-holding-prices className="space-y-0.5">
                                         <div className="font-semibold dark:text-neutral-200">
                                             {formatValue(price, "MONEY")}
                                         </div>
                                         <div className="text-[11px] text-neutral-400 font-medium">
                                             {formatValue(avgPrice, "MONEY")}
                                         </div>
-                                    </td>
+                                    </div></td>
                                     <td className={`p-4 text-right tabular-nums text-sm font-semibold ${isPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}`}>
                                         {isPositive ? "▲ +" : "▼ "}{profitRt.toFixed(2)}%
                                     </td>
@@ -515,7 +516,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                         {formatValue(getFieldValue(item, "evlu_amt"), "MONEY")}
                                     </td>
                                     <td className="p-4 text-center">
-                                        <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div data-holding-actions className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button
                                                 onClick={() => goAnalyze(item)}
                                                 className="p-1.5 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated rounded-lg text-neutral-500 transition-colors"

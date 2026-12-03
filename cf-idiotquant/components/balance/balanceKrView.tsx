@@ -10,6 +10,7 @@ import {
   User, ClipboardList, Power, Bot, KeyRound,
   ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Landmark,
 } from "lucide-react";
+import BrokerOrdersTable from "@/components/balance/brokerOrdersTable";
 import TradingAccountManager from "@/components/balance/tradingAccountManager";
 import { useSession } from "next-auth/react";
 import { useBalanceAccount } from "@/components/balance/useBalanceAccount";
@@ -60,6 +61,7 @@ import QuantRuleEditor from "@/components/balance/quantRuleEditor";
 import RefillSettings from "@/components/balance/refillSettings";
 import TradingFundingPanel from "@/components/balance/tradingFundingPanel";
 import { tradingCash } from "@/lib/features/capital/fundingInsights";
+import TradingDesktopNav, { type TradingDesktopView } from "@/components/balance/tradingDesktopNav";
 import TradingMobileWorkspace from "@/components/balance/tradingMobileWorkspace";
 import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
 import TradingProgressHeader from "@/components/balance/tradingProgressHeader";
@@ -188,7 +190,7 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // =========================================================================
 // 메인 컴포넌트
 // =========================================================================
-export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNode }) {
+export function BalanceKrView({ countryToggle, compactDesktop = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean }) {
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -220,6 +222,8 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
   const [balanceKey, setBalanceKey] = useBalanceAccount(session?.user?.id);
   const [viewerTab, setViewerTab] = useState<"ccnl" | "nccs">("ccnl");
   const [mobileTab, setMobileTab] = useState("section-kpi");
+  const [tradingView, setTradingView] = useState<TradingDesktopView>("stocks");
+  const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const fetchedKeyRef = useRef<string | null>(null); // 같은 계좌 키로 이미 로드했는지 — 초기 진입 시 중복 refresh 방지
@@ -458,8 +462,48 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
     { id: "section-account", label: "계정", icon: <KeyRound size={14} /> },
   ];
 
+  const tradingStatusHeader = <TradingProgressHeader compact={compactDesktop} country="KR" capital={krCapital} tradingActive={tradingStatus.KR} />;
+  const funding = <TradingFundingPanel country="KR" capital={krCapital} cash={tradingCash("KR", kiBalance)} tradingActive={tradingStatus.KR} live={autoRefresh} />;
+  const plan = <>
+              <TradingFlowSummary
+                country="KR"
+                tradingActive={tradingStatus.KR}
+                groups={krCapital.groups ?? []}
+                stockList={krCapital.stock_list ?? []}
+                quantRule={krQuantRule?.rule}
+                budget={krBudget}
+                className="mb-2 md:mb-5"
+              />
+              <TradingCyclePanel country="KR" tradingActive={tradingStatus.KR} capital={krCapital} activity={krActivity} budget={krBudget} />
+  </>;
+  const conditions = <>
+              <RefillSettings
+                data={krBudget}
+                isMaster={isMaster}
+                onSave={doSaveBudget}
+              />
+              <div className="h-px bg-neutral-100 dark:bg-surface-dark-muted my-4" />
+              <QuantRuleEditor
+                data={krQuantRule}
+                isMaster={isMaster}
+                onSave={doSaveQuantRule}
+              />
+  </>;
+  const activity = (view?: "receipts" | "targets") => (
+              <TradingActivityPanel
+                country="KR"
+                capital={krCapital}
+                activity={krActivity}
+                onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); dispatch(reqGetKrCapital(balanceKey)); }}
+                key={view}
+                view={view}
+                onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
+                />
+  );
+
   return (
     <BalanceShell
+      compactDesktop={compactDesktop}
       toasts={toasts}
       onRemoveToast={removeToast}
       lastUpdated={lastUpdated}
@@ -475,10 +519,15 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
         <AccountSelector
           country="KR"
           balanceKey={balanceKey}
-          setBalanceKey={setBalanceKey}
+          setBalanceKey={key => {
+            setBalanceKey(key);
+            setRequestedGroup(null);
+            setTradingView("stocks");
+          }}
           kakaoMemberList={kakaoMemberList}
           isMaster={isMaster}
           userId={portfolioUserId}
+          compactDesktop={compactDesktop}
         />
       }
       orderNotice={session?.user?.id && balanceKey && (
@@ -488,7 +537,7 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
       mobileTab={mobileTab}
       onMobileTabChange={setMobileTab}
       breadcrumb={
-        <nav className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 flex-wrap">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 flex-wrap">
           <span className="flex items-center gap-1">
             <LayoutDashboard size={12} />
             투자 현황
@@ -506,7 +555,7 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
               </span>
             </>
           )}
-        </nav>
+        </span>
       }
       title="국내 포트폴리오"
       // 상태를 모를 때(null) 버튼을 아예 빼면, 조회가 끝나는 몇 초 뒤 헤더에 버튼이
@@ -648,21 +697,15 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
           id: "section-stocks",
           node: hasCapital ? (
             <SectionPanel id="section-stocks" className="rounded-none border-x-0 px-0 sm:px-0 md:px-0">
-              <TradingProgressHeader country="KR" capital={krCapital} tradingActive={tradingStatus.KR} />
-              <TradingMobileWorkspace overview={<>
-              <TradingFundingPanel country="KR" capital={krCapital} cash={tradingCash("KR", kiBalance)} tradingActive={tradingStatus.KR} live={autoRefresh} />
-              <TradingFlowSummary
-                country="KR"
-                tradingActive={tradingStatus.KR}
-                groups={krCapital.groups ?? []}
-                stockList={krCapital.stock_list ?? []}
-                quantRule={krQuantRule?.rule}
-                budget={krBudget}
-                className="mb-2 md:mb-5"
-              />
-              <TradingCyclePanel country="KR" tradingActive={tradingStatus.KR} capital={krCapital} activity={krActivity} budget={krBudget} />
-              </>}>
-              <StockListTable key={balanceKey} currency="KRW" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
+              {compactDesktop ? (
+                <TradingDesktopNav view={tradingView} onChange={setTradingView} status={tradingStatusHeader} />
+              ) : tradingStatusHeader}
+              <TradingMobileWorkspace
+                desktop={compactDesktop}
+                showStocks={tradingView === "stocks"}
+                overview={<>{funding}{plan}</>}
+              >
+              <StockListTable key={balanceKey} compactDesktop={compactDesktop} requestedGroup={requestedGroup} onSelectGroup={setRequestedGroup} currency="KRW" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
                 data={krCapital}
                 kakaoTotal={kakaoTotal}
                 doTokenPlusAll={doTokenPlusAll}
@@ -690,39 +733,36 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
                 monthlyPerStock={krBudget?.monthly_per_stock}
               />
               </TradingMobileWorkspace>
+              {compactDesktop && <>
+                <div hidden={tradingView !== "funding"} className="p-2">{funding}</div>
+                <div hidden={tradingView !== "plan"} className="p-2" onClick={event => {
+                  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#trading-pool-"]');
+                  if (!link) return;
+                  event.preventDefault();
+                  setRequestedGroup(decodeURIComponent(link.hash.slice("#trading-pool-".length)));
+                  setTradingView("stocks");
+                }}>{plan}</div>
+                <div hidden={tradingView !== "conditions"} className="p-2">{conditions}</div>
+                {(tradingView === "receipts" || tradingView === "targets") && activity(tradingView)}
+              </>}
             </SectionPanel>
           ) : null,
         },
         {
           id: "section-conditions",
           tab: "section-stocks",
-          node: hasCapital ? (
+          node: hasCapital && !compactDesktop ? (
             <SectionPanel id="section-conditions" summary="계좌 기본 조건·예산 설정" hasError={krQuantRule.state === "rejected" || krQuantRule.saveState === "rejected" || krBudget.state === "rejected" || krBudget.saveState === "rejected"}>
-              <RefillSettings
-                data={krBudget}
-                isMaster={isMaster}
-                onSave={doSaveBudget}
-              />
-              <div className="h-px bg-neutral-100 dark:bg-surface-dark-muted my-4" />
-              <QuantRuleEditor
-                data={krQuantRule}
-                isMaster={isMaster}
-                onSave={doSaveQuantRule}
-              />
+              {conditions}
             </SectionPanel>
           ) : null,
         },
         {
           id: "section-activity",
           tab: "section-stocks",
-          node: hasCapital ? (
+          node: hasCapital && !compactDesktop ? (
             <SectionPanel id="section-activity" summary="자동매매 실행·주문 접수 기록" hasError={krActivity.state === "rejected"}>
-              <TradingActivityPanel
-                country="KR"
-                capital={krCapital}
-                activity={krActivity}
-                onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); dispatch(reqGetKrCapital(balanceKey)); }}
-              />
+              {activity()}
             </SectionPanel>
           ) : null,
         },
@@ -730,6 +770,32 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
           id: "section-orders",
           node: (
             <SectionPanel id="section-orders">
+              {compactDesktop ? <BrokerOrdersTable
+                view={viewerTab}
+                onChange={setViewerTab}
+                filledCount={krCcnl.output?.length ?? 0}
+                pendingCount={krNccs.output?.length ?? 0}
+                loading={krCcnl.state === "pending" || krNccs.state === "pending"}
+                failed={(viewerTab === "ccnl" ? krCcnl : krNccs).state === "rejected"}
+                onRefresh={() => fetchOrderHistory(balanceKey)}
+                onViewReceipts={hasCapital ? () => {
+                  setTradingView("receipts");
+                  setMobileTab("section-stocks");
+                } : undefined}
+                orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
+                  const buy = item.ord_dvsn_name?.includes("매수") || ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
+                  const filled = Number(item.tot_ccld_qty ?? 0);
+                  return {
+                    id: item.odno, code: item.pdno, name: item.prdt_name, buy,
+                    side: item.ord_dvsn_name || (buy ? "매수" : "매도"),
+                    time: viewerTab === "ccnl" ? formatTime(item.ccld_time) : filled > 0 ? "부분 체결" : "대기 중",
+                    orderPrice: Number(item.ord_unpr) > 0 ? Number(item.ord_unpr).toLocaleString("ko-KR") : "—",
+                    orderQuantity: item.ord_qty, fillQuantity: item.tot_ccld_qty,
+                    fillPrice: Number(item.ccld_unpr) > 0 ? Number(item.ccld_unpr).toLocaleString("ko-KR") : "—",
+                    remaining: (item.ccld_nyqty || ("not_ccld_qty" in item ? String(item.not_ccld_qty ?? "") : "")) || "0",
+                  };
+                })}
+              /> : <>
               <SectionHeader
                 icon={<OrderSectionIcon viewerTab={viewerTab} />}
                 title="증권사 주문·체결 내역"
@@ -794,6 +860,7 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
                   </tbody>
                 </table>
               </div>
+              </>}
             </SectionPanel>
           ),
         },
@@ -801,12 +868,13 @@ export function BalanceKrView({ countryToggle }: { countryToggle?: React.ReactNo
           id: "section-account",
           node: (
             <SectionPanel id="section-account">
-              <SectionHeader
+              {!compactDesktop && <SectionHeader
                 icon={<KeyRound size={16} />}
                 title="자동매매 계정 관리"
                 subtitle="한국투자증권 API 키, 계좌번호와 월 예산을 설정합니다. 자동매매 실행은 상단에서 켜거나 끌 수 있습니다."
-              />
+              />}
               <TradingAccountManager
+                compactDesktop={compactDesktop}
                 country="KR"
                 balanceKey={balanceKey}
                 onChanged={() => {
