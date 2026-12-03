@@ -166,7 +166,7 @@ test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·
   }
 });
 
-test('모바일 분석: 종목 정보가 스크롤만큼 접히고 고정 로고 옆으로 이동한다', () => {
+test('모바일 분석: 종목 정보가 스크롤만큼 접히고 서비스 이름 대신 상단에 놓인다', () => {
   const app = header();
   assert.equal(app.render().identity.props.style.height, 56);
   assert.equal(app.render().title.props.hidden, true);
@@ -176,7 +176,8 @@ test('모바일 분석: 종목 정보가 스크롤만큼 접히고 고정 로고
   const collapsed = app.scroll(56);
   assert.equal(collapsed.identity.props.style.height, 0);
   assert.equal(collapsed.title.props.hidden, false);
-  assert.ok(collapsed.fixedLogo.props.className.split(' ').includes('inline-flex'));
+  assert.ok(collapsed.fixedLogo.props.className.split(' ').includes('hidden'));
+  assert.ok(collapsed.fixedLogo.props.className.split(' ').includes('md:inline-flex'));
   assert.equal(app.scroll(500).identity.props.style.height, 0);
   const restored = app.scroll(0);
   assert.equal(restored.identity.props.style.height, 56);
@@ -216,15 +217,19 @@ test('모바일 발굴: 스크롤을 복원해 돌아와도 고정 요약을 바
   assert.equal(app.render().title.props.hidden, false);
 });
 
-test('공통 모바일 헤더: 스크롤 위치와 관계없이 맨 왼쪽에 홈 링크 하나를 표시한다', () => {
+test('공통 모바일 헤더: 최상단에서만 맨 왼쪽에 홈 링크를 표시하고 데스크톱은 항상 표시한다', () => {
   for (const pathname of ['/', '/compare', '/balance', '/analyze', '/screener', '/etfs', '/newsletter']) {
     const app = header(0, pathname);
     for (const view of [app.render(), app.scroll(100), app.scroll(0)]) {
       assert.equal(view.fixedLogo.props.href, '/');
-      assert.ok(view.fixedLogo.props.className.split(' ').includes('inline-flex'));
-      assert.ok(!view.fixedLogo.props.className.split(' ').includes('hidden'));
       assert.equal(view.logoCount, 1);
     }
+    const classes = (view: ReturnType<typeof app.render>) => view.fixedLogo.props.className.split(' ');
+    assert.ok(classes(app.render()).includes('inline-flex'));
+    assert.ok(!classes(app.render()).includes('hidden'));
+    const scrolled = classes(app.scroll(100));
+    assert.ok(scrolled.includes('hidden') && scrolled.includes('md:inline-flex'));
+    assert.ok(!classes(app.scroll(0)).includes('hidden'));
   }
 });
 

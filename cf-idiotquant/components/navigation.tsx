@@ -316,6 +316,7 @@ export function NavbarWithSimpleLinks() {
   if (gameScroll.pathname !== pathname) setGameScroll({ pathname, scrolled: false });
   const gameScrolled = gameScroll.scrolled;
   const [identityOffset, setIdentityOffset] = useState(0);
+  const [scrolledFromTop, setScrolledFromTop] = useState(false);
   const mobilePage = MOBILE_PAGE_TITLES.find(item => active(pathname, item.href, item.exact));
   const mobilePageTitle = mobilePage && labelFor(mobilePage);
   const showMore = moreOpen || moreActive;
@@ -331,6 +332,7 @@ export function NavbarWithSimpleLinks() {
     }
     const onScroll = () => {
       if (fixedPageIdentity) setIdentityOffset(Math.min(56, Math.max(0, window.scrollY)));
+      setScrolledFromTop(window.scrollY > 0);
     };
     const observer = new ResizeObserver(onScroll);
     observer.observe(document.body);
@@ -429,6 +431,8 @@ export function NavbarWithSimpleLinks() {
   const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-[color:var(--service-ink)]";
   const logoText = <span>idiot<span className="text-brand-ink">quant</span></span>;
   const identityScrolled = identityOffset >= 56;
+  // 모바일에서는 최상단에서만 서비스 이름을 보여 주고, 스크롤하면 그 자리를 페이지 정보에 내준다.
+  const brandHidden = fixedPageIdentity ? identityScrolled : scrolledFromTop;
   const mobileTitle = <>
     <div ref={mobile ? pageHeader?.setTitleTarget : undefined} className={cn("min-w-0", !pageHeader?.active && "hidden")} />
     {!pageHeader?.active && pathname !== "/" && !inEtfFeed && mobilePageTitle &&
@@ -545,7 +549,7 @@ export function NavbarWithSimpleLinks() {
 
       {!inGame && <header data-navigation-header data-screener-navigation={inScreener || undefined} className="navigation-header fixed inset-x-0 top-0 z-40 md:sticky">
         <div className="navigation-main flex items-center gap-2 px-3 md:gap-3 md:px-4 lg:px-6">
-          <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "navigation-brand inline-flex md:min-h-7")}>
+          <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "navigation-brand md:min-h-7", brandHidden ? "hidden md:inline-flex" : "inline-flex")}>
             {logoText}
           </Link>
           {pathname === "/" && <div data-navigation-ticker className="min-w-0 flex-1" />}
