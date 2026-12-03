@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const INPUTS = 'input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], textarea';
+const ANALYZE_INPUT = '[data-analyze-search] [data-page-input]';
 
 function visible(element: HTMLElement) {
   return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden" && !element.closest('[inert], [aria-hidden="true"]');
@@ -31,18 +32,16 @@ export default function PageInputShortcuts() {
       if (!window.matchMedia('(pointer: coarse)').matches) return;
 
       release?.();
+      link.closest<HTMLDialogElement>('#mobile-service-menu[open]')?.close();
       const searchInput = () => {
         if (window.location.pathname !== '/analyze') return null;
-        const trigger = document.querySelector<HTMLButtonElement>('[data-page-search-trigger]');
-        if (trigger && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
-        return document.querySelector<HTMLInputElement>('[data-search-content] [data-page-input]');
+        const target = document.querySelector<HTMLInputElement>(ANALYZE_INPUT);
+        return target && visible(target) ? target : null;
       };
-      if (window.location.pathname === '/analyze') {
-        const target = searchInput();
-        if (target && visible(target)) {
-          target.focus({ preventScroll: true });
-          return;
-        }
+      const target = searchInput();
+      if (target) {
+        target.focus();
+        return;
       }
       // iOS에서는 페이지 로딩 후 focus()만 호출하면 키보드가 열리지 않는다.
       // 클릭 중 입력 세션을 시작하고 검색창이 준비될 때까지 유지한다.
@@ -56,7 +55,7 @@ export default function PageInputShortcuts() {
       const transfer = () => {
         if (window.location.pathname !== '/analyze') return;
         const target = searchInput();
-        if (!target || !visible(target)) return;
+        if (!target) return;
         // 느린 페이지 이동 중 먼저 입력한 글자도 실제 검색창에 전달한다.
         if (input.value) {
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(target, input.value);
@@ -126,7 +125,9 @@ export default function PageInputShortcuts() {
         return;
       }
       if (event.key !== "/" || event.shiftKey || event.repeat || editing(active)) return;
-      const search = document.querySelector<HTMLButtonElement>("[data-page-search-trigger]");
+      if (main!.querySelector(ANALYZE_INPUT) && focusInput()) { event.preventDefault(); return; }
+      const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-page-search-trigger]"));
+      const search = triggers.find(visible) ?? triggers[0];
       if (search) {
         event.preventDefault();
         search.click();
@@ -143,10 +144,17 @@ export default function PageInputShortcuts() {
       }
     }
 
-    if (pathname === "/analyze" && new URLSearchParams(window.location.search).get("search") === "1") {
+    const params = new URLSearchParams(window.location.search);
+    if (pathname === "/analyze" && params.get("search") === "1") {
       const openSearch = () => {
-        const trigger = document.querySelector<HTMLButtonElement>("[data-page-search-trigger]");
-        if (!trigger) return false;
+        if (!params.get("ticker")) {
+          const input = document.querySelector<HTMLInputElement>(ANALYZE_INPUT);
+          if (!input || !visible(input)) return false;
+          input.focus();
+          return true;
+        }
+        const trigger = document.querySelector<HTMLButtonElement>("button[data-page-search-trigger]");
+        if (!trigger || !visible(trigger)) return false;
         // 자동 진입은 React effect 이후에 열어 모달의 동기 포커스와 충돌하지 않게 한다.
         if (trigger.getAttribute("aria-expanded") !== "true") queueMicrotask(() => {
           if (trigger.isConnected && trigger.getAttribute("aria-expanded") !== "true") trigger.click();

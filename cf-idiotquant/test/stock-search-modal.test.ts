@@ -61,6 +61,7 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
     require(name: string) {
       if (name === 'next-intl') return koreanIntl;
       if (name === 'next-auth/react') return { useSession: () => ({ status: userId ? 'authenticated' : 'unauthenticated', data: userId ? { user: { id: userId, role } } : null }) };
+      if (name === 'next/link') return 'Link';
       if (name === 'react') return react;
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (name === 'react-dom') return { flushSync: (callback: () => void) => { callback(); render(); } };
@@ -85,13 +86,26 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
       render();
     },
     reads: () => reads,
-    trigger: () => output.exports.StockSearchTrigger({}),
     signIn: (value: string | null) => { userId = value; render(); },
     context: () => tree.props.value,
     modal: () => tree.props.children[1].props,
+    trigger: () => output.exports.StockSearchTrigger({}),
     route: (value: string) => { pathname = value; render(); },
   };
 }
+
+test('구독 회원의 공통 검색은 본문 검색으로 이동하고 페이지별 검색은 현재 위치에서 열린다', async () => {
+  const app = harness();
+  await app.accessReady();
+  assert.equal(app.trigger().props.href, '/analyze?search=1');
+  assert.equal(app.trigger().props['aria-haspopup'], undefined);
+  app.context().register({ label: '비교할 종목 검색', onSelect() {} });
+  app.render();
+  const trigger = app.trigger();
+  assert.equal(trigger.props['aria-haspopup'], 'dialog');
+  trigger.props.onClick();
+  assert.equal(app.modal().open, true);
+});
 
 for (const label of ['종목 검색', '비교할 종목 검색', '발굴 종목 검색', '잔고 종목 검색', '티커 매핑 검색']) {
   test(`${label}: 선택은 모달을 닫은 뒤 현재 페이지 콜백으로 전달한다`, async () => {

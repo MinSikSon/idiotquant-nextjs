@@ -1013,6 +1013,8 @@ html:has(.stock-search-modal:modal) { overflow: hidden; }
   touch-action: pan-y pinch-zoom;
 }
 .stock-search-surface[data-swiping] { transition: none; }
+body:has([data-analyze-search]) [data-navigation-header] .navigation-stock-search { display: none; }
+
 .stock-search-header[data-search-content] {
   display: flex; align-items: flex-start; flex-shrink: 0; gap: 8px;
   padding: max(12px, env(safe-area-inset-top)) 16px 12px 8px;

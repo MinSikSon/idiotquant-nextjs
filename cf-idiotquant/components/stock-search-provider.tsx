@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, LockKeyhole, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -30,6 +31,7 @@ type SearchContext = {
   openSearch: () => void;
   label: string;
   open: boolean;
+  hasPageSearch: boolean;
   guideTrigger: boolean;
   locked: boolean;
   researchGranted: boolean;
@@ -106,9 +108,10 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
     else router.push(`/analyze?ticker=${encodeURIComponent(value)}`);
   };
   const label = config?.label ?? t("title");
+  const hasPageSearch = !!config;
   const guideTrigger = !!config?.guideTrigger && !open && !locked;
-  const context = useMemo(() => ({ register, openSearch, label, open, guideTrigger, locked, researchGranted }),
-    [register, openSearch, label, open, guideTrigger, locked, researchGranted]);
+  const context = useMemo(() => ({ register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted }),
+    [register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted]);
   return <Context.Provider value={context}>
     {children}
     <StockSearchModal purpose={config?.purpose ?? "analyze"} disabledMessage={config?.disabledMessage} open={open} label={label} market={config?.market} options={config?.options} stockNames={config?.stockNames} requireSelection={config?.requireSelection}
@@ -119,18 +122,25 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
 export function StockSearchTrigger({ inMenu = false, buttonLabel }: { inMenu?: boolean; buttonLabel?: string }) {
   const locale = useLocale();
   const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
-  const { openSearch, label, open, guideTrigger, locked } = useStockSearchModal();
+  const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const text = buttonLabel ?? label;
-  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${text} · ${lockedLabel}` : text}
-    aria-haspopup={locked ? undefined : "dialog"} aria-controls={locked ? undefined : "stock-search-modal"} aria-expanded={locked ? undefined : open}
-    onClick={openSearch} className={inMenu
-      ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
-      : `service-button navigation-action navigation-stock-search relative${buttonLabel ? " !w-auto px-2" : ""}`}>
+  const className = inMenu
+    ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
+    : `service-button navigation-action navigation-stock-search relative${buttonLabel ? " !w-auto px-2" : ""}`;
+  const content = <>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
     {inMenu
       ? <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">{locked ? <LockKeyhole size={17} strokeWidth={1.8} aria-hidden="true" /> : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</span>
       : locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
     {(inMenu || buttonLabel) && <span>{text}</span>}
+  </>;
+  if (!locked && !hasPageSearch) return <Link data-page-search-trigger aria-label={text} href="/analyze?search=1" className={className}>
+    {content}
+  </Link>;
+  return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${text} · ${lockedLabel}` : text}
+    aria-haspopup={locked ? undefined : "dialog"} aria-controls={locked ? undefined : "stock-search-modal"} aria-expanded={locked ? undefined : open}
+    onClick={openSearch} className={className}>
+    {content}
   </button>;
 }

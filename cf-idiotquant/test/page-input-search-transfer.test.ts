@@ -8,12 +8,14 @@ function navigationHarness(pathname: string) {
   let onClick: (event: unknown) => void;
   let transfer: () => void;
   let effectIndex = 0;
+  let inlineReady = pathname === '/analyze';
   let opened = false;
   let temporary: any;
   let removed = false;
   let focused = '';
   let disconnected = false;
-  const location = { pathname, href: `https://example.com${pathname}`, origin: 'https://example.com' };
+  let menuOpen = false;
+  const location = new URL(`https://example.com${pathname}`);
   class Element {
     getClientRects() { return [{}]; }
     closest() { return null; }
@@ -25,7 +27,7 @@ function navigationHarness(pathname: string) {
     style = {};
     setAttribute() {}
     dispatchEvent() {}
-    focus() { focused = this === temporary ? 'temporary' : 'search'; }
+    focus() { if (!menuOpen) focused = this === temporary ? 'temporary' : 'search'; }
     remove() { removed = true; }
   }
   const input = new Input();
@@ -40,7 +42,7 @@ function navigationHarness(pathname: string) {
     createElement() { temporary = new Input(); return temporary; },
     querySelector(selector: string) {
       if (selector === '[data-page-search-trigger]') return trigger;
-      return opened ? input : null;
+      return selector === '[data-analyze-search] [data-page-input]' && inlineReady ? input : null;
     },
   };
   const source = readFileSync(new URL('../components/page-input-shortcuts.tsx', import.meta.url), 'utf8');
@@ -65,34 +67,57 @@ function navigationHarness(pathname: string) {
   });
   output.exports.default();
   return {
-    click(href = '/analyze') {
-      const link = { href: `https://example.com${href}`, hasAttribute: () => false };
+    click(href = '/analyze', inMenu = false) {
+      menuOpen = inMenu;
+      const link = {
+        href: `https://example.com${href}`,
+        hasAttribute: () => false,
+        closest: (selector: string) => selector === '#mobile-service-menu[open]' && menuOpen
+          ? { close() { menuOpen = false; } } : null,
+      };
       const target = new class extends Element { closest() { return link as any; } }();
       onClick({ target, button: 0 });
     },
-    arrive() { location.pathname = '/analyze'; transfer(); },
+    arrive() { location.pathname = '/analyze'; location.search = ''; inlineReady = true; transfer(); },
     type(value: string) { temporary.value = value; },
     state: () => ({ opened, focused, removed, disconnected, query: input.value, temporary: Boolean(temporary) }),
   };
 }
 
-test('모바일 분석 메뉴 이동 후 모달을 열고 임시 입력과 포커스를 실제 검색창으로 전달한다', () => {
+test('모바일 분석 메뉴 이동 후 임시 입력과 포커스를 본문 검색창으로 전달한다', () => {
   const app = navigationHarness('/screener');
   app.click();
   assert.equal(app.state().focused, 'temporary');
   app.type('삼성');
   app.arrive();
   assert.deepEqual(app.state(), {
-    opened: true, focused: 'search', removed: true, disconnected: true, query: '삼성', temporary: true,
+    opened: false, focused: 'search', removed: true, disconnected: true, query: '삼성', temporary: true,
   });
 });
 
-test('이미 분석 화면이면 숨김 입력을 만들지 않고 검색 모달을 즉시 연다', () => {
+test('이미 검색 첫 화면이면 숨김 입력 없이 본문 검색창을 즉시 선택한다', () => {
   const app = navigationHarness('/analyze');
   app.click();
-  assert.equal(app.state().opened, true);
+  assert.equal(app.state().opened, false);
   assert.equal(app.state().focused, 'search');
   assert.equal(app.state().temporary, false);
+});
+
+test('모바일 서비스 메뉴를 닫은 뒤 임시 입력에 포커스를 준다', () => {
+  const app = navigationHarness('/');
+  app.click('/analyze?search=1', true);
+  assert.equal(app.state().focused, 'temporary');
+  app.arrive();
+  assert.equal(app.state().focused, 'search');
+});
+
+test('분석 결과에서 검색 첫 화면으로 돌아갈 때 결과 화면의 모달을 열지 않는다', () => {
+  const app = navigationHarness('/analyze?ticker=AAPL');
+  app.click();
+  assert.equal(app.state().focused, 'temporary');
+  assert.equal(app.state().opened, false);
+  app.arrive();
+  assert.equal(app.state().focused, 'search');
 });
 
 test('특정 종목으로 이동할 때는 검색 모달이나 임시 키보드를 열지 않는다', () => {
