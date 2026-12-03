@@ -1,6 +1,6 @@
 import { isComparisonDate, localToday } from './features/compare/dates';
 
-export const WATCHLIST_HREF = "/screener?filter=liked";
+export const WATCHLIST_HREF = "/watchlist";
 export const PENDING_WATCH_KEY = "idiotquant:pending-watch:v1";
 
 export type WatchStock = { ticker: string; name: string; isUs: boolean };

@@ -146,6 +146,16 @@ test('묶어 보기와 저장된 관심 필터로 비로그인 제한을 벗어�
   assert.equal(shareUrl.searchParams.get('group'), 'sector');
 });
 
+test('종목 발굴의 관심 버튼은 독립 관심종목 페이지에 연결된다', () => {
+  for (const loggedIn of [false, true]) {
+    const page = screen('', loggedIn, { filter: 'liked' });
+    const watchlist = page.nodes().find(node => node.props?.['aria-label'] === '내 관심종목');
+    assert.equal(watchlist.props.href, '/watchlist');
+    assert.equal(watchlist.props.onClick, undefined);
+    assert.equal(page.find('PageHeader').props.title, '종목 발굴');
+  }
+});
+
 test('로그인 사용자는 전체 목록의 묶기와 팩터 실험실을 유지한다', () => {
   const page = screen('group=sector', true);
   assert.equal(page.find('GroupedResults').props.groups[0].items.length, 45);

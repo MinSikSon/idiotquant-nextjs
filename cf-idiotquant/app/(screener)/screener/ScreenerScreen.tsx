@@ -8,7 +8,7 @@ import { ToastContainer, useToast } from "@/components/ui/toast";
 
 import { ComparisonCheckbox, type ComparisonChoice } from "@/components/comparison-checkbox";
 import { addEtfHoldings, ETF_HOLDING_LIMIT } from "@/lib/features/communityEtfs/draft";
-import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection } from "@/lib/investmentFlow";
+import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection, WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { useEffect, useMemo, useState, useCallback, useRef, Suspense, memo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -19,7 +19,7 @@ import {
 } from "@/lib/features/algorithmTrade/algorithmTradeSlice";
 import { getScanDailyDates, getScanWeeklyPeriods } from "@/lib/features/algorithmTrade/algorithmTradeAPI";
 import {
-    selectLikedTickers, selectLikedList, selectTogglePending, selectLikesState,
+    selectLikedTickers, selectLikedList, selectTogglePending,
     reqGetMyLikes, reqToggleLike, WATCHLIST_MARKET_LIMIT,
 } from "@/lib/features/stockLikes/stockLikesSlice";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,6 @@ import {
 import FinancialFreshnessNotice from "@/components/financial-freshness";
 import { scanFinancialPeriods, scanCollectionDate } from "@/lib/utils/financialFreshness";
 import FactorWorkbench from "@/components/research/FactorWorkbench";
-import WatchlistChanges from "@/components/watchlistChanges";
 import styles from "./screener.module.css";
 
 import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, CalendarDays, Loader2, Search, SlidersHorizontal, Info, X, Heart, Clock, Check, Lock, Plus } from "lucide-react";
@@ -463,6 +462,7 @@ function DrawerCheck({ checked, onChange, label, delta }: {
 function ScreenerContent() {
   const locale = useLocale();
   const t = useTranslations("screener");
+  const nav = useTranslations("nav");
   const analysis = useTranslations("analysis");
   const { toasts, addToast, removeToast } = useToast();
   const strategyText = useStrategyText();
@@ -492,7 +492,6 @@ function ScreenerContent() {
     const ncavDailyList = useAppSelector(selectNcavDailyList);
     const likedTickersArr = useAppSelector(selectLikedTickers);
     const likedList = useAppSelector(selectLikedList);
-    const likesState = useAppSelector(selectLikesState);
     const likedTickers = useMemo(() => new Set(likedTickersArr), [likedTickersArr]);
 
     // URL query params → localStorage(전체 필터 스냅샷) 순 fallback으로 상태 초기화
@@ -567,10 +566,6 @@ function ScreenerContent() {
     const worldcupBackButton = useRef<HTMLButtonElement>(null);
     const previousFilterMethod = useRef(filterMethod);
 
-    const [likedOnlyRequested, setShowLikedOnly] = useState(() =>
-        (searchParams.get('filter') ?? saved.filter) === 'liked'
-    );
-    const showLikedOnly = isLoggedIn && likedOnlyRequested;
     // 시가총액 필터 (KR: 억원, US: 백만 달러, URL param: mincap)
     // 시가총액 직접 입력값과 PBR 슬라이더의 중간값도 URL·저장 조합에서 그대로 복원해야
     // 한다. 프리셋만 허용하면 750억·PBR 0.65처럼 사용자가 직접 고른 값이 재진입 때
@@ -694,13 +689,12 @@ function ScreenerContent() {
         if (minNcav > 0) params.set('minncav', String(minNcav));
         if (minIncomeTax !== null) params.set('mintax', String(minIncomeTax));
         if (maxIncomeTax !== null) params.set('maxtax', String(maxIncomeTax));
-        if (showLikedOnly) params.set('filter', 'liked');
         if (groupMode !== 'none') params.set('group', groupMode);
         if (viewMode !== DEFAULT_VIEW) params.set('view', viewMode);
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     // 필터 상태 → URL 동기화 + localStorage 저장 (페이지 이동 후 재진입 시에도 전체 필터 유지)
     useEffect(() => {
@@ -738,7 +732,6 @@ function ScreenerContent() {
         if (minNcav > 0) snapshot.minncav = minNcav;
         if (minIncomeTax !== null) snapshot.mintax = minIncomeTax;
         if (maxIncomeTax !== null) snapshot.maxtax = maxIncomeTax;
-        if (showLikedOnly) snapshot.filter = 'liked';
         if (groupMode !== 'none') snapshot.group = groupMode;
         if (viewMode !== DEFAULT_VIEW) snapshot.view = viewMode;
         if (Object.keys(snapshot).length > 0) {
@@ -751,13 +744,12 @@ function ScreenerContent() {
         localStorage.removeItem('screener:filterMode');
         }, 300);
         return () => clearTimeout(debounce);
-    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, showLikedOnly, groupMode, viewMode, router]);
+    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, router]);
 
     const handleRefresh = useCallback(() => {
-        if (showLikedOnly) void dispatch(reqGetMyLikes());
-        else void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));
+        void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));
         setDisplayCount(DAILY_PAGE_SIZE);
-    }, [dispatch, showLikedOnly, country, requestedDate, weeklyPeriod]);
+    }, [dispatch, country, requestedDate, weeklyPeriod]);
 
     const toggleSort = useCallback((key: DiscoverySortKey) => {
         setSortKey(prev => {
@@ -802,7 +794,6 @@ function ScreenerContent() {
         setMinRoe(0);
         setMinNcav(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
-        setShowLikedOnly(false);
         setDisplayCount(DAILY_PAGE_SIZE);
         localStorage.removeItem('screener:filters');
         localStorage.removeItem('screener:strategies');
@@ -820,21 +811,6 @@ function ScreenerContent() {
         });
         return counts;
     }, [ncavDailyList.list]);
-
-    // 관심 종목 뷰: likedTickers(optimistic) 기준으로 scan 데이터 → server 데이터 → 최소 항목 순으로 병합
-    const normalizedLikedList = useMemo(() => {
-        if (likedTickers.size === 0) return [] as Record<string, any>[];
-        const scanMap = new Map(ncavDailyList.list.map((item: any) => [country === 'US' ? item.ticker : item.name, item]));
-        const countryLikes = likedList.filter(item => Boolean(item.is_us) === (country === 'US'));
-        const likedMap = new Map<string, (typeof likedList)[number]>(countryLikes.map(item => [item.ticker, item]));
-        return Array.from(likedTickers).filter(ticker => scanMap.has(ticker) || likedMap.has(ticker)).map((ticker: string) => {
-            const fromScan = scanMap.get(ticker);
-            if (fromScan) return fromScan;
-            const fromLiked = likedMap.get(ticker);
-            if (fromLiked) return { ...fromLiked, country, name: fromLiked.stock_name ?? ticker };
-            return { ticker, country, name: ticker, strategies: [] as string[] };
-        }) as Record<string, any>[];
-    }, [likedTickers, likedList, ncavDailyList.list, country]);
 
     // 현재 필터 상태 스냅샷 — 목록·파생 카운트가 같은 입력을 쓰도록 한 곳에서 만든다
     const filters = useMemo<ScreenerFilters>(() => ({
@@ -861,12 +837,12 @@ function ScreenerContent() {
     }, [country, usEnglishNames]);
 
     const baseList = useMemo(() => {
-        const list = (showLikedOnly ? normalizedLikedList : ncavDailyList.list) as Record<string, any>[];
+        const list = ncavDailyList.list as Record<string, any>[];
         return country === 'US' ? list.map(item => ({
             ...item,
             eng_name: item.eng_name?.trim() || usEnglishNames?.get(String(item.ticker ?? '').trim().toUpperCase()),
         })) : list;
-    }, [showLikedOnly, normalizedLikedList, ncavDailyList.list, country, usEnglishNames]);
+    }, [ncavDailyList.list, country, usEnglishNames]);
 
     const filteredList = useMemo(() => {
         return sortList([...applyFilters(baseList, filters)], sortKey, sortOrder);
@@ -968,10 +944,10 @@ function ScreenerContent() {
         activeStrategyIds.size === 1 ? (STRATEGY_HIGHLIGHT[Array.from(activeStrategyIds)[0]] ?? null) : null;
 
     const scanLoading = ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
-    const isLoading = showLikedOnly ? likesState === 'pending' || likesState === 'init' : scanLoading;
-    const isRefreshing = !showLikedOnly && ncavDailyList.refreshing;
-    const resultsFailed = showLikedOnly ? likesState === 'rejected' : ncavDailyList.state === 'rejected';
-    const resultName = showLikedOnly ? t("watchlist") : t("scanData");
+    const isLoading = scanLoading;
+    const isRefreshing = ncavDailyList.refreshing;
+    const resultsFailed = ncavDailyList.state === 'rejected';
+    const resultName = t("scanData");
 
     const returnPath = `/screener${queryString ? `?${queryString}` : ''}`;
     const shareParams = new URLSearchParams(queryString);
@@ -979,7 +955,7 @@ function ScreenerContent() {
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
     const compareMode = etfCreationMode || compareTickers.length > 0;
-    const etfSourceList = (showLikedOnly ? normalizedLikedList : ncavDailyList.country === country ? ncavDailyList.list : []) as Record<string, any>[];
+    const etfSourceList = (ncavDailyList.country === country ? ncavDailyList.list : []) as Record<string, any>[];
     const selectedEtfHoldings = compareTickers.flatMap(ticker => {
         const item = etfSourceList.find(value => value.ticker === ticker);
         return item ? [{ ticker: String(item.ticker), name: String(item.name || item.ticker) }] : [];
@@ -1070,8 +1046,8 @@ function ScreenerContent() {
 
     const activeFilterCount = [excludeHoldings, excludeDeficit, excludePreferred, country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors.size > 0, markets.size > 0, maxW52Pos > 0, minMarketCap > 0, maxPbr > 0, maxPer > 0, minRoe > 0, minNcav > 0, minIncomeTax !== null, maxIncomeTax !== null].filter(Boolean).length;
     const isAllActive = activeStrategyIds.size === 0;
-    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc' || showLikedOnly;
-    const isFiltered = !showLikedOnly && filteredList.length !== ncavDailyList.list.length;
+    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc';
+    const isFiltered = filteredList.length !== ncavDailyList.list.length;
     // 업종 묶기는 응답에 sector/industry 가 있을 때만. 없으면 세그먼트에서 비활성.
     const hasSectorData = ncavDailyList.list.some((i: any) => i.sector ?? i.industry);
     // 거래정지 판정은 stat_cls_code(58) 도 본다 → 둘 중 하나라도 있으면 손잡이를 띄운다.
@@ -1196,7 +1172,6 @@ function ScreenerContent() {
         setMinNcav(safeNum(p.get('minncav')));
         setMinIncomeTax(parseIncomeTaxBound(p.get('mintax')));
         setMaxIncomeTax(parseIncomeTaxBound(p.get('maxtax')));
-        setShowLikedOnly(p.get('filter') === 'liked');
         const group = p.get('group');
         setGroupMode(group === 'sector' || group === 'strategy' ? group : 'none');
         setViewMode(parseViewMode(p.get('view')));
@@ -1232,7 +1207,6 @@ function ScreenerContent() {
         setExcludeHalted(false);
         setExcludeManaged(false);
         setExcludeDelisting(false);
-        setShowLikedOnly(false);
         setDisplayCount(DAILY_PAGE_SIZE);
     };
 
@@ -1243,8 +1217,8 @@ function ScreenerContent() {
 
             {/* ── 페이지 헤더 (공통 규칙) ── */}
             <PageHeader
-                title={etfCreationMode ? t("etfTitle") : showLikedOnly ? t("watchlistTitle") : t("title")}
-                mobileTitleInNavigation={!showLikedOnly}
+                title={etfCreationMode ? t("etfTitle") : t("title")}
+                mobileTitleInNavigation
                 mobileCompact
                 mobileTitleOnScroll
                 compactMetaOnScrollOnly
@@ -1265,9 +1239,9 @@ function ScreenerContent() {
                         <span>{t("failedResult", { result: resultName })}</span>
                     ) : (
                         <>
-                            {!showLikedOnly && formattedDate && <><span className="font-mono">{formattedDate}</span><span>·</span></>}
+                            {formattedDate && <><span className="font-mono">{formattedDate}</span><span>·</span></>}
                             <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>
-                            {!showLikedOnly && ncavDailyList.list.length !== filteredList.length && (
+                            {ncavDailyList.list.length !== filteredList.length && (
                                 <span className="text-neutral-300 dark:text-neutral-600">{t("totalCount", { count: ncavDailyList.list.length })}</span>
                             )}
                         </>
@@ -1280,7 +1254,7 @@ function ScreenerContent() {
                         {t("refresh")}
                     </button>
                     <ScreenerUsageGuide />
-                    {scanningInProgress && !showLikedOnly && filterMethod === 'manual' && (
+                    {scanningInProgress && filterMethod === 'manual' && (
                         <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
                             <Clock size={13} className="mt-1 shrink-0" />
                             <p>
@@ -1304,7 +1278,7 @@ function ScreenerContent() {
                 {etfSelectionError && <p role="alert" className="w-full pb-2 text-sm text-rose-700 dark:text-rose-300">{etfSelectionError}</p>}
             </div>}
 
-            {!showLikedOnly && ncavDailyList.country === country && (ncavDailyList.refreshing || (ncavDailyList.receivedAt !== null && ncavDailyList.error)) && (
+            {ncavDailyList.country === country && (ncavDailyList.refreshing || (ncavDailyList.receivedAt !== null && ncavDailyList.error)) && (
                 <div className="service-container">
                     <ScanRefreshNotice refreshing={ncavDailyList.refreshing} error={ncavDailyList.error} onRetry={handleRefresh} />
                 </div>
@@ -1328,7 +1302,6 @@ function ScreenerContent() {
                                 value={selectedDate}
                                 onChange={event => {
                                     setSelectedDate(event.target.value);
-                                    setShowLikedOnly(false);
                                     setDisplayCount(DAILY_PAGE_SIZE);
                                 }}
                                 disabled={datesLoading || datesError}
@@ -1351,7 +1324,7 @@ function ScreenerContent() {
             <div className="service-container pt-2 md:pt-5">
                 <section aria-label={t("overview")} className={styles.overview}>
                     <div className={styles.overviewIntro}>
-                        <h2>{etfCreationMode ? t("etfTitle") : showLikedOnly ? t("watchlistTitle") : t("title")}</h2>
+                        <h2>{etfCreationMode ? t("etfTitle") : t("title")}</h2>
                         <p>{t.rich("intro", { br: () => <br /> })}</p>
                         <div className={styles.overviewArt} aria-hidden="true">
                             <ScreenerHeroCoins className={styles.overviewCoins} />
@@ -1388,7 +1361,7 @@ function ScreenerContent() {
                         </div>
                         <div className={styles.overviewMetric}>
                             <span>{t("asOf")}</span>
-                            <strong className={styles.overviewDate}>{isLoading ? t("querying") : resultsFailed ? t("failed") : showLikedOnly ? t("notApplicable") : formattedDate || t("unavailable")}</strong>
+                            <strong className={styles.overviewDate}>{isLoading ? t("querying") : resultsFailed ? t("failed") : formattedDate || t("unavailable")}</strong>
                         </div>
                     </div>
                 </section>
@@ -1473,23 +1446,13 @@ function ScreenerContent() {
                                 )}
                             </button>
 
-                            {/* 관심 종목 */}
-                            <button
-                                type="button"
-                                aria-pressed={showLikedOnly}
-                                aria-label={t("watchlistOnly")}
-                                onClick={() => {
-                                    if (!isLoggedIn) { requireLogin(); return; }
-                                    setShowLikedOnly(o => !o); setActiveStrategyIds(new Set()); setDisplayCount(DAILY_PAGE_SIZE);
-                                }}
-                                className={styles.filterAction}
-                            >
-                                <Heart size={11} fill={showLikedOnly ? "currentColor" : "none"} />
+                            <Link href={WATCHLIST_HREF} aria-label={nav("watchlist")} className={styles.filterAction}>
+                                <Heart size={11} aria-hidden="true" />
                                 {t("watchlistButton")}
                                 {isLoggedIn
                                     ? <span className="text-xs tabular-nums">{likedTickers.size}</span>
                                     : <Lock size={10} aria-label={t("signInRequired")} />}
-                            </button>
+                            </Link>
                         </div>
 
                     </div>
@@ -1949,7 +1912,6 @@ function ScreenerContent() {
             )}
 
             {/* ── 종목 리스트 ── */}
-            {filterMethod === 'manual' && showLikedOnly && likesState === "fulfilled" && session?.user?.id && <WatchlistChanges />}
 
             <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod === 'worldcup' && 'hidden')}>
 
@@ -1964,31 +1926,27 @@ function ScreenerContent() {
                 {!isLoading && filteredList.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
                         <div className={cn(styles.panelSurface, "p-4")}>
-                            {showLikedOnly
-                                ? <Heart size={24} className="text-neutral-400" />
-                                : <Search size={24} className="text-neutral-400" />
-                            }
+                            <Search size={24} className="text-neutral-400" />
                         </div>
                         <div>
                             {resultsFailed ? (
                                 <>
-                                    <p role="alert" className="text-sm font-bold text-neutral-700 dark:text-neutral-300">{showLikedOnly ? "관심종목을" : "스캔 데이터를"} 불러오지 못했습니다</p>
+                                    <p role="alert" className="text-sm font-bold text-neutral-700 dark:text-neutral-300">스캔 데이터를 불러오지 못했습니다</p>
                                     <button type="button" onClick={handleRefresh} className={cn(styles.action, "mt-2")}>{t("retry")}</button>
                                 </>
                             ) : baseList.length === 0 ? (
                                 <>
                                     <p className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
-                                        {country === 'US' ? t("us") : t("kr")} {showLikedOnly ? '관심종목이 없습니다' : '스캔 데이터가 없습니다'}
+                                        {country === 'US' ? t("us") : t("kr")} 스캔 데이터가 없습니다
                                     </p>
-                                    {showLikedOnly && <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">발굴 목록에서 하트를 눌러 종목을 저장하세요.</p>}
-                                    <button type="button" onClick={() => showLikedOnly ? setShowLikedOnly(false) : handleRefresh()} className={cn(styles.action, "mt-2")}>
-                                        {showLikedOnly ? t("showScreener") : t("retry")}
+                                    <button type="button" onClick={handleRefresh} className={cn(styles.action, "mt-2")}>
+                                        {t("retry")}
                                     </button>
                                 </>
                             ) : (
                                 <>
                                     <p className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
-                                        {showLikedOnly ? t("noWatchlistMatch") : t("noMatch")}
+                                        {t("noMatch")}
                                     </p>
                                     <div className="mt-2 flex flex-wrap justify-center gap-2">
                                         {emptySuggestion ? (
@@ -2035,7 +1993,7 @@ function ScreenerContent() {
                         {/* 검색 조건과 결과 표현을 분리해, 목록을 훑으면서 보기/묶기를 바꿀 수 있게 한다. */}
                         <div className={styles.resultsHeading}>
                             <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
-                                {showLikedOnly ? t("watchlistLabel") : t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
+                                {t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
                             </h2>
                             {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>선택 취소</button>}
                             <button
