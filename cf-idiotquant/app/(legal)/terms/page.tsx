@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
     title: "이용약관",
     robots: { index: true, follow: true },
+    alternates: { canonical: '/terms' },
 };
 
 const EFFECTIVE_DATE = "2026년 6월 19일";

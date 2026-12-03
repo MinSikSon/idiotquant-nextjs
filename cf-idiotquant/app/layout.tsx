@@ -71,9 +71,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  alternates: {
-    canonical: 'https://idiotquant.com',
-  },
   openGraph: {
     title: 'IdiotQuant - NCAV·저PBR 주식 스크리너',
     description: '퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다. NCAV, 저PBR, 저PER, S-RIM 전략 제공.',
