@@ -67,7 +67,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                 finish(`테스트 메일을 보냈습니다. 수신 주소 ${recipient}`, false);
             } else if (result.success && result.data.status === "failed") {
                 finish("테스트 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.", true);
-            } else if (elapsed >= 600_000 || [400, 401, 403, 404].includes(result.status)) {
+            } else if ((result.success && result.data.status === "unknown")
+                || elapsed >= 600_000 || [400, 401, 403, 404].includes(result.status)) {
                 finish("발송 요청은 접수됐지만 완료 여부를 확인하지 못했습니다.", true);
             } else {
                 timer = setTimeout(checkStatus, elapsed < 60_000 ? 2000 : 10_000);
