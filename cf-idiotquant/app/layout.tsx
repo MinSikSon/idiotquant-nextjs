@@ -3,15 +3,22 @@ import { getLocale } from 'next-intl/server';
 import "@/app/global.css";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#141416' },
-  ],
-};
+import { headers } from "next/headers";
+import { isIosUserAgent } from "@/lib/iosViewport";
+// iOS는 입력에 포커스하면 화면을 확대한다. 최대 배율을 1로 두면 이 확대만 막고 두 손가락 확대는 그대로 허용한다.
+// 다른 기기에서는 같은 값이 두 손가락 확대까지 막으므로 iOS에만 넣는다.
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    width: "device-width",
+    initialScale: 1,
+    ...(isIosUserAgent((await headers()).get("user-agent")) && { maximumScale: 1 }),
+    viewportFit: "cover",
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+      { media: '(prefers-color-scheme: dark)', color: '#141416' },
+    ],
+  };
+}
 import { StoreProvider } from "./StoreProvider";
 import { StockSearchProvider } from "@/components/stock-search-provider";
 import PageInputShortcuts from "@/components/page-input-shortcuts";

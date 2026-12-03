@@ -410,19 +410,19 @@ export function NavbarWithSimpleLinks() {
               {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
             </Link>;
           })}
-          {!inAnalysis && group.items === researchNav && <StockSearchTrigger inMenu />}
+          {group.items === researchNav && <StockSearchTrigger inMenu />}
         </section>)}
       </nav>
       {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
-      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
-        <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
-        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined} />
-      </section>}
       {status === "authenticated" && <div className="navigation-menu-group pt-1.5">
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={cn(menuRow, "w-full text-left")}>
           <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signOut")}
         </button>
       </div>}
+      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
+        <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
+        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined} />
+      </section>}
     </div>;
   };
 
