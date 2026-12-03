@@ -5,6 +5,7 @@ export const dollarSources = {
 } as const;
 
 type DollarRates = DollarObservation & {
+    previousRate?: number;
     average: number;
     startDate: string;
     source: keyof typeof dollarSources;
@@ -63,6 +64,7 @@ function parseFedRates(html: string): DollarObservation[] {
 function summarizeDollarRates(observations: DollarObservation[], source: DollarRates["source"]): DollarRates | null {
     const latest = observations.at(-1);
     if (!latest) return null;
+    const previous = observations.at(-2);
 
     const start = threeYearsBefore(new Date(latest.date));
     const startDate = start.toISOString().slice(0, 10);
@@ -70,7 +72,7 @@ function summarizeDollarRates(observations: DollarObservation[], source: DollarR
 
     const period = observations.filter(({ date }) => date >= startDate);
     const average = period.reduce((sum, { rate }) => sum + rate, 0) / period.length;
-    return { ...latest, average, startDate, source };
+    return { ...latest, ...(previous && { previousRate: previous.rate }), average, startDate, source };
 }
 
 async function fetchDollarRates(

@@ -19,6 +19,7 @@ test("home exchange rates and average use the Fed when FRED is unavailable", asy
         date: "2026-11-27",
         startDate: "2023-11-27",
         rate: 1400,
+        previousRate: 1300,
         average: 1300,
     });
     assert.equal(fetchRates.mock.callCount(), 2);
