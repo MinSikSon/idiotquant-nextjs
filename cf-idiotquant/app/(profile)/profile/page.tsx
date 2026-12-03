@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
+import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
 import UsageCard from "@/components/profile/usageCard";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import { cn } from "@/lib/utils";
@@ -148,6 +149,7 @@ export default function ProfilePage() {
             />
             <div className={cn(PROFILE_CONTAINER, "pb-8")}>
                 <div className="mx-auto max-w-xl">
+                    {session?.user?.id && <TradingOrderReviewBanner key={session.user.id} />}
                     <section aria-label="프로필 요약" className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
                         <div aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-light text-2xl font-semibold text-brand-ink dark:bg-brand-muted sm:size-24 sm:text-3xl">
                             {initial}
