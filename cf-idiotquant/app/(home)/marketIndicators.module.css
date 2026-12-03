@@ -1,23 +1,21 @@
 .ticker {
+  --up: #c8341f;
+  --down: #1d5fd1;
   position: relative;
   display: flex;
   align-items: center;
   height: 26px;
   overflow: hidden;
-  border: 1px solid #333;
-  border-radius: 3px;
-  background: #000;
-  box-shadow: inset 0 0 0 1px #111, inset 0 2px 6px rgb(0 0 0 / .9);
+  border: 1px solid var(--service-line);
+  border-radius: 6px;
+  background: var(--service-panel);
+  color: var(--service-ink);
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
-.ticker::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / .35) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / .25) 0 1px, transparent 1px 3px);
+:global(html.dark:not(:has([data-newsletter-light]))) .ticker {
+  --up: #ff7b6e;
+  --down: #6fa8ff;
 }
 
 .track {
@@ -34,39 +32,98 @@
   display: flex;
 }
 
+/* 이름·가격·변동은 글자 기준선으로, 항목 사이 금색 점은 세로 가운데로 맞춘다 */
 .item {
   display: inline-flex;
   align-items: baseline;
-  gap: 7px;
-  padding: 0 22px;
-  border-right: 1px solid #2a2a2a;
+  gap: 6px;
+  padding-left: 14px;
   white-space: nowrap;
-  font: 700 .8125rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .02em;
+  font-size: .8125rem;
+  line-height: 1;
 }
 
-.label {
-  color: #e8e8e8;
+.item > * {
+  flex: none;
+}
+
+.item::after {
+  content: "";
+  align-self: center;
+  width: 4px;
+  height: 4px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--service-action);
+}
+
+.label,
+.note {
+  color: var(--service-muted);
 }
 
 .price {
-  color: #ffd83a;
-  text-shadow: 0 0 4px rgb(255 216 58 / .8);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.up,
+.down {
+  font-variant-numeric: tabular-nums;
 }
 
 .up {
-  color: #ff4040;
-  text-shadow: 0 0 4px rgb(255 64 64 / .8);
+  color: var(--up);
 }
 
 .down {
-  color: #3d8bff;
-  text-shadow: 0 0 4px rgb(61 139 255 / .8);
+  color: var(--down);
 }
 
-.note {
-  color: #9a9a9a;
+/* Tailwind 기본값이 svg 를 block 으로 만들어 줄이 바뀌므로 인라인으로 되돌린다 */
+.mark,
+.gauge {
+  display: inline-block;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.mark {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 3px;
+  vertical-align: -.3em;
+}
+
+.mark .rays {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: .55;
+}
+
+.mark .horizon {
+  fill: none;
+  stroke: var(--service-muted);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.gauge {
+  width: 1.5em;
+  height: 1.1em;
+  margin-right: 2px;
+  vertical-align: -.2em;
+  color: var(--service-ink);
+}
+
+.gauge .average {
+  fill: none;
+  stroke: var(--service-action);
+  stroke-width: 1.3;
+  stroke-dasharray: 1 2;
+  stroke-linecap: round;
 }
 
 @keyframes ticker {
