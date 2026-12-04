@@ -55,7 +55,10 @@ export function BalanceShell({
   sections: BalanceSection[];
   compactDesktop?: boolean;
 }) {
-  const tabs = <SectionNav sections={navSections} mobileTab={mobileTab} onMobileTabChange={onMobileTabChange} />;
+  // 고른 탭이 이 화면에 없으면(예: 자동매매가 없는 국가) 첫 탭을 보여준다. 고른 값은 그대로 둬서
+  // 자동매매가 있는 국가로 돌아오면 다시 그 탭이 열린다.
+  const activeTab = navSections.some(s => s.id === mobileTab) ? mobileTab : navSections[0].id;
+  const tabs = <SectionNav sections={navSections} mobileTab={activeTab} onMobileTabChange={onMobileTabChange} />;
   const actions = <BalanceHeaderActions
     autoRefresh={autoRefresh}
     onToggleAutoRefresh={onToggleAutoRefresh}
@@ -101,7 +104,7 @@ export function BalanceShell({
           actions={actions}
         />
       )}
-      <div className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-6", compactDesktop && styles.content)} data-balance-tab={mobileTab}>
+      <div className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-6", compactDesktop && styles.content)} data-balance-tab={activeTab}>
         {!compactDesktop && (countryToggle || accountSelector) && <BalanceScrollControls label={scrollLabel}>
           {countryToggle}
           {accountSelector}
@@ -112,7 +115,7 @@ export function BalanceShell({
         {/* 섹션 본문 — 활성 탭에 속한 패널을 모두 표시한다.
             탭 id 와 패널 id 를 1:1 로 보면, 탭을 묶는 순간 짝 없는 패널이 조용히 사라진다. */}
         {sections.map(s => (
-          <div key={s.id} data-balance-panel={s.id} className={cn(mobileTab !== (s.tab ?? s.id) && "hidden")}>
+          <div key={s.id} data-balance-panel={s.id} className={cn(activeTab !== (s.tab ?? s.id) && "hidden")}>
             {s.node}
           </div>
         ))}
