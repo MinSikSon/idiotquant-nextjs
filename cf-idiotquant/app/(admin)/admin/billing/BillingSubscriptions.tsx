@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { cancellationLabel, type Cancellation, type CancellationStatus } from "@/lib/utils/billingCancellation";
 import { billingDate } from "@/lib/utils/billingFormat";
@@ -31,33 +32,24 @@ function Time({ value }: { value: string }) {
 export default function BillingSubscriptions({ accountId, onDecision }: { accountId: string | null; onDecision: () => void }) {
     const [filter, setFilter] = useState<Filter>("pending");
     const [pageOffsets, setPageOffsets] = useState([0]);
-    const [page, setPage] = useState<SubscriptionPage | null>(null);
     const [refresh, setRefresh] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [confirmation, setConfirmation] = useState<{ sessionId: string; decision: Decision } | null>(null);
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState("");
     const [actionError, setActionError] = useState("");
     const offset = pageOffsets[pageOffsets.length - 1];
 
-    useEffect(() => {
-        let current = true;
-        void apiRequest("/billing/admin/subscriptions", {
-            method: "POST",
-            body: { offset, accountId, requestStatus: filter === "subscriptions" ? null : filter },
-        }).then(result => {
-            if (!current) return;
-            setPage(result.success ? result.data : null);
-            setError(result.success ? "" : result.error);
-            setLoading(false);
-        });
-        return () => { current = false; };
-    }, [accountId, filter, offset, refresh]);
+    const load = useMemo(() => () => apiRequest("/billing/admin/subscriptions", {
+        method: "POST",
+        body: { offset, accountId, requestStatus: filter === "subscriptions" ? null : filter },
+    }), [offset, accountId, filter]);
+    const { result } = useClientQuery(load, refresh);
+    const response = result?.data;
+    const page: SubscriptionPage | null = response?.success ? response.data : null;
+    const error = response?.success === false ? response.error : "";
+    const loading = !result;
 
     function refreshList() {
-        setLoading(true);
-        setError("");
         setRefresh(value => value + 1);
     }
 
@@ -102,8 +94,6 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                     <label className="flex flex-wrap items-center gap-2 text-sm">
                         목록 보기
                         <select value={filter} disabled={saving} className={input} onChange={event => {
-                            setLoading(true);
-                            setError("");
                             setConfirmation(null);
                             setActionError("");
                             setNotice("");
@@ -179,13 +169,11 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                 {!loading && !error && (pageOffsets.length > 1 || page?.nextOffset != null) && (
                     <div className="flex flex-wrap gap-2 px-4 py-3">
                         <button type="button" className={PAGE_ACTION_CLS} disabled={saving || pageOffsets.length === 1} onClick={() => {
-                            setLoading(true);
                             setConfirmation(null);
                             setPageOffsets(pageOffsets.slice(0, -1));
                         }}>이전 페이지</button>
                         <button type="button" className={PAGE_ACTION_CLS} disabled={saving || page?.nextOffset == null} onClick={() => {
                             if (page?.nextOffset == null) return;
-                            setLoading(true);
                             setConfirmation(null);
                             setPageOffsets([...pageOffsets, page.nextOffset]);
                         }}>다음 페이지</button>

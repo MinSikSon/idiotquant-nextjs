@@ -1,29 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from '@/components/pageHeader';
 import styles from './ImportConfirmation.module.css';
 
 export default function ImportConfirmation({ limit, onDecision }: {
   limit: number; onDecision: (replace: boolean) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const decided = useRef(false);
   const [seconds, setSeconds] = useState(5);
-  const callback = useRef(onDecision);
-  useEffect(() => { callback.current = onDecision; }, [onDecision]);
-  const decide = useCallback((replace: boolean) => {
+  function decide(replace: boolean) {
     if (decided.current) return;
     decided.current = true;
-    callback.current(replace);
+    onDecision(replace);
+  }
+  const attachDialog = useCallback((element: HTMLDialogElement | null) => {
+    if (!element) dialog.current?.close();
+    dialog.current = element;
+    if (element && !element.open) element.showModal();
   }, []);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, [decide]);
 
-  return <dialog ref={dialog} aria-labelledby="import-confirm-title" aria-describedby="import-confirm-description"
+  return <dialog ref={attachDialog} aria-labelledby="import-confirm-title" aria-describedby="import-confirm-description"
     onCancel={event => { event.preventDefault(); decide(false); }}
     onClick={event => { if (event.target === dialog.current) decide(false); }}
     className="fixed inset-0 m-auto w-[calc(100%_-_32px)] max-w-md rounded-2xl border border-neutral-200 bg-surface-canvas p-5 text-neutral-900 shadow-xl backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-100">

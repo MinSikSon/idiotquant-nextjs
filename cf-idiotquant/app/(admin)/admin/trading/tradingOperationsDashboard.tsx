@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useClientClock } from "@/lib/utils/clientClock";
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Activity, ArrowLeft, Check, ChevronRight, Clock, Database, RefreshCw, X } from 'lucide-react';
 import { PageHeader, PAGE_WIDTH } from '@/components/pageHeader';
@@ -45,7 +46,6 @@ function Connection({ label, values }: { label: string; values?: string[] }) {
 }
 
 export default function TradingOperationsDashboard() {
-    const timelineRef = useRef<HTMLDivElement>(null);
     const [job, setJob] = useState<OperationJob>('trade');
     const [country, setCountry] = useState<'KR' | 'US'>('KR');
     const [cursor, setCursor] = useState<OperationsPage['next_cursor']>(null);
@@ -58,7 +58,8 @@ export default function TradingOperationsDashboard() {
     const [error, setError] = useState<string | null>(null);
     const [detailError, setDetailError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const [now, setNow] = useState(() => Date.now());
+    const clock = useClientClock(1000);
+    const now = overview ? overview.data.server_time + Math.max(0, clock - overview.receivedAt) : clock;
     const query = new URLSearchParams({ job, country, ...(cursor ? { cursor: JSON.stringify(cursor) } : {}) }).toString();
     const runs = page?.key === query ? page.data.items : [];
     const meta = overview?.key === country ? overview.data : null;
@@ -84,7 +85,6 @@ export default function TradingOperationsDashboard() {
             const [statusResult, pageResult] = results;
             if (statusResult.status === 'fulfilled') {
                 setOverview({ key: country, data: statusResult.value, receivedAt: Date.now() });
-                setNow(statusResult.value.server_time);
             }
             if (pageResult.status === 'fulfilled') setPage({ key: query, data: pageResult.value });
             const failed = results.find(result => result.status === 'rejected');
@@ -126,11 +126,6 @@ export default function TradingOperationsDashboard() {
         return () => { active = false; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', visibility); };
     }, [id, refresh]);
 
-    useEffect(() => {
-        const timer = setInterval(() => setNow(overview ? overview.data.server_time + Date.now() - overview.receivedAt : Date.now()), 1000);
-        return () => clearInterval(timer);
-    }, [overview]);
-
     function chooseJob(next: OperationJob) { setJob(next); setCursor(null); setSelectedId(''); setSelectedStage(null); }
     function chooseCountry(next: 'KR' | 'US') { setCountry(next); setCursor(null); setSelectedId(''); setSelectedStage(null); }
     function chooseRun(next: string) { setSelectedId(next); setSelectedStage(null); setDetailError(null); }
@@ -143,12 +138,10 @@ export default function TradingOperationsDashboard() {
     const reason = (code: string | null | undefined) => code ? meta?.reasons[code] ?? code : null;
     const accounts = Array.from(new Map(runs.map(item => [item.user_id ?? item.id, item] as const).reverse()).values()).sort((a, b) => b.started_at - a.started_at);
     const sidebar = job === 'trade' ? accounts : runs.slice(0, 10);
-    useEffect(() => {
-        const container = timelineRef.current;
-        if (!container) return;
+    const attachSelectedStage = useCallback((selected: HTMLButtonElement | null) => {
+        const container = selected?.closest<HTMLElement>('[data-trading-timeline]');
+        if (!selected || !container) return;
         const reveal = () => {
-            const selected = container.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
-            if (!selected) return;
             const target = selected.getBoundingClientRect();
             const bounds = container.getBoundingClientRect();
             container.scrollTo({ left: container.scrollLeft + target.left - bounds.left - (container.clientWidth - target.width) / 2 });
@@ -157,7 +150,7 @@ export default function TradingOperationsDashboard() {
         const observer = new ResizeObserver(reveal);
         observer.observe(container);
         return () => observer.disconnect();
-    }, [stageId, id]);
+    }, []);
     const scheduler = meta?.scheduler;
     const schedulerStale = scheduler && now - scheduler.started_at >= 180_000;
     const currentWindow = meta?.schedule.windows[country];
@@ -184,7 +177,7 @@ export default function TradingOperationsDashboard() {
                 </aside>
                 <div className={styles.content}>
                     <section className={styles.panel} aria-label="실행 단계 진행도"><div className={styles.panelHead}><div><h2>{run ? runTitle(run) : '실행을 선택하세요'}</h2><p>{run ? `${time(run.started_at, true)} KST · ${run.country ?? '전체'}${run.user_id ? ` · ${run.user_id}` : ''}` : '실행 기록이 생성되면 단계별 진행 상태가 표시됩니다.'}</p></div><label className={styles.history}>실행 시각<select value={id} onChange={event => chooseRun(event.target.value)} aria-label="조회할 실행 시각"><option value="" disabled>실행 선택</option>{runs.map(item => <option key={item.id} value={item.id}>{time(item.started_at, true)} · {runTitle(item)} · {OPERATION_STATUS_LABELS[operationStatus(item, now)]}</option>)}</select></label></div>
-                        {stages.length > 0 && <div className={styles.timelineScroll} ref={timelineRef}><ol className={styles.timeline}>{stages.map(item => { const record = run?.steps.filter(step => !step.parent_stage && step.stage === item.id).at(-1); const status = run ? stepStatus(record, run, now) : 'pending'; return <li key={item.id} className={cn(record && record.status !== 'skipped' && styles.connected)}><button onClick={() => setSelectedStage(item.id)} aria-pressed={stageId === item.id} aria-label={`${item.label} · ${OPERATION_STATUS_LABELS[status]}`}><Mark status={status} /><span>{item.label}</span><small>{OPERATION_STATUS_LABELS[status]}</small></button></li>; })}</ol></div>}
+                        {stages.length > 0 && <div className={styles.timelineScroll} data-trading-timeline><ol className={styles.timeline}>{stages.map(item => { const record = run?.steps.filter(step => !step.parent_stage && step.stage === item.id).at(-1); const status = run ? stepStatus(record, run, now) : 'pending'; return <li key={item.id} className={cn(record && record.status !== 'skipped' && styles.connected)}><button ref={stageId === item.id ? attachSelectedStage : undefined} onClick={() => setSelectedStage(item.id)} aria-pressed={stageId === item.id} aria-label={`${item.label} · ${OPERATION_STATUS_LABELS[status]}`}><Mark status={status} /><span>{item.label}</span><small>{OPERATION_STATUS_LABELS[status]}</small></button></li>; })}</ol></div>}
                         <div className={styles.current} aria-live="polite">{run ? <><Badge status={operationStatus(run, now)} /><span>{reason(run.reason) ?? (operationStatus(run, now) === 'unknown' ? '10분 이상 갱신되지 않아 현재 수행 상태를 확인할 수 없습니다.' : meta?.stages[job].find(stage => stage.id === run.current_stage)?.label ?? '실행 준비')}{run.context.symbol && ` · ${run.context.symbol}`}</span><small>{duration(run.started_at, run.finished_at ?? now)}</small></> : <span>{loading ? '불러오는 중…' : '아직 기록이 없습니다. Worker 배포 후 새 실행부터 수집합니다.'}</span>}</div>
                         <p className={styles.note}>단계를 누르면 실행 기록과 관련 서비스를 볼 수 있습니다. 체결 여부는 증권사에서 확인하세요.</p>
                     </section>

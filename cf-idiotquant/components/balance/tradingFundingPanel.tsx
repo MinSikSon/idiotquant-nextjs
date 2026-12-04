@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Clock3, Wallet, Zap } from "lucide-react";
 import type { KrUsCapitalType } from "@/lib/features/capital/capitalSlice";
 import { fundingMetrics, refillBuckets, refillWindowOpen, type TradingCash } from "@/lib/features/capital/fundingInsights";
 import { DetailHelp } from "./detailHelp";
+import { useClientClock } from "@/lib/utils/clientClock";
 import { cn } from "@/lib/utils";
 
 const won = (value: number) => `₩${Math.round(value).toLocaleString("ko-KR")}`;
@@ -19,13 +20,8 @@ export default function TradingFundingPanel({ country, capital, cash, tradingAct
     live: boolean;
 }) {
     const chartId = useId();
-    const [now, setNow] = useState(0);
+    const now = useClientClock(30000);
     const [range, setRange] = useState<60 | 1440>(60);
-    useEffect(() => {
-        setNow(Date.now());
-        const timer = setInterval(() => setNow(Date.now()), 30000);
-        return () => clearInterval(timer);
-    }, []);
     const observedAt = now || capital.refill_plan?.at || 0;
     const history = (capital.refill_history ?? []).filter(tick => Number.isFinite(tick.at) && tick.at <= observedAt && tick.buy_krw >= 0 && tick.sell_krw >= 0);
     const latest = [...history].sort((a, b) => b.at - a.at)[0];

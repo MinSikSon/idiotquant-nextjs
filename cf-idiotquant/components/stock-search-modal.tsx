@@ -1,11 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { ChevronLeft } from "lucide-react";
 import SearchAutocomplete from "@/components/searchAutoComplete";
 import { SearchGuide } from "@/app/(search)/search/components/SearchGuide";
-import { loadStaticStockData, type StaticStockData } from "@/lib/utils/stockSearchData";
+import { loadStaticStockData } from "@/lib/utils/stockSearchData";
+import { useStockDirectory } from "@/lib/utils/useStockDirectory";
 
 import { backSwipe, type SwipePoint } from "@/lib/back-swipe";
 import { STOCK_SEARCH_GUIDANCE, type StockSearchPurpose } from "@/lib/stock-search-guidance";
@@ -38,21 +39,12 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
     steps: [t(`${purpose}Step1`), t(`${purpose}Step2`)],
     note: t(`${purpose}Note`),
   };
-  const [data, setData] = useState<StaticStockData | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const directory = useStockDirectory(open);
+  const loadError = directory === "failed";
+  const data = directory === "failed" ? undefined : directory;
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  useEffect(() => {
-    if (!open || data) return;
-    setLoadError(false);
-    let active = true;
-    loadStaticStockData().then(value => { if (active) setData(value); })
-      .catch(() => { if (active) setLoadError(true); });
-    return () => { active = false; };
-  }, [open, data, loadAttempt]);
-
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element || !open) return;
@@ -192,7 +184,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
         <div ref={setResultsTarget} className="stock-search-results" />
         {loadError && !data && !options && <div className="stock-search-status">
           <p role="status">{t("loadFailed")}</p>
-          <button type="button" onClick={() => { setLoadError(false); setLoadAttempt(attempt => attempt + 1); }}
+          <button type="button" onClick={() => { void loadStaticStockData().catch(() => {}); }}
             className="mt-1 min-h-11 rounded border border-neutral-500 px-3 text-sm font-medium">{t("reload")}</button>
         </div>}
         {disabled && <p role="status" className="stock-search-status">{disabledMessage ?? t("preparing")}</p>}

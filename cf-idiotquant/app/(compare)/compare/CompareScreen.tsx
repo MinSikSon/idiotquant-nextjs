@@ -26,7 +26,7 @@ import { getScanDailyByTicker } from '@/lib/features/algorithmTrade/algorithmTra
 import { comparisonPrices, historicalMarketCap, secShareCounts, usHistoricalMarketCap, type ShareCount } from '@/lib/features/compare/pricing';
 import { getSecShareHistory } from '@/lib/features/finnhubUsMarket/finnhubUsMarketAPI';
 import { getExternalMarketCap, type MarketCapUpdate } from '@/lib/features/compare/marketCap';
-import { loadStaticStockData, type StaticStockData } from '@/lib/utils/stockSearchData';
+import { useStockDirectory } from '@/lib/utils/useStockDirectory';
 import { isUsTicker, resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import {
@@ -135,7 +135,8 @@ function ComparePageContent() {
   const { query, dateInput, dates, stocks, loading, dateLoading, error, importProgress, importSource } = useAppSelector(selectComparison);
   const [recentStocks, setRecentStocks] = useState<RecentStock[]>([]);
   const recentStocksRef = useRef<RecentStock[] | null>(null);
-  const [searchData, setSearchData] = useState<StaticStockData | null>(null);
+  const directory = useStockDirectory();
+  const searchData = directory === "failed" ? null : directory;
 
   const importedRef = useRef<string | null>(null);
   const [comparisonReady, setComparisonReady] = useState(false);
@@ -144,14 +145,6 @@ function ComparePageContent() {
   const [pendingImport, setPendingImport] = useState<ScreenerImport | null>(null);
   const today = localToday();
   const dateInvalid = !!dateInput && !isComparisonDate(dateInput, today);
-
-  useEffect(() => {
-    let active = true;
-    loadStaticStockData().then(data => { if (active) setSearchData(data); }).catch(() => {
-      if (active) dispatch(setError('검색용 종목 목록을 불러오지 못했습니다. 종목코드나 티커로 추가해 주세요.'));
-    });
-    return () => { active = false; };
-  }, [dispatch]);
 
   useEffect(() => {
     if (sessionLoading) return;
@@ -428,6 +421,7 @@ function ComparePageContent() {
         <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("stockCount", { count: stocks.length, limit: limits.stocks })}</p>
         {sessionStatus === 'unauthenticated' && <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("guestLimit", { guestStocks: GUEST_LIMITS.stocks, guestDates: GUEST_LIMITS.dates, memberStocks: MEMBER_LIMITS.stocks, memberDates: MEMBER_LIMITS.dates })}</p>}
         {importProgress && <p role="status" className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("importing", importProgress)}</p>}
+        {directory === "failed" && !error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">검색용 종목 목록을 불러오지 못했습니다. 종목코드나 티커로 추가해 주세요.</p>}
         {error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       </section>
 

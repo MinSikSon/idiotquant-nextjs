@@ -27,6 +27,7 @@ import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/componen
 import { buildGroups, defaultOpenGroups, GroupedResults, type Group, type GroupMode } from "./components/GroupedResults";
 import { ResultSummary, TermStrip } from "./components/ResultSummary";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
+import { useUsStockDirectory } from "@/lib/utils/usStockNames";
 import { WatchlistPriceLegend } from "@/components/watchlist-stock-row";
 import { StockValuationRow } from "./components/StockValuationRow";
 import { StockRatioRow } from "./components/StockRatioRow";
@@ -823,27 +824,15 @@ function ScreenerContent() {
         minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax,
     }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
 
-    const [usEnglishNames, setUsEnglishNames] = useState<Map<string, string> | null>(null);
-    useEffect(() => {
-        if (country !== 'US' || usEnglishNames) return;
-        let cancelled = false;
-        Promise.all(['nasdaq', 'nyse', 'amex'].map(async market => {
-            const response = await fetch(`/data/usStockSymbols/${market}_full_tickers.json`);
-            if (!response.ok) throw new Error(`US names: ${response.status}`);
-            return response.json() as Promise<{ symbol: string; name: string }[]>;
-        })).then(lists => {
-            if (!cancelled) setUsEnglishNames(new Map(lists.flat().map(item => [item.symbol.trim().toUpperCase(), item.name])));
-        }).catch(error => console.error('미국 영문 종목명 로딩 실패', error));
-        return () => { cancelled = true; };
-    }, [country, usEnglishNames]);
+    const usDirectory = useUsStockDirectory(country === 'US');
 
     const baseList = useMemo(() => {
         const list = ncavDailyList.list as Record<string, any>[];
         return country === 'US' ? list.map(item => ({
             ...item,
-            eng_name: item.eng_name?.trim() || usEnglishNames?.get(String(item.ticker ?? '').trim().toUpperCase()),
+            eng_name: item.eng_name?.trim() || usDirectory?.get(String(item.ticker ?? '').trim().toUpperCase())?.name,
         })) : list;
-    }, [ncavDailyList.list, country, usEnglishNames]);
+    }, [ncavDailyList.list, country, usDirectory]);
 
     const filteredList = useMemo(() => {
         return sortList([...applyFilters(baseList, filters)], sortKey, sortOrder);

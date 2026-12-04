@@ -14,7 +14,8 @@ import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { analysisHref } from '@/lib/investmentFlow';
 import { cn } from '@/lib/utils';
 import { krStockCode, krStockDisplayName } from '@/lib/utils/krStockNames';
-import { loadStaticStockData, type StaticStockData } from '@/lib/utils/stockSearchData';
+import { loadStaticStockData } from '@/lib/utils/stockSearchData';
+import { useStockDirectory } from '@/lib/utils/useStockDirectory';
 import { resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
 import { useUsStockDirectory, usStockDisplayName } from '@/lib/utils/usStockNames';
 import styles from '../analyze.module.css';
@@ -32,20 +33,12 @@ export default function AnalyzeSearchEntry() {
   const recentStocks = useAppSelector(selectKrMarketHistory);
   const popularStocks = useAppSelector(selectPopularStocks);
   const usDirectory = useUsStockDirectory();
-  const [catalog, setCatalog] = useState<StaticStockData | 'failed'>();
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const catalog = useStockDirectory();
   const [invalid, setInvalid] = useState(false);
   const data = catalog === 'failed' ? undefined : catalog;
   const stockNames = useMemo(() => data && [...data.krStocks, ...data.usStocks], [data]);
 
   useEffect(() => { void dispatch(reqGetSearchLog('10')); }, [dispatch]);
-
-  useEffect(() => {
-    let active = true;
-    loadStaticStockData().then(result => { if (active) setCatalog(result); })
-      .catch(() => { if (active) setCatalog('failed'); });
-    return () => { active = false; };
-  }, [loadAttempt]);
 
   function select(value: string) {
     const ticker = resolveStockSearchInput(value, data?.allTickers ?? EMPTY_TICKERS) ?? krStockCode(value);
@@ -73,10 +66,7 @@ export default function AnalyzeSearchEntry() {
           {invalid && <p role="alert" className="mt-2 text-sm">{t('invalidStock')}</p>}
           {catalog === 'failed' && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <p role="status">{search('loadFailed')}</p>
-            <button type="button" className={PAGE_ACTION_CLS} onClick={() => {
-              setCatalog(undefined);
-              setLoadAttempt(attempt => attempt + 1);
-            }}>{search('reload')}</button>
+            <button type="button" className={PAGE_ACTION_CLS} onClick={() => { void loadStaticStockData().catch(() => {}); }}>{search('reload')}</button>
           </div>}
         </div>
       </PageHeader>

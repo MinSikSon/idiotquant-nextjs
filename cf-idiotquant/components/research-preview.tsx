@@ -14,7 +14,8 @@ import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH, PageHeader } from
 import { useStockSearchModal } from "@/components/stock-search-provider";
 import { useStrategyText } from "@/i18n/strategy-labels";
 import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, parsePreviewStock } from "@/lib/researchPreview";
-import { loadStaticStockData, type StaticStockData } from "@/lib/utils/stockSearchData";
+import type { StaticStockData } from "@/lib/utils/stockSearchData";
+import { useStockDirectory } from "@/lib/utils/useStockDirectory";
 import { CONTROL_INPUT_CLS } from "@/lib/ui-controls";
 
 type BasicStock = { ticker: string; name: string; country: "KR" | "US" };
@@ -163,10 +164,8 @@ export function ResearchPreview({ mode }: { mode: "analyze" | "screener" | "comp
     const pathname = usePathname();
     const strategyText = useStrategyText();
     const { openSearch } = useStockSearchModal();
-    const [directory, setDirectory] = useState<StaticStockData | null>(null);
-    useEffect(() => {
-        if (mode !== "screener") void loadStaticStockData().then(setDirectory).catch(() => {});
-    }, [mode]);
+    const catalog = useStockDirectory(mode !== "screener");
+    const directory = catalog && catalog !== "failed" ? catalog : null;
     const country = params.get("country") === "US" ? "US" : "KR";
     const strategy = PREVIEW_STRATEGIES.find(id => id === params.get("strategies")) ?? PREVIEW_STRATEGIES[0];
     const ticker = params.get("ticker");

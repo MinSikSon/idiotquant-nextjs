@@ -41,7 +41,7 @@ import { resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
 import { StockLogo } from '@/components/stockLogo';
 import { analysisHref, comparisonHref, completeWatchRequest, matchesWatchStock, PENDING_WATCH_KEY, readPendingWatch, screenerReturnPath } from '@/lib/investmentFlow';
 import { useToast, ToastContainer } from '@/components/ui/toast';
-import { addEtfHoldings, readEtfDraft } from '@/lib/features/communityEtfs/draft';
+import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/features/communityEtfs/draft';
 import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
@@ -94,7 +94,7 @@ const FinancialBars = dynamic(
 
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import { useUsStockDirectory, usStockDisplayName } from "@/lib/utils/usStockNames";
-import { loadStaticStockData, type StaticStockData } from '@/lib/utils/stockSearchData';
+import { useStockDirectory } from '@/lib/utils/useStockDirectory';
 
 import {
   calculateKrNcavRatio, calculateKrNcavValue,
@@ -186,6 +186,10 @@ const subscribeToDesktopAnalysis = (onChange: () => void) => {
 };
 const getDesktopAnalysis = () => window.matchMedia(DESKTOP_ANALYSIS).matches;
 const getServerDesktopAnalysis = () => false;
+const subscribeToHydration = () => () => {};
+const getHydrated = () => true;
+const getServerHydrated = () => false;
+const EMPTY_TICKERS: string[] = [];
 
 function AnalysisSection({ tab, desktop, children }: {
   tab: DetailTab;
@@ -267,13 +271,10 @@ function buildVerdict(metrics: VerdictMetrics) {
 // =========================================================================
 function StockName({ name }: { name: string }) {
   const t = useTranslations("analysis");
-  const container = useRef<HTMLSpanElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
   const [truncated, setTruncated] = useState(false);
 
-  useEffect(() => {
-    const box = container.current;
-    const text = label.current;
+  const attachLabel = useCallback((text: HTMLSpanElement | null) => {
+    const box = text?.parentElement;
     if (!box || !text) return;
     const measure = () => setTruncated(text.scrollWidth > box.clientWidth);
     const observer = new ResizeObserver(measure);
@@ -283,13 +284,13 @@ function StockName({ name }: { name: string }) {
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);
     };
-  }, [name]);
+  }, []);
 
   return (
     <Popover.Root>
       <Popover.Anchor asChild>
-        <span ref={container} className={cn(styles.stockName, "relative block")}>
-          <span ref={label} className={cn("block truncate", truncated && "mr-5")}>{name}</span>
+        <span className={cn(styles.stockName, "relative block")}>
+          <span key={name} ref={attachLabel} className={cn("block truncate", truncated && "mr-5")}>{name}</span>
           {truncated && (
             <Popover.Trigger className="absolute inset-0 flex min-h-11 items-start justify-end rounded-sm pt-1 focus-visible:outline focus-visible:-outline-offset-2 md:min-h-0 md:items-center md:pt-0"
               aria-label={t("fullStockName")}>
@@ -322,7 +323,7 @@ function AnalyzeContent() {
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
   const viewAsUser = useViewAsUser();
   const { toasts, addToast, removeToast: dismissToast } = useToast();
-  const [etfDraft, setEtfDraft] = useState<ReturnType<typeof readEtfDraft>>(null);
+  const etfDraft = useSyncExternalStore(subscribeToEtfDraft, readEtfDraft, () => null);
 
   const returnTo = screenerReturnPath(searchParams.get('returnTo')) ?? (searchParams.get('from') === 'screener' ? '/screener' : null);
   const resumeStarted = useRef(false);
@@ -331,8 +332,11 @@ function AnalyzeContent() {
   const togglePending = useAppSelector(selectTogglePending);
   const likesState = useAppSelector(selectLikesState);
 
-  const [hasMounted, setHasMounted] = useState(false);
-  const [staticStockData, setStaticStockData] = useState<StaticStockData>({ allTickers: [], krTickers: [], usTickers: [], usStocks: [], krStocks: [], corpCodeJson: {} });
+  const hasMounted = useSyncExternalStore(subscribeToHydration, getHydrated, getServerHydrated);
+  const directory = useStockDirectory();
+  const stockCatalog = directory === 'failed' ? undefined : directory;
+  const knownTickers = stockCatalog?.allTickers ?? EMPTY_TICKERS;
+  const corpCodeJson = stockCatalog?.corpCodeJson;
   // 모바일 종합 판단 — 한 줄 요약을 눌러 지표 4개(기준·값·충족 여부)를 펼친다
   const [verdictExpanded, setVerdictExpanded] = useState<boolean | null>(null);
   // 재무 탭 — 추이 그래프와 기간별 숫자표를 전환한다
@@ -358,23 +362,15 @@ function AnalyzeContent() {
   };
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
-  useEffect(() => {
-    setHasMounted(true);
-    loadStaticStockData().then(setStaticStockData).catch(() => {
-      addToast('error', t("directoryError"));
-    });
-  }, [addToast, t]);
-
-
   const handleSearch = useCallback((stockName: string) => {
     if (!stockName.trim()) return;
-    const ticker = resolveStockSearchInput(stockName, staticStockData.allTickers);
+    const ticker = resolveStockSearchInput(stockName, knownTickers);
     if (!ticker) {
       addToast('error', t("invalidStock"));
       return;
     }
     startTransition(() => { router.push(`/analyze?ticker=${encodeURIComponent(ticker)}`); });
-  }, [router, addToast, staticStockData.allTickers, t]);
+  }, [router, addToast, knownTickers, t]);
 
   useEffect(() => {
     const ticker = searchParams.get('ticker');
@@ -524,7 +520,7 @@ function AnalyzeContent() {
       const fairValue = isLoaded ? calculateKrNcavValue(data.kiBS, data.kiChart) : 0;
       const srimScore = isLoaded ? getKrSRIMTargetPrice(data.kiBS, data.kiIS, data.kiChart) : undefined;
       const stockTicker = data.kiChart?.output1?.stck_shrn_iscd
-        || (/^\d{6}$/.test(name) ? name : (staticStockData.corpCodeJson as any)?.[name]?.stock_code ?? '');
+        || (/^\d{6}$/.test(name) ? name : corpCodeJson?.[name]?.stock_code ?? '');
       const bps = Number(data?.kiPrice?.output?.bps ?? 0);
       return { ncavRatio, pbr, per, eps, bps, curPrice, grade, fairValue, srimScore, stockTicker };
     } else {
@@ -539,7 +535,7 @@ function AnalyzeContent() {
       const bps = Number(data?.usDetail?.output?.bpsx ?? 0);
       return { ncavRatio, pbr, per, eps, bps, curPrice, grade, fairValue, srimScore, stockTicker: '' };
     }
-  }, [isPriceLoaded, isLoaded, krOrUs, data, name, staticStockData.corpCodeJson]);
+  }, [isPriceLoaded, isLoaded, krOrUs, data, name, corpCodeJson]);
 
   // 발굴 목록과 같은 뜻의 지표를 쓴다 — 저기선 "NCAV 1.42x", 여기선 "업사이드 +42%" 처럼
   // 같은 값을 다른 이름으로 부르면 두 화면을 오갈 때마다 환산을 해야 한다.
@@ -556,15 +552,10 @@ function AnalyzeContent() {
     : usStockDisplayName(usDirectory?.get(tickerLabel.toUpperCase()), displayName, locale);
   const etfMarket = krOrUs === 'US' ? 'US' : 'KR';
   const isInEtfDraft = etfDraft?.market === etfMarket && etfDraft.holdings.some(holding => holding.ticker === tickerLabel);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEtfDraft(readEtfDraft());
-  }, []);
   const addToEtfDraft = () => {
     if (!tickerLabel || !displayName) return;
     try {
       const next = addEtfHoldings({ market: etfMarket, holdings: [{ ticker: tickerLabel, name: displayName }] });
-      setEtfDraft(next);
       addToast('success', next.holdings.length === 1
         ? t("draftFirst")
         : t("draftSaved", { count: next.holdings.length }));
@@ -662,6 +653,7 @@ function AnalyzeContent() {
 
       >
         <PageSearch purpose="analyze" onSelect={handleSearch} />
+        {directory === "failed" && <p role="status" className="text-sm text-rose-700 dark:text-rose-300">{t("directoryError")}</p>}
 
       </PageHeader>
 

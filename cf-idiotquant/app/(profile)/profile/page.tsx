@@ -1,8 +1,8 @@
 "use client";
 
 import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
@@ -15,7 +15,6 @@ const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 export default function ProfilePage() {
     const { data: session, status } = useSession();
-    const router = useRouter();
     const [nickname, setNickname] = useState("");
     const [nicknameInput, setNicknameInput] = useState("");
     const [nicknameMessage, setNicknameMessage] = useState("");
@@ -41,7 +40,7 @@ export default function ProfilePage() {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [deleting, setDeleting] = useState(false);
-    const [cooldownDays, setCooldownDays] = useState(30);
+    const [cooldownDays, setCooldownDays] = useState<number | "unavailable" | null>(null);
 
     const handleDeleteAccount = async () => {
         if (deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE) return;
@@ -61,12 +60,25 @@ export default function ProfilePage() {
         setDeleteConfirmText("");
     };
 
-    useEffect(() => {
-        fetch("/api/proxy/user/withdraw-cooldown")
-            .then(r => r.json())
-            .then(d => { if (d?.days != null) setCooldownDays(Number(d.days)); })
-            .catch(() => {});
-    }, []);
+    const cooldownRequested = useRef(false);
+    function openAccountSettings() {
+        setShowDanger(true);
+        if (realAdmin || cooldownRequested.current) return;
+        cooldownRequested.current = true;
+        const request = new AbortController();
+        const timeout = window.setTimeout(() => request.abort(), 8000);
+        void fetch("/api/proxy/user/withdraw-cooldown", { signal: request.signal })
+            .then(response => {
+                if (!response.ok) throw new Error("Cooldown unavailable");
+                return response.json();
+            })
+            .then(result => {
+                const days = result?.days == null ? NaN : Number(result.days);
+                setCooldownDays(Number.isInteger(days) && days >= 0 ? days : "unavailable");
+            })
+            .catch(() => setCooldownDays("unavailable"))
+            .finally(() => window.clearTimeout(timeout));
+    }
 
     useEffect(() => {
         if (status !== "authenticated") return;
@@ -116,11 +128,7 @@ export default function ProfilePage() {
         }
     };
 
-    useEffect(() => {
-        if (status === "unauthenticated") {
-            router.replace("/login");
-        }
-    }, [status, router]);
+    if (status === "unauthenticated") redirect("/login");
 
     if (status === "loading") {
         return (
@@ -342,7 +350,7 @@ export default function ProfilePage() {
                                 열려 있는 동안에는 지금과 똑같이 동작한다. */}
                             {!showDanger && !confirmingDelete ? (
                                 <button
-                                    onClick={() => setShowDanger(true)}
+                                    onClick={openAccountSettings}
                                     className="min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
                                 >
                                     계정 설정 더 보기
@@ -374,10 +382,14 @@ export default function ProfilePage() {
                                     </p>
                                     <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 mb-3">
                                         <b>카카오 로그인 정보 등 회원님의 개인정보</b>가 영구 삭제되며 복구할 수 없습니다.
-                                        {cooldownDays > 0 && (
-                                            <><br />탈퇴 후 <b>{cooldownDays}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.</>
-                                        )}
                                     </p>
+                                    <div role="status" className="empty:hidden mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                                        {cooldownDays === null && "재가입 제한 기간을 확인하는 중입니다."}
+                                        {cooldownDays === "unavailable" && "재가입 제한 기간을 확인할 수 없습니다."}
+                                        {typeof cooldownDays === "number" && cooldownDays > 0 && (
+                                            <>탈퇴 후 <b>{cooldownDays}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.</>
+                                        )}
+                                    </div>
                                     {process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" && <p className="mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                                         Paddle 구독을 이용 중이라면 탈퇴 전에 <Link href="/billing" className="font-semibold underline">이용권 관리</Link>에서 해지해 주세요.
                                     </p>}
@@ -403,7 +415,7 @@ export default function ProfilePage() {
                                         </button>
                                         <button
                                             onClick={handleDeleteAccount}
-                                            disabled={deleting || deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE}
+                                            disabled={deleting || cooldownDays === null || deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE}
                                             className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
                                             {deleting ? "탈퇴 처리 중…" : "영구 삭제"}

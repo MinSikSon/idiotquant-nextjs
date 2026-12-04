@@ -34,7 +34,8 @@ function harness(options?: string[]) {
       if (name === 'lucide-react') return { X: 'X' };
       if (name.endsWith('searchAutoComplete')) return { __esModule: true, default: 'Autocomplete' };
       if (name.endsWith('SearchGuide')) return { SearchGuide: 'Guide' };
-      if (name.endsWith('stockSearchData')) return { loadStaticStockData() { throw new Error('Unexpected load'); } };
+      if (name.endsWith('stockSearchData')) return { loadStaticStockData: async () => [] };
+      if (name.endsWith('useStockDirectory')) return { useStockDirectory: () => undefined };
       if (name.endsWith('stock-search-guidance')) return { STOCK_SEARCH_GUIDANCE };
       if (name.endsWith('back-swipe')) return { backSwipe };
       throw new Error(`Unexpected import: ${name}`);
