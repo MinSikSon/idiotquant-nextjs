@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latestCompletedQuarter, mergeValuationSnapshots, newsletterUrl, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
-import { sampleSnapshots, sampleStocks } from "../app/(profile)/newsletter/historySample.ts";
-import { GET as getCurrentValuation } from "../app/(api)/api/proxy/newsletter-current/route.ts";
+import { latestCompletedQuarter, mergeValuationSnapshots, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
+import { sampleSnapshots, sampleStocks } from "../app/(profile)/mailing/onboarding/historySample.ts";
+import { loadCurrentValuation } from "../lib/server/newsletterCurrent.ts";
 
 const stock = { market: "KR", ticker: "005930" } as const;
 const archived = {
@@ -28,8 +28,7 @@ test("newsletter current valuation reads the market source configured for local 
         assert.equal(options.headers, undefined);
         return Response.json({ success: true, data: [{ ticker: "035420", scan_date: "20261111", last_price: 193000 }] });
     });
-    const request = new Request("http://localhost/api/proxy/newsletter-current?stock=KR%3A035420");
-    const response = await getCurrentValuation(request);
+    const response = await loadCurrentValuation({ market: "KR", ticker: "035420" });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).data.price, 193000);
     assert.equal(source.mock.callCount(), 1);
@@ -53,7 +52,6 @@ test("stock keys and scan snapshots reject invalid or mismatched data", () => {
     assert.equal(scanSnapshot({ ...archived, country: "US" }, stock), null);
     assert.equal(scanSnapshot({ ...archived, period_end_date: "20250230" }, stock), null);
     assert.equal(scanSnapshot({ ...archived, last_price: null }, stock), null);
-    assert.equal(newsletterUrl("history", stock), "/newsletter?step=history&stock=KR%3A005930");
     assert.equal(scanPath(stock, "preview"), "/scan/archive/ticker/005930?country=KR&period_type=monthly&limit=1");
 });
 

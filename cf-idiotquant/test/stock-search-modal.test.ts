@@ -200,21 +200,6 @@ test('계정을 바꾸면 이전 계정의 응답과 열린 검색창을 재사�
   assert.equal(app.modal().open, false);
 });
 
-test('메일링 관심종목 선택은 무료 회원도 사용하고 페이지 이동 후에는 닫힌다', async () => {
-  const app = harness('free', false, '/newsletter');
-  await app.accessReady();
-  const selected: string[] = [];
-  app.context().register({ purpose: 'mailing', onSelect: (ticker: string) => selected.push(ticker) });
-  app.render();
-  app.context().openSearch();
-  app.modal().onSelect('AAPL');
-  assert.deepEqual(selected, ['AAPL']);
-  app.route('/compare');
-  app.context().openSearch();
-  assert.equal(app.modal().open, false);
-  assert.deepEqual(app.routes, ['/search']);
-});
-
 test('관리자 종목 선택은 지정된 도구와 관리자 계정에서만 열고 리서치 권한은 그대로 둔다', async () => {
   for (const [pathname, purpose] of [['/balance', 'balance'], ['/admin/ticker-map', 'ticker-map']]) {
     for (const role of ['user', 'admin'] as const) {

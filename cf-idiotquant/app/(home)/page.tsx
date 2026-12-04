@@ -9,7 +9,6 @@ export default async function HomePage() {
     const session = await auth();
     return (
         <MailingOnboarding
-            home
             signedIn={Boolean(session?.user)}
             email={session?.user?.email ?? null}
             marketIndicators={

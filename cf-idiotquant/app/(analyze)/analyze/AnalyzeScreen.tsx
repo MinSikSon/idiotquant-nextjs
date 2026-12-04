@@ -46,6 +46,8 @@ import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/feature
 import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
+import { ValuationHistory } from '@/components/valuation-history/ValuationHistory';
+import { parseStockKey } from '@/lib/utils/newsletterValuation';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
 const ANALYZE_ACTION_CLS = "whitespace-nowrap md:px-2.5 md:text-sm";
@@ -543,6 +545,7 @@ function AnalyzeContent() {
 
   // 헤더와 카드가 함께 쓰는 표시용 값 (같은 식을 두 곳에 적으면 한쪽만 고쳐진다)
   const tickerLabel = krOrUs === 'US' ? name : (stockData?.stockTicker || tickerFromUrl || '');
+  const historyStock = parseStockKey(`${krOrUs}:${tickerLabel.toUpperCase()}`);
   const usDirectory = useUsStockDirectory(krOrUs === 'US');
   const localizedDisplayName = krOrUs === 'KR' ? krStockDisplayName(tickerLabel, displayName, locale)
     : usStockDisplayName(usDirectory?.get(tickerLabel.toUpperCase()), displayName, locale);
@@ -723,13 +726,14 @@ function AnalyzeContent() {
                 )}
                 <div className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop}>
-                  {visitedTabs.includes('strategy') && (isLoaded ? (
+                  {visitedTabs.includes('strategy') && (isLoaded ? <>
                   <ValuationSection
                     data={data}
                     isUs={krOrUs === 'US'}
                     isLoggedIn={isLoggedIn}
                   />
-                  ) : financialStatus)}
+                  {historyStock && <ValuationHistory {...historyStock} />}
+                  </> : financialStatus)}
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop}>

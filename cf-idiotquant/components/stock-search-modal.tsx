@@ -32,7 +32,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
   const surface = useRef<HTMLDivElement>(null);
   const swipe = useRef<(SwipePoint & { pointerId: number }) | null>(null);
   const [resultsTarget, setResultsTarget] = useState<HTMLDivElement | null>(null);
-  const guidance = purpose === "balance" || purpose === "ticker-map" || purpose === "mailing" ? STOCK_SEARCH_GUIDANCE[purpose] : {
+  const guidance = purpose === "balance" || purpose === "ticker-map" ? STOCK_SEARCH_GUIDANCE[purpose] : {
     title: t(`${purpose}Title`),
     description: t(`${purpose}Description`),
     placeholder: t(`${purpose}Placeholder`),

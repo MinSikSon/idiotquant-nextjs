@@ -222,7 +222,7 @@ test('모바일 발굴: 스크롤을 복원해 돌아와도 고정 요약을 바
 });
 
 test('공통 모바일 헤더: 최상단에서만 맨 왼쪽에 홈 링크를 표시하고 데스크톱은 항상 표시한다', () => {
-  for (const pathname of ['/', '/compare', '/balance', '/analyze', '/screener', '/etfs', '/newsletter']) {
+  for (const pathname of ['/', '/compare', '/balance', '/analyze', '/screener', '/etfs']) {
     const app = header(0, pathname);
     for (const view of [app.render(), app.scroll(100), app.scroll(0)]) {
       assert.equal(view.fixedLogo.props.href, '/');

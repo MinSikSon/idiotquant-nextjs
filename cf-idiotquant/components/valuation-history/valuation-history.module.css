@@ -1,0 +1,104 @@
+.root {
+    --valuation-bg: var(--service-canvas);
+    --valuation-card: var(--service-panel);
+    --valuation-ink: var(--service-ink);
+    --valuation-price: #423c35;
+    --valuation-muted: var(--service-muted);
+    --valuation-line: #918473;
+    --valuation-gold: var(--service-action);
+    --valuation-hint: var(--service-accent);
+    --valuation-teal: rgb(var(--brand-ink));
+    --valuation-gold-ink: var(--service-action-ink);
+    --valuation-chart: rgb(255 252 244 / 22%);
+    --valuation-loss: #a94629;
+    container-type: inline-size;
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    color: var(--valuation-ink);
+}
+:global(html.dark) .root {
+    --valuation-price: #ebd8c1;
+    --valuation-line: #776653;
+    --valuation-chart: var(--valuation-card);
+    --valuation-loss: #f6a68a;
+}
+.root h2 { font-size: 1.05rem; font-weight: 750; }
+.note { font-size: 0.8125rem; color: var(--valuation-muted); line-height: 1.45; }
+.chartCard { padding: clamp(0.55rem, 3cqi, 1rem); border: 1px solid var(--valuation-price); border-radius: 0.7rem; background: var(--valuation-chart); min-width: 0; }
+.chartHeader { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; font-size: 0.8125rem; color: var(--valuation-muted); }
+.chartHeader time { color: var(--valuation-ink); font-size: clamp(1.1rem, 4.5cqi, 1.45rem); font-weight: 850; }
+.marker { position: relative; isolation: isolate; width: fit-content; }
+.marker::after { content: ""; position: absolute; inset: auto 6% -0.1rem 0; z-index: -1; height: 0.25rem; background: var(--valuation-gold); transform: skewX(-20deg) rotate(-1deg); border-radius: 60% 35% 45% 20%; }
+.axis { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0.85rem, 13%) max-content; font-variant-numeric: tabular-nums; }
+.axisLabels, .axisPlot, .ticks { position: relative; }
+.axisLabels > div { position: absolute; inset-inline: 0; transform: translateY(-50%); padding: 0.3rem 0.4rem; border-radius: 0.32rem; display: flex; justify-content: space-between; gap: 0.2rem; align-items: baseline; flex-wrap: wrap; line-height: 1.12; font-size: 0.875rem; }
+.axisLabels b { white-space: nowrap; }
+.axisLabels strong { font-weight: 850; }
+.modelLabel { border: 1px solid var(--valuation-line); }
+.referenceLabel { background: var(--valuation-ink); color: var(--valuation-card); }
+.gap { color: var(--valuation-teal); font-weight: 750; }
+.axisPlot svg { position: absolute; inset: 0; overflow: visible; }
+.axisPlot path { vector-effect: non-scaling-stroke; fill: none; stroke-width: 1; }
+.modelConnector { stroke: var(--valuation-teal); }
+.referenceConnector { stroke: var(--valuation-ink); stroke-dasharray: 4 3; }
+.axisLine { position: absolute; right: 0; width: 2px; background: var(--valuation-ink); }
+.dot, .diamond { display: block; position: absolute; right: 0; width: 0.52rem; height: 0.52rem; z-index: 1; }
+.dot { border-radius: 50%; background: var(--valuation-teal); transform: translate(50%, -50%); box-shadow: 0 0 0 1px var(--valuation-bg); }
+.diamond { background: var(--valuation-ink); transform: translate(50%, -50%) rotate(45deg); }
+.ticks { color: var(--valuation-muted); font-size: 0.75rem; white-space: nowrap; }
+.ticks span { position: absolute; left: 0; transform: translateY(-50%); padding-left: 0.65rem; }
+.ticks span::before { content: ""; position: absolute; left: 0; top: 50%; width: 0.35rem; border-top: 1px solid var(--valuation-ink); }
+.ticks { min-width: 4.1rem; font-weight: 620; }
+.highlight { background: var(--valuation-hint); border-radius: 0.4rem; font-weight: 730; padding: 0.7rem 0.8rem; }
+.historyComparison { display: grid; gap: 0.55rem; min-width: 0; }
+.historyAxisCard, .trendCard { padding: clamp(0.65rem, 3.3cqi, 1.25rem); }
+.trendCard { background: var(--valuation-card); }
+.historyAxisCard { display: grid; grid-template-rows: minmax(2rem, auto) minmax(11.25rem, auto); }
+.comparisonEmpty { align-content: center; }
+.periodHeading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.12rem 0.5rem; }
+.periodHeading strong { color: var(--valuation-ink); font-size: clamp(1.05rem, 4.5cqi, 1.35rem); font-weight: 850; }
+.periodHeading time { color: var(--valuation-muted); font-size: 0.8125rem; font-weight: 650; }
+.historyAxisCard .axis { grid-template-columns: minmax(0, 1fr) 13% minmax(3.6rem, 17%); }
+.historyAxisCard .axisLabels > div { padding: 0.24rem 0.4rem; font-size: clamp(0.8rem, 3.55cqi, 1.1rem); }
+.historyAxisCard .axisLabels b { color: var(--valuation-price); }
+.historyAxisCard .referenceLabel { --ref-inset: clamp(0.45rem, 4.5cqi, 2.25rem); inset-inline-end: var(--ref-inset); }
+.historyAxisCard .referenceLabel b { color: var(--valuation-card); }
+.historyAxisCard .referenceLabel::after {
+    content: ""; position: absolute; inset-inline-start: 100%; top: 50%; width: var(--ref-inset);
+    border-top: 1px dashed var(--valuation-ink); transform: translateY(-50%);
+}
+.historyAxisCard .dot, .historyAxisCard .diamond { width: 0.62rem; height: 0.62rem; }
+.historyAxisCard .ticks { min-width: 0; font-size: clamp(0.74rem, 3.3cqi, 1.05rem); }
+.controls { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.48rem; }
+.controls button { min-height: 2.75rem; padding-inline: 0.6rem; border: 1px solid transparent; border-radius: 0.4rem; font-weight: 700; }
+.controls button:hover { border-color: var(--valuation-line); }
+.controls button[aria-pressed="true"] { border-color: var(--valuation-price); background: var(--valuation-gold); color: var(--valuation-gold-ink); font-weight: 850; }
+.priceOnly, .financials > div { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; }
+.priceOnly { padding-block: 0.45rem; }
+.financials { margin-top: 0.3rem; }
+.trend { width: 100%; height: clamp(7.25rem, 30cqi, 13rem); margin-top: 0.35rem; }
+.trend:focus-visible { outline: 2px solid var(--valuation-teal); outline-offset: 2px; }
+.trendDateSelector { cursor: crosshair; }
+@media (pointer: coarse) {
+    .trendTooltip { display: none; }
+}
+.trendFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.6rem; padding-block: 0.35rem; color: var(--valuation-muted); font-size: 0.8125rem; }
+.trendFooter p { min-block-size: 1.5em; }
+.latestScan:disabled { visibility: hidden; }
+.latestScan { min-height: 2.75rem; color: var(--valuation-teal); font-weight: 750; text-decoration: underline; text-underline-offset: 0.18em; }
+.trend :global(.recharts-cartesian-axis-tick-value) { fill: var(--valuation-price); font-size: 0.85rem; font-weight: 650; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; color: var(--valuation-price); font-size: clamp(0.75rem, 3.2cqi, 1rem); font-weight: 650; }
+.legend span::before { content: ""; display: inline-block; width: 1rem; height: 3px; border-radius: 1rem; background: var(--valuation-price); vertical-align: middle; margin-right: 0.35rem; }
+.legend span + span::before { background: var(--valuation-teal); }
+.legend .lossLegend::before { height: 0.6rem; background: var(--valuation-loss); opacity: 0.55; }
+.diamond { z-index: 2; }
+.method { min-height: 2.75rem; display: list-item; align-content: center; cursor: pointer; }
+@container (max-width: 20rem) {
+    .historyAxisCard .axis { grid-template-columns: minmax(0, 1fr) 0.75rem 3.3rem; }
+    .historyAxisCard .axisLabels > div { flex-wrap: nowrap; padding-inline: 0.3rem; font-size: 0.75rem; }
+    .historyAxisCard .referenceLabel { --ref-inset: 0.3rem; }
+    .historyAxisCard .gap { display: none; }
+    .historyAxisCard .ticks { font-size: 0.6875rem; }
+    .chartHeader { font-size: 0.75rem; }
+}

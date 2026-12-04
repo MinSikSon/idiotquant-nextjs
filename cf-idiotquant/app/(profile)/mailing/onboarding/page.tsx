@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { auth } from "@/auth";
-import MailingOnboarding from "./MailingOnboarding";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "아침 종목 메일" };
-export const runtime = "edge";
-
-export default async function MailingOnboardingPage() {
-    const session = await auth();
-    return <MailingOnboarding signedIn={Boolean(session?.user)} email={session?.user?.email ?? null} />;
+// 메일 신청은 홈에서 받는다. 예전 링크로 들어와도 같은 화면으로 보낸다.
+export default function MailingOnboardingPage() {
+    redirect("/");
 }
