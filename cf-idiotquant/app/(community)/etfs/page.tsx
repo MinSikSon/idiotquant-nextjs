@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, Copy, Heart, LoaderCircle, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { ToastContainer, useToast } from "@/components/ui/toast";
 import { CONTROL_FOCUS_CLS, CONTROL_ICON_BUTTON_CLS } from "@/lib/ui-controls";
 import { balanceTickerKey, type PortfolioTradingStatus } from "@/lib/features/algorithmTrade/portfolioStocks";
 import { representativePortfolioUserId } from "@/lib/features/algorithmTrade/representativePortfolio";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { CommunityEtf, CommunityEtfHolding, getCommunityEtfs, setCommunityEtfLike } from "@/lib/features/communityEtfs/api";
 import {
@@ -18,6 +19,9 @@ import { EtfShareButton } from "./EtfShareButton";
 import { type EtfPortfolio, useEtfPortfolio, useEtfPortfolioKey } from "./useEtfPortfolio";
 
 const PAGE_SIZE = 20;
+const EMPTY_FEED: CommunityEtf[] = [];
+const FEED_ERROR = "ETF 피드를 불러오지 못했습니다.";
+const loadFeed = () => getCommunityEtfs(PAGE_SIZE, 0);
 const HOLDINGS_PER_SLIDE = 8;
 const percentFormat = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const priceFormats = {
@@ -28,12 +32,17 @@ const priceFormats = {
 export default function CommunityEtfsPage() {
     const { data: session, status } = useSession();
     const { toasts, addToast, removeToast } = useToast();
-    const [items, setItems] = useState<CommunityEtf[]>([]);
-    const [offset, setOffset] = useState(0);
-    const [loading, setLoading] = useState(true);
+    const { result: initial, retry } = useClientQuery(loadFeed);
+    const [editedItems, setItems] = useState<CommunityEtf[]>();
+    const [pagination, setPagination] = useState<{ offset: number; hasMore: boolean }>();
     const [loadingMore, setLoadingMore] = useState(false);
-    const [hasMore, setHasMore] = useState(true);
-    const [error, setError] = useState("");
+    const [actionError, setError] = useState("");
+    const firstPage = initial?.data?.success && Array.isArray(initial.data.data) ? initial.data.data : EMPTY_FEED;
+    const items = editedItems ?? firstPage;
+    const offset = pagination?.offset ?? firstPage.length;
+    const hasMore = pagination?.hasMore ?? firstPage.length === PAGE_SIZE;
+    const loading = !initial;
+    const error = actionError || (initial && (!initial.data?.success || !Array.isArray(initial.data.data)) ? initial.data?.error || FEED_ERROR : "");
     const [busyLike, setBusyLike] = useState<string | null>(null);
     const feed = useRef<HTMLElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
@@ -63,36 +72,25 @@ export default function CommunityEtfsPage() {
         });
     }
 
-    const load = useCallback(async (nextOffset = 0) => {
-        if (nextOffset === 0) setLoading(true);
-        else setLoadingMore(true);
+    async function loadMore() {
+        if (loadingMore) return;
+        setLoadingMore(true);
         setError("");
-        const result = await getCommunityEtfs(PAGE_SIZE, nextOffset);
-        if (!result.success || !Array.isArray(result.data)) {
-            setError(result.error || "ETF 피드를 불러오지 못했습니다.");
-        } else {
-            setItems(current => nextOffset === 0 ? result.data! : [...current, ...result.data!]);
-            setOffset(nextOffset + result.data.length);
-            setHasMore(result.data.length === PAGE_SIZE);
-        }
-        setLoading(false);
-        setLoadingMore(false);
-    }, []);
-
-    useEffect(() => {
-        let active = true;
-        getCommunityEtfs(PAGE_SIZE, 0).then(result => {
-            if (!active) return;
-            if (!result.success || !Array.isArray(result.data)) setError(result.error || "ETF 피드를 불러오지 못했습니다.");
-            else {
-                setItems(result.data);
-                setOffset(result.data.length);
-                setHasMore(result.data.length === PAGE_SIZE);
+        try {
+            const result = await getCommunityEtfs(PAGE_SIZE, offset);
+            if (!result.success || !Array.isArray(result.data)) {
+                setError(result.error || FEED_ERROR);
+                return;
             }
-            setLoading(false);
-        });
-        return () => { active = false; };
-    }, []);
+            const page = result.data;
+            setItems(current => [...(current ?? firstPage), ...page]);
+            setPagination({ offset: offset + page.length, hasMore: page.length === PAGE_SIZE });
+        } catch {
+            setError(FEED_ERROR);
+        } finally {
+            setLoadingMore(false);
+        }
+    }
 
     async function toggleLike(item: CommunityEtf) {
         if (status !== "authenticated") {
@@ -103,7 +101,7 @@ export default function CommunityEtfsPage() {
         setBusyLike(item.id);
         const result = await setCommunityEtfLike(item.id, !item.likedByMe);
         if (result.success && typeof result.liked === "boolean" && typeof result.likeCount === "number") {
-            setItems(current => current.map(value => value.id === item.id
+            setItems(current => (current ?? firstPage).map(value => value.id === item.id
                 ? { ...value, likedByMe: result.liked!, likeCount: result.likeCount! }
                 : value).sort((a, b) => b.likeCount - a.likeCount || b.createdAt - a.createdAt));
         } else setError(result.error || "좋아요를 저장하지 못했습니다.");
@@ -125,14 +123,14 @@ export default function CommunityEtfsPage() {
         <section ref={feed} id="etf-feed" aria-label="ETF 목록" tabIndex={0} onScroll={syncActiveCard}
             className={`relative min-h-0 min-w-0 flex-1 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain ${CONTROL_FOCUS_CLS} focus-visible:-outline-offset-2`}>
             {loading ? <p role="status" className="flex min-h-48 items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-300"><LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" />피드를 불러오는 중…</p>
-                : error && items.length === 0 ? <div className="px-4 py-10 text-center"><p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p><button type="button" onClick={() => void load()} className="mt-3 min-h-11 px-3 text-sm font-semibold text-brand-ink">다시 불러오기</button></div>
+                : error && items.length === 0 ? <div className="px-4 py-10 text-center"><p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p><button type="button" onClick={retry} className="mt-3 min-h-11 px-3 text-sm font-semibold text-brand-ink">다시 불러오기</button></div>
                 : items.length === 0 ? <div className="px-4 py-10"><h2 className="text-lg font-semibold">아직 공개된 가상 ETF가 없어요</h2><p className="mt-2 text-base text-neutral-700 dark:text-neutral-300">종목을 골라 첫 가상 ETF를 만들고, 함께 고른 이유를 공유해 보세요.</p></div>
                 : items.map((item, index) => <div key={item.id} className="min-h-full snap-start snap-always border-b border-neutral-200 dark:border-surface-dark-border">
                     <EtfEpisode item={item} busy={busyLike === item.id} onLike={() => void toggleLike(item)} onCopy={() => void copyHoldings(item)}
                         portfolio={item.market === "US" ? usPortfolio : krPortfolio}
                         portfolioMissing={portfolioKey === null} onRetryPortfolio={() => setPortfolioAttempt(value => value + 1)} />
                     {hasMore && index === items.length - 1 && <div className="flex justify-center px-4 pb-4">
-                        <button type="button" disabled={loadingMore} onClick={() => void load(offset)} className={`service-button-quiet inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold text-brand-ink disabled:opacity-50 ${CONTROL_FOCUS_CLS}`}>
+                        <button type="button" disabled={loadingMore} onClick={() => void loadMore()} className={`service-button-quiet inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold text-brand-ink disabled:opacity-50 ${CONTROL_FOCUS_CLS}`}>
                             {loadingMore ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" /> : <ArrowDown size={16} aria-hidden="true" />}
                             {loadingMore ? "불러오는 중…" : "ETF 더 불러오기"}
                         </button>
@@ -162,9 +160,7 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
     const { holdings, createdAt, market } = item;
     const isUs = market === "US";
     const createdDate = etfCreationDate(createdAt);
-    const [prices, setPrices] = useState<EtfHoldingPrices[]>();
     const [visible, setVisible] = useState(false);
-    const [attempt, setAttempt] = useState(0);
 
     const observeArticle = useCallback((article: HTMLElement | null) => {
         if (!article) return;
@@ -177,14 +173,10 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
         return () => observer.disconnect();
     }, []);
 
-    useEffect(() => {
-        if (!visible) return;
-        let active = true;
-        void loadEtfHoldingPrices({ holdings, market, createdAt }, () => active).then(result => {
-            if (active) setPrices(result);
-        });
-        return () => { active = false; };
-    }, [attempt, createdAt, holdings, market, visible]);
+    const loadPrices = useCallback((signal: AbortSignal) =>
+        loadEtfHoldingPrices({ holdings, market, createdAt }, () => !signal.aborted),
+    [createdAt, holdings, market]);
+    const { result: prices, retry: retryPrices } = useClientQuery(visible ? loadPrices : null);
 
     return <article ref={observeArticle} aria-label={`${item.name} 가상 ETF`} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
         <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
@@ -202,11 +194,8 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
             <time dateTime={createdDate} aria-label={`생성일 ${createdDate}`} className="shrink-0 text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{createdDate.replaceAll("-", ".")} 생성</time>
         </div>
         <p className="mt-2 break-words text-base leading-relaxed text-neutral-800 dark:text-neutral-200 md:text-lg">{item.idea}</p>
-        <PriceComparison item={item} prices={prices} market={market} onCopy={onCopy}
-            portfolio={portfolio} portfolioMissing={portfolioMissing} onRetryPortfolio={onRetryPortfolio} onRetry={() => {
-            setPrices(undefined);
-            setAttempt(value => value + 1);
-        }} />
+        <PriceComparison item={item} prices={prices?.data} market={market} onCopy={onCopy}
+            portfolio={portfolio} portfolioMissing={portfolioMissing} onRetryPortfolio={onRetryPortfolio} onRetry={retryPrices} />
     </article>;
 }
 

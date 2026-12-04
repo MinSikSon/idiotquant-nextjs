@@ -18,6 +18,8 @@ export function useMobileViewport() {
 }
 
 type MobilePageHeaderSlots = {
+  tickerTarget: HTMLDivElement | null;
+  setTickerTarget: (target: HTMLDivElement | null) => void;
   infoTarget: HTMLDivElement | null;
   setInfoTarget: (target: HTMLDivElement | null) => void;
   scrollTitleTarget: HTMLDivElement | null;
@@ -39,6 +41,7 @@ type MobilePageHeaderSlots = {
 const MobilePageHeaderContext = createContext<MobilePageHeaderSlots | null>(null);
 
 export function MobilePageHeaderProvider({ children }: { children: ReactNode }) {
+  const [tickerTarget, setTickerTarget] = useState<HTMLDivElement | null>(null);
   const [infoTarget, setInfoTarget] = useState<HTMLDivElement | null>(null);
   const [scrollTitleTarget, setScrollTitleTarget] = useState<HTMLDivElement | null>(null);
   const [tabsTarget, setTabsTarget] = useState<HTMLDivElement | null>(null);
@@ -48,6 +51,7 @@ export function MobilePageHeaderProvider({ children }: { children: ReactNode }) 
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
   const [toolsTarget, setToolsTarget] = useState<HTMLDivElement | null>(null);
   const value = useMemo(() => ({
+    tickerTarget, setTickerTarget,
     infoTarget, setInfoTarget,
     scrollTitleTarget, setScrollTitleTarget,
     tabsTarget, setTabsTarget,
@@ -56,7 +60,7 @@ export function MobilePageHeaderProvider({ children }: { children: ReactNode }) 
     primaryActionTarget, setPrimaryActionTarget,
     actionsTarget, setActionsTarget,
     toolsTarget, setToolsTarget,
-  }), [infoTarget, scrollTitleTarget, tabsTarget, active, titleTarget, primaryActionTarget, actionsTarget, toolsTarget]);
+  }), [tickerTarget, infoTarget, scrollTitleTarget, tabsTarget, active, titleTarget, primaryActionTarget, actionsTarget, toolsTarget]);
   return <MobilePageHeaderContext.Provider value={value}>{children}</MobilePageHeaderContext.Provider>;
 }
 

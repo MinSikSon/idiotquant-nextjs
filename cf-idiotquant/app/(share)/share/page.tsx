@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Suspense, useCallback, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, FileUp, Loader2 } from 'lucide-react';
@@ -9,6 +9,7 @@ import { liveScreenTarget } from '@/lib/share/screen';
 import SharedResultView from '@/components/share/result-views';
 import { ShareServiceBanner, ShareServiceMenu } from '@/components/share/service-navigation';
 import { shareServiceTarget } from '@/lib/share/navigation';
+import { useClientQuery } from '@/lib/utils/clientQuery';
 import { loadSnapshot } from '@/lib/share/client';
 import { decodeSnapshot, MAX_SNAPSHOT_BYTES, parseSnapshot, type ResultSnapshot } from '@/lib/share/snapshot';
 
@@ -16,57 +17,64 @@ export default function SharedResultPage() {
   return <Suspense fallback={<p className="p-6 text-sm">공유 결과를 여는 중…</p>}><SharedResult /></Suspense>;
 }
 
+function subscribeToHash(listener: () => void) {
+  window.addEventListener('hashchange', listener);
+  return () => window.removeEventListener('hashchange', listener);
+}
+const getHash = () => window.location.hash;
+const getServerHash = () => null;
+
 function SharedResult() {
   const searchParams = useSearchParams();
-  const [snapshot, setSnapshot] = useState<ResultSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const request = useRef(0);
+  const hash = useSyncExternalStore(subscribeToHash, getHash, getServerHash);
+  const id = searchParams.get('id');
+  const live = searchParams.get('view') === 'live';
+  const encoded = id || hash == null ? null : new URLSearchParams(hash.slice(1)).get('r');
+  return <SharedResultContent key={JSON.stringify([id, live, encoded])} id={id} encoded={encoded} waitingForHash={hash == null} live={live} />;
+}
 
-  useEffect(() => {
-    async function load() {
-      const current = ++request.current;
-      setLoading(true); setError(''); setSnapshot(null);
-      const id = searchParams.get('id');
-      const encoded = new URLSearchParams(window.location.hash.slice(1)).get('r');
-      try {
-        if (id || encoded) {
-          const result = id ? await loadSnapshot(id) : await decodeSnapshot(encoded!);
-          if (request.current !== current) return;
-          if (id && searchParams.get('view') === 'live') {
-            const target = liveScreenTarget(result);
-            if (target) {
-              window.location.replace(target);
-              return;
-            }
-          }
-          setSnapshot(result);
-        }
-      } catch (reason) {
-        if (request.current === current) setError(reason instanceof Error ? reason.message : '공유 결과를 열지 못했습니다.');
-      } finally { if (request.current === current) setLoading(false); }
+type FileResult = { snapshot?: ResultSnapshot; error?: string };
+
+function SharedResultContent({ id, encoded, waitingForHash, live }: {
+  id: string | null; encoded: string | null; waitingForHash: boolean; live: boolean;
+}) {
+  const [file, setFile] = useState<FileResult | null>();
+  const request = useRef(0);
+  const openLink = useCallback(async (signal: AbortSignal) => {
+    const snapshot = id ? await loadSnapshot(id, signal) : await decodeSnapshot(encoded!);
+    if (id && live && !signal.aborted && request.current === 0) {
+      const target = liveScreenTarget(snapshot);
+      if (target) {
+        window.location.replace(target);
+        return null;
+      }
     }
-    void load();
-    window.addEventListener('hashchange', load);
-    return () => { request.current++; window.removeEventListener('hashchange', load); };
-  }, [searchParams]);
+    return snapshot;
+  }, [id, encoded, live]);
+  const hasLink = Boolean(id || encoded);
+  const { result: link } = useClientQuery(file === undefined && hasLink ? openLink : null);
+  const snapshot = file === undefined ? link?.data : file?.snapshot;
+  const loading = file === undefined ? (hasLink ? !link || link.data === null : waitingForHash) : !file;
+  const error = file === undefined
+    ? (link?.error instanceof Error ? link.error.message : link?.error ? '공유 결과를 열지 못했습니다.' : '')
+    : file?.error;
 
   async function openFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const selected = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
+    if (!selected) return;
     const current = ++request.current;
-    setLoading(true); setError(''); setSnapshot(null);
+    setFile(null);
+    if (selected.size > MAX_SNAPSHOT_BYTES) {
+      setFile({ error: '파일이 2MB를 넘습니다. 2MB 이하의 결과 파일을 선택하세요.' });
+      return;
+    }
     try {
-      if (file.size > MAX_SNAPSHOT_BYTES) {
-        setError('파일이 2MB를 넘습니다. 2MB 이하의 결과 파일을 선택하세요.');
-        return;
-      }
-      const result = parseSnapshot(await file.text());
-      if (request.current === current) setSnapshot(result);
+      const snapshot = parseSnapshot(await selected.text());
+      if (request.current === current) setFile({ snapshot });
     } catch {
-      if (request.current === current) setError('결과 파일을 읽지 못했습니다. IdiotQuant에서 저장한 JSON 파일을 선택하세요.');
-    } finally { if (request.current === current) setLoading(false); }
+      if (request.current === current) setFile({ error: '결과 파일을 읽지 못했습니다. IdiotQuant에서 저장한 JSON 파일을 선택하세요.' });
+    }
   }
 
   const source = snapshot ? shareServiceTarget(snapshot) : null;
@@ -75,7 +83,7 @@ function SharedResult() {
   return <div className="landing-style-page min-h-screen bg-surface-canvas text-neutral-900 dark:bg-surface-dark-canvas dark:text-neutral-100">
     <PageHeader title={pageTitle}
       meta={snapshot ? <><span className="rounded border border-neutral-200 px-1.5 py-0.5 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">공유된 결과</span><span>{new Date(snapshot.createdAt).toLocaleString('ko-KR')}</span>{snapshot.summary.map((item, index) => <span key={index}>· {item.label} {item.value}</span>)}</> : undefined}
-      share={snapshot && !searchParams.get('id') ? { getSnapshot: () => snapshot } : undefined}
+      share={snapshot && !id ? { getSnapshot: () => snapshot } : undefined}
       actions={snapshot ? <Link href={source!.href} prefetch={false} className={PAGE_ACTION_CLS}>{source!.label}<ArrowUpRight size={15} aria-hidden="true" /></Link> : undefined} />
     <main className={`${PAGE_WIDTH.data} py-6 sm:py-8`}>
       {loading && <p role="status" className="flex items-center gap-2 text-sm text-neutral-500"><Loader2 size={16} className="animate-spin" /> 공유 결과를 여는 중…</p>}

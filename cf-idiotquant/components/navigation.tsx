@@ -528,7 +528,7 @@ export function NavbarWithSimpleLinks() {
           <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "navigation-brand md:min-h-7", brandHidden ? "hidden md:inline-flex" : "inline-flex")}>
             {logoText}
           </Link>
-          {pathname === "/" && <div data-navigation-ticker className="min-w-0 flex-1" />}
+          {pathname === "/" && <div ref={pageHeader?.setTickerTarget} data-navigation-ticker className="min-w-0 flex-1" />}
           <div ref={!mobile ? pageHeader?.setTitleTarget : undefined} data-navigation-desktop-context className={cn("hidden min-w-0 flex-1 md:block lg:flex-[0_1_16rem]", !pageHeader?.active && "md:hidden")} />
           {!pageHeader?.active && !inScreener && pathname !== "/" && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{inEtfFeed ? null : mobilePageTitle}</span>}
           <div className={cn("min-w-0 flex-1 md:hidden", pathname === "/" && "hidden")}>

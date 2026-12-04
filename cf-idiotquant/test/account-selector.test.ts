@@ -12,26 +12,45 @@ function elements(node: any, type: string): Element[] {
     return [...(node.type === type ? [node] : []), ...elements(node.children, type)];
 }
 function setup() {
-    let state: any = null;
     let savedKey: string | null = null;
     let saveFailed = false;
     const effects: (() => (() => void) | undefined)[] = [];
     const requests: { country: string; resolve: (accounts: any[]) => void }[] = [];
     const output = { exports: {} as any };
-    const script = ts.transpileModule(readFileSync(new URL('../components/balance/shared.tsx', import.meta.url), 'utf8'), {
+    const compile = (file: string) => ts.transpileModule(readFileSync(new URL(file, import.meta.url), 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React },
     }).outputText;
-    runInNewContext(script, {
+    let queryState: any;
+    let callback: any;
+    let callbackKey: string;
+    let previousSubscription: any;
+    const react = {
+        useState: (initial: any) => typeof initial === 'function'
+            ? [queryState ??= initial(), (value: any) => { queryState = value; }]
+            : [saveFailed, (value: boolean) => { saveFailed = value; }],
+        useRef: (current: unknown) => ({ current }),
+        useCallback: (fn: unknown, [key]: [string]) => {
+            if (callbackKey !== key) { callbackKey = key; callback = fn; }
+            return callback;
+        },
+        useSyncExternalStore: (subscribe: (listener: () => void) => () => void, getSnapshot: () => unknown) => {
+            if (subscribe !== previousSubscription) {
+                previousSubscription = subscribe;
+                effects.push(() => subscribe(() => {}));
+            }
+            return getSnapshot();
+        },
+    };
+    const query = { exports: {} };
+    runInNewContext(compile('../lib/utils/clientQuery.ts'), {
+        exports: query.exports, AbortController, queueMicrotask, require: () => react,
+    });
+    runInNewContext(compile('../components/balance/shared.tsx'), {
         exports: output.exports, module: output,
         React: { createElement: (type: string, props: any, ...children: any[]) => ({ type, props, children }) },
         require(name: string) {
-            if (name === 'react') return {
-                useState: (initial: unknown) => initial === false
-                    ? [saveFailed, (value: boolean) => { saveFailed = value; }]
-                    : [state, (value: any) => { state = value; }],
-                useEffect: (fn: any) => effects.push(fn),
-                useRef: (current: unknown) => ({ current }),
-            };
+            if (name === 'react') return react;
+            if (name.endsWith('/clientQuery')) return query.exports;
             if (name.endsWith('/tradingAccountAPI')) return { listTradingAccounts: (country: string) => new Promise(resolve => requests.push({ country, resolve })) };
             if (name.endsWith('/representativePortfolio')) return {
                 defaultPortfolioKey,
@@ -54,13 +73,16 @@ function setup() {
     return { render: (overrides = {}) => output.exports.AccountSelector({ ...props, ...overrides }), effects, requests };
 }
 
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
 test('선택 목록은 자동매매 상태와 무관하게 해당 시장의 등록 계정을 표시하며 회원 이름을 연결한다', async () => {
     const h = setup();
     assert.equal(elements(h.render(), 'select')[0].props.disabled, true);
     h.effects.shift()!();
+    await flush();
     assert.equal(h.requests[0].country, 'US');
     h.requests[0].resolve([{ user_id: 'active', is_active: true }, { user_id: 'inactive', is_active: false }, { user_id: 'new', is_active: true }]);
-    await Promise.resolve();
+    await flush();
     const tree = h.render();
     const options = elements(tree, 'option');
     assert.deepEqual(options.map(option => option.props.value), ['active', 'inactive', 'new']);
@@ -77,12 +99,13 @@ test('모바일 조회 계좌 패널은 끝자리가 같은 계좌를 표시명�
     const props = { mobile: true, setBalanceKey: (id: string) => { selected = id; } };
     assert.equal(elements(h.render(props), 'button')[0].props.disabled, true);
     h.effects.shift()!();
+    await flush();
     h.requests[0].resolve([
         { user_id: 'active', account_number: '12344028' },
         { user_id: 'inactive', account_number: '56784028' },
         { user_id: 'new' },
     ]);
-    await Promise.resolve();
+    await flush();
     const tree = h.render(props);
     assert.equal(elements(tree, 'select').length, 0);
     const dialog = elements(tree, 'dialog')[0];
@@ -96,6 +119,21 @@ test('모바일 조회 계좌 패널은 끝자리가 같은 계좌를 표시명�
     assert.equal(selected, 'active');
 });
 
+test('같은 시장 구독이 즉시 복원되면 진행 중인 계좌 조회를 공유한다', async () => {
+    const h = setup();
+    h.render();
+    const subscribe = h.effects.shift()!;
+    const unsubscribe = subscribe()!;
+    unsubscribe();
+    const detach = subscribe()!;
+    await flush();
+    assert.equal(h.requests.length, 1);
+    h.requests[0].resolve([{ user_id: 'active' }]);
+    await flush();
+    assert.deepEqual(elements(h.render(), 'option').map(option => option.props.value), ['', 'active']);
+    detach();
+});
+
 test('시장 변경 시 이전 목록과 늦게 도착한 응답을 표시하지 않는다', async () => {
     const h = setup();
     h.render();
@@ -104,10 +142,11 @@ test('시장 변경 시 이전 목록과 늦게 도착한 응답을 표시하지
     const pending = h.render({ country: 'KR' });
     assert.equal(elements(pending, 'select')[0].props.disabled, true);
     h.effects.shift()!();
+    await flush();
     h.requests[1].resolve([{ user_id: 'kr', is_active: true }]);
-    await Promise.resolve();
+    await flush();
     h.requests[0].resolve([{ user_id: 'us', is_active: true }]);
-    await Promise.resolve();
+    await flush();
     assert.deepEqual(elements(h.render({ country: 'KR' }), 'option').map(option => option.props.value), ['', 'kr']);
 });
 
@@ -115,8 +154,9 @@ test('등록 계정이 없으면 빈 상태를 표시하고 선택을 비활성�
     const h = setup();
     h.render();
     h.effects.shift()!();
+    await flush();
     h.requests[0].resolve([]);
-    await Promise.resolve();
+    await flush();
     const tree = h.render();
     assert.equal(elements(tree, 'select')[0].props.disabled, true);
     assert.equal(elements(tree, 'option')[0].children[0], '등록된 계좌가 없습니다');
@@ -128,10 +168,11 @@ test('국내 자동매매가 꺼진 syc 계정도 잔고 조회 대상으로 선
     const props = { country: 'KR', balanceKey: 'syc73803842', setBalanceKey: (key: string) => { selected = key; } };
     h.render(props);
     h.effects.shift()!();
+    await flush();
     assert.equal(h.requests[0].country, 'KR');
     const accounts = [{ user_id: 'syc73803842', is_active: false }];
     h.requests[0].resolve(accounts);
-    await Promise.resolve();
+    await flush();
     const tree = h.render(props);
     const select = elements(tree, 'select')[0];
     assert.equal(select.props.disabled, false);
@@ -142,10 +183,11 @@ test('국내 자동매매가 꺼진 syc 계정도 잔고 조회 대상으로 선
     assert.equal(accounts[0].is_active, false);
 });
 
-test('마스터가 아니면 목록을 조회하거나 표시하지 않는다', () => {
+test('마스터가 아니면 목록을 조회하거나 표시하지 않는다', async () => {
     const h = setup();
     assert.equal(h.render({ isMaster: false }), null);
     h.effects.shift()!();
+    await flush();
     assert.equal(h.requests.length, 0);
 });
 
@@ -161,8 +203,9 @@ test('대표 포트폴리오는 손가을이 기본이며 조회 계좌를 바�
     };
     h.render(props);
     h.effects.shift()!();
+    await flush();
     h.requests[0].resolve([{ user_id: 'default' }, { user_id: 'other' }]);
-    await Promise.resolve();
+    await flush();
 
     const representativeButton = () => {
         const child = h.render(props).children.find((node: any) => typeof node?.type === 'function');

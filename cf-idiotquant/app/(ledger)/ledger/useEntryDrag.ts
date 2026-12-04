@@ -51,10 +51,10 @@ export function useEntryDrag({ days, onDrop }: Options) {
     /** 끌고 나서 올라오는 click 을 삼킨다 — 안 그러면 놓자마자 수정 시트가 열린다. */
     const draggedRef = useRef(false);
 
-    const clearPress = () => {
+    const clearPress = useCallback(() => {
         if (pressRef.current) cancelAnimationFrame(pressRef.current.raf);
         pressRef.current = null;
-    };
+    }, []);
 
     const stop = useCallback(() => {
         clearPress();
@@ -62,7 +62,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
         targetRef.current = null;
         setDragId(null);
         setDropTarget(null);
-    }, []);
+    }, [clearPress]);
 
     /** 손가락 아래에 무엇이 있는지 — 스크롤 중에도 맞으려면 매번 물어봐야 한다. */
     const hitTest = (x: number, y: number): DropTarget | null => {
@@ -86,7 +86,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
 
     /* 끄는 동안의 손짓은 전부 window 에서 듣는다 — 손가락이 줄 밖으로 나가도 놓친이 없다. */
     useEffect(() => {
-        if (dragId === null) return;
+        if (dragId === null) return clearPress;
 
         // 이 시점엔 스크롤이 시작되지 않았다(움직였으면 들리지도 않았다).
         // touch-action 은 손짓이 시작된 뒤에 바꿔봐야 늦어서, 여기서 직접 막는다.
@@ -141,10 +141,9 @@ export function useEntryDrag({ days, onDrop }: Options) {
             window.removeEventListener("pointercancel", stop);
             window.removeEventListener("keydown", onKey);
             cancelAnimationFrame(frame);
+            clearPress();
         };
-    }, [dragId, stop]);
-
-    useEffect(() => () => clearPress(), []);
+    }, [dragId, stop, clearPress]);
 
     /** 줄에 그대로 펼쳐 넣는 속성들. data-* 는 손가락 아래를 찾는 데 쓴다. */
     const rowProps = (id: number, date: string) => ({

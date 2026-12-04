@@ -2,7 +2,8 @@
 
 import { PageSearch } from "@/components/page-search";
 import { DetailHelp } from "@/components/balance/detailHelp";
-import React, { useEffect, useState, useMemo } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import {
     Globe,
     Wallet, Percent, Layers, Banknote, BadgeDollarSign, Landmark, Building2,
@@ -625,38 +626,32 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
         : rawPrice;
 
     const [buyOrSell, setBuyOrSell] = useState<"buy" | "sell">(initialMode);
-    const [price, setPrice] = useState(initialPrice > 0 ? String(initialPrice) : "");
+    const [priceDraft, setPrice] = useState<string>();
+    const [startingQuote, setStartingQuote] = useState({ ticker: pdno, isUs, price: initialPrice });
+    if (startingQuote.ticker !== pdno || startingQuote.isUs !== isUs) {
+        setStartingQuote({ ticker: pdno, isUs, price: initialPrice });
+        setPrice(undefined);
+    }
     const [qty, setQty] = useState(initialQty);
     const heldQty = getFieldValue(stock, "qty");
     const [priceError, setPriceError] = useState("");
     const [qtyError, setQtyError] = useState("");
-    const [isFetchingPrice, setIsFetchingPrice] = useState(false);
-
     // 이 주문창에서 시작한 조회의 결과만 가격에 반영한다.
-    const needsPrice = initialPrice === 0;
-    useEffect(() => {
-        if (!needsPrice || !pdno) return;
-        let active = true;
-        setIsFetchingPrice(true);
+    const loadQuote = useCallback(async () => {
         const input = { PDNO: pdno };
-        const request = isUs
-            ? dispatch(reqGetQuotationsPriceDetail(input)).unwrap().then(result => {
-                const last = Number(result?.output?.last);
-                return result?.rt_cd === "0" && last > 0 ? last.toFixed(2) : null;
-            })
-            : dispatch(reqGetInquirePrice(input)).unwrap().then(result => {
-                const last = Number(result?.output?.stck_prpr);
-                return last > 0 ? String(last) : null;
-            });
-        void request.then(value => {
-            if (active && value !== null) setPrice(value);
-        }, () => {}).finally(() => {
-            if (active) setIsFetchingPrice(false);
-        });
-        return () => { active = false; };
-    // A quote arriving for the same order must not start a second request.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (isUs) {
+            const result = await dispatch(reqGetQuotationsPriceDetail(input)).unwrap();
+            const last = Number(result?.output?.last);
+            return result?.rt_cd === "0" && last > 0 ? last.toFixed(2) : null;
+        }
+        const result = await dispatch(reqGetInquirePrice(input)).unwrap();
+        const last = Number(result?.output?.stck_prpr);
+        return last > 0 ? String(last) : null;
     }, [pdno, isUs, dispatch]);
+    const needsPrice = startingQuote.price === 0 && Boolean(pdno);
+    const { result: quote } = useClientQuery(needsPrice ? loadQuote : null);
+    const isFetchingPrice = needsPrice && !quote;
+    const price = priceDraft ?? quote?.data ?? (startingQuote.price > 0 ? String(startingQuote.price) : "");
 
     const handleSubmitOrder = () => {
         if (!reqPostOrderCash) {

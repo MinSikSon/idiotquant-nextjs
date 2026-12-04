@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Trash2, Undo2 } from "lucide-react";
 
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
     reqGetCalculatorRuns, reqAddCalculatorRun, reqDeleteCalculatorRun,
@@ -68,9 +69,8 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
     const [label, setLabel] = useState("");
     const [open, setOpen] = useState(false);
 
-    useEffect(() => {
-        if (status === "authenticated") dispatch(reqGetCalculatorRuns());
-    }, [dispatch, status]);
+    const loadRuns = useCallback(() => dispatch(reqGetCalculatorRuns()).unwrap(), [dispatch]);
+    const { result: history } = useClientQuery(status === "authenticated" ? loadRuns : null);
 
     async function handleSave() {
         const { inputs, finalValue, finalRate, totalInvestment } = snapshot();
@@ -143,11 +143,12 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
                 <p role="alert" className="mt-2 text-[11px] font-bold text-rose-600 dark:text-rose-400">{error}</p>
             )}
 
-            {runs.length === 0 ? (
+            {runs.length === 0 ? (history && (
+
                 <p className="mt-3 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
                     아직 저장한 계산이 없습니다.
                 </p>
-            ) : (
+            )) : (
                 <>
                     {/* 목록이 길어지면 이 칸이 화면을 다 먹는다 — 처음엔 세 줄만 편다. */}
                     <ul className="mt-3">

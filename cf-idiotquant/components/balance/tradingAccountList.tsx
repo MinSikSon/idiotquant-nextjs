@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { Users, Power, RefreshCw, ChevronRight, Plus } from "lucide-react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { cn } from "@/lib/utils";
-import { listTradingAccounts, TradingAccountSummary } from "@/lib/features/algorithmTrade/tradingAccountAPI";
+import { listTradingAccounts } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 
 const won = (n: number) => new Intl.NumberFormat("ko-KR").format(Math.trunc(n || 0));
 
@@ -17,16 +18,10 @@ export default function TradingAccountList({ country, balanceKey, onSelect, refr
   compactDesktop?: boolean;
   registrationKey?: string;
 }) {
-  const [accounts, setAccounts] = useState<TradingAccountSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setAccounts(await listTradingAccounts(country));
-    setLoading(false);
-  }, [country]);
-
-  useEffect(() => { load(); }, [load, refreshToken]);
+  const load = useCallback(() => listTradingAccounts(country), [country]);
+  const { result, retry } = useClientQuery(load, refreshToken);
+  const accounts = result?.data ?? [];
+  const loading = !result;
 
   return (
     <div data-account-list className="mb-2 md:mb-3 rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas p-2.5 md:p-4">
@@ -36,7 +31,7 @@ export default function TradingAccountList({ country, balanceKey, onSelect, refr
           등록된 자동매매 계정
           <span className="text-neutral-400">({accounts.length})</span>
         </span>
-        <button onClick={load} disabled={loading}
+        <button onClick={retry} disabled={loading}
           className="flex items-center gap-1 text-xs font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 disabled:opacity-50">
           <RefreshCw className={cn("w-3 h-3", loading && "animate-spin")} /> 새로고침
         </button>

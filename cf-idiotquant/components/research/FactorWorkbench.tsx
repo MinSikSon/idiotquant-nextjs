@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { FACTORS, DEFAULT_RULES, rankFactors, parseResearchCsv, backtestFactors, scanResearchRows, type FactorRule, type ResearchRow } from '@/lib/research/strategy';
 import { getScanDailyList } from '@/lib/features/algorithmTrade/algorithmTradeAPI';
@@ -41,7 +41,7 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
     items: Record<string, any>[]; scanDate: string | null; country: 'KR' | 'US'; isAdmin: boolean; availableDates: string[];
     appearance?: { panel: string; action: string; primary: string; input: string };
 }) {
-    const loadVersion = useRef(0);
+    const snapshotScope = useMemo(() => ({ country, version: 0 }), [country]);
     const storedRules = useSyncExternalStore(subscribeToStoredRules, getStoredRules, getServerRules);
     const defaultRules = useMemo(() => parseFactorRules(storedRules), [storedRules]);
     const [editedRules, setRules] = useState<FactorRule[] | null>(null);
@@ -59,6 +59,19 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
         rebalance: number;
         costBps: number;
     } | null>(null);
+    const [historyCountry, setHistoryCountry] = useState(country);
+    const bindWorkbench = useCallback((node: HTMLDetailsElement | null) => {
+        if (!node) return;
+        return () => { snapshotScope.version++; };
+    }, [snapshotScope]);
+    if (historyCountry !== country) {
+        setHistoryCountry(country);
+        setHistory([]);
+        setSource('');
+        setCalculation(null);
+        setError('');
+        setBusy(false);
+    }
     if (calculation && (
         calculation.rules !== rules || calculation.history !== history ||
         !Object.is(calculation.topN, topN) || !Object.is(calculation.rebalance, rebalance) ||
@@ -67,7 +80,6 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
         setCalculation(null);
     }
     const result = calculation?.result;
-    useEffect(() => { loadVersion.current++; setHistory([]); setSource(''); setCalculation(null); setError(''); setBusy(false); }, [country]);
     const ranking = useMemo(() => {
         try { return { rows: scanDate ? rankFactors(scanResearchRows(items, isoDate(scanDate)), rules) : [], error: '' }; }
         catch (e) { return { rows: [], error: e instanceof Error ? e.message : '조건을 확인해 주세요.' }; }
@@ -75,21 +87,21 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
     const change = (key: string, patch: Partial<FactorRule>) => setRules(current => (current ?? defaultRules).map(rule => rule.key === key ? { ...rule, ...patch } : rule));
     async function readFile(file?: File) {
         if (!file) return;
-        const version = ++loadVersion.current;
+        const version = ++snapshotScope.version;
         setError(''); setBusy(true);
         try {
             if (file.size > 10 * 1024 * 1024) throw new Error('CSV 파일은 10MB 이하로 선택해 주세요.');
             const text = await file.text();
-            if (version !== loadVersion.current) return;
+            if (version !== snapshotScope.version) return;
             const rows = parseResearchCsv(text);
             if (new Set(rows.map(row => row.date)).size < 3) throw new Error('서로 다른 날짜가 3개 이상 필요합니다.');
             setHistory(rows); setSource(`${file.name} · ${rows.length.toLocaleString()}행`);
-        } catch (e) { if (version !== loadVersion.current) return; setHistory([]); setSource(''); setError(e instanceof Error ? e.message : 'CSV를 읽지 못했습니다.'); }
-        finally { if (version === loadVersion.current) setBusy(false); }
+        } catch (e) { if (version !== snapshotScope.version) return; setHistory([]); setSource(''); setError(e instanceof Error ? e.message : 'CSV를 읽지 못했습니다.'); }
+        finally { if (version === snapshotScope.version) setBusy(false); }
     }
     async function loadSnapshots() {
         if (!isAdmin || busy) return;
-        const version = ++loadVersion.current;
+        const version = ++snapshotScope.version;
         setError(''); setBusy(true); setHistory([]); setSource('');
         try {
             const dates = availableDates.filter(date => isoDate(date) >= start && isoDate(date) <= end).sort();
@@ -97,8 +109,8 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
             if (dates.length > 120) throw new Error('한 번에 최대 120개 스냅샷을 조회할 수 있습니다.');
             const rows: ResearchRow[] = [];
             for (const date of dates) {
-                const response = await getScanDailyList(date, 'all', 2500, country);
-                if (version !== loadVersion.current) return;
+                const response = await getScanDailyList(date, 'all', 2500, snapshotScope.country);
+                if (version !== snapshotScope.version) return;
                 if (response?.success === false || !Array.isArray(response?.data) || !response.data.length) throw new Error(`${isoDate(date)} 스냅샷을 읽지 못했습니다.`);
                 if (String(response.meta?.scanDate ?? '').replaceAll('-', '') !== date || response.data.some((row: any) => String(row.scan_date).replaceAll('-', '') !== date)) throw new Error(`${isoDate(date)}의 확정 스냅샷이 아닙니다. 최신 데이터로 대체하지 않습니다.`);
                 if (Number(response.meta?.matched ?? 0) > response.data.length) throw new Error(`${isoDate(date)} 목록이 일부만 반환되었습니다. 전체 CSV를 이용해 주세요.`);
@@ -106,8 +118,8 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
                 setNotice(`스냅샷 ${rows.length.toLocaleString()}행 조회 중`);
             }
             setHistory(rows); setSource(`${country} 일간 스캔 · ${dates.length}개 날짜 · ${rows.length.toLocaleString()}행`); setNotice('');
-        } catch (e) { if (version !== loadVersion.current) return; setError(e instanceof Error ? e.message : '스냅샷 조회에 실패했습니다.'); setNotice(''); }
-        finally { if (version === loadVersion.current) setBusy(false); }
+        } catch (e) { if (version !== snapshotScope.version) return; setError(e instanceof Error ? e.message : '스냅샷 조회에 실패했습니다.'); setNotice(''); }
+        finally { if (version === snapshotScope.version) setBusy(false); }
     }
     function run() {
         setError(''); setCalculation(null);
@@ -118,7 +130,7 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
     }
     const historyDates = [...new Set(history.map(row => row.date))].sort();
     return (
-        <details className={`service-container ${appearance?.panel ?? ""} mb-6 px-4 py-4 sm:px-6`}>
+        <details ref={bindWorkbench} className={`service-container ${appearance?.panel ?? ""} mb-6 px-4 py-4 sm:px-6`}>
             <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">팩터 실험실 · 나만의 조합과 과거 검증</summary>
             <div className="mt-5 space-y-6">
                 <p className="text-sm leading-6 text-neutral-500">팩터별 범위와 가중치를 직접 정해 조합하세요. 아래 순위는 현재 발굴 화면에 불러온 {items.length.toLocaleString()}개 종목 안에서 계산합니다. 선택한 지표가 없는 종목은 제외합니다.</p>
@@ -153,7 +165,7 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
                         <label className="text-sm">과거 데이터 CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e => { void readFile(e.target.files?.[0]); e.target.value = ''; }} className="mt-2 block max-w-full text-sm" /></label>
                         <button type="button" className={appearance?.action ?? buttonClass} onClick={() => download('factor-history-template.csv', 'date,available_date,ticker,name,close,pbr,per,roe,ncav_ratio,momentum20,momentum60\n')}>CSV 양식 내려받기</button>
                     </div>
-                    <details className="mt-4 text-xs leading-6 text-neutral-500"><summary className="cursor-pointer">CSV 작성 기준</summary><p className="mt-2">date·available_date는 YYYY-MM-DD 형식입니다. date는 가격 기준일, available_date는 그 행의 지표를 알 수 있었던 날짜입니다. 미래에 공개된 지표는 종목 선정에서 제외합니다. close는 0 이상의 가격이며 상장폐지의 확정 정산값이 0이면 0으로 입력합니다. 가격이 누락된 보유 종목이 있으면 계산을 중단합니다. 서로 다른 시장·통화는 한 파일에 섞지 마세요. 각 날짜의 투자 가능 종목과 보유 종목 가격을 모두 포함하고, 배당·분할 반영 여부를 일관되게 맞추세요. 모멘텀 열을 비우면 종목별 과거 종가 관측값으로 20·60기간 변화율(%)을 계산합니다. 직접 넣는 값도 해당 날짜까지의 데이터만 사용해야 합니다. 거래일이 누락되거나 주간 자료이면 기간은 일수가 아닌 관측 개수입니다.</p></details>
+                    <details ref={bindWorkbench} className="mt-4 text-xs leading-6 text-neutral-500"><summary className="cursor-pointer">CSV 작성 기준</summary><p className="mt-2">date·available_date는 YYYY-MM-DD 형식입니다. date는 가격 기준일, available_date는 그 행의 지표를 알 수 있었던 날짜입니다. 미래에 공개된 지표는 종목 선정에서 제외합니다. close는 0 이상의 가격이며 상장폐지의 확정 정산값이 0이면 0으로 입력합니다. 가격이 누락된 보유 종목이 있으면 계산을 중단합니다. 서로 다른 시장·통화는 한 파일에 섞지 마세요. 각 날짜의 투자 가능 종목과 보유 종목 가격을 모두 포함하고, 배당·분할 반영 여부를 일관되게 맞추세요. 모멘텀 열을 비우면 종목별 과거 종가 관측값으로 20·60기간 변화율(%)을 계산합니다. 직접 넣는 값도 해당 날짜까지의 데이터만 사용해야 합니다. 거래일이 누락되거나 주간 자료이면 기간은 일수가 아닌 관측 개수입니다.</p></details>
                     {isAdmin && <div className="mt-4 flex flex-wrap items-end gap-3">
                         <label className="text-xs text-neutral-500">스캔 시작일<input type="date" value={start} onChange={e => setStart(e.target.value)} className={`mt-1 ${inputClass} ${appearance?.input ?? ""}`} /></label>
                         <label className="text-xs text-neutral-500">스캔 종료일<input type="date" value={end} onChange={e => setEnd(e.target.value)} className={`mt-1 ${inputClass} ${appearance?.input ?? ""}`} /></label>

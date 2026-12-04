@@ -683,7 +683,6 @@ export default function Rogue() {
         holds.current[w] = null;
     }, []);
     const stopAllHolds = useCallback(() => holds.current.forEach((_, w) => stopHold(w)), [stopHold]);
-    useEffect(() => stopAllHolds, [stopAllHolds]);
     // 새 판을 고르는 동안에도 물리 키는 눌린 채일 수 있다. 그 키는 한 번 뗄 때까지 새 판에 안 보낸다.
     const heldDirections = useRef(new Set<string>());
     const ignoredDirections = useRef(new Set<string>());
@@ -712,7 +711,10 @@ export default function Rogue() {
     } | null>(null);
 
     // 첫 그림은 서버에서 못 그린다 — 새 판이 난수로 만들어지므로 서버와 값이 어긋난다.
-    useEffect(() => {
+    const runLoaded = useRef(false);
+    const loadRun = useCallback((loadingScreen: HTMLDivElement | null) => {
+        if (!loadingScreen || runLoaded.current) return;
+        runLoaded.current = true;
         const kept = loadBestiary();
         const knownSpecials = loadSpecials();
         const keptCodex = loadItemCodex();
@@ -744,6 +746,11 @@ export default function Rogue() {
 
     useEffect(() => {
         if (!state) return;
+        persistRun(state);
+        updateCombatFeedback(state);
+    }, [state]);
+
+    function persistRun(state: GameState) {
         // 도감은 **판과 따로** 적는다 — 죽어서 판이 지워져도 남아야 한다.
         saveBestiary(state.bestiary);
         saveSpecials(state.specials);
@@ -787,7 +794,7 @@ export default function Rogue() {
             setTombs(bury(state));
             clear();
         }
-    }, [state]);
+    }
 
     // 원작은 한 글자를 한 칸씩 옮기고, 지난 칸을 바로 원래 바닥으로 되돌렸다. 엔진이
     // 남긴 궤적을 화면에서만 재생한다 — 시간이나 피해는 여기서 계산하지 않는다.
@@ -838,8 +845,7 @@ export default function Rogue() {
     }, [state?.projectile?.id]);
 
     // ── 전투 피드백 & 특수 효과 추적 (P6 - 절제된 칸 내 색상 점멸) ──────────────────────────
-    useEffect(() => {
-        if (!state) return;
+    function updateCombatFeedback(state: GameState) {
         const prev = lastStateRef.current;
         const curr = {
             heroes: state.heroes.map((h) => ({ hp: h.hp, gold: h.gold, exp: h.exp, level: h.level })),
@@ -943,7 +949,7 @@ export default function Rogue() {
         if (triggerShake) {
             setShake(true);
         }
-    }, [state]);
+    }
 
     /**
      * 이 화면이 **조종하는** 영웅(`heroes` 의 칸 번호).
@@ -1032,7 +1038,11 @@ export default function Rogue() {
     const rematchPicked = useRef<number | null>(null);
     const stateRef = useRef(state);
     stateRef.current = state;
-    useEffect(() => () => { netAttempt.current++; if (net.current) destroyPeer(net.current.peer); }, []);
+    useEffect(() => () => {
+        stopAllHolds();
+        netAttempt.current++;
+        if (net.current) destroyPeer(net.current.peer);
+    }, [stopAllHolds]);
 
     /** 방장이 지금 판의 누가 몇 번인지를 손님 명부에 다시 맞춘다 — 붙고 떠날 때마다 부른다. */
     const syncGuests = useCallback((s: GameState) => {
@@ -2102,7 +2112,7 @@ export default function Rogue() {
 
     if (!state) {
         return (
-            <div className="grid h-full w-full place-items-center bg-[var(--rg-bg)]">
+            <div ref={loadRun} className="grid h-full w-full place-items-center bg-[var(--rg-bg)]">
                 <span className="font-[family-name:var(--font-plex-mono)] text-[12px] tracking-[0.14em] text-[var(--rg-ghost)]">
                     던전을 파는 중…
                 </span>
