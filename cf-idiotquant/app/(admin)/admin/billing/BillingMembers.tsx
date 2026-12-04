@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 
 export const billingStatusLabels = { none: "미구매", pending: "결제 대기", active: "활성", expired: "만료", canceled: "취소" };
@@ -43,6 +44,26 @@ export function MemberProviders({ providers }: { providers: string[] }) {
     );
 }
 
+async function loadAccounts() {
+    const result = await apiRequest("/admin/users");
+    if (result.success) return new Map((result.users as AccountInfo[]).map(user => [user.id, user]));
+}
+
+// 회원 목록에는 결제일이 없다. 이용권의 계정별 첫 결제일을 모은다.
+async function loadFirstSubscriptions(signal: AbortSignal) {
+    const first = new Map<string, string>();
+    for (let offset: number | null = 0; offset !== null && !signal.aborted;) {
+        const result = await apiRequest("/billing/admin/subscriptions", { method: "POST", body: { offset, accountId: null, requestStatus: null } });
+        if (!result.success) return;
+        for (const row of result.data.subscriptions as { accountId: string; paidAt: string }[]) {
+            const seen = first.get(row.accountId);
+            if (!seen || row.paidAt < seen) first.set(row.accountId, row.paidAt);
+        }
+        offset = result.data.nextOffset;
+    }
+    return first;
+}
+
 export default function BillingMembers({ onSelect, revision }: {
     onSelect: (id: string, member?: BillingMember) => void;
     revision: number;
@@ -53,51 +74,20 @@ export default function BillingMembers({ onSelect, revision }: {
     const [status, setStatus] = useState("");
     const [cursors, setCursors] = useState([""]);
     const [refresh, setRefresh] = useState(0);
-    const [response, setResponse] = useState<{ key: string; page: MemberPage | null; error: string }>();
     const after = cursors[cursors.length - 1];
-    const [accounts, setAccounts] = useState<Map<string, AccountInfo>>(new Map());
-    const [subscribedAt, setSubscribedAt] = useState<Map<string, string>>(new Map());
+    const { result: accountResult } = useClientQuery(loadAccounts);
+    const accounts = accountResult?.data;
+    const { result: subscriptionResult } = useClientQuery(loadFirstSubscriptions);
+    const subscribedAt = subscriptionResult?.data;
 
-    useEffect(() => {
-        void apiRequest("/admin/users").then(result => {
-            if (result.success) setAccounts(new Map((result.users as AccountInfo[]).map(user => [user.id, user])));
-        });
-    }, []);
-
-    // 회원 목록에는 결제일이 없다. 전체 이용권을 끝까지 넘기며 계정별 첫 결제일을 모은다.
-    useEffect(() => {
-        let current = true;
-        void (async () => {
-            const first = new Map<string, string>();
-            for (let offset: number | null = 0; offset !== null && current;) {
-                const result = await apiRequest("/billing/admin/subscriptions", { method: "POST", body: { offset, accountId: null, requestStatus: null } });
-                if (!result.success) return;
-                for (const row of result.data.subscriptions as { accountId: string; paidAt: string }[]) {
-                    const seen = first.get(row.accountId);
-                    if (!seen || row.paidAt < seen) first.set(row.accountId, row.paidAt);
-                }
-                offset = result.data.nextOffset;
-            }
-            if (current) setSubscribedAt(first);
-        })();
-        return () => { current = false; };
-    }, []);
-
-    const requestKey = JSON.stringify([query, provider, status, after, refresh, revision]);
-    const loading = response?.key !== requestKey;
-    const page = loading ? null : response.page;
-    const error = loading ? "" : response.error;
-
-    useEffect(() => {
-        let current = true;
-        void apiRequest("/billing/admin/members", {
-            method: "POST", body: { query, provider: provider || null, status: status || null, after },
-        }).then(result => {
-            if (!current) return;
-            setResponse({ key: requestKey, page: result.success ? result.data : null, error: result.success ? "" : result.error });
-        });
-        return () => { current = false; };
-    }, [query, provider, status, after, requestKey]);
+    const load = useMemo(() => () => apiRequest("/billing/admin/members", {
+        method: "POST", body: { query, provider: provider || null, status: status || null, after },
+    }), [query, provider, status, after]);
+    const { result } = useClientQuery(load, `${refresh}:${revision}`);
+    const response = result?.data;
+    const loading = !result;
+    const page: MemberPage | null = response?.success ? response.data : null;
+    const error = response?.success === false ? response.error : "";
 
     const orphanLookup = !after && !provider && !status && /^[a-zA-Z0-9_-]{1,100}$/.test(query);
     const nextAfter = page?.nextAfter;
@@ -165,7 +155,7 @@ export default function BillingMembers({ onSelect, revision }: {
                         </thead>
                         <tbody className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
                             {page.members.map(member => {
-                                const account = accounts.get(member.id);
+                                const account = accounts?.get(member.id);
                                 return (
                                     <tr key={member.id}>
                                         <td className="px-4 py-2 min-w-40 [overflow-wrap:anywhere]">
@@ -178,7 +168,7 @@ export default function BillingMembers({ onSelect, revision }: {
                                         <td className="px-4 py-2 whitespace-nowrap">{account ? planLabels[account.plan] ?? account.plan : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap">{account?.role === "admin" ? "관리자" : account ? "user" : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap font-medium">{billingStatusLabels[member.status]}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{subscribedAt.has(member.id) ? new Date(subscribedAt.get(member.id)!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{subscribedAt?.has(member.id) ? new Date(subscribedAt.get(member.id)!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
                                         <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.createdAt ?? null)}</td>
                                         <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.lastLoginAt ?? null)}</td>
                                         <td className="px-4 py-2">

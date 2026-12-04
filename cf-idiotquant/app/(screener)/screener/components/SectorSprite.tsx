@@ -3,7 +3,7 @@
 // 20×14 도트 그리드에 블록을 직접 찍기 때문에 어떤 배율에서도 선명하다.
 // 사용: <SectorSprite sector="철강·금속" color="#16a34a" />
 //       <SectorSprite mode="chart" data={[38,34,41,...]} color="#16a34a" />
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 
 const GW = 20, GH = 14;
 
@@ -375,8 +375,10 @@ function chartSprite(g: Grid, p: Pal, src: number[]) {
     g.rect(1, 12, 18, 1, p.O);
 }
 
+const EMPTY_DATA: number[] = [];
+
 export default function SectorSprite({
-    sector, color, mode = "sector", data = [], tint = "#f5f4f1", className,
+    sector, color, mode = "sector", data = EMPTY_DATA, tint = "#f5f4f1", className,
 }: {
     sector?: string;
     color?: string;
@@ -385,12 +387,8 @@ export default function SectorSprite({
     tint?: string;
     className?: string;
 }) {
-    const hostRef = useRef<HTMLDivElement>(null);
-    const cvRef = useRef<HTMLCanvasElement>(null);
-    const key = `${sector}|${color}|${mode}|${tint}|${data.join(",")}`;
-
-    useEffect(() => {
-        const host = hostRef.current, cv = cvRef.current;
+    const attachCanvas = useCallback((cv: HTMLCanvasElement | null) => {
+        const host = cv?.parentElement;
         if (!host || !cv) return;
         const draw = () => {
             const box = host.getBoundingClientRect();
@@ -424,11 +422,11 @@ export default function SectorSprite({
         const ro = new ResizeObserver(draw);
         ro.observe(host);
         return () => ro.disconnect();
-    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [sector, color, mode, tint, data]);
 
     return (
-        <div ref={hostRef} className={className} style={{ position: "relative", width: "100%", height: "100%" }}>
-            <canvas ref={cvRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", imageRendering: "pixelated" }} />
+        <div className={className} style={{ position: "relative", width: "100%", height: "100%" }}>
+            <canvas ref={attachCanvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", imageRendering: "pixelated" }} />
         </div>
     );
 }

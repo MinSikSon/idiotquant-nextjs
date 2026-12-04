@@ -19,18 +19,16 @@ import {
     AlertCircle,
     ArrowDownRight,
 } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useAppDispatch } from "@/lib/hooks";
 import { useRouter } from "next/navigation";
 import { useToast, ToastContainer, EmptyState, EmptyRow } from "@/components/balance/shared";
 import type { StockGroup } from "@/lib/features/capital/capitalSlice";
 import { balanceHoldingQuantity, balanceTickerKey } from "@/lib/features/algorithmTrade/portfolioStocks";
 import {
     reqGetInquirePrice,
-    getKoreaInvestmentInquirePrice,
 } from "@/lib/features/koreaInvestment/koreaInvestmentSlice";
 import {
     reqGetQuotationsPriceDetail,
-    getKoreaInvestmentUsMaretPriceDetail,
 } from "@/lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketSlice";
 
 import nasdaq_tickers from '@/public/data/usStockSymbols/nasdaq_tickers.json';
@@ -616,9 +614,6 @@ interface OrderModalProps {
 function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, exRate, initialMode = "buy", initialQty = "1", onClose }: OrderModalProps) {
     const dispatch = useAppDispatch();
 
-    const krPriceState = useAppSelector(getKoreaInvestmentInquirePrice);
-    const usPriceState = useAppSelector(getKoreaInvestmentUsMaretPriceDetail);
-
     const pdno = stock.pdno || stock.ovrs_pdno;
     const name = getFieldValue(stock, "name");
     const excgCd = stock.ovrs_excg_cd || (isUs ? "NASD" : "");
@@ -637,39 +632,31 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
     const [qtyError, setQtyError] = useState("");
     const [isFetchingPrice, setIsFetchingPrice] = useState(false);
 
-    // 초기 가격이 없으면 현재가 자동 조회
+    // 이 주문창에서 시작한 조회의 결과만 가격에 반영한다.
+    const needsPrice = initialPrice === 0;
     useEffect(() => {
-        if (initialPrice === 0 && pdno) {
-            setIsFetchingPrice(true);
-            if (isUs) {
-                dispatch(reqGetQuotationsPriceDetail({ PDNO: pdno }));
-            } else {
-                dispatch(reqGetInquirePrice({ PDNO: pdno }));
-            }
-        }
-    }, [pdno]);
-
-    // KR 조회 완료 시 가격 자동 입력
-    useEffect(() => {
-        if (!isFetchingPrice || isUs) return;
-        if (krPriceState.state === "fulfilled") {
-            const fetched = Number(krPriceState.output?.stck_prpr || 0);
-            if (fetched > 0) setPrice(String(fetched));
-            setIsFetchingPrice(false);
-        } else if (krPriceState.state === "rejected") {
-            setIsFetchingPrice(false);
-        }
-    }, [krPriceState.state, isFetchingPrice, isUs]);
-
-    // US 조회 완료 시 가격 자동 입력 (KoreaInvestmentOverseasPriceDetail에 state 없음 → rt_cd로 판별)
-    useEffect(() => {
-        if (!isFetchingPrice || !isUs) return;
-        const fetched = Number(usPriceState?.output?.last || 0);
-        if (fetched > 0 && usPriceState?.rt_cd === "0") {
-            setPrice(fetched.toFixed(2));
-            setIsFetchingPrice(false);
-        }
-    }, [usPriceState?.output?.last, usPriceState?.rt_cd, isFetchingPrice, isUs]);
+        if (!needsPrice || !pdno) return;
+        let active = true;
+        setIsFetchingPrice(true);
+        const input = { PDNO: pdno };
+        const request = isUs
+            ? dispatch(reqGetQuotationsPriceDetail(input)).unwrap().then(result => {
+                const last = Number(result?.output?.last);
+                return result?.rt_cd === "0" && last > 0 ? last.toFixed(2) : null;
+            })
+            : dispatch(reqGetInquirePrice(input)).unwrap().then(result => {
+                const last = Number(result?.output?.stck_prpr);
+                return last > 0 ? String(last) : null;
+            });
+        void request.then(value => {
+            if (active && value !== null) setPrice(value);
+        }, () => {}).finally(() => {
+            if (active) setIsFetchingPrice(false);
+        });
+        return () => { active = false; };
+    // A quote arriving for the same order must not start a second request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pdno, isUs, dispatch]);
 
     const handleSubmitOrder = () => {
         if (!reqPostOrderCash) {

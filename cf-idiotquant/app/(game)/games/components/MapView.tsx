@@ -16,7 +16,7 @@
  * `@` 를 가운데 둔다.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { glyphAt } from "@/lib/rogue/game";
 import { hasRing, hungerOf } from "@/lib/rogue/hero";
@@ -254,7 +254,6 @@ export default function MapView({
     /** 흔들기 연출이 끝났다 — 부모가 `shake` 를 내린다. */
     onShakeEnd?: () => void;
 }) {
-    const boxRef = useRef<HTMLDivElement>(null);
     const probeRef = useRef<HTMLSpanElement>(null);
     const [fontSize, setFontSize] = useState(13);
     const [cell, setCell] = useState({ w: 8.4, h: 17 });
@@ -273,8 +272,7 @@ export default function MapView({
         fonts?.ready?.then(measure).catch(() => {});
     }, [fontSize]);
 
-    useEffect(() => {
-        const box = boxRef.current;
+    const fitMap = useCallback((box: HTMLDivElement | null) => {
         if (!box) return;
         const fit = () => {
             const r = box.getBoundingClientRect();
@@ -338,7 +336,7 @@ export default function MapView({
     return (
         // 지도는 가운데에 선다. 왼쪽에 붙여 두면 넓은 화면에서 던전이 한쪽 구석에 몰리고
         // 오른쪽 절반이 통째로 검은 여백이 된다 — 예전 게임이 겪은 그 자리다.
-        <div ref={boxRef} className="relative grid h-full w-full place-items-center overflow-hidden">
+        <div ref={fitMap} className="relative grid h-full w-full place-items-center overflow-hidden">
             {/* 재기용. 화면 밖에 두되 display:none 은 안 된다 — 크기가 0 이 된다. */}
             <span
                 ref={probeRef}

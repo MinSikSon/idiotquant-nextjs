@@ -1,11 +1,31 @@
 'use client';
 
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { FACTORS, DEFAULT_RULES, rankFactors, parseResearchCsv, backtestFactors, scanResearchRows, type FactorRule, type ResearchRow } from '@/lib/research/strategy';
 import { getScanDailyList } from '@/lib/features/algorithmTrade/algorithmTradeAPI';
 
 const STORAGE_KEY = 'idiotquant:factor-rules:v1';
+const getServerRules = () => null;
+function getStoredRules() {
+    try { return localStorage.getItem(STORAGE_KEY); }
+    catch { return null; }
+}
+function subscribeToStoredRules(onChange: () => void) {
+    function changed(event: StorageEvent) {
+        if (event.key === null || event.key === STORAGE_KEY) onChange();
+    }
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+}
+function parseFactorRules(raw: string | null): FactorRule[] {
+    try {
+        const stored = JSON.parse(raw ?? 'null');
+        if (Array.isArray(stored) && stored.length === FACTORS.length && stored.every((r, i) => r?.key === FACTORS[i].key && Number.isFinite(r.weight) && r.weight >= 0 && typeof r.lower === 'boolean' && (r.min == null || Number.isFinite(r.min)) && (r.max == null || Number.isFinite(r.max)))) return stored;
+    } catch { /* 저장된 조건이 없으면 기본 조합을 사용한다. */ }
+    return DEFAULT_RULES;
+}
+
 const inputClass = 'w-full rounded border border-neutral-200 bg-white px-2 py-2 text-base tabular-nums dark:border-surface-dark-border dark:bg-surface-dark-card sm:text-sm';
 const buttonClass = 'rounded border border-neutral-200 px-3 py-2 text-sm hover:border-brand dark:border-surface-dark-border';
 const display = (value: number) => Number.isFinite(value) ? value.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : '—';
@@ -22,7 +42,10 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
     appearance?: { panel: string; action: string; primary: string; input: string };
 }) {
     const loadVersion = useRef(0);
-    const [rules, setRules] = useState<FactorRule[]>(DEFAULT_RULES);
+    const storedRules = useSyncExternalStore(subscribeToStoredRules, getStoredRules, getServerRules);
+    const defaultRules = useMemo(() => parseFactorRules(storedRules), [storedRules]);
+    const [editedRules, setRules] = useState<FactorRule[] | null>(null);
+    const rules = editedRules ?? defaultRules;
     const [history, setHistory] = useState<ResearchRow[]>([]);
     const [source, setSource] = useState('');
     const [start, setStart] = useState(''); const [end, setEnd] = useState('');
@@ -44,18 +67,12 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
         setCalculation(null);
     }
     const result = calculation?.result;
-    useEffect(() => {
-        try {
-            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-            if (Array.isArray(stored) && stored.length === FACTORS.length && stored.every((r, i) => r.key === FACTORS[i].key && Number.isFinite(r.weight) && r.weight >= 0 && typeof r.lower === 'boolean' && (r.min == null || Number.isFinite(r.min)) && (r.max == null || Number.isFinite(r.max)))) setRules(stored);
-        } catch { /* 저장된 조건이 없으면 기본 조합을 사용한다. */ }
-    }, []);
     useEffect(() => { loadVersion.current++; setHistory([]); setSource(''); setCalculation(null); setError(''); setBusy(false); }, [country]);
     const ranking = useMemo(() => {
         try { return { rows: scanDate ? rankFactors(scanResearchRows(items, isoDate(scanDate)), rules) : [], error: '' }; }
         catch (e) { return { rows: [], error: e instanceof Error ? e.message : '조건을 확인해 주세요.' }; }
     }, [items, scanDate, rules]);
-    const change = (key: string, patch: Partial<FactorRule>) => setRules(current => current.map(rule => rule.key === key ? { ...rule, ...patch } : rule));
+    const change = (key: string, patch: Partial<FactorRule>) => setRules(current => (current ?? defaultRules).map(rule => rule.key === key ? { ...rule, ...patch } : rule));
     async function readFile(file?: File) {
         if (!file) return;
         const version = ++loadVersion.current;

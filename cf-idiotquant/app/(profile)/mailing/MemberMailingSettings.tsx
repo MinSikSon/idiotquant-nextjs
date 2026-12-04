@@ -3,7 +3,7 @@
 import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { apiRequest } from "@/lib/features/apiRequest";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
@@ -24,7 +24,17 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
-    const [testRequest, setTestRequest] = useState<{ id: string; recipient: string } | null>(null);
+    const [checkingTest, setCheckingTest] = useState(false);
+    const mounted = useRef(false);
+    const stopPolling = useRef<(() => void) | null>(null);
+    const attachSettings = useCallback((node: HTMLElement | null) => {
+        if (!node) return;
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+            stopPolling.current?.();
+        };
+    }, []);
     const [showExample, setShowExample] = useState(false);
 
     // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
@@ -48,15 +58,15 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         return () => { current = false; };
     }, [refresh, initialPreference]);
 
-    useEffect(() => {
-        if (!testRequest) return;
-        const { id, recipient } = testRequest;
+    function pollTestStatus(id: string, recipient: string) {
+        setCheckingTest(true);
         const startedAt = Date.now();
         let active = true;
         let timer: ReturnType<typeof setTimeout>;
         function finish(message: string, error: boolean) {
             setSendResult({ message, error });
-            setTestRequest(null);
+            stopPolling.current?.();
+            setCheckingTest(false);
         }
         async function checkStatus() {
             const result = await apiRequest(`/billing/mailing?testRequestId=${encodeURIComponent(id)}`);
@@ -73,12 +83,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                 timer = setTimeout(checkStatus, elapsed < 60_000 ? 2000 : 10_000);
             }
         }
-        void checkStatus();
-        return () => {
+        stopPolling.current = () => {
             active = false;
             clearTimeout(timer);
+            stopPolling.current = null;
         };
-    }, [testRequest]);
+        void checkStatus();
+    }
 
     async function update(body: { action: "send-now" | "unsubscribe" | "confirm" | "subscribe" | "check-verification"; email?: string; token?: string; preference?: string }) {
         if (busy) return;
@@ -87,14 +98,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         setNotice("");
         if (body.action === "send-now") {
             setSendResult(null);
-            setTestRequest(null);
+            stopPolling.current?.();
+            setCheckingTest(false);
         }
         const result = await apiRequest("/billing/mailing", { method: "POST", body });
+        if (!mounted.current) return;
         setPendingAction(null);
         if (body.action === "send-now") {
-            if (result.success && result.status === 202 && typeof result.data.requestId === "string") {
-                setTestRequest({ id: result.data.requestId, recipient: result.data.recipient });
-            }
             setSendResult({
                 message: result.success
                     ? result.status === 202
@@ -103,6 +113,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     : result.error,
                 error: !result.success,
             });
+            if (result.success && result.status === 202 && typeof result.data.requestId === "string") {
+                pollTestStatus(result.data.requestId, result.data.recipient);
+            }
             return;
         }
         if (!result.success) {
@@ -123,7 +136,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         }
         if (body.action === "unsubscribe") {
             setSendResult(null);
-            setTestRequest(null);
+            stopPolling.current?.();
+            setCheckingTest(false);
             setNotice("메일 수신을 해제했습니다.");
         }
         if (body.action === "check-verification") {
@@ -142,7 +156,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         && preference === (settings?.preference ?? "KR,US:0000");
 
     return (
-        <main className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
+        <main ref={attachSettings} className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
             <div>
                 <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
                 <h1 className="text-2xl font-semibold tracking-tight">무료 종목 메일</h1>
@@ -194,7 +208,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     )}
                     {subscribedNow && (
                         <div className="space-y-2">
-                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || testRequest !== null}
+                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
                                 className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
                                 {sendingTest
                                     ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />

@@ -787,7 +787,7 @@ function BacktestContent() {
     const [portfolioResult,      setPortfolioResult]     = useState<PortfolioResult | null>(null);
     const [loadingPortfolio,     setLoadingPortfolio]    = useState(false);
 
-    const dateInitialized      = useRef(false);
+    const stockRequest         = useRef(0);
     const pricesLoaded         = useRef(false);
     // 포트폴리오 시뮬레이션을 마지막으로 로드한 기준일 (탭 전환 시 중복 fetch 방지)
     const portfolioLoadedDate  = useRef<string | null>(null);
@@ -796,15 +796,11 @@ function BacktestContent() {
     // 히스토리 탭 날짜별 리스트 로딩 진행 상태 (캐시된 날짜 수)
     const [historyLoadedCount, setHistoryLoadedCount] = useState(0);
 
-    // 1. Load date list on mount
-    useEffect(() => {
-        dispatch(reqGetNcavDailyDates());
-    }, [dispatch]);
-
-    // 2. Load current prices once (latest scan)
+    // Load the date list and latest prices once per visit.
     useEffect(() => {
         if (pricesLoaded.current) return;
         pricesLoaded.current = true;
+        dispatch(reqGetNcavDailyDates());
         setLoadingCurrentPrices(true);
         getScanDailyAll('latest')
             .then((res: { data?: { ticker: string; last_price: number; lstn_stcn?: number }[] }) => {
@@ -819,22 +815,20 @@ function BacktestContent() {
             })
             .catch(() => {})
             .finally(() => setLoadingCurrentPrices(false));
-    }, []);
+    }, [dispatch]);
 
-    // 3. Initialize selectedDate once dates are loaded
-    useEffect(() => {
-        if (dateInitialized.current) return;
-        if (datesState.state === 'fulfilled' && datesState.dates.length > 0) {
-            dateInitialized.current = true;
-            setSelectedDate(datesState.dates[0].scan_date);
-        }
-    }, [datesState.state, datesState.dates]);
+    if (!selectedDate && datesState.state === 'fulfilled' && datesState.dates.length) {
+        setSelectedDate(datesState.dates[0].scan_date);
+    }
 
     // 4. Fetch historical list when date changes (always fetch all strategies)
     useEffect(() => {
         if (!selectedDate) return;
         setLoadingList(true);
+        stockRequest.current++;
         setSelectedStock(null);
+        setStockHistory([]);
+        setLoadingStock(false);
         // 기준일 변경 → 포트폴리오 결과 무효화 (탭 활성 시 새 기준일로 재로드)
         setPortfolioResult(null);
         portfolioLoadedDate.current = null;
@@ -856,23 +850,25 @@ function BacktestContent() {
             .finally(() => setLoadingList(false));
     }, [selectedDate]);
 
-    // 5. Fetch individual stock history on drill-down
-    useEffect(() => {
-        if (!selectedStock) { setStockHistory([]); return; }
+    function openStockHistory(ticker: string | null) {
+        if (ticker === selectedStock) return;
+        const request = ++stockRequest.current;
+        setSelectedStock(ticker);
         setStockHistory([]);
-        setLoadingStock(true);
-        getScanDailyByTicker(selectedStock, 30)
+        setLoadingStock(ticker !== null);
+        if (!ticker) return;
+        getScanDailyByTicker(ticker, 30)
             .then((res: { data?: Record<string, unknown>[] }) => {
                 const raw = (res?.data ?? []).map(item => ({
                     ...(item as Omit<DailyItem, 'strategies'>),
                     strategies: parseStrategies(item.strategies),
                 }));
                 raw.sort((a, b) => a.scan_date.localeCompare(b.scan_date));
-                setStockHistory(raw);
+                if (stockRequest.current === request) setStockHistory(raw);
             })
             .catch(() => {})
-            .finally(() => setLoadingStock(false));
-    }, [selectedStock]);
+            .finally(() => { if (stockRequest.current === request) setLoadingStock(false); });
+    }
 
     // 6. Fetch portfolio simulation — 포트폴리오 탭 활성 시에만 (분리 지연 로드)
     //    전략 구분 없이 전체(all) 후보를 불러오고, 공통 필터는 클라이언트에서 적용한다.
@@ -1694,7 +1690,7 @@ function BacktestContent() {
                                                                 ? "grid-cols-[minmax(160px,2.5fr)_80px_90px_90px_68px_68px_48px]"
                                                                 : "grid-cols-[minmax(160px,2.5fr)_80px_90px_90px_80px_68px_68px_48px]"
                                                         )}
-                                                        onClick={() => setSelectedStock(isExpanded ? null : item.ticker)}
+                                                        onClick={() => openStockHistory(isExpanded ? null : item.ticker)}
                                                     >
                                                         {/* 종목명 */}
                                                         <div className="min-w-0">
@@ -1820,7 +1816,7 @@ function BacktestContent() {
                                                             "px-4 py-4 cursor-pointer transition-colors",
                                                             isExpanded && "bg-brand-light/50 dark:bg-brand-muted/10"
                                                         )}
-                                                        onClick={() => setSelectedStock(isExpanded ? null : item.ticker)}
+                                                        onClick={() => openStockHistory(isExpanded ? null : item.ticker)}
                                                     >
                                                         <div className="flex items-start justify-between gap-2 mb-3">
                                                             <div className="min-w-0 flex-1">

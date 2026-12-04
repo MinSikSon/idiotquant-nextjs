@@ -42,9 +42,10 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
     setLoading(false);
   }, [country, balanceKey]);
 
-  useEffect(() => { load(); }, [load]);
-
-  useEffect(() => () => { checkRequest.current += 1; }, [country, balanceKey]);
+  useEffect(() => {
+    void load();
+    return () => { checkRequest.current += 1; };
+  }, [load]);
 
   const onCheckToken = async () => {
     const requestId = ++checkRequest.current;

@@ -8,8 +8,8 @@
 // 화면은 막대 넷이 전부다. 그래프 라이브러리도, 기간 선택도 없다 — 알고 싶은 것은
 // "오늘 넘길 것 같은가" 하나뿐이고, 거기에 더 붙이면 매번 읽어야 할 것이 늘어난다.
 
-import { useEffect, useState } from "react";
 import { Gauge } from "lucide-react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { cn } from "@/lib/utils";
 
@@ -35,31 +35,16 @@ function toneOf(pct: number) {
     return { bar: "bg-brand", text: "text-neutral-500 dark:text-neutral-400" };
 }
 
-export default function UsageCard() {
-    const [usage, setUsage] = useState<Usage | null>(null);
-    // 왜 못 읽었는지. 요청 자체가 실패한 경우와 워커가 "못 봤다" 고 답한 경우를 한 자리에
-    // 모은다. 이유를 버리고 "서버에 닿지 못했습니다" 로 뭉뚱그리면 404(라우트 미배포)와
-    // 403(권한)과 500(워커 오류)이 같은 문장이 되어, 어디를 고쳐야 하는지 알 수 없다.
-    const [reason, setReason] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
+const loadUsage = () => apiRequest("/admin/usage");
 
-    useEffect(() => {
-        let alive = true;
-        apiRequest("/admin/usage").then(r => {
-            if (!alive) return;
-            if (r?.success === false) {
-                // status 를 함께 적는다 — 404 면 배포, 403 이면 권한, 500 이면 워커 로그다.
-                setReason(`${r.error ?? "요청이 실패했습니다."} (HTTP ${r.status})`);
-                setUsage(null);
-            } else {
-                const data = r?.data ?? null;
-                setUsage(data);
-                setReason(data?.available === false ? (data.reason ?? null) : null);
-            }
-            setLoading(false);
-        });
-        return () => { alive = false; };
-    }, []);
+export default function UsageCard() {
+    const { result } = useClientQuery(loadUsage);
+    const response = result?.data;
+    const loading = !result;
+    const usage: Usage | null = response?.success === false ? null : response?.data ?? null;
+    const reason = response?.success === false
+        ? `${response.error ?? "요청이 실패했습니다."} (HTTP ${response.status})`
+        : usage?.available === false ? usage.reason ?? null : null;
 
     return (
         <div className="overflow-hidden">

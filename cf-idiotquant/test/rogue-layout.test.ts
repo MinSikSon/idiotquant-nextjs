@@ -477,7 +477,7 @@ test("쓰러지면 동료의 눈을 빌린다 — 조종은 안 옮긴다", () =
     // ── ① 시점과 조종은 **다른 값**이다
     {
         assert.match(s, /const \[view, setView\] = useState<number \| null>\(null\)/, "시점 칸이 없다");
-        assert.match(s, /const eye = view \?\? who;/, "시점이 조종에서 갈라지지 않는다");
+        assert.match(s, /const eye = iAmDown \? view \?\? who : who;/, "시점이 조종에서 갈라지지 않는다");
     }
 
     // ── ② 명령에 실리는 것은 **언제나 `who`** 다 — 지도가 보는 사람이 아니다

@@ -2,19 +2,18 @@
 
 import { createPortal, flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
-import { cloneElement, useEffect, useLayoutEffect, useSyncExternalStore, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useLayoutEffect, useSyncExternalStore, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 const subscribe = () => () => {};
 
 /** 닫힌 동안에도 공유 대화상자·빠른 이동의 상태와 단축키를 유지한다. */
-export function NavigationPopover({ label, trigger, children, align = "end", defaultOpen = false, className = "", onOpenChange }: {
+export function NavigationPopover({ label, trigger, children, align = "end", defaultOpen = false, className = "" }: {
   label: string;
   trigger: ReactElement;
   children: ReactNode;
   align?: "start" | "end";
   defaultOpen?: boolean;
   className?: string;
-  onOpenChange?: (open: boolean) => void;
 }) {
   const pathname = usePathname();
   const id = useId();
@@ -24,8 +23,6 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
   if (state.pathname !== pathname) setState({ pathname, open: false });
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const open = state.pathname === pathname && state.open;
-  const callback = useRef(onOpenChange);
-  useEffect(() => { callback.current = onOpenChange; }, [onOpenChange]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -57,13 +54,11 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
       const target = event.target;
       if (!(target instanceof Element) || content.contains(target) || trigger.contains(target) || target.closest('dialog[open], [data-radix-popper-content-wrapper]')) return;
       setState({ pathname, open: false });
-      callback.current?.(false);
     };
     const keydown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.key !== "Escape" || (event.target instanceof Element && event.target.closest('dialog[open], [data-radix-popper-content-wrapper]'))) return;
       event.preventDefault();
       setState({ pathname, open: false });
-      callback.current?.(false);
       trigger.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", outside);
@@ -85,11 +80,11 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
     {cloneElement(trigger as ReactElement<Record<string, unknown>>, {
       ref: triggerRef, "aria-expanded": open, "aria-controls": id, "aria-haspopup": "dialog",
       // 사용자 클릭 안에서 입력창까지 렌더링·포커스해야 iOS 키보드가 열린다.
-      onClick: () => { flushSync(() => setState({ pathname, open: !open })); callback.current?.(!open); },
+      onClick: () => { flushSync(() => setState({ pathname, open: !open })); },
     })}
     {mounted && createPortal(<div ref={contentRef} id={id} tabIndex={-1} role="dialog" aria-label={label} hidden={!open}
       onClick={event => {
-        if ((event.target as Element).closest('a[href]')) { setState({ pathname, open: false }); callback.current?.(false); }
+        if ((event.target as Element).closest('a[href]')) setState({ pathname, open: false });
       }}
       className={`navigation-popover fixed z-50 w-72 max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-neutral-200 bg-surface-card p-2 text-sm text-neutral-700 shadow-xl dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200 ${className}`}>
       {children}

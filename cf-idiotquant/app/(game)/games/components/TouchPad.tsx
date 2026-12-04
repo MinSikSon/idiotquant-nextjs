@@ -34,7 +34,7 @@
  * 「읽는다」가 주문서를 연달아 태운다 — 그쪽은 한 번이 한 번이어야 한다.
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 
 /** 첫 걸음 뒤 이만큼 기다렸다가, 그 뒤로 이 간격으로 걷는다. */
 export const HOLD_DELAY = 400;
@@ -108,13 +108,13 @@ function Key({
 
     // 손을 못 떼는 자리가 둘 있다 — 판이 덮여 단추가 사라질 때와, 겨누기로 넘어가
     // 연타가 꺼질 때. 둘 다 안 멈추면 **손가락을 뗀 적도 없는데 계속 걷는다.**
-    useEffect(() => {
-        if (!hold) stop();
-        return stop;
-    }, [hold, stop]);
+    const attachHold = useCallback((node: HTMLButtonElement | null) => {
+        if (node) return stop;
+    }, [stop]);
 
     return (
         <button
+            ref={hold ? attachHold : undefined}
             type="button"
             title={title}
             aria-label={title}

@@ -162,19 +162,18 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
     const { holdings, createdAt, market } = item;
     const isUs = market === "US";
     const createdDate = etfCreationDate(createdAt);
-    const articleRef = useRef<HTMLElement>(null);
     const [prices, setPrices] = useState<EtfHoldingPrices[]>();
     const [visible, setVisible] = useState(false);
     const [attempt, setAttempt] = useState(0);
 
-    useEffect(() => {
-        if (!articleRef.current) return;
+    const observeArticle = useCallback((article: HTMLElement | null) => {
+        if (!article) return;
         const observer = new IntersectionObserver(entries => {
             if (!entries.some(entry => entry.isIntersecting)) return;
             setVisible(true);
             observer.disconnect();
         });
-        observer.observe(articleRef.current);
+        observer.observe(article);
         return () => observer.disconnect();
     }, []);
 
@@ -187,7 +186,7 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
         return () => { active = false; };
     }, [attempt, createdAt, holdings, market, visible]);
 
-    return <article ref={articleRef} aria-label={`${item.name} 가상 ETF`} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
+    return <article ref={observeArticle} aria-label={`${item.name} 가상 ETF`} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
         <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
             <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-brand-on">{(item.creator.name || "투").slice(0, 1)}</span>
             <span className="min-w-0 flex-1 break-words">@{item.creator.name || "투자자"}</span>
@@ -235,12 +234,12 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
     for (let i = 0; i < holdings.length; i += HOLDINGS_PER_SLIDE) {
         detailPages.push(holdings.slice(i, i + HOLDINGS_PER_SLIDE).map((holding, offset) => ({ holding, price: prices?.[i + offset] })));
     }
-    const scroller = useRef<HTMLDivElement>(null);
+    const scroller = useRef<HTMLDivElement | null>(null);
     const [page, setPage] = useState(0);
     const pageCount = detailPages.length + 1;
 
-    useEffect(() => {
-        const node = scroller.current;
+    const attachScroller = useCallback((node: HTMLDivElement | null) => {
+        scroller.current = node;
         if (!node) return;
         const settlePage = (event: Event) => {
             const left = node.getBoundingClientRect().left;
@@ -257,7 +256,10 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
         };
         const eventType = "onscrollend" in node ? "scrollend" : "scroll";
         node.addEventListener(eventType, settlePage);
-        return () => node.removeEventListener(eventType, settlePage);
+        return () => {
+            scroller.current = null;
+            node.removeEventListener(eventType, settlePage);
+        };
     }, []);
 
     const showPage = (nextPage: number) => {
@@ -283,7 +285,7 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
                 <button type="button" onClick={() => showPage(page + 1)} disabled={page >= pageCount - 1} aria-label="다음 상세 페이지" className={CONTROL_ICON_BUTTON_CLS}><ChevronRight size={18} aria-hidden="true" /></button>
             </div>
         </div>
-        <div ref={scroller} aria-label="가상 ETF 요약과 상세 페이지" tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
+        <div ref={attachScroller} aria-label="가상 ETF 요약과 상세 페이지" tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
             <section aria-label="가상 ETF 요약" aria-hidden={page !== 0} className={slideClass}>
                 <div className={slideContentClass(0)}>
                     <div className="grid grid-cols-2 gap-x-3 py-3 md:py-4">

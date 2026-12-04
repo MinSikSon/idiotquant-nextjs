@@ -178,29 +178,25 @@ export default function LedgerPage() {
        혼자 쓰는 가계부에서는 답이 언제나 나 하나라 줄만 늘어난다. */
     const shared = activeOwner !== null || members.length > 0;
 
+    const requestedLedger = useRef<{ userId: string; owner: typeof activeOwner; month: string; range: number } | null>(null);
     useEffect(() => {
-        if (status !== "authenticated") return;
-        dispatch(reqGetLedger(month));
-    }, [dispatch, status, month, activeOwner]);
-
-    useEffect(() => {
-        if (status !== "authenticated") return;
-        // 잔액은 **여러 달을 한 번에** 읽는다 — 달별 증감을 그리려면 이웃한 달이
-        // 같이 있어야 한다. 그래서 달을 옮기면 구간만 밀린다.
-        dispatch(reqGetLedgerBalances({ month, months: balanceRange }));
-    }, [dispatch, status, month, activeOwner, balanceRange]);
-
-    // 항목은 월과 무관하지만 가계부마다 다르다 — 가계부가 바뀌면 다시 가져온다.
-    useEffect(() => {
-        if (status !== "authenticated") return;
-        dispatch(reqGetLedgerCategories());
-    }, [dispatch, status, activeOwner]);
-
-    // 볼 수 있는 가계부 목록. 초대를 수락하고 돌아왔을 때도 여기서 반영된다.
-    useEffect(() => {
-        if (status !== "authenticated") return;
-        dispatch(reqGetLedgerAccess());
-    }, [dispatch, status]);
+        if (status !== "authenticated" || !userId) {
+            requestedLedger.current = null;
+            return;
+        }
+        const previous = requestedLedger.current;
+        requestedLedger.current = { userId, owner: activeOwner, month, range: balanceRange };
+        const accountChanged = previous?.userId !== userId;
+        const ledgerChanged = accountChanged || previous?.owner !== activeOwner;
+        const monthChanged = ledgerChanged || previous?.month !== month;
+        if (monthChanged) dispatch(reqGetLedger(month));
+        if (monthChanged || previous?.range !== balanceRange) {
+            // 잔액은 이웃한 달의 기록과 함께 한 번에 읽는다.
+            dispatch(reqGetLedgerBalances({ month, months: balanceRange }));
+        }
+        if (ledgerChanged) dispatch(reqGetLedgerCategories());
+        if (accountChanged) dispatch(reqGetLedgerAccess());
+    }, [dispatch, status, userId, month, activeOwner, balanceRange]);
 
     // Esc — 삭제 확인이 떠 있으면 그것부터, 아니면 시트를 닫는다.
     useEffect(() => {
