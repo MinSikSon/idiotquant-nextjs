@@ -2,6 +2,7 @@
 
 import { postRebalancingPreview, requestRebalancingAction } from "@/lib/features/capital/capitalAPI";
 import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capital/rebalancing";
+import type { BalanceTabs } from "./balanceTabs";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -64,7 +65,7 @@ import InquireBalanceResult from "@/components/inquireBalanceResult";
 import QuantRuleEditor from "@/components/balance/quantRuleEditor";
 import TradingFundingPanel from "@/components/balance/tradingFundingPanel";
 import { tradingCash } from "@/lib/features/capital/fundingInsights";
-import TradingDesktopNav, { type TradingDesktopView } from "@/components/balance/tradingDesktopNav";
+import TradingDesktopNav from "@/components/balance/tradingDesktopNav";
 import TradingMobileWorkspace from "@/components/balance/tradingMobileWorkspace";
 import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
 import TradingProgressHeader from "@/components/balance/tradingProgressHeader";
@@ -176,7 +177,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // =========================================================================
 // 메인 컴포넌트
 // =========================================================================
-export function BalanceUsView({ countryToggle, compactDesktop = false, mobile = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
+export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -236,9 +237,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false, mobile = 
   const tradingStatus = useAppSelector(selectTradingStatus);
 
   const [balanceKey, setBalanceKey] = useBalanceAccount(session?.user?.id);
-  const [viewerTab, setViewerTab] = useState<"ccnl" | "nccs">("ccnl");
-  const [mobileTab, setMobileTab] = useState("section-kpi");
-  const [tradingView, setTradingView] = useState<TradingDesktopView>("stocks");
+  const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
   const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);

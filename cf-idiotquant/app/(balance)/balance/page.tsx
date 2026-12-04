@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { LoadingState } from "@/components/balance/shared";
 import { BalanceKrView } from "@/components/balance/balanceKrView";
 import { BalanceUsView } from "@/components/balance/balanceUsView";
+import { useBalanceTabs } from "@/components/balance/balanceTabs";
 import { cn } from "@/lib/utils";
 
 type Country = "kr" | "us";
@@ -54,6 +55,7 @@ function BalancePage() {
   const mobile = useSyncExternalStore(
     subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false,
   );
+  const tabs = useBalanceTabs();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const country: Country = searchParams.get("country") === "us" ? "us" : "kr";
@@ -70,8 +72,8 @@ function BalancePage() {
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 
   return country === "us"
-    ? <BalanceUsView countryToggle={toggle} compactDesktop mobile={mobile} />
-    : <BalanceKrView countryToggle={toggle} compactDesktop mobile={mobile} />;
+    ? <BalanceUsView tabs={tabs} countryToggle={toggle} compactDesktop mobile={mobile} />
+    : <BalanceKrView tabs={tabs} countryToggle={toggle} compactDesktop mobile={mobile} />;
 }
 
 // =========================================================================
