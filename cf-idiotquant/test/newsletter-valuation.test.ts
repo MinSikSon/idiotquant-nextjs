@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latestCompletedQuarter, mergeValuationSnapshots, newsletterUrl, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
-import { sampleSnapshots, sampleStocks } from "../app/(profile)/newsletter/historySample.ts";
+import { latestCompletedQuarter, mergeValuationSnapshots, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
+import { sampleSnapshots, sampleStocks } from "../app/(profile)/mailing/onboarding/historySample.ts";
 import { GET as getCurrentValuation } from "../app/(api)/api/proxy/newsletter-current/route.ts";
 
 const stock = { market: "KR", ticker: "005930" } as const;
@@ -53,7 +53,6 @@ test("stock keys and scan snapshots reject invalid or mismatched data", () => {
     assert.equal(scanSnapshot({ ...archived, country: "US" }, stock), null);
     assert.equal(scanSnapshot({ ...archived, period_end_date: "20250230" }, stock), null);
     assert.equal(scanSnapshot({ ...archived, last_price: null }, stock), null);
-    assert.equal(newsletterUrl("history", stock), "/newsletter?step=history&stock=KR%3A005930");
     assert.equal(scanPath(stock, "preview"), "/scan/archive/ticker/005930?country=KR&period_type=monthly&limit=1");
 });
 

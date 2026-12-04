@@ -311,7 +311,12 @@
     "saveFailed": "Could not save the stock. Select the heart again.",
     "draftFirst": "Added to the draft. Add one more stock from the same market.",
     "draftSaved": "The draft now contains {count} stocks. Open it to review the holdings.",
-    "draftFailed": "Could not save the draft."
+    "draftFailed": "Could not save the draft.",
+    "valuationHistory": "Quarterly fair value",
+    "valuationHistoryHint": "Quarter-end prices and fair values by strategy over the last 5 years",
+    "valuationHistoryLoading": "Loading history…",
+    "valuationHistoryError": "Couldn't load the history.",
+    "valuationHistoryPartial": "Only part of the history was loaded."
   },
   "login": {
     "title": "Sign in",

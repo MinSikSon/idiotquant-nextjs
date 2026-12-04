@@ -23,12 +23,6 @@ export function parseStockKey(key: string | null | undefined) {
     return null;
 }
 
-export function newsletterUrl(step: string, stock?: Pick<NewsletterStock, "market" | "ticker">) {
-    const params = new URLSearchParams({ step });
-    if (stock) params.set("stock", stockKey(stock));
-    return `/newsletter?${params}`;
-}
-
 export function scanSnapshot(row: Record<string, unknown>, stock: Pick<NewsletterStock, "market" | "ticker">): ValuationSnapshot | null {
     if (!row || row.ticker !== stock.ticker || (row.country && row.country !== stock.market)) return null;
     const date = valuationDate(row.scan_date ?? row.period_end_date);

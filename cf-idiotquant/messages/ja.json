@@ -311,7 +311,12 @@
     "saveFailed": "銘柄を保存できませんでした。ハートをもう一度押してください。",
     "draftFirst": "下書きに追加しました。同じ市場の銘柄をもう1つ追加してください。",
     "draftSaved": "下書きに{count}銘柄が入っています。下書きを開いて構成を確認できます。",
-    "draftFailed": "下書きを保存できませんでした。"
+    "draftFailed": "下書きを保存できませんでした。",
+    "valuationHistory": "四半期ごとの適正価格",
+    "valuationHistoryHint": "過去5年の四半期末株価と戦略別の適正価格",
+    "valuationHistoryLoading": "履歴を読み込んでいます。",
+    "valuationHistoryError": "履歴を読み込めませんでした。",
+    "valuationHistoryPartial": "一部の期間のみ読み込みました。"
   },
   "login": {
     "title": "ログイン",

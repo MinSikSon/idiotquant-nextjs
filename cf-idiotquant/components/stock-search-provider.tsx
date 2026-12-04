@@ -54,12 +54,11 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   if (access.userId !== userId) setAccess({ userId, granted: false });
   const [registered, setRegistered] = useState<{ pathname: string; config: PageSearchConfig } | null>(null);
   const config = registered?.pathname === pathname ? registered.config : undefined;
-  const mailingPicker = config?.purpose === "mailing" && pathname === "/newsletter";
   const admin = !!userId && (session?.user as { role?: string } | undefined)?.role === "admin";
   const adminPicker = admin && ((config?.purpose === "ticker-map" && pathname === "/admin/ticker-map") ||
     (config?.purpose === "balance" && pathname === "/balance"));
   const researchGranted = !!userId && access.userId === userId && access.granted;
-  const locked = !(mailingPicker || adminPicker || researchGranted);
+  const locked = !(adminPicker || researchGranted);
   useEffect(() => {
     if (!userId) return;
     let controller: AbortController | undefined;

@@ -38,9 +38,3 @@ export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = 
     return activePass(data, now)?.provider === "paddle" &&
         paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
 }
-
-export function hasValuationHistoryAccess(payload: unknown, sandbox: boolean, now = Date.now()): boolean {
-    if (sandbox) return hasPaidResearchAccess(payload, true, now);
-    const response = record(payload);
-    return response?.success === true && !!activePass(record(response.data), now);
-}
