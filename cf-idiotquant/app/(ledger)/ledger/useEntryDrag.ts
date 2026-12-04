@@ -46,13 +46,13 @@ export function useEntryDrag({ days, onDrop }: Options) {
 
     const dragIdRef = useRef<number | null>(null);
     const targetRef = useRef<DropTarget | null>(null);
-    const pressRef = useRef<{ id: number; x: number; y: number; timer: number } | null>(null);
+    const pressRef = useRef<{ id: number; x: number; y: number; raf: number } | null>(null);
     const pointerYRef = useRef(0);
     /** 끌고 나서 올라오는 click 을 삼킨다 — 안 그러면 놓자마자 수정 시트가 열린다. */
     const draggedRef = useRef(false);
 
     const clearPress = () => {
-        if (pressRef.current) window.clearTimeout(pressRef.current.timer);
+        if (pressRef.current) cancelAnimationFrame(pressRef.current.raf);
         pressRef.current = null;
     };
 
@@ -159,16 +159,21 @@ export function useEntryDrag({ days, onDrop }: Options) {
             draggedRef.current = false;
             pointerYRef.current = e.clientY;
             clearPress();
-            pressRef.current = {
-                id, x: e.clientX, y: e.clientY,
-                timer: window.setTimeout(() => {
-                    pressRef.current = null;
-                    draggedRef.current = true;
-                    dragIdRef.current = id;
-                    setDragId(id);
-                    navigator.vibrate?.(15);          // 들렸다는 걸 손으로 알린다
-                }, LONG_PRESS_MS),
-            };
+            // 화면이 그려질 때마다 누른 시간을 재다가 LONG_PRESS_MS 를 넘기면 들린다.
+            const start = performance.now();
+            const press = { id, x: e.clientX, y: e.clientY, raf: 0 };
+            press.raf = requestAnimationFrame(function wait(now) {
+                if (now - start < LONG_PRESS_MS) {
+                    press.raf = requestAnimationFrame(wait);
+                    return;
+                }
+                pressRef.current = null;
+                draggedRef.current = true;
+                dragIdRef.current = id;
+                setDragId(id);
+                navigator.vibrate?.(15);          // 들렸다는 걸 손으로 알린다
+            });
+            pressRef.current = press;
         },
         onPointerMove: (e: React.PointerEvent) => {
             const press = pressRef.current;

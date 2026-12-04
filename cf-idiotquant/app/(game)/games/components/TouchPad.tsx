@@ -40,6 +40,22 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 export const HOLD_DELAY = 400;
 export const HOLD_STEP = 120;
 
+/** 누르고 있는 동안 `HOLD_DELAY` 뒤부터 `HOLD_STEP` 마다 `fire` 를 부른다. 멈추는 함수를 돌려준다.
+ *  화면이 그려질 때마다 누른 뒤 흐른 시간으로 셈한다 — 탭이 가려지면 함께 쉰다. */
+export function repeatWhileHeld(fire: () => void): () => void {
+    const start = performance.now();
+    let fired = 0;
+    let raf = requestAnimationFrame(function step(now) {
+        const due = Math.floor((now - start - HOLD_DELAY) / HOLD_STEP);
+        if (due > fired) {
+            fired = due;
+            fire();
+        }
+        raf = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(raf);
+}
+
 export interface PadAction {
     label: string;
     /** 짧은 보조 설명이나 대상 아이템 이름. */
@@ -83,14 +99,11 @@ function Key({
     const fire = useRef(onPress);
     fire.current = onPress;
 
-    const delay = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+    const repeat = useRef<(() => void) | null>(null);
 
     const stop = useCallback(() => {
-        if (delay.current) clearTimeout(delay.current);
-        if (tick.current) clearInterval(tick.current);
-        delay.current = null;
-        tick.current = null;
+        repeat.current?.();
+        repeat.current = null;
     }, []);
 
     // 손을 못 떼는 자리가 둘 있다 — 판이 덮여 단추가 사라질 때와, 겨누기로 넘어가
@@ -114,9 +127,8 @@ function Key({
                           // 걷는다 — 연타에서 제일 나쁜 고장이다.
                           e.currentTarget.setPointerCapture(e.pointerId);
                           fire.current?.();
-                          delay.current = setTimeout(() => {
-                              tick.current = setInterval(() => fire.current?.(), HOLD_STEP);
-                          }, HOLD_DELAY);
+                          stop();
+                          repeat.current = repeatWhileHeld(() => fire.current?.());
                           // **누른 뒤 초점을 놓는다.** 안 놓으면 이 단추가 브라우저의
                           // 포커스를 쥔 채로 남고, 한참 뒤에 상관없는 키(특히 Space —
                           // 아무 단추나 눌러 버린다)를 누르면 **이 단추가 조용히 다시
@@ -230,15 +242,10 @@ export default function TouchPad({
 }) {
     const step = (dx: number, dy: number) => () => onMove(dx, dy);
     const [blockedReason, setBlockedReason] = useState("");
-    useEffect(() => {
-        if (!blockedReason) return;
-        const timer = setTimeout(() => setBlockedReason(""), 3000);
-        return () => clearTimeout(timer);
-    }, [blockedReason]);
     return (
         <div className="relative mx-auto flex max-w-[640px] items-start gap-3 px-2 py-2 md:max-lg:fixed md:max-lg:inset-x-0 md:max-lg:bottom-2 md:max-lg:z-40 md:max-lg:pointer-events-none md:max-lg:max-w-none md:max-lg:justify-between md:max-lg:gap-0 md:max-lg:px-3 md:max-lg:py-0">
             {blockedReason && (
-                <div role="status" className="pointer-events-none absolute inset-x-2 bottom-full z-10 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-2 py-1 text-center text-xs text-[var(--rg-strong)] shadow-md">
+                <div key={blockedReason} role="status" onAnimationEnd={() => setBlockedReason("")} className="expire [--expire-ms:3000ms] pointer-events-none absolute inset-x-2 bottom-full z-10 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-2 py-1 text-center text-xs text-[var(--rg-strong)] shadow-md">
                     {blockedReason}
                 </div>
             )}

@@ -698,9 +698,10 @@ function ScreenerContent() {
 
     // 필터 상태 → URL 동기화 + localStorage 저장 (페이지 이동 후 재진입 시에도 전체 필터 유지)
     useEffect(() => {
-        // 타이핑 등 빠른 연속 변경 시 매번 router.replace + localStorage 쓰기를 피하려 디바운스
-        const debounce = setTimeout(() => {
-        router.replace(queryString ? `/screener?${queryString}` : '/screener', { scroll: false });
+        // 주소만 바꾼다 — router.replace 와 달리 서버에 다시 묻지 않아 입력마다 불러도 가볍다.
+        // Next 가 history.replaceState 를 받아 useSearchParams 도 맞춘다.
+        const search = queryString ? `?${queryString}` : '';
+        if (window.location.search !== search) window.history.replaceState(null, '', `/screener${search}`);
 
         // 전체 필터 스냅샷을 단일 키에 저장 — 다른 페이지 이동 후 복귀 시 그대로 복원
         const snapshot: Record<string, any> = {};
@@ -742,9 +743,7 @@ function ScreenerContent() {
         // 레거시 개별 키 정리 (구버전 호환)
         localStorage.removeItem('screener:strategies');
         localStorage.removeItem('screener:filterMode');
-        }, 300);
-        return () => clearTimeout(debounce);
-    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, router]);
+    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode]);
 
     const handleRefresh = useCallback(() => {
         void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));

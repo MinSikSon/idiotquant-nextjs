@@ -26,6 +26,8 @@ function navigationHarness(pathname: string) {
     set value(value: string) { this.storedValue = value; }
     style = {};
     setAttribute() {}
+    addEventListener() {}
+    removeEventListener() {}
     dispatchEvent() {}
     focus() { if (!menuOpen) focused = this === temporary ? 'temporary' : 'search'; }
     remove() { removed = true; }
@@ -53,7 +55,6 @@ function navigationHarness(pathname: string) {
     module: output, exports: output.exports, document, Element, HTMLElement: Element, HTMLInputElement: Input,
     URL, Event, getComputedStyle: () => ({ visibility: 'visible' }),
     window: { location, matchMedia: () => ({ matches: true }) },
-    setTimeout: () => 1, clearTimeout() {},
     MutationObserver: class {
       constructor(callback: () => void) { transfer = callback; }
       observe() {}

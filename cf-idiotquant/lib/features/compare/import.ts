@@ -9,16 +9,3 @@ export function planComparisonImport(stocks: Pick<ComparisonStock, 'market' | 't
   const added = selected.filter(ticker => !stocks.some(stock => stock.market === market && stock.ticker === ticker));
   return { selected, added, exceedsLimit: stocks.length + added.length > limit };
 }
-
-export function startImportCountdown(onTick: (seconds: number) => void, onConfirm: () => void) {
-  let remaining = 5;
-  const timer = setInterval(() => {
-    remaining--;
-    onTick(remaining);
-    if (remaining === 0) {
-      clearInterval(timer);
-      onConfirm();
-    }
-  }, 1000);
-  return () => clearInterval(timer);
-}

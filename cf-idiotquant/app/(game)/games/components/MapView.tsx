@@ -240,6 +240,7 @@ export default function MapView({
     projectileCells = [],
     projectileLight = [],
     shake = false,
+    onShakeEnd,
 }: {
     state: GameState;
     /** 이 화면이 **조종하는** 영웅. 지도는 그 사람을 가운데 두고, 그 사람만 밝게 그린다. */
@@ -250,6 +251,8 @@ export default function MapView({
     /** 지팡이가 이미 지나간 칸. 발사 중에만 주변 지형을 비춘다. */
     projectileLight?: ZapCell[];
     shake?: boolean;
+    /** 흔들기 연출이 끝났다 — 부모가 `shake` 를 내린다. */
+    onShakeEnd?: () => void;
 }) {
     const boxRef = useRef<HTMLDivElement>(null);
     const probeRef = useRef<HTMLSpanElement>(null);
@@ -346,7 +349,10 @@ export default function MapView({
                 00000000000000000000
             </span>
 
-            <div className={`relative inline-block ${shake ? "shake-crit" : ""}`}>
+            <div
+                className={`relative inline-block ${shake ? "shake-crit" : ""}`}
+                onAnimationEnd={(e) => { if (e.target === e.currentTarget) onShakeEnd?.(); }}
+            >
                 <pre
                     aria-label={`지하 ${state.level.depth}층 지도`}
                     className="m-0 select-none whitespace-pre font-[family-name:var(--font-plex-mono)] leading-[1.32]"

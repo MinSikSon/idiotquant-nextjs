@@ -157,7 +157,7 @@ test("시드 링크는 시작 직업과 함께 복사하고, 열면 저장 판�
     assert.match(s, /label: "시드 링크 복사"[\s\S]*?copySeedLink\(\)/, "시드 링크 복사 단추가 없다");
     assert.match(s, /sharedRunUrl\(location\.href/, "현재 주소에서 시드 공유 링크를 만들지 않는다");
     assert.match(s, /navigator\.clipboard\.writeText\(url\)/, "시드 링크를 클립보드에 복사하지 않는다");
-    assert.match(s, /seedLinkNote[\s\S]*?setTimeout\(\(\) => setSeedLinkNote\(null\), 2600\)/, "시드 링크 복사 안내가 저절로 사라지지 않는다");
+    assert.match(s, /seedLinkNote &&[\s\S]*?onAnimationEnd=\{\(\) => setSeedLinkNote\(null\)\}[\s\S]*?expire \[--expire-ms:2600ms\]/, "시드 링크 복사 안내가 저절로 사라지지 않는다");
 });
 
 test("새 판을 열면 눌러 둔 방향 키 반복도 멈춘다", () => {

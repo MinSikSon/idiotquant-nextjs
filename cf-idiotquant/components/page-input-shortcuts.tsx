@@ -65,17 +65,18 @@ export default function PageInputShortcuts() {
         release?.();
       };
       const observer = new MutationObserver(transfer);
-      const timeout = setTimeout(() => release?.(), 10000);
       const cancel = () => release?.();
       release = () => {
         observer.disconnect();
-        clearTimeout(timeout);
         document.removeEventListener('pointerdown', cancel, true);
+        input.removeEventListener('blur', cancel);
         input.remove();
         release = undefined;
       };
       observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+      // 검색창이 끝내 안 나오면 사용자가 화면을 누르거나 키보드를 내릴 때(blur) 그만 기다린다.
       document.addEventListener('pointerdown', cancel, true);
+      input.addEventListener('blur', cancel);
       transfer();
     };
     document.addEventListener('click', onClick, true);
@@ -100,11 +101,10 @@ export default function PageInputShortcuts() {
       return document.activeElement === target;
     }
 
+    // 기다림은 찾았을 때, 사용자가 누르거나 키를 치거나 다른 곳에 초점을 줄 때, 페이지를 떠날 때 끝난다.
     let observer: MutationObserver | undefined;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
     function stopWaiting() {
       observer?.disconnect();
-      clearTimeout(timeout);
     }
     function waitForInput(preventScroll: boolean) {
       stopWaiting();
@@ -113,7 +113,6 @@ export default function PageInputShortcuts() {
         if (focusInput(preventScroll)) stopWaiting();
       });
       observer.observe(main!, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "hidden", "class"] });
-      timeout = setTimeout(stopWaiting, 5000);
     }
 
     function onKeyDown(event: KeyboardEvent) {
@@ -164,7 +163,6 @@ export default function PageInputShortcuts() {
       if (!openSearch()) {
         observer = new MutationObserver(() => { if (openSearch()) stopWaiting(); });
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
-        timeout = setTimeout(stopWaiting, 10000);
       }
     }
 

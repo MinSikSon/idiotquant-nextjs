@@ -24,6 +24,7 @@ export interface ToastItem {
   id: string;
   type: ToastType;
   message: string;
+  duration: number;
 }
 
 const DEFAULT_DURATION = 4500;
@@ -37,8 +38,7 @@ export function useToast() {
 
   const addToast = useCallback((type: ToastType, message: string, duration = DEFAULT_DURATION) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    setToasts(prev => prev.some(t => t.type === type && t.message === message) ? prev : [...prev, { id, type, message }]);
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), duration);
+    setToasts(prev => prev.some(t => t.type === type && t.message === message) ? prev : [...prev, { id, type, message, duration }]);
   }, []);
 
   return { toasts, addToast, removeToast };
@@ -59,20 +59,27 @@ const TONES: Record<ToastType, string> = {
 };
 
 export const ToastNotification = memo(({ toast, onRemove }: { toast: ToastItem; onRemove: (id: string) => void }) => (
-  <div className={cn(
-    "flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-md",
-    "animate-in slide-in-from-right-4 fade-in duration-300 pointer-events-auto max-w-sm",
-    TONES[toast.type]
-  )}>
-    <span className="shrink-0">{ICONS[toast.type]}</span>
-    <span className="text-xs font-bold flex-1 leading-snug">{toast.message}</span>
-    <button
-      onClick={() => onRemove(toast.id)}
-      aria-label="알림 닫기"
-      className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors shrink-0"
-    >
-      <X size={11} />
-    </button>
+  // 바깥 상자가 수명을 쥔다 — 안쪽의 들어오는 연출이 끝나는 신호와 이름으로 가른다.
+  <div
+    className="expire"
+    style={{ "--expire-ms": `${toast.duration}ms` } as React.CSSProperties}
+    onAnimationEnd={event => { if (event.animationName === "expire") onRemove(toast.id); }}
+  >
+    <div className={cn(
+      "flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-md",
+      "animate-in slide-in-from-right-4 fade-in duration-300 pointer-events-auto max-w-sm",
+      TONES[toast.type]
+    )}>
+      <span className="shrink-0">{ICONS[toast.type]}</span>
+      <span className="text-xs font-bold flex-1 leading-snug">{toast.message}</span>
+      <button
+        onClick={() => onRemove(toast.id)}
+        aria-label="알림 닫기"
+        className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors shrink-0"
+      >
+        <X size={11} />
+      </button>
+    </div>
   </div>
 ));
 ToastNotification.displayName = "ToastNotification";

@@ -194,13 +194,10 @@ function ComparePageContent() {
 
   useEffect(() => {
     if (!comparisonReady || loading || dateLoading) return;
-    const timer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(COMPARISON_STORAGE_KEY, serializeComparison({ stocks, dates, query, dateInput }));
-        setStorageFailed(false);
-      } catch { setStorageFailed(true); }
-    }, 250);
-    return () => window.clearTimeout(timer);
+    try {
+      localStorage.setItem(COMPARISON_STORAGE_KEY, serializeComparison({ stocks, dates, query, dateInput }));
+      setStorageFailed(false);
+    } catch { setStorageFailed(true); }
   }, [comparisonReady, stocks, dates, query, dateInput, loading, dateLoading]);
 
   useEffect(() => {

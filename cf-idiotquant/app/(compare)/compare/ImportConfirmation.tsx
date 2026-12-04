@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { startImportCountdown } from '@/lib/features/compare/import';
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from '@/components/pageHeader';
 import styles from './ImportConfirmation.module.css';
 
@@ -21,8 +20,7 @@ export default function ImportConfirmation({ limit, onDecision }: {
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
-    const stop = startImportCountdown(setSeconds, () => decide(true));
-    return () => { stop(); element?.close(); };
+    return () => element?.close();
   }, [decide]);
 
   return <dialog ref={dialog} aria-labelledby="import-confirm-title" aria-describedby="import-confirm-description"
@@ -34,7 +32,13 @@ export default function ImportConfirmation({ limit, onDecision }: {
       두 목록을 합치면 {limit}종목 한도를 넘습니다. 교체하면 기존 종목과 비교 날짜가 지워집니다.
     </p>
     <div className="mt-4">
-      <p className="mb-2 text-xs text-neutral-500 dark:text-neutral-400">{seconds}초 후 새 목록으로 교체</p>
+      {/* 1초짜리 수명이 다섯 번 돈다 — 한 바퀴마다 1초를 빼고, 다 돌면 교체한다. */}
+      <p
+        className="expire mb-2 text-xs text-neutral-500 dark:text-neutral-400"
+        style={{ '--expire-ms': '1000ms', animationIterationCount: 5 } as React.CSSProperties}
+        onAnimationIteration={() => setSeconds(value => value - 1)}
+        onAnimationEnd={() => { setSeconds(0); decide(true); }}
+      >{seconds}초 후 새 목록으로 교체</p>
       <div role="progressbar" aria-label="자동 교체까지 남은 시간" aria-valuemin={0} aria-valuemax={5} aria-valuenow={seconds} aria-valuetext={`${seconds}초 남음`}
         className="h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
         <div className={`${styles.countdown} h-full rounded-full bg-brand dark:bg-[#a15669]`} />

@@ -686,12 +686,21 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   pointer-events: none;
 }
 
+/* 수명 — 아무것도 움직이지 않고 정해진 시간만 흐른다. 끝나면 onAnimationEnd 로 치운다.
+   보이는 것과 함께 생기고 사라지므로, 지운 뒤에 남는 타이머가 없다. 움직임이 없어
+   prefers-reduced-motion 에서도 그대로 돈다(꺼지면 끝 신호가 안 온다).
+   display:none 인 요소에는 애니메이션이 돌지 않는다. */
+@keyframes expire { to { --expire: 1; } }
+.expire { animation: expire var(--expire-ms, 1s) linear both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .animate-float { animation: none; }
   /* 연출은 뜻이 아니라 덤이다 — 끄면 결과 화면만 남는다 */
-  .candle-in, .flash-mine, .reveal-answer, .pop-in, .float-combat-text, .shake-crit, .banner-pop { animation: none; }
+  .candle-in, .flash-mine, .reveal-answer, .pop-in, .float-combat-text { animation: none; }
+  /* 둘은 끝 신호로 상태를 치운다 — 움직임만 빼고 시간은 남긴다 */
+  .shake-crit, .banner-pop { animation-name: expire; }
   /* 깜빡임은 끄되 글자는 남긴다 — 사라지면 "아무 키나 누르세요"를 못 읽는다 */
   .retro-blink { animation: none; opacity: 1; }
 }
