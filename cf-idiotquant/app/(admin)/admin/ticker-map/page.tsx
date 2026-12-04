@@ -150,11 +150,6 @@ export default function TickerMapPage() {
     load(1);
   }, [country, source, status]);
 
-  // Reset addCountry when filter country changes
-  useEffect(() => {
-    if (country === "KR" || country === "US") setAddCountry(country);
-  }, [country]);
-
   const handleSearch = (val: string) => {
     setQ(val);
     void load(1, val);
@@ -279,7 +274,13 @@ export default function TickerMapPage() {
             {COUNTRY_OPTIONS.map(opt => (
               <button
                 key={opt.value}
-                onClick={() => { setCountry(opt.value); setPage(1); }}
+                onClick={() => {
+                  if (opt.value !== country && (opt.value === "KR" || opt.value === "US")) {
+                    setAddCountry(opt.value);
+                  }
+                  setCountry(opt.value);
+                  setPage(1);
+                }}
                 className={cn(
                   "min-h-[44px] min-w-[44px] flex-1 px-3 py-1.5 text-xs font-black transition-colors",
                   country === opt.value

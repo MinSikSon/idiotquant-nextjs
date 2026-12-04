@@ -346,24 +346,6 @@ export function NavbarWithSimpleLinks() {
     };
   }, [pathname, inGame, fixedPageIdentity]);
 
-  /* Theme sync: persist choice in localStorage, hydrate on mount */
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    // 기본값은 다크 — 저장된 선택이 'light'일 때만 밝게 간다(OS 설정은 보지 않는다).
-    // layout.tsx의 선반영 스크립트와 판정 기준이 같아야 마운트 순간 테마가 뒤집히지 않는다.
-    if (localStorage.getItem("theme") !== "light") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-    const observer = new MutationObserver(() => {
-      const isDark = document.documentElement.classList.contains("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-
   const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
   const userMenu = (compact: boolean) => {
     const groups = [

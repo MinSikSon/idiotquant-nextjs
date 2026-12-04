@@ -594,7 +594,6 @@ function ScreenerContent() {
     const [viewMode, setViewMode] = useState<ViewMode>(
         () => parseViewMode(searchParams.get('view') ?? saved.view)
     );
-    const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         if (!filterOpen) return;
@@ -875,7 +874,12 @@ function ScreenerContent() {
     // 그룹 구성이 달라지면 펼침 상태를 다시 잡는다. groupMode 만 보면 필터를 바꿔 그룹이
     // 통째로 바뀌었을 때 옛 키가 남아 "전부 접힘"이 된다.
     const groupSignature = (groups ?? []).map(g => g.key).join('|');
-    useEffect(() => { setOpenGroups(defaultOpenGroups(groups)); }, [groupSignature]); // eslint-disable-line react-hooks/exhaustive-deps
+    const [previousGroupSignature, setPreviousGroupSignature] = useState(groupSignature);
+    const [openGroups, setOpenGroups] = useState(() => defaultOpenGroups(groups));
+    if (groupSignature !== previousGroupSignature) {
+        setPreviousGroupSignature(groupSignature);
+        setOpenGroups(defaultOpenGroups(groups));
+    }
 
     // 묶기는 뷰 모드와 무관하게 같은 동작이라 props 를 한 번만 만든다 —
     // 예전에는 데스크톱 표에만 붙어 있어서 기본 뷰(비율)와 폰에서는 눌러도 아무 일이 없었다.

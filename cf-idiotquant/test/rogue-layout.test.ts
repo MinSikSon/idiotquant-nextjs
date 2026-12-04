@@ -304,9 +304,11 @@ test("끊김 안내는 늘 떠 있는 작은 단추 하나다 — 본문은 눌�
     // ── 안내 자체는 있어야 한다 — 없애서 통과시키면 안 된다
     const idx = s.indexOf("{online && !linked && (");
     assert.ok(idx > 0, "끊김 안내가 통째로 사라졌다 — 누른 키가 안 먹는 까닭을 어디서도 안 적는다");
-    const stop = s.indexOf("{/* 층 돌발 이벤트", idx);
-    assert.ok(stop > idx, "안내 블록의 끝을 못 찾았다 — 이 테스트가 무엇을 재는지 잃었다");
-    const block = s.slice(idx, stop);
+    assert.match(s.slice(idx), /^\{online && !linked && \(\s*<ConnectionNotice\b/);
+    const noticeStart = s.indexOf("function ConnectionNotice(");
+    const noticeEnd = s.indexOf("export default function Rogue(", noticeStart);
+    assert.ok(noticeStart > 0 && noticeEnd > noticeStart);
+    const block = s.slice(noticeStart, noticeEnd);
 
     // ── 늘 떠 있는 쪽은 **크기가 못 박힌 단추**다 (모서리 한 칸)
     assert.match(block, /\bh-7 w-7\b/, "늘 떠 있는 단추의 크기가 안 박혀 있다 — 글이 길어지면 지도를 덮는다");

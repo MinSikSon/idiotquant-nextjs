@@ -29,10 +29,13 @@ export default function RefillSettings({
 }) {
     const editorId = useId();
     const [editing, setEditing] = useState(false);
-    const [budget, setBudget] = useState("");
-    useEffect(() => {
-        setBudget(String(data.monthly_budget_krw ?? 0));
-    }, [data.monthly_budget_krw]);
+    const savedBudget = data.monthly_budget_krw;
+    const [previousBudget, setPreviousBudget] = useState(savedBudget);
+    const [budget, setBudget] = useState(() => String(savedBudget ?? 0));
+    if (!Object.is(savedBudget, previousBudget)) {
+        setPreviousBudget(savedBudget);
+        setBudget(String(savedBudget ?? 0));
+    }
     useEffect(() => {
         if (data.saveState === "fulfilled") setEditing(false);
         if (data.saveState === "rejected" && isMaster && data.has_account) setEditing(true);

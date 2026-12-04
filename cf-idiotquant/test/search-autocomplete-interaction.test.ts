@@ -9,6 +9,8 @@ import { buildStockSearchIndex, findStockSuggestions } from '../lib/utils/stockS
 function harness(extra: Record<string, unknown> = {}) {
   const slots: any[] = [];
   let cursor = 0;
+  let rendering = false;
+  let renderAgain = false;
   const selected: string[] = [];
   const jsx = (type: unknown, props: unknown) => ({ type, props });
   const output = { exports: {} as any };
@@ -23,9 +25,21 @@ function harness(extra: Record<string, unknown> = {}) {
         useState(initial: unknown) {
           const index = cursor++;
           if (!(index in slots)) slots[index] = initial;
-          return [slots[index], (value: any) => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
+          return [slots[index], (value: any) => {
+            const next = typeof value === 'function' ? value(slots[index]) : value;
+            if (Object.is(next, slots[index])) return;
+            slots[index] = next;
+            if (rendering) renderAgain = true;
+          }];
         },
-        useMemo: (callback: () => unknown) => callback(),
+        useMemo(callback: () => unknown, dependencies: unknown[]) {
+          const index = cursor++;
+          const previous = slots[index];
+          if (!previous || dependencies.some((value, i) => !Object.is(value, previous.dependencies[i]))) {
+            slots[index] = { value: callback(), dependencies };
+          }
+          return slots[index].value;
+        },
         useEffect() {},
         useRef: () => ({ current: null }),
         useId: () => 'search-test',
@@ -41,8 +55,20 @@ function harness(extra: Record<string, unknown> = {}) {
     },
   });
   let tree: any;
-  const props = { validCorpNameArray: ['삼성전자', '삼성전기', 'AAPL'], onSearchButton: (value: string) => selected.push(value), ...extra };
-  function render() { cursor = 0; tree = output.exports.default(props); }
+  const props = { value: undefined as string | undefined, validCorpNameArray: ['삼성전자', '삼성전기', 'AAPL'], onSearchButton: (value: string) => selected.push(value), ...extra };
+  function render() {
+    rendering = true;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      cursor = 0;
+      renderAgain = false;
+      tree = output.exports.default(props);
+      if (!renderAgain) {
+        rendering = false;
+        return;
+      }
+    }
+    throw new Error('Too many renders');
+  }
   function nodes(node: any): any[] {
     if (!node || typeof node !== 'object') return [];
     if (Array.isArray(node)) return node.flatMap(item => nodes(item));
@@ -62,6 +88,7 @@ function harness(extra: Record<string, unknown> = {}) {
     input,
     search: () => nodes(tree).find(node => node.type === 'button' && node.props.children === '검색').props,
     setOptions(value: string[]) { props.validCorpNameArray = value; render(); },
+    setValue(value: string) { props.value = value; render(); },
   };
 }
 
@@ -99,6 +126,19 @@ test('한글 조합 Enter는 검색하지 않고 Escape는 후보만 닫고 검�
   assert.equal(app.input()['aria-expanded'], false);
   assert.equal(app.input().value, '삼성');
   assert.equal(app.input()['aria-activedescendant'], undefined);
+});
+
+test('부모가 검색어 또는 후보 목록을 바꾸면 이전 키보드 선택으로 검색하지 않는다', () => {
+  const app = harness();
+  app.type('삼성');
+  app.key('ArrowDown');
+  app.setOptions(['삼성물산', '삼성생명', 'AAPL']);
+  assert.equal(app.input()['aria-activedescendant'], undefined);
+  app.key('ArrowDown');
+  app.setValue('AAP');
+  assert.equal(app.input()['aria-activedescendant'], undefined);
+  app.key('Enter');
+  assert.deepEqual(app.selected, ['AAP']);
 });
 
 test('제한 목록에서는 불일치 입력을 막고 후보 터치와 대소문자 무관한 정확한 입력을 허용한다', () => {

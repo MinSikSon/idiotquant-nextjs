@@ -595,6 +595,54 @@ function higher(a: Record<string, number>, b: Record<string, number>): Record<st
     return out;
 }
 
+function ConnectionNotice({ online, netText, netLost, onLeave, onCopyInvite }: {
+    online: "host" | "guest";
+    netText: string;
+    netLost: boolean;
+    onLeave: () => void;
+    onCopyInvite: () => void;
+}) {
+    const [netOpen, setNetOpen] = useState(false);
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => setNetOpen((v) => !v)}
+                aria-label={netText}
+                aria-expanded={netOpen}
+                title={netText}
+                className={`absolute top-1 right-1 z-20 grid h-7 w-7 place-items-center rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)]/90 font-[family-name:var(--font-plex-mono)] text-[13px] leading-none ${netLost ? "text-[var(--rg-trap)]" : "text-[var(--rg-gold)]"
+                    }`}
+            >
+                {netLost ? "⚠" : "⋯"}
+            </button>
+            {netOpen && (
+                <div className="absolute top-9 right-1 z-20 flex max-w-[calc(100%-0.5rem)] flex-col items-end gap-1.5 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-2 font-[family-name:var(--font-plex-mono)] text-[12px] text-[var(--rg-strong)] shadow-[0_0_0_1px_var(--rg-shadow)]">
+                    <span className="text-right">{netText}</span>
+                    {online === "guest" && (
+                        <button
+                            type="button"
+                            onClick={onLeave}
+                            className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
+                        >
+                            기다리지 않고 나가기
+                        </button>
+                    )}
+                    {online === "host" && (
+                        <button
+                            type="button"
+                            onClick={onCopyInvite}
+                            className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
+                        >
+                            초대 링크 복사
+                        </button>
+                    )}
+                </div>
+            )}
+        </>
+    );
+}
+
 export default function Rogue() {
     const [state, setState] = useState<GameState | null>(null);
     const [sheet, setSheet] = useState<
@@ -941,8 +989,6 @@ export default function Rogue() {
      * 손님이 붙고 떠날 때마다 `syncGuests` 가 이 칸을 **직접** 채운다.
      */
     const [guests, setGuests] = useState<{ who: number; nick?: string; origin?: HeroOrigin; linked: boolean }[]>([]);
-    /** 우상단 단추를 눌러 안내를 펼쳤는가 — **지도를 가리는 것은 이때뿐**이다. */
-    const [netOpen, setNetOpen] = useState(false);
     /** 지도 하단 단추 줄의 「성장」 단추를 눌러 펼쳤는가. */
     const [altarOpen, setAltarOpen] = useState(false);
     /** 정령술사의 ★ 단추를 눌러 원소 고르기 줄을 펼쳤는가. */
@@ -958,10 +1004,6 @@ export default function Rogue() {
      * 열기만 해도 도로 들어온다. 자리표는 그 브라우저가 계속 쓰는 값이라 안 새어 나간다.
      */
     const banned = useRef<Set<string>>(new Set());
-    // 다시 이어지면 접어 둔다. 안 그러면 다음에 끊겼을 때 **묻지도 않고 펼쳐진 채로** 뜬다.
-    useEffect(() => {
-        if (linked) setNetOpen(false);
-    }, [linked]);
     /**
      * 이어진 곳 — **방장은 여럿(정원까지), 손님은 하나(방장)뿐이다.**
      *
@@ -2253,42 +2295,13 @@ export default function Rogue() {
                     계속 논다. 그래서 지금은 **모서리 한 칸만 쓰고**, 가리는 것은 내가 보자고
                     누른 순간뿐이다. */}
                 {online && !linked && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => setNetOpen((v) => !v)}
-                            aria-label={netText}
-                            aria-expanded={netOpen}
-                            title={netText}
-                            className={`absolute top-1 right-1 z-20 grid h-7 w-7 place-items-center rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)]/90 font-[family-name:var(--font-plex-mono)] text-[13px] leading-none ${netLost ? "text-[var(--rg-trap)]" : "text-[var(--rg-gold)]"
-                                }`}
-                        >
-                            {netLost ? "⚠" : "⋯"}
-                        </button>
-                        {netOpen && (
-                            <div className="absolute top-9 right-1 z-20 flex max-w-[calc(100%-0.5rem)] flex-col items-end gap-1.5 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-2 font-[family-name:var(--font-plex-mono)] text-[12px] text-[var(--rg-strong)] shadow-[0_0_0_1px_var(--rg-shadow)]">
-                                <span className="text-right">{netText}</span>
-                                {online === "guest" && (
-                                    <button
-                                        type="button"
-                                        onClick={() => closeRoom("방을 나왔다. 내 판으로 돌아왔다.")}
-                                        className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
-                                    >
-                                        기다리지 않고 나가기
-                                    </button>
-                                )}
-                                {online === "host" && (
-                                    <button
-                                        type="button"
-                                        onClick={copyInvite}
-                                        className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
-                                    >
-                                        초대 링크 복사
-                                    </button>
-                                )}
-                            </div>
-                        )}
-                    </>
+                    <ConnectionNotice
+                        online={online}
+                        netText={netText}
+                        netLost={netLost}
+                        onLeave={() => closeRoom("방을 나왔다. 내 판으로 돌아왔다.")}
+                        onCopyInvite={copyInvite}
+                    />
                 )}
 
                 {/* ── 그때그때 생기는 단추들(직업 기술 · 제단 · 상점) — **지도 하단, 상태 줄 바로 위.**
