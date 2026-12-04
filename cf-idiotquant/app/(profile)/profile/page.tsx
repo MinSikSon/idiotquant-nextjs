@@ -65,7 +65,9 @@ export default function ProfilePage() {
         setShowDanger(true);
         if (realAdmin || cooldownRequested.current) return;
         cooldownRequested.current = true;
-        void fetch("/api/proxy/user/withdraw-cooldown", { signal: AbortSignal.timeout(8000) })
+        const request = new AbortController();
+        const timeout = window.setTimeout(() => request.abort(), 8000);
+        void fetch("/api/proxy/user/withdraw-cooldown", { signal: request.signal })
             .then(response => {
                 if (!response.ok) throw new Error("Cooldown unavailable");
                 return response.json();
@@ -74,7 +76,8 @@ export default function ProfilePage() {
                 const days = result?.days == null ? NaN : Number(result.days);
                 setCooldownDays(Number.isInteger(days) && days >= 0 ? days : "unavailable");
             })
-            .catch(() => setCooldownDays("unavailable"));
+            .catch(() => setCooldownDays("unavailable"))
+            .finally(() => window.clearTimeout(timeout));
     }
 
     useEffect(() => {

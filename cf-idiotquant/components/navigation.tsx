@@ -301,7 +301,7 @@ export function NavbarWithSimpleLinks() {
       ? ({ background: "var(--rg-bg)", borderColor: "var(--rg-line-faint)" } as const)
       : undefined;
   const [moreOpen, setMoreOpen] = useState(false);
-  const mobileMenu = useRef<HTMLDialogElement>(null);
+  const mobileMenu = useRef<HTMLDialogElement | null>(null);
   const attachMobileMenu = useCallback((element: HTMLDialogElement | null) => {
     if (!element) mobileMenu.current?.close();
     mobileMenu.current = element;

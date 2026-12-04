@@ -36,6 +36,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
     require(name: string) {
       if (name === 'next-intl') return koreanIntl;
       if (name === 'react') return {
+        useCallback: <T>(callback: T) => callback,
         useLayoutEffect: (callback: () => unknown) => effects.push(callback),
         useState(initial: unknown) {
           const index = cursor++;
