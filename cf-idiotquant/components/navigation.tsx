@@ -606,14 +606,14 @@ export function NavbarWithSimpleLinks() {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();
         }}
         className="navigation-mobile-menu">
+        <div className="navigation-main sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--service-panel)] px-3">
+          <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "inline-flex")}>{logoText}</Link>
+          <button autoFocus type="button" aria-label={t("closeMenu")} onClick={() => mobileMenu.current?.close()}
+            className={cn("navigation-action service-button", CONTROL_FOCUS_CLS)}>
+            <X size={22} aria-hidden="true" />
+          </button>
+        </div>
         <div className="navigation-mobile-menu-content mx-auto max-w-lg px-4">
-          <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 flex min-h-14 items-center justify-between bg-[var(--service-panel)]">
-            <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "inline-flex")}>{logoText}</Link>
-            <button autoFocus type="button" aria-label={t("closeMenu")} onClick={() => mobileMenu.current?.close()}
-              className={cn("navigation-action service-button", CONTROL_FOCUS_CLS)}>
-              <X size={22} aria-hidden="true" />
-            </button>
-          </div>
           {userMenu(true)}
         </div>
       </dialog>}
