@@ -1,13 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Search } from "lucide-react";
 import { navigationCommands, navigationShortcut, searchNavigation } from "@/lib/navigationCommands";
 
 type QuickLink = { href: string; label: string };
+
+const subscribeToPlatform = () => () => {};
+const getApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
+const getServerPlatform = () => null;
 
 const descriptionKeys = {
   "/": "homeDesc",
@@ -26,8 +30,9 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
-  const [modifier, setModifier] = useState<string | null>(null);
-  const [option, setOption] = useState("Alt");
+  const isApple = useSyncExternalStore(subscribeToPlatform, getApplePlatform, getServerPlatform);
+  const modifier = isApple === null ? null : isApple ? "⌘" : "Ctrl";
+  const option = isApple ? "⌥" : "Alt";
   const router = useRouter();
   const commands = useMemo(() => navigationCommands(items).map(command => {
     const key = descriptionKeys[command.href as keyof typeof descriptionKeys];
@@ -48,12 +53,6 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
     dialog.current?.close();
     if (pathname !== href) router.push(href);
   }
-
-  useEffect(() => {
-    const isApple = /Mac|iPhone|iPad/.test(navigator.platform);
-    setModifier(isApple ? "⌘" : "Ctrl");
-    setOption(isApple ? "⌥" : "Alt");
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

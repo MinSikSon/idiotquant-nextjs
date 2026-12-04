@@ -281,8 +281,9 @@ export default function CompoundCalculatorPage() {
 }
 
 function Calculator() {
-    const [inputs, setInputs] = useState<CalcInputs>(DEFAULTS);
-    const [detail, setDetail] = useState<Detail>("simple");
+    const [{ inputs, detail }, setSettings] = useState<{ inputs: CalcInputs; detail: Detail }>({
+        inputs: DEFAULTS, detail: "simple",
+    });
     /* 좁은 화면에서만 접히는 설명글(FOLD)의 스위치. 넓은 화면은 이 값과 무관하게 늘 보인다. */
     const [showHelp, setShowHelp] = useState(false);
     /* 연도별 명세는 40년이면 40줄이다 — 처음엔 앞쪽만 편다. */
@@ -296,26 +297,28 @@ function Calculator() {
 
         const fromUrl = parse(new URLSearchParams(window.location.search));
         if (fromUrl) {
-            setInputs(fromUrl.inputs);
-            setDetail(fromUrl.detail);
+            saveSettings(fromUrl.inputs, fromUrl.detail);
             return;
         }
+        let savedInputs = DEFAULTS;
+        let savedDetail: Detail = "simple";
         try {
             const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) setInputs(sanitize(JSON.parse(saved)));
-            const savedDetail = localStorage.getItem(DETAIL_KEY);
-            if (savedDetail === "detailed" || savedDetail === "simple") setDetail(savedDetail);
+            if (saved) savedInputs = sanitize(JSON.parse(saved));
+            if (localStorage.getItem(DETAIL_KEY) === "detailed") savedDetail = "detailed";
         } catch {
             // 저장해둔 값이 깨졌으면 기본값으로 시작한다 — 화면을 막을 일은 아니다.
         }
+        saveSettings(savedInputs, savedDetail);
     }, []);
 
-    useEffect(() => {
+    function saveSettings(nextInputs: CalcInputs, nextDetail: Detail) {
+        setSettings({ inputs: nextInputs, detail: nextDetail });
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(inputs));
-            localStorage.setItem(DETAIL_KEY, detail);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextInputs));
+            localStorage.setItem(DETAIL_KEY, nextDetail);
         } catch { /* 저장 못 해도 계산은 된다 */ }
-    }, [inputs, detail]);
+    }
 
     /** 이 단계에서 실제로 쓰이는 조건. 안 보이는 항목은 계산에서도 빠진다. */
     const effective = useMemo(() => maskDetail(inputs, detail), [inputs, detail]);
@@ -323,7 +326,7 @@ function Calculator() {
     const goalYear = inputs.target > 0 ? result.rows.find(row => row.value >= inputs.target)?.year : undefined;
 
     const set = <K extends keyof CalcInputs>(key: K, value: CalcInputs[K]) =>
-        setInputs((prev) => sanitize({ ...prev, [key]: value }));
+        saveSettings(sanitize({ ...inputs, [key]: value }), detail);
 
     /* 씨앗만 바꾼다. 조건은 그대로 두고 "다른 갈래"만 다시 뽑는 것이다. */
     const reroll = () => set("seed", Math.floor(Math.random() * 1_000_000) + 1);
@@ -391,7 +394,7 @@ function Calculator() {
                     <Segmented
                         label="표시 항목"
                         value={detail}
-                        onChange={setDetail}
+                        onChange={(nextDetail) => saveSettings(inputs, nextDetail)}
                         options={[{ v: "simple" as Detail, label: "간단" }, { v: "detailed" as Detail, label: "상세" }]}
                     />
                 } />
@@ -822,10 +825,7 @@ function Calculator() {
                             finalRate: result.cumret,
                             totalInvestment: result.principal,
                         })}
-                        onLoad={(saved, savedDetail) => {
-                            setInputs(sanitize(saved as Partial<CalcInputs>));
-                            setDetail(savedDetail);
-                        }}
+                        onLoad={(saved, savedDetail) => saveSettings(sanitize(saved as Partial<CalcInputs>), savedDetail)}
                     />
                 </div>
 

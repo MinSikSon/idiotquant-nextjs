@@ -339,12 +339,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     }
   }, [balanceKey, dispatch]);
 
-  // 조건 저장 결과 토스트
-  useEffect(() => {
-    if (krQuantRule?.saveState === "fulfilled") addToast("success", "트레이딩 조건이 저장되었습니다.");
-    else if (krQuantRule?.saveState === "rejected") addToast("error", "조건 저장에 실패했습니다.");
-  }, [krQuantRule?.saveState]);
-
   useEffect(() => {
     const states = [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state];
     if (states.some(s => s === "fulfilled")) {
@@ -405,7 +399,14 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const doRebalancingAction = useCallback((groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => requestRebalancingAction("KR", balanceKey, groupId, action, body), [balanceKey]);
   const doPreviewRebalancing = useCallback((groupId: string, policy: RebalancingPolicy) => postRebalancingPreview("KR", balanceKey, groupId, policy), [balanceKey]);
   const doSaveGroupSettings = useCallback((groupId: string, settings: { quant_rule: QuantRule | null; budget_krw: number | null; side?: "buy" | "sell"; dca?: boolean; rebalancing?: RebalancingPolicy | null }) => dispatch(reqPostKrCapitalGroupUpdate({ key: balanceKey, groupId, updates: settings })).unwrap(), [dispatch, balanceKey]);
-  const doSaveQuantRule = (rule: any) => dispatch(reqPostKrQuantRule({ key: balanceKey, rule }));
+  const doSaveQuantRule = async (rule: QuantRule) => {
+    const result = await dispatch(reqPostKrQuantRule({ key: balanceKey, rule }));
+    if (reqPostKrQuantRule.fulfilled.match(result) && result.payload?.success !== false) {
+      addToast("success", "트레이딩 조건이 저장되었습니다.");
+    } else {
+      addToast("error", "조건 저장에 실패했습니다.");
+    }
+  };
   const doSaveBudget = (monthly_budget_krw: number) => dispatch(reqPostKrCapitalBudget({ key: balanceKey, monthly_budget_krw }));
 
   const summary = kiBalance.output2?.[0] || {};

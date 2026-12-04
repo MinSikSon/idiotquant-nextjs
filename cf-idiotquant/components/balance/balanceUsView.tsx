@@ -303,12 +303,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     }
   }, [balanceKey, dispatch]);
 
-  // 조건 저장 결과 토스트
-  useEffect(() => {
-    if (usQuantRule?.saveState === "fulfilled") addToast("success", "트레이딩 조건이 저장되었습니다.");
-    else if (usQuantRule?.saveState === "rejected") addToast("error", "조건 저장에 실패했습니다.");
-  }, [usQuantRule?.saveState]);
-
   useEffect(() => {
     if (!balanceKey || balanceKey === "undefined") return;
     // 같은 키로 이미 조회했으면 재조회하지 않음 (URL 동기화/재렌더로 인한 불필요한 반복 refresh 방지)
@@ -377,7 +371,14 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const doRebalancingAction = useCallback((groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => requestRebalancingAction("US", balanceKey, groupId, action, body), [balanceKey]);
   const doPreviewRebalancing = useCallback((groupId: string, policy: RebalancingPolicy) => postRebalancingPreview("US", balanceKey, groupId, policy), [balanceKey]);
   const doSaveGroupSettings = useCallback((groupId: string, settings: { quant_rule: QuantRule | null; budget_krw: number | null; side?: "buy" | "sell"; dca?: boolean; rebalancing?: RebalancingPolicy | null }) => dispatch(reqPostUsCapitalGroupUpdate({ key: balanceKey, groupId, updates: settings })).unwrap(), [dispatch, balanceKey]);
-  const doSaveQuantRule = (rule: any) => dispatch(reqPostUsQuantRule({ key: balanceKey, rule }));
+  const doSaveQuantRule = async (rule: QuantRule) => {
+    const result = await dispatch(reqPostUsQuantRule({ key: balanceKey, rule }));
+    if (reqPostUsQuantRule.fulfilled.match(result) && result.payload?.success !== false) {
+      addToast("success", "트레이딩 조건이 저장되었습니다.");
+    } else {
+      addToast("error", "조건 저장에 실패했습니다.");
+    }
+  };
 
   const out2 = kiBalance?.output2?.[0];
   const out3 = kiBalance?.output3;

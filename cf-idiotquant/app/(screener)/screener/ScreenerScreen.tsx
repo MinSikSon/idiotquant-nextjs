@@ -562,9 +562,12 @@ function ScreenerContent() {
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup'>(sharedWorldcup && !fromSharedScreen ? 'worldcup' : 'manual');
-    const filterButton = useRef<HTMLButtonElement>(null);
-    const worldcupBackButton = useRef<HTMLButtonElement>(null);
     const previousFilterMethod = useRef(filterMethod);
+    const focusFilterControl = useCallback((button: HTMLButtonElement | null) => {
+        if (!button || previousFilterMethod.current === filterMethod) return;
+        previousFilterMethod.current = filterMethod;
+        button.focus();
+    }, [filterMethod]);
 
     // 시가총액 필터 (KR: 억원, US: 백만 달러, URL param: mincap)
     // 시가총액 직접 입력값과 PBR 슬라이더의 중간값도 URL·저장 조합에서 그대로 복원해야
@@ -1187,12 +1190,6 @@ function ScreenerContent() {
         setComparisonSelection({ country, tickers: [] });
     };
 
-    useEffect(() => {
-        if (previousFilterMethod.current === filterMethod) return;
-        previousFilterMethod.current = filterMethod;
-        (filterMethod === 'worldcup' ? worldcupBackButton : filterButton).current?.focus();
-    }, [filterMethod]);
-
     const changeMarket = (value: 'KR' | 'US') => {
         if (country === value) return;
         setCountry(value);
@@ -1374,7 +1371,7 @@ function ScreenerContent() {
                 <div className="service-container">
                     <button
                         type="button"
-                        ref={worldcupBackButton}
+                        ref={filterMethod === 'worldcup' ? focusFilterControl : undefined}
                         className={styles.actionQuiet}
                         onClick={() => setFilterMethod('manual')}
                     >
@@ -1433,7 +1430,7 @@ function ScreenerContent() {
                         <div className={styles.filterActions}>
                             <button
                                 type="button"
-                                ref={filterButton}
+                                ref={filterMethod === 'manual' ? focusFilterControl : undefined}
                                 aria-expanded={filterOpen}
                                 aria-controls={filterOpen ? "screener-filters" : undefined}
                                 onClick={() => setFilterOpen(o => !o)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { CreditCard } from "lucide-react";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
@@ -8,18 +8,17 @@ import BillingHistory from "./BillingHistory";
 import BillingMembers, { type BillingMember } from "./BillingMembers";
 import BillingSubscriptions from "./BillingSubscriptions";
 
+function focusDetailHeading(heading: HTMLHeadingElement | null) {
+    heading?.focus();
+}
+
 export default function BillingManagement() {
     const [view, setView] = useState<"members" | "requests">("members");
     const [requestAccountId, setRequestAccountId] = useState<string | null>(null);
     const [requestsOpened, setRequestsOpened] = useState(false);
     const [selected, setSelected] = useState<{ id: string; member?: BillingMember } | null>(null);
     const [revision, setRevision] = useState(0);
-    const detailHeading = useRef<HTMLHeadingElement>(null);
     const memberButton = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (view === "members" && selected) detailHeading.current?.focus();
-    }, [view, selected]);
 
     function openRequests(accountId: string | null) {
         setRequestAccountId(accountId);
@@ -54,7 +53,7 @@ export default function BillingManagement() {
                             <button type="button" className={PAGE_ACTION_CLS}
                                 onClick={() => openRequests(selected.id)}>이 회원의 취소 요청</button>
                         </div>
-                        <h2 ref={detailHeading} tabIndex={-1} className="font-semibold">결제·발송 이력</h2>
+                        <h2 ref={focusDetailHeading} tabIndex={-1} className="font-semibold">결제·발송 이력</h2>
                         <BillingHistory key={selected.id} accountId={selected.id} member={selected.member} />
                     </div>
                 )}

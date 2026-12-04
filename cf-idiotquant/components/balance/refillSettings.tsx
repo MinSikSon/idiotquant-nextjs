@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Coins, ChevronDown, Pencil, X } from "lucide-react";
 import { DetailHelp } from "./detailHelp";
 
@@ -28,23 +28,25 @@ export default function RefillSettings({
     onSave: (monthlyBudgetKrw: number) => void;
 }) {
     const editorId = useId();
-    const [editing, setEditing] = useState(false);
-    const savedBudget = data.monthly_budget_krw;
+    const { saveState, has_account: hasAccount, monthly_budget_krw: savedBudget } = data;
+    const canEdit = !!isMaster && hasAccount;
+    const [editing, setEditing] = useState(saveState === "rejected" && canEdit);
+    const [previousSave, setPreviousSave] = useState({ saveState, isMaster, hasAccount });
     const [previousBudget, setPreviousBudget] = useState(savedBudget);
     const [budget, setBudget] = useState(() => String(savedBudget ?? 0));
     if (!Object.is(savedBudget, previousBudget)) {
         setPreviousBudget(savedBudget);
         setBudget(String(savedBudget ?? 0));
     }
-    useEffect(() => {
-        if (data.saveState === "fulfilled") setEditing(false);
-        if (data.saveState === "rejected" && isMaster && data.has_account) setEditing(true);
-    }, [data.saveState, isMaster, data.has_account]);
+    if (previousSave.saveState !== saveState || previousSave.isMaster !== isMaster || previousSave.hasAccount !== hasAccount) {
+        setPreviousSave({ saveState, isMaster, hasAccount });
+        if (saveState === "fulfilled") setEditing(false);
+        else if (saveState === "rejected" && canEdit) setEditing(true);
+    }
 
     const saving = data.saveState === "pending";
     const dirty = String(data.monthly_budget_krw ?? 0) !== budget.trim();
     const amount = Number(budget);
-    const canEdit = !!isMaster && data.has_account;
     const canSave = canEdit && dirty && budget.trim() !== "" && Number.isFinite(amount) && amount >= 0 && !saving;
     const editorOpen = editing;
 
