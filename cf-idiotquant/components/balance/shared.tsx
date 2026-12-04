@@ -137,6 +137,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
         <Key size={12} aria-hidden="true" /> <span className="hidden min-[360px]:inline">MASTER MODE</span>
       </div>
       <span className="hidden shrink-0 text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:inline">{label}</span>
+      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
       <div data-account-picker className="relative min-w-0 flex-1 sm:w-80 sm:max-w-[50%] sm:flex-none">
         {mobile ? <>
           <button
@@ -219,7 +220,6 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
         </div>}
         {showSelectedId && <p className="break-all px-1 text-xs text-[var(--service-muted)]">관리 ID {balanceKey}</p>}
       </div>
-      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
     </div>
   );
 }
