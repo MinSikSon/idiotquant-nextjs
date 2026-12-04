@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { latestCompletedQuarter, mergeValuationSnapshots, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
 import { sampleSnapshots, sampleStocks } from "../app/(profile)/mailing/onboarding/historySample.ts";
-import { GET as getCurrentValuation } from "../app/(api)/api/proxy/newsletter-current/route.ts";
+import { loadCurrentValuation } from "../lib/server/newsletterCurrent.ts";
 
 const stock = { market: "KR", ticker: "005930" } as const;
 const archived = {
@@ -28,8 +28,7 @@ test("newsletter current valuation reads the market source configured for local 
         assert.equal(options.headers, undefined);
         return Response.json({ success: true, data: [{ ticker: "035420", scan_date: "20261111", last_price: 193000 }] });
     });
-    const request = new Request("http://localhost/api/proxy/newsletter-current?stock=KR%3A035420");
-    const response = await getCurrentValuation(request);
+    const response = await loadCurrentValuation({ market: "KR", ticker: "035420" });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).data.price, 193000);
     assert.equal(source.mock.callCount(), 1);
