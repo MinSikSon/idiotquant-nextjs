@@ -3,8 +3,9 @@
 import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
 
@@ -19,8 +20,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [pendingAction, setPendingAction] = useState<string | null>(null);
     const busy = pendingAction !== null;
     const sendingTest = pendingAction === "send-now";
-    const [loading, setLoading] = useState(true);
-    const [refresh, setRefresh] = useState(0);
+    const loadSettings = useCallback(() => apiRequest("/billing/mailing"), []);
+    const { result: loadedSettings, retry } = useClientQuery(loadSettings, initialPreference ?? "");
+    const [appliedSettings, setAppliedSettings] = useState(loadedSettings);
+    const loading = !loadedSettings;
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
@@ -44,19 +47,17 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         status.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     }, [notice]);
 
-    useEffect(() => {
-        let current = true;
-        void apiRequest("/billing/mailing").then(result => {
-            if (!current) return;
-            if (result.success) {
-                setSettings(result.data);
-                setPreference(initialPreference ?? result.data.preference ?? "KR,US:0000");
-                setEmail(result.data.pendingRecipient ?? result.data.recipient ?? result.data.accountEmail ?? "");
-            } else setError(result.error);
-            setLoading(false);
-        });
-        return () => { current = false; };
-    }, [refresh, initialPreference]);
+    if (loadedSettings !== appliedSettings) {
+        setAppliedSettings(loadedSettings);
+        if (loadedSettings?.data?.success) {
+            const next: Settings = loadedSettings.data.data;
+            setSettings(next);
+            setPreference(initialPreference ?? next.preference ?? "KR,US:0000");
+            setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
+        } else if (loadedSettings) {
+            setError(loadedSettings.data?.error ?? "메일 수신 설정을 불러오지 못했습니다.");
+        }
+    }
 
     function pollTestStatus(id: string, recipient: string) {
         setCheckingTest(true);
@@ -290,7 +291,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                 <div>
                     <p role="alert" className="text-sm">{error}</p>
                     {!settings && <button type="button" className="min-h-11 text-sm font-semibold text-brand-ink"
-                        onClick={() => { setError(""); setLoading(true); setRefresh(count => count + 1); }}>다시 불러오기</button>}
+                        onClick={() => { setError(""); retry(); }}>다시 불러오기</button>}
                 </div>
             )}
             <details onToggle={event => setShowExample(event.currentTarget.open)} className="group border-y border-[var(--service-line)]">

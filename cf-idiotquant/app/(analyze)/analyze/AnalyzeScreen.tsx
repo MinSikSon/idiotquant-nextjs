@@ -1,5 +1,6 @@
 'use client';
 
+import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
 import { useLocale, useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import * as Tabs from '@radix-ui/react-tabs';
@@ -423,9 +424,7 @@ function AnalyzeContent() {
   const analysisPath = tickerFromUrl ? analysisHref(tickerFromUrl, returnTo ?? undefined) : '/analyze';
   const loginHref = `/login?callbackUrl=${encodeURIComponent(analysisPath)}`;
 
-  useEffect(() => {
-    if (session?.user?.id) dispatch(reqGetMyLikes());
-  }, [session?.user?.id, dispatch]);
+  useLoadWatchlist(session?.user?.id ?? false);
 
   const handleToggleLike = async () => {
     if (!tickerFromUrl || likeBusy) return;

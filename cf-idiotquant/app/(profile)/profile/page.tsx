@@ -2,7 +2,7 @@
 
 import { useSession, signOut } from "next-auth/react";
 import { redirect } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
@@ -11,16 +11,30 @@ import UsageCard from "@/components/profile/usageCard";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import { cn } from "@/lib/utils";
 
+import { useClientQuery } from "@/lib/utils/clientQuery";
+
+type Nickname = { nickname?: string; canChange?: boolean; unlimited?: boolean; nextChangeAt?: number | null };
+
+async function loadNickname(signal: AbortSignal): Promise<Nickname> {
+    const response = await fetch("/api/user/nickname", { signal });
+    if (!response.ok) throw new Error("Nickname unavailable");
+    return response.json();
+}
+
 const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 export default function ProfilePage() {
     const { data: session, status } = useSession();
-    const [nickname, setNickname] = useState("");
-    const [nicknameInput, setNicknameInput] = useState("");
+    const { result: nicknameResult } = useClientQuery(status === "authenticated" ? loadNickname : null);
+    const [savedNickname, setSavedNickname] = useState<Nickname>();
+    const [nicknameDraft, setNicknameInput] = useState<string>();
     const [nicknameMessage, setNicknameMessage] = useState("");
-    const [nicknameCanChange, setNicknameCanChange] = useState(true);
-    const [nicknameUnlimited, setNicknameUnlimited] = useState(false);
-    const [nicknameNextChangeAt, setNicknameNextChangeAt] = useState<number | null>(null);
+    const nicknameInfo = savedNickname ?? nicknameResult?.data;
+    const nickname = nicknameInfo?.nickname ?? "";
+    const nicknameInput = nicknameDraft ?? nickname;
+    const nicknameCanChange = nicknameInfo?.canChange !== false;
+    const nicknameUnlimited = nicknameInfo?.unlimited === true;
+    const nicknameNextChangeAt = nicknameInfo?.nextChangeAt ?? null;
     const [savingNickname, setSavingNickname] = useState(false);
     // 관리자가 일반 사용자 화면을 보는 중인가. 스위치는 **접히지 않는다** — 이 화면의
     // 관리자 칸이 통째로 사라지면 켜 놓고 끌 자리가 없어진다(lib/viewAsUser.ts).
@@ -80,20 +94,6 @@ export default function ProfilePage() {
             .finally(() => window.clearTimeout(timeout));
     }
 
-    useEffect(() => {
-        if (status !== "authenticated") return;
-        fetch("/api/user/nickname")
-            .then(r => r.ok ? r.json() : Promise.reject())
-            .then(d => {
-                setNickname(d.nickname ?? "");
-                setNicknameInput(d.nickname ?? "");
-                setNicknameCanChange(d.canChange !== false);
-                setNicknameUnlimited(d.unlimited === true);
-                setNicknameNextChangeAt(d.nextChangeAt ?? null);
-            })
-            .catch(() => {});
-    }, [status]);
-
     const saveNickname = async () => {
         const value = nicknameInput.trim();
         if (value.length < 2 || value.length > 20) {
@@ -110,16 +110,11 @@ export default function ProfilePage() {
             });
             const data = await response.json();
             if (response.status === 429) {
-                setNicknameCanChange(false);
-                setNicknameUnlimited(false);
-                setNicknameNextChangeAt(data.nextChangeAt ?? null);
+                setSavedNickname({ nickname, canChange: false, nextChangeAt: data.nextChangeAt });
             }
             if (!response.ok) throw new Error(data.error ?? "닉네임을 저장하지 못했습니다.");
-            setNickname(data.nickname);
-            setNicknameInput(data.nickname);
-            setNicknameCanChange(data.canChange !== false);
-            setNicknameUnlimited(data.unlimited === true);
-            setNicknameNextChangeAt(data.nextChangeAt ?? null);
+            setSavedNickname(data);
+            setNicknameInput(undefined);
             setNicknameMessage("저장했습니다.");
         } catch (error) {
             setNicknameMessage(error instanceof Error ? error.message : "닉네임을 저장하지 못했습니다.");

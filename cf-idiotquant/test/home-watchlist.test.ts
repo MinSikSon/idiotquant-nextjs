@@ -14,6 +14,7 @@ const transpile = (file: string) => ts.transpileModule(readFileSync(new URL(file
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
 const source = transpile('../components/home-watchlist.tsx');
+const querySource = transpile('../lib/utils/clientQuery.ts');
 const stockRowSource = transpile('../components/watchlist-stock-row.tsx');
 
 // 홈 컴포넌트를 실행하고 네트워크와 React 상태 경계만 제어한다.
@@ -37,7 +38,7 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
     const react = {
         useState(initial: unknown) {
             const index = cursor++;
-            if (!(index in slots)) slots[index] = initial;
+            if (!(index in slots)) slots[index] = typeof initial === 'function' ? initial() : initial;
             return [slots[index], (value: any) => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
         },
         useRef(initial: unknown) {
@@ -47,11 +48,26 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
         },
         useMemo: memo,
         useCallback: (fn: () => unknown, deps: any[]) => memo(() => fn, deps),
+        useSyncExternalStore(subscribe: (listener: () => void) => () => void, getSnapshot: () => unknown) {
+            const index = cursor++;
+            if (slots[index]?.subscribe !== subscribe) {
+                const previous = slots[index];
+                const entry = { subscribe, cleanup: undefined as (() => void) | undefined };
+                slots[index] = entry;
+                effects.push(() => {
+                    previous?.cleanup?.();
+                    entry.cleanup = subscribe(() => {});
+                });
+            }
+            return getSnapshot();
+        },
         useEffect(fn: () => unknown, deps: any[]) {
             const index = cursor++;
             if (!slots[index] || !equal(slots[index], deps)) { slots[index] = deps; effects.push(fn); }
         },
     };
+    const query = {};
+    runInNewContext(querySource, { exports: query, AbortController, queueMicrotask, require: () => react });
     const jsx = (type: any, props: unknown): any => typeof type === 'function' ? type(props) : ({ type, props });
     const output = { exports: {} as { HomeWatchlist: () => any; WatchlistSample: () => any } };
     runInNewContext(source, { exports: output.exports, module: output, process: { env: {} },
@@ -59,6 +75,7 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
         require: function require(name: string) {
             if (name === 'next-intl') return { ...koreanIntl, useLocale: () => locale };
             if (name === 'react') return react;
+            if (name.endsWith('/clientQuery')) return query;
             if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
             if (name === 'next/link') return { __esModule: true, default: 'a' };
             if (name === 'lucide-react') return {};

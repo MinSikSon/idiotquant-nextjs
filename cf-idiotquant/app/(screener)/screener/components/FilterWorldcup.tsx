@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { worldcupCode, worldcupFilters, worldcupRounds, type WorldcupAnswer, type WorldcupFilters } from '../worldcup';
 
 import styles from './worldcup.module.css';
@@ -22,7 +22,8 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
     const round = rounds[step];
     const proposed = worldcupFilters(answers, country);
     const shareCode = done ? worldcupCode(country, answers) : null;
-    useEffect(() => {
+    const bindSharePath = useCallback((section: HTMLElement | null) => {
+        if (!section) return;
         onSharePathChange(shareCode ? `/screener?w=${shareCode}` : undefined);
         return () => onSharePathChange(undefined);
     }, [onSharePathChange, shareCode]);
@@ -37,7 +38,7 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
         setStep(step + 1);
     };
 
-    return <section aria-label="내 투자 기준 월드컵" className={styles.worldcup}>
+    return <section ref={bindSharePath} aria-label="내 투자 기준 월드컵" className={styles.worldcup}>
         <div className={styles.header}>
             <p>투자 기준 월드컵</p>
             <span className="tabular-nums text-neutral-500 dark:text-neutral-400">{country === 'US' ? '미국' : '국내'} · {done ? '선택 완료' : `${step + 1} / ${rounds.length}`}</span>

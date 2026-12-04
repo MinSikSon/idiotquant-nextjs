@@ -1,5 +1,6 @@
 "use client";
 
+import { useBalanceAutoRefresh } from "./useBalanceAutoRefresh";
 import { postRebalancingPreview, requestRebalancingAction } from "@/lib/features/capital/capitalAPI";
 import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capital/rebalancing";
 import type { BalanceTabs } from "./balanceTabs";
@@ -303,13 +304,14 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     fetchAll(balanceKey);
   }, [session, status, dispatch, router, balanceKey, fetchAll]);
 
-  const lastCapitalResults = useRef<{ token: string; group?: string }>();
+  const lastCapitalResults = useRef<{ token: string; group?: string; balanceState: typeof kiBalance.state }>();
   useEffect(() => {
     const states = [usCapitalPlusAll?.state, usCapitalPlusOne?.state, usCapitalMinusAll?.state, usCapitalMinusOne?.state, usCapitalResetAll?.state, usCapitalResetOne?.state];
     const token = states.join("|");
     const group = usGroupOp?.state;
     const previous = lastCapitalResults.current;
-    lastCapitalResults.current = { token, group };
+    lastCapitalResults.current = { token, group, balanceState: kiBalance.state };
+    if (kiBalance.state === "fulfilled" && previous?.balanceState !== kiBalance.state) setLastUpdated(new Date());
     const tokenUpdated = previous?.token !== token && states.some(state => state === "fulfilled");
     const groupUpdated = previous?.group !== group && group === "fulfilled";
     if (tokenUpdated || groupUpdated) dispatch(reqGetUsCapital(balanceKey));
@@ -317,19 +319,15 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     if (previous?.group !== group && group === "rejected") {
       addToast("error", usGroupOp.error || "종목 작업에 실패했습니다.");
     }
-  }, [usCapitalPlusAll?.state, usCapitalPlusOne?.state, usCapitalMinusAll?.state, usCapitalMinusOne?.state, usCapitalResetAll?.state, usCapitalResetOne?.state, usGroupOp, balanceKey, dispatch, addToast]);
+  }, [usCapitalPlusAll?.state, usCapitalPlusOne?.state, usCapitalMinusAll?.state, usCapitalMinusOne?.state, usCapitalResetAll?.state, usCapitalResetOne?.state, usGroupOp, balanceKey, dispatch, addToast, kiBalance.state]);
 
-  useEffect(() => {
-    if (kiBalance.state === "fulfilled") setLastUpdated(new Date());
-  }, [kiBalance.state]);
-
-  useEffect(() => {
-    if (!autoRefresh) return;
-    const interval = setInterval(() => {
-      if (balanceKey) { dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey)); dispatch(reqGetUsCapital(balanceKey)); }
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [autoRefresh, balanceKey, dispatch]);
+  const refreshBalance = useCallback(() => {
+    if (balanceKey) {
+      dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey));
+      dispatch(reqGetUsCapital(balanceKey));
+    }
+  }, [balanceKey, dispatch]);
+  useBalanceAutoRefresh(autoRefresh, refreshBalance);
 
   // StockListTable(memo)에 전달되는 핸들러 — useCallback으로 참조 고정해 잔고 자동새로고침 등에서 테이블 재렌더 방지
   const doTokenPlusAll = useCallback((num: number) => dispatch(reqPostUsCapitalTokenPlusAll({ key: balanceKey, num })), [dispatch, balanceKey]);

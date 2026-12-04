@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Lock, Plus, X } from "lucide-react";
 import styles from "./research-preview.module.css";
 import { StockLogo } from "@/components/stockLogo";
@@ -15,6 +15,7 @@ import { useStockSearchModal } from "@/components/stock-search-provider";
 import { useStrategyText } from "@/i18n/strategy-labels";
 import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, parsePreviewStock } from "@/lib/researchPreview";
 import type { StaticStockData } from "@/lib/utils/stockSearchData";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useStockDirectory } from "@/lib/utils/useStockDirectory";
 import { CONTROL_INPUT_CLS } from "@/lib/ui-controls";
 
@@ -40,17 +41,14 @@ function PreviewResults({ mode, request, stocks, discoveryCountry, strategyLabel
 }) {
     const t = useTranslations("researchPreview");
     const locale = useLocale();
-    const [results, setResults] = useState<Result[] | null>(null);
-    const [failed, setFailed] = useState(false);
-    useEffect(() => {
-        const controller = new AbortController();
+    const load = useCallback((signal: AbortSignal) => {
         const read = async (url: string) => {
-            const response = await fetch(url, { signal: controller.signal });
+            const response = await fetch(url, { signal });
             if (!response.ok) throw new Error("preview");
             return response.json();
         };
         const selection = stocks ?? [];
-        const load = request && discoveryCountry
+        return request && discoveryCountry
             ? read(request).then(result => (result.data as Result[]).map(row => ({ ...row, country: discoveryCountry })))
             : Promise.allSettled(selection.map(stock => read("/api/public/home-quote?" + new URLSearchParams({
                 ticker: stock.ticker, country: stock.country,
@@ -58,10 +56,10 @@ function PreviewResults({ mode, request, stocks, discoveryCountry, strategyLabel
                 if (!entries.some(entry => entry.status === "fulfilled")) throw new Error("quote");
                 return entries.map((entry, index) => entry.status === "fulfilled" ? entry.value : selection[index]);
             });
-        load.then(rows => { if (!controller.signal.aborted) setResults(rows); })
-            .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-        return () => controller.abort();
     }, [request, stocks, discoveryCountry]);
+    const { result } = useClientQuery(load);
+    const results: Result[] | undefined = result?.data;
+    const failed = !!result?.error;
 
     const priceLabel = ({ price, country }: Result) => price == null ? "—" : new Intl.NumberFormat(locale, {
         style: "currency", currency: country === "KR" ? "KRW" : "USD",

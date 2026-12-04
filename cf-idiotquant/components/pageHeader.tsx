@@ -3,7 +3,7 @@
 import { PageShareTools, type ScreenShare } from "@/components/page-share";
 import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS, CONTROL_DISABLED_CLS } from "@/lib/ui-controls";
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 
@@ -115,9 +115,10 @@ export function PageHeader({
     {(description || meta) && <div className="p-3 text-xs leading-6 md:text-sm md:leading-6">{description}{meta && <div>{meta}</div>}</div>}
   </>;
   const setActive = slots?.setActive;
-  useEffect(() => {
-    setActive?.(integrated);
-    return () => setActive?.(false);
+  const bindIntegratedHeader = useCallback((header: HTMLElement | null) => {
+    if (!header || !integrated || !setActive) return;
+    setActive(true);
+    return () => setActive(false);
   }, [integrated, setActive]);
 
   const renderTitle = (titleMeta: React.ReactNode) => (<div data-page-title className="flex min-w-0 items-center gap-2">
@@ -141,6 +142,7 @@ export function PageHeader({
       </PageShareTools>, actionsTarget!))}
     {slots?.tabsTarget && tabs && createPortal(<div data-page-tabs>{tabs}</div>, slots.tabsTarget)}
     <header
+      ref={bindIntegratedHeader}
       data-page-header
       data-mobile-integrated={mobile && integrated || undefined}
       data-integrated={integrated || undefined}

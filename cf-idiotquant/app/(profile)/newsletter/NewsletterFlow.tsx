@@ -5,9 +5,8 @@ import Link from "next/link";
 import { redirect, useSearchParams } from "next/navigation";
 import { getSession, useSession } from "next-auth/react";
 import { ArrowLeft, ArrowRight, Lock, Mail, X } from "lucide-react";
-import { useMemo, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { PageSearch } from "@/components/page-search";
-import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { getMyLikes, toggleLike } from "@/lib/features/stockLikes/stockLikesAPI";
 import type { LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
@@ -18,6 +17,7 @@ import {
     newsletterUrl, parseStockKey, stockKey,
     type NewsletterStock, type ValuationSnapshot,
 } from "@/lib/utils/newsletterValuation";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { HistoricalComparison, PriceAxis, strategyDescriptions } from "./ValuationCharts";
 import { sampleSnapshots, sampleStocks } from "./historySample";
@@ -92,19 +92,26 @@ export default function NewsletterFlow({ checkoutEnabled, memberSandbox, sandbox
     const busy = useRef(false);
     const touch = useRef<{ x: number; y: number } | null>(null);
 
-    useEffect(() => {
-        if (status === "loading") return;
-        let active = true;
-        void (owner === "guest" ? Promise.resolve(null) : getMyLikes()).then(result => {
-            if (!active) return;
-            setLikes(Array.isArray(result?.data) ? fromLikes(result.data) : []);
-            setListError(result && (result.success !== true || !Array.isArray(result.data))
-                ? watchlistError(result, "관심종목을 불러오지 못했습니다.") : "");
-            setDraft(readDraft(owner));
+    const loadStocks = useCallback(async () => {
+        const result = owner === "guest" ? null : await getMyLikes();
+        return {
+            likes: Array.isArray(result?.data) ? fromLikes(result.data) : [],
+            error: result && (result.success !== true || !Array.isArray(result.data))
+                ? watchlistError(result, "관심종목을 불러오지 못했습니다.") : "",
+            draft: readDraft(owner),
+        };
+    }, [owner]);
+    const { result: stockList } = useClientQuery(status === "loading" ? null : loadStocks, `${status}:${listRevision}`);
+    const [appliedList, setAppliedList] = useState(stockList);
+    if (stockList !== appliedList) {
+        setAppliedList(stockList);
+        if (stockList) {
+            setDraft(stockList.data?.draft ?? []);
+            setLikes(stockList.data?.likes ?? []);
+            setListError(stockList.data?.error ?? (stockList.error ? "관심종목을 불러오지 못했습니다." : ""));
             setReadyOwner(owner);
-        });
-        return () => { active = false; };
-    }, [owner, status, listRevision]);
+        }
+    }
 
     const ready = status !== "loading" && readyOwner === owner;
     const items = ready ? [...new Map([...draft, ...likes].map(item => [stockKey(item), item])).values()] : [];
