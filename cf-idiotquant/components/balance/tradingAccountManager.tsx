@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import styles from "./balanceTheme.module.css";
 import TradingAccountList from "./tradingAccountList";
 import TradingAccountPanel from "./tradingAccountPanel";
@@ -9,14 +10,22 @@ export default function TradingAccountManager({ country, balanceKey, onChanged, 
   country: "KR" | "US"; balanceKey: string; onChanged?: () => void; compactDesktop?: boolean;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const lastAccount = useRef<HTMLElement | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
   const accountKey = selectedKey ?? balanceKey;
 
   const accountList = (
-    <TradingAccountList country={country} balanceKey={accountKey} onSelect={setSelectedKey} refreshToken={refreshToken} compactDesktop={compactDesktop} />
+    <TradingAccountList country={country} balanceKey={accountKey} onSelect={key => {
+      lastAccount.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSelectedKey(key);
+      setEditing(true);
+      requestAnimationFrame(() => backButton.current?.focus({ preventScroll: true }));
+    }} registrationKey={compactDesktop ? balanceKey : undefined} refreshToken={refreshToken} compactDesktop={compactDesktop} />
   );
   return (
-    <div className={compactDesktop ? styles.accountLayout : "contents"}>
+    <div className={compactDesktop ? styles.accountLayout : "contents"} data-account-editing={editing}>
       {compactDesktop ? (
         <aside aria-label="등록 계정">{accountList}</aside>
       ) : <>
@@ -29,10 +38,18 @@ export default function TradingAccountManager({ country, balanceKey, onChanged, 
           {accountList}
         </details>
       </>}
-      <TradingAccountPanel key={`${country}:${accountKey}`} country={country} balanceKey={accountKey} compactDesktop={compactDesktop} onChanged={() => {
-        setRefreshToken(value => value + 1);
-        if (accountKey === balanceKey) onChanged?.();
-      }} />
+      <div data-account-edit-pane>
+        {compactDesktop && <button type="button" ref={backButton} className={`service-button-quiet ${styles.accountBack}`} onClick={() => {
+          setEditing(false);
+          requestAnimationFrame(() => lastAccount.current?.focus({ preventScroll: true }));
+        }}>
+          <ChevronLeft size={16} aria-hidden="true" />계정 목록
+        </button>}
+        <TradingAccountPanel key={`${country}:${accountKey}`} country={country} balanceKey={accountKey} compactDesktop={compactDesktop} onChanged={() => {
+          setRefreshToken(value => value + 1);
+          if (accountKey === balanceKey) onChanged?.();
+        }} />
+      </div>
     </div>
   );
 }

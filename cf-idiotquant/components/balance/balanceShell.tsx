@@ -4,7 +4,8 @@ import { BalanceScrollControls } from "./balanceScrollControls";
 import styles from "./balanceTheme.module.css";
 
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
-import { Clock } from "lucide-react";
+import { Clock, Ellipsis } from "lucide-react";
+import { NavigationPopover } from "@/components/navigation-popover";
 import { cn } from "@/lib/utils";
 import { SectionNav, type NavSection } from "@/components/balance/sectionNav";
 import {
@@ -72,9 +73,20 @@ export function BalanceShell({
           <h1 className="sr-only">포트폴리오</h1>
           {tabs}
           <div className={styles.portfolioControls}>
-            {countryToggle}
-            {accountSelector}
-            {actions}
+            <BalanceScrollControls label={scrollLabel} className={styles.contextControls}>
+              {countryToggle}
+              {accountSelector}
+            </BalanceScrollControls>
+            <div className="hidden lg:contents">{actions}</div>
+            <div className="lg:hidden">
+              <NavigationPopover label="포트폴리오 도구" trigger={
+                <button type="button" aria-label="포트폴리오 더 보기" className={styles.contextMenu}>
+                  <Ellipsis size={19} aria-hidden="true" />
+                </button>
+              }>
+                {actions}
+              </NavigationPopover>
+            </div>
           </div>
         </header>
       ) : (

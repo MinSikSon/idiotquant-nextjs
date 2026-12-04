@@ -34,6 +34,8 @@ runInNewContext(source, { exports: output.exports, Date, require(name: string) {
     if (name === "@/lib/features/capital/tradingSummary") return require("../lib/features/capital/tradingSummary.ts");
     if (name === "@/lib/features/capital/capitalSlice") return { LIKES_GROUP_ID: "likes" };
     if (name === "@/lib/utils") return { cn: (...values: unknown[]) => values.filter(Boolean).join(" ") };
+    if (name === "./balanceTheme.module.css") return { default: {} };
+    if (name === "./mobileOrderList") return { MobileOrderList: () => null };
     if (name === "./detailHelp") return { DetailHelp: () => null };
     if (name.startsWith("@/public/data/")) return { default: [] };
     return require(name);

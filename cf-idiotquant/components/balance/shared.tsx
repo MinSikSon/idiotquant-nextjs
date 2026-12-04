@@ -5,7 +5,7 @@ import { listTradingAccounts, type TradingAccountSummary } from "@/lib/features/
 import { defaultPortfolioKey, saveRepresentativePortfolio, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
 import {
   Loader2, CheckCircle2, Clock, ArrowUpRight, ArrowDownRight,
-  RefreshCw, Activity, InboxIcon, ChevronDown, Key,
+  RefreshCw, Activity, InboxIcon, ChevronDown, Key, Star,
 } from "lucide-react";
 import { DetailHelp } from "./detailHelp";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ export function SectionHeader({
 }
 
 // 계좌 선택기 (MASTER 전용). 탭 위 최상단에 배치해 종목관리·자동매매를 계좌 단위로 전환한다.
-export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMemberList, isMaster, userId, compactDesktop }: {
+export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMemberList, isMaster, userId, compactDesktop, mobile }: {
   country: "KR" | "US";
   balanceKey: string;
   setBalanceKey: (v: string) => void;
@@ -96,6 +96,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   isMaster: boolean;
   userId?: string;
   compactDesktop?: boolean;
+  mobile?: boolean;
 }) {
   const [accountList, setAccountList] = useState<{ country: string; accounts: TradingAccountSummary[] } | null>(null);
   useEffect(() => {
@@ -112,7 +113,17 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   // 잔고 조회는 자동매매 활성 여부와 무관하게 해당 시장의 등록 계정을 제공한다.
   const list = loading ? [] : accountList.accounts;
   const members = Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : [];
-  const selected = list.some(account => String(account.user_id) === balanceKey);
+  const selected = list.find(account => String(account.user_id) === balanceKey);
+  const suffixCounts = new Map<string, number>();
+  if (mobile) {
+    for (const { account_number } of list) {
+      if (!account_number) continue;
+      const suffix = account_number.slice(-4);
+      suffixCounts.set(suffix, (suffixCounts.get(suffix) ?? 0) + 1);
+    }
+  }
+  const selectedSuffix = selected?.account_number?.slice(-4);
+  const showSelectedId = !!selectedSuffix && (suffixCounts.get(selectedSuffix) ?? 0) > 1;
   const label = compactDesktop ? "조회 계좌" : "계좌 선택";
   return (
     <div data-account-selector className="flex items-center gap-2 md:gap-3 bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-2 md:px-4 md:py-3 shadow-none">
@@ -121,52 +132,63 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
       </div>
       <span className="hidden shrink-0 text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:inline">{label}</span>
       <div className="relative min-w-0 flex-1 sm:w-80 sm:max-w-[50%] sm:flex-none">
-        <select
-          value={selected ? balanceKey : ""}
-          disabled={loading || list.length === 0}
-          aria-label={label}
-          onChange={(e) => setBalanceKey(e.target.value)}
-          className="w-full min-h-[44px] min-w-0 truncate appearance-none bg-transparent pl-3 pr-8 py-1.5 font-bold text-sm focus:outline-none dark:text-white cursor-pointer border border-neutral-500 dark:border-neutral-500 rounded-lg"
-        >
-          {!selected && (
-            <option value="" disabled>
-              {loading ? "계좌 목록 로딩 중..." : list.length === 0 ? "등록된 계좌가 없습니다" : "조회 계좌를 선택하세요"}
-            </option>
-          )}
-          {list.map(account => {
-            const member = members.find((item: any) => String(item.key) === String(account.user_id));
-            return (
-              <option key={account.user_id} value={String(account.user_id)} className="dark:bg-surface-dark-card">
-                {member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id}
+        <div className="relative">
+          <select
+            value={selected ? balanceKey : ""}
+            disabled={loading || list.length === 0}
+            aria-label={label}
+            onChange={(e) => setBalanceKey(e.target.value)}
+            className="w-full min-h-[44px] min-w-0 truncate appearance-none bg-transparent pl-3 pr-8 py-1.5 font-bold text-sm focus:outline-none dark:text-white cursor-pointer border border-neutral-500 dark:border-neutral-500 rounded-lg"
+          >
+            {!selected && (
+              <option value="" disabled>
+                {loading ? "계좌 목록 로딩 중..." : list.length === 0 ? "등록된 계좌가 없습니다" : "조회 계좌를 선택하세요"}
               </option>
-            );
-          })}
-        </select>
-        <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
+            )}
+            {list.map(account => {
+              const member = members.find((item: any) => String(item.key) === String(account.user_id));
+              const suffix = account.account_number?.slice(-4);
+              const identity = member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id;
+              const optionLabel = mobile && suffix
+                ? `•••• ${suffix}${(suffixCounts.get(suffix) ?? 0) > 1 ? ` · ${identity}` : ""}`
+                : identity;
+              return (
+                <option key={account.user_id} value={String(account.user_id)} className="dark:bg-surface-dark-card">
+                  {optionLabel}
+                </option>
+              );
+            })}
+          </select>
+          <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
+        </div>
+        {showSelectedId && <p className="break-all px-1 text-xs text-[var(--service-muted)]">관리 ID {balanceKey}</p>}
       </div>
-      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} />}
+      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
     </div>
   );
 }
 
-function RepresentativePortfolioButton({ userId, balanceKey, members }: {
+function RepresentativePortfolioButton({ userId, balanceKey, members, mobile }: {
   userId: string;
   balanceKey: string;
   members: unknown[];
+  mobile?: boolean;
 }) {
   const savedKey = useRepresentativePortfolio(userId);
   const representative = (savedKey ?? defaultPortfolioKey(members)) === balanceKey;
   const [saveFailed, setSaveFailed] = useState(false);
+  const actionLabel = saveFailed ? "저장 실패 · 재시도" : representative ? "대표 포트폴리오" : "대표로 지정";
   return (
     <button
       type="button"
       disabled={representative && !saveFailed}
-      title="ETF 구성 종목 상태를 표시할 대표 포트폴리오"
+      aria-label={actionLabel}
+      title={mobile ? actionLabel : "ETF 구성 종목 상태를 표시할 대표 포트폴리오"}
       onClick={() => setSaveFailed(!saveRepresentativePortfolio(userId, balanceKey))}
       className={cn("service-button-quiet min-h-11 shrink-0 rounded px-2 text-xs font-semibold", CONTROL_FOCUS_CLS,
         representative && "text-brand-ink")}
     >
-      {saveFailed ? "저장 실패 · 재시도" : representative ? "대표 포트폴리오" : "대표로 지정"}
+      {mobile && !saveFailed ? <Star size={16} fill={representative ? "currentColor" : "none"} aria-hidden="true" /> : actionLabel}
     </button>
   );
 }
