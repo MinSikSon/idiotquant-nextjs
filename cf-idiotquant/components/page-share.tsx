@@ -8,7 +8,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavigationPopover } from "@/components/navigation-popover";
 import { captureScreen } from "@/lib/share/capture";
 import { createScreenLink, createSnapshotLink } from "@/lib/share/client";
-import { downloadFile } from "@/lib/share/image";
 import type { ResultSnapshot } from "@/lib/share/snapshot";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { cn } from "@/lib/utils";
@@ -158,7 +157,8 @@ export function PageShareTools({ share, children }: {
       {content?.kind === "image" && content.capture && content.preview && <>
         <Image unoptimized src={content.preview} alt={t("imageAlt")} width={content.capture.width} height={content.capture.height} className="h-auto max-h-[55dvh] w-full rounded object-contain" />
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={() => { const file = content.capture?.file; if (file) downloadFile(file, file.name); }} className={TOOL}><Download size={16} aria-hidden="true" /> {t("saveImage")}</button>
+          {/* 미리보기 주소를 그대로 내려받는다 — 주소는 창을 닫을 때 함께 정리된다. */}
+          <a href={content.preview} download={content.capture.file.name} className={TOOL}><Download size={16} aria-hidden="true" /> {t("saveImage")}</a>
           {typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function" && <button type="button" onClick={() => void copy()} className={TOOL}><Copy size={16} aria-hidden="true" /> {t("copyImage")}</button>}
           {canShare && <button type="button" onClick={() => void shareNative()} className={TOOL}><Share2 size={16} aria-hidden="true" /> {t("shareImage")}</button>}
         </div>

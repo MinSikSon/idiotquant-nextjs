@@ -111,7 +111,7 @@ import Desk, { type DeskHandle, type DeskMode } from "./components/Desk";
 import MapView, { PARTY_BG, PARTY_INK, SPIRIT_INK, type CellFlash } from "./components/MapView";
 import { ZAP_FX, zapFrames, zapImpact, type ZapCell } from "./zapFx";
 import Panel from "./components/Panel";
-import TouchPad, { HOLD_DELAY, HOLD_STEP, type PadAction } from "./components/TouchPad";
+import TouchPad, { repeatWhileHeld, type PadAction } from "./components/TouchPad";
 import { monsterArt } from "./monsterArt";
 import { billOf, forSale, inShop, price, shopkeeperOf } from "@/lib/rogue/shop";
 
@@ -626,19 +626,12 @@ export default function Rogue() {
     const [openItemKey, setOpenItemKey] = useState<string | null>(null);
     const [seedLinkNote, setSeedLinkNote] = useState<string | null>(null);
     const [saveFailed, setSaveFailed] = useState(false);
-    // 복사는 끝난 일이다 — 확인할 시간만 남기고 지도 위 안내는 저절로 걷는다.
-    useEffect(() => {
-        if (!seedLinkNote) return;
-        const timer = setTimeout(() => setSeedLinkNote(null), 2600);
-        return () => clearTimeout(timer);
-    }, [seedLinkNote]);
     const buried = useRef(false);
 
     /** 키를 누르고 있는 동안의 이동 반복 — 판이 바뀌면 반드시 같이 멈춘다. */
-    const holds = useRef<({ code: string; timer: ReturnType<typeof setTimeout> } | null)[]>([]);
+    const holds = useRef<({ code: string; stop: () => void } | null)[]>([]);
     const stopHold = useCallback((w: number) => {
-        const h = holds.current[w];
-        if (h) clearTimeout(h.timer);
+        holds.current[w]?.stop();
         holds.current[w] = null;
     }, []);
     const stopAllHolds = useCallback(() => holds.current.forEach((_, w) => stopHold(w)), [stopHold]);
@@ -655,7 +648,7 @@ export default function Rogue() {
     const [projectileCells, setProjectileCells] = useState<ZapCell[]>([]);
     const [projectileLight, setProjectileLight] = useState<ZapCell[]>([]);
     /** 지팡이 궤적이 끝난 칸의 착탄 번쩍임 — 턴마다의 `cellFlashes` 와 따로 둬야 서로 안 지운다. */
-    const [zapFlashes, setZapFlashes] = useState<Record<string, CellFlash>>({});
+    const [zapImpactFlash, setZapImpactFlash] = useState<{ flashes: Record<string, CellFlash>; ms: number } | null>(null);
     /** 원작처럼 투사체가 지나가는 동안에는 다음 명령을 받지 않는다. */
     const projectilePlaying = useRef(false);
     const [shake, setShake] = useState(false);
@@ -762,40 +755,36 @@ export default function Rogue() {
         const fx = shot.fx ? ZAP_FX[shot.fx] : undefined;
         const frames = fx ? zapFrames(fx, shot.cells) : shot.cells.map((c) => [c]);
         const stepMs = fx?.stepMs ?? 45;
-        let shown = 0;
-        let tail: ReturnType<typeof setTimeout> | null = null;
-        let impactTimer: ReturnType<typeof setTimeout> | null = null;
-        let shakeTimer: ReturnType<typeof setTimeout> | null = null;
-        setProjectileCells(frames[shown++]!);
+        // 화면이 그려질 때마다 흐른 시간으로 지금 보일 프레임을 정한다 — 프레임 k 는 k·stepMs 에 뜨고,
+        // 마지막 프레임이 stepMs 만큼 머문 뒤 궤적이 걷힌다.
+        let shown = 1;
+        let start: number | undefined;
+        setProjectileCells(frames[0]!);
         if (fx) setProjectileLight(shot.cells.slice(0, fx.mode === "flash" ? shot.cells.length : 1));
-        const timer = setInterval(() => {
-            if (shown >= frames.length) {
-                clearInterval(timer);
-                tail = setTimeout(() => {
-                    setProjectileCells([]);
-                    setProjectileLight([]);
-                    projectilePlaying.current = false;
-                }, 16);
+        let raf = requestAnimationFrame(function step(now) {
+            start ??= now;
+            const due = Math.floor((now - start) / stepMs) + 1;
+            if (due > frames.length) {
+                setProjectileCells([]);
+                setProjectileLight([]);
+                projectilePlaying.current = false;
                 // 지팡이는 끝 칸에서 제 색으로 터진다 — 입력은 이미 풀렸고, 보는 것만 남는다.
                 if (fx) {
-                    setZapFlashes(zapImpact(fx, shot.cells[shot.cells.length - 1]!, shot.from, shot.dug));
-                    if (fx.shake) {
-                        setShake(true);
-                        shakeTimer = setTimeout(() => setShake(false), 160);
-                    }
-                    impactTimer = setTimeout(() => setZapFlashes({}), fx.impactMs);
+                    setZapImpactFlash({ flashes: zapImpact(fx, shot.cells[shot.cells.length - 1]!, shot.from, shot.dug), ms: fx.impactMs });
+                    if (fx.shake) setShake(true);
                 }
                 return;
             }
-            setProjectileCells(frames[shown++]!);
-            if (fx) setProjectileLight(shot.cells.slice(0, fx.mode === "flash" ? shot.cells.length : Math.min(shown, shot.cells.length)));
-        }, stepMs);
+            if (due > shown) {
+                shown = due;
+                setProjectileCells(frames[shown - 1]!);
+                if (fx) setProjectileLight(shot.cells.slice(0, fx.mode === "flash" ? shot.cells.length : Math.min(shown, shot.cells.length)));
+            }
+            raf = requestAnimationFrame(step);
+        });
         return () => {
-            clearInterval(timer);
-            if (tail) clearTimeout(tail);
-            if (impactTimer) clearTimeout(impactTimer);
-            if (shakeTimer) clearTimeout(shakeTimer);
-            setZapFlashes({});
+            cancelAnimationFrame(raf);
+            setZapImpactFlash(null);
             projectilePlaying.current = false;
         };
     }, [state?.projectile?.id]);
@@ -814,11 +803,7 @@ export default function Rogue() {
         lastStateRef.current = curr;
 
         if (!prev) {
-            if (state.level.mutator) {
-                setShowBanner(true);
-                const timer = setTimeout(() => setShowBanner(false), 2600);
-                return () => clearTimeout(timer);
-            }
+            if (state.level.mutator) setShowBanner(true);
             return;
         }
         if (prev.turn === curr.turn && prev.depth === curr.depth) return;
@@ -829,7 +814,6 @@ export default function Rogue() {
         // 1. 층 변경 시 이벤트 배너 (2.6초간 단정하게 표시)
         if (prev.depth !== curr.depth && state.level.mutator) {
             setShowBanner(true);
-            setTimeout(() => setShowBanner(false), 2600);
         }
 
         // 2. 이번 턴에 새롭게 추가된 메시지만 분석
@@ -839,7 +823,6 @@ export default function Rogue() {
         const advanced = state.heroes.find((h, i) => (prev.heroes[i]?.level ?? h.level) < ADVANCE_LEVEL && h.level >= ADVANCE_LEVEL);
         if (advanced) {
             setAdvanceBanner(advanced.origin ?? "knight");
-            setTimeout(() => setAdvanceBanner(null), 3000);
         }
 
         // 3. 몬스터 피격 / 처치 감지 (영웅의 공격 대상 칸 플래시)
@@ -907,14 +890,10 @@ export default function Rogue() {
 
         if (Object.keys(flashes).length > 0) {
             setCellFlashes(flashes);
-            setTimeout(() => {
-                setCellFlashes({});
-            }, 350);
         }
 
         if (triggerShake) {
             setShake(true);
-            setTimeout(() => setShake(false), 160);
         }
     }, [state]);
 
@@ -1105,13 +1084,18 @@ export default function Rogue() {
         net.current = null;
         // **방장은 이어진 손님 전부에게** 인사를 보낸다 — 예전에는 손님이 하나라
         // `n.conn` 한 줄이면 됐다.
-        if (n?.role === "guest") {
-            if (n.conn?.open) n.conn.send({ t: "bye" } satisfies NetMsg);
-        } else if (n?.role === "host") {
-            for (const conn of n.guests.keys()) if (conn.open) conn.send({ t: "bye" } satisfies NetMsg);
+        if (n) {
+            const conns = (n.role === "guest" ? (n.conn ? [n.conn] : []) : [...n.guests.keys()]).filter((conn) => conn.open);
+            // 곧바로 부수면 방금 보낸 인사가 안 나간다. `flush` 는 인사 뒤에 닫자는 신호를 붙여
+            // 보내고, 상대가 받아 닫으면 여기도 닫힌다 — 마지막 연결이 닫힐 때 peer 를 부순다.
+            let left = conns.length;
+            if (left === 0) destroyPeer(n.peer);
+            for (const conn of conns) {
+                conn.send({ t: "bye" } satisfies NetMsg);
+                conn.once("close", () => { if (--left === 0) destroyPeer(n.peer); });
+                conn.close({ flush: true });
+            }
         }
-        // 곧바로 부수면 방금 보낸 인사가 안 나간다.
-        setTimeout(() => { if (n) destroyPeer(n.peer); }, 500);
         clearRoomRecord();
         if (onlineRef.current === "guest") {
             const own = load();
@@ -1166,8 +1150,8 @@ export default function Rogue() {
                 if (conn.open) conn.send({ t: "kick" } satisfies NetMsg);
                 // **먼저 명부에서 지운다** — 그래야 뒤따라 오는 `close` 가 「끊겼다」로 안 읽힌다.
                 n.guests.delete(conn);
-                // 곧바로 닫으면 방금 보낸 인사가 안 나간다.
-                setTimeout(() => conn.close(), 500);
+                // 곧바로 닫으면 방금 보낸 인사가 안 나간다 — 다 보낸 뒤에 닫는다.
+                conn.close({ flush: true });
             }
             setState((g) => {
                 if (!g) return g;
@@ -1338,7 +1322,7 @@ export default function Rogue() {
                     // 비었다고 받아 주면 내보내기가 잠깐 끊은 것과 같아진다.
                     if (banned.current.has(m.guestKey)) {
                         conn.send({ t: "kick" } satisfies NetMsg);
-                        setTimeout(() => conn.close(), 500);
+                        conn.close({ flush: true });
                         return;
                     }
                     // 남이 보낸 값이다 — 없는 직업이면 기사로 받는다.
@@ -1377,7 +1361,7 @@ export default function Rogue() {
                     } else if (s.heroes.length >= MAX_PARTY) {
                         // 붙어서 고르는 사이에 자리가 다 찼다 — 늦게 온 사람이 밀린다.
                         conn.send({ t: "full" } satisfies NetMsg);
-                        setTimeout(() => conn.close(), 500);
+                        conn.close({ flush: true });
                         return;
                     } else {
                         // **상자도 남이 보낸 값이다** — 칸 수와 물건의 모양은 `joinGame` 쪽에서
@@ -1958,13 +1942,17 @@ export default function Rogue() {
                         const cmd: Command = { t: "move", dx: d[0], dy: d[1] };
                         runAs(w, cmd);
                         stopHold(w);
-                        const hold = { code: e.code, timer: 0 as unknown as ReturnType<typeof setTimeout> };
+                        const hold = {
+                            code: e.code,
+                            stop: repeatWhileHeld(() => {
+                                if (holds.current[w] !== hold || blocked.current(w)) {
+                                    hold.stop();
+                                    return stopHold(w);
+                                }
+                                runAsRef.current(w, cmd);
+                            }),
+                        };
                         holds.current[w] = hold;
-                        hold.timer = setTimeout(function step() {
-                            if (holds.current[w] !== hold || blocked.current(w)) return stopHold(w);
-                            runAsRef.current(w, cmd);
-                            hold.timer = setTimeout(step, HOLD_STEP);
-                        }, HOLD_DELAY);
                     }
                     return;
                 }
@@ -2214,8 +2202,9 @@ export default function Rogue() {
                 : `동료를 기다리는 중 · 방 코드 ${room}`);
     return (
         <div className="relative flex h-full w-full flex-col bg-[var(--rg-bg)] text-[var(--rg-text)]">
+            {/* 복사는 끝난 일이다 — 확인할 시간만 남기고 지도 위 안내는 저절로 걷는다. */}
             {seedLinkNote && (
-                <div role="status" className="pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1 text-center text-[11px] text-[var(--rg-strong)] shadow-md">
+                <div key={seedLinkNote} role="status" onAnimationEnd={() => setSeedLinkNote(null)} className="expire [--expire-ms:2600ms] pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1 text-center text-[11px] text-[var(--rg-strong)] shadow-md">
                     {seedLinkNote}
                 </div>
             )}
@@ -2244,7 +2233,15 @@ export default function Rogue() {
             )}
 
             <div className="relative min-h-0 flex-1">
-                <MapView state={state} who={eye} cellFlashes={{ ...cellFlashes, ...zapFlashes }} projectileCells={projectileCells} projectileLight={projectileLight} shake={shake} />
+                <MapView state={state} who={eye} cellFlashes={{ ...cellFlashes, ...zapImpactFlash?.flashes }} projectileCells={projectileCells} projectileLight={projectileLight} shake={shake} onShakeEnd={() => setShake(false)} />
+                {/* 번쩍임은 칸 색으로 칠해져 제 애니메이션이 없다 — 보이지 않는 수명 막대가 끝나면 걷는다.
+                    key 가 바뀌면 새 번쩍임의 시간을 처음부터 다시 잰다. */}
+                {Object.keys(cellFlashes).length > 0 && (
+                    <span key={`${state.turn}:${state.level.depth}`} aria-hidden className="expire [--expire-ms:350ms] pointer-events-none absolute" onAnimationEnd={() => setCellFlashes({})} />
+                )}
+                {zapImpactFlash && (
+                    <span aria-hidden className="expire pointer-events-none absolute" style={{ "--expire-ms": `${zapImpactFlash.ms}ms` } as React.CSSProperties} onAnimationEnd={() => setZapImpactFlash(null)} />
+                )}
 
                 {/* 온라인에서 **이어져 있지 않은 동안** — 누른 키가 안 먹는 까닭을 알린다.
                     **늘 떠 있는 것은 우상단의 작은 단추 하나**다. 본문은 눌러야 펼쳐진다.
@@ -2367,8 +2364,9 @@ export default function Rogue() {
                     )}
                 </div>
 
+                {/* 배너는 제 연출(`banner-pop`)이 끝나면 걷힌다 — 같은 배너가 또 오면 key 가 연출을 새로 돌린다. */}
                 {advanceBanner && (
-                    <div className="banner-pop pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 rounded border border-[var(--rg-gold)] bg-[var(--rg-panel)] px-4 py-2 text-center shadow-md">
+                    <div key={advanceBanner} onAnimationEnd={() => setAdvanceBanner(null)} className="banner-pop pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 rounded border border-[var(--rg-gold)] bg-[var(--rg-panel)] px-4 py-2 text-center shadow-md">
                         <div className="text-[11px] font-bold text-[var(--rg-gold)]">★ 전직 완료</div>
                         <div className="text-[13px] font-bold text-[var(--rg-strong)]">{ORIGINS[advanceBanner].advancedName}</div>
                         <div className="text-[11px] text-[var(--rg-muted)]">
@@ -2378,7 +2376,7 @@ export default function Rogue() {
                 )}
                 {/* 층 돌발 이벤트 진입 알림 배너 */}
                 {showBanner && level.mutator && FLOOR_EVENT_BANNER[level.mutator] && (
-                    <div className="banner-pop pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1.5 shadow-md">
+                    <div key={level.depth} onAnimationEnd={() => setShowBanner(false)} className="banner-pop pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1.5 shadow-md">
                         <span className="text-base">{FLOOR_EVENT_BANNER[level.mutator].icon}</span>
                         <div className="text-left">
                             <div className="font-bold text-[13px] text-[var(--rg-strong)]">

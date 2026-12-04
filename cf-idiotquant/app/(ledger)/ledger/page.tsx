@@ -1,7 +1,7 @@
 "use client";
 
 import { SecondarySection } from "@/components/secondary-section";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, Pencil, Users, Link2, Check } from "lucide-react";
@@ -159,7 +159,8 @@ export default function LedgerPage() {
     const [newCatLabel, setNewCatLabel] = useState("");
     /** null 이면 새로 만드는 중, 값이 있으면 그 항목의 이름을 고치는 중 — 입력 줄은 하나다. */
     const [catEditId, setCatEditId] = useState<number | null>(null);
-    const newCatRef = useRef<HTMLInputElement>(null);
+    // 입력줄이 붙는 순간 이름을 통째로 고른다 — 고치려고 연 것이니 지우고 치기부터 한다.
+    const selectNewCat = useCallback((input: HTMLInputElement | null) => input?.select(), []);
 
     // 시트가 목록을 가리므로 저장 결과는 시트 위에 뜨는 토스트로 알린다.
     const [toast, setToast] = useState<string | null>(null);
@@ -196,19 +197,6 @@ export default function LedgerPage() {
         if (status !== "authenticated") return;
         dispatch(reqGetLedgerAccess());
     }, [dispatch, status]);
-
-    useEffect(() => {
-        if (!toast) return;
-        // "저장했습니다" 는 스쳐도 되지만, 무엇이 잘못됐다는 말은 읽을 시간이 있어야 한다.
-        const t = setTimeout(() => setToast(null), toast.length > 20 ? 3200 : 1600);
-        return () => clearTimeout(t);
-    }, [toast]);
-
-    useEffect(() => {
-        if (justAddedId === null) return;
-        const t = setTimeout(() => setJustAddedId(null), 1600);
-        return () => clearTimeout(t);
-    }, [justAddedId]);
 
     // Esc — 삭제 확인이 떠 있으면 그것부터, 아니면 시트를 닫는다.
     useEffect(() => {
@@ -315,7 +303,6 @@ export default function LedgerPage() {
         setCatEditId(edit?.id ?? null);
         setNewCatLabel(edit?.label ?? "");
         setNewCatOpen(true);
-        setTimeout(() => newCatRef.current?.select(), 30);
     }
 
     /** 입력 줄 하나가 만들기와 이름 고치기를 겸한다 — 열려 있는 동안 무엇을 하는지는 catEditId 가 안다. */
@@ -358,7 +345,6 @@ export default function LedgerPage() {
         setFMemo("");
         setFormError(null);
         setSheetOpen(true);
-        setTimeout(() => amountRef.current?.focus(), 60);
     }
 
     /* 달력에서 날짜를 누르면 — 기록이 있으면 그 줄로 데려가고, 없으면 그 날짜로 기입을 연다.
@@ -533,8 +519,12 @@ export default function LedgerPage() {
 
             {toast && (
                 <div
+                    key={toast}
                     role="status"
-                    className="fixed top-[60px] md:top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-brand text-brand-on text-xs font-black shadow-lg shadow-brand/30"
+                    className="expire fixed top-[60px] md:top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-brand text-brand-on text-xs font-black shadow-lg shadow-brand/30"
+                    // "저장했습니다" 는 스쳐도 되지만, 무엇이 잘못됐다는 말은 읽을 시간이 있어야 한다.
+                    style={{ "--expire-ms": toast.length > 20 ? "3200ms" : "1600ms" } as React.CSSProperties}
+                    onAnimationEnd={() => setToast(null)}
                 >
                     {toast}
                 </div>
@@ -808,6 +798,7 @@ export default function LedgerPage() {
                                                     type="button"
                                                     {...rowProps(e.id, day.date)}
                                                     onClick={() => { if (!consumeDragClick()) openEdit(e); }}
+                                                    onAnimationEnd={ev => { if (ev.target === ev.currentTarget) setJustAddedId(null); }}
                                                     className={cn(
                                                         "w-full grid grid-cols-[auto_1fr_auto_auto] items-center gap-2.5 px-3 sm:px-4 py-2.5 min-h-[56px] text-left transition-colors select-none",
                                                         lineBefore && "shadow-[inset_0_2px_0_0_#16a34a]",
@@ -815,7 +806,7 @@ export default function LedgerPage() {
                                                         lifted
                                                             ? "opacity-45 bg-surface-muted-hover dark:bg-surface-dark-hover"
                                                             : justAddedId === e.id
-                                                                ? "bg-brand-light/70 dark:bg-brand-muted/40"
+                                                                ? "expire [--expire-ms:1600ms] bg-brand-light/70 dark:bg-brand-muted/40"
                                                                 : "hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover"
                                                     )}
                                                     aria-label={`${e.entry_date} ${categoryLabel(e.kind, e.category, customCategories)} ${e.amount.toLocaleString("ko-KR")}원 수정`}
@@ -1101,6 +1092,8 @@ export default function LedgerPage() {
                             <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand-ink focus-within:ring-1 focus-within:ring-brand-ink">
                                 <input
                                     ref={amountRef}
+                                    // 새로 적을 때만 금액부터 — 고치러 열었을 때 키보드가 올라오면 내용을 가린다.
+                                    autoFocus={editingId === null}
                                     id="f-amt" type="text" inputMode="numeric" required placeholder="0"
                                     autoComplete="off"
                                     value={fAmount}
@@ -1209,7 +1202,9 @@ export default function LedgerPage() {
                             {newCatOpen && (
                                 <div className="flex gap-1.5">
                                     <input
-                                        ref={newCatRef}
+                                        // 열린 채로 다른 항목 이름 고치기를 누르면 다시 붙여 새로 고른다.
+                                        key={catEditId ?? "new"}
+                                        ref={selectNewCat}
                                         type="text"
                                         maxLength={12}
                                         placeholder={NEW_CAT_HINT[fKind]}
