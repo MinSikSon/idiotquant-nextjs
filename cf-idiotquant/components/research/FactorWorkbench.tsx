@@ -28,15 +28,29 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
     const [start, setStart] = useState(''); const [end, setEnd] = useState('');
     const [topN, setTopN] = useState(10); const [rebalance, setRebalance] = useState(20); const [costBps, setCostBps] = useState(10);
     const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
-    const [result, setResult] = useState<ReturnType<typeof backtestFactors> | null>(null);
+    const [calculation, setCalculation] = useState<{
+        result: ReturnType<typeof backtestFactors>;
+        rules: FactorRule[];
+        history: ResearchRow[];
+        topN: number;
+        rebalance: number;
+        costBps: number;
+    } | null>(null);
+    if (calculation && (
+        calculation.rules !== rules || calculation.history !== history ||
+        !Object.is(calculation.topN, topN) || !Object.is(calculation.rebalance, rebalance) ||
+        !Object.is(calculation.costBps, costBps)
+    )) {
+        setCalculation(null);
+    }
+    const result = calculation?.result;
     useEffect(() => {
         try {
             const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
             if (Array.isArray(stored) && stored.length === FACTORS.length && stored.every((r, i) => r.key === FACTORS[i].key && Number.isFinite(r.weight) && r.weight >= 0 && typeof r.lower === 'boolean' && (r.min == null || Number.isFinite(r.min)) && (r.max == null || Number.isFinite(r.max)))) setRules(stored);
         } catch { /* 저장된 조건이 없으면 기본 조합을 사용한다. */ }
     }, []);
-    useEffect(() => { setResult(null); }, [rules, history, topN, rebalance, costBps]);
-    useEffect(() => { loadVersion.current++; setHistory([]); setSource(''); setResult(null); setError(''); setBusy(false); }, [country]);
+    useEffect(() => { loadVersion.current++; setHistory([]); setSource(''); setCalculation(null); setError(''); setBusy(false); }, [country]);
     const ranking = useMemo(() => {
         try { return { rows: scanDate ? rankFactors(scanResearchRows(items, isoDate(scanDate)), rules) : [], error: '' }; }
         catch (e) { return { rows: [], error: e instanceof Error ? e.message : '조건을 확인해 주세요.' }; }
@@ -79,8 +93,10 @@ export default function FactorWorkbench({ items, scanDate, country, isAdmin, ava
         finally { if (version === loadVersion.current) setBusy(false); }
     }
     function run() {
-        setError(''); setResult(null);
-        try { setResult(backtestFactors(history, rules, topN, rebalance, costBps)); }
+        setError(''); setCalculation(null);
+        try {
+            setCalculation({ result: backtestFactors(history, rules, topN, rebalance, costBps), history, rules, topN, rebalance, costBps });
+        }
         catch (e) { setError(e instanceof Error ? e.message : '검증 조건을 확인해 주세요.'); }
     }
     const historyDates = [...new Set(history.map(row => row.date))].sort();

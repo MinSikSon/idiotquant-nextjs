@@ -73,9 +73,11 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     const companyNames = useMemo(() => new Map(stockNames?.map(stock => [stock.symbol, stock])), [stockNames]);
     const suggestions = useMemo(() => findStockSuggestions(searchIndex, query), [query, searchIndex]);
 
-    useEffect(() => {
+    const [previousSuggestions, setPreviousSuggestions] = useState(suggestions);
+    if (suggestions !== previousSuggestions) {
+        setPreviousSuggestions(suggestions);
         setSelectedIndex(-1);
-    }, [suggestions]);
+    }
 
     // 키보드 선택은 목록 안에서만 스크롤한다. 페이지나 고정 헤더는 움직이지 않는다.
     useEffect(() => {

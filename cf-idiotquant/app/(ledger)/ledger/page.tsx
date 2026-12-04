@@ -181,6 +181,10 @@ export default function LedgerPage() {
     useEffect(() => {
         if (status !== "authenticated") return;
         dispatch(reqGetLedger(month));
+    }, [dispatch, status, month, activeOwner]);
+
+    useEffect(() => {
+        if (status !== "authenticated") return;
         // 잔액은 **여러 달을 한 번에** 읽는다 — 달별 증감을 그리려면 이웃한 달이
         // 같이 있어야 한다. 그래서 달을 옮기면 구간만 밀린다.
         dispatch(reqGetLedgerBalances({ month, months: balanceRange }));
