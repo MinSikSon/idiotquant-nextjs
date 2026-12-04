@@ -5,7 +5,7 @@ import { listTradingAccounts, type TradingAccountSummary } from "@/lib/features/
 import { defaultPortfolioKey, saveRepresentativePortfolio, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
 import {
   Loader2, CheckCircle2, Clock, ArrowUpRight, ArrowDownRight,
-  RefreshCw, Activity, InboxIcon, ChevronDown, Key,
+  RefreshCw, Activity, InboxIcon, ChevronDown, Key, Star,
 } from "lucide-react";
 import { DetailHelp } from "./detailHelp";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ export function SectionHeader({
 }
 
 // 계좌 선택기 (MASTER 전용). 탭 위 최상단에 배치해 종목관리·자동매매를 계좌 단위로 전환한다.
-export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMemberList, isMaster, userId, compactDesktop }: {
+export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMemberList, isMaster, userId, compactDesktop, mobile }: {
   country: "KR" | "US";
   balanceKey: string;
   setBalanceKey: (v: string) => void;
@@ -96,6 +96,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   isMaster: boolean;
   userId?: string;
   compactDesktop?: boolean;
+  mobile?: boolean;
 }) {
   const [accountList, setAccountList] = useState<{ country: string; accounts: TradingAccountSummary[] } | null>(null);
   useEffect(() => {
@@ -137,36 +138,39 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
             const member = members.find((item: any) => String(item.key) === String(account.user_id));
             return (
               <option key={account.user_id} value={String(account.user_id)} className="dark:bg-surface-dark-card">
-                {member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id}
+                {mobile && account.account_number ? `•••• ${account.account_number.slice(-4)}` : member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id}
               </option>
             );
           })}
         </select>
         <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
       </div>
-      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} />}
+      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
     </div>
   );
 }
 
-function RepresentativePortfolioButton({ userId, balanceKey, members }: {
+function RepresentativePortfolioButton({ userId, balanceKey, members, mobile }: {
   userId: string;
   balanceKey: string;
   members: unknown[];
+  mobile?: boolean;
 }) {
   const savedKey = useRepresentativePortfolio(userId);
   const representative = (savedKey ?? defaultPortfolioKey(members)) === balanceKey;
   const [saveFailed, setSaveFailed] = useState(false);
+  const actionLabel = saveFailed ? "저장 실패 · 재시도" : representative ? "대표 포트폴리오" : "대표로 지정";
   return (
     <button
       type="button"
       disabled={representative && !saveFailed}
-      title="ETF 구성 종목 상태를 표시할 대표 포트폴리오"
+      aria-label={actionLabel}
+      title={mobile ? actionLabel : "ETF 구성 종목 상태를 표시할 대표 포트폴리오"}
       onClick={() => setSaveFailed(!saveRepresentativePortfolio(userId, balanceKey))}
       className={cn("service-button-quiet min-h-11 shrink-0 rounded px-2 text-xs font-semibold", CONTROL_FOCUS_CLS,
         representative && "text-brand-ink")}
     >
-      {saveFailed ? "저장 실패 · 재시도" : representative ? "대표 포트폴리오" : "대표로 지정"}
+      {mobile && !saveFailed ? <Star size={16} fill={representative ? "currentColor" : "none"} aria-hidden="true" /> : actionLabel}
     </button>
   );
 }

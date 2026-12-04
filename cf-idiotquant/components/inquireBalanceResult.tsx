@@ -70,9 +70,6 @@ function formatValue(value: number | string, type: "MONEY" | "QTY") {
     return num.toLocaleString();
 }
 
-const compactMoney = (value: number | string) =>
-    `₩${new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 }).format(Math.floor(Number(value) || 0))}`;
-
 type BalanceTradingGroup = {
     name: string;
     active: boolean;
@@ -82,6 +79,7 @@ type BalanceTradingGroup = {
 
 interface InquireBalanceResultProps {
     compactDesktop?: boolean;
+    mobileAssetDetails?: React.ReactNode;
     balanceKey: any;
     kiBalance: any;
     reqGetInquireBalance: any;
@@ -204,10 +202,10 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                         </h1>
                         <p className="text-xs text-neutral-500 font-medium uppercase tracking-wider">Real-time Portfolio</p>
                     </div>
-                    {props.compactDesktop && balanceSuccess}
+                    {props.compactDesktop && !props.mobileAssetDetails && balanceSuccess}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div data-holdings-toolbar className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     {/* 🔍 실시간 신규 종목 검색 및 주문 컴포넌트 */}
                     <PageSearch purpose="balance" label="잔고 종목 검색" market={isUs ? "US" : "KR"} options={searchOptions} requireSelection
                         onSelect={value => {
@@ -237,7 +235,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             </div>
 
             {/* 메인 요약 카드 (계좌 선택기는 페이지 상단 AccountSelector로 이동됨) */}
-            <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">보유 주식 기준 상세 지표</summary>
+            <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{props.mobileAssetDetails ? <>지표·차트 <ChevronDown size={14} aria-hidden="true" /></> : "보유 주식 기준 상세 지표"}</summary>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-neutral-100 dark:divide-border-subtle-dark">
                     <SummaryItem
                         icon={<Percent size={13} />}
@@ -260,6 +258,10 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                         colorClass="text-indigo-500"
                     />
                 </div>
+                {props.mobileAssetDetails && <div className="space-y-3 border-t border-[var(--service-line)] p-2">
+                    {balanceSuccess}
+                    {props.mobileAssetDetails}
+                </div>}
             </details>
 
             {balanceMessage && balanceFailed && (
@@ -362,11 +364,11 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
 
     // 모바일 카드 뷰
     const MobileCardList = () => (
-        <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
+        <div data-mobile-row-list className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
             {sortedItems.length > 0 && (
-                <div className="grid grid-cols-[minmax(0,1fr)_4rem_3.5rem_1rem] gap-1.5 px-2 pb-1 text-[10px] font-bold text-neutral-500 dark:text-neutral-400">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(5rem,auto)_minmax(3.5rem,auto)_0.875rem] gap-1.5 px-2 bg-[var(--service-panel-alt)] text-xs font-bold text-neutral-500 dark:text-neutral-400">
                     <span className="self-center">종목</span>
-                    {([{ key: "evlu_amt", label: "평가액" }, { key: "profit_rt", label: "수익률" }]).map(({ key, label }) => {
+                    {([{ key: "evlu_amt", label: "평가액(원)" }, { key: "profit_rt", label: "수익률" }]).map(({ key, label }) => {
                         const isActive = sortConfig.key === key;
                         const SortIcon = isActive ? (sortConfig.direction === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
                         const nextDirection = isActive && sortConfig.direction === "desc" ? "오름차순" : "내림차순";
@@ -377,7 +379,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 onClick={() => handleSort(key)}
                                 aria-label={`${label} ${nextDirection} 정렬`}
                                 title={isActive ? `${label} ${sortConfig.direction === "asc" ? "오름차순" : "내림차순"} 정렬 중` : undefined}
-                                className={`flex min-h-11 items-center justify-end gap-0.5 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink ${isActive ? "text-brand-ink" : "hover:text-brand-ink"}`}
+                                className={`flex service-button-quiet min-h-7 items-center justify-end gap-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink ${isActive ? "text-brand-ink" : "hover:text-brand-ink"}`}
                             >
                                 {label}<SortIcon size={11} aria-hidden="true" />
                             </button>
@@ -397,15 +399,18 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                 const isPositive = profitRt >= 0;
 
                 return (
-                    <details key={idx} className="group">
-                        <summary className="grid grid-cols-[minmax(0,1fr)_4rem_3.5rem_1rem] items-center gap-1.5 px-2 py-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                            <span className="flex min-w-0 items-center gap-1">
-                                <span className="max-w-full break-words text-xs font-bold text-neutral-900 dark:text-neutral-100">{getFieldValue(item, "name") || item.pdno || item.ovrs_pdno}</span>
-                                {renderGroupBadge(item)}
+                    <details key={`${item.pdno || item.ovrs_pdno}-${item.ovrs_excg_cd ?? ""}-${item.crcy_cd ?? ""}-${idx}`} className="group">
+                        <summary className="grid min-h-11 grid-cols-[minmax(0,1fr)_minmax(5rem,auto)_minmax(3.5rem,auto)_0.875rem] items-center gap-1.5 px-2 py-0.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                            <span className="min-w-0">
+                                <span className="flex items-center gap-1">
+                                    <span className="min-w-0 break-words text-sm font-bold">{getFieldValue(item, "name") || item.pdno || item.ovrs_pdno}</span>
+                                    {renderGroupBadge(item)}
+                                </span>
+                                <span className="block break-words text-xs text-[var(--service-muted)]">{item.pdno || item.ovrs_pdno}</span>
                             </span>
-                            <span className="font-mono text-xs font-bold text-right text-neutral-700 dark:text-neutral-200 tabular-nums whitespace-nowrap" title={formatValue(evalAmount, "MONEY")}>{compactMoney(evalAmount)}</span>
-                            <span className={`font-mono text-[11px] font-black text-right tabular-nums whitespace-nowrap ${isPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}`}>
-                                {isPositive ? "+" : ""}{profitRt.toFixed(1)}%
+                            <span className="text-right text-sm font-semibold tabular-nums">{Math.floor(Number(evalAmount) || 0).toLocaleString("ko-KR")}</span>
+                            <span className={`whitespace-nowrap text-right text-xs font-bold tabular-nums ${isPositive ? "text-rose-700 dark:text-rose-300" : "text-emerald-700 dark:text-emerald-300"}`}>
+                                <span aria-hidden="true">{isPositive ? "▲ " : "▼ "}</span>{isPositive ? "+" : ""}{profitRt.toFixed(2)}%
                             </span>
                             <ChevronDown size={13} className="text-neutral-400 transition-transform group-open:rotate-180" aria-hidden />
                         </summary>
@@ -425,6 +430,10 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-300">{formatValue(price, "MONEY")}</span>
                             </div>
                             <div className="flex items-baseline justify-between gap-2">
+                                <span className="shrink-0 text-neutral-500 dark:text-neutral-400 font-bold">매입단가</span>
+                                <span className="min-w-0 text-right tabular-nums font-bold">{formatValue(getFieldValue(item, "avg_price"), "MONEY")}</span>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2">
                                 <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Wallet size={12} aria-hidden="true" />매입금액</span>
                                 <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-400">{formatValue(getFieldValue(item, "pchs_amt"), "MONEY")}</span>
                             </div>
@@ -434,7 +443,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                             </div>
                         </div>
                         {/* 액션 */}
-                        <div className="flex gap-1.5 flex-wrap">
+                        <div className="flex gap-1.5 flex-wrap [&>button]:min-h-11">
                             <button
                                 onClick={() => goAnalyze(item)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 rounded-lg text-xs font-semibold transition-colors hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated"
@@ -466,12 +475,12 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
     return (
         <>
             {/* 모바일: 카드 뷰 */}
-            <div className="md:hidden">
+            <div className={compactDesktop ? "lg:hidden" : "md:hidden"}>
                 {MobileCardList()}
             </div>
 
             {/* 데스크탑: 테이블 뷰 */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className={`hidden overflow-x-auto ${compactDesktop ? "lg:block" : "md:block"}`}>
                 <table className="w-full text-left border-collapse min-w-[900px]">
                     <thead>
                         <tr className="bg-[#fcfaf7] dark:bg-surface-dark-muted/50 border-b border-neutral-100 dark:border-border-subtle-dark">

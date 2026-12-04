@@ -190,7 +190,7 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // =========================================================================
 // 메인 컴포넌트
 // =========================================================================
-export function BalanceKrView({ countryToggle, compactDesktop = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean }) {
+export function BalanceKrView({ countryToggle, compactDesktop = false, mobile = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -493,15 +493,66 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
               />
   </>;
   const activity = (view?: "receipts" | "targets") => (
-              <TradingActivityPanel
-                country="KR"
-                capital={krCapital}
-                activity={krActivity}
-                onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); dispatch(reqGetKrCapital(balanceKey)); }}
-                key={view}
-                view={view}
-                onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
-                />
+    <TradingActivityPanel
+      country="KR"
+      capital={krCapital}
+      activity={krActivity}
+      onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); dispatch(reqGetKrCapital(balanceKey)); }}
+      key={view}
+      view={view}
+      mobile={mobile}
+      onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
+    />
+  );
+
+  const assetMetrics = !isFirstLoad && (
+    <details className="group/metrics mt-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
+        {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+        <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
+      </summary>
+      <div className="flex flex-wrap gap-2 pb-0.5">
+        <MetricChip
+          icon={<PnlIcon positive={isDailyPositive} size={13} />}
+          label="당일 등락"
+          value={`${isDailyPositive ? "▲ +" : "▼ "}${asstIcdcAmt.toLocaleString()}원`}
+          valueClass={isDailyPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
+        />
+        <MetricChip
+          icon={<ArrowDownToLine size={13} />}
+          label="금일 매수"
+          value={`${thdtBuyAmt.toLocaleString()}원`}
+          valueClass="text-rose-400 dark:text-rose-400"
+        />
+        <MetricChip
+          icon={<ArrowUpFromLine size={13} />}
+          label="금일 매도"
+          value={`${thdtSllAmt.toLocaleString()}원`}
+          valueClass="text-neutral-900 dark:text-neutral-100"
+        />
+        <MetricChip
+          icon={<ArrowLeftRight size={13} />}
+          label="금일 순매수"
+          value={`${(thdtBuyAmt - thdtSllAmt) >= 0 ? "+" : ""}${(thdtBuyAmt - thdtSllAmt).toLocaleString()}원`}
+          valueClass={(thdtBuyAmt - thdtSllAmt) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
+        />
+        {totLoanAmt > 0 && (
+          <MetricChip
+            icon={<Landmark size={13} />}
+            label="대출 잔고"
+            value={`${totLoanAmt.toLocaleString()}원`}
+            valueClass="text-orange-500"
+          />
+        )}
+      </div>
+    </details>
+  );
+  const portfolioChart = (
+    <PortfolioChartSection
+      output1={kiBalance.output1 || []}
+      isUs={false}
+      isLoading={isFirstLoad}
+    />
   );
 
   return (
@@ -530,6 +581,7 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
           kakaoMemberList={kakaoMemberList}
           isMaster={isMaster}
           userId={portfolioUserId}
+          mobile={mobile}
           compactDesktop={compactDesktop}
         />
       }
@@ -623,61 +675,16 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
                 />
               </section>
 
-              {!isFirstLoad && (
-                <details className="group/metrics mt-2">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
-                    {compactDesktop ? "자산 상세" : "추가 자산 지표"}
-                    <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
-                  </summary>
-                  <div className="flex flex-wrap gap-2 pb-0.5">
-                    <MetricChip
-                      icon={<PnlIcon positive={isDailyPositive} size={13} />}
-                      label="당일 등락"
-                      value={`${isDailyPositive ? "▲ +" : "▼ "}${asstIcdcAmt.toLocaleString()}원`}
-                      valueClass={isDailyPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
-                    />
-                    <MetricChip
-                      icon={<ArrowDownToLine size={13} />}
-                      label="금일 매수"
-                      value={`${thdtBuyAmt.toLocaleString()}원`}
-                      valueClass="text-rose-400 dark:text-rose-400"
-                    />
-                    <MetricChip
-                      icon={<ArrowUpFromLine size={13} />}
-                      label="금일 매도"
-                      value={`${thdtSllAmt.toLocaleString()}원`}
-                      valueClass="text-neutral-900 dark:text-neutral-100"
-                    />
-                    <MetricChip
-                      icon={<ArrowLeftRight size={13} />}
-                      label="금일 순매수"
-                      value={`${(thdtBuyAmt - thdtSllAmt) >= 0 ? "+" : ""}${(thdtBuyAmt - thdtSllAmt).toLocaleString()}원`}
-                      valueClass={(thdtBuyAmt - thdtSllAmt) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
-                    />
-                    {totLoanAmt > 0 && (
-                      <MetricChip
-                        icon={<Landmark size={13} />}
-                        label="대출 잔고"
-                        value={`${totLoanAmt.toLocaleString()}원`}
-                        valueClass="text-orange-500"
-                      />
-                    )}
-                  </div>
-                </details>
-              )}
+              {!mobile && assetMetrics}
             </div>
           ),
         },
         {
           id: "section-portfolio",
           tab: "section-kpi",
-          node: (
+          node: !mobile && (
             <SectionPanel id="section-portfolio" summary="자산 구성·수익률 차트">
-              <PortfolioChartSection
-                output1={kiBalance.output1 || []}
-                isUs={false}
-                isLoading={isFirstLoad}
-              />
+              {portfolioChart}
             </SectionPanel>
           ),
         },
@@ -687,6 +694,7 @@ export function BalanceKrView({ countryToggle, compactDesktop = false }: { count
           node: (
             <SectionPanel id="section-balance">
               <InquireBalanceResult
+                mobileAssetDetails={mobile ? <>{assetMetrics}{portfolioChart}</> : undefined}
                 compactDesktop={compactDesktop}
                 balanceKey={balanceKey}
                 kiBalance={kiBalance as any}

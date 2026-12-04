@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import styles from "./balanceTheme.module.css";
 
 const tabs = [
@@ -26,12 +26,17 @@ export default function TradingDesktopNav({ view, onChange, status }: {
   return (
     <nav className={styles.tradingNav} aria-label="자동매매 화면">
       {tabs.map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={id === view} onClick={() => onChange(id)}>{label}</button>
+        <button key={id} type="button" aria-pressed={id === view} onClick={() => onChange(id)}>{id === "targets" ? <><span className="hidden lg:inline">{label}</span><span className="lg:hidden">매매 대상·결과</span></> : label}</button>
       ))}
       <div className={styles.tradingStatus}>{status}</div>
       <details className={styles.tradingSettings}>
-        <summary>{setting?.[1] ?? "자동매매 설정"}<ChevronDown size={13} aria-hidden="true" /></summary>
+        <summary aria-label={setting?.[1] ?? "자동매매 설정"}>
+          <span className="hidden lg:inline">{setting?.[1] ?? "자동매매 설정"}</span>
+          <ChevronDown size={13} className="hidden lg:block" aria-hidden="true" />
+          <SlidersHorizontal size={16} className="lg:hidden" aria-hidden="true" />
+        </summary>
         <div>
+          <div className="px-2 py-1 lg:hidden">{status}</div>
           {settings.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={id === view} onClick={event => {
               event.currentTarget.closest("details")?.removeAttribute("open");

@@ -133,10 +133,10 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
         <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 dark:text-neutral-400">
           <KeyRound className="w-3.5 h-3.5" />
           {compactDesktop && maskedAccountNumber ? (
-            <span className="tabular-nums text-neutral-900 dark:text-neutral-100">한국투자증권 · {maskedAccountNumber}</span>
+            <span className="tabular-nums text-neutral-900 dark:text-neutral-100"><span data-account-broker>한국투자증권 · </span>{maskedAccountNumber}</span>
           ) : exists ? "등록된 계정" : "계정 미등록"}
           {exists && (
-            <span className={cn("ml-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+            <span data-account-active className={cn("ml-1 rounded-full px-2 py-0.5 text-xs font-semibold",
               info?.is_active ? "bg-neutral-100 text-neutral-900 dark:text-neutral-100 dark:bg-neutral-800/30" : "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-muted")}>
               <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{info?.is_active ? "대상" : "제외"}
             </span>
@@ -211,7 +211,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
               <Trash2 className="w-3.5 h-3.5" /> 삭제
             </button>
           )}
-          {!compactDesktop && saveButton}
+          {compactDesktop ? <span className="flex lg:hidden">{saveButton}</span> : saveButton}
         </div>
       </div>
 

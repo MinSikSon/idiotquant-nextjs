@@ -31,7 +31,7 @@ function CountryToggle({ country, onChange }: { country: Country; onChange: (c: 
               : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300"
           )}
         >
-          <span className="hidden md:inline text-xs tracking-wide text-neutral-600 dark:text-neutral-400" aria-hidden="true">{it.code}</span>
+          <span className="text-xs tracking-wide text-neutral-600 dark:text-neutral-400" aria-hidden="true">{it.code}</span>
           {it.label}
         </button>
       ))}
@@ -42,17 +42,17 @@ function CountryToggle({ country, onChange }: { country: Country; onChange: (c: 
 // =========================================================================
 // 통합 페이지 본문
 // =========================================================================
-const desktopQuery = "(min-width: 1024px)";
+const mobileQuery = "(max-width: 1023px)";
 
-function subscribeDesktop(onChange: () => void) {
-  const query = window.matchMedia(desktopQuery);
+function subscribeMobile(onChange: () => void) {
+  const query = window.matchMedia(mobileQuery);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 }
 
 function BalancePage() {
-  const compactDesktop = useSyncExternalStore(
-    subscribeDesktop, () => window.matchMedia(desktopQuery).matches, () => false,
+  const mobile = useSyncExternalStore(
+    subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false,
   );
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -70,8 +70,8 @@ function BalancePage() {
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 
   return country === "us"
-    ? <BalanceUsView countryToggle={toggle} compactDesktop={compactDesktop} />
-    : <BalanceKrView countryToggle={toggle} compactDesktop={compactDesktop} />;
+    ? <BalanceUsView countryToggle={toggle} compactDesktop mobile={mobile} />
+    : <BalanceKrView countryToggle={toggle} compactDesktop mobile={mobile} />;
 }
 
 // =========================================================================

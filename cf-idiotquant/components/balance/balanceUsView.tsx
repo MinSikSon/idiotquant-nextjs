@@ -176,7 +176,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // =========================================================================
 // 메인 컴포넌트
 // =========================================================================
-export function BalanceUsView({ countryToggle, compactDesktop = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean }) {
+export function BalanceUsView({ countryToggle, compactDesktop = false, mobile = false }: { countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -473,15 +473,96 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
               />
   </>;
   const activity = (view?: "receipts" | "targets") => (
-              <TradingActivityPanel
-                country="US"
-                capital={usCapital}
-                activity={usActivity}
-                onRefresh={() => { dispatch(reqGetUsTradingActivity(balanceKey)); dispatch(reqGetUsCapital(balanceKey)); }}
-                key={view}
-                view={view}
-                onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
-                />
+    <TradingActivityPanel
+      country="US"
+      capital={usCapital}
+      activity={usActivity}
+      onRefresh={() => { dispatch(reqGetUsTradingActivity(balanceKey)); dispatch(reqGetUsCapital(balanceKey)); }}
+      key={view}
+      view={view}
+      mobile={mobile}
+      onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
+    />
+  );
+
+  const assetMetrics = !isFirstLoad && (
+    <details className="group/metrics mt-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
+        {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+        <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
+      </summary>
+      <div className="flex flex-wrap gap-2 pb-0.5">
+        <MetricChip
+          icon={<Banknote size={13} />}
+          label="매입원금 (USD)"
+          value={fmtUsd(pchsAmtUsd)}
+          valueClass="text-neutral-700 dark:text-neutral-300"
+        />
+        <MetricChip
+          icon={<ArrowUpFromLine size={13} />}
+          label="출금 가능 (USD)"
+          value={fmtUsd(wdrwPsblUsd)}
+          valueClass="text-emerald-500"
+        />
+        <MetricChip
+          icon={<ArrowDownToLine size={13} />}
+          label="금일 매수 (USD)"
+          value={fmtUsd(frcr_buy_smtl)}
+          valueClass="text-rose-400"
+        />
+        <MetricChip
+          icon={<ArrowUpFromLine size={13} />}
+          label="금일 매도 (USD)"
+          value={fmtUsd(frcr_sll_smtl)}
+          valueClass="text-neutral-900 dark:text-neutral-100"
+        />
+        <MetricChip
+          icon={<ArrowLeftRight size={13} />}
+          label="금일 순매수"
+          value={fmtUsd(frcr_buy_smtl - frcr_sll_smtl)}
+          valueClass={(frcr_buy_smtl - frcr_sll_smtl) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
+        />
+        {cmaEvluAmtUs > 0 && (
+          <MetricChip
+            icon={<Coins size={13} />}
+            label="CMA 평가 (KRW)"
+            value={fmtKrw(cmaEvluAmtUs)}
+            valueClass="text-neutral-700 dark:text-neutral-300"
+          />
+        )}
+        {positions.length > 0 && (
+          <MetricChip
+            icon={<Layers size={13} />}
+            label="보유 종목 수"
+            value={`${positions.length}종목`}
+            valueClass="text-neutral-700 dark:text-neutral-300"
+          />
+        )}
+        {positions.length > 0 && totalAssetKrw > 0 && (
+          <MetricChip
+            icon={<PieChart size={13} />}
+            label="주식 비중"
+            value={`${stockWeight.toFixed(1)}%`}
+            valueClass="text-neutral-700 dark:text-neutral-300"
+          />
+        )}
+        {totLoanAmtUs > 0 && (
+          <MetricChip
+            icon={<Landmark size={13} />}
+            label="대출 잔고 (KRW)"
+            value={fmtKrw(totLoanAmtUs)}
+            valueClass="text-orange-500"
+          />
+        )}
+      </div>
+    </details>
+  );
+  const portfolioChart = (
+    <PortfolioChartSection
+      output1={kiBalance.output1 || []}
+      isUs={true}
+      isLoading={isFirstLoad}
+    />
   );
 
   return (
@@ -510,6 +591,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
           kakaoMemberList={kakaoMemberList}
           isMaster={isMaster}
           userId={portfolioUserId}
+          mobile={mobile}
           compactDesktop={compactDesktop}
         />
       }
@@ -604,91 +686,16 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
                 />
               </section>
 
-              {!isFirstLoad && (
-                <details className="group/metrics mt-2">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
-                    {compactDesktop ? "자산 상세" : "추가 자산 지표"}
-                    <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
-                  </summary>
-                  <div className="flex flex-wrap gap-2 pb-0.5">
-                    <MetricChip
-                      icon={<Banknote size={13} />}
-                      label="매입원금 (USD)"
-                      value={fmtUsd(pchsAmtUsd)}
-                      valueClass="text-neutral-700 dark:text-neutral-300"
-                    />
-                    <MetricChip
-                      icon={<ArrowUpFromLine size={13} />}
-                      label="출금 가능 (USD)"
-                      value={fmtUsd(wdrwPsblUsd)}
-                      valueClass="text-emerald-500"
-                    />
-                    <MetricChip
-                      icon={<ArrowDownToLine size={13} />}
-                      label="금일 매수 (USD)"
-                      value={fmtUsd(frcr_buy_smtl)}
-                      valueClass="text-rose-400"
-                    />
-                    <MetricChip
-                      icon={<ArrowUpFromLine size={13} />}
-                      label="금일 매도 (USD)"
-                      value={fmtUsd(frcr_sll_smtl)}
-                      valueClass="text-neutral-900 dark:text-neutral-100"
-                    />
-                    <MetricChip
-                      icon={<ArrowLeftRight size={13} />}
-                      label="금일 순매수"
-                      value={fmtUsd(frcr_buy_smtl - frcr_sll_smtl)}
-                      valueClass={(frcr_buy_smtl - frcr_sll_smtl) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
-                    />
-                    {cmaEvluAmtUs > 0 && (
-                      <MetricChip
-                        icon={<Coins size={13} />}
-                        label="CMA 평가 (KRW)"
-                        value={fmtKrw(cmaEvluAmtUs)}
-                        valueClass="text-neutral-700 dark:text-neutral-300"
-                      />
-                    )}
-                    {positions.length > 0 && (
-                      <MetricChip
-                        icon={<Layers size={13} />}
-                        label="보유 종목 수"
-                        value={`${positions.length}종목`}
-                        valueClass="text-neutral-700 dark:text-neutral-300"
-                      />
-                    )}
-                    {positions.length > 0 && totalAssetKrw > 0 && (
-                      <MetricChip
-                        icon={<PieChart size={13} />}
-                        label="주식 비중"
-                        value={`${stockWeight.toFixed(1)}%`}
-                        valueClass="text-neutral-700 dark:text-neutral-300"
-                      />
-                    )}
-                    {totLoanAmtUs > 0 && (
-                      <MetricChip
-                        icon={<Landmark size={13} />}
-                        label="대출 잔고 (KRW)"
-                        value={fmtKrw(totLoanAmtUs)}
-                        valueClass="text-orange-500"
-                      />
-                    )}
-                  </div>
-                </details>
-              )}
+              {!mobile && assetMetrics}
             </div>
           ),
         },
         {
           id: "section-portfolio",
           tab: "section-kpi",
-          node: (
+          node: !mobile && (
             <SectionPanel id="section-portfolio" summary="자산 구성·수익률 차트">
-              <PortfolioChartSection
-                output1={kiBalance.output1 || []}
-                isUs={true}
-                isLoading={isFirstLoad}
-              />
+              {portfolioChart}
             </SectionPanel>
           ),
         },
@@ -698,6 +705,7 @@ export function BalanceUsView({ countryToggle, compactDesktop = false }: { count
           node: (
             <SectionPanel id="section-balance">
               <InquireBalanceResult
+                mobileAssetDetails={mobile ? <>{assetMetrics}{portfolioChart}</> : undefined}
                 compactDesktop={compactDesktop}
                 balanceKey={balanceKey}
                 kiBalance={kiBalance}

@@ -3,11 +3,13 @@
 import { ChevronDown } from "lucide-react";
 import { EmptyState } from "./shared";
 import { cn } from "@/lib/utils";
+import styles from "./balanceTheme.module.css";
 
 export interface MobileOrder {
-  id: string;
+  id?: string;
   name: string;
-  buy: boolean;
+  code?: string;
+  buy?: boolean;
   side: string;
   time: string;
   price: string;
@@ -15,27 +17,38 @@ export interface MobileOrder {
   details: { label: string; value: string }[];
 }
 
-export function MobileOrderList({ orders, emptyMessage }: { orders: MobileOrder[]; emptyMessage: string }) {
+export function MobileOrderList({ orders, emptyMessage, columns, className }: {
+  orders: MobileOrder[];
+  emptyMessage: string;
+  columns?: [string, string];
+  className?: string;
+}) {
   return (
-    <div className="space-y-1.5 md:hidden">
+    <div data-mobile-row-list className={cn("divide-y divide-[var(--service-line)]", className ?? "md:hidden")}>
+      {columns && orders.length > 0 && (
+        <div className={cn(styles.mobileOrderColumns, styles.mobileColumns)}>
+          <span>{columns[0]}</span><span>구분</span><span>{columns[1]}</span><span aria-hidden="true" />
+        </div>
+      )}
       {orders.length === 0 && <EmptyState message={emptyMessage} />}
       {orders.map((order, index) => (
-        <details key={`${order.id}-${index}`} className="group/order rounded-xl border border-neutral-200 dark:border-border-subtle-dark">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-2.5 py-2 [&::-webkit-details-marker]:hidden">
-            <span className={cn("max-w-[30%] shrink-0 truncate rounded-md px-1.5 py-1 text-xs font-bold", order.buy ? "bg-red-50 text-red-500 dark:bg-red-950/40" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400")}>{order.side}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-bold text-neutral-900 dark:text-white">{order.name}</span>
-              <span className="block text-xs text-neutral-500 dark:text-neutral-400">{order.time}</span>
+        <details key={`${order.id}-${index}`} className="group/order">
+          <summary className={cn(styles.mobileOrderColumns, "min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            <span className="min-w-0 break-words">
+              <span className="block text-sm font-bold">{order.name}</span>
+              <span className="block text-xs text-[var(--service-muted)]">{[order.code, order.time].filter(Boolean).join(" · ")}</span>
             </span>
-            <span className="min-w-0 max-w-[45%] text-right tabular-nums">
-              <span className="block break-words text-xs font-bold text-neutral-900 dark:text-white">{order.price}</span>
-              <span className="block text-xs text-neutral-500 dark:text-neutral-400">{order.quantity}</span>
+            <span className={cn("justify-self-start rounded px-1 py-0.5 text-xs font-semibold",
+              order.buy === true && "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+              order.buy === false && "bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300")}>{order.side}</span>
+            <span className="min-w-0 break-words text-right tabular-nums">
+              <span className="block text-sm font-semibold">{order.price}</span>
+              <span className="block text-xs text-[var(--service-muted)]">{order.quantity}</span>
             </span>
-            <ChevronDown size={14} className="shrink-0 text-neutral-400 transition-transform group-open/order:rotate-180" />
+            <ChevronDown size={14} aria-hidden="true" className="text-neutral-400 transition-transform group-open/order:rotate-180" />
           </summary>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-neutral-100 px-3 py-2.5 text-xs dark:border-border-subtle-dark">
-            <div className="col-span-2 min-w-0"><dt className="text-xs text-neutral-500 dark:text-neutral-400">종목</dt><dd className="mt-0.5 break-words font-semibold text-neutral-800 dark:text-neutral-200">{order.name}</dd></div>
-            {order.details.map(detail => <div key={detail.label} className="min-w-0"><dt className="text-xs text-neutral-500 dark:text-neutral-400">{detail.label}</dt><dd className="mt-0.5 break-words font-semibold tabular-nums text-neutral-800 dark:text-neutral-200">{detail.value}</dd></div>)}
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[var(--service-line)] bg-[var(--service-panel-alt)] px-3 py-2.5 text-xs">
+            {order.details.map(detail => <div key={detail.label} className="min-w-0"><dt className="text-[var(--service-muted)]">{detail.label}</dt><dd className="mt-0.5 break-words font-semibold tabular-nums">{detail.value}</dd></div>)}
           </dl>
         </details>
       ))}
