@@ -22,7 +22,7 @@
 }
 
 @layer components {
-  /* The lower edge gives feedback without moving the hit area. */
+  /* The base stays put; the face sinks onto it and keeps half its depth when pressed. */
   :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
          [role="button"], [role="tab"], .service-button, .service-button-quiet) {
     --button-rest-depth: 0px;
@@ -37,7 +37,8 @@
                 inset 0 -2px 0 var(--button-pressed),
                 inset 0 var(--button-inset) var(--button-inset) var(--button-edge),
                 0 var(--button-depth) 0 var(--button-edge);
-    transition: background-color 120ms ease-out, box-shadow 100ms ease-out;
+    translate: 0 calc(var(--button-rest-depth) - var(--button-depth));
+    transition: background-color 120ms ease-out, box-shadow 100ms ease-out, translate 100ms ease-out;
   }
 
   :where(button:not([role], [aria-pressed], [aria-expanded], [aria-haspopup], .service-button-quiet,
@@ -62,19 +63,26 @@
   @media (hover: hover) {
     :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
            [role="button"], [role="tab"], .service-button, .service-button-quiet):where(:hover:not(:disabled, [aria-disabled="true"])) {
-      --button-depth: calc(var(--button-rest-depth) + 1px);
+      --button-depth: calc(var(--button-rest-depth) * 1.5);
     }
   }
 
   :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
          [role="button"], [role="tab"], .service-button, .service-button-quiet):where(:active:not(:disabled, [aria-disabled="true"])) {
-    --button-depth: 0px;
+    --button-depth: calc(var(--button-rest-depth) / 2);
     --button-pressed: var(--button-edge);
+  }
+
+  :where(button:not([role], [aria-pressed], [aria-expanded], [aria-haspopup], .service-button-quiet,
+                    th *, [data-navigation-header] *, .navigation-mobile-menu *, .navigation-popover *, #game-canvas *),
+         input:is([type="button"], [type="submit"], [type="reset"]), .service-button):where(:active:not(:disabled, [aria-disabled="true"])) {
+    --button-pressed: var(--button-rest-pressed);
   }
 
   :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
          [role="button"], [role="tab"], .service-button, .service-button-quiet):where(:disabled, [aria-disabled="true"]) {
     --button-depth: 0px;
+    translate: none;
   }
 
   :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
@@ -96,11 +104,11 @@
 
   :is(.service-button, .service-button-quiet):is([aria-pressed="true"], [aria-selected="true"]),
   .service-nav-tab:is([aria-current="page"], [aria-expanded="true"], [data-current-section]) {
-    --button-depth: 0px;
+    --button-rest-depth: 0px;
     --button-rest-inset: 2px;
   }
 
-  :is(.service-button, .service-button-quiet):where(:active:not(:disabled, [aria-disabled="true"])) {
+  :is(.service-button-quiet, .service-button:is([aria-pressed="true"], [aria-selected="true"])):where(:active:not(:disabled, [aria-disabled="true"])) {
     --button-inset: calc(var(--button-rest-inset) + 2px);
   }
 
@@ -749,7 +757,7 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 .navigation-action:is(:hover, [aria-expanded="true"]) {
   background: var(--service-action-hover);
 }
-.navigation-action[aria-expanded="true"] { --button-depth: 0px; }
+.navigation-action[aria-expanded="true"] { --button-rest-depth: 0px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .navigation-search-guide {
@@ -882,9 +890,9 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 .navigation-menu-group > .navigation-menu-link:last-child { margin-bottom: 3px; }
 
 @media (hover: hover) {
-  .navigation-menu-link:hover { --menu-depth: 4px; }
+  .navigation-menu-link:hover { --menu-depth: 4.5px; }
 }
-.navigation-menu-link:active { --menu-depth: 0px; }
+.navigation-menu-link:active { --menu-depth: 1.5px; }
 .navigation-menu-link[aria-current="page"] {
   --menu-edge: var(--service-action-edge);
   --menu-border: var(--service-action-edge);
