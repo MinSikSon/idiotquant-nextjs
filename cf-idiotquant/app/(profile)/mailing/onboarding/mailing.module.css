@@ -50,8 +50,7 @@
 }
 
 .page .choice:active .control {
-  --button-depth: 0px;
-  --button-pressed: var(--button-edge);
+  --button-depth: calc(var(--button-rest-depth) / 2);
 }
 
 .page :is(button:focus-visible, .choice:has(input:focus-visible) .control, summary:focus-visible) {
