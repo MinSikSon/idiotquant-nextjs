@@ -1,6 +1,21 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+
+const MOBILE_VIEWPORT_QUERY = "(max-width: 767px)";
+
+function subscribeToMobileViewport(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_VIEWPORT_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const getMobileViewport = () => window.matchMedia(MOBILE_VIEWPORT_QUERY).matches;
+const getServerMobileViewport = () => false;
+
+export function useMobileViewport() {
+  return useSyncExternalStore(subscribeToMobileViewport, getMobileViewport, getServerMobileViewport);
+}
 
 type MobilePageHeaderSlots = {
   infoTarget: HTMLDivElement | null;

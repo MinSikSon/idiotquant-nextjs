@@ -3,9 +3,9 @@
 import { PageShareTools, type ScreenShare } from "@/components/page-share";
 import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS, CONTROL_DISABLED_CLS } from "@/lib/ui-controls";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useMobilePageHeader } from "@/components/mobile-page-header";
+import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 
 /* 페이지 제목·메타·작업 버튼은 공통 내비게이션의 슬롯으로 보낸다.
    핵심 작업은 상단에, 보조 작업은 더 보기 메뉴에, 탭은 상단바 바로 아래에 표시한다.
@@ -101,14 +101,7 @@ export function PageHeader({
   className?: string;
 }) {
   const slots = useMobilePageHeader();
-  const [mobile, setMobile] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 767px)");
-    const update = () => setMobile(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+  const mobile = useMobileViewport();
   const titleTarget = slots?.titleTarget;
   const actionsTarget = slots?.actionsTarget;
   const toolsTarget = slots?.toolsTarget;

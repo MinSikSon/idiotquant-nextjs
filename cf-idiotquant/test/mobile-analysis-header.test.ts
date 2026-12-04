@@ -60,7 +60,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       if (name === '@/lib/researchAccess') return researchAccess;
       if (name === '@/lib/investmentFlow') return { WATCHLIST_HREF };
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
-      if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ active: true }) };
+      if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ active: true }), useMobileViewport: () => window.matchMedia().matches };
       return {};
     },
   });
