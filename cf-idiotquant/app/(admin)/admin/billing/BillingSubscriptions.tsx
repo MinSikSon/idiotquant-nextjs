@@ -94,7 +94,7 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                     <label className="flex flex-wrap items-center gap-2 text-sm">
                         목록 보기
                         <select value={filter} disabled={saving} className={input} onChange={event => {
-                                                                                    setConfirmation(null);
+                            setConfirmation(null);
                             setActionError("");
                             setNotice("");
                             setPageOffsets([0]);
@@ -169,12 +169,12 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                 {!loading && !error && (pageOffsets.length > 1 || page?.nextOffset != null) && (
                     <div className="flex flex-wrap gap-2 px-4 py-3">
                         <button type="button" className={PAGE_ACTION_CLS} disabled={saving || pageOffsets.length === 1} onClick={() => {
-                                                        setConfirmation(null);
+                            setConfirmation(null);
                             setPageOffsets(pageOffsets.slice(0, -1));
                         }}>이전 페이지</button>
                         <button type="button" className={PAGE_ACTION_CLS} disabled={saving || page?.nextOffset == null} onClick={() => {
                             if (page?.nextOffset == null) return;
-                                                        setConfirmation(null);
+                            setConfirmation(null);
                             setPageOffsets([...pageOffsets, page.nextOffset]);
                         }}>다음 페이지</button>
                     </div>

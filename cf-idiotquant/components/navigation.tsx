@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useLayoutEffect, useState, useRef, useSyncExternalStore, Fragment } from "react";
+import { useCallback, useLayoutEffect, useState, useRef, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -302,14 +302,22 @@ export function NavbarWithSimpleLinks() {
       : undefined;
   const [moreOpen, setMoreOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
+  const attachMobileMenu = useCallback((element: HTMLDialogElement | null) => {
+    if (!element) mobileMenu.current?.close();
+    mobileMenu.current = element;
+  }, []);
   const menuPagePosition = useRef<{ x: number; y: number; url: string } | null>(null);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuKey = JSON.stringify([pathname, mobile]);
   const menuOpen = menuPath === menuKey;
   if (menuPath !== null && !menuOpen) setMenuPath(null);
   useLayoutEffect(() => {
+    if (!menuOpen) {
+      mobileMenu.current?.close();
+      return;
+    }
     const position = menuPagePosition.current;
-    if (!menuOpen || !position) return;
+    if (!position) return;
     const root = document.documentElement;
     root.style.setProperty("--mobile-menu-page-offset", `${-position.y}px`);
 
@@ -593,7 +601,7 @@ export function NavbarWithSimpleLinks() {
         <div ref={pageHeader?.setActionsTarget} data-navigation-actions className={cn("navigation-mobile-actions px-4 pb-1.5", !pageHeader?.active && "hidden")} />
       </header>}
 
-      {!inGame && <dialog key={menuKey} ref={mobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
+      {!inGame && <dialog ref={attachMobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
         onClose={() => setMenuPath(null)}
         onClick={event => {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();
