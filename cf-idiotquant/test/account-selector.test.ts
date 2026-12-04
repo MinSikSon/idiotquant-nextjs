@@ -30,6 +30,7 @@ function setup() {
                     ? [saveFailed, (value: boolean) => { saveFailed = value; }]
                     : [state, (value: any) => { state = value; }],
                 useEffect: (fn: any) => effects.push(fn),
+                useRef: (current: unknown) => ({ current }),
             };
             if (name.endsWith('/tradingAccountAPI')) return { listTradingAccounts: (country: string) => new Promise(resolve => requests.push({ country, resolve })) };
             if (name.endsWith('/representativePortfolio')) return {
@@ -38,6 +39,7 @@ function setup() {
                 saveRepresentativePortfolio: (_userId: string, key: string) => { savedKey = key; return true; },
             };
             if (name === '@/lib/utils') return { cn: (...classes: string[]) => classes.join(' ') };
+            if (name.endsWith('.module.css')) return { default: {} };
             return {};
         },
     });
@@ -67,6 +69,31 @@ test('선택 목록은 자동매매 상태와 무관하게 해당 시장의 등�
     assert.equal(options[2].children[0], 'new');
     assert.equal(elements(tree, 'select')[0].props.value, 'inactive');
     assert.equal(elements(h.render({ balanceKey: 'active' }), 'select')[0].props.value, 'active');
+});
+
+test('모바일 조회 계좌 패널은 끝자리가 같은 계좌를 표시명과 관리 ID로 구분한다', async () => {
+    const h = setup();
+    let selected = '';
+    const props = { mobile: true, setBalanceKey: (id: string) => { selected = id; } };
+    assert.equal(elements(h.render(props), 'button')[0].props.disabled, true);
+    h.effects.shift()!();
+    h.requests[0].resolve([
+        { user_id: 'active', account_number: '12344028' },
+        { user_id: 'inactive', account_number: '56784028' },
+        { user_id: 'new' },
+    ]);
+    await Promise.resolve();
+    const tree = h.render(props);
+    assert.equal(elements(tree, 'select').length, 0);
+    const dialog = elements(tree, 'dialog')[0];
+    assert.equal(dialog.props['aria-label'], '조회 계좌 선택');
+    const options = elements(dialog, 'button').slice(1);
+    assert.deepEqual(options.map(option => option.props['aria-pressed']), [false, true, false]);
+    assert.deepEqual(elements(dialog, 'strong').map(title => title.children[0]), ['운용 회원', '중단 회원', '관리 ID new']);
+    const metadata = elements(options[0], 'span').slice(1).map(span => span.children.join(''));
+    assert.deepEqual(metadata, ['•••• 4028', '관리 ID active']);
+    options[0].props.onClick();
+    assert.equal(selected, 'active');
 });
 
 test('시장 변경 시 이전 목록과 늦게 도착한 응답을 표시하지 않는다', async () => {

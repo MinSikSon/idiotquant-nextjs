@@ -1363,7 +1363,7 @@ function GroupSection({
                 </label>}
                 <details className="group/stock min-w-0 flex-1">
                   <summary className={balanceStyles.mobileStockRow}>
-                    <span className="min-w-0 break-words">
+                    <span className={balanceStyles.mobileStockLabel}>
                       <span className="block text-sm font-bold">{row.name || row.symbol}</span>
                       <span className="block text-xs text-[var(--service-muted)]">
                         {row.name && row.name !== row.symbol && <>{row.symbol} · </>}
