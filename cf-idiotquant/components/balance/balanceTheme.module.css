@@ -83,7 +83,7 @@
   border: 0;
 }
 .portfolioControls :global([data-account-selector]) > div:first-child { display: none; }
-.portfolioControls :global([data-account-selector]) > div:has(select) { width: clamp(120px, 13vw, 200px); max-width: none; }
+.portfolioControls :global([data-account-picker]) { width: clamp(120px, 13vw, 200px); max-width: none; }
 .portfolioControls :global([data-header-market-switch]) { padding: 1px; }
 .portfolioControls :global([data-header-market-switch]) button { min-height: 25px; }
 .desktop .content { gap: 6px; padding-block-start: 0; }
@@ -399,6 +399,74 @@
 .accountLayout summary { min-height: 28px; padding-block: 4px; }
 
 .contextControls { display: flex; align-items: center; gap: 8px; }
+
+.accountPickerTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 8px;
+  background: var(--service-panel);
+  font-size: .875rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.accountPickerTrigger > span,
+.accountPickerDialog li button > span,
+.mobileStockLabel {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.accountPickerDialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 72vh;
+  max-height: 72dvh;
+  margin: 0;
+  padding: 0 max(12px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--service-edge-border);
+  border-radius: 14px 14px 0 0;
+  background: var(--service-panel);
+  color: var(--service-ink);
+}
+
+.accountPickerDialog::backdrop { background: rgb(0 0 0 / 22%); }
+.accountPickerDialog header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding-block: 4px 7px;
+  background: var(--service-panel);
+}
+.accountPickerDialog header button { flex-shrink: 0; min-width: 48px; min-height: 44px; padding-inline: 7px; font-size: .875rem; }
+.accountPickerDialog ul { display: grid; gap: 8px; }
+.accountPickerDialog li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  text-align: start;
+}
+.accountPickerDialog li button[aria-pressed="true"] { background: var(--service-panel-alt); }
+.accountPickerDialog li strong { display: block; font-size: .875rem; }
+.accountPickerDialog li button > span > span { display: block; color: var(--service-muted); font-size: .8125rem; }
 .groupPicker, .groupMobileToolsToggle, .accountBack { display: none; }
 .accountLayout :global([data-account-list]) li button > :nth-child(3) { justify-self: center; }
 
@@ -473,7 +541,7 @@
     gap: 2px;
     margin-inline-start: auto;
   }
-  .contextControls :global([data-account-selector]) > div:has(select) {
+  .contextControls :global([data-account-picker]) {
     flex: 1 1 auto;
     width: clamp(105px, 31vw, 160px);
   }
@@ -565,7 +633,13 @@
     border-bottom: 1px solid var(--service-line);
     text-align: start;
   }
-  .groupPickerButton strong { min-width: 0; overflow-wrap: anywhere; }
+  .groupPickerButton strong {
+    min-width: 0;
+    padding-block: 2px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .groupPickerButton > span { flex-shrink: 0; font-size: .75rem; color: var(--service-muted); }
   .groupPickerButton > :last-child { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: auto; }
   .groupPickerButton { padding-inline-end: 50px; }
@@ -695,6 +769,6 @@
 @media (max-width: 359px) {
   .contextControls :global([data-header-market-switch]) button > span { display: none; }
   .contextControls :global([data-header-market-switch]) button { min-width: 44px; }
-  .contextControls :global([data-account-selector]) > div:has(select) { width: 116px; }
+  .contextControls :global([data-account-picker]) { width: 116px; }
   .contextControls :global([data-account-selector]) select { font-size: .875rem; }
 }
