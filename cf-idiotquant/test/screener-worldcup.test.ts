@@ -43,6 +43,7 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
     let cursor = 0;
     let tree: any;
     const applications: WorldcupFilters[] = [];
+    const focusedHeadings: string[] = [];
     const props = { initialAnswers, country, loading: false, previewCount: () => 2,
         onApply: (proposal: WorldcupFilters) => applications.push(proposal),
         onSharePathChange: (path?: string) => { sharePath = path; } };
@@ -53,7 +54,12 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
             return [slots[index], (next: any) => { slots[index] = typeof next === 'function' ? next(slots[index]) : next; }];
         },
         useEffect(effect: () => void) { effect(); },
-        useRef() { return { current: null }; },
+        useCallback(callback: unknown) { return callback; },
+        useRef(initial: unknown) {
+            const index = cursor++;
+            if (!(index in slots)) slots[index] = { current: initial };
+            return slots[index];
+        },
     };
     const output = { exports: {} as { FilterWorldcup: (input: typeof props) => any } };
     runInNewContext(source, { module: output, exports: output.exports, require(name: string) {
@@ -65,7 +71,14 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
     } });
     const text = (node: any): string => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
     const nodes = (node: any): any[] => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
-    const render = () => { cursor = 0; tree = output.exports.FilterWorldcup(props); };
+    const render = () => {
+        cursor = 0;
+        tree = output.exports.FilterWorldcup(props);
+        const heading = nodes(tree).find(node => node.type === 'h2');
+        if (typeof heading?.props.ref === 'function') {
+            heading.props.ref({ focus: () => focusedHeadings.push(text(heading)) });
+        }
+    };
     const buttons = () => nodes(tree).filter(node => node.type === 'button');
     const click = (label: string) => {
         const button = buttons().find(node => label === 'A' || label === 'B' ? node.props['aria-label']?.startsWith(`선택 ${label}:`) : text(node).includes(label));
@@ -74,8 +87,19 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
         button.props.onClick(); render();
     };
     render();
-    return { click, props, render, applications, sharePath: () => sharePath, text: () => text(tree), buttons, textOf: text };
+    return { click, props, render, applications, focusedHeadings, sharePath: () => sharePath, text: () => text(tree), buttons, textOf: text };
 }
+
+test('월드컵은 처음 열 때 포커스를 유지하고 단계가 바뀌면 새 제목으로 이동한다', () => {
+    const h = harness();
+    const first = worldcupRounds('KR')[0].question;
+    const second = worldcupRounds('KR')[1].question;
+    assert.deepEqual(h.focusedHeadings, []);
+    h.click('A');
+    h.render();
+    h.click('← 이전 비교');
+    assert.deepEqual(h.focusedHeadings, [second, first]);
+});
 
 test('선택·앞뒤 이동·다시 시작은 조건을 바꾸지 않고 마지막 적용만 필터를 갱신한다', () => {
     const h = harness();

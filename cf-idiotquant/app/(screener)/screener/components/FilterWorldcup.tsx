@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { worldcupCode, worldcupFilters, worldcupRounds, type WorldcupAnswer, type WorldcupFilters } from '../worldcup';
 
 import styles from './worldcup.module.css';
@@ -16,7 +16,6 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
 }) {
     const [answers, setAnswers] = useState<WorldcupAnswer[]>(initialAnswers);
     const [step, setStep] = useState(initialAnswers.length === worldcupRounds(country).length ? initialAnswers.length : 0);
-    const heading = useRef<HTMLHeadingElement>(null);
     const previousStep = useRef(step);
     const rounds = worldcupRounds(country);
     const done = step === rounds.length;
@@ -28,10 +27,10 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
         return () => onSharePathChange(undefined);
     }, [onSharePathChange, shareCode]);
     const unknownCount = rounds.filter((_, index) => !['a', 'b'].includes(answers[index])).length;
-    useEffect(() => {
-        if (previousStep.current === step) return;
+    const focusStepHeading = useCallback((heading: HTMLHeadingElement | null) => {
+        if (!heading || previousStep.current === step) return;
         previousStep.current = step;
-        heading.current?.focus({ preventScroll: true });
+        heading.focus({ preventScroll: true });
     }, [step]);
     const choose = (answer: WorldcupAnswer) => {
         setAnswers(previous => { const result = [...previous]; result[step] = answer; return result; });
@@ -52,7 +51,7 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
         </nav>
         {!done ? <>
             <div className={styles.stage}>
-                <h2 ref={heading} tabIndex={-1} className={styles.question}>{round.question}</h2>
+                <h2 ref={focusStepHeading} tabIndex={-1} className={styles.question}>{round.question}</h2>
                 <div className={styles.choices} key={step}>
                     {(['a', 'b'] as const).map(choice => <button key={`${step}-${choice}`} type="button"
                         aria-label={`선택 ${choice.toUpperCase()}: ${round[choice].title}`}
@@ -76,7 +75,7 @@ export function FilterWorldcup({ initialAnswers = [], country, loading, previewC
                 <p className="pb-3 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">{round.context}</p>
             </details>
         </> : <>
-            <h2 ref={heading} tabIndex={-1} className={styles.question}>적용할 필터</h2>
+            <h2 ref={focusStepHeading} tabIndex={-1} className={styles.question}>적용할 필터</h2>
             <dl className="divide-y divide-neutral-200 border-y border-neutral-200 dark:divide-surface-dark-border dark:border-surface-dark-border">
                 {rounds.map((item, index) => {
                     const answer = answers[index];

@@ -134,9 +134,9 @@ function ComparePageContent() {
   const dispatch = useAppDispatch();
   const { query, dateInput, dates, stocks, loading, dateLoading, error, importProgress, importSource } = useAppSelector(selectComparison);
   const [recentStocks, setRecentStocks] = useState<RecentStock[]>([]);
+  const recentStocksRef = useRef<RecentStock[] | null>(null);
   const [searchData, setSearchData] = useState<StaticStockData | null>(null);
 
-  const [recentLoaded, setRecentLoaded] = useState(false);
   const importedRef = useRef<string | null>(null);
   const [comparisonReady, setComparisonReady] = useState(false);
   const backfilledCaps = useRef(new Set<string>());
@@ -201,23 +201,28 @@ function ComparePageContent() {
   }, [comparisonReady, stocks, dates, query, dateInput, loading, dateLoading]);
 
   useEffect(() => {
+    recentStocksRef.current = [];
     try {
       const saved = JSON.parse(window.localStorage.getItem(RECENT_STOCKS_KEY) ?? '[]');
       if (Array.isArray(saved)) {
-        setRecentStocks(saved.filter((item): item is RecentStock =>
+        const recent = saved.filter((item): item is RecentStock =>
           item && typeof item.ticker === 'string' && typeof item.name === 'string' &&
           (item.market === 'KR' || item.market === 'US')
-        ).slice(0, RECENT_STOCKS_LIMIT));
+        ).slice(0, RECENT_STOCKS_LIMIT);
+        recentStocksRef.current = recent;
+        setRecentStocks(recent);
       }
     } catch { /* 저장소가 비어 있거나 사용할 수 없으면 빈 목록으로 시작한다. */ }
-    setRecentLoaded(true);
+    return () => { recentStocksRef.current = null; };
   }, []);
 
-  useEffect(() => {
-    if (!recentLoaded) return;
-    try { window.localStorage.setItem(RECENT_STOCKS_KEY, JSON.stringify(recentStocks)); }
+  function saveRecentStocks(next: RecentStock[]) {
+    recentStocksRef.current = next;
+    setRecentStocks(next);
+    try { window.localStorage.setItem(RECENT_STOCKS_KEY, JSON.stringify(next)); }
     catch { /* 저장소가 막혀 있어도 종목 비교는 계속 쓸 수 있다. */ }
-  }, [recentStocks, recentLoaded]);
+  }
+
   const runImport = useCallback(async (request: ScreenerImport, replace: boolean) => {
     if (!isComparisonDate(request.date)) {
       dispatch(setError('비교 날짜는 오늘 또는 이전의 올바른 날짜를 선택해 주세요.'));
@@ -338,10 +343,13 @@ function ComparePageContent() {
     try {
       const stock = await loadStock(ticker, isUs ? 'US' : 'KR', value, selectedDates);
       dispatch(stockReceived({ stock, limit: limitsRef.current.stocks }));
-      setRecentStocks(current => [
-        { ticker: stock.ticker, name: stock.name, market: stock.market },
-        ...current.filter(item => item.ticker !== stock.ticker || item.market !== stock.market),
-      ].slice(0, RECENT_STOCKS_LIMIT));
+      const recent = recentStocksRef.current;
+      if (recent) {
+        saveRecentStocks([
+          { ticker: stock.ticker, name: stock.name, market: stock.market },
+          ...recent.filter(item => item.ticker !== stock.ticker || item.market !== stock.market),
+        ].slice(0, RECENT_STOCKS_LIMIT));
+      }
       dispatch(setQuery(''));
     } catch (e) { dispatch(setError(e instanceof Error ? e.message : '종목 정보를 불러오지 못했습니다.')); }
     finally { dispatch(stockLoadFinished()); }
@@ -426,7 +434,7 @@ function ComparePageContent() {
       {recentStocks.length > 0 && !query.trim() && stocks.length < limits.stocks && <section className="mt-5" aria-label={t("recentLabel")}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t("recent")}</h2>
-          <button type="button" onClick={() => setRecentStocks([])} className="inline-flex min-h-11 items-center px-3 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200">{t("clearHistory")}</button>
+          <button type="button" onClick={() => saveRecentStocks([])} className="inline-flex min-h-11 items-center px-3 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200">{t("clearHistory")}</button>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {recentStocks.map(stock => <button key={`${stock.market}:${stock.ticker}`} type="button" onClick={() => void addStock(stock.market === 'US' ? stock.ticker : stock.name)} disabled={loading || dateLoading || stocks.some(item => item.ticker === stock.ticker && item.market === stock.market)} className="min-h-11 rounded border border-neutral-200 bg-surface-card px-3 py-2 text-left text-sm font-medium hover:border-brand-ink hover:text-brand-ink disabled:cursor-default disabled:opacity-45 dark:border-neutral-700 dark:bg-surface-dark-card dark:hover:text-brand-ink">
