@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { listTradingAccounts, type TradingAccountSummary } from "@/lib/features/algorithmTrade/tradingAccountAPI";
+import { useCallback, useRef, useState } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
+import { listTradingAccounts } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 import { defaultPortfolioKey, saveRepresentativePortfolio, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
 import {
   Loader2, CheckCircle2, Clock, ArrowUpRight, ArrowDownRight,
@@ -99,21 +100,14 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   compactDesktop?: boolean;
   mobile?: boolean;
 }) {
-  const [accountList, setAccountList] = useState<{ country: string; accounts: TradingAccountSummary[] } | null>(null);
   const accountDialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!isMaster) return;
-    let cancelled = false;
-    listTradingAccounts(country).then(accounts => {
-      if (!cancelled) setAccountList({ country, accounts });
-    });
-    return () => { cancelled = true; };
-  }, [country, isMaster]);
+  const load = useCallback(() => listTradingAccounts(country), [country]);
+  const { result } = useClientQuery(isMaster ? load : null);
 
   if (!isMaster) return null;
-  const loading = accountList?.country !== country;
+  const loading = !result;
   // 잔고 조회는 자동매매 활성 여부와 무관하게 해당 시장의 등록 계정을 제공한다.
-  const list = loading ? [] : accountList.accounts;
+  const list = result?.data ?? [];
   const members = Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : [];
   const selected = list.find(account => String(account.user_id) === balanceKey);
   const suffixCounts = new Map<string, number>();

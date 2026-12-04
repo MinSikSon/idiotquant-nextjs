@@ -199,7 +199,8 @@ export default function LedgerPage() {
     }, [dispatch, status, userId, month, activeOwner, balanceRange]);
 
     // Esc — 삭제 확인이 떠 있으면 그것부터, 아니면 시트를 닫는다.
-    useEffect(() => {
+    const bindEntrySheet = useCallback((sheet: HTMLDivElement | null) => {
+        if (!sheet) return;
         function onKey(ev: KeyboardEvent) {
             if (ev.key !== "Escape") return;
             if (askDelete) { setAskDelete(false); return; }
@@ -1028,7 +1029,7 @@ export default function LedgerPage() {
 
             {/* ── 기입·수정 시트 ── */}
             {sheetOpen && (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+                <div ref={bindEntrySheet} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
                     <div
                         className="absolute inset-0 bg-neutral-900/45"
                         // 끄는 만큼 뒷배경이 옅어져 "닫히는 중"이 눈에 보인다

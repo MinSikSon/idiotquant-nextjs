@@ -7,7 +7,8 @@ import { ArrowRight, Heart, Plus } from 'lucide-react';
 import { WATCHLIST_HREF } from '@/lib/investmentFlow';
 import { getWatchReview, type WatchReview } from '@/lib/features/stockLikes/review';
 import { scanValuationSummary } from '@/lib/utils/valuationSummary';
-import { getWatchlistSample, type WatchlistSampleData } from '@/lib/features/stockLikes/sample';
+import { getWatchlistSample } from '@/lib/features/stockLikes/sample';
+import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { LikedStockItem } from '@/lib/features/stockLikes/stockLikesSlice';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { useStockSearchModal } from '@/components/stock-search-provider';
@@ -139,14 +140,8 @@ function WatchlistItems({ items, grouping, expanded, onToggle }: { items: Watchl
 }
 
 export function useWatchlistSample() {
-    const [data, setData] = useState<WatchlistSampleData | null>(null);
-    const [attempt, setAttempt] = useState(0);
-    useEffect(() => {
-        let active = true;
-        void getWatchlistSample().then(result => { if (active) setData(result); });
-        return () => { active = false; };
-    }, [attempt]);
-    return { data, retry: () => { setData(null); setAttempt(value => value + 1); } };
+    const { result, retry } = useClientQuery(getWatchlistSample);
+    return { data: result?.data ?? null, retry };
 }
 
 export function WatchlistSample() {

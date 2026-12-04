@@ -4,13 +4,14 @@ import { Flame } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PageHeader, PAGE_ACTION_CLS, PAGE_WIDTH } from '@/components/pageHeader';
 import SearchAutocomplete from '@/components/searchAutoComplete';
 import StockLikeStats from '@/components/stockLikeStats';
 import { selectKrMarketHistory } from '@/lib/features/searchHistory/searchHistorySlice';
-import { reqGetSearchLog, selectPopularStocks } from '@/lib/features/searchLog/searchLogSlice';
-import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import { getSearchLog } from '@/lib/features/searchLog/searchLogAPI';
+import { useClientQuery } from '@/lib/utils/clientQuery';
+import { useAppSelector } from '@/lib/hooks';
 import { analysisHref } from '@/lib/investmentFlow';
 import { cn } from '@/lib/utils';
 import { krStockCode, krStockDisplayName } from '@/lib/utils/krStockNames';
@@ -23,22 +24,21 @@ import AnalysisIntro from './AnalysisIntro';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
 const EMPTY_TICKERS: string[] = [];
+const loadPopularStocks = () => getSearchLog('10');
 
 export default function AnalyzeSearchEntry() {
   const t = useTranslations('analysis');
   const search = useTranslations('search');
   const locale = useLocale();
   const router = useRouter();
-  const dispatch = useAppDispatch();
   const recentStocks = useAppSelector(selectKrMarketHistory);
-  const popularStocks = useAppSelector(selectPopularStocks);
+  const { result: popular } = useClientQuery(loadPopularStocks);
+  const popularStocks = Array.isArray(popular?.data) ? popular.data : [];
   const usDirectory = useUsStockDirectory();
   const catalog = useStockDirectory();
   const [invalid, setInvalid] = useState(false);
   const data = catalog === 'failed' ? undefined : catalog;
   const stockNames = useMemo(() => data && [...data.krStocks, ...data.usStocks], [data]);
-
-  useEffect(() => { void dispatch(reqGetSearchLog('10')); }, [dispatch]);
 
   function select(value: string) {
     const ticker = resolveStockSearchInput(value, data?.allTickers ?? EMPTY_TICKERS) ?? krStockCode(value);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Search } from "lucide-react";
@@ -39,27 +39,24 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
   }), [items, t]);
   const results = useMemo(() => searchNavigation(commands, query), [commands, query]);
 
-  function open() {
+  const open = useCallback(() => {
     setQuery("");
     setSelected(0);
     dialog.current?.showModal();
     input.current?.focus();
-  }
-
-  const attachDialog = useCallback((element: HTMLDialogElement | null) => {
-    if (!element) dialog.current?.close();
-    dialog.current = element;
   }, []);
   const revealSelected = useCallback((element: HTMLDivElement | null) => {
     if (dialog.current?.open) element?.scrollIntoView({ block: "nearest" });
   }, []);
 
-  function navigate(href: string) {
+  const navigate = useCallback((href: string) => {
     dialog.current?.close();
     if (pathname !== href) router.push(href);
-  }
+  }, [pathname, router]);
 
-  useEffect(() => {
+  const attachDialog = useCallback((element: HTMLDialogElement | null) => {
+    if (!element) return;
+    dialog.current = element;
     const onKeyDown = (event: KeyboardEvent) => {
       if (window.matchMedia("(max-width: 767px)").matches !== compact) return;
       if (event.defaultPrevented || event.isComposing) return;
@@ -78,8 +75,11 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
       navigate(command.href);
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [compact, commands, pathname, router]);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      dialog.current = null;
+    };
+  }, [compact, commands, navigate, open]);
 
   return (
     <>

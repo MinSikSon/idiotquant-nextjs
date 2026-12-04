@@ -11,7 +11,7 @@
  * 고른다**(`padKey`). 혼자 할 때는 원작처럼 글자로 고른다(`soloKey`).
  */
 
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useCallback, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 
 import { type Command, enchantScrollKind, scrollTargetKinds, spellCastingChance } from "@/lib/rogue/game";
 import {
@@ -124,11 +124,13 @@ export default function Desk({
     const [actCursor, setActCursor] = useState(0);
 
     const mode: DeskMode = aiming ? "aim" : picker ? "picker" : packOpen ? "pack" : "none";
-    useEffect(() => {
-        onMode(w, mode);
+    const [previousMode, setPreviousMode] = useState(mode);
+    const publishedMode = useRef<DeskMode | undefined>(undefined);
+    if (previousMode !== mode) {
+        setPreviousMode(mode);
         setCursor(0);
         setActCursor(0);
-    }, [w, mode, onMode]);
+    }
 
     const openPicker = useCallback((p: Picker) => {
         setPackOpen(false);
@@ -839,7 +841,13 @@ export default function Desk({
             }
         },
     };
-    useImperativeHandle(ref, () => handle);
+    useImperativeHandle(ref, () => {
+        if (publishedMode.current !== mode) {
+            publishedMode.current = mode;
+            onMode(w, mode);
+        }
+        return handle;
+    });
 
     return (
         <>

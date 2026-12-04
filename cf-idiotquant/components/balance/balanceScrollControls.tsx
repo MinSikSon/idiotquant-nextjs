@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
@@ -9,13 +9,12 @@ import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 
 export function BalanceScrollControls({ label, children, className = "flex flex-col gap-3" }: { label: string; children: ReactNode; className?: string }) {
   const slots = useMobilePageHeader();
-  const anchor = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const element = anchor.current;
+  const observeAnchor = useCallback((element: HTMLDivElement | null) => {
+    if (!element) return;
     const header = document.querySelector<HTMLElement>("[data-navigation-header]");
-    if (!element || !header) return;
+    if (!header) return;
     const mobile = window.matchMedia("(max-width: 767px)");
     const update = () => setScrolled(mobile.matches && element.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
     const observer = new ResizeObserver(update);
@@ -32,7 +31,7 @@ export function BalanceScrollControls({ label, children, className = "flex flex-
   }, []);
 
   return <>
-    <div ref={anchor} data-balance-controls className={className}>{children}</div>
+    <div ref={observeAnchor} data-balance-controls className={className}>{children}</div>
     {scrolled && slots?.infoTarget && createPortal(
       <NavigationPopover label="국가·계좌 선택" trigger={
         <button type="button" aria-label={`국가·계좌 선택: ${label}`} title={label}

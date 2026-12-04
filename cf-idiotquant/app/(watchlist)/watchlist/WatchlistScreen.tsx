@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
 import { ChartNoAxesCombined, ChevronRight, Grid2X2, Heart } from "lucide-react";
@@ -53,7 +54,7 @@ export default function WatchlistScreen() {
     const loading = likesState === "pending" || likesState === "init";
     const isNewUser = likesState === "fulfilled" && likedList.length === 0;
     const filteredLikedList = likedList.filter(item => matchesWatchlistMarket(item, market));
-    useEffect(() => { void dispatch(reqGetMyLikes()); }, [dispatch]);
+    useLoadWatchlist();
 
     async function removeStock(item: LikedStockItem) {
         const result = await dispatch(reqToggleLike({

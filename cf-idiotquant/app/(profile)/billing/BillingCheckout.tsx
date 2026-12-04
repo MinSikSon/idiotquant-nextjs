@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { hasPaidResearchAccess, hasValuationHistoryAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { newsletterUrl, parseStockKey } from "@/lib/utils/newsletterValuation";
@@ -128,7 +128,8 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         }
     }, [sdkReady, token, sandbox]);
 
-    useEffect(() => {
+    const bindPaddleEvents = useCallback((checkout: HTMLElement | null) => {
+        if (!checkout) return;
         function handlePaddleEvent(event: Event) {
             const name = (event as CustomEvent<string>).detail;
             if (name !== "checkout.closed" && name !== "checkout.error") return;
@@ -236,7 +237,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         : failed ? "결제 인증에 실패했습니다. 다시 시도해 주세요." : "";
 
     return (
-        <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
+        <main ref={bindPaddleEvents} className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
             {paddleEnabled && <Script
                 src="https://cdn.paddle.com/paddle/v2/paddle.js"
                 onReady={() => setSdkReady(true)}

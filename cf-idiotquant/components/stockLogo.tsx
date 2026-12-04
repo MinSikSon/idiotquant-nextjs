@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { StockLogoRegistration } from "@/components/stockLogoRegistration";
 
 export function StockLogo({ ticker, name, isUs, decorative = false }: { ticker: string; name: string; isUs: boolean; decorative?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const [missing, setMissing] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [version, setVersion] = useState(0);
   const { data: session } = useSession();
@@ -18,14 +18,13 @@ export function StockLogo({ ticker, name, isUs, decorative = false }: { ticker: 
     ? `https://img.logo.dev/ticker/${ticker}?token=${process.env.NEXT_PUBLIC_CLEARBIT_API_KEY}&size=200`
     : `${process.env.NEXT_PUBLIC_KR_LOGO_API}/${ticker}`;
 
-  useEffect(() => {
-    if (!canRegister || isUs) return;
-    const controller = new AbortController();
-    fetch(`/api/admin/stock-logo?ticker=${encodeURIComponent(ticker)}`, { signal: controller.signal })
-      .then(async response => { if (response.ok) setMissing((await response.json()).missing === true); })
-      .catch(() => { /* 통신 오류만으로 등록 버튼을 표시하지 않는다. */ });
-    return () => controller.abort();
-  }, [canRegister, isUs, ticker]);
+  const loadStatus = useCallback(async (signal: AbortSignal) => {
+    const response = await fetch(`/api/admin/stock-logo?ticker=${encodeURIComponent(ticker)}`, { signal });
+    return response.ok && (await response.json()).missing === true;
+  }, [ticker]);
+  const { result } = useClientQuery(canRegister && !isUs ? loadStatus : null);
+  const [registeredStatus, setRegisteredStatus] = useState<typeof result>();
+  const missing = result?.data === true && registeredStatus !== result;
 
   const logo = failed ? (name.trim() || ticker || "?").charAt(0).toUpperCase() : (
     <Image src={version ? `${src}?v=${version}` : src} alt="" fill unoptimized className="object-contain" onError={() => setFailed(true)} />
@@ -41,7 +40,7 @@ export function StockLogo({ ticker, name, isUs, decorative = false }: { ticker: 
         </button>
       ) : <span className={className}>{logo}</span>}
       {registering && canRegister && <StockLogoRegistration ticker={ticker} name={name} onClose={() => setRegistering(false)}
-        onSaved={() => { setRegistering(false); setMissing(false); setVersion(Date.now()); setFailed(false); }} />}
+        onSaved={() => { setRegistering(false); setRegisteredStatus(result); setVersion(Date.now()); setFailed(false); }} />}
     </>
   );
 }

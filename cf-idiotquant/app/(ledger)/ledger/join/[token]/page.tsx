@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
+import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/pageHeader";
 import { setActiveOwner } from "@/lib/features/ledger/ledgerSlice";
 import {
-    getLedgerInvite, acceptLedgerInvite, type LedgerInvitePreview,
+    getLedgerInvite, acceptLedgerInvite,
 } from "@/lib/features/ledger/ledgerAPI";
 
 // 토큰이 주소에 들어가는 유일한 동적 라우트다 — 정적으로 구울 수 없고,
@@ -34,25 +35,15 @@ export default function LedgerJoinPage() {
     const router = useRouter();
     const dispatch = useAppDispatch();
 
-    const [preview, setPreview] = useState<LedgerInvitePreview | null>(null);
-    const [loading, setLoading] = useState(true);
+    const loadPreview = useCallback(() => getLedgerInvite(token), [token]);
+    const { result } = useClientQuery(status === "authenticated" && token ? loadPreview : null);
+    const preview = result?.data?.data ?? null;
+    const loading = !result;
     const [joining, setJoining] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (status !== "authenticated" || !token) return;
-        let alive = true;
-
-        (async () => {
-            const result = await getLedgerInvite(token);
-            if (!alive) return;
-            if (result?.success === false) setError(result?.error ?? "초대를 확인하지 못했습니다.");
-            else setPreview(result?.data ?? null);
-            setLoading(false);
-        })();
-
-        return () => { alive = false; };
-    }, [status, token]);
+    const [acceptError, setError] = useState<string | null>(null);
+    const error = acceptError ?? (result?.data?.success === false
+        ? result.data.error ?? "초대를 확인하지 못했습니다."
+        : result?.error ? "초대를 확인하지 못했습니다." : null);
 
     async function handleAccept() {
         setJoining(true);

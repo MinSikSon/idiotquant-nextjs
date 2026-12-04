@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useCallback, useRef, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
     selectNcavDailyDates,
@@ -762,8 +763,7 @@ function BacktestContent() {
 
     const [selectedDate,        setSelectedDate]        = useState<string | null>(null);
     const [historicalList,      setHistoricalList]      = useState<DailyItem[]>([]);
-    const [currentPriceMap,     setCurrentPriceMap]     = useState<Map<string, number>>(new Map());
-    const [currentLstnMap,      setCurrentLstnMap]      = useState<Map<string, number>>(new Map());
+    const [supplementalPrices, setSupplementalPrices] = useState<Map<string, number>>(new Map());
     const [splitAdjusted,       setSplitAdjusted]       = useState(false);
     const [viewTab,             setViewTab]             = useState<ViewTabId>('history');
     const [selectedStock,       setSelectedStock]       = useState<string | null>(null);
@@ -782,40 +782,31 @@ function BacktestContent() {
     const [excludeDeficit,      setExcludeDeficit]      = useState(false);
     const [filterOpen,          setFilterOpen]          = useState(false);
     const [loadingList,          setLoadingList]         = useState(false);
-    const [loadingCurrentPrices, setLoadingCurrentPrices]= useState(false);
     const [loadingStock,         setLoadingStock]        = useState(false);
-    const [portfolioResult,      setPortfolioResult]     = useState<PortfolioResult | null>(null);
-    const [loadingPortfolio,     setLoadingPortfolio]    = useState(false);
 
     const stockRequest         = useRef(0);
-    const pricesLoaded         = useRef(false);
-    // 포트폴리오 시뮬레이션을 마지막으로 로드한 기준일 (탭 전환 시 중복 fetch 방지)
-    const portfolioLoadedDate  = useRef<string | null>(null);
     // 날짜별 전체 종목 리스트 캐시 (히스토리 탭 필터 집계용, 분리 지연 로드)
     const dailyListCache       = useRef<Map<string, DailyItem[]>>(new Map());
     // 히스토리 탭 날짜별 리스트 로딩 진행 상태 (캐시된 날짜 수)
     const [historyLoadedCount, setHistoryLoadedCount] = useState(0);
 
-    // Load the date list and latest prices once per visit.
-    useEffect(() => {
-        if (pricesLoaded.current) return;
-        pricesLoaded.current = true;
-        dispatch(reqGetNcavDailyDates());
-        setLoadingCurrentPrices(true);
-        getScanDailyAll('latest')
-            .then((res: { data?: { ticker: string; last_price: number; lstn_stcn?: number }[] }) => {
-                const priceMap = new Map<string, number>();
-                const lstnMap  = new Map<string, number>();
-                (res?.data ?? []).forEach(item => {
-                    if (item.ticker && item.last_price) priceMap.set(item.ticker, safeNum(item.last_price));
-                    if (item.ticker && item.lstn_stcn)  lstnMap.set(item.ticker, safeNum(item.lstn_stcn));
-                });
-                setCurrentPriceMap(priceMap);
-                setCurrentLstnMap(lstnMap);
-            })
-            .catch(() => {})
-            .finally(() => setLoadingCurrentPrices(false));
+    // Load the date archive and latest prices once per visit.
+    const loadLatestPrices = useCallback(async () => {
+        void dispatch(reqGetNcavDailyDates());
+        const res: { data?: { ticker: string; last_price: number; lstn_stcn?: number }[] } = await getScanDailyAll('latest');
+        const prices = new Map<string, number>();
+        const shares = new Map<string, number>();
+        for (const item of res?.data ?? []) {
+            if (item.ticker && item.last_price) prices.set(item.ticker, safeNum(item.last_price));
+            if (item.ticker && item.lstn_stcn) shares.set(item.ticker, safeNum(item.lstn_stcn));
+        }
+        return { prices, shares };
     }, [dispatch]);
+    const { result: latestPrices } = useClientQuery(loadLatestPrices);
+    const loadingCurrentPrices = !latestPrices;
+    const latestQuotes = latestPrices?.data;
+    const currentPriceMap = useMemo(() => new Map([...supplementalPrices, ...(latestQuotes?.prices ?? [])]), [supplementalPrices, latestQuotes]);
+    const currentLstnMap = useMemo(() => latestQuotes?.shares ?? new Map<string, number>(), [latestQuotes]);
 
     if (!selectedDate && datesState.state === 'fulfilled' && datesState.dates.length) {
         setSelectedDate(datesState.dates[0].scan_date);
@@ -829,9 +820,6 @@ function BacktestContent() {
         setSelectedStock(null);
         setStockHistory([]);
         setLoadingStock(false);
-        // 기준일 변경 → 포트폴리오 결과 무효화 (탭 활성 시 새 기준일로 재로드)
-        setPortfolioResult(null);
-        portfolioLoadedDate.current = null;
         getScanDailyList(selectedDate, 'all')
             .then((res: { data?: Record<string, unknown>[] }) => {
                 const raw = res?.data ?? [];
@@ -870,23 +858,23 @@ function BacktestContent() {
             .finally(() => { if (stockRequest.current === request) setLoadingStock(false); });
     }
 
-    // 6. Fetch portfolio simulation — 포트폴리오 탭 활성 시에만 (분리 지연 로드)
-    //    전략 구분 없이 전체(all) 후보를 불러오고, 공통 필터는 클라이언트에서 적용한다.
-    useEffect(() => {
-        if (!selectedDate || viewTab !== 'portfolio') return;
-        // 같은 기준일을 이미 로드했으면 재fetch 생략
-        if (portfolioLoadedDate.current === selectedDate && portfolioResult) return;
-        setLoadingPortfolio(true);
-        getPortfolioSimulation(selectedDate, 'all')
-            .then((res: { success?: boolean; data?: PortfolioResult }) => {
-                if (res?.success && res.data) {
-                    setPortfolioResult(res.data);
-                    portfolioLoadedDate.current = selectedDate;
-                }
-            })
-            .catch(() => {})
-            .finally(() => setLoadingPortfolio(false));
-    }, [selectedDate, viewTab]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Keep the simulation for this date after the user first opens the tab.
+    const [simulation, setSimulation] = useState({ date: selectedDate, requested: false });
+    if (simulation.date !== selectedDate || (!simulation.requested && viewTab === 'portfolio')) {
+        setSimulation({ date: selectedDate, requested: viewTab === 'portfolio' });
+    }
+    const loadSimulation = useCallback(async () => {
+        const res: { success?: boolean; data?: PortfolioResult } = await getPortfolioSimulation(selectedDate!, 'all');
+        return res?.success ? res.data ?? null : null;
+    }, [selectedDate]);
+    const shouldLoadSimulation = simulation.date === selectedDate && simulation.requested && Boolean(selectedDate);
+    const { result: portfolio, retry: retrySimulation } = useClientQuery(shouldLoadSimulation ? loadSimulation : null);
+    const portfolioResult = portfolio?.data ?? null;
+    const loadingPortfolio = shouldLoadSimulation && !portfolio;
+    function selectViewTab(tab: ViewTabId) {
+        if (tab === 'portfolio' && viewTab !== tab && portfolio && !portfolio.data) retrySimulation();
+        setViewTab(tab);
+    }
 
     const isLatestDate = selectedDate !== null
         && datesState.dates.length > 0
@@ -1014,7 +1002,7 @@ function BacktestContent() {
         ).then(results => {
             const newPrices = results.filter((r): r is [string, number] => r !== null);
             if (!newPrices.length) return;
-            setCurrentPriceMap(prev => {
+            setSupplementalPrices(prev => {
                 const next = new Map(prev);
                 for (const [t, p] of newPrices) next.set(t, p);
                 return next;
@@ -1402,7 +1390,7 @@ function BacktestContent() {
                                 return (
                                     <button
                                         key={tab}
-                                        onClick={() => setViewTab(tab)}
+                                        onClick={() => selectViewTab(tab)}
                                         className={cn(
                                             "px-4 pb-3 pt-1 text-sm font-bold border-b-2 transition-colors whitespace-nowrap",
                                             viewTab === tab

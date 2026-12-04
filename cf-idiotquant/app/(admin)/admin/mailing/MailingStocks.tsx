@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { Mail } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { PageHeader } from "@/components/pageHeader";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
@@ -27,38 +28,31 @@ function subscriberFilter(preference: string | null) {
     return preference ? `회원 조건(${preferenceLabel(preference)})으로` : "구독 정보가 없어 조건 없이";
 }
 
+type MailingFormat = { title: string; note: string };
+
+const loadFormat = (signal: AbortSignal) => apiRequest("/billing/mailing/stocks?format=1", { signal });
+const loadDestinations = (signal: AbortSignal) => apiRequest("/billing/mailing/stocks?destinations=1", { signal });
+const loadSubscribers = (signal: AbortSignal) => apiRequest("/billing/mailing/stocks?subscribers=1", { signal });
+
 export default function MailingStocks() {
-    const [destinationUsage, setDestinationUsage] = useState<DestinationUsage | null>(null);
+    const { result: formatResult } = useClientQuery(loadFormat);
+    const { result: destinationResult } = useClientQuery(loadDestinations);
+    const { result: subscriberResult } = useClientQuery(loadSubscribers);
+    const destinations = destinationResult?.data;
+    const subscribers = subscriberResult?.data;
+    const destinationUsage: DestinationUsage | null = destinations?.success ? destinations.data : null;
+    const destinationError = destinations?.error ?? "";
+    const subscriberSummary: SubscriberSummary | null = subscribers?.success ? subscribers.data : null;
+    const subscriberError = subscribers?.error ?? "";
+    const [editedFormat, setFormat] = useState<MailingFormat>();
+    const format: MailingFormat | null = editedFormat ?? (formatResult?.data?.success ? formatResult.data.data : null);
+    const [message, setFormatMessage] = useState<string>();
+    const formatMessage = message ?? formatResult?.data?.error ?? "";
     const [destinationTestMessage, setDestinationTestMessage] = useState("");
-    const [destinationError, setDestinationError] = useState("");
-    const [format, setFormat] = useState<{ title: string; note: string } | null>(null);
     const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
     const [formatBusy, setFormatBusy] = useState(false);
     const [testEmail, setTestEmail] = useState("");
     const subscriberTestId = useRef<string | null>(null);
-    const [formatMessage, setFormatMessage] = useState("");
-    const [subscriberSummary, setSubscriberSummary] = useState<SubscriberSummary | null>(null);
-    const [subscriberError, setSubscriberError] = useState("");
-
-    useEffect(() => {
-        let current = true;
-        void apiRequest("/billing/mailing/stocks?format=1").then(result => {
-            if (!current) return;
-            if (result.success) setFormat(result.data);
-            else setFormatMessage(result.error);
-        });
-        void apiRequest("/billing/mailing/stocks?destinations=1").then(result => {
-            if (!current) return;
-            if (result.success) setDestinationUsage(result.data);
-            else setDestinationError(result.error);
-        });
-        void apiRequest("/billing/mailing/stocks?subscribers=1").then(result => {
-            if (!current) return;
-            if (result.success) setSubscriberSummary(result.data);
-            else setSubscriberError(result.error);
-        });
-        return () => { current = false; };
-    }, []);
 
     async function updateFormat(action: "format" | "preview" | "test" | "test-subscribers", recipient?: string) {
         if (!format || formatBusy) return;

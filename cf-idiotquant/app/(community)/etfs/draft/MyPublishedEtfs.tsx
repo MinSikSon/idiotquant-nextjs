@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { CONTROL_FOCUS_CLS, CONTROL_INPUT_CLS } from "@/lib/ui-controls";
 import {
@@ -11,44 +12,51 @@ import {
 import { EtfShareButton } from "../EtfShareButton";
 
 const PAGE_SIZE = 20;
+const EMPTY_ETFS: CommunityEtf[] = [];
+const LOAD_ERROR = "공개한 ETF를 불러오지 못했습니다.";
+const loadPublishedEtfs = () => getCommunityEtfs(PAGE_SIZE, 0, true);
 const actionClass = `min-h-11 rounded px-2 text-sm font-semibold text-brand-ink hover:underline disabled:opacity-50 ${CONTROL_FOCUS_CLS}`;
 const fieldClass = `mt-1 w-full bg-surface-card px-3 py-2 text-base dark:bg-surface-dark-card ${CONTROL_INPUT_CLS}`;
 
 type Action = { id: string; kind: "edit"; description: CommunityEtfDescription } | { id: string; kind: "delete" };
 
 export function MyPublishedEtfs() {
-    const [items, setItems] = useState<CommunityEtf[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [hasMore, setHasMore] = useState(false);
-    const [loadError, setLoadError] = useState("");
+    const { result: initial, retry } = useClientQuery(loadPublishedEtfs);
+    const [editedItems, setItems] = useState<CommunityEtf[]>();
+    const [loadingMore, setLoading] = useState(false);
+    const [hasNextPage, setHasMore] = useState<boolean>();
+    const [pageError, setLoadError] = useState("");
+    const firstPage = initial?.data?.success && Array.isArray(initial.data.data) ? initial.data.data : EMPTY_ETFS;
+    const items = editedItems ?? firstPage;
+    const loading = !initial || loadingMore;
+    const hasMore = hasNextPage ?? firstPage.length === PAGE_SIZE;
+    const initialError = initial && (!initial.data?.success || !Array.isArray(initial.data.data)) ? initial.data?.error || LOAD_ERROR : "";
+    const loadError = pageError || initialError;
     const [action, setAction] = useState<Action | null>(null);
     const [saving, setSaving] = useState(false);
     const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
 
-    function applyPage(result: Awaited<ReturnType<typeof getCommunityEtfs>>, append: boolean) {
-        setLoading(false);
-        if (!result.success || !Array.isArray(result.data)) {
-            setLoadError(result.error || "공개한 ETF를 불러오지 못했습니다.");
+    async function loadMore() {
+        if (initialError) {
+            retry();
             return;
         }
-        const data = result.data;
-        setItems(current => append ? [...current, ...data] : data);
-        setHasMore(data.length === PAGE_SIZE);
-        setLoadError("");
-    }
-
-    useEffect(() => {
-        let active = true;
-        void getCommunityEtfs(PAGE_SIZE, 0, true).then(result => {
-            if (active) applyPage(result, false);
-        });
-        return () => { active = false; };
-    }, []);
-
-    async function loadMore() {
         setLoading(true);
         setLoadError("");
-        applyPage(await getCommunityEtfs(PAGE_SIZE, items.length, true), true);
+        try {
+            const result = await getCommunityEtfs(PAGE_SIZE, items.length, true);
+            if (!result.success || !Array.isArray(result.data)) {
+                setLoadError(result.error || LOAD_ERROR);
+                return;
+            }
+            const page = result.data;
+            setItems(current => [...(current ?? firstPage), ...page]);
+            setHasMore(page.length === PAGE_SIZE);
+        } catch {
+            setLoadError(LOAD_ERROR);
+        } finally {
+            setLoading(false);
+        }
     }
 
     async function manage() {
@@ -60,14 +68,14 @@ export function MyPublishedEtfs() {
             const result = await updateCommunityEtf(id, action.description);
             if (result.success && result.data) {
                 const description = result.data;
-                setItems(current => current.map(item => item.id === id ? { ...item, ...description } : item));
+                setItems(current => (current ?? firstPage).map(item => item.id === id ? { ...item, ...description } : item));
                 setAction(null);
                 setFeedback({ error: false, text: "ETF를 수정했습니다." });
             } else setFeedback({ error: true, text: result.error || "ETF를 수정하지 못했습니다." });
         } else {
             const result = await deleteCommunityEtf(id);
             if (result.success) {
-                setItems(current => current.filter(item => item.id !== id));
+                setItems(current => (current ?? firstPage).filter(item => item.id !== id));
                 setAction(null);
                 setFeedback({ error: false, text: "ETF를 삭제했습니다." });
             } else setFeedback({ error: true, text: result.error || "ETF를 삭제하지 못했습니다." });
