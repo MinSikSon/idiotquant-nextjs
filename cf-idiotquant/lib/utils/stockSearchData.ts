@@ -25,11 +25,24 @@ export function loadUsStockNames(): Promise<StockSearchName[]> {
 
 let cachedStaticData: StaticStockData | null = null;
 let staticDataPromise: Promise<StaticStockData> | null = null;
+let loadFailed = false;
+const listeners = new Set<() => void>();
+
+export function getStockDirectory(): StaticStockData | "failed" | undefined {
+  return cachedStaticData ?? (loadFailed ? "failed" : undefined);
+}
+
+export function subscribeToStockDirectory(listener: () => void) {
+  listeners.add(listener);
+  void loadStaticStockData().catch(() => {});
+  return () => { listeners.delete(listener); };
+}
 
 export const loadStaticStockData = (): Promise<StaticStockData> => {
   if (cachedStaticData) return Promise.resolve(cachedStaticData);
   if (staticDataPromise) return staticDataPromise;
 
+  loadFailed = false;
   staticDataPromise = Promise.all([
     loadUsStockNames(),
     import('@/public/data/validCorpCodeArray.json'),
@@ -78,9 +91,16 @@ export const loadStaticStockData = (): Promise<StaticStockData> => {
       krStocks,
       corpCodeJson: corpCodeData.default,
     };
+    for (const listener of listeners) listener();
     return cachedStaticData;
-  }).catch(error => { staticDataPromise = null; throw error; });
+  }).catch(error => {
+    staticDataPromise = null;
+    loadFailed = true;
+    for (const listener of listeners) listener();
+    throw error;
+  });
 
+  for (const listener of listeners) listener();
   return staticDataPromise;
 };
 

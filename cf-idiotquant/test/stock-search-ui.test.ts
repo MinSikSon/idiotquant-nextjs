@@ -35,7 +35,8 @@ function modal(purpose: StockSearchPurpose = 'analyze', reducedMotion = false) {
       if (name === 'lucide-react') return { ChevronLeft: 'ChevronLeft' };
       if (name.endsWith('searchAutoComplete')) return { __esModule: true, default: 'Autocomplete' };
       if (name.endsWith('SearchGuide')) return { SearchGuide: 'Guide' };
-      if (name.endsWith('stockSearchData')) return { loadStaticStockData() {} };
+      if (name.endsWith('stockSearchData')) return { loadStaticStockData: async () => [] };
+      if (name.endsWith('useStockDirectory')) return { useStockDirectory: () => undefined };
       if (name.endsWith('back-swipe')) return { backSwipe };
       if (name.endsWith('stock-search-guidance')) return { STOCK_SEARCH_GUIDANCE };
       throw new Error(`예상하지 못한 import: ${name}`);

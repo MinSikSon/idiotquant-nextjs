@@ -1,8 +1,8 @@
 "use client";
 
 import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
@@ -15,7 +15,6 @@ const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 export default function ProfilePage() {
     const { data: session, status } = useSession();
-    const router = useRouter();
     const [nickname, setNickname] = useState("");
     const [nicknameInput, setNicknameInput] = useState("");
     const [nicknameMessage, setNicknameMessage] = useState("");
@@ -61,12 +60,16 @@ export default function ProfilePage() {
         setDeleteConfirmText("");
     };
 
-    useEffect(() => {
-        fetch("/api/proxy/user/withdraw-cooldown")
+    const cooldownRequested = useRef(false);
+    function beginDelete() {
+        setConfirmingDelete(true);
+        if (cooldownRequested.current) return;
+        cooldownRequested.current = true;
+        void fetch("/api/proxy/user/withdraw-cooldown")
             .then(r => r.json())
             .then(d => { if (d?.days != null) setCooldownDays(Number(d.days)); })
             .catch(() => {});
-    }, []);
+    }
 
     useEffect(() => {
         if (status !== "authenticated") return;
@@ -116,11 +119,7 @@ export default function ProfilePage() {
         }
     };
 
-    useEffect(() => {
-        if (status === "unauthenticated") {
-            router.replace("/login");
-        }
-    }, [status, router]);
+    if (status === "unauthenticated") redirect("/login");
 
     if (status === "loading") {
         return (
@@ -351,7 +350,7 @@ export default function ProfilePage() {
                                 // 잠금은 미리보기와 무관하게 **실제 역할**로 판단한다 — 화면을
                                 // 접었다고 못 하던 일이 되면 안 된다.
                                 <button
-                                    onClick={() => setConfirmingDelete(true)}
+                                    onClick={beginDelete}
                                     disabled={realAdmin}
                                     className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                 >

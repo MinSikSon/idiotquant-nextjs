@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useState, useRef, Fragment } from "react";
+import { useLayoutEffect, useState, useRef, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -106,6 +106,23 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "label" | "exact" | "message">[
 ];
 
 /* ─── HELPERS ─────────────────────────────────────────────────────── */
+function subscribeToPageScroll(onChange: () => void) {
+  const observer = new ResizeObserver(onChange);
+  observer.observe(document.body);
+  window.addEventListener("scroll", onChange, { passive: true });
+  window.addEventListener("resize", onChange);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("scroll", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+
+const getTopState = () => Number(window.scrollY > 0);
+const getIdentityOffset = () => Math.min(56, Math.max(0, window.scrollY));
+const getGameScroll = () => Number(window.scrollY > 64);
+const getInitialScroll = () => 0;
+
 function active(pathname: string, href: string, exact = false) {
   if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(href + "/") || (href !== "/" && pathname.startsWith(href));
@@ -287,11 +304,9 @@ export function NavbarWithSimpleLinks() {
   const mobileMenu = useRef<HTMLDialogElement>(null);
   const menuPagePosition = useRef<{ x: number; y: number; url: string } | null>(null);
   const [menuPath, setMenuPath] = useState<string | null>(null);
-  const menuOpen = menuPath === pathname;
+  const menuKey = JSON.stringify([pathname, mobile]);
+  const menuOpen = menuPath === menuKey;
   if (menuPath !== null && !menuOpen) setMenuPath(null);
-  useEffect(() => {
-    mobileMenu.current?.close();
-  }, [pathname, mobile]);
   useLayoutEffect(() => {
     const position = menuPagePosition.current;
     if (!menuOpen || !position) return;
@@ -305,39 +320,17 @@ export function NavbarWithSimpleLinks() {
       }
     };
   }, [menuOpen]);
-  const [gameScroll, setGameScroll] = useState({ pathname, scrolled: false });
-  if (gameScroll.pathname !== pathname) setGameScroll({ pathname, scrolled: false });
-  const gameScrolled = gameScroll.scrolled;
-  const [identityOffset, setIdentityOffset] = useState(0);
-  const [scrolledFromTop, setScrolledFromTop] = useState(false);
+  const pageScroll = useSyncExternalStore(
+    subscribeToPageScroll,
+    inGame ? getGameScroll : fixedPageIdentity ? getIdentityOffset : getTopState,
+    getInitialScroll,
+  );
+  const gameScrolled = inGame && pageScroll > 0;
+  const identityOffset = fixedPageIdentity ? pageScroll : 0;
+  const scrolledFromTop = pageScroll > 0;
   const mobilePage = MOBILE_PAGE_TITLES.find(item => active(pathname, item.href, item.exact));
   const mobilePageTitle = mobilePage && labelFor(mobilePage);
   const showMore = moreOpen || moreActive;
-
-  useEffect(() => {
-    if (inGame) {
-      const update = () => {
-        const scrolled = window.scrollY > 64;
-        setGameScroll(previous => previous.pathname === pathname && previous.scrolled === scrolled ? previous : { pathname, scrolled });
-      };
-      window.addEventListener("scroll", update, { passive: true });
-      return () => window.removeEventListener("scroll", update);
-    }
-    const onScroll = () => {
-      if (fixedPageIdentity) setIdentityOffset(Math.min(56, Math.max(0, window.scrollY)));
-      setScrolledFromTop(window.scrollY > 0);
-    };
-    const observer = new ResizeObserver(onScroll);
-    observer.observe(document.body);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [pathname, inGame, fixedPageIdentity]);
 
   const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
   const userMenu = (compact: boolean) => {
@@ -557,7 +550,7 @@ export function NavbarWithSimpleLinks() {
               onClick={() => {
                 menuPagePosition.current = { x: window.scrollX, y: window.scrollY, url: window.location.href };
                 mobileMenu.current?.showModal();
-                setMenuPath(pathname);
+                setMenuPath(menuKey);
               }}
               className={cn("navigation-action service-button md:!hidden", CONTROL_FOCUS_CLS)}>
               <UserRound size={22} aria-hidden="true" />
@@ -600,7 +593,7 @@ export function NavbarWithSimpleLinks() {
         <div ref={pageHeader?.setActionsTarget} data-navigation-actions className={cn("navigation-mobile-actions px-4 pb-1.5", !pageHeader?.active && "hidden")} />
       </header>}
 
-      {!inGame && <dialog ref={mobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
+      {!inGame && <dialog key={menuKey} ref={mobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
         onClose={() => setMenuPath(null)}
         onClick={event => {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();

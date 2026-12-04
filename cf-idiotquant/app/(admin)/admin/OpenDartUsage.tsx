@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 
 interface Usage {
   checkedAt: number;
@@ -14,30 +14,26 @@ interface Usage {
 }
 const time = (value: number) => new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
 
-export default function OpenDartUsage() {
-  const [data, setData] = useState<Usage | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [refresh, setRefresh] = useState(0);
+async function loadUsage(signal: AbortSignal): Promise<Usage> {
+  const response = await fetch("/api/proxy/admin/opendart/usage", { cache: "no-store", signal });
+  const body = await response.json();
+  if (!response.ok || !body.success) throw new Error(body.error ?? "사용량 조회에 실패했습니다.");
+  return body.data;
+}
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/proxy/admin/opendart/usage", { cache: "no-store", signal: controller.signal })
-      .then(async response => {
-        const body = await response.json();
-        if (!response.ok || !body.success) throw new Error(body.error ?? "사용량 조회에 실패했습니다.");
-        if (!controller.signal.aborted) setData(body.data);
-      })
-      .catch(error => { if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "사용량 조회에 실패했습니다."); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [refresh]);
+export default function OpenDartUsage() {
+  const { result, retry } = useClientQuery(loadUsage);
+  const data = result?.data;
+  const loading = !result;
+  const error = result && "error" in result
+    ? result.error instanceof Error ? result.error.message : "사용량 조회에 실패했습니다."
+    : null;
 
   return (
     <section aria-label="OpenDART API 사용량" className="mb-6 rounded-xl border border-neutral-200/70 bg-surface-card p-5 dark:border-surface-dark-border dark:bg-surface-dark">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">OpenDART API 사용량</h2>
-        <button type="button" onClick={() => { setLoading(true); setError(null); setRefresh(value => value + 1); }} disabled={loading} className="min-h-11 rounded-lg border border-neutral-200 px-3 text-xs disabled:opacity-50 dark:border-border-subtle-dark">
+        <button type="button" onClick={retry} disabled={loading} className="min-h-11 rounded-lg border border-neutral-200 px-3 text-xs disabled:opacity-50 dark:border-border-subtle-dark">
           {loading ? "조회 중…" : "새로고침"}
         </button>
       </div>

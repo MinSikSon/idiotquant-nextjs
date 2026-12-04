@@ -1,8 +1,8 @@
 "use client"
 import { useTranslations } from "next-intl";
 import { useSession, signIn } from "next-auth/react"
-import { useRouter } from "next/navigation"
-import { useState, useEffect } from "react"
+import { redirect } from "next/navigation"
+import { useState } from "react"
 
 function KakaoIcon({ size = 20 }: { size?: number }) {
     return (
@@ -58,27 +58,11 @@ function ProviderAuthButton({ provider, pending, onClick, label }: {
 
 export default function AuthButton({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const t = useTranslations("login");
-    const { data: session, status } = useSession()
+    const { status } = useSession()
     const [pending, setPending] = useState<Pending>(null)
-    const router = useRouter()
-
-    useEffect(() => {
-        if (status === "authenticated") {
-            router.replace(callbackUrl)
-        }
-    }, [status, router, callbackUrl])
-
+    if (status === "authenticated") redirect(callbackUrl);
     if (status === "loading") {
         return <div className="w-full h-12 rounded-xl bg-neutral-200 dark:bg-surface-dark-elevated animate-pulse" />
-    }
-
-    if (session) {
-        return (
-            <div className="flex items-center justify-center gap-2 py-3 text-sm text-neutral-500 dark:text-neutral-400">
-                <span className="inline-block w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-600 animate-spin" />
-                {t("redirecting")}
-            </div>
-        )
     }
 
     const handleLogin = async (provider: "kakao" | "google") => {

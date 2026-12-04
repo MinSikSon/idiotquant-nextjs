@@ -17,7 +17,7 @@
 // 슬라이스를 만들면 파일 셋이 늘고 얻는 것이 없다. 대신 같은 탭의 다른
 // 컴포넌트끼리는 커스텀 이벤트로, 다른 탭끼리는 `storage` 이벤트로 맞춘다.
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const KEY = "iq:viewAsUser";
 /** 같은 탭 안에서 켜고 끄는 것을 알리는 신호. `storage` 는 **다른 탭에만** 간다. */
@@ -42,6 +42,15 @@ export function setViewAsUser(on: boolean): void {
     window.dispatchEvent(new Event(EVENT));
 }
 
+function subscribe(listener: () => void) {
+    window.addEventListener(EVENT, listener);
+    window.addEventListener("storage", listener);
+    return () => {
+        window.removeEventListener(EVENT, listener);
+        window.removeEventListener("storage", listener);
+    };
+}
+
 /**
  * 지금 일반 사용자 화면으로 보고 있는가.
  *
@@ -50,18 +59,5 @@ export function setViewAsUser(on: boolean): void {
  * 켜 둔 채로 새로고침하면 관리자 메뉴가 한 프레임 스쳤다 사라진다 — 그 편이 낫다.
  */
 export function useViewAsUser(): boolean {
-    const [on, setOn] = useState(false);
-
-    useEffect(() => {
-        const sync = () => setOn(readViewAsUser());
-        sync();
-        window.addEventListener(EVENT, sync);
-        window.addEventListener("storage", sync);
-        return () => {
-            window.removeEventListener(EVENT, sync);
-            window.removeEventListener("storage", sync);
-        };
-    }, []);
-
-    return on;
+    return useSyncExternalStore(subscribe, readViewAsUser, () => false);
 }

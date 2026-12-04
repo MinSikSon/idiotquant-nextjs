@@ -1,7 +1,7 @@
 "use client";
 
 import RebalancingExecutionPanel from "./rebalancingExecutionPanel";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { parseScaled, type RebalancingPolicy, type RebalancingPreview, type RebalancingActionHandler } from "@/lib/features/capital/rebalancing";
 
 interface Props {
@@ -32,7 +32,7 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
   const scheduleTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(startAt) ? Date.parse(`${startAt}:00+09:00`) : NaN;
   const scheduleValid = frequency === "manual" || (Number.isFinite(scheduleTime) && (frequency !== "monthly" || Number(startAt.slice(8,10)) <= 28));
   const [busy, setBusy] = useState<"save" | "preview" | null>(null);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
   const [preview, setPreview] = useState<{ key: string; value: RebalancingPreview } | null>(null);
   const inFlight = useRef(false);
   const targets = stocks.map(s => ({ symbol: s.symbol, weight_bp: parseScaled(weights[s.symbol] ?? "") }));
@@ -45,8 +45,7 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
   const key = JSON.stringify(draft);
   // Include current props in the identity: a changed account/group snapshot invalidates prior results.
   const identity = JSON.stringify({ key, currency, stocks, policy, stale });
-  const latest = useRef(identity);
-  useEffect(() => { latest.current = identity; }, [identity]);
+  const error = failure?.key === identity ? failure.message : "";
   const shownPreview = preview?.key === identity && !stale ? preview.value : null;
   const changed = !policy || JSON.stringify(draft.schedule ?? null) !== JSON.stringify(policy.schedule ?? null) || draft.execution !== policy.execution || draft.cash_bp !== policy.cash_bp || draft.tolerance_bp !== policy.tolerance_bp || draft.cash_minor !== policy.cash_minor || draft.min_order_minor !== policy.min_order_minor || draft.targets.length !== policy.targets.length || draft.targets.some(target => policy.targets.find(t => t.symbol === target.symbol)?.weight_bp !== target.weight_bp);
   const format = (amount: number) => (amount / scale).toLocaleString("ko-KR", { style: "currency", currency, maximumFractionDigits: currency === "USD" ? 2 : 0 });
@@ -54,16 +53,16 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
   async function run(action: "save" | "preview") {
     if (inFlight.current || stale || !valid || (action === "preview" && !onPreview)) return;
     inFlight.current = true;
-    setBusy(action); onBusyChange?.(true); setError(""); setPreview(null);
+    setBusy(action); onBusyChange?.(true); setFailure(null); setPreview(null);
     const requested = identity;
     try {
       if (action === "save") await onApply(draft);
       else {
         const value = await onPreview!(draft);
-        if (latest.current === requested) setPreview({ key: requested, value });
+        setPreview({ key: requested, value });
       }
     } catch {
-      if (latest.current === requested) setError(action === "save" ? "설정을 저장하지 못했습니다. 편집값을 확인하고 다시 시도해 주세요." : "잔고·시세를 조회하지 못했습니다. 설정과 계좌 연결을 확인하고 다시 시도해 주세요.");
+      setFailure({ key: requested, message: action === "save" ? "설정을 저장하지 못했습니다. 편집값을 확인하고 다시 시도해 주세요." : "잔고·시세를 조회하지 못했습니다. 설정과 계좌 연결을 확인하고 다시 시도해 주세요." });
     } finally { inFlight.current = false; setBusy(null); onBusyChange?.(false); }
   }
 

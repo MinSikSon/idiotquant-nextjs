@@ -23,6 +23,7 @@ export interface ApiFailure {
 export interface ApiRequestOptions {
     method?: string;
     body?: object;
+    signal?: AbortSignal;
     /** search-log 의 count 처럼 이 요청에만 붙는 헤더. */
     headers?: Record<string, string>;
 }
@@ -37,13 +38,14 @@ function messageFor(status: number) {
 }
 
 export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}): Promise<any> {
-    const { method = "GET", body, headers } = options;
+    const { method = "GET", body, headers, signal } = options;
 
     let res: Response;
     try {
         res = await fetch(`/api/proxy${subUrl}`, {
             method,
             credentials: "include",
+            signal,
             headers: { "content-type": "application/json", ...headers },
             ...(body ? { body: JSON.stringify(body) } : {}),
         });

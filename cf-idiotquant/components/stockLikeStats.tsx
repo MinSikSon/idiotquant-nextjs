@@ -1,9 +1,10 @@
 'use client';
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Heart, Loader2 } from 'lucide-react';
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from '@/lib/features/apiRequest';
 import { analysisHref } from '@/lib/investmentFlow';
 import { krStockCode, krStockDisplayName } from '@/lib/utils/krStockNames';
@@ -24,25 +25,14 @@ export default function StockLikeStats({ country, ticker, revision = 0 }: {
     const t = useTranslations("stockLikeStats");
     const locale = useLocale();
     const [market, setMarket] = useState<'KR' | 'US'>('KR');
-    const [retry, setRetry] = useState(0);
-    const [result, setResult] = useState<{ key: string; data?: LikeStats; error?: boolean } | null>(null);
     const selectedMarket = country ?? market;
     const usDirectory = useUsStockDirectory(selectedMarket === "US");
-    const query = new URLSearchParams({ country: selectedMarket, ...(ticker ? { ticker } : {}) }).toString();
-    const key = `${query}:${revision}:${retry}`;
-
-    useEffect(() => {
-        let active = true;
-        void apiRequest(`/stock-like-stats?${query}`).then(response => {
-            if (!active) return;
-            setResult(response.success === true && response.data
-                ? { key, data: response.data } : { key, error: true });
-        });
-        return () => { active = false; };
-    }, [query, key]);
-
-    const current = result?.key === key ? result : null;
-    const stats = current?.data;
+    const params = new URLSearchParams({ country: selectedMarket, ...(ticker ? { ticker } : {}) }).toString();
+    const load = useMemo(() => (signal: AbortSignal) => apiRequest(`/stock-like-stats?${params}`, { signal }), [params]);
+    const { result, retry } = useClientQuery(load, revision);
+    const response = result?.data;
+    const stats: LikeStats | undefined = response?.success === true ? response.data : undefined;
+    const current = result && { error: !stats };
     const selected = stats?.selected;
     const marketLabel = selectedMarket === 'KR' ? t("kr") : t("us");
 
@@ -62,7 +52,7 @@ export default function StockLikeStats({ country, ticker, revision = 0 }: {
                 {!current && <p role="status" className="mt-3 flex items-center gap-2 text-sm text-neutral-500"><Loader2 size={14} className="animate-spin" aria-hidden="true" />{t("loading")}</p>}
                 {current?.error && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-500">
                     <p>{t("loadFailed")}</p>
-                    <button type="button" onClick={() => setRetry(value => value + 1)} className="min-h-11 px-2 underline underline-offset-4">{t("retry")}</button>
+                    <button type="button" onClick={retry} className="min-h-11 px-2 underline underline-offset-4">{t("retry")}</button>
                 </div>}
                 {stats && <>
                     {selected && <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">

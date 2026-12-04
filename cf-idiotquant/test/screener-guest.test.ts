@@ -43,6 +43,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     },
     '@/i18n/strategy-labels': { useStrategyText: () => (id: string) => id },
     '@/lib/utils/krStockNames': { krStockDisplayName },
+    '@/lib/utils/usStockNames': { useUsStockDirectory: () => null },
     'react/jsx-runtime': { jsx: element, jsxs: element, Fragment: 'Fragment' },
     'next/navigation': { useRouter: () => ({ push: (url: string) => pushes.push(url) }), useSearchParams: () => new URLSearchParams(query) },
     'next-auth/react': { useSession: () => ({ data: loggedIn ? { user: { id: 'user' } } : null, status: loggedIn ? 'authenticated' : 'unauthenticated' }) },

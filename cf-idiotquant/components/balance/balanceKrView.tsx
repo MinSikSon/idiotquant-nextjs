@@ -305,18 +305,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   }, [tradingStatus, dispatch, addToast, balanceKey]);
 
   useEffect(() => {
-    if (!balanceKey || balanceKey === "undefined") return;
-    // 같은 키로 이미 조회했으면 재조회하지 않음 (URL 동기화/재렌더로 인한 불필요한 반복 refresh 방지)
-    if (fetchedKeyRef.current === balanceKey) return;
-    fetchedKeyRef.current = balanceKey;
-    dispatch(reqGetInquireBalance(balanceKey));
-    fetchOrderHistory(balanceKey);
-    dispatch(reqGetKrCapital(balanceKey));
-    dispatch(reqGetKrTradingActivity(balanceKey));
-    dispatch(reqFetchTradingStatus({ country: "KR", key: balanceKey }));
-  }, [balanceKey]);
-
-  useEffect(() => {
     if (status === "loading") return;
     if (!session || (session.user as any)?.role !== "admin") {
       router.replace("/");
@@ -324,28 +312,40 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     }
     // 같은 유저로 이미 불렀으면 재조회하지 않음 (session 객체 재생성으로 인한 중복 호출 방지)
     const userId = String(session.user?.id ?? "");
-    if (accountFetchedRef.current === userId) return;
-    accountFetchedRef.current = userId;
-    dispatch(reqGetCapitalToken());
-    dispatch(reqGetKakaoMemberList());
-    dispatch(reqGetMyLikes());
-  }, [session, status, dispatch, router]);
-
-  // 트레이딩 조건(quant_rule) 로드
-  useEffect(() => {
-    if (balanceKey && balanceKey !== "undefined") {
-      dispatch(reqGetKrQuantRule(balanceKey));
-      dispatch(reqGetKrCapitalBudget(balanceKey));
+    if (accountFetchedRef.current !== userId) {
+      accountFetchedRef.current = userId;
+      dispatch(reqGetCapitalToken());
+      dispatch(reqGetKakaoMemberList());
+      dispatch(reqGetMyLikes());
     }
-  }, [balanceKey, dispatch]);
+    if (!balanceKey || balanceKey === "undefined") return;
+    // 같은 키로 이미 조회했으면 재조회하지 않음 (URL 동기화/재렌더로 인한 불필요한 반복 refresh 방지)
+    if (fetchedKeyRef.current === balanceKey) return;
+    fetchedKeyRef.current = balanceKey;
+    dispatch(reqGetKrQuantRule(balanceKey));
+    dispatch(reqGetKrCapitalBudget(balanceKey));
+    dispatch(reqGetInquireBalance(balanceKey));
+    fetchOrderHistory(balanceKey);
+    dispatch(reqGetKrCapital(balanceKey));
+    dispatch(reqGetKrTradingActivity(balanceKey));
+    dispatch(reqFetchTradingStatus({ country: "KR", key: balanceKey }));
+  }, [session, status, dispatch, router, balanceKey, fetchOrderHistory]);
 
+  const lastCapitalResults = useRef<{ token: string; group?: string }>();
   useEffect(() => {
     const states = [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state];
-    if (states.some(s => s === "fulfilled")) {
-      dispatch(reqGetKrCapital(balanceKey));
-      addToast("success", "토큰 잔액이 업데이트되었습니다.");
+    const token = states.join("|");
+    const group = krGroupOp?.state;
+    const previous = lastCapitalResults.current;
+    lastCapitalResults.current = { token, group };
+    const tokenUpdated = previous?.token !== token && states.some(state => state === "fulfilled");
+    const groupUpdated = previous?.group !== group && group === "fulfilled";
+    if (tokenUpdated || groupUpdated) dispatch(reqGetKrCapital(balanceKey));
+    if (tokenUpdated) addToast("success", "토큰 잔액이 업데이트되었습니다.");
+    if (previous?.group !== group && group === "rejected") {
+      addToast("error", krGroupOp.error || "종목 작업에 실패했습니다.");
     }
-  }, [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state]);
+  }, [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state, krGroupOp, balanceKey, dispatch, addToast]);
 
   useEffect(() => {
     if (kiBalance.state === "fulfilled") setLastUpdated(new Date());
@@ -358,20 +358,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     }, 30000);
     return () => clearInterval(interval);
   }, [autoRefresh, balanceKey, dispatch]);
-
-  // 그룹 작업 완료 시 capital 재조회
-  useEffect(() => {
-    if (krGroupOp?.state === "fulfilled") {
-      dispatch(reqGetKrCapital(balanceKey));
-    }
-  }, [krGroupOp?.state]);
-
-  // 그룹 작업 실패 시 사유 노출 (모바일에서 원인 확인용)
-  useEffect(() => {
-    if (krGroupOp?.state === "rejected") {
-      addToast("error", krGroupOp.error || "종목 작업에 실패했습니다.");
-    }
-  }, [krGroupOp?.state]);
 
   // StockListTable(memo)에 전달되는 핸들러 — useCallback으로 참조 고정해 잔고 자동새로고침 등에서 테이블 재렌더 방지
   const doTokenPlusAll = useCallback((num: number) => dispatch(reqPostKrCapitalTokenPlusAll({ key: balanceKey, num })), [dispatch, balanceKey]);

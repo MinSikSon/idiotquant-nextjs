@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { PageHeader, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH } from "@/components/pageHeader";
 import { StockLogo } from "@/components/stockLogo";
 import { createCommunityEtf, type CommunityEtf, type CommunityEtfDescription } from "@/lib/features/communityEtfs/api";
-import { etfPickerHref, readEtfDraft, writeEtfDraft } from "@/lib/features/communityEtfs/draft";
+import { etfPickerHref, readEtfDraft, subscribeToEtfDraft, writeEtfDraft } from "@/lib/features/communityEtfs/draft";
 import { CONTROL_FOCUS_CLS, CONTROL_INPUT_CLS } from "@/lib/ui-controls";
 import { EtfShareButton } from "../EtfShareButton";
 
@@ -15,18 +15,12 @@ const fieldClass = `mt-2 w-full bg-surface-card px-3 py-2 text-base dark:bg-surf
 
 export default function NewCommunityEtfPage() {
     const { status } = useSession();
-    const [draft, setDraft] = useState<ReturnType<typeof readEtfDraft>>();
-    const [description, setDescription] = useState<CommunityEtfDescription>({ name: "", idea: "" });
+    const draft = useSyncExternalStore(subscribeToEtfDraft, readEtfDraft, () => undefined);
+    const [editedDescription, setDescription] = useState<CommunityEtfDescription>();
+    const description = editedDescription ?? draft?.description ?? { name: "", idea: "" };
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
     const [published, setPublished] = useState<CommunityEtf>();
-
-    useEffect(() => {
-        const saved = readEtfDraft();
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setDraft(saved);
-        if (saved?.description) setDescription(saved.description);
-    }, []);
 
     function updateDescription(next: CommunityEtfDescription) {
         setDescription(next);

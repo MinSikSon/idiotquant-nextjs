@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { defaultPortfolioKey, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
 import { activePortfolioTrading, heldPortfolioTickers, type PortfolioBalanceRow } from "@/lib/features/algorithmTrade/portfolioStocks";
 import { fetchTradingStatus } from "@/lib/features/algorithmTrade/tradingStatusAPI";
@@ -37,29 +38,18 @@ async function loadPortfolio(market: EtfMarket, accountKey: string): Promise<Etf
 
 export function useEtfPortfolioKey(userId: string | undefined, attempt: number) {
     const saved = useRepresentativePortfolio(userId);
-    const [fallback, setFallback] = useState<{ userId: string; attempt: number; key: string | null }>();
-    useEffect(() => {
-        if (!userId || saved !== null) return;
-        let active = true;
-        void getKakaoMemberList().then((response: unknown) => {
-            if (active) setFallback({ userId, attempt, key: defaultPortfolioKey(response) });
-        });
-        return () => { active = false; };
-    }, [userId, saved, attempt]);
+    const loadFallback = useMemo(() => userId && saved === null
+        ? async () => defaultPortfolioKey(await getKakaoMemberList())
+        : null, [userId, saved]);
+    const { result } = useClientQuery(loadFallback, attempt);
     if (!userId || saved === undefined) return undefined;
-    return saved ?? (fallback?.userId === userId && fallback.attempt === attempt ? fallback.key : undefined);
+    return saved ?? result?.data;
 }
 
 export function useEtfPortfolio(market: EtfMarket, userId: string | undefined, accountKey: string | null | undefined, attempt: number) {
-    const [result, setResult] = useState<{ userId: string; accountKey: string; attempt: number; data: EtfPortfolio }>();
-    useEffect(() => {
-        if (!userId || !accountKey) return;
-        let active = true;
-        void loadPortfolio(market, accountKey).then(data => {
-            if (active) setResult({ userId, accountKey, attempt, data });
-        });
-        return () => { active = false; };
-    }, [market, userId, accountKey, attempt]);
-    return result && result.userId === userId && result.accountKey === accountKey && result.attempt === attempt
-        ? result.data : undefined;
+    const load = useMemo(() => userId && accountKey
+        ? (() => loadPortfolio(market, accountKey))
+        : null, [market, userId, accountKey]);
+    const { result } = useClientQuery(load, attempt);
+    return result?.data;
 }

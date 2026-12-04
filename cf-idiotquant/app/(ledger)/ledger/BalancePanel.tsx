@@ -17,7 +17,7 @@
 // 한 차트, 한 세로축 위에 그린다 — 부채가 줄고 자산이 느는 게 같은 화면에서
 // 보여야 「좋아지고 있다」가 눈에 들어온다.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
     CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer,
     Tooltip, XAxis, YAxis,
@@ -259,19 +259,20 @@ export function BalancePanel({
     /** 저장이 실패한 까닭. 있으면 폼을 안 닫는다. */
     const [saveError, setSaveError] = useState<string | null>(null);
     const nextId = useRef(0);
-    const [draft, setDraft] = useState<DraftItem[]>([]);
+    const [previous, setPrevious] = useState({ month, thisMonth });
     const digits = (s: string) => s.replace(/[^\d]/g, "").slice(0, 15);
     const fmt = (s: string) => (s ? Number(s).toLocaleString("ko-KR") : "");
     const numOf = (s: string) => Number(s.replace(/[^\d]/g, "") || "0");
+    const savedDraft = (): DraftItem[] => balanceItems(thisMonth).map((item, index) => ({
+        ...item, id: index, amount: fmt(String(item.amount)),
+        rate: item.rate == null ? "" : String(item.rate),
+    }));
+    const [draft, setDraft] = useState(savedDraft);
     const totals = balanceTotals(draft.map(item => ({ ...item, amount: numOf(item.amount), rate: null })));
     const updateItem = (id: number, patch: Partial<DraftItem>) =>
         setDraft(prev => prev.map(item => item.id === id ? { ...item, ...patch } : item));
     const resetDraft = () => {
-        const items = balanceItems(thisMonth);
-        setDraft(items.map(item => ({
-            ...item, id: nextId.current++, amount: fmt(String(item.amount)),
-            rate: item.rate == null ? "" : String(item.rate),
-        })));
+        setDraft(savedDraft());
         setSaveError(null);
     };
     const startEdit = () => {
@@ -280,10 +281,10 @@ export function BalancePanel({
     };
 
     // 달을 바꾸면 그 달의 기록으로 채운다. 취소 후 다시 열 때도 저장된 값으로 시작한다.
-    useEffect(() => {
+    if (previous.month !== month || previous.thisMonth !== thisMonth) {
+        setPrevious({ month, thisMonth });
         resetDraft();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [month, thisMonth]);
+    }
 
     const save = async () => {
         setSaveError(null);
@@ -355,7 +356,10 @@ export function BalancePanel({
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className={FIELD_LABEL_CLS}>{label} · {won(kind === "asset" ? totals.assets : totals.liabilities)}</h3>
                                         <button type="button" disabled={draft.length >= 200}
-                                            onClick={() => setDraft(prev => [...prev, { id: nextId.current++, kind, name: "", amount: "", rate: "" }])}
+                                            onClick={() => {
+                                                const id = --nextId.current;
+                                                setDraft(prev => [...prev, { id, kind, name: "", amount: "", rate: "" }]);
+                                            }}
                                             className="min-h-[36px] px-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark text-xs font-bold text-brand-ink">
                                             + {label} 추가
                                         </button>

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
-import { useState, useMemo, KeyboardEvent, useRef, useEffect, useId } from "react";
+import { useState, useMemo, KeyboardEvent, useRef, useId } from "react";
 import { cn } from "@/lib/utils";
 import { CONTROL_ICON_BUTTON_CLS } from "@/lib/ui-controls";
 import { PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
@@ -24,6 +24,16 @@ interface SearchAutocompleteProps {
     autoFocus?: boolean;
     onEscape?: () => void;
     onSearchStateChange?: (focused: boolean, isEmpty: boolean) => void;
+}
+
+// 선택된 항목이 목록에 연결되면 목록 안에서만 스크롤한다.
+function revealSuggestion(element: HTMLLIElement | null) {
+    const list = element?.parentElement;
+    if (!element || !list) return;
+    const top = element.offsetTop;
+    const bottom = top + element.offsetHeight;
+    if (top < list.scrollTop) list.scrollTop = top;
+    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
 }
 
 /**
@@ -67,7 +77,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     const listboxId = `${id}-results`;
     const statusId = `${id}-status`;
     const inputRef = useRef<HTMLInputElement>(null);
-    const dropdownRef = useRef<HTMLUListElement>(null);
 
     const searchIndex = useMemo(() => buildStockSearchIndex(validCorpNameArray, stockNames), [validCorpNameArray, stockNames]);
     const companyNames = useMemo(() => new Map(stockNames?.map(stock => [stock.symbol, stock])), [stockNames]);
@@ -78,26 +87,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
         setPreviousSuggestions(suggestions);
         setSelectedIndex(-1);
     }
-
-    // 키보드 선택은 목록 안에서만 스크롤한다. 페이지나 고정 헤더는 움직이지 않는다.
-    useEffect(() => {
-        if (selectedIndex >= 0 && dropdownRef.current) {
-            const activeElement = dropdownRef.current.querySelector<HTMLElement>(`[data-suggestion-index="${selectedIndex}"]`);
-            if (activeElement) {
-                const container = dropdownRef.current;
-                const activeTop = activeElement.offsetTop;
-                const activeBottom = activeTop + activeElement.offsetHeight;
-                const containerTop = container.scrollTop;
-                const containerBottom = container.scrollTop + container.clientHeight;
-
-                if (activeTop < containerTop) {
-                    container.scrollTop = activeTop;
-                } else if (activeBottom > containerBottom) {
-                    container.scrollTop = activeBottom - container.clientHeight;
-                }
-            }
-        }
-    }, [selectedIndex, suggestions]);
 
     const activeIndex = isFocused && selectedIndex >= 0 && selectedIndex < suggestions.length ? selectedIndex : -1;
     const exactQuery = query.trim().toLowerCase();
@@ -152,7 +141,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
 
     const results = popupOpen && (
                 <ul
-                    ref={dropdownRef}
                     id={listboxId}
                     role="listbox"
                     aria-label={t("results")}
@@ -172,6 +160,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
                                     key={index}
                                     id={`${id}-suggestion-${index}`}
                                     data-suggestion-index={index}
+                                    ref={isSelected ? revealSuggestion : undefined}
                                     role="option"
                                     aria-selected={isSelected}
                                     onMouseDown={event => event.preventDefault()}

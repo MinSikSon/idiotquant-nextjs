@@ -1,33 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { PageHeader, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH } from "@/components/pageHeader";
 import { StockLogo } from "@/components/stockLogo";
-import { etfPickerHref, readEtfDraft, writeEtfDraft } from "@/lib/features/communityEtfs/draft";
+import { etfPickerHref, readEtfDraft, subscribeToEtfDraft, writeEtfDraft } from "@/lib/features/communityEtfs/draft";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { EtfNavigation } from "../EtfNavigation";
 import { MyPublishedEtfs } from "./MyPublishedEtfs";
 
 export default function CommunityEtfDraftPage() {
     const { data: session, status } = useSession();
-    const [draft, setDraft] = useState<ReturnType<typeof readEtfDraft>>();
+    const draft = useSyncExternalStore(subscribeToEtfDraft, readEtfDraft, () => undefined);
     const [error, setError] = useState("");
     const count = draft?.holdings.length ?? 0;
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setDraft(readEtfDraft());
-    }, []);
 
     function removeHolding(ticker: string) {
         if (!draft) return;
         const next = { ...draft, holdings: draft.holdings.filter(holding => holding.ticker !== ticker) };
         try {
             writeEtfDraft(next);
-            setDraft(next.holdings.length ? next : null);
             setError("");
         } catch {
             setError("종목을 빼지 못했어요. 잠시 후 다시 시도해 주세요.");

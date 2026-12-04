@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Search } from "lucide-react";
@@ -25,9 +25,8 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
   const t = useTranslations("quickNavigation");
   const id = useId();
   const pathname = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const isApple = useSyncExternalStore(subscribeToPlatform, getApplePlatform, getServerPlatform);
@@ -47,7 +46,13 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
     input.current?.focus();
   }
 
-  useEffect(() => { dialog.current?.close(); }, [pathname]);
+  const attachDialog = useCallback((element: HTMLDialogElement | null) => {
+    if (!element) dialog.current?.close();
+    dialog.current = element;
+  }, []);
+  const revealSelected = useCallback((element: HTMLDivElement | null) => {
+    if (dialog.current?.open) element?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   function navigate(href: string) {
     dialog.current?.close();
@@ -76,11 +81,6 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [compact, commands, pathname, router]);
 
-  useEffect(() => {
-    if (!dialog.current?.open) return;
-    list.current?.children[selected]?.scrollIntoView({ block: "nearest" });
-  }, [selected, query]);
-
   return (
     <>
       <button type="button" onClick={open} aria-label={t("title")} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
@@ -88,7 +88,7 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
         <Search size={14} aria-hidden="true" />
         {!compact && <><span className="hidden xl:inline">{t("title")}</span><kbd className="text-[10px]">{modifier} K</kbd></>}
       </button>
-      {modifier && createPortal(<dialog ref={dialog} aria-label={t("title")} onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}
+      {modifier && createPortal(<dialog key={pathname} ref={attachDialog} aria-label={t("title")} onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}
         className="fixed inset-0 m-auto w-[calc(100%_-_32px)] max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-surface-card p-0 text-neutral-900 shadow-2xl backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-100">
         <div className="flex items-center gap-3 border-b border-neutral-500 px-4 dark:border-neutral-500">
           <Search size={17} aria-hidden="true" className="shrink-0 text-neutral-600 dark:text-neutral-400" />
@@ -107,9 +107,9 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
           <button type="button" aria-label={t("close")} onClick={() => dialog.current?.close()} className="min-h-[44px] min-w-[44px] rounded border border-neutral-200 px-1.5 py-1 text-[10px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">ESC</button>
         </div>
         <div className="flex items-center justify-between px-5 pt-4 pb-2 text-[10px] font-medium tracking-wide text-neutral-600 dark:text-neutral-400"><span>{query.trim() ? t("results") : t("defaultResults")}</span><span>{t("resultCount", { count: results.length })}</span></div>
-        <div ref={list} id={`${id}-results`} role="listbox" aria-label={t("menu")} className="max-h-[50dvh] overflow-y-auto p-2">
+        <div id={`${id}-results`} role="listbox" aria-label={t("menu")} className="max-h-[50dvh] overflow-y-auto p-2">
           {results.length ? results.map((item, index) => (
-            <div id={`${id}-${index}`} key={item.href} role="option" aria-selected={selected === index} aria-keyshortcuts={item.shortcut ? `Alt+${item.shortcut}` : undefined}
+            <div id={`${id}-${index}`} key={item.href} ref={selected === index ? revealSelected : undefined} role="option" aria-selected={selected === index} aria-keyshortcuts={item.shortcut ? `Alt+${item.shortcut}` : undefined}
               onMouseMove={() => setSelected(index)} onMouseDown={event => event.preventDefault()} onClick={() => navigate(item.href)}
               className={`flex cursor-pointer items-center justify-between rounded-xl px-3 py-3 text-sm ${selected === index ? "bg-brand-light text-brand-ink dark:bg-brand-muted" : "text-neutral-600 dark:text-neutral-300"}`}>
               <span className="min-w-0"><span className="flex items-center gap-2 font-medium">{item.label}{pathname === item.href && <span className="text-[10px] font-normal text-neutral-600 dark:text-neutral-400">{t("current")}</span>}</span>{item.description && <span className="mt-1 block text-xs text-neutral-600 dark:text-neutral-400">{item.description}</span>}</span>

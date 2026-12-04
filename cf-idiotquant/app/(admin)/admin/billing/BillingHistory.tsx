@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { PAGE_ACTION_CLS } from "@/components/pageHeader";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { formatBillingAmount, billingDate } from "@/lib/utils/billingFormat";
 
@@ -33,23 +34,14 @@ function Timestamp({ value }: { value: string }) {
 
 export default function BillingHistory({ accountId, member }: { accountId: string; member?: BillingMember }) {
     const [offset, setOffset] = useState(0);
-    const [refresh, setRefresh] = useState(0);
-    const [response, setResponse] = useState<{ key: string; history?: History | null; error: string }>();
-    const requestKey = JSON.stringify([accountId, offset, refresh]);
-    const loading = response?.key !== requestKey;
-    const history = loading ? undefined : response.history;
-    const error = loading ? "" : response.error;
-
-    useEffect(() => {
-        let current = true;
-        void apiRequest("/billing/admin", {
-            method: "POST", body: { query: accountId, offset },
-        }).then(result => {
-            if (!current) return;
-            setResponse({ key: requestKey, history: result.success ? result.data : undefined, error: result.success ? "" : result.error });
-        });
-        return () => { current = false; };
-    }, [accountId, offset, requestKey]);
+    const load = useCallback(() => apiRequest("/billing/admin", {
+        method: "POST", body: { query: accountId, offset },
+    }), [accountId, offset]);
+    const { result, retry } = useClientQuery(load);
+    const response = result?.data;
+    const loading = !result;
+    const history: History | null | undefined = response?.success ? response.data : undefined;
+    const error = response?.success === false ? response.error : "";
 
     return (
         <>
@@ -57,7 +49,7 @@ export default function BillingHistory({ accountId, member }: { accountId: strin
             {error && (
                 <div className="flex flex-wrap items-center gap-3">
                     <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>
-                    <button type="button" className={PAGE_ACTION_CLS} onClick={() => setRefresh(value => value + 1)}>다시 불러오기</button>
+                    <button type="button" className={PAGE_ACTION_CLS} onClick={retry}>다시 불러오기</button>
                 </div>
             )}
             {history === null && <p role="status" className="text-sm">일치하는 계정이나 이력이 없습니다.</p>}

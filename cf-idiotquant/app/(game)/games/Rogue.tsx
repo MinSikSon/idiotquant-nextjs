@@ -1657,18 +1657,16 @@ export default function Rogue() {
      * 쪽 반쪽에만 열리고, **그 사람만 멈춘다** — 동료가 도감을 보는 동안 나는 계속 걷는다.
      */
     const [sheetOwner, setSheetOwner] = useState(0);
-    const whoRef = useRef(who);
-    whoRef.current = who;
-    /** 지도가 따라가는 사람 — 빌린 눈이 있으면 그쪽이다. */
-    const eye = view ?? who;
     /** 내가 조종하는 영웅이 쓰러져 있는가 — 눈은 **그동안만** 빌린다. */
     const iAmDown = !!state && (state.heroes[who]?.hp ?? 1) <= 0;
-    useEffect(() => {
-        if (!iAmDown) setView(null);
-    }, [iAmDown]);
-    useEffect(() => {
-        if (sheet !== "none" && sheet !== "status") setSheetOwner(whoRef.current);
-    }, [sheet]);
+    if (!iAmDown && view !== null) setView(null);
+    /** 지도가 따라가는 사람 — 빌린 눈이 있으면 그쪽이다. */
+    const eye = iAmDown ? view ?? who : who;
+    const [previousSheet, setPreviousSheet] = useState(sheet);
+    if (previousSheet !== sheet) {
+        setPreviousSheet(sheet);
+        if (sheet !== "none" && sheet !== "status") setSheetOwner(who);
+    }
 
     /** 남들의 책상에 떠 있는 것 — `heroes` 칸 번호마다. 이어져 있을 때만 적는다. */
     const [peerModes, setPeerModes] = useState<Record<number, DeskMode>>({});
@@ -1722,12 +1720,15 @@ export default function Rogue() {
     >({ t: "new" });
     const [selectedOrigin, setSelectedOrigin] = useState<HeroOrigin>("knight");
     const [selectedOriginStat, setSelectedOriginStat] = useState<(typeof ORIGIN_STATS)[number]["key"] | null>(null);
-    useEffect(() => {
-        if (sheet === "origins") {
+    const [originPickerTarget, setOriginPickerTarget] = useState<typeof originFor | null>(null);
+    const activeOriginPicker = sheet === "origins" ? originFor : null;
+    if (originPickerTarget !== activeOriginPicker) {
+        setOriginPickerTarget(activeOriginPicker);
+        if (activeOriginPicker) {
             setSelectedOrigin("knight");
             setSelectedOriginStat(null);
         }
-    }, [sheet, originFor]);
+    }
 
     const pickOrigin = (origin: HeroOrigin) => {
         const f = originFor;

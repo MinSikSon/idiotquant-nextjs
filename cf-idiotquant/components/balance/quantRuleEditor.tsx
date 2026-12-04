@@ -1,7 +1,7 @@
 "use client";
 
 import { DetailHelp } from "./detailHelp";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { SlidersHorizontal, Save, RotateCcw, Lock, CheckCircle2 } from "lucide-react";
 import { QuantRule, QuantRuleState } from "@/lib/features/capital/capitalSlice";
 import { clsx, type ClassValue } from "clsx";
@@ -42,17 +42,16 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
 
   const [draft, setDraft] = useState<Record<string, string | boolean>>(() => ruleToDraft(rule));
   const [dirty, setDirty] = useState(false);
+  const ruleKey = JSON.stringify(rule);
+  const saveState = data?.saveState;
+  const [previous, setPrevious] = useState({ ruleKey, saveState });
 
-  // 서버에서 새 rule 이 도착하면(저장 후/최초 로드) draft 동기화 — 단, 편집 중이면 보존
-  useEffect(() => {
-    if (!dirty) setDraft(ruleToDraft(rule));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(rule)]);
-
-  // 저장 성공 시 dirty 해제
-  useEffect(() => {
-    if (data?.saveState === "fulfilled") setDirty(false);
-  }, [data?.saveState]);
+  // 서버에서 새 설정이 와도 편집 중인 초안은 보존한다.
+  if (previous.ruleKey !== ruleKey || previous.saveState !== saveState) {
+    setPrevious({ ruleKey, saveState });
+    if (previous.ruleKey !== ruleKey && !dirty) setDraft(ruleToDraft(rule));
+    if (previous.saveState !== saveState && saveState === "fulfilled") setDirty(false);
+  }
 
   // 표시할 필드 키 (desc 우선, 없으면 폴백 + rule 의 키)
   const fieldKeys = useMemo(() => {
@@ -65,7 +64,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
   const metaFor = (k: string) => desc[k] ?? inferMeta(k);
 
   // 저장값/기본값 대비 변경 여부 — 변경된 필드를 강조하고 기본값을 힌트로 보여준다.
-  const savedDraft = useMemo(() => ruleToDraft(rule), [JSON.stringify(rule)]);
+  const savedDraft = ruleToDraft(rule);
   const defaultDraft = useMemo(() => ruleToDraft(data?.default ?? {}), [JSON.stringify(data?.default)]);
   const isChanged = (k: string) => {
     if (metaFor(k).type === "boolean") return !!draft[k] !== !!savedDraft[k];

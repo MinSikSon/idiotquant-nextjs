@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Camera, ChevronDown, Copy, Download, Link2, MoreHorizontal, Share2, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { NavigationPopover } from "@/components/navigation-popover";
 import { captureScreen } from "@/lib/share/capture";
 import { createScreenLink, createSnapshotLink } from "@/lib/share/client";
@@ -28,22 +28,31 @@ export function PageShareTools({ share, children }: {
   const t = useTranslations("sharing");
   const hasMenu = Boolean(children);
   const pathname = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const request = useRef<AbortController | null>(null);
   const preview = useRef("");
   const [content, setContent] = useState<ShareContent | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => () => {
+  const releaseShare = useCallback(() => {
     request.current?.abort();
-    if (preview.current) URL.revokeObjectURL(preview.current);
-  }, []);
-
-  function close() {
-    request.current?.abort();
+    request.current = null;
     if (preview.current) URL.revokeObjectURL(preview.current);
     preview.current = "";
+  }, []);
+
+  const attachDialog = useCallback((node: HTMLDialogElement | null) => {
+    dialog.current = node;
+    if (!node) return;
+    return () => {
+      dialog.current = null;
+      releaseShare();
+    };
+  }, [releaseShare]);
+
+  function close() {
+    releaseShare();
     setContent(null);
   }
 
@@ -140,7 +149,7 @@ export function PageShareTools({ share, children }: {
         {menuItems}
       </NavigationPopover>
     </div>
-    <dialog ref={dialog} onClose={close} aria-label={title} data-screen-share data-html2canvas-ignore
+    <dialog ref={attachDialog} onClose={close} aria-label={title} data-screen-share data-html2canvas-ignore
       className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_32px)] max-w-lg overflow-auto rounded-lg border border-neutral-200 bg-surface-canvas p-4 text-neutral-900 backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-canvas dark:text-neutral-100">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold">{title}</h2>

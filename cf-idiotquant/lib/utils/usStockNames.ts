@@ -1,21 +1,25 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { loadUsStockNames } from "./stockSearchData";
 import type { StockSearchName } from "./stockSuggestions";
 
-let directoryPromise: Promise<ReadonlyMap<string, StockSearchName>> | undefined;
+let directoryPromise: Promise<void> | undefined;
+let directory: ReadonlyMap<string, StockSearchName> | undefined;
+const listeners = new Set<() => void>();
+const getDirectory = () => directory;
+const noDirectory = () => undefined;
+const noSubscription = () => () => {};
+
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+    directoryPromise ??= loadUsStockNames().then(stocks => {
+        directory = new Map(stocks.map(stock => [stock.symbol.trim().toUpperCase(), stock]));
+        for (const notify of listeners) notify();
+    }, () => { directoryPromise = undefined; });
+    return () => { listeners.delete(listener); };
+}
 
 export function useUsStockDirectory(enabled = true) {
-    const [directory, setDirectory] = useState<ReadonlyMap<string, StockSearchName>>();
-    useEffect(() => {
-        if (!enabled || directory) return;
-        let active = true;
-        directoryPromise ??= loadUsStockNames()
-            .then(stocks => new Map(stocks.map(stock => [stock.symbol.toUpperCase(), stock])))
-            .catch(error => { directoryPromise = undefined; throw error; });
-        void directoryPromise.then(names => { if (active) setDirectory(names); }).catch(() => {});
-        return () => { active = false; };
-    }, [enabled, directory]);
-    return directory;
+    return useSyncExternalStore(enabled ? subscribe : noSubscription, getDirectory, noDirectory);
 }
 
 export function usStockDisplayName(stock: StockSearchName | undefined, originalName: string, locale: string): string {

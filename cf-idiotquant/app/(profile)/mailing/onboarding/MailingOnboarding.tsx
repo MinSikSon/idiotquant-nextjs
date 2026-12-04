@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
@@ -39,29 +39,46 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, false]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
+    const previewRequest = useRef<AbortController | null>(null);
+    const cancelPreview = useCallback(() => {
+        previewRequest.current?.abort();
+        previewRequest.current = null;
+    }, []);
+    const previewContainerRef = useCallback((node: HTMLDivElement | null) => {
+        if (node) return cancelPreview;
+    }, [cancelPreview]);
     const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
         heading?.focus({ preventScroll: home && step === "welcome" });
     }, [home, step]);
 
-    useEffect(() => {
-        if (step !== 3) return;
-        let active = true;
+    function openPreview() {
+        if (previewRequest.current) return;
+        const request = new AbortController();
+        previewRequest.current = request;
+        const criteria = selectedCriteria.map(checked => checked ? "1" : "0").join("");
+        setPreviews({});
+        setStep(3);
         for (const market of selectedMarkets) {
             void (async () => {
                 let preview: Preview;
                 try {
-                    const criteria = selectedCriteria.map(checked => checked ? "1" : "0").join("");
-                    const response = await fetch(`/api/mailing-preview?country=${market}&criteria=${criteria}`);
+                    const response = await fetch(`/api/mailing-preview?country=${market}&criteria=${criteria}`, {
+                        signal: request.signal,
+                    });
                     if (!response.ok) throw new Error("Preview unavailable");
                     preview = await response.json();
                 } catch {
                     preview = { error: true };
                 }
-                if (active) setPreviews(current => ({ ...current, [market]: preview }));
+                if (!request.signal.aborted) setPreviews(current => ({ ...current, [market]: preview }));
             })();
         }
-        return () => { active = false; };
-    }, [step, selectedMarkets, selectedCriteria]);
+    }
+
+    function goBack() {
+        cancelPreview();
+        setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2);
+    }
 
     if (step === "welcome") {
         return (
@@ -232,7 +249,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
     }
 
     return (
-        <div className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center pb-[calc(7rem+env(safe-area-inset-bottom))] ${step === "mail" ? "px-3 pt-10 sm:pt-5" : "px-6 pt-14"}`}>
+        <div ref={previewContainerRef} className={`${styles.page} relative grid min-h-[calc(100svh-4rem)] content-center pb-[calc(7rem+env(safe-area-inset-bottom))] ${step === "mail" ? "px-3 pt-10 sm:pt-5" : "px-6 pt-14"}`}>
             <div className={`mx-auto w-full ${step === "mail" ? "max-w-[51rem]" : step === 3 ? "max-w-3xl" : "max-w-md"}`}>
                 {step !== "mail" && (
                     <Image src={step === 2 ? "/images/onboarding/newsletter-history-coyote.webp" : "/images/onboarding/newsletter-coyote.webp"}
@@ -312,7 +329,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
 
             <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
-                    <button type="button" className={button} disabled={step === 1 && signedIn && !home} onClick={() => setStep(step === "mail" ? "welcome" : step === 1 ? "mail" : step === 2 ? 1 : 2)}>이전</button>
+                    <button type="button" className={button} disabled={step === 1 && signedIn && !home} onClick={goBack}>이전</button>
                     {step === 3 ? (
                         <Link href={{ pathname: "/mailing", query: { preference: `${[...selectedMarkets].sort().join(",")}:${selectedCriteria.map(Number).join("")}` } }} className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             무료 종목 메일 신청
@@ -321,8 +338,8 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                         <button type="button" className={`${button} ${styles.primary}`}
                             disabled={(step === 1 && !email) || (step === 2 && selectedMarkets.length === 0)}
                             onClick={() => {
-                                if (step === 2) setPreviews({});
-                                setStep(step === "mail" ? 1 : step === 1 ? 2 : 3);
+                                if (step === 2) openPreview();
+                                else setStep(step === "mail" ? 1 : 2);
                             }}>{step === "mail" ? "계정 선택하기" : `다음 (${step}/3)`}</button>
                     )}
                 </div>

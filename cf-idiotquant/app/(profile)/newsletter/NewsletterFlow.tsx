@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { redirect, useSearchParams } from "next/navigation";
 import { getSession, useSession } from "next-auth/react";
 import { ArrowLeft, ArrowRight, Lock, Mail, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useMemo, useEffect, useRef, useState, type ReactNode } from "react";
 import { PageSearch } from "@/components/page-search";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { getMyLikes, toggleLike } from "@/lib/features/stockLikes/stockLikesAPI";
 import type { LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
@@ -90,12 +91,6 @@ export default function NewsletterFlow({ checkoutEnabled, memberSandbox, sandbox
     const [working, setWorking] = useState<"search" | "save" | null>(null);
     const busy = useRef(false);
     const touch = useRef<{ x: number; y: number } | null>(null);
-
-    useEffect(() => {
-        if (requiresLogin && status === "unauthenticated") {
-            window.location.replace(loginUrl(newsletterUrl(stage, parseStockKey(selectedKey) ?? undefined)));
-        }
-    }, [requiresLogin, status, stage, selectedKey]);
 
     useEffect(() => {
         if (status === "loading") return;
@@ -231,6 +226,8 @@ export default function NewsletterFlow({ checkoutEnabled, memberSandbox, sandbox
             <ArrowRight size={17} aria-hidden />
         </Link>;
 
+    if (requiresLogin && status === "unauthenticated") redirect(loginUrl(newsletterUrl(stage, stock ?? undefined)));
+
     return <div className={styles.surface} data-newsletter-light={stage === "paywall" ? undefined : ""} onTouchStart={event => {
         const finger = event.touches[0];
         touch.current = event.touches.length === 1 && !((event.target as Element).closest("button, a, input, select, [data-no-swipe]"))
@@ -355,24 +352,23 @@ export default function NewsletterFlow({ checkoutEnabled, memberSandbox, sandbox
 }
 
 function useRequest<T>(path: string | null, transform: (data: unknown) => T) {
-    const [revision, setRevision] = useState(0);
-    const [result, setResult] = useState<{ key: string; revision: number; data?: T; error?: string; forbidden?: boolean; partial?: boolean }>();
-    useEffect(() => {
-        if (!path) return;
-        let active = true;
-        void apiRequest(path).then(response => {
-            if (!active) return;
-            if (response.success !== true) {
-                setResult({ key: path, revision, error: response.error || "데이터를 불러오지 못했습니다.",
-                    forbidden: ["PASS_REQUIRED", "SIGN_IN_REQUIRED"].includes(response.code) });
-                return;
-            }
-            setResult({ key: path, revision, data: transform(response.data), partial: response.partial === true });
-        });
-        return () => { active = false; };
-    }, [path, revision, transform]);
-    const current = result?.key === path && result?.revision === revision ? result : undefined;
-    return { ...current, loading: Boolean(path && !current), retry: () => setRevision(count => count + 1) };
+    const load = useMemo(() => path ? async () => {
+        const response = await apiRequest(path);
+        if (response.success !== true) return {
+            error: response.error || "데이터를 불러오지 못했습니다.",
+            forbidden: ["PASS_REQUIRED", "SIGN_IN_REQUIRED"].includes(response.code),
+        };
+        return { data: transform(response.data), partial: response.partial === true };
+    } : null, [path, transform]);
+    const { result, retry } = useClientQuery(load);
+    return {
+        data: result?.data?.data,
+        error: result?.data?.error ?? (result && "error" in result ? "데이터를 불러오지 못했습니다." : undefined),
+        forbidden: result?.data?.forbidden,
+        partial: result?.data?.partial,
+        loading: Boolean(path && !result),
+        retry,
+    };
 }
 
 const currentScan = (data: unknown) => data as ValuationSnapshot | null;

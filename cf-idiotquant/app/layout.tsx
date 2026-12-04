@@ -157,7 +157,7 @@ export default async function RootLayout({
             ThemeProviderClient의 초기 테마 판정과 기준이 같아야 한다. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}`,
+            __html: `(()=>{let theme='dark';try{if(localStorage.getItem('theme')==='light')theme='light'}catch{};const root=document.documentElement;root.classList.toggle('dark',theme==='dark');root.style.colorScheme=theme})()`,
           }}
         />
       </head>

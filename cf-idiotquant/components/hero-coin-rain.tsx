@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { useAppSelector } from "@/lib/hooks";
-import { selectTheme } from "@/lib/features/control/controlSlice";
+import { useTheme } from "@/lib/themePreference";
 
 function makeGoldStudioEnv(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const c = document.createElement("canvas");
@@ -67,11 +66,9 @@ const COINS = [
 ] as const;
 
 export default function HeroCoinRain({ coinScale = 1 }: { coinScale?: number }) {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const theme = useAppSelector(selectTheme);
+  const theme = useTheme();
 
-  useEffect(() => {
-    const mount = mountRef.current;
+  const mountCanvas = useCallback((mount: HTMLDivElement | null) => {
     if (!mount) return;
 
     let renderer: THREE.WebGLRenderer;
@@ -187,5 +184,5 @@ export default function HeroCoinRain({ coinScale = 1 }: { coinScale?: number }) 
     };
   }, [theme, coinScale]);
 
-  return <div ref={mountRef} className="h-full w-full" aria-hidden="true" />;
+  return <div ref={mountCanvas} className="h-full w-full" aria-hidden="true" />;
 }

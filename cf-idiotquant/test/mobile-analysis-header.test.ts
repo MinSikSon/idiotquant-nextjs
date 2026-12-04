@@ -47,7 +47,10 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
           if (!(index in states)) states[index] = { current: initial };
           return states[index];
         },
-        useEffect: (callback: () => unknown) => effects.push(callback),
+        useSyncExternalStore(subscribe: (notify: () => void) => unknown, getSnapshot: () => number) {
+          effects.push(() => subscribe(() => {}));
+          return getSnapshot();
+        },
       };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
       if (name === 'next/navigation') return { usePathname: () => pathname };
