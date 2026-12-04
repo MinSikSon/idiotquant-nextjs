@@ -3,7 +3,7 @@
 import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
 import { apiRequest } from "@/lib/features/apiRequest";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
@@ -25,14 +25,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [notice, setNotice] = useState("");
     const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
     const [testRequest, setTestRequest] = useState<{ id: string; recipient: string } | null>(null);
-    const status = useRef<HTMLDivElement>(null);
     const [showExample, setShowExample] = useState(false);
 
     // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
-    useEffect(() => {
-        if (!notice) return;
+    const scrollToNotice = useCallback((status: HTMLDivElement | null) => {
+        if (!status || !notice) return;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        status.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+        status.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     }, [notice]);
 
     useEffect(() => {
@@ -156,7 +155,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             {settings && (
                 <section aria-labelledby="mailing-settings" className="space-y-4 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                     <h2 id="mailing-settings" className="text-lg font-semibold">수신 설정</h2>
-                    <div ref={status} role="status" aria-atomic="true" className="space-y-2">
+                    <div ref={scrollToNotice} role="status" aria-atomic="true" className="space-y-2">
                         {settings.recipient && !settings.recipientNeedsVerification && (
                             <div className="flex items-start gap-3 rounded-md border border-emerald-700/30 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-950 dark:text-emerald-100">
                                 <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />

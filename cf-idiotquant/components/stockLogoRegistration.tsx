@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 
 async function pngBase64(dataUrl: string): Promise<string> {
@@ -23,7 +23,7 @@ async function pngBase64(dataUrl: string): Promise<string> {
 export function StockLogoRegistration({ ticker, name, onClose, onSaved }: {
   ticker: string; name: string; onClose: () => void; onSaved: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const [website, setWebsite] = useState("");
   const [preview, setPreview] = useState("");
@@ -31,7 +31,10 @@ export function StockLogoRegistration({ ticker, name, onClose, onSaved }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => { dialog.current?.showModal(); }, []);
+  const openDialog = useCallback((element: HTMLDialogElement | null) => {
+    dialog.current = element;
+    if (element && !element.open) element.showModal();
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -57,7 +60,7 @@ export function StockLogoRegistration({ ticker, name, onClose, onSaved }: {
   }
 
   return createPortal(
-    <dialog ref={dialog} aria-labelledby={titleId} onClose={onClose}
+    <dialog ref={openDialog} aria-labelledby={titleId} onClose={onClose}
       onCancel={event => { if (busy) event.preventDefault(); }}
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-900 shadow-xl backdrop:bg-black/40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
       <form onSubmit={submit} className="space-y-4">

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
@@ -39,10 +39,8 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, false]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
-    const heading = useRef<HTMLHeadingElement>(null);
-
-    useEffect(() => {
-        heading.current?.focus({ preventScroll: home && step === "welcome" });
+    const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
+        heading?.focus({ preventScroll: home && step === "welcome" });
     }, [home, step]);
 
     useEffect(() => {
@@ -89,7 +87,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                         </div>
                         <div className={styles.welcomeCopy}>
                             <p className={styles.welcomeSchedule}>무료 아침 종목 메일 · 한국 시간 오전 9시</p>
-                            <h1 ref={heading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
+                            <h1 ref={focusHeading} tabIndex={-1} className="focus:outline-none">어떤 주식부터 살펴볼까요?</h1>
                             <p className={styles.welcomeSummary}>
                                 운영팀이 고른 국내외 종목을 살펴보세요.<br />
                                 최근 3년 분기별 주가와 전략별 적정가를 알려드려요.
@@ -241,7 +239,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                         width={404} height={440} alt="" className="mx-auto h-auto w-24 sm:w-32" />
                 )}
                 <section aria-labelledby="mailing-step" className="mt-5 min-w-0">
-                    <h1 id="mailing-step" ref={heading} tabIndex={-1} className={`${step === "mail" ? "mb-3" : "mb-6"} break-keep text-center text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl`}>
+                    <h1 id="mailing-step" ref={focusHeading} tabIndex={-1} className={`${step === "mail" ? "mb-3" : "mb-6"} break-keep text-center text-2xl font-bold tracking-tight focus:outline-none sm:text-3xl`}>
                         {step === 1 && signedIn && email ? "수신 이메일을 확인하세요" : stepTitles[step]}
                     </h1>
 
