@@ -177,6 +177,7 @@ export default function TradingActivityPanel({
       </select>
     );
     const receiptTotals = <><span>매수 <b>{fmtPrice(totals.buy)}</b></span> <span>매도 <b>{fmtPrice(totals.sell)}</b></span></>;
+    const receiptHelp = "주문금액은 주문 기준가 × 수량입니다. 포인트는 차감 전 값이며, 그룹은 현재 소속 기준입니다.";
     return (
       <section aria-label={receipts ? "주문 접수 기록" : "현재 매매 대상·최근 결과"}>
         <div data-activity-toolbar>
@@ -192,7 +193,7 @@ export default function TradingActivityPanel({
             {receipts ? <>
               <span>조회 <b>{shownLogs.length}건</b></span>{!mobile && receiptTotals}
               {onViewOrders && <button type="button" onClick={onViewOrders}>체결 내역 보기</button>}
-              {!mobile && <DetailHelp label="표 읽는 법">주문금액은 주문 기준가 × 수량입니다. 포인트는 차감 전 값이며, 그룹은 현재 소속 기준입니다.</DetailHelp>}
+              {!mobile && <DetailHelp label="표 읽는 법">{receiptHelp}</DetailHelp>}
             </> : <>
               <span>마지막 실행 <b>{formatTradingTime(capital.time_stamp?.current, true)}</b></span>
               {!mobile && <><span>매매 대상 <b>{shownStocks.length}종목</b></span><span>조회·주문 오류 <b>{errors}종목</b></span></>}
@@ -202,7 +203,7 @@ export default function TradingActivityPanel({
               <div>
                 {groupSelect}
                 {receipts ? dateSelect : <span>매매 대상 {shownStocks.length}종목 · 조회·주문 오류 {errors}종목</span>}
-                {receipts && <p>{receiptTotals}</p>}
+                {receipts && <><p>{receiptTotals}</p><p>{receiptHelp}</p></>}
               </div>
             </details>}
             {onRefresh && <button type="button" disabled={loading} onClick={onRefresh} className="service-button-quiet" aria-label="기록 새로고침" title="기록 새로고침"><RefreshCw size={13} className={loading ? "animate-spin" : ""} /></button>}
@@ -212,7 +213,7 @@ export default function TradingActivityPanel({
         {receipts ? (
           <MobileOrderList className="lg:hidden"
             emptyMessage={loading ? "접수 기록을 불러오는 중…" : "표시할 접수 기록이 없습니다."}
-            columns={["종목 · 접수 시각", "접수가 · 수량"]}
+            columns={["종목 · 접수 시각", "기준가 · 수량"]}
             orders={shownLogs.map(({ log, code, day, name, group }, index) => {
               const points = numericValue(log.remaining_token);
               const amount = executionAmount(log);

@@ -113,7 +113,17 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   // 잔고 조회는 자동매매 활성 여부와 무관하게 해당 시장의 등록 계정을 제공한다.
   const list = loading ? [] : accountList.accounts;
   const members = Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : [];
-  const selected = list.some(account => String(account.user_id) === balanceKey);
+  const selected = list.find(account => String(account.user_id) === balanceKey);
+  const suffixCounts = new Map<string, number>();
+  if (mobile) {
+    for (const { account_number } of list) {
+      if (!account_number) continue;
+      const suffix = account_number.slice(-4);
+      suffixCounts.set(suffix, (suffixCounts.get(suffix) ?? 0) + 1);
+    }
+  }
+  const selectedSuffix = selected?.account_number?.slice(-4);
+  const showSelectedId = !!selectedSuffix && (suffixCounts.get(selectedSuffix) ?? 0) > 1;
   const label = compactDesktop ? "조회 계좌" : "계좌 선택";
   return (
     <div data-account-selector className="flex items-center gap-2 md:gap-3 bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-2 md:px-4 md:py-3 shadow-none">
@@ -122,28 +132,36 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
       </div>
       <span className="hidden shrink-0 text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:inline">{label}</span>
       <div className="relative min-w-0 flex-1 sm:w-80 sm:max-w-[50%] sm:flex-none">
-        <select
-          value={selected ? balanceKey : ""}
-          disabled={loading || list.length === 0}
-          aria-label={label}
-          onChange={(e) => setBalanceKey(e.target.value)}
-          className="w-full min-h-[44px] min-w-0 truncate appearance-none bg-transparent pl-3 pr-8 py-1.5 font-bold text-sm focus:outline-none dark:text-white cursor-pointer border border-neutral-500 dark:border-neutral-500 rounded-lg"
-        >
-          {!selected && (
-            <option value="" disabled>
-              {loading ? "계좌 목록 로딩 중..." : list.length === 0 ? "등록된 계좌가 없습니다" : "조회 계좌를 선택하세요"}
-            </option>
-          )}
-          {list.map(account => {
-            const member = members.find((item: any) => String(item.key) === String(account.user_id));
-            return (
-              <option key={account.user_id} value={String(account.user_id)} className="dark:bg-surface-dark-card">
-                {mobile && account.account_number ? `•••• ${account.account_number.slice(-4)}` : member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id}
+        <div className="relative">
+          <select
+            value={selected ? balanceKey : ""}
+            disabled={loading || list.length === 0}
+            aria-label={label}
+            onChange={(e) => setBalanceKey(e.target.value)}
+            className="w-full min-h-[44px] min-w-0 truncate appearance-none bg-transparent pl-3 pr-8 py-1.5 font-bold text-sm focus:outline-none dark:text-white cursor-pointer border border-neutral-500 dark:border-neutral-500 rounded-lg"
+          >
+            {!selected && (
+              <option value="" disabled>
+                {loading ? "계좌 목록 로딩 중..." : list.length === 0 ? "등록된 계좌가 없습니다" : "조회 계좌를 선택하세요"}
               </option>
-            );
-          })}
-        </select>
-        <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
+            )}
+            {list.map(account => {
+              const member = members.find((item: any) => String(item.key) === String(account.user_id));
+              const suffix = account.account_number?.slice(-4);
+              const identity = member?.value?.nickname ? `${member.value.nickname} (${account.user_id})` : account.user_id;
+              const optionLabel = mobile && suffix
+                ? `•••• ${suffix}${(suffixCounts.get(suffix) ?? 0) > 1 ? ` · ${identity}` : ""}`
+                : identity;
+              return (
+                <option key={account.user_id} value={String(account.user_id)} className="dark:bg-surface-dark-card">
+                  {optionLabel}
+                </option>
+              );
+            })}
+          </select>
+          <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
+        </div>
+        {showSelectedId && <p className="break-all px-1 text-xs text-[var(--service-muted)]">관리 ID {balanceKey}</p>}
       </div>
       {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
     </div>
