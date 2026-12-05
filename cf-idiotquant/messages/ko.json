@@ -333,11 +333,6 @@
     "draftFirst": "초안에 담았어요. 같은 시장의 종목을 1개 더 담아 보세요.",
     "draftSaved": "초안에 {count}종목을 담았어요. 초안 보기에서 구성을 확인할 수 있어요.",
     "draftFailed": "초안을 저장하지 못했어요.",
-    "valuationHistory": "분기별 적정가 비교",
-    "valuationHistoryHint": "최근 5년 분기 말 주가와 전략별 적정가",
-    "valuationHistoryLoading": "비교 기록을 불러오는 중입니다.",
-    "valuationHistoryError": "과거 비교를 불러오지 못했습니다.",
-    "valuationHistoryPartial": "일부 기간의 기록만 불러왔습니다.",
     "conclusion": {
       "eyebrow": "이번 분기 결론",
       "grade": "등급",
@@ -356,6 +351,37 @@
       "gapDown": "적정가보다 {percent} 비쌈",
       "rangeLabel": "적정가 범위 {low} ~ {high}",
       "chartLabel": "현재가 {price}, 적정가 {median}, 적정가 범위 {low} ~ {high}"
+    },
+    "assumptions": {
+      "title": "내 가정으로 다시 계산",
+      "reset": "기본값으로",
+      "ke": "S-RIM 요구수익률",
+      "wacc": "DCF 할인율",
+      "growth": "DCF 영구성장률",
+      "base": "기본 {value}%",
+      "result": "내 가정의 적정가",
+      "notComputed": "계산 불가",
+      "detail": "모형 {count}개 가운데값 · 기본 {base}에서 <b>{difference}</b>"
+    },
+    "trend": {
+      "title": "주가와 적정가 · 최근 5년",
+      "allBelow": "기록된 {total}개 분기 내내 <mark>주가가 적정가보다 낮았습니다</mark>",
+      "allAbove": "기록된 {total}개 분기 내내 <mark>주가가 적정가보다 높았습니다</mark>",
+      "mixed": "기록된 {total}개 분기 중 <mark>{below}개 분기</mark>는 주가가 적정가보다 낮았습니다",
+      "price": "주가",
+      "fair": "적정가 (모형 가운데값)",
+      "cheap": "주가가 더 낮은 구간",
+      "dear": "주가가 더 높은 구간",
+      "select": "차트에서 분기 선택",
+      "now": "지금",
+      "quarter": "{year}년 {quarter}분기",
+      "year": "{year}년",
+      "readPrice": "주가",
+      "readFair": "적정가",
+      "none": "기록 없음",
+      "note": "점을 누르면 그 분기의 주가와 적정가로 바뀝니다. 지난 분기는 그때까지 공시된 재무로 계산한 모형들의 가운데값이고, 지금은 위 결론 카드와 같은 값입니다.",
+      "error": "분기별 기록을 불러오지 못했습니다.",
+      "retry": "다시 시도"
     }
   },
   "login": {
@@ -518,8 +544,6 @@
   "metrics": {
     "sector": "업종 {sector}",
     "electricElectronics": "전기·전자",
-    "priceChart": "주가 추이",
-    "price": "주가",
     "ncavBasis": "순유동자산 ÷ 시가총액",
     "pbrBasis": "주가 ÷ 주당순자산",
     "perBasis": "주가 ÷ 주당순이익",
