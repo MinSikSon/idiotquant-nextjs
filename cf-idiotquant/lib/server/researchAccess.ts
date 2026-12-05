@@ -1,10 +1,12 @@
 import { cache } from "react";
 import { auth } from "@/auth";
-import { hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
+import { EARLY_ACCESS, hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
+import { recordEarlyAccess } from "@/lib/server/earlyAccess";
 import { fetchMemberBilling, getMemberBillingSource, isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {
     if (!userId) return "signed-out";
+    if (EARLY_ACCESS) return "granted";
 
     const sources = isMemberSandboxCheckout()
         ? [getMemberBillingSource(true), getMemberBillingSource(false)]
@@ -20,7 +22,15 @@ export async function getResearchAccess(userId: string | undefined): Promise<Res
     return checked ? "subscription-required" : "unavailable";
 }
 
-export const getCurrentResearchAccess = cache(async () => getResearchAccess((await auth())?.user?.id));
+export const getCurrentResearchAccess = cache(async () => {
+    const userId = (await auth())?.user?.id;
+    const access = await getResearchAccess(userId);
+    // 종목 분석 화면을 연 회원에게 얼리액세스 배지를 남긴다. 기록이 실패해도 이용은 막지 않는다.
+    if (EARLY_ACCESS && userId && access === "granted") {
+        await recordEarlyAccess(userId).catch(error => console.error("[early-access]", error));
+    }
+    return access;
+});
 
 export async function requireResearchAccess(userId: string | undefined): Promise<Response | undefined> {
     return researchAccessDenial(await getResearchAccess(userId));

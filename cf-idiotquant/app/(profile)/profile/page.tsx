@@ -4,7 +4,7 @@ import { useSession, signOut } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, UserRound } from "lucide-react";
+import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, Star, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
 import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
 import UsageCard from "@/components/profile/usageCard";
@@ -21,11 +21,19 @@ async function loadNickname(signal: AbortSignal): Promise<Nickname> {
     return response.json();
 }
 
+async function loadEarlyAccess(signal: AbortSignal): Promise<{ since: number | null }> {
+    const response = await fetch("/api/user/early-access", { signal });
+    if (!response.ok) throw new Error("Early access unavailable");
+    return response.json();
+}
+
 const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 export default function ProfilePage() {
     const { data: session, status } = useSession();
     const { result: nicknameResult } = useClientQuery(status === "authenticated" ? loadNickname : null);
+    const { result: earlyAccessResult } = useClientQuery(status === "authenticated" ? loadEarlyAccess : null);
+    const earlyAccessSince = earlyAccessResult?.data?.since ?? null;
     const [savedNickname, setSavedNickname] = useState<Nickname>();
     const [nicknameDraft, setNicknameInput] = useState<string>();
     const [nicknameMessage, setNicknameMessage] = useState("");
@@ -154,9 +162,21 @@ export default function ProfilePage() {
                         <div aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-light text-2xl font-semibold text-brand-ink dark:bg-brand-muted sm:size-24 sm:text-3xl">
                             {initial}
                         </div>
-                        <p className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
-                            {displayName}
-                        </p>
+                        <div className="min-w-0">
+                            <p className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
+                                {displayName}
+                            </p>
+                            {earlyAccessSince != null && (
+                                <>
+                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2.5 py-0.5 text-xs font-semibold text-[var(--service-accent-ink)]">
+                                        <Star aria-hidden size={12} /> 얼리액세스
+                                    </span>
+                                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                                        {new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(earlyAccessSince * 1000))}부터 종목 분석을 함께했습니다
+                                    </p>
+                                </>
+                            )}
+                        </div>
                     </section>
                     <section aria-labelledby="account-settings" className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
                         <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">계정 설정</h2>
