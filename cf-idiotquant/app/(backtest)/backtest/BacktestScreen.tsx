@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback, useRef, Suspense } from "react";
+import { useState, useMemo, useCallback, useRef, Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useClientQuery } from "@/lib/utils/clientQuery";
@@ -756,18 +756,20 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 
 // ─── Main content ─────────────────────────────────────────────────────────────
 
+const EMPTY_DAILY_LIST: DailyItem[] = [];
+
 function BacktestContent() {
     const dispatch    = useAppDispatch();
     const router      = useRouter();
     const datesState  = useAppSelector(selectNcavDailyDates);
 
     const [selectedDate,        setSelectedDate]        = useState<string | null>(null);
-    const [historicalList,      setHistoricalList]      = useState<DailyItem[]>([]);
     const [supplementalPrices, setSupplementalPrices] = useState<Map<string, number>>(new Map());
+    const latestPriceCache = useRef(new Map<string, number>());
+    const supplementalPriceCache = useRef(new Map<string, number>());
+    const supplementalPriceRequests = useRef(new Map<string, Promise<void>>());
     const [splitAdjusted,       setSplitAdjusted]       = useState(false);
     const [viewTab,             setViewTab]             = useState<ViewTabId>('history');
-    const [selectedStock,       setSelectedStock]       = useState<string | null>(null);
-    const [stockHistory,        setStockHistory]        = useState<DailyItem[]>([]);
     const [sortKey,             setSortKey]             = useState<SortKey>('ncav_ratio');
     const [sortOrder,           setSortOrder]           = useState<SortOrder>('desc');
     const [searchQuery,         setSearchQuery]         = useState('');
@@ -781,11 +783,9 @@ function BacktestContent() {
     const [excludeHoldings,     setExcludeHoldings]     = useState(false);
     const [excludeDeficit,      setExcludeDeficit]      = useState(false);
     const [filterOpen,          setFilterOpen]          = useState(false);
-    const [loadingList,          setLoadingList]         = useState(false);
-    const [loadingStock,         setLoadingStock]        = useState(false);
 
-    const stockRequest         = useRef(0);
     // 날짜별 전체 종목 리스트 캐시 (히스토리 탭 필터 집계용, 분리 지연 로드)
+    const dailyListRequests = useRef(new Map<string, Promise<DailyItem[]>>());
     const dailyListCache       = useRef<Map<string, DailyItem[]>>(new Map());
     // 히스토리 탭 날짜별 리스트 로딩 진행 상태 (캐시된 날짜 수)
     const [historyLoadedCount, setHistoryLoadedCount] = useState(0);
@@ -800,6 +800,7 @@ function BacktestContent() {
             if (item.ticker && item.last_price) prices.set(item.ticker, safeNum(item.last_price));
             if (item.ticker && item.lstn_stcn) shares.set(item.ticker, safeNum(item.lstn_stcn));
         }
+        latestPriceCache.current = prices;
         return { prices, shares };
     }, [dispatch]);
     const { result: latestPrices } = useClientQuery(loadLatestPrices);
@@ -812,50 +813,47 @@ function BacktestContent() {
         setSelectedDate(datesState.dates[0].scan_date);
     }
 
-    // 4. Fetch historical list when date changes (always fetch all strategies)
-    useEffect(() => {
-        if (!selectedDate) return;
-        setLoadingList(true);
-        stockRequest.current++;
-        setSelectedStock(null);
-        setStockHistory([]);
-        setLoadingStock(false);
-        getScanDailyList(selectedDate, 'all')
-            .then((res: { data?: Record<string, unknown>[] }) => {
-                const raw = res?.data ?? [];
-                const list: DailyItem[] = raw.map(item => ({
+    // Date selections and history prefetch share the same cache and in-flight request.
+    const loadDailyList = useCallback((date: string) => {
+        const cached = dailyListCache.current.get(date);
+        if (cached) return Promise.resolve(cached);
+        const pending = dailyListRequests.current.get(date);
+        if (pending) return pending;
+        const request = (getScanDailyList(date, 'all') as Promise<{ success?: boolean; data?: Record<string, unknown>[] }>)
+            .then(response => {
+                if (response?.success === false) throw new Error('스캔 목록을 불러오지 못했습니다.');
+                const list = (response?.data ?? []).map(item => ({
                     ...(item as Omit<DailyItem, 'strategies'>),
                     strategies: parseStrategies(item.strategies),
                 }));
-                setHistoricalList(list);
-                // 히스토리 탭 필터 집계용 캐시에 기준일 리스트 시드
-                if (!dailyListCache.current.has(selectedDate)) {
-                    dailyListCache.current.set(selectedDate, list);
-                    setHistoryLoadedCount(dailyListCache.current.size);
-                }
+                dailyListCache.current.set(date, list);
+                setHistoryLoadedCount(dailyListCache.current.size);
+                return list;
             })
-            .catch(() => setHistoricalList([]))
-            .finally(() => setLoadingList(false));
-    }, [selectedDate]);
+            .finally(() => dailyListRequests.current.delete(date));
+        dailyListRequests.current.set(date, request);
+        return request;
+    }, []);
+    const loadSelectedDate = useCallback(() => loadDailyList(selectedDate!), [loadDailyList, selectedDate]);
+    const { result: dailyList } = useClientQuery(selectedDate ? loadSelectedDate : null);
+    const historicalList = dailyList?.data ?? EMPTY_DAILY_LIST;
+    const loadingList = Boolean(selectedDate) && !dailyList;
 
+    const [stockSelection, setStockSelection] = useState<{ date: typeof selectedDate; ticker: string } | null>(null);
+    if (stockSelection && stockSelection.date !== selectedDate) setStockSelection(null);
+    const selectedStock = stockSelection?.date === selectedDate ? stockSelection?.ticker ?? null : null;
+    const loadStockHistory = useCallback(async () => {
+        const response: { data?: Record<string, unknown>[] } = await getScanDailyByTicker(selectedStock!, 30);
+        return (response?.data ?? []).map(item => ({
+            ...(item as Omit<DailyItem, 'strategies'>),
+            strategies: parseStrategies(item.strategies),
+        })).sort((a, b) => a.scan_date.localeCompare(b.scan_date));
+    }, [selectedStock]);
+    const { result: stockHistoryResult } = useClientQuery(selectedStock ? loadStockHistory : null);
+    const stockHistory = stockHistoryResult?.data ?? EMPTY_DAILY_LIST;
+    const loadingStock = Boolean(selectedStock) && !stockHistoryResult;
     function openStockHistory(ticker: string | null) {
-        if (ticker === selectedStock) return;
-        const request = ++stockRequest.current;
-        setSelectedStock(ticker);
-        setStockHistory([]);
-        setLoadingStock(ticker !== null);
-        if (!ticker) return;
-        getScanDailyByTicker(ticker, 30)
-            .then((res: { data?: Record<string, unknown>[] }) => {
-                const raw = (res?.data ?? []).map(item => ({
-                    ...(item as Omit<DailyItem, 'strategies'>),
-                    strategies: parseStrategies(item.strategies),
-                }));
-                raw.sort((a, b) => a.scan_date.localeCompare(b.scan_date));
-                if (stockRequest.current === request) setStockHistory(raw);
-            })
-            .catch(() => {})
-            .finally(() => { if (stockRequest.current === request) setLoadingStock(false); });
+        if (ticker !== selectedStock) setStockSelection(ticker ? { date: selectedDate, ticker } : null);
     }
 
     // Keep the simulation for this date after the user first opens the tab.
@@ -931,38 +929,25 @@ function BacktestContent() {
     [datesState.dates, matchesFilters, historyLoadedCount, latestDateForChart]);
 
     // 7. 히스토리 탭: 날짜별 전체 리스트를 지연 로드 (분리 로드 · 동시성 제한 · 캐시 재사용)
-    useEffect(() => {
-        if (viewTab !== 'history') return;
-        const dates = datesState.dates;
-        if (!dates.length) return;
-        const missing = dates.map(d => d.scan_date).filter(dt => !dailyListCache.current.has(dt));
-        if (!missing.length) return;
-
-        let cancelled = false;
+    const loadHistory = useCallback(async (signal: AbortSignal) => {
+        const missing = datesState.dates.map(d => d.scan_date).filter(dt => !dailyListCache.current.has(dt));
         let idx = 0;
         const CONCURRENCY = 4;
 
         const worker = async () => {
-            while (!cancelled && idx < missing.length) {
+            while (!signal.aborted && idx < missing.length) {
                 const dt = missing[idx++];
                 try {
-                    const res: { data?: Record<string, unknown>[] } = await getScanDailyList(dt, 'all');
-                    if (cancelled) return;
-                    const list: DailyItem[] = (res?.data ?? []).map(item => ({
-                        ...(item as Omit<DailyItem, 'strategies'>),
-                        strategies: parseStrategies(item.strategies),
-                    }));
-                    dailyListCache.current.set(dt, list);
-                    setHistoryLoadedCount(dailyListCache.current.size);
+                    await loadDailyList(dt);
                 } catch {
                     // 실패한 날짜는 캐시하지 않음 → 서버 집계 합계로 임시 표시, 탭 재진입 시 재시도
                 }
             }
         };
-        Promise.all(Array.from({ length: Math.min(CONCURRENCY, missing.length) }, worker));
-
-        return () => { cancelled = true; };
-    }, [viewTab, datesState.dates]);
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, missing.length) }, worker));
+        return dailyListCache.current.size;
+    }, [datesState.dates, loadDailyList]);
+    const { result: history } = useClientQuery(viewTab === 'history' && datesState.dates.length ? loadHistory : null);
 
     // Filtered list — 모든 필터 조건 적용 (선택 기준일)
     const filteredList = useMemo(
@@ -980,37 +965,34 @@ function BacktestContent() {
     // 필터 적용 ticker set (portfolioResult.candidates 교차 필터링에 사용)
     const filteredTickers = useMemo(() => new Set(filteredList.map(i => i.ticker)), [filteredList]);
 
-    // Fetch prices for candidates missing from currentPriceMap (포트폴리오 탭 전용, 분리 지연 로드)
-    useEffect(() => {
-        if (viewTab !== 'portfolio') return;
-        const candidates = (portfolioResult?.candidates?.length ?? 0) > 0
-            ? portfolioResult!.candidates
-            : fallbackCandidates;
-        if (!candidates.length) return;
-        const missing = candidates.filter(c => !currentPriceMap.has(c.ticker)).slice(0, 50);
-        if (!missing.length) return;
-
-        Promise.all(
-            missing.map(c =>
-                getScanDailyByTicker(c.ticker, 1)
-                    .then((res: { data?: Record<string, unknown>[] }) => {
-                        const price = safeNum((res?.data?.[0] as any)?.last_price);
-                        return price > 0 ? [c.ticker, price] as [string, number] : null;
-                    })
-                    .catch(() => null)
-            )
-        ).then(results => {
-            const newPrices = results.filter((r): r is [string, number] => r !== null);
-            if (!newPrices.length) return;
-            setSupplementalPrices(prev => {
-                const next = new Map(prev);
-                for (const [t, p] of newPrices) next.set(t, p);
-                return next;
-            });
-        });
-    // currentPriceMap 제외: 가격 업데이트 후 무한 루프 방지
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [portfolioResult, fallbackCandidates, viewTab]);
+    const portfolioTickers = useMemo(() => {
+        const candidates = portfolioResult?.candidates?.length ? portfolioResult.candidates : fallbackCandidates;
+        return JSON.stringify([...new Set(candidates.map(candidate => candidate.ticker))]);
+    }, [portfolioResult, fallbackCandidates]);
+    const loadSupplementalPrices = useCallback(async (signal: AbortSignal) => {
+        const cache = supplementalPriceCache.current;
+        const requests = supplementalPriceRequests.current;
+        if (signal.aborted) return new Map(cache);
+        const missing = (JSON.parse(portfolioTickers) as string[])
+            .filter(ticker => !latestPriceCache.current.has(ticker) && !cache.has(ticker))
+            .slice(0, 50);
+        await Promise.all(missing.map(ticker => {
+            const pending = requests.get(ticker);
+            if (pending) return pending;
+            const request = getScanDailyByTicker(ticker, 1)
+                .then((response: { data?: Record<string, unknown>[] }) => {
+                    const price = safeNum(response?.data?.[0]?.last_price);
+                    if (price > 0) cache.set(ticker, price);
+                })
+                .catch(() => {})
+                .finally(() => requests.delete(ticker));
+            requests.set(ticker, request);
+            return request;
+        }));
+        return new Map(cache);
+    }, [portfolioTickers]);
+    const { result: supplemental } = useClientQuery(viewTab === 'portfolio' && portfolioTickers !== '[]' ? loadSupplementalPrices : null);
+    if (supplemental?.data && supplementalPrices !== supplemental.data) setSupplementalPrices(supplemental.data);
 
     // Sorted table rows
     const sortedList = useMemo(() => {
@@ -1446,8 +1428,8 @@ function BacktestContent() {
                                 </p>
                                 {historyLoadedCount < datesState.dates.length && (
                                     <span className="flex items-center gap-1 text-[10px] text-neutral-400">
-                                        <Loader2 size={11} className="animate-spin text-brand-ink/60" />
-                                        필터 반영 집계 중 {historyLoadedCount}/{datesState.dates.length}
+                                        {!history && <Loader2 size={11} className="animate-spin text-brand-ink/60" />}
+                                        {history ? '필터 반영 집계' : '필터 반영 집계 중'} {historyLoadedCount}/{datesState.dates.length}
                                     </span>
                                 )}
                             </div>

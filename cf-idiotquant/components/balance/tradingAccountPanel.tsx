@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { KeyRound, Save, Trash2, Power, ShieldCheck, LoaderCircle } from "lucide-react";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { cn } from "@/lib/utils";
 import {
   fetchTradingAccount, saveTradingAccount, deleteTradingAccount, TradingAccountInfo,
@@ -9,11 +10,22 @@ import {
 } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 
 // 자동매매 계정(trading_accounts) 등록/수정/삭제 패널 (admin 전용, 선택 계정 kakaoId 대상)
-export default function TradingAccountPanel({ country, balanceKey, onChanged, compactDesktop }: {
+type TradingAccountPanelProps = {
   country: "KR" | "US"; balanceKey: string; onChanged?: () => void; compactDesktop?: boolean;
-}) {
-  const [info, setInfo] = useState<TradingAccountInfo | null>(null);
-  const [loading, setLoading] = useState(false);
+};
+
+export default function TradingAccountPanel(props: TradingAccountPanelProps) {
+  return <TradingAccountEditor key={`${props.country}:${props.balanceKey}`} {...props} />;
+}
+
+function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }: TradingAccountPanelProps) {
+  const validKey = Boolean(balanceKey) && balanceKey !== "undefined";
+  const fetchAccount = useCallback((signal?: AbortSignal) => fetchTradingAccount(country, balanceKey, signal), [country, balanceKey]);
+  const { result } = useClientQuery(validKey ? fetchAccount : null);
+  const [savedAccount, setSavedAccount] = useState<TradingAccountInfo | null>();
+  const info = savedAccount !== undefined ? savedAccount : result?.data;
+  const [reloading, setReloading] = useState(false);
+  const loading = reloading || (validKey && !result);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [tokenCheck, setTokenCheck] = useState<TradingAccountTokenCheck | null>(null);
@@ -21,31 +33,27 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
   const [appkey, setAppkey] = useState("");
   const [appsecret, setAppsecret] = useState("");
   const [accountNumber, setAccountNumber] = useState<string | null>(null);
-  const [budget, setBudget] = useState("");
-  const [isActive, setIsActive] = useState(true);
+  const [budgetDraft, setBudget] = useState<string>();
+  const [activeDraft, setIsActive] = useState<boolean>();
+  const budget = budgetDraft ?? (info?.exists ? String(info.monthly_budget_krw ?? "") : "");
+  const isActive = activeDraft ?? (info?.exists ? !!info.is_active : true);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  const load = useCallback(async () => {
-    if (!balanceKey || balanceKey === "undefined") return;
-    setLoading(true);
+  const reloadAfterChange = async () => {
+    if (!validKey) return;
+    setReloading(true);
     checkRequest.current += 1;
     setChecking(false);
     setTokenCheck(null);
     setMsg(null);
-    const d = await fetchTradingAccount(country, balanceKey);
-    setInfo(d);
+    setSavedAccount(await fetchAccount());
     setAppkey("");
     setAppsecret("");
     setAccountNumber(null);
-    setBudget(d?.exists ? String(d.monthly_budget_krw ?? "") : "");
-    setIsActive(d?.exists ? !!d.is_active : true);
-    setLoading(false);
-  }, [country, balanceKey]);
-
-  useEffect(() => {
-    void load();
-    return () => { checkRequest.current += 1; };
-  }, [load]);
+    setBudget(undefined);
+    setIsActive(undefined);
+    setReloading(false);
+  };
 
   const onCheckToken = async () => {
     const requestId = ++checkRequest.current;
@@ -75,7 +83,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
     });
     setSaving(false);
     if (ok) {
-      await load();
+      await reloadAfterChange();
       setMsg({ type: "ok", text: "계정이 저장되었습니다." });
       onChanged?.();
     } else {
@@ -89,7 +97,7 @@ export default function TradingAccountPanel({ country, balanceKey, onChanged, co
     const okDel = await deleteTradingAccount(country, balanceKey);
     setSaving(false);
     if (okDel) {
-      await load();
+      await reloadAfterChange();
       setMsg({ type: "ok", text: "계정이 삭제되었습니다." });
       onChanged?.();
     } else {
