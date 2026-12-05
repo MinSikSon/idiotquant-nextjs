@@ -189,14 +189,13 @@ export default async function RootLayout({
                   보이는 높이라 그 차이가 없다.
                   padding 은 box-sizing:border-box 라 이 높이에 포함된다(상단바와 고정 탭 + 하단 기기 안전 영역).
                   가로만 자를 때 clip 을 써야 sticky 헤더의 기준이 이 main 으로 바뀌지 않는다. */}
-              <main className={cn(
+              <PageInputShortcuts className={cn(
                 "pt-[var(--navigation-h,48px)] md:pt-0",
                 "pb-[var(--mobile-bottom-inset)] md:pb-0",
                 "min-h-[100dvh] md:min-h-[calc(100dvh-var(--navigation-h,48px))] overflow-x-clip"
               )}>
-                <PageInputShortcuts />
                 {children}
-              </main>
+              </PageInputShortcuts>
               </MobilePageHeaderProvider>
               </StockSearchProvider>
             </AuthProvider>

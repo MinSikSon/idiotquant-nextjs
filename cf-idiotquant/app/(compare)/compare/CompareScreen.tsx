@@ -5,7 +5,7 @@ import { parsePreviewStock } from "@/lib/researchPreview";
 import { useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import { SecondarySection } from "@/components/secondary-section";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -28,7 +28,8 @@ import { getSecShareHistory } from '@/lib/features/finnhubUsMarket/finnhubUsMark
 import { getExternalMarketCap, type MarketCapUpdate } from '@/lib/features/compare/marketCap';
 import { useStockDirectory } from '@/lib/utils/useStockDirectory';
 import { isUsTicker, resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
-import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import { useAppDispatch, useAppSelector, useAppStore } from '@/lib/hooks';
+import { useClientQuery } from '@/lib/utils/clientQuery';
 import {
   type ComparisonStock, selectComparison, setQuery, setDateInput, setError,
   stockLoadStarted, stockReceived, stockLoadFinished, dateLoadStarted, datePriceReceived, marketCapReceived,
@@ -132,6 +133,7 @@ function ComparePageContent() {
   const limitsRef = useRef(limits);
   limitsRef.current = limits;
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const { query, dateInput, dates, stocks, loading, dateLoading, error, importProgress, importSource } = useAppSelector(selectComparison);
   const [recentStocks, setRecentStocks] = useState<RecentStock[]>([]);
   const recentStocksRef = useRef<RecentStock[] | null>(null);
@@ -147,7 +149,8 @@ function ComparePageContent() {
   const dateInvalid = !!dateInput && !isComparisonDate(dateInput, today);
 
   const restored = useRef(false);
-  useEffect(() => {
+  const restoreSavedComparison = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted) return;
     if (sessionLoading) {
       restored.current = false;
       return;
@@ -155,6 +158,7 @@ function ComparePageContent() {
     if (!restored.current) {
       restored.current = true;
       try {
+        const { stocks, dates, loading, dateLoading, dateInput } = selectComparison(store.getState());
         // 직접 발굴 링크로 진입해도 저장된 종목을 복원한 뒤 초과 여부를 확인한다.
         if (!stocks.length && !dates.length && !loading && !dateLoading) {
           const saved = readComparisonSnapshot(localStorage.getItem(COMPARISON_STORAGE_KEY));
@@ -165,12 +169,11 @@ function ComparePageContent() {
       setComparisonReady(true);
     }
     dispatch(applyLimits(limits));
-    // 저장본 복원은 페이지 진입 시 세션 한도가 정해진 뒤 한 번만 한다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionLoading, limits, dispatch]);
+  }, [sessionLoading, limits, dispatch, store]);
+  useClientQuery(restoreSavedComparison);
 
-  useEffect(() => {
-    if (!comparisonReady || loading || dateLoading) return;
+  const completeComparison = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted) return;
     if (!sessionLoading) for (const stock of stocks) {
       const missing = dates.flatMap(date => {
         const price = stock.prices[date];
@@ -195,7 +198,8 @@ function ComparePageContent() {
       localStorage.setItem(COMPARISON_STORAGE_KEY, serializeComparison({ stocks, dates, query, dateInput }));
       setStorageFailed(false);
     } catch { setStorageFailed(true); }
-  }, [comparisonReady, stocks, dates, query, dateInput, loading, dateLoading, dispatch, sessionLoading]);
+  }, [stocks, dates, query, dateInput, dispatch, sessionLoading]);
+  useClientQuery(comparisonReady && !loading && !dateLoading ? completeComparison : null);
 
   const bindRecentStocks = useCallback((section: HTMLElement | null) => {
     if (!section) return;
@@ -254,8 +258,8 @@ function ComparePageContent() {
     } finally { dispatch(importFinished()); }
   }, [stocks, dates, limits.stocks, limits.dates, dispatch]);
 
-  useEffect(() => {
-    if (!comparisonReady || sessionLoading || loading || dateLoading) return;
+  const importFromUrl = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted) return;
     const params = searchParams;
     const previewStocks = [...new Set(params.getAll('stock'))].map(parsePreviewStock).filter(stock => stock !== undefined).slice(0, 2);
     if (params.get('detail') === '1' && previewStocks.length) {
@@ -303,7 +307,8 @@ function ComparePageContent() {
     const request: ScreenerImport = { source, market, date: selectedDate, tickers };
     if (planComparisonImport(stocks, tickers, market, limits.stocks).exceedsLimit) setPendingImport(request);
     else void runImport(request, false);
-  }, [comparisonReady, sessionLoading, limits.stocks, importSource, loading, dateLoading, stocks, runImport, searchParams]);
+  }, [dates, limits.stocks, importSource, stocks, runImport, searchParams, dispatch]);
+  useClientQuery(comparisonReady && !sessionLoading && !loading && !dateLoading ? importFromUrl : null);
   const pricesByStock = useMemo(() => new Map(stocks.map(stock => [stock.id, comparisonPrices(stock, dates)])), [stocks, dates]);
   const priceReturns = useMemo(() => calculatePriceReturns(stocks.flatMap(stock => dates.map(date => ({
     id: `${stock.id}:${date}`, ticker: stock.ticker, market: stock.market,

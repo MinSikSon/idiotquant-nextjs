@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "next-auth";
 import { useAppDispatch } from "@/lib/hooks";
 import { reqGetCapitalToken } from "@/lib/features/algorithmTrade/algorithmTradeSlice";
 import { reqGetKakaoMemberList } from "@/lib/features/kakao/kakaoSlice";
 import { reqGetMyLikes } from "@/lib/features/stockLikes/stockLikesSlice";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 
 export function useBalanceResources(
   country: "KR" | "US",
@@ -23,7 +24,8 @@ export function useBalanceResources(
   const fetchedViewer = useRef<string>();
   const fetchedAccount = useRef<string>();
 
-  useEffect(() => {
+  const loadResources = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted) return;
     syncDefaultKey();
     if (status === "loading") return;
     if (!allowed) {
@@ -41,6 +43,7 @@ export function useBalanceResources(
     fetchedAccount.current = balanceKey;
     loadAccount(balanceKey);
   }, [allowed, balanceKey, country, dispatch, loadAccount, router, status, syncDefaultKey, viewerId]);
+  useClientQuery(loadResources);
 }
 
 type GroupResult = { state?: string; error?: string | null };
@@ -59,7 +62,8 @@ export function useBalanceCapitalResults(
   const groupError = group?.error;
   const previous = useRef<{ token: string; group?: string; balanceState: string }>();
 
-  useEffect(() => {
+  const handleResults = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted) return;
     const last = previous.current;
     previous.current = { token, group: groupState, balanceState };
     if (balanceState === "fulfilled" && last?.balanceState !== balanceState) markUpdated();
@@ -71,6 +75,7 @@ export function useBalanceCapitalResults(
       notify("error", groupError || "종목 작업에 실패했습니다.");
     }
   }, [balanceState, groupError, groupState, markUpdated, notify, reload, token, tokenFulfilled]);
+  useClientQuery(handleResults);
 }
 
 type LikeMetrics = { per?: number; pbr?: number; eps?: number; bps?: number };
@@ -84,24 +89,19 @@ export function useBalanceLikeMetrics(tickers: ReadonlySet<string>, read: (ticke
   const [metrics, setMetrics] = useState<Record<string, LikeMetrics>>({});
   const requested = useRef(new Set<string>());
 
-  useEffect(() => {
+  const loadMetrics = useCallback(async (signal: AbortSignal) => {
     const remaining = [...tickers].filter(ticker => !requested.current.has(ticker));
-    if (!remaining.length) return;
-    let active = true;
-    async function load() {
-      for (let offset = 0; active && offset < remaining.length; offset += 3) {
-        const batch = remaining.slice(offset, offset + 3);
-        const results = await Promise.all(batch.map(async ticker => {
-          requested.current.add(ticker);
-          const values = await read(ticker).catch(() => ({}));
-          return [ticker, values] as const;
-        }));
-        if (active) setMetrics(previous => ({ ...previous, ...Object.fromEntries(results) }));
-      }
+    for (let offset = 0; !signal.aborted && offset < remaining.length; offset += 3) {
+      const batch = remaining.slice(offset, offset + 3);
+      const results = await Promise.all(batch.map(async ticker => {
+        requested.current.add(ticker);
+        const values = await read(ticker).catch(() => ({}));
+        return [ticker, values] as const;
+      }));
+      if (!signal.aborted) setMetrics(previous => ({ ...previous, ...Object.fromEntries(results) }));
     }
-    void load();
-    return () => { active = false; };
   }, [read, tickers]);
+  useClientQuery(loadMetrics);
 
   return metrics;
 }

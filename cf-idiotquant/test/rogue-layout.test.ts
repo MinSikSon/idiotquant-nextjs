@@ -323,7 +323,7 @@ test("끊김 안내는 늘 떠 있는 작은 단추 하나다 — 본문은 눌�
     );
 
     // ── 지도 **높이는 안 가져간다** — 흐름 안의 줄로 두면 지도가 줄어든다
-    const mapOpen = s.indexOf('<div className="relative min-h-0 flex-1">');
+    const mapOpen = s.indexOf('<div className="relative min-h-0 flex-1"');
     assert.ok(mapOpen > 0 && idx > mapOpen, "안내가 지도 칸 밖에 있다 — 그러면 지도 높이를 가져간다");
     assert.ok(!block.includes("shrink-0"), "안내가 흐름 안의 줄로 서 있다 — 지도가 그만큼 줄어든다");
 });

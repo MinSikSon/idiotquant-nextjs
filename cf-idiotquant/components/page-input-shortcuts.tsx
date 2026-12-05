@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 const INPUTS = 'input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], textarea';
@@ -18,10 +18,11 @@ function modalOpen() {
   return Array.from(document.querySelectorAll<HTMLElement>('dialog[open], [role="dialog"], [role="alertdialog"]')).some(visible);
 }
 
-export default function PageInputShortcuts() {
+export default function PageInputShortcuts({ className, children }: { className: string; children: ReactNode }) {
   const pathname = usePathname();
 
-  useEffect(() => {
+  const bindMain = useCallback((main: HTMLElement | null) => {
+    if (!main) return;
     let release: (() => void) | undefined;
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -86,10 +87,10 @@ export default function PageInputShortcuts() {
     };
   }, []);
 
-  useEffect(() => {
+  const bindRouteShortcuts = useCallback((anchor: HTMLSpanElement | null) => {
     // 게임은 자체 키보드 조작을 사용한다.
-    if (/^\/games?(\/|$)/.test(pathname)) return;
-    const main = document.querySelector("main");
+    if (!anchor || /^\/games?(\/|$)/.test(pathname)) return;
+    const main = anchor.closest("main");
     if (!main) return;
 
     function focusInput(preventScroll = false) {
@@ -143,37 +144,42 @@ export default function PageInputShortcuts() {
       }
     }
 
-    const params = new URLSearchParams(window.location.search);
-    if (pathname === "/analyze" && params.get("search") === "1") {
-      const openSearch = () => {
-        if (!params.get("ticker")) {
-          const input = document.querySelector<HTMLInputElement>(ANALYZE_INPUT);
-          if (!input || !visible(input)) return false;
-          input.focus();
+    let mounted = true;
+    queueMicrotask(() => {
+      if (!mounted) return;
+      const params = new URLSearchParams(window.location.search);
+      if (pathname === "/analyze" && params.get("search") === "1") {
+        const openSearch = () => {
+          if (!params.get("ticker")) {
+            const input = document.querySelector<HTMLInputElement>(ANALYZE_INPUT);
+            if (!input || !visible(input)) return false;
+            input.focus();
+            return true;
+          }
+          const trigger = document.querySelector<HTMLButtonElement>("button[data-page-search-trigger]");
+          if (!trigger || !visible(trigger)) return false;
+          // Let the modal finish its own synchronous focus first.
+          if (trigger.getAttribute("aria-expanded") !== "true") queueMicrotask(() => {
+            if (mounted && trigger.isConnected && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+          });
           return true;
+        };
+        if (!openSearch()) {
+          observer = new MutationObserver(() => { if (openSearch()) stopWaiting(); });
+          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
         }
-        const trigger = document.querySelector<HTMLButtonElement>("button[data-page-search-trigger]");
-        if (!trigger || !visible(trigger)) return false;
-        // 자동 진입은 React effect 이후에 열어 모달의 동기 포커스와 충돌하지 않게 한다.
-        if (trigger.getAttribute("aria-expanded") !== "true") queueMicrotask(() => {
-          if (trigger.isConnected && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
-        });
-        return true;
-      };
-      if (!openSearch()) {
-        observer = new MutationObserver(() => { if (openSearch()) stopWaiting(); });
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
       }
-    }
 
-    // 지연 렌더링되는 검색창도 기다리되, 사용자가 조작하면 자동 포커스를 취소한다.
-    if (["/calculator"].includes(pathname) && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !modalOpen() && !editing(document.activeElement)) {
-      if (!focusInput(true)) waitForInput(true);
-    }
+      // 지연 렌더링되는 검색창도 기다리되, 사용자가 조작하면 자동 포커스를 취소한다.
+      if (pathname === "/calculator" && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !modalOpen() && !editing(document.activeElement)) {
+        if (!focusInput(true)) waitForInput(true);
+      }
+    });
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", stopWaiting, true);
     document.addEventListener("focusin", stopWaiting);
     return () => {
+      mounted = false;
       stopWaiting();
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", stopWaiting, true);
@@ -181,5 +187,8 @@ export default function PageInputShortcuts() {
     };
   }, [pathname]);
 
-  return null;
+  return <main className={className} ref={bindMain}>
+    <span hidden ref={bindRouteShortcuts} />
+    {children}
+  </main>;
 }

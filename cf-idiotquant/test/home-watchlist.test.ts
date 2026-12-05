@@ -62,16 +62,12 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
             }
             return getSnapshot();
         },
-        useEffect(fn: () => unknown, deps: any[]) {
-            const index = cursor++;
-            if (!slots[index] || !equal(slots[index], deps)) { slots[index] = deps; effects.push(fn); }
-        },
     };
     const query = {};
     runInNewContext(querySource, { exports: query, AbortController, queueMicrotask, require: () => react });
     const window = { addEventListener: (name: string, fn: () => void) => listeners.set(name, fn), removeEventListener: (name: string) => listeners.delete(name) };
     const polling = {};
-    runInNewContext(pollingSource, { exports: polling, window, AbortController, require: () => react });
+    runInNewContext(pollingSource, { exports: polling, window, AbortController, queueMicrotask, require: () => react });
     const jsx = (type: any, props: unknown): any => typeof type === 'function' ? type(props) : ({ type, props });
     const output = { exports: {} as { HomeWatchlist: () => any; WatchlistSample: () => any } };
     runInNewContext(source, { exports: output.exports, module: output, process: { env: {} },

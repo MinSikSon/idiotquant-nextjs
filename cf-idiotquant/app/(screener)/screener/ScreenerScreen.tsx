@@ -12,7 +12,7 @@ import { ToastContainer, useToast } from "@/components/ui/toast";
 import { ComparisonCheckbox, type ComparisonChoice } from "@/components/comparison-checkbox";
 import { addEtfHoldings, ETF_HOLDING_LIMIT } from "@/lib/features/communityEtfs/draft";
 import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection, WATCHLIST_HREF } from "@/lib/investmentFlow";
-import { useEffect, useMemo, useState, useCallback, useRef, Suspense, memo } from "react";
+import { useMemo, useState, useCallback, useRef, Suspense, memo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useViewAsUser } from "@/lib/viewAsUser";
@@ -690,15 +690,8 @@ function ScreenerContent() {
         return params.toString();
     }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
-    // 필터 상태 → URL 동기화 + localStorage 저장 (페이지 이동 후 재진입 시에도 전체 필터 유지)
-    useEffect(() => {
-        // 주소만 바꾼다 — router.replace 와 달리 서버에 다시 묻지 않아 입력마다 불러도 가볍다.
-        // Next 가 history.replaceState 를 받아 useSearchParams 도 맞춘다.
-        const search = queryString ? `?${queryString}` : '';
-        if (window.location.search !== search) window.history.replaceState(null, '', `/screener${search}`);
-
-        // 전체 필터 스냅샷을 단일 키에 저장 — 다른 페이지 이동 후 복귀 시 그대로 복원
-        const snapshot: Record<string, any> = {};
+    const savedFilters = useMemo(() => {
+        const snapshot: Record<string, string | number | string[]> = {};
         if (country === 'US') snapshot.country = country;
         if (activeStrategyIds.size > 0) snapshot.strategies = Array.from(activeStrategyIds);
         if (sortKey !== DEFAULT_SORT) snapshot.sort = sortKey;
@@ -715,7 +708,7 @@ function ScreenerContent() {
             excludeHalted ? 'halted' : null,
             excludeManaged ? 'managed' : null,
             excludeDelisting ? 'delisting' : null,
-        ].filter(Boolean);
+        ].filter(token => token !== null);
         if (excludeArr.length) snapshot.exclude = excludeArr;
         if (sectors.size > 0) snapshot.sectors = Array.from(sectors);
         if (markets.size > 0) snapshot.markets = Array.from(markets);
@@ -729,15 +722,26 @@ function ScreenerContent() {
         if (maxIncomeTax !== null) snapshot.maxtax = maxIncomeTax;
         if (groupMode !== 'none') snapshot.group = groupMode;
         if (viewMode !== DEFAULT_VIEW) snapshot.view = viewMode;
-        if (Object.keys(snapshot).length > 0) {
-            localStorage.setItem('screener:filters', JSON.stringify(snapshot));
-        } else {
-            localStorage.removeItem('screener:filters');
-        }
-        // 레거시 개별 키 정리 (구버전 호환)
-        localStorage.removeItem('screener:strategies');
-        localStorage.removeItem('screener:filterMode');
-    }, [queryString, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode]);
+        return Object.keys(snapshot).length ? JSON.stringify(snapshot) : null;
+    }, [country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode]);
+
+    const bindFilterToolbar = useCallback((toolbar: HTMLDivElement | null) => {
+        if (!toolbar) return;
+        let mounted = true;
+        queueMicrotask(() => {
+            if (!mounted || window.location.pathname !== '/screener') return;
+            // Native history keeps this client-side and avoids another server request.
+            const search = queryString ? `?${queryString}` : '';
+            if (window.location.search !== search) window.history.replaceState(null, '', `/screener${search}`);
+            try {
+                if (savedFilters !== null) localStorage.setItem('screener:filters', savedFilters);
+                else localStorage.removeItem('screener:filters');
+                localStorage.removeItem('screener:strategies');
+                localStorage.removeItem('screener:filterMode');
+            } catch { /* The URL still reflects the filters when storage is unavailable. */ }
+        });
+        return () => { mounted = false; };
+    }, [queryString, savedFilters]);
 
     const handleRefresh = useCallback(() => {
         void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));
@@ -1375,7 +1379,7 @@ function ScreenerContent() {
                 (filterMethod === 'worldcup') && "hidden"
             )}>
                 <div className="service-container">
-                    <div className={styles.filterToolbar}>
+                    <div ref={bindFilterToolbar} className={styles.filterToolbar}>
                         <button
                             type="button"
                             className={styles.strategyControl}

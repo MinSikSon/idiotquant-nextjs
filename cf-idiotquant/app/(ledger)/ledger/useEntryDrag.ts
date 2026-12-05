@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 /**
  * 내역 줄을 끌어 옮기기.
@@ -48,6 +48,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
     const targetRef = useRef<DropTarget | null>(null);
     const pressRef = useRef<{ id: number; x: number; y: number; raf: number } | null>(null);
     const pointerYRef = useRef(0);
+    const releaseDrag = useRef<(() => void) | null>(null);
     /** 끌고 나서 올라오는 click 을 삼킨다 — 안 그러면 놓자마자 수정 시트가 열린다. */
     const draggedRef = useRef(false);
 
@@ -56,13 +57,23 @@ export function useEntryDrag({ days, onDrop }: Options) {
         pressRef.current = null;
     }, []);
 
-    const stop = useCallback(() => {
+    const releaseGesture = useCallback(() => {
         clearPress();
+        releaseDrag.current?.();
+        releaseDrag.current = null;
+    }, [clearPress]);
+
+    const stop = useCallback(() => {
+        releaseGesture();
         dragIdRef.current = null;
         targetRef.current = null;
         setDragId(null);
         setDropTarget(null);
-    }, [clearPress]);
+    }, [releaseGesture]);
+
+    const bindDragSurface = useCallback((surface: HTMLDivElement | null) => {
+        if (surface) return stop;
+    }, [stop]);
 
     /** 손가락 아래에 무엇이 있는지 — 스크롤 중에도 맞으려면 매번 물어봐야 한다. */
     const hitTest = (x: number, y: number): DropTarget | null => {
@@ -85,9 +96,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
     };
 
     /* 끄는 동안의 손짓은 전부 window 에서 듣는다 — 손가락이 줄 밖으로 나가도 놓친이 없다. */
-    useEffect(() => {
-        if (dragId === null) return clearPress;
-
+    function startDrag() {
         // 이 시점엔 스크롤이 시작되지 않았다(움직였으면 들리지도 않았다).
         // touch-action 은 손짓이 시작된 뒤에 바꿔봐야 늦어서, 여기서 직접 막는다.
         const block = (e: TouchEvent) => e.preventDefault();
@@ -134,16 +143,15 @@ export function useEntryDrag({ days, onDrop }: Options) {
             frame = requestAnimationFrame(tick);
         });
 
-        return () => {
+        releaseDrag.current = () => {
             document.removeEventListener("touchmove", block);
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
             window.removeEventListener("pointercancel", stop);
             window.removeEventListener("keydown", onKey);
             cancelAnimationFrame(frame);
-            clearPress();
         };
-    }, [dragId, stop, clearPress]);
+    }
 
     /** 줄에 그대로 펼쳐 넣는 속성들. data-* 는 손가락 아래를 찾는 데 쓴다. */
     const rowProps = (id: number, date: string) => ({
@@ -152,7 +160,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
         "data-date": date,
         draggable: false,
         onPointerDown: (e: React.PointerEvent) => {
-            if (e.button !== 0) return;               // 오른쪽 버튼으로는 끌지 않는다
+            if (e.button !== 0 || dragIdRef.current !== null) return;
             // 지난 손짓이 click 없이 끝났을 수 있다. 여기서 털지 않으면 그 찌꺼기가
             // 다음 탭 하나를 조용히 삼킨다.
             draggedRef.current = false;
@@ -170,6 +178,7 @@ export function useEntryDrag({ days, onDrop }: Options) {
                 draggedRef.current = true;
                 dragIdRef.current = id;
                 setDragId(id);
+                startDrag();
                 navigator.vibrate?.(15);          // 들렸다는 걸 손으로 알린다
             });
             pressRef.current = press;
@@ -195,5 +204,5 @@ export function useEntryDrag({ days, onDrop }: Options) {
 
     const dayProps = (date: string) => ({ "data-drop": "day", "data-date": date });
 
-    return { dragId, dropTarget, rowProps, dayProps, consumeDragClick };
+    return { dragId, dropTarget, rowProps, dayProps, consumeDragClick, bindDragSurface };
 }

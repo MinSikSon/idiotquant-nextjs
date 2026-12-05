@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { hasPaidResearchAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 
 import { cancellationLabel, type Cancellation } from "@/lib/utils/billingCancellation";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 
 type Money = { amount: number; currency: string };
 type PaddleSdk = {
@@ -27,6 +28,18 @@ type PaddleSdk = {
 };
 
 const paddleSdk = () => (window as Window & { Paddle?: PaddleSdk }).Paddle;
+
+function waitForBillingRetry(signal: AbortSignal) {
+    return new Promise<void>(resolve => {
+        const finish = () => {
+            clearTimeout(timer);
+            signal.removeEventListener("abort", finish);
+            resolve();
+        };
+        const timer = setTimeout(finish, 3000);
+        signal.addEventListener("abort", finish, { once: true });
+    });
+}
 
 type Payment = Money & { stripe_session_id: string; paid_at: string };
 type BillingData = {
@@ -94,13 +107,12 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         setSdkReady(true);
     }, [paddleEnabled]);
 
-    useEffect(() => {
-        let current = true;
-        let timer: ReturnType<typeof setTimeout> | undefined;
+    const loadBilling = useCallback(async (signal: AbortSignal) => {
         const query = returnedSessionId ? `?session_id=${encodeURIComponent(returnedSessionId)}` : "";
-        async function load(remaining: number) {
-            const result = await apiRequest(`${billingEndpoint}${query}`);
-            if (!current) return;
+        for (let attempt = 0; attempt <= 10 && !signal.aborted; attempt++) {
+            const result = await apiRequest(`${billingEndpoint}${query}`, { signal });
+            if (signal.aborted) return;
+            let shouldRetry: boolean;
             if (result.success) {
                 if (sandboxOnly && result.data.paddle?.sandbox !== true) {
                     setLoadError("Paddle Sandbox 설정을 확인해 주세요.");
@@ -111,18 +123,17 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 setBilling(result.data);
                 paddleConfig.current = result.data.paddle;
                 initializePaddle();
-                if (result.data.returnStatus === "pending" && remaining > 0) {
-                    timer = setTimeout(() => void load(remaining - 1), 3000);
-                }
+                shouldRetry = result.data.returnStatus === "pending";
             } else {
                 setLoadError(result.error);
-                if (returnedSessionId && remaining > 0) timer = setTimeout(() => void load(remaining - 1), 3000);
+                shouldRetry = Boolean(returnedSessionId);
             }
             setLoading(false);
+            if (!shouldRetry || attempt === 10) return;
+            await waitForBillingRetry(signal);
         }
-        void load(10);
-        return () => { current = false; clearTimeout(timer); };
-    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, initializePaddle, refresh, returnedSessionId]);
+    }, [sandboxOnly, billingEndpoint, initializePaddle, returnedSessionId]);
+    useClientQuery(loadBilling, refresh);
 
     const bindPaddleEvents = useCallback((checkout: HTMLElement | null) => {
         if (!checkout) return;
