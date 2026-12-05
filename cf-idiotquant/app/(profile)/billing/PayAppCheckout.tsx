@@ -115,6 +115,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
 
     const pass = billing?.alerts;
     const active = pass?.status === "active";
+    // 새 이용권은 페이앱 이용권 뒤에만 이어 붙는다. 예전 테스트 이용권과는 따로 시작한다.
+    const stacking = active && pass?.provider === "payapp";
     const pending = billing?.returnStatus === "pending";
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
         : pending ? "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다."
@@ -167,9 +169,9 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                                 <fieldset disabled={redirecting || pending || loading} className="space-y-4">
                                     <PassPlanPicker plan={plan} onChange={setPlan} />
                                     <PassPlanPrice plan={plan} />
-                                    {active && <p className="text-sm">지금 구매하면 현재 만료 시각 뒤에 {passPlans[plan].days}일이 이어 붙습니다.</p>}
+                                    {stacking && <p className="text-sm">지금 구매하면 현재 만료 시각 뒤에 {passPlans[plan].days}일이 이어 붙습니다.</p>}
                                     <button type="submit" disabled={!sdkReady} className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
-                                        {redirecting ? "페이앱 결제창 여는 중" : `${passPlans[plan].months}개월 이용권 ${active ? "연장 구매" : "구매"}`}
+                                        {redirecting ? "페이앱 결제창 여는 중" : `${passPlans[plan].months}개월 이용권 ${stacking ? "연장 구매" : "구매"}`}
                                     </button>
                                 </fieldset>
                             </form>
