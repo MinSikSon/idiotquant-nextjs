@@ -10,12 +10,12 @@ const PLANS_PARAM = "plans";
 const plans: { id: string; icon: ReactNode; name: string; tagline: string; price: string; priceNote: string; callbackUrl: string; heading?: string; feature: [string, string] }[] = [
     {
         id: "free", icon: <Mail aria-hidden size={40} strokeWidth={1.4} />, name: "무료", tagline: "아침마다 메일로 받는 종목",
-        price: "$0", priceNote: "모두에게 무료", callbackUrl: "/mailing",
+        price: "$0", priceNote: "모두에게 무료", callbackUrl: "/mailing?plan=free",
         feature: ["퀀트 레터", "매일 오전 9시에 시장별 최대 5종목의 3년 주가와 전략별 적정가"],
     },
     {
         id: "monthly", icon: <ChartNoAxesCombined aria-hidden size={40} strokeWidth={1.4} />, name: "월 구독", tagline: "궁금한 종목을 바로 열어 보고 싶을 때",
-        price: MONTHLY_PRICE, priceNote: "월", callbackUrl: "/billing", heading: "무료의 모든 혜택, 추가로:",
+        price: MONTHLY_PRICE, priceNote: "월", callbackUrl: "/mailing?plan=monthly", heading: "무료의 모든 혜택, 추가로:",
         feature: ["종목 분석", "국내외 종목을 이름이나 티커로 찾아 적정가치·위험 신호·재무 흐름 확인"],
     },
 ];
