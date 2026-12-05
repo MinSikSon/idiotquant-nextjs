@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { DATA_SOURCES } from '@/lib/data-sources';
+import { dartFiling, dartFilingUrl } from '@/lib/research/verdictEvidence';
 import type { KoreaInvestmentBalanceSheet, KoreaInvestmentIncomeStatement } from '@/lib/features/koreaInvestment/koreaInvestmentSlice';
 import type { FinnhubFinancialsAsReportedType } from '@/lib/features/finnhubUsMarket/finnhubUsMarketSlice';
 
@@ -25,9 +26,12 @@ type Props = {
   kiIS: KoreaInvestmentIncomeStatement;
   finnhubData: FinnhubFinancialsAsReportedType;
 };
-type Row = { path: string; period: string; label: string; value: unknown; unit: string };
+type Row = { path: string; field: string; period: string; receipt?: string; label: string; value: unknown; unit: string };
 
-function EvidenceRows({ market, kiBS, kiIS, finnhubData }: Props) {
+// 관리자가 아니면 OpenDART에서 받은 국내 재무만 보여준다. 다른 제공처의 원본 값은 재배포 조건 때문에 열지 않는다.
+const isDart = (record: object) => (record as { source?: string }).source === 'opendart';
+
+function EvidenceRows({ market, kiBS, kiIS, finnhubData, isAdmin }: Props & { isAdmin: boolean }) {
   const [page, setPage] = useState(0);
   const rows = useMemo(() => {
     const result: Row[] = [];
@@ -38,22 +42,25 @@ function EvidenceRows({ market, kiBS, kiIS, finnhubData }: Props) {
         ['kiIS.annualOutput', kiIS.state === 'fulfilled' ? kiIS.annualOutput : []],
       ] as const;
       for (const [path, records] of datasets) (records ?? []).forEach((record, index) => {
+        if (!isAdmin && !isDart(record)) return;
+        const receipt = dartFiling(record)?.receipt;
+        // 원문 링크는 공시 하나에 한 번, 그 공시의 첫 줄(결산월)에만 단다.
         for (const [field, value] of Object.entries(record)) result.push({
-          path: `${path}[${index}].${field}`, period: record.stac_yymm,
+          path: `${path}[${index}].${field}`, field, receipt: field === 'stac_yymm' ? receipt : undefined, period: record.stac_yymm,
           label: labels[field] ?? field, value, unit: field === 'stac_yymm' ? 'YYYYMM' : ['endDate', 'startDate', 'filedDate', 'fs_div', 'rcept_no', 'reprt_code', 'source', 'periodType'].includes(field) ? '—' : '억 원',
         });
       });
     } else if (finnhubData.state === 'fulfilled') {
       for (const dataset of ['data', 'annualData'] as const) (finnhubData[dataset] ?? []).forEach((record, index) => {
         for (const section of ['bs', 'ic', 'cf'] as const) (record.report?.[section] ?? []).forEach((item, itemIndex) => {
-          result.push({ path: `finnhubData.${dataset}[${index}].report.${section}[${itemIndex}].value (${item.concept})`,
+          result.push({ path: `finnhubData.${dataset}[${index}].report.${section}[${itemIndex}].value (${item.concept})`, field: item.concept,
             period: `${record.startDate} ~ ${record.endDate} · ${record.form} · ${record.accessNumber}`,
             label: item.label, value: item.value, unit: item.unit });
         });
       });
     }
     return result;
-  }, [market, kiBS, kiIS, finnhubData]);
+  }, [market, kiBS, kiIS, finnhubData, isAdmin]);
   const lastPage = Math.max(0, Math.ceil(rows.length / 50) - 1);
   const currentPage = Math.min(page, lastPage);
   const source = market === 'KR' ? DATA_SOURCES.dart : DATA_SOURCES.finnhub;
@@ -68,11 +75,11 @@ function EvidenceRows({ market, kiBS, kiIS, finnhubData }: Props) {
         <table className="w-full text-left text-xs">
           <caption className="sr-only">{source.name} 재무 원본 값과 데이터 경로</caption>
           <thead className="sticky top-[0px] bg-neutral-100 dark:bg-neutral-800"><tr>
-            {['기준 기간·공시', '항목', '원본 경로·필드', '수신 값', '단위'].map(label => <th key={label} scope="col" className="whitespace-nowrap p-3">{label}</th>)}
+            {['기준 기간·공시', '항목', '원본 필드', '수신 값', '단위'].map(label => <th key={label} scope="col" className="whitespace-nowrap p-3">{label}</th>)}
           </tr></thead>
           <tbody>{rows.slice(currentPage * 50, (currentPage + 1) * 50).map(row => <tr key={row.path} className="border-t border-neutral-200 dark:border-neutral-700">
-            <td className="min-w-32 p-3">{row.period}</td><th scope="row" className="min-w-28 p-3 font-normal">{row.label}</th>
-            <td className="max-w-sm break-words p-3 font-mono">{row.path}</td>
+            <td className="min-w-32 p-3">{row.period}{row.receipt && <> · <a href={dartFilingUrl(row.receipt)} target="_blank" rel="noreferrer" className="underline">공시 원문 ↗</a></>}</td><th scope="row" className="min-w-28 p-3 font-normal">{row.label}</th>
+            <td className="max-w-sm break-words p-3 font-mono">{isAdmin ? row.path : row.field}</td>
             <td className="whitespace-pre p-3 font-mono">{row.value === null ? 'null' : row.value === '' ? '""' : String(row.value)}</td><td className="whitespace-nowrap p-3">{row.unit}</td>
           </tr>)}</tbody>
         </table>
@@ -89,13 +96,15 @@ function EvidenceRows({ market, kiBS, kiIS, finnhubData }: Props) {
 export function FinancialDataEvidence(props: Props) {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
-  if ((session?.user as { role?: string } | undefined)?.role !== 'admin') return null;
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
+  const hasDart = props.market === 'KR' && [...(props.kiBS.output ?? []), ...(props.kiIS.output ?? [])].some(isDart);
+  if (!isAdmin && !hasDart) return null;
   const source = props.market === 'KR' ? DATA_SOURCES.dart : DATA_SOURCES.finnhub;
   return <section className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-    <p>재무 데이터: <a href={source.url} target="_blank" rel="noreferrer" className="underline">{source.name}</a> · <Link href="/data-sources" className="underline">출처 및 이용 조건</Link></p>
+    <p>재무 데이터: <a href={source.url} target="_blank" rel="noreferrer" className="underline">{source.name}</a>{isAdmin && <> · <Link href="/data-sources" className="underline">출처 및 이용 조건</Link></>}</p>
     <details className="mt-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer font-semibold">데이터 출처·원본 값</summary>
-      {open && <EvidenceRows {...props} />}
+      {open && <EvidenceRows {...props} isAdmin={isAdmin} />}
     </details>
   </section>;
 }
