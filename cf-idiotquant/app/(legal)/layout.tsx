@@ -27,11 +27,13 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                 </article>
 
                 {/* Footer nav */}
-                <div className="mt-6 flex justify-center gap-5 text-[12px] text-neutral-400 dark:text-neutral-500">
+                <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
                     {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">데이터 출처</Link>}
                     <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">이용약관</Link>
                     <span className="text-neutral-200 dark:text-neutral-700">·</span>
                     <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">개인정보 처리방침</Link>
+                    <span className="text-neutral-200 dark:text-neutral-700">·</span>
+                    <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">환불정책</Link>
                     <span className="text-neutral-200 dark:text-neutral-700">·</span>
                     <Link href="/login" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">로그인으로</Link>
                 </div>

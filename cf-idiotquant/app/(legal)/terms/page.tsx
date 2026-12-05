@@ -6,7 +6,9 @@ export const metadata: Metadata = {
     alternates: { canonical: '/terms' },
 };
 
-const EFFECTIVE_DATE = "2026년 6월 19일";
+const EFFECTIVE_DATE = "2026년 12월 12일";
+const SELLER_NAME = "MINSIK SON";
+const CONTACT_EMAIL = "funkydj1@naver.com";
 
 export default function TermsPage() {
     return (
@@ -83,14 +85,23 @@ export default function TermsPage() {
                 ]} />
             </Section>
 
-            <Section title="제10조 (면책조항)">
+            <Section title="제10조 (유료 서비스 및 결제)">
+                <List items={[
+                    "서비스는 종목 검색·분석·발굴·비교 기능을 월간 구독 또는 연간 구독(선불)으로 제공하며, 가격은 결제 전 요금제 화면에 표시합니다.",
+                    "주문 처리와 결제는 온라인 판매 대행자인 Paddle.com이 수행합니다. Paddle.com은 모든 주문의 판매자(Merchant of Record)로서 결제, 세금, 환불과 결제 관련 문의를 처리합니다.",
+                    "구독은 해지하기 전까지 선택한 결제 주기마다 자동으로 갱신되며, 이용자는 언제든지 해지할 수 있습니다. 해지하면 이미 결제한 기간이 끝날 때까지 이용할 수 있습니다.",
+                    "환불은 별도의 환불정책에 따르며, 결제일로부터 14일 이내에 요청하면 전액 환불합니다.",
+                ]} />
+            </Section>
+
+            <Section title="제11조 (면책조항)">
                 <List items={[
                     "서비스는 천재지변, 외부 데이터 제공처의 장애, 통신서비스 장애 등 불가항력으로 인하여 서비스를 제공할 수 없는 경우 책임이 면제됩니다.",
                     "서비스는 별도 이용료를 받지 않는 기능의 이용과 관련하여 관련 법령에 특별한 규정이 없는 한 이용자에게 발생한 손해에 대하여 책임을 지지 않습니다.",
                 ]} />
             </Section>
 
-            <Section title="제11조 (준거법 및 관할법원)">
+            <Section title="제12조 (준거법 및 관할법원)">
                 <p>
                     본 약관은 대한민국 법령에 따라 규율되며, 서비스 이용과 관련하여 서비스와 이용자 간에
                     분쟁이 발생한 경우 관할법원은 민사소송법에 따른 법원으로 합니다.
@@ -99,6 +110,8 @@ export default function TermsPage() {
 
             <p className="mt-8 pt-6 border-t border-neutral-100 dark:border-border-subtle-dark text-xs text-neutral-400 dark:text-neutral-500">
                 부칙: 본 약관은 {EFFECTIVE_DATE}부터 시행합니다.
+                <br />
+                운영자: {SELLER_NAME} · 문의: <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-2">{CONTACT_EMAIL}</a>
             </p>
         </div>
     );
