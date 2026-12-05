@@ -1,7 +1,6 @@
 .page {
   --canvas: var(--service-canvas);
   --paper: var(--service-panel);
-  --field: var(--service-soft);
   --ink: var(--service-ink);
   --muted: var(--service-muted);
   --line: #918473;
@@ -19,17 +18,7 @@
   --line: #776653;
 }
 
-.actions {
-  background: var(--paper);
-  border-color: var(--line);
-}
-
-.field {
-  background: var(--field);
-  border: 1px solid var(--line);
-}
-
-.page .control, .page .providers button {
+.page .control {
   --button-rest-depth: 3px;
   --button-edge: var(--edge);
   --button-face: transparent;
@@ -61,15 +50,6 @@
 .page .control:disabled {
   opacity: .57;
   cursor: not-allowed;
-}
-
-.providers > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (max-width: 420px) {
-  .providers > div { grid-template-columns: 1fr; }
 }
 
 .welcome {

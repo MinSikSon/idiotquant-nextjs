@@ -10,7 +10,6 @@ export default async function HomePage() {
     return (
         <MailingOnboarding
             signedIn={Boolean(session?.user)}
-            email={session?.user?.email ?? null}
             marketIndicators={
                 <Suspense fallback={<MarketTicker pending />}>
                     <HomeMarketIndicators />

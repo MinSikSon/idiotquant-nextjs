@@ -72,7 +72,16 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     const [openingPortal, setOpeningPortal] = useState(false);
     const [loadError, setLoadError] = useState("");
     const [checkoutError, setCheckoutError] = useState("");
+    // 알림은 /mailing 에서 저장한 퀀트 레터 주소로 보낸다. 결제에서 주소를 다시 묻지 않는다.
     const [recipient, setRecipient] = useState("");
+    useEffect(() => {
+        let current = true;
+        void apiRequest("/billing/mailing").then(result => {
+            const mailing = result.success ? result.data : null;
+            if (current) setRecipient(mailing?.recipient ?? mailing?.pendingRecipient ?? mailing?.accountEmail ?? "");
+        });
+        return () => { current = false; };
+    }, []);
     const [requestingCancellation, setRequestingCancellation] = useState(false);
     const [cancellationError, setCancellationError] = useState("");
     const [reason, setReason] = useState("");
@@ -291,17 +300,12 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                         ) : paddleEnabled && billing.paddle ? (
                             <form onSubmit={openCheckout} className="mt-4">
                                 <fieldset disabled={redirecting || pending || loading} className="space-y-2">
-                                    <label className="block text-sm font-semibold">
-                                        알림 수신 이메일
-                                        <input type="email" name="recipient" value={billing.paddle.pendingRecipient ?? recipient} required maxLength={254} autoComplete="email"
-                                            readOnly={Boolean(billing.paddle.pendingRecipient)}
-                                            onChange={event => {
-                                                setCheckoutError("");
-                                                setRecipient(event.target.value);
-                                            }}
-                                            className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
-                                    </label>
-                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
+                                    <p className="text-sm">
+                                        <span className="font-semibold">알림 수신 이메일</span>{" "}
+                                        <span className="break-all text-neutral-600 dark:text-neutral-300">{billing.paddle.pendingRecipient ?? (recipient || "불러오는 중")}</span>{" "}
+                                        <Link href="/mailing" className="font-medium text-brand-ink underline underline-offset-4">바꾸기</Link>
+                                    </p>
+                                    <button type="submit" disabled={!sdkReady || !(billing.paddle.pendingRecipient ?? recipient)} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
                                         {redirecting ? "Paddle 결제창 여는 중" : billing.paddle.pendingRecipient ? "진행 중인 결제 열기" : memberSandbox ? "테스트 구독 시작하기" : "월 구독 시작하기"}
                                     </button>
                                 </fieldset>

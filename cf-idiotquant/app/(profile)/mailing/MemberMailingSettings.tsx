@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
+import { CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
@@ -11,7 +11,7 @@ import MailingChartPreview from "./onboarding/MailingChartPreview";
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string };
 
-export default function MemberMailingSettings({ confirmToken, initialPreference }: { confirmToken: string | null; initialPreference: string | null }) {
+export default function MemberMailingSettings({ confirmToken, initialPreference, plan }: { confirmToken: string | null; initialPreference: string | null; plan: "free" | "monthly" | null }) {
     const router = useRouter();
     const [settings, setSettings] = useState<Settings | null>(null);
     const [email, setEmail] = useState("");
@@ -38,7 +38,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             stopPolling.current?.();
         };
     }, []);
-    const [showExample, setShowExample] = useState(false);
 
     // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
     const scrollToNotice = useCallback((status: HTMLDivElement | null) => {
@@ -130,6 +129,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             setError("메일 수신 조건을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
             return;
         }
+        if (body.action === "subscribe" && plan === "monthly") {
+            router.push("/billing");
+            return;
+        }
         if (body.action === "subscribe") {
             setNotice(next.pendingRecipient
                 ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
@@ -153,16 +156,20 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     }
 
     const subscribedNow = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
-    const unchanged = subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
+    const unchanged = plan !== "monthly" && subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
         && preference === (settings?.preference ?? "KR,US:0000");
 
     return (
-        <main ref={attachSettings} className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
+        <main ref={attachSettings} className={`mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 ${plan ? "pb-28" : ""}`}>
             <div>
-                <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
-                <h1 className="text-2xl font-semibold tracking-tight">무료 종목 메일</h1>
+                {plan === "monthly"
+                    ? <p className="text-sm font-semibold text-brand-ink">1 / 2 단계 · 로그인 완료</p>
+                    : <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>}
+                <h1 className="text-2xl font-semibold tracking-tight">{plan ? "퀀트 레터 받을 주소" : "무료 종목 메일"}</h1>
                 <p className="mt-2 break-keep text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                    오전 9시(한국 시간)에 선택한 시장과 투자 조건에 맞는 종목(시장별 최대 5개)의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다.
+                    {plan
+                        ? "매일 오전 9시(한국 시간)에 아래와 같은 메일을 보냅니다. 계정 이메일을 미리 채웠습니다."
+                        : "오전 9시(한국 시간)에 선택한 시장과 투자 조건에 맞는 종목(시장별 최대 5개)의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다."}
                 </p>
             </div>
 
@@ -233,14 +240,14 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
                         </div>
                     )}
-                    <form onSubmit={submit} className="space-y-3">
+                    <form id="mailing-form" onSubmit={submit} className="space-y-3">
                         <label className="block text-sm font-semibold">
                             수신 이메일
                             <input name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
                                 onChange={event => setEmail(event.target.value)}
                                 className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
                         </label>
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">가입 이메일을 사용하거나 다른 주소를 입력해 인증할 수 있습니다.</p>
+                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{plan ? "처음 쓰는 주소면 인증 메일을 보냅니다." : "가입 이메일을 사용하거나 다른 주소를 입력해 인증할 수 있습니다."}</p>
                         <fieldset disabled={busy} className="space-y-1 text-sm">
                             <legend className="font-semibold">관심 시장</legend>
                             {mailingMarkets.map(({ id, label }) => (
@@ -271,10 +278,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             ))}
                         </fieldset>
                         <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={busy || !markets || unchanged}
+                            {!plan && <button type="submit" disabled={busy || !markets || unchanged}
                                 className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
                                 {subscribedNow ? "수신 설정 저장" : "무료 수신 신청"}
-                            </button>
+                            </button>}
                             {settings.accountEmail && email !== settings.accountEmail && (
                                 <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
                                     className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">가입 이메일 사용</button>
@@ -294,13 +301,21 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         onClick={() => { setError(""); retry(); }}>다시 불러오기</button>}
                 </div>
             )}
-            <details onToggle={event => setShowExample(event.currentTarget.open)} className="group border-y border-[var(--service-line)]">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink [&::-webkit-details-marker]:hidden">
-                    예시 메일 보기
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
-                </summary>
-                {showExample && <div className="pb-4"><MailingChartPreview /></div>}
-            </details>
+            <section aria-labelledby="mailing-example">
+                <h2 id="mailing-example" className="mb-2 text-lg font-semibold">이 주소로 받는 메일</h2>
+                <MailingChartPreview />
+            </section>
+            {plan && settings && (
+                <nav aria-label="단계 이동" className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-300 bg-surface-canvas px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] dark:border-border-subtle-dark dark:bg-surface-dark-canvas sm:px-8">
+                    <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
+                        <Link href="/?plans=1" className="service-button flex min-h-12 items-center justify-center px-3 font-semibold">이전</Link>
+                        <button type="submit" form="mailing-form" disabled={busy || !markets || unchanged}
+                            className="service-button min-h-12 break-keep bg-brand px-3 font-semibold text-brand-on hover:bg-brand-hover disabled:opacity-50">
+                            {plan === "monthly" ? "다음 · 월 구독 결제" : subscribedNow ? "수신 설정 저장" : "무료 수신 신청"}
+                        </button>
+                    </div>
+                </nav>
+            )}
         </main>
     );
 }
