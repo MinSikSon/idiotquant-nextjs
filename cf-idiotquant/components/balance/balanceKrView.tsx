@@ -302,10 +302,12 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     krGroupOp, kiBalance.state, reloadCapital, addToast, markUpdated,
   );
 
-  const refreshBalance = useCallback(() => {
+  const refreshBalance = useCallback(async () => {
     if (balanceKey) {
-      dispatch(reqGetInquireBalance(balanceKey));
-      dispatch(reqGetKrCapital(balanceKey));
+      await Promise.all([
+        dispatch(reqGetInquireBalance(balanceKey)),
+        dispatch(reqGetKrCapital(balanceKey)),
+      ]);
     }
   }, [balanceKey, dispatch]);
   useBalanceAutoRefresh(autoRefresh, refreshBalance);

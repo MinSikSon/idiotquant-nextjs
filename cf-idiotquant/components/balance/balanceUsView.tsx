@@ -279,10 +279,12 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     usGroupOp, kiBalance.state, reloadCapital, addToast, markUpdated,
   );
 
-  const refreshBalance = useCallback(() => {
+  const refreshBalance = useCallback(async () => {
     if (balanceKey) {
-      dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey));
-      dispatch(reqGetUsCapital(balanceKey));
+      await Promise.all([
+        dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey)),
+        dispatch(reqGetUsCapital(balanceKey)),
+      ]);
     }
   }, [balanceKey, dispatch]);
   useBalanceAutoRefresh(autoRefresh, refreshBalance);

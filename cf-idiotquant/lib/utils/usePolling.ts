@@ -16,17 +16,35 @@ function subscribeToPolling({ load, interval, event, repeat }: PollingScope) {
     if (!load) return () => {};
     let controller = new AbortController();
     let inFlight: AbortSignal | undefined;
+    const period = repeat ? interval : null;
+    let timer: number | undefined;
+    function cancelTimer() {
+        if (timer === undefined) return;
+        window.clearTimeout(timer);
+        timer = undefined;
+    }
+    function scheduleNext() {
+        if (period === null || controller.signal.aborted || document.hidden) return;
+        timer = window.setTimeout(() => {
+            timer = undefined;
+            void run(controller.signal);
+        }, period);
+    }
     async function run(signal: AbortSignal) {
         if (inFlight === signal || signal.aborted || !load) return;
+        if (period !== null) {
+            if (document.hidden) return;
+            cancelTimer();
+        }
         inFlight = signal;
         try {
             await load(signal);
         } finally {
             if (inFlight === signal) inFlight = undefined;
+            scheduleNext();
         }
     }
     function refresh() {
-        if (event === "visibilitychange" && document.hidden) return;
         if (interval === null) {
             // A new focus supersedes an outstanding focus-driven read.
             controller.abort();
@@ -34,21 +52,29 @@ function subscribeToPolling({ load, interval, event, repeat }: PollingScope) {
         }
         void run(controller.signal);
     }
+    function onVisibility() {
+        if (document.hidden) cancelTimer();
+        else refresh();
+    }
     if (event) {
         const initialSignal = controller.signal;
         queueMicrotask(() => { void run(initialSignal); });
+    } else {
+        scheduleNext();
     }
-    const target = event === "focus" ? window : document;
-    const timer = repeat && interval !== null ? window.setInterval(refresh, interval) : undefined;
-    if (repeat && event) target.addEventListener(event, refresh);
+    const refreshOnVisibility = period !== null || (repeat && event === "visibilitychange");
+    const refreshOnFocus = repeat && event === "focus";
+    if (refreshOnVisibility) document.addEventListener("visibilitychange", onVisibility);
+    if (refreshOnFocus) window.addEventListener("focus", refresh);
     return () => {
         controller.abort();
-        if (timer !== undefined) window.clearInterval(timer);
-        if (event) target.removeEventListener(event, refresh);
+        cancelTimer();
+        if (refreshOnVisibility) document.removeEventListener("visibilitychange", onVisibility);
+        if (refreshOnFocus) window.removeEventListener("focus", refresh);
     };
 }
 
-/** Refresh on the configured timer and browser event. Timer-only polling waits for the first tick. */
+/** Periodic reads run while visible. Timer-only polling waits for the first tick on mount. */
 export function usePolling(
     load: PollingScope["load"],
     interval: PollingScope["interval"],

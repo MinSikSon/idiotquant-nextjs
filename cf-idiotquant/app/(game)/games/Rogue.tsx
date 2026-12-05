@@ -568,7 +568,8 @@ function watchPeer(peer: Peer, timedOut: () => void) {
     peer.on("error", done);
     peer.on("close", done);
 }
-function watchConn(conn: DataConnection, timedOut?: () => void) {
+type RoomHandshake = { deadline?: number; timedOut: () => void };
+function watchConn(conn: DataConnection, timedOut?: () => void, handshake?: RoomHandshake) {
     let last = Date.now();
     conn.on("open", () => {
         last = Date.now();
@@ -576,16 +577,23 @@ function watchConn(conn: DataConnection, timedOut?: () => void) {
     conn.on("data", () => {
         last = Date.now();
     });
-    const t = setInterval(() => {
-        if (Date.now() - last > (conn.open ? DEAD_MS : CONNECT_MS)) {
-            clearInterval(t);
+    let timer = setTimeout(check, PING_MS);
+    function check() {
+        const now = Date.now();
+        if (handshake?.deadline !== undefined && now >= handshake.deadline) {
+            handshake.timedOut();
+            return;
+        }
+        if (now - last > (conn.open ? DEAD_MS : CONNECT_MS)) {
             timedOut?.();
             conn.close();
             return;
         }
+        // send() 중 연결이 닫히면 close에서 다음 점검을 취소한다.
+        timer = setTimeout(check, PING_MS);
         if (conn.open) conn.send({ t: "ping" } satisfies NetMsg);
-    }, PING_MS);
-    conn.on("close", () => clearInterval(t));
+    }
+    conn.on("close", () => clearTimeout(timer));
 }
 
 /** 판을 넘어 남는 기록 둘을 합칠 때 쓴다 — **칸마다 큰 쪽**을 남긴다. */
@@ -1528,16 +1536,13 @@ export default function Rogue() {
             setNetStatus("방장에게 연결 요청 중…");
             const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
             net.current = { role: "guest", peer, conn };
-            let handshakeTimer: ReturnType<typeof setTimeout> | undefined;
-            const stopHandshake = () => clearTimeout(handshakeTimer);
-            conn.on("close", stopHandshake);
-            conn.on("error", stopHandshake);
-            watchConn(conn, () => { if (net.current?.peer === peer) setNetStatus(onlineErrorMessage("webrtc", ice.relay)); });
+            const handshake: RoomHandshake = { timedOut: () => failed("room-timeout") };
+            watchConn(conn, () => { if (net.current?.peer === peer) setNetStatus(onlineErrorMessage("webrtc", ice.relay)); }, handshake);
             conn.on("error", () => failed("webrtc"));
             conn.on("open", () => {
                 if (net.current?.peer !== peer) return;
                 setNetStatus("방장 정보를 받는 중…");
-                handshakeTimer = setTimeout(() => failed("room-timeout"), CONNECT_MS);
+                handshake.deadline = Date.now() + CONNECT_MS;
                 // **이어졌다고 `linked` 가 서지는 않는다** — 판을 받아야(`init`) 같이 보는 것이다.
                 // 안 그러면 아직 자리도 없는데 키가 먹어, 방장 쪽에서 없는 영웅을 움직이게 된다.
                 // **보낼 때 다시 읽는다** — 붙은 뒤에 고르고서 끊겼으면 이 클로저의
@@ -1553,7 +1558,7 @@ export default function Rogue() {
                 if (net.current?.peer !== peer) return;
                 const m = raw as NetMsg;
                 if (m?.t === "room") {
-                    stopHandshake();
+                    handshake.deadline = undefined;
                     setNetStatus(null);
                     // **이미 고른 사람에게는 다시 안 묻는다.** 방장이 답을 늦게 보냈거나
                     // 그 사이에 골랐을 수 있다 — 고르기 창을 또 띄우면 이미 정해진 것을
@@ -1576,7 +1581,7 @@ export default function Rogue() {
                     setOriginFor({ t: "rematch", round: m.round });
                     setSheet("origins");
                 } else if (m?.t === "init") {
-                    stopHandshake();
+                    handshake.deadline = undefined;
                     const s = deserialize(m.state);
                     if (s) {
                         // 게임 오버 뒤 방장이 여는 새 판이다. 손님 쪽에 남은 배낭·겨누기
