@@ -215,3 +215,35 @@
 }
 .tabPanel { min-width: 0; }
 .tabPanel[data-state="inactive"] { display: none; }
+
+/* 저평가 기준 값을 누르면 그 값을 만든 입력값과 계산식을 보여준다. 팝오버는 페이지 밖에 그려지므로 공통 색 변수를 쓴다. */
+.evidenceTrigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted 1.5px;
+  text-underline-offset: 4px;
+}
+.evidenceTrigger:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 4px; }
+.evidence {
+  z-index: 60;
+  width: min(22rem, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--service-ink);
+  color: var(--service-canvas);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.evidenceHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.evidenceClose { display: inline-grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; border: 0; background: transparent; box-shadow: none; color: inherit; opacity: .7; }
+.evidenceRows { display: grid; gap: 2px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.evidenceRows > div { display: flex; justify-content: space-between; gap: 12px; }
+.evidenceRows dd { text-align: end; white-space: nowrap; }
+.evidenceRows > div[data-total] { margin-top: 2px; padding-top: 4px; border-top: 1px solid rgb(var(--service-canvas-rgb) / 35%); font-weight: 700; }
+.evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
+.evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
