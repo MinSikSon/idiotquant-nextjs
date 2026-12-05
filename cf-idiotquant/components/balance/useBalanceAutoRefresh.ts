@@ -1,11 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { usePolling } from "@/lib/utils/usePolling";
 
 export function useBalanceAutoRefresh(enabled: boolean, refresh: () => void) {
-    useEffect(() => {
-        if (!enabled) return;
-        const interval = setInterval(refresh, 30_000);
-        return () => clearInterval(interval);
-    }, [enabled, refresh]);
+    usePolling(enabled ? refresh : null, 30_000, null);
 }

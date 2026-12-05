@@ -3,7 +3,7 @@
 import { PageSearch } from "@/components/page-search";
 import { DetailHelp } from "@/components/balance/detailHelp";
 import { useClientQuery } from "@/lib/utils/clientQuery";
-import React, { useCallback, useEffect, useState, useMemo } from "react";
+import React, { useCallback, useState, useMemo } from "react";
 import {
     Globe,
     Wallet, Percent, Layers, Banknote, BadgeDollarSign, Landmark, Building2,
@@ -26,10 +26,10 @@ import { useToast, ToastContainer, EmptyState, EmptyRow } from "@/components/bal
 import type { StockGroup } from "@/lib/features/capital/capitalSlice";
 import { balanceHoldingQuantity, balanceTickerKey } from "@/lib/features/algorithmTrade/portfolioStocks";
 import {
-    reqGetInquirePrice,
+    reqGetInquirePrice, reqPostOrderCash,
 } from "@/lib/features/koreaInvestment/koreaInvestmentSlice";
 import {
-    reqGetQuotationsPriceDetail,
+    reqGetQuotationsPriceDetail, reqPostOrderUs,
 } from "@/lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketSlice";
 
 import nasdaq_tickers from '@/public/data/usStockSymbols/nasdaq_tickers.json';
@@ -86,7 +86,7 @@ interface InquireBalanceResultProps {
     reqGetInquireNccs?: any;
     reqGetUsCapital?: any;
     kiOrderCash?: any;
-    reqPostOrderCash?: any;
+    reqPostOrderCash: typeof reqPostOrderCash | typeof reqPostOrderUs;
     kakaoTotal?: any;
     kakaoMemberList?: any;
     capital?: any;
@@ -154,28 +154,20 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
         }
     }, [isUs]);
 
-    useEffect(() => {
-        if (props.kiOrderCash?.state === "fulfilled") {
-            const serverMsg = props.kiOrderCash?.data?.msg1 || props.kiOrderCash?.data?.rt_msg || "주문 요청이 완료되었습니다.";
-            setIsOrderModalOpen(false);
-            if (props.onOrderResult) {
-                props.onOrderResult("success", `[주문 완료] ${serverMsg}`);
-            } else {
-                addToast("success", `[주문 완료] ${serverMsg}`);
-                dispatch(props.reqGetInquireBalance(props.balanceKey));
-                if (props.reqGetInquireCcnl) dispatch(props.reqGetInquireCcnl(props.balanceKey));
-                if (props.reqGetInquireNccs) dispatch(props.reqGetInquireNccs(props.balanceKey));
-                if (props.reqGetUsCapital) dispatch(props.reqGetUsCapital(props.balanceKey));
-            }
-        } else if (props.kiOrderCash?.state === "rejected") {
-            const errorMsg = props.kiOrderCash?.error || props.kiOrderCash?.data?.msg1 || "알 수 없는 오류가 발생했습니다.";
-            if (props.onOrderResult) {
-                props.onOrderResult("error", `[주문 실패] ${errorMsg}`);
-            } else {
-                addToast("error", `[주문 실패] ${errorMsg}`);
-            }
+    const handleOrderResult = (status: "success" | "error", message: string) => {
+        if (status === "success") setIsOrderModalOpen(false);
+        if (props.onOrderResult) {
+            props.onOrderResult(status, message);
+            return;
         }
-    }, [props.kiOrderCash?.state]);
+        addToast(status, message);
+        if (status === "success") {
+            dispatch(props.reqGetInquireBalance(props.balanceKey));
+            if (props.reqGetInquireCcnl) dispatch(props.reqGetInquireCcnl(props.balanceKey));
+            if (props.reqGetInquireNccs) dispatch(props.reqGetInquireNccs(props.balanceKey));
+            if (props.reqGetUsCapital) dispatch(props.reqGetUsCapital(props.balanceKey));
+        }
+    };
 
     const handleOpenOrderModal = (stock: any, mode: "buy" | "sell" = "buy", qty?: string) => {
         setSelectedStock(stock);
@@ -297,6 +289,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                     initialMode={orderInitialMode}
                     initialQty={orderInitialQty}
                     onClose={() => setIsOrderModalOpen(false)}
+                    onResult={handleOrderResult}
                 />
             )}
         </div>
@@ -605,14 +598,15 @@ interface OrderModalProps {
     stock: any;
     balanceKey: string;
     kiOrderCash: any;
-    reqPostOrderCash: any;
+    reqPostOrderCash: typeof reqPostOrderCash | typeof reqPostOrderUs;
     exRate: number;
     initialMode?: "buy" | "sell";
     initialQty?: string;
     onClose: () => void;
+    onResult: NonNullable<InquireBalanceResultProps["onOrderResult"]>;
 }
 
-function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, exRate, initialMode = "buy", initialQty = "1", onClose }: OrderModalProps) {
+function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, exRate, initialMode = "buy", initialQty = "1", onClose, onResult }: OrderModalProps) {
     const dispatch = useAppDispatch();
 
     const pdno = stock.pdno || stock.ovrs_pdno;
@@ -653,12 +647,9 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
     const isFetchingPrice = needsPrice && !quote;
     const price = priceDraft ?? quote?.data ?? (startingQuote.price > 0 ? String(startingQuote.price) : "");
 
-    const handleSubmitOrder = () => {
-        if (!reqPostOrderCash) {
-            console.error("reqPostOrderCash prop이 설정되지 않았습니다.");
-            return;
-        }
-
+    const isPending = kiOrderCash?.state === "pending";
+    const handleSubmitOrder = async () => {
+        if (isPending) return;
         let hasError = false;
         if (!price || Number(price) <= 0) {
             setPriceError("0보다 큰 가격을 입력해 주세요.");
@@ -674,17 +665,33 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
         }
         if (hasError) return;
 
-        dispatch(reqPostOrderCash({
+        const pathname = window.location.pathname;
+        const action = await dispatch(reqPostOrderCash({
             kakaoId: balanceKey,
             PDNO: pdno,
-            buyOrSell: buyOrSell,
+            buyOrSell,
             excg_cd: excgCd,
             price: String(price),
-            qty: String(qty)
+            qty: String(qty),
         }));
+        // A completed order may refresh the account that submitted it while its view is still selected.
+        const activeAccount = new URLSearchParams(window.location.search).get("key");
+        if (window.location.pathname !== pathname || (activeAccount && activeAccount !== balanceKey)) return;
+        if (action.meta.requestStatus === "fulfilled") {
+            const response = action.payload;
+            const data = response?.data ?? response;
+            if (reqPostOrderCash === reqPostOrderUs && response?.rt_cd !== "0") {
+                onResult("error", `[주문 실패] ${data?.rt_msg || data?.msg1 || "한투 서버 주문 거부"}`);
+                return;
+            }
+            onResult("success", `[주문 완료] ${data?.msg1 || data?.rt_msg || "주문 요청이 완료되었습니다."}`);
+        } else {
+            const response = action.payload;
+            const message = typeof response === "string" ? response
+                : response?.rt_msg || response?.msg1 || ("error" in action ? action.error.message : undefined);
+            onResult("error", `[주문 실패] ${message || "알 수 없는 오류가 발생했습니다."}`);
+        }
     };
-
-    const isPending = kiOrderCash?.state === "pending";
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">

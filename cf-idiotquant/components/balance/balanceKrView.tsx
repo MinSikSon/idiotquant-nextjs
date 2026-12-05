@@ -1,11 +1,11 @@
 "use client";
 
+import { metricNumber, useBalanceCapitalResults, useBalanceLikeMetrics, useBalanceResources } from "./useBalanceResources";
 import { useBalanceAutoRefresh } from "./useBalanceAutoRefresh";
 import { postRebalancingPreview, requestRebalancingAction } from "@/lib/features/capital/capitalAPI";
 import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capital/rebalancing";
 import type { BalanceTabs } from "./balanceTabs";
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useCallback, useMemo } from "react";
 import {
   LayoutDashboard, ChevronRight, MapPin,
   Wallet, Coins, Percent,
@@ -27,13 +27,12 @@ import {
   KoreaInvestmentInquireNccs, reqGetInquireCcnl, reqGetInquireNccs
 } from "@/lib/features/koreaInvestment/koreaInvestmentSlice";
 import {
-  reqGetCapitalToken,
   reqFetchTradingStatus,
   reqSetTradingActive,
   selectTradingStatus,
 } from "@/lib/features/algorithmTrade/algorithmTradeSlice";
 import {
-  reqGetKakaoMemberList, selectKakaoMemberList,
+  selectKakaoMemberList,
   selectKakaoTotal, KakaoTotal
 } from "@/lib/features/kakao/kakaoSlice";
 import {
@@ -53,7 +52,7 @@ import {
   reqGetKrCapitalBudget, reqPostKrCapitalBudget, selectKrBudget,
   reqGetKrTradingActivity, selectKrActivity,
 } from "@/lib/features/capital/capitalSlice";
-import { reqGetMyLikes, selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
+import { selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
 import { getInquirePrice } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 
 import InquireBalanceResult from "@/components/inquireBalanceResult";
@@ -195,7 +194,6 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
-  const router = useRouter();
 
   const kiBalance = useAppSelector(getKoreaInvestmentBalance) as unknown as KoreaInvestmentBalance;
   const krCapital = useAppSelector(selectKrCapital) as KrUsCapitalType;
@@ -221,54 +219,35 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
 
   const tradingStatus = useAppSelector(selectTradingStatus);
 
-  const [balanceKey, setBalanceKey] = useBalanceAccount(session?.user?.id);
+  const [balanceKey, setBalanceKey, syncDefaultKey] = useBalanceAccount(session?.user?.id);
   const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
   const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const fetchedKeyRef = useRef<string | null>(null); // 같은 계좌 키로 이미 로드했는지 — 초기 진입 시 중복 refresh 방지
-  const accountFetchedRef = useRef<string | null>(null); // 계정 단위 조회를 유저당 1회로 — session 객체가 재생성돼도 다시 부르지 않음
   const { toasts, addToast, removeToast } = useToast();
 
   // 좋아요 종목 중 stock_data_daily JOIN 이 비어(per/pbr 등 없음) 오는 경우
   // KIS 국내 inquire-price 로 per/pbr/eps/bps 를 보강한다. (US 의 price-detail 보강과 동일 패턴)
-  const [krLikeMetrics, setKrLikeMetrics] = useState<Record<string, { per?: number; pbr?: number; eps?: number; bps?: number }>>({});
-  const krMetricsFetchedRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    const isCode = (t: string) => /^\d{6}$/.test(t); // inquire-price 는 6자리 종목코드만 가능
-    const need = new Set<string>();
-    (krLikedList ?? []).forEach((l: any) => {
-      if (l?.ticker && isCode(String(l.ticker)) && (l.per == null || l.pbr == null)) need.add(String(l.ticker));
-    });
-    (krCapital?.stock_list ?? []).forEach((s: any) => {
-      if (s?.group_id === "__likes__" && s?.symbol && isCode(String(s.symbol))) {
-        const c = s.condition ?? {};
-        if (c.per == null || c.pbr == null) need.add(String(s.symbol));
+  const likedTickers = useMemo(() => {
+    const tickers = new Set<string>();
+    const isCode = (ticker: string) => /^\d{6}$/.test(ticker);
+    for (const item of krLikedList) {
+      if (item?.ticker && isCode(String(item.ticker)) && (item.per == null || item.pbr == null)) tickers.add(String(item.ticker));
+    }
+    for (const stock of krCapital?.stock_list ?? []) {
+      const condition = stock?.condition;
+      if (stock?.group_id === "__likes__" && stock.symbol && isCode(String(stock.symbol)) && (condition?.per == null || condition?.pbr == null)) {
+        tickers.add(String(stock.symbol));
       }
-    });
-    const todo = [...need].filter(t => !krMetricsFetchedRef.current.has(t));
-    if (todo.length === 0) return;
-    let cancelled = false;
-    const num = (v: any) => { const n = Number(v); return (v != null && v !== "" && Number.isFinite(n)) ? n : undefined; };
-    (async () => {
-      const limit = 3;
-      for (let i = 0; i < todo.length; i += limit) {
-        const batch = todo.slice(i, i + limit);
-        const results = await Promise.all(batch.map(async (t) => {
-          krMetricsFetchedRef.current.add(t);
-          try {
-            const res = await getInquirePrice(t, balanceKey);
-            const o = res?.output ?? {};
-            return [t, { per: num(o.per), pbr: num(o.pbr), eps: num(o.eps), bps: num(o.bps) }] as const;
-          } catch { return [t, {}] as const; }
-        }));
-        if (cancelled) return;
-        setKrLikeMetrics(prev => { const next = { ...prev }; for (const [t, m] of results) next[t] = m; return next; });
-      }
-    })();
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [krLikedList, krCapital, balanceKey]);
+    }
+    return tickers;
+  }, [krLikedList, krCapital]);
+  const readLikeMetrics = useCallback(async (ticker: string) => {
+    const response = await getInquirePrice(ticker, balanceKey);
+    const output = response?.output ?? {};
+    return { per: metricNumber(output.per), pbr: metricNumber(output.pbr), eps: metricNumber(output.eps), bps: metricNumber(output.bps) };
+  }, [balanceKey]);
+  const krLikeMetrics = useBalanceLikeMetrics(likedTickers, readLikeMetrics);
 
   const fetchOrderHistory = useCallback((key: string) => {
     if (!key || key === "undefined") return;
@@ -305,49 +284,23 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     }
   }, [tradingStatus, dispatch, addToast, balanceKey]);
 
-  useEffect(() => {
-    if (status === "loading") return;
-    if (!session || (session.user as any)?.role !== "admin") {
-      router.replace("/");
-      return;
-    }
-    // 같은 유저로 이미 불렀으면 재조회하지 않음 (session 객체 재생성으로 인한 중복 호출 방지)
-    const userId = String(session.user?.id ?? "");
-    if (accountFetchedRef.current !== userId) {
-      accountFetchedRef.current = userId;
-      dispatch(reqGetCapitalToken());
-      dispatch(reqGetKakaoMemberList());
-      dispatch(reqGetMyLikes());
-    }
-    if (!balanceKey || balanceKey === "undefined") return;
-    // 같은 키로 이미 조회했으면 재조회하지 않음 (URL 동기화/재렌더로 인한 불필요한 반복 refresh 방지)
-    if (fetchedKeyRef.current === balanceKey) return;
-    fetchedKeyRef.current = balanceKey;
-    dispatch(reqGetKrQuantRule(balanceKey));
-    dispatch(reqGetKrCapitalBudget(balanceKey));
-    dispatch(reqGetInquireBalance(balanceKey));
-    fetchOrderHistory(balanceKey);
-    dispatch(reqGetKrCapital(balanceKey));
-    dispatch(reqGetKrTradingActivity(balanceKey));
-    dispatch(reqFetchTradingStatus({ country: "KR", key: balanceKey }));
-  }, [session, status, dispatch, router, balanceKey, fetchOrderHistory]);
+  const loadAccount = useCallback((key: string) => {
+    dispatch(reqGetKrQuantRule(key));
+    dispatch(reqGetKrCapitalBudget(key));
+    dispatch(reqGetInquireBalance(key));
+    fetchOrderHistory(key);
+    dispatch(reqGetKrCapital(key));
+    dispatch(reqGetKrTradingActivity(key));
+    dispatch(reqFetchTradingStatus({ country: "KR", key: key }));
+  }, [dispatch, fetchOrderHistory]);
+  useBalanceResources("KR", session, status, balanceKey, loadAccount, syncDefaultKey);
 
-  const lastCapitalResults = useRef<{ token: string; group?: string; balanceState: typeof kiBalance.state }>();
-  useEffect(() => {
-    const states = [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state];
-    const token = states.join("|");
-    const group = krGroupOp?.state;
-    const previous = lastCapitalResults.current;
-    lastCapitalResults.current = { token, group, balanceState: kiBalance.state };
-    if (kiBalance.state === "fulfilled" && previous?.balanceState !== kiBalance.state) setLastUpdated(new Date());
-    const tokenUpdated = previous?.token !== token && states.some(state => state === "fulfilled");
-    const groupUpdated = previous?.group !== group && group === "fulfilled";
-    if (tokenUpdated || groupUpdated) dispatch(reqGetKrCapital(balanceKey));
-    if (tokenUpdated) addToast("success", "토큰 잔액이 업데이트되었습니다.");
-    if (previous?.group !== group && group === "rejected") {
-      addToast("error", krGroupOp.error || "종목 작업에 실패했습니다.");
-    }
-  }, [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state, krGroupOp, balanceKey, dispatch, addToast, kiBalance.state]);
+  const reloadCapital = useCallback(() => { dispatch(reqGetKrCapital(balanceKey)); }, [balanceKey, dispatch]);
+  const markUpdated = useCallback(() => setLastUpdated(new Date()), []);
+  useBalanceCapitalResults(
+    [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state],
+    krGroupOp, kiBalance.state, reloadCapital, addToast, markUpdated,
+  );
 
   const refreshBalance = useCallback(() => {
     if (balanceKey) {

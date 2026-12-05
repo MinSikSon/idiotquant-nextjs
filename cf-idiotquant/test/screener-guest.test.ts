@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import { scanRequestKey } from '../lib/utils/scanRequest.ts';
 import * as filters from '@/app/(screener)/screener/filters';
 import * as strategies from '@/lib/constants/strategies';
 import * as worldcup from '@/app/(screener)/screener/worldcup';
@@ -17,6 +18,8 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   const pushes: string[] = [];
   const requests: any[] = [];
   const effects: (() => unknown)[] = [];
+  const hookValues = new Map<number, { value: any; deps: any[] }>();
+  const dispatch = (request: unknown) => Promise.resolve(requests.push(request));
   const items = Array.from({ length: 45 }, (_, index) => ({
     ticker: String(index).padStart(6, '0'), name: `종목 ${index}`,
     ncav_ratio: 45 - index, pbr: index < 20 ? 2 : 0.5, per: 10,
@@ -24,10 +27,22 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   }));
   const element = (type: any, props: any) => ({ type, props });
   const stub = new Proxy({}, { get: (_, name) => name === '__esModule' ? true : String(name) });
+  function memo(fn: () => unknown, deps: unknown[]) {
+    const index = cursor++;
+    const entry = hookValues.get(index);
+    if (entry && deps.length === entry.deps.length && deps.every((dep, i) => dep === entry.deps[i])) return entry.value;
+    const value = fn();
+    hookValues.set(index, { value, deps });
+    return value;
+  }
   const modules: Record<string, any> = {
     react: {
       memo: (component: any) => component, Suspense: 'Suspense',
-      useMemo: (fn: () => unknown) => fn(), useCallback: (fn: unknown) => fn,
+      useMemo: memo, useCallback: (fn: unknown, deps: unknown[]) => memo(() => fn, deps),
+      useSyncExternalStore: (subscribe: (listener: () => void) => () => void, snapshot: () => unknown) => {
+        memo(() => { effects.push(() => subscribe(() => {})); }, [subscribe]);
+        return snapshot();
+      },
       useEffect: (fn: () => unknown) => effects.push(fn),
       useRef: (initial: unknown) => ({ current: initial }),
       useState: (initial: any) => {
@@ -50,14 +65,14 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     '@/lib/investmentFlow': investmentFlow,
     '@/lib/viewAsUser': { useViewAsUser: () => false },
     '@/lib/hooks': {
-      useAppDispatch: () => (request: unknown) => requests.push(request),
+      useAppDispatch: () => dispatch,
       useAppSelector: (selector: string) => ({
         selectNcavDailyList: { list: items, state: 'fulfilled', country: 'KR', scanDate: '20261118' },
         selectLikedTickers: [], selectLikedList: [], selectLikesState: 'fulfilled',
       } as Record<string, unknown>)[selector],
     },
     '@/lib/features/algorithmTrade/algorithmTradeSlice': { selectNcavDailyList: 'selectNcavDailyList', reqGetNcavDailyList: (args: unknown) => ({ scan: args }) },
-    '@/lib/utils/clientQuery': { useClientQuery: () => ({ result: undefined }) },
+    '@/lib/utils/scanRequest': { scanRequestKey },
     '@/lib/features/stockLikes/useLoadWatchlist': { useLoadWatchlist: () => {} },
     '@/lib/utils': { cn: (...args: unknown[]) => args.filter(Boolean).join(' ') },
     '@/lib/utils/scanFinancials': { scanTradingAmount: () => 0 },
@@ -68,6 +83,11 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
     './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },
   };
+  const queryExports = {};
+  runInNewContext(ts.transpileModule(readFileSync(new URL('../lib/utils/clientQuery.ts', import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, { exports: queryExports, AbortController, queueMicrotask, require: () => modules.react });
+  modules['@/lib/utils/clientQuery'] = queryExports;
   const source = readFileSync(new URL('../app/(screener)/screener/ScreenerScreen.tsx', import.meta.url), 'utf8');
   const script = ts.transpileModule(`${source}\nexport { ScreenerContent };`, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -100,9 +120,10 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   return { render, pushes, requests, effects, nodes: () => nodes, find: (type: string) => nodes.find(node => node.type === type) };
 }
 
-test('비로그인도 전체 종목을 필터·정렬한 상위 10개를 보고 현재 조건을 공유한다', () => {
+test('비로그인도 전체 종목을 필터·정렬한 상위 10개를 보고 현재 조건을 공유한다', async () => {
   const page = screen('maxpbr=1&sort=ncav_ratio&order=asc');
   page.effects.forEach(effect => effect());
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(page.requests.length, 1);
   assert.equal(page.requests[0].scan.limit, undefined);
   const rows = page.nodes().filter(node => node.type === 'StockValuationRow');

@@ -1,8 +1,9 @@
 "use client";
 
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { PageSearch } from "@/components/page-search";
 import { useSession } from "next-auth/react";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   Plus, Trash2, RefreshCw, AlertCircle, BookOpen,
   ChevronLeft, ChevronRight, Edit3, Check, X, Filter,
@@ -24,7 +25,7 @@ const SOURCE_OPTIONS = [
   { value: "all", label: "전체" },
   { value: "hardcoded", label: "기본 목록" },
   { value: "overrides", label: "오버라이드만" },
-];
+] as const;
 
 const PAGE_LIMIT = 50;
 
@@ -32,15 +33,12 @@ export default function TickerMapPage() {
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as any)?.role === "admin";
 
-  const [rows, setRows] = useState<TickerRow[]>([]);
-  const [meta, setMeta] = useState<TickerMapMeta>({ total: 0, page: 1, limit: PAGE_LIMIT, pages: 1 });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const [country, setCountry] = useState("KR");
   const [source, setSource] = useState<"all" | "hardcoded" | "overrides">("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
+  const [refresh, setRefresh] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [addTicker, setAddTicker] = useState("");
@@ -84,75 +82,72 @@ export default function TickerMapPage() {
     }
   }, []);
 
-  const load = useCallback(async (p = 1, search = q) => {
-    setLoading(true);
-    setError(null);
-    try {
-      if (country === "US") {
-        // Client-side: merge JSON base list + D1 overrides
-        const [baseMap, overridesRes] = await Promise.all([
-          getUsBase(),
-          fetchTickerMap({ country: "US", source: "overrides", limit: 500, page: 1 }),
-        ]);
-        const overrideMap = new Map(overridesRes.data.map((o: TickerRow) => [o.ticker, o]));
+  const load = useCallback(async () => {
+    if (country === "US") {
+      // Client-side: merge JSON base list + D1 overrides
+      const [baseMap, overridesRes] = await Promise.all([
+        getUsBase(),
+        fetchTickerMap({ country: "US", source: "overrides", limit: 500, page: 1 }),
+      ]);
+      const overrideMap = new Map(overridesRes.data.map((o: TickerRow) => [o.ticker, o]));
 
-        let items: TickerRow[] = [];
+      let items: TickerRow[] = [];
 
-        if (source === "all" || source === "hardcoded") {
-          for (const [ticker, name] of baseMap) {
-            const override = overrideMap.get(ticker);
-            items.push({
-              ticker,
-              name: override ? override.name : name,
-              country: "US",
-              source: "hardcoded",
-              has_override: !!override,
-            });
-          }
+      if (source === "all" || source === "hardcoded") {
+        for (const [ticker, name] of baseMap) {
+          const override = overrideMap.get(ticker);
+          items.push({
+            ticker,
+            name: override ? override.name : name,
+            country: "US",
+            source: "hardcoded",
+            has_override: !!override,
+          });
         }
-
-        if (source === "all" || source === "overrides") {
-          for (const override of overridesRes.data) {
-            if (!baseMap.has(override.ticker)) {
-              items.push(override);
-            }
-          }
-        }
-
-        const lq = search.trim().toLowerCase();
-        if (lq) {
-          items = items.filter(
-            item => item.ticker.toLowerCase().includes(lq) || item.name.toLowerCase().includes(lq)
-          );
-        }
-
-        const total = items.length;
-        const offset = (p - 1) * PAGE_LIMIT;
-        setRows(items.slice(offset, offset + PAGE_LIMIT));
-        setMeta({ total, page: p, limit: PAGE_LIMIT, pages: Math.ceil(total / PAGE_LIMIT) || 1 });
-        setPage(p);
-      } else {
-        // Server-side pagination for KR and all
-        const result = await fetchTickerMap({ country, q: search || undefined, page: p, limit: PAGE_LIMIT, source });
-        setRows(result.data);
-        setMeta(result.meta);
-        setPage(p);
       }
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
+
+      if (source === "all" || source === "overrides") {
+        for (const override of overridesRes.data) {
+          if (!baseMap.has(override.ticker)) {
+            items.push(override);
+          }
+        }
+      }
+
+      const lq = q.trim().toLowerCase();
+      if (lq) {
+        items = items.filter(
+          item => item.ticker.toLowerCase().includes(lq) || item.name.toLowerCase().includes(lq)
+        );
+      }
+
+      const total = items.length;
+      const offset = (page - 1) * PAGE_LIMIT;
+      return {
+        data: items.slice(offset, offset + PAGE_LIMIT),
+        meta: { total, page, limit: PAGE_LIMIT, pages: Math.ceil(total / PAGE_LIMIT) || 1 },
+      };
     }
-  }, [country, q, source, getUsBase]);
+    return fetchTickerMap({ country, q: q || undefined, page, limit: PAGE_LIMIT, source });
+  }, [country, q, source, page, getUsBase]);
 
-  useEffect(() => {
-    if (status === "loading") return;
-    load(1);
-  }, [country, source, status]);
+  const enabled = status !== "loading" && isAdmin;
+  const { result } = useClientQuery(enabled ? load : null, refresh);
+  const [lastResult, setLastResult] = useState<{ data: TickerRow[]; meta: TickerMapMeta }>();
+  if (result?.data && lastResult !== result.data) setLastResult(result.data);
+  const rows = lastResult?.data ?? [];
+  const meta = lastResult?.meta ?? { total: 0, page: 1, limit: PAGE_LIMIT, pages: 1 };
+  const loading = enabled && !result;
+  const error = actionError ?? (result?.error ? (result.error instanceof Error ? result.error.message : "티커 목록을 조회하지 못했습니다.") : null);
 
-  const handleSearch = (val: string) => {
-    setQ(val);
-    void load(1, val);
+  const reload = () => {
+    setActionError(null);
+    setRefresh(value => value + 1);
+  };
+  const handleSearch = (value: string) => {
+    setQ(value);
+    setPage(1);
+    reload();
   };
 
   const handleAdd = async () => {
@@ -167,7 +162,7 @@ export default function TickerMapPage() {
       setAddTicker("");
       setAddName("");
       setShowAddForm(false);
-      load(page);
+      reload();
     } catch (e: any) {
       setAddError(e.message);
     } finally {
@@ -182,9 +177,9 @@ export default function TickerMapPage() {
       const row = rows.find(r => r.ticker === ticker);
       await upsertTickerMap(ticker, editName.trim(), row?.country ?? "KR");
       setEditingTicker(null);
-      load(page);
+      reload();
     } catch (e: any) {
-      setError(e.message);
+      setActionError(e.message);
     } finally {
       setEditLoading(false);
     }
@@ -194,11 +189,16 @@ export default function TickerMapPage() {
     try {
       await deleteTickerMap(ticker);
       setDeletingTicker(null);
-      load(page);
+      reload();
     } catch (e: any) {
-      setError(e.message);
+      setActionError(e.message);
     }
   };
+
+  function changePage(value: number) {
+    setActionError(null);
+    setPage(value);
+  }
 
   if (status === "loading") {
     return <div className="flex items-center justify-center min-h-[60vh] text-sm text-neutral-600 dark:text-neutral-300">권한 확인 중…</div>;
@@ -278,8 +278,9 @@ export default function TickerMapPage() {
                   if (opt.value !== country && (opt.value === "KR" || opt.value === "US")) {
                     setAddCountry(opt.value);
                   }
+                  if (country === opt.value) return;
                   setCountry(opt.value);
-                  setPage(1);
+                  changePage(1);
                 }}
                 className={cn(
                   "min-h-[44px] min-w-[44px] flex-1 px-3 py-1.5 text-xs font-black transition-colors",
@@ -296,7 +297,7 @@ export default function TickerMapPage() {
             {SOURCE_OPTIONS.map(opt => (
               <button
                 key={opt.value}
-                onClick={() => { setSource(opt.value as any); setPage(1); }}
+                onClick={() => { if (source !== opt.value) { setSource(opt.value); changePage(1); } }}
                 className={cn(
                   "min-h-[44px] min-w-[44px] flex-1 px-2.5 py-1 rounded-[var(--radius-control)] text-sm font-semibold transition-colors",
                   source === opt.value
@@ -308,10 +309,10 @@ export default function TickerMapPage() {
           </div>
 
           <PageSearch purpose="ticker-map" label="티커 매핑 검색" market={country === "KR" || country === "US" ? country : undefined} onSelect={handleSearch} />
-          {q && <button type="button" onClick={() => { setQ(""); void load(1, ""); }} className="min-h-11 px-2 text-xs text-neutral-500">검색 해제: {q}</button>}
+          {q && <button type="button" onClick={() => handleSearch("")} className="min-h-11 px-2 text-xs text-neutral-500">검색 해제: {q}</button>}
 
           <button
-            onClick={() => load(page)}
+            onClick={reload}
             disabled={loading}
             aria-label="티커 목록 새로고침"
             className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
@@ -453,7 +454,7 @@ export default function TickerMapPage() {
               </span>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => load(meta.page - 1)}
+                  onClick={() => changePage(meta.page - 1)}
                   disabled={meta.page <= 1 || loading}
                   aria-label="이전 페이지"
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 disabled:opacity-40 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
@@ -464,7 +465,7 @@ export default function TickerMapPage() {
                   {meta.page} / {meta.pages}
                 </span>
                 <button
-                  onClick={() => load(meta.page + 1)}
+                  onClick={() => changePage(meta.page + 1)}
                   disabled={meta.page >= meta.pages || loading}
                   aria-label="다음 페이지"
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 disabled:opacity-40 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"

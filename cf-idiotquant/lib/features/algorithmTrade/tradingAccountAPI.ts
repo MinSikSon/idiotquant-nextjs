@@ -31,8 +31,8 @@ export interface TradingAccountPayload {
   is_active?: boolean;
 }
 
-export async function fetchTradingAccount(country: "KR" | "US", key: string): Promise<TradingAccountInfo | null> {
-  const json = await apiRequest(`/trading/account?country=${country}&kakao-id=${encodeURIComponent(key)}`);
+export async function fetchTradingAccount(country: "KR" | "US", key: string, signal?: AbortSignal): Promise<TradingAccountInfo | null> {
+  const json = await apiRequest(`/trading/account?country=${country}&kakao-id=${encodeURIComponent(key)}`, { signal });
   if (!json.success) return null;
   return json.data as TradingAccountInfo;
 }

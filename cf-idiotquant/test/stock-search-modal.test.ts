@@ -5,6 +5,10 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 
+const pollingSource = ts.transpileModule(readFileSync(new URL('../lib/utils/usePolling.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+
 // 공통 Provider를 실행하고 React 렌더링·라우터 경계만 대체한다.
 function harness(initialUser: string | null = 'paid', granted = true, initialPath = '/compare', role: 'user' | 'admin' = 'user') {
   const slots: any[] = [];
@@ -40,7 +44,13 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
       if (!(index in slots)) slots[index] = { current: initial };
       return slots[index];
     },
-    useCallback: (callback: unknown) => callback,
+    useCallback(callback: unknown, deps: unknown[]) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (previous && deps.every((dep, i) => dep === previous.deps[i])) return previous.callback;
+      slots[index] = { deps, callback };
+      return callback;
+    },
     useMemo: (callback: () => unknown) => callback(),
   };
   const source = readFileSync(new URL('../components/stock-search-provider.tsx', import.meta.url), 'utf8');
@@ -49,9 +59,12 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
   }).outputText;
   const output = { exports: {} as any };
   class HTMLElement {}
+  const window = { addEventListener() {}, removeEventListener() {} };
+  const polling = {};
+  runInNewContext(pollingSource, { exports: polling, window, AbortController, require: () => react });
   runInNewContext(script, {
     module: output, exports: output.exports, HTMLElement, document: { activeElement: new HTMLElement() },
-    window: { addEventListener() {}, removeEventListener() {} }, AbortController,
+    window, AbortController,
     fetch: () => {
       reads++;
       return new Promise(resolve => accessReplies.push(() => resolve({
@@ -59,6 +72,7 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
       })));
     },
     require(name: string) {
+      if (name === '@/lib/utils/usePolling') return polling;
       if (name === 'next-intl') return koreanIntl;
       if (name === 'next-auth/react') return { useSession: () => ({ status: userId ? 'authenticated' : 'unauthenticated', data: userId ? { user: { id: userId, role } } : null }) };
       if (name === 'next/link') return 'Link';

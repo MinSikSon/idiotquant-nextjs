@@ -1,6 +1,7 @@
 "use client";
 
 import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { scanRequestKey } from "@/lib/utils/scanRequest";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
 import * as Popover from "@radix-ui/react-popover";
@@ -638,12 +639,9 @@ function ScreenerContent() {
     }
 
     // 로그인 여부와 관계없이 전체 종목에 필터·정렬을 적용한다.
-    useEffect(() => {
-        if (sessionStatus === "loading") return;
-        dispatch(reqGetNcavDailyList(
-            { date: requestedDate, weeklyPeriod, country }
-        ));
-    }, [dispatch, sessionStatus, country, requestedDate, weeklyPeriod]);
+    const scanRequest = useMemo(() => ({ date: requestedDate, weeklyPeriod, country }), [requestedDate, weeklyPeriod, country]);
+    const loadScan = useCallback(() => dispatch(reqGetNcavDailyList(scanRequest)), [dispatch, scanRequest]);
+    const { result: scan } = useClientQuery(sessionStatus === "loading" ? null : loadScan, sessionStatus);
 
     useLoadWatchlist(isLoggedIn);
 
@@ -931,7 +929,9 @@ function ScreenerContent() {
     const highlightMap: HighlightMap | null =
         activeStrategyIds.size === 1 ? (STRATEGY_HIGHLIGHT[Array.from(activeStrategyIds)[0]] ?? null) : null;
 
-    const scanLoading = ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
+    const waitingForScope = sessionStatus !== 'loading' && !scan && ncavDailyList.requestKey != null
+        && ncavDailyList.requestKey !== scanRequestKey(scanRequest);
+    const scanLoading = waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
     const isLoading = scanLoading;
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = ncavDailyList.state === 'rejected';

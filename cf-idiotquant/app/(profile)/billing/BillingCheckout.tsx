@@ -77,6 +77,23 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     const [cancellationError, setCancellationError] = useState("");
     const [reason, setReason] = useState("");
 
+    const paddleConfig = useRef<BillingData["paddle"]>();
+    const initializePaddle = useCallback(() => {
+        if (!paddleEnabled) return;
+        const sdk = paddleSdk();
+        const config = paddleConfig.current;
+        if (!sdk || !config?.clientToken) return;
+        if (!sdk.Initialized) {
+            if (config.sandbox) sdk.Environment.set("sandbox");
+            sdk.Initialize({
+                token: config.clientToken,
+                checkout: { settings: { displayMode: "overlay", locale: "ko", showAddDiscounts: false } },
+                eventCallback: event => window.dispatchEvent(new CustomEvent("paddle-checkout", { detail: event.name })),
+            });
+        }
+        setSdkReady(true);
+    }, [paddleEnabled]);
+
     useEffect(() => {
         let current = true;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -92,6 +109,8 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 }
                 setLoadError("");
                 setBilling(result.data);
+                paddleConfig.current = result.data.paddle;
+                initializePaddle();
                 if (result.data.returnStatus === "pending" && remaining > 0) {
                     timer = setTimeout(() => void load(remaining - 1), 3000);
                 }
@@ -103,23 +122,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         }
         void load(10);
         return () => { current = false; clearTimeout(timer); };
-    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, refresh, returnedSessionId]);
-
-    const token = billing?.paddle?.clientToken;
-    const sandbox = billing?.paddle?.sandbox;
-
-    useEffect(() => {
-        if (!sdkReady || !token) return;
-        const sdk = paddleSdk();
-        if (sdk && !sdk.Initialized) {
-            if (sandbox) sdk.Environment.set("sandbox");
-            sdk.Initialize({
-                token,
-                checkout: { settings: { displayMode: "overlay", locale: "ko", showAddDiscounts: false } },
-                eventCallback: event => window.dispatchEvent(new CustomEvent("paddle-checkout", { detail: event.name })),
-            });
-        }
-    }, [sdkReady, token, sandbox]);
+    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, initializePaddle, refresh, returnedSessionId]);
 
     const bindPaddleEvents = useCallback((checkout: HTMLElement | null) => {
         if (!checkout) return;
@@ -231,7 +234,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         <main ref={bindPaddleEvents} className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
             {paddleEnabled && <Script
                 src="https://cdn.paddle.com/paddle/v2/paddle.js"
-                onReady={() => setSdkReady(true)}
+                onReady={initializePaddle}
                 onError={() => setCheckoutError("Paddle을 불러오지 못했습니다. 페이지를 새로고침해 주세요.")}
             />}
             <div>
@@ -239,7 +242,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                     {adminSandbox ? "구독관리" : "내 계정"}
                 </Link>
                 <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{adminSandbox ? "Paddle 구독 테스트" : memberSandbox ? "이용권 관리" : researchDestination ? "종목 리서치 구독" : "이용권 관리"}</h1>
-                {(sandboxOnly || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.</p>}
+                {(sandboxOnly || billing?.paddle?.sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.</p>}
             </div>
 
             {loading && <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">결제 정보를 불러오는 중입니다.</p>}

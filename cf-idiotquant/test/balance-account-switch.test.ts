@@ -169,19 +169,18 @@ for (const [market, sliceName, apiNames, orderFields] of [
 
 test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되돌리지 않는다', () => {
     const location = { href: 'https://example.com/balance?country=us&key=A#assets' };
-    const effects: (() => void)[] = [];
     let writes = 0;
     const { useBalanceAccount } = load('../components/balance/useBalanceAccount.ts', {
-        react: { useCallback: (fn: unknown) => fn, useEffect: (fn: () => void) => effects.push(fn) },
+        react: { useCallback: (fn: unknown) => fn },
         'next/navigation': { useSearchParams: () => new URL(location.href).searchParams },
         window: { location, history: { replaceState(_state: unknown, _title: string, url: string) { location.href = new URL(url, location.href).href; writes++; } } },
     });
-    const [initial, select] = useBalanceAccount('self');
+    const [initial, select, syncDefault] = useBalanceAccount('self');
     assert.equal(initial, 'A');
     select('B');
     select('C');
     select('A');
-    for (const effect of effects.splice(0)) effect();
+    syncDefault();
     assert.equal(useBalanceAccount('self')[0], 'A');
     assert.equal(writes, 3);
     assert.equal(location.href, 'https://example.com/balance?country=us&key=A#assets');
@@ -189,8 +188,13 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     select('');
     assert.equal(writes, 3);
     location.href = 'https://example.com/balance?country=kr';
-    assert.equal(useBalanceAccount('self')[0], 'self');
-    for (const effect of effects.splice(0)) effect();
+    const [defaultKey, choose, syncEmptyUrl] = useBalanceAccount('self');
+    assert.equal(defaultKey, 'self');
+    choose('B');
+    syncEmptyUrl();
+    assert.equal(new URL(location.href).searchParams.get('key'), 'B');
+    location.href = 'https://example.com/balance?country=kr';
+    useBalanceAccount('self')[2]();
     assert.equal(new URL(location.href).searchParams.get('key'), 'self');
 });
 

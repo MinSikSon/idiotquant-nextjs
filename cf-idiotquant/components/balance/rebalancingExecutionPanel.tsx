@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { usePolling } from "@/lib/utils/usePolling";
 import type { RebalancingActionHandler, RebalancingPolicy, RebalancingRun } from "@/lib/features/capital/rebalancing";
 
 interface Props {
@@ -21,27 +22,23 @@ export default function RebalancingExecutionPanel({ policy, currency, canExecute
   const [error, setError] = useState("");
   const [brokerId, setBrokerId] = useState("");
   const [brokerDate, setBrokerDate] = useState("");
-  const inFlight = useRef(false), requestKey = useRef<string | null>(null), alive = useRef(true);
+  const inFlight = useRef(false), requestKey = useRef<string | null>(null), pollScope = useRef<AbortSignal>();
   const current = runs.find(run => isActive(run)) ?? runs[0];
   const unknown = current?.orders.find(order => ["unknown", "submitting"].includes(order.status) && !order.broker_id);
-  useEffect(() => {
-    let disposed = false;
-    alive.current = true;
-    const load = async () => {
-      if (disposed || document.hidden || inFlight.current) return;
-      inFlight.current = true;
-      try {
-        const result = await onAction("runs");
-        if (!disposed) { setRuns(result.runs ?? []); setError(""); }
-      } catch { if (!disposed) setError("실행 기록을 조회하지 못했습니다. 마지막 조회 결과를 표시합니다."); }
-      finally { inFlight.current = false; }
-    };
-    void load();
-    const timer = setInterval(() => { void load(); }, 5000);
-    const visible = () => { if (!document.hidden) void load(); };
-    document.addEventListener("visibilitychange", visible);
-    return () => { disposed = true; alive.current = false; clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
+  const loadRuns = useCallback(async (signal: AbortSignal) => {
+    pollScope.current = signal;
+    if (document.hidden || inFlight.current) return;
+    inFlight.current = true;
+    try {
+      const result = await onAction("runs");
+      if (!signal.aborted) { setRuns(result.runs ?? []); setError(""); }
+    } catch {
+      if (!signal.aborted) setError("실행 기록을 조회하지 못했습니다. 마지막 조회 결과를 표시합니다.");
+    } finally {
+      inFlight.current = false;
+    }
   }, [onAction]);
+  usePolling(loadRuns, 5000, "visibilitychange");
 
   async function act(action: "execute" | "resume" | "stop" | "attach") {
     if (inFlight.current || (action === "execute" && (!canExecute || isActive(current)))) return;
@@ -51,12 +48,12 @@ export default function RebalancingExecutionPanel({ policy, currency, canExecute
       : { run_id: current?.id, ...(action === "attach" ? { broker_id: brokerId, broker_date: brokerDate } : {}) };
     try {
       const result = await onAction(action, body);
-      if (alive.current && result.run) {
+      if (pollScope.current && !pollScope.current.aborted && result.run) {
         setRuns(previous => [result.run!, ...previous.filter(run => run.id !== result.run!.id)]);
         if (action === "execute") requestKey.current = null;
       }
-    } catch { if (alive.current) setError("요청 결과를 확인하지 못했습니다. 주문을 다시 보내지 말고 상태를 조회해 주세요. 실행 재시도는 같은 요청 키를 사용합니다."); }
-    finally { inFlight.current = false; if (alive.current) setBusy(false); onBusyChange?.(false); }
+    } catch { if (pollScope.current && !pollScope.current.aborted) setError("요청 결과를 확인하지 못했습니다. 주문을 다시 보내지 말고 상태를 조회해 주세요. 실행 재시도는 같은 요청 키를 사용합니다."); }
+    finally { inFlight.current = false; if (pollScope.current && !pollScope.current.aborted) setBusy(false); onBusyChange?.(false); }
   }
   const format = (minor: number) => (minor / (currency === "USD" ? 100 : 1)).toLocaleString("ko-KR", { style: "currency", currency });
   return <section aria-label="실제 리밸런싱 실행" className="space-y-3 rounded-lg border border-neutral-200 p-3 dark:border-border-subtle-dark">

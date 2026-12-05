@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePolling } from "@/lib/utils/usePolling";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -59,27 +60,14 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
     (config?.purpose === "balance" && pathname === "/balance"));
   const researchGranted = !!userId && access.userId === userId && access.granted;
   const locked = !(adminPicker || researchGranted);
-  useEffect(() => {
+  const checkAccess = useCallback(async (signal: AbortSignal) => {
     if (!userId) return;
-    let controller: AbortController | undefined;
-    function checkAccess() {
-      controller?.abort();
-      const request = new AbortController();
-      controller = request;
-      void fetch("/api/research-access", { cache: "no-store", signal: request.signal })
-        .then(async response => response.ok && (await response.json()).access === "granted")
-        .catch(() => false)
-        .then(granted => {
-          if (!request.signal.aborted && userId) setAccess({ userId, granted });
-        });
-    }
-    checkAccess();
-    window.addEventListener("focus", checkAccess);
-    return () => {
-      controller?.abort();
-      window.removeEventListener("focus", checkAccess);
-    };
-  }, [pathname, userId]);
+    const granted = await fetch("/api/research-access", { cache: "no-store", signal })
+      .then(async response => response.ok && (await response.json()).access === "granted")
+      .catch(() => false);
+    if (!signal.aborted) setAccess({ userId, granted });
+  }, [userId]);
+  usePolling(userId ? checkAccess : null, null, "focus", true, pathname);
   const [openFor, setOpenFor] = useState<{ pathname: string; userId: string | undefined }>();
   const open = !locked && openFor?.pathname === pathname && openFor.userId === userId;
   if (openFor && !open) setOpenFor(undefined);

@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Heart, Plus } from 'lucide-react';
 import { WATCHLIST_HREF } from '@/lib/investmentFlow';
 import { getWatchReview, type WatchReview } from '@/lib/features/stockLikes/review';
 import { scanValuationSummary } from '@/lib/utils/valuationSummary';
 import { getWatchlistSample } from '@/lib/features/stockLikes/sample';
+import { usePolling } from '@/lib/utils/usePolling';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { LikedStockItem } from '@/lib/features/stockLikes/stockLikesSlice';
 import { useStrategyText } from '@/i18n/strategy-labels';
@@ -28,22 +29,17 @@ export function HomeWatchlist() {
     const sequence = useRef(0);
     const { openSearch } = useStockSearchModal();
 
-    const load = useCallback(async () => {
+    const load = useCallback(async (signal?: AbortSignal) => {
         const request = ++sequence.current;
         setLoading(true);
-        const result = await getWatchReview();
-        if (request !== sequence.current) return;
+        const result = await getWatchReview(signal);
+        if (signal?.aborted || request !== sequence.current) return;
         if (result.success === false) setError(result.error);
         else { setReview(result.data); setError(''); }
         setLoading(false);
     }, []);
 
-    useEffect(() => {
-        void load();
-        const onFocus = () => { void load(); };
-        window.addEventListener('focus', onFocus);
-        return () => { ++sequence.current; window.removeEventListener('focus', onFocus); };
-    }, [load]);
+    usePolling(load, null, 'focus');
 
     const items = review?.items ?? [];
     const valued = items.filter(item => item.scan_date && scanValuationSummary(item).some(model => model.targetPrice !== null));

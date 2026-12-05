@@ -7,6 +7,9 @@ import ts from "typescript";
 
 const require = createRequire(import.meta.url);
 const source = ts.transpileModule(readFileSync(new URL("../components/balance/rebalancingExecutionPanel.tsx", import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+const pollingSource = ts.transpileModule(readFileSync(new URL("../lib/utils/usePolling.ts", import.meta.url), "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
 const run = {id:"run-one",status:"waiting",created_at:1,updated_at:1,phase:"buy",reason:"accepted",cash_minor:1000,stop_requested:false,skipped:[],preview:null,orders:[{symbol:"A",side:"buy",quantity:2,price_minor:100,status:"accepted",broker_id:"1",filled_quantity:0,filled_minor:0}]};
 function panel(overrides:Record<string,unknown>={}) {
   const states:any[]=[], calls:any[]=[], effects:(()=>any)[]=[];
@@ -14,9 +17,19 @@ function panel(overrides:Record<string,unknown>={}) {
   const document={hidden:false,addEventListener(){},removeEventListener(){}};
   const props={policy:{targets:[]},currency:"KRW",canExecute:true,onAction:async(action:string,body:unknown)=>{calls.push({action,body});return action==="runs"?{runs:[]}:{run};},...overrides};
   const exports:any={};
-  runInNewContext(source,{exports,document,crypto,setInterval(fn:()=>void){timer=fn;return 1;},clearInterval(){},require(name:string){
-    if(name!=="react")return require(name);
-    return {useState(initial:any){const i=cursor++;if(!(i in states))states[i]=initial;return [states[i],(next:any)=>states[i]=typeof next==="function"?next(states[i]):next];},useRef(initial:any){return states[cursor++]??={current:initial};},useEffect(effect:()=>any){if(!mounted)effects.push(effect);}};
+  const react = {
+    useState(initial:any){const i=cursor++;if(!(i in states))states[i]=initial;return [states[i],(next:any)=>states[i]=typeof next==="function"?next(states[i]):next];},
+    useRef(initial:any){return states[cursor++]??={current:initial};},
+    useCallback: (callback: unknown) => callback,
+    useEffect(effect:()=>any){if(!mounted)effects.push(effect);},
+  };
+  const window = { setInterval(fn:()=>void){timer=fn;return 1;}, clearInterval(){} };
+  const polling = {};
+  runInNewContext(pollingSource, { exports: polling, document, window, AbortController, require: () => react });
+  runInNewContext(source, { exports, crypto, document, require(name:string){
+    if (name === "react") return react;
+    if (name === "@/lib/utils/usePolling") return polling;
+    return require(name);
   }});
   const render=()=>{cursor=0;return exports.default(props);};
   const nodes=(node:any):any[]=>!node||typeof node!=="object"?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];

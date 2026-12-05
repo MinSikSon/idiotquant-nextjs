@@ -14,6 +14,7 @@ const transpile = (file: string) => ts.transpileModule(readFileSync(new URL(file
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
 const source = transpile('../components/home-watchlist.tsx');
+const pollingSource = transpile('../lib/utils/usePolling.ts');
 const querySource = transpile('../lib/utils/clientQuery.ts');
 const stockRowSource = transpile('../components/watchlist-stock-row.tsx');
 
@@ -68,13 +69,17 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
     };
     const query = {};
     runInNewContext(querySource, { exports: query, AbortController, queueMicrotask, require: () => react });
+    const window = { addEventListener: (name: string, fn: () => void) => listeners.set(name, fn), removeEventListener: (name: string) => listeners.delete(name) };
+    const polling = {};
+    runInNewContext(pollingSource, { exports: polling, window, AbortController, require: () => react });
     const jsx = (type: any, props: unknown): any => typeof type === 'function' ? type(props) : ({ type, props });
     const output = { exports: {} as { HomeWatchlist: () => any; WatchlistSample: () => any } };
     runInNewContext(source, { exports: output.exports, module: output, process: { env: {} },
-        window: { addEventListener: (name: string, fn: () => void) => listeners.set(name, fn), removeEventListener: (name: string) => listeners.delete(name) },
+        window,
         require: function require(name: string) {
             if (name === 'next-intl') return { ...koreanIntl, useLocale: () => locale };
             if (name === 'react') return react;
+            if (name.endsWith('/usePolling')) return polling;
             if (name.endsWith('/clientQuery')) return query;
             if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
             if (name === 'next/link') return { __esModule: true, default: 'a' };

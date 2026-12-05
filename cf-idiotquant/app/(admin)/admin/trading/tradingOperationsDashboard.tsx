@@ -1,7 +1,8 @@
 'use client';
 
 import { useClientClock } from "@/lib/utils/clientClock";
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { usePolling } from "@/lib/utils/usePolling";
 import Link from 'next/link';
 import { Activity, ArrowLeft, Check, ChevronRight, Clock, Database, RefreshCw, X } from 'lucide-react';
 import { PageHeader, PAGE_WIDTH } from '@/components/pageHeader';
@@ -66,65 +67,39 @@ export default function TradingOperationsDashboard() {
     const id = selectedId || runs[0]?.id || '';
     const run = detail?.id === id ? detail : null;
 
-    useEffect(() => {
-        let active = true;
-        let controller: AbortController | null = null;
-        let inFlight = false;
-        async function load() {
-            if (inFlight) return;
-            inFlight = true;
-            controller?.abort();
-            controller = new AbortController();
-            setLoading(true);
-            const results = await Promise.allSettled([
-                fetchOperations<OperationsOverview>(`status?country=${country}`, controller.signal),
-                fetchOperations<OperationsPage>(`runs?${query}`, controller.signal),
-            ]);
-            inFlight = false;
-            if (!active || controller.signal.aborted) return;
-            const [statusResult, pageResult] = results;
-            if (statusResult.status === 'fulfilled') {
-                setOverview({ key: country, data: statusResult.value, receivedAt: Date.now() });
-            }
-            if (pageResult.status === 'fulfilled') setPage({ key: query, data: pageResult.value });
-            const failed = results.find(result => result.status === 'rejected');
-            setError(failed?.status === 'rejected' ? (failed.reason instanceof Error ? failed.reason.message : '조회 실패') : null);
-            setLoading(false);
+    const loadOverview = useCallback(async (signal: AbortSignal) => {
+        setLoading(true);
+        const results = await Promise.allSettled([
+            fetchOperations<OperationsOverview>(`status?country=${country}`, signal),
+            fetchOperations<OperationsPage>(`runs?${query}`, signal),
+        ]);
+        if (signal.aborted) return;
+        const [statusResult, pageResult] = results;
+        if (statusResult.status === 'fulfilled') {
+            setOverview({ key: country, data: statusResult.value, receivedAt: Date.now() });
         }
-        const visibility = () => { if (!document.hidden && !cursor) void load(); };
-        void load();
-        const timer = setInterval(() => { if (!document.hidden && !cursor) void load(); }, 30_000);
-        document.addEventListener('visibilitychange', visibility);
-        return () => { active = false; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', visibility); };
-    }, [country, query, cursor, refresh]);
+        if (pageResult.status === 'fulfilled') setPage({ key: query, data: pageResult.value });
+        const failed = results.find(result => result.status === 'rejected');
+        setError(failed?.status === 'rejected' ? (failed.reason instanceof Error ? failed.reason.message : '조회 실패') : null);
+        setLoading(false);
+    }, [country, query]);
+    usePolling(loadOverview, 30_000, 'visibilitychange', !cursor, refresh);
 
-    useEffect(() => {
-        if (!id) return;
-        let active = true;
-        let controller: AbortController | null = null;
-        let inFlight = false;
-        let finished = false;
-        async function load() {
-            if (inFlight || finished) return;
-            inFlight = true;
-            controller?.abort();
-            controller = new AbortController();
-            try {
-                const data = await fetchOperations<OperationDetail>(`runs/${encodeURIComponent(id)}`, controller.signal);
-                if (active && !controller.signal.aborted) {
-                    finished = data.finished_at != null;
-                    setDetail(data); setDetailError(null);
-                }
-            } catch (failure) {
-                if (active && !controller.signal.aborted) setDetailError(failure instanceof Error ? failure.message : '실행 상세 조회 실패');
-            } finally { inFlight = false; }
+    const finishedRequest = useRef<AbortSignal>();
+    const loadDetail = useCallback(async (signal: AbortSignal) => {
+        if (finishedRequest.current === signal) return;
+        try {
+            const data = await fetchOperations<OperationDetail>(`runs/${encodeURIComponent(id)}`, signal);
+            if (!signal.aborted) {
+                if (data.finished_at != null) finishedRequest.current = signal;
+                setDetail(data); setDetailError(null);
+            }
+        } catch (failure) {
+            if (!signal.aborted) setDetailError(failure instanceof Error ? failure.message : '실행 상세 조회 실패');
         }
-        void load();
-        const visibility = () => { if (!document.hidden) void load(); };
-        const timer = setInterval(() => { if (!document.hidden) void load(); }, 5000);
-        document.addEventListener('visibilitychange', visibility);
-        return () => { active = false; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', visibility); };
-    }, [id, refresh]);
+    }, [id]);
+    // Pull a finished run on selection/manual refresh, then stop polling it.
+    usePolling(id ? loadDetail : null, 5000, 'visibilitychange', true, refresh);
 
     function chooseJob(next: OperationJob) { setJob(next); setCursor(null); setSelectedId(''); setSelectedStage(null); }
     function chooseCountry(next: 'KR' | 'US') { setCountry(next); setCursor(null); setSelectedId(''); setSelectedStage(null); }

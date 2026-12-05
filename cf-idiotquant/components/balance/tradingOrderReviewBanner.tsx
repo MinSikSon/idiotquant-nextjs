@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { usePolling } from "@/lib/utils/usePolling";
 import { AlertTriangle } from "lucide-react";
 import { apiRequest } from "@/lib/features/apiRequest";
 
@@ -34,24 +35,14 @@ export default function TradingOrderReviewBanner({ country, account }: {
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const result = await apiRequest(path);
-      if (active && result.success && Array.isArray(result.data)) {
-        setReviews(result.data);
-        setCheckedOwner(owner => result.data.some((review: Review) => review.owner === owner) ? owner : null);
-      }
+  const load = useCallback(async (signal: AbortSignal) => {
+    const result = await apiRequest(path, { signal });
+    if (!signal.aborted && result.success && Array.isArray(result.data)) {
+      setReviews(result.data);
+      setCheckedOwner(owner => result.data.some((review: Review) => review.owner === owner) ? owner : null);
     }
-    void load();
-    const interval = window.setInterval(load, 60_000);
-    window.addEventListener("focus", load);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-      window.removeEventListener("focus", load);
-    };
-  }, [path, refresh]);
+  }, [path]);
+  usePolling(load, 60_000, "focus", true, refresh);
 
   async function confirm(owner: string) {
     setError("");
