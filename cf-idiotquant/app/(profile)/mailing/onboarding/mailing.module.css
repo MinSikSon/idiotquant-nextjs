@@ -128,12 +128,6 @@
   margin-top: 24px;
 }
 
-.welcomeHint {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: .8125rem;
-}
-
 @media (min-width: 768px) {
   .welcomeContent {
     width: min(100%, 48rem);
@@ -457,7 +451,7 @@
     gap: 4px;
   }
 
-  .homeWelcome :is(.welcomeSchedule, .welcomeSummary, .welcomeHint) {
+  .homeWelcome :is(.welcomeSchedule, .welcomeSummary) {
     display: none;
   }
 

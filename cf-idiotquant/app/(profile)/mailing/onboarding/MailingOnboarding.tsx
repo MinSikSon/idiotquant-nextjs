@@ -8,6 +8,7 @@ import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
 import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
+import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
 import { worldcupRounds } from "@/app/(screener)/screener/worldcup";
 
 import { mailingMarkets as markets, mailingCriteria as criteria } from "@/lib/mailingPreferences";
@@ -32,6 +33,7 @@ const PRICE_SPIRAL = "M52 292L64 274L74 284L86 262L96 270L104 250L92 241L82 231L
 
 export default function MailingOnboarding({ signedIn, email, marketIndicators }: { signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const [step, setStep] = useState<Step>("welcome");
+    const planPicker = usePlanPicker();
     const { data: session } = useSession();
     const viewAsUser = useViewAsUser();
     // 종목 발굴·분석·비교는 관리자에게만 보이는 메뉴라 그 안내도 관리자에게만 둔다.
@@ -110,16 +112,14 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                                     메일 수신 설정
                                 </Link>
                             ) : (
-                                <>
-                                    <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={() => setStep("mail")}>
-                                        뉴스레터 신청
-                                    </button>
-                                    <p className={styles.welcomeHint}>로그인 없이 볼 수 있어요.</p>
-                                </>
+                                <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={planPicker.show}>
+                                    뉴스레터 신청
+                                </button>
                             )}
                         </div>
                         {marketIndicators}
                     </div>
+                    {planPicker.open && <PlanPicker onClose={planPicker.close} />}
                     <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
                         {isAdmin && <>
                         <p>
