@@ -1,7 +1,7 @@
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
 export function isMemberSandboxCheckout() {
-    return process.env.NEXT_PUBLIC_PADDLE_CHECKOUT !== "true" &&
+    return process.env.NEXT_PUBLIC_PADDLE_CHECKOUT !== "true" && process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT !== "true" &&
         process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT === "true";
 }
 

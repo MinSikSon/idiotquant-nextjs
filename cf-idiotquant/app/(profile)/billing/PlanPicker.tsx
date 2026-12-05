@@ -4,8 +4,10 @@ import { X } from "lucide-react";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 import { livePaddleOffers, PaddleCyclePicker, PaddlePlanPrice, type PaddleCycle } from "./PaddlePlanPricing";
+import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
-const liveCheckout = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
+const passCheckout = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true";
+const liveCheckout = !passCheckout && process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
 const PLANS_PARAM = "plans";
 const PLAN_LOCATION_CHANGED = "plan-picker:location-changed";
 
@@ -27,7 +29,7 @@ const closedOnServer = () => false;
 const comparison = [
     ["퀀트 레터", "제공", "제공"],
     ["국내외 종목 분석", "—", "제공"],
-    ["결제 주기", "—", liveCheckout ? "월간 또는 연간" : "월간"],
+    passCheckout ? ["결제 방식", "—", "1·3·12개월 이용권"] : ["결제 주기", "—", liveCheckout ? "월간 또는 연간" : "월간"],
 ];
 
 const loginUrl = (callbackUrl: string) => `/login?${new URLSearchParams({ callbackUrl })}`;
@@ -57,6 +59,7 @@ export function usePlanPicker() {
 export default function PlanPicker({ onClose }: { onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement | null>(null);
     const [cycle, setCycle] = useState<PaddleCycle>("monthly");
+    const [plan, setPlan] = useState<PassPlan>("3m");
     const attach = useCallback((element: HTMLDialogElement | null) => {
         if (!element) dialog.current?.close();
         dialog.current = element;
@@ -72,12 +75,12 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                 className="service-button-quiet absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full">
                 <X aria-hidden size={22} />
             </button>
-            <h2 id="plan-picker-title" className="mb-6 pr-10 text-3xl font-semibold tracking-tight sm:text-5xl">구독 요금제</h2>
+            <h2 id="plan-picker-title" className="mb-6 pr-10 text-3xl font-semibold tracking-tight sm:text-5xl">{passCheckout ? "요금제" : "구독 요금제"}</h2>
             <div className="grid items-start gap-4 md:grid-cols-[1fr_1.18fr]">
                 <section aria-labelledby="plan-free" className="min-w-0 rounded-2xl border border-[var(--service-line)] bg-[var(--service-panel)] p-4 sm:p-6">
                     <h3 id="plan-free" className="text-2xl font-semibold tracking-tight">무료</h3>
                     <p className="mt-1 text-[var(--service-muted)]">아침마다 메일로 받는 종목</p>
-                    <p className="mt-5 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">$0</p>
+                    <p className="mt-5 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{passCheckout ? "₩0" : "$0"}</p>
                     <p className="mt-1 text-sm font-semibold">모두에게 무료</p>
                     <a href={loginUrl("/mailing")} className="service-button mt-5 flex min-h-11 items-center justify-center px-4 font-semibold">
                         무료 퀀트 레터 시작
@@ -88,17 +91,22 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                     </div>
                 </section>
                 <section aria-labelledby="plan-research" className="min-w-0 rounded-2xl border border-[var(--service-line)] bg-[var(--service-panel)] p-4 sm:p-6">
-                    <h3 id="plan-research" className="text-2xl font-semibold tracking-tight">종목 분석 구독</h3>
+                    <h3 id="plan-research" className="text-2xl font-semibold tracking-tight">{passCheckout ? "종목 분석 이용권" : "종목 분석 구독"}</h3>
                     <p className="mt-1 text-[var(--service-muted)]">국내외 종목의 적정가치, 재무 흐름, 위험 신호를 확인하세요.</p>
-                    {liveCheckout ? (
+                    {passCheckout ? (
+                        <div className="mt-5 space-y-4">
+                            <PassPlanPicker plan={plan} onChange={setPlan} />
+                            <PassPlanPrice plan={plan} />
+                        </div>
+                    ) : liveCheckout ? (
                         <div className="mt-5 space-y-4">
                             <PaddleCyclePicker cycle={cycle} offers={livePaddleOffers} onChange={setCycle} />
                             <PaddlePlanPrice cycle={cycle} offers={livePaddleOffers} />
                         </div>
                     ) : <p className="mt-5 text-sm font-semibold">월간 구독</p>}
-                    <a href={loginUrl(liveCheckout ? `/billing?cycle=${cycle}` : "/billing")}
+                    <a href={loginUrl(passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing")}
                         className="service-button mt-5 flex min-h-11 items-center justify-center bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">
-                        {liveCheckout ? cycle === "annual" ? "연간 구독 선택" : "월간 구독 선택" : "구독 안내 보기"}
+                        {passCheckout ? `${passPlans[plan].months}개월 이용권 구매` : liveCheckout ? cycle === "annual" ? "연간 구독 선택" : "월간 구독 선택" : "구독 안내 보기"}
                     </a>
                     <div className="mt-6 border-t border-[var(--service-line)] pt-4 text-sm">
                         <p className="font-semibold">무료 혜택에 더해</p>
@@ -107,7 +115,9 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                 </section>
             </div>
             <p className="mt-5 text-sm leading-relaxed text-[var(--service-muted)]">
-                구독은 선택한 결제 주기마다 자동 갱신됩니다. 해지 후에도 이미 결제한 기간 동안 이용할 수 있습니다.
+                {passCheckout
+                    ? "이용권은 자동 갱신 없이 한 번 결제합니다. 이용 중에 다시 구매하면 남은 기간 뒤에 이어 붙습니다. 결제 후 14일 이내에는 전액 환불됩니다."
+                    : "구독은 선택한 결제 주기마다 자동 갱신됩니다. 해지 후에도 이미 결제한 기간 동안 이용할 수 있습니다."}
             </p>
             <h3 className="mb-2 mt-7 text-xl font-semibold">요금제 비교</h3>
             <table className="w-full border-collapse text-[0.9375rem]">
@@ -115,7 +125,7 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                     <tr className="text-left text-neutral-600 dark:text-neutral-300">
                         <th scope="col" className="py-2.5 font-medium">기능</th>
                         <th scope="col" className="w-[28%] font-medium">무료</th>
-                        <th scope="col" className="w-[28%] font-medium">종목 분석 구독</th>
+                        <th scope="col" className="w-[28%] font-medium">{passCheckout ? "종목 분석 이용권" : "종목 분석 구독"}</th>
                     </tr>
                 </thead>
                 <tbody>

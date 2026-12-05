@@ -34,7 +34,9 @@ export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = 
     if (response?.success !== true) return false;
     const data = record(response.data);
     const paddle = record(data?.paddle);
+    const provider = activePass(data, now)?.provider;
 
-    return activePass(data, now)?.provider === "paddle" &&
-        paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
+    // PayApp has no sandbox; its passes count only on the live billing source.
+    if (provider === "payapp") return !sandbox;
+    return provider === "paddle" && paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
 }

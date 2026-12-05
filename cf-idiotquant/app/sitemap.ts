@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '/games',        changeFrequency: 'monthly', priority: 0.5 },
         { path: '/terms',        changeFrequency: 'yearly',  priority: 0.2 },
         { path: '/privacy',      changeFrequency: 'yearly',  priority: 0.2 },
+        { path: '/refund',       changeFrequency: 'yearly',  priority: 0.2 },
     ];
 
     return routes.map(r => ({

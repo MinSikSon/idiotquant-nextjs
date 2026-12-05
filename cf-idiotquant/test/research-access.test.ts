@@ -42,9 +42,17 @@ test("회원 테스트 모드에서 결제가 활성화된 기간 동안 리서�
     }
 });
 
-test("Paddle 이 아닌 이용권으로는 리서치를 열 수 없다", () => {
+test("Paddle·페이앱이 아닌 이용권으로는 리서치를 열 수 없다", () => {
     const legacy = { success: true, data: { alerts: { ...pass, provider: "toss" } } };
     assert.equal(hasPaidResearchAccess(legacy, false, now), false);
+});
+
+test("페이앱 이용권은 운영 모드에서 만료 전까지만 리서치를 연다", () => {
+    const payapp = { provider: "payapp", status: "active", expiresAt: "2027-03-01T00:00:00Z" };
+    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts: payapp } }, false, now), true);
+    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts: payapp } }, true, now), false);
+    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts: { ...payapp, status: "expired" } } }, false, now), false);
+    assert.equal(hasPaidResearchAccess({ success: true, data: { alerts: payapp } }, false, Date.parse(payapp.expiresAt)), false);
 });
 
 test("구독 후 같은 기능으로 돌아가며 외부 주소는 허용하지 않는다", () => {

@@ -45,6 +45,7 @@ export default auth((req: any) => {
         path === "/login" ||
         path === "/terms" ||
         path === "/privacy" ||
+        path === "/refund" ||
         path === "/calculator" ||
         path === "/not-found" ||
         path === "/laboratory" ||

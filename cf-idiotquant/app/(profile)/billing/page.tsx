@@ -4,20 +4,23 @@ import { parseResearchDestination } from "@/lib/researchAccess";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { auth } from "@/auth";
 import BillingCheckout from "./BillingCheckout";
+import { isPassPlan } from "./PassPlanPricing";
+import PayAppCheckout from "./PayAppCheckout";
 
 export const metadata: Metadata = { title: "이용권 관리" };
 export const runtime = "edge";
 
 export default async function BillingPage({ searchParams }: {
-    searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[] }>;
+    searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[]; plan?: string | string[] }>;
 }) {
+    const payappEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true";
     const paddleEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
     const memberSandbox = isMemberSandboxCheckout();
-    if (!paddleEnabled && !memberSandbox && process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT !== "true") notFound();
+    if (!payappEnabled && !paddleEnabled && !memberSandbox && process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT !== "true") notFound();
 
-    const { session_id: sessionId, canceled, toss, code, research, cycle } = await searchParams;
+    const { session_id: sessionId, canceled, toss, code, research, cycle, plan } = await searchParams;
     const researchDestination = parseResearchDestination(research);
-    const returnedSessionId = typeof sessionId === "string" && /^(?:cs_test_[a-zA-Z0-9]{1,180}|toss_[a-f0-9]{48}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(sessionId) ? sessionId : null;
+    const returnedSessionId = typeof sessionId === "string" && /^(?:cs_test_[a-zA-Z0-9]{1,180}|toss_[a-f0-9]{48}|payapp_[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(sessionId) ? sessionId : null;
     if (memberSandbox && !(await auth())?.user?.id) {
         const query = new URLSearchParams();
         if (researchDestination) query.set("research", researchDestination.href);
@@ -25,6 +28,10 @@ export default async function BillingPage({ searchParams }: {
         if (cycle === "monthly" || cycle === "annual") query.set("cycle", cycle);
         const callbackUrl = query.size ? `/billing?${query}` : "/billing";
         redirect(`/login?${new URLSearchParams({ callbackUrl })}`);
+    }
+    if (payappEnabled) {
+        return <PayAppCheckout returnedSessionId={returnedSessionId} researchDestination={researchDestination}
+            initialPlan={isPassPlan(plan) ? plan : "3m"} />;
     }
     return (
         <BillingCheckout

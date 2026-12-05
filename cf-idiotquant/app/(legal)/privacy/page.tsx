@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/privacy' },
 };
 
-const EFFECTIVE_DATE = "2026년 6월 19일";
+const EFFECTIVE_DATE = "2026년 12월 12일";
 const CONTACT_EMAIL = "funkydj1@naver.com";
 
 export default function PrivacyPage() {
@@ -27,6 +27,7 @@ export default function PrivacyPage() {
                     "구글 로그인 시: 구글 계정 식별자, 이름, 이메일 주소, 프로필 사진",
                     "서비스 이용 과정에서 자동 생성·수집: 접속 일시, 서비스 이용 기록, 관심 종목 등 이용자가 서비스 내에서 저장한 정보",
                     "인증 유지를 위한 쿠키(로그인 토큰)",
+                    "이용권 결제 시: 이용권 종류, 결제 금액·일시, 결제 상태와 결제대행사의 결제번호. 휴대전화번호, 카드번호 등 결제에 필요한 정보는 페이앱 결제창에서 결제대행사가 직접 수집·처리하며 서비스는 보관하지 않습니다.",
                 ]} />
             </Section>
 
@@ -61,6 +62,7 @@ export default function PrivacyPage() {
                     "카카오(Kakao): 소셜 로그인 인증 (이용자가 카카오 로그인을 선택한 경우)",
                     "구글(Google LLC): 소셜 로그인 인증 (이용자가 구글 로그인을 선택한 경우, 서버 소재지: 국외)",
                     "Cloudflare, Inc.: 서비스 호스팅 및 데이터 저장·처리 (서버 소재지: 국외). 이용자의 정보는 서비스 제공에 필요한 범위 내에서 국외에 저장·처리될 수 있습니다.",
+                    "주식회사 유디아이디(페이앱): 이용권 결제 처리와 결제 취소·환불 (이용자가 이용권을 결제한 경우)",
                 ]} />
             </Section>
 
