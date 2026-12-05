@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,9 +22,9 @@ export function DetailHelp({ label, children }: { label: string; children: React
     const [open, setOpen] = useState(false);
     const pinned = useRef(false);
     const trigger = useRef<HTMLButtonElement>(null);
-    const content = useRef<HTMLDivElement>(null);
+    const content = useRef<HTMLDivElement | null>(null);
     const leftAt = useRef<Point | null>(null);
-    const inside = (target: EventTarget | null) => target instanceof Node && Boolean(trigger.current?.contains(target) || content.current?.contains(target));
+    const inside = useCallback((target: EventTarget | null) => target instanceof Node && Boolean(trigger.current?.contains(target) || content.current?.contains(target)), []);
     const closeOnLeave = (event: PointerEvent) => {
         if (!pinned.current && !inside(event.relatedTarget)) setOpen(false);
     };
@@ -32,21 +32,24 @@ export function DetailHelp({ label, children }: { label: string; children: React
     const leaveTrigger = (event: PointerEvent) => {
         if (!pinned.current && !inside(event.relatedTarget)) leftAt.current = [event.clientX, event.clientY];
     };
-    useEffect(() => {
-        if (!open) return;
+    const attachContent = useCallback((element: HTMLDivElement | null) => {
+        if (!element) return;
+        content.current = element;
         const move = (event: globalThis.PointerEvent) => {
             const from = leftAt.current;
-            const box = content.current?.getBoundingClientRect();
-            if (!from || !box) return;
+            if (!from) return;
             if (inside(event.target)) leftAt.current = null;
-            else if (!headingTo(from, box, [event.clientX, event.clientY])) {
+            else if (!headingTo(from, element.getBoundingClientRect(), [event.clientX, event.clientY])) {
                 leftAt.current = null;
                 setOpen(false);
             }
         };
         document.addEventListener("pointermove", move);
-        return () => document.removeEventListener("pointermove", move);
-    }, [open]);
+        return () => {
+            document.removeEventListener("pointermove", move);
+            content.current = null;
+        };
+    }, [inside]);
     return <Popover.Root open={open} onOpenChange={value => { setOpen(value); if (!value) pinned.current = false; }}>
         <Popover.Trigger asChild>
             <button ref={trigger} type="button" aria-label={`${label} 설명`} onPointerEnter={event => { if (event.pointerType === "mouse") setOpen(true); }} onPointerLeave={leaveTrigger} onClick={event => { event.preventDefault(); leftAt.current = null; pinned.current = !pinned.current; setOpen(pinned.current); }} className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:text-neutral-100 dark:hover:bg-surface-dark-muted", CONTROL_FOCUS_CLS)}>
@@ -54,7 +57,7 @@ export function DetailHelp({ label, children }: { label: string; children: React
             </button>
         </Popover.Trigger>
         <Popover.Portal>
-            <Popover.Content aria-label={`${label} 설명`} sideOffset={6} collisionPadding={12} ref={content} onOpenAutoFocus={event => event.preventDefault()} onPointerLeave={closeOnLeave} className="z-[100] w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-neutral-200 bg-surface-card p-4 text-xs leading-relaxed text-neutral-600 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300">
+            <Popover.Content aria-label={`${label} 설명`} sideOffset={6} collisionPadding={12} ref={attachContent} onOpenAutoFocus={event => event.preventDefault()} onPointerLeave={closeOnLeave} className="z-[100] w-80 max-w-[calc(100vw-24px)] rounded-2xl border border-neutral-200 bg-surface-card p-4 text-xs leading-relaxed text-neutral-600 shadow-none dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300">
                 <div className="mb-2 flex items-center justify-between gap-3"><span className="font-bold text-neutral-900 dark:text-neutral-100">{label}</span><Popover.Close aria-label="설명 닫기" className={cn("-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-surface-dark-muted", CONTROL_FOCUS_CLS)}><X size={15} /></Popover.Close></div>
                 {children}
             </Popover.Content>

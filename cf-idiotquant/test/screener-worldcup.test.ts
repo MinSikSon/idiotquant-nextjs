@@ -71,9 +71,17 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
     } });
     const text = (node: any): string => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
     const nodes = (node: any): any[] => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
+    let sectionRef: ((node: any) => (() => void) | undefined) | undefined;
+    let detachSection: (() => void) | undefined;
     const render = () => {
         cursor = 0;
         tree = output.exports.FilterWorldcup(props);
+        const nextRef = tree.props.ref;
+        if (sectionRef !== nextRef) {
+            detachSection?.();
+            sectionRef = nextRef;
+            detachSection = nextRef?.({});
+        }
         const heading = nodes(tree).find(node => node.type === 'h2');
         if (typeof heading?.props.ref === 'function') {
             heading.props.ref({ focus: () => focusedHeadings.push(text(heading)) });

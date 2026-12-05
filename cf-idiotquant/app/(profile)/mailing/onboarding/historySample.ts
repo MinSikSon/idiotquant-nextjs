@@ -1,4 +1,4 @@
-import { historyQuarterEnds, type NewsletterStock, type ValuationSnapshot } from "../../../lib/utils/newsletterValuation.ts";
+import { historyQuarterEnds, type NewsletterStock, type ValuationSnapshot } from "../../../../lib/utils/newsletterValuation.ts";
 
 type SampleStock = NewsletterStock & {
     prices: readonly number[];

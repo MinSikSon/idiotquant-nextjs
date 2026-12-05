@@ -1,7 +1,7 @@
 "use client";
 
 import { SecondarySection } from "@/components/secondary-section";
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dice5, Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -290,9 +290,17 @@ function Calculator() {
     const [tableOpen, setTableOpen] = useState(false);
     const readUrlRef = useRef(false);
 
+    const saveSettings = useCallback((nextInputs: CalcInputs, nextDetail: Detail) => {
+        setSettings({ inputs: nextInputs, detail: nextDetail });
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextInputs));
+            localStorage.setItem(DETAIL_KEY, nextDetail);
+        } catch { /* 저장 못 해도 계산은 된다 */ }
+    }, []);
+
     /* 주소가 있으면 주소, 없으면 지난번에 쓰던 값. 링크로 받은 조건이 항상 이긴다. */
-    useEffect(() => {
-        if (readUrlRef.current) return;
+    const restoreSettings = useCallback((page: HTMLDivElement | null) => {
+        if (!page || readUrlRef.current) return;
         readUrlRef.current = true;
 
         const fromUrl = parse(new URLSearchParams(window.location.search));
@@ -310,15 +318,7 @@ function Calculator() {
             // 저장해둔 값이 깨졌으면 기본값으로 시작한다 — 화면을 막을 일은 아니다.
         }
         saveSettings(savedInputs, savedDetail);
-    }, []);
-
-    function saveSettings(nextInputs: CalcInputs, nextDetail: Detail) {
-        setSettings({ inputs: nextInputs, detail: nextDetail });
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextInputs));
-            localStorage.setItem(DETAIL_KEY, nextDetail);
-        } catch { /* 저장 못 해도 계산은 된다 */ }
-    }
+    }, [saveSettings]);
 
     /** 이 단계에서 실제로 쓰이는 조건. 안 보이는 항목은 계산에서도 빠진다. */
     const effective = useMemo(() => maskDetail(inputs, detail), [inputs, detail]);
@@ -352,6 +352,7 @@ function Calculator() {
 
     return (
         <div
+            ref={restoreSettings}
             className="landing-style-page group min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas pt-3 sm:pt-4 pb-20 sm:pb-24"
             data-help={showHelp ? "on" : "off"}
         >

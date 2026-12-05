@@ -31,8 +31,8 @@ const face = `${button} flex w-full items-center justify-center gap-2 break-keep
 const PRICE_TICKS = [[64, 274], [74, 284], [86, 262], [96, 270], [104, 250]];
 const PRICE_SPIRAL = "M52 292L64 274L74 284L86 262L96 270L104 250L92 241L82 231L74 219L67 206L63 191L62 176L62 162L66 147L71 134L78 121L87 110L97 100L107 91L119 83L131 76L144 71L157 67L172 65L186 65L201 67L215 71L229 77L241 86L252 96L261 108L268 122L272 136L275 150L276 165L274 179L271 193L267 207L261 220L254 232L245 244L235 254L223 263L211 271L197 276L182 280L167 281L152 280L137 276L123 270L110 262L99 253L89 242L80 229L74 216L69 202L65 188L64 174L64 159L65 145L69 130L75 116L82 103L92 91L103 81L115 72L129 66L144 61L159 59L174 59L189 61L204 66L217 72L230 79L242 89L252 99L261 111L269 124L275 138L279 152L281 167L281 183L278 198L274 212L267 226L259 239L248 250L236 260L223 268L209 274L195 278L180 280L164 280L149 278L135 275L121 269L108 262L95 252L85 242L75 229L68 216L62 202L59 187L58 171L59 156L62 141L67 127L74 113L82 100L93 89L105 79L118 71L132 65L146 61L162 58L177 58";
 
-export default function MailingOnboarding({ home = false, signedIn, email, marketIndicators }: { home?: boolean; signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
-    const [step, setStep] = useState<Step>(signedIn && !home ? 1 : "welcome");
+export default function MailingOnboarding({ signedIn, email, marketIndicators }: { signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
+    const [step, setStep] = useState<Step>("welcome");
     const planPicker = usePlanPicker();
     const { data: session } = useSession();
     const viewAsUser = useViewAsUser();
@@ -50,8 +50,8 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
         if (node) return cancelPreview;
     }, [cancelPreview]);
     const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
-        heading?.focus({ preventScroll: home && step === "welcome" });
-    }, [home, step]);
+        heading?.focus({ preventScroll: step === "welcome" });
+    }, [step]);
 
     function openPreview() {
         if (previewRequest.current) return;
@@ -84,24 +84,20 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
 
     if (step === "welcome") {
         return (
-            <div className={`${styles.page} ${styles.welcome} ${home ? styles.homePage : ""} relative`}>
-                <div className={home ? styles.homeWelcome : "contents"}>
+            <div className={`${styles.page} ${styles.welcome} ${styles.homePage} relative`}>
+                <div className={styles.homeWelcome}>
                     <div className={styles.welcomeContent}>
-                        {home && (
-                            <svg className={styles.homeOrbit} viewBox="0 0 900 900" aria-hidden="true">
-                                <ellipse cx="450" cy="450" rx="402" ry="392" transform="rotate(-6 450 450)" />
-                                <ellipse cx="452" cy="446" rx="396" ry="405" transform="rotate(11 450 450)" />
-                                <circle className={styles.fairValue} cx="450" cy="450" r="398" />
-                            </svg>
-                        )}
+                        <svg className={styles.homeOrbit} viewBox="0 0 900 900" aria-hidden="true">
+                            <ellipse cx="450" cy="450" rx="402" ry="392" transform="rotate(-6 450 450)" />
+                            <ellipse cx="452" cy="446" rx="396" ry="405" transform="rotate(11 450 450)" />
+                            <circle className={styles.fairValue} cx="450" cy="450" r="398" />
+                        </svg>
                         <div className={styles.welcomeIllustration}>
-                            {home && (
-                                <svg className={styles.priceSpiral} viewBox="0 0 340 340" aria-hidden="true">
-                                    <circle className={styles.fairValue} cx="170" cy="170" r="112" />
-                                    <path d={PRICE_SPIRAL} />
-                                    {PRICE_TICKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" className={i % 2 ? styles.tickDown : styles.tickUp} />)}
-                                </svg>
-                            )}
+                            <svg className={styles.priceSpiral} viewBox="0 0 340 340" aria-hidden="true">
+                                <circle className={styles.fairValue} cx="170" cy="170" r="112" />
+                                <path d={PRICE_SPIRAL} />
+                                {PRICE_TICKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" className={i % 2 ? styles.tickDown : styles.tickUp} />)}
+                            </svg>
                             <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
                         </div>
                         <div className={styles.welcomeCopy}>
@@ -121,128 +117,124 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
                                 </button>
                             )}
                         </div>
-                        {home && marketIndicators}
+                        {marketIndicators}
                     </div>
                     {planPicker.open && <PlanPicker onClose={planPicker.close} />}
-                    {home && (
-                        <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
-                            {isAdmin && <>
-                            <p>
-                                <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익 대비 주가, 자산 대비 주가로 좁힐 수 있어요.
-                                수익성 조건과 자산 조건을 함께 걸면 두 기준을 모두 통과한 후보만 남습니다.
-                                퀀트 투자가 처음이라면 PBR 같은 기준 하나부터 정해 보세요.
-                            </p>
-                            <p>
-                                <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
-                            </p>
-                            </>}
-                            <p>
-                                <strong>원·달러 환율</strong>은 1달러를 사는 데 필요한 원화 금액이에요. 미국 주가가 그대로여도 환율이 오르면 보유 주식의 원화 환산액이 커지고, 새로 달러를 사는 비용도 늘어요.
-                            </p>
-                            <p>
-                                현재가와 적정가치의 차이가 크다면 분석 화면에서 매출과 이익의 변화를 확인하세요.
-                                부채와 거래 상태에 위험 신호가 있는지도 보세요.
-                                적정가치 추정치는 어떤 재무 항목과 가정을 쓰느냐에 따라 달라집니다.
-                                같은 전략끼리 비교할 때도 재무 자료의 기간을 맞추세요.
-                            </p>
-                            <p>
-                                자산 기준으로 볼 때는 장부상 자산의 구성부터 확인하세요.
-                                현금과 매출채권은 둘 다
-                                유동자산이지만 돈이 들어오는 시점이 다릅니다.
-                                순유동자산 전략은 유동자산에서 부채를 뺀 값을 시가총액과 비교합니다.
-                                이익 기준으로 볼 때는 최근 흑자가 일회성인지, 앞선 분기에도 비슷했는지 재무 흐름에서 확인하세요.
-                            </p>
-                            <p>
-                                종목을 비교할 때는 가격과 함께 기준일, 통화, 재무 기간을 확인하세요.
-                                한국과 미국 기업은 원화와 달러를 구분하고, 주당 가격과 시가총액도 따로 보세요.
-                                고른 후보는 로그인 후 관심종목에 저장할 수 있어요.
-                            </p>
-                            <p>
-                                분석 화면의 전략별 적정가치는 모두 같은 현재가를 기준선으로 씁니다.
-                                기준선과 차이가 큰 전략이 있으면 그 차이가 매출·이익 추정에서 나왔는지, 장부상 자산의 가정에서 나왔는지 확인하세요.
-                                재무 흐름은 한 분기 값과 여러 분기의 방향을 함께 봐야 최근 변화가 드러납니다.
-                            </p>
-                            <p>
-                                거래량 조건을 켜면 거래가 드문 종목을 걸러낼 수 있어요.
-                                후보를 고른 뒤에는 사업이 비슷한 기업끼리 같은 지표를 비교하세요.
-                                사업이 다른 기업끼리는 이익률과 자산 구성이 왜 다른지 볼 수 있어요.
-                            </p>
-                            <p>
-                                비교할 종목을 정했다면 같은 날짜의 가격을 맞춰 보세요.
-                                그날 거래가 없던 종목은 화면에 표시된 실제 거래일을 확인하세요.
-                                가격 차이가 커진 이유는 각 기업의 분석 화면에서 재무 흐름으로 확인할 수 있어요.
-                            </p>
-                            <p>
-                                퀀트 투자는 같은 기준을 여러 기업에 적용해 후보를 찾는 방법이에요.
-                                PBR은 주가가 주당 장부가치의 몇 배인지 나타냅니다.
-                                PER은 주가가 주당 이익의 몇 배인지 나타냅니다.
-                                이익이 일시적으로 늘었거나 적자로 돌아선 기업은 PER로 판단하기 어려워요.
-                                두 배수가 낮은 종목을 찾았다면 최근 공시와 여러 분기 실적을 함께 확인하세요.
-                            </p>
-                        </section>
-                    )}
-                    {home && (
-                        <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label="아침 종목 메일과 종목 살펴보기">
-                            <p>
-                                <strong>3년 평균 환율</strong>은 지난 3년 동안 매일 공표된 환율의 평균이에요.
-                                지금 환율이 평소보다
-                                얼마나 높거나 낮은지 가늠할 때 씁니다.
-                            </p>
-                            <p>
-                                <strong>국제 금값</strong>은 시장이 불안할 때 금 수요가 어떻게 변하는지 볼 때 참고할 수 있어요.
-                                원화로 환산한 금값은 국제 금값과 원·달러 환율을 모두 따라 움직여요.
-                            </p>
-                            <p>
-                                무료 아침 종목 메일은 한국 시간 오전 9시에 도착합니다.
-                                운영팀이 고른 국내외 종목의 분기별 주가와 전략별 적정가를 담았어요.
-                                예시 메일은 로그인 없이 열 수 있어요.
-                            </p>
-                            <p>
-                                구독하려면 예시 메일을 연 뒤 계정을 선택하고 수신 주소를 확인하세요.
-                                메일에서 궁금한 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요.
-                                주가가 낮다면 매출과 이익이 함께 줄고 있는지도 확인하세요.
-                            </p>
-                            <p>
-                                예시 메일에서 종목별 주가와 전략별 적정가가 표시되는 형식을 볼 수 있어요.
-                                가입할 때 국내주식이나 미국주식을 고르면 그 조건에 맞는 최근 발굴 결과를 미리 보여 드립니다.
-                                무료 메일에는 운영팀이 고른 종목 중 신청할 때 고른 조건에 맞는 종목이 실립니다.
-                            </p>
-                            <p>
-                                메일에 실린 종목은 종목 분석에서 최근 주가와 전략별 적정가치 추정치를 함께 볼 수 있어요.
-                                가격 차이가 큰 전략을 찾은 뒤 주요
-                                지표와 재무 흐름을 보면 다음에 확인할 수치를 정하기 쉬워요.
-                                위험 점검에서는 재무 상태나 거래에 주의 신호가 있는지 확인할 수 있어요.
-                            </p>
-                            <p>
-                                메일에 나온 기업과 비슷한 곳을 더 찾으려면 발굴 화면에서 같은 시장을 고르세요.
-                                흑자 기업을 찾을 때와 자산에 비해 주가가 낮은 기업을 찾을 때는 쓰는 조건이 다릅니다.
-                                거래량 조건을 더하면 같은 재무 기준을 통과한 후보의 거래 규모도 알 수 있어요.
-                            </p>
-                            <p>
-                                메일에서 본 종목과 직접 발굴한 종목은 비교 화면에 함께 놓을 수 있어요.
-                                날짜를 고르면 그날의 가격이 나옵니다.
-                                주요
-                                재무 지표는 현재 기준이므로 그날 가격과 구분해서 읽으세요.
-                                후보가 여럿이면 이익 규모와 자산 구성의 차이를 한 화면에서 볼 수 있어요.
-                            </p>
-                            <p>
-                                메일에는 최근 분기 주가와 전략별 적정가의 차이도 나옵니다.
-                                계산에 쓰인 재무 항목은 종목 분석에서, 다른 후보와의 지표 대조는 종목 비교에서 확인하세요.
-                                수신 주소 변경과 수신 해제는 로그인 후 메일 수신 설정에서 할 수 있어요.
-                            </p>
-                            <p>
-                                처음 보는 기업이라면 메일에 표시된 전략부터 확인하세요.
-                                그다음 분석에서 현재가와 적정가치가 얼마나 차이 나는지 보세요.
-                                다른 후보가 궁금하면 발굴에서 같은 시장의 종목을 찾고, 비교 화면에서 기업별 수치를 한곳에 놓고 볼 수 있어요.
-                            </p>
-                            <p>
-                                수익성을 비교할 때는 이익의 크기와 이익률을 구분하세요.
-                                매출 규모가 다른 기업도 같은 기간의 이익률을 보면 매출 중 얼마가 이익으로 남았는지 비교할 수 있어요.
-                                과거 주가를 볼 때는 비교 기준일과 실제 거래일을 확인하세요.
-                                그 뒤에 공개된 실적을 당시에 알 수 있던 정보처럼 해석하지 마세요.
-                            </p>
-                        </section>
-                    )}
+                    <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label="종목 리서치">
+                        {isAdmin && <>
+                        <p>
+                            <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익 대비 주가, 자산 대비 주가로 좁힐 수 있어요.
+                            수익성 조건과 자산 조건을 함께 걸면 두 기준을 모두 통과한 후보만 남습니다.
+                            퀀트 투자가 처음이라면 PBR 같은 기준 하나부터 정해 보세요.
+                        </p>
+                        <p>
+                            <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
+                        </p>
+                        </>}
+                        <p>
+                            <strong>원·달러 환율</strong>은 1달러를 사는 데 필요한 원화 금액이에요. 미국 주가가 그대로여도 환율이 오르면 보유 주식의 원화 환산액이 커지고, 새로 달러를 사는 비용도 늘어요.
+                        </p>
+                        <p>
+                            현재가와 적정가치의 차이가 크다면 분석 화면에서 매출과 이익의 변화를 확인하세요.
+                            부채와 거래 상태에 위험 신호가 있는지도 보세요.
+                            적정가치 추정치는 어떤 재무 항목과 가정을 쓰느냐에 따라 달라집니다.
+                            같은 전략끼리 비교할 때도 재무 자료의 기간을 맞추세요.
+                        </p>
+                        <p>
+                            자산 기준으로 볼 때는 장부상 자산의 구성부터 확인하세요.
+                            현금과 매출채권은 둘 다
+                            유동자산이지만 돈이 들어오는 시점이 다릅니다.
+                            순유동자산 전략은 유동자산에서 부채를 뺀 값을 시가총액과 비교합니다.
+                            이익 기준으로 볼 때는 최근 흑자가 일회성인지, 앞선 분기에도 비슷했는지 재무 흐름에서 확인하세요.
+                        </p>
+                        <p>
+                            종목을 비교할 때는 가격과 함께 기준일, 통화, 재무 기간을 확인하세요.
+                            한국과 미국 기업은 원화와 달러를 구분하고, 주당 가격과 시가총액도 따로 보세요.
+                            고른 후보는 로그인 후 관심종목에 저장할 수 있어요.
+                        </p>
+                        <p>
+                            분석 화면의 전략별 적정가치는 모두 같은 현재가를 기준선으로 씁니다.
+                            기준선과 차이가 큰 전략이 있으면 그 차이가 매출·이익 추정에서 나왔는지, 장부상 자산의 가정에서 나왔는지 확인하세요.
+                            재무 흐름은 한 분기 값과 여러 분기의 방향을 함께 봐야 최근 변화가 드러납니다.
+                        </p>
+                        <p>
+                            거래량 조건을 켜면 거래가 드문 종목을 걸러낼 수 있어요.
+                            후보를 고른 뒤에는 사업이 비슷한 기업끼리 같은 지표를 비교하세요.
+                            사업이 다른 기업끼리는 이익률과 자산 구성이 왜 다른지 볼 수 있어요.
+                        </p>
+                        <p>
+                            비교할 종목을 정했다면 같은 날짜의 가격을 맞춰 보세요.
+                            그날 거래가 없던 종목은 화면에 표시된 실제 거래일을 확인하세요.
+                            가격 차이가 커진 이유는 각 기업의 분석 화면에서 재무 흐름으로 확인할 수 있어요.
+                        </p>
+                        <p>
+                            퀀트 투자는 같은 기준을 여러 기업에 적용해 후보를 찾는 방법이에요.
+                            PBR은 주가가 주당 장부가치의 몇 배인지 나타냅니다.
+                            PER은 주가가 주당 이익의 몇 배인지 나타냅니다.
+                            이익이 일시적으로 늘었거나 적자로 돌아선 기업은 PER로 판단하기 어려워요.
+                            두 배수가 낮은 종목을 찾았다면 최근 공시와 여러 분기 실적을 함께 확인하세요.
+                        </p>
+                    </section>
+                    <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label="아침 종목 메일과 종목 살펴보기">
+                        <p>
+                            <strong>3년 평균 환율</strong>은 지난 3년 동안 매일 공표된 환율의 평균이에요.
+                            지금 환율이 평소보다
+                            얼마나 높거나 낮은지 가늠할 때 씁니다.
+                        </p>
+                        <p>
+                            <strong>국제 금값</strong>은 시장이 불안할 때 금 수요가 어떻게 변하는지 볼 때 참고할 수 있어요.
+                            원화로 환산한 금값은 국제 금값과 원·달러 환율을 모두 따라 움직여요.
+                        </p>
+                        <p>
+                            무료 아침 종목 메일은 한국 시간 오전 9시에 도착합니다.
+                            운영팀이 고른 국내외 종목의 분기별 주가와 전략별 적정가를 담았어요.
+                            예시 메일은 로그인 없이 열 수 있어요.
+                        </p>
+                        <p>
+                            구독하려면 예시 메일을 연 뒤 계정을 선택하고 수신 주소를 확인하세요.
+                            메일에서 궁금한 종목은 분석에서 살펴보고, 비슷한 기업과 비교해 보세요.
+                            주가가 낮다면 매출과 이익이 함께 줄고 있는지도 확인하세요.
+                        </p>
+                        <p>
+                            예시 메일에서 종목별 주가와 전략별 적정가가 표시되는 형식을 볼 수 있어요.
+                            가입할 때 국내주식이나 미국주식을 고르면 그 조건에 맞는 최근 발굴 결과를 미리 보여 드립니다.
+                            무료 메일에는 운영팀이 고른 종목 중 신청할 때 고른 조건에 맞는 종목이 실립니다.
+                        </p>
+                        <p>
+                            메일에 실린 종목은 종목 분석에서 최근 주가와 전략별 적정가치 추정치를 함께 볼 수 있어요.
+                            가격 차이가 큰 전략을 찾은 뒤 주요
+                            지표와 재무 흐름을 보면 다음에 확인할 수치를 정하기 쉬워요.
+                            위험 점검에서는 재무 상태나 거래에 주의 신호가 있는지 확인할 수 있어요.
+                        </p>
+                        <p>
+                            메일에 나온 기업과 비슷한 곳을 더 찾으려면 발굴 화면에서 같은 시장을 고르세요.
+                            흑자 기업을 찾을 때와 자산에 비해 주가가 낮은 기업을 찾을 때는 쓰는 조건이 다릅니다.
+                            거래량 조건을 더하면 같은 재무 기준을 통과한 후보의 거래 규모도 알 수 있어요.
+                        </p>
+                        <p>
+                            메일에서 본 종목과 직접 발굴한 종목은 비교 화면에 함께 놓을 수 있어요.
+                            날짜를 고르면 그날의 가격이 나옵니다.
+                            주요
+                            재무 지표는 현재 기준이므로 그날 가격과 구분해서 읽으세요.
+                            후보가 여럿이면 이익 규모와 자산 구성의 차이를 한 화면에서 볼 수 있어요.
+                        </p>
+                        <p>
+                            메일에는 최근 분기 주가와 전략별 적정가의 차이도 나옵니다.
+                            계산에 쓰인 재무 항목은 종목 분석에서, 다른 후보와의 지표 대조는 종목 비교에서 확인하세요.
+                            수신 주소 변경과 수신 해제는 로그인 후 메일 수신 설정에서 할 수 있어요.
+                        </p>
+                        <p>
+                            처음 보는 기업이라면 메일에 표시된 전략부터 확인하세요.
+                            그다음 분석에서 현재가와 적정가치가 얼마나 차이 나는지 보세요.
+                            다른 후보가 궁금하면 발굴에서 같은 시장의 종목을 찾고, 비교 화면에서 기업별 수치를 한곳에 놓고 볼 수 있어요.
+                        </p>
+                        <p>
+                            수익성을 비교할 때는 이익의 크기와 이익률을 구분하세요.
+                            매출 규모가 다른 기업도 같은 기간의 이익률을 보면 매출 중 얼마가 이익으로 남았는지 비교할 수 있어요.
+                            과거 주가를 볼 때는 비교 기준일과 실제 거래일을 확인하세요.
+                            그 뒤에 공개된 실적을 당시에 알 수 있던 정보처럼 해석하지 마세요.
+                        </p>
+                    </section>
                 </div>
             </div>
         );
@@ -329,7 +321,7 @@ export default function MailingOnboarding({ home = false, signedIn, email, marke
 
             <nav aria-label="단계 이동" className={`${styles.actions} fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] sm:px-8`}>
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
-                    <button type="button" className={button} disabled={step === 1 && signedIn && !home} onClick={goBack}>이전</button>
+                    <button type="button" className={button} onClick={goBack}>이전</button>
                     {step === 3 ? (
                         <Link href={{ pathname: "/mailing", query: { preference: `${[...selectedMarkets].sort().join(",")}:${selectedCriteria.map(Number).join("")}` } }} className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             무료 종목 메일 신청

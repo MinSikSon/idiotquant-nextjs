@@ -1,5 +1,7 @@
 "use client";
 
+import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -480,10 +482,6 @@ function ScreenerContent() {
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
-    const [availableDates, setAvailableDates] = useState<string[]>([]);
-    const [weeklyPeriods, setWeeklyPeriods] = useState<string[]>([]);
-    const [datesLoading, setDatesLoading] = useState(false);
-    const [datesError, setDatesError] = useState(false);
     const weeklyPeriod = isAdmin && selectedDate.startsWith("weekly:") ? selectedDate.slice(7) : null;
     const requestedDate = isAdmin && !weeklyPeriod ? selectedDate : "latest";
     // 비로그인 시 관심종목 사용 → 로그인 페이지로 유도 (복귀 URL 보존)
@@ -599,8 +597,8 @@ function ScreenerContent() {
         () => parseViewMode(searchParams.get('view') ?? saved.view)
     );
 
-    useEffect(() => {
-        if (!filterOpen) return;
+    const bindFilterDrawer = useCallback((drawer: HTMLDivElement | null) => {
+        if (!drawer) return;
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') setFilterOpen(false);
         };
@@ -612,35 +610,32 @@ function ScreenerContent() {
             if (isMobile) document.body.style.overflow = previousOverflow;
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, [filterOpen]);
+    }, []);
 
     // 날짜 목록은 관리자에게만 요청하고, 현재 시장의 일간·주간 스캔일만 선택지로 보여준다.
-    useEffect(() => {
-        if (!isAdmin) return;
-        let active = true;
-        setDatesLoading(true);
-        setDatesError(false);
-        Promise.all([getScanDailyDates(country), getScanWeeklyPeriods(country)]).then(([result, weeklyResult]: any[]) => {
-            if (!active) return;
-            if (result?.success === false || weeklyResult?.success === false) throw new Error("scan dates unavailable");
-            const dates = [...new Set<string>((result?.data ?? [])
-                .filter((item: any) => (item.total_cnt ?? item.cnt ?? 0) > 0)
-                .map((item: any) => String(item.scan_date).replaceAll("-", ""))
-                .filter((date: string) => /^\d{8}$/.test(date)))].sort((a, b) => b.localeCompare(a));
-            const weeks = [...new Set<string>((weeklyResult?.data ?? [])
-                .filter((item: any) => (item.total_stocks ?? 0) > 0)
-                .map((item: any) => String(item.period_label))
-                .filter((period: string) => /^\d{8}$/.test(period)))].sort((a, b) => b.localeCompare(a));
-            setAvailableDates(dates);
-            setWeeklyPeriods(weeks);
-            setSelectedDate(current => current === "latest" || dates.includes(current) || (current.startsWith("weekly:") && weeks.includes(current.slice(7))) ? current : "latest");
-        }).catch(() => {
-            if (active) setDatesError(true);
-        }).finally(() => {
-            if (active) setDatesLoading(false);
-        });
-        return () => { active = false; };
-    }, [isAdmin, country]);
+    const loadArchive = useCallback(async () => {
+        const [result, weeklyResult] = await Promise.all([getScanDailyDates(country), getScanWeeklyPeriods(country)]);
+        if (result?.success === false || weeklyResult?.success === false) throw new Error("scan dates unavailable");
+        const dates = [...new Set<string>((result?.data ?? [])
+            .filter((item: any) => (item.total_cnt ?? item.cnt ?? 0) > 0)
+            .map((item: any) => String(item.scan_date).replaceAll("-", ""))
+            .filter((date: string) => /^\d{8}$/.test(date)))].sort((a, b) => b.localeCompare(a));
+        const weeks = [...new Set<string>((weeklyResult?.data ?? [])
+            .filter((item: any) => (item.total_stocks ?? 0) > 0)
+            .map((item: any) => String(item.period_label))
+            .filter((period: string) => /^\d{8}$/.test(period)))].sort((a, b) => b.localeCompare(a));
+        return { dates, weeks };
+    }, [country]);
+    const { result: archive } = useClientQuery(isAdmin ? loadArchive : null);
+    const availableDates = archive?.data?.dates ?? [];
+    const weeklyPeriods = archive?.data?.weeks ?? [];
+    const datesLoading = isAdmin && !archive;
+    const datesError = Boolean(archive?.error);
+    if (archive?.data && selectedDate !== "latest"
+        && !availableDates.includes(selectedDate)
+        && !(selectedDate.startsWith("weekly:") && weeklyPeriods.includes(selectedDate.slice(7)))) {
+        setSelectedDate("latest");
+    }
 
     // 로그인 여부와 관계없이 전체 종목에 필터·정렬을 적용한다.
     useEffect(() => {
@@ -650,9 +645,7 @@ function ScreenerContent() {
         ));
     }, [dispatch, sessionStatus, country, requestedDate, weeklyPeriod]);
 
-    useEffect(() => {
-        if (isLoggedIn) dispatch(reqGetMyLikes());
-    }, [dispatch, isLoggedIn]);
+    useLoadWatchlist(isLoggedIn);
 
     // 현재 필터 상태를 그대로 재현하는 쿼리 스트링 (URL 동기화 + 공유 링크 공용)
     const queryString = useMemo(() => {
@@ -979,8 +972,8 @@ function ScreenerContent() {
         purpose: etfCreationMode ? "etf" : undefined,
     } : undefined;
 
-    useEffect(() => {
-        if (isLoading) return;
+    const restoreScroll = useCallback((page: HTMLDivElement | null) => {
+        if (!page || isLoading) return;
         try {
             const key = 'screener:return-position';
             const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
@@ -1185,8 +1178,6 @@ function ScreenerContent() {
         setEtfSelectionError('');
         setWorldcupAnswers([]);
         setSelectedDate("latest");
-        setAvailableDates([]);
-        setWeeklyPeriods([]);
         setMarkets(new Set());
         setSectors(new Set());
         // 두 시장의 시가총액 입력 단위가 달라 이전 값을 옮길 수 없다.
@@ -1201,7 +1192,7 @@ function ScreenerContent() {
 
     return (
         <Tooltip.Provider delayDuration={300}>
-        <div id="screener-page" className={cn(styles.page, "landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
+        <div ref={restoreScroll} id="screener-page" className={cn(styles.page, "landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
             <ToastContainer toasts={toasts} onRemove={removeToast} />
 
             {/* ── 페이지 헤더 (공통 규칙) ── */}
@@ -1501,7 +1492,7 @@ function ScreenerContent() {
 
             {/* ── 필터 서랍 ── */}
             {filterOpen && (
-                <div id="screener-filters" aria-label={t("advanced")} className={styles.drawer}>
+                <div ref={bindFilterDrawer} id="screener-filters" aria-label={t("advanced")} className={styles.drawer}>
                     <div className="service-container">
                         <section className={styles.drawerFrame}>
 

@@ -10,7 +10,7 @@
  * 공짜로 붙는다.
  */
 
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 export default function Panel({
     title,
@@ -56,8 +56,8 @@ export default function Panel({
         };
     }, []);
 
-    useEffect(() => {
-        if (!onClose || closeKey) return;
+    const bindEscape = useCallback((backdrop: HTMLDivElement | null) => {
+        if (!backdrop || !onClose || closeKey) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
                 e.preventDefault();
@@ -93,6 +93,7 @@ export default function Panel({
 
     return (
         <div
+            ref={bindEscape}
             className={`absolute ${belowLog ? "top-[5rem] bottom-0 md:top-0" : "inset-y-0"} ${side === "left" ? "left-0 w-1/2" : side === "right" ? "right-0 w-1/2" : "inset-x-0"} z-20 flex justify-center overflow-y-auto bg-[var(--rg-scrim)] p-3 ${
                 align === "center" ? "items-center" : "items-start pt-6 sm:pt-10"
             }`}

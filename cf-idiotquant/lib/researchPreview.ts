@@ -3,12 +3,6 @@ import { isUsTicker } from "./utils/stockSearchInput";
 export const PREVIEW_STRATEGIES = ["low_per", "low_pbr", "ncav"] as const;
 export const PREVIEW_RESULT_LIMIT = 5;
 
-export function researchDetailPath(value: unknown) {
-    if (typeof value !== "string" || !/^\/(analyze|screener|compare)\?/.test(value)) return;
-    const url = new URL(value, "https://example.invalid");
-    if (url.searchParams.get("detail") === "1") return url.pathname + url.search;
-}
-
 export function previewScanQuery(country: string, strategy: string) {
     return new URLSearchParams({ country, strategy, date: "latest", limit: String(PREVIEW_RESULT_LIMIT), sort: "market_cap", order: "desc" });
 }

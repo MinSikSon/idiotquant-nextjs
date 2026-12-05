@@ -146,24 +146,32 @@ function ComparePageContent() {
   const today = localToday();
   const dateInvalid = !!dateInput && !isComparisonDate(dateInput, today);
 
+  const restored = useRef(false);
   useEffect(() => {
-    if (sessionLoading) return;
-    try {
-      // 직접 발굴 링크로 진입해도 저장된 종목을 복원한 뒤 초과 여부를 확인한다.
-      if (!stocks.length && !dates.length && !loading && !dateLoading) {
-        const saved = readComparisonSnapshot(localStorage.getItem(COMPARISON_STORAGE_KEY));
-        if (saved) dispatch(restoreComparison({ ...saved, dateInput: saved.dateInput || defaultComparisonDates()[0], stocks: saved.stocks.slice(0, limits.stocks), dates: saved.dates.slice(0, limits.dates) }));
-        else if (!dateInput) dispatch(setDateInput(defaultComparisonDates()[0]));
-      }
-    } catch { setStorageFailed(true); }
-    setComparisonReady(true);
+    if (sessionLoading) {
+      restored.current = false;
+      return;
+    }
+    if (!restored.current) {
+      restored.current = true;
+      try {
+        // 직접 발굴 링크로 진입해도 저장된 종목을 복원한 뒤 초과 여부를 확인한다.
+        if (!stocks.length && !dates.length && !loading && !dateLoading) {
+          const saved = readComparisonSnapshot(localStorage.getItem(COMPARISON_STORAGE_KEY));
+          if (saved) dispatch(restoreComparison({ ...saved, dateInput: saved.dateInput || defaultComparisonDates()[0], stocks: saved.stocks.slice(0, limits.stocks), dates: saved.dates.slice(0, limits.dates) }));
+          else if (!dateInput) dispatch(setDateInput(defaultComparisonDates()[0]));
+        }
+      } catch { setStorageFailed(true); }
+      setComparisonReady(true);
+    }
+    dispatch(applyLimits(limits));
     // 저장본 복원은 페이지 진입 시 세션 한도가 정해진 뒤 한 번만 한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionLoading]);
+  }, [sessionLoading, limits, dispatch]);
 
   useEffect(() => {
-    if (!comparisonReady || sessionLoading || loading || dateLoading) return;
-    for (const stock of stocks) {
+    if (!comparisonReady || loading || dateLoading) return;
+    if (!sessionLoading) for (const stock of stocks) {
       const missing = dates.flatMap(date => {
         const price = stock.prices[date];
         const key = `${stock.id}:${date}:${price?.priceDate}`;
@@ -183,17 +191,14 @@ function ComparePageContent() {
         }
       })();
     }
-  }, [comparisonReady, sessionLoading, loading, dateLoading, stocks, dates, dispatch]);
-
-  useEffect(() => {
-    if (!comparisonReady || loading || dateLoading) return;
     try {
       localStorage.setItem(COMPARISON_STORAGE_KEY, serializeComparison({ stocks, dates, query, dateInput }));
       setStorageFailed(false);
     } catch { setStorageFailed(true); }
-  }, [comparisonReady, stocks, dates, query, dateInput, loading, dateLoading]);
+  }, [comparisonReady, stocks, dates, query, dateInput, loading, dateLoading, dispatch, sessionLoading]);
 
-  useEffect(() => {
+  const bindRecentStocks = useCallback((section: HTMLElement | null) => {
+    if (!section) return;
     recentStocksRef.current = [];
     try {
       const saved = JSON.parse(window.localStorage.getItem(RECENT_STOCKS_KEY) ?? '[]');
@@ -299,10 +304,6 @@ function ComparePageContent() {
     if (planComparisonImport(stocks, tickers, market, limits.stocks).exceedsLimit) setPendingImport(request);
     else void runImport(request, false);
   }, [comparisonReady, sessionLoading, limits.stocks, importSource, loading, dateLoading, stocks, runImport, searchParams]);
-  useEffect(() => {
-    if (sessionLoading) return;
-    dispatch(applyLimits(limits));
-  }, [sessionLoading, limits.dates, limits.stocks, dispatch]);
   const pricesByStock = useMemo(() => new Map(stocks.map(stock => [stock.id, comparisonPrices(stock, dates)])), [stocks, dates]);
   const priceReturns = useMemo(() => calculatePriceReturns(stocks.flatMap(stock => dates.map(date => ({
     id: `${stock.id}:${date}`, ticker: stock.ticker, market: stock.market,
@@ -405,7 +406,7 @@ function ComparePageContent() {
       mobileCompact
       share={!loading && !dateLoading && stocks.length ? { getSnapshot: () => compareSnapshot(stocks, dates) } : undefined}
     />
-    <main className={`${PAGE_WIDTH.data} service-content`}>
+    <main ref={bindRecentStocks} className={`${PAGE_WIDTH.data} service-content`}>
       <section aria-label={t("addSection")}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">{t("stocks")}</h2>

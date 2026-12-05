@@ -57,6 +57,8 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
       } as Record<string, unknown>)[selector],
     },
     '@/lib/features/algorithmTrade/algorithmTradeSlice': { selectNcavDailyList: 'selectNcavDailyList', reqGetNcavDailyList: (args: unknown) => ({ scan: args }) },
+    '@/lib/utils/clientQuery': { useClientQuery: () => ({ result: undefined }) },
+    '@/lib/features/stockLikes/useLoadWatchlist': { useLoadWatchlist: () => {} },
     '@/lib/utils': { cn: (...args: unknown[]) => args.filter(Boolean).join(' ') },
     '@/lib/utils/scanFinancials': { scanTradingAmount: () => 0 },
     '@/lib/constants/strategies': strategies,
@@ -73,8 +75,12 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   const output = { exports: {} as { ScreenerContent: () => any } };
   runInNewContext(script, {
     module: output, exports: output.exports, URLSearchParams, console,
-    window: { location: { search: query } },
-    localStorage: { getItem: (key: string) => key === 'screener:filters' ? JSON.stringify(savedFilters) : null },
+    window: { location: { search: query }, history: { replaceState() {} } },
+    localStorage: {
+      getItem: (key: string) => key === 'screener:filters' ? JSON.stringify(savedFilters) : null,
+      setItem() {},
+      removeItem() {},
+    },
     require: (name: string) => modules[name] ?? stub,
   });
   let nodes: any[] = [];
@@ -96,7 +102,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
 
 test('비로그인도 전체 종목을 필터·정렬한 상위 10개를 보고 현재 조건을 공유한다', () => {
   const page = screen('maxpbr=1&sort=ncav_ratio&order=asc');
-  page.effects.slice(0, 4).forEach(effect => effect());
+  page.effects.forEach(effect => effect());
   assert.equal(page.requests.length, 1);
   assert.equal(page.requests[0].scan.limit, undefined);
   const rows = page.nodes().filter(node => node.type === 'StockValuationRow');

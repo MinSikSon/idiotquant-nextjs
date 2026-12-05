@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useClientQuery } from "@/lib/utils/clientQuery";
+import { useState } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import styles from './tradingOperations.module.css';
@@ -23,40 +24,29 @@ const dateTime = new Intl.DateTimeFormat('ko-KR', {
 });
 const market = { KR: '국내', US: '미국' };
 
+async function loadReviews(signal: AbortSignal): Promise<OrderReview[]> {
+    const response = await fetch(endpoint, { cache: 'no-store', signal });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || payload?.success !== true || !Array.isArray(payload.data)) {
+        throw new Error(payload?.error || '주문 잠금 목록을 불러오지 못했습니다.');
+    }
+    return payload.data;
+}
+
 export default function AdminOrderReviews({ refresh }: { refresh: number }) {
-    const [rows, setRows] = useState<OrderReview[] | null>(null);
-    const [request, setRequest] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [loadError, setLoadError] = useState('');
+    const [releaseRevision, setReleaseRevision] = useState(0);
+    const { result } = useClientQuery(loadReviews, `${refresh}:${releaseRevision}`);
+    const [lastRows, setLastRows] = useState<OrderReview[] | null>(null);
+    if (result?.data && result.data !== lastRows) setLastRows(result.data);
+    const rows = result?.data ?? lastRows;
+    const loading = !result;
+    const loadError = result?.error instanceof Error ? result.error.message
+        : result?.error ? '주문 잠금 목록을 불러오지 못했습니다.' : '';
     const [actionError, setActionError] = useState('');
     const [notice, setNotice] = useState('');
-    const [confirmed, setConfirmed] = useState<string | null>(null);
+    const [confirmation, setConfirmation] = useState<{ key: string; rows: OrderReview[] | null } | null>(null);
+    const confirmed = result?.data && confirmation?.rows === result.data ? confirmation.key : null;
     const [releasing, setReleasing] = useState<string | null>(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        async function load() {
-            setLoading(true);
-            setLoadError('');
-            setConfirmed(null);
-            try {
-                const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
-                const payload = await response.json().catch(() => null);
-                if (!response.ok || payload?.success !== true || !Array.isArray(payload.data)) {
-                    throw new Error(payload?.error || '주문 잠금 목록을 불러오지 못했습니다.');
-                }
-                if (!controller.signal.aborted) setRows(payload.data);
-            } catch (error) {
-                if (!controller.signal.aborted) {
-                    setLoadError(error instanceof Error ? error.message : '주문 잠금 목록을 불러오지 못했습니다.');
-                }
-            } finally {
-                if (!controller.signal.aborted) setLoading(false);
-            }
-        }
-        void load();
-        return () => controller.abort();
-    }, [refresh, request]);
 
     async function release(row: OrderReview, key: string) {
         if (confirmed !== key || !row.can_resume || releasing || loading || loadError) return;
@@ -77,10 +67,9 @@ export default function AdminOrderReviews({ refresh }: { refresh: number }) {
         } catch (error) {
             setActionError(error instanceof Error ? error.message : '잠금 해제 결과를 확인하지 못했습니다.');
         } finally {
-            setConfirmed(null);
-            setLoading(true);
+            setConfirmation(null);
             setReleasing(null);
-            setRequest(value => value + 1);
+            setReleaseRevision(value => value + 1);
         }
     }
 
@@ -116,7 +105,7 @@ export default function AdminOrderReviews({ refresh }: { refresh: number }) {
                     {row.can_resume ? <div className={styles.reviewActions}>
                         <label>
                             <input type="checkbox" disabled={disabled} checked={confirmed === key}
-                                onChange={event => setConfirmed(event.target.checked ? key : null)} />
+                                onChange={event => setConfirmation(event.target.checked ? { key, rows } : null)} />
                             증권사 주문 내역을 확인했습니다
                         </label>
                         <button className={cn(styles.button, styles.reviewRelease)} type="button" disabled={disabled || confirmed !== key}

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { hasPaidResearchAccess, hasValuationHistoryAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
-import { newsletterUrl, parseStockKey } from "@/lib/utils/newsletterValuation";
+import { hasPaidResearchAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 
 import { cancellationLabel, type Cancellation } from "@/lib/utils/billingCancellation";
@@ -53,14 +52,13 @@ type BillingData = {
     } | null;
 };
 
-export default function BillingCheckout({ adminSandbox = false, memberSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, newsletterStock, researchDestination }: {
+export default function BillingCheckout({ adminSandbox = false, memberSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, researchDestination }: {
     adminSandbox?: boolean;
     memberSandbox?: boolean;
     paddleEnabled: boolean;
     returnedSessionId: string | null;
     canceled: boolean;
     failed: boolean;
-    newsletterStock?: string;
     researchDestination?: { path: ResearchPath; href: string };
 }) {
     const sandboxOnly = adminSandbox || memberSandbox;
@@ -82,7 +80,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     useEffect(() => {
         let current = true;
         let timer: ReturnType<typeof setTimeout> | undefined;
-        const stock = parseStockKey(newsletterStock);
         const query = returnedSessionId ? `?session_id=${encodeURIComponent(returnedSessionId)}` : "";
         async function load(remaining: number) {
             const result = await apiRequest(`${billingEndpoint}${query}`);
@@ -91,10 +88,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 if (sandboxOnly && result.data.paddle?.sandbox !== true) {
                     setLoadError("Paddle Sandbox 설정을 확인해 주세요.");
                     setLoading(false);
-                    return;
-                }
-                if (!adminSandbox && stock && hasValuationHistoryAccess(result, memberSandbox)) {
-                    window.location.replace(newsletterUrl("history", stock));
                     return;
                 }
                 setLoadError("");
@@ -110,7 +103,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         }
         void load(10);
         return () => { current = false; clearTimeout(timer); };
-    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, newsletterStock, refresh, returnedSessionId]);
+    }, [adminSandbox, memberSandbox, sandboxOnly, billingEndpoint, refresh, returnedSessionId]);
 
     const token = billing?.paddle?.clientToken;
     const sandbox = billing?.paddle?.sandbox;
@@ -128,7 +121,8 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         }
     }, [sdkReady, token, sandbox]);
 
-    useEffect(() => {
+    const bindPaddleEvents = useCallback((checkout: HTMLElement | null) => {
+        if (!checkout) return;
         function handlePaddleEvent(event: Event) {
             const name = (event as CustomEvent<string>).detail;
             if (name !== "checkout.closed" && name !== "checkout.error") return;
@@ -162,7 +156,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         if (result.success && typeof checkout?.checkoutId === "string") {
             const success = new URL(adminSandbox ? "/admin/billing/paddle" : "/billing", window.location.origin);
             success.searchParams.set("session_id", checkout.checkoutId);
-            if (newsletterStock) success.searchParams.set("newsletter", newsletterStock);
             if (!adminSandbox && researchDestination) success.searchParams.set("research", researchDestination.href);
             if (checkout.pending) {
                 window.location.assign(success.href);
@@ -224,7 +217,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         setRequestingCancellation(false);
     }
 
-    const newsletter = parseStockKey(newsletterStock);
     const pending = billing?.returnStatus === "pending";
     const subscriptionStatus = billing?.paddle?.subscriptionStatus;
     const scheduledEndAt = billing?.alerts?.scheduledEndAt;
@@ -236,7 +228,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
         : failed ? "결제 인증에 실패했습니다. 다시 시도해 주세요." : "";
 
     return (
-        <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
+        <main ref={bindPaddleEvents} className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
             {paddleEnabled && <Script
                 src="https://cdn.paddle.com/paddle/v2/paddle.js"
                 onReady={() => setSdkReady(true)}
@@ -246,7 +238,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                 <Link href={adminSandbox ? "/admin/billing" : "/profile"} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">
                     {adminSandbox ? "구독관리" : "내 계정"}
                 </Link>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{adminSandbox ? "Paddle 구독 테스트" : memberSandbox ? "이용권 관리" : newsletter ? "과거 적정가 이용권" : researchDestination ? "종목 리서치 구독" : "이용권 관리"}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{adminSandbox ? "Paddle 구독 테스트" : memberSandbox ? "이용권 관리" : researchDestination ? "종목 리서치 구독" : "이용권 관리"}</h1>
                 {(sandboxOnly || sandbox) && <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.</p>}
             </div>
 
@@ -264,11 +256,6 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                         prefetch={false}
                         className="service-button inline-flex min-h-11 items-center px-3 font-semibold">
                         {RESEARCH_FEATURES[researchDestination.path].title} 이용하기
-                    </Link>}
-                    {newsletter && !pending && !redirecting && <Link
-                        href={newsletterUrl("result", newsletter)}
-                        className="service-button inline-flex min-h-11 items-center px-3 font-semibold">
-                        현재 적정가로 돌아가기
                     </Link>}
                     {status && (
                         <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">

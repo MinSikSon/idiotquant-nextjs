@@ -51,13 +51,11 @@ export default auth((req: any) => {
         path === "/ads.txt" ||
         path === "/" ||
         path === "/search" ||
-        path === "/newsletter" ||
         path === "/mailing/onboarding" ||
         // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||
         path === "/analyze" ||
         path === "/compare" ||
-        path === "/research-access" ||
         path === "/share" ||
         path === "/screener" ||
         // 공개 피드, 초안, 공개 양식은 로그인 없이 볼 수 있다. 공개 요청은 API에서 인증한다.

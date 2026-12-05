@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { latestCompletedQuarter, seoulDate } from "@/lib/utils/newsletterValuation";
-import { sampleSnapshots, sampleStocks } from "../../newsletter/historySample";
+import { sampleSnapshots, sampleStocks } from "./historySample";
 import styles from "./mailing.module.css";
 
 const series = [

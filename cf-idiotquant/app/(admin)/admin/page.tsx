@@ -1,7 +1,8 @@
 "use client";
 
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import OpenDartUsage from "./OpenDartUsage";
 import { Shield, ArrowRight, BookOpen, Clock, CreditCard, Mail } from "lucide-react";
@@ -15,34 +16,24 @@ interface UserRow {
   role: string;
 }
 
+const loadUsers = (signal: AbortSignal) => fetch("/api/proxy/admin/users", { signal })
+  .then(response => response.json() as Promise<{ success: true; users: UserRow[] } | { success: false; error?: string }>);
+const loadCooldown = (signal: AbortSignal) => fetch("/api/proxy/user/withdraw-cooldown", { signal })
+  .then(response => response.json() as Promise<{ days?: number }>);
+
 export default function AdminPage() {
   const { data: session, status } = useSession();
-  const [users, setUsers] = useState<UserRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const [cooldownDays, setCooldownDays] = useState("");
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+  const { result: usersResult } = useClientQuery(isAdmin ? loadUsers : null);
+  const { result: cooldownResult } = useClientQuery(isAdmin ? loadCooldown : null);
+  const users = usersResult?.data?.success ? usersResult.data.users : [];
+  const loading = !usersResult;
+  const error = usersResult?.error ? String(usersResult.error)
+    : usersResult?.data && !usersResult.data.success ? usersResult.data.error ?? "불러오기 실패" : null;
+  const [editedCooldown, setCooldownDays] = useState<string>();
+  const cooldownDays = editedCooldown ?? (cooldownResult?.data?.days == null ? "" : String(cooldownResult.data.days));
   const [cooldownSaving, setCooldownSaving] = useState(false);
   const [cooldownMsg, setCooldownMsg] = useState<string | null>(null);
-
-  const isAdmin = (session?.user as any)?.role === "admin";
-
-  useEffect(() => {
-    if (!isAdmin) return;
-    fetch("/api/proxy/admin/users")
-      .then(r => r.json())
-      .then(data => {
-        if (data.success) setUsers(data.users);
-        else setError(data.error ?? "불러오기 실패");
-      })
-      .catch(e => setError(String(e)))
-      .finally(() => setLoading(false));
-
-    fetch("/api/proxy/user/withdraw-cooldown")
-      .then(r => r.json())
-      .then(d => { if (d?.days != null) setCooldownDays(String(d.days)); })
-      .catch(() => {});
-  }, [isAdmin]);
 
   const saveCooldown = async () => {
     setCooldownSaving(true);

@@ -3,9 +3,9 @@
 import { useState, type KeyboardEvent } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, usePlotArea, XAxis, YAxis } from "recharts";
 import { newsletterNumber, quarterNumber, valuationQuarters, type Market, type ValuationSnapshot } from "@/lib/utils/newsletterValuation";
-import styles from "./newsletter.module.css";
+import styles from "./valuation-history.module.css";
 
-export const strategyDescriptions: Partial<Record<string, string>> = {
+const strategyDescriptions: Partial<Record<string, string>> = {
     SRIM: "회사가 투자자 기대보다 얼마나 더 벌 수 있는지 봐요.",
     PER: "회사가 한 해에 남긴 이익을 봐요.",
     PBR: "회사가 가진 것에서 빚을 빼면 얼마인지 봐요.",
@@ -16,7 +16,7 @@ function formatPrice(price: number, market: Market) {
     return market === "US" ? `$${newsletterNumber(price, market)}` : `${newsletterNumber(price, market)}원`;
 }
 
-export function PriceAxis({ snapshot, market, historical = false, compact = historical, period }: {
+function PriceAxis({ snapshot, market, historical = false, compact = historical, period }: {
     snapshot: ValuationSnapshot; market: Market; historical?: boolean; compact?: boolean; period?: string;
 }) {
     const points = snapshot.models.flatMap(model => model.targetPrice === null ? [] : [{
@@ -190,9 +190,9 @@ export function HistoricalComparison({ snapshots, current, market, through, samp
                 <div className={styles.periodHeading}><strong>{period}</strong></div>
                 <p className={styles.comparisonEmpty} role="status">주가와 적정가 기록이 없습니다.</p>
             </section>}
-        {data.some(point => point.price !== null) && <section className={`${styles.chartCard} ${styles.trendCard}`} aria-labelledby="newsletter-trend">
+        {data.some(point => point.price !== null) && <section className={`${styles.chartCard} ${styles.trendCard}`} aria-labelledby="valuation-trend">
             <div>
-                <h2 id="newsletter-trend" className="sr-only">
+                <h2 id="valuation-trend" className="sr-only">
                     {activeStrategy ? "주가와 적정가 추이" : "주가 추이"}
                 </h2>
                 <div className={styles.legend}>
@@ -210,22 +210,22 @@ export function HistoricalComparison({ snapshots, current, market, through, samp
                 aria-valuetext={period} onKeyDown={handleTrendKey}>
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <LineChart data={data} margin={{ top: 8, right: 10, bottom: 0, left: 8 }} accessibilityLayer={false}>
-                        <CartesianGrid vertical={false} stroke="var(--newsletter-line)" strokeOpacity={0.55} strokeDasharray="3 4" />
+                        <CartesianGrid vertical={false} stroke="var(--valuation-line)" strokeOpacity={0.55} strokeDasharray="3 4" />
                         <XAxis type="number" dataKey="time" domain={["dataMin", "dataMax"]} ticks={timeTicks} minTickGap={4}
-                            interval="preserveStartEnd" axisLine={{ stroke: "var(--newsletter-ink)" }}
+                            interval="preserveStartEnd" axisLine={{ stroke: "var(--valuation-ink)" }}
                             tickFormatter={value => `${new Date(value).getUTCFullYear() % 100}년`} />
                         <YAxis width={3} domain={["auto", "auto"]} tick={false} tickLine={false}
-                            axisLine={{ stroke: "var(--newsletter-ink)" }} />
+                            axisLine={{ stroke: "var(--valuation-ink)" }} />
                         <Tooltip wrapperClassName={styles.trendTooltip} labelFormatter={value => data.find(point => point.time === Number(value))?.scanDate ?? ""}
                             formatter={(value, name) => [formatPrice(Number(value), market), name]}
-                            contentStyle={{ color: "var(--newsletter-ink)", background: "var(--newsletter-card)", borderColor: "var(--newsletter-line)" }} />
+                            contentStyle={{ color: "var(--valuation-ink)", background: "var(--valuation-card)", borderColor: "var(--valuation-line)" }} />
                         {lossAreas.map(({ x1, x2 }) => <ReferenceArea key={x1} x1={x1} x2={x2}
-                            fill="var(--newsletter-loss)" fillOpacity={0.18} stroke="none" />)}
-                        {selectedTime !== undefined && <ReferenceLine x={selectedTime} stroke="var(--newsletter-teal)" strokeWidth={1.5} strokeDasharray="4 3" />}
-                        <Line dataKey="price" name="주가" stroke="var(--newsletter-price)" strokeWidth={2.5}
+                            fill="var(--valuation-loss)" fillOpacity={0.18} stroke="none" />)}
+                        {selectedTime !== undefined && <ReferenceLine x={selectedTime} stroke="var(--valuation-teal)" strokeWidth={1.5} strokeDasharray="4 3" />}
+                        <Line dataKey="price" name="주가" stroke="var(--valuation-price)" strokeWidth={2.5}
                             strokeLinecap="round" strokeLinejoin="round" dot={{ r: 2.5 }} isAnimationActive={false} />
                         {activeStrategy && <Line dataKey="target" name={`${activeStrategy} 적정가`} type="stepAfter"
-                            stroke="var(--newsletter-teal)" strokeWidth={3} strokeLinecap="round"
+                            stroke="var(--valuation-teal)" strokeWidth={3} strokeLinecap="round"
                             dot={{ r: 2.5 }} connectNulls={false} isAnimationActive={false} />}
                         <TrendDateSelector onSelect={selectTrendDate} />
                     </LineChart>
