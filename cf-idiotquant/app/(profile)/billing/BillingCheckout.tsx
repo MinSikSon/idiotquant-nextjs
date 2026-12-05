@@ -9,6 +9,7 @@ import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 
 import { cancellationLabel, type Cancellation } from "@/lib/utils/billingCancellation";
 import { useClientQuery } from "@/lib/utils/clientQuery";
+import { PaddleCyclePicker, PaddlePlanPrice, type PaddleCycle, type PaddleOffers } from "./PaddlePlanPricing";
 
 type Money = { amount: number; currency: string };
 type PaddleSdk = {
@@ -28,6 +29,7 @@ type PaddleSdk = {
 };
 
 const paddleSdk = () => (window as Window & { Paddle?: PaddleSdk }).Paddle;
+const loadMailingSettings = (signal: AbortSignal) => apiRequest("/billing/mailing", { signal });
 
 function waitForBillingRetry(signal: AbortSignal) {
     return new Promise<void>(resolve => {
@@ -51,6 +53,8 @@ type BillingData = {
         sandbox: boolean;
         subscriptionStatus: "active" | "trialing" | "past_due" | "paused" | null;
         pendingRecipient: string | null;
+        pendingCycle?: PaddleCycle | null;
+        offers?: PaddleOffers | null;
     };
     alerts?: {
         sessionId: string;
@@ -65,7 +69,7 @@ type BillingData = {
     } | null;
 };
 
-export default function BillingCheckout({ adminSandbox = false, memberSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, researchDestination }: {
+export default function BillingCheckout({ adminSandbox = false, memberSandbox = false, paddleEnabled, returnedSessionId, canceled, failed, researchDestination, initialCycle = "monthly" }: {
     adminSandbox?: boolean;
     memberSandbox?: boolean;
     paddleEnabled: boolean;
@@ -73,6 +77,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     canceled: boolean;
     failed: boolean;
     researchDestination?: { path: ResearchPath; href: string };
+    initialCycle?: PaddleCycle;
 }) {
     const sandboxOnly = adminSandbox || memberSandbox;
     const billingEndpoint = adminSandbox ? "/billing/sandbox" : memberSandbox ? "/billing/test" : "/billing";
@@ -85,7 +90,12 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     const [openingPortal, setOpeningPortal] = useState(false);
     const [loadError, setLoadError] = useState("");
     const [checkoutError, setCheckoutError] = useState("");
-    const [recipient, setRecipient] = useState("");
+    const [testRecipient, setTestRecipient] = useState("");
+    const [cycle, setCycle] = useState(initialCycle);
+    const paddleOffers = billing?.paddle?.offers;
+    const pendingRecipient = billing?.paddle?.pendingRecipient;
+    const selectedCycle = billing?.paddle?.pendingCycle ?? (paddleOffers ? cycle : "monthly");
+    const unavailablePendingPlan = Boolean(paddleOffers && pendingRecipient && !billing.paddle?.pendingCycle);
     const [requestingCancellation, setRequestingCancellation] = useState(false);
     const [cancellationError, setCancellationError] = useState("");
     const [reason, setReason] = useState("");
@@ -135,6 +145,17 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     }, [sandboxOnly, billingEndpoint, initializePaddle, returnedSessionId]);
     useClientQuery(loadBilling, refresh);
 
+    const needsMailingSettings = paddleEnabled && !adminSandbox && billing?.paddle && !pendingRecipient &&
+        !billing.paddle.subscriptionStatus && billing.alerts?.status !== "active";
+    const { result: mailingSettings, retry: retryMailingSettings } = useClientQuery(needsMailingSettings ? loadMailingSettings : null);
+    const mailingResult = mailingSettings?.data;
+    const savedAddress = mailingResult?.success ? mailingResult.data?.recipient : null;
+    const savedRecipient = typeof savedAddress === "string" ? savedAddress.trim() : "";
+    const checkoutRecipient = pendingRecipient ?? (adminSandbox ? testRecipient.trim() : savedRecipient);
+    const mailingFailed = Boolean(mailingSettings && !mailingResult?.success);
+    const mailingMessage = mailingFailed ? "수신 이메일을 불러오지 못했습니다." :
+        mailingSettings ? "알림을 받을 이메일을 등록해 주세요." : "수신 이메일을 불러오는 중입니다.";
+
     const bindPaddleEvents = useCallback((checkout: HTMLElement | null) => {
         if (!checkout) return;
         function handlePaddleEvent(event: Event) {
@@ -157,14 +178,18 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
     async function openCheckout(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const sdk = paddleSdk();
-        if (submitting.current || !sdk?.Initialized) return;
+        if (submitting.current || !sdk?.Initialized || unavailablePendingPlan || !checkoutRecipient) return;
         submitting.current = true;
         setRedirecting(true);
         setCheckoutError("");
 
         const result = await apiRequest(`${billingEndpoint}/checkout`, {
             method: "POST",
-            body: { provider: "paddle", recipients: [billing?.paddle?.pendingRecipient ?? recipient.trim()] },
+            body: {
+                provider: "paddle",
+                cycle: selectedCycle,
+                recipients: [checkoutRecipient],
+            },
         });
         const checkout = result.data;
         if (result.success && typeof checkout?.checkoutId === "string") {
@@ -289,7 +314,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                         {scheduledEndAt && billing.alerts?.status === "active" && <p className="mt-1 text-sm">
                             {billing.alerts.scheduledAction === "cancel" ? "해지 예약됨" : "일시 중지 예약됨"}
                         </p>}
-                        {paddleEnabled && billing.paddle && !subscriptionStatus && billing.alerts?.status !== "active" && <p className="mt-2 text-lg font-semibold tabular-nums">
+                        {paddleEnabled && billing.paddle && !paddleOffers && !subscriptionStatus && billing.alerts?.status !== "active" && <p className="mt-2 text-lg font-semibold tabular-nums">
                             {memberSandbox && <span className="mr-2 text-sm font-normal">테스트 가격</span>}{formatBillingAmount(billing.offer)} <span className="text-sm font-normal">/ 월</span>
                         </p>}
                         {billing.alerts?.status === "active" || subscriptionStatus ? (
@@ -301,19 +326,42 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                             )
                         ) : paddleEnabled && billing.paddle ? (
                             <form onSubmit={openCheckout} className="mt-4">
-                                <fieldset disabled={redirecting || pending || loading} className="space-y-2">
-                                    <label className="block text-sm font-semibold">
+                                <fieldset disabled={redirecting || pending || loading} className="space-y-4">
+                                    {paddleOffers && (
+                                        <>
+                                            {!pendingRecipient &&
+                                                <PaddleCyclePicker cycle={selectedCycle} offers={paddleOffers} onChange={setCycle} />}
+                                            {!unavailablePendingPlan &&
+                                                <PaddlePlanPrice cycle={selectedCycle} offers={paddleOffers} />}
+                                        </>
+                                    )}
+                                    {unavailablePendingPlan && <p role="status" className="text-sm">진행 중인 결제의 요금제를 확인할 수 없습니다.</p>}
+                                    {adminSandbox ? <label className="block text-sm font-semibold">
                                         알림 수신 이메일
-                                        <input type="email" name="recipient" value={billing.paddle.pendingRecipient ?? recipient} required maxLength={254} autoComplete="email"
-                                            readOnly={Boolean(billing.paddle.pendingRecipient)}
+                                        <input type="email" name="recipient" value={pendingRecipient ?? testRecipient} required maxLength={254} autoComplete="email"
+                                            readOnly={Boolean(pendingRecipient)}
                                             onChange={event => {
                                                 setCheckoutError("");
-                                                setRecipient(event.target.value);
+                                                setTestRecipient(event.target.value);
                                             }}
                                             className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
-                                    </label>
-                                    <button type="submit" disabled={!sdkReady} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
-                                        {redirecting ? "Paddle 결제창 여는 중" : billing.paddle.pendingRecipient ? "진행 중인 결제 열기" : memberSandbox ? "테스트 구독 시작하기" : "월 구독 시작하기"}
+                                    </label> : (
+                                        <div className="text-sm">
+                                            <p className="font-semibold">알림 수신 이메일</p>
+                                            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                                <span className="break-all text-neutral-600 dark:text-neutral-300" aria-live="polite">
+                                                    {checkoutRecipient || mailingMessage}
+                                                </span>
+                                                {!pendingRecipient && (mailingFailed ? (
+                                                    <button type="button" onClick={retryMailingSettings} className="font-medium text-brand-ink underline underline-offset-4">다시 불러오기</button>
+                                                ) : mailingSettings && (
+                                                    <Link href="/mailing" className="font-medium text-brand-ink underline underline-offset-4">{savedRecipient ? "바꾸기" : "이메일 등록"}</Link>
+                                                ))}
+                                            </p>
+                                        </div>
+                                    )}
+                                    <button type="submit" disabled={!sdkReady || unavailablePendingPlan || !checkoutRecipient} className="service-button mt-2 min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
+                                        {redirecting ? "Paddle 결제창 여는 중" : pendingRecipient ? "진행 중인 결제 열기" : sandboxOnly ? "테스트 구독 시작하기" : selectedCycle === "annual" ? "연간 구독 시작하기" : "월간 구독 시작하기"}
                                     </button>
                                 </fieldset>
                             </form>
