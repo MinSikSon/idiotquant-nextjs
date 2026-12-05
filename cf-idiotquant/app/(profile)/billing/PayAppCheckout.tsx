@@ -98,6 +98,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                     returnurl: returnUrl.href,
                     var1: order.var1,
                     smsuse: "n",
+                    // 휴대전화 결제는 당월만 취소돼 14일 환불을 지키기 어려워 받지 않는다.
+                    openpaytype: "card,kakaopay,naverpay,tosspay,applepay,rbank,myaccount",
                     checkretry: "y",
                 });
                 return;
