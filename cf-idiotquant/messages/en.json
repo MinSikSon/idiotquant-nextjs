@@ -356,6 +356,17 @@
       "gapDown": "{percent} above fair value",
       "rangeLabel": "Fair value range {low} to {high}",
       "chartLabel": "Current price {price}, fair value {median}, fair value range {low} to {high}"
+    },
+    "assumptions": {
+      "title": "Recalculate with my assumptions",
+      "reset": "Reset",
+      "ke": "S-RIM required return",
+      "wacc": "DCF discount rate",
+      "growth": "DCF terminal growth",
+      "base": "default {value}%",
+      "result": "My fair value",
+      "notComputed": "n/a",
+      "detail": "Median of {count} models · <b>{difference}</b> from the default {base}"
     }
   },
   "login": {

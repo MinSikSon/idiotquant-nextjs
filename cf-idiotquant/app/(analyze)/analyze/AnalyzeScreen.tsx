@@ -35,6 +35,7 @@ import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
 import { AnalysisConclusion } from './components/AnalysisConclusion';
+import { AssumptionSliders } from './components/AssumptionSliders';
 import { analysisConclusion } from '@/lib/research/analysisConclusion';
 import { valuationModels } from '@/lib/utils/valuationModels';
 import { valuationSummary } from '@/lib/utils/valuationSummary';
@@ -695,6 +696,9 @@ function AnalyzeContent() {
               {conclusion && (
                 <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
                   total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
+              )}
+              {conclusion && stockData && isLoggedIn && (
+                <AssumptionSliders key={tickerFromUrl ?? ''} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
               )}
 
               {verdict && (

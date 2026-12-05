@@ -356,6 +356,17 @@
       "gapDown": "適正価格より {percent} 割高",
       "rangeLabel": "適正価格の範囲 {low} ~ {high}",
       "chartLabel": "現在値 {price}、適正価格 {median}、適正価格の範囲 {low} ~ {high}"
+    },
+    "assumptions": {
+      "title": "自分の前提で再計算",
+      "reset": "初期値に戻す",
+      "ke": "S-RIM 要求収益率",
+      "wacc": "DCF 割引率",
+      "growth": "DCF 永久成長率",
+      "base": "初期 {value}%",
+      "result": "自分の前提の適正価格",
+      "notComputed": "計算不可",
+      "detail": "{count}モデルの中央値 · 初期値 {base} から <b>{difference}</b>"
     }
   },
   "login": {

@@ -356,6 +356,17 @@
       "gapDown": "적정가보다 {percent} 비쌈",
       "rangeLabel": "적정가 범위 {low} ~ {high}",
       "chartLabel": "현재가 {price}, 적정가 {median}, 적정가 범위 {low} ~ {high}"
+    },
+    "assumptions": {
+      "title": "내 가정으로 다시 계산",
+      "reset": "기본값으로",
+      "ke": "S-RIM 요구수익률",
+      "wacc": "DCF 할인율",
+      "growth": "DCF 영구성장률",
+      "base": "기본 {value}%",
+      "result": "내 가정의 적정가",
+      "notComputed": "계산 불가",
+      "detail": "모형 {count}개 가운데값 · 기본 {base}에서 <b>{difference}</b>"
     }
   },
   "login": {
