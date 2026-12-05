@@ -9,19 +9,20 @@ export const metadata: Metadata = { title: "이용권 관리" };
 export const runtime = "edge";
 
 export default async function BillingPage({ searchParams }: {
-    searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[] }>;
+    searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[] }>;
 }) {
     const paddleEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
     const memberSandbox = isMemberSandboxCheckout();
     if (!paddleEnabled && !memberSandbox && process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT !== "true") notFound();
 
-    const { session_id: sessionId, canceled, toss, code, research } = await searchParams;
+    const { session_id: sessionId, canceled, toss, code, research, cycle } = await searchParams;
     const researchDestination = parseResearchDestination(research);
     const returnedSessionId = typeof sessionId === "string" && /^(?:cs_test_[a-zA-Z0-9]{1,180}|toss_[a-f0-9]{48}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(sessionId) ? sessionId : null;
     if (memberSandbox && !(await auth())?.user?.id) {
         const query = new URLSearchParams();
         if (researchDestination) query.set("research", researchDestination.href);
         if (returnedSessionId) query.set("session_id", returnedSessionId);
+        if (cycle === "monthly" || cycle === "annual") query.set("cycle", cycle);
         const callbackUrl = query.size ? `/billing?${query}` : "/billing";
         redirect(`/login?${new URLSearchParams({ callbackUrl })}`);
     }
@@ -30,6 +31,7 @@ export default async function BillingPage({ searchParams }: {
             memberSandbox={memberSandbox}
             paddleEnabled={paddleEnabled || memberSandbox}
             returnedSessionId={returnedSessionId}
+            initialCycle={cycle === "annual" ? "annual" : "monthly"}
             researchDestination={researchDestination}
             canceled={canceled === "1" || (toss === "failed" && code === "PAY_PROCESS_CANCELED")}
             failed={toss === "failed" && code !== "PAY_PROCESS_CANCELED"}
