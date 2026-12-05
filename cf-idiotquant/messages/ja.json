@@ -340,9 +340,6 @@
     "valuationHistoryPartial": "一部の期間のみ読み込みました。",
     "conclusion": {
       "eyebrow": "今四半期の結論",
-      "median": "適正価格の中央値",
-      "modelCount": "{isUs, select, true {{count}モデル総合} other {ウォン · {count}モデル総合}}",
-      "current": "現在 {price}",
       "grade": "等級",
       "won": "{value}ウォン",
       "bothCheap": "<mark>資産で見ても利益で見ても</mark><br></br>割安な会社",
@@ -350,10 +347,15 @@
       "assetCheap": "<mark>資産で見れば割安</mark>、<br></br>利益で見れば割高な会社",
       "bothExpensive": "<mark>資産で見ても利益で見ても</mark><br></br>割高な会社",
       "count": "{total}モデル中{above}モデルが現在値より高く評価しています",
-      "range": "適正価格の範囲 {low} ~ {high} · 中央値 {median}(現在値比 {upside})",
       "above": "{models}モデルは現在値より<b>{range}</b>高く評価しています。",
       "below": "{models}モデルは現在値より<b>{range}</b>低く評価しています。",
-      "verdict": "割安基準{total}個中<b>{met}個</b>を満たしています。"
+      "verdict": "割安基準{total}個中<b>{met}個</b>を満たしています。",
+      "fairCaption": "適正価格(モデル中央値)",
+      "priceLabel": "現在値 {price}",
+      "gapUp": "適正価格まで {percent}",
+      "gapDown": "適正価格より {percent} 割高",
+      "rangeLabel": "適正価格の範囲 {low} ~ {high}",
+      "chartLabel": "現在値 {price}、適正価格 {median}、適正価格の範囲 {low} ~ {high}"
     }
   },
   "login": {
