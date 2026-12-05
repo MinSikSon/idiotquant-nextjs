@@ -236,6 +236,15 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                         </p>
                     </section>
                 </div>
+                <footer className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
+                    <button type="button" aria-haspopup="dialog" onClick={planPicker.show} className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">요금제</button>
+                    <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
+                    <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">이용약관</Link>
+                    <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
+                    <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">개인정보 처리방침</Link>
+                    <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
+                    <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">환불정책</Link>
+                </footer>
             </div>
         );
     }
