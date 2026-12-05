@@ -18,7 +18,7 @@
  */
 
 import { PageShareTools } from "@/components/page-share";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { DataConnection, Peer } from "peerjs";
 import { loadOnlineConfig, onlineErrorMessage } from "@/lib/rogue/online";
 
@@ -744,12 +744,6 @@ export default function Rogue() {
         setState(newGame(undefined, kept, knownSpecials, keptCodex, keptUsage, undefined, loadChest(0)));
     }, []);
 
-    useEffect(() => {
-        if (!state) return;
-        persistRun(state);
-        updateCombatFeedback(state);
-    }, [state]);
-
     function persistRun(state: GameState) {
         // 도감은 **판과 따로** 적는다 — 죽어서 판이 지워져도 남아야 한다.
         saveBestiary(state.bestiary);
@@ -798,9 +792,7 @@ export default function Rogue() {
 
     // 원작은 한 글자를 한 칸씩 옮기고, 지난 칸을 바로 원래 바닥으로 되돌렸다. 엔진이
     // 남긴 궤적을 화면에서만 재생한다 — 시간이나 피해는 여기서 계산하지 않는다.
-    useEffect(() => {
-        const shot = state?.projectile;
-        if (!shot || shot.cells.length === 0) return;
+    function playProjectile(shot: NonNullable<GameState["projectile"]>) {
         projectilePlaying.current = true;
         // 한 칸을 눈으로 따라갈 수 있어야 한다. 16ms는 브라우저가 여러 칸을 한 번에
         // 그려 투사체가 순간이동하는 것처럼 보일 수 있다.
@@ -842,7 +834,7 @@ export default function Rogue() {
             setZapImpactFlash(null);
             projectilePlaying.current = false;
         };
-    }, [state?.projectile?.id]);
+    }
 
     // ── 전투 피드백 & 특수 효과 추적 (P6 - 절제된 칸 내 색상 점멸) ──────────────────────────
     function updateCombatFeedback(state: GameState) {
@@ -1036,13 +1028,10 @@ export default function Rogue() {
     const rematchRound = useRef(0);
     /** 내 선택을 이미 보낸 라운드는, 다른 사람이 고른 뒤 온 현황 갱신으로 다시 열지 않는다. */
     const rematchPicked = useRef<number | null>(null);
-    const stateRef = useRef(state);
-    stateRef.current = state;
-    useEffect(() => () => {
-        stopAllHolds();
-        netAttempt.current++;
-        if (net.current) destroyPeer(net.current.peer);
-    }, [stopAllHolds]);
+    const stateRef = useRef<GameState | null>(null);
+    const activeProjectile = useRef<{ id: string; stop: () => void }>();
+    const keyboardHandler = useRef<(event: KeyboardEvent) => void>();
+    const pendingRoom = useRef<() => void>();
 
     /** 방장이 지금 판의 누가 몇 번인지를 손님 명부에 다시 맞춘다 — 붙고 떠날 때마다 부른다. */
     const syncGuests = useCallback((s: GameState) => {
@@ -1630,7 +1619,16 @@ export default function Rogue() {
     // iOS Safari may suspend the tab's WebRTC/socket timers while the screen is locked or
     // another app is foregrounded. Recover as soon as this tab becomes visible again instead
     // of waiting for the six-second heartbeat timeout to notice a dead guest connection.
-    useEffect(() => {
+    const bindGameWindow = useCallback((game: HTMLDivElement | null) => {
+        if (!game) return;
+        let mounted = true;
+        // ref 를 다시 붙이는 동안 곧바로 취소할 연결은 열지 않는다.
+        if (pendingRoom.current) queueMicrotask(() => {
+            if (!mounted) return;
+            const openRoom = pendingRoom.current;
+            pendingRoom.current = undefined;
+            openRoom?.();
+        });
         let hiddenAt: number | null = null;
         const resume = () => {
             if (document.visibilityState !== "visible") {
@@ -1653,15 +1651,34 @@ export default function Rogue() {
             note("방으로 다시 잇는 중…");
             retry(current.peer, () => joinRoom(saved.code!, saved.origin), 0);
         };
+        const onKey = (event: KeyboardEvent) => keyboardHandler.current?.(event);
+        const onUp = (e: KeyboardEvent) => {
+            heldDirections.current.delete(e.code);
+            ignoredDirections.current.delete(e.code);
+            holds.current.forEach((hold, index) => hold?.code === e.code && stopHold(index));
+        };
         document.addEventListener("visibilitychange", resume);
         window.addEventListener("pageshow", resume);
+        window.addEventListener("keydown", onKey);
+        window.addEventListener("keyup", onUp);
+        window.addEventListener("blur", stopAllHolds);
         return () => {
+            mounted = false;
             document.removeEventListener("visibilitychange", resume);
             window.removeEventListener("pageshow", resume);
+            window.removeEventListener("keydown", onKey);
+            window.removeEventListener("keyup", onUp);
+            window.removeEventListener("blur", stopAllHolds);
+            stopAllHolds();
+            netAttempt.current++;
+            const peer = net.current?.peer;
+            net.current = null;
+            if (peer) destroyPeer(peer);
+            activeProjectile.current?.stop();
+            activeProjectile.current = undefined;
         };
-    }, [joinRoom, note, retry]);
+    }, [joinRoom, note, retry, stopAllHolds, stopHold]);
 
-    // 새로고침·탭을 닫았다 연 뒤에도 **들어 있던 방으로** 돌아간다.
     /**
      * 같이 보는 판(도감·기록·도움말·옵션·지난 판)을 **연 사람.** 한 화면 둘이서는 그 사람
      * 쪽 반쪽에만 열리고, **그 사람만 멈춘다** — 동료가 도감을 보는 동안 나는 계속 걷는다.
@@ -1680,9 +1697,7 @@ export default function Rogue() {
 
     /** 남들의 책상에 떠 있는 것 — `heroes` 칸 번호마다. 이어져 있을 때만 적는다. */
     const [peerModes, setPeerModes] = useState<Record<number, DeskMode>>({});
-    useEffect(() => {
-        if (online && linked) broadcast({ t: "ui", mode: modes[who] ?? "none", who });
-    }, [online, linked, modes, who, broadcast]);
+    const lastPeerUi = useRef<{ online: typeof online; linked: boolean; modes: DeskMode[]; who: number }>();
 
     /** 초대 링크 — 받은 사람이 열면 직업만 고르고 바로 들어온다(아래 `?room=`). */
     const copyInvite = useCallback(() => {
@@ -1692,9 +1707,11 @@ export default function Rogue() {
         navigator.clipboard?.writeText(url).then(said, () => note(`초대 링크: ${url}`)) ?? note(`초대 링크: ${url}`);
     }, [room, note]);
 
+    // 새로고침·탭을 닫았다 연 뒤에도 **들어 있던 방으로** 돌아간다.
     const resumed = useRef(false);
-    useEffect(() => {
-        // 개발 모드는 효과를 두 번 돌린다 — 같은 코드로 피어가 둘 서면 서로 자리를 뺏는다.
+    const loadGame = useCallback((loadingScreen: HTMLDivElement | null) => {
+        if (!loadingScreen) return;
+        loadRun(loadingScreen);
         if (resumed.current) return;
         resumed.current = true;
         const invited = new URLSearchParams(location.search).get("room");
@@ -1703,9 +1720,14 @@ export default function Rogue() {
         // 방장 탭을 둔 채 새 탭으로 초대 링크를 열어도 손님으로 합류한다.
         if (!validInvite) {
             const r = readRoomRecord();
-            if (r?.role === "host" && r.code) hostRoom(r.code);
+            const code = r?.code;
+            if (r?.role === "host" && code) pendingRoom.current = () => { void hostRoom(code); };
             // 직업이 안 적혀 있으면 **아직 안 고르고 나간 것**이다 — 다시 붙어서 다시 묻는다.
-            else if (r?.role === "guest" && r.code) joinRoom(r.code, r.origin);
+            else if (r?.role === "guest" && code) {
+                setOnline("guest");
+                setRoom(code);
+                pendingRoom.current = () => { void joinRoom(code, r.origin); };
+            }
         }
         // 초대 링크로 왔다 — 주소에서 코드를 걷어 내고(새로고침에 또 묻지 않게) 직업부터 묻는다.
         // 명시한 초대 링크가 이 탭에 저장된 방보다 우선한다.
@@ -1715,11 +1737,11 @@ export default function Rogue() {
             // 이름은 **묻지 않는다**(`ask = false`) — 링크를 열자마자 창이 뜨면 놀란다.
             // 기억해 둔 것이 없으면 이름 없이 들어가고, 옵션에서 나중에 정할 수 있다.
             askNick(false);
-            void joinRoom(validInvite);
+            setOnline("guest");
+            setRoom(validInvite);
+            pendingRoom.current = () => { void joinRoom(validInvite); };
         }
-        // 첫 그림에서 한 번만.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [hostRoom, joinRoom, loadRun]);
 
     /**
      * 출신 고르기 판을 **누구를 위해** 열었나 — 새 판 · 온라인 방장 · 한 화면 동료 · 온라인 손님(방 코드).
@@ -1924,8 +1946,8 @@ export default function Rogue() {
         [state, modes, runAs],
     );
 
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
+    const handleKey = useCallback(
+        (e: KeyboardEvent) => {
             if (!state) return;
             const target = e.target as HTMLElement | null;
             if (target?.closest("input, textarea, select, [data-share-controls], .page-share-menu")) return;
@@ -2092,27 +2114,34 @@ export default function Rogue() {
                 default:
                     if (desk?.openPicker(key)) e.preventDefault();
             }
-        };
-        const onUp = (e: KeyboardEvent) => {
-            heldDirections.current.delete(e.code);
-            ignoredDirections.current.delete(e.code);
-            holds.current.forEach((h, w) => h?.code === e.code && stopHold(w));
-        };
-        // 창을 벗어나면 뗀 키를 못 듣는다 — 그대로 두면 혼자 계속 걷는다.
-        const onBlur = () => holds.current.forEach((_, w) => stopHold(w));
-        window.addEventListener("keydown", onKey);
-        window.addEventListener("keyup", onUp);
-        window.addEventListener("blur", onBlur);
-        return () => {
-            window.removeEventListener("keydown", onKey);
-            window.removeEventListener("keyup", onUp);
-            window.removeEventListener("blur", onBlur);
-        };
-    }, [state, modes, sheet, sheetOwner, frozen, run, runAs, online, who, stopHold, confirm, fireMode]);
+        },
+        [state, modes, sheet, sheetOwner, frozen, run, runAs, online, who, stopHold, confirm, fireMode],
+    );
+
+    function bindGameBoard(board: HTMLDivElement | null) {
+        if (!board || !state) return;
+        keyboardHandler.current = handleKey;
+        // 판, 투사체, 상대에게 보낼 책상 모드는 각각 바뀐 경우에만 반영한다.
+        if (stateRef.current !== state) {
+            stateRef.current = state;
+            persistRun(state);
+            updateCombatFeedback(state);
+        }
+        const shot = state.projectile;
+        if (activeProjectile.current?.id !== shot?.id) {
+            activeProjectile.current?.stop();
+            activeProjectile.current = shot?.cells.length ? { id: shot.id, stop: playProjectile(shot) } : undefined;
+        }
+        const previous = lastPeerUi.current;
+        if (previous?.online !== online || previous.linked !== linked || previous.modes !== modes || previous.who !== who) {
+            lastPeerUi.current = { online, linked, modes, who };
+            if (online && linked) broadcast({ t: "ui", mode: modes[who] ?? "none", who });
+        }
+    }
 
     if (!state) {
         return (
-            <div ref={loadRun} className="grid h-full w-full place-items-center bg-[var(--rg-bg)]">
+            <div ref={loadGame} className="grid h-full w-full place-items-center bg-[var(--rg-bg)]">
                 <span className="font-[family-name:var(--font-plex-mono)] text-[12px] tracking-[0.14em] text-[var(--rg-ghost)]">
                     던전을 파는 중…
                 </span>
@@ -2254,7 +2283,7 @@ export default function Rogue() {
                 ? `동료와 끊겼다 — 방 ${room} 에서 기다리는 중`
                 : `동료를 기다리는 중 · 방 코드 ${room}`);
     return (
-        <div className="relative flex h-full w-full flex-col bg-[var(--rg-bg)] text-[var(--rg-text)]">
+        <div ref={bindGameWindow} className="relative flex h-full w-full flex-col bg-[var(--rg-bg)] text-[var(--rg-text)]">
             {/* 복사는 끝난 일이다 — 확인할 시간만 남기고 지도 위 안내는 저절로 걷는다. */}
             {seedLinkNote && (
                 <div key={seedLinkNote} role="status" onAnimationEnd={() => setSeedLinkNote(null)} className="expire [--expire-ms:2600ms] pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1 text-center text-[11px] text-[var(--rg-strong)] shadow-md">
@@ -2285,7 +2314,7 @@ export default function Rogue() {
                 </div>
             )}
 
-            <div className="relative min-h-0 flex-1">
+            <div className="relative min-h-0 flex-1" ref={bindGameBoard}>
                 <MapView state={state} who={eye} cellFlashes={{ ...cellFlashes, ...zapImpactFlash?.flashes }} projectileCells={projectileCells} projectileLight={projectileLight} shake={shake} onShakeEnd={() => setShake(false)} />
                 {/* 번쩍임은 칸 색으로 칠해져 제 애니메이션이 없다 — 보이지 않는 수명 막대가 끝나면 걷는다.
                     key 가 바뀌면 새 번쩍임의 시간을 처음부터 다시 잰다. */}

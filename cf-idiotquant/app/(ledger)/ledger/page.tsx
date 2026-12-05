@@ -1,12 +1,13 @@
 "use client";
 
 import { SecondarySection } from "@/components/secondary-section";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, Pencil, Users, Link2, Check } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import type { LedgerEntry, NewLedgerEntry } from "@/lib/features/ledger/ledgerAPI";
@@ -179,7 +180,8 @@ export default function LedgerPage() {
     const shared = activeOwner !== null || members.length > 0;
 
     const requestedLedger = useRef<{ userId: string; owner: typeof activeOwner; month: string; range: number } | null>(null);
-    useEffect(() => {
+    const loadLedger = useCallback(async (signal: AbortSignal) => {
+        if (signal.aborted) return;
         if (status !== "authenticated" || !userId) {
             requestedLedger.current = null;
             return;
@@ -197,6 +199,7 @@ export default function LedgerPage() {
         if (ledgerChanged) dispatch(reqGetLedgerCategories());
         if (accountChanged) dispatch(reqGetLedgerAccess());
     }, [dispatch, status, userId, month, activeOwner, balanceRange]);
+    useClientQuery(loadLedger);
 
     // Esc — 삭제 확인이 떠 있으면 그것부터, 아니면 시트를 닫는다.
     const bindEntrySheet = useCallback((sheet: HTMLDivElement | null) => {
@@ -283,7 +286,7 @@ export default function LedgerPage() {
         setToast(`자리를 저장하지 못했습니다 — ${reason ?? "잠시 후 다시 시도해 주세요"}`);
     }
 
-    const { dragId, dropTarget, rowProps, dayProps, consumeDragClick } =
+    const { dragId, dropTarget, rowProps, dayProps, consumeDragClick, bindDragSurface } =
         useEntryDrag({ days, onDrop: handleReorder });
 
     /* ─── 시트 열고 닫기 ───────────────────────────────────────── */
@@ -515,7 +518,7 @@ export default function LedgerPage() {
     }
 
     return (
-        <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
+        <div ref={bindDragSurface} className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
             {header}
 
             {toast && (

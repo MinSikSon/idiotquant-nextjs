@@ -1,6 +1,7 @@
 'use client';
 
 import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import * as Tabs from '@radix-ui/react-tabs';
@@ -9,7 +10,6 @@ import TechnicalSummary from '@/components/research/TechnicalSummary';
 import { normalizeBars } from '@/lib/research/technical';
 import {
   useState,
-  useEffect,
   Suspense,
   useMemo,
   useRef,
@@ -373,12 +373,11 @@ function AnalyzeContent() {
     startTransition(() => { router.push(`/analyze?ticker=${encodeURIComponent(ticker)}`); });
   }, [router, addToast, knownTickers, t]);
 
-  useEffect(() => {
-    const ticker = searchParams.get('ticker');
-    if (ticker && ticker !== name) onSearch(ticker);
-  }, [searchParams, name, onSearch]);
-
   const tickerFromUrl = searchParams.get('ticker');
+  const loadUrlTicker = useCallback(async (signal: AbortSignal) => {
+    if (!signal.aborted && tickerFromUrl) await onSearch(tickerFromUrl);
+  }, [onSearch, tickerFromUrl]);
+  useClientQuery(tickerFromUrl && tickerFromUrl !== name ? loadUrlTicker : null);
 
   const analysisIdentity = JSON.stringify([tickerFromUrl, requestedTab, requestedFinanceView]);
   const [previousIdentity, setPreviousIdentity] = useState(analysisIdentity);
@@ -446,30 +445,28 @@ function AnalyzeContent() {
     } finally { setWatchSaving(false); }
   };
 
-  useEffect(() => {
-    if (!session?.user?.id || !isPriceLoaded || resumeStarted.current) return;
+  const resumeWatchRequest = useCallback(async (signal: AbortSignal) => {
+    if (signal.aborted || resumeStarted.current) return;
     let intent;
     try { intent = readPendingWatch(sessionStorage.getItem(PENDING_WATCH_KEY), watchStock.ticker); }
     catch { return; }
     if (!intent) return;
     resumeStarted.current = true;
-    const requested = intent;
     setWatchSaving(true);
-    void (async () => {
-      try {
-        // 토글 API이므로 조회 성공 후 한 번만 소비하고, 기존 저장은 해제하지 않는다.
-        await completeWatchRequest(requested,
-          async () => (await dispatch(reqGetMyLikes()).unwrap())?.data ?? [],
-          () => sessionStorage.removeItem(PENDING_WATCH_KEY),
-          stock => dispatch(reqToggleLike({ ticker: stock.isUs ? stock.ticker : stock.name, name: stock.name, isUs: stock.isUs })).unwrap(),
-        );
-        addToast('success', t("saved"));
-      } catch (error) {
-        if (error !== WATCHLIST_MARKET_LIMIT) await dispatch(reqGetMyLikes());
-        addToast('error', error === WATCHLIST_MARKET_LIMIT ? t("watchlistMarketLimit") : t("saveFailed"));
-      } finally { setWatchSaving(false); }
-    })();
-  }, [session?.user?.id, isPriceLoaded, watchStock.ticker, dispatch, addToast, t]);
+    try {
+      // 토글 API이므로 조회 성공 후 한 번만 소비하고, 기존 저장은 해제하지 않는다.
+      await completeWatchRequest(intent,
+        async () => (await dispatch(reqGetMyLikes()).unwrap())?.data ?? [],
+        () => sessionStorage.removeItem(PENDING_WATCH_KEY),
+        stock => dispatch(reqToggleLike({ ticker: stock.isUs ? stock.ticker : stock.name, name: stock.name, isUs: stock.isUs })).unwrap(),
+      );
+      addToast('success', t("saved"));
+    } catch (error) {
+      if (error !== WATCHLIST_MARKET_LIMIT) await dispatch(reqGetMyLikes());
+      addToast('error', error === WATCHLIST_MARKET_LIMIT ? t("watchlistMarketLimit") : t("saveFailed"));
+    } finally { setWatchSaving(false); }
+  }, [watchStock.ticker, dispatch, addToast, t, setWatchSaving]);
+  useClientQuery(session?.user?.id && isPriceLoaded ? resumeWatchRequest : null, session?.user?.id ?? 0);
 
 
   const chartConfig = useMemo(() => {

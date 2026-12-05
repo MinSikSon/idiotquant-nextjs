@@ -17,8 +17,8 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
   let userId = initialUser;
   let reads = 0;
   const accessReplies: (() => void)[] = [];
-  const effects: { deps: unknown[]; cleanup?: () => void }[] = [];
-  let nextEffects: (() => void)[] = [];
+  const subscriptions: { subscribe: (notify: () => void) => () => void; cleanup: () => void }[] = [];
+  let nextSubscriptions: (() => void)[] = [];
   let tree: any;
   const routes: string[] = [];
   const jsx = (type: unknown, props: unknown) => ({ type, props });
@@ -30,14 +30,16 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
       if (!(index in slots)) slots[index] = initial;
       return [slots[index], (value: any) => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
     },
-    useEffect(callback: () => (() => void) | undefined, deps: unknown[]) {
+    useSyncExternalStore(subscribe: (notify: () => void) => () => void, getSnapshot: () => unknown) {
       const index = cursor++;
-      const previous = effects[index];
-      if (previous && deps.every((dep, i) => dep === previous.deps[i])) return;
-      nextEffects.push(() => {
-        previous?.cleanup?.();
-        effects[index] = { deps, cleanup: callback() };
-      });
+      const previous = subscriptions[index];
+      if (previous?.subscribe !== subscribe) {
+        nextSubscriptions.push(() => {
+          previous?.cleanup();
+          subscriptions[index] = { subscribe, cleanup: subscribe(() => {}) };
+        });
+      }
+      return getSnapshot();
     },
     useRef(initial: unknown) {
       const index = cursor++;
@@ -61,7 +63,7 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
   class HTMLElement {}
   const window = { addEventListener() {}, removeEventListener() {} };
   const polling = {};
-  runInNewContext(pollingSource, { exports: polling, window, AbortController, require: () => react });
+  runInNewContext(pollingSource, { exports: polling, window, AbortController, queueMicrotask, require: () => react });
   runInNewContext(script, {
     module: output, exports: output.exports, HTMLElement, document: { activeElement: new HTMLElement() },
     window, AbortController,
@@ -87,14 +89,15 @@ function harness(initialUser: string | null = 'paid', granted = true, initialPat
   });
   function render() {
     cursor = 0;
-    nextEffects = [];
+    nextSubscriptions = [];
     tree = output.exports.StockSearchProvider({ children: 'page' });
-    for (const effect of nextEffects) effect();
+    for (const subscribe of nextSubscriptions) subscribe();
   }
   render();
   return {
     render, routes,
     accessReady: async () => {
+      await Promise.resolve();
       for (const reply of accessReplies.splice(0)) reply();
       await new Promise(resolve => setImmediate(resolve));
       render();

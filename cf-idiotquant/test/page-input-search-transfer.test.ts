@@ -7,7 +7,6 @@ import ts from 'typescript';
 function navigationHarness(pathname: string) {
   let onClick: (event: unknown) => void;
   let transfer: () => void;
-  let effectIndex = 0;
   let inlineReady = pathname === '/analyze';
   let opened = false;
   let temporary: any;
@@ -50,7 +49,7 @@ function navigationHarness(pathname: string) {
   const source = readFileSync(new URL('../components/page-input-shortcuts.tsx', import.meta.url), 'utf8');
   const output = { exports: {} as any };
   runInNewContext(ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, {
     module: output, exports: output.exports, document, Element, HTMLElement: Element, HTMLInputElement: Input,
     URL, Event, getComputedStyle: () => ({ visibility: 'visible' }),
@@ -61,12 +60,18 @@ function navigationHarness(pathname: string) {
       disconnect() { disconnected = true; }
     },
     require(name: string) {
-      if (name === 'react') return { useEffect(callback: () => void) { if (effectIndex++ === 0) callback(); } };
+      if (name === 'react') return { useCallback: (callback: unknown) => callback };
+      if (name === 'react/jsx-runtime') {
+        const element = (type: string, props: unknown) => ({ type, props });
+        return { jsx: element, jsxs: element };
+      }
       if (name === 'next/navigation') return { usePathname: () => pathname };
       throw new Error(`Unexpected import: ${name}`);
     },
   });
-  output.exports.default();
+  const main = output.exports.default({});
+  assert.equal(main.type, 'main');
+  main.props.ref(new Element());
   return {
     click(href = '/analyze', inMenu = false) {
       menuOpen = inMenu;

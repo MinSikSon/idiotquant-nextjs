@@ -223,12 +223,32 @@ test("방장이 돌아오면 같은 방을 다시 연다 — 손님 자리는 �
 
     // ── ① 들어 있던 방을 **그 코드 그대로** 다시 연다
     {
-        // `changeNick` 도 같은 칸을 읽으므로 **되살리는 자리**를 따로 짚는다.
-        const at = SRC.indexOf("resumed.current = true;");
-        assert.ok(at > 0, "들어 있던 방을 되살리는 자리를 못 찾았다");
-        const body = SRC.slice(at, at + 1000);
-        assert.match(body, /r\?\.role === "host" && r\.code\) hostRoom\(r\.code\)/, "방장이 돌아와도 같은 코드로 안 연다");
-        assert.match(body, /r\?\.role === "guest" && r\.code\) joinRoom\(r\.code/, "손님이 돌아와도 그 방으로 안 간다");
+        const start = SRC.indexOf("const loadGame = useCallback(");
+        const end = SRC.indexOf("}, [hostRoom, joinRoom, loadRun]);", start) + "}, [hostRoom, joinRoom, loadRun]);".length;
+        const script = ts.transpile(SRC.slice(start, end), { target: ts.ScriptTarget.ES2020 });
+        for (const [role, search, expected] of [
+            ["host", "", [["host", "1234"]]],
+            ["guest", "", [["guest", "1234", "rogue"]]],
+            ["host", "?room=5678", [["guest", "5678"]]],
+        ] as const) {
+            const calls: string[][] = [];
+            runInNewContext(`${script}\nloadGame({}); loadGame({}); pendingRoom.current();`, {
+                useCallback: (fn: unknown) => fn,
+                loadRun: () => {},
+                resumed: { current: false },
+                pendingRoom: {},
+                URLSearchParams,
+                location: { search, pathname: "/games" },
+                history: { replaceState: () => {} },
+                readRoomRecord: () => ({ role, code: "1234", origin: "rogue" }),
+                hostRoom: (...args: string[]) => calls.push(["host", ...args]),
+                joinRoom: (...args: string[]) => calls.push(["guest", ...args]),
+                setOnline: () => {},
+                setRoom: () => {},
+                askNick: () => {},
+            });
+            assert.deepEqual(calls, expected, "저장된 방이나 초대 링크를 잘못 열었다");
+        }
     }
 
     // ── ② 돌아온 방장은 **이미 앉은 손님을 다시 안 앉힌다** — 판에 이미 있다
@@ -288,12 +308,67 @@ test("온라인 방 코드는 숫자 네 자리만 입력할 수 있다", () => 
 });
 
 test("Safari 화면 복귀 시 손님은 즉시 다시 잇고 방장은 신호 연결을 복구한다", () => {
-    const at = SRC.indexOf('document.addEventListener("visibilitychange", resume)');
-    assert.ok(at > 0, "화면에 돌아왔을 때 연결을 확인하는 감시가 없다");
-    const body = SRC.slice(SRC.lastIndexOf("useEffect(() => {", at), SRC.indexOf('document.addEventListener("visibilitychange", resume)', at) + 500);
-    assert.match(body, /document\.visibilityState !== "visible"/, "숨겨진 시점을 기억하지 않는다");
-    assert.match(body, /current\.peer\.disconnected[\s\S]*?current\.peer\.reconnect\(\)/, "복귀한 방장이 신호 연결을 복구하지 않는다");
-    assert.match(body, /retry\(current\.peer, \(\) => joinRoom\(saved\.code!, saved\.origin\), 0\)/, "복귀한 손님이 즉시 새 연결을 시도하지 않는다");
+    const start = SRC.indexOf("const bindGameWindow = useCallback(");
+    const closing = "}, [joinRoom, note, retry, stopAllHolds, stopHold]);";
+    const end = SRC.indexOf(closing, start) + closing.length;
+    const script = ts.transpile(SRC.slice(start, end), { target: ts.ScriptTarget.ES2020 });
+    const document = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    const window = new EventTarget();
+    const recovered: unknown[] = [];
+    const destroyed: unknown[] = [];
+    const pending: (() => void)[] = [];
+    const peer = { disconnected: true, destroyed: false, reconnect: () => recovered.push("host") };
+    const net = { current: { role: "host", peer } };
+    const netAttempt = { current: 0 };
+    let now = 0;
+    let typing = 0;
+    let starts = 0;
+    const bind = runInNewContext(`${script}\nbindGameWindow;`, {
+        useCallback: (fn: unknown) => fn,
+        document, window, net, netAttempt,
+        pendingRoom: { current: () => starts++ },
+        queueMicrotask: (fn: () => void) => pending.push(fn),
+        keyboardHandler: { current: () => typing++ },
+        activeProjectile: {},
+        Date: { now: () => now },
+        PING_MS: 10,
+        readRoomRecord: () => ({ code: "1234", origin: "rogue" }),
+        setLinked: () => {},
+        note: () => {},
+        retry: (_peer: unknown, reconnect: () => void, delay: number) => { assert.equal(delay, 0); reconnect(); },
+        joinRoom: (...args: string[]) => recovered.push(args),
+        stopAllHolds: () => {},
+        stopHold: () => {},
+        destroyPeer: (peer: unknown) => { assert.equal(net.current, null); destroyed.push(peer); },
+    });
+    bind({})();
+    assert.equal(starts, 0);
+    net.current = { role: "host", peer };
+    const cleanup = bind({});
+    pending.forEach(run => run());
+    assert.equal(starts, 1, "다시 붙이는 동안 방 접속이 중복되었다");
+
+    const restore = (away: number) => {
+        document.visibilityState = "hidden";
+        document.dispatchEvent(new Event("visibilitychange"));
+        now += away;
+        document.visibilityState = "visible";
+        window.dispatchEvent(new Event("pageshow"));
+    };
+    restore(5);
+    assert.deepEqual(recovered, [], "짧은 화면 전환에도 다시 접속했다");
+    restore(10);
+    net.current = { role: "guest", peer };
+    restore(10);
+    assert.deepEqual(recovered, ["host", ["1234", "rogue"]]);
+    window.dispatchEvent(new Event("keydown"));
+    cleanup();
+    restore(10);
+    window.dispatchEvent(new Event("keydown"));
+    assert.equal(typing, 1, "화면을 나간 후에도 키를 받는다");
+    assert.deepEqual(recovered, ["host", ["1234", "rogue"]], "화면을 나간 후에도 방으로 재진입한다");
+    assert.deepEqual(destroyed, [peer, peer]);
+    assert.equal(netAttempt.current, 2, "늦게 끝난 연결을 취소하지 않았다");
 });
 
 test("손님은 방장의 직업을 보고 고른다 — 고르기 전에는 자리에 안 앉는다", async () => {

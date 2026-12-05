@@ -12,7 +12,7 @@ const pollingSource = ts.transpileModule(readFileSync(new URL("../lib/utils/useP
 }).outputText;
 const run = {id:"run-one",status:"waiting",created_at:1,updated_at:1,phase:"buy",reason:"accepted",cash_minor:1000,stop_requested:false,skipped:[],preview:null,orders:[{symbol:"A",side:"buy",quantity:2,price_minor:100,status:"accepted",broker_id:"1",filled_quantity:0,filled_minor:0}]};
 function panel(overrides:Record<string,unknown>={}) {
-  const states:any[]=[], calls:any[]=[], effects:(()=>any)[]=[];
+  const states:any[]=[], calls:any[]=[], subscriptions:(()=>() => void)[]=[];
   let cursor=0,mounted=false,timer:()=>void=()=>{};
   const document={hidden:false,addEventListener(){},removeEventListener(){}};
   const props={policy:{targets:[]},currency:"KRW",canExecute:true,onAction:async(action:string,body:unknown)=>{calls.push({action,body});return action==="runs"?{runs:[]}:{run};},...overrides};
@@ -21,11 +21,14 @@ function panel(overrides:Record<string,unknown>={}) {
     useState(initial:any){const i=cursor++;if(!(i in states))states[i]=initial;return [states[i],(next:any)=>states[i]=typeof next==="function"?next(states[i]):next];},
     useRef(initial:any){return states[cursor++]??={current:initial};},
     useCallback: (callback: unknown) => callback,
-    useEffect(effect:()=>any){if(!mounted)effects.push(effect);},
+    useSyncExternalStore(subscribe:(notify:()=>void)=>()=>void, getSnapshot:()=>unknown){
+      if(!mounted)subscriptions.push(()=>subscribe(()=>{}));
+      return getSnapshot();
+    },
   };
   const window = { setInterval(fn:()=>void){timer=fn;return 1;}, clearInterval(){} };
   const polling = {};
-  runInNewContext(pollingSource, { exports: polling, document, window, AbortController, require: () => react });
+  runInNewContext(pollingSource, { exports: polling, document, window, AbortController, queueMicrotask, require: () => react });
   runInNewContext(source, { exports, crypto, document, require(name:string){
     if (name === "react") return react;
     if (name === "@/lib/utils/usePolling") return polling;
@@ -37,8 +40,13 @@ function panel(overrides:Record<string,unknown>={}) {
   const button=(label:string)=>{const node=nodes(render()).find(n=>n.type==="button"&&text(n)===label);assert.ok(node,label);return node;};
   const click=(label:string)=>{const node=button(label);if(!node.props.disabled)return node.props.onClick();};
   const change=(label:string,value:string)=>{const node=nodes(render()).find(n=>n.type==="label"&&text(n).startsWith(label));assert.ok(node);nodes(node).find(n=>n.type==="input").props.onChange({target:{value}});};
-  render();mounted=true;const cleanups=effects.map(effect=>effect());
-  return {calls,props,render,text,button,click,change,document,tick:()=>timer(),cleanup:()=>cleanups.forEach(fn=>fn?.())};
+  render();mounted=true;
+  const cleanups=subscriptions.map(subscribe=>{
+    const replayCleanup=subscribe();
+    replayCleanup();
+    return subscribe();
+  });
+  return {calls,props,render,text,button,click,change,document,tick:()=>timer(),cleanup:()=>cleanups.forEach(fn=>fn())};
 }
 const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
 

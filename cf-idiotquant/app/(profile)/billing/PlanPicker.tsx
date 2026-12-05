@@ -1,11 +1,27 @@
 "use client";
 
 import { Check, ChartNoAxesCombined, Mail, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useSyncExternalStore, type ReactNode } from "react";
 
 // 로그인 전에는 서버가 가격을 내려주지 않아 Paddle 월 구독 가격을 여기 적는다. Paddle 가격을 바꾸면 함께 고친다.
 const MONTHLY_PRICE = "$5";
 const PLANS_PARAM = "plans";
+const PLAN_LOCATION_CHANGED = "plan-picker:location-changed";
+
+function subscribeToPlanLocation(onChange: () => void) {
+    window.addEventListener("popstate", onChange);
+    window.addEventListener(PLAN_LOCATION_CHANGED, onChange);
+    return () => {
+        window.removeEventListener("popstate", onChange);
+        window.removeEventListener(PLAN_LOCATION_CHANGED, onChange);
+    };
+}
+
+function plansInLocation() {
+    return new URLSearchParams(window.location.search).has(PLANS_PARAM);
+}
+
+const closedOnServer = () => false;
 
 const plans: { id: string; icon: ReactNode; name: string; tagline: string; price: string; priceNote: string; callbackUrl: string; heading?: string; feature: [string, string] }[] = [
     {
@@ -30,18 +46,12 @@ const loginUrl = (callbackUrl: string) => `/login?${new URLSearchParams({ callba
 
 /** 요금제 선택창. 열림 상태를 주소의 ?plans 로 남겨 뒤로·앞으로 쓸기가 창을 닫고 연다. */
 export function usePlanPicker() {
-    const [open, setOpen] = useState(false);
-    useEffect(() => {
-        const sync = () => setOpen(new URLSearchParams(window.location.search).has(PLANS_PARAM));
-        sync();
-        window.addEventListener("popstate", sync);
-        return () => window.removeEventListener("popstate", sync);
-    }, []);
+    const open = useSyncExternalStore(subscribeToPlanLocation, plansInLocation, closedOnServer);
     const show = useCallback(() => {
         const url = new URL(window.location.href);
         url.searchParams.set(PLANS_PARAM, "1");
         window.history.pushState({ plans: true }, "", url.href);
-        setOpen(true);
+        window.dispatchEvent(new Event(PLAN_LOCATION_CHANGED));
     }, []);
     const close = useCallback(() => {
         if (window.history.state?.plans) {
@@ -51,7 +61,7 @@ export function usePlanPicker() {
         const url = new URL(window.location.href);
         url.searchParams.delete(PLANS_PARAM);
         window.history.replaceState(null, "", url.href);
-        setOpen(false);
+        window.dispatchEvent(new Event(PLAN_LOCATION_CHANGED));
     }, []);
     return { open, show, close };
 }
