@@ -40,3 +40,6 @@ export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = 
     if (provider === "payapp") return !sandbox;
     return provider === "paddle" && paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
 }
+
+/** 얼리액세스 동안에는 로그인한 회원이면 결제 없이 종목 분석을 쓴다. */
+export const EARLY_ACCESS = process.env.NEXT_PUBLIC_EARLY_ACCESS === "true";

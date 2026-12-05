@@ -20,3 +20,12 @@
 1. Supabase에 Worker 저장소의 `supabase/migrations/20261206090000_payapp_passes.sql` 을 적용한다.
 2. Billing Worker Secret에 `PAYAPP_USERID`·`PAYAPP_LINKKEY`·`PAYAPP_LINKVAL`·`PAYAPP_REQUESTKEY` 를 넣고 배포한다.
 3. Pages 환경변수 `NEXT_PUBLIC_PAYAPP_CHECKOUT=true` 를 넣고 다시 빌드한다. 이 값이 켜지면 Paddle 화면 대신 이용권 화면이 열리고, 회원 테스트(Paddle Sandbox) 모드는 꺼진다.
+
+## 얼리액세스 (무료 기간)
+
+페이앱 심사가 끝나기 전에는 Pages 환경변수 `NEXT_PUBLIC_EARLY_ACCESS=true` 로 종목 분석을 무료로 연다.
+
+- 로그인한 회원은 결제 확인 없이 종목 검색·발굴·분석·비교·백테스트를 쓴다(`lib/server/researchAccess.ts`). 비로그인 사용자는 그대로 로그인 안내를 본다.
+- `/billing` 과 홈 요금제 선택창은 구매 대신 무료 안내를 보여 준다.
+- 종목 분석 화면을 연 회원은 D1 `user_early_access` 에 처음 쓴 시각이 남고, 내 프로필에 얼리액세스 배지가 뜬다. 테이블은 앱이 처음 쓸 때 만든다. 배지는 값을 끈 뒤에도 남는다.
+- 끄려면 값을 지우고 다시 빌드한다.

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { parseResearchDestination } from "@/lib/researchAccess";
+import { EARLY_ACCESS, parseResearchDestination } from "@/lib/researchAccess";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { auth } from "@/auth";
 import BillingCheckout from "./BillingCheckout";
+import EarlyAccessNotice from "./EarlyAccessNotice";
 import { isPassPlan } from "./PassPlanPricing";
 import PayAppCheckout from "./PayAppCheckout";
 
@@ -13,6 +14,7 @@ export const runtime = "edge";
 export default async function BillingPage({ searchParams }: {
     searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[]; plan?: string | string[] }>;
 }) {
+    if (EARLY_ACCESS) return <EarlyAccessNotice researchDestination={parseResearchDestination((await searchParams).research)} />;
     const payappEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true";
     const paddleEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
     const memberSandbox = isMemberSandboxCheckout();
