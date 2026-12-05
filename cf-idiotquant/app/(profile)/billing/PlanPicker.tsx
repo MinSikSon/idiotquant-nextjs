@@ -10,20 +10,20 @@ const PLANS_PARAM = "plans";
 const plans: { id: string; icon: ReactNode; name: string; tagline: string; price: string; priceNote: string; callbackUrl: string; heading?: string; feature: [string, string] }[] = [
     {
         id: "free", icon: <Mail aria-hidden size={40} strokeWidth={1.4} />, name: "무료", tagline: "아침마다 메일로 받는 종목",
-        price: "$0", priceNote: "모두에게 무료", callbackUrl: "/mailing?plan=free",
-        feature: ["퀀트 레터", "매일 오전 9시에 시장별 최대 5종목의 3년 주가와 전략별 적정가"],
+        price: "$0", priceNote: "결제 정보 없이", callbackUrl: "/mailing?plan=free",
+        feature: ["퀀트 레터", "한국 시간 오전 9시마다 시장별 최대 5종목의 최근 3년 주가와 전략별 적정가"],
     },
     {
-        id: "monthly", icon: <ChartNoAxesCombined aria-hidden size={40} strokeWidth={1.4} />, name: "월 구독", tagline: "궁금한 종목을 바로 열어 보고 싶을 때",
-        price: MONTHLY_PRICE, priceNote: "월", callbackUrl: "/mailing?plan=monthly", heading: "무료의 모든 혜택, 추가로:",
-        feature: ["종목 분석", "국내외 종목을 이름이나 티커로 찾아 적정가치·위험 신호·재무 흐름 확인"],
+        id: "monthly", icon: <ChartNoAxesCombined aria-hidden size={40} strokeWidth={1.4} />, name: "월 구독", tagline: "원하는 종목을 직접 분석",
+        price: MONTHLY_PRICE, priceNote: "매월 결제", callbackUrl: "/mailing?plan=monthly", heading: "무료 요금제 전부, 그리고:",
+        feature: ["종목 분석", "이름이나 티커로 찾은 국내외 종목의 적정가치와 재무제표"],
     },
 ];
 
 const comparison = [
-    ["퀀트 레터, 매일 오전 9시", "예", "예"],
-    ["종목 분석, 국내외 전 종목", "아니요", "예"],
-    ["결제 주기", "해당 없음", "월간"],
+    ["퀀트 레터", "예", "예"],
+    ["종목 분석", "아니요", "예"],
+    ["결제", "없음", `매월 ${MONTHLY_PRICE}`],
 ];
 
 const loginUrl = (callbackUrl: string) => `/login?${new URLSearchParams({ callbackUrl })}`;
@@ -97,9 +97,9 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                 ))}
             </div>
             <p className="mt-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                월 구독은 매월 자동 갱신됩니다. 언제든 해지할 수 있고, 해지해도 이미 결제한 기간이 끝날 때까지 종목 분석을 쓸 수 있습니다.
+                월 구독은 매월 자동으로 결제됩니다. 해지는 이용권 관리에서 언제든 할 수 있습니다. 해지해도 결제한 기간이 끝날 때까지 종목 분석을 쓸 수 있습니다.
             </p>
-            <h3 className="mb-3 mt-10 text-xl font-semibold">플랜별 기능 비교</h3>
+            <h3 className="mb-3 mt-10 text-xl font-semibold">요금제별 기능 비교</h3>
             <table className="w-full border-collapse text-[0.9375rem]">
                 <thead>
                     <tr className="text-left text-neutral-600 dark:text-neutral-300">
