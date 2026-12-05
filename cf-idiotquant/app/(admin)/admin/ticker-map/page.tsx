@@ -278,7 +278,6 @@ export default function TickerMapPage() {
                   if (opt.value !== country && (opt.value === "KR" || opt.value === "US")) {
                     setAddCountry(opt.value);
                   }
-                  if (country === opt.value) return;
                   setCountry(opt.value);
                   changePage(1);
                 }}
@@ -297,7 +296,7 @@ export default function TickerMapPage() {
             {SOURCE_OPTIONS.map(opt => (
               <button
                 key={opt.value}
-                onClick={() => { if (source !== opt.value) { setSource(opt.value); changePage(1); } }}
+                onClick={() => { setSource(opt.value); changePage(1); }}
                 className={cn(
                   "min-h-[44px] min-w-[44px] flex-1 px-2.5 py-1 rounded-[var(--radius-control)] text-sm font-semibold transition-colors",
                   source === opt.value

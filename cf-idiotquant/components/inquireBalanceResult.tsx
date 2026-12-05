@@ -675,8 +675,10 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
             qty: String(qty),
         }));
         // A completed order may refresh the account that submitted it while its view is still selected.
-        const activeAccount = new URLSearchParams(window.location.search).get("key");
-        if (window.location.pathname !== pathname || (activeAccount && activeAccount !== balanceKey)) return;
+        const activeParams = new URLSearchParams(window.location.search);
+        const activeAccount = activeParams.get("key");
+        const activeIsUs = activeParams.get("country") === "us";
+        if (window.location.pathname !== pathname || activeIsUs !== isUs || (activeAccount && activeAccount !== balanceKey)) return;
         if (action.meta.requestStatus === "fulfilled") {
             const response = action.payload;
             const data = response?.data ?? response;
