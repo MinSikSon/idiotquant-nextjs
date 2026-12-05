@@ -4,23 +4,35 @@ import { useSyncExternalStore } from "react";
 
 function createClock(interval: number) {
     const listeners = new Set<() => void>();
-    let timer: ReturnType<typeof setInterval> | undefined;
+    let timer: number | undefined;
     let now = 0;
+    function cancelTick() {
+        window.clearTimeout(timer);
+        timer = undefined;
+    }
+    function scheduleTick() {
+        if (!document.hidden) timer = window.setTimeout(tick, interval);
+    }
+    function tick() {
+        cancelTick();
+        if (document.hidden) return;
+        now = Date.now();
+        scheduleTick();
+        for (const notify of listeners) notify();
+    }
     return {
         subscribe(listener: () => void) {
-            if (!timer) {
+            if (listeners.size === 0) {
                 now = Date.now();
-                timer = setInterval(() => {
-                    now = Date.now();
-                    for (const notify of listeners) notify();
-                }, interval);
+                document.addEventListener("visibilitychange", tick);
+                scheduleTick();
             }
             listeners.add(listener);
             return () => {
                 listeners.delete(listener);
                 if (listeners.size) return;
-                clearInterval(timer);
-                timer = undefined;
+                document.removeEventListener("visibilitychange", tick);
+                cancelTick();
                 now = 0;
             };
         },
