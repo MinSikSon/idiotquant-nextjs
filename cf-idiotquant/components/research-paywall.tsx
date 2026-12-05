@@ -20,7 +20,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         "/backtest": "Evaluate strategies and portfolio performance using historical stock screening data.",
     };
     const feature = english ? { title: titles[path], description: descriptions[path] } : RESEARCH_FEATURES[path];
-    const billingEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
+    const billingEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
     const retry = access === "unavailable";
     const query = new URLSearchParams();
     for (const [key, values] of Object.entries(searchParams)) {
