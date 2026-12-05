@@ -23,6 +23,7 @@ interface FinnhubFinancialsAsReportedDataType {
     endDate: string; // 회계 종료일 (2024-12-31)
     form: string; // 미국 SEC 공시(10-K)
     accessNumber: string; // SEC에서 부여한 고유한 엑세스 번호 (EDGAR 문서 식별)
+    sourceUrl?: string; // SEC 자료일 때 워커가 붙이는 EDGAR 공시 원문 주소
     acceptedDate: string; // 시스템이 제출을 수신한 날짜/시간 (filedDate와 거의 동일하지만 더 정확한 timestamp)
     filedDate: string; // SEC에 실제로 제출된 날짜
     cik: string; // SEC 고유 기업 식별 번호

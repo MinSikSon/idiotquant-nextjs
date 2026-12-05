@@ -36,7 +36,7 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
-import { evidenceResult, krVerdictEvidence } from '@/lib/research/verdictEvidence';
+import { evidenceResult, krVerdictEvidence, usVerdictEvidence } from '@/lib/research/verdictEvidence';
 import FinancialFreshnessNotice from '@/components/financial-freshness';
 import { analysisFinancialPeriods } from '@/lib/utils/financialFreshness';
 import { usAnalysisAvailability } from '@/lib/utils/usAnalysisAvailability';
@@ -574,15 +574,15 @@ function AnalyzeContent() {
         ? stockData.curPrice.toFixed(2)
         : Math.round(stockData.curPrice).toLocaleString())
     : '';
-  // 국내 종목은 판정 값을 근거와 같은 계산에서 꺼내, 펼친 계산식의 결과와 화면의 값이 어긋나지 않게 한다.
-  const evidence = stockData && krOrUs === 'KR' ? krVerdictEvidence(data) : null;
-  const verdict = stockData
-    ? buildVerdict(evidence ? {
-        ncavMultiple: isLoaded ? evidenceResult(evidence.ncav) : null,
-        pbr: evidenceResult(evidence.pbr) ?? 0,
-        per: evidenceResult(evidence.per) ?? 0,
-        roe: evidenceResult(evidence.roe),
-      } : { ncavMultiple, pbr: stockData.pbr, per: stockData.per, roe })
+  // 판정 값은 근거가 있으면 근거와 같은 계산에서 꺼내, 펼친 계산식의 결과와 화면의 값이 어긋나지 않게 한다.
+  const evidence = stockData ? (krOrUs === 'KR' ? krVerdictEvidence(data) : usVerdictEvidence(data)) : null;
+  const verdict = stockData && evidence
+    ? buildVerdict({
+        ncavMultiple: isLoaded ? evidenceResult(evidence.ncav) ?? ncavMultiple : null,
+        pbr: evidenceResult(evidence.pbr) ?? stockData.pbr,
+        per: evidenceResult(evidence.per) ?? stockData.per,
+        roe: evidenceResult(evidence.roe) ?? roe,
+      })
     : null;
 
   const financialStatus = !waitResponse ? (

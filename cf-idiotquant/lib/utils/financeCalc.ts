@@ -90,7 +90,7 @@ export interface FinnhubFinancialsAsReportedType {
 // ============================================================================
 // [재무 데이터 안전 추출 헬퍼 함수 - us-gaap_ 접두사 완벽 대응]
 // ============================================================================
-function findFinnhubValue(list: FinnhubFinancialsAsReportedDataReportCommonType[], targetConcepts: string[], fallback = 0): number {
+export function findFinnhubValue(list: FinnhubFinancialsAsReportedDataReportCommonType[], targetConcepts: string[], fallback = 0): number {
     if (!Array.isArray(list)) return fallback;
 
     // 비교 편의를 위해 찾고자 하는 concept 목록에서 'us-gaap_'을 제거한 순수 이름들을 준비합니다.

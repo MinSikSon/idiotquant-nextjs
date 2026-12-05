@@ -3,20 +3,17 @@
 import * as Popover from '@radix-ui/react-popover';
 import { useLocale, useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
-import { dartFilingUrl, type EvidenceRow } from '@/lib/research/verdictEvidence';
+import type { EvidenceRow } from '@/lib/research/verdictEvidence';
 import styles from '../analyze.module.css';
 
-const UNITS = {
-  currentAssets: 'unitEok', totalLiabilities: 'unitEok', listedShares: 'unitShares',
-  ncavPerShare: 'unitWon', price: 'unitWon', eps: 'unitWon', bps: 'unitWon',
-} as const;
+const UNITS = { eok: 'unitEok', won: 'unitWon', usd: 'unitUsd', shares: 'unitShares' } as const;
 
 export function VerdictEvidence({ check, value, rows }: { check: string; value: string; rows: EvidenceRow[] }) {
   const t = useTranslations('analysis');
   const locale = useLocale();
   const filing = rows.find(row => row.filing)?.filing;
-  const format = (row: EvidenceRow) => row.key === 'result' ? value
-    : t(UNITS[row.key], { value: row.value.toLocaleString(locale, { maximumFractionDigits: 0 }) });
+  const format = (row: EvidenceRow) => row.key === 'result' || !row.unit ? value
+    : (row.value < 0 ? '−' : '') + t(UNITS[row.unit], { value: Math.abs(row.value).toLocaleString(locale, { maximumFractionDigits: row.unit === 'usd' && Math.abs(row.value) < 1000 ? 2 : 0 }) });
 
   return (
     <Popover.Root>
@@ -38,8 +35,10 @@ export function VerdictEvidence({ check, value, rows }: { check: string; value: 
           </dl>
           {filing && (
             <p className={styles.evidenceSource}>
-              {t('evidenceFiling', { date: filing.endDate, scope: t(filing.consolidated ? 'evidenceConsolidated' : 'evidenceSeparate') })}{' '}
-              <a href={dartFilingUrl(filing.receipt)} target="_blank" rel="noreferrer">{t('evidenceOriginal')} ↗</a>
+              {filing.source === 'opendart'
+                ? t('evidenceFiling', { date: filing.endDate, scope: t(filing.consolidated ? 'evidenceConsolidated' : 'evidenceSeparate') })
+                : t('evidenceFilingSec', { date: filing.endDate, form: filing.form })}{' '}
+              <a href={filing.url} target="_blank" rel="noreferrer">{t('evidenceOriginal')} ↗</a>
             </p>
           )}
         </Popover.Content>

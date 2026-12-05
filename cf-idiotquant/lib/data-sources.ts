@@ -17,6 +17,12 @@ export const DATA_SOURCES = {
     usage: '종목 비교의 과거 시가총액 보완 · 금융위원회_주식시세정보',
     terms: '공공누리 제4유형(출처표시·상업적 이용금지·변경금지). 제3자 무단 제공·재배포가 금지되며, 상업적 이용은 원천 소유자인 한국거래소에 별도 문의해야 합니다.',
   },
+  sec: {
+    name: 'SEC EDGAR',
+    url: 'https://www.sec.gov/search-filings',
+    usage: '미국 공시 재무제표 · Company Facts (Finnhub 자료가 없거나 오래됐을 때)',
+    terms: '미국 증권거래위원회의 공개 공시 자료입니다. 접속 빈도 제한(fair access)을 지켜 조회합니다.',
+  },
   dart: {
     name: '금융감독원 OpenDART',
     url: 'https://opendart.fss.or.kr/intro/terms.do',
