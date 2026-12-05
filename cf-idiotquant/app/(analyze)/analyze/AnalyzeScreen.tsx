@@ -34,6 +34,10 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
+import { AnalysisConclusion } from './components/AnalysisConclusion';
+import { analysisConclusion } from '@/lib/research/analysisConclusion';
+import { valuationModels } from '@/lib/utils/valuationModels';
+import { valuationSummary } from '@/lib/utils/valuationSummary';
 import { evidenceResult, krVerdictEvidence, usVerdictEvidence } from '@/lib/research/verdictEvidence';
 import FinancialFreshnessNotice from '@/components/financial-freshness';
 import { analysisFinancialPeriods } from '@/lib/utils/financialFreshness';
@@ -578,6 +582,10 @@ function AnalyzeContent() {
         roe: evidenceResult(evidence.roe) ?? roe,
       })
     : null;
+  // 결론 카드는 적정가치 탭과 같은 모형의 기본 적정가로 만든다.
+  const conclusion = stockData && isLoaded
+    ? analysisConclusion(valuationSummary(valuationModels(data, krOrUs === 'US')), stockData.curPrice)
+    : null;
 
   const financialStatus = !waitResponse ? (
                 <div role="alert" className="rounded-xl border border-neutral-200 p-4 text-[15px] dark:border-neutral-700">
@@ -682,6 +690,11 @@ function AnalyzeContent() {
               )}
               {isLoaded && (
                 <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />
+              )}
+
+              {conclusion && (
+                <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
+                  total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
               )}
 
               {verdict && (

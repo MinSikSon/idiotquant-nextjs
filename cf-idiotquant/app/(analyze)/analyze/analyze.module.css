@@ -247,3 +247,43 @@
 .evidenceRows > div[data-total] { margin-top: 2px; padding-top: 4px; border-top: 1px solid rgb(var(--service-canvas-rgb) / 35%); font-weight: 700; }
 .evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
 .evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* 이번 분기 결론 카드. 주가 선이 금색 점선 원(적정가 가운데값)에 얼마나 다가갔는지로 결론을 먼저 보여준다. */
+.conclusion {
+  position: relative;
+  margin-top: 40px;
+  padding: 12px 14px 14px;
+  border: 2px solid var(--service-ink);
+  border-radius: 18px;
+  background: var(--service-panel);
+  color: var(--service-ink);
+}
+:global(.dark) .conclusion { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
+.conclusionCoyote { position: absolute; top: -58px; right: 18px; width: 72px; height: 72px; pointer-events: none; }
+.conclusionEyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: .14em; color: var(--service-muted); }
+.conclusionArt { display: block; width: 100%; max-width: 30rem; height: auto; margin: 2px auto 0; overflow: visible; }
+.conclusionPencil { fill: none; stroke: var(--service-ink); stroke-opacity: .28; stroke-width: 1.1; }
+.conclusionCircle { fill: none; stroke: var(--service-action); stroke-width: 3; stroke-dasharray: 1 7.5; stroke-linecap: round; }
+.conclusionCircleLabel { fill: var(--service-muted); font-size: 11.5px; font-weight: 700; text-anchor: middle; }
+.conclusionMedian { fill: var(--service-ink); font-size: 34px; font-weight: 800; letter-spacing: -1.6px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.conclusionLine { fill: none; stroke: var(--service-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.conclusionDiamond { fill: var(--service-ink); }
+.conclusionPriceLabel { fill: var(--service-ink); font-size: 11.5px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.conclusionUpside { fill: var(--service-accent-ink); font-size: 14px; font-weight: 800; }
+.conclusionStamp { color: var(--service-accent-ink); fill: none; stroke: currentColor; stroke-width: 3; }
+.conclusionGrade { fill: currentColor; stroke: none; font-size: 30px; font-weight: 900; text-anchor: middle; }
+.conclusionGradeLabel { fill: currentColor; stroke: none; font-size: 9.5px; font-weight: 800; letter-spacing: 3px; text-anchor: middle; }
+.conclusionHeadline { margin-top: 2px; font-size: 1.375rem; font-weight: 760; line-height: 1.32; letter-spacing: -.035em; word-break: keep-all; }
+.conclusionHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
+.conclusionRuler { position: relative; height: 14px; margin: 12px 4px 0; }
+.conclusionRuler::before { content: ""; position: absolute; inset: 6px 0 auto; height: 1.5px; background: var(--service-line); }
+.conclusionZone { position: absolute; top: 2px; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, var(--service-action) 0 3px, transparent 3px 6px); }
+.conclusionPin { position: absolute; top: 1px; width: 12px; height: 12px; background: var(--service-ink); transform: translateX(-50%) rotate(45deg); }
+.conclusionTick { position: absolute; top: -2px; width: 2px; height: 18px; background: var(--service-ink); transform: translateX(-50%); }
+.conclusionRange { margin-top: 6px; font-size: 0.8125rem; color: var(--service-muted); font-variant-numeric: tabular-nums; }
+.conclusionReasons { counter-reset: reason; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.conclusionReasons li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 0.875rem; line-height: 1.5; list-style: none; }
+.conclusionReasons li::before { counter-increment: reason; content: counter(reason); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--service-ink); border-radius: 50%; font-size: 0.75rem; font-weight: 700; }
+@media (min-width: 768px) {
+  .conclusion { padding: 16px 20px 18px; }
+}

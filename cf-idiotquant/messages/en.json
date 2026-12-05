@@ -337,7 +337,24 @@
     "valuationHistoryHint": "Quarter-end prices and fair values by strategy over the last 5 years",
     "valuationHistoryLoading": "Loading history…",
     "valuationHistoryError": "Couldn't load the history.",
-    "valuationHistoryPartial": "Only part of the history was loaded."
+    "valuationHistoryPartial": "Only part of the history was loaded.",
+    "conclusion": {
+      "eyebrow": "This quarter's verdict",
+      "median": "Median fair value",
+      "modelCount": "{count} models combined",
+      "current": "Now {price}",
+      "grade": "GRADE",
+      "won": "₩{value}",
+      "bothCheap": "<mark>Cheap on assets</mark><br></br>and on earnings",
+      "earningCheap": "<mark>Cheap on earnings</mark>,<br></br>expensive on assets",
+      "assetCheap": "<mark>Cheap on assets</mark>,<br></br>expensive on earnings",
+      "bothExpensive": "<mark>Expensive on assets</mark><br></br>and on earnings",
+      "count": "{above} of {total} models value it above the current price",
+      "range": "Fair value range {low} to {high} · median {median} ({upside} vs. current price)",
+      "above": "{models} value it <b>{range}</b> above the current price.",
+      "below": "{models} value it <b>{range}</b> below the current price.",
+      "verdict": "It meets <b>{met}</b> of {total} value criteria."
+    }
   },
   "login": {
     "title": "Sign in",
