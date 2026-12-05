@@ -13,8 +13,15 @@ const pollingSource = ts.transpileModule(readFileSync(new URL("../lib/utils/useP
 const run = {id:"run-one",status:"waiting",created_at:1,updated_at:1,phase:"buy",reason:"accepted",cash_minor:1000,stop_requested:false,skipped:[],preview:null,orders:[{symbol:"A",side:"buy",quantity:2,price_minor:100,status:"accepted",broker_id:"1",filled_quantity:0,filled_minor:0}]};
 function panel(overrides:Record<string,unknown>={}) {
   const states:any[]=[], calls:any[]=[], subscriptions:(()=>() => void)[]=[];
-  let cursor=0,mounted=false,timer:()=>void=()=>{};
-  const document={hidden:false,addEventListener(){},removeEventListener(){}};
+  let cursor=0,mounted=false;
+  let timerId=0;
+  const timers=new Map<number,()=>void>();
+  const visibilityListeners=new Set<()=>void>();
+  const document={
+    hidden:false,
+    addEventListener(event:string, callback:()=>void){if(event==="visibilitychange")visibilityListeners.add(callback);},
+    removeEventListener(event:string, callback:()=>void){if(event==="visibilitychange")visibilityListeners.delete(callback);},
+  };
   const props={policy:{targets:[]},currency:"KRW",canExecute:true,onAction:async(action:string,body:unknown)=>{calls.push({action,body});return action==="runs"?{runs:[]}:{run};},...overrides};
   const exports:any={};
   const react = {
@@ -26,7 +33,10 @@ function panel(overrides:Record<string,unknown>={}) {
       return getSnapshot();
     },
   };
-  const window = { setInterval(fn:()=>void){timer=fn;return 1;}, clearInterval(){} };
+  const window = {
+    setTimeout(fn:()=>void){timers.set(++timerId,fn);return timerId;},
+    clearTimeout(id:number){timers.delete(id);},
+  };
   const polling = {};
   runInNewContext(pollingSource, { exports: polling, document, window, AbortController, queueMicrotask, require: () => react });
   runInNewContext(source, { exports, crypto, document, require(name:string){
@@ -46,9 +56,19 @@ function panel(overrides:Record<string,unknown>={}) {
     replayCleanup();
     return subscribe();
   });
-  return {calls,props,render,text,button,click,change,document,tick:()=>timer(),cleanup:()=>cleanups.forEach(fn=>fn())};
+  function show(visible:boolean){
+    document.hidden=!visible;
+    for(const notify of visibilityListeners)notify();
+  }
+  function tick(){
+    for(const [id,callback] of [...timers]){
+      timers.delete(id);
+      callback();
+    }
+  }
+  return {calls,props,render,text,button,click,change,show,tick,pendingTimers:()=>timers.size,cleanup:()=>cleanups.forEach(fn=>fn())};
 }
-const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
+const flush=()=>new Promise<void>(resolve=>setImmediate(resolve));
 
 test("저장된 미리보기 없이는 실제 실행 차단·응답 유실 재시도 키 보존",async()=>{
   const blocked=panel({canExecute:false});await flush();assert.equal(blocked.button("실제 주문 실행").props.disabled,true);blocked.cleanup();
@@ -72,6 +92,23 @@ test("확인 필요 주문의 연결 입력 검증·중단 시 실행 ID 전달"
 test("숨김 시 폴링 중단·조회 실패 시 기존 실행 유지",async()=>{
   let reads=0,fail=false;
   const h=panel({onAction:async()=>{reads++;if(fail)throw Error("network");return{runs:[run]};}});await flush();
-  h.document.hidden=true;h.tick();await flush();assert.equal(reads,1);
-  h.document.hidden=false;fail=true;h.tick();await flush();assert.equal(reads,2);assert.match(h.text(h.render()),/마지막 조회 결과/);assert.match(h.text(h.render()),/run-one/);h.cleanup();
+  assert.equal(h.pendingTimers(),1);
+  h.show(false);assert.equal(h.pendingTimers(),0);h.tick();await flush();assert.equal(reads,1);
+  fail=true;h.show(true);await flush();assert.equal(reads,2);assert.match(h.text(h.render()),/마지막 조회 결과/);assert.match(h.text(h.render()),/run-one/);
+  fail=false;h.tick();await flush();assert.equal(reads,3);assert.equal(h.pendingTimers(),1);
+  h.cleanup();h.show(true);h.tick();await flush();assert.equal(h.pendingTimers(),0);assert.equal(reads,3);
+});
+
+test("거래 조회가 끝난 뒤에만 다음 조회를 예약한다",async()=>{
+  let reads=0;
+  let resolveRead!: (result:{runs:typeof run[]})=>void;
+  const h=panel({onAction:()=>{reads++;return new Promise(resolve=>{resolveRead=resolve;});}});
+  await flush();
+  h.show(false);h.show(true);h.tick();await flush();
+  assert.equal(reads,1);assert.equal(h.pendingTimers(),0);
+  resolveRead({runs:[run]});await flush();
+  assert.equal(h.pendingTimers(),1);
+  h.tick();assert.equal(reads,2);
+  h.cleanup();resolveRead({runs:[run]});await flush();
+  assert.equal(h.pendingTimers(),0);
 });

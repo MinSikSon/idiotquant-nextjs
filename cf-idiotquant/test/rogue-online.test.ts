@@ -47,10 +47,25 @@ test("온라인 연결 협상은 heartbeat보다 오래 기다리고 열린 뒤�
         const emit = (event: string) => handlers.get(event)?.forEach((fn) => fn());
         runInNewContext(script, {
             conn, Date: { now: () => now },
-            setInterval: (fn: () => void) => { tick = fn; return 1; },
-            clearInterval: () => { tick = undefined; },
+            setTimeout: (fn: () => void, delay: number) => {
+                assert.equal(delay, 2000, "연결 점검 간격이 달라졌다");
+                assert.equal(tick, undefined, "동시에 두 연결 점검이 예약됐다");
+                tick = fn;
+                return 1;
+            },
+            clearTimeout: () => { tick = undefined; },
         });
-        return { conn, emit, advance(ms: number) { now += ms; tick?.(); }, active: () => !!tick };
+        return {
+            conn,
+            emit,
+            advance(ms: number) {
+                now += ms;
+                const scheduled = tick;
+                tick = undefined;
+                scheduled?.();
+            },
+            active: () => !!tick,
+        };
     };
 
     const slow = make();
@@ -72,6 +87,14 @@ test("온라인 연결 협상은 heartbeat보다 오래 기다리고 열린 뒤�
     const stuck = make();
     stuck.advance(32000);
     assert.equal(stuck.conn.closed, true, "끝나지 않는 협상을 영원히 기다린다");
+
+    const closedWhileSending = make();
+    closedWhileSending.conn.open = true;
+    closedWhileSending.emit("open");
+    closedWhileSending.conn.send = () => closedWhileSending.conn.close();
+    closedWhileSending.advance(2000);
+    assert.equal(closedWhileSending.conn.closed, true, "핑을 보내는 중 연결 종료가 재현되지 않았다");
+    assert.equal(closedWhileSending.active(), false, "핑을 보내는 중 닫힌 연결의 다음 점검이 남는다");
 
     // 신호 서버에서 open 자체가 안 와도 무한 대기하지 않는다.
     for (const opened of [false, true]) {
@@ -376,11 +399,28 @@ test("손님은 방장의 직업을 보고 고른다 — 고르기 전에는 자
     {
         const start = SRC.indexOf("const joinRoom = useCallback(");
         const end = SRC.indexOf("// iOS Safari", start);
-        const script = ts.transpile(SRC.slice(start, end).replace('const { Peer } = await import("peerjs");', 'const Peer = TestPeer;') + '\njoinRoom("1234");', { target: ts.ScriptTarget.ES2020 });
+        const timing = SRC.slice(SRC.indexOf("const PING_MS ="), SRC.indexOf("function destroyPeer"));
+        const watchConn = SRC.slice(SRC.indexOf("function watchConn("), SRC.indexOf("/** 판을 넘어 남는 기록"));
+        const joinRoom = SRC.slice(start, end).replace('const { Peer } = await import("peerjs");', 'const Peer = TestPeer;');
+        const script = ts.transpile(`${timing}${watchConn}${joinRoom}\njoinRoom("1234");`, { target: ts.ScriptTarget.ES2020 });
         const peerEvents = new Map<string, (...args: any[]) => void>();
-        const connEvents = new Map<string, (...args: any[]) => void>();
+        const connEvents = new EventEmitter();
         const sent: unknown[] = [];
-        const conn = { open: true, on: (event: string, fn: (...args: any[]) => void) => connEvents.set(event, fn), send: (msg: unknown) => sent.push(msg) };
+        const conn = {
+            open: false,
+            on: (event: string, fn: (...args: any[]) => void) => connEvents.on(event, fn),
+            send: (msg: unknown) => sent.push(msg),
+            close() {
+                this.open = false;
+                connEvents.emit("close");
+                connEvents.removeAllListeners();
+            },
+        };
+        function openConnection() {
+            peerEvents.get("open")!();
+            conn.open = true;
+            connEvents.emit("open");
+        }
         let sheet = "none";
         let originFor: any = { t: "new" };
         let party: unknown[] = [];
@@ -388,50 +428,73 @@ test("손님은 방장의 직업을 보고 고른다 — 고르기 전에는 자
         let status: string | null = null;
         let peerOptions: any;
         let retries = 0;
-        const timers = new Map<number, () => void>();
+        let linked = false;
+        let now = 0;
+        const ticks = new Map<number, () => void>();
         let timerId = 0;
+        function receiveHeartbeats(ms: number) {
+            for (const until = now + ms; now < until;) {
+                now += 2000;
+                connEvents.emit("data", { t: "ping" });
+                for (const [id, tick] of [...ticks]) {
+                    if (ticks.delete(id)) tick();
+                }
+            }
+        }
         const iceConfig = { iceServers: [{ urls: "turns:turn.example:443" }] };
+        const net = { current: null };
         const context = {
             TestPeer: class { constructor(options: any) { peerOptions = options; } on(event: string, fn: (...args: any[]) => void) { peerEvents.set(event, fn); } connect() { return conn; } },
-            useCallback: (fn: unknown) => fn, net: { current: null }, netAttempt: { current: 0 },
+            useCallback: (fn: unknown) => fn, net, netAttempt: { current: 0 },
             loadOnlineConfig: async () => ({ config: iceConfig, relay: false }),
             watchPeer: () => {}, setNetStatus: (value: any) => { status = typeof value === "function" ? value(status) : value; }, onlineErrorMessage: (type: string) => type,
-            setTimeout: (fn: () => void) => { timers.set(++timerId, fn); return timerId; }, clearTimeout: (id: number) => timers.delete(id), CONNECT_MS: 30000,
+            Date: { now: () => now },
+            setTimeout: (fn: () => void) => { ticks.set(++timerId, fn); return timerId; }, clearTimeout: (id: number) => ticks.delete(id),
             savedOrigin: () => saved, writeRoomRecord: () => {},
-            setOnline: () => {}, setRoom: () => {}, setLinked: () => {},
+            setOnline: () => {}, setRoom: () => {}, setLinked: (value: boolean) => { linked = value; },
             setRoomParty: (value: unknown[]) => { party = value; },
             setOriginFor: (value: any) => { originFor = typeof value === "function" ? value(originFor) : value; },
             setSheet: (value: string) => { sheet = value; },
-            retry: () => { retries++; }, note: () => {}, resetRunInput: () => {}, watchConn: () => {},
+            retry: () => { retries++; net.current = null; conn.close(); }, note: () => {}, resetRunInput: () => {},
+            stateRef: { current: null }, deserialize: (state: unknown) => state, setState: () => {}, guestKey: () => "guest",
+            savedNick: () => "손님", loadChest: () => null,
             PEER_PREFIX: "test-", ORIGINS: { knight: {} }, cleanNick: (value: string) => value,
         };
         await runInNewContext(script, { ...context });
         assert.equal(peerOptions.config, iceConfig, "발급된 중계 설정을 실제 게스트 Peer에 적용하지 않았다");
         assert.equal(sheet, "origins", "방장 응답 전에는 직업 화면이 전혀 안 열린다");
         const selection = originFor;
-        peerEvents.get("open")!();
-        connEvents.get("open")!();
+        openConnection();
         assert.equal((sent[0] as { t: string }).t, "peek", "선택 전에 방장 정보를 묻지 않는다");
-        connEvents.get("data")!({ t: "room", party: [{ origin: "knight", nick: "방장" }] });
+        connEvents.emit("data", { t: "room", party: [{ origin: "knight", nick: "방장" }] });
         assert.equal(party.length, 1, "방장 정보를 선택 화면에 반영하지 않는다");
         assert.equal(originFor, selection, "방장 응답이 오면 선택 화면을 다시 초기화한다");
-        assert.equal(timers.size, 0, "방장 응답 뒤에도 입장 시간 제한이 남는다");
+        receiveHeartbeats(32000);
+        assert.equal(retries, 0, "방장 정보를 받은 뒤에도 입장 시간 초과로 재시도한다");
         peerEvents.get("error")!({ type: "peer-unavailable" });
         assert.equal(status, "peer-unavailable", "방 번호 오류를 연결 중으로 숨긴다");
         assert.equal(retries, 1, "방 번호 오류 후 재시도하지 않는다");
 
         await runInNewContext(script, { ...context });
-        peerEvents.get("open")!();
-        connEvents.get("open")!();
-        connEvents.get("data")!({ t: "ping" });
-        for (const fn of timers.values()) fn();
+        openConnection();
+        receiveHeartbeats(28000);
+        assert.equal(status, "방장 정보를 받는 중…", "방장 정보를 받기 전에 시간 제한보다 일찍 재시도한다");
+        receiveHeartbeats(2000);
         assert.equal(status, "room-timeout", "heartbeat만 오고 방 정보가 안 와도 무한 대기한다");
-        timers.clear();
+        assert.equal(retries, 2, "입장 시간 초과 뒤 재시도하지 않는다");
+        assert.equal(ticks.size, 0, "입장 시간 초과 뒤에 기존 연결 점검이 남는다");
 
         saved = "rogue";
         sheet = "none";
         await runInNewContext(script, { ...context });
         assert.equal(sheet, "none", "이미 직업을 고른 재접속자에게도 다시 선택을 묻는다");
+        openConnection();
+        connEvents.emit("data", { t: "init", state: { phase: "playing", heroes: [] } });
+        receiveHeartbeats(32000);
+        assert.equal(linked, true, "판을 받은 뒤에도 입장 시간 초과로 연결이 끊긴다");
+        assert.equal(retries, 2, "판을 받은 뒤에도 입장 시간 초과로 재시도한다");
+        net.current = null;
+        conn.close();
 
         const pendingNet = { current: null };
         const attempt = { current: 0 };
