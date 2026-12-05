@@ -333,11 +333,6 @@
     "draftFirst": "Added to the draft. Add one more stock from the same market.",
     "draftSaved": "The draft now contains {count} stocks. Open it to review the holdings.",
     "draftFailed": "Could not save the draft.",
-    "valuationHistory": "Quarterly fair value",
-    "valuationHistoryHint": "Quarter-end prices and fair values by strategy over the last 5 years",
-    "valuationHistoryLoading": "Loading history…",
-    "valuationHistoryError": "Couldn't load the history.",
-    "valuationHistoryPartial": "Only part of the history was loaded.",
     "conclusion": {
       "eyebrow": "This quarter's verdict",
       "grade": "GRADE",
@@ -367,6 +362,26 @@
       "result": "My fair value",
       "notComputed": "n/a",
       "detail": "Median of {count} models · <b>{difference}</b> from the default {base}"
+    },
+    "trend": {
+      "title": "Price and fair value · last 5 years",
+      "allBelow": "Across all {total} recorded quarters, <mark>the price stayed below fair value</mark>",
+      "allAbove": "Across all {total} recorded quarters, <mark>the price stayed above fair value</mark>",
+      "mixed": "In <mark>{below} of {total} recorded quarters</mark>, the price was below fair value",
+      "price": "Price",
+      "fair": "Fair value (model median)",
+      "cheap": "Price below fair value",
+      "dear": "Price above fair value",
+      "select": "Choose a quarter on the chart",
+      "now": "Now",
+      "quarter": "Q{quarter} '{year}",
+      "year": "'{year}",
+      "readPrice": "Price",
+      "readFair": "Fair value",
+      "none": "no record",
+      "note": "Tap a point to see that quarter. Past quarters use the median of models computed from filings available then; now matches the verdict card above.",
+      "error": "Couldn't load the quarterly record.",
+      "retry": "Try again"
     }
   },
   "login": {
@@ -529,8 +544,6 @@
   "metrics": {
     "sector": "Sector {sector}",
     "electricElectronics": "Electrical and electronics",
-    "priceChart": "Price chart",
-    "price": "Price",
     "ncavBasis": "Net current assets ÷ market cap",
     "pbrBasis": "Price ÷ book value per share",
     "perBasis": "Price ÷ earnings per share",

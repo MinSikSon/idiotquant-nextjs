@@ -36,6 +36,7 @@ import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
 import { AnalysisConclusion } from './components/AnalysisConclusion';
 import { AssumptionSliders } from './components/AssumptionSliders';
+import { PriceFairTrend } from './components/PriceFairTrend';
 import { analysisConclusion } from '@/lib/research/analysisConclusion';
 import { valuationModels } from '@/lib/utils/valuationModels';
 import { valuationSummary } from '@/lib/utils/valuationSummary';
@@ -51,7 +52,6 @@ import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/feature
 import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
-import { ValuationHistory } from '@/components/valuation-history/ValuationHistory';
 import { parseStockKey } from '@/lib/utils/newsletterValuation';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
@@ -474,22 +474,14 @@ function AnalyzeContent() {
   useClientQuery(session?.user?.id && isPriceLoaded ? resumeWatchRequest : null, session?.user?.id ?? 0);
 
 
-  const chartConfig = useMemo(() => {
-    const isUs = krOrUs === 'US';
-    const raw = isUs ? data.usDaily?.output2 : data.kiChart?.output2;
-    return {
-      data: raw?.map((i: any) => Number(isUs ? i.clos : i.stck_clpr)).reverse() || [],
-      categories: raw?.map((i: any) => (isUs ? i.xymd : i.stck_bsop_date)).reverse() || [],
-      color: isUs ? '#3b82f6' : '#6366f1',
-    };
-  }, [krOrUs, data]);
+  const hasDailyPrices = ((krOrUs === 'US' ? data.usDaily?.output2 : data.kiChart?.output2)?.length ?? 0) > 0;
 
-  // 차트 데이터가 비어 추이를 그릴 수 없을 때, 실제 종목 상태 플래그로 거래정지/상장폐지가
+  // 일별 시세가 비어 있을 때, 실제 종목 상태 플래그로 거래정지/상장폐지가
   // 확인된 경우에만 안내한다. 플래그가 없으면(단순 빈 응답·로딩 등) 오안내를 피하기 위해 표시하지 않음.
   const chartNotice: 'suspended' | 'delisted' | undefined = (() => {
     const dailyState = krOrUs === 'US' ? data.usDaily?.state : data.kiChart?.state;
     const settled = dailyState === 'fulfilled' || dailyState === 'rejected';
-    if (!isPriceLoaded || chartConfig.data.length > 0 || !settled) return undefined;
+    if (!isPriceLoaded || hasDailyPrices || !settled) return undefined;
     if (krOrUs === 'KR') {
       const o = data.kiPrice?.output;
       // 58: 거래정지 (iscd_stat_cls_code), temp_stop_yn: 임시정지여부
@@ -700,6 +692,9 @@ function AnalyzeContent() {
               {conclusion && stockData && isLoggedIn && (
                 <AssumptionSliders key={tickerFromUrl ?? ''} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
               )}
+              {conclusion && historyStock && (
+                <PriceFairTrend key={tickerFromUrl ?? ''} {...historyStock} price={conclusion.price} fair={conclusion.median} />
+              )}
 
               {verdict && (
                 <div ref={verdictStart} className={styles.verdict}>
@@ -748,14 +743,13 @@ function AnalyzeContent() {
                 )}
                 <div className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop}>
-                  {visitedTabs.includes('strategy') && (isLoaded ? <>
+                  {visitedTabs.includes('strategy') && (isLoaded ? (
                   <ValuationSection
                     data={data}
                     isUs={krOrUs === 'US'}
                     isLoggedIn={isLoggedIn}
                   />
-                  {historyStock && <ValuationHistory {...historyStock} />}
-                  </> : financialStatus)}
+                  ) : financialStatus)}
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop}>
@@ -766,7 +760,6 @@ function AnalyzeContent() {
                         isUs: krOrUs === 'US',
                         sector: krOrUs === 'KR' ? data?.kiPrice?.output?.bstp_kor_isnm : undefined,
                       }}
-                      chartConfig={chartConfig}
                       chartNotice={chartNotice}
                     />
 

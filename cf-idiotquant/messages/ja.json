@@ -333,11 +333,6 @@
     "draftFirst": "下書きに追加しました。同じ市場の銘柄をもう1つ追加してください。",
     "draftSaved": "下書きに{count}銘柄が入っています。下書きを開いて構成を確認できます。",
     "draftFailed": "下書きを保存できませんでした。",
-    "valuationHistory": "四半期ごとの適正価格",
-    "valuationHistoryHint": "過去5年の四半期末株価と戦略別の適正価格",
-    "valuationHistoryLoading": "履歴を読み込んでいます。",
-    "valuationHistoryError": "履歴を読み込めませんでした。",
-    "valuationHistoryPartial": "一部の期間のみ読み込みました。",
     "conclusion": {
       "eyebrow": "今四半期の結論",
       "grade": "等級",
@@ -367,6 +362,26 @@
       "result": "自分の前提の適正価格",
       "notComputed": "計算不可",
       "detail": "{count}モデルの中央値 · 初期値 {base} から <b>{difference}</b>"
+    },
+    "trend": {
+      "title": "株価と適正価格 · 直近5年",
+      "allBelow": "記録のある{total}四半期すべてで<mark>株価が適正価格を下回りました</mark>",
+      "allAbove": "記録のある{total}四半期すべてで<mark>株価が適正価格を上回りました</mark>",
+      "mixed": "記録のある{total}四半期のうち<mark>{below}四半期</mark>で株価が適正価格を下回りました",
+      "price": "株価",
+      "fair": "適正価格(モデル中央値)",
+      "cheap": "株価が低い区間",
+      "dear": "株価が高い区間",
+      "select": "チャートで四半期を選択",
+      "now": "現在",
+      "quarter": "{year}年 第{quarter}四半期",
+      "year": "{year}年",
+      "readPrice": "株価",
+      "readFair": "適正価格",
+      "none": "記録なし",
+      "note": "点を押すとその四半期の株価と適正価格に切り替わります。過去の四半期は当時公開された財務で計算したモデルの中央値で、現在は上の結論カードと同じ値です。",
+      "error": "四半期の記録を読み込めませんでした。",
+      "retry": "再試行"
     }
   },
   "login": {
@@ -529,8 +544,6 @@
   "metrics": {
     "sector": "業種 {sector}",
     "electricElectronics": "電気・電子",
-    "priceChart": "株価推移",
-    "price": "株価",
     "ncavBasis": "純流動資産 ÷ 時価総額",
     "pbrBasis": "株価 ÷ 1株当たり純資産",
     "perBasis": "株価 ÷ 1株当たり利益",
