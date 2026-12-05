@@ -10,7 +10,8 @@ import { useClientQuery } from "@/lib/utils/clientQuery";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
 type PayAppSdk = {
-    setTarget(target: string): PayAppSdk;
+    // payapp-lite.js 의 setTarget 은 this 를 돌려주지 않아 체인으로 이을 수 없다.
+    setTarget(target: string): void;
     payrequest(params: Record<string, string>): void;
 };
 type Payment = { stripe_session_id: string; paid_at: string; amount: number; currency: string };
@@ -89,7 +90,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
             if (researchDestination) returnUrl.searchParams.set("research", researchDestination.href);
             try {
                 // 팝업 차단을 피하려고 현재 창에서 결제창으로 이동한다.
-                sdk.setTarget("_self").payrequest({
+                sdk.setTarget("_self");
+                sdk.payrequest({
                     userid: order.userid,
                     shopname: order.shopname,
                     goodname: order.goodname,
