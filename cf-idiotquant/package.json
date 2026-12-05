@@ -7,7 +7,7 @@
     "symbols:refresh:kr": "python3 scripts/refresh-kr-stock-names.py",
     "art": "node scripts/build-game-sheet.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "test": "node --test --experimental-strip-types --import ./test/register.mjs \"test/**/*.test.ts\"",

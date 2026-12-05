@@ -14,7 +14,7 @@
 | 비교 | 종목·날짜·지표·입력을 이 브라우저에 저장하고 새로고침 후 복원합니다. 저장 불가 상태와 조회 당시 기준임을 표시합니다. |
 | 관심종목 | 계정·국가별 이전 조회와 전략 편입·이탈, 가격·PBR·PER·NCAV 변화를 비교합니다. |
 | 초기 로딩 | 화면에서 import하는 slice를 등록합니다. 루트 Store의 기능 전체 정적 import를 제거했습니다. |
-| 프로덕션 빌드 | Turbopack(`next build`)으로 빌드합니다. webpack을 쓰게 한 Noto Serif KR 글꼴은 더 이상 쓰지 않습니다. |
+| 프로덕션 빌드 | `next build --webpack`을 사용합니다. Turbopack 출력은 next-on-pages가 공통 청크를 함수마다 복제해 Pages Functions 한도(25 MiB)를 넘습니다(2026-12-05 프리뷰 빌드에서 약 170 MiB). |
 
 ## 검증
 
