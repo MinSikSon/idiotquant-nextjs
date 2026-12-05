@@ -6,8 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Popover from '@radix-ui/react-popover';
-import TechnicalSummary from '@/components/research/TechnicalSummary';
-import { normalizeBars } from '@/lib/research/technical';
 import {
   useState,
   Suspense,
@@ -481,10 +479,6 @@ function AnalyzeContent() {
     };
   }, [krOrUs, data]);
 
-  const technicalBars = useMemo(() => normalizeBars(
-    (krOrUs === 'US' ? data.usDaily?.output2 : data.kiChart?.output2) ?? [], krOrUs
-  ), [krOrUs, data]);
-
   // 차트 데이터가 비어 추이를 그릴 수 없을 때, 실제 종목 상태 플래그로 거래정지/상장폐지가
   // 확인된 경우에만 안내한다. 플래그가 없으면(단순 빈 응답·로딩 등) 오안내를 피하기 위해 표시하지 않음.
   const chartNotice: 'suspended' | 'delisted' | undefined = (() => {
@@ -760,7 +754,6 @@ function AnalyzeContent() {
                     />
 
                     {isLoaded ? <div className="space-y-2">
-                      <TechnicalSummary bars={technicalBars} currency={currency} />
                       <StockMetrics data={data} isUs={krOrUs === 'US'} />
                     </div> : financialStatus}
                   </>}
