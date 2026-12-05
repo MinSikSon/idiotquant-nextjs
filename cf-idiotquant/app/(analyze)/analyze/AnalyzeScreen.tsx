@@ -6,8 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Popover from '@radix-ui/react-popover';
-import TechnicalSummary from '@/components/research/TechnicalSummary';
-import { normalizeBars } from '@/lib/research/technical';
 import {
   useState,
   Suspense,
@@ -36,6 +34,10 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
+import { AnalysisConclusion } from './components/AnalysisConclusion';
+import { analysisConclusion } from '@/lib/research/analysisConclusion';
+import { valuationModels } from '@/lib/utils/valuationModels';
+import { valuationSummary } from '@/lib/utils/valuationSummary';
 import { evidenceResult, krVerdictEvidence, usVerdictEvidence } from '@/lib/research/verdictEvidence';
 import FinancialFreshnessNotice from '@/components/financial-freshness';
 import { analysisFinancialPeriods } from '@/lib/utils/financialFreshness';
@@ -481,10 +483,6 @@ function AnalyzeContent() {
     };
   }, [krOrUs, data]);
 
-  const technicalBars = useMemo(() => normalizeBars(
-    (krOrUs === 'US' ? data.usDaily?.output2 : data.kiChart?.output2) ?? [], krOrUs
-  ), [krOrUs, data]);
-
   // 차트 데이터가 비어 추이를 그릴 수 없을 때, 실제 종목 상태 플래그로 거래정지/상장폐지가
   // 확인된 경우에만 안내한다. 플래그가 없으면(단순 빈 응답·로딩 등) 오안내를 피하기 위해 표시하지 않음.
   const chartNotice: 'suspended' | 'delisted' | undefined = (() => {
@@ -583,6 +581,10 @@ function AnalyzeContent() {
         per: evidenceResult(evidence.per) ?? stockData.per,
         roe: evidenceResult(evidence.roe) ?? roe,
       })
+    : null;
+  // 결론 카드는 적정가치 탭과 같은 모형의 기본 적정가로 만든다.
+  const conclusion = stockData && isLoaded
+    ? analysisConclusion(valuationSummary(valuationModels(data, krOrUs === 'US')), stockData.curPrice)
     : null;
 
   const financialStatus = !waitResponse ? (
@@ -690,6 +692,11 @@ function AnalyzeContent() {
                 <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />
               )}
 
+              {conclusion && (
+                <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
+                  total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
+              )}
+
               {verdict && (
                 <div ref={verdictStart} className={styles.verdict}>
                   <button
@@ -760,7 +767,6 @@ function AnalyzeContent() {
                     />
 
                     {isLoaded ? <div className="space-y-2">
-                      <TechnicalSummary bars={technicalBars} currency={currency} />
                       <StockMetrics data={data} isUs={krOrUs === 'US'} />
                     </div> : financialStatus}
                   </>}

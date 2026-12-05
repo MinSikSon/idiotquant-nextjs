@@ -8,7 +8,7 @@ import ui from "@/components/research/research-ui.module.css";
 import styles from "./StockMetrics.module.css";
 import {
   BarChart3, Calendar, DollarSign, Coins,
-  TrendingUp, Layers, Activity, AlertTriangle,
+  Layers, Activity, AlertTriangle,
 } from "lucide-react";
 
 interface MetricItem {
@@ -16,7 +16,7 @@ interface MetricItem {
   val: string;
   sub?: string;
   highlight?: boolean;
-  type?: "valuation" | "price" | "volume";
+  type?: "valuation" | "volume";
   desc: string;
 }
 
@@ -91,21 +91,13 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
       if (!detail || !search) return [];
 
       const usMarketCap = n(detail.last) * n(search.lstg_stck_num);
-      const turnoverRatio = usMarketCap > 0
-        ? (100 * n(detail.tamt) / usMarketCap).toFixed(3)
-        : "0";
 
       // PER·PBR 은 같은 탭 위쪽 종목 카드가 크게 보여준다 — 여기서 또 적으면 같은 숫자가 두 번이다.
       return [
         { label: "EPS",     val: n(detail.epsx) ? `$${n(detail.epsx).toLocaleString()}` : "—", type: "valuation", desc: t("epsDesc") },
         { label: "BPS",     val: n(detail.bpsx) ? `$${n(detail.bpsx).toLocaleString()}` : "—", type: "valuation", desc: t("bpsDesc") },
-        { label: t("high"), val: n(detail.h52p) ? `$${Number(detail.h52p).toFixed(2)}` : "—", sub: detail.h52d ? `${detail.h52d.slice(0,4)}-${detail.h52d.slice(4,6)}-${detail.h52d.slice(6,8)}` : "", type: "price", desc: t("highDesc") },
-        { label: t("low"), val: n(detail.l52p) ? `$${Number(detail.l52p).toFixed(2)}` : "—", sub: detail.l52d ? `${detail.l52d.slice(0,4)}-${detail.l52d.slice(4,6)}-${detail.l52d.slice(6,8)}` : "", type: "price", desc: t("lowDesc") },
         { label: t("marketCap"),  val: amount(usMarketCap), type: "volume", desc: t("marketCapDesc") },
         { label: t("shares"), val: n(search.lstg_stck_num) ? shares(n(search.lstg_stck_num)) : "—", type: "volume", desc: t("sharesDesc") },
-        { label: t("volume"),    val: n(detail.tvol) ? `${n(detail.tvol).toLocaleString()}` : "—", type: "volume", desc: t("volumeDesc") },
-        { label: t("turnover"),  val: amount(n(detail.tamt)), type: "volume", desc: t("turnoverDesc") },
-        { label: t("turnoverRatio"), val: `${turnoverRatio}%`, highlight: true, type: "volume", desc: t("turnoverRatioDesc") },
       ];
     } else {
       if (!data.kiPrice?.output || !data.kiChart?.output1) return [];
@@ -113,58 +105,12 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
       const c = data.kiChart.output1;
 
       const calculatedMarketCap = n(c.stck_prpr) * n(c?.lstn_stcn ?? 1);
-      const turnoverRatio = calculatedMarketCap > 0
-        ? (100 * n(p.acml_tr_pbmn) / calculatedMarketCap).toFixed(3)
-        : "0";
-
-      const fmt52Date = (d: string) => d ? `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}` : "";
-
-      // 52주 최고/최저는 InquirePrice(p) output에 직접 제공됨
-      const w52High = n(p.w52_hgpr);
-      const w52Low  = n(p.w52_lwpr);
-      // fallback: InquirePrice 값이 없으면 차트 output2 데이터에서 산출
-      const fallbackHigh = (() => {
-        const dailyItems = data.kiChart.output2 ?? [];
-        if (!dailyItems.length) return { val: 0, date: "" };
-        const currentShares = n(c.lstn_stcn);
-        let best = 0, bestDate = "";
-        for (const day of dailyItems) {
-          const raw = n(day.stck_hgpr);
-          if (!raw) continue;
-          const dayShares = n(day.lstn_stcn);
-          const adj = currentShares > 0 && dayShares > 0 ? raw * (dayShares / currentShares) : raw;
-          if (adj > best) { best = adj; bestDate = day.stck_bsop_date ?? ""; }
-        }
-        return { val: best, date: bestDate };
-      })();
-      const fallbackLow = (() => {
-        const dailyItems = data.kiChart.output2 ?? [];
-        if (!dailyItems.length) return { val: 0, date: "" };
-        const currentShares = n(c.lstn_stcn);
-        let best = Infinity, bestDate = "";
-        for (const day of dailyItems) {
-          const raw = n(day.stck_lwpr);
-          if (!raw) continue;
-          const dayShares = n(day.lstn_stcn);
-          const adj = currentShares > 0 && dayShares > 0 ? raw * (dayShares / currentShares) : raw;
-          if (adj < best) { best = adj; bestDate = day.stck_bsop_date ?? ""; }
-        }
-        return { val: best < Infinity ? best : 0, date: bestDate };
-      })();
-      const finalHigh = w52High > 0 ? { val: w52High, date: p.w52_hgpr_date ?? "" } : fallbackHigh;
-      const finalLow  = w52Low  > 0 ? { val: w52Low,  date: p.w52_lwpr_date ?? "" } : fallbackLow;
-
       // PER·PBR 은 같은 탭 위쪽 종목 카드가 크게 보여준다 — 여기서 또 적으면 같은 숫자가 두 번이다.
       return [
         { label: "EPS",     val: n(p.eps) ? won(n(p.eps)) : "—", type: "valuation", desc: t("epsDesc") },
         { label: "BPS",     val: n(p.bps) ? won(n(p.bps)) : "—", type: "valuation", desc: t("bpsDesc") },
-        { label: t("high"), val: finalHigh.val > 0 ? won(Math.round(finalHigh.val)) : "—", sub: fmt52Date(finalHigh.date), type: "price", desc: t("highDesc") },
-        { label: t("low"), val: finalLow.val  > 0 ? won(Math.round(finalLow.val))  : "—", sub: fmt52Date(finalLow.date),  type: "price", desc: t("lowDesc") },
         { label: t("marketCap"),  val: amount(calculatedMarketCap), type: "volume", desc: t("marketCapDesc") },
         { label: t("shares"), val: n(c.lstn_stcn) ? shares(n(c.lstn_stcn)) : "—", type: "volume", desc: t("sharesDesc") },
-        { label: t("volume"),    val: n(p.acml_vol) ? `${n(p.acml_vol).toLocaleString()}` : "—", type: "volume", desc: t("volumeDesc") },
-        { label: t("turnover"),  val: amount(n(p.acml_tr_pbmn)), type: "volume", desc: t("turnoverDesc") },
-        { label: t("turnoverRatio"), val: `${turnoverRatio}%`, highlight: true, type: "volume", desc: t("turnoverRatioDesc") },
       ];
     }
   }, [data, isUs, locale, t]);
@@ -174,7 +120,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
   if (metrics.length === 0) return null;
 
   const valuationMetrics = metrics.filter(m => m.type === "valuation");
-  const priceMetrics     = metrics.filter(m => m.type === "price");
   const volumeMetrics    = metrics.filter(m => m.type === "volume");
 
   return (
@@ -229,16 +174,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
             <SectionLabel icon={<Layers size={11} />} label={t("perShareGroup")} />
             <div className={cn(ui.metricGrid, styles.grid)}>
               {valuationMetrics.map((m, i) => <MetricCard key={i} m={m} />)}
-            </div>
-          </div>
-        )}
-
-        {/* 52주 가격 범위 */}
-        {priceMetrics.length > 0 && (
-          <div>
-            <SectionLabel icon={<TrendingUp size={11} />} label={t("rangeGroup")} />
-            <div className={cn(ui.metricGrid, styles.grid)}>
-              {priceMetrics.map((m, i) => <MetricCard key={i} m={m} />)}
             </div>
           </div>
         )}
