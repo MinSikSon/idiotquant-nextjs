@@ -4,7 +4,6 @@ import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
 import { PageSearch } from "@/components/page-search";
-import * as Tabs from '@radix-ui/react-tabs';
 import * as Popover from '@radix-ui/react-popover';
 import {
   useState,
@@ -12,6 +11,7 @@ import {
   useMemo,
   useRef,
   useCallback,
+  useEffect,
   useSyncExternalStore,
   type ReactNode,
   memo,
@@ -34,7 +34,8 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
-import { AnalysisConclusion } from './components/AnalysisConclusion';
+import { AnalysisConclusion, type ReasonTarget } from './components/AnalysisConclusion';
+import { ChapterWires } from './components/ChapterWires';
 import { AssumptionSliders } from './components/AssumptionSliders';
 import { PriceFairTrend } from './components/PriceFairTrend';
 import { analysisConclusion } from '@/lib/research/analysisConclusion';
@@ -204,27 +205,29 @@ const getHydrated = () => true;
 const getServerHydrated = () => false;
 const EMPTY_TICKERS: string[] = [];
 
-function AnalysisSection({ tab, desktop, children }: {
+function AnalysisSection({ tab, desktop, active, children }: {
   tab: DetailTab;
   desktop: boolean;
+  active?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("analysis");
   const titleId = `analysis-${tab}-title`;
+  if (desktop) return (
+    <section className={styles.analysisSection} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.sectionTitle}>{t(tab)}</h2>
+      <div className={styles.columnScroll} role="region" aria-labelledby={titleId} tabIndex={0}>{children}</div>
+    </section>
+  );
+  // 작은 화면은 네 근거를 장으로 이어 붙인다. 번호 점은 결론의 이유에서 오는 선이 닿는 곳이다.
   return (
-    <Tabs.Content value={tab} forceMount asChild
-      className={desktop ? styles.analysisSection : styles.tabPanel}
-      {...(desktop && { role: 'presentation', 'aria-labelledby': undefined, tabIndex: undefined })}
-    >
-      <div>
-        {desktop && <h2 id={titleId} className={styles.sectionTitle}>{t(tab)}</h2>}
-        <div className={desktop ? styles.columnScroll : undefined}
-          {...(desktop && { role: 'region', 'aria-labelledby': titleId, tabIndex: 0 })}
-        >
-          {children}
-        </div>
-      </div>
-    </Tabs.Content>
+    <section id={`chapter-${tab}`} data-chapter={tab} className={styles.chapter} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.chapterTitle}>
+        <span className={styles.chapterNode} data-chapter-node={tab} data-active={active || undefined}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
+        {t(tab)}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -357,31 +360,22 @@ function AnalyzeContent() {
   const stockCatalog = directory === 'failed' ? undefined : directory;
   const knownTickers = stockCatalog?.allTickers ?? EMPTY_TICKERS;
   const corpCodeJson = stockCatalog?.corpCodeJson;
-  // 모바일 종합 판단 — 한 줄 요약을 눌러 지표 4개(기준·값·충족 여부)를 펼친다
-  const [verdictExpanded, setVerdictExpanded] = useState<boolean | null>(null);
-  // 재무 탭 — 추이 그래프와 기간별 숫자표를 전환한다
+  // 저평가 기준은 기본으로 펼쳐 두고, 한 줄 요약을 눌러 접는다
+  const [verdictExpanded, setVerdictExpanded] = useState(true);
+  // 재무 장 — 추이 그래프와 기간별 숫자표를 전환한다
   const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab')) ?? 'strategy';
   const requestedFinanceView = searchParams.get('finance') === 'table' ? 'table' : 'bars';
   const [financeView, setFinanceView] = useState<'bars' | 'table'>(requestedFinanceView);
-  const [detailTab, setDetailTab] = useState<DetailTab>(requestedTab);
-  const [visitedTabs, setVisitedTabs] = useState<DetailTab[]>([requestedTab]);
-  const detailStart = useRef<HTMLDivElement>(null);
-  const verdictStart = useRef<HTMLDivElement>(null);
+  // 지금 읽는 장(목차 표시·공유 주소)과, 결론에서 고른 이유(금색 선)
+  const [currentChapter, setCurrentChapter] = useState<DetailTab>(requestedTab);
+  const [activeReason, setActiveReason] = useState<{ index: number; target: ReasonTarget } | null>(null);
+  const [coverVisible, setCoverVisible] = useState(true);
   const isDesktop = useSyncExternalStore(subscribeToDesktopAnalysis, getDesktopAnalysis, getServerDesktopAnalysis);
-  const verdictOpen = verdictExpanded ?? (isDesktop || detailTab === 'metrics');
 
-  const changeDetailTab = (value: string) => {
-    const tab = value as DetailTab;
-    setDetailTab(tab);
-    if (tab === 'metrics') setVerdictExpanded(null);
-    setVisitedTabs(current => current.includes(tab) ? current : [...current, tab]);
+  const goToChapter = (tab: DetailTab) => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    document.getElementById(`chapter-${tab}`)?.scrollIntoView({ behavior: motion, block: 'start' });
   };
-  // 탭 전환은 누르는 순간(mousedown) 일어나고 click 은 그 화면이 그려진 뒤에 온다.
-  // 이미 고른 탭을 다시 눌러도 click 은 오므로, 본문 처음으로 돌아가는 일도 여기서 한다.
-  const scrollToDetail = (tab: DetailTab) => requestAnimationFrame(() => {
-    const target = tab === 'metrics' ? verdictStart.current ?? detailStart.current : detailStart.current;
-    target?.scrollIntoView({ block: 'start' });
-  });
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
   const handleSearch = useCallback((stockName: string) => {
@@ -404,16 +398,16 @@ function AnalyzeContent() {
   const [previousIdentity, setPreviousIdentity] = useState(analysisIdentity);
   if (previousIdentity !== analysisIdentity) {
     setPreviousIdentity(analysisIdentity);
-    setDetailTab(requestedTab);
-    setVisitedTabs([requestedTab]);
+    setCurrentChapter(requestedTab);
+    setActiveReason(null);
     setFinanceView(requestedFinanceView);
-    setVerdictExpanded(null);
+    setVerdictExpanded(true);
   }
 
   const shareParams = new URLSearchParams();
   if (tickerFromUrl) {
     shareParams.set('ticker', tickerFromUrl);
-    if (detailTab !== 'strategy') shareParams.set('tab', detailTab);
+    if (currentChapter !== 'strategy') shareParams.set('tab', currentChapter);
     if (financeView === 'table') shareParams.set('finance', financeView);
   }
 
@@ -596,6 +590,84 @@ function AnalyzeContent() {
     ? analysisConclusion(valuationSummary(valuationModels(data, krOrUs === 'US')), stockData.curPrice)
     : null;
 
+  const assumptions = conclusion && stockData && isLoggedIn && (
+    <AssumptionSliders key={`assumptions-${tickerFromUrl}`} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
+  );
+  const trend = conclusion && historyStock && (
+    <PriceFairTrend key={`trend-${tickerFromUrl}`} {...historyStock} price={conclusion.price} fair={conclusion.median} />
+  );
+  const verdictBlock = verdict && (
+    <div className={styles.verdict}>
+      <button
+        type="button"
+        onClick={() => setVerdictExpanded(open => !open)}
+        aria-expanded={verdictExpanded}
+        className={styles.verdictHead}
+      >
+        <span>
+          <span className={styles.conclusionEyebrow}>{t("undervaluation")}</span>
+          <span className={styles.verdictHeadline}>
+            {t.rich("metHeadline", { met: verdict.metCount, total: verdict.checks.length, mark: chunks => <mark>{chunks}</mark> })}
+          </span>
+        </span>
+        <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", verdictExpanded && "rotate-180")} />
+      </button>
+      {verdictExpanded && <>
+        <p className={styles.verdictHint}>{t("gaugeHint")}</p>
+        <ul className={styles.verdictChecks}>
+          {verdict.checks.map(check => {
+            const name = check.label === "ncav" ? t("ncavMultiple") : VERDICT_LABELS[check.label];
+            const value = check.value.endsWith("x") ? t("multiple", { value: check.value.slice(0, -1) }) : check.value;
+            const rows = evidence?.[check.label];
+            const { zone, max, mark, at } = check.gauge;
+            const place = (amount: number) => `${Math.min(Math.max(amount, 0.02), 0.98) * 100}%`;
+            return (
+              <li key={check.label} className={styles.verdictCheck}>
+                <span className={styles.verdictName}>{name}</span>
+                {check.value === '—' ? (
+                  <span className={styles.verdictStatus}>{t("noData")}</span>
+                ) : (
+                  <span className={styles.verdictReading} data-met={check.ok}>
+                    {rows ? <VerdictEvidence check={name} value={value} rows={rows} /> : <span className={styles.verdictValue}>{value}</span>}
+                    <span className={styles.verdictStamp} aria-hidden="true">{check.ok ? '✓' : '✕'}</span>
+                  </span>
+                )}
+                <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })} · {tMetrics(VERDICT_BASES[check.label])}</span>
+                {check.value !== '—' && <span className={styles.verdictStatus} data-met={check.ok}>{check.ok ? t("met") : t("unmet")}</span>}
+                {check.value !== '—' && (
+                  <span className={styles.verdictGauge} aria-hidden="true">
+                    <i className={styles.verdictZone} style={{ left: `${zone[0] / max * 100}%`, right: `${100 - zone[1] / max * 100}%` }} />
+                    <i className={styles.verdictPin} style={{ left: place(at) }} />
+                    <b style={{ left: `${mark / max * 100}%` }}>{check.label === 'roe' ? `${mark}%` : t("multiple", { value: mark })}</b>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </>}
+    </div>
+  );
+
+  const chaptersReady = isLoaded && !isDesktop;
+  useEffect(() => {
+    if (!chaptersReady) return;
+    // 헤더 바로 아래 띠를 지나는 장이 지금 읽는 장이다.
+    const chapters = new IntersectionObserver(entries => {
+      const seen = entries.filter(entry => entry.isIntersecting).map(entry => (entry.target as HTMLElement).dataset.chapter as DetailTab);
+      if (seen.length) setCurrentChapter(seen[seen.length - 1]);
+    }, { rootMargin: '-120px 0px -70% 0px' });
+    document.querySelectorAll('[data-chapter]').forEach(chapter => chapters.observe(chapter));
+    const cover = new IntersectionObserver(([entry]) => setCoverVisible(entry.isIntersecting), { rootMargin: '-100px 0px 0px 0px' });
+    const coverElement = document.querySelector('[data-cover]');
+    if (coverElement) cover.observe(coverElement);
+    return () => { chapters.disconnect(); cover.disconnect(); };
+  }, [chaptersReady, tickerFromUrl]);
+  // 공유 주소의 장(?tab=)으로 연다.
+  useEffect(() => {
+    if (chaptersReady && requestedTab !== 'strategy') document.getElementById(`chapter-${requestedTab}`)?.scrollIntoView({ block: 'start' });
+  }, [chaptersReady, requestedTab, tickerFromUrl]);
+
   const financialStatus = !waitResponse ? (
                 <div role="alert" className="rounded-xl border border-neutral-200 p-4 text-[15px] dark:border-neutral-700">
                   <p>{t("financialError")}</p>
@@ -616,7 +688,6 @@ function AnalyzeContent() {
   if (!hasMounted) return <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas" />;
 
   return (
-    <Tabs.Root value={detailTab} onValueChange={changeDetailTab} asChild>
     <div id="analyze-page" className={cn(styles.page, "min-h-screen antialiased")}>
 
       <ToastContainer toasts={toasts} onRemove={dismissToast} />
@@ -661,9 +732,20 @@ function AnalyzeContent() {
           </button>
           {gradeLabel && <GradeHelp key={tickerLabel} grade={gradeLabel} upside={stockData?.ncavRatio ?? 0} />}
         </div> : undefined}
-        tabs={isPriceLoaded && !isDesktop ? <Tabs.List aria-label={t("title")} className={styles.analysisTabs}>
-          {DETAIL_TAB_KEYS.map(tab => <Tabs.Trigger key={tab} value={tab} onClick={() => scrollToDetail(tab)} className={cn("service-button-quiet", styles.analysisTab)}>{t(tab)}</Tabs.Trigger>)}
-        </Tabs.List> : undefined}
+        tabs={isPriceLoaded && !isDesktop ? <nav aria-label={t("chapters")} className={styles.chapterIndex}>
+          {conclusion && (
+            <span className={styles.chapterMini} data-shown={!coverVisible || undefined} aria-hidden={coverVisible}>
+              {gradeLabel && <b>{gradeLabel}</b>}
+              {`${conclusion.upside >= 0 ? '+' : '−'}${Math.abs(Math.round(conclusion.upside))}%`}
+            </span>
+          )}
+          {DETAIL_TAB_KEYS.map((tab, index) => (
+            <button key={tab} type="button" onClick={() => goToChapter(tab)} aria-current={currentChapter === tab || undefined}
+              className={cn("service-button-quiet", styles.chapterPill)}>
+              <span>{index + 1} {t(`${tab}Short`)}</span>
+            </button>
+          ))}
+        </nav> : undefined}
         mobileCompact
         mobileTitleOnScroll={isPriceLoaded}
 
@@ -691,7 +773,8 @@ function AnalyzeContent() {
               </div>
             )}
 
-            <div className={cn(!isPriceLoaded && 'hidden', isPriceLoaded && isDesktop && styles.desktopResults)}>
+            <div className={cn(!isPriceLoaded && 'hidden', isPriceLoaded && isDesktop && styles.desktopResults, !isDesktop && styles.chapters)}>
+              {chaptersReady && <ChapterWires active={activeReason?.index ?? null} />}
               {krOrUs === 'US' && data.usSearchInfo.state === 'rejected' && (
                 <p role="status" className="mb-4 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
                   {t("tickerFallback")}
@@ -703,85 +786,34 @@ function AnalyzeContent() {
 
               {conclusion && (
                 <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
-                  total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
+                  total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
+                  links={isDesktop ? undefined : {
+                    chapter: target => DETAIL_TAB_KEYS.indexOf(target) + 1,
+                    active: activeReason?.index ?? null,
+                    select: (index, target) => { setActiveReason({ index, target }); goToChapter(target); },
+                  }} />
               )}
-              {conclusion && stockData && isLoggedIn && (
-                <AssumptionSliders key={`assumptions-${tickerFromUrl}`} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
-              )}
-              {conclusion && historyStock && (
-                <PriceFairTrend key={`trend-${tickerFromUrl}`} {...historyStock} price={conclusion.price} fair={conclusion.median} />
-              )}
+              {isDesktop && <>{assumptions}{trend}{verdictBlock}</>}
 
-              {verdict && (
-                <div ref={verdictStart} className={styles.verdict}>
-                  <button
-                    type="button"
-                    onClick={() => setVerdictExpanded(!verdictOpen)}
-                    aria-expanded={verdictOpen}
-                    className={styles.verdictHead}
-                  >
-                    <span>
-                      <span className={styles.conclusionEyebrow}>{t("undervaluation")}</span>
-                      <span className={styles.verdictHeadline}>
-                        {t.rich("metHeadline", { met: verdict.metCount, total: verdict.checks.length, mark: chunks => <mark>{chunks}</mark> })}
-                      </span>
-                    </span>
-                    <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", verdictOpen && "rotate-180")} />
-                  </button>
-                  {verdictOpen && <>
-                    <p className={styles.verdictHint}>{t("gaugeHint")}</p>
-                    <ul className={styles.verdictChecks}>
-                      {verdict.checks.map(check => {
-                        const name = check.label === "ncav" ? t("ncavMultiple") : VERDICT_LABELS[check.label];
-                        const value = check.value.endsWith("x") ? t("multiple", { value: check.value.slice(0, -1) }) : check.value;
-                        const rows = evidence?.[check.label];
-                        const { zone, max, mark, at } = check.gauge;
-                        const place = (amount: number) => `${Math.min(Math.max(amount, 0.02), 0.98) * 100}%`;
-                        return (
-                          <li key={check.label} className={styles.verdictCheck}>
-                            <span className={styles.verdictName}>{name}</span>
-                            {check.value === '—' ? (
-                              <span className={styles.verdictStatus}>{t("noData")}</span>
-                            ) : (
-                              <span className={styles.verdictReading} data-met={check.ok}>
-                                {rows ? <VerdictEvidence check={name} value={value} rows={rows} /> : <span className={styles.verdictValue}>{value}</span>}
-                                <span className={styles.verdictStamp} aria-hidden="true">{check.ok ? '✓' : '✕'}</span>
-                              </span>
-                            )}
-                            <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })} · {tMetrics(VERDICT_BASES[check.label])}</span>
-                            {check.value !== '—' && <span className={styles.verdictStatus} data-met={check.ok}>{check.ok ? t("met") : t("unmet")}</span>}
-                            {check.value !== '—' && (
-                              <span className={styles.verdictGauge} aria-hidden="true">
-                                <i className={styles.verdictZone} style={{ left: `${zone[0] / max * 100}%`, right: `${100 - zone[1] / max * 100}%` }} />
-                                <i className={styles.verdictPin} style={{ left: place(at) }} />
-                                <b style={{ left: `${mark / max * 100}%` }}>{check.label === 'roe' ? `${mark}%` : t("multiple", { value: mark })}</b>
-                              </span>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </>}
-                </div>
-              )}
-
-              <div ref={detailStart} className={styles.detailContent} key={tickerFromUrl}>
+              <div className={styles.detailContent} key={tickerFromUrl}>
                 {isLoaded && !isLoggedIn && (
                   <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
                 )}
                 <div className={isDesktop ? styles.analysisColumns : undefined}>
-                <AnalysisSection tab="strategy" desktop={isDesktop}>
-                  {visitedTabs.includes('strategy') && (isLoaded ? (
+                <AnalysisSection tab="strategy" desktop={isDesktop} active={activeReason?.target === 'strategy'}>
+                  {!isDesktop && <>{assumptions}{trend}</>}
+                  {isLoaded ? (
                   <ValuationSection
                     data={data}
                     isUs={krOrUs === 'US'}
                     isLoggedIn={isLoggedIn}
                   />
-                  ) : financialStatus)}
+                  ) : financialStatus}
                 </AnalysisSection>
 
-                <AnalysisSection tab="metrics" desktop={isDesktop}>
-                  {((isDesktop && isPriceLoaded) || visitedTabs.includes('metrics')) && <>
+                <AnalysisSection tab="metrics" desktop={isDesktop} active={activeReason?.target === 'metrics'}>
+                  {!isDesktop && verdictBlock}
+                  {isPriceLoaded && <>
                     <StockCard
                       stock={{
                         ticker: tickerLabel,
@@ -808,7 +840,7 @@ function AnalyzeContent() {
                 </AnalysisSection>
 
                 <AnalysisSection tab="financials" desktop={isDesktop}>
-                  {((isDesktop && isPriceLoaded) || visitedTabs.includes('financials')) && (!isLoaded ? financialStatus : (
+                  {isPriceLoaded && (!isLoaded ? financialStatus : (
                     <div className={cn(styles.panel, styles.financialPanel, "flex min-w-0 flex-col gap-2")}>
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                         <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-300">
@@ -871,7 +903,6 @@ function AnalyzeContent() {
         </div>
       </footer>
     </div>
-    </Tabs.Root>
   );
 }
 

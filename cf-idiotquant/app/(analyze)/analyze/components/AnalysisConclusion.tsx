@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Conclusion, ModelGap } from '@/lib/research/analysisConclusion';
 import styles from '../analyze.module.css';
@@ -14,8 +15,16 @@ const AXIS_Y = 58;
 // 글자가 카드 밖으로 나가지 않게 양 끝에서는 글자를 안쪽으로 붙인다.
 const anchor = (x: number) => x < 80 ? 'start' : x > 260 ? 'end' : 'middle';
 
-export function AnalysisConclusion({ conclusion, grade, met, total, isUs }: {
-  conclusion: Conclusion; grade: string | null; met: number; total: number; isUs: boolean;
+/** 이유 줄이 근거를 담은 장으로 이어질 때 쓴다. 적정가 이유는 적정가치 장, 저평가 기준 이유는 주요 지표 장이다. */
+export interface ReasonLinks {
+  chapter: (target: ReasonTarget) => number;
+  active: number | null;
+  select: (index: number, target: ReasonTarget) => void;
+}
+export type ReasonTarget = 'strategy' | 'metrics';
+
+export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links }: {
+  conclusion: Conclusion; grade: string | null; met: number; total: number; isUs: boolean; links?: ReasonLinks;
 }) {
   const t = useTranslations('analysis.conclusion');
   const locale = useLocale();
@@ -46,7 +55,7 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs }: {
     : null;
 
   return (
-    <section className={styles.conclusion} aria-labelledby={`${id}-title`}>
+    <section data-cover className={styles.conclusion} aria-labelledby={`${id}-title`}>
       <Image className={styles.conclusionCoyote} src="/images/onboarding/newsletter-history-coyote.webp" alt="" width={88} height={88} />
       <p className={styles.conclusionEyebrow}>{t('eyebrow')}</p>
       <div className={styles.conclusionHead}>
@@ -94,9 +103,20 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs }: {
         </text>
       </svg>
       <ol className={styles.conclusionReasons}>
-        {conclusion.above.length > 0 && <li><span>{t.rich('above', { models: names(conclusion.above), range: range(conclusion.above), b: chunks => <b>{chunks}</b> })}</span></li>}
-        {conclusion.below.length > 0 && <li><span>{t.rich('below', { models: names(conclusion.below), range: range(conclusion.below), b: chunks => <b>{chunks}</b> })}</span></li>}
-        {total > 0 && <li><span>{t.rich('verdict', { met, total, b: chunks => <b>{chunks}</b> })}</span></li>}
+        {([
+          conclusion.above.length > 0 && { target: 'strategy', text: t.rich('above', { models: names(conclusion.above), range: range(conclusion.above), b: chunks => <b>{chunks}</b> }) },
+          conclusion.below.length > 0 && { target: 'strategy', text: t.rich('below', { models: names(conclusion.below), range: range(conclusion.below), b: chunks => <b>{chunks}</b> }) },
+          total > 0 && { target: 'metrics', text: t.rich('verdict', { met, total, b: chunks => <b>{chunks}</b> }) },
+        ] satisfies ({ target: ReasonTarget; text: ReactNode } | false)[]).filter(reason => reason !== false).map(({ target, text }, index) => links ? (
+          <li key={index} data-linked>
+            <button type="button" className={cn("service-button-quiet", styles.reasonLink)} onClick={() => links.select(index, target)}>
+              <span className={styles.reasonNode} data-wire-from={index} data-wire-to={target} data-active={links.active === index || undefined}>
+                {links.chapter(target)}
+              </span>
+              <span>{text}</span>
+            </button>
+          </li>
+        ) : <li key={index}><span>{text}</span></li>)}
       </ol>
     </section>
   );
