@@ -16,9 +16,14 @@ type BillingSearchParams = Promise<{ session_id?: string | string[]; canceled?: 
 
 export default async function BillingPage({ searchParams }: { searchParams: BillingSearchParams }) {
     if (!EARLY_ACCESS) return <CheckoutPage searchParams={searchParams} />;
-    const notice = <EarlyAccessNotice researchDestination={parseResearchDestination((await searchParams).research)} />;
+    const session = await auth();
+    const researchDestination = parseResearchDestination((await searchParams).research);
+    const historyEnabled = Boolean(session?.user?.id) && process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true";
+    const notice = historyEnabled
+        ? <PayAppCheckout earlyAccess returnedSessionId={null} researchDestination={researchDestination} initialPlan="3m" />
+        : <EarlyAccessNotice researchDestination={researchDestination} />;
     // 얼리액세스 중에도 관리자는 실제 역할로 판단해 결제 흐름을 시험할 수 있다.
-    if (((await auth())?.user as { role?: string } | undefined)?.role !== "admin") return notice;
+    if ((session?.user as { role?: string } | undefined)?.role !== "admin") return notice;
     return <ViewAsUserSwitch user={notice} admin={<CheckoutPage searchParams={searchParams} />} />;
 }
 

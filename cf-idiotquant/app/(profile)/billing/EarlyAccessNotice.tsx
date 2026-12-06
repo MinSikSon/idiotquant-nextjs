@@ -1,7 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 
-export default function EarlyAccessNotice({ researchDestination }: { researchDestination?: { path: ResearchPath; href: string } }) {
+export default function EarlyAccessNotice({ researchDestination, children }: {
+    researchDestination?: { path: ResearchPath; href: string };
+    children?: ReactNode;
+}) {
     return (
         <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
             <div>
@@ -21,6 +25,7 @@ export default function EarlyAccessNotice({ researchDestination }: { researchDes
                     {RESEARCH_FEATURES[researchDestination?.path ?? "/analyze"].title} 이용하기
                 </Link>
             </section>
+            {children}
             <section aria-labelledby="pass-benefits-title" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                 <h2 id="pass-benefits-title" className="text-lg font-semibold">이용권 혜택</h2>
                 <dl className="mt-3 space-y-2 break-keep text-sm leading-relaxed">

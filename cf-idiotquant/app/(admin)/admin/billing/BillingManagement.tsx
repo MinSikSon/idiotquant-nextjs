@@ -7,13 +7,14 @@ import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS, PAGE_WIDTH, PageHeader } from
 import BillingHistory from "./BillingHistory";
 import BillingMembers, { type BillingMember } from "./BillingMembers";
 import BillingSubscriptions from "./BillingSubscriptions";
+import PayAppRefundRequests from "./PayAppRefundRequests";
 
 function focusDetailHeading(heading: HTMLHeadingElement | null) {
     heading?.focus();
 }
 
 export default function BillingManagement() {
-    const [view, setView] = useState<"members" | "requests">("members");
+    const [view, setView] = useState<"members" | "requests" | "payappRefunds">("members");
     const [requestAccountId, setRequestAccountId] = useState<string | null>(null);
     const [requestsOpened, setRequestsOpened] = useState(false);
     const [selected, setSelected] = useState<{ id: string; member?: BillingMember } | null>(null);
@@ -39,6 +40,9 @@ export default function BillingManagement() {
                     <button type="button" aria-pressed={view === "requests"}
                         className={view === "requests" ? PAGE_PRIMARY_ACTION_CLS : PAGE_ACTION_CLS}
                         onClick={() => openRequests(null)}>이용권·취소 요청</button>
+                    <button type="button" aria-pressed={view === "payappRefunds"}
+                        className={view === "payappRefunds" ? PAGE_PRIMARY_ACTION_CLS : PAGE_ACTION_CLS}
+                        onClick={() => setView("payappRefunds")}>PayApp 환불 요청</button>
                 </nav>
                 <div hidden={view !== "members" || Boolean(selected)}>
                     <BillingMembers revision={revision} onSelect={(id, member) => setSelected({ id, member })} />
@@ -57,6 +61,7 @@ export default function BillingManagement() {
                         <BillingHistory key={selected.id} accountId={selected.id} member={selected.member} />
                     </div>
                 )}
+                {view === "payappRefunds" && <PayAppRefundRequests />}
                 {requestsOpened && (
                     <div hidden={view !== "requests"}>
                         <div className="flex flex-col gap-4">
