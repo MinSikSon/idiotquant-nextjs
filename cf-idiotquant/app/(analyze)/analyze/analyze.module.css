@@ -204,8 +204,6 @@
 .sectionTitle { display: grid; place-items: center; min-height: 44px; padding: 8px; border-bottom: 1px solid var(--analysis-line); background: var(--analysis-soft); font-size: 0.9375rem; font-weight: 600; text-align: center; }
 .columnScroll { min-width: 0; overflow: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 8px; container: analysis-column / inline-size; }
 @container analysis-column (max-width: 380px) {
-  .riskHeader { flex-wrap: wrap; gap: 8px; }
-  .riskHeader, .riskBody { padding-inline: 8px; }
   .riskCheck { grid-template-columns: minmax(0, 1fr) auto; }
   .riskCheck > :last-child { grid-column: 1 / -1; }
   .riskYear { grid-template-columns: auto minmax(0, 1fr); }
@@ -359,3 +357,23 @@
 .trendRead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--service-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; word-break: keep-all; }
 .trendRead em { margin-left: 6px; font-style: normal; font-weight: 800; color: var(--service-accent-ink); }
 .trendNote { margin-top: 8px; font-size: 0.75rem; line-height: 1.5; color: var(--service-muted); }
+/* 위험 점검. 결론 문장과 도장을 위에, 항목마다 상태 점 하나. */
+.riskCard { padding: 12px 14px 14px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); color: var(--service-ink); }
+:global(.dark) .riskCard { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
+.riskHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.riskHeadline { margin-top: 6px; font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
+.riskStamp { flex: none; padding: 2px 10px; border: 2px solid currentColor; border-radius: 999px; font-size: 0.8125rem; font-weight: 800; color: var(--service-ink); transform: rotate(-4deg); }
+.riskStamp[data-status="주의"] { color: var(--service-accent-ink); }
+.riskStamp[data-status="위험"] { color: var(--service-error); }
+.riskBody { margin-top: 8px; }
+.riskRow + .riskRow { border-top: 1px solid var(--service-line); }
+.riskDot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--service-action); }
+.riskDot[data-status="주의"] { background: transparent; box-shadow: inset 0 0 0 2.5px var(--service-action); }
+.riskDot[data-status="위험"] { background: var(--service-error); }
+.riskDot[data-status="—"] { height: 2px; border-radius: 1px; background: var(--service-muted); }
+.riskHistory { margin-top: 8px; padding-top: 12px; border-top: 1.5px dashed var(--service-line); }
+.riskAlert { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--service-soft); font-size: 0.8125rem; line-height: 1.55; }
+.riskNote { margin-top: 10px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); }
+@media (min-width: 768px) {
+  .riskCard { padding: 16px 20px 18px; }
+}

@@ -5,9 +5,7 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import styles from "../analyze.module.css";
-import {
-  AlertTriangle, CheckCircle2, XCircle, Minus, ChevronDown,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 type Status = "위험" | "주의" | "양호" | "—";
 
@@ -62,38 +60,21 @@ function fmtUSDPlain(v: number | null): string {
   return `${s}$${Math.round(abs).toLocaleString()}`;
 }
 
-const STATUS_ICON = {
-  "위험": XCircle,
-  "주의": AlertTriangle,
-  "양호": CheckCircle2,
-  "—":    Minus,
-} as const;
-
 const STATUS_COLOR: Record<Status, string> = {
-  "위험": "text-red-600 dark:text-red-400",
-  "주의": "text-amber-600 dark:text-amber-400",
-  "양호": "text-emerald-700 dark:text-emerald-300",
-  "—":    "text-neutral-600 dark:text-neutral-300",
-};
-
-const STATUS_ROW_CLS: Record<Status, string> = {
-  "위험": "bg-red-50/70 dark:bg-red-950/20 border-red-200/60 dark:border-red-900/40",
-  "주의": "bg-amber-50/70 dark:bg-amber-950/20 border-amber-200/60 dark:border-amber-900/40",
-  "양호": "bg-surface-canvas dark:bg-surface-dark-card/50 border-neutral-100 dark:border-border-subtle-dark",
-  "—":    "bg-surface-canvas dark:bg-surface-dark-card/50 border-neutral-100 dark:border-border-subtle-dark",
+  "위험": "text-[var(--service-error)]",
+  "주의": "text-[var(--service-accent-ink)]",
+  "양호": "text-[var(--service-ink)]",
+  "—":    "text-[var(--service-muted)]",
 };
 
 const OVERALL_CONFIG = {
   "위험": {
-    badge: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200 dark:border-red-900/50",
     sub: "usDangerSummary",
   },
   "주의": {
-    badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-900/50",
     sub: "usCautionSummary",
   },
   "양호": {
-    badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
     sub: "usOkSummary",
   },
 } as const;
@@ -102,10 +83,10 @@ function OpBar({ val, max }: { val: number; max: number }) {
   const pct = max > 0 ? Math.min(Math.abs(val) / max, 1) * 100 : 0;
   const isPos = val >= 0;
   return (
-    <div className="h-2.5 min-w-0 bg-neutral-100 dark:bg-surface-dark-muted rounded-full overflow-hidden">
+    <div className="h-2.5 min-w-0 overflow-hidden rounded-full bg-[var(--service-soft)]">
       <div
         className={cn("h-full rounded-full transition-all",
-          isPos ? "bg-emerald-400 dark:bg-emerald-500" : "bg-red-400 dark:bg-red-500"
+          isPos ? "bg-[var(--service-action)]" : "bg-[var(--service-error)]"
         )}
         style={{ width: `${pct}%` }}
       />
@@ -283,8 +264,8 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
 
   if (!result) {
     return (
-      <div className="w-full bg-transparent sm:bg-white dark:sm:bg-surface-dark-card rounded-none border-0 sm:rounded-xl sm:border border-neutral-200 dark:border-border-subtle-dark p-0 sm:p-6">
-        <p className="text-[15px] text-neutral-500">{t("riskDataMissing")}</p>
+      <div className={styles.riskCard}>
+        <p className={styles.riskNote}>{t("riskDataMissing")}</p>
       </div>
     );
   }
@@ -294,34 +275,30 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
   const cfg = OVERALL_CONFIG[overallGrade as Exclude<Status, "—">] ?? OVERALL_CONFIG["양호"];
 
   return (
-    <div data-share-risk data-share-overall={overallGrade} className="w-full bg-transparent sm:bg-white dark:sm:bg-surface-dark-card rounded-none border-0 sm:rounded-xl sm:border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
-      {/* 헤더 */}
-      <div className={cn(styles.riskHeader, "flex items-center justify-between px-0 sm:px-3 py-2 border-b border-neutral-100 dark:border-border-subtle-dark")}>
-        <h3 className="text-sm font-semibold">{t("usTitle")}</h3>
-        <span className={cn("px-2.5 py-0.5 rounded-lg text-[15px] font-semibold border", cfg.badge)}>
-          {statusLabel(overallGrade)}
-        </span>
+    <div data-share-risk data-share-overall={overallGrade} className={styles.riskCard}>
+      <div className={styles.riskHeader}>
+        <div>
+          <p className={styles.conclusionEyebrow}>{t("usTitle")}</p>
+          <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
+        </div>
+        <span className={styles.riskStamp} data-status={overallGrade}>{statusLabel(overallGrade)}</span>
       </div>
 
-      <div className={cn(styles.riskBody, "pt-2 sm:px-3 sm:pb-2 space-y-2")}>
-        <p className="text-[15px] text-neutral-500 dark:text-neutral-400">{t(cfg.sub)}</p>
-
-        {/* 기준 목록 */}
-        <div className="space-y-2">
+      <div className={styles.riskBody}>
+        <div>
           {criteria.map(c => {
-            const Icon = STATUS_ICON[c.status];
             return (
-              <div key={c.label} data-share-risk-row data-share-label={c.label} data-share-status={c.status} data-share-value={c.value} data-share-note={c.note} data-share-law={c.law} className={cn("p-2 rounded-xl border break-keep", STATUS_ROW_CLS[c.status])}>
+              <div key={c.label} data-share-risk-row data-share-label={c.label} data-share-status={c.status} data-share-value={c.value} data-share-note={c.note} data-share-law={c.law} className={cn("break-keep py-2", styles.riskRow)}>
 
                 <div className="flex-1 min-w-0">
                   <div className={cn(styles.riskCheck, "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]")}>
-                    <span className="inline-flex min-w-0 items-center gap-2 text-[13px] font-bold text-neutral-700 dark:text-neutral-300"><Icon size={14} className={cn("shrink-0", STATUS_COLOR[c.status])} />{c.label}</span>
-                  <span className={cn("shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-semibold", STATUS_COLOR[c.status])}>{statusLabel(c.status)}</span>
-                    <span className={cn("col-span-2 min-w-0 break-words text-sm font-semibold font-mono tabular-nums sm:col-span-1 sm:text-[13px]", STATUS_COLOR[c.status])}>{c.value}</span>
+                    <span className="inline-flex min-w-0 items-center gap-2.5 text-[0.875rem]"><i aria-hidden="true" className={styles.riskDot} data-status={c.status} />{c.label}</span>
+                  <span className={cn("shrink-0 whitespace-nowrap text-[0.8125rem] font-extrabold", STATUS_COLOR[c.status])}>{statusLabel(c.status)}</span>
+                    <span className={cn("col-span-2 min-w-0 break-words text-[0.9375rem] font-extrabold tabular-nums sm:col-span-1", STATUS_COLOR[c.status])}>{c.value}</span>
                   </div>
-                  <p className="text-[13px] text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">{c.note}</p>
+                  <p className="mt-0.5 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]">{c.note}</p>
                   {c.law !== "참고지표" && (
-                    <details className="group mt-2 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-white/5 [&::-webkit-details-marker]:hidden">{t("criteria")}<ChevronDown size={15} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary><p className="mt-2 break-words">{c.law}</p></details>
+                    <details className="group mt-1 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">{t("criteria")}<ChevronDown size={15} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary><p className="mt-2 break-words">{c.law}</p></details>
                   )}
                 </div>
               </div>
@@ -331,30 +308,28 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
 
         {/* 영업이익 연간 바 차트 */}
         {opYears.length > 0 && (
-          <div>
-            <p className="text-[13px] font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide mb-2.5">
-              {t("usAnnualOperating")}
-            </p>
+          <div className={styles.riskHistory}>
+            <p className={cn(styles.conclusionEyebrow, "mb-2")}>{t("usAnnualOperating")}</p>
             <div className="space-y-2">
               {opYears.map((y, i) => (
                 <div key={y.year} className={cn(styles.riskYear, "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto]")}>
-                  <span className="whitespace-nowrap text-[15px] font-mono tabular-nums text-neutral-600 dark:text-neutral-300">{y.year}</span>
+                  <span className="whitespace-nowrap text-sm tabular-nums text-[var(--service-muted)]">{y.year}</span>
                   <span className={cn(
-                    "text-right text-[15px] font-bold font-mono tabular-nums whitespace-nowrap sm:order-3",
-                    (showHistory || i === 0) && (y.op >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"),
+                    "text-right text-sm font-extrabold tabular-nums whitespace-nowrap sm:order-3",
+                    (showHistory || i === 0) && (y.op >= 0 ? "text-[var(--service-ink)]" : "text-[var(--service-error)]"),
                   )}>
                     {!showHistory && i > 0 ? <LockedAnalysisValue /> : fmtUSD(y.op)}
                   </span>
                   <div className="col-span-2 min-w-0 sm:order-2 sm:col-span-1">
                     {showHistory || i === 0
                       ? <OpBar val={y.op} max={showHistory ? maxAbsOp : Math.abs(y.op)} />
-                      : <div aria-hidden="true" className="h-2.5 w-1/2 rounded-full bg-neutral-400 blur-[3px] dark:bg-neutral-500" />}
+                      : <div aria-hidden="true" className="h-2.5 w-1/2 rounded-full bg-[var(--service-muted)] blur-[3px]" />}
                   </div>
                 </div>
               ))}
             </div>
             {consLossCount > 0 && (
-              <p className="text-[15px] font-semibold text-amber-600 dark:text-amber-400 mt-2">
+              <p className={cn(styles.riskNote, "font-bold text-[var(--service-accent-ink)]")}>
                 {t.rich("usLossYears", { count: () => showHistory ? consLossCount : <LockedAnalysisValue /> })}
               </p>
             )}
@@ -363,23 +338,23 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
 
         {/* 흑자전환 의심 패턴 */}
         {isAvoidancePattern && (
-          <div className="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/20 border border-orange-200/60 dark:border-orange-800/40">
+          <div className={styles.riskAlert}>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[13px] font-bold text-orange-700 dark:text-orange-400">{t("returnedToProfit")}</span>
+              <span className="font-bold text-[var(--service-accent-ink)]">{t("returnedToProfit")}</span>
             </div>
-            <p className="text-[15px] text-orange-600 dark:text-orange-400 mb-2">
+            <p className="mb-2">
               {t.rich("usReturnedToProfitDetail", { count: () => showHistory ? opYears.length - 1 : <LockedAnalysisValue /> })}
             </p>
             {flags.map(f => (
               <div key={f.label} className="flex items-start gap-1.5 mt-1">
-                <span className="text-orange-500 font-bold text-[13px] shrink-0 mt-0.5">•</span>
-                <p className="text-[13px] text-orange-600 dark:text-orange-400">
+                <span className="mt-0.5 shrink-0 font-bold text-[var(--service-accent-ink)]">•</span>
+                <p>
                   <span className="font-bold">{f.label}</span> — {f.desc}
                 </p>
               </div>
             ))}
             {flags.length === 0 && (
-              <p className="text-[13px] text-orange-600 dark:text-orange-400">{t("noMoreSignals")}</p>
+              <p>{t("noMoreSignals")}</p>
             )}
           </div>
         )}
