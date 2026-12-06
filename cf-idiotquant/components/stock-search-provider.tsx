@@ -36,6 +36,8 @@ type SearchContext = {
   guideTrigger: boolean;
   locked: boolean;
   researchGranted: boolean;
+  /** 리서치를 연 이용권의 만료 시각. 자동 갱신 구독·얼리액세스는 null. */
+  researchExpiresAt: string | null;
 };
 const Context = createContext<SearchContext | null>(null);
 
@@ -51,21 +53,23 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { data: session, status } = useSession();
   const userId = status === "authenticated" ? session?.user?.id : undefined;
-  const [access, setAccess] = useState({ userId, granted: false });
-  if (access.userId !== userId) setAccess({ userId, granted: false });
+  const [access, setAccess] = useState<{ userId?: string; granted: boolean; expiresAt: string | null }>({ userId, granted: false, expiresAt: null });
+  if (access.userId !== userId) setAccess({ userId, granted: false, expiresAt: null });
   const [registered, setRegistered] = useState<{ pathname: string; config: PageSearchConfig } | null>(null);
   const config = registered?.pathname === pathname ? registered.config : undefined;
   const admin = !!userId && (session?.user as { role?: string } | undefined)?.role === "admin";
   const adminPicker = admin && ((config?.purpose === "ticker-map" && pathname === "/admin/ticker-map") ||
     (config?.purpose === "balance" && pathname === "/balance"));
   const researchGranted = !!userId && access.userId === userId && access.granted;
+  const researchExpiresAt = researchGranted ? access.expiresAt : null;
   const locked = !(adminPicker || researchGranted);
   const checkAccess = useCallback(async (signal: AbortSignal) => {
     if (!userId) return;
-    const granted = await fetch("/api/research-access", { cache: "no-store", signal })
-      .then(async response => response.ok && (await response.json()).access === "granted")
-      .catch(() => false);
-    if (!signal.aborted) setAccess({ userId, granted });
+    const pass = await fetch("/api/research-access", { cache: "no-store", signal })
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => null);
+    const granted = pass?.access === "granted";
+    if (!signal.aborted) setAccess({ userId, granted, expiresAt: granted && typeof pass.expiresAt === "string" ? pass.expiresAt : null });
   }, [userId]);
   usePolling(userId ? checkAccess : null, null, "focus", true, pathname);
   const [openFor, setOpenFor] = useState<{ pathname: string; userId: string | undefined }>();
@@ -97,8 +101,8 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   const label = config?.label ?? t("title");
   const hasPageSearch = !!config;
   const guideTrigger = !!config?.guideTrigger && !open && !locked;
-  const context = useMemo(() => ({ register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted }),
-    [register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted]);
+  const context = useMemo(() => ({ register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted, researchExpiresAt }),
+    [register, openSearch, label, open, hasPageSearch, guideTrigger, locked, researchGranted, researchExpiresAt]);
   return <Context.Provider value={context}>
     {children}
     <StockSearchModal purpose={config?.purpose ?? "analyze"} disabledMessage={config?.disabledMessage} open={open} label={label} market={config?.market} options={config?.options} stockNames={config?.stockNames} requireSelection={config?.requireSelection}

@@ -1,8 +1,8 @@
-import { getCurrentResearchAccess } from "@/lib/server/researchAccess";
+import { getCurrentResearchPass } from "@/lib/server/researchAccess";
 
 export const runtime = "edge";
 
 export async function GET() {
-    const access = await getCurrentResearchAccess();
-    return Response.json({ access }, { headers: { "Cache-Control": "private, no-store" } });
+    const pass = await getCurrentResearchPass();
+    return Response.json(pass, { headers: { "Cache-Control": "private, no-store" } });
 }

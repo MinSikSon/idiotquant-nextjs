@@ -1,12 +1,18 @@
 import { cache } from "react";
 import { auth } from "@/auth";
-import { EARLY_ACCESS, hasPaidResearchAccess, type ResearchAccess } from "@/lib/researchAccess";
+import { EARLY_ACCESS, hasPaidResearchAccess, researchPassExpiresAt, type ResearchAccess } from "@/lib/researchAccess";
 import { recordEarlyAccess } from "@/lib/server/earlyAccess";
 import { fetchMemberBilling, getMemberBillingSource, isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
+export type ResearchPass = { access: ResearchAccess; expiresAt: string | null };
+
 export async function getResearchAccess(userId: string | undefined): Promise<ResearchAccess> {
-    if (!userId) return "signed-out";
-    if (EARLY_ACCESS) return "granted";
+    return (await getResearchPass(userId)).access;
+}
+
+async function getResearchPass(userId: string | undefined): Promise<ResearchPass> {
+    if (!userId) return { access: "signed-out", expiresAt: null };
+    if (EARLY_ACCESS) return { access: "granted", expiresAt: null };
 
     const sources = isMemberSandboxCheckout()
         ? [getMemberBillingSource(true), getMemberBillingSource(false)]
@@ -16,21 +22,25 @@ export async function getResearchAccess(userId: string | undefined): Promise<Res
         if (!source) continue;
         const payload = await fetchMemberBilling(source, userId).catch(() => null);
         if (!payload) continue;
-        if (hasPaidResearchAccess(payload, source.sandbox)) return "granted";
+        if (hasPaidResearchAccess(payload, source.sandbox)) {
+            return { access: "granted", expiresAt: researchPassExpiresAt(payload, source.sandbox) };
+        }
         checked = true;
     }
-    return checked ? "subscription-required" : "unavailable";
+    return { access: checked ? "subscription-required" : "unavailable", expiresAt: null };
 }
 
-export const getCurrentResearchAccess = cache(async () => {
+export const getCurrentResearchPass = cache(async (): Promise<ResearchPass> => {
     const userId = (await auth())?.user?.id;
-    const access = await getResearchAccess(userId);
+    const pass = await getResearchPass(userId);
     // 종목 분석 화면을 연 회원에게 얼리액세스 배지를 남긴다. 기록이 실패해도 이용은 막지 않는다.
-    if (EARLY_ACCESS && userId && access === "granted") {
+    if (EARLY_ACCESS && userId && pass.access === "granted") {
         await recordEarlyAccess(userId).catch(error => console.error("[early-access]", error));
     }
-    return access;
+    return pass;
 });
+
+export const getCurrentResearchAccess = async () => (await getCurrentResearchPass()).access;
 
 export async function requireResearchAccess(userId: string | undefined): Promise<Response | undefined> {
     return researchAccessDenial(await getResearchAccess(userId));

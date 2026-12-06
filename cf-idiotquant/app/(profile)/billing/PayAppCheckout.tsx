@@ -4,7 +4,8 @@ import Link from "next/link";
 import Script from "next/script";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { hasPaidResearchAccess, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
+import { Check, ChevronDown, LockKeyhole } from "lucide-react";
+import { hasPaidResearchAccess, passDaysLeft, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
@@ -21,6 +22,9 @@ type BillingData = {
     payapp?: { userid: string };
     alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string } | null;
 };
+
+const passDay = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
+const DAY = 24 * 60 * 60 * 1000;
 
 const payAppSdk = () => (window as Window & { PayApp?: PayAppSdk }).PayApp;
 
@@ -48,6 +52,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     const [redirecting, setRedirecting] = useState(false);
     const [checkoutError, setCheckoutError] = useState("");
     const [plan, setPlan] = useState(initialPlan);
+    // 이미 이용 중이면 결제 칸을 접어 두어 실수로 다시 사지 않게 한다.
+    const [extending, setExtending] = useState(false);
 
     const loadBilling = useCallback(async (signal: AbortSignal) => {
         const query = returnedSessionId ? `?session_id=${encodeURIComponent(returnedSessionId)}` : "";
@@ -122,6 +128,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     // 새 이용권은 페이앱 이용권 뒤에만 이어 붙는다. 예전 테스트 이용권과는 따로 시작한다.
     const stacking = active && pass?.provider === "payapp";
     const pending = billing?.returnStatus === "pending";
+    const latestPayment = billing?.payments[0];
+    const showCheckout = !active || extending;
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
         : pending ? "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다."
         : billing?.returnStatus === "canceled" ? "결제가 취소되었습니다."
@@ -162,23 +170,53 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                     )}
                     <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                         <h2 id="billing-offer" className="text-lg font-semibold">내 이용권</h2>
-                        <p className="mt-2 text-sm font-semibold" role="status">
-                            {active ? "이용권 활성" : pass?.status === "expired" ? "이용권 만료" : pass?.status === "canceled" ? "이용권 취소" : "활성 이용권 없음"}
-                        </p>
-                        {pass && <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-                            {pass.status === "canceled" ? "기존 만료 시각" : "만료 시각"} <time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>
-                        </p>}
+                        {active && pass ? (
+                            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-accent-ink)] bg-[var(--service-accent)] p-3">
+                                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-on"><Check size={18} strokeWidth={2.5} /></span>
+                                <div className="min-w-0 text-sm">
+                                    <p role="status" className="text-base font-semibold text-[var(--service-accent-ink)]">이용 중 · {passDaysLeft(pass.expiresAt)}일 남음</p>
+                                    <p className="text-neutral-700 dark:text-neutral-300"><time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>까지</p>
+                                    {latestPayment && <p className="mt-1.5">
+                                        최근 결제 <span className="font-semibold">{billingDate.format(new Date(latestPayment.paid_at))} · {formatBillingAmount(latestPayment)}</span>
+                                    </p>}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-line)] bg-[var(--service-soft)] p-3">
+                                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--service-line)] bg-[var(--service-panel)]"><LockKeyhole size={17} /></span>
+                                <div className="min-w-0 text-sm">
+                                    <p role="status" className="text-base font-semibold">잠김 · {pass?.status === "expired" ? "이용권 만료" : pass?.status === "canceled" ? "이용권 취소" : "이용권 없음"}</p>
+                                    {pass && <p className="text-neutral-600 dark:text-neutral-300">
+                                        {pass.status === "canceled" ? "기존 만료 시각" : "만료 시각"} <time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>
+                                    </p>}
+                                    <p className="mt-1 text-neutral-600 dark:text-neutral-300">이용권을 사면 종목 검색·발굴·분석·비교가 바로 열립니다.</p>
+                                </div>
+                            </div>
+                        )}
+                        {active && <p className="mt-3 text-sm">종목 검색·발굴·분석·비교를 모두 쓰고 있습니다. 지금 다시 결제할 필요는 없습니다.</p>}
                         {billing.payapp ? (
-                            <form onSubmit={openCheckout} className="mt-4 border-t border-neutral-200 pt-4 dark:border-border-subtle-dark">
-                                <fieldset disabled={redirecting || pending || loading} className="space-y-4">
-                                    <PassPlanPicker plan={plan} onChange={setPlan} />
-                                    <PassPlanPrice plan={plan} />
-                                    {stacking && <p className="text-sm">지금 구매하면 현재 만료 시각 뒤에 {passPlans[plan].days}일이 이어 붙습니다.</p>}
-                                    <button type="submit" disabled={!sdkReady} className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
-                                        {redirecting ? "페이앱 결제창 여는 중" : `${passPlans[plan].months}개월 이용권 ${stacking ? "연장 구매" : "구매"}`}
-                                    </button>
-                                </fieldset>
-                            </form>
+                            <div className="mt-4 border-t border-neutral-200 pt-4 dark:border-border-subtle-dark">
+                                {active && <button type="button" aria-expanded={extending} aria-controls="pass-extend"
+                                    onClick={() => setExtending(open => !open)}
+                                    className="service-button inline-flex min-h-11 items-center gap-1.5 px-4 text-sm font-semibold">
+                                    기간 연장하기 <ChevronDown aria-hidden size={16} className={extending ? "rotate-180" : undefined} />
+                                </button>}
+                                {showCheckout && <form id="pass-extend" onSubmit={openCheckout} className={active ? "mt-4" : undefined}>
+                                    <fieldset disabled={redirecting || pending || loading} className="space-y-4">
+                                        {active && pass && <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm">
+                                            <span className="font-semibold">이미 이용권이 있습니다.</span>{" "}
+                                            {stacking
+                                                ? <>이번에 결제하면 {passDay.format(new Date(pass.expiresAt))} 뒤로 {passPlans[plan].days}일이 늘어나 <span className="font-semibold">{passDay.format(new Date(Date.parse(pass.expiresAt) + passPlans[plan].days * DAY))}</span>까지 이용합니다.</>
+                                                : "이번에 결제하면 새 이용권이 지금부터 따로 시작합니다."}
+                                        </p>}
+                                        <PassPlanPicker plan={plan} onChange={setPlan} />
+                                        <PassPlanPrice plan={plan} />
+                                        <button type="submit" disabled={!sdkReady} className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
+                                            {redirecting ? "페이앱 결제창 여는 중" : `${passPlans[plan].months}개월 ${stacking ? "연장 결제" : "이용권 구매"}`}
+                                        </button>
+                                    </fieldset>
+                                </form>}
+                            </div>
                         ) : <p className="mt-2 text-sm">현재 이용권을 판매하지 않고 있습니다.</p>}
                         {checkoutError && <p role="alert" className="mt-2 text-sm">{checkoutError}</p>}
                     </section>
@@ -188,7 +226,10 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                             <ul className="mt-2 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
                                 {billing.payments.map(payment => (
                                     <li key={payment.stripe_session_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm">
-                                        <time dateTime={payment.paid_at}>{billingDate.format(new Date(payment.paid_at))}</time>
+                                        <span className="flex flex-wrap items-center gap-2">
+                                            <time dateTime={payment.paid_at}>{billingDate.format(new Date(payment.paid_at))}</time>
+                                            {active && payment === latestPayment && <span className="rounded-full border border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2 text-xs font-semibold leading-5 text-[var(--service-accent-ink)]">이용 중</span>}
+                                        </span>
                                         <span className="font-semibold tabular-nums">{formatBillingAmount(payment)}</span>
                                     </li>
                                 ))}

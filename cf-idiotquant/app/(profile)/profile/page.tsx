@@ -10,6 +10,9 @@ import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBan
 import UsageCard from "@/components/profile/usageCard";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import { cn } from "@/lib/utils";
+import { ResearchPassBadge } from "@/components/research-pass-badge";
+import { useStockSearchModal } from "@/components/stock-search-provider";
+import { passDaysLeft } from "@/lib/researchAccess";
 
 import { useClientQuery } from "@/lib/utils/clientQuery";
 
@@ -34,6 +37,7 @@ export default function ProfilePage() {
     const { result: nicknameResult } = useClientQuery(status === "authenticated" ? loadNickname : null);
     const { result: earlyAccessResult } = useClientQuery(status === "authenticated" ? loadEarlyAccess : null);
     const earlyAccessSince = earlyAccessResult?.data?.since ?? null;
+    const { researchGranted, researchExpiresAt } = useStockSearchModal();
     const [savedNickname, setSavedNickname] = useState<Nickname>();
     const [nicknameDraft, setNicknameInput] = useState<string>();
     const [nicknameMessage, setNicknameMessage] = useState("");
@@ -166,15 +170,12 @@ export default function ProfilePage() {
                             <p className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
                                 {displayName}
                             </p>
+                            <ResearchPassBadge subject="종목 분석" className="mt-1.5" />
                             {earlyAccessSince != null && (
-                                <>
-                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2.5 py-0.5 text-xs font-semibold text-[var(--service-accent-ink)]">
-                                        <Star aria-hidden size={12} /> 얼리액세스
-                                    </span>
-                                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-                                        {new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(earlyAccessSince * 1000))}부터 종목 분석을 함께했습니다
-                                    </p>
-                                </>
+                                <p className="mt-1 flex items-start gap-1 text-xs text-neutral-600 dark:text-neutral-400">
+                                    <Star aria-hidden size={12} className="mt-0.5 shrink-0" />
+                                    <span>얼리액세스 · {new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(earlyAccessSince * 1000))}부터 함께했습니다</span>
+                                </p>
                             )}
                         </div>
                     </section>
@@ -228,7 +229,10 @@ export default function ProfilePage() {
                         {(process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT === "true" || process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT === "true") && (
                             <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
                                 이용권 관리
-                                <ChevronRight size={16} aria-hidden="true" />
+                                <span className={cn("flex items-center gap-1 font-medium", researchGranted ? "text-neutral-600 dark:text-neutral-400" : "text-brand-ink")}>
+                                    {researchExpiresAt ? `${passDaysLeft(researchExpiresAt)}일 남음` : researchGranted ? "이용 중" : "이용권 구매"}
+                                    <ChevronRight size={16} aria-hidden="true" />
+                                </span>
                             </Link>
                         )}
 
