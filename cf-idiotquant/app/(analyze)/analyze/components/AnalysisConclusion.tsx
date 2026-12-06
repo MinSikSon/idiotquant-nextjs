@@ -23,8 +23,8 @@ export interface ReasonLinks {
 }
 export type ReasonTarget = 'strategy' | 'metrics';
 
-export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links }: {
-  conclusion: Conclusion; grade: string | null; met: number; total: number; isUs: boolean; links?: ReasonLinks;
+export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links, source }: {
+  conclusion: Conclusion; grade: string | null; met: number; total: number; isUs: boolean; links?: ReasonLinks; source?: ReactNode;
 }) {
   const t = useTranslations('analysis.conclusion');
   const locale = useLocale();
@@ -73,9 +73,7 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links 
           </svg>
         )}
         <h2 id={`${id}-title`} className={styles.conclusionHeadline}>
-          {conclusion.stance
-            ? t.rich(conclusion.stance, { mark: chunks => <mark>{chunks}</mark>, br: () => <br /> })
-            : t('count', { total: conclusion.above.length + conclusion.below.length, above: conclusion.above.length })}
+          {t.rich(conclusion.stance, { mark: chunks => <mark>{chunks}</mark>, br: () => <br /> })}
         </h2>
       </div>
       <svg className={styles.conclusionChart} viewBox="0 0 340 142" role="img"
@@ -118,6 +116,8 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links 
           </li>
         ) : <li key={index}><span>{text}</span></li>)}
       </ol>
+      {/* 재무 출처·기준일은 결론을 가리지 않게 표지 맨 아래에 둔다. 알릴 것이 없으면 비어 숨는다. */}
+      <div className={styles.coverSource}>{source}</div>
     </section>
   );
 }

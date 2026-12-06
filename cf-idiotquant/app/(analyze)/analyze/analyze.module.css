@@ -379,15 +379,20 @@
 .conclusionReasons li[data-linked]::before { content: none; }
 .reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: left; }
 .reasonLink:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 6px; }
-.chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 12px; overflow-x: auto; scrollbar-width: none; }
-.chapterPill { display: grid; place-items: center; flex: none; min-height: 44px; padding-inline: 1px; }
-.chapterPill > span { padding: 4px 10px; border: 1.5px solid var(--service-line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--service-muted); white-space: nowrap; }
+/* 네 버튼이 목차 줄을 같은 너비로 채운다. 헤더 공통 탭 규칙(:is(button, a))보다 앞서도록 선택자를 맞춘다. */
+.chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 16px; }
+.chapterIndex .chapterPill { display: grid; place-items: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 0; }
+.chapterPill > span { width: 100%; padding: 4px 0; text-align: center; border: 1.5px solid var(--service-line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--service-muted); white-space: nowrap; }
 .chapterPill[aria-current] > span { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
 .chapterPill:focus-visible { outline: none; }
 .chapterPill:focus-visible > span { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
-.chapterMini { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-right: 4px; font-size: 0.8125rem; font-weight: 800; color: var(--service-accent-ink); opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
+/* 표지가 지나가면 가격 옆에 등급과 적정가까지 남은 비율이 나타난다. */
+.chapterMini { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: 4px; font-size: 0.75rem; font-weight: 800; color: var(--service-accent-ink); opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
 .chapterMini[data-shown] { opacity: 1; }
-.chapterMini b { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 6px; font-weight: 900; }
+.chapterMini b { display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; font-size: 0.625rem; font-weight: 900; }
+.coverSource:empty { display: none; }
+.coverSource { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgb(var(--service-action-rgb) / .5); }
+.coverSource aside { margin: 0; padding: 0; border: 0; background: none; }
 /* 결론은 장 번호가 없는 표지다. 카드 대신 화면 폭 전체의 옅은 금색 띠로 근거 장과 구분한다. */
 @media (max-width: 1023px) {
   .conclusion { margin-inline: -16px; padding-inline: 16px; border: 0; border-bottom: 2px solid rgb(var(--service-action-rgb) / .5); border-radius: 0; background: rgb(var(--service-action-rgb) / .14); }

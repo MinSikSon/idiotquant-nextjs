@@ -1,7 +1,9 @@
 // 모형별 기본 적정가를 한 장의 결론으로 묶는다. 자산 모형과 이익 모형이 현재가를 어떻게 보는지가 결론 문장을 정한다.
 const ASSET_MODELS = new Set(['NCAV', 'PBR']);
 
-export type Stance = 'bothCheap' | 'earningCheap' | 'assetCheap' | 'bothExpensive';
+// 한쪽 모형만 계산된 종목(자산 모형이 없는 미국 종목 등)은 그쪽만으로 문장을 고른다.
+export type Stance = 'bothCheap' | 'earningCheap' | 'assetCheap' | 'bothExpensive'
+  | 'earningOnlyCheap' | 'earningOnlyExpensive' | 'assetOnlyCheap' | 'assetOnlyExpensive';
 export interface ModelGap { type: string; gap: number }
 export interface Conclusion {
   price: number;
@@ -11,7 +13,7 @@ export interface Conclusion {
   upside: number;
   above: ModelGap[];
   below: ModelGap[];
-  stance: Stance | null;
+  stance: Stance;
 }
 
 const middle = (values: number[]) => {
@@ -35,7 +37,9 @@ export function analysisConclusion(models: { type: string; targetPrice: number |
   };
   const asset = cheap(true);
   const earning = cheap(false);
-  const stance: Stance | null = asset === null || earning === null ? null
+  // 모형이 둘 이상이라 적어도 한쪽은 값이 있다.
+  const stance: Stance = asset === null ? (earning ? 'earningOnlyCheap' : 'earningOnlyExpensive')
+    : earning === null ? (asset ? 'assetOnlyCheap' : 'assetOnlyExpensive')
     : asset && earning ? 'bothCheap' : earning ? 'earningCheap' : asset ? 'assetCheap' : 'bothExpensive';
 
   return {

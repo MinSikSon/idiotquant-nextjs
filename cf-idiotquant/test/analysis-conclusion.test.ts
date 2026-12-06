@@ -22,8 +22,11 @@ test('네 가지 결론을 자산·이익 모형의 가운데값으로 가른다
   assert.equal(analysisConclusion(models({ NCAV: 70, SRIM: 80 }), 100)!.stance, 'bothExpensive');
 });
 
-test('한쪽 모형만 있으면 결론 문장 종류를 정하지 않는다', () => {
-  assert.equal(analysisConclusion(models({ SRIM: 120, DCF: 90 }), 100)!.stance, null);
+test('한쪽 모형만 있으면 그쪽 가운데값만으로 결론을 낸다', () => {
+  assert.equal(analysisConclusion(models({ SRIM: 120, DCF: 90, PER: 110 }), 100)!.stance, 'earningOnlyCheap');
+  assert.equal(analysisConclusion(models({ DCF: 40, PER: 70, SRIM: 50, PEG: 80 }), 100)!.stance, 'earningOnlyExpensive');
+  assert.equal(analysisConclusion(models({ NCAV: 120, PBR: 130 }), 100)!.stance, 'assetOnlyCheap');
+  assert.equal(analysisConclusion(models({ NCAV: 60, PBR: 70 }), 100)!.stance, 'assetOnlyExpensive');
 });
 
 test('계산된 모형이 둘 미만이거나 현재가가 없으면 결론을 만들지 않는다', () => {
