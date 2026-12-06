@@ -94,43 +94,42 @@
 .page .content { padding-top: 24px; }
 .page .content:has(.desktopResults) { padding-top: 12px; }
 .detailContent { min-width: 0; }
-.verdict { container-type: inline-size; margin-bottom: 12px; padding: 0 12px; border: 1px solid var(--analysis-line); border-radius: var(--radius-panel); background: var(--analysis-panel); }
-.verdictCount, .verdictStatus {
-  border-radius: var(--radius-input);
-  background: var(--analysis-soft);
-  color: var(--analysis-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.4;
-  padding: 2px 6px;
-}
-.verdictCount, .verdictValue { font-variant-numeric: tabular-nums; }
-.verdictChecks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
-  padding-block: 12px;
-  border-top: 1px solid var(--analysis-line);
-}
+/* 저평가 기준. 기준마다 막대 하나에 만족 구간(금색)과 이 종목(마름모)을 그린다. */
+.verdict { container-type: inline-size; margin-bottom: 12px; padding: 4px 14px 6px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); }
+:global(.dark) .verdict { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
+.verdictHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding-block: 8px; text-align: left; }
+.verdictHead > span { display: grid; gap: 2px; }
+.verdictHeadline { font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; }
+.verdictHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
+.verdictHint { margin-top: -4px; font-size: 0.8125rem; line-height: 1.5; color: var(--service-muted); }
+.verdictChecks { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 6px; }
 .verdictCheck {
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
   min-width: 0;
+  padding-block: 8px 2px;
   font-size: 0.875rem;
   line-height: 1.4;
 }
-.verdictReading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.verdictValue { font-size: 1.125rem; font-weight: 700; }
-.verdictStatus[data-met="true"] { background: var(--analysis-lilac); color: var(--analysis-lilac-ink); }
-.verdictCriterion { color: var(--analysis-muted); }
+.verdictCheck + .verdictCheck { border-top: 1.5px dashed var(--service-line); }
+.verdictName { font-weight: 700; }
+.verdictReading { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.verdictReading .evidenceTrigger, .verdictValue { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.verdictStamp { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; font-size: 0.75rem; font-weight: 900; color: var(--service-muted); }
+.verdictReading[data-met="true"] .verdictStamp { color: var(--service-accent-ink); }
+.verdictCriterion { font-size: 0.8125rem; color: var(--service-muted); }
+.verdictStatus { justify-self: end; font-size: 0.8125rem; font-weight: 800; color: var(--service-muted); }
+.verdictStatus[data-met="true"] { color: var(--service-accent-ink); }
+.verdictGauge { grid-column: 1 / -1; position: relative; height: 30px; margin-top: 4px; }
+.verdictGauge::before { content: ""; position: absolute; inset-inline: 0; top: 8px; height: 2px; border-radius: 1px; background: var(--service-line); }
+.verdictZone { position: absolute; top: 4px; height: 10px; border-radius: 5px; background: rgb(var(--service-action-rgb) / .3); }
+.verdictPin { position: absolute; top: 3px; width: 12px; height: 12px; background: var(--service-ink); transform: translateX(-50%) rotate(45deg); }
+.verdictGauge b { position: absolute; top: 16px; font-size: 0.6875rem; font-weight: 600; color: var(--service-muted); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
 @container (min-width: 40rem) {
-  .verdictChecks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .verdictCheck + .verdictCheck { padding-inline-start: 16px; border-inline-start: 1px solid var(--analysis-line); }
-}
-@container (max-width: 13rem) {
-  .verdictChecks { grid-template-columns: minmax(0, 1fr); }
+  .verdictChecks { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; }
+  .verdictCheck + .verdictCheck { padding-inline-start: 16px; border-top: 0; border-inline-start: 1.5px dashed var(--service-line); }
 }
 .page .panel { padding: 24px; border: 1px solid var(--analysis-line); border-radius: var(--radius-panel); background: var(--analysis-panel); }
 .segmentButton[aria-pressed="true"] {
@@ -165,8 +164,6 @@
   :global([data-page-title]) h1:has(.stockName) { overflow: visible; }
   .page .header { top: var(--topbar-h, 48px); }
   .page .content { padding-top: 12px; }
-  .verdict { margin-bottom: 8px; padding: 0 12px; }
-  .verdict > button { min-height: 44px; padding-block: 0; }
   .page .searchRow { padding-block: 12px; }
   .page .header h1 { font-size: 1.5rem; }
   .page .tab { min-height: 44px; padding-inline: 10px; font-size: 0.875rem; }
@@ -199,7 +196,7 @@
 /* 탭으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 탭만 남는다. 그 높이 아래에 본문 처음이 오게 한다. */
 .detailContent, .verdict { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
 .desktopResults { display: flex; flex-direction: column; gap: 8px; height: max(32rem, calc(100dvh - var(--navigation-h, 48px) - 40px)); }
-.desktopResults .verdict { margin: 0; padding: 0 12px; }
+.desktopResults .verdict { margin: 0; }
 .desktopResults .detailContent { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
 .analysisColumns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); min-height: 16rem; border: 1px solid var(--analysis-line); border-radius: var(--radius-panel); }
 .analysisSection { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }

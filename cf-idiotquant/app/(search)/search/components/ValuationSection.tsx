@@ -130,10 +130,15 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
     const curPrice = hasMarketPrice ? marketPrice : Number.isFinite(modelBase) && modelBase > 0 ? modelBase : 0;
 
     const comparison = valuationComparisonAxis(curPrice, rows.map(row => row.targetPrice));
+    const differences = rows.flatMap(row => {
+      const difference = comparison.difference(row.targetPrice);
+      return difference === null ? [] : [difference];
+    });
 
     return {
       rows: [...rows].sort((a, b) => (b.targetPrice ?? 0) - (a.targetPrice ?? 0)),
       curPrice, modelBase, usedMarketPrice: hasMarketPrice, pos: comparison.position, difference: comparison.difference,
+      count: { total: differences.length, above: differences.filter(difference => difference > 0).length },
     };
   }, [models, marketPrice]);
 
@@ -158,17 +163,20 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
   }
 
   return (
-    <div className="w-full flex flex-col">
+    <div className="w-full flex flex-col gap-3">
 
       {/* ────── 모델별 적정주가 (모델별 트랙) ────── */}
       {axis && (
-        <div className={cn(styles.chartHeader, "px-0 sm:px-5 pb-2 border-b border-neutral-100 dark:border-border-subtle-dark")}>
-          <p className="mb-1 text-sm font-semibold">{t("title")}</p>
-          <p className="mb-2 text-[0.8125rem] text-neutral-600 dark:text-neutral-300">
+        <section className={styles.card}>
+          <p className={styles.eyebrow}>{t("title")}</p>
+          <h3 className={styles.headline}>
+            {t.rich("aboveHeadline", { ...axis.count, reference: t(axis.usedMarketPrice ? "currentPrice" : "calculationPrice"), mark: chunks => <mark>{chunks}</mark> })}
+          </h3>
+          <p className={styles.sub}>
             {t("sameAxis", { reference: t(axis.usedMarketPrice ? "currentPrice" : "calculationPrice") })}
           </p>
           {showBaseNote && (
-            <p className="mb-2.5 text-[0.9375rem] leading-relaxed text-neutral-600 dark:text-neutral-300 break-keep">
+            <p className={styles.sub}>
               {t("baseNotice", { price: `${currency}${axis.modelBase.toLocaleString(locale, { maximumFractionDigits: isUs ? 2 : 0 })}` })}
             </p>
           )}
@@ -201,7 +209,7 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
                   key={r.type}
                   onPointerEnter={event => { if (event.pointerType === "mouse") setHoveredModel(r.type); }}
                   onPointerLeave={event => { if (event.pointerType === "mouse") setHoveredModel(null); }}
-                  className={cn(styles.modelRow, "grid grid-cols-[subgrid] items-center border-t border-neutral-100 dark:border-border-subtle-dark")}
+                  className={cn(styles.modelRow, "grid grid-cols-[subgrid] items-center")}
                   style={{ gridRow: index + 1 }}
                 >
                   <div className={cn(styles.modelLabel, "min-w-0")}>
@@ -216,9 +224,9 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
                       aria-label={t("modelDescription", { model: modelName })}
                       aria-expanded={isExplained}
                       aria-controls={isExplained ? `model-explanation-${r.type}` : undefined}
-                      className="inline-flex min-h-11 w-full items-center gap-1 text-left text-[0.8125rem] font-medium text-neutral-900 dark:text-neutral-100 hover:text-neutral-600 dark:hover:text-neutral-300 focus-visible:outline-2 focus-visible:outline-brand-ink rounded-sm"
+                      className="inline-flex min-h-11 w-full items-center gap-1 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-brand-ink"
                     >
-                      <span>{modelName}</span><ChevronDown size={12} aria-hidden="true" className={cn("shrink-0 text-neutral-600 dark:text-neutral-300 transition-transform", isExplained && "rotate-180")} />
+                      <span>{modelName}</span><ChevronDown size={12} aria-hidden="true" className={cn("shrink-0 transition-transform", isExplained && "rotate-180")} />
                     </button>
                   </div>
 
@@ -232,36 +240,29 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
                       className={cn(styles.gap, isPositive ? styles.higher : styles.lower)}
                       style={{ left: `${Math.min(curLabelPos, target)}%`, width: `${Math.abs(target - curLabelPos)}%` }}
                     />}
-                    {target !== null && <div
-                      className={cn(styles.targetMarker, difference === null ? styles.neutral : isPositive ? styles.higher : styles.lower)}
-                      style={{ left: `${target}%` }}
-                    />}
+                    {target !== null && <div className={styles.targetMarker} data-neutral={difference === null || undefined} style={{ left: `${target}%` }} />}
                     {axis.curPrice > 0 && <div className={styles.currentMarker} style={{ left: `${curLabelPos}%` }} />}
                   </div>
 
-                  <span className={cn(styles.price, "whitespace-nowrap text-[0.875rem] font-semibold tabular-nums text-neutral-900 dark:text-neutral-100 text-right")}>
-                    {priceLabel}
-                  </span>
-                  <span className={cn(
-                    styles.returnPct,
-                    "whitespace-nowrap text-[0.8125rem] font-semibold font-mono tabular-nums text-right",
-                    difference === null ? "text-neutral-500 dark:text-neutral-400" : isPositive ? "text-emerald-700 dark:text-emerald-300" : "text-red-500 dark:text-red-400"
-                  )}>
-                    {difference !== null ? `${isPositive ? "+" : ""}${difference.toFixed(0)}%` : "—"}
+                  <span className={styles.value}>
+                    <span className={styles.price}>{priceLabel}</span>
+                    <span className={styles.returnPct} data-up={difference === null ? undefined : isPositive}>
+                      {difference !== null ? `${isPositive ? "+" : "−"}${Math.abs(difference).toFixed(0)}%` : "—"}
+                    </span>
                   </span>
                   {r.notice && (
-                    <p className={cn(styles.notice, "col-span-4 text-[0.9375rem] leading-normal text-neutral-600 dark:text-neutral-300 break-keep")}>
+                    <p className={cn(styles.notice, "col-span-full")}>
                       {t("unavailableEstimate")}
                     </p>
                   )}
                   {isExplained && (
                     <div
                       id={`model-explanation-${r.type}`}
-                      className={cn(styles.explanation, "col-span-4 rounded-lg bg-surface-canvas dark:bg-surface-dark-canvas p-3 text-[0.9375rem] leading-relaxed text-neutral-700 dark:text-neutral-300 break-keep")}
+                      className={cn(styles.explanation, "col-span-full")}
                     >
-                      <p><strong className="text-neutral-900 dark:text-white">{t("how")}</strong> · {r.config.name ? t(`${modelType}Detail`) : t("otherDetail")}</p>
+                      <p><strong>{t("how")}</strong> · {r.config.name ? t(`${modelType}Detail`) : t("otherDetail")}</p>
                       {r.config.name && (
-                        <p className="mt-1.5"><strong className="text-neutral-900 dark:text-white">{t("caution")}</strong> · {t(`${modelType}Caution`)}</p>
+                        <p className="mt-1.5"><strong>{t("caution")}</strong> · {t(`${modelType}Caution`)}</p>
                       )}
                     </div>
                   )}
@@ -269,10 +270,11 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
               );
             })}
           </div>
-        </div>
+        </section>
       )}
 
-      <div role="group" aria-label={t("modelFilters")} className={cn(styles.modelFilters, "flex flex-wrap items-center gap-1 border-b border-neutral-200 py-1 dark:border-border-subtle-dark")}>
+      <section className={styles.card}>
+      <div role="group" aria-label={t("modelFilters")} className={styles.modelFilters}>
         {([
           { id: "ALL", label: t("all") },
           { id: "ASSET", label: t("asset") },
@@ -283,23 +285,22 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
             type="button"
             onClick={() => setActiveTab(tab.id)}
             aria-pressed={activeTab === tab.id}
-            className={cn("min-h-11 rounded px-2.5 text-sm", activeTab === tab.id
-              ? "bg-surface-canvas font-semibold text-brand-ink dark:bg-surface-dark-muted"
-              : "text-neutral-600 hover:bg-surface-canvas dark:text-neutral-300 dark:hover:bg-surface-dark-muted")}
+            className={styles.filter}
           >
             {tab.label}
           </button>
         ))}
       </div>
       {filteredModels.length > 0 ? (
-        <div className={cn(styles.modelCards, "grid grid-cols-1 gap-1 py-2")}>
+        <div className={styles.modelCards}>
           {filteredModels.map(model => (
             <StrategyCard key={model.type} modelType={model.type} result={model.result} currency={currency} showScenarios={isLoggedIn} />
           ))}
         </div>
       ) : (
-        <p className="py-3 text-sm text-neutral-600 dark:text-neutral-300">{t("noCategory")}</p>
+        <p className={styles.sub}>{t("noCategory")}</p>
       )}
+      </section>
     </div>
   );
 };
@@ -341,62 +342,49 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
   );
 
   return (
-    <div className="bg-transparent sm:bg-white dark:sm:bg-surface-dark-card rounded-none border-0 sm:rounded-xl sm:border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex flex-col">
+    <div className={styles.calc}>
 
       <button
         type="button"
         onClick={() => setIsExpanded(open => !open)}
         aria-expanded={isExpanded}
         aria-label={heading}
-        className="flex min-h-11 w-full items-center justify-between gap-2 border-b border-neutral-100 px-3 py-1 text-left text-sm font-semibold hover:bg-neutral-100 dark:border-border-subtle-dark dark:hover:bg-white/5"
+        className={styles.calcHead}
       >
         <span>{heading}</span>
-        <ChevronDown size={15} aria-hidden="true" className={cn("shrink-0 text-neutral-600 transition-transform dark:text-neutral-300", isExpanded && "rotate-180")} />
+        <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", isExpanded && "rotate-180")} />
       </button>
 
       {/* 카드 바디 */}
       {isExpanded && (
         <>
           {/* 모델 설명 */}
-          <div className="px-0 sm:px-5 py-3.5 border-b border-neutral-50 dark:border-border-subtle-dark/60 bg-surface-canvas/30 dark:bg-surface-dark-card/10">
-            <p className="text-[0.9375rem] text-neutral-500 dark:text-neutral-400 leading-relaxed break-keep">
+          <div>
+            <p className={styles.sub}>
               {config.name ? t(`${modelType as ModelType}Detail`) : t("otherDetail")}
             </p>
-            <p className="mt-2 text-[0.8125rem] leading-relaxed font-mono text-neutral-500 dark:text-neutral-400 break-words">{t("formula", { formula: label(result.formula) })}</p>
+            <p className={styles.formula}>{t("formula", { formula: label(result.formula) })}</p>
           </div>
 
           {/* 핵심 지표 그리드 */}
           {extendedMetrics.length > 0 && (
-            <div className="grid grid-cols-2 gap-x-3 px-3 py-2 border-b border-neutral-100 dark:border-border-subtle-dark">
+            <dl className={styles.receipt}>
               {extendedMetrics.map((m: any, i: number) => (
-                <div
-                  key={i}
-                  className="min-w-0 py-2"
-                >
-                  <p className="text-[0.8125rem] text-neutral-600 dark:text-neutral-300 mb-1 font-medium break-words">
-                    {label(m.label)}
-                  </p>
-                  <p className="text-[0.8125rem] font-semibold font-mono text-neutral-900 dark:text-white tabular-nums break-words">
-                    {formatValuationTextValue(m.value, locale)}
-                  </p>
+                <div key={i}>
+                  <dt>{label(m.label)}</dt>
+                  <dd>{formatValuationTextValue(m.value, locale)}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           )}
 
           {/* 목표주가 테이블 */}
           <div className="relative overflow-x-auto">
-            <table className="w-full text-left">
+            <table className={styles.scenarios}>
               <thead>
-                <tr className="bg-surface-canvas dark:bg-surface-dark-card/30">
+                <tr>
                   {result.headers.map((h: any, i: number) => (
-                    <th
-                      key={i}
-                      className={cn(
-                        "px-2 sm:px-5 py-2.5 text-[0.8125rem] font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-normal font-mono whitespace-nowrap",
-                        i > 0 && "text-right"
-                      )}
-                    >
+                    <th key={i}>
                       {label(h)}
                     </th>
                   ))}
@@ -410,46 +398,27 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
                   const displayMultiplier = row.multiplier || row.label || row.weight || "—";
 
                   return (
-                    <tr
-                      key={idx}
-                      className={cn(
-                        "border-t border-neutral-100 dark:border-border-subtle-dark transition-colors",
-                        isBase
-                          ? "bg-surface-canvas/80 dark:bg-surface-dark-card/30"
-                          : "hover:bg-surface-muted-hover/40 dark:hover:bg-surface-dark-card/10"
-                      )}
-                    >
-                      <td className="px-2 sm:px-5 py-3 whitespace-nowrap">
+                    <tr key={idx} data-base={isBase || undefined}>
+                      <td>
                         <div className="flex items-center gap-2">
-                          <span className={cn(
-                            "text-[0.8125rem] font-bold font-mono tracking-tight",
-                            isBase ? "text-neutral-900 dark:text-white" : "text-neutral-600 dark:text-neutral-400"
-                          )}>
+                          <span>
                             {displayMultiplier.startsWith("영구성장 ") ? t("perpetualGrowth", { value: displayMultiplier.slice(5, -1) })
                               : /^PEG [\d.]+배 기준$/.test(displayMultiplier) ? t("pegScenario", { value: displayMultiplier.split(" ")[1].slice(0, -1) })
                               : formatValuationTextValue(displayMultiplier, locale)}
                           </span>
                           {isBase && (
-                            <span className="text-[0.8125rem] font-semibold text-neutral-600 dark:text-neutral-300 font-mono uppercase tracking-normal">
+                            <span className={styles.baseTag}>
                               {t("assumption")}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-2 sm:px-5 py-3 text-right whitespace-nowrap">
-                        {locked ? <LockedAnalysisValue /> : !Number.isFinite(row.returnPct) ? "—" : <span className={cn(
-                          "text-[0.8125rem] font-semibold font-mono tabular-nums px-2.5 py-0.5 rounded-lg inline-block",
-                          isPositive
-                            ? "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30"
-                            : "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30"
-                        )}>
-                          {isPositive ? "+" : ""}{row.returnPct.toFixed(2)}%
+                      <td>
+                        {locked ? <LockedAnalysisValue /> : !Number.isFinite(row.returnPct) ? "—" : <span className={styles.returnPct} data-up={isPositive}>
+                          {isPositive ? "+" : "−"}{Math.abs(row.returnPct).toFixed(2)}%
                         </span>}
                       </td>
-                      <td className={cn(
-                        "px-2 sm:px-5 py-3 text-[0.8125rem] font-semibold font-mono text-right tabular-nums whitespace-nowrap",
-                        isBase ? "text-neutral-900 dark:text-white" : "text-neutral-700 dark:text-neutral-300"
-                      )}>
+                      <td>
                         {locked ? <LockedAnalysisValue /> : (formatValuationPrice(row.targetPrice, currency, locale) ?? t("unavailable"))}
                       </td>
                     </tr>
@@ -460,11 +429,7 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
           </div>
 
           {/* 푸터 노트 */}
-          <div className="px-0 sm:px-5 py-3 border-t border-neutral-100 dark:border-border-subtle-dark bg-surface-canvas/30 dark:bg-surface-dark-card/10 flex items-start gap-2">
-            <p className="text-[0.9375rem] text-neutral-600 dark:text-neutral-300 leading-relaxed">
-              {label(result.footerNotice)}
-            </p>
-          </div>
+          <p className={styles.sub}>{label(result.footerNotice)}</p>
         </>
       )}
     </div>

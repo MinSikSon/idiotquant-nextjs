@@ -276,7 +276,8 @@
     "noData": "자료 없음",
     "met": "충족",
     "unmet": "미충족",
-    "metCount": "{met}/{total} 충족",
+    "metHeadline": "{total}개 중 <mark>{met}개 충족</mark>",
+    "gaugeHint": "금색 칸이 기준을 만족하는 구간, 마름모가 이 종목입니다",
     "criteria": "기준 {value}",
     "detailLogin": "이전 공시와 적정가치 시나리오의 상세 수치는 로그인 후 볼 수 있습니다.",
     "riskNotice": "재무 수치로 점검한 참고 결과입니다. 공식 상장폐지 결정은 거래소 공시에서 확인하세요.",
@@ -568,6 +569,7 @@
   "valuation": {
     "noData": "적정주가를 계산할 재무 자료가 없습니다.",
     "title": "모델별 적정주가",
+    "aboveHeadline": "모형 {total}개 중 <mark>{above}개</mark>가 {reference}보다 높게 봅니다",
     "sameAxis": "같은 가격 눈금 · 차이율은 {reference} 대비",
     "currentPrice": "현재가",
     "calculationPrice": "계산 기준가",
