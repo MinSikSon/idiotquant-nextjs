@@ -78,24 +78,31 @@ const ValuationSection = dynamic(
   { loading: () => <ValuationSkeleton /> }
 );
 
+// loading 이 없으면 next/dynamic 이 Suspense 경계를 만들지 않아, 처음 불러오는 동안 화면 전체가
+// 페이지의 "여는 중" 문구로 바뀌고 스크롤이 맨 위로 튄다. 그래서 아래 모두에 loading 을 준다.
 const DelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk }))
+  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk })),
+  { loading: () => null }
 );
 
 const UsDelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk }))
+  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk })),
+  { loading: () => null }
 );
 
 const FinancialTables = dynamic(
-  () => import('@/app/(search)/search/components/FinancialTables')
+  () => import('@/app/(search)/search/components/FinancialTables'),
+  { loading: () => null }
 );
 
 const FinnhubTable = dynamic(
-  () => import('@/app/(search)/search/components/FinnhubTable')
+  () => import('@/app/(search)/search/components/FinnhubTable'),
+  { loading: () => null }
 );
 
 const FinancialBars = dynamic(
-  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars }))
+  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars })),
+  { loading: () => null }
 );
 
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -361,11 +368,13 @@ function AnalyzeContent() {
     setDetailTab(tab);
     if (tab === 'metrics') setVerdictExpanded(null);
     setVisitedTabs(current => current.includes(tab) ? current : [...current, tab]);
-    requestAnimationFrame(() => {
-      const target = tab === 'metrics' ? verdictStart.current ?? detailStart.current : detailStart.current;
-      target?.scrollIntoView({ block: 'start' });
-    });
   };
+  // 탭 전환은 누르는 순간(mousedown) 일어나고 click 은 그 화면이 그려진 뒤에 온다.
+  // 이미 고른 탭을 다시 눌러도 click 은 오므로, 본문 처음으로 돌아가는 일도 여기서 한다.
+  const scrollToDetail = (tab: DetailTab) => requestAnimationFrame(() => {
+    const target = tab === 'metrics' ? verdictStart.current ?? detailStart.current : detailStart.current;
+    target?.scrollIntoView({ block: 'start' });
+  });
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
   const handleSearch = useCallback((stockName: string) => {
@@ -646,7 +655,7 @@ function AnalyzeContent() {
           {gradeLabel && <GradeHelp key={tickerLabel} grade={gradeLabel} upside={stockData?.ncavRatio ?? 0} />}
         </div> : undefined}
         tabs={isPriceLoaded && !isDesktop ? <Tabs.List aria-label={t("title")} className={styles.analysisTabs}>
-          {DETAIL_TAB_KEYS.map(tab => <Tabs.Trigger key={tab} value={tab} className={cn("service-button-quiet", styles.analysisTab)}>{t(tab)}</Tabs.Trigger>)}
+          {DETAIL_TAB_KEYS.map(tab => <Tabs.Trigger key={tab} value={tab} onClick={() => scrollToDetail(tab)} className={cn("service-button-quiet", styles.analysisTab)}>{t(tab)}</Tabs.Trigger>)}
         </Tabs.List> : undefined}
         mobileCompact
         mobileTitleOnScroll={isPriceLoaded}
@@ -690,10 +699,10 @@ function AnalyzeContent() {
                   total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
               )}
               {conclusion && stockData && isLoggedIn && (
-                <AssumptionSliders key={tickerFromUrl ?? ''} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
+                <AssumptionSliders key={`assumptions-${tickerFromUrl}`} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
               )}
               {conclusion && historyStock && (
-                <PriceFairTrend key={tickerFromUrl ?? ''} {...historyStock} price={conclusion.price} fair={conclusion.median} />
+                <PriceFairTrend key={`trend-${tickerFromUrl}`} {...historyStock} price={conclusion.price} fair={conclusion.median} />
               )}
 
               {verdict && (

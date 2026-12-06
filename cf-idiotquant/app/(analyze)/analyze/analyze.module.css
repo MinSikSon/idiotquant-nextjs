@@ -196,7 +196,8 @@
 }
 .analysisTab:active { background: var(--service-accent); }
 .analysisTab:focus-visible, .tabPanel:focus-visible, .columnScroll:focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: -2px; }
-.detailContent, .verdict { scroll-margin-top: calc(var(--navigation-h, 92px) + 16px); }
+/* 탭으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 탭만 남는다. 그 높이 아래에 본문 처음이 오게 한다. */
+.detailContent, .verdict { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
 .desktopResults { display: flex; flex-direction: column; gap: 8px; height: max(32rem, calc(100dvh - var(--navigation-h, 48px) - 40px)); }
 .desktopResults .verdict { margin: 0; padding: 0 12px; }
 .desktopResults .detailContent { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
