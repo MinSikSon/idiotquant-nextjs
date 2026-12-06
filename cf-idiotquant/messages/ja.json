@@ -354,11 +354,14 @@
       "above": "{models}モデルは現在値より<b>{range}</b>高く評価しています。",
       "below": "{models}モデルは現在値より<b>{range}</b>低く評価しています。",
       "verdict": "割安基準{total}個中<b>{met}個</b>を満たしています。",
-      "fairCaption": "適正価格(モデル中央値)",
       "priceLabel": "現在値 {price}",
-      "gapUp": "適正価格まで {percent}",
-      "gapDown": "適正価格より {percent} 割高",
-      "rangeLabel": "適正価格の範囲 {low} ~ {high}",
+      "basis": "{count}つのモデルの中央値を現在値と比べました",
+      "toFair": "適正価格まで",
+      "overFair": "適正価格より割高",
+      "fairLabel": "適正価格 {price}",
+      "verdictTile": "割安基準",
+      "met": "充足",
+      "rangeTile": "モデルの範囲",
       "chartLabel": "現在値 {price}、適正価格 {median}、適正価格の範囲 {low} ~ {high}"
     },
     "assumptions": {

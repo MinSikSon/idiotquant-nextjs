@@ -232,11 +232,10 @@
 .evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
 .evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
-/* 이번 분기 결론 카드. 주가 선이 금색 점선 원(적정가 가운데값)에 얼마나 다가갔는지로 결론을 먼저 보여준다. */
+/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄, 지표 타일 넷, 현재가·적정가 막대, 이유 목록 순서다. */
 .conclusion {
   position: relative;
   margin-top: 40px;
-  padding: 12px 14px 14px;
   border: 2px solid var(--service-ink);
   border-radius: 18px;
   background: var(--service-panel);
@@ -245,31 +244,45 @@
 :global(.dark) .conclusion { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .conclusionCoyote { position: absolute; top: -58px; right: 18px; width: 72px; height: 72px; pointer-events: none; }
 .conclusionEyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: .14em; color: var(--service-muted); }
-.conclusionHead { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.conclusionStamp { flex: none; width: 64px; height: 58px; overflow: visible; color: var(--service-accent-ink); fill: none; stroke: currentColor; stroke-width: 3; }
-.conclusionGrade { fill: currentColor; stroke: none; font-size: 30px; font-weight: 900; text-anchor: middle; }
-.conclusionGradeLabel { fill: currentColor; stroke: none; font-size: 9.5px; font-weight: 800; letter-spacing: 3px; text-anchor: middle; }
+.windowBar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--service-ink); border-radius: 16px 16px 0 0; background: var(--service-soft); }
+:global(.dark) .windowBar { border-bottom-color: var(--service-card-border); }
+.windowBar .conclusionEyebrow { color: var(--service-ink); }
+.windowDots { display: flex; gap: 4px; }
+.windowDots i { width: 9px; height: 9px; border: 1.5px solid var(--service-ink); border-radius: 50%; }
+.conclusionBody { padding: 12px 14px; }
 .conclusionHeadline { font-size: 1.25rem; font-weight: 760; line-height: 1.32; letter-spacing: -.035em; word-break: keep-all; }
 .conclusionHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
-.conclusionChart { display: block; width: 100%; max-width: 24rem; height: auto; margin: 14px auto 0; overflow: visible; font-variant-numeric: tabular-nums; }
+.conclusionSub { margin-top: 4px; font-size: 0.75rem; color: var(--service-muted); }
+.conclusionTiles { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--service-line); font-variant-numeric: tabular-nums; }
+.conclusionTiles > div { min-width: 0; padding: 10px 14px; border-bottom: 1px solid var(--service-line); }
+.conclusionTiles > div:nth-child(odd) { border-right: 1px solid var(--service-line); }
+.conclusionTiles > div:last-child:nth-child(odd) { grid-column: span 2; border-right: 0; }
+.conclusionTiles dt { font-size: 0.6875rem; font-weight: 700; letter-spacing: .06em; color: var(--service-muted); }
+.conclusionTiles dd { display: flex; flex-direction: column; margin-top: 2px; }
+.conclusionTiles dd b { font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.conclusionTiles dd b[data-tone="accent"] { color: var(--service-accent-ink); }
+.conclusionTiles dd b[data-size="small"] { font-size: 0.9375rem; line-height: 2; white-space: nowrap; letter-spacing: -.03em; }
+/* 넓은 화면에서는 타일 넷을 한 줄에 둔다. */
+@media (min-width: 1024px) {
+  .conclusionTiles { grid-template-columns: repeat(4, 1fr); }
+  .conclusionTiles > div { border-right: 1px solid var(--service-line); }
+  .conclusionTiles > div:last-child, .conclusionTiles > div:last-child:nth-child(odd) { grid-column: auto; border-right: 0; }
+}
+.conclusionTiles dd span { font-size: 0.75rem; color: var(--service-muted); }
+.conclusionTiles dd .gradeBox { display: grid; place-items: center; width: 30px; height: 30px; margin-block: 2px; border: 2px solid var(--service-accent-ink); border-radius: 6px; color: var(--service-accent-ink); font-size: 1.125rem; }
+.conclusionChart { display: block; width: 100%; max-width: 24rem; height: auto; margin: 12px auto 4px; padding-inline: 14px; overflow: visible; font-variant-numeric: tabular-nums; }
 .conclusionAxis { stroke: var(--service-line); stroke-width: 2; stroke-linecap: round; }
 .conclusionBand { fill: rgb(var(--service-action-rgb) / .3); }
-.conclusionRing { fill: var(--service-panel); stroke: var(--service-action); stroke-width: 3; stroke-dasharray: 1 5.2; stroke-linecap: round; }
-.conclusionRingDot { fill: var(--service-action); }
+.conclusionRing { fill: var(--service-panel); stroke: var(--service-accent-ink); stroke-width: 3; }
 .conclusionDiamond { fill: var(--service-ink); }
-.conclusionArrow { fill: none; stroke: var(--service-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.conclusionArrowHead { fill: var(--service-muted); }
-.conclusionFairCaption { fill: var(--service-muted); font-size: 11.5px; font-weight: 700; }
-.conclusionFair { fill: var(--service-ink); font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
-.conclusionPrice { fill: var(--service-ink); font-size: 14px; font-weight: 700; }
-.conclusionGap { fill: var(--service-accent-ink); font-size: 13.5px; font-weight: 800; }
-.conclusionBracket { fill: none; stroke: var(--service-muted); stroke-width: 1.2; }
-.conclusionRangeLabel { fill: var(--service-muted); font-size: 12px; font-weight: 600; }
-.conclusionReasons { counter-reset: reason; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.conclusionReasons li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 0.875rem; line-height: 1.5; list-style: none; }
-.conclusionReasons li::before { counter-increment: reason; content: counter(reason); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--service-ink); border-radius: 50%; font-size: 0.75rem; font-weight: 700; }
+.conclusionPrice { fill: var(--service-muted); font-size: 12px; font-weight: 600; }
+.conclusionFair { fill: var(--service-accent-ink); font-size: 12px; font-weight: 800; }
+.conclusionReasons { counter-reset: reason; display: flex; flex-direction: column; border-top: 1px solid var(--service-line); }
+.conclusionReasons li:not([data-linked])::before { counter-increment: reason; content: counter(reason); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--service-ink); border-radius: 50%; font-size: 0.75rem; font-weight: 700; }
+.conclusionReasons li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 8px 14px; font-size: 0.875rem; line-height: 1.5; list-style: none; }
+.conclusionReasons li + li { border-top: 1px solid var(--service-line); }
 @media (min-width: 768px) {
-  .conclusion, .assumptions, .trend { padding: 16px 20px 18px; }
+  .assumptions, .trend { padding: 16px 20px 18px; }
 }
 /* 내 가정으로 다시 계산. 손잡이 중심은 트랙 양 끝에서 손잡이 반지름만큼 안쪽에서 움직이므로 채움·기본 눈금도 같은 식으로 놓는다. */
 .assumptions {
@@ -374,10 +387,10 @@
 .chapter { position: relative; }
 .chapterTitle { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
 .chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; transition: background .2s, border-color .2s; }
+.reasonNode { background: var(--service-panel); }
 .chapterNode[data-active], .reasonNode[data-active] { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
-.conclusionReasons li[data-linked] { display: block; }
-.conclusionReasons li[data-linked]::before { content: none; }
-.reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: left; }
+.conclusionReasons li[data-linked] { display: block; padding-block: 0; }
+.reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding-block: 6px; text-align: left; }
 .reasonLink:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 6px; }
 /* 네 버튼이 목차 줄을 같은 너비로 채운다. 헤더 공통 탭 규칙(:is(button, a))보다 앞서도록 선택자를 맞춘다. */
 .chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 16px; }
@@ -391,15 +404,5 @@
 .chapterMini[data-shown] { opacity: 1; }
 .chapterMini b { display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; font-size: 0.625rem; font-weight: 900; }
 .coverSource:empty { display: none; }
-.coverSource { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgb(var(--service-action-rgb) / .5); }
+.coverSource { padding: 8px 14px; border-top: 1px solid var(--service-line); }
 .coverSource aside { margin: 0; padding: 0; border: 0; background: none; }
-/* 결론은 장 번호가 없는 표지다. 카드 대신 화면 폭 전체의 옅은 금색 띠로 근거 장과 구분한다. */
-@media (max-width: 1023px) {
-  .conclusion { margin-inline: -16px; padding-inline: 16px; border: 0; border-bottom: 2px solid rgb(var(--service-action-rgb) / .5); border-radius: 0; background: rgb(var(--service-action-rgb) / .14); }
-  :global(.dark) .conclusion { border-bottom-color: rgb(var(--service-action-rgb) / .5); box-shadow: none; }
-  .conclusion .conclusionEyebrow { color: var(--service-accent-ink); }
-  .reasonNode { background: var(--service-panel); }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  .conclusion { margin-inline: -24px; padding-inline: 24px; }
-}

@@ -354,11 +354,14 @@
       "above": "{models} 모형이 현재가보다 <b>{range}</b> 높게 봅니다.",
       "below": "{models} 모형은 현재가보다 <b>{range}</b> 낮게 봅니다.",
       "verdict": "저평가 기준 {total}개 중 <b>{met}개</b>를 충족합니다.",
-      "fairCaption": "적정가 (모형 가운데값)",
       "priceLabel": "현재가 {price}",
-      "gapUp": "적정가까지 {percent} 남음",
-      "gapDown": "적정가보다 {percent} 비쌈",
-      "rangeLabel": "적정가 범위 {low} ~ {high}",
+      "basis": "모형 {count}개의 가운데값을 현재가와 비교했습니다",
+      "toFair": "적정가까지",
+      "overFair": "적정가보다 비쌈",
+      "fairLabel": "적정가 {price}",
+      "verdictTile": "저평가 기준",
+      "met": "충족",
+      "rangeTile": "모형 범위",
       "chartLabel": "현재가 {price}, 적정가 {median}, 적정가 범위 {low} ~ {high}"
     },
     "assumptions": {

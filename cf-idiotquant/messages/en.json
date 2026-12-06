@@ -354,11 +354,14 @@
       "above": "{models} value it <b>{range}</b> above the current price.",
       "below": "{models} value it <b>{range}</b> below the current price.",
       "verdict": "It meets <b>{met}</b> of {total} value criteria.",
-      "fairCaption": "Fair value (model median)",
       "priceLabel": "Now {price}",
-      "gapUp": "{percent} below fair value",
-      "gapDown": "{percent} above fair value",
-      "rangeLabel": "Fair value range {low} to {high}",
+      "basis": "Median of {count} models compared with the price",
+      "toFair": "Upside to fair value",
+      "overFair": "Above fair value",
+      "fairLabel": "Fair value {price}",
+      "verdictTile": "Value criteria",
+      "met": "met",
+      "rangeTile": "Model range",
       "chartLabel": "Current price {price}, fair value {median}, fair value range {low} to {high}"
     },
     "assumptions": {
