@@ -182,19 +182,9 @@
 :global([data-page-tabs]) .page .tabActive { color: var(--analysis-lilac-ink); }
 :global([data-page-tabs]) .page .tabActive::after { left: 0; right: 0; }
 
-/* 헤더 포털에서도 네 분석 탭을 같은 폭으로 표시한다. */
-.analysisTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; min-height: 44px; }
-.analysisTab { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 0 4px; border-bottom: 2px solid transparent; font-size: 0.875rem; font-weight: 600; color: var(--service-muted); text-align: center; }
-.analysisTab:hover { background: var(--service-soft); }
-.analysisTab[data-state="active"] {
-  background: var(--service-accent);
-  border-bottom-color: var(--service-accent-ink);
-  color: var(--service-accent-ink);
-}
-.analysisTab:active { background: var(--service-accent); }
-.analysisTab:focus-visible, .tabPanel:focus-visible, .columnScroll:focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: -2px; }
-/* 탭으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 탭만 남는다. 그 높이 아래에 본문 처음이 오게 한다. */
-.detailContent, .verdict { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
+.columnScroll:focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: -2px; }
+/* 장으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 목차만 남는다. 그 높이 아래에 장 제목이 오게 한다. */
+.chapter { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
 .desktopResults { display: flex; flex-direction: column; gap: 8px; height: max(32rem, calc(100dvh - var(--navigation-h, 48px) - 40px)); }
 .desktopResults .verdict { margin: 0; }
 .desktopResults .detailContent { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
@@ -209,8 +199,6 @@
   .riskYear { grid-template-columns: auto minmax(0, 1fr); }
   .riskYear > :last-child { order: 2; grid-column: 1 / -1; }
 }
-.tabPanel { min-width: 0; }
-.tabPanel[data-state="inactive"] { display: none; }
 
 /* 저평가 기준 값을 누르면 그 값을 만든 입력값과 계산식을 보여준다. 팝오버는 페이지 밖에 그려지므로 공통 색 변수를 쓴다. */
 .evidenceTrigger {
@@ -376,4 +364,37 @@
 .riskNote { margin-top: 10px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); }
 @media (min-width: 768px) {
   .riskCard { padding: 16px 20px 18px; }
+}
+/* 작은 화면의 근거 장. 결론의 이유에서 나온 선이 왼쪽 여백을 따라 내려와 장 번호 점에 닿는다.
+   평소에는 회색 선, 고른 이유의 선과 도착한 장의 점만 금색이다. */
+.chapters { position: relative; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wires path { fill: none; stroke: var(--service-muted); stroke-width: 2; opacity: .6; transition: stroke .2s, opacity .2s; }
+.wires path[data-active] { stroke: var(--service-action); stroke-width: 3; opacity: 1; }
+.chapter { position: relative; }
+.chapterTitle { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
+.chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; transition: background .2s, border-color .2s; }
+.chapterNode[data-active], .reasonNode[data-active] { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
+.conclusionReasons li[data-linked] { display: block; }
+.conclusionReasons li[data-linked]::before { content: none; }
+.reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: left; }
+.reasonLink:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 6px; }
+.chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 12px; overflow-x: auto; scrollbar-width: none; }
+.chapterPill { display: grid; place-items: center; flex: none; min-height: 44px; padding-inline: 1px; }
+.chapterPill > span { padding: 4px 10px; border: 1.5px solid var(--service-line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--service-muted); white-space: nowrap; }
+.chapterPill[aria-current] > span { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
+.chapterPill:focus-visible { outline: none; }
+.chapterPill:focus-visible > span { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
+.chapterMini { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-right: 4px; font-size: 0.8125rem; font-weight: 800; color: var(--service-accent-ink); opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
+.chapterMini[data-shown] { opacity: 1; }
+.chapterMini b { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 6px; font-weight: 900; }
+/* 결론은 장 번호가 없는 표지다. 카드 대신 화면 폭 전체의 옅은 금색 띠로 근거 장과 구분한다. */
+@media (max-width: 1023px) {
+  .conclusion { margin-inline: -16px; padding-inline: 16px; border: 0; border-bottom: 2px solid rgb(var(--service-action-rgb) / .5); border-radius: 0; background: rgb(var(--service-action-rgb) / .14); }
+  :global(.dark) .conclusion { border-bottom-color: rgb(var(--service-action-rgb) / .5); box-shadow: none; }
+  .conclusion .conclusionEyebrow { color: var(--service-accent-ink); }
+  .reasonNode { background: var(--service-panel); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .conclusion { margin-inline: -24px; padding-inline: 24px; }
 }
