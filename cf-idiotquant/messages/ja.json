@@ -276,7 +276,8 @@
     "noData": "データなし",
     "met": "達成",
     "unmet": "未達成",
-    "metCount": "{met}/{total}項目を達成",
+    "metHeadline": "{total}項目中<mark>{met}項目を達成</mark>",
+    "gaugeHint": "金色が基準を満たす範囲、ひし形がこの銘柄です",
     "criteria": "基準 {value}",
     "detailLogin": "過去の開示資料や適正価値シナリオの詳細は、ログインすると確認できます。",
     "riskNotice": "財務データに基づく参考情報です。正式な上場廃止の決定は取引所の公表資料で確認してください。",
@@ -568,6 +569,7 @@
   "valuation": {
     "noData": "適正株価の推定に必要な財務データがありません。",
     "title": "モデル別の適正株価",
+    "aboveHeadline": "{total}モデル中<mark>{above}モデル</mark>が{reference}より高く評価",
     "sameAxis": "共通の株価目盛り・乖離率の基準は{reference}",
     "currentPrice": "現在値",
     "calculationPrice": "計算基準株価",

@@ -78,24 +78,31 @@ const ValuationSection = dynamic(
   { loading: () => <ValuationSkeleton /> }
 );
 
+// loading 이 없으면 next/dynamic 이 Suspense 경계를 만들지 않아, 처음 불러오는 동안 화면 전체가
+// 페이지의 "여는 중" 문구로 바뀌고 스크롤이 맨 위로 튄다. 그래서 아래 모두에 loading 을 준다.
 const DelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk }))
+  () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk })),
+  { loading: () => null }
 );
 
 const UsDelistingRisk = dynamic(
-  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk }))
+  () => import('@/app/(analyze)/analyze/components/UsDelistingRisk').then(mod => ({ default: mod.UsDelistingRisk })),
+  { loading: () => null }
 );
 
 const FinancialTables = dynamic(
-  () => import('@/app/(search)/search/components/FinancialTables')
+  () => import('@/app/(search)/search/components/FinancialTables'),
+  { loading: () => null }
 );
 
 const FinnhubTable = dynamic(
-  () => import('@/app/(search)/search/components/FinnhubTable')
+  () => import('@/app/(search)/search/components/FinnhubTable'),
+  { loading: () => null }
 );
 
 const FinancialBars = dynamic(
-  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars }))
+  () => import('@/app/(search)/search/components/FinancialBars').then(mod => ({ default: mod.FinancialBars })),
+  { loading: () => null }
 );
 
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -237,36 +244,43 @@ const VERDICT_CHECKS: {
   criterion: "minimumNcav" | "pbrRange" | "perRange" | "minimumRoe";
   test: (m: VerdictMetrics) => boolean;
   value: (m: VerdictMetrics) => string;
+  /** 막대 눈금. 0~max 위에 기준을 만족하는 구간(zone)과 기준값(mark)을 그린다. */
+  gauge: { amount: (m: VerdictMetrics) => number | null; max: number; zone: [number, number]; mark: number };
 }[] = [
   {
     label: 'ncav',
     criterion: 'minimumNcav',
     test: m => m.ncavMultiple !== null && m.ncavMultiple >= 1,
     value: m => m.ncavMultiple !== null ? `${m.ncavMultiple.toFixed(2)}x` : '—',
+    gauge: { amount: m => m.ncavMultiple, max: 2, zone: [1, 2], mark: 1 },
   },
   {
     label: 'pbr',
     criterion: 'pbrRange',
     test: m => m.pbr > 0 && m.pbr < 1,
     value: m => m.pbr > 0 ? `${m.pbr.toFixed(2)}x` : '—',
+    gauge: { amount: m => m.pbr, max: 2, zone: [0, 1], mark: 1 },
   },
   {
     label: 'per',
     criterion: 'perRange',
     test: m => m.per > 0 && m.per < 10,
     value: m => m.per > 0 ? `${m.per.toFixed(1)}x` : '—',
+    gauge: { amount: m => m.per, max: 20, zone: [0, 10], mark: 10 },
   },
   {
     label: 'roe',
     criterion: 'minimumRoe',
     test: m => m.roe !== null && m.roe >= 10,
     value: m => m.roe !== null ? `${m.roe.toFixed(1)}%` : '—',
+    gauge: { amount: m => m.roe, max: 20, zone: [10, 20], mark: 10 },
   },
 ];
 
 function buildVerdict(metrics: VerdictMetrics) {
-  const checks = VERDICT_CHECKS.map(check => ({
+  const checks = VERDICT_CHECKS.map(({ gauge: { amount, ...gauge }, ...check }) => ({
     label: check.label, criterion: check.criterion, value: check.value(metrics), ok: check.test(metrics),
+    gauge: { ...gauge, at: (amount(metrics) ?? 0) / gauge.max },
   }));
   const metCount = checks.filter(check => check.ok).length;
   return { metCount, checks };
@@ -361,11 +375,13 @@ function AnalyzeContent() {
     setDetailTab(tab);
     if (tab === 'metrics') setVerdictExpanded(null);
     setVisitedTabs(current => current.includes(tab) ? current : [...current, tab]);
-    requestAnimationFrame(() => {
-      const target = tab === 'metrics' ? verdictStart.current ?? detailStart.current : detailStart.current;
-      target?.scrollIntoView({ block: 'start' });
-    });
   };
+  // 탭 전환은 누르는 순간(mousedown) 일어나고 click 은 그 화면이 그려진 뒤에 온다.
+  // 이미 고른 탭을 다시 눌러도 click 은 오므로, 본문 처음으로 돌아가는 일도 여기서 한다.
+  const scrollToDetail = (tab: DetailTab) => requestAnimationFrame(() => {
+    const target = tab === 'metrics' ? verdictStart.current ?? detailStart.current : detailStart.current;
+    target?.scrollIntoView({ block: 'start' });
+  });
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
   const handleSearch = useCallback((stockName: string) => {
@@ -646,7 +662,7 @@ function AnalyzeContent() {
           {gradeLabel && <GradeHelp key={tickerLabel} grade={gradeLabel} upside={stockData?.ncavRatio ?? 0} />}
         </div> : undefined}
         tabs={isPriceLoaded && !isDesktop ? <Tabs.List aria-label={t("title")} className={styles.analysisTabs}>
-          {DETAIL_TAB_KEYS.map(tab => <Tabs.Trigger key={tab} value={tab} className={cn("service-button-quiet", styles.analysisTab)}>{t(tab)}</Tabs.Trigger>)}
+          {DETAIL_TAB_KEYS.map(tab => <Tabs.Trigger key={tab} value={tab} onClick={() => scrollToDetail(tab)} className={cn("service-button-quiet", styles.analysisTab)}>{t(tab)}</Tabs.Trigger>)}
         </Tabs.List> : undefined}
         mobileCompact
         mobileTitleOnScroll={isPriceLoaded}
@@ -690,10 +706,10 @@ function AnalyzeContent() {
                   total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'} />
               )}
               {conclusion && stockData && isLoggedIn && (
-                <AssumptionSliders key={tickerFromUrl ?? ''} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
+                <AssumptionSliders key={`assumptions-${tickerFromUrl}`} data={data} isUs={krOrUs === 'US'} price={stockData.curPrice} />
               )}
               {conclusion && historyStock && (
-                <PriceFairTrend key={tickerFromUrl ?? ''} {...historyStock} price={conclusion.price} fair={conclusion.median} />
+                <PriceFairTrend key={`trend-${tickerFromUrl}`} {...historyStock} price={conclusion.price} fair={conclusion.median} />
               )}
 
               {verdict && (
@@ -702,38 +718,50 @@ function AnalyzeContent() {
                     type="button"
                     onClick={() => setVerdictExpanded(!verdictOpen)}
                     aria-expanded={verdictOpen}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-semibold"
+                    className={styles.verdictHead}
                   >
-                    <span className="flex flex-wrap items-center gap-x-2">
-                      <span>{t("undervaluation")}</span>
-                      <span className={styles.verdictCount}>{t("metCount", { met: verdict.metCount, total: verdict.checks.length })}</span>
+                    <span>
+                      <span className={styles.conclusionEyebrow}>{t("undervaluation")}</span>
+                      <span className={styles.verdictHeadline}>
+                        {t.rich("metHeadline", { met: verdict.metCount, total: verdict.checks.length, mark: chunks => <mark>{chunks}</mark> })}
+                      </span>
                     </span>
-                    <ChevronDown size={15} aria-hidden="true" className={cn("shrink-0 transition-transform", verdictOpen && "rotate-180")} />
+                    <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", verdictOpen && "rotate-180")} />
                   </button>
-                  {verdictOpen && (
+                  {verdictOpen && <>
+                    <p className={styles.verdictHint}>{t("gaugeHint")}</p>
                     <ul className={styles.verdictChecks}>
-                      {verdict.checks.map(check => (
-                        <li key={check.label} className={styles.verdictCheck}>
-                          <span className="font-semibold">{check.label === "ncav" ? t("ncavMultiple") : VERDICT_LABELS[check.label]}</span>
-                          {check.value === '—' ? (
-                            <span className={styles.verdictStatus}>{t("noData")}</span>
-                          ) : (
-                            <div className={styles.verdictReading}>
-                              {(() => {
-                                const value = check.value.endsWith("x") ? t("multiple", { value: check.value.slice(0, -1) }) : check.value;
-                                const rows = evidence?.[check.label];
-                                return rows ? <VerdictEvidence check={check.label === "ncav" ? t("ncavMultiple") : VERDICT_LABELS[check.label]} value={value} rows={rows} />
-                                  : <span className={styles.verdictValue}>{value}</span>;
-                              })()}
-                              <span className={styles.verdictStatus} data-met={check.ok}>{check.ok ? t("met") : t("unmet")}</span>
-                            </div>
-                          )}
-                          <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })}</span>
-                          <span className={styles.verdictCriterion}>{tMetrics(VERDICT_BASES[check.label])}</span>
-                        </li>
-                      ))}
+                      {verdict.checks.map(check => {
+                        const name = check.label === "ncav" ? t("ncavMultiple") : VERDICT_LABELS[check.label];
+                        const value = check.value.endsWith("x") ? t("multiple", { value: check.value.slice(0, -1) }) : check.value;
+                        const rows = evidence?.[check.label];
+                        const { zone, max, mark, at } = check.gauge;
+                        const place = (amount: number) => `${Math.min(Math.max(amount, 0.02), 0.98) * 100}%`;
+                        return (
+                          <li key={check.label} className={styles.verdictCheck}>
+                            <span className={styles.verdictName}>{name}</span>
+                            {check.value === '—' ? (
+                              <span className={styles.verdictStatus}>{t("noData")}</span>
+                            ) : (
+                              <span className={styles.verdictReading} data-met={check.ok}>
+                                {rows ? <VerdictEvidence check={name} value={value} rows={rows} /> : <span className={styles.verdictValue}>{value}</span>}
+                                <span className={styles.verdictStamp} aria-hidden="true">{check.ok ? '✓' : '✕'}</span>
+                              </span>
+                            )}
+                            <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })} · {tMetrics(VERDICT_BASES[check.label])}</span>
+                            {check.value !== '—' && <span className={styles.verdictStatus} data-met={check.ok}>{check.ok ? t("met") : t("unmet")}</span>}
+                            {check.value !== '—' && (
+                              <span className={styles.verdictGauge} aria-hidden="true">
+                                <i className={styles.verdictZone} style={{ left: `${zone[0] / max * 100}%`, right: `${100 - zone[1] / max * 100}%` }} />
+                                <i className={styles.verdictPin} style={{ left: place(at) }} />
+                                <b style={{ left: `${mark / max * 100}%` }}>{check.label === 'roe' ? `${mark}%` : t("multiple", { value: mark })}</b>
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
-                  )}
+                  </>}
                 </div>
               )}
 
