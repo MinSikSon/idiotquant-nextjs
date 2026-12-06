@@ -14,7 +14,10 @@ export const runtime = "edge";
 export default async function BillingPage({ searchParams }: {
     searchParams: Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[]; plan?: string | string[] }>;
 }) {
-    if (EARLY_ACCESS) return <EarlyAccessNotice researchDestination={parseResearchDestination((await searchParams).research)} />;
+    // 얼리액세스 중에도 관리자는 실제 역할로 판단해 결제 흐름을 시험할 수 있다.
+    if (EARLY_ACCESS && ((await auth())?.user as { role?: string } | undefined)?.role !== "admin") {
+        return <EarlyAccessNotice researchDestination={parseResearchDestination((await searchParams).research)} />;
+    }
     const payappEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true";
     const paddleEnabled = process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true";
     const memberSandbox = isMemberSandboxCheckout();
