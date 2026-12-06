@@ -558,6 +558,7 @@ export function NavbarWithSimpleLinks() {
               onClick={() => {
                 menuPagePosition.current = { x: window.scrollX, y: window.scrollY, url: window.location.href };
                 mobileMenu.current?.showModal();
+                mobileMenu.current?.focus();
                 setMenuPath(menuKey);
               }}
               className={cn("navigation-action service-button md:!hidden", CONTROL_FOCUS_CLS)}>
@@ -601,15 +602,15 @@ export function NavbarWithSimpleLinks() {
         <div ref={pageHeader?.setActionsTarget} data-navigation-actions className={cn("navigation-mobile-actions px-4 pb-1.5", !pageHeader?.active && "hidden")} />
       </header>}
 
-      {!inGame && <dialog ref={attachMobileMenu} id="mobile-service-menu" data-html2canvas-ignore aria-label={t("userMenu")}
+      {!inGame && <dialog ref={attachMobileMenu} id="mobile-service-menu" tabIndex={-1} data-html2canvas-ignore aria-label={t("userMenu")}
         onClose={() => setMenuPath(null)}
         onClick={event => {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();
         }}
-        className="navigation-mobile-menu">
+        className="navigation-mobile-menu outline-none">
         <div className="navigation-main sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--service-panel)] px-3">
           <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "inline-flex")}>{logoText}</Link>
-          <button autoFocus type="button" aria-label={t("closeMenu")} onClick={() => mobileMenu.current?.close()}
+          <button type="button" aria-label={t("closeMenu")} onClick={() => mobileMenu.current?.close()}
             className={cn("navigation-action service-button", CONTROL_FOCUS_CLS)}>
             <X size={22} aria-hidden="true" />
           </button>
