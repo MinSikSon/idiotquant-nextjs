@@ -58,7 +58,7 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links,
 
   return (
     <section data-cover className={styles.conclusion} aria-labelledby={`${id}-title`}>
-      <Image className={styles.conclusionCoyote} src="/images/onboarding/newsletter-history-coyote.webp" alt="" width={88} height={88} />
+      <Image className={styles.conclusionCoyote} src="/images/onboarding/analysis-coyote-hanging.webp" alt="" width={88} height={88} />
       <div className={styles.windowBar}>
         <span className={styles.windowDots} aria-hidden="true"><i /><i /><i /></span>
         <p className={styles.conclusionEyebrow}>{t('eyebrow')}</p>

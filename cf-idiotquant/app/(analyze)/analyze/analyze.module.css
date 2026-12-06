@@ -242,7 +242,8 @@
   color: var(--service-ink);
 }
 :global(.dark) .conclusion { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
-.conclusionCoyote { position: absolute; top: -58px; right: 18px; width: 72px; height: 72px; pointer-events: none; }
+/* 앞발 손가락 아래쪽(이미지 높이의 94%)이 카드 윗 테두리에 걸쳐 매달린 모습이 되게 한다. 그림에서 원래 있던 가로선은 지웠다. */
+.conclusionCoyote { position: absolute; top: -70px; right: 18px; width: 72px; height: 72px; pointer-events: none; }
 .conclusionEyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: .14em; color: var(--service-muted); }
 .windowBar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--service-ink); border-radius: 16px 16px 0 0; background: var(--service-soft); }
 :global(.dark) .windowBar { border-bottom-color: var(--service-card-border); }
