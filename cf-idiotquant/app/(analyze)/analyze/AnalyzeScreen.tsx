@@ -708,6 +708,12 @@ function AnalyzeContent() {
         compactMeta={isPriceLoaded ? <>
           <span data-analyze-ticker>{tickerLabel}</span>
           <span className="shrink-0 font-semibold tabular-nums text-neutral-900 dark:text-white">{headerPrice}</span>
+          {conclusion && !isDesktop && (
+            <span className={styles.chapterMini} data-shown={!coverVisible || undefined} aria-hidden={coverVisible}>
+              {gradeLabel && <b>{gradeLabel}</b>}
+              {`${conclusion.upside >= 0 ? '+' : '−'}${Math.abs(Math.round(conclusion.upside))}%`}
+            </span>
+          )}
         </> : undefined}
         primaryActionInMenu={!isDesktop}
         primaryAction={isPriceLoaded ? <div className="flex flex-col gap-2 lg:mr-1 lg:flex-row lg:items-center">
@@ -733,12 +739,6 @@ function AnalyzeContent() {
           {gradeLabel && <GradeHelp key={tickerLabel} grade={gradeLabel} upside={stockData?.ncavRatio ?? 0} />}
         </div> : undefined}
         tabs={isPriceLoaded && !isDesktop ? <nav aria-label={t("chapters")} className={styles.chapterIndex}>
-          {conclusion && (
-            <span className={styles.chapterMini} data-shown={!coverVisible || undefined} aria-hidden={coverVisible}>
-              {gradeLabel && <b>{gradeLabel}</b>}
-              {`${conclusion.upside >= 0 ? '+' : '−'}${Math.abs(Math.round(conclusion.upside))}%`}
-            </span>
-          )}
           {DETAIL_TAB_KEYS.map((tab, index) => (
             <button key={tab} type="button" onClick={() => goToChapter(tab)} aria-current={currentChapter === tab || undefined}
               className={cn("service-button-quiet", styles.chapterPill)}>
@@ -780,13 +780,10 @@ function AnalyzeContent() {
                   {t("tickerFallback")}
                 </p>
               )}
-              {isLoaded && (
-                <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />
-              )}
-
               {conclusion && (
                 <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
                   total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
+                  source={isLoaded && <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />}
                   links={isDesktop ? undefined : {
                     chapter: target => DETAIL_TAB_KEYS.indexOf(target) + 1,
                     active: activeReason?.index ?? null,

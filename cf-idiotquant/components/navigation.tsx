@@ -543,7 +543,7 @@ export function NavbarWithSimpleLinks() {
             {inEtfFeed && <Link href="/etfs/draft" className={cn("service-button-quiet order-first inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-sm font-semibold text-brand-ink sm:px-2 md:min-h-7", CONTROL_FOCUS_CLS)}>
               <Plus size={16} aria-hidden="true" />{t("createEtf")}
             </Link>}
-            {inAnalysis && <StockSearchTrigger buttonLabel={t("analyzeStocks")} />}
+            {inAnalysis && <StockSearchTrigger showLock={false} />}
             {!mobile && <div className="hidden md:block">
               <NavigationPopover label={t("userMenu")} className="navigation-service-popover" trigger={
                 <button type="button" aria-label={t("userMenu")} className={cn("service-button navigation-action navigation-account", CONTROL_FOCUS_CLS)}>

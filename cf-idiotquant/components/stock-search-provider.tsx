@@ -106,21 +106,22 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-export function StockSearchTrigger({ inMenu = false, buttonLabel }: { inMenu?: boolean; buttonLabel?: string }) {
+// 분석 화면은 구독하지 않으면 들어올 수 없으니 showLock={false} 로 늘 돋보기만 보인다.
+export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu?: boolean; showLock?: boolean }) {
   const locale = useLocale();
   const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
-  const text = buttonLabel ?? label;
+  const text = label;
   const className = inMenu
     ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
-    : `service-button navigation-action navigation-stock-search relative${buttonLabel ? " !w-auto px-2" : ""}`;
+    : "service-button navigation-action navigation-stock-search relative";
   const content = <>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
     {inMenu
       ? <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">{locked ? <LockKeyhole size={17} strokeWidth={1.8} aria-hidden="true" /> : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</span>
-      : locked ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
-    {(inMenu || buttonLabel) && <span>{text}</span>}
+      : locked && showLock ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
+    {inMenu && <span>{text}</span>}
   </>;
   if (!locked && !hasPageSearch) return <Link data-page-search-trigger aria-label={text} href="/analyze?search=1" className={className}>
     {content}

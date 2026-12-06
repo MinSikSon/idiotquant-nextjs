@@ -79,7 +79,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       header,
       sidebar: tree.find(node => node.props?.className?.includes('desktop-game-sidebar')),
       desktopMenu: tree.find(node => node.props?.trigger?.props?.className?.includes('navigation-account')),
-      analysisButton: nodes(header).find(node => node.props?.buttonLabel === '종목 분석'),
+      analysisButton: nodes(header).find(node => node.props?.showLock === false),
       headerNav: nodes(header).filter(node => node.type === 'nav'),
       bottomNav: tree.find(node => 'data-bottom-navigation' in (node.props ?? {})),
       mobileMenu: tree.find(node => node.type === 'dialog' && node.props.id === 'mobile-service-menu'),
