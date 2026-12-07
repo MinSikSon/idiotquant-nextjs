@@ -12,8 +12,6 @@ import { valuationModels } from "@/lib/utils/valuationModels";
 import { valuationSummary, valuationComparisonAxis } from "@/lib/utils/valuationSummary";
 
 
-type FilterTabType = "ALL" | "ASSET" | "EARNING";
-
 // =========================================================================
 // 모델 설정
 // =========================================================================
@@ -100,9 +98,7 @@ interface ValuationSectionProps {
 export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSectionProps) => {
   const t = useTranslations("valuation");
   const locale = useLocale();
-  const [activeTab, setActiveTab] = useState<FilterTabType>("ALL");
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
-  const [hoveredModel, setHoveredModel] = useState<string | null>(null);
   const currency = isUs ? "$" : "₩";
 
   // 실제 시세. analyze 페이지가 이미 같은 필드를 직접 쓰고 있고, 같은 data prop 으로 들어온다.
@@ -153,24 +149,16 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
   const axisReference = t(axis.usedMarketPrice ? "currentLegend" : "baseLegend", { price: axisPrice });
   const curLabelPos = axis ? axis.pos(axis.curPrice) : 0;
 
-  const filteredModels = useMemo(() => {
-    if (activeTab === "ALL") return models;
-    return models.filter(m => modelConfig(m.type).category === activeTab);
-  }, [models, activeTab]);
-
   if (models.length === 0) {
     return <p className="py-4 text-sm text-neutral-600 dark:text-neutral-300">{t("noData")}</p>;
   }
 
   return (
-    <div className="w-full flex flex-col gap-3">
-
-      {/* ────── 모델별 적정주가 (모델별 트랙) ────── */}
-      {axis && (
-        <section className={styles.card}>
+    <section className={styles.card}>
           <p className={styles.eyebrow}>{t("title")}</p>
           <h3 className={styles.headline}>
-            {t.rich("aboveHeadline", { ...axis.count, reference: t(axis.usedMarketPrice ? "currentPrice" : "calculationPrice"), mark: chunks => <mark>{chunks}</mark> })}
+            <b>{axis.count.above} / {axis.count.total}</b>
+            {t("aboveCaption", { reference: t(axis.usedMarketPrice ? "currentPrice" : "calculationPrice") })}
           </h3>
           <p className={styles.sub}>
             {t("sameAxis", { reference: t(axis.usedMarketPrice ? "currentPrice" : "calculationPrice") })}
@@ -203,30 +191,25 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
               const priceLabel = formatValuationPrice(r.targetPrice, currency, locale) ?? t("unavailable");
               const modelName = r.config.name || t("other");
               const modelType = r.type as ModelType;
-              const isExplained = (hoveredModel ?? selectedModel) === r.type;
+              const isExplained = selectedModel === r.type;
+              const result = models.find(model => model.type === r.type)?.result;
               return (
                 <div
                   key={r.type}
-                  onPointerEnter={event => { if (event.pointerType === "mouse") setHoveredModel(r.type); }}
-                  onPointerLeave={event => { if (event.pointerType === "mouse") setHoveredModel(null); }}
                   className={cn(styles.modelRow, "grid grid-cols-[subgrid] items-center")}
                   style={{ gridRow: index + 1 }}
                 >
                   <div className={cn(styles.modelLabel, "min-w-0")}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setHoveredModel(null);
-                        setSelectedModel(current => current === r.type ? null : r.type);
-                      }}
-                      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setHoveredModel(r.type); }}
-                      onBlur={() => setHoveredModel(null)}
+                      onClick={() => setSelectedModel(current => current === r.type ? null : r.type)}
                       aria-label={t("modelDescription", { model: modelName })}
                       aria-expanded={isExplained}
                       aria-controls={isExplained ? `model-explanation-${r.type}` : undefined}
-                      className="inline-flex min-h-11 w-full items-center gap-1 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-brand-ink"
+                      className="grid min-h-11 w-full content-center rounded-sm text-left focus-visible:outline-2 focus-visible:outline-brand-ink"
                     >
-                      <span>{modelName}</span><ChevronDown size={12} aria-hidden="true" className={cn("shrink-0 transition-transform", isExplained && "rotate-180")} />
+                      <span className="inline-flex items-center gap-1">{modelName}<ChevronDown size={12} aria-hidden="true" className={cn("shrink-0 transition-transform", isExplained && "rotate-180")} /></span>
+                      {r.config.name && <span className={styles.category}>{t(r.config.category === "ASSET" ? "asset" : "earnings")}</span>}
                     </button>
                   </div>
 
@@ -260,69 +243,49 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
                       id={`model-explanation-${r.type}`}
                       className={cn(styles.explanation, "col-span-full")}
                     >
-                      <p><strong>{t("how")}</strong> · {r.config.name ? t(`${modelType}Detail`) : t("otherDetail")}</p>
+                      <p className={styles.detail}>{r.config.name ? t(`${modelType}Detail`) : t("otherDetail")}</p>
+                      {result && <ModelCalculation modelType={r.type} result={result} currency={currency} showScenarios={isLoggedIn} />}
                       {r.config.name && (
-                        <p className="mt-1.5"><strong>{t("caution")}</strong> · {t(`${modelType}Caution`)}</p>
+                        <p className="mt-2"><strong>{t("caution")}</strong> · {t(`${modelType}Caution`)}</p>
                       )}
+                      {result?.footerNotice && <FooterNotice text={result.footerNotice} />}
                     </div>
                   )}
                 </div>
               );
             })}
           </div>
-        </section>
-      )}
-
-      <section className={styles.card}>
-      <div role="group" aria-label={t("modelFilters")} className={styles.modelFilters}>
-        {([
-          { id: "ALL", label: t("all") },
-          { id: "ASSET", label: t("asset") },
-          { id: "EARNING", label: t("earnings") },
-        ] as const).map(tab => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            aria-pressed={activeTab === tab.id}
-            className={styles.filter}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {filteredModels.length > 0 ? (
-        <div className={styles.modelCards}>
-          {filteredModels.map(model => (
-            <StrategyCard key={model.type} modelType={model.type} result={model.result} currency={currency} showScenarios={isLoggedIn} />
-          ))}
-        </div>
-      ) : (
-        <p className={styles.sub}>{t("noCategory")}</p>
-      )}
-      </section>
-    </div>
+    </section>
   );
 };
 
+function FooterNotice({ text }: { text: ValuationResult["footerNotice"] }) {
+  const t = useTranslations("valuation");
+  const label = useFinancialLabels();
+  return (
+    <details className={styles.footnote}>
+      <summary>{t("footnote")}<ChevronDown size={14} aria-hidden="true" /></summary>
+      <p>{label(text)}</p>
+    </details>
+  );
+}
+
 // =========================================================================
-// StrategyCard
+// ModelCalculation — 모형 행을 펼치면 그 밑에 계산식·입력값·시나리오를 보여준다.
 // =========================================================================
-interface StrategyCardProps {
+interface ModelCalculationProps {
   modelType: string;
   result: ValuationResult;
   currency: string;
   showScenarios: boolean;
 }
 
-function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCardProps) {
+function ModelCalculation({ modelType, result, currency, showScenarios }: ModelCalculationProps) {
   const t = useTranslations("valuation");
   const locale = useLocale();
   const label = useFinancialLabels();
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const config = modelConfig(modelType);
-  const heading = t("calculation", { model: config.name || t("other") });
 
   const extendedMetrics = useMemo(() => {
     if (config.extendMetrics) {
@@ -342,29 +305,8 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
   );
 
   return (
-    <div className={styles.calc}>
-
-      <button
-        type="button"
-        onClick={() => setIsExpanded(open => !open)}
-        aria-expanded={isExpanded}
-        aria-label={heading}
-        className={styles.calcHead}
-      >
-        <span>{heading}</span>
-        <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", isExpanded && "rotate-180")} />
-      </button>
-
-      {/* 카드 바디 */}
-      {isExpanded && (
-        <>
-          {/* 모델 설명 */}
-          <div>
-            <p className={styles.sub}>
-              {config.name ? t(`${modelType as ModelType}Detail`) : t("otherDetail")}
-            </p>
-            <p className={styles.formula}>{t("formula", { formula: label(result.formula) })}</p>
-          </div>
+    <>
+          <p className={styles.formula}>{t("formula", { formula: label(result.formula) })}</p>
 
           {/* 핵심 지표 그리드 */}
           {extendedMetrics.length > 0 && (
@@ -415,7 +357,7 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
                       </td>
                       <td>
                         {locked ? <LockedAnalysisValue /> : !Number.isFinite(row.returnPct) ? "—" : <span className={styles.returnPct} data-up={isPositive}>
-                          {isPositive ? "+" : "−"}{Math.abs(row.returnPct).toFixed(2)}%
+                          {isPositive ? "+" : "−"}{Math.abs(row.returnPct).toFixed(0)}%
                         </span>}
                       </td>
                       <td>
@@ -427,11 +369,6 @@ function StrategyCard({ modelType, result, currency, showScenarios }: StrategyCa
               </tbody>
             </table>
           </div>
-
-          {/* 푸터 노트 */}
-          <p className={styles.sub}>{label(result.footerNotice)}</p>
-        </>
-      )}
-    </div>
+    </>
   );
 }
