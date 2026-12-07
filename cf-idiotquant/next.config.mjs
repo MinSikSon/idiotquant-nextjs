@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     // Keep the 404 fallback static when the main layout reads a locale cookie.
-    experimental: { globalNotFound: true },
+    // 한 번 연 페이지는 60초 동안 서버에 다시 묻지 않고 바로 보여준다. 길게 잡으면
+    // 서버에서 그린 화면(홈·관리자 등)의 오래된 내용이 그만큼 오래 보인다.
+    experimental: { globalNotFound: true, staleTimes: { dynamic: 60 } },
     images: {
         remotePatterns: [
             {

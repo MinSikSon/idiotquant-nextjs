@@ -71,7 +71,7 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
     const granted = pass?.access === "granted";
     if (!signal.aborted) setAccess({ userId, granted, expiresAt: granted && typeof pass.expiresAt === "string" ? pass.expiresAt : null });
   }, [userId]);
-  usePolling(userId ? checkAccess : null, null, "focus", true, pathname);
+  usePolling(userId ? checkAccess : null, null, "focus");
   const [openFor, setOpenFor] = useState<{ pathname: string; userId: string | undefined }>();
   const open = !locked && openFor?.pathname === pathname && openFor.userId === userId;
   if (openFor && !open) setOpenFor(undefined);
