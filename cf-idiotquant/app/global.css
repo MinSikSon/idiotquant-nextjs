@@ -481,6 +481,8 @@ body :is(.font-mono, .font-serif) {
 /* 각 화면의 고정 헤더는 공통 네비게이션 바로 아래에 놓인다. */
 @media (max-width: 767px) {
   [data-page-header][data-mobile-integrated] [data-header-main] { display: none; }
+  /* 스크롤해도 그 자리에 올라올 종목명이 없으면 서비스 이름을 남긴다. */
+  .navigation-main:has([data-navigation-scroll-title]:empty) .navigation-brand { display: inline-flex; }
   [data-mobile-page-actions] > :is(button, a)[aria-label] > span { display: none; }
   [data-mobile-page-actions] > :is(button, a)[aria-label]::after { content: attr(aria-label); }
   /* 단축키로 연 네이티브 대화상자는 도구 메뉴가 닫혀 있어도 표시한다. */
