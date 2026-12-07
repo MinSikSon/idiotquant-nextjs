@@ -22,12 +22,14 @@ type BillingData = {
     payments: Payment[];
     payappPayments?: PayAppPayment[];
     returnStatus: "paid" | "pending" | "canceled" | null;
-    payapp?: { userid: string };
+    // 바꾸기 제안: 결제 후 7일 안의 이용권을 더 긴 이용권으로 바꾸면 워커가 refundAmount 를 자동 환불한다.
+    payapp?: { userid: string; upgrade?: { orderId: string; plan: PassPlan; refundAmount: number; until: string } | null };
     alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string; sessionId: string } | null;
 };
 
 const passDay = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
 const DAY = 24 * 60 * 60 * 1000;
+const won = (amount: number) => `${amount.toLocaleString("ko-KR")}원`;
 
 const payAppSdk = () => (window as Window & { PayApp?: PayAppSdk }).PayApp;
 
@@ -104,7 +106,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
         setRedirecting(true);
         setCheckoutError("");
 
-        const result = await apiRequest("/billing/checkout", { method: "POST", body: { provider: "payapp", plan } });
+        const result = await apiRequest("/billing/checkout", { method: "POST", body: { provider: "payapp", plan, upgradeOf: switching?.orderId } });
         const order = result.data;
         if (result.success && typeof order?.orderId === "string") {
             const returnUrl = new URL(order.returnurl, window.location.origin);
@@ -153,10 +155,15 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
     // 지금 이용 중인 이용권의 결제. 이어 산 페이앱 이용권은 기간이 지금을 포함하는 결제다.
     const currentId = !active ? undefined : pass.provider === "payapp"
-        ? billing?.payappPayments?.find(({ refund }) => "startsAt" in refund
-            && Date.parse(refund.startsAt) <= loadedAt && loadedAt < Date.parse(refund.endsAt))?.orderId
+        ? billing?.payappPayments?.find(({ startsAt, endsAt, refund }) => refund.status !== "refunded" && startsAt && endsAt
+            && Date.parse(startsAt) <= loadedAt && loadedAt < Date.parse(endsAt))?.orderId
         : pass.sessionId;
     const showCheckout = !active || extending;
+    // 고른 기간이 바꿀 수 있는 이용권보다 길면 연장 대신 바꾸기로 결제한다.
+    const upgrade = billing?.payapp?.upgrade;
+    const switching = upgrade && passPlans[plan].days > passPlans[upgrade.plan].days ? upgrade : null;
+    const switchedRefund = billing?.payappPayments?.find(payment => payment.orderId === switching?.orderId)?.refund;
+    const switchedUsedDays = switchedRefund && "usedDays" in switchedRefund ? switchedRefund.usedDays : 0;
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
         : pending ? "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다."
         : billing?.returnStatus === "canceled" ? "결제가 취소되었습니다."
@@ -254,7 +261,10 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                                 </button>}
                                 {showCheckout && <form id="pass-extend" onSubmit={openCheckout} className={active ? "mt-4" : undefined}>
                                     <fieldset disabled={redirecting || pending || loading} className="space-y-4">
-                                        {active && pass && <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm">
+                                        {switching ? <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm break-keep">
+                                            <span className="font-semibold">{passPlans[switching.plan].months}개월 이용권을 결제한 지 7일이 지나지 않았습니다.</span>{" "}
+                                            {`${passPlans[plan].months}개월 이용권(${won(passPlans[plan].amount)})을 결제하면 ${passPlans[switching.plan].months}개월 이용권은 자동으로 환불되고(${won(switching.refundAmount)}, ${switchedUsedDays ? `사용한 ${switchedUsedDays}일 제외` : "전액"}), ${passPlans[plan].months}개월 이용권은 결제한 때부터 ${passPlans[plan].days}일 이용합니다. (${passDay.format(new Date(Date.parse(switching.until) - 1))}까지 바꿀 수 있습니다.) 환불 금액은 카드사에 따라 영업일 5~10일 뒤 반영될 수 있습니다.`}
+                                        </p> : active && pass && <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm">
                                             <span className="font-semibold">이미 이용권이 있습니다.</span>{" "}
                                             {stacking
                                                 ? <>이번에 결제하면 {passDay.format(new Date(pass.expiresAt))} 뒤로 {passPlans[plan].days}일이 늘어나 <span className="font-semibold">{passDay.format(new Date(Date.parse(pass.expiresAt) + passPlans[plan].days * DAY))}</span>까지 이용합니다.</>
@@ -263,7 +273,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                                         <PassPlanPicker plan={plan} onChange={setPlan} />
                                         <PassPlanPrice plan={plan} />
                                         <button type="submit" disabled={!sdkReady} className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">
-                                            {redirecting ? "페이앱 결제창 여는 중" : `${passPlans[plan].months}개월 ${stacking ? "연장 결제" : "이용권 구매"}`}
+                                            {redirecting ? "페이앱 결제창 여는 중" : switching ? `${passPlans[plan].months}개월로 바꾸기 결제` : `${passPlans[plan].months}개월 ${stacking ? "연장 결제" : "이용권 구매"}`}
                                         </button>
                                     </fieldset>
                                 </form>}
