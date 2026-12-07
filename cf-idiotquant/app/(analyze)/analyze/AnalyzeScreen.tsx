@@ -610,7 +610,7 @@ function AnalyzeContent() {
         <span>
           <span className={styles.conclusionEyebrow}>{t("undervaluation")}</span>
           <span className={styles.verdictHeadline}>
-            {t.rich("metHeadline", { met: verdict.metCount, total: verdict.checks.length, mark: chunks => <mark>{chunks}</mark> })}
+            <b>{verdict.metCount} / {verdict.checks.length}</b>{t("metCaption")}
           </span>
         </span>
         <ChevronDown size={18} aria-hidden="true" className={cn("shrink-0 transition-transform", verdictExpanded && "rotate-180")} />
@@ -625,7 +625,7 @@ function AnalyzeContent() {
             const { zone, max, mark, at } = check.gauge;
             const place = (amount: number) => `${Math.min(Math.max(amount, 0.02), 0.98) * 100}%`;
             return (
-              <li key={check.label} className={styles.verdictCheck}>
+              <li key={check.label} className={styles.verdictCheck} data-met={check.value === '—' ? undefined : check.ok}>
                 <span className={styles.verdictName}>{name}</span>
                 {check.value === '—' ? (
                   <span className={styles.verdictStatus}>{t("noData")}</span>
@@ -633,10 +633,9 @@ function AnalyzeContent() {
                   <span className={styles.verdictReading} data-met={check.ok}>
                     {rows ? <VerdictEvidence check={name} value={value} rows={rows} /> : <span className={styles.verdictValue}>{value}</span>}
                     <span className={styles.verdictStamp} aria-hidden="true">{check.ok ? '✓' : '✕'}</span>
+                    <span className="sr-only">{check.ok ? t("met") : t("unmet")}</span>
                   </span>
                 )}
-                <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })} · {tMetrics(VERDICT_BASES[check.label])}</span>
-                {check.value !== '—' && <span className={styles.verdictStatus} data-met={check.ok}>{check.ok ? t("met") : t("unmet")}</span>}
                 {check.value !== '—' && (
                   <span className={styles.verdictGauge} aria-hidden="true">
                     <i className={styles.verdictZone} style={{ left: `${zone[0] / max * 100}%`, right: `${100 - zone[1] / max * 100}%` }} />
@@ -644,6 +643,7 @@ function AnalyzeContent() {
                     <b style={{ left: `${mark / max * 100}%` }}>{check.label === 'roe' ? `${mark}%` : t("multiple", { value: mark })}</b>
                   </span>
                 )}
+                <span className={styles.verdictCriterion}>{t("criteria", { value: t(check.criterion) })} · {tMetrics(VERDICT_BASES[check.label])}</span>
               </li>
             );
           })}

@@ -94,13 +94,13 @@
 .page .content { padding-top: 24px; }
 .page .content:has(.desktopResults) { padding-top: 12px; }
 .detailContent { min-width: 0; }
-/* 저평가 기준. 기준마다 막대 하나에 만족 구간(금색)과 이 종목(마름모)을 그린다. */
+/* 저평가 기준. 머리에 충족 수를 크게 두고, 기준마다 값 → 막대 → 기준 문구 순서로 붙인다. 막대에는 만족 구간(금색)과 이 종목(마름모)을 그린다. */
 .verdict { container-type: inline-size; margin-bottom: 12px; padding: 4px 14px 6px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); }
 :global(.dark) .verdict { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .verdictHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding-block: 8px; text-align: left; }
 .verdictHead > span { display: grid; gap: 2px; }
-.verdictHeadline { font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; }
-.verdictHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
+.verdictHeadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 0.8125rem; color: var(--service-muted); }
+.verdictHeadline b { font-size: 2.25rem; font-weight: 850; line-height: 1.1; letter-spacing: -.03em; color: var(--service-ink); font-variant-numeric: tabular-nums; }
 .verdictHint { margin-top: -4px; font-size: 0.8125rem; line-height: 1.5; color: var(--service-muted); }
 .verdictChecks { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 6px; }
 .verdictCheck {
@@ -118,10 +118,10 @@
 .verdictReading { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .verdictReading .evidenceTrigger, .verdictValue { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .verdictStamp { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; font-size: 0.75rem; font-weight: 900; color: var(--service-muted); }
-.verdictReading[data-met="true"] .verdictStamp { color: var(--service-accent-ink); }
-.verdictCriterion { font-size: 0.8125rem; color: var(--service-muted); }
+.verdictReading[data-met="true"] .verdictStamp { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
+.verdictCheck[data-met="false"] .verdictName, .verdictCheck[data-met="false"] .evidenceTrigger, .verdictCheck[data-met="false"] .verdictValue { color: var(--service-muted); }
+.verdictCriterion { grid-column: 1 / -1; padding-bottom: 6px; font-size: 0.8125rem; color: var(--service-muted); }
 .verdictStatus { justify-self: end; font-size: 0.8125rem; font-weight: 800; color: var(--service-muted); }
-.verdictStatus[data-met="true"] { color: var(--service-accent-ink); }
 .verdictGauge { grid-column: 1 / -1; position: relative; height: 30px; margin-top: 4px; }
 .verdictGauge::before { content: ""; position: absolute; inset-inline: 0; top: 8px; height: 2px; border-radius: 1px; background: var(--service-line); }
 .verdictZone { position: absolute; top: 4px; height: 10px; border-radius: 5px; background: rgb(var(--service-action-rgb) / .3); }

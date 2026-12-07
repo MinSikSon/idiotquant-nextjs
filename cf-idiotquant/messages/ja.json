@@ -281,7 +281,7 @@
     "noData": "データなし",
     "met": "達成",
     "unmet": "未達成",
-    "metHeadline": "{total}項目中<mark>{met}項目を達成</mark>",
+    "metCaption": "項目を達成",
     "gaugeHint": "金色が基準を満たす範囲、ひし形がこの銘柄です",
     "criteria": "基準 {value}",
     "detailLogin": "過去の開示資料や適正価値シナリオの詳細は、ログインすると確認できます。",

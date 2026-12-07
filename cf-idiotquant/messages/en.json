@@ -281,7 +281,7 @@
     "noData": "No data",
     "met": "Met",
     "unmet": "Not met",
-    "metHeadline": "<mark>{met} of {total}</mark> met",
+    "metCaption": "criteria met",
     "gaugeHint": "Gold marks the passing range. The diamond is this stock.",
     "criteria": "Threshold {value}",
     "detailLogin": "Sign in to see past filings and detailed fair-value scenarios.",
