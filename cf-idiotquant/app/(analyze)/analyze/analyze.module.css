@@ -94,13 +94,13 @@
 .page .content { padding-top: 24px; }
 .page .content:has(.desktopResults) { padding-top: 12px; }
 .detailContent { min-width: 0; }
-/* 저평가 기준. 기준마다 막대 하나에 만족 구간(금색)과 이 종목(마름모)을 그린다. */
+/* 저평가 기준. 머리에 충족 수를 크게 두고, 기준마다 값 → 막대 → 기준 문구 순서로 붙인다. 막대에는 만족 구간(금색)과 이 종목(마름모)을 그린다. */
 .verdict { container-type: inline-size; margin-bottom: 12px; padding: 4px 14px 6px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); }
 :global(.dark) .verdict { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .verdictHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding-block: 8px; text-align: left; }
 .verdictHead > span { display: grid; gap: 2px; }
-.verdictHeadline { font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; }
-.verdictHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
+.verdictHeadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 0.8125rem; color: var(--service-muted); }
+.verdictHeadline b { font-size: 2.25rem; font-weight: 850; line-height: 1.1; letter-spacing: -.03em; color: var(--service-ink); font-variant-numeric: tabular-nums; }
 .verdictHint { margin-top: -4px; font-size: 0.8125rem; line-height: 1.5; color: var(--service-muted); }
 .verdictChecks { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 6px; }
 .verdictCheck {
@@ -118,10 +118,10 @@
 .verdictReading { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .verdictReading .evidenceTrigger, .verdictValue { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .verdictStamp { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; font-size: 0.75rem; font-weight: 900; color: var(--service-muted); }
-.verdictReading[data-met="true"] .verdictStamp { color: var(--service-accent-ink); }
-.verdictCriterion { font-size: 0.8125rem; color: var(--service-muted); }
+.verdictReading[data-met="true"] .verdictStamp { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
+.verdictCheck[data-met="false"] .verdictName, .verdictCheck[data-met="false"] .evidenceTrigger, .verdictCheck[data-met="false"] .verdictValue { color: var(--service-muted); }
+.verdictCriterion { grid-column: 1 / -1; padding-bottom: 6px; font-size: 0.8125rem; color: var(--service-muted); }
 .verdictStatus { justify-self: end; font-size: 0.8125rem; font-weight: 800; color: var(--service-muted); }
-.verdictStatus[data-met="true"] { color: var(--service-accent-ink); }
 .verdictGauge { grid-column: 1 / -1; position: relative; height: 30px; margin-top: 4px; }
 .verdictGauge::before { content: ""; position: absolute; inset-inline: 0; top: 8px; height: 2px; border-radius: 1px; background: var(--service-line); }
 .verdictZone { position: absolute; top: 4px; height: 10px; border-radius: 5px; background: rgb(var(--service-action-rgb) / .3); }
@@ -186,13 +186,12 @@
 /* 장으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 목차만 남는다. 그 높이 아래에 장 제목이 오게 한다. */
 .chapter { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
 .desktopResults { display: flex; flex-direction: column; gap: 8px; height: max(32rem, calc(100dvh - var(--navigation-h, 48px) - 40px)); }
-.desktopResults .verdict { margin: 0; }
 .desktopResults .detailContent { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
-.analysisColumns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); min-height: 16rem; border: 1px solid var(--analysis-line); border-radius: var(--radius-panel); }
+.analysisColumns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 10px; min-height: 16rem; }
 .analysisSection { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
-.analysisSection + .analysisSection { border-inline-start: 1px solid var(--analysis-line); }
-.sectionTitle { display: grid; place-items: center; min-height: 44px; padding: 8px; border-bottom: 1px solid var(--analysis-line); background: var(--analysis-soft); font-size: 0.9375rem; font-weight: 600; text-align: center; }
-.columnScroll { min-width: 0; overflow: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 8px; container: analysis-column / inline-size; }
+.sectionTitle { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 4px 6px; font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
+.columnScroll { min-width: 0; overflow: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 0 0 8px; container: analysis-column / inline-size; }
+.columnScroll > :first-child { margin-top: 0; }
 @container analysis-column (max-width: 380px) {
   .riskCheck { grid-template-columns: minmax(0, 1fr) auto; }
   .riskCheck > :last-child { grid-column: 1 / -1; }
@@ -232,7 +231,7 @@
 .evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
 .evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
-/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄, 지표 타일 넷, 현재가·적정가 막대, 이유 목록 순서다. */
+/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄과 등급, 적정가까지 비율, 현재가·적정가 막대, 이유 목록 순서다. */
 .conclusion {
   position: relative;
   margin-top: 40px;
@@ -248,34 +247,35 @@
 .windowBar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--service-ink); border-radius: 16px 16px 0 0; background: var(--service-soft); }
 :global(.dark) .windowBar { border-bottom-color: var(--service-card-border); }
 .windowBar .conclusionEyebrow { color: var(--service-ink); }
-.conclusionBody { padding: 12px 14px; }
-.conclusionHeadline { font-size: 1.25rem; font-weight: 760; line-height: 1.32; letter-spacing: -.035em; word-break: keep-all; }
-.conclusionHeadline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
-.conclusionSub { margin-top: 4px; font-size: 0.75rem; color: var(--service-muted); }
-.conclusionTiles { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--service-line); font-variant-numeric: tabular-nums; }
-.conclusionTiles > div { min-width: 0; padding: 10px 14px; border-bottom: 1px solid var(--service-line); }
-.conclusionTiles > div:nth-child(odd) { border-right: 1px solid var(--service-line); }
-.conclusionTiles > div:last-child:nth-child(odd) { grid-column: span 2; border-right: 0; }
-.conclusionTiles dt { font-size: 0.6875rem; font-weight: 700; letter-spacing: .06em; color: var(--service-muted); }
-.conclusionTiles dd { display: flex; flex-direction: column; margin-top: 2px; }
-.conclusionTiles dd b { font-size: 1.5rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
-.conclusionTiles dd b[data-tone="accent"] { color: var(--service-accent-ink); }
-.conclusionTiles dd b[data-size="small"] { font-size: 0.9375rem; line-height: 2; white-space: nowrap; letter-spacing: -.03em; }
-/* 넓은 화면에서는 타일 넷을 한 줄에 둔다. */
-@media (min-width: 1024px) {
-  .conclusionTiles { grid-template-columns: repeat(4, 1fr); }
-  .conclusionTiles > div { border-right: 1px solid var(--service-line); }
-  .conclusionTiles > div:last-child, .conclusionTiles > div:last-child:nth-child(odd) { grid-column: auto; border-right: 0; }
-}
-.conclusionTiles dd span { font-size: 0.75rem; color: var(--service-muted); }
-.conclusionTiles dd .gradeBox { display: grid; place-items: center; width: 30px; height: 30px; margin-block: 2px; border: 2px solid var(--service-accent-ink); border-radius: 6px; color: var(--service-accent-ink); font-size: 1.125rem; }
+/* 결론 문장 옆에 등급, 그 아래 이 카드의 답인 적정가까지 비율을 가장 크게 둔다. 주황은 이 비율 하나에만 쓴다. */
+.conclusionBody { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px 6px; }
+.conclusionHeadline { font-size: 1.0625rem; font-weight: 720; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
+.conclusionGrade { display: flex; flex: none; flex-direction: column; align-items: center; font-size: 0.625rem; font-weight: 700; letter-spacing: .06em; color: var(--service-muted); }
+.conclusionGrade b { display: grid; place-items: center; width: 30px; height: 30px; margin-top: 2px; border: 2px solid var(--service-ink); border-radius: 6px; color: var(--service-ink); font-size: 1.0625rem; }
+.conclusionHero { padding: 0 14px; font-variant-numeric: tabular-nums; }
+.conclusionHero dt { font-size: 0.75rem; font-weight: 700; color: var(--service-muted); }
+.conclusionUpside { font-size: 3.25rem; font-weight: 850; line-height: 1.05; letter-spacing: -.04em; color: var(--service-accent-ink); }
+.conclusionPair { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 6px; font-size: 0.9375rem; font-weight: 600; }
+.conclusionPair span { color: var(--service-muted); }
+.conclusionSub { margin-top: 2px; font-size: 0.75rem; color: var(--service-muted); }
 .conclusionChart { display: block; width: 100%; max-width: 24rem; height: auto; margin: 12px auto 4px; padding-inline: 14px; overflow: visible; font-variant-numeric: tabular-nums; }
 .conclusionAxis { stroke: var(--service-line); stroke-width: 2; stroke-linecap: round; }
-.conclusionBand { fill: rgb(var(--service-action-rgb) / .3); }
-.conclusionRing { fill: var(--service-panel); stroke: var(--service-accent-ink); stroke-width: 3; }
+.conclusionBand { fill: rgb(var(--service-elevated-rgb)); }
+.conclusionRing { fill: var(--service-panel); stroke: var(--service-ink); stroke-width: 3; }
 .conclusionDiamond { fill: var(--service-ink); }
+.conclusionRange { fill: var(--service-muted); font-size: 11px; }
 .conclusionPrice { fill: var(--service-muted); font-size: 12px; font-weight: 600; }
-.conclusionFair { fill: var(--service-accent-ink); font-size: 12px; font-weight: 800; }
+.conclusionFair { fill: var(--service-ink); font-size: 12px; font-weight: 700; }
+/* 넓은 화면은 결론을 가로 한 줄로 접어 네 열이 첫 화면에 들어오게 한다. */
+@media (min-width: 1024px) {
+  .conclusion { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; grid-template-areas: "bar bar bar bar" "body hero chart reasons" "source source source source"; flex: none; }
+  .conclusion .windowBar { grid-area: bar; }
+  .conclusion .conclusionBody { grid-area: body; padding: 14px 16px; }
+  .conclusion .conclusionHero { grid-area: hero; padding: 14px 16px; border-left: 1px solid var(--service-line); }
+  .conclusion .conclusionChart { grid-area: chart; align-self: stretch; margin: 0; padding: 14px 16px; border-left: 1px solid var(--service-line); max-width: none; }
+  .conclusion .conclusionReasons { grid-area: reasons; border-top: 0; border-left: 1px solid var(--service-line); }
+  .conclusion .coverSource { grid-area: source; }
+}
 .conclusionReasons { counter-reset: reason; display: flex; flex-direction: column; border-top: 1px solid var(--service-line); }
 .conclusionReasons li:not([data-linked])::before { counter-increment: reason; content: counter(reason); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--service-ink); border-radius: 50%; font-size: 0.75rem; font-weight: 700; }
 .conclusionReasons li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 8px 14px; font-size: 0.875rem; line-height: 1.5; list-style: none; }
@@ -382,12 +382,12 @@
 .chapters { position: relative; }
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .wires path { fill: none; stroke: var(--service-muted); stroke-width: 2; opacity: .6; transition: stroke .2s, opacity .2s; }
-.wires path[data-active] { stroke: var(--service-action); stroke-width: 3; opacity: 1; }
+.wires path[data-active] { stroke: var(--service-ink); stroke-width: 3; opacity: 1; }
 .chapter { position: relative; }
 .chapterTitle { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
 .chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; transition: background .2s, border-color .2s; }
 .reasonNode { background: var(--service-panel); }
-.chapterNode[data-active], .reasonNode[data-active] { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
+.chapterNode[data-active], .reasonNode[data-active] { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
 .conclusionReasons li[data-linked] { display: block; padding-block: 0; }
 .reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding-block: 6px; text-align: left; }
 .reasonLink:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 6px; }
@@ -395,7 +395,7 @@
 .chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 16px; }
 .chapterIndex .chapterPill { display: grid; place-items: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 0; }
 .chapterPill > span { width: 100%; padding: 4px 0; text-align: center; border: 1.5px solid var(--service-line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--service-muted); white-space: nowrap; }
-.chapterPill[aria-current] > span { border-color: var(--service-action); background: var(--service-action); color: var(--service-action-ink); }
+.chapterPill[aria-current] > span { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
 .chapterPill:focus-visible { outline: none; }
 .chapterPill:focus-visible > span { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
 /* 표지가 지나가면 가격 옆에 등급과 적정가까지 남은 비율이 나타난다. */

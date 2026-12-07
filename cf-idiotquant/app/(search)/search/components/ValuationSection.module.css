@@ -1,46 +1,47 @@
-/* 모형별 적정가와 세부 계산. 결론 카드와 같은 카드에, 마름모는 주가·동그라미는 적정가로 그린다. */
+/* 모형별 적정가와 세부 계산. 한 카드에 모형 행을 두고, 행을 펼치면 그 밑에 계산을 보여준다. 마름모는 주가·동그라미는 적정가다. */
 .card { container-type: inline-size; padding: 12px 14px 14px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); color: var(--service-ink); }
 :global(.dark) .card { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .eyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: .14em; color: var(--service-muted); }
-.headline { margin: 6px 0 2px; font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
-.headline mark { background: linear-gradient(transparent 58%, rgb(var(--service-action-rgb) / .3) 58%, rgb(var(--service-action-rgb) / .3) 92%, transparent 92%); color: inherit; }
+.headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 2px 0; font-size: 0.8125rem; font-weight: 400; color: var(--service-muted); word-break: keep-all; }
+.headline b { font-size: 2.25rem; font-weight: 850; line-height: 1.1; letter-spacing: -.03em; color: var(--service-ink); font-variant-numeric: tabular-nums; }
 .sub { margin-block: 4px 8px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); word-break: keep-all; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--service-muted); font-variant-numeric: tabular-nums; }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .currentKey, .targetKey { display: inline-block; flex-shrink: 0; }
 .currentKey { width: 8px; height: 8px; background: var(--service-ink); transform: rotate(45deg); }
-.targetKey { width: 10px; height: 10px; border: 2px solid var(--service-accent-ink); border-radius: 50%; }
+.targetKey { width: 10px; height: 10px; border: 2px solid var(--service-ink); border-radius: 50%; }
 .axis { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(3rem, 4.5rem) minmax(40px, 1fr) max-content; column-gap: 8px; }
 .referenceColumn { grid-column: 2; position: relative; min-width: 0; pointer-events: none; z-index: 1; }
 .modelRow { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--service-line); }
 .modelLabel { grid-column: 1; font-size: 0.875rem; font-weight: 700; }
+.category { font-size: 0.6875rem; font-weight: 500; color: var(--service-muted); }
 .track { grid-column: 2; position: relative; min-width: 0; min-height: 44px; align-self: center; z-index: 2; }
 .value { grid-column: 3; display: grid; justify-items: end; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .price { font-size: 0.875rem; font-weight: 800; }
 .returnPct { font-size: 0.8125rem; font-weight: 800; color: var(--service-muted); font-variant-numeric: tabular-nums; }
-.returnPct[data-up="true"] { color: var(--service-accent-ink); }
+.returnPct[data-up="true"] { color: var(--service-ink); }
 .notice, .explanation { position: relative; z-index: 2; margin-bottom: 8px; font-size: 0.8125rem; line-height: 1.55; overflow-wrap: anywhere; word-break: keep-all; }
 .notice { color: var(--service-muted); }
 .explanation { padding: 10px 12px; border-radius: 12px; background: var(--service-soft); }
 .baseline { position: absolute; inset-inline: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--service-line); }
 .currentLine { position: absolute; inset-block: 0; border-left: 1.5px dashed var(--service-ink); opacity: .7; }
 .gap { position: absolute; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; }
-.higher { background: rgb(var(--service-action-rgb) / .45); }
+.higher { background: rgb(var(--service-elevated-rgb)); }
 .lower { background: var(--service-line); }
 .currentMarker, .targetMarker { position: absolute; top: 50%; }
 .currentMarker { width: 9px; height: 9px; background: var(--service-ink); transform: translate(-50%, -50%) rotate(45deg); }
-.targetMarker { width: 13px; height: 13px; border: 2.5px solid var(--service-accent-ink); border-radius: 50%; background: var(--service-panel); transform: translate(-50%, -50%); }
+.targetMarker { width: 13px; height: 13px; border: 2.5px solid var(--service-ink); border-radius: 50%; background: var(--service-panel); transform: translate(-50%, -50%); }
 .targetMarker[data-neutral] { border-color: var(--service-muted); }
 
-/* 세부 계산. 분류는 밑줄 탭, 모형마다 여닫는 줄 하나. */
-.modelFilters { display: flex; gap: 18px; border-bottom: 1px solid var(--service-line); }
-.filter { min-height: 44px; font-size: 0.875rem; color: var(--service-muted); }
-.filter[aria-pressed="true"] { color: var(--service-ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--service-action); }
-.modelCards { display: grid; grid-template-columns: minmax(0, 1fr); }
-.calc + .calc { border-top: 1px solid var(--service-line); }
-.calcHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; font-size: 0.9375rem; font-weight: 700; text-align: left; }
-.formula { margin-bottom: 8px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); overflow-wrap: anywhere; }
-.receipt { display: grid; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; background: var(--service-soft); font-size: 0.875rem; }
+/* 펼친 모형 행의 세부 계산. 설명 → 계산식 → 입력값 → 시나리오 → 주의할 점 → 접힌 각주 순서다. */
+.detail { color: var(--service-muted); }
+.footnote { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--service-line); color: var(--service-muted); }
+.footnote summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -6px; cursor: pointer; list-style: none; }
+.footnote summary::-webkit-details-marker { display: none; }
+.footnote[open] summary svg { transform: rotate(180deg); }
+.footnote p { margin-top: 2px; }
+.formula { margin-block: 6px 8px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); overflow-wrap: anywhere; }
+.receipt { display: grid; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; background: var(--service-panel); font-size: 0.875rem; }
 .receipt > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; }
 .receipt dt { min-width: 0; }
 .receipt dd { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
@@ -50,7 +51,7 @@
 .scenarios td { padding: 6px 0 6px 12px; text-align: right; white-space: nowrap; }
 .scenarios td:first-child { padding-left: 0; }
 .scenarios tr[data-base] td { font-weight: 800; }
-.baseTag { padding: 0 5px; border: 1.5px solid var(--service-action); border-radius: 6px; font-size: 0.6875rem; font-weight: 800; color: var(--service-accent-ink); }
+.baseTag { padding: 0 5px; border: 1.5px solid var(--service-muted); border-radius: 6px; font-size: 0.6875rem; font-weight: 800; color: var(--service-muted); }
 @media (min-width: 768px) {
   .card { padding: 16px 20px 18px; }
 }
