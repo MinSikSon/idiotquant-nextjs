@@ -23,7 +23,7 @@ type BillingData = {
     payappPayments?: PayAppPayment[];
     returnStatus: "paid" | "pending" | "canceled" | null;
     payapp?: { userid: string };
-    alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string } | null;
+    alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string; sessionId: string } | null;
 };
 
 const passDay = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
@@ -140,12 +140,20 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     // 새 이용권은 페이앱 이용권 뒤에만 이어 붙는다. 예전 테스트 이용권과는 따로 시작한다.
     const stacking = active && pass?.provider === "payapp";
     const pending = billing?.returnStatus === "pending";
-    // 환불한 결제는 빼고 가장 최근 결제. 이용 중이면 이 결제를 맨 위와 결제 내역에 표시한다.
+    // 환불한 결제는 빼고 가장 최근 결제. 페이앱 결제는 영수증(payments)에도 있으므로 한 번만 센다.
+    const payappIds = new Set(billing?.payappPayments?.map(payment => payment.orderId));
     const latestPayment = billing && [
         ...(billing.payappPayments ?? []).filter(payment => payment.refund.status !== "refunded")
             .map(payment => ({ id: payment.orderId, paidAt: payment.paidAt, amount: formatBillingAmount({ amount: payment.amount, currency: "krw" }) })),
-        ...billing.payments.map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: formatBillingAmount(payment) })),
+        ...billing.payments.filter(payment => !payappIds.has(payment.stripe_session_id))
+            .map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: formatBillingAmount(payment) })),
     ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
+    // 지금 이용 중인 이용권의 결제. 이어 산 페이앱 이용권은 기간이 지금을 포함하는 결제다.
+    const now = Date.now();
+    const currentId = !active ? undefined : pass.provider === "payapp"
+        ? billing?.payappPayments?.find(({ refund }) => "startsAt" in refund
+            && Date.parse(refund.startsAt) <= now && now < Date.parse(refund.endsAt))?.orderId
+        : pass.sessionId;
     const showCheckout = !active || extending;
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
         : pending ? "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다."
@@ -186,7 +194,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
         loading={loading}
         onRefresh={reload}
         onRefund={showRefundStatus}
-        currentId={active ? latestPayment?.id : undefined}
+        currentId={currentId}
     />;
     const loadStatus = <>
         {loading && <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">결제 정보를 불러오는 중입니다.</p>}
