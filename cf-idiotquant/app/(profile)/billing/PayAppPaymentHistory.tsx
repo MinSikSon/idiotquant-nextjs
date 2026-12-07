@@ -8,7 +8,7 @@ import { passPlans, type PassPlan } from "./PassPlanPricing";
 
 export type Payment = { stripe_session_id: string; paid_at: string; amount: number; currency: string };
 type Period = { startsAt: string; endsAt: string };
-// 워커가 계산한 지금 환불 금액. 결제 후 7일까지 전액, 이후에는 남은 기간 금액의 90%.
+// 워커가 계산한 지금 환불 금액. 결제일 다음 날부터 7일째 되는 날까지 전액, 이후에는 남은 기간 금액의 90%.
 export type RefundOffer =
     | ({ status: "full"; amount: number } & Period)
     | ({ status: "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
@@ -190,7 +190,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                 </ul>
             ) : <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">확인된 결제가 없습니다.</p>}
             <p className="mt-3 break-keep text-sm text-neutral-600 dark:text-neutral-300">
-                결제 후 7일 이내에는 전액 환불합니다. 7일이 지나면 남은 기간 금액에서 10%를 뺀 금액을 환불합니다. <Link href="/refund" className="font-medium text-brand-ink underline underline-offset-4">환불정책</Link>
+                결제일 다음 날부터 7일 이내에는 전액 환불합니다. 그 이후에는 남은 기간 금액에서 10%를 뺀 금액을 환불합니다. <Link href="/refund" className="font-medium text-brand-ink underline underline-offset-4">환불정책</Link>
             </p>
             {announcement && <p role="status" className="mt-2 text-sm font-semibold">{announcement}</p>}
             {error && <p role="alert" className="mt-2 text-sm">{error}</p>}

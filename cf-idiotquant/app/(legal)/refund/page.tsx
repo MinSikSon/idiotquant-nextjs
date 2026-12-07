@@ -25,8 +25,9 @@ export default function RefundPage() {
 
             <Section title="제2조 (환불 금액)" highlight>
                 <List items={[
-                    "결제일로부터 7일 이내에 요청하면 해당 결제 금액 전액을 환불합니다.",
-                    "7일이 지나면 이용권을 중도 해지할 수 있습니다. 결제 금액을 이용권 일수로 나눠 남은 일수만큼의 금액을 계산하고, 그 금액의 10%를 해지 수수료로 뺀 뒤 10원 미만은 버리고 환불합니다. 요청한 날은 사용한 날로 셉니다.",
+                    "결제일 다음 날부터 7일째 되는 날이 끝날 때까지(한국 시간) 요청하면 해당 결제 금액 전액을 환불합니다. 예: 12월 1일에 결제했다면 12월 8일 밤 12시 전까지 전액 환불됩니다.",
+                    "그 이후에는 이용권을 중도 해지할 수 있습니다. 결제 금액 중 남은 일수만큼의 금액에서 해지 수수료 10%를 빼고, 10원 미만은 버리고 환불합니다.",
+                    "일수는 이용 기간이 시작된 시각부터 24시간 단위로 세며, 하루가 안 되는 남은 시간은 사용한 것으로 봅니다.",
                     "예: 12개월 이용권(139,000원, 365일)을 97일 사용하고 해지하면 남은 268일 금액 102,060원에서 10,210원을 빼고 91,850원을 환불합니다.",
                     "이어서 구매해 아직 시작하지 않은 이용권은 이용 기간 전체를 남은 기간으로 봅니다. 이용 기간이 끝난 이용권은 환불할 금액이 없습니다.",
                     "1개월·3개월·12개월 이용권 모두 같으며, 이용권을 여러 번 구매한 경우 결제마다 따로 계산합니다.",
@@ -35,7 +36,7 @@ export default function RefundPage() {
 
             <Section title="제3조 (환불 요청 방법)">
                 <ol className="list-decimal pl-5 space-y-1.5 marker:text-neutral-400 dark:marker:text-neutral-500">
-                    <li className="pl-1">결제한 계정으로 로그인한 뒤 <Link href="/billing" className="font-semibold text-brand-ink underline underline-offset-4">이용권 관리</Link>의 결제 내역에서 해당 결제의 ‘환불 요청’을 선택해 주세요.</li>
+                    <li className="pl-1">결제한 계정으로 로그인한 뒤 <Link href="/billing" className="font-semibold text-brand-ink underline underline-offset-4">이용권 관리</Link>의 결제 내역에서 해당 결제의 ‘환불 요청’(전액 환불 기간) 또는 ‘중도 해지’(그 이후)를 선택해 주세요.</li>
                     <li className="pl-1">‘환불 요청’ 또는 ‘중도 해지’를 누르면 환불 금액과 계산 내역이 표시됩니다. 확인 후 요청하면 결제 내역에서 처리 상태를 확인할 수 있습니다.</li>
                 </ol>
             </Section>
