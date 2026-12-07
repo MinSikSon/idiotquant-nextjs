@@ -8,10 +8,9 @@ import { passPlans, type PassPlan } from "./PassPlanPricing";
 
 export type Payment = { stripe_session_id: string; paid_at: string; amount: number; currency: string };
 type Period = { startsAt: string; endsAt: string };
-// 워커가 계산한 지금 환불 금액. 결제일 다음 날부터 7일째 되는 날까지 전액, 이후에는 남은 기간 금액의 90%.
+// 워커가 계산한 지금 환불 금액. 남은 일수 금액을 돌려주고, 결제일 다음 날부터 7일째 되는 날이 지나면(prorated) 10%를 더 뺀다.
 export type RefundOffer =
-    | ({ status: "full"; amount: number } & Period)
-    | ({ status: "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
+    | ({ status: "early" | "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
     | { status: "none" }
     | { status: "pending" | "refunded"; amount: number };
 export type RefundResult = Extract<RefundOffer, { status: "pending" | "refunded" }>;
@@ -55,7 +54,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
     const inFlight = useRef(false);
     const heading = useRef<HTMLHeadingElement>(null);
     const selected = payappPayments.find(payment => payment.orderId === selectedId);
-    const offer = selected?.refund.status === "full" || selected?.refund.status === "prorated" ? selected.refund : null;
+    const offer = selected?.refund.status === "early" || selected?.refund.status === "prorated" ? selected.refund : null;
     const payappIds = new Set(payappPayments.map(payment => payment.orderId));
     const rows = [
         ...payappPayments.map(payment => ({ id: payment.orderId, date: payment.paidAt, payment })),
@@ -111,7 +110,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                             </li>
                         );
                         const plan = `${passPlans[payment.plan].months}개월 이용권`;
-                        const refundable = payment.refund.status === "full" || payment.refund.status === "prorated";
+                        const refundable = payment.refund.status === "early" || payment.refund.status === "prorated";
                         const confirming = offer && selected?.orderId === id;
                         const label = refundLabel(payment);
                         return (
@@ -128,9 +127,9 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                                         </div>
                                         {refundable && !confirming && (
                                             <button type="button" className="service-button min-h-11 px-3 font-semibold"
-                                                aria-label={`${billingDate.format(new Date(date))} ${plan} ${payment.refund.status === "full" ? "환불 요청" : "중도 해지"}`}
+                                                aria-label={`${billingDate.format(new Date(date))} ${plan} ${payment.refund.status === "early" ? "환불 요청" : "중도 해지"}`}
                                                 disabled={loading || submitting} onClick={() => openConfirmation(id)}>
-                                                {payment.refund.status === "full" ? "환불 요청" : "중도 해지"}
+                                                {payment.refund.status === "early" ? "환불 요청" : "중도 해지"}
                                             </button>
                                         )}
                                     </div>
@@ -138,37 +137,36 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                                 {confirming && (
                                     <div role="group" aria-labelledby="refund-confirm-title" className="mt-3 rounded-lg border border-neutral-300 bg-surface-card p-3 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4">
                                         <h3 id="refund-confirm-title" tabIndex={-1} ref={focusConfirmation} className="text-base font-semibold">
-                                            {offer.status === "full" ? `${won(offer.amount)}을 환불할까요?` : `${plan}을 중도 해지할까요?`}
+                                            {offer.status === "early" ? `${won(offer.amount)}을 환불할까요?` : `${plan}을 중도 해지할까요?`}
                                         </h3>
                                         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                                             <dt className="text-neutral-600 dark:text-neutral-300">이용 기간</dt>
                                             <dd className="font-semibold">
                                                 <time dateTime={offer.startsAt}>{periodDate.format(new Date(offer.startsAt))}</time> ~ <time dateTime={offer.endsAt}>{periodDate.format(new Date(offer.endsAt))}</time>
                                             </dd>
-                                            {offer.status === "full" ? <>
-                                                <dt className="text-neutral-600 dark:text-neutral-300">환불 금액</dt>
-                                                <dd className="font-semibold">{won(offer.amount)} · 결제한 수단으로 전액</dd>
-                                            </> : <>
-                                                <dt className="text-neutral-600 dark:text-neutral-300">사용</dt>
-                                                <dd className="font-semibold tabular-nums">{offer.usedDays}일 / {offer.totalDays}일</dd>
-                                            </>}
+                                            <dt className="text-neutral-600 dark:text-neutral-300">사용</dt>
+                                            <dd className="font-semibold tabular-nums">{offer.usedDays}일 / {offer.totalDays}일</dd>
                                         </dl>
-                                        {offer.status === "prorated" && (
-                                            <dl className="mt-3 tabular-nums">
+                                        <dl className="mt-3 tabular-nums">
+                                            <div className="flex justify-between gap-3 py-1">
+                                                <dt>남은 {offer.totalDays - offer.usedDays}일 금액</dt><dd>{won(offer.remainingValue)}</dd>
+                                            </div>
+                                            {offer.status === "early" ? (
                                                 <div className="flex justify-between gap-3 py-1">
-                                                    <dt>남은 {offer.totalDays - offer.usedDays}일 금액</dt><dd>{won(offer.remainingValue)}</dd>
+                                                    <dt>해지 수수료</dt><dd>없음 (결제 후 7일 이내)</dd>
                                                 </div>
+                                            ) : (
                                                 <div className="flex justify-between gap-3 py-1">
                                                     <dt>해지 수수료 (남은 금액의 10%)</dt><dd>−{won(offer.deduction)}</dd>
                                                 </div>
-                                                <div className="mt-1 flex justify-between gap-3 border-t border-neutral-300 pt-2 text-base font-semibold dark:border-border-subtle-dark">
-                                                    <dt>환불 금액</dt><dd>{won(offer.amount)}</dd>
-                                                </div>
-                                            </dl>
-                                        )}
+                                            )}
+                                            <div className="mt-1 flex justify-between gap-3 border-t border-neutral-300 pt-2 text-base font-semibold dark:border-border-subtle-dark">
+                                                <dt>환불 금액</dt><dd>{won(offer.amount)}</dd>
+                                            </div>
+                                        </dl>
                                         <div className="mt-3 rounded-lg bg-neutral-200/60 px-3 py-2 break-keep leading-relaxed dark:bg-white/5">
-                                            <p className="font-semibold">{offer.status === "full" ? "환불하면" : "해지하면"} 이 이용권이 바로 끝납니다.</p>
-                                            <p>남은 이용 기간이 사라지고, 이후 구매한 이용권은 기간이 앞당겨집니다. {offer.status === "full" ? "환불은" : "해지는"} 취소할 수 없습니다.</p>
+                                            <p className="font-semibold">{offer.status === "early" ? "환불하면" : "해지하면"} 이 이용권이 바로 끝납니다.</p>
+                                            <p>남은 이용 기간이 사라지고, 이후 구매한 이용권은 기간이 앞당겨집니다. {offer.status === "early" ? "환불은" : "해지는"} 취소할 수 없습니다.</p>
                                         </div>
                                         <label className="mt-3 flex min-h-11 items-center gap-3">
                                             <input type="checkbox" checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)}
@@ -179,7 +177,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                                             <button type="button" className="service-button min-h-11 px-3 font-semibold" disabled={submitting} onClick={closeConfirmation}>돌아가기</button>
                                             <button type="button" className="service-button min-h-11 bg-brand px-3 font-semibold text-brand-on hover:bg-brand-hover disabled:opacity-50"
                                                 disabled={!acknowledged || submitting || loading} onClick={requestRefund}>
-                                                {submitting ? "요청 중" : offer.status === "full" ? `${won(offer.amount)} 환불하기` : `${won(offer.amount)} 환불받고 해지`}
+                                                {submitting ? "요청 중" : offer.status === "early" ? `${won(offer.amount)} 환불하기` : `${won(offer.amount)} 환불받고 해지`}
                                             </button>
                                         </div>
                                     </div>
@@ -190,7 +188,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                 </ul>
             ) : <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">확인된 결제가 없습니다.</p>}
             <p className="mt-3 break-keep text-sm text-neutral-600 dark:text-neutral-300">
-                결제일 다음 날부터 7일 이내에는 전액 환불합니다. 그 이후에는 남은 기간 금액에서 10%를 뺀 금액을 환불합니다. <Link href="/refund" className="font-medium text-brand-ink underline underline-offset-4">환불정책</Link>
+                사용한 날을 뺀 남은 기간 금액을 환불합니다. 결제일 다음 날부터 7일이 지나면 그 금액에서 10%를 더 뺍니다. <Link href="/refund" className="font-medium text-brand-ink underline underline-offset-4">환불정책</Link>
             </p>
             {announcement && <p role="status" className="mt-2 text-sm font-semibold">{announcement}</p>}
             {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
