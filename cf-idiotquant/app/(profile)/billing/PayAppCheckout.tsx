@@ -9,7 +9,7 @@ import { hasPaidResearchAccess, passDaysLeft, RESEARCH_FEATURES, type ResearchPa
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import EarlyAccessNotice from "./EarlyAccessNotice";
-import PayAppPaymentHistory, { type PayAppPayment, type Payment } from "./PayAppPaymentHistory";
+import PayAppPaymentHistory, { type PayAppPayment, type Payment, type RefundResult } from "./PayAppPaymentHistory";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
 type PayAppSdk = {
@@ -85,11 +85,11 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
         setRefresh(count => count + 1);
     }
 
-    function showRefundStatus(orderId: string, refundStatus: "pending" | "refunded") {
+    function showRefundStatus(orderId: string, refund: RefundResult) {
         setBilling(current => current && ({
             ...current,
             payappPayments: current.payappPayments?.map(payment =>
-                payment.orderId === orderId ? { ...payment, refundStatus } : payment),
+                payment.orderId === orderId ? { ...payment, refund } : payment),
         }));
     }
 
@@ -120,7 +120,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                     returnurl: returnUrl.href,
                     var1: order.var1,
                     smsuse: "y",
-                    // 휴대전화 결제는 당월만 취소돼 14일 환불을 지키기 어려워 받지 않는다.
+                    // 휴대전화 결제는 당월만 취소돼 환불정책을 지키기 어려워 받지 않는다.
                     openpaytype: "card,kakaopay,naverpay,tosspay,applepay,rbank,myaccount",
                     checkretry: "y",
                 });
@@ -142,7 +142,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     const pending = billing?.returnStatus === "pending";
     // 환불한 결제는 빼고 가장 최근 결제. 이용 중이면 이 결제를 맨 위와 결제 내역에 표시한다.
     const latestPayment = billing && [
-        ...(billing.payappPayments ?? []).filter(payment => payment.refundStatus !== "refunded")
+        ...(billing.payappPayments ?? []).filter(payment => payment.refund.status !== "refunded")
             .map(payment => ({ id: payment.orderId, paidAt: payment.paidAt, amount: formatBillingAmount({ amount: payment.amount, currency: "krw" }) })),
         ...billing.payments.map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: formatBillingAmount(payment) })),
     ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
