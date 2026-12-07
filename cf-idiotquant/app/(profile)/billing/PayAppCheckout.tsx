@@ -263,7 +263,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                                     <fieldset disabled={redirecting || pending || loading} className="space-y-4">
                                         {switching ? <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm break-keep">
                                             <span className="font-semibold">{passPlans[switching.plan].months}개월 이용권을 결제한 지 7일이 지나지 않았습니다.</span>{" "}
-                                            {`${passPlans[plan].months}개월 이용권(${won(passPlans[plan].amount)})을 결제하면 ${passPlans[switching.plan].months}개월 이용권은 자동으로 환불되고(${won(switching.refundAmount)}, ${switchedUsedDays ? `사용한 ${switchedUsedDays}일 제외` : "전액"}), ${passPlans[plan].months}개월 이용권은 결제한 때부터 ${passPlans[plan].days}일 이용합니다. (${passDay.format(new Date(Date.parse(switching.until) - 1))}까지 바꿀 수 있습니다.) 환불 금액은 카드사에 따라 영업일 3~7일 뒤 반영됩니다.`}
+                                            {`${passPlans[plan].months}개월 이용권(${won(passPlans[plan].amount)})을 결제하면 ${passPlans[switching.plan].months}개월 이용권은 자동으로 환불되고(${won(switching.refundAmount)}, ${switchedUsedDays ? `사용한 ${switchedUsedDays}일 제외` : "전액"}), ${passPlans[plan].months}개월 이용권은 결제한 때부터 ${passPlans[plan].days}일 이용합니다. (${passDay.format(new Date(Date.parse(switching.until) - 1))}까지 바꿀 수 있습니다.) 환불 금액은 카드사에 따라 영업일 5~10일 뒤 반영될 수 있습니다.`}
                                         </p> : active && pass && <p className="border-l-4 border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-3 py-2.5 text-sm">
                                             <span className="font-semibold">이미 이용권이 있습니다.</span>{" "}
                                             {stacking
