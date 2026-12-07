@@ -49,6 +49,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
 }) {
     const submitting = useRef(false);
     const [billing, setBilling] = useState<BillingData | null>(null);
+    // 결제 정보를 받은 시각. 지금 이용 중인 이용권은 이 시각으로 고른다.
+    const [loadedAt, setLoadedAt] = useState(0);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
     const [refresh, setRefresh] = useState(0);
@@ -67,6 +69,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
             if (result.success) {
                 setLoadError("");
                 setBilling(result.data);
+                setLoadedAt(Date.now());
             } else {
                 setLoadError(result.error);
             }
@@ -149,10 +152,9 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
             .map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: formatBillingAmount(payment) })),
     ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
     // 지금 이용 중인 이용권의 결제. 이어 산 페이앱 이용권은 기간이 지금을 포함하는 결제다.
-    const now = Date.now();
     const currentId = !active ? undefined : pass.provider === "payapp"
         ? billing?.payappPayments?.find(({ refund }) => "startsAt" in refund
-            && Date.parse(refund.startsAt) <= now && now < Date.parse(refund.endsAt))?.orderId
+            && Date.parse(refund.startsAt) <= loadedAt && loadedAt < Date.parse(refund.endsAt))?.orderId
         : pass.sessionId;
     const showCheckout = !active || extending;
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
