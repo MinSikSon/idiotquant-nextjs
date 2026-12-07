@@ -359,8 +359,8 @@
       "toFair": "Upside to fair value",
       "overFair": "Above fair value",
       "fairLabel": "Fair value {price}",
-      "verdictTile": "Value criteria",
-      "met": "met",
+      "priceMark": "Now",
+      "fairMark": "Fair value",
       "rangeTile": "Model range",
       "chartLabel": "Current price {price}, fair value {median}, fair value range {low} to {high}"
     },

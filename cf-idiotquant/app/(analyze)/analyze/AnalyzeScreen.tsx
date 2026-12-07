@@ -215,7 +215,10 @@ function AnalysisSection({ tab, desktop, active, children }: {
   const titleId = `analysis-${tab}-title`;
   if (desktop) return (
     <section className={styles.analysisSection} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.sectionTitle}>{t(tab)}</h2>
+      <h2 id={titleId} className={styles.sectionTitle}>
+        <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
+        {t(tab)}
+      </h2>
       <div className={styles.columnScroll} role="region" aria-labelledby={titleId} tabIndex={0}>{children}</div>
     </section>
   );
@@ -790,7 +793,6 @@ function AnalyzeContent() {
                     select: (index, target) => { setActiveReason({ index, target }); goToChapter(target); },
                   }} />
               )}
-              {isDesktop && <>{assumptions}{trend}{verdictBlock}</>}
 
               <div className={styles.detailContent} key={tickerFromUrl}>
                 {isLoaded && !isLoggedIn && (
@@ -798,7 +800,7 @@ function AnalyzeContent() {
                 )}
                 <div className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop} active={activeReason?.target === 'strategy'}>
-                  {!isDesktop && <>{assumptions}{trend}</>}
+                  {assumptions}{trend}
                   {isLoaded ? (
                   <ValuationSection
                     data={data}
@@ -809,7 +811,7 @@ function AnalyzeContent() {
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop} active={activeReason?.target === 'metrics'}>
-                  {!isDesktop && verdictBlock}
+                  {verdictBlock}
                   {isPriceLoaded && <>
                     <StockCard
                       stock={{

@@ -10,7 +10,7 @@ import styles from '../analyze.module.css';
 const MODEL_NAMES: Record<string, string> = { SRIM: 'S-RIM' };
 const LEFT = 26;
 const RIGHT = 314;
-const AXIS_Y = 22;
+const AXIS_Y = 28;
 
 // 글자가 카드 밖으로 나가지 않게 양 끝에서는 글자를 안쪽으로 붙인다.
 const anchor = (x: number) => x < 80 ? 'start' : x > 260 ? 'end' : 'middle';
@@ -55,6 +55,8 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links,
     ? { x: split + (left ? -5 : 5), anchor: left ? 'end' : 'start' }
     : { x, anchor: anchor(x) };
   const priceTag = label(priceX, priceX <= medianX), fairTag = label(medianX, medianX < priceX);
+  // 범위 양 끝 값은 띠 위에 붙인다. 띠가 짧아 세 이름이 겹치면 가운데 한 줄로 합친다.
+  const wideRange = highX - lowX >= 170;
 
   return (
     <section data-cover className={styles.conclusion} aria-labelledby={`${id}-title`}>
@@ -64,27 +66,33 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links,
       </div>
       <div className={styles.conclusionBody}>
         <h2 id={`${id}-title`} className={styles.conclusionHeadline}>
-          {t.rich(conclusion.stance, { mark: chunks => <mark>{chunks}</mark>, br: () => <br /> })}
+          {t.rich(conclusion.stance, { mark: chunks => chunks, br: () => <br /> })}
         </h2>
-        <p className={styles.conclusionSub}>{t('basis', { count: conclusion.above.length + conclusion.below.length })}</p>
+        {grade && <p className={styles.conclusionGrade}>{t('grade')}<b>{grade}</b></p>}
       </div>
-      <dl className={styles.conclusionTiles}>
-        <div>
-          <dt>{cheap ? t('toFair') : t('overFair')}</dt>
-          <dd><b data-tone="accent">{`${cheap ? '+' : '−'}${percent(conclusion.upside)}`}</b><span>{t('fairLabel', { price: money(conclusion.median) })}</span></dd>
-        </div>
-        {grade && <div><dt>{t('grade')}</dt><dd><b className={styles.gradeBox}>{grade}</b></dd></div>}
-        {total > 0 && <div><dt>{t('verdictTile')}</dt><dd><b>{met} / {total}</b><span>{t('met')}</span></dd></div>}
-        <div><dt>{t('rangeTile')}</dt><dd><b data-size="small">{money(conclusion.low)}~{money(conclusion.high)}</b></dd></div>
+      <dl className={styles.conclusionHero}>
+        <dt>{cheap ? t('toFair') : t('overFair')}</dt>
+        <dd className={styles.conclusionUpside}>{`${cheap ? '+' : '−'}${percent(conclusion.upside)}`}</dd>
+        <dd className={styles.conclusionPair}>{t('priceLabel', { price: money(conclusion.price) })}<span aria-hidden="true">→</span>{t('fairLabel', { price: money(conclusion.median) })}</dd>
+        <dd className={styles.conclusionSub}>{t('basis', { count: conclusion.above.length + conclusion.below.length })}</dd>
       </dl>
-      <svg className={styles.conclusionChart} viewBox="0 0 340 60" role="img"
+      <svg className={styles.conclusionChart} viewBox="0 0 340 66" role="img"
         aria-label={t('chartLabel', { price: money(conclusion.price), median: money(conclusion.median), low: money(conclusion.low), high: money(conclusion.high) })}>
+        {wideRange ? <>
+          <text x={lowX} y="9" textAnchor="start" className={styles.conclusionRange}>{money(conclusion.low)}</text>
+          <text x={(lowX + highX) / 2} y="9" textAnchor="middle" className={styles.conclusionRange}>{t('rangeTile')}</text>
+          <text x={highX} y="9" textAnchor="end" className={styles.conclusionRange}>{money(conclusion.high)}</text>
+        </> : (
+          <text x={(lowX + highX) / 2} y="9" textAnchor={anchor((lowX + highX) / 2)} className={styles.conclusionRange}>
+            {`${t('rangeTile')} ${money(conclusion.low)}~${money(conclusion.high)}`}
+          </text>
+        )}
         <line x1={LEFT - 14} x2={RIGHT + 14} y1={AXIS_Y} y2={AXIS_Y} className={styles.conclusionAxis} />
         <rect x={lowX} y={AXIS_Y - 6} width={Math.max(highX - lowX, 2)} height="12" rx="6" className={styles.conclusionBand} />
         <rect x={priceX - 6} y={AXIS_Y - 6} width="12" height="12" transform={`rotate(45 ${priceX} ${AXIS_Y})`} className={styles.conclusionDiamond} />
         <circle cx={medianX} cy={AXIS_Y} r="9" className={styles.conclusionRing} />
-        <text x={priceTag.x} y={AXIS_Y + 30} textAnchor={priceTag.anchor} className={styles.conclusionPrice}>{t('priceLabel', { price: money(conclusion.price) })}</text>
-        <text x={fairTag.x} y={AXIS_Y + 30} textAnchor={fairTag.anchor} className={styles.conclusionFair}>{t('fairLabel', { price: money(conclusion.median) })}</text>
+        <text x={priceTag.x} y={AXIS_Y + 30} textAnchor={priceTag.anchor} className={styles.conclusionPrice}>{t('priceMark')}</text>
+        <text x={fairTag.x} y={AXIS_Y + 30} textAnchor={fairTag.anchor} className={styles.conclusionFair}>{t('fairMark')}</text>
       </svg>
       <ol className={styles.conclusionReasons}>
         {([

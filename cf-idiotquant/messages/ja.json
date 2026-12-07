@@ -359,8 +359,8 @@
       "toFair": "適正価格まで",
       "overFair": "適正価格より割高",
       "fairLabel": "適正価格 {price}",
-      "verdictTile": "割安基準",
-      "met": "充足",
+      "priceMark": "現在値",
+      "fairMark": "適正価格",
       "rangeTile": "モデルの範囲",
       "chartLabel": "現在値 {price}、適正価格 {median}、適正価格の範囲 {low} ~ {high}"
     },

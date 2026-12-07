@@ -359,8 +359,8 @@
       "toFair": "적정가까지",
       "overFair": "적정가보다 비쌈",
       "fairLabel": "적정가 {price}",
-      "verdictTile": "저평가 기준",
-      "met": "충족",
+      "priceMark": "현재가",
+      "fairMark": "적정가",
       "rangeTile": "모형 범위",
       "chartLabel": "현재가 {price}, 적정가 {median}, 적정가 범위 {low} ~ {high}"
     },
