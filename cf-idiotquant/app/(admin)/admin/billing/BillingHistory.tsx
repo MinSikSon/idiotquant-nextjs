@@ -7,7 +7,7 @@ import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { formatBillingAmount, billingDate } from "@/lib/utils/billingFormat";
 
-import { billingPanel as panel, billingStatusLabels, MemberProviders, type BillingMember } from "./BillingMembers";
+import { billingPanel as panel, billingStatusLabels, billingStatusTone, MemberProviders, StatusBadge, type BillingMember } from "./BillingMembers";
 
 type History = {
     account: { id: string; email: string | null };
@@ -55,23 +55,34 @@ export default function BillingHistory({ accountId, member }: { accountId: strin
             {history === null && <p role="status" className="text-sm">일치하는 계정이나 이력이 없습니다.</p>}
             {history && (
                 <>
-                    <div className="min-w-0 break-all">
-                        <h2 className="font-semibold">{member?.name || history.account.email || "계정별 이력"}</h2>
-                        <p className="text-sm text-neutral-600 dark:text-neutral-300">계정 ID {history.account.id}</p>
+                    <section className={`${panel} min-w-0 p-4 [overflow-wrap:anywhere]`} aria-labelledby="admin-member">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h3 id="admin-member" className="text-lg font-semibold">{member?.name || history.account.email || "계정별 이력"}</h3>
+                            {member && <StatusBadge tone={billingStatusTone(member.status)}>이용권 {billingStatusLabels[member.status]}</StatusBadge>}
+                            {member && <MemberProviders providers={member.providers} />}
+                        </div>
+                        <p className="text-xs text-neutral-700 dark:text-neutral-300">계정 ID {history.account.id}</p>
                         {member && (
-                            <div className="mt-2 space-y-1.5 text-sm">
-                                <MemberProviders providers={member.providers} />
-                                <p>로그인 이메일 {history.account.email ?? "없음"}</p>
-                                <p>이용권 {billingStatusLabels[member.status]}{member.expiresAt && <> · 만료 <Timestamp value={member.expiresAt} /> (KST)</>}</p>
-                                <p>관심종목 알림 수신 이메일 {member.recipient ?? "미등록"}</p>
-                                <p>관심종목 예약 발송 {member.deliveryEnabled ? "대상" : "대상 아님"}</p>
-                                <p>무료 종목 메일 {member.mailingRecipient ?? "수신 신청 없음"}</p>
-                            </div>
+                            <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                                {([
+                                    ["로그인 이메일", history.account.email ?? "없음"],
+                                    ["이용권 만료 (KST)", member.expiresAt ? <Timestamp value={member.expiresAt} /> : "—"],
+                                    ["관심종목 알림 수신", `${member.recipient ?? "미등록"} · 예약 발송 ${member.deliveryEnabled ? "대상" : "대상 아님"}`],
+                                    ["무료 종목 메일", member.mailingRecipient ?? "수신 신청 없음"],
+                                ] as const).map(([label, value]) => (
+                                    <div key={label} className="min-w-0">
+                                        <dt className="text-xs text-neutral-700 dark:text-neutral-300">{label}</dt>
+                                        <dd className="font-medium">{value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         )}
-                    </div>
+                    </section>
                     <section className={panel} aria-labelledby="admin-payments">
-                        <h3 id="admin-payments" className="px-4 py-3 font-semibold">결제·이용권 이력 <span className="text-sm font-normal">(KST)</span></h3>
-                        <p className="px-4 pb-3 text-sm">환불 상태는 각 결제 서비스에서 확인할 수 있습니다.</p>
+                        <div className="flex flex-wrap items-baseline gap-x-2 px-4 py-3">
+                            <h3 id="admin-payments" className="font-semibold">결제·이용권 이력</h3>
+                            <p className="text-xs text-neutral-700 dark:text-neutral-300">KST · 환불 상태는 각 결제 서비스에서 확인할 수 있습니다.</p>
+                        </div>
                         {history.payments.length ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
@@ -85,12 +96,12 @@ export default function BillingHistory({ accountId, member }: { accountId: strin
                                     <tbody className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
                                         {history.payments.map(payment => (
                                             <tr key={payment.stripe_session_id}>
-                                                <td className={`${cell} whitespace-nowrap`}>{payment.status === "paid" ? "완료" : "미확인"}</td>
+                                                <td className={`${cell} whitespace-nowrap`}><StatusBadge tone={billingStatusTone(payment.status)}>{payment.status === "paid" ? "완료" : "미확인"}</StatusBadge></td>
                                                 <td className={`${cell} tabular-nums`}>{formatBillingAmount(payment)}</td>
                                                 <td className={cell}>
                                                     {payment.paid_at ? <Timestamp value={payment.paid_at} /> : <><span className="mr-1">생성</span><Timestamp value={payment.created_at} /></>}
                                                 </td>
-                                                <td className={`${cell} whitespace-nowrap`}>{payment.pass?.status === "active" ? "활성" : payment.pass?.status === "expired" ? "만료" : payment.pass?.status === "canceled" ? "취소" : "미부여"}</td>
+                                                <td className={`${cell} whitespace-nowrap`}><StatusBadge tone={billingStatusTone(payment.pass?.status ?? "none")}>{payment.pass ? billingStatusLabels[payment.pass.status] : "미부여"}</StatusBadge></td>
                                                 <td className={cell}>{payment.pass ? <Timestamp value={payment.pass.expiresAt} /> : "—"}</td>
                                                 <td className={cell}>{payment.stripeUrl ? (
                                                     <a href={payment.stripeUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap font-semibold text-brand-ink hover:underline">
@@ -105,7 +116,10 @@ export default function BillingHistory({ accountId, member }: { accountId: strin
                         ) : <p className="px-4 pb-4 text-sm">이 페이지에 결제 이력이 없습니다.</p>}
                     </section>
                     <section className={panel} aria-labelledby="admin-deliveries">
-                        <h3 id="admin-deliveries" className="px-4 py-3 font-semibold">관심종목 메일 발송 이력 <span className="text-sm font-normal">(KST)</span></h3>
+                        <div className="flex flex-wrap items-baseline gap-x-2 px-4 py-3">
+                            <h3 id="admin-deliveries" className="font-semibold">관심종목 메일 발송 이력</h3>
+                            <p className="text-xs text-neutral-700 dark:text-neutral-300">KST</p>
+                        </div>
                         {history.deliveries.length ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
