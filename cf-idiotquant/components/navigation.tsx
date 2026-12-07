@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 import ThemeChanger from "@/components/theme_changer";
 import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 import { StockSearchTrigger, useStockSearchModal } from "@/components/stock-search-provider";
+import { ResearchPassBadge } from "@/components/research-pass-badge";
 import { PageShareTools } from "@/components/page-share";
 import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
@@ -374,7 +375,10 @@ export function NavbarWithSimpleLinks() {
       </div>}
       <nav aria-label={t("allServices")}>
         {groups.filter(group => group.items.length || group.items === researchNav).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
-          <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{group.label}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">
+            {group.label}
+            {group.items === researchNav && status === "authenticated" && <ResearchPassBadge />}
+          </p>
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
             return <Link key={item.href} href={item.href}

@@ -22,12 +22,14 @@ function focusConfirmation(heading: HTMLHeadingElement | null) {
     heading?.focus();
 }
 
-export default function PayAppPaymentHistory({ payments, payappPayments, loading, onRefresh, onRefund }: {
+export default function PayAppPaymentHistory({ payments, payappPayments, loading, onRefresh, onRefund, currentId }: {
     payments: Payment[];
     payappPayments: PayAppPayment[];
     loading: boolean;
     onRefresh: () => void;
     onRefund: (orderId: string, status: "pending" | "refunded") => void;
+    /** 지금 이용 중인 이용권의 결제. 그 줄에 "이용 중" 을 붙인다. */
+    currentId?: string;
 }) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
@@ -76,9 +78,10 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
             {rows.length ? (
                 <ul className="mt-2 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
                     {rows.map(({ id, date, payment }) => {
+                        const current = id === currentId && <span className="ml-2 rounded-full border border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2 text-xs font-semibold leading-5 text-[var(--service-accent-ink)]">이용 중</span>;
                         if (!("refundStatus" in payment)) return (
                             <li key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm">
-                                <time dateTime={date}>{billingDate.format(new Date(date))}</time>
+                                <span><time dateTime={date}>{billingDate.format(new Date(date))}</time>{current}</span>
                                 <span className="font-semibold tabular-nums">{formatBillingAmount(payment)}</span>
                             </li>
                         );
@@ -89,7 +92,7 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                             <li key={id} className="py-3 text-sm">
                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                                     <div>
-                                        <p className="font-semibold">{plan}</p>
+                                        <p className="font-semibold">{plan}{current}</p>
                                         <time dateTime={date} className="block text-neutral-600 dark:text-neutral-300">{billingDate.format(new Date(date))}</time>
                                     </div>
                                     <div className="flex flex-wrap items-center justify-end gap-x-2 text-right">

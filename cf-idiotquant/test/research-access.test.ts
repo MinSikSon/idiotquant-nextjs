@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasPaidResearchAccess, parseResearchDestination } from "@/lib/researchAccess";
+import { hasPaidResearchAccess, parseResearchDestination, passDaysLeft, researchPassExpiresAt } from "@/lib/researchAccess";
 
 const now = Date.parse("2026-11-29T00:00:00Z");
 const pass = { provider: "paddle", status: "active", expiresAt: "2026-12-29T00:00:00Z" };
@@ -61,4 +61,18 @@ test("구독 후 같은 기능으로 돌아가며 외부 주소는 허용하지 
     for (const invalid of ["//example.com/analyze", "/analyze/../billing", "/compare#details", ["/compare", "/screener"]]) {
         assert.equal(parseResearchDestination(invalid), undefined);
     }
+});
+
+test("페이앱 이용권으로 열렸을 때만 만료 시각을 알려 준다", () => {
+    const payapp = { ...pass, provider: "payapp" };
+    assert.equal(researchPassExpiresAt({ success: true, data: { alerts: payapp } }, false, now), payapp.expiresAt);
+    // 자동 갱신 구독은 만료일이 아니라 다음 결제일이라 보여 주지 않는다.
+    assert.equal(researchPassExpiresAt({ success: true, data: { alerts: pass, paddle: subscription } }, false, now), null);
+    assert.equal(researchPassExpiresAt({ success: true, data: { alerts: { ...payapp, status: "expired" } } }, false, now), null);
+});
+
+test("남은 날은 하루가 안 남아도 1일로 센다", () => {
+    assert.equal(passDaysLeft("2026-12-29T00:00:00Z", now), 30);
+    assert.equal(passDaysLeft("2026-11-29T01:00:00Z", now), 1);
+    assert.equal(passDaysLeft("2026-11-28T00:00:00Z", now), 0);
 });

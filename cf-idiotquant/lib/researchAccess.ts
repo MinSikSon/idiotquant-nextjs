@@ -41,5 +41,19 @@ export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = 
     return provider === "paddle" && paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
 }
 
+/** 리서치를 연 이용권의 만료 시각. 자동 갱신되는 구독이거나 열리지 않았으면 null. */
+export function researchPassExpiresAt(payload: unknown, sandbox: boolean, now = Date.now()): string | null {
+    if (!hasPaidResearchAccess(payload, sandbox, now)) return null;
+    const pass = activePass(record(record(payload)?.data), now);
+    return pass?.provider === "payapp" ? pass.expiresAt as string : null;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/** 만료까지 남은 날. 하루가 안 남아도 1일로 센다. */
+export function passDaysLeft(expiresAt: string, now = Date.now()) {
+    return Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / DAY));
+}
+
 /** 얼리액세스 동안에는 로그인한 회원이면 결제 없이 종목 분석을 쓴다. */
 export const EARLY_ACCESS = process.env.NEXT_PUBLIC_EARLY_ACCESS === "true";
