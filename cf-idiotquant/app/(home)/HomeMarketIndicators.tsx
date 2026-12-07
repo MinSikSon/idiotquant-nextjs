@@ -1,6 +1,7 @@
 import { dollarSources, getDollarRates, getGoldPrice } from "./marketData";
 import HeaderSlot from "./HeaderSlot";
 import styles from "./marketIndicators.module.css";
+import { useTranslations } from "next-intl";
 
 const format = new Intl.NumberFormat("ko-KR", {
     minimumFractionDigits: 2,
@@ -49,30 +50,31 @@ export function MarketTicker({ dollars, gold, pending = false }: {
     gold?: Awaited<ReturnType<typeof getGoldPrice>>;
     pending?: boolean;
 }) {
-    const missing = pending ? "조회 중" : "조회 불가";
+    const t = useTranslations("marketTicker");
+    const missing = pending ? t("loading") : t("unavailable");
     const previous = dollars?.previousRate;
     const dollarChange = dollars && previous !== undefined && dollars.rate !== previous && (
         <span className={dollars.rate > previous ? styles.up : styles.down}>
             <TrendMark up={dollars.rate > previous} />
-            <span className="sr-only">{dollars.rate > previous ? "상승" : "하락"}</span>
+            <span className="sr-only">{dollars.rate > previous ? t("up") : t("down")}</span>
             {format.format(Math.abs(dollars.rate - previous))} {dollars.rate > previous ? "+" : "-"}{percent(previous, dollars.rate)}
         </span>
     );
     const averageGap = dollars && (
         <span className={styles.note}>
             <AverageGauge rate={dollars.rate} average={dollars.average} />
-            현재 환율 {percent(dollars.average, dollars.rate)} {dollars.rate < dollars.average ? "낮음" : "높음"}
+            {t(dollars.rate < dollars.average ? "belowAverage" : "aboveAverage", { percent: percent(dollars.average, dollars.rate) })}
         </span>
     );
     const items = [
-        { label: "원·달러", value: dollars?.rate, extra: dollarChange },
-        { label: "3년평균", value: dollars?.average, extra: averageGap },
-        { label: "금 USD/oz", value: gold?.price },
+        { label: t("usdKrw"), value: dollars?.rate, extra: dollarChange },
+        { label: t("average"), value: dollars?.average, extra: averageGap },
+        { label: t("gold"), value: gold?.price },
     ];
-    const dollarSource = dollarSources[dollars?.source ?? "fred"];
+    const source = dollars?.source ?? "fred";
     const sources = [
-        `환율 ${dollarSource.name}${dollars ? ` ${dollars.date} ${dollars.saved ? "저장된 관측값" : "관측값"}, 평균 ${dollars.startDate} ~ ${dollars.date}` : ""}`,
-        `금값 Gold API${gold ? ` ${goldTime.format(new Date(gold.date))} 한국 시간` : ""}`,
+        `${t("fxSource", { name: source === "fed" ? t("fed") : dollarSources[source].name })}${dollars ? ` ${t("fxDetail", { date: dollars.date, saved: String(Boolean(dollars.saved)), start: dollars.startDate })}` : ""}`,
+        `${t("goldSource")}${gold ? ` ${t("goldTime", { time: goldTime.format(new Date(gold.date)) })}` : ""}`,
     ].join("\n");
 
     const list = items.map(({ label, value, extra }) => (
@@ -85,7 +87,7 @@ export function MarketTicker({ dollars, gold, pending = false }: {
 
     return (
         <HeaderSlot>
-            <section className={styles.ticker} aria-label="환율과 금값" aria-busy={pending} title={sources}>
+            <section className={styles.ticker} aria-label={t("label")} aria-busy={pending} title={sources}>
                 <div className={styles.track}>
                     <div className={styles.run}>{list}</div>
                     <div className={styles.run} aria-hidden="true">{list}</div>
