@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
@@ -24,17 +24,31 @@ export type BillingMember = {
 type MemberPage = { members: BillingMember[]; nextAfter: string | null };
 
 /** `/admin/users` 의 한 줄. 이용권 목록에 없는 가입·로그인 정보만 골라 계정 ID 로 붙인다. */
-type AccountInfo = { id: string; nickname?: string | null; plan: string; role: string; createdAt: number | null; lastLoginAt: number | null };
+type AccountInfo = { id: string; nickname?: string | null; role: string; createdAt: number | null; lastLoginAt: number | null };
 
-const planLabels: Record<string, string> = { free: "Free", pro: "Pro", business: "Business" };
 const day = (seconds: number | null) => seconds ? new Date(seconds * 1000).toLocaleDateString("ko-KR") : "—";
+const monthDay = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" });
 
 export const billingPanel = "rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card dark:border-border-subtle-dark dark:bg-surface-dark-card";
 const input = "min-h-11 rounded-[var(--radius-control)] border border-neutral-400 bg-transparent px-3 text-base focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card";
 
+const badgeTones = {
+    good: "border-green-700 bg-green-50 text-green-800 dark:border-green-400 dark:bg-green-950 dark:text-green-200",
+    wait: "border-amber-700 bg-amber-50 text-amber-800 dark:border-amber-400 dark:bg-amber-950 dark:text-amber-200",
+    off: "border-neutral-300 bg-neutral-100 text-neutral-700 dark:border-border-subtle-dark dark:bg-surface-dark-hover dark:text-neutral-300",
+};
+
+/** 이용권·결제·취소 상태 배지. 활성·완료는 초록, 대기는 주황, 나머지는 회색. */
+export function StatusBadge({ tone, children }: { tone: keyof typeof badgeTones; children: ReactNode }) {
+    return <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold ${badgeTones[tone]}`}>{children}</span>;
+}
+
+export const billingStatusTone = (status: string): keyof typeof badgeTones =>
+    status === "active" || status === "paid" ? "good" : status === "pending" ? "wait" : "off";
+
 export function MemberProviders({ providers }: { providers: string[] }) {
     return (
-        <span className="flex flex-wrap gap-1.5">
+        <span className="inline-flex flex-wrap gap-1.5">
             {providers.length ? providers.map(provider => (
                 <span key={provider} className="rounded border border-neutral-200 px-1.5 py-0.5 text-xs dark:border-border-subtle-dark">
                     {providerLabels[provider] ?? provider}
@@ -93,16 +107,16 @@ export default function BillingMembers({ onSelect, revision }: {
     const nextAfter = page?.nextAfter;
     return (
         <section aria-labelledby="billing-members" className={billingPanel}>
-            <form className="space-y-3 p-4" onSubmit={event => {
+            <form className="px-4 py-3" onSubmit={event => {
                 event.preventDefault();
                 setCursors([""]);
                 setQuery(inputQuery.trim());
                 setRefresh(value => value + 1);
             }}>
                 <h2 id="billing-members" className="sr-only">회원 목록</h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_10rem]">
                     <div className="col-span-2 min-w-0 sm:col-span-1">
-                        <label htmlFor="billing-account" className="mb-1 block text-sm">로그인 이메일 또는 계정 ID</label>
+                        <label htmlFor="billing-account" className="mb-1 block text-xs text-neutral-700 dark:text-neutral-300">로그인 이메일 또는 계정 ID</label>
                         <div className="flex gap-2">
                             <input id="billing-account" type="search" autoComplete="off" maxLength={254}
                                 className={`${input} min-w-0 flex-1`} value={inputQuery} onChange={event => {
@@ -116,7 +130,7 @@ export default function BillingMembers({ onSelect, revision }: {
                         </div>
                     </div>
                     <label className="block min-w-0 text-sm">
-                        <span className="mb-1 block">로그인 수단</span>
+                        <span className="mb-1 block text-xs text-neutral-700 dark:text-neutral-300">로그인 수단</span>
                         <select className={`${input} w-full`} value={provider} onChange={event => {
                             setCursors([""]);
                             setProvider(event.target.value);
@@ -127,7 +141,7 @@ export default function BillingMembers({ onSelect, revision }: {
                         </select>
                     </label>
                     <label className="block min-w-0 text-sm">
-                        <span className="mb-1 block">이용권 상태</span>
+                        <span className="mb-1 block text-xs text-neutral-700 dark:text-neutral-300">이용권 상태</span>
                         <select className={`${input} w-full`} value={status} onChange={event => {
                             setCursors([""]);
                             setStatus(event.target.value);
@@ -148,7 +162,7 @@ export default function BillingMembers({ onSelect, revision }: {
                     <table className="w-full text-sm">
                         <thead className="bg-surface-canvas dark:bg-surface-dark-hover">
                             <tr>
-                                {["이름 / 닉네임", "로그인 이메일", "로그인 수단", "플랜", "역할", "이용권", "구독일", "가입일", "마지막 로그인", ""].map(label =>
+                                {["회원", "로그인 이메일 · 수단", "이용권", "첫 구독", "가입 / 최근 로그인", ""].map(label =>
                                     <th key={label} scope="col" className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap">{label || <span className="sr-only">이력</span>}</th>
                                 )}
                             </tr>
@@ -159,19 +173,27 @@ export default function BillingMembers({ onSelect, revision }: {
                                 return (
                                     <tr key={member.id}>
                                         <td className="px-4 py-2 min-w-40 [overflow-wrap:anywhere]">
-                                            <span className="block font-semibold">{member.name || "—"}</span>
-                                            {account?.nickname && <span className="block text-xs">닉네임 {account.nickname}</span>}
+                                            <span className="flex flex-wrap items-center gap-x-1.5">
+                                                <span className="font-semibold">{member.name || "—"}</span>
+                                                {account?.nickname && <span className="text-xs text-neutral-700 dark:text-neutral-300">· {account.nickname}</span>}
+                                                {account?.role === "admin" && <StatusBadge tone="off">관리자</StatusBadge>}
+                                            </span>
                                             <span className="block text-xs text-neutral-700 dark:text-neutral-300">ID {member.id}</span>
                                         </td>
-                                        <td className="px-4 py-2 [overflow-wrap:anywhere]">{member.email ?? "—"}</td>
-                                        <td className="px-4 py-2"><MemberProviders providers={member.providers} /></td>
-                                        <td className="px-4 py-2 whitespace-nowrap">{account ? planLabels[account.plan] ?? account.plan : "—"}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap">{account?.role === "admin" ? "관리자" : account ? "user" : "—"}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap font-medium">{billingStatusLabels[member.status]}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{subscribedAt?.has(member.id) ? new Date(subscribedAt.get(member.id)!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.createdAt ?? null)}</td>
-                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{day(account?.lastLoginAt ?? null)}</td>
                                         <td className="px-4 py-2">
+                                            <span className="mr-1.5">{member.email ?? "—"}</span>
+                                            {member.providers.length > 0 && <MemberProviders providers={member.providers} />}
+                                        </td>
+                                        <td className="px-4 py-2 whitespace-nowrap">
+                                            <StatusBadge tone={billingStatusTone(member.status)}>{billingStatusLabels[member.status]}</StatusBadge>
+                                            {member.status === "active" && member.expiresAt && <span className="ml-1.5 text-xs tabular-nums text-neutral-700 dark:text-neutral-300">~{monthDay.format(new Date(member.expiresAt))}</span>}
+                                        </td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">{subscribedAt?.has(member.id) ? new Date(subscribedAt.get(member.id)!).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" }) : "—"}</td>
+                                        <td className="px-4 py-2 whitespace-nowrap tabular-nums">
+                                            {day(account?.createdAt ?? null)}
+                                            <span className="text-xs text-neutral-700 dark:text-neutral-300"> / {day(account?.lastLoginAt ?? null)}</span>
+                                        </td>
+                                        <td className="px-4 py-2 text-right">
                                             <button type="button" className={`${PAGE_ACTION_CLS} whitespace-nowrap`}
                                                 aria-label={`${member.name || member.email || member.id} 결제·발송 이력 보기`}
                                                 onClick={() => onSelect(member.id, member)}>이력 보기</button>
