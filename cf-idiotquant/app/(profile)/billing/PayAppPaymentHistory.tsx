@@ -12,25 +12,35 @@ type Period = { startsAt: string; endsAt: string };
 export type RefundOffer =
     | ({ status: "early" | "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
     | { status: "none" }
-    | { status: "pending" | "refunded"; amount: number };
+    // reason "upgrade": 더 긴 이용권으로 바꿔 워커가 자동 환불한 이용권.
+    | { status: "pending" | "refunded"; amount: number; reason?: "upgrade" };
 export type RefundResult = Extract<RefundOffer, { status: "pending" | "refunded" }>;
 export type PayAppPayment = {
     orderId: string;
     plan: PassPlan;
     paidAt: string;
     amount: number;
+    /** 이용 기간. 결제 전에 취소된 결제는 null. */
+    startsAt: string | null;
+    endsAt: string | null;
+    /** 이 결제로 바꾼 기존 이용권의 결제. */
+    upgradeOf: string | null;
     refund: RefundOffer;
 };
 
 const won = (amount: number) => `${new Intl.NumberFormat("ko-KR").format(amount)}원`;
 const periodDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
 
-function refundLabel(payment: PayAppPayment) {
+function refundLabel(payment: PayAppPayment, switchedTo?: PassPlan) {
     const { refund } = payment;
     if (refund.status === "none") return "이용 기간 종료";
     if (refund.status !== "pending" && refund.status !== "refunded") return null;
+    const state = refund.status === "pending" ? "환불 처리 중" : "환불 완료";
+    if (refund.reason === "upgrade") {
+        return `${switchedTo ? `${passPlans[switchedTo].months}개월로 ` : ""}바꿈 · ${won(refund.amount)} ${state}`;
+    }
     const partial = refund.amount < payment.amount ? `${won(refund.amount)} ` : "";
-    return `${partial}${refund.status === "pending" ? "환불 처리 중" : "환불 완료"}`;
+    return `${partial}${state}`;
 }
 
 function focusConfirmation(heading: HTMLHeadingElement | null) {
@@ -112,13 +122,16 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
                         const plan = `${passPlans[payment.plan].months}개월 이용권`;
                         const refundable = payment.refund.status === "early" || payment.refund.status === "prorated";
                         const confirming = offer && selected?.orderId === id;
-                        const label = refundLabel(payment);
+                        const label = refundLabel(payment, payappPayments.find(other => other.upgradeOf === id)?.plan);
                         return (
                             <li key={id} className="py-3 text-sm">
                                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                                     <div>
                                         <p className="font-semibold">{plan}{current}</p>
                                         <time dateTime={date} className="block text-neutral-600 dark:text-neutral-300">{billingDate.format(new Date(date))}</time>
+                                        {payment.startsAt && payment.endsAt && payment.refund.status !== "refunded" && <p className="text-neutral-600 dark:text-neutral-300">
+                                            이용 <time dateTime={payment.startsAt}>{periodDate.format(new Date(payment.startsAt))}</time> ~ <time dateTime={payment.endsAt}>{periodDate.format(new Date(payment.endsAt))}</time>
+                                        </p>}
                                     </div>
                                     <div className="flex flex-wrap items-center justify-end gap-x-2 text-right">
                                         <div>
