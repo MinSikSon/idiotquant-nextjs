@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,7 +9,6 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "2026년 12월 12일";
 const SELLER_NAME = "MINSIK SON";
-const CONTACT_EMAIL = "funkydj1@naver.com";
 
 export default function RefundPage() {
     return (
@@ -31,15 +31,16 @@ export default function RefundPage() {
             </Section>
 
             <Section title="제3조 (환불 요청 방법)">
-                <List items={[
-                    `로그인 이메일 주소와 결제 일시를 적어 ${CONTACT_EMAIL} 으로 요청할 수 있습니다.`,
-                    "결제 내역은 프로필의 ‘이용권 관리’에서 확인할 수 있습니다.",
-                ]} />
+                <ol className="list-decimal pl-5 space-y-1.5 marker:text-neutral-400 dark:marker:text-neutral-500">
+                    <li className="pl-1">결제한 계정으로 로그인한 뒤 <Link href="/billing" className="font-semibold text-brand-ink underline underline-offset-4">이용권 관리</Link>의 결제 내역에서 해당 결제의 ‘환불 요청’을 선택해 주세요.</li>
+                    <li className="pl-1">환불 금액을 확인하고 요청하면 결제 내역에서 처리 상태를 확인할 수 있습니다.</li>
+                </ol>
             </Section>
 
             <Section title="제4조 (환불 처리)">
                 <List items={[
-                    "환불은 결제에 사용한 수단으로 돌려드리며, 카드사·결제수단에 따라 반영까지 영업일 기준 5~10일이 걸릴 수 있습니다.",
+                    "환불은 결제에 사용한 수단으로 돌려드리며, 환불 완료 후 카드사·결제수단에 따라 반영까지 영업일 기준 5~10일이 걸릴 수 있습니다.",
+                    "판매자 정산이 끝난 결제는 PayApp의 반환 절차로 처리 시간이 더 걸릴 수 있습니다.",
                     "환불이 완료되면 해당 결제로 제공된 이용권은 종료되며, 그 뒤에 이어 구매한 이용권의 기간은 앞당겨집니다.",
                 ]} />
             </Section>

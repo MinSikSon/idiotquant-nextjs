@@ -24,7 +24,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         if (isBilling && ![
             'billing', 'billing/checkout', 'billing/confirm', 'billing/cancellation', 'billing/portal',
             'billing/admin', 'billing/admin/members', 'billing/admin/subscriptions', 'billing/admin/cancellation',
-            'billing/mailing', 'billing/mailing/stocks',
+            'billing/mailing', 'billing/mailing/stocks', 'billing/payapp/refund', 'billing/admin/payapp-refunds',
             'billing/sandbox', 'billing/sandbox/checkout', 'billing/sandbox/portal',
             'billing/test', 'billing/test/checkout', 'billing/test/portal',
         ].includes(path)) {

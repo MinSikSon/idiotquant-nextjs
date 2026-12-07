@@ -8,6 +8,8 @@ import { Check, ChevronDown, LockKeyhole } from "lucide-react";
 import { hasPaidResearchAccess, passDaysLeft, RESEARCH_FEATURES, type ResearchPath } from "@/lib/researchAccess";
 import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 import { useClientQuery } from "@/lib/utils/clientQuery";
+import EarlyAccessNotice from "./EarlyAccessNotice";
+import PayAppPaymentHistory, { type PayAppPayment, type Payment } from "./PayAppPaymentHistory";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
 type PayAppSdk = {
@@ -15,9 +17,10 @@ type PayAppSdk = {
     setTarget(target: string): void;
     payrequest(params: Record<string, string>): void;
 };
-type Payment = { stripe_session_id: string; paid_at: string; amount: number; currency: string };
+
 type BillingData = {
     payments: Payment[];
+    payappPayments?: PayAppPayment[];
     returnStatus: "paid" | "pending" | "canceled" | null;
     payapp?: { userid: string };
     alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string } | null;
@@ -38,10 +41,11 @@ function waitForBillingRetry(signal: AbortSignal) {
     });
 }
 
-export default function PayAppCheckout({ returnedSessionId, researchDestination, initialPlan }: {
+export default function PayAppCheckout({ returnedSessionId, researchDestination, initialPlan, earlyAccess = false }: {
     returnedSessionId: string | null;
     researchDestination?: { path: ResearchPath; href: string };
     initialPlan: PassPlan;
+    earlyAccess?: boolean;
 }) {
     const submitting = useRef(false);
     const [billing, setBilling] = useState<BillingData | null>(null);
@@ -79,6 +83,14 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
         setLoading(true);
         setLoadError("");
         setRefresh(count => count + 1);
+    }
+
+    function showRefundStatus(orderId: string, refundStatus: "pending" | "refunded") {
+        setBilling(current => current && ({
+            ...current,
+            payappPayments: current.payappPayments?.map(payment =>
+                payment.orderId === orderId ? { ...payment, refundStatus } : payment),
+        }));
     }
 
     async function openCheckout(event: FormEvent<HTMLFormElement>) {
@@ -128,12 +140,71 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     // 새 이용권은 페이앱 이용권 뒤에만 이어 붙는다. 예전 테스트 이용권과는 따로 시작한다.
     const stacking = active && pass?.provider === "payapp";
     const pending = billing?.returnStatus === "pending";
-    const latestPayment = billing?.payments[0];
+    // 환불한 결제는 빼고 가장 최근 결제. 이용 중이면 이 결제를 맨 위와 결제 내역에 표시한다.
+    const latestPayment = billing && [
+        ...(billing.payappPayments ?? []).filter(payment => payment.refundStatus !== "refunded")
+            .map(payment => ({ id: payment.orderId, paidAt: payment.paidAt, amount: formatBillingAmount({ amount: payment.amount, currency: "krw" }) })),
+        ...billing.payments.map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: formatBillingAmount(payment) })),
+    ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
     const showCheckout = !active || extending;
     const status = billing?.returnStatus === "paid" ? "결제가 확인되었습니다."
         : pending ? "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다."
         : billing?.returnStatus === "canceled" ? "결제가 취소되었습니다."
         : returnedSessionId && billing ? "이 계정에서 해당 결제 내역을 찾을 수 없습니다." : "";
+
+    const passCard = "rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5";
+    const passSummary = <>
+        <h2 id="billing-offer" className="text-lg font-semibold">내 이용권</h2>
+        {active && pass ? (
+            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-accent-ink)] bg-[var(--service-accent)] p-3">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-on"><Check size={18} strokeWidth={2.5} /></span>
+                <div className="min-w-0 text-sm">
+                    <p role="status" className="text-base font-semibold text-[var(--service-accent-ink)]">이용 중 · {passDaysLeft(pass.expiresAt)}일 남음</p>
+                    <p className="text-neutral-700 dark:text-neutral-300"><time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>까지</p>
+                    {latestPayment && <p className="mt-1.5">
+                        최근 결제 <span className="font-semibold">{billingDate.format(new Date(latestPayment.paidAt))} · {latestPayment.amount}</span>
+                    </p>}
+                </div>
+            </div>
+        ) : (
+            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-line)] bg-[var(--service-soft)] p-3">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--service-line)] bg-[var(--service-panel)]"><LockKeyhole size={17} /></span>
+                <div className="min-w-0 text-sm">
+                    <p role="status" className="text-base font-semibold">잠김 · {pass?.status === "expired" ? "이용권 만료" : pass?.status === "canceled" ? "이용권 취소" : "이용권 없음"}</p>
+                    {pass && <p className="text-neutral-600 dark:text-neutral-300">
+                        {pass.status === "canceled" ? "기존 만료 시각" : "만료 시각"} <time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>
+                    </p>}
+                    <p className="mt-1 text-neutral-600 dark:text-neutral-300">이용권을 사면 종목 검색·발굴·분석·비교가 바로 열립니다.</p>
+                </div>
+            </div>
+        )}
+        {active && <p className="mt-3 text-sm">종목 검색·발굴·분석·비교를 모두 쓰고 있습니다. 지금 다시 결제할 필요는 없습니다.</p>}
+    </>;
+    const paymentHistory = billing && <PayAppPaymentHistory
+        payments={billing.payments}
+        payappPayments={billing.payappPayments ?? []}
+        loading={loading}
+        onRefresh={reload}
+        onRefund={showRefundStatus}
+        currentId={active ? latestPayment?.id : undefined}
+    />;
+    const loadStatus = <>
+        {loading && <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">결제 정보를 불러오는 중입니다.</p>}
+        {loadError && (
+            <div>
+                <p role="alert" className="text-sm">{loadError}</p>
+                <button type="button" onClick={reload} className="service-button-quiet min-h-11 px-3 text-sm font-semibold">다시 불러오기</button>
+            </div>
+        )}
+    </>;
+
+    if (earlyAccess) return (
+        <EarlyAccessNotice researchDestination={researchDestination}>
+            {loadStatus}
+            {!!billing?.payappPayments?.length && <section aria-labelledby="billing-offer" className={passCard}>{passSummary}</section>}
+            {paymentHistory}
+        </EarlyAccessNotice>
+    );
 
     return (
         <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6 sm:py-10">
@@ -147,13 +218,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                 <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">이용권 관리</h1>
             </div>
 
-            {loading && <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">결제 정보를 불러오는 중입니다.</p>}
-            {loadError && (
-                <div>
-                    <p role="alert" className="text-sm">{loadError}</p>
-                    <button type="button" onClick={reload} className="min-h-11 text-sm font-semibold text-brand-ink">다시 불러오기</button>
-                </div>
-            )}
+            {loadStatus}
             {billing && (
                 <>
                     {researchDestination && !loading && hasPaidResearchAccess({ success: true, data: billing }, false) && <Link
@@ -168,32 +233,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                             {pending && <button type="button" onClick={reload} disabled={loading} className="min-h-11 font-semibold text-brand-ink">결제 상태 새로고침</button>}
                         </div>
                     )}
-                    <section aria-labelledby="billing-offer" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
-                        <h2 id="billing-offer" className="text-lg font-semibold">내 이용권</h2>
-                        {active && pass ? (
-                            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-accent-ink)] bg-[var(--service-accent)] p-3">
-                                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-on"><Check size={18} strokeWidth={2.5} /></span>
-                                <div className="min-w-0 text-sm">
-                                    <p role="status" className="text-base font-semibold text-[var(--service-accent-ink)]">이용 중 · {passDaysLeft(pass.expiresAt)}일 남음</p>
-                                    <p className="text-neutral-700 dark:text-neutral-300"><time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>까지</p>
-                                    {latestPayment && <p className="mt-1.5">
-                                        최근 결제 <span className="font-semibold">{billingDate.format(new Date(latestPayment.paid_at))} · {formatBillingAmount(latestPayment)}</span>
-                                    </p>}
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="mt-3 flex gap-3 rounded-lg border border-[var(--service-line)] bg-[var(--service-soft)] p-3">
-                                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--service-line)] bg-[var(--service-panel)]"><LockKeyhole size={17} /></span>
-                                <div className="min-w-0 text-sm">
-                                    <p role="status" className="text-base font-semibold">잠김 · {pass?.status === "expired" ? "이용권 만료" : pass?.status === "canceled" ? "이용권 취소" : "이용권 없음"}</p>
-                                    {pass && <p className="text-neutral-600 dark:text-neutral-300">
-                                        {pass.status === "canceled" ? "기존 만료 시각" : "만료 시각"} <time dateTime={pass.expiresAt}>{billingDate.format(new Date(pass.expiresAt))} (KST)</time>
-                                    </p>}
-                                    <p className="mt-1 text-neutral-600 dark:text-neutral-300">이용권을 사면 종목 검색·발굴·분석·비교가 바로 열립니다.</p>
-                                </div>
-                            </div>
-                        )}
-                        {active && <p className="mt-3 text-sm">종목 검색·발굴·분석·비교를 모두 쓰고 있습니다. 지금 다시 결제할 필요는 없습니다.</p>}
+                    <section aria-labelledby="billing-offer" className={passCard}>
+                        {passSummary}
                         {billing.payapp ? (
                             <div className="mt-4 border-t border-neutral-200 pt-4 dark:border-border-subtle-dark">
                                 {active && <button type="button" aria-expanded={extending} aria-controls="pass-extend"
@@ -220,25 +261,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                         ) : <p className="mt-2 text-sm">현재 이용권을 판매하지 않고 있습니다.</p>}
                         {checkoutError && <p role="alert" className="mt-2 text-sm">{checkoutError}</p>}
                     </section>
-                    <section aria-labelledby="billing-history">
-                        <h2 id="billing-history" className="text-lg font-semibold">결제 내역</h2>
-                        {billing.payments.length ? (
-                            <ul className="mt-2 divide-y divide-neutral-300 border-y border-neutral-300 dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-                                {billing.payments.map(payment => (
-                                    <li key={payment.stripe_session_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-sm">
-                                        <span className="flex flex-wrap items-center gap-2">
-                                            <time dateTime={payment.paid_at}>{billingDate.format(new Date(payment.paid_at))}</time>
-                                            {active && payment === latestPayment && <span className="rounded-full border border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2 text-xs font-semibold leading-5 text-[var(--service-accent-ink)]">이용 중</span>}
-                                        </span>
-                                        <span className="font-semibold tabular-nums">{formatBillingAmount(payment)}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">확인된 결제가 없습니다.</p>}
-                        <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
-                            결제 후 14일 이내에는 전액 환불됩니다. 요청 방법은 <Link href="/refund" className="font-medium text-brand-ink underline underline-offset-4">환불정책</Link>을 확인해 주세요.
-                        </p>
-                    </section>
+                    {paymentHistory}
                 </>
             )}
             <section aria-labelledby="pass-benefits-title" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
