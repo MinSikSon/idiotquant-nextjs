@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { ArrowRight, Heart, Plus } from 'lucide-react';
 import { WATCHLIST_HREF } from '@/lib/investmentFlow';
 import { getWatchReview, type WatchReview } from '@/lib/features/stockLikes/review';
@@ -13,6 +14,7 @@ import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { LikedStockItem } from '@/lib/features/stockLikes/stockLikesSlice';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { useStockSearchModal } from '@/components/stock-search-provider';
+import { useViewAsUser } from '@/lib/viewAsUser';
 
 import { WatchlistPriceLegend, WatchlistStockRow } from '@/components/watchlist-stock-row';
 const panel = 'rounded-xl border border-[var(--newsletter-line)] bg-[var(--newsletter-card)] p-3 sm:p-5';
@@ -28,6 +30,9 @@ export function HomeWatchlist() {
     const [expanded, setExpanded] = useState<string[]>([]);
     const sequence = useRef(0);
     const { openSearch } = useStockSearchModal();
+    const { data: session } = useSession();
+    const viewAsUser = useViewAsUser();
+    const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin' && !viewAsUser;
 
     const load = useCallback(async (signal?: AbortSignal) => {
         const request = ++sequence.current;
@@ -87,7 +92,7 @@ export function HomeWatchlist() {
                     {grouping === 'strategy' && <p className="mb-2 text-xs leading-5 text-[var(--newsletter-muted)]">{t("duplicates")}</p>}
                     {visible.length ? <WatchlistItems items={visible} grouping={grouping} expanded={expanded} onToggle={key => setExpanded(current => current.includes(key) ? current.filter(value => value !== key) : [...current, key])} /> : <p role="status" className="py-6 text-sm text-[var(--newsletter-muted)]">{filter === 'valued' ? t("noValued") : t("allScanned")}</p>}
                     <details className="mt-2 border-t border-[var(--newsletter-line)] text-xs leading-5 text-neutral-600 dark:text-neutral-300"><summary className="flex min-h-11 cursor-pointer items-center">{t("valuationMethod")}</summary><p className="pb-3">{t("valuationBasis")}</p></details>
-                    <div className="flex flex-wrap gap-2 border-t border-[var(--newsletter-line)] pt-3"><Link href="/screener" className={action}>{t("discoverNew")}<ArrowRight size={16} aria-hidden="true" /></Link><Link href="/compare" className={action}>{t("compare")}</Link></div>
+                    <div className="flex flex-wrap gap-2 border-t border-[var(--newsletter-line)] pt-3"><Link href="/screener" className={action}>{t("discoverNew")}<ArrowRight size={16} aria-hidden="true" /></Link>{isAdmin && <Link href="/compare" className={action}>{t("compare")}</Link>}</div>
                     {alertBenefits}
                 </section>
             </>}

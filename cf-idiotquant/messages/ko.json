@@ -271,6 +271,8 @@
     "financialsShort": "재무",
     "popular": "인기",
     "popularHint": "최근 7일 검색 기준 · 최근 검색에 더 높은 가중치",
+    "popularBasis": "최근 7일 검색 기준",
+    "entryHeading": "어떤 종목을 분석할까요?",
     "recent": "최근 검색",
     "financialError": "재무 데이터를 불러오지 못했습니다.",
     "retry": "다시 조회",

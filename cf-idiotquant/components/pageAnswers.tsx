@@ -3,8 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { faqSchema, type FaqItem } from '@/lib/seo-content';
 
 // 클라이언트 도구가 로딩 중이어도 설명과 답변은 서버 HTML에 포함한다.
-export default async function PageAnswers({ title, path, items }: {
-  title: string; path: string; items: readonly FaqItem[];
+export default async function PageAnswers({ title, path, items, related = true }: {
+  title: string; path: string; items: readonly FaqItem[]; related?: boolean;
 }) {
   const t = await getTranslations("faq");
   return (
@@ -18,14 +18,14 @@ export default async function PageAnswers({ title, path, items }: {
           </details>
         ))}
       </div>
-      <nav aria-label={t("related")} className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-brand-ink">
+      {related && <nav aria-label={t("related")} className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm text-brand-ink">
         {[
           ['/quant', t('quant')], ['/screener', t('screener')],
-          ['/compare', t('compare')], ['/analyze', t('analyze')], ['/calculator', t('calculator')],
+          ['/analyze', t('analyze')], ['/calculator', t('calculator')],
         ].filter(([href]) => href !== path).map(([href, label]) => (
           <Link key={href} href={href} className="underline underline-offset-4">{label}</Link>
         ))}
-      </nav>
+      </nav>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(items, path)).replace(/</g, '\\u003c') }} />
     </section>
   );

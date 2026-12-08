@@ -205,20 +205,25 @@ const getHydrated = () => true;
 const getServerHydrated = () => false;
 const EMPTY_TICKERS: string[] = [];
 
-function AnalysisSection({ tab, desktop, active, children }: {
+function AnalysisSection({ tab, desktop, active, aside, children }: {
   tab: DetailTab;
   desktop: boolean;
   active?: boolean;
+  /** 데스크톱 열 제목 줄 오른쪽에 두는 조작. 카드 시작 높이를 네 열이 맞추게 한다. */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("analysis");
   const titleId = `analysis-${tab}-title`;
   if (desktop) return (
     <section className={styles.analysisSection} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.sectionTitle}>
-        <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
-        {t(tab)}
-      </h2>
+      <div className={styles.sectionHead}>
+        <h2 id={titleId} className={styles.sectionTitle}>
+          <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
+          {t(tab)}
+        </h2>
+        {aside}
+      </div>
       <div className={styles.columnScroll} role="region" aria-labelledby={titleId} tabIndex={0}>{children}</div>
     </section>
   );
@@ -652,6 +657,27 @@ function AnalyzeContent() {
     </div>
   );
 
+  // 공시 단위와 그래프·표 전환. 데스크톱은 열 제목 줄, 모바일은 재무 흐름 패널 맨 위에 둔다.
+  const financeControls = (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-300">
+        {krOrUs === 'KR' ? t("krFilings") : t("usFilings")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {([['bars', t('chart')], ['table', t('table')]] as const).map(([mode, label]) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setFinanceView(mode)}
+            aria-pressed={financeView === mode}
+            className={cn("service-button", styles.segmentButton)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
   const chaptersReady = isLoaded && !isDesktop;
   useEffect(() => {
     if (!chaptersReady) return;
@@ -666,6 +692,21 @@ function AnalyzeContent() {
     if (coverElement) cover.observe(coverElement);
     return () => { chapters.disconnect(); cover.disconnect(); };
   }, [chaptersReady, tickerFromUrl]);
+  // 데스크톱은 네 열이 상단바 밑에 닿을 때까지 페이지를 내리고, 닿은 뒤에야 열 안쪽을 스크롤한다.
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const desktopColumnsReady = isPriceLoaded && isDesktop;
+  useEffect(() => {
+    const columns = columnsRef.current;
+    if (!desktopColumnsReady || !columns) return;
+    const sync = () => {
+      const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 48;
+      columns.toggleAttribute('data-pinned', columns.getBoundingClientRect().top <= topbar + 1);
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync); };
+  }, [desktopColumnsReady, tickerFromUrl]);
   // 공유 주소의 장(?tab=)으로 연다.
   useEffect(() => {
     if (chaptersReady && requestedTab !== 'strategy') document.getElementById(`chapter-${requestedTab}`)?.scrollIntoView({ block: 'start' });
@@ -727,10 +768,10 @@ function AnalyzeContent() {
             : <button type="button" onClick={addToEtfDraft} className={isDesktop ? DESKTOP_ANALYZE_ACTION_CLS : cn(PAGE_ACTION_CLS, ANALYZE_ACTION_CLS)}>
                 {isDesktop && <Plus size={17} aria-hidden="true" />}{t("addEtf")}
               </button>)}
-          <Link href={comparisonHref(krOrUs, [tickerLabel], new Date().toLocaleDateString('sv-SE'))}
+          {isAdmin && !viewAsUser && <Link href={comparisonHref(krOrUs, [tickerLabel], new Date().toLocaleDateString('sv-SE'))}
             className={isDesktop ? DESKTOP_ANALYZE_ACTION_CLS : cn(PAGE_PRIMARY_ACTION_CLS, ANALYZE_ACTION_CLS, "dark:text-neutral-950")}>
             {isDesktop && <GitCompareArrows size={17} aria-hidden="true" />}{t("addCompare")}
-          </Link>
+          </Link>}
         </div> : undefined}
         share={{ path: tickerFromUrl ? `/analyze?${shareParams}` : "/analyze" }}
         actions={isPriceLoaded ? <div className="flex min-w-0 flex-col gap-3">
@@ -798,7 +839,7 @@ function AnalyzeContent() {
                 {isLoaded && !isLoggedIn && (
                   <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
                 )}
-                <div className={isDesktop ? styles.analysisColumns : undefined}>
+                <div ref={columnsRef} className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop} active={activeReason?.target === 'strategy'}>
                   {assumptions}{trend}
                   {isLoaded ? (
@@ -830,35 +871,15 @@ function AnalyzeContent() {
 
                 <AnalysisSection tab="risk" desktop={isDesktop}>
                   {!isLoaded ? financialStatus : (
-                    <>
-                      <p className="mb-2 text-sm text-neutral-600 dark:text-neutral-300">{t("riskNotice")}</p>
-                      {krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} />
-                        : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} />}
-                    </>
+                    krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} notice={t("riskNotice")} />
+                      : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} notice={t("riskNotice")} />
                   )}
                 </AnalysisSection>
 
-                <AnalysisSection tab="financials" desktop={isDesktop}>
+                <AnalysisSection tab="financials" desktop={isDesktop} aside={isLoaded ? financeControls : undefined}>
                   {isPriceLoaded && (!isLoaded ? financialStatus : (
                     <div className={cn(styles.panel, styles.financialPanel, "flex min-w-0 flex-col gap-2")}>
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                        <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-300">
-                          {krOrUs === 'KR' ? t("krFilings") : t("usFilings")}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {([['bars', t('chart')], ['table', t('table')]] as const).map(([mode, label]) => (
-                            <button
-                              key={mode}
-                              type="button"
-                              onClick={() => setFinanceView(mode)}
-                              aria-pressed={financeView === mode}
-                              className={cn("service-button", styles.segmentButton)}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      {!isDesktop && financeControls}
 
                       {financeView === 'bars' ? (
                         krOrUs === 'KR'

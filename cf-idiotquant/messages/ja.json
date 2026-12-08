@@ -271,6 +271,8 @@
     "financialsShort": "財務",
     "popular": "人気",
     "popularHint": "直近7日間の検索を集計し、最近の検索ほど重く評価",
+    "popularBasis": "直近7日間の検索",
+    "entryHeading": "どの銘柄を分析しますか？",
     "recent": "最近の検索",
     "financialError": "財務データを取得できませんでした。",
     "retry": "再取得",

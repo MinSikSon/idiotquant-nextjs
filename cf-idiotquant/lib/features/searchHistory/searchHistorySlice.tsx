@@ -15,10 +15,10 @@ export const searchHistorySlice = createAppSlice({
     initialState,
     reducers: (create) => ({
         addKrMarketHistory: create.reducer((state, action: PayloadAction<string>) => {
-            state.krMarketHistory = [...state.krMarketHistory, action.payload];
+            state.krMarketHistory = [...state.krMarketHistory.filter(ticker => ticker !== action.payload), action.payload];
         }),
         addUsMarketHistory: create.reducer((state, action: PayloadAction<string>) => {
-            state.usMarketHistory = [...state.usMarketHistory, action.payload];
+            state.usMarketHistory = [...state.usMarketHistory.filter(ticker => ticker !== action.payload), action.payload];
         }),
 
     }),

@@ -98,9 +98,11 @@ interface Props {
   showHistory: boolean;
   finnhubData: any;
   usDetail: any;
+  /** 참고 결과라는 안내. 결론 제목 바로 밑에 붙인다. */
+  notice?: string;
 }
 
-export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
+export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: Props) {
   const t = useTranslations("risk");
   const statusLabel = (status: "위험" | "주의" | "양호" | "—") =>
     t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]);
@@ -280,6 +282,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory }: Props) {
         <div>
           <p className={styles.conclusionEyebrow}>{t("usTitle")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
+          {notice && <p className={styles.riskIntro}>{notice}</p>}
         </div>
         <span className={styles.riskStamp} data-status={overallGrade}>{statusLabel(overallGrade)}</span>
       </div>

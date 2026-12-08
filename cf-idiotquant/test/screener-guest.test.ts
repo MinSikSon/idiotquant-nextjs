@@ -193,25 +193,12 @@ test('로그인 사용자는 전체 목록의 묶기와 팩터 실험실을 유�
   assert.equal(page.find('FactorWorkbench').props.items.length, 45);
 });
 
-test('비로그인 비교는 4종목까지 선택한다', () => {
+test('관리자가 아니면 종목 비교를 고를 수 없다', () => {
   const page = screen();
-  const compareControls = () => page.nodes().find(node => node.props?.['aria-label'] === '선택한 종목 비교');
-  assert.equal(compareControls(), undefined);
-  const first = page.nodes().find(node => node.type === 'StockValuationRow').props;
-  first.actions.toggleComparison(first.item.ticker);
-  page.render();
-  assert.ok(compareControls());
-  assert.equal(page.nodes().find(node => node.type === 'StockValuationRow').props.comparison.selected, true);
-  for (let index = 1; index < 4; index++) {
-    page.nodes().filter(node => node.type === 'StockValuationRow')[index].props.comparison.toggle();
-    page.render();
-  }
-  const rows = page.nodes().filter(node => node.type === 'StockValuationRow');
-  assert.equal(rows[4].props.comparison.disabled, true);
-  assert.equal(rows[0].props.comparison.disabled, false);
-  rows[4].props.comparison.toggle();
-  page.render();
-  assert.equal(page.nodes().filter(node => node.type === 'StockValuationRow' && node.props.comparison.selected).length, 4);
+  const row = page.nodes().find(node => node.type === 'StockValuationRow').props;
+  assert.equal(row.actions.toggleComparison, undefined);
+  assert.equal(row.comparison, undefined);
+  assert.equal(page.nodes().find(node => node.props?.['aria-label'] === '선택한 종목 비교'), undefined);
 });
 
 
