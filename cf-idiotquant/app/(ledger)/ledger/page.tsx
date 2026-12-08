@@ -562,7 +562,7 @@ export default function LedgerPage() {
                     </div>
                 )}
 
-                  <div className={cn(CARD_CLS, "sticky top-[var(--topbar-h)] z-30 md:static md:z-auto")}>
+                  <div className={cn(CARD_CLS, "sticky top-[var(--topbar-h)] z-30 md:static md:z-auto lg:col-span-2")}>
                     <div className="flex items-center justify-center gap-1 p-1.5">
                         <button
                             type="button"
@@ -685,6 +685,33 @@ export default function LedgerPage() {
                         </div>
                     )}
                 </div>
+
+                {/* ④ 자산·부채 — 아래 내역은 **흐름**(이 달 들어오고 나간 돈)이고
+                    이 칸은 **잔고**(달이 끝난 시점에 가진 것과 갚을 것)다.
+                    흐름을 아무리 더해도 잔고가 안 나오므로 따로 적는다.
+                    달마다 가장 먼저 챙기는 칸이라 달 고르개 바로 밑에 펼쳐 둔다.
+                    데스크톱 두 열에서는 달 고르개와 함께 두 열에 걸친다 — 한 열에만 두면
+                    펼친 이 칸의 높이만큼 옆 열이 비어 요약이 첫 화면 밖으로 밀린다. */}
+                <SecondarySection title="자산·부채 관리" defaultOpen className="lg:col-span-2">
+                <BalancePanel
+                    month={month}
+                    thisMonthKst={thisMonth}
+                    balances={balances}
+                    mutating={mutating}
+                    range={balanceRange}
+                    onRange={setBalanceRange}
+                    onMonth={(m) => dispatch(setLedgerMonth(m))}
+                    onSave={async (assets, liabilities, items) => {
+                        // **결과를 돌려준다.** 예전에는 던지고 잊어서, 워커가 404 를 내도
+                        // 폼이 닫히고 값은 그대로였다 — 「저장했는데 반영이 안 된다」의 정체다.
+                        const r = await dispatch(reqPutLedgerBalance({ month, assets, liabilities, items }));
+                        const failed = (r as unknown as { error?: { message?: string } }).error;
+                        return failed ? (failed.message ?? "알 수 없는 오류") : null;
+                    }}
+                    onClear={() => dispatch(reqDeleteLedgerBalance(month))}
+                />
+
+                </SecondarySection>
 
                 {/* ② 요약 — 남은 돈을 크게 한 줄, 아래에 수입·소비·저축 세 칸.
                     소비와 저축을 한 칸에 묶으면 "이번 달 얼마 썼나"를 다시 셈해야 한다. */}
@@ -892,30 +919,6 @@ export default function LedgerPage() {
                         ))}
                     </div>
                 </section>
-                </SecondarySection>
-
-                {/* ④ 자산·부채 — 위까지가 **흐름**(이 달 들어오고 나간 돈)이고
-                    여기서부터가 **잔고**(달이 끝난 시점에 가진 것과 갚을 것)다.
-                    흐름을 아무리 더해도 잔고가 안 나오므로 따로 적는다. */}
-                <SecondarySection title="자산·부채 관리">
-                <BalancePanel
-                    month={month}
-                    thisMonthKst={thisMonth}
-                    balances={balances}
-                    mutating={mutating}
-                    range={balanceRange}
-                    onRange={setBalanceRange}
-                    onMonth={(m) => dispatch(setLedgerMonth(m))}
-                    onSave={async (assets, liabilities, items) => {
-                        // **결과를 돌려준다.** 예전에는 던지고 잊어서, 워커가 404 를 내도
-                        // 폼이 닫히고 값은 그대로였다 — 「저장했는데 반영이 안 된다」의 정체다.
-                        const r = await dispatch(reqPutLedgerBalance({ month, assets, liabilities, items }));
-                        const failed = (r as unknown as { error?: { message?: string } }).error;
-                        return failed ? (failed.message ?? "알 수 없는 오류") : null;
-                    }}
-                    onClear={() => dispatch(reqDeleteLedgerBalance(month))}
-                />
-
                 </SecondarySection>
 
                 {goalStorageKey && (

@@ -148,3 +148,40 @@ test("저장된 항목을 다시 편집할 때 음수 수익률과 0%를 보존�
     ];
     assert.deepEqual(balanceItems({ ...row("2026-03", 100, 30), items }), items);
 });
+
+test("앞 달 값 가져오기 — 종류와 이름으로 짝짓는다", async () => {
+    const { carryChoices, mergeByName } = await import("@/lib/features/ledger/balances");
+    const a = (name: string, amount: number, rate: number | null = null) =>
+        ({ kind: "asset" as const, name, amount, rate });
+    const l = (name: string, amount: number, rate: number | null = null) =>
+        ({ kind: "liability" as const, name, amount, rate });
+
+    const nov = [a("예금", 12_000_000, 3.1), a("적금", 3_000_000), l("전세대출", 21_000_000, 4.2), l("예금", 5)];
+    const dec = [a("예금 ", 12_500_000, 3.1), a("비상금", 800_000), l("전세대출", 21_000_000, 4.2)];
+
+    const { choices, same } = carryChoices(nov, dec);
+    assert.deepEqual(same.map(s => s.name), ["전세대출"], "똑같은 항목은 후보에서 빠진다");
+    assert.deepEqual(choices.map(c => [c.item.kind, c.item.name, c.current?.amount ?? null]), [
+        ["asset", "예금", 12_500_000],   // 앞뒤 공백은 같은 이름
+        ["asset", "적금", null],         // 새 항목
+        ["liability", "예금", null],     // 이름이 같아도 종류가 다르면 다른 항목
+    ]);
+
+    const merged = mergeByName(dec, [nov[0]!, nov[1]!]);
+    assert.deepEqual(merged.map(m => [m.name, m.amount]), [
+        ["예금", 12_000_000],   // 바뀜
+        ["비상금", 800_000],    // 이번 달에만 있는 항목은 그대로
+        ["전세대출", 21_000_000],
+        ["적금", 3_000_000],    // 붙음
+    ]);
+});
+
+test("앞 달 값 가져오기 — 같은 이름이 여럿이면 하나씩 짝짓는다", async () => {
+    const { carryChoices, mergeByName } = await import("@/lib/features/ledger/balances");
+    const a = (name: string, amount: number) => ({ kind: "asset" as const, name, amount, rate: null });
+    const prev = [a("주식", 1), a("주식", 2)];
+    const cur = [a("주식", 1)];
+    assert.equal(carryChoices(prev, cur).same.length, 1);
+    assert.equal(carryChoices(prev, cur).choices[0]!.current, null);
+    assert.deepEqual(mergeByName(cur, prev).map(m => m.amount), [1, 2]);
+});
