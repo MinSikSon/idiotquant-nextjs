@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 const EFFECTIVE_DATE = "2026년 12월 12일";
 const SELLER_NAME = "MINSIK SON";
-const CONTACT_EMAIL = "funkydj1@naver.com";
+const CONTACT_EMAIL = "tofu89223@gmail.com";
 
 export default function TermsPage() {
     return (
