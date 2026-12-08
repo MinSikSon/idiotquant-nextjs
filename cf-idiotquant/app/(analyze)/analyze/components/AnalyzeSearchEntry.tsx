@@ -56,10 +56,15 @@ export default function AnalyzeSearchEntry() {
     return locale !== 'ko' && localized !== (code ?? ticker) ? `${localized} · ${code ?? ticker}` : localized;
   }
 
+  // 같은 종목을 여러 번 찾았어도 최근 순으로 한 번만 보여 준다. 예전에 겹쳐 저장된 기록도 여기서 걸러진다.
+  const recent = [...new Set([...recentStocks].reverse())].slice(0, 8);
+  const popularList = popularStocks.slice(0, 8);
+
   return (
     <div id="analyze-page" className={styles.page}>
-      <PageHeader title={t('search')} className={styles.header} containerClassName={ANALYZE_WIDTH} share={{ path: '/analyze' }} mobileCompact>
-        <div data-analyze-search role="search" aria-label={search('title')} className={cn(ANALYZE_WIDTH, styles.searchRow, styles.searchField)}>
+      <PageHeader title={t('search')} className={cn(styles.header, styles.entryHeader)} containerClassName={cn(ANALYZE_WIDTH, styles.entry)} share={{ path: '/analyze' }} mobileCompact>
+        <div data-analyze-search role="search" aria-label={search('title')} className={cn(ANALYZE_WIDTH, styles.entry, styles.searchRow, styles.searchField, styles.entrySearch)}>
+          <h2 className={styles.entryHeading}>{t('entryHeading')}</h2>
           <SearchAutocomplete validCorpNameArray={data?.allTickers ?? EMPTY_TICKERS} stockNames={stockNames}
             onSearchButton={select} onQueryChange={() => setInvalid(false)} loading={catalog === undefined}
             placeHolder={search('analyzePlaceholder')} />
@@ -71,34 +76,43 @@ export default function AnalyzeSearchEntry() {
         </div>
       </PageHeader>
 
-      <div className={cn(ANALYZE_WIDTH, styles.content, 'pb-6')}>
-        {(popularStocks.length > 0 || recentStocks.length > 0) && <div className="mb-4 space-y-2">
-          {popularStocks.length > 0 && <div className="flex items-center gap-3">
-            <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold" title={t('popularHint')}>
-              <Flame size={14} className="text-brand-ink" aria-hidden="true" />{t('popular')}
-            </span>
-            <div className={cn(styles.historyList, 'min-w-0')}>
-              {popularStocks.slice(0, 8).map(({ ticker, name }, index) => (
-                <Link key={ticker} href={analysisHref(ticker)} className={cn('service-button', styles.stockShortcut)}>
-                  <span className={cn(styles.rank, 'flex size-4 shrink-0 items-center justify-center rounded-full')}>{index + 1}</span>
-                  {shortcutLabel(ticker, name)}
-                </Link>
-              ))}
+      <div className={cn(ANALYZE_WIDTH, styles.entry, styles.content, 'pb-6')}>
+        {/* 데스크톱은 왼쪽 인기, 오른쪽 최근 검색과 관심 통계. 모바일은 최근 검색 · 인기 · 관심 통계 순서로 쌓는다. */}
+        <div className={styles.entryGrid}>
+          {popularList.length > 0 && <section aria-labelledby="analyze-popular" className={styles.entryCard}>
+            <div className={styles.entryHead}>
+              <h3 id="analyze-popular" title={t('popularHint')}><Flame size={14} className="text-brand-ink" aria-hidden="true" />{t('popular')}</h3>
+              <span>{t('popularBasis')}</span>
             </div>
-          </div>}
-          {recentStocks.length > 0 && <div className="flex items-center gap-3">
-            <span className="shrink-0 text-sm font-semibold">{t('recent')}</span>
-            <div className={cn(styles.historyList, 'min-w-0')}>
-              {recentStocks.slice(-8).reverse().map((ticker, index) => (
-                <Link key={`${ticker}:${index}`} href={analysisHref(ticker)} className={cn('service-button', styles.stockShortcut)}>
-                  {shortcutLabel(ticker, ticker)}
-                </Link>
-              ))}
-            </div>
-          </div>}
-        </div>}
-        <StockLikeStats />
-        <AnalysisIntro />
+            <ol className={styles.popularList}>
+              {popularList.map(({ ticker, name }, index) => {
+                const label = shortcutLabel(ticker, name);
+                const code = krStockCode(ticker) ?? krStockCode(name) ?? ticker;
+                return <li key={ticker}>
+                  <Link href={analysisHref(ticker)} className={styles.popularItem}>
+                    <span className={styles.popularRank}>{index + 1}</span>
+                    <span className={styles.popularName}>{label}</span>
+                    {code !== label && <span className={styles.popularTicker}>{code}</span>}
+                  </Link>
+                </li>;
+              })}
+            </ol>
+          </section>}
+          <div className={styles.entrySide}>
+            {recent.length > 0 && <section aria-labelledby="analyze-recent" className={cn(styles.entryCard, styles.entryRecent)}>
+              <div className={styles.entryHead}><h3 id="analyze-recent">{t('recent')}</h3></div>
+              <div className={styles.historyList}>
+                {recent.map(ticker => (
+                  <Link key={ticker} href={analysisHref(ticker)} className={cn('service-button', styles.stockShortcut)}>
+                    {shortcutLabel(ticker, ticker)}
+                  </Link>
+                ))}
+              </div>
+            </section>}
+            <StockLikeStats />
+          </div>
+        </div>
+        <AnalysisIntro examples={popularList.length === 0} />
       </div>
 
       <footer className={cn(ANALYZE_WIDTH, styles.footer, 'border-t py-5')}>

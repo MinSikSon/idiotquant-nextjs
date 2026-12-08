@@ -14,6 +14,8 @@ interface DelistingRiskProps {
   showHistory: boolean;
   kiBS: any;
   kiIS: any;
+  /** 참고 결과라는 안내. 결론 제목 바로 밑에 붙인다. */
+  notice?: string;
 }
 
 type CriterionStatus = "위험" | "주의" | "양호" | "—";
@@ -74,7 +76,7 @@ function OpBar({ val, max }: { val: number; max: number }) {
   );
 }
 
-export function DelistingRisk({ kiBS, kiIS, showHistory }: DelistingRiskProps) {
+export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRiskProps) {
   const t = useTranslations("risk");
   const locale = useLocale();
   const statusLabel = (status: "위험" | "주의" | "양호" | "—") =>
@@ -277,6 +279,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory }: DelistingRiskProps) {
         <div>
           <p className={styles.conclusionEyebrow}>{t("krTitle")} {t("krx")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
+          {notice && <p className={styles.riskIntro}>{notice}</p>}
         </div>
         <span className={styles.riskStamp} data-status={overall}>{statusLabel(overall)}</span>
       </div>

@@ -37,7 +37,7 @@ export default function StockLikeStats({ country, ticker, revision = 0 }: {
     const marketLabel = selectedMarket === 'KR' ? t("kr") : t("us");
 
     return (
-        <section aria-label={t("section")} className="mb-5 rounded-2xl border border-neutral-200 p-4 dark:border-border-subtle-dark sm:p-5">
+        <section aria-label={t("section")} className="rounded-[18px] border-2 border-[var(--service-ink)] bg-[var(--service-panel)] p-4 dark:border-[var(--service-card-border)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-semibold"><Heart size={16} aria-hidden="true" />{t("heading")}</h2>
                 {!country && <div role="group" className="flex gap-2" aria-label={t("market")}>
@@ -60,7 +60,7 @@ export default function StockLikeStats({ country, ticker, revision = 0 }: {
                         <p className="text-sm text-neutral-500">{selected.rank === null ? t("noRank") : t("marketRank", { market: marketLabel, rank: selected.rank })}</p>
                     </div>}
                     <p className="mt-3 text-xs text-neutral-500">{t("summary", { market: marketLabel, stocks: stats.stock_count, saves: stats.total_likes })}</p>
-                    {stats.top.length ? <ol className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-5">
+                    {stats.top.length ? <ol className="mt-2 divide-y divide-[var(--service-line)]">
                         {stats.top.map(stock => {
                             const code = selectedMarket === "KR" ? krStockCode(stock.ticker) ?? krStockCode(stock.name) : stock.ticker;
                             const name = selectedMarket === "KR" ? krStockDisplayName(code ?? stock.ticker, stock.name, locale)
