@@ -130,3 +130,48 @@ export function balancePoints(rows: readonly LedgerBalance[]): BalancePoint[] {
         };
     });
 }
+
+/** 같은 항목인지. **종류와 이름**으로만 맞춘다 — 금액은 달마다 바뀌는 값이다. */
+const sameItem = (a: Pick<BalanceItem, "kind" | "name">, b: Pick<BalanceItem, "kind" | "name">) =>
+    a.kind === b.kind && a.name.trim() === b.name.trim();
+
+/** 앞 달 항목 하나와, 이번 달 폼에서 같은 이름의 항목(없으면 null). */
+export interface CarryChoice {
+    item: BalanceItem;
+    current: BalanceItem | null;
+}
+
+/**
+ * 앞 달 값을 이번 달 폼에 가져올 **후보**를 고른다.
+ *
+ * 금액·수익률까지 똑같은 항목은 가져와도 바뀌는 것이 없어 `same` 으로 따로 낸다.
+ * 같은 이름이 둘 이상이면 나온 순서대로 하나씩 짝짓는다.
+ */
+export function carryChoices(previous: readonly BalanceItem[], current: readonly BalanceItem[]) {
+    const used = new Set<number>();
+    const choices: CarryChoice[] = [];
+    const same: BalanceItem[] = [];
+    for (const item of previous) {
+        const at = current.findIndex((c, i) => !used.has(i) && sameItem(c, item));
+        if (at >= 0) used.add(at);
+        const match = at >= 0 ? current[at]! : null;
+        if (match && match.amount === item.amount && match.rate === item.rate) same.push(item);
+        else choices.push({ item, current: match });
+    }
+    return { choices, same };
+}
+
+/**
+ * 고른 앞 달 항목을 이번 달 폼에 넣는다. 같은 이름은 바꾸고, 없는 이름은 뒤에 붙이고,
+ * 이번 달에만 있는 항목은 그대로 둔다.
+ */
+export function mergeByName<T extends Pick<BalanceItem, "kind" | "name">>(current: readonly T[], picked: readonly T[]): T[] {
+    const next = [...current];
+    const used = new Set<number>();
+    for (const p of picked) {
+        const at = next.findIndex((c, i) => !used.has(i) && sameItem(c, p));
+        if (at >= 0) { next[at] = p; used.add(at); }
+        else { next.push(p); used.add(next.length - 1); }
+    }
+    return next;
+}

@@ -17,7 +17,7 @@
 // 한 차트, 한 세로축 위에 그린다 — 부채가 줄고 자산이 느는 게 같은 화면에서
 // 보여야 「좋아지고 있다」가 눈에 들어온다.
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
     CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer,
     Tooltip, XAxis, YAxis,
@@ -25,8 +25,8 @@ import {
 
 import { cn } from "@/lib/utils";
 import {
-    balancePoints, balanceItems, balanceTotals, netWorth, BALANCE_RANGES,
-    type BalancePoint, type LedgerBalance, type BalanceItem,
+    balancePoints, balanceItems, balanceTotals, carryChoices, mergeByName, netWorth, BALANCE_RANGES,
+    type BalancePoint, type LedgerBalance, type BalanceItem, type CarryChoice,
 } from "@/lib/features/ledger/balances";
 
 const FIELD_LABEL_CLS =
@@ -67,6 +67,10 @@ function compact(n: number) {
  * 그것도 달로 읽히기 때문이다.
  */
 const monthTick = (m: string) => (m.endsWith("-01") ? `${m.slice(2, 4)}년` : `${Number(m.slice(5))}월`);
+
+/** 「11월」. 해가 다르면 「25년 11월」. */
+const monthName = (m: string, from: string) =>
+    `${m.slice(0, 4) === from.slice(0, 4) ? "" : `${m.slice(2, 4)}년 `}${Number(m.slice(5))}월`;
 
 /* ── 색 ───────────────────────────────────────────────────────────
  * 자산·부채·순자산은 극성(늘었나 줄었나)이 아니라 **서로 다른 세 정체성**이다.
@@ -274,11 +278,49 @@ export function BalancePanel({
     const resetDraft = () => {
         setDraft(savedDraft());
         setSaveError(null);
+        setCarried(null);
     };
     const startEdit = () => {
         resetDraft();
         setOpen(true);
     };
+
+    // ── 앞 달 값 가져오기 ──
+    // 가장 가까운 앞 달 기록. 바로 앞 달을 건너뛰었으면 그 전 달이다.
+    const source = balances.filter(b => b.month < month).sort((a, b) => b.month.localeCompare(a.month))[0] ?? null;
+    const sourceItems = balanceItems(source);
+    const sourceName = source ? monthName(source.month, month) : "";
+    /** 시트를 연 순간의 후보. 고르는 동안 목록이 움직이지 않게 그때 값으로 고정한다. */
+    const [pick, setPick] = useState<{ choices: CarryChoice[]; same: BalanceItem[]; on: Set<number> } | null>(null);
+    const [carried, setCarried] = useState<number | null>(null);
+    const [pickDragY, setPickDragY] = useState(0);
+    const pickDragStart = useRef<number | null>(null);
+    const draftItems = (rows: DraftItem[]): BalanceItem[] => rows.map(item => ({
+        kind: item.kind, name: item.name, amount: numOf(item.amount),
+        rate: item.rate.trim() === "" ? null : Number(item.rate),
+    }));
+    const openPick = (rows: DraftItem[]) => {
+        const { choices, same } = carryChoices(sourceItems, draftItems(rows));
+        setPick({ choices, same, on: new Set(choices.map((_, i) => i)) });
+        setPickDragY(0);
+    };
+    const closePick = () => { setPick(null); setPickDragY(0); pickDragStart.current = null; };
+    const applyPick = () => {
+        if (!pick) return;
+        const rows: DraftItem[] = pick.choices.filter((_, i) => pick.on.has(i)).map(({ item }) => ({
+            id: --nextId.current, kind: item.kind, name: item.name,
+            amount: fmt(String(item.amount)), rate: item.rate == null ? "" : String(item.rate),
+        }));
+        setDraft(prev => mergeByName(prev, rows));
+        setCarried(rows.length);
+        closePick();
+    };
+    useEffect(() => {
+        if (!pick) return;
+        const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") closePick(); };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [pick]);
 
     // 달을 바꾸면 그 달의 기록으로 채운다. 취소 후 다시 열 때도 저장된 값으로 시작한다.
     if (previous.month !== month || previous.thisMonth !== thisMonth) {
@@ -319,10 +361,14 @@ export function BalancePanel({
                     <button
                         type="button"
                         disabled={mutating}
-                        onClick={startEdit}
+                        onClick={() => {
+                            startEdit();
+                            // 빈 달은 앞 달 값으로 시작하는 게 보통이다 — 고르는 시트를 바로 연다.
+                            if (!thisMonth && sourceItems.length) openPick([]);
+                        }}
                         className="min-h-[34px] px-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark text-[11px] font-black text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted transition-colors"
                     >
-                        {thisMonth ? "고치기" : "이 달 적기"}
+                        {thisMonth ? "고치기" : sourceItems.length ? `${sourceName} 값 이어 적기` : "이 달 적기"}
                     </button>
                 )}
             </div>
@@ -344,6 +390,21 @@ export function BalancePanel({
                             className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-canvas dark:bg-surface-dark-canvas text-[13px] font-bold tabular-nums text-neutral-800 dark:text-neutral-100"
                         />
                     </div>
+                    {sourceItems.length > 0 && (
+                        <div className="flex items-center justify-between gap-2">
+                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400" aria-live="polite">
+                                {carried === null
+                                    ? <>같은 이름의 항목끼리 맞춰 {sourceName} 값을 가져옵니다.</>
+                                    : <><b className="font-black">{sourceName} 값 {carried}개를 반영했습니다.</b> 저장해야 바뀝니다.</>}
+                            </p>
+                            <button
+                                type="button" disabled={mutating} onClick={() => openPick(draft)}
+                                className="shrink-0 min-h-[36px] px-3 rounded-lg border-2 border-brand text-xs font-black text-brand-ink disabled:opacity-40"
+                            >
+                                {sourceName} 값 반영
+                            </button>
+                        </div>
+                    )}
                     <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                         그 달 <b className="font-black">말 기준</b>입니다. 순자산은 자산에서 부채를 뺀 값이라 따로 적지 않습니다.
                     </p>
@@ -548,6 +609,121 @@ export function BalancePanel({
                                 ))}
                             </LineChart>
                         </ResponsiveContainer>
+                    </div>
+                </div>
+            )}
+
+            {/* ── 앞 달 값 고르기 ── 모바일은 아래 시트, 넓은 화면은 가운데 창.
+                반영 버튼은 시트 맨 아래에 붙여, 항목이 많아 목록을 내려도 엄지 자리에 남게 한다. */}
+            {pick && (
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+                    <div
+                        className="absolute inset-0 bg-neutral-900/45" aria-hidden onClick={closePick}
+                        style={pickDragY ? { opacity: Math.max(0, 1 - pickDragY / 260) } : undefined}
+                    />
+                    <div
+                        role="dialog" aria-modal="true" aria-labelledby="carry-title"
+                        style={pickDragY ? { transform: `translateY(${pickDragY}px)`, transition: "none" } : undefined}
+                        className="relative w-full sm:max-w-md max-h-[92dvh] sm:max-h-[80dvh] flex flex-col bg-surface-card dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl shadow-2xl transition-transform duration-200"
+                    >
+                        {/* 손잡이·제목 줄에서만 끌어내린다 — 목록은 스크롤 영역이다. */}
+                        <div
+                            className="px-4 pt-2 touch-none select-none sm:touch-auto"
+                            onPointerDown={(e) => {
+                                if (window.matchMedia("(min-width: 640px)").matches) return;
+                                pickDragStart.current = e.clientY;
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                            }}
+                            onPointerMove={(e) => {
+                                if (pickDragStart.current !== null) setPickDragY(Math.max(0, e.clientY - pickDragStart.current));
+                            }}
+                            onPointerUp={() => {
+                                if (pickDragStart.current === null) return;
+                                pickDragStart.current = null;
+                                if (pickDragY > 90) closePick();
+                                else setPickDragY(0);
+                            }}
+                            onPointerCancel={() => { pickDragStart.current = null; setPickDragY(0); }}
+                        >
+                            <div className="sm:hidden w-9 h-1 rounded-full bg-neutral-200 dark:bg-surface-dark-muted mx-auto mt-1 mb-3" aria-hidden />
+                            <div className="flex items-baseline justify-between gap-3 pb-2">
+                                <h2 id="carry-title" className="text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white">
+                                    {sourceName} 값 반영
+                                </h2>
+                                <span className="text-xs text-neutral-500 dark:text-neutral-400">{Number(month.slice(5))}월 폼에 넣을 항목을 고르세요</span>
+                            </div>
+                        </div>
+                        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4">
+                            {pick.choices.length === 0 && (
+                                <p className="py-6 text-center text-xs text-neutral-500">{sourceName}과 모두 같아 가져올 항목이 없습니다.</p>
+                            )}
+                            {(["asset", "liability"] as const).map((kind, k) => {
+                                const rows = pick.choices.map((c, i) => [c, i] as const).filter(([c]) => c.item.kind === kind);
+                                if (!rows.length) return null;
+                                const allOn = pick.on.size === pick.choices.length;
+                                return (
+                                    <div key={kind}>
+                                        <div className="flex items-center justify-between pt-2.5 pb-1">
+                                            <h3 className={FIELD_LABEL_CLS}>{kind === "asset" ? "자산" : "부채"}</h3>
+                                            {k === 0 || !pick.choices.some(c => c.item.kind === "asset") ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPick({ ...pick, on: allOn ? new Set() : new Set(pick.choices.map((_, i) => i)) })}
+                                                    className="min-h-[32px] text-xs font-black text-brand-ink"
+                                                >
+                                                    {allOn ? "모두 해제" : "모두 선택"}
+                                                </button>
+                                            ) : null}
+                                        </div>
+                                        {rows.map(([c, i]) => (
+                                            <label key={i} className="flex items-center gap-3 min-h-[52px] py-1.5 border-t border-neutral-100 dark:border-border-subtle-dark cursor-pointer">
+                                                <input
+                                                    type="checkbox" checked={pick.on.has(i)}
+                                                    onChange={() => {
+                                                        const on = new Set(pick.on);
+                                                        if (on.has(i)) on.delete(i); else on.add(i);
+                                                        setPick({ ...pick, on });
+                                                    }}
+                                                    className="h-5 w-5 shrink-0 accent-brand"
+                                                />
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="block break-all text-sm text-neutral-800 dark:text-neutral-100">{c.item.name}</span>
+                                                    <span className="block text-[11px] font-bold text-neutral-400">
+                                                        {c.current ? "값이 다름" : "새 항목"}
+                                                        {c.item.rate != null && ` · ${kind === "asset" ? "수익률" : "연 이자율"} ${c.item.rate}%`}
+                                                    </span>
+                                                </span>
+                                                <span className="text-right tabular-nums">
+                                                    <span className="block text-sm font-black text-neutral-900 dark:text-white">{c.item.amount.toLocaleString("ko-KR")}</span>
+                                                    {c.current && (
+                                                        <span className="block text-[11px] font-bold text-neutral-400">지금 {c.current.amount.toLocaleString("ko-KR")}</span>
+                                                    )}
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                );
+                            })}
+                            {pick.same.length > 0 && (
+                                <p className="pt-2 pb-3 text-[11px] text-neutral-400">
+                                    {sourceName}과 같은 항목 {pick.same.length}개({pick.same.map(s => s.name).join(", ")})는 바뀔 게 없어 빼 두었습니다.
+                                </p>
+                            )}
+                        </div>
+                        <div className="flex gap-2 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-4 border-t border-neutral-100 dark:border-border-subtle-dark">
+                            <button
+                                type="button" onClick={closePick}
+                                className="min-h-[48px] px-4 rounded-xl border border-neutral-200 dark:border-border-subtle-dark text-[13px] font-black text-neutral-500"
+                            >
+                                닫기
+                            </button>
+                            <button
+                                type="button" onClick={applyPick} disabled={pick.on.size === 0}
+                                className="service-button flex-1 min-h-[48px] bg-brand text-brand-on text-[13px] font-black disabled:opacity-40"
+                            >
+                                선택한 {pick.on.size}개 반영
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
