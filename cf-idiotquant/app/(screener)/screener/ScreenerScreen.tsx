@@ -36,6 +36,8 @@ import { StockValuationRow } from "./components/StockValuationRow";
 import { StockRatioRow } from "./components/StockRatioRow";
 import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
+import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
+import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
@@ -473,8 +475,17 @@ function ScreenerContent() {
     const dispatch = useAppDispatch();
     const router = useRouter();
     const rawSearchParams = useSearchParams();
-    const searchParams = useMemo(() => expandWorldcupParams(rawSearchParams.toString()), [rawSearchParams]);
+    const searchParams = useMemo(() => {
+        const params = expandWorldcupParams(rawSearchParams.toString());
+        const shared = readBuildCode(params.get('b'));
+        if (shared && !params.has('country')) params.set('country', shared.country);
+        return params;
+    }, [rawSearchParams]);
     const [sharedWorldcup] = useState(() => readWorldcupCode(rawSearchParams.get('w')));
+    const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
+    const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
+    const [buildSharePath, setBuildSharePath] = useState<string>();
+    const [buildGuideRequest, setBuildGuideRequest] = useState(0);
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
     const [worldcupAnswers, setWorldcupAnswers] = useState<WorldcupAnswer[]>(sharedWorldcup?.answers ?? []);
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
@@ -498,7 +509,7 @@ function ScreenerContent() {
     // (다른 페이지 다녀와 URL 파라미터가 없어도 마지막 필터를 그대로 복원)
     const [saved] = useState(() => {
         // 공개 미리보기에서 이어오면 이전 개인 필터 대신 명시한 조건부터 시작한다.
-        if (sharedWorldcup || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
+        if (sharedWorldcup || sharedBuild || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
         try { return JSON.parse(localStorage.getItem('screener:filters') || '{}') as Record<string, any>; }
         catch { return {} as Record<string, any>; }
     });
@@ -542,6 +553,7 @@ function ScreenerContent() {
     const [excludeChinaSmall, setExcludeChinaSmall] = useState(() => initExclude('china-small'));
     const [excludeLowLiquidity, setExcludeLowLiquidity] = useState(() => initExclude('low-liquidity'));
     const [excludeCashBurn, setExcludeCashBurn] = useState(() => initExclude('cash-burn'));
+    const [excludeOutliers, setExcludeOutliers] = useState(() => initExclude('outliers'));
     const [excludeAdr, setExcludeAdr] = useState(() => initExclude('adr'));
     const [excludeHalted, setExcludeHalted] = useState(() => initExclude('halted'));
     const [excludeManaged, setExcludeManaged] = useState(() => initExclude('managed'));
@@ -561,7 +573,7 @@ function ScreenerContent() {
     // 52주 위치 상한 (%, URL param: w52)
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup'>(sharedWorldcup && !fromSharedScreen ? 'worldcup' : 'manual');
+    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup' | 'build'>(fromSharedScreen ? 'manual' : sharedWorldcup ? 'worldcup' : sharedBuild ? 'build' : 'manual');
     const previousFilterMethod = useRef(filterMethod);
     const focusFilterControl = useCallback((button: HTMLButtonElement | null) => {
         if (!button || previousFilterMethod.current === filterMethod) return;
@@ -667,6 +679,7 @@ function ScreenerContent() {
             excludeChinaSmall ? 'china-small' : null,
             excludeLowLiquidity ? 'low-liquidity' : null,
             excludeCashBurn ? 'cash-burn' : null,
+            excludeOutliers ? 'outliers' : null,
 
             excludeHalted ? 'halted' : null,
             excludeManaged ? 'managed' : null,
@@ -688,7 +701,7 @@ function ScreenerContent() {
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -704,6 +717,7 @@ function ScreenerContent() {
             excludeChinaSmall ? 'china-small' : null,
             excludeLowLiquidity ? 'low-liquidity' : null,
             excludeCashBurn ? 'cash-burn' : null,
+            excludeOutliers ? 'outliers' : null,
 
             excludeHalted ? 'halted' : null,
             excludeManaged ? 'managed' : null,
@@ -723,7 +737,7 @@ function ScreenerContent() {
         if (groupMode !== 'none') snapshot.group = groupMode;
         if (viewMode !== DEFAULT_VIEW) snapshot.view = viewMode;
         return Object.keys(snapshot).length ? JSON.stringify(snapshot) : null;
-    }, [country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode]);
+    }, [country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode]);
 
     const bindFilterToolbar = useCallback((toolbar: HTMLDivElement | null) => {
         if (!toolbar) return;
@@ -778,7 +792,7 @@ function ScreenerContent() {
         setSortOrder('desc');
         setExcludeHoldings(false);
         setExcludeDeficit(false);
-        setExcludePreferred(false); setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false);
+        setExcludePreferred(false); setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false); setExcludeOutliers(false);
         setExcludeHalted(false);
         setExcludeManaged(false);
         setExcludeDelisting(false);
@@ -814,10 +828,10 @@ function ScreenerContent() {
         country,
         strategies: activeStrategyIds,
         q: '',
-        excludeHoldings, excludeDeficit, excludePreferred, excludeAdr: country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting,
+        excludeHoldings, excludeDeficit, excludePreferred, excludeAdr: country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting,
         sectors, markets, maxW52Pos, minTrAmt: 0,
         minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax,
-    }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
+    }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
 
     const usDirectory = useUsStockDirectory(country === 'US');
 
@@ -910,7 +924,7 @@ function ScreenerContent() {
         const none: ScreenerFilters = {
             country,
             strategies: new Set(), q: '',
-            excludeHoldings: false, excludeDeficit: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false,
+            excludeHoldings: false, excludeDeficit: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false,
             sectors: new Set<string>(), markets: new Set<string>(), maxW52Pos: 0, minTrAmt: 0,
             minMarketCap: 0, maxPbr: 0, maxPer: 0, minRoe: 0, minNcav: 0,
         };
@@ -918,7 +932,7 @@ function ScreenerContent() {
             { label: t("all"),      patch: {} },
             { label: t("strategy"),      patch: { strategies: filters.strategies } },
             { label: '가치 지표', patch: { minMarketCap: filters.minMarketCap, maxPbr: filters.maxPbr, maxPer: filters.maxPer, minNcav: filters.minNcav } },
-            { label: '수익·제외', patch: { minRoe: filters.minRoe, minIncomeTax: filters.minIncomeTax, maxIncomeTax: filters.maxIncomeTax, excludeDeficit: filters.excludeDeficit, excludeHoldings: filters.excludeHoldings, excludePreferred: filters.excludePreferred, excludeAdr: filters.excludeAdr, excludeChinaSmall: filters.excludeChinaSmall, excludeLowLiquidity: filters.excludeLowLiquidity, excludeCashBurn: filters.excludeCashBurn } },
+            { label: '수익·제외', patch: { minRoe: filters.minRoe, minIncomeTax: filters.minIncomeTax, maxIncomeTax: filters.maxIncomeTax, excludeDeficit: filters.excludeDeficit, excludeHoldings: filters.excludeHoldings, excludePreferred: filters.excludePreferred, excludeAdr: filters.excludeAdr, excludeChinaSmall: filters.excludeChinaSmall, excludeLowLiquidity: filters.excludeLowLiquidity, excludeCashBurn: filters.excludeCashBurn, excludeOutliers: filters.excludeOutliers } },
             { label: '시장·업종', patch: { markets: filters.markets, sectors: filters.sectors } },
             { label: '위치·유동성', patch: { maxW52Pos: filters.maxW52Pos, excludeHalted: filters.excludeHalted, excludeManaged: filters.excludeManaged, excludeDelisting: filters.excludeDelisting } },
         ];
@@ -1036,9 +1050,9 @@ function ScreenerContent() {
         : null;
     const scanningInProgress = ncavDailyList.scanningInProgress;
 
-    const activeFilterCount = [excludeHoldings, excludeDeficit, excludePreferred, country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, sectors.size > 0, markets.size > 0, maxW52Pos > 0, minMarketCap > 0, maxPbr > 0, maxPer > 0, minRoe > 0, minNcav > 0, minIncomeTax !== null, maxIncomeTax !== null].filter(Boolean).length;
+    const activeFilterCount = [excludeHoldings, excludeDeficit, excludePreferred, country === 'US' && excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors.size > 0, markets.size > 0, maxW52Pos > 0, minMarketCap > 0, maxPbr > 0, maxPer > 0, minRoe > 0, minNcav > 0, minIncomeTax !== null, maxIncomeTax !== null].filter(Boolean).length;
     const isAllActive = activeStrategyIds.size === 0;
-    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc';
+    const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeLowLiquidity || excludeCashBurn || excludeOutliers || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc';
     const isFiltered = filteredList.length !== ncavDailyList.list.length;
     // 업종 묶기는 응답에 sector/industry 가 있을 때만. 없으면 세그먼트에서 비활성.
     const hasSectorData = ncavDailyList.list.some((i: any) => i.sector ?? i.industry);
@@ -1094,6 +1108,7 @@ function ScreenerContent() {
         excludeChinaSmall && { label: '중국 소재 소형주 제외', override: { excludeChinaSmall: false } as Partial<ScreenerFilters>, clear: () => setExcludeChinaSmall(false) },
         excludeLowLiquidity && { label: '저유동성 제외', override: { excludeLowLiquidity: false } as Partial<ScreenerFilters>, clear: () => setExcludeLowLiquidity(false) },
         excludeCashBurn && { label: '지속 현금 소진 제외', override: { excludeCashBurn: false } as Partial<ScreenerFilters>, clear: () => setExcludeCashBurn(false) },
+        excludeOutliers && { label: '극단값 제외', override: { excludeOutliers: false } as Partial<ScreenerFilters>, clear: () => setExcludeOutliers(false) },
         excludeHalted    && { label: '거래정지 제외',             override: { excludeHalted: false } as Partial<ScreenerFilters>,    clear: () => setExcludeHalted(false) },
         excludeManaged   && { label: '관리종목 제외',             override: { excludeManaged: false } as Partial<ScreenerFilters>,   clear: () => setExcludeManaged(false) },
         excludeDelisting && { label: '정리매매 제외',             override: { excludeDelisting: false } as Partial<ScreenerFilters>, clear: () => setExcludeDelisting(false) },
@@ -1101,7 +1116,7 @@ function ScreenerContent() {
         sectors.size > 0 && { label: `업종 ${sectors.size}개`,    override: { sectors: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setSectors(new Set()) },
         markets.size > 0 && { label: `시장 ${Array.from(markets).join('·')}`, override: { markets: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setMarkets(new Set()) },
     ].filter(Boolean) as { label: string; override: Partial<ScreenerFilters>; clear: () => void }[]),
-    [country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
+    [country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
 
     // 결과가 0개일 때 — "무엇을 풀면 몇 개가 돌아오는지"를 짚어준다. 그냥 "없습니다"로 끝내면
     // 어떤 조건이 결과를 죽였는지 사용자가 하나씩 꺼보며 찾아야 한다.
@@ -1117,7 +1132,7 @@ function ScreenerContent() {
     const clearDetailFilters = useCallback(() => {
         setMinMarketCap(0); setMaxPbr(0); setMaxPer(0); setMinRoe(0); setMinNcav(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
-        setExcludeHoldings(false); setExcludeDeficit(false); setExcludePreferred(false); setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false);
+        setExcludeHoldings(false); setExcludeDeficit(false); setExcludePreferred(false); setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false); setExcludeOutliers(false);
         setExcludeHalted(false); setExcludeManaged(false); setExcludeDelisting(false);
         setSectors(new Set()); setMarkets(new Set()); setMaxW52Pos(0);
         setDisplayCount(DAILY_PAGE_SIZE);
@@ -1150,6 +1165,7 @@ function ScreenerContent() {
         setExcludeChinaSmall(ex.includes('china-small'));
         setExcludeLowLiquidity(ex.includes('low-liquidity'));
         setExcludeCashBurn(ex.includes('cash-burn'));
+        setExcludeOutliers(ex.includes('outliers'));
 
         setExcludeHalted(ex.includes('halted'));
         setExcludeManaged(ex.includes('managed'));
@@ -1187,7 +1203,7 @@ function ScreenerContent() {
         // 두 시장의 시가총액 입력 단위가 달라 이전 값을 옮길 수 없다.
         setMinMarketCap(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
-        setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false);
+        setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false); setExcludeOutliers(false);
         setExcludeHalted(false);
         setExcludeManaged(false);
         setExcludeDelisting(false);
@@ -1231,13 +1247,13 @@ function ScreenerContent() {
                         </>
                     )
                 )}
-                share={{ path: filterMethod === 'worldcup' && worldcupSharePath ? worldcupSharePath : `/screener?${shareParams}` }}
+                share={{ path: filterMethod === 'worldcup' && worldcupSharePath ? worldcupSharePath : filterMethod === 'build' && buildSharePath ? buildSharePath : `/screener?${shareParams}` }}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
                         {t("refresh")}
                     </button>
-                    <ScreenerUsageGuide />
+                    {filterMethod === 'build' ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} /> : <ScreenerUsageGuide />}
                     {scanningInProgress && filterMethod === 'manual' && (
                         <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
                             <Clock size={13} className="mt-1 shrink-0" />
@@ -1373,10 +1389,30 @@ function ScreenerContent() {
                 </div>
             </div>
 
+            {filterMethod === 'build' && <div id="screener-build" className={styles.worldcupSection}>
+                <div className="service-container">
+                    <button type="button" ref={focusFilterControl} className={styles.actionQuiet} onClick={() => setFilterMethod('manual')}>
+                        직접 필터로 돌아가기
+                    </button>
+                    <InvestmentBuild key={country} country={country} initialBuild={investmentBuild} guideRequest={buildGuideRequest}
+                        countFor={build => scanLoading ? null : applyFilters(baseList, { ...filters, ...buildFilters(build, country) }).length}
+                        onSharePathChange={setBuildSharePath}
+                        onApply={(build, next) => {
+                            setInvestmentBuild(build);
+                            setMaxPbr(next.maxPbr); setMaxPer(next.maxPer); setMinNcav(next.minNcav);
+                            setExcludeDeficit(next.excludeDeficit); setMinRoe(next.minRoe); setExcludeCashBurn(next.excludeCashBurn);
+                            setExcludeManaged(next.excludeManaged); setExcludeHalted(next.excludeHalted); setExcludeDelisting(next.excludeDelisting);
+                            setExcludeOutliers(next.excludeOutliers);
+                            setMinMarketCap(next.minMarketCap); setExcludeLowLiquidity(next.excludeLowLiquidity); setMaxW52Pos(next.maxW52Pos);
+                            setDisplayCount(DAILY_PAGE_SIZE); setFilterOpen(false); setFilterMethod('manual');
+                        }} />
+                </div>
+            </div>}
+
             {/* 검색은 상단바에, 전략 조건·정렬·필터는 본문에 둔다. */}
             <div className={cn(
                 styles.filterSection,
-                (filterMethod === 'worldcup') && "hidden"
+                filterMethod !== 'manual' && "hidden"
             )}>
                 <div className="service-container">
                     <div ref={bindFilterToolbar} className={styles.filterToolbar}>
@@ -1459,6 +1495,7 @@ function ScreenerContent() {
                         if (excludeChinaSmall) chips.push({ key: 'china-small', label: '중국 소재 소형주 제외', clear: () => setExcludeChinaSmall(false) });
                         if (excludeLowLiquidity) chips.push({ key: 'low-liquidity', label: '저유동성 제외', clear: () => setExcludeLowLiquidity(false) });
                         if (excludeCashBurn) chips.push({ key: 'cash-burn', label: '지속 현금 소진 제외', clear: () => setExcludeCashBurn(false) });
+                        if (excludeOutliers) chips.push({ key: 'outliers', label: '극단값 제외', clear: () => setExcludeOutliers(false) });
                         if (excludeHalted)   chips.push({ key: 'halt', label: '거래정지 제외', clear: () => setExcludeHalted(false) });
                         if (excludeManaged)  chips.push({ key: 'mang', label: '관리종목 제외', clear: () => setExcludeManaged(false) });
                         if (excludeDelisting) chips.push({ key: 'slt', label: '정리매매 제외', clear: () => setExcludeDelisting(false) });
@@ -1512,6 +1549,13 @@ function ScreenerContent() {
                                         setFilterMethod('worldcup');
                                     }}>
                                         이상형 월드컵
+                                    </button>
+                                    <button type="button" className={cn(styles.action, styles.actionRaised)}
+                                        aria-label="투자 빌드로 필터 고르기" onClick={() => {
+                                        setFilterOpen(false);
+                                        setFilterMethod('build');
+                                    }}>
+                                        투자 빌드
                                     </button>
                                     <button type="button" onClick={clearDetailFilters} className={styles.actionQuiet}>전체 해제</button>
                                     <button type="button" onClick={() => setFilterOpen(false)} aria-label="필터 닫기" className={styles.actionQuiet}>
@@ -1769,8 +1813,14 @@ function ScreenerContent() {
                                         label="지속 현금 소진 제외"
                                         delta={excludeCashBurn ? countWith({ excludeCashBurn: false }) - filteredList.length : filteredList.length - countWith({ excludeCashBurn: true })}
                                     />
+                                    <DrawerCheck
+                                        checked={excludeOutliers}
+                                        onChange={v => { setExcludeOutliers(v); setDisplayCount(DAILY_PAGE_SIZE); }}
+                                        label="극단값 제외"
+                                        delta={excludeOutliers ? countWith({ excludeOutliers: false }) - filteredList.length : filteredList.length - countWith({ excludeOutliers: true })}
+                                    />
                                     <p className="px-2 py-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                                        중국 소재 소형주: 미국 상장·본사 중국·시총 3억 달러 미만. 저유동성: 일 거래대금 국내 3억원·미국 10만 달러 미만. 현금 소진: 최근 3개 연도 영업현금흐름 연속 음수. 미확인 종목은 제외하지 않습니다.
+                                        중국 소재 소형주: 미국 상장·본사 중국·시총 3억 달러 미만. 저유동성: 일 거래대금 국내 3억원·미국 10만 달러 미만. 현금 소진: 최근 3개 연도 영업현금흐름 연속 음수. 극단값: PER 2배 미만·PBR 0.1배 미만·ROE 50% 초과. 미확인 종목은 제외하지 않습니다.
                                     </p>
                                     {hasHaltData && (
                                         <DrawerCheck
@@ -1897,7 +1947,7 @@ function ScreenerContent() {
 
             {/* ── 종목 리스트 ── */}
 
-            <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod === 'worldcup' && 'hidden')}>
+            <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod !== 'manual' && 'hidden')}>
 
 
                 {isLoading && (

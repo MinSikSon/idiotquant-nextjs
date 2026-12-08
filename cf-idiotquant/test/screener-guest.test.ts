@@ -9,6 +9,7 @@ import { scanRequestKey } from '../lib/utils/scanRequest.ts';
 import * as filters from '@/app/(screener)/screener/filters';
 import * as strategies from '@/lib/constants/strategies';
 import * as worldcup from '@/app/(screener)/screener/worldcup';
+import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
 
 // 페이지의 필터·결과·이벤트를 실행하고 React/세션/네트워크 경계만 대체한다.
@@ -79,6 +80,8 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     '@/lib/constants/strategies': strategies,
     './filters': filters,
     './worldcup': worldcup,
+    './build': build,
+    './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild', BuildUsageGuide: 'BuildUsageGuide' },
     './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
     './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },
@@ -229,4 +232,25 @@ test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원�
   page.nodes().find(node => node.type === 'button' && node.props.children === '직접 필터로 돌아가기').props.onClick();
   page.render();
   assert.equal(page.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, true);
+});
+
+test('투자 빌드 링크로 들어오면 빌드를 열고, 적용하면 같은 필터로 목록에 돌아온다', () => {
+  const page = screen('b=k21011012000');
+  const opened = page.find('InvestmentBuild');
+  assert.equal(opened.props.initialBuild.pbr, 2);
+  assert.equal(opened.props.initialBuild.mktcap, 2);
+  assert.equal(opened.props.countFor(build.EMPTY_BUILD), 45);
+  opened.props.onSharePathChange('/screener?b=k21011012000');
+  page.render();
+  assert.equal(page.find('PageHeader').props.share.path, '/screener?b=k21011012000');
+  const tools = [page.find('PageHeader').props.actions.props.children].flat(2);
+  assert.ok(tools.some((node: any) => node?.type === 'BuildUsageGuide'), '더 보기에 사용법을 둔다');
+  opened.props.onApply(opened.props.initialBuild, build.buildFilters(opened.props.initialBuild, 'KR'));
+  page.render();
+  assert.equal(page.nodes().some(node => node.type === 'InvestmentBuild'), false);
+  const shared = new URLSearchParams(page.find('PageHeader').props.share.path.split('?')[1]);
+  assert.equal(shared.get('maxpbr'), '0.7');
+  assert.equal(shared.get('maxper'), '15');
+  assert.equal(shared.get('mincap'), '1000');
+  assert.match(shared.get('exclude') ?? '', /deficit/);
 });

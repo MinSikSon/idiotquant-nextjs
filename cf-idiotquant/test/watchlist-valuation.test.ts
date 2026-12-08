@@ -105,3 +105,39 @@ test("billing can request 12 completed quarters and missing periods stay empty",
     assert.deepEqual(quarters[0], { end: "2023-12-31", price: null, srim: null, per: null, ncav: null, lossMaking: false });
     assert.deepEqual(quarters.at(-1), { end: "2026-09-30", price: 125, srim: null, per: null, ncav: null, lossMaking: false });
 });
+
+test("member mail picks answer only the builds the worker asked for, from one scan", async t => {
+    const secret = "watchlist-test-secret";
+    const previous = { BILLING_INTERNAL_JWT_SECRET: process.env.BILLING_INTERNAL_JWT_SECRET, NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL };
+    t.after(() => {
+        for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+    });
+    process.env.BILLING_INTERNAL_JWT_SECRET = secret;
+    process.env.NEXT_PUBLIC_API_URL = "https://market.example";
+    const bearer = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setIssuer("idiotquant-billing")
+        .setAudience("watchlist-valuation").setExpirationTime("1m").sign(new TextEncoder().encode(secret));
+    const rows = [
+        { ticker: "A", name: "가", country: "KR", eps: 1, net_income: 1, per: 8, pbr: 0.5, ncav_ratio: 0.2 },
+        { ticker: "B", name: "나", country: "KR", eps: 1, net_income: 1, per: 12, pbr: 1.4, ncav_ratio: 0.9 },
+        { ticker: "C", name: "다", country: "KR", eps: -1, net_income: -1, per: -2, pbr: 0.3, ncav_ratio: 0.5 },
+    ];
+    const fetch = t.mock.method(globalThis, "fetch", async (input: string) => {
+        assert.match(String(input), /^https:\/\/market\.example\/scan\/daily\?/);
+        return Response.json({ data: rows });
+    });
+    const request = (query: string) => GET(new Request(`https://frontend.example/api/internal/watchlist-valuation?mode=mailing-picks&${query}`,
+        { headers: { Authorization: `Bearer ${bearer}` } }));
+
+    const response = await request("market=KR&builds=00000000000,10010000000,01000000000");
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+        "00000000000": { count: 3, stocks: [{ ticker: "B", name: "나" }, { ticker: "C", name: "다" }, { ticker: "A", name: "가" }], screener: "/screener?b=k00000000000" },
+        "10010000000": { count: 1, stocks: [{ ticker: "A", name: "가" }], screener: "/screener?b=k10010000000" },
+    }, "규칙에 어긋난 빌드(PBR 없이 PER)는 답에서 빠진다");
+    assert.equal(fetch.mock.callCount(), 1, "빌드가 여러 개여도 스캔은 한 번만 불러온다");
+    assert.equal((await request("market=KR")).status, 400);
+    assert.equal((await request(`market=KR&builds=${Array.from({ length: 101 }, (_, index) => String(index).padStart(11, "0")).join(",")}`)).status, 400);
+});

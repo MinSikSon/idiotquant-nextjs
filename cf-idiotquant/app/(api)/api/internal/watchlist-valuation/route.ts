@@ -1,5 +1,6 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
-import { loadMailingScan, mailingPicksByCriteria } from "@/lib/server/mailingScan";
+import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
+import { readBuildDigits } from "@/app/(screener)/screener/build";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -30,9 +31,17 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
     if (searchParams.get("mode") === "mailing-picks") {
-        if (market !== "KR" && market !== "US") return new Response(null, { status: 400, headers });
+        // 워커가 그 시장 구독자들이 고른 빌드를 모아 보낸다. 규칙에 어긋난 빌드는 답에서 빠진다.
+        const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
+        if ((market !== "KR" && market !== "US") || builds.length === 0 || builds.length > 100) {
+            return new Response(null, { status: 400, headers });
+        }
         try {
-            return Response.json(mailingPicksByCriteria(await loadMailingScan(market, "member-mailing"), market), { headers });
+            const rows = await loadMailingScan(market, "member-mailing");
+            return Response.json(Object.fromEntries(builds.flatMap(digits => {
+                const build = readBuildDigits(digits);
+                return build ? [[digits, mailingPicks(rows, market, build)]] : [];
+            })), { headers });
         } catch {
             return new Response(null, { status: 502, headers });
         }

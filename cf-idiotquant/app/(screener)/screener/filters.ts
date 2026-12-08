@@ -81,6 +81,7 @@ export interface ScreenerFilters {
     excludeChinaSmall?: boolean;
     excludeLowLiquidity?: boolean;
     excludeCashBurn?: boolean;
+    excludeOutliers?: boolean;
     excludeHalted: boolean;
     excludeManaged: boolean;
     excludeDelisting: boolean;
@@ -110,7 +111,15 @@ export const GROUP_DEFAULTS: Record<FilterGroupKey, Partial<ScreenerFilters>> = 
     sector:    { sectors: new Set<string>() },
     w52:       { maxW52Pos: 0 },
     liquidity: { minTrAmt: 0 },
-    exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
+    exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
+};
+
+/** 일회성 이익이나 자료 오류로 보이는 값. 0 이하(적자·자본잠식)는 다른 조건이 다룬다. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const hasOutlierValue = (item: Record<string, any>) => {
+    const per = safeNum(item.per);
+    const pbr = safeNum(item.pbr);
+    return (per > 0 && per < 2) || (pbr > 0 && pbr < 0.1) || roeOf(item) > 50;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -150,6 +159,7 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
             && !(f.excludeLowLiquidity && risk.lowLiquidity === true)
             && !(f.excludeCashBurn && risk.cashBurn === true);
     });
+    if (f.excludeOutliers) out = out.filter(item => !hasOutlierValue(item));
     if (f.minMarketCap > 0) out = out.filter(item => scanMarketCap(item, country) >= f.minMarketCap);
     if (f.maxPbr > 0)  out = out.filter(item => safeNum(item.pbr) > 0 && safeNum(item.pbr) <= f.maxPbr);
     if (f.maxPer > 0)  out = out.filter(item => safeNum(item.per) > 0 && safeNum(item.per) <= f.maxPer && (country !== "US" || profitableScanStock(item)));

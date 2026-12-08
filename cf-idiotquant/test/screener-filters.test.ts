@@ -8,30 +8,40 @@ import assert from "node:assert/strict";
 
 import { applyFilters, parseIncomeTaxBound, sortList, roeOf, grahamOk, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
 
-import { MAILING_PICKS_PER_MARKET, mailingPicks, mailingPicksByCriteria } from "@/lib/server/mailingScan";
+import { MAILING_PICKS_PER_MARKET, mailingPicks } from "@/lib/server/mailingScan";
+import { EMPTY_BUILD, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
 
-test("member mail picks the top stocks for each criteria combination in screener order", () => {
+test("member mail picks the top build stocks, ranked by the skills the build spent points on", () => {
     for (const country of ["KR", "US"] as const) {
         const rows = [
-            { ticker: "PASS", name: "통과", country, eps: 1, net_income: 1, per: 20, pbr: 1.5, ncav_ratio: 0.5 },
+            { ticker: "PASS", name: "통과", country, eps: 1, net_income: 1, per: 9, pbr: 0.9, ncav_ratio: 0.5 },
             { ticker: "DEAR", country, eps: 1, net_income: 1, per: 21, pbr: 1.6, ncav_ratio: 0.9 },
             { ticker: "LOSS", country, eps: -1, net_income: -1, per: -3, pbr: 0.5, ncav_ratio: 0.7 },
-            ...Array.from({ length: 6 }, (_, index) => ({ ticker: `CHEAP${index}`, country, eps: 1, net_income: 1, per: 10, pbr: 1, ncav_ratio: 0.1 - index / 100 })),
+            ...Array.from({ length: 6 }, (_, index) => ({ ticker: `CHEAP${index}`, country, eps: 1, net_income: 1, per: 10 + index, pbr: 0.4 + index / 10, ncav_ratio: 0.1 - index / 100 })),
         ];
-        // 조건이 없으면 NCAV 비율 순서로 다섯 개만 싣는다.
-        assert.deepEqual(mailingPicks(rows, country, "000").map(({ ticker }) => ticker), ["DEAR", "LOSS", "PASS", "CHEAP0", "CHEAP1"]);
-        assert.deepEqual(mailingPicks(rows, country, "100").map(({ ticker }) => ticker), ["DEAR", "PASS", "CHEAP0", "CHEAP1", "CHEAP2"]);
-        assert.deepEqual(mailingPicks(rows, country, "111").map(({ ticker }) => ticker), ["PASS", "CHEAP0", "CHEAP1", "CHEAP2", "CHEAP3"]);
-        assert.deepEqual(mailingPicks(rows, country, "111")[0], { ticker: "PASS", name: "통과" });
-        // 예전 네 자리 조건은 넷째 자리(거래대금)를 무시한다.
-        assert.deepEqual(mailingPicks(rows, country, "1111"), mailingPicks(rows, country, "111"));
-        const all = mailingPicksByCriteria(rows, country);
-        assert.equal(Object.keys(all).length, 8);
-        for (const [criteria, picks] of Object.entries(all)) {
-            assert.ok(picks.length <= MAILING_PICKS_PER_MARKET);
-            assert.deepEqual(picks, mailingPicks(rows, country, criteria));
-        }
+        const tickers = (build: Build) => mailingPicks(rows, country, build).stocks.map(({ ticker }) => ticker);
+        // 빈 빌드는 거르지 않고 NCAV 비율 순서로 다섯 개만 싣는다.
+        assert.deepEqual(tickers(EMPTY_BUILD), ["DEAR", "LOSS", "PASS", "CHEAP0", "CHEAP1"]);
+        assert.equal(mailingPicks(rows, country, EMPTY_BUILD).count, rows.length);
+        // 흑자만 찍으면 줄 세울 스킬이 없어 NCAV 순서를 지킨다.
+        assert.deepEqual(tickers({ ...EMPTY_BUILD, profit: 1 }), ["DEAR", "PASS", "CHEAP0", "CHEAP1", "CHEAP2"]);
+        // PBR 1레벨(1.0배 이하)을 찍으면 PBR이 낮은 순서로 선다.
+        const cheap = { ...EMPTY_BUILD, pbr: 1, profit: 1 };
+        assert.deepEqual(tickers(cheap), ["CHEAP0", "CHEAP1", "CHEAP2", "CHEAP3", "CHEAP4"]);
+        assert.equal(mailingPicks(rows, country, cheap).count, 7);
+        assert.equal(mailingPicks(rows, country, cheap).screener, `/screener?b=${country === "US" ? "u" : "k"}10010000000`);
+        // PER에 PBR보다 많이 찍으면 PER이 낮은 PASS가 앞으로 온다.
+        const earnings = { ...EMPTY_BUILD, pbr: 1, per: 2 };
+        assert.equal(tickers(earnings)[0], "PASS");
+        assert.ok(tickers(earnings).length <= MAILING_PICKS_PER_MARKET);
+        assert.deepEqual(mailingPicks(rows, country, cheap).stocks[0], { ticker: "CHEAP0", name: "CHEAP0" });
     }
+});
+
+test("mail build digits follow the skill tree rules", () => {
+    assert.deepEqual(readBuildDigits("10010000000"), { ...EMPTY_BUILD, pbr: 1, profit: 1 });
+    assert.equal(readBuildDigits("0100000000"), null, "자릿수가 모자란 옛 코드");
+    assert.equal(readBuildDigits("00000000001"), null, "거래 스킬 없이 극단값을 찍은 코드");
 });
 
 /** 아무것도 안 거르는 기본값. 테스트마다 한 조건씩만 켠다. */

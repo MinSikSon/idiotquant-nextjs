@@ -1,14 +1,16 @@
 import { auth } from "@/auth";
-import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
+import { buildDigits, buildVariants, readBuildDigits } from "@/app/(screener)/screener/build";
+import { filterMailingScan, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 
 export const runtime = "edge";
 const privateHeaders = { "Cache-Control": "private, no-store" };
 
+/** 메일 신청 화면의 빌드 미리보기. 고른 빌드의 상위 종목과, 화면이 물을 수 있는 빌드(트리별 단계·스킬 레벨별)의 종목 수를 한 번에 돌려준다. */
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const country = searchParams.get("country");
-    const criteria = searchParams.get("criteria") ?? "";
-    if ((country !== "KR" && country !== "US") || !/^[01]{4}$/.test(criteria)) {
+    const build = readBuildDigits(searchParams.get("build") ?? "");
+    if ((country !== "KR" && country !== "US") || !build) {
         return Response.json({ error: true }, { status: 400, headers: privateHeaders });
     }
 
@@ -16,8 +18,10 @@ export async function GET(request: Request) {
     if (!userId) return Response.json({ error: true }, { status: 401, headers: privateHeaders });
     if (!process.env.NEXT_PUBLIC_API_URL) return Response.json({ error: true }, { status: 503, headers: privateHeaders });
     try {
-        const stocks = mailingPicks(await loadMailingScan(country, userId), country, criteria);
-        return Response.json({ stocks }, { headers: privateHeaders });
+        const rows = await loadMailingScan(country, userId);
+        const counts = Object.fromEntries(buildVariants(build).map(variant =>
+            [buildDigits(variant), filterMailingScan(rows, country, variant).length]));
+        return Response.json({ ...mailingPicks(rows, country, build), counts }, { headers: privateHeaders });
     } catch {
         return Response.json({ error: true }, { status: 502, headers: privateHeaders });
     }

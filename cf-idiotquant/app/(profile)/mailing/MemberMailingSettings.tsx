@@ -4,19 +4,45 @@ import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
+import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
+import { buildDigits, type Build } from "@/app/(screener)/screener/build";
+import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
+import styles from "./settings.module.css";
+
+type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number> };
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string };
+
+/** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
+const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
 
 export default function MemberMailingSettings({ confirmToken, initialPreference }: { confirmToken: string | null; initialPreference: string | null }) {
     const router = useRouter();
     const [settings, setSettings] = useState<Settings | null>(null);
     const [email, setEmail] = useState("");
-    const [preference, setPreference] = useState(initialPreference ?? "KR,US:0000");
-    const [markets, criteria] = preference.split(":");
+    const [preference, setPreference] = useState(initialPreference ?? DEFAULT_MAILING_PREFERENCE);
+    const { markets, build } = parseMailingPreference(preference) ?? parseMailingPreference(DEFAULT_MAILING_PREFERENCE)!;
+    // 미리보기 숫자는 시장 하나만 센다. 둘 다 고르면 국내 기준이다.
+    const previewCountry = markets.includes("KR") ? "KR" : "US";
+    const digits = buildDigits(build);
+    const previewUrl = `/api/mailing-preview?country=${previewCountry}&build=${digits}`;
+    const loadPreview = useCallback((signal: AbortSignal) =>
+        fetch(previewUrl, { signal })
+            .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
+    const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}`);
+    const [counts, setCounts] = useState<Record<string, number>>({});
+    const [seenPreview, setSeenPreview] = useState(previewResult);
+    if (previewResult !== seenPreview) {
+        setSeenPreview(previewResult);
+        const fresh = previewResult?.data?.counts;
+        if (fresh) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh).map(([key, value]) => [`${previewCountry}:${key}`, value])) }));
+    }
+    const preview = previewResult?.data ?? null;
+    const countFor = (variant: Build) => counts[`${previewCountry}:${buildDigits(variant)}`] ?? null;
+    const form = useRef<HTMLFormElement>(null);
     const [pendingAction, setPendingAction] = useState<string | null>(null);
     const busy = pendingAction !== null;
     const sendingTest = pendingAction === "send-now";
@@ -52,7 +78,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         if (loadedSettings?.data?.success) {
             const next: Settings = loadedSettings.data.data;
             setSettings(next);
-            setPreference(initialPreference ?? next.preference ?? "KR,US:0000");
+            setPreference(initialPreference ?? readSaved(next.preference));
             setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
         } else if (loadedSettings) {
             setError(loadedSettings.data?.error ?? "메일 수신 설정을 불러오지 못했습니다.");
@@ -149,144 +175,147 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (markets.length === 0) return;
+        if (unchanged) {
+            setNotice("이미 이 설정으로 받고 있습니다.");
+            return;
+        }
         void update({ action: "subscribe", email: email.trim(), preference });
     }
 
     const subscribedNow = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
     const unchanged = subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
-        && preference === (settings?.preference ?? "KR,US:0000");
+        && preference === readSaved(settings?.preference);
+
+    const toggleMarket = (id: "KR" | "US", on: boolean) => {
+        const next = new Set(markets);
+        if (on) next.add(id);
+        else next.delete(id);
+        setPreference(mailingPreference([...next], build));
+    };
 
     return (
-        <main ref={attachSettings} className="mx-auto w-full max-w-xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
+        <main ref={attachSettings} className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 lg:max-w-5xl px-4 py-6 sm:px-6`}>
             <div>
                 <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
-                <h1 className="text-2xl font-semibold tracking-tight">무료 종목 메일</h1>
-                <p className="mt-2 break-keep text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                    오전 9시(한국 시간)에 선택한 시장과 투자 조건에 맞는 종목(시장별 최대 5개)의 최근 3년 분기별 주가와 전략별 적정가를 이메일로 확인할 수 있습니다.
-                </p>
+                <div><h1 className={styles.title}>무료 종목 메일</h1></div>
+                <p className={styles.lead}>매일 오전 9시(한국 시간), 내 투자 빌드에 맞는 종목을 시장별로 5개까지 골라 최근 3년 분기별 주가와 전략별 적정가를 보내 드립니다.</p>
             </div>
 
             {loading && <p role="status" className="text-sm">수신 설정을 불러오는 중입니다.</p>}
-            {settings && (
-                <section aria-labelledby="mailing-settings" className="space-y-4 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
-                    <h2 id="mailing-settings" className="text-lg font-semibold">수신 설정</h2>
-                    <div ref={scrollToNotice} role="status" aria-atomic="true" className="space-y-2">
-                        {settings.recipient && !settings.recipientNeedsVerification && (
-                            <div className="flex items-start gap-3 rounded-md border border-emerald-700/30 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-400/40 dark:bg-emerald-950 dark:text-emerald-100">
-                                <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                                <div className="min-w-0">
-                                    <p className="font-semibold">무료 종목 메일 신청 완료</p>
-                                    <p className="break-all text-sm">수신 주소 <strong>{settings.recipient}</strong></p>
-                                </div>
-                            </div>
-                        )}
-                        {settings.recipientNeedsVerification && !settings.pendingRecipient && (
-                            <p className="break-keep text-sm">기존 수신 주소의 인증이 필요합니다. 아래에서 다시 신청해 주세요.</p>
-                        )}
-                        {settings.pendingRecipient && (
-                            <div className="flex items-start gap-3 rounded-md border border-amber-700/30 bg-amber-50 p-3 text-amber-950 dark:border-amber-400/40 dark:bg-amber-950 dark:text-amber-100">
-                                <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                                <div className="min-w-0">
-                                    <p className="font-semibold">이메일 인증 대기</p>
-                                    <p className="break-all text-sm">인증 주소 <strong>{settings.pendingRecipient}</strong></p>
-                                    <p className="mt-1 break-keep text-sm">{settings.cloudflarePending ? "Cloudflare 인증 메일의 링크를 열고 아래 버튼을 눌러 주세요." : "인증 메일의 링크를 열어 주소를 확인해 주세요."}</p>
-                                </div>
-                            </div>
-                        )}
-                        {notice && <p className="text-sm">{notice}</p>}
-                    </div>
-                    {settings.pendingRecipient && settings.cloudflarePending && (
-                        <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
-                            className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">
-                            인증 상태 확인
-                        </button>
-                    )}
-                    {confirmToken && (
-                        <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
-                            className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                            수신 주소 인증하기
-                        </button>
-                    )}
+            {settings && <>
+                <div ref={scrollToNotice} role="status" aria-atomic="true" className="space-y-2">
                     {subscribedNow && (
-                        <div className="space-y-2">
-                            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
-                                className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
-                                {sendingTest
-                                    ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-                                    : <Mail aria-hidden="true" className="size-4 shrink-0" />}
-                                <span className="inline-grid">
-                                    <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
-                                        내게 테스트 메일 보내기
-                                    </span>
-                                    {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">요청 중…</span>}
-                                </span>
-                            </button>
-                            <div role="status" className={sendResult && !sendResult.error
-                                ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
-                                : "sr-only"}>
-                                {sendingTest && "테스트 메일 발송을 요청하고 있습니다."}
-                                {sendResult && !sendResult.error && <>
-                                    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                                    <span className="min-w-0">{sendResult.message}</span>
-                                </>}
-                            </div>
-                            {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
+                        <div className={styles.stamp}>
+                            <b aria-hidden="true">신청<br />완료</b>
+                            <p className="min-w-0">
+                                <strong>무료 종목 메일 신청 완료</strong>
+                                <span className="break-all">수신 주소 {settings.recipient}</span>
+                            </p>
                         </div>
                     )}
-                    <form onSubmit={submit} className="space-y-3">
-                        <label className="block text-sm font-semibold">
-                            수신 이메일
-                            <input name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
-                                onChange={event => setEmail(event.target.value)}
-                                className="mt-1 block min-h-11 w-full rounded-md border border-neutral-400 bg-transparent px-3 text-base font-normal dark:border-border-subtle-dark" />
-                        </label>
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">가입 이메일을 사용하거나 다른 주소를 입력해 인증할 수 있습니다.</p>
-                        <fieldset disabled={busy} className="space-y-1 text-sm">
-                            <legend className="font-semibold">관심 시장</legend>
-                            {mailingMarkets.map(({ id, label }) => (
-                                <label key={id} className="flex min-h-11 items-center gap-2">
-                                    <input type="checkbox" checked={markets.split(",").includes(id)}
-                                        onChange={event => {
-                                            const next = new Set(markets.split(",").filter(Boolean));
-                                            if (event.target.checked) next.add(id);
-                                            else next.delete(id);
-                                            setPreference(`${[...next].sort().join(",")}:${criteria}`);
-                                        }} />
-                                    {label}
-                                </label>
-                            ))}
-                        </fieldset>
-                        <fieldset disabled={busy} className="space-y-1 text-sm">
-                            <legend className="font-semibold">투자 조건</legend>
-                            {mailingCriteria.map((label, index) => (
-                                <label key={label} className="flex min-h-11 items-center gap-2">
-                                    <input type="checkbox" checked={criteria[index] === "1"}
-                                        onChange={event => {
-                                            const next = [...criteria];
-                                            next[index] = event.target.checked ? "1" : "0";
-                                            setPreference(`${markets}:${next.join("")}`);
-                                        }} />
-                                    {label}
-                                </label>
-                            ))}
-                        </fieldset>
-                        <div className="flex flex-wrap gap-2">
-                            <button type="submit" disabled={busy || !markets || unchanged}
-                                className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                                {subscribedNow ? "수신 설정 저장" : "무료 수신 신청"}
-                            </button>
-                            {settings.accountEmail && email !== settings.accountEmail && (
-                                <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
-                                    className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">가입 이메일 사용</button>
-                            )}
-                            {(settings.recipient || settings.pendingRecipient) && (
-                                <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
-                                    className="min-h-11 px-3 text-sm font-semibold text-brand-ink disabled:opacity-50">수신 해제</button>
-                            )}
+                    {settings.recipientNeedsVerification && !settings.pendingRecipient && (
+                        <p className="break-keep text-sm">기존 수신 주소의 인증이 필요합니다. 아래에서 다시 신청해 주세요.</p>
+                    )}
+                    {settings.pendingRecipient && (
+                        <div className={`${styles.stamp} ${styles.pending}`}>
+                            <Mail aria-hidden="true" className="size-5 shrink-0" />
+                            <p className="min-w-0">
+                                <strong>이메일 인증 대기</strong>
+                                <span className="block break-all">인증 주소 {settings.pendingRecipient}</span>
+                                <span className="block break-keep">{settings.cloudflarePending ? "Cloudflare 인증 메일의 링크를 열고 아래 버튼을 눌러 주세요." : "인증 메일의 링크를 열어 주소를 확인해 주세요."}</span>
+                            </p>
                         </div>
-                    </form>
-                </section>
-            )}
+                    )}
+                    {notice && <p className="text-sm">{notice}</p>}
+                </div>
+                {settings.pendingRecipient && settings.cloudflarePending && (
+                    <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
+                        className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">
+                        인증 상태 확인
+                    </button>
+                )}
+                {confirmToken && (
+                    <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
+                        className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
+                        수신 주소 인증하기
+                    </button>
+                )}
+                {subscribedNow && (
+                    <div className="space-y-2">
+                        <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
+                            className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
+                            {sendingTest
+                                ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+                                : <Mail aria-hidden="true" className="size-4 shrink-0" />}
+                            <span className="inline-grid">
+                                <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
+                                    내게 테스트 메일 보내기
+                                </span>
+                                {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">요청 중…</span>}
+                            </span>
+                        </button>
+                        <div role="status" className={sendResult && !sendResult.error
+                            ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                            : "sr-only"}>
+                            {sendingTest && "테스트 메일 발송을 요청하고 있습니다."}
+                            {sendResult && !sendResult.error && <>
+                                <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                <span className="min-w-0">{sendResult.message}</span>
+                            </>}
+                        </div>
+                        {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
+                    </div>
+                )}
+
+                <form ref={form} onSubmit={submit} className="space-y-4">
+                    <section aria-labelledby="mailing-recipient" className={styles.card}>
+                        <h2 id="mailing-recipient" className={styles.step}><i>1</i>받는 곳</h2>
+                        <input aria-label="수신 이메일" name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
+                            onChange={event => setEmail(event.target.value)} className={styles.input} />
+                        <p className={styles.hint}>가입 이메일을 쓰거나 다른 주소를 적어 인증할 수 있습니다.</p>
+                        {settings.accountEmail && email !== settings.accountEmail && (
+                            <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
+                                className="service-button mt-3 min-h-11 px-3 text-sm font-semibold disabled:opacity-50">가입 이메일 사용</button>
+                        )}
+                    </section>
+                    <fieldset disabled={busy} className={styles.card}>
+                        <legend className="sr-only">관심 시장</legend>
+                        <p aria-hidden="true" className={styles.step}><i>2</i>시장<small>둘 다 고르면 시장마다 5개씩</small></p>
+                        <div className={styles.markets}>
+                            {mailingMarkets.map(({ id, label }) => {
+                                const on = markets.includes(id);
+                                return <label key={id} className={styles.market} data-on={on}>
+                                    <input type="checkbox" checked={on} onChange={event => toggleMarket(id, event.target.checked)} />
+                                    <b aria-hidden="true">{on ? "✓" : ""}</b>
+                                    <span>{label}<small>{id === "KR" ? "코스피·코스닥" : "뉴욕·나스닥"}</small></span>
+                                </label>;
+                            })}
+                        </div>
+                    </fieldset>
+                    <section aria-labelledby="mailing-build" className="space-y-2">
+                        <h2 id="mailing-build" className={styles.step}><i>3</i>투자 빌드<small>포인트로 조건 정하기</small></h2>
+                        <InvestmentBuild country={previewCountry} initialBuild={build} guideRequest={0} countFor={countFor}
+                            onBuildChange={next => setPreference(mailingPreference(markets, next))}
+                            onApply={() => form.current?.requestSubmit()}
+                            applyLabel={subscribedNow ? "이 빌드로 저장" : "이 빌드로 메일 받기"}
+                            countLabel={markets.length > 1 ? "국내 후보" : "오늘 후보"} />
+                        {preview && preview.stocks.length > 0 && (
+                            <p className={styles.preview}>
+                                오늘 아침이라면 <strong>{preview.stocks.map(stock => stock.name).join(" · ")}</strong>
+                                {preview.count > preview.stocks.length ? ` 외 ${(preview.count - preview.stocks.length).toLocaleString("ko-KR")}개는 메일의 스크리너 링크로 볼 수 있습니다.` : "을 보냅니다."}
+                            </p>
+                        )}
+                        {markets.length === 0 && <p role="alert" className="text-sm">시장을 하나 이상 골라 주세요.</p>}
+                    </section>
+                    {(settings.recipient || settings.pendingRecipient) && (
+                        <div className="text-center">
+                            <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
+                                className="min-h-11 px-3 text-sm font-semibold text-brand-ink underline underline-offset-4 disabled:opacity-50">수신 해제</button>
+                        </div>
+                    )}
+                </form>
+            </>}
             {error && (
                 <div>
                     <p role="alert" className="text-sm">{error}</p>
@@ -294,8 +323,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         onClick={() => { setError(""); retry(); }}>다시 불러오기</button>}
                 </div>
             )}
-            <details onToggle={event => setShowExample(event.currentTarget.open)} className="group border-y border-[var(--service-line)]">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink [&::-webkit-details-marker]:hidden">
+            <details onToggle={event => setShowExample(event.currentTarget.open)} className={`${styles.example} group`}>
+                <summary className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                     예시 메일 보기
                     <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
                 </summary>
