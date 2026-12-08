@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, type UIEvent } from 'react';
+import { useCallback, useRef, useState, type UIEvent } from 'react';
 import { Lock, X } from 'lucide-react';
 import {
     BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, buildName, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -42,7 +42,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [build, setBuildState] = useState(initialBuild);
     const setBuild = (next: Build) => { setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
-    const [tappedTree, setTappedTree] = useState<TreeId | null>(null);
     const [selected, setSelected] = useState<SkillId | null>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
@@ -63,9 +62,16 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const showGuideOnce = useCallback((node: HTMLElement | null) => {
         if (node && !localStorage.getItem(GUIDE_SEEN_KEY)) setGuideStep(0);
     }, []);
+    // 탭으로 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
+    const scrollTarget = useRef<number | null>(null);
+    const treeFromScroll = useRef(false);
     const bindTrees = useCallback((node: HTMLDivElement | null) => {
-        const panel = node?.querySelector<HTMLElement>(`[data-tree="${tree}"]`);
-        if (node && panel && Math.abs(node.scrollLeft - panel.offsetLeft) > 2) node.scrollTo({ left: panel.offsetLeft, behavior: 'smooth' });
+        if (!node) return;
+        if (treeFromScroll.current) { treeFromScroll.current = false; return; }
+        const panel = node.querySelector<HTMLElement>(`[data-tree="${tree}"]`);
+        if (!panel || Math.abs(node.scrollLeft - panel.offsetLeft) <= 2) return;
+        scrollTarget.current = panel.offsetLeft;
+        node.scrollTo({ left: panel.offsetLeft, behavior: 'smooth' });
     }, [tree]);
 
     const spent = spentPoints(build);
@@ -88,14 +94,13 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     };
     const followScroll = (event: UIEvent<HTMLDivElement>) => {
         const node = event.currentTarget;
-        const index = Math.round(node.scrollLeft / Math.max(1, node.clientWidth));
-        const next = BUILD_TREES[index]?.id;
-        // 탭을 눌러 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
-        if (tappedTree) {
-            if (next === tappedTree && Math.abs(node.scrollLeft - index * node.clientWidth) <= 2) setTappedTree(null);
+        if (scrollTarget.current !== null) {
+            if (Math.abs(node.scrollLeft - scrollTarget.current) <= 2) scrollTarget.current = null;
             return;
         }
-        if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) setTree(next);
+        const index = Math.round(node.scrollLeft / Math.max(1, node.clientWidth));
+        const next = BUILD_TREES[index]?.id;
+        if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) { treeFromScroll.current = true; setTree(next); }
     };
 
     return <section ref={bindSection} aria-label="내 투자 빌드" className={styles.build}>
@@ -112,12 +117,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
 
         <div role="tablist" aria-label="스킬 트리" className={styles.tabs}>
             {BUILD_TREES.map(item => <button key={item.id} type="button" role="tab" aria-selected={tree === item.id}
-                aria-controls={`build-tree-${item.id}`} onClick={() => { if (item.id !== tree) setTappedTree(item.id); setTree(item.id); }} className={styles.tab}>
+                aria-controls={`build-tree-${item.id}`} onClick={() => setTree(item.id)} className={styles.tab}>
                 {item.label}<em className="tabular-nums">{treePoints(build, item.id)}</em>
             </button>)}
         </div>
 
-        <div ref={bindTrees} onScroll={followScroll} onTouchStart={() => setTappedTree(null)} className={styles.trees}>
+        <div ref={bindTrees} onScroll={followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
             {BUILD_TREES.map(item => {
                 const skills = SKILLS.filter(entry => entry.tree === item.id);
                 return <div key={item.id} id={`build-tree-${item.id}`} role="tabpanel" data-tree={item.id} aria-label={`${item.label} 트리`} className={styles.tree}>
