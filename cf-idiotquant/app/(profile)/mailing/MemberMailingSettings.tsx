@@ -169,7 +169,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         }
         const next: Settings = result.data;
         setSettings(next);
-        setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
+        // 해제는 받는 주소만 지운다. 칸까지 비우면 가입 이메일이 없는 계정은 다시 신청할 주소가 사라진다.
+        if (body.action !== "unsubscribe") setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
         if (body.action === "subscribe" && next.preference !== body.preference) {
             setError("메일 수신 조건을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
             return;
