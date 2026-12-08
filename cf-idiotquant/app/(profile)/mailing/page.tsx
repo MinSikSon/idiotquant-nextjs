@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { readMailingPreference } from "@/lib/mailingPreferences";
 import MemberMailingSettings from "./MemberMailingSettings";
 
-export const metadata: Metadata = { title: "무료 종목 메일" };
+export const metadata: Metadata = { title: "투자 빌드 종목 메일" };
 export const runtime = "edge";
 
 export default async function MailingPage({ searchParams }: {

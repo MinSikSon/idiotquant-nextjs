@@ -33,15 +33,33 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         fetch(previewUrl, { signal })
             .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
     const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}`);
+    // 둘 다 고르면 미국 후보 수도 따로 센다.
+    const bothMarkets = markets.length > 1;
+    const usPreviewUrl = `/api/mailing-preview?country=US&build=${digits}`;
+    const loadUsCount = useCallback((signal: AbortSignal) =>
+        fetch(usPreviewUrl, { signal })
+            .then(response => response.ok ? response.json() as Promise<Preview> : null), [usPreviewUrl]);
+    const { result: usPreviewResult } = useClientQuery(settings && bothMarkets ? loadUsCount : null, `US:${digits}`);
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
+    const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
+    const mergeCounts = (country: "KR" | "US", fresh?: Record<string, number>) => {
+        if (fresh) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh).map(([key, value]) => [`${country}:${key}`, value])) }));
+    };
     if (previewResult !== seenPreview) {
         setSeenPreview(previewResult);
-        const fresh = previewResult?.data?.counts;
-        if (fresh) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh).map(([key, value]) => [`${previewCountry}:${key}`, value])) }));
+        mergeCounts(previewCountry, previewResult?.data?.counts);
+    }
+    if (usPreviewResult !== seenUsPreview) {
+        setSeenUsPreview(usPreviewResult);
+        mergeCounts("US", usPreviewResult?.data?.counts);
     }
     const preview = previewResult?.data ?? null;
     const countFor = (variant: Build) => counts[`${previewCountry}:${buildDigits(variant)}`] ?? null;
+    const marketCounts = bothMarkets ? [
+        { label: "국내", count: counts[`KR:${digits}`] ?? null },
+        { label: "미국", count: counts[`US:${digits}`] ?? null },
+    ] : undefined;
     const form = useRef<HTMLFormElement>(null);
     const [pendingAction, setPendingAction] = useState<string | null>(null);
     const busy = pendingAction !== null;
@@ -66,12 +84,12 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     }, []);
     const [showExample, setShowExample] = useState(false);
 
-    // 저장 버튼은 화면 아래에 있으므로, 결과 안내가 생기면 위쪽 상태 영역을 보여 준다.
+    // 저장 버튼은 화면 아래에 있으므로, 결과 안내나 오류가 생기면 위쪽 상태 영역을 보여 준다.
     const scrollToNotice = useCallback((status: HTMLDivElement | null) => {
-        if (!status || !notice) return;
+        if (!status || !(notice || error)) return;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         status.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    }, [notice]);
+    }, [notice, error]);
 
     if (loadedSettings !== appliedSettings) {
         setAppliedSettings(loadedSettings);
@@ -159,7 +177,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         if (body.action === "subscribe") {
             setNotice(next.pendingRecipient
                 ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
-                : `${subscribedNow ? "수신 설정을 저장했습니다." : "무료 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
+                : `${subscribedNow ? "수신 설정을 저장했습니다." : "투자 빌드 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
         }
         if (body.action === "unsubscribe") {
             setSendResult(null);
@@ -198,8 +216,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         <main ref={attachSettings} className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 lg:max-w-5xl px-4 py-6 sm:px-6`}>
             <div>
                 <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
-                <div><h1 className={styles.title}>무료 종목 메일</h1></div>
-                <p className={styles.lead}>매일 오전 9시(한국 시간), 내 투자 빌드에 맞는 종목을 시장별로 5개까지 골라 최근 3년 분기별 주가와 전략별 적정가를 보내 드립니다.</p>
+                <div className="flex flex-wrap items-center gap-2"><h1 className={styles.title}>투자 빌드 종목 메일</h1><span className={styles.free}>무료</span></div>
+                <p className={styles.lead}>원하는 조건을 투자 빌드로 찍어 두면, 그 조건의 종목이 매일 오전 9시(한국 시간) 메일로 옵니다.</p>
+                <ol className={styles.flow} aria-label="메일을 받는 순서">
+                    <li><b>빌드 찍기</b>PBR·흑자·관리 등</li>
+                    <li><b>조건 맞는 종목</b>빌드 점수 상위 5개</li>
+                    <li><b>오전 9시 메일</b>나머지는 링크로</li>
+                </ol>
             </div>
 
             {loading && <p role="status" className="text-sm">수신 설정을 불러오는 중입니다.</p>}
@@ -209,13 +232,19 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         <div className={styles.stamp}>
                             <b aria-hidden="true">신청<br />완료</b>
                             <p className="min-w-0">
-                                <strong>무료 종목 메일 신청 완료</strong>
+                                <strong>메일 신청 완료</strong>
                                 <span className="break-all">수신 주소 {settings.recipient}</span>
                             </p>
+                            <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
+                                className={`service-button-quiet ${styles.unsubscribe}`}>수신 해제</button>
                         </div>
                     )}
                     {settings.recipientNeedsVerification && !settings.pendingRecipient && (
-                        <p className="break-keep text-sm">기존 수신 주소의 인증이 필요합니다. 아래에서 다시 신청해 주세요.</p>
+                        <div className="flex items-center gap-2">
+                            <p className="min-w-0 flex-1 break-keep text-sm">기존 수신 주소의 인증이 필요합니다. 아래에서 다시 신청해 주세요.</p>
+                            <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
+                                className={`service-button-quiet ${styles.unsubscribe}`}>수신 해제</button>
+                        </div>
                     )}
                     {settings.pendingRecipient && (
                         <div className={`${styles.stamp} ${styles.pending}`}>
@@ -225,9 +254,12 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                                 <span className="block break-all">인증 주소 {settings.pendingRecipient}</span>
                                 <span className="block break-keep">{settings.cloudflarePending ? "Cloudflare 인증 메일의 링크를 열고 아래 버튼을 눌러 주세요." : "인증 메일의 링크를 열어 주소를 확인해 주세요."}</span>
                             </p>
+                            {!subscribedNow && <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
+                                className={`service-button-quiet ${styles.unsubscribe}`}>수신 해제</button>}
                         </div>
                     )}
                     {notice && <p className="text-sm">{notice}</p>}
+                    {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
                 </div>
                 {settings.pendingRecipient && settings.cloudflarePending && (
                     <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
@@ -299,7 +331,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
                             onApply={() => form.current?.requestSubmit()}
                             applyLabel={subscribedNow ? "이 빌드로 저장" : "이 빌드로 메일 받기"}
-                            countLabel={markets.length > 1 ? "국내 후보" : "오늘 후보"} />
+                            countLabel="오늘 후보" marketCounts={marketCounts} />
                         {preview && preview.stocks.length > 0 && (
                             <p className={styles.preview}>
                                 오늘 아침이라면 <strong>{preview.stocks.map(stock => stock.name).join(" · ")}</strong>
@@ -308,19 +340,13 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         )}
                         {markets.length === 0 && <p role="alert" className="text-sm">시장을 하나 이상 골라 주세요.</p>}
                     </section>
-                    {(settings.recipient || settings.pendingRecipient) && (
-                        <div className="text-center">
-                            <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
-                                className="min-h-11 px-3 text-sm font-semibold text-brand-ink underline underline-offset-4 disabled:opacity-50">수신 해제</button>
-                        </div>
-                    )}
                 </form>
             </>}
-            {error && (
+            {error && !settings && (
                 <div>
                     <p role="alert" className="text-sm">{error}</p>
-                    {!settings && <button type="button" className="min-h-11 text-sm font-semibold text-brand-ink"
-                        onClick={() => { setError(""); retry(); }}>다시 불러오기</button>}
+                    <button type="button" className="min-h-11 text-sm font-semibold text-brand-ink"
+                        onClick={() => { setError(""); retry(); }}>다시 불러오기</button>
                 </div>
             )}
             <details onToggle={event => setShowExample(event.currentTarget.open)} className={`${styles.example} group`}>
