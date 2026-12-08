@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* keep-all only breaks at spaces, and Japanese has none, so a whole sentence would become one line. */
+:lang(ja) {
+  word-break: normal !important;
+}
+
 /* Leave digits to Pretendard, which supports the tabular figures used in market data. */
 @font-face {
   font-family: "Open Runde";
