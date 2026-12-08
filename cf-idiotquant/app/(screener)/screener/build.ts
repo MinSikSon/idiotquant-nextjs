@@ -1,15 +1,16 @@
-import type { ScreenerFilters } from './filters';
+import { w52Position } from '@/lib/utils/stockRisk';
+import { roeOf, safeNum, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
 
 /** 투자 빌드가 정하는 필터. 나머지 필터(전략·업종·시장)는 그대로 둔다. */
 export type BuildFilters = Pick<ScreenerFilters,
     'maxPbr' | 'maxPer' | 'minNcav' | 'excludeDeficit' | 'minRoe' | 'excludeCashBurn'
-    | 'excludeManaged' | 'excludeHalted' | 'excludeDelisting' | 'minMarketCap' | 'excludeLowLiquidity' | 'maxW52Pos'>;
+    | 'excludeManaged' | 'excludeHalted' | 'excludeDelisting' | 'minMarketCap' | 'excludeLowLiquidity' | 'maxW52Pos' | 'excludeOutliers'>;
 
 const BUILD_OFF: Required<BuildFilters> = {
     maxPbr: 0, maxPer: 0, minNcav: 0, excludeDeficit: false, minRoe: 0, excludeCashBurn: false,
-    excludeManaged: false, excludeHalted: false, excludeDelisting: false, minMarketCap: 0, excludeLowLiquidity: false, maxW52Pos: 0,
+    excludeManaged: false, excludeHalted: false, excludeDelisting: false, minMarketCap: 0, excludeLowLiquidity: false, maxW52Pos: 0, excludeOutliers: false,
 };
 
 export type TreeId = 'value' | 'quality' | 'safety';
@@ -19,7 +20,7 @@ export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[]
     { id: 'safety', label: '안전', desc: '사고 피하기' },
 ];
 
-export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52';
+export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52' | 'outlier';
 type Level = { label: string; patch: Partial<BuildFilters>; tag?: string };
 export interface Skill {
     id: SkillId;
@@ -31,22 +32,32 @@ export interface Skill {
     desc: string;
     levels: (country: Country) => Level[];
     requires?: { id: SkillId; level: number };
+    /** 통과한 종목끼리 줄을 세울 값. 켜고 끄는 조건은 없다. */
+    rank?: { value: (row: Row) => number | null; better: 'low' | 'high' };
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+const positive = (value: number) => value > 0 ? value : null;
 
 const fixed = (levels: Level[]) => () => levels;
 
 // 레벨 값은 상세 필터의 프리셋과 같다. 빌드를 적용한 뒤 상세 필터를 열어도 같은 칩이 켜져 있다.
 export const SKILLS: readonly Skill[] = [
     { id: 'pbr', tree: 'value', tier: 1, slot: 'center', icon: 'PBR', name: '자산 대비 싼 값', desc: '장부가치보다 싸게 거래되는 회사만 남깁니다.',
-        levels: fixed([1.0, 0.7, 0.5].map(v => ({ label: `PBR ${v}배 이하`, patch: { maxPbr: v }, tag: '저PBR' }))) },
+        levels: fixed([1.0, 0.7, 0.5].map(v => ({ label: `PBR ${v}배 이하`, patch: { maxPbr: v }, tag: '저PBR' }))),
+        rank: { value: row => positive(safeNum(row.pbr)), better: 'low' } },
     { id: 'per', tree: 'value', tier: 2, slot: 'left', icon: 'PER', name: '이익 대비 싼 값', desc: '버는 돈에 비해 주가가 낮은 회사만 남깁니다.', requires: { id: 'pbr', level: 1 },
-        levels: fixed([15, 10, 5].map(v => ({ label: `PER ${v}배 이하`, patch: { maxPer: v }, tag: '저PER' }))) },
+        levels: fixed([15, 10, 5].map(v => ({ label: `PER ${v}배 이하`, patch: { maxPer: v }, tag: '저PER' }))),
+        rank: { value: row => positive(safeNum(row.per)), better: 'low' } },
     { id: 'ncav', tree: 'value', tier: 3, slot: 'center', icon: 'NCAV', name: '청산가치 이하', desc: '유동자산에서 부채를 뺀 값보다 시가총액이 작은 회사를 찾습니다.', requires: { id: 'pbr', level: 2 },
-        levels: fixed([0.7, 1.0, 1.5].map(v => ({ label: `NCAV 비율 ${v} 이상`, patch: { minNcav: v }, tag: '청산가치' }))) },
+        levels: fixed([0.7, 1.0, 1.5].map(v => ({ label: `NCAV 비율 ${v} 이상`, patch: { minNcav: v }, tag: '청산가치' }))),
+        rank: { value: row => safeNum(row.ncav_ratio), better: 'high' } },
     { id: 'profit', tree: 'quality', tier: 1, slot: 'center', icon: '흑자', name: '흑자 기업만', desc: '주당순이익이 0보다 큰 회사만 남깁니다.',
         levels: fixed([{ label: '적자 기업 제외', patch: { excludeDeficit: true }, tag: '흑자' }]) },
     { id: 'roe', tree: 'quality', tier: 2, slot: 'center', icon: 'ROE', name: '자본 효율', desc: '자기자본으로 이익을 잘 내는 회사만 남깁니다.', requires: { id: 'profit', level: 1 },
-        levels: fixed([5, 10, 15].map(v => ({ label: `ROE ${v}% 이상`, patch: { minRoe: v }, tag: '고ROE' }))) },
+        levels: fixed([5, 10, 15].map(v => ({ label: `ROE ${v}% 이상`, patch: { minRoe: v }, tag: '고ROE' }))),
+        rank: { value: roeOf, better: 'high' } },
     { id: 'cash', tree: 'quality', tier: 3, slot: 'center', icon: '현금', name: '현금 안 태우는 회사', desc: '영업으로 현금을 계속 잃는 회사를 뺍니다.', requires: { id: 'roe', level: 2 },
         levels: fixed([{ label: '현금 소진 기업 제외', patch: { excludeCashBurn: true } }]) },
     { id: 'clean', tree: 'safety', tier: 1, slot: 'center', icon: '관리', name: '관리·정지 제외', desc: '관리종목, 거래정지, 상장폐지 예정 종목을 뺍니다.',
@@ -58,8 +69,11 @@ export const SKILLS: readonly Skill[] = [
             .map(({ value, label }, index) => ({ label, patch: { minMarketCap: value }, tag: index === 0 ? undefined : index === 1 ? '중형주' : '대형주' })) },
     { id: 'liquid', tree: 'safety', tier: 2, slot: 'right', icon: '거래', name: '거래 적은 종목 제외', desc: '사고팔기 어려울 만큼 거래가 적은 종목을 뺍니다.', requires: { id: 'clean', level: 1 },
         levels: country => [{ label: country === 'US' ? '거래 10만 달러 미만 제외' : '거래 3억 원 미만 제외', patch: { excludeLowLiquidity: true } }] },
-    { id: 'w52', tree: 'safety', tier: 3, slot: 'center', icon: '52주', name: '바닥 근처', desc: '52주 최저가에 가까운 종목만 남깁니다.', requires: { id: 'mktcap', level: 1 },
-        levels: fixed([50, 25, 10].map(v => ({ label: `52주 위치 ${v}% 이하`, patch: { maxW52Pos: v }, tag: '바닥권' }))) },
+    { id: 'w52', tree: 'safety', tier: 3, slot: 'left', icon: '52주', name: '바닥 근처', desc: '52주 최저가에 가까운 종목만 남깁니다.', requires: { id: 'mktcap', level: 1 },
+        levels: fixed([50, 25, 10].map(v => ({ label: `52주 위치 ${v}% 이하`, patch: { maxW52Pos: v }, tag: '바닥권' }))),
+        rank: { value: w52Position, better: 'low' } },
+    { id: 'outlier', tree: 'safety', tier: 3, slot: 'right', icon: '극단', name: '극단값 제외', desc: '일회성 이익이나 자료 오류로 보이는 종목을 뺍니다. PER 2배 미만, PBR 0.1배 미만, ROE 50% 초과가 대상입니다.', requires: { id: 'liquid', level: 1 },
+        levels: fixed([{ label: '비정상 PER·PBR 제외', patch: { excludeOutliers: true } }]) },
 ];
 
 export const BUILD_POINTS = 10;
@@ -111,15 +125,59 @@ export function buildName(build: Build, country: Country) {
     return parts.join(' ') || '이름 없는 빌드';
 }
 
-// 시장 한 글자 + 스킬 순서대로 레벨 한 자리씩. 서버 저장 없이 같은 빌드를 다시 연다.
+/** 스킬 순서대로 레벨 한 자리씩. 메일 조건은 이 숫자만 저장한다. */
+export const buildDigits = (build: Build) => SKILLS.map(skill => build[skill.id]).join('');
+
+export function readBuildDigits(digits: string) {
+    if (!new RegExp(`^\\d{${SKILLS.length}}$`).test(digits)) return null;
+    const build = Object.fromEntries(SKILLS.map((skill, index) => [skill.id, Number(digits[index])])) as Build;
+    const valid = SKILLS.every(skill => build[skill.id] <= maxLevel(skill) && (build[skill.id] === 0 || isUnlocked(build, skill)))
+        && spentPoints(build) <= BUILD_POINTS;
+    return valid ? build : null;
+}
+
+// 시장 한 글자 + 레벨 숫자. 서버 저장 없이 같은 빌드를 다시 연다.
 export function buildCode(country: Country, build: Build) {
-    return `${country === 'US' ? 'u' : 'k'}${SKILLS.map(skill => build[skill.id]).join('')}`;
+    return `${country === 'US' ? 'u' : 'k'}${buildDigits(build)}`;
 }
 
 export function readBuildCode(code: string | null) {
-    if (!code || !new RegExp(`^[ku]\\d{${SKILLS.length}}$`).test(code)) return null;
-    const build = Object.fromEntries(SKILLS.map((skill, index) => [skill.id, Number(code[index + 1])])) as Build;
-    const valid = SKILLS.every(skill => build[skill.id] <= maxLevel(skill) && (build[skill.id] === 0 || isUnlocked(build, skill)))
-        && spentPoints(build) <= BUILD_POINTS;
-    return valid ? { country: code[0] === 'u' ? 'US' as const : 'KR' as const, build } : null;
+    const build = code && /^[ku]/.test(code) ? readBuildDigits(code.slice(1)) : null;
+    return build ? { country: code![0] === 'u' ? 'US' as const : 'KR' as const, build } : null;
+}
+
+/** 전체에서 트리를 하나씩 더해 가며 남는 종목 수를 보여 줄 빌드들. */
+export function funnelSteps(build: Build) {
+    return BUILD_TREES.reduce<{ label: string; build: Build }[]>((steps, tree, index) => {
+        if (treePoints(build, tree.id) === 0) return steps;
+        const upTo = new Set(BUILD_TREES.slice(0, index + 1).map(entry => entry.id));
+        const partial = Object.fromEntries(SKILLS.map(skill => [skill.id, upTo.has(skill.tree) ? build[skill.id] : 0])) as Build;
+        return [...steps, { label: `+ ${tree.label}`, build: partial }];
+    }, [{ label: '전체', build: EMPTY_BUILD }]);
+}
+
+/** 스킬 하나만 그 레벨로 바꾼 빌드. 시트가 레벨마다 남는 종목 수를 보여 줄 때 쓴다. */
+export const withLevel = (build: Build, id: SkillId, level: number): Build => ({ ...build, [id]: level });
+
+/** 화면이 종목 수를 물을 수 있는 빌드를 모두 모은다. 서버는 이 목록만 세어 돌려준다. */
+export function buildVariants(build: Build) {
+    const variants = [build, ...funnelSteps(build).map(step => step.build),
+        ...SKILLS.flatMap(skill => Array.from({ length: maxLevel(skill) }, (_, index) => withLevel(build, skill.id, index + 1)))];
+    return [...new Map(variants.map(variant => [buildDigits(variant), variant])).values()];
+}
+
+/** 빌드가 줄 세우는 스킬마다 순위를 0~1로 매기고, 찍은 레벨을 가중치로 더해 높은 순서로 세운다.
+ *  줄 세울 스킬이 없으면 null. 점수가 같으면 들어온 순서를 지킨다. */
+export function rankByBuild<T extends Row>(rows: T[], build: Build): T[] | null {
+    const ranked = SKILLS.filter(skill => skill.rank && build[skill.id] > 0);
+    if (ranked.length === 0) return null;
+    const scores = new Map<T, number>(rows.map(row => [row, 0]));
+    for (const skill of ranked) {
+        const { value, better } = skill.rank!;
+        const valued = rows.flatMap(row => { const v = value(row); return v === null || !Number.isFinite(v) ? [] : [{ row, v }]; })
+            .sort((a, b) => better === 'low' ? a.v - b.v : b.v - a.v);
+        valued.forEach(({ row }, index) =>
+            scores.set(row, scores.get(row)! + build[skill.id] * (valued.length > 1 ? 1 - index / (valued.length - 1) : 1)));
+    }
+    return [...rows].sort((a, b) => scores.get(b)! - scores.get(a)!);
 }

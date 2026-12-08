@@ -10,7 +10,7 @@
   --build-edge: var(--service-ink);
   --build-mark: rgb(var(--service-action-rgb) / 45%);
   position: relative; max-width: 1080px; margin: 0 auto; padding: 16px 16px 0;
-  border: 1.5px solid var(--build-edge); border-radius: 14px; box-shadow: 0 3px 0 var(--build-edge);
+  border: 1.5px solid var(--build-edge); border-radius: 14px;
   background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--build-paper);
   color: var(--build-ink);
 }
@@ -36,8 +36,10 @@
 .lines line { stroke: var(--build-muted); stroke-width: 1.6; stroke-dasharray: 3 4; opacity: .7; }
 .lines line[data-on="true"] { stroke: var(--build-ink); stroke-width: 2.4; stroke-dasharray: none; stroke-linecap: round; opacity: 1; }
 
-.node { position: absolute; display: flex; width: 132px; flex-direction: column; align-items: center; margin-left: -66px; padding: 0; background: none; box-shadow: none; border-radius: 12px; color: inherit; }
+/* 좌우 칸의 스킬이 겹치지 않게 폭을 칸의 절반 아래로 묶는다. 가운데 칸은 옆이 비어 있어 그대로 둔다. */
+.node { position: absolute; display: flex; width: min(132px, 46%); flex-direction: column; align-items: center; translate: -50% 0; padding: 0; background: none; box-shadow: none; border-radius: 12px; color: inherit; }
 .icon { display: grid; width: 56px; height: 56px; place-items: center; border: 2px solid var(--build-edge); border-radius: 50% 46% 52% 48%; background: var(--build-paper); box-shadow: 2px 3px 0 var(--build-edge); font-size: .875rem; font-weight: 800; transition: translate 100ms ease-out, box-shadow 100ms ease-out; }
+.node[data-slot="center"] { width: 132px; }
 .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }
 .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-line); color: var(--build-muted); box-shadow: 2px 3px 0 var(--build-line); }
 .node:active .icon { translate: 0 2px; box-shadow: 1px 1px 0 var(--build-edge); }

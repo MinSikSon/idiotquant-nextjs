@@ -235,14 +235,14 @@ test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원�
 });
 
 test('투자 빌드 링크로 들어오면 빌드를 열고, 적용하면 같은 필터로 목록에 돌아온다', () => {
-  const page = screen('b=k2101101200');
+  const page = screen('b=k21011012000');
   const opened = page.find('InvestmentBuild');
   assert.equal(opened.props.initialBuild.pbr, 2);
   assert.equal(opened.props.initialBuild.mktcap, 2);
-  assert.equal(opened.props.countFor(build.buildFilters(build.EMPTY_BUILD, 'KR')), 45);
-  opened.props.onSharePathChange('/screener?b=k2101101200');
+  assert.equal(opened.props.countFor(build.EMPTY_BUILD), 45);
+  opened.props.onSharePathChange('/screener?b=k21011012000');
   page.render();
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?b=k2101101200');
+  assert.equal(page.find('PageHeader').props.share.path, '/screener?b=k21011012000');
   const tools = [page.find('PageHeader').props.actions.props.children].flat(2);
   assert.ok(tools.some((node: any) => node?.type === 'BuildUsageGuide'), '더 보기에 사용법을 둔다');
   opened.props.onApply(opened.props.initialBuild, build.buildFilters(opened.props.initialBuild, 'KR'));

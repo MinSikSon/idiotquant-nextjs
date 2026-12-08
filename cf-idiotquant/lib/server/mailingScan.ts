@@ -1,5 +1,5 @@
 import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
-import { worldcupFilters } from "@/app/(screener)/screener/worldcup";
+import { buildCode, buildFilters, rankByBuild, type Build } from "@/app/(screener)/screener/build";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
 type Market = "KR" | "US";
@@ -21,30 +21,24 @@ export async function loadMailingScan(country: Market, userId: string): Promise<
     return result.data;
 }
 
-export function filterMailingScan(rows: ScanRow[], country: Market, criteria: string) {
+export function filterMailingScan(rows: ScanRow[], country: Market, build: Build) {
     return applyFilters(rows, {
-        country,
-        strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
-        excludeHoldings: false, excludePreferred: false, excludeAdr: false,
-        excludeHalted: false, excludeManaged: false, excludeDelisting: false,
-        maxW52Pos: 0, minTrAmt: 0, minMarketCap: 0, minRoe: 0, minNcav: 0,
-        ...worldcupFilters([...criteria].map(value => value === "1" ? "a" : "b"), country),
+        country, strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
+        excludeHoldings: false, excludePreferred: false, excludeAdr: false, minTrAmt: 0,
+        ...buildFilters(build, country),
     });
 }
 
 /** 회원 메일에 시장별로 싣는 종목 수. 신청 미리보기와 실제 메일이 같은 값을 쓴다. */
 export const MAILING_PICKS_PER_MARKET = 5;
 
-/** 조건(앞 세 자리)에 맞는 종목을 스크리너 기본 정렬 순서로 시장별 상위 몇 개만 고른다. */
-export function mailingPicks(rows: ScanRow[], country: Market, criteria: string) {
-    return sortList(filterMailingScan(rows, country, criteria), DEFAULT_SORT, "desc").slice(0, MAILING_PICKS_PER_MARKET)
-        .map(stock => ({ ticker: String(stock.ticker), name: String(stock.name || stock.ticker) }));
-}
-
-/** 세 조건의 켬·끔 조합 여덟 가지마다 고른 종목. 워커가 시장마다 한 번만 받아 회원 조건으로 꺼내 쓴다. */
-export function mailingPicksByCriteria(rows: ScanRow[], country: Market) {
-    return Object.fromEntries(Array.from({ length: 8 }, (_, mask) => {
-        const criteria = [0, 1, 2].map(bit => (mask >> bit) & 1).join("");
-        return [criteria, mailingPicks(rows, country, criteria)];
-    }));
+/** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개. */
+export function mailingPicks(rows: ScanRow[], country: Market, build: Build) {
+    const passed = sortList(filterMailingScan(rows, country, build), DEFAULT_SORT, "desc");
+    return {
+        count: passed.length,
+        stocks: (rankByBuild(passed, build) ?? passed).slice(0, MAILING_PICKS_PER_MARKET)
+            .map(stock => ({ ticker: String(stock.ticker), name: String(stock.name || stock.ticker) })),
+        screener: `/screener?b=${buildCode(country, build)}`,
+    };
 }

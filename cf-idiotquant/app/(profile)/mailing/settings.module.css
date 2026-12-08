@@ -1,0 +1,52 @@
+/* 메일 설정 화면. 투자 빌드와 같은 연구 노트(밝은 화면)·별자리(어두운 화면) 테마를 쓴다.
+   누를 수 있는 것(시장 토글·예시 메일 열기)에만 아래 두께를 준다. */
+.page {
+  --m-paper: var(--service-panel); --m-ink: var(--service-ink); --m-muted: var(--service-muted); --m-line: var(--service-line);
+  --m-on: var(--service-action); --m-on-ink: var(--service-accent-ink); --m-on-face: var(--service-accent); --m-edge: var(--service-ink);
+  --m-mark: rgb(var(--service-action-rgb) / 45%);
+}
+.title { display: inline; font-size: 1.625rem; font-weight: 800; letter-spacing: -.02em; background: linear-gradient(transparent 62%, var(--m-mark) 62%); padding: 0 2px; }
+.lead { margin-top: 8px; color: var(--m-muted); font-size: .9375rem; line-height: 1.6; word-break: keep-all; }
+/* 카드는 테두리만. 아래 두께는 누를 수 있는 것에만 준다. */
+.card { position: relative; padding: 16px; border: 1.5px solid var(--m-edge); border-radius: 14px; color: var(--m-ink);
+  background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--m-paper); }
+.step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; }
+.step i { color: var(--m-on-ink); font-style: normal; font-size: 1.0625rem; }
+.step small { margin-left: auto; color: var(--m-muted); font-size: .75rem; font-weight: 600; }
+.input { display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--m-edge); background: transparent; font-size: 1.0625rem; color: var(--m-ink); }
+.input:focus { outline: none; background: linear-gradient(transparent 70%, var(--m-mark) 70%); }
+.hint { margin-top: 6px; color: var(--m-muted); font-size: .8125rem; line-height: 1.5; }
+.markets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.market { position: relative; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 12px; border: 1.5px solid var(--m-edge); border-radius: 12px; background: var(--m-paper); box-shadow: 0 3px 0 var(--m-edge); font-weight: 700; font-size: .9375rem; cursor: pointer; }
+.market:active { translate: 0 1.5px; box-shadow: 0 1.5px 0 var(--m-edge); }
+.market input { position: absolute; opacity: 0; pointer-events: none; }
+.market[data-on="true"] { background: var(--m-on-face); color: var(--m-on-ink); }
+.market b { display: grid; flex-shrink: 0; width: 22px; height: 22px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; font-size: .75rem; }
+.market span small { display: block; color: var(--m-muted); font-size: .75rem; font-weight: 600; }
+.stamp { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed var(--m-edge); border-radius: 12px; }
+.stamp > b { display: grid; flex-shrink: 0; width: 44px; height: 44px; place-items: center; border: 2px solid var(--m-on-ink); border-radius: 50%; color: var(--m-on-ink); font-size: .6875rem; font-weight: 800; rotate: -8deg; }
+.stamp > p { font-size: .875rem; line-height: 1.45; }
+.stamp > p strong { display: block; font-size: .9375rem; }
+.example { border: 1.5px solid var(--m-edge); border-radius: 14px; box-shadow: 0 3px 0 var(--m-edge); background: var(--m-paper); padding: 0 16px; }
+.example summary { display: flex; min-height: 52px; align-items: center; justify-content: space-between; font-weight: 800; cursor: pointer; list-style: none; }
+.example summary::-webkit-details-marker { display: none; }
+
+:global(.dark) .page {
+  --m-paper: #1d2238; --m-ink: #e8e9f0; --m-muted: #9fa3b8; --m-line: rgb(255 255 255 / 14%);
+  --m-on: #ffd27a; --m-on-ink: #ffd27a; --m-on-face: rgb(255 210 122 / 15%); --m-edge: #4a5070; --m-mark: transparent;
+}
+:global(.dark) .title { color: var(--m-on); }
+:global(.dark) .card { border-color: #11131d;
+  background:
+    radial-gradient(1px 1px at 20px 30px, rgb(255 255 255 / 55%) 50%, transparent 51%) 0 0 / 260px 180px,
+    radial-gradient(1.5px 1.5px at 170px 120px, rgb(255 255 255 / 45%) 50%, transparent 51%) 0 0 / 260px 180px,
+    radial-gradient(ellipse at 30% 0%, #2b3558 0%, #171b2c 55%, #11131d 100%); }
+:global(.dark) .input { border-bottom: 1px solid rgb(255 255 255 / 30%); }
+:global(.dark) .input:focus { border-color: var(--m-on); background: none; }
+:global(.dark) .market { border-color: #8a90ad; box-shadow: 0 3px 0 #4a5070; background: #1d2238; }
+:global(.dark) .market[data-on="true"] { border-color: var(--m-on); box-shadow: 0 3px 0 #b07a14; background: rgb(255 210 122 / 12%); }
+:global(.dark) .example { border-color: #8a90ad; box-shadow: 0 3px 0 #4a5070; background: #1d2238; }
+:global(.dark) .stamp { border: 1px solid rgb(255 210 122 / 40%); }
+.pending { border-color: var(--m-on-ink); }
+.preview { margin-top: 10px; color: var(--m-muted); font-size: .8125rem; line-height: 1.6; }
+.preview strong { color: var(--m-ink); }

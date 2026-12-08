@@ -3,8 +3,8 @@
 import { useCallback, useState, type UIEvent } from 'react';
 import { Lock, X } from 'lucide-react';
 import {
-    BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, buildName, canRaise, isUnlocked, lower, maxLevel, raise,
-    spentPoints, treePoints, type Build, type BuildFilters, type Skill, type SkillId, type TreeId,
+    BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, buildName, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
+    spentPoints, treePoints, withLevel, type Build, type BuildFilters, type Skill, type SkillId, type TreeId,
 } from '../build';
 import styles from './build.module.css';
 
@@ -16,7 +16,7 @@ const NODE_HEIGHT = 118;
 export const BUILD_GUIDE = [
     { title: '포인트 10개로 스킬을 찍어요', body: '스킬을 누르고 찍기를 고를 때마다 1레벨씩 올라 기준이 빡빡해져요. 남은 포인트는 위쪽에 있어요.' },
     { title: '위 스킬을 찍어야 아래가 열려요', body: '점선으로 이어진 스킬은 잠겨 있어요. 잠긴 스킬 밑에 열리는 조건이 적혀 있어요.' },
-    { title: '몇 종목이 남는지 보고 발굴해요', body: '찍을 때마다 종목 수가 바로 바뀌어요. 마음에 들면 ‘이 빌드로 발굴’을 누르세요.' },
+    { title: '몇 종목이 남는지 보고 정해요', body: '찍을 때마다 종목 수가 바로 바뀌어요. 마음에 들면 아래 버튼을 누르세요.' },
 ] as const;
 
 const requirementText = (skill: Skill) => {
@@ -24,16 +24,21 @@ const requirementText = (skill: Skill) => {
     return parent ? `${parent.name} ${skill.requires!.level}레벨 필요` : '';
 };
 
-export function InvestmentBuild({ country, initialBuild, loading, guideRequest, countFor, onApply, onSharePathChange }: {
+/** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다. */
+export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
+    applyLabel = '이 빌드로 발굴', countLabel = '조건에 맞는' }: {
     country: 'KR' | 'US';
     initialBuild: Build;
-    loading: boolean;
     guideRequest: number;
-    countFor: (filters: BuildFilters) => number;
+    countFor: (build: Build) => number | null;
     onApply: (build: Build, filters: Required<BuildFilters>) => void;
-    onSharePathChange: (path?: string) => void;
+    onBuildChange?: (build: Build) => void;
+    onSharePathChange?: (path?: string) => void;
+    applyLabel?: string;
+    countLabel?: string;
 }) {
-    const [build, setBuild] = useState(initialBuild);
+    const [build, setBuildState] = useState(initialBuild);
+    const setBuild = (next: Build) => { setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
     const [selected, setSelected] = useState<SkillId | null>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
@@ -48,7 +53,7 @@ export function InvestmentBuild({ country, initialBuild, loading, guideRequest, 
 
     const sharePath = `/screener?b=${buildCode(country, build)}`;
     const bindSection = useCallback((section: HTMLElement | null) => {
-        if (!section) return;
+        if (!section || !onSharePathChange) return;
         onSharePathChange(sharePath);
         return () => onSharePathChange(undefined);
     }, [onSharePathChange, sharePath]);
@@ -61,14 +66,10 @@ export function InvestmentBuild({ country, initialBuild, loading, guideRequest, 
     }, [tree]);
 
     const spent = spentPoints(build);
-    const total = countFor(buildFilters(EMPTY_BUILD, country));
-    const count = countFor(buildFilters(build, country));
-    const funnel = BUILD_TREES.reduce<{ label: string; count: number }[]>((steps, item, index) => {
-        if (treePoints(build, item.id) === 0) return steps;
-        const upTo = new Set(BUILD_TREES.slice(0, index + 1).map(entry => entry.id));
-        const partial = Object.fromEntries(SKILLS.map(skill => [skill.id, upTo.has(skill.tree) ? build[skill.id] : 0])) as Build;
-        return [...steps, { label: `+ ${item.label}`, count: countFor(buildFilters(partial, country)) }];
-    }, [{ label: '전체', count: total }]);
+    const count = countFor(build);
+    const funnel = funnelSteps(build).map(step => ({ label: step.label, count: countFor(step.build) }));
+    const total = funnel[0].count;
+    const shown = (value: number | null) => value === null ? '—' : value.toLocaleString('ko-KR');
     const skill = SKILLS.find(item => item.id === selected);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
@@ -129,7 +130,7 @@ export function InvestmentBuild({ country, initialBuild, loading, guideRequest, 
                                 ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}
                                 className={`${styles.node} ${(guideStep === 0 && entry.id === 'pbr') || (guideStep === 1 && entry.id === 'ncav') ? styles.spot : ''}`}
                                 style={{ left: `${SLOT_X[entry.slot]}%`, top: TIER_TOP[entry.tier] }}
-                                data-state={locked ? 'locked' : level > 0 ? 'on' : 'off'} aria-haspopup="dialog"
+                                data-slot={entry.slot} data-state={locked ? 'locked' : level > 0 ? 'on' : 'off'} aria-haspopup="dialog"
                                 aria-label={`${entry.name}, ${level}/${maxLevel(entry)} 레벨${locked ? `, 잠김: ${requirementText(entry)}` : ''}`}>
                                 <span className={styles.icon}>{locked ? <Lock size={16} aria-hidden="true" /> : entry.icon}</span>
                                 <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>
@@ -149,16 +150,16 @@ export function InvestmentBuild({ country, initialBuild, loading, guideRequest, 
                 <ol className={styles.funnel} aria-label="스킬 트리별 남은 종목 수">
                     {funnel.map(step => <li key={step.label}>
                         <span>{step.label}</span>
-                        <i aria-hidden="true"><b style={{ width: `${total > 0 ? (step.count / total) * 100 : 0}%` }} /></i>
-                        <span className="tabular-nums">{loading ? '—' : step.count.toLocaleString('ko-KR')}</span>
+                        <i aria-hidden="true"><b style={{ width: `${total && step.count !== null ? (step.count / total) * 100 : 0}%` }} /></i>
+                        <span className="tabular-nums">{shown(step.count)}</span>
                     </li>)}
                 </ol>
             </div>
             <div className={styles.bar}>
-                <p className={styles.count} aria-live="polite">조건에 맞는<b className="tabular-nums">{loading ? '—' : count.toLocaleString('ko-KR')}</b></p>
+                <p className={styles.count} aria-live="polite">{countLabel}<b className="tabular-nums">{shown(count)}</b></p>
                 <button type="button" className="service-button min-h-11 px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? '복사됨' : '공유'}</button>
-                <button type="button" className="service-button min-h-11 flex-1 whitespace-nowrap bg-brand px-3 text-sm font-semibold text-brand-on" disabled={loading}
-                    onClick={() => onApply(build, buildFilters(build, country))}>이 빌드로 발굴</button>
+                <button type="button" className="service-button min-h-11 flex-1 whitespace-nowrap bg-brand px-3 text-sm font-semibold text-brand-on" disabled={count === null}
+                    onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel}</button>
             </div>
         </div>
 
@@ -173,10 +174,10 @@ export function InvestmentBuild({ country, initialBuild, loading, guideRequest, 
                 <p className={styles.desc}>{isUnlocked(build, skill) ? skill.desc : `잠겨 있어요. ${requirementText(skill)}.`}</p>
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
-                        const at = Object.fromEntries(SKILLS.map(entry => [entry.id, entry.id === skill.id ? index + 1 : build[entry.id]])) as Build;
+                        const at = countFor(withLevel(build, skill.id, index + 1));
                         return <li key={level.label} aria-current={build[skill.id] === index + 1 ? 'true' : undefined}>
                             <span>{index + 1}레벨 · {level.label}</span>
-                            <span className="tabular-nums">{loading ? '—' : `${countFor(buildFilters(at, country)).toLocaleString('ko-KR')}종목`}</span>
+                            <span className="tabular-nums">{at === null ? '—' : `${shown(at)}종목`}</span>
                         </li>;
                     })}
                 </ol>

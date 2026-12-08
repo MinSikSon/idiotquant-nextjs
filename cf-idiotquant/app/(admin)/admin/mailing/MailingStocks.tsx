@@ -6,7 +6,8 @@ import { Mail } from "lucide-react";
 import { useRef, useState } from "react";
 import { PageHeader } from "@/components/pageHeader";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { mailingCriteria, mailingMarkets } from "@/lib/mailingPreferences";
+import { mailingMarkets, parseMailingPreference } from "@/lib/mailingPreferences";
+import { buildName } from "@/app/(screener)/screener/build";
 
 type DestinationUsage = {
     registered: number;
@@ -19,9 +20,10 @@ type SubscriberSummary = {
 };
 
 function preferenceLabel(preference: string) {
-    const [markets, criteria] = preference.split(":");
-    return [...mailingMarkets.filter(({ id }) => markets.includes(id)).map(({ label }) => label),
-        ...mailingCriteria.filter((_, index) => criteria[index] === "1")].join(" · ");
+    const parsed = parseMailingPreference(preference);
+    if (!parsed) return `알 수 없는 조건 ${preference}`;
+    return [...mailingMarkets.filter(({ id }) => parsed.markets.includes(id)).map(({ label }) => label),
+        buildName(parsed.build, parsed.markets[0])].join(" · ");
 }
 
 function subscriberFilter(preference: string | null) {
