@@ -32,8 +32,8 @@ export interface Skill {
     desc: string;
     levels: (country: Country) => Level[];
     requires?: { id: SkillId; level: number };
-    /** 통과한 종목끼리 줄을 세울 값. 켜고 끄는 조건은 없다. */
-    rank?: { value: (row: Row) => number | null; better: 'low' | 'high' };
+    /** 통과한 종목끼리 줄을 세울 값. reason 이 없으면 메일에 후보 안 순위를 적는다. */
+    rank?: { value: (row: Row) => number | null; better: 'low' | 'high'; reason?: (value: number) => string };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,7 +71,7 @@ export const SKILLS: readonly Skill[] = [
         levels: country => [{ label: country === 'US' ? '거래 10만 달러 미만 제외' : '거래 3억 원 미만 제외', patch: { excludeLowLiquidity: true } }] },
     { id: 'w52', tree: 'safety', tier: 3, slot: 'left', icon: '52주', name: '바닥 근처', desc: '52주 최저가에 가까운 종목만 남깁니다.', requires: { id: 'mktcap', level: 1 },
         levels: fixed([50, 25, 10].map(v => ({ label: `52주 위치 ${v}% 이하`, patch: { maxW52Pos: v }, tag: '바닥권' }))),
-        rank: { value: w52Position, better: 'low' } },
+        rank: { value: w52Position, better: 'low', reason: value => `바닥에서 ${Math.round(value)}%` } },
     { id: 'outlier', tree: 'safety', tier: 3, slot: 'right', icon: '극단', name: '극단값 제외', desc: '일회성 이익이나 자료 오류로 보이는 종목을 뺍니다. PER 2배 미만, PBR 0.1배 미만, ROE 50% 초과가 대상입니다.', requires: { id: 'liquid', level: 1 },
         levels: fixed([{ label: '비정상 PER·PBR 제외', patch: { excludeOutliers: true } }]) },
 ];
@@ -166,18 +166,41 @@ export function buildVariants(build: Build) {
     return [...new Map(variants.map(variant => [buildDigits(variant), variant])).values()];
 }
 
+// 후보가 적으면 퍼센트가 오해를 부른다(1개 중 1등이 상위 100%). 10개 미만은 등수로 적는다.
+const topText = (index: number, total: number) => total < 10 ? `${index + 1}위` : `상위 ${Math.max(1, Math.ceil((index + 1) / total * 100))}%`;
+
 /** 빌드가 줄 세우는 스킬마다 순위를 0~1로 매기고, 찍은 레벨을 가중치로 더해 높은 순서로 세운다.
- *  줄 세울 스킬이 없으면 null. 점수가 같으면 들어온 순서를 지킨다. */
-export function rankByBuild<T extends Row>(rows: T[], build: Build): T[] | null {
+ *  score 는 0~100, reasons 는 스킬마다 후보 안 순위다. 줄 세울 스킬이 없으면 null.
+ *  점수가 같으면 들어온 순서를 지킨다. */
+export function scoreByBuild<T extends Row>(rows: T[], build: Build) {
     const ranked = SKILLS.filter(skill => skill.rank && build[skill.id] > 0);
     if (ranked.length === 0) return null;
-    const scores = new Map<T, number>(rows.map(row => [row, 0]));
+    const weight = ranked.reduce((sum, skill) => sum + build[skill.id], 0);
+    const scored = new Map(rows.map(row => [row, { row, score: 0, reasons: [] as { label: string; text: string }[] }]));
     for (const skill of ranked) {
-        const { value, better } = skill.rank!;
+        const { value, better, reason } = skill.rank!;
         const valued = rows.flatMap(row => { const v = value(row); return v === null || !Number.isFinite(v) ? [] : [{ row, v }]; })
             .sort((a, b) => better === 'low' ? a.v - b.v : b.v - a.v);
-        valued.forEach(({ row }, index) =>
-            scores.set(row, scores.get(row)! + build[skill.id] * (valued.length > 1 ? 1 - index / (valued.length - 1) : 1)));
+        valued.forEach(({ row, v }, index) => {
+            const entry = scored.get(row)!;
+            entry.score += build[skill.id] * (valued.length > 1 ? 1 - index / (valued.length - 1) : 1) / weight;
+            entry.reasons.push({ label: skill.icon, text: reason ? reason(v) : topText(index, valued.length) });
+        });
     }
-    return [...rows].sort((a, b) => scores.get(b)! - scores.get(a)!);
+    return [...scored.values()].sort((a, b) => b.score - a.score)
+        .map(entry => ({ ...entry, score: Math.round(entry.score * 100) }));
 }
+
+const SLOT_ORDER = { left: 0, center: 1, right: 2 } as const;
+
+/** 메일에 그릴 줄인 스킬 트리. 트리마다 1~3단, 단마다 왼쪽부터 스킬을 놓는다. */
+export const buildTreeView = (build: Build) => BUILD_TREES.map(tree => ({
+    label: tree.label, desc: tree.desc, points: treePoints(build, tree.id),
+    tiers: ([1, 2, 3] as const).map(tier => SKILLS.filter(skill => skill.tree === tree.id && skill.tier === tier)
+        .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
+        .map(skill => ({ icon: skill.icon, level: build[skill.id], max: maxLevel(skill), locked: !isUnlocked(build, skill) }))),
+}));
+
+/** 찍은 레벨의 조건 문구. 예: PBR 1배 이하 */
+export const buildConditions = (build: Build, country: Country) =>
+    SKILLS.filter(skill => build[skill.id] > 0).map(skill => skill.levels(country)[build[skill.id] - 1].label);

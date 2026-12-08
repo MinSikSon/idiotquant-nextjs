@@ -34,7 +34,12 @@ test("member mail picks the top build stocks, ranked by the skills the build spe
         const earnings = { ...EMPTY_BUILD, pbr: 1, per: 2 };
         assert.equal(tickers(earnings)[0], "PASS");
         assert.ok(tickers(earnings).length <= MAILING_PICKS_PER_MARKET);
-        assert.deepEqual(mailingPicks(rows, country, cheap).stocks[0], { ticker: "CHEAP0", name: "CHEAP0" });
+        const picked = mailingPicks(rows, country, cheap);
+        assert.deepEqual(picked.stocks[0], { ticker: "CHEAP0", name: "CHEAP0", score: 100, reasons: [{ label: "PBR", text: "1위" }] });
+        assert.deepEqual(picked.funnel, [{ label: "전체", count: rows.length }, { label: "+ 가치", count: 8 }, { label: "+ 수익", count: 7 }]);
+        assert.equal(picked.points, 2);
+        assert.equal(picked.name, "저PBR 흑자");
+        assert.deepEqual(mailingPicks(rows, country, EMPTY_BUILD).stocks[0].reasons, [], "줄 세울 스킬이 없으면 이유도 점수도 없다");
     }
 });
 
