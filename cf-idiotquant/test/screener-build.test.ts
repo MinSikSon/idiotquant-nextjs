@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyFilters, type ScreenerFilters } from '../app/(screener)/screener/filters.ts';
 import {
-    BUILD_POINTS, EMPTY_BUILD, SKILLS, buildCode, buildDigits, buildFilters, buildName, buildVariants, canRaise, lower, raise, rankByBuild, readBuildCode, spentPoints, type Build, type SkillId,
+    BUILD_POINTS, EMPTY_BUILD, SKILLS, buildCode, buildDigits, buildFilters, buildName, buildConditions, buildTreeView, buildVariants, canRaise, lower, raise, readBuildCode, scoreByBuild, spentPoints, type Build, type SkillId,
 } from '../app/(screener)/screener/build.ts';
 
 const climb = (steps: SkillId[], from: Build = EMPTY_BUILD) => steps.reduce(raise, from);
@@ -77,11 +77,28 @@ test('극단값 제외는 일회성 이익·자료 오류로 보이는 PER·PBR�
     assert.deepEqual(applyFilters(list, filters).map(item => item.name), ['보통', '적자']);
 });
 
-test('빌드 점수는 찍은 레벨을 가중치로 순위를 더하고, 줄 세울 스킬이 없으면 null', () => {
+test('빌드 점수는 찍은 레벨을 가중치로 순위를 더해 0~100으로 매기고, 줄 세울 스킬이 없으면 null', () => {
     const rows = [{ name: 'A', pbr: 0.3, per: 12 }, { name: 'B', pbr: 0.6, per: 4 }, { name: 'C', pbr: 0.9, per: 8 }];
-    assert.equal(rankByBuild(rows, { ...EMPTY_BUILD, profit: 1 }), null);
-    assert.deepEqual(rankByBuild(rows, { ...EMPTY_BUILD, pbr: 1 })!.map(row => row.name), ['A', 'B', 'C']);
-    assert.deepEqual(rankByBuild(rows, { ...EMPTY_BUILD, pbr: 1, per: 2 })!.map(row => row.name), ['B', 'A', 'C'], 'PER 2배 가중: B 2.5점, A·C 1점은 들어온 순서');
+    const scores = (build: Build) => scoreByBuild(rows, build)!.map(({ row, score }) => [row.name, score]);
+    assert.equal(scoreByBuild(rows, { ...EMPTY_BUILD, profit: 1 }), null);
+    assert.deepEqual(scores({ ...EMPTY_BUILD, pbr: 1 }), [['A', 100], ['B', 50], ['C', 0]]);
+    assert.deepEqual(scores({ ...EMPTY_BUILD, pbr: 1, per: 2 }), [['B', 83], ['A', 33], ['C', 33]], 'PER 2배 가중. 같은 점수는 들어온 순서');
+    assert.deepEqual(scoreByBuild(rows, { ...EMPTY_BUILD, pbr: 1, per: 2 })![0].reasons,
+        [{ label: 'PBR', text: '2위' }, { label: 'PER', text: '1위' }]);
+    const many = Array.from({ length: 20 }, (_, index) => ({ name: `R${index}`, pbr: 0.1 + index / 100 }));
+    assert.deepEqual(scoreByBuild(many, { ...EMPTY_BUILD, pbr: 1 })!.slice(0, 2).map(entry => entry.reasons[0].text), ['상위 5%', '상위 10%'], '후보가 10개 이상이면 상위 %');
+    const low = scoreByBuild([{ name: 'D', w52_hgpr: 200, w52_lwpr: 100, last_price: 118 }], { ...EMPTY_BUILD, clean: 1, mktcap: 1, w52: 1 })!;
+    assert.deepEqual(low[0].reasons, [{ label: '52주', text: '바닥에서 18%' }], '52주는 순위 대신 최저가에서 떨어진 정도');
+});
+
+test('메일용 트리는 단마다 스킬을 왼쪽부터 놓고, 찍은 레벨과 잠김을 담는다', () => {
+    const build = { ...EMPTY_BUILD, clean: 1, mktcap: 1, w52: 1 };
+    const safety = buildTreeView(build)[2];
+    assert.equal(safety.label, '안전');
+    assert.equal(safety.points, 3);
+    assert.deepEqual(safety.tiers.map(tier => tier.map(node => `${node.icon}:${node.level}/${node.max}${node.locked ? ' 잠김' : ''}`)),
+        [['관리:1/1'], ['시총:1/3', '거래:0/1'], ['52주:1/3', '극단:0/1 잠김']]);
+    assert.deepEqual(buildConditions(build, 'KR'), ['상폐 예정까지 제외', '시가총액 500억 이상', '52주 위치 50% 이하']);
 });
 
 test('미리보기 빌드 목록에는 지금 빌드·트리 단계·스킬 레벨마다의 빌드가 한 번씩 들어 있다', () => {

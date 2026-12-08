@@ -1,5 +1,5 @@
 import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
-import { buildCode, buildFilters, rankByBuild, type Build } from "@/app/(screener)/screener/build";
+import { buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 
 type Market = "KR" | "US";
@@ -32,13 +32,20 @@ export function filterMailingScan(rows: ScanRow[], country: Market, build: Build
 /** 회원 메일에 시장별로 싣는 종목 수. 신청 미리보기와 실제 메일이 같은 값을 쓴다. */
 export const MAILING_PICKS_PER_MARKET = 5;
 
-/** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개. */
+/** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개.
+ *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. */
 export function mailingPicks(rows: ScanRow[], country: Market, build: Build) {
     const passed = sortList(filterMailingScan(rows, country, build), DEFAULT_SORT, "desc");
+    const scored = scoreByBuild(passed, build) ?? passed.map(row => ({ row, score: null, reasons: [] }));
     return {
         count: passed.length,
-        stocks: (rankByBuild(passed, build) ?? passed).slice(0, MAILING_PICKS_PER_MARKET)
-            .map(stock => ({ ticker: String(stock.ticker), name: String(stock.name || stock.ticker) })),
+        stocks: scored.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
+            ({ ticker: String(row.ticker), name: String(row.name || row.ticker), score, reasons })),
         screener: `/screener?b=${buildCode(country, build)}`,
+        name: buildName(build, country),
+        points: spentPoints(build),
+        conditions: buildConditions(build, country),
+        trees: buildTreeView(build),
+        funnel: funnelSteps(build).map(step => ({ label: step.label, count: filterMailingScan(rows, country, step.build).length })),
     };
 }

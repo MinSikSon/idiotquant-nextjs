@@ -44,14 +44,18 @@
 | `readBuildDigits(digits)` | 저장된 숫자를 검사해 `Build`로 되돌린다. 규칙을 어기면 `null`이다. |
 | `funnelSteps(build)` | 전체에서 트리를 하나씩 더한 빌드 목록이다. 결과 줄의 단계별 종목 수에 쓴다. |
 | `buildVariants(build)` | 화면이 종목 수를 물을 수 있는 빌드를 모두 모은다. 빌드 자신, `funnelSteps`, 스킬별 모든 레벨이 들어간다. |
-| `rankByBuild(rows, build)` | 통과한 종목에 빌드 점수를 매겨 높은 순서로 세운다. 줄 세울 스킬을 찍지 않았으면 `null`이다. |
+| `scoreByBuild(rows, build)` | 통과한 종목에 빌드 점수(0~100)와 뽑힌 이유를 매겨 높은 순서로 세운다. 줄 세울 스킬을 찍지 않았으면 `null`이다. |
+| `buildTreeView(build)` | 메일에 그릴 줄인 트리다. 트리마다 1~3단, 단마다 왼쪽부터 스킬의 레벨과 잠김을 담는다. |
+| `buildConditions(build, country)` | 찍은 레벨의 조건 문구 목록이다. 예: `PBR 1배 이하`. |
 
 빌드 점수는 다음 순서로 계산한다.
 
 1. `rank`가 있고 레벨을 찍은 스킬마다 종목을 줄 세운다. 값이 없는 종목은 그 스킬에서 0점이다.
 2. 1등은 1, 꼴찌는 0이 되도록 순위를 0에서 1 사이로 바꾼다.
-3. 그 값에 찍은 레벨을 곱해 더한다.
+3. 그 값에 찍은 레벨을 곱해 더하고, 찍은 레벨의 합으로 나눠 0~100으로 바꾼다.
 4. 점수가 같으면 들어온 순서를 지킨다. 메일은 `ncav_ratio` 내림차순으로 넣는다.
+
+뽑힌 이유는 스킬마다 후보 안 순위다. 후보가 10개 이상이면 `상위 8%`, 10개 미만이면 `2위`로 적는다. `w52`는 순위 대신 `바닥에서 18%`처럼 52주 위치를 적는다.
 
 ## 저장 형식
 
@@ -84,8 +88,17 @@
 
 1. 결제 Worker(`idiotquant-worker` 저장소의 `idiotquant-backend/src/services/memberMailingDigest.js`)가 구독자 설정을 모아 시장별로 빌드 목록을 만든다.
 2. Worker가 프론트 내부 API `GET /api/internal/watchlist-valuation?mode=mailing-picks&market=KR&builds=<11자리>,<11자리>`를 부른다. 한 번에 빌드를 100개까지 보낸다.
-3. 프론트는 스캔을 한 번만 불러 빌드마다 `mailingPicks`(`lib/server/mailingScan.ts`)를 계산한다. 응답은 빌드마다 `{ count, stocks, screener }`다. 규칙에 어긋난 빌드는 응답에서 빠진다.
-4. Worker는 빠진 빌드를 0개로 다룬다. 메일 본문에 `국내 후보 N개 중 5개를 보냈습니다.`와 `나머지 M개 보기` 링크를 붙인다(`memberMailingChart.js`).
+3. 프론트는 스캔을 한 번만 불러 빌드마다 `mailingPicks`(`lib/server/mailingScan.ts`)를 계산한다. 규칙에 어긋난 빌드는 응답에서 빠진다. 응답은 빌드마다 아래 모양이다.
+
+	```
+	{ count, screener, name, points, conditions, trees, funnel,
+	  stocks: [{ ticker, name, score, reasons: [{ label, text }] }] }
+	```
+
+4. Worker는 빠진 빌드를 0개로 다룬다. 빌드 정보가 빠지거나 모양이 다른 답은 `validPicks`가 거부하고, 그 회원에게는 메일을 보내지 않는다.
+5. Worker의 `memberMailingMessage`(`memberMailingChart.js`)가 메일을 그린다. 빌드 이름 제목, 줄인 트리와 단계별 수가 있는 빌드 카드, 순위·빌드 점수·뽑힌 이유가 붙은 종목 카드, `나머지 M개 보기` 버튼 순서다.
+
+메일은 메일 앱이 지우는 그림자, 그라디언트, SVG를 쓰지 않는다. 트리와 막대는 표와 테두리로 그린다. 어두운 화면용 메일은 따로 없다.
 
 옛 4자리 조건은 D1 마이그레이션 `0056_member_mailing_build.sql`이 11자리로 옮겼다.
 
