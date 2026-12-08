@@ -40,6 +40,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [build, setBuildState] = useState(initialBuild);
     const setBuild = (next: Build) => { setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
+    const [tappedTree, setTappedTree] = useState<TreeId | null>(null);
     const [selected, setSelected] = useState<SkillId | null>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
@@ -87,6 +88,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         const node = event.currentTarget;
         const index = Math.round(node.scrollLeft / Math.max(1, node.clientWidth));
         const next = BUILD_TREES[index]?.id;
+        // 탭을 눌러 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
+        if (tappedTree) {
+            if (next === tappedTree && Math.abs(node.scrollLeft - index * node.clientWidth) <= 2) setTappedTree(null);
+            return;
+        }
         if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) setTree(next);
     };
 
@@ -104,12 +110,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
 
         <div role="tablist" aria-label="스킬 트리" className={styles.tabs}>
             {BUILD_TREES.map(item => <button key={item.id} type="button" role="tab" aria-selected={tree === item.id}
-                aria-controls={`build-tree-${item.id}`} onClick={() => setTree(item.id)} className={styles.tab}>
+                aria-controls={`build-tree-${item.id}`} onClick={() => { if (item.id !== tree) setTappedTree(item.id); setTree(item.id); }} className={styles.tab}>
                 {item.label}<em className="tabular-nums">{treePoints(build, item.id)}</em>
             </button>)}
         </div>
 
-        <div ref={bindTrees} onScroll={followScroll} className={styles.trees}>
+        <div ref={bindTrees} onScroll={followScroll} onTouchStart={() => setTappedTree(null)} className={styles.trees}>
             {BUILD_TREES.map(item => {
                 const skills = SKILLS.filter(entry => entry.tree === item.id);
                 return <div key={item.id} id={`build-tree-${item.id}`} role="tabpanel" data-tree={item.id} aria-label={`${item.label} 트리`} className={styles.tree}>
