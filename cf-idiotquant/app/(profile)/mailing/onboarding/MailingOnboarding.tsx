@@ -126,7 +126,7 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                             퀀트 투자가 처음이라면 PBR 같은 기준 하나부터 정해 보세요.
                         </p>
                         <p>
-                            <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하고, <Link href="/compare">종목 비교</Link>에서 여러 기업의 주가와 재무 지표를 나란히 살펴보세요.
+                            <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하세요.
                         </p>
                         </>}
                         {researchParagraphs.map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}

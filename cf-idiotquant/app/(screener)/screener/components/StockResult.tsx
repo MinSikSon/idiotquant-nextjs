@@ -10,7 +10,7 @@ import styles from "../screener.module.css";
 
 export type StockResultActions = {
     openDetails: (ticker: string, name: string) => void;
-    toggleComparison: (ticker: string) => void;
+    toggleComparison?: (ticker: string) => void;
 };
 
 const actionClass = cn(styles.actionQuiet, "w-full disabled:opacity-50");
@@ -56,10 +56,10 @@ export function StockResult({ ticker, name, displayName = name, actions, compari
                             <ChartNoAxesColumn size={16} aria-hidden="true" className="shrink-0" />
                             {t("openStock")}
                         </Popover.Close>
-                        <Popover.Close type="button" disabled={comparison?.disabled} onClick={() => actions.toggleComparison(ticker)} className={actionClass}>
+                        {actions.toggleComparison && <Popover.Close type="button" disabled={comparison?.disabled} onClick={() => actions.toggleComparison?.(ticker)} className={actionClass}>
                             <CompareIcon size={16} aria-hidden="true" className="shrink-0" />
                             {comparison?.selected ? t("removeComparison") : comparison?.disabled ? t("comparisonLimit") : t("addComparison")}
-                        </Popover.Close>
+                        </Popover.Close>}
                     </Popover.Content>
                 </Popover.Portal>
             )}

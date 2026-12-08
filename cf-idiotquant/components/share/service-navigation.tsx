@@ -58,7 +58,7 @@ export function ShareServiceMenu() {
           서비스 홈<ArrowUpRight size={14} aria-hidden="true" />
         </Link>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         {SHARE_SERVICE_PAGES.map((page) => (
           <Link
             key={page.href}

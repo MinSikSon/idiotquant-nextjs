@@ -64,6 +64,6 @@ test('종목 카드·비교표의 링크는 국내 코드와 미국 티커를 �
 test('공유 결과를 불러오지 못해도 주요 서비스로 직접 이동할 수 있다', () => {
   assert.deepEqual(
     SHARE_SERVICE_PAGES.map((page) => page.href),
-    ['/screener', '/compare', '/analyze', '/calculator']
+    ['/screener', '/analyze', '/calculator']
   );
 });

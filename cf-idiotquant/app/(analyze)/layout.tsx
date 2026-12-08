@@ -20,7 +20,7 @@ export default async function AnalyzeLayout({ children }: { children: React.Reac
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       {children}
-      <PageAnswers title={t("analyze")} path="/analyze" items={items} />
+      <PageAnswers title={t("analyze")} path="/analyze" items={items} related={false} />
     </>
   );
 }

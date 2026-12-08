@@ -287,7 +287,7 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
             <section aria-labelledby="pass-benefits-title" className="rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-5">
                 <h2 id="pass-benefits-title" className="text-lg font-semibold">이용권 혜택</h2>
                 <dl className="mt-3 space-y-2 break-keep text-sm leading-relaxed">
-                    {(["/search", "/screener", "/analyze", "/compare"] as const).map(path => (
+                    {(["/analyze"] as const).map(path => (
                         <div key={path}>
                             <dt className="inline font-semibold">{RESEARCH_FEATURES[path].title}</dt>{" "}
                             <dd className="inline text-neutral-600 dark:text-neutral-300">{RESEARCH_FEATURES[path].description}</dd>

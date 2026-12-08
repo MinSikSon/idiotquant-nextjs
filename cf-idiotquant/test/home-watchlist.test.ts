@@ -101,6 +101,8 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
             if (name.endsWith('/investmentFlow')) return { analysisHref: (ticker: string) => `/analyze?ticker=${ticker}`, WATCHLIST_HREF: '/watchlist' };
             if (name.endsWith('/strategy-labels')) return { useStrategyText: () => (id: string) => id };
             if (name.endsWith('/stock-search-provider')) return { useStockSearchModal: () => ({ openSearch() {} }) };
+            if (name === 'next-auth/react') return { useSession: () => ({ data: null }) };
+            if (name.endsWith('/viewAsUser')) return { useViewAsUser: () => false };
             if (name.endsWith('/review')) return {
                 getWatchReview: () => get(),
                 confirmWatchReview: async (revision: number, items: any[]) => {

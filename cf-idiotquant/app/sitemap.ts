@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '/screener',     changeFrequency: 'daily',   priority: 0.9 },
         { path: '/quant',        changeFrequency: 'monthly', priority: 0.9 },
         { path: '/analyze',      changeFrequency: 'weekly',  priority: 0.85 },
-        { path: '/compare',      changeFrequency: 'weekly',  priority: 0.7 },
         { path: '/calculator',   changeFrequency: 'monthly', priority: 0.6 },
         { path: '/games',        changeFrequency: 'monthly', priority: 0.5 },
         { path: '/terms',        changeFrequency: 'yearly',  priority: 0.2 },

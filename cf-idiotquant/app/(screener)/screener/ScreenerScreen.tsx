@@ -959,7 +959,8 @@ function ScreenerContent() {
     const shareParams = new URLSearchParams(queryString);
     if (filterMethod === 'manual' || !shareParams.has('w')) shareParams.set('from', 'share');
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
-    const compareTickers = comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
+    // 종목 비교는 관리자만 쓴다. 일반 사용자는 ETF 초안 담기 선택만 남는다.
+    const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
     const compareMode = etfCreationMode || compareTickers.length > 0;
     const etfSourceList = (ncavDailyList.country === country ? ncavDailyList.list : []) as Record<string, any>[];
     const selectedEtfHoldings = compareTickers.flatMap(ticker => {
@@ -1014,7 +1015,7 @@ function ScreenerContent() {
     const stockName = (item: { ticker: string; name: string; eng_name?: string }) =>
         country === 'KR' ? krStockDisplayName(item.ticker, item.name, locale)
             : locale === 'ko' ? item.name : item.eng_name || item.name;
-    const stockActions: StockResultActions = { openDetails: openStockDetails, toggleComparison };
+    const stockActions: StockResultActions = { openDetails: openStockDetails, toggleComparison: isAdmin ? toggleComparison : undefined };
     const ChartRow = viewMode === 'valuation' ? StockValuationRow : StockRatioRow;
 
     // 국내 관심종목은 이름 또는 코드로 저장된 기존 자료가 모두 있다.

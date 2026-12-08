@@ -9,12 +9,6 @@ export const SHARE_SERVICE_PAGES = [
     description: '조건에 맞는 국내·미국 종목 찾기',
   },
   {
-    kind: 'compare',
-    href: '/compare',
-    label: '종목 비교',
-    description: '여러 종목의 가격과 지표 비교하기',
-  },
-  {
     kind: 'analyze',
     href: '/analyze',
     label: '종목 분석',

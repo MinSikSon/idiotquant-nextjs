@@ -22,7 +22,8 @@ export default auth((req: any) => {
     const isAdminOnly =
         path.startsWith("/admin") ||
         path === "/data-sources" ||
-        path.startsWith("/balance");
+        path.startsWith("/balance") ||
+        path === "/compare";
     if (isAdminOnly) {
         if (!isLoggedIn) return Response.redirect(new URL("/login", req.nextUrl));
         if (!isAdmin) return Response.redirect(new URL("/", req.nextUrl));
@@ -56,7 +57,6 @@ export default auth((req: any) => {
         // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||
         path === "/analyze" ||
-        path === "/compare" ||
         path === "/share" ||
         path === "/screener" ||
         // 공개 피드, 초안, 공개 양식은 로그인 없이 볼 수 있다. 공개 요청은 API에서 인증한다.

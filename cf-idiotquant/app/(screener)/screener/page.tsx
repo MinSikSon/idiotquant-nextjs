@@ -14,6 +14,6 @@ export default async function Page({ searchParams }: {
     const items = ([0, 1, 2, 3] as const).map(index => ({ q: t(`screenerQ${index}`), a: t(`screenerA${index}`) }));
     return <>
         <ResearchPreviewGate mode="screener" searchParams={searchParams}><ScreenerScreen /></ResearchPreviewGate>
-        <PageAnswers title={t("screener")} path="/screener" items={items} />
+        <PageAnswers title={t("screener")} path="/screener" items={items} related={false} />
     </>;
 }
