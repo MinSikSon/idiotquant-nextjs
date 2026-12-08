@@ -28,9 +28,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     // 미리보기 숫자는 시장 하나만 센다. 둘 다 고르면 국내 기준이다.
     const previewCountry = markets.includes("KR") ? "KR" : "US";
     const digits = buildDigits(build);
+    const previewUrl = `/api/mailing-preview?country=${previewCountry}&build=${digits}`;
     const loadPreview = useCallback((signal: AbortSignal) =>
-        fetch(`/api/mailing-preview?country=${previewCountry}&build=${digits}`, { signal })
-            .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewCountry, digits]);
+        fetch(previewUrl, { signal })
+            .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
     const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}`);
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
