@@ -26,7 +26,7 @@ const requirementText = (skill: Skill) => {
 
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel = '이 빌드로 발굴', countLabel = '조건에 맞는' }: {
+    applyLabel = '이 빌드로 발굴', countLabel = '조건에 맞는', marketCounts }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -36,6 +36,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onSharePathChange?: (path?: string) => void;
     applyLabel?: string;
     countLabel?: string;
+    /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
+    marketCounts?: { label: string; count: number | null }[];
 }) {
     const [build, setBuildState] = useState(initialBuild);
     const setBuild = (next: Build) => { setBuildState(next); onBuildChange?.(next); };
@@ -162,8 +164,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
-                <p className={styles.count} aria-live="polite">{countLabel}<b className="tabular-nums">{shown(count)}</b></p>
-                <button type="button" className="service-button min-h-11 px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? '복사됨' : '공유'}</button>
+                {marketCounts
+                    ? <div className={styles.counts} aria-live="polite">
+                        {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}<b className="tabular-nums">{shown(market.count)}</b></p>)}
+                    </div>
+                    : <p className={styles.count} aria-live="polite">{countLabel}<b className="tabular-nums">{shown(count)}</b></p>}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? '복사됨' : '공유'}</button>
                 <button type="button" className="service-button min-h-11 flex-1 whitespace-nowrap bg-brand px-3 text-sm font-semibold text-brand-on" disabled={count === null}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel}</button>
             </div>

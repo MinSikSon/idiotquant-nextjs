@@ -27,6 +27,15 @@
 .stamp > b { display: grid; flex-shrink: 0; width: 44px; height: 44px; place-items: center; border: 2px solid var(--m-on-ink); border-radius: 50%; color: var(--m-on-ink); font-size: .6875rem; font-weight: 800; rotate: -8deg; }
 .stamp > p { font-size: .875rem; line-height: 1.45; }
 .stamp > p strong { display: block; font-size: .9375rem; }
+.stamp > p { flex: 1; }
+.unsubscribe { flex-shrink: 0; min-height: 44px; padding: 0 4px; color: var(--m-muted); font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.unsubscribe:disabled { opacity: .5; }
+.free { padding: 2px 8px; border: 1.5px solid var(--m-edge); border-radius: 999px; color: var(--m-ink); font-size: .75rem; font-weight: 700; }
+/* 메일이 오는 순서. 누를 수 없으므로 두께 없이 점선만 쓴다. */
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; counter-reset: flow; }
+.flow li { position: relative; padding: 8px 6px; border: 1.5px dashed var(--m-edge); border-radius: 10px; color: var(--m-muted); font-size: .75rem; line-height: 1.4; text-align: center; word-break: keep-all; }
+.flow li b { display: block; color: var(--m-ink); font-size: .8125rem; }
+.flow li + li::before { content: "→"; position: absolute; top: 50%; left: -15px; translate: 0 -50%; color: var(--m-muted); }
 .example { border: 1.5px solid var(--m-edge); border-radius: 14px; box-shadow: 0 3px 0 var(--m-edge); background: var(--m-paper); padding: 0 16px; }
 .example summary { display: flex; min-height: 52px; align-items: center; justify-content: space-between; font-weight: 800; cursor: pointer; list-style: none; }
 .example summary::-webkit-details-marker { display: none; }

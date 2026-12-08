@@ -63,6 +63,8 @@
 .bar { position: sticky; bottom: var(--mobile-bottom-inset); z-index: 30; display: flex; align-items: center; gap: 8px; margin: 12px -16px 0; padding: 10px 16px 14px; border-top: 1.5px solid var(--build-edge); border-radius: 0 0 12px 12px; background: var(--build-paper); }
 .count { white-space: nowrap; margin-right: 4px; color: var(--build-muted); font-size: .75rem; line-height: 1.15; }
 .count b { display: block; color: var(--build-ink); font-size: 1.375rem; }
+.counts { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 4.5rem); }
+.counts .count + .count { padding-left: 10px; border-left: 1px solid var(--build-line); }
 
 .dim, .guideDim { position: fixed; inset: 0; z-index: 60; background: rgb(var(--service-ink-rgb) / 40%); }
 .sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: 61; padding: 14px 16px calc(20px + var(--mobile-bottom-inset)); border-top: 1.5px solid var(--build-edge); border-radius: 16px 16px 0 0; background: var(--build-paper); color: var(--build-ink); }
