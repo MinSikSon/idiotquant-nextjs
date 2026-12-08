@@ -36,6 +36,8 @@ import { StockValuationRow } from "./components/StockValuationRow";
 import { StockRatioRow } from "./components/StockRatioRow";
 import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
+import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
+import { EMPTY_BUILD, readBuildCode, type Build } from "./build";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
@@ -473,8 +475,17 @@ function ScreenerContent() {
     const dispatch = useAppDispatch();
     const router = useRouter();
     const rawSearchParams = useSearchParams();
-    const searchParams = useMemo(() => expandWorldcupParams(rawSearchParams.toString()), [rawSearchParams]);
+    const searchParams = useMemo(() => {
+        const params = expandWorldcupParams(rawSearchParams.toString());
+        const shared = readBuildCode(params.get('b'));
+        if (shared && !params.has('country')) params.set('country', shared.country);
+        return params;
+    }, [rawSearchParams]);
     const [sharedWorldcup] = useState(() => readWorldcupCode(rawSearchParams.get('w')));
+    const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
+    const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
+    const [buildSharePath, setBuildSharePath] = useState<string>();
+    const [buildGuideRequest, setBuildGuideRequest] = useState(0);
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
     const [worldcupAnswers, setWorldcupAnswers] = useState<WorldcupAnswer[]>(sharedWorldcup?.answers ?? []);
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
@@ -498,7 +509,7 @@ function ScreenerContent() {
     // (다른 페이지 다녀와 URL 파라미터가 없어도 마지막 필터를 그대로 복원)
     const [saved] = useState(() => {
         // 공개 미리보기에서 이어오면 이전 개인 필터 대신 명시한 조건부터 시작한다.
-        if (sharedWorldcup || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
+        if (sharedWorldcup || sharedBuild || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
         try { return JSON.parse(localStorage.getItem('screener:filters') || '{}') as Record<string, any>; }
         catch { return {} as Record<string, any>; }
     });
@@ -561,7 +572,7 @@ function ScreenerContent() {
     // 52주 위치 상한 (%, URL param: w52)
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup'>(sharedWorldcup && !fromSharedScreen ? 'worldcup' : 'manual');
+    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup' | 'build'>(fromSharedScreen ? 'manual' : sharedWorldcup ? 'worldcup' : sharedBuild ? 'build' : 'manual');
     const previousFilterMethod = useRef(filterMethod);
     const focusFilterControl = useCallback((button: HTMLButtonElement | null) => {
         if (!button || previousFilterMethod.current === filterMethod) return;
@@ -1231,13 +1242,13 @@ function ScreenerContent() {
                         </>
                     )
                 )}
-                share={{ path: filterMethod === 'worldcup' && worldcupSharePath ? worldcupSharePath : `/screener?${shareParams}` }}
+                share={{ path: filterMethod === 'worldcup' && worldcupSharePath ? worldcupSharePath : filterMethod === 'build' && buildSharePath ? buildSharePath : `/screener?${shareParams}` }}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
                         {t("refresh")}
                     </button>
-                    <ScreenerUsageGuide />
+                    {filterMethod === 'build' ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} /> : <ScreenerUsageGuide />}
                     {scanningInProgress && filterMethod === 'manual' && (
                         <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
                             <Clock size={13} className="mt-1 shrink-0" />
@@ -1373,10 +1384,29 @@ function ScreenerContent() {
                 </div>
             </div>
 
+            {filterMethod === 'build' && <div id="screener-build" className={styles.worldcupSection}>
+                <div className="service-container">
+                    <button type="button" ref={focusFilterControl} className={styles.actionQuiet} onClick={() => setFilterMethod('manual')}>
+                        직접 필터로 돌아가기
+                    </button>
+                    <InvestmentBuild key={country} country={country} initialBuild={investmentBuild} loading={scanLoading} guideRequest={buildGuideRequest}
+                        countFor={patch => applyFilters(baseList, { ...filters, ...patch }).length}
+                        onSharePathChange={setBuildSharePath}
+                        onApply={(build, next) => {
+                            setInvestmentBuild(build);
+                            setMaxPbr(next.maxPbr); setMaxPer(next.maxPer); setMinNcav(next.minNcav);
+                            setExcludeDeficit(next.excludeDeficit); setMinRoe(next.minRoe); setExcludeCashBurn(next.excludeCashBurn);
+                            setExcludeManaged(next.excludeManaged); setExcludeHalted(next.excludeHalted); setExcludeDelisting(next.excludeDelisting);
+                            setMinMarketCap(next.minMarketCap); setExcludeLowLiquidity(next.excludeLowLiquidity); setMaxW52Pos(next.maxW52Pos);
+                            setDisplayCount(DAILY_PAGE_SIZE); setFilterOpen(false); setFilterMethod('manual');
+                        }} />
+                </div>
+            </div>}
+
             {/* 검색은 상단바에, 전략 조건·정렬·필터는 본문에 둔다. */}
             <div className={cn(
                 styles.filterSection,
-                (filterMethod === 'worldcup') && "hidden"
+                filterMethod !== 'manual' && "hidden"
             )}>
                 <div className="service-container">
                     <div ref={bindFilterToolbar} className={styles.filterToolbar}>
@@ -1512,6 +1542,13 @@ function ScreenerContent() {
                                         setFilterMethod('worldcup');
                                     }}>
                                         이상형 월드컵
+                                    </button>
+                                    <button type="button" className={cn(styles.action, styles.actionRaised)}
+                                        aria-label="투자 빌드로 필터 고르기" onClick={() => {
+                                        setFilterOpen(false);
+                                        setFilterMethod('build');
+                                    }}>
+                                        투자 빌드
                                     </button>
                                     <button type="button" onClick={clearDetailFilters} className={styles.actionQuiet}>전체 해제</button>
                                     <button type="button" onClick={() => setFilterOpen(false)} aria-label="필터 닫기" className={styles.actionQuiet}>
@@ -1897,7 +1934,7 @@ function ScreenerContent() {
 
             {/* ── 종목 리스트 ── */}
 
-            <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod === 'worldcup' && 'hidden')}>
+            <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod !== 'manual' && 'hidden')}>
 
 
                 {isLoading && (
