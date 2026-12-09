@@ -1239,11 +1239,8 @@
     "countLabel": "Today's candidates",
     "countKR": "Korea",
     "countUS": "US",
-    "preview": "This morning we'd send <strong>{names}</strong>.",
-    "previewTop": " Top {top} by build score out of {count} candidates.",
     "pickMarket": "Pick at least one market.",
     "reload": "Reload",
-    "example": "View sample email",
     "liveTitle": "Tomorrow morning's email",
     "liveHint": "Updates as you change the build",
     "liveSubject": "[IdiotQuant] Free stock email · {count} stocks",
@@ -1254,7 +1251,9 @@
     "liveScore": "Score",
     "liveLoading": "Picking stocks…",
     "liveEmpty": "No stocks match this build. Try loosening a condition.",
-    "liveFoot": "The real email adds a 3-year price and fair value chart for each stock."
+    "liveFoot": "The real email adds a 3-year price and fair value chart for each stock.",
+    "liveOpen": "View tomorrow's email",
+    "close": "Close"
   },
   "investmentBuild": {
     "title": "My build",

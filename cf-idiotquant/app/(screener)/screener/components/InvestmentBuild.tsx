@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, type UIEvent } from 'react';
-import { Lock, X } from 'lucide-react';
+import { ChevronRight, Lock, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -19,7 +19,7 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -31,6 +31,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     countLabel?: string;
     /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
     marketCounts?: { label: string; count: number | null }[];
+    /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
+    onCountsClick?: () => void;
+    countsLabel?: string;
 }) {
     const t = useTranslations('investmentBuild');
     const locale = useLocale();
@@ -100,6 +103,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) { treeFromScroll.current = true; setTree(next); }
     };
 
+    const counts = marketCounts
+        ? <div className={styles.counts} aria-live="polite">
+            {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}<b className="tabular-nums">{shown(market.count)}</b></p>)}
+        </div>
+        : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>;
+
     return <section ref={bindSection} aria-label={t('title')} className={styles.build}>
         <span ref={showGuideOnce} hidden />
         <header className={styles.head}>
@@ -168,13 +177,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
-                {marketCounts
-                    ? <div className={styles.counts} aria-live="polite">
-                        {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}<b className="tabular-nums">{shown(market.count)}</b></p>)}
-                    </div>
-                    : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>}
+                {onCountsClick
+                    ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
+                    : counts}
                 <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 flex-1 whitespace-nowrap bg-brand px-3 text-sm font-semibold text-brand-on" disabled={count === null}
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
