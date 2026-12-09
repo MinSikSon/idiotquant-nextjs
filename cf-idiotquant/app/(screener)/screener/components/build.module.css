@@ -63,7 +63,9 @@
 .bar { position: sticky; bottom: var(--mobile-bottom-inset); z-index: 30; display: flex; align-items: center; gap: 8px; margin: 12px -16px 0; padding: 10px 16px 14px; border-top: 1.5px solid var(--build-edge); border-radius: 0 0 12px 12px; background: var(--build-paper); }
 .count { white-space: nowrap; margin-right: 4px; color: var(--build-muted); font-size: .75rem; line-height: 1.15; }
 .count b { display: block; color: var(--build-ink); font-size: 1.375rem; }
-.counts { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 4.5rem); }
+.counts { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, minmax(3rem, 1fr)); }
+.countsButton { display: flex; flex-shrink: 0; align-items: center; gap: 0; min-height: 44px; margin: -4px 0; padding: 4px 0 4px 6px; border: 1.5px dashed var(--build-line); border-radius: 10px; color: var(--build-on-ink); text-align: left; }
+.countsButton .count { margin-right: 0; }
 .counts .count + .count { padding-left: 10px; border-left: 1px solid var(--build-line); }
 
 .dim, .guideDim { position: fixed; inset: 0; z-index: 60; background: rgb(var(--service-ink-rgb) / 40%); }

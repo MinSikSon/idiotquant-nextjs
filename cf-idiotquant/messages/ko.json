@@ -1235,15 +1235,12 @@
     "build": "투자 빌드",
     "buildHint": "포인트로 조건 정하기",
     "applySave": "이 빌드로 저장",
-    "applySubscribe": "이 빌드로 메일 받기",
+    "applySubscribe": "이 빌드로 신청",
     "countLabel": "오늘 후보",
     "countKR": "국내",
     "countUS": "미국",
-    "preview": "오늘 아침이라면 <strong>{names}</strong>을 보냅니다.",
-    "previewTop": " 후보 {count}개 중 빌드 점수 상위 {top}개입니다.",
     "pickMarket": "시장을 하나 이상 골라 주세요.",
     "reload": "다시 불러오기",
-    "example": "예시 메일 보기",
     "liveTitle": "내일 아침 받을 메일",
     "liveHint": "빌드를 바꾸면 바로 바뀌어요",
     "liveSubject": "[IdiotQuant] 무료 종목 메일 · {count}종목",
@@ -1254,7 +1251,9 @@
     "liveScore": "점수",
     "liveLoading": "종목을 고르는 중이에요",
     "liveEmpty": "이 빌드에 맞는 종목이 없어요. 조건을 조금 풀어 보세요.",
-    "liveFoot": "실제 메일에는 종목마다 3년 주가·적정가 그래프가 붙어요."
+    "liveFoot": "실제 메일에는 종목마다 3년 주가·적정가 그래프가 붙어요.",
+    "liveOpen": "내일 받을 메일 보기",
+    "close": "닫기"
   },
   "investmentBuild": {
     "title": "내 투자 빌드",

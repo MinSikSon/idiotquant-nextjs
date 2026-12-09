@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
+import { ChevronRight, CircleCheck, LoaderCircle, Mail, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -15,9 +15,7 @@ import { apiRequest } from "@/lib/features/apiRequest";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
 import { EARLY_ACCESS } from "@/lib/researchAccess";
 import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
-import MailingChartPreview from "./onboarding/MailingChartPreview";
 import MailingLivePreview, { type LivePick } from "./MailingLivePreview";
-import mailStyles from "./onboarding/mailing.module.css";
 import styles from "./settings.module.css";
 
 type Preview = { count: number; stocks: LivePick[]; counts: Record<string, number> };
@@ -69,7 +67,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         setSeenUsPreview(usPreviewResult);
         mergeCounts("US", usPreviewResult?.data);
     }
-    const preview = previewResult?.data ?? null;
     const countFor = (variant: Build) => counts[`${previewCountry}:${buildDigits(variant)}`] ?? null;
     const marketCounts = bothMarkets ? [
         { label: t("countKR"), count: counts[`KR:${digits}`] ?? null },
@@ -108,7 +105,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         setFlash(message);
         flashTimer.current = setTimeout(() => setFlash(""), 4000);
     };
-    const [showExample, setShowExample] = useState(false);
+    // 신청한 사람은 받는 곳·시장을 거의 안 바꾸므로 모바일에서 한 장으로 접어 둔다.
+    const [editingSettings, setEditingSettings] = useState(false);
+    const [mailSheetOpen, setMailSheetOpen] = useState(false);
 
     // 모바일에서 상태 카드가 헤더 뒤로 지나가면 신청 상태를 헤더에 띄운다.
     const statusBox = useRef<HTMLDivElement | null>(null);
@@ -212,6 +211,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             return;
         }
         if (body.action === "subscribe") {
+            setEditingSettings(false);
             showFlash(next.pendingRecipient ? t("flashVerify") : subscribedNow ? t("flashSaved") : t("flashSubscribed"));
             setNotice(next.pendingRecipient ? t("noticeVerify") : subscribedNow ? t("noticeSaved") : t("noticeSubscribed"));
         }
@@ -280,6 +280,49 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         stocks: picks[market]?.stocks ?? null,
     }));
     const liveBusy = previewResult === undefined || (bothMarkets && usPreviewResult === undefined);
+    const settingsCollapsed = subscribedNow && !editingSettings;
+    const livePreview = <MailingLivePreview buildName={buildText.buildName(build)} sections={liveSections} busy={liveBusy} />;
+    // 데스크톱은 옆 칸에 이미 보이므로 그쪽으로 옮기고, 모바일은 아래에서 시트로 연다.
+    const showMail = () => {
+        if (window.matchMedia("(min-width: 1024px)").matches) {
+            document.getElementById("mailing-live")?.scrollIntoView({ block: "start", behavior: "smooth" });
+        } else setMailSheetOpen(true);
+    };
+    const closeMailSheet = useCallback(() => setMailSheetOpen(false), []);
+    const attachMailSheet = useCallback((sheet: HTMLDivElement | null) => {
+        if (!sheet) return;
+        sheet.querySelector<HTMLButtonElement>("button")?.focus();
+        const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeMailSheet(); };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [closeMailSheet]);
+
+    const testMail = (
+        <div className="space-y-2">
+            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
+                className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
+                {sendingTest
+                    ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+                    : <Mail aria-hidden="true" className="size-4 shrink-0" />}
+                <span className="inline-grid">
+                    <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
+                        {t("sendTest")}
+                    </span>
+                    {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">{t("requesting")}</span>}
+                </span>
+            </button>
+            <div role="status" className={sendResult && !sendResult.error
+                ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                : "sr-only"}>
+                {sendingTest && t("requestingStatus")}
+                {sendResult && !sendResult.error && <>
+                    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    <span className="min-w-0">{sendResult.message}</span>
+                </>}
+            </div>
+            {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
+        </div>
+    );
 
     return (
         <main ref={attachSettings} style={settings ? desktopGrid : undefined}
@@ -360,35 +403,20 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         </button>
                     )}
                 </div>
-                {subscribedNow && (
-                    <div className="space-y-2 lg:[grid-area:test]">
-                        <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
-                            className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
-                            {sendingTest
-                                ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-                                : <Mail aria-hidden="true" className="size-4 shrink-0" />}
-                            <span className="inline-grid">
-                                <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
-                                    {t("sendTest")}
-                                </span>
-                                {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">{t("requesting")}</span>}
-                            </span>
-                        </button>
-                        <div role="status" className={sendResult && !sendResult.error
-                            ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
-                            : "sr-only"}>
-                            {sendingTest && t("requestingStatus")}
-                            {sendResult && !sendResult.error && <>
-                                <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                                <span className="min-w-0">{sendResult.message}</span>
-                            </>}
-                        </div>
-                        {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
-                    </div>
-                )}
+                {subscribedNow && <div className="hidden lg:block lg:[grid-area:test]">{testMail}</div>}
 
                 <form ref={form} onSubmit={submit} className="space-y-4 lg:contents lg:space-y-0">
-                    <section aria-labelledby="mailing-recipient" className={`${styles.card} lg:self-stretch lg:[grid-area:recipient]`}>
+                    {settingsCollapsed && (
+                        <div className={`${styles.card} ${styles.summary}`}>
+                            {[
+                                { step: 1, label: t("recipient"), value: email },
+                                { step: 2, label: t("market"), value: markets.map(id => t(`count${id}`)).join(" · ") },
+                            ].map(row => <button key={row.step} type="button" aria-expanded={false} onClick={() => setEditingSettings(true)}>
+                                <i>{row.step}</i>{row.label}<span>{row.value}</span><ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+                            </button>)}
+                        </div>
+                    )}
+                    <section aria-labelledby="mailing-recipient" className={`${styles.card} lg:self-stretch lg:[grid-area:recipient] ${settingsCollapsed ? "max-lg:hidden" : ""}`}>
                         <h2 id="mailing-recipient" className={styles.step}><i>1</i>{t("recipient")}</h2>
                         <input aria-label={t("emailLabel")} name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
                             onChange={event => setEmail(event.target.value)} className={styles.input} />
@@ -398,7 +426,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                                 className="service-button mt-3 min-h-11 px-3 text-sm font-semibold disabled:opacity-50">{t("useAccountEmail")}</button>
                         )}
                     </section>
-                    <fieldset disabled={busy} className={`${styles.card} lg:self-stretch lg:[grid-area:market]`}>
+                    <fieldset disabled={busy} className={`${styles.card} lg:self-stretch lg:[grid-area:market] ${settingsCollapsed ? "max-lg:hidden" : ""}`}>
                         <legend className="sr-only">{t("marketsLegend")}</legend>
                         <p aria-hidden="true" className={styles.step}><i>2</i>{t("market")}<small>{t("marketHint")}</small></p>
                         <div className={styles.markets}>
@@ -418,22 +446,30 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
                             onApply={() => form.current?.requestSubmit()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
-                            countLabel={t("countLabel")} marketCounts={marketCounts} />
-                        {preview && preview.stocks.length > 0 && (
-                            <p className={`${styles.preview} lg:hidden`}>
-                                {t.rich("preview", { names: preview.stocks.map(stock => stock.name).join(" · "), strong: chunks => <strong>{chunks}</strong> })}
-                                {preview.count > preview.stocks.length && t("previewTop", { count: preview.count, top: preview.stocks.length })}
-                            </p>
-                        )}
+                            countLabel={t("countLabel")} marketCounts={marketCounts}
+                            onCountsClick={showMail} countsLabel={t("liveOpen")} />
                         {markets.length === 0 && <p role="alert" className="text-sm">{t("pickMarket")}</p>}
                         <div role="status" aria-atomic="true">{notice && <p className="text-sm">{notice}</p>}</div>
                         {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
                     </section>
                 </form>
-                <h2 id="mailing-live" className={`${styles.step} hidden lg:flex lg:[grid-area:mailhead]`}><i>4</i>{t("liveTitle")}<small>{t("liveHint")}</small></h2>
+                <h2 id="mailing-live" className={`${styles.step} ${styles.liveHead} lg:scroll-mt-12 lg:[grid-area:mailhead]`}><i>4</i>{t("liveTitle")}<small>{t("liveHint")}</small></h2>
                 <section aria-labelledby="mailing-live" className={`${styles.live} hidden lg:block lg:[grid-area:mail]`}>
-                    <MailingLivePreview buildName={buildText.buildName(build)} sections={liveSections} busy={liveBusy} />
+                    {livePreview}
                 </section>
+                {mailSheetOpen && <>
+                    <div className={styles.sheetDim} onClick={closeMailSheet} aria-hidden="true" />
+                    <div ref={attachMailSheet} role="dialog" aria-modal="true" aria-labelledby="mailing-sheet-title" className={styles.sheet}>
+                        <div className={styles.sheetHead}>
+                            <h2 id="mailing-sheet-title">{t("liveTitle")}</h2>
+                            <button type="button" aria-label={t("close")} onClick={closeMailSheet} className="service-button-quiet inline-flex size-11 items-center justify-center rounded-full">
+                                <X aria-hidden="true" className="size-5" />
+                            </button>
+                        </div>
+                        {subscribedNow && testMail}
+                        {livePreview}
+                    </div>
+                </>}
             </>}
             {error && !settings && (
                 <div>
@@ -442,13 +478,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         onClick={() => { setError(""); retry(); }}>{t("reload")}</button>
                 </div>
             )}
-            <details onToggle={event => setShowExample(event.currentTarget.open)} className={`${styles.example} group lg:hidden`}>
-                <summary className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-                    {t("example")}
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
-                </summary>
-                {showExample && <div className={`pb-4 ${mailStyles.flat}`}><MailingChartPreview /></div>}
-            </details>
         </main>
     );
 }
