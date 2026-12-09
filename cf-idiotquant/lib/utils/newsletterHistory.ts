@@ -128,7 +128,7 @@ export function fillHistoryQuarters(scans: ValuationSnapshot[], quotes: Quote[],
 
         if (snapshot && !quotes.some(item => item.date === point.date && item.price === point.price)) return [withFinancials];
         const atQuote = ratios.find(item => item.date === point.date);
-        if (!atQuote) return [withFinancials];
+        if (!atQuote) return [{ ...withFinancials, sharesGap: "basis" }];
         const sameBasis = (left: number, right: number) => Math.abs(Math.log(left / right)) < 0.02;
         const usShareAge = filings.some(report => report.periodType !== "annual" && report.filedDate < point.date)
             ? NEARBY_REPORT_DAYS : ANNUAL_REPORT_DAYS;
@@ -144,7 +144,7 @@ export function fillHistoryQuarters(scans: ValuationSnapshot[], quotes: Quote[],
                     .every(item => sameBasis(before.ratio, item.ratio));
         });
         const shares = shareFiling?.shares;
-        if (!shares) return [withFinancials];
+        if (!shares) return [{ ...withFinancials, sharesGap: eligible.some(report => report.shares) ? "basis" : "missing" }];
 
         const models = snapshotModels(point.price, "US",
             withFinancials.lossMaking || netIncome === null ? null : netIncome / shares, equity === null ? null : equity / shares,

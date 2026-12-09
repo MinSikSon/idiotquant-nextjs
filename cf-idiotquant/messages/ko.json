@@ -309,6 +309,7 @@
     "evidenceClose": "계산 근거 닫기",
     "evidenceFiling": "재무: OpenDART {date} 기준 {scope} 재무제표",
     "evidenceFilingSec": "재무: SEC EDGAR {date} 기준 {form}",
+    "evidenceCurrency": "원 공시 통화 {currency}, 회사가 공시에 함께 적은 달러 환산값",
     "evidenceConsolidated": "연결",
     "evidenceSeparate": "별도",
     "evidenceOriginal": "공시 원문",

@@ -37,7 +37,8 @@ export function VerdictEvidence({ check, value, rows }: { check: string; value: 
             <p className={styles.evidenceSource}>
               {filing.source === 'opendart'
                 ? t('evidenceFiling', { date: filing.endDate, scope: t(filing.consolidated ? 'evidenceConsolidated' : 'evidenceSeparate') })
-                : t('evidenceFilingSec', { date: filing.endDate, form: filing.form })}{' '}
+                : t('evidenceFilingSec', { date: filing.endDate, form: filing.form })}
+              {filing.source === 'sec' && filing.reportingCurrency && ` · ${t('evidenceCurrency', { currency: filing.reportingCurrency })}`}{' '}
               <a href={filing.url} target="_blank" rel="noreferrer">{t('evidenceOriginal')} ↗</a>
             </p>
           )}
