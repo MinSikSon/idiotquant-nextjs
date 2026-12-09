@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
-import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
@@ -9,6 +9,7 @@ import { buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
+import { useMobilePageHeader } from "@/components/mobile-page-header";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
 import styles from "./settings.module.css";
 
@@ -74,22 +75,39 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [checkingTest, setCheckingTest] = useState(false);
     const mounted = useRef(false);
     const stopPolling = useRef<(() => void) | null>(null);
+    const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const attachSettings = useCallback((node: HTMLElement | null) => {
         if (!node) return;
         mounted.current = true;
         return () => {
             mounted.current = false;
             stopPolling.current?.();
+            clearTimeout(flashTimer.current);
         };
     }, []);
+    const header = useMobilePageHeader();
+    const [statusHidden, setStatusHidden] = useState(false);
+    const [flash, setFlash] = useState("");
+    const showFlash = (message: string) => {
+        clearTimeout(flashTimer.current);
+        setFlash(message);
+        flashTimer.current = setTimeout(() => setFlash(""), 4000);
+    };
     const [showExample, setShowExample] = useState(false);
 
-    // 저장 버튼은 화면 아래에 있으므로, 결과 안내나 오류가 생기면 위쪽 상태 영역을 보여 준다.
-    const scrollToNotice = useCallback((status: HTMLDivElement | null) => {
-        if (!status || !(notice || error)) return;
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        status.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    }, [notice, error]);
+    // 모바일에서 상태 카드가 헤더 뒤로 지나가면 신청 상태를 헤더에 띄운다.
+    const observeStatus = useCallback((status: HTMLDivElement | null) => {
+        const bar = document.querySelector<HTMLElement>("[data-navigation-header]");
+        if (!status || !bar) return;
+        const update = () => setStatusHidden(status.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, []);
 
     if (loadedSettings !== appliedSettings) {
         setAppliedSettings(loadedSettings);
@@ -176,6 +194,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             return;
         }
         if (body.action === "subscribe") {
+            showFlash(next.pendingRecipient ? "인증 메일을 보냈어요" : subscribedNow ? "✓ 이 빌드로 저장했어요" : "✓ 메일을 신청했어요");
             setNotice(next.pendingRecipient
                 ? "인증 메일을 보냈습니다. 메일의 링크를 열어 수신 주소를 확인해 주세요."
                 : `${subscribedNow ? "수신 설정을 저장했습니다." : "투자 빌드 종목 메일을 신청했습니다."} 매일 오전 9시(한국 시간)에 선택한 조건의 종목을 보내 드립니다.`);
@@ -184,6 +203,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             setSendResult(null);
             stopPolling.current?.();
             setCheckingTest(false);
+            showFlash("수신을 해제했어요");
             setNotice("메일 수신을 해제했습니다.");
         }
         if (body.action === "check-verification") {
@@ -213,22 +233,19 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         setPreference(mailingPreference([...next], build));
     };
 
+    const chip = flash || (subscribedNow ? "✓ 신청 중 · 오전 9시" : settings?.pendingRecipient ? "인증 대기" : "미신청");
+
     return (
         <main ref={attachSettings} className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 lg:max-w-5xl px-4 py-6 sm:px-6`}>
-            <div>
-                <Link href="/profile" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">내 계정</Link>
-                <div className="flex flex-wrap items-center gap-2"><h1 className={styles.title}>투자 빌드 종목 메일</h1><span className={styles.free}>무료</span></div>
-                <p className={styles.lead}>원하는 조건을 투자 빌드로 찍어 두면, 그 조건의 종목이 매일 오전 9시(한국 시간) 메일로 옵니다.</p>
-                <ol className={styles.flow} aria-label="메일을 받는 순서">
-                    <li><b>빌드 찍기</b>PBR·흑자·관리 등</li>
-                    <li><b>조건 맞는 종목</b>빌드 점수 상위 5개</li>
-                    <li><b>오전 9시 메일</b>나머지는 링크로</li>
-                </ol>
-            </div>
+            <h1 className="sr-only">투자 빌드 종목 메일</h1>
+            {settings && (flash || statusHidden) && header?.primaryActionTarget && createPortal(
+                <span aria-hidden="true" className={`inline-flex min-h-7 items-center whitespace-nowrap rounded-full border border-brand px-2.5 text-xs font-bold ${flash ? "bg-brand text-brand-on" : "text-brand-ink"}`}>{chip}</span>,
+                header.primaryActionTarget,
+            )}
 
             {loading && <p role="status" className="text-sm">수신 설정을 불러오는 중입니다.</p>}
             {settings && <>
-                <div ref={scrollToNotice} role="status" aria-atomic="true" className="space-y-2">
+                <div ref={observeStatus} className="space-y-2">
                     {subscribedNow && (
                         <div className={styles.stamp}>
                             <b aria-hidden="true">신청<br />완료</b>
@@ -259,8 +276,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                                 className={`service-button-quiet ${styles.unsubscribe}`}>수신 해제</button>}
                         </div>
                     )}
-                    {notice && <p className="text-sm">{notice}</p>}
-                    {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
                 </div>
                 {settings.pendingRecipient && settings.cloudflarePending && (
                     <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
@@ -340,6 +355,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             </p>
                         )}
                         {markets.length === 0 && <p role="alert" className="text-sm">시장을 하나 이상 골라 주세요.</p>}
+                        <div role="status" aria-atomic="true">{notice && <p className="text-sm">{notice}</p>}</div>
+                        {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
                     </section>
                 </form>
             </>}
