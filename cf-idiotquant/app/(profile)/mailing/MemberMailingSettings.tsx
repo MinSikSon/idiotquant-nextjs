@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
-import { buildDigits, type Build } from "@/app/(screener)/screener/build";
+import { buildDigits, buildName, type Build } from "@/app/(screener)/screener/build";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
+import { EARLY_ACCESS } from "@/lib/researchAccess";
+import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
 import styles from "./settings.module.css";
 
@@ -86,6 +88,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         };
     }, []);
     const header = useMobilePageHeader();
+    const planPicker = usePlanPicker();
     const [statusHidden, setStatusHidden] = useState(false);
     const [flash, setFlash] = useState("");
     const showFlash = (message: string) => {
@@ -260,6 +263,25 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
 
             {loading && <p role="status" className="text-sm">수신 설정을 불러오는 중입니다.</p>}
             {settings && <>
+                {/* 아직 한 번도 신청하지 않은 사람(대개 방금 가입한 사람)에게 무료·유료로 무엇을 쓸 수 있는지 먼저 알린다. */}
+                {!settings.recipient && !settings.pendingRecipient && (
+                    <section aria-labelledby="mailing-welcome" className={styles.welcome}>
+                        <h2 id="mailing-welcome">가입을 환영해요</h2>
+                        <p>{initialPreference
+                            ? `공유받은 빌드 「${buildName(build, markets[0] ?? "KR")}」가 아래에 채워져 있어요.`
+                            : "원하는 조건을 투자 빌드로 찍으면 그 조건의 종목을 매일 메일로 보내 드려요."}</p>
+                        <ul>
+                            <li data-on="true"><b>무료</b>투자 빌드 종목 메일<br />매일 오전 9시 · 5종목</li>
+                            <li><b>종목 분석</b>종목 분석·발굴·비교<br />{EARLY_ACCESS ? "얼리액세스 기간 무료" : "유료 이용권"}</li>
+                        </ul>
+                        <div>
+                            <button type="button" className="service-button min-h-11 bg-brand px-3 text-sm font-bold text-brand-on"
+                                onClick={() => form.current?.querySelector<HTMLInputElement>("input[name=email]")?.focus()}>무료 메일부터 받기</button>
+                            <button type="button" className="service-button min-h-11 px-3 text-sm font-semibold" onClick={planPicker.show}>요금제 보기</button>
+                        </div>
+                    </section>
+                )}
+                {planPicker.open && <PlanPicker onClose={planPicker.close} />}
                 <div ref={observeStatus} className="space-y-2">
                     {subscribedNow && (
                         <div className={styles.stamp}>
