@@ -46,8 +46,25 @@ gh api "repos/MinSikSon/<repo>/pulls?state=all&head=MinSikSon:<branch>" \
 gh api repos/MinSikSon/<repo>/pulls/<n> --jq '[.merged,.merge_commit_sha]|@tsv'
 ```
 
+## 3-1. 결제 워커 배포 (워커 PR이 머지됐을 때)
+
+`idiotquant-worker` 에는 워커가 둘 있다. `idiotquant-backend` 는 main 머지 때 Workers Builds 가 자동 배포하지만, **결제 워커 `idiotquant-billing`(`billing/wrangler.jsonc`)은 자동 배포가 없다.** 메일 설정 저장·회원 메일 발송·결제가 이 워커에서 돈다. 머지한 PR이 이 워커에 실리는 파일을 바꿨으면, 사용자가 `/merge-main` 을 부른 것으로 배포까지 맡긴 것이다(2026-12-09 요청).
+
+1. 결제 워커에 실리는 파일 목록과 PR이 바꾼 파일을 비교한다. 겹치는 게 없으면 배포하지 않고 그렇게 보고한다.
+
+```bash
+cd idiotquant-backend && git fetch origin main && git checkout --detach origin/main && d=$(mktemp -d)
+npx wrangler deploy -c billing/wrangler.jsonc --dry-run --outdir "$d" --metafile "$d/meta.json"
+jq -r '.inputs|keys[]' "$d/meta.json" | grep -v node_modules | sed 's#^\.\./#idiotquant-backend/#;s#^\([^i]\)#idiotquant-backend/billing/\1#'
+gh api "repos/MinSikSon/idiotquant-worker/pulls/<n>/files?per_page=100" --jq '.[].filename'
+```
+
+2. 겹치면 **main 그대로** 배포한다: `npx wrangler deploy -c billing/wrangler.jsonc`. 작업 브랜치로 돌아온다.
+3. PR에 D1 마이그레이션이 있으면, 사용자가 SQL을 실행했는지 먼저 묻고 실행한 뒤에 배포한다(새 코드가 새 컬럼을 읽는다).
+4. 보고에 배포 결과(`Current Version ID`)를 적는다.
+
 ## 4. 사용자에게 보고
 
 - 머지된 PR과 머지 커밋, 중단된 PR과 그 이유를 적는다.
-- 워커 PR이 머지됐으면, 운영 반영은 워커 배포(`npm run deploy`) 뒤에 일어난다고 알린다. 자동매매 동작이 바뀌는 PR이면 무엇이 달라지는지 한 줄로 다시 적는다.
+- 워커 PR이 머지됐으면 `idiotquant-backend` 는 Workers Builds 가 자동 배포하고, 결제 워커는 3-1 결과를 적는다. 자동매매 동작이 바뀌는 PR이면 무엇이 달라지는지 한 줄로 다시 적는다.
 - 머지한 브랜치에서 작업을 이어가면 CLAUDE.md 의 PR 생성 규칙대로 main 기준으로 브랜치를 다시 맞춘다.
