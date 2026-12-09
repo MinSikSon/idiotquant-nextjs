@@ -499,7 +499,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
                             countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
-                            onCountsClick={showMail} countsLabel={t("liveOpen")}
+                            onCountsClick={showMail} countsLabel={t("liveOpen")} guideEveryVisit={!signedIn}
                             points={settings?.points} onShare={claimShare}
                             pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribed={subscribedNow} />} />
                         {!signedIn && <p className={styles.hint}>{t("pointsHint")}</p>}
