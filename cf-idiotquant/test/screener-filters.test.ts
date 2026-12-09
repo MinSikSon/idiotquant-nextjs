@@ -322,3 +322,25 @@ test('법인세 입력·URL 복원은 0과 음수를 보존하고 빈 값은 해
     assert.equal(parseIncomeTaxBound('-1.5'), -1.5);
     for (const raw of [null, undefined, '', ' ', 'NaN', 'Infinity']) assert.equal(parseIncomeTaxBound(raw), null);
 });
+
+test("member mail picks are written in the subscriber's language", () => {
+    const rows = [
+        { ticker: "005930", name: "삼성전자", country: "KR", eps: 1, net_income: 1, per: 9, pbr: 0.5, ncav_ratio: 0.5 },
+        { ticker: "000001", name: "없는이름", country: "KR", eps: 1, net_income: 1, per: 8, pbr: 0.6, ncav_ratio: 0.5 },
+    ];
+    const build = { ...EMPTY_BUILD, pbr: 1, profit: 1 };
+    const en = mailingPicks(rows, "KR", build, "en");
+    assert.equal(en.stocks[0].name, "SAMSUNG ELECTRONICS CO,.LTD", "공시 영문 이름");
+    assert.equal(en.stocks[1].name, "없는이름", "영문 이름이 없으면 원래 이름");
+    assert.deepEqual(en.stocks[0].reasons, [{ label: "PBR", text: "#1" }]);
+    assert.equal(en.name, "Low-PBR Profitable");
+    assert.deepEqual(en.conditions, ["PBR ≤ 1x", "Exclude loss-makers"]);
+    assert.deepEqual(en.funnel.map(step => step.label), ["All", "+ Value", "+ Quality"]);
+    assert.deepEqual(en.trees.map(tree => [tree.label, tree.desc]), [["Value", "Buy cheap"], ["Quality", "Companies that earn"], ["Safety", "Avoid accidents"]]);
+    assert.equal(en.trees[1].tiers[0][0].icon, "EPS+");
+    const ja = mailingPicks(rows, "KR", build, "ja");
+    assert.equal(ja.stocks[0].name, "サムスン電子");
+    assert.equal(ja.name, "低PBR 黒字");
+    assert.deepEqual(mailingPicks(rows, "KR", build), mailingPicks(rows, "KR", build, "ko"), "언어가 없으면 한국어");
+    assert.equal(mailingPicks([{ ...rows[0], ticker: "NVDA", name: "엔비디아", country: "US" }], "US", build, "en").stocks[0].name, "NVDA");
+});

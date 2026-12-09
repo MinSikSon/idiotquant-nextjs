@@ -1,6 +1,11 @@
 import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
-import { buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
+import { createTranslator } from "next-intl";
+import { SKILLS, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
+import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
+import { krStockDisplayName } from "@/lib/utils/krStockNames";
+import en from "../../messages/en.json" with { type: "json" };
+import ja from "../../messages/ja.json" with { type: "json" };
 
 type Market = "KR" | "US";
 type ScanRow = Parameters<typeof applyFilters>[0][number];
@@ -32,20 +37,44 @@ export function filterMailingScan(rows: ScanRow[], country: Market, build: Build
 /** 회원 메일에 시장별로 싣는 종목 수. 신청 미리보기와 실제 메일이 같은 값을 쓴다. */
 export const MAILING_PICKS_PER_MARKET = 5;
 
+/** 회원이 메일을 받는 언어. 한국어는 build.ts 의 문구를 그대로 쓴다. */
+export type MailingLocale = "ko" | "en" | "ja";
+export const isMailingLocale = (value: unknown): value is MailingLocale => value === "ko" || value === "en" || value === "ja";
+const translations = { en, ja };
+
+/** 종목 이름. 국내는 영문·일문 이름표를 찾고, 미국은 스캔 이름이 한글이면 티커로 둔다. */
+function stockName(row: ScanRow, country: Market, locale: MailingLocale) {
+    const ticker = String(row.ticker);
+    const name = String(row.name || ticker);
+    if (locale === "ko") return name;
+    return country === "KR" ? krStockDisplayName(ticker, name, locale) : /[가-힣]/.test(name) ? ticker : name;
+}
+
 /** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개.
- *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. */
-export function mailingPicks(rows: ScanRow[], country: Market, build: Build) {
+ *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. 문구는 locale 언어로 적는다. */
+export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko") {
+    const t = locale === "ko" ? null
+        : createTranslator({ locale, messages: translations[locale], namespace: "investmentBuild" }) as unknown as BuildTranslate;
+    const words = t && buildWords(t, country);
     const passed = sortList(filterMailingScan(rows, country, build), DEFAULT_SORT, "desc");
-    const scored = scoreByBuild(passed, build) ?? passed.map(row => ({ row, score: null, reasons: [] }));
+    const scored = (words ? scoreByBuild(passed, build, words.reasons) : scoreByBuild(passed, build))
+        ?? passed.map(row => ({ row, score: null, reasons: [] }));
+    const trees = buildTreeView(build);
     return {
         count: passed.length,
         stocks: scored.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
-            ({ ticker: String(row.ticker), name: String(row.name || row.ticker), score, reasons })),
+            ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
         screener: `/screener?b=${buildCode(country, build)}`,
-        name: buildName(build, country),
+        name: words ? words.buildName(build) : buildName(build, country),
         points: spentPoints(build),
-        conditions: buildConditions(build, country),
-        trees: buildTreeView(build),
-        funnel: funnelSteps(build).map(step => ({ label: step.label, count: filterMailingScan(rows, country, step.build).length })),
+        conditions: words
+            ? SKILLS.filter(skill => build[skill.id] > 0).map(skill => words.levelLabel(skill, build[skill.id] - 1))
+            : buildConditions(build, country),
+        trees: words ? trees.map(tree => ({ ...tree, ...words.tree(tree.id),
+            tiers: tree.tiers.map(tier => tier.map(node => ({ ...node, icon: words.icon(node.id) }))) })) : trees,
+        funnel: funnelSteps(build).map(step => ({
+            label: !t || !words ? step.label : step.tree ? `+ ${words.tree(step.tree).label}` : t("funnelAll"),
+            count: filterMailingScan(rows, country, step.build).length,
+        })),
     };
 }

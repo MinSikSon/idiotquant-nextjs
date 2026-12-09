@@ -114,15 +114,17 @@ export function buildFilters(build: Build, country: Country): Required<BuildFilt
         build[skill.id] > 0 ? { ...filters, ...skill.levels(country)[build[skill.id] - 1].patch } : filters, { ...BUILD_OFF });
 }
 
+/** 트리마다 이름표가 붙은 스킬 중 가장 높이 찍은 것 하나. */
+export const buildNameSkills = (build: Build, country: Country) => BUILD_TREES.flatMap(tree => {
+    const best = SKILLS.filter(skill => skill.tree === tree.id && build[skill.id] > 0
+        && skill.levels(country)[build[skill.id] - 1].tag)
+        .sort((a, b) => build[b.id] - build[a.id])[0];
+    return best ? [best] : [];
+});
+
 /** 트리마다 가장 높이 찍은 스킬의 이름표를 하나씩 이어 붙인다. */
 export function buildName(build: Build, country: Country) {
-    const parts = BUILD_TREES.flatMap(tree => {
-        const best = SKILLS.filter(skill => skill.tree === tree.id && build[skill.id] > 0
-            && skill.levels(country)[build[skill.id] - 1].tag)
-            .sort((a, b) => build[b.id] - build[a.id])[0];
-        return best ? [best.levels(country)[build[best.id] - 1].tag!] : [];
-    });
-    return parts.join(' ') || '이름 없는 빌드';
+    return buildNameSkills(build, country).map(skill => skill.levels(country)[build[skill.id] - 1].tag!).join(' ') || '이름 없는 빌드';
 }
 
 /** 스킬 순서대로 레벨 한 자리씩. 메일 조건은 이 숫자만 저장한다. */
@@ -148,11 +150,11 @@ export function readBuildCode(code: string | null) {
 
 /** 전체에서 트리를 하나씩 더해 가며 남는 종목 수를 보여 줄 빌드들. */
 export function funnelSteps(build: Build) {
-    return BUILD_TREES.reduce<{ label: string; build: Build }[]>((steps, tree, index) => {
+    return BUILD_TREES.reduce<{ label: string; tree?: TreeId; build: Build }[]>((steps, tree, index) => {
         if (treePoints(build, tree.id) === 0) return steps;
         const upTo = new Set(BUILD_TREES.slice(0, index + 1).map(entry => entry.id));
         const partial = Object.fromEntries(SKILLS.map(skill => [skill.id, upTo.has(skill.tree) ? build[skill.id] : 0])) as Build;
-        return [...steps, { label: `+ ${tree.label}`, build: partial }];
+        return [...steps, { label: `+ ${tree.label}`, tree: tree.id, build: partial }];
     }, [{ label: '전체', build: EMPTY_BUILD }]);
 }
 
@@ -166,13 +168,28 @@ export function buildVariants(build: Build) {
     return [...new Map(variants.map(variant => [buildDigits(variant), variant])).values()];
 }
 
+/** 순위 이유를 적는 말. 기본은 한국어이고, 다른 언어 메일은 번역한 말을 넘긴다. */
+export type ReasonWords = {
+    icon: (skill: Skill) => string;
+    /** place 는 1부터. 후보가 10개 이상이면 percent 도 준다. */
+    rank: (place: number, percent: number | null) => string;
+    /** 순위 대신 값으로 적는 스킬(52주)의 문구 */
+    value: (skill: Skill, value: number) => string;
+};
+
+const KOREAN_REASONS: ReasonWords = {
+    icon: skill => skill.icon,
+    rank: (place, percent) => percent === null ? `${place}위` : `상위 ${percent}%`,
+    value: (skill, value) => skill.rank!.reason!(value),
+};
+
 // 후보가 적으면 퍼센트가 오해를 부른다(1개 중 1등이 상위 100%). 10개 미만은 등수로 적는다.
-const topText = (index: number, total: number) => total < 10 ? `${index + 1}위` : `상위 ${Math.max(1, Math.ceil((index + 1) / total * 100))}%`;
+const topPercent = (index: number, total: number) => total < 10 ? null : Math.max(1, Math.ceil((index + 1) / total * 100));
 
 /** 빌드가 줄 세우는 스킬마다 순위를 0~1로 매기고, 찍은 레벨을 가중치로 더해 높은 순서로 세운다.
  *  score 는 0~100, reasons 는 스킬마다 후보 안 순위다. 줄 세울 스킬이 없으면 null.
  *  점수가 같으면 들어온 순서를 지킨다. */
-export function scoreByBuild<T extends Row>(rows: T[], build: Build) {
+export function scoreByBuild<T extends Row>(rows: T[], build: Build, words: ReasonWords = KOREAN_REASONS) {
     const ranked = SKILLS.filter(skill => skill.rank && build[skill.id] > 0);
     if (ranked.length === 0) return null;
     const weight = ranked.reduce((sum, skill) => sum + build[skill.id], 0);
@@ -184,7 +201,7 @@ export function scoreByBuild<T extends Row>(rows: T[], build: Build) {
         valued.forEach(({ row, v }, index) => {
             const entry = scored.get(row)!;
             entry.score += build[skill.id] * (valued.length > 1 ? 1 - index / (valued.length - 1) : 1) / weight;
-            entry.reasons.push({ label: skill.icon, text: reason ? reason(v) : topText(index, valued.length) });
+            entry.reasons.push({ label: words.icon(skill), text: reason ? words.value(skill, v) : words.rank(index + 1, topPercent(index, valued.length)) });
         });
     }
     return [...scored.values()].sort((a, b) => b.score - a.score)
@@ -195,10 +212,10 @@ const SLOT_ORDER = { left: 0, center: 1, right: 2 } as const;
 
 /** 메일에 그릴 줄인 스킬 트리. 트리마다 1~3단, 단마다 왼쪽부터 스킬을 놓는다. */
 export const buildTreeView = (build: Build) => BUILD_TREES.map(tree => ({
-    label: tree.label, desc: tree.desc, points: treePoints(build, tree.id),
+    id: tree.id, label: tree.label, desc: tree.desc, points: treePoints(build, tree.id),
     tiers: ([1, 2, 3] as const).map(tier => SKILLS.filter(skill => skill.tree === tree.id && skill.tier === tier)
         .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
-        .map(skill => ({ icon: skill.icon, level: build[skill.id], max: maxLevel(skill), locked: !isUnlocked(build, skill) }))),
+        .map(skill => ({ id: skill.id, icon: skill.icon, level: build[skill.id], max: maxLevel(skill), locked: !isUnlocked(build, skill) }))),
 }));
 
 /** 찍은 레벨의 조건 문구. 예: PBR 1배 이하 */

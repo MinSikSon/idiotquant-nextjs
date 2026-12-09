@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { readMailingPreference } from "@/lib/mailingPreferences";
 import MemberMailingSettings from "./MemberMailingSettings";
 
-export const metadata: Metadata = { title: "투자 빌드 종목 메일" };
+export async function generateMetadata(): Promise<Metadata> {
+    return { title: (await getTranslations("mailingSettings"))("title") };
+}
 export const runtime = "edge";
 
 export default async function MailingPage({ searchParams }: {

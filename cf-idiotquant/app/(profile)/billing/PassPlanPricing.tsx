@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslations } from "next-intl";
 
 export type PassPlan = "1m" | "3m" | "12m";
 
@@ -18,18 +19,19 @@ const discount = (plan: PassPlan) =>
 
 export function PassPlanPicker({ plan, onChange }: { plan: PassPlan; onChange: (plan: PassPlan) => void }) {
     const name = useId();
+    const t = useTranslations("planPicker");
 
     return (
         <fieldset className="min-w-0">
-            <legend className="mb-1.5 text-sm font-semibold">이용 기간</legend>
+            <legend className="mb-1.5 text-sm font-semibold">{t("passPeriod")}</legend>
             <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--service-line)] bg-[var(--service-canvas)] p-1">
                 {(Object.keys(passPlans) as PassPlan[]).map(option => (
                     <label key={option} className="relative cursor-pointer">
                         <input className="peer sr-only" type="radio" name={name} checked={plan === option}
                             onChange={() => onChange(option)} />
                         <span className="flex min-h-11 flex-col items-center justify-center rounded-md border border-transparent p-1 text-center text-sm font-semibold peer-checked:border-[var(--service-accent-ink)] peer-checked:bg-[var(--service-accent)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--service-accent-ink)]">
-                            {passPlans[option].months}개월
-                            {discount(option) > 0 && <span className="whitespace-nowrap text-xs text-[var(--service-accent-ink)]">{discount(option)}% 할인</span>}
+                            {t("passMonths", { months: passPlans[option].months })}
+                            {discount(option) > 0 && <span className="whitespace-nowrap text-xs text-[var(--service-accent-ink)]">{t("discount", { percent: discount(option) })}</span>}
                         </span>
                     </label>
                 ))}
@@ -40,14 +42,15 @@ export function PassPlanPicker({ plan, onChange }: { plan: PassPlan; onChange: (
 
 export function PassPlanPrice({ plan }: { plan: PassPlan }) {
     const { amount, days, months } = passPlans[plan];
+    const t = useTranslations("planPicker");
 
     return (
         <div aria-live="polite">
             <p className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                {won(amount / months)} <span className="text-base font-semibold tracking-normal">/ {months > 1 ? "월 환산" : "월"}</span>
+                {won(amount / months)} <span className="text-base font-semibold tracking-normal">/ {months > 1 ? t("perMonthEq") : t("perMonth")}</span>
             </p>
-            <p className="mt-1 text-sm font-semibold">{months}개월 {won(amount)} 한 번 결제</p>
-            <p className="mt-1 text-sm text-[var(--service-muted)]">자동 결제 없음 · {days}일 이용</p>
+            <p className="mt-1 text-sm font-semibold">{t("passOnce", { months, price: won(amount) })}</p>
+            <p className="mt-1 text-sm text-[var(--service-muted)]">{t("passNoAuto", { days })}</p>
         </div>
     );
 }
