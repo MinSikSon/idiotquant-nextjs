@@ -96,7 +96,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [showExample, setShowExample] = useState(false);
 
     // 모바일에서 상태 카드가 헤더 뒤로 지나가면 신청 상태를 헤더에 띄운다.
+    const statusBox = useRef<HTMLDivElement | null>(null);
     const observeStatus = useCallback((status: HTMLDivElement | null) => {
+        statusBox.current = status;
         const bar = document.querySelector<HTMLElement>("[data-navigation-header]");
         if (!status || !bar) return;
         const update = () => setStatusHidden(status.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
@@ -233,13 +235,26 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         setPreference(mailingPreference([...next], build));
     };
 
-    const chip = flash || (subscribedNow ? "✓ 신청 중 · 오전 9시" : settings?.pendingRecipient ? "인증 대기" : "미신청");
+    // 인증을 마치기 전에는 메일이 오지 않으므로, 스크롤 위치와 상관없이 헤더에서 눈에 띄게 알린다.
+    const needsVerification = Boolean(settings?.pendingRecipient);
+    const chip = flash || (subscribedNow ? "✓ 신청 중 · 오전 9시" : "미신청");
+    const showVerification = () => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        statusBox.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    };
 
     return (
         <main ref={attachSettings} className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 lg:max-w-5xl px-4 py-6 sm:px-6`}>
             <h1 className="sr-only">투자 빌드 종목 메일</h1>
-            {settings && (flash || statusHidden) && header?.primaryActionTarget && createPortal(
-                <span aria-hidden="true" className={`inline-flex min-h-7 items-center whitespace-nowrap rounded-full border border-brand px-2.5 text-xs font-bold ${flash ? "bg-brand text-brand-on" : "text-brand-ink"}`}>{chip}</span>,
+            {settings && (flash || statusHidden || needsVerification) && header?.primaryActionTarget && createPortal(
+                needsVerification && !flash
+                    ? <button type="button" onClick={showVerification} className="relative flex min-h-11 items-center">
+                        <span className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-neutral-900 bg-brand px-3 text-xs font-extrabold text-brand-on shadow-[0_0_0_4px_rgb(247_165_1/0.35)]">
+                            <Mail aria-hidden="true" className="size-3.5 shrink-0" />메일 인증 필요
+                        </span>
+                        <span aria-hidden="true" className="absolute right-0 top-1.5 size-2.5 rounded-full border-2 border-neutral-900 bg-red-500" />
+                    </button>
+                    : <span aria-hidden="true" className={`inline-flex min-h-7 items-center whitespace-nowrap rounded-full border border-brand px-2.5 text-xs font-bold ${flash ? "bg-brand text-brand-on" : "text-brand-ink"}`}>{chip}</span>,
                 header.primaryActionTarget,
             )}
 
