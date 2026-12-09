@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { buildName, buildTreeView, EMPTY_BUILD, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
 import { latestCompletedQuarter, seoulDate } from "@/lib/utils/newsletterValuation";
 import { sampleSnapshots, sampleStocks } from "./historySample";
+import { BuildTree, Pips } from "./BuildTree";
 import styles from "./mailing.module.css";
 
 // 실제 메일과 같은 모양을 보여 주려고 고정한 예시 빌드와 종목별 순위·점수.
@@ -77,19 +78,7 @@ export default function MailingChartPreview() {
                         <p>{t("points")} <span aria-label={`${spent}/${BUILD_POINTS}`}>{Array.from({ length: BUILD_POINTS }, (_, i) =>
                             <i key={i} aria-hidden="true" data-on={i < spent} />)}</span></p>
                     </div>
-                    <div className={styles.mailTrees}>
-                        {trees.map(tree => <div key={tree.label}>
-                            <b>{tree.label} <small>{tree.points}</small></b>
-                            <span>{tree.desc}</span>
-                            {tree.tiers.map((tier, index) => <div key={index} className={styles.mailTier}
-                                data-link={index ? tier.some(node => node.level > 0) ? "on" : "off" : undefined}>
-                                {tier.map(node => <div key={node.icon} className={styles.mailNode}>
-                                    <i data-level={node.level > 0} data-locked={node.locked}>{node.icon}</i>
-                                    <Pips level={node.level} max={node.max} locked={node.locked} />
-                                </div>)}
-                            </div>)}
-                        </div>)}
-                    </div>
+                    <BuildTree trees={trees} />
                 </section>
 
                 <h3 className={styles.mailToday}>{t("today", { count: stocks.length })} <small>{t("byScore")}</small></h3>
@@ -135,10 +124,4 @@ export default function MailingChartPreview() {
             </div>
         </article>
     );
-}
-
-function Pips({ level, max, locked = false }: { level: number; max: number; locked?: boolean }) {
-    return <span className={styles.mailPips} data-locked={locked} aria-hidden="true">
-        {Array.from({ length: max }, (_, i) => <i key={i} data-on={i < level} />)}
-    </span>;
 }
