@@ -1373,7 +1373,10 @@
         "desc": "一時的な利益やデータの誤りに見える銘柄を除きます。PER 2倍未満、PBR 0.1倍未満、ROE 50%超が対象です。",
         "level": "異常なPER·PBRを除外"
       }
-    }
+    },
+    "rankPlace": "{place}位",
+    "rankTop": "上位{percent}%",
+    "fromLow": "安値から{percent}%"
   },
   "planPicker": {
     "close": "閉じる",

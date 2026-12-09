@@ -3,7 +3,7 @@
 import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
 import { buildDigits, type Build } from "@/app/(screener)/screener/build";
@@ -28,6 +28,7 @@ const readSaved = (value?: string) => parseMailingPreference(value) ? value! : D
 export default function MemberMailingSettings({ confirmToken, initialPreference }: { confirmToken: string | null; initialPreference: string | null }) {
     const router = useRouter();
     const t = useTranslations("mailingSettings");
+    const locale = useLocale();
     const [settings, setSettings] = useState<Settings | null>(null);
     const [email, setEmail] = useState("");
     const [preference, setPreference] = useState(initialPreference ?? DEFAULT_MAILING_PREFERENCE);
@@ -40,7 +41,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const loadPreview = useCallback((signal: AbortSignal) =>
         fetch(previewUrl, { signal })
             .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
-    const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}`);
+    const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}:${locale}`);
     // 둘 다 고르면 미국 후보 수도 따로 센다.
     const bothMarkets = markets.length > 1;
     const usPreviewUrl = `/api/mailing-preview?country=US&build=${digits}`;
@@ -174,7 +175,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             stopPolling.current?.();
             setCheckingTest(false);
         }
-        const result = await apiRequest("/billing/mailing", { method: "POST", body });
+        // 메일과 서버 안내 문구를 화면 언어로 받는다.
+        const result = await apiRequest("/billing/mailing", { method: "POST", body: { ...body, locale } });
         if (!mounted.current) return;
         setPendingAction(null);
         if (body.action === "send-now") {

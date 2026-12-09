@@ -1373,7 +1373,10 @@
         "desc": "일회성 이익이나 자료 오류로 보이는 종목을 뺍니다. PER 2배 미만, PBR 0.1배 미만, ROE 50% 초과가 대상입니다.",
         "level": "비정상 PER·PBR 제외"
       }
-    }
+    },
+    "rankPlace": "{place}위",
+    "rankTop": "상위 {percent}%",
+    "fromLow": "바닥에서 {percent}%"
   },
   "planPicker": {
     "close": "닫기",

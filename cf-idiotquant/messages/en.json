@@ -1373,7 +1373,10 @@
         "desc": "Removes stocks that look like one-off earnings or data errors: PER under 2x, PBR under 0.1x, or ROE over 50%.",
         "level": "Exclude abnormal PER·PBR"
       }
-    }
+    },
+    "rankPlace": "#{place}",
+    "rankTop": "Top {percent}%",
+    "fromLow": "{percent}% off low"
   },
   "planPicker": {
     "close": "Close",

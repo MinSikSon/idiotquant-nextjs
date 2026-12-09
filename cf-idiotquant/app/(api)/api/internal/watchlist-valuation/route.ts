@@ -1,5 +1,5 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
-import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
+import { isMailingLocale, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { readBuildDigits } from "@/app/(screener)/screener/build";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
@@ -33,14 +33,16 @@ export async function GET(request: Request) {
     if (searchParams.get("mode") === "mailing-picks") {
         // 워커가 그 시장 구독자들이 고른 빌드를 모아 보낸다. 규칙에 어긋난 빌드는 답에서 빠진다.
         const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
-        if ((market !== "KR" && market !== "US") || builds.length === 0 || builds.length > 100) {
+        // 메일을 받는 언어. 예전 워커는 보내지 않으므로 없으면 한국어다.
+        const locale = searchParams.get("locale") ?? "ko";
+        if ((market !== "KR" && market !== "US") || builds.length === 0 || builds.length > 100 || !isMailingLocale(locale)) {
             return new Response(null, { status: 400, headers });
         }
         try {
             const rows = await loadMailingScan(market, "member-mailing");
             return Response.json(Object.fromEntries(builds.flatMap(digits => {
                 const build = readBuildDigits(digits);
-                return build ? [[digits, mailingPicks(rows, market, build)]] : [];
+                return build ? [[digits, mailingPicks(rows, market, build, locale)]] : [];
             })), { headers });
         } catch {
             return new Response(null, { status: 502, headers });

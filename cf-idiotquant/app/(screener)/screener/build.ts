@@ -168,13 +168,28 @@ export function buildVariants(build: Build) {
     return [...new Map(variants.map(variant => [buildDigits(variant), variant])).values()];
 }
 
+/** 순위 이유를 적는 말. 기본은 한국어이고, 다른 언어 메일은 번역한 말을 넘긴다. */
+export type ReasonWords = {
+    icon: (skill: Skill) => string;
+    /** place 는 1부터. 후보가 10개 이상이면 percent 도 준다. */
+    rank: (place: number, percent: number | null) => string;
+    /** 순위 대신 값으로 적는 스킬(52주)의 문구 */
+    value: (skill: Skill, value: number) => string;
+};
+
+const KOREAN_REASONS: ReasonWords = {
+    icon: skill => skill.icon,
+    rank: (place, percent) => percent === null ? `${place}위` : `상위 ${percent}%`,
+    value: (skill, value) => skill.rank!.reason!(value),
+};
+
 // 후보가 적으면 퍼센트가 오해를 부른다(1개 중 1등이 상위 100%). 10개 미만은 등수로 적는다.
-const topText = (index: number, total: number) => total < 10 ? `${index + 1}위` : `상위 ${Math.max(1, Math.ceil((index + 1) / total * 100))}%`;
+const topPercent = (index: number, total: number) => total < 10 ? null : Math.max(1, Math.ceil((index + 1) / total * 100));
 
 /** 빌드가 줄 세우는 스킬마다 순위를 0~1로 매기고, 찍은 레벨을 가중치로 더해 높은 순서로 세운다.
  *  score 는 0~100, reasons 는 스킬마다 후보 안 순위다. 줄 세울 스킬이 없으면 null.
  *  점수가 같으면 들어온 순서를 지킨다. */
-export function scoreByBuild<T extends Row>(rows: T[], build: Build) {
+export function scoreByBuild<T extends Row>(rows: T[], build: Build, words: ReasonWords = KOREAN_REASONS) {
     const ranked = SKILLS.filter(skill => skill.rank && build[skill.id] > 0);
     if (ranked.length === 0) return null;
     const weight = ranked.reduce((sum, skill) => sum + build[skill.id], 0);
@@ -186,7 +201,7 @@ export function scoreByBuild<T extends Row>(rows: T[], build: Build) {
         valued.forEach(({ row, v }, index) => {
             const entry = scored.get(row)!;
             entry.score += build[skill.id] * (valued.length > 1 ? 1 - index / (valued.length - 1) : 1) / weight;
-            entry.reasons.push({ label: skill.icon, text: reason ? reason(v) : topText(index, valued.length) });
+            entry.reasons.push({ label: words.icon(skill), text: reason ? words.value(skill, v) : words.rank(index + 1, topPercent(index, valued.length)) });
         });
     }
     return [...scored.values()].sort((a, b) => b.score - a.score)
