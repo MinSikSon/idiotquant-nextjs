@@ -4,6 +4,7 @@ import { ChevronDown, CircleCheck, LoaderCircle, Mail } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
 import { buildDigits, type Build } from "@/app/(screener)/screener/build";
@@ -20,7 +21,7 @@ import styles from "./settings.module.css";
 
 type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number> };
 
-type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string };
+type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null };
 
 /** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
@@ -232,9 +233,11 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         void update({ action: "subscribe", email: email.trim(), preference });
     }
 
+    // 메일은 저장할 때의 서비스 언어로 나간다. 저장한 적 없으면 한국어. 언어를 바꾸면 다시 저장해야 바뀐다.
+    const mailLocale = isLocale(settings?.locale) ? settings.locale : defaultLocale;
     const subscribedNow = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
     const unchanged = subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
-        && preference === readSaved(settings?.preference);
+        && preference === readSaved(settings?.preference) && mailLocale === locale;
 
     const toggleMarket = (id: "KR" | "US", on: boolean) => {
         const next = new Set(markets);
@@ -245,7 +248,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
 
     // 인증을 마치기 전에는 메일이 오지 않으므로, 스크롤 위치와 상관없이 헤더에서 눈에 띄게 알린다.
     const needsVerification = Boolean(settings?.pendingRecipient);
-    const chip = flash || (subscribedNow ? t("chipOn") : t("chipOff"));
+    const chip = flash || (subscribedNow ? t("chipOn", { language: localeNames[mailLocale] }) : t("chipOff"));
     const showVerification = () => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         statusBox.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });

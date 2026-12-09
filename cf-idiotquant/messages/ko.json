@@ -1189,7 +1189,7 @@
     "noticePending": "아직 인증이 완료되지 않았습니다.",
     "noticeChecked": "수신 주소 상태를 확인했습니다.",
     "noticeUnchanged": "이미 이 설정으로 받고 있습니다.",
-    "chipOn": "✓ 신청 중 · 오전 9시",
+    "chipOn": "✓ 신청 중 · {language} · 오전 9시",
     "chipOff": "미신청",
     "verifyNeeded": "메일 인증 필요",
     "loading": "수신 설정을 불러오는 중입니다.",
