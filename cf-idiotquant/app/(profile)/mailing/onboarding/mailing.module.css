@@ -313,6 +313,18 @@
 .mailValues { margin-top: .5rem; }
 .mailFoot { padding-top: .25rem; }
 
+/* 메일 설정 데스크톱의 실시간 미리보기: 종목을 한 줄씩 줄 세운다. */
+.livePicks[data-busy="true"] ol { opacity: .55; }
+.livePick { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: .625rem 0; border-top: 1px dashed var(--mail-line); }
+.livePick:first-child { margin-top: .5rem; }
+.livePick > b { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--mail-line); border-radius: 50%; font-size: .8125rem; }
+.livePick > b[data-first="true"] { border-color: var(--mail-accent); background: var(--mail-mark); }
+.liveName { overflow: hidden; font-size: .9375rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.liveName small, .liveScore { color: var(--mail-muted); font-size: .75rem; font-weight: 500; }
+.liveScore em { color: var(--mail-accent-ink); font-size: .9375rem; font-style: normal; font-weight: 700; }
+.liveReasons { display: flex; flex-wrap: wrap; grid-column: 2 / 4; gap: 2px 10px; color: var(--mail-muted); font-size: .75rem; }
+.liveReasons b { color: var(--mail-ink); font-weight: 600; }
+
 /* 이미 카드 안에 들어간 예시 메일은 겉 테두리를 덜어 낸다. 종목은 박스 대신 점선으로 나눈다. */
 .flat .mailSubject { border: 0; border-bottom: 1px dashed var(--mail-line); background: transparent; padding: 0 0 .5rem; color: var(--mail-muted); font-weight: 600; }
 .flat .mailPaper { border: 0; background: transparent; padding: .75rem 0 0; }

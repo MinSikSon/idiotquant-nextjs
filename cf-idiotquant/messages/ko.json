@@ -1243,7 +1243,18 @@
     "previewTop": " 후보 {count}개 중 빌드 점수 상위 {top}개입니다.",
     "pickMarket": "시장을 하나 이상 골라 주세요.",
     "reload": "다시 불러오기",
-    "example": "예시 메일 보기"
+    "example": "예시 메일 보기",
+    "liveTitle": "내일 아침 받을 메일",
+    "liveHint": "빌드를 바꾸면 바로 바뀌어요",
+    "liveSubject": "[IdiotQuant] 무료 종목 메일 · {count}종목",
+    "liveKicker": "무료 종목 메일 · 오전 9시",
+    "liveIntro": "지금 찍은 빌드로 고른 종목이에요",
+    "liveMarket": "{market} {count}종목",
+    "liveCandidates": "후보 {count}개 중 빌드 점수 순",
+    "liveScore": "점수",
+    "liveLoading": "종목을 고르는 중이에요",
+    "liveEmpty": "이 빌드에 맞는 종목이 없어요. 조건을 조금 풀어 보세요.",
+    "liveFoot": "실제 메일에는 종목마다 3년 주가·적정가 그래프가 붙어요."
   },
   "investmentBuild": {
     "title": "내 투자 빌드",

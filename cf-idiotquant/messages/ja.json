@@ -1243,7 +1243,18 @@
     "previewTop": "候補{count}銘柄のうちビルドスコア上位{top}銘柄です。",
     "pickMarket": "市場を1つ以上選んでください。",
     "reload": "再読み込み",
-    "example": "サンプルメールを見る"
+    "example": "サンプルメールを見る",
+    "liveTitle": "明日の朝に届くメール",
+    "liveHint": "ビルドを変えるとすぐ変わります",
+    "liveSubject": "[IdiotQuant] 無料銘柄メール · {count}銘柄",
+    "liveKicker": "無料銘柄メール · 午前9時",
+    "liveIntro": "今のビルドで選んだ銘柄です",
+    "liveMarket": "{market} {count}銘柄",
+    "liveCandidates": "候補{count}銘柄からビルドスコア順",
+    "liveScore": "スコア",
+    "liveLoading": "銘柄を選んでいます",
+    "liveEmpty": "このビルドに合う銘柄がありません。条件を少しゆるめてください。",
+    "liveFoot": "実際のメールには銘柄ごとに3年間の株価・適正価格グラフが付きます。"
   },
   "investmentBuild": {
     "title": "自分の投資ビルド",
