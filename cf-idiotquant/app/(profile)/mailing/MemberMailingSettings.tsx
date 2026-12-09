@@ -366,7 +366,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         {preview && preview.stocks.length > 0 && (
                             <p className={styles.preview}>
                                 오늘 아침이라면 <strong>{preview.stocks.map(stock => stock.name).join(" · ")}</strong>
-                                {preview.count > preview.stocks.length ? ` 외 ${(preview.count - preview.stocks.length).toLocaleString("ko-KR")}개는 메일의 스크리너 링크로 볼 수 있습니다.` : "을 보냅니다."}
+                                을 보냅니다.{preview.count > preview.stocks.length && ` 후보 ${preview.count.toLocaleString("ko-KR")}개 중 빌드 점수 상위 ${preview.stocks.length}개입니다.`}
                             </p>
                         )}
                         {markets.length === 0 && <p role="alert" className="text-sm">시장을 하나 이상 골라 주세요.</p>}
