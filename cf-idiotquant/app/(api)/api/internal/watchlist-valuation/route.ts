@@ -69,7 +69,7 @@ export async function GET(request: Request) {
                 const models = new Map(snapshot?.models.map(model => [model.label, model.targetPrice]));
                 return { end, price: snapshot?.price ?? null, srim: models.get("SRIM") ?? null,
                     per: models.get("PER") ?? null, ncav: models.get("NCAV") ?? null,
-                    lossMaking: snapshot?.lossMaking === true };
+                    lossMaking: snapshot?.lossMaking === true, sharesGap: snapshot?.sharesGap ?? null };
             });
             return Response.json({ quarters }, { headers });
         } catch {

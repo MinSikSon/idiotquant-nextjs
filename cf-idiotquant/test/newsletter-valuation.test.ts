@@ -134,8 +134,14 @@ test("SEC estimates use only earlier filings and matching share-price units acro
     const acrossSplit = fillHistoryQuarters([], quotes, "2024-12-31", "Example",
         [...quotes.slice(0, 2), { date: "2024-12-31", price: 0.5 }], [filing]);
     assert.equal(acrossSplit[1].models.length, 0);
+    assert.equal(acrossSplit[1].sharesGap, "basis");
+    const { shares: _shares, sharesDate: _sharesDate, ...withoutShares } = filing;
+    const unfiled = fillHistoryQuarters([], quotes, "2024-12-31", "Example", quotes, [withoutShares]);
+    assert.equal(unfiled[1].financials?.equity, 600);
+    assert.equal(unfiled[1].sharesGap, "missing");
     const sameBasis = fillHistoryQuarters([], quotes, "2024-12-31", "Example", quotes, [filing]);
     assert.equal(sameBasis[1].models.find(item => item.label === "PER")?.targetPrice, 5);
+    assert.equal(sameBasis[1].sharesGap, undefined);
     const [scan] = fillHistoryQuarters([{ ...points[0], models: [], source: undefined }], quotes,
         "2024-12-31", "Example", quotes, [filing]);
     assert.equal(scan.models.find(item => item.label === "PBR")?.targetPrice, 6);

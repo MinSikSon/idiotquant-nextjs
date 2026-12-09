@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState, type ReactNode, type UIEvent } from 'react';
-import { Lock, X } from 'lucide-react';
+import { ChevronRight, Lock, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -20,7 +20,7 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, points = BUILD_POINTS, pointsDetail, onShare }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, points = BUILD_POINTS, pointsDetail, onShare }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -32,6 +32,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     countLabel?: string;
     /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
     marketCounts?: { label: string; date?: string; count: number | null }[];
+    /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
+    onCountsClick?: () => void;
+    countsLabel?: string;
     points?: number;
     pointsDetail?: ReactNode;
     /** 링크를 보내거나 복사했을 때. */
@@ -118,6 +121,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
         <b className="tabular-nums">{left}{pointsDetail && <small> / {budget}</small>}</b>
     </>;
+    const counts = marketCounts
+        ? <div className={styles.counts} aria-live="polite">
+            {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shown(market.count)}</b></p>)}
+        </div>
+        : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>;
 
     return <section ref={bindSection} aria-label={t('title')} className={styles.build}>
         <span ref={showGuideOnce} hidden />
@@ -185,13 +193,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
-                {marketCounts
-                    ? <div className={styles.counts} aria-live="polite">
-                        {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shown(market.count)}</b></p>)}
-                    </div>
-                    : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>}
+                {onCountsClick
+                    ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
+                    : counts}
                 <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 flex-1 whitespace-nowrap bg-brand px-3 text-sm font-semibold text-brand-on" disabled={count === null}
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
