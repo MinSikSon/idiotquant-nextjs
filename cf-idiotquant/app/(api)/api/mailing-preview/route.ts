@@ -16,8 +16,8 @@ export async function GET(request: Request) {
         return Response.json({ error: true }, { status: 400, headers: privateHeaders });
     }
 
-    const userId = (await auth())?.user?.id;
-    if (!userId) return Response.json({ error: true }, { status: 401, headers: privateHeaders });
+    // 로그인 전에도 /mailing 에서 빌드를 찍어 본다. 공유 빌드 화면(/build)과 같은 이름으로 스캔을 읽는다.
+    const userId = (await auth())?.user?.id ?? "member-mailing";
     if (!process.env.NEXT_PUBLIC_API_URL) return Response.json({ error: true }, { status: 503, headers: privateHeaders });
     try {
         const rows = await loadMailingScan(country, userId);

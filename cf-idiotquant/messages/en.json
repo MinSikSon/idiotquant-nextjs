@@ -1171,6 +1171,7 @@
     "home": "Morning Stock Email"
   },
   "mailingSettings": {
+    "continuePayment": "Continue to payment",
     "title": "Investment build stock email",
     "loadError": "Couldn't load your email settings.",
     "testSent": "Test email sent to {recipient}",
@@ -1379,6 +1380,8 @@
     "fromLow": "{percent}% off low"
   },
   "planPicker": {
+    "startFreeMail": "Get the free email",
+    "carryBuild": "Your build <strong>{name}</strong> · Either plan subscribes your sign-in email to this build.",
     "close": "Close",
     "titlePass": "Plans",
     "titleSub": "Subscription plans",

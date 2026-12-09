@@ -26,3 +26,16 @@ export function parseMailingPreference(value: unknown) {
 export function readMailingPreference(value: unknown) {
     return parseMailingPreference(value) ? value as string : null;
 }
+
+/** 로그인 전 /mailing 에서 빌드를 찍고 요금제를 고르면, 로그인 뒤 이 주소로 돌아와 가입한 메일로 바로 신청한다.
+ *  유료를 고르면 신청을 먼저 마치고 next 로 결제를 이어 간다. */
+export function mailingSignupPath(preference: string, next?: string) {
+    const query = new URLSearchParams({ preference, subscribe: "1" });
+    if (next) query.set("next", next);
+    return `/mailing?${query}`;
+}
+
+/** 신청 뒤 이어 갈 주소. 주소창으로 들어오는 값이라 우리 결제·분석 화면만 받는다. */
+export function readMailingNext(value: unknown) {
+    return typeof value === "string" && /^\/(billing|analyze)(\?[\w=&-]*)?$/.test(value) ? value : null;
+}

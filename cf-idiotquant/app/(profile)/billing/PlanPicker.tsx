@@ -5,6 +5,7 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
 import { EARLY_ACCESS } from "@/lib/researchAccess";
+import { mailingSignupPath } from "@/lib/mailingPreferences";
 import { livePaddleOffers, PaddleCyclePicker, PaddlePlanPrice, type PaddleCycle } from "./PaddlePlanPricing";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
@@ -52,7 +53,8 @@ export function usePlanPicker() {
     return { open, show, close };
 }
 
-export default function PlanPicker({ onClose }: { onClose: () => void }) {
+/** mailing 을 주면 /mailing 에서 찍은 빌드를 들고 온 것이다. 어느 요금제를 골라도 로그인 뒤 가입한 메일로 그 빌드를 신청하고, 유료는 이어서 결제한다. */
+export default function PlanPicker({ onClose, mailing }: { onClose: () => void; mailing?: { preference: string; name: string } }) {
     const t = useTranslations("planPicker");
     const research = EARLY_ACCESS ? t("research") : passCheckout ? t("researchPass") : t("researchSub");
     const comparison = [
@@ -63,6 +65,9 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement | null>(null);
     const [cycle, setCycle] = useState<PaddleCycle>("monthly");
     const [plan, setPlan] = useState<PassPlan>("3m");
+    const paidPath = EARLY_ACCESS ? "/analyze" : passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing";
+    const freeHref = loginUrl(mailing ? mailingSignupPath(mailing.preference) : "/mailing");
+    const paidHref = loginUrl(mailing ? mailingSignupPath(mailing.preference, paidPath) : paidPath);
     const attach = useCallback((element: HTMLDialogElement | null) => {
         if (!element) dialog.current?.close();
         dialog.current = element;
@@ -78,15 +83,18 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                 className="service-button-quiet absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full">
                 <X aria-hidden size={22} />
             </button>
-            <h2 id="plan-picker-title" className="mb-6 pr-10 text-3xl font-semibold tracking-tight sm:text-5xl">{passCheckout ? t("titlePass") : t("titleSub")}</h2>
+            <h2 id="plan-picker-title" className={`${mailing ? "mb-3" : "mb-6"} pr-10 text-3xl font-semibold tracking-tight sm:text-5xl`}>{passCheckout ? t("titlePass") : t("titleSub")}</h2>
+            {mailing && <p className="mb-5 rounded-xl border border-dashed border-[var(--service-line)] bg-[var(--service-panel)] px-3 py-2 text-sm text-[var(--service-muted)]">
+                {t.rich("carryBuild", { name: mailing.name, strong: chunks => <strong className="text-[var(--service-ink)]">{chunks}</strong> })}
+            </p>}
             <div className="grid items-start gap-4 md:grid-cols-[1fr_1.18fr]">
                 <section aria-labelledby="plan-free" className="min-w-0 rounded-2xl border border-[var(--service-line)] bg-[var(--service-panel)] p-4 sm:p-6">
                     <h3 id="plan-free" className="text-2xl font-semibold tracking-tight">{t("free")}</h3>
                     <p className="mt-1 text-[var(--service-muted)]">{t("freeDesc")}</p>
                     <p className="mt-5 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{passCheckout ? "₩0" : "$0"}</p>
                     <p className="mt-1 text-sm font-semibold">{t("freeForAll")}</p>
-                    <a href={loginUrl("/mailing")} className="service-button mt-5 flex min-h-11 items-center justify-center px-4 font-semibold">
-                        {t("startFree")}
+                    <a href={freeHref} className="service-button mt-5 flex min-h-11 items-center justify-center px-4 font-semibold">
+                        {mailing ? t("startFreeMail") : t("startFree")}
                     </a>
                     <div className="mt-6 border-t border-[var(--service-line)] pt-4 text-sm">
                         <p className="font-semibold">{t("letter")}</p>
@@ -113,7 +121,7 @@ export default function PlanPicker({ onClose }: { onClose: () => void }) {
                             <PaddlePlanPrice cycle={cycle} offers={livePaddleOffers} />
                         </div>
                     ) : <p className="mt-5 text-sm font-semibold">{t("monthlySub")}</p>}
-                    <a href={loginUrl(EARLY_ACCESS ? "/analyze" : passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing")}
+                    <a href={paidHref}
                         className="service-button mt-5 flex min-h-11 items-center justify-center bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">
                         {EARLY_ACCESS ? t("ctaEarly") : passCheckout ? t("ctaPass", { months: passPlans[plan].months }) : liveCheckout ? cycle === "annual" ? t("ctaAnnual") : t("ctaMonthly") : t("ctaInfo")}
                     </a>

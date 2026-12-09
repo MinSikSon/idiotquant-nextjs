@@ -105,15 +105,10 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                             <p className={styles.welcomeSummary}>
                                 {t.rich("summary", { br: () => <br /> })}
                             </p>
-                            {signedIn ? (
-                                <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton} inline-flex items-center justify-center`}>
-                                    {t("mailSettings")}
-                                </Link>
-                            ) : (
-                                <button type="button" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton}`} onClick={planPicker.show}>
-                                    {t("subscribe")}
-                                </button>
-                            )}
+                            {/* 로그인 전에도 /mailing 에서 빌드부터 찍는다. 요금제는 빌드를 정한 뒤에 고른다. */}
+                            <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton} inline-flex items-center justify-center`}>
+                                {signedIn ? t("mailSettings") : t("subscribe")}
+                            </Link>
                         </div>
                         {marketIndicators}
                     </div>

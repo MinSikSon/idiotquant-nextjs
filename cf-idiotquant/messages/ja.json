@@ -1171,6 +1171,7 @@
     "home": "朝の銘柄メール"
   },
   "mailingSettings": {
+    "continuePayment": "お支払いに進む",
     "title": "投資ビルド銘柄メール",
     "loadError": "メール受信設定を読み込めませんでした。",
     "testSent": "テストメールを送信しました。受信先 {recipient}",
@@ -1379,6 +1380,8 @@
     "fromLow": "安値から{percent}%"
   },
   "planPicker": {
+    "startFreeMail": "無料でメールを受け取る",
+    "carryBuild": "作ったビルド <strong>{name}</strong> · どちらのプランでも、ログインしたメールにこのビルドで申し込みます。",
     "close": "閉じる",
     "titlePass": "料金プラン",
     "titleSub": "サブスクリプションプラン",

@@ -26,11 +26,16 @@ type Settings = { accountEmail: string | null; recipient: string | null; pending
 /** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
 
-export default function MemberMailingSettings({ confirmToken, initialPreference }: { confirmToken: string | null; initialPreference: string | null }) {
+/** 로그인 전(signedIn=false)에는 시장과 빌드만 찍고 요금제 창으로 넘긴다. 요금제를 골라 로그인하고 돌아오면(autoSubscribe)
+ *  가입한 메일로 그 빌드를 바로 신청하고, 유료를 골랐으면 next 로 결제를 이어 간다. */
+export default function MemberMailingSettings({ signedIn, confirmToken, initialPreference, autoSubscribe, next }: {
+    signedIn: boolean; confirmToken: string | null; initialPreference: string | null; autoSubscribe: boolean; next: string | null;
+}) {
     const router = useRouter();
     const t = useTranslations("mailingSettings");
     const locale = useLocale();
     const [settings, setSettings] = useState<Settings | null>(null);
+    const ready = !signedIn || settings !== null;
     const [email, setEmail] = useState("");
     const [preference, setPreference] = useState(initialPreference ?? DEFAULT_MAILING_PREFERENCE);
     const { markets, build } = parseMailingPreference(preference) ?? parseMailingPreference(DEFAULT_MAILING_PREFERENCE)!;
@@ -42,14 +47,14 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const loadPreview = useCallback((signal: AbortSignal) =>
         fetch(previewUrl, { signal })
             .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
-    const { result: previewResult } = useClientQuery(settings ? loadPreview : null, `${previewCountry}:${digits}:${locale}`);
+    const { result: previewResult } = useClientQuery(ready ? loadPreview : null, `${previewCountry}:${digits}:${locale}`);
     // 둘 다 고르면 미국 후보 수도 따로 센다.
     const bothMarkets = markets.length > 1;
     const usPreviewUrl = `/api/mailing-preview?country=US&build=${digits}`;
     const loadUsCount = useCallback((signal: AbortSignal) =>
         fetch(usPreviewUrl, { signal })
             .then(response => response.ok ? response.json() as Promise<Preview> : null), [usPreviewUrl]);
-    const { result: usPreviewResult } = useClientQuery(settings && bothMarkets ? loadUsCount : null, `US:${digits}`);
+    const { result: usPreviewResult } = useClientQuery(ready && bothMarkets ? loadUsCount : null, `US:${digits}`);
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
     const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
@@ -74,17 +79,37 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [pendingAction, setPendingAction] = useState<string | null>(null);
     const busy = pendingAction !== null;
     const sendingTest = pendingAction === "send-now";
-    const loadSettings = useCallback(() => apiRequest("/billing/mailing"), []);
-    const { result: loadedSettings, retry } = useClientQuery(loadSettings, initialPreference ?? "");
+    const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const [flash, setFlash] = useState("");
+    const showFlash = useCallback((message: string) => {
+        clearTimeout(flashTimer.current);
+        setFlash(message);
+        flashTimer.current = setTimeout(() => setFlash(""), 4000);
+    }, []);
+    // 주소의 next 는 신청을 마치면 지운다. 결제로 이어 가는 버튼은 그 뒤에도 남긴다.
+    const [payNext] = useState(next);
+    const loadSettings = useCallback(async () => {
+        const loaded = await apiRequest("/billing/mailing");
+        const current: Settings | undefined = loaded?.success ? loaded.data : undefined;
+        const target = current?.recipient ?? current?.accountEmail;
+        // 요금제를 고르고 로그인해 돌아왔으면 가입한 메일(이미 받는 주소가 있으면 그 주소)로 찍은 빌드를 바로 신청한다.
+        if (!autoSubscribe || !initialPreference || !current || !target || current.pendingRecipient
+            || (current.recipient && current.preference === initialPreference)) return loaded;
+        const result = await apiRequest("/billing/mailing", { method: "POST", body: { action: "subscribe", email: target, preference: initialPreference, locale } });
+        if (!result.success) return { ...loaded, autoError: result.error };
+        window.history.replaceState(null, "", "/mailing");
+        showFlash(result.data.pendingRecipient ? t("flashVerify") : t("flashSubscribed"));
+        return { ...result, autoSubscribed: true };
+    }, [autoSubscribe, initialPreference, locale, showFlash, t]);
+    const { result: loadedSettings, retry } = useClientQuery(signedIn ? loadSettings : null, initialPreference ?? "");
     const [appliedSettings, setAppliedSettings] = useState(loadedSettings);
-    const loading = !loadedSettings;
+    const loading = signedIn && !loadedSettings;
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
     const [sendResult, setSendResult] = useState<{ message: string; error: boolean } | null>(null);
     const [checkingTest, setCheckingTest] = useState(false);
     const mounted = useRef(false);
     const stopPolling = useRef<(() => void) | null>(null);
-    const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const attachSettings = useCallback((node: HTMLElement | null) => {
         if (!node) return;
         mounted.current = true;
@@ -97,12 +122,6 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const header = useMobilePageHeader();
     const planPicker = usePlanPicker();
     const [statusHidden, setStatusHidden] = useState(false);
-    const [flash, setFlash] = useState("");
-    const showFlash = (message: string) => {
-        clearTimeout(flashTimer.current);
-        setFlash(message);
-        flashTimer.current = setTimeout(() => setFlash(""), 4000);
-    };
     const [showExample, setShowExample] = useState(false);
 
     // 모바일에서 상태 카드가 헤더 뒤로 지나가면 신청 상태를 헤더에 띄운다.
@@ -128,6 +147,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             setSettings(next);
             setPreference(initialPreference ?? readSaved(next.preference));
             setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
+            if (loadedSettings.data.autoSubscribed) setNotice(next.pendingRecipient ? t("noticeVerify") : t("noticeSubscribed"));
+            if (loadedSettings.data.autoError) setError(loadedSettings.data.autoError);
         } else if (loadedSettings) {
             setError(loadedSettings.data?.error ?? t("loadError"));
         }
@@ -270,9 +291,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             )}
 
             {loading && <p role="status" className="text-sm">{t("loading")}</p>}
-            {settings && <>
+            {ready && <>
                 {/* 아직 한 번도 신청하지 않은 사람(대개 방금 가입한 사람)에게 무료·유료로 무엇을 쓸 수 있는지 먼저 알린다. */}
-                {!settings.recipient && !settings.pendingRecipient && (
+                {settings && !settings.recipient && !settings.pendingRecipient && !autoSubscribe && (
                     <section aria-labelledby="mailing-welcome" className={styles.welcome}>
                         <h2 id="mailing-welcome">{t("welcome")}</h2>
                         <p>{initialPreference ? t("welcomeShared", { name: buildText.buildName(build) }) : t("welcomeBody")}</p>
@@ -287,7 +308,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         </div>
                     </section>
                 )}
-                {planPicker.open && <PlanPicker onClose={planPicker.close} />}
+                {planPicker.open && <PlanPicker onClose={planPicker.close}
+                    mailing={signedIn ? undefined : { preference, name: buildText.buildName(build) }} />}
+                {settings && <>
                 <div ref={observeStatus} className="space-y-2">
                     {subscribedNow && (
                         <div className={styles.stamp}>
@@ -299,6 +322,9 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             <button type="button" onClick={() => void update({ action: "unsubscribe" })} disabled={busy}
                                 className={`service-button-quiet ${styles.unsubscribe}`}>{t("unsubscribe")}</button>
                         </div>
+                    )}
+                    {subscribedNow && payNext && (
+                        <a href={payNext} className="service-button flex min-h-11 items-center justify-center bg-brand px-4 text-sm font-bold text-brand-on">{t("continuePayment")}</a>
                     )}
                     {settings.recipientNeedsVerification && !settings.pendingRecipient && (
                         <div className="flex items-center gap-2">
@@ -358,9 +384,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
                     </div>
                 )}
+                </>}
 
                 <form ref={form} onSubmit={submit} className="space-y-4">
-                    <section aria-labelledby="mailing-recipient" className={styles.card}>
+                    {settings && <section aria-labelledby="mailing-recipient" className={styles.card}>
                         <h2 id="mailing-recipient" className={styles.step}><i>1</i>{t("recipient")}</h2>
                         <input aria-label={t("emailLabel")} name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
                             onChange={event => setEmail(event.target.value)} className={styles.input} />
@@ -369,10 +396,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
                                 className="service-button mt-3 min-h-11 px-3 text-sm font-semibold disabled:opacity-50">{t("useAccountEmail")}</button>
                         )}
-                    </section>
+                    </section>}
                     <fieldset disabled={busy} className={styles.card}>
                         <legend className="sr-only">{t("marketsLegend")}</legend>
-                        <p aria-hidden="true" className={styles.step}><i>2</i>{t("market")}<small>{t("marketHint")}</small></p>
+                        <p aria-hidden="true" className={styles.step}><i>{signedIn ? 2 : 1}</i>{t("market")}<small>{t("marketHint")}</small></p>
                         <div className={styles.markets}>
                             {mailingMarkets.map(({ id }) => {
                                 const on = markets.includes(id);
@@ -385,10 +412,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         </div>
                     </fieldset>
                     <section aria-labelledby="mailing-build" className="space-y-2">
-                        <h2 id="mailing-build" className={styles.step}><i>3</i>{t("build")}<small>{t("buildHint")}</small></h2>
+                        <h2 id="mailing-build" className={styles.step}><i>{signedIn ? 3 : 2}</i>{t("build")}<small>{t("buildHint")}</small></h2>
                         <InvestmentBuild country={previewCountry} initialBuild={build} guideRequest={0} countFor={countFor}
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
-                            onApply={() => form.current?.requestSubmit()}
+                            onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
                             countLabel={t("countLabel")} marketCounts={marketCounts} />
                         {preview && preview.stocks.length > 0 && (

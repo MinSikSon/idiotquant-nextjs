@@ -1171,6 +1171,7 @@
     "home": "아침 종목 메일"
   },
   "mailingSettings": {
+    "continuePayment": "이용권 결제 이어 가기",
     "title": "투자 빌드 종목 메일",
     "loadError": "메일 수신 설정을 불러오지 못했습니다.",
     "testSent": "테스트 메일을 보냈습니다. 수신 주소 {recipient}",
@@ -1379,6 +1380,8 @@
     "fromLow": "바닥에서 {percent}%"
   },
   "planPicker": {
+    "startFreeMail": "무료로 메일 받기",
+    "carryBuild": "찍은 빌드 <strong>{name}</strong> · 어느 요금제를 골라도 로그인한 메일로 이 빌드를 신청해요.",
     "close": "닫기",
     "titlePass": "요금제",
     "titleSub": "구독 요금제",
