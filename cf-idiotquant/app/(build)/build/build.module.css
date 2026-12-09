@@ -1,0 +1,39 @@
+.kicker { color: var(--service-muted); font-size: .8125rem; }
+.name { margin: .25rem 0; font-size: 1.75rem; font-weight: 800; line-height: 1.3; }
+.name mark { padding: 0 .25rem; background: #f6d58e; color: #242016; }
+
+.card {
+  padding: .875rem;
+  background: var(--mail-paper);
+  border: 1.5px solid var(--mail-ink);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+}
+
+.conditions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .75rem; }
+.conditions li { padding: 2px 8px; border: 1px solid var(--mail-line); border-radius: 999px; background: #fff; font-size: .75rem; }
+
+.picksHead { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.picksHead h2 { font-size: 1rem; font-weight: 700; }
+.picksHead span, .note { color: var(--mail-muted); font-size: .75rem; }
+.note { margin-top: .5rem; text-align: center; }
+
+.picks li { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; border-top: 1px dashed var(--mail-line); font-size: .9375rem; }
+.picks li:first-child { border-top: 0; }
+.picks li > b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--mail-ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: .75rem;
+}
+.picks li > b[data-first="true"] { background: var(--mail-mark); }
+.picks li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picks small, .picks em { color: var(--mail-muted); font-size: .75rem; font-style: normal; }
+.picks em strong { color: var(--mail-accent-ink); }
+
+.foot { color: var(--service-muted); font-size: .75rem; text-align: center; }

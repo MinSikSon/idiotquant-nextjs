@@ -53,7 +53,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setSelected(null);
     }
 
-    const sharePath = `/screener?b=${buildCode(country, build)}`;
+    const sharePath = `/build?b=${buildCode(country, build)}`;
     const bindSection = useCallback((section: HTMLElement | null) => {
         if (!section || !onSharePathChange) return;
         onSharePathChange(sharePath);
