@@ -307,27 +307,12 @@ export function NavbarWithSimpleLinks() {
     if (!element) mobileMenu.current?.close();
     mobileMenu.current = element;
   }, []);
-  const menuPagePosition = useRef<{ x: number; y: number; url: string } | null>(null);
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuKey = JSON.stringify([pathname, mobile]);
   const menuOpen = menuPath === menuKey;
   if (menuPath !== null && !menuOpen) setMenuPath(null);
   useLayoutEffect(() => {
-    if (!menuOpen) {
-      mobileMenu.current?.close();
-      return;
-    }
-    const position = menuPagePosition.current;
-    if (!position) return;
-    const root = document.documentElement;
-    root.style.setProperty("--mobile-menu-page-offset", `${-position.y}px`);
-
-    return () => {
-      root.style.removeProperty("--mobile-menu-page-offset");
-      if (window.location.href === position.url) {
-        window.scrollTo({ left: position.x, top: position.y, behavior: "instant" });
-      }
-    };
+    if (!menuOpen) mobileMenu.current?.close();
   }, [menuOpen]);
   const pageScroll = useSyncExternalStore(
     subscribeToPageScroll,
@@ -560,7 +545,6 @@ export function NavbarWithSimpleLinks() {
             <button type="button" aria-label={t("userMenu")} aria-haspopup="dialog"
               aria-controls="mobile-service-menu" aria-expanded={menuOpen}
               onClick={() => {
-                menuPagePosition.current = { x: window.scrollX, y: window.scrollY, url: window.location.href };
                 mobileMenu.current?.showModal();
                 mobileMenu.current?.focus();
                 setMenuPath(menuKey);
