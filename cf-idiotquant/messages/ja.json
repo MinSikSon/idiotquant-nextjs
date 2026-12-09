@@ -1189,7 +1189,7 @@
     "noticePending": "まだ認証が完了していません。",
     "noticeChecked": "受信アドレスの状態を確認しました。",
     "noticeUnchanged": "すでにこの設定で受信しています。",
-    "chipOn": "✓ 受信中 · 午前9時",
+    "chipOn": "✓ 受信中 · {language} · 午前9時",
     "chipOff": "未登録",
     "verifyNeeded": "メール認証が必要",
     "loading": "受信設定を読み込んでいます。",

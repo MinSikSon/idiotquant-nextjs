@@ -1189,7 +1189,7 @@
     "noticePending": "Verification isn't complete yet.",
     "noticeChecked": "Checked your address status.",
     "noticeUnchanged": "You're already receiving email with these settings.",
-    "chipOn": "✓ Subscribed · 9 AM",
+    "chipOn": "✓ Subscribed · {language} · 9 AM",
     "chipOff": "Not subscribed",
     "verifyNeeded": "Verify email",
     "loading": "Loading your email settings.",

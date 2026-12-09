@@ -44,3 +44,9 @@
 :global(.dark) .conditions li { background: rgb(255 255 255 / 4%); }
 :global(.dark) .picks li > b { border: 1px solid #4a5070; color: var(--mail-muted); }
 :global(.dark) .picks li > b[data-first="true"] { border: 0; background: var(--mail-star); color: #151515; box-shadow: var(--mail-glow); }
+
+.share { padding: .875rem; border: 1.5px dashed var(--mail-ink); border-radius: 16px; }
+.share h2 { font-size: .9375rem; font-weight: 800; }
+.shareUrl { min-height: 2.5rem; margin-top: .5rem; padding: .5rem .75rem; border: 1px solid var(--mail-line); border-radius: 10px; font-family: ui-monospace, monospace; font-size: .8125rem; word-break: break-all; user-select: all; }
+.shareDone { margin-top: .5rem; color: var(--mail-accent-ink); font-size: .8125rem; font-weight: 700; }
+:global(.dark) .share { border-color: var(--mail-accent); background: rgb(255 210 122 / 6%); }

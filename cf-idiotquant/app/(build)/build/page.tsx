@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildConditions, buildDigits, buildName, buildTreeView, readBuildCode, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
+import { buildCode, buildConditions, buildDigits, buildName, buildTreeView, readBuildCode, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
 import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { BuildTree } from "@/app/(profile)/mailing/onboarding/BuildTree";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
 import styles from "./build.module.css";
+import { ShareLink } from "./ShareLink";
 
 export const runtime = "edge";
 
-type Props = { searchParams: Promise<{ b?: string | string[] }> };
+type Props = { searchParams: Promise<{ b?: string | string[]; share?: string | string[] }> };
 const marketNames = { KR: "국내", US: "미국" } as const;
 
 const readShared = async ({ searchParams }: Props) => {
@@ -30,12 +31,14 @@ export default async function SharedBuildPage(props: Props) {
     const shared = await readShared(props);
     if (!shared) notFound();
     const { country, build } = shared;
+    const { share } = await props.searchParams;
     // 메일 발송과 같은 계정으로 읽는다. 받는 사람이 보는 종목은 구독자가 메일로 받는 종목과 같다.
     const picks = await loadMailingScan(country, "member-mailing").then(rows => mailingPicks(rows, country, build)).catch(() => null);
     const signup = `/mailing?${new URLSearchParams({ preference: `${country}:${buildDigits(build)}` })}`;
     const rest = picks ? picks.count - picks.stocks.length : 0;
     return (
         <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-6">
+            {share === "1" && <ShareLink path={`/build?b=${buildCode(country, build)}`} />}
             <div>
                 <p className={styles.kicker}>친구가 공유한 투자 빌드</p>
                 <h1 className={styles.name}><mark>{buildName(build, country)}</mark></h1>
