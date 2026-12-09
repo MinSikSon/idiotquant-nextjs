@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyFilters, GROUP_DEFAULTS, type ScreenerFilters } from '../app/(screener)/screener/filters.ts';
-import { EMPTY_BUILD, SKILLS, buildDigits, buildFilters, canRaise, raise, readBuildDigits, type SkillId } from '../app/(screener)/screener/build.ts';
+import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, buildDigits, buildFilters, canRaise, raise, readBuildDigits, spentPoints, type Build, type SkillId } from '../app/(screener)/screener/build.ts';
 import { buildWords, type BuildTranslate } from '../app/(screener)/screener/buildWords.ts';
 import en from '../messages/en.json' with { type: 'json' };
 
-const climb = (steps: SkillId[]) => steps.reduce(raise, EMPTY_BUILD);
+const climb = (steps: SkillId[]) => steps.reduce((build, id) => raise(build, id), EMPTY_BUILD);
 const us = (over = {}) => ({ country: 'US', scan_date: '20261208', market_cap: 1_000_000_000, eps: 1, per: 10, pbr: 1, ...over });
 const base = (country: 'KR' | 'US') => ({ ...Object.assign({}, ...Object.values(GROUP_DEFAULTS)), country, strategies: new Set(), q: '' }) as ScreenerFilters;
 
@@ -48,4 +48,15 @@ test('중국 기업 스킬은 레벨마다 다른 문구를 읽는다', () => {
     const china = SKILLS.find(skill => skill.id === 'china')!;
     assert.equal(words.levelLabel(china, 0), 'Exclude Chinese companies under $300M');
     assert.equal(words.levelLabel(china, 1), 'Exclude all Chinese companies');
+});
+
+test('업적으로 늘어난 포인트만큼 더 찍고, 저장된 빌드는 최대 16포인트까지 읽는다', () => {
+    const ten = climb(['pbr', 'pbr', 'pbr', 'profit', 'roe', 'roe', 'roe', 'clean', 'mktcap', 'mktcap']);
+    assert.equal(spentPoints(ten), BUILD_POINTS);
+    assert.equal(canRaise(ten, 'preferred'), false, '기본은 10포인트');
+    assert.equal(canRaise(ten, 'preferred', 11), true);
+    const sixteen = ['preferred', 'adr', 'china', 'china', 'holding', 'mktcap'].reduce<Build>((build, id) => raise(build, id as SkillId, BUILD_MAX_POINTS), ten);
+    assert.equal(spentPoints(sixteen), BUILD_MAX_POINTS);
+    assert.deepEqual(readBuildDigits(buildDigits(sixteen)), sixteen);
+    assert.equal(readBuildDigits(buildDigits({ ...sixteen, liquid: 1 })), null, '17포인트는 받지 않는다');
 });

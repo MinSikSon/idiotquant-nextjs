@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildCode, buildConditions, buildDigits, buildName, buildTreeView, readBuildCode, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
+import { buildCode, buildConditions, buildDigits, buildName, buildTreeView, readBuildCode, spentPoints } from "@/app/(screener)/screener/build";
 import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { BuildTree } from "@/app/(profile)/mailing/onboarding/BuildTree";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
@@ -42,7 +42,7 @@ export default async function SharedBuildPage(props: Props) {
             <div>
                 <p className={styles.kicker}>친구가 공유한 투자 빌드</p>
                 <h1 className={styles.name}><mark>{buildName(build, country)}</mark></h1>
-                <p className={styles.kicker}>찍은 포인트 {spentPoints(build)} / {BUILD_POINTS} · {marketNames[country]}{picks && ` · 오늘 후보 ${picks.count.toLocaleString("ko-KR")}종목`}</p>
+                <p className={styles.kicker}>찍은 포인트 {spentPoints(build)} · {marketNames[country]}{picks && ` · 오늘 후보 ${picks.count.toLocaleString("ko-KR")}종목`}</p>
             </div>
             <section aria-label="투자 빌드" className={`${mail.chartMail} ${styles.card}`}>
                 <BuildTree trees={buildTreeView(build)} />

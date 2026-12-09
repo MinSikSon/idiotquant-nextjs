@@ -15,6 +15,7 @@ import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, tog
 import { useMemo, useState, useCallback, useRef, Suspense, memo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { apiRequest } from "@/lib/features/apiRequest";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
@@ -574,7 +575,7 @@ function ScreenerContent() {
     // 52주 위치 상한 (%, URL param: w52)
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup' | 'build'>(fromSharedScreen ? 'manual' : sharedWorldcup ? 'worldcup' : sharedBuild ? 'build' : 'manual');
+    const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup' | 'build'>(fromSharedScreen ? 'manual' : sharedWorldcup || rawSearchParams.get('method') === 'worldcup' ? 'worldcup' : sharedBuild ? 'build' : 'manual');
     const previousFilterMethod = useRef(filterMethod);
     const focusFilterControl = useCallback((button: HTMLButtonElement | null) => {
         if (!button || previousFilterMethod.current === filterMethod) return;
@@ -1387,6 +1388,8 @@ function ScreenerContent() {
                         previewCount={proposal => applyFilters(baseList, { ...filters, ...proposal }).length}
                         onSharePathChange={setWorldcupSharePath}
                         onApply={(proposal, answers) => {
+                            // 끝까지 고른 회원에게 투자 빌드 포인트 업적을 준다. 이미 받았으면 워커가 그대로 둔다.
+                            if (isLoggedIn) void apiRequest('/billing/mailing', { method: 'POST', body: { action: 'achieve', achievement: 'worldcup' } });
                             setWorldcupAnswers(answers);
                             setExcludeDeficit(proposal.excludeDeficit); setMaxPer(proposal.maxPer);
                             setMaxPbr(proposal.maxPbr);

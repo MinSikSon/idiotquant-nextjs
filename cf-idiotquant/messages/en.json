@@ -1244,7 +1244,9 @@
     "previewTop": " Top {top} by build score out of {count} candidates.",
     "pickMarket": "Pick at least one market.",
     "reload": "Reload",
-    "example": "View sample email"
+    "example": "View sample email",
+    "flashAchievement": "Achievement +{count} pt",
+    "pointsHint": "Sign up and earn achievements to get up to 16 points."
   },
   "investmentBuild": {
     "title": "My build",
@@ -1298,7 +1300,10 @@
         "label": "Safety",
         "desc": "Avoid accidents"
       },
-      "special": {"label": "Special", "desc": "Skip odd listings"}
+      "special": {
+        "label": "Special",
+        "desc": "Skip odd listings"
+      }
     },
     "skills": {
       "pbr": {
@@ -1376,14 +1381,68 @@
         "desc": "Removes stocks that look like one-off earnings or data errors: PER under 2x, PBR under 0.1x, or ROE over 50%.",
         "level": "Exclude abnormal PER·PBR"
       },
-      "preferred": {"icon": "Pref", "name": "No preferred", "desc": "Removes preferred shares and keeps common stock only.", "level": "Exclude preferred shares", "tag": "Common"},
-      "holding": {"icon": "Hold", "name": "No holding companies", "desc": "Removes holding companies whose name includes \"Holdings\".", "level": "Exclude holding companies"},
-      "adr": {"icon": "ADR", "name": "No ADRs", "desc": "Removes US-listed depositary receipts of foreign companies. Korean stocks are not affected.", "level": "Exclude ADRs"},
-      "china": {"icon": "CN", "name": "No Chinese companies", "desc": "Removes US-listed companies headquartered in China. Level 1 removes those under $300M market cap; level 2 removes all of them. Korean stocks are not affected.", "level1": "Exclude Chinese companies under $300M", "level2": "Exclude all Chinese companies"}
+      "preferred": {
+        "icon": "Pref",
+        "name": "No preferred",
+        "desc": "Removes preferred shares and keeps common stock only.",
+        "level": "Exclude preferred shares",
+        "tag": "Common"
+      },
+      "holding": {
+        "icon": "Hold",
+        "name": "No holding companies",
+        "desc": "Removes holding companies whose name includes \"Holdings\".",
+        "level": "Exclude holding companies"
+      },
+      "adr": {
+        "icon": "ADR",
+        "name": "No ADRs",
+        "desc": "Removes US-listed depositary receipts of foreign companies. Korean stocks are not affected.",
+        "level": "Exclude ADRs"
+      },
+      "china": {
+        "icon": "CN",
+        "name": "No Chinese companies",
+        "desc": "Removes US-listed companies headquartered in China. Level 1 removes those under $300M market cap; level 2 removes all of them. Korean stocks are not affected.",
+        "level1": "Exclude Chinese companies under $300M",
+        "level2": "Exclude all Chinese companies"
+      }
     },
     "rankPlace": "#{place}",
     "rankTop": "Top {percent}%",
-    "fromLow": "{percent}% off low"
+    "fromLow": "{percent}% off low",
+    "pointsOpen": "See achievements",
+    "pointsTitle": "Skill points",
+    "pointsRule": "Base 10 · up to 4 from achievements · 1 every 4 weeks subscribed (up to 2). Points you earn never go away.",
+    "achievements": {
+      "plusOne": "1 point",
+      "weeksOn": "Arrives {date}",
+      "mail": {
+        "title": "Subscribe",
+        "how": "Subscribe to the stock email here"
+      },
+      "watchlist": {
+        "title": "5 watchlist stocks",
+        "how": "Add 5 stocks to your watchlist"
+      },
+      "worldcup": {
+        "title": "Finish the world cup",
+        "how": "Complete the investing-criteria world cup",
+        "go": "Start"
+      },
+      "share": {
+        "title": "Share a build",
+        "how": "Send a link with the Share button here"
+      },
+      "weeks4": {
+        "title": "4 weeks subscribed",
+        "how": "After 4 weeks of emails"
+      },
+      "weeks8": {
+        "title": "8 weeks subscribed",
+        "how": "After 8 weeks of emails"
+      }
+    }
   },
   "planPicker": {
     "startFreeMail": "Get the free email",

@@ -22,6 +22,28 @@
 .coins i { flex-shrink: 0; }
 .coins i { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--build-edge); background: var(--build-paper); }
 .coins i[data-on="true"] { background: var(--build-on); }
+/* 업적으로 받은 칸 */
+.coins i[data-earned] { outline: 1.5px solid var(--build-on); outline-offset: 1px; }
+.points small { color: var(--build-muted); font-size: .8125rem; font-weight: 600; }
+button.points { min-height: 44px; border: 0; background: none; box-shadow: none; color: inherit; font-family: inherit; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
+.pointsMore { margin-left: -4px; font-size: 1.125rem; font-weight: 700; color: var(--build-muted); }
+@media (max-width: 767px) {
+  .coins:has(i:nth-child(11)) { gap: 1px; }
+  .coins:has(i:nth-child(11)) i { width: 8px; height: 8px; }
+  .coins:has(i:nth-child(14)) i { width: 6px; height: 6px; }
+  /* 회원은 '남은 n / 가진' 숫자로 읽히므로 좁은 화면에서는 '남은' 글자를 접는다. */
+  button.points { gap: 6px; padding: 2px 0; }
+  button.points .pointsLabel { display: none; }
+}
+.achievements li { justify-content: flex-start; min-height: 52px; }
+.achievements li > i { display: inline-grid; flex-shrink: 0; width: 22px; height: 22px; place-items: center; border: 1.5px dashed var(--build-muted); border-radius: 50%; font-size: .75rem; font-style: normal; font-weight: 800; }
+.achievements li[data-on="true"] > i { border: 1.5px solid var(--build-on); background: var(--build-on); color: var(--service-action-ink); }
+.achievements li > span { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.35; }
+.achievements li > span b { font-weight: 700; }
+.achievements li > span small { color: var(--build-muted); font-size: .75rem; }
+.achievements li > span a { text-decoration: underline; text-underline-offset: 2px; }
+.achievements li > em { color: var(--build-ink); font-style: normal; font-weight: 800; }
+.achievements li[data-on="true"] > em { color: var(--build-on-ink); }
 .tabs { display: flex; margin: 8px -16px 0; padding: 0 16px; border-bottom: 1px solid var(--build-line); }
 .tab { flex: 1; min-height: 44px; font-size: .9375rem; font-weight: 700; color: var(--build-muted); border-bottom: 2.5px solid transparent; box-shadow: none; }
 .tab[aria-selected="true"] { color: var(--build-ink); border-color: var(--build-ink); }

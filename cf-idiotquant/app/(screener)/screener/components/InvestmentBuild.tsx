@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useRef, useState, type UIEvent } from 'react';
+import { useCallback, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import { Lock, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-    BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
+    BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type SkillId, type TreeId,
 } from '../build';
 import { useBuildText } from '../buildText';
@@ -17,9 +17,10 @@ const NODE_HEIGHT = 118;
 
 const BUILD_GUIDE = [0, 1, 2] as const;
 
-/** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다. */
+/** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
+ *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts }: {
+    applyLabel, countLabel, marketCounts, points = BUILD_POINTS, pointsDetail, onShare }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -31,6 +32,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     countLabel?: string;
     /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
     marketCounts?: { label: string; date?: string; count: number | null }[];
+    points?: number;
+    pointsDetail?: ReactNode;
+    /** 링크를 보내거나 복사했을 때. */
+    onShare?: () => void;
 }) {
     const t = useTranslations('investmentBuild');
     const locale = useLocale();
@@ -43,6 +48,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
+    const [pointsOpen, setPointsOpen] = useState(false);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -72,6 +78,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     }, [tree]);
 
     const spent = spentPoints(build);
+    // 포인트보다 많이 찍힌 빌드(포인트가 많은 회원이 보낸 공유 링크)도 칸이 모자라지 않게 그린다.
+    const budget = Math.max(points, spent);
+    const left = budget - spent;
     const count = countFor(build);
     const funnel = funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
     const total = funnel[0].count;
@@ -85,9 +94,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     }, []);
     const share = async () => {
         const url = `${location.origin}${sharePath}`;
-        if (navigator.share) { await navigator.share({ title: text.buildName(build), url }).catch(() => undefined); return; }
+        if (navigator.share) { await navigator.share({ title: text.buildName(build), url }).then(onShare, () => undefined); return; }
         await navigator.clipboard.writeText(url);
         setCopied(true);
+        onShare?.();
     };
     const followScroll = (event: UIEvent<HTMLDivElement>) => {
         const node = event.currentTarget;
@@ -100,16 +110,23 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) { treeFromScroll.current = true; setTree(next); }
     };
 
+    const pointsLabel = t('pointsLeft', { left, total: budget });
+    const pointsClass = `${styles.points} ${spot(0) ?? ''}`;
+    const pointsInner = <>
+        <span className={styles.pointsLabel}>{t('left')}</span>
+        <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
+            <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
+        <b className="tabular-nums">{left}{pointsDetail && <small> / {budget}</small>}</b>
+    </>;
+
     return <section ref={bindSection} aria-label={t('title')} className={styles.build}>
         <span ref={showGuideOnce} hidden />
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
-            <p ref={guideStep === 0 ? scrollToSpot : undefined} className={`${styles.points} ${spot(0) ?? ''}`} aria-label={t('pointsLeft', { left: BUILD_POINTS - spent, total: BUILD_POINTS })}>
-                <span className={styles.pointsLabel}>{t('left')}</span>
-                <span aria-hidden="true" className={styles.coins}>{Array.from({ length: BUILD_POINTS }, (_, index) =>
-                    <i key={index} data-on={index < BUILD_POINTS - spent} />)}</span>
-                <b className="tabular-nums">{BUILD_POINTS - spent}</b>
-            </p>
+            {pointsDetail
+                ? <button type="button" ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass}
+                    aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
+                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={pointsLabel}>{pointsInner}</p>}
         </header>
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
@@ -200,10 +217,26 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 <div className={styles.sheetActions}>
                     <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={build[skill.id] === 0}
                         onClick={() => setBuild(lower(build, skill.id))}>{t('remove')}</button>
-                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canRaise(build, skill.id)}
-                        onClick={() => setBuild(raise(build, skill.id))}>
-                        {build[skill.id] === maxLevel(skill) ? t('maxLevel') : spent >= BUILD_POINTS && isUnlocked(build, skill) ? t('noPoints') : t('raise')}
+                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canRaise(build, skill.id, points)}
+                        onClick={() => setBuild(raise(build, skill.id, points))}>
+                        {build[skill.id] === maxLevel(skill) ? t('maxLevel') : spent >= points && isUnlocked(build, skill) ? t('noPoints') : t('raise')}
                     </button>
+                </div>
+            </div>
+        </>}
+
+        {pointsOpen && pointsDetail && <>
+            <div className={styles.dim} onClick={() => setPointsOpen(false)} aria-hidden="true" />
+            <div role="dialog" aria-modal="true" aria-labelledby="build-points-title" className={styles.sheet}>
+                <div className={styles.sheetHead}>
+                    <h3 id="build-points-title">{t('pointsTitle')}</h3>
+                    <span className="tabular-nums">{points} / {BUILD_MAX_POINTS}</span>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setPointsOpen(false)}><X size={18} aria-hidden="true" /></button>
+                </div>
+                <p className={styles.desc}>{t('pointsRule')}</p>
+                {pointsDetail}
+                <div className={styles.sheetActions}>
+                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" onClick={() => setPointsOpen(false)}>{t('close')}</button>
                 </div>
             </div>
         </>}

@@ -10,6 +10,7 @@ import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMai
 import { buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
+import { BuildAchievements, type Achievement } from "@/app/(screener)/screener/components/BuildAchievements";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
@@ -21,7 +22,9 @@ import styles from "./settings.module.css";
 
 type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number>; scanDate?: string | null };
 
-type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null };
+type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null;
+    /** 투자 빌드 포인트. 기본 10에 업적(achievements)마다 1씩 더한다. */
+    points?: number; achievements?: Achievement[] };
 
 /** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
@@ -90,6 +93,12 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         setFlash(message);
         flashTimer.current = setTimeout(() => setFlash(""), 4000);
     }, []);
+    // 업적으로 포인트가 늘었으면 안내 칩 끝에 붙인다.
+    const withGain = useCallback((message: string, before: Settings | null | undefined, after: Settings) => {
+        const gained = (after.points ?? 0) - (before?.points ?? after.points ?? 0);
+        const note = gained > 0 ? t("flashAchievement", { count: gained }) : "";
+        return message && note ? `${message} · ${note}` : message || note;
+    }, [t]);
     // 주소의 next 는 신청을 마치면 지운다. 결제로 이어 가는 버튼은 그 뒤에도 남긴다.
     const [payNext] = useState(next);
     const loadSettings = useCallback(async () => {
@@ -102,9 +111,9 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         const result = await apiRequest("/billing/mailing", { method: "POST", body: { action: "subscribe", email: target, preference: initialPreference, locale } });
         if (!result.success) return { ...loaded, autoError: result.error };
         window.history.replaceState(null, "", "/mailing");
-        showFlash(result.data.pendingRecipient ? t("flashVerify") : t("flashSubscribed"));
+        showFlash(withGain(result.data.pendingRecipient ? t("flashVerify") : t("flashSubscribed"), current, result.data));
         return { ...result, autoSubscribed: true };
-    }, [autoSubscribe, initialPreference, locale, showFlash, t]);
+    }, [autoSubscribe, initialPreference, locale, showFlash, t, withGain]);
     const { result: loadedSettings, retry } = useClientQuery(signedIn ? loadSettings : null, initialPreference ?? "");
     const [appliedSettings, setAppliedSettings] = useState(loadedSettings);
     const loading = signedIn && !loadedSettings;
@@ -224,6 +233,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
             return;
         }
         const next: Settings = result.data;
+        const before = settings;
         setSettings(next);
         // 해제는 받는 주소만 지운다. 칸까지 비우면 가입 이메일이 없는 계정은 다시 신청할 주소가 사라진다.
         if (body.action !== "unsubscribe") setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
@@ -232,7 +242,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
             return;
         }
         if (body.action === "subscribe") {
-            showFlash(next.pendingRecipient ? t("flashVerify") : subscribedNow ? t("flashSaved") : t("flashSubscribed"));
+            showFlash(withGain(next.pendingRecipient ? t("flashVerify") : subscribedNow ? t("flashSaved") : t("flashSubscribed"), before, next));
             setNotice(next.pendingRecipient ? t("noticeVerify") : subscribedNow ? t("noticeSaved") : t("noticeSubscribed"));
         }
         if (body.action === "unsubscribe") {
@@ -247,6 +257,16 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         }
         if (confirmToken || (initialPreference && body.action === "subscribe")) router.replace("/mailing");
     }
+
+    // 빌드 공유 업적. 이미 받았으면 다시 알리지 않는다.
+    const claimShare = settings && !settings.achievements?.some(item => item.id === "share") ? async () => {
+        const result = await apiRequest("/billing/mailing", { method: "POST", body: { action: "achieve", achievement: "share", locale } });
+        if (!mounted.current || !result.success) return;
+        const before = settings;
+        setSettings(result.data);
+        const message = withGain("", before, result.data);
+        if (message) showFlash(message);
+    } : undefined;
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -421,7 +441,10 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
-                            countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts} />
+                            countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
+                            points={settings?.points} onShare={claimShare}
+                            pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribed={subscribedNow} />} />
+                        {!signedIn && <p className={styles.hint}>{t("pointsHint")}</p>}
                         {preview && preview.stocks.length > 0 && (
                             <p className={styles.preview}>
                                 {t.rich("preview", { names: preview.stocks.map(stock => stock.name).join(" · "), strong: chunks => <strong>{chunks}</strong> })}

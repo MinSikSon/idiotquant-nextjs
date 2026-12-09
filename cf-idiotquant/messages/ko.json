@@ -1244,7 +1244,9 @@
     "previewTop": " 후보 {count}개 중 빌드 점수 상위 {top}개입니다.",
     "pickMarket": "시장을 하나 이상 골라 주세요.",
     "reload": "다시 불러오기",
-    "example": "예시 메일 보기"
+    "example": "예시 메일 보기",
+    "flashAchievement": "업적 +{count} 포인트",
+    "pointsHint": "가입하고 업적을 채우면 포인트가 최대 16개까지 늘어요."
   },
   "investmentBuild": {
     "title": "내 투자 빌드",
@@ -1298,7 +1300,10 @@
         "label": "안전",
         "desc": "사고 피하기"
       },
-      "special": {"label": "특수", "desc": "특이한 종목 거르기"}
+      "special": {
+        "label": "특수",
+        "desc": "특이한 종목 거르기"
+      }
     },
     "skills": {
       "pbr": {
@@ -1376,14 +1381,68 @@
         "desc": "일회성 이익이나 자료 오류로 보이는 종목을 뺍니다. PER 2배 미만, PBR 0.1배 미만, ROE 50% 초과가 대상입니다.",
         "level": "비정상 PER·PBR 제외"
       },
-      "preferred": {"icon": "우선", "name": "우선주 제외", "desc": "우선주를 빼고 보통주만 남깁니다.", "level": "우선주 제외", "tag": "보통주"},
-      "holding": {"icon": "지주", "name": "지주사 제외", "desc": "이름에 홀딩스가 들어간 지주회사를 뺍니다.", "level": "지주사 제외"},
-      "adr": {"icon": "ADR", "name": "ADR 제외", "desc": "외국 회사 주식을 예탁증서로 거래하는 미국 상장 종목을 뺍니다. 국내 종목에는 적용하지 않습니다.", "level": "ADR 제외"},
-      "china": {"icon": "中", "name": "중국 기업 제외", "desc": "본사가 중국인 미국 상장 종목을 뺍니다. 1레벨은 시가총액 3억 달러 미만만, 2레벨은 크기와 관계없이 모두 뺍니다. 국내 종목에는 적용하지 않습니다.", "level1": "시총 3억 달러 미만 중국 기업 제외", "level2": "중국 기업 전부 제외"}
+      "preferred": {
+        "icon": "우선",
+        "name": "우선주 제외",
+        "desc": "우선주를 빼고 보통주만 남깁니다.",
+        "level": "우선주 제외",
+        "tag": "보통주"
+      },
+      "holding": {
+        "icon": "지주",
+        "name": "지주사 제외",
+        "desc": "이름에 홀딩스가 들어간 지주회사를 뺍니다.",
+        "level": "지주사 제외"
+      },
+      "adr": {
+        "icon": "ADR",
+        "name": "ADR 제외",
+        "desc": "외국 회사 주식을 예탁증서로 거래하는 미국 상장 종목을 뺍니다. 국내 종목에는 적용하지 않습니다.",
+        "level": "ADR 제외"
+      },
+      "china": {
+        "icon": "中",
+        "name": "중국 기업 제외",
+        "desc": "본사가 중국인 미국 상장 종목을 뺍니다. 1레벨은 시가총액 3억 달러 미만만, 2레벨은 크기와 관계없이 모두 뺍니다. 국내 종목에는 적용하지 않습니다.",
+        "level1": "시총 3억 달러 미만 중국 기업 제외",
+        "level2": "중국 기업 전부 제외"
+      }
     },
     "rankPlace": "{place}위",
     "rankTop": "상위 {percent}%",
-    "fromLow": "바닥에서 {percent}%"
+    "fromLow": "바닥에서 {percent}%",
+    "pointsOpen": "받은 업적 보기",
+    "pointsTitle": "스킬 포인트",
+    "pointsRule": "기본 10 · 업적 최대 4 · 구독 4주마다 1 (최대 2). 받은 포인트는 사라지지 않아요.",
+    "achievements": {
+      "plusOne": "포인트 1개",
+      "weeksOn": "{date}에 받아요",
+      "mail": {
+        "title": "메일 신청",
+        "how": "이 화면에서 종목 메일 신청"
+      },
+      "watchlist": {
+        "title": "관심종목 5개",
+        "how": "관심종목 5개 담기"
+      },
+      "worldcup": {
+        "title": "월드컵 끝까지",
+        "how": "투자 기준 월드컵 완료",
+        "go": "하러 가기"
+      },
+      "share": {
+        "title": "빌드 공유",
+        "how": "이 화면의 공유 버튼으로 링크 보내기"
+      },
+      "weeks4": {
+        "title": "구독 4주",
+        "how": "메일을 4주 받으면"
+      },
+      "weeks8": {
+        "title": "구독 8주",
+        "how": "메일을 8주 받으면"
+      }
+    }
   },
   "planPicker": {
     "startFreeMail": "무료로 메일 받기",

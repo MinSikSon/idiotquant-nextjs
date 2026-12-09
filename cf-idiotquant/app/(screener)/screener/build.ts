@@ -92,7 +92,9 @@ export const SKILLS: readonly Skill[] = [
         ]) },
 ];
 
+/** 누구나 가진 기본 포인트. 로그인한 회원은 업적마다 1씩 더 받아 최대 BUILD_MAX_POINTS 까지 쓴다(워커가 저장할 때 다시 확인한다). */
 export const BUILD_POINTS = 10;
+export const BUILD_MAX_POINTS = 16;
 export type Build = Record<SkillId, number>;
 export const EMPTY_BUILD: Build = Object.fromEntries(SKILLS.map(skill => [skill.id, 0])) as Build;
 
@@ -102,13 +104,13 @@ export const spentPoints = (build: Build) => SKILLS.reduce((sum, skill) => sum +
 export const isUnlocked = (build: Build, skill: Skill) => !skill.requires || build[skill.requires.id] >= skill.requires.level;
 export const treePoints = (build: Build, tree: TreeId) => SKILLS.filter(skill => skill.tree === tree).reduce((sum, skill) => sum + build[skill.id], 0);
 
-export function canRaise(build: Build, id: SkillId) {
+export function canRaise(build: Build, id: SkillId, points = BUILD_POINTS) {
     const skill = skillOf(id);
-    return isUnlocked(build, skill) && build[id] < maxLevel(skill) && spentPoints(build) < BUILD_POINTS;
+    return isUnlocked(build, skill) && build[id] < maxLevel(skill) && spentPoints(build) < points;
 }
 
-export function raise(build: Build, id: SkillId): Build {
-    return canRaise(build, id) ? { ...build, [id]: build[id] + 1 } : build;
+export function raise(build: Build, id: SkillId, points = BUILD_POINTS): Build {
+    return canRaise(build, id, points) ? { ...build, [id]: build[id] + 1 } : build;
 }
 
 /** 한 레벨 내린다. 그 때문에 잠기는 아래 스킬은 0으로 돌려 포인트를 돌려준다. */
@@ -154,7 +156,7 @@ export function readBuildDigits(digits: string) {
     const full = digits.padEnd(SKILLS.length, '0');
     const build = Object.fromEntries(SKILLS.map((skill, index) => [skill.id, Number(full[index])])) as Build;
     const valid = SKILLS.every(skill => build[skill.id] <= maxLevel(skill) && (build[skill.id] === 0 || isUnlocked(build, skill)))
-        && spentPoints(build) <= BUILD_POINTS;
+        && spentPoints(build) <= BUILD_MAX_POINTS;
     return valid ? build : null;
 }
 

@@ -5,7 +5,7 @@ import {
     BUILD_POINTS, EMPTY_BUILD, SKILLS, buildCode, buildDigits, buildFilters, buildName, buildConditions, buildTreeView, buildVariants, canRaise, lower, raise, readBuildCode, scoreByBuild, spentPoints, type Build, type SkillId,
 } from '../app/(screener)/screener/build.ts';
 
-const climb = (steps: SkillId[], from: Build = EMPTY_BUILD) => steps.reduce(raise, from);
+const climb = (steps: SkillId[], from: Build = EMPTY_BUILD) => steps.reduce((build, id) => raise(build, id), from);
 
 test('선행 스킬을 찍기 전에는 아래 스킬을 찍을 수 없다', () => {
     assert.equal(canRaise(EMPTY_BUILD, 'per'), false);
