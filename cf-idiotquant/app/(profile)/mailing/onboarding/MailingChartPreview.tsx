@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { buildName, buildTreeView, EMPTY_BUILD, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
+import { buildTreeView, EMPTY_BUILD, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
+import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { latestCompletedQuarter, seoulDate } from "@/lib/utils/newsletterValuation";
 import { sampleSnapshots, sampleStocks } from "./historySample";
 import { BuildTree, Pips } from "./BuildTree";
@@ -11,7 +12,7 @@ import styles from "./mailing.module.css";
 // 실제 메일과 같은 모양을 보여 주려고 고정한 예시 빌드와 종목별 순위·점수.
 const build = { ...EMPTY_BUILD, pbr: 2, per: 2, ncav: 2, profit: 1 };
 const trees = buildTreeView(build);
-const nodes = new Map(trees.flatMap(tree => tree.tiers.flat()).map(node => [node.icon, node]));
+const nodes = new Map(trees.flatMap(tree => tree.tiers.flat()).map(node => [node.id, node]));
 const picks = [
     { stock: sampleStocks[0], score: 96, tops: [4, 12, 21] },
     { stock: sampleStocks[1], score: 91, tops: [9, 15, 33] },
@@ -56,6 +57,7 @@ function BandChart({ quarters, label }: { quarters: Quarter[]; label: string }) 
 
 export default function MailingChartPreview() {
     const t = useTranslations("mailingPreview");
+    const buildText = useBuildText("KR");
     const first = stocks[0].quarters[0].date;
     const quarter = (date: string) => t("quarter", { year: date.slice(2, 4), quarter: quarterOf(date) });
     const spent = spentPoints(build);
@@ -66,7 +68,7 @@ export default function MailingChartPreview() {
                 <header className={styles.mailHeading}>
                     <div>
                         <p>{t("kicker")} · {t("period", { startYear: first.slice(0, 4), startQuarter: quarterOf(first), endYear: end.slice(0, 4), endQuarter: quarterOf(end) })}</p>
-                        <h2><mark>{buildName(build, "KR")}</mark></h2>
+                        <h2><mark>{buildText.buildName(build)}</mark></h2>
                         <p>{t("intro", { count: stocks.length })}</p>
                     </div>
                     <Image src="/images/onboarding/newsletter-coyote.webp" width={50} height={55} alt="" />
@@ -78,7 +80,8 @@ export default function MailingChartPreview() {
                         <p>{t("points")} <span aria-label={`${spent}/${BUILD_POINTS}`}>{Array.from({ length: BUILD_POINTS }, (_, i) =>
                             <i key={i} aria-hidden="true" data-on={i < spent} />)}</span></p>
                     </div>
-                    <BuildTree trees={trees} />
+                    <BuildTree trees={trees.map(tree => ({ ...tree, ...buildText.tree(tree.id),
+                        tiers: tree.tiers.map(tier => tier.map(node => ({ ...node, icon: buildText.icon(node.id) }))) }))} />
                 </section>
 
                 <h3 className={styles.mailToday}>{t("today", { count: stocks.length })} <small>{t("byScore")}</small></h3>
@@ -89,8 +92,8 @@ export default function MailingChartPreview() {
                     const targets = latest.models.map(model => model.targetPrice!).sort((a, b) => a - b);
                     const gap = (targets[1] / latest.price - 1) * 100;
                     const skills = [
-                        ...["PBR", "PER", "NCAV"].map((icon, i) => ({ icon, text: t("top", { percent: tops[i] }), ranked: true })),
-                        { icon: "흑자", text: t("pass"), ranked: false },
+                        ...(["pbr", "per", "ncav"] as const).map((id, i) => ({ id, text: t("top", { percent: tops[i] }), ranked: true })),
+                        { id: "profit" as const, text: t("pass"), ranked: false },
                     ];
                     return <section key={ticker} className={styles.mailCard} aria-label={t("stock", { name })}>
                         <div className={styles.mailQuote}>
@@ -101,10 +104,10 @@ export default function MailingChartPreview() {
                             </div>
                         </div>
                         <ul className={styles.mailSkills}>
-                            {skills.map(({ icon, text, ranked }) => {
-                                const node = nodes.get(icon)!;
-                                return <li key={icon} data-ranked={ranked}>
-                                    <i>{icon}</i>
+                            {skills.map(({ id, text, ranked }) => {
+                                const node = nodes.get(id)!;
+                                return <li key={id} data-ranked={ranked}>
+                                    <i>{buildText.icon(id)}</i>
                                     <Pips level={node.level} max={node.max} />
                                     <span>{text}</span>
                                 </li>;
