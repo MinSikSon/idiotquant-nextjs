@@ -209,7 +209,7 @@
 .mailBuildHead p i { width: 8px; height: 8px; border: 1.5px solid var(--mail-ink); border-radius: 50%; }
 .mailBuildHead p i[data-on="true"] { background: var(--mail-accent); }
 
-.mailTrees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .625rem; text-align: center; }
+.mailTrees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .625rem; text-align: center; }
 .mailTrees > div { display: flex; flex-direction: column; align-items: center; }
 .mailTrees b { font-size: .8125rem; }
 .mailTrees b small { padding: 0 5px; border-radius: 9px; background: var(--mail-mark); font-size: .6875rem; }

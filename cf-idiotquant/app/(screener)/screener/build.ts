@@ -6,21 +6,25 @@ type Country = 'KR' | 'US';
 /** 투자 빌드가 정하는 필터. 나머지 필터(전략·업종·시장)는 그대로 둔다. */
 export type BuildFilters = Pick<ScreenerFilters,
     'maxPbr' | 'maxPer' | 'minNcav' | 'excludeDeficit' | 'minRoe' | 'excludeCashBurn'
-    | 'excludeManaged' | 'excludeHalted' | 'excludeDelisting' | 'minMarketCap' | 'excludeLowLiquidity' | 'maxW52Pos' | 'excludeOutliers'>;
+    | 'excludeManaged' | 'excludeHalted' | 'excludeDelisting' | 'minMarketCap' | 'excludeLowLiquidity' | 'maxW52Pos' | 'excludeOutliers'
+    | 'excludePreferred' | 'excludeHoldings' | 'excludeAdr' | 'excludeChinaSmall' | 'excludeChina'>;
 
 const BUILD_OFF: Required<BuildFilters> = {
     maxPbr: 0, maxPer: 0, minNcav: 0, excludeDeficit: false, minRoe: 0, excludeCashBurn: false,
     excludeManaged: false, excludeHalted: false, excludeDelisting: false, minMarketCap: 0, excludeLowLiquidity: false, maxW52Pos: 0, excludeOutliers: false,
+    excludePreferred: false, excludeHoldings: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false,
 };
 
-export type TreeId = 'value' | 'quality' | 'safety';
+export type TreeId = 'value' | 'quality' | 'safety' | 'special';
 export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[] = [
     { id: 'value', label: '가치', desc: '싸게 사기' },
     { id: 'quality', label: '수익', desc: '돈 버는 회사' },
     { id: 'safety', label: '안전', desc: '사고 피하기' },
+    { id: 'special', label: '특수', desc: '특이한 종목 거르기' },
 ];
 
-export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52' | 'outlier';
+export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52' | 'outlier'
+    | 'preferred' | 'holding' | 'adr' | 'china';
 type Level = { label: string; patch: Partial<BuildFilters>; tag?: string };
 export interface Skill {
     id: SkillId;
@@ -74,9 +78,23 @@ export const SKILLS: readonly Skill[] = [
         rank: { value: w52Position, better: 'low', reason: value => `바닥에서 ${Math.round(value)}%` } },
     { id: 'outlier', tree: 'safety', tier: 3, slot: 'right', icon: '극단', name: '극단값 제외', desc: '일회성 이익이나 자료 오류로 보이는 종목을 뺍니다. PER 2배 미만, PBR 0.1배 미만, ROE 50% 초과가 대상입니다.', requires: { id: 'liquid', level: 1 },
         levels: fixed([{ label: '비정상 PER·PBR 제외', patch: { excludeOutliers: true } }]) },
+    // 특수 트리는 상세 필터의 제외 조건을 그대로 쓴다. ADR·중국은 미국 종목에만 걸리고 국내 종목은 그대로 남는다.
+    { id: 'preferred', tree: 'special', tier: 1, slot: 'center', icon: '우선', name: '우선주 제외', desc: '우선주를 빼고 보통주만 남깁니다.',
+        levels: fixed([{ label: '우선주 제외', patch: { excludePreferred: true }, tag: '보통주' }]) },
+    { id: 'holding', tree: 'special', tier: 2, slot: 'left', icon: '지주', name: '지주사 제외', desc: '이름에 홀딩스가 들어간 지주회사를 뺍니다.', requires: { id: 'preferred', level: 1 },
+        levels: fixed([{ label: '지주사 제외', patch: { excludeHoldings: true } }]) },
+    { id: 'adr', tree: 'special', tier: 2, slot: 'right', icon: 'ADR', name: 'ADR 제외', desc: '외국 회사 주식을 예탁증서로 거래하는 미국 상장 종목을 뺍니다. 국내 종목에는 적용하지 않습니다.', requires: { id: 'preferred', level: 1 },
+        levels: fixed([{ label: 'ADR 제외', patch: { excludeAdr: true } }]) },
+    { id: 'china', tree: 'special', tier: 3, slot: 'right', icon: '中', name: '중국 기업 제외', desc: '본사가 중국인 미국 상장 종목을 뺍니다. 1레벨은 시가총액 3억 달러 미만만, 2레벨은 크기와 관계없이 모두 뺍니다. 국내 종목에는 적용하지 않습니다.', requires: { id: 'adr', level: 1 },
+        levels: fixed([
+            { label: '시총 3억 달러 미만 중국 기업 제외', patch: { excludeChinaSmall: true } },
+            { label: '중국 기업 전부 제외', patch: { excludeChina: true } },
+        ]) },
 ];
 
+/** 누구나 가진 기본 포인트. 로그인한 회원은 업적마다 1씩 더 받아 최대 BUILD_MAX_POINTS 까지 쓴다(워커가 저장할 때 다시 확인한다). */
 export const BUILD_POINTS = 10;
+export const BUILD_MAX_POINTS = 16;
 export type Build = Record<SkillId, number>;
 export const EMPTY_BUILD: Build = Object.fromEntries(SKILLS.map(skill => [skill.id, 0])) as Build;
 
@@ -86,13 +104,13 @@ export const spentPoints = (build: Build) => SKILLS.reduce((sum, skill) => sum +
 export const isUnlocked = (build: Build, skill: Skill) => !skill.requires || build[skill.requires.id] >= skill.requires.level;
 export const treePoints = (build: Build, tree: TreeId) => SKILLS.filter(skill => skill.tree === tree).reduce((sum, skill) => sum + build[skill.id], 0);
 
-export function canRaise(build: Build, id: SkillId) {
+export function canRaise(build: Build, id: SkillId, points = BUILD_POINTS) {
     const skill = skillOf(id);
-    return isUnlocked(build, skill) && build[id] < maxLevel(skill) && spentPoints(build) < BUILD_POINTS;
+    return isUnlocked(build, skill) && build[id] < maxLevel(skill) && spentPoints(build) < points;
 }
 
-export function raise(build: Build, id: SkillId): Build {
-    return canRaise(build, id) ? { ...build, [id]: build[id] + 1 } : build;
+export function raise(build: Build, id: SkillId, points = BUILD_POINTS): Build {
+    return canRaise(build, id, points) ? { ...build, [id]: build[id] + 1 } : build;
 }
 
 /** 한 레벨 내린다. 그 때문에 잠기는 아래 스킬은 0으로 돌려 포인트를 돌려준다. */
@@ -130,11 +148,15 @@ export function buildName(build: Build, country: Country) {
 /** 스킬 순서대로 레벨 한 자리씩. 메일 조건은 이 숫자만 저장한다. */
 export const buildDigits = (build: Build) => SKILLS.map(skill => build[skill.id]).join('');
 
+/** 특수 트리를 넣기 전의 자릿수. 그때 저장한 메일 조건과 공유 링크는 새 스킬을 0으로 채워 읽는다. */
+const LEGACY_DIGITS = 11;
+
 export function readBuildDigits(digits: string) {
-    if (!new RegExp(`^\\d{${SKILLS.length}}$`).test(digits)) return null;
-    const build = Object.fromEntries(SKILLS.map((skill, index) => [skill.id, Number(digits[index])])) as Build;
+    if (!/^\d+$/.test(digits) || (digits.length !== SKILLS.length && digits.length !== LEGACY_DIGITS)) return null;
+    const full = digits.padEnd(SKILLS.length, '0');
+    const build = Object.fromEntries(SKILLS.map((skill, index) => [skill.id, Number(full[index])])) as Build;
     const valid = SKILLS.every(skill => build[skill.id] <= maxLevel(skill) && (build[skill.id] === 0 || isUnlocked(build, skill)))
-        && spentPoints(build) <= BUILD_POINTS;
+        && spentPoints(build) <= BUILD_MAX_POINTS;
     return valid ? build : null;
 }
 

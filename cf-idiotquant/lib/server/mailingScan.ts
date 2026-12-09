@@ -26,10 +26,18 @@ export async function loadMailingScan(country: Market, userId: string): Promise<
     return result.data;
 }
 
+/** 스캔 자료의 날짜(YYYYMMDD). 행마다 scan_date 가 있고, 가장 늦은 날짜가 이 자료의 기준일이다. */
+export function latestScanDate(rows: ScanRow[]) {
+    return rows.reduce<string | null>((latest, row) => {
+        const date = String(row.scan_date ?? "").replaceAll("-", "");
+        return /^\d{8}$/.test(date) && (!latest || date > latest) ? date : latest;
+    }, null);
+}
+
 export function filterMailingScan(rows: ScanRow[], country: Market, build: Build) {
     return applyFilters(rows, {
         country, strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
-        excludeHoldings: false, excludePreferred: false, excludeAdr: false, minTrAmt: 0,
+        minTrAmt: 0,
         ...buildFilters(build, country),
     });
 }

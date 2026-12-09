@@ -5,9 +5,11 @@ import { LOW_TR_AMT_EOK } from "@/lib/utils/stockRisk";
 export function screenerRisks(item: Record<string, any>, country: "KR" | "US" = item.country === "US" ? "US" : "KR") {
     const headquarters = String(item.headquarters_country ?? "").trim().toUpperCase();
     const cap = scanMarketCap(item, country);
+    const chinese = ["CN", "CHN", "CHINA", "中国", "중국"].includes(headquarters);
+    const china = country !== "US" ? false : !headquarters ? null : chinese;
     const chinaSmall = country !== "US" ? false
         : !headquarters || cap <= 0 ? null
-        : ["CN", "CHN", "CHINA", "中国", "중국"].includes(headquarters) && cap < 300;
+        : chinese && cap < 300;
     const amount = typeof item.acml_tr_pbmn === "string" && !item.acml_tr_pbmn.trim()
         ? null : scanTradingAmount(item, country);
     const lowLiquidity = amount === null || amount < 0 ? null : amount < (country === "US" ? 0.1 : LOW_TR_AMT_EOK);
@@ -26,5 +28,5 @@ export function screenerRisks(item: Record<string, any>, country: "KR" | "US" = 
     const values = [latest, latest - 1, latest - 2].map(year => years.get(year));
     const cashBurn = !scanYear || latest > scanYear || latest < scanYear - 2 || values.some(value => value === undefined)
         ? null : values.every(value => value! < 0);
-    return { chinaSmall, lowLiquidity, cashBurn };
+    return { china, chinaSmall, lowLiquidity, cashBurn };
 }

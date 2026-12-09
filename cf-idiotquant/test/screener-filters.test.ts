@@ -29,7 +29,7 @@ test("member mail picks the top build stocks, ranked by the skills the build spe
         const cheap = { ...EMPTY_BUILD, pbr: 1, profit: 1 };
         assert.deepEqual(tickers(cheap), ["CHEAP0", "CHEAP1", "CHEAP2", "CHEAP3", "CHEAP4"]);
         assert.equal(mailingPicks(rows, country, cheap).count, 7);
-        assert.equal(mailingPicks(rows, country, cheap).screener, `/screener?b=${country === "US" ? "u" : "k"}10010000000`);
+        assert.equal(mailingPicks(rows, country, cheap).screener, `/screener?b=${country === "US" ? "u" : "k"}100100000000000`);
         // PER에 PBR보다 많이 찍으면 PER이 낮은 PASS가 앞으로 온다.
         const earnings = { ...EMPTY_BUILD, pbr: 1, per: 2 };
         assert.equal(tickers(earnings)[0], "PASS");
@@ -336,7 +336,7 @@ test("member mail picks are written in the subscriber's language", () => {
     assert.equal(en.name, "Low-PBR Profitable");
     assert.deepEqual(en.conditions, ["PBR ≤ 1x", "Exclude loss-makers"]);
     assert.deepEqual(en.funnel.map(step => step.label), ["All", "+ Value", "+ Quality"]);
-    assert.deepEqual(en.trees.map(tree => [tree.label, tree.desc]), [["Value", "Buy cheap"], ["Quality", "Companies that earn"], ["Safety", "Avoid accidents"]]);
+    assert.deepEqual(en.trees.map(tree => [tree.label, tree.desc]), [["Value", "Buy cheap"], ["Quality", "Companies that earn"], ["Safety", "Avoid accidents"], ["Special", "Skip odd listings"]]);
     assert.equal(en.trees[1].tiers[0][0].icon, "EPS+");
     const ja = mailingPicks(rows, "KR", build, "ja");
     assert.equal(ja.stocks[0].name, "サムスン電子");

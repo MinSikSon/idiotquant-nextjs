@@ -54,6 +54,8 @@ export default auth((req: any) => {
         path === "/" ||
         path === "/search" ||
         path === "/mailing/onboarding" ||
+        // 홈의 뉴스레터 신청은 로그인 전에 이곳에서 빌드부터 찍게 한다. 로그인은 요금제를 고른 뒤에 한다.
+        path === "/mailing" ||
         // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||
         path === "/analyze" ||

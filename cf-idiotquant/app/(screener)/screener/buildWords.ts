@@ -13,7 +13,9 @@ export function buildWords(t: BuildTranslate, country: Country) {
     const icon = (id: SkillId) => t(`skills.${id}.icon`);
     const levelLabel = (skill: Skill, index: number) => {
         const value = Object.values(skill.levels(country)[index].patch).find(item => typeof item === 'number');
-        const key = COUNTRY_LEVELS.has(skill.id) ? `skills.${skill.id}.level${country}` : `skills.${skill.id}.level`;
+        // 숫자 없이 레벨마다 뜻이 다른 스킬(중국 기업)은 레벨 번호로 문구를 고른다.
+        const key = COUNTRY_LEVELS.has(skill.id) ? `skills.${skill.id}.level${country}`
+            : value === undefined && skill.levels(country).length > 1 ? `skills.${skill.id}.level${index + 1}` : `skills.${skill.id}.level`;
         return t(key, value === undefined ? undefined : { value, billions: value / 10 });
     };
     const requirement = (skill: Skill) => {
