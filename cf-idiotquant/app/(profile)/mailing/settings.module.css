@@ -5,6 +5,14 @@
   --m-on: var(--service-action); --m-on-ink: var(--service-accent-ink); --m-on-face: var(--service-accent); --m-edge: var(--service-ink);
   --m-mark: rgb(var(--service-action-rgb) / 45%);
 }
+/* 데스크톱 칸 배치. 칸 이름과 줄 높이는 화면이 상태에 맞춰 --mailing-areas·--mailing-rows 로 넘긴다. */
+@media (min-width: 1024px) {
+  .desktopGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 420px; grid-template-areas: var(--mailing-areas);
+    grid-template-rows: var(--mailing-rows); gap: 14px 20px; align-items: start; }
+  .desktopGrid .stamp:only-child { height: 100%; }
+  /* 내일 받을 메일. 누를 수 없으므로 두께 없이 테두리만 둔다. */
+  .live { padding: 12px 16px 16px; border: 1.5px solid var(--m-edge); border-radius: 14px; background: var(--m-paper); }
+}
 /* 카드는 테두리만. 아래 두께는 누를 수 있는 것에만 준다. */
 .card { position: relative; padding: 16px; border: 1.5px solid var(--m-edge); border-radius: 14px; color: var(--m-ink);
   background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--m-paper); }

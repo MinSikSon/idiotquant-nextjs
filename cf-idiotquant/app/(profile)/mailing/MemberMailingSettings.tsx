@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
 import { buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
@@ -16,10 +16,11 @@ import { useMobilePageHeader } from "@/components/mobile-page-header";
 import { EARLY_ACCESS } from "@/lib/researchAccess";
 import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
+import MailingLivePreview, { type LivePick } from "./MailingLivePreview";
 import mailStyles from "./onboarding/mailing.module.css";
 import styles from "./settings.module.css";
 
-type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number> };
+type Preview = { count: number; stocks: LivePick[]; counts: Record<string, number> };
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null };
 
@@ -53,16 +54,20 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
     const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
-    const mergeCounts = (country: "KR" | "US", fresh?: Record<string, number>) => {
-        if (fresh) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh).map(([key, value]) => [`${country}:${key}`, value])) }));
+    // 빌드를 바꾸는 동안 데스크톱 미리보기가 비지 않게 시장마다 마지막 결과를 둔다.
+    const [picks, setPicks] = useState<Partial<Record<"KR" | "US", Preview>>>({});
+    const mergeCounts = (country: "KR" | "US", fresh?: Preview | null) => {
+        if (!fresh) return;
+        setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh.counts).map(([key, value]) => [`${country}:${key}`, value])) }));
+        setPicks(current => ({ ...current, [country]: fresh }));
     };
     if (previewResult !== seenPreview) {
         setSeenPreview(previewResult);
-        mergeCounts(previewCountry, previewResult?.data?.counts);
+        mergeCounts(previewCountry, previewResult?.data);
     }
     if (usPreviewResult !== seenUsPreview) {
         setSeenUsPreview(usPreviewResult);
-        mergeCounts("US", usPreviewResult?.data?.counts);
+        mergeCounts("US", usPreviewResult?.data);
     }
     const preview = previewResult?.data ?? null;
     const countFor = (variant: Build) => counts[`${previewCountry}:${buildDigits(variant)}`] ?? null;
@@ -254,8 +259,31 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
         statusBox.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     };
 
+    // 데스크톱은 위에 신청 상태·받는 곳·시장을 한 줄로, 아래에 빌드와 내일 받을 메일을 나란히 둔다.
+    // 모바일 순서를 지키려고 DOM 은 그대로 두고 칸 이름으로만 옮긴다.
+    const welcomeShown = Boolean(settings && !settings.recipient && !settings.pendingRecipient);
+    const statusShown = Boolean(settings && (settings.recipient || settings.pendingRecipient || confirmToken));
+    const rows = [
+        welcomeShown && "welcome welcome welcome",
+        statusShown ? "status recipient market" : "recipient recipient market",
+        "build build mailhead",
+        subscribedNow && "build build test",
+        "build build mail",
+    ].filter(Boolean) as string[];
+    const desktopGrid = {
+        "--mailing-areas": rows.map(row => `"${row}"`).join(" "),
+        "--mailing-rows": rows.map((_, index) => index === rows.length - 1 ? "1fr" : "auto").join(" "),
+    } as CSSProperties;
+    const liveSections = markets.map(market => ({
+        market,
+        count: picks[market]?.count ?? null,
+        stocks: picks[market]?.stocks ?? null,
+    }));
+    const liveBusy = previewResult === undefined || (bothMarkets && usPreviewResult === undefined);
+
     return (
-        <main ref={attachSettings} className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 lg:max-w-5xl px-4 py-6 sm:px-6`}>
+        <main ref={attachSettings} style={settings ? desktopGrid : undefined}
+            className={`${styles.page} mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:px-6 lg:max-w-[1440px] lg:space-y-0 lg:px-6 ${settings ? styles.desktopGrid : ""}`}>
             <h1 className="sr-only">{t("title")}</h1>
             {settings && (flash || statusHidden || needsVerification) && header?.primaryActionTarget && createPortal(
                 needsVerification && !flash
@@ -273,7 +301,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
             {settings && <>
                 {/* 아직 한 번도 신청하지 않은 사람(대개 방금 가입한 사람)에게 무료·유료로 무엇을 쓸 수 있는지 먼저 알린다. */}
                 {!settings.recipient && !settings.pendingRecipient && (
-                    <section aria-labelledby="mailing-welcome" className={styles.welcome}>
+                    <section aria-labelledby="mailing-welcome" className={`${styles.welcome} lg:[grid-area:welcome]`}>
                         <h2 id="mailing-welcome">{t("welcome")}</h2>
                         <p>{initialPreference ? t("welcomeShared", { name: buildText.buildName(build) }) : t("welcomeBody")}</p>
                         <ul>
@@ -288,7 +316,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     </section>
                 )}
                 {planPicker.open && <PlanPicker onClose={planPicker.close} />}
-                <div ref={observeStatus} className="space-y-2">
+                <div ref={observeStatus} className={`space-y-2 ${statusShown ? "lg:self-stretch lg:[grid-area:status]" : "lg:hidden"}`}>
                     {subscribedNow && (
                         <div className={styles.stamp}>
                             <b aria-hidden="true">{t("stampTop")}<br />{t("stampBottom")}</b>
@@ -319,21 +347,21 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                                 className={`service-button-quiet ${styles.unsubscribe}`}>{t("unsubscribe")}</button>}
                         </div>
                     )}
+                    {settings.pendingRecipient && settings.cloudflarePending && (
+                        <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
+                            className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">
+                            {t("checkVerification")}
+                        </button>
+                    )}
+                    {confirmToken && (
+                        <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
+                            className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
+                            {t("confirm")}
+                        </button>
+                    )}
                 </div>
-                {settings.pendingRecipient && settings.cloudflarePending && (
-                    <button type="button" onClick={() => void update({ action: "check-verification" })} disabled={busy}
-                        className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">
-                        {t("checkVerification")}
-                    </button>
-                )}
-                {confirmToken && (
-                    <button type="button" onClick={() => void update({ action: "confirm", token: confirmToken })} disabled={busy}
-                        className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:opacity-50">
-                        {t("confirm")}
-                    </button>
-                )}
                 {subscribedNow && (
-                    <div className="space-y-2">
+                    <div className="space-y-2 lg:[grid-area:test]">
                         <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
                             className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
                             {sendingTest
@@ -359,8 +387,8 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     </div>
                 )}
 
-                <form ref={form} onSubmit={submit} className="space-y-4">
-                    <section aria-labelledby="mailing-recipient" className={styles.card}>
+                <form ref={form} onSubmit={submit} className="space-y-4 lg:contents lg:space-y-0">
+                    <section aria-labelledby="mailing-recipient" className={`${styles.card} lg:self-stretch lg:[grid-area:recipient]`}>
                         <h2 id="mailing-recipient" className={styles.step}><i>1</i>{t("recipient")}</h2>
                         <input aria-label={t("emailLabel")} name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
                             onChange={event => setEmail(event.target.value)} className={styles.input} />
@@ -370,7 +398,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                                 className="service-button mt-3 min-h-11 px-3 text-sm font-semibold disabled:opacity-50">{t("useAccountEmail")}</button>
                         )}
                     </section>
-                    <fieldset disabled={busy} className={styles.card}>
+                    <fieldset disabled={busy} className={`${styles.card} lg:self-stretch lg:[grid-area:market]`}>
                         <legend className="sr-only">{t("marketsLegend")}</legend>
                         <p aria-hidden="true" className={styles.step}><i>2</i>{t("market")}<small>{t("marketHint")}</small></p>
                         <div className={styles.markets}>
@@ -384,7 +412,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             })}
                         </div>
                     </fieldset>
-                    <section aria-labelledby="mailing-build" className="space-y-2">
+                    <section aria-labelledby="mailing-build" className="space-y-2 lg:[grid-area:build]">
                         <h2 id="mailing-build" className={styles.step}><i>3</i>{t("build")}<small>{t("buildHint")}</small></h2>
                         <InvestmentBuild country={previewCountry} initialBuild={build} guideRequest={0} countFor={countFor}
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
@@ -392,7 +420,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
                             countLabel={t("countLabel")} marketCounts={marketCounts} />
                         {preview && preview.stocks.length > 0 && (
-                            <p className={styles.preview}>
+                            <p className={`${styles.preview} lg:hidden`}>
                                 {t.rich("preview", { names: preview.stocks.map(stock => stock.name).join(" · "), strong: chunks => <strong>{chunks}</strong> })}
                                 {preview.count > preview.stocks.length && t("previewTop", { count: preview.count, top: preview.stocks.length })}
                             </p>
@@ -402,6 +430,10 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
                     </section>
                 </form>
+                <h2 id="mailing-live" className={`${styles.step} hidden lg:flex lg:[grid-area:mailhead]`}><i>4</i>{t("liveTitle")}<small>{t("liveHint")}</small></h2>
+                <section aria-labelledby="mailing-live" className={`${styles.live} hidden lg:block lg:[grid-area:mail]`}>
+                    <MailingLivePreview buildName={buildText.buildName(build)} sections={liveSections} busy={liveBusy} />
+                </section>
             </>}
             {error && !settings && (
                 <div>
@@ -410,7 +442,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                         onClick={() => { setError(""); retry(); }}>{t("reload")}</button>
                 </div>
             )}
-            <details onToggle={event => setShowExample(event.currentTarget.open)} className={`${styles.example} group`}>
+            <details onToggle={event => setShowExample(event.currentTarget.open)} className={`${styles.example} group lg:hidden`}>
                 <summary className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                     {t("example")}
                     <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
