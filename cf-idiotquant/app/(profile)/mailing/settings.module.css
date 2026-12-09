@@ -21,6 +21,14 @@
 .market[data-on="true"] { background: var(--m-on-face); color: var(--m-on-ink); }
 .market b { display: grid; flex-shrink: 0; width: 22px; height: 22px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; font-size: .75rem; }
 .market span small { display: block; color: var(--m-muted); font-size: .75rem; font-weight: 600; }
+.welcome { padding: 14px; border: 1.5px solid var(--m-on); border-radius: 14px; color: var(--m-ink); background: var(--m-paper); }
+.welcome h2 { font-size: 1.0625rem; font-weight: 800; }
+.welcome > p { margin-top: 4px; color: var(--m-muted); font-size: .8125rem; word-break: keep-all; }
+.welcome ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.welcome li { padding: 10px; border: 1.5px solid var(--m-line); border-radius: 12px; color: var(--m-muted); font-size: .75rem; line-height: 1.5; }
+.welcome li[data-on="true"] { border-color: var(--m-on); }
+.welcome li b { display: block; margin-bottom: 2px; color: var(--m-ink); font-size: .875rem; }
+.welcome > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .stamp { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px dashed var(--m-edge); border-radius: 12px; }
 .stamp > b { display: grid; flex-shrink: 0; width: 44px; height: 44px; place-items: center; border: 2px solid var(--m-on-ink); border-radius: 50%; color: var(--m-on-ink); font-size: .6875rem; font-weight: 800; rotate: -8deg; }
 .stamp > p { font-size: .875rem; line-height: 1.45; }
