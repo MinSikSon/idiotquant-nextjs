@@ -37,6 +37,7 @@ test('빌드는 상세 필터 프리셋 값으로 바뀌고 실제 필터 엔진
     assert.deepEqual(buildFilters(build, 'KR'), {
         maxPbr: 0.7, maxPer: 0, minNcav: 0, excludeDeficit: true, minRoe: 0, excludeCashBurn: false,
         excludeManaged: true, excludeHalted: true, excludeDelisting: true, minMarketCap: 1000, excludeLowLiquidity: false, maxW52Pos: 0, excludeOutliers: false,
+        excludePreferred: false, excludeHoldings: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false,
     });
     assert.equal(buildFilters(build, 'US').minMarketCap, 100);
     const existing: ScreenerFilters = {
@@ -69,7 +70,7 @@ test('극단값 제외는 일회성 이익·자료 오류로 보이는 PER·PBR�
     const build = climb(['clean', 'liquid', 'outlier']);
     assert.equal(build.outlier, 1);
     const filters: ScreenerFilters = {
-        country: 'KR', strategies: new Set(), q: '', excludeHoldings: false, excludePreferred: false, excludeAdr: false,
+        country: 'KR', strategies: new Set(), q: '',
         sectors: new Set(), markets: new Set(), minTrAmt: 0, ...buildFilters({ ...EMPTY_BUILD, outlier: 1 }, 'KR'),
     };
     const base = { name: '보통', market_cap: 2000, eps: 100, bps: 1000, per: 8, pbr: 0.6 };

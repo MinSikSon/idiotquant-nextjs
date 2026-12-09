@@ -37,7 +37,7 @@ export function latestScanDate(rows: ScanRow[]) {
 export function filterMailingScan(rows: ScanRow[], country: Market, build: Build) {
     return applyFilters(rows, {
         country, strategies: new Set(), q: "", markets: new Set(), sectors: new Set(),
-        excludeHoldings: false, excludePreferred: false, excludeAdr: false, minTrAmt: 0,
+        minTrAmt: 0,
         ...buildFilters(build, country),
     });
 }

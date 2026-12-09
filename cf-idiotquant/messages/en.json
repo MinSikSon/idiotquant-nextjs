@@ -1297,7 +1297,8 @@
       "safety": {
         "label": "Safety",
         "desc": "Avoid accidents"
-      }
+      },
+      "special": {"label": "Special", "desc": "Skip odd listings"}
     },
     "skills": {
       "pbr": {
@@ -1374,7 +1375,11 @@
         "name": "No outliers",
         "desc": "Removes stocks that look like one-off earnings or data errors: PER under 2x, PBR under 0.1x, or ROE over 50%.",
         "level": "Exclude abnormal PER·PBR"
-      }
+      },
+      "preferred": {"icon": "Pref", "name": "No preferred", "desc": "Removes preferred shares and keeps common stock only.", "level": "Exclude preferred shares", "tag": "Common"},
+      "holding": {"icon": "Hold", "name": "No holding companies", "desc": "Removes holding companies whose name includes \"Holdings\".", "level": "Exclude holding companies"},
+      "adr": {"icon": "ADR", "name": "No ADRs", "desc": "Removes US-listed depositary receipts of foreign companies. Korean stocks are not affected.", "level": "Exclude ADRs"},
+      "china": {"icon": "CN", "name": "No Chinese companies", "desc": "Removes US-listed companies headquartered in China. Level 1 removes those under $300M market cap; level 2 removes all of them. Korean stocks are not affected.", "level1": "Exclude Chinese companies under $300M", "level2": "Exclude all Chinese companies"}
     },
     "rankPlace": "#{place}",
     "rankTop": "Top {percent}%",

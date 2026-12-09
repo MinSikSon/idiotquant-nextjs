@@ -79,6 +79,8 @@ export interface ScreenerFilters {
     excludePreferred: boolean;
     excludeAdr: boolean;
     excludeChinaSmall?: boolean;
+    /** 크기와 관계없이 본사가 중국인 미국 상장 종목을 뺀다. */
+    excludeChina?: boolean;
     excludeLowLiquidity?: boolean;
     excludeCashBurn?: boolean;
     excludeOutliers?: boolean;
@@ -111,7 +113,7 @@ export const GROUP_DEFAULTS: Record<FilterGroupKey, Partial<ScreenerFilters>> = 
     sector:    { sectors: new Set<string>() },
     w52:       { maxW52Pos: 0 },
     liquidity: { minTrAmt: 0 },
-    exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
+    exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
 };
 
 /** 일회성 이익이나 자료 오류로 보이는 값. 0 이하(적자·자본잠식)는 다른 조건이 다룬다. */
@@ -153,9 +155,10 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
     if (country === "US" && f.excludeAdr) out = out.filter(item =>
         !/\bAmerican\s+depos(?:itary|itory)\s+(?:shares?|receipts?)\b|(?:^|\s)(?:ADRs?|ADSs?)(?=$|[\s(,.;])/i.test(filterNameOf(item, country))
     );
-    if (f.excludeChinaSmall || f.excludeLowLiquidity || f.excludeCashBurn) out = out.filter(item => {
+    if (f.excludeChinaSmall || f.excludeChina || f.excludeLowLiquidity || f.excludeCashBurn) out = out.filter(item => {
         const risk = screenerRisks(item, country);
         return !(f.excludeChinaSmall && risk.chinaSmall === true)
+            && !(f.excludeChina && risk.china === true)
             && !(f.excludeLowLiquidity && risk.lowLiquidity === true)
             && !(f.excludeCashBurn && risk.cashBurn === true);
     });

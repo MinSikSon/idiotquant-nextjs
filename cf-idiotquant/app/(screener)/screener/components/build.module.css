@@ -100,7 +100,7 @@
 @media (min-width: 768px) {
   .build { padding: 20px 24px 0; }
   .tabs { display: none; }
-  .trees { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; overflow: visible; margin: 14px 0 0; }
+  .trees { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: visible; margin: 14px 0 0; }
   .tree { padding: 12px 6px 0; border: 1.5px dashed var(--build-line); border-radius: 14px 10px 16px 12px; }
   .treeHead { display: block; text-align: center; font-size: .9375rem; font-weight: 800; }
   .treeHead small { display: block; margin-top: 2px; color: var(--build-muted); font-size: .75rem; font-weight: 600; }
