@@ -30,7 +30,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     applyLabel?: string;
     countLabel?: string;
     /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
-    marketCounts?: { label: string; count: number | null }[];
+    marketCounts?: { label: string; date?: string; count: number | null }[];
 }) {
     const t = useTranslations('investmentBuild');
     const locale = useLocale();
@@ -170,7 +170,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             <div className={styles.bar}>
                 {marketCounts
                     ? <div className={styles.counts} aria-live="polite">
-                        {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}<b className="tabular-nums">{shown(market.count)}</b></p>)}
+                        {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shown(market.count)}</b></p>)}
                     </div>
                     : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>}
                 <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>

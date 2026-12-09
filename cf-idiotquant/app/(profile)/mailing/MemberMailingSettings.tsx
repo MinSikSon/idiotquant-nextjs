@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference } from "@/lib/mailingPreferences";
+import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference, shortScanDate } from "@/lib/mailingPreferences";
 import { buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
@@ -19,7 +19,7 @@ import MailingChartPreview from "./onboarding/MailingChartPreview";
 import mailStyles from "./onboarding/mailing.module.css";
 import styles from "./settings.module.css";
 
-type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number> };
+type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number>; scanDate?: string | null };
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null };
 
@@ -58,22 +58,26 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
     const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
-    const mergeCounts = (country: "KR" | "US", fresh?: Record<string, number>) => {
-        if (fresh) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh).map(([key, value]) => [`${country}:${key}`, value])) }));
+    // 시장마다 스캔 날짜가 다를 수 있어 후보 수 옆에 시장별 기준일을 붙인다. 빌드를 바꿔 다시 받는 동안에도 마지막 날짜를 둔다.
+    const [scanDates, setScanDates] = useState<Partial<Record<"KR" | "US", string>>>({});
+    const mergeCounts = (country: "KR" | "US", fresh?: Preview | null) => {
+        if (fresh?.counts) setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh.counts).map(([key, value]) => [`${country}:${key}`, value])) }));
+        const date = shortScanDate(fresh?.scanDate);
+        if (date) setScanDates(current => current[country] === date ? current : { ...current, [country]: date });
     };
     if (previewResult !== seenPreview) {
         setSeenPreview(previewResult);
-        mergeCounts(previewCountry, previewResult?.data?.counts);
+        mergeCounts(previewCountry, previewResult?.data);
     }
     if (usPreviewResult !== seenUsPreview) {
         setSeenUsPreview(usPreviewResult);
-        mergeCounts("US", usPreviewResult?.data?.counts);
+        mergeCounts("US", usPreviewResult?.data);
     }
     const preview = previewResult?.data ?? null;
     const countFor = (variant: Build) => counts[`${previewCountry}:${buildDigits(variant)}`] ?? null;
     const marketCounts = bothMarkets ? [
-        { label: t("countKR"), count: counts[`KR:${digits}`] ?? null },
-        { label: t("countUS"), count: counts[`US:${digits}`] ?? null },
+        { label: t("countKR"), date: scanDates.KR, count: counts[`KR:${digits}`] ?? null },
+        { label: t("countUS"), date: scanDates.US, count: counts[`US:${digits}`] ?? null },
     ] : undefined;
     const form = useRef<HTMLFormElement>(null);
     const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -417,7 +421,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
-                            countLabel={t("countLabel")} marketCounts={marketCounts} />
+                            countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts} />
                         {preview && preview.stocks.length > 0 && (
                             <p className={styles.preview}>
                                 {t.rich("preview", { names: preview.stocks.map(stock => stock.name).join(" · "), strong: chunks => <strong>{chunks}</strong> })}

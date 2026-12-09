@@ -1237,6 +1237,7 @@
     "applySave": "이 빌드로 저장",
     "applySubscribe": "이 빌드로 메일 받기",
     "countLabel": "오늘 후보",
+    "countLabelDated": "{date} 후보",
     "countKR": "국내",
     "countUS": "미국",
     "preview": "오늘 아침이라면 <strong>{names}</strong>을 보냅니다.",

@@ -1237,6 +1237,7 @@
     "applySave": "Save build",
     "applySubscribe": "Email this build",
     "countLabel": "Today's candidates",
+    "countLabelDated": "{date} candidates",
     "countKR": "Korea",
     "countUS": "US",
     "preview": "This morning we'd send <strong>{names}</strong>.",

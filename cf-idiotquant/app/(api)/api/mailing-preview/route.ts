@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { localeCookie } from "@/i18n/locales";
 import { buildDigits, buildVariants, readBuildDigits } from "@/app/(screener)/screener/build";
-import { filterMailingScan, isMailingLocale, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
+import { filterMailingScan, isMailingLocale, latestScanDate, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 
 export const runtime = "edge";
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
         const counts = Object.fromEntries(buildVariants(build).map(variant =>
             [buildDigits(variant), filterMailingScan(rows, country, variant).length]));
         const saved = (await cookies()).get(localeCookie)?.value;
-        return Response.json({ ...mailingPicks(rows, country, build, isMailingLocale(saved) ? saved : "ko"), counts }, { headers: privateHeaders });
+        return Response.json({ ...mailingPicks(rows, country, build, isMailingLocale(saved) ? saved : "ko"), counts, scanDate: latestScanDate(rows) }, { headers: privateHeaders });
     } catch {
         return Response.json({ error: true }, { status: 502, headers: privateHeaders });
     }

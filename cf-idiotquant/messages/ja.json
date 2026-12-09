@@ -1237,6 +1237,7 @@
     "applySave": "ビルドを保存",
     "applySubscribe": "メールで受け取る",
     "countLabel": "今日の候補",
+    "countLabelDated": "{date}の候補",
     "countKR": "韓国",
     "countUS": "米国",
     "preview": "今朝なら <strong>{names}</strong> を送ります。",

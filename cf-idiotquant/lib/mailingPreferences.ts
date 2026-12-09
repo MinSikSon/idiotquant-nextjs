@@ -27,6 +27,11 @@ export function readMailingPreference(value: unknown) {
     return parseMailingPreference(value) ? value as string : null;
 }
 
+/** 후보 수 옆에 붙이는 스캔 기준일. YYYYMMDD 를 MM.DD 로 줄인다. */
+export function shortScanDate(value: unknown) {
+    return typeof value === "string" && /^\d{8}$/.test(value) ? `${value.slice(4, 6)}.${value.slice(6, 8)}` : null;
+}
+
 /** 로그인 전 /mailing 에서 빌드를 찍고 요금제를 고르면, 로그인 뒤 이 주소로 돌아와 가입한 메일로 바로 신청한다.
  *  유료를 고르면 신청을 먼저 마치고 next 로 결제를 이어 간다. */
 export function mailingSignupPath(preference: string, next?: string) {
