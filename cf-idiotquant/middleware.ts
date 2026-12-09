@@ -56,6 +56,8 @@ export default auth((req: any) => {
         path === "/mailing/onboarding" ||
         // 홈의 뉴스레터 신청은 로그인 전에 이곳에서 빌드부터 찍게 한다. 로그인은 요금제를 고른 뒤에 한다.
         path === "/mailing" ||
+        // 로그인 전 메일 화면이 빌드마다 후보 수를 묻는 곳. 막으면 후보 수가 비어 신청 버튼이 눌리지 않는다.
+        path === "/api/mailing-preview" ||
         // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||
         path === "/analyze" ||
