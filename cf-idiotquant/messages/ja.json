@@ -1257,7 +1257,7 @@
     "liveOpen": "明日のメールを見る",
     "close": "閉じる",
     "flashAchievement": "実績 +{count}ポイント",
-    "pointsHint": "登録して実績を集めるとポイントが最大16まで増えます。"
+    "pointsHint": "登録して実績を集めるとポイントが最大15まで増えます。"
   },
   "investmentBuild": {
     "title": "自分の投資ビルド",
@@ -1424,26 +1424,21 @@
     "fromLow": "安値から{percent}%",
     "pointsOpen": "獲得した実績を見る",
     "pointsTitle": "スキルポイント",
-    "pointsRule": "基本10 · 実績で最大4 · 購読4週ごとに1(最大2)。獲得したポイントはなくなりません。",
+    "pointsRule": "基本10 · 実績2 · 購読1週・4週・8週で1ずつ。獲得したポイントはなくなりません。",
     "achievements": {
       "plusOne": "1ポイント",
       "weeksOn": "{date}に獲得",
-      "mail": {
-        "title": "メール申し込み",
-        "how": "この画面で銘柄メールを申し込む"
-      },
       "watchlist": {
         "title": "ウォッチリスト5銘柄",
         "how": "ウォッチリストに5銘柄を追加"
       },
-      "worldcup": {
-        "title": "ワールドカップ完走",
-        "how": "投資基準ワールドカップを完了",
-        "go": "挑戦する"
-      },
       "share": {
         "title": "ビルド共有",
         "how": "この画面の共有ボタンでリンクを送る"
+      },
+      "weeks1": {
+        "title": "購読1週",
+        "how": "メールを1週受け取ると"
       },
       "weeks4": {
         "title": "購読4週",

@@ -23,7 +23,9 @@ type Preview = { count: number; stocks: LivePick[]; counts: Record<string, numbe
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null;
     /** 투자 빌드 포인트. 기본 10에 업적(achievements)마다 1씩 더한다. */
-    points?: number; achievements?: Achievement[] };
+    points?: number; achievements?: Achievement[];
+    /** 구독을 시작한 시각(초). 받고 있을 때만 온다. 구독 1주·4주·8주 업적을 여기서 센다. */
+    subscribedAt?: number };
 
 /** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
@@ -501,7 +503,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
                             onCountsClick={showMail} countsLabel={t("liveOpen")} guideEveryVisit={!signedIn}
                             points={settings?.points} onShare={claimShare}
-                            pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribed={subscribedNow} />} />
+                            pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribedAt={settings.subscribedAt} />} />
                         {!signedIn && <p className={styles.hint}>{t("pointsHint")}</p>}
                         {markets.length === 0 && <p role="alert" className="text-sm">{t("pickMarket")}</p>}
                         <div role="status" aria-atomic="true">{notice && <p className="text-sm">{notice}</p>}</div>
