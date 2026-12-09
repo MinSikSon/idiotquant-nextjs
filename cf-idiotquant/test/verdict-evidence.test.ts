@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { evidenceResult, krVerdictEvidence, usVerdictEvidence } from '@/lib/research/verdictEvidence';
+import { evidenceResult, krVerdictEvidence, secFiling, usVerdictEvidence } from '@/lib/research/verdictEvidence';
 
 const balance = { stac_yymm: '202609', endDate: '2026-09-30', filedDate: '2026-11-14', cras: '31700', total_lblt: '11200', rcept_no: '20261114000123', fs_div: 'CFS', source: 'opendart' };
 const source = (patch: Partial<typeof balance> = {}) => ({
@@ -58,6 +58,14 @@ test('SEC로 받은 미국 재무는 NCAV 근거와 EDGAR 원문을 보여준다
   assert.equal(rows[3].value, 30);
   assert.equal(evidenceResult(rows), 1.2);
   assert.deepEqual(rows[0].filing, { source: 'sec', url: secReport().sourceUrl, endDate: '2026-09-27', form: '10-K' });
+});
+
+test('달러 환산값을 쓴 위안화 공시는 원래 통화를 근거에 밝히고, 달러 공시는 밝히지 않는다', () => {
+  const report = secReport({ reportingCurrency: 'CNY' });
+  const rows = usVerdictEvidence({ ...usSource('sec'), finnhubData: { source: 'sec', data: [report] as never } }).ncav!;
+  assert.equal(rows[0].filing?.source === 'sec' && rows[0].filing.reportingCurrency, 'CNY');
+  assert.deepEqual(secFiling('sec', secReport({ reportingCurrency: 'USD' })),
+    { source: 'sec', url: secReport().sourceUrl, endDate: '2026-09-27', form: '10-K' });
 });
 
 test('Finnhub로 받은 미국 재무는 NCAV 근거를 만들지 않고 시세 기반 배수만 계산한다', () => {

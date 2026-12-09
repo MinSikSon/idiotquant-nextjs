@@ -309,6 +309,7 @@
     "evidenceClose": "計算根拠を閉じる",
     "evidenceFiling": "財務：OpenDART {date} 時点の{scope}財務諸表",
     "evidenceFilingSec": "財務：SEC EDGAR {date} 時点の {form}",
+    "evidenceCurrency": "元の開示通貨は {currency}、会社が併記したドル換算値",
     "evidenceConsolidated": "連結",
     "evidenceSeparate": "個別",
     "evidenceOriginal": "開示原文",

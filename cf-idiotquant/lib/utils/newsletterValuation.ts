@@ -7,6 +7,8 @@ export type ValuationSnapshot = {
     date: string; name: string; price: number; models: Model[];
     lossMaking?: boolean;
     source?: "kis"; filedDate?: string; sharesEndDate?: string;
+    // Why a filing with financials still produced no per-share targets: no share count filed, or none on the quote's price basis.
+    sharesGap?: "missing" | "basis";
     financials?: { source: "SEC" | "OpenDART"; endDate: string; filedDate: string;
         equity: number | null; currentAssets: number | null; liabilities: number | null };
 };

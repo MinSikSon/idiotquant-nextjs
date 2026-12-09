@@ -309,6 +309,7 @@
     "evidenceClose": "Close calculation",
     "evidenceFiling": "Financials: OpenDART {scope} statements as of {date}",
     "evidenceFilingSec": "Financials: SEC EDGAR {form} as of {date}",
+    "evidenceCurrency": "originally reported in {currency}; uses the USD translation the company filed",
     "evidenceConsolidated": "consolidated",
     "evidenceSeparate": "separate",
     "evidenceOriginal": "Original filing",
