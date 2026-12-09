@@ -13,6 +13,7 @@ import { useMobilePageHeader } from "@/components/mobile-page-header";
 import { EARLY_ACCESS } from "@/lib/researchAccess";
 import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
 import MailingChartPreview from "./onboarding/MailingChartPreview";
+import mailStyles from "./onboarding/mailing.module.css";
 import styles from "./settings.module.css";
 
 type Preview = { count: number; stocks: { ticker: string; name: string }[]; counts: Record<string, number> };
@@ -409,7 +410,7 @@ export default function MemberMailingSettings({ confirmToken, initialPreference 
                     예시 메일 보기
                     <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
                 </summary>
-                {showExample && <div className="pb-4"><MailingChartPreview /></div>}
+                {showExample && <div className={`pb-4 ${mailStyles.flat}`}><MailingChartPreview /></div>}
             </details>
         </main>
     );

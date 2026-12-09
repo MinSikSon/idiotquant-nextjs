@@ -150,7 +150,7 @@
   }
 }
 
-/* 실제 메일처럼 밝은 종이 위에만 그린다. 다크 모드에서도 메일 앱이 보여 주는 모습과 같게 둔다. */
+/* 밝은 화면은 실제 메일과 같은 종이, 어두운 화면은 투자 빌드 편집기와 같은 밤하늘로 그린다. */
 .chartMail {
   --mail-paper: #fcf9f1;
   --mail-ink: #242016;
@@ -161,6 +161,7 @@
   --mail-accent-ink: #a8461b;
   --mail-band: #f5dcb1;
   --mail-grid: #dfd5c3;
+  --mail-card: #fff;
 
   color: var(--mail-ink);
   font-variant-numeric: tabular-nums;
@@ -227,7 +228,7 @@
   height: 38px;
   border: 1.5px solid var(--mail-ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--mail-card);
   color: var(--mail-ink);
   font-size: .6875rem;
   font-style: normal;
@@ -262,7 +263,7 @@
   height: 40px;
   border: 1.5px solid var(--mail-ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--mail-card);
   font-size: 1rem;
 }
 .mailQuote > b[data-first="true"] { background: var(--mail-mark); }
@@ -282,7 +283,7 @@
 .mailSkills i:first-child { width: 40px; height: 40px; }
 .mailSkills li[data-ranked="true"] > span { font-weight: 700; }
 .mailSkills li[data-ranked="false"] > span { color: var(--mail-muted); }
-.mailSkills .mailPips i { width: 9px; height: 5px; border-radius: 3px; background: #fff; }
+.mailSkills .mailPips i { width: 9px; height: 5px; border-radius: 3px; background: var(--mail-card); }
 .mailSkills .mailPips i[data-on="true"] { background: var(--mail-accent); }
 
 .mailLegend { display: flex; align-items: center; gap: .25rem; margin-top: .75rem; color: var(--mail-muted); font-size: .75rem; }
@@ -293,7 +294,7 @@
 .mailGrid { stroke: var(--mail-grid); stroke-width: 1.5; }
 .mailBandArea { fill: var(--mail-band); stroke: var(--mail-accent); stroke-width: 3; stroke-linejoin: round; }
 .mailPrice { fill: none; stroke: var(--mail-ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.mailLast { fill: #fff; stroke: var(--mail-ink); stroke-width: 3; }
+.mailLast { fill: var(--mail-card); stroke: var(--mail-ink); stroke-width: 3; }
 
 .mailAxis { display: flex; justify-content: space-between; font-size: .6875rem; }
 
@@ -311,6 +312,47 @@
 
 .mailValues { margin-top: .5rem; }
 .mailFoot { padding-top: .25rem; }
+
+/* 이미 카드 안에 들어간 예시 메일은 겉 테두리를 덜어 낸다. 종목은 박스 대신 점선으로 나눈다. */
+.flat .mailSubject { border: 0; border-bottom: 1px dashed var(--mail-line); background: transparent; padding: 0 0 .5rem; color: var(--mail-muted); font-weight: 600; }
+.flat .mailPaper { border: 0; background: transparent; padding: .75rem 0 0; }
+.flat .mailCard { border: 0; border-top: 1.5px dashed var(--mail-line); border-radius: 0; padding: 1rem 0 0; }
+
+/* 어두운 화면: 투자 빌드 편집기(screener/components/build.module.css)의 별자리 */
+:global(.dark) .chartMail {
+  --mail-paper: transparent;
+  --mail-ink: #e8e9f0;
+  --mail-muted: #9fa3b8;
+  --mail-line: rgb(255 255 255 / 14%);
+  --mail-mark: rgb(255 210 122 / 15%);
+  --mail-accent: #ffd27a;
+  --mail-accent-ink: #ffd27a;
+  --mail-band: rgb(255 210 122 / 16%);
+  --mail-grid: rgb(255 255 255 / 8%);
+  --mail-card: #1d2238;
+  --mail-sky:
+    radial-gradient(1px 1px at 20px 30px, rgb(255 255 255 / 55%) 50%, transparent 51%) 0 0 / 260px 180px,
+    radial-gradient(1.5px 1.5px at 170px 120px, rgb(255 255 255 / 45%) 50%, transparent 51%) 0 0 / 260px 180px,
+    radial-gradient(ellipse at 30% 0%, #2b3558 0%, #171b2c 55%, #11131d 100%);
+  --mail-star: radial-gradient(circle, #fff3cf 0%, #ffd27a 45%, #d99a1e 100%);
+  --mail-glow: 0 0 0 3px rgb(255 210 122 / 15%), 0 0 14px rgb(255 210 122 / 50%);
+}
+:global(.dark) .mailHeading mark { padding: 0; background: transparent; color: var(--mail-accent); }
+:global(.dark) .mailBuild { border: 1px solid rgb(255 255 255 / 10%); background: var(--mail-sky); }
+:global(.dark) .mailBuildHead h3 { color: var(--mail-accent); }
+:global(.dark) .mailBuildHead p i, :global(.dark) .mailPips i, :global(.dark) .mailSkills .mailPips i { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #2c3148; }
+:global(.dark) .mailBuildHead p i[data-on="true"], :global(.dark) .mailPips i[data-on="true"], :global(.dark) .mailSkills .mailPips i[data-on="true"] { background: var(--mail-accent); box-shadow: 0 0 4px var(--mail-accent); }
+:global(.dark) .mailTrees b small { background: #2c3148; color: var(--mail-accent); }
+:global(.dark) .mailTier[data-link]::before { border-left: 1px dashed rgb(255 255 255 / 22%); }
+:global(.dark) .mailTier[data-link="on"]::before { border-left: 1.6px solid var(--mail-accent); filter: drop-shadow(0 0 3px var(--mail-accent)); }
+:global(.dark) .mailNode > i, :global(.dark) .mailSkills i:first-child, :global(.dark) .mailQuote > b { border: 1px solid #4a5070; color: var(--mail-muted); }
+:global(.dark) .mailNode > i[data-locked="true"] { border-style: dashed; background: transparent; opacity: .55; }
+:global(.dark) .mailNode > i[data-level="true"], :global(.dark) .mailSkills li[data-ranked="true"] i:first-child, :global(.dark) .mailQuote > b[data-first="true"] {
+  border: 0; background: var(--mail-star); color: #151515; box-shadow: var(--mail-glow);
+}
+:global(.dark) .mailPrice { filter: drop-shadow(0 0 2px rgb(232 233 240 / 40%)); }
+:global(.dark) .mailGap { border: 1px solid rgb(255 210 122 / 35%); }
+:global(.dark) .mailGap strong { color: var(--mail-accent); }
 
 .homePage {
   padding: 48px 16px max(12px, env(safe-area-inset-bottom));

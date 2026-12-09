@@ -11,7 +11,7 @@
 }
 
 .conditions { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .75rem; }
-.conditions li { padding: 2px 8px; border: 1px solid var(--mail-line); border-radius: 999px; background: #fff; font-size: .75rem; }
+.conditions li { padding: 2px 8px; border: 1px solid var(--mail-line); border-radius: 999px; background: var(--mail-card); font-size: .75rem; }
 
 .picksHead { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .picksHead h2 { font-size: 1rem; font-weight: 700; }
@@ -28,7 +28,7 @@
   height: 26px;
   border: 1.5px solid var(--mail-ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--mail-card);
   font-size: .75rem;
 }
 .picks li > b[data-first="true"] { background: var(--mail-mark); }
@@ -37,3 +37,10 @@
 .picks em strong { color: var(--mail-accent-ink); }
 
 .foot { color: var(--service-muted); font-size: .75rem; text-align: center; }
+
+/* 어두운 화면: 메일 변수는 mailing.module.css 의 별자리 값을 그대로 쓴다. */
+:global(.dark) .name mark { padding: 0; background: transparent; color: #ffd27a; }
+:global(.dark) .card { border: 1px solid rgb(255 255 255 / 10%); background: var(--mail-sky); }
+:global(.dark) .conditions li { background: rgb(255 255 255 / 4%); }
+:global(.dark) .picks li > b { border: 1px solid #4a5070; color: var(--mail-muted); }
+:global(.dark) .picks li > b[data-first="true"] { border: 0; background: var(--mail-star); color: #151515; box-shadow: var(--mail-glow); }
