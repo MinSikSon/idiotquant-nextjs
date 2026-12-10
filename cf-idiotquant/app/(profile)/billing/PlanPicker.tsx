@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
-import { EARLY_ACCESS } from "@/lib/researchAccess";
+import { EARLY_ACCESS, earlyAccessStartPath } from "@/lib/researchAccess";
 import { mailingSignupPath } from "@/lib/mailingPreferences";
 import { livePaddleOffers, PaddleCyclePicker, PaddlePlanPrice, type PaddleCycle } from "./PaddlePlanPricing";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
@@ -59,13 +59,15 @@ export default function PlanPicker({ onClose, mailing }: { onClose: () => void; 
     const research = EARLY_ACCESS ? t("research") : passCheckout ? t("researchPass") : t("researchSub");
     const comparison = [
         [t("letter"), t("included"), t("included")],
+        [t("rowMailValuation"), t("included"), t("included")],
+        [t("rowMailRisk"), "—", t("included")],
         [t("rowResearch"), "—", t("included")],
         EARLY_ACCESS ? [t("rowPayment"), "—", t("rowEarly")] : passCheckout ? [t("rowPayment"), "—", t("rowPass")] : [t("rowCycle"), "—", liveCheckout ? t("rowCycleBoth") : t("rowCycleMonthly")],
     ];
     const dialog = useRef<HTMLDialogElement | null>(null);
     const [cycle, setCycle] = useState<PaddleCycle>("monthly");
     const [plan, setPlan] = useState<PassPlan>("3m");
-    const paidPath = EARLY_ACCESS ? "/analyze" : passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing";
+    const paidPath = EARLY_ACCESS ? earlyAccessStartPath() : passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing";
     const freeHref = loginUrl(mailing ? mailingSignupPath(mailing.preference) : "/mailing");
     const paidHref = loginUrl(mailing ? mailingSignupPath(mailing.preference, paidPath) : paidPath);
     const attach = useCallback((element: HTMLDialogElement | null) => {
