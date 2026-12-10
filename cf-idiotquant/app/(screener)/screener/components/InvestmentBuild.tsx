@@ -20,7 +20,7 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -35,6 +35,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
     onCountsClick?: () => void;
     countsLabel?: string;
+    /** 메일처럼 이 수만큼만 쓰일 때. 후보가 더 많으면 큰 숫자를 cap 으로 두고 전체 후보 수를 ' / N' 으로 작게 붙인다. */
+    countCap?: number;
     points?: number;
     pointsDetail?: ReactNode;
     /** 링크를 보내거나 복사했을 때. */
@@ -90,6 +92,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const funnel = funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
     const total = funnel[0].count;
     const shown = (value: number | null) => value === null ? '—' : value.toLocaleString(locale);
+    const shownCount = (value: number | null) => countCap !== undefined && value !== null && value > countCap
+        ? <>{shown(countCap)}<small> / {shown(value)}</small></> : shown(value);
     const skill = SKILLS.find(item => item.id === selected);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
@@ -125,9 +129,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     </>;
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
-            {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shown(market.count)}</b></p>)}
+            {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shownCount(market.count)}</b></p>)}
         </div>
-        : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shown(count)}</b></p>;
+        : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
     return <section ref={bindSection} aria-label={t('title')} className={styles.build}>
         <span ref={showGuideOnce} hidden />

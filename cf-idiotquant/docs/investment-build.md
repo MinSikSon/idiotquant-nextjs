@@ -76,7 +76,7 @@
 | 쓰는 곳 | `countFor`가 세는 방법 | 적용 버튼 |
 | --- | --- | --- |
 | 스크리너 `ScreenerScreen.tsx` | 받아 둔 스캔 목록에 `applyFilters(baseList, { ...filters, ...buildFilters(build, country) })` | `이 빌드로 발굴`. 기존 필터 상태로 옮기고 목록으로 돌아간다. |
-| 메일 설정 `app/(profile)/mailing/MemberMailingSettings.tsx` | `/api/mailing-preview`가 `buildVariants` 전체를 세어 준 값 | `이 빌드로 신청` 또는 `이 빌드로 저장`. 설정 폼을 제출한다. 후보 수를 누르면 내일 받을 메일을 연다(모바일 시트, 데스크톱 옆 칸). |
+| 메일 설정 `app/(profile)/mailing/MemberMailingSettings.tsx` | `/api/mailing-preview`가 `buildVariants` 전체를 세어 준 값 | `빌드 적용`. 설정 폼을 제출한다. 후보 수를 누르면 내일 받을 메일을 연다(모바일 시트, 데스크톱 옆 칸). |
 
 사용법 안내는 처음 한 번 자동으로 열린다. 본 적이 있는지는 `localStorage`에 둔다. 다시 보기는 스크리너 `더 보기`의 `투자 빌드 사용법`에 있다.
 

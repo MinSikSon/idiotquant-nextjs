@@ -94,6 +94,8 @@ export const SKILLS: readonly Skill[] = [
 
 /** 누구나 가진 기본 포인트. 로그인한 회원은 업적마다 1씩 더 받아 최대 BUILD_MAX_POINTS 까지 쓴다(워커가 저장할 때 다시 확인한다). */
 export const BUILD_POINTS = 10;
+/** 회원 메일에 시장별로 싣는 종목 수. 신청 화면의 후보 수와 실제 메일이 같은 값을 쓴다. */
+export const MAILING_PICKS_PER_MARKET = 5;
 export const BUILD_MAX_POINTS = 15;
 export type Build = Record<SkillId, number>;
 export const EMPTY_BUILD: Build = Object.fromEntries(SKILLS.map(skill => [skill.id, 0])) as Build;
