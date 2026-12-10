@@ -423,7 +423,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                         </div>
                     )}
                     {subscribedNow && payNext && (
-                        <a href={payNext} className="service-button flex min-h-11 items-center justify-center bg-brand px-4 text-sm font-bold text-brand-on">{t("continuePayment")}</a>
+                        <a href={payNext} className="service-button flex min-h-11 items-center justify-center bg-brand px-4 text-sm font-bold text-brand-on">{t(EARLY_ACCESS ? "continueEarlyAccess" : "continuePayment")}</a>
                     )}
                     {settings.recipientNeedsVerification && !settings.pendingRecipient && (
                         <div className="flex items-center gap-2">

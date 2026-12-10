@@ -76,3 +76,19 @@ test("남은 날은 하루가 안 남아도 1일로 센다", () => {
     assert.equal(passDaysLeft("2026-11-29T01:00:00Z", now), 1);
     assert.equal(passDaysLeft("2026-11-28T00:00:00Z", now), 0);
 });
+
+test("얼리액세스 기간에는 얼리액세스를 고른 기록이 있어야 리서치가 열린다", async () => {
+    const { earlyAccessDecision } = await import("@/lib/researchAccess");
+    assert.equal(earlyAccessDecision(null), "early-access-required");
+    assert.equal(earlyAccessDecision(1765000000), "granted");
+});
+
+test("얼리액세스 시작 주소는 리서치 화면으로만 돌려보낸다", async () => {
+    const { earlyAccessStartPath, readEarlyAccessNext } = await import("@/lib/researchAccess");
+    const url = new URL(earlyAccessStartPath("/analyze?ticker=005930"), "https://idiotquant.com");
+    assert.equal(url.pathname, "/api/user/early-access/start");
+    assert.equal(readEarlyAccessNext(url.searchParams.get("next")), "/analyze?ticker=005930");
+    for (const bad of [null, "https://evil.example", "//evil.example", "/admin", "/analyze#x"]) {
+        assert.equal(readEarlyAccessNext(bad), "/analyze", String(bad));
+    }
+});
