@@ -672,8 +672,8 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const queryString = useMemo(() => {
         const params = new URLSearchParams();
         if (discovery) {
-            if (appliedRecipe) params.set('r', discoveryCode(country, appliedRecipe));
-            else if (country === 'US') params.set('country', country);
+            if (!appliedRecipe) return country === 'US' ? 'country=US' : '';
+            params.set('r', discoveryCode(country, appliedRecipe));
             if (customOrder) {
                 params.set('sort', sortKey);
                 if (sortOrder !== 'desc') params.set('order', sortOrder);

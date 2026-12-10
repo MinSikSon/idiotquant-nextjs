@@ -47,8 +47,19 @@ export const DISCOVERY_SKILLS: readonly Skill<ConditionId>[] = [
 
 const US_ONLY_CONDITIONS = new Set<ConditionId>(['adr', 'china']);
 
-export const discoverySkillsFor = (country: Country) => country === 'US' ? DISCOVERY_SKILLS
-    : DISCOVERY_SKILLS.filter(skill => !US_ONLY_CONDITIONS.has(skill.id));
+const STRATEGY_LEVEL_LIMITS: Partial<Record<DiscoveryStrategy, Partial<Build>>> = {
+    near_ncav: { ncav: 1 },
+    balanced_value: { per: 2 },
+};
+
+function discoveryMaxLevel(strategy: DiscoveryRecipe['strategy'], skill: Skill<ConditionId>) {
+    return (strategy ? STRATEGY_LEVEL_LIMITS[strategy]?.[skill.id] : undefined) ?? maxLevel(skill);
+}
+
+export function discoverySkillsFor(country: Country, strategy: DiscoveryRecipe['strategy']) {
+    return DISCOVERY_SKILLS.filter(skill => country === 'US' || !US_ONLY_CONDITIONS.has(skill.id))
+        .map(skill => ({ ...skill, levels: market => skill.levels(market).slice(0, discoveryMaxLevel(strategy, skill)) }));
+}
 
 export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): DiscoveryRecipe {
     return country === 'US' ? recipe : { ...recipe, build: { ...recipe.build, adr: 0, china: 0 } };
@@ -72,7 +83,7 @@ export function conditionUnlocked(build: Build, floor: Build, { id, requires }: 
 }
 
 export function changeCondition(build: Build, floor: Build, skill: Skill<ConditionId>, nextLevel: number): Build {
-    const next = { ...build, [skill.id]: Math.max(conditionLevel(floor, skill.id), nextLevel) };
+    const next = { ...build, [skill.id]: Math.max(conditionLevel(floor, skill.id), Math.min(nextLevel, maxLevel(skill))) };
     for (let changed = true; changed;) {
         changed = false;
         for (const entry of DISCOVERY_SKILLS) {
@@ -91,7 +102,7 @@ export function switchStrategy(recipe: DiscoveryRecipe, strategy: DiscoveryRecip
     let build = { ...floor };
     for (const skill of DISCOVERY_SKILLS) {
         const paid = conditionLevel(recipe.build, skill.id) - conditionLevel(previous, skill.id);
-        build[skill.id] = Math.min(maxLevel(skill), conditionLevel(floor, skill.id) + paid);
+        build[skill.id] = Math.min(discoveryMaxLevel(strategy, skill), conditionLevel(floor, skill.id) + paid);
     }
     for (const skill of DISCOVERY_SKILLS) {
         if (conditionLevel(build, skill.id) && !conditionUnlocked(build, floor, skill)) {
@@ -168,7 +179,7 @@ export function readDiscoveryCode(code: string | null) {
     const valid = DISCOVERY_SKILLS.every(skill => {
         const level = conditionLevel(build, skill.id);
         if (country === 'KR' && US_ONLY_CONDITIONS.has(skill.id)) return level === 0;
-        return level >= conditionLevel(floor, skill.id) && level <= maxLevel(skill)
+        return level >= conditionLevel(floor, skill.id) && level <= discoveryMaxLevel(strategy, skill)
             && (level === 0 || conditionUnlocked(build, floor, skill));
     });
     if (!valid || purchasedPoints(build, floor) > BUILD_POINTS) return null;

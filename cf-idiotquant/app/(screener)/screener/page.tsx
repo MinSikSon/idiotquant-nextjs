@@ -7,7 +7,7 @@ import PageAnswers from "@/components/pageAnswers";
 import { readDiscoveryCode } from "./discovery";
 
 const LEGACY_PARAMETERS = ["b", "w", "strategies", "markets", "sectors", "exclude", "w52", "mincap",
-    "maxpbr", "maxper", "minroe", "minncav", "mintax", "maxtax", "createEtf"];
+    "maxpbr", "maxper", "minroe", "minncav", "mintax", "maxtax", "sort", "order", "view", "group", "createEtf"];
 
 export default async function Page({ searchParams }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;

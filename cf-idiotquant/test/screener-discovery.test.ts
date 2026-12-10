@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILD_POINTS, buildCode, readBuildCode, EMPTY_BUILD } from '@/app/(screener)/screener/build';
 import {
-    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, discoveryCode, discoverySteps,
+    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, discoveryCode, discoverySkillsFor, discoverySteps,
     isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 
@@ -66,4 +66,19 @@ test('발굴 점수는 선택한 조건의 지표로 계산한다', () => {
     const scored = rankDiscovery(applyDiscovery(rows, 'KR', ncav), ncav);
     assert.deepEqual(scored?.map(entry => entry.row.ticker), ['1', '3'], '선행 PBR 조건은 순위에 영향을 주지 않는다');
     assert.equal(rankDiscovery(rows, EMPTY_RECIPE), null);
+});
+
+test('기본 전략과 충돌하는 조건을 편집하거나 공유 링크로 복원할 수 없다', () => {
+    const direct = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 2, ncav: 3, per: 3 } };
+    for (const [strategy, id, limit] of [['near_ncav', 'ncav', 1], ['balanced_value', 'per', 2]] as const) {
+        const recipe = switchStrategy(direct, strategy);
+        const entry = discoverySkillsFor('KR', strategy).find(skill => skill.id === id)!;
+        assert.equal(entry.levels('KR').length, limit);
+        assert.equal(recipe.build[id], limit);
+        const floor = startingConditions(strategy);
+        assert.equal(changeCondition(recipe.build, floor, entry, limit + 1)[id], limit);
+        const conflicting = { ...recipe, build: { ...recipe.build, [id]: limit + 1 } };
+        assert.equal(readDiscoveryCode(discoveryCode('KR', conflicting)), null);
+        assert.ok(readDiscoveryCode(discoveryCode('KR', recipe)));
+    }
 });
