@@ -1236,7 +1236,7 @@
     "build": "Investment build",
     "buildHint": "Set conditions with points",
     "applySave": "Save build",
-    "applySubscribe": "Email this build",
+    "applySubscribe": "Apply build",
     "countLabel": "Today's candidates",
     "countLabelDated": "{date} candidates",
     "countKR": "Korea",

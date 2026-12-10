@@ -1236,7 +1236,7 @@
     "build": "투자 빌드",
     "buildHint": "포인트로 조건 정하기",
     "applySave": "이 빌드로 저장",
-    "applySubscribe": "이 빌드로 신청",
+    "applySubscribe": "빌드 적용",
     "countLabel": "오늘 후보",
     "countLabelDated": "{date} 후보",
     "countKR": "국내",
