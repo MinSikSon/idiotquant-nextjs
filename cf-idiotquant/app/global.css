@@ -755,7 +755,10 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 .navigation-action {
   --button-rest-depth: 3px;
   --button-edge: var(--service-action-edge);
-  --button-face: var(--button-edge);
+  /* 테두리를 안쪽 그림자 대신 실제 테두리로 그려 iOS 에서 테두리와 두께 사이에 줄이 하나 더 보이지 않게 한다. */
+  --button-face: transparent;
+  --button-rest-pressed: transparent;
+  border: 1.5px solid var(--button-edge);
   display: inline-flex;
   width: 44px;
   height: 44px;
@@ -831,13 +834,9 @@ html:has(.navigation-mobile-menu:modal) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-html:has(.navigation-mobile-menu:modal) body {
-  /* iOS Safari can scroll the document even when the root clips overflow. */
-  position: fixed;
-  top: var(--mobile-menu-page-offset, 0px);
-  inset-inline: 0;
-  overflow: hidden;
-}
+/* body 를 position: fixed 로 고정하면 iOS Safari 가 화면은 옮겨 그리고 터치는 예전 스크롤 위치로 판정해
+   누른 곳 아래 버튼이 눌린다. 메뉴가 화면 전체를 덮고 스스로 스크롤하므로 문서 스크롤만 막는다. */
+html:has(.navigation-mobile-menu:modal) body { overflow: hidden; }
 .navigation-mobile-menu {
   position: fixed;
   inset: 0;
