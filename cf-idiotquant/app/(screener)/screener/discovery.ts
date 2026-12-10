@@ -58,7 +58,7 @@ function discoveryMaxLevel(strategy: DiscoveryRecipe['strategy'], skill: Skill<C
 
 export function discoverySkillsFor(country: Country, strategy: DiscoveryRecipe['strategy']) {
     return DISCOVERY_SKILLS.filter(skill => country === 'US' || !US_ONLY_CONDITIONS.has(skill.id))
-        .map(skill => ({ ...skill, levels: market => skill.levels(market).slice(0, discoveryMaxLevel(strategy, skill)) }));
+        .map(skill => ({ ...skill, levels: (market: Country) => skill.levels(market).slice(0, discoveryMaxLevel(strategy, skill)) }));
 }
 
 export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): DiscoveryRecipe {
