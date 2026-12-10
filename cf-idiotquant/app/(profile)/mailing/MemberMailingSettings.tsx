@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
 import { useCallback, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference, shortScanDate } from "@/lib/mailingPreferences";
+import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference, scanAgeDays, shortScanDate, STALE_SCAN_DAYS } from "@/lib/mailingPreferences";
 import { MAILING_PICKS_PER_MARKET, buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
@@ -62,7 +62,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
     const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
-    // 시장마다 스캔 날짜가 다를 수 있어 후보 수 옆에 시장별 기준일을 붙인다. 빌드를 바꿔 다시 받는 동안에도 마지막 날짜를 둔다.
+    // 시장마다 스캔 날짜가 다를 수 있어 후보 수 옆에 시장별 기준일을 붙인다. 스캔이 멈춰 오래됐으면 'N일 전'으로 적는다. 빌드를 바꿔 다시 받는 동안에도 마지막 날짜를 둔다.
     const [scanDates, setScanDates] = useState<Partial<Record<"KR" | "US", string>>>({});
     // 빌드를 바꾸는 동안 데스크톱 미리보기가 비지 않게 시장마다 마지막 결과를 둔다.
     const [picks, setPicks] = useState<Partial<Record<"KR" | "US", Preview>>>({});
@@ -70,7 +70,8 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         if (!fresh) return;
         setCounts(current => ({ ...current, ...Object.fromEntries(Object.entries(fresh.counts).map(([key, value]) => [`${country}:${key}`, value])) }));
         setPicks(current => ({ ...current, [country]: fresh }));
-        const date = shortScanDate(fresh.scanDate);
+        const age = scanAgeDays(fresh.scanDate);
+        const date = age !== null && age > STALE_SCAN_DAYS ? t("scanDaysAgo", { days: age }) : shortScanDate(fresh.scanDate);
         if (date) setScanDates(current => current[country] === date ? current : { ...current, [country]: date });
     };
     if (previewResult !== seenPreview) {

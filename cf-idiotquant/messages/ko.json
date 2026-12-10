@@ -1238,6 +1238,7 @@
     "applyBuild": "빌드 적용",
     "countLabel": "오늘 후보",
     "countLabelDated": "{date} 후보",
+    "scanDaysAgo": "{days}일 전",
     "countKR": "국내",
     "countUS": "미국",
     "pickMarket": "시장을 하나 이상 골라 주세요.",
