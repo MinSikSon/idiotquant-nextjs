@@ -1257,7 +1257,7 @@
     "liveOpen": "내일 받을 메일 보기",
     "close": "닫기",
     "flashAchievement": "업적 +{count} 포인트",
-    "pointsHint": "가입하고 업적을 채우면 포인트가 최대 16개까지 늘어요."
+    "pointsHint": "가입하고 업적을 채우면 포인트가 최대 15개까지 늘어요."
   },
   "investmentBuild": {
     "title": "내 투자 빌드",
@@ -1424,26 +1424,21 @@
     "fromLow": "바닥에서 {percent}%",
     "pointsOpen": "받은 업적 보기",
     "pointsTitle": "스킬 포인트",
-    "pointsRule": "기본 10 · 업적 최대 4 · 구독 4주마다 1 (최대 2). 받은 포인트는 사라지지 않아요.",
+    "pointsRule": "기본 10 · 업적 2 · 구독 1주·4주·8주에 1씩. 받은 포인트는 사라지지 않아요.",
     "achievements": {
       "plusOne": "포인트 1개",
       "weeksOn": "{date}에 받아요",
-      "mail": {
-        "title": "메일 신청",
-        "how": "이 화면에서 종목 메일 신청"
-      },
       "watchlist": {
         "title": "관심종목 5개",
         "how": "관심종목 5개 담기"
       },
-      "worldcup": {
-        "title": "월드컵 끝까지",
-        "how": "투자 기준 월드컵 완료",
-        "go": "하러 가기"
-      },
       "share": {
         "title": "빌드 공유",
         "how": "이 화면의 공유 버튼으로 링크 보내기"
+      },
+      "weeks1": {
+        "title": "구독 1주",
+        "how": "메일을 1주 받으면"
       },
       "weeks4": {
         "title": "구독 4주",

@@ -1257,7 +1257,7 @@
     "liveOpen": "View tomorrow's email",
     "close": "Close",
     "flashAchievement": "Achievement +{count} pt",
-    "pointsHint": "Sign up and earn achievements to get up to 16 points."
+    "pointsHint": "Sign up and earn achievements to get up to 15 points."
   },
   "investmentBuild": {
     "title": "My build",
@@ -1424,26 +1424,21 @@
     "fromLow": "{percent}% off low",
     "pointsOpen": "See achievements",
     "pointsTitle": "Skill points",
-    "pointsRule": "Base 10 · up to 4 from achievements · 1 every 4 weeks subscribed (up to 2). Points you earn never go away.",
+    "pointsRule": "Base 10 · 2 from achievements · 1 each at 1, 4 and 8 weeks subscribed. Points you earn never go away.",
     "achievements": {
       "plusOne": "1 point",
       "weeksOn": "Arrives {date}",
-      "mail": {
-        "title": "Subscribe",
-        "how": "Subscribe to the stock email here"
-      },
       "watchlist": {
         "title": "5 watchlist stocks",
         "how": "Add 5 stocks to your watchlist"
       },
-      "worldcup": {
-        "title": "Finish the world cup",
-        "how": "Complete the investing-criteria world cup",
-        "go": "Start"
-      },
       "share": {
         "title": "Share a build",
         "how": "Send a link with the Share button here"
+      },
+      "weeks1": {
+        "title": "1 week subscribed",
+        "how": "After 1 week of emails"
       },
       "weeks4": {
         "title": "4 weeks subscribed",

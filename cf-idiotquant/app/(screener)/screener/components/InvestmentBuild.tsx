@@ -20,7 +20,7 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, points = BUILD_POINTS, pointsDetail, onShare }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -39,6 +39,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     pointsDetail?: ReactNode;
     /** 링크를 보내거나 복사했을 때. */
     onShare?: () => void;
+    /** 본 적이 있어도 들어올 때마다 사용법을 띄운다(로그인 전 메일 화면). */
+    guideEveryVisit?: boolean;
 }) {
     const t = useTranslations('investmentBuild');
     const locale = useLocale();
@@ -66,8 +68,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         return () => onSharePathChange(undefined);
     }, [onSharePathChange, sharePath]);
     const showGuideOnce = useCallback((node: HTMLElement | null) => {
-        if (node && !localStorage.getItem(GUIDE_SEEN_KEY)) setGuideStep(0);
-    }, []);
+        if (node && (guideEveryVisit || !localStorage.getItem(GUIDE_SEEN_KEY))) setGuideStep(0);
+    }, [guideEveryVisit]);
     // 탭으로 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
     const scrollTarget = useRef<number | null>(null);
     const treeFromScroll = useRef(false);
