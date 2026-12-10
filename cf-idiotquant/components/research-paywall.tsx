@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { getLocale } from "next-intl/server";
-import { RESEARCH_FEATURES, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
+import { earlyAccessStartPath, RESEARCH_FEATURES, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
+import { passPlans } from "@/app/(profile)/billing/PassPlanPricing";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { PageHeader } from "@/components/pageHeader";
 import StockAnalysisPreview from "@/components/stock-analysis-preview";
@@ -40,6 +41,22 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         : signedOut ? (english ? "Sign in" : "로그인")
         : (english ? "View subscription" : "구독 안내 보기");
     const checkoutUnavailable = english ? "New subscriptions are currently unavailable." : "현재 신규 구독을 신청할 수 없습니다.";
+    const launchPrice = `₩${passPlans["1m"].amount.toLocaleString("ko-KR")}`;
+    const earlyAccessOffer = access === "early-access-required" && (
+        <section aria-labelledby="early-access-offer" className="mt-4 rounded-lg border-2 border-[var(--service-ink)] bg-[var(--service-panel)] p-4 sm:p-5">
+            <h2 id="early-access-offer" className="text-lg font-bold">{english ? "Early access members pay ₩0 now" : "얼리액세스 회원은 지금 ₩0"}</h2>
+            <p className="mt-1 break-keep text-sm text-[var(--service-muted)]">
+                {english ? "See financial trends and risk signals for every Korean and US stock. We will email you before paid plans start."
+                    : "국내외 모든 종목의 재무 흐름과 위험 신호를 봅니다. 판매 시작 전에 메일로 알려 드립니다."}
+            </p>
+            <a href={earlyAccessStartPath(destination)} className="service-button mt-4 flex min-h-11 items-center justify-center bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">
+                {english ? "Start early access for free" : "얼리액세스로 무료 시작"}
+            </a>
+            <p className="mt-2 text-center text-sm text-[var(--service-muted)]">
+                {english ? `${launchPrice} per month after launch` : `정식 판매 시 1개월 ${launchPrice}`}
+            </p>
+        </section>
+    );
 
     if (stockAnalysis && !retry) {
         const subscriptionNote = signedOut
@@ -50,7 +67,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
             <section className="mx-auto w-full max-w-[60.5rem] px-4 py-5 sm:px-5 sm:py-8">
                 <PageHeader title={title} />
                 <StockAnalysisPreview english={english} />
-                <footer className="mt-4 flex flex-col gap-2 pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                {earlyAccessOffer || <footer className="mt-4 flex flex-col gap-2 pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <p className="break-keep text-sm text-[var(--service-muted)]">
                         {signedOut || billingEnabled ? subscriptionNote : checkoutUnavailable}
                     </p>
@@ -59,7 +76,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                             {action}
                         </Link>
                     )}
-                </footer>
+                </footer>}
             </section>
         );
     }
@@ -71,7 +88,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 <LockKeyhole aria-hidden="true" size={24} className="mb-4 text-brand-ink" />
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
                 <p className="mt-2 leading-7 text-[var(--service-muted)]">{feature.description}</p>
-                <p className="mt-5 font-semibold">
+                {earlyAccessOffer || <><p className="mt-5 font-semibold">
                     {retry ? (english ? "We couldn’t verify your subscription. Please try again." : "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.")
                         : (english ? "Stock search, screening, analysis, and comparison require a paid subscription." : "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.")}
                 </p>
@@ -79,7 +96,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                     <Link href={href} prefetch={false} className="service-button mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-ink px-4 font-semibold text-[var(--service-canvas)]">
                         {action}
                     </Link>
-                ) : <p className="mt-3 text-[var(--service-muted)]">{checkoutUnavailable}</p>}
+                ) : <p className="mt-3 text-[var(--service-muted)]">{checkoutUnavailable}</p>}</>}
             </div>
         </section>
     );
