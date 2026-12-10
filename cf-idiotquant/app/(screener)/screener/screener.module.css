@@ -710,3 +710,28 @@
   background: var(--screener-paper);
   font-size: 1rem;
 }
+
+.discoveryToolbar {
+    display: flex;
+    max-width: 1080px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 auto 10px;
+}
+.discoveryMarkets { display: flex; gap: 6px; }
+.discoveryMarkets button {
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid var(--service-line);
+    border-radius: 999px;
+    color: var(--service-muted);
+    font-size: .875rem;
+    font-weight: 700;
+}
+.discoveryMarkets button[aria-pressed="true"] {
+    border-color: var(--service-ink);
+    background: var(--service-panel);
+    color: var(--service-ink);
+}
+.discoveryResults { scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); }

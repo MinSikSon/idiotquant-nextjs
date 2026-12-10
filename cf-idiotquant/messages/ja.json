@@ -1510,5 +1510,91 @@
     "paidMonthly": "月 {price} 支払い · 韓国の付加価値税込み",
     "pretaxAnnual": "税抜 年 {price}",
     "pretaxMonthly": "税抜 月 {price}"
+  },
+  "discovery": {
+    "reapply": "変更した条件を適用するには「銘柄を見る」をもう一度選びます。",
+    "defaultOrder": "標準の並び順",
+    "scoreOrder": "抽出スコア順",
+    "ncavOrder": "NCAVの降順",
+    "treeTabs": "抽出条件の分類",
+    "treePanel": "{tree}の条件",
+    "nodeReady": "{name}、追加可能",
+    "treeReady": "追加できる条件があります",
+    "funnel": "条件ごとの該当銘柄数",
+    "title": "銘柄の抽出条件",
+    "strategy": "基本戦略",
+    "direct": "自分で設定",
+    "directHint": "条件を選んで開始",
+    "includedPoints": "戦略に含む · 0ポイント",
+    "baseIncluded": "基本戦略",
+    "funnelStrategy": "＋ 基本戦略",
+    "buildName": "適用条件",
+    "count": "条件に合う銘柄",
+    "apply": "銘柄を見る",
+    "add": "条件を追加",
+    "raise": "条件を強化",
+    "remove": "条件を緩和",
+    "maxLevel": "最高レベル",
+    "guide": "抽出条件の使い方",
+    "guide0Title": "抽出条件を選ぶ",
+    "guide0Body": "基本戦略を選ぶか自分で設定し、ポイントで条件を追加します。",
+    "guide1Title": "前提条件を確認",
+    "guide1Body": "ロックされた条件を選ぶと、先に必要な条件を確認できます。",
+    "guide2Title": "条件に合う銘柄を確認",
+    "guide2Body": "各条件で残る銘柄数を確認し、「銘柄を見る」を選びます。",
+    "legacy": "旧スクリーナー",
+    "newScreen": "新しいスクリーナー",
+    "results": "抽出結果",
+    "editNotice": "条件を変えると、該当銘柄数の見込みが更新されます。",
+    "trees": {
+      "value": {
+        "label": "割安度",
+        "desc": "株価と企業価値"
+      },
+      "quality": {
+        "label": "収益性",
+        "desc": "利益とキャッシュフロー"
+      },
+      "trade": {
+        "label": "取引",
+        "desc": "時価総額と売買代金"
+      },
+      "safety": {
+        "label": "リスク",
+        "desc": "取引状況と財務リスク"
+      },
+      "special": {
+        "label": "銘柄区分",
+        "desc": "株式の種類と上場区分"
+      }
+    },
+    "skills": {
+      "liquid": {
+        "icon": "売買代金",
+        "name": "最低売買代金",
+        "desc": "抽出基準日の売買代金が設定額以上の銘柄を残します。",
+        "levelKR": "売買代金 {value, number}億ウォン以上",
+        "levelUS": "売買代金 {value, number}百万ドル以上"
+      },
+      "graham": {
+        "icon": "G",
+        "name": "グレアム基準",
+        "desc": "黒字で1株当たり純資産が正、かつPERとPBRの積が22.5未満の銘柄を残します。",
+        "level": "PER × PBR < 22.5"
+      },
+      "tax": {
+        "icon": "税",
+        "name": "法人所得税",
+        "desc": "財務諸表上の法人所得税費用が正の企業を残します。",
+        "level": "法人所得税費用 > 0"
+      },
+      "mktcap": {
+        "name": "最低時価総額"
+      },
+      "w52": {
+        "name": "52週安値圏"
+      }
+    },
+    "failed": "抽出に失敗しました。もう一度お試しください。"
   }
 }

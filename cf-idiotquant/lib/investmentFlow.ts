@@ -23,7 +23,7 @@ export function screenerReturnPath(value: string | null) {
     if (!value?.startsWith("/screener")) return null;
     try {
         const url = new URL(value, "https://idiotquant.local");
-        return url.pathname === "/screener" ? `${url.pathname}${url.search}` : null;
+        return (url.pathname === "/screener" || url.pathname === "/screener/legacy") ? `${url.pathname}${url.search}` : null;
     } catch { return null; }
 }
 

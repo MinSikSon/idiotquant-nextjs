@@ -1510,5 +1510,91 @@
     "paidMonthly": "{price} billed monthly · Korean VAT included",
     "pretaxAnnual": "{price} per year before tax",
     "pretaxMonthly": "{price} per month before tax"
+  },
+  "discovery": {
+    "reapply": "Select View stocks again to apply your changes.",
+    "defaultOrder": "Default sort",
+    "scoreOrder": "Discovery score",
+    "ncavOrder": "NCAV descending",
+    "treeTabs": "Screening categories",
+    "treePanel": "{tree} criteria",
+    "nodeReady": "{name}, available to add",
+    "treeReady": "Criteria available to add",
+    "funnel": "Matching stocks by criteria",
+    "title": "Screening criteria",
+    "strategy": "Starting strategy",
+    "direct": "Start from scratch",
+    "directHint": "Choose your criteria",
+    "includedPoints": "Included · 0 points",
+    "baseIncluded": "Starting strategy",
+    "funnelStrategy": "+ Starting strategy",
+    "buildName": "Criteria in use",
+    "count": "Matching stocks",
+    "apply": "View stocks",
+    "add": "Add criterion",
+    "raise": "Tighten criterion",
+    "remove": "Relax criterion",
+    "maxLevel": "Highest level",
+    "guide": "Explore the criteria",
+    "guide0Title": "Choose screening criteria",
+    "guide0Body": "Choose a starting strategy or start from scratch, then spend points on criteria.",
+    "guide1Title": "Check prerequisites",
+    "guide1Body": "Open a locked criterion to see what to apply first.",
+    "guide2Title": "View matching stocks",
+    "guide2Body": "Check how many stocks pass each group, then select View stocks.",
+    "legacy": "Legacy screener",
+    "newScreen": "New screener",
+    "results": "Screening results",
+    "editNotice": "Editing criteria updates the estimated match count.",
+    "trees": {
+      "value": {
+        "label": "Valuation",
+        "desc": "Price and intrinsic value"
+      },
+      "quality": {
+        "label": "Profitability",
+        "desc": "Earnings and cash flow"
+      },
+      "trade": {
+        "label": "Trading",
+        "desc": "Market cap and turnover"
+      },
+      "safety": {
+        "label": "Risk",
+        "desc": "Trading status and financial risk"
+      },
+      "special": {
+        "label": "Stock type",
+        "desc": "Share class and listing type"
+      }
+    },
+    "skills": {
+      "liquid": {
+        "icon": "Turnover",
+        "name": "Minimum daily turnover",
+        "desc": "Keep stocks whose turnover on the scan date meets the selected minimum.",
+        "levelKR": "Turnover ≥ ₩{billions, number}B",
+        "levelUS": "Turnover ≥ ${value, number}M"
+      },
+      "graham": {
+        "icon": "G",
+        "name": "Graham criterion",
+        "desc": "Keep profitable companies with positive book value per share and a P/E × P/B below 22.5.",
+        "level": "P/E × P/B < 22.5"
+      },
+      "tax": {
+        "icon": "Tax",
+        "name": "Corporate income tax",
+        "desc": "Keep companies reporting a positive income tax expense.",
+        "level": "Income tax expense > 0"
+      },
+      "mktcap": {
+        "name": "Minimum market cap"
+      },
+      "w52": {
+        "name": "Near 52-week low"
+      }
+    },
+    "failed": "Screening failed. Please try again."
   }
 }

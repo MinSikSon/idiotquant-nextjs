@@ -15,7 +15,7 @@ const BUILD_OFF: Required<BuildFilters> = {
     excludePreferred: false, excludeHoldings: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false,
 };
 
-export type TreeId = 'value' | 'quality' | 'safety' | 'special';
+export type TreeId = 'value' | 'quality' | 'safety' | 'special' | 'trade';
 export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[] = [
     { id: 'value', label: '가치', desc: '싸게 사기' },
     { id: 'quality', label: '수익', desc: '돈 버는 회사' },
@@ -25,9 +25,10 @@ export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[]
 
 export type SkillId = 'pbr' | 'per' | 'ncav' | 'profit' | 'roe' | 'cash' | 'clean' | 'mktcap' | 'liquid' | 'w52' | 'outlier'
     | 'preferred' | 'holding' | 'adr' | 'china';
-type Level = { label: string; patch: Partial<BuildFilters>; tag?: string };
-export interface Skill {
-    id: SkillId;
+export type ConditionId = SkillId | 'graham' | 'tax';
+type Level = { label: string; patch: Partial<BuildFilters & Pick<ScreenerFilters, 'minTrAmt' | 'minIncomeTax'>>; tag?: string };
+export interface Skill<Id extends ConditionId = SkillId> {
+    id: Id;
     tree: TreeId;
     tier: 1 | 2 | 3;
     slot: 'left' | 'center' | 'right';
@@ -35,7 +36,7 @@ export interface Skill {
     name: string;
     desc: string;
     levels: (country: Country) => Level[];
-    requires?: { id: SkillId; level: number };
+    requires?: { id: Id; level: number };
     /** 통과한 종목끼리 줄을 세울 값. reason 이 없으면 메일에 후보 안 순위를 적는다. */
     rank?: { value: (row: Row) => number | null; better: 'low' | 'high'; reason?: (value: number) => string };
 }
@@ -97,11 +98,11 @@ export const BUILD_POINTS = 10;
 /** 회원 메일에 시장별로 싣는 종목 수. 신청 화면의 후보 수와 실제 메일이 같은 값을 쓴다. */
 export const MAILING_PICKS_PER_MARKET = 5;
 export const BUILD_MAX_POINTS = 15;
-export type Build = Record<SkillId, number>;
+export type Build = Record<SkillId, number> & Partial<Record<Exclude<ConditionId, SkillId>, number>>;
 export const EMPTY_BUILD: Build = Object.fromEntries(SKILLS.map(skill => [skill.id, 0])) as Build;
 
 const skillOf = (id: SkillId) => SKILLS.find(skill => skill.id === id)!;
-export const maxLevel = (skill: Skill) => skill.levels('KR').length;
+export const maxLevel = (skill: Skill<ConditionId>) => skill.levels('KR').length;
 export const spentPoints = (build: Build) => SKILLS.reduce((sum, skill) => sum + build[skill.id], 0);
 export const isUnlocked = (build: Build, skill: Skill) => !skill.requires || build[skill.requires.id] >= skill.requires.level;
 export const treePoints = (build: Build, tree: TreeId) => SKILLS.filter(skill => skill.tree === tree).reduce((sum, skill) => sum + build[skill.id], 0);

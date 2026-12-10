@@ -29,7 +29,7 @@ export async function loadSnapshot(id: string, signal?: AbortSignal): Promise<Re
 export async function createScreenLink(path: string, origin: string, signal: AbortSignal) {
   const url = new URL(path, origin);
   if (url.origin !== origin) throw new Error('서비스 주소만 공유할 수 있습니다.');
-  const kind = url.pathname === '/screener' ? 'screener' : url.pathname === '/calculator' ? 'calculator' : null;
+  const kind = (url.pathname === '/screener' || url.pathname === '/screener/legacy') ? 'screener' : url.pathname === '/calculator' ? 'calculator' : null;
   if (!kind || url.href.length <= 120 || url.searchParams.get('filter') === 'liked') return url.href;
 
   const snapshot: ResultSnapshot = {
