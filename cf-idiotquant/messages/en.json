@@ -966,7 +966,7 @@
     "tradingValue": "Trading value",
     "cashHistory": "Operating cash flow for the last three fiscal years",
     "unknown": "Unavailable: {fields}",
-    "description": "China-based small caps are U.S.-listed, headquartered in China, and worth under $300 million. Low liquidity means under ₩300 million in daily trading value in Korea or $100,000 in the U.S. Cash burn means negative operating cash flow for three consecutive fiscal years.",
+    "description": "China-based small caps are U.S.-listed, headquartered in China or Hong Kong, and worth under $300 million. Low liquidity means under ₩300 million in daily trading value in Korea or $100,000 in the U.S. Cash burn means negative operating cash flow for three consecutive fiscal years.",
     "unverified": "Risk data unavailable"
   },
   "strategies": {
@@ -1238,6 +1238,7 @@
     "applyBuild": "Apply build",
     "countLabel": "Today's candidates",
     "countLabelDated": "{date} candidates",
+    "scanDaysAgo": "{days}d ago",
     "countKR": "Korea",
     "countUS": "US",
     "pickMarket": "Pick at least one market.",
@@ -1416,7 +1417,7 @@
       "china": {
         "icon": "CN",
         "name": "No Chinese companies",
-        "desc": "Removes US-listed companies headquartered in China. Level 1 removes those under $300M market cap; level 2 removes all of them. Korean stocks are not affected.",
+        "desc": "Removes US-listed companies headquartered in China or Hong Kong. Level 1 removes those under $300M market cap; level 2 removes all of them. Korean stocks are not affected.",
         "level1": "Exclude Chinese companies under $300M",
         "level2": "Exclude all Chinese companies"
       }

@@ -32,6 +32,18 @@ export function shortScanDate(value: unknown) {
     return typeof value === "string" && /^\d{8}$/.test(value) ? `${value.slice(4, 6)}.${value.slice(6, 8)}` : null;
 }
 
+/** 스캔은 시장마다 15일 주기로 돌고, 결과 날짜는 수집이 끝나는 날이라 정상이어도 17일까지 묵는다.
+ *  이보다 오래되면 스캔이 멈춘 것이므로 날짜 대신 며칠 지났는지를 보인다. */
+export const STALE_SCAN_DAYS = 17;
+
+/** YYYYMMDD 스캔 날짜가 오늘(KST)보다 며칠 전인지. 날짜가 아니면 null. */
+export function scanAgeDays(value: unknown, now = Date.now()) {
+    if (typeof value !== "string" || !/^\d{8}$/.test(value)) return null;
+    const scan = Date.UTC(Number(value.slice(0, 4)), Number(value.slice(4, 6)) - 1, Number(value.slice(6, 8)));
+    const today = Math.floor((now + 9 * 3600_000) / 86400_000) * 86400_000;
+    return Math.round((today - scan) / 86400_000);
+}
+
 /** 로그인 전 /mailing 에서 빌드를 찍고 요금제를 고르면, 로그인 뒤 이 주소로 돌아와 가입한 메일로 바로 신청한다.
  *  유료를 고르면 신청을 먼저 마치고 next 로 결제를 이어 간다. */
 export function mailingSignupPath(preference: string, next?: string) {

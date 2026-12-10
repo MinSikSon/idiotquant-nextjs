@@ -5,7 +5,8 @@ import { LOW_TR_AMT_EOK } from "@/lib/utils/stockRisk";
 export function screenerRisks(item: Record<string, any>, country: "KR" | "US" = item.country === "US" ? "US" : "KR") {
     const headquarters = String(item.headquarters_country ?? "").trim().toUpperCase();
     const cap = scanMarketCap(item, country);
-    const chinese = ["CN", "CHN", "CHINA", "中国", "중국"].includes(headquarters);
+    // 홍콩 본사도 중국 규제·회계 감독 위험을 같이 진다(2026-12-10 직접 요청).
+    const chinese = ["CN", "CHN", "CHINA", "中国", "중국", "HK", "HKG", "HONG KONG", "香港", "홍콩"].includes(headquarters);
     const china = country !== "US" ? false : !headquarters ? null : chinese;
     const chinaSmall = country !== "US" ? false
         : !headquarters || cap <= 0 ? null

@@ -85,7 +85,7 @@ export const SKILLS: readonly Skill[] = [
         levels: fixed([{ label: '지주사 제외', patch: { excludeHoldings: true } }]) },
     { id: 'adr', tree: 'special', tier: 2, slot: 'right', icon: 'ADR', name: 'ADR 제외', desc: '외국 회사 주식을 예탁증서로 거래하는 미국 상장 종목을 뺍니다. 국내 종목에는 적용하지 않습니다.', requires: { id: 'preferred', level: 1 },
         levels: fixed([{ label: 'ADR 제외', patch: { excludeAdr: true } }]) },
-    { id: 'china', tree: 'special', tier: 3, slot: 'right', icon: '中', name: '중국 기업 제외', desc: '본사가 중국인 미국 상장 종목을 뺍니다. 1레벨은 시가총액 3억 달러 미만만, 2레벨은 크기와 관계없이 모두 뺍니다. 국내 종목에는 적용하지 않습니다.', requires: { id: 'adr', level: 1 },
+    { id: 'china', tree: 'special', tier: 3, slot: 'right', icon: '中', name: '중국 기업 제외', desc: '본사가 중국·홍콩인 미국 상장 종목을 뺍니다. 1레벨은 시가총액 3억 달러 미만만, 2레벨은 크기와 관계없이 모두 뺍니다. 국내 종목에는 적용하지 않습니다.', requires: { id: 'adr', level: 1 },
         levels: fixed([
             { label: '시총 3억 달러 미만 중국 기업 제외', patch: { excludeChinaSmall: true } },
             { label: '중국 기업 전부 제외', patch: { excludeChina: true } },

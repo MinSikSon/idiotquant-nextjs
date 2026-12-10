@@ -32,3 +32,13 @@ test('후보 수 옆 기준일은 스캔 자료의 가장 늦은 날짜를 MM.DD
     assert.equal(shortScanDate(null), null);
     assert.equal(shortScanDate('2026-12'), null);
 });
+
+test('scan date older than the 15-day cycle reads as stale', async () => {
+    const { scanAgeDays, STALE_SCAN_DAYS } = await import('../lib/mailingPreferences.ts');
+    const now = Date.parse('2026-12-10T03:00:00Z'); // 12.10 12:00 KST
+    assert.equal(scanAgeDays('20261111', now), 29);
+    assert.ok(scanAgeDays('20261111', now)! > STALE_SCAN_DAYS);
+    assert.equal(scanAgeDays('20261126', now), 14);
+    assert.equal(scanAgeDays('20261209', Date.parse('2026-12-09T15:30:00Z')), 1, 'KST 자정이 지나면 하루가 지난다');
+    assert.equal(scanAgeDays(null, now), null);
+});
