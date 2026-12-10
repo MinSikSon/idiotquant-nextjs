@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { getLocale } from "next-intl/server";
-import { earlyAccessStartPath, RESEARCH_FEATURES, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
+import { EARLY_ACCESS, earlyAccessStartPath, RESEARCH_FEATURES, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
 import { passPlans } from "@/app/(profile)/billing/PassPlanPricing";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { PageHeader } from "@/components/pageHeader";
-import StockAnalysisPreview from "@/components/stock-analysis-preview";
+import ResearchLockPreview from "@/components/research-lock-preview";
+import { readLetterPick } from "@/lib/letterPick";
 
 export default async function ResearchPaywall({ path, access, searchParams }: {
     path: ResearchPath;
@@ -62,21 +63,20 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         const subscriptionNote = signedOut
             ? (english ? "Sign in to check your access to stock analysis." : "종목 분석을 이용하려면 로그인해 주세요.")
             : (english ? "Analyzing real stocks requires a paid subscription." : "실제 종목을 분석하려면 유료 구독이 필요합니다.");
+        const earlyNote = english ? `Early access members pay ₩0 now · ${launchPrice} per month after launch` : `얼리액세스 회원은 지금 ₩0 · 정식 판매 시 1개월 ${launchPrice}`;
+        const offer = access === "early-access-required"
+            ? { href: earlyAccessStartPath(destination), label: english ? "Start early access for free" : "얼리액세스로 무료 시작", note: earlyNote }
+            : signedOut && EARLY_ACCESS
+                ? { href: `/login?${new URLSearchParams({ callbackUrl: earlyAccessStartPath(destination) })}`, label: english ? "Sign in and start for free" : "로그인하고 무료로 시작", note: earlyNote }
+                : signedOut || billingEnabled ? { href, label: action, note: subscriptionNote } : null;
 
         return (
-            <section className="mx-auto w-full max-w-[60.5rem] px-4 py-5 sm:px-5 sm:py-8">
+            <section className="mx-auto w-full max-w-[60.5rem] px-4 pt-5 pb-36 sm:px-5 sm:pt-8">
                 <PageHeader title={title} />
-                <StockAnalysisPreview english={english} />
-                {earlyAccessOffer || <footer className="mt-4 flex flex-col gap-2 pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                    <p className="break-keep text-sm text-[var(--service-muted)]">
-                        {signedOut || billingEnabled ? subscriptionNote : checkoutUnavailable}
-                    </p>
-                    {(signedOut || billingEnabled) && (
-                        <Link href={href} prefetch={false} className="service-button inline-flex min-h-11 shrink-0 items-center justify-center bg-brand px-4 py-2 font-semibold text-brand-on hover:bg-brand-hover">
-                            {action}
-                        </Link>
-                    )}
-                </footer>}
+                <ResearchLockPreview pick={path === "/analyze" ? readLetterPick(searchParams) : null} english={english} action={offer ? <>
+                    <a href={offer.href} className="service-button flex min-h-11 items-center justify-center bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">{offer.label}</a>
+                    <p className="mt-1.5 break-keep text-center text-sm text-[var(--service-muted)]">{offer.note}</p>
+                </> : <p className="break-keep text-center text-sm text-[var(--service-muted)]">{checkoutUnavailable}</p>} />
             </section>
         );
     }
