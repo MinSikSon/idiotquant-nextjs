@@ -85,7 +85,7 @@ export interface ScreenerFilters {
     excludePreferred: boolean;
     excludeAdr: boolean;
     excludeChinaSmall?: boolean;
-    /** 크기와 관계없이 본사가 중국인 미국 상장 종목을 뺀다. */
+    /** 크기와 관계없이 본사가 중국·홍콩인 미국 상장 종목을 뺀다. */
     excludeChina?: boolean;
     excludeLowLiquidity?: boolean;
     excludeCashBurn?: boolean;

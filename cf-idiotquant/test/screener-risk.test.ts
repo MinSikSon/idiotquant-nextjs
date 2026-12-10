@@ -10,6 +10,7 @@ test('중국 소재 소형주: 상장 시장과 본사 소재지를 구별하고
     assert.equal(screenerRisks(us({ headquarters_country: 'CN' })).chinaSmall, true);
     assert.equal(screenerRisks(us({ headquarters_country: 'CN', market_cap: 300_000_000 })).chinaSmall, false);
     assert.equal(screenerRisks(us({ headquarters_country: 'US', name: 'China ADR' })).chinaSmall, false);
+    assert.equal(screenerRisks(us({ headquarters_country: 'HK' })).chinaSmall, true, '홍콩 본사도 중국 기업으로 본다');
     assert.equal(screenerRisks(us({ name: 'China ADR' })).chinaSmall, null);
     assert.equal(screenerRisks(us({ headquarters_country: 'CN', market_cap: null })).chinaSmall, null);
     assert.equal(screenerRisks({ headquarters_country: 'CN' }, 'KR').chinaSmall, false);
