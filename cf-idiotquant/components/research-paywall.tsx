@@ -14,10 +14,11 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
     searchParams: Record<string, string | string[] | undefined>;
 }) {
     const english = (await getLocale()) === "en";
-    const titles: Record<ResearchPath, string> = { "/search": "Stock search", "/screener": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison", "/backtest": "Backtest" };
+    const titles: Record<ResearchPath, string> = { "/search": "Stock search", "/screener": "Stock screener", "/screener/legacy": "Stock screener", "/analyze": "Stock analysis", "/compare": "Stock comparison", "/backtest": "Backtest" };
     const descriptions: Record<ResearchPath, string> = {
         "/search": "Find Korean and US stocks by company name or ticker.",
         "/screener": "Find Korean and US stocks using financial filters and investing strategies.",
+        "/screener/legacy": "Find Korean and US stocks using financial filters and investing strategies.",
         "/analyze": "Review financial statements, valuation estimates, and risk indicators for a stock.",
         "/compare": "Compare financial metrics and historical price changes across stocks.",
         "/backtest": "Evaluate strategies and portfolio performance using historical stock screening data.",

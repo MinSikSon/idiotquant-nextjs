@@ -38,6 +38,8 @@ import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
+import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { applyDiscovery, discoveryCode, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
@@ -253,7 +255,7 @@ function StrategyCell({ label, count, active, title, onClick }: {
 function SortableHeader({ label, sortKey: key, currentKey, order, onToggle, relevant, title }: {
     label: string;
     sortKey: DiscoverySortKey;
-    currentKey: DiscoverySortKey;
+    currentKey: DiscoverySortKey | null;
     order: SortOrder;
     onToggle: (k: DiscoverySortKey) => void;
     relevant?: boolean;
@@ -465,10 +467,13 @@ function DrawerCheck({ checked, onChange, label, delta }: {
 // 기본 정렬. 예전엔 저평가 점수순이었는데 등급·점수를 화면에서 감추면서 보이지 않는
 // 값으로 순서가 정해지게 돼, 목록에 실제로 보이는 NCAV 비율을 기준으로 바꿨다.
 
-function ScreenerContent() {
+type ScreenerScreenProps = { discovery?: boolean; path?: "/screener" | "/screener/legacy" };
+
+function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScreenProps = {}) {
   const locale = useLocale();
   const t = useTranslations("screener");
   const nav = useTranslations("nav");
+  const discoveryText = useDiscoveryText();
   const analysis = useTranslations("analysis");
   const { toasts, addToast, removeToast } = useToast();
   const strategyText = useStrategyText();
@@ -481,6 +486,10 @@ function ScreenerContent() {
         if (shared && !params.has('country')) params.set('country', shared.country);
         return params;
     }, [rawSearchParams]);
+    const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
+    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? EMPTY_RECIPE);
+    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery?.recipe ?? null);
+    const resultsRef = useRef<HTMLDivElement>(null);
     const [sharedWorldcup] = useState(() => readWorldcupCode(rawSearchParams.get('w')));
     const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
     const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
@@ -498,8 +507,8 @@ function ScreenerContent() {
     const requestedDate = isAdmin && !weeklyPeriod ? selectedDate : "latest";
     // 비로그인 시 관심종목 사용 → 로그인 페이지로 유도 (복귀 URL 보존)
     const requireLogin = useCallback(() => {
-        router.push(`/login?callbackUrl=${encodeURIComponent(`/screener${window.location.search}`)}`);
-    }, [router]);
+        router.push(`/login?callbackUrl=${encodeURIComponent(`${path}${window.location.search}`)}`);
+    }, [router, path]);
     const ncavDailyList = useAppSelector(selectNcavDailyList);
     const likedTickersArr = useAppSelector(selectLikedTickers);
     const likedList = useAppSelector(selectLikedList);
@@ -509,12 +518,12 @@ function ScreenerContent() {
     // (다른 페이지 다녀와 URL 파라미터가 없어도 마지막 필터를 그대로 복원)
     const [saved] = useState(() => {
         // 공개 미리보기에서 이어오면 이전 개인 필터 대신 명시한 조건부터 시작한다.
-        if (sharedWorldcup || sharedBuild || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
+        if (discovery || sharedWorldcup || sharedBuild || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
         try { return JSON.parse(localStorage.getItem('screener:filters') || '{}') as Record<string, any>; }
         catch { return {} as Record<string, any>; }
     });
     const [country, setCountry] = useState<"KR" | "US">(() =>
-        (searchParams.get('country') ?? saved.country) === 'US' ? 'US' : 'KR'
+        sharedDiscovery?.country ?? ((searchParams.get('country') ?? saved.country) === 'US' ? 'US' : 'KR')
     );
     const urlExclude = useMemo(() => searchParams.get('exclude')?.split(',') ?? null, [searchParams]);
     const initExclude = (key: string): boolean =>
@@ -543,6 +552,7 @@ function ScreenerContent() {
         const s = (searchParams.get('sort') ?? saved.sort) as DiscoverySortKey;
         return VALID_SORT_KEYS.includes(s) ? s : DEFAULT_SORT;
     });
+    const [customOrder, setCustomOrder] = useState(() => searchParams.has('sort') || searchParams.has('order'));
     const [sortOrder, setSortOrder] = useState<SortOrder>(() =>
         (searchParams.get('order') ?? saved.order) === 'asc' ? 'asc' : 'desc'
     );
@@ -661,6 +671,17 @@ function ScreenerContent() {
     // 현재 필터 상태를 그대로 재현하는 쿼리 스트링 (URL 동기화 + 공유 링크 공용)
     const queryString = useMemo(() => {
         const params = new URLSearchParams();
+        if (discovery) {
+            if (!appliedRecipe) return country === 'US' ? 'country=US' : '';
+            params.set('r', discoveryCode(country, appliedRecipe));
+            if (customOrder) {
+                params.set('sort', sortKey);
+                if (sortOrder !== 'desc') params.set('order', sortOrder);
+            }
+            if (viewMode !== DEFAULT_VIEW) params.set('view', viewMode);
+            if (groupMode !== 'none') params.set('group', groupMode);
+            return params.toString();
+        }
         const proposal = worldcupFilters(worldcupAnswers, country);
         const code = worldcupCode(country, worldcupAnswers);
         const compact = code && proposal.excludeDeficit === excludeDeficit && proposal.maxPer === maxPer && proposal.maxPbr === maxPbr;
@@ -703,7 +724,7 @@ function ScreenerContent() {
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [discovery, appliedRecipe, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -746,10 +767,10 @@ function ScreenerContent() {
         if (!toolbar) return;
         let mounted = true;
         queueMicrotask(() => {
-            if (!mounted || window.location.pathname !== '/screener') return;
+            if (!mounted || window.location.pathname !== path) return;
             // Native history keeps this client-side and avoids another server request.
             const search = queryString ? `?${queryString}` : '';
-            if (window.location.search !== search) window.history.replaceState(null, '', `/screener${search}`);
+            if (window.location.search !== search) window.history.replaceState(null, '', `${path}${search}`);
             try {
                 if (savedFilters !== null) localStorage.setItem('screener:filters', savedFilters);
                 else localStorage.removeItem('screener:filters');
@@ -758,7 +779,7 @@ function ScreenerContent() {
             } catch { /* The URL still reflects the filters when storage is unavailable. */ }
         });
         return () => { mounted = false; };
-    }, [queryString, savedFilters]);
+    }, [queryString, savedFilters, path]);
 
     const handleRefresh = useCallback(() => {
         void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));
@@ -766,13 +787,14 @@ function ScreenerContent() {
     }, [dispatch, country, requestedDate, weeklyPeriod]);
 
     const toggleSort = useCallback((key: DiscoverySortKey) => {
+        setCustomOrder(true);
         setSortKey(prev => {
-            if (prev === key) { setSortOrder(o => o === "asc" ? "desc" : "asc"); return key; }
+            if (prev === key && (!discovery || customOrder)) { setSortOrder(o => o === "asc" ? "desc" : "asc"); return key; }
             setSortOrder("desc");
             return key;
         });
         setDisplayCount(DAILY_PAGE_SIZE);
-    }, []);
+    }, [discovery, customOrder]);
 
     const toggleStrategy = useCallback((id: string) => {
         setActiveStrategyIds(prev => {
@@ -843,9 +865,15 @@ function ScreenerContent() {
         return country === 'US' ? withUsEngNames(list, ticker => usDirectory?.get(ticker)?.name) : list;
     }, [ncavDailyList.list, country, usDirectory]);
 
-    const filteredList = useMemo(() => {
-        return sortList([...applyFilters(baseList, filters)], sortKey, sortOrder);
-    }, [baseList, filters, sortKey, sortOrder]);
+    const orderedResults = useMemo(() => {
+        if (discovery && !appliedRecipe) return { items: [], ranked: false };
+        const matching = appliedRecipe ? applyDiscovery(baseList, country, appliedRecipe) : applyFilters(baseList, filters);
+        const items = sortList([...matching], discovery && !customOrder ? DEFAULT_SORT : sortKey,
+            discovery && !customOrder ? 'desc' : sortOrder);
+        const scores = appliedRecipe && !customOrder ? rankDiscovery(items, appliedRecipe) : null;
+        return scores ? { items: scores.map(entry => entry.row), ranked: true } : { items, ranked: false };
+    }, [discovery, appliedRecipe, baseList, country, filters, customOrder, sortKey, sortOrder]);
+    const filteredList = orderedResults.items;
 
     // 묶기·복사·공유·결과 해석은 화면에서 볼 수 있는 결과를 함께 사용한다.
     const accessibleList = useMemo(() => isLoggedIn ? filteredList : filteredList.slice(0, PREVIEW_SIZE), [isLoggedIn, filteredList]);
@@ -955,9 +983,26 @@ function ScreenerContent() {
     const resultsFailed = ncavDailyList.state === 'rejected';
     const resultName = t("scanData");
 
-    const returnPath = `/screener${queryString ? `?${queryString}` : ''}`;
+    const bindDiscoveryLocation = useCallback((element: HTMLDivElement | null) => {
+        if (!element) return;
+        let mounted = true;
+        queueMicrotask(() => {
+            if (!mounted || window.location.pathname !== path) return;
+            const search = queryString ? `?${queryString}` : '';
+            if (window.location.search !== search) window.history.replaceState(null, '', `${path}${search}`);
+        });
+        return () => { mounted = false; };
+    }, [path, queryString]);
+
+    const returnPath = `${path}${queryString ? `?${queryString}` : ''}`;
     const shareParams = new URLSearchParams(queryString);
-    if (filterMethod === 'manual' || !shareParams.has('w')) shareParams.set('from', 'share');
+    if (discovery) shareParams.set('r', discoveryCode(country, draftRecipe));
+    else if (filterMethod === 'manual' || !shareParams.has('w')) shareParams.set('from', 'share');
+    const sharePath = discovery ? `${path}?${shareParams}`
+        : filterMethod === 'worldcup' && worldcupSharePath
+        ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
+        : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
+    const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     // 종목 비교는 관리자만 쓴다. 일반 사용자는 ETF 초안 담기 선택만 남는다.
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1198,6 +1243,10 @@ function ScreenerContent() {
     const changeMarket = (value: 'KR' | 'US') => {
         if (country === value) return;
         setCountry(value);
+        if (discovery) {
+            setDraftRecipe(recipe => discoveryRecipeFor(value, recipe));
+            setAppliedRecipe(null);
+        }
         setEtfSelectionError('');
         setWorldcupAnswers([]);
         setSelectedDate("latest");
@@ -1211,6 +1260,17 @@ function ScreenerContent() {
         setExcludeManaged(false);
         setExcludeDelisting(false);
         setDisplayCount(DAILY_PAGE_SIZE);
+    };
+
+    const applyRecipe = () => {
+        setAppliedRecipe(draftRecipe);
+        setDisplayCount(DAILY_PAGE_SIZE);
+        requestAnimationFrame(() => {
+            const result = resultsRef.current;
+            if (!result) return;
+            result.focus({ preventScroll: true });
+            result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
     };
 
     return (
@@ -1230,7 +1290,7 @@ function ScreenerContent() {
                         ? t("loading")
                         : resultsFailed
                             ? t("failed")
-                            : t("count", { count: matchedTotal })}
+                            : discovery && !appliedRecipe ? formattedDate : t("count", { count: matchedTotal })}
                 </span>}
                 meta={(
                     isLoading ? (
@@ -1243,20 +1303,22 @@ function ScreenerContent() {
                     ) : (
                         <>
                             {formattedDate && <><span className="font-mono">{formattedDate}</span><span>·</span></>}
-                            <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>
-                            {ncavDailyList.list.length !== filteredList.length && (
+                            {(!discovery || appliedRecipe) && <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>}
+                            {(!discovery || appliedRecipe) && ncavDailyList.list.length !== filteredList.length && (
                                 <span className="text-neutral-300 dark:text-neutral-600">{t("totalCount", { count: ncavDailyList.list.length })}</span>
                             )}
                         </>
                     )
                 )}
-                share={{ path: filterMethod === 'worldcup' && worldcupSharePath ? worldcupSharePath : filterMethod === 'build' && buildSharePath ? buildSharePath : `/screener?${shareParams}` }}
+                share={{ path: sharePath }}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
                         {t("refresh")}
                     </button>
-                    {filterMethod === 'build' ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} /> : <ScreenerUsageGuide />}
+                    {discovery || filterMethod === 'build'
+                        ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} translate={discovery ? discoveryText : undefined} />
+                        : <ScreenerUsageGuide />}
                     {scanningInProgress && filterMethod === 'manual' && (
                         <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
                             <Clock size={13} className="mt-1 shrink-0" />
@@ -1324,7 +1386,27 @@ function ScreenerContent() {
                 </div>
             </div>}
 
-            <div className="service-container pt-2 md:pt-5">
+            {discovery && <div ref={bindDiscoveryLocation} className="service-container pt-2 md:pt-5">
+                <div className={styles.discoveryToolbar}>
+                    <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
+                        <button type="button" aria-pressed={country === 'KR'} onClick={() => changeMarket('KR')}>{t("kr")}</button>
+                        <button type="button" aria-pressed={country === 'US'} onClick={() => changeMarket('US')}>{t("us")}</button>
+                    </div>
+                    <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>
+                </div>
+                {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                    <span>{discoveryText('failed')}</span>
+                    <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
+                </div>}
+                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe}
+                    countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
+                    guideRequest={buildGuideRequest} onApply={applyRecipe} />
+            </div>}
+            {!discovery && path === '/screener/legacy' && <div className="service-container flex justify-end">
+                <Link href={`/screener${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('newScreen')}</Link>
+            </div>}
+
+            {!discovery && <div className="service-container pt-2 md:pt-5">
                 <section aria-label={t("overview")} className={styles.overview}>
                     <div className={styles.overviewIntro}>
                         <h2>{etfCreationMode ? t("etfTitle") : t("title")}</h2>
@@ -1368,9 +1450,9 @@ function ScreenerContent() {
                         </div>
                     </div>
                 </section>
-            </div>
+            </div>}
 
-            <div id="screener-worldcup" className={styles.worldcupSection} hidden={filterMethod !== 'worldcup'}>
+            {!discovery && <div id="screener-worldcup" className={styles.worldcupSection} hidden={filterMethod !== 'worldcup'}>
                 <div className="service-container">
                     <button
                         type="button"
@@ -1390,9 +1472,9 @@ function ScreenerContent() {
                             setDisplayCount(DAILY_PAGE_SIZE); setFilterOpen(false); setFilterMethod('manual');
                         }} />
                 </div>
-            </div>
+            </div>}
 
-            {filterMethod === 'build' && <div id="screener-build" className={styles.worldcupSection}>
+            {!discovery && filterMethod === 'build' && <div id="screener-build" className={styles.worldcupSection}>
                 <div className="service-container">
                     <button type="button" ref={focusFilterControl} className={styles.actionQuiet} onClick={() => setFilterMethod('manual')}>
                         직접 필터로 돌아가기
@@ -1415,7 +1497,7 @@ function ScreenerContent() {
             </div>}
 
             {/* 검색은 상단바에, 전략 조건·정렬·필터는 본문에 둔다. */}
-            <div className={cn(
+            {!discovery && <div className={cn(
                 styles.filterSection,
                 filterMethod !== 'manual' && "hidden"
             )}>
@@ -1535,10 +1617,10 @@ function ScreenerContent() {
                         );
                     })()}
                 </div>
-            </div>
+            </div>}
 
             {/* ── 필터 서랍 ── */}
-            {filterOpen && (
+            {!discovery && filterOpen && (
                 <div ref={bindFilterDrawer} id="screener-filters" aria-label={t("advanced")} className={styles.drawer}>
                     <div className="service-container">
                         <section className={styles.drawerFrame}>
@@ -1905,7 +1987,7 @@ function ScreenerContent() {
             )}
 
             {/* ── 전략 가이드 패널 ── */}
-            {filterMethod === 'manual' && showGuide && (
+            {!discovery && filterMethod === 'manual' && showGuide && (
                 <div className="service-container py-2">
                     <section className={cn(styles.panelSurface, "p-3 sm:p-4")}>
                         <div className="flex items-center justify-between mb-4">
@@ -1959,7 +2041,10 @@ function ScreenerContent() {
 
             {/* ── 종목 리스트 ── */}
 
-            <div className={cn('service-container pt-2 sm:pt-4 pb-20', filterMethod !== 'manual' && 'hidden')}>
+            <div ref={resultsRef} tabIndex={discovery ? -1 : undefined}
+                aria-label={discovery ? discoveryText('results') : undefined} role={discovery ? 'region' : undefined}
+                className={cn('service-container pt-2 sm:pt-4 pb-20', styles.discoveryResults)}
+                hidden={discovery ? !appliedRecipe : filterMethod !== 'manual'}>
 
 
                 {isLoading && (
@@ -1994,7 +2079,7 @@ function ScreenerContent() {
                                     <p className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
                                         {t("noMatch")}
                                     </p>
-                                    <div className="mt-2 flex flex-wrap justify-center gap-2">
+                                    {discovery ? <p className="mt-2 text-sm">{discoveryText('editNotice')}</p> : <div className="mt-2 flex flex-wrap justify-center gap-2">
                                         {emptySuggestion ? (
                                             <button type="button" onClick={() => { emptySuggestion.clear(); setDisplayCount(DAILY_PAGE_SIZE); }} className={styles.action}>
                                                 &lsquo;{emptySuggestion.label}&rsquo; 해제 · {emptySuggestion.count}종목 충족
@@ -2005,13 +2090,14 @@ function ScreenerContent() {
                                         {activeStrategyIds.size > 0 && (
                                             <button type="button" onClick={clearStrategies} className={styles.action}>전략 선택 해제</button>
                                         )}
-                                    </div>
+                                    </div>}
                                 </>
                             )}
                         </div>
                     </div>
                 )}
 
+                {resultsOutdated && <p className="mb-2 text-sm text-[var(--service-muted)]">{discoveryText('reapply')}</p>}
                 {!isLoading && filteredList.length > 0 && (
                     <>
                     <Tabs.Root value={viewMode} onValueChange={value => setViewMode(parseViewMode(value))} className={styles.resultsWorkbench}>
@@ -2040,7 +2126,13 @@ function ScreenerContent() {
                         <div className={styles.resultsHeading}>
                             <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
                                 {t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
+                                {appliedRecipe?.strategy && <span className="ml-2 text-xs text-[var(--service-muted)]">{strategyText(appliedRecipe.strategy)}</span>}
                             </h2>
+                            {discovery && (customOrder ? (
+                                <button type="button" className={styles.actionQuiet} onClick={() => {
+                                    setCustomOrder(false); setDisplayCount(DAILY_PAGE_SIZE);
+                                }}>{discoveryText('defaultOrder')}</button>
+                            ) : <span className="text-xs text-[var(--service-muted)]">{discoveryText(orderedResults.ranked ? 'scoreOrder' : 'ncavOrder')}</span>)}
                             {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>선택 취소</button>}
                             <button
                                 onClick={() => setShowInsights(v => !v)}
@@ -2109,12 +2201,12 @@ function ScreenerContent() {
                         <div className="bg-surface-card dark:bg-surface-dark-card overflow-x-auto">
                             <div className="min-w-[17rem]">
                                 <div className={cn("grid gap-0.5 min-[360px]:gap-1 lg:gap-4 items-center px-2 sm:px-4 sm:py-2.5 lg:px-6 lg:py-1 bg-surface-canvas dark:bg-surface-dark border-b border-neutral-200 dark:border-border-subtle-dark", TABLE_COLUMNS)}>
-                                    <SortableHeader label={t("stockName")} sortKey="ticker" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} />
+                                    <SortableHeader label={t("stockName")} sortKey="ticker" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} />
                                     <div className="hidden lg:block text-xs font-bold text-neutral-400 uppercase tracking-wider">{t("strategy")}</div>
-                                    <SortableHeader label="NCAV" sortKey="ncav_ratio" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "ncav_ratio" in metricHighlight} />
-                                    <SortableHeader label="PBR" sortKey="pbr" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "pbr" in metricHighlight} />
-                                    <SortableHeader label="PER" sortKey="per" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "per" in metricHighlight} />
-                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={ROE_BASIS_HINT} /></div>
+                                    <SortableHeader label="NCAV" sortKey="ncav_ratio" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "ncav_ratio" in metricHighlight} />
+                                    <SortableHeader label="PBR" sortKey="pbr" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "pbr" in metricHighlight} />
+                                    <SortableHeader label="PER" sortKey="per" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "per" in metricHighlight} />
+                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={ROE_BASIS_HINT} /></div>
                                     <div />
                                 </div>
                                 {groups ? (
@@ -2180,7 +2272,7 @@ function ScreenerContent() {
                 )}
             </div>
             {country === 'KR' && <p className="mt-6 text-xs leading-relaxed text-neutral-500">{analysis.rich("krSource", { source: text => <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{text}</a> })}</p>}
-            {isLoggedIn && filterMethod === 'manual' && <div className="service-container"><FactorWorkbench appearance={{ panel: cn(styles.panelSurface, styles.factorPanel), action: styles.action, primary: styles.actionPrimary, input: styles.factorInput }} items={ncavDailyList.country === country ? filteredList : []} scanDate={ncavDailyList.country === country ? ncavDailyList.scanDate : null} country={country} isAdmin={isAdmin} availableDates={availableDates} /></div>}
+            {!discovery && isLoggedIn && filterMethod === 'manual' && <div className="service-container"><FactorWorkbench appearance={{ panel: cn(styles.panelSurface, styles.factorPanel), action: styles.action, primary: styles.actionPrimary, input: styles.factorInput }} items={ncavDailyList.country === country ? filteredList : []} scanDate={ncavDailyList.country === country ? ncavDailyList.scanDate : null} country={country} isAdmin={isAdmin} availableDates={availableDates} /></div>}
         </div>
         </Tooltip.Provider>
     );
@@ -2189,14 +2281,14 @@ function ScreenerContent() {
 // =========================================================================
 // 페이지 내보내기
 // =========================================================================
-export default function ScreenerPage() {
+export default function ScreenerPage(props: ScreenerScreenProps) {
     return (
         <Suspense fallback={
             <div className="flex items-center justify-center min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
                 <Loader2 className="animate-spin text-brand-ink" size={24} />
             </div>
         }>
-            <ScreenerContent />
+            <ScreenerContent {...props} />
         </Suspense>
     );
 }

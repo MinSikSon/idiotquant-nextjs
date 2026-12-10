@@ -33,7 +33,7 @@ export function validateSnapshot(value: unknown): ResultSnapshot {
   const sourcePath = text(data.sourcePath, 4096);
   const url = new URL(sourcePath, 'https://idiotquant.com');
   if (!sourcePath.startsWith('/') || sourcePath.startsWith('//') || url.origin !== 'https://idiotquant.com' ||
-      !['/screener', '/compare', '/analyze', '/calculator'].includes(url.pathname)) throw invalid();
+      !['/screener', '/screener/legacy', '/compare', '/analyze', '/calculator'].includes(url.pathname)) throw invalid();
   const createdAt = text(data.createdAt, 40);
   if (!Number.isFinite(Date.parse(createdAt))) throw invalid();
   return {

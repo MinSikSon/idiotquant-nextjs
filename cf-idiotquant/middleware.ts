@@ -63,6 +63,7 @@ export default auth((req: any) => {
         path === "/analyze" ||
         path === "/share" ||
         path === "/screener" ||
+        path === "/screener/legacy" ||
         // 공유받은 투자 빌드. 받는 사람은 대개 아직 가입 전이다.
         path === "/build" ||
         // 공개 피드, 초안, 공개 양식은 로그인 없이 볼 수 있다. 공개 요청은 API에서 인증한다.

@@ -1,6 +1,6 @@
 import { publicPageMetadata } from '@/lib/seo';
 
-export const metadata = publicPageMetadata('/screener', '주식 스크리너 - NCAV·저PBR·저PER 종목 발굴', '코스피·코스닥 재무 기준 발굴 결과를 확인하고 팩터 범위·가중치를 직접 조합하세요. 과거 시점 CSV로 보유 수·리밸런싱·거래 비용을 설정해 검증할 수 있습니다.');
+export const metadata = publicPageMetadata('/screener', '주식 스크리너 - NCAV·저PBR·저PER 종목 발굴', 'NCAV·저PBR·마법공식 등 기본 전략을 고르고 발굴 조건을 추가해 국내외 종목을 찾으세요.');
 
 const jsonLdBreadcrumb = {
   '@context': 'https://schema.org',
