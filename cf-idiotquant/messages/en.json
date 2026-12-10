@@ -389,8 +389,8 @@
       "dear": "Price above fair value",
       "select": "Choose a quarter on the chart",
       "now": "Now",
-      "quarter": "Q{quarter} '{year}",
-      "year": "'{year}",
+      "quarter": "Q{quarter} ''{year}",
+      "year": "''{year}",
       "readPrice": "Price",
       "readFair": "Fair value",
       "none": "no record",
@@ -1166,7 +1166,7 @@
     "gap": "To fair value median",
     "top": "Top {percent}%",
     "pass": "Passed",
-    "quarter": "Q{quarter} '{year}"
+    "quarter": "Q{quarter} ''{year}"
   },
   "pageTitle": {
     "home": "Morning Stock Email"
