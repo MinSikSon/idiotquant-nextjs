@@ -499,7 +499,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                         <InvestmentBuild country={previewCountry} initialBuild={build} guideRequest={0} countFor={countFor}
                             onBuildChange={next => setPreference(mailingPreference(markets, next))}
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
-                            applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
+                            applyLabel={t("applyBuild")}
                             countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
                             onCountsClick={showMail} countsLabel={t("liveOpen")} countCap={MAILING_PICKS_PER_MARKET} guideEveryVisit={!signedIn}
                             points={settings?.points} onShare={claimShare}
