@@ -68,6 +68,12 @@ export const primaryStrategyOf = (i: any): string =>
 const filterNameOf = (item: { eng_name?: string; name?: string }, country: "KR" | "US"): string =>
     (country === "US" ? item.eng_name?.trim() : "") || item.name || "";
 
+/** 미국 스캔 행은 이름이 티커뿐이라 ADR·지주사를 가릴 수 없다. 증권사 종목 마스터의 영문명을 채운다.
+ *  스크리너와 메일이 같은 함수를 써야 같은 빌드가 같은 종목을 거른다. */
+export function withUsEngNames<T extends { ticker?: unknown; eng_name?: string }>(list: T[], engNameOf: (ticker: string) => string | undefined): T[] {
+    return list.map(item => ({ ...item, eng_name: item.eng_name?.trim() || engNameOf(String(item.ticker ?? "").trim().toUpperCase()) }));
+}
+
 /* ── 필터 ─────────────────────────────────────────────────────── */
 
 export interface ScreenerFilters {

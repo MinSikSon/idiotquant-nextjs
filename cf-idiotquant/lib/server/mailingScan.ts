@@ -1,4 +1,4 @@
-import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
+import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(screener)/screener/filters";
 import { createTranslator } from "next-intl";
 import { MAILING_PICKS_PER_MARKET, SKILLS, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
@@ -6,6 +6,9 @@ import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import en from "../../messages/en.json" with { type: "json" };
 import ja from "../../messages/ja.json" with { type: "json" };
+import nasdaq from "../../public/data/usStockSymbols/nasdaq_full_tickers.json" with { type: "json" };
+import nyse from "../../public/data/usStockSymbols/nyse_full_tickers.json" with { type: "json" };
+import amex from "../../public/data/usStockSymbols/amex_full_tickers.json" with { type: "json" };
 
 type Market = "KR" | "US";
 type ScanRow = Parameters<typeof applyFilters>[0][number];
@@ -23,8 +26,11 @@ export async function loadMailingScan(country: Market, userId: string): Promise<
     if (!response.ok) throw new Error("Preview source unavailable");
     const result = await response.json();
     if (!Array.isArray(result?.data)) throw new Error("Unexpected preview data");
-    return result.data;
+    return country === "US" ? withUsEngNames(result.data, ticker => usEngNames().get(ticker)) : result.data;
 }
+
+let engNames: Map<string, string> | undefined;
+const usEngNames = () => engNames ??= new Map([...nasdaq, ...nyse, ...amex].map(stock => [stock.symbol.trim().toUpperCase(), stock.name]));
 
 /** 스캔 자료의 날짜(YYYYMMDD). 행마다 scan_date 가 있고, 가장 늦은 날짜가 이 자료의 기준일이다. */
 export function latestScanDate(rows: ScanRow[]) {

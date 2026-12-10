@@ -48,7 +48,7 @@ import { useStrategyText } from "@/i18n/strategy-labels";
 import { STRATEGY_BADGE, STRATEGY_PRESETS_CLIENT as STRATEGY_PRESETS, MKTCAP_PRESETS, STRATEGY_HEX } from "@/lib/constants/strategies";
 import {
     safeNum, parseIncomeTaxBound, isPreferredStock, marketOf, sectorOf, roeOf, grahamOk,
-    resolveStrategies, primaryStrategyOf,
+    resolveStrategies, primaryStrategyOf, withUsEngNames,
     applyFilters, sortList, FILTER_GROUP_ORDER, GROUP_DEFAULTS, DEFAULT_SORT, VALID_SORT_KEYS,
     type ScreenerFilters, type FilterGroupKey, type DiscoverySortKey, type SortOrder,
 } from "./filters";
@@ -840,10 +840,7 @@ function ScreenerContent() {
 
     const baseList = useMemo(() => {
         const list = ncavDailyList.list as Record<string, any>[];
-        return country === 'US' ? list.map(item => ({
-            ...item,
-            eng_name: item.eng_name?.trim() || usDirectory?.get(String(item.ticker ?? '').trim().toUpperCase())?.name,
-        })) : list;
+        return country === 'US' ? withUsEngNames(list, ticker => usDirectory?.get(ticker)?.name) : list;
     }, [ncavDailyList.list, country, usDirectory]);
 
     const filteredList = useMemo(() => {

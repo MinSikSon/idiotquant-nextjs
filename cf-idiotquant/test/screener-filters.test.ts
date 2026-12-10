@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 
 import { applyFilters, parseIncomeTaxBound, sortList, roeOf, grahamOk, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
 
-import { MAILING_PICKS_PER_MARKET, mailingPicks } from "@/lib/server/mailingScan";
+import { MAILING_PICKS_PER_MARKET, filterMailingScan, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { EMPTY_BUILD, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
 
 test("member mail picks the top build stocks, ranked by the skills the build spent points on", () => {
@@ -343,4 +343,20 @@ test("member mail picks are written in the subscriber's language", () => {
     assert.equal(ja.name, "低PBR 黒字");
     assert.deepEqual(mailingPicks(rows, "KR", build), mailingPicks(rows, "KR", build, "ko"), "언어가 없으면 한국어");
     assert.equal(mailingPicks([{ ...rows[0], ticker: "NVDA", name: "엔비디아", country: "US" }], "US", build, "en").stocks[0].name, "NVDA");
+});
+
+test("member mail drops US ADRs and holding companies even though scan rows carry only the ticker as name", async () => {
+    const rows = ["LX", "AGMH", "LGCL"].map(ticker => ({ ticker, name: ticker, country: "US" }));
+    const savedFetch = globalThis.fetch;
+    const savedBase = process.env.NEXT_PUBLIC_API_URL;
+    process.env.NEXT_PUBLIC_API_URL = "https://scan.test";
+    globalThis.fetch = (async () => Response.json({ data: rows })) as typeof fetch;
+    try {
+        const scan = await loadMailingScan("US", "member-mailing");
+        const special = { ...EMPTY_BUILD, preferred: 1, holding: 1, adr: 1 };
+        assert.deepEqual(filterMailingScan(scan, "US", special).map(row => row.ticker), ["LGCL"]);
+    } finally {
+        globalThis.fetch = savedFetch;
+        process.env.NEXT_PUBLIC_API_URL = savedBase;
+    }
 });
