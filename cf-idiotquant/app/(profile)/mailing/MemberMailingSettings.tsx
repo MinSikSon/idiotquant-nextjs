@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
 import { useCallback, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference, shortScanDate } from "@/lib/mailingPreferences";
-import { buildDigits, type Build } from "@/app/(screener)/screener/build";
+import { MAILING_PICKS_PER_MARKET, buildDigits, type Build } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
 import { BuildAchievements, type Achievement } from "@/app/(screener)/screener/components/BuildAchievements";
@@ -501,7 +501,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={subscribedNow ? t("applySave") : t("applySubscribe")}
                             countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
-                            onCountsClick={showMail} countsLabel={t("liveOpen")} guideEveryVisit={!signedIn}
+                            onCountsClick={showMail} countsLabel={t("liveOpen")} countCap={MAILING_PICKS_PER_MARKET} guideEveryVisit={!signedIn}
                             points={settings?.points} onShare={claimShare}
                             pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribedAt={settings.subscribedAt} />} />
                         {!signedIn && <p className={styles.hint}>{t("pointsHint")}</p>}

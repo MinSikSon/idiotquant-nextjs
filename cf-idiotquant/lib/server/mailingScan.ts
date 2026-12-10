@@ -1,6 +1,6 @@
 import { applyFilters, DEFAULT_SORT, sortList } from "@/app/(screener)/screener/filters";
 import { createTranslator } from "next-intl";
-import { SKILLS, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
+import { MAILING_PICKS_PER_MARKET, SKILLS, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -42,8 +42,7 @@ export function filterMailingScan(rows: ScanRow[], country: Market, build: Build
     });
 }
 
-/** 회원 메일에 시장별로 싣는 종목 수. 신청 미리보기와 실제 메일이 같은 값을 쓴다. */
-export const MAILING_PICKS_PER_MARKET = 5;
+export { MAILING_PICKS_PER_MARKET };
 
 /** 회원이 메일을 받는 언어. 한국어는 build.ts 의 문구를 그대로 쓴다. */
 export type MailingLocale = "ko" | "en" | "ja";
