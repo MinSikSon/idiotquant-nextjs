@@ -88,6 +88,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     // 포인트보다 많이 찍힌 빌드(포인트가 많은 회원이 보낸 공유 링크)도 칸이 모자라지 않게 그린다.
     const budget = Math.max(points, spent);
     const left = budget - spent;
+    // 잠금이 풀렸지만 아직 0레벨이고 포인트가 남은 스킬. 다음에 찍을 곳으로 강조한다.
+    const isReady = (id: SkillId) => build[id] === 0 && canRaise(build, id, points);
     const count = countFor(build);
     const funnel = funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
     const total = funnel[0].count;
@@ -147,6 +149,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {BUILD_TREES.map(item => <button key={item.id} type="button" role="tab" aria-selected={tree === item.id}
                 aria-controls={`build-tree-${item.id}`} onClick={() => setTree(item.id)} className={styles.tab}>
                 {text.tree(item.id).label}<em className="tabular-nums">{treePoints(build, item.id)}</em>
+                {tree !== item.id && SKILLS.some(entry => entry.tree === item.id && isReady(entry.id)) && <i className={styles.readyDot} title={t('treeReady')} />}
             </button>)}
         </div>
 
@@ -160,25 +163,26 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             {skills.filter(entry => entry.requires).map(entry => {
                                 const parent = SKILLS.find(other => other.id === entry.requires!.id)!;
                                 return <line key={entry.id} x1={SLOT_X[parent.slot]} y1={TIER_TOP[parent.tier] + NODE_HEIGHT} x2={SLOT_X[entry.slot]} y2={TIER_TOP[entry.tier] + 4}
-                                    data-on={build[entry.id] > 0} vectorEffect="non-scaling-stroke" />;
+                                    data-on={build[entry.id] > 0} data-ready={isReady(entry.id)} vectorEffect="non-scaling-stroke" />;
                             })}
                         </svg>
                         {skills.map(entry => {
                             const level = build[entry.id];
                             const locked = !isUnlocked(build, entry);
+                            const ready = isReady(entry.id);
                             const current = level > 0 ? text.levelLabel(entry, level - 1) : null;
                             return <button key={entry.id} type="button" onClick={() => setSelected(entry.id)}
                                 ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}
                                 className={`${styles.node} ${(guideStep === 0 && entry.id === 'pbr') || (guideStep === 1 && entry.id === 'ncav') ? styles.spot : ''}`}
                                 style={{ left: `${SLOT_X[entry.slot]}%`, top: TIER_TOP[entry.tier] }}
-                                data-slot={entry.slot} data-state={locked ? 'locked' : level > 0 ? 'on' : 'off'} aria-haspopup="dialog"
+                                data-slot={entry.slot} data-state={locked ? 'locked' : level > 0 ? 'on' : ready ? 'ready' : 'off'} aria-haspopup="dialog"
                                 aria-label={locked
                                     ? t('nodeLocked', { name: text.skillName(entry.id), level, max: maxLevel(entry), requirement: requirementText(entry) })
-                                    : t('nodeLabel', { name: text.skillName(entry.id), level, max: maxLevel(entry) })}>
+                                    : t(ready ? 'nodeReady' : 'nodeLabel', { name: text.skillName(entry.id), level, max: maxLevel(entry) })}>
                                 <span className={styles.icon}>{locked ? <Lock size={16} aria-hidden="true" /> : text.icon(entry.id)}</span>
                                 <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>
                                 <span className={styles.name}>{text.skillName(entry.id)}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : current ?? text.levelLabel(entry, 0)}</span>
+                                <span className={styles.value}>{locked ? requirementText(entry) : ready ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
                             </button>;
                         })}
                     </div>
