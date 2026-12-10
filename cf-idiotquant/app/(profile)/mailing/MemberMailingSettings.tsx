@@ -346,32 +346,33 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         return () => window.removeEventListener("keydown", onKey);
     }, [closeMailSheet]);
 
-    const testMail = (
-        <div className="space-y-2">
-            <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
-                className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
-                {sendingTest
-                    ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-                    : <Mail aria-hidden="true" className="size-4 shrink-0" />}
-                <span className="inline-grid">
-                    <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
-                        {t("sendTest")}
-                    </span>
-                    {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">{t("requesting")}</span>}
+    const testButton = (
+        <button type="button" onClick={() => void update({ action: "send-now" })} disabled={busy || checkingTest}
+            className={`service-button inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold ${sendingTest ? "disabled:opacity-100" : "disabled:opacity-50"}`}>
+            {sendingTest
+                ? <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+                : <Mail aria-hidden="true" className="size-4 shrink-0" />}
+            <span className="inline-grid">
+                <span aria-hidden={sendingTest} className={`col-start-1 row-start-1 ${sendingTest ? "invisible" : ""}`}>
+                    {t("sendTest")}
                 </span>
-            </button>
-            <div role="status" className={sendResult && !sendResult.error
-                ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
-                : "sr-only"}>
-                {sendingTest && t("requestingStatus")}
-                {sendResult && !sendResult.error && <>
-                    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    <span className="min-w-0">{sendResult.message}</span>
-                </>}
-            </div>
-            {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
-        </div>
+                {sendingTest && <span className="col-start-1 row-start-1 justify-self-start">{t("requesting")}</span>}
+            </span>
+        </button>
     );
+    const testResult = <>
+        <div role="status" className={sendResult && !sendResult.error
+            ? "flex items-start gap-2 break-words text-sm font-medium text-emerald-800 dark:text-emerald-300"
+            : "sr-only"}>
+            {sendingTest && t("requestingStatus")}
+            {sendResult && !sendResult.error && <>
+                <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                <span className="min-w-0">{sendResult.message}</span>
+            </>}
+        </div>
+        {sendResult?.error && <p role="alert" className="break-words text-sm">{sendResult.message}</p>}
+    </>;
+    const testMail = <div className="space-y-2">{testButton}{testResult}</div>;
 
     return (
         <main ref={attachSettings} style={ready ? desktopGrid : undefined}
@@ -472,10 +473,14 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                         </div>
                     )}
                     {settings && <section aria-labelledby="mailing-recipient" className={`${styles.card} lg:self-stretch lg:[grid-area:recipient] ${settingsCollapsed ? "max-lg:hidden" : ""}`}>
-                        <h2 id="mailing-recipient" className={styles.step}><i>1</i>{t("recipient")}</h2>
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 id="mailing-recipient" className={styles.step}><i>1</i>{t("recipient")}</h2>
+                            {subscribedNow && <div className="lg:hidden">{testButton}</div>}
+                        </div>
                         <input aria-label={t("emailLabel")} name="email" type="email" required maxLength={254} value={email} autoComplete="email" disabled={busy}
                             onChange={event => setEmail(event.target.value)} className={styles.input} />
                         <p className={styles.hint}>{t("emailHint")}</p>
+                        {subscribedNow && <div className="mt-2 space-y-2 lg:hidden">{testResult}</div>}
                         {settings.accountEmail && email !== settings.accountEmail && (
                             <button type="button" onClick={() => setEmail(settings.accountEmail ?? "")} disabled={busy}
                                 className="service-button mt-3 min-h-11 px-3 text-sm font-semibold disabled:opacity-50">{t("useAccountEmail")}</button>
