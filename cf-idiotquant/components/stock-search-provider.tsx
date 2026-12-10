@@ -115,7 +115,10 @@ export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu
   const locale = useLocale();
   const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
-  const text = label;
+  const defaultLabel = useTranslations("search")("title");
+  const menuLabel = useTranslations("nav")("analyzeStocks");
+  // 메뉴에서는 기본 검색을 "종목 분석"으로 부른다. 페이지 전용 검색(잔고 종목 검색 등)은 그 이름을 유지한다.
+  const text = inMenu && label === defaultLabel ? menuLabel : label;
   const className = inMenu
     ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
     : "service-button navigation-action navigation-stock-search relative";
