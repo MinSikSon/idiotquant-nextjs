@@ -3,6 +3,7 @@
 import { useSession, signOut } from "next-auth/react";
 import { redirect } from "next/navigation";
 import { useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, Star, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
@@ -33,6 +34,9 @@ async function loadEarlyAccess(signal: AbortSignal): Promise<{ since: number | n
 const PROFILE_CONTAINER = cn(PAGE_WIDTH.content, "lg:!max-w-screen-lg");
 
 export default function ProfilePage() {
+    const t = useTranslations("profile");
+    const locale = useLocale();
+    const dateLong = (seconds: number) => new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : locale === "en" ? "en-US" : "ja-JP", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(seconds * 1000));
     const { data: session, status } = useSession();
     const { result: nicknameResult } = useClientQuery(status === "authenticated" ? loadNickname : null);
     const { result: earlyAccessResult } = useClientQuery(status === "authenticated" ? loadEarlyAccess : null);
@@ -59,7 +63,7 @@ export default function ProfilePage() {
     const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
     const isAdmin = realAdmin && !viewAsUser;
 
-    const DELETE_CONFIRM_PHRASE = "탈퇴";
+    const DELETE_CONFIRM_PHRASE = t("deletePhrase");
     // 회원 탈퇴는 한 단계 안에 둔다. 가입 직후 화면에서 가장 큰 액션이 계정 삭제일 이유가 없다.
     // 경로를 없애는 것이 아니라 실수로 누를 자리에서 치우는 것이다.
     const [showDanger, setShowDanger] = useState(false);
@@ -76,7 +80,7 @@ export default function ProfilePage() {
             if (!res.ok) throw new Error(String(res.status));
             await signOut({ callbackUrl: "/login" });
         } catch (e) {
-            alert("탈퇴 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+            alert(t("deleteError"));
             setDeleting(false);
         }
     };
@@ -106,7 +110,7 @@ export default function ProfilePage() {
     const saveNickname = async () => {
         const value = nicknameInput.trim();
         if (value.length < 2 || value.length > 20) {
-            setNicknameMessage("닉네임은 2~20자로 입력해 주세요.");
+            setNicknameMessage(t("nicknameLength"));
             return;
         }
         setSavingNickname(true);
@@ -121,12 +125,12 @@ export default function ProfilePage() {
             if (response.status === 429) {
                 setSavedNickname({ nickname, canChange: false, nextChangeAt: data.nextChangeAt });
             }
-            if (!response.ok) throw new Error(data.error ?? "닉네임을 저장하지 못했습니다.");
+            if (!response.ok) throw new Error(data.error ?? t("nicknameSaveFailed"));
             setSavedNickname(data);
             setNicknameInput(undefined);
-            setNicknameMessage("저장했습니다.");
+            setNicknameMessage(t("saved"));
         } catch (error) {
-            setNicknameMessage(error instanceof Error ? error.message : "닉네임을 저장하지 못했습니다.");
+            setNicknameMessage(error instanceof Error ? error.message : t("nicknameSaveFailed"));
         } finally {
             setSavingNickname(false);
         }
@@ -144,25 +148,25 @@ export default function ProfilePage() {
 
     if (!session) return null;
 
-    const displayName = nickname || session.user?.name || "내 프로필";
+    const displayName = nickname || session.user?.name || t("title");
     const initial = Array.from(displayName)[0].toUpperCase();
     const nextNicknameChangeLabel = nicknameNextChangeAt == null
         ? null
-        : new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(nicknameNextChangeAt * 1000));
+        : dateLong(nicknameNextChangeAt);
 
     return (
         <div className="landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
             <PageHeader
                 containerClassName={PROFILE_CONTAINER}
                 icon={<UserRound size={18} />}
-                title="내 프로필"
+                title={t("title")}
                 mobileTitleInNavigation
                 mobileTitleOnScroll
             />
             <div className={cn(PROFILE_CONTAINER, "pb-8")}>
                 <div className="mx-auto max-w-xl">
                     {session?.user?.id && <TradingOrderReviewBanner key={session.user.id} />}
-                    <section aria-label="프로필 요약" className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
+                    <section aria-label={t("summaryAria")} className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
                         <div aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full border border-brand/30 bg-brand-light text-2xl font-semibold text-brand-ink dark:bg-brand-muted sm:size-24 sm:text-3xl">
                             {initial}
                         </div>
@@ -170,17 +174,17 @@ export default function ProfilePage() {
                             <p className="text-2xl font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere] dark:text-neutral-50 sm:text-3xl">
                                 {displayName}
                             </p>
-                            <ResearchPassBadge subject="종목 분석" className="mt-1.5" />
+                            <ResearchPassBadge subject={t("passSubject")} className="mt-1.5" />
                             {earlyAccessSince != null && (
                                 <p className="mt-1 flex items-start gap-1 text-xs text-neutral-600 dark:text-neutral-400">
                                     <Star aria-hidden size={12} className="mt-0.5 shrink-0" />
-                                    <span>얼리액세스 · {new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date(earlyAccessSince * 1000))}부터 함께했습니다</span>
+                                    <span>{t("earlyAccess", { date: dateLong(earlyAccessSince) })}</span>
                                 </p>
                             )}
                         </div>
                     </section>
                     <section aria-labelledby="account-settings" className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
-                        <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">계정 설정</h2>
+                        <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">{t("accountSettings")}</h2>
                         {/* Profile card */}
                         <div className="overflow-hidden">
                             {(session.user?.name || session.user?.email || isMasterUser) && (
@@ -193,7 +197,7 @@ export default function ProfilePage() {
                                 </div>
                             )}
                             <div className="border-t border-neutral-100 dark:border-border-subtle-dark px-5 py-4">
-                                <label htmlFor="account-nickname" className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">닉네임</label>
+                                <label htmlFor="account-nickname" className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-300">{t("nickname")}</label>
                                 <div className="flex items-center gap-2">
                                     <input
                                         id="account-nickname"
@@ -203,34 +207,34 @@ export default function ProfilePage() {
                                         minLength={2}
                                         autoComplete="nickname"
                                         className="min-h-11 min-w-0 flex-1 rounded border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-muted dark:text-neutral-50"
-                                        placeholder="2~20자"
+                                        placeholder={t("nicknamePlaceholder")}
                                     />
                                     <button
                                         type="button"
                                         onClick={saveNickname}
                                         disabled={savingNickname || !nicknameCanChange || nicknameInput.trim() === nickname}
                                         className="service-button min-h-11 bg-brand px-4 text-sm font-semibold text-brand-on disabled:cursor-not-allowed disabled:opacity-50"
-                                    >{savingNickname ? "저장 중" : "저장"}</button>
+                                    >{savingNickname ? t("saving") : t("save")}</button>
                                 </div>
                                 <p role="status" className="mt-2 min-h-5 text-xs text-neutral-500 dark:text-neutral-400">
                                     {nicknameMessage || (nicknameUnlimited
-                                        ? "관리자 계정은 변경 횟수 제한이 없습니다."
+                                        ? t("nicknameUnlimited")
                                         : nicknameCanChange
-                                            ? "닉네임은 한 달에 한 번 변경할 수 있습니다."
-                                            : `다음 변경 가능: ${nextNicknameChangeLabel ?? "한 달 후"}`)}
+                                            ? t("nicknameMonthly")
+                                            : t("nicknameNext", { when: nextNicknameChangeLabel ?? t("nicknameInAMonth") }))}
                                 </p>
                             </div>
                         </div>
 
                         <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
-                            투자 빌드 종목 메일
+                            {t("mailingLink")}
                             <ChevronRight size={16} aria-hidden="true" />
                         </Link>
                         {(process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT === "true" || process.env.NEXT_PUBLIC_TOSS_TEST_CHECKOUT === "true") && (
                             <Link href="/billing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
-                                이용권 관리
+                                {t("billingLink")}
                                 <span className={cn("flex items-center gap-1 font-medium", researchGranted ? "text-neutral-600 dark:text-neutral-400" : "text-brand-ink")}>
-                                    {researchExpiresAt ? `${passDaysLeft(researchExpiresAt)}일 남음` : researchGranted ? "이용 중" : "이용권 구매"}
+                                    {researchExpiresAt ? t("daysLeft", { days: passDaysLeft(researchExpiresAt) }) : researchGranted ? t("inUse") : t("buyPass")}
                                     <ChevronRight size={16} aria-hidden="true" />
                                 </span>
                             </Link>
@@ -253,7 +257,7 @@ export default function ProfilePage() {
                                             <Eye size={15} className="text-neutral-500 dark:text-neutral-400" />
                                         </div>
                                         <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                            KR 포트폴리오
+                                            {t("krPortfolio")}
                                         </span>
                                         <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
                                     </Link>
@@ -265,7 +269,7 @@ export default function ProfilePage() {
                                             <DollarSign size={15} className="text-neutral-500 dark:text-neutral-400" />
                                         </div>
                                         <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                            US 포트폴리오
+                                            {t("usPortfolio")}
                                         </span>
                                         <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
                                     </Link>
@@ -295,7 +299,7 @@ export default function ProfilePage() {
                                                 <ShieldCheck size={15} className="text-brand-ink" />
                                             </div>
                                             <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                                회원 관리
+                                                {t("members")}
                                             </span>
                                             <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
                                         </Link>
@@ -319,12 +323,12 @@ export default function ProfilePage() {
                                         </div>
                                         <span className="flex-1 min-w-0">
                                             <span className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                                일반 사용자 화면으로 보기
+                                                {t("viewAsUser")}
                                             </span>
                                             <span className="block text-xs text-neutral-600 dark:text-neutral-400">
                                                 {viewAsUser
-                                                    ? "일반 사용자 화면을 보는 중입니다 · 종목 발굴은 최신 데이터만 조회합니다"
-                                                    : "관리자 전용 메뉴와 과거 일자·주간 조회를 숨겨 봅니다"}
+                                                    ? t("viewAsUserOn")
+                                                    : t("viewAsUserOff")}
                                             </span>
                                         </span>
                                         <span className={cn(
@@ -345,7 +349,7 @@ export default function ProfilePage() {
                         <div className="overflow-hidden">
                             <div className="px-5 pt-4 pb-1">
                                 <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                    계정
+                                    {t("account")}
                                 </span>
                             </div>
                             <button
@@ -356,7 +360,7 @@ export default function ProfilePage() {
                                     <LogOut size={15} className="text-neutral-500 dark:text-neutral-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
                                 </div>
                                 <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-red-600 dark:group-hover:text-red-400 motion-safe:transition-colors">
-                                    로그아웃
+                                    {t("signOut")}
                                 </span>
                             </button>
 
@@ -369,7 +373,7 @@ export default function ProfilePage() {
                                     onClick={openAccountSettings}
                                     className="min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
                                 >
-                                    계정 설정 더 보기
+                                    {t("moreSettings")}
                                 </button>
                             ) : !confirmingDelete ? (
                                 // 잠금은 미리보기와 무관하게 **실제 역할**로 판단한다 — 화면을
@@ -384,33 +388,33 @@ export default function ProfilePage() {
                                     </div>
                                     <div className="flex-1">
                                         <span className="block text-sm font-semibold text-red-600 dark:text-red-400">
-                                            회원 탈퇴
+                                            {t("withdraw")}
                                         </span>
                                         <span className="block text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
-                                            {realAdmin ? "관리자 계정은 탈퇴할 수 없습니다" : "계정과 모든 데이터가 영구 삭제됩니다"}
+                                            {realAdmin ? t("withdrawAdmin") : t("withdrawNote")}
                                         </span>
                                     </div>
                                 </button>
                             ) : (
                                 <div className="px-5 py-4 bg-red-50/60 dark:bg-red-950/20">
                                     <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">
-                                        정말 탈퇴하시겠어요?
+                                        {t("confirmTitle")}
                                     </p>
                                     <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 mb-3">
-                                        <b>카카오 로그인 정보 등 회원님의 개인정보</b>가 영구 삭제되며 복구할 수 없습니다.
+                                        {t.rich("confirmBody", { b: chunks => <b>{chunks}</b> })}
                                     </p>
                                     <div role="status" className="empty:hidden mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                                        {cooldownDays === null && "재가입 제한 기간을 확인하는 중입니다."}
-                                        {cooldownDays === "unavailable" && "재가입 제한 기간을 확인할 수 없습니다."}
+                                        {cooldownDays === null && t("cooldownLoading")}
+                                        {cooldownDays === "unavailable" && t("cooldownUnavailable")}
                                         {typeof cooldownDays === "number" && cooldownDays > 0 && (
-                                            <>탈퇴 후 <b>{cooldownDays}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.</>
+                                            <>{t.rich("cooldown", { days: cooldownDays, b: chunks => <b>{chunks}</b> })}</>
                                         )}
                                     </div>
                                     {process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" && <p className="mb-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                                        Paddle 구독을 이용 중이라면 탈퇴 전에 <Link href="/billing" className="font-semibold underline">이용권 관리</Link>에서 해지해 주세요.
+                                        {t.rich("paddleNote", { link: chunks => <Link href="/billing" className="font-semibold underline">{chunks}</Link> })}
                                     </p>}
                                     <label className="block text-xs text-neutral-500 dark:text-neutral-400 mb-1.5">
-                                        계속하려면 <span className="font-semibold text-red-600 dark:text-red-400">{DELETE_CONFIRM_PHRASE}</span> 을(를) 입력하세요
+                                        {t.rich("deleteType", { phrase: DELETE_CONFIRM_PHRASE, b: chunks => <span className="font-semibold text-red-600 dark:text-red-400">{chunks}</span> })}
                                     </label>
                                     <input
                                         type="text"
@@ -427,14 +431,14 @@ export default function ProfilePage() {
                                             disabled={deleting}
                                             className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-surface-dark-muted hover:bg-neutral-200 dark:hover:bg-surface-dark-hover motion-safe:transition-colors disabled:opacity-50"
                                         >
-                                            취소
+                                            {t("cancel")}
                                         </button>
                                         <button
                                             onClick={handleDeleteAccount}
                                             disabled={deleting || cooldownDays === null || deleteConfirmText.trim() !== DELETE_CONFIRM_PHRASE}
                                             className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 motion-safe:transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                         >
-                                            {deleting ? "탈퇴 처리 중…" : "영구 삭제"}
+                                            {deleting ? t("deleting") : t("deleteForever")}
                                         </button>
                                     </div>
                                 </div>
