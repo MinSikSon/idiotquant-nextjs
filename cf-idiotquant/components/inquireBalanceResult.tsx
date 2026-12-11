@@ -4,6 +4,9 @@ import { PageSearch } from "@/components/page-search";
 import { DetailHelp } from "@/components/balance/detailHelp";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import React, { useCallback, useState, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatKrw } from "@/i18n/money";
+import type { Locale } from "@/i18n/locales";
 import {
     Globe,
     Wallet, Percent, Layers, Banknote, BadgeDollarSign, Landmark, Building2,
@@ -56,11 +59,12 @@ const getFieldValue = (item: any, key: string) => {
     return map[key];
 };
 
-function formatValue(value: number | string, type: "MONEY" | "QTY") {
+function formatValue(value: number | string, type: "MONEY" | "QTY", locale: Locale = "ko") {
     const num = Number(value);
     if (isNaN(num)) return "0";
 
     if (type === "MONEY") {
+        if (locale !== "ko") return formatKrw(Math.floor(num), locale);
         return `₩${Math.floor(num).toLocaleString()}`;
     }
     if (type === "QTY") {
@@ -95,6 +99,8 @@ interface InquireBalanceResultProps {
 }
 
 export default function InquireBalanceResult(props: InquireBalanceResultProps) {
+    const t = useTranslations("balanceHoldings");
+    const locale = useLocale() as Locale;
     const dispatch = useAppDispatch();
     const { toasts, addToast, removeToast } = useToast();
 
@@ -105,7 +111,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
         (props.kiBalance.rt_cd != null && String(props.kiBalance.rt_cd) !== "0");
     const balanceSuccess = balanceMessage && !balanceFailed ? (
         <span data-holdings-result className="inline-flex items-center text-xs text-neutral-500 dark:text-neutral-400">
-            잔고 조회 완료<DetailHelp label="잔고 조회 결과">{balanceMessage}</DetailHelp>
+            {t("fetched")}<DetailHelp label={t("fetchedHelp")}>{balanceMessage}</DetailHelp>
         </span>
     ) : null;
 
@@ -120,11 +126,11 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             if (g && g.id !== "__likes__") {
                 map.set(balanceTickerKey(s.symbol, isUs), { name: g.name, active: g.is_trading_active !== false, assigned: true, side: g.side });
             } else {
-                map.set(balanceTickerKey(s.symbol, isUs), { name: "미지정", active: false, assigned: false });
+                map.set(balanceTickerKey(s.symbol, isUs), { name: t("unassigned"), active: false, assigned: false });
             }
         }
         return map;
-    }, [props.capital, isUs]);
+    }, [props.capital, isUs, t]);
 
     const evlu_smtl = Number(props.kiBalance?.output3?.evlu_amt_smtl ?? props.kiBalance?.output2?.[0]?.evlu_amt_smtl_amt ?? 0);
     const pchs_smtl = Number(props.kiBalance?.output3?.pchs_amt_smtl ?? props.kiBalance?.output2?.[0]?.pchs_amt_smtl_amt ?? 0);
@@ -189,7 +195,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                     </div>
                     <div>
                         <h1 className="text-lg font-semibold tracking-tight dark:text-white">
-                            {isUs ? "미국 주식 실시간 잔고 (원화 환산)" : "국내 주식 실시간 잔고"}
+                            {isUs ? t("titleUs") : t("titleKr")}
                         </h1>
                         <p className="text-xs text-neutral-500 font-medium uppercase tracking-wider">Real-time Portfolio</p>
                     </div>
@@ -198,7 +204,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
 
                 <div data-holdings-toolbar className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     {/* 🔍 실시간 신규 종목 검색 및 주문 컴포넌트 */}
-                    <PageSearch purpose="balance" label="잔고 종목 검색" market={isUs ? "US" : "KR"} options={searchOptions} requireSelection
+                    <PageSearch purpose="balance" label={t("searchLabel")} market={isUs ? "US" : "KR"} options={searchOptions} requireSelection
                         onSelect={value => {
                             const stock = MARKET_STOCK_MASTER.find(item => item.pdno.toLowerCase() === value.toLowerCase() || item.prdt_name.toLowerCase() === value.toLowerCase());
                             if (stock) handleOpenOrderModal(stock);
@@ -206,7 +212,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
 
                     <div className="flex items-center gap-2">
                         <span className="px-2 py-1 bg-neutral-200 dark:bg-surface-dark-muted rounded text-[10px] font-semibold text-neutral-600 dark:text-neutral-400 shrink-0">
-                            {isUs ? "KRW (고시환율 정산)" : "KRW"}
+                            {isUs ? t("krwFx") : "KRW"}
                         </span>
                         <button
                             data-holdings-refresh
@@ -219,33 +225,33 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                             className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-900 dark:hover:bg-neutral-100 disabled:bg-neutral-900 dark:disabled:bg-neutral-100 text-white rounded-xl text-sm font-bold transition-all shadow-none shrink-0"
                         >
                             <RefreshCw size={14} className={props.kiBalance.state === "pending" ? "animate-spin" : ""} />
-                            새로고침
+                            {t("refresh")}
                         </button>
                     </div>
                 </div>
             </div>
 
             {/* 메인 요약 카드 (계좌 선택기는 페이지 상단 AccountSelector로 이동됨) */}
-            <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{props.mobileAssetDetails ? <>지표·차트 <ChevronDown size={14} aria-hidden="true" /></> : "보유 주식 기준 상세 지표"}</summary>
+            <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{props.mobileAssetDetails ? <>{t("metricsChart")} <ChevronDown size={14} aria-hidden="true" /></> : t("detailMetrics")}</summary>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-neutral-100 dark:divide-border-subtle-dark">
                     <SummaryItem
                         icon={<Percent size={13} />}
-                        label="보유 주식 수익률"
+                        label={t("holdReturn")}
                         value={`${totalProfitRate >= 0 ? "▲ +" : "▼ "}${totalProfitRate.toFixed(2)}%`}
-                        subValue={`손익 합계: ${formatValue(evlu_smtl - pchs_smtl, "MONEY")}`}
+                        subValue={t("pnlTotal", { amount: formatValue(evlu_smtl - pchs_smtl, "MONEY", locale) })}
                         colorClass={totalProfitRate >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
                     />
                     <SummaryItem
                         icon={<BadgeDollarSign size={13} />}
-                        label="보유 주식 평가금액"
-                        value={formatValue(evlu_smtl, "MONEY")}
-                        subValue={`매입 합계: ${formatValue(pchs_smtl, "MONEY")}`}
+                        label={t("holdValue")}
+                        value={formatValue(evlu_smtl, "MONEY", locale)}
+                        subValue={t("costTotal", { amount: formatValue(pchs_smtl, "MONEY", locale) })}
                     />
                     <SummaryItem
                         icon={<Landmark size={13} />}
-                        label="주식 + 예수금 (단순 합산)"
-                        value={formatValue(evlu_smtl + cash, "MONEY")}
-                        subValue={isUs && exRate ? `추정 달러잔고: 약 $${Math.round((evlu_smtl + cash) / exRate).toLocaleString()}` : `예수금: ${formatValue(cash, "MONEY")}`}
+                        label={t("stockPlusCash")}
+                        value={formatValue(evlu_smtl + cash, "MONEY", locale)}
+                        subValue={isUs && exRate ? t("estUsd", { amount: Math.round((evlu_smtl + cash) / exRate).toLocaleString() }) : t("cashLine", { amount: formatValue(cash, "MONEY", locale) })}
                         colorClass="text-indigo-500"
                     />
                 </div>
@@ -314,15 +320,17 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
     compactDesktop?: boolean;
 }) {
     const [sortConfig, setSortConfig] = useState<any>({ key: "evlu_amt", direction: "desc" });
+    const t = useTranslations("balanceHoldings");
+    const locale = useLocale() as Locale;
     const router = useRouter();
 
     const renderGroupBadge = (item: any) => {
         const ticker = balanceTickerKey(item.pdno || item.ovrs_pdno, isUs);
         const g = groupByTicker?.get(ticker);
         if (!g) return null; // 운용 풀에 없는(자동매매 비대상) 보유 종목
-        const label = !g.active || !g.assigned ? "자동매매 제외" : countryTradingActive === false ? "자동매매 OFF" : "자동매매";
+        const label = !g.active || !g.assigned ? t("excluded") : countryTradingActive === false ? t("tradingOff") : t("trading");
         const isSell = g.side === "sell";
-        const description = g.assigned ? `${label} · ${isSell ? "매도" : "매수"} · ${g.name}` : `${label} · ${g.name}`;
+        const description = g.assigned ? t("badgeAssigned", { label, side: isSell ? t("sellWord") : t("buyWord"), group: g.name }) : t("badgeUnassigned", { label, group: g.name });
         const color = g.assigned && g.active && countryTradingActive === true
             ? (isSell ? "text-rose-600 dark:text-rose-400" : "text-brand-ink")
             : "text-neutral-500 dark:text-neutral-400";
@@ -359,18 +367,18 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
         <div data-mobile-row-list className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
             {sortedItems.length > 0 && (
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(5rem,auto)_minmax(3.5rem,auto)_0.875rem] gap-1.5 px-2 bg-[var(--service-panel-alt)] text-xs font-bold text-neutral-500 dark:text-neutral-400">
-                    <span className="self-center">종목</span>
-                    {([{ key: "evlu_amt", label: "평가액(원)" }, { key: "profit_rt", label: "수익률" }]).map(({ key, label }) => {
+                    <span className="self-center">{t("colStock")}</span>
+                    {([{ key: "evlu_amt", label: t("colValueKrw") }, { key: "profit_rt", label: t("colReturn") }]).map(({ key, label }) => {
                         const isActive = sortConfig.key === key;
                         const SortIcon = isActive ? (sortConfig.direction === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
-                        const nextDirection = isActive && sortConfig.direction === "desc" ? "오름차순" : "내림차순";
+                        const nextDirection = isActive && sortConfig.direction === "desc" ? t("asc") : t("desc");
                         return (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => handleSort(key)}
-                                aria-label={`${label} ${nextDirection} 정렬`}
-                                title={isActive ? `${label} ${sortConfig.direction === "asc" ? "오름차순" : "내림차순"} 정렬 중` : undefined}
+                                aria-label={t("sortAria", { label, direction: nextDirection })}
+                                title={isActive ? t("sortActive", { label, direction: sortConfig.direction === "asc" ? t("asc") : t("desc") }) : undefined}
                                 className={`flex service-button-quiet min-h-7 items-center justify-end gap-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink ${isActive ? "text-brand-ink" : "hover:text-brand-ink"}`}
                             >
                                 {label}<SortIcon size={11} aria-hidden="true" />
@@ -381,7 +389,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                 </div>
             )}
             {sortedItems.length === 0 && (
-                <EmptyState message="보유 종목이 없습니다" />
+                <EmptyState message={t("emptyHoldings")} />
             )}
             {sortedItems.map((item, idx) => {
                 const profitRt = Number(getFieldValue(item, "profit_rt"));
@@ -414,24 +422,24 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                         {/* 항목명과 값을 한 줄에 배치 */}
                         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-4 gap-y-1 text-xs">
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Layers size={12} aria-hidden="true" />보유수량</span>
+                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Layers size={12} aria-hidden="true" />{t("qty")}</span>
                                 <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-300">{formatValue(qty, "QTY")}</span>
                             </div>
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Banknote size={12} aria-hidden="true" />현재가</span>
-                                <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-300">{formatValue(price, "MONEY")}</span>
+                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Banknote size={12} aria-hidden="true" />{t("price")}</span>
+                                <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-300">{formatValue(price, "MONEY", locale)}</span>
                             </div>
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="shrink-0 text-neutral-500 dark:text-neutral-400 font-bold">매입단가</span>
-                                <span className="min-w-0 text-right tabular-nums font-bold">{formatValue(getFieldValue(item, "avg_price"), "MONEY")}</span>
+                                <span className="shrink-0 text-neutral-500 dark:text-neutral-400 font-bold">{t("avgPrice")}</span>
+                                <span className="min-w-0 text-right tabular-nums font-bold">{formatValue(getFieldValue(item, "avg_price"), "MONEY", locale)}</span>
                             </div>
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Wallet size={12} aria-hidden="true" />매입금액</span>
-                                <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-400">{formatValue(getFieldValue(item, "pchs_amt"), "MONEY")}</span>
+                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Wallet size={12} aria-hidden="true" />{t("cost")}</span>
+                                <span className="min-w-0 text-right tabular-nums font-bold dark:text-neutral-400">{formatValue(getFieldValue(item, "pchs_amt"), "MONEY", locale)}</span>
                             </div>
                             <div className="flex items-baseline justify-between gap-2">
-                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><BadgeDollarSign size={12} aria-hidden="true" />평가금액</span>
-                                <span className="min-w-0 text-right tabular-nums font-semibold dark:text-white">{formatValue(evalAmount, "MONEY")}</span>
+                                <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><BadgeDollarSign size={12} aria-hidden="true" />{t("value")}</span>
+                                <span className="min-w-0 text-right tabular-nums font-semibold dark:text-white">{formatValue(evalAmount, "MONEY", locale)}</span>
                             </div>
                         </div>
                         {/* 액션 */}
@@ -440,20 +448,20 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 onClick={() => goAnalyze(item)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 rounded-lg text-xs font-semibold transition-colors hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated"
                             >
-                                <BarChart3 size={12} /> 분석
+                                <BarChart3 size={12} /> {t("analyze")}
                             </button>
                             <button
                                 onClick={() => onOpenOrder(item)}
                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-100 dark:bg-neutral-800/20 text-neutral-900 dark:text-neutral-100 rounded-lg text-xs font-semibold transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800/40"
                             >
-                                <Send size={12} /> 주문
+                                <Send size={12} /> {t("order")}
                             </button>
                             {Number(qty) > 0 && (
                                 <button
                                     onClick={() => onOpenOrder(item, "sell", String(qty))}
                                     className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-lg text-xs font-semibold transition-colors hover:bg-red-100 dark:hover:bg-red-950/40"
                                 >
-                                    <ArrowDownRight size={12} /> 전량 매도
+                                    <ArrowDownRight size={12} /> {t("sellAll")}
                                 </button>
                             )}
                         </div>
@@ -477,19 +485,19 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                     <thead>
                         <tr className="bg-[#fcfaf7] dark:bg-surface-dark-muted/50 border-b border-neutral-100 dark:border-border-subtle-dark">
                             <th className="p-4 text-center w-16 text-[10px] font-semibold text-neutral-400 uppercase">#</th>
-                            <TableHeader label="종목명" icon={<Building2 size={12} />} sortKey="name" currentConfig={sortConfig} onSort={handleSort} />
-                            <TableHeader label="보유수량" icon={<Layers size={12} />} sortKey="qty" align="right" currentConfig={sortConfig} onSort={handleSort} />
-                            <TableHeader label={compactDesktop ? "현재가" : isUs ? "현재가 / 매입단가 (KRW 환산)" : "현재가 / 매입단가 (KRW)"} icon={<Banknote size={12} />} sortKey="price" align="right" currentConfig={sortConfig} onSort={handleSort} />
-                            {compactDesktop && <TableHeader label="매입단가" sortKey="avg_price" align="right" currentConfig={sortConfig} onSort={handleSort} />}
-                            <TableHeader label="수익률" icon={<Percent size={12} />} sortKey="profit_rt" align="right" currentConfig={sortConfig} onSort={handleSort} />
-                            <TableHeader label="매입금액" icon={<Wallet size={12} />} sortKey="pchs_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
-                            <TableHeader label="평가금액" icon={<BadgeDollarSign size={12} />} sortKey="evlu_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={t("colName")} icon={<Building2 size={12} />} sortKey="name" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={t("qty")} icon={<Layers size={12} />} sortKey="qty" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={compactDesktop ? t("price") : isUs ? t("colPriceUs") : t("colPriceKr")} icon={<Banknote size={12} />} sortKey="price" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            {compactDesktop && <TableHeader label={t("avgPrice")} sortKey="avg_price" align="right" currentConfig={sortConfig} onSort={handleSort} />}
+                            <TableHeader label={t("colReturn")} icon={<Percent size={12} />} sortKey="profit_rt" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={t("cost")} icon={<Wallet size={12} />} sortKey="pchs_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
+                            <TableHeader label={t("value")} icon={<BadgeDollarSign size={12} />} sortKey="evlu_amt" align="right" currentConfig={sortConfig} onSort={handleSort} />
                             <th className="p-4 text-center text-[10px] font-semibold text-neutral-400 uppercase">Action</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
                         {sortedItems.length === 0 && (
-                            <EmptyRow colSpan={compactDesktop ? 9 : 8} message="보유 종목이 없습니다" />
+                            <EmptyRow colSpan={compactDesktop ? 9 : 8} message={t("emptyHoldings")} />
                         )}
                         {sortedItems.map((item, idx) => {
                             const profitRt = Number(getFieldValue(item, "profit_rt"));
@@ -515,35 +523,35 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                     </td>
                                     <td className="p-4 text-right tabular-nums text-sm"><div className="space-y-0.5">
                                         <div className="font-semibold dark:text-neutral-200">
-                                            {formatValue(price, "MONEY")}
+                                            {formatValue(price, "MONEY", locale)}
                                         </div>
                                         {!compactDesktop && <div className="text-[11px] text-neutral-400 font-medium">
-                                            {formatValue(avgPrice, "MONEY")}
+                                            {formatValue(avgPrice, "MONEY", locale)}
                                         </div>}
                                     </div></td>
-                                    {compactDesktop && <td className="whitespace-nowrap p-4 text-right text-sm tabular-nums text-neutral-500 dark:text-neutral-400">{formatValue(avgPrice, "MONEY")}</td>}
+                                    {compactDesktop && <td className="whitespace-nowrap p-4 text-right text-sm tabular-nums text-neutral-500 dark:text-neutral-400">{formatValue(avgPrice, "MONEY", locale)}</td>}
                                     <td className={`p-4 text-right tabular-nums text-sm font-semibold ${isPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}`}>
                                         {isPositive ? "▲ +" : "▼ "}{profitRt.toFixed(2)}%
                                     </td>
                                     <td className="p-4 text-right tabular-nums text-sm font-bold text-neutral-600 dark:text-neutral-400">
-                                        {formatValue(getFieldValue(item, "pchs_amt"), "MONEY")}
+                                        {formatValue(getFieldValue(item, "pchs_amt"), "MONEY", locale)}
                                     </td>
                                     <td className="p-4 text-right tabular-nums text-sm font-semibold dark:text-white">
-                                        {formatValue(getFieldValue(item, "evlu_amt"), "MONEY")}
+                                        {formatValue(getFieldValue(item, "evlu_amt"), "MONEY", locale)}
                                     </td>
                                     <td className="p-4 text-center">
                                         <div data-holding-actions className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                             <button
                                                 onClick={() => goAnalyze(item)}
                                                 className="p-1.5 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated rounded-lg text-neutral-500 transition-colors"
-                                                title="종목 분석"
+                                                title={t("analyzeStock")}
                                             >
                                                 <BarChart3 size={16} />
                                             </button>
                                             <button
                                                 onClick={() => onOpenOrder(item)}
                                                 className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800/30 rounded-lg text-neutral-900 dark:text-neutral-100 transition-colors"
-                                                title="주문"
+                                                title={t("order")}
                                             >
                                                 <Send size={16} />
                                             </button>
@@ -551,9 +559,9 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                                 <button
                                                     onClick={() => onOpenOrder(item, "sell", String(qty))}
                                                     className="flex items-center gap-1 px-2 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg text-red-500 transition-colors text-[11px] font-semibold"
-                                                    title="전량 매도"
+                                                    title={t("sellAll")}
                                                 >
-                                                    <ArrowDownRight size={13} /> 전량
+                                                    <ArrowDownRight size={13} /> {t("sellAllShort")}
                                                 </button>
                                             )}
                                         </div>
@@ -607,6 +615,7 @@ interface OrderModalProps {
 }
 
 function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, exRate, initialMode = "buy", initialQty = "1", onClose, onResult }: OrderModalProps) {
+    const t = useTranslations("balanceHoldings");
     const dispatch = useAppDispatch();
 
     const pdno = stock.pdno || stock.ovrs_pdno;
@@ -652,13 +661,13 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
         if (isPending) return;
         let hasError = false;
         if (!price || Number(price) <= 0) {
-            setPriceError("0보다 큰 가격을 입력해 주세요.");
+            setPriceError(t("priceError"));
             hasError = true;
         } else {
             setPriceError("");
         }
         if (!qty || Number(qty) <= 0) {
-            setQtyError("0보다 큰 수량을 입력해 주세요.");
+            setQtyError(t("qtyError"));
             hasError = true;
         } else {
             setQtyError("");
@@ -683,15 +692,15 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
             const response = action.payload;
             const data = response?.data ?? response;
             if (reqPostOrderCash === reqPostOrderUs && response?.rt_cd !== "0") {
-                onResult("error", `[주문 실패] ${data?.rt_msg || data?.msg1 || "한투 서버 주문 거부"}`);
+                onResult("error", t("orderFailed", { message: data?.rt_msg || data?.msg1 || t("brokerRejected") }));
                 return;
             }
-            onResult("success", `[주문 완료] ${data?.msg1 || data?.rt_msg || "주문 요청이 완료되었습니다."}`);
+            onResult("success", t("orderDone", { message: data?.msg1 || data?.rt_msg || t("orderRequested") }));
         } else {
             const response = action.payload;
             const message = typeof response === "string" ? response
                 : response?.rt_msg || response?.msg1 || ("error" in action ? action.error.message : undefined);
-            onResult("error", `[주문 실패] ${message || "알 수 없는 오류가 발생했습니다."}`);
+            onResult("error", t("orderFailed", { message: message || t("unknownError") }));
         }
     };
 
@@ -704,7 +713,7 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
                         <span className="text-[10px] font-semibold text-neutral-900 dark:text-neutral-100 uppercase tracking-widest">Manual Trading</span>
                         <h3 className="text-xl font-semibold dark:text-white mt-0.5">{name}</h3>
                         <p className="text-xs text-neutral-400 tabular-nums">
-                            {pdno} • {isUs ? `미국(US) [${excgCd}]` : "국내(KR)"}
+                            {pdno} • {isUs ? t("marketUs", { code: excgCd }) : t("marketKr")}
                         </p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-muted rounded-xl text-neutral-400 transition-colors">
@@ -717,20 +726,20 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
                         onClick={() => setBuyOrSell("buy")}
                         className={`py-2.5 text-sm font-semibold rounded-lg transition-all ${buyOrSell === "buy" ? "bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 shadow-none" : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"}`}
                     >
-                        매수 (BUY)
+                        {t("buyBtn")}
                     </button>
                     <button
                         onClick={() => setBuyOrSell("sell")}
                         className={`py-2.5 text-sm font-semibold rounded-lg transition-all ${buyOrSell === "sell" ? "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white shadow-none" : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"}`}
                     >
-                        매도 (SELL)
+                        {t("sellBtn")}
                     </button>
                 </div>
 
                 <div className="space-y-4">
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                          주문 가격 ({isUs ? "USD 기준" : "KRW 기준"})
+                          {isUs ? t("priceUsd") : t("priceKrw")}
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-neutral-400">{isUs ? "$" : "₩"}</span>
@@ -749,14 +758,14 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
 
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">주문 수량 (QTY)</label>
+                            <label className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">{t("qtyLabel")}</label>
                             {buyOrSell === "sell" && Number(heldQty) > 0 && (
                                 <button
                                     type="button"
                                     onClick={() => { setQty(String(heldQty)); if (qtyError) setQtyError(""); }}
                                     className="text-[11px] font-semibold text-neutral-900 dark:text-neutral-100 hover:underline"
                                 >
-                                    전량 ({formatValue(heldQty, "QTY")})
+                                    {t("sellAllQty", { qty: formatValue(heldQty, "QTY") })}
                                 </button>
                             )}
                         </div>
@@ -793,7 +802,7 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
                 </div>
 
                 <div className="p-4 bg-[#fcfaf7] dark:bg-surface-dark-muted/40 border border-neutral-100 dark:border-border-subtle-dark rounded-2xl flex justify-between items-center text-sm">
-                    <span className="font-bold text-neutral-400">예상 총 금액</span>
+                    <span className="font-bold text-neutral-400">{t("estTotal")}</span>
                     <span className="tabular-nums font-semibold dark:text-white">
                         {isUs
                             ? `$${((Number(price) || 0) * (Number(qty) || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -810,12 +819,12 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
                     {isPending ? (
                         <>
                             <Loader2 size={16} className="animate-spin" />
-                            주문 처리 중...
+                            {t("processing")}
                         </>
                     ) : (
                         <>
                             <Send size={16} />
-                            {buyOrSell === "buy" ? "매수 주문 제출" : "매도 주문 제출"}
+                            {buyOrSell === "buy" ? t("submitBuy") : t("submitSell")}
                         </>
                     )}
                 </button>

@@ -14,6 +14,7 @@ const source = ts.transpileModule(readFileSync(new URL("../components/inquireBal
 const exports: any = {};
 runInNewContext(source, { exports, Intl, require(name: string) {
   if (name === "react") return { useState: (value: unknown) => [value, () => {}], useMemo: (fn: () => unknown) => fn() };
+  if (name === "next-intl") return koreanIntl;
   if (name === "next/navigation") return { useRouter: () => ({}) };
   if (name === "@/lib/features/algorithmTrade/portfolioStocks") return portfolioStocks;
   if (name.endsWith("validCorpCode.json")) return JSON.parse(readFileSync(new URL(`../public/data/${name.split("/").at(-1)}`, import.meta.url), "utf8"));
