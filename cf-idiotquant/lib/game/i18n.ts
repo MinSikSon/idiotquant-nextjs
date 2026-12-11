@@ -16,7 +16,7 @@ let current: Locale = "ko";
 export function setGameLocale(locale: Locale): void { current = locale; }
 export function gameLocale(): Locale { return current; }
 
-type Namespace = "game" | "gameSituations" | "gameChapters" | "gameClients";
+type Namespace = "game" | "gameSituations" | "gameChapters" | "gameClients" | "gameScene";
 export type GameT = ((key: string, values?: Record<string, string | number>) => string) & { raw: (key: string) => unknown };
 
 /** 지금 언어의 번역기. 키를 문자열로 받는다 — 데이터 표의 id 로 키를 만들어서다. */
@@ -30,6 +30,15 @@ export function gameT(ns: Namespace): GameT {
         cache.set(key, t);
     }
     return t;
+}
+
+/**
+ * 씬과 캔버스 컴포넌트의 문구(`gameScene.<key>`). 값은 문자열로 바꿔 넘긴다 — ICU 가 숫자에
+ * 자릿수 쉼표를 넣으면(1000 → 1,000) 한국어 출력이 예전과 달라진다.
+ */
+export function st(key: string, values?: Record<string, string | number>): string {
+    if (!values) return gameT("gameScene")(key);
+    return gameT("gameScene")(key, Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])));
 }
 
 /**

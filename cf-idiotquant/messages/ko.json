@@ -1886,5 +1886,194 @@
       "settlement": "{year} 결산",
       "winter": "{year}년 겨울"
     }
+  },
+  "gameScene": {
+    "log": {
+      "researched": "{name}을(를) 알아봤다. (에너지 −{cost})",
+      "openedOffice": "{year}년. 사무실 문을 열었다.",
+      "repaid": "빚을 {paid} 갚았다. 남은 빚 {debt}.",
+      "gig": "하루를 팔았다. {money}. 에너지 −{energy}",
+      "persuaded": "설득했다. 에너지 +{n}",
+      "entrusted": "{name}이(가) {money}을 맡겼다.",
+      "pitchedThesis": "{name}에게 {qty}주를 권했다. 근거는 「{thesis}」.",
+      "pitchedBlind": "{name}에게 {qty}주를 권했다. 근거는 대지 못했다.",
+      "fee": "수수료 {money}.",
+      "cashedOut": "{name}을(를) 거뒀다. {sign}{pct}%",
+      "listed": "{name}이(가) 상장했다. {blurb}.",
+      "stopLoss": "손절이 걸렸다. {name} 전부 팔렸다.",
+      "shortfall": "생활비를 못 냈다. 급전 {money}을 당겼다.",
+      "living": "생활비 {money}.",
+      "settle": "{name} — {why}. 에너지 {sign}{d}",
+      "withdrew": "{name}이(가) 맡긴 돈을 거둬 갔다.",
+      "idle": "오늘은 아무것도 하지 않았다.",
+      "turnLine": "{turn}턴 {text}",
+      "all": "전체 ▸",
+      "undone": "방금 한 것을 무르고 아침으로 돌렸다."
+    },
+    "debtNeg": "빚 −{money}",
+    "walletDot": "지갑 {money} ·",
+    "cycleN": "{cycle}회차",
+    "title": {
+      "noted": "{noted}턴 / {total}턴",
+      "banner": "1997년 12월, 서울",
+      "newCycle": "새 회차",
+      "furthest": "가장 멀리",
+      "cleared": "빚 완납",
+      "doneBefore": "해낸 적 있다",
+      "first": "증권사를 나온 지 한 달이 됐다.",
+      "escaped": "한 번 빠져나온 적이 있다. 다시 들어간다.",
+      "again": "또 1997년이다. 이번에는 다르게 해 본다.",
+      "start": "시작한다",
+      "restart": "다시 시작한다"
+    },
+    "home": {
+      "banner": "집 · {year}   {cycle}회차",
+      "yearTitle": "{year}년 · {title}",
+      "title": "집",
+      "toOffice": "사무실로 나간다"
+    },
+    "turnBanner": "{year}년 · {max}턴 중 {turn}턴째",
+    "market": {
+      "thesis": "근거 {thesis}",
+      "picked": "지금 고른 것 — {name}",
+      "title": "종목 — 하나를 고른다"
+    },
+    "ledger": {
+      "flowFee": "↓ 늘린 것에서 {rate}% 를 뗀다",
+      "feeRateVal": "{rate}% · 에너지 {energy}",
+      "living": "생활비 {money}",
+      "turnsLeft": "{turns}턴치 남았다",
+      "interest": "이자 {rate}%",
+      "fromWallet": "지갑에서 {money}",
+      "yearTurn": "{year}년 {turn}턴째",
+      "known": "겪어서 아는 턴 {known}/{turns}",
+      "title": "장부",
+      "glance": "한눈에",
+      "glanceNote": "셋을 한 자로 잰다",
+      "owed": "갚을 돈",
+      "clients": "고객 것이다",
+      "chapterStart": "챕터 시작",
+      "thisChapter": "이번 챕터",
+      "cashStock": "현금 · 주식",
+      "peak": "이번 판 최고",
+      "earned": "얻은 돈",
+      "mine": "내 것이다",
+      "feeRate": "보수율",
+      "ifEndNow": "지금 끝나면",
+      "notGrown": "없다 — 못 늘렸다",
+      "paidSoFar": "여태 받은",
+      "flowWallet": "↓ 보수는 지갑으로 들어온다",
+      "cantPay": "이번 턴을 못 낸다",
+      "atEnd": "챕터 끝에",
+      "flowRepay": "↓ 갚는 것은 내가 정한다",
+      "myDebt": "내 빚이다",
+      "now": "지금",
+      "newDebt": "새로 지는 빚",
+      "repaidSoFar": "여태 갚은",
+      "paidOff": "다 갚는다",
+      "repay": "빚을 갚는다",
+      "repayShort": "갚는다",
+      "firstYear": "이 해는 처음이다"
+    },
+    "act": {
+      "gigSub": "+{money} · 에너지 −{energy}",
+      "pitchedDecay": "권했다 · −{n}",
+      "decay": "에너지 −{n}",
+      "pick": "종목 고르기",
+      "pickShort": "고르기",
+      "undo": "무른다",
+      "toMorning": "아침으로",
+      "gig": "하루를 판다",
+      "gigShort": "알바",
+      "pass": "하루를 넘긴다",
+      "passShort": "넘긴다",
+      "title": "할 일"
+    },
+    "park": {
+      "banner": "공원 · {year}   {cycle}회차",
+      "cardsKept": "{n} — 남는다",
+      "repaidIn": "{cycle}회차 만에 갚았다",
+      "title": "공원",
+      "gone": "떠난 사람",
+      "cards": "모은 상황카드",
+      "endHere": "여기서 끝낸다",
+      "closeEyes": "눈을 감는다",
+      "back": "다시 1997년으로"
+    },
+    "artPlaceholder": "그래픽 자리",
+    "ledgerOpen": "장부 ▸",
+    "noDebt": "빚 없음",
+    "energy": "에너지",
+    "how": {
+      "debt": "1997년이 끝나면 빚 3천만원이 남는다.",
+      "persuade": "알아보고 근거를 대야 설득된다 — 주사위 둘을 굴린다.",
+      "fee": "설득하면 고객이 맡긴다. 늘린 만큼이 내 보수다.",
+      "wallet": "보수는 지갑으로 온다. 빚은 내가 갚을 때만 준다."
+    },
+    "cycle": "회차",
+    "repaidTotal": "여태 갚은 빚",
+    "chronicle": "연대기",
+    "ending": {
+      "banner": "2000년 겨울 · 끝",
+      "title": "끝",
+      "loops": "걸린 회차",
+      "allRepaid": "빚을 다 갚았다",
+      "line1": "2000년의 겨울을 빚 없이 넘겼다.",
+      "line3": "이 회차는 여기서 끝난다.",
+      "fromStart": "처음부터",
+      "memory": "기억은 남는다"
+    },
+    "debtLeft": "남은 빚",
+    "end": {
+      "debtCleared": {
+        "title": "갚았다",
+        "l1": "빚이 0 이 됐다.",
+        "l3": "루프가 끝났다."
+      },
+      "debtRemains": {
+        "title": "아직",
+        "l1": "2000년이 지났고 빚은 남았다.",
+        "l2": "끝나지 않았다.",
+        "l3": "벤치에 앉아 눈을 감으면 — 다시 1997년이다."
+      },
+      "burnout": {
+        "title": "소진",
+        "l1": "더는 그 자리에 앉아 있을 힘이 없었다.",
+        "l2": "낮의 공원에는 나 같은 사람이 많았다."
+      },
+      "eyesClosed": "눈을 감으면 다시 1997년이다.",
+      "ruined": {
+        "title": "전부",
+        "l1": "맡은 돈을 다 날렸다.",
+        "l2": "설명할 것이 남아 있지 않았다."
+      }
+    },
+    "anywhere": "공원을 지나 어디로든 갈 수 있다.",
+    "entrusted": "맡은 돈",
+    "wallet": "지갑",
+    "news": "뉴스",
+    "office": {
+      "nobody": "오늘은 아무도 앉지 않았다.",
+      "accepted": "받아들였다",
+      "refused": "고개를 저었다",
+      "holdings": "주식 현황",
+      "nobodyName": "아무도"
+    },
+    "backToOffice": "회사로 돌아간다",
+    "none": "없다",
+    "stockFallback": "종목",
+    "tapToContinue": "아무 데나 눌러 계속",
+    "sharesPnl": "{shares}주 · {sign}{pct}%",
+    "list": {
+      "researched": "알아봤다",
+      "newListing": "신규 상장"
+    },
+    "sheet": {
+      "perTurn": "턴당 {sign}{pct}%",
+      "toWho": "{who}에게 · {say}",
+      "pitchThesis": "근거를 대고 권한다",
+      "pitchBlind": "근거 없이 권한다",
+      "blindRisk": "틀리면 에너지가 크게 준다"
+    }
   }
 }

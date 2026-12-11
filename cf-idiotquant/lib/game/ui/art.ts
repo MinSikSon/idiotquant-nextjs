@@ -54,7 +54,7 @@ export const ART_VEIL_BACK = 0.84;
  */
 export function preloadArt(scene: Phaser.Scene): void {
     scene.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
-        console.warn(`[game] ${SHEET_URL} 을 못 받았다. 그림 자리는 자리표시로 남는다.`);
+        console.warn(`[game] ${SHEET_URL} 을 못 받았다. 그림 자리는 자리표시로 남는다.`); // i18n-ignore — 콘솔 로그
     });
     scene.load.image(SHEET, SHEET_URL);
 }

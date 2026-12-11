@@ -1886,5 +1886,194 @@
       "settlement": "{year} results",
       "winter": "Winter {year}"
     }
+  },
+  "gameScene": {
+    "log": {
+      "researched": "Researched {name}. (energy −{cost})",
+      "openedOffice": "{year}. I opened the office door.",
+      "repaid": "Repaid {paid} of debt. {debt} left.",
+      "gig": "Sold a day. {money}. Energy −{energy}",
+      "persuaded": "Persuaded. Energy +{n}",
+      "entrusted": "{name} entrusted {money}.",
+      "pitchedThesis": "Pitched {qty} sh to {name}. Thesis: “{thesis}”.",
+      "pitchedBlind": "Pitched {qty} sh to {name}. No thesis given.",
+      "fee": "Fee {money}.",
+      "cashedOut": "Cashed out {name}. {sign}{pct}%",
+      "listed": "{name} listed. {blurb}.",
+      "stopLoss": "Stop-loss hit. All of {name} sold.",
+      "shortfall": "Couldn’t pay living costs. Took a {money} emergency loan.",
+      "living": "Living cost {money}.",
+      "settle": "{name} — {why}. Energy {sign}{d}",
+      "withdrew": "{name} took back their money.",
+      "idle": "Did nothing today.",
+      "turnLine": "T{turn} {text}",
+      "all": "All ▸",
+      "undone": "Undid what I just did and went back to morning."
+    },
+    "debtNeg": "Debt −{money}",
+    "walletDot": "Wallet {money} ·",
+    "cycleN": "Loop {cycle}",
+    "title": {
+      "noted": "{noted} / {total} turns",
+      "banner": "Seoul, December 1997",
+      "newCycle": "New loop",
+      "furthest": "Furthest",
+      "cleared": "Debt cleared",
+      "doneBefore": "Done it before",
+      "first": "A month since I left the brokerage.",
+      "escaped": "I got out once. Going back in.",
+      "again": "1997 again. This time I’ll do it differently.",
+      "start": "Start",
+      "restart": "Start again"
+    },
+    "home": {
+      "banner": "Home · {year}   Loop {cycle}",
+      "yearTitle": "{year} · {title}",
+      "title": "Home",
+      "toOffice": "Go to the office"
+    },
+    "turnBanner": "{year} · turn {turn} of {max}",
+    "market": {
+      "thesis": "Thesis {thesis}",
+      "picked": "Picked — {name}",
+      "title": "Stocks — pick one"
+    },
+    "ledger": {
+      "flowFee": "↓ {rate}% of the gain is taken",
+      "feeRateVal": "{rate}% · energy {energy}",
+      "living": "Living cost {money}",
+      "turnsLeft": "{turns} turns’ worth left",
+      "interest": "Interest {rate}%",
+      "fromWallet": "{money} from wallet",
+      "yearTurn": "{year} · turn {turn}",
+      "known": "Turns lived {known}/{turns}",
+      "title": "Ledger",
+      "glance": "At a glance",
+      "glanceNote": "All three on one scale",
+      "owed": "Owed",
+      "clients": "The client’s",
+      "chapterStart": "Chapter start",
+      "thisChapter": "This chapter",
+      "cashStock": "Cash · Stock",
+      "peak": "Run peak",
+      "earned": "Earned",
+      "mine": "Mine",
+      "feeRate": "Fee rate",
+      "ifEndNow": "If it ended now",
+      "notGrown": "None — didn’t grow it",
+      "paidSoFar": "Received so far",
+      "flowWallet": "↓ Fees go into the wallet",
+      "cantPay": "Can’t pay this turn",
+      "atEnd": "At chapter end",
+      "flowRepay": "↓ I decide when to repay",
+      "myDebt": "My debt",
+      "now": "Now",
+      "newDebt": "New debt",
+      "repaidSoFar": "Repaid so far",
+      "paidOff": "Paid off",
+      "repay": "Repay debt",
+      "repayShort": "Repay",
+      "firstYear": "First time in this year"
+    },
+    "act": {
+      "gigSub": "+{money} · energy −{energy}",
+      "pitchedDecay": "Pitched · −{n}",
+      "decay": "Energy −{n}",
+      "pick": "Pick a stock",
+      "pickShort": "Pick",
+      "undo": "Undo",
+      "toMorning": "Back to morning",
+      "gig": "Sell a day",
+      "gigShort": "Gig",
+      "pass": "Pass the day",
+      "passShort": "Pass",
+      "title": "To do"
+    },
+    "park": {
+      "banner": "Park · {year}   Loop {cycle}",
+      "cardsKept": "{n} — kept",
+      "repaidIn": "Repaid in loop {cycle}",
+      "title": "Park",
+      "gone": "Who left",
+      "cards": "Cards collected",
+      "endHere": "End here",
+      "closeEyes": "Close my eyes",
+      "back": "Back to 1997"
+    },
+    "artPlaceholder": "Artwork",
+    "ledgerOpen": "Ledger ▸",
+    "noDebt": "No debt",
+    "energy": "Energy",
+    "how": {
+      "debt": "When 1997 ends, a ₩30M debt remains.",
+      "persuade": "Research and give a thesis to persuade — roll two dice.",
+      "fee": "Persuade a client and they hand you money. What you grow is your fee.",
+      "wallet": "Fees go to your wallet. Debt shrinks only when you repay it."
+    },
+    "cycle": "Loop",
+    "repaidTotal": "Debt repaid",
+    "chronicle": "Chronicle",
+    "ending": {
+      "banner": "Winter 2000 · The End",
+      "title": "The End",
+      "loops": "Loops taken",
+      "allRepaid": "All debt repaid",
+      "line1": "I got through the winter of 2000 debt-free.",
+      "line3": "This loop ends here.",
+      "fromStart": "From the top",
+      "memory": "Memories remain"
+    },
+    "debtLeft": "Debt left",
+    "end": {
+      "debtCleared": {
+        "title": "Repaid",
+        "l1": "Debt hit zero.",
+        "l3": "The loop is over."
+      },
+      "debtRemains": {
+        "title": "Not yet",
+        "l1": "2000 is over and the debt remains.",
+        "l2": "It isn’t over.",
+        "l3": "Sit on the bench, close your eyes — it’s 1997 again."
+      },
+      "burnout": {
+        "title": "Burnout",
+        "l1": "I had no strength left to sit at that desk.",
+        "l2": "The daytime park was full of people like me."
+      },
+      "eyesClosed": "Close your eyes and it’s 1997 again.",
+      "ruined": {
+        "title": "All of it",
+        "l1": "I lost all the money I was entrusted with.",
+        "l2": "There was nothing left to explain."
+      }
+    },
+    "anywhere": "I can cross the park and go anywhere.",
+    "entrusted": "Entrusted",
+    "wallet": "Wallet",
+    "news": "News",
+    "office": {
+      "nobody": "Nobody sat down today.",
+      "accepted": "accepted",
+      "refused": "shook their head",
+      "holdings": "Holdings",
+      "nobodyName": "nobody"
+    },
+    "backToOffice": "Back to the office",
+    "none": "None",
+    "stockFallback": "stock",
+    "tapToContinue": "Tap anywhere to continue",
+    "sharesPnl": "{shares} sh · {sign}{pct}%",
+    "list": {
+      "researched": "Researched",
+      "newListing": "New listing"
+    },
+    "sheet": {
+      "perTurn": "{sign}{pct}%/turn",
+      "toWho": "To {who} · {say}",
+      "pitchThesis": "Pitch with a thesis",
+      "pitchBlind": "Pitch blind",
+      "blindRisk": "Wrong costs a lot of energy"
+    }
   }
 }
