@@ -129,7 +129,7 @@ function compactPeriod(period: string) {
     const dates = period.match(/\d{4}-\d{2}-\d{2}/g);
     const date = dates?.at(-1)?.slice(2).replaceAll("-", ".")
         ?? period.replace(/^(\d{2})(\d{2})\./, "$2.").replace(/^FY(\d{4})$/, "$1");
-    const basis = period.includes(" · ") ? period.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined;
+    const basis = period.includes(" · ") ? period.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined; // i18n-ignore 공시 기간 코드 파싱
     return { date, basis };
 }
 
@@ -175,7 +175,7 @@ function TrendBlock({ item, periods, unit, showHistory }: { item: BarItem; perio
                 const locked = !showHistory && !isLatest && v !== null;
                 const period = periods[i] ?? "";
                 const { date, basis } = compactPeriod(period);
-                const basisLabel = basis === "분기" ? t("quarter") : basis === "연간" ? t("annual") : basis;
+                const basisLabel = basis === "분기" ? t("quarter") : basis === "연간" ? t("annual") : basis; // i18n-ignore 공시 기간 코드 파싱
                 const periodLabel = basisLabel ? `${date} · ${basisLabel}` : date;
                 return (
                     <div key={periods[i] ?? i} className={cn(styles.periodRow, "grid min-h-7 sm:min-h-8 grid-cols-[4rem_minmax(0,1fr)_4.25rem] sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem] items-center gap-1.5")}>

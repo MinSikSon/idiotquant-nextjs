@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { KeyRound, Save, Trash2, Power, ShieldCheck, LoaderCircle } from "lucide-react";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ export default function TradingAccountPanel(props: TradingAccountPanelProps) {
 }
 
 function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }: TradingAccountPanelProps) {
+  const t = useTranslations("balanceAccount");
+  const locale = useLocale();
   const validKey = Boolean(balanceKey) && balanceKey !== "undefined";
   const fetchAccount = useCallback((signal?: AbortSignal) => fetchTradingAccount(country, balanceKey, signal), [country, balanceKey]);
   const { result } = useClientQuery(validKey ? fetchAccount : null);
@@ -63,7 +66,7 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
       const result = await checkTradingAccountToken(country, balanceKey);
       if (requestId === checkRequest.current) setTokenCheck(result);
     } catch {
-      if (requestId === checkRequest.current) setTokenCheck({ valid: null, message: "토큰 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." });
+      if (requestId === checkRequest.current) setTokenCheck({ valid: null, message: t("tokenError") });
     } finally {
       if (requestId === checkRequest.current) setChecking(false);
     }
@@ -84,24 +87,24 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
     setSaving(false);
     if (ok) {
       await reloadAfterChange();
-      setMsg({ type: "ok", text: "계정이 저장되었습니다." });
+      setMsg({ type: "ok", text: t("saved") });
       onChanged?.();
     } else {
-      setMsg({ type: "err", text: error || "저장에 실패했습니다." });
+      setMsg({ type: "err", text: error || t("saveFailed") });
     }
   };
 
   const onDelete = async () => {
-    if (!window.confirm(`${country} 자동매매 계정을 삭제할까요? (등록된 종목/그룹은 유지되지만 자동매매는 중단됩니다)`)) return;
+    if (!window.confirm(t("confirmDelete", { country }))) return;
     setSaving(true);
     const okDel = await deleteTradingAccount(country, balanceKey);
     setSaving(false);
     if (okDel) {
       await reloadAfterChange();
-      setMsg({ type: "ok", text: "계정이 삭제되었습니다." });
+      setMsg({ type: "ok", text: t("deleted") });
       onChanged?.();
     } else {
-      setMsg({ type: "err", text: "삭제에 실패했습니다." });
+      setMsg({ type: "err", text: t("deleteFailed") });
     }
   };
 
@@ -113,16 +116,16 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
 
   const budgetField = (
     <label className="min-w-0 flex flex-col gap-1">
-      <span className="text-xs text-neutral-500">계좌 기본 월 예산(원)</span>
+      <span className="text-xs text-neutral-500">{t("budgetLabel")}</span>
       <input type="number" min={0} step={100000} className={inputCls} value={budget} onChange={e => setBudget(e.target.value)}
-        placeholder="예: 2000000" />
+        placeholder={t("budgetPlaceholder")} />
     </label>
   );
   const activeField = (
     <label className="flex items-center gap-2 text-xs font-bold text-neutral-600 dark:text-neutral-300 cursor-pointer">
       <input type="checkbox" checked={isActive} onChange={e => setIsActive(e.target.checked)}
         className="h-4 w-4 rounded border-neutral-300 text-neutral-900 dark:text-neutral-100 focus:ring-neutral-500 dark:focus:ring-neutral-400" />
-      스케줄러 대상 계정으로 등록
+      {t("schedulerTarget")}
     </label>
   );
 
@@ -132,7 +135,7 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
         "flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50",
         compactDesktop ? "service-button ml-auto bg-brand text-brand-on hover:bg-brand-hover" : "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100"
       )}>
-      <Save className="w-3.5 h-3.5" /> {saving ? "저장 중…" : compactDesktop ? "변경사항 저장" : "저장"}
+      <Save className="w-3.5 h-3.5" /> {saving ? t("saving") : compactDesktop ? t("saveChanges") : t("save")}
     </button>
   );
 
@@ -142,20 +145,20 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
         <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 dark:text-neutral-400">
           <KeyRound className="w-3.5 h-3.5" />
           {compactDesktop && maskedAccountNumber ? (
-            <span className="tabular-nums text-neutral-900 dark:text-neutral-100"><span data-account-broker>한국투자증권 · </span>{maskedAccountNumber}</span>
-          ) : exists ? "등록된 계정" : "계정 미등록"}
+            <span className="tabular-nums text-neutral-900 dark:text-neutral-100"><span data-account-broker>{t("kisPrefix")}</span>{maskedAccountNumber}</span>
+          ) : exists ? t("registered") : t("unregistered")}
           {exists && (
             <span data-account-active className={cn("ml-1 rounded-full px-2 py-0.5 text-xs font-semibold",
               info?.is_active ? "bg-neutral-100 text-neutral-900 dark:text-neutral-100 dark:bg-neutral-800/30" : "bg-neutral-100 text-neutral-500 dark:bg-surface-dark-muted")}>
-              <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{info?.is_active ? "대상" : "제외"}
+              <Power className="inline w-3 h-3 -mt-0.5 mr-0.5" />{info?.is_active ? t("included") : t("excluded")}
             </span>
           )}
         </span>
-        <span className="text-xs tabular-nums text-neutral-400">{compactDesktop && "편집 대상 "}{balanceKey || "-"}</span>
+        <span className="text-xs tabular-nums text-neutral-400">{compactDesktop && t("editTarget")}{balanceKey || "-"}</span>
         {compactDesktop && saveButton}
       </div>
 
-      {compactDesktop && <h3 className="mb-2 text-sm font-semibold">증권사 연결</h3>}
+      {compactDesktop && <h3 className="mb-2 text-sm font-semibold">{t("brokerConnection")}</h3>}
       <div data-account-fields className="grid grid-cols-2 gap-2 md:gap-3">
         <label className="min-w-0 col-span-2 sm:col-span-1 flex flex-col gap-1">
           <span className="text-xs text-neutral-500">App Key</span>
@@ -165,12 +168,12 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
         <label className="min-w-0 col-span-2 sm:col-span-1 flex flex-col gap-1">
           <span className="text-xs text-neutral-500">App Secret</span>
           <input type="password" className={inputCls} value={appsecret} onChange={e => setAppsecret(e.target.value)}
-            placeholder={info?.has_secret ? "●●●● 저장됨" : "KIS App Secret"} autoComplete="new-password" />
+            placeholder={info?.has_secret ? t("savedSecret") : "KIS App Secret"} autoComplete="new-password" />
         </label>
         <label className="min-w-0 flex flex-col gap-1">
-          <span className="text-xs text-neutral-500">계좌번호</span>
+          <span className="text-xs text-neutral-500">{t("accountNumber")}</span>
           <input className={inputCls} value={accountNumber ?? (compactDesktop ? "" : info?.account_number ?? "")} onChange={e => setAccountNumber(e.target.value)}
-            placeholder={compactDesktop && maskedAccountNumber ? maskedAccountNumber : "예: 50123456"} autoComplete="off" />
+            placeholder={compactDesktop && maskedAccountNumber ? maskedAccountNumber : t("accountPlaceholder")} autoComplete="off" />
         </label>
         {!compactDesktop && budgetField}
       </div>
@@ -178,29 +181,29 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
       {exists && (
         <div data-token-status className="mt-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-neutral-600 dark:text-neutral-300">KIS 토큰 유효성</span>
+            <span className="text-xs font-bold text-neutral-600 dark:text-neutral-300">{t("tokenValidity")}</span>
             <button type="button" onClick={onCheckToken} disabled={checking || saving || loading}
               className="flex min-h-11 items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-surface-dark-elevated px-3 py-2 text-xs font-bold disabled:opacity-50">
               {checking ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
-              {checking ? "확인 중…" : "토큰 유효성 확인"}
+              {checking ? t("checking") : t("checkToken")}
             </button>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-neutral-400">저장된 App Key/Secret으로 확인합니다. 수정한 값은 먼저 저장해 주세요. 만료된 토큰은 필요 시 갱신합니다.</p>
+          <p className="mt-2 text-xs leading-relaxed text-neutral-400">{t("tokenNote")}</p>
           <div role="status" aria-live="polite" className="mt-2 text-xs leading-relaxed">
             {tokenCheck && (
               <p className={cn("font-bold", tokenCheck.valid === true ? "text-neutral-900 dark:text-neutral-100" : tokenCheck.valid === false ? "text-red-500" : "text-neutral-600 dark:text-neutral-300")}>
-                {tokenCheck.valid === true ? "유효 · " : tokenCheck.valid === false ? "유효하지 않음 · " : "확인 불가 · "}
+                {tokenCheck.valid === true ? t("valid") : tokenCheck.valid === false ? t("invalid") : t("unknown")}
                 {tokenCheck.message}{tokenCheck.code && ` (${tokenCheck.code})`}
               </p>
             )}
-            {tokenCheck?.checked_at && <p className="mt-1 text-xs text-neutral-400">확인 시각: {new Date(tokenCheck.checked_at).toLocaleString("ko-KR")}</p>}
+            {tokenCheck?.checked_at && <p className="mt-1 text-xs text-neutral-400">{t("checkedAt", { time: new Date(tokenCheck.checked_at).toLocaleString(locale === "ko" ? "ko-KR" : locale) })}</p>}
           </div>
         </div>
       )}
 
       {compactDesktop && (
-        <section className="mt-2 border-t border-[var(--service-line)] pt-2" aria-label="자동매매 설정">
-          <h3 className="mb-2 text-sm font-semibold">자동매매 설정</h3>
+        <section className="mt-2 border-t border-[var(--service-line)] pt-2" aria-label={t("settingsAria")}>
+          <h3 className="mb-2 text-sm font-semibold">{t("settingsTitle")}</h3>
           <div data-account-settings className="flex flex-wrap items-end gap-x-5 gap-y-2">
             {budgetField}
             {activeField}
@@ -217,7 +220,7 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
           {exists && (
             <button onClick={onDelete} disabled={saving || checking || loading}
               className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-surface-dark-elevated px-3 py-2 text-xs font-bold text-neutral-500 hover:text-red-600 hover:border-red-300 disabled:opacity-50">
-              <Trash2 className="w-3.5 h-3.5" /> 삭제
+              <Trash2 className="w-3.5 h-3.5" /> {t("delete")}
             </button>
           )}
           {compactDesktop ? <span className="flex lg:hidden">{saveButton}</span> : saveButton}
@@ -225,11 +228,11 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-neutral-400">
-        App Key·Secret은 비워두면 기존 값을 유지하며, Secret은 저장 후 표시되지 않습니다.
+        {t("secretNote")}
       </p>
       <details className="text-xs text-neutral-400">
-        <summary className="min-h-11 cursor-pointer py-3 font-medium">예산·계정 등록 안내</summary>
-        <p className="leading-relaxed">계좌 기본 월 예산은 자동매매 충전 기준입니다. 풀별 예산은 자동매매 탭에서 변경합니다. 대상 계정 등록과 상단 매매 실행 ON/OFF는 별도 설정입니다.</p>
+        <summary className="min-h-11 cursor-pointer py-3 font-medium">{t("guideSummary")}</summary>
+        <p className="leading-relaxed">{t("guide")}</p>
       </details>
     </div>
   );

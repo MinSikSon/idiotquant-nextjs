@@ -1,5 +1,8 @@
 import type { ScreenerFilters } from './filters';
 
+/** screener.worldcup 이름공간의 번역 함수. 화면은 useTranslations 결과를, 테스트는 한국어 번역기를 넘긴다. */
+export type WorldcupTranslate = (key: string) => string;
+
 export type WorldcupAnswer = 'a' | 'b' | 'unknown' | 'neither';
 export type WorldcupFilters = Pick<ScreenerFilters, 'excludeDeficit' | 'maxPer' | 'maxPbr'>;
 
@@ -41,27 +44,12 @@ export function worldcupFilters(answers: readonly (WorldcupAnswer | undefined)[]
     };
 }
 
-export function worldcupRounds(country: 'KR' | 'US') {
-    return [
-        {
-            label: '이익 상태', question: '적자 기업도 후보에 넣을까요?',
-            context: country === 'US'
-                ? '순이익이 양수인 기업을 흑자로 봅니다. 순이익 자료가 없으면 주당순이익(EPS)을 씁니다. PER 조건을 함께 적용하면 적자 기업은 결과에서 빠질 수 있습니다.'
-                : '주당순이익(EPS)이 양수인 기업을 흑자로 봅니다. PER 조건을 함께 적용하면 PER이 0 이하이거나 자료가 없는 기업은 빠집니다.',
-            a: { title: '흑자만', value: '적자 기업 제외' },
-            b: { title: '적자도 포함', value: '적자 제외 미적용' },
-        },
-        {
-            label: '이익 대비 가격', question: 'PER로 후보를 좁힐까요?',
-            context: 'PER은 주가를 주당순이익(EPS)으로 나눈 값입니다. 상한을 선택하면 PER이 0 이하이거나 자료가 없는 기업도 빠집니다.',
-            a: { title: 'PER 20배 이하', value: 'PER 20배 이하' },
-            b: { title: '제한 없음', value: 'PER 상한 없음' },
-        },
-        {
-            label: '자산 대비 가격', question: 'PBR도 제한할까요?',
-            context: 'PBR은 주가를 주당순자산(BPS)으로 나눈 값입니다. 상한을 선택하면 PBR이 0 이하이거나 자료가 없는 기업도 빠집니다.',
-            a: { title: 'PBR 1.5배 이하', value: 'PBR 1.5배 이하' },
-            b: { title: '제한 없음', value: 'PBR 상한 없음' },
-        },
-    ];
+export function worldcupRounds(country: 'KR' | 'US', t: WorldcupTranslate) {
+    // 문구는 사전 screener.worldcup.<라운드>.* 에 있다. 순서가 답변 자리(answers[0..2])다.
+    return (['profit', 'per', 'pbr'] as const).map(id => ({
+        label: t(`${id}.label`), question: t(`${id}.question`),
+        context: t(id === 'profit' ? `profit.context${country}` : `${id}.context`),
+        a: { title: t(`${id}.aTitle`), value: t(`${id}.aValue`) },
+        b: { title: t(`${id}.bTitle`), value: t(`${id}.bValue`) },
+    }));
 }

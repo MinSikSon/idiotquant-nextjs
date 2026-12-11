@@ -13,7 +13,7 @@ export async function toggleStockLike(
         });
         return await res.json();
     } catch {
-        return { success: false, liked: false, message: "오류가 발생했습니다." };
+        return { success: false, liked: false, message: "오류가 발생했습니다." }; // i18n-ignore: 호출부가 없어 화면에 나오지 않는다
     }
 }
 

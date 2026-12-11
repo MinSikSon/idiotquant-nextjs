@@ -2,6 +2,7 @@
 
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import OpenDartUsage from "./OpenDartUsage";
@@ -22,6 +23,7 @@ const loadCooldown = (signal: AbortSignal) => fetch("/api/proxy/user/withdraw-co
   .then(response => response.json() as Promise<{ days?: number }>);
 
 export default function AdminPage() {
+  const t = useTranslations("admin.dashboard");
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const { result: usersResult } = useClientQuery(isAdmin ? loadUsers : null);
@@ -29,7 +31,7 @@ export default function AdminPage() {
   const users = usersResult?.data?.success ? usersResult.data.users : [];
   const loading = !usersResult;
   const error = usersResult?.error ? String(usersResult.error)
-    : usersResult?.data && !usersResult.data.success ? usersResult.data.error ?? "불러오기 실패" : null;
+    : usersResult?.data && !usersResult.data.success ? usersResult.data.error ?? t("loadFailed") : null;
   const [editedCooldown, setCooldownDays] = useState<string>();
   const cooldownDays = editedCooldown ?? (cooldownResult?.data?.days == null ? "" : String(cooldownResult.data.days));
   const [cooldownSaving, setCooldownSaving] = useState(false);
@@ -47,12 +49,12 @@ export default function AdminPage() {
       const d = await res.json();
       if (res.ok && d?.success) {
         setCooldownDays(String(d.days));
-        setCooldownMsg("저장되었습니다");
+        setCooldownMsg(t("saved"));
       } else {
-        setCooldownMsg(d?.error ?? "저장 실패");
+        setCooldownMsg(d?.error ?? t("saveFailed"));
       }
     } catch (e) {
-      setCooldownMsg("저장 실패");
+      setCooldownMsg(t("saveFailed"));
     } finally {
       setCooldownSaving(false);
     }
@@ -61,7 +63,7 @@ export default function AdminPage() {
   if (status === "loading") {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-sm text-neutral-600 dark:text-neutral-300">
-        권한 확인 중…
+        {t("checking")}
       </div>
     );
   }
@@ -69,7 +71,7 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-sm text-red-500">
-        접근 권한이 없습니다.
+        {t("noAccess")}
       </div>
     );
   }
@@ -79,9 +81,9 @@ export default function AdminPage() {
       <PageHeader
         width="content"
         icon={<Shield size={18} />}
-        title="어드민 대시보드"
+        title={t("title")}
         mobileTitleInNavigation
-        meta="카카오 가입 회원 현황"
+        meta={t("meta")}
       />
       <main className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-5")}>
 
@@ -92,7 +94,7 @@ export default function AdminPage() {
           className="flex min-h-11 items-center gap-2 px-4 py-2 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-brand hover:text-brand-ink transition-colors group"
         >
           <BookOpen size={13} className="text-neutral-600 dark:text-neutral-300 group-hover:text-brand-ink transition-colors" />
-          종목명 매핑 관리
+          {t("tickerMap")}
           <ArrowRight size={11} className="text-neutral-300 group-hover:text-brand-ink transition-colors" />
         </Link>
         <Link
@@ -100,7 +102,7 @@ export default function AdminPage() {
           className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
         >
           <CreditCard size={14} aria-hidden="true" />
-          가입자 목록·구독 관리
+          {t("billing")}
           <ArrowRight size={11} aria-hidden="true" />
         </Link>
         <Link
@@ -108,13 +110,13 @@ export default function AdminPage() {
           className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
         >
           <Mail size={14} aria-hidden="true" />
-          회원 메일 관리
+          {t("mailing")}
           <ArrowRight size={11} aria-hidden="true" />
         </Link>
       </div>
 
       <Link href="/admin/trading" className="flex min-h-11 items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card p-4 text-sm font-semibold text-neutral-800 hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink">
-        자동매매 운영 현황 <ArrowRight size={14} />
+        {t("trading")} <ArrowRight size={14} />
       </Link>
 
       <OpenDartUsage />
@@ -123,9 +125,9 @@ export default function AdminPage() {
       <div className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-5">
         <div className="flex items-center gap-2 mb-1">
           <Clock size={14} className="text-neutral-600 dark:text-neutral-300" />
-          <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">재가입 쿨다운</span>
+          <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("cooldown")}</span>
         </div>
-        <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-3">탈퇴 후 같은 카카오 계정의 재가입을 막을 기간(일). 0이면 제한 없음.</p>
+        <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-3">{t("cooldownHint")}</p>
         <div className="flex items-center gap-2 flex-wrap">
           <input
             type="number"
@@ -135,13 +137,13 @@ export default function AdminPage() {
             onChange={(e) => setCooldownDays(e.target.value)}
             className="min-h-11 w-28 px-3 py-2 rounded-[var(--radius-control)] border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-brand-ink focus-visible:ring-2 focus-visible:ring-brand-ink"
           />
-          <span className="text-sm text-neutral-500 dark:text-neutral-400">일</span>
+          <span className="text-sm text-neutral-500 dark:text-neutral-400">{t("days")}</span>
           <button
             onClick={saveCooldown}
             disabled={cooldownSaving || cooldownDays === ""}
             className="ml-1 min-h-11 px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold text-brand-on bg-brand hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
           >
-            {cooldownSaving ? "저장 중…" : "저장"}
+            {cooldownSaving ? t("saving") : t("save")}
           </button>
           {cooldownMsg && <span className="text-xs text-neutral-500 dark:text-neutral-400">{cooldownMsg}</span>}
         </div>
@@ -150,10 +152,10 @@ export default function AdminPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "전체 회원",  value: users.length },
-          { label: "Pro 플랜",   value: users.filter(u => u.plan === "pro").length },
-          { label: "Business",   value: users.filter(u => u.plan === "business").length },
-          { label: "어드민",     value: users.filter(u => u.role === "admin").length },
+          { label: t("totalMembers"),  value: users.length },
+          { label: t("proPlan"),   value: users.filter(u => u.plan === "pro").length },
+          { label: t("business"),   value: users.filter(u => u.plan === "business").length },
+          { label: t("admins"),     value: users.filter(u => u.role === "admin").length },
         ].map(stat => (
           <div key={stat.label} className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-4">
             <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-1">{stat.label}</p>
@@ -163,7 +165,7 @@ export default function AdminPage() {
           </div>
         ))}
       </div>
-      {error && <p role="alert" className="text-sm text-red-500">회원 수를 불러오지 못했습니다. {error}</p>}
+      {error && <p role="alert" className="text-sm text-red-500">{t("countFailed")} {error}</p>}
       </main>
     </>
   );

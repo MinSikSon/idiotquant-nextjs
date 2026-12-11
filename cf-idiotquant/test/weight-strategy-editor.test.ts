@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { koreanIntl } from "./intl-mock.ts";
 import { parseScaled } from "../lib/features/capital/rebalancing.ts";
 
 const require = createRequire(import.meta.url);
@@ -17,6 +18,7 @@ function editor(overrides: Record<string, unknown> = {}) {
     onApply: async (value: unknown) => { saves.push(value); }, onPreview: async (value: unknown) => { previews.push(value); return result; }, onClose() {}, ...overrides };
   const output = { exports: {} as any };
   runInNewContext(source, { exports: output.exports, require(name: string) {
+    if (name === "next-intl") return koreanIntl;
     if (name === "./rebalancingExecutionPanel") return { default: () => null };
     if (name === "@/lib/features/capital/rebalancing") return { parseScaled };
     if (name !== "react") return require(name);

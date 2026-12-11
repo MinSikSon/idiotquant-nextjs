@@ -2,6 +2,7 @@
 
 import { useCallback, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const INPUTS = 'input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], textarea';
 const ANALYZE_INPUT = '[data-analyze-search] [data-page-input]';
@@ -20,6 +21,7 @@ function modalOpen() {
 
 export default function PageInputShortcuts({ className, children }: { className: string; children: ReactNode }) {
   const pathname = usePathname();
+  const t = useTranslations("common");
 
   const bindMain = useCallback((main: HTMLElement | null) => {
     if (!main) return;
@@ -47,7 +49,7 @@ export default function PageInputShortcuts({ className, children }: { className:
       // iOS에서는 페이지 로딩 후 focus()만 호출하면 키보드가 열리지 않는다.
       // 클릭 중 입력 세션을 시작하고 검색창이 준비될 때까지 유지한다.
       const input = document.createElement('input');
-      input.setAttribute('aria-label', '종목 검색 준비');
+      input.setAttribute('aria-label', t('searchPreparing'));
       input.setAttribute('autocomplete', 'off');
       input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.01;font-size:16px;pointer-events:none;';
       document.body.append(input);
@@ -85,7 +87,7 @@ export default function PageInputShortcuts({ className, children }: { className:
       document.removeEventListener('click', onClick, true);
       release?.();
     };
-  }, []);
+  }, [t]);
 
   const bindRouteShortcuts = useCallback((anchor: HTMLSpanElement | null) => {
     // 게임은 자체 키보드 조작을 사용한다.

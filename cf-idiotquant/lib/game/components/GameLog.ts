@@ -24,6 +24,7 @@
 
 import Phaser from "phaser";
 import { C, S, FS, LOG, cells, fontOf, mkText, pxOf, wrapCells, type LogKind } from "@/lib/game/ui/theme";
+import { st } from "@/lib/game/i18n";
 
 export interface LogEntry {
     /**
@@ -97,7 +98,7 @@ export class GameLog extends Phaser.GameObjects.Container {
         this.boxW = o.width;
         this.boxH = o.height;
         this.rows = Math.max(1, Math.floor((this.boxH - PADY * 2) / ROW));
-        this.hint = o.onOpen ? "전체 ▸" : "";
+        this.hint = o.onOpen ? st("log.all") : "";
 
         // **면을 안 칠한다.** 회사 화면은 이 자리 뒤에 사무실 그림을 깔아 두므로,
         // 여기서 `C.panel` 로 채우면 그림이 통째로 가려진다 — 실제로 그랬다.
@@ -181,7 +182,7 @@ export class GameLog extends Phaser.GameObjects.Container {
         // 전체 줄을 reverse하면 긴 최신 기록의 뒷줄이 제목보다 먼저 나오는 문제가 생긴다.
         for (const e of [...this.entries].reverse()) {
             // 턴 번호는 첫 줄에만 붙는다 — 뒷줄은 같은 턴의 같은 문장이다.
-            const whole = e.turn > 0 ? `${e.turn}턴 ${e.text}` : e.text;
+            const whole = e.turn > 0 ? st("log.turnLine", { turn: e.turn, text: e.text }) : e.text;
             const folded = wrapCells(whole, room);
             for (let i = 0; i < folded.length; i++) {
                 this.view.push({ text: folded[i], kind: e.kind, cont: i > 0 });

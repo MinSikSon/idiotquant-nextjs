@@ -17,6 +17,7 @@
  * `scripts/measure-rogue.mjs` 로 재서 맞춘다.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import {
     Rng,
 } from "./rng";
@@ -29,34 +30,34 @@ import {
 } from "./types";
 
 export const MONSTERS: Record<string, MonsterDef> = {
-    A: { ch: "A", name: "아쿠에이터", exp: 20, level: 5, armor: 2, hp: 22, corpseWeight: 1000, damage: ["0d0", "0d0"], mean: true, traits: ["M"], special: "갑옷을 녹인다" },
-    B: { ch: "B", name: "박쥐", exp: 1, level: 1, armor: 3, hp: 4, corpseSize: "tiny", corpseWeight: 30, damage: ["1d2"], mean: false, traits: ["F"] },
-    C: { ch: "C", name: "켄타우로스", exp: 17, level: 4, armor: 4, hp: 18, corpseSize: "large", corpseWeight: 2500, damage: ["1d2", "1d5", "1d5"], mean: false },
-    D: { ch: "D", name: "용", exp: 5000, level: 10, armor: -1, hp: 45, corpseSize: "large", corpseWeight: 4500, damage: ["1d8", "1d8", "3d10"], mean: true, traits: ["M"] },
-    E: { ch: "E", name: "에뮤", exp: 2, level: 1, armor: 7, hp: 4, corpseWeight: 1800, damage: ["1d2"], mean: true },
-    F: { ch: "F", name: "파리지옥", exp: 80, level: 8, armor: 3, hp: 36, corpseSize: "large", corpseWeight: 1000, damage: ["1d6", "0d0"], mean: true, traits: ["M"], still: true, special: "덩굴로 붙잡는다" },
-    G: { ch: "G", name: "그리핀", exp: 2000, level: 13, armor: 2, hp: 58, corpseSize: "large", corpseWeight: 1500, damage: ["4d3", "3d5"], mean: true, traits: ["M", "F", "R"] },
-    H: { ch: "H", name: "홉고블린", exp: 3, level: 1, armor: 5, hp: 4, corpseWeight: 1000, damage: ["1d8"], mean: true },
-    I: { ch: "I", name: "얼음괴물", exp: 15, level: 1, armor: 9, hp: 4, corpseWeight: 0, damage: ["0d0"], mean: false, special: "얼려서 못 움직이게 한다" },
-    J: { ch: "J", name: "재버워크", exp: 3000, level: 15, armor: 6, hp: 68, corpseSize: "large", corpseWeight: 1300, damage: ["2d12", "2d4"], mean: false },
-    K: { ch: "K", name: "황조롱이", exp: 1, level: 1, armor: 7, hp: 4, corpseSize: "tiny", corpseWeight: 30, damage: ["1d4"], mean: true, traits: ["M", "F"] },
-    L: { ch: "L", name: "레프러콘", exp: 10, level: 3, armor: 8, hp: 14, corpseWeight: 60, damage: ["0d0"], mean: false, special: "금화를 채고 달아난다" },
-    M: { ch: "M", name: "메두사", exp: 200, level: 8, armor: 2, hp: 36, generationFrequency: 1, corpseWeight: 1450, damage: ["3d4", "3d4", "2d5"], mean: true, traits: ["M"] },
-    N: { ch: "N", name: "님프", exp: 37, level: 3, armor: 9, hp: 14, corpseWeight: 600, damage: ["0d0"], mean: false, special: "물건을 채고 달아난다" },
-    O: { ch: "O", name: "오크", exp: 5, level: 1, armor: 6, hp: 4, corpseWeight: 850, damage: ["1d8"], mean: false, traits: ["G"] },
-    P: { ch: "P", name: "팬텀", exp: 120, level: 8, armor: 3, hp: 36, corpseWeight: 0, damage: ["4d4"], mean: false, traits: ["I", "S"], invisible: true },
-    Q: { ch: "Q", name: "콰가", exp: 15, level: 3, armor: 3, hp: 14, corpseWeight: 1800, damage: ["1d5", "1d5"], mean: true, traits: ["M"] },
-    R: { ch: "R", name: "방울뱀", exp: 9, level: 2, armor: 3, hp: 9, corpseWeight: 100, damage: ["1d6"], mean: true, traits: ["M"] },
-    S: { ch: "S", name: "뱀", exp: 2, level: 1, armor: 5, hp: 4, corpseWeight: 100, damage: ["1d3"], mean: true, traits: ["M"] },
-    T: { ch: "T", name: "트롤", exp: 120, level: 6, armor: 4, hp: 27, corpseSize: "large", corpseWeight: 800, damage: ["1d8", "1d8", "2d6"], mean: true, traits: ["R", "M"] },
-    U: { ch: "U", name: "우르바일", exp: 190, level: 7, armor: -2, hp: 32, corpseWeight: 1450, damage: ["1d9", "1d9", "2d9"], mean: true, traits: ["M"] },
-    V: { ch: "V", name: "뱀파이어", exp: 350, level: 8, armor: 1, hp: 36, corpseWeight: 1450, damage: ["1d10"], mean: true, traits: ["R", "M", "S"] },
-    W: { ch: "W", name: "망령", exp: 55, level: 5, armor: 4, hp: 22, generationFrequency: 1, corpseWeight: 0, damage: ["1d6", "0d0"], mean: false, traits: ["S"], special: "경험을 빨아먹는다" },
-    X: { ch: "X", name: "제록", exp: 100, level: 7, armor: 7, hp: 32, corpseWeight: 600, damage: ["4d4"], mean: false },
-    Y: { ch: "Y", name: "예티", exp: 50, level: 4, armor: 6, hp: 18, corpseSize: "large", corpseWeight: 1600, damage: ["1d6", "1d6"], mean: false },
-    Z: { ch: "Z", name: "좀비", exp: 6, level: 2, armor: 8, hp: 9, corpseWeight: 1450, damage: ["1d8"], mean: true, traits: ["M", "S"] },
+    A: { ch: "A", get name() { return tr("rogueMonsters.MONSTERS.A.name"); }, exp: 20, level: 5, armor: 2, hp: 22, corpseWeight: 1000, damage: ["0d0", "0d0"], mean: true, traits: ["M"], get special() { return tr("rogueMonsters.MONSTERS.A.special"); } },
+    B: { ch: "B", get name() { return tr("rogueMonsters.MONSTERS.B.name"); }, exp: 1, level: 1, armor: 3, hp: 4, corpseSize: "tiny", corpseWeight: 30, damage: ["1d2"], mean: false, traits: ["F"] },
+    C: { ch: "C", get name() { return tr("rogueMonsters.MONSTERS.C.name"); }, exp: 17, level: 4, armor: 4, hp: 18, corpseSize: "large", corpseWeight: 2500, damage: ["1d2", "1d5", "1d5"], mean: false },
+    D: { ch: "D", get name() { return tr("rogueMonsters.MONSTERS.D.name"); }, exp: 5000, level: 10, armor: -1, hp: 45, corpseSize: "large", corpseWeight: 4500, damage: ["1d8", "1d8", "3d10"], mean: true, traits: ["M"] },
+    E: { ch: "E", get name() { return tr("rogueMonsters.MONSTERS.E.name"); }, exp: 2, level: 1, armor: 7, hp: 4, corpseWeight: 1800, damage: ["1d2"], mean: true },
+    F: { ch: "F", get name() { return tr("rogueMonsters.MONSTERS.F.name"); }, exp: 80, level: 8, armor: 3, hp: 36, corpseSize: "large", corpseWeight: 1000, damage: ["1d6", "0d0"], mean: true, traits: ["M"], still: true, get special() { return tr("rogueMonsters.MONSTERS.F.special"); } },
+    G: { ch: "G", get name() { return tr("rogueMonsters.MONSTERS.G.name"); }, exp: 2000, level: 13, armor: 2, hp: 58, corpseSize: "large", corpseWeight: 1500, damage: ["4d3", "3d5"], mean: true, traits: ["M", "F", "R"] },
+    H: { ch: "H", get name() { return tr("rogueMonsters.MONSTERS.H.name"); }, exp: 3, level: 1, armor: 5, hp: 4, corpseWeight: 1000, damage: ["1d8"], mean: true },
+    I: { ch: "I", get name() { return tr("rogueMonsters.MONSTERS.I.name"); }, exp: 15, level: 1, armor: 9, hp: 4, corpseWeight: 0, damage: ["0d0"], mean: false, get special() { return tr("rogueMonsters.MONSTERS.I.special"); } },
+    J: { ch: "J", get name() { return tr("rogueMonsters.MONSTERS.J.name"); }, exp: 3000, level: 15, armor: 6, hp: 68, corpseSize: "large", corpseWeight: 1300, damage: ["2d12", "2d4"], mean: false },
+    K: { ch: "K", get name() { return tr("rogueMonsters.MONSTERS.K.name"); }, exp: 1, level: 1, armor: 7, hp: 4, corpseSize: "tiny", corpseWeight: 30, damage: ["1d4"], mean: true, traits: ["M", "F"] },
+    L: { ch: "L", get name() { return tr("rogueMonsters.MONSTERS.L.name"); }, exp: 10, level: 3, armor: 8, hp: 14, corpseWeight: 60, damage: ["0d0"], mean: false, get special() { return tr("rogueMonsters.MONSTERS.L.special"); } },
+    M: { ch: "M", get name() { return tr("rogueMonsters.MONSTERS.M.name"); }, exp: 200, level: 8, armor: 2, hp: 36, generationFrequency: 1, corpseWeight: 1450, damage: ["3d4", "3d4", "2d5"], mean: true, traits: ["M"] },
+    N: { ch: "N", get name() { return tr("rogueMonsters.MONSTERS.N.name"); }, exp: 37, level: 3, armor: 9, hp: 14, corpseWeight: 600, damage: ["0d0"], mean: false, get special() { return tr("rogueMonsters.MONSTERS.N.special"); } },
+    O: { ch: "O", get name() { return tr("rogueMonsters.MONSTERS.O.name"); }, exp: 5, level: 1, armor: 6, hp: 4, corpseWeight: 850, damage: ["1d8"], mean: false, traits: ["G"] },
+    P: { ch: "P", get name() { return tr("rogueMonsters.MONSTERS.P.name"); }, exp: 120, level: 8, armor: 3, hp: 36, corpseWeight: 0, damage: ["4d4"], mean: false, traits: ["I", "S"], invisible: true },
+    Q: { ch: "Q", get name() { return tr("rogueMonsters.MONSTERS.Q.name"); }, exp: 15, level: 3, armor: 3, hp: 14, corpseWeight: 1800, damage: ["1d5", "1d5"], mean: true, traits: ["M"] },
+    R: { ch: "R", get name() { return tr("rogueMonsters.MONSTERS.R.name"); }, exp: 9, level: 2, armor: 3, hp: 9, corpseWeight: 100, damage: ["1d6"], mean: true, traits: ["M"] },
+    S: { ch: "S", get name() { return tr("rogueMonsters.MONSTERS.S.name"); }, exp: 2, level: 1, armor: 5, hp: 4, corpseWeight: 100, damage: ["1d3"], mean: true, traits: ["M"] },
+    T: { ch: "T", get name() { return tr("rogueMonsters.MONSTERS.T.name"); }, exp: 120, level: 6, armor: 4, hp: 27, corpseSize: "large", corpseWeight: 800, damage: ["1d8", "1d8", "2d6"], mean: true, traits: ["R", "M"] },
+    U: { ch: "U", get name() { return tr("rogueMonsters.MONSTERS.U.name"); }, exp: 190, level: 7, armor: -2, hp: 32, corpseWeight: 1450, damage: ["1d9", "1d9", "2d9"], mean: true, traits: ["M"] },
+    V: { ch: "V", get name() { return tr("rogueMonsters.MONSTERS.V.name"); }, exp: 350, level: 8, armor: 1, hp: 36, corpseWeight: 1450, damage: ["1d10"], mean: true, traits: ["R", "M", "S"] },
+    W: { ch: "W", get name() { return tr("rogueMonsters.MONSTERS.W.name"); }, exp: 55, level: 5, armor: 4, hp: 22, generationFrequency: 1, corpseWeight: 0, damage: ["1d6", "0d0"], mean: false, traits: ["S"], get special() { return tr("rogueMonsters.MONSTERS.W.special"); } },
+    X: { ch: "X", get name() { return tr("rogueMonsters.MONSTERS.X.name"); }, exp: 100, level: 7, armor: 7, hp: 32, corpseWeight: 600, damage: ["4d4"], mean: false },
+    Y: { ch: "Y", get name() { return tr("rogueMonsters.MONSTERS.Y.name"); }, exp: 50, level: 4, armor: 6, hp: 18, corpseSize: "large", corpseWeight: 1600, damage: ["1d6", "1d6"], mean: false },
+    Z: { ch: "Z", get name() { return tr("rogueMonsters.MONSTERS.Z.name"); }, exp: 6, level: 2, armor: 8, hp: 9, corpseWeight: 1450, damage: ["1d8"], mean: true, traits: ["M", "S"] },
     // P는 기존 팬텀의 글자다. 지도에서 둘을 가르기 위해 소문자 p를 쓴다.
-    p: { ch: "p", name: "검은 푸딩", exp: 180, level: 10, armor: 6, hp: 45, corpseWeight: 900, damage: ["3d8"], mean: false, traits: ["D"] },
+    p: { ch: "p", get name() { return tr("rogueMonsters.MONSTERS.p.name"); }, exp: 180, level: 10, armor: 6, hp: 45, corpseWeight: 900, damage: ["3d8"], mean: false, traits: ["D"] },
 };
 
 /**
@@ -142,11 +143,11 @@ let nextId = 1;
 export function monsterName(m: Monster): string {
     if (m.champion) {
         const prefixMap: Record<string, string> = {
-            blazing: "타오르는",
-            shadow: "그림자의",
-            gilded: "황금의",
-            swift: "신속의",
-            vampiric: "흡혈의",
+            blazing: tr("rogueMonsters.monsterName.m1"),
+            shadow: tr("rogueMonsters.monsterName.m2"),
+            gilded: tr("rogueMonsters.monsterName.m3"),
+            swift: tr("rogueMonsters.monsterName.m4"),
+            vampiric: tr("rogueMonsters.monsterName.m5"),
         };
         const p = prefixMap[m.champion] ?? "";
         return p ? `${p} ${m.def.name}` : m.def.name;
@@ -161,10 +162,10 @@ export function monsterName(m: Monster): string {
 export const SPIRIT_CH = "E";
 
 export const SPIRIT_NAMES: Record<SpiritElement, string> = {
-    fire: "불의 정령",
-    water: "물의 정령",
-    air: "바람의 정령",
-    earth: "땅의 정령",
+    get fire() { return tr("rogueMonsters.SPIRIT_NAMES.fire"); },
+    get water() { return tr("rogueMonsters.SPIRIT_NAMES.water"); },
+    get air() { return tr("rogueMonsters.SPIRIT_NAMES.air"); },
+    get earth() { return tr("rogueMonsters.SPIRIT_NAMES.earth"); },
 };
 
 /**
@@ -188,10 +189,10 @@ export const SPIRIT_GLYPHS: Record<SpiritElement, string> = {
 
 /** 정령이 적을 쳤을 때의 말 — 원소가 기록에서 드러나는 자리. 빗나간 줄은 여느 싸움과 같다. */
 export const SPIRIT_VERBS: Record<SpiritElement, string> = {
-    fire: "불길로 태웠다",
-    water: "물살로 때렸다",
-    air: "바람칼로 베었다",
-    earth: "바위로 짓눌렀다",
+    get fire() { return tr("rogueMonsters.SPIRIT_VERBS.fire"); },
+    get water() { return tr("rogueMonsters.SPIRIT_VERBS.water"); },
+    get air() { return tr("rogueMonsters.SPIRIT_VERBS.air"); },
+    get earth() { return tr("rogueMonsters.SPIRIT_VERBS.earth"); },
 };
 
 /**
