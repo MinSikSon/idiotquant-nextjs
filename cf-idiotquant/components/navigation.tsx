@@ -53,6 +53,7 @@ type NavItem = {
   emoji?: string;   // 홈 온보딩 3D 모티브(돛단배·금화·젬)를 활용한 아이콘
   exact?: boolean;
   adminOnly?: boolean;
+  paidOnly?: boolean;   // 이용권(얼리액세스 포함)이 있거나 관리자일 때만 보이는 항목
   authOnly?: boolean;   // 로그인해야 보이는 항목 (미들웨어가 어차피 막지만, 못 쓸 메뉴를 띄우지 않는다)
 };
 type NavEntry = Omit<NavItem, "label">;
@@ -60,8 +61,8 @@ type NavEntry = Omit<NavItem, "label">;
 // 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
 const MAIN_NAV: NavEntry[] = [
   { message: "mailing", href: "/", icon: Mail, exact: true },
-  { message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
-  { message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
+  { message: "discover", href: "/screener", icon: Filter, emoji: "🥇", paidOnly: true },
+  { message: "analyze", href: "/analyze", icon: ChartLine, paidOnly: true },
 ];
 
 const RESEARCH_NAV: NavEntry[] = [
@@ -271,8 +272,9 @@ export function NavbarWithSimpleLinks() {
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "message">) => t(item.message);
-  // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다.
-  const canShow = (item: NavEntry) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
+  // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다. 이용권이 있으면 빌드·분석도 보인다.
+  const canShow = (item: NavEntry) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin)
+    && (!item.paidOnly || isAdmin || researchGranted);
   const mainNav = MAIN_NAV.filter(canShow).map(item => ({
     ...item,
     href: item.href === "/" && status === "authenticated" ? "/mailing" : item.href,
