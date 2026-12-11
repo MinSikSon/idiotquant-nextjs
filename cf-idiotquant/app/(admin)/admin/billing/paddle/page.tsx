@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import BillingCheckout from "@/app/(profile)/billing/BillingCheckout";
 
 export const runtime = "edge";
-export const metadata: Metadata = { title: "Paddle 구독 테스트 | Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+    return { title: (await getTranslations("admin.meta"))("paddle") };
+}
 
 export default async function AdminPaddlePage({ searchParams }: {
     searchParams: Promise<{ session_id?: string | string[] }>;

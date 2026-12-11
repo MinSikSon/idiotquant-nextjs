@@ -1,8 +1,8 @@
 import { EMPTY_BUILD, buildDigits, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
 
 export const mailingMarkets = [
-    { id: "KR", label: "국내주식", flag: "🇰🇷" },
-    { id: "US", label: "미국주식", flag: "🇺🇸" },
+    { id: "KR", flag: "🇰🇷" },
+    { id: "US", flag: "🇺🇸" },
 ] as const;
 
 export type MailingMarket = (typeof mailingMarkets)[number]["id"];
