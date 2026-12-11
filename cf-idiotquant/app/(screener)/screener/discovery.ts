@@ -78,6 +78,10 @@ export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {
         : points + Math.max(0, conditionLevel(build, skill.id) - conditionLevel(floor, skill.id)), 0);
 }
 
+export function discoveryPoints(build: Build, tree?: TreeId) {
+    return purchasedPoints(build, EMPTY_BUILD, tree);
+}
+
 export function conditionUnlocked(build: Build, floor: Build, { id, requires }: Skill<ConditionId>) {
     return conditionLevel(floor, id) > 0 || !requires || conditionLevel(build, requires.id) >= requires.level;
 }
@@ -182,6 +186,7 @@ export function readDiscoveryCode(code: string | null) {
         return level >= conditionLevel(floor, skill.id) && level <= discoveryMaxLevel(strategy, skill)
             && (level === 0 || conditionUnlocked(build, floor, skill));
     });
+    // Version 1 links allowed a full budget on top of preset levels. The editor enforces the account's current total.
     if (!valid || purchasedPoints(build, floor) > BUILD_MAX_POINTS) return null;
     return { country, recipe: { strategy, build } };
 }

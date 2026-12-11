@@ -38,9 +38,9 @@ import { StockRatioRow } from "./components/StockRatioRow";
 import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
-import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
+import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
-import { applyDiscovery, discoveryCode, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
@@ -1010,6 +1010,8 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
+    const discoveryBudget = mailingPoints?.data ?? BUILD_POINTS;
+    const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > discoveryBudget;
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     // 종목 비교는 관리자만 쓴다. 일반 사용자는 ETF 초안 담기 선택만 남는다.
@@ -1271,6 +1273,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     };
 
     const applyRecipe = () => {
+        if (discoveryOverBudget) return;
         setAppliedRecipe(draftRecipe);
         setDisplayCount(DAILY_PAGE_SIZE);
         requestAnimationFrame(() => {
@@ -1318,7 +1321,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         </>
                     )
                 )}
-                share={{ path: sharePath }}
+                share={discoveryOverBudget ? undefined : { path: sharePath }}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
@@ -1406,7 +1409,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
-                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={mailingPoints?.data}
+                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget}
                     countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                     guideRequest={buildGuideRequest} onApply={applyRecipe} />
             </div>}

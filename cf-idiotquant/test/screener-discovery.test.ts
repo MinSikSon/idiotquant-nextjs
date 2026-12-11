@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD } from '@/app/(screener)/screener/build';
 import {
-    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, discoveryCode, discoverySkillsFor, discoverySteps,
+    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, discoveryCode, discoveryPoints, discoverySkillsFor, discoverySteps,
     isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 
@@ -16,12 +16,18 @@ const rows = [
 const tickers = (recipe: DiscoveryRecipe) => applyDiscovery(rows, 'KR', recipe).map(row => row.ticker);
 const skill = (id: typeof DISCOVERY_SKILLS[number]['id']) => DISCOVERY_SKILLS.find(entry => entry.id === id)!;
 
-test('기본 전략은 기존 판정식을 그대로 쓰고 선행 조건에 포인트를 쓰지 않는다', () => {
+test('기본 전략은 기존 판정식을 쓰고 활성화한 레벨만큼 포인트를 사용한다', () => {
+    const costs = {
+        ncav: 4, low_pbr: 3, low_per: 3, s_rim: 2, graham_number: 2,
+        magic_formula: 4, quality_value: 4, near_ncav: 3, balanced_value: 3,
+    };
     for (const preset of DISCOVERY_PRESETS) {
         assert.ok(isDiscoveryStrategy(preset.id));
         const recipe = switchStrategy(EMPTY_RECIPE, preset.id);
         assert.deepEqual(tickers(recipe), rows.filter(preset.clientFilter!).map(row => row.ticker));
+        assert.equal(discoveryPoints(recipe.build), costs[preset.id]);
         assert.equal(purchasedPoints(recipe.build, startingConditions(recipe.strategy)), 0);
+        assert.deepEqual(switchStrategy(recipe, preset.id), recipe);
         assert.deepEqual(readDiscoveryCode(discoveryCode('KR', recipe)), {
             country: 'KR', recipe: { ...recipe, build: { ...recipe.build, graham: recipe.build.graham ?? 0, tax: 0 } },
         });
@@ -36,6 +42,9 @@ test('추가한 조건은 기본 전략과 함께 적용되고 분류별 종목 
     build = changeCondition(build, floor, skill('tax'), 1);
     const narrowed = { ...recipe, build };
     assert.equal(purchasedPoints(build, floor), 2);
+    assert.equal(discoveryPoints(build), 6);
+    assert.equal(discoveryPoints(build, 'quality'), 4);
+    assert.equal(discoveryPoints(switchStrategy(narrowed, null).build), 1);
     assert.deepEqual(discoverySteps(narrowed).map(step => tickers(step.recipe).length), [5, 3, 1, 0]);
     assert.equal(changeCondition(build, floor, skill('roe'), 0).roe, 2);
     assert.equal(switchStrategy(narrowed, null).build.tax, 0);
@@ -56,6 +65,9 @@ test('새 링크는 허용된 레벨만 복원하고 이전 메일 링크 형식
     const earned = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 3, per: 3, ncav: 3, mktcap: 3, profit: 1, roe: 2 } };
     assert.equal(purchasedPoints(earned.build, EMPTY_BUILD), BUILD_MAX_POINTS);
     assert.ok(readDiscoveryCode(discoveryCode('US', earned)));
+    const sharedBeforePresetCosts = switchStrategy(earned, 'magic_formula');
+    assert.ok(discoveryPoints(sharedBeforePresetCosts.build) > BUILD_MAX_POINTS);
+    assert.ok(readDiscoveryCode(discoveryCode('US', sharedBeforePresetCosts)));
     const overspent = { ...earned, build: { ...earned.build, roe: 3 } };
     assert.equal(readDiscoveryCode(discoveryCode('US', overspent)), null);
     const mail = { ...EMPTY_BUILD, clean: 1, liquid: 1 };
