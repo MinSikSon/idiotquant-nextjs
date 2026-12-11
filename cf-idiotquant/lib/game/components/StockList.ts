@@ -22,6 +22,7 @@
 import Phaser from "phaser";
 import type { Stock } from "@/lib/game/core/types";
 import { C, FS, PAD, S, type Band, fontOf, mkText, price, pxOf } from "@/lib/game/ui/theme";
+import { st } from "@/lib/game/i18n";
 import { bevel, crt } from "@/lib/game/ui/win95";
 
 /** 한 줄의 높이. **모든 줄이 언제나 이 높이다** — 누른다고 펼쳐지지 않는다. */
@@ -232,7 +233,7 @@ export class StockList {
         }));
         // 알아본 종목에는 표시를 남긴다 — 이 화면에서 나갔다 와도 어느 것이었는지 안다.
         if (mine) {
-            root.add(mkText(scene, x + width - PAD, y + 34, "알아봤다", {
+            root.add(mkText(scene, x + width - PAD, y + 34, st("list.researched"), {
                 fontFamily: f, fontSize: `${FS.xs}px`, color: S.up,
             }).setOrigin(1, 0));
         }
@@ -245,14 +246,14 @@ export class StockList {
             fontFamily: f, fontSize: `${FS.sm}px`, color: col,
         }).setOrigin(1, 0));
 
-        const sub = row.isNew ? "신규 상장" : row.stock.blurb;
+        const sub = row.isNew ? st("list.newListing") : row.stock.blurb;
         root.add(mkText(scene, x + PAD, y + 32, sub, {
             fontFamily: f, fontSize: `${FS.xs}px`, color: row.isNew ? S.gold : dim,
         }));
         if (row.shares > 0 && !mine) {
             const p = row.pnlPct;
             root.add(mkText(scene, x + width - PAD, y + 32,
-                `${row.shares}주 · ${p >= 0 ? "+" : ""}${p.toFixed(0)}%`, {
+                st("sharesPnl", { shares: row.shares, sign: p >= 0 ? "+" : "", pct: p.toFixed(0) }), {
                 fontFamily: f, fontSize: `${FS.xs}px`, color: S.gold,
             }).setOrigin(1, 0));
         }

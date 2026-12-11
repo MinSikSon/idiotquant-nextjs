@@ -4096,5 +4096,731 @@
     "warrantsDefault": "계좌 기본값{suffix}",
     "accountKw": "계좌 제외 키워드: {value}",
     "none": "없음"
+  },
+  "gameSituations": {
+    "report": {
+      "name": "보고서를 읽은 밤",
+      "scene": "야근을 하며 리포트를 끝까지 읽던 날들이 있었다.",
+      "short": "국면 + 남은 턴",
+      "effect": "지금 국면과 턴당 평균 등락, 그리고 이 국면이 몇 턴 더 가는지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "무엇을 권할지 정하기 전에.",
+      "how": "처음부터 갖고 있다"
+    },
+    "split": {
+      "name": "나눠 담던 습관",
+      "scene": "한 번에 다 넣지 않는 것만은 몸에 배어 있었다.",
+      "short": "수수료 절반",
+      "effect": "이번 턴 수수료와 거래세를 절반만 냅니다.",
+      "when": "여러 번에 걸쳐 담을 때.",
+      "how": "처음부터 갖고 있다"
+    },
+    "burned": {
+      "name": "한 번 데어 본 적 있다",
+      "scene": "그 전에도 한 번, 크게 맞아 본 적이 있었다.",
+      "short": "하락폭 40% 차단",
+      "effect": "이번 턴 내리는 폭만 40% 줄입니다. 오르는 쪽은 안 건드립니다.",
+      "when": "국면이 아래를 볼 때.",
+      "how": "처음부터 갖고 있다"
+    },
+    "phone": {
+      "name": "전화가 먼저 오던 시절",
+      "scene": "묻지 않아도 먼저 알려 주는 사람이 있던 때가 있었다.",
+      "short": "다음 1턴 미리보기",
+      "effect": "다음 1턴의 등락을 차트에 유령 봉으로 미리 그려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "이번 턴이 위험해 보일 때.",
+      "how": "한 챕터를 에너지 60 이상으로 끝낸다"
+    },
+    "stoploss": {
+      "name": "손절을 배운 날",
+      "scene": "더 내려갈 수 있다는 것을, 그날 처음으로 인정했다.",
+      "short": "−8% 자동 매도",
+      "effect": "앞으로 3턴 동안, 하루에 −8% 아래로 빠지면 그 자리에서 전량 매도합니다.",
+      "when": "들고는 있어야 하는데 무서울 때.",
+      "how": "손절을 세 번 맞는다"
+    },
+    "explained": {
+      "name": "설명할 수 있는 손실",
+      "scene": "잃었지만, 왜 그랬는지는 말할 수 있었다. 그 차이가 컸다.",
+      "short": "근거 손실 절반",
+      "effect": "근거를 대고 권했다가 잃어도, 에너지가 깎이는 폭이 절반이 됩니다.",
+      "when": "근거는 있는데 결과가 불안할 때.",
+      "how": "근거를 대고 세 번 잃는다"
+    },
+    "kimsmile": {
+      "name": "김 부장이 웃은 날",
+      "scene": "그가 웃었다. 1997년 이후로 처음이었다.",
+      "short": "이 턴 에너지 유지",
+      "effect": "이번 턴에는 에너지가 저절로 줄지 않습니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "에너지가 한 칸 남았을 때.",
+      "how": "김 부장에게 근거를 대고 세 번 연속 벌어 준다"
+    },
+    "patience": {
+      "name": "기다릴 줄 알게 됐다",
+      "scene": "아무것도 안 하는 것이 제일 어려운 일이라는 걸 알게 됐다.",
+      "short": "에너지 유지 + 방어",
+      "effect": "이번 턴 에너지가 저절로 줄지 않고, 내리는 폭도 20% 줄입니다.",
+      "when": "국면이 바뀌기를 기다릴 때.",
+      "how": "한 챕터에서 다섯 번 기다린다"
+    },
+    "margin": {
+      "name": "빚으로 산 적 있다",
+      "scene": "없는 돈으로 사 봤다. 되긴 됐다. 다음이 문제였다.",
+      "short": "현금의 2배까지",
+      "effect": "이번 턴 현금의 두 배까지 살 수 있습니다. 대신 이번 턴 현금의 5%가 이자로 나갑니다.",
+      "when": "확신이 설 때. 그리고 그때가 제일 위험할 때.",
+      "how": "근거 없이 권해 세 번 잃는다"
+    },
+    "bottom": {
+      "name": "바닥을 본 적 있다",
+      "scene": "다 날린 적이 있다. 그 뒤로는 시장이 조금 다르게 보였다.",
+      "short": "국면 + 다음 국면",
+      "effect": "지금 국면과 남은 턴, 그리고 다음에 무엇이 오는지까지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "판을 열자마자.",
+      "how": "맡은 돈을 전부 날려 본다"
+    },
+    "spread": {
+      "name": "한 바구니에 안 담는다",
+      "scene": "셋으로 나눠 두었더니, 하나가 무너져도 사무실은 남았다.",
+      "short": "수수료 면제",
+      "effect": "이번 턴 수수료와 거래세를 내지 않습니다.",
+      "when": "여러 자리를 한꺼번에 정리할 때.",
+      "how": "세 종목을 들고 챕터를 끝낸다"
+    },
+    "insider": {
+      "name": "내부자 제보",
+      "scene": "어디서 들었냐고는 아무도 묻지 않았다.",
+      "short": "다음 2턴 미리보기",
+      "effect": "다음 2턴의 등락을 미리 봅니다. 다만 이것은 **근거가 되지 않습니다** — 알아본 것이 아니라 얻어들은 것입니다.",
+      "when": "알고는 싶은데 설명할 수는 없을 때.",
+      "how": "근거 없이 권해 세 번 번다"
+    },
+    "everyone": {
+      "name": "남들은 다 벌었다",
+      "scene": "옆집이 두 배가 됐다는 말을 들은 날부터, 아무 말도 들리지 않았다.",
+      "short": "이 턴 근거 불가",
+      "effect": "이번 턴에는 근거를 댈 수 없습니다. 무엇을 들고 있든 「믿어보십시오」가 됩니다.",
+      "when": "쓰고 싶어서 쓰는 카드가 아니다.",
+      "how": "근거 없이 권해 한 번 잃는다"
+    }
+  },
+  "gameChapters": {
+    "stocks": {
+      "daesung": {
+        "name": "대성중공업",
+        "blurb": "내가 담당하던 중공업"
+      },
+      "dongbang": {
+        "name": "동방해운",
+        "blurb": "환율에 제일 먼저 맞았다"
+      },
+      "cheongwoo": {
+        "name": "청우식품",
+        "blurb": "안 오르고 안 내린다"
+      },
+      "hanbit": {
+        "name": "한빛반도체",
+        "blurb": "수출로 살아나는 쪽"
+      },
+      "taepyeong": {
+        "name": "태평제강",
+        "blurb": "구조조정 끝에 남았다"
+      },
+      "nuri": {
+        "name": "누리소프트",
+        "blurb": "코스닥 인터넷 1세대"
+      },
+      "geoin": {
+        "name": "거인닷컴",
+        "blurb": "광풍의 얼굴"
+      },
+      "mirae": {
+        "name": "미래바이오",
+        "blurb": "마지막 벤처 상장"
+      },
+      "mujin": {
+        "name": "무진홀딩스",
+        "blurb": "무너진 뒤에 상장했다"
+      }
+    },
+    "chapters": {
+      "1997": {
+        "title": "프롤로그",
+        "narration": [
+          "1997년 11월. 회사가 흔들린다는 말은 여름부터 있었다.",
+          "나는 괜찮다고 말했다. 그렇게 말하는 것이 내 일이었다.",
+          "고객 2,500만원이 아직 내 손에 있다. 어디에도 안 넣었다."
+        ],
+        "news": {
+          "good": [
+            "정부, 금융시장 안정 대책 발표",
+            "환율 방어 개입"
+          ],
+          "bad": [
+            "기아, 부도 처리",
+            "종금사 영업정지",
+            "환율 1,700원 돌파",
+            "IMF 구제금융 신청",
+            "증권사 두 곳 부도"
+          ]
+        }
+      },
+      "1998": {
+        "title": "바닥에서",
+        "narration": [
+          "1998년 1월. 회사는 없어졌다.",
+          "내 말을 믿고 맡긴 사람들은 그 돈을 잃었다.",
+          "명동 골목 3층에 사무실 하나를 얻었다."
+        ],
+        "news": {
+          "good": [
+            "수출 호조 — 환율 효과",
+            "외국인 순매수 전환",
+            "금리 인하",
+            "구조조정 마무리 발표"
+          ],
+          "bad": [
+            "실업률 최고치",
+            "회사채 발행 실패",
+            "대주주 지분 매각",
+            "감자 결정"
+          ]
+        }
+      },
+      "1999": {
+        "title": "열병",
+        "narration": [
+          "1999년 1월.",
+          "사람들이 다시 전화를 걸어오기 시작했다.",
+          "다만 이번엔 내 말을 듣고 싶어서가 아니었다."
+        ],
+        "news": {
+          "good": [
+            "코스닥 신규 상장 봇물",
+            "15일 연속 상한가 종목 등장",
+            "인터넷 사업 진출 공시",
+            "액면분할 결정",
+            "무상증자 발표"
+          ],
+          "bad": [
+            "작전 세력 조사 착수",
+            "대주주 매도 공시",
+            "실적 없는 공시라는 지적"
+          ]
+        }
+      },
+      "2000": {
+        "title": "청구서",
+        "narration": [
+          "2000년 1월.",
+          "작년에 번 돈이 얼마인지 다들 알고 있었다.",
+          "그것이 어떻게 번 돈인지는 아무도 묻지 않았다."
+        ],
+        "news": {
+          "good": [
+            "낙폭 과대 반등",
+            "자사주 매입 발표",
+            "정부 안정 기금 조성"
+          ],
+          "bad": [
+            "코스닥 반토막",
+            "나스닥 급락 — 밤사이 −8%",
+            "대주주 담보 반대매매",
+            "상장폐지 실질심사",
+            "감사의견 거절"
+          ]
+        }
+      }
+    }
+  },
+  "gameClients": {
+    "kim": {
+      "name": "김 부장",
+      "blurb": "나 때문에 퇴직금을 잃었다. 잘 안 믿는다."
+    },
+    "mother": {
+      "name": "어머니",
+      "blurb": "근거 없이 권해도 받아 준다. 그래서 잃으면 제일 아프다."
+    },
+    "park": {
+      "name": "박 대리",
+      "blurb": "후배다. 나보다 잘 안다. 근거가 허술하면 거절한다."
+    },
+    "choi": {
+      "name": "최 사장",
+      "blurb": "사채. 사람을 보지 않고 이자로 움직인다."
+    }
+  },
+  "game": {
+    "orders": {
+      "noClient": {
+        "label": "앞에 아무도 없다",
+        "sub": "오늘은 권할 사람이 없다"
+      },
+      "done": {
+        "label": "오늘은 권했다",
+        "sub": "무르면 다시 권할 수 있다"
+      },
+      "refused": {
+        "label": "고개를 저었다",
+        "sub": "오늘은 여기까지다"
+      },
+      "soldToday": {
+        "label": "오늘은 거뒀다",
+        "sub": "무르면 권할 수 있다"
+      },
+      "fullyInvested": {
+        "label": "넣을 현금이 없다",
+        "sub": "팔면 현금이 생긴다"
+      },
+      "notEnoughCash": {
+        "label": "현금이 모자란다",
+        "sub": "한 주 값에 못 미친다"
+      }
+    },
+    "sell": {
+      "nothing": {
+        "label": "가진 것이 없다"
+      },
+      "tradedToday": {
+        "label": "오늘은 체결했다",
+        "sub": "무르면 다시 할 수 있다"
+      },
+      "none": {
+        "label": "지금 판다"
+      }
+    },
+    "research": {
+      "none": "이 종목을 알아본다 — 에너지 {cost}",
+      "thisStock": "이 종목은 알아봤다 — 근거가 있다",
+      "otherStock": "이번 턴은 {other}을(를) 알아봤다",
+      "afterRecommend": "이미 권했다 — 근거는 권하기 전에",
+      "soldToday": "오늘은 거뒀다 — 권할 수 없는 턴이다",
+      "noEnergy": "알아볼 에너지가 없다 ({cost} 필요)"
+    },
+    "verdict": {
+      "buy": {
+        "head": "지금이다",
+        "sub": "오르는 국면이다. 근거를 대고 권할 수 있다"
+      },
+      "avoid": {
+        "head": "이 종목은 아니다",
+        "sub": "떨어지는 국면이다. 권하면 근거가 있어도 잃는다"
+      },
+      "unclear": {
+        "head": "모르겠다",
+        "sub": "방향이 없는 국면이다. 걸 만한 자리가 아니다"
+      },
+      "unknown": {
+        "head": "아직 안 알아봤다",
+        "sub": "알아봐야 국면이 열린다"
+      }
+    },
+    "recall": {
+      "bull": {
+        "head": "이 턴은 올랐다",
+        "sub": "겪어서 안다. 알아볼 값어치가 있다"
+      },
+      "bear": {
+        "head": "이 턴은 떨어졌다",
+        "sub": "겪어서 안다. 에너지를 아껴도 된다"
+      },
+      "chop": {
+        "head": "이 턴은 흐렸다",
+        "sub": "겪어서 안다. 걸 자리가 아니었다"
+      }
+    },
+    "energyReason": {
+      "thesisGain": "설명할 수 있는 수익",
+      "thesisLoss": "설명할 수 있는 손실",
+      "blindGain": "운으로 번 것은 실력이 아니다",
+      "blindLoss": "도박이었다"
+    },
+    "check": {
+      "accepted": "{who}이(가) 받아들였다. 주사위 {dice} · {need}+ 필요",
+      "refused": "{who}이(가) 고개를 저었다. 주사위 {dice} · {need}+ 필요"
+    },
+    "regime": {
+      "bull": "상승",
+      "bear": "하락",
+      "chop": "횡보"
+    },
+    "engine": {
+      "noStock": "없는 종목입니다.",
+      "notListed": "아직 상장 전입니다.",
+      "noPrice": "가격을 읽지 못했습니다.",
+      "notEnoughCash": "현금이 한 주 값에 못 미칩니다.",
+      "nothingToSell": "팔 주식이 없습니다."
+    },
+    "cut": {
+      "again": "{cycle}회차 — 다시 여기서부터다.",
+      "entrusted": "고객 돈 {money}을 맡고 있다. 아직 아무 데도 안 넣었다.",
+      "wallet": "내 지갑에는 월급 남은 {money}.",
+      "debtToCome": "이 해가 끝나면 빚 {money}이 남는다.",
+      "december": "{year}년 12월",
+      "cycleEnd": "{cycle}회차 끝",
+      "wokeUp": "눈을 감았다 뜨니 다시 1997년 12월이었다.",
+      "nextCycle": "이제 {cycle}회차다.",
+      "repaid": "갚았다",
+      "debtZero": "{cycle}회차에 빚이 0 이 됐다.",
+      "noMoreLoops": "더 돌아가지 않는다.",
+      "openedOffice": "사무실 문을 열었다.",
+      "returnLine": "맡은 돈 {pct}%",
+      "energyLine": "에너지 {energy}",
+      "feeLine": "보수 {money} — 지갑에 들어왔다",
+      "walletLine": "지갑 {money}",
+      "debtLine": "남은 빚 {money}",
+      "debtPaid": "빚을 다 갚았다",
+      "earnedLine": "새로 겪은 것 {count}장",
+      "idle": "한 번도 권하지 않았다.",
+      "settlement": "{year} 결산",
+      "winter": "{year}년 겨울"
+    }
+  },
+  "gameScene": {
+    "log": {
+      "researched": "{name}을(를) 알아봤다. (에너지 −{cost})",
+      "openedOffice": "{year}년. 사무실 문을 열었다.",
+      "repaid": "빚을 {paid} 갚았다. 남은 빚 {debt}.",
+      "gig": "하루를 팔았다. {money}. 에너지 −{energy}",
+      "persuaded": "설득했다. 에너지 +{n}",
+      "entrusted": "{name}이(가) {money}을 맡겼다.",
+      "pitchedThesis": "{name}에게 {qty}주를 권했다. 근거는 「{thesis}」.",
+      "pitchedBlind": "{name}에게 {qty}주를 권했다. 근거는 대지 못했다.",
+      "fee": "수수료 {money}.",
+      "cashedOut": "{name}을(를) 거뒀다. {sign}{pct}%",
+      "listed": "{name}이(가) 상장했다. {blurb}.",
+      "stopLoss": "손절이 걸렸다. {name} 전부 팔렸다.",
+      "shortfall": "생활비를 못 냈다. 급전 {money}을 당겼다.",
+      "living": "생활비 {money}.",
+      "settle": "{name} — {why}. 에너지 {sign}{d}",
+      "withdrew": "{name}이(가) 맡긴 돈을 거둬 갔다.",
+      "idle": "오늘은 아무것도 하지 않았다.",
+      "turnLine": "{turn}턴 {text}",
+      "all": "전체 ▸",
+      "undone": "방금 한 것을 무르고 아침으로 돌렸다."
+    },
+    "debtNeg": "빚 −{money}",
+    "walletDot": "지갑 {money} ·",
+    "cycleN": "{cycle}회차",
+    "title": {
+      "noted": "{noted}턴 / {total}턴",
+      "banner": "1997년 12월, 서울",
+      "newCycle": "새 회차",
+      "furthest": "가장 멀리",
+      "cleared": "빚 완납",
+      "doneBefore": "해낸 적 있다",
+      "first": "증권사를 나온 지 한 달이 됐다.",
+      "escaped": "한 번 빠져나온 적이 있다. 다시 들어간다.",
+      "again": "또 1997년이다. 이번에는 다르게 해 본다.",
+      "start": "시작한다",
+      "restart": "다시 시작한다"
+    },
+    "home": {
+      "banner": "집 · {year}   {cycle}회차",
+      "yearTitle": "{year}년 · {title}",
+      "title": "집",
+      "toOffice": "사무실로 나간다"
+    },
+    "turnBanner": "{year}년 · {max}턴 중 {turn}턴째",
+    "market": {
+      "thesis": "근거 {thesis}",
+      "picked": "지금 고른 것 — {name}",
+      "title": "종목 — 하나를 고른다"
+    },
+    "ledger": {
+      "flowFee": "↓ 늘린 것에서 {rate}% 를 뗀다",
+      "feeRateVal": "{rate}% · 에너지 {energy}",
+      "living": "생활비 {money}",
+      "turnsLeft": "{turns}턴치 남았다",
+      "interest": "이자 {rate}%",
+      "fromWallet": "지갑에서 {money}",
+      "yearTurn": "{year}년 {turn}턴째",
+      "known": "겪어서 아는 턴 {known}/{turns}",
+      "title": "장부",
+      "glance": "한눈에",
+      "glanceNote": "셋을 한 자로 잰다",
+      "owed": "갚을 돈",
+      "clients": "고객 것이다",
+      "chapterStart": "챕터 시작",
+      "thisChapter": "이번 챕터",
+      "cashStock": "현금 · 주식",
+      "peak": "이번 판 최고",
+      "earned": "얻은 돈",
+      "mine": "내 것이다",
+      "feeRate": "보수율",
+      "ifEndNow": "지금 끝나면",
+      "notGrown": "없다 — 못 늘렸다",
+      "paidSoFar": "여태 받은",
+      "flowWallet": "↓ 보수는 지갑으로 들어온다",
+      "cantPay": "이번 턴을 못 낸다",
+      "atEnd": "챕터 끝에",
+      "flowRepay": "↓ 갚는 것은 내가 정한다",
+      "myDebt": "내 빚이다",
+      "now": "지금",
+      "newDebt": "새로 지는 빚",
+      "repaidSoFar": "여태 갚은",
+      "paidOff": "다 갚는다",
+      "repay": "빚을 갚는다",
+      "repayShort": "갚는다",
+      "firstYear": "이 해는 처음이다"
+    },
+    "act": {
+      "gigSub": "+{money} · 에너지 −{energy}",
+      "pitchedDecay": "권했다 · −{n}",
+      "decay": "에너지 −{n}",
+      "pick": "종목 고르기",
+      "pickShort": "고르기",
+      "undo": "무른다",
+      "toMorning": "아침으로",
+      "gig": "하루를 판다",
+      "gigShort": "알바",
+      "pass": "하루를 넘긴다",
+      "passShort": "넘긴다",
+      "title": "할 일"
+    },
+    "park": {
+      "banner": "공원 · {year}   {cycle}회차",
+      "cardsKept": "{n} — 남는다",
+      "repaidIn": "{cycle}회차 만에 갚았다",
+      "title": "공원",
+      "gone": "떠난 사람",
+      "cards": "모은 상황카드",
+      "endHere": "여기서 끝낸다",
+      "closeEyes": "눈을 감는다",
+      "back": "다시 1997년으로"
+    },
+    "artPlaceholder": "그래픽 자리",
+    "ledgerOpen": "장부 ▸",
+    "noDebt": "빚 없음",
+    "energy": "에너지",
+    "how": {
+      "debt": "1997년이 끝나면 빚 3천만원이 남는다.",
+      "persuade": "알아보고 근거를 대야 설득된다 — 주사위 둘을 굴린다.",
+      "fee": "설득하면 고객이 맡긴다. 늘린 만큼이 내 보수다.",
+      "wallet": "보수는 지갑으로 온다. 빚은 내가 갚을 때만 준다."
+    },
+    "cycle": "회차",
+    "repaidTotal": "여태 갚은 빚",
+    "chronicle": "연대기",
+    "ending": {
+      "banner": "2000년 겨울 · 끝",
+      "title": "끝",
+      "loops": "걸린 회차",
+      "allRepaid": "빚을 다 갚았다",
+      "line1": "2000년의 겨울을 빚 없이 넘겼다.",
+      "line3": "이 회차는 여기서 끝난다.",
+      "fromStart": "처음부터",
+      "memory": "기억은 남는다"
+    },
+    "debtLeft": "남은 빚",
+    "end": {
+      "debtCleared": {
+        "title": "갚았다",
+        "l1": "빚이 0 이 됐다.",
+        "l3": "루프가 끝났다."
+      },
+      "debtRemains": {
+        "title": "아직",
+        "l1": "2000년이 지났고 빚은 남았다.",
+        "l2": "끝나지 않았다.",
+        "l3": "벤치에 앉아 눈을 감으면 — 다시 1997년이다."
+      },
+      "burnout": {
+        "title": "소진",
+        "l1": "더는 그 자리에 앉아 있을 힘이 없었다.",
+        "l2": "낮의 공원에는 나 같은 사람이 많았다."
+      },
+      "eyesClosed": "눈을 감으면 다시 1997년이다.",
+      "ruined": {
+        "title": "전부",
+        "l1": "맡은 돈을 다 날렸다.",
+        "l2": "설명할 것이 남아 있지 않았다."
+      }
+    },
+    "anywhere": "공원을 지나 어디로든 갈 수 있다.",
+    "entrusted": "맡은 돈",
+    "wallet": "지갑",
+    "news": "뉴스",
+    "office": {
+      "nobody": "오늘은 아무도 앉지 않았다.",
+      "accepted": "받아들였다",
+      "refused": "고개를 저었다",
+      "holdings": "주식 현황",
+      "nobodyName": "아무도"
+    },
+    "backToOffice": "회사로 돌아간다",
+    "none": "없다",
+    "stockFallback": "종목",
+    "tapToContinue": "아무 데나 눌러 계속",
+    "sharesPnl": "{shares}주 · {sign}{pct}%",
+    "list": {
+      "researched": "알아봤다",
+      "newListing": "신규 상장"
+    },
+    "sheet": {
+      "perTurn": "턴당 {sign}{pct}%",
+      "toWho": "{who}에게 · {say}",
+      "pitchThesis": "근거를 대고 권한다",
+      "pitchBlind": "근거 없이 권한다",
+      "blindRisk": "틀리면 에너지가 크게 준다"
+    }
+  },
+  "gameDesk": {
+    "act": {
+      "anoint": "장비에 바른다",
+      "revive": "시체를 되살린다",
+      "quaff": "마신다",
+      "pay": "값을 치른다 (외상 전부 {bill})",
+      "returnAll": "전부 돌려준다 ({count}개) — 외상에서 뺀다",
+      "meltWand": "녹인다 (충전 주문서 1장 · +{n}회)",
+      "meltOdds": "녹인다 (최대 {max}장 · 강화분 {odds}%)",
+      "melt": "녹인다 (주문서 {max}장)",
+      "hourglass": "모래시계 쿨다운 ({turns}턴)",
+      "study": "공부한다 ({n}/3회)",
+      "can": "통조림으로 보존 ({name}{part})",
+      "canPart": " 1/{count}개",
+      "writeScroll": "{name} 주문서 쓰기 (빈 주문서 · 잉크 {min}~{max})",
+      "writeBook": "{name} 마법책 쓰기 (빈 마법책 · 잉크 {min}~{max})",
+      "sell": "판다 (+{price}G)",
+      "dropAll": "전부 버린다 ({count}개)",
+      "dipFountain": "분수에 담근다",
+      "dipPool": "웅덩이에 담근다",
+      "returnOne": "1개 돌려준다 — 외상에서 뺀다",
+      "putBack": "도로 내려놓는다 — 외상에서 뺀다",
+      "meltUnknown": "녹인다 (나올 장수는 녹여 봐야)",
+      "stashAmmo": "탄약 묶음 맡긴다",
+      "stash": "맡긴다",
+      "unquiver": "화살통에서 뺀다",
+      "quiver": "화살통에 장착",
+      "unwield": "손에서 뺀다",
+      "wield": "쥔다",
+      "offHandOff": "보조손에서 내린다",
+      "offHandOn": "보조손에 쥔다",
+      "gemAnvil": "보석 세공 (모루)",
+      "takeOff": "벗는다",
+      "wear": "입는다",
+      "remove": "뺀다",
+      "putOn": "낀다",
+      "unneck": "목에서 뺀다",
+      "neck": "목에 건다",
+      "timeStop": "시간 정지 (3턴)",
+      "gemSocket": "보석 세공 (장비 장착)",
+      "read": "읽는다",
+      "eatCorpse": "시체를 먹는다",
+      "eat": "먹는다",
+      "mainHand": "주손에 쥔다",
+      "fire": "쏜다",
+      "throw": "던진다",
+      "give": "건넨다",
+      "offer": "제물로 바친다",
+      "dropOne": "버린다 (1개)",
+      "drop": "내려놓는다"
+    },
+    "pick": {
+      "anoint": "무엇에 축복을 입힐까",
+      "recharge": "어느 지팡이에 {n}회를 더할까",
+      "quaff": "무엇을 마실까",
+      "quaffEmpty": "마실 것이 없다.",
+      "read": "무엇을 읽을까",
+      "readEmpty": "읽을 것이 없다.",
+      "eat": "무엇을 먹을까",
+      "eatEmpty": "먹을 것이 없다.",
+      "wield": "무엇을 쥘까",
+      "wieldEmpty": "쥘 것이 없다.",
+      "wear": "무엇을 입을까",
+      "wearEmpty": "입을 것이 없다.",
+      "putOn": "무엇을 낄까",
+      "putOnEmpty": "낄 반지나 목걸이가 없다.",
+      "remove": "무엇을 뺄까",
+      "removeEmpty": "낀 반지나 목걸이가 없다.",
+      "drop": "무엇을 내려놓을까",
+      "dropEmpty": "배낭이 비었다.",
+      "zap": "무슨 지팡이로",
+      "throw": "무엇을 던질까",
+      "zapEmpty": "지팡이가 없다.",
+      "throwEmpty": "던질 만한 것이 없다.",
+      "transmute": "무엇을 재련할까 — 다른 종류로 바뀐다",
+      "bless": "무엇에 축복을 걸까",
+      "enchantWeapon": "무엇을 강화할까",
+      "enchantArmor": "무슨 갑옷을 강화할까",
+      "transmuteEmpty": "재련할 장비(무기·갑옷·반지)가 없다.",
+      "rechargeEmpty": "충전할 지팡이가 없다.",
+      "blessEmpty": "축복을 걸 무기나 갑옷이 없다.",
+      "enchantWeaponEmpty": "강화할 무기가 없다.",
+      "enchantArmorEmpty": "강화할 갑옷이 없다.",
+      "anointEmpty": "축복을 입힐 무기나 갑옷이 없다.",
+      "mix2": "두 번째 재료 포션을 고르세요",
+      "mix2Empty": "두 번째 재료로 쓸 포션이 없다.",
+      "mix1": "첫 번째 재료 포션을 고르세요",
+      "mix1Empty": "재료로 쓸 포션이 없다.",
+      "gem": "어느 보석을 세공할까",
+      "gemEmpty": "세공할 보석이 없다.",
+      "socket": "어느 장비에 세공할까",
+      "socketEmpty": "소켓이 비어있는 장비가 없다."
+    },
+    "pack": {
+      "dualWield": "이도류 장착",
+      "mana": "마력 {power}/{max} · 외운 주문",
+      "none": "없음",
+      "spell": "{name} ({cost}마력 · {chance}% · 기억 {turns}턴)",
+      "combo": "유물 조합 · {name} · 피해 +{damage}",
+      "empty": "아무것도 없다.",
+      "glowing": "푸른빛",
+      "unpaid": "외상 {price}",
+      "title": "{who}배낭 ({n}/{cap}칸 · 무게 {weight}/{carry})",
+      "charges": "{n}회 남음",
+      "noCharges": "충전 없음"
+    },
+    "hint": {
+      "recharge": "사용 횟수 +{n}",
+      "toWeapon": "다른 무기로 바뀐다",
+      "toArmor": "다른 갑옷으로 바뀐다",
+      "toRing": "다른 반지로 바뀐다",
+      "safe": "안전"
+    },
+    "aim": {
+      "fireWhat": "{name} 를 쏩니다.",
+      "throwWhat": "{name} 를 던집니다.",
+      "aimWhat": "{name} 를 겨눕니다.",
+      "fire": "어디로 쏠까",
+      "throw": "어디로 던질까",
+      "zapWhat": "지팡이를 겨눕니다.",
+      "throwHint": "겨눈 방향으로 날아갑니다."
+    },
+    "chest": {
+      "title": "캠프 상자 ({n}/{max})",
+      "empty": "비어 있다 — 맡긴 것은 다음 판까지 남는다.",
+      "take": "꺼낸다"
+    },
+    "foot": {
+      "recharge": "고른 지팡이의 사용 횟수가 {n}회 늘어납니다.",
+      "blessed": "안전 구간 안에서 한 번에 1~3 칸 오르고 천장에서 멈춥니다. 그 위로는 보통 주문서와 같습니다.",
+      "enchant": "실패하면 그 물건은 부서집니다. 무기는 +{weapon}, 갑옷은 +{armor} 까지 안전합니다.",
+      "transmute": "고른 장비가 같은 분류의 다른 종류로 바뀝니다 — 강화 수치는 따라갑니다.",
+      "pick": "글자를 누르거나 줄을 눌러 고릅니다.",
+      "packPad": "방향 키로 줄을 옮기고 확인으로 고릅니다.",
+      "pack": "물건을 누르거나 그 앞의 글자를 누르면 할 수 있는 일이 뜹니다. 그 일은 앞에 적힌 숫자로 합니다."
+    },
+    "group": {
+      "weapon": "무기",
+      "armor": "갑옷",
+      "ring": "반지",
+      "potion": "물약",
+      "scroll": "주문서",
+      "spellbook": "마법책",
+      "wand": "지팡이",
+      "food": "식량",
+      "tool": "도구",
+      "gem": "보석",
+      "relic": "유물",
+      "gold": "금화",
+      "amulet": "증표"
+    },
+    "worn": {
+      "weapon": "쥐고 있다",
+      "offHand": "보조손에 쥐고 있다",
+      "armor": "입고 있다",
+      "ring": "끼고 있다"
+    }
   }
 }

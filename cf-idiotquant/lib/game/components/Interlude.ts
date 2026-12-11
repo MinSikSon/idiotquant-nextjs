@@ -23,6 +23,7 @@ import Phaser from "phaser";
 import type { Cut } from "@/lib/game/core/interlude";
 import { drawArt } from "@/lib/game/ui/art";
 import { C, FS, MIN_FS, PAD, S, fontOf, mkText, setSize } from "@/lib/game/ui/theme";
+import { st } from "@/lib/game/i18n";
 import { TITLE_H, crt, winFrame } from "@/lib/game/ui/win95";
 
 /** 그림 칸이 세로에서 차지하는 몫. 나머지가 글자 자리다. */
@@ -84,7 +85,7 @@ export function drawInterlude(
             for (const o of art) put(o);
         } else {
             // 그림이 없을 때 — 자리표시. 시트가 없어도 화면이 안 깨진다.
-            const t = mkText(scene, ax + side / 2, y + side / 2 - FS.xs / 2, "그래픽 자리", {
+            const t = mkText(scene, ax + side / 2, y + side / 2 - FS.xs / 2, st("artPlaceholder"), {
                 fontFamily: font, fontSize: `${FS.xs}px`, color: S.inkDim,
             }).setOrigin(0.5, 0);
             put(t);
@@ -105,7 +106,7 @@ export function drawInterlude(
         y += lineH;
     }
 
-    put(mkText(scene, body.x + body.w / 2, body.y + body.h - FS.xs - 6, "아무 데나 눌러 계속", {
+    put(mkText(scene, body.x + body.w / 2, body.y + body.h - FS.xs - 6, st("tapToContinue"), {
         fontFamily: font, fontSize: `${FS.xs}px`, color: S.faceDim,
     }).setOrigin(0.5, 0));
 

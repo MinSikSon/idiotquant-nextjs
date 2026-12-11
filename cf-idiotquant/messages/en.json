@@ -4096,5 +4096,731 @@
     "warrantsDefault": "Account default{suffix}",
     "accountKw": "Account excluded keywords: {value}",
     "none": "None"
+  },
+  "gameSituations": {
+    "report": {
+      "name": "Nights with the Reports",
+      "scene": "There were days I stayed late and read every report to the last page.",
+      "short": "Regime + turns left",
+      "effect": "Shows the current regime, its average move per turn, and how many more turns it lasts. Counts as a thesis for this turn’s buy.",
+      "when": "Before deciding what to recommend.",
+      "how": "Owned from the start"
+    },
+    "split": {
+      "name": "Habit of Splitting Orders",
+      "scene": "Never putting it all in at once was the one thing that stuck.",
+      "short": "Half fees",
+      "effect": "Pay only half the commission and transaction tax this turn.",
+      "when": "When buying in several steps.",
+      "how": "Owned from the start"
+    },
+    "burned": {
+      "name": "Been Burned Before",
+      "scene": "Once before, too, I had taken a big hit.",
+      "short": "Blocks 40% of drops",
+      "effect": "Cuts only this turn’s downside by 40%. Gains are untouched.",
+      "when": "When the regime looks down.",
+      "how": "Owned from the start"
+    },
+    "phone": {
+      "name": "When the Phone Rang First",
+      "scene": "There was a time someone told me things before I even asked.",
+      "short": "Preview next turn",
+      "effect": "Draws the next turn’s move on the chart as a ghost candle. Counts as a thesis for this turn’s buy.",
+      "when": "When this turn looks risky.",
+      "how": "Finish a chapter with 60+ energy"
+    },
+    "stoploss": {
+      "name": "The Day I Learned Stop-Loss",
+      "scene": "That day I admitted for the first time it could go lower.",
+      "short": "Auto-sell at −8%",
+      "effect": "For the next 3 turns, sells everything on the spot if a day drops below −8%.",
+      "when": "When you must hold but you’re scared.",
+      "how": "Get stopped out three times"
+    },
+    "explained": {
+      "name": "A Loss I Can Explain",
+      "scene": "I lost, but I could say why. That made all the difference.",
+      "short": "Half thesis loss",
+      "effect": "If you recommend with a thesis and lose, the energy you lose is halved.",
+      "when": "When you have a thesis but the outcome feels shaky.",
+      "how": "Lose three times with a thesis"
+    },
+    "kimsmile": {
+      "name": "The Day Mr. Kim Smiled",
+      "scene": "He smiled. The first time since 1997.",
+      "short": "Keep energy this turn",
+      "effect": "Energy doesn’t decay on its own this turn. Counts as a thesis for this turn’s buy.",
+      "when": "When you’re down to your last bit of energy.",
+      "how": "Earn for Mr. Kim with a thesis three times in a row"
+    },
+    "patience": {
+      "name": "Learned to Wait",
+      "scene": "I learned that doing nothing is the hardest thing of all.",
+      "short": "Keep energy + defense",
+      "effect": "Energy doesn’t decay this turn, and drops shrink by 20%.",
+      "when": "While waiting for the regime to change.",
+      "how": "Wait five times in one chapter"
+    },
+    "margin": {
+      "name": "Bought on Margin Once",
+      "scene": "I bought with money I didn’t have. It worked. The next part was the problem.",
+      "short": "Up to 2× cash",
+      "effect": "Buy up to twice your cash this turn. In exchange, 5% of this turn’s cash goes to interest.",
+      "when": "When you’re sure. And that’s exactly when it’s most dangerous.",
+      "how": "Lose three times recommending without a thesis"
+    },
+    "bottom": {
+      "name": "Seen the Bottom",
+      "scene": "I lost everything once. After that the market looked a little different.",
+      "short": "Regime + next regime",
+      "effect": "Shows the current regime, turns left, and even what comes next. Counts as a thesis for this turn’s buy.",
+      "when": "Right as the round opens.",
+      "how": "Lose all the money in your care"
+    },
+    "spread": {
+      "name": "Not in One Basket",
+      "scene": "I split it three ways, and when one collapsed the office still stood.",
+      "short": "No fees",
+      "effect": "Pay no commission or transaction tax this turn.",
+      "when": "When closing several positions at once.",
+      "how": "End a chapter holding three stocks"
+    },
+    "insider": {
+      "name": "Insider Tip",
+      "scene": "Nobody asked where I heard it.",
+      "short": "Preview next 2 turns",
+      "effect": "Preview the next 2 turns’ moves. But this **does not count as a thesis** — you didn’t research it, you overheard it.",
+      "when": "When you want to know but can’t explain how.",
+      "how": "Win three times recommending without a thesis"
+    },
+    "everyone": {
+      "name": "Everyone Else Got Rich",
+      "scene": "From the day I heard the neighbor doubled his money, I couldn’t hear anything else.",
+      "short": "No thesis this turn",
+      "effect": "You can’t give a thesis this turn. Whatever you hold, it becomes “Just trust me.”",
+      "when": "Not a card you play because you want to.",
+      "how": "Lose once recommending without a thesis"
+    }
+  },
+  "gameChapters": {
+    "stocks": {
+      "daesung": {
+        "name": "Daesung Heavy",
+        "blurb": "The heavy industry I used to cover"
+      },
+      "dongbang": {
+        "name": "Dongbang Shipping",
+        "blurb": "First to get hit by the exchange rate"
+      },
+      "cheongwoo": {
+        "name": "Cheongwoo Foods",
+        "blurb": "Never goes up, never goes down"
+      },
+      "hanbit": {
+        "name": "Hanbit Semi",
+        "blurb": "Coming back on exports"
+      },
+      "taepyeong": {
+        "name": "Taepyeong Steel",
+        "blurb": "Survived the restructuring"
+      },
+      "nuri": {
+        "name": "Nuri Soft",
+        "blurb": "First-gen KOSDAQ internet"
+      },
+      "geoin": {
+        "name": "Giant.com",
+        "blurb": "The face of the mania"
+      },
+      "mirae": {
+        "name": "Mirae Bio",
+        "blurb": "The last venture IPO"
+      },
+      "mujin": {
+        "name": "Mujin Holdings",
+        "blurb": "Listed after the crash"
+      }
+    },
+    "chapters": {
+      "1997": {
+        "title": "Prologue",
+        "narration": [
+          "November 1997. Talk that the firm was shaky had been around since summer.",
+          "I said it was fine. Saying that was my job.",
+          "I still have ₩25M of client money. I haven’t put it anywhere."
+        ],
+        "news": {
+          "good": [
+            "Government announces market stabilization plan",
+            "Intervention to defend the won"
+          ],
+          "bad": [
+            "Kia declared in default",
+            "Merchant banks suspended",
+            "Won breaks 1,700 per dollar",
+            "Korea applies for IMF bailout",
+            "Two brokerages default"
+          ]
+        }
+      },
+      "1998": {
+        "title": "From the Bottom",
+        "narration": [
+          "January 1998. The firm is gone.",
+          "The people who trusted my word lost that money.",
+          "I rented an office on the third floor of a Myeongdong alley."
+        ],
+        "news": {
+          "good": [
+            "Exports boom on the weak won",
+            "Foreigners turn net buyers",
+            "Rate cut",
+            "Restructuring wraps up"
+          ],
+          "bad": [
+            "Unemployment hits record",
+            "Corporate bond issue fails",
+            "Major shareholder sells stake",
+            "Capital reduction decided"
+          ]
+        }
+      },
+      "1999": {
+        "title": "Fever",
+        "narration": [
+          "January 1999.",
+          "People started calling again.",
+          "Only this time they didn’t want to hear what I had to say."
+        ],
+        "news": {
+          "good": [
+            "Flood of new KOSDAQ listings",
+            "Stock hits limit-up 15 days straight",
+            "Filing: entering the internet business",
+            "Stock split announced",
+            "Bonus share issue announced"
+          ],
+          "bad": [
+            "Probe into price manipulation",
+            "Major shareholder sale filed",
+            "Critics: filings with no earnings"
+          ]
+        }
+      },
+      "2000": {
+        "title": "The Bill",
+        "narration": [
+          "January 2000.",
+          "Everyone knew how much they’d made last year.",
+          "Nobody asked how they’d made it."
+        ],
+        "news": {
+          "good": [
+            "Oversold bounce",
+            "Share buyback announced",
+            "Government stabilization fund"
+          ],
+          "bad": [
+            "KOSDAQ cut in half",
+            "Nasdaq plunges −8% overnight",
+            "Margin calls on major shareholders",
+            "Delisting review",
+            "Auditor disclaims opinion"
+          ]
+        }
+      }
+    }
+  },
+  "gameClients": {
+    "kim": {
+      "name": "Mr. Kim",
+      "blurb": "Lost his severance because of me. Slow to trust."
+    },
+    "mother": {
+      "name": "Mother",
+      "blurb": "Accepts even without a thesis. Which is why losing hurts most."
+    },
+    "park": {
+      "name": "Park",
+      "blurb": "My junior. Knows more than me. Turns down weak theses."
+    },
+    "choi": {
+      "name": "Boss Choi",
+      "blurb": "Loan shark. Moves on interest, not people."
+    }
+  },
+  "game": {
+    "orders": {
+      "noClient": {
+        "label": "Nobody’s here",
+        "sub": "No one to pitch to today"
+      },
+      "done": {
+        "label": "Pitched today",
+        "sub": "Undo to pitch again"
+      },
+      "refused": {
+        "label": "They shook their head",
+        "sub": "That’s it for today"
+      },
+      "soldToday": {
+        "label": "Cashed out today",
+        "sub": "Undo to pitch"
+      },
+      "fullyInvested": {
+        "label": "No cash to put in",
+        "sub": "Sell to free up cash"
+      },
+      "notEnoughCash": {
+        "label": "Not enough cash",
+        "sub": "Less than one share"
+      }
+    },
+    "sell": {
+      "nothing": {
+        "label": "Nothing held"
+      },
+      "tradedToday": {
+        "label": "Traded today",
+        "sub": "Undo to trade again"
+      },
+      "none": {
+        "label": "Sell now"
+      }
+    },
+    "research": {
+      "none": "Research this stock — energy {cost}",
+      "thisStock": "Researched — you have a thesis",
+      "otherStock": "Researched {other} this turn",
+      "afterRecommend": "Already pitched — research comes first",
+      "soldToday": "Cashed out — no pitching this turn",
+      "noEnergy": "No energy to research ({cost} needed)"
+    },
+    "verdict": {
+      "buy": {
+        "head": "Now’s the time",
+        "sub": "A rising regime. You can pitch with a thesis"
+      },
+      "avoid": {
+        "head": "Not this one",
+        "sub": "A falling regime. Pitch it and you lose, thesis or not"
+      },
+      "unclear": {
+        "head": "Can’t tell",
+        "sub": "No direction. Not worth a bet"
+      },
+      "unknown": {
+        "head": "Not researched yet",
+        "sub": "Research to reveal the regime"
+      }
+    },
+    "recall": {
+      "bull": {
+        "head": "This turn went up",
+        "sub": "You lived it. Worth researching"
+      },
+      "bear": {
+        "head": "This turn went down",
+        "sub": "You lived it. Save your energy"
+      },
+      "chop": {
+        "head": "This turn was murky",
+        "sub": "You lived it. Not a spot to bet"
+      }
+    },
+    "energyReason": {
+      "thesisGain": "A gain you can explain",
+      "thesisLoss": "A loss you can explain",
+      "blindGain": "Luck isn’t skill",
+      "blindLoss": "It was a gamble"
+    },
+    "check": {
+      "accepted": "{who} accepted. Dice {dice} · needs {need}+",
+      "refused": "{who} shook their head. Dice {dice} · needs {need}+"
+    },
+    "regime": {
+      "bull": "Bull",
+      "bear": "Bear",
+      "chop": "Sideways"
+    },
+    "engine": {
+      "noStock": "No such stock.",
+      "notListed": "Not listed yet.",
+      "noPrice": "Couldn’t read the price.",
+      "notEnoughCash": "Cash is less than one share.",
+      "nothingToSell": "No shares to sell."
+    },
+    "cut": {
+      "again": "Loop {cycle} — back to the start.",
+      "entrusted": "I’m holding {money} of client money. Not invested anywhere yet.",
+      "wallet": "My wallet has {money} left from my salary.",
+      "debtToCome": "When this year ends, {money} of debt will remain.",
+      "december": "December {year}",
+      "cycleEnd": "End of loop {cycle}",
+      "wokeUp": "I closed my eyes, opened them, and it was December 1997 again.",
+      "nextCycle": "Now it’s loop {cycle}.",
+      "repaid": "Paid off",
+      "debtZero": "The debt hit zero on loop {cycle}.",
+      "noMoreLoops": "No more going back.",
+      "openedOffice": "I opened the office door.",
+      "returnLine": "Client money {pct}%",
+      "energyLine": "Energy {energy}",
+      "feeLine": "Fee {money} — into the wallet",
+      "walletLine": "Wallet {money}",
+      "debtLine": "Debt left {money}",
+      "debtPaid": "Debt fully paid",
+      "earnedLine": "Newly lived {count, plural, one {# card} other {# cards}}",
+      "idle": "Never pitched once.",
+      "settlement": "{year} results",
+      "winter": "Winter {year}"
+    }
+  },
+  "gameScene": {
+    "log": {
+      "researched": "Researched {name}. (energy −{cost})",
+      "openedOffice": "{year}. I opened the office door.",
+      "repaid": "Repaid {paid} of debt. {debt} left.",
+      "gig": "Sold a day. {money}. Energy −{energy}",
+      "persuaded": "Persuaded. Energy +{n}",
+      "entrusted": "{name} entrusted {money}.",
+      "pitchedThesis": "Pitched {qty} sh to {name}. Thesis: “{thesis}”.",
+      "pitchedBlind": "Pitched {qty} sh to {name}. No thesis given.",
+      "fee": "Fee {money}.",
+      "cashedOut": "Cashed out {name}. {sign}{pct}%",
+      "listed": "{name} listed. {blurb}.",
+      "stopLoss": "Stop-loss hit. All of {name} sold.",
+      "shortfall": "Couldn’t pay living costs. Took a {money} emergency loan.",
+      "living": "Living cost {money}.",
+      "settle": "{name} — {why}. Energy {sign}{d}",
+      "withdrew": "{name} took back their money.",
+      "idle": "Did nothing today.",
+      "turnLine": "T{turn} {text}",
+      "all": "All ▸",
+      "undone": "Undid what I just did and went back to morning."
+    },
+    "debtNeg": "Debt −{money}",
+    "walletDot": "Wallet {money} ·",
+    "cycleN": "Loop {cycle}",
+    "title": {
+      "noted": "{noted} / {total} turns",
+      "banner": "Seoul, December 1997",
+      "newCycle": "New loop",
+      "furthest": "Furthest",
+      "cleared": "Debt cleared",
+      "doneBefore": "Done it before",
+      "first": "A month since I left the brokerage.",
+      "escaped": "I got out once. Going back in.",
+      "again": "1997 again. This time I’ll do it differently.",
+      "start": "Start",
+      "restart": "Start again"
+    },
+    "home": {
+      "banner": "Home · {year}   Loop {cycle}",
+      "yearTitle": "{year} · {title}",
+      "title": "Home",
+      "toOffice": "Go to the office"
+    },
+    "turnBanner": "{year} · turn {turn} of {max}",
+    "market": {
+      "thesis": "Thesis {thesis}",
+      "picked": "Picked — {name}",
+      "title": "Stocks — pick one"
+    },
+    "ledger": {
+      "flowFee": "↓ {rate}% of the gain is taken",
+      "feeRateVal": "{rate}% · energy {energy}",
+      "living": "Living cost {money}",
+      "turnsLeft": "{turns} turns’ worth left",
+      "interest": "Interest {rate}%",
+      "fromWallet": "{money} from wallet",
+      "yearTurn": "{year} · turn {turn}",
+      "known": "Turns lived {known}/{turns}",
+      "title": "Ledger",
+      "glance": "At a glance",
+      "glanceNote": "All three on one scale",
+      "owed": "Owed",
+      "clients": "The client’s",
+      "chapterStart": "Chapter start",
+      "thisChapter": "This chapter",
+      "cashStock": "Cash · Stock",
+      "peak": "Run peak",
+      "earned": "Earned",
+      "mine": "Mine",
+      "feeRate": "Fee rate",
+      "ifEndNow": "If it ended now",
+      "notGrown": "None — didn’t grow it",
+      "paidSoFar": "Received so far",
+      "flowWallet": "↓ Fees go into the wallet",
+      "cantPay": "Can’t pay this turn",
+      "atEnd": "At chapter end",
+      "flowRepay": "↓ I decide when to repay",
+      "myDebt": "My debt",
+      "now": "Now",
+      "newDebt": "New debt",
+      "repaidSoFar": "Repaid so far",
+      "paidOff": "Paid off",
+      "repay": "Repay debt",
+      "repayShort": "Repay",
+      "firstYear": "First time in this year"
+    },
+    "act": {
+      "gigSub": "+{money} · energy −{energy}",
+      "pitchedDecay": "Pitched · −{n}",
+      "decay": "Energy −{n}",
+      "pick": "Pick a stock",
+      "pickShort": "Pick",
+      "undo": "Undo",
+      "toMorning": "Back to morning",
+      "gig": "Sell a day",
+      "gigShort": "Gig",
+      "pass": "Pass the day",
+      "passShort": "Pass",
+      "title": "To do"
+    },
+    "park": {
+      "banner": "Park · {year}   Loop {cycle}",
+      "cardsKept": "{n} — kept",
+      "repaidIn": "Repaid in loop {cycle}",
+      "title": "Park",
+      "gone": "Who left",
+      "cards": "Cards collected",
+      "endHere": "End here",
+      "closeEyes": "Close my eyes",
+      "back": "Back to 1997"
+    },
+    "artPlaceholder": "Artwork",
+    "ledgerOpen": "Ledger ▸",
+    "noDebt": "No debt",
+    "energy": "Energy",
+    "how": {
+      "debt": "When 1997 ends, a ₩30M debt remains.",
+      "persuade": "Research and give a thesis to persuade — roll two dice.",
+      "fee": "Persuade a client and they hand you money. What you grow is your fee.",
+      "wallet": "Fees go to your wallet. Debt shrinks only when you repay it."
+    },
+    "cycle": "Loop",
+    "repaidTotal": "Debt repaid",
+    "chronicle": "Chronicle",
+    "ending": {
+      "banner": "Winter 2000 · The End",
+      "title": "The End",
+      "loops": "Loops taken",
+      "allRepaid": "All debt repaid",
+      "line1": "I got through the winter of 2000 debt-free.",
+      "line3": "This loop ends here.",
+      "fromStart": "From the top",
+      "memory": "Memories remain"
+    },
+    "debtLeft": "Debt left",
+    "end": {
+      "debtCleared": {
+        "title": "Repaid",
+        "l1": "Debt hit zero.",
+        "l3": "The loop is over."
+      },
+      "debtRemains": {
+        "title": "Not yet",
+        "l1": "2000 is over and the debt remains.",
+        "l2": "It isn’t over.",
+        "l3": "Sit on the bench, close your eyes — it’s 1997 again."
+      },
+      "burnout": {
+        "title": "Burnout",
+        "l1": "I had no strength left to sit at that desk.",
+        "l2": "The daytime park was full of people like me."
+      },
+      "eyesClosed": "Close your eyes and it’s 1997 again.",
+      "ruined": {
+        "title": "All of it",
+        "l1": "I lost all the money I was entrusted with.",
+        "l2": "There was nothing left to explain."
+      }
+    },
+    "anywhere": "I can cross the park and go anywhere.",
+    "entrusted": "Entrusted",
+    "wallet": "Wallet",
+    "news": "News",
+    "office": {
+      "nobody": "Nobody sat down today.",
+      "accepted": "accepted",
+      "refused": "shook their head",
+      "holdings": "Holdings",
+      "nobodyName": "nobody"
+    },
+    "backToOffice": "Back to the office",
+    "none": "None",
+    "stockFallback": "stock",
+    "tapToContinue": "Tap anywhere to continue",
+    "sharesPnl": "{shares} sh · {sign}{pct}%",
+    "list": {
+      "researched": "Researched",
+      "newListing": "New listing"
+    },
+    "sheet": {
+      "perTurn": "{sign}{pct}%/turn",
+      "toWho": "To {who} · {say}",
+      "pitchThesis": "Pitch with a thesis",
+      "pitchBlind": "Pitch blind",
+      "blindRisk": "Wrong costs a lot of energy"
+    }
+  },
+  "gameDesk": {
+    "act": {
+      "anoint": "Apply to gear",
+      "revive": "Revive the corpse",
+      "quaff": "Drink",
+      "pay": "Pay (whole tab {bill})",
+      "returnAll": "Return all ({count}) — off the tab",
+      "meltWand": "Melt (1 recharge scroll · +{n})",
+      "meltOdds": "Melt (up to {max} · enchant {odds}%)",
+      "melt": "Melt ({max} scrolls)",
+      "hourglass": "Hourglass cooldown ({turns} turns)",
+      "study": "Study ({n}/3)",
+      "can": "Can it ({name}{part})",
+      "canPart": " 1/{count}",
+      "writeScroll": "Write {name} scroll (blank scroll · ink {min}~{max})",
+      "writeBook": "Write {name} spellbook (blank spellbook · ink {min}~{max})",
+      "sell": "Sell (+{price}G)",
+      "dropAll": "Drop all ({count})",
+      "dipFountain": "Dip in the fountain",
+      "dipPool": "Dip in the pool",
+      "returnOne": "Return 1 — off the tab",
+      "putBack": "Put it back — off the tab",
+      "meltUnknown": "Melt (yield unknown until melted)",
+      "stashAmmo": "Stash the ammo bundle",
+      "stash": "Stash",
+      "unquiver": "Take from quiver",
+      "quiver": "Quiver",
+      "unwield": "Unwield",
+      "wield": "Wield",
+      "offHandOff": "Lower off-hand",
+      "offHandOn": "Wield in off-hand",
+      "gemAnvil": "Gem crafting (anvil)",
+      "takeOff": "Take off",
+      "wear": "Wear",
+      "remove": "Remove",
+      "putOn": "Put on",
+      "unneck": "Take off neck",
+      "neck": "Put on neck",
+      "timeStop": "Time stop (3 turns)",
+      "gemSocket": "Gem crafting (socket gear)",
+      "read": "Read",
+      "eatCorpse": "Eat the corpse",
+      "eat": "Eat",
+      "mainHand": "Wield in main hand",
+      "fire": "Fire",
+      "throw": "Throw",
+      "give": "Hand over",
+      "offer": "Offer",
+      "dropOne": "Drop (1)",
+      "drop": "Drop"
+    },
+    "pick": {
+      "anoint": "What to anoint?",
+      "recharge": "Which wand gets +{n} charges?",
+      "quaff": "What to drink?",
+      "quaffEmpty": "Nothing to drink.",
+      "read": "What to read?",
+      "readEmpty": "Nothing to read.",
+      "eat": "What to eat?",
+      "eatEmpty": "Nothing to eat.",
+      "wield": "What to wield?",
+      "wieldEmpty": "Nothing to wield.",
+      "wear": "What to wear?",
+      "wearEmpty": "Nothing to wear.",
+      "putOn": "What to put on?",
+      "putOnEmpty": "No ring or amulet to put on.",
+      "remove": "What to remove?",
+      "removeEmpty": "No ring or amulet worn.",
+      "drop": "What to drop?",
+      "dropEmpty": "Your pack is empty.",
+      "zap": "Which wand?",
+      "throw": "What to throw?",
+      "zapEmpty": "No wands.",
+      "throwEmpty": "Nothing worth throwing.",
+      "transmute": "What to reforge — it becomes another kind",
+      "bless": "What to bless?",
+      "enchantWeapon": "What to enchant?",
+      "enchantArmor": "Which armor to enchant?",
+      "transmuteEmpty": "No gear to reforge (weapon, armor, ring).",
+      "rechargeEmpty": "No wand to recharge.",
+      "blessEmpty": "No weapon or armor to bless.",
+      "enchantWeaponEmpty": "No weapon to enchant.",
+      "enchantArmorEmpty": "No armor to enchant.",
+      "anointEmpty": "No weapon or armor to anoint.",
+      "mix2": "Pick the second potion to mix",
+      "mix2Empty": "No potion to use as the second ingredient.",
+      "mix1": "Pick the first potion to mix",
+      "mix1Empty": "No potion to use as an ingredient.",
+      "gem": "Which gem to craft?",
+      "gemEmpty": "No gems to craft.",
+      "socket": "Which gear to socket?",
+      "socketEmpty": "No gear with an empty socket."
+    },
+    "pack": {
+      "dualWield": "dual-wielding",
+      "mana": "Mana {power}/{max} · Memorized spells",
+      "none": "None",
+      "spell": "{name} ({cost} mana · {chance}% · memory {turns} turns)",
+      "combo": "Relic combo · {name} · damage +{damage}",
+      "empty": "Nothing.",
+      "glowing": "glowing blue",
+      "unpaid": "unpaid {price}",
+      "title": "{who}Pack ({n}/{cap} slots · weight {weight}/{carry})",
+      "charges": "{n} left",
+      "noCharges": "no charges"
+    },
+    "hint": {
+      "recharge": "charges +{n}",
+      "toWeapon": "becomes another weapon",
+      "toArmor": "becomes another armor",
+      "toRing": "becomes another ring",
+      "safe": "safe"
+    },
+    "aim": {
+      "fireWhat": "Fire {name}.",
+      "throwWhat": "Throw {name}.",
+      "aimWhat": "Aim {name}.",
+      "fire": "Where to fire?",
+      "throw": "Where to throw?",
+      "zapWhat": "Aim the wand.",
+      "throwHint": "It flies the way you aim."
+    },
+    "chest": {
+      "title": "Camp chest ({n}/{max})",
+      "empty": "Empty — what you stash stays for the next run.",
+      "take": "Take out"
+    },
+    "foot": {
+      "recharge": "The chosen wand gains {n} charges.",
+      "blessed": "Within the safe range it rises 1–3 steps at once and stops at the cap. Above that it works like a normal scroll.",
+      "enchant": "If it fails, the item breaks. Safe up to +{weapon} for weapons and +{armor} for armor.",
+      "transmute": "The chosen gear becomes another kind in its class — enchantment carries over.",
+      "pick": "Press a letter or tap a row to choose.",
+      "packPad": "Move rows with the direction keys; confirm to choose.",
+      "pack": "Tap an item or its letter to see what you can do. Use the number in front to do it."
+    },
+    "group": {
+      "weapon": "Weapons",
+      "armor": "Armor",
+      "ring": "Rings",
+      "potion": "Potions",
+      "scroll": "Scrolls",
+      "spellbook": "Spellbooks",
+      "wand": "Wands",
+      "food": "Food",
+      "tool": "Tools",
+      "gem": "Gems",
+      "relic": "Relics",
+      "gold": "Gold",
+      "amulet": "Amulets"
+    },
+    "worn": {
+      "weapon": "wielded",
+      "offHand": "in off-hand",
+      "armor": "worn",
+      "ring": "on"
+    }
   }
 }
