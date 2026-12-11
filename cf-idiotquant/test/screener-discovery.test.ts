@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILD_POINTS, buildCode, readBuildCode, EMPTY_BUILD } from '@/app/(screener)/screener/build';
+import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD } from '@/app/(screener)/screener/build';
 import {
     DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, discoveryCode, discoverySkillsFor, discoverySteps,
     isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, type DiscoveryRecipe,
@@ -53,8 +53,10 @@ test('거래대금과 그레이엄 기준은 실제 수집 필드를 사용한�
 test('새 링크는 허용된 레벨만 복원하고 이전 메일 링크 형식을 그대로 읽는다', () => {
     const locked = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, liquid: 1 } };
     assert.equal(readDiscoveryCode(discoveryCode('US', locked)), null);
-    const overspent = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 3, per: 3, ncav: 3, mktcap: 3 } };
-    assert.ok(purchasedPoints(overspent.build, EMPTY_BUILD) > BUILD_POINTS);
+    const earned = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 3, per: 3, ncav: 3, mktcap: 3, profit: 1, roe: 2 } };
+    assert.equal(purchasedPoints(earned.build, EMPTY_BUILD), BUILD_MAX_POINTS);
+    assert.ok(readDiscoveryCode(discoveryCode('US', earned)));
+    const overspent = { ...earned, build: { ...earned.build, roe: 3 } };
     assert.equal(readDiscoveryCode(discoveryCode('US', overspent)), null);
     const mail = { ...EMPTY_BUILD, clean: 1, liquid: 1 };
     assert.deepEqual(readBuildCode(buildCode('US', mail)), { country: 'US', build: mail });
