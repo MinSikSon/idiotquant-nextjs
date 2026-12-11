@@ -1521,8 +1521,6 @@
     "nodeReady": "{name}、追加可能",
     "nodeInactive": "{name}、レベル {level}/{max}、適用停止中",
     "nodeSwitch": "{name}の条件を適用",
-    "nodePoints": "{name}にポイントを配分",
-    "skillPoints": "ポイント配分",
     "treeReady": "追加できる条件があります",
     "funnel": "条件ごとの該当銘柄数",
     "title": "銘柄発掘スキル",
