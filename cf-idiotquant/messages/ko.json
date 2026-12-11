@@ -1602,7 +1602,8 @@
         "name": "52주 저점권"
       },
       "pbr": {
-        "name": "PBR 기준"
+        "name": "PBR 기준",
+        "level1": "PBR 2배 미만"
       },
       "per": {
         "name": "PER 기준"

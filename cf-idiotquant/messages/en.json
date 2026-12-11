@@ -1595,6 +1595,9 @@
         "desc": "Keep companies reporting a positive income tax expense.",
         "level": "Income tax expense > 0"
       },
+      "pbr": {
+        "level1": "P/B below 2"
+      },
       "mktcap": {
         "name": "Minimum market cap"
       },

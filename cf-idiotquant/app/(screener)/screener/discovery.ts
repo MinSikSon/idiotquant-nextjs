@@ -52,13 +52,22 @@ const STRATEGY_LEVEL_LIMITS: Partial<Record<DiscoveryStrategy, Partial<Build>>> 
     balanced_value: { per: 2 },
 };
 
+function discoveryLevels(skill: Skill<ConditionId>, country: Country, strategy: DiscoveryRecipe['strategy']) {
+    const levels = skill.levels(country);
+    if (strategy === 'quality_value' && skill.id === 'pbr') {
+        return [{ label: 'PBR < 2', patch: {} }, ...levels];
+    }
+    const limit = strategy ? STRATEGY_LEVEL_LIMITS[strategy]?.[skill.id] : undefined;
+    return levels.slice(0, limit ?? levels.length);
+}
+
 function discoveryMaxLevel(strategy: DiscoveryRecipe['strategy'], skill: Skill<ConditionId>) {
-    return (strategy ? STRATEGY_LEVEL_LIMITS[strategy]?.[skill.id] : undefined) ?? maxLevel(skill);
+    return discoveryLevels(skill, 'KR', strategy).length;
 }
 
 export function discoverySkillsFor(country: Country, strategy: DiscoveryRecipe['strategy']) {
     return DISCOVERY_SKILLS.filter(skill => country === 'US' || !US_ONLY_CONDITIONS.has(skill.id))
-        .map(skill => ({ ...skill, levels: (market: Country) => skill.levels(market).slice(0, discoveryMaxLevel(strategy, skill)) }));
+        .map(skill => ({ ...skill, levels: (market: Country) => discoveryLevels(skill, market, strategy) }));
 }
 
 export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): DiscoveryRecipe {
@@ -162,18 +171,21 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
     const { strategy } = recipe;
     const floor = startingConditions(strategy);
     const presetChecks: Partial<Record<ConditionId, (row: T) => boolean>> = strategy ? STRATEGY_SKILL_CHECKS[strategy] : {};
+    const profitDisabled = recipe.disabled?.includes('profit');
     const checks: ((row: T) => boolean)[] = [];
     const filters = DISCOVERY_SKILLS.reduce<ScreenerFilters>((filters, skill) => {
         const level = activeLevel(recipe, skill);
         if (level === 0) return filters;
         const presetCheck = presetChecks[skill.id];
         if (presetCheck) checks.push(presetCheck);
-        else if (skill.id === 'graham') checks.push(grahamValuation);
+        else if (skill.id === 'graham') {
+            checks.push(grahamValuation);
+            if (!profitDisabled) checks.push(STRATEGY_SKILL_CHECKS.graham_number.profit);
+        }
         if (presetCheck && level <= conditionLevel(floor, skill.id)) return filters;
-        const { maxPer, ...patch } = skill.levels(country)[level - 1].patch;
-        // In the discovery tree, profitability is an independent skill in both markets.
-        if (maxPer) checks.push(row => safeNum(row.per) > 0 && safeNum(row.per) <= maxPer);
-        return { ...filters, ...patch };
+        const { maxPer, ...patch } = discoveryLevels(skill, country, strategy)[level - 1].patch;
+        if (maxPer && profitDisabled) checks.push(row => safeNum(row.per) > 0 && safeNum(row.per) <= maxPer);
+        return { ...filters, ...patch, maxPer: maxPer && !profitDisabled ? maxPer : filters.maxPer };
     }, { ...EMPTY_FILTERS, country });
 
     const matched = applyFilters(rows, filters) as T[];
@@ -227,7 +239,8 @@ export function readDiscoveryCode(code: string | null) {
         const level = conditionLevel(build, skill.id);
         const disabled = flags?.[index] === '1';
         if (country === 'KR' && US_ONLY_CONDITIONS.has(skill.id)) return level === 0 && !disabled;
-        if (level < conditionLevel(linkFloor, skill.id) || level > discoveryMaxLevel(strategy, skill)) return false;
+        const max = legacy && strategy === 'quality_value' && skill.id === 'pbr' ? maxLevel(skill) : discoveryMaxLevel(strategy, skill);
+        if (level < conditionLevel(linkFloor, skill.id) || level > max) return false;
         if (level === 0) return !disabled;
         if (!legacy) return conditionUnlocked(build, skill);
         const { requires } = skill;
@@ -240,7 +253,7 @@ export function readDiscoveryCode(code: string | null) {
         for (const { id } of DISCOVERY_SKILLS) {
             const level = conditionLevel(build, id);
             const base = conditionLevel(floor, id);
-            build[id] = Math.max(level, base);
+            build[id] = strategy === 'quality_value' && id === 'pbr' ? level + base : Math.max(level, base);
             if (base > 0 && level <= conditionLevel(linkFloor, id) && !Object.hasOwn(checks, id)) disabled.push(id);
         }
     }

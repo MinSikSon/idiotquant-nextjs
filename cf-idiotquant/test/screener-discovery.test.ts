@@ -65,6 +65,36 @@ test('거래대금과 그레이엄 기준은 실제 수집 필드를 사용한�
     assert.equal(changeCondition(trade.build, EMPTY_BUILD, skill('mktcap'), 0).liquid, 0);
 });
 
+test('기존 그레이엄과 미국 PER 링크의 흑자 조건을 유지하고 명시적으로 끌 수 있다', () => {
+    const profitable = { ticker: 'PROFIT', per: 8, pbr: 0.4, eps: 2, bps: 10, net_income: 100, country: 'US' };
+    const loss = { ...profitable, ticker: 'LOSS', net_income: -100 };
+    for (const id of ['per', 'graham'] as const) {
+        const direct = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 1, [id]: 1 } };
+        const code = discoveryCode('US', direct).replace(/^2/, '1').split('.').slice(0, 4).join('.');
+        const restored = readDiscoveryCode(code);
+        assert.ok(restored);
+        assert.deepEqual(applyDiscovery([profitable, loss], 'US', restored.recipe), [profitable]);
+        const withProfit = { ...restored.recipe, build: { ...restored.recipe.build, profit: 1 } };
+        assert.deepEqual(applyDiscovery([profitable, loss], 'US', toggleDiscoverySkill(withProfit, 'profit')), [profitable, loss]);
+    }
+});
+
+test('이전 퀄리티 링크의 추가 PBR 투자와 기준값을 그대로 복원한다', () => {
+    const caps = [2, 1, 0.7, 0.5];
+    const candidates = caps.map(pbr => ({ ticker: String(pbr), per: 8, eps: 20, bps: 100, pbr }));
+    const floor = startingConditions('quality_value');
+    for (const level of [0, 1, 2, 3]) {
+        const legacy = { strategy: 'quality_value', build: { ...EMPTY_BUILD, profit: 1, roe: 3, pbr: level } } as const;
+        const code = discoveryCode('KR', legacy).replace(/^2/, '1').split('.').slice(0, 4).join('.');
+        const restored = readDiscoveryCode(code);
+        assert.ok(restored);
+        assert.equal(restored.recipe.build.pbr, level + 1);
+        assert.equal(purchasedPoints(restored.recipe.build, floor), level);
+        assert.deepEqual(applyDiscovery(candidates, 'KR', restored.recipe), candidates.slice(Math.max(1, level)));
+        assert.deepEqual(readDiscoveryCode(discoveryCode('KR', restored.recipe)), restored);
+    }
+});
+
 test('새 링크는 허용된 레벨만 복원하고 이전 메일 링크 형식을 그대로 읽는다', () => {
     const locked = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, liquid: 1 } };
     assert.equal(readDiscoveryCode(discoveryCode('US', locked)), null);
