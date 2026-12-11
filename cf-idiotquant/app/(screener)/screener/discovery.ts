@@ -196,6 +196,8 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
 export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], recipe: DiscoveryRecipe) {
     const ranking = { ...recipe.build };
     for (const skill of DISCOVERY_SKILLS) ranking[skill.id] = activeLevel(recipe, skill);
+    // 퀄리티의 첫 PBR 단계는 기존 전략 기준이고, 추가로 투자한 단계만 기존 발굴 점수에 반영한다.
+    if (recipe.strategy === 'quality_value') ranking.pbr = Math.max(0, ranking.pbr - 1);
     return scoreByBuild(rows, ranking);
 }
 

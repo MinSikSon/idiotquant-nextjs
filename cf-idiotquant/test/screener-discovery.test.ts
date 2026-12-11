@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD } from '@/app/(screener)/screener/build';
+import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD, scoreByBuild } from '@/app/(screener)/screener/build';
 import {
     DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, conditionUnlocked, discoveryCode, discoveryPoints, discoverySkillsFor, discoverySteps,
     isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe,
@@ -91,6 +91,7 @@ test('이전 퀄리티 링크의 추가 PBR 투자와 기준값을 그대로 복
         assert.equal(restored.recipe.build.pbr, level + 1);
         assert.equal(purchasedPoints(restored.recipe.build, floor), level);
         assert.deepEqual(applyDiscovery(candidates, 'KR', restored.recipe), candidates.slice(Math.max(1, level)));
+        assert.deepEqual(rankDiscovery(candidates, restored.recipe), scoreByBuild(candidates, legacy.build));
         assert.deepEqual(readDiscoveryCode(discoveryCode('KR', restored.recipe)), restored);
     }
 });
