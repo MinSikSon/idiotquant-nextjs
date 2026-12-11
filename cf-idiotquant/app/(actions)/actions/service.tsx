@@ -2,10 +2,12 @@
 "use server"
 
 import { auth } from "@/auth";
+import { getTranslations } from "next-intl/server";
 
 export async function useCoreService() {
     const session = await auth();
-    if (!session?.user?.id) throw new Error("로그인 필요");
+    const t = await getTranslations("errors");
+    if (!session?.user?.id) throw new Error(t("signInRequired"));
 
     // Cloudflare 환경 변수 접근 (App Router 환경)
     const { env } = (process as any).env;
@@ -17,7 +19,7 @@ export async function useCoreService() {
     ).bind(session.user.id).first();
 
     if (limitInfo.usageCount >= limitInfo.maxLimit) {
-        return { success: false, message: "사용 횟수를 초과했습니다. 플랜을 업그레이드 하세요!" };
+        return { success: false, message: t("usageLimitExceeded") };
     }
 
     // 2. 사용량 1 증가
@@ -25,5 +27,5 @@ export async function useCoreService() {
         "UPDATE usage_limits SET usageCount = usageCount + 1 WHERE userId = ?"
     ).bind(session.user.id).run();
 
-    return { success: true, data: "서비스 결과값..." };
+    return { success: true, data: "서비스 결과값..." }; // i18n-ignore: 호출부 없는 자리표시 값
 }

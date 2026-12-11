@@ -3,6 +3,8 @@
 import { SecondarySection } from "@/components/secondary-section";
 import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dice5, Info } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/locales";
 
 import { cn } from "@/lib/utils";
 import { CONTROL_FOCUS_CLS, CONTROL_INPUT_CLS } from "@/lib/ui-controls";
@@ -12,8 +14,8 @@ import GrowthChart from "./GrowthChart";
 import CalculatorHistory from "./CalculatorHistory";
 import { NumberField } from "./NumberField";
 import {
-    DEFAULTS, TAX_RATE, SIMPLE_ASSUMPTIONS, PERIOD_LABEL,
-    sanitize, maskDetail, simulate, parse, serialize, won, pct, basisOf,
+    DEFAULTS, TAX_RATE,
+    sanitize, maskDetail, simulate, parse, serialize, wonIn, pct,
     type CalcInputs, type Detail, type Periods, type RateMode,
 } from "./calc";
 
@@ -144,6 +146,7 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
     // 한계 밖의 값을 쳐 넣었으면 눈금을 거기까지 늘린다(손잡이와 숫자가 어긋나지 않게).
     const lo = Math.min(min, value);
     const hi = Math.max(SLIDER_RANGE.rate.max, value);
+    const t = useTranslations("calculator");
 
     return (
         <div className={cn(ROW_CLS, "grid-cols-1 sm:grid-cols-[168px_1fr]")}>
@@ -156,7 +159,7 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
                     min={lo} max={hi} step={step}
                     value={value}
                     onChange={(e) => onChange(Number(e.target.value))}
-                    aria-label={`${label} 눈금`}
+                    aria-label={t("sliderScale", { label })}
                     aria-valuetext={`${value.toFixed(1)}%`}
                     className={cn(
                         "flex-1 min-w-0 h-11 sm:h-6 bg-transparent cursor-pointer accent-brand",
@@ -175,34 +178,38 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
 }
 
 function RateModeRow({ value, onChange }: { value: RateMode; onChange: (v: RateMode) => void }) {
+    const t = useTranslations("calculator");
     return (
         <div className={cn("flex items-center justify-between gap-3 px-3 sm:px-5 py-1.5 sm:py-3 border-b last:border-b-0", DIVIDE)}>
             <span className={LABEL_CLS}>
-                수익률
+                {t("rateMode")}
                 <span className={HINT_CLS}>
                     {value === "fixed"
-                        ? "해마다 같은 수익률로 계산합니다"
-                        : "해마다 범위 안에서 무작위로 뽑습니다"}
+                        ? t("rateFixedHint")
+                        : t("rateRangeHint")}
                 </span>
             </span>
             <Segmented
-                label="수익률 방식"
+                label={t("rateModeGroup")}
                 value={value}
                 onChange={onChange}
-                options={[{ v: "fixed" as RateMode, label: "고정" }, { v: "range" as RateMode, label: "범위" }]}
+                options={[{ v: "fixed" as RateMode, label: t("fixed") }, { v: "range" as RateMode, label: t("range") }]}
             />
         </div>
     );
 }
 
 function RerollRow({ onReroll }: { onReroll: () => void }) {
+    const t = useTranslations("calculator");
     return (
         <div className={cn("flex items-center justify-between gap-3 px-3 sm:px-5 py-1.5 sm:py-3 border-b last:border-b-0", DIVIDE)}>
             {/* 한 번 굴린 결과는 "일어날 수 있는 하나"일 뿐이다. 그 사실을 적어 두지 않으면
                 마음에 드는 숫자가 나올 때까지 굴리고 그걸 예상으로 삼게 된다. */}
             <span className={cn(FOLD, "text-[11px] font-medium text-neutral-600 dark:text-neutral-400 leading-relaxed")}>
-                아래 결과는 이 범위에서 나올 수 있는 <b className="font-bold text-neutral-700 dark:text-neutral-300">여러 갈래 중 하나</b>입니다.
-                <br className="hidden sm:block" /> 몇 번 굴려 보면 같은 조건이라도 결과가 얼마나 벌어지는지 보입니다.
+                {t.rich("rerollNote", {
+                    b: (chunks) => <b className="font-bold text-neutral-700 dark:text-neutral-300">{chunks}</b>,
+                    br: () => <br className="hidden sm:block" />,
+                })}
             </span>
             <button
                 type="button"
@@ -216,7 +223,7 @@ function RerollRow({ onReroll }: { onReroll: () => void }) {
                 )}
             >
                 <Dice5 size={13} strokeWidth={2} />
-                다시 굴리기
+                {t("reroll")}
             </button>
         </div>
     );
@@ -289,6 +296,9 @@ function Calculator() {
     /* 연도별 명세는 40년이면 40줄이다 — 처음엔 앞쪽만 편다. */
     const [tableOpen, setTableOpen] = useState(false);
     const readUrlRef = useRef(false);
+    const t = useTranslations("calculator");
+    const locale = useLocale() as Locale;
+    const won = (man: number) => wonIn(man, locale);
 
     const saveSettings = useCallback((nextInputs: CalcInputs, nextDetail: Detail) => {
         setSettings({ inputs: nextInputs, detail: nextDetail });
@@ -334,16 +344,25 @@ function Calculator() {
     const detailed = detail === "detailed";
     const ranged = effective.rateMode === "range";
     const loss = result.profit < 0;
-    const stamp = loss ? "원금 손실" : result.final >= result.principal * 2 ? "원금 2배 이상" : null;
+    const stamp = loss ? t("stampLoss") : result.final >= result.principal * 2 ? t("stampDouble") : null;
+    const signed = (v: number) => `${v >= 0 ? "+" : ""}${v}`;
     const comparisons = [
-        { label: "원화 구매력", benchmark: result.valueComparison.krw, assumption: `물가 연 ${inputs.inflation}%` },
-        { label: "달러 가치", benchmark: result.valueComparison.usd, assumption: `원/달러 연 ${inputs.usdChange >= 0 ? "+" : ""}${inputs.usdChange}%` },
-        { label: "금 가치", benchmark: result.valueComparison.gold, assumption: `달러 금값 연 ${inputs.goldChange >= 0 ? "+" : ""}${inputs.goldChange}% · 환율 포함` },
+        { label: t("cmpKrw"), benchmark: result.valueComparison.krw, assumption: t("asmInflation", { rate: inputs.inflation }) },
+        { label: t("cmpUsd"), benchmark: result.valueComparison.usd, assumption: t("asmUsd", { rate: signed(inputs.usdChange) }) },
+        { label: t("cmpGold"), benchmark: result.valueComparison.gold, assumption: t("asmGold", { rate: signed(inputs.goldChange) }) },
     ];
     const moneyComparisons = [
-        { label: "원화 M2", benchmark: result.moneySupplyComparison.krw, assumption: `연 ${inputs.krwM2Growth}% 증가 가정` },
-        { label: "달러 M2", benchmark: result.moneySupplyComparison.usd, assumption: `연 ${inputs.usdM2Growth}% 증가 · 환율 포함` },
+        { label: t("cmpKrwM2"), benchmark: result.moneySupplyComparison.krw, assumption: t("asmKrwM2", { rate: inputs.krwM2Growth }) },
+        { label: t("cmpUsdM2"), benchmark: result.moneySupplyComparison.usd, assumption: t("asmUsdM2", { rate: inputs.usdM2Growth }) },
     ];
+    const basis = t("basis", {
+        method: effective.method,
+        period: t(`period${effective.periods}`),
+        tax: effective.tax ? "yes" : "no",
+        range: ranged ? "yes" : "no",
+        min: effective.rateMin.toFixed(1),
+        max: effective.rateMax.toFixed(1),
+    });
 
     /* 연도별 명세는 40년을 고르면 40줄이라, 휴대폰에서는 이 표 하나가 화면 몇 개를 먹는다.
        만기 금액은 위 결과 칸에 이미 크게 적혀 있으니 표는 앞쪽만 펴 둔다. */
@@ -360,8 +379,8 @@ function Calculator() {
 
                 {/* ── 문서 머리 ─────────────────────────────────── */}
                 <PageHeader
-                    title="복리 수익률 계산기"
-                    mobileTitle="복리 계산기"
+                    title={t("title")}
+                    mobileTitle={t("mobileTitle")}
                     containerClassName="p-0"
                     className="border-0 bg-transparent dark:bg-transparent [&>[data-header-main]]:p-0 [&_h1]:text-[18px] [&_h1]:min-[380px]:text-xl [&_h1]:sm:text-2xl [&_h1]:font-semibold [&_h1]:leading-[1.28]"
                     share={{ path: `/calculator?${serialize(effective, detail)}` }}
@@ -372,8 +391,8 @@ function Calculator() {
                             type="button"
                             onClick={() => setShowHelp((v) => !v)}
                             aria-pressed={showHelp}
-                            aria-label="설명"
-                            title="설명 표시"
+                            aria-label={t("help")}
+                            title={t("helpShow")}
                             className={cn(
                                 "sm:hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-2 min-h-11 min-w-11 justify-center rounded-xl border", LIFT,
                                 showHelp
@@ -383,20 +402,20 @@ function Calculator() {
                             )}
                         >
                             <Info size={13} strokeWidth={2} />
-                            <span className="hidden min-[380px]:inline">설명</span>
+                            <span className="hidden min-[380px]:inline">{t("help")}</span>
                         </button>
                     </>}
                 />
 
                 <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,490px)_minmax(0,1fr)] lg:items-start">
-                <section className="min-w-0 [&>div:first-child]:mt-0" aria-label="계산 조건">
+                <section className="min-w-0 [&>div:first-child]:mt-0" aria-label={t("inputsSection")}>
                 {/* ── 입력 ──────────────────────────────────────── */}
-                <SectionHead title="조건" action={
+                <SectionHead title={t("inputs")} action={
                     <Segmented
-                        label="표시 항목"
+                        label={t("detailGroup")}
                         value={detail}
                         onChange={(nextDetail) => saveSettings(inputs, nextDetail)}
-                        options={[{ v: "simple" as Detail, label: "간단" }, { v: "detailed" as Detail, label: "상세" }]}
+                        options={[{ v: "simple" as Detail, label: t("simple") }, { v: "detailed" as Detail, label: t("detailed") }]}
                     />
                 } />
 
@@ -406,13 +425,13 @@ function Calculator() {
                 {!detailed ? (
                     <>
                         <SliderRow
-                            id="initial" label="초기 투자금" hint="지금 넣어둘 목돈" unit="만원"
+                            id="initial" label={t("initial")} hint={t("initialHint")} unit={t("unitMan")}
                             value={inputs.initial} range={SLIDER_RANGE.initial}
                             format={(v) => v.toLocaleString("ko-KR")}
                             onChange={(v) => set("initial", v)}
                         />
                         <SliderRow
-                            id="monthly" label="매월 적립금" hint="매달 추가로 넣을 돈" unit="만원"
+                            id="monthly" label={t("monthly")} hint={t("monthlyHint")} unit={t("unitMan")}
                             value={inputs.monthly} range={SLIDER_RANGE.monthly}
                             format={(v) => v.toLocaleString("ko-KR")}
                             onChange={(v) => set("monthly", v)}
@@ -420,7 +439,7 @@ function Calculator() {
                         <RateModeRow value={inputs.rateMode} onChange={(v) => set("rateMode", v)} />
                         {inputs.rateMode === "fixed" ? (
                             <SliderRow
-                                id="rate" label="연 수익률" hint="세전 기준" unit="%"
+                                id="rate" label={t("rate")} hint={t("rateHint")} unit="%"
                                 value={inputs.rate} range={SLIDER_RANGE.rate}
                                 format={(v) => v.toFixed(1)}
                                 onChange={(v) => set("rate", v)}
@@ -428,13 +447,13 @@ function Calculator() {
                         ) : (
                             <>
                                 <SliderRow
-                                    id="rateMin" label="가장 나쁜 해" hint="이 아래로는 안 떨어진다고 볼 때" unit="%"
+                                    id="rateMin" label={t("rateMin")} hint={t("rateMinHint")} unit="%"
                                     value={inputs.rateMin} range={SLIDER_RANGE.rate}
                                     format={(v) => v.toFixed(1)}
                                     onChange={(v) => set("rateMin", v)}
                                 />
                                 <SliderRow
-                                    id="rateMax" label="가장 좋은 해" hint="이 위로는 안 오른다고 볼 때" unit="%"
+                                    id="rateMax" label={t("rateMax")} hint={t("rateMaxHint")} unit="%"
                                     value={inputs.rateMax} range={SLIDER_RANGE.rate}
                                     format={(v) => v.toFixed(1)}
                                     onChange={(v) => set("rateMax", v)}
@@ -443,7 +462,7 @@ function Calculator() {
                             </>
                         )}
                         <SliderRow
-                            id="years" label="투자 기간" unit="년"
+                            id="years" label={t("years")} unit={t("unitYears")}
                             value={inputs.years} range={SLIDER_RANGE.years}
                             format={(v) => String(v)}
                             onChange={(v) => set("years", v)}
@@ -453,40 +472,40 @@ function Calculator() {
                     <>
                         <div className={ROW_CLS}>
                             <label htmlFor="initial" className={LABEL_CLS}>
-                                초기 투자금<span className={HINT_CLS}>지금 넣어둘 목돈</span>
+                                {t("initial")}<span className={HINT_CLS}>{t("initialHint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="initial" value={inputs.initial}
                                     onCommit={(v) => set("initial", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">만원</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("unitMan")}</span>
                             </div>
                         </div>
 
                         <div className={ROW_CLS}>
                             <label htmlFor="monthly" className={LABEL_CLS}>
-                                매월 적립금<span className={HINT_CLS}>매달 추가로 넣을 돈</span>
+                                {t("monthly")}<span className={HINT_CLS}>{t("monthlyHint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="monthly" value={inputs.monthly}
                                     onCommit={(v) => set("monthly", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">만원</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("unitMan")}</span>
                             </div>
                         </div>
 
                         <RateModeRow value={inputs.rateMode} onChange={(v) => set("rateMode", v)} />
                         {inputs.rateMode === "fixed" ? (
                             <RateFieldRow
-                                id="rate" label="연 수익률" hint="세전 기준"
+                                id="rate" label={t("rate")} hint={t("rateHint")}
                                 value={inputs.rate} onChange={(v) => set("rate", v)}
                             />
                         ) : (
                             <>
                                 <RateFieldRow
-                                    id="rateMin" label="가장 나쁜 해" hint="이 아래로는 안 떨어진다고 볼 때"
+                                    id="rateMin" label={t("rateMin")} hint={t("rateMinHint")}
                                     value={inputs.rateMin} onChange={(v) => set("rateMin", v)}
                                 />
                                 <RateFieldRow
-                                    id="rateMax" label="가장 좋은 해" hint="이 위로는 안 오른다고 볼 때"
+                                    id="rateMax" label={t("rateMax")} hint={t("rateMaxHint")}
                                     value={inputs.rateMax} onChange={(v) => set("rateMax", v)}
                                 />
                                 <RerollRow onReroll={reroll} />
@@ -494,11 +513,11 @@ function Calculator() {
                         )}
 
                         <div className={ROW_CLS}>
-                            <label htmlFor="years" className={LABEL_CLS}>투자 기간</label>
+                            <label htmlFor="years" className={LABEL_CLS}>{t("years")}</label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="years" value={inputs.years}
                                     onCommit={(v) => set("years", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">년</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("unitYears")}</span>
                             </div>
                         </div>
                     </>
@@ -508,42 +527,42 @@ function Calculator() {
                     <>
                         <div className={ROW_CLS}>
                             <span className={LABEL_CLS}>
-                                이자 계산 방식<span className={HINT_CLS}>복리는 이자가 원금에 붙는다</span>
+                                {t("method")}<span className={HINT_CLS}>{t("methodHint")}</span>
                             </span>
                             <Segmented
-                                label="이자 계산 방식"
+                                label={t("method")}
                                 value={inputs.method}
                                 onChange={(v) => set("method", v)}
-                                options={[{ v: "compound" as const, label: "복리" }, { v: "simple" as const, label: "단리" }]}
+                                options={[{ v: "compound" as const, label: t("compound") }, { v: "simple" as const, label: t("simpleInterest") }]}
                             />
                         </div>
 
                         {inputs.method === "compound" && (
                             <div className={cn(ROW_CLS, "grid-cols-1 min-[380px]:grid-cols-[100px_minmax(0,1fr)] sm:grid-cols-[168px_1fr]")}>
                                 <span className={LABEL_CLS}>
-                                    복리 주기<span className={HINT_CLS}>이자를 원금에 편입하는 간격</span>
+                                    {t("periods")}<span className={HINT_CLS}>{t("periodsHint")}</span>
                                 </span>
                                 <Segmented
-                                    label="복리 주기"
+                                    label={t("periods")}
                                     value={inputs.periods}
                                     onChange={(v) => set("periods", v)}
-                                    options={([1, 2, 4, 12] as Periods[]).map((v) => ({ v, label: PERIOD_LABEL[v] }))}
+                                    options={([1, 2, 4, 12] as Periods[]).map((v) => ({ v, label: t(`period${v}`) }))}
                                 />
                             </div>
                         )}
 
                         <div className={ROW_CLS}>
-                            <span className={LABEL_CLS}>세금</span>
+                            <span className={LABEL_CLS}>{t("tax")}</span>
                             <label className="inline-flex items-center gap-2 text-[13px] font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer w-fit min-h-11">
                                 <input type="checkbox" checked={inputs.tax} onChange={(e) => set("tax", e.target.checked)}
                                     className="w-4 h-4 accent-brand cursor-pointer" />
-                                이자소득세 {TAX_RATE}% 차감
+                                {t("taxDeduct", { rate: TAX_RATE })}
                             </label>
                         </div>
 
                         <div className={ROW_CLS}>
                             <label htmlFor="inflation" className={LABEL_CLS}>
-                                물가상승률<span className={HINT_CLS}>0이면 명목 금액 그대로</span>
+                                {t("inflation")}<span className={HINT_CLS}>{t("inflationHint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="inflation" value={inputs.inflation}
@@ -554,45 +573,45 @@ function Calculator() {
 
                         <div className={ROW_CLS}>
                             <label htmlFor="usdChange" className={LABEL_CLS}>
-                                원/달러 환율 변동<span className={HINT_CLS}>연간 가정 · +면 원화 약세</span>
+                                {t("usdChange")}<span className={HINT_CLS}>{t("usdChangeHint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="usdChange" value={inputs.usdChange} allowNegative
                                     onCommit={(v) => set("usdChange", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">%/년</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("perYear")}</span>
                             </div>
                         </div>
 
                         <div className={ROW_CLS}>
                             <label htmlFor="goldChange" className={LABEL_CLS}>
-                                금값 변동<span className={HINT_CLS}>달러 기준 연간 가정 · 환율과 함께 반영</span>
+                                {t("goldChange")}<span className={HINT_CLS}>{t("goldChangeHint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="goldChange" value={inputs.goldChange} allowNegative
                                     onCommit={(v) => set("goldChange", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">%/년</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("perYear")}</span>
                             </div>
                         </div>
 
                         <div className={ROW_CLS}>
                             <label htmlFor="krwM2Growth" className={LABEL_CLS}>
-                                한국 M2 증가율<span className={HINT_CLS}>광의통화 · 예상 연평균을 직접 입력</span>
+                                {t("krwM2")}<span className={HINT_CLS}>{t("m2Hint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="krwM2Growth" value={inputs.krwM2Growth} allowNegative
                                     onCommit={(v) => set("krwM2Growth", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">%/년</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("perYear")}</span>
                             </div>
                         </div>
 
                         <div className={ROW_CLS}>
                             <label htmlFor="usdM2Growth" className={LABEL_CLS}>
-                                미국 M2 증가율<span className={HINT_CLS}>광의통화 · 예상 연평균을 직접 입력</span>
+                                {t("usdM2")}<span className={HINT_CLS}>{t("m2Hint")}</span>
                             </label>
                             <div className="flex items-center gap-2">
                                 <NumberField id="usdM2Growth" value={inputs.usdM2Growth} allowNegative
                                     onCommit={(v) => set("usdM2Growth", v)} className={INPUT_CLS} />
-                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">%/년</span>
+                                <span className="text-[12.5px] text-neutral-600 dark:text-neutral-400">{t("perYear")}</span>
                             </div>
                         </div>
                     </>
@@ -601,19 +620,19 @@ function Calculator() {
 
                 {!detailed && (
                     <p className={cn(FOLD, "text-[11px] font-bold text-neutral-600 dark:text-neutral-400 mt-3 px-1")}>
-                        이 단계의 가정 — {SIMPLE_ASSUMPTIONS.join(" · ")}
+                        {t("simpleAssumptions", { rate: TAX_RATE })}
                     </p>
                 )}
                 </section>
 
-                <section className="min-w-0 [&>div:first-child]:mt-0" aria-label="계산 결과">
+                <section className="min-w-0 [&>div:first-child]:mt-0" aria-label={t("resultSection")}>
                 {/* ── 결과 ──────────────────────────────────────── */}
-                <SectionHead title="결과" note={basisOf(effective)} />
+                <SectionHead title={t("result")} note={basis} />
 
                 <div className={cn(CARD, "flex items-end justify-between gap-2 sm:gap-5 flex-wrap px-3 sm:px-5 py-3 sm:py-6")}>
                     <div>
                         <div className="text-[10px] font-black tracking-[0.15em] text-neutral-600 dark:text-neutral-400 uppercase">
-                            만기 평가금액
+                            {t("maturity")}
                         </div>
                         <div className={cn(
                             NUM_CLS, "text-[30px] sm:text-[46px] font-semibold leading-none mt-1.5",
@@ -623,8 +642,11 @@ function Calculator() {
                         </div>
                         {effective.inflation > 0 && (
                             <p className="text-[12.5px] text-neutral-600 dark:text-neutral-400 mt-1.5">
-                                물가 {effective.inflation.toFixed(1)}% 반영 시 오늘의 구매력으로{" "}
-                                <strong className="font-bold text-neutral-600 dark:text-neutral-300">{won(result.real)}</strong>
+                                {t.rich("realValue", {
+                                    rate: effective.inflation.toFixed(1),
+                                    amount: won(result.real),
+                                    strong: (chunks) => <strong className="font-bold text-neutral-600 dark:text-neutral-300">{chunks}</strong>,
+                                })}
                             </p>
                         )}
                     </div>
@@ -639,10 +661,10 @@ function Calculator() {
 
                 <div className={cn(CARD, "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 mt-3 overflow-hidden")}>
                     {[
-                        { k: "총 납입 원금", v: won(result.principal), tone: "" },
-                        { k: "총 투자수익", v: won(result.profit), tone: loss ? "loss" : "gain" },
-                        { k: "누적 수익률", v: pct(result.cumret), tone: result.cumret < 0 ? "loss" : "gain" },
-                        { k: "연평균 (CAGR)", v: pct(result.cagr), tone: result.cagr < 0 ? "loss" : "gain" },
+                        { k: t("totalPrincipal"), v: won(result.principal), tone: "" },
+                        { k: t("totalProfit"), v: won(result.profit), tone: loss ? "loss" : "gain" },
+                        { k: t("cumret"), v: pct(result.cumret), tone: result.cumret < 0 ? "loss" : "gain" },
+                        { k: t("cagr"), v: pct(result.cagr), tone: result.cagr < 0 ? "loss" : "gain" },
                     ].map((cell, i) => (
                         <div key={cell.k} className={cn(
                             "px-3 sm:px-4 py-2 sm:py-4",
@@ -663,32 +685,32 @@ function Calculator() {
                 </div>
 
                 {/* ── 그래프 ────────────────────────────────────── */}
-                <SectionHead title="자산 구성 추이" note="가로축 연차 · 세로축 평가금액" />
+                <SectionHead title={t("growth")} note={t("growthNote")} />
                 <div className="mt-3 sm:mt-4">
                     <GrowthChart rows={result.rows} />
                 </div>
 
-                <SecondarySection title="자산 목표" className="mt-4">
+                <SecondarySection title={t("goal")} className="mt-4">
                 <div className="mt-3 max-sm:[&_input]:text-base max-sm:[&_input]:min-h-11">
                     <AssetGoal target={inputs.target} current={result.final} onChange={v => set("target", v)}
-                        format={won} unit="만원" max={100_000_000_000}
-                        note="만기 명목 평가금액 기준 · 이 브라우저에 자동 저장">
+                        format={won} unit={t("unitMan")} max={100_000_000_000}
+                        note={t("goalNote")}>
                         <p className="text-neutral-600 dark:text-neutral-400">
-                            {goalYear === undefined ? `설정한 ${inputs.years}년 안에는 목표에 도달하지 않습니다.`
-                                : goalYear === 0 ? "초기 투자금이 이미 목표에 도달했습니다."
-                                : `연말 평가금액 기준 첫 도달: ${goalYear}년차`}
-                            {ranged && " · 현재 수익률 시나리오 기준"}
+                            {goalYear === undefined ? t("goalUnreached", { years: inputs.years })
+                                : goalYear === 0 ? t("goalAlready")
+                                : t("goalYear", { year: goalYear })}
+                            {ranged && t("goalScenario")}
                         </p>
                     </AssetGoal>
                 </div>
                 </SecondarySection>
 
                 {detailed && (
-                    <SecondarySection title="가치 희석 비교" className="mt-4">
+                    <SecondarySection title={t("dilution")} className="mt-4">
                         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                             {comparisons.map(({ label, benchmark, assumption }) => {
                                 const relative = benchmark > 0 ? (result.final / benchmark - 1) * 100 : null;
-                                const status = relative === null ? "비교 불가" : relative < -0.000001 ? "가치 희석" : relative > 0.000001 ? "가치 방어" : "가치 유지";
+                                const status = relative === null ? t("statusNone") : relative < -0.000001 ? t("statusDiluted") : relative > 0.000001 ? t("statusDefended") : t("statusKept");
                                 return (
                                     <div key={label} className={cn(CARD, "px-3 py-2.5 sm:px-5 sm:py-4")}>
                                         <div className="text-[12px] font-bold text-neutral-600 dark:text-neutral-300">{label}</div>
@@ -697,55 +719,53 @@ function Calculator() {
                                         </div>
                                         <div className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400 mt-1">{status} · {assumption}</div>
                                         <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-2 leading-relaxed">
-                                            비교 자산의 만기 가치 {won(benchmark)}
+                                            {t("benchmarkValue", { amount: won(benchmark) })}
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
                         <p className="mt-2 px-1 text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                            입력한 변동률이 매년 일정하다고 가정합니다. 달러·금은 실제 수량이 아니라 원화 투자 결과와 보유 가치를 비교한 값입니다.
+                            {t("dilutionNote")}
                         </p>
                     </SecondarySection>
                 )}
 
                 {detailed && (
-                    <SecondarySection title="통화량 증가 대비" className="mt-4">
+                    <SecondarySection title={t("moneySupply")} className="mt-4">
                         <div className="grid gap-3 sm:grid-cols-2">
                             {moneyComparisons.map(({ label, benchmark, assumption }) => {
                                 const relative = benchmark > 0 ? (result.final / benchmark - 1) * 100 : null;
                                 return (
                                     <div key={label} className={cn(CARD, "px-3 py-2.5 sm:px-5 sm:py-4")}>
-                                        <div className="text-[12px] font-bold text-neutral-600 dark:text-neutral-300">{label} 증가 속도 대비 투자금</div>
+                                        <div className="text-[12px] font-bold text-neutral-600 dark:text-neutral-300">{t("m2Versus", { label })}</div>
                                         <div className={cn(NUM_CLS, "text-[23px] font-semibold mt-1", relative !== null && relative < 0 ? "text-[#b91c1c] dark:text-[#ef6a6a]" : "text-emerald-700 dark:text-[#2fa85a]")}>
                                             {relative === null ? "—" : pct(relative)}
                                         </div>
                                         <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">{assumption}</div>
-                                        <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-2">M2 증가 속도를 맞춘 만기 금액 {won(benchmark)}</div>
+                                        <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-2">{t("m2Benchmark", { amount: won(benchmark) })}</div>
                                     </div>
                                 );
                             })}
                         </div>
                         <p className="mt-2 px-1 text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                            M2는 통화량 지표입니다. 이 비교는 실제 구매력·환율 변화나 양적완화의 효과를 추정하지 않습니다.
-                            과거 발표치는{" "}
-                            <a href="https://snapshot.bok.or.kr/search/M2" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-ink">한국은행</a>
-                            {" · "}
-                            <a href="https://www.federalreserve.gov/releases/h6/current/" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-ink">미국 연준</a>
-                            에서 확인할 수 있습니다.
+                            {t.rich("m2Note", {
+                                bok: (chunks) => <a href="https://snapshot.bok.or.kr/search/M2" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-ink">{chunks}</a>,
+                                fed: (chunks) => <a href="https://www.federalreserve.gov/releases/h6/current/" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-ink">{chunks}</a>,
+                            })}
                         </p>
                     </SecondarySection>
                 )}
 
                 {/* ── 표 ────────────────────────────────────────── */}
-                <SecondarySection title="연도별 명세 · 단위: 만원" className="mt-4">
+                <SecondarySection title={t("yearly")} className="mt-4">
                 <div className={cn(CARD, "overflow-x-auto mt-3 p-1.5")}>
                     <table className="w-full border-collapse text-[13px]">
                         <thead>
                             <tr>
                                 {(ranged
-                                    ? ["연차", "그 해", "납입 원금", "투자수익", "평가금액", "누적"]
-                                    : ["연차", "납입 원금", "투자수익", "평가금액", "수익률"]
+                                    ? [t("colYear"), t("colThatYear"), t("colPrincipal"), t("colProfit"), t("colValue"), t("colCumulative")]
+                                    : [t("colYear"), t("colPrincipal"), t("colProfit"), t("colValue"), t("colReturn")]
                                 ).map((h, i) => (
                                     <th key={h} className={cn(
                                         "text-[11px] font-semibold tracking-[0.1em] text-neutral-600 dark:text-neutral-400",
@@ -769,7 +789,7 @@ function Calculator() {
                                     bottom ? "border-neutral-200 dark:border-surface-dark-border" : DIVIDE);
                                 return (
                                     <tr key={d.year} className={cn(final && "font-semibold")}>
-                                        <td className={cn(cell, "text-neutral-600 dark:text-neutral-400")}>{d.year}년</td>
+                                        <td className={cn(cell, "text-neutral-600 dark:text-neutral-400")}>{t("yearCell", { year: d.year })}</td>
                                         {/* 그 해에 실제로 뽑힌 수익률 — 이 열이 있어야 "매년 다르다"가 보인다. */}
                                         {ranged && (
                                             <td className={cn(
@@ -809,14 +829,14 @@ function Calculator() {
                             "focus:outline-none focus:ring-2 focus:ring-brand-ink", LIFT
                         )}
                     >
-                        {tableOpen ? "접기" : `나머지 ${yearRows.length - TABLE_PREVIEW}년 더 보기`}
+                        {tableOpen ? t("collapse") : t("moreYears", { count: yearRows.length - TABLE_PREVIEW })}
                     </button>
                 )}
 
                 </SecondarySection>
 
                 {/* ── 저장한 계산 ───────────────────────────────── */}
-                <SecondarySection title="계산 저장 · 불러오기" className="mt-4">
+                <SecondarySection title={t("history")} className="mt-4">
                 <div className="mt-3 sm:mt-4">
                     <CalculatorHistory
                         detail={detail}
@@ -833,17 +853,11 @@ function Calculator() {
                 </SecondarySection>
 
                 {/* ── 각주 ──────────────────────────────────────── */}
-                <SecondarySection title="계산 방식과 가정" className="mt-4">
+                <SecondarySection title={t("notesTitle")} className="mt-4">
                     <ol className="list-decimal pl-5 space-y-0.5 marker:font-mono">
                         {[
-                            "매월 초에 적립금을 넣는 것으로 계산합니다. 복리를 선택하면 매월 계산한 이자를 설정한 주기마다 원금에 더합니다.",
-                            "단리를 선택하면 납입 원금에만 이자가 붙습니다.",
-                            `세후 계산에서는 이자를 반영할 때 이자소득세 ${TAX_RATE}%를 뺍니다.`,
-                            "실질 금액은 만기 평가금액을 물가상승률로 할인해 오늘의 구매력으로 환산한 값입니다.",
-                            "연평균(CAGR)은 원금이 한 번에 들어갔다고 본 근사값입니다 — 적립식에서는 실제보다 낮게 나옵니다.",
-                            "달러·금 비교는 입력한 환율·금값 변동률을 복리로 적용하며, 매월 납입 시점부터 각각 보유한 경우와 비교합니다.",
-                            "M2 비교는 입력한 통화량 증가율을 일정하게 적용한 시나리오이며, 실제 물가상승률이나 통화 가치 하락률을 뜻하지 않습니다.",
-                            "거래비용과 중도 인출은 계산에서 제외합니다.",
+                            t("note0"), t("note1"), t("note2", { rate: TAX_RATE }), t("note3"),
+                            t("note4"), t("note5"), t("note6"), t("note7"),
                         ].map((n) => (
                             <li key={n} className="text-[11.5px] text-neutral-600 dark:text-neutral-400 leading-[1.85]">
                                 {n}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { HOME_STOCK_FILTERS, type HomeStock, type HomeStockPreview } from "@/lib/utils/homeStockPreview";
+import { errorText, requestLocale } from "@/lib/server/requestLocale";
 import nasdaq from "@/public/data/usStockSymbols/nasdaq_full_tickers.json";
 import nyse from "@/public/data/usStockSymbols/nyse_full_tickers.json";
 import amex from "@/public/data/usStockSymbols/amex_full_tickers.json";
@@ -11,8 +12,9 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const country = params.get("country") === "US" ? "US" : "KR";
     const limit = params.get("view") === "discovery" ? 10 : 5;
+    const t = errorText(requestLocale(request));
     const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-    if (!base) return NextResponse.json({ error: "서버 연결 설정을 확인 중입니다." }, { status: 503 });
+    if (!base) return NextResponse.json({ error: t("serverConfigPending") }, { status: 503 });
     try {
         // The scanner materializes each strategy once; requests read only the stored small list.
         const response = await fetch(`${base}/scan/home?country=${country}`);
@@ -26,6 +28,6 @@ export async function GET(request: Request) {
             headers: { "Cache-Control": "public, s-maxage=60, max-age=30" },
         });
     } catch {
-        return NextResponse.json({ error: "발굴 종목을 불러오지 못했습니다. 다시 시도해 주세요." }, { status: 502, headers: { "Cache-Control": "no-store" } });
+        return NextResponse.json({ error: t("homeStocksFailed") }, { status: 502, headers: { "Cache-Control": "no-store" } });
     }
 }

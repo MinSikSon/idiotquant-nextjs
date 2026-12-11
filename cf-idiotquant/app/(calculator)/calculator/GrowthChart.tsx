@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { won, type YearRow } from "./calc";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/locales";
+import { wonIn, type YearRow } from "./calc";
 
 /**
  * 납입 원금 위에 투자수익을 얹은 누적 면적.
@@ -24,6 +26,14 @@ interface Props {
 export default function GrowthChart({ rows }: Props) {
     const svgRef = useRef<SVGSVGElement>(null);
     const [hover, setHover] = useState<number | null>(null);
+    const t = useTranslations("calculator");
+    const locale = useLocale() as Locale;
+    const won = (man: number) => wonIn(man, locale);
+    /** 세로축 눈금. 0.1억(천만원) 단위로 끊고, 영어는 ₩260M 처럼 백만 단위로 읽는다. */
+    const axis = (man: number) => {
+        const eok = Math.round((man / 10000) * 10) / 10;
+        return t("axis", { value: locale === "en" ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(eok * 100_000_000) : eok });
+    };
 
     const maxV = Math.max(1, ...rows.map((d) => Math.max(d.value, d.principal)));
     const iw = W - PAD.l - PAD.r;
@@ -70,11 +80,11 @@ export default function GrowthChart({ rows }: Props) {
             <div className="flex gap-4 text-[11px] font-bold text-neutral-600 dark:text-neutral-400 mb-2.5">
                 <span className="inline-flex items-center gap-1.5">
                     <i className="w-2.5 h-2.5 rounded-sm bg-[#1d4ed8] dark:bg-[#4f83e0]" />
-                    납입 원금
+                    {t("chartPrincipal")}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <i className="w-2.5 h-2.5 rounded-sm bg-[#16a34a] dark:bg-[#2fa85a]" />
-                    투자수익
+                    {t("chartProfit")}
                 </span>
             </div>
 
@@ -83,7 +93,7 @@ export default function GrowthChart({ rows }: Props) {
                 viewBox={`0 0 ${W} ${H}`}
                 className="w-full h-auto overflow-visible touch-none"
                 role="img"
-                aria-label="연차별 납입 원금과 투자수익 누적 그래프"
+                aria-label={t("chartLabel")}
                 onPointerMove={onMove}
                 onPointerLeave={() => setHover(null)}
             >
@@ -97,7 +107,7 @@ export default function GrowthChart({ rows }: Props) {
                             x={PAD.l + iw + 8} y={Y(g) + 4} fontSize={10}
                             className="fill-neutral-400 dark:fill-neutral-500 font-mono"
                         >
-                            {Math.round((g / 10000) * 10) / 10}억
+                            {axis(g)}
                         </text>
                     </g>
                 ))}
@@ -147,12 +157,12 @@ export default function GrowthChart({ rows }: Props) {
                         top: `max(${(Y(at.value) / H) * 100}% - 74px, 0px)`,
                     }}
                 >
-                    <span className="opacity-60">{at.year}년차</span>
+                    <span className="opacity-60">{t("tipYear", { year: at.year })}</span>
                     <br />
-                    평가금액 {won(at.value)}
+                    {t("tipValue", { amount: won(at.value) })}
                     <br />
                     <span className="opacity-60">
-                        원금 {won(at.principal)} · 수익 {won(at.value - at.principal)}
+                        {t("tipSplit", { principal: won(at.principal), profit: won(at.value - at.principal) })}
                     </span>
                 </div>
             )}

@@ -2,6 +2,7 @@
 
 import { signIn } from "../auth";
 import { AuthError } from "next-auth";
+import { getTranslations } from "next-intl/server";
 
 export async function googleAuthenticate(
     prevState: string | undefined,
@@ -13,7 +14,7 @@ export async function googleAuthenticate(
     } catch (error) {
         if (error instanceof AuthError) {
             // return '로그인 실패'
-            return '구글 로그인 실패'
+            return (await getTranslations('login'))('googleFailed')
         }
         throw error;
     }

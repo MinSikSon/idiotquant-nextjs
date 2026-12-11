@@ -5,6 +5,9 @@
  * 넘어가고, 이 계산기가 다루는 값은 애초에 만원 아래를 따지지 않는다.
  */
 
+import { formatKrw } from "@/i18n/money";
+import type { Locale } from "@/i18n/locales";
+
 export type Method = "compound" | "simple";
 export type Periods = 1 | 2 | 4 | 12;
 /** 화면에 몇 줄을 펼칠지. 계산 조건도 함께 정한다(maskDetail). */
@@ -170,14 +173,6 @@ export function maskDetail(inputs: CalcInputs, detail: Detail): CalcInputs {
     return { ...inputs, method: "compound", periods: 12, tax: true, inflation: 0, usdChange: 0, goldChange: 0, krwM2Growth: 0, usdM2Growth: 0 };
 }
 
-export const SIMPLE_ASSUMPTIONS = [
-    "월 복리",
-    `이자소득세 ${TAX_RATE}% 차감`,
-    "물가 미반영 (명목 금액)",
-    "환율·금값 미반영",
-    "통화량 미반영",
-];
-
 export interface YearRow {
     year: number;
     principal: number;  // 그 해까지 납입한 원금 누계
@@ -337,24 +332,28 @@ export function won(man: number): string {
     const rest = abs % 10000;
 
     if (eok > 0) {
-        return `${sign}${eok.toLocaleString("ko-KR")}억${rest > 0 ? ` ${rest.toLocaleString("ko-KR")}만` : ""}원`;
+        return `${sign}${eok.toLocaleString("ko-KR")}억${rest > 0 ? ` ${rest.toLocaleString("ko-KR")}만` : ""}원`; // i18n-ignore 한국어 표기, en·ja 는 wonIn
     }
-    return `${sign}${abs.toLocaleString("ko-KR")}만원`;
+    return `${sign}${abs.toLocaleString("ko-KR")}만원`; // i18n-ignore 한국어 표기, en·ja 는 wonIn
 }
+
+/** 만원 단위 금액을 고른 언어의 관습대로. 영어·일본어는 원 단위로 바꿔 formatKrw 에 넘긴다. */
+export const wonIn = (man: number, locale: Locale) => locale === "ko" ? won(man) : formatKrw(man * 10_000, locale);
 
 export const pct = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
 
+// i18n-ignore 공유 스냅샷에 저장되는 한국어 원문. 화면은 calculator.period* 를 쓴다.
 export const PERIOD_LABEL: Record<Periods, string> = { 1: "연", 2: "반기", 4: "분기", 12: "월" };
 
-/** 결과가 어떤 조건에서 나온 값인지 한 줄로. 결과 제목 옆에 그대로 붙는다. */
+/** 결과가 어떤 조건에서 나온 값인지 한 줄로. 공유 스냅샷(한국어 원문으로 저장)이 쓴다. 화면은 calculator.basis. */
 export function basisOf(inputs: CalcInputs): string {
     const how = inputs.method === "compound"
-        ? `복리 · ${PERIOD_LABEL[inputs.periods]} 편입`
-        : "단리";
+        ? `복리 · ${PERIOD_LABEL[inputs.periods]} 편입` // i18n-ignore 공유 스냅샷 원문
+        : "단리"; // i18n-ignore 공유 스냅샷 원문
     const band = inputs.rateMode === "range"
-        ? ` · 해마다 ${inputs.rateMin.toFixed(1)}~${inputs.rateMax.toFixed(1)}% 중 무작위`
+        ? ` · 해마다 ${inputs.rateMin.toFixed(1)}~${inputs.rateMax.toFixed(1)}% 중 무작위` // i18n-ignore 공유 스냅샷 원문
         : "";
-    return `${how} · ${inputs.tax ? "세후" : "세전"}${band}`;
+    return `${how} · ${inputs.tax ? "세후" : "세전"}${band}`; // i18n-ignore 공유 스냅샷 원문
 }
 
 /* ── 주소로 주고받기 ─────────────────────────────────────────── */

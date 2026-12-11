@@ -8,7 +8,7 @@ import { ChevronDown } from 'lucide-react';
 import styles from '../analyze.module.css';
 
 const examples = [
-  ['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['035420', 'NAVER'],
+  ['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['035420', 'NAVER'], // i18n-ignore 예시 종목 원문명, 표시는 krStockDisplayName
   ['AAPL', 'AAPL'], ['NVDA', 'NVDA'], ['MSFT', 'MSFT'],
 ];
 const models = ["NCAV", "PBR", "SRIM", "DCF", "PER", "PEG"] as const;

@@ -10,9 +10,11 @@ export function formatKrw(won: number, locale: Exclude<Locale, 'ko'>, { signed =
             : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(abs);
         return `${sign}₩${body}`;
     }
-    const oku = Math.floor(abs / 100_000_000);
-    const man = Math.floor((abs % 100_000_000) / 10_000);
-    const rest = abs % 10_000;
+    // 億 이 붙는 금액은 한국어 표기(억·만)처럼 万 단위로 반올림한다.
+    const value = abs >= 100_000_000 ? Math.round(abs / 10_000) * 10_000 : abs;
+    const oku = Math.floor(value / 100_000_000);
+    const man = Math.floor((value % 100_000_000) / 10_000);
+    const rest = value % 10_000;
     const parts: string[] = [];
     if (oku) parts.push(`${oku.toLocaleString('ja-JP')}億`);
     if (man) parts.push(`${man.toLocaleString('ja-JP')}万`);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 // =========================================================================
@@ -23,8 +24,9 @@ export function SectionNav({
   mobileTab?: string;
   onMobileTabChange?: (id: string) => void;
 }) {
+  const t = useTranslations("balance");
   return (
-    <nav data-compact-tabs data-balance-tabs aria-label="포트폴리오 보기" className="border-b border-neutral-200 bg-surface-canvas/95 backdrop-blur-md dark:border-neutral-700 dark:bg-surface-dark-canvas/95">
+    <nav data-compact-tabs data-balance-tabs aria-label={t("portfolioView")} className="border-b border-neutral-200 bg-surface-canvas/95 backdrop-blur-md dark:border-neutral-700 dark:bg-surface-dark-canvas/95">
       <div className="mx-2 my-1 flex items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted/70 p-1 scrollbar-hide dark:bg-surface-dark-muted md:mx-0 md:my-0 md:gap-2 md:overflow-x-auto md:rounded-none md:bg-transparent md:p-0 md:py-1 md:dark:bg-transparent">
         {sections.map(({ id, label, icon }) => (
           <button

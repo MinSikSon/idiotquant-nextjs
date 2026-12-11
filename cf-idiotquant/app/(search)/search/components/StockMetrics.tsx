@@ -70,6 +70,7 @@ function SectionLabel({ icon, label }: { icon: React.ReactNode; label: string })
 // =========================================================================
 export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
   const t = useTranslations("metrics");
+  const search = useTranslations("search");
 
   const locale = useLocale();
   const isDelistedSuspect = !isUs && data?.kiChart?.output1 ? Number(data.kiChart.output1.lstn_stcn) === 0 : false;
@@ -77,7 +78,7 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
   const metrics: MetricItem[] = useMemo(() => {
     const amount = (value: number) => locale === "ko" ? (isUs ? "$" : "") + formatKoreanUnit(value)
       : new Intl.NumberFormat(locale, { style: "currency", currency: isUs ? "USD" : "KRW", currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 2 }).format(value);
-    const won = (value: number) => locale === "ko" ? `${value.toLocaleString(locale)}원` : `₩${value.toLocaleString(locale)}`;
+    const won = (value: number) => search("wonAmount", { value: value.toLocaleString(locale) });
     const shares = (value: number) => t("shareCount", { count: value.toLocaleString(locale) });
 
     const n = (val: any) => {

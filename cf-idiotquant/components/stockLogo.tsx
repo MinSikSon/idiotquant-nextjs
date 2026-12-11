@@ -3,11 +3,13 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { StockLogoRegistration } from "@/components/stockLogoRegistration";
 
 export function StockLogo({ ticker, name, isUs, decorative = false }: { ticker: string; name: string; isUs: boolean; decorative?: boolean }) {
+  const t = useTranslations("admin.logo");
   const [failed, setFailed] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [version, setVersion] = useState(0);
@@ -34,7 +36,7 @@ export function StockLogo({ ticker, name, isUs, decorative = false }: { ticker: 
   return (
     <>
       {canRegister && missing ? (
-        <button type="button" className={className + " ring-2 ring-violet-300"} aria-label={`${name} 로고 등록`} title="홈페이지 주소로 로고 등록"
+        <button type="button" className={className + " ring-2 ring-violet-300"} aria-label={t("title", { name })} title={t("buttonTitle")}
           onClick={() => setRegistering(true)}>
           {logo}<span aria-hidden className="absolute bottom-0 right-0 rounded-tl bg-violet-600 px-0.5 text-[10px] leading-3 text-white">+</span>
         </button>

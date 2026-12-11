@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { STRATEGY_HEX, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategies";
 import { scanRoePercent } from "@/lib/utils/scanFinancials";
@@ -23,6 +24,7 @@ const CARD = "border-b border-neutral-200 dark:border-border-subtle-dark py-4";
 const AXIS = "text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400";
 
 export function ResultSummary({ list }: { list: Item[] }) {
+  const t = useTranslations("screener.summary");
   if (list.length === 0) return null;
 
   // 분포(업종·전략)는 묶기 버튼 위 '결과 분포' 카드가 맡는다 — 같은 목록을 두 군데서
@@ -55,8 +57,8 @@ export function ResultSummary({ list }: { list: Item[] }) {
 
       <div className={CARD}>
         <div className="flex items-baseline justify-between gap-2 mb-2.5">
-          <p className="text-base font-semibold text-neutral-800 dark:text-neutral-100">PBR · ROE 분포</p>
-          <span className="text-xs text-neutral-500 dark:text-neutral-400 shrink-0">색 = 전략</span>
+          <p className="text-base font-semibold text-neutral-800 dark:text-neutral-100">{t("title")}</p>
+          <span className="text-xs text-neutral-500 dark:text-neutral-400 shrink-0">{t("colorLegend")}</span>
         </div>
 
         <div className="flex gap-1.5">
@@ -100,7 +102,7 @@ export function ResultSummary({ list }: { list: Item[] }) {
         </div>
 
         <p className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 break-keep">
-          가로 = PBR(낮을수록 쌈) · 세로 = ROE(높을수록 잘 범) — <span className="font-bold text-brand-ink">왼쪽 위</span>가 싸면서 잘 버는 쪽입니다.
+          {t.rich("axisNote", { b: chunks => <span className="font-bold text-brand-ink">{chunks}</span> })}
         </p>
       </div>
 
@@ -110,12 +112,13 @@ export function ResultSummary({ list }: { list: Item[] }) {
 
 /* 지표 설명 스트립 — 첫 방문자는 펼친 채로 시작하고, 한 번 닫으면 기억한다. */
 const TERMS = [
-  { term: "NCAV 배수", rule: "≥ 1.0", desc: "순유동자산 ÷ 시가총액. 1을 넘으면 회사를 지금 팔아 빚을 다 갚아도 시가총액보다 더 남는다는 뜻입니다." },
-  { term: "PBR", rule: "< 0.5", desc: "주가 ÷ 주당순자산. 1 미만이면 장부상 순자산보다 싸게 거래되고 있습니다." },
-  { term: "ROE", rule: "≥ 8%", desc: "순이익 ÷ 자기자본. 자기 돈으로 얼마나 잘 버는지를 보는 수익성 지표입니다." },
-];
+  { term: "ncavTerm", rule: "≥ 1.0", desc: "ncavDesc" },
+  { term: "PBR", rule: "< 0.5", desc: "pbrDesc" },
+  { term: "ROE", rule: "≥ 8%", desc: "roeDesc" },
+] as const;
 
 export function TermStrip() {
+  const text = useTranslations("screener.summary");
   const [open, setOpen] = useState(() =>
     typeof window === "undefined" ? true : localStorage.getItem("screener:guide") !== "0"
   );
@@ -130,7 +133,7 @@ export function TermStrip() {
     <div className="mb-4 border-b border-neutral-200 dark:border-border-subtle-dark">
       <button type="button" onClick={toggle} aria-expanded={open}
         className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-base font-semibold text-neutral-800 dark:text-neutral-100">
-        지표 읽는 법
+        {text("termsTitle")}
         <ChevronDown size={16} aria-hidden="true" className={open ? "rotate-180" : undefined} />
       </button>
       {open && (
@@ -138,10 +141,10 @@ export function TermStrip() {
           {TERMS.map(t => (
             <div key={t.term} className="min-w-0">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{t.term}</span>
+                <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{t.term === "ncavTerm" ? text(t.term) : t.term}</span>
                 <span className="px-1.5 py-0.5 rounded bg-brand-ink/10 text-brand-ink text-xs font-mono font-semibold">{t.rule}</span>
               </div>
-              <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 break-keep">{t.desc}</p>
+              <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 break-keep">{text(t.desc)}</p>
             </div>
           ))}
         </div>

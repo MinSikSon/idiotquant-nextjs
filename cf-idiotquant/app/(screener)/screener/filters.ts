@@ -26,9 +26,9 @@ export const isPreferredStock = (name: string, ticker = "", country: "KR" | "US"
 export function marketOf(i: any): string {
     const raw = String(i?.market ?? "").trim().toUpperCase();
     if (!raw) return "";
-    if (raw.includes("KOSDAQ") || raw.includes("코스닥")) return "KOSDAQ";
-    if (raw.includes("KONEX") || raw.includes("코넥스")) return "KONEX";
-    if (raw.includes("KOSPI") || raw.includes("코스피") || raw.includes("유가")) return "KOSPI";
+    if (raw.includes("KOSDAQ") || raw.includes("코스닥")) return "KOSDAQ"; // i18n-ignore KIS 시장 표기 원문 매칭
+    if (raw.includes("KONEX") || raw.includes("코넥스")) return "KONEX"; // i18n-ignore KIS 시장 표기 원문 매칭
+    if (raw.includes("KOSPI") || raw.includes("코스피") || raw.includes("유가")) return "KOSPI"; // i18n-ignore KIS 시장 표기 원문 매칭
     return raw;
 }
 

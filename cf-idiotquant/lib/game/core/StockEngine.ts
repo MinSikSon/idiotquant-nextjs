@@ -25,6 +25,7 @@ import type {
     TurnBuff, ChapterSummary,
 } from "./types";
 import { NO_BUFF } from "./types";
+import { gameT } from "../i18n";
 import { advisoryFee } from "./energy";
 import {
     CHAPTERS, CONTEXT_BARS, TOTAL_TURNS, UNIVERSE, chapterAtTurn, regimeTimeline,
@@ -104,14 +105,14 @@ const cut = (gross: number, num: number) => Math.floor((gross * num) / FEE_DENOM
  * 세 턴을 봐도 노이즈에 묻힌다. 3.5% 면 세 턴에 약 1.2σ — 확신은 못 하되 근거는 되는,
  * 읽을 값어치가 있는 크기다. 챕터가 여기에 배수를 얹는다(1999 의 광기, 2000 의 붕괴).
  */
-const REGIME: Record<Regime, { drift: number; vol: number; label: string }> = {
-    bull: { drift: 0.035, vol: 0.9, label: "상승" },
-    bear: { drift: -0.038, vol: 1.1, label: "하락" },
-    chop: { drift: 0, vol: 1.5, label: "횡보" },
+const REGIME: Record<Regime, { drift: number; vol: number }> = {
+    bull: { drift: 0.035, vol: 0.9 },
+    bear: { drift: -0.038, vol: 1.1 },
+    chop: { drift: 0, vol: 1.5 },
 };
 
 /** 사람이 읽을 국면 이름. */
-export function regimeLabel(r: Regime): string { return REGIME[r].label; }
+export function regimeLabel(r: Regime): string { return gameT("game")(`regime.${r}`); }
 
 /** 저주에 막혀 아무것도 못 본 턴. */
 function blindRead(): MarketRead {
@@ -580,18 +581,18 @@ export class StockEngine {
      */
     buy(id: string, budget: number, buff?: TurnBuff): TradeResult {
         const stock = this.byId[id];
-        if (!stock) return { ok: false, error: "없는 종목입니다." };
-        if (stock.listedAt > this.absTurn) return { ok: false, error: "아직 상장 전입니다." };
+        if (!stock) return { ok: false, error: gameT("game")("engine.noStock") };
+        if (stock.listedAt > this.absTurn) return { ok: false, error: gameT("game")("engine.notListed") };
 
         const price = stock.currentPrice;
-        if (price <= 0) return { ok: false, error: "가격을 읽지 못했습니다." };
+        if (price <= 0) return { ok: false, error: gameT("game")("engine.noPrice") };
 
         const feeMult = Math.max(0, buff?.feeMult ?? 1);
         // 한 주에 얹는 수수료는 **올려서** 잡는다. 내려서 잡으면 한 주마다 1원 미만이
         // 모자라고, 그 부스러기가 주수만큼 쌓여 실제 수수료가 예산을 넘는다.
         const perShare = price + Math.ceil((price * BUY_FEE_NUM * feeMult) / FEE_DENOM);
         const qty = Math.floor(Math.max(0, budget) / Math.max(1, perShare));
-        if (qty < 1) return { ok: false, error: "현금이 한 주 값에 못 미칩니다." };
+        if (qty < 1) return { ok: false, error: gameT("game")("engine.notEnoughCash") };
 
         const gross = price * qty;
         const fee = Math.floor(cut(gross, BUY_FEE_NUM) * feeMult);
@@ -644,10 +645,10 @@ export class StockEngine {
     /** 한 종목의 보유 전량을 판다. */
     sellAll(id: string, buff?: TurnBuff): TradeResult {
         const stock = this.byId[id];
-        if (!stock) return { ok: false, error: "없는 종목입니다." };
+        if (!stock) return { ok: false, error: gameT("game")("engine.noStock") };
         const pos = this.positionOf(id);
         const qty = pos.shares;
-        if (qty < 1) return { ok: false, error: "팔 주식이 없습니다." };
+        if (qty < 1) return { ok: false, error: gameT("game")("engine.nothingToSell") };
 
         const price = stock.currentPrice;
         const gross = price * qty;

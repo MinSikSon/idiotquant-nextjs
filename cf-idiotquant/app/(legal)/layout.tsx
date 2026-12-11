@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
+    const t = useTranslations("legal.nav");
     const { data: session } = useSession();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
     return (
@@ -28,14 +30,14 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
                 {/* Footer nav */}
                 <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
-                    {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">데이터 출처</Link>}
-                    <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">이용약관</Link>
+                    {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("dataSources")}</Link>}
+                    <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>
                     <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">개인정보 처리방침</Link>
+                    <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("privacy")}</Link>
                     <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">환불정책</Link>
+                    <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("refund")}</Link>
                     <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/login" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">로그인으로</Link>
+                    <Link href="/login" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("login")}</Link>
                 </div>
             </div>
         </div>

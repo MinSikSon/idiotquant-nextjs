@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, memo } from "react";
+import { useTranslations } from "next-intl";
 import { Check, AlertCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,9 @@ const TONES: Record<ToastType, string> = {
   warning: "bg-amber-50/95 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300",
 };
 
-export const ToastNotification = memo(({ toast, onRemove }: { toast: ToastItem; onRemove: (id: string) => void }) => (
+export const ToastNotification = memo(({ toast, onRemove }: { toast: ToastItem; onRemove: (id: string) => void }) => {
+  const t = useTranslations("common");
+  return (
   // 바깥 상자가 수명을 쥔다 — 안쪽의 들어오는 연출이 끝나는 신호와 이름으로 가른다.
   <div
     className="expire"
@@ -74,14 +77,15 @@ export const ToastNotification = memo(({ toast, onRemove }: { toast: ToastItem; 
       <span className="text-xs font-bold flex-1 leading-snug">{toast.message}</span>
       <button
         onClick={() => onRemove(toast.id)}
-        aria-label="알림 닫기"
+        aria-label={t("closeNotice")}
         className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors shrink-0"
       >
         <X size={11} />
       </button>
     </div>
   </div>
-));
+  );
+});
 ToastNotification.displayName = "ToastNotification";
 
 export function ToastContainer({ toasts, onRemove }: { toasts: ToastItem[]; onRemove: (id: string) => void }) {

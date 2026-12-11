@@ -1,6 +1,10 @@
 import { publicPageMetadata } from '@/lib/seo';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata = publicPageMetadata('/etfs', '공개 가상 ETF 피드', '종목을 골라 가상 ETF를 만들고, 다른 사람들이 공개한 가상 ETF와 고른 이유를 둘러보세요.');
+export async function generateMetadata() {
+  const t = await getTranslations('community.meta');
+  return publicPageMetadata('/etfs', t('title'), t('description'));
+}
 
 export default function EtfsLayout({ children }: { children: React.ReactNode }) {
   return children;

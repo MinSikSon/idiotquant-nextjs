@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "next-auth";
+import { useTranslations } from "next-intl";
 import { useAppDispatch } from "@/lib/hooks";
 import { reqGetCapitalToken } from "@/lib/features/algorithmTrade/algorithmTradeSlice";
 import { reqGetKakaoMemberList } from "@/lib/features/kakao/kakaoSlice";
@@ -56,6 +57,7 @@ export function useBalanceCapitalResults(
   notify: (type: "success" | "error", message: string) => void,
   markUpdated: () => void,
 ) {
+  const t = useTranslations("balance");
   const token = tokenStates.join("|");
   const tokenFulfilled = tokenStates.includes("fulfilled");
   const groupState = group?.state;
@@ -70,11 +72,11 @@ export function useBalanceCapitalResults(
     const tokenUpdated = last?.token !== token && tokenFulfilled;
     const groupUpdated = last?.group !== groupState && groupState === "fulfilled";
     if (tokenUpdated || groupUpdated) reload();
-    if (tokenUpdated) notify("success", "토큰 잔액이 업데이트되었습니다.");
+    if (tokenUpdated) notify("success", t("tokenUpdated"));
     if (last?.group !== groupState && groupState === "rejected") {
-      notify("error", groupError || "종목 작업에 실패했습니다.");
+      notify("error", groupError || t("groupActionFailed"));
     }
-  }, [balanceState, groupError, groupState, markUpdated, notify, reload, token, tokenFulfilled]);
+  }, [balanceState, groupError, groupState, markUpdated, notify, reload, t, token, tokenFulfilled]);
   useClientQuery(handleResults);
 }
 
