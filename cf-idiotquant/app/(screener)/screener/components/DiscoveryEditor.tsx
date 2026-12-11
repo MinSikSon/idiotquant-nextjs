@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback } from 'react';
-import { Check } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
@@ -9,10 +9,15 @@ import { BUILD_POINTS } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_PRESETS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe, type DiscoveryStrategy,
 } from '../discovery';
 import { InvestmentBuild } from './InvestmentBuild';
 import styles from './build.module.css';
+
+const STRATEGY_ICONS = {
+    ncav: 'N', low_pbr: 'P/B', low_per: 'P/E', magic_formula: 'ROE', graham_number: 'G',
+    quality_value: 'Q', near_ncav: '≈', balanced_value: '±', s_rim: 'S',
+};
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -20,11 +25,14 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, guideRequest, points = BUILD_POINTS }: {
+const STRATEGY_TIP_ID = 'discovery-strategy-tip';
+
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCounts, onApply, guideRequest, points = BUILD_POINTS }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
+    marketCounts?: { label: string; count: number | null }[];
     onApply: () => void;
     guideRequest: number;
     points?: number;
@@ -49,28 +57,55 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
         const groups = DISCOVERY_TREES.filter(tree => purchasedPoints(build, floor, tree)).map(tree => words.tree(tree).label);
         return [strategy ? strategyText(strategy.id) : t('direct'), ...groups].join(' · ');
     };
-    const strategyCard = (id: DiscoveryRecipe['strategy'], name: string, formula: string, hint: string) => {
-        const next = switchStrategy(recipe, id);
-        const overBudget = discoveryPoints(next.build) > points;
-        return <button type="button" key={id ?? 'direct'} aria-pressed={recipe.strategy === id} title={hint}
-            ref={recipe.strategy === id ? revealStrategy : undefined} disabled={overBudget} onClick={() => onChange(next)}>
-            <span className={styles.strategyCheck} aria-hidden="true">{recipe.strategy === id && <Check size={14} strokeWidth={3} />}</span>
-            <strong>{name}</strong>
-            <span>{formula} · <b>{t('treePoints', { points: discoveryPoints(startingConditions(id)) })}</b></span>
-        </button>;
-    };
+    const strategies = [
+        { id: null, name: t('direct'), formula: t('directHint'), hint: null },
+        ...DISCOVERY_PRESETS.filter(preset => isDiscoveryStrategy(preset.id)).map(preset => ({
+            id: preset.id as DiscoveryStrategy, name: strategyText(preset.id),
+            formula: strategyText(preset.id, 'formula', preset.formula), hint: strategyText(preset.id, 'hint', preset.hint),
+        })),
+    ];
+    const chosen = strategies.find(item => item.id === recipe.strategy) ?? strategies[0];
+    const icon = (id: DiscoveryStrategy | null) =>
+        <span className={styles.strategyIcon} aria-hidden="true">{id ? STRATEGY_ICONS[id] : <Plus size={13} />}</span>;
+    const cost = (id: DiscoveryStrategy | null) => t('treePoints', { points: discoveryPoints(startingConditions(id)) });
+
+    // 전략을 누르면 고르면서 설명을 띄운다. 닫기·Esc·바깥을 누르면 닫는다.
+    const picker = useRef<HTMLFieldSetElement>(null);
+    const [tipOpen, setTipOpen] = useState(false);
+    useEffect(() => {
+        if (!tipOpen) return;
+        const closeOutside = (event: PointerEvent) => { if (!picker.current?.contains(event.target as Node)) setTipOpen(false); };
+        const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setTipOpen(false); };
+        document.addEventListener('pointerdown', closeOutside);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOutside);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [tipOpen]);
 
     // 메일 화면처럼 ‘1 기본 전략 → 2 투자 빌드’ 번호 단계로 나눈다.
     return <div className={styles.discoverySteps}>
-        <fieldset className={styles.strategyPicker}>
+        <fieldset ref={picker} className={styles.strategyPicker}>
             <legend className="sr-only">{t('strategy')}</legend>
             <p aria-hidden="true" className={styles.step}><i>1</i>{t('strategy')}<small>{t('strategyStepHint')}</small></p>
             <div className={styles.strategyCards}>
-                {strategyCard(null, t('direct'), t('directHint'), t('directHint'))}
-                {DISCOVERY_PRESETS.map(preset => isDiscoveryStrategy(preset.id) && strategyCard(
-                    preset.id, strategyText(preset.id), strategyText(preset.id, 'formula', preset.formula), strategyText(preset.id, 'hint', preset.hint),
-                ))}
+                {strategies.map(({ id, name }) => {
+                    const next = switchStrategy(recipe, id);
+                    return <button type="button" key={id ?? 'direct'} aria-pressed={recipe.strategy === id}
+                        aria-controls={tipOpen ? STRATEGY_TIP_ID : undefined}
+                        ref={recipe.strategy === id ? revealStrategy : undefined} disabled={discoveryPoints(next.build) > points}
+                        onClick={() => { onChange(next); setTipOpen(true); }}>
+                        {icon(id)}<strong>{name}</strong><small>{cost(id)}</small>
+                    </button>;
+                })}
             </div>
+            {tipOpen && <div id={STRATEGY_TIP_ID} role="region" aria-live="polite" aria-label={chosen.name} className={styles.strategyTip}>
+                <strong>{icon(chosen.id)}{chosen.name}<b>{cost(chosen.id)}</b></strong>
+                <p>{chosen.formula}</p>
+                {chosen.hint && <span>{chosen.hint}</span>}
+                <button type="button" aria-label={t('close')} onClick={() => setTipOpen(false)}><X size={16} aria-hidden="true" /></button>
+            </div>}
         </fieldset>
         <h2 className={styles.step}><i>2</i>{t('buildStep')}<small>{t('buildStepHint')}</small></h2>
         <InvestmentBuild
@@ -78,6 +113,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             countFor={build => countFor({ ...recipe, build })}
             onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
             onApply={onApply}
+            marketCounts={marketCounts}
             activation={{
                 isDisabled: id => recipe.disabled?.includes(id) ?? false,
                 toggle: id => onChange(toggleDiscoverySkill(recipe, id)),
