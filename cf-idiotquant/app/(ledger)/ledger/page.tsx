@@ -3,6 +3,7 @@
 import { SecondarySection } from "@/components/secondary-section";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, Pencil, Users, Link2, Check } from "lucide-react";
 
@@ -23,9 +24,11 @@ import {
     currentMonthKst,
 } from "@/lib/features/ledger/ledgerSlice";
 import {
-    categoriesOf, categoryLabel, catKey, KIND_ORDER, KIND_STYLE,
+    categoriesOf, catKey, KIND_ORDER, KIND_STYLE,
     type LedgerKind, type StoredCategory,
 } from "@/lib/features/ledger/categories";
+import type { Locale } from "@/i18n/locales";
+import { compactCell, localizedCategoryLabel, monthParams, weekdays, wonIn } from "./format";
 import { useEntryDrag } from "./useEntryDrag";
 import { BalancePanel } from "./BalancePanel";
 import AssetGoalPanel from "./AssetGoalPanel";
@@ -46,13 +49,6 @@ const CARD_CLS =
 const CHIP_CLS =
     "min-h-[40px] px-3.5 rounded-xl border text-[13px] font-bold transition-colors";
 
-/** 새 항목 입력칸의 예시 — 구분마다 떠올릴 것이 다르다. */
-const NEW_CAT_HINT: Record<LedgerKind, string> = {
-    income: "예: 부업",
-    expense: "예: 여행",
-    saving: "예: 청약",
-};
-
 /* ─── 날짜 유틸 — 사용자가 보는 달·오늘은 KST 기준이다 ─────────── */
 const todayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -68,33 +64,7 @@ function shiftMonth(month: string, delta: number) {
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-const WEEKDAY = ["일", "월", "화", "수", "목", "금", "토"];
-
-/** 'YYYY-MM-DD' → '25일 (화)'. 요일이 있어야 "주말에 얼마 썼나"가 눈에 들어온다. */
-function dayLabel(date: string) {
-    const [y, m, d] = date.split("-").map(Number);
-    return `${d}일 (${WEEKDAY[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
-}
-
-/** epoch 초 → '8월 20일'. 워커는 UTC 로 도니 보는 사람 기준으로 9시간 당겨 읽는다. */
-function stampKst(sec: number) {
-    const d = new Date((sec + 9 * 60 * 60) * 1000);
-    return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
-}
-
-const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ko-KR")}`;
-
-/** 달력 칸은 50px 남짓이라 원 단위가 들어가지 않는다. 만·천으로 접는다. */
-function compactWon(n: number) {
-    if (n >= 10000) {
-        const man = n / 10000;
-        // 100만이 넘어가면 소수점이 오히려 읽기를 방해한다
-        return `${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`;
-    }
-    if (n >= 1000) return `${Math.round(n / 1000)}천`;
-    return String(n);
-}
 
 /** 그 달의 달력 칸. 앞뒤 빈칸은 null — 일요일 시작. */
 function monthGrid(month: string): (string | null)[] {
@@ -118,6 +88,23 @@ const inviteUrl = (token: string) =>
     `${typeof window === "undefined" ? "" : window.location.origin}/ledger/join/${token}`;
 
 export default function LedgerPage() {
+    const t = useTranslations("ledger");
+    const locale = useLocale() as Locale;
+    const won = (n: number) => wonIn(n, locale);
+    const kindLabel = (kind: LedgerKind) => t(`kind.${kind}`);
+    const catLabel = (kind: LedgerKind, key: string) =>
+        localizedCategoryLabel(t as never, kind, key, customCategories);
+    /** 'YYYY-MM-DD' → '25일 (화)'. 요일이 있어야 "주말에 얼마 썼나"가 눈에 들어온다. */
+    const dayLabel = (date: string) => {
+        const [y, m, d] = date.split("-").map(Number);
+        return t("dayLabel", { day: d, weekday: weekdays(locale)[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] });
+    };
+    /** epoch 초 → '8월 20일'. 워커는 UTC 로 도니 보는 사람 기준으로 9시간 당겨 읽는다. */
+    const stampKst = (sec: number) => {
+        const d = new Date((sec + 9 * 60 * 60) * 1000);
+        return t("stampDate", { monthName: (t as never as (k: string) => string)(`monthName.${d.getUTCMonth() + 1}`), day: d.getUTCDate() });
+    };
+    const bold = (chunks: React.ReactNode) => <b className="text-neutral-700 dark:text-neutral-300">{chunks}</b>;
     const { data: session, status } = useSession();
     const dispatch = useAppDispatch();
 
@@ -239,12 +226,12 @@ export default function LedgerPage() {
         }
         return [...sums]
             .map(([key, sum]) => ({
-                label: categoryLabel(barKind, key, customCategories),
+                label: catLabel(barKind, key),
                 sum,
                 pct: Math.round((sum / total) * 100),
             }))
             .sort((a, b) => b.sum - a.sum);
-    }, [entries, barKind, totals]);
+    }, [entries, barKind, totals, customCategories, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
     /* 달력 한 칸에 얹을 그날 구분별 합. 그 달 내역이 이미 전부 있어 요청이 더 필요 없다. */
     const byDay = useMemo(() => {
@@ -283,7 +270,7 @@ export default function LedgerPage() {
         // 그리고 왜 돌아왔는지 말한다. 말없이 제자리로 가면 끌기가 고장 난 것처럼 보인다 —
         // 실제로는 워커가 거절했거나 아직 그 경로를 모르는 것이다.
         const reason = (result as unknown as { error?: { message?: string } }).error?.message;
-        setToast(`자리를 저장하지 못했습니다 — ${reason ?? "잠시 후 다시 시도해 주세요"}`);
+        setToast(t("reorderFailed", { reason: reason ?? t("retryLater") }));
     }
 
     const { dragId, dropTarget, rowProps, dayProps, consumeDragClick, bindDragSurface } =
@@ -319,7 +306,7 @@ export default function LedgerPage() {
             if (result.meta.requestStatus !== "fulfilled") return;
             // 내역은 이 항목의 id 를 가리키고 있어 목록·막대의 이름이 저절로 따라온다.
             closeCatForm();
-            setToast("이름을 바꿨습니다");
+            setToast(t("toast.renamed"));
             return;
         }
 
@@ -337,7 +324,7 @@ export default function LedgerPage() {
         // 고른 항목이 사라졌으면 첫 칸으로 되돌린다.
         if (fCategory === catKey(id)) setFCategory(categoriesOf(fKind, [])[0].key);
         closeCatForm();
-        setToast("항목을 지웠습니다 (기록은 그대로)");
+        setToast(t("toast.categoryDeleted"));
     }
 
     function openAdd(date?: string) {
@@ -414,7 +401,7 @@ export default function LedgerPage() {
         // "0" 은 입력값이 있는 상태라 저장 버튼이 열려 있다. 조용히 되돌아가면
         // 눌러도 아무 일이 없는 것처럼 보이므로 이유를 적어준다.
         if (!amount) {
-            setFormError("금액은 0보다 커야 합니다.");
+            setFormError(t("amountPositive"));
             return;
         }
         setFormError(null);
@@ -433,7 +420,7 @@ export default function LedgerPage() {
             const result = await dispatch(reqUpdateLedgerEntry({ id: editingId, entry: payload }));
             if (result.meta.requestStatus !== "fulfilled") return;
             closeSheet();
-            setToast("수정했습니다");
+            setToast(t("toast.edited"));
             if (entered !== month) dispatch(setLedgerMonth(entered));
             return;
         }
@@ -445,7 +432,7 @@ export default function LedgerPage() {
         setFAmount("");
         setFMemo("");
         setJustAddedId((result.payload as { data?: { id?: number } })?.data?.id ?? null);
-        setToast("저장했습니다");
+        setToast(t("toast.saved"));
         amountRef.current?.focus();
 
         if (entered !== month) dispatch(setLedgerMonth(entered));
@@ -456,7 +443,7 @@ export default function LedgerPage() {
         const result = await dispatch(reqDeleteLedgerEntry(editingId));
         if (result.meta.requestStatus !== "fulfilled") return;
         closeSheet();
-        setToast("삭제했습니다");
+        setToast(t("toast.deleted"));
     }
 
     // 미들웨어가 로그아웃 상태를 막아주지만, 보고 있는 사이 세션이 만료되면 여기로 떨어진다.
@@ -470,14 +457,14 @@ export default function LedgerPage() {
 
     const header = (
         <PageHeader
-            title={viewingShared ? `${activeLedger?.owner_name ?? "공유"}님의 가계부` : "가계부"}
+            title={viewingShared ? t("sharedTitle", { name: activeLedger?.owner_name ?? t("sharedFallback") }) : t("title")}
             mobileTitleInNavigation={!viewingShared}
             meta={
                 viewingShared
-                    ? <><span>함께 쓰는 가계부</span><span aria-hidden>·</span><span>기입·수정이 모두 반영됩니다</span></>
+                    ? <><span>{t("metaShared1")}</span><span aria-hidden>·</span><span>{t("metaShared2")}</span></>
                     : members.length > 0
-                        ? <><span>{members.length}명과 함께 쓰는 중</span><span aria-hidden>·</span><span>내 계정에 저장됩니다</span></>
-                        : <><span>로그인 사용자 전용</span><span aria-hidden>·</span><span>내 계정에만 저장됩니다</span></>
+                        ? <><span>{t("metaMembers", { count: members.length })}</span><span aria-hidden>·</span><span>{t("metaMembers2")}</span></>
+                        : <><span>{t("metaOwn1")}</span><span aria-hidden>·</span><span>{t("metaOwn2")}</span></>
             }
             containerClassName="service-container"
             actions={
@@ -487,7 +474,7 @@ export default function LedgerPage() {
                     className={PAGE_ACTION_CLS}
                 >
                     <Users size={14} />
-                    가계부 초대·관리
+                    {t("inviteManage")}
                 </button>
             }
         />
@@ -500,16 +487,16 @@ export default function LedgerPage() {
                 <div className="service-container py-6">
                     <div className={cn(CARD_CLS, "py-12 px-4 text-center")}>
                         <p className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                            가계부를 보려면 로그인하세요.
+                            {t("signInPrompt")}
                         </p>
                         <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
-                            다시 로그인하면 기존 기록을 볼 수 있습니다.
+                            {t("signInNote")}
                         </p>
                         <Link
                             href="/login?callbackUrl=/ledger"
                             className="inline-block service-button mt-4 px-5 py-2.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black"
                         >
-                            다시 로그인
+                            {t("signInAgain")}
                         </Link>
                     </div>
                 </div>
@@ -555,7 +542,7 @@ export default function LedgerPage() {
                                             : "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover"
                                     )}
                                 >
-                                    {l.is_mine ? "내 가계부" : `${l.owner_name ?? "공유"}님`}
+                                    {l.is_mine ? t("myLedger") : t("ownerTab", { name: l.owner_name ?? t("sharedFallback") })}
                                 </button>
                             );
                         })}
@@ -568,7 +555,7 @@ export default function LedgerPage() {
                             type="button"
                             onClick={() => dispatch(setLedgerMonth(shiftMonth(month, -1)))}
                             className="w-11 h-11 rounded-xl flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover transition-colors"
-                            aria-label="이전 달"
+                            aria-label={t("prevMonth")}
                         >
                             <ChevronLeft size={18} strokeWidth={2.4} />
                         </button>
@@ -579,7 +566,7 @@ export default function LedgerPage() {
                             aria-expanded={calendarOpen}
                             className="flex-1 sm:flex-none sm:min-w-[150px] h-11 flex items-center justify-center gap-1.5 rounded-xl text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover transition-colors"
                         >
-                            {Number(month.slice(0, 4))}년 {Number(month.slice(5, 7))}월
+                            {t("yearMonth", monthParams(t as never, month))}
                             <ChevronDown
                                 size={13} strokeWidth={2.6}
                                 className={cn("text-neutral-400 transition-transform", calendarOpen && "rotate-180")}
@@ -591,7 +578,7 @@ export default function LedgerPage() {
                             onClick={() => dispatch(setLedgerMonth(shiftMonth(month, 1)))}
                             disabled={month >= thisMonth}
                             className="w-11 h-11 rounded-xl flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
-                            aria-label="다음 달"
+                            aria-label={t("nextMonth")}
                         >
                             <ChevronRight size={18} strokeWidth={2.4} />
                         </button>
@@ -600,7 +587,7 @@ export default function LedgerPage() {
                     {calendarOpen && (
                         <div className="max-h-[calc(100dvh-184px)] overflow-y-auto overscroll-contain md:max-h-none md:overflow-visible px-2 pb-2.5 border-t border-neutral-100 dark:border-border-subtle-dark">
                             <div className="grid grid-cols-7 pt-2 pb-1">
-                                {WEEKDAY.map((w, i) => (
+                                {weekdays(locale).map((w, i) => (
                                     <div key={w} className={cn(
                                         "text-center text-[10px] font-black",
                                         i === 0 ? "text-red-400" : i === 6 ? "text-sky-400" : "text-neutral-400"
@@ -631,7 +618,7 @@ export default function LedgerPage() {
                                                 "hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover",
                                                 future && "opacity-40"
                                             )}
-                                            aria-label={`${Number(date.slice(8))}일${day && shown ? ` ${KIND_STYLE[shown].label} ${won(day[shown])}` : " 기록 없음"}`}
+                                            aria-label={day && shown ? t("calDayAria", { day: Number(date.slice(8)), kind: kindLabel(shown), amount: won(day[shown]) }) : t("calDayEmpty", { day: Number(date.slice(8)) })}
                                         >
                                             <span className={cn(
                                                 "w-6 h-[18px] flex items-center justify-center rounded-full text-[11px] font-black tabular-nums",
@@ -649,7 +636,7 @@ export default function LedgerPage() {
                                                     "text-[9px] font-black tabular-nums leading-none",
                                                     shown === "expense" ? "text-red-500 dark:text-red-400" : KIND_STYLE[shown].amount
                                                 )}>
-                                                    {compactWon(day[shown])}
+                                                    {compactCell(day[shown], locale)}
                                                 </span>
                                             ) : (
                                                 <span className="h-[9px]" />
@@ -667,18 +654,18 @@ export default function LedgerPage() {
 
                             <div className="flex items-center justify-between gap-2 mt-1.5 pt-2 border-t border-neutral-100 dark:border-border-subtle-dark">
                                 <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                                    날짜를 누르면 그 날로 이동합니다
+                                    {t("calendarHint")}
                                 </span>
                                 {/* 몇 해 전으로 가려고 ◀ 를 스무 번 누르게 두지 않는다 */}
                                 <label className="relative shrink-0 px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-surface-dark-border text-[11px] font-bold text-neutral-500 dark:text-neutral-400 cursor-pointer hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover transition-colors">
-                                    다른 달
+                                    {t("otherMonth")}
                                     <input
                                         type="month"
                                         value={month}
                                         max={thisMonth}
                                         onChange={e => { if (e.target.value) dispatch(setLedgerMonth(e.target.value)); }}
                                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                        aria-label="다른 달 선택"
+                                        aria-label={t("otherMonthPick")}
                                     />
                                 </label>
                             </div>
@@ -692,7 +679,7 @@ export default function LedgerPage() {
                     달마다 가장 먼저 챙기는 칸이라 달 고르개 바로 밑에 펼쳐 둔다.
                     데스크톱 두 열에서는 달 고르개와 함께 두 열에 걸친다 — 한 열에만 두면
                     펼친 이 칸의 높이만큼 옆 열이 비어 요약이 첫 화면 밖으로 밀린다. */}
-                <SecondarySection title="자산·부채 관리" defaultOpen className="lg:col-span-2">
+                <SecondarySection title={t("balanceSection")} defaultOpen className="lg:col-span-2">
                 <BalancePanel
                     month={month}
                     thisMonthKst={thisMonth}
@@ -706,7 +693,7 @@ export default function LedgerPage() {
                         // 폼이 닫히고 값은 그대로였다 — 「저장했는데 반영이 안 된다」의 정체다.
                         const r = await dispatch(reqPutLedgerBalance({ month, assets, liabilities, items }));
                         const failed = (r as unknown as { error?: { message?: string } }).error;
-                        return failed ? (failed.message ?? "알 수 없는 오류") : null;
+                        return failed ? (failed.message ?? t("unknownError")) : null;
                     }}
                     onClear={() => dispatch(reqDeleteLedgerBalance(month))}
                 />
@@ -717,7 +704,7 @@ export default function LedgerPage() {
                     소비와 저축을 한 칸에 묶으면 "이번 달 얼마 썼나"를 다시 셈해야 한다. */}
                 <div className={CARD_CLS}>
                     <div className="px-4 pt-3.5 pb-3 text-center border-b border-neutral-100 dark:border-border-subtle-dark">
-                        <div className={FIELD_LABEL_CLS}>남은 돈</div>
+                        <div className={FIELD_LABEL_CLS}>{t("leftover")}</div>
                         <div className={cn(
                             "mt-0.5 text-[27px] font-black tracking-[-0.03em] tabular-nums",
                             net < 0 ? "text-red-600 dark:text-red-400" : "text-brand-ink"
@@ -726,7 +713,7 @@ export default function LedgerPage() {
                         </div>
                         {!loading && savingRate !== null && (
                             <div className="mt-1 text-[11px] font-bold text-neutral-400 dark:text-neutral-500 tabular-nums">
-                                저축률 {savingRate}%
+                                {t("savingRate", { rate: savingRate })}
                             </div>
                         )}
                     </div>
@@ -734,7 +721,7 @@ export default function LedgerPage() {
                         {(["income", "expense", "saving"] as LedgerKind[]).map(k => (
                             <div key={k} className="py-3 px-2 text-center">
                                 <div className={FIELD_LABEL_CLS}>
-                                    {k === "expense" ? "소비" : KIND_STYLE[k].label}
+                                    {k === "expense" ? t("kind.spending") : kindLabel(k)}
                                 </div>
                                 <div className={cn(
                                     "mt-1 text-[15px] sm:text-[17px] font-black tracking-[-0.02em] tabular-nums",
@@ -754,23 +741,23 @@ export default function LedgerPage() {
                     className={cn(PAGE_PRIMARY_ACTION_CLS, "hidden w-full py-3.5 sm:flex")}
                 >
                     <Plus size={15} strokeWidth={2.6} />
-                    기입하기
+                    {t("addEntry")}
                 </button>
 
                 {/* ⑥ 내역 */}
                 <section className={cn(CARD_CLS, "overflow-hidden")}>
                     <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark">
-                        <h2 className={FIELD_LABEL_CLS}>내역</h2>
+                        <h2 className={FIELD_LABEL_CLS}>{t("entries")}</h2>
                         <div className="flex items-baseline gap-2">
                             {/* 손잡이를 줄마다 붙이면 목록이 시끄러워진다 — 한 줄로 알린다 */}
                             {entries.length > 1 && (
                                 <span className="text-[11px] font-bold text-neutral-300 dark:text-neutral-600">
-                                    <span className="sm:hidden">꾹 눌러 끌기</span>
-                                    <span className="hidden sm:inline">꾹 눌러 끌면 순서·날짜가 바뀝니다</span>
+                                    <span className="sm:hidden">{t("dragHintShort")}</span>
+                                    <span className="hidden sm:inline">{t("dragHintLong")}</span>
                                 </span>
                             )}
                             {entries.length > 0 && (
-                                <span className="text-[11px] font-bold text-neutral-400">{entries.length}건</span>
+                                <span className="text-[11px] font-bold text-neutral-400">{t("entryCount", { count: entries.length })}</span>
                             )}
                         </div>
                     </div>
@@ -784,8 +771,8 @@ export default function LedgerPage() {
                     ) : entries.length === 0 ? (
                         <div className="py-10 px-4 text-center text-[13px] text-neutral-400 dark:text-neutral-500">
                             <span className="block text-2xl mb-2 opacity-60" aria-hidden>📭</span>
-                            이 달에는 아직 기록이 없습니다.
-                            <br />“기입하기”로 첫 줄을 남겨보세요.
+                            {t("emptyMonth1")}
+                            <br />{t("emptyMonth2")}
                         </div>
                     ) : (
                         <div>
@@ -840,19 +827,19 @@ export default function LedgerPage() {
                                                                 ? "expire [--expire-ms:1600ms] bg-brand-light/70 dark:bg-brand-muted/40"
                                                                 : "hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover"
                                                     )}
-                                                    aria-label={`${e.entry_date} ${categoryLabel(e.kind, e.category, customCategories)} ${e.amount.toLocaleString("ko-KR")}원 수정`}
+                                                    aria-label={t("entryAria", { date: e.entry_date, category: catLabel(e.kind, e.category), amount: won(e.amount) })}
                                                 >
                                                     <span className={cn(
                                                         "text-[11px] font-black px-2 py-0.5 rounded-md whitespace-nowrap",
                                                         style.badge
                                                     )}>
-                                                        {categoryLabel(e.kind, e.category, customCategories)}
+                                                        {catLabel(e.kind, e.category)}
                                                     </span>
                                                     <span className={cn(
                                                         "text-xs truncate",
                                                         e.memo ? "text-neutral-500 dark:text-neutral-400" : "text-neutral-300 dark:text-neutral-600 italic"
                                                     )}>
-                                                        {e.memo || "메모 없음"}
+                                                        {e.memo || t("noMemo")}
                                                     </span>
                                                     <span className={cn(
                                                         "text-[13px] font-black tabular-nums whitespace-nowrap",
@@ -872,10 +859,10 @@ export default function LedgerPage() {
                 </section>
 
                 {/* ③ 항목별 막대 */}
-                <SecondarySection title="항목별 수입·소비·저축">
+                <SecondarySection title={t("byCategorySection")}>
                 <section className={CARD_CLS}>
                     <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark">
-                        <h2 className={FIELD_LABEL_CLS}>항목별</h2>
+                        <h2 className={FIELD_LABEL_CLS}>{t("byCategory")}</h2>
                         <div className="flex rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                             {KIND_ORDER.map(k => (
                                 <button
@@ -890,7 +877,7 @@ export default function LedgerPage() {
                                             : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
                                     )}
                                 >
-                                    {KIND_STYLE[k].label}
+                                    {kindLabel(k)}
                                 </button>
                             ))}
                         </div>
@@ -899,7 +886,7 @@ export default function LedgerPage() {
                     <div className="px-4 py-3.5 flex flex-col gap-3">
                         {buckets.length === 0 ? (
                             <div className="py-3 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                                이 달에 기록된 {KIND_STYLE[barKind].label}이 없습니다.
+                                {t("noneInKind", { kind: kindLabel(barKind) })}
                             </div>
                         ) : buckets.map(b => (
                             /* 이름과 막대를 위아래로 — "주식 배당" 같은 긴 이름이 잘리지 않는다 */
@@ -922,7 +909,7 @@ export default function LedgerPage() {
                 </SecondarySection>
 
                 {goalStorageKey && (
-                    <SecondarySection title="자산 목표">
+                    <SecondarySection title={t("goalSection")}>
                     <AssetGoalPanel key={goalStorageKey} storageKey={goalStorageKey} month={month}
                         current={goalBalance ? netWorth(goalBalance) : null} />
                     </SecondarySection>
@@ -930,7 +917,7 @@ export default function LedgerPage() {
 
                 {loadState === "rejected" && !sheetOpen && (
                     <p className="text-center text-xs font-bold text-red-600 dark:text-red-400">
-                        내역을 불러오지 못했습니다. {error}
+                        {t("loadFailed", { error: error ?? "" })}
                     </p>
                 )}
             </div>
@@ -943,7 +930,7 @@ export default function LedgerPage() {
                     className={cn(PAGE_PRIMARY_ACTION_CLS, "fixed right-4 bottom-[76px] z-40 min-h-[52px] rounded-full px-5 text-sm sm:hidden")}
                 >
                     <Plus size={18} strokeWidth={2.8} />
-                    기입
+                    {t("fabAdd")}
                 </button>
             )}
 
@@ -954,17 +941,17 @@ export default function LedgerPage() {
                     <div className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface-card dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl">
                         <div className="sm:hidden w-9 h-1 rounded-full bg-neutral-200 dark:bg-surface-dark-muted mx-auto mt-1 mb-3" aria-hidden />
                         <h2 className="text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white mb-1">
-                            함께 쓰기
+                            {t("shareTitle")}
                         </h2>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">
-                            초대한 사람은 <b className="text-neutral-700 dark:text-neutral-300">가계부의 모든 내역을 보고, 추가하고, 수정</b>할 수 있습니다.
+                            {t.rich("shareIntro", { b: bold })}
                         </p>
 
                         {/* 지금 들어와 있는 사람 */}
                         <div className="flex flex-col gap-1.5 mb-4">
-                            <span className={FIELD_LABEL_CLS}>함께 쓰는 사람</span>
+                            <span className={FIELD_LABEL_CLS}>{t("members")}</span>
                             {members.length === 0 ? (
-                                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-1">공유 중인 사람이 없습니다.</p>
+                                <p className="text-xs text-neutral-400 dark:text-neutral-500 py-1">{t("noMembers")}</p>
                             ) : (
                                 <div className="flex flex-col gap-1">
                                     {members.map(m => (
@@ -973,7 +960,7 @@ export default function LedgerPage() {
                                                 {m.name?.[0] ?? "?"}
                                             </span>
                                             <span className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                                                {m.name ?? "이름 없음"}
+                                                {m.name ?? t("noName")}
                                             </span>
                                         </div>
                                     ))}
@@ -983,7 +970,7 @@ export default function LedgerPage() {
 
                         {/* 초대 링크 */}
                         <div className="flex flex-col gap-1.5">
-                            <span className={FIELD_LABEL_CLS}>초대 링크</span>
+                            <span className={FIELD_LABEL_CLS}>{t("inviteLink")}</span>
                             {inviteToken ? (
                                 <>
                                     <div className="px-3 py-2.5 rounded-xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark text-[11px] font-mono break-all text-neutral-600 dark:text-neutral-400">
@@ -994,15 +981,15 @@ export default function LedgerPage() {
                                         onClick={async () => {
                                             await navigator.clipboard?.writeText(inviteUrl(inviteToken));
                                             setCopied(true);
-                                            setToast("링크를 복사했습니다");
+                                            setToast(t("toast.linkCopied"));
                                         }}
                                         className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-brand-on text-sm font-black flex items-center justify-center gap-1.5"
                                     >
                                         {copied ? <Check size={16} strokeWidth={2.6} /> : <Link2 size={16} strokeWidth={2.4} />}
-                                        {copied ? "복사했습니다" : "링크 복사"}
+                                        {copied ? t("copied") : t("copyLink")}
                                     </button>
                                     <p className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                                        한 사람만 쓸 수 있고 7일 뒤 만료됩니다. 받는 분이 회원이 아니어도 링크를 열면 가입 후 바로 들어옵니다.
+                                        {t("inviteNote")}
                                     </p>
                                 </>
                             ) : (
@@ -1013,7 +1000,7 @@ export default function LedgerPage() {
                                     className="service-button min-h-[48px] bg-brand hover:bg-brand-hover text-brand-on text-sm font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
                                 >
                                     <Link2 size={16} strokeWidth={2.4} />
-                                    {mutating ? "만드는 중…" : "초대 링크 만들기"}
+                                    {mutating ? t("creating") : t("createInvite")}
                                 </button>
                             )}
                         </div>
@@ -1027,7 +1014,7 @@ export default function LedgerPage() {
                             onClick={() => setShareOpen(false)}
                             className="w-full min-h-[48px] mt-3 rounded-xl border border-neutral-200 dark:border-surface-dark-border bg-surface-canvas dark:bg-surface-dark-canvas text-sm font-black text-neutral-600 dark:text-neutral-400"
                         >
-                            닫기
+                            {t("close")}
                         </button>
                     </div>
                 </div>
@@ -1060,11 +1047,11 @@ export default function LedgerPage() {
 
                             <div className="flex items-baseline justify-between gap-3 mb-3">
                                 <h2 className="text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white">
-                                    {editing ? "수정하기" : "기입하기"}
+                                    {editing ? t("editHeading") : t("addEntry")}
                                 </h2>
                                 {editing && (
                                     <span className="text-[11px] text-neutral-400 tabular-nums">
-                                        {fDate.replace(/-/g, ".")} 기록
+                                        {t("recordOn", { date: fDate.replace(/-/g, ".") })}
                                     </span>
                                 )}
                             </div>
@@ -1072,7 +1059,7 @@ export default function LedgerPage() {
 
                         {/* 구분 */}
                         <div className="flex flex-col gap-1.5 mb-3">
-                            <span className={FIELD_LABEL_CLS}>구분</span>
+                            <span className={FIELD_LABEL_CLS}>{t("kindField")}</span>
                             <div className="flex rounded-xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                                 {KIND_ORDER.map(k => (
                                     <button
@@ -1087,7 +1074,7 @@ export default function LedgerPage() {
                                                 : "bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-500"
                                         )}
                                     >
-                                        {KIND_STYLE[k].label}
+                                        {kindLabel(k)}
                                     </button>
                                 ))}
                             </div>
@@ -1095,7 +1082,7 @@ export default function LedgerPage() {
 
                         {/* 금액 — 이 화면에서 가장 자주 치는 값이라 가장 크게 */}
                         <div className="flex flex-col gap-1.5 mb-3">
-                            <label htmlFor="f-amt" className={FIELD_LABEL_CLS}>금액</label>
+                            <label htmlFor="f-amt" className={FIELD_LABEL_CLS}>{t("amountField")}</label>
                             <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand-ink focus-within:ring-1 focus-within:ring-brand-ink">
                                 <input
                                     ref={amountRef}
@@ -1111,7 +1098,7 @@ export default function LedgerPage() {
                                     }}
                                     className="flex-1 min-w-0 bg-transparent border-none outline-none text-right text-2xl font-black tabular-nums text-neutral-900 dark:text-white placeholder:text-neutral-300 dark:placeholder:text-neutral-600"
                                 />
-                                <span className="text-sm font-black text-neutral-400">원</span>
+                                <span className="text-sm font-black text-neutral-400">{t("currencyUnit")}</span>
                             </div>
                             <div className="flex gap-1.5">
                                 {QUICK_ADD.map(v => (
@@ -1121,14 +1108,14 @@ export default function LedgerPage() {
                                         onClick={() => { setAmountNumber(amountValue() + v); setFormError(null); }}
                                         className={cn(CHIP_CLS, "flex-1 border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
                                     >
-                                        +{(v / 10000).toLocaleString("ko-KR")}만
+                                        +{compactCell(v, locale)}
                                     </button>
                                 ))}
                                 <button
                                     type="button"
                                     onClick={() => { setFAmount(""); amountRef.current?.focus(); }}
                                     className={cn(CHIP_CLS, "w-11 px-0 border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}
-                                    aria-label="금액 지우기"
+                                    aria-label={t("clearAmount")}
                                 >
                                     ←
                                 </button>
@@ -1137,7 +1124,7 @@ export default function LedgerPage() {
 
                         {/* 항목 — 셀렉트 대신 칩. 한 번 탭으로 고른다 */}
                         <div className="flex flex-col gap-1.5 mb-3">
-                            <span className={FIELD_LABEL_CLS}>항목</span>
+                            <span className={FIELD_LABEL_CLS}>{t("categoryField")}</span>
                             <div className="flex flex-wrap gap-1.5">
                                 {categoriesOf(fKind, customCategories).map(c => {
                                     const on = c.key === fCategory;
@@ -1157,7 +1144,7 @@ export default function LedgerPage() {
                                                         : "bg-surface-canvas dark:bg-surface-dark-canvas border-neutral-200 dark:border-border-subtle-dark text-neutral-600 dark:text-neutral-400"
                                                 )}
                                             >
-                                                {c.label}
+                                                {c.id === undefined ? catLabel(fKind, c.key) : c.label}
                                             </button>
                                             {/* 이름 고치기·지우기는 고른 항목에만 — 칩마다 붙으면 고르다가 누른다.
                                                 이름을 바꿔도 그 항목으로 적어둔 기록은 새 이름으로 함께 따라오고,
@@ -1172,7 +1159,7 @@ export default function LedgerPage() {
                                                             CHIP_CLS, "w-9 px-0 rounded-none border-l-0 border-r-0 flex items-center justify-center",
                                                             KIND_STYLE[fKind].solid, "text-white/80 hover:text-white"
                                                         )}
-                                                        aria-label={`${c.label} 항목 이름 바꾸기`}
+                                                        aria-label={t("renameCategoryAria", { label: c.label })}
                                                     >
                                                         <Pencil size={13} strokeWidth={2.6} />
                                                     </button>
@@ -1184,7 +1171,7 @@ export default function LedgerPage() {
                                                             CHIP_CLS, "w-9 px-0 rounded-l-none border-l-0 flex items-center justify-center",
                                                             KIND_STYLE[fKind].solid, "text-white/80 hover:text-white"
                                                         )}
-                                                        aria-label={`${c.label} 항목 지우기`}
+                                                        aria-label={t("deleteCategoryAria", { label: c.label })}
                                                     >
                                                         <X size={14} strokeWidth={2.6} />
                                                     </button>
@@ -1201,7 +1188,7 @@ export default function LedgerPage() {
                                         className={cn(CHIP_CLS, "flex items-center gap-1 border-dashed border-neutral-300 dark:border-surface-dark-elevated bg-transparent text-neutral-500 dark:text-neutral-400")}
                                     >
                                         <Plus size={13} strokeWidth={2.8} />
-                                        항목
+                                        {t("categoryField")}
                                     </button>
                                 )}
                             </div>
@@ -1214,7 +1201,7 @@ export default function LedgerPage() {
                                         ref={selectNewCat}
                                         type="text"
                                         maxLength={12}
-                                        placeholder={NEW_CAT_HINT[fKind]}
+                                        placeholder={t(`catHint.${fKind}`)}
                                         value={newCatLabel}
                                         onChange={e => setNewCatLabel(e.target.value)}
                                         onKeyDown={e => {
@@ -1222,37 +1209,37 @@ export default function LedgerPage() {
                                             if (e.key === "Enter") { e.preventDefault(); handleSaveCategory(); }
                                         }}
                                         className={cn(CTL_CLS, "flex-1")}
-                                        aria-label={catEditId !== null ? "항목 새 이름" : "새 항목 이름"}
+                                        aria-label={catEditId !== null ? t("categoryNewName") : t("newCategoryName")}
                                     />
                                     <button type="button" onClick={handleSaveCategory}
                                         disabled={mutating || !newCatLabel.trim()}
                                         className="service-button min-h-[44px] px-4 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black disabled:opacity-50">
-                                        {catEditId !== null ? "저장" : "추가"}
+                                        {catEditId !== null ? t("save") : t("add")}
                                     </button>
                                     <button type="button" onClick={closeCatForm}
                                         className="min-h-[44px] px-3 rounded-xl border border-neutral-200 dark:border-surface-dark-border bg-surface-canvas dark:bg-surface-dark-canvas text-xs font-black text-neutral-500">
-                                        취소
+                                        {t("cancel")}
                                     </button>
                                 </div>
                             )}
                             {catEditId !== null && (
                                 <p className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500">
-                                    이름만 바뀝니다 — 이 항목으로 적어둔 기록은 그대로 따라옵니다.
+                                    {t("renameNote")}
                                 </p>
                             )}
                         </div>
 
                         {/* 날짜 — 대부분 오늘이라 빠른 선택을 앞에 둔다 */}
                         <div className="flex flex-col gap-1.5 mb-3">
-                            <label htmlFor="f-date" className={FIELD_LABEL_CLS}>날짜</label>
+                            <label htmlFor="f-date" className={FIELD_LABEL_CLS}>{t("dateField")}</label>
                             <div className="flex gap-1.5 items-center">
                                 <button type="button" onClick={() => setFDate(todayKst())}
                                     className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
-                                    오늘
+                                    {t("today")}
                                 </button>
                                 <button type="button" onClick={() => setFDate(shiftDay(todayKst(), -1))}
                                     className={cn(CHIP_CLS, "border-neutral-200 dark:border-surface-dark-border bg-surface-card dark:bg-surface-dark-card text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover")}>
-                                    어제
+                                    {t("yesterday")}
                                 </button>
                                 <input id="f-date" type="date" required value={fDate}
                                     onChange={e => setFDate(e.target.value)}
@@ -1262,8 +1249,8 @@ export default function LedgerPage() {
 
                         {/* 메모 */}
                         <div className="flex flex-col gap-1.5 mb-3">
-                            <label htmlFor="f-memo" className={FIELD_LABEL_CLS}>메모 (선택)</label>
-                            <input id="f-memo" type="text" maxLength={40} placeholder="예: 삼성전자 반기 배당"
+                            <label htmlFor="f-memo" className={FIELD_LABEL_CLS}>{t("memoOptional")}</label>
+                            <input id="f-memo" type="text" maxLength={40} placeholder={t("memoPlaceholder")}
                                 value={fMemo} onChange={e => setFMemo(e.target.value)} className={CTL_CLS} />
                         </div>
 
@@ -1272,12 +1259,12 @@ export default function LedgerPage() {
                         {shared && editingEntry?.created_by && (
                             <div className="mb-3 pt-3 border-t border-neutral-100 dark:border-surface-dark-hover flex flex-col gap-0.5">
                                 <p className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500">
-                                    기록 {editingEntry.created_by_name ?? "알 수 없음"} · {stampKst(editingEntry.created_at)}
+                                    {t("createdBy", { name: editingEntry.created_by_name ?? t("unknownPerson"), when: stampKst(editingEntry.created_at) })}
                                 </p>
                                 {/* 고친 적이 없으면 기록 줄과 같은 말이 된다 — 달라졌을 때만 보탠다. */}
                                 {editingEntry.updated_at != null && editingEntry.updated_at !== editingEntry.created_at && (
                                     <p className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500">
-                                        수정 {editingEntry.updated_by_name ?? "알 수 없음"} · {stampKst(editingEntry.updated_at)}
+                                        {t("updatedBy", { name: editingEntry.updated_by_name ?? t("unknownPerson"), when: stampKst(editingEntry.updated_at) })}
                                     </p>
                                 )}
                             </div>
@@ -1293,15 +1280,15 @@ export default function LedgerPage() {
                         {editing && askDelete ? (
                             <div className="flex items-center gap-2">
                                 <span className="flex-1 text-xs font-bold text-red-600 dark:text-red-400">
-                                    삭제할까요? 되돌릴 수 없습니다.
+                                    {t("confirmDelete")}
                                 </span>
                                 <button type="button" onClick={() => setAskDelete(false)}
                                     className="min-h-[50px] px-4 rounded-xl border border-neutral-200 dark:border-surface-dark-border bg-surface-canvas dark:bg-surface-dark-canvas text-sm font-black text-neutral-600 dark:text-neutral-400">
-                                    취소
+                                    {t("cancel")}
                                 </button>
                                 <button type="button" onClick={handleDelete} disabled={mutating}
                                     className="min-h-[50px] px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-black disabled:opacity-50 transition-colors">
-                                    {mutating ? "삭제 중…" : "삭제"}
+                                    {mutating ? t("deleting") : t("delete")}
                                 </button>
                             </div>
                         ) : (
@@ -1309,23 +1296,23 @@ export default function LedgerPage() {
                                 {editing && (
                                     <button type="button" onClick={() => setAskDelete(true)}
                                         className="min-h-[50px] px-4 rounded-xl border border-red-600/60 text-red-600 dark:text-red-400 text-sm font-black hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
-                                        삭제
+                                        {t("delete")}
                                     </button>
                                 )}
                                 <button type="button" onClick={closeSheet}
                                     className="min-h-[50px] px-4 rounded-xl border border-neutral-200 dark:border-surface-dark-border bg-surface-canvas dark:bg-surface-dark-canvas text-sm font-black text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-surface-dark-hover transition-colors">
-                                    {editing ? "취소" : "닫기"}
+                                    {editing ? t("cancel") : t("close")}
                                 </button>
                                 <button type="submit" disabled={mutating || !fAmount}
                                     className={cn(PAGE_PRIMARY_ACTION_CLS, "min-h-[50px] flex-1 text-[15px]")}>
-                                    {mutating ? "저장 중…" : editing ? "수정" : "저장"}
+                                    {mutating ? t("saving") : editing ? t("submitEdit") : t("save")}
                                 </button>
                             </div>
                         )}
 
                         {!editing && (
                             <p className="mt-2.5 text-[11px] text-neutral-400 dark:text-neutral-500 text-center">
-                                저장 후 이 창에서 다음 내역을 입력할 수 있습니다.
+                                {t("afterSave")}
                             </p>
                         )}
                     </form>
