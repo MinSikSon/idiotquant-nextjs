@@ -7078,5 +7078,59 @@
     "colTimeKst": "Time (KST)",
     "tableReceipts": "Order submission table",
     "tableTargets": "Trading targets table"
+  },
+  "gameUi": {
+    "dir": {
+      "upLeft": "Up-left",
+      "up": "Up",
+      "upRight": "Up-right",
+      "left": "Left",
+      "rest": "Rest in place",
+      "right": "Right",
+      "downLeft": "Down-left",
+      "down": "Down",
+      "downRight": "Down-right"
+    },
+    "autoPickup": "Auto-pickup {state}",
+    "on": "on",
+    "off": "off",
+    "autoPickupShort": "Auto-pick",
+    "options": "Options",
+    "map": {
+      "label": "Map of dungeon level {depth}",
+      "offscreen": "{tag} is {dist} tiles off-screen{down}{hunger}",
+      "downSuffix": ", down",
+      "down": "down",
+      "hungerTitle": "Hunger: {label}"
+    },
+    "hunger": {
+      "hungry": "Hungry",
+      "weak": "Weak",
+      "faint": "Faint"
+    },
+    "close": "Close",
+    "closeKey": "Close ({key})",
+    "aimFooter": "You can also aim with the arrow keys, hjkl, or yubn.",
+    "boundary": {
+      "title": "The game can’t continue.",
+      "body": "You can clear the run in progress and start a new one. Your codex and past runs are kept.",
+      "reset": "Clear save and start over"
+    },
+    "meta": {
+      "title": "Dungeon Crawl",
+      "description": "Rogue (1980), brought to the web. Find the Amulet of Yendor on level 26 and come back alive. Every room is dark, potions are a mystery until you drink them, and death is final.",
+      "keywords": [
+        "roguelike",
+        "Rogue",
+        "dungeon",
+        "turn-based",
+        "permadeath",
+        "web game",
+        "ASCII game",
+        "classic game"
+      ],
+      "ogTitle": "Games | IdiotQuant",
+      "ogDescription": "Level 26. Find the Amulet of Yendor and come back alive."
+    }
   }
 }

@@ -7078,5 +7078,59 @@
     "colTimeKst": "時刻（KST）",
     "tableReceipts": "注文受付表",
     "tableTargets": "売買対象表"
+  },
+  "gameUi": {
+    "dir": {
+      "upLeft": "左上",
+      "up": "上",
+      "upRight": "右上",
+      "left": "左",
+      "rest": "その場で休む",
+      "right": "右",
+      "downLeft": "左下",
+      "down": "下",
+      "downRight": "右下"
+    },
+    "autoPickup": "アイテム自動拾い {state}",
+    "on": "オン",
+    "off": "オフ",
+    "autoPickupShort": "自動拾い",
+    "options": "オプション",
+    "map": {
+      "label": "地下{depth}階の地図",
+      "offscreen": "{tag}は画面外 {dist}マス{down}{hunger}",
+      "downSuffix": "、倒れている",
+      "down": "倒れている",
+      "hungerTitle": "空腹状態: {label}"
+    },
+    "hunger": {
+      "hungry": "空腹",
+      "weak": "衰弱",
+      "faint": "気絶寸前"
+    },
+    "close": "閉じる",
+    "closeKey": "閉じる ({key})",
+    "aimFooter": "方向キー・hjkl・yubnでも狙えます。",
+    "boundary": {
+      "title": "ゲームを続けられません。",
+      "body": "進行中のゲームを消して新しく始められます。図鑑と過去の記録は残ります。",
+      "reset": "セーブを消して新しく始める"
+    },
+    "meta": {
+      "title": "ダンジョン探検",
+      "description": "1980年のRogueをWebに移植しました。地下26階でイェンダーの魔除けを見つけ、生きて戻ってください。どの部屋も暗く、薬は飲むまでわからず、死んだらそれで終わりです。",
+      "keywords": [
+        "ローグライク",
+        "Rogue",
+        "ダンジョン",
+        "ターン制",
+        "パーマデス",
+        "Webゲーム",
+        "ASCIIゲーム",
+        "レトロゲーム"
+      ],
+      "ogTitle": "ゲーム | IdiotQuant",
+      "ogDescription": "地下26階。イェンダーの魔除けを見つけ、生きて戻ってください。"
+    }
   }
 }
