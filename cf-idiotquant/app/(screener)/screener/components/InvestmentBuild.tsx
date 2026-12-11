@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import { ChevronRight, Lock, Mail, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -14,6 +14,7 @@ const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
 const SLOT_X = { left: 25, center: 50, right: 75 } as const;
 const TIER_TOP = { 1: 0, 2: 148, 3: 296 } as const;
 const NODE_HEIGHT = 118;
+const SKILL_PANEL_ID = 'build-skill-panel';
 
 const BUILD_GUIDE = [0, 1, 2] as const;
 
@@ -26,6 +27,7 @@ export type BuildEditorOptions = {
     beforeTrees: ReactNode;
     pointsSpent: (build: Build, tree?: TreeId) => number;
     floor: (id: ConditionId) => number;
+    usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
     activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
     changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
@@ -77,8 +79,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const group = editor?.groupedTrees;
     const visibleTrees = group ? trees.filter(id => id === group.main || !group.tabs.includes(id)) : trees;
     const [selected, setSelected] = useState<ConditionId | null>(null);
-    const [expandedSkill, setExpandedSkill] = useState<ConditionId | null>(null);
-    const expandedNode = useRef<HTMLDivElement>(null);
+    const selectedControl = useRef<HTMLButtonElement>(null);
+    const skillPanel = useRef<HTMLDivElement>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
@@ -89,26 +91,36 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setTree('value');
         if (group) setGroupTree(group.main);
         setSelected(null);
-        setExpandedSkill(null);
     }
 
+    const activation = editor?.activation;
+    const hasActivation = !!activation;
+    const closeSkill = useCallback(() => {
+        selectedControl.current?.focus({ preventScroll: true });
+        setSelected(null);
+    }, []);
     useEffect(() => {
-        if (!expandedSkill || selected) return;
-        const closeOutside = (event: PointerEvent) => {
-            if (event.target instanceof Node && !expandedNode.current?.contains(event.target)) setExpandedSkill(null);
-        };
+        if (!hasActivation || !selected) return;
         const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
-            expandedNode.current?.querySelector<HTMLButtonElement>('[role="switch"]')?.focus({ preventScroll: true });
-            setExpandedSkill(null);
+            if (event.key === 'Escape' && !event.defaultPrevented) closeSkill();
         };
-        document.addEventListener('pointerdown', closeOutside);
         document.addEventListener('keydown', closeOnEscape);
-        return () => {
-            document.removeEventListener('pointerdown', closeOutside);
-            document.removeEventListener('keydown', closeOnEscape);
+        return () => document.removeEventListener('keydown', closeOnEscape);
+    }, [hasActivation, selected, closeSkill]);
+
+    useLayoutEffect(() => {
+        if (!hasActivation || !selected) return;
+        const keepControlVisible = () => {
+            const control = selectedControl.current?.getBoundingClientRect();
+            const panel = skillPanel.current?.getBoundingClientRect();
+            if (!control || !panel || control.right <= panel.left || control.left >= panel.right) return;
+            const covered = control.bottom + 12 - panel.top;
+            if (covered > 0) window.scrollBy({ top: covered, behavior: 'instant' });
         };
-    }, [expandedSkill, selected]);
+        keepControlVisible();
+        window.addEventListener('resize', keepControlVisible);
+        return () => window.removeEventListener('resize', keepControlVisible);
+    }, [hasActivation, selected]);
 
     const sharePath = editor ? editor.sharePath(build) : `/build?b=${buildCode(country, build)}`;
     const bindSection = useCallback((section: HTMLElement | null) => {
@@ -162,15 +174,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </span>
     </>;
     const skill = allSkills.find(item => item.id === selected);
-    const activation = editor?.activation;
     const inactive = !!(skill && levelOf(skill.id) > 0 && activation?.isDisabled(skill.id));
-    const closeSkill = () => {
-        expandedNode.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')?.focus({ preventScroll: true });
-        setSelected(null);
-    };
-    const focusSkillClose = useCallback((button: HTMLButtonElement | null) => {
-        button?.focus({ preventScroll: true });
-    }, []);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
@@ -226,7 +230,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {visibleTrees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
-                aria-controls={`build-tree-${id}`} onClick={() => { setExpandedSkill(null); setTree(id); }} className={styles.tab}>
+                aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
                 {group?.main === id ? group.label : text.tree(id).label}<em className="tabular-nums">{group?.main === id ? group.tabs.reduce((sum, tab) => sum + pointsIn(tab), 0) : pointsIn(id)}</em>
                 {tree !== id && allSkills.some(entry => (entry.tree === id || (group?.main === id && group.tabs.includes(entry.tree))) && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
             </button>)}
@@ -243,7 +247,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     <h3 className={styles.treeHead}>{label}{!grouped &&
                         <small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small>}</h3>
                     {grouped && <div role="group" aria-label={label} className={styles.groupTabs}>
-                        {group.tabs.map(tab => <button key={tab} type="button" aria-pressed={activeTree === tab} onClick={() => { setExpandedSkill(null); setGroupTree(tab); }}>
+                        {group.tabs.map(tab => <button key={tab} type="button" aria-pressed={activeTree === tab} onClick={() => { if (activation && tab !== activeTree) setSelected(null); setGroupTree(tab); }}>
                             {text.tree(tab).label}
                             {pointsIn(tab) > 0 && <> · {pointsIn(tab)}</>}
                         </button>)}
@@ -261,10 +265,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const level = levelOf(entry.id);
                             const base = floor(entry.id);
                             const bonus = base > 0 && level === base;
+                            const customPreset = bonus && !editor?.usesStandardPresetLevels(entry.id);
                             const locked = !unlocked(entry);
                             const ready = isReady(entry);
                             const inactive = level > 0 && activation?.isDisabled(entry.id);
-                            const open = !!activation && level > 0 && !locked && expandedSkill === entry.id;
+                            const chosen = selected === entry.id;
+                            const open = !!activation && level > 0 && !locked && chosen;
                             const current = level > 0 ? text.levelLabel(entry, level - 1) : null;
                             const name = text.skillName(entry.id);
                             const label = locked
@@ -282,30 +288,28 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>;
                             const caption = <>
                                 <span className={styles.name}>{name}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : bonus && !open ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
+                                <span className={styles.value}>{locked ? requirementText(entry) : customPreset ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
                             </>;
                             if (activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
-                                    ref={open ? expandedNode : guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
-                                    <button type="button" className={styles.nodeControl} role={open ? 'switch' : undefined}
+                                    ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
+                                    <button type="button" ref={chosen ? selectedControl : undefined} className={styles.nodeControl} role={open ? 'switch' : undefined}
                                         aria-checked={open ? !inactive : undefined} aria-expanded={open ? undefined : false}
+                                        aria-haspopup={open ? undefined : 'dialog'} aria-controls={chosen ? SKILL_PANEL_ID : undefined}
                                         aria-label={open ? t('nodeSwitch', { name }) : label}
-                                        onClick={() => open ? activation.toggle(entry.id) : setExpandedSkill(entry.id)}>
+                                        onClick={() => open ? activation.toggle(entry.id) : setSelected(entry.id)}>
                                         {open && <span className={styles.switchTrack} aria-hidden="true" />}
                                         {icon}
                                         {!open && <>{pips}{caption}</>}
                                     </button>
-                                    {open && <>{pips}
-                                        <button type="button" className={styles.nodePoints} aria-haspopup="dialog"
-                                            aria-label={t('nodePoints', { name })} onClick={() => setSelected(entry.id)}>
-                                            {caption}<span className={styles.pointsLink}>{t('skillPoints')}</span>
-                                        </button>
-                                    </>}
+                                    {open && <>{pips}{caption}</>}
                                 </div>;
                             }
                             return <button key={entry.id} type="button" {...nodeProps} aria-haspopup="dialog"
-                                aria-label={label} onClick={() => { setExpandedSkill(null); setSelected(entry.id); }}
-                                ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
+                                aria-label={label} onClick={() => setSelected(entry.id)}
+                                aria-controls={activation && chosen ? SKILL_PANEL_ID : undefined}
+                                aria-expanded={activation ? chosen : undefined}
+                                ref={activation && chosen ? selectedControl : guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
                                 {icon}{pips}{caption}
                             </button>;
                         })}
@@ -338,22 +342,27 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
 
         {skill && <>
-            <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />
-            <div role="dialog" aria-modal="true" aria-labelledby="build-skill-title" className={styles.sheet}
-                onKeyDown={activation ? event => { if (event.key === 'Escape') closeSkill(); } : undefined}>
+            {!activation && <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />}
+            <div id={SKILL_PANEL_ID} ref={skillPanel} role="dialog" aria-modal={activation ? undefined : true}
+                aria-labelledby="build-skill-title" className={activation ? `${styles.sheet} ${styles.skillPanel}` : styles.sheet}>
                 <div className={styles.sheetHead}>
                     <h3 id="build-skill-title">{text.skillName(skill.id)}</h3>
                     <span className="tabular-nums">{t('levelOf', { level: levelOf(skill.id), max: maxLevel(skill) })}</span>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}
-                        ref={activation ? focusSkillClose : undefined}><X size={18} aria-hidden="true" /></button>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}><X size={18} aria-hidden="true" /></button>
                 </div>
                 <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
-                        const at = inactive || (editor && (!unlocked(skill) || index + 1 < floor(skill.id)))
-                            ? null : countFor(withNewLevel(skill, index + 1));
-                        return <li key={level.label} aria-current={levelOf(skill.id) === index + 1 ? 'true' : undefined}>
-                            <span>{t('levelRow', { level: index + 1, label: editor && index + 1 <= floor(skill.id) ? t('basePoints', { points: index + 1 }) : text.levelLabel(skill, index) })}</span>
+                        const rowLevel = index + 1;
+                        const at = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)))
+                            ? null : countFor(withNewLevel(skill, rowLevel));
+                        const label = editor && rowLevel <= floor(skill.id)
+                            ? editor.usesStandardPresetLevels(skill.id)
+                                ? t('presetLevel', { label: text.levelLabel(skill, index) })
+                                : t('basePoints', { points: rowLevel })
+                            : text.levelLabel(skill, index);
+                        return <li key={level.label} aria-current={levelOf(skill.id) === rowLevel ? 'true' : undefined}>
+                            <span>{t('levelRow', { level: rowLevel, label })}</span>
                             <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>
                         </li>;
                     })}
@@ -362,7 +371,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
                         onClick={() => {
                             const next = editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId);
-                            if (expandedSkill && !next[expandedSkill]) setExpandedSkill(null);
                             setBuild(next);
                         }}>{t('remove')}</button>
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}

@@ -1,9 +1,9 @@
 {
   "nav": {
     "mailing": "메일링",
-    "discover": "발굴",
+    "discover": "빌드",
     "analyze": "분석",
-    "discoverStocks": "종목 발굴",
+    "discoverStocks": "투자 빌드",
     "analyzeStocks": "종목 분석",
     "compare": "종목 비교",
     "watchlist": "내 관심종목",
@@ -1513,54 +1513,54 @@
     "pretaxMonthly": "세전 월 {price}"
   },
   "discovery": {
-    "reapply": "수정한 조건을 적용하려면 종목 보기를 다시 누르세요.",
+    "reapply": "수정한 빌드 조건을 적용하려면 ‘빌드 결과 보기’를 다시 누르세요.",
     "defaultOrder": "기본 정렬",
-    "scoreOrder": "발굴 점수순",
+    "scoreOrder": "빌드 점수순",
     "ncavOrder": "NCAV 내림차순",
-    "treeTabs": "발굴 스킬 분류",
-    "treePanel": "{tree} 조건",
-    "nodeReady": "{name}, 추가 가능",
-    "nodeInactive": "{name}, {level}/{max}레벨, 적용 꺼짐",
+    "treeTabs": "빌드 스킬 분류",
+    "treePanel": "{tree} 스킬 트리",
+    "nodeReady": "{name}, 찍을 수 있음",
+    "nodeInactive": "{name}, {level}/{max} 레벨, 적용 꺼짐",
     "nodeSwitch": "{name} 조건 적용",
-    "nodePoints": "{name} 포인트 투자",
-    "skillPoints": "포인트 투자",
-    "treeReady": "추가 가능한 조건 있음",
+    "treeReady": "찍을 수 있는 스킬 있음",
     "funnel": "조건별 남은 종목 수",
-    "title": "발굴 스킬",
+    "title": "내 투자 빌드",
     "strategy": "기본 전략",
     "direct": "직접 설정",
     "safetyTree": "안전",
-    "pointBreakdown": "기본 전략 {preset} · 추가 {extra}포인트",
+    "pointBreakdown": "기본 전략 {preset}포인트 · 추가 {extra}포인트",
+    "presetLevel": "{label} · 기본 전략",
     "basePoints": "기본 전략 · {points}포인트",
     "pointsUsed": "사용 {points}포인트",
-    "overBudget": "계정 한도를 {points}포인트 초과했습니다. 조건을 완화하면 적용할 수 있습니다.",
+    "overBudget": "계정 한도를 {points}포인트 초과했어요. 스킬 레벨을 낮춘 뒤 빌드 결과를 볼 수 있어요.",
     "directHint": "조건을 골라 시작",
     "funnelStrategy": "+ 기본 전략",
-    "buildName": "선택한 조건",
+    "buildName": "빌드 이름",
     "count": "조건에 맞는 종목",
-    "apply": "종목 보기",
-    "add": "조건 추가",
-    "raise": "조건 강화",
-    "remove": "조건 완화",
-    "maxLevel": "마지막 단계",
-    "guide": "조건 둘러보기",
-    "guide0Title": "발굴 스킬 선택하기",
-    "guide0Body": "기본 전략도 포인트를 씁니다. 조건을 추가하거나 강화할 때마다 1포인트를 씁니다.",
-    "guide1Title": "선행 조건 확인하기",
-    "guide1Body": "잠긴 스킬을 누르면 먼저 포인트를 써야 할 선행 스킬과 레벨을 볼 수 있어요.",
-    "guide2Title": "조건에 맞는 종목 보기",
-    "guide2Body": "조건마다 줄어드는 종목 수를 확인하고 종목 보기를 누르세요.",
+    "apply": "빌드 결과 보기",
+    "add": "찍기 · 1포인트",
+    "raise": "찍기 · 1포인트",
+    "remove": "빼기",
+    "maxLevel": "최고 레벨",
+    "guide": "투자 빌드 사용법",
+    "guide0Title": "빌드 스킬 선택하기",
+    "guide0Body": "기본 전략에도 포인트가 들어가요. 스킬을 찍을 때마다 1포인트를 써요.",
+    "guide1Title": "선행 스킬 확인하기",
+    "guide1Body": "잠긴 스킬을 누르면 먼저 찍어야 할 스킬과 레벨을 볼 수 있어요.",
+    "guide2Title": "빌드 결과 보기",
+    "guide2Body": "줄어드는 종목 수를 확인한 뒤 ‘빌드 결과 보기’를 누르세요.",
     "legacy": "기존 스크리너",
-    "newScreen": "새 스크리너",
-    "results": "종목 결과",
-    "editNotice": "발굴 조건을 완화한 뒤 다시 검색해 보세요.",
+    "newScreen": "투자 빌드",
+    "results": "빌드 결과",
+    "faqResultsQuestion": "빌드 결과를 볼 때 무엇을 확인해야 하나요?",
+    "editNotice": "빌드 조건을 완화한 뒤 다시 검색해 보세요.",
     "trees": {
       "value": {
-        "label": "가치평가",
+        "label": "가치",
         "desc": "주가와 기업가치"
       },
       "quality": {
-        "label": "수익성",
+        "label": "수익",
         "desc": "이익과 현금흐름"
       },
       "trade": {
@@ -1586,7 +1586,7 @@
       },
       "graham": {
         "icon": "G",
-        "name": "그레이엄 기준",
+        "name": "그레이엄 수",
         "desc": "흑자이고 주당순자산이 양수이며 PER과 PBR의 곱이 22.5 미만인 종목을 남깁니다.",
         "level": "PER × PBR < 22.5"
       },
@@ -1603,34 +1603,34 @@
         "name": "52주 저점권"
       },
       "pbr": {
-        "name": "PBR 기준",
+        "name": "자산 대비 싼 값",
         "level1": "PBR 2배 미만"
       },
       "per": {
-        "name": "PER 기준"
+        "name": "이익 대비 싼 값"
       },
       "roe": {
-        "name": "자기자본이익률"
+        "name": "자본 효율"
       },
       "ncav": {
-        "name": "NCAV 비율"
+        "name": "청산가치 기준"
       },
       "profit": {
-        "name": "흑자 기업"
+        "name": "흑자 기업만"
       },
       "cash": {
-        "name": "현금 소진 제외"
+        "name": "현금 안 태우는 회사"
       },
       "clean": {
-        "name": "관리·정지 종목 제외"
+        "name": "관리·정지 제외"
       }
     },
-    "failed": "종목 발굴에 실패했습니다. 다시 시도해 주세요.",
-    "nodeLabel": "{name}, {level}/{max}단계",
-    "nodeLocked": "{name}, {level}/{max}단계, 선행 조건: {requirement}",
-    "requirement": "{name} {level}단계 필요",
-    "levelOf": "{level}/{max}단계",
-    "levelRow": "{level}단계 · {label}",
-    "lockedDesc": "이 조건을 추가하려면 {requirement}"
+    "failed": "빌드 결과를 불러오지 못했습니다. 다시 시도해 주세요.",
+    "nodeLabel": "{name}, {level}/{max} 레벨",
+    "nodeLocked": "{name}, {level}/{max} 레벨, 선행 스킬: {requirement}",
+    "requirement": "{name} {level}레벨 필요",
+    "levelOf": "{level}/{max} 레벨",
+    "levelRow": "{level}레벨 · {label}",
+    "lockedDesc": "이 스킬을 열려면 {requirement}"
   }
 }

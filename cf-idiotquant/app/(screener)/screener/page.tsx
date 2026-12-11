@@ -25,10 +25,15 @@ export default async function Page({ searchParams }: {
         redirect(`/screener/legacy?${query}`);
     }
 
-    const t = await getTranslations("faq");
-    const items = ([1, 2, 3] as const).map(index => ({ q: t(`screenerQ${index}`), a: t(`screenerA${index}`) }));
+    const [t, nav, build] = await Promise.all([
+        getTranslations("faq"), getTranslations("nav"), getTranslations("discovery"),
+    ]);
+    const items = ([1, 2, 3] as const).map(index => ({
+        q: index === 3 ? build("faqResultsQuestion") : t(`screenerQ${index}`),
+        a: t(`screenerA${index}`),
+    }));
     return <>
         <ResearchPreviewGate mode="screener" searchParams={searchParams}><ScreenerScreen key={recipe ? String(params.r) : "direct"} discovery /></ResearchPreviewGate>
-        <PageAnswers title={t("screener")} path="/screener" items={items} related={false} />
+        <PageAnswers title={nav("discoverStocks")} path="/screener" items={items} related={false} />
     </>;
 }

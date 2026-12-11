@@ -56,10 +56,10 @@ type NavItem = {
   authOnly?: boolean;   // 로그인해야 보이는 항목 (미들웨어가 어차피 막지만, 못 쓸 메뉴를 띄우지 않는다)
 };
 
-// 홈 온보딩 순서에 맞춰 발굴 다음에 분석을 표시한다.
+// 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
 const MAIN_NAV: NavItem[] = [
   { label: "메일링", message: "mailing", href: "/", icon: Mail, exact: true },
-  { label: "발굴", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
+  { label: "빌드", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
   { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
 ];
 
@@ -86,7 +86,7 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "label" | "exact" | "message">[
   { href: "/admin/ticker-map", label: "종목 매핑" },
   { href: "/ledger/join", label: "가계부 초대" },
   { href: "/games/crafting-prototype", label: "제작 게임" },
-  { href: "/screener", label: "종목 발굴", message: "discoverStocks" },
+  { href: "/screener", label: "투자 빌드", message: "discoverStocks" },
   { href: "/analyze", label: "종목 분석", message: "analyzeStocks" },
   ...MAIN_NAV,
   { href: "/mailing", label: "메일링", message: "mailing", exact: true },

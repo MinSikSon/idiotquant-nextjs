@@ -104,6 +104,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 
 .dim, .guideDim { position: fixed; inset: 0; z-index: 60; background: rgb(var(--service-ink-rgb) / 40%); }
 .sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: 61; padding: 14px 16px calc(20px + var(--mobile-bottom-inset)); border-top: 1.5px solid var(--build-edge); border-radius: 16px 16px 0 0; background: var(--build-paper); color: var(--build-ink); }
+.sheet.skillPanel { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; }
 .sheetHead { display: flex; align-items: center; gap: 10px; }
 .sheetHead h3 { font-size: 1.0625rem; font-weight: 800; }
 .sheetHead > span { color: var(--build-muted); font-size: .8125rem; font-weight: 700; }
@@ -290,17 +291,11 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) [data-discovery] .lines line[data-ready="true"][data-on="false"] { stroke: var(--build-muted); }
 
 .node[data-switch-open] { z-index: 2; }
-.nodeControl, .nodePoints {
+.nodeControl {
   display: flex; width: 100%; flex-direction: column; align-items: center;
-  padding: 0; border: 0; background: none; color: inherit; box-shadow: none;
+  padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; box-shadow: none;
 }
-.nodeControl { border-radius: 12px; }
-.nodePoints { min-height: 44px; border-radius: 6px; }
-.nodePoints:focus-visible, .nodeControl:focus-visible { outline: 2px solid var(--build-ink); outline-offset: 2px; }
-.pointsLink {
-  padding-inline: 4px; background: var(--build-paper); color: var(--build-ink);
-  font-size: .75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
-}
+.nodeControl:focus-visible { outline: 2px solid var(--build-ink); outline-offset: 2px; }
 [data-discovery] .nodeControl[role="switch"] {
   --switch-thumb: 44px;
   --switch-inset: 5px;
