@@ -13,7 +13,7 @@ export default async function ScreenerLayout({ children }: { children: React.Rea
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('meta.home'), item: 'https://idiotquant.com' },
-      { '@type': 'ListItem', position: 2, name: t('title'), item: 'https://idiotquant.com/screener' },
+      { '@type': 'ListItem', position: 2, name: t('meta.breadcrumb'), item: 'https://idiotquant.com/screener' },
     ],
   };
   return (

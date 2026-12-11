@@ -1,9 +1,9 @@
 {
   "nav": {
     "mailing": "Newsletter",
-    "discover": "Discover",
+    "discover": "Build",
     "analyze": "Analyze",
-    "discoverStocks": "Stock screener",
+    "discoverStocks": "Investment build",
     "analyzeStocks": "Stock analysis",
     "compare": "Compare stocks",
     "watchlist": "My watchlist",
@@ -815,9 +815,10 @@
       "roeDesc": "Net income ÷ equity. A profitability measure of how well a company earns on its own capital."
     },
     "meta": {
-      "title": "Stock screener - find NCAV, low-PBR and low-PER stocks",
-      "description": "Pick a base strategy such as NCAV, low P/B or the Magic Formula, add discovery filters, and find Korean and US stocks.",
-      "home": "Home"
+      "title": "Investment build - NCAV, low-P/B and low-P/E stock screener",
+      "description": "Pick a base strategy such as NCAV, low P/B or the Magic Formula, tune your build filters, and find Korean and US stocks.",
+      "home": "Home",
+      "breadcrumb": "Investment build"
     }
   },
   "faq": {
@@ -4385,8 +4386,8 @@
           "description": "Find Korean and US stocks by company name or ticker."
         },
         "screener": {
-          "title": "Stock screener",
-          "description": "Find Korean and US stocks using financial filters and investing strategies."
+          "title": "Investment build",
+          "description": "Pick a base strategy and tune build filters with points to find Korean and US stocks."
         },
         "analyze": {
           "title": "Stock analysis",
@@ -4406,7 +4407,8 @@
       "earlyStart": "Start early access for free",
       "perMonthAfterLaunch": "{price} per month after launch",
       "earlyNote": "Early access members pay ₩0 now · {price} per month after launch",
-      "signInAndStart": "Sign in and start for free"
+      "signInAndStart": "Sign in and start for free",
+      "requiresPaidScreener": "Stock search, screening, analysis, and comparison require a paid subscription."
     },
     "mktcapPresets": {
       "all": "All",
@@ -7412,8 +7414,6 @@
     "nodeReady": "{name}, available to add",
     "nodeInactive": "{name}, level {level} of {max}, inactive",
     "nodeSwitch": "Apply {name} filter",
-    "nodePoints": "Invest points in {name}",
-    "skillPoints": "Invest points",
     "treeReady": "Criteria available to add",
     "funnel": "Matching stocks by criteria",
     "title": "Discovery Skills",
@@ -7521,6 +7521,8 @@
     "requirement": "Requires {name} level {level}",
     "levelOf": "Level {level}/{max}",
     "levelRow": "Level {level} · {label}",
-    "lockedDesc": "To add this filter: {requirement}"
+    "lockedDesc": "To add this filter: {requirement}",
+    "presetLevel": "{label} · Preset",
+    "faqResultsQuestion": "What should I check in the screening results?"
   }
 }

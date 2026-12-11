@@ -1,6 +1,6 @@
 export const RESEARCH_FEATURES = { // i18n-ignore: 결제 화면이 아직 쓰는 한국어 원문. 종목 리서치 안내 화면은 common.paywall.features 사전을 쓴다
     "/search": { title: "종목 검색", description: "국내외 종목을 종목명이나 티커로 찾을 수 있습니다." }, // i18n-ignore
-    "/screener": { title: "종목 발굴", description: "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다." }, // i18n-ignore
+    "/screener": { title: "투자 빌드", description: "기본 전략을 고르고 포인트로 빌드 조건을 조정해 국내외 종목을 찾을 수 있습니다." }, // i18n-ignore
     "/screener/legacy": { title: "종목 발굴", description: "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다." }, // i18n-ignore
     "/analyze": { title: "종목 분석", description: "국내외 종목을 종목명이나 티커로 찾아 재무제표, 적정가치, 위험 지표를 확인할 수 있습니다." }, // i18n-ignore
     "/compare": { title: "종목 비교", description: "여러 종목의 재무지표와 날짜별 주가 변화를 함께 볼 수 있습니다." }, // i18n-ignore

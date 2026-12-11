@@ -1,9 +1,9 @@
 {
   "nav": {
     "mailing": "メール配信",
-    "discover": "発掘",
+    "discover": "ビルド",
     "analyze": "分析",
-    "discoverStocks": "銘柄発掘",
+    "discoverStocks": "投資ビルド",
     "analyzeStocks": "銘柄分析",
     "compare": "銘柄比較",
     "watchlist": "マイウォッチリスト",
@@ -815,9 +815,10 @@
       "roeDesc": "純利益 ÷ 自己資本。自己資本でどれだけ稼ぐかを見る収益性指標です。"
     },
     "meta": {
-      "title": "株式スクリーナー - NCAV・低PBR・低PER銘柄の発掘",
-      "description": "NCAV・低PBR・マジックフォーミュラなどの基本戦略を選び、発掘条件を加えて国内外の銘柄を見つけましょう。",
-      "home": "ホーム"
+      "title": "投資ビルド - NCAV・低PBR・低PER株式スクリーナー",
+      "description": "NCAV・低PBR・マジックフォーミュラなどの基本戦略を選び、ビルド条件を調整して国内外の銘柄を見つけましょう。",
+      "home": "ホーム",
+      "breadcrumb": "投資ビルド"
     }
   },
   "faq": {
@@ -4385,8 +4386,8 @@
           "description": "国内外の銘柄を銘柄名やティッカーで探せます。"
         },
         "screener": {
-          "title": "銘柄発掘",
-          "description": "財務条件と投資戦略で国内外の銘柄を探せます。"
+          "title": "投資ビルド",
+          "description": "基本戦略を選び、ポイントでビルド条件を調整して国内外の銘柄を探せます。"
         },
         "analyze": {
           "title": "銘柄分析",
@@ -4406,7 +4407,8 @@
       "earlyStart": "アーリーアクセスを無料で始める",
       "perMonthAfterLaunch": "正式販売後は1か月 {price}",
       "earlyNote": "アーリーアクセス会員は今は0ウォン · 正式販売後は1か月 {price}",
-      "signInAndStart": "ログインして無料で始める"
+      "signInAndStart": "ログインして無料で始める",
+      "requiresPaidScreener": "有料購読で投資ビルドと銘柄の検索・分析・比較をご利用いただけます。"
     },
     "mktcapPresets": {
       "all": "すべて",
@@ -7412,8 +7414,6 @@
     "nodeReady": "{name}、追加可能",
     "nodeInactive": "{name}、レベル {level}/{max}、適用停止中",
     "nodeSwitch": "{name}の条件を適用",
-    "nodePoints": "{name}にポイントを配分",
-    "skillPoints": "ポイント配分",
     "treeReady": "追加できる条件があります",
     "funnel": "条件ごとの該当銘柄数",
     "title": "銘柄発掘スキル",
@@ -7521,6 +7521,8 @@
     "requirement": "{name} {level}段階が必要",
     "levelOf": "{level}/{max}段階",
     "levelRow": "{level}段階 · {label}",
-    "lockedDesc": "この条件を追加するには{requirement}"
+    "lockedDesc": "この条件を追加するには{requirement}",
+    "presetLevel": "{label} · 基本戦略",
+    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？"
   }
 }

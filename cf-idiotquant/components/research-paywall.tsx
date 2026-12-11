@@ -82,7 +82,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 <p className="mt-2 leading-7 text-[var(--service-muted)]">{feature.description}</p>
                 {earlyAccessOffer || <><p className="mt-5 font-semibold">
                     {retry ? t("verifyFailed")
-                        : t("requiresPaid")}
+                        : t(path === "/screener" ? "requiresPaidScreener" : "requiresPaid")}
                 </p>
                 {(retry || signedOut || billingEnabled) ? (
                     <Link href={href} prefetch={false} className="service-button mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-ink px-4 font-semibold text-[var(--service-canvas)]">
