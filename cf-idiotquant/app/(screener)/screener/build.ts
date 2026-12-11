@@ -163,6 +163,28 @@ export function readBuildDigits(digits: string) {
     return valid ? build : null;
 }
 
+/** 메일 화면에서 꺼 둔 스킬을 뺀 빌드. 레벨과 포인트는 그대로 두고 종목을 고를 때만 이것을 쓴다. */
+export const activeBuild = (build: Build, off: readonly SkillId[]): Build =>
+    off.length ? { ...build, ...Object.fromEntries(off.map(id => [id, 0])) } : build;
+
+/** 빌드 숫자 뒤에 꺼 둔 스킬을 스킬 순서대로 0/1 한 자리씩 붙인다. 꺼 둔 스킬이 없으면 빌드 숫자만이다.
+ *  예: 210101100000000.001000000000000 */
+export function buildSetting(build: Build, off: readonly SkillId[]) {
+    const flags = SKILLS.map(skill => off.includes(skill.id) && build[skill.id] > 0 ? '1' : '0').join('');
+    return flags.includes('1') ? `${buildDigits(build)}.${flags}` : buildDigits(build);
+}
+
+/** buildSetting 을 읽는다. 같은 설정은 한 가지로만 적히게, 레벨이 없는 스킬을 끈 값이나 0 뿐인 꼬리는 받지 않는다. */
+export function readBuildSetting(value: string) {
+    const [digits, flags, ...rest] = value.split('.');
+    const build = rest.length === 0 ? readBuildDigits(digits) : null;
+    if (!build) return null;
+    if (flags === undefined) return { build, off: [] as SkillId[] };
+    if (!/^[01]+$/.test(flags) || flags.length !== SKILLS.length) return null;
+    const off = SKILLS.filter((_, index) => flags[index] === '1').map(skill => skill.id);
+    return off.length && off.every(id => build[id] > 0) ? { build, off } : null;
+}
+
 // 시장 한 글자 + 레벨 숫자. 서버 저장 없이 같은 빌드를 다시 연다.
 export function buildCode(country: Country, build: Build) {
     return `${country === 'US' ? 'u' : 'k'}${buildDigits(build)}`;

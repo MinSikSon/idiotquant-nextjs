@@ -1,6 +1,6 @@
 import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(screener)/screener/filters";
 import { createTranslator } from "next-intl";
-import { MAILING_PICKS_PER_MARKET, SKILLS, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build } from "@/app/(screener)/screener/build";
+import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build, type SkillId } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -76,13 +76,15 @@ function stockName(row: ScanRow, country: Market, locale: MailingLocale) {
 }
 
 /** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개.
- *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. 문구는 locale 언어로 적는다. */
-export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko") {
+ *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. 문구는 locale 언어로 적는다.
+ *  off 는 메일 화면에서 꺼 둔 스킬이다. 종목·조건·이름은 그 스킬을 빼고 고르고, 트리·포인트·링크는 찍은 빌드 그대로 둔다. */
+export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko", off: readonly SkillId[] = []) {
+    const active = activeBuild(build, off);
     const t = locale === "ko" ? null
         : createTranslator({ locale, messages: translations[locale], namespace: "investmentBuild" }) as unknown as BuildTranslate;
     const words = t && buildWords(t, country);
-    const passed = sortList(filterMailingScan(rows, country, build), DEFAULT_SORT, "desc");
-    const scored = (words ? scoreByBuild(passed, build, words.reasons) : scoreByBuild(passed, build))
+    const passed = sortList(filterMailingScan(rows, country, active), DEFAULT_SORT, "desc");
+    const scored = (words ? scoreByBuild(passed, active, words.reasons) : scoreByBuild(passed, active))
         ?? passed.map(row => ({ row, score: null, reasons: [] }));
     const trees = buildTreeView(build);
     return {
@@ -90,16 +92,16 @@ export function mailingPicks(rows: ScanRow[], country: Market, build: Build, loc
         stocks: scored.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
             ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
         screener: `/screener?b=${buildCode(country, build)}`,
-        name: words ? words.buildName(build) : buildName(build, country),
+        name: words ? words.buildName(active) : buildName(active, country),
         points: spentPoints(build),
         conditions: words
-            ? SKILLS.filter(skill => build[skill.id] > 0).map(skill => words.levelLabel(skill, build[skill.id] - 1))
-            : buildConditions(build, country),
+            ? SKILLS.filter(skill => active[skill.id] > 0).map(skill => words.levelLabel(skill, active[skill.id] - 1))
+            : buildConditions(active, country),
         trees: words ? trees.map(tree => ({ ...tree, ...words.tree(tree.id),
             tiers: tree.tiers.map(tier => tier.map(node => ({ ...node, icon: words.icon(node.id) }))) })) : trees,
         funnel: funnelSteps(build).map(step => ({
             label: !t || !words ? step.label : step.tree ? `+ ${words.tree(step.tree).label}` : t("funnelAll"),
-            count: filterMailingScan(rows, country, step.build).length,
+            count: filterMailingScan(rows, country, activeBuild(step.build, off)).length,
         })),
     };
 }

@@ -22,7 +22,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import {
     selectNcavDailyList, reqGetNcavDailyList,
 } from "@/lib/features/algorithmTrade/algorithmTradeSlice";
-import { getScanDailyDates, getScanWeeklyPeriods } from "@/lib/features/algorithmTrade/algorithmTradeAPI";
+import { getScanDailyDates, getScanDailyList, getScanWeeklyPeriods } from "@/lib/features/algorithmTrade/algorithmTradeAPI";
 import {
     selectLikedTickers, selectLikedList, selectTogglePending,
     reqGetMyLikes, reqToggleLike, WATCHLIST_MARKET_LIMIT,
@@ -1013,6 +1013,20 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             stocks: top.slice(0, BUILD_PREVIEW_SIZE).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
         };
     }, [discovery, scanLoading, resultsFailed, baseList, country, draftRecipe, discoveryText]);
+
+    // 빌드 아래 종목 수는 메일 화면처럼 국내·미국을 함께 센다. 보고 있지 않은 시장은 최신 스캔을 따로 받는다.
+    const otherCountry = country === 'KR' ? 'US' : 'KR';
+    const loadOtherScan = useCallback((): Promise<{ data: Record<string, any>[] }> => getScanDailyList("latest", undefined, undefined, otherCountry), [otherCountry]);
+    const { result: otherScan } = useClientQuery(discovery && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
+    const otherRows = otherScan?.data?.data;
+    const marketCounts = useMemo(() => {
+        if (!discovery) return undefined;
+        const counts = {
+            [country]: scanLoading || resultsFailed ? null : buildPreview.total,
+            [otherCountry]: otherRows ? applyDiscovery(otherRows, otherCountry, draftRecipe).length : null,
+        };
+        return [{ label: t("kr"), count: counts.KR }, { label: t("us"), count: counts.US }];
+    }, [discovery, country, otherCountry, scanLoading, resultsFailed, buildPreview.total, otherRows, draftRecipe, t]);
     const resultName = t("scanData");
 
     const bindDiscoveryLocation = useCallback((element: HTMLDivElement | null) => {
@@ -1434,7 +1448,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget} marketCounts={marketCounts}
                         countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         guideRequest={buildGuideRequest} onApply={applyRecipe} />
                     <BuildPreview t={discoveryText} total={buildPreview.total} disabled={discoveryOverBudget}

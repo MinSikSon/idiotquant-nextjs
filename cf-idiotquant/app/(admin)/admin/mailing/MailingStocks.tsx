@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/pageHeader";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { mailingMarkets, parseMailingPreference } from "@/lib/mailingPreferences";
-import { buildName } from "@/app/(screener)/screener/build";
+import { activeBuild, buildName } from "@/app/(screener)/screener/build";
 
 type DestinationUsage = {
     registered: number;
@@ -26,7 +26,7 @@ function preferenceLabel(preference: string, t: Translate) {
     const parsed = parseMailingPreference(preference);
     if (!parsed) return t("unknownCondition", { preference });
     return [...mailingMarkets.filter(({ id }) => parsed.markets.includes(id)).map(({ id }) => t(`market.${id}`)),
-        buildName(parsed.build, parsed.markets[0])].join(" · ");
+        buildName(activeBuild(parsed.build, parsed.off), parsed.markets[0])].join(" · ");
 }
 
 function subscriberFilter(preference: string | null, t: Translate) {

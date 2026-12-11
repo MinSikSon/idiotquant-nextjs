@@ -1,6 +1,6 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
 import { isMailingLocale, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
-import { readBuildDigits } from "@/app/(screener)/screener/build";
+import { readBuildSetting } from "@/app/(screener)/screener/build";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -41,8 +41,8 @@ export async function GET(request: Request) {
         try {
             const rows = await loadMailingScan(market, "member-mailing");
             return Response.json(Object.fromEntries(builds.flatMap(digits => {
-                const build = readBuildDigits(digits);
-                return build ? [[digits, mailingPicks(rows, market, build, locale)]] : [];
+                const setting = readBuildSetting(digits);
+                return setting ? [[digits, mailingPicks(rows, market, setting.build, locale, setting.off)]] : [];
             })), { headers });
         } catch {
             return new Response(null, { status: 502, headers });

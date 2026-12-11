@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_MAILING_PREFERENCE, mailingSignupPath, readMailingNext, readMailingPreference } from '../lib/mailingPreferences.ts';
+import { DEFAULT_MAILING_PREFERENCE, mailingPreference, mailingSignupPath, parseMailingPreference, readMailingNext, readMailingPreference } from '../lib/mailingPreferences.ts';
 
 test('로그인 뒤 돌아올 주소가 찍은 빌드와 자동 신청 표시를 그대로 싣는다', () => {
     const url = new URL(mailingSignupPath(DEFAULT_MAILING_PREFERENCE), 'https://idiotquant.com');
@@ -47,4 +47,12 @@ test('얼리액세스를 고르면 메일 신청 뒤 얼리액세스 시작으�
     const { earlyAccessStartPath } = await import('../lib/researchAccess.ts');
     const url = new URL(mailingSignupPath(DEFAULT_MAILING_PREFERENCE, earlyAccessStartPath()), 'https://idiotquant.com');
     assert.equal(readMailingNext(url.searchParams.get('next')), earlyAccessStartPath());
+});
+
+test('메일 조건은 꺼 둔 스킬을 담아 저장하고 그대로 다시 읽는다', () => {
+    const { build } = parseMailingPreference('KR,US:210000000000000')!;
+    const preference = mailingPreference(['US', 'KR'], build, ['pbr']);
+    assert.equal(preference, 'KR,US:210000000000000.100000000000000');
+    assert.deepEqual(parseMailingPreference(preference), { markets: ['KR', 'US'], build, off: ['pbr'] });
+    assert.deepEqual(parseMailingPreference(DEFAULT_MAILING_PREFERENCE)?.off, []);
 });

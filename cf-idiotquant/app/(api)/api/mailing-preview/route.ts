@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { localeCookie } from "@/i18n/locales";
-import { buildDigits, buildVariants, readBuildDigits } from "@/app/(screener)/screener/build";
+import { activeBuild, buildSetting, buildVariants, readBuildSetting } from "@/app/(screener)/screener/build";
 import { filterMailingScan, isMailingLocale, latestScanDate, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 
 export const runtime = "edge";
@@ -11,8 +11,8 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const country = searchParams.get("country");
-    const build = readBuildDigits(searchParams.get("build") ?? "");
-    if ((country !== "KR" && country !== "US") || !build) {
+    const setting = readBuildSetting(searchParams.get("build") ?? "");
+    if ((country !== "KR" && country !== "US") || !setting) {
         return Response.json({ error: true }, { status: 400, headers: privateHeaders });
     }
 
@@ -21,10 +21,12 @@ export async function GET(request: Request) {
     if (!process.env.NEXT_PUBLIC_API_URL) return Response.json({ error: true }, { status: 503, headers: privateHeaders });
     try {
         const rows = await loadMailingScan(country, userId);
+        const { build, off } = setting;
+        // 꺼 둔 스킬은 어느 빌드에서든 빼고 센다. 화면이 같은 설정 문자열로 찾도록 그것을 키로 쓴다.
         const counts = Object.fromEntries(buildVariants(build).map(variant =>
-            [buildDigits(variant), filterMailingScan(rows, country, variant).length]));
+            [buildSetting(variant, off), filterMailingScan(rows, country, activeBuild(variant, off)).length]));
         const saved = (await cookies()).get(localeCookie)?.value;
-        return Response.json({ ...mailingPicks(rows, country, build, isMailingLocale(saved) ? saved : "ko"), counts, scanDate: latestScanDate(rows) }, { headers: privateHeaders });
+        return Response.json({ ...mailingPicks(rows, country, build, isMailingLocale(saved) ? saved : "ko", off), counts, scanDate: latestScanDate(rows) }, { headers: privateHeaders });
     } catch {
         return Response.json({ error: true }, { status: 502, headers: privateHeaders });
     }
