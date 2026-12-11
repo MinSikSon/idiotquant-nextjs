@@ -21,7 +21,7 @@ import amex from '@/public/data/usStockSymbols/amex_tickers.json';
 import { getInquireDailyItemChartPrice, getInquirePrice } from '@/lib/features/koreaInvestment/koreaInvestmentAPI';
 import { getOverseasPriceQuotationsDailyPrice, getQuotationsPriceDetail, getQuotationsSearchInfo } from '@/lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketAPI';
 import { calculatePriceReturns, summarizeReturns } from './priceReturns';
-import { historicalPrice } from './historicalPrice';
+import { CompareError, historicalPrice } from './historicalPrice';
 import { getScanDailyByTicker } from '@/lib/features/algorithmTrade/algorithmTradeAPI';
 import { comparisonPrices, historicalMarketCap, secShareCounts, usHistoricalMarketCap, type ShareCount } from '@/lib/features/compare/pricing';
 import { getSecShareHistory } from '@/lib/features/finnhubUsMarket/finnhubUsMarketAPI';
@@ -94,12 +94,12 @@ async function getUsMarketCap(ticker: string, priceDate: string, shareCounts: Sh
   return marketCap ? { marketCap, marketCapSource: 'sec' } : {};
 }
 
-async function loadStock(ticker: string, market: 'KR' | 'US', nameHint: string, dates: string[]): Promise<ComparisonStock> {
+async function loadStock(ticker: string, market: 'KR' | 'US', nameHint: string, dates: string[], errorText: (e: unknown) => string): Promise<ComparisonStock> {
   const domesticName = Object.entries(corpCodes as Record<string, { stock_code?: string }>).find(([, item]) => item.stock_code === ticker)?.[0] ?? nameHint;
   const sourcesPromise = getPriceSources(ticker, market);
   const pricesPromise = Promise.all(dates.map(async date => {
     try { return [date, await getHistoricalPrice(ticker, market, date, await sourcesPromise)] as const; }
-    catch (e) { return [date, { error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }] as const; }
+    catch (e) { return [date, { error: errorText(e) }] as const; }
   }));
   let stock: ComparisonStock;
   if (market === 'US') {
@@ -118,13 +118,16 @@ async function loadStock(ticker: string, market: 'KR' | 'US', nameHint: string, 
     stock.prices = Object.fromEntries(prices);
   }
   if (Object.values(stock.prices).every(item => !item.price) && !stock.per && !stock.pbr && !stock.currentShares) {
-    throw new Error('종목 정보를 불러오지 못했습니다. 종목명이나 티커를 확인해 주세요.');
+    throw new CompareError('stockInfo');
   }
   return stock;
 }
 
 function ComparePageContent() {
   const t = useTranslations("compare");
+  // CompareError 는 그 언어로 다시 읽고, 그 밖의 오류는 받은 문구를 그대로 보인다.
+  const errorText = useCallback((e: unknown, fallback: 'price' | 'stockInfoShort' = 'price') =>
+    e instanceof CompareError ? t(`errors.${e.code}`) : e instanceof Error ? e.message : t(`errors.${fallback}`), [t]);
   const searchParams = useSearchParams();
   const { data: session, status: sessionStatus } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
@@ -227,14 +230,14 @@ function ComparePageContent() {
 
   const runImport = useCallback(async (request: ScreenerImport, replace: boolean) => {
     if (!isComparisonDate(request.date)) {
-      dispatch(setError('비교 날짜는 오늘 또는 이전의 올바른 날짜를 선택해 주세요.'));
+      dispatch(setError(t('errors.invalidDate')));
       return;
     }
     const plan = planComparisonImport(stocks, request.tickers, request.market, limits.stocks);
     const tickers = replace ? plan.selected : plan.added;
     const importDates = replace ? [request.date] : [...new Set([...dates, request.date])].sort();
     if (importDates.length > limits.dates) {
-      dispatch(setError(`비교 날짜는 최대 ${limits.dates}개입니다. 기존 날짜를 하나 지운 뒤 다시 가져와 주세요.`));
+      dispatch(setError(t('errors.dateLimit', { limit: limits.dates })));
       return;
     }
     dispatch(importStarted({ source: request.source, date: request.date, total: tickers.length, keepExisting: !replace }));
@@ -242,21 +245,21 @@ function ComparePageContent() {
       if (!replace && !dates.includes(request.date)) {
         for (const stock of stocks) {
           const price = await getHistoricalPrice(stock.ticker, stock.market, request.date, await getPriceSources(stock.ticker, stock.market))
-            .catch(e => ({ error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }));
+            .catch(e => ({ error: errorText(e) }));
           dispatch(datePriceReceived({ id: stock.id, date: request.date, price }));
         }
       }
       let failed = 0;
       for (const [index, ticker] of tickers.entries()) {
         try {
-          const stock = await loadStock(ticker, request.market, ticker, importDates);
+          const stock = await loadStock(ticker, request.market, ticker, importDates, errorText);
           dispatch(stockReceived({ stock, limit: limitsRef.current.stocks }));
         } catch { failed++; }
         dispatch(importAdvanced(index + 1));
       }
-      if (failed) dispatch(setError(`${failed}개 종목의 시세를 불러오지 못했습니다. 나머지 종목은 비교표에 추가했습니다.`));
+      if (failed) dispatch(setError(t('errors.partialImport', { count: failed })));
     } finally { dispatch(importFinished()); }
-  }, [stocks, dates, limits.stocks, limits.dates, dispatch]);
+  }, [stocks, dates, limits.stocks, limits.dates, dispatch, t, errorText]);
 
   const importFromUrl = useCallback(async (signal: AbortSignal) => {
     if (signal.aborted) return;
@@ -268,7 +271,7 @@ function ComparePageContent() {
       importedRef.current = source;
       const selected = previewStocks.filter(item => !stocks.some(stock => stock.ticker === item.ticker && stock.market === item.market));
       if (selected.length + stocks.length > limits.stocks) {
-        dispatch(setError(`종목은 최대 ${limits.stocks}개까지 비교할 수 있습니다. 기존 종목을 지운 뒤 이 링크를 다시 열어 주세요.`));
+        dispatch(setError(t('errors.stockLimit', { limit: limits.stocks })));
         return;
       }
       if (!selected.length) return;
@@ -279,12 +282,12 @@ function ComparePageContent() {
         try {
           for (const [index, { ticker, market }] of selected.entries()) {
             try {
-              const stock = await loadStock(ticker, market, ticker, selectedDates);
+              const stock = await loadStock(ticker, market, ticker, selectedDates, errorText);
               dispatch(stockReceived({ stock, limit: limits.stocks }));
             } catch { failed++; }
             dispatch(importAdvanced(index + 1));
           }
-          if (failed) dispatch(setError(`${failed}개 종목의 시세를 불러오지 못했습니다.`));
+          if (failed) dispatch(setError(t('errors.partialLink', { count: failed })));
         } finally { dispatch(importFinished()); }
       })();
       return;
@@ -298,7 +301,7 @@ function ComparePageContent() {
     if (!tickers.length) return;
     const selectedDate = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`;
     if (!isComparisonDate(selectedDate)) {
-      dispatch(setError('비교 날짜는 오늘 또는 이전의 올바른 날짜를 선택해 주세요.'));
+      dispatch(setError(t('errors.invalidDate')));
       return;
     }
     const source = comparisonImportSource(market, date, tickers, params.get('request'));
@@ -307,7 +310,7 @@ function ComparePageContent() {
     const request: ScreenerImport = { source, market, date: selectedDate, tickers };
     if (planComparisonImport(stocks, tickers, market, limits.stocks).exceedsLimit) setPendingImport(request);
     else void runImport(request, false);
-  }, [dates, limits.stocks, importSource, stocks, runImport, searchParams, dispatch]);
+  }, [dates, limits.stocks, importSource, stocks, runImport, searchParams, dispatch, t, errorText]);
   useClientQuery(comparisonReady && !sessionLoading && !loading && !dateLoading ? importFromUrl : null);
   const pricesByStock = useMemo(() => new Map(stocks.map(stock => [stock.id, comparisonPrices(stock, dates)])), [stocks, dates]);
   const priceReturns = useMemo(() => calculatePriceReturns(stocks.flatMap(stock => dates.map(date => ({
@@ -330,9 +333,9 @@ function ComparePageContent() {
     const code = ((searchData?.corpCodeJson ?? corpCodes) as Record<string, { stock_code?: string }>)[value]?.stock_code ?? (/^[A-Z0-9]{6}$/i.test(value) ? value.toUpperCase() : undefined);
     const isUs = !code && (usTickers.has(upper) || isUsTicker(upper));
     const ticker = code ?? (isUs ? upper : '');
-    if (!ticker) { dispatch(setError('종목명 또는 6자리 종목코드를 확인해 주세요. 미국 종목은 티커를 입력할 수 있습니다.')); return; }
+    if (!ticker) { dispatch(setError(t('errors.stockInput'))); return; }
     if (stocks.some(stock => stock.ticker === ticker && stock.market === (isUs ? 'US' : 'KR'))) {
-      dispatch(setError('이미 추가한 종목입니다. 날짜를 추가하면 해당 종목의 가격도 함께 조회됩니다.')); return;
+      dispatch(setError(t('errors.duplicate'))); return;
     }
     if (!dates.length) {
       for (const date of selectedDates) dispatch(dateLoadStarted(date));
@@ -340,7 +343,7 @@ function ComparePageContent() {
     }
     dispatch(stockLoadStarted());
     try {
-      const stock = await loadStock(ticker, isUs ? 'US' : 'KR', value, selectedDates);
+      const stock = await loadStock(ticker, isUs ? 'US' : 'KR', value, selectedDates, errorText);
       dispatch(stockReceived({ stock, limit: limitsRef.current.stocks }));
       const recent = recentStocksRef.current;
       if (recent) {
@@ -350,7 +353,7 @@ function ComparePageContent() {
         ].slice(0, RECENT_STOCKS_LIMIT));
       }
       dispatch(setQuery(''));
-    } catch (e) { dispatch(setError(e instanceof Error ? e.message : '종목 정보를 불러오지 못했습니다.')); }
+    } catch (e) { dispatch(setError(errorText(e, 'stockInfoShort'))); }
     finally { dispatch(stockLoadFinished()); }
   }
 
@@ -361,7 +364,7 @@ function ComparePageContent() {
     dispatch(dateLoadStarted(date));
     await Promise.all(stocks.map(async stock => {
       const result = await getHistoricalPrice(stock.ticker, stock.market, date, await getPriceSources(stock.ticker, stock.market))
-        .catch(e => ({ error: e instanceof Error ? e.message : '가격을 불러오지 못했습니다.' }));
+        .catch(e => ({ error: errorText(e) }));
       dispatch(datePriceReceived({ id: stock.id, date, price: result }));
     }));
     dispatch(dateLoadFinished());
@@ -427,7 +430,7 @@ function ComparePageContent() {
         <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("stockCount", { count: stocks.length, limit: limits.stocks })}</p>
         {sessionStatus === 'unauthenticated' && <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("guestLimit", { guestStocks: GUEST_LIMITS.stocks, guestDates: GUEST_LIMITS.dates, memberStocks: MEMBER_LIMITS.stocks, memberDates: MEMBER_LIMITS.dates })}</p>}
         {importProgress && <p role="status" className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{t("importing", importProgress)}</p>}
-        {directory === "failed" && !error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">검색용 종목 목록을 불러오지 못했습니다. 종목코드나 티커로 추가해 주세요.</p>}
+        {directory === "failed" && !error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">{t('errors.directory')}</p>}
         {error && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       </section>
 
@@ -572,7 +575,7 @@ function ComparePageContent() {
           </div>)}
         </div>
       </SecondarySection>}
-      {isAdmin && <p className="mt-5 text-xs leading-5 text-neutral-500">출처: 한국투자증권(시세·지표), 금융위원회 · 공공데이터포털(과거 시가총액 보완). <Link href="/data-sources" className="underline">데이터별 출처 및 이용 조건</Link></p>}
+      {isAdmin && <p className="mt-5 text-xs leading-5 text-neutral-500">{t.rich("sources", { link: chunks => <Link href="/data-sources" className="underline">{chunks}</Link> })}</p>}
       <p className="mt-5 max-w-prose text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("returnNotice")}</p>
       <SecondarySection title={t("method")} className="mt-3">
         <p className="mt-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("methodKr")}</p>

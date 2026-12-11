@@ -1,10 +1,25 @@
+import { koTranslate } from '@/lib/utils/libText';
+
+const koResearch = koTranslate('research');
+
+/** 화면은 code·values 로 사전(research.errors.<code>)을 다시 읽어 그 언어로 보여 준다. message 는 한국어다. */
+export class ResearchError extends Error {
+    readonly code: string;
+    readonly values: Record<string, string | number>;
+    constructor(code: string, values: Record<string, string | number> = {}) {
+        super(koResearch(`errors.${code}`, values));
+        this.code = code;
+        this.values = values;
+    }
+}
+
 export const FACTORS = [
-    { key: 'pbr', label: 'PBR', lower: true },
-    { key: 'per', label: 'PER', lower: true },
-    { key: 'roe', label: 'ROE', lower: false },
-    { key: 'ncav_ratio', label: 'NCAV 비율', lower: false },
-    { key: 'momentum20', label: '20기간 모멘텀', lower: false },
-    { key: 'momentum60', label: '60기간 모멘텀', lower: false },
+    { key: 'pbr', lower: true },
+    { key: 'per', lower: true },
+    { key: 'roe', lower: false },
+    { key: 'ncav_ratio', lower: false },
+    { key: 'momentum20', lower: false },
+    { key: 'momentum60', lower: false },
 ] as const;
 export type FactorKey = typeof FACTORS[number]['key'];
 export type FactorRule = { key: FactorKey; weight: number; lower: boolean; min?: number; max?: number };
@@ -19,7 +34,7 @@ export function scanResearchRows(items: Record<string, any>[], date: string): Re
     };
     return items.map(item => {
         const close = number(item.last_price);
-        if (close == null || close <= 0 || !item.ticker) throw new Error(`${item.ticker ?? '종목'}: 스냅샷 가격 또는 종목코드가 없습니다.`);
+        if (close == null || close <= 0 || !item.ticker) throw new ResearchError('snapshotPrice', { ticker: item.ticker ?? koResearch('errors.stock') });
         const row: ResearchRow = { date, availableDate: date, ticker: item.ticker, name: item.name, close };
         for (const { key } of FACTORS) if (key !== 'roe') row[key] = number(item[key]);
         const eps = number(item.eps), bps = number(item.bps), roe = number(item.roe);
@@ -30,10 +45,10 @@ export function scanResearchRows(items: Record<string, any>[], date: string): Re
 }
 
 export function rankFactors(rows: ResearchRow[], rules: FactorRule[]) {
-    if (rules.some(r => !Number.isFinite(r.weight) || r.weight < 0 || r.weight > 100 || (r.min != null && !Number.isFinite(r.min)) || (r.max != null && !Number.isFinite(r.max)) || (r.min != null && r.max != null && r.min > r.max))) throw new Error('가중치와 지표 범위를 확인해 주세요.');
+    if (rules.some(r => !Number.isFinite(r.weight) || r.weight < 0 || r.weight > 100 || (r.min != null && !Number.isFinite(r.min)) || (r.max != null && !Number.isFinite(r.max)) || (r.min != null && r.max != null && r.min > r.max))) throw new ResearchError('ruleRange');
     const active = rules.filter(r => r.weight > 0 || r.min != null || r.max != null);
     const totalWeight = active.reduce((sum, r) => sum + r.weight, 0);
-    if (totalWeight <= 0) throw new Error('팩터 가중치를 하나 이상 입력해 주세요.');
+    if (totalWeight <= 0) throw new ResearchError('noWeight');
     const eligible = rows.filter(row => row.availableDate <= row.date && active.every(rule => {
         const value = row[rule.key];
         return value != null && Number.isFinite(value) && (!['pbr', 'per'].includes(rule.key) || value > 0)
@@ -73,28 +88,28 @@ export function parseResearchCsv(text: string): ResearchRow[] {
                 if (ch === '\r' && text[i + 1] === '\n') i++;
             }
         } else cell += ch;
-        if (records.length > 50000) throw new Error('CSV는 50,000행 이하로 입력해 주세요.');
+        if (records.length > 50000) throw new ResearchError('csvRows');
     }
-    if (quoted) throw new Error('CSV의 따옴표가 닫히지 않았습니다.');
+    if (quoted) throw new ResearchError('csvQuote');
     row.push(cell.trim()); if (row.some(Boolean)) records.push(row);
     const headers = records.shift() ?? [];
-    if (records.length > 50000) throw new Error('CSV는 50,000행 이하로 입력해 주세요.');
-    for (const key of ['date', 'available_date', 'ticker', 'close']) if (!headers.includes(key)) throw new Error(`CSV에 ${key} 열이 필요합니다.`);
-    if (new Set(headers).size !== headers.length) throw new Error('CSV 열 이름이 중복되어 있습니다.');
+    if (records.length > 50000) throw new ResearchError('csvRows');
+    for (const key of ['date', 'available_date', 'ticker', 'close']) if (!headers.includes(key)) throw new ResearchError('csvColumn', { key });
+    if (new Set(headers).size !== headers.length) throw new ResearchError('csvDuplicateHeader');
     const seen = new Set<string>();
     return records.map((record, index) => {
-        if (record.length !== headers.length) throw new Error(`${index + 2}행의 열 수를 확인해 주세요.`);
+        if (record.length !== headers.length) throw new ResearchError('csvColumnCount', { row: String(index + 2) });
         const data = Object.fromEntries(headers.map((key, i) => [key, record[i]]));
         const close = data.close === '' ? NaN : Number(data.close);
-        if (!validDate(data.date) || !validDate(data.available_date) || !data.ticker || !Number.isFinite(close) || close < 0) throw new Error(`${index + 2}행의 날짜·종목·가격을 확인해 주세요.`);
+        if (!validDate(data.date) || !validDate(data.available_date) || !data.ticker || !Number.isFinite(close) || close < 0) throw new ResearchError('csvRowValues', { row: String(index + 2) });
         const id = `${data.date}:${data.ticker}`;
-        if (seen.has(id)) throw new Error(`${index + 2}행의 날짜·종목이 중복되어 있습니다.`);
+        if (seen.has(id)) throw new ResearchError('csvDuplicateRow', { row: String(index + 2) });
         seen.add(id);
         const result: ResearchRow = { date: data.date, availableDate: data.available_date, ticker: data.ticker, name: data.name, close };
         for (const { key } of FACTORS) {
             if (data[key] != null && data[key] !== '') {
                 const number = Number(data[key]);
-                if (!Number.isFinite(number)) throw new Error(`${index + 2}행의 ${key} 값을 확인해 주세요.`);
+                if (!Number.isFinite(number)) throw new ResearchError('csvValue', { row: String(index + 2), key });
                 result[key] = number;
             }
         }
@@ -119,14 +134,14 @@ export function withHistoricalMomentum(rows: ResearchRow[]): ResearchRow[] {
 }
 
 export function backtestFactors(rows: ResearchRow[], rules: FactorRule[], topN: number, rebalance: number, costBps: number) {
-    if (!Number.isInteger(topN) || topN < 1 || topN > 100 || !Number.isInteger(rebalance) || rebalance < 1 || !Number.isFinite(costBps) || costBps < 0 || costBps > 500) throw new Error('보유 수·리밸런싱 주기·거래 비용을 확인해 주세요.');
+    if (!Number.isInteger(topN) || topN < 1 || topN > 100 || !Number.isInteger(rebalance) || rebalance < 1 || !Number.isFinite(costBps) || costBps < 0 || costBps > 500) throw new ResearchError('backtestSettings');
     const snapshots = new Map<string, ResearchRow[]>();
     for (const row of withHistoricalMomentum(rows)) {
         if (!snapshots.has(row.date)) snapshots.set(row.date, []);
         snapshots.get(row.date)!.push(row);
     }
     const dates = [...snapshots.keys()].sort();
-    if (dates.length < 3) throw new Error('과거 검증에는 서로 다른 날짜의 스냅샷이 3개 이상 필요합니다.');
+    if (dates.length < 3) throw new ResearchError('fewSnapshots');
     rankFactors([], rules); // 빈 날짜에도 잘못된 조건을 먼저 거절한다.
     let cash = 1, holdings = new Map<string, number>(), peak = 1, mdd = 0, totalCosts = 0, trades = 0;
     const curve = [{ date: dates[0], value: 1, holdings: [] as string[], signalDate: '' }];
@@ -134,7 +149,7 @@ export function backtestFactors(rows: ResearchRow[], rules: FactorRule[], topN: 
         const current = new Map(snapshots.get(dates[i])!.map(row => [row.ticker, row]));
         const quote = (ticker: string) => {
             const price = current.get(ticker)?.close;
-            if (price == null) throw new Error(`${dates[i]} ${ticker}: 보유·매수 종목의 가격이 없습니다. 누락 종목을 임의로 제외하지 않습니다.`);
+            if (price == null) throw new ResearchError('missingPrice', { date: dates[i], ticker });
             return price;
         };
         const positions = new Map([...holdings].map(([ticker, shares]) => [ticker, shares * quote(ticker)]));
@@ -143,7 +158,7 @@ export function backtestFactors(rows: ResearchRow[], rules: FactorRule[], topN: 
         if ((i - 1) % rebalance === 0 && value > 0) {
             signalDate = dates[i - 1];
             const targets = rankFactors(snapshots.get(signalDate)!, rules).filter(row => row.close > 0).slice(0, topN);
-            for (const target of targets) if (quote(target.ticker) <= 0) throw new Error(`${dates[i]} ${target.ticker}: 매수 가능한 가격이 아닙니다.`);
+            for (const target of targets) if (quote(target.ticker) <= 0) throw new ResearchError('badPrice', { date: dates[i], ticker: target.ticker });
             const names = new Set(targets.map(row => row.ticker));
             const all = new Set([...names, ...positions.keys()]);
             const turnover = (net: number) => [...all].reduce((sum, ticker) => sum + Math.abs((names.has(ticker) ? net / names.size : 0) - (positions.get(ticker) ?? 0)), 0);
