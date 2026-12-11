@@ -6,7 +6,7 @@ export function screenerRisks(item: Record<string, any>, country: "KR" | "US" = 
     const headquarters = String(item.headquarters_country ?? "").trim().toUpperCase();
     const cap = scanMarketCap(item, country);
     // 홍콩 본사도 중국 규제·회계 감독 위험을 같이 진다(2026-12-10 직접 요청).
-    const chinese = ["CN", "CHN", "CHINA", "中国", "중국", "HK", "HKG", "HONG KONG", "香港", "홍콩"].includes(headquarters);
+    const chinese = ["CN", "CHN", "CHINA", "中国", "중국", "HK", "HKG", "HONG KONG", "香港", "홍콩"].includes(headquarters); // i18n-ignore 본사 국가 원문 매칭
     const china = country !== "US" ? false : !headquarters ? null : chinese;
     const chinaSmall = country !== "US" ? false
         : !headquarters || cap <= 0 ? null

@@ -35,7 +35,7 @@ export function StockValuationRow({ item, displayName, isUs, actions, comparison
         actions={actions} comparison={comparison} className={styles.ratioCard}>
         <StockValuationContent ticker={ticker} name={name} displayName={displayName}
             code={ticker !== displayName ? ticker : undefined} isUs={isUs} scanDate={item.scan_date ?? null}
-            reference={{ price, label: '스캔 기준가' }}
+            reference={{ price, label: '스캔 기준가' }} // i18n-ignore 라벨은 코드값, 번역은 watchlist-stock-row
             models={models.some(model => model.targetPrice !== null) ? models : []}
             emptyMessage={home("valuationMissing")}
             leading={<ComparisonCheckbox choice={comparison} name={displayName} />}

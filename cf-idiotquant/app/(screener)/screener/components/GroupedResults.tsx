@@ -40,8 +40,8 @@ export function buildGroups(list: Item[], mode: GroupMode): Group[] | null {
     if (mode === "none") return null;
     const keyOf = (i: Item): string =>
         mode === "sector"
-            ? (i.sector ?? i.industry ?? "기타")
-            : (STRATEGY_PRESETS_CLIENT.find(p => p.clientFilter?.(i))?.id ?? i.strategies?.[0] ?? "미분류");
+            ? (i.sector ?? i.industry ?? "기타") // i18n-ignore 묶음 키, 화면은 view.otherSector
+            : (STRATEGY_PRESETS_CLIENT.find(p => p.clientFilter?.(i))?.id ?? i.strategies?.[0] ?? "미분류"); // i18n-ignore 묶음 키, 화면은 unclassified
 
     const map = new Map<string, Item[]>();
     for (const i of list) {
@@ -113,7 +113,8 @@ export function GroupedResults({
                                     <SectorSprite sector={g.sector} color={sectorAccent(g.sector)} />
                                 </span>
                             )}
-                            <span className="text-[12.5px] font-extrabold text-neutral-900 dark:text-neutral-100 shrink-0">{g.sector ? g.label : g.key === "미분류" ? t("unclassified") : strategyText(g.key)}</span>
+                            {/* i18n-ignore 묶음 키 "기타"·"미분류" 비교 */}
+                            <span className="text-[12.5px] font-extrabold text-neutral-900 dark:text-neutral-100 shrink-0">{g.sector ? (g.key === "기타" ? t("view.otherSector") : g.label) : g.key === "미분류" ? t("unclassified") : strategyText(g.key)}</span>
                             <span className="px-1.5 py-0.5 rounded-full bg-brand-light dark:bg-brand-muted/40 text-brand-ink text-xs font-mono font-bold shrink-0">
                                 {t("groupCount", { count: g.rows.length })}
                             </span>
