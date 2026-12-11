@@ -285,7 +285,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                         const at = editor && (!unlocked(skill) || index + 1 < floor(skill.id))
                             ? null : countFor(withNewLevel(skill, index + 1));
                         return <li key={level.label} aria-current={levelOf(skill.id) === index + 1 ? 'true' : undefined}>
-                            <span>{t('levelRow', { level: index + 1, label: editor && index + 1 <= floor(skill.id) ? t('baseIncluded') : text.levelLabel(skill, index) })}</span>
+                            <span>{t('levelRow', { level: index + 1, label: editor && index + 1 <= floor(skill.id) ? t('basePoints', { points: index + 1 }) : text.levelLabel(skill, index) })}</span>
                             <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>
                         </li>;
                     })}
