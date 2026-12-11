@@ -23,7 +23,6 @@ export type BuildEditorOptions = {
     translate: BuildTranslate;
     trees: readonly TreeId[];
     skills: readonly Skill<ConditionId>[];
-    beforeTrees: ReactNode;
     pointsSpent: (build: Build, tree?: TreeId) => number;
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
@@ -216,8 +215,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
                 : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
         </header>
-
-        {editor?.beforeTrees}
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}

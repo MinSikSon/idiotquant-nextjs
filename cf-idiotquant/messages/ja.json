@@ -1525,7 +1525,6 @@
     "title": "銘柄発掘スキル",
     "strategy": "基本戦略",
     "direct": "自分で設定",
-    "pointBreakdown": "基本戦略 {preset} · 追加 {extra}ポイント",
     "presetLevel": "{label} · 基本戦略",
     "basePoints": "基本戦略 · {points}ポイント",
     "pointsUsed": "使用 {points}ポイント",
@@ -1604,6 +1603,9 @@
     "previewHint": "ビルドスコア順・取るとすぐ更新",
     "previewAll": "{count}銘柄をすべて見る",
     "previewEmpty": "このビルドに合う銘柄はありません。",
-    "previewScore": "{score}点"
+    "previewScore": "{score}点",
+    "strategyStepHint": "選ぶとビルドが埋まり、下で調整できます",
+    "buildStep": "投資ビルド",
+    "buildStepHint": "ポイントで条件を調整"
   }
 }

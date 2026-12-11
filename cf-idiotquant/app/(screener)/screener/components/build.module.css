@@ -215,30 +215,32 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
-.strategyPicker { min-width: 0; margin: 16px 0 0; }
-.strategyCards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6rem, 1fr); gap: 8px; overflow-x: auto; padding: 3px 3px 8px; scroll-padding-inline: 3px; }
+/* 스크리너의 번호 단계. 메일 화면(1 시장 · 2 투자 빌드)과 같은 머리말과 입체 토글 카드를 쓴다. */
+.discoverySteps > * + * { margin-top: 10px; }
+.step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; color: var(--service-ink); white-space: nowrap; }
+.step i { color: var(--service-accent-ink); font-style: normal; }
+.step small { min-width: 0; margin-inline-start: auto; color: var(--service-muted); font-size: .75rem; font-weight: 600; text-align: end; white-space: normal; }
+.strategyPicker {
+  min-width: 0; margin: 0 0 16px; padding: 14px 16px 12px; border: 1.5px solid var(--service-ink); border-radius: 14px; color: var(--service-ink);
+  background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel);
+}
+.strategyCards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 1fr); gap: 10px; overflow-x: auto; margin-top: 10px; padding: 3px 3px 8px; scroll-padding-inline: 3px; }
 .strategyCards button {
-  display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; align-items: start;
-  gap: 4px; min-height: 96px; padding: 7px 4px;
-  border: 1.5px solid var(--build-edge); border-radius: 9px; background: var(--build-paper);
-  box-shadow: 0 3px var(--build-edge); text-align: center;
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 60px; padding: 8px 12px;
+  border: 1.5px solid var(--service-ink); border-radius: 12px; background: var(--service-panel); color: var(--service-ink);
+  box-shadow: 0 3px 0 var(--service-ink); text-align: start;
 }
-.strategyCards button:first-child { border-style: dashed; }
-.strategyCards button[aria-pressed="true"] { border-color: var(--build-on-ink); background: var(--build-on-face); outline: 1px solid var(--build-on-ink); }
-.strategyCards button:disabled { cursor: not-allowed; border-style: dashed; }
-.strategyCards button:not(:disabled):hover { translate: 0 -1.5px; box-shadow: 0 4.5px var(--build-edge); }
-.strategyCards button:not(:disabled):active { translate: 0 1.5px; box-shadow: 0 1.5px var(--build-edge); }
-.strategyCards strong { font-size: .875rem; line-height: 1.25; }
-.strategyCards span, .strategyNote { color: var(--build-muted); font-size: .75rem; line-height: 1.4; }
-.strategyCards .strategyIcon {
-  display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%;
-  border: 1px solid var(--build-edge); font-size: .6875rem; font-weight: 800; color: var(--build-ink);
+.strategyCards button[aria-pressed="true"] { background: var(--service-accent); color: var(--service-accent-ink); }
+.strategyCards button:disabled { cursor: not-allowed; border-style: dashed; box-shadow: none; color: var(--service-muted); }
+.strategyCards button:not(:disabled):hover { translate: 0 -1.5px; box-shadow: 0 4.5px 0 var(--service-ink); }
+.strategyCards button:not(:disabled):active { translate: 0 1.5px; box-shadow: 0 1.5px 0 var(--service-ink); }
+.strategyCheck { grid-row: span 2; display: grid; width: 22px; height: 22px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; }
+.strategyCards strong { font-size: .9375rem; line-height: 1.3; }
+.strategyCards span:last-child { color: var(--service-muted); font-size: .75rem; line-height: 1.4; }
+.strategyCards span b { color: var(--service-accent-ink); font-weight: 800; }
+@media (min-width: 768px) {
+  .strategyCards { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); overflow: visible; }
 }
-.strategyCards button[aria-pressed="true"] .strategyIcon { background: var(--build-on); color: var(--service-action-ink); }
-.strategyCards .strategyCost { color: var(--build-on-ink); font-weight: 800; }
-.strategyNote { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; padding: 7px 10px; border: 1px dashed var(--build-edge); border-radius: 7px; background: var(--build-paper); }
-.strategyNote strong { color: var(--build-ink); }
-.baseMark { margin-inline-start: auto; color: var(--build-on-ink); font-weight: 700; white-space: nowrap; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
 [data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }

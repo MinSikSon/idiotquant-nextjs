@@ -1525,7 +1525,6 @@
     "title": "Discovery Skills",
     "strategy": "Starting strategy",
     "direct": "Start from scratch",
-    "pointBreakdown": "Preset {preset} · Extra {extra} points",
     "presetLevel": "{label} · Preset",
     "basePoints": "Preset · {points} pt",
     "pointsUsed": "{points} points used",
@@ -1604,6 +1603,9 @@
     "previewHint": "By build score · updates as you build",
     "previewAll": "See all {count} stocks",
     "previewEmpty": "No stocks match this build.",
-    "previewScore": "{score} pts"
+    "previewScore": "{score} pts",
+    "strategyStepHint": "Fills the build; fine-tune it below",
+    "buildStep": "Investment build",
+    "buildStepHint": "Refine with points"
   }
 }
