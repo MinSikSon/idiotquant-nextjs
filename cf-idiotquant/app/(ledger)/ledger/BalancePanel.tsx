@@ -18,12 +18,15 @@
 // 보여야 「좋아지고 있다」가 눈에 들어온다.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
     CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer,
     Tooltip, XAxis, YAxis,
 } from "recharts";
 
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/locales";
+import { compactAxis, monthParams, wonIn } from "./format";
 import {
     balancePoints, balanceItems, balanceTotals, carryChoices, mergeByName, netWorth, BALANCE_RANGES,
     type BalancePoint, type LedgerBalance, type BalanceItem, type CarryChoice,
@@ -42,22 +45,7 @@ interface DraftItem {
     rate: string;
 }
 
-const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
-
-/** 축과 막대 라벨용. 달력 칸과 같은 규칙으로 만·억까지 접는다. */
-function compact(n: number) {
-    const abs = Math.abs(n);
-    const sign = n < 0 ? "−" : "";
-    if (abs >= 100_000_000) {
-        const eok = abs / 100_000_000;
-        return `${sign}${eok >= 100 ? Math.round(eok) : Math.round(eok * 10) / 10}억`;
-    }
-    if (abs >= 10_000) {
-        const man = abs / 10_000;
-        return `${sign}${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`;
-    }
-    return `${sign}${abs.toLocaleString("ko-KR")}`;
-}
+type Translate = (key: string, values?: Record<string, string | number | ((chunks: React.ReactNode) => React.ReactNode)>) => string;
 
 /**
  * 'YYYY-MM' → '3월'. **1월만 해로 적는다** — 열두 칸에 연도를 다 적으면 안 읽히고,
@@ -66,11 +54,12 @@ function compact(n: number) {
  * 「2026」이 아니라 「26년」인 것은, 「월」이 붙은 칸들 사이에서 숫자만 있으면
  * 그것도 달로 읽히기 때문이다.
  */
-const monthTick = (m: string) => (m.endsWith("-01") ? `${m.slice(2, 4)}년` : `${Number(m.slice(5))}월`);
+const monthTick = (t: Translate, m: string) =>
+    (m.endsWith("-01") ? t("yearTick", monthParams(t, m)) : t("monthOnly", monthParams(t, m)));
 
 /** 「11월」. 해가 다르면 「25년 11월」. */
-const monthName = (m: string, from: string) =>
-    `${m.slice(0, 4) === from.slice(0, 4) ? "" : `${m.slice(2, 4)}년 `}${Number(m.slice(5))}월`;
+const monthName = (t: Translate, m: string, from: string) =>
+    (m.slice(0, 4) === from.slice(0, 4) ? t("monthOnly", monthParams(t, m)) : t("monthWithYear", monthParams(t, m)));
 
 /* ── 색 ───────────────────────────────────────────────────────────
  * 자산·부채·순자산은 극성(늘었나 줄었나)이 아니라 **서로 다른 세 정체성**이다.
@@ -90,15 +79,15 @@ const monthName = (m: string, from: string) =>
  * 툴팁의 색 점이 투명하게 빠졌었다(계산된 배경색이 `rgba(0,0,0,0)`). */
 const SERIES = {
     assets: {
-        key: "assets", label: "자산",
+        key: "assets",
         cls: "text-[#2a78d6] dark:text-[#3987e5]", dot: "bg-[#2a78d6] dark:bg-[#3987e5]",
     },
     liabilities: {
-        key: "liabilities", label: "부채",
+        key: "liabilities",
         cls: "text-[#eb6834] dark:text-[#d95926]", dot: "bg-[#eb6834] dark:bg-[#d95926]",
     },
     net: {
-        key: "net", label: "순자산",
+        key: "net",
         cls: "text-[#1baf7a] dark:text-[#199e70]", dot: "bg-[#1baf7a] dark:bg-[#199e70]",
     },
 } as const;
@@ -116,7 +105,7 @@ const SERIES = {
  * 놓은 뒤 가는 선으로 점과 이어준다 — 겹치는 라벨을 그냥 쌓으면 선에서
  * 떨어져 나가 잡음이 된다는 게 이 방식을 쓰는 이유다.
  */
-function seriesEndLabel(s: (typeof SERIES)[keyof typeof SERIES], lastIndex: number, offsetY: number | undefined) {
+function seriesEndLabel(s: (typeof SERIES)[keyof typeof SERIES], lastIndex: number, offsetY: number | undefined, compact: (n: number) => string) {
     return function SeriesEndLabel(props: { x?: string | number; y?: string | number; index?: number; value?: string | number }) {
         const { x, y, index, value } = props;
         if (index !== lastIndex || x == null || y == null || value == null) return null;
@@ -197,12 +186,13 @@ function useEndLabelOffsets(ref: { current: HTMLDivElement | null }, points: Bal
  * 툴팁에서 이미 한 번 고쳤으니, 범례도 같은 방식(고정 `dot` 클래스)으로 직접 그린다.
  */
 function CompareLegend() {
+    const t = useTranslations("ledger.balance");
     return (
         <div className="flex items-center gap-3">
             {Object.values(SERIES).map(s => (
                 <span key={s.key} className="inline-flex items-center gap-1 text-[11px] font-black">
                     <span className={cn("inline-block h-2 w-2 rounded-full", s.dot)} />
-                    <span className="text-neutral-500 dark:text-neutral-400">{s.label}</span>
+                    <span className="text-neutral-500 dark:text-neutral-400">{t(s.key)}</span>
                 </span>
             ))}
         </div>
@@ -210,6 +200,8 @@ function CompareLegend() {
 }
 
 function CompareTooltip({ active, payload }: { active?: boolean; payload?: { payload: BalancePoint }[] }) {
+    const t = useTranslations("ledger.balance");
+    const locale = useLocale() as Locale;
     if (!active || !payload?.length) return null;
     const p = payload[0]!.payload;
     return (
@@ -222,8 +214,8 @@ function CompareTooltip({ active, payload }: { active?: boolean; payload?: { pay
             ] as const).map(([s, v]) => (
                 <div key={s.key} className="mt-0.5 flex items-center gap-1.5 text-[12px] font-bold tabular-nums">
                     <span className={cn("inline-block h-2 w-2 rounded-full", s.dot)} />
-                    <span className="text-neutral-500 dark:text-neutral-400">{s.label}</span>
-                    <span className="ml-auto text-neutral-800 dark:text-neutral-100">{won(v)}</span>
+                    <span className="text-neutral-500 dark:text-neutral-400">{t(s.key)}</span>
+                    <span className="ml-auto text-neutral-800 dark:text-neutral-100">{wonIn(v, locale)}</span>
                 </div>
             ))}
         </div>
@@ -253,6 +245,12 @@ export function BalancePanel({
     onSave: (assets: number, liabilities: number, items: BalanceItem[]) => Promise<string | null>;
     onClear: () => void;
 }) {
+    const tl = useTranslations("ledger");
+    const t = useTranslations("ledger.balance");
+    const locale = useLocale() as Locale;
+    const tx = tl as never as Translate;
+    const won = (n: number) => wonIn(n, locale);
+    const compact = (n: number) => compactAxis(n, locale);
     const points = useMemo(() => balancePoints(balances), [balances]);
     const thisMonth = balances.find(b => b.month === month) ?? null;
     const here = points.find(p => p.month === month) ?? null;
@@ -289,7 +287,7 @@ export function BalancePanel({
     // 가장 가까운 앞 달 기록. 바로 앞 달을 건너뛰었으면 그 전 달이다.
     const source = balances.filter(b => b.month < month).sort((a, b) => b.month.localeCompare(a.month))[0] ?? null;
     const sourceItems = balanceItems(source);
-    const sourceName = source ? monthName(source.month, month) : "";
+    const sourceName = source ? monthName(tx, source.month, month) : "";
     /** 시트를 연 순간의 후보. 고르는 동안 목록이 움직이지 않게 그때 값으로 고정한다. */
     const [pick, setPick] = useState<{ choices: CarryChoice[]; same: BalanceItem[]; on: Set<number> } | null>(null);
     const [carried, setCarried] = useState<number | null>(null);
@@ -334,18 +332,18 @@ export function BalancePanel({
         for (const item of draft) {
             const rate = item.rate.trim() === "" ? null : Number(item.rate);
             if (!item.name.trim() || !item.amount.trim()) {
-                setSaveError("각 항목의 이름과 금액을 입력해 주세요.");
+                setSaveError(t("errItems"));
                 return;
             }
             if (rate !== null && (!Number.isFinite(rate) ||
                 !/^-?\d+(\.\d+)?$/.test(item.rate) || (item.kind === "liability" && rate < 0))) {
-                setSaveError("수익률은 숫자로, 부채의 연 이자율은 0 이상의 숫자로 입력해 주세요.");
+                setSaveError(t("errRate"));
                 return;
             }
             items.push({ kind: item.kind, name: item.name.trim(), amount: numOf(item.amount), rate });
         }
         if (totals.assets > 1e15 || totals.liabilities > 1e15) {
-            setSaveError("자산·부채 합계는 각각 1,000조 원 이하여야 합니다.");
+            setSaveError(t("errMax"));
             return;
         }
         const failed = await onSave(totals.assets, totals.liabilities, items);
@@ -356,7 +354,7 @@ export function BalancePanel({
     return (
         <section className={CARD_CLS}>
             <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark">
-                <h2 className={FIELD_LABEL_CLS}>자산 · 부채</h2>
+                <h2 className={FIELD_LABEL_CLS}>{t("heading")}</h2>
                 {!open && (
                     <button
                         type="button"
@@ -368,7 +366,7 @@ export function BalancePanel({
                         }}
                         className="min-h-[34px] px-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark text-[11px] font-black text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted transition-colors"
                     >
-                        {thisMonth ? "고치기" : sourceItems.length ? `${sourceName} 값 이어 적기` : "이 달 적기"}
+                        {thisMonth ? t("edit") : sourceItems.length ? t("continueFrom", { source: sourceName }) : t("writeThis")}
                     </button>
                 )}
             </div>
@@ -380,7 +378,7 @@ export function BalancePanel({
                         지난해 열두 달을 채우는 데 스무 번을 눌러야 한다. 고르면 보고 있는
                         달 자체가 옮겨가고(`onMonth`), 폼은 그 달 값으로 다시 채워진다. */}
                     <div className="flex items-center justify-between gap-2">
-                        <label htmlFor="bal-month" className={FIELD_LABEL_CLS}>어느 달</label>
+                        <label htmlFor="bal-month" className={FIELD_LABEL_CLS}>{t("whichMonth")}</label>
                         <input
                             id="bal-month" type="month"
                             value={month}
@@ -394,24 +392,24 @@ export function BalancePanel({
                         <div className="flex items-center justify-between gap-2">
                             <p className="text-[11px] text-neutral-500 dark:text-neutral-400" aria-live="polite">
                                 {carried === null
-                                    ? <>같은 이름의 항목끼리 맞춰 {sourceName} 값을 가져옵니다.</>
-                                    : <><b className="font-black">{sourceName} 값 {carried}개를 반영했습니다.</b> 저장해야 바뀝니다.</>}
+                                    ? <>{t("carryHint", { source: sourceName })}</>
+                                    : <>{t.rich("carried", { source: sourceName, count: carried, b: (chunks) => <b className="font-black">{chunks}</b> })}</>}
                             </p>
                             <button
                                 type="button" disabled={mutating} onClick={() => openPick(draft)}
                                 className="shrink-0 min-h-[36px] px-3 rounded-lg border-2 border-brand text-xs font-black text-brand-ink disabled:opacity-40"
                             >
-                                {sourceName} 값 반영
+                                {t("applySource", { source: sourceName })}
                             </button>
                         </div>
                     )}
                     <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                        그 달 <b className="font-black">말 기준</b>입니다. 순자산은 자산에서 부채를 뺀 값이라 따로 적지 않습니다.
+                        {t.rich("endOfMonth", { b: (chunks) => <b className="font-black">{chunks}</b> })}
                     </p>
                     <fieldset disabled={mutating} className="flex flex-col gap-4 disabled:opacity-60">
                         {(["asset", "liability"] as const).map(kind => {
-                            const label = kind === "asset" ? "자산" : "부채";
-                            const rateLabel = kind === "asset" ? "수익률 (%)" : "연 이자율 (%)";
+                            const label = kind === "asset" ? t("assets") : t("liabilities");
+                            const rateLabel = kind === "asset" ? t("rateAsset") : t("rateLiability");
                             return (
                                 <div key={kind} className="flex flex-col gap-2">
                                     <div className="flex items-center justify-between gap-2">
@@ -422,20 +420,20 @@ export function BalancePanel({
                                                 setDraft(prev => [...prev, { id, kind, name: "", amount: "", rate: "" }]);
                                             }}
                                             className="min-h-[36px] px-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark text-xs font-bold text-brand-ink">
-                                            + {label} 추가
+                                            {t("addItem", { label })}
                                         </button>
                                     </div>
                                     {draft.filter(item => item.kind === kind).map((item, index) => (
                                         <div key={item.id} className="grid grid-cols-2 gap-2 rounded-xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-canvas dark:bg-surface-dark-canvas p-3">
                                             <label className="col-span-2 text-[11px] font-bold text-neutral-500">
-                                                {label} 이름
+                                                {t("itemName", { label })}
                                                 <input type="text" maxLength={80} value={item.name}
-                                                    placeholder={kind === "asset" ? "예: 예금, 주식, 부동산" : "예: 주택담보대출, 카드값"}
+                                                    placeholder={kind === "asset" ? t("placeholderAsset") : t("placeholderLiability")}
                                                     onChange={e => updateItem(item.id, { name: e.target.value })}
                                                     className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-2 text-sm text-neutral-900 dark:text-white" />
                                             </label>
                                             <label className="min-w-0 text-[11px] font-bold text-neutral-500">
-                                                금액 (원)
+                                                {t("amountWon")}
                                                 <input type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={item.amount}
                                                     onChange={e => updateItem(item.id, { amount: fmt(digits(e.target.value)) })}
                                                     onFocus={e => e.currentTarget.select()}
@@ -443,24 +441,24 @@ export function BalancePanel({
                                             </label>
                                             <label className="min-w-0 text-[11px] font-bold text-neutral-500">
                                                 {rateLabel}
-                                                <input type="text" inputMode={kind === "asset" ? "text" : "decimal"} autoComplete="off" placeholder="선택 입력" value={item.rate}
+                                                <input type="text" inputMode={kind === "asset" ? "text" : "decimal"} autoComplete="off" placeholder={t("optional")} value={item.rate}
                                                     onChange={e => updateItem(item.id, { rate: e.target.value })}
                                                     className="mt-1 w-full min-w-0 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-2 text-right text-sm tabular-nums text-neutral-900 dark:text-white" />
                                             </label>
-                                            <button type="button" aria-label={`${label} ${index + 1} ${item.name} 삭제`}
+                                            <button type="button" aria-label={t("deleteAria", { label, index: index + 1, name: item.name })}
                                                 onClick={() => setDraft(prev => prev.filter(row => row.id !== item.id))}
-                                                className="col-span-2 min-h-[36px] justify-self-end px-2 text-xs font-bold text-red-600 dark:text-red-400">항목 삭제</button>
+                                                className="col-span-2 min-h-[36px] justify-self-end px-2 text-xs font-bold text-red-600 dark:text-red-400">{t("deleteItem")}</button>
                                         </div>
                                     ))}
-                                    {!draft.some(item => item.kind === kind) && <p className="text-xs text-neutral-400">{label} 항목을 추가해 주세요.</p>}
+                                    {!draft.some(item => item.kind === kind) && <p className="text-xs text-neutral-400">{t("addPrompt", { label })}</p>}
                                 </div>
                             );
                         })}
                     </fieldset>
-                    <p className="text-[11px] text-neutral-500">자산 수익률은 손실 시 음수로 입력할 수 있습니다. 부채 이자율은 연 기준입니다. 항목은 총 200개까지 추가할 수 있습니다.</p>
+                    <p className="text-[11px] text-neutral-500">{t("rateNote")}</p>
                     {/* 치는 동안에도 순자산이 따라 움직인다 — 저장하기 전에 결과를 본다. */}
                     <div className="flex items-baseline justify-between px-1">
-                        <span className={FIELD_LABEL_CLS}>순자산</span>
+                        <span className={FIELD_LABEL_CLS}>{t("net")}</span>
                         <span className={cn(
                             "text-[17px] font-black tabular-nums",
                             netWorth(totals) < 0 ? "text-red-600 dark:text-red-400" : "text-brand-ink",
@@ -472,7 +470,7 @@ export function BalancePanel({
                         때만 뜨고 공유 시트 안에만 있어서, 저장 실패가 화면 어디에도 안 남았다. */}
                     {saveError && (
                         <p role="alert" className="text-xs font-bold text-red-600 dark:text-red-400">
-                            저장하지 못했습니다. {saveError}
+                            {t("saveFailed", { error: saveError })}
                         </p>
                     )}
                     <div className="flex gap-2">
@@ -480,7 +478,7 @@ export function BalancePanel({
                             type="button" disabled={mutating} onClick={() => { setOpen(false); setSaveError(null); }}
                             className="min-h-[44px] px-4 rounded-xl border border-neutral-200 dark:border-border-subtle-dark text-[13px] font-black text-neutral-500"
                         >
-                            그만두기
+                            {t("giveUp")}
                         </button>
                         {thisMonth && (
                             <button
@@ -489,20 +487,20 @@ export function BalancePanel({
                                 disabled={mutating}
                                 className="min-h-[44px] px-4 rounded-xl border border-neutral-200 dark:border-border-subtle-dark text-[13px] font-black text-red-600 disabled:opacity-40"
                             >
-                                지우기
+                                {t("erase")}
                             </button>
                         )}
                         <button
                             type="button" onClick={save} disabled={mutating}
                             className="service-button flex-1 min-h-[44px] bg-brand text-brand-on text-[13px] font-black disabled:opacity-40"
                         >
-                            {mutating ? "저장 중…" : "저장"}
+                            {mutating ? tl("saving") : tl("save")}
                         </button>
                     </div>
                 </div>
             ) : thisMonth ? (
                 <div className="px-4 pt-3.5 pb-3 text-center border-b border-neutral-100 dark:border-border-subtle-dark">
-                    <div className={FIELD_LABEL_CLS}>순자산</div>
+                    <div className={FIELD_LABEL_CLS}>{t("net")}</div>
                     <div className={cn(
                         "mt-0.5 text-[27px] font-black tracking-[-0.03em] tabular-nums",
                         netWorth(thisMonth) < 0 ? "text-red-600 dark:text-red-400" : "text-brand-ink",
@@ -510,25 +508,26 @@ export function BalancePanel({
                         {won(netWorth(thisMonth))}
                     </div>
                     <div className="mt-1 text-[11px] font-bold text-neutral-400 dark:text-neutral-500 tabular-nums">
-                        자산 {compact(thisMonth.assets)} · 부채 {compact(thisMonth.liabilities)}
+                        {t("summary", { assets: compact(thisMonth.assets), liabilities: compact(thisMonth.liabilities) })}
                         {/* **없는 것과 0 은 다르다.** 앞 달을 안 적었으면 증감을 아예 안 적는다 —
                             0 으로 적으면 「그대로였다」가 되어 모르는 것이 아는 것처럼 보인다. */}
                         {here?.delta != null && (
-                            <> · 전월 대비 <b className={cn(
-                                "font-black",
-                                here.delta < 0 ? "text-red-600 dark:text-red-400" : "text-brand-ink",
-                            )}>
-                                {here.delta > 0 ? "+" : here.delta < 0 ? "−" : ""}{compact(Math.abs(here.delta))}
-                            </b></>
+                            <>{t.rich("vsPrev", {
+                                delta: `${here.delta > 0 ? "+" : here.delta < 0 ? "−" : ""}${compact(Math.abs(here.delta))}`,
+                                b: (chunks) => <b className={cn(
+                                    "font-black",
+                                    here.delta! < 0 ? "text-red-600 dark:text-red-400" : "text-brand-ink",
+                                )}>{chunks}</b>,
+                            })}</>
                         )}
                     </div>
                     {balanceItems(thisMonth).length > 0 && (
                         <ul className="mt-3 space-y-2 text-left text-xs">
                             {balanceItems(thisMonth).map((item, index) => (
                                 <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-neutral-100 dark:border-border-subtle-dark pt-2">
-                                    <span className="min-w-0 break-all text-neutral-600 dark:text-neutral-300">{item.kind === "asset" ? "자산" : "부채"} · {item.name}</span>
+                                    <span className="min-w-0 break-all text-neutral-600 dark:text-neutral-300">{t("itemKind", { kind: item.kind === "asset" ? t("assets") : t("liabilities"), name: item.name })}</span>
                                     <span className="tabular-nums text-neutral-800 dark:text-neutral-100">
-                                        {won(item.amount)} · {item.kind === "asset" ? "수익률" : "연 이자율"} {item.rate == null ? "미입력" : `${item.rate}%`}
+                                        {t("itemLine", { amount: won(item.amount), rateLabel: item.kind === "asset" ? t("rateAssetShort") : t("rateLiabilityShort"), rate: item.rate == null ? t("notEntered") : `${item.rate}%` })}
                                     </span>
                                 </li>
                             ))}
@@ -537,7 +536,7 @@ export function BalancePanel({
                 </div>
             ) : (
                 <div className="px-4 py-5 text-center text-xs text-neutral-400 dark:text-neutral-500">
-                    이 달의 자산·부채가 아직 없습니다.
+                    {t("emptyMonth")}
                 </div>
             )}
 
@@ -545,7 +544,7 @@ export function BalancePanel({
             {points.length >= 2 && (
                 <div className="px-2 pt-3 pb-2">
                     <div className="px-2 pb-1 flex items-center justify-between gap-2">
-                        <h3 className={FIELD_LABEL_CLS}>자산 · 부채 · 순자산</h3>
+                        <h3 className={FIELD_LABEL_CLS}>{t("chartTitle")}</h3>
                         {/* **쌓일수록 더 멀리 본다.** 한 해치만 붙박이로 두면 재작년과
                             견줄 방법이 화면에 없다. */}
                         <div className="flex rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
@@ -562,7 +561,7 @@ export function BalancePanel({
                                             : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted",
                                     )}
                                 >
-                                    {r.label}
+                                    {t(`range.m${r.months}` as "range.m12")}
                                 </button>
                             ))}
                         </div>
@@ -578,7 +577,7 @@ export function BalancePanel({
                                 <CartesianGrid vertical={false} stroke="currentColor"
                                     className="text-neutral-200 dark:text-neutral-700" />
                                 <XAxis
-                                    dataKey="month" tickFormatter={monthTick}
+                                    dataKey="month" tickFormatter={(m: string) => monthTick(tx, m)}
                                     tickLine={false} axisLine={false} interval="preserveStartEnd"
                                     tick={{ fontSize: 10, fontWeight: 600 }}
                                     className="text-neutral-400 dark:text-neutral-500"
@@ -604,7 +603,7 @@ export function BalancePanel({
                                         dataKey={s.key}
                                         stroke="currentColor" className={s.cls}
                                         strokeWidth={2} dot={false} isAnimationActive={false}
-                                        label={seriesEndLabel(s, points.length - 1, labelOffsets[s.key])}
+                                        label={seriesEndLabel(s, points.length - 1, labelOffsets[s.key], compact)}
                                     />
                                 ))}
                             </LineChart>
@@ -648,14 +647,14 @@ export function BalancePanel({
                             <div className="sm:hidden w-9 h-1 rounded-full bg-neutral-200 dark:bg-surface-dark-muted mx-auto mt-1 mb-3" aria-hidden />
                             <div className="flex items-baseline justify-between gap-3 pb-2">
                                 <h2 id="carry-title" className="text-[15px] font-black tracking-[-0.02em] text-neutral-900 dark:text-white">
-                                    {sourceName} 값 반영
+                                    {t("applySource", { source: sourceName })}
                                 </h2>
-                                <span className="text-xs text-neutral-500 dark:text-neutral-400">{Number(month.slice(5))}월 폼에 넣을 항목을 고르세요</span>
+                                <span className="text-xs text-neutral-500 dark:text-neutral-400">{t("pickTitle", monthParams(tx, month))}</span>
                             </div>
                         </div>
                         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4">
                             {pick.choices.length === 0 && (
-                                <p className="py-6 text-center text-xs text-neutral-500">{sourceName}과 모두 같아 가져올 항목이 없습니다.</p>
+                                <p className="py-6 text-center text-xs text-neutral-500">{t("allSame", { source: sourceName })}</p>
                             )}
                             {(["asset", "liability"] as const).map((kind, k) => {
                                 const rows = pick.choices.map((c, i) => [c, i] as const).filter(([c]) => c.item.kind === kind);
@@ -664,14 +663,14 @@ export function BalancePanel({
                                 return (
                                     <div key={kind}>
                                         <div className="flex items-center justify-between pt-2.5 pb-1">
-                                            <h3 className={FIELD_LABEL_CLS}>{kind === "asset" ? "자산" : "부채"}</h3>
+                                            <h3 className={FIELD_LABEL_CLS}>{kind === "asset" ? t("assets") : t("liabilities")}</h3>
                                             {k === 0 || !pick.choices.some(c => c.item.kind === "asset") ? (
                                                 <button
                                                     type="button"
                                                     onClick={() => setPick({ ...pick, on: allOn ? new Set() : new Set(pick.choices.map((_, i) => i)) })}
                                                     className="min-h-[32px] text-xs font-black text-brand-ink"
                                                 >
-                                                    {allOn ? "모두 해제" : "모두 선택"}
+                                                    {allOn ? t("deselectAll") : t("selectAll")}
                                                 </button>
                                             ) : null}
                                         </div>
@@ -689,14 +688,14 @@ export function BalancePanel({
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block break-all text-sm text-neutral-800 dark:text-neutral-100">{c.item.name}</span>
                                                     <span className="block text-[11px] font-bold text-neutral-400">
-                                                        {c.current ? "값이 다름" : "새 항목"}
-                                                        {c.item.rate != null && ` · ${kind === "asset" ? "수익률" : "연 이자율"} ${c.item.rate}%`}
+                                                        {c.current ? t("differs") : t("newItem")}
+                                                        {c.item.rate != null && ` · ${kind === "asset" ? t("rateAssetShort") : t("rateLiabilityShort")} ${c.item.rate}%`}
                                                     </span>
                                                 </span>
                                                 <span className="text-right tabular-nums">
                                                     <span className="block text-sm font-black text-neutral-900 dark:text-white">{c.item.amount.toLocaleString("ko-KR")}</span>
                                                     {c.current && (
-                                                        <span className="block text-[11px] font-bold text-neutral-400">지금 {c.current.amount.toLocaleString("ko-KR")}</span>
+                                                        <span className="block text-[11px] font-bold text-neutral-400">{t("current", { amount: c.current.amount.toLocaleString("ko-KR") })}</span>
                                                     )}
                                                 </span>
                                             </label>
@@ -706,7 +705,7 @@ export function BalancePanel({
                             })}
                             {pick.same.length > 0 && (
                                 <p className="pt-2 pb-3 text-[11px] text-neutral-400">
-                                    {sourceName}과 같은 항목 {pick.same.length}개({pick.same.map(s => s.name).join(", ")})는 바뀔 게 없어 빼 두었습니다.
+                                    {t("sameItems", { source: sourceName, count: pick.same.length, names: pick.same.map(s => s.name).join(", ") })}
                                 </p>
                             )}
                         </div>
@@ -715,13 +714,13 @@ export function BalancePanel({
                                 type="button" onClick={closePick}
                                 className="min-h-[48px] px-4 rounded-xl border border-neutral-200 dark:border-border-subtle-dark text-[13px] font-black text-neutral-500"
                             >
-                                닫기
+                                {tl("close")}
                             </button>
                             <button
                                 type="button" onClick={applyPick} disabled={pick.on.size === 0}
                                 className="service-button flex-1 min-h-[48px] bg-brand text-brand-on text-[13px] font-black disabled:opacity-40"
                             >
-                                선택한 {pick.on.size}개 반영
+                                {t("applySelected", { count: pick.on.size })}
                             </button>
                         </div>
                     </div>

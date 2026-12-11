@@ -5,6 +5,8 @@
 // 고객은 저장하지 않는다 — 회차와 턴에서 파생한다. 컬럼을 늘리지 않아도 되고, 같은 판이
 // 같은 사람을 준다.
 
+import { localize } from "../i18n";
+
 export interface Client {
     id: string;
     name: string;
@@ -39,28 +41,24 @@ export interface Client {
     purse: number;
 }
 
-export const CLIENTS: readonly Client[] = [
+export const CLIENTS: readonly Client[] = localize<Client, "name" | "blurb">("gameClients", "", ["name", "blurb"], [
     {
-        id: "kim", name: "김 부장",
-        blurb: "나 때문에 퇴직금을 잃었다. 잘 안 믿는다.",
+        id: "kim",
         gain: 1.4, loss: 1.4, need: 6, needBlind: 11, purse: 1.4,
     },
     {
-        id: "mother", name: "어머니",
-        blurb: "근거 없이 권해도 받아 준다. 그래서 잃으면 제일 아프다.",
+        id: "mother",
         gain: 0.7, loss: 1.8, need: 5, needBlind: 5, purse: 0.6,
     },
     {
-        id: "park", name: "박 대리",
-        blurb: "후배다. 나보다 잘 안다. 근거가 허술하면 거절한다.",
+        id: "park",
         gain: 1.2, loss: 1, need: 5, needBlind: 12, purse: 0.8,
     },
     {
-        id: "choi", name: "최 사장",
-        blurb: "사채. 사람을 보지 않고 이자로 움직인다.",
+        id: "choi",
         gain: 0.6, loss: 0.6, need: 7, needBlind: 9, purse: 1.8,
     },
-] as const;
+]);
 
 /** 지금 이 사람을 설득하려면 몇 이상이 나와야 하는가. */
 export function needOf(client: Client, hadThesis: boolean): number {

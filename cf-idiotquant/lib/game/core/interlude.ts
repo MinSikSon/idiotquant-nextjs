@@ -10,6 +10,7 @@
 // 한 번도 안 나왔다.** 회사에서 집으로 돌아오는 전환이 그 자리다 — 장소를 넷으로 늘리지
 // 않고 결산을 되살린다.
 
+import { gameT } from "../i18n";
 import type { Chapter } from "./chapters";
 import type { ChapterSummary, EndReason } from "./types";
 
@@ -106,15 +107,16 @@ export interface StartState {
 export function cutStartRun(
     ch: Chapter, cycle: number, st: StartState, fmtMoney: (v: number) => string,
 ): Cut {
-    const lines = cycle <= 1 ? [] : [`${cycle}회차 — 다시 여기서부터다.`];
-    lines.push(`고객 돈 ${fmtMoney(st.entrusted)}을 맡고 있다. 아직 아무 데도 안 넣었다.`);
-    if (st.wallet > 0) lines.push(`내 지갑에는 월급 남은 ${fmtMoney(st.wallet)}.`);
+    const t = gameT("game");
+    const lines = cycle <= 1 ? [] : [t("cut.again", { cycle })];
+    lines.push(t("cut.entrusted", { money: fmtMoney(st.entrusted) }));
+    if (st.wallet > 0) lines.push(t("cut.wallet", { money: fmtMoney(st.wallet) }));
     // **앞으로 올 것을 미리 말한다.** 넉 턴 뒤에 빚이 생기는데, 그걸 모르고 지나면
     // 1998 의 3,000만이 어디서 왔는지 알 수 없다.
     if (st.debtToCome > 0) {
-        lines.push(`이 해가 끝나면 빚 ${fmtMoney(st.debtToCome)}이 남는다.`);
+        lines.push(t("cut.debtToCome", { money: fmtMoney(st.debtToCome) }));
     }
-    return { art: "home", head: `${ch.year}년 12월`, lines };
+    return { art: "home", head: t("cut.december", { year: ch.year }), lines };
 }
 
 /**
@@ -126,8 +128,8 @@ export function cutStartRun(
 export function cutRegress(cycle: number): Cut {
     return {
         art: "home",
-        head: `${cycle}회차 끝`,
-        lines: ["눈을 감았다 뜨니 다시 1997년 12월이었다.", `이제 ${cycle + 1}회차다.`],
+        head: gameT("game")("cut.cycleEnd", { cycle }),
+        lines: [gameT("game")("cut.wokeUp"), gameT("game")("cut.nextCycle", { cycle: cycle + 1 })],
     };
 }
 
@@ -135,8 +137,8 @@ export function cutRegress(cycle: number): Cut {
 export function cutEnded(cycle: number): Cut {
     return {
         art: "park-debtCleared",
-        head: "갚았다",
-        lines: [`${cycle}회차에 빚이 0 이 됐다.`, "더 돌아가지 않는다."],
+        head: gameT("game")("cut.repaid"),
+        lines: [gameT("game")("cut.debtZero", { cycle }), gameT("game")("cut.noMoreLoops")],
     };
 }
 
@@ -153,7 +155,7 @@ export function cutToOffice(ch: Chapter): Cut {
     return {
         art: `year-${ch.year as ChapterYear}`,
         head: `${ch.year} · ${ch.title}`,
-        lines: ["사무실 문을 열었다."],
+        lines: [gameT("game")("cut.openedOffice")],
     };
 }
 
@@ -167,29 +169,30 @@ export function cutToOffice(ch: Chapter): Cut {
 export function cutOnChapterEnd(
     ch: Chapter, sum: ChapterSummary, fmtMoney: (v: number) => string,
 ): Cut {
+    const t = gameT("game");
     const lines: string[] = [
-        `맡은 돈 ${sum.returnPct >= 0 ? "+" : ""}${sum.returnPct.toFixed(1)}%`,
-        `에너지 ${sum.energy}`,
+        t("cut.returnLine", { pct: `${sum.returnPct >= 0 ? "+" : ""}${sum.returnPct.toFixed(1)}` }),
+        t("cut.energyLine", { energy: sum.energy }),
     ];
     // **보수가 어디로 갔는지를 말한다.** 예전에는 「빚을 갚았다」라고 적었는데, 이제
     // 보수는 지갑으로 들어오고 갚는 것은 집에서 내가 누른다(`core/wallet.ts`). 그
     // 한 줄을 안 고치면 화면이 일어나지 않은 일을 말한다.
-    if (sum.fee > 0) lines.push(`보수 ${fmtMoney(sum.fee)} — 지갑에 들어왔다`);
-    lines.push(`지갑 ${fmtMoney(sum.wallet)}`);
-    lines.push(sum.debt > 0 ? `남은 빚 ${fmtMoney(sum.debt)}` : "빚을 다 갚았다");
+    if (sum.fee > 0) lines.push(t("cut.feeLine", { money: fmtMoney(sum.fee) }));
+    lines.push(t("cut.walletLine", { money: fmtMoney(sum.wallet) }));
+    lines.push(sum.debt > 0 ? t("cut.debtLine", { money: fmtMoney(sum.debt) }) : t("cut.debtPaid"));
     // 0 장은 정보가 아니다 — 줄을 아예 안 만든다.
-    if (sum.earned.length > 0) lines.push(`새로 겪은 것 ${sum.earned.length}장`);
+    if (sum.earned.length > 0) lines.push(t("cut.earnedLine", { count: sum.earned.length }));
     // 12턴을 흘려보낸 것은 성적이 아니라 사건이다. 숫자보다 이 한 줄이 아프다.
-    if (sum.idle) lines.push("한 번도 권하지 않았다.");
+    if (sum.idle) lines.push(t("cut.idle"));
 
-    return { art: "home", head: `${ch.year} 결산`, lines };
+    return { art: "home", head: t("cut.settlement", { year: ch.year }), lines };
 }
 
 /** 끝났다. 공원으로. 그림은 **어떻게 끝났는지로 갈린다.** */
 export function cutToPark(ch: Chapter, reason: EndReason, title: string): Cut {
     return {
         art: `park-${reason}`,
-        head: `${ch.year}년 겨울`,
+        head: gameT("game")("cut.winter", { year: ch.year }),
         lines: [title],
     };
 }

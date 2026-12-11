@@ -29,6 +29,7 @@
 // 알아봐야 생긴다.** 아낀 에너지가 보수율이 되고, 보수가 빚을 깎는다 —
 // 메타 진행이 이 게임의 핵심 자원과 한 줄로 이어진다.
 
+import { gameT } from "../i18n";
 import type { Regime } from "./types";
 
 /**
@@ -106,12 +107,9 @@ export function notedCount(c: Chronicle): number {
  * 아는 것과 근거를 댄 것이 화면에서 구별이 안 된다 — 그 둘이 구별되는 것이 이 게임이다.
  */
 export function recallSay(r: Regime | null): { head: string; sub: string } | null {
-    switch (r) {
-        case "bull": return { head: "이 턴은 올랐다", sub: "겪어서 안다. 알아볼 값어치가 있다" };
-        case "bear": return { head: "이 턴은 떨어졌다", sub: "겪어서 안다. 에너지를 아껴도 된다" };
-        case "chop": return { head: "이 턴은 흐렸다", sub: "겪어서 안다. 걸 자리가 아니었다" };
-        default: return null;
-    }
+    if (!r) return null;
+    const t = gameT("game");
+    return { head: t(`recall.${r}.head`), sub: t(`recall.${r}.sub`) };
 }
 
 /** 겪어서 아는 것만으로 **알아볼 값어치가 있는 턴인가.** 모르면 true — 모르면 알아봐야 한다. */

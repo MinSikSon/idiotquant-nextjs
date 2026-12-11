@@ -42,3 +42,9 @@ test('scan date older than the 15-day cycle reads as stale', async () => {
     assert.equal(scanAgeDays('20261209', Date.parse('2026-12-09T15:30:00Z')), 1, 'KST 자정이 지나면 하루가 지난다');
     assert.equal(scanAgeDays(null, now), null);
 });
+
+test('얼리액세스를 고르면 메일 신청 뒤 얼리액세스 시작으로 이어 간다', async () => {
+    const { earlyAccessStartPath } = await import('../lib/researchAccess.ts');
+    const url = new URL(mailingSignupPath(DEFAULT_MAILING_PREFERENCE, earlyAccessStartPath()), 'https://idiotquant.com');
+    assert.equal(readMailingNext(url.searchParams.get('next')), earlyAccessStartPath());
+});

@@ -6,6 +6,8 @@ import { postRebalancingPreview, requestRebalancingAction } from "@/lib/features
 import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capital/rebalancing";
 import type { BalanceTabs } from "./balanceTabs";
 import { useState, useCallback, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/locales";
 import {
   Globe, ChevronRight, DollarSign, Building2,
   Wallet, TrendingUp, BarChart3, RefreshCw,
@@ -98,14 +100,17 @@ import { cn } from "@/lib/utils";
 // 해외 주문 행
 // =========================================================================
 function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
-  const isBuy = item.sll_buy_dvsn_cd_name?.includes("매수") || item.sll_buy_dvsn_cd === "02";
+  const t = useTranslations("balanceView");
+  const tb = useTranslations("balance");
+  const isBuy = item.sll_buy_dvsn_cd_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+    item.sll_buy_dvsn_cd === "02";
   const hasPartialFill = Number(item.ft_ccld_qty || 0) > 0;
 
   return (
     <tr className="hover:bg-surface-muted-hover dark:hover:bg-surface-dark-card/40 transition-colors group">
       <td className="py-3.5 px-4">
         <span className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-          {formatTime(item.ord_tmd)}
+          {formatTime(item.ord_tmd, tb("originalOrder"))}
         </span>
         <span className="text-xs tabular-nums text-neutral-400 block mt-0.5">No. {item.odno}</span>
       </td>
@@ -114,7 +119,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
           "px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide",
           isBuy ? "bg-red-50 text-red-500 dark:bg-red-950/40" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
         )}>
-          {item.sll_buy_dvsn_cd_name || (isBuy ? "매수" : "매도")}
+          {item.sll_buy_dvsn_cd_name || (isBuy ? t("buy") : t("sell"))}
         </span>
       </td>
       <td className="py-3.5 px-4">
@@ -123,13 +128,13 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
       </td>
       <td className="py-3.5 px-4 text-right tabular-nums">
         <span className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">{item.ft_ord_qty || "-"}</span>
-        <span className="text-xs text-neutral-400">주문</span>
+        <span className="text-xs text-neutral-400">{t("us.ordered")}</span>
       </td>
       <td className="py-3.5 px-4 text-right tabular-nums">
         {hasPartialFill ? (
           <>
             <span className="block text-xs font-semibold text-neutral-900 dark:text-white">{item.ft_ccld_qty}</span>
-            <span className="text-xs font-bold text-emerald-500">체결</span>
+            <span className="text-xs font-bold text-emerald-500">{t("us.filled")}</span>
           </>
         ) : (
           <span className="text-xs text-neutral-400">-</span>
@@ -140,7 +145,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
           {Number(item.ft_ord_unpr3 || 0) > 0 ? fmtUsd(item.ft_ord_unpr3) : "-"}
         </span>
         {hasPartialFill && (
-          <span className="text-xs text-neutral-400">{fmtUsd(item.ft_ccld_unpr3)} 체결가</span>
+          <span className="text-xs text-neutral-400">{t("us.fillPriceSuffix", { price: fmtUsd(item.ft_ccld_unpr3) })}</span>
         )}
       </td>
       <td className="py-3.5 px-4 text-right tabular-nums">
@@ -152,13 +157,14 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
       <td className="py-3.5 px-4 text-center">
         <span className={cn(
           "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide",
-          item.prcs_stat_name?.includes("체결") || item.prcs_stat_name?.includes("완료")
+          item.prcs_stat_name?.includes("체결") || item.prcs_stat_name?.includes("완료") // i18n-ignore 증권사가 주는 한글 값
+
             ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
             : isNccs
             ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400"
             : "bg-surface-canvas text-neutral-500 dark:bg-surface-dark-card"
         )}>
-          {item.prcs_stat_name || (isNccs ? "대기" : "-")}
+          {item.prcs_stat_name || (isNccs ? t("orderWaitShort") : "-")}
         </span>
       </td>
       <td className="py-3.5 px-4 text-right tabular-nums">
@@ -168,7 +174,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
             ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30"
             : "text-neutral-400"
         )}>
-          {item.nccs_qty || 0}주
+          {t("qtyShares", { qty: item.nccs_qty || 0 })}
         </span>
       </td>
     </tr>
@@ -179,6 +185,9 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // 메인 컴포넌트
 // =========================================================================
 export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
+  const t = useTranslations("balanceView");
+  const tb = useTranslations("balance");
+  const locale = useLocale() as Locale;
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
 
@@ -247,9 +256,9 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     const next = !tradingStatus.US;
     try {
       await dispatch(reqSetTradingActive({ country: "US", isActive: next, key: balanceKey })).unwrap();
-      addToast("success", `미국 자동매매가 ${next ? "활성화" : "비활성화"}되었습니다.`);
+      addToast("success", t("usToggled", { state: next ? t("enabled") : t("disabled") }));
     } catch {
-      addToast("error", "자동매매 상태 변경에 실패했습니다.");
+      addToast("error", t("toggleFailed"));
     }
   }, [tradingStatus, dispatch, addToast, balanceKey]);
 
@@ -304,7 +313,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const doDistributeGroupBudget = useCallback(async (groupId: string) => {
     await postCapitalGroupDistributeBudget("US", balanceKey, groupId);
     dispatch(reqGetUsCapital(balanceKey));
-    addToast("success", "그룹의 적립 예산을 균등 분배했습니다.");
+    addToast("success", t("distributed"));
   }, [dispatch, balanceKey, addToast]);
   const doDeleteGroup = useCallback((groupId: string) => dispatch(reqPostUsCapitalGroupDelete({ key: balanceKey, groupId })), [dispatch, balanceKey]);
   const doMoveStock = useCallback((ticker: string, groupId: string | null) => dispatch(reqPostUsCapitalStockGroup({ key: balanceKey, ticker, groupId })).unwrap(), [dispatch, balanceKey]);
@@ -318,9 +327,9 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const doSaveQuantRule = async (rule: QuantRule) => {
     const result = await dispatch(reqPostUsQuantRule({ key: balanceKey, rule }));
     if (reqPostUsQuantRule.fulfilled.match(result) && result.payload?.success !== false) {
-      addToast("success", "트레이딩 조건이 저장되었습니다.");
+      addToast("success", t("ruleSaved"));
     } else {
-      addToast("error", "조건 저장에 실패했습니다.");
+      addToast("error", t("ruleSaveFailed"));
     }
   };
 
@@ -371,13 +380,13 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         <div className="p-5 bg-red-50 dark:bg-red-900/20 rounded-2xl mb-4">
           <AlertCircle className="w-10 h-10 text-red-500" />
         </div>
-        <h2 className="text-xl font-semibold mb-2 dark:text-white">미국 계좌 조회 권한 없음</h2>
-        <p className="text-sm text-neutral-500 mb-5 max-w-xs">해외 주식 API 권한 또는 접근 토큰을 확인해 주세요.</p>
+        <h2 className="text-xl font-semibold mb-2 dark:text-white">{t("us.deniedTitle")}</h2>
+        <p className="text-sm text-neutral-500 mb-5 max-w-xs">{t("us.deniedBody")}</p>
         <button
           onClick={handleRefresh}
           className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-xl"
         >
-          <RefreshCw size={13} /> 다시 시도
+          <RefreshCw size={13} /> {t("retry")}
         </button>
         {countryToggle && <div className="mt-5">{countryToggle}</div>}
       </div>
@@ -390,10 +399,10 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const pendingOrders = kiNccs.orderQuery?.accountKey === balanceKey ? kiNccs.output ?? [] : [];
   const activeOrderQuery = viewerTab === "ccnl" ? kiCcnl : kiNccs;
   const navSections: NavSection[] = [
-    { id: "section-kpi", label: "자산", icon: <Wallet size={14} /> },
-    ...(hasCapital ? [{ id: "section-stocks", label: "자동매매", icon: <Bot size={14} /> }] : []),
-    { id: "section-orders", label: compactDesktop ? "주문내역" : "해외주문", icon: <ClipboardList size={14} /> },
-    { id: "section-account", label: "계정", icon: <KeyRound size={14} /> },
+    { id: "section-kpi", label: t("nav.assets"), icon: <Wallet size={14} /> },
+    ...(hasCapital ? [{ id: "section-stocks", label: t("nav.trading"), icon: <Bot size={14} /> }] : []),
+    { id: "section-orders", label: compactDesktop ? t("nav.orders") : t("nav.overseasOrders"), icon: <ClipboardList size={14} /> },
+    { id: "section-account", label: t("nav.account"), icon: <KeyRound size={14} /> },
   ];
 
   const tradingStatusHeader = <TradingProgressHeader compact={compactDesktop} country="US" capital={usCapital} tradingActive={tradingStatus.US} />;
@@ -432,60 +441,60 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const assetMetrics = !isFirstLoad && (
     <details className="group/metrics mt-2">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
-        {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+        {compactDesktop ? t("assetDetail") : t("extraMetrics")}
         <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
       </summary>
       <div className="flex flex-wrap gap-2 pb-0.5">
         <MetricChip
           icon={<Banknote size={13} />}
-          label="매입원금 (USD)"
+          label={t("us.principal")}
           value={fmtUsd(pchsAmtUsd)}
           valueClass="text-neutral-700 dark:text-neutral-300"
         />
         <MetricChip
           icon={<ArrowUpFromLine size={13} />}
-          label="출금 가능 (USD)"
+          label={t("us.withdrawable")}
           value={fmtUsd(wdrwPsblUsd)}
           valueClass="text-emerald-500"
         />
         <MetricChip
           icon={<ArrowDownToLine size={13} />}
-          label="금일 매수 (USD)"
+          label={t("us.buyUsd")}
           value={fmtUsd(frcr_buy_smtl)}
           valueClass="text-rose-400"
         />
         <MetricChip
           icon={<ArrowUpFromLine size={13} />}
-          label="금일 매도 (USD)"
+          label={t("us.sellUsd")}
           value={fmtUsd(frcr_sll_smtl)}
           valueClass="text-neutral-900 dark:text-neutral-100"
         />
         <MetricChip
           icon={<ArrowLeftRight size={13} />}
-          label="금일 순매수"
+          label={t("kr.todayNet")}
           value={fmtUsd(frcr_buy_smtl - frcr_sll_smtl)}
           valueClass={(frcr_buy_smtl - frcr_sll_smtl) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
         />
         {cmaEvluAmtUs > 0 && (
           <MetricChip
             icon={<Coins size={13} />}
-            label="CMA 평가 (KRW)"
-            value={fmtKrw(cmaEvluAmtUs)}
+            label={t("us.cmaEval")}
+            value={fmtKrw(cmaEvluAmtUs, locale)}
             valueClass="text-neutral-700 dark:text-neutral-300"
           />
         )}
         {positions.length > 0 && (
           <MetricChip
             icon={<Layers size={13} />}
-            label="보유 종목 수"
-            value={`${positions.length}종목`}
+            label={t("us.holdingsCount")}
+            value={t("us.statsCount", { count: positions.length })}
             valueClass="text-neutral-700 dark:text-neutral-300"
           />
         )}
         {positions.length > 0 && totalAssetKrw > 0 && (
           <MetricChip
             icon={<PieChart size={13} />}
-            label="주식 비중"
+            label={t("us.stockWeight")}
             value={`${stockWeight.toFixed(1)}%`}
             valueClass="text-neutral-700 dark:text-neutral-300"
           />
@@ -493,8 +502,8 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         {totLoanAmtUs > 0 && (
           <MetricChip
             icon={<Landmark size={13} />}
-            label="대출 잔고 (KRW)"
-            value={fmtKrw(totLoanAmtUs)}
+            label={t("us.loanKrw")}
+            value={fmtKrw(totLoanAmtUs, locale)}
             valueClass="text-orange-500"
           />
         )}
@@ -516,9 +525,9 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
       onRemoveToast={removeToast}
       lastUpdated={lastUpdated}
       countryToggle={countryToggle}
-      scrollLabel={isMaster ? `미국 · ${(Array.isArray(kakaoMemberList?.list)
+      scrollLabel={isMaster ? t("scrollUsWith", { name: (Array.isArray(kakaoMemberList?.list)
         ? kakaoMemberList.list.find((item: { key: string | number; value?: { nickname?: string } }) => String(item.key) === balanceKey)?.value?.nickname
-        : undefined) || balanceKey}` : "미국"}
+        : undefined) || balanceKey }) : t("scrollUs")}
       autoRefresh={autoRefresh}
       onToggleAutoRefresh={() => setAutoRefresh(v => !v)}
       isLoading={isLoading}
@@ -549,15 +558,15 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 flex-wrap">
           <span className="flex items-center gap-1">
             <Globe size={12} />
-            해외 투자
+            {t("overseas")}
           </span>
           <ChevronRight size={11} className="text-neutral-300 dark:text-neutral-600" />
           <span className="flex items-center gap-1 text-neutral-900 dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800/20 px-2 py-0.5 rounded-md">
-            <Building2 size={11} />미국(US)
+            <Building2 size={11} />{t("usTag")}
           </span>
         </span>
       }
-      title="미국 포트폴리오"
+      title={t("usPortfolio")}
       headerExtra={
         <>
           {/* 상태를 모를 때(null) 버튼을 아예 빼면, 조회가 끝나는 몇 초 뒤 헤더에 버튼이
@@ -565,7 +574,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
           <button
             onClick={handleToggleTrading}
             disabled={tradingStatus.state === "pending" || tradingStatus.US === null}
-            title={tradingStatus.US === null ? "자동매매 상태 확인 중" : tradingStatus.US ? "자동매매 비활성화" : "자동매매 활성화"}
+            title={tradingStatus.US === null ? t("tradingChecking") : tradingStatus.US ? t("tradingDisable") : t("tradingEnable")}
             className={cn(
               "flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-[var(--radius-control)] text-sm font-semibold border transition-colors",
               tradingStatus.US
@@ -575,13 +584,13 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
             )}
           >
             <Power size={13} className={tradingStatus.US ? "text-neutral-900 dark:text-neutral-100" : ""} />
-            {tradingStatus.US === null ? "자동매매" : tradingStatus.US ? "자동매매 ON" : "자동매매 OFF"}
+            {tradingStatus.US === null ? t("tradingLabel") : tradingStatus.US ? t("tradingOn") : t("tradingOff")}
           </button>
           {exRate > 0 && (
             <div className="flex shrink-0 items-center gap-2 py-1 sm:bg-white sm:dark:bg-surface-dark-card sm:px-3 sm:py-2 sm:rounded-xl sm:border sm:border-neutral-200 sm:dark:border-border-subtle-dark">
-              <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5"><ArrowLeftRight size={12} aria-hidden="true" />고시환율</span>
+              <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5"><ArrowLeftRight size={12} aria-hidden="true" />{t("fxRate")}</span>
               <span className="text-sm tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
-                {exRate.toLocaleString()}원
+                {t("rateWon", { rate: exRate.toLocaleString() })}
               </span>
             </div>
           )}
@@ -594,36 +603,36 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
             <div data-asset-summary>
               <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
                 <UsdKpiCard
-                  label="총 자산 (USD)"
+                  label={t("us.totalUsd")}
                   mainValue={isFirstLoad ? null : fmtUsd(totalAssetUsd)}
                   mainColor="text-neutral-900 dark:text-neutral-100"
-                  subLabel="원화 평가액"
-                  subValue={isFirstLoad ? null : fmtKrw(totalAssetKrw)}
+                  subLabel={t("us.krwEval")}
+                  subValue={isFirstLoad ? null : fmtKrw(totalAssetKrw, locale)}
                   icon={<BarChart3 size={15} />}
                   loading={isFirstLoad}
                 />
                 <UsdKpiCard
-                  label="외화 예수금 (USD)"
+                  label={t("us.fxDeposit")}
                   mainValue={isFirstLoad ? null : fmtUsd(depositUsd)}
-                  subLabel="익일 출금 가능"
+                  subLabel={t("us.nextDayWithdraw")}
                   subValue={isFirstLoad ? null : fmtUsd(nxdyFrcrDrwg)}
                   icon={<Wallet size={15} />}
                   loading={isFirstLoad}
                 />
                 <UsdKpiCard
-                  label="주식 평가총액"
+                  label={t("us.stockTotal")}
                   mainValue={isFirstLoad ? null : fmtUsd(stockEvalUsd)}
-                  subLabel="원화 환산액"
-                  subValue={isFirstLoad ? null : fmtKrw(stockEvalKrw)}
+                  subLabel={t("us.krwConverted")}
+                  subValue={isFirstLoad ? null : fmtKrw(stockEvalKrw, locale)}
                   icon={<TrendingUp size={15} />}
                   loading={isFirstLoad}
                 />
                 <UsdKpiCard
-                  label="총 수익률"
+                  label={t("us.totalReturn")}
                   mainValue={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${totalPnlRate.toFixed(2)}%`}
                   mainColor={pnlValueColor(isPnlPositive)}
-                  subLabel="손익 합계"
-                  subValue={isFirstLoad ? null : fmtKrw(totalPnlKrw)}
+                  subLabel={t("us.pnlSum")}
+                  subValue={isFirstLoad ? null : fmtKrw(totalPnlKrw, locale)}
                   subColor={pnlValueColor(isPnlPositive)}
                   icon={<PnlIcon positive={isPnlPositive} />}
                   loading={isFirstLoad}
@@ -638,7 +647,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-portfolio",
           tab: "section-kpi",
           node: !mobile && (
-            <SectionPanel id="section-portfolio" summary="자산 구성·수익률 차트">
+            <SectionPanel id="section-portfolio" summary={t("portfolioSummary")}>
               {portfolioChart}
             </SectionPanel>
           ),
@@ -726,7 +735,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-conditions",
           tab: "section-stocks",
           node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-conditions" summary="계좌 기본 조건·예산 설정" hasError={usQuantRule.state === "rejected" || usQuantRule.saveState === "rejected"}>
+            <SectionPanel id="section-conditions" summary={t("conditionsSummary")} hasError={usQuantRule.state === "rejected" || usQuantRule.saveState === "rejected"}>
               {conditions}
             </SectionPanel>
           ) : null,
@@ -735,7 +744,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-activity",
           tab: "section-stocks",
           node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-activity" summary="자동매매 실행·주문 접수 기록" hasError={usActivity.state === "rejected"}>
+            <SectionPanel id="section-activity" summary={t("activitySummary")} hasError={usActivity.state === "rejected"}>
               {activity()}
             </SectionPanel>
           ) : null,
@@ -765,20 +774,20 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
                   return {
                     id: item.odno, code: item.pdno, name: item.prdt_name,
                     side: brokerOrderSide(item.sll_buy_dvsn_cd, item.sll_buy_dvsn_cd_name), sideLabel: item.sll_buy_dvsn_cd_name,
-                    time: formatTime(item.ord_tmd), market: item.tr_mket_name || item.tr_crcy_cd,
+                    time: formatTime(item.ord_tmd, tb("originalOrder")), market: item.tr_mket_name || item.tr_crcy_cd,
                     orderPrice: Number(item.ft_ord_unpr3) > 0 ? fmtUsd(item.ft_ord_unpr3) : "—",
                     orderQuantity: item.ft_ord_qty, fillQuantity: item.ft_ccld_qty,
                     fillPrice: Number(item.ft_ccld_unpr3) > 0 ? fmtUsd(item.ft_ccld_unpr3) : "—",
                     fillAmount: Number(item.ft_ccld_amt3) > 0 ? fmtUsd(item.ft_ccld_amt3) : "—",
                     remaining: item.nccs_qty || "0",
-                    status: item.prcs_stat_name || (Number(item.ft_ccld_qty) > 0 && viewerTab === "nccs" ? "부분 체결" : viewerTab === "nccs" ? "대기 중" : "—"),
+                    status: item.prcs_stat_name || (Number(item.ft_ccld_qty) > 0 && viewerTab === "nccs" ? t("partialFill") : viewerTab === "nccs" ? t("orderWaiting") : "—"),
                   };
                 })}
               /> : <>
               <SectionHeader
                 icon={<OrderSectionIcon viewerTab={viewerTab} />}
-                title="증권사 주문·체결 내역"
-                subtitle="한국투자증권 미국 주식 체결 및 미체결 조회"
+                title={t("brokerOrders")}
+                subtitle={t("us.brokerSubtitle")}
                 action={
                   <OrderTabAction
                     viewerTab={viewerTab}
@@ -794,40 +803,41 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
                 }
               />
 
-              <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">자동매매 접수 기록과 실제 체결 결과는 다를 수 있습니다. <span className="block md:hidden">주문을 눌러 상세 항목을 확인하세요.</span><span className="hidden md:inline">좌우로 스크롤해 상세 항목을 확인하세요.</span></p>
+              <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("orderNote")}<span className="block md:hidden">{t("tapDetail")}</span><span className="hidden md:inline">{t("scrollDetail")}</span></p>
               <MobileOrderList
                 orders={(viewerTab === "ccnl" ? kiCcnl.output ?? [] : kiNccs.output ?? []).map(item => {
-                    const buy = item.sll_buy_dvsn_cd_name?.includes("매수") || item.sll_buy_dvsn_cd === "02";
+                    const buy = item.sll_buy_dvsn_cd_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+                       item.sll_buy_dvsn_cd === "02";
                     return {
                       id: item.odno, name: item.prdt_name, buy,
-                      side: item.sll_buy_dvsn_cd_name || (buy ? "매수" : "매도"),
-                      time: formatTime(item.ord_tmd),
+                      side: item.sll_buy_dvsn_cd_name || (buy ? t("buy") : t("sell")),
+                      time: formatTime(item.ord_tmd, tb("originalOrder")),
                       price: Number(item.ft_ord_unpr3) > 0 ? fmtUsd(item.ft_ord_unpr3) : "—",
-                      quantity: `주문 ${item.ft_ord_qty || 0}주 · 체결 ${item.ft_ccld_qty || 0}주`,
+                      quantity: t("orderQty", { order: item.ft_ord_qty || 0, filled: item.ft_ccld_qty || 0 }),
                       details: [
-                        { label: "주문번호", value: item.odno || "—" },
-                        { label: "시장 · 통화", value: [item.tr_mket_name, item.tr_crcy_cd].filter(Boolean).join(" · ") || "—" },
-                        { label: "체결가", value: Number(item.ft_ccld_unpr3) > 0 ? fmtUsd(item.ft_ccld_unpr3) : "—" },
-                        { label: "체결금액", value: Number(item.ft_ccld_amt3) > 0 ? fmtUsd(item.ft_ccld_amt3) : "—" },
-                        { label: "처리상태", value: item.prcs_stat_name || (viewerTab === "nccs" ? "대기" : "—") },
-                        { label: "미체결", value: `${item.nccs_qty || 0}주` },
+                        { label: t("detail.orderNo"), value: item.odno || "—" },
+                        { label: t("us.market"), value: [item.tr_mket_name, item.tr_crcy_cd].filter(Boolean).join(" · ") || "—" },
+                        { label: t("detail.fillPrice"), value: Number(item.ft_ccld_unpr3) > 0 ? fmtUsd(item.ft_ccld_unpr3) : "—" },
+                        { label: t("us.fillAmount"), value: Number(item.ft_ccld_amt3) > 0 ? fmtUsd(item.ft_ccld_amt3) : "—" },
+                        { label: t("us.status"), value: item.prcs_stat_name || (viewerTab === "nccs" ? t("orderWaitShort") : "—") },
+                        { label: t("detail.unfilled"), value: t("qtyShares", { qty: item.nccs_qty || 0 }) },
                       ],
                     };
                 })}
-                emptyMessage={viewerTab === "ccnl" ? "금일 체결된 거래 내역이 없습니다." : "현재 미체결 주문이 없습니다."}
+                emptyMessage={viewerTab === "ccnl" ? t("emptyFilled") : t("emptyOpen")}
               />
-              <div tabIndex={0} role="region" aria-label="증권사 주문 상세 표" className="hidden md:block overflow-x-auto rounded-xl border border-neutral-100 dark:border-border-subtle-dark">
+              <div tabIndex={0} role="region" aria-label={t("tableAria")} className="hidden md:block overflow-x-auto rounded-xl border border-neutral-100 dark:border-border-subtle-dark">
                 <table className="w-full text-sm text-left min-w-[860px]">
                   <TableHeader headers={[
-                    { label: "주문시각 / 번호" },
-                    { label: "구분" },
-                    { label: "종목 / 시장" },
-                    { label: "주문수량", align: "text-right" },
-                    { label: "체결수량", align: "text-right" },
-                    { label: "주문가 / 체결가", align: "text-right" },
-                    { label: "체결금액", align: "text-right" },
-                    { label: "처리상태", align: "text-center" },
-                    { label: "미체결", align: "text-right" },
+                    { label: t("us.th.timeNo") },
+                    { label: t("th.side") },
+                    { label: t("us.th.stockMarket") },
+                    { label: t("us.th.orderQty"), align: "text-right" },
+                    { label: t("us.th.fillQty"), align: "text-right" },
+                    { label: t("us.th.prices"), align: "text-right" },
+                    { label: t("us.th.fillAmount"), align: "text-right" },
+                    { label: t("us.th.status"), align: "text-center" },
+                    { label: t("th.unfilled"), align: "text-right" },
                   ]} />
                   <tbody className="divide-y divide-neutral-50 dark:divide-border-subtle-dark/40">
                     {viewerTab === "ccnl" ? (
@@ -835,13 +845,13 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
                         ? kiCcnl.output.map((item, i) => (
                             <OverseasOrderRow key={i} item={item} isNccs={false} />
                           ))
-                        : <EmptyRow colSpan={9} message="금일 해외 체결 내역이 없습니다." />
+                        : <EmptyRow colSpan={9} message={t("emptyFilledUs")} />
                     ) : (
                       kiNccs.output?.length > 0
                         ? kiNccs.output.map((item, i) => (
                             <OverseasOrderRow key={i} item={item} isNccs={true} />
                           ))
-                        : <EmptyRow colSpan={9} message="현재 미체결 해외 주문이 없습니다." />
+                        : <EmptyRow colSpan={9} message={t("emptyOpenUs")} />
                     )}
                   </tbody>
                 </table>
@@ -856,8 +866,8 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
             <SectionPanel id="section-account">
               {!compactDesktop && <SectionHeader
                 icon={<KeyRound size={16} />}
-                title="자동매매 계정 관리"
-                subtitle="한국투자증권 API 키, 계좌번호와 월 예산을 설정합니다. 자동매매 실행은 상단에서 켜거나 끌 수 있습니다."
+                title={t("accountTitle")}
+                subtitle={t("accountSubtitle")}
               />}
               <TradingAccountManager
                 compactDesktop={compactDesktop}

@@ -2,6 +2,7 @@
 
 import RebalancingExecutionPanel from "./rebalancingExecutionPanel";
 import { useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { parseScaled, type RebalancingPolicy, type RebalancingPreview, type RebalancingActionHandler } from "@/lib/features/capital/rebalancing";
 
 interface Props {
@@ -17,9 +18,12 @@ interface Props {
 }
 const inputClass = "min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base dark:border-border-subtle-dark dark:bg-surface-dark-canvas";
 const buttonClass = "service-button min-h-11 border border-neutral-200 px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 dark:border-border-subtle-dark";
-const reasons: Record<string, string> = { planned: "예상 주문", within_tolerance: "허용 오차 이내", buy_only: "매수 전용 · 매도 제외", below_one_share: "1주 미만", insufficient_cash: "배정 현금 부족", not_sellable: "매도가능수량 없음", below_minimum: "최소 주문금액 미달" };
+const reasonKeys = ["planned", "within_tolerance", "buy_only", "below_one_share", "insufficient_cash", "not_sellable", "below_minimum"];
 
 export default function WeightStrategyEditor({ policy, stocks, currency, stale, onApply, onPreview, onAction, onClose, onBusyChange }: Props) {
+  const t = useTranslations("balanceWeight");
+  const locale = useLocale();
+  const dateLocale = locale === "ko" ? "ko-KR" : locale;
   const scale = currency === "USD" ? 100 : 1;
   const [weights, setWeights] = useState(() => Object.fromEntries(stocks.map(s => [s.symbol, String((policy?.targets.find(t => t.symbol === s.symbol)?.weight_bp ?? 0) / 100)])));
   const [cashWeight, setCashWeight] = useState(String((policy?.cash_bp ?? 10000) / 100));
@@ -48,7 +52,7 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
   const error = failure?.key === identity ? failure.message : "";
   const shownPreview = preview?.key === identity && !stale ? preview.value : null;
   const changed = !policy || JSON.stringify(draft.schedule ?? null) !== JSON.stringify(policy.schedule ?? null) || draft.execution !== policy.execution || draft.cash_bp !== policy.cash_bp || draft.tolerance_bp !== policy.tolerance_bp || draft.cash_minor !== policy.cash_minor || draft.min_order_minor !== policy.min_order_minor || draft.targets.length !== policy.targets.length || draft.targets.some(target => policy.targets.find(t => t.symbol === target.symbol)?.weight_bp !== target.weight_bp);
-  const format = (amount: number) => (amount / scale).toLocaleString("ko-KR", { style: "currency", currency, maximumFractionDigits: currency === "USD" ? 2 : 0 });
+  const format = (amount: number) => (amount / scale).toLocaleString(dateLocale, { style: "currency", currency, maximumFractionDigits: currency === "USD" ? 2 : 0 });
 
   async function run(action: "save" | "preview") {
     if (inFlight.current || stale || !valid || (action === "preview" && !onPreview)) return;
@@ -62,45 +66,45 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
         setPreview({ key: requested, value });
       }
     } catch {
-      setFailure({ key: requested, message: action === "save" ? "설정을 저장하지 못했습니다. 편집값을 확인하고 다시 시도해 주세요." : "잔고·시세를 조회하지 못했습니다. 설정과 계좌 연결을 확인하고 다시 시도해 주세요." });
+      setFailure({ key: requested, message: action === "save" ? t("saveFailed") : t("previewFailed") });
     } finally { inFlight.current = false; setBusy(null); onBusyChange?.(false); }
   }
 
   return <fieldset disabled={busy !== null} className="min-w-0 space-y-3">
-    <legend className="text-sm font-bold">목표 비중 설정 · 주문 미리보기</legend>
-    <p className="text-xs text-neutral-500">그룹 등록 종목의 계좌 전체 보유수량을 사용합니다. 수동 매수 물량도 포함됩니다. {currency === "USD" ? "미국 실전계좌를 달러로 평가하며 원화 예산을 자동 환산하지 않습니다. 미국 모의계좌 미리보기는 지원하지 않습니다." : "국내는 원화로 평가합니다."}</p>
+    <legend className="text-sm font-bold">{t("legend")}</legend>
+    <p className="text-xs text-neutral-500">{t("intro", { valuation: currency === "USD" ? t("valuationUsd") : t("valuationKrw") })}</p>
     <div className="grid gap-3 sm:grid-cols-2">
-      {stocks.map(stock => <label key={stock.symbol} className="min-w-0 space-y-1 text-xs"><span className="block break-all">{stock.name || stock.symbol} 목표 비중 (%)</span><input aria-label={`${stock.symbol} 목표 비중`} className={inputClass} type="number" min={0} max={100} step="0.01" value={weights[stock.symbol] ?? ""} onChange={e => setWeights(previous => ({ ...previous, [stock.symbol]: e.target.value }))} /></label>)}
-      <label className="space-y-1 text-xs">목표 현금 비중 (%)<input className={inputClass} type="number" min={0} max={100} step="0.01" value={cashWeight} onChange={e => setCashWeight(e.target.value)} /></label>
-      <label className="space-y-1 text-xs">그룹 배정 현금 ({currency})<input className={inputClass} type="number" min={0} step={1 / scale} value={cash} onChange={e => setCash(e.target.value)} /></label>
-      <label className="space-y-1 text-xs">허용 오차 (±%p)<input className={inputClass} type="number" min={0} max={100} step="0.01" value={tolerance} onChange={e => setTolerance(e.target.value)} /></label>
-      <label className="space-y-1 text-xs">최소 주문금액 ({currency})<input className={inputClass} type="number" min={0} step={1 / scale} value={minimum} onChange={e => setMinimum(e.target.value)} /></label>
-      <label className="space-y-1 text-xs">실행 방식<select className={inputClass} value={execution} onChange={e => setExecution(e.target.value as RebalancingPolicy["execution"])}><option value="buy_only">부족 종목 매수만</option><option value="buy_sell">초과 종목 매도 포함</option></select></label>
+      {stocks.map(stock => <label key={stock.symbol} className="min-w-0 space-y-1 text-xs"><span className="block break-all">{t("stockWeight", { name: stock.name || stock.symbol })}</span><input aria-label={t("stockWeightAria", { symbol: stock.symbol })} className={inputClass} type="number" min={0} max={100} step="0.01" value={weights[stock.symbol] ?? ""} onChange={e => setWeights(previous => ({ ...previous, [stock.symbol]: e.target.value }))} /></label>)}
+      <label className="space-y-1 text-xs">{t("cashWeight")}<input className={inputClass} type="number" min={0} max={100} step="0.01" value={cashWeight} onChange={e => setCashWeight(e.target.value)} /></label>
+      <label className="space-y-1 text-xs">{t("groupCash", { currency })}<input className={inputClass} type="number" min={0} step={1 / scale} value={cash} onChange={e => setCash(e.target.value)} /></label>
+      <label className="space-y-1 text-xs">{t("tolerance")}<input className={inputClass} type="number" min={0} max={100} step="0.01" value={tolerance} onChange={e => setTolerance(e.target.value)} /></label>
+      <label className="space-y-1 text-xs">{t("minOrder", { currency })}<input className={inputClass} type="number" min={0} step={1 / scale} value={minimum} onChange={e => setMinimum(e.target.value)} /></label>
+      <label className="space-y-1 text-xs">{t("execution")}<select className={inputClass} value={execution} onChange={e => setExecution(e.target.value as RebalancingPolicy["execution"])}><option value="buy_only">{t("buyOnly")}</option><option value="buy_sell">{t("buySell")}</option></select></label>
     </div>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="space-y-1 text-xs">예약 실행<select className={inputClass} value={frequency} onChange={e => setFrequency(e.target.value as typeof frequency)}><option value="manual">수동만</option><option value="once">일회</option><option value="weekly">주간</option><option value="monthly">월간</option></select></label>
-      {frequency !== "manual" && <label className="space-y-1 text-xs">첫 예약 일시 (한국 시간)<input className={inputClass} type="datetime-local" value={startAt} onChange={e => setStartAt(e.target.value)} /></label>}
+      <label className="space-y-1 text-xs">{t("schedule")}<select className={inputClass} value={frequency} onChange={e => setFrequency(e.target.value as typeof frequency)}><option value="manual">{t("manual")}</option><option value="once">{t("once")}</option><option value="weekly">{t("weekly")}</option><option value="monthly">{t("monthly")}</option></select></label>
+      {frequency !== "manual" && <label className="space-y-1 text-xs">{t("startAt")}<input className={inputClass} type="datetime-local" value={startAt} onChange={e => setStartAt(e.target.value)} /></label>}
     </div>
-    {frequency !== "manual" && <p className="text-xs text-neutral-500">저장하면 실제 주문 예약이 적용됩니다. 한국 시간 기준 같은 시각에 반복하며, 월간은 1~28일입니다. 예약 시각 이후 해당 시장 정규장 실행 시간에 처리합니다. 휴장·미체결·계좌 OFF일 때는 체결 상태를 먼저 확인합니다.</p>}
-    {!scheduleValid && <p role="alert" className="text-xs text-rose-600">예약 일시를 입력해 주세요. 월간은 한국 시간 1~28일만 사용할 수 있습니다.</p>}
-    {changed && <p className="text-xs text-brand-ink">미적용 목표 비중·예약 변경사항이 있습니다.</p>}
-    <p aria-live="polite" className="text-xs font-bold">종목 + 현금 합계: {(sum / 100).toFixed(2)}%</p>
-    {!valid && <p role="alert" className="text-xs text-rose-600">종목을 등록하고 비중 합계를 100%로 맞춰 주세요. 비중은 소수 둘째 자리, 금액은 {currency === "USD" ? "센트" : "원"} 단위까지 입력할 수 있습니다.</p>}
-    <p className="text-xs text-neutral-500">배정 현금은 그룹 현금 장부의 초기값입니다. 실제 실행은 장부 잔액과 증권사 주문가능금액을 함께 확인합니다. 같은 배정값을 유지하면 이전 체결을 반영한 장부를 사용합니다. 적립 포인트는 제외합니다. 목표 비중으로 적용하면 기존 포인트 자동매매·충전을 중단합니다.</p>
-    <p className="text-xs text-neutral-500">매수만 모드는 현금 부족으로 목표에 도달하지 못할 수 있습니다. 종목 삭제·이동은 매도하지 않으며 비중을 다시 설정해야 합니다.</p>
+    {frequency !== "manual" && <p className="text-xs text-neutral-500">{t("scheduleNote")}</p>}
+    {!scheduleValid && <p role="alert" className="text-xs text-rose-600">{t("scheduleInvalid")}</p>}
+    {changed && <p className="text-xs text-brand-ink">{t("unapplied")}</p>}
+    <p aria-live="polite" className="text-xs font-bold">{t("sum", { value: (sum / 100).toFixed(2) })}</p>
+    {!valid && <p role="alert" className="text-xs text-rose-600">{t("invalid", { unit: currency === "USD" ? t("unitCent") : t("unitWon") })}</p>}
+    <p className="text-xs text-neutral-500">{t("cashNote")}</p>
+    <p className="text-xs text-neutral-500">{t("buyOnlyNote")}</p>
     {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
     <div className="flex flex-wrap justify-end gap-2">
-      <button type="button" className={buttonClass} onClick={onClose}>닫기</button>
-      <button type="button" className={buttonClass} disabled={!valid || stale || busy !== null || !onPreview} onClick={() => run("preview")}>{busy === "preview" ? "잔고 조회 중…" : "주문 미리보기"}</button>
-      <button type="button" className={`${buttonClass} bg-brand text-brand-on`} disabled={!valid || stale || !changed || busy !== null} onClick={() => run("save")}>{busy === "save" ? "저장 중…" : "목표 비중 적용"}</button>
+      <button type="button" className={buttonClass} onClick={onClose}>{t("close")}</button>
+      <button type="button" className={buttonClass} disabled={!valid || stale || busy !== null || !onPreview} onClick={() => run("preview")}>{busy === "preview" ? t("previewing") : t("preview")}</button>
+      <button type="button" className={`${buttonClass} bg-brand text-brand-on`} disabled={!valid || stale || !changed || busy !== null} onClick={() => run("save")}>{busy === "save" ? t("saving") : t("apply")}</button>
     </div>
     {policy && onAction && <RebalancingExecutionPanel policy={policy} currency={currency} canExecute={!!shownPreview && !changed && !stale && busy === null} onAction={onAction} onBusyChange={onBusyChange} />}
-    {shownPreview && <section aria-label="리밸런싱 주문 미리보기" className="space-y-2 rounded-lg border border-neutral-200 p-3 dark:border-border-subtle-dark">
-      <p className="text-xs font-bold">운용자산 {format(shownPreview.total_minor)} · 목표 현금 {format(shownPreview.target_cash_minor)}</p>
-      <p className="text-xs text-neutral-500">조회 시각 {new Date(shownPreview.observed_at).toLocaleString("ko-KR")} · 주문 전송 없음</p>
-      <p className="text-xs text-neutral-500">등록 순서로 배정 현금 내 매수량을 계산하며 비용 여유 0.3%를 반영합니다. 예상 매도대금은 매수에 사용하지 않습니다. 매도 체결 후 다시 조회해야 하며 미체결 주문·시세 지연은 반영하지 않습니다.</p>
-      <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-xs"><thead><tr>{["종목", "현재 / 목표", "차이", "예상 주문", "사유"].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead><tbody>{shownPreview.rows.map(row => <tr key={row.symbol}>
-        <td className="p-2">{stocks.find(s => s.symbol === row.symbol)?.name || row.symbol}</td><td className="p-2">{(row.current_bp / 100).toFixed(2)}% / {(row.target_bp / 100).toFixed(2)}%<span className="block text-neutral-500">{format(row.current_minor)} / {format(row.target_minor)}</span></td><td className="p-2">{(row.difference_bp / 100).toFixed(2)}%p</td><td className="p-2">{row.quantity ? `${row.side === "buy" ? "매수" : "매도"} ${row.quantity}주` : "—"}<span className="block text-neutral-500">{format(row.amount_minor)}</span></td><td className="p-2">{reasons[row.reason] ?? row.reason}</td>
+    {shownPreview && <section aria-label={t("previewAria")} className="space-y-2 rounded-lg border border-neutral-200 p-3 dark:border-border-subtle-dark">
+      <p className="text-xs font-bold">{t("totals", { total: format(shownPreview.total_minor), cash: format(shownPreview.target_cash_minor) })}</p>
+      <p className="text-xs text-neutral-500">{t("observed", { time: new Date(shownPreview.observed_at).toLocaleString(dateLocale) })}</p>
+      <p className="text-xs text-neutral-500">{t("previewNote")}</p>
+      <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-xs"><thead><tr>{["symbol", "weight", "diff", "order", "reason"].map(label => <th key={label} className="p-2">{t(`col.${label}` as never)}</th>)}</tr></thead><tbody>{shownPreview.rows.map(row => <tr key={row.symbol}>
+        <td className="p-2">{stocks.find(s => s.symbol === row.symbol)?.name || row.symbol}</td><td className="p-2">{(row.current_bp / 100).toFixed(2)}% / {(row.target_bp / 100).toFixed(2)}%<span className="block text-neutral-500">{format(row.current_minor)} / {format(row.target_minor)}</span></td><td className="p-2">{(row.difference_bp / 100).toFixed(2)}%p</td><td className="p-2">{row.quantity ? t("orderQty", { side: row.side === "buy" ? t("buy") : t("sell"), qty: row.quantity }) : "—"}<span className="block text-neutral-500">{format(row.amount_minor)}</span></td><td className="p-2">{reasonKeys.includes(row.reason) ? t(`reason.${row.reason}` as never) : row.reason}</td>
       </tr>)}</tbody></table></div>
     </section>}
   </fieldset>;

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { defaultPortfolioKey } from '../lib/features/algorithmTrade/representativePortfolio.ts';
+import { koreanIntl } from './intl-mock.ts';
 
 type Element = { type: string; props: any; children: any[] };
 function elements(node: any, type: string): Element[] {
@@ -50,6 +51,7 @@ function setup() {
         React: { createElement: (type: string, props: any, ...children: any[]) => ({ type, props, children }) },
         require(name: string) {
             if (name === 'react') return react;
+            if (name === 'next-intl') return koreanIntl;
             if (name.endsWith('/clientQuery')) return query.exports;
             if (name.endsWith('/tradingAccountAPI')) return { listTradingAccounts: (country: string) => new Promise(resolve => requests.push({ country, resolve })) };
             if (name.endsWith('/representativePortfolio')) return {

@@ -4,6 +4,7 @@ import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Users, Check } from "lucide-react";
 
@@ -30,6 +31,7 @@ const CARD_CLS =
  * 다시 여기로 돌아온다. 그래서 "회원이 아니면 가입" 흐름에 따로 만들 것이 없다.
  */
 export default function LedgerJoinPage() {
+    const t = useTranslations("ledger.join");
     const { token } = useParams<{ token: string }>();
     const { status } = useSession();
     const router = useRouter();
@@ -42,8 +44,8 @@ export default function LedgerJoinPage() {
     const [joining, setJoining] = useState(false);
     const [acceptError, setError] = useState<string | null>(null);
     const error = acceptError ?? (result?.data?.success === false
-        ? result.data.error ?? "초대를 확인하지 못했습니다."
-        : result?.error ? "초대를 확인하지 못했습니다." : null);
+        ? result.data.error ?? t("checkFailed")
+        : result?.error ? t("checkFailed") : null);
 
     async function handleAccept() {
         setJoining(true);
@@ -51,7 +53,7 @@ export default function LedgerJoinPage() {
 
         const result = await acceptLedgerInvite(token);
         if (result?.success === false) {
-            setError(result?.error ?? "수락하지 못했습니다.");
+            setError(result?.error ?? t("acceptFailed"));
             setJoining(false);
             return;
         }
@@ -64,7 +66,7 @@ export default function LedgerJoinPage() {
     const header = (
         <PageHeader
             share={{ path: "/ledger" }}
-            title="가계부 초대"
+            title={t("title")}
             mobileTitleInNavigation
             containerClassName="max-w-lg mx-auto px-4 sm:px-6"
         />
@@ -88,13 +90,13 @@ export default function LedgerJoinPage() {
         return shell(
             <>
                 <p className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                    로그인하면 초대를 확인할 수 있습니다.
+                    {t("signInToCheck")}
                 </p>
                 <Link
                     href={`/login?callbackUrl=/ledger/join/${token}`}
                     className="inline-block service-button mt-4 px-5 py-2.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black"
                 >
-                    로그인하고 계속하기
+                    {t("signInContinue")}
                 </Link>
             </>
         );
@@ -104,26 +106,26 @@ export default function LedgerJoinPage() {
         return shell(
             <>
                 <p className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                    {error ?? "초대를 찾을 수 없습니다."}
+                    {error ?? t("notFound")}
                 </p>
                 <Link href="/ledger" className="service-button inline-block mt-4 px-5 py-2.5 border border-neutral-200 dark:border-surface-dark-border text-xs font-black text-neutral-600 dark:text-neutral-400">
-                    내 가계부로
+                    {t("toMyLedger")}
                 </Link>
             </>
         );
     }
 
-    const owner = preview.owner_name ?? "상대방";
+    const owner = preview.owner_name ?? t("partner");
 
     if (preview.already_member || preview.is_mine) {
         return shell(
             <>
                 <Check size={28} className="mx-auto mb-3 text-brand-ink" strokeWidth={2.4} />
                 <p className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                    {preview.is_mine ? "내가 만든 초대입니다." : `이미 ${owner}님의 가계부에 들어와 있습니다.`}
+                    {preview.is_mine ? t("mine") : t("alreadyIn", { owner })}
                 </p>
                 <Link href="/ledger" className="inline-block service-button mt-4 px-5 py-2.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-black">
-                    가계부 열기
+                    {t("open")}
                 </Link>
             </>
         );
@@ -133,10 +135,10 @@ export default function LedgerJoinPage() {
         return shell(
             <>
                 <p className="text-[13px] font-bold text-neutral-700 dark:text-neutral-300">
-                    {preview.used ? "이미 사용된 초대입니다." : "기한이 지난 초대입니다."}
+                    {preview.used ? t("used") : t("expired")}
                 </p>
                 <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
-                    {owner}님께 새 링크를 받아주세요.
+                    {t("askNew", { owner })}
                 </p>
             </>
         );
@@ -146,12 +148,15 @@ export default function LedgerJoinPage() {
         <>
             <Users size={28} className="mx-auto mb-3 text-brand-ink" strokeWidth={2.2} />
             <p className="text-[15px] font-black text-neutral-900 dark:text-white">
-                {owner}님이 가계부에 초대했습니다
+                {t("invited", { owner })}
             </p>
             {/* 수락하면 무엇을 보게 되는지 먼저 알린다 — 눌러본 뒤에 알면 늦다. */}
             <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                수락하면 {owner}님의 <b className="text-neutral-700 dark:text-neutral-300">모든 내역을 보고 함께 기입·수정</b>할 수 있습니다.
-                <br />내 가계부는 그대로 남고, 상단에서 오갈 수 있습니다.
+                {t.rich("explain", {
+                    owner,
+                    b: (chunks) => <b className="text-neutral-700 dark:text-neutral-300">{chunks}</b>,
+                    br: () => <br />,
+                })}
             </p>
 
             <button
@@ -160,10 +165,10 @@ export default function LedgerJoinPage() {
                 disabled={joining}
                 className="w-full min-h-[50px] service-button mt-5 bg-brand hover:bg-brand-hover text-brand-on text-sm font-black disabled:opacity-50"
             >
-                {joining ? "들어가는 중…" : "수락하고 함께 쓰기"}
+                {joining ? t("joining") : t("accept")}
             </button>
             <Link href="/ledger" className="block mt-2 text-xs font-bold text-neutral-400 dark:text-neutral-500">
-                나중에
+                {t("later")}
             </Link>
         </>
     );

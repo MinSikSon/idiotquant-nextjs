@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import BillingManagement from "./BillingManagement";
 
 export const runtime = "edge";
-export const metadata: Metadata = { title: "회원·구독 관리 | Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+    return { title: (await getTranslations("admin.meta"))("billing") };
+}
 
 export default async function AdminBillingPage() {
     const session = await auth();

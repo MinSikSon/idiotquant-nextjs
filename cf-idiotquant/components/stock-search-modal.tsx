@@ -9,7 +9,7 @@ import { loadStaticStockData } from "@/lib/utils/stockSearchData";
 import { useStockDirectory } from "@/lib/utils/useStockDirectory";
 
 import { backSwipe, type SwipePoint } from "@/lib/back-swipe";
-import { STOCK_SEARCH_GUIDANCE, type StockSearchPurpose } from "@/lib/stock-search-guidance";
+import type { StockSearchPurpose } from "@/lib/stock-search-guidance";
 import type { StockSearchName } from "@/lib/utils/stockSuggestions";
 
 export function StockSearchModal({ open, label, purpose = "analyze", disabledMessage, market, options, stockNames, requireSelection, disabled, onSelect, onClose, trigger }: {
@@ -32,7 +32,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
   const surface = useRef<HTMLDivElement>(null);
   const swipe = useRef<(SwipePoint & { pointerId: number }) | null>(null);
   const [resultsTarget, setResultsTarget] = useState<HTMLDivElement | null>(null);
-  const guidance = purpose === "balance" || purpose === "ticker-map" ? STOCK_SEARCH_GUIDANCE[purpose] : {
+  const guidance = {
     title: t(`${purpose}Title`),
     description: t(`${purpose}Description`),
     placeholder: t(`${purpose}Placeholder`),
