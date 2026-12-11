@@ -33,7 +33,18 @@
     "createEtf": "ETF 만들기",
     "closeMenu": "메뉴 닫기",
     "serviceMenu": "서비스 메뉴",
-    "language": "언어"
+    "language": "언어",
+    "tickerMap": "종목 매핑",
+    "ledgerInvite": "가계부 초대",
+    "craftingGame": "제작 게임",
+    "members": "회원 관리",
+    "backtest": "백테스트",
+    "algorithmTrade": "자동매매",
+    "dataSources": "데이터 출처",
+    "admin": "관리",
+    "viewAsUser": "일반 사용자 화면",
+    "turnOff": "끄기",
+    "paidRequired": "유료 구독 필요"
   },
   "researchPreview": {
     "analyze": "종목 분석",
@@ -428,7 +439,8 @@
     "saved": "저장됨",
     "saveHint": "하트를 눌러 저장",
     "save": "예시 관심종목 저장",
-    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요."
+    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요.",
+    "googleFailed": "구글 로그인 실패"
   },
   "screener": {
     "title": "종목 발굴",
@@ -1507,5 +1519,181 @@
     "paidMonthly": "월 {price} 결제 · 한국 부가세 포함",
     "pretaxAnnual": "세전 연 {price}",
     "pretaxMonthly": "세전 월 {price}"
+  },
+  "errors": {
+    "billingPathMissing": "요청한 결제 경로가 없습니다.",
+    "signInRequired": "로그인이 필요합니다.",
+    "adminRequired": "관리자 권한이 필요합니다.",
+    "testSubscriptionUnavailable": "테스트 구독을 이용할 수 없습니다.",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 결제 Worker 연결 설정이 필요합니다.",
+    "billingWorkerMissing": "결제 Worker 연결 설정이 필요합니다.",
+    "serverConfigPending": "서버 연결 설정을 확인 중입니다.",
+    "badRequest": "잘못된 요청입니다.",
+    "sessionNotAdmin": "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.",
+    "billingWorkerRedirect": "결제 Worker 주소를 확인해 주세요.",
+    "serverUnreachable": "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "sessionExpired": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+    "signingKeyMissing": "Pages 운영 환경의 INTERNAL_JWT_SECRET 설정이 필요합니다.",
+    "subscriptionRequired": "활성 유료 구독이 필요합니다.",
+    "subscriptionUnavailable": "구독 상태를 확인할 수 없습니다.",
+    "checkStock": "종목을 확인해 주세요.",
+    "historyServerPending": "과거 비교 서버 연결을 확인 중입니다.",
+    "historyLoadFailed": "과거 비교 기록을 불러오지 못했습니다.",
+    "historyRetry": "과거 비교를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "scanServerPending": "스캔 서버 연결을 확인 중입니다.",
+    "scanLoadFailed": "최근 스캔을 불러오지 못했습니다.",
+    "checkStockAndDate": "종목과 거래일을 확인해 주세요.",
+    "marketCapNotConfigured": "외부 과거 시총 조회가 설정되지 않았습니다.",
+    "marketCapFailed": "외부 과거 시총 조회에 실패했습니다.",
+    "marketCapMissing": "해당 거래일의 외부 시가총액 자료가 없습니다.",
+    "checkMarketAndTicker": "시장과 종목 코드를 확인해 주세요.",
+    "quoteServerPending": "시세 서버 설정을 확인 중입니다.",
+    "quoteLoadFailed": "현재가를 불러오지 못했습니다.",
+    "homeStocksFailed": "발굴 종목을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "storageUnavailable": "저장소에 연결할 수 없습니다.",
+    "nicknameLength": "닉네임은 2~20자로 입력해 주세요.",
+    "nicknameMonthly": "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
+    "usageLimitExceeded": "사용 횟수를 초과했습니다. 플랜을 업그레이드 하세요!"
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} 로고 등록",
+      "buttonTitle": "홈페이지 주소로 로고 등록",
+      "description": "기업 홈페이지나 로고 이미지 주소를 입력하세요.",
+      "urlLabel": "홈페이지 또는 이미지 주소",
+      "previewAlt": "{name} 등록 예정 로고",
+      "previewHint": "찾은 이미지가 기업 로고인지 확인한 후 등록하세요.",
+      "close": "닫기",
+      "registering": "등록 중…",
+      "finding": "찾는 중…",
+      "register": "로고 등록",
+      "find": "로고 찾기",
+      "registerFailed": "로고를 등록할 수 없습니다.",
+      "imageSize": "이미지 크기를 확인해 주세요.",
+      "imageConvert": "이미지를 변환할 수 없습니다.",
+      "errors": {
+        "checkTicker": "국내 종목코드를 확인해 주세요.",
+        "checkName": "기업명을 확인해 주세요.",
+        "invalidUrl": "올바른 홈페이지 또는 이미지 주소를 입력해 주세요.",
+        "publicOnly": "공개된 기업 홈페이지 주소만 사용할 수 있습니다.",
+        "dnsFailed": "홈페이지 주소를 확인할 수 없습니다.",
+        "emptyResponse": "응답 내용이 없습니다.",
+        "tooLarge": "이미지 또는 홈페이지 용량이 너무 큽니다.",
+        "fetchFailed": "해당 주소에서 이미지를 가져올 수 없습니다.",
+        "tooManyRedirects": "홈페이지 이동이 너무 많습니다.",
+        "unsupportedImage": "지원하는 이미지가 아닙니다.",
+        "notFound": "로고를 찾지 못했습니다. 로고 이미지 주소를 직접 입력해 주세요.",
+        "serverUnreachable": "로고 서버에 연결할 수 없습니다.",
+        "checkImage": "이미지 크기 또는 형식을 확인해 주세요.",
+        "checkFormat": "이미지 형식을 확인해 주세요.",
+        "pngOnly": "PNG 이미지로 다시 시도해 주세요.",
+        "alreadyRegisteredRefresh": "이미 등록된 로고가 있습니다. 화면을 새로고침해 주세요.",
+        "saveFailed": "로고 저장에 실패했습니다. 서버 연결과 등록 설정을 확인해 주세요.",
+        "passwordMissing": "로고 등록용 서버 설정이 필요합니다.",
+        "checkInput": "입력 내용을 확인해 주세요.",
+        "checkWebsite": "홈페이지 주소를 확인해 주세요.",
+        "alreadyRegistered": "이미 등록된 로고가 있습니다.",
+        "adminOnly": "관리자만 로고를 등록할 수 있습니다.",
+        "badRequest": "잘못된 요청입니다.",
+        "unsupportedMethod": "지원하지 않는 요청입니다.",
+        "serverRetry": "로고 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."
+      }
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "데이터 출처",
+      "intro": "분석 화면의 ‘데이터 출처·원본 값’에서 제공처와 재무 항목을 대조할 수 있습니다. 표의 값은 서비스가 수신한 재무 데이터입니다. 국내 재무는 백엔드에서 OpenDART 주요계정을 매핑하고 억 원으로 환산한 값으로, 공시 원문 파일·원문 금액과는 구분됩니다.",
+      "derivedTitle": "가공 지표와 원본 값",
+      "derivedBody": "NCAV·적정가치·등급은 제공된 재무 및 시세를 이용해 서비스가 계산한 값입니다. 재무 표의 단위 환산, 기간 정렬, 분기·연간 선택에 따라 원본 값과 표시 형태가 다를 수 있습니다. 데이터 기준일은 각 표의 결산월 또는 공시 기간을 확인해 주세요.",
+      "derivedNote": "한국투자증권의 일별 주가는 원본 표에서 제외합니다. 과거 시가총액 보완값은 비교 화면에 표시하며, 보관하지 않은 외부 API 원본을 원본 데이터로 제공하지 않습니다.",
+      "checkedOn": "이용 조건 확인일: 2026-11-16. 출처 표시는 상업적 이용·재배포 허가를 대신하지 않습니다.",
+      "sources": {
+        "kis": {
+          "name": "한국투자증권 KIS Developers",
+          "usage": "국내·미국 시세 및 종목 정보",
+          "terms": "이용 계약과 시세 정보 제공 조건에 따릅니다. 출처 표시만으로 재배포 권한이 부여되지는 않습니다."
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "미국 공시 재무제표 (Financials As Reported)",
+          "terms": "데이터 및 파생 결과의 제3자 제공에는 서면 승인이 필요합니다. 개인용 요금제는 별도 승인 없이 사업 용도로 사용할 수 없습니다."
+        },
+        "dataGoKr": {
+          "name": "금융위원회 · 공공데이터포털",
+          "usage": "종목 비교의 과거 시가총액 보완 · 금융위원회_주식시세정보",
+          "terms": "공공누리 제4유형(출처표시·상업적 이용금지·변경금지). 제3자 무단 제공·재배포가 금지되며, 상업적 이용은 원천 소유자인 한국거래소에 별도 문의해야 합니다."
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "미국 공시 재무제표 · Company Facts (Finnhub 자료가 없거나 오래됐을 때)",
+          "terms": "미국 증권거래위원회의 공개 공시 자료입니다. 접속 빈도 제한(fair access)을 지켜 조회합니다."
+        },
+        "dart": {
+          "name": "금융감독원 OpenDART",
+          "usage": "국내 재무상태표·손익계산서 · 단일회사 주요계정(fnlttSinglAcnt.json)",
+          "terms": "OpenDART 이용약관과 개별 자료의 권리 조건을 따릅니다. 백엔드에서 계정을 매핑하고 금액을 억 원으로 환산하여 제공합니다."
+        }
+      }
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "제공처:",
+      "krSource": "국내 재무는 OpenDART의 단일회사 주요계정에서 가져옵니다. 서버가 서비스의 항목명에 맞춰 변환하고 금액을 억 원으로 표시합니다. NCAV는 유동자산(cras)에서 부채총계(total_lblt)를 뺀 값입니다.",
+      "usSourceSec": "미국 재무는 SEC EDGAR의 Company Facts에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "usSourceFinnhub": "미국 재무는 Finnhub의 Financials As Reported에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "krFields": "fs_div는 연결(CFS)과 별도(OFS)를 구분합니다. rcept_no는 공시 접수번호입니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "usFields": "표에는 단위 변환과 반올림 전의 금액을 표시합니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "tableLabel": "재무 원본 값 표",
+      "caption": "{source} 재무 원본 값과 데이터 경로",
+      "colPeriod": "기준 기간·공시",
+      "colItem": "항목",
+      "colField": "원본 필드",
+      "colValue": "수신 값",
+      "colUnit": "단위",
+      "filing": "공시 원문",
+      "prev": "이전",
+      "next": "다음",
+      "pageStatus": "{page} / {pages} · 총 {count}개 항목",
+      "empty": "현재 조회에서 받은 재무 원본 값이 없습니다.",
+      "financialData": "재무 데이터:",
+      "termsLink": "출처 및 이용 조건",
+      "summary": "데이터 출처·원본 값",
+      "unitEok": "억 원",
+      "fields": {
+        "endDate": "기준일",
+        "startDate": "기간 시작일",
+        "filedDate": "공시일",
+        "fs_div": "연결·별도 구분",
+        "rcept_no": "공시 접수번호",
+        "reprt_code": "보고서 코드",
+        "source": "데이터 제공처",
+        "periodType": "기간 구분",
+        "stac_yymm": "결산월",
+        "cras": "유동자산",
+        "fxas": "고정자산",
+        "total_aset": "자산총계",
+        "flow_lblt": "유동부채",
+        "fix_lblt": "고정부채",
+        "total_lblt": "부채총계",
+        "cpfn": "자본금",
+        "cfp_surp": "자본잉여금",
+        "prfi_surp": "이익잉여금",
+        "total_cptl": "자본총계",
+        "sale_account": "매출액",
+        "sale_cost": "매출원가",
+        "sale_totl_prfi": "매출총이익",
+        "depr_cost": "감가상각비",
+        "sell_mang": "판매 및 관리비",
+        "bsop_prti": "영업이익",
+        "bsop_non_ernn": "영업외수익",
+        "bsop_non_expn": "영업외비용",
+        "op_prfi": "경상이익",
+        "spec_prfi": "특별이익",
+        "spec_loss": "특별손실",
+        "thtr_ntin": "당기순이익"
+      }
+    }
   }
 }

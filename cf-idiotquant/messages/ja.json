@@ -33,7 +33,18 @@
     "createEtf": "ETFを作成",
     "closeMenu": "メニューを閉じる",
     "serviceMenu": "サービスメニュー",
-    "language": "言語"
+    "language": "言語",
+    "tickerMap": "銘柄マッピング",
+    "ledgerInvite": "家計簿招待",
+    "craftingGame": "クラフトゲーム",
+    "members": "会員管理",
+    "backtest": "バックテスト",
+    "algorithmTrade": "自動売買",
+    "dataSources": "データ出典",
+    "admin": "管理",
+    "viewAsUser": "一般ユーザー表示",
+    "turnOff": "オフ",
+    "paidRequired": "有料プランが必要です"
   },
   "researchPreview": {
     "analyze": "銘柄分析",
@@ -428,7 +439,8 @@
     "saved": "保存済み",
     "saveHint": "ハートを押して保存",
     "save": "サンプル銘柄を保存",
-    "signInHint": "銘柄をアカウントに保存するにはログインしてください。"
+    "signInHint": "銘柄をアカウントに保存するにはログインしてください。",
+    "googleFailed": "Googleログインに失敗しました"
   },
   "screener": {
     "title": "銘柄発掘",
@@ -1507,5 +1519,181 @@
     "paidMonthly": "月 {price} 支払い · 韓国の付加価値税込み",
     "pretaxAnnual": "税抜 年 {price}",
     "pretaxMonthly": "税抜 月 {price}"
+  },
+  "errors": {
+    "billingPathMissing": "指定された決済パスはありません。",
+    "signInRequired": "ログインが必要です。",
+    "adminRequired": "管理者権限が必要です。",
+    "testSubscriptionUnavailable": "テスト購読はご利用いただけません。",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 決済 Worker の接続設定が必要です。",
+    "billingWorkerMissing": "決済 Worker の接続設定が必要です。",
+    "serverConfigPending": "サーバー接続設定を確認中です。",
+    "badRequest": "不正なリクエストです。",
+    "sessionNotAdmin": "ログインセッションに管理者権限がありません。再度ログインしてください。",
+    "billingWorkerRedirect": "決済 Worker のアドレスを確認してください。",
+    "serverUnreachable": "サーバーに接続できません。しばらくしてから再度お試しください。",
+    "sessionExpired": "セッションの有効期限が切れました。再度ログインしてください。",
+    "signingKeyMissing": "Pages 本番環境の INTERNAL_JWT_SECRET の設定が必要です。",
+    "subscriptionRequired": "有効な有料購読が必要です。",
+    "subscriptionUnavailable": "購読状態を確認できません。",
+    "checkStock": "銘柄を確認してください。",
+    "historyServerPending": "過去比較サーバーの接続を確認中です。",
+    "historyLoadFailed": "過去比較の記録を読み込めませんでした。",
+    "historyRetry": "過去比較を読み込めませんでした。しばらくしてから再度お試しください。",
+    "scanServerPending": "スキャンサーバーの接続を確認中です。",
+    "scanLoadFailed": "最新のスキャンを読み込めませんでした。",
+    "checkStockAndDate": "銘柄と取引日を確認してください。",
+    "marketCapNotConfigured": "過去の時価総額の外部照会が設定されていません。",
+    "marketCapFailed": "過去の時価総額の外部照会に失敗しました。",
+    "marketCapMissing": "該当取引日の外部時価総額データがありません。",
+    "checkMarketAndTicker": "市場と銘柄コードを確認してください。",
+    "quoteServerPending": "株価サーバーの設定を確認中です。",
+    "quoteLoadFailed": "現在値を読み込めませんでした。",
+    "homeStocksFailed": "発掘銘柄を読み込めませんでした。もう一度お試しください。",
+    "storageUnavailable": "ストレージに接続できません。",
+    "nicknameLength": "ニックネームは2〜20文字で入力してください。",
+    "nicknameMonthly": "ニックネームの変更は月1回までです。",
+    "usageLimitExceeded": "利用回数の上限に達しました。プランをアップグレードしてください！"
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} のロゴ登録",
+      "buttonTitle": "ホームページのアドレスからロゴを登録",
+      "description": "企業のホームページまたはロゴ画像のアドレスを入力してください。",
+      "urlLabel": "ホームページまたは画像のアドレス",
+      "previewAlt": "{name} の登録予定ロゴ",
+      "previewHint": "見つかった画像が企業ロゴか確認してから登録してください。",
+      "close": "閉じる",
+      "registering": "登録中…",
+      "finding": "検索中…",
+      "register": "ロゴ登録",
+      "find": "ロゴ検索",
+      "registerFailed": "ロゴを登録できません。",
+      "imageSize": "画像サイズを確認してください。",
+      "imageConvert": "画像を変換できません。",
+      "errors": {
+        "checkTicker": "韓国の銘柄コードを確認してください。",
+        "checkName": "企業名を確認してください。",
+        "invalidUrl": "正しいホームページまたは画像のアドレスを入力してください。",
+        "publicOnly": "公開されている企業ホームページのアドレスのみ使用できます。",
+        "dnsFailed": "ホームページのアドレスを確認できません。",
+        "emptyResponse": "応答内容がありません。",
+        "tooLarge": "画像またはホームページのサイズが大きすぎます。",
+        "fetchFailed": "このアドレスから画像を取得できません。",
+        "tooManyRedirects": "ホームページのリダイレクトが多すぎます。",
+        "unsupportedImage": "対応していない画像です。",
+        "notFound": "ロゴが見つかりませんでした。ロゴ画像のアドレスを直接入力してください。",
+        "serverUnreachable": "ロゴサーバーに接続できません。",
+        "checkImage": "画像のサイズまたは形式を確認してください。",
+        "checkFormat": "画像の形式を確認してください。",
+        "pngOnly": "PNG 画像で再度お試しください。",
+        "alreadyRegisteredRefresh": "すでに登録済みのロゴがあります。画面を更新してください。",
+        "saveFailed": "ロゴの保存に失敗しました。サーバー接続と登録設定を確認してください。",
+        "passwordMissing": "ロゴ登録用のサーバー設定が必要です。",
+        "checkInput": "入力内容を確認してください。",
+        "checkWebsite": "ホームページのアドレスを確認してください。",
+        "alreadyRegistered": "すでに登録済みのロゴがあります。",
+        "adminOnly": "ロゴを登録できるのは管理者のみです。",
+        "badRequest": "不正なリクエストです。",
+        "unsupportedMethod": "対応していないリクエストです。",
+        "serverRetry": "ロゴサーバーに接続できません。しばらくしてから再度お試しください。"
+      }
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "データ出典",
+      "intro": "分析画面の「データ出典・原データ」で提供元と財務項目を照合できます。表の値はサービスが受信した財務データです。韓国の財務はバックエンドで OpenDART の主要勘定をマッピングし億ウォン単位に換算した値で、開示原本ファイル・原本金額とは区別されます。",
+      "derivedTitle": "加工指標と原データ",
+      "derivedBody": "NCAV・適正価値・等級は、提供された財務と株価を使ってサービスが計算した値です。財務表の単位換算、期間の整列、四半期・年次の選択により、原データと表示形式が異なる場合があります。データ基準日は各表の決算月または開示期間をご確認ください。",
+      "derivedNote": "韓国投資証券の日次株価は原データの表から除外します。過去の時価総額の補完値は比較画面に表示し、保管していない外部 API の原本を原データとして提供しません。",
+      "checkedOn": "利用条件の確認日: 2026-11-16。出典表示は商用利用・再配布の許可に代わるものではありません。",
+      "sources": {
+        "kis": {
+          "name": "韓国投資証券 KIS Developers",
+          "usage": "韓国・米国の株価と銘柄情報",
+          "terms": "利用契約と株価情報の提供条件に従います。出典表示のみで再配布の権利が付与されるわけではありません。"
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "米国の開示財務諸表 (Financials As Reported)",
+          "terms": "データおよび派生結果を第三者に提供するには書面による承認が必要です。個人向けプランは別途承認なく事業目的で使用できません。"
+        },
+        "dataGoKr": {
+          "name": "金融委員会 · 公共データポータル",
+          "usage": "銘柄比較の過去時価総額の補完 · 金融委員会_株式時価情報",
+          "terms": "公共ヌリ第4類型（出典表示・商用利用禁止・改変禁止）。第三者への無断提供・再配布は禁止され、商用利用は原権利者である韓国取引所に別途問い合わせる必要があります。"
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "米国の開示財務諸表 · Company Facts（Finnhub のデータがないか古い場合）",
+          "terms": "米国証券取引委員会の公開開示データです。アクセス頻度の制限（fair access）を守って照会します。"
+        },
+        "dart": {
+          "name": "金融監督院 OpenDART",
+          "usage": "韓国の貸借対照表・損益計算書 · 単一会社主要勘定（fnlttSinglAcnt.json）",
+          "terms": "OpenDART 利用規約と個別データの権利条件に従います。バックエンドで勘定をマッピングし、金額を億ウォン単位に換算して提供します。"
+        }
+      }
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "提供元:",
+      "krSource": "韓国の財務は OpenDART の単一会社主要勘定から取得します。サーバーがサービスの項目名に合わせて変換し、金額を億ウォン単位で表示します。NCAV は流動資産（cras）から負債合計（total_lblt）を引いた値です。",
+      "usSourceSec": "米国の財務は SEC EDGAR の Company Facts から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "usSourceFinnhub": "米国の財務は Finnhub の Financials As Reported から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "krFields": "fs_div は連結（CFS）と個別（OFS）を区別します。rcept_no は開示受付番号です。表の期間は財務諸表の基準日または報告期間です。",
+      "usFields": "表には単位換算と四捨五入の前の金額を表示します。表の期間は財務諸表の基準日または報告期間です。",
+      "tableLabel": "財務原データの表",
+      "caption": "{source} の財務原データとデータパス",
+      "colPeriod": "基準期間・開示",
+      "colItem": "項目",
+      "colField": "原フィールド",
+      "colValue": "受信値",
+      "colUnit": "単位",
+      "filing": "開示原文",
+      "prev": "前へ",
+      "next": "次へ",
+      "pageStatus": "{page} / {pages} · 全{count}項目",
+      "empty": "今回の照会で受信した財務原データはありません。",
+      "financialData": "財務データ:",
+      "termsLink": "出典と利用条件",
+      "summary": "データ出典・原データ",
+      "unitEok": "億ウォン",
+      "fields": {
+        "endDate": "基準日",
+        "startDate": "期間開始日",
+        "filedDate": "開示日",
+        "fs_div": "連結・個別区分",
+        "rcept_no": "開示受付番号",
+        "reprt_code": "報告書コード",
+        "source": "データ提供元",
+        "periodType": "期間区分",
+        "stac_yymm": "決算月",
+        "cras": "流動資産",
+        "fxas": "固定資産",
+        "total_aset": "資産合計",
+        "flow_lblt": "流動負債",
+        "fix_lblt": "固定負債",
+        "total_lblt": "負債合計",
+        "cpfn": "資本金",
+        "cfp_surp": "資本剰余金",
+        "prfi_surp": "利益剰余金",
+        "total_cptl": "純資産合計",
+        "sale_account": "売上高",
+        "sale_cost": "売上原価",
+        "sale_totl_prfi": "売上総利益",
+        "depr_cost": "減価償却費",
+        "sell_mang": "販売費及び一般管理費",
+        "bsop_prti": "営業利益",
+        "bsop_non_ernn": "営業外収益",
+        "bsop_non_expn": "営業外費用",
+        "op_prfi": "経常利益",
+        "spec_prfi": "特別利益",
+        "spec_loss": "特別損失",
+        "thtr_ntin": "当期純利益"
+      }
+    }
   }
 }

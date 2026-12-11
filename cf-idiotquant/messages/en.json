@@ -33,7 +33,18 @@
     "createEtf": "Create ETF",
     "closeMenu": "Close menu",
     "serviceMenu": "Services menu",
-    "language": "Language"
+    "language": "Language",
+    "tickerMap": "Ticker mapping",
+    "ledgerInvite": "Ledger invite",
+    "craftingGame": "Crafting game",
+    "members": "Members",
+    "backtest": "Backtest",
+    "algorithmTrade": "Auto trading",
+    "dataSources": "Data sources",
+    "admin": "Admin",
+    "viewAsUser": "Regular user view",
+    "turnOff": "Off",
+    "paidRequired": "Paid subscription required"
   },
   "researchPreview": {
     "analyze": "Stock analysis",
@@ -428,7 +439,8 @@
     "saved": "Saved",
     "saveHint": "Select the heart to save",
     "save": "Save sample stock",
-    "signInHint": "Sign in to save stocks to your watchlist."
+    "signInHint": "Sign in to save stocks to your watchlist.",
+    "googleFailed": "Google sign-in failed"
   },
   "screener": {
     "title": "Stock screener",
@@ -1507,5 +1519,181 @@
     "paidMonthly": "{price} billed monthly · Korean VAT included",
     "pretaxAnnual": "{price} per year before tax",
     "pretaxMonthly": "{price} per month before tax"
+  },
+  "errors": {
+    "billingPathMissing": "The requested billing path does not exist.",
+    "signInRequired": "Please sign in.",
+    "adminRequired": "Administrator access is required.",
+    "testSubscriptionUnavailable": "Test subscriptions are unavailable.",
+    "billingSandboxWorkerMissing": "The Paddle Sandbox billing Worker connection is not configured.",
+    "billingWorkerMissing": "The billing Worker connection is not configured.",
+    "serverConfigPending": "We’re checking the server connection settings.",
+    "badRequest": "Invalid request.",
+    "sessionNotAdmin": "Your session doesn’t have administrator access. Please sign in again.",
+    "billingWorkerRedirect": "Please check the billing Worker URL.",
+    "serverUnreachable": "Can’t reach the server. Please try again shortly.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "signingKeyMissing": "INTERNAL_JWT_SECRET must be set in the Pages production environment.",
+    "subscriptionRequired": "An active paid subscription is required.",
+    "subscriptionUnavailable": "We couldn’t check your subscription status.",
+    "checkStock": "Please check the stock.",
+    "historyServerPending": "We’re checking the history comparison server connection.",
+    "historyLoadFailed": "Couldn’t load the history comparison records.",
+    "historyRetry": "Couldn’t load the history comparison. Please try again shortly.",
+    "scanServerPending": "We’re checking the scan server connection.",
+    "scanLoadFailed": "Couldn’t load the latest scan.",
+    "checkStockAndDate": "Please check the stock and trading date.",
+    "marketCapNotConfigured": "Historical market cap lookup is not configured.",
+    "marketCapFailed": "Historical market cap lookup failed.",
+    "marketCapMissing": "No external market cap data for that trading date.",
+    "checkMarketAndTicker": "Please check the market and ticker.",
+    "quoteServerPending": "We’re checking the quote server settings.",
+    "quoteLoadFailed": "Couldn’t load the current price.",
+    "homeStocksFailed": "Couldn’t load the screened stocks. Please try again.",
+    "storageUnavailable": "Can’t connect to storage.",
+    "nicknameLength": "Nicknames must be 2–20 characters.",
+    "nicknameMonthly": "You can change your nickname once a month.",
+    "usageLimitExceeded": "You’ve reached your usage limit. Please upgrade your plan!"
+  },
+  "admin": {
+    "logo": {
+      "title": "Register {name} logo",
+      "buttonTitle": "Register a logo from the website URL",
+      "description": "Enter the company website or a logo image URL.",
+      "urlLabel": "Website or image URL",
+      "previewAlt": "{name} logo to register",
+      "previewHint": "Make sure the image is the company logo before registering.",
+      "close": "Close",
+      "registering": "Registering…",
+      "finding": "Searching…",
+      "register": "Register logo",
+      "find": "Find logo",
+      "registerFailed": "Couldn’t register the logo.",
+      "imageSize": "Please check the image size.",
+      "imageConvert": "Couldn’t convert the image.",
+      "errors": {
+        "checkTicker": "Please check the Korean stock code.",
+        "checkName": "Please check the company name.",
+        "invalidUrl": "Please enter a valid website or image URL.",
+        "publicOnly": "Only public company website addresses can be used.",
+        "dnsFailed": "Couldn’t verify the website address.",
+        "emptyResponse": "The response was empty.",
+        "tooLarge": "The image or web page is too large.",
+        "fetchFailed": "Couldn’t fetch an image from that address.",
+        "tooManyRedirects": "The website redirected too many times.",
+        "unsupportedImage": "Unsupported image type.",
+        "notFound": "No logo found. Please enter the logo image URL directly.",
+        "serverUnreachable": "Can’t reach the logo server.",
+        "checkImage": "Please check the image size or format.",
+        "checkFormat": "Please check the image format.",
+        "pngOnly": "Please try again with a PNG image.",
+        "alreadyRegisteredRefresh": "A logo is already registered. Please refresh the page.",
+        "saveFailed": "Couldn’t save the logo. Check the server connection and registration settings.",
+        "passwordMissing": "The logo registration server setting is required.",
+        "checkInput": "Please check your input.",
+        "checkWebsite": "Please check the website address.",
+        "alreadyRegistered": "A logo is already registered.",
+        "adminOnly": "Only administrators can register logos.",
+        "badRequest": "Invalid request.",
+        "unsupportedMethod": "Unsupported request.",
+        "serverRetry": "Can’t reach the logo server. Please try again shortly."
+      }
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "Data sources",
+      "intro": "In the analysis screen’s “Data sources & raw values,” you can match providers against financial items. Table values are the financial data the service received. Korean financials are OpenDART key accounts mapped by the backend and converted to units of 100 million KRW, which differ from the original filing files and amounts.",
+      "derivedTitle": "Derived metrics and raw values",
+      "derivedBody": "NCAV, fair value, and grades are calculated by the service from the provided financials and prices. Unit conversion, period alignment, and quarterly/annual selection may make displayed values differ from the originals. Check each table’s fiscal month or filing period for the data date.",
+      "derivedNote": "Daily prices from Korea Investment & Securities are excluded from the raw tables. Historical market cap supplements are shown on the comparison screen, and unstored external API responses are not provided as raw data.",
+      "checkedOn": "Terms checked: 2026-11-16. Attribution does not grant permission for commercial use or redistribution.",
+      "sources": {
+        "kis": {
+          "name": "Korea Investment & Securities KIS Developers",
+          "usage": "Korean and US quotes and stock information",
+          "terms": "Subject to the service agreement and quote data terms. Attribution alone does not grant redistribution rights."
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "US filed financial statements (Financials As Reported)",
+          "terms": "Providing data or derived results to third parties requires written approval. Personal plans may not be used for business purposes without separate approval."
+        },
+        "dataGoKr": {
+          "name": "Financial Services Commission · Public Data Portal",
+          "usage": "Historical market cap supplement for stock comparison · FSC stock price information",
+          "terms": "KOGL Type 4 (attribution, no commercial use, no modification). Unauthorized provision to third parties and redistribution are prohibited; commercial use requires a separate inquiry to the Korea Exchange, the original owner."
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "US filed financial statements · Company Facts (when Finnhub data is missing or stale)",
+          "terms": "Public filing data from the US Securities and Exchange Commission. Queries respect its fair access rate limits."
+        },
+        "dart": {
+          "name": "FSS OpenDART",
+          "usage": "Korean balance sheets and income statements · single-company key accounts (fnlttSinglAcnt.json)",
+          "terms": "Subject to the OpenDART terms of use and the rights conditions of each dataset. The backend maps accounts and converts amounts to units of 100 million KRW."
+        }
+      }
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "Provider:",
+      "krSource": "Korean financials come from OpenDART’s single-company key accounts. The server maps them to the service’s item names and shows amounts in units of 100 million KRW. NCAV is current assets (cras) minus total liabilities (total_lblt).",
+      "usSourceSec": "US financials come from SEC EDGAR Company Facts. bs is the balance sheet, ic the income statement, and cf the cash flow statement. concept is the code identifying the filing item.",
+      "usSourceFinnhub": "US financials come from Finnhub Financials As Reported. bs is the balance sheet, ic the income statement, and cf the cash flow statement. concept is the code identifying the filing item.",
+      "krFields": "fs_div distinguishes consolidated (CFS) from separate (OFS) statements. rcept_no is the filing receipt number. The table period is the statement’s reference date or reporting period.",
+      "usFields": "The table shows amounts before unit conversion and rounding. The table period is the statement’s reference date or reporting period.",
+      "tableLabel": "Raw financial values table",
+      "caption": "{source} raw financial values and data paths",
+      "colPeriod": "Period · filing",
+      "colItem": "Item",
+      "colField": "Source field",
+      "colValue": "Received value",
+      "colUnit": "Unit",
+      "filing": "Original filing",
+      "prev": "Previous",
+      "next": "Next",
+      "pageStatus": "{page} / {pages} · {count, plural, one {# item} other {# items}}",
+      "empty": "No raw financial values were received for this lookup.",
+      "financialData": "Financial data:",
+      "termsLink": "Sources & terms of use",
+      "summary": "Data sources & raw values",
+      "unitEok": "100M KRW",
+      "fields": {
+        "endDate": "Reference date",
+        "startDate": "Period start",
+        "filedDate": "Filing date",
+        "fs_div": "Consolidated/separate",
+        "rcept_no": "Filing receipt no.",
+        "reprt_code": "Report code",
+        "source": "Data provider",
+        "periodType": "Period type",
+        "stac_yymm": "Fiscal month",
+        "cras": "Current assets",
+        "fxas": "Non-current assets",
+        "total_aset": "Total assets",
+        "flow_lblt": "Current liabilities",
+        "fix_lblt": "Non-current liabilities",
+        "total_lblt": "Total liabilities",
+        "cpfn": "Share capital",
+        "cfp_surp": "Capital surplus",
+        "prfi_surp": "Retained earnings",
+        "total_cptl": "Total equity",
+        "sale_account": "Revenue",
+        "sale_cost": "Cost of sales",
+        "sale_totl_prfi": "Gross profit",
+        "depr_cost": "Depreciation",
+        "sell_mang": "SG&A expenses",
+        "bsop_prti": "Operating income",
+        "bsop_non_ernn": "Non-operating income",
+        "bsop_non_expn": "Non-operating expenses",
+        "op_prfi": "Ordinary income",
+        "spec_prfi": "Extraordinary gains",
+        "spec_loss": "Extraordinary losses",
+        "thtr_ntin": "Net income"
+      }
+    }
   }
 }
