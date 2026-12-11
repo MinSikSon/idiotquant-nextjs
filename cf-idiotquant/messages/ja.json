@@ -4822,5 +4822,1465 @@
       "armor": "着ている",
       "ring": "着けている"
     }
+  },
+  "rogueMonsters": {
+    "MONSTERS": {
+      "A": {
+        "name": "アクエイター",
+        "special": "鎧を錆びさせる"
+      },
+      "B": {
+        "name": "コウモリ"
+      },
+      "C": {
+        "name": "ケンタウロス"
+      },
+      "D": {
+        "name": "ドラゴン"
+      },
+      "E": {
+        "name": "エミュー"
+      },
+      "F": {
+        "name": "ハエトリグサ",
+        "special": "蔓で捕らえる"
+      },
+      "G": {
+        "name": "グリフィン"
+      },
+      "H": {
+        "name": "ホブゴブリン"
+      },
+      "I": {
+        "name": "アイスモンスター",
+        "special": "凍らせて動けなくする"
+      },
+      "J": {
+        "name": "ジャバウォック"
+      },
+      "K": {
+        "name": "チョウゲンボウ"
+      },
+      "L": {
+        "name": "レプラコーン",
+        "special": "金貨を奪って逃げる"
+      },
+      "M": {
+        "name": "メデューサ"
+      },
+      "N": {
+        "name": "ニンフ",
+        "special": "持ち物を奪って逃げる"
+      },
+      "O": {
+        "name": "オーク"
+      },
+      "P": {
+        "name": "ファントム"
+      },
+      "Q": {
+        "name": "クアッガ"
+      },
+      "R": {
+        "name": "ガラガラヘビ"
+      },
+      "S": {
+        "name": "ヘビ"
+      },
+      "T": {
+        "name": "トロル"
+      },
+      "U": {
+        "name": "ウルヴァイル"
+      },
+      "V": {
+        "name": "ヴァンパイア"
+      },
+      "W": {
+        "name": "レイス",
+        "special": "経験値を吸い取る"
+      },
+      "X": {
+        "name": "ゼロック"
+      },
+      "Y": {
+        "name": "イエティ"
+      },
+      "Z": {
+        "name": "ゾンビ"
+      },
+      "p": {
+        "name": "ブラックプディング"
+      }
+    },
+    "SPIRIT_NAMES": {
+      "fire": "火の精霊",
+      "water": "水の精霊",
+      "air": "風の精霊",
+      "earth": "土の精霊"
+    },
+    "SPIRIT_VERBS": {
+      "fire": "炎で焼いた",
+      "water": "水流で打ちつけた",
+      "air": "風の刃で斬った",
+      "earth": "岩で押しつぶした"
+    },
+    "monsterName": {
+      "m1": "燃え盛る",
+      "m2": "影の",
+      "m3": "黄金の",
+      "m4": "迅速の",
+      "m5": "吸血の"
+    },
+    "human": "人間"
+  },
+  "rogueRelics": {
+    "RELIC_DEFS": {
+      "daedalus_compass": {
+        "name": "ダイダロスの羅針盤",
+        "description": "古代迷宮の羅針盤。ダンジョンのすべての隠し扉と隠し通路を感知します。"
+      },
+      "midas_gauntlet": {
+        "name": "ミダスの籠手",
+        "description": "黄金の力が宿る籠手。所持金100Gごとに攻撃力+1(最大+10)。"
+      },
+      "time_hourglass": {
+        "name": "時の砂時計",
+        "description": "時を止める砂時計。使うと3ターンの間すべてのモンスターが止まります。(再使用50ターン)"
+      },
+      "phoenix_feather": {
+        "name": "不死鳥の羽根",
+        "description": "不滅の羽根。致命的なダメージを受けたとき、体力を全回復して1回だけ復活させます。"
+      }
+    },
+    "GEM_DEFS": {
+      "ruby": {
+        "name": "炎のルビー",
+        "description": "武器ソケット用。攻撃時に3ターンの炎上ダメージ(毎ターン2)を与えます。"
+      },
+      "sapphire": {
+        "name": "霜のサファイア",
+        "description": "武器ソケット用。攻撃時25%の確率で対象を1ターン凍結させます。"
+      },
+      "emerald": {
+        "name": "生命のエメラルド",
+        "description": "武器ソケット用。敵を倒すと体力を+2即時吸収します。"
+      },
+      "topaz": {
+        "name": "守護のトパーズ",
+        "description": "鎧ソケット用。防御力+1と回避補正+2を付与します。"
+      }
+    },
+    "RELIC_COMBOS": {
+      "0": {
+        "name": "黄金の道"
+      },
+      "1": {
+        "name": "不滅の瞬間"
+      }
+    },
+    "socketGemIntoItem": {
+      "m1": "すでに宝石がはめ込まれています。",
+      "m2": "正しい宝石ではありません。",
+      "m3": "武器",
+      "m4": "鎧",
+      "m5": "{name}は{v}にしかはめ込めません。",
+      "m6": "{name}を{type}に完璧に加工してはめ込みました!"
+    }
+  },
+  "rogueChampions": {
+    "CHAMPION_DEFS": {
+      "blazing": {
+        "name": "燃え盛る",
+        "description": "攻撃を受けると炎を返し、3ターンの火傷を負わせます。"
+      },
+      "shadow": {
+        "name": "影の",
+        "description": "攻撃を受けると背後に瞬間移動し、高い回避率を持ちます。"
+      },
+      "gilded": {
+        "name": "黄金の",
+        "description": "被弾時に金貨をこぼし、倒すと大量の金貨と財宝を落とします。"
+      },
+      "swift": {
+        "name": "迅速の",
+        "description": "1ターンに2回行動し、鋭い命中率を誇ります。"
+      },
+      "vampiric": {
+        "name": "吸血の",
+        "description": "攻撃が当たると与えたダメージの50%分の体力を吸収します。"
+      }
+    },
+    "FLOOR_MUTATOR_DEFS": {
+      "fog": {
+        "name": "濃い霧",
+        "banner": "🌫️ 濃い霧が立ち込めている — 隣のマスより先は見えません!",
+        "description": "明るい部屋も一度には見えず、隣接するマスだけが見えます。"
+      },
+      "frenzy": {
+        "name": "モンスター暴走",
+        "banner": "⚡ モンスターが狂乱して素早くなったが、討伐経験値は2倍です!",
+        "description": "すべてのモンスターの移動・攻撃速度が上がり、討伐経験値が2倍になります。"
+      },
+      "vault": {
+        "name": "古代の宝物庫",
+        "banner": "👑 古代の宝物庫が開き、金貨と希少アイテムがたっぷり置かれています!",
+        "description": "床に生成される金貨とアイテムの数が3倍になります。"
+      },
+      "armory_floor": {
+        "name": "伝説の武器庫",
+        "banner": "⚔️ 伝説の鍛冶場の階です!金床の周りに高等級の装備が散らばっています。",
+        "description": "金床の周りに高等級の武器と鎧が多数配置されます。"
+      }
+    }
+  },
+  "rogueDungeon": {
+    "SPECIAL_ROOMS": {
+      "treasure": {
+        "name": "宝物部屋"
+      },
+      "armory": {
+        "name": "武器庫"
+      },
+      "store": {
+        "name": "倉庫"
+      },
+      "altar": {
+        "name": "祭壇"
+      },
+      "shop": {
+        "name": "商店"
+      },
+      "fountain": {
+        "name": "泉の部屋"
+      }
+    }
+  },
+  "rogueShop": {
+    "SHOPKEEPER": {
+      "name": "店主"
+    }
+  },
+  "rogueHero": {
+    "weaponSkillName": {
+      "m1": "未熟",
+      "m2": "基礎",
+      "m3": "熟練",
+      "m4": "専門"
+    },
+    "weaponSkillTerms": {
+      "m1": "武器"
+    },
+    "heroDefenseTerms": {
+      "m1": "装備",
+      "m2": "鎧熟練",
+      "m3": "成長",
+      "m4": "不屈の防壁",
+      "m5": "鉄壁の構え"
+    },
+    "heroArmorClassTerms": {
+      "m1": "基本"
+    },
+    "heroHitTerms": {
+      "m1": "レベル",
+      "m2": "筋力",
+      "m3": "敏捷",
+      "m4": "命中の指輪",
+      "m5": "エクスカリバー",
+      "m6": "過積載",
+      "m7": "運",
+      "m8": "二刀流"
+    },
+    "heroDamTerms": {
+      "m1": "ダメージの指輪",
+      "m2": "ミダス"
+    }
+  },
+  "rogueOrigins": {
+    "RARE_STARTS": {
+      "knight": {
+        "character": "アラゴルン"
+      },
+      "rogue": {
+        "character": "フロド"
+      },
+      "alchemist": {
+        "character": "灰色のガンダルフ"
+      },
+      "scholar": {
+        "character": "サルマン"
+      },
+      "ranger": {
+        "character": "レゴラス"
+      },
+      "archeologist": {
+        "character": "ギムリ"
+      },
+      "elementalist": {
+        "character": "白のガンダルフ"
+      }
+    },
+    "RACE_NAME": {
+      "human": "人間",
+      "orc": "オーク",
+      "gnome": "ノーム",
+      "elf": "エルフ",
+      "dwarf": "ドワーフ",
+      "hobbit": "ホビット"
+    },
+    "ALIGNMENT_NAME": {
+      "lawful": "秩序",
+      "neutral": "中立",
+      "chaotic": "混沌"
+    },
+    "ORIGINS": {
+      "knight": {
+        "name": "王室近衛隊",
+        "advancedName": "王室近衛騎士団長",
+        "description": "高い体力と頑丈な防具を備えた不動の戦士。",
+        "traitName": "鉄壁の構え",
+        "traitDescription": "その場で待機(.)した後、戦闘3ターンの間防御力+2(受けるダメージをさらに2軽減)",
+        "weaponAffinity": {
+          "name": "近衛の武器",
+          "description": "近衛隊の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "不屈の防壁",
+        "advancedSkillDescription": "体力が半分以下のとき防御力+2(鉄壁の構えと重複)"
+      },
+      "rogue": {
+        "name": "地下の盗賊",
+        "advancedName": "影の暗殺者",
+        "description": "隠密・探索・短剣の連射と奇襲に長けた素早い潜入者。",
+        "traitName": "奇襲",
+        "traitDescription": "隠密で一部の敵を眠らせたまま開始 · 短剣2連射 · Lv10探索 · 奇襲クリティカル · 罠50%回避",
+        "weaponAffinity": {
+          "name": "暗殺の短剣",
+          "description": "盗賊の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "煙幕",
+        "advancedSkillDescription": "見えている通常の怪物が自分を見失う · 各階1回"
+      },
+      "alchemist": {
+        "name": "放浪の錬金術師",
+        "advancedName": "賢者の錬金術師",
+        "description": "あらゆるポーションの秘密に通じた秘薬の達人。",
+        "traitName": "錬金術の洞察",
+        "traitDescription": "全ポーションを最初から100%識別、回復ポーション1.5倍 · 有害なポーションはランダムな恩恵 · 開始時の杖を主手に持つ、歩いて回復するとき充電+1",
+        "weaponAffinity": {
+          "name": "錬金の道具",
+          "description": "錬金術師の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "祝福の油の調合",
+        "advancedSkillDescription": "ポーション2個で祝福の油を作る · 各階1回"
+      },
+      "scholar": {
+        "name": "古書の研究者",
+        "advancedName": "大魔導士",
+        "description": "古代の巻物と魔法の杖を操る秘術の探求者。",
+        "traitName": "秘術の伝導",
+        "traitDescription": "杖の充電量+30%、装備した杖を使用 · 歩いて回復するとき充電+1 · 巻物使用時25%の確率で消費しない",
+        "weaponAffinity": {
+          "name": "秘術の剣",
+          "description": "研究者の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "秘術の洞察",
+        "advancedSkillDescription": "階の地形と怪物の気配を明らかにする · 各階1回"
+      },
+      "ranger": {
+        "name": "辺境のレンジャー",
+        "advancedName": "名射手",
+        "description": "弓と矢で遠くの敵を倒す追跡者。",
+        "traitName": "連射",
+        "traitDescription": "弓・手裏剣の連射+1(熟練+1 · 専門+2と合算) · `.` で射撃切り替え(弓なら矢、それ以外は手裏剣などの投擲武器) · 弓・短剣・手裏剣は専門まで",
+        "weaponAffinity": {
+          "name": "狩りの道具",
+          "description": "レンジャーの得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "名射手の眼",
+        "advancedSkillDescription": "弓・手裏剣の連射 +1 → +2"
+      },
+      "archeologist": {
+        "name": "遺跡の考古学者",
+        "advancedName": "発掘の大家",
+        "description": "つるはしで壁を掘り抜き、足元を掘り下げる遺跡探検家。",
+        "traitName": "発掘の本能",
+        "traitDescription": "つるはしを持って壁へ歩くと掘る · 階段のない場所で降りると足元を掘る · 掘る力2倍 · 壁の探索45%",
+        "weaponAffinity": {
+          "name": "発掘の道具",
+          "description": "考古学者の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "隠し道の勘",
+        "advancedSkillDescription": "壁の探索・罠の発見 45% → 65%"
+      },
+      "elementalist": {
+        "name": "精霊術師",
+        "advancedName": "元素の君主",
+        "description": "火・水・風・土の精霊を選んで呼び出し、そばに立たせて共に戦う術師。",
+        "traitName": "精霊召喚",
+        "traitDescription": "元素の精霊を選んでそばに呼ぶ(★ボタン) · 元素ごとに戦い方が違う · 新しい階ではすぐ、同じ階では60ターン後に再び · 自分のレベルに応じて強くなり20ターン留まる · ぶつかると位置を入れ替える",
+        "weaponAffinity": {
+          "name": "精霊の媒介",
+          "description": "精霊術師の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "精霊の化身",
+        "advancedSkillDescription": "精霊が40ターン留まり、元素ごとに一つの力が深まる"
+      }
+    }
+  },
+  "rogueItems": {
+    "WEAPONS": {
+      "anduril": {
+        "name": "アンドゥリル"
+      },
+      "legolas_bow": {
+        "name": "レゴラスの弓"
+      },
+      "gimli_axe": {
+        "name": "ギムリの斧"
+      },
+      "sting": {
+        "name": "つらぬき丸"
+      },
+      "dagger": {
+        "name": "短剣"
+      },
+      "magic_dagger": {
+        "name": "魔力の短剣"
+      },
+      "crystal_dagger": {
+        "name": "水晶の短剣"
+      },
+      "oriharukon_dagger": {
+        "name": "オリハルコンの短剣"
+      },
+      "damascus_dagger": {
+        "name": "ダマスカスの短剣"
+      },
+      "short_bow": {
+        "name": "短弓"
+      },
+      "mace": {
+        "name": "メイス"
+      },
+      "spear": {
+        "name": "槍"
+      },
+      "dart": {
+        "name": "手裏剣"
+      },
+      "arrow": {
+        "name": "矢"
+      },
+      "long_sword": {
+        "name": "長剣"
+      },
+      "excalibur": {
+        "name": "エクスカリバー"
+      },
+      "two-handed_sword": {
+        "name": "両手剣"
+      },
+      "silver_arrow": {
+        "name": "銀の矢"
+      },
+      "mithril_arrow": {
+        "name": "ミスリルの矢"
+      },
+      "oriharukon_arrow": {
+        "name": "オリハルコンの矢"
+      },
+      "silver_sword": {
+        "name": "真銀の剣"
+      },
+      "thirsty_sword": {
+        "name": "渇きし者の剣"
+      },
+      "magic_sword": {
+        "name": "魔法の剣"
+      },
+      "knight_sword": {
+        "name": "騎士の剣"
+      },
+      "baphomet_sword": {
+        "name": "バフォメットの剣"
+      },
+      "long_bow": {
+        "name": "長弓"
+      },
+      "elven_bow": {
+        "name": "エルフの弓"
+      },
+      "sayha_bow": {
+        "name": "サイハの弓"
+      },
+      "crossbow": {
+        "name": "クロスボウ"
+      },
+      "bolt": {
+        "name": "ボルト"
+      },
+      "pick-axe": {
+        "name": "つるはし"
+      }
+    },
+    "ARMORS": {
+      "leather": {
+        "name": "革鎧"
+      },
+      "ring_mail": {
+        "name": "リングメイル"
+      },
+      "scale_mail": {
+        "name": "スケイルメイル"
+      },
+      "chain_mail": {
+        "name": "チェインメイル"
+      },
+      "banded_mail": {
+        "name": "帯金鎧"
+      },
+      "plate_mail": {
+        "name": "プレートメイル"
+      },
+      "mithril_mail": {
+        "name": "ミスリルの鎧"
+      },
+      "dragon_mail": {
+        "name": "竜鱗の鎧"
+      },
+      "baphomet_mail": {
+        "name": "バフォメットの鎧"
+      }
+    },
+    "POTIONS": {
+      "water": {
+        "name": "水"
+      },
+      "healing": {
+        "name": "体力回復"
+      },
+      "extra_healing": {
+        "name": "上級体力回復"
+      },
+      "strength": {
+        "name": "勇気"
+      },
+      "restore_strength": {
+        "name": "解毒"
+      },
+      "poison": {
+        "name": "毒"
+      },
+      "blindness": {
+        "name": "暗闇"
+      },
+      "confusion": {
+        "name": "混乱"
+      },
+      "detect_monsters": {
+        "name": "生命探知"
+      },
+      "revival": {
+        "name": "蘇生"
+      }
+    },
+    "SCROLLS": {
+      "blank": {
+        "name": "白紙"
+      },
+      "magic_mapping": {
+        "name": "地図"
+      },
+      "teleport": {
+        "name": "瞬間移動"
+      },
+      "enchant_weapon": {
+        "name": "武器強化"
+      },
+      "enchant_armor": {
+        "name": "鎧強化"
+      },
+      "blessed_enchant": {
+        "name": "祝福の強化"
+      },
+      "transmutation": {
+        "name": "再錬"
+      },
+      "identify": {
+        "name": "鑑定"
+      },
+      "remove_curse": {
+        "name": "解呪"
+      },
+      "aggravate_monsters": {
+        "name": "挑発"
+      },
+      "sleep": {
+        "name": "睡眠"
+      },
+      "recharge_wand": {
+        "name": "杖の充電"
+      }
+    },
+    "SPELLBOOKS": {
+      "blank": {
+        "name": "白紙"
+      },
+      "healing": {
+        "name": "治癒"
+      },
+      "detect_monsters": {
+        "name": "怪物探知"
+      },
+      "magic_mapping": {
+        "name": "地図作成"
+      }
+    },
+    "RINGS": {
+      "protection": {
+        "name": "守り"
+      },
+      "add_strength": {
+        "name": "筋力"
+      },
+      "sustain_strength": {
+        "name": "筋力維持"
+      },
+      "searching": {
+        "name": "探索"
+      },
+      "see_invisible": {
+        "name": "透明視"
+      },
+      "adornment": {
+        "name": "装飾"
+      },
+      "aggravate_monsters": {
+        "name": "怪物挑発"
+      },
+      "dexterity": {
+        "name": "敏捷"
+      },
+      "increase_damage": {
+        "name": "ダメージ増加"
+      },
+      "regeneration": {
+        "name": "再生"
+      },
+      "slow_digestion": {
+        "name": "消化抑制"
+      },
+      "stealth": {
+        "name": "隠密"
+      },
+      "maintain_armor": {
+        "name": "鎧維持"
+      },
+      "increase_accuracy": {
+        "name": "命中増加"
+      },
+      "constitution": {
+        "name": "耐久"
+      },
+      "fire_resistance": {
+        "name": "耐火"
+      },
+      "cold_resistance": {
+        "name": "耐冷"
+      },
+      "poison_resistance": {
+        "name": "耐毒"
+      },
+      "shock_resistance": {
+        "name": "耐電"
+      },
+      "free_action": {
+        "name": "自由行動"
+      },
+      "warning": {
+        "name": "危険感知"
+      },
+      "invisibility": {
+        "name": "透明化"
+      },
+      "conflict": {
+        "name": "争い"
+      },
+      "hunger": {
+        "name": "空腹"
+      },
+      "levitation": {
+        "name": "浮遊"
+      }
+    },
+    "AMULETS": {
+      "amulet_of_life_saving": {
+        "name": "救命の首飾り"
+      },
+      "amulet_of_ESP": {
+        "name": "感応の首飾り"
+      },
+      "amulet_versus_poison": {
+        "name": "耐毒の首飾り"
+      },
+      "amulet_of_guarding": {
+        "name": "守護の首飾り"
+      },
+      "amulet_of_reflection": {
+        "name": "反射の首飾り"
+      },
+      "amulet_of_strangulation": {
+        "name": "絞殺の首飾り"
+      },
+      "amulet_of_restful_sleep": {
+        "name": "安眠の首飾り"
+      },
+      "amulet_of_change": {
+        "name": "変化の首飾り"
+      },
+      "amulet_of_magical_breathing": {
+        "name": "呼吸の首飾り"
+      },
+      "amulet_of_flying": {
+        "name": "飛行の首飾り"
+      },
+      "amulet_of_unchanging": {
+        "name": "不変の首飾り"
+      }
+    },
+    "RING_EFFECTS": {
+      "protection": "防御力 +N",
+      "add_strength": "筋力 +N",
+      "regeneration": "毎ターン体力1回復",
+      "searching": "探索成功率65%",
+      "sustain_strength": "毒で筋力が下がらない",
+      "slow_digestion": "食料消費50%減少",
+      "teleportation": "ランダム瞬間移動",
+      "see_invisible": "ファントムが見える",
+      "adornment": "スコア価値10ゴールド",
+      "aggravate_monsters": "呪い · すべてのモンスターを起こす",
+      "dexterity": "命中 +N",
+      "increase_damage": "ダメージ +N",
+      "stealth": "眠っているモンスターを起こさない",
+      "maintain_armor": "アクエイターの鎧腐食を防ぐ",
+      "constitution": "耐久 +N · 自然回復が向上",
+      "fire_resistance": "炎ダメージ耐性",
+      "cold_resistance": "冷気ダメージ耐性",
+      "poison_resistance": "毒ダメージと筋力低下への耐性",
+      "shock_resistance": "電撃効果への耐性",
+      "free_action": "睡眠・麻痺への耐性",
+      "warning": "近くの危険な敵を感知",
+      "invisibility": "敵に見つからない",
+      "conflict": "敵同士が争う",
+      "hunger": "空腹が早くなる",
+      "levitation": "罠・水たまりを飛び越える"
+    },
+    "AMULET_EFFECTS": {
+      "amulet_of_life_saving": "致命傷を一度防ぎ、首飾りは消える",
+      "amulet_of_ESP": "壁の向こうのモンスターを感知",
+      "amulet_of_guarding": "防御力 +2",
+      "amulet_of_reflection": "ドラゴンのブレスを跳ね返す",
+      "amulet_of_strangulation": "毎ターン体力減少 · 呪われると外せない",
+      "amulet_of_restful_sleep": "身につけると眠る",
+      "amulet_of_change": "運によって能力値が変わる",
+      "amulet_of_magical_breathing": "水たまりを安全に渡る",
+      "amulet_of_flying": "罠を踏まずに水たまりを渡る",
+      "amulet_of_unchanging": "変異・変換効果を防ぐ"
+    },
+    "WANDS": {
+      "gandalf_grey_staff": {
+        "name": "灰色のガンダルフの"
+      },
+      "saruman_staff": {
+        "name": "サルマンの"
+      },
+      "gandalf_white_staff": {
+        "name": "白のガンダルフの"
+      },
+      "magic_missile": {
+        "name": "魔法の矢"
+      },
+      "lightning": {
+        "name": "稲妻"
+      },
+      "fire": {
+        "name": "火炎"
+      },
+      "cold": {
+        "name": "冷気"
+      },
+      "digging": {
+        "name": "掘削"
+      },
+      "swapping": {
+        "name": "位置交換"
+      },
+      "gust": {
+        "name": "突風"
+      },
+      "slow_monster": {
+        "name": "鈍化"
+      },
+      "haste_monster": {
+        "name": "加速"
+      },
+      "teleport_away": {
+        "name": "押し出し"
+      },
+      "cancel": {
+        "name": "無力化"
+      }
+    },
+    "TOOLS": {
+      "tinning_kit": {
+        "name": "缶詰道具"
+      },
+      "magic_marker": {
+        "name": "魔法のマーカー"
+      }
+    },
+    "curseText": {
+      "m1": " (呪い)"
+    },
+    "socketText": {
+      "m1": "ルビー",
+      "m2": "サファイア",
+      "m3": "エメラルド",
+      "m4": "トパーズ"
+    },
+    "blessPrefix": {
+      "m1": "祝福された"
+    },
+    "describe": {
+      "m1": "金貨 {count}",
+      "m2": "{corpseName}の肉の缶詰",
+      "m3": "{corpseName}の死体",
+      "m4": "食料 {count}個",
+      "m5": "食料",
+      "m6": "イェンダーの魔除け",
+      "m7": "名もなき首飾り",
+      "m8": "首飾り",
+      "m9": "炎のルビー",
+      "m10": "霜のサファイア",
+      "m11": "生命のエメラルド",
+      "m12": "守護のトパーズ",
+      "m13": "元素の宝石",
+      "m14": "ダイダロスの羅針盤",
+      "m15": "ミダスの籠手",
+      "m16": "時の砂時計",
+      "m17": "不死鳥の羽根",
+      "m18": " (待機 {relicCooldown}ターン)",
+      "m19": "伝説の遺物",
+      "m20": "祝福の油",
+      "m21": "{blessPrefix}水",
+      "m22": "薄めた",
+      "m23": "名もなき",
+      "m24": "{v}{blessPrefix}{v2}のポーション",
+      "m25": "ポーション",
+      "m26": "{blessPrefix}{v}の巻物",
+      "m27": "巻物",
+      "m28": "白紙の魔法書",
+      "m29": "{v}の魔法書",
+      "m30": "表紙の古びた魔法書",
+      "m31": "{blessPrefix}{v}の指輪",
+      "m32": "指輪",
+      "m33": "{blessPrefix}{v}の杖",
+      "m34": "杖",
+      "m35": "{base} ({v}回)",
+      "m36": "{name} ({v}回分)",
+      "m37": "道具",
+      "m38": "{v} ({v2}回)",
+      "m39": "名もなき武器",
+      "m40": "名もなき鎧"
+    },
+    "itemPower": {
+      "m1": "火傷 (毎ターン2の継続ダメージ)",
+      "m2": "凍結 (25%の確率で1ターン停止)",
+      "m3": "吸血 (撃破時HP +2回復)",
+      "m4": "守護 (防御力 +1、回避 +2)",
+      "m5": "ソケット加工用の宝石",
+      "m6": "隠し扉と迷路を探知",
+      "m7": "100Gごとに攻撃力 +1",
+      "m8": "時間停止3ターン (クール50ターン)",
+      "m9": "致命傷時に1回完全復活",
+      "m10": "古代の伝説の遺物",
+      "m11": "凍結",
+      "m12": "吸血",
+      "m13": "打撃 {weaponDamageOf} · 射撃 {fire}{signed}{sock}",
+      "m14": "ダメージ {weaponDamageOf} · エクスカリバー 命中+3 ダメージ+5{signed}{sock}",
+      "m15": "射撃 {weaponDamageOf} · 投擲 {damage}{sock}",
+      "m16": "ダメージ {weaponDamageOf}{signed}{sock}",
+      "m17": " [守護]",
+      "m18": "防御力 {defenseOf}{sock}",
+      "m19": "防御力 {v}{n}",
+      "m20": "筋力 {v}{n}",
+      "m21": "命中 +{n}",
+      "m22": "ダメージ +{n}",
+      "m23": "耐久 +{n}",
+      "m24": "首飾りの効果",
+      "m25": "インク {v} · 巻物/魔法書の作成",
+      "m26": "魔法のマーカーで呪文を記録できる"
+    },
+    "looks": {
+      "potion": {
+        "0": "赤い",
+        "1": "青い",
+        "2": "緑の",
+        "3": "黄色い",
+        "4": "黒い",
+        "5": "茶色の",
+        "6": "銀色の",
+        "7": "紫の",
+        "8": "橙色の",
+        "9": "白い",
+        "10": "濁った",
+        "11": "きらめく",
+        "12": "泡立つ",
+        "13": "濃い",
+        "14": "透明な"
+      },
+      "ring": {
+        "0": "ルビー",
+        "1": "サファイア",
+        "2": "エメラルド",
+        "3": "ダイヤモンド",
+        "4": "オパール",
+        "5": "琥珀",
+        "6": "黒曜石",
+        "7": "真珠",
+        "8": "アメジスト",
+        "9": "ガーネット",
+        "10": "トルコ石",
+        "11": "瑪瑙",
+        "12": "鉄",
+        "13": "鋼",
+        "14": "銅",
+        "15": "真鍮",
+        "16": "青銅",
+        "17": "銀",
+        "18": "金",
+        "19": "白金",
+        "20": "ガラス",
+        "21": "木",
+        "22": "骨",
+        "23": "珊瑚",
+        "24": "水晶",
+        "25": "黒真珠",
+        "26": "月長石",
+        "27": "翡翠",
+        "28": "石英",
+        "29": "磁鉄鉱",
+        "30": "黄銅"
+      },
+      "amulet": {
+        "0": "円形の",
+        "1": "球形の",
+        "2": "楕円形の",
+        "3": "三角形の",
+        "4": "ピラミッド形の",
+        "5": "四角形の",
+        "6": "くぼんだ",
+        "7": "六角形の",
+        "8": "八角形の",
+        "9": "五角形の",
+        "10": "立方体の",
+        "11": "菱形の"
+      },
+      "wand": {
+        "0": "樫",
+        "1": "イチイ",
+        "2": "銀",
+        "3": "銅",
+        "4": "真鍮",
+        "5": "象牙",
+        "6": "水晶",
+        "7": "黒檀",
+        "8": "竹",
+        "9": "錫",
+        "10": "白金",
+        "11": "骨"
+      },
+      "spellbook": {
+        "0": "羊皮紙表紙の",
+        "1": "ベラム表紙の",
+        "2": "布表紙の",
+        "3": "革表紙の",
+        "4": "白い表紙の",
+        "5": "赤い表紙の"
+      }
+    },
+    "syllables": {
+      "0": "ア",
+      "1": "ナ",
+      "2": "リ",
+      "3": "ム",
+      "4": "カ",
+      "5": "ゼン",
+      "6": "ト",
+      "7": "バ",
+      "8": "シ",
+      "9": "ル",
+      "10": "ネ",
+      "11": "ポ",
+      "12": "グ",
+      "13": "ラ",
+      "14": "ミ",
+      "15": "デル",
+      "16": "ハ",
+      "17": "オン",
+      "18": "ズ",
+      "19": "ウク"
+    },
+    "appearance": {
+      "potion": "{look}ポーション",
+      "ring": "{look}の指輪",
+      "amulet": "{look}首飾り",
+      "wand": "{look}の杖",
+      "spellbook": "{look}魔法書",
+      "scroll": "「{title}」と書かれた巻物"
+    }
+  },
+  "rogueCodex": {
+    "CODEX_ENTRIES": {
+      "weapon_sting": {
+        "name": "つらぬき丸",
+        "categoryLabel": "武器",
+        "flavor": "ホビットの盗賊が{v}%の確率でミスリルの鎧と一緒に持って出発する小さな剣。背負い袋にあると、壁や視界に関係なく周囲5マスのオークを感知して青く光る。",
+        "masteryFlavor": "青い光が灯った瞬間に足を止める。今では見えないオークの接近も見逃さない。"
+      },
+      "weapon_dagger": {
+        "name": "短剣",
+        "flavor": "最も短く軽い刃物。狭い通路でも邪魔にならずに振るえる。",
+        "masteryFlavor": "軽いと侮った怪物たちが数えきれないほど倒れた。投げて当てる手応えは格別だ。"
+      },
+      "weapon_mace": {
+        "name": "メイス",
+        "flavor": "重い鉄塊のついた鈍器。硬い殻を持つ怪物も骨ごと砕く。",
+        "masteryFlavor": "初めてダンジョンに足を踏み入れたとき手にしていた重み。最後まで頼もしい。"
+      },
+      "weapon_spear": {
+        "name": "槍",
+        "flavor": "鋭い鉄の穂先がついた長い柄。距離を置いて突くにも遠くへ投げるにも向いている。",
+        "masteryFlavor": "敵の手が届かない距離から急所を貫く術を完璧に身につけた。"
+      },
+      "weapon_dart": {
+        "name": "手裏剣",
+        "flavor": "片手に収まる薄い鉄片。何枚も重ねて持ち、素早く投げる。",
+        "masteryFlavor": "指先のスナップだけで飛んだ軌跡が、敵の首筋に正確に突き刺さる。"
+      },
+      "weapon_short_bow": {
+        "name": "短弓",
+        "flavor": "短く反った木の弓。振り回せばただの棒だが、矢をつがえれば遠くから先手を取れる。",
+        "masteryFlavor": "狭い廊下の先から近づく足音を数える間もなく、弦が先に鳴った。"
+      },
+      "weapon_long_bow": {
+        "name": "長弓",
+        "flavor": "背丈ほどもある弓。引くのは重いが、放たれた矢はひときわ深く刺さる。",
+        "masteryFlavor": "遠くから一矢ずつ射込み、敵がそばに来る頃にはもう終わっていた。"
+      },
+      "weapon_elven_bow": {
+        "name": "エルフの弓",
+        "flavor": "エルフの手で仕上げた軽い弓。弦がほとんど音を立てない。",
+        "masteryFlavor": "息遣いより静かな弦が、深い階の怪物たちを次々と倒した。"
+      },
+      "weapon_sayha_bow": {
+        "name": "サイハの弓",
+        "flavor": "風の力が宿るという伝説の弓。放った矢が風に乗ってより遠く、より強く飛ぶ。",
+        "masteryFlavor": "風が背中を押すような連射の前に、どんな怪物も距離を詰められなかった。"
+      },
+      "weapon_crossbow": {
+        "name": "クロスボウ",
+        "flavor": "銃床に弓を横に載せた弩。装填が遅く一度に一発だけだが、その一発が重い。",
+        "masteryFlavor": "弦を巻く間の長い息の後、一発で終わる戦いが増えていった。"
+      },
+      "weapon_bolt": {
+        "name": "ボルト",
+        "flavor": "クロスボウにつがえる短く太い鉄の矢。弓にはつがえられず、手で投げてもかすり傷程度だ。",
+        "masteryFlavor": "厚い皮も鱗も選ばず、一発で貫いた。"
+      },
+      "weapon_pick-axe": {
+        "name": "つるはし",
+        "flavor": "持ったまま壁へ歩けば壁を掘り、階段のない場所で降りれば足元を掘る。",
+        "masteryFlavor": "土を掘っていた手で振るった刃が、怪物の頭蓋まで食い込んだ。"
+      },
+      "weapon_arrow": {
+        "name": "矢",
+        "flavor": "羽根のついたまっすぐな矢柄。弓で射てこそ力を発揮し、手で投げてもかすり傷程度だ。",
+        "masteryFlavor": "弦を離れた矢が次々と飛び、近づく前に敵を倒した。"
+      },
+      "weapon_long_sword": {
+        "name": "長剣",
+        "flavor": "均整のとれた刃と柄を持つ標準的な剣。斬るにも突くにも不足はない。",
+        "masteryFlavor": "最も多くの冒険者が手にして降り、ダンジョンの基本を磨いた剣だ。"
+      },
+      "weapon_two-handed_sword": {
+        "name": "両手剣",
+        "flavor": "両手で全力を込めて振り下ろす巨大な剣。振るう軌跡ごとに風を切り裂く。",
+        "masteryFlavor": "重い重量を完璧に制御したときの破壊力は、どんな防具も引き裂く。"
+      },
+      "weapon_silver_arrow": {
+        "name": "銀の矢",
+        "flavor": "純銀で鍛えた貴重な矢。邪気を焼き払うかのように鋭くきらめく。",
+        "masteryFlavor": "銀の軌跡を残して飛び、深い階の妖物を一気に貫いた。"
+      },
+      "weapon_mithril_arrow": {
+        "name": "ミスリルの矢",
+        "flavor": "ミスリルで鏃を打ち出した矢。軽いのに的に当たると深く刺さる。",
+        "masteryFlavor": "青い光の筋が闇を裂くたびに、一匹ずつ倒れた。"
+      },
+      "weapon_oriharukon_arrow": {
+        "name": "オリハルコンの矢",
+        "flavor": "伝説の金属オリハルコンで鍛えた矢。弦を離れる音からして違う。",
+        "masteryFlavor": "最も深い階の怪物たちも、この矢の前では鎧が紙切れ同然だった。"
+      },
+      "weapon_silver_sword": {
+        "name": "真銀の剣",
+        "flavor": "銀を丸ごと打ち延ばした。軽くはないが手に吸いつく。",
+        "masteryFlavor": "刃が傷まないことがこの剣の値打ちだ。二十六階を最後まで共に降りた者は少なくない。"
+      },
+      "weapon_thirsty_sword": {
+        "name": "渇きし者の剣",
+        "flavor": "赤黒い刃が血を求めるように不気味に光る。斬られた傷はなかなか癒えない。",
+        "masteryFlavor": "剣に宿る飢えをなだめながら、数多の敵の息の根を止めた。"
+      },
+      "weapon_magic_sword": {
+        "name": "魔法の剣",
+        "flavor": "青い魔力が刃全体を包んでいる。空を斬るたびに澄んだ響きがする。",
+        "masteryFlavor": "魔力と切っ先が完全に一致し、敵の肉と魂をともに斬り伏せる。"
+      },
+      "weapon_knight_sword": {
+        "name": "騎士の剣",
+        "flavor": "騎士団の誉れが宿る名剣。非の打ちどころのない強度と鋭さを誇る。",
+        "masteryFlavor": "闇の中でも誉れを失わず、魔王の眷属を斬り伏せた勇者の剣だ。"
+      },
+      "weapon_baphomet_sword": {
+        "name": "バフォメットの剣",
+        "flavor": "深淵の支配者が使ったという伝説の魔剣。手に握った瞬間、破滅の気配が全身を包む。",
+        "masteryFlavor": "地下26階の底を踏み、魔除けを奪還した伝説の者だけがこの剣の真の主となる。"
+      },
+      "armor_leather": {
+        "name": "革鎧",
+        "categoryLabel": "防具",
+        "flavor": "丈夫な革を重ねて作った軽い鎧。動きが鈍らない。",
+        "masteryFlavor": "軽い足取りで千歩以上迷宮を巡り、かすり傷を防いでくれた。"
+      },
+      "armor_ring_mail": {
+        "name": "リングメイル",
+        "flavor": "革の表面に鉄の輪をびっしり打ちつけた鎧。序盤の探索に心強い。",
+        "masteryFlavor": "冒険の第一歩から体を守ってくれた鉄の輪。その響きも今では馴染み深い。"
+      },
+      "armor_scale_mail": {
+        "name": "スケイルメイル",
+        "flavor": "魚の鱗の形をした鉄片を重ねて作った鎧。斬撃に強い。",
+        "masteryFlavor": "幾重にも噛み合った鱗が降り注ぐ刃を弾き、深い階まで耐え抜いた。"
+      },
+      "armor_chain_mail": {
+        "name": "チェインメイル",
+        "flavor": "硬い鋼の鎖を丁寧に編んだ正統派の鎖帷子。",
+        "masteryFlavor": "重い鎖の重みに慣れた足取りで、数多の戦場を突破した。"
+      },
+      "armor_banded_mail": {
+        "name": "帯金鎧",
+        "flavor": "幅広の鉄帯を横につなげた鎧。胴をしっかり締めて守る。",
+        "masteryFlavor": "頑丈な鋼の帯が胸を支え、致命的な一撃を何度も乗り越えた。"
+      },
+      "armor_plate_mail": {
+        "name": "プレートメイル",
+        "flavor": "鉄塊を打ち出して作った重鎧。並の怪物の爪では傷ひとつつかない。",
+        "masteryFlavor": "鋼の要塞となり、迷宮の死闘の中でも無傷で生き延びた。"
+      },
+      "armor_mithril_mail": {
+        "name": "ミスリルの鎧",
+        "flavor": "銀色の魔法金属で織り上げた宝物。羽根のように軽く、鋼より硬い。",
+        "masteryFlavor": "魔法の弾力と軽さのおかげで、闇の中でも風のように突き進んだ。"
+      },
+      "armor_dragon_mail": {
+        "name": "竜鱗の鎧",
+        "flavor": "古代竜の皮と鱗を丸ごと加工した伝説の防具。",
+        "masteryFlavor": "竜の威圧感が宿る鱗の下で、どんな怪物も恐ろしくなくなった。"
+      },
+      "armor_baphomet_mail": {
+        "name": "バフォメットの鎧",
+        "flavor": "深淵の君主がまとった最高の鎧。物理的な防御を超えた絶対的な威厳を持つ。",
+        "masteryFlavor": "地下最深部の悪夢をくぐり抜けた者だけがまとえる不滅の甲冑だ。"
+      },
+      "scroll_magic_mapping": {
+        "name": "地図",
+        "categoryLabel": "巻物",
+        "flavor": "読んだ瞬間、今いる階の部屋と廊下、隠し扉の配置が頭の中にはっきり浮かぶ。",
+        "masteryFlavor": "迷宮の輪郭を見通し、闇の中でも迷わず階段を見つけ出した。"
+      },
+      "scroll_teleport": {
+        "name": "瞬間移動",
+        "flavor": "空間をねじ曲げ、読んだ者を階内のランダムな安全な床へ即座に移す。",
+        "masteryFlavor": "絶体絶命の危機で、瞬間移動の巻物一枚に何度も命を救われた。"
+      },
+      "scroll_enchant_weapon": {
+        "name": "武器強化",
+        "flavor": "手にした武器に魔法を宿し、命中とダメージを高める。+6を超えると失敗時に壊れることがある。",
+        "masteryFlavor": "数値が上がるたびに放たれる鋭い光が、冒険の心強い力になった。"
+      },
+      "scroll_enchant_armor": {
+        "name": "鎧強化",
+        "flavor": "身につけた鎧の防御力を1段階上げる。+4を超えると失敗時に粉々になる。",
+        "masteryFlavor": "防御力のわずかな差が生死を分けるたびに、しっかりと体を包んでくれた。"
+      },
+      "scroll_blessed_enchant": {
+        "name": "祝福の強化",
+        "flavor": "武器でも鎧でも安全圏内で一度に1~3段階引き上げる。上限を超えた分は散り、",
+        "flavor_2": "上限より上では普通の強化の巻物と変わらない。",
+        "masteryFlavor": "鍛え上げる道を何度も一気に飛び越え、温存した巻物がその分たまった。"
+      },
+      "scroll_identify": {
+        "name": "鑑定",
+        "flavor": "背負い袋の未知の品を一つ選び、正体と強化値、呪いの有無を明らかにする。",
+        "masteryFlavor": "疑いと好奇心の中で品物の本質を明かし、知恵を積んだ。"
+      },
+      "scroll_remove_curse": {
+        "name": "解呪",
+        "flavor": "身につけた装備にかかった邪悪な呪いを解き、外したり捨てたりできるようにする。",
+        "masteryFlavor": "手に吸いついて離れなかった呪われた武器と指輪をきれいに浄化した。"
+      },
+      "scroll_aggravate_monsters": {
+        "name": "挑発",
+        "flavor": "引き裂くような奇声を響かせ、今いる階の眠っている怪物をすべて起こして興奮させる。",
+        "masteryFlavor": "危険を顧みず敵を目覚めさせ、一網打尽にする境地に達した。"
+      },
+      "scroll_transmutation": {
+        "name": "再錬",
+        "flavor": "背負い袋の装備を、同じ種類の別のランダムな装備へと神秘的に錬成し直す。",
+        "masteryFlavor": "錬金術の奥義を悟り、余った装備から珍しい宝を錬成した。"
+      },
+      "scroll_sleep": {
+        "name": "睡眠",
+        "flavor": "甘い催眠の気配が広がり、読んだ者を数ターンの間深い眠りに落とす。",
+        "masteryFlavor": "眠っている間に襲いかかる危険を経験し、油断しない術を学んだ。"
+      },
+      "potion_healing": {
+        "name": "体力回復",
+        "categoryLabel": "ポーション",
+        "flavor": "飲むと傷がふさがり体力を回復する。体力が満タンなら最大体力が上がる。",
+        "masteryFlavor": "血まみれの死闘の場で、一口の安らぎで命をつないだ。"
+      },
+      "potion_extra_healing": {
+        "name": "上級体力回復",
+        "flavor": "濃縮された生命力のポーション。大量の体力を回復し、最大体力を大きく増やす。",
+        "masteryFlavor": "心臓が張り裂けそうな重傷の中でも、一瞬で全身に活力を取り戻してくれた霊薬だ。"
+      },
+      "potion_strength": {
+        "name": "勇気",
+        "flavor": "飲んだ瞬間に筋肉が膨れ上がり、筋力が永久に1上がる。",
+        "masteryFlavor": "湧き上がる勇気と力で、巨体の怪物を拳だけで圧倒した。"
+      },
+      "potion_restore_strength": {
+        "name": "解毒",
+        "flavor": "毒や怪物の技で削られた筋力を、一気に元の最大値まで戻す。",
+        "masteryFlavor": "濁った毒気を洗い流し、本来の筋力を取り戻すこつを完全に体得した。"
+      },
+      "potion_poison": {
+        "name": "毒",
+        "flavor": "ひどい毒薬。飲むと筋力が削られ力が抜ける。投げて当てれば相手にも効く。",
+        "masteryFlavor": "苦味を味わって毒の致命性を悟り、投げて敵を弱らせる術を身につけた。"
+      },
+      "potion_blindness": {
+        "name": "暗闇",
+        "flavor": "視神経を麻痺させ、しばらくの間あたりが漆黒の闇に覆われる。",
+        "masteryFlavor": "前が見えない恐怖の中でも、足音と第六感だけで生き延びた。"
+      },
+      "potion_confusion": {
+        "name": "混乱",
+        "flavor": "頭が混乱し、行きたい方向とは違う場所へ足を踏み外す。",
+        "masteryFlavor": "よろめく混乱の中でも、壁に手をついて平衡を保つこつを学んだ。"
+      },
+      "potion_detect_monsters": {
+        "name": "生命探知",
+        "flavor": "壁の向こうに潜むすべての怪物の位置と気配がはっきりと現れる。",
+        "masteryFlavor": "闇に潜む待ち伏せを先に察知し、いつも先に剣を抜いた。"
+      },
+      "potion_revival": {
+        "name": "蘇生",
+        "flavor": "倒れた仲間の口に注ぐと、消えかけた息が戻る — そばに立たないと届かない。",
+        "masteryFlavor": "危険を顧みず踏み込んで仲間を引きずり出した。一人だったら三人とも残らなかった。"
+      },
+      "ring_protection": {
+        "name": "守り",
+        "categoryLabel": "指輪",
+        "flavor": "身につけた者の周りに見えない防護膜を巡らせ、防御力を高める。",
+        "masteryFlavor": "千歩を共にし、数多の刃を弾いてくれた最も頼もしい守りの輪だ。"
+      },
+      "ring_add_strength": {
+        "name": "筋力",
+        "flavor": "指にはめている間、筋力をさらに引き上げる。",
+        "masteryFlavor": "指輪の強力な腕力で、重い剣を羽根のように振るって歩んできた。"
+      },
+      "ring_regeneration": {
+        "name": "再生",
+        "flavor": "歩くたびに傷が素早く癒える。代わりに空腹がずっと早く訪れる。",
+        "masteryFlavor": "食料を燃やして傷を癒す絶妙なタイミングを完璧に扱えるようになった。"
+      },
+      "ring_searching": {
+        "name": "探索",
+        "flavor": "隠し扉や危険な罠を自然に見つける確率が大きく上がる。",
+        "masteryFlavor": "指輪の共鳴のおかげで、壁の向こうの隠し道と床の罠を一目で見抜いた。"
+      },
+      "ring_sustain_strength": {
+        "name": "筋力維持",
+        "flavor": "毒や怪物の能力によって筋力が削られるのを完全に防ぐ。",
+        "masteryFlavor": "どんな猛毒や吸血の怪物の前でも、筋力を失わずに踏みとどまった。"
+      },
+      "ring_slow_digestion": {
+        "name": "消化抑制",
+        "flavor": "胃の働きを遅くし、空腹が訪れる速さを大きく減らす。",
+        "masteryFlavor": "食料の尽きた荒涼とした階でも、余裕を持って迷宮の隅々まで探検した。"
+      },
+      "ring_teleportation": {
+        "flavor": "不安定な空間の魔力が宿り、ことあるごとにとんでもない場所へ瞬間移動する。",
+        "masteryFlavor": "いつでもねじれる空間の中でも、落ち着いて態勢を立て直した。"
+      },
+      "ring_see_invisible": {
+        "name": "透明視",
+        "flavor": "視界をねじ曲げ、姿なきファントムまで暴き出す。",
+        "masteryFlavor": "見えない狩人の息遣いまで読み取りながら闇を歩いた。"
+      },
+      "ring_adornment": {
+        "name": "装飾",
+        "flavor": "まばゆいほど美しい装身具。原作どおりスコアで10ゴールドの価値がある。",
+        "masteryFlavor": "何の力もないが、暗い迷宮で指を輝かせてくれた素朴な友だ。"
+      },
+      "ring_aggravate_monsters": {
+        "name": "怪物挑発",
+        "flavor": "呪われた指輪。階のすべてのモンスターを起こし、身につけた者へ向かわせる。",
+        "masteryFlavor": "迷宮全体の敵意を一身に受けながらも、最後まで生き延びた。"
+      },
+      "ring_dexterity": {
+        "name": "敏捷",
+        "flavor": "指先の感覚を高め、攻撃に命中補正を与える。",
+        "masteryFlavor": "切っ先が隙を逃さない境地に達した。"
+      },
+      "ring_increase_damage": {
+        "name": "ダメージ増加",
+        "flavor": "武器の打撃に指輪の数値分のダメージを加える。",
+        "masteryFlavor": "一撃一撃がより深く、より重く突き刺さった。"
+      },
+      "ring_stealth": {
+        "name": "隠密",
+        "flavor": "足音を隠し、眠っているモンスターを起こさない。",
+        "masteryFlavor": "敵の鼻先を通っても眠りを覚まさない静かな歩みを身につけた。"
+      },
+      "ring_maintain_armor": {
+        "name": "鎧維持",
+        "flavor": "アクエイターの腐食攻撃から鎧を守る。",
+        "masteryFlavor": "鎧を守る力を信じ、溶かす部屋の前でも退かなかった。"
+      },
+      "wand_magic_missile": {
+        "name": "魔法の矢",
+        "categoryLabel": "杖",
+        "flavor": "目標に向けて純粋な魔力弾(2d4)を放つ。外れない。",
+        "masteryFlavor": "遠くの敵を正確に撃ち落とし、杖魔法の基本を完成させた。"
+      },
+      "wand_lightning": {
+        "name": "稲妻",
+        "flavor": "まばゆい電撃(6d6)を放ち、一直線上の敵を感電させて灰にする。",
+        "masteryFlavor": "壁を揺るがす雷鳴とともに、強力なモンスターの群れを一気に制圧した。"
+      },
+      "wand_fire": {
+        "name": "火炎",
+        "flavor": "猛烈な炎の筋(6d6)を吐き出し、前方の対象を焼き尽くす。",
+        "masteryFlavor": "暗い廊下を真っ赤に染め、深淵の怪物たちを焼き払った。"
+      },
+      "wand_cold": {
+        "name": "冷気",
+        "flavor": "身を切るような極寒の冷気(6d6)を吹き出し、敵の息まで凍りつかせる。",
+        "masteryFlavor": "氷点下の冷気で敵の進撃を凍りつかせ、勝機を固めた。"
+      },
+      "wand_slow_monster": {
+        "name": "鈍化",
+        "flavor": "光線を受けた怪物の体が重くなり、移動と攻撃の速度が半分に落ちる。",
+        "masteryFlavor": "素早い妖怪たちもカタツムリのように鈍くして、たやすく料理した。"
+      },
+      "wand_haste_monster": {
+        "name": "加速",
+        "flavor": "対象を興奮させ、速度を2倍にする。撃ち間違えると大きな災いを招く。",
+        "masteryFlavor": "危険極まりない魔力の流れを制御し、魔法の極意を理解した。"
+      },
+      "wand_teleport_away": {
+        "name": "押し出し",
+        "flavor": "目の前の怪物を、今いる階の遠く離れたランダムな位置へ即座に吹き飛ばす。",
+        "masteryFlavor": "命の危うい接近戦で、危険な強敵をはるか遠くへ追放した。"
+      },
+      "wand_digging": {
+        "name": "掘削",
+        "flavor": "前方の硬い壁を破壊して新しい通路を開け、破片ダメージを与える。",
+        "masteryFlavor": "迷宮の地形を思いのままに操り、塞がれた道を自在に掘り抜いた。"
+      },
+      "wand_swapping": {
+        "name": "位置交換",
+        "flavor": "視界内の怪物と英雄の位置を一瞬で入れ替え、危機を逃れる。",
+        "masteryFlavor": "空間をねじ曲げて敵を罠に陥れ、危険な包囲網から悠々と脱出した。"
+      },
+      "wand_gust": {
+        "name": "突風",
+        "flavor": "猛烈な突風を吹き出して敵を3マス押し退け、壁に衝突すると気絶と大ダメージを与える。",
+        "masteryFlavor": "敵を壁に叩きつけて無力化し、完璧な戦術的間合いを完成させた。"
+      },
+      "wand_cancel": {
+        "name": "無力化",
+        "flavor": "怪物が持つすべての特殊な技と魔法能力を完全に消し去る。",
+        "masteryFlavor": "脅威となる特殊攻撃を無力化し、ただの獣へと格下げした。"
+      },
+      "food_food_ration": {
+        "name": "食料",
+        "categoryLabel": "その他",
+        "flavor": "干し肉と硬いパンでできた冒険者の非常食。空腹を満たしてくれる。",
+        "masteryFlavor": "迷宮の闇の中でかじった一口の食料が、再び歩く力をくれた。"
+      },
+      "amulet_amulet": {
+        "name": "イェンダーの魔除け",
+        "flavor": "地下26階の深淵の祭壇に安置された神秘的な護符。これを手に1階まで生きて出なければならない。",
+        "masteryFlavor": "ダンジョンの最も深い底にたどり着き、栄光の魔除けを手に入れた伝説的な偉業だ。"
+      },
+      "tool_tinning_kit": {
+        "flavor": "モンスターの死体を缶詰に密封し、腐敗と毒のダメージを防ぐ。缶詰は供物や蘇生には使えない。",
+        "masteryFlavor": "危険な死体を保存して食料にする術を身につけた。"
+      },
+      "tool_magic_marker": {
+        "flavor": "白紙の巻物や白紙の魔法書に、すでに解明した魔法を記録する。巻物より魔法書のほうがインクを多く使う。",
+        "masteryFlavor": "魔法のマーカーのインクを節約し、必要な魔法の文書を作り出した。"
+      }
+    },
+    "top": {
+      "m1": " 掘るときは一緒に持っているつるはしに持ち替える。",
+      "m2": "{character}の武器を模した装備。{name}が{v}%の確率で装備して始める。通常のダンジョンでは落ちていない。{v2}",
+      "m3": "{character}の武器で数多の戦いを越えた。今では手に馴染み、次の行動をためらわない。",
+      "m4": "空腹が早く訪れる",
+      "m5": "魔法の効果が続く",
+      "m6": "身につけている間、{v}。",
+      "m7": "千歩を共にして、この指輪の力を身につけた。",
+      "m8": "首飾り",
+      "m9": "首にかけて魔法の効果を得る装身具だ。",
+      "m10": "千歩の間、首飾りの力と共にあった。",
+      "m11": "{name}の魔法書",
+      "m12": "知力で内容を覚え、呪文を記憶する。呪文を使うときは魔力を使う。",
+      "m13": "同じ本を繰り返し研究し、呪文を長く覚えていられるようになった。",
+      "wandName": "{name}の杖"
+    },
+    "rareStartSource": {
+      "m1": "{name}の希少な初期装備 · {v}%"
+    },
+    "weaponCodexSource": {
+      "m1": "盗賊の希少な初期装備 · {v}% · オーク感知5マス",
+      "m2": "泉から得る遺物の武器",
+      "m3": "考古学者の初期装備",
+      "m4": "{min}–{max}階",
+      "m5": "1–26階"
+    },
+    "itemCodexStats": {
+      "m1": "1–26階 · 空腹回復",
+      "m2": "死体の食料 · 毒耐性、ドラゴンで炎/イエティで冷気耐性、レイスでレベル上昇",
+      "m3": "{v}階以降 · 白紙の巻物/魔法書に記録",
+      "m4": "{v}階以降 · 死体保存の道具",
+      "m5": "地下26階 · 勝利の証",
+      "m6": "首飾り · {depthStr}"
+    }
   }
 }
