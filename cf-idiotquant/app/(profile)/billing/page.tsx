@@ -3,13 +3,17 @@ import { notFound, redirect } from "next/navigation";
 import { EARLY_ACCESS, parseResearchDestination } from "@/lib/researchAccess";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { auth } from "@/auth";
+import { getTranslations } from "next-intl/server";
 import BillingCheckout from "./BillingCheckout";
 import EarlyAccessNotice from "./EarlyAccessNotice";
 import { isPassPlan } from "./PassPlanPricing";
 import PayAppCheckout from "./PayAppCheckout";
 import ViewAsUserSwitch from "./ViewAsUserSwitch";
 
-export const metadata: Metadata = { title: "이용권 관리" };
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("billing");
+    return { title: t("title") };
+}
 export const runtime = "edge";
 
 type BillingSearchParams = Promise<{ session_id?: string | string[]; canceled?: string | string[]; toss?: string | string[]; code?: string | string[]; research?: string | string[]; cycle?: string | string[]; plan?: string | string[] }>;

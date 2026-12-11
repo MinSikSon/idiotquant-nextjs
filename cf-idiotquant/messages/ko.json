@@ -33,7 +33,18 @@
     "createEtf": "ETF 만들기",
     "closeMenu": "메뉴 닫기",
     "serviceMenu": "서비스 메뉴",
-    "language": "언어"
+    "language": "언어",
+    "tickerMap": "종목 매핑",
+    "ledgerInvite": "가계부 초대",
+    "craftingGame": "제작 게임",
+    "members": "회원 관리",
+    "backtest": "백테스트",
+    "algorithmTrade": "자동매매",
+    "dataSources": "데이터 출처",
+    "admin": "관리",
+    "viewAsUser": "일반 사용자 화면",
+    "turnOff": "끄기",
+    "paidRequired": "유료 구독 필요"
   },
   "researchPreview": {
     "analyze": "종목 분석",
@@ -176,7 +187,37 @@
     "screenerPlaceholder": "목록에서 종목명 또는 코드 검색",
     "screenerStep1": "선택한 종목을 현재 발굴 목록의 검색 조건에 적용해요.",
     "screenerStep2": "시장·날짜·전략·필터는 유지돼요. 다른 조건에 맞지 않으면 결과가 없을 수 있어요.",
-    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다."
+    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다.",
+    "balanceTitle": "현재 계좌에서 거래할 종목을 찾아보세요",
+    "balanceDescription": "현재 계좌의 시장에서 선택할 수 있는 종목을 보여드려요.",
+    "balancePlaceholder": "주문할 종목명 또는 티커 검색",
+    "balanceStep1": "종목을 선택하면 주문 입력창을 열어요.",
+    "balanceStep2": "계좌·종목·수량·가격을 확인하고 직접 주문을 제출해 주세요.",
+    "balanceNote": "검색과 종목 선택만으로 주문이 전송되지는 않습니다. 실제 주문 전 계좌와 주문 내용을 확인해 주세요.",
+    "ticker-mapTitle": "관리할 종목 매핑을 찾아보세요",
+    "ticker-mapDescription": "선택한 시장의 티커나 종목명으로 조회할 수 있어요.",
+    "ticker-mapPlaceholder": "티커 또는 종목명 검색",
+    "ticker-mapStep1": "선택한 종목으로 매핑 목록을 검색해요.",
+    "ticker-mapStep2": "검색만으로 매핑이 변경되지는 않아요. 수정한 내용은 저장 후 반영돼요.",
+    "ticker-mapNote": "종목 매핑은 서비스의 종목명 표시에 사용됩니다. 시장과 티커를 확인한 뒤 수정해 주세요.",
+    "errorFallback": {
+      "title": "데이터를 불러오는 중 문제가 발생했습니다",
+      "body": "주식 정보를 가져오는 중에 예상치 못한 오류가 발생했습니다. 네트워크 상태를 확인하거나 잠시 후 다시 시도해주세요.",
+      "retry": "다시 시도",
+      "reload": "페이지 새로고침"
+    },
+    "won": "원",
+    "wonAmount": "{value}원",
+    "mobileComparison": {
+      "latest": "최신 공시",
+      "compared": "비교 공시",
+      "periodDetail": "선택한 공시 기간 상세",
+      "periodSelect": "비교할 공시 기간",
+      "quarterFiling": "분기 공시",
+      "explain": "{label} 설명",
+      "latestValue": "최신 공시 {value}",
+      "comparedValue": "비교 공시 {value}"
+    }
   },
   "compare": {
     "title": "종목 비교",
@@ -397,6 +438,36 @@
       "note": "점을 누르면 그 분기의 주가와 적정가로 바뀝니다. 지난 분기는 그때까지 공시된 재무로 계산한 모형들의 가운데값이고, 지금은 위 결론 카드와 같은 값입니다.",
       "error": "분기별 기록을 불러오지 못했습니다.",
       "retry": "다시 시도"
+    },
+    "gradeHelp": {
+      "range": {
+        "SSS": "+200% 이상",
+        "SS": "+150% 이상 ~ +200% 미만",
+        "S": "+100% 이상 ~ +150% 미만",
+        "A": "+50% 이상 ~ +100% 미만",
+        "B": "0% 이상 ~ +50% 미만",
+        "F": "0% 미만"
+      },
+      "triggerAria": "{grade} 등급 산정 기준 보기",
+      "trigger": "NCAV 등급 {grade}",
+      "unrated": "미산정",
+      "title": "등급 산정 기준",
+      "close": "등급 설명 닫기",
+      "intro": "순유동자산(NCAV)은 유동자산에서 총부채를 뺀 값입니다. 등급은 주당 NCAV와 현재가의 차이로 정합니다.",
+      "formulaPerShare": "주당 NCAV = (유동자산 − 총부채) ÷ 발행주식수",
+      "formulaUpside": "현재가 대비 차이율(%) = (주당 NCAV ÷ 현재가 − 1) × 100",
+      "yours": "이 종목의 차이율은 {upside}%로, {grade} 등급입니다.",
+      "noData": "등급 계산에 필요한 자료가 없습니다.",
+      "caption": "현재가 대비 NCAV 차이율별 등급",
+      "colGrade": "등급",
+      "colUpside": "현재가 대비 차이율",
+      "footnote": "등급은 주당 순유동자산을 기준으로 합니다. 수익성·성장성·상장폐지 위험은 반영하지 않습니다."
+    },
+    "meta": {
+      "title": "주식 분석 - 재무·모멘텀·기술적 지표",
+      "description": "국내·미국 주식의 재무지표와 가치 평가, 모멘텀·이동평균·RSI·거래량을 확인하세요. 종목별 데이터와 모델 가정을 함께 비교할 수 있습니다.",
+      "home": "홈",
+      "breadcrumb": "주식 분석"
     }
   },
   "login": {
@@ -428,7 +499,8 @@
     "saved": "저장됨",
     "saveHint": "하트를 눌러 저장",
     "save": "예시 관심종목 저장",
-    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요."
+    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요.",
+    "googleFailed": "구글 로그인 실패"
   },
   "screener": {
     "title": "종목 발굴",
@@ -528,7 +600,188 @@
     "distribution": "결과 분포",
     "sector": "업종",
     "otherSectors": "그 외",
-    "sectorConcentration": "상위 3개 업종({names})이 {percent}%를 차지합니다. 여기서 고르면 사실상 그 업황에 거는 셈입니다."
+    "sectorConcentration": "상위 3개 업종({names})이 {percent}%를 차지합니다. 여기서 고르면 사실상 그 업황에 거는 셈입니다.",
+    "filter": {
+      "eok": "{value}억",
+      "usdM": "{value}M달러",
+      "taxMin": "법인세 등 ≥ {amount}",
+      "taxMax": "법인세 등 ≤ {amount}",
+      "capMin": "시총 {amount}+",
+      "excludeDeficitCompanies": "적자 기업 제외",
+      "excludeDeficit": "적자 제외",
+      "excludeHoldings": "홀딩스 제외",
+      "excludePreferred": "우선주 제외",
+      "excludeAdr": "ADR 제외",
+      "excludeChinaSmall": "중국 소재 소형주 제외",
+      "excludeChina": "중국 소재 기업 제외",
+      "excludeLowLiquidity": "저유동성 제외",
+      "excludeCashBurn": "지속 현금 소진 제외",
+      "excludeOutliers": "극단값 제외",
+      "excludeHalted": "거래정지 제외",
+      "excludeManaged": "관리종목 제외",
+      "excludeDelisting": "정리매매 제외",
+      "w52Low": "52주 저점권 {value}%",
+      "sectorCount": "업종 {count}개",
+      "marketList": "시장 {markets}",
+      "stepValue": "가치 지표",
+      "stepProfit": "수익·제외",
+      "stepMarket": "시장·업종",
+      "stepPosition": "위치·유동성",
+      "applied": "적용:",
+      "clearChip": "{label} 해제",
+      "resetAllTitle": "모든 조건 초기화",
+      "clearAll": "전체 해제",
+      "drawerMeta": "현재 {current} · 조건을 바꾸면 바로 반영됩니다",
+      "worldcupAria": "이상형 월드컵으로 필터 고르기",
+      "worldcup": "이상형 월드컵",
+      "buildAria": "투자 빌드로 필터 고르기",
+      "build": "투자 빌드",
+      "close": "필터 닫기",
+      "funnelAria": "조건별 남은 종목 수",
+      "remain": "{count}개",
+      "marketCap": "시가총액",
+      "capInputAria": "시가총액 하한 직접 입력",
+      "minAboveUs": "백만 달러 이상",
+      "minAboveKr": "억원 이상",
+      "under": "{value} 미만",
+      "atMost": "{value} 이하",
+      "atLeast": "{value} 이상",
+      "pbrMax": "PBR 상한",
+      "notApplied": "미적용",
+      "directInput": "직접 입력 · {metric}",
+      "directInputAria": "{metric} 직접 입력",
+      "ncavRatio": "NCAV 비율",
+      "profitability": "수익성",
+      "taxLegendKr": "법인세 등(차액) · 억 원",
+      "taxLegendUs": "법인세비용(혜택) · 백만 달러",
+      "minAmount": "최소 금액",
+      "maxAmount": "최대 금액",
+      "taxMinAria": "법인세 등 최소 금액",
+      "taxMaxAria": "법인세 등 최대 금액",
+      "taxNoteKr": "경상이익 + 특별이익 − 특별손실 − 당기순이익의 차액이며, 공시 법인세비용과 다를 수 있습니다.",
+      "taxNoteUs": "공시된 법인세비용이며 음수는 세금 혜택입니다.",
+      "taxNoteTail": "최신 수집 재무기간 기준이며, 조건 적용 시 자료가 없는 종목은 제외합니다. 0·음수도 입력할 수 있습니다.",
+      "taxRangeError": "최소 금액이 최대 금액보다 큽니다.",
+      "market": "시장",
+      "clearSectors": "업종 선택 해제",
+      "w52": "52주 위치",
+      "w52Title": "현재가가 52주 저점~고점 구간의 아래쪽 {value}% 안에 있는 종목",
+      "w52Chip": "저점권 {value}%",
+      "exclude": "제외",
+      "excludeNote": "중국 소재 소형주: 미국 상장·본사 중국·시총 3억 달러 미만. 저유동성: 일 거래대금 국내 3억원·미국 10만 달러 미만. 현금 소진: 최근 3개 연도 영업현금흐름 연속 음수. 극단값: PER 2배 미만·PBR 0.1배 미만·ROE 50% 초과. 미확인 종목은 제외하지 않습니다.",
+      "saveCombo": "이 조합 저장",
+      "saveComboHint": "자주 쓰는 필터를 이름 붙여 저장하고 다음에 한 번에 불러옵니다.",
+      "deleteSaved": "{name} 삭제",
+      "saveMine": "내 필터로 저장",
+      "savePrompt": "저장할 이름",
+      "showResults": "{count}종목 결과 보기",
+      "backToManual": "직접 필터로 돌아가기"
+    },
+    "view": {
+      "etfSaveFailed": "초안을 저장하지 못했어요.",
+      "weeklyDate": "{date} 주간",
+      "addToDraft": "초안에 담기",
+      "draftHint": "목록에서 같은 시장의 종목을 골라 초안에 담으세요.",
+      "viewDraft": "초안 보기",
+      "dateFailed": "날짜 조회 실패",
+      "latestScan": "최신 스캔",
+      "weeklyLabel": "주간 {date}",
+      "dateAria": "조회 날짜",
+      "dateAriaFailed": "조회 날짜 · 날짜 조회 실패",
+      "weeklyArchive": "주간 아카이브",
+      "weeklyStart": "주간 {date} 시작",
+      "conditionCount": "{count}<small>개</small>",
+      "scanLoadFailed": "스캔 데이터를 불러오지 못했습니다",
+      "noScanData": "{market} 스캔 데이터가 없습니다",
+      "emptySuggestion": "‘{label}’ 해제 · {count}종목 충족",
+      "clearStrategies": "전략 선택 해제",
+      "cancelSelection": "선택 취소",
+      "etfSelectionAria": "ETF 종목 선택 현황",
+      "compareSelectionAria": "비교 선택 현황",
+      "selectedEtf": "선택한 종목 {count}/{limit}개",
+      "selectedCompare": "목록에서 비교할 종목을 선택하세요. {count}/{limit}개",
+      "deselect": "{ticker} 선택 해제",
+      "moreRemaining": "더 보기 ({count}개 남음)",
+      "compareGroupAria": "선택한 종목 비교",
+      "addToEtf": "ETF에 담기",
+      "compareCount": "{count}종목 비교하기",
+      "sortingAsc": "{label}, 오름차순 정렬 중",
+      "sortingDesc": "{label}, 내림차순 정렬 중",
+      "sortBy": "{label} 정렬",
+      "roeBasisHint": "ROE = EPS ÷ BPS (지배주주 기준). 상세 분석의 S-RIM 카드는 당기순이익÷자본총계(연결 전체) 기준이라 지주회사 등에서는 값이 다를 수 있습니다.",
+      "otherSector": "기타"
+    },
+    "worldcup": {
+      "profit": {
+        "label": "이익 상태",
+        "question": "적자 기업도 후보에 넣을까요?",
+        "contextUS": "순이익이 양수인 기업을 흑자로 봅니다. 순이익 자료가 없으면 주당순이익(EPS)을 씁니다. PER 조건을 함께 적용하면 적자 기업은 결과에서 빠질 수 있습니다.",
+        "contextKR": "주당순이익(EPS)이 양수인 기업을 흑자로 봅니다. PER 조건을 함께 적용하면 PER이 0 이하이거나 자료가 없는 기업은 빠집니다.",
+        "aTitle": "흑자만",
+        "aValue": "적자 기업 제외",
+        "bTitle": "적자도 포함",
+        "bValue": "적자 제외 미적용"
+      },
+      "per": {
+        "label": "이익 대비 가격",
+        "question": "PER로 후보를 좁힐까요?",
+        "context": "PER은 주가를 주당순이익(EPS)으로 나눈 값입니다. 상한을 선택하면 PER이 0 이하이거나 자료가 없는 기업도 빠집니다.",
+        "aTitle": "PER 20배 이하",
+        "aValue": "PER 20배 이하",
+        "bTitle": "제한 없음",
+        "bValue": "PER 상한 없음"
+      },
+      "pbr": {
+        "label": "자산 대비 가격",
+        "question": "PBR도 제한할까요?",
+        "context": "PBR은 주가를 주당순자산(BPS)으로 나눈 값입니다. 상한을 선택하면 PBR이 0 이하이거나 자료가 없는 기업도 빠집니다.",
+        "aTitle": "PBR 1.5배 이하",
+        "aValue": "PBR 1.5배 이하",
+        "bTitle": "제한 없음",
+        "bValue": "PBR 상한 없음"
+      },
+      "aria": "내 투자 기준 월드컵",
+      "title": "투자 기준 월드컵",
+      "kr": "국내",
+      "us": "미국",
+      "done": "선택 완료",
+      "stepsAria": "월드컵 진행 단계",
+      "stepDone": "선택 완료 · 다시 고르기",
+      "stepN": "{step}단계",
+      "choiceAria": "선택 {choice}: {title}",
+      "back": "← 이전 비교",
+      "skip": "건너뛰기",
+      "details": "선택 기준 자세히",
+      "applyHeading": "적용할 필터",
+      "notApplied": "미적용",
+      "undecided": "미정 · 미적용",
+      "rechooseAria": "{label} 다시 고르기",
+      "change": "변경",
+      "unknownNote": "미정인 {count}개 기준은 적용하지 않습니다. 기존의 해당 필터도 해제됩니다.",
+      "allApplied": "선택한 세 조건을 모두 적용합니다.",
+      "restKept": "나머지 필터는 유지됩니다.",
+      "previewIntro": "현재 목록에 이 기준을 적용하면",
+      "checking": "데이터 확인 중…",
+      "previewCount": "{count}종목",
+      "apply": "필터 적용",
+      "restart": "처음부터 다시 고르기",
+      "editLater": "적용한 조건은 필터에서 수정할 수 있습니다."
+    },
+    "summary": {
+      "title": "PBR · ROE 분포",
+      "colorLegend": "색 = 전략",
+      "axisNote": "가로 = PBR(낮을수록 쌈) · 세로 = ROE(높을수록 잘 범) — <b>왼쪽 위</b>가 싸면서 잘 버는 쪽입니다.",
+      "termsTitle": "지표 읽는 법",
+      "ncavTerm": "NCAV 배수",
+      "ncavDesc": "순유동자산 ÷ 시가총액. 1을 넘으면 회사를 지금 팔아 빚을 다 갚아도 시가총액보다 더 남는다는 뜻입니다.",
+      "pbrDesc": "주가 ÷ 주당순자산. 1 미만이면 장부상 순자산보다 싸게 거래되고 있습니다.",
+      "roeDesc": "순이익 ÷ 자기자본. 자기 돈으로 얼마나 잘 버는지를 보는 수익성 지표입니다."
+    },
+    "meta": {
+      "title": "주식 스크리너 - NCAV·저PBR·저PER 종목 발굴",
+      "description": "코스피·코스닥 재무 기준 발굴 결과를 확인하고 팩터 범위·가중치를 직접 조합하세요. 과거 시점 CSV로 보유 수·리밸런싱·거래 비용을 설정해 검증할 수 있습니다.",
+      "home": "홈"
+    }
   },
   "faq": {
     "help": "{title} 도움말",
@@ -973,47 +1226,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "유동자산 − 총부채 ≥ 시가총액",
-      "formula": "NCAV ≥ 시가총액"
+      "formula": "NCAV ≥ 시가총액",
+      "plain": "유동자산에서 총부채를 뺀 값이 시가총액 이상인 기업"
     },
     "low_pbr": {
       "label": "저PBR",
       "hint": "PBR 0배 초과, 0.5배 미만",
-      "formula": "PBR '<' 0.5"
+      "formula": "PBR '<' 0.5",
+      "plain": "주가가 주당순자산의 절반 미만인 기업"
     },
     "low_per": {
       "label": "저PER",
       "hint": "PER '<' 10 + 흑자(EPS > 0)",
-      "formula": "PER '<' 10 & EPS > 0"
+      "formula": "PER '<' 10 & EPS > 0",
+      "plain": "주가가 주당순이익의 10배 미만인 흑자 기업"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE > 8% & PBR '<' 1.0 — 초과이익 기업 장부가 이하",
-      "formula": "ROE > 8% & PBR '<' 1.0"
+      "formula": "ROE > 8% & PBR '<' 1.0",
+      "plain": "ROE가 8%를 넘고 주가가 주당순자산 미만인 기업"
     },
     "graham_number": {
       "label": "그레이엄",
       "hint": "PER × PBR '<' 22.5 · 흑자 · BPS 양수",
-      "formula": "PER × PBR '<' 22.5"
+      "formula": "PER × PBR '<' 22.5",
+      "plain": "흑자이고 주당순자산이 양수이며, PER과 PBR을 곱한 값이 22.5 미만인 기업"
     },
     "magic_formula": {
       "label": "마법공식",
       "hint": "PER '<' 15 & ROE > 10% — Greenblatt 변형",
-      "formula": "PER '<' 15 & ROE > 10%"
+      "formula": "PER '<' 15 & ROE > 10%",
+      "plain": "PER이 15배 미만이고 ROE가 10%를 넘는 흑자 기업"
     },
     "quality_value": {
       "label": "퀄리티",
       "hint": "ROE > 15% · PBR '<' 2.0 · 흑자",
-      "formula": "ROE > 15% & PBR '<' 2.0"
+      "formula": "ROE > 15% & PBR '<' 2.0",
+      "plain": "ROE가 15%를 넘고 PBR이 2배 미만인 흑자 기업"
     },
     "near_ncav": {
       "label": "NCAV근접",
       "hint": "NCAV ÷ 시가총액이 0.7 이상, 1.0 미만",
-      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0"
+      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0",
+      "plain": "NCAV가 시가총액의 70% 이상, 100% 미만인 기업"
     },
     "balanced_value": {
       "label": "균형가치",
       "hint": "5 '<' PER '<' 15 · PBR '<' 1.5 · 흑자",
-      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0"
+      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0",
+      "plain": "PER이 5배 초과 15배 미만이고 PBR이 1.5배 미만인 흑자 기업"
     }
   },
   "assetRatios": {
@@ -1139,7 +1401,9 @@
     "previewLoading": "최근 스캔 결과를 불러오는 중입니다.",
     "previewFailed": "스캔 결과를 불러오지 못했습니다.",
     "previewEmpty": "조건에 맞는 종목이 없습니다.",
-    "previewCount": "최근 스캔 종목 {count}개"
+    "previewCount": "최근 스캔 종목 {count}개",
+    "adminScreener": "<link>종목 발굴</link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익 대비 주가, 자산 대비 주가로 좁힐 수 있어요. 수익성 조건과 자산 조건을 함께 걸면 두 기준을 모두 통과한 후보만 남습니다. 퀀트 투자가 처음이라면 PBR 같은 기준 하나부터 정해 보세요.",
+    "adminAnalyze": "<link>종목 분석</link>에서 현재가와 전략별 적정가치를 확인하세요."
   },
   "mailingPreview": {
     "label": "아침 종목 메일 예시",
@@ -1173,6 +1437,7 @@
   },
   "mailingSettings": {
     "continuePayment": "이용권 결제 이어 가기",
+    "continueEarlyAccess": "얼리액세스로 종목 분석 시작",
     "title": "투자 빌드 종목 메일",
     "loadError": "메일 수신 설정을 불러오지 못했습니다.",
     "testSent": "테스트 메일을 보냈습니다. 수신 주소 {recipient}",
@@ -1479,12 +1744,14 @@
     "ctaInfo": "구독 안내 보기",
     "plusFree": "무료 혜택에 더해",
     "plusTools": "종목 검색·발굴·분석·비교",
-    "noteEarly": "얼리액세스 기간에는 로그인만 하면 종목 분석을 무료로 이용합니다. 유료 이용권 판매를 시작하면 미리 알려 드립니다.",
+    "noteEarly": "얼리액세스 기간에는 로그인하고 얼리액세스를 시작하면 종목 분석을 무료로 이용합니다. 메일만 받으면 종목 분석은 열리지 않습니다. 유료 이용권 판매를 시작하면 미리 알려 드립니다.",
     "notePass": "이용권은 자동 갱신 없이 한 번 결제합니다. 이용 중에 다시 구매하면 남은 기간 뒤에 이어 붙습니다. 환불은 사용한 날을 뺀 남은 기간 금액이며, 결제일 다음 날부터 7일이 지나면 10%를 더 뺍니다.",
     "noteSub": "구독은 선택한 결제 주기마다 자동 갱신됩니다. 해지 후에도 이미 결제한 기간 동안 이용할 수 있습니다.",
     "compare": "요금제 비교",
     "feature": "기능",
-    "rowResearch": "국내외 종목 분석",
+    "rowMailValuation": "메일 종목의 3년 주가 · 적정가",
+    "rowMailRisk": "메일 종목의 재무 흐름 · 위험 신호",
+    "rowResearch": "국내외 모든 종목 분석",
     "rowPayment": "결제 방식",
     "rowCycle": "결제 주기",
     "included": "제공",
@@ -2384,5 +2651,3711 @@
     "buyWord": "매수",
     "unassigned": "미지정",
     "groupLine": "+{total} · {count}종목 × {each}"
+  },
+  "calculator": {
+    "meta": {
+      "title": "복리 수익률 계산기 - 적립식·거치식 복리 계산",
+      "description": "초기 투자금, 매월 적립금, 연 수익률로 만기 평가금액과 연도별 명세를 계산하세요. 단리·복리, 복리 주기, 세후·물가 반영 금액을 비교합니다."
+    },
+    "crumbHome": "홈",
+    "title": "복리 수익률 계산기",
+    "mobileTitle": "복리 계산기",
+    "help": "설명",
+    "helpShow": "설명 표시",
+    "inputsSection": "계산 조건",
+    "inputs": "조건",
+    "detailGroup": "표시 항목",
+    "simple": "간단",
+    "detailed": "상세",
+    "initial": "초기 투자금",
+    "initialHint": "지금 넣어둘 목돈",
+    "monthly": "매월 적립금",
+    "monthlyHint": "매달 추가로 넣을 돈",
+    "unitMan": "만원",
+    "rate": "연 수익률",
+    "rateHint": "세전 기준",
+    "rateMin": "가장 나쁜 해",
+    "rateMinHint": "이 아래로는 안 떨어진다고 볼 때",
+    "rateMax": "가장 좋은 해",
+    "rateMaxHint": "이 위로는 안 오른다고 볼 때",
+    "years": "투자 기간",
+    "unitYears": "년",
+    "sliderScale": "{label} 눈금",
+    "rateMode": "수익률",
+    "rateFixedHint": "해마다 같은 수익률로 계산합니다",
+    "rateRangeHint": "해마다 범위 안에서 무작위로 뽑습니다",
+    "rateModeGroup": "수익률 방식",
+    "fixed": "고정",
+    "range": "범위",
+    "rerollNote": "아래 결과는 이 범위에서 나올 수 있는 <b>여러 갈래 중 하나</b>입니다.<br></br> 몇 번 굴려 보면 같은 조건이라도 결과가 얼마나 벌어지는지 보입니다.",
+    "reroll": "다시 굴리기",
+    "method": "이자 계산 방식",
+    "methodHint": "복리는 이자가 원금에 붙는다",
+    "compound": "복리",
+    "simpleInterest": "단리",
+    "periods": "복리 주기",
+    "periodsHint": "이자를 원금에 편입하는 간격",
+    "period1": "연",
+    "period2": "반기",
+    "period4": "분기",
+    "period12": "월",
+    "tax": "세금",
+    "taxDeduct": "이자소득세 {rate}% 차감",
+    "inflation": "물가상승률",
+    "inflationHint": "0이면 명목 금액 그대로",
+    "usdChange": "원/달러 환율 변동",
+    "usdChangeHint": "연간 가정 · +면 원화 약세",
+    "goldChange": "금값 변동",
+    "goldChangeHint": "달러 기준 연간 가정 · 환율과 함께 반영",
+    "krwM2": "한국 M2 증가율",
+    "usdM2": "미국 M2 증가율",
+    "m2Hint": "광의통화 · 예상 연평균을 직접 입력",
+    "perYear": "%/년",
+    "simpleAssumptions": "이 단계의 가정 — 월 복리 · 이자소득세 {rate}% 차감 · 물가 미반영 (명목 금액) · 환율·금값 미반영 · 통화량 미반영",
+    "resultSection": "계산 결과",
+    "result": "결과",
+    "basis": "{method, select, compound {복리 · {period} 편입} other {단리}} · {tax, select, yes {세후} other {세전}}{range, select, yes { · 해마다 {min}~{max}% 중 무작위} other {}}",
+    "maturity": "만기 평가금액",
+    "realValue": "물가 {rate}% 반영 시 오늘의 구매력으로 <strong>{amount}</strong>",
+    "stampLoss": "원금 손실",
+    "stampDouble": "원금 2배 이상",
+    "totalPrincipal": "총 납입 원금",
+    "totalProfit": "총 투자수익",
+    "cumret": "누적 수익률",
+    "cagr": "연평균 (CAGR)",
+    "growth": "자산 구성 추이",
+    "growthNote": "가로축 연차 · 세로축 평가금액",
+    "goal": "자산 목표",
+    "goalNote": "만기 명목 평가금액 기준 · 이 브라우저에 자동 저장",
+    "goalUnreached": "설정한 {years}년 안에는 목표에 도달하지 않습니다.",
+    "goalAlready": "초기 투자금이 이미 목표에 도달했습니다.",
+    "goalYear": "연말 평가금액 기준 첫 도달: {year}년차",
+    "goalScenario": " · 현재 수익률 시나리오 기준",
+    "dilution": "가치 희석 비교",
+    "cmpKrw": "원화 구매력",
+    "cmpUsd": "달러 가치",
+    "cmpGold": "금 가치",
+    "asmInflation": "물가 연 {rate}%",
+    "asmUsd": "원/달러 연 {rate}%",
+    "asmGold": "달러 금값 연 {rate}% · 환율 포함",
+    "cmpKrwM2": "원화 M2",
+    "cmpUsdM2": "달러 M2",
+    "asmKrwM2": "연 {rate}% 증가 가정",
+    "asmUsdM2": "연 {rate}% 증가 · 환율 포함",
+    "statusNone": "비교 불가",
+    "statusDiluted": "가치 희석",
+    "statusDefended": "가치 방어",
+    "statusKept": "가치 유지",
+    "benchmarkValue": "비교 자산의 만기 가치 {amount}",
+    "dilutionNote": "입력한 변동률이 매년 일정하다고 가정합니다. 달러·금은 실제 수량이 아니라 원화 투자 결과와 보유 가치를 비교한 값입니다.",
+    "moneySupply": "통화량 증가 대비",
+    "m2Versus": "{label} 증가 속도 대비 투자금",
+    "m2Benchmark": "M2 증가 속도를 맞춘 만기 금액 {amount}",
+    "m2Note": "M2는 통화량 지표입니다. 이 비교는 실제 구매력·환율 변화나 양적완화의 효과를 추정하지 않습니다. 과거 발표치는 <bok>한국은행</bok> · <fed>미국 연준</fed>에서 확인할 수 있습니다.",
+    "yearly": "연도별 명세 · 단위: 만원",
+    "colYear": "연차",
+    "colThatYear": "그 해",
+    "colPrincipal": "납입 원금",
+    "colProfit": "투자수익",
+    "colValue": "평가금액",
+    "colCumulative": "누적",
+    "colReturn": "수익률",
+    "yearCell": "{year}년",
+    "collapse": "접기",
+    "moreYears": "나머지 {count}년 더 보기",
+    "history": "계산 저장 · 불러오기",
+    "notesTitle": "계산 방식과 가정",
+    "note0": "매월 초에 적립금을 넣는 것으로 계산합니다. 복리를 선택하면 매월 계산한 이자를 설정한 주기마다 원금에 더합니다.",
+    "note1": "단리를 선택하면 납입 원금에만 이자가 붙습니다.",
+    "note2": "세후 계산에서는 이자를 반영할 때 이자소득세 {rate}%를 뺍니다.",
+    "note3": "실질 금액은 만기 평가금액을 물가상승률로 할인해 오늘의 구매력으로 환산한 값입니다.",
+    "note4": "연평균(CAGR)은 원금이 한 번에 들어갔다고 본 근사값입니다 — 적립식에서는 실제보다 낮게 나옵니다.",
+    "note5": "달러·금 비교는 입력한 환율·금값 변동률을 복리로 적용하며, 매월 납입 시점부터 각각 보유한 경우와 비교합니다.",
+    "note6": "M2 비교는 입력한 통화량 증가율을 일정하게 적용한 시나리오이며, 실제 물가상승률이나 통화 가치 하락률을 뜻하지 않습니다.",
+    "note7": "거래비용과 중도 인출은 계산에서 제외합니다.",
+    "chartPrincipal": "납입 원금",
+    "chartProfit": "투자수익",
+    "chartLabel": "연차별 납입 원금과 투자수익 누적 그래프",
+    "axis": "{value}억",
+    "tipYear": "{year}년차",
+    "tipValue": "평가금액 {amount}",
+    "tipSplit": "원금 {principal} · 수익 {profit}",
+    "signInPrompt": "로그인하면 계산 조건에 이름을 붙여 저장하고 다시 불러올 수 있습니다.",
+    "signIn": "로그인",
+    "nameLabel": "계산 이름 (선택)",
+    "namePlaceholder": "예: 월 30만 원 적립",
+    "saving": "저장 중…",
+    "save": "저장",
+    "empty": "아직 저장한 계산이 없습니다.",
+    "maturityShort": "만기 {amount}",
+    "load": "{name} 불러오기",
+    "delete": "{name} 삭제",
+    "moreRuns": "{count}개 더 보기",
+    "stamp": "{month}월 {day}일 {time}"
+  },
+  "ledger": {
+    "meta": {
+      "title": "가계부 - 수입·지출 기록",
+      "description": "수입과 지출을 직접 기입하고 월별로 확인하는 가계부. 급여·주식 배당·이자부터 고정비·생활비·투자까지 항목별로 나눠 봅니다."
+    },
+    "yearMonth": "{year}년 {monthName}",
+    "dayLabel": "{day}일 ({weekday})",
+    "stampDate": "{monthName} {day}일",
+    "monthOnly": "{monthName}",
+    "monthWithYear": "{yy}년 {monthName}",
+    "yearTick": "{yy}년",
+    "kind": {
+      "income": "수입",
+      "expense": "지출",
+      "saving": "저축",
+      "spending": "소비"
+    },
+    "cat": {
+      "income": {
+        "salary": "급여",
+        "dividend": "주식 배당",
+        "interest": "이자",
+        "etc": "기타"
+      },
+      "expense": {
+        "fixed": "고정비",
+        "living": "생활비",
+        "etc": "기타",
+        "invest": "투자"
+      },
+      "saving": {
+        "deposit": "예·적금",
+        "invest": "투자",
+        "pension": "연금",
+        "etc": "기타"
+      },
+      "deleted": "지운 항목"
+    },
+    "catHint": {
+      "income": "예: 부업",
+      "expense": "예: 여행",
+      "saving": "예: 청약"
+    },
+    "reorderFailed": "자리를 저장하지 못했습니다 — {reason}",
+    "retryLater": "잠시 후 다시 시도해 주세요",
+    "toast": {
+      "renamed": "이름을 바꿨습니다",
+      "categoryDeleted": "항목을 지웠습니다 (기록은 그대로)",
+      "edited": "수정했습니다",
+      "saved": "저장했습니다",
+      "deleted": "삭제했습니다",
+      "linkCopied": "링크를 복사했습니다"
+    },
+    "amountPositive": "금액은 0보다 커야 합니다.",
+    "title": "가계부",
+    "sharedTitle": "{name}님의 가계부",
+    "sharedFallback": "공유",
+    "metaShared1": "함께 쓰는 가계부",
+    "metaShared2": "기입·수정이 모두 반영됩니다",
+    "metaMembers": "{count}명과 함께 쓰는 중",
+    "metaMembers2": "내 계정에 저장됩니다",
+    "metaOwn1": "로그인 사용자 전용",
+    "metaOwn2": "내 계정에만 저장됩니다",
+    "inviteManage": "가계부 초대·관리",
+    "signInPrompt": "가계부를 보려면 로그인하세요.",
+    "signInNote": "다시 로그인하면 기존 기록을 볼 수 있습니다.",
+    "signInAgain": "다시 로그인",
+    "myLedger": "내 가계부",
+    "ownerTab": "{name}님",
+    "prevMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "calDayAria": "{day}일 {kind} {amount}",
+    "calDayEmpty": "{day}일 기록 없음",
+    "calendarHint": "날짜를 누르면 그 날로 이동합니다",
+    "otherMonth": "다른 달",
+    "otherMonthPick": "다른 달 선택",
+    "balanceSection": "자산·부채 관리",
+    "unknownError": "알 수 없는 오류",
+    "leftover": "남은 돈",
+    "savingRate": "저축률 {rate}%",
+    "addEntry": "기입하기",
+    "entries": "내역",
+    "dragHintShort": "꾹 눌러 끌기",
+    "dragHintLong": "꾹 눌러 끌면 순서·날짜가 바뀝니다",
+    "entryCount": "{count}건",
+    "emptyMonth1": "이 달에는 아직 기록이 없습니다.",
+    "emptyMonth2": "“기입하기”로 첫 줄을 남겨보세요.",
+    "entryAria": "{date} {category} {amount} 수정",
+    "noMemo": "메모 없음",
+    "byCategorySection": "항목별 수입·소비·저축",
+    "byCategory": "항목별",
+    "noneInKind": "이 달에 기록된 {kind}이 없습니다.",
+    "goalSection": "자산 목표",
+    "loadFailed": "내역을 불러오지 못했습니다. {error}",
+    "fabAdd": "기입",
+    "shareTitle": "함께 쓰기",
+    "shareIntro": "초대한 사람은 <b>가계부의 모든 내역을 보고, 추가하고, 수정</b>할 수 있습니다.",
+    "members": "함께 쓰는 사람",
+    "noMembers": "공유 중인 사람이 없습니다.",
+    "noName": "이름 없음",
+    "inviteLink": "초대 링크",
+    "copied": "복사했습니다",
+    "copyLink": "링크 복사",
+    "inviteNote": "한 사람만 쓸 수 있고 7일 뒤 만료됩니다. 받는 분이 회원이 아니어도 링크를 열면 가입 후 바로 들어옵니다.",
+    "creating": "만드는 중…",
+    "createInvite": "초대 링크 만들기",
+    "close": "닫기",
+    "editHeading": "수정하기",
+    "recordOn": "{date} 기록",
+    "kindField": "구분",
+    "amountField": "금액",
+    "currencyUnit": "원",
+    "clearAmount": "금액 지우기",
+    "categoryField": "항목",
+    "renameCategoryAria": "{label} 항목 이름 바꾸기",
+    "deleteCategoryAria": "{label} 항목 지우기",
+    "newCategoryName": "새 항목 이름",
+    "categoryNewName": "항목 새 이름",
+    "save": "저장",
+    "add": "추가",
+    "cancel": "취소",
+    "renameNote": "이름만 바뀝니다 — 이 항목으로 적어둔 기록은 그대로 따라옵니다.",
+    "dateField": "날짜",
+    "today": "오늘",
+    "yesterday": "어제",
+    "memoOptional": "메모 (선택)",
+    "memoPlaceholder": "예: 삼성전자 반기 배당",
+    "createdBy": "기록 {name} · {when}",
+    "updatedBy": "수정 {name} · {when}",
+    "unknownPerson": "알 수 없음",
+    "confirmDelete": "삭제할까요? 되돌릴 수 없습니다.",
+    "deleting": "삭제 중…",
+    "delete": "삭제",
+    "saving": "저장 중…",
+    "submitEdit": "수정",
+    "afterSave": "저장 후 이 창에서 다음 내역을 입력할 수 있습니다.",
+    "join": {
+      "title": "가계부 초대",
+      "checkFailed": "초대를 확인하지 못했습니다.",
+      "acceptFailed": "수락하지 못했습니다.",
+      "signInToCheck": "로그인하면 초대를 확인할 수 있습니다.",
+      "signInContinue": "로그인하고 계속하기",
+      "notFound": "초대를 찾을 수 없습니다.",
+      "toMyLedger": "내 가계부로",
+      "partner": "상대방",
+      "mine": "내가 만든 초대입니다.",
+      "alreadyIn": "이미 {owner}님의 가계부에 들어와 있습니다.",
+      "open": "가계부 열기",
+      "used": "이미 사용된 초대입니다.",
+      "expired": "기한이 지난 초대입니다.",
+      "askNew": "{owner}님께 새 링크를 받아주세요.",
+      "invited": "{owner}님이 가계부에 초대했습니다",
+      "explain": "수락하면 {owner}님의 <b>모든 내역을 보고 함께 기입·수정</b>할 수 있습니다.<br></br>내 가계부는 그대로 남고, 상단에서 오갈 수 있습니다.",
+      "joining": "들어가는 중…",
+      "accept": "수락하고 함께 쓰기",
+      "later": "나중에"
+    },
+    "goal": {
+      "unit": "원",
+      "note": "{month} 순자산 기준 · {storage}",
+      "storageFailed": "브라우저 저장 불가: 이번 화면에서만 유지",
+      "storageLocal": "이 브라우저에만 저장되며 다른 기기·공유 멤버와 동기화되지 않습니다"
+    },
+    "balance": {
+      "assets": "자산",
+      "liabilities": "부채",
+      "net": "순자산",
+      "errItems": "각 항목의 이름과 금액을 입력해 주세요.",
+      "errRate": "수익률은 숫자로, 부채의 연 이자율은 0 이상의 숫자로 입력해 주세요.",
+      "errMax": "자산·부채 합계는 각각 1,000조 원 이하여야 합니다.",
+      "heading": "자산 · 부채",
+      "edit": "고치기",
+      "continueFrom": "{source} 값 이어 적기",
+      "writeThis": "이 달 적기",
+      "whichMonth": "어느 달",
+      "carryHint": "같은 이름의 항목끼리 맞춰 {source} 값을 가져옵니다.",
+      "carried": "<b>{source} 값 {count}개를 반영했습니다.</b> 저장해야 바뀝니다.",
+      "applySource": "{source} 값 반영",
+      "endOfMonth": "그 달 <b>말 기준</b>입니다. 순자산은 자산에서 부채를 뺀 값이라 따로 적지 않습니다.",
+      "rateAsset": "수익률 (%)",
+      "rateLiability": "연 이자율 (%)",
+      "addItem": "+ {label} 추가",
+      "itemName": "{label} 이름",
+      "placeholderAsset": "예: 예금, 주식, 부동산",
+      "placeholderLiability": "예: 주택담보대출, 카드값",
+      "amountWon": "금액 (원)",
+      "optional": "선택 입력",
+      "deleteAria": "{label} {index} {name} 삭제",
+      "deleteItem": "항목 삭제",
+      "addPrompt": "{label} 항목을 추가해 주세요.",
+      "rateNote": "자산 수익률은 손실 시 음수로 입력할 수 있습니다. 부채 이자율은 연 기준입니다. 항목은 총 200개까지 추가할 수 있습니다.",
+      "saveFailed": "저장하지 못했습니다. {error}",
+      "giveUp": "그만두기",
+      "erase": "지우기",
+      "summary": "자산 {assets} · 부채 {liabilities}",
+      "vsPrev": " · 전월 대비 <b>{delta}</b>",
+      "itemKind": "{kind} · {name}",
+      "itemLine": "{amount} · {rateLabel} {rate}",
+      "rateRaw": "{rate}%",
+      "notEntered": "미입력",
+      "emptyMonth": "이 달의 자산·부채가 아직 없습니다.",
+      "chartTitle": "자산 · 부채 · 순자산",
+      "range": {
+        "m12": "1년",
+        "m24": "2년",
+        "m36": "3년"
+      },
+      "pickTitle": "{monthName} 폼에 넣을 항목을 고르세요",
+      "allSame": "{source}과 모두 같아 가져올 항목이 없습니다.",
+      "selectAll": "모두 선택",
+      "deselectAll": "모두 해제",
+      "differs": "값이 다름",
+      "newItem": "새 항목",
+      "current": "지금 {amount}",
+      "sameItems": "{source}과 같은 항목 {count}개({names})는 바뀔 게 없어 빼 두었습니다.",
+      "applySelected": "선택한 {count}개 반영",
+      "rateAssetShort": "수익률",
+      "rateLiabilityShort": "연 이자율"
+    },
+    "monthName": {
+      "1": "1월",
+      "2": "2월",
+      "3": "3월",
+      "4": "4월",
+      "5": "5월",
+      "6": "6월",
+      "7": "7월",
+      "8": "8월",
+      "9": "9월",
+      "10": "10월",
+      "11": "11월",
+      "12": "12월"
+    }
+  },
+  "profile": {
+    "title": "내 프로필",
+    "summaryAria": "프로필 요약",
+    "passSubject": "종목 분석",
+    "earlyAccess": "얼리액세스 · {date}부터 함께했습니다",
+    "accountSettings": "계정 설정",
+    "nickname": "닉네임",
+    "nicknamePlaceholder": "2~20자",
+    "nicknameLength": "닉네임은 2~20자로 입력해 주세요.",
+    "nicknameSaveFailed": "닉네임을 저장하지 못했습니다.",
+    "saved": "저장했습니다.",
+    "saving": "저장 중",
+    "save": "저장",
+    "nicknameUnlimited": "관리자 계정은 변경 횟수 제한이 없습니다.",
+    "nicknameMonthly": "닉네임은 한 달에 한 번 변경할 수 있습니다.",
+    "nicknameNext": "다음 변경 가능: {when}",
+    "nicknameInAMonth": "한 달 후",
+    "mailingLink": "투자 빌드 종목 메일",
+    "billingLink": "이용권 관리",
+    "daysLeft": "{days}일 남음",
+    "inUse": "이용 중",
+    "buyPass": "이용권 구매",
+    "krPortfolio": "KR 포트폴리오",
+    "usPortfolio": "US 포트폴리오",
+    "members": "회원 관리",
+    "viewAsUser": "일반 사용자 화면으로 보기",
+    "viewAsUserOn": "일반 사용자 화면을 보는 중입니다 · 종목 발굴은 최신 데이터만 조회합니다",
+    "viewAsUserOff": "관리자 전용 메뉴와 과거 일자·주간 조회를 숨겨 봅니다",
+    "account": "계정",
+    "signOut": "로그아웃",
+    "moreSettings": "계정 설정 더 보기",
+    "withdraw": "회원 탈퇴",
+    "withdrawAdmin": "관리자 계정은 탈퇴할 수 없습니다",
+    "withdrawNote": "계정과 모든 데이터가 영구 삭제됩니다",
+    "confirmTitle": "정말 탈퇴하시겠어요?",
+    "confirmBody": "<b>카카오 로그인 정보 등 회원님의 개인정보</b>가 영구 삭제되며 복구할 수 없습니다.",
+    "cooldownLoading": "재가입 제한 기간을 확인하는 중입니다.",
+    "cooldownUnavailable": "재가입 제한 기간을 확인할 수 없습니다.",
+    "cooldown": "탈퇴 후 <b>{days}일간</b> 같은 카카오 계정으로 재가입할 수 없습니다.",
+    "paddleNote": "Paddle 구독을 이용 중이라면 탈퇴 전에 <link>이용권 관리</link>에서 해지해 주세요.",
+    "deleteType": "계속하려면 <b>{phrase}</b> 을(를) 입력하세요",
+    "deletePhrase": "탈퇴",
+    "cancel": "취소",
+    "deleting": "탈퇴 처리 중…",
+    "deleteForever": "영구 삭제",
+    "deleteError": "탈퇴 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
+  },
+  "billing": {
+    "title": "이용권 관리",
+    "myAccount": "내 계정",
+    "adminBack": "구독관리",
+    "adminTitle": "Paddle 구독 테스트",
+    "researchTitle": "종목 리서치 구독",
+    "sandboxInfo": "Paddle Sandbox 테스트 구독입니다. 실제 구독이나 청구가 발생하지 않습니다.",
+    "sandboxMismatch": "Paddle Sandbox 설정을 확인해 주세요.",
+    "loading": "결제 정보를 불러오는 중입니다.",
+    "reload": "다시 불러오기",
+    "useFeature": "{feature} 이용하기",
+    "refreshStatus": "결제 상태 새로고침",
+    "myPass": "내 이용권",
+    "mailingLoadFailed": "수신 이메일을 불러오지 못했습니다.",
+    "mailingRegister": "알림을 받을 이메일을 등록해 주세요.",
+    "mailingLoading": "수신 이메일을 불러오는 중입니다.",
+    "paddleOpenFailed": "Paddle 결제창을 열지 못했습니다. 다시 시도해 주세요.",
+    "paddleLoadFailed": "Paddle을 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
+    "payappOpenFailed": "페이앱 결제창을 열지 못했습니다. 다시 시도해 주세요.",
+    "payappLoadFailed": "페이앱을 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
+    "checkoutStartFailed": "결제를 시작하지 못했습니다. 다시 시도해 주세요.",
+    "portalOpenFailed": "Paddle 구독 관리 페이지를 열지 못했습니다.",
+    "status": {
+      "paid": "결제가 확인되었습니다.",
+      "pending": "결제를 확인 중입니다. 확인되면 이용권이 자동으로 활성화됩니다.",
+      "canceled": "결제가 취소되었습니다.",
+      "notFound": "이 계정에서 해당 결제 내역을 찾을 수 없습니다.",
+      "testCanceled": "테스트 결제를 취소했습니다.",
+      "authFailed": "결제 인증에 실패했습니다. 다시 시도해 주세요."
+    },
+    "offer": {
+      "pastDue": "갱신 결제 확인 필요",
+      "paused": "구독 일시 중지",
+      "activeTest": "테스트 이용권 활성",
+      "active": "이용권 활성",
+      "expired": "이용권 만료",
+      "canceled": "이용권 취소",
+      "none": "활성 이용권 없음"
+    },
+    "expiry": {
+      "previous": "기존 만료 시각",
+      "periodEnd": "현재 결제 기간 종료",
+      "expires": "만료 시각"
+    },
+    "testTarget": " · 테스트 이메일 대상",
+    "testNoMail": " · 이 계정에는 테스트 이메일이 발송되지 않습니다.",
+    "scheduledCancel": "해지 예약됨",
+    "scheduledPause": "일시 중지 예약됨",
+    "testPrice": "테스트 가격",
+    "perMonth": "/ 월",
+    "alertEmail": "알림 수신 이메일",
+    "planUnavailable": "진행 중인 결제의 요금제를 확인할 수 없습니다.",
+    "change": "바꾸기",
+    "registerEmail": "이메일 등록",
+    "start": {
+      "redirecting": "Paddle 결제창 여는 중",
+      "pendingOpen": "진행 중인 결제 열기",
+      "test": "테스트 구독 시작하기",
+      "annual": "연간 구독 시작하기",
+      "monthly": "월간 구독 시작하기"
+    },
+    "notAccepting": "현재 새 구독을 받지 않고 있습니다.",
+    "portalOpening": "Paddle 여는 중",
+    "portalButton": "Paddle에서 결제수단·해지 관리",
+    "cancelRequested": "취소 요청 {status} · 접수",
+    "cancelStatus": {
+      "pending": "처리 대기",
+      "approved": "승인",
+      "rejected": "반려"
+    },
+    "cancelSummary": "이용권 취소 요청",
+    "cancelNote": "관리자가 승인하면 이용권과 알림 발송이 종료됩니다.",
+    "cancelReason": "요청 사유 (선택)",
+    "cancelSubmitting": "접수 중",
+    "cancelSubmit": "취소 요청 접수",
+    "history": "결제 내역",
+    "noPayments": "확인된 결제가 없습니다.",
+    "benefits": "월 구독 혜택",
+    "pastFairValue": "과거 적정가 비교",
+    "pastFairValueDesc": "최근 5년간 종목의 분기별 주가와 전략별 적정가를 비교할 수 있습니다.",
+    "testOnlyMail": "관심종목 분석 메일은 지정된 테스트 계정에만 발송됩니다.",
+    "autoRenew": "구독은 매월 자동 갱신됩니다. Paddle에서 해지하면 현재 결제 기간이 끝날 때까지 이용할 수 있습니다.",
+    "research": {
+      "search": {
+        "title": "종목 검색",
+        "description": "국내외 종목을 종목명이나 티커로 찾을 수 있습니다."
+      },
+      "screener": {
+        "title": "종목 발굴",
+        "description": "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다."
+      },
+      "analyze": {
+        "title": "종목 분석",
+        "description": "국내외 종목을 종목명이나 티커로 찾아 재무제표, 적정가치, 위험 지표를 확인할 수 있습니다."
+      },
+      "compare": {
+        "title": "종목 비교",
+        "description": "여러 종목의 재무지표와 날짜별 주가 변화를 함께 볼 수 있습니다."
+      },
+      "backtest": {
+        "title": "백테스트",
+        "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
+      }
+    },
+    "inUseDays": "이용 중 · {days}일 남음",
+    "until": "<time>{date}</time>까지",
+    "latestPayment": "최근 결제 <b>{date} · {amount}</b>",
+    "locked": "잠김 · {state}",
+    "noPass": "이용권 없음",
+    "buyOpens": "이용권을 사면 종목 검색·발굴·분석·비교가 바로 열립니다.",
+    "allInUse": "종목 검색·발굴·분석·비교를 모두 쓰고 있습니다. 지금 다시 결제할 필요는 없습니다.",
+    "extend": "기간 연장하기",
+    "switchNoticeLead": "<b>{months}개월 이용권을 결제한 지 7일이 지나지 않았습니다.</b>",
+    "switchNoticeBody": "{newMonths}개월 이용권({newAmount})을 결제하면 {oldMonths}개월 이용권은 자동으로 환불되고({refund}, {used}), {newMonths}개월 이용권은 결제한 때부터 {days}일 이용합니다. ({until}까지 바꿀 수 있습니다.) 환불 금액은 카드사에 따라 영업일 5~10일 뒤 반영될 수 있습니다.",
+    "excludingUsed": "사용한 {days}일 제외",
+    "fullRefund": "전액",
+    "alreadyHave": "<b>이미 이용권이 있습니다.</b>",
+    "stackNotice": "이번에 결제하면 {from} 뒤로 {days}일이 늘어나 <b>{to}</b>까지 이용합니다.",
+    "separateStart": "이번에 결제하면 새 이용권이 지금부터 따로 시작합니다.",
+    "openingPayapp": "페이앱 결제창 여는 중",
+    "switchPay": "{months}개월로 바꾸기 결제",
+    "extendPay": "{months}개월 연장 결제",
+    "buyPay": "{months}개월 이용권 구매",
+    "notSelling": "현재 이용권을 판매하지 않고 있습니다.",
+    "passBenefits": "이용권 혜택",
+    "noAutoRenew": "이용권은 자동 갱신되지 않습니다. 만료 후에는 다시 구매해야 합니다.",
+    "early": {
+      "title": "얼리액세스 무료 이용 중",
+      "body1": "지금은 로그인한 회원 누구나 종목 검색·발굴·분석·비교를 무료로 이용할 수 있습니다. 유료 이용권 판매를 시작하면 미리 알려 드립니다.",
+      "body2": "얼리액세스 기간에 종목 분석을 이용하면 내 프로필에 얼리액세스 배지가 남습니다."
+    },
+    "planName": "{months}개월 이용권",
+    "refund": {
+      "none": "이용 기간 종료",
+      "pending": "환불 처리 중",
+      "done": "환불 완료",
+      "switchedTo": "{months}개월로 바꿈 · {amount} {state}",
+      "switched": "바꿈 · {amount} {state}",
+      "partial": "{amount} {state}",
+      "announceDone": "{amount}을 환불했습니다.",
+      "announceReceived": "환불 요청을 접수했습니다.",
+      "checkFailed": "환불 요청을 확인하지 못했습니다. 결제 내역을 확인해 주세요."
+    },
+    "currentBadge": "이용 중",
+    "period": "이용 <startTag>{start}</startTag> ~ <endTag>{end}</endTag>",
+    "refundRequest": "환불 요청",
+    "earlyTerminate": "중도 해지",
+    "refundAria": "{date} {plan} {action}",
+    "confirmRefund": "{amount}을 환불할까요?",
+    "confirmTerminate": "{plan}을 중도 해지할까요?",
+    "usagePeriod": "이용 기간",
+    "usedLabel": "사용",
+    "usedDays": "{used}일 / {total}일",
+    "remainingValue": "남은 {days}일 금액",
+    "feeLabel": "해지 수수료",
+    "feeNone": "없음 (결제 후 7일 이내)",
+    "feeTen": "해지 수수료 (남은 금액의 10%)",
+    "refundAmount": "환불 금액",
+    "warnEarlyTitle": "환불하면 이 이용권이 바로 끝납니다.",
+    "warnTerminateTitle": "해지하면 이 이용권이 바로 끝납니다.",
+    "warnEarlyBody": "남은 이용 기간이 사라지고, 이후 구매한 이용권은 기간이 앞당겨집니다. 환불은 취소할 수 없습니다.",
+    "warnTerminateBody": "남은 이용 기간이 사라지고, 이후 구매한 이용권은 기간이 앞당겨집니다. 해지는 취소할 수 없습니다.",
+    "acknowledge": "이용권이 종료되는 것을 확인했습니다.",
+    "goBack": "돌아가기",
+    "requesting": "요청 중",
+    "doRefund": "{amount} 환불하기",
+    "refundAndTerminate": "{amount} 환불받고 해지",
+    "refundPolicy": "사용한 날을 뺀 남은 기간 금액을 환불합니다. 결제일 다음 날부터 7일이 지나면 그 금액에서 10%를 더 뺍니다. <link>환불정책</link>",
+    "settleNote": "정산이 끝난 결제는 환불 완료까지 시간이 더 걸릴 수 있습니다.",
+    "refreshRefund": "환불 상태 새로고침",
+    "confirm": {
+      "title": "테스트 결제 확인",
+      "confirming": "토스페이먼츠에서 테스트 결제를 확인하고 있습니다.",
+      "retry": "결제 확인 다시 시도",
+      "invalid": "결제 주문 정보를 확인할 수 없습니다.",
+      "back": "이용권 관리로 돌아가기"
+    }
+  },
+  "community": {
+    "meta": {
+      "title": "공개 가상 ETF 피드",
+      "description": "종목을 골라 가상 ETF를 만들고, 다른 사람들이 공개한 가상 ETF와 고른 이유를 둘러보세요."
+    },
+    "nav": {
+      "menuAria": "가상 ETF 메뉴",
+      "feed": "공개 피드",
+      "mine": "내 가상 ETF"
+    },
+    "market": {
+      "KR": "국내",
+      "US": "미국"
+    },
+    "stockCount": "{count}종목",
+    "shareTitle": "{name} · 가상 ETF",
+    "shareScope": "{market} {stocks} · 동일 비중",
+    "shareFeed": "공개 피드 {url}",
+    "shareCopied": "공유할 내용을 복사했어요.",
+    "shareFailed": "공유하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.",
+    "shareAria": "{name} 공유하기",
+    "shareLabel": "공유하기",
+    "loadPublishedFailed": "공개한 ETF를 불러오지 못했습니다.",
+    "updated": "ETF를 수정했습니다.",
+    "updateFailed": "ETF를 수정하지 못했습니다.",
+    "deleted": "ETF를 삭제했습니다.",
+    "deleteFailed": "ETF를 삭제하지 못했습니다.",
+    "nonePublished": "아직 공개한 가상 ETF가 없어요.",
+    "marketStocks": "{market} · {stocks}",
+    "editAria": "{name} 수정",
+    "deleteAria": "{name} 삭제",
+    "edit": "수정",
+    "delete": "삭제",
+    "etfName": "가상 ETF 이름",
+    "reason": "이 종목들을 고른 이유",
+    "saving": "저장 중…",
+    "save": "저장",
+    "cancel": "취소",
+    "deleteQuestion": "이 ETF를 공개 피드에서 삭제할까요? 삭제한 ETF는 복구할 수 없습니다.",
+    "deleting": "삭제 중…",
+    "deleteConfirm": "ETF 삭제 확인",
+    "loadingPublished": "공개한 ETF를 불러오는 중…",
+    "reload": "다시 불러오기",
+    "morePublished": "공개한 ETF 더 보기",
+    "draft": {
+      "title": "가상 ETF",
+      "removeFailed": "종목을 빼지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "addStocks": "종목 추가",
+      "pickStocks": "종목 고르기",
+      "heading": "작성 중인 초안",
+      "loading": "초안을 불러오는 중…",
+      "empty": "같은 시장의 종목을 2개 이상 골라 보세요. 선택한 종목은 같은 비중으로 담깁니다.",
+      "summary": "{market} · {stocks} · 종목당 {weight}%",
+      "removeAria": "{name} 초안에서 빼기",
+      "write": "공개 내용 작성",
+      "addOne": "같은 시장의 종목을 1개 더 담아 주세요.",
+      "note": "초안은 현재 브라우저 탭에 임시 저장됩니다.",
+      "mine": "내가 공개한 가상 ETF",
+      "loadingMine": "공개한 가상 ETF를 불러오는 중…",
+      "signIn": "로그인하고 공개한 ETF 보기"
+    },
+    "new": {
+      "needFields": "가상 ETF 이름과 종목을 고른 이유를 입력해 주세요.",
+      "saveInputFailed": "입력한 내용을 저장하지 못했어요. 브라우저 저장 설정을 확인해 주세요.",
+      "publishFailed": "공개하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "publishedTitle": "공개 완료",
+      "title": "가상 ETF 공개하기",
+      "backToDraft": "초안으로 돌아가기",
+      "publishedNote": "공개 피드에 올렸어요. 종목과 투자 아이디어를 공유해 보세요.",
+      "viewFeed": "공개 피드 보기",
+      "pickOneMore": "종목을 1개 더 골라 주세요",
+      "noHoldings": "담은 종목이 없어요",
+      "needTwo": "같은 시장의 종목을 2개 이상 담으면 공개할 수 있어요.",
+      "holdings": "구성 종목",
+      "namePlaceholder": "예시 · 배당 성장주 모음",
+      "scope": "공개하면 누구나 이름, 구성 종목, 투자 아이디어를 볼 수 있어요. 가상 ETF는 같은 비중으로 수익률을 살펴보는 모의 구성입니다.",
+      "signInNote": "로그인하면 입력한 내용으로 돌아와 공개할 수 있어요.",
+      "publishing": "공개 중…",
+      "signInContinue": "로그인하고 계속",
+      "publish": "피드에 공개하기"
+    },
+    "feed": {
+      "error": "ETF 피드를 불러오지 못했습니다.",
+      "likeFailed": "좋아요를 저장하지 못했습니다.",
+      "copied": "{count}종목을 복사했습니다.",
+      "copyFailed": "종목을 복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.",
+      "heading": "공개 가상 ETF 피드",
+      "listAria": "ETF 목록",
+      "loading": "피드를 불러오는 중…",
+      "noneTitle": "아직 공개된 가상 ETF가 없어요",
+      "noneBody": "종목을 골라 첫 가상 ETF를 만들고, 함께 고른 이유를 공유해 보세요.",
+      "loadingMore": "불러오는 중…",
+      "loadMore": "ETF 더 불러오기",
+      "navAria": "피드 카드 탐색",
+      "swipeHint": "위아래로 밀어 ETF 보기",
+      "scrollHint": "스크롤로 ETF 넘기기",
+      "prev": "이전 ETF",
+      "next": "다음 ETF",
+      "etfAria": "{name} 가상 ETF",
+      "anonymous": "투자자",
+      "likeAria": "{name} 좋아요 {count}개",
+      "createdAria": "생성일 {date}",
+      "created": "{date} 생성",
+      "noData": "자료 없음",
+      "compareAria": "수익률과 종목별 가격 비교",
+      "summary": "요약",
+      "perStock": "종목별 상세",
+      "copyListAria": "{name} 종목 리스트 복사",
+      "copyStocks": "종목 복사",
+      "prevPage": "이전 상세 페이지",
+      "nextPage": "다음 상세 페이지",
+      "pagesAria": "가상 ETF 요약과 상세 페이지",
+      "summaryAria": "가상 ETF 요약",
+      "expected": "기대 수익률 · PER",
+      "actual": "실제 수익률 · 생성 후",
+      "querying": "조회 중…",
+      "strategyAria": "전략별 기대 수익률",
+      "perBasis": "PER 수익률은 {count}/{total}종목 기준",
+      "each": " · 각 {weight}%",
+      "held": "보유 중",
+      "setPortfolio": "대표 포트폴리오 지정하기",
+      "retryPortfolio": "포트폴리오 상태 다시 조회",
+      "detailPageAria": "종목 상세 {page}페이지",
+      "basis": "수익률 계산 기준",
+      "basisBody": "기대 수익률은 분석 모델의 평가액을 현재가와 비교한 추정치입니다. 실제 수익률은 ETF 생성일 종가부터 현재가까지의 변화이며, 배당·환율·거래비용은 반영하지 않습니다.",
+      "retryMissing": "누락된 자료 다시 조회",
+      "autoSell": "자동매도 중 · {group}",
+      "autoBuy": "자동매수 중 · {group}",
+      "pricesLoading": "가격 조회 중…",
+      "asOf": "기준일 {date}",
+      "priceCompare": "종목별 가격 비교",
+      "thStock": "종목 · 수익률",
+      "thBase": "기준 종가",
+      "thCurrent": "현재가",
+      "thPer": "PER 평가액",
+      "reload": "다시 불러오기"
+    }
+  },
+  "errors": {
+    "billingPathMissing": "요청한 결제 경로가 없습니다.",
+    "signInRequired": "로그인이 필요합니다.",
+    "adminRequired": "관리자 권한이 필요합니다.",
+    "testSubscriptionUnavailable": "테스트 구독을 이용할 수 없습니다.",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 결제 Worker 연결 설정이 필요합니다.",
+    "billingWorkerMissing": "결제 Worker 연결 설정이 필요합니다.",
+    "serverConfigPending": "서버 연결 설정을 확인 중입니다.",
+    "badRequest": "잘못된 요청입니다.",
+    "sessionNotAdmin": "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.",
+    "billingWorkerRedirect": "결제 Worker 주소를 확인해 주세요.",
+    "serverUnreachable": "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "sessionExpired": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+    "signingKeyMissing": "Pages 운영 환경의 INTERNAL_JWT_SECRET 설정이 필요합니다.",
+    "subscriptionRequired": "활성 유료 구독이 필요합니다.",
+    "subscriptionUnavailable": "구독 상태를 확인할 수 없습니다.",
+    "checkStock": "종목을 확인해 주세요.",
+    "historyServerPending": "과거 비교 서버 연결을 확인 중입니다.",
+    "historyLoadFailed": "과거 비교 기록을 불러오지 못했습니다.",
+    "historyRetry": "과거 비교를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "scanServerPending": "스캔 서버 연결을 확인 중입니다.",
+    "scanLoadFailed": "최근 스캔을 불러오지 못했습니다.",
+    "checkStockAndDate": "종목과 거래일을 확인해 주세요.",
+    "marketCapNotConfigured": "외부 과거 시총 조회가 설정되지 않았습니다.",
+    "marketCapFailed": "외부 과거 시총 조회에 실패했습니다.",
+    "marketCapMissing": "해당 거래일의 외부 시가총액 자료가 없습니다.",
+    "checkMarketAndTicker": "시장과 종목 코드를 확인해 주세요.",
+    "quoteServerPending": "시세 서버 설정을 확인 중입니다.",
+    "quoteLoadFailed": "현재가를 불러오지 못했습니다.",
+    "homeStocksFailed": "발굴 종목을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "storageUnavailable": "저장소에 연결할 수 없습니다.",
+    "nicknameLength": "닉네임은 2~20자로 입력해 주세요.",
+    "nicknameMonthly": "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
+    "usageLimitExceeded": "사용 횟수를 초과했습니다. 플랜을 업그레이드 하세요!",
+    "earlyAccessRequired": "얼리액세스를 시작해야 이용할 수 있습니다."
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} 로고 등록",
+      "buttonTitle": "홈페이지 주소로 로고 등록",
+      "description": "기업 홈페이지나 로고 이미지 주소를 입력하세요.",
+      "urlLabel": "홈페이지 또는 이미지 주소",
+      "previewAlt": "{name} 등록 예정 로고",
+      "previewHint": "찾은 이미지가 기업 로고인지 확인한 후 등록하세요.",
+      "close": "닫기",
+      "registering": "등록 중…",
+      "finding": "찾는 중…",
+      "register": "로고 등록",
+      "find": "로고 찾기",
+      "registerFailed": "로고를 등록할 수 없습니다.",
+      "imageSize": "이미지 크기를 확인해 주세요.",
+      "imageConvert": "이미지를 변환할 수 없습니다.",
+      "errors": {
+        "checkTicker": "국내 종목코드를 확인해 주세요.",
+        "checkName": "기업명을 확인해 주세요.",
+        "invalidUrl": "올바른 홈페이지 또는 이미지 주소를 입력해 주세요.",
+        "publicOnly": "공개된 기업 홈페이지 주소만 사용할 수 있습니다.",
+        "dnsFailed": "홈페이지 주소를 확인할 수 없습니다.",
+        "emptyResponse": "응답 내용이 없습니다.",
+        "tooLarge": "이미지 또는 홈페이지 용량이 너무 큽니다.",
+        "fetchFailed": "해당 주소에서 이미지를 가져올 수 없습니다.",
+        "tooManyRedirects": "홈페이지 이동이 너무 많습니다.",
+        "unsupportedImage": "지원하는 이미지가 아닙니다.",
+        "notFound": "로고를 찾지 못했습니다. 로고 이미지 주소를 직접 입력해 주세요.",
+        "serverUnreachable": "로고 서버에 연결할 수 없습니다.",
+        "checkImage": "이미지 크기 또는 형식을 확인해 주세요.",
+        "checkFormat": "이미지 형식을 확인해 주세요.",
+        "pngOnly": "PNG 이미지로 다시 시도해 주세요.",
+        "alreadyRegisteredRefresh": "이미 등록된 로고가 있습니다. 화면을 새로고침해 주세요.",
+        "saveFailed": "로고 저장에 실패했습니다. 서버 연결과 등록 설정을 확인해 주세요.",
+        "passwordMissing": "로고 등록용 서버 설정이 필요합니다.",
+        "checkInput": "입력 내용을 확인해 주세요.",
+        "checkWebsite": "홈페이지 주소를 확인해 주세요.",
+        "alreadyRegistered": "이미 등록된 로고가 있습니다.",
+        "adminOnly": "관리자만 로고를 등록할 수 있습니다.",
+        "badRequest": "잘못된 요청입니다.",
+        "unsupportedMethod": "지원하지 않는 요청입니다.",
+        "serverRetry": "로고 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."
+      }
+    },
+    "dashboard": {
+      "loadFailed": "불러오기 실패",
+      "saved": "저장되었습니다",
+      "saveFailed": "저장 실패",
+      "checking": "권한 확인 중…",
+      "noAccess": "접근 권한이 없습니다.",
+      "title": "어드민 대시보드",
+      "meta": "카카오 가입 회원 현황",
+      "tickerMap": "종목명 매핑 관리",
+      "billing": "가입자 목록·구독 관리",
+      "mailing": "회원 메일 관리",
+      "trading": "자동매매 운영 현황",
+      "cooldown": "재가입 쿨다운",
+      "cooldownHint": "탈퇴 후 같은 카카오 계정의 재가입을 막을 기간(일). 0이면 제한 없음.",
+      "days": "일",
+      "saving": "저장 중…",
+      "save": "저장",
+      "totalMembers": "전체 회원",
+      "proPlan": "Pro 플랜",
+      "business": "Business",
+      "admins": "어드민",
+      "countFailed": "회원 수를 불러오지 못했습니다."
+    },
+    "openDart": {
+      "failed": "사용량 조회에 실패했습니다.",
+      "title": "OpenDART API 사용량",
+      "loading": "조회 중…",
+      "refresh": "새로고침",
+      "registered": "등록됨",
+      "unregistered": "미등록",
+      "keyStatus": "API 키 {status} · {time} KST 기준",
+      "today": "오늘 (KST)",
+      "used": "제한 집계 호출",
+      "limit": "서비스 호출 한도",
+      "remaining": "남은 호출",
+      "calls": "{count}회",
+      "note1": "스캔·종목 조회·기업코드 갱신 등 이 서비스의 외부 호출 예약 수입니다. 실패한 요청은 포함하고 캐시 조회는 제외합니다. 같은 키를 쓰는 다른 서비스의 호출은 포함하지 않습니다.",
+      "note2": "한도는 최근 24시간을 모두 포함하도록 현재 시간대와 직전 24개 시간대를 합산합니다. 자정에 초기화되지 않습니다. 집계 시작: {time} KST.",
+      "hourly": "시간별 호출 내역 (KST)",
+      "hourStart": "시간대 시작",
+      "callCount": "호출 수",
+      "none": "집계 기간 내 호출 기록이 없습니다."
+    },
+    "billing": {
+      "management": {
+        "title": "회원·구독 관리",
+        "paddleTest": "Paddle 구독 테스트",
+        "menu": "회원·구독 관리 메뉴",
+        "members": "회원 목록",
+        "requests": "이용권·취소 요청",
+        "payappRefunds": "PayApp 환불 요청",
+        "dashboard": "어드민 대시보드",
+        "backToMembers": "회원 목록으로",
+        "memberRequests": "이 회원의 취소 요청",
+        "history": "결제·발송 이력"
+      },
+      "status": {
+        "none": "미구매",
+        "pending": "결제 대기",
+        "active": "활성",
+        "expired": "만료",
+        "canceled": "취소"
+      },
+      "providers": {
+        "kakao": "카카오",
+        "google": "구글"
+      },
+      "noProvider": "로그인 수단 정보 없음",
+      "members": "회원 목록",
+      "emailOrId": "로그인 이메일 또는 계정 ID",
+      "search": "검색",
+      "provider": "로그인 수단",
+      "all": "전체",
+      "passStatus": "이용권 상태",
+      "loadingMembers": "회원과 이용권을 조회하는 중입니다.",
+      "loadMembersFailed": "회원 또는 이용권을 조회하지 못했습니다.",
+      "reload": "다시 불러오기",
+      "colMember": "회원",
+      "colEmail": "로그인 이메일 · 수단",
+      "colPass": "이용권",
+      "colFirst": "첫 구독",
+      "colJoined": "가입 / 최근 로그인",
+      "history": "이력",
+      "admin": "관리자",
+      "viewHistoryFor": "{name} 결제·발송 이력 보기",
+      "viewHistory": "이력 보기",
+      "noneInRange": "이 구간에 조건과 일치하는 회원이 없습니다.",
+      "none": "조건과 일치하는 회원이 없습니다.",
+      "lookupOrphan": "이 ID의 이전 결제·발송 이력 조회",
+      "prev": "이전 회원",
+      "next": "다음 회원",
+      "historyView": {
+        "loading": "이력을 조회하는 중입니다.",
+        "reload": "다시 불러오기",
+        "notFound": "일치하는 계정이나 이력이 없습니다.",
+        "byAccount": "계정별 이력",
+        "passStatus": "이용권 {status}",
+        "accountId": "계정 ID {id}",
+        "loginEmail": "로그인 이메일",
+        "none": "없음",
+        "passExpiry": "이용권 만료 (KST)",
+        "alertRecipient": "관심종목 알림 수신",
+        "alertRecipientValue": "{recipient} · 예약 발송 {target}",
+        "unregistered": "미등록",
+        "target": "대상",
+        "notTarget": "대상 아님",
+        "freeMail": "무료 종목 메일",
+        "noSubscription": "수신 신청 없음",
+        "paymentsTitle": "결제·이용권 이력",
+        "paymentsNote": "KST · 환불 상태는 각 결제 서비스에서 확인할 수 있습니다.",
+        "colPayStatus": "결제 상태",
+        "colAmount": "금액",
+        "colPaidAt": "결제 시각",
+        "colPassStatus": "이용권 상태",
+        "colExpiry": "만료 시각",
+        "colService": "결제 서비스",
+        "done": "완료",
+        "unconfirmed": "미확인",
+        "created": "생성",
+        "notGranted": "미부여",
+        "paymentDetail": "결제 상세",
+        "toss": "토스페이먼츠",
+        "noPayments": "이 페이지에 결제 이력이 없습니다.",
+        "deliveriesTitle": "관심종목 메일 발송 이력",
+        "colDay": "기준일",
+        "colState": "상태",
+        "colClaimed": "처리 시작",
+        "colAccepted": "발송 수락",
+        "accepted": "발송 수락",
+        "resultUnknown": "발송 결과 미확인",
+        "noDeliveries": "이 페이지에 메일 발송 이력이 없습니다.",
+        "prev": "이전 이력",
+        "next": "다음 이력"
+      },
+      "payapp": {
+        "completeFailed": "완료로 표시하지 못했습니다.",
+        "title": "PayApp 환불 요청",
+        "refresh": "새로고침",
+        "loading": "환불 요청을 불러오는 중입니다.",
+        "colTransaction": "PayApp 결제 번호 · 계정",
+        "colRefund": "취소 금액",
+        "colDates": "결제 / 요청",
+        "action": "처리",
+        "account": "계정 {id}",
+        "partial": "결제 {amount} 중 부분 취소",
+        "requested": "요청 {date}",
+        "confirm": "PayApp에서 취소를 마쳤나요? 고객의 이용권이 바로 끝납니다.",
+        "back": "돌아가기",
+        "markDone": "완료로 표시",
+        "done": "처리 완료",
+        "none": "처리 중인 PayApp 환불 요청이 없습니다.",
+        "prev": "이전",
+        "next": "다음",
+        "howTo": "처리 방법 보기",
+        "howToBody": "PayApp 판매자 화면에서 결제 번호로 취소 금액만큼 취소해 주세요. 정산된 결제는 PayApp의 반환 절차를 따릅니다. 전액 취소는 PayApp 통지로 완료되고, 부분 취소는 취소를 마친 뒤 완료로 표시해 주세요."
+      },
+      "subscriptions": {
+        "cancelPending": "처리 대기",
+        "cancelApproved": "승인",
+        "cancelRejected": "반려",
+        "approvedNotice": "취소 요청을 승인했습니다.",
+        "rejectedNotice": "취소 요청을 반려했습니다.",
+        "title": "이용권과 취소 요청",
+        "accountId": "계정 ID {id}",
+        "view": "목록 보기",
+        "allPasses": "전체 이용권",
+        "pendingRequests": "대기 중인 취소 요청",
+        "allRequests": "모든 취소 요청",
+        "approvedRequests": "승인된 취소 요청",
+        "rejectedRequests": "반려된 취소 요청",
+        "loading": "목록을 불러오는 중입니다.",
+        "reload": "다시 불러오기",
+        "colMember": "회원",
+        "colRecipient": "알림 수신 이메일",
+        "colPass": "이용권",
+        "colRequest": "취소 요청",
+        "action": "처리",
+        "noEmail": "로그인 이메일 없음",
+        "noAddress": "등록 주소 없음",
+        "paid": "결제",
+        "prevExpiry": "기존 만료",
+        "expiry": "만료",
+        "received": "접수",
+        "processed": "처리",
+        "adminId": "관리자 ID {id}",
+        "approveWarning": "승인하면 이용권과 알림 발송이 종료됩니다. 환불은 해당 결제 서비스에서 별도로 처리합니다.",
+        "rejectWarning": "이 취소 요청을 반려합니다.",
+        "back": "돌아가기",
+        "processing": "처리 중",
+        "confirmDecision": "{decision} 확정",
+        "approve": "승인",
+        "reject": "반려",
+        "noPasses": "결제가 확인된 이용권이 없습니다.",
+        "noRequests": "선택한 상태의 취소 요청이 없습니다.",
+        "prevPage": "이전 페이지",
+        "nextPage": "다음 페이지",
+        "flow": "서비스 흐름 보기",
+        "flow1": "사용자가 수신 이메일을 등록하고 Paddle에서 월 구독을 결제합니다.",
+        "flow2": "결제가 확인되면 이용권이 활성화됩니다. 지정된 테스트 계정은 매일 오전 9시(KST) 발송 작업에서 새 목표가 현황을 받습니다.",
+        "flow3": "Paddle 구독은 매월 갱신되며 사용자가 Paddle에서 해지합니다. 이전 30일 이용권의 취소 요청은 관리자가 처리합니다."
+      }
+    },
+    "meta": {
+      "billing": "회원·구독 관리 | Admin",
+      "mailing": "회원 메일 관리 | Admin",
+      "paddle": "Paddle 구독 테스트 | Admin"
+    },
+    "mailing": {
+      "market": {
+        "KR": "국내주식",
+        "US": "미국주식"
+      },
+      "unknownCondition": "알 수 없는 조건 {preference}",
+      "byMemberCondition": "회원 조건({condition})으로",
+      "noSubscriptionInfo": "구독 정보가 없어 조건 없이",
+      "confirmSubscribers": "현재 입력 내용으로 활성 구독자 전체에게 [테스트] 메일을 보내시겠어요?",
+      "testRequested": "{recipient}에 {filter} 테스트 메일 발송을 요청했습니다.",
+      "subscribersResult": "구독자 테스트 메일 발송 성공 {sent}건 · 실패 {failed}건",
+      "nothingSent": "이번 요청에서 새로 발송된 메일이 없습니다.",
+      "formatSaved": "메일 포맷을 저장했습니다.",
+      "title": "회원 메일 관리",
+      "dashboard": "어드민 대시보드",
+      "destinations": "Cloudflare 수신 주소",
+      "registered": "계정 전체 등록",
+      "registeredCount": "{registered} / {limit}개",
+      "count": "{count}개",
+      "verified": "인증 완료",
+      "unverified": "인증 대기",
+      "addressList": "등록 이메일 목록",
+      "sendTestTo": "{email}에 테스트 메일 보내기",
+      "processing": "처리 중…",
+      "sendTest": "테스트 메일 보내기",
+      "noAddresses": "등록된 이메일이 없습니다.",
+      "loadingAddresses": "등록 주소를 불러오는 중입니다.",
+      "subscribers": "구독 회원",
+      "subscribersSummary": "구독 {count}명 · 종목 수는 각 회원의 시장·투자 조건으로 최신 스캔에서 고른 종목입니다(시장별 최대 5개).",
+      "excluded": "Cloudflare 미인증으로 발송 제외",
+      "stocksCount": "{count}종목",
+      "noSubscribers": "구독 중인 회원이 없습니다.",
+      "loadingSubscribers": "구독 회원을 불러오는 중입니다.",
+      "formatTitle": "메일 포맷",
+      "formatNote": "제목과 안내 문구는 저장 후 다음 발송부터 적용됩니다. 미리보기와 아래 테스트 메일은 조건 없이 고른 종목을 사용합니다.",
+      "subject": "제목",
+      "note": "안내 문구",
+      "save": "저장",
+      "preview": "메일 미리보기",
+      "testEmail": "테스트 수신 이메일",
+      "testNote": "현재 입력 내용으로 테스트 메일 한 통을 보냅니다. 저장하지 않은 문구도 적용됩니다.",
+      "subscribersNote": "현재 입력 내용으로 수신 중인 구독자에게 각자의 조건대로 [테스트] 제목을 붙여 보냅니다.",
+      "sendTestAll": "구독자 전체에 테스트 메일 보내기",
+      "loadingFormat": "메일 포맷을 불러오는 중입니다.",
+      "previewTitle": "메일 미리보기",
+      "subjectLabel": "제목:",
+      "previewNote": "최근 완료 분기까지의 주가와 적정가입니다. 발송 시 다시 조회합니다.",
+      "previewFrame": "실제 메일 본문 미리보기"
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "데이터 출처",
+      "intro": "분석 화면의 ‘데이터 출처·원본 값’에서 제공처와 재무 항목을 대조할 수 있습니다. 표의 값은 서비스가 수신한 재무 데이터입니다. 국내 재무는 백엔드에서 OpenDART 주요계정을 매핑하고 억 원으로 환산한 값으로, 공시 원문 파일·원문 금액과는 구분됩니다.",
+      "derivedTitle": "가공 지표와 원본 값",
+      "derivedBody": "NCAV·적정가치·등급은 제공된 재무 및 시세를 이용해 서비스가 계산한 값입니다. 재무 표의 단위 환산, 기간 정렬, 분기·연간 선택에 따라 원본 값과 표시 형태가 다를 수 있습니다. 데이터 기준일은 각 표의 결산월 또는 공시 기간을 확인해 주세요.",
+      "derivedNote": "한국투자증권의 일별 주가는 원본 표에서 제외합니다. 과거 시가총액 보완값은 비교 화면에 표시하며, 보관하지 않은 외부 API 원본을 원본 데이터로 제공하지 않습니다.",
+      "checkedOn": "이용 조건 확인일: 2026-11-16. 출처 표시는 상업적 이용·재배포 허가를 대신하지 않습니다.",
+      "sources": {
+        "kis": {
+          "name": "한국투자증권 KIS Developers",
+          "usage": "국내·미국 시세 및 종목 정보",
+          "terms": "이용 계약과 시세 정보 제공 조건에 따릅니다. 출처 표시만으로 재배포 권한이 부여되지는 않습니다."
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "미국 공시 재무제표 (Financials As Reported)",
+          "terms": "데이터 및 파생 결과의 제3자 제공에는 서면 승인이 필요합니다. 개인용 요금제는 별도 승인 없이 사업 용도로 사용할 수 없습니다."
+        },
+        "dataGoKr": {
+          "name": "금융위원회 · 공공데이터포털",
+          "usage": "종목 비교의 과거 시가총액 보완 · 금융위원회_주식시세정보",
+          "terms": "공공누리 제4유형(출처표시·상업적 이용금지·변경금지). 제3자 무단 제공·재배포가 금지되며, 상업적 이용은 원천 소유자인 한국거래소에 별도 문의해야 합니다."
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "미국 공시 재무제표 · Company Facts (Finnhub 자료가 없거나 오래됐을 때)",
+          "terms": "미국 증권거래위원회의 공개 공시 자료입니다. 접속 빈도 제한(fair access)을 지켜 조회합니다."
+        },
+        "dart": {
+          "name": "금융감독원 OpenDART",
+          "usage": "국내 재무상태표·손익계산서 · 단일회사 주요계정(fnlttSinglAcnt.json)",
+          "terms": "OpenDART 이용약관과 개별 자료의 권리 조건을 따릅니다. 백엔드에서 계정을 매핑하고 금액을 억 원으로 환산하여 제공합니다."
+        }
+      }
+    },
+    "nav": {
+      "dataSources": "데이터 출처",
+      "terms": "이용약관",
+      "privacy": "개인정보 처리방침",
+      "refund": "환불정책",
+      "login": "로그인으로"
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "제공처:",
+      "krSource": "국내 재무는 OpenDART의 단일회사 주요계정에서 가져옵니다. 서버가 서비스의 항목명에 맞춰 변환하고 금액을 억 원으로 표시합니다. NCAV는 유동자산(cras)에서 부채총계(total_lblt)를 뺀 값입니다.",
+      "usSourceSec": "미국 재무는 SEC EDGAR의 Company Facts에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "usSourceFinnhub": "미국 재무는 Finnhub의 Financials As Reported에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "krFields": "fs_div는 연결(CFS)과 별도(OFS)를 구분합니다. rcept_no는 공시 접수번호입니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "usFields": "표에는 단위 변환과 반올림 전의 금액을 표시합니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "tableLabel": "재무 원본 값 표",
+      "caption": "{source} 재무 원본 값과 데이터 경로",
+      "colPeriod": "기준 기간·공시",
+      "colItem": "항목",
+      "colField": "원본 필드",
+      "colValue": "수신 값",
+      "colUnit": "단위",
+      "filing": "공시 원문",
+      "prev": "이전",
+      "next": "다음",
+      "pageStatus": "{page} / {pages} · 총 {count}개 항목",
+      "empty": "현재 조회에서 받은 재무 원본 값이 없습니다.",
+      "financialData": "재무 데이터:",
+      "termsLink": "출처 및 이용 조건",
+      "summary": "데이터 출처·원본 값",
+      "unitEok": "억 원",
+      "fields": {
+        "endDate": "기준일",
+        "startDate": "기간 시작일",
+        "filedDate": "공시일",
+        "fs_div": "연결·별도 구분",
+        "rcept_no": "공시 접수번호",
+        "reprt_code": "보고서 코드",
+        "source": "데이터 제공처",
+        "periodType": "기간 구분",
+        "stac_yymm": "결산월",
+        "cras": "유동자산",
+        "fxas": "고정자산",
+        "total_aset": "자산총계",
+        "flow_lblt": "유동부채",
+        "fix_lblt": "고정부채",
+        "total_lblt": "부채총계",
+        "cpfn": "자본금",
+        "cfp_surp": "자본잉여금",
+        "prfi_surp": "이익잉여금",
+        "total_cptl": "자본총계",
+        "sale_account": "매출액",
+        "sale_cost": "매출원가",
+        "sale_totl_prfi": "매출총이익",
+        "depr_cost": "감가상각비",
+        "sell_mang": "판매 및 관리비",
+        "bsop_prti": "영업이익",
+        "bsop_non_ernn": "영업외수익",
+        "bsop_non_expn": "영업외비용",
+        "op_prfi": "경상이익",
+        "spec_prfi": "특별이익",
+        "spec_loss": "특별손실",
+        "thtr_ntin": "당기순이익"
+      }
+    },
+    "assetGoal": {
+      "title": "목표 자산",
+      "inputLabel": "목표 자산 ({unit})",
+      "clear": "목표 해제",
+      "unsetHint": "0은 목표 미설정",
+      "reached": "목표 달성",
+      "rate": "목표 달성률",
+      "rateLabel": "목표 자산 달성률",
+      "reachedMessage": "목표 금액에 도달했습니다.",
+      "remaining": "목표까지 {amount} 남았습니다.",
+      "saveHint": "이 달의 자산·부채를 저장하면 달성 현황을 볼 수 있습니다."
+    },
+    "scanRefresh": {
+      "refreshing": "기존 결과를 표시하며 최신 목록을 확인하고 있습니다.",
+      "failed": "최신 목록을 확인하지 못해 이전 결과를 표시합니다.",
+      "retry": "다시 시도"
+    },
+    "auth": {
+      "kakaoSignIn": "카카오로 로그인하기",
+      "signOut": "로그아웃",
+      "welcome": "{name}님 환영합니다!"
+    },
+    "comparison": {
+      "selectForEtf": "ETF에 담을 종목으로 선택",
+      "select": "비교 선택"
+    },
+    "valueMedal": {
+      "title": "저평가 점수 {score}/100 · {label}등급 (NCAV·PBR·PER·ROE 종합)"
+    },
+    "searchPreparing": "종목 검색 준비",
+    "closeNotice": "알림 닫기",
+    "passBadge": {
+      "active": "이용 중",
+      "until": "{date}까지",
+      "locked": "이용권 필요",
+      "lockedSubject": "잠김"
+    },
+    "freshness": {
+      "source": "재무 출처: {source}",
+      "sourceLabel": "재무정보 출처",
+      "basis": "{periods} 기준 재무자료입니다.",
+      "basisAnnual": "{periods} 기준 연간 재무자료입니다."
+    },
+    "analysisPreview": {
+      "price": "{value}원",
+      "eok": "{value}억 원",
+      "manShares": "{value}만 주",
+      "title": "종목 분석 미리보기",
+      "intro": "현재가와 적정가 추정치를 비교하고 재무 근거를 확인해 보세요.",
+      "company": "가온정밀",
+      "fictional": "가상 종목",
+      "sampleDate": "예시 기준일",
+      "priceAndFair": "현재가와 적정가",
+      "sharePrice": "현재가",
+      "fairEstimate": "NCAV 기준 적정가 추정치",
+      "howCalculated": "적정가 계산 근거",
+      "explanation": "유동자산 {assets}에서 부채총계 {liabilities}을 빼고, 상장주식 {shares}로 나눴습니다.",
+      "keyMetrics": "주요 지표",
+      "fiscalYear": "2025년 연간 재무 기준",
+      "times": "{value}배",
+      "operatingProfit": "영업이익 추이",
+      "annualUnit": "연간 · 억 원",
+      "year": "{year}년",
+      "riskChecks": "위험 점검",
+      "capitalImpairment": "자본잠식 여부",
+      "none": "해당 없음"
+    },
+    "paywall": {
+      "stockAnalysis": "종목 분석",
+      "tryAgain": "다시 확인",
+      "signIn": "로그인",
+      "viewSubscription": "구독 안내 보기",
+      "checkoutUnavailable": "현재 신규 구독을 신청할 수 없습니다.",
+      "signInNote": "종목 분석을 이용하려면 로그인해 주세요.",
+      "subscriptionNote": "실제 종목을 분석하려면 유료 구독이 필요합니다.",
+      "verifyFailed": "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.",
+      "requiresPaid": "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.",
+      "features": {
+        "search": {
+          "title": "종목 검색",
+          "description": "국내외 종목을 종목명이나 티커로 찾을 수 있습니다."
+        },
+        "screener": {
+          "title": "종목 발굴",
+          "description": "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다."
+        },
+        "analyze": {
+          "title": "종목 분석",
+          "description": "국내외 종목을 종목명이나 티커로 찾아 재무제표, 적정가치, 위험 지표를 확인할 수 있습니다."
+        },
+        "compare": {
+          "title": "종목 비교",
+          "description": "여러 종목의 재무지표와 날짜별 주가 변화를 함께 볼 수 있습니다."
+        },
+        "backtest": {
+          "title": "백테스트",
+          "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "전체",
+      "m500": "500억+",
+      "m1000": "1000억+",
+      "m5000": "5000억+"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "탄탄",
+        "trap": "함정",
+        "plain": "무난",
+        "weak": "취약"
+      },
+      "quadrantDesc": {
+        "solid": "싸고, 지금 팔 수 있습니다",
+        "trap": "싼 이유가 위험일 수 있습니다",
+        "plain": "안전하지만 특별히 싸지는 않습니다",
+        "weak": "싸지도 안전하지도 않습니다"
+      },
+      "chartLabel": "관심 종목 {count}개의 저평가·회수 가능성 분포. 함정 구역 {trap}종목.",
+      "yAxis": "회수 가능성 →",
+      "scores": "저평가 {value} · 회수 {safety}",
+      "xAxisLow": "← 비쌈",
+      "xAxisHigh": "저평가 →",
+      "sampleAxes": "가로는 <b>얼마나 싼가</b>, 세로는 <b>지금 팔 수 있는가</b>입니다.",
+      "sampleTrap": "오른쪽 아래 <b>함정</b>은 싼 이유가 상장폐지인 종목입니다. 관심 종목을 담으면 여기 들어온 것을 알려드립니다.",
+      "trapZone": "함정 구역 {count}종목",
+      "trapExplain": "싼데 지금 팔기 어려운 종목입니다. 폐지가 확정되면 주가가 먼저 무너져 <b>더 싸 보이게</b> 됩니다.",
+      "tapHint": "점을 눌러 종목을 확인하세요.",
+      "noTrap": "함정 구역 없음",
+      "noTrapExplain": "오른쪽 위로 갈수록 싸면서 팔 수 있는 종목입니다. 십자는 관심 목록 전체의 평균입니다."
+    },
+    "usage": {
+      "requestFailed": "요청이 실패했습니다.",
+      "title": "오늘 사용량",
+      "reset": "한국시간 오전 9시 리셋",
+      "readFailed": "사용량을 읽지 못했습니다.",
+      "noReason": "서버가 이유를 주지 않았습니다.",
+      "d1RowsRead": "D1 읽기",
+      "d1RowsWritten": "D1 쓰기",
+      "kvReads": "KV 읽기",
+      "kvWrites": "KV 쓰기",
+      "rows": "행",
+      "times": "회"
+    }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "무엇을 하는 서비스인가요?",
+          "a": "IdiotQuant는 NCAV·PBR·PER 등 재무 기준으로 코스피·코스닥 종목을 찾고, 국내·미국 주식의 재무지표와 가치 평가를 살펴보는 서비스입니다. 종목별 날짜 비교와 복리 계산기도 제공합니다."
+        },
+        "i1": {
+          "q": "발굴 결과는 매수 추천인가요?",
+          "a": "아닙니다. 발굴 결과는 재무 기준을 충족한 종목 목록입니다. 기업을 조사하기 위한 참고 정보이며 수익을 보장하지 않습니다."
+        },
+        "i2": {
+          "q": "로그인 없이 어떤 기능을 사용할 수 있나요?",
+          "a": "홈에서 예시 종목과 시세를 확인할 수 있습니다. 종목 발굴·분석·비교는 로그인 후 유료 구독으로 이용할 수 있습니다."
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "종목 비교는 어떻게 사용하나요?",
+          "a": "종목을 추가하면 최근 거래일 가격으로 비교를 시작합니다. 비교 날짜를 추가하면 날짜별 가격과 주가 변화율을 나란히 볼 수 있습니다. PER·PBR·EPS·BPS·ROE는 과거 날짜의 값이 아니라 현재 기준 지표입니다."
+        },
+        "i1": {
+          "q": "휴장일을 선택하면 어떤 가격을 사용하나요?",
+          "a": "선택한 날짜가 휴장일이면 그 날짜 이전의 최근 거래일 종가를 사용하고 실제 거래일을 표시합니다. 해당 시세가 없으면 가격을 표시하지 않습니다."
+        },
+        "i2": {
+          "q": "비교 화면의 변화율은 어떻게 계산하나요?",
+          "a": "종목마다 가장 이른 거래일의 가격을 기준으로 변화율을 계산합니다. 시총 환산가를 우선 사용하고, 환산가가 빠진 날짜가 하나라도 있으면 모든 날짜에 종가를 씁니다. 시총 환산가는 각 날짜 시가총액을 가장 최근 비교 거래일의 상장주식 수로 나눈 값이며, 미국 종목의 시총은 당시 종가와 SEC 공시 주식 수로 구합니다. 배당금·수수료·세금은 반영하지 않습니다."
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "복리 계산기에는 무엇을 입력하나요?",
+          "a": "초기 투자금, 매월 적립금, 연 수익률과 투자 기간을 입력합니다. 단리·복리와 복리 주기를 선택해 만기 평가금액과 연도별 명세를 비교할 수 있습니다."
+        },
+        "i1": {
+          "q": "세후 금액과 실질 금액은 무엇인가요?",
+          "a": "세후 금액은 계산기에 설정된 세금 가정을 반영한 금액이고, 실질 금액은 입력한 물가상승률로 구매력 변화를 반영한 금액입니다. 실제 상품의 과세 방식이나 개인별 세금 계산과는 다를 수 있습니다."
+        },
+        "i2": {
+          "q": "복리 계산 결과가 실제 수익을 보장하나요?",
+          "a": "계산기는 입력한 수익률과 적립 조건으로 만기 금액을 추정합니다. 수익률 범위를 입력하면 그 범위에서 만기 금액이 어떻게 달라지는지 보여줍니다."
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "퀀트 투자란 무엇인가요?",
+          "a": "퀀트 투자는 재무지표나 주가에 숫자 기준을 정해 종목을 고르는 방법입니다. 예를 들어 PBR이 0.5배 미만인 종목을 찾을 수 있습니다."
+        },
+        "i1": {
+          "q": "퀀트 투자는 프로그래밍을 할 줄 알아야 하나요?",
+          "a": "종목 발굴에서 NCAV·저PBR·저PER·S-RIM 같은 기준을 선택하면 코드 없이 조건에 맞는 종목을 볼 수 있습니다."
+        },
+        "i2": {
+          "q": "IdiotQuant에서는 어떤 퀀트 전략을 고를 수 있나요?",
+          "a": "자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다."
+        },
+        "i3": {
+          "q": "퀀트 투자는 무조건 수익이 나나요?",
+          "a": "과거에 수익을 낸 전략도 이후에 손실을 낼 수 있습니다. 재무 조건을 통과한 종목 중에도 연속 적자나 거래량 부족을 겪는 기업이 있으므로, 투자 전에 해당 기업을 따로 살펴보세요."
+        },
+        "i4": {
+          "q": "퀀트 주식 스크리너를 어떻게 이용하나요?",
+          "a": "유료 구독을 활성화하면 전체 발굴 목록과 필터, 종목 분석, 최대 20종목·10개 날짜 비교를 이용할 수 있습니다. 홈의 예시 종목은 로그인 없이 확인할 수 있습니다."
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV·저PBR·저PER 주식 스크리너",
+      "description": "NCAV·PBR·PER 등 재무 기준으로 종목을 발굴하고 국내·미국 주식의 재무지표와 가치 평가를 확인하세요. 종목 비교와 복리 계산기를 제공합니다.",
+      "keywords": "퀀트 투자|NCAV 주식|저평가 주식|주식 스크리너|저PBR 주식|저PER 주식|S-RIM|주식 재무분석|목표주가|종목 비교|코스피 저평가|코스닥 저평가|퀀트 전략|주식 발굴|가치투자",
+      "ogTitle": "IdiotQuant - NCAV·저PBR 주식 스크리너",
+      "ogDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다. NCAV, 저PBR, 저PER, S-RIM 전략 제공.",
+      "twitterDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다.",
+      "siteDescription": "퀀트 전략 기반 주식 스크리너 및 재무분석 서비스",
+      "orgDescription": "퀀트 알고리즘 기반 주식 스크리너 및 재무분석 서비스",
+      "appDescription": "퀀트 전략(NCAV, 저PBR, 저PER, S-RIM)으로 코스피·코스닥 저평가 주식을 매일 자동 발굴하는 주식 스크리너.",
+      "featureList": "NCAV 스크리너, 저PBR 스크리너, 주식 재무분석, 주식 가치 평가, 종목 비교, 복리 계산기"
+    }
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "description": "요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다.",
+    "checkAddress": "입력하신 주소가 정확한지 다시 한번 확인해 주세요.",
+    "backHome": "메인 페이지로 돌아가기",
+    "metaTitle": "페이지를 찾을 수 없습니다 | IdiotQuant",
+    "goHome": "홈으로 돌아가기"
+  },
+  "x": {},
+  "backtest": {
+    "help": {
+      "history": {
+        "title": "히스토리 — 일별 후보 수 추이",
+        "desc": "날짜별로 위 필터 바 조건을 통과한 종목 수를 막대로 보여줍니다. 막대를 클릭하면 그 날을 기준일로 잡고, 아래 요약 카드(후보 수·평균 NCAV·평균 PBR·평균 수익률)가 함께 갱신됩니다. 각 날짜 데이터는 탭 진입 시 분리 로드되며, 로딩 중인 날짜는 잠정 집계로 표시됩니다."
+      },
+      "portfolio": {
+        "title": "포트폴리오 — 균등 매수 시뮬레이션 + 종목별 스냅샷",
+        "desc": "선택한 기준일에 후보 종목을 동일 금액으로 매수했다고 가정한 누적 수익률 추이입니다. 이후 스캔 데이터가 쌓이면 시계열 차트로, 데이터가 부족하면 현재가 기준 스냅샷으로 자동 대체됩니다. 차트 아래에 진입가 대비 종목별 수익률 스냅샷도 함께 표시됩니다."
+      },
+      "stocks": {
+        "title": "종목 목록 — 후보 상세 테이블",
+        "desc": "기준일 후보 종목을 표로 보여줍니다. 헤더를 클릭해 정렬하고, 행을 클릭하면 30일 주가·수익률 차트가 펼쳐집니다. 필터 바 조건이 테이블에 즉시 반영됩니다."
+      }
+    },
+    "all": "전체",
+    "detail": "상세 분석",
+    "noHistory": "이력 데이터가 없습니다.",
+    "price30d": "주가 추이 (30일)",
+    "price": "주가",
+    "returnTrend": "수익률 추이",
+    "vsBaseDate": "(기준일 {date} 대비)",
+    "noDataAfterBase": "기준일 이후 데이터가 없습니다.",
+    "return": "수익률",
+    "periodReturns": "구간별 수익률",
+    "periodReturnsHint": "선택 기준일 → 해당 시점 누적 수익률",
+    "estimated": " (추정)",
+    "portfolioCumulative": "포트폴리오 누적 수익률",
+    "coveredWinRate": "({covered}종목, 승률 {winRate}%)",
+    "noPortfolio": "포트폴리오 시뮬레이션 데이터가 없습니다.",
+    "syntheticNote": "현재가 기준 보간 데이터 포함",
+    "portfolioTrend": "포트폴리오 수익률 추이",
+    "perStock": "종목별",
+    "currentReturn": "현재 수익률",
+    "stockCount": "종목 수",
+    "portfolio": "포트폴리오",
+    "period": "기간",
+    "days": "{count}일",
+    "winRate": "승률",
+    "best": "최고 수익",
+    "worst": "최저 수익",
+    "noCandidates": "표시할 후보 종목이 없습니다",
+    "noCandidatesHint": "선택한 기준일에 조건을 충족한 종목이 없거나, 필터가 모든 종목을 제외했습니다. 필터를 완화하거나 다른 기준일을 선택해 보세요.",
+    "loadingPrices": "{count}개 후보 — 최근 스캔 가격 로딩 중",
+    "returnsLater": "이후 스캔 사이클 완료 시 수익률이 표시됩니다",
+    "snapshot": "종목별 수익률 스냅샷",
+    "portfolioAvg": "포트폴리오 평균",
+    "coverage": "커버",
+    "snapshotBasis": "기준일 {date} 진입가 대비 최근 스캔가 기준 · {wins}/{total} 수익",
+    "candidateCount": "후보 수",
+    "countUnit": "{count}개",
+    "coverageValue": "{count}개 ({percent}%)",
+    "scanListFailed": "스캔 목록을 불러오지 못했습니다.",
+    "title": "전략 히스토리",
+    "meta": "기준일 후보 수 추이 · 기준일 대비 현재 주가 수익률 · 개별 종목 30일 차트",
+    "latestDate": "최신 {date}",
+    "loadFailed": "데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
+    "noScanHistory": "스캔 이력 데이터가 없습니다.",
+    "strategy": "전략",
+    "reset": "초기화",
+    "searchPlaceholder": "종목명·티커",
+    "returnAll": "수익률",
+    "returnWin": "수익",
+    "returnLoss": "손실",
+    "advanced": "고급",
+    "resetAll": "전체 초기화",
+    "countSuffix": "개",
+    "searchChip": "검색 \"{query}\"",
+    "capChip": "시총 {amount}",
+    "excludeHoldings": "홀딩스 제외",
+    "excludeDeficit": "적자 제외",
+    "applied": "적용:",
+    "remove": "제거",
+    "marketCap": "시가총액",
+    "exclude": "제외",
+    "holdings": "홀딩스",
+    "deficitCompanies": "적자 기업",
+    "tab": {
+      "history": "히스토리",
+      "portfolio": "포트폴리오",
+      "stocks": "종목 목록"
+    },
+    "splitAdjusted": "병합조정 {state}",
+    "dailyCandidates": "일별 후보 수 추이 (필터 반영)",
+    "aggregated": "필터 반영 집계 {loaded}/{total}",
+    "aggregating": "필터 반영 집계 중 {loaded}/{total}",
+    "selectedBaseDate": "선택한 기준일:",
+    "latest": "최신",
+    "avgNcav": "평균 NCAV",
+    "avgPbr": "평균 PBR",
+    "avgReturnAdjusted": "평균수익률(조정)",
+    "avgReturn": "평균 수익률",
+    "avgPer": "평균 PER",
+    "interpolationNote": "후속 스캔 데이터가 부족해<b> 현재가 기준 보간</b> 시뮬레이션을 표시합니다. 기준일({date}) 진입가(0%) → 최근 스캔가를 선형 보간한 추정치이며, 실제 스캔 데이터가 쌓이면 자동으로 실측 시계열로 전환됩니다.",
+    "noData": "표시할 데이터가 없습니다",
+    "noDataHint": "선택한 날짜의 후보 종목이 없거나 가격 데이터를 로드하지 못했습니다. 다른 날짜를 선택하거나 필터를 초기화해 보세요.",
+    "candidatesOn": "{date} 후보 종목",
+    "candidates": "후보 종목",
+    "returnVsCurrent": "현재가 기준 수익률",
+    "noCandidateData": "해당 날짜의 후보 데이터가 없습니다.",
+    "noFilterMatch": "필터 조건에 맞는 종목이 없습니다.",
+    "colName": "종목명",
+    "colNcav": "NCAV 비율",
+    "colBasePrice": "기준일 주가",
+    "basePrice": "기준가",
+    "comingSoon": "준비 중인 기능입니다.",
+    "eokPlus": "{value}억+"
+  },
+  "gameSituations": {
+    "report": {
+      "name": "보고서를 읽은 밤",
+      "scene": "야근을 하며 리포트를 끝까지 읽던 날들이 있었다.",
+      "short": "국면 + 남은 턴",
+      "effect": "지금 국면과 턴당 평균 등락, 그리고 이 국면이 몇 턴 더 가는지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "무엇을 권할지 정하기 전에.",
+      "how": "처음부터 갖고 있다"
+    },
+    "split": {
+      "name": "나눠 담던 습관",
+      "scene": "한 번에 다 넣지 않는 것만은 몸에 배어 있었다.",
+      "short": "수수료 절반",
+      "effect": "이번 턴 수수료와 거래세를 절반만 냅니다.",
+      "when": "여러 번에 걸쳐 담을 때.",
+      "how": "처음부터 갖고 있다"
+    },
+    "burned": {
+      "name": "한 번 데어 본 적 있다",
+      "scene": "그 전에도 한 번, 크게 맞아 본 적이 있었다.",
+      "short": "하락폭 40% 차단",
+      "effect": "이번 턴 내리는 폭만 40% 줄입니다. 오르는 쪽은 안 건드립니다.",
+      "when": "국면이 아래를 볼 때.",
+      "how": "처음부터 갖고 있다"
+    },
+    "phone": {
+      "name": "전화가 먼저 오던 시절",
+      "scene": "묻지 않아도 먼저 알려 주는 사람이 있던 때가 있었다.",
+      "short": "다음 1턴 미리보기",
+      "effect": "다음 1턴의 등락을 차트에 유령 봉으로 미리 그려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "이번 턴이 위험해 보일 때.",
+      "how": "한 챕터를 에너지 60 이상으로 끝낸다"
+    },
+    "stoploss": {
+      "name": "손절을 배운 날",
+      "scene": "더 내려갈 수 있다는 것을, 그날 처음으로 인정했다.",
+      "short": "−8% 자동 매도",
+      "effect": "앞으로 3턴 동안, 하루에 −8% 아래로 빠지면 그 자리에서 전량 매도합니다.",
+      "when": "들고는 있어야 하는데 무서울 때.",
+      "how": "손절을 세 번 맞는다"
+    },
+    "explained": {
+      "name": "설명할 수 있는 손실",
+      "scene": "잃었지만, 왜 그랬는지는 말할 수 있었다. 그 차이가 컸다.",
+      "short": "근거 손실 절반",
+      "effect": "근거를 대고 권했다가 잃어도, 에너지가 깎이는 폭이 절반이 됩니다.",
+      "when": "근거는 있는데 결과가 불안할 때.",
+      "how": "근거를 대고 세 번 잃는다"
+    },
+    "kimsmile": {
+      "name": "김 부장이 웃은 날",
+      "scene": "그가 웃었다. 1997년 이후로 처음이었다.",
+      "short": "이 턴 에너지 유지",
+      "effect": "이번 턴에는 에너지가 저절로 줄지 않습니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "에너지가 한 칸 남았을 때.",
+      "how": "김 부장에게 근거를 대고 세 번 연속 벌어 준다"
+    },
+    "patience": {
+      "name": "기다릴 줄 알게 됐다",
+      "scene": "아무것도 안 하는 것이 제일 어려운 일이라는 걸 알게 됐다.",
+      "short": "에너지 유지 + 방어",
+      "effect": "이번 턴 에너지가 저절로 줄지 않고, 내리는 폭도 20% 줄입니다.",
+      "when": "국면이 바뀌기를 기다릴 때.",
+      "how": "한 챕터에서 다섯 번 기다린다"
+    },
+    "margin": {
+      "name": "빚으로 산 적 있다",
+      "scene": "없는 돈으로 사 봤다. 되긴 됐다. 다음이 문제였다.",
+      "short": "현금의 2배까지",
+      "effect": "이번 턴 현금의 두 배까지 살 수 있습니다. 대신 이번 턴 현금의 5%가 이자로 나갑니다.",
+      "when": "확신이 설 때. 그리고 그때가 제일 위험할 때.",
+      "how": "근거 없이 권해 세 번 잃는다"
+    },
+    "bottom": {
+      "name": "바닥을 본 적 있다",
+      "scene": "다 날린 적이 있다. 그 뒤로는 시장이 조금 다르게 보였다.",
+      "short": "국면 + 다음 국면",
+      "effect": "지금 국면과 남은 턴, 그리고 다음에 무엇이 오는지까지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
+      "when": "판을 열자마자.",
+      "how": "맡은 돈을 전부 날려 본다"
+    },
+    "spread": {
+      "name": "한 바구니에 안 담는다",
+      "scene": "셋으로 나눠 두었더니, 하나가 무너져도 사무실은 남았다.",
+      "short": "수수료 면제",
+      "effect": "이번 턴 수수료와 거래세를 내지 않습니다.",
+      "when": "여러 자리를 한꺼번에 정리할 때.",
+      "how": "세 종목을 들고 챕터를 끝낸다"
+    },
+    "insider": {
+      "name": "내부자 제보",
+      "scene": "어디서 들었냐고는 아무도 묻지 않았다.",
+      "short": "다음 2턴 미리보기",
+      "effect": "다음 2턴의 등락을 미리 봅니다. 다만 이것은 **근거가 되지 않습니다** — 알아본 것이 아니라 얻어들은 것입니다.",
+      "when": "알고는 싶은데 설명할 수는 없을 때.",
+      "how": "근거 없이 권해 세 번 번다"
+    },
+    "everyone": {
+      "name": "남들은 다 벌었다",
+      "scene": "옆집이 두 배가 됐다는 말을 들은 날부터, 아무 말도 들리지 않았다.",
+      "short": "이 턴 근거 불가",
+      "effect": "이번 턴에는 근거를 댈 수 없습니다. 무엇을 들고 있든 「믿어보십시오」가 됩니다.",
+      "when": "쓰고 싶어서 쓰는 카드가 아니다.",
+      "how": "근거 없이 권해 한 번 잃는다"
+    }
+  },
+  "gameChapters": {
+    "stocks": {
+      "daesung": {
+        "name": "대성중공업",
+        "blurb": "내가 담당하던 중공업"
+      },
+      "dongbang": {
+        "name": "동방해운",
+        "blurb": "환율에 제일 먼저 맞았다"
+      },
+      "cheongwoo": {
+        "name": "청우식품",
+        "blurb": "안 오르고 안 내린다"
+      },
+      "hanbit": {
+        "name": "한빛반도체",
+        "blurb": "수출로 살아나는 쪽"
+      },
+      "taepyeong": {
+        "name": "태평제강",
+        "blurb": "구조조정 끝에 남았다"
+      },
+      "nuri": {
+        "name": "누리소프트",
+        "blurb": "코스닥 인터넷 1세대"
+      },
+      "geoin": {
+        "name": "거인닷컴",
+        "blurb": "광풍의 얼굴"
+      },
+      "mirae": {
+        "name": "미래바이오",
+        "blurb": "마지막 벤처 상장"
+      },
+      "mujin": {
+        "name": "무진홀딩스",
+        "blurb": "무너진 뒤에 상장했다"
+      }
+    },
+    "chapters": {
+      "1997": {
+        "title": "프롤로그",
+        "narration": [
+          "1997년 11월. 회사가 흔들린다는 말은 여름부터 있었다.",
+          "나는 괜찮다고 말했다. 그렇게 말하는 것이 내 일이었다.",
+          "고객 2,500만원이 아직 내 손에 있다. 어디에도 안 넣었다."
+        ],
+        "news": {
+          "good": [
+            "정부, 금융시장 안정 대책 발표",
+            "환율 방어 개입"
+          ],
+          "bad": [
+            "기아, 부도 처리",
+            "종금사 영업정지",
+            "환율 1,700원 돌파",
+            "IMF 구제금융 신청",
+            "증권사 두 곳 부도"
+          ]
+        }
+      },
+      "1998": {
+        "title": "바닥에서",
+        "narration": [
+          "1998년 1월. 회사는 없어졌다.",
+          "내 말을 믿고 맡긴 사람들은 그 돈을 잃었다.",
+          "명동 골목 3층에 사무실 하나를 얻었다."
+        ],
+        "news": {
+          "good": [
+            "수출 호조 — 환율 효과",
+            "외국인 순매수 전환",
+            "금리 인하",
+            "구조조정 마무리 발표"
+          ],
+          "bad": [
+            "실업률 최고치",
+            "회사채 발행 실패",
+            "대주주 지분 매각",
+            "감자 결정"
+          ]
+        }
+      },
+      "1999": {
+        "title": "열병",
+        "narration": [
+          "1999년 1월.",
+          "사람들이 다시 전화를 걸어오기 시작했다.",
+          "다만 이번엔 내 말을 듣고 싶어서가 아니었다."
+        ],
+        "news": {
+          "good": [
+            "코스닥 신규 상장 봇물",
+            "15일 연속 상한가 종목 등장",
+            "인터넷 사업 진출 공시",
+            "액면분할 결정",
+            "무상증자 발표"
+          ],
+          "bad": [
+            "작전 세력 조사 착수",
+            "대주주 매도 공시",
+            "실적 없는 공시라는 지적"
+          ]
+        }
+      },
+      "2000": {
+        "title": "청구서",
+        "narration": [
+          "2000년 1월.",
+          "작년에 번 돈이 얼마인지 다들 알고 있었다.",
+          "그것이 어떻게 번 돈인지는 아무도 묻지 않았다."
+        ],
+        "news": {
+          "good": [
+            "낙폭 과대 반등",
+            "자사주 매입 발표",
+            "정부 안정 기금 조성"
+          ],
+          "bad": [
+            "코스닥 반토막",
+            "나스닥 급락 — 밤사이 −8%",
+            "대주주 담보 반대매매",
+            "상장폐지 실질심사",
+            "감사의견 거절"
+          ]
+        }
+      }
+    }
+  },
+  "gameClients": {
+    "kim": {
+      "name": "김 부장",
+      "blurb": "나 때문에 퇴직금을 잃었다. 잘 안 믿는다."
+    },
+    "mother": {
+      "name": "어머니",
+      "blurb": "근거 없이 권해도 받아 준다. 그래서 잃으면 제일 아프다."
+    },
+    "park": {
+      "name": "박 대리",
+      "blurb": "후배다. 나보다 잘 안다. 근거가 허술하면 거절한다."
+    },
+    "choi": {
+      "name": "최 사장",
+      "blurb": "사채. 사람을 보지 않고 이자로 움직인다."
+    }
+  },
+  "game": {
+    "orders": {
+      "noClient": {
+        "label": "앞에 아무도 없다",
+        "sub": "오늘은 권할 사람이 없다"
+      },
+      "done": {
+        "label": "오늘은 권했다",
+        "sub": "무르면 다시 권할 수 있다"
+      },
+      "refused": {
+        "label": "고개를 저었다",
+        "sub": "오늘은 여기까지다"
+      },
+      "soldToday": {
+        "label": "오늘은 거뒀다",
+        "sub": "무르면 권할 수 있다"
+      },
+      "fullyInvested": {
+        "label": "넣을 현금이 없다",
+        "sub": "팔면 현금이 생긴다"
+      },
+      "notEnoughCash": {
+        "label": "현금이 모자란다",
+        "sub": "한 주 값에 못 미친다"
+      }
+    },
+    "sell": {
+      "nothing": {
+        "label": "가진 것이 없다"
+      },
+      "tradedToday": {
+        "label": "오늘은 체결했다",
+        "sub": "무르면 다시 할 수 있다"
+      },
+      "none": {
+        "label": "지금 판다"
+      }
+    },
+    "research": {
+      "none": "이 종목을 알아본다 — 에너지 {cost}",
+      "thisStock": "이 종목은 알아봤다 — 근거가 있다",
+      "otherStock": "이번 턴은 {other}을(를) 알아봤다",
+      "afterRecommend": "이미 권했다 — 근거는 권하기 전에",
+      "soldToday": "오늘은 거뒀다 — 권할 수 없는 턴이다",
+      "noEnergy": "알아볼 에너지가 없다 ({cost} 필요)"
+    },
+    "verdict": {
+      "buy": {
+        "head": "지금이다",
+        "sub": "오르는 국면이다. 근거를 대고 권할 수 있다"
+      },
+      "avoid": {
+        "head": "이 종목은 아니다",
+        "sub": "떨어지는 국면이다. 권하면 근거가 있어도 잃는다"
+      },
+      "unclear": {
+        "head": "모르겠다",
+        "sub": "방향이 없는 국면이다. 걸 만한 자리가 아니다"
+      },
+      "unknown": {
+        "head": "아직 안 알아봤다",
+        "sub": "알아봐야 국면이 열린다"
+      }
+    },
+    "recall": {
+      "bull": {
+        "head": "이 턴은 올랐다",
+        "sub": "겪어서 안다. 알아볼 값어치가 있다"
+      },
+      "bear": {
+        "head": "이 턴은 떨어졌다",
+        "sub": "겪어서 안다. 에너지를 아껴도 된다"
+      },
+      "chop": {
+        "head": "이 턴은 흐렸다",
+        "sub": "겪어서 안다. 걸 자리가 아니었다"
+      }
+    },
+    "energyReason": {
+      "thesisGain": "설명할 수 있는 수익",
+      "thesisLoss": "설명할 수 있는 손실",
+      "blindGain": "운으로 번 것은 실력이 아니다",
+      "blindLoss": "도박이었다"
+    },
+    "check": {
+      "accepted": "{who}이(가) 받아들였다. 주사위 {dice} · {need}+ 필요",
+      "refused": "{who}이(가) 고개를 저었다. 주사위 {dice} · {need}+ 필요"
+    },
+    "regime": {
+      "bull": "상승",
+      "bear": "하락",
+      "chop": "횡보"
+    },
+    "engine": {
+      "noStock": "없는 종목입니다.",
+      "notListed": "아직 상장 전입니다.",
+      "noPrice": "가격을 읽지 못했습니다.",
+      "notEnoughCash": "현금이 한 주 값에 못 미칩니다.",
+      "nothingToSell": "팔 주식이 없습니다."
+    },
+    "cut": {
+      "again": "{cycle}회차 — 다시 여기서부터다.",
+      "entrusted": "고객 돈 {money}을 맡고 있다. 아직 아무 데도 안 넣었다.",
+      "wallet": "내 지갑에는 월급 남은 {money}.",
+      "debtToCome": "이 해가 끝나면 빚 {money}이 남는다.",
+      "december": "{year}년 12월",
+      "cycleEnd": "{cycle}회차 끝",
+      "wokeUp": "눈을 감았다 뜨니 다시 1997년 12월이었다.",
+      "nextCycle": "이제 {cycle}회차다.",
+      "repaid": "갚았다",
+      "debtZero": "{cycle}회차에 빚이 0 이 됐다.",
+      "noMoreLoops": "더 돌아가지 않는다.",
+      "openedOffice": "사무실 문을 열었다.",
+      "returnLine": "맡은 돈 {pct}%",
+      "energyLine": "에너지 {energy}",
+      "feeLine": "보수 {money} — 지갑에 들어왔다",
+      "walletLine": "지갑 {money}",
+      "debtLine": "남은 빚 {money}",
+      "debtPaid": "빚을 다 갚았다",
+      "earnedLine": "새로 겪은 것 {count}장",
+      "idle": "한 번도 권하지 않았다.",
+      "settlement": "{year} 결산",
+      "winter": "{year}년 겨울"
+    }
+  },
+  "gameScene": {
+    "log": {
+      "researched": "{name}을(를) 알아봤다. (에너지 −{cost})",
+      "openedOffice": "{year}년. 사무실 문을 열었다.",
+      "repaid": "빚을 {paid} 갚았다. 남은 빚 {debt}.",
+      "gig": "하루를 팔았다. {money}. 에너지 −{energy}",
+      "persuaded": "설득했다. 에너지 +{n}",
+      "entrusted": "{name}이(가) {money}을 맡겼다.",
+      "pitchedThesis": "{name}에게 {qty}주를 권했다. 근거는 「{thesis}」.",
+      "pitchedBlind": "{name}에게 {qty}주를 권했다. 근거는 대지 못했다.",
+      "fee": "수수료 {money}.",
+      "cashedOut": "{name}을(를) 거뒀다. {sign}{pct}%",
+      "listed": "{name}이(가) 상장했다. {blurb}.",
+      "stopLoss": "손절이 걸렸다. {name} 전부 팔렸다.",
+      "shortfall": "생활비를 못 냈다. 급전 {money}을 당겼다.",
+      "living": "생활비 {money}.",
+      "settle": "{name} — {why}. 에너지 {sign}{d}",
+      "withdrew": "{name}이(가) 맡긴 돈을 거둬 갔다.",
+      "idle": "오늘은 아무것도 하지 않았다.",
+      "turnLine": "{turn}턴 {text}",
+      "all": "전체 ▸",
+      "undone": "방금 한 것을 무르고 아침으로 돌렸다."
+    },
+    "debtNeg": "빚 −{money}",
+    "walletDot": "지갑 {money} ·",
+    "cycleN": "{cycle}회차",
+    "title": {
+      "noted": "{noted}턴 / {total}턴",
+      "banner": "1997년 12월, 서울",
+      "newCycle": "새 회차",
+      "furthest": "가장 멀리",
+      "cleared": "빚 완납",
+      "doneBefore": "해낸 적 있다",
+      "first": "증권사를 나온 지 한 달이 됐다.",
+      "escaped": "한 번 빠져나온 적이 있다. 다시 들어간다.",
+      "again": "또 1997년이다. 이번에는 다르게 해 본다.",
+      "start": "시작한다",
+      "restart": "다시 시작한다"
+    },
+    "home": {
+      "banner": "집 · {year}   {cycle}회차",
+      "yearTitle": "{year}년 · {title}",
+      "title": "집",
+      "toOffice": "사무실로 나간다"
+    },
+    "turnBanner": "{year}년 · {max}턴 중 {turn}턴째",
+    "market": {
+      "thesis": "근거 {thesis}",
+      "picked": "지금 고른 것 — {name}",
+      "title": "종목 — 하나를 고른다"
+    },
+    "ledger": {
+      "flowFee": "↓ 늘린 것에서 {rate}% 를 뗀다",
+      "feeRateVal": "{rate}% · 에너지 {energy}",
+      "living": "생활비 {money}",
+      "turnsLeft": "{turns}턴치 남았다",
+      "interest": "이자 {rate}%",
+      "fromWallet": "지갑에서 {money}",
+      "yearTurn": "{year}년 {turn}턴째",
+      "known": "겪어서 아는 턴 {known}/{turns}",
+      "title": "장부",
+      "glance": "한눈에",
+      "glanceNote": "셋을 한 자로 잰다",
+      "owed": "갚을 돈",
+      "clients": "고객 것이다",
+      "chapterStart": "챕터 시작",
+      "thisChapter": "이번 챕터",
+      "cashStock": "현금 · 주식",
+      "peak": "이번 판 최고",
+      "earned": "얻은 돈",
+      "mine": "내 것이다",
+      "feeRate": "보수율",
+      "ifEndNow": "지금 끝나면",
+      "notGrown": "없다 — 못 늘렸다",
+      "paidSoFar": "여태 받은",
+      "flowWallet": "↓ 보수는 지갑으로 들어온다",
+      "cantPay": "이번 턴을 못 낸다",
+      "atEnd": "챕터 끝에",
+      "flowRepay": "↓ 갚는 것은 내가 정한다",
+      "myDebt": "내 빚이다",
+      "now": "지금",
+      "newDebt": "새로 지는 빚",
+      "repaidSoFar": "여태 갚은",
+      "paidOff": "다 갚는다",
+      "repay": "빚을 갚는다",
+      "repayShort": "갚는다",
+      "firstYear": "이 해는 처음이다"
+    },
+    "act": {
+      "gigSub": "+{money} · 에너지 −{energy}",
+      "pitchedDecay": "권했다 · −{n}",
+      "decay": "에너지 −{n}",
+      "pick": "종목 고르기",
+      "pickShort": "고르기",
+      "undo": "무른다",
+      "toMorning": "아침으로",
+      "gig": "하루를 판다",
+      "gigShort": "알바",
+      "pass": "하루를 넘긴다",
+      "passShort": "넘긴다",
+      "title": "할 일"
+    },
+    "park": {
+      "banner": "공원 · {year}   {cycle}회차",
+      "cardsKept": "{n} — 남는다",
+      "repaidIn": "{cycle}회차 만에 갚았다",
+      "title": "공원",
+      "gone": "떠난 사람",
+      "cards": "모은 상황카드",
+      "endHere": "여기서 끝낸다",
+      "closeEyes": "눈을 감는다",
+      "back": "다시 1997년으로"
+    },
+    "artPlaceholder": "그래픽 자리",
+    "ledgerOpen": "장부 ▸",
+    "noDebt": "빚 없음",
+    "energy": "에너지",
+    "how": {
+      "debt": "1997년이 끝나면 빚 3천만원이 남는다.",
+      "persuade": "알아보고 근거를 대야 설득된다 — 주사위 둘을 굴린다.",
+      "fee": "설득하면 고객이 맡긴다. 늘린 만큼이 내 보수다.",
+      "wallet": "보수는 지갑으로 온다. 빚은 내가 갚을 때만 준다."
+    },
+    "cycle": "회차",
+    "repaidTotal": "여태 갚은 빚",
+    "chronicle": "연대기",
+    "ending": {
+      "banner": "2000년 겨울 · 끝",
+      "title": "끝",
+      "loops": "걸린 회차",
+      "allRepaid": "빚을 다 갚았다",
+      "line1": "2000년의 겨울을 빚 없이 넘겼다.",
+      "line3": "이 회차는 여기서 끝난다.",
+      "fromStart": "처음부터",
+      "memory": "기억은 남는다"
+    },
+    "debtLeft": "남은 빚",
+    "end": {
+      "debtCleared": {
+        "title": "갚았다",
+        "l1": "빚이 0 이 됐다.",
+        "l3": "루프가 끝났다."
+      },
+      "debtRemains": {
+        "title": "아직",
+        "l1": "2000년이 지났고 빚은 남았다.",
+        "l2": "끝나지 않았다.",
+        "l3": "벤치에 앉아 눈을 감으면 — 다시 1997년이다."
+      },
+      "burnout": {
+        "title": "소진",
+        "l1": "더는 그 자리에 앉아 있을 힘이 없었다.",
+        "l2": "낮의 공원에는 나 같은 사람이 많았다."
+      },
+      "eyesClosed": "눈을 감으면 다시 1997년이다.",
+      "ruined": {
+        "title": "전부",
+        "l1": "맡은 돈을 다 날렸다.",
+        "l2": "설명할 것이 남아 있지 않았다."
+      }
+    },
+    "anywhere": "공원을 지나 어디로든 갈 수 있다.",
+    "entrusted": "맡은 돈",
+    "wallet": "지갑",
+    "news": "뉴스",
+    "office": {
+      "nobody": "오늘은 아무도 앉지 않았다.",
+      "accepted": "받아들였다",
+      "refused": "고개를 저었다",
+      "holdings": "주식 현황",
+      "nobodyName": "아무도"
+    },
+    "backToOffice": "회사로 돌아간다",
+    "none": "없다",
+    "stockFallback": "종목",
+    "tapToContinue": "아무 데나 눌러 계속",
+    "sharesPnl": "{shares}주 · {sign}{pct}%",
+    "list": {
+      "researched": "알아봤다",
+      "newListing": "신규 상장"
+    },
+    "sheet": {
+      "perTurn": "턴당 {sign}{pct}%",
+      "toWho": "{who}에게 · {say}",
+      "pitchThesis": "근거를 대고 권한다",
+      "pitchBlind": "근거 없이 권한다",
+      "blindRisk": "틀리면 에너지가 크게 준다"
+    }
+  },
+  "gameDesk": {
+    "act": {
+      "anoint": "장비에 바른다",
+      "revive": "시체를 되살린다",
+      "quaff": "마신다",
+      "pay": "값을 치른다 (외상 전부 {bill})",
+      "returnAll": "전부 돌려준다 ({count}개) — 외상에서 뺀다",
+      "meltWand": "녹인다 (충전 주문서 1장 · +{n}회)",
+      "meltOdds": "녹인다 (최대 {max}장 · 강화분 {odds}%)",
+      "melt": "녹인다 (주문서 {max}장)",
+      "hourglass": "모래시계 쿨다운 ({turns}턴)",
+      "study": "공부한다 ({n}/3회)",
+      "can": "통조림으로 보존 ({name}{part})",
+      "canPart": " 1/{count}개",
+      "writeScroll": "{name} 주문서 쓰기 (빈 주문서 · 잉크 {min}~{max})",
+      "writeBook": "{name} 마법책 쓰기 (빈 마법책 · 잉크 {min}~{max})",
+      "sell": "판다 (+{price}G)",
+      "dropAll": "전부 버린다 ({count}개)",
+      "dipFountain": "분수에 담근다",
+      "dipPool": "웅덩이에 담근다",
+      "returnOne": "1개 돌려준다 — 외상에서 뺀다",
+      "putBack": "도로 내려놓는다 — 외상에서 뺀다",
+      "meltUnknown": "녹인다 (나올 장수는 녹여 봐야)",
+      "stashAmmo": "탄약 묶음 맡긴다",
+      "stash": "맡긴다",
+      "unquiver": "화살통에서 뺀다",
+      "quiver": "화살통에 장착",
+      "unwield": "손에서 뺀다",
+      "wield": "쥔다",
+      "offHandOff": "보조손에서 내린다",
+      "offHandOn": "보조손에 쥔다",
+      "gemAnvil": "보석 세공 (모루)",
+      "takeOff": "벗는다",
+      "wear": "입는다",
+      "remove": "뺀다",
+      "putOn": "낀다",
+      "unneck": "목에서 뺀다",
+      "neck": "목에 건다",
+      "timeStop": "시간 정지 (3턴)",
+      "gemSocket": "보석 세공 (장비 장착)",
+      "read": "읽는다",
+      "eatCorpse": "시체를 먹는다",
+      "eat": "먹는다",
+      "mainHand": "주손에 쥔다",
+      "fire": "쏜다",
+      "throw": "던진다",
+      "give": "건넨다",
+      "offer": "제물로 바친다",
+      "dropOne": "버린다 (1개)",
+      "drop": "내려놓는다"
+    },
+    "pick": {
+      "anoint": "무엇에 축복을 입힐까",
+      "recharge": "어느 지팡이에 {n}회를 더할까",
+      "quaff": "무엇을 마실까",
+      "quaffEmpty": "마실 것이 없다.",
+      "read": "무엇을 읽을까",
+      "readEmpty": "읽을 것이 없다.",
+      "eat": "무엇을 먹을까",
+      "eatEmpty": "먹을 것이 없다.",
+      "wield": "무엇을 쥘까",
+      "wieldEmpty": "쥘 것이 없다.",
+      "wear": "무엇을 입을까",
+      "wearEmpty": "입을 것이 없다.",
+      "putOn": "무엇을 낄까",
+      "putOnEmpty": "낄 반지나 목걸이가 없다.",
+      "remove": "무엇을 뺄까",
+      "removeEmpty": "낀 반지나 목걸이가 없다.",
+      "drop": "무엇을 내려놓을까",
+      "dropEmpty": "배낭이 비었다.",
+      "zap": "무슨 지팡이로",
+      "throw": "무엇을 던질까",
+      "zapEmpty": "지팡이가 없다.",
+      "throwEmpty": "던질 만한 것이 없다.",
+      "transmute": "무엇을 재련할까 — 다른 종류로 바뀐다",
+      "bless": "무엇에 축복을 걸까",
+      "enchantWeapon": "무엇을 강화할까",
+      "enchantArmor": "무슨 갑옷을 강화할까",
+      "transmuteEmpty": "재련할 장비(무기·갑옷·반지)가 없다.",
+      "rechargeEmpty": "충전할 지팡이가 없다.",
+      "blessEmpty": "축복을 걸 무기나 갑옷이 없다.",
+      "enchantWeaponEmpty": "강화할 무기가 없다.",
+      "enchantArmorEmpty": "강화할 갑옷이 없다.",
+      "anointEmpty": "축복을 입힐 무기나 갑옷이 없다.",
+      "mix2": "두 번째 재료 포션을 고르세요",
+      "mix2Empty": "두 번째 재료로 쓸 포션이 없다.",
+      "mix1": "첫 번째 재료 포션을 고르세요",
+      "mix1Empty": "재료로 쓸 포션이 없다.",
+      "gem": "어느 보석을 세공할까",
+      "gemEmpty": "세공할 보석이 없다.",
+      "socket": "어느 장비에 세공할까",
+      "socketEmpty": "소켓이 비어있는 장비가 없다."
+    },
+    "pack": {
+      "dualWield": "이도류 장착",
+      "mana": "마력 {power}/{max} · 외운 주문",
+      "none": "없음",
+      "spell": "{name} ({cost}마력 · {chance}% · 기억 {turns}턴)",
+      "combo": "유물 조합 · {name} · 피해 +{damage}",
+      "empty": "아무것도 없다.",
+      "glowing": "푸른빛",
+      "unpaid": "외상 {price}",
+      "title": "{who}배낭 ({n}/{cap}칸 · 무게 {weight}/{carry})",
+      "charges": "{n}회 남음",
+      "noCharges": "충전 없음"
+    },
+    "hint": {
+      "recharge": "사용 횟수 +{n}",
+      "toWeapon": "다른 무기로 바뀐다",
+      "toArmor": "다른 갑옷으로 바뀐다",
+      "toRing": "다른 반지로 바뀐다",
+      "safe": "안전"
+    },
+    "aim": {
+      "fireWhat": "{name} 를 쏩니다.",
+      "throwWhat": "{name} 를 던집니다.",
+      "aimWhat": "{name} 를 겨눕니다.",
+      "fire": "어디로 쏠까",
+      "throw": "어디로 던질까",
+      "zapWhat": "지팡이를 겨눕니다.",
+      "throwHint": "겨눈 방향으로 날아갑니다."
+    },
+    "chest": {
+      "title": "캠프 상자 ({n}/{max})",
+      "empty": "비어 있다 — 맡긴 것은 다음 판까지 남는다.",
+      "take": "꺼낸다"
+    },
+    "foot": {
+      "recharge": "고른 지팡이의 사용 횟수가 {n}회 늘어납니다.",
+      "blessed": "안전 구간 안에서 한 번에 1~3 칸 오르고 천장에서 멈춥니다. 그 위로는 보통 주문서와 같습니다.",
+      "enchant": "실패하면 그 물건은 부서집니다. 무기는 +{weapon}, 갑옷은 +{armor} 까지 안전합니다.",
+      "transmute": "고른 장비가 같은 분류의 다른 종류로 바뀝니다 — 강화 수치는 따라갑니다.",
+      "pick": "글자를 누르거나 줄을 눌러 고릅니다.",
+      "packPad": "방향 키로 줄을 옮기고 확인으로 고릅니다.",
+      "pack": "물건을 누르거나 그 앞의 글자를 누르면 할 수 있는 일이 뜹니다. 그 일은 앞에 적힌 숫자로 합니다."
+    },
+    "group": {
+      "weapon": "무기",
+      "armor": "갑옷",
+      "ring": "반지",
+      "potion": "물약",
+      "scroll": "주문서",
+      "spellbook": "마법책",
+      "wand": "지팡이",
+      "food": "식량",
+      "tool": "도구",
+      "gem": "보석",
+      "relic": "유물",
+      "gold": "금화",
+      "amulet": "증표"
+    },
+    "worn": {
+      "weapon": "쥐고 있다",
+      "offHand": "보조손에 쥐고 있다",
+      "armor": "입고 있다",
+      "ring": "끼고 있다"
+    }
+  },
+  "rogueMonsters": {
+    "MONSTERS": {
+      "A": {
+        "name": "아쿠에이터",
+        "special": "갑옷을 녹인다"
+      },
+      "B": {
+        "name": "박쥐"
+      },
+      "C": {
+        "name": "켄타우로스"
+      },
+      "D": {
+        "name": "용"
+      },
+      "E": {
+        "name": "에뮤"
+      },
+      "F": {
+        "name": "파리지옥",
+        "special": "덩굴로 붙잡는다"
+      },
+      "G": {
+        "name": "그리핀"
+      },
+      "H": {
+        "name": "홉고블린"
+      },
+      "I": {
+        "name": "얼음괴물",
+        "special": "얼려서 못 움직이게 한다"
+      },
+      "J": {
+        "name": "재버워크"
+      },
+      "K": {
+        "name": "황조롱이"
+      },
+      "L": {
+        "name": "레프러콘",
+        "special": "금화를 채고 달아난다"
+      },
+      "M": {
+        "name": "메두사"
+      },
+      "N": {
+        "name": "님프",
+        "special": "물건을 채고 달아난다"
+      },
+      "O": {
+        "name": "오크"
+      },
+      "P": {
+        "name": "팬텀"
+      },
+      "Q": {
+        "name": "콰가"
+      },
+      "R": {
+        "name": "방울뱀"
+      },
+      "S": {
+        "name": "뱀"
+      },
+      "T": {
+        "name": "트롤"
+      },
+      "U": {
+        "name": "우르바일"
+      },
+      "V": {
+        "name": "뱀파이어"
+      },
+      "W": {
+        "name": "망령",
+        "special": "경험을 빨아먹는다"
+      },
+      "X": {
+        "name": "제록"
+      },
+      "Y": {
+        "name": "예티"
+      },
+      "Z": {
+        "name": "좀비"
+      },
+      "p": {
+        "name": "검은 푸딩"
+      }
+    },
+    "SPIRIT_NAMES": {
+      "fire": "불의 정령",
+      "water": "물의 정령",
+      "air": "바람의 정령",
+      "earth": "땅의 정령"
+    },
+    "SPIRIT_VERBS": {
+      "fire": "불길로 태웠다",
+      "water": "물살로 때렸다",
+      "air": "바람칼로 베었다",
+      "earth": "바위로 짓눌렀다"
+    },
+    "monsterName": {
+      "m1": "타오르는",
+      "m2": "그림자의",
+      "m3": "황금의",
+      "m4": "신속의",
+      "m5": "흡혈의"
+    },
+    "human": "사람"
+  },
+  "rogueRelics": {
+    "RELIC_DEFS": {
+      "daedalus_compass": {
+        "name": "다이달로스의 나침반",
+        "description": "고대 미궁의 나침반. 던전의 모든 비밀문과 숨겨진 통로를 감지합니다."
+      },
+      "midas_gauntlet": {
+        "name": "미다스의 건틀릿",
+        "description": "황금의 힘이 깃든 장갑. 소지한 금화 100G마다 공격력이 +1(최대 +10) 증가합니다."
+      },
+      "time_hourglass": {
+        "name": "시간의 모래시계",
+        "description": "시간을 멈추는 모래시계. 사용 시 3턴 동안 모든 몬스터가 멈춥니다. (재사용 50턴)"
+      },
+      "phoenix_feather": {
+        "name": "불사조의 깃털",
+        "description": "불멸의 깃털. 치명적인 피해를 입었을 때 생명력을 가득 채워 1회 부활시킵니다."
+      }
+    },
+    "GEM_DEFS": {
+      "ruby": {
+        "name": "불꽃의 루비",
+        "description": "무기 소켓용. 공격 시 3턴간 화염 지속 피해(턴당 2)를 입힙니다."
+      },
+      "sapphire": {
+        "name": "서리의 사파이어",
+        "description": "무기 소켓용. 공격 시 25% 확률로 대상을 1턴간 동결시킵니다."
+      },
+      "emerald": {
+        "name": "생명의 에메랄드",
+        "description": "무기 소켓용. 적 처치 시 체력을 +2 즉시 흡혈 회복합니다."
+      },
+      "topaz": {
+        "name": "수호의 토파즈",
+        "description": "갑옷 소켓용. 방어력 +1 및 수비 회피 보정 +2를 부여합니다."
+      }
+    },
+    "RELIC_COMBOS": {
+      "0": {
+        "name": "황금의 길"
+      },
+      "1": {
+        "name": "불멸의 순간"
+      }
+    },
+    "socketGemIntoItem": {
+      "m1": "이미 보석이 장착되어 있습니다.",
+      "m2": "올바른 보석이 아닙니다.",
+      "m3": "무기",
+      "m4": "갑옷",
+      "m5": "{name}은(는) {v}에만 장착할 수 있습니다.",
+      "m6": "{name}을(를) {type}에 완벽히 세공하여 장착했습니다!"
+    }
+  },
+  "rogueChampions": {
+    "CHAMPION_DEFS": {
+      "blazing": {
+        "name": "타오르는",
+        "description": "공격 시 화염을 반사하여 3턴간 화상을 입힙니다."
+      },
+      "shadow": {
+        "name": "그림자의",
+        "description": "공격을 받으면 등 뒤로 순간이동하며 높은 회피율을 지닙니다."
+      },
+      "gilded": {
+        "name": "황금의",
+        "description": "피격 시 금화를 흘리고, 처치 시 대량의 금화와 보물을 남깁니다."
+      },
+      "swift": {
+        "name": "신속의",
+        "description": "한 턴에 2번 행동하며 날카로운 공격 명중률을 자랑합니다."
+      },
+      "vampiric": {
+        "name": "흡혈의",
+        "description": "공격 성공 시 입힌 피해의 50%만큼 생명력을 흡수합니다."
+      }
+    },
+    "FLOOR_MUTATOR_DEFS": {
+      "fog": {
+        "name": "짙은 안개",
+        "banner": "🌫️ 짙은 안개가 자욱하다 — 맞닿은 한 칸 밖은 안 보입니다!",
+        "description": "밝은 방도 통째로는 안 보이고, 맞닿은 한 칸만 보입니다."
+      },
+      "frenzy": {
+        "name": "괴물 폭주",
+        "banner": "⚡ 몬스터들이 광란에 휩싸여 빨라졌지만, 처치 경험치가 2배입니다!",
+        "description": "모든 몬스터의 이동/공격 속도가 빨라지며 처치 경험치가 2배가 됩니다."
+      },
+      "vault": {
+        "name": "고대 보물고",
+        "banner": "👑 고대 보물고가 개방되어 금화와 희귀 아이템이 풍성하게 놓여 있습니다!",
+        "description": "바닥에 생성되는 금화와 아이템 수가 3배로 증가합니다."
+      },
+      "armory_floor": {
+        "name": "전설 무기고",
+        "banner": "⚔️ 전설 대장간의 층입니다! 모루 주변에 고등급 장비가 흩어져 있습니다.",
+        "description": "모루 주변에 고등급 무기와 갑옷이 다수 배치됩니다."
+      }
+    }
+  },
+  "rogueDungeon": {
+    "SPECIAL_ROOMS": {
+      "treasure": {
+        "name": "보물방"
+      },
+      "armory": {
+        "name": "무기고"
+      },
+      "store": {
+        "name": "창고"
+      },
+      "altar": {
+        "name": "제단"
+      },
+      "shop": {
+        "name": "상점"
+      },
+      "fountain": {
+        "name": "분수방"
+      }
+    }
+  },
+  "rogueShop": {
+    "SHOPKEEPER": {
+      "name": "상점 주인"
+    }
+  },
+  "rogueHero": {
+    "weaponSkillName": {
+      "m1": "미숙",
+      "m2": "기초",
+      "m3": "숙련",
+      "m4": "전문"
+    },
+    "weaponSkillTerms": {
+      "m1": "무기"
+    },
+    "heroDefenseTerms": {
+      "m1": "장비",
+      "m2": "갑옷 숙련",
+      "m3": "성장",
+      "m4": "불굴의 방벽",
+      "m5": "철벽 자세"
+    },
+    "heroArmorClassTerms": {
+      "m1": "기본"
+    },
+    "heroHitTerms": {
+      "m1": "레벨",
+      "m2": "힘",
+      "m3": "민첩",
+      "m4": "명중 반지",
+      "m5": "엑스칼리버",
+      "m6": "과적",
+      "m7": "행운",
+      "m8": "쌍무기"
+    },
+    "heroDamTerms": {
+      "m1": "피해 반지",
+      "m2": "미다스"
+    }
+  },
+  "rogueOrigins": {
+    "RARE_STARTS": {
+      "knight": {
+        "character": "아라고른"
+      },
+      "rogue": {
+        "character": "프로도"
+      },
+      "alchemist": {
+        "character": "회색 간달프"
+      },
+      "scholar": {
+        "character": "사루만"
+      },
+      "ranger": {
+        "character": "레골라스"
+      },
+      "archeologist": {
+        "character": "김리"
+      },
+      "elementalist": {
+        "character": "백색 간달프"
+      }
+    },
+    "RACE_NAME": {
+      "human": "인간",
+      "orc": "오크",
+      "gnome": "노움",
+      "elf": "엘프",
+      "dwarf": "드워프",
+      "hobbit": "호빗"
+    },
+    "ALIGNMENT_NAME": {
+      "lawful": "질서",
+      "neutral": "중립",
+      "chaotic": "혼돈"
+    },
+    "ORIGINS": {
+      "knight": {
+        "name": "왕실 근위대",
+        "advancedName": "왕실 근위 기사단장",
+        "description": "높은 체력과 단단한 방어구를 갖춘 굳건한 전사.",
+        "traitName": "철벽의 자세",
+        "traitDescription": "제자리 대기(.) 후 전투 3턴 방어력 +2 (받는 피해 2 추가 경감)",
+        "weaponAffinity": {
+          "name": "근위 무기",
+          "description": "근위대 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "불굴의 방벽",
+        "advancedSkillDescription": "체력이 절반 이하일 때 방어력 +2 (철벽의 자세와 중첩)"
+      },
+      "rogue": {
+        "name": "지하 도적",
+        "advancedName": "그림자 암살자",
+        "description": "은신·탐색·단검 연사와 기습에 능한 재빠른 잠입자.",
+        "traitName": "기습 암습",
+        "traitDescription": "은신으로 적 일부를 재운 채 시작 · 단검 2연사 · Lv10 탐색 · 기습 치명타 · 함정 50% 회피",
+        "weaponAffinity": {
+          "name": "암살 단검",
+          "description": "도적 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "연막",
+        "advancedSkillDescription": "보이는 일반 괴물이 나를 놓친다 · 층마다 한 번"
+      },
+      "alchemist": {
+        "name": "방랑 연금술사",
+        "advancedName": "현자의 연금술사",
+        "description": "모든 포션의 비밀을 꿰뚫고 있는 비약의 대가.",
+        "traitName": "연금술의 통찰",
+        "traitDescription": "모든 포션 시작부터 100% 식별, 회복 포션 1.5배 · 해로운 포션은 무작위 이득 · 시작 지팡이를 주손에 쥠, 걷기 회복 때 충전 +1",
+        "weaponAffinity": {
+          "name": "연금 도구",
+          "description": "연금술사 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "축복의 기름 제조",
+        "advancedSkillDescription": "포션 2개로 축복의 기름 제작 · 층마다 한 번"
+      },
+      "scholar": {
+        "name": "고서 연구자",
+        "advancedName": "대마도사",
+        "description": "고대 주문서와 마법 지팡이를 다루는 비전 탐구자.",
+        "traitName": "비전 전도",
+        "traitDescription": "지팡이 충전량 +30%, 장착 지팡이 사용 · 걷기 회복 때 충전 +1 · 주문서 시전 시 25% 확률로 미소모 보존",
+        "weaponAffinity": {
+          "name": "비전 검",
+          "description": "연구자 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "비전 통찰",
+        "advancedSkillDescription": "층의 지형과 괴물의 기척을 밝힌다 · 층마다 한 번"
+      },
+      "ranger": {
+        "name": "변방 레인저",
+        "advancedName": "명사수",
+        "description": "활과 화살로 먼 거리에서 적을 쓰러뜨리는 추적자.",
+        "traitName": "연사",
+        "traitDescription": "활·표창 연사 +1 (숙련 +1 · 전문 +2와 합산) · `.` 토글 사격(활이면 화살, 아니면 표창 등 투척 무기) · 활·단검·표창 전문까지",
+        "weaponAffinity": {
+          "name": "사냥 도구",
+          "description": "레인저 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "명사수의 눈",
+        "advancedSkillDescription": "활·표창 연사 +1 → +2"
+      },
+      "archeologist": {
+        "name": "유적 고고학자",
+        "advancedName": "발굴 대가",
+        "description": "곡괭이로 벽을 뚫고 발밑을 파 내려가는 유적 탐사가.",
+        "traitName": "발굴 본능",
+        "traitDescription": "곡괭이를 쥐고 벽으로 걸으면 판다 · 계단 없는 곳에서 내려가면 발밑을 판다 · 파는 힘 2배 · 벽 뒤지기 45%",
+        "weaponAffinity": {
+          "name": "발굴 도구",
+          "description": "고고학자 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "숨은 길의 감",
+        "advancedSkillDescription": "벽 뒤지기·함정 찾기 45% → 65%"
+      },
+      "elementalist": {
+        "name": "정령술사",
+        "advancedName": "원소의 군주",
+        "description": "불·물·바람·땅의 정령을 골라 불러 곁에 세우고 함께 싸우는 술사.",
+        "traitName": "정령 소환",
+        "traitDescription": "곁에 원소 정령을 골라 부른다(★ 단추) · 원소마다 싸우는 법이 다르다 · 새 층에서는 곧바로, 같은 층에서는 60턴 뒤 다시 · 내 레벨만큼 세지고 20턴 머문다 · 부딪히면 자리를 바꾼다",
+        "weaponAffinity": {
+          "name": "정령 매개",
+          "description": "정령술사 선호 계열 · 숙련도 보정 적용"
+        },
+        "advancedSkillName": "정령 화신",
+        "advancedSkillDescription": "정령이 40턴 머물고, 원소마다 한 가지가 깊어진다"
+      }
+    }
+  },
+  "rogueItems": {
+    "WEAPONS": {
+      "anduril": {
+        "name": "안두릴"
+      },
+      "legolas_bow": {
+        "name": "레골라스의 활"
+      },
+      "gimli_axe": {
+        "name": "김리의 도끼"
+      },
+      "sting": {
+        "name": "스팅"
+      },
+      "dagger": {
+        "name": "단검"
+      },
+      "magic_dagger": {
+        "name": "마력의 단검"
+      },
+      "crystal_dagger": {
+        "name": "수정 단검"
+      },
+      "oriharukon_dagger": {
+        "name": "오리하루콘 단검"
+      },
+      "damascus_dagger": {
+        "name": "다마스커스 단검"
+      },
+      "short_bow": {
+        "name": "단궁"
+      },
+      "mace": {
+        "name": "철퇴"
+      },
+      "spear": {
+        "name": "창"
+      },
+      "dart": {
+        "name": "표창"
+      },
+      "arrow": {
+        "name": "화살"
+      },
+      "long_sword": {
+        "name": "장검"
+      },
+      "excalibur": {
+        "name": "엑스칼리버"
+      },
+      "two-handed_sword": {
+        "name": "양손검"
+      },
+      "silver_arrow": {
+        "name": "은화살"
+      },
+      "mithril_arrow": {
+        "name": "미스릴 화살"
+      },
+      "oriharukon_arrow": {
+        "name": "오리하루콘 화살"
+      },
+      "silver_sword": {
+        "name": "진은검"
+      },
+      "thirsty_sword": {
+        "name": "목마른 자의 검"
+      },
+      "magic_sword": {
+        "name": "마법의 검"
+      },
+      "knight_sword": {
+        "name": "기사의 검"
+      },
+      "baphomet_sword": {
+        "name": "바포메트의 검"
+      },
+      "long_bow": {
+        "name": "장궁"
+      },
+      "elven_bow": {
+        "name": "요정족 활"
+      },
+      "sayha_bow": {
+        "name": "사이하의 활"
+      },
+      "crossbow": {
+        "name": "석궁"
+      },
+      "bolt": {
+        "name": "볼트"
+      },
+      "pick-axe": {
+        "name": "곡괭이"
+      }
+    },
+    "ARMORS": {
+      "leather": {
+        "name": "가죽 갑옷"
+      },
+      "ring_mail": {
+        "name": "사슬 고리 갑옷"
+      },
+      "scale_mail": {
+        "name": "비늘 갑옷"
+      },
+      "chain_mail": {
+        "name": "사슬 갑옷"
+      },
+      "banded_mail": {
+        "name": "띠 갑옷"
+      },
+      "plate_mail": {
+        "name": "판금 갑옷"
+      },
+      "mithril_mail": {
+        "name": "미스릴 갑옷"
+      },
+      "dragon_mail": {
+        "name": "용비늘 갑옷"
+      },
+      "baphomet_mail": {
+        "name": "바포메트의 갑옷"
+      }
+    },
+    "POTIONS": {
+      "water": {
+        "name": "물"
+      },
+      "healing": {
+        "name": "체력 회복"
+      },
+      "extra_healing": {
+        "name": "고급 체력 회복"
+      },
+      "strength": {
+        "name": "용기"
+      },
+      "restore_strength": {
+        "name": "해독"
+      },
+      "poison": {
+        "name": "독"
+      },
+      "blindness": {
+        "name": "암흑"
+      },
+      "confusion": {
+        "name": "혼란"
+      },
+      "detect_monsters": {
+        "name": "생명 탐지"
+      },
+      "revival": {
+        "name": "소생"
+      }
+    },
+    "SCROLLS": {
+      "blank": {
+        "name": "빈 주문서"
+      },
+      "magic_mapping": {
+        "name": "지도"
+      },
+      "teleport": {
+        "name": "순간이동"
+      },
+      "enchant_weapon": {
+        "name": "무기 강화"
+      },
+      "enchant_armor": {
+        "name": "갑옷 강화"
+      },
+      "blessed_enchant": {
+        "name": "축복받은 강화"
+      },
+      "transmutation": {
+        "name": "재련"
+      },
+      "identify": {
+        "name": "감정"
+      },
+      "remove_curse": {
+        "name": "저주 해제"
+      },
+      "aggravate_monsters": {
+        "name": "도발"
+      },
+      "sleep": {
+        "name": "수면"
+      },
+      "recharge_wand": {
+        "name": "지팡이 충전"
+      }
+    },
+    "SPELLBOOKS": {
+      "blank": {
+        "name": "빈"
+      },
+      "healing": {
+        "name": "치유"
+      },
+      "detect_monsters": {
+        "name": "괴물 탐지"
+      },
+      "magic_mapping": {
+        "name": "지도 작성"
+      }
+    },
+    "RINGS": {
+      "protection": {
+        "name": "보호"
+      },
+      "add_strength": {
+        "name": "힘"
+      },
+      "sustain_strength": {
+        "name": "힘 유지"
+      },
+      "searching": {
+        "name": "탐색"
+      },
+      "see_invisible": {
+        "name": "투명 보기"
+      },
+      "adornment": {
+        "name": "장식"
+      },
+      "aggravate_monsters": {
+        "name": "몬스터 도발"
+      },
+      "dexterity": {
+        "name": "민첩"
+      },
+      "increase_damage": {
+        "name": "피해 증가"
+      },
+      "regeneration": {
+        "name": "재생"
+      },
+      "slow_digestion": {
+        "name": "소화 억제"
+      },
+      "stealth": {
+        "name": "은신"
+      },
+      "maintain_armor": {
+        "name": "갑옷 유지"
+      },
+      "increase_accuracy": {
+        "name": "명중 증가"
+      },
+      "constitution": {
+        "name": "건강"
+      },
+      "fire_resistance": {
+        "name": "화염 저항"
+      },
+      "cold_resistance": {
+        "name": "냉기 저항"
+      },
+      "poison_resistance": {
+        "name": "독 저항"
+      },
+      "shock_resistance": {
+        "name": "전격 저항"
+      },
+      "free_action": {
+        "name": "자유 행동"
+      },
+      "warning": {
+        "name": "위험 감지"
+      },
+      "invisibility": {
+        "name": "투명화"
+      },
+      "conflict": {
+        "name": "갈등"
+      },
+      "hunger": {
+        "name": "허기"
+      },
+      "levitation": {
+        "name": "비행"
+      }
+    },
+    "AMULETS": {
+      "amulet_of_life_saving": {
+        "name": "생명 구명 목걸이"
+      },
+      "amulet_of_ESP": {
+        "name": "감응 목걸이"
+      },
+      "amulet_versus_poison": {
+        "name": "독 저항 목걸이"
+      },
+      "amulet_of_guarding": {
+        "name": "수호 목걸이"
+      },
+      "amulet_of_reflection": {
+        "name": "반사 목걸이"
+      },
+      "amulet_of_strangulation": {
+        "name": "교살 목걸이"
+      },
+      "amulet_of_restful_sleep": {
+        "name": "안식 목걸이"
+      },
+      "amulet_of_change": {
+        "name": "변화 목걸이"
+      },
+      "amulet_of_magical_breathing": {
+        "name": "호흡 목걸이"
+      },
+      "amulet_of_flying": {
+        "name": "비행 목걸이"
+      },
+      "amulet_of_unchanging": {
+        "name": "불변 목걸이"
+      }
+    },
+    "RING_EFFECTS": {
+      "protection": "방어력 +N",
+      "add_strength": "힘 +N",
+      "regeneration": "매 턴 체력 1 회복",
+      "searching": "탐색 성공률 65%",
+      "sustain_strength": "독으로 힘이 줄지 않음",
+      "slow_digestion": "음식 소모 50% 감소",
+      "teleportation": "무작위 순간이동",
+      "see_invisible": "팬텀을 볼 수 있음",
+      "adornment": "점수 가치 10 gold",
+      "aggravate_monsters": "저주 · 모든 몬스터를 깨움",
+      "dexterity": "명중 +N",
+      "increase_damage": "피해 +N",
+      "stealth": "잠든 몬스터를 깨우지 않음",
+      "maintain_armor": "아쿠에이터의 갑옷 부식 방지",
+      "constitution": "건강 +N · 자연 회복 개선",
+      "fire_resistance": "화염 피해 저항",
+      "cold_resistance": "냉기 피해 저항",
+      "poison_resistance": "독 피해와 힘 감소 저항",
+      "shock_resistance": "전격 효과 저항",
+      "free_action": "수면·마비 저항",
+      "warning": "근처 위험한 적을 감지",
+      "invisibility": "적에게 들키지 않음",
+      "conflict": "적들이 서로 싸움",
+      "hunger": "허기가 더 빨리 참",
+      "levitation": "함정·웅덩이를 건너뜀"
+    },
+    "AMULET_EFFECTS": {
+      "amulet_of_life_saving": "치명상을 한 번 막고 목걸이가 사라짐",
+      "amulet_of_ESP": "벽 너머의 몬스터를 감지",
+      "amulet_of_guarding": "방어력 +2",
+      "amulet_of_reflection": "용의 숨결을 되돌림",
+      "amulet_of_strangulation": "매 턴 체력 감소 · 저주받으면 벗을 수 없음",
+      "amulet_of_restful_sleep": "착용하면 잠듦",
+      "amulet_of_change": "행운에 따라 능력치가 바뀜",
+      "amulet_of_magical_breathing": "웅덩이를 안전하게 건넘",
+      "amulet_of_flying": "함정을 밟지 않고 웅덩이를 건넘",
+      "amulet_of_unchanging": "변이·변환 효과를 막음"
+    },
+    "WANDS": {
+      "gandalf_grey_staff": {
+        "name": "회색 간달프의"
+      },
+      "saruman_staff": {
+        "name": "사루만의"
+      },
+      "gandalf_white_staff": {
+        "name": "백색 간달프의"
+      },
+      "magic_missile": {
+        "name": "마법 화살"
+      },
+      "lightning": {
+        "name": "번개"
+      },
+      "fire": {
+        "name": "화염"
+      },
+      "cold": {
+        "name": "냉기"
+      },
+      "digging": {
+        "name": "굴착"
+      },
+      "swapping": {
+        "name": "위치 교환"
+      },
+      "gust": {
+        "name": "돌풍"
+      },
+      "slow_monster": {
+        "name": "둔화"
+      },
+      "haste_monster": {
+        "name": "가속"
+      },
+      "teleport_away": {
+        "name": "밀어내기"
+      },
+      "cancel": {
+        "name": "무력화"
+      }
+    },
+    "TOOLS": {
+      "tinning_kit": {
+        "name": "통조림 도구"
+      },
+      "magic_marker": {
+        "name": "마법 표식기"
+      }
+    },
+    "curseText": {
+      "m1": " (저주)"
+    },
+    "socketText": {
+      "m1": "루비",
+      "m2": "사파이어",
+      "m3": "에메랄드",
+      "m4": "토파즈"
+    },
+    "blessPrefix": {
+      "m1": "축복받은 "
+    },
+    "describe": {
+      "m1": "금화 {count}",
+      "m2": "{corpseName} 고기 통조림",
+      "m3": "{corpseName}의 시체",
+      "m4": "식량 {count}개",
+      "m5": "식량",
+      "m6": "옌더의 증표",
+      "m7": "이름 없는 목걸이",
+      "m8": "목걸이",
+      "m9": "불꽃의 루비",
+      "m10": "서리의 사파이어",
+      "m11": "생명의 에메랄드",
+      "m12": "수호의 토파즈",
+      "m13": "원소 보석",
+      "m14": "다이달로스의 나침반",
+      "m15": "미다스의 건틀릿",
+      "m16": "시간의 모래시계",
+      "m17": "불사조의 깃털",
+      "m18": " (대기 {relicCooldown}턴)",
+      "m19": "전설 유물",
+      "m20": "축복의 기름",
+      "m21": "{blessPrefix}물",
+      "m22": "희석된 ",
+      "m23": "이름 없는",
+      "m24": "{v}{blessPrefix}{v2} 포션",
+      "m25": "포션",
+      "m26": "{blessPrefix}{v} 주문서",
+      "m27": "주문서",
+      "m28": "빈 마법책",
+      "m29": "{v} 마법책",
+      "m30": "표지가 낡은 마법책",
+      "m31": "{blessPrefix}{v} 반지",
+      "m32": "반지",
+      "m33": "{blessPrefix}{v} 지팡이",
+      "m34": "지팡이",
+      "m35": "{base} ({v}회)",
+      "m36": "{name} ({v}회분)",
+      "m37": "도구",
+      "m38": "{v} ({v2}회)",
+      "m39": "이름 없는 무기",
+      "m40": "이름 없는 갑옷"
+    },
+    "itemPower": {
+      "m1": "화상 (턴당 2 지속 피해)",
+      "m2": "동결 (25% 확률 1턴 정지)",
+      "m3": "흡혈 (처치 시 HP +2 회복)",
+      "m4": "수호 (방어력 +1, 회피 +2)",
+      "m5": "소켓 세공용 보석",
+      "m6": "비밀문 & 미로 탐지",
+      "m7": "100G당 공격력 +1",
+      "m8": "시간 정지 3턴 (쿨 50턴)",
+      "m9": "치명상 시 1회 완전 부활",
+      "m10": "고대 전설 유물",
+      "m11": "동결",
+      "m12": "흡혈",
+      "m13": "때리기 {weaponDamageOf} · 쏘기 {fire}{signed}{sock}",
+      "m14": "피해 {weaponDamageOf} · 엑스칼리버 +3명중 +5피해{signed}{sock}",
+      "m15": "쏘기 {weaponDamageOf} · 던지기 {damage}{sock}",
+      "m16": "피해 {weaponDamageOf}{signed}{sock}",
+      "m17": " [수호]",
+      "m18": "방어력 {defenseOf}{sock}",
+      "m19": "방어력 {v}{n}",
+      "m20": "힘 {v}{n}",
+      "m21": "명중 +{n}",
+      "m22": "피해 +{n}",
+      "m23": "건강 +{n}",
+      "m24": "목걸이 효과",
+      "m25": "잉크 {v} · 주문서/마법책 작성",
+      "m26": "마법 표식기로 주문을 기록할 수 있음"
+    },
+    "looks": {
+      "potion": {
+        "0": "빨간",
+        "1": "파란",
+        "2": "초록",
+        "3": "노란",
+        "4": "검은",
+        "5": "갈색",
+        "6": "은빛",
+        "7": "보라",
+        "8": "주황",
+        "9": "하얀",
+        "10": "탁한",
+        "11": "반짝이는",
+        "12": "거품 이는",
+        "13": "짙은",
+        "14": "투명한"
+      },
+      "ring": {
+        "0": "루비",
+        "1": "사파이어",
+        "2": "에메랄드",
+        "3": "다이아몬드",
+        "4": "오팔",
+        "5": "호박",
+        "6": "흑요석",
+        "7": "진주",
+        "8": "자수정",
+        "9": "석류석",
+        "10": "터키석",
+        "11": "마노",
+        "12": "철",
+        "13": "강철",
+        "14": "구리",
+        "15": "놋쇠",
+        "16": "청동",
+        "17": "은",
+        "18": "금",
+        "19": "백금",
+        "20": "유리",
+        "21": "나무",
+        "22": "뼈",
+        "23": "산호",
+        "24": "수정",
+        "25": "흑진주",
+        "26": "월장석",
+        "27": "비취",
+        "28": "석영",
+        "29": "자철석",
+        "30": "황동"
+      },
+      "amulet": {
+        "0": "원형",
+        "1": "구형",
+        "2": "타원형",
+        "3": "삼각형",
+        "4": "피라미드형",
+        "5": "사각형",
+        "6": "오목한",
+        "7": "육각형",
+        "8": "팔각형",
+        "9": "오각형",
+        "10": "정육면체",
+        "11": "마름모형"
+      },
+      "wand": {
+        "0": "떡갈나무",
+        "1": "주목",
+        "2": "은",
+        "3": "구리",
+        "4": "놋쇠",
+        "5": "상아",
+        "6": "수정",
+        "7": "흑단",
+        "8": "대나무",
+        "9": "주석",
+        "10": "백금",
+        "11": "뼈"
+      },
+      "spellbook": {
+        "0": "양피지 표지",
+        "1": "벨럼 표지",
+        "2": "천 표지",
+        "3": "가죽 표지",
+        "4": "흰 표지",
+        "5": "붉은 표지"
+      }
+    },
+    "syllables": {
+      "0": "아",
+      "1": "나",
+      "2": "리",
+      "3": "무",
+      "4": "카",
+      "5": "젠",
+      "6": "토",
+      "7": "바",
+      "8": "시",
+      "9": "루",
+      "10": "네",
+      "11": "포",
+      "12": "구",
+      "13": "라",
+      "14": "미",
+      "15": "델",
+      "16": "하",
+      "17": "온",
+      "18": "즈",
+      "19": "윽"
+    },
+    "appearance": {
+      "potion": "{look} 포션",
+      "ring": "{look} 반지",
+      "amulet": "{look} 목걸이",
+      "wand": "{look} 지팡이",
+      "spellbook": "{look} 마법책",
+      "scroll": "「{title}」이라 적힌 주문서"
+    }
+  },
+  "rogueCodex": {
+    "CODEX_ENTRIES": {
+      "weapon_sting": {
+        "name": "스팅",
+        "categoryLabel": "무기",
+        "flavor": "호빗 도적이 {v}% 확률로 미스릴 갑옷과 함께 지니고 출발하는 작은 검. 배낭에 있으면 벽과 시야에 관계없이 주변 5칸의 오크를 감지해 푸르게 빛난다.",
+        "masteryFlavor": "푸른빛이 켜지는 순간 발걸음을 멈춘다. 이제 보이지 않는 오크의 접근도 놓치지 않는다."
+      },
+      "weapon_dagger": {
+        "name": "단검",
+        "flavor": "가장 짧고 가벼운 날붙이. 좁은 통로에서도 거추장스럽지 않게 휘두를 수 있다.",
+        "masteryFlavor": "가볍다고 얕본 괴물들이 수없이 쓰러졌다. 던져서 맞히는 손맛이 일품이다."
+      },
+      "weapon_mace": {
+        "name": "철퇴",
+        "flavor": "묵직한 쇠뭉치가 달린 둔기. 단단한 껍질을 가진 괴물도 뼈째 으스러뜨린다.",
+        "masteryFlavor": "처음 던전에 발을 들였을 때 손에 쥐여 있던 무게감. 끝까지 믿음직하다."
+      },
+      "weapon_spear": {
+        "name": "창",
+        "flavor": "날카로운 쇠촉이 달린 긴 자루. 거리를 두고 찌르거나 멀리 던지기에 알맞다.",
+        "masteryFlavor": "적의 손이 닿지 않는 거리에서 급소를 꿰뚫는 법을 완벽히 익혔다."
+      },
+      "weapon_dart": {
+        "name": "표창",
+        "flavor": "한 손에 쏙 들어오는 얇은 쇳조각. 여러 장을 겹쳐 쥐고 빠르게 던진다.",
+        "masteryFlavor": "손가락 끝의 스냅만으로 날아가는 궤적이 적의 목덜미에 정확히 꽂힌다."
+      },
+      "weapon_short_bow": {
+        "name": "단궁",
+        "flavor": "짧게 휜 나무 활. 휘두르면 막대기일 뿐이지만, 시위에 화살을 걸면 멀리서 먼저 친다.",
+        "masteryFlavor": "좁은 복도 끝에서 다가오는 발소리를 셀 틈도 없이 시위가 먼저 울렸다."
+      },
+      "weapon_long_bow": {
+        "name": "장궁",
+        "flavor": "키만 한 길이의 활. 당기기 무겁지만 떠난 살이 한층 깊게 박힌다.",
+        "masteryFlavor": "멀리서부터 한 발씩 꽂아 넣어, 적이 곁에 닿을 때쯤엔 이미 끝나 있었다."
+      },
+      "weapon_elven_bow": {
+        "name": "요정족 활",
+        "flavor": "요정의 손으로 다듬은 가벼운 활. 시위가 거의 소리를 내지 않는다.",
+        "masteryFlavor": "숨소리보다 조용한 시위가 깊은 층의 괴물들을 차례로 눕혔다."
+      },
+      "weapon_sayha_bow": {
+        "name": "사이하의 활",
+        "flavor": "바람의 힘이 깃들었다는 전설의 활. 쏜 살이 바람을 타고 더 멀리, 더 세게 날아간다.",
+        "masteryFlavor": "바람이 등을 떠미는 듯한 연사 앞에서 어떤 괴물도 거리를 좁히지 못했다."
+      },
+      "weapon_crossbow": {
+        "name": "석궁",
+        "flavor": "개머리에 활을 가로로 얹은 쇠뇌. 다시 걸기가 느려 한 번에 한 발뿐이지만, 그 한 발이 무겁다.",
+        "masteryFlavor": "시위를 거는 동안의 긴 숨 뒤에, 한 발로 끝나는 싸움이 늘어 갔다."
+      },
+      "weapon_bolt": {
+        "name": "볼트",
+        "flavor": "석궁에 거는 짧고 굵은 쇠살. 활에는 걸리지 않고, 손으로 던지면 긁히는 정도다.",
+        "masteryFlavor": "두꺼운 가죽도 비늘도 가리지 않고 한 발에 꿰뚫었다."
+      },
+      "weapon_pick-axe": {
+        "name": "곡괭이",
+        "flavor": "쥔 채 벽으로 걸어가면 벽을 파고, 계단이 없는 곳에서 내려가면 발밑을 판다.",
+        "masteryFlavor": "땅을 파던 손으로 휘두른 날이 괴물의 두개골까지 파고들었다."
+      },
+      "weapon_arrow": {
+        "name": "화살",
+        "flavor": "깃이 달린 곧은 살대. 활에 걸어 쏘아야 제 힘이 나고, 손으로 던지면 긁히는 정도다.",
+        "masteryFlavor": "시위를 떠난 살이 연달아 날아가 다가오기도 전에 적을 쓰러뜨렸다."
+      },
+      "weapon_long_sword": {
+        "name": "장검",
+        "flavor": "균형 잡힌 칼날과 손잡이를 지닌 표준 검. 베고 찌르는 데 부족함이 없다.",
+        "masteryFlavor": "가장 많은 모험가가 쥐고 내려가며 던전의 기본기를 닦은 칼이다."
+      },
+      "weapon_two-handed_sword": {
+        "name": "양손검",
+        "flavor": "두 손으로 온 힘을 실어 내려치는 거대한 검. 휘두르는 궤적마다 바람을 가른다.",
+        "masteryFlavor": "육중한 무게를 완벽히 통제할 때 나오는 파괴력은 어떤 방어구도 찢는다."
+      },
+      "weapon_silver_arrow": {
+        "name": "은화살",
+        "flavor": "순은으로 벼려낸 귀한 화살. 사악한 기운을 태우듯 날카롭게 번뜩인다.",
+        "masteryFlavor": "은빛 궤적을 남기며 날아가 깊은 층의 요물들을 단숨에 꿰뚫었다."
+      },
+      "weapon_mithril_arrow": {
+        "name": "미스릴 화살",
+        "flavor": "미스릴로 촉을 두드린 화살. 가벼운데도 과녁에 닿으면 깊이 박힌다.",
+        "masteryFlavor": "푸른 빛줄기가 어둠을 가를 때마다 한 마리씩 쓰러졌다."
+      },
+      "weapon_oriharukon_arrow": {
+        "name": "오리하루콘 화살",
+        "flavor": "전설의 금속 오리하루콘으로 벼린 화살. 시위를 떠나는 소리부터 다르다.",
+        "masteryFlavor": "가장 깊은 층의 괴물들도 이 화살 앞에서는 갑옷이 종잇장이었다."
+      },
+      "weapon_silver_sword": {
+        "name": "진은검",
+        "flavor": "은을 통째로 두들겨 폈다. 가볍지 않은데 손에 착 붙는다.",
+        "masteryFlavor": "날이 상하지 않는 것이 이 칼의 값이다. 스물여섯 층을 끝까지 같이 내려간 사람이 적지 않다."
+      },
+      "weapon_thirsty_sword": {
+        "name": "목마른 자의 검",
+        "flavor": "검붉은 칼날이 피를 갈구하듯 섬뜩하게 빛난다. 베인 상처가 쉽게 아물지 않는다.",
+        "masteryFlavor": "검이 품은 굶주림을 달래며 수많은 적의 숨통을 끊어 놓았다."
+      },
+      "weapon_magic_sword": {
+        "name": "마법의 검",
+        "flavor": "푸른빛 마력이 칼날 전체를 감싸고 있다. 공기를 벨 때마다 청명한 울림이 난다.",
+        "masteryFlavor": "마력과 칼끝이 완벽한 일치를 이루어 적의 살과 영혼을 함께 베어 넘긴다."
+      },
+      "weapon_knight_sword": {
+        "name": "기사의 검",
+        "flavor": "기사단의 영예가 서린 명검. 흠잡을 데 없는 강도와 날카로움을 자랑한다.",
+        "masteryFlavor": "어둠 속에서도 명예를 잃지 않고 마왕의 권속들을 베어 넘긴 용사의 검이다."
+      },
+      "weapon_baphomet_sword": {
+        "name": "바포메트의 검",
+        "flavor": "심연의 지배자가 썼다는 전설의 마검. 손에 쥐는 순간 파멸의 기운이 온몸을 휘감는다.",
+        "masteryFlavor": "지하 26층의 바닥을 밟고 증표를 탈환한 전설적인 자만이 이 검의 진정한 주인이 된다."
+      },
+      "armor_leather": {
+        "name": "가죽 갑옷",
+        "categoryLabel": "방어구",
+        "flavor": "질긴 가죽을 덧대어 만든 경량 갑옷. 움직임이 둔해지지 않는다.",
+        "masteryFlavor": "가벼운 발걸음으로 천 걸음 넘게 미궁을 누비며 긁힌 상처들을 막아 주었다."
+      },
+      "armor_ring_mail": {
+        "name": "사슬 고리 갑옷",
+        "flavor": "가죽 겉면에 쇠고리를 촘촘히 엮어 박은 갑옷. 초기 탐색에 든든하다.",
+        "masteryFlavor": "모험의 첫걸음부터 몸을 지켜 준 쇠고리들. 그 울림이 이제 익숙하다."
+      },
+      "armor_scale_mail": {
+        "name": "비늘 갑옷",
+        "flavor": "물고기 비늘 모양의 쇠 조각을 겹쳐 만든 갑옷. 베는 공격에 강하다.",
+        "masteryFlavor": "겹겹이 맞물린 비늘들이 빗발치는 칼날을 튕겨내며 깊은 층까지 버텨냈다."
+      },
+      "armor_chain_mail": {
+        "name": "사슬 갑옷",
+        "flavor": "단단한 강철 쇠사슬을 꼼꼼하게 엮은 정통 사슬 갑옷.",
+        "masteryFlavor": "묵직한 쇠사슬의 무게에 익숙해진 발걸음으로 수많은 전장을 돌파했다."
+      },
+      "armor_banded_mail": {
+        "name": "띠 갑옷",
+        "flavor": "넓은 쇠 띠를 가로로 이어 붙인 갑옷. 몸통을 단단히 조여 보호한다.",
+        "masteryFlavor": "단단한 강철 띠가 흉부를 든든하게 받쳐 주어 치명적인 타격을 여러 번 넘겼다."
+      },
+      "armor_plate_mail": {
+        "name": "판금 갑옷",
+        "flavor": "통쇠를 두드려 만든 중갑. 웬만한 괴물의 발톱은 흠집도 내지 못한다.",
+        "masteryFlavor": "강철의 요새가 되어 미궁의 사투 속에서도 온전한 몸으로 살아남았다."
+      },
+      "armor_mithril_mail": {
+        "name": "미스릴 갑옷",
+        "flavor": "은빛 마법 금속으로 직조한 보물. 깃털처럼 가벼우면서도 강철보다 단단하다.",
+        "masteryFlavor": "마법의 탄성과 가벼움 덕에 어둠 속에서도 바람처럼 거침없이 나아갔다."
+      },
+      "armor_dragon_mail": {
+        "name": "용비늘 갑옷",
+        "flavor": "고대 용의 가죽과 비늘을 통째로 가공한 전설의 방어구.",
+        "masteryFlavor": "용의 위압감이 서린 비늘 아래서 그 어떤 괴물도 두렵지 않게 되었다."
+      },
+      "armor_baphomet_mail": {
+        "name": "바포메트의 갑옷",
+        "flavor": "심연의 군주가 입었던 최고의 갑옷. 물리적인 방어를 초월한 절대적인 위엄을 지닌다.",
+        "masteryFlavor": "지하 최심부의 악몽을 뚫고 지나온 자만이 걸칠 수 있는 불멸의 갑주다."
+      },
+      "scroll_magic_mapping": {
+        "name": "지도",
+        "categoryLabel": "주문서",
+        "flavor": "읽는 순간 머릿속에 현재 층의 방과 복도, 비밀문의 배치가 훤히 그려진다.",
+        "masteryFlavor": "미궁의 윤곽을 꿰뚫어 보며 어둠 속에서도 헤매지 않고 계단을 찾아냈다."
+      },
+      "scroll_teleport": {
+        "name": "순간이동",
+        "flavor": "공간을 뒤틀어 시전자를 층 내의 무작위 안전한 바닥으로 즉시 옮긴다.",
+        "masteryFlavor": "절체절명의 위기에서 순간이동 주문서 한 장으로 수없이 목숨을 건졌다."
+      },
+      "scroll_enchant_weapon": {
+        "name": "무기 강화",
+        "flavor": "손에 쥔 무기에 마법을 깃들여 명중과 피해를 높인다. +6 위로는 실패 시 부서질 수 있다.",
+        "masteryFlavor": "숫자가 올라갈 때마다 뿜어내는 날카로운 빛이 모험의 든든한 힘이 되었다."
+      },
+      "scroll_enchant_armor": {
+        "name": "갑옷 강화",
+        "flavor": "착용한 갑옷의 방어력을 1단계 높인다. +4 위로는 실패 시 산산조각이 난다.",
+        "masteryFlavor": "방어력 한 끗의 차이가 생사를 가르는 순간마다 단단하게 몸을 감싸 주었다."
+      },
+      "scroll_blessed_enchant": {
+        "name": "축복받은 강화",
+        "flavor": "무기든 갑옷이든 안전 구간 안에서 한 번에 1~3 단계를 끌어올린다. 천장을 넘는 만큼은 흩어지고, ",
+        "flavor_2": "천장 위에서는 보통 강화 주문서와 다를 바 없다.",
+        "masteryFlavor": "벼려 올리는 길을 몇 번이고 단숨에 건너뛰어, 아껴 둔 주문서가 그만큼 쌓였다."
+      },
+      "scroll_identify": {
+        "name": "감정",
+        "flavor": "배낭 속 미지의 물건 하나를 골라 진짜 정체와 손질 수치, 저주 여부를 밝혀낸다.",
+        "masteryFlavor": "의심과 호기심 속에서 물건의 본질을 밝혀내며 지혜를 쌓았다."
+      },
+      "scroll_remove_curse": {
+        "name": "저주 해제",
+        "flavor": "착용한 장비에 걸린 사악한 저주를 풀어 벗거나 버릴 수 있게 해 준다.",
+        "masteryFlavor": "손에 달라붙어 떨어지지 않던 저주받은 무기와 반지를 말끔히 정화했다."
+      },
+      "scroll_aggravate_monsters": {
+        "name": "도발",
+        "flavor": "찢어지는 듯한 괴성을 울려 현재 층의 모든 잠든 괴물을 깨우고 흥분시킨다.",
+        "masteryFlavor": "위험을 무릅쓰고 적들을 일깨워 한꺼번에 섬멸하는 경지에 다다랐다."
+      },
+      "scroll_transmutation": {
+        "name": "재련",
+        "flavor": "배낭의 장비를 같은 종류의 다른 무작위 장비로 신비롭게 재연성한다.",
+        "masteryFlavor": "연금술의 오의를 깨달아 잉여 장비에서 진귀한 보물을 연성해 냈다."
+      },
+      "scroll_sleep": {
+        "name": "수면",
+        "flavor": "달콤한 최면의 기운이 퍼지며 시전자를 몇 턴 동안 깊은 잠에 빠뜨린다.",
+        "masteryFlavor": "잠든 사이 덮쳐오는 위험을 겪으며 방심하지 않는 법을 배웠다."
+      },
+      "potion_healing": {
+        "name": "체력 회복",
+        "categoryLabel": "포션",
+        "flavor": "마시면 상처가 아물며 체력을 회복한다. 체력이 가득 차 있으면 최대 체력이 오른다.",
+        "masteryFlavor": "피투성이가 된 사투의 현장에서 한 모금의 안식으로 생명을 이어갔다."
+      },
+      "potion_extra_healing": {
+        "name": "고급 체력 회복",
+        "flavor": "진한 생명력이 농축된 포션. 막대한 체력을 회복하고 최대 체력을 크게 늘려 준다.",
+        "masteryFlavor": "심장이 터질 듯한 중상 속에서도 단번에 온몸에 활력을 되찾아 준 영약이다."
+      },
+      "potion_strength": {
+        "name": "용기",
+        "flavor": "마시는 순간 근육이 부풀어 오르며 영구적으로 힘(근력)이 1 증가한다.",
+        "masteryFlavor": "끓어오르는 용기와 힘으로 거구의 괴물들을 주먹만으로 압도했다."
+      },
+      "potion_restore_strength": {
+        "name": "해독",
+        "flavor": "독이나 괴물의 수법으로 깎여 나간 힘을 원래의 최대치까지 단숨에 되돌린다.",
+        "masteryFlavor": "탁한 독기를 씻어내고 온전한 근력을 되찾는 비결을 완전히 체득했다."
+      },
+      "potion_poison": {
+        "name": "독",
+        "flavor": "지독한 독약. 마시면 근력이 깎여 나가며 힘이 빠진다. 던져서 맞히면 상대에게도 듣는다.",
+        "masteryFlavor": "쓴맛을 보며 독의 치명성을 깨달았고, 던져서 적을 약화시키는 법을 익혔다."
+      },
+      "potion_blindness": {
+        "name": "암흑",
+        "flavor": "시신경을 마비시켜 잠시 동안 사방이 칠흑 같은 어둠으로 뒤덮인다.",
+        "masteryFlavor": "앞이 보이지 않는 공포 속에서도 발자국 소리와 육감만으로 살아남았다."
+      },
+      "potion_confusion": {
+        "name": "혼란",
+        "flavor": "마음이 어지러워지며 가려는 방향과 다른 곳으로 발걸음이 헛딛게 된다.",
+        "masteryFlavor": "비틀거리는 혼란 속에서도 벽을 짚고 균형을 유지하는 요령을 배웠다."
+      },
+      "potion_detect_monsters": {
+        "name": "생명 탐지",
+        "flavor": "벽 너머에 숨어 있는 모든 괴물의 위치와 기척이 훤히 드러난다.",
+        "masteryFlavor": "어둠 속에 웅크린 매복을 미리 감지하여 언제나 먼저 칼을 뽑았다."
+      },
+      "potion_revival": {
+        "name": "소생",
+        "flavor": "쓰러진 동료의 입에 흘려 넣으면 꺼져 가던 숨이 돌아온다 — 곁에 서야 닿는다.",
+        "masteryFlavor": "위험을 무릅쓰고 걸어 들어가 동료를 끌어냈다. 혼자였다면 셋 다 남지 않았다."
+      },
+      "ring_protection": {
+        "name": "보호",
+        "categoryLabel": "반지",
+        "flavor": "착용자의 몸 주위에 보이지 않는 보호막을 둘러 방어력을 높인다.",
+        "masteryFlavor": "천 걸음을 함께하며 수많은 칼끝을 튕겨내 준 가장 믿음직한 수호의 고리다."
+      },
+      "ring_add_strength": {
+        "name": "힘",
+        "flavor": "손가락에 끼고 있는 동안 근력을 추가로 끌어올린다.",
+        "masteryFlavor": "반지가 주는 강력한 완력으로 무거운 칼을 깃털처럼 휘두르며 걸어왔다."
+      },
+      "ring_regeneration": {
+        "name": "재생",
+        "flavor": "걸을 때마다 상처가 빠르게 아문다. 대가로 허기가 훨씬 빨리 찾아온다.",
+        "masteryFlavor": "식량을 태우며 상처를 치유하는 절묘한 타이밍을 완벽히 다루게 되었다."
+      },
+      "ring_searching": {
+        "name": "탐색",
+        "flavor": "숨겨진 비밀문과 위험한 함정을 저절로 찾아낼 확률이 크게 오른다.",
+        "masteryFlavor": "반지의 공명 덕분에 벽 뒤에 숨은 길과 바닥의 덫을 한눈에 간파했다."
+      },
+      "ring_sustain_strength": {
+        "name": "힘 유지",
+        "flavor": "독이나 괴물의 능력에 의해 힘이 깎이는 것을 완벽하게 막아 준다.",
+        "masteryFlavor": "어떤 맹독과 흡혈 괴물 앞에서도 근력을 잃지 않고 굳건히 버텨냈다."
+      },
+      "ring_slow_digestion": {
+        "name": "소화 억제",
+        "flavor": "위장의 활동을 늦춰 배고픔이 찾아오는 속도를 크게 줄인다.",
+        "masteryFlavor": "식량이 마른 황량한 층에서도 여유롭게 미궁 구석구석을 탐험했다."
+      },
+      "ring_teleportation": {
+        "flavor": "불안정한 공간 마력이 깃들어 걸핏하면 엉뚱한 곳으로 순간이동한다.",
+        "masteryFlavor": "시도 때도 없이 뒤틀리는 공간 속에서도 침착하게 전열을 가다듬었다."
+      },
+      "ring_see_invisible": {
+        "name": "투명 보기",
+        "flavor": "시야를 비틀어 모습 없는 팬텀까지 드러낸다.",
+        "masteryFlavor": "보이지 않는 사냥꾼의 숨결까지 읽으며 어둠을 걸었다."
+      },
+      "ring_adornment": {
+        "name": "장식",
+        "flavor": "눈부시게 아름다운 장신구. 원작처럼 점수로 10 gold의 값어치를 한다.",
+        "masteryFlavor": "아무런 힘도 없지만 어두운 미궁에서 손가락을 빛내 준 소박한 벗이다."
+      },
+      "ring_aggravate_monsters": {
+        "name": "몬스터 도발",
+        "flavor": "저주받은 반지. 층의 모든 몬스터를 깨워 착용자를 향하게 만든다.",
+        "masteryFlavor": "미궁 전체의 적의를 한몸에 받으면서도 끝까지 살아남았다."
+      },
+      "ring_dexterity": {
+        "name": "민첩",
+        "flavor": "손끝의 감각을 높여 공격의 명중 보정을 준다.",
+        "masteryFlavor": "칼끝이 빈틈을 놓치지 않는 경지에 이르렀다."
+      },
+      "ring_increase_damage": {
+        "name": "피해 증가",
+        "flavor": "무기의 타격에 반지의 수치만큼 피해를 더한다.",
+        "masteryFlavor": "한 번의 일격이 더 깊고 무겁게 박혔다."
+      },
+      "ring_stealth": {
+        "name": "은신",
+        "flavor": "발걸음을 숨겨 잠든 몬스터를 깨우지 않는다.",
+        "masteryFlavor": "적의 코앞을 지나도 잠을 깨우지 않는 조용한 걸음을 익혔다."
+      },
+      "ring_maintain_armor": {
+        "name": "갑옷 유지",
+        "flavor": "아쿠에이터의 부식 공격으로부터 갑옷을 지켜 준다.",
+        "masteryFlavor": "갑옷을 지키는 힘을 믿고 녹아내리는 방 앞에서도 물러서지 않았다."
+      },
+      "wand_magic_missile": {
+        "name": "마법 화살",
+        "categoryLabel": "지팡이",
+        "flavor": "목표를 향해 순수한 마력 탄환(2d4)을 쏘아 보낸다. 빗나가지 않는다.",
+        "masteryFlavor": "원거리의 적을 정확히 격추하며 지팡이 마법의 기본기를 완성했다."
+      },
+      "wand_lightning": {
+        "name": "번개",
+        "flavor": "눈부신 전격(6d6)을 발사하여 일직선상의 적을 감전시켜 잿더미로 만든다.",
+        "masteryFlavor": "벽을 울리는 뇌성과 함께 강력한 몬스터 무리를 단숨에 제압했다."
+      },
+      "wand_fire": {
+        "name": "화염",
+        "flavor": "맹렬한 불꽃 줄기(6d6)를 뿜어내어 전방의 대상을 불사른다.",
+        "masteryFlavor": "어두운 복도를 새빨갛게 물들이며 심연의 괴물들을 태워 버렸다."
+      },
+      "wand_cold": {
+        "name": "냉기",
+        "flavor": "살을 에는 혹한의 냉기(6d6)를 내뿜어 적의 숨결마저 얼려 붙인다.",
+        "masteryFlavor": "영하의 냉기로 적의 진격을 꽁꽁 얼려 승기를 굳혔다."
+      },
+      "wand_slow_monster": {
+        "name": "둔화",
+        "flavor": "빛줄기를 맞은 괴물의 몸이 무거워져 이동과 공격 속도가 절반으로 떨어진다.",
+        "masteryFlavor": "재빠른 요괴들도 달팽이처럼 느리게 만들어 손쉽게 요리했다."
+      },
+      "wand_haste_monster": {
+        "name": "가속",
+        "flavor": "대상을 흥분시켜 속도를 두 배로 빠르게 만든다. 잘못 쏘면 큰 화를 부른다.",
+        "masteryFlavor": "위험천만한 마력의 흐름을 통제하여 마법의 극의를 이해했다."
+      },
+      "wand_teleport_away": {
+        "name": "밀어내기",
+        "flavor": "눈앞의 괴물을 현재 층의 머나먼 무작위 위치로 즉시 날려 버린다.",
+        "masteryFlavor": "목숨이 위태로운 근접전에서 위험한 강적을 저 멀리 추방했다."
+      },
+      "wand_digging": {
+        "name": "굴착",
+        "flavor": "전방의 단단한 벽을 파괴하여 새로운 통로를 뚫고 파편 피해를 입힌다.",
+        "masteryFlavor": "미궁의 지형을 제 뜻대로 주무르며 막힌 길을 자유자재로 뚫어냈다."
+      },
+      "wand_swapping": {
+        "name": "위치 교환",
+        "flavor": "시야 내의 괴물과 영웅의 위치를 순식간에 맞바꾸어 위기를 모면한다.",
+        "masteryFlavor": "공간을 뒤틀어 적을 함정에 빠뜨리고 위험한 포위망을 유유히 탈출했다."
+      },
+      "wand_gust": {
+        "name": "돌풍",
+        "flavor": "맹렬한 돌풍을 뿜어 적을 3칸 밀쳐내며, 벽 충돌 시 기절과 큰 피해를 준다.",
+        "masteryFlavor": "적들을 벽에 처박아 무력화하며 완벽한 전술적 거리두기를 완성했다."
+      },
+      "wand_cancel": {
+        "name": "무력화",
+        "flavor": "괴물이 지닌 모든 특수 수법과 마법 능력을 완전히 지워 버린다.",
+        "masteryFlavor": "위협적인 특수 공격을 무력화하여 평범한 짐승으로 격하시켰다."
+      },
+      "food_food_ration": {
+        "name": "식량",
+        "categoryLabel": "그 밖",
+        "flavor": "말린 고기와 딱딱한 빵으로 구성된 모험가의 비상 식량. 허기를 채워 준다.",
+        "masteryFlavor": "미궁의 어둠 속에서 한 입 베어 문 식량이 다시 걸어갈 힘을 주었다."
+      },
+      "amulet_amulet": {
+        "name": "옌더의 증표",
+        "flavor": "지하 26층 심연의 제단에 안치된 신비로운 부적. 이것을 쥐고 1층으로 살아 나가야 한다.",
+        "masteryFlavor": "던전의 가장 깊은 바닥에 도달해 영광의 증표를 손에 넣은 전설적인 위업이다."
+      },
+      "tool_tinning_kit": {
+        "flavor": "몬스터 시체를 통조림으로 밀봉해 부패와 독 피해를 막는다. 통조림은 제물이나 부활에 쓸 수 없다.",
+        "masteryFlavor": "위험한 시체를 보존해 식량으로 쓰는 법을 익혔다."
+      },
+      "tool_magic_marker": {
+        "flavor": "빈 주문서나 빈 마법책에 이미 알아낸 마법을 기록한다. 주문서보다 마법책은 더 많은 잉크가 든다.",
+        "masteryFlavor": "마법 표식기의 잉크를 아껴 필요한 마법 문서를 만들어 냈다."
+      }
+    },
+    "top": {
+      "m1": " 굴착할 때는 함께 가진 곡괭이로 바꿔 쥔다.",
+      "m2": "{character}의 무기를 본뜬 장비. {name}가 {v}% 확률로 착용하고 시작한다. 일반 던전 드롭으로는 나오지 않는다.{v2}",
+      "m3": "{character}의 무기로 수많은 싸움을 넘겼다. 이제 손에 익은 장비가 되어 다음 행동을 망설이지 않는다.",
+      "m4": "허기가 빨리 찾아온다",
+      "m5": "마법 효과가 지속된다",
+      "m6": "착용하는 동안 {v}.",
+      "m7": "천 걸음을 함께하며 이 반지의 힘을 익혔다.",
+      "m8": "목걸이",
+      "m9": "목에 걸어 마법 효과를 얻는 장신구다.",
+      "m10": "천 걸음 동안 목걸이의 힘과 함께했다.",
+      "m11": "{name} 마법책",
+      "m12": "지능으로 내용을 익히고 주문을 기억한다. 주문을 쓸 때는 마력을 쓴다.",
+      "m13": "같은 책을 거듭 연구해 주문을 오래 기억하게 되었다.",
+      "wandName": "{name} 지팡이"
+    },
+    "rareStartSource": {
+      "m1": "{name}의 희귀 시작 장비 · {v}%"
+    },
+    "weaponCodexSource": {
+      "m1": "도적의 희귀 시작 장비 · {v}% · 오크 감지 5칸",
+      "m2": "분수에서 얻는 유물 무기",
+      "m3": "고고학자의 시작 장비",
+      "m4": "{min}–{max}층",
+      "m5": "1–26층"
+    },
+    "itemCodexStats": {
+      "m1": "1–26층 · 허기 회복",
+      "m2": "시체 식량 · 독 저항, 용 화염/예티 냉기 저항, 망령 레벨 상승",
+      "m3": "층 {v}+ · 빈 주문서/마법책에 기록",
+      "m4": "층 {v}+ · 시체 보존 도구",
+      "m5": "지하 26층 · 승리의 증표",
+      "m6": "목걸이 · {depthStr}"
+    }
   }
 }

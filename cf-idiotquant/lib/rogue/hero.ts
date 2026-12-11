@@ -5,6 +5,7 @@
  * 레벨업은 갈수록 사건이 된다.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import { RARE_START_CHANCE, RARE_STARTS } from "./origins";
 import { activeRelicCombos } from "./relics";
 
@@ -47,14 +48,13 @@ export type WeaponSkill = 0 | 1 | 2 | 3;
  * 때 그 무기를 계속 써 볼 동기를 주기 위해서다.
  */
 const SKILL_HITS = [0, 20, 300, 900];
-const SKILL_NAME = ["미숙", "기초", "숙련", "전문"];
 const SKILL_RANK_NAME = ["unskilled", "basic", "skilled", "expert"];
 const SKILL_BONUSES = [{ hit: -4, damage: -2 }, { hit: 0, damage: 0 }, { hit: 2, damage: 1 }, { hit: 3, damage: 2 }];
 const ARMOR_SKILL_STEPS = [0, 1000, 5000];
 const ARMOR_SKILL_DEFENSE = [0, 0, 1, 2];
 
 export function weaponSkillName(level: number): string {
-    return SKILL_NAME[Math.max(0, Math.min(3, level))] ?? "미숙";
+    return [tr("rogueHero.weaponSkillName.m1"), tr("rogueHero.weaponSkillName.m2"), tr("rogueHero.weaponSkillName.m3"), tr("rogueHero.weaponSkillName.m4")][Math.max(0, Math.min(3, level))] ?? tr("rogueHero.weaponSkillName.m1");
 }
 
 /** 도감·외부 표기용 Rogue 무기숙련 단계명. */
@@ -125,7 +125,7 @@ export function weaponSkillTerms(hero: Hero, weapon?: Item): Term[] {
     const level = weaponSkillLevel(hero, weapon.type);
     const { hit, damage: dam } = weaponSkillBonus(level);
     const rank = weaponSkillRankName(level);
-    const label = `${rank} ${WEAPONS[weapon.type]?.name ?? "무기"}`;
+    const label = `${rank} ${WEAPONS[weapon.type]?.name ?? tr("rogueHero.weaponSkillTerms.m1")}`;
     return [{ n: hit, why: label, showZero: true }, { n: dam, why: label, showZero: true }];
 }
 
@@ -720,15 +720,15 @@ export function heroDefenseTerms(hero: Hero): Term[] {
     const armor = equippedArmor(hero);
     const armorSkill = armor ? ARMOR_SKILL_DEFENSE[armorSkillLevel(hero, armor.type)] ?? 0 : 0;
     const terms: Term[] = [
-        { n: defenseOf(heroArmor(hero)), why: "장비" },
-        { n: armorSkill, why: "갑옷 숙련" },
-        { n: hero.bonusDefense ?? 0, why: "성장" },
+        { n: defenseOf(heroArmor(hero)), why: tr("rogueHero.heroDefenseTerms.m1") },
+        { n: armorSkill, why: tr("rogueHero.heroDefenseTerms.m2") },
+        { n: hero.bonusDefense ?? 0, why: tr("rogueHero.heroDefenseTerms.m3") },
     ];
     // 기사단장의 전직 보상은 단추가 아니라 위기에서 저절로 서는 방벽이다.
-    if (hero.origin === "knight" && hero.level >= ADVANCE_LEVEL && hero.hp <= hero.maxHp / 2) terms.push({ n: 2, why: "불굴의 방벽" });
+    if (hero.origin === "knight" && hero.level >= ADVANCE_LEVEL && hero.hp <= hero.maxHp / 2) terms.push({ n: 2, why: tr("rogueHero.heroDefenseTerms.m4") });
     // 전직(`ADVANCE_LEVEL`)한 근위대는 대기 보너스가 깊어진다 — 「철벽의 자세」가
     // 켜는 값은 이 자리 하나다. `origins.ADVANCED_GUARD_BONUS` 가 그 수치를 쥔다.
-    if (hero.guarded && hero.origin === "knight" && !isDualWielding(hero)) terms.push({ n: hero.level >= ADVANCE_LEVEL ? ADVANCED_GUARD_BONUS : 2, why: "철벽 자세" });
+    if (hero.guarded && hero.origin === "knight" && !isDualWielding(hero)) terms.push({ n: hero.level >= ADVANCE_LEVEL ? ADVANCED_GUARD_BONUS : 2, why: tr("rogueHero.heroDefenseTerms.m5") });
     return terms;
 }
 
@@ -753,7 +753,7 @@ export function heroArmorClass(hero: Hero): number {
 
 /** Rogue식 방어 등급 식의 항 — 방어력이 늘수록 등급에서는 빼진다. */
 export function heroArmorClassTerms(hero: Hero): Term[] {
-    return [{ n: 10, why: "기본" }, ...heroDefenseTerms(hero).filter((term) => term.n !== 0).map((term) => ({ n: -term.n, why: term.why }))];
+    return [{ n: 10, why: tr("rogueHero.heroArmorClassTerms.m1") }, ...heroDefenseTerms(hero).filter((term) => term.n !== 0).map((term) => ({ n: -term.n, why: term.why }))];
 }
 
 /**
@@ -790,16 +790,16 @@ export interface Term {
  */
 export function heroHitTerms(hero: Hero, weapon = equippedWeapon(hero)): Term[] {
     return [
-        { n: proficiency(hero.level), why: "레벨" },
+        { n: proficiency(hero.level), why: tr("rogueHero.heroHitTerms.m1") },
         ...(weaponSkillTerms(hero, weapon).slice(0, 1)),
-        { n: strHitBonus(heroStr(hero), hero.level), why: "힘" },
-        { n: dexHitBonus(heroDexterity(hero)), why: "민첩" },
-        { n: ringSum(hero, "increase accuracy"), why: "명중 반지" },
-        ...(weapon?.type === "excalibur" ? [{ n: 3, why: "엑스칼리버" }] : []),
-        ...(encumbrance(hero) > 0 ? [{ n: -(encumbrance(hero) * 2 - 1), why: "과적" }] : []),
+        { n: strHitBonus(heroStr(hero), hero.level), why: tr("rogueHero.heroHitTerms.m2") },
+        { n: dexHitBonus(heroDexterity(hero)), why: tr("rogueHero.heroHitTerms.m3") },
+        { n: ringSum(hero, "increase accuracy"), why: tr("rogueHero.heroHitTerms.m4") },
+        ...(weapon?.type === "excalibur" ? [{ n: 3, why: tr("rogueHero.heroHitTerms.m5") }] : []),
+        ...(encumbrance(hero) > 0 ? [{ n: -(encumbrance(hero) * 2 - 1), why: tr("rogueHero.heroHitTerms.m6") }] : []),
         // NetHack 3.6.7의 find_roll_to_hit은 자연 Luck을 명중 보정에 더한다.
-        { n: hero.luck, why: "행운" },
-        ...(hasMatchedDualWield(hero) ? [{ n: 1, why: "쌍무기" }] : []),
+        { n: hero.luck, why: tr("rogueHero.heroHitTerms.m7") },
+        ...(hasMatchedDualWield(hero) ? [{ n: 1, why: tr("rogueHero.heroHitTerms.m8") }] : []),
         { n: meleePlus(weapon, "plusHit"), why: "enchant" },
     ];
 }
@@ -808,17 +808,17 @@ export function heroHitTerms(hero: Hero, weapon = equippedWeapon(hero)): Term[] 
 /** `withStr` 가 거짓이면 **힘 보정을 안 얹는다** — 이도류의 보조손이 그렇다. */
 export function heroDamTerms(hero: Hero, weapon = equippedWeapon(hero), withStr = true): Term[] {
     const terms: Term[] = [
-        ...(withStr ? [{ n: strDamBonus(heroStr(hero)), why: "힘" }] : []),
+        ...(withStr ? [{ n: strDamBonus(heroStr(hero)), why: tr("rogueHero.heroHitTerms.m2") }] : []),
         ...weaponSkillTerms(hero, weapon).slice(1).map((term) => ({ ...term, why: `${weaponSkillRankName(weaponSkillLevel(hero, weapon?.type ?? ""))} ${weaponLabel(weapon)}` })),
-        { n: ringSum(hero, "increase damage"), why: "피해 반지" },
-        ...(weapon?.type === "excalibur" ? [{ n: 5, why: "엑스칼리버" }] : []),
+        { n: ringSum(hero, "increase damage"), why: tr("rogueHero.heroDamTerms.m1") },
+        ...(weapon?.type === "excalibur" ? [{ n: 5, why: tr("rogueHero.heroHitTerms.m5") }] : []),
         { n: meleePlus(weapon, "plusDam"), why: "enchant" },
     ];
     const midas = hero.pack.some((it) => it.kind === "relic" && it.type === "midas_gauntlet")
         ? Math.min(10, Math.floor(hero.gold / 100))
         : 0;
     if (midas > 0) {
-        terms.push({ n: midas, why: "미다스" });
+        terms.push({ n: midas, why: tr("rogueHero.heroDamTerms.m2") });
     }
     for (const combo of activeRelicCombos(hero)) terms.push({ n: combo.damage, why: combo.name });
     return terms;
@@ -834,7 +834,7 @@ export function heroDamTerms(hero: Hero, weapon = equippedWeapon(hero), withStr 
  * 쥔 것이 없으면 「무기」로 둔다 — 어차피 `0` 이라 줄에 안 찍힌다(`terms()` 가 0 을 뺀다).
  */
 function weaponLabel(weapon: Item | undefined): string {
-    return weapon ? (WEAPONS[weapon.type]?.name ?? "무기") : "무기";
+    return weapon ? (WEAPONS[weapon.type]?.name ?? tr("rogueHero.weaponSkillTerms.m1")) : tr("rogueHero.weaponSkillTerms.m1");
 }
 
 /**

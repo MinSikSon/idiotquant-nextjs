@@ -116,12 +116,10 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                     <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label={t("researchLabel")}>
                         {isAdmin && <>
                         <p>
-                            <Link href="/screener">종목 발굴</Link>에서 국내·미국 주식을 흑자 여부, 거래량, 이익 대비 주가, 자산 대비 주가로 좁힐 수 있어요.
-                            수익성 조건과 자산 조건을 함께 걸면 두 기준을 모두 통과한 후보만 남습니다.
-                            퀀트 투자가 처음이라면 PBR 같은 기준 하나부터 정해 보세요.
+                            {t.rich("adminScreener", { link: chunks => <Link href="/screener">{chunks}</Link> })}
                         </p>
                         <p>
-                            <Link href="/analyze">종목 분석</Link>에서 현재가와 전략별 적정가치를 확인하세요.
+                            {t.rich("adminAnalyze", { link: chunks => <Link href="/analyze">{chunks}</Link> })}
                         </p>
                         </>}
                         {researchParagraphs.map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}

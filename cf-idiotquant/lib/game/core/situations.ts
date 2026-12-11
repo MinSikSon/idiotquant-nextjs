@@ -13,6 +13,7 @@
 // 있어야 수집이 끌어당긴다 — 채워진 뒤에야 알게 되면 그건 수집이 아니라 우연이다.
 // 판정과 표시가 **같은 사실**에서 나와야 어긋나지 않으므로 둘을 한자리에 둔다.
 
+import { localize } from "../i18n";
 import type { CardLane, TurnBuff } from "./types";
 
 /** 조건이 읽는 사실. 한 회차 동안 쌓인다. */
@@ -83,132 +84,81 @@ export function isMet(s: Situation, f: SituationFacts): boolean {
 
 const P = (now: number, goal: number): [number, number] => [Math.min(now, goal), goal];
 
-export const SITUATIONS: readonly Situation[] = [
+export const SITUATIONS: readonly Situation[] = localize<Situation, "name" | "scene" | "short" | "effect" | "when" | "how">(
+    "gameSituations", "", ["name", "scene", "short", "effect", "when", "how"], [
     /* ── 처음부터 갖고 있는 셋 ─────────────────────────────
        1997 이전에 그는 이 일을 잘하던 사람이었다. 갈래마다 하나씩. */
     {
-        id: "report", name: "보고서를 읽은 밤", lane: "info", starter: true,
-        scene: "야근을 하며 리포트를 끝까지 읽던 날들이 있었다.",
-        short: "국면 + 남은 턴", when: "무엇을 권할지 정하기 전에.",
-        effect: "지금 국면과 턴당 평균 등락, 그리고 이 국면이 몇 턴 더 가는지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
-        how: "처음부터 갖고 있다",
+        id: "report", lane: "info", starter: true,
         progress: () => P(1, 1),
         apply: b => ({ ...b, regimeDepth: Math.max(b.regimeDepth, 2) }),
     },
     {
-        id: "split", name: "나눠 담던 습관", lane: "act", starter: true,
-        scene: "한 번에 다 넣지 않는 것만은 몸에 배어 있었다.",
-        short: "수수료 절반", when: "여러 번에 걸쳐 담을 때.",
-        effect: "이번 턴 수수료와 거래세를 절반만 냅니다.",
-        how: "처음부터 갖고 있다",
+        id: "split", lane: "act", starter: true,
         progress: () => P(1, 1),
         apply: b => ({ ...b, feeMult: Math.min(b.feeMult, 0.5) }),
     },
     {
-        id: "burned", name: "한 번 데어 본 적 있다", lane: "guard", starter: true,
-        scene: "그 전에도 한 번, 크게 맞아 본 적이 있었다.",
-        short: "하락폭 40% 차단", when: "국면이 아래를 볼 때.",
-        effect: "이번 턴 내리는 폭만 40% 줄입니다. 오르는 쪽은 안 건드립니다.",
-        how: "처음부터 갖고 있다",
+        id: "burned", lane: "guard", starter: true,
         progress: () => P(1, 1),
         apply: b => ({ ...b, downshieldRatio: Math.max(b.downshieldRatio, 0.4) }),
     },
 
     /* ── 겪어야 얻는 것들 ─────────────────────────────── */
     {
-        id: "phone", name: "전화가 먼저 오던 시절", lane: "info",
-        scene: "묻지 않아도 먼저 알려 주는 사람이 있던 때가 있었다.",
-        short: "다음 1턴 미리보기", when: "이번 턴이 위험해 보일 때.",
-        effect: "다음 1턴의 등락을 차트에 유령 봉으로 미리 그려 줍니다. 이 턴의 매수에 근거가 됩니다.",
-        how: "한 챕터를 에너지 60 이상으로 끝낸다",
+        id: "phone", lane: "info",
         progress: f => P(f.bestChapterEndEnergy, 60),
         apply: b => ({ ...b, peekTurns: Math.max(b.peekTurns, 1) }),
     },
     {
-        id: "stoploss", name: "손절을 배운 날", lane: "act",
-        scene: "더 내려갈 수 있다는 것을, 그날 처음으로 인정했다.",
-        short: "−8% 자동 매도", when: "들고는 있어야 하는데 무서울 때.",
-        effect: "앞으로 3턴 동안, 하루에 −8% 아래로 빠지면 그 자리에서 전량 매도합니다.",
-        how: "손절을 세 번 맞는다",
+        id: "stoploss", lane: "act",
         progress: f => P(f.stopHits, 3),
         apply: b => ({ ...b, stopLoss: 0.08, stopLossTurns: Math.max(b.stopLossTurns, 3) }),
     },
     {
-        id: "explained", name: "설명할 수 있는 손실", lane: "guard",
-        scene: "잃었지만, 왜 그랬는지는 말할 수 있었다. 그 차이가 컸다.",
-        short: "근거 손실 절반", when: "근거는 있는데 결과가 불안할 때.",
-        effect: "근거를 대고 권했다가 잃어도, 에너지가 깎이는 폭이 절반이 됩니다.",
-        how: "근거를 대고 세 번 잃는다",
+        id: "explained", lane: "guard",
         progress: f => P(f.thesisLosses, 3),
         apply: b => ({ ...b, softenLoss: true }),
     },
     {
-        id: "kimsmile", name: "김 부장이 웃은 날", lane: "info",
-        scene: "그가 웃었다. 1997년 이후로 처음이었다.",
-        short: "이 턴 에너지 유지", when: "에너지가 한 칸 남았을 때.",
-        effect: "이번 턴에는 에너지가 저절로 줄지 않습니다. 이 턴의 매수에 근거가 됩니다.",
-        how: "김 부장에게 근거를 대고 세 번 연속 벌어 준다",
+        id: "kimsmile", lane: "info",
         progress: f => P(f.kimStreak, 3),
         apply: b => ({ ...b, noDecay: true, regimeDepth: Math.max(b.regimeDepth, 1) }),
     },
     {
-        id: "patience", name: "기다릴 줄 알게 됐다", lane: "guard",
-        scene: "아무것도 안 하는 것이 제일 어려운 일이라는 걸 알게 됐다.",
-        short: "에너지 유지 + 방어", when: "국면이 바뀌기를 기다릴 때.",
-        effect: "이번 턴 에너지가 저절로 줄지 않고, 내리는 폭도 20% 줄입니다.",
-        how: "한 챕터에서 다섯 번 기다린다",
+        id: "patience", lane: "guard",
         progress: f => P(f.waitsThisChapter, 5),
         apply: b => ({ ...b, noDecay: true, downshieldRatio: Math.max(b.downshieldRatio, 0.2) }),
     },
     {
-        id: "margin", name: "빚으로 산 적 있다", lane: "act",
-        scene: "없는 돈으로 사 봤다. 되긴 됐다. 다음이 문제였다.",
-        short: "현금의 2배까지", when: "확신이 설 때. 그리고 그때가 제일 위험할 때.",
-        effect: "이번 턴 현금의 두 배까지 살 수 있습니다. 대신 이번 턴 현금의 5%가 이자로 나갑니다.",
-        how: "근거 없이 권해 세 번 잃는다",
+        id: "margin", lane: "act",
         progress: f => P(f.blindLosses, 3),
         apply: b => ({ ...b, buyingPowerMult: Math.max(b.buyingPowerMult, 2), cashDrainPct: Math.max(b.cashDrainPct, 0.05) }),
     },
     {
-        id: "bottom", name: "바닥을 본 적 있다", lane: "info",
-        scene: "다 날린 적이 있다. 그 뒤로는 시장이 조금 다르게 보였다.",
-        short: "국면 + 다음 국면", when: "판을 열자마자.",
-        effect: "지금 국면과 남은 턴, 그리고 다음에 무엇이 오는지까지 알려 줍니다. 이 턴의 매수에 근거가 됩니다.",
-        how: "맡은 돈을 전부 날려 본다",
+        id: "bottom", lane: "info",
         progress: f => P(f.everRuined ? 1 : 0, 1),
         apply: b => ({ ...b, regimeDepth: Math.max(b.regimeDepth, 3) }),
     },
     {
-        id: "spread", name: "한 바구니에 안 담는다", lane: "act",
-        scene: "셋으로 나눠 두었더니, 하나가 무너져도 사무실은 남았다.",
-        short: "수수료 면제", when: "여러 자리를 한꺼번에 정리할 때.",
-        effect: "이번 턴 수수료와 거래세를 내지 않습니다.",
-        how: "세 종목을 들고 챕터를 끝낸다",
+        id: "spread", lane: "act",
         progress: f => P(f.mostHoldingsAtChapterEnd, 3),
         apply: b => ({ ...b, feeMult: 0 }),
     },
     {
-        id: "insider", name: "내부자 제보", lane: "info",
-        scene: "어디서 들었냐고는 아무도 묻지 않았다.",
-        short: "다음 2턴 미리보기", when: "알고는 싶은데 설명할 수는 없을 때.",
+        id: "insider", lane: "info",
         // **근거가 되지 않는 유일한 정보 카드다.** 알아본 것이 아니라 얻어들은 것이라서,
         // 고객은 받아들여도 에너지는 오르지 않는다.
-        effect: "다음 2턴의 등락을 미리 봅니다. 다만 이것은 **근거가 되지 않습니다** — 알아본 것이 아니라 얻어들은 것입니다.",
-        how: "근거 없이 권해 세 번 번다",
         progress: f => P(f.blindGains, 3),
         apply: b => ({ ...b, peekTurns: Math.max(b.peekTurns, 2) }),
         countsAsThesis: false,
     },
     {
-        id: "everyone", name: "남들은 다 벌었다", lane: "curse",
-        scene: "옆집이 두 배가 됐다는 말을 들은 날부터, 아무 말도 들리지 않았다.",
-        short: "이 턴 근거 불가", when: "쓰고 싶어서 쓰는 카드가 아니다.",
-        effect: "이번 턴에는 근거를 댈 수 없습니다. 무엇을 들고 있든 「믿어보십시오」가 됩니다.",
-        how: "근거 없이 권해 한 번 잃는다",
+        id: "everyone", lane: "curse",
         progress: f => P(f.blindLosses, 1),
         apply: b => ({ ...b, noThesis: true }),
     },
-] as const;
+]);
 
 export const SITUATION_BY_ID: Record<string, Situation> =
     Object.fromEntries(SITUATIONS.map(s => [s.id, s]));

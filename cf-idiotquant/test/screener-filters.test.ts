@@ -342,7 +342,17 @@ test("member mail picks are written in the subscriber's language", () => {
     assert.equal(ja.stocks[0].name, "サムスン電子");
     assert.equal(ja.name, "低PBR 黒字");
     assert.deepEqual(mailingPicks(rows, "KR", build), mailingPicks(rows, "KR", build, "ko"), "언어가 없으면 한국어");
-    assert.equal(mailingPicks([{ ...rows[0], ticker: "NVDA", name: "엔비디아", country: "US" }], "US", build, "en").stocks[0].name, "NVDA");
+    assert.equal(mailingPicks([{ ...rows[0], ticker: "NVDA", name: "엔비디아", country: "US" }], "US", build, "en").stocks[0].name, "NVIDIA");
+    assert.equal(mailingPicks([{ ...rows[0], ticker: "ZZZQ", name: "엔비디아", country: "US" }], "US", build, "en").stocks[0].name, "ZZZQ", "마스터에 없고 한글 이름뿐이면 티커");
+});
+
+test("member mail names US stocks from the broker master instead of repeating the ticker", () => {
+    const build = { ...EMPTY_BUILD };
+    const names = (locale: "ko" | "en" | "ja") => mailingPicks(["LGCL", "LX", "TSM"].map((ticker, index) =>
+        ({ ticker, name: ticker, country: "US", ncav_ratio: 1 - index / 10 })), "US", build, locale).stocks.map(stock => stock.name);
+    assert.deepEqual(names("ko"), ["루카스 GC", "레신핀테크 홀딩스(ADR)", "TSMC(ADR)"]);
+    assert.deepEqual(names("en"), ["LUCAS GC", "LEXINFINTECH HOLDINGS", "TAIWAN SEMICONDUCTOR MANUFACTURING"]);
+    assert.deepEqual(names("ja"), names("en"));
 });
 
 test("member mail drops US ADRs and holding companies even though scan rows carry only the ticker as name", async () => {

@@ -12,6 +12,8 @@
 import Phaser from "phaser";
 import { C, designSize, pixelScale } from "@/lib/game/ui/theme";
 import { TradingScene } from "@/lib/game/scenes/TradingScene";
+import { setGameLocale } from "@/lib/game/i18n";
+import type { Locale } from "@/i18n/locales";
 
 export interface GameOptions {
     /** 캔버스를 붙일 자리. PhaserGame.tsx 의 div. */
@@ -23,6 +25,8 @@ export interface GameOptions {
      * 넘긴다. 안 주면 theme 의 시스템 고정폭으로 떨어진다.
      */
     fontFamily?: string;
+    /** 화면 언어. 씬과 core 가 이 언어의 사전을 읽는다. 안 주면 한국어. */
+    locale?: Locale;
 }
 
 /**
@@ -33,6 +37,7 @@ export interface GameOptions {
  * 켤 때까지 아무 일도 안 일어나서, 모듈을 미리 받아 두는 것과 켜는 것을 가를 수 있다.
  */
 export function createGameConfig(o: GameOptions): Phaser.Types.Core.GameConfig {
+    setGameLocale(o.locale ?? "ko");
     // 짧은 쪽을 고정하고 긴 쪽을 이 칸에서 받는다. 그래야 FIT 의 배율이 칸에 정확히
     // 맞아떨어져 여백이 0 이 된다 — 격자를 통째로 고정하면 FIT 이 둘 중 작은 쪽에
     // 맞추느라 화면을 줄이고 나머지를 검은 띠로 남긴다.
@@ -84,7 +89,10 @@ export function createGameConfig(o: GameOptions): Phaser.Types.Core.GameConfig {
                 // `data ?? registry ?? loadProgress()` 에서 registry 가 언제나 이겨,
                 // 저장해 둔 인사이트가 한 번도 안 쓰인다(시작 유물이 늘 하나였다).
                 if (o.insightPoints !== undefined) game.registry.set("insightPoints", o.insightPoints);
-                if (o.fontFamily) game.registry.set("fontFamily", o.fontFamily);
+                // **일본어에서는 픽셀 폰트를 안 쓴다.** Galmuri 부분집합에서 가나와 한자를
+                // 덜어내서(fonts/README.md), 글자마다 다른 글꼴로 떨어져 한 줄이 얼룩진다.
+                // 시스템 고정폭(theme 의 FONT)으로 통째로 그린다.
+                if (o.fontFamily && o.locale !== "ja") game.registry.set("fontFamily", o.fontFamily);
             },
         },
     };

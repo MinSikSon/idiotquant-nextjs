@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import LineChart from "@/components/LineChart";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,7 @@ interface StockHeaderProps {
 }
 
 export const StockHeader = ({ data, isUs, isFixed }: StockHeaderProps) => {
+  const t = useTranslations("search");
   const { kiChart, kiPrice, usSearchInfo, usDetail, usDaily } = data;
 
   const config = useMemo(() => {
@@ -26,12 +28,12 @@ export const StockHeader = ({ data, isUs, isFixed }: StockHeaderProps) => {
       marketName: kiPrice?.output?.rprs_mrkt_kor_name,
       prdtName: kiChart?.output1?.hts_kor_isnm,
       price: Number(kiChart?.output1?.stck_prpr || 0).toLocaleString(),
-      currency: "원",
+      currency: t("won"),
       chartData: kiChart?.output2?.map((i: any) => Number(i.stck_clpr)).reverse() || [],
       chartCategory: kiChart?.output2?.map((i: any) => i.stck_bsop_date).reverse() || [],
       color: "#6366f1"
     };
-  }, [isUs, data]);
+  }, [isUs, data, t]);
 
   if (!config.prdtName) return null;
 

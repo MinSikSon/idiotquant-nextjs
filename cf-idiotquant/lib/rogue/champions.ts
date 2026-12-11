@@ -15,6 +15,7 @@
  *    - armory_floor (전설 무기고): 모루 주변에 고등급 무기/갑옷 다수 생성.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import { type Rng } from "./rng";
 import {
     type ChampionPrefix,
@@ -37,38 +38,38 @@ export interface ChampionDef {
 export const CHAMPION_DEFS: Record<ChampionPrefix, ChampionDef> = {
     blazing: {
         prefix: "blazing",
-        name: "타오르는",
+        get name() { return tr("rogueChampions.CHAMPION_DEFS.blazing.name"); },
         tag: "🔥",
         colorVar: "--rg-trap",
-        description: "공격 시 화염을 반사하여 3턴간 화상을 입힙니다.",
+        get description() { return tr("rogueChampions.CHAMPION_DEFS.blazing.description"); },
     },
     shadow: {
         prefix: "shadow",
-        name: "그림자의",
+        get name() { return tr("rogueChampions.CHAMPION_DEFS.shadow.name"); },
         tag: "🌑",
         colorVar: "--rg-wand",
-        description: "공격을 받으면 등 뒤로 순간이동하며 높은 회피율을 지닙니다.",
+        get description() { return tr("rogueChampions.CHAMPION_DEFS.shadow.description"); },
     },
     gilded: {
         prefix: "gilded",
-        name: "황금의",
+        get name() { return tr("rogueChampions.CHAMPION_DEFS.gilded.name"); },
         tag: "💰",
         colorVar: "--rg-gold",
-        description: "피격 시 금화를 흘리고, 처치 시 대량의 금화와 보물을 남깁니다.",
+        get description() { return tr("rogueChampions.CHAMPION_DEFS.gilded.description"); },
     },
     swift: {
         prefix: "swift",
-        name: "신속의",
+        get name() { return tr("rogueChampions.CHAMPION_DEFS.swift.name"); },
         tag: "⚡",
         colorVar: "--rg-ring",
-        description: "한 턴에 2번 행동하며 날카로운 공격 명중률을 자랑합니다.",
+        get description() { return tr("rogueChampions.CHAMPION_DEFS.swift.description"); },
     },
     vampiric: {
         prefix: "vampiric",
-        name: "흡혈의",
+        get name() { return tr("rogueChampions.CHAMPION_DEFS.vampiric.name"); },
         tag: "🩸",
         colorVar: "--rg-potion",
-        description: "공격 성공 시 입힌 피해의 50%만큼 생명력을 흡수합니다.",
+        get description() { return tr("rogueChampions.CHAMPION_DEFS.vampiric.description"); },
     },
 };
 
@@ -113,30 +114,30 @@ export interface MutatorDef {
 export const FLOOR_MUTATOR_DEFS: Record<FloorMutator, MutatorDef> = {
     fog: {
         kind: "fog",
-        name: "짙은 안개",
-        banner: "🌫️ 짙은 안개가 자욱하다 — 맞닿은 한 칸 밖은 안 보입니다!",
-        description: "밝은 방도 통째로는 안 보이고, 맞닿은 한 칸만 보입니다.",
+        get name() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.fog.name"); },
+        get banner() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.fog.banner"); },
+        get description() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.fog.description"); },
         tag: "🌫️",
     },
     frenzy: {
         kind: "frenzy",
-        name: "괴물 폭주",
-        banner: "⚡ 몬스터들이 광란에 휩싸여 빨라졌지만, 처치 경험치가 2배입니다!",
-        description: "모든 몬스터의 이동/공격 속도가 빨라지며 처치 경험치가 2배가 됩니다.",
+        get name() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.frenzy.name"); },
+        get banner() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.frenzy.banner"); },
+        get description() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.frenzy.description"); },
         tag: "⚡",
     },
     vault: {
         kind: "vault",
-        name: "고대 보물고",
-        banner: "👑 고대 보물고가 개방되어 금화와 희귀 아이템이 풍성하게 놓여 있습니다!",
-        description: "바닥에 생성되는 금화와 아이템 수가 3배로 증가합니다.",
+        get name() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.vault.name"); },
+        get banner() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.vault.banner"); },
+        get description() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.vault.description"); },
         tag: "👑",
     },
     armory_floor: {
         kind: "armory_floor",
-        name: "전설 무기고",
-        banner: "⚔️ 전설 대장간의 층입니다! 모루 주변에 고등급 장비가 흩어져 있습니다.",
-        description: "모루 주변에 고등급 무기와 갑옷이 다수 배치됩니다.",
+        get name() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.armory_floor.name"); },
+        get banner() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.armory_floor.banner"); },
+        get description() { return tr("rogueChampions.FLOOR_MUTATOR_DEFS.armory_floor.description"); },
         tag: "⚔️",
     },
 };

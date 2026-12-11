@@ -21,6 +21,7 @@ export function StockCard({ stock, chartNotice }: StockCardProps) {
 
   return (
     <div className={cn(ui.surface, "mb-2")}>
+      {/* i18n-ignore 업종 원문 비교 */}
       {sector && <p className="px-3 py-1 text-sm text-neutral-600 dark:text-neutral-300">{t("sector", { sector: sector === "전기·전자" ? t("electricElectronics") : sector })}</p>}
       {chartNotice && (
         <p className={cn("flex items-start gap-2 px-3 py-2 text-sm", chartNotice === 'delisted' ? 'text-red-700 dark:text-red-400' : 'text-amber-800 dark:text-amber-300')}>
