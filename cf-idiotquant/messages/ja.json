@@ -816,7 +816,7 @@
     },
     "meta": {
       "title": "株式スクリーナー - NCAV・低PBR・低PER銘柄の発掘",
-      "description": "KOSPI・KOSDAQの財務基準による発掘結果を確認し、ファクターの範囲・重みを自由に組み合わせましょう。過去時点のCSVで保有数・リバランス・取引コストを設定して検証できます。",
+      "description": "NCAV・低PBR・マジックフォーミュラなどの基本戦略を選び、発掘条件を加えて国内外の銘柄を見つけましょう。",
       "home": "ホーム"
     }
   },
@@ -4183,8 +4183,8 @@
         "body": "本個人情報処理方針は、法令・政策またはサービスの変更に応じて内容が追加・削除・修正されることがあり、変更時には変更事項をサービス画面で告知します。"
       },
       "title": "個人情報処理方針",
-      "footer": "本方針は{date}から施行します。",
-      "intro": "IDIOTQUANT(以下「本サービス」)は、「個人情報保護法」などの関連法令を遵守し、利用者の個人情報を保護するため、次のとおり処理方針を定めています。"
+      "intro": "IDIOTQUANT(以下「本サービス」)は、「個人情報保護法」などの関連法令を遵守し、利用者の個人情報を保護するため、次のとおり処理方針を定めています。",
+      "footer": "本方針は{date}から施行します。"
     },
     "refund": {
       "s1": {
@@ -7401,5 +7401,126 @@
     "collFreshLabel": "収集日基準で3年以内",
     "collFreshMessage": "{detail}。収集日基準で直近3年以内の資料です。",
     "collOtherMessage": "{detail}。収集日と一部の財務基準日の差を確認できません。"
+  },
+  "discovery": {
+    "reapply": "変更した条件を適用するには「銘柄を見る」をもう一度選びます。",
+    "defaultOrder": "標準の並び順",
+    "scoreOrder": "抽出スコア順",
+    "ncavOrder": "NCAVの降順",
+    "treeTabs": "銘柄発掘のスキルツリー",
+    "treePanel": "{tree}の条件",
+    "nodeReady": "{name}、追加可能",
+    "nodeInactive": "{name}、レベル {level}/{max}、適用停止中",
+    "nodeSwitch": "{name}の条件を適用",
+    "nodePoints": "{name}にポイントを配分",
+    "skillPoints": "ポイント配分",
+    "treeReady": "追加できる条件があります",
+    "funnel": "条件ごとの該当銘柄数",
+    "title": "銘柄発掘スキル",
+    "strategy": "基本戦略",
+    "direct": "自分で設定",
+    "safetyTree": "安全性",
+    "pointBreakdown": "基本戦略 {preset} · 追加 {extra}ポイント",
+    "basePoints": "基本戦略 · {points}ポイント",
+    "pointsUsed": "使用 {points}ポイント",
+    "overBudget": "アカウントの上限を{points}ポイント超えています。スキルレベルを下げると適用できます。",
+    "directHint": "条件を選んで開始",
+    "funnelStrategy": "＋ 基本戦略",
+    "buildName": "適用条件",
+    "count": "条件に合う銘柄",
+    "apply": "銘柄を見る",
+    "add": "条件を追加",
+    "raise": "条件を強化",
+    "remove": "条件を緩和",
+    "maxLevel": "最高レベル",
+    "guide": "抽出条件の使い方",
+    "guide0Title": "銘柄発掘スキルを選ぶ",
+    "guide0Body": "基本戦略にもポイントを使います。条件を追加または強化するごとに1ポイント使います。",
+    "guide1Title": "前提条件を確認",
+    "guide1Body": "ロック中のスキルを選ぶと、先にポイントを割り振るスキルと必要なレベルを確認できます。",
+    "guide2Title": "条件に合う銘柄を確認",
+    "guide2Body": "各条件で残る銘柄数を確認し、「銘柄を見る」を選びます。",
+    "legacy": "旧スクリーナー",
+    "newScreen": "新しいスクリーナー",
+    "results": "抽出結果",
+    "editNotice": "条件を変えると、該当銘柄数の見込みが更新されます。",
+    "trees": {
+      "value": {
+        "label": "割安度",
+        "desc": "株価と企業価値"
+      },
+      "quality": {
+        "label": "収益性",
+        "desc": "利益とキャッシュフロー"
+      },
+      "trade": {
+        "label": "取引",
+        "desc": "時価総額と売買代金"
+      },
+      "safety": {
+        "label": "リスク",
+        "desc": "取引状況と財務リスク"
+      },
+      "special": {
+        "label": "銘柄区分",
+        "desc": "株式の種類と上場区分"
+      }
+    },
+    "skills": {
+      "liquid": {
+        "icon": "売買代金",
+        "name": "最低売買代金",
+        "desc": "抽出基準日の売買代金が設定額以上の銘柄を残します。",
+        "levelKR": "売買代金 {value, number}億ウォン以上",
+        "levelUS": "売買代金 {value, number}百万ドル以上"
+      },
+      "graham": {
+        "icon": "G",
+        "name": "グレアム基準",
+        "desc": "黒字で1株当たり純資産が正、かつPERとPBRの積が22.5未満の銘柄を残します。",
+        "level": "PER × PBR < 22.5"
+      },
+      "tax": {
+        "icon": "税",
+        "name": "法人所得税",
+        "desc": "財務諸表上の法人所得税費用が正の企業を残します。",
+        "level": "法人所得税費用 > 0"
+      },
+      "mktcap": {
+        "name": "最低時価総額"
+      },
+      "w52": {
+        "name": "52週安値圏"
+      },
+      "pbr": {
+        "name": "PBR基準",
+        "level1": "PBR 2倍未満"
+      },
+      "per": {
+        "name": "PER基準"
+      },
+      "roe": {
+        "name": "自己資本利益率"
+      },
+      "ncav": {
+        "name": "NCAV比率"
+      },
+      "profit": {
+        "name": "黒字企業"
+      },
+      "cash": {
+        "name": "資金流出企業を除外"
+      },
+      "clean": {
+        "name": "管理・停止銘柄を除外"
+      }
+    },
+    "failed": "抽出に失敗しました。もう一度お試しください。",
+    "nodeLabel": "{name}、{level}/{max}段階",
+    "nodeLocked": "{name}、{level}/{max}段階、前提条件: {requirement}",
+    "requirement": "{name} {level}段階が必要",
+    "levelOf": "{level}/{max}段階",
+    "levelRow": "{level}段階 · {label}",
+    "lockedDesc": "この条件を追加するには{requirement}"
   }
 }

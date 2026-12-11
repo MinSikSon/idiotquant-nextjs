@@ -30,7 +30,7 @@ function argNames(nodes, out = new Set()) {
 const placeholders = s => [...argNames(parse(s, { ignoreTag: false }))].sort().join(',');
 
 // 호출부가 두 단위를 함께 넘겨 언어마다 다른 쪽을 쓰는 키.
-const ARG_EXCEPTIONS = new Set(['investmentBuild.skills.mktcap.levelKR']);
+const ARG_EXCEPTIONS = new Set(['investmentBuild.skills.mktcap.levelKR', 'discovery.skills.liquid.levelKR']);
 const problems = [];
 const dict = Object.fromEntries(locales.map(l => [l, leaves(JSON.parse(fs.readFileSync(path.join(root, 'messages', `${l}.json`), 'utf8')))]));
 for (const l of ['en', 'ja']) {

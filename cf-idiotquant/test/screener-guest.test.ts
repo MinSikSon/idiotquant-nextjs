@@ -9,6 +9,7 @@ import { scanRequestKey } from '../lib/utils/scanRequest.ts';
 import * as filters from '@/app/(screener)/screener/filters';
 import * as strategies from '@/lib/constants/strategies';
 import * as worldcup from '@/app/(screener)/screener/worldcup';
+import * as discovery from '@/app/(screener)/screener/discovery';
 import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
 
@@ -81,6 +82,8 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     './filters': filters,
     './worldcup': worldcup,
     './build': build,
+    './discovery': discovery,
+    './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
     './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild', BuildUsageGuide: 'BuildUsageGuide' },
     './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },

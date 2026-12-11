@@ -816,7 +816,7 @@
     },
     "meta": {
       "title": "Stock screener - find NCAV, low-PBR and low-PER stocks",
-      "description": "See KOSPI and KOSDAQ screening results by financials and combine factor ranges and weights yourself. Validate with point-in-time CSVs by setting holdings, rebalancing and trading costs.",
+      "description": "Pick a base strategy such as NCAV, low P/B or the Magic Formula, add discovery filters, and find Korean and US stocks.",
       "home": "Home"
     }
   },
@@ -4183,8 +4183,8 @@
         "body": "This Privacy Policy may be added to, deleted from or revised in line with changes to laws, policies or the Service, and any changes will be announced on the Service screen."
       },
       "title": "Privacy Policy",
-      "footer": "This policy takes effect on {date}.",
-      "intro": "IDIOTQUANT (the “Service”) complies with applicable laws such as the Personal Information Protection Act and maintains the following policy to protect users’ personal information."
+      "intro": "IDIOTQUANT (the “Service”) complies with applicable laws such as the Personal Information Protection Act and maintains the following policy to protect users’ personal information.",
+      "footer": "This policy takes effect on {date}."
     },
     "refund": {
       "s1": {
@@ -7401,5 +7401,126 @@
     "collFreshLabel": "Within 3 years of the collection date",
     "collFreshMessage": "{detail}. The data is from within 3 years of the collection date.",
     "collOtherMessage": "{detail}. The gap between the collection date and some financial dates cannot be determined."
+  },
+  "discovery": {
+    "reapply": "Select View stocks again to apply your changes.",
+    "defaultOrder": "Default sort",
+    "scoreOrder": "Discovery score",
+    "ncavOrder": "NCAV descending",
+    "treeTabs": "Discovery skill trees",
+    "treePanel": "{tree} criteria",
+    "nodeReady": "{name}, available to add",
+    "nodeInactive": "{name}, level {level} of {max}, inactive",
+    "nodeSwitch": "Apply {name} filter",
+    "nodePoints": "Invest points in {name}",
+    "skillPoints": "Invest points",
+    "treeReady": "Criteria available to add",
+    "funnel": "Matching stocks by criteria",
+    "title": "Discovery Skills",
+    "strategy": "Starting strategy",
+    "direct": "Start from scratch",
+    "safetyTree": "Safety",
+    "pointBreakdown": "Preset {preset} · Extra {extra} points",
+    "basePoints": "Preset · {points} pt",
+    "pointsUsed": "{points} points used",
+    "overBudget": "This build is {points} points over your account limit. Lower skill levels to apply it.",
+    "directHint": "Choose your criteria",
+    "funnelStrategy": "+ Starting strategy",
+    "buildName": "Criteria in use",
+    "count": "Matching stocks",
+    "apply": "View stocks",
+    "add": "Add criterion",
+    "raise": "Tighten criterion",
+    "remove": "Relax criterion",
+    "maxLevel": "Highest level",
+    "guide": "Explore the criteria",
+    "guide0Title": "Choose discovery skills",
+    "guide0Body": "Presets use points. Each skill you add or upgrade costs one point.",
+    "guide1Title": "Check prerequisites",
+    "guide1Body": "Select a locked skill to see where to spend points to unlock it.",
+    "guide2Title": "View matching stocks",
+    "guide2Body": "Check how many stocks pass each group, then select View stocks.",
+    "legacy": "Legacy screener",
+    "newScreen": "New screener",
+    "results": "Screening results",
+    "editNotice": "Editing criteria updates the estimated match count.",
+    "trees": {
+      "value": {
+        "label": "Valuation",
+        "desc": "Price and intrinsic value"
+      },
+      "quality": {
+        "label": "Profitability",
+        "desc": "Earnings and cash flow"
+      },
+      "trade": {
+        "label": "Trading",
+        "desc": "Market cap and turnover"
+      },
+      "safety": {
+        "label": "Risk",
+        "desc": "Trading status and financial risk"
+      },
+      "special": {
+        "label": "Stock type",
+        "desc": "Share class and listing type"
+      }
+    },
+    "skills": {
+      "liquid": {
+        "icon": "Turnover",
+        "name": "Minimum daily turnover",
+        "desc": "Keep stocks whose turnover on the scan date meets the selected minimum.",
+        "levelKR": "Turnover ≥ ₩{billions, number}B",
+        "levelUS": "Turnover ≥ ${value, number}M"
+      },
+      "graham": {
+        "icon": "G",
+        "name": "Graham criterion",
+        "desc": "Keep profitable companies with positive book value per share and a P/E × P/B below 22.5.",
+        "level": "P/E × P/B < 22.5"
+      },
+      "tax": {
+        "icon": "Tax",
+        "name": "Corporate income tax",
+        "desc": "Keep companies reporting a positive income tax expense.",
+        "level": "Income tax expense > 0"
+      },
+      "mktcap": {
+        "name": "Minimum market cap"
+      },
+      "w52": {
+        "name": "Near 52-week low"
+      },
+      "pbr": {
+        "name": "P/B filter",
+        "level1": "P/B below 2"
+      },
+      "per": {
+        "name": "P/E filter"
+      },
+      "roe": {
+        "name": "Return on equity"
+      },
+      "ncav": {
+        "name": "NCAV ratio"
+      },
+      "profit": {
+        "name": "Profitable"
+      },
+      "cash": {
+        "name": "Exclude cash burners"
+      },
+      "clean": {
+        "name": "Exclude flagged & halted"
+      }
+    },
+    "failed": "Screening failed. Please try again.",
+    "nodeLabel": "{name}, level {level}/{max}",
+    "nodeLocked": "{name}, level {level}/{max}, requires: {requirement}",
+    "requirement": "Requires {name} level {level}",
+    "levelOf": "Level {level}/{max}",
+    "levelRow": "Level {level} · {label}",
+    "lockedDesc": "To add this filter: {requirement}"
   }
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode, type UIEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import { ChevronRight, Lock, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
-    spentPoints, treePoints, withLevel, type Build, type BuildFilters, type SkillId, type TreeId,
+    spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
-import { useBuildText } from '../buildText';
+import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
 
 const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
@@ -17,10 +17,27 @@ const NODE_HEIGHT = 118;
 
 const BUILD_GUIDE = [0, 1, 2] as const;
 
+export type BuildEditorOptions = {
+    build: Build;
+    translate: BuildTranslate;
+    trees: readonly TreeId[];
+    groupedTrees?: { main: TreeId; label: string; tabs: readonly TreeId[] };
+    skills: readonly Skill<ConditionId>[];
+    beforeTrees: ReactNode;
+    pointsSpent: (build: Build, tree?: TreeId) => number;
+    floor: (id: ConditionId) => number;
+    unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
+    activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
+    changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
+    sharePath: (build: Build) => string;
+    title: (build: Build) => string;
+    funnel: (build: Build) => { label: string; count: number | null }[];
+};
+
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -43,15 +60,25 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onShare?: () => void;
     /** 본 적이 있어도 들어올 때마다 사용법을 띄운다(로그인 전 메일 화면). */
     guideEveryVisit?: boolean;
+    editor?: BuildEditorOptions;
 }) {
-    const t = useTranslations('investmentBuild');
+    const defaults = useTranslations('investmentBuild');
+    const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
     const locale = useLocale();
-    const text = useBuildText(country);
+    const text = buildWords(t, country);
+    const allSkills: readonly Skill<ConditionId>[] = editor?.skills ?? SKILLS;
+    const trees = editor?.trees ?? BUILD_TREES.map(item => item.id);
     const requirementText = text.requirement;
-    const [build, setBuildState] = useState(initialBuild);
-    const setBuild = (next: Build) => { setBuildState(next); onBuildChange?.(next); };
+    const [localBuild, setBuildState] = useState(initialBuild);
+    const build = editor?.build ?? localBuild;
+    const setBuild = (next: Build) => { if (!editor) setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
-    const [selected, setSelected] = useState<SkillId | null>(null);
+    const [groupTree, setGroupTree] = useState<TreeId>(editor?.groupedTrees?.main ?? 'safety');
+    const group = editor?.groupedTrees;
+    const visibleTrees = group ? trees.filter(id => id === group.main || !group.tabs.includes(id)) : trees;
+    const [selected, setSelected] = useState<ConditionId | null>(null);
+    const [expandedSkill, setExpandedSkill] = useState<ConditionId | null>(null);
+    const expandedNode = useRef<HTMLDivElement>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
@@ -60,10 +87,30 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setSeenRequest(guideRequest);
         setGuideStep(0);
         setTree('value');
+        if (group) setGroupTree(group.main);
         setSelected(null);
+        setExpandedSkill(null);
     }
 
-    const sharePath = `/build?b=${buildCode(country, build)}`;
+    useEffect(() => {
+        if (!expandedSkill || selected) return;
+        const closeOutside = (event: PointerEvent) => {
+            if (event.target instanceof Node && !expandedNode.current?.contains(event.target)) setExpandedSkill(null);
+        };
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            expandedNode.current?.querySelector<HTMLButtonElement>('[role="switch"]')?.focus({ preventScroll: true });
+            setExpandedSkill(null);
+        };
+        document.addEventListener('pointerdown', closeOutside);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOutside);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [expandedSkill, selected]);
+
+    const sharePath = editor ? editor.sharePath(build) : `/build?b=${buildCode(country, build)}`;
     const bindSection = useCallback((section: HTMLElement | null) => {
         if (!section || !onSharePathChange) return;
         onSharePathChange(sharePath);
@@ -71,7 +118,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     }, [onSharePathChange, sharePath]);
     const showGuideOnce = useCallback((node: HTMLElement | null) => {
         if (node && (guideEveryVisit || !localStorage.getItem(GUIDE_SEEN_KEY))) setGuideStep(0);
-    }, [guideEveryVisit]);
+    }, [guideEveryVisit, setGuideStep]);
     // 탭으로 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
     const scrollTarget = useRef<number | null>(null);
     const treeFromScroll = useRef(false);
@@ -79,24 +126,47 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         if (!node) return;
         if (treeFromScroll.current) { treeFromScroll.current = false; return; }
         const panel = node.querySelector<HTMLElement>(`[data-tree="${tree}"]`);
-        if (!panel || Math.abs(node.scrollLeft - panel.offsetLeft) <= 2) return;
-        scrollTarget.current = panel.offsetLeft;
-        node.scrollTo({ left: panel.offsetLeft, behavior: 'smooth' });
+        if (!panel || node.scrollWidth <= node.clientWidth + 2) return;
+        const left = node.scrollLeft + panel.getBoundingClientRect().left - node.getBoundingClientRect().left;
+        if (Math.abs(node.scrollLeft - left) <= 2) return;
+        scrollTarget.current = left;
+        node.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }, [tree]);
 
-    const spent = spentPoints(build);
+    const spent = editor ? editor.pointsSpent(build) : spentPoints(build);
+    const buildName = editor ? editor.title(build) : text.buildName(build);
+    const pointsIn = (id: TreeId) => editor ? editor.pointsSpent(build, id) : treePoints(build, id);
+    const floor = (id: ConditionId) => editor?.floor(id) ?? 0;
+    const levelOf = (id: ConditionId) => build[id] ?? 0;
+    const unlocked = (skill: Skill<ConditionId>) => editor ? editor.unlocked(build, skill) : isUnlocked(build, skill as Skill);
+    const canAdd = (skill: Skill<ConditionId>) => editor
+        ? unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
+        : canRaise(build, skill.id as SkillId, points);
+    const withNewLevel = (skill: Skill<ConditionId>, level: number) => editor
+        ? editor.changeLevel(build, skill, level)
+        : withLevel(build, skill.id as SkillId, level);
     // 포인트보다 많이 찍힌 빌드(포인트가 많은 회원이 보낸 공유 링크)도 칸이 모자라지 않게 그린다.
-    const budget = Math.max(points, spent);
-    const left = budget - spent;
+    const budget = editor ? points : Math.max(points, spent);
+    const left = Math.max(0, budget - spent);
+    const overBudget = !!editor && spent > points;
     // 잠금이 풀렸지만 아직 0레벨이고 포인트가 남은 스킬. 다음에 찍을 곳으로 강조한다.
-    const isReady = (id: SkillId) => build[id] === 0 && canRaise(build, id, points);
+    const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
     const count = countFor(build);
-    const funnel = funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
+    const funnel = editor?.funnel(build) ?? funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
     const total = funnel[0].count;
     const shown = (value: number | null) => value === null ? '—' : value.toLocaleString(locale);
     const shownCount = (value: number | null) => countCap !== undefined && value !== null && value > countCap
         ? <>{shown(countCap)}<small> / {shown(value)}</small></> : shown(value);
-    const skill = SKILLS.find(item => item.id === selected);
+    const skill = allSkills.find(item => item.id === selected);
+    const activation = editor?.activation;
+    const inactive = !!(skill && levelOf(skill.id) > 0 && activation?.isDisabled(skill.id));
+    const closeSkill = () => {
+        expandedNode.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')?.focus({ preventScroll: true });
+        setSelected(null);
+    };
+    const focusSkillClose = useCallback((button: HTMLButtonElement | null) => {
+        button?.focus({ preventScroll: true });
+    }, []);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
@@ -105,7 +175,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     }, []);
     const share = async () => {
         const url = `${location.origin}${sharePath}`;
-        if (navigator.share) { await navigator.share({ title: text.buildName(build), url }).then(onShare, () => undefined); return; }
+        if (navigator.share) { await navigator.share({ title: buildName, url }).then(onShare, () => undefined); return; }
         await navigator.clipboard.writeText(url);
         setCopied(true);
         onShare?.();
@@ -117,7 +187,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             return;
         }
         const index = Math.round(node.scrollLeft / Math.max(1, node.clientWidth));
-        const next = BUILD_TREES[index]?.id;
+        const next = trees[index];
         if (next && next !== tree && node.scrollWidth > node.clientWidth + 2) { treeFromScroll.current = true; setTree(next); }
     };
 
@@ -127,7 +197,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         <span className={styles.pointsLabel}>{t('left')}</span>
         <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
-        <b className="tabular-nums">{left}{pointsDetail && <small> / {budget}</small>}</b>
+        <span className={editor ? styles.pointBalance : undefined}>
+            <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
+            {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
+        </span>
     </>;
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
@@ -135,54 +208,101 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    return <section ref={bindSection} aria-label={t('title')} className={styles.build}>
-        <span ref={showGuideOnce} hidden />
+    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined}>
+        {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
             {pointsDetail
                 ? <button type="button" ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass}
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
-                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={pointsLabel}>{pointsInner}</p>}
+                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
         </header>
 
+        {editor?.beforeTrees}
+
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
-            {BUILD_TREES.map(item => <button key={item.id} type="button" role="tab" aria-selected={tree === item.id}
-                aria-controls={`build-tree-${item.id}`} onClick={() => setTree(item.id)} className={styles.tab}>
-                {text.tree(item.id).label}<em className="tabular-nums">{treePoints(build, item.id)}</em>
-                {tree !== item.id && SKILLS.some(entry => entry.tree === item.id && isReady(entry.id)) && <i className={styles.readyDot} title={t('treeReady')} />}
+            {visibleTrees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
+                aria-controls={`build-tree-${id}`} onClick={() => { setExpandedSkill(null); setTree(id); }} className={styles.tab}>
+                {group?.main === id ? group.label : text.tree(id).label}<em className="tabular-nums">{group?.main === id ? group.tabs.reduce((sum, tab) => sum + pointsIn(tab), 0) : pointsIn(id)}</em>
+                {tree !== id && allSkills.some(entry => (entry.tree === id || (group?.main === id && group.tabs.includes(entry.tree))) && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
             </button>)}
         </div>
 
-        <div ref={bindTrees} onScroll={followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
-            {BUILD_TREES.map(item => {
-                const skills = SKILLS.filter(entry => entry.tree === item.id);
-                return <div key={item.id} id={`build-tree-${item.id}`} role="tabpanel" data-tree={item.id} aria-label={t('treePanel', { tree: text.tree(item.id).label })} className={styles.tree}>
-                    <h3 className={styles.treeHead}>{text.tree(item.id).label}<small>{text.tree(item.id).desc} · {t('treePoints', { points: treePoints(build, item.id) })}</small></h3>
+        <div ref={editor ? undefined : bindTrees} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
+            {visibleTrees.map(id => {
+                const grouped = group?.main === id;
+                const activeTree = grouped ? groupTree : id;
+                const label = grouped ? group.label : text.tree(id).label;
+                const skills = allSkills.filter(entry => entry.tree === activeTree);
+                return <div key={id} id={`build-tree-${id}`} role="tabpanel" data-tree={id} data-active={tree === id}
+                    aria-label={t('treePanel', { tree: label })} className={styles.tree}>
+                    <h3 className={styles.treeHead}>{label}{!grouped &&
+                        <small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small>}</h3>
+                    {grouped && <div role="group" aria-label={label} className={styles.groupTabs}>
+                        {group.tabs.map(tab => <button key={tab} type="button" aria-pressed={activeTree === tab} onClick={() => { setExpandedSkill(null); setGroupTree(tab); }}>
+                            {text.tree(tab).label}
+                            {pointsIn(tab) > 0 && <> · {pointsIn(tab)}</>}
+                        </button>)}
+                    </div>}
                     <div className={styles.canvas}>
                         <svg aria-hidden="true" className={styles.lines} viewBox="0 0 100 420" preserveAspectRatio="none">
                             {skills.filter(entry => entry.requires).map(entry => {
-                                const parent = SKILLS.find(other => other.id === entry.requires!.id)!;
+                                const parent = skills.find(other => other.id === entry.requires?.id);
+                                if (!parent) return null;
                                 return <line key={entry.id} x1={SLOT_X[parent.slot]} y1={TIER_TOP[parent.tier] + NODE_HEIGHT} x2={SLOT_X[entry.slot]} y2={TIER_TOP[entry.tier] + 4}
-                                    data-on={build[entry.id] > 0} data-ready={isReady(entry.id)} vectorEffect="non-scaling-stroke" />;
+                                    data-on={levelOf(entry.id) > 0} data-ready={isReady(entry)} vectorEffect="non-scaling-stroke" />;
                             })}
                         </svg>
                         {skills.map(entry => {
-                            const level = build[entry.id];
-                            const locked = !isUnlocked(build, entry);
-                            const ready = isReady(entry.id);
+                            const level = levelOf(entry.id);
+                            const base = floor(entry.id);
+                            const bonus = base > 0 && level === base;
+                            const locked = !unlocked(entry);
+                            const ready = isReady(entry);
+                            const inactive = level > 0 && activation?.isDisabled(entry.id);
+                            const open = !!activation && level > 0 && !locked && expandedSkill === entry.id;
                             const current = level > 0 ? text.levelLabel(entry, level - 1) : null;
-                            return <button key={entry.id} type="button" onClick={() => setSelected(entry.id)}
-                                ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}
-                                className={`${styles.node} ${(guideStep === 0 && entry.id === 'pbr') || (guideStep === 1 && entry.id === 'ncav') ? styles.spot : ''}`}
-                                style={{ left: `${SLOT_X[entry.slot]}%`, top: TIER_TOP[entry.tier] }}
-                                data-slot={entry.slot} data-state={locked ? 'locked' : level > 0 ? 'on' : ready ? 'ready' : 'off'} aria-haspopup="dialog"
-                                aria-label={locked
-                                    ? t('nodeLocked', { name: text.skillName(entry.id), level, max: maxLevel(entry), requirement: requirementText(entry) })
-                                    : t(ready ? 'nodeReady' : 'nodeLabel', { name: text.skillName(entry.id), level, max: maxLevel(entry) })}>
-                                <span className={styles.icon}>{locked ? <Lock size={16} aria-hidden="true" /> : text.icon(entry.id)}</span>
-                                <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>
-                                <span className={styles.name}>{text.skillName(entry.id)}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : ready ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
+                            const name = text.skillName(entry.id);
+                            const label = locked
+                                ? t('nodeLocked', { name, level, max: maxLevel(entry), requirement: requirementText(entry) })
+                                : t(inactive ? 'nodeInactive' : ready ? 'nodeReady' : 'nodeLabel', { name, level, max: maxLevel(entry) });
+                            const nodeProps = {
+                                className: `${styles.node} ${(guideStep === 0 && entry.id === 'pbr') || (guideStep === 1 && entry.id === 'ncav') ? styles.spot : ''}`,
+                                style: { left: `${SLOT_X[entry.slot]}%`, top: TIER_TOP[entry.tier] },
+                                'data-slot': entry.slot,
+                                'data-state': locked ? 'locked' : level > 0 ? 'on' : ready ? 'ready' : 'off',
+                                'data-base': (bonus && !inactive) || undefined,
+                                'data-inactive': inactive || undefined,
+                            };
+                            const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
+                            const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>;
+                            const caption = <>
+                                <span className={styles.name}>{name}</span>
+                                <span className={styles.value}>{locked ? requirementText(entry) : bonus && !open ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
+                            </>;
+                            if (activation && level > 0 && !locked) {
+                                return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
+                                    ref={open ? expandedNode : guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
+                                    <button type="button" className={styles.nodeControl} role={open ? 'switch' : undefined}
+                                        aria-checked={open ? !inactive : undefined} aria-expanded={open ? undefined : false}
+                                        aria-label={open ? t('nodeSwitch', { name }) : label}
+                                        onClick={() => open ? activation.toggle(entry.id) : setExpandedSkill(entry.id)}>
+                                        {open && <span className={styles.switchTrack} aria-hidden="true" />}
+                                        {icon}
+                                        {!open && <>{pips}{caption}</>}
+                                    </button>
+                                    {open && <>{pips}
+                                        <button type="button" className={styles.nodePoints} aria-haspopup="dialog"
+                                            aria-label={t('nodePoints', { name })} onClick={() => setSelected(entry.id)}>
+                                            {caption}<span className={styles.pointsLink}>{t('skillPoints')}</span>
+                                        </button>
+                                    </>}
+                                </div>;
+                            }
+                            return <button key={entry.id} type="button" {...nodeProps} aria-haspopup="dialog"
+                                aria-label={label} onClick={() => { setExpandedSkill(null); setSelected(entry.id); }}
+                                ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
+                                {icon}{pips}{caption}
                             </button>;
                         })}
                     </div>
@@ -190,10 +310,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             })}
         </div>
 
+        {overBudget && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
                 <span className={styles.label}>{t('buildName')}</span>
-                <strong className={styles.buildName}>{text.buildName(build)}</strong>
+                <strong className={styles.buildName}>{buildName}</strong>
                 <ol className={styles.funnel} aria-label={t('funnel')}>
                     {funnel.map(step => <li key={step.label}>
                         <span>{step.label}</span>
@@ -206,36 +327,43 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
 
         {skill && <>
-            <div className={styles.dim} onClick={() => setSelected(null)} aria-hidden="true" />
-            <div role="dialog" aria-modal="true" aria-labelledby="build-skill-title" className={styles.sheet}>
+            <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />
+            <div role="dialog" aria-modal="true" aria-labelledby="build-skill-title" className={styles.sheet}
+                onKeyDown={activation ? event => { if (event.key === 'Escape') closeSkill(); } : undefined}>
                 <div className={styles.sheetHead}>
                     <h3 id="build-skill-title">{text.skillName(skill.id)}</h3>
-                    <span className="tabular-nums">{t('levelOf', { level: build[skill.id], max: maxLevel(skill) })}</span>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setSelected(null)}><X size={18} aria-hidden="true" /></button>
+                    <span className="tabular-nums">{t('levelOf', { level: levelOf(skill.id), max: maxLevel(skill) })}</span>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}
+                        ref={activation ? focusSkillClose : undefined}><X size={18} aria-hidden="true" /></button>
                 </div>
-                <p className={styles.desc}>{isUnlocked(build, skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
+                <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
-                        const at = countFor(withLevel(build, skill.id, index + 1));
-                        return <li key={level.label} aria-current={build[skill.id] === index + 1 ? 'true' : undefined}>
-                            <span>{t('levelRow', { level: index + 1, label: text.levelLabel(skill, index) })}</span>
+                        const at = inactive || (editor && (!unlocked(skill) || index + 1 < floor(skill.id)))
+                            ? null : countFor(withNewLevel(skill, index + 1));
+                        return <li key={level.label} aria-current={levelOf(skill.id) === index + 1 ? 'true' : undefined}>
+                            <span>{t('levelRow', { level: index + 1, label: editor && index + 1 <= floor(skill.id) ? t('basePoints', { points: index + 1 }) : text.levelLabel(skill, index) })}</span>
                             <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>
                         </li>;
                     })}
                 </ol>
                 <div className={styles.sheetActions}>
-                    <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={build[skill.id] === 0}
-                        onClick={() => setBuild(lower(build, skill.id))}>{t('remove')}</button>
-                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canRaise(build, skill.id, points)}
-                        onClick={() => setBuild(raise(build, skill.id, points))}>
-                        {build[skill.id] === maxLevel(skill) ? t('maxLevel') : spent >= points && isUnlocked(build, skill) ? t('noPoints') : t('raise')}
+                    <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
+                        onClick={() => {
+                            const next = editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId);
+                            if (expandedSkill && !next[expandedSkill]) setExpandedSkill(null);
+                            setBuild(next);
+                        }}>{t('remove')}</button>
+                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
+                        onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>
+                        {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor && levelOf(skill.id) === 0 ? 'add' : 'raise')}
                     </button>
                 </div>
             </div>
@@ -277,8 +405,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
 }
 
 /** 더 보기의 페이지 도구. 처음 화면 안내를 다시 띄울 수 있다. */
-export function BuildUsageGuide({ onReplay }: { onReplay: () => void }) {
-    const t = useTranslations('investmentBuild');
+export function BuildUsageGuide({ onReplay, translate }: { onReplay: () => void; translate?: BuildTranslate }) {
+    const defaults = useTranslations('investmentBuild');
+    const t = translate ?? (defaults as unknown as BuildTranslate);
     return <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:outline-brand-ink dark:text-neutral-200 dark:hover:bg-surface-dark-hover [&::-webkit-details-marker]:hidden">
             {t('guide')}

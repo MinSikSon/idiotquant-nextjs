@@ -236,6 +236,9 @@ test('긴 화면 주소는 조건만 저장하고 짧은 주소로 원래 화면
     const saved = await loadSnapshot(id, signal);
     assert.deepEqual(saved.tables, []);
     assert.equal(liveScreenTarget(saved), path);
+    const legacy = path.replace('/screener?', '/screener/legacy?');
+    assert.equal(await createScreenLink(legacy, origin, signal), `${origin}/share?id=${id}&view=live`);
+    assert.equal(liveScreenTarget(await loadSnapshot(id, signal)), legacy);
     assert.equal(liveScreenTarget({ ...saved, sourcePath: '/calculator' }), undefined);
     assert.equal(liveScreenTarget({ ...saved, sourcePath: '//other.example/screener' }), undefined);
     assert.equal(liveScreenTarget({ ...saved, sourcePath: path + '&filter=liked' }), undefined);

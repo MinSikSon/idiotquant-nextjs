@@ -293,7 +293,7 @@ export function NavbarWithSimpleLinks() {
      `/game` Rogue는 DOM이라 앱 테마를 따른다. */
   const inGame = pathname.startsWith("/games");
   const inEtfFeed = pathname === "/etfs";
-  const inScreener = pathname === "/screener";
+  const inScreener = pathname === "/screener" || pathname === "/screener/legacy";
   const inAnalysis = pathname === "/analyze";
   const fixedPageIdentity = inAnalysis || inScreener;
   // 게임의 데스크톱 사이드바는 별도 브랜드를 유지한다.
