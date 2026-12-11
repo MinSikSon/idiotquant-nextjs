@@ -1844,5 +1844,85 @@
     "basePrice": "Base price",
     "comingSoon": "Coming soon.",
     "eokPlus": "{value}×₩100M+"
+  },
+  "quant": {
+    "meta": {
+      "title": "What is quant investing? 9 quant stock strategies and a screener | IdiotQuant",
+      "description": "How to pick stocks with financial metrics. See the conditions and caveats of IdiotQuant’s 9 screening strategies, including NCAV, low P/B, low P/E and S-RIM.",
+      "ogTitle": "What is quant investing? 9 quant stock strategies and a screener",
+      "ogDescription": "The conditions and caveats of 9 quant strategies, including NCAV, low P/B, low P/E and S-RIM.",
+      "twitterTitle": "What is quant investing? 9 quant stock strategies",
+      "twitterDescription": "How to pick stocks with financial metrics, and each strategy’s conditions.",
+      "home": "Home",
+      "breadcrumb": "Quant investing",
+      "articleDescription": "The process of picking stocks with financial metrics, and the conditions and caveats of strategies such as NCAV, low P/B, low P/E and S-RIM."
+    },
+    "steps": {
+      "0": {
+        "title": "Set a measurable criterion",
+        "body": "Choose a condition you can judge from financial statements and prices, such as a P/B below 0.5x."
+      },
+      "1": {
+        "title": "Filter stocks with the same rule",
+        "body": "Compare the P/B of KOSPI and KOSDAQ stocks by the same rule to build a list that meets the condition."
+      },
+      "2": {
+        "title": "Examine the companies that qualify",
+        "body": "Check the financial statements for whether a low P/B came with losses or rising debt."
+      }
+    },
+    "limits": {
+      "0": {
+        "title": "Past returns may differ from future returns",
+        "body": "A backtest validates a strategy on data from a chosen period. The same strategy can lag the market over a different period."
+      },
+      "1": {
+        "title": "Loss-making companies can pass price filters",
+        "body": "A low P/B alone can’t reveal repeated losses or trading-halt risk. Check the trading status in the screener list and the risk check on the analysis page too."
+      },
+      "2": {
+        "title": "Filings come with a lag",
+        "body": "Companies file quarterly reports after the quarter ends. Until a new report is out, recent changes in results may not show up in financial filters."
+      },
+      "3": {
+        "title": "Thin trading makes it hard to fill at your price",
+        "body": "If actual fill prices differ from those assumed in a backtest, your returns differ too."
+      }
+    },
+    "tools": {
+      "screener": {
+        "title": "Stock screener",
+        "body": "Find Korean and US stocks that meet financial criteria."
+      },
+      "analyze": {
+        "title": "Stock analysis",
+        "body": "Check each stock’s financial statements, fair value estimates and delisting risk signals."
+      },
+      "calculator": {
+        "title": "Compound return calculator",
+        "body": "Enter an initial amount, monthly contributions and a return rate to compare compound, after-tax and real amounts."
+      }
+    },
+    "heading": "What is quant investing?",
+    "intro": "Quant investing sets investment criteria with measurable numbers such as financial metrics and prices. For example, you can apply the same P/B rule to KOSPI and KOSDAQ stocks to shortlist companies to research.",
+    "stepsHeading": "Picking stocks by financial criteria",
+    "strategiesHeading": "{count} core quant stock strategies",
+    "strategiesIntro": "These are the strategies you can choose in the IdiotQuant screener.",
+    "plain": {
+      "ncav": "Companies whose current assets minus total liabilities are at least their market cap",
+      "low_pbr": "Companies priced below half their book value per share",
+      "low_per": "Profitable companies priced below 10x earnings per share",
+      "s_rim": "Companies with ROE above 8% priced below book value per share",
+      "graham_number": "Profitable companies with positive book value per share and P/E × P/B below 22.5",
+      "magic_formula": "Profitable companies with P/E below 15x and ROE above 10%",
+      "quality_value": "Profitable companies with ROE above 15% and P/B below 2x",
+      "near_ncav": "Companies whose NCAV is at least 70% but under 100% of market cap",
+      "balanced_value": "Profitable companies with P/E above 5x and below 15x and P/B below 1.5x"
+    },
+    "applyInScreener": "Apply criteria in the screener",
+    "limitsHeading": "Caveats when using financial criteria",
+    "toolsHeading": "Related tools",
+    "faqHeading": "Quant investing FAQ",
+    "disclaimer": "This article is for reference only. Investment decisions are your own responsibility."
   }
 }
