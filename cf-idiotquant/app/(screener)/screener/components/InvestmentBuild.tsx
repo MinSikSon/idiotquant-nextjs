@@ -27,6 +27,7 @@ export type BuildEditorOptions = {
     beforeTrees: ReactNode;
     pointsSpent: (build: Build, tree?: TreeId) => number;
     floor: (id: ConditionId) => number;
+    usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
     activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
     changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
@@ -260,6 +261,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const level = levelOf(entry.id);
                             const base = floor(entry.id);
                             const bonus = base > 0 && level === base;
+                            const customPreset = bonus && !editor?.usesStandardPresetLevels(entry.id);
                             const locked = !unlocked(entry);
                             const ready = isReady(entry);
                             const inactive = level > 0 && activation?.isDisabled(entry.id);
@@ -282,7 +284,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>;
                             const caption = <>
                                 <span className={styles.name}>{name}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : bonus && !open ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
+                                <span className={styles.value}>{locked ? requirementText(entry) : customPreset ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
                             </>;
                             if (activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
@@ -347,10 +349,16 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
-                        const at = inactive || (editor && (!unlocked(skill) || index + 1 < floor(skill.id)))
-                            ? null : countFor(withNewLevel(skill, index + 1));
-                        return <li key={level.label} aria-current={levelOf(skill.id) === index + 1 ? 'true' : undefined}>
-                            <span>{t('levelRow', { level: index + 1, label: editor && index + 1 <= floor(skill.id) ? t('basePoints', { points: index + 1 }) : text.levelLabel(skill, index) })}</span>
+                        const rowLevel = index + 1;
+                        const at = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)))
+                            ? null : countFor(withNewLevel(skill, rowLevel));
+                        const label = editor && rowLevel <= floor(skill.id)
+                            ? editor.usesStandardPresetLevels(skill.id)
+                                ? t('presetLevel', { label: text.levelLabel(skill, index) })
+                                : t('basePoints', { points: rowLevel })
+                            : text.levelLabel(skill, index);
+                        return <li key={level.label} aria-current={levelOf(skill.id) === rowLevel ? 'true' : undefined}>
+                            <span>{t('levelRow', { level: rowLevel, label })}</span>
                             <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>
                         </li>;
                     })}

@@ -26,6 +26,9 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
     const stockAnalysis = path === "/search" || path === "/analyze";
     const feature = english ? { title: titles[path], description: descriptions[path] } : RESEARCH_FEATURES[path];
     const title = stockAnalysis ? (english ? "Stock analysis" : "종목 분석") : feature.title;
+    const subscriptionDescription = english ? "Stock search, screening, analysis, and comparison require a paid subscription."
+        : path === "/screener" ? "유료 구독으로 투자 빌드와 종목 검색·분석·비교를 이용할 수 있습니다."
+        : "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.";
     const billingEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
     const retry = access === "unavailable";
     const signedOut = access === "signed-out";
@@ -91,7 +94,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 <p className="mt-2 leading-7 text-[var(--service-muted)]">{feature.description}</p>
                 {earlyAccessOffer || <><p className="mt-5 font-semibold">
                     {retry ? (english ? "We couldn’t verify your subscription. Please try again." : "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.")
-                        : (english ? "Stock search, screening, analysis, and comparison require a paid subscription." : "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.")}
+                        : subscriptionDescription}
                 </p>
                 {(retry || signedOut || billingEnabled) ? (
                     <Link href={href} prefetch={false} className="service-button mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-ink px-4 font-semibold text-[var(--service-canvas)]">

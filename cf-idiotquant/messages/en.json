@@ -1528,6 +1528,7 @@
     "direct": "Start from scratch",
     "safetyTree": "Safety",
     "pointBreakdown": "Preset {preset} · Extra {extra} points",
+    "presetLevel": "{label} · Preset",
     "basePoints": "Preset · {points} pt",
     "pointsUsed": "{points} points used",
     "overBudget": "This build is {points} points over your account limit. Lower skill levels to apply it.",
@@ -1550,6 +1551,7 @@
     "legacy": "Legacy screener",
     "newScreen": "New screener",
     "results": "Screening results",
+    "faqResultsQuestion": "What should I check in the screening results?",
     "editNotice": "Editing criteria updates the estimated match count.",
     "trees": {
       "value": {
