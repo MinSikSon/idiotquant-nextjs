@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import { koreanIntl } from './intl-mock.ts';
 import { applyFilters, type ScreenerFilters } from '../app/(screener)/screener/filters.ts';
 import { worldcupCode, readWorldcupCode, expandWorldcupParams, worldcupFilters, worldcupRounds, type WorldcupAnswer, type WorldcupFilters } from '../app/(screener)/screener/worldcup.ts';
+
+const ko = koreanIntl.useTranslations('screener.worldcup');
 
 test('월드컵은 선택한 기준만 적용하고 미정·거절에는 필터를 만들지 않는다', () => {
     assert.deepEqual(worldcupFilters(['unknown', 'neither', 'unknown'], 'KR'), {
@@ -13,7 +16,7 @@ test('월드컵은 선택한 기준만 적용하고 미정·거절에는 필터�
     assert.deepEqual(worldcupFilters(['b', 'a', 'b'], 'KR'), {
         excludeDeficit: false, maxPer: 20, maxPbr: 0,
     });
-    assert.deepEqual(worldcupRounds('KR').map(round => round.label), ['이익 상태', '이익 대비 가격', '자산 대비 가격']);
+    assert.deepEqual(worldcupRounds('KR', ko).map(round => round.label), ['이익 상태', '이익 대비 가격', '자산 대비 가격']);
 });
 
 test('월드컵 초안은 기존 전략·검색·직접 필터와 함께 실제 필터 엔진에 적용된다', () => {
@@ -66,6 +69,7 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
         if (name === 'react') return react;
         if (name === 'react/jsx-runtime') return { jsx: (type: any, props: any) => ({ type, props }), jsxs: (type: any, props: any) => ({ type, props }) };
         if (name === '../worldcup') return { worldcupFilters, worldcupRounds, worldcupCode };
+        if (name === 'next-intl') return koreanIntl;
         if (name.endsWith('.module.css')) return { default: {} };
         throw new Error(`Unexpected module: ${name}`);
     } });
@@ -100,8 +104,8 @@ function harness(country: 'KR' | 'US' = 'KR', initialAnswers: WorldcupAnswer[] =
 
 test('월드컵은 처음 열 때 포커스를 유지하고 단계가 바뀌면 새 제목으로 이동한다', () => {
     const h = harness();
-    const first = worldcupRounds('KR')[0].question;
-    const second = worldcupRounds('KR')[1].question;
+    const first = worldcupRounds('KR', ko)[0].question;
+    const second = worldcupRounds('KR', ko)[1].question;
     assert.deepEqual(h.focusedHeadings, []);
     h.click('A');
     h.render();

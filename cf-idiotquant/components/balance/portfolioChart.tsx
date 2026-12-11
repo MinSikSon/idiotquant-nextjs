@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { useTheme } from "next-themes";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/locales";
 import {
   PieChart, Pie, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, ResponsiveContainer,
 } from "recharts";
@@ -18,10 +20,11 @@ const PIE_COLORS_DARK = ["#eeece7", "#898680", "#c5c1b9", "#55534e", "#a6a198", 
 // 커스텀 툴팁
 // =========================================================================
 function PieTooltip({ active, payload }: { active?: boolean; payload?: any[] }) {
+  const locale = useLocale() as Locale;
   if (!active || !payload || payload.length === 0) return null;
 
   const { name, value, percent } = payload[0];
-  const formatter = fmtKrw;
+  const formatter = (v: number | string) => fmtKrw(v, locale);
   const pctStr = typeof percent === "number" && !isNaN(percent)
     ? `${(percent * 100).toFixed(1)}%`
     : "";
@@ -60,6 +63,8 @@ interface PortfolioPieChartProps {
 }
 
 function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
+  const t = useTranslations("balance");
+  const locale = useLocale() as Locale;
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const colors = isDark ? PIE_COLORS_DARK : PIE_COLORS_LIGHT;
@@ -82,7 +87,7 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
         <div className="p-4 rounded-2xl bg-surface-canvas dark:bg-surface-dark-muted">
           <InboxIcon size={24} className="text-neutral-400" />
         </div>
-        <p className="text-sm font-medium text-neutral-400">보유 종목이 없습니다</p>
+        <p className="text-sm font-medium text-neutral-400">{t("emptyHoldings")}</p>
       </div>
     );
   }
@@ -118,7 +123,7 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
       <div className="min-w-0 flex-1 space-y-1 sm:space-y-2.5 max-h-48 sm:max-h-[260px] overflow-y-auto">
         {pieData.map((item, index) => {
           const percent = (item.value / totalValue) * 100;
-          const formatter = fmtKrw;
+          const formatter = (v: number | string) => fmtKrw(v, locale);
 
           return (
             <div key={index} className="flex items-center gap-2 pb-1.5 sm:gap-3 sm:pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark last:border-0">
@@ -151,6 +156,7 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
 // 수익률 바차트 컴포넌트
 // =========================================================================
 function ProfitBarChart({ output1, isUs }: PortfolioPieChartProps) {
+  const t = useTranslations("balance");
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
@@ -170,7 +176,7 @@ function ProfitBarChart({ output1, isUs }: PortfolioPieChartProps) {
         <div className="p-4 rounded-2xl bg-surface-canvas dark:bg-surface-dark-muted">
           <InboxIcon size={24} className="text-neutral-400" />
         </div>
-        <p className="text-sm font-medium text-neutral-400">수익률 데이터가 없습니다</p>
+        <p className="text-sm font-medium text-neutral-400">{t("emptyReturns")}</p>
       </div>
     );
   }
@@ -226,6 +232,7 @@ export function PortfolioChartSection({
   isUs,
   isLoading,
 }: PortfolioChartSectionProps) {
+  const t = useTranslations("balance");
   const [activeTab, setActiveTab] = useState<"pie" | "bar">("pie");
 
   if (isLoading) {
@@ -239,13 +246,13 @@ export function PortfolioChartSection({
           active={activeTab === "pie"}
           onClick={() => setActiveTab("pie")}
         >
-          자산 구성
+          {t("assetMix")}
         </TabButton>
         <TabButton
           active={activeTab === "bar"}
           onClick={() => setActiveTab("bar")}
         >
-          수익률
+          {t("returns")}
         </TabButton>
       </div>
 

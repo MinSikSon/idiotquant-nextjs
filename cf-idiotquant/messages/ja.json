@@ -33,7 +33,18 @@
     "createEtf": "ETFを作成",
     "closeMenu": "メニューを閉じる",
     "serviceMenu": "サービスメニュー",
-    "language": "言語"
+    "language": "言語",
+    "tickerMap": "銘柄マッピング",
+    "ledgerInvite": "家計簿招待",
+    "craftingGame": "クラフトゲーム",
+    "members": "会員管理",
+    "backtest": "バックテスト",
+    "algorithmTrade": "自動売買",
+    "dataSources": "データ出典",
+    "admin": "管理",
+    "viewAsUser": "一般ユーザー表示",
+    "turnOff": "オフ",
+    "paidRequired": "有料プランが必要です"
   },
   "researchPreview": {
     "analyze": "銘柄分析",
@@ -176,7 +187,37 @@
     "screenerPlaceholder": "銘柄名・コードで一覧を検索",
     "screenerStep1": "選択した銘柄で現在の結果を絞り込みます。",
     "screenerStep2": "市場、日付、戦略、フィルターはそのままです。他の条件に合わない場合は結果に表示されないことがあります。",
-    "screenerNote": "結果は選択した条件とスキャン時のデータに基づきます。条件を満たしても投資成果は保証されません。"
+    "screenerNote": "結果は選択した条件とスキャン時のデータに基づきます。条件を満たしても投資成果は保証されません。",
+    "balanceTitle": "この口座で取引する銘柄を探しましょう",
+    "balanceDescription": "この口座の市場で選べる銘柄を表示します。",
+    "balancePlaceholder": "注文する銘柄名またはティッカーを検索",
+    "balanceStep1": "銘柄を選ぶと注文入力画面が開きます。",
+    "balanceStep2": "口座・銘柄・数量・価格を確認し、ご自身で注文を送信してください。",
+    "balanceNote": "検索や銘柄の選択だけで注文が送信されることはありません。実際に注文する前に口座と注文内容をご確認ください。",
+    "ticker-mapTitle": "管理する銘柄マッピングを探しましょう",
+    "ticker-mapDescription": "選んだ市場のティッカーまたは銘柄名で検索できます。",
+    "ticker-mapPlaceholder": "ティッカーまたは銘柄名を検索",
+    "ticker-mapStep1": "選んだ銘柄でマッピング一覧を検索します。",
+    "ticker-mapStep2": "検索だけでマッピングが変更されることはありません。修正内容は保存後に反映されます。",
+    "ticker-mapNote": "銘柄マッピングはサービス内の銘柄名表示に使われます。市場とティッカーを確認してから修正してください。",
+    "errorFallback": {
+      "title": "データの読み込み中に問題が発生しました",
+      "body": "株式情報の取得中に予期しないエラーが発生しました。ネットワーク状態を確認するか、しばらくしてから再度お試しください。",
+      "retry": "再試行",
+      "reload": "ページを再読み込み"
+    },
+    "won": "ウォン",
+    "wonAmount": "{value}ウォン",
+    "mobileComparison": {
+      "latest": "最新の開示",
+      "compared": "比較する開示",
+      "periodDetail": "選択した開示期間の詳細",
+      "periodSelect": "比較する開示期間",
+      "quarterFiling": "四半期開示",
+      "explain": "{label}の説明",
+      "latestValue": "最新の開示 {value}",
+      "comparedValue": "比較する開示 {value}"
+    }
   },
   "compare": {
     "title": "銘柄比較",
@@ -397,6 +438,36 @@
       "note": "点を押すとその四半期の株価と適正価格に切り替わります。過去の四半期は当時公開された財務で計算したモデルの中央値で、現在は上の結論カードと同じ値です。",
       "error": "四半期の記録を読み込めませんでした。",
       "retry": "再試行"
+    },
+    "gradeHelp": {
+      "range": {
+        "SSS": "+200%以上",
+        "SS": "+150%以上〜+200%未満",
+        "S": "+100%以上〜+150%未満",
+        "A": "+50%以上〜+100%未満",
+        "B": "0%以上〜+50%未満",
+        "F": "0%未満"
+      },
+      "triggerAria": "{grade}等級の算定基準を見る",
+      "trigger": "NCAV等級 {grade}",
+      "unrated": "未算定",
+      "title": "等級の算定基準",
+      "close": "等級の説明を閉じる",
+      "intro": "純流動資産(NCAV)は流動資産から総負債を引いた値です。等級は1株当たりNCAVと現在値の差で決まります。",
+      "formulaPerShare": "1株当たりNCAV = (流動資産 − 総負債) ÷ 発行済株式数",
+      "formulaUpside": "現在値との差(%) = (1株当たりNCAV ÷ 現在値 − 1) × 100",
+      "yours": "この銘柄の差は{upside}%で、{grade}等級です。",
+      "noData": "等級の計算に必要なデータがありません。",
+      "caption": "現在値に対するNCAVの差別の等級",
+      "colGrade": "等級",
+      "colUpside": "現在値との差",
+      "footnote": "等級は1株当たり純流動資産のみを基準にします。収益性・成長性・上場廃止リスクは反映しません。"
+    },
+    "meta": {
+      "title": "株式分析 - 財務・モメンタム・テクニカル指標",
+      "description": "国内・米国株の財務指標と株価評価、モメンタム・移動平均・RSI・出来高を確認できます。銘柄ごとのデータとモデルの前提を併せて比較できます。",
+      "home": "ホーム",
+      "breadcrumb": "株式分析"
     }
   },
   "login": {
@@ -428,7 +499,8 @@
     "saved": "保存済み",
     "saveHint": "ハートを押して保存",
     "save": "サンプル銘柄を保存",
-    "signInHint": "銘柄をアカウントに保存するにはログインしてください。"
+    "signInHint": "銘柄をアカウントに保存するにはログインしてください。",
+    "googleFailed": "Googleログインに失敗しました"
   },
   "screener": {
     "title": "銘柄発掘",
@@ -528,7 +600,188 @@
     "distribution": "結果の分布",
     "sector": "業種",
     "otherSectors": "その他",
-    "sectorConcentration": "上位3業種（{names}）が結果の{percent}%を占めます。ここで選ぶ銘柄はこれらの業種の市況に影響を受けやすくなります。"
+    "sectorConcentration": "上位3業種（{names}）が結果の{percent}%を占めます。ここで選ぶ銘柄はこれらの業種の市況に影響を受けやすくなります。",
+    "filter": {
+      "eok": "{value}億ウォン",
+      "usdM": "{value}百万ドル",
+      "taxMin": "法人税等 ≥ {amount}",
+      "taxMax": "法人税等 ≤ {amount}",
+      "capMin": "時価総額 {amount}+",
+      "excludeDeficitCompanies": "赤字企業を除外",
+      "excludeDeficit": "赤字除外",
+      "excludeHoldings": "持株会社除外",
+      "excludePreferred": "優先株除外",
+      "excludeAdr": "ADR除外",
+      "excludeChinaSmall": "中国系小型株除外",
+      "excludeChina": "中国企業除外",
+      "excludeLowLiquidity": "低流動性除外",
+      "excludeCashBurn": "継続的資金流出除外",
+      "excludeOutliers": "外れ値除外",
+      "excludeHalted": "売買停止除外",
+      "excludeManaged": "管理銘柄除外",
+      "excludeDelisting": "整理売買除外",
+      "w52Low": "52週安値圏 {value}%",
+      "sectorCount": "業種 {count}件",
+      "marketList": "市場 {markets}",
+      "stepValue": "バリュー指標",
+      "stepProfit": "収益・除外",
+      "stepMarket": "市場・業種",
+      "stepPosition": "位置・流動性",
+      "applied": "適用中:",
+      "clearChip": "{label}を解除",
+      "resetAllTitle": "すべての条件をリセット",
+      "clearAll": "すべて解除",
+      "drawerMeta": "現在 {current} · 条件を変えるとすぐ反映されます",
+      "worldcupAria": "二択トーナメントでフィルターを選ぶ",
+      "worldcup": "二択トーナメント",
+      "buildAria": "投資ビルドでフィルターを選ぶ",
+      "build": "投資ビルド",
+      "close": "フィルターを閉じる",
+      "funnelAria": "条件ごとの残り銘柄数",
+      "remain": "{count}件",
+      "marketCap": "時価総額",
+      "capInputAria": "時価総額の下限を入力",
+      "minAboveUs": "百万ドル以上",
+      "minAboveKr": "億ウォン以上",
+      "under": "{value}未満",
+      "atMost": "{value}以下",
+      "atLeast": "{value}以上",
+      "pbrMax": "PBR上限",
+      "notApplied": "未適用",
+      "directInput": "直接入力 · {metric}",
+      "directInputAria": "{metric}を直接入力",
+      "ncavRatio": "NCAV比率",
+      "profitability": "収益性",
+      "taxLegendKr": "法人税等(差額) · 億ウォン",
+      "taxLegendUs": "法人税費用(便益) · 百万ドル",
+      "minAmount": "最小額",
+      "maxAmount": "最大額",
+      "taxMinAria": "法人税等の最小額",
+      "taxMaxAria": "法人税等の最大額",
+      "taxNoteKr": "経常利益 + 特別利益 − 特別損失 − 当期純利益の差額で、開示された法人税費用と異なる場合があります。",
+      "taxNoteUs": "開示された法人税費用で、マイナスは税効果(便益)です。",
+      "taxNoteTail": "最新の収集決算期基準で、条件適用時はデータのない銘柄を除外します。0やマイナスも入力できます。",
+      "taxRangeError": "最小額が最大額より大きいです。",
+      "market": "市場",
+      "clearSectors": "業種選択を解除",
+      "w52": "52週位置",
+      "w52Title": "現在値が52週安値〜高値レンジの下位{value}%以内の銘柄",
+      "w52Chip": "安値圏 {value}%",
+      "exclude": "除外",
+      "excludeNote": "中国系小型株: 米国上場・本社中国・時価総額3億ドル未満。低流動性: 1日の売買代金が国内3億ウォン・米国10万ドル未満。資金流出: 直近3年度の営業キャッシュフローが連続マイナス。外れ値: PER 2倍未満・PBR 0.1倍未満・ROE 50%超。未確認の銘柄は除外しません。",
+      "saveCombo": "この組み合わせを保存",
+      "saveComboHint": "よく使うフィルターに名前を付けて保存し、次回まとめて呼び出せます。",
+      "deleteSaved": "{name}を削除",
+      "saveMine": "マイフィルターに保存",
+      "savePrompt": "保存名",
+      "showResults": "{count}銘柄の結果を見る",
+      "backToManual": "手動フィルターに戻る"
+    },
+    "view": {
+      "etfSaveFailed": "下書きを保存できませんでした。",
+      "weeklyDate": "{date} 週次",
+      "addToDraft": "下書きに追加",
+      "draftHint": "リストから同じ市場の銘柄を選んで下書きに追加してください。",
+      "viewDraft": "下書きを見る",
+      "dateFailed": "日付の取得に失敗",
+      "latestScan": "最新スキャン",
+      "weeklyLabel": "週次 {date}",
+      "dateAria": "照会日",
+      "dateAriaFailed": "照会日 · 日付の取得に失敗",
+      "weeklyArchive": "週次アーカイブ",
+      "weeklyStart": "週次 {date} 開始",
+      "conditionCount": "{count}<small>件</small>",
+      "scanLoadFailed": "スキャンデータを読み込めませんでした",
+      "noScanData": "{market}のスキャンデータがありません",
+      "emptySuggestion": "‘{label}’を解除 · {count}銘柄が該当",
+      "clearStrategies": "戦略選択を解除",
+      "cancelSelection": "選択を取り消す",
+      "etfSelectionAria": "ETF銘柄の選択状況",
+      "compareSelectionAria": "比較の選択状況",
+      "selectedEtf": "選択した銘柄 {count}/{limit}件",
+      "selectedCompare": "リストから比較する銘柄を選んでください。{count}/{limit}件",
+      "deselect": "{ticker}の選択を解除",
+      "moreRemaining": "もっと見る(残り{count}件)",
+      "compareGroupAria": "選択した銘柄を比較",
+      "addToEtf": "ETFに追加",
+      "compareCount": "{count}銘柄を比較",
+      "sortingAsc": "{label}、昇順で並べ替え中",
+      "sortingDesc": "{label}、降順で並べ替え中",
+      "sortBy": "{label}で並べ替え",
+      "roeBasisHint": "ROE = EPS ÷ BPS(親会社株主帰属ベース)。詳細分析のS-RIMカードは当期純利益÷純資産合計(連結全体)基準のため、持株会社などでは値が異なる場合があります。",
+      "otherSector": "その他"
+    },
+    "worldcup": {
+      "profit": {
+        "label": "利益状況",
+        "question": "赤字企業も候補に入れますか?",
+        "contextUS": "純利益がプラスの企業を黒字とみなします。純利益のデータがなければ1株当たり利益(EPS)を使います。PER条件を併用すると赤字企業は結果から外れることがあります。",
+        "contextKR": "1株当たり利益(EPS)がプラスの企業を黒字とみなします。PER条件を併用すると、PERが0以下またはデータのない企業は外れます。",
+        "aTitle": "黒字のみ",
+        "aValue": "赤字企業を除外",
+        "bTitle": "赤字も含む",
+        "bValue": "赤字除外なし"
+      },
+      "per": {
+        "label": "利益に対する株価",
+        "question": "PERで候補を絞りますか?",
+        "context": "PERは株価を1株当たり利益(EPS)で割った値です。上限を選ぶと、PERが0以下またはデータのない企業も外れます。",
+        "aTitle": "PER 20倍以下",
+        "aValue": "PER 20倍以下",
+        "bTitle": "制限なし",
+        "bValue": "PER上限なし"
+      },
+      "pbr": {
+        "label": "資産に対する株価",
+        "question": "PBRも制限しますか?",
+        "context": "PBRは株価を1株当たり純資産(BPS)で割った値です。上限を選ぶと、PBRが0以下またはデータのない企業も外れます。",
+        "aTitle": "PBR 1.5倍以下",
+        "aValue": "PBR 1.5倍以下",
+        "bTitle": "制限なし",
+        "bValue": "PBR上限なし"
+      },
+      "aria": "私の投資基準トーナメント",
+      "title": "投資基準トーナメント",
+      "kr": "国内",
+      "us": "米国",
+      "done": "選択完了",
+      "stepsAria": "進行段階",
+      "stepDone": "選択済み · 選び直す",
+      "stepN": "ステップ{step}",
+      "choiceAria": "選択 {choice}: {title}",
+      "back": "← 前の比較",
+      "skip": "スキップ",
+      "details": "選択基準の詳細",
+      "applyHeading": "適用するフィルター",
+      "notApplied": "未適用",
+      "undecided": "未定 · 未適用",
+      "rechooseAria": "{label}を選び直す",
+      "change": "変更",
+      "unknownNote": "未定の{count}件の基準は適用しません。既存の該当フィルターも解除されます。",
+      "allApplied": "選んだ3つの条件をすべて適用します。",
+      "restKept": "その他のフィルターはそのままです。",
+      "previewIntro": "現在のリストにこの基準を適用すると",
+      "checking": "データ確認中…",
+      "previewCount": "{count}銘柄",
+      "apply": "フィルターを適用",
+      "restart": "最初から選び直す",
+      "editLater": "適用した条件はフィルターで変更できます。"
+    },
+    "summary": {
+      "title": "PBR · ROE分布",
+      "colorLegend": "色 = 戦略",
+      "axisNote": "横 = PBR(低いほど割安) · 縦 = ROE(高いほど高収益) — <b>左上</b>が割安で稼ぐ企業です。",
+      "termsTitle": "指標の読み方",
+      "ncavTerm": "NCAV倍率",
+      "ncavDesc": "純流動資産 ÷ 時価総額。1を超えると、今会社を売って負債をすべて返しても時価総額より多く残るという意味です。",
+      "pbrDesc": "株価 ÷ 1株当たり純資産。1未満なら帳簿上の純資産より安く取引されています。",
+      "roeDesc": "純利益 ÷ 自己資本。自己資本でどれだけ稼ぐかを見る収益性指標です。"
+    },
+    "meta": {
+      "title": "株式スクリーナー - NCAV・低PBR・低PER銘柄の発掘",
+      "description": "KOSPI・KOSDAQの財務基準による発掘結果を確認し、ファクターの範囲・重みを自由に組み合わせましょう。過去時点のCSVで保有数・リバランス・取引コストを設定して検証できます。",
+      "home": "ホーム"
+    }
   },
   "faq": {
     "help": "{title}のヘルプ",
@@ -973,47 +1226,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "流動資産 − 負債総額 ≥ 時価総額",
-      "formula": "NCAV ≥ 時価総額"
+      "formula": "NCAV ≥ 時価総額",
+      "plain": "流動資産から総負債を引いた額が時価総額以上の企業"
     },
     "low_pbr": {
       "label": "低PBR",
       "hint": "PBR 0倍超、0.5倍未満",
-      "formula": "PBR '<' 0.5"
+      "formula": "PBR '<' 0.5",
+      "plain": "株価が1株当たり純資産の半分未満の企業"
     },
     "low_per": {
       "label": "低PER",
       "hint": "PER 10未満かつEPSがプラス",
-      "formula": "PER '<' 10、EPS > 0"
+      "formula": "PER '<' 10、EPS > 0",
+      "plain": "株価が1株当たり利益の10倍未満の黒字企業"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE 8%超かつPBR 1倍未満",
-      "formula": "ROE > 8%、PBR '<' 1.0"
+      "formula": "ROE > 8%、PBR '<' 1.0",
+      "plain": "ROEが8%を超え、株価が1株当たり純資産を下回る企業"
     },
     "graham_number": {
       "label": "グレアム",
       "hint": "PER × PBRが22.5未満で、利益とBPSがプラス",
-      "formula": "PER × PBR '<' 22.5"
+      "formula": "PER × PBR '<' 22.5",
+      "plain": "黒字で1株当たり純資産がプラス、PERとPBRを掛けた値が22.5未満の企業"
     },
     "magic_formula": {
       "label": "魔法の公式",
       "hint": "黒字で、PER 15未満かつROE 10%超",
-      "formula": "PER '<' 15、ROE > 10%"
+      "formula": "PER '<' 15、ROE > 10%",
+      "plain": "PERが15倍未満でROEが10%を超える黒字企業"
     },
     "quality_value": {
       "label": "クオリティ",
       "hint": "黒字で、ROE 15%超かつPBR 2倍未満",
-      "formula": "ROE > 15%、PBR '<' 2.0"
+      "formula": "ROE > 15%、PBR '<' 2.0",
+      "plain": "ROEが15%を超えPBRが2倍未満の黒字企業"
     },
     "near_ncav": {
       "label": "NCAVに近い",
       "hint": "NCAVが時価総額の70%以上100%未満",
-      "formula": "0.7 ≤ NCAV / 時価総額 '<' 1.0"
+      "formula": "0.7 ≤ NCAV / 時価総額 '<' 1.0",
+      "plain": "NCAVが時価総額の70%以上100%未満の企業"
     },
     "balanced_value": {
       "label": "バランス型バリュー",
       "hint": "黒字で、PER 5超15未満かつPBR 1.5倍未満",
-      "formula": "5 '<' PER '<' 15、PBR '<' 1.5、EPS > 0"
+      "formula": "5 '<' PER '<' 15、PBR '<' 1.5、EPS > 0",
+      "plain": "PERが5倍超15倍未満でPBRが1.5倍未満の黒字企業"
     }
   },
   "assetRatios": {
@@ -1139,7 +1401,9 @@
     "previewLoading": "最近のスキャン結果を読み込んでいます。",
     "previewFailed": "スキャン結果を読み込めませんでした。",
     "previewEmpty": "条件に合う銘柄はありません。",
-    "previewCount": "最近のスキャン銘柄 {count}件"
+    "previewCount": "最近のスキャン銘柄 {count}件",
+    "adminScreener": "<link>銘柄発掘</link>では、国内・米国株を黒字かどうか、出来高、利益に対する株価、資産に対する株価で絞り込めます。収益性の条件と資産の条件を組み合わせると、両方の基準を満たした候補だけが残ります。クオンツ投資が初めてなら、PBRのような基準をひとつ決めるところから始めてみましょう。",
+    "adminAnalyze": "<link>銘柄分析</link>で現在値と戦略別の適正価値を確認しましょう。"
   },
   "mailingPreview": {
     "label": "朝の銘柄メールのサンプル",
@@ -1173,6 +1437,7 @@
   },
   "mailingSettings": {
     "continuePayment": "お支払いに進む",
+    "continueEarlyAccess": "アーリーアクセスで銘柄分析を始める",
     "title": "投資ビルド銘柄メール",
     "loadError": "メール受信設定を読み込めませんでした。",
     "testSent": "テストメールを送信しました。受信先 {recipient}",
@@ -1479,12 +1744,14 @@
     "ctaInfo": "サブスクリプションの案内を見る",
     "plusFree": "無料プランの内容に加えて",
     "plusTools": "銘柄検索・発掘・分析・比較",
-    "noteEarly": "アーリーアクセス期間中は、ログインするだけで銘柄分析を無料で使えます。有料パスの販売を始める前にお知らせします。",
+    "noteEarly": "アーリーアクセス期間中は、ログインしてアーリーアクセスを始めると銘柄分析を無料で使えます。メールだけでは銘柄分析は開きません。有料パスの販売を始める前にお知らせします。",
     "notePass": "パスは自動更新なしの1回払いです。利用中に再購入すると、残り期間の後に追加されます。返金は未使用期間分の金額で、決済日の翌日から7日を過ぎるとさらに10%を差し引きます。",
     "noteSub": "サブスクリプションは選んだ請求周期ごとに自動更新されます。解約後も支払い済みの期間は利用できます。",
     "compare": "プラン比較",
     "feature": "機能",
-    "rowResearch": "韓国・米国銘柄の分析",
+    "rowMailValuation": "メール銘柄の3年株価・適正価格",
+    "rowMailRisk": "メール銘柄の財務推移・リスクシグナル",
+    "rowResearch": "韓国・米国の全銘柄の分析",
     "rowPayment": "支払い方法",
     "rowCycle": "請求周期",
     "included": "あり",
@@ -2286,6 +2553,3788 @@
       ],
       "ogTitle": "ゲーム | IdiotQuant",
       "ogDescription": "地下26階。イェンダーの魔除けを見つけ、生きて戻ってください。"
+    }
+  },
+  "calculator": {
+    "meta": {
+      "title": "複利リターン計算機 - 積立・一括投資の複利計算",
+      "description": "初期投資額・毎月の積立額・年利回りから満期評価額と年度別明細を計算します。単利・複利、複利の頻度、税引後・物価反映後の金額を比較できます。"
+    },
+    "crumbHome": "ホーム",
+    "title": "複利リターン計算機",
+    "mobileTitle": "複利計算機",
+    "help": "説明",
+    "helpShow": "説明を表示",
+    "inputsSection": "計算条件",
+    "inputs": "条件",
+    "detailGroup": "表示項目",
+    "simple": "簡易",
+    "detailed": "詳細",
+    "initial": "初期投資額",
+    "initialHint": "今入れておくまとまった資金",
+    "monthly": "毎月の積立額",
+    "monthlyHint": "毎月追加で入れるお金",
+    "unitMan": "万ウォン",
+    "rate": "年利回り",
+    "rateHint": "税引前",
+    "rateMin": "最悪の年",
+    "rateMinHint": "これより下がらないと見る場合",
+    "rateMax": "最良の年",
+    "rateMaxHint": "これより上がらないと見る場合",
+    "years": "投資期間",
+    "unitYears": "年",
+    "sliderScale": "{label}スライダー",
+    "rateMode": "利回り",
+    "rateFixedHint": "毎年同じ利回りで計算します",
+    "rateRangeHint": "毎年範囲内からランダムに選びます",
+    "rateModeGroup": "利回り方式",
+    "fixed": "固定",
+    "range": "範囲",
+    "rerollNote": "下の結果はこの範囲で起こりうる<b>いくつもの道筋のひとつ</b>です。<br></br> 何度か振り直すと、同じ条件でも結果がどれだけ開くかが分かります。",
+    "reroll": "振り直す",
+    "method": "利息の計算方法",
+    "methodHint": "複利は利息が元本に加わる",
+    "compound": "複利",
+    "simpleInterest": "単利",
+    "periods": "複利の頻度",
+    "periodsHint": "利息を元本に組み入れる間隔",
+    "period1": "年",
+    "period2": "半年",
+    "period4": "四半期",
+    "period12": "月",
+    "tax": "税金",
+    "taxDeduct": "利子所得税{rate}%を差し引く",
+    "inflation": "物価上昇率",
+    "inflationHint": "0なら名目金額のまま",
+    "usdChange": "ウォン/ドル為替変動",
+    "usdChangeHint": "年間の仮定・+はウォン安",
+    "goldChange": "金価格の変動",
+    "goldChangeHint": "ドル建ての年間仮定・為替と合わせて反映",
+    "krwM2": "韓国M2増加率",
+    "usdM2": "米国M2増加率",
+    "m2Hint": "広義通貨・予想年平均を直接入力",
+    "perYear": "%/年",
+    "simpleAssumptions": "この段階の仮定 — 月複利・利子所得税{rate}%控除・物価未反映(名目金額)・為替・金価格未反映・通貨量未反映",
+    "resultSection": "計算結果",
+    "result": "結果",
+    "basis": "{method, select, compound {複利・{period}ごとに組入} other {単利}}・{tax, select, yes {税引後} other {税引前}}{range, select, yes {・毎年{min}〜{max}%からランダム} other {}}",
+    "maturity": "満期評価額",
+    "realValue": "物価{rate}%を反映した今日の購買力で <strong>{amount}</strong>",
+    "stampLoss": "元本割れ",
+    "stampDouble": "元本の2倍以上",
+    "totalPrincipal": "払込元本合計",
+    "totalProfit": "投資収益合計",
+    "cumret": "累積利回り",
+    "cagr": "年平均 (CAGR)",
+    "growth": "資産構成の推移",
+    "growthNote": "横軸 年数・縦軸 評価額",
+    "goal": "資産目標",
+    "goalNote": "満期の名目評価額基準・このブラウザに自動保存",
+    "goalUnreached": "設定した{years}年以内には目標に届きません。",
+    "goalAlready": "初期投資額がすでに目標に達しています。",
+    "goalYear": "年末評価額で初めて到達: {year}年目",
+    "goalScenario": "・現在の利回りシナリオ基準",
+    "dilution": "価値の希薄化比較",
+    "cmpKrw": "ウォン購買力",
+    "cmpUsd": "ドル価値",
+    "cmpGold": "金の価値",
+    "asmInflation": "物価 年{rate}%",
+    "asmUsd": "ウォン/ドル 年{rate}%",
+    "asmGold": "ドル建て金価格 年{rate}%・為替込み",
+    "cmpKrwM2": "ウォンM2",
+    "cmpUsdM2": "ドルM2",
+    "asmKrwM2": "年{rate}%増加と仮定",
+    "asmUsdM2": "年{rate}%増加・為替込み",
+    "statusNone": "比較不可",
+    "statusDiluted": "価値希薄化",
+    "statusDefended": "価値を防衛",
+    "statusKept": "価値を維持",
+    "benchmarkValue": "比較資産の満期価値 {amount}",
+    "dilutionNote": "入力した変動率が毎年一定と仮定します。ドル・金は実際の数量ではなく、ウォン投資の結果と保有価値を比べた値です。",
+    "moneySupply": "通貨量の増加との比較",
+    "m2Versus": "{label}増加ペースとの比較",
+    "m2Benchmark": "M2増加ペースに合わせた満期金額 {amount}",
+    "m2Note": "M2は通貨量の指標です。この比較は実際の購買力・為替の変化や量的緩和の効果を推定しません。過去の発表値は<bok>韓国銀行</bok>・<fed>米連邦準備制度</fed>で確認できます。",
+    "yearly": "年度別明細・単位: 万ウォン",
+    "colYear": "年数",
+    "colThatYear": "その年",
+    "colPrincipal": "払込元本",
+    "colProfit": "投資収益",
+    "colValue": "評価額",
+    "colCumulative": "累積",
+    "colReturn": "利回り",
+    "yearCell": "{year}年",
+    "collapse": "閉じる",
+    "moreYears": "残り{count}年を表示",
+    "history": "計算の保存・呼び出し",
+    "notesTitle": "計算方法と仮定",
+    "note0": "積立金は毎月初めに入れるものとして計算します。複利を選ぶと、毎月計算した利息を設定した間隔で元本に加えます。",
+    "note1": "単利を選ぶと、払込元本にだけ利息が付きます。",
+    "note2": "税引後の計算では、利息を反映するときに利子所得税{rate}%を差し引きます。",
+    "note3": "実質金額は、満期評価額を物価上昇率で割り引いて今日の購買力に換算した値です。",
+    "note4": "年平均(CAGR)は元本を一度に入れたとみなした近似値です — 積立投資では実際より低く出ます。",
+    "note5": "ドル・金の比較は入力した為替・金価格の変動率を複利で適用し、毎月の払込時点からそれぞれ保有した場合と比べます。",
+    "note6": "M2比較は入力した通貨量増加率を一定に適用したシナリオで、実際の物価上昇率や通貨価値の下落率を意味しません。",
+    "note7": "取引コストと途中引き出しは計算から除きます。",
+    "chartPrincipal": "払込元本",
+    "chartProfit": "投資収益",
+    "chartLabel": "年数別の払込元本と投資収益の累積グラフ",
+    "axis": "{value}億",
+    "tipYear": "{year}年目",
+    "tipValue": "評価額 {amount}",
+    "tipSplit": "元本 {principal}・収益 {profit}",
+    "signInPrompt": "ログインすると計算条件に名前を付けて保存し、呼び出せます。",
+    "signIn": "ログイン",
+    "nameLabel": "計算名(任意)",
+    "namePlaceholder": "例: 毎月30万ウォン積立",
+    "saving": "保存中…",
+    "save": "保存",
+    "empty": "保存した計算はまだありません。",
+    "maturityShort": "満期 {amount}",
+    "load": "{name}を呼び出す",
+    "delete": "{name}を削除",
+    "moreRuns": "さらに{count}件表示",
+    "stamp": "{month}月{day}日 {time}"
+  },
+  "ledger": {
+    "meta": {
+      "title": "家計簿 - 収入・支出の記録",
+      "description": "収入と支出を自分で記入し、月ごとに確認できる家計簿。給与・株式配当・利子から固定費・生活費・投資まで項目別に見られます。"
+    },
+    "yearMonth": "{year}年{monthName}",
+    "dayLabel": "{day}日（{weekday}）",
+    "stampDate": "{monthName}{day}日",
+    "monthOnly": "{monthName}",
+    "monthWithYear": "{yy}年{monthName}",
+    "yearTick": "{yy}年",
+    "kind": {
+      "income": "収入",
+      "expense": "支出",
+      "saving": "貯蓄",
+      "spending": "消費"
+    },
+    "cat": {
+      "income": {
+        "salary": "給与",
+        "dividend": "株式配当",
+        "interest": "利子",
+        "etc": "その他"
+      },
+      "expense": {
+        "fixed": "固定費",
+        "living": "生活費",
+        "etc": "その他",
+        "invest": "投資"
+      },
+      "saving": {
+        "deposit": "預貯金・積立",
+        "invest": "投資",
+        "pension": "年金",
+        "etc": "その他"
+      },
+      "deleted": "削除した項目"
+    },
+    "catHint": {
+      "income": "例：副業",
+      "expense": "例：旅行",
+      "saving": "例：住宅申込口座"
+    },
+    "reorderFailed": "並び順を保存できませんでした — {reason}",
+    "retryLater": "しばらくしてからもう一度お試しください",
+    "toast": {
+      "renamed": "名前を変更しました",
+      "categoryDeleted": "項目を削除しました（記録はそのまま）",
+      "edited": "修正しました",
+      "saved": "保存しました",
+      "deleted": "削除しました",
+      "linkCopied": "リンクをコピーしました"
+    },
+    "amountPositive": "金額は0より大きくしてください。",
+    "title": "家計簿",
+    "sharedTitle": "{name}さんの家計簿",
+    "sharedFallback": "共有",
+    "metaShared1": "共有の家計簿",
+    "metaShared2": "記入・修正はすべて反映されます",
+    "metaMembers": "{count}人と共有中",
+    "metaMembers2": "自分のアカウントに保存されます",
+    "metaOwn1": "ログインユーザー専用",
+    "metaOwn2": "自分のアカウントにのみ保存されます",
+    "inviteManage": "家計簿の招待・管理",
+    "signInPrompt": "家計簿を見るにはログインしてください。",
+    "signInNote": "再ログインすると既存の記録を確認できます。",
+    "signInAgain": "再ログイン",
+    "myLedger": "自分の家計簿",
+    "ownerTab": "{name}さん",
+    "prevMonth": "前の月",
+    "nextMonth": "次の月",
+    "calDayAria": "{day}日 {kind} {amount}",
+    "calDayEmpty": "{day}日 記録なし",
+    "calendarHint": "日付をタップするとその日へ移動します",
+    "otherMonth": "他の月",
+    "otherMonthPick": "他の月を選ぶ",
+    "balanceSection": "資産・負債の管理",
+    "unknownError": "不明なエラー",
+    "leftover": "残高",
+    "savingRate": "貯蓄率 {rate}%",
+    "addEntry": "記入する",
+    "entries": "明細",
+    "dragHintShort": "長押しでドラッグ",
+    "dragHintLong": "長押ししてドラッグすると順序・日付を変更できます",
+    "entryCount": "{count}件",
+    "emptyMonth1": "この月の記録はまだありません。",
+    "emptyMonth2": "「記入する」で最初の1件を残しましょう。",
+    "entryAria": "{date} {category} {amount} を修正",
+    "noMemo": "メモなし",
+    "byCategorySection": "項目別の収入・消費・貯蓄",
+    "byCategory": "項目別",
+    "noneInKind": "今月の{kind}の記録はありません。",
+    "goalSection": "資産目標",
+    "loadFailed": "明細を読み込めませんでした。{error}",
+    "fabAdd": "記入",
+    "shareTitle": "共有して使う",
+    "shareIntro": "招待した人は<b>家計簿のすべての明細を見て、追加し、修正</b>できます。",
+    "members": "共有している人",
+    "noMembers": "共有している人はいません。",
+    "noName": "名前なし",
+    "inviteLink": "招待リンク",
+    "copied": "コピーしました",
+    "copyLink": "リンクをコピー",
+    "inviteNote": "1人だけが使え、7日後に失効します。受け取る方が会員でなくても、リンクを開いて登録すればすぐに参加できます。",
+    "creating": "作成中…",
+    "createInvite": "招待リンクを作成",
+    "close": "閉じる",
+    "editHeading": "修正する",
+    "recordOn": "{date} の記録",
+    "kindField": "区分",
+    "amountField": "金額",
+    "currencyUnit": "ウォン",
+    "clearAmount": "金額を消す",
+    "categoryField": "項目",
+    "renameCategoryAria": "項目「{label}」の名前を変更",
+    "deleteCategoryAria": "項目「{label}」を削除",
+    "newCategoryName": "新しい項目名",
+    "categoryNewName": "項目の新しい名前",
+    "save": "保存",
+    "add": "追加",
+    "cancel": "キャンセル",
+    "renameNote": "名前だけが変わります。この項目で記入した記録はそのまま引き継がれます。",
+    "dateField": "日付",
+    "today": "今日",
+    "yesterday": "昨日",
+    "memoOptional": "メモ（任意）",
+    "memoPlaceholder": "例：サムスン電子の半期配当",
+    "createdBy": "記録 {name} · {when}",
+    "updatedBy": "修正 {name} · {when}",
+    "unknownPerson": "不明",
+    "confirmDelete": "削除しますか？元に戻せません。",
+    "deleting": "削除中…",
+    "delete": "削除",
+    "saving": "保存中…",
+    "submitEdit": "修正",
+    "afterSave": "保存後、このウィンドウで続けて次の明細を入力できます。",
+    "join": {
+      "title": "家計簿への招待",
+      "checkFailed": "招待を確認できませんでした。",
+      "acceptFailed": "承諾できませんでした。",
+      "signInToCheck": "ログインすると招待を確認できます。",
+      "signInContinue": "ログインして続ける",
+      "notFound": "招待が見つかりません。",
+      "toMyLedger": "自分の家計簿へ",
+      "partner": "相手",
+      "mine": "自分が作成した招待です。",
+      "alreadyIn": "すでに{owner}さんの家計簿に参加しています。",
+      "open": "家計簿を開く",
+      "used": "すでに使用された招待です。",
+      "expired": "期限切れの招待です。",
+      "askNew": "{owner}さんに新しいリンクをもらってください。",
+      "invited": "{owner}さんが家計簿に招待しました",
+      "explain": "承諾すると、{owner}さんの<b>すべての明細を見て、一緒に記入・修正</b>できます。<br></br>自分の家計簿はそのまま残り、上部で切り替えられます。",
+      "joining": "参加中…",
+      "accept": "承諾して共有する",
+      "later": "あとで"
+    },
+    "goal": {
+      "unit": "ウォン",
+      "note": "{month}の純資産基準 · {storage}",
+      "storageFailed": "ブラウザに保存できません：この画面でのみ保持",
+      "storageLocal": "このブラウザにのみ保存され、他の端末や共有メンバーとは同期されません"
+    },
+    "balance": {
+      "assets": "資産",
+      "liabilities": "負債",
+      "net": "純資産",
+      "errItems": "各項目の名前と金額を入力してください。",
+      "errRate": "利回りは数字で、負債の年利は0以上の数字で入力してください。",
+      "errMax": "資産・負債の合計はそれぞれ1,000兆ウォン以下にしてください。",
+      "heading": "資産・負債",
+      "edit": "修正",
+      "continueFrom": "{source}の値から続けて入力",
+      "writeThis": "今月を入力",
+      "whichMonth": "対象月",
+      "carryHint": "同じ名前の項目どうしを合わせて、{source}の値を取り込みます。",
+      "carried": "<b>{source}の値を{count}件反映しました。</b>保存すると確定します。",
+      "applySource": "{source}の値を反映",
+      "endOfMonth": "その月の<b>月末時点</b>の値です。純資産は資産から負債を引いた値なので、別に入力する必要はありません。",
+      "rateAsset": "利回り (%)",
+      "rateLiability": "年利 (%)",
+      "addItem": "+ {label}を追加",
+      "itemName": "{label}の名前",
+      "placeholderAsset": "例：預金、株式、不動産",
+      "placeholderLiability": "例：住宅ローン、カード残高",
+      "amountWon": "金額（ウォン）",
+      "optional": "任意",
+      "deleteAria": "{label} {index} {name} を削除",
+      "deleteItem": "項目を削除",
+      "addPrompt": "{label}の項目を追加してください。",
+      "rateNote": "資産の利回りは損失の場合マイナスで入力できます。負債の金利は年利です。項目は合計200件まで追加できます。",
+      "saveFailed": "保存できませんでした。{error}",
+      "giveUp": "やめる",
+      "erase": "削除",
+      "summary": "資産 {assets} · 負債 {liabilities}",
+      "vsPrev": " · 前月比 <b>{delta}</b>",
+      "itemKind": "{kind} · {name}",
+      "itemLine": "{amount} · {rateLabel} {rate}",
+      "rateRaw": "{rate}%",
+      "notEntered": "未入力",
+      "emptyMonth": "この月の資産・負債はまだありません。",
+      "chartTitle": "資産・負債・純資産",
+      "range": {
+        "m12": "1年",
+        "m24": "2年",
+        "m36": "3年"
+      },
+      "pickTitle": "{monthName}のフォームに入れる項目を選んでください",
+      "allSame": "{source}とすべて同じため、取り込む項目はありません。",
+      "selectAll": "すべて選択",
+      "deselectAll": "すべて解除",
+      "differs": "値が異なる",
+      "newItem": "新しい項目",
+      "current": "現在 {amount}",
+      "sameItems": "{source}と同じ項目{count}件（{names}）は変更がないため除外しました。",
+      "applySelected": "選択した{count}件を反映",
+      "rateAssetShort": "利回り",
+      "rateLiabilityShort": "年利"
+    },
+    "monthName": {
+      "1": "1月",
+      "2": "2月",
+      "3": "3月",
+      "4": "4月",
+      "5": "5月",
+      "6": "6月",
+      "7": "7月",
+      "8": "8月",
+      "9": "9月",
+      "10": "10月",
+      "11": "11月",
+      "12": "12月"
+    }
+  },
+  "profile": {
+    "title": "マイプロフィール",
+    "summaryAria": "プロフィールの概要",
+    "passSubject": "銘柄分析",
+    "earlyAccess": "アーリーアクセス · {date}からご利用いただいています",
+    "accountSettings": "アカウント設定",
+    "nickname": "ニックネーム",
+    "nicknamePlaceholder": "2〜20文字",
+    "nicknameLength": "ニックネームは2〜20文字で入力してください。",
+    "nicknameSaveFailed": "ニックネームを保存できませんでした。",
+    "saved": "保存しました。",
+    "saving": "保存中",
+    "save": "保存",
+    "nicknameUnlimited": "管理者アカウントは変更回数に制限がありません。",
+    "nicknameMonthly": "ニックネームは月に1回変更できます。",
+    "nicknameNext": "次に変更できる日：{when}",
+    "nicknameInAMonth": "1か月後",
+    "mailingLink": "投資ビルド銘柄メール",
+    "billingLink": "利用権の管理",
+    "daysLeft": "残り{days}日",
+    "inUse": "利用中",
+    "buyPass": "利用権を購入",
+    "krPortfolio": "KRポートフォリオ",
+    "usPortfolio": "USポートフォリオ",
+    "members": "会員管理",
+    "viewAsUser": "一般ユーザー画面で見る",
+    "viewAsUserOn": "一般ユーザー画面を表示中 · 銘柄発掘は最新データのみ照会します",
+    "viewAsUserOff": "管理者専用メニューと過去日・週間の照会を隠して確認します",
+    "account": "アカウント",
+    "signOut": "ログアウト",
+    "moreSettings": "アカウント設定をもっと見る",
+    "withdraw": "退会",
+    "withdrawAdmin": "管理者アカウントは退会できません",
+    "withdrawNote": "アカウントとすべてのデータが完全に削除されます",
+    "confirmTitle": "本当に退会しますか？",
+    "confirmBody": "<b>カカオログイン情報などの個人情報</b>は完全に削除され、復元できません。",
+    "cooldownLoading": "再登録の制限期間を確認しています。",
+    "cooldownUnavailable": "再登録の制限期間を確認できません。",
+    "cooldown": "退会後<b>{days}日間</b>は同じカカオアカウントで再登録できません。",
+    "paddleNote": "Paddleの定期購読をご利用中の場合は、退会前に<link>利用権の管理</link>で解約してください。",
+    "deleteType": "続けるには <b>{phrase}</b> と入力してください",
+    "deletePhrase": "退会",
+    "cancel": "キャンセル",
+    "deleting": "退会処理中…",
+    "deleteForever": "完全に削除",
+    "deleteError": "退会処理中にエラーが発生しました。しばらくしてからもう一度お試しください。"
+  },
+  "billing": {
+    "title": "利用権の管理",
+    "myAccount": "マイアカウント",
+    "adminBack": "サブスクリプション管理",
+    "adminTitle": "Paddleサブスクリプションテスト",
+    "researchTitle": "銘柄リサーチの定期購読",
+    "sandboxInfo": "Paddle Sandboxのテスト用サブスクリプションです。実際の購読や請求は発生しません。",
+    "sandboxMismatch": "Paddle Sandboxの設定を確認してください。",
+    "loading": "決済情報を読み込んでいます。",
+    "reload": "再読み込み",
+    "useFeature": "{feature}を利用する",
+    "refreshStatus": "決済状況を更新",
+    "myPass": "マイ利用権",
+    "mailingLoadFailed": "受信メールを読み込めませんでした。",
+    "mailingRegister": "通知を受け取るメールアドレスを登録してください。",
+    "mailingLoading": "受信メールを読み込んでいます。",
+    "paddleOpenFailed": "Paddleの決済画面を開けませんでした。もう一度お試しください。",
+    "paddleLoadFailed": "Paddleを読み込めませんでした。ページを更新してください。",
+    "payappOpenFailed": "PayAppの決済画面を開けませんでした。もう一度お試しください。",
+    "payappLoadFailed": "PayAppを読み込めませんでした。ページを更新してください。",
+    "checkoutStartFailed": "決済を開始できませんでした。もう一度お試しください。",
+    "portalOpenFailed": "Paddleのサブスクリプション管理ページを開けませんでした。",
+    "status": {
+      "paid": "決済が確認されました。",
+      "pending": "決済を確認しています。確認でき次第、利用権が自動的に有効になります。",
+      "canceled": "決済がキャンセルされました。",
+      "notFound": "このアカウントで該当の決済履歴が見つかりません。",
+      "testCanceled": "テスト決済をキャンセルしました。",
+      "authFailed": "決済認証に失敗しました。もう一度お試しください。"
+    },
+    "offer": {
+      "pastDue": "更新決済の確認が必要です",
+      "paused": "サブスクリプション一時停止",
+      "activeTest": "テスト利用権が有効",
+      "active": "利用権が有効",
+      "expired": "利用権の期限切れ",
+      "canceled": "利用権のキャンセル",
+      "none": "有効な利用権なし"
+    },
+    "expiry": {
+      "previous": "以前の有効期限",
+      "periodEnd": "現在の請求期間の終了",
+      "expires": "有効期限"
+    },
+    "testTarget": " · テストメールの対象",
+    "testNoMail": " · このアカウントにはテストメールは送信されません。",
+    "scheduledCancel": "解約予約済み",
+    "scheduledPause": "一時停止予約済み",
+    "testPrice": "テスト価格",
+    "perMonth": "/ 月",
+    "alertEmail": "通知の受信メール",
+    "planUnavailable": "進行中の決済のプランを確認できません。",
+    "change": "変更",
+    "registerEmail": "メールを登録",
+    "start": {
+      "redirecting": "Paddleの決済画面を開いています",
+      "pendingOpen": "進行中の決済を開く",
+      "test": "テスト購読を開始",
+      "annual": "年間購読を開始",
+      "monthly": "月間購読を開始"
+    },
+    "notAccepting": "現在、新規の購読は受け付けていません。",
+    "portalOpening": "Paddleを開いています",
+    "portalButton": "Paddleで支払い方法・解約を管理",
+    "cancelRequested": "キャンセル申請 {status} · 受付",
+    "cancelStatus": {
+      "pending": "処理待ち",
+      "approved": "承認",
+      "rejected": "却下"
+    },
+    "cancelSummary": "利用権のキャンセル申請",
+    "cancelNote": "管理者が承認すると、利用権と通知の送信が終了します。",
+    "cancelReason": "申請理由（任意）",
+    "cancelSubmitting": "受付中",
+    "cancelSubmit": "キャンセル申請を送信",
+    "history": "決済履歴",
+    "noPayments": "確認済みの決済はありません。",
+    "benefits": "月額購読の特典",
+    "pastFairValue": "過去の適正価格比較",
+    "pastFairValueDesc": "直近5年間の銘柄の四半期ごとの株価と戦略別の適正価格を比較できます。",
+    "testOnlyMail": "ウォッチリスト分析メールは指定のテストアカウントにのみ送信されます。",
+    "autoRenew": "購読は毎月自動更新されます。Paddleで解約しても、現在の請求期間が終わるまで利用できます。",
+    "research": {
+      "search": {
+        "title": "銘柄検索",
+        "description": "国内外の銘柄を銘柄名やティッカーで検索できます。"
+      },
+      "screener": {
+        "title": "銘柄発掘",
+        "description": "財務条件と投資戦略で国内外の銘柄を探せます。"
+      },
+      "analyze": {
+        "title": "銘柄分析",
+        "description": "国内外の銘柄を銘柄名やティッカーで検索し、財務諸表・適正価値・リスク指標を確認できます。"
+      },
+      "compare": {
+        "title": "銘柄比較",
+        "description": "複数銘柄の財務指標と日付別の株価変化を一緒に見られます。"
+      },
+      "backtest": {
+        "title": "バックテスト",
+        "description": "過去の銘柄発掘データで、投資戦略とポートフォリオの成績を確認できます。"
+      }
+    },
+    "inUseDays": "利用中 · 残り{days}日",
+    "until": "<time>{date}</time>まで",
+    "latestPayment": "直近の決済 <b>{date} · {amount}</b>",
+    "locked": "ロック中 · {state}",
+    "noPass": "利用権なし",
+    "buyOpens": "利用権を購入すると、銘柄検索・発掘・分析・比較がすぐに使えます。",
+    "allInUse": "銘柄検索・発掘・分析・比較をすべてご利用中です。今すぐ再決済する必要はありません。",
+    "extend": "期間を延長",
+    "switchNoticeLead": "<b>{months}か月の利用権を決済してから7日が経っていません。</b>",
+    "switchNoticeBody": "{newMonths}か月の利用権（{newAmount}）を決済すると、{oldMonths}か月の利用権は自動的に返金され（{refund}、{used}）、{newMonths}か月の利用権は決済時点から{days}日間ご利用いただけます。（{until}まで切り替えられます。）返金額はカード会社により、反映まで営業日で5〜10日かかる場合があります。",
+    "excludingUsed": "使用した{days}日分を除く",
+    "fullRefund": "全額",
+    "alreadyHave": "<b>すでに利用権をお持ちです。</b>",
+    "stackNotice": "今回決済すると、{from}の後ろに{days}日が加わり、<b>{to}</b>までご利用いただけます。",
+    "separateStart": "今回決済すると、新しい利用権が今から別に始まります。",
+    "openingPayapp": "PayAppの決済画面を開いています",
+    "switchPay": "{months}か月に切り替えて決済",
+    "extendPay": "{months}か月延長して決済",
+    "buyPay": "{months}か月の利用権を購入",
+    "notSelling": "現在、利用権は販売していません。",
+    "passBenefits": "利用権の特典",
+    "noAutoRenew": "利用権は自動更新されません。期限後は再度購入が必要です。",
+    "early": {
+      "title": "アーリーアクセス期間中は無料",
+      "body1": "現在、ログインした会員なら誰でも銘柄検索・発掘・分析・比較を無料でご利用いただけます。有料利用権の販売を始める際は事前にお知らせします。",
+      "body2": "アーリーアクセス期間中に銘柄分析を利用すると、プロフィールにアーリーアクセスのバッジが残ります。"
+    },
+    "planName": "{months}か月利用権",
+    "refund": {
+      "none": "利用期間終了",
+      "pending": "返金処理中",
+      "done": "返金完了",
+      "switchedTo": "{months}か月に切り替え · {amount} {state}",
+      "switched": "切り替え · {amount} {state}",
+      "partial": "{amount} {state}",
+      "announceDone": "{amount}を返金しました。",
+      "announceReceived": "返金リクエストを受け付けました。",
+      "checkFailed": "返金リクエストを確認できませんでした。決済履歴をご確認ください。"
+    },
+    "currentBadge": "利用中",
+    "period": "利用 <startTag>{start}</startTag> ~ <endTag>{end}</endTag>",
+    "refundRequest": "返金リクエスト",
+    "earlyTerminate": "中途解約",
+    "refundAria": "{date} {plan} {action}",
+    "confirmRefund": "{amount}を返金しますか？",
+    "confirmTerminate": "{plan}を中途解約しますか？",
+    "usagePeriod": "利用期間",
+    "usedLabel": "使用",
+    "usedDays": "{used}日 / {total}日",
+    "remainingValue": "残り{days}日分の金額",
+    "feeLabel": "解約手数料",
+    "feeNone": "なし（決済後7日以内）",
+    "feeTen": "解約手数料（残額の10%）",
+    "refundAmount": "返金額",
+    "warnEarlyTitle": "返金すると、この利用権はすぐに終了します。",
+    "warnTerminateTitle": "解約すると、この利用権はすぐに終了します。",
+    "warnEarlyBody": "残りの利用期間は失われ、その後に購入した利用権の期間は前倒しになります。返金は取り消せません。",
+    "warnTerminateBody": "残りの利用期間は失われ、その後に購入した利用権の期間は前倒しになります。解約は取り消せません。",
+    "acknowledge": "利用権が終了することを確認しました。",
+    "goBack": "戻る",
+    "requesting": "リクエスト中",
+    "doRefund": "{amount}を返金する",
+    "refundAndTerminate": "解約して{amount}を返金",
+    "refundPolicy": "使用した日数を除いた残り期間の金額を返金します。決済日の翌日から7日を過ぎると、その金額からさらに10%が差し引かれます。<link>返金ポリシー</link>",
+    "settleNote": "精算が完了した決済は、返金完了までさらに時間がかかる場合があります。",
+    "refreshRefund": "返金状況を更新",
+    "confirm": {
+      "title": "テスト決済の確認",
+      "confirming": "トスペイメンツでテスト決済を確認しています。",
+      "retry": "決済確認を再試行",
+      "invalid": "決済注文情報を確認できません。",
+      "back": "利用権の管理に戻る"
+    }
+  },
+  "community": {
+    "meta": {
+      "title": "公開バーチャルETFフィード",
+      "description": "銘柄を選んでバーチャルETFを作り、他の人が公開したバーチャルETFと選んだ理由を見てみましょう。"
+    },
+    "nav": {
+      "menuAria": "バーチャルETFメニュー",
+      "feed": "公開フィード",
+      "mine": "マイバーチャルETF"
+    },
+    "market": {
+      "KR": "韓国",
+      "US": "米国"
+    },
+    "stockCount": "{count}銘柄",
+    "shareTitle": "{name} · バーチャルETF",
+    "shareScope": "{market} {stocks} · 均等配分",
+    "shareFeed": "公開フィード {url}",
+    "shareCopied": "共有する内容をコピーしました。",
+    "shareFailed": "共有できませんでした。ブラウザのクリップボード権限を確認してください。",
+    "shareAria": "{name}を共有",
+    "shareLabel": "共有",
+    "loadPublishedFailed": "公開したETFを読み込めませんでした。",
+    "updated": "ETFを修正しました。",
+    "updateFailed": "ETFを修正できませんでした。",
+    "deleted": "ETFを削除しました。",
+    "deleteFailed": "ETFを削除できませんでした。",
+    "nonePublished": "まだ公開したバーチャルETFはありません。",
+    "marketStocks": "{market} · {stocks}",
+    "editAria": "{name}を修正",
+    "deleteAria": "{name}を削除",
+    "edit": "修正",
+    "delete": "削除",
+    "etfName": "バーチャルETFの名前",
+    "reason": "これらの銘柄を選んだ理由",
+    "saving": "保存中…",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "deleteQuestion": "このETFを公開フィードから削除しますか？削除したETFは復元できません。",
+    "deleting": "削除中…",
+    "deleteConfirm": "ETF削除の確認",
+    "loadingPublished": "公開したETFを読み込み中…",
+    "reload": "再読み込み",
+    "morePublished": "公開したETFをもっと見る",
+    "draft": {
+      "title": "バーチャルETF",
+      "removeFailed": "銘柄を外せませんでした。しばらくしてからもう一度お試しください。",
+      "addStocks": "銘柄を追加",
+      "pickStocks": "銘柄を選ぶ",
+      "heading": "作成中の下書き",
+      "loading": "下書きを読み込み中…",
+      "empty": "同じ市場の銘柄を2つ以上選んでください。選んだ銘柄は均等配分で組み入れられます。",
+      "summary": "{market} · {stocks} · 1銘柄あたり{weight}%",
+      "removeAria": "{name}を下書きから外す",
+      "write": "公開内容を作成",
+      "addOne": "同じ市場の銘柄をあと1つ追加してください。",
+      "note": "下書きはこのブラウザのタブに一時保存されます。",
+      "mine": "自分が公開したバーチャルETF",
+      "loadingMine": "公開したバーチャルETFを読み込み中…",
+      "signIn": "ログインして公開したETFを見る"
+    },
+    "new": {
+      "needFields": "バーチャルETFの名前と銘柄を選んだ理由を入力してください。",
+      "saveInputFailed": "入力内容を保存できませんでした。ブラウザの保存設定を確認してください。",
+      "publishFailed": "公開できませんでした。しばらくしてからもう一度お試しください。",
+      "publishedTitle": "公開完了",
+      "title": "バーチャルETFを公開",
+      "backToDraft": "下書きに戻る",
+      "publishedNote": "公開フィードに投稿しました。銘柄と投資アイデアを共有してみましょう。",
+      "viewFeed": "公開フィードを見る",
+      "pickOneMore": "銘柄をあと1つ選んでください",
+      "noHoldings": "組み入れた銘柄がありません",
+      "needTwo": "同じ市場の銘柄を2つ以上組み入れると公開できます。",
+      "holdings": "構成銘柄",
+      "namePlaceholder": "例 · 増配成長株セレクション",
+      "scope": "公開すると、誰でも名前・構成銘柄・投資アイデアを見られます。バーチャルETFは、均等配分で収益率を確かめるための模擬構成です。",
+      "signInNote": "ログインすると、入力した内容に戻って公開できます。",
+      "publishing": "公開中…",
+      "signInContinue": "ログインして続ける",
+      "publish": "フィードに公開"
+    },
+    "feed": {
+      "error": "ETFフィードを読み込めませんでした。",
+      "likeFailed": "いいねを保存できませんでした。",
+      "copied": "{count}銘柄をコピーしました。",
+      "copyFailed": "銘柄をコピーできませんでした。ブラウザのクリップボード権限を確認してください。",
+      "heading": "公開バーチャルETFフィード",
+      "listAria": "ETF一覧",
+      "loading": "フィードを読み込み中…",
+      "noneTitle": "公開されたバーチャルETFはまだありません",
+      "noneBody": "銘柄を選んで最初のバーチャルETFを作り、選んだ理由を共有してみましょう。",
+      "loadingMore": "読み込み中…",
+      "loadMore": "ETFをさらに読み込む",
+      "navAria": "フィードカードのナビゲーション",
+      "swipeHint": "上下にスワイプしてETFを見る",
+      "scrollHint": "スクロールしてETFを切り替え",
+      "prev": "前のETF",
+      "next": "次のETF",
+      "etfAria": "{name} バーチャルETF",
+      "anonymous": "投資家",
+      "likeAria": "{name} いいね{count}件",
+      "createdAria": "作成日 {date}",
+      "created": "{date} 作成",
+      "noData": "データなし",
+      "compareAria": "収益率と銘柄別の価格比較",
+      "summary": "概要",
+      "perStock": "銘柄別の詳細",
+      "copyListAria": "{name}の銘柄リストをコピー",
+      "copyStocks": "銘柄をコピー",
+      "prevPage": "前の詳細ページ",
+      "nextPage": "次の詳細ページ",
+      "pagesAria": "バーチャルETFの概要と詳細ページ",
+      "summaryAria": "バーチャルETFの概要",
+      "expected": "期待収益率 · PER",
+      "actual": "実際の収益率 · 作成後",
+      "querying": "照会中…",
+      "strategyAria": "戦略別の期待収益率",
+      "perBasis": "PER収益率は{count}/{total}銘柄が対象",
+      "each": " · 各{weight}%",
+      "held": "保有中",
+      "setPortfolio": "代表ポートフォリオを指定",
+      "retryPortfolio": "ポートフォリオの状態を再照会",
+      "detailPageAria": "銘柄の詳細 {page}ページ",
+      "basis": "収益率の計算基準",
+      "basisBody": "期待収益率は、分析モデルの評価額を現在値と比較した推定値です。実際の収益率はETF作成日の終値から現在値までの変化で、配当・為替・取引コストは反映していません。",
+      "retryMissing": "不足データを再照会",
+      "autoSell": "自動売却中 · {group}",
+      "autoBuy": "自動購入中 · {group}",
+      "pricesLoading": "価格を照会中…",
+      "asOf": "基準日 {date}",
+      "priceCompare": "銘柄別の価格比較",
+      "thStock": "銘柄 · 収益率",
+      "thBase": "基準終値",
+      "thCurrent": "現在値",
+      "thPer": "PER評価額",
+      "reload": "再読み込み"
+    }
+  },
+  "errors": {
+    "billingPathMissing": "指定された決済パスはありません。",
+    "signInRequired": "ログインが必要です。",
+    "adminRequired": "管理者権限が必要です。",
+    "testSubscriptionUnavailable": "テスト購読はご利用いただけません。",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 決済 Worker の接続設定が必要です。",
+    "billingWorkerMissing": "決済 Worker の接続設定が必要です。",
+    "serverConfigPending": "サーバー接続設定を確認中です。",
+    "badRequest": "不正なリクエストです。",
+    "sessionNotAdmin": "ログインセッションに管理者権限がありません。再度ログインしてください。",
+    "billingWorkerRedirect": "決済 Worker のアドレスを確認してください。",
+    "serverUnreachable": "サーバーに接続できません。しばらくしてから再度お試しください。",
+    "sessionExpired": "セッションの有効期限が切れました。再度ログインしてください。",
+    "signingKeyMissing": "Pages 本番環境の INTERNAL_JWT_SECRET の設定が必要です。",
+    "subscriptionRequired": "有効な有料購読が必要です。",
+    "subscriptionUnavailable": "購読状態を確認できません。",
+    "checkStock": "銘柄を確認してください。",
+    "historyServerPending": "過去比較サーバーの接続を確認中です。",
+    "historyLoadFailed": "過去比較の記録を読み込めませんでした。",
+    "historyRetry": "過去比較を読み込めませんでした。しばらくしてから再度お試しください。",
+    "scanServerPending": "スキャンサーバーの接続を確認中です。",
+    "scanLoadFailed": "最新のスキャンを読み込めませんでした。",
+    "checkStockAndDate": "銘柄と取引日を確認してください。",
+    "marketCapNotConfigured": "過去の時価総額の外部照会が設定されていません。",
+    "marketCapFailed": "過去の時価総額の外部照会に失敗しました。",
+    "marketCapMissing": "該当取引日の外部時価総額データがありません。",
+    "checkMarketAndTicker": "市場と銘柄コードを確認してください。",
+    "quoteServerPending": "株価サーバーの設定を確認中です。",
+    "quoteLoadFailed": "現在値を読み込めませんでした。",
+    "homeStocksFailed": "発掘銘柄を読み込めませんでした。もう一度お試しください。",
+    "storageUnavailable": "ストレージに接続できません。",
+    "nicknameLength": "ニックネームは2〜20文字で入力してください。",
+    "nicknameMonthly": "ニックネームの変更は月1回までです。",
+    "usageLimitExceeded": "利用回数の上限に達しました。プランをアップグレードしてください！",
+    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。"
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} のロゴ登録",
+      "buttonTitle": "ホームページのアドレスからロゴを登録",
+      "description": "企業のホームページまたはロゴ画像のアドレスを入力してください。",
+      "urlLabel": "ホームページまたは画像のアドレス",
+      "previewAlt": "{name} の登録予定ロゴ",
+      "previewHint": "見つかった画像が企業ロゴか確認してから登録してください。",
+      "close": "閉じる",
+      "registering": "登録中…",
+      "finding": "検索中…",
+      "register": "ロゴ登録",
+      "find": "ロゴ検索",
+      "registerFailed": "ロゴを登録できません。",
+      "imageSize": "画像サイズを確認してください。",
+      "imageConvert": "画像を変換できません。",
+      "errors": {
+        "checkTicker": "韓国の銘柄コードを確認してください。",
+        "checkName": "企業名を確認してください。",
+        "invalidUrl": "正しいホームページまたは画像のアドレスを入力してください。",
+        "publicOnly": "公開されている企業ホームページのアドレスのみ使用できます。",
+        "dnsFailed": "ホームページのアドレスを確認できません。",
+        "emptyResponse": "応答内容がありません。",
+        "tooLarge": "画像またはホームページのサイズが大きすぎます。",
+        "fetchFailed": "このアドレスから画像を取得できません。",
+        "tooManyRedirects": "ホームページのリダイレクトが多すぎます。",
+        "unsupportedImage": "対応していない画像です。",
+        "notFound": "ロゴが見つかりませんでした。ロゴ画像のアドレスを直接入力してください。",
+        "serverUnreachable": "ロゴサーバーに接続できません。",
+        "checkImage": "画像のサイズまたは形式を確認してください。",
+        "checkFormat": "画像の形式を確認してください。",
+        "pngOnly": "PNG 画像で再度お試しください。",
+        "alreadyRegisteredRefresh": "すでに登録済みのロゴがあります。画面を更新してください。",
+        "saveFailed": "ロゴの保存に失敗しました。サーバー接続と登録設定を確認してください。",
+        "passwordMissing": "ロゴ登録用のサーバー設定が必要です。",
+        "checkInput": "入力内容を確認してください。",
+        "checkWebsite": "ホームページのアドレスを確認してください。",
+        "alreadyRegistered": "すでに登録済みのロゴがあります。",
+        "adminOnly": "ロゴを登録できるのは管理者のみです。",
+        "badRequest": "不正なリクエストです。",
+        "unsupportedMethod": "対応していないリクエストです。",
+        "serverRetry": "ロゴサーバーに接続できません。しばらくしてから再度お試しください。"
+      }
+    },
+    "dashboard": {
+      "loadFailed": "読み込みに失敗しました",
+      "saved": "保存しました",
+      "saveFailed": "保存に失敗しました",
+      "checking": "権限を確認中…",
+      "noAccess": "アクセス権限がありません。",
+      "title": "管理ダッシュボード",
+      "meta": "カカオ登録会員の状況",
+      "tickerMap": "銘柄名マッピング管理",
+      "billing": "会員一覧・購読管理",
+      "mailing": "会員メール管理",
+      "trading": "自動売買の運用状況",
+      "cooldown": "再登録のクールダウン",
+      "cooldownHint": "退会後に同じカカオアカウントの再登録を制限する期間（日）。0なら制限なし。",
+      "days": "日",
+      "saving": "保存中…",
+      "save": "保存",
+      "totalMembers": "全会員",
+      "proPlan": "Proプラン",
+      "business": "Business",
+      "admins": "管理者",
+      "countFailed": "会員数を読み込めませんでした。"
+    },
+    "openDart": {
+      "failed": "使用量の取得に失敗しました。",
+      "title": "OpenDART API 使用量",
+      "loading": "取得中…",
+      "refresh": "更新",
+      "registered": "登録済み",
+      "unregistered": "未登録",
+      "keyStatus": "APIキー {status} · {time} KST 時点",
+      "today": "本日 (KST)",
+      "used": "制限集計の呼び出し",
+      "limit": "サービスの呼び出し上限",
+      "remaining": "残りの呼び出し",
+      "calls": "{count}回",
+      "note1": "スキャン・銘柄照会・企業コード更新など、このサービスが予約した外部呼び出しの数です。失敗したリクエストは含み、キャッシュ参照は除きます。同じキーを使う他サービスの呼び出しは含みません。",
+      "note2": "上限は直近24時間をすべて含むよう、現在の時間帯と直前の24時間帯を合算します。深夜0時にはリセットされません。集計開始: {time} KST。",
+      "hourly": "時間別の呼び出し履歴 (KST)",
+      "hourStart": "時間帯の開始",
+      "callCount": "呼び出し数",
+      "none": "集計期間内の呼び出し記録はありません。"
+    },
+    "billing": {
+      "management": {
+        "title": "会員・購読管理",
+        "paddleTest": "Paddle購読テスト",
+        "menu": "会員・購読管理メニュー",
+        "members": "会員一覧",
+        "requests": "利用券・キャンセル申請",
+        "payappRefunds": "PayApp返金申請",
+        "dashboard": "管理ダッシュボード",
+        "backToMembers": "会員一覧へ",
+        "memberRequests": "この会員のキャンセル申請",
+        "history": "決済・送信履歴"
+      },
+      "status": {
+        "none": "未購入",
+        "pending": "決済待ち",
+        "active": "有効",
+        "expired": "期限切れ",
+        "canceled": "キャンセル"
+      },
+      "providers": {
+        "kakao": "カカオ",
+        "google": "Google"
+      },
+      "noProvider": "ログイン方法の情報なし",
+      "members": "会員一覧",
+      "emailOrId": "ログインメールまたはアカウントID",
+      "search": "検索",
+      "provider": "ログイン方法",
+      "all": "すべて",
+      "passStatus": "利用券の状態",
+      "loadingMembers": "会員と利用券を照会中です。",
+      "loadMembersFailed": "会員または利用券を照会できませんでした。",
+      "reload": "再読み込み",
+      "colMember": "会員",
+      "colEmail": "ログインメール・方法",
+      "colPass": "利用券",
+      "colFirst": "初回購読",
+      "colJoined": "登録 / 最終ログイン",
+      "history": "履歴",
+      "admin": "管理者",
+      "viewHistoryFor": "{name}の決済・送信履歴を見る",
+      "viewHistory": "履歴を見る",
+      "noneInRange": "この区間に条件に一致する会員はいません。",
+      "none": "条件に一致する会員はいません。",
+      "lookupOrphan": "このIDの以前の決済・送信履歴を照会",
+      "prev": "前の会員",
+      "next": "次の会員",
+      "historyView": {
+        "loading": "履歴を照会中です。",
+        "reload": "再読み込み",
+        "notFound": "一致するアカウントや履歴はありません。",
+        "byAccount": "アカウント別履歴",
+        "passStatus": "利用券: {status}",
+        "accountId": "アカウントID {id}",
+        "loginEmail": "ログインメール",
+        "none": "なし",
+        "passExpiry": "利用券の期限 (KST)",
+        "alertRecipient": "お気に入り銘柄通知の宛先",
+        "alertRecipientValue": "{recipient} · 予約送信 {target}",
+        "unregistered": "未登録",
+        "target": "対象",
+        "notTarget": "対象外",
+        "freeMail": "無料銘柄メール",
+        "noSubscription": "受信申請なし",
+        "paymentsTitle": "決済・利用券履歴",
+        "paymentsNote": "KST · 返金状況は各決済サービスで確認できます。",
+        "colPayStatus": "決済状態",
+        "colAmount": "金額",
+        "colPaidAt": "決済日時",
+        "colPassStatus": "利用券の状態",
+        "colExpiry": "期限",
+        "colService": "決済サービス",
+        "done": "完了",
+        "unconfirmed": "未確認",
+        "created": "作成",
+        "notGranted": "未付与",
+        "paymentDetail": "決済詳細",
+        "toss": "トスペイメンツ",
+        "noPayments": "このページに決済履歴はありません。",
+        "deliveriesTitle": "お気に入り銘柄メール送信履歴",
+        "colDay": "基準日",
+        "colState": "状態",
+        "colClaimed": "処理開始",
+        "colAccepted": "送信受理",
+        "accepted": "送信受理",
+        "resultUnknown": "送信結果未確認",
+        "noDeliveries": "このページにメール送信履歴はありません。",
+        "prev": "前の履歴",
+        "next": "次の履歴"
+      },
+      "payapp": {
+        "completeFailed": "完了にできませんでした。",
+        "title": "PayApp返金申請",
+        "refresh": "更新",
+        "loading": "返金申請を読み込み中です。",
+        "colTransaction": "PayApp決済番号・アカウント",
+        "colRefund": "取消金額",
+        "colDates": "決済 / 申請",
+        "action": "処理",
+        "account": "アカウント {id}",
+        "partial": "決済{amount}のうち一部取消",
+        "requested": "申請 {date}",
+        "confirm": "PayAppで取消を完了しましたか？お客様の利用券はすぐに終了します。",
+        "back": "戻る",
+        "markDone": "完了にする",
+        "done": "処理完了",
+        "none": "処理中のPayApp返金申請はありません。",
+        "prev": "前へ",
+        "next": "次へ",
+        "howTo": "処理方法を見る",
+        "howToBody": "PayAppの販売者画面で、決済番号を使って取消金額分を取り消してください。精算済みの決済はPayAppの返還手続きに従います。全額取消はPayAppの通知で完了し、一部取消は取消を終えてから完了にしてください。"
+      },
+      "subscriptions": {
+        "cancelPending": "処理待ち",
+        "cancelApproved": "承認",
+        "cancelRejected": "却下",
+        "approvedNotice": "キャンセル申請を承認しました。",
+        "rejectedNotice": "キャンセル申請を却下しました。",
+        "title": "利用券とキャンセル申請",
+        "accountId": "アカウントID {id}",
+        "view": "一覧表示",
+        "allPasses": "すべての利用券",
+        "pendingRequests": "待機中のキャンセル申請",
+        "allRequests": "すべてのキャンセル申請",
+        "approvedRequests": "承認済みのキャンセル申請",
+        "rejectedRequests": "却下されたキャンセル申請",
+        "loading": "一覧を読み込み中です。",
+        "reload": "再読み込み",
+        "colMember": "会員",
+        "colRecipient": "通知の宛先メール",
+        "colPass": "利用券",
+        "colRequest": "キャンセル申請",
+        "action": "処理",
+        "noEmail": "ログインメールなし",
+        "noAddress": "登録アドレスなし",
+        "paid": "決済",
+        "prevExpiry": "元の期限",
+        "expiry": "期限",
+        "received": "受付",
+        "processed": "処理",
+        "adminId": "管理者ID {id}",
+        "approveWarning": "承認すると利用券と通知の送信が終了します。返金は該当の決済サービスで別途処理します。",
+        "rejectWarning": "このキャンセル申請を却下します。",
+        "back": "戻る",
+        "processing": "処理中",
+        "confirmDecision": "{decision}を確定",
+        "approve": "承認",
+        "reject": "却下",
+        "noPasses": "決済が確認された利用券はありません。",
+        "noRequests": "選択した状態のキャンセル申請はありません。",
+        "prevPage": "前のページ",
+        "nextPage": "次のページ",
+        "flow": "サービスの流れを見る",
+        "flow1": "ユーザーが受信メールを登録し、Paddleで月額購読を決済します。",
+        "flow2": "決済が確認されると利用券が有効になります。指定されたテストアカウントは、毎日午前9時(KST)の送信ジョブで新しい目標株価の状況を受け取ります。",
+        "flow3": "Paddleの購読は毎月更新され、ユーザーがPaddleで解約します。以前の30日利用券のキャンセル申請は管理者が処理します。"
+      }
+    },
+    "meta": {
+      "billing": "会員・購読管理 | Admin",
+      "mailing": "会員メール管理 | Admin",
+      "paddle": "Paddle購読テスト | Admin"
+    },
+    "mailing": {
+      "market": {
+        "KR": "国内株",
+        "US": "米国株"
+      },
+      "unknownCondition": "不明な条件 {preference}",
+      "byMemberCondition": "会員の条件（{condition}）で",
+      "noSubscriptionInfo": "購読情報がないため条件なしで",
+      "confirmSubscribers": "現在の入力内容で、有効な購読者全員に[テスト]メールを送信しますか？",
+      "testRequested": "{recipient}に{filter}テストメールの送信を依頼しました。",
+      "subscribersResult": "購読者テストメール送信 成功{sent}件 · 失敗{failed}件",
+      "nothingSent": "今回のリクエストで新たに送信されたメールはありません。",
+      "formatSaved": "メール形式を保存しました。",
+      "title": "会員メール管理",
+      "dashboard": "管理ダッシュボード",
+      "destinations": "Cloudflare受信アドレス",
+      "registered": "アカウント全体の登録",
+      "registeredCount": "{registered} / {limit}件",
+      "count": "{count}件",
+      "verified": "認証済み",
+      "unverified": "認証待ち",
+      "addressList": "登録メール一覧",
+      "sendTestTo": "{email}にテストメールを送信",
+      "processing": "処理中…",
+      "sendTest": "テストメールを送信",
+      "noAddresses": "登録されたメールはありません。",
+      "loadingAddresses": "登録アドレスを読み込み中です。",
+      "subscribers": "購読会員",
+      "subscribersSummary": "購読{count}名 · 銘柄数は、各会員の市場・投資条件で最新スキャンから選んだ銘柄です（市場ごとに最大5件）。",
+      "excluded": "Cloudflare未認証のため送信対象外",
+      "stocksCount": "{count}銘柄",
+      "noSubscribers": "購読中の会員はいません。",
+      "loadingSubscribers": "購読会員を読み込み中です。",
+      "formatTitle": "メール形式",
+      "formatNote": "件名と案内文は保存後、次回の送信から適用されます。プレビューと下のテストメールは、条件なしで選んだ銘柄を使います。",
+      "subject": "件名",
+      "note": "案内文",
+      "save": "保存",
+      "preview": "メールをプレビュー",
+      "testEmail": "テスト受信メール",
+      "testNote": "現在の入力内容でテストメールを1通送信します。未保存の文言も反映されます。",
+      "subscribersNote": "現在の入力内容で、受信中の購読者にそれぞれの条件に沿って[テスト]件名を付けて送信します。",
+      "sendTestAll": "購読者全員にテストメールを送信",
+      "loadingFormat": "メール形式を読み込み中です。",
+      "previewTitle": "メールプレビュー",
+      "subjectLabel": "件名:",
+      "previewNote": "直近の完了四半期までの株価と適正価格です。送信時に再度照会します。",
+      "previewFrame": "実際のメール本文プレビュー"
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "データ出典",
+      "intro": "分析画面の「データ出典・原データ」で提供元と財務項目を照合できます。表の値はサービスが受信した財務データです。韓国の財務はバックエンドで OpenDART の主要勘定をマッピングし億ウォン単位に換算した値で、開示原本ファイル・原本金額とは区別されます。",
+      "derivedTitle": "加工指標と原データ",
+      "derivedBody": "NCAV・適正価値・等級は、提供された財務と株価を使ってサービスが計算した値です。財務表の単位換算、期間の整列、四半期・年次の選択により、原データと表示形式が異なる場合があります。データ基準日は各表の決算月または開示期間をご確認ください。",
+      "derivedNote": "韓国投資証券の日次株価は原データの表から除外します。過去の時価総額の補完値は比較画面に表示し、保管していない外部 API の原本を原データとして提供しません。",
+      "checkedOn": "利用条件の確認日: 2026-11-16。出典表示は商用利用・再配布の許可に代わるものではありません。",
+      "sources": {
+        "kis": {
+          "name": "韓国投資証券 KIS Developers",
+          "usage": "韓国・米国の株価と銘柄情報",
+          "terms": "利用契約と株価情報の提供条件に従います。出典表示のみで再配布の権利が付与されるわけではありません。"
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "米国の開示財務諸表 (Financials As Reported)",
+          "terms": "データおよび派生結果を第三者に提供するには書面による承認が必要です。個人向けプランは別途承認なく事業目的で使用できません。"
+        },
+        "dataGoKr": {
+          "name": "金融委員会 · 公共データポータル",
+          "usage": "銘柄比較の過去時価総額の補完 · 金融委員会_株式時価情報",
+          "terms": "公共ヌリ第4類型（出典表示・商用利用禁止・改変禁止）。第三者への無断提供・再配布は禁止され、商用利用は原権利者である韓国取引所に別途問い合わせる必要があります。"
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "米国の開示財務諸表 · Company Facts（Finnhub のデータがないか古い場合）",
+          "terms": "米国証券取引委員会の公開開示データです。アクセス頻度の制限（fair access）を守って照会します。"
+        },
+        "dart": {
+          "name": "金融監督院 OpenDART",
+          "usage": "韓国の貸借対照表・損益計算書 · 単一会社主要勘定（fnlttSinglAcnt.json）",
+          "terms": "OpenDART 利用規約と個別データの権利条件に従います。バックエンドで勘定をマッピングし、金額を億ウォン単位に換算して提供します。"
+        }
+      }
+    },
+    "nav": {
+      "dataSources": "データの出典",
+      "terms": "利用規約",
+      "privacy": "プライバシーポリシー",
+      "refund": "返金ポリシー",
+      "login": "ログインへ"
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "提供元:",
+      "krSource": "韓国の財務は OpenDART の単一会社主要勘定から取得します。サーバーがサービスの項目名に合わせて変換し、金額を億ウォン単位で表示します。NCAV は流動資産（cras）から負債合計（total_lblt）を引いた値です。",
+      "usSourceSec": "米国の財務は SEC EDGAR の Company Facts から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "usSourceFinnhub": "米国の財務は Finnhub の Financials As Reported から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "krFields": "fs_div は連結（CFS）と個別（OFS）を区別します。rcept_no は開示受付番号です。表の期間は財務諸表の基準日または報告期間です。",
+      "usFields": "表には単位換算と四捨五入の前の金額を表示します。表の期間は財務諸表の基準日または報告期間です。",
+      "tableLabel": "財務原データの表",
+      "caption": "{source} の財務原データとデータパス",
+      "colPeriod": "基準期間・開示",
+      "colItem": "項目",
+      "colField": "原フィールド",
+      "colValue": "受信値",
+      "colUnit": "単位",
+      "filing": "開示原文",
+      "prev": "前へ",
+      "next": "次へ",
+      "pageStatus": "{page} / {pages} · 全{count}項目",
+      "empty": "今回の照会で受信した財務原データはありません。",
+      "financialData": "財務データ:",
+      "termsLink": "出典と利用条件",
+      "summary": "データ出典・原データ",
+      "unitEok": "億ウォン",
+      "fields": {
+        "endDate": "基準日",
+        "startDate": "期間開始日",
+        "filedDate": "開示日",
+        "fs_div": "連結・個別区分",
+        "rcept_no": "開示受付番号",
+        "reprt_code": "報告書コード",
+        "source": "データ提供元",
+        "periodType": "期間区分",
+        "stac_yymm": "決算月",
+        "cras": "流動資産",
+        "fxas": "固定資産",
+        "total_aset": "資産合計",
+        "flow_lblt": "流動負債",
+        "fix_lblt": "固定負債",
+        "total_lblt": "負債合計",
+        "cpfn": "資本金",
+        "cfp_surp": "資本剰余金",
+        "prfi_surp": "利益剰余金",
+        "total_cptl": "純資産合計",
+        "sale_account": "売上高",
+        "sale_cost": "売上原価",
+        "sale_totl_prfi": "売上総利益",
+        "depr_cost": "減価償却費",
+        "sell_mang": "販売費及び一般管理費",
+        "bsop_prti": "営業利益",
+        "bsop_non_ernn": "営業外収益",
+        "bsop_non_expn": "営業外費用",
+        "op_prfi": "経常利益",
+        "spec_prfi": "特別利益",
+        "spec_loss": "特別損失",
+        "thtr_ntin": "当期純利益"
+      }
+    },
+    "assetGoal": {
+      "title": "目標資産",
+      "inputLabel": "目標資産（{unit}）",
+      "clear": "目標を解除",
+      "unsetHint": "0は目標未設定",
+      "reached": "目標達成",
+      "rate": "目標達成率",
+      "rateLabel": "目標資産の達成率",
+      "reachedMessage": "目標金額に到達しました。",
+      "remaining": "目標まであと{amount}です。",
+      "saveHint": "今月の資産・負債を保存すると達成状況を確認できます。"
+    },
+    "scanRefresh": {
+      "refreshing": "以前の結果を表示しながら最新の一覧を確認しています。",
+      "failed": "最新の一覧を確認できなかったため、以前の結果を表示しています。",
+      "retry": "再試行"
+    },
+    "auth": {
+      "kakaoSignIn": "カカオでログイン",
+      "signOut": "ログアウト",
+      "welcome": "{name}さん、ようこそ！"
+    },
+    "comparison": {
+      "selectForEtf": "ETFに入れる銘柄として選択",
+      "select": "比較に選択"
+    },
+    "valueMedal": {
+      "title": "割安度スコア {score}/100 · {label}等級（NCAV・PBR・PER・ROE総合）"
+    },
+    "searchPreparing": "銘柄検索を準備中",
+    "closeNotice": "通知を閉じる",
+    "passBadge": {
+      "active": "利用中",
+      "until": "{date}まで",
+      "locked": "利用券が必要です",
+      "lockedSubject": "ロック中"
+    },
+    "freshness": {
+      "source": "財務の出典: {source}",
+      "sourceLabel": "財務情報の出典",
+      "basis": "{periods}時点の財務データです。",
+      "basisAnnual": "{periods}時点の年次財務データです。"
+    },
+    "analysisPreview": {
+      "price": "{value}ウォン",
+      "eok": "{value}億ウォン",
+      "manShares": "{value}万株",
+      "title": "銘柄分析のプレビュー",
+      "intro": "現在値と適正価格の推定値を比べ、財務上の根拠を確認しましょう。",
+      "company": "ガオン精密",
+      "fictional": "架空の銘柄",
+      "sampleDate": "例の基準日",
+      "priceAndFair": "現在値と適正価格",
+      "sharePrice": "現在値",
+      "fairEstimate": "NCAV基準の適正価格推定値",
+      "howCalculated": "適正価格の計算根拠",
+      "explanation": "流動資産{assets}から負債総額{liabilities}を引き、上場株式{shares}で割りました。",
+      "keyMetrics": "主要指標",
+      "fiscalYear": "2025年通期の財務ベース",
+      "times": "{value}倍",
+      "operatingProfit": "営業利益の推移",
+      "annualUnit": "年間・億ウォン",
+      "year": "{year}年",
+      "riskChecks": "リスク点検",
+      "capitalImpairment": "資本侵食の有無",
+      "none": "該当なし"
+    },
+    "paywall": {
+      "stockAnalysis": "銘柄分析",
+      "tryAgain": "再確認",
+      "signIn": "ログイン",
+      "viewSubscription": "購読案内を見る",
+      "checkoutUnavailable": "現在、新規購読はお申し込みいただけません。",
+      "signInNote": "銘柄分析を利用するにはログインしてください。",
+      "subscriptionNote": "実際の銘柄を分析するには有料購読が必要です。",
+      "verifyFailed": "購読状況を確認できませんでした。もう一度お試しください。",
+      "requiresPaid": "有料購読で銘柄の検索・発掘・分析・比較をご利用いただけます。",
+      "features": {
+        "search": {
+          "title": "銘柄検索",
+          "description": "国内外の銘柄を銘柄名やティッカーで探せます。"
+        },
+        "screener": {
+          "title": "銘柄発掘",
+          "description": "財務条件と投資戦略で国内外の銘柄を探せます。"
+        },
+        "analyze": {
+          "title": "銘柄分析",
+          "description": "国内外の銘柄を銘柄名やティッカーで探し、財務諸表・適正価値・リスク指標を確認できます。"
+        },
+        "compare": {
+          "title": "銘柄比較",
+          "description": "複数銘柄の財務指標と日付別の株価変化を並べて確認できます。"
+        },
+        "backtest": {
+          "title": "バックテスト",
+          "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "すべて",
+      "m500": "500億ウォン以上",
+      "m1000": "1000億ウォン以上",
+      "m5000": "5000億ウォン以上"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "堅実",
+        "trap": "罠",
+        "plain": "無難",
+        "weak": "脆弱"
+      },
+      "quadrantDesc": {
+        "solid": "割安で、今売れます",
+        "trap": "安い理由がリスクかもしれません",
+        "plain": "安全ですが、特に割安ではありません",
+        "weak": "割安でも安全でもありません"
+      },
+      "chartLabel": "お気に入り銘柄{count}件の割安度と回収可能性の分布。罠ゾーンは{trap}銘柄。",
+      "yAxis": "回収可能性 →",
+      "scores": "割安 {value} · 回収 {safety}",
+      "xAxisLow": "← 割高",
+      "xAxisHigh": "割安 →",
+      "sampleAxes": "横軸は<b>どれだけ割安か</b>、縦軸は<b>今売れるか</b>です。",
+      "sampleTrap": "右下の<b>罠</b>は、安い理由が上場廃止である銘柄です。お気に入りに追加すると、ここに入ったものをお知らせします。",
+      "trapZone": "罠ゾーン {count}銘柄",
+      "trapExplain": "割安ですが、今は売りにくい銘柄です。廃止が確定すると株価が先に崩れ、<b>さらに割安に見えます</b>。",
+      "tapHint": "点をタップして銘柄を確認してください。",
+      "noTrap": "罠ゾーンはありません",
+      "noTrapExplain": "右上に行くほど、割安で売れる銘柄です。十字はお気に入り全体の平均です。"
+    },
+    "usage": {
+      "requestFailed": "リクエストに失敗しました。",
+      "title": "本日の使用量",
+      "reset": "韓国時間の午前9時にリセット",
+      "readFailed": "使用量を読み取れませんでした。",
+      "noReason": "サーバーから理由が返されませんでした。",
+      "d1RowsRead": "D1 読み取り",
+      "d1RowsWritten": "D1 書き込み",
+      "kvReads": "KV 読み取り",
+      "kvWrites": "KV 書き込み",
+      "rows": "行",
+      "times": "回"
+    }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "どんなサービスですか？",
+          "a": "IdiotQuantは、NCAV・PBR・PERなどの財務基準でKOSPI・KOSDAQの銘柄を探し、国内・米国株の財務指標と価値評価を確認できるサービスです。銘柄ごとの日付比較や複利計算機も提供しています。"
+        },
+        "i1": {
+          "q": "発掘結果は買いの推奨ですか？",
+          "a": "いいえ。発掘結果は財務基準を満たした銘柄の一覧です。企業を調べるための参考情報であり、利益を保証するものではありません。"
+        },
+        "i2": {
+          "q": "ログインなしで使える機能は？",
+          "a": "ホームで例の銘柄と相場を確認できます。銘柄の発掘・分析・比較は、ログイン後に有料購読でご利用いただけます。"
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "銘柄比較の使い方は？",
+          "a": "銘柄を追加すると、直近の取引日の価格で比較を始めます。比較日を追加すると、日付別の価格と株価変化率を並べて確認できます。PER・PBR・EPS・BPS・ROEは過去の日付の値ではなく、現在基準の指標です。"
+        },
+        "i1": {
+          "q": "休場日を選ぶとどの価格を使いますか？",
+          "a": "選んだ日が休場日の場合は、その日より前の直近の取引日の終値を使い、実際の取引日を表示します。該当する相場がなければ価格は表示しません。"
+        },
+        "i2": {
+          "q": "比較画面の変化率はどう計算しますか？",
+          "a": "銘柄ごとに最も早い取引日の価格を基準に変化率を計算します。時価総額換算価格を優先して使い、換算価格が欠けた日が1つでもあれば、すべての日付に終値を使います。時価総額換算価格は、各日付の時価総額を直近の比較取引日の上場株式数で割った値で、米国銘柄の時価総額は当時の終値とSEC開示の株式数から求めます。配当・手数料・税金は反映しません。"
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "複利計算機には何を入力しますか？",
+          "a": "初期投資額、毎月の積立額、年間利回り、投資期間を入力します。単利・複利と複利の周期を選んで、満期評価額と年ごとの明細を比較できます。"
+        },
+        "i1": {
+          "q": "税引後金額と実質金額とは？",
+          "a": "税引後金額は計算機に設定した税の前提を反映した金額で、実質金額は入力した物価上昇率で購買力の変化を反映した金額です。実際の商品の課税方式や個人ごとの税額計算とは異なる場合があります。"
+        },
+        "i2": {
+          "q": "複利計算の結果は実際の利益を保証しますか？",
+          "a": "計算機は入力した利回りと積立条件で満期金額を推定します。利回りの範囲を入力すると、その範囲で満期金額がどう変わるかを示します。"
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "クオンツ投資とは？",
+          "a": "クオンツ投資は、財務指標や株価に数値基準を設けて銘柄を選ぶ方法です。たとえばPBRが0.5倍未満の銘柄を探せます。"
+        },
+        "i1": {
+          "q": "クオンツ投資にプログラミングは必要ですか？",
+          "a": "銘柄発掘でNCAV・低PBR・低PER・S-RIMなどの基準を選べば、コードなしで条件に合う銘柄を確認できます。"
+        },
+        "i2": {
+          "q": "IdiotQuantではどんなクオンツ戦略を選べますか？",
+          "a": "資産基準ではNCAV（純流動資産価値 ≥ 時価総額）と低PBR（PBR 0.5未満）、利益基準では低PER（PER 10未満、黒字）とマジックフォーミュラ（PER 15未満かつROE 10%超）が代表的です。両者を合わせたグレアム基準（PER × PBR < 22.5）と、超過利益モデルのS-RIM（ROE 8%超かつPBR 1.0未満）も選べます。"
+        },
+        "i3": {
+          "q": "クオンツ投資は必ず儲かりますか？",
+          "a": "過去に利益を出した戦略でも、その後に損失を出すことがあります。財務条件を通過した銘柄の中にも、連続赤字や出来高不足の企業があるため、投資前にその企業を別途確認してください。"
+        },
+        "i4": {
+          "q": "クオンツ株スクリーナーの使い方は？",
+          "a": "有料購読を有効にすると、発掘リスト全体とフィルター、銘柄分析、最大20銘柄・10日付の比較を利用できます。ホームの例の銘柄はログインなしで確認できます。"
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV・低PBR・低PER株スクリーナー",
+      "description": "NCAV・PBR・PERなどの財務基準で銘柄を発掘し、国内・米国株の財務指標と価値評価を確認できます。銘柄比較と複利計算機も提供します。",
+      "keywords": "クオンツ投資|NCAV株|割安株|株スクリーナー|低PBR株|低PER株|S-RIM|株の財務分析|目標株価|銘柄比較|KOSPI割安株|KOSDAQ割安株|クオンツ戦略|銘柄発掘|バリュー投資",
+      "ogTitle": "IdiotQuant - NCAV・低PBR株スクリーナー",
+      "ogDescription": "クオンツアルゴリズムが毎日KOSPI・KOSDAQの割安株を発掘します。NCAV、低PBR、低PER、S-RIM戦略を提供。",
+      "twitterDescription": "クオンツアルゴリズムが毎日KOSPI・KOSDAQの割安株を発掘します。",
+      "siteDescription": "クオンツ戦略に基づく株スクリーナー・財務分析サービス",
+      "orgDescription": "クオンツアルゴリズムに基づく株スクリーナー・財務分析サービス",
+      "appDescription": "クオンツ戦略（NCAV、低PBR、低PER、S-RIM）でKOSPI・KOSDAQの割安株を毎日自動で発掘する株スクリーナー。",
+      "featureList": "NCAVスクリーナー、低PBRスクリーナー、株の財務分析、株の価値評価、銘柄比較、複利計算機"
+    }
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "description": "お探しのページは存在しないか、移動した可能性があります。",
+    "checkAddress": "入力したアドレスが正しいかもう一度ご確認ください。",
+    "backHome": "メインページに戻る",
+    "metaTitle": "ページが見つかりません | IdiotQuant",
+    "goHome": "ホームに戻る"
+  },
+  "x": {},
+  "backtest": {
+    "help": {
+      "history": {
+        "title": "履歴 — 日別候補数の推移",
+        "desc": "日付ごとに上のフィルターバー条件を通過した銘柄数を棒で表示します。棒をクリックするとその日を基準日にし、下の要約カード(候補数・平均NCAV・平均PBR・平均収益率)も更新されます。各日付のデータはタブを開いたときに個別に読み込まれ、読み込み中の日付は暫定集計で表示されます。"
+      },
+      "portfolio": {
+        "title": "ポートフォリオ — 均等買いシミュレーション + 銘柄別スナップショット",
+        "desc": "選択した基準日に候補銘柄を同額ずつ買ったと仮定した累積収益率の推移です。その後のスキャンデータが蓄積すると時系列チャートに、データが不足すると現在値基準のスナップショットに自動で切り替わります。チャートの下にはエントリー価格に対する銘柄別収益率のスナップショットも表示します。"
+      },
+      "stocks": {
+        "title": "銘柄リスト — 候補の詳細テーブル",
+        "desc": "基準日の候補銘柄を表で表示します。ヘッダーをクリックして並べ替え、行をクリックすると30日間の株価・収益率チャートが開きます。フィルターバーの条件はすぐにテーブルへ反映されます。"
+      }
+    },
+    "all": "全体",
+    "detail": "詳細分析",
+    "noHistory": "履歴データがありません。",
+    "price30d": "株価推移(30日)",
+    "price": "株価",
+    "returnTrend": "収益率推移",
+    "vsBaseDate": "(基準日 {date} 比)",
+    "noDataAfterBase": "基準日以降のデータがありません。",
+    "return": "収益率",
+    "periodReturns": "期間別収益率",
+    "periodReturnsHint": "選択基準日 → 各時点の累積収益率",
+    "estimated": " (推定)",
+    "portfolioCumulative": "ポートフォリオ累積収益率",
+    "coveredWinRate": "({covered}銘柄、勝率 {winRate}%)",
+    "noPortfolio": "ポートフォリオのシミュレーションデータがありません。",
+    "syntheticNote": "現在値基準の補間データを含む",
+    "portfolioTrend": "ポートフォリオ収益率の推移",
+    "perStock": "銘柄別",
+    "currentReturn": "現在の収益率",
+    "stockCount": "銘柄数",
+    "portfolio": "ポートフォリオ",
+    "period": "期間",
+    "days": "{count}日",
+    "winRate": "勝率",
+    "best": "最高収益",
+    "worst": "最低収益",
+    "noCandidates": "表示する候補銘柄がありません",
+    "noCandidatesHint": "選択した基準日に条件を満たす銘柄がないか、フィルターがすべての銘柄を除外しました。フィルターを緩めるか、別の基準日を選んでください。",
+    "loadingPrices": "{count}件の候補 — 最新スキャン価格を読み込み中",
+    "returnsLater": "次のスキャンサイクル完了後に収益率が表示されます",
+    "snapshot": "銘柄別収益率スナップショット",
+    "portfolioAvg": "ポートフォリオ平均",
+    "coverage": "カバー",
+    "snapshotBasis": "基準日 {date} のエントリー価格に対する最新スキャン価格基準 · {wins}/{total} 上昇",
+    "candidateCount": "候補数",
+    "countUnit": "{count}件",
+    "coverageValue": "{count}件({percent}%)",
+    "scanListFailed": "スキャンリストを読み込めませんでした。",
+    "title": "戦略ヒストリー",
+    "meta": "基準日別の候補数推移 · 基準日比の現在株価収益率 · 個別銘柄30日チャート",
+    "latestDate": "最新 {date}",
+    "loadFailed": "データを読み込めませんでした。しばらくしてから再度お試しください。",
+    "noScanHistory": "スキャン履歴データがありません。",
+    "strategy": "戦略",
+    "reset": "リセット",
+    "searchPlaceholder": "銘柄名・ティッカー",
+    "returnAll": "収益率",
+    "returnWin": "上昇",
+    "returnLoss": "下落",
+    "advanced": "詳細",
+    "resetAll": "すべてリセット",
+    "countSuffix": "件",
+    "searchChip": "検索「{query}」",
+    "capChip": "時価総額 {amount}",
+    "excludeHoldings": "持株会社除外",
+    "excludeDeficit": "赤字除外",
+    "applied": "適用中:",
+    "remove": "削除",
+    "marketCap": "時価総額",
+    "exclude": "除外",
+    "holdings": "持株会社",
+    "deficitCompanies": "赤字企業",
+    "tab": {
+      "history": "履歴",
+      "portfolio": "ポートフォリオ",
+      "stocks": "銘柄リスト"
+    },
+    "splitAdjusted": "併合調整 {state}",
+    "dailyCandidates": "日別候補数の推移(フィルター反映)",
+    "aggregated": "フィルター反映集計 {loaded}/{total}",
+    "aggregating": "フィルター反映集計中 {loaded}/{total}",
+    "selectedBaseDate": "選択した基準日:",
+    "latest": "最新",
+    "avgNcav": "平均NCAV",
+    "avgPbr": "平均PBR",
+    "avgReturnAdjusted": "平均収益率(調整)",
+    "avgReturn": "平均収益率",
+    "avgPer": "平均PER",
+    "interpolationNote": "後続のスキャンデータが不足しているため、<b>現在値基準の補間</b>シミュレーションを表示します。基準日({date})のエントリー価格(0%)→最新スキャン価格を線形補間した推定値で、実際のスキャンデータが蓄積すると自動で実測の時系列に切り替わります。",
+    "noData": "表示するデータがありません",
+    "noDataHint": "選択した日付の候補銘柄がないか、価格データを読み込めませんでした。別の日付を選ぶか、フィルターをリセットしてください。",
+    "candidatesOn": "{date} の候補銘柄",
+    "candidates": "候補銘柄",
+    "returnVsCurrent": "現在値基準の収益率",
+    "noCandidateData": "この日付の候補データがありません。",
+    "noFilterMatch": "フィルター条件に合う銘柄がありません。",
+    "colName": "銘柄名",
+    "colNcav": "NCAV比率",
+    "colBasePrice": "基準日株価",
+    "basePrice": "基準価格",
+    "comingSoon": "準備中の機能です。",
+    "eokPlus": "{value}億ウォン+"
+  },
+  "balance": {
+    "originalOrder": "原注文",
+    "loadingAccount": "口座データを読み込み中...",
+    "lookupAccount": "照会口座",
+    "selectAccount": "口座選択",
+    "loadingAccounts": "口座一覧を読み込み中...",
+    "noAccounts": "登録済みの口座がありません",
+    "chooseAccount": "照会する口座を選択してください",
+    "lastFour": "末尾4桁 {suffix}",
+    "manageId": "管理ID {id}",
+    "loadingShort": "読み込み中",
+    "noAccountShort": "口座なし",
+    "pickerTitle": "照会口座の選択",
+    "close": "閉じる",
+    "saveFailedRetry": "保存失敗 · 再試行",
+    "representative": "代表ポートフォリオ",
+    "makeRepresentative": "代表に設定",
+    "representativeHint": "ETF構成銘柄の状態を表示する代表ポートフォリオ",
+    "filledCount": "約定 ({count})",
+    "pendingCount": "未約定 ({count})",
+    "refresh": "更新",
+    "autoRefresh": "自動更新",
+    "autoRefreshOn": "自動更新 ON",
+    "refreshBalance": "残高を更新",
+    "countryAccountSelect": "国・口座の選択",
+    "countryAccountSelectWith": "国・口座の選択: {label}",
+    "portfolio": "ポートフォリオ",
+    "portfolioTools": "ポートフォリオツール",
+    "portfolioMore": "ポートフォリオのその他",
+    "asOf": "{time} 時点",
+    "helpFor": "{label}の説明",
+    "closeHelp": "説明を閉じる",
+    "side": "区分",
+    "portfolioView": "ポートフォリオ表示",
+    "tradingScreen": "自動売買画面",
+    "stockManage": "銘柄管理",
+    "budgetStatus": "予算・状況",
+    "registeredAccounts": "登録アカウント",
+    "tokenCheckId": "管理・トークン確認ID:",
+    "unselected": "未選択",
+    "separateFromMaster": "上部の MASTER MODE の照会アカウントとは別に選択できます。",
+    "accountListSelect": "登録アカウント一覧・選択",
+    "accountList": "アカウント一覧",
+    "tokenUpdated": "トークン残高を更新しました。",
+    "groupActionFailed": "銘柄の操作に失敗しました。",
+    "emptyHoldings": "保有銘柄がありません",
+    "emptyReturns": "収益率データがありません",
+    "assetMix": "資産構成",
+    "returns": "収益率",
+    "korea": "韓国",
+    "usa": "米国"
+  },
+  "balanceTrading": {
+    "registeredAccounts": "登録済み自動売買アカウント",
+    "refresh": "更新",
+    "loading": "読み込み中…",
+    "noAccounts": "登録済みの{country}自動売買アカウントがありません。",
+    "accountNumber": "口座番号",
+    "manageId": "管理ID",
+    "scheduler": "スケジューラ",
+    "noAccountNumber": "口座番号未登録",
+    "kis": "韓国投資証券",
+    "included": "対象",
+    "excluded": "除外",
+    "monthlyBudget": "月{amount}",
+    "registerAccount": "照会口座を登録",
+    "nav": {
+      "label": "自動売買画面",
+      "stocks": "銘柄管理",
+      "receipts": "注文受付記録",
+      "targets": "現在の売買対象・最近の結果",
+      "targetsShort": "対象・結果",
+      "funding": "預り金・入金",
+      "plan": "自動売買プラン",
+      "conditions": "口座の基本条件・予算",
+      "settings": "自動売買設定"
+    },
+    "review": {
+      "title": "注文の確認が必要",
+      "body": "韓国投資証券の注文履歴で、下記の注文が受け付けられたか確認してください。",
+      "korea": "韓国",
+      "usa": "米国",
+      "buy": "買い",
+      "sell": "売り",
+      "shares": "{qty}株",
+      "noDetails": "以前の注文・詳細なし",
+      "kstTime": "{time} (韓国時間)",
+      "checked": "証券会社の注文履歴を確認",
+      "resuming": "再開中…",
+      "resume": "確認済み、再開",
+      "askAdmin": "注文処理が完了したか管理者に確認してください。"
+    },
+    "progress": {
+      "loading": "照会中",
+      "unknownState": "稼働状態不明",
+      "off": "自動売買 OFF",
+      "active": "稼働 {count}銘柄",
+      "waiting": "対象選定待ち",
+      "groups": "稼働グループ <strong>{count}</strong>",
+      "fundedCompact": "1株分の予算確保 <strong>{funded}/{priced}</strong>",
+      "unknownCompact": "予算未確認 <strong>{count}</strong>",
+      "title": "自動売買の運用",
+      "subtitle": "グループごとに売買対象銘柄と予算ポイントを設定してください。",
+      "funded": "1株分の予算確保 <strong>{funded}/{priced}銘柄</strong>",
+      "fundedWaiting": "1株分の予算計算待ち",
+      "unknown": "· 未確認 {count}銘柄"
+    },
+    "flow": {
+      "trading": "自動売買",
+      "target": "有効な対象",
+      "groupRatio": "グループ {active}/{total}",
+      "unassigned": " · 未指定 {count}(除外)",
+      "stocks": "運用銘柄",
+      "stockCount": "{count}銘柄",
+      "budget": "月予算",
+      "unset": "未設定",
+      "needTrading": "自動売買 ON",
+      "needStocks": "運用銘柄を追加",
+      "needGroup": "グループ ON",
+      "needBudget": "月予算を設定",
+      "quantGroups": "クオンツ {count}グループ",
+      "dcaGroups": "DCA {count}グループ",
+      "running": "自動売買稼働中",
+      "idle": "自動売買待機",
+      "everyFiveWith": "{conditions}の条件で5分ごとに売買",
+      "everyFive": "条件を満たす銘柄を5分ごとに売買します",
+      "needs": "売買の実行に必要: {items}",
+      "steps": "段階別の稼働条件"
+    },
+    "refill": {
+      "section": "自動売買トークンのリフィル",
+      "title": "トークン自動リフィル",
+      "help": "月予算をもとに、有効な銘柄へウォン建てポイントを分けて積み立てます。リフィル間隔は{minutes}分固定で、入金時間は{hours}です。下の金額は保存済みの口座基本予算の配分値で、プールごとの予算設定により実際の入金額は変わることがあります。実際の入金履歴は入金グラフで確認できます。",
+      "defaultHours": "設定された取引時間",
+      "edit": "予算変更",
+      "readOnly": "閲覧のみ",
+      "noAccount": "口座未登録",
+      "monthly": "月間入金予算",
+      "totalEvery": "全体・{minutes}分ごと",
+      "perStock": "有効 {count}銘柄・1銘柄あたり +{amount} / {minutes}分",
+      "waiting": "有効な銘柄が選ばれると配分されます",
+      "editLabel": "月予算の変更 (ウォン)",
+      "cancel": "予算変更をキャンセル",
+      "inputLabel": "自動売買の月予算 (ウォン)",
+      "saving": "保存中…",
+      "save": "保存",
+      "unsaved": "未保存・概要の金額は現在の設定に基づきます。",
+      "needAccount": "自動売買口座を登録すると予算を設定できます。",
+      "saveFailed": "保存に失敗しました。金額を確認して再度保存してください。",
+      "details": "銘柄別の配分詳細",
+      "monthlyPerStock": "1銘柄あたりの月配分",
+      "tickPerStock": "1銘柄あたり{minutes}分配分",
+      "hours": "入金時間 (KST)",
+      "marketHours": "取引時間中"
+    },
+    "cycle": {
+      "loadFailed": "照会失敗",
+      "loading": "照会中…",
+      "plan": "自動売買プラン",
+      "totalShort": "全体積立",
+      "totalLong": "全銘柄の積立ポイント・無効を含む",
+      "monthlyBase": "月<wide>基本予算</wide> <b>{amount}</b>",
+      "checking": "確認中",
+      "poolCount": "{count}プール<wide>・グループ別に予算設定可</wide>",
+      "step1": "予算設定",
+      "step2": "ポイント積立",
+      "step3": "条件確認",
+      "step4": "注文・差引",
+      "myPools": "自分の自動売買プール",
+      "tapForDetail": "タップで詳細",
+      "perStockPoints": "ポイントは銘柄ごとに別々に積み立てられます",
+      "status": {
+        "checking": "状態確認中",
+        "off": "自動売買 OFF",
+        "poolOff": "プール OFF",
+        "waitingStocks": "有効銘柄の選定待ち",
+        "fullSell": "保有数量を確認後に全量売却",
+        "funded": "{count}銘柄の予算確保・条件確認待ち",
+        "needQuote": "相場の確認が必要",
+        "saving": "1株分の予算を積立中"
+      },
+      "short": {
+        "checking": "確認中",
+        "off": "売買 OFF",
+        "waitingStocks": "銘柄待ち",
+        "fullSell": "全量売却",
+        "funded": "条件待ち",
+        "needQuote": "相場待ち",
+        "saving": "積立中"
+      },
+      "collapseDetail": "{name}の詳細を閉じる",
+      "expandDetail": "{name}の詳細を見る",
+      "dcaPrefix": "DCA・定額",
+      "quantPrefix": "クオンツ・",
+      "sell": "売り",
+      "buy": "買い",
+      "activeLabel": "有効 ",
+      "points": "積立ポイント",
+      "groupMonthly": "月予算 {amount}",
+      "accountSplit": "口座予算を配分",
+      "lastRefill": "最終実行基準 {minutes}分ごとに <b>+{tick}</b>・1銘柄あたり +{perStock}",
+      "fullSellNote": "クオンツ売却・ポイントや選定条件に関係なく、グループの全銘柄を保有全量売却します。",
+      "oneShareBudget": "{name}・1株分の予算",
+      "needMore": "あと{amount}必要",
+      "budgetShares": "予算で{shares}株",
+      "progressAria": "{name} {symbol} 1株分の予算積立",
+      "orderNote": "保存済み相場基準・条件を満たすと注文",
+      "holdLimit": "・保有数量が上限",
+      "needQuoteNote": "有効な相場と為替レートがあると積立の進捗を表示します。",
+      "waitingNote": "有効銘柄が選ばれると銘柄別の積立進捗が表示されます。",
+      "buyTotal": "累計買い注文額",
+      "sellTotal": "累計売り注文額",
+      "missingExcluded": "金額不明 {count}件を除外",
+      "perStockSummary": "銘柄別の積立を見る ({count})",
+      "noQuote": "相場未確認",
+      "viewSettingsAria": "{name}の銘柄・設定を見る",
+      "viewSettings": "銘柄・設定を見る",
+      "noPools": "登録済みのプールがありません。下の銘柄管理でグループを作成して始めてください。",
+      "range": "{from} ~ {to}・{count}件",
+      "recent": "最近の照会履歴基準",
+      "receiptNote": "・注文受付の合計であり、実際の約定合計ではありません。",
+      "unmatched": "プール未連結 {count}件・買い {buy} / 売り {sell}",
+      "logsFailed": "注文履歴の照会に失敗・実行状況から更新してください。",
+      "guideSummary": "ポイント・集計基準の案内 +",
+      "guide": "ポイントはウォン建ての予算で、銘柄ごとに積み立て・使用されます。プールの合計を1銘柄の注文にすべて使うことはできません。進捗100%は1株分の予算確保を意味し、注文・約定の完了ではありません。注文額は{currency}で表示し、現在の所属銘柄基準のため、プール移動前の注文も含まれることがあります。全期間の累計ではありません。",
+      "usd": "ドル",
+      "krw": "ウォン"
+    }
+  },
+  "balanceOrders": {
+    "col": {
+      "ord_dt": "注文日",
+      "ord_tmd": "注文時刻",
+      "odno": "注文番号",
+      "orgn_odno": "元注文番号",
+      "prdt_name": "商品名",
+      "sll_buy_dvsn_cd_name": "売/買",
+      "tr_mket_name": "取引市場",
+      "tr_crcy_cd": "通貨",
+      "tr_natn_name": "国",
+      "natn_kor_name": "国",
+      "ft_ord_qty": "注文数量",
+      "ft_ccld_qty": "約定数量",
+      "nccs_qty": "未約定数量",
+      "ft_ord_unpr3": "注文単価",
+      "ft_ccld_unpr3": "約定単価",
+      "ft_ccld_amt3": "約定金額",
+      "prcs_stat_name": "処理状態",
+      "rjct_rson_name": "拒否理由",
+      "loan_dt": "貸付日",
+      "usa_amk_exts_rqst_yn": "米時間外延長",
+      "splt_buy_attr_name": "分割属性",
+      "actions": "操作"
+    },
+    "ccnlTitle": "注文約定履歴",
+    "nccsTitle": "未約定履歴",
+    "statusLabel": "状態:",
+    "noResult": "結果がありません。",
+    "detail": "詳細",
+    "cancel": "取消"
+  },
+  "balanceRebalance": {
+    "status": {
+      "running": "進行中",
+      "waiting": "待機中",
+      "needs_review": "要確認",
+      "completed": "計画完了",
+      "stopped": "中断",
+      "failed": "失敗",
+      "accepted": "注文受付",
+      "submitting": "送信確認中",
+      "unknown": "応答確認が必要",
+      "partial": "一部約定",
+      "filled": "約定",
+      "cancelled": "取消",
+      "rejected": "拒否"
+    },
+    "reason": {
+      "queued": "実行準備",
+      "outside_session": "通常取引時間を待機",
+      "external_open_orders": "口座の他の未約定注文を待機",
+      "order_response_unknown": "証券会社の注文番号の確認が必要 · 自動再送信を停止",
+      "execution_check_failed": "残高・時価・約定・保存状態の確認が必要",
+      "settings_changed": "設定変更により残りの注文を中断",
+      "stopped": "残りの注文を中断",
+      "plan_completed": "今回の計画の処理が完了",
+      "completed_with_skips": "一部未実行を含め今回の計画の処理が完了",
+      "order_settled": "約定結果を反映",
+      "broker_capacity_insufficient": "注文可能金額・数量が不足",
+      "broker_capacity_partial": "注文可能金額・数量の範囲で一部のみ注文",
+      "account_changed": "口座の変更確認が必要"
+    },
+    "loadFailed": "実行履歴を取得できませんでした。最後の取得結果を表示します。",
+    "requestFailed": "リクエストの結果を確認できませんでした。注文を再送せず、状態を確認してください。実行の再試行は同じリクエストキーを使います。",
+    "aria": "実際のリバランス実行",
+    "title": "実際の注文 · 実行履歴",
+    "intro1": "保存済みの戦略とプレビューを確認してから実行してください。現在値で指値注文を送信し、未約定の注文は次の照会まで待ちます。売却の約定を確認した後に買付を再計算します。",
+    "intro2": "実行中は他の自動注文、手動買付、グループ設定の変更が制限されます。手動売却は送信できます。残りの注文の中断は、すでに受け付けられた注文を取り消しません。取消が必要な場合は証券会社で処理した後、状態を確認してください。",
+    "execute": "実際の注文を実行",
+    "resume": "約定確認・再開",
+    "stop": "残りの注文を中断",
+    "needPreview": "戦略を保存して注文プレビューを読み込むと実行できます。",
+    "cashLedger": "グループ現金台帳 {cash} · {phase}",
+    "stopRequested": "中断リクエスト済み · 受付済み注文の精算待ち",
+    "sellPhase": "売却段階",
+    "buyPhase": "買付段階",
+    "runMeta": "実行 {id} · 更新 {time}",
+    "buy": "買",
+    "sell": "売",
+    "orderLine": "{symbol} · {side} {qty}株 · {status}",
+    "fillLine": "約定 {filled}株 / {amount}",
+    "brokerNo": " · 注文番号 {id}",
+    "recentWeights": "直近残高基準の比率",
+    "weightLine": "{symbol} · 現在 {current}% / 目標 {target}%",
+    "unknownHelp": "証券会社から注文の応答を受け取れませんでした。銘柄・売買・数量・注文時刻が一致する注文を探して注文番号を紐付けてください。一致する注文がない場合は管理者に確認を依頼してください。その間、口座はロックされたままです。",
+    "brokerOrderNo": "証券会社の注文番号",
+    "brokerOrderDate": "証券会社の注文日 (YYYYMMDD)",
+    "attach": "注文番号の紐付け・約定照会",
+    "previousRuns": "過去の実行 {count}件",
+    "runLine": "{time} · {status} · {count}件"
+  },
+  "balanceQuantRule": {
+    "title": "基本選定・クオンツ条件",
+    "override": "口座専用の条件を適用中",
+    "global": "全体の既定値を適用中（保存すると口座専用に切り替わります）",
+    "readOnly": "閲覧のみ",
+    "noAccount": "この口座には自動売買アカウントがないため条件を保存できません。表示値は全体の既定値です。",
+    "loading": "条件を読み込み中…",
+    "loadFailed": "条件の取得に失敗しました。ページを更新してもう一度お試しください。",
+    "saveFailed": "条件を保存できませんでした。入力内容を確認してもう一度保存してください。",
+    "note": "以下の条件はグループ別の設定がない場合に適用され、DCAにも適用されます。口座のコールワラント除外は買付グループにのみ適用されます。",
+    "changed": "変更あり",
+    "on": "使用",
+    "off": "使用しない",
+    "keywordPlaceholder": "カンマ区切り（例: ホールディングス, 持株）",
+    "defaultLabel": "既定値",
+    "revert": "元に戻す",
+    "changedCount": "{count}件変更",
+    "saved": "保存済み",
+    "resetDefault": "既定値に戻す",
+    "saving": "保存中…",
+    "save": "条件を保存",
+    "excludeKeyword": "除外キーワード",
+    "excludeKeywordDesc": "銘柄名に含まれる場合は除外（カンマ区切り）",
+    "activeCount": "有効銘柄数",
+    "activeCountDesc": "NCAV上位N銘柄のみ自動売買"
+  },
+  "balanceWeight": {
+    "reason": {
+      "planned": "予定注文",
+      "within_tolerance": "許容誤差内",
+      "buy_only": "買付専用 · 売却を除外",
+      "below_one_share": "1株未満",
+      "insufficient_cash": "割当現金が不足",
+      "not_sellable": "売却可能数量なし",
+      "below_minimum": "最小注文金額未満"
+    },
+    "saveFailed": "設定を保存できませんでした。編集内容を確認してもう一度お試しください。",
+    "previewFailed": "残高・時価を取得できませんでした。設定と口座連携を確認してもう一度お試しください。",
+    "legend": "目標比率の設定 · 注文プレビュー",
+    "intro": "グループ登録銘柄の口座全体の保有数量を使用します。手動買付分も含まれます。{valuation}",
+    "valuationUsd": "米国の実取引口座をドルで評価し、ウォン予算は自動換算しません。米国の模擬口座のプレビューは対応していません。",
+    "valuationKrw": "国内はウォンで評価します。",
+    "stockWeight": "{name} 目標比率 (%)",
+    "stockWeightAria": "{symbol} 目標比率",
+    "cashWeight": "目標現金比率 (%)",
+    "groupCash": "グループ割当現金 ({currency})",
+    "tolerance": "許容誤差 (±%pt)",
+    "minOrder": "最小注文金額 ({currency})",
+    "execution": "実行方式",
+    "buyOnly": "不足銘柄の買付のみ",
+    "buySell": "超過銘柄の売却を含む",
+    "schedule": "予約実行",
+    "manual": "手動のみ",
+    "once": "1回",
+    "weekly": "毎週",
+    "monthly": "毎月",
+    "startAt": "初回予約日時（韓国時間）",
+    "scheduleNote": "保存すると実際の注文予約が適用されます。韓国時間の同じ時刻に繰り返し、毎月は1〜28日です。予約時刻の後、該当市場の通常取引時間に処理します。休場・未約定・口座OFFのときは約定状態を先に確認します。",
+    "scheduleInvalid": "予約日時を入力してください。毎月は韓国時間の1〜28日のみ使用できます。",
+    "unapplied": "未適用の目標比率・予約の変更があります。",
+    "sum": "銘柄 + 現金の合計: {value}%",
+    "invalid": "銘柄を登録し、比率の合計を100%にしてください。比率は小数第2位、金額は{unit}単位まで入力できます。",
+    "unitCent": "セント",
+    "unitWon": "ウォン",
+    "cashNote": "割当現金はグループ現金台帳の初期値です。実際の実行では台帳残高と証券会社の注文可能金額を併せて確認します。同じ割当値を維持すると、過去の約定を反映した台帳を使用します。積立ポイントは除外します。目標比率を適用すると、既存のポイント自動売買・チャージを停止します。",
+    "buyOnlyNote": "買付のみモードでは現金不足により目標に届かない場合があります。銘柄の削除・移動では売却されないため、比率を再設定する必要があります。",
+    "close": "閉じる",
+    "previewing": "残高を照会中…",
+    "preview": "注文プレビュー",
+    "saving": "保存中…",
+    "apply": "目標比率を適用",
+    "previewAria": "リバランス注文プレビュー",
+    "totals": "運用資産 {total} · 目標現金 {cash}",
+    "observed": "照会時刻 {time} · 注文は送信されません",
+    "previewNote": "登録順に割当現金の範囲で買付数量を計算し、コスト余裕0.3%を反映します。売却予定代金は買付に使用しません。売却の約定後に再照会が必要で、未約定注文や時価の遅延は反映されません。",
+    "col": {
+      "symbol": "銘柄",
+      "weight": "現在 / 目標",
+      "diff": "差",
+      "order": "予定注文",
+      "reason": "理由"
+    },
+    "buy": "買",
+    "sell": "売",
+    "orderQty": "{side} {qty}株"
+  },
+  "balanceAccount": {
+    "tokenError": "トークンの確認中にエラーが発生しました。しばらくしてからもう一度お試しください。",
+    "saved": "アカウントを保存しました。",
+    "saveFailed": "保存に失敗しました。",
+    "confirmDelete": "{country}の自動売買アカウントを削除しますか？（登録済みの銘柄・グループは維持されますが、自動売買は停止します）",
+    "deleted": "アカウントを削除しました。",
+    "deleteFailed": "削除に失敗しました。",
+    "budgetLabel": "口座の基本月予算（ウォン）",
+    "budgetPlaceholder": "例: 2000000",
+    "schedulerTarget": "スケジューラ対象アカウントとして登録",
+    "saving": "保存中…",
+    "saveChanges": "変更を保存",
+    "save": "保存",
+    "kisPrefix": "韓国投資証券 · ",
+    "registered": "登録済みアカウント",
+    "unregistered": "アカウント未登録",
+    "included": "対象",
+    "excluded": "除外",
+    "editTarget": "編集対象 ",
+    "brokerConnection": "証券会社連携",
+    "savedSecret": "●●●● 保存済み",
+    "accountNumber": "口座番号",
+    "accountPlaceholder": "例: 50123456",
+    "tokenValidity": "KISトークンの有効性",
+    "checking": "確認中…",
+    "checkToken": "トークンの有効性を確認",
+    "tokenNote": "保存済みのApp Key/Secretで確認します。変更した値は先に保存してください。期限切れのトークンは必要に応じて更新します。",
+    "valid": "有効 · ",
+    "invalid": "無効 · ",
+    "unknown": "確認不可 · ",
+    "checkedAt": "確認時刻: {time}",
+    "settingsAria": "自動売買設定",
+    "settingsTitle": "自動売買設定",
+    "delete": "削除",
+    "secretNote": "App Key・Secretは空欄のままにすると既存の値を維持します。Secretは保存後に表示されません。",
+    "guideSummary": "予算・アカウント登録のご案内",
+    "guide": "口座の基本月予算は自動売買チャージの基準です。プール別の予算は自動売買タブで変更します。対象アカウントの登録と上部の売買実行ON/OFFは別の設定です。"
+  },
+  "balanceView": {
+    "orderWaiting": "待機中",
+    "orderWaitShort": "待機",
+    "cash": "現金",
+    "order": "注文",
+    "qtyShares": "{qty}株",
+    "qtyDone": "{qty}株 完了",
+    "partialFill": "一部約定",
+    "krToggled": "国内の自動売買を{state}しました。",
+    "enabled": "有効化",
+    "disabled": "無効化",
+    "usToggled": "米国の自動売買を{state}しました。",
+    "toggleFailed": "自動売買の状態変更に失敗しました。",
+    "distributed": "グループの積立予算を均等に配分しました。",
+    "ruleSaved": "トレーディング条件を保存しました。",
+    "ruleSaveFailed": "条件の保存に失敗しました。",
+    "nav": {
+      "assets": "資産",
+      "trading": "自動売買",
+      "orders": "注文履歴",
+      "overseasOrders": "海外注文",
+      "account": "アカウント"
+    },
+    "assetDetail": "資産詳細",
+    "extraMetrics": "追加の資産指標",
+    "kr": {
+      "dailyChange": "当日の騰落",
+      "todayBuy": "本日買付",
+      "todaySell": "本日売却",
+      "todayNet": "本日純買付",
+      "loan": "貸付残高",
+      "totalEval": "総評価金額",
+      "stockCma": "株式 {stock} · CMA {cma}",
+      "deposit": "預り金 (D+2)",
+      "netAssets": "純資産 {amount}",
+      "pnlTotal": "評価損益合計",
+      "cost": "買入元本 {amount}",
+      "returnRate": "資産収益率",
+      "dailyDelta": "当日増減 {value}%",
+      "brokerSubtitle": "韓国投資証券のリアルタイム約定・未約定照会"
+    },
+    "scrollKr": "韓国",
+    "scrollKrWith": "韓国 · {name}",
+    "investStatus": "投資状況",
+    "krTag": "韓国(KR)",
+    "krPortfolio": "国内ポートフォリオ",
+    "tradingChecking": "自動売買の状態を確認中",
+    "tradingDisable": "自動売買を無効化",
+    "tradingEnable": "自動売買を有効化",
+    "tradingLabel": "自動売買",
+    "tradingOn": "自動売買 ON",
+    "tradingOff": "自動売買 OFF",
+    "portfolioSummary": "資産構成・収益率チャート",
+    "conditionsSummary": "口座の基本条件・予算設定",
+    "activitySummary": "自動売買の実行・注文受付記録",
+    "brokerOrders": "証券会社の注文・約定履歴",
+    "orderNote": "自動売買の受付記録と実際の約定結果は異なる場合があります。",
+    "tapDetail": "注文をタップすると詳細項目を確認できます。",
+    "scrollDetail": "左右にスクロールして詳細項目を確認してください。",
+    "orderQty": "注文 {order}株 · 約定 {filled}株",
+    "detail": {
+      "orderNo": "注文番号",
+      "code": "銘柄コード",
+      "orderType": "注文区分",
+      "fillPrice": "約定価格",
+      "unfilled": "未約定"
+    },
+    "emptyFilled": "本日約定した取引履歴はありません。",
+    "emptyOpen": "現在、未約定の注文はありません。",
+    "emptyOpenToday": "本日の未約定注文はありません。",
+    "tableAria": "証券会社注文詳細テーブル",
+    "th": {
+      "timeNo": "注文時間 / 番号",
+      "side": "区分",
+      "stock": "銘柄",
+      "orderPriceQty": "注文価格 / 数量",
+      "fillPriceQty": "約定価格 / 数量",
+      "unfilled": "未約定"
+    },
+    "accountTitle": "自動売買アカウント管理",
+    "accountSubtitle": "韓国投資証券のAPIキー、口座番号、月予算を設定します。自動売買の実行は上部でオン・オフできます。",
+    "buy": "買",
+    "sell": "売",
+    "us": {
+      "ordered": "注文",
+      "filled": "約定",
+      "fillPriceSuffix": "{price} 約定価格",
+      "deniedTitle": "米国口座の照会権限がありません",
+      "deniedBody": "海外株式APIの権限またはアクセストークンを確認してください。",
+      "statsCount": "{count}銘柄",
+      "principal": "買入元本 (USD)",
+      "withdrawable": "出金可能 (USD)",
+      "buyUsd": "本日買付 (USD)",
+      "sellUsd": "本日売却 (USD)",
+      "cmaEval": "CMA評価 (KRW)",
+      "holdingsCount": "保有銘柄数",
+      "stockWeight": "株式比率",
+      "loanKrw": "貸付残高 (KRW)",
+      "totalUsd": "総資産 (USD)",
+      "krwEval": "ウォン評価額",
+      "fxDeposit": "外貨預り金 (USD)",
+      "nextDayWithdraw": "翌日出金可能",
+      "stockTotal": "株式評価総額",
+      "krwConverted": "ウォン換算額",
+      "totalReturn": "総収益率",
+      "pnlSum": "損益合計",
+      "brokerSubtitle": "韓国投資証券の米国株約定・未約定照会",
+      "market": "市場 · 通貨",
+      "fillAmount": "約定金額",
+      "status": "処理状態",
+      "th": {
+        "timeNo": "注文時刻 / 番号",
+        "stockMarket": "銘柄 / 市場",
+        "orderQty": "注文数量",
+        "fillQty": "約定数量",
+        "prices": "注文価格 / 約定価格",
+        "fillAmount": "約定金額",
+        "status": "処理状態"
+      }
+    },
+    "retry": "再試行",
+    "scrollUs": "米国",
+    "scrollUsWith": "米国 · {name}",
+    "overseas": "海外投資",
+    "usTag": "米国(US)",
+    "usPortfolio": "米国ポートフォリオ",
+    "fxRate": "基準為替レート",
+    "rateWon": "{rate}ウォン",
+    "emptyFilledUs": "本日の海外約定履歴はありません。",
+    "emptyOpenUs": "現在、未約定の海外注文はありません。"
+  },
+  "balanceHoldings": {
+    "fetched": "残高照会完了",
+    "fetchedHelp": "残高照会結果",
+    "unassigned": "未指定",
+    "titleUs": "米国株リアルタイム残高（ウォン換算）",
+    "titleKr": "国内株リアルタイム残高",
+    "searchLabel": "保有銘柄を検索",
+    "krwFx": "KRW（基準為替レートで精算）",
+    "refresh": "更新",
+    "metricsChart": "指標・チャート",
+    "detailMetrics": "保有株式ベースの詳細指標",
+    "holdReturn": "保有株式の収益率",
+    "pnlTotal": "損益合計: {amount}",
+    "holdValue": "保有株式の評価額",
+    "costTotal": "買入合計: {amount}",
+    "stockPlusCash": "株式 + 預り金（単純合計）",
+    "estUsd": "推定ドル残高: 約${amount}",
+    "cashLine": "預り金: {amount}",
+    "excluded": "自動売買の対象外",
+    "tradingOff": "自動売買 OFF",
+    "trading": "自動売買",
+    "sellWord": "売",
+    "buyWord": "買",
+    "badgeAssigned": "{label} · {side} · {group}",
+    "badgeUnassigned": "{label} · {group}",
+    "colStock": "銘柄",
+    "colValueKrw": "評価額(ウォン)",
+    "colReturn": "収益率",
+    "asc": "昇順",
+    "desc": "降順",
+    "sortAria": "{label}を{direction}で並べ替え",
+    "sortActive": "{label}を{direction}で並べ替え中",
+    "emptyHoldings": "保有銘柄がありません",
+    "qty": "保有数量",
+    "price": "現在値",
+    "avgPrice": "買入単価",
+    "cost": "買入金額",
+    "value": "評価金額",
+    "analyze": "分析",
+    "order": "注文",
+    "sellAll": "全株売却",
+    "colName": "銘柄名",
+    "colPriceUs": "現在値 / 買入単価（ウォン換算）",
+    "colPriceKr": "現在値 / 買入単価（KRW）",
+    "analyzeStock": "銘柄分析",
+    "sellAllShort": "全株",
+    "priceError": "0より大きい価格を入力してください。",
+    "qtyError": "0より大きい数量を入力してください。",
+    "orderFailed": "[注文失敗] {message}",
+    "orderDone": "[注文完了] {message}",
+    "brokerRejected": "証券会社サーバーが注文を拒否",
+    "orderRequested": "注文リクエストが完了しました。",
+    "unknownError": "不明なエラーが発生しました。",
+    "marketUs": "米国(US) [{code}]",
+    "marketKr": "国内(KR)",
+    "buyBtn": "買付 (BUY)",
+    "sellBtn": "売却 (SELL)",
+    "priceUsd": "注文価格 (USD基準)",
+    "priceKrw": "注文価格 (KRW基準)",
+    "qtyLabel": "注文数量 (QTY)",
+    "sellAllQty": "全株 ({qty})",
+    "estTotal": "予想合計金額",
+    "processing": "注文処理中...",
+    "submitBuy": "買付注文を送信",
+    "submitSell": "売却注文を送信"
+  },
+  "balanceBroker": {
+    "loading": "注文履歴を読み込み中…",
+    "noMatch": "検索条件に一致する注文がありません。",
+    "noOrders": "表示する注文がありません。",
+    "h": {
+      "status": "状態",
+      "orderTime": "注文時刻",
+      "fillTime": "約定時刻",
+      "stockMarket": "銘柄 · 市場",
+      "stock": "銘柄",
+      "side": "区分",
+      "orderPriceUs": "注文価格",
+      "orderPriceKr": "注文価格（ウォン）",
+      "orderQty": "注文数量",
+      "fillPriceUs": "約定価格",
+      "fillPriceKr": "約定価格（ウォン）",
+      "fillQty": "約定数量",
+      "fillAmount": "約定金額",
+      "procStatus": "処理状態",
+      "unfilled": "未約定",
+      "orderNo": "注文番号"
+    },
+    "aria": "証券会社の注文・約定履歴",
+    "tabsAria": "証券会社の注文状態",
+    "filled": "約定",
+    "pendingTab": "未約定",
+    "searchLabel": "銘柄名またはコード",
+    "sideAria": "売買区分",
+    "sideAll": "売買すべて",
+    "buy": "買",
+    "sell": "売",
+    "unknown": "未確認",
+    "queryAria": "韓国投資証券の注文照会時刻",
+    "queryDateTitle": "韓国時間で注文照会をリクエストした日付",
+    "queryDate": "照会基準日",
+    "lastQuery": "最終照会",
+    "receiptsShort": "自動売買受付",
+    "receiptsLong": " 記録を見る",
+    "refreshAria": "注文を更新",
+    "refresh": "注文を更新",
+    "failed": "証券会社の注文を取得できませんでした。更新してください。",
+    "m": {
+      "stockStatus": "銘柄 · 状態",
+      "stockOrderTime": "銘柄 · 注文時刻",
+      "stockFillTime": "銘柄 · 約定時刻",
+      "pendingCols": "注文価格 · 残数量",
+      "fillCols": "約定価格 · 数量"
+    },
+    "priceWon": "{price}ウォン",
+    "qtyShares": "{qty}株",
+    "d": {
+      "orderNo": "注文番号",
+      "orderPrice": "注文価格",
+      "orderQty": "注文数量",
+      "fillPrice": "約定価格",
+      "fillQty": "約定数量",
+      "unfilledQty": "未約定数量",
+      "market": "市場",
+      "fillAmount": "約定金額",
+      "status": "処理状態"
+    },
+    "tableAria": "証券会社注文詳細テーブル"
+  },
+  "balanceGroupStrategy": {
+    "mode": {
+      "quant": {
+        "label": "クオンツ",
+        "desc": "財務・NCAV条件を確認して売買します。"
+      },
+      "dca": {
+        "label": "定額積立",
+        "desc": "積立ポイントを貯めて1株単位で注文します。"
+      },
+      "weight": {
+        "label": "目標比率",
+        "desc": "保有評価額を目標比率に合わせて調整します。"
+      }
+    },
+    "field": {
+      "max_pbr": "最大PBR",
+      "min_pbr": "最小PBR",
+      "min_per": "最小PER",
+      "min_eps": "最小EPS",
+      "min_bps": "最小BPS"
+    },
+    "help": {
+      "max_pbr": "PBRは株価÷1株当たり純資産です。設定値を超える銘柄を除外し、同じ値は許容します。例: 1ならPBR1以下のみ通過します。",
+      "min_pbr": "PBRは株価÷1株当たり純資産です。設定値以下の銘柄を除外します。例: 0.2ならPBRが0.2を超える必要があります。",
+      "min_per": "PERは株価÷1株当たり純利益です。設定値以下の銘柄を除外します。最大PERの制限ではありません。0は制限をオフにするため、黒字銘柄のみを選ぶ条件にはなりません。",
+      "min_eps": "EPSは1株当たり純利益です。設定値以下の銘柄を除外します。銘柄の財務データの通貨単位を使用し、米国銘柄はドル基準です。0は制限をオフにするため、赤字銘柄を自動で除外しません。",
+      "min_bps": "BPSは1株当たり純資産です。設定値以下の銘柄を除外します。銘柄の財務データの通貨単位を使用し、米国銘柄はドル基準です。0の場合、この制限は適用しません。"
+    },
+    "applyFailed": "戦略を適用できませんでした。編集内容は保持されます。{message}",
+    "requestFailed": "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
+    "current": "現在の適用: {mode} · 自動売買 {state}",
+    "aria": {
+      "edit": "グループ運用戦略の編集",
+      "mode": "戦略画面の選択"
+    },
+    "legend": "運用戦略",
+    "applied": "適用中",
+    "dirty": "未適用の変更",
+    "saved": "保存済みの設定",
+    "tabNote": "タブの選択は画面を切り替えるだけです。適用ボタンを押すまで既存の設定を維持します。",
+    "dcaIntro": "選定された銘柄にポイントを積み立てて注文します。",
+    "quantIntro": "グループ内の銘柄選定 → 条件確認 → 積立ポイントで買付",
+    "helpDca": "定額積立の動作",
+    "helpQuant": "クオンツの動作",
+    "li1sell": "売却グループは詳細な選定条件と有効銘柄数を見ず、このグループのすべての銘柄を対象にします。",
+    "li1buy": "このグループの銘柄のうち、詳細な選定条件を通過した銘柄をNCAV比率の高い順に並べ、有効銘柄数だけ対象にします。",
+    "li1tail": "グループの自動売買がONである必要があります。",
+    "li2": "有効銘柄ごとに予算ポイントを分けて積み立てます。チャージは予算の配分であり、証券口座に実際の資金を入金する機能ではありません。",
+    "li3dca": "定額積立は注文時にNCAV・財務条件とクオンツの保有比率チェックを省略します。買付は積立ポイントで買える数量、売却はポイントと保有数量の範囲で計算します。",
+    "li3quant": "クオンツの買付は注文時にNCAV条件を確認し、米国株は財務条件と銘柄ごとの保有比率の上限も再確認します。銘柄ごとのポイントが1株の価格以上貯まって初めて注文し、米国株は現在値と為替レートで計算します。条件を満たさない場合は買付せず、次の判断を待ちます。",
+    "li4": "クオンツの売却はグループのすべての銘柄を保有全株売却します。積立ポイントや買付条件の充足を待ちません。",
+    "helpTail": "口座の自動売買の実行もONである必要があります。適用後、次の自動売買の判断から反映され、実際の注文には証券会社の注文可能時間と注文可能資金または保有数量が必要です。注文の受付は約定を保証しません。",
+    "side": "方向",
+    "sideHelp": "買付は選択した戦略の条件と予算で数量を計算します。売却は選定条件と有効銘柄数を見ず、グループのすべての銘柄を対象にします。クオンツの売却は保有全株を、定額積立の売却はポイントで計算した数量を保有数量の範囲内で注文します。買付条件を満たさないことを理由に自動で売却することはありません。",
+    "buy": "買付",
+    "sell": "売却",
+    "budget": "月間積立予算（ウォン）",
+    "budgetHelp": "このグループに毎月配分するウォン基準の予算です。米国銘柄もウォンで入力します。チャージ時間帯に5分周期で分け、有効銘柄に均等に積み立てます。空欄または0を入力すると、口座の月予算を有効銘柄があるグループ数で割った値を使用します。0ウォンは自動売買の停止ではありません。クオンツの売却数量はこの予算と無関係です。",
+    "budgetPh": "口座予算を配分",
+    "count": "有効銘柄数",
+    "countHelp": "グループ内の選定条件を通過した銘柄のうち、NCAV比率の上位何銘柄を有効にするかを決めます。例: 20なら最大20銘柄で、通過銘柄が少なければその数だけ有効にします。有効化は注文を意味しません。空欄の場合は口座の既定値を使用します。入力範囲は1〜200の整数です。",
+    "ncav": "NCAV比率",
+    "ncavHelp": "NCAV比率 = (流動資産 − 総負債) ÷ 時価総額です。クオンツの買付では現在の比率が設定値を超えている必要があります。例: 1なら1超のみ通過し、ちょうど1は通過しません。空欄の場合は口座の既定値を使用します。0でもチェックはオフにならず、0超の条件が適用されます。",
+    "details": "詳細な選定条件",
+    "detailsNote": "各項目のⓘを押すと、用途と適用基準を確認できます。",
+    "fieldTail": "空欄の場合は口座の既定値を使用し、0ならこの制限のみオフにします。対象選定にはクオンツ・定額積立の両方に適用します。米国のクオンツ買付は注文時にもこの財務条件を再確認します。",
+    "warrants": "コールワラント除外",
+    "warrantsHelp": "「除外」を選ぶと、PER・PBR・EPS・BPSがすべて0の銘柄を選定対象から除外します。既定値は口座設定に従います。",
+    "exclude": "除外",
+    "include": "含める",
+    "kwMode": "除外キーワード設定",
+    "kwModeHelp": "口座の既定値を使用すると、口座の除外キーワードをそのまま適用します。グループ別の直接指定は、口座のリストをこのグループのリストに置き換えます。銘柄名に該当の文字列が含まれる場合は対象から除外します。",
+    "kwInherit": "口座の既定値を使用",
+    "kwCustom": "グループ別に直接指定",
+    "kw": "銘柄名の除外キーワード",
+    "kwHelp": "銘柄名から除外する文字列をカンマ区切りで入力します。例: ホールディングス, 持株。直接指定で空欄の場合、このグループはキーワードによる銘柄除外を行いません。",
+    "kwPh": "カンマ区切り（例: ホールディングス, 持株）",
+    "sellNoteDca": "積立ポイントで数量を計算し、保有数量の範囲内で売却します。",
+    "sellNoteQuant": "クオンツの売却は、ポイント・選定条件と無関係にグループのすべての銘柄を保有数量の全株売却します。",
+    "fillNote": "すべての入力欄を埋める必要はありません。空欄は口座の既定値を使用し、月予算は口座予算を配分します。",
+    "stale": "他の場所で設定が変更されました。エディタを閉じて、最新の設定で開き直してください。",
+    "invalid": "予算は0〜10億の整数、有効銘柄数は1〜200の整数、NCAV・PBRは0以上で入力してください。詳細条件は有効な数値で入力し、最大PBRは最小PBRより大きく設定してください。",
+    "lockedHelp": "口座の他の注文または目標比率の実行が進行中か、注文結果の確認が必要な状態です。目標比率の実行中の場合は、該当グループの「目標比率」タブで「残りの注文を中断」した後、「約定確認・再開」で受付済み注文の結果を確認してください。中断しても受付済みの注文は取り消されません。証券会社の注文履歴を確認した後も引き続きブロックされる場合は、管理者にお問い合わせください。",
+    "resetBtn": "条件・予算を既定値に",
+    "cancelChanges": "変更を取り消す",
+    "close": "閉じる",
+    "applying": "適用中…",
+    "applyNew": "この戦略を適用",
+    "applyChanges": "変更を適用",
+    "nextDecision": "適用すると、次の自動売買の判断から新しい設定を使用します。",
+    "resetNote": "適用すると、このグループの選定条件全体と予算を既定値に戻します。方向と戦略は現在の選択を維持します。",
+    "accountDefault": "口座の既定値: {value}",
+    "warrantsDefault": "口座の既定値{suffix}",
+    "accountKw": "口座の除外キーワード: {value}",
+    "none": "なし"
+  },
+  "rogueMonsters": {
+    "MONSTERS": {
+      "A": {
+        "name": "アクエイター",
+        "special": "鎧を錆びさせる"
+      },
+      "B": {
+        "name": "コウモリ"
+      },
+      "C": {
+        "name": "ケンタウロス"
+      },
+      "D": {
+        "name": "ドラゴン"
+      },
+      "E": {
+        "name": "エミュー"
+      },
+      "F": {
+        "name": "ハエトリグサ",
+        "special": "蔓で捕らえる"
+      },
+      "G": {
+        "name": "グリフィン"
+      },
+      "H": {
+        "name": "ホブゴブリン"
+      },
+      "I": {
+        "name": "アイスモンスター",
+        "special": "凍らせて動けなくする"
+      },
+      "J": {
+        "name": "ジャバウォック"
+      },
+      "K": {
+        "name": "チョウゲンボウ"
+      },
+      "L": {
+        "name": "レプラコーン",
+        "special": "金貨を奪って逃げる"
+      },
+      "M": {
+        "name": "メデューサ"
+      },
+      "N": {
+        "name": "ニンフ",
+        "special": "持ち物を奪って逃げる"
+      },
+      "O": {
+        "name": "オーク"
+      },
+      "P": {
+        "name": "ファントム"
+      },
+      "Q": {
+        "name": "クアッガ"
+      },
+      "R": {
+        "name": "ガラガラヘビ"
+      },
+      "S": {
+        "name": "ヘビ"
+      },
+      "T": {
+        "name": "トロル"
+      },
+      "U": {
+        "name": "ウルヴァイル"
+      },
+      "V": {
+        "name": "ヴァンパイア"
+      },
+      "W": {
+        "name": "レイス",
+        "special": "経験値を吸い取る"
+      },
+      "X": {
+        "name": "ゼロック"
+      },
+      "Y": {
+        "name": "イエティ"
+      },
+      "Z": {
+        "name": "ゾンビ"
+      },
+      "p": {
+        "name": "ブラックプディング"
+      }
+    },
+    "SPIRIT_NAMES": {
+      "fire": "火の精霊",
+      "water": "水の精霊",
+      "air": "風の精霊",
+      "earth": "土の精霊"
+    },
+    "SPIRIT_VERBS": {
+      "fire": "炎で焼いた",
+      "water": "水流で打ちつけた",
+      "air": "風の刃で斬った",
+      "earth": "岩で押しつぶした"
+    },
+    "monsterName": {
+      "m1": "燃え盛る",
+      "m2": "影の",
+      "m3": "黄金の",
+      "m4": "迅速の",
+      "m5": "吸血の"
+    },
+    "human": "人間"
+  },
+  "rogueRelics": {
+    "RELIC_DEFS": {
+      "daedalus_compass": {
+        "name": "ダイダロスの羅針盤",
+        "description": "古代迷宮の羅針盤。ダンジョンのすべての隠し扉と隠し通路を感知します。"
+      },
+      "midas_gauntlet": {
+        "name": "ミダスの籠手",
+        "description": "黄金の力が宿る籠手。所持金100Gごとに攻撃力+1(最大+10)。"
+      },
+      "time_hourglass": {
+        "name": "時の砂時計",
+        "description": "時を止める砂時計。使うと3ターンの間すべてのモンスターが止まります。(再使用50ターン)"
+      },
+      "phoenix_feather": {
+        "name": "不死鳥の羽根",
+        "description": "不滅の羽根。致命的なダメージを受けたとき、体力を全回復して1回だけ復活させます。"
+      }
+    },
+    "GEM_DEFS": {
+      "ruby": {
+        "name": "炎のルビー",
+        "description": "武器ソケット用。攻撃時に3ターンの炎上ダメージ(毎ターン2)を与えます。"
+      },
+      "sapphire": {
+        "name": "霜のサファイア",
+        "description": "武器ソケット用。攻撃時25%の確率で対象を1ターン凍結させます。"
+      },
+      "emerald": {
+        "name": "生命のエメラルド",
+        "description": "武器ソケット用。敵を倒すと体力を+2即時吸収します。"
+      },
+      "topaz": {
+        "name": "守護のトパーズ",
+        "description": "鎧ソケット用。防御力+1と回避補正+2を付与します。"
+      }
+    },
+    "RELIC_COMBOS": {
+      "0": {
+        "name": "黄金の道"
+      },
+      "1": {
+        "name": "不滅の瞬間"
+      }
+    },
+    "socketGemIntoItem": {
+      "m1": "すでに宝石がはめ込まれています。",
+      "m2": "正しい宝石ではありません。",
+      "m3": "武器",
+      "m4": "鎧",
+      "m5": "{name}は{v}にしかはめ込めません。",
+      "m6": "{name}を{type}に完璧に加工してはめ込みました!"
+    }
+  },
+  "rogueChampions": {
+    "CHAMPION_DEFS": {
+      "blazing": {
+        "name": "燃え盛る",
+        "description": "攻撃を受けると炎を返し、3ターンの火傷を負わせます。"
+      },
+      "shadow": {
+        "name": "影の",
+        "description": "攻撃を受けると背後に瞬間移動し、高い回避率を持ちます。"
+      },
+      "gilded": {
+        "name": "黄金の",
+        "description": "被弾時に金貨をこぼし、倒すと大量の金貨と財宝を落とします。"
+      },
+      "swift": {
+        "name": "迅速の",
+        "description": "1ターンに2回行動し、鋭い命中率を誇ります。"
+      },
+      "vampiric": {
+        "name": "吸血の",
+        "description": "攻撃が当たると与えたダメージの50%分の体力を吸収します。"
+      }
+    },
+    "FLOOR_MUTATOR_DEFS": {
+      "fog": {
+        "name": "濃い霧",
+        "banner": "🌫️ 濃い霧が立ち込めている — 隣のマスより先は見えません!",
+        "description": "明るい部屋も一度には見えず、隣接するマスだけが見えます。"
+      },
+      "frenzy": {
+        "name": "モンスター暴走",
+        "banner": "⚡ モンスターが狂乱して素早くなったが、討伐経験値は2倍です!",
+        "description": "すべてのモンスターの移動・攻撃速度が上がり、討伐経験値が2倍になります。"
+      },
+      "vault": {
+        "name": "古代の宝物庫",
+        "banner": "👑 古代の宝物庫が開き、金貨と希少アイテムがたっぷり置かれています!",
+        "description": "床に生成される金貨とアイテムの数が3倍になります。"
+      },
+      "armory_floor": {
+        "name": "伝説の武器庫",
+        "banner": "⚔️ 伝説の鍛冶場の階です!金床の周りに高等級の装備が散らばっています。",
+        "description": "金床の周りに高等級の武器と鎧が多数配置されます。"
+      }
+    }
+  },
+  "rogueDungeon": {
+    "SPECIAL_ROOMS": {
+      "treasure": {
+        "name": "宝物部屋"
+      },
+      "armory": {
+        "name": "武器庫"
+      },
+      "store": {
+        "name": "倉庫"
+      },
+      "altar": {
+        "name": "祭壇"
+      },
+      "shop": {
+        "name": "商店"
+      },
+      "fountain": {
+        "name": "泉の部屋"
+      }
+    }
+  },
+  "rogueShop": {
+    "SHOPKEEPER": {
+      "name": "店主"
+    }
+  },
+  "rogueHero": {
+    "weaponSkillName": {
+      "m1": "未熟",
+      "m2": "基礎",
+      "m3": "熟練",
+      "m4": "専門"
+    },
+    "weaponSkillTerms": {
+      "m1": "武器"
+    },
+    "heroDefenseTerms": {
+      "m1": "装備",
+      "m2": "鎧熟練",
+      "m3": "成長",
+      "m4": "不屈の防壁",
+      "m5": "鉄壁の構え"
+    },
+    "heroArmorClassTerms": {
+      "m1": "基本"
+    },
+    "heroHitTerms": {
+      "m1": "レベル",
+      "m2": "筋力",
+      "m3": "敏捷",
+      "m4": "命中の指輪",
+      "m5": "エクスカリバー",
+      "m6": "過積載",
+      "m7": "運",
+      "m8": "二刀流"
+    },
+    "heroDamTerms": {
+      "m1": "ダメージの指輪",
+      "m2": "ミダス"
+    }
+  },
+  "rogueOrigins": {
+    "RARE_STARTS": {
+      "knight": {
+        "character": "アラゴルン"
+      },
+      "rogue": {
+        "character": "フロド"
+      },
+      "alchemist": {
+        "character": "灰色のガンダルフ"
+      },
+      "scholar": {
+        "character": "サルマン"
+      },
+      "ranger": {
+        "character": "レゴラス"
+      },
+      "archeologist": {
+        "character": "ギムリ"
+      },
+      "elementalist": {
+        "character": "白のガンダルフ"
+      }
+    },
+    "RACE_NAME": {
+      "human": "人間",
+      "orc": "オーク",
+      "gnome": "ノーム",
+      "elf": "エルフ",
+      "dwarf": "ドワーフ",
+      "hobbit": "ホビット"
+    },
+    "ALIGNMENT_NAME": {
+      "lawful": "秩序",
+      "neutral": "中立",
+      "chaotic": "混沌"
+    },
+    "ORIGINS": {
+      "knight": {
+        "name": "王室近衛隊",
+        "advancedName": "王室近衛騎士団長",
+        "description": "高い体力と頑丈な防具を備えた不動の戦士。",
+        "traitName": "鉄壁の構え",
+        "traitDescription": "その場で待機(.)した後、戦闘3ターンの間防御力+2(受けるダメージをさらに2軽減)",
+        "weaponAffinity": {
+          "name": "近衛の武器",
+          "description": "近衛隊の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "不屈の防壁",
+        "advancedSkillDescription": "体力が半分以下のとき防御力+2(鉄壁の構えと重複)"
+      },
+      "rogue": {
+        "name": "地下の盗賊",
+        "advancedName": "影の暗殺者",
+        "description": "隠密・探索・短剣の連射と奇襲に長けた素早い潜入者。",
+        "traitName": "奇襲",
+        "traitDescription": "隠密で一部の敵を眠らせたまま開始 · 短剣2連射 · Lv10探索 · 奇襲クリティカル · 罠50%回避",
+        "weaponAffinity": {
+          "name": "暗殺の短剣",
+          "description": "盗賊の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "煙幕",
+        "advancedSkillDescription": "見えている通常の怪物が自分を見失う · 各階1回"
+      },
+      "alchemist": {
+        "name": "放浪の錬金術師",
+        "advancedName": "賢者の錬金術師",
+        "description": "あらゆるポーションの秘密に通じた秘薬の達人。",
+        "traitName": "錬金術の洞察",
+        "traitDescription": "全ポーションを最初から100%識別、回復ポーション1.5倍 · 有害なポーションはランダムな恩恵 · 開始時の杖を主手に持つ、歩いて回復するとき充電+1",
+        "weaponAffinity": {
+          "name": "錬金の道具",
+          "description": "錬金術師の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "祝福の油の調合",
+        "advancedSkillDescription": "ポーション2個で祝福の油を作る · 各階1回"
+      },
+      "scholar": {
+        "name": "古書の研究者",
+        "advancedName": "大魔導士",
+        "description": "古代の巻物と魔法の杖を操る秘術の探求者。",
+        "traitName": "秘術の伝導",
+        "traitDescription": "杖の充電量+30%、装備した杖を使用 · 歩いて回復するとき充電+1 · 巻物使用時25%の確率で消費しない",
+        "weaponAffinity": {
+          "name": "秘術の剣",
+          "description": "研究者の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "秘術の洞察",
+        "advancedSkillDescription": "階の地形と怪物の気配を明らかにする · 各階1回"
+      },
+      "ranger": {
+        "name": "辺境のレンジャー",
+        "advancedName": "名射手",
+        "description": "弓と矢で遠くの敵を倒す追跡者。",
+        "traitName": "連射",
+        "traitDescription": "弓・手裏剣の連射+1(熟練+1 · 専門+2と合算) · `.` で射撃切り替え(弓なら矢、それ以外は手裏剣などの投擲武器) · 弓・短剣・手裏剣は専門まで",
+        "weaponAffinity": {
+          "name": "狩りの道具",
+          "description": "レンジャーの得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "名射手の眼",
+        "advancedSkillDescription": "弓・手裏剣の連射 +1 → +2"
+      },
+      "archeologist": {
+        "name": "遺跡の考古学者",
+        "advancedName": "発掘の大家",
+        "description": "つるはしで壁を掘り抜き、足元を掘り下げる遺跡探検家。",
+        "traitName": "発掘の本能",
+        "traitDescription": "つるはしを持って壁へ歩くと掘る · 階段のない場所で降りると足元を掘る · 掘る力2倍 · 壁の探索45%",
+        "weaponAffinity": {
+          "name": "発掘の道具",
+          "description": "考古学者の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "隠し道の勘",
+        "advancedSkillDescription": "壁の探索・罠の発見 45% → 65%"
+      },
+      "elementalist": {
+        "name": "精霊術師",
+        "advancedName": "元素の君主",
+        "description": "火・水・風・土の精霊を選んで呼び出し、そばに立たせて共に戦う術師。",
+        "traitName": "精霊召喚",
+        "traitDescription": "元素の精霊を選んでそばに呼ぶ(★ボタン) · 元素ごとに戦い方が違う · 新しい階ではすぐ、同じ階では60ターン後に再び · 自分のレベルに応じて強くなり20ターン留まる · ぶつかると位置を入れ替える",
+        "weaponAffinity": {
+          "name": "精霊の媒介",
+          "description": "精霊術師の得意系統 · 熟練度補正あり"
+        },
+        "advancedSkillName": "精霊の化身",
+        "advancedSkillDescription": "精霊が40ターン留まり、元素ごとに一つの力が深まる"
+      }
+    }
+  },
+  "rogueItems": {
+    "WEAPONS": {
+      "anduril": {
+        "name": "アンドゥリル"
+      },
+      "legolas_bow": {
+        "name": "レゴラスの弓"
+      },
+      "gimli_axe": {
+        "name": "ギムリの斧"
+      },
+      "sting": {
+        "name": "つらぬき丸"
+      },
+      "dagger": {
+        "name": "短剣"
+      },
+      "magic_dagger": {
+        "name": "魔力の短剣"
+      },
+      "crystal_dagger": {
+        "name": "水晶の短剣"
+      },
+      "oriharukon_dagger": {
+        "name": "オリハルコンの短剣"
+      },
+      "damascus_dagger": {
+        "name": "ダマスカスの短剣"
+      },
+      "short_bow": {
+        "name": "短弓"
+      },
+      "mace": {
+        "name": "メイス"
+      },
+      "spear": {
+        "name": "槍"
+      },
+      "dart": {
+        "name": "手裏剣"
+      },
+      "arrow": {
+        "name": "矢"
+      },
+      "long_sword": {
+        "name": "長剣"
+      },
+      "excalibur": {
+        "name": "エクスカリバー"
+      },
+      "two-handed_sword": {
+        "name": "両手剣"
+      },
+      "silver_arrow": {
+        "name": "銀の矢"
+      },
+      "mithril_arrow": {
+        "name": "ミスリルの矢"
+      },
+      "oriharukon_arrow": {
+        "name": "オリハルコンの矢"
+      },
+      "silver_sword": {
+        "name": "真銀の剣"
+      },
+      "thirsty_sword": {
+        "name": "渇きし者の剣"
+      },
+      "magic_sword": {
+        "name": "魔法の剣"
+      },
+      "knight_sword": {
+        "name": "騎士の剣"
+      },
+      "baphomet_sword": {
+        "name": "バフォメットの剣"
+      },
+      "long_bow": {
+        "name": "長弓"
+      },
+      "elven_bow": {
+        "name": "エルフの弓"
+      },
+      "sayha_bow": {
+        "name": "サイハの弓"
+      },
+      "crossbow": {
+        "name": "クロスボウ"
+      },
+      "bolt": {
+        "name": "ボルト"
+      },
+      "pick-axe": {
+        "name": "つるはし"
+      }
+    },
+    "ARMORS": {
+      "leather": {
+        "name": "革鎧"
+      },
+      "ring_mail": {
+        "name": "リングメイル"
+      },
+      "scale_mail": {
+        "name": "スケイルメイル"
+      },
+      "chain_mail": {
+        "name": "チェインメイル"
+      },
+      "banded_mail": {
+        "name": "帯金鎧"
+      },
+      "plate_mail": {
+        "name": "プレートメイル"
+      },
+      "mithril_mail": {
+        "name": "ミスリルの鎧"
+      },
+      "dragon_mail": {
+        "name": "竜鱗の鎧"
+      },
+      "baphomet_mail": {
+        "name": "バフォメットの鎧"
+      }
+    },
+    "POTIONS": {
+      "water": {
+        "name": "水"
+      },
+      "healing": {
+        "name": "体力回復"
+      },
+      "extra_healing": {
+        "name": "上級体力回復"
+      },
+      "strength": {
+        "name": "勇気"
+      },
+      "restore_strength": {
+        "name": "解毒"
+      },
+      "poison": {
+        "name": "毒"
+      },
+      "blindness": {
+        "name": "暗闇"
+      },
+      "confusion": {
+        "name": "混乱"
+      },
+      "detect_monsters": {
+        "name": "生命探知"
+      },
+      "revival": {
+        "name": "蘇生"
+      }
+    },
+    "SCROLLS": {
+      "blank": {
+        "name": "白紙"
+      },
+      "magic_mapping": {
+        "name": "地図"
+      },
+      "teleport": {
+        "name": "瞬間移動"
+      },
+      "enchant_weapon": {
+        "name": "武器強化"
+      },
+      "enchant_armor": {
+        "name": "鎧強化"
+      },
+      "blessed_enchant": {
+        "name": "祝福の強化"
+      },
+      "transmutation": {
+        "name": "再錬"
+      },
+      "identify": {
+        "name": "鑑定"
+      },
+      "remove_curse": {
+        "name": "解呪"
+      },
+      "aggravate_monsters": {
+        "name": "挑発"
+      },
+      "sleep": {
+        "name": "睡眠"
+      },
+      "recharge_wand": {
+        "name": "杖の充電"
+      }
+    },
+    "SPELLBOOKS": {
+      "blank": {
+        "name": "白紙"
+      },
+      "healing": {
+        "name": "治癒"
+      },
+      "detect_monsters": {
+        "name": "怪物探知"
+      },
+      "magic_mapping": {
+        "name": "地図作成"
+      }
+    },
+    "RINGS": {
+      "protection": {
+        "name": "守り"
+      },
+      "add_strength": {
+        "name": "筋力"
+      },
+      "sustain_strength": {
+        "name": "筋力維持"
+      },
+      "searching": {
+        "name": "探索"
+      },
+      "see_invisible": {
+        "name": "透明視"
+      },
+      "adornment": {
+        "name": "装飾"
+      },
+      "aggravate_monsters": {
+        "name": "怪物挑発"
+      },
+      "dexterity": {
+        "name": "敏捷"
+      },
+      "increase_damage": {
+        "name": "ダメージ増加"
+      },
+      "regeneration": {
+        "name": "再生"
+      },
+      "slow_digestion": {
+        "name": "消化抑制"
+      },
+      "stealth": {
+        "name": "隠密"
+      },
+      "maintain_armor": {
+        "name": "鎧維持"
+      },
+      "increase_accuracy": {
+        "name": "命中増加"
+      },
+      "constitution": {
+        "name": "耐久"
+      },
+      "fire_resistance": {
+        "name": "耐火"
+      },
+      "cold_resistance": {
+        "name": "耐冷"
+      },
+      "poison_resistance": {
+        "name": "耐毒"
+      },
+      "shock_resistance": {
+        "name": "耐電"
+      },
+      "free_action": {
+        "name": "自由行動"
+      },
+      "warning": {
+        "name": "危険感知"
+      },
+      "invisibility": {
+        "name": "透明化"
+      },
+      "conflict": {
+        "name": "争い"
+      },
+      "hunger": {
+        "name": "空腹"
+      },
+      "levitation": {
+        "name": "浮遊"
+      }
+    },
+    "AMULETS": {
+      "amulet_of_life_saving": {
+        "name": "救命の首飾り"
+      },
+      "amulet_of_ESP": {
+        "name": "感応の首飾り"
+      },
+      "amulet_versus_poison": {
+        "name": "耐毒の首飾り"
+      },
+      "amulet_of_guarding": {
+        "name": "守護の首飾り"
+      },
+      "amulet_of_reflection": {
+        "name": "反射の首飾り"
+      },
+      "amulet_of_strangulation": {
+        "name": "絞殺の首飾り"
+      },
+      "amulet_of_restful_sleep": {
+        "name": "安眠の首飾り"
+      },
+      "amulet_of_change": {
+        "name": "変化の首飾り"
+      },
+      "amulet_of_magical_breathing": {
+        "name": "呼吸の首飾り"
+      },
+      "amulet_of_flying": {
+        "name": "飛行の首飾り"
+      },
+      "amulet_of_unchanging": {
+        "name": "不変の首飾り"
+      }
+    },
+    "RING_EFFECTS": {
+      "protection": "防御力 +N",
+      "add_strength": "筋力 +N",
+      "regeneration": "毎ターン体力1回復",
+      "searching": "探索成功率65%",
+      "sustain_strength": "毒で筋力が下がらない",
+      "slow_digestion": "食料消費50%減少",
+      "teleportation": "ランダム瞬間移動",
+      "see_invisible": "ファントムが見える",
+      "adornment": "スコア価値10ゴールド",
+      "aggravate_monsters": "呪い · すべてのモンスターを起こす",
+      "dexterity": "命中 +N",
+      "increase_damage": "ダメージ +N",
+      "stealth": "眠っているモンスターを起こさない",
+      "maintain_armor": "アクエイターの鎧腐食を防ぐ",
+      "constitution": "耐久 +N · 自然回復が向上",
+      "fire_resistance": "炎ダメージ耐性",
+      "cold_resistance": "冷気ダメージ耐性",
+      "poison_resistance": "毒ダメージと筋力低下への耐性",
+      "shock_resistance": "電撃効果への耐性",
+      "free_action": "睡眠・麻痺への耐性",
+      "warning": "近くの危険な敵を感知",
+      "invisibility": "敵に見つからない",
+      "conflict": "敵同士が争う",
+      "hunger": "空腹が早くなる",
+      "levitation": "罠・水たまりを飛び越える"
+    },
+    "AMULET_EFFECTS": {
+      "amulet_of_life_saving": "致命傷を一度防ぎ、首飾りは消える",
+      "amulet_of_ESP": "壁の向こうのモンスターを感知",
+      "amulet_of_guarding": "防御力 +2",
+      "amulet_of_reflection": "ドラゴンのブレスを跳ね返す",
+      "amulet_of_strangulation": "毎ターン体力減少 · 呪われると外せない",
+      "amulet_of_restful_sleep": "身につけると眠る",
+      "amulet_of_change": "運によって能力値が変わる",
+      "amulet_of_magical_breathing": "水たまりを安全に渡る",
+      "amulet_of_flying": "罠を踏まずに水たまりを渡る",
+      "amulet_of_unchanging": "変異・変換効果を防ぐ"
+    },
+    "WANDS": {
+      "gandalf_grey_staff": {
+        "name": "灰色のガンダルフの"
+      },
+      "saruman_staff": {
+        "name": "サルマンの"
+      },
+      "gandalf_white_staff": {
+        "name": "白のガンダルフの"
+      },
+      "magic_missile": {
+        "name": "魔法の矢"
+      },
+      "lightning": {
+        "name": "稲妻"
+      },
+      "fire": {
+        "name": "火炎"
+      },
+      "cold": {
+        "name": "冷気"
+      },
+      "digging": {
+        "name": "掘削"
+      },
+      "swapping": {
+        "name": "位置交換"
+      },
+      "gust": {
+        "name": "突風"
+      },
+      "slow_monster": {
+        "name": "鈍化"
+      },
+      "haste_monster": {
+        "name": "加速"
+      },
+      "teleport_away": {
+        "name": "押し出し"
+      },
+      "cancel": {
+        "name": "無力化"
+      }
+    },
+    "TOOLS": {
+      "tinning_kit": {
+        "name": "缶詰道具"
+      },
+      "magic_marker": {
+        "name": "魔法のマーカー"
+      }
+    },
+    "curseText": {
+      "m1": " (呪い)"
+    },
+    "socketText": {
+      "m1": "ルビー",
+      "m2": "サファイア",
+      "m3": "エメラルド",
+      "m4": "トパーズ"
+    },
+    "blessPrefix": {
+      "m1": "祝福された"
+    },
+    "describe": {
+      "m1": "金貨 {count}",
+      "m2": "{corpseName}の肉の缶詰",
+      "m3": "{corpseName}の死体",
+      "m4": "食料 {count}個",
+      "m5": "食料",
+      "m6": "イェンダーの魔除け",
+      "m7": "名もなき首飾り",
+      "m8": "首飾り",
+      "m9": "炎のルビー",
+      "m10": "霜のサファイア",
+      "m11": "生命のエメラルド",
+      "m12": "守護のトパーズ",
+      "m13": "元素の宝石",
+      "m14": "ダイダロスの羅針盤",
+      "m15": "ミダスの籠手",
+      "m16": "時の砂時計",
+      "m17": "不死鳥の羽根",
+      "m18": " (待機 {relicCooldown}ターン)",
+      "m19": "伝説の遺物",
+      "m20": "祝福の油",
+      "m21": "{blessPrefix}水",
+      "m22": "薄めた",
+      "m23": "名もなき",
+      "m24": "{v}{blessPrefix}{v2}のポーション",
+      "m25": "ポーション",
+      "m26": "{blessPrefix}{v}の巻物",
+      "m27": "巻物",
+      "m28": "白紙の魔法書",
+      "m29": "{v}の魔法書",
+      "m30": "表紙の古びた魔法書",
+      "m31": "{blessPrefix}{v}の指輪",
+      "m32": "指輪",
+      "m33": "{blessPrefix}{v}の杖",
+      "m34": "杖",
+      "m35": "{base} ({v}回)",
+      "m36": "{name} ({v}回分)",
+      "m37": "道具",
+      "m38": "{v} ({v2}回)",
+      "m39": "名もなき武器",
+      "m40": "名もなき鎧"
+    },
+    "itemPower": {
+      "m1": "火傷 (毎ターン2の継続ダメージ)",
+      "m2": "凍結 (25%の確率で1ターン停止)",
+      "m3": "吸血 (撃破時HP +2回復)",
+      "m4": "守護 (防御力 +1、回避 +2)",
+      "m5": "ソケット加工用の宝石",
+      "m6": "隠し扉と迷路を探知",
+      "m7": "100Gごとに攻撃力 +1",
+      "m8": "時間停止3ターン (クール50ターン)",
+      "m9": "致命傷時に1回完全復活",
+      "m10": "古代の伝説の遺物",
+      "m11": "凍結",
+      "m12": "吸血",
+      "m13": "打撃 {weaponDamageOf} · 射撃 {fire}{signed}{sock}",
+      "m14": "ダメージ {weaponDamageOf} · エクスカリバー 命中+3 ダメージ+5{signed}{sock}",
+      "m15": "射撃 {weaponDamageOf} · 投擲 {damage}{sock}",
+      "m16": "ダメージ {weaponDamageOf}{signed}{sock}",
+      "m17": " [守護]",
+      "m18": "防御力 {defenseOf}{sock}",
+      "m19": "防御力 {v}{n}",
+      "m20": "筋力 {v}{n}",
+      "m21": "命中 +{n}",
+      "m22": "ダメージ +{n}",
+      "m23": "耐久 +{n}",
+      "m24": "首飾りの効果",
+      "m25": "インク {v} · 巻物/魔法書の作成",
+      "m26": "魔法のマーカーで呪文を記録できる"
+    },
+    "looks": {
+      "potion": {
+        "0": "赤い",
+        "1": "青い",
+        "2": "緑の",
+        "3": "黄色い",
+        "4": "黒い",
+        "5": "茶色の",
+        "6": "銀色の",
+        "7": "紫の",
+        "8": "橙色の",
+        "9": "白い",
+        "10": "濁った",
+        "11": "きらめく",
+        "12": "泡立つ",
+        "13": "濃い",
+        "14": "透明な"
+      },
+      "ring": {
+        "0": "ルビー",
+        "1": "サファイア",
+        "2": "エメラルド",
+        "3": "ダイヤモンド",
+        "4": "オパール",
+        "5": "琥珀",
+        "6": "黒曜石",
+        "7": "真珠",
+        "8": "アメジスト",
+        "9": "ガーネット",
+        "10": "トルコ石",
+        "11": "瑪瑙",
+        "12": "鉄",
+        "13": "鋼",
+        "14": "銅",
+        "15": "真鍮",
+        "16": "青銅",
+        "17": "銀",
+        "18": "金",
+        "19": "白金",
+        "20": "ガラス",
+        "21": "木",
+        "22": "骨",
+        "23": "珊瑚",
+        "24": "水晶",
+        "25": "黒真珠",
+        "26": "月長石",
+        "27": "翡翠",
+        "28": "石英",
+        "29": "磁鉄鉱",
+        "30": "黄銅"
+      },
+      "amulet": {
+        "0": "円形の",
+        "1": "球形の",
+        "2": "楕円形の",
+        "3": "三角形の",
+        "4": "ピラミッド形の",
+        "5": "四角形の",
+        "6": "くぼんだ",
+        "7": "六角形の",
+        "8": "八角形の",
+        "9": "五角形の",
+        "10": "立方体の",
+        "11": "菱形の"
+      },
+      "wand": {
+        "0": "樫",
+        "1": "イチイ",
+        "2": "銀",
+        "3": "銅",
+        "4": "真鍮",
+        "5": "象牙",
+        "6": "水晶",
+        "7": "黒檀",
+        "8": "竹",
+        "9": "錫",
+        "10": "白金",
+        "11": "骨"
+      },
+      "spellbook": {
+        "0": "羊皮紙表紙の",
+        "1": "ベラム表紙の",
+        "2": "布表紙の",
+        "3": "革表紙の",
+        "4": "白い表紙の",
+        "5": "赤い表紙の"
+      }
+    },
+    "syllables": {
+      "0": "ア",
+      "1": "ナ",
+      "2": "リ",
+      "3": "ム",
+      "4": "カ",
+      "5": "ゼン",
+      "6": "ト",
+      "7": "バ",
+      "8": "シ",
+      "9": "ル",
+      "10": "ネ",
+      "11": "ポ",
+      "12": "グ",
+      "13": "ラ",
+      "14": "ミ",
+      "15": "デル",
+      "16": "ハ",
+      "17": "オン",
+      "18": "ズ",
+      "19": "ウク"
+    },
+    "appearance": {
+      "potion": "{look}ポーション",
+      "ring": "{look}の指輪",
+      "amulet": "{look}首飾り",
+      "wand": "{look}の杖",
+      "spellbook": "{look}魔法書",
+      "scroll": "「{title}」と書かれた巻物"
+    }
+  },
+  "rogueCodex": {
+    "CODEX_ENTRIES": {
+      "weapon_sting": {
+        "name": "つらぬき丸",
+        "categoryLabel": "武器",
+        "flavor": "ホビットの盗賊が{v}%の確率でミスリルの鎧と一緒に持って出発する小さな剣。背負い袋にあると、壁や視界に関係なく周囲5マスのオークを感知して青く光る。",
+        "masteryFlavor": "青い光が灯った瞬間に足を止める。今では見えないオークの接近も見逃さない。"
+      },
+      "weapon_dagger": {
+        "name": "短剣",
+        "flavor": "最も短く軽い刃物。狭い通路でも邪魔にならずに振るえる。",
+        "masteryFlavor": "軽いと侮った怪物たちが数えきれないほど倒れた。投げて当てる手応えは格別だ。"
+      },
+      "weapon_mace": {
+        "name": "メイス",
+        "flavor": "重い鉄塊のついた鈍器。硬い殻を持つ怪物も骨ごと砕く。",
+        "masteryFlavor": "初めてダンジョンに足を踏み入れたとき手にしていた重み。最後まで頼もしい。"
+      },
+      "weapon_spear": {
+        "name": "槍",
+        "flavor": "鋭い鉄の穂先がついた長い柄。距離を置いて突くにも遠くへ投げるにも向いている。",
+        "masteryFlavor": "敵の手が届かない距離から急所を貫く術を完璧に身につけた。"
+      },
+      "weapon_dart": {
+        "name": "手裏剣",
+        "flavor": "片手に収まる薄い鉄片。何枚も重ねて持ち、素早く投げる。",
+        "masteryFlavor": "指先のスナップだけで飛んだ軌跡が、敵の首筋に正確に突き刺さる。"
+      },
+      "weapon_short_bow": {
+        "name": "短弓",
+        "flavor": "短く反った木の弓。振り回せばただの棒だが、矢をつがえれば遠くから先手を取れる。",
+        "masteryFlavor": "狭い廊下の先から近づく足音を数える間もなく、弦が先に鳴った。"
+      },
+      "weapon_long_bow": {
+        "name": "長弓",
+        "flavor": "背丈ほどもある弓。引くのは重いが、放たれた矢はひときわ深く刺さる。",
+        "masteryFlavor": "遠くから一矢ずつ射込み、敵がそばに来る頃にはもう終わっていた。"
+      },
+      "weapon_elven_bow": {
+        "name": "エルフの弓",
+        "flavor": "エルフの手で仕上げた軽い弓。弦がほとんど音を立てない。",
+        "masteryFlavor": "息遣いより静かな弦が、深い階の怪物たちを次々と倒した。"
+      },
+      "weapon_sayha_bow": {
+        "name": "サイハの弓",
+        "flavor": "風の力が宿るという伝説の弓。放った矢が風に乗ってより遠く、より強く飛ぶ。",
+        "masteryFlavor": "風が背中を押すような連射の前に、どんな怪物も距離を詰められなかった。"
+      },
+      "weapon_crossbow": {
+        "name": "クロスボウ",
+        "flavor": "銃床に弓を横に載せた弩。装填が遅く一度に一発だけだが、その一発が重い。",
+        "masteryFlavor": "弦を巻く間の長い息の後、一発で終わる戦いが増えていった。"
+      },
+      "weapon_bolt": {
+        "name": "ボルト",
+        "flavor": "クロスボウにつがえる短く太い鉄の矢。弓にはつがえられず、手で投げてもかすり傷程度だ。",
+        "masteryFlavor": "厚い皮も鱗も選ばず、一発で貫いた。"
+      },
+      "weapon_pick-axe": {
+        "name": "つるはし",
+        "flavor": "持ったまま壁へ歩けば壁を掘り、階段のない場所で降りれば足元を掘る。",
+        "masteryFlavor": "土を掘っていた手で振るった刃が、怪物の頭蓋まで食い込んだ。"
+      },
+      "weapon_arrow": {
+        "name": "矢",
+        "flavor": "羽根のついたまっすぐな矢柄。弓で射てこそ力を発揮し、手で投げてもかすり傷程度だ。",
+        "masteryFlavor": "弦を離れた矢が次々と飛び、近づく前に敵を倒した。"
+      },
+      "weapon_long_sword": {
+        "name": "長剣",
+        "flavor": "均整のとれた刃と柄を持つ標準的な剣。斬るにも突くにも不足はない。",
+        "masteryFlavor": "最も多くの冒険者が手にして降り、ダンジョンの基本を磨いた剣だ。"
+      },
+      "weapon_two-handed_sword": {
+        "name": "両手剣",
+        "flavor": "両手で全力を込めて振り下ろす巨大な剣。振るう軌跡ごとに風を切り裂く。",
+        "masteryFlavor": "重い重量を完璧に制御したときの破壊力は、どんな防具も引き裂く。"
+      },
+      "weapon_silver_arrow": {
+        "name": "銀の矢",
+        "flavor": "純銀で鍛えた貴重な矢。邪気を焼き払うかのように鋭くきらめく。",
+        "masteryFlavor": "銀の軌跡を残して飛び、深い階の妖物を一気に貫いた。"
+      },
+      "weapon_mithril_arrow": {
+        "name": "ミスリルの矢",
+        "flavor": "ミスリルで鏃を打ち出した矢。軽いのに的に当たると深く刺さる。",
+        "masteryFlavor": "青い光の筋が闇を裂くたびに、一匹ずつ倒れた。"
+      },
+      "weapon_oriharukon_arrow": {
+        "name": "オリハルコンの矢",
+        "flavor": "伝説の金属オリハルコンで鍛えた矢。弦を離れる音からして違う。",
+        "masteryFlavor": "最も深い階の怪物たちも、この矢の前では鎧が紙切れ同然だった。"
+      },
+      "weapon_silver_sword": {
+        "name": "真銀の剣",
+        "flavor": "銀を丸ごと打ち延ばした。軽くはないが手に吸いつく。",
+        "masteryFlavor": "刃が傷まないことがこの剣の値打ちだ。二十六階を最後まで共に降りた者は少なくない。"
+      },
+      "weapon_thirsty_sword": {
+        "name": "渇きし者の剣",
+        "flavor": "赤黒い刃が血を求めるように不気味に光る。斬られた傷はなかなか癒えない。",
+        "masteryFlavor": "剣に宿る飢えをなだめながら、数多の敵の息の根を止めた。"
+      },
+      "weapon_magic_sword": {
+        "name": "魔法の剣",
+        "flavor": "青い魔力が刃全体を包んでいる。空を斬るたびに澄んだ響きがする。",
+        "masteryFlavor": "魔力と切っ先が完全に一致し、敵の肉と魂をともに斬り伏せる。"
+      },
+      "weapon_knight_sword": {
+        "name": "騎士の剣",
+        "flavor": "騎士団の誉れが宿る名剣。非の打ちどころのない強度と鋭さを誇る。",
+        "masteryFlavor": "闇の中でも誉れを失わず、魔王の眷属を斬り伏せた勇者の剣だ。"
+      },
+      "weapon_baphomet_sword": {
+        "name": "バフォメットの剣",
+        "flavor": "深淵の支配者が使ったという伝説の魔剣。手に握った瞬間、破滅の気配が全身を包む。",
+        "masteryFlavor": "地下26階の底を踏み、魔除けを奪還した伝説の者だけがこの剣の真の主となる。"
+      },
+      "armor_leather": {
+        "name": "革鎧",
+        "categoryLabel": "防具",
+        "flavor": "丈夫な革を重ねて作った軽い鎧。動きが鈍らない。",
+        "masteryFlavor": "軽い足取りで千歩以上迷宮を巡り、かすり傷を防いでくれた。"
+      },
+      "armor_ring_mail": {
+        "name": "リングメイル",
+        "flavor": "革の表面に鉄の輪をびっしり打ちつけた鎧。序盤の探索に心強い。",
+        "masteryFlavor": "冒険の第一歩から体を守ってくれた鉄の輪。その響きも今では馴染み深い。"
+      },
+      "armor_scale_mail": {
+        "name": "スケイルメイル",
+        "flavor": "魚の鱗の形をした鉄片を重ねて作った鎧。斬撃に強い。",
+        "masteryFlavor": "幾重にも噛み合った鱗が降り注ぐ刃を弾き、深い階まで耐え抜いた。"
+      },
+      "armor_chain_mail": {
+        "name": "チェインメイル",
+        "flavor": "硬い鋼の鎖を丁寧に編んだ正統派の鎖帷子。",
+        "masteryFlavor": "重い鎖の重みに慣れた足取りで、数多の戦場を突破した。"
+      },
+      "armor_banded_mail": {
+        "name": "帯金鎧",
+        "flavor": "幅広の鉄帯を横につなげた鎧。胴をしっかり締めて守る。",
+        "masteryFlavor": "頑丈な鋼の帯が胸を支え、致命的な一撃を何度も乗り越えた。"
+      },
+      "armor_plate_mail": {
+        "name": "プレートメイル",
+        "flavor": "鉄塊を打ち出して作った重鎧。並の怪物の爪では傷ひとつつかない。",
+        "masteryFlavor": "鋼の要塞となり、迷宮の死闘の中でも無傷で生き延びた。"
+      },
+      "armor_mithril_mail": {
+        "name": "ミスリルの鎧",
+        "flavor": "銀色の魔法金属で織り上げた宝物。羽根のように軽く、鋼より硬い。",
+        "masteryFlavor": "魔法の弾力と軽さのおかげで、闇の中でも風のように突き進んだ。"
+      },
+      "armor_dragon_mail": {
+        "name": "竜鱗の鎧",
+        "flavor": "古代竜の皮と鱗を丸ごと加工した伝説の防具。",
+        "masteryFlavor": "竜の威圧感が宿る鱗の下で、どんな怪物も恐ろしくなくなった。"
+      },
+      "armor_baphomet_mail": {
+        "name": "バフォメットの鎧",
+        "flavor": "深淵の君主がまとった最高の鎧。物理的な防御を超えた絶対的な威厳を持つ。",
+        "masteryFlavor": "地下最深部の悪夢をくぐり抜けた者だけがまとえる不滅の甲冑だ。"
+      },
+      "scroll_magic_mapping": {
+        "name": "地図",
+        "categoryLabel": "巻物",
+        "flavor": "読んだ瞬間、今いる階の部屋と廊下、隠し扉の配置が頭の中にはっきり浮かぶ。",
+        "masteryFlavor": "迷宮の輪郭を見通し、闇の中でも迷わず階段を見つけ出した。"
+      },
+      "scroll_teleport": {
+        "name": "瞬間移動",
+        "flavor": "空間をねじ曲げ、読んだ者を階内のランダムな安全な床へ即座に移す。",
+        "masteryFlavor": "絶体絶命の危機で、瞬間移動の巻物一枚に何度も命を救われた。"
+      },
+      "scroll_enchant_weapon": {
+        "name": "武器強化",
+        "flavor": "手にした武器に魔法を宿し、命中とダメージを高める。+6を超えると失敗時に壊れることがある。",
+        "masteryFlavor": "数値が上がるたびに放たれる鋭い光が、冒険の心強い力になった。"
+      },
+      "scroll_enchant_armor": {
+        "name": "鎧強化",
+        "flavor": "身につけた鎧の防御力を1段階上げる。+4を超えると失敗時に粉々になる。",
+        "masteryFlavor": "防御力のわずかな差が生死を分けるたびに、しっかりと体を包んでくれた。"
+      },
+      "scroll_blessed_enchant": {
+        "name": "祝福の強化",
+        "flavor": "武器でも鎧でも安全圏内で一度に1~3段階引き上げる。上限を超えた分は散り、",
+        "flavor_2": "上限より上では普通の強化の巻物と変わらない。",
+        "masteryFlavor": "鍛え上げる道を何度も一気に飛び越え、温存した巻物がその分たまった。"
+      },
+      "scroll_identify": {
+        "name": "鑑定",
+        "flavor": "背負い袋の未知の品を一つ選び、正体と強化値、呪いの有無を明らかにする。",
+        "masteryFlavor": "疑いと好奇心の中で品物の本質を明かし、知恵を積んだ。"
+      },
+      "scroll_remove_curse": {
+        "name": "解呪",
+        "flavor": "身につけた装備にかかった邪悪な呪いを解き、外したり捨てたりできるようにする。",
+        "masteryFlavor": "手に吸いついて離れなかった呪われた武器と指輪をきれいに浄化した。"
+      },
+      "scroll_aggravate_monsters": {
+        "name": "挑発",
+        "flavor": "引き裂くような奇声を響かせ、今いる階の眠っている怪物をすべて起こして興奮させる。",
+        "masteryFlavor": "危険を顧みず敵を目覚めさせ、一網打尽にする境地に達した。"
+      },
+      "scroll_transmutation": {
+        "name": "再錬",
+        "flavor": "背負い袋の装備を、同じ種類の別のランダムな装備へと神秘的に錬成し直す。",
+        "masteryFlavor": "錬金術の奥義を悟り、余った装備から珍しい宝を錬成した。"
+      },
+      "scroll_sleep": {
+        "name": "睡眠",
+        "flavor": "甘い催眠の気配が広がり、読んだ者を数ターンの間深い眠りに落とす。",
+        "masteryFlavor": "眠っている間に襲いかかる危険を経験し、油断しない術を学んだ。"
+      },
+      "potion_healing": {
+        "name": "体力回復",
+        "categoryLabel": "ポーション",
+        "flavor": "飲むと傷がふさがり体力を回復する。体力が満タンなら最大体力が上がる。",
+        "masteryFlavor": "血まみれの死闘の場で、一口の安らぎで命をつないだ。"
+      },
+      "potion_extra_healing": {
+        "name": "上級体力回復",
+        "flavor": "濃縮された生命力のポーション。大量の体力を回復し、最大体力を大きく増やす。",
+        "masteryFlavor": "心臓が張り裂けそうな重傷の中でも、一瞬で全身に活力を取り戻してくれた霊薬だ。"
+      },
+      "potion_strength": {
+        "name": "勇気",
+        "flavor": "飲んだ瞬間に筋肉が膨れ上がり、筋力が永久に1上がる。",
+        "masteryFlavor": "湧き上がる勇気と力で、巨体の怪物を拳だけで圧倒した。"
+      },
+      "potion_restore_strength": {
+        "name": "解毒",
+        "flavor": "毒や怪物の技で削られた筋力を、一気に元の最大値まで戻す。",
+        "masteryFlavor": "濁った毒気を洗い流し、本来の筋力を取り戻すこつを完全に体得した。"
+      },
+      "potion_poison": {
+        "name": "毒",
+        "flavor": "ひどい毒薬。飲むと筋力が削られ力が抜ける。投げて当てれば相手にも効く。",
+        "masteryFlavor": "苦味を味わって毒の致命性を悟り、投げて敵を弱らせる術を身につけた。"
+      },
+      "potion_blindness": {
+        "name": "暗闇",
+        "flavor": "視神経を麻痺させ、しばらくの間あたりが漆黒の闇に覆われる。",
+        "masteryFlavor": "前が見えない恐怖の中でも、足音と第六感だけで生き延びた。"
+      },
+      "potion_confusion": {
+        "name": "混乱",
+        "flavor": "頭が混乱し、行きたい方向とは違う場所へ足を踏み外す。",
+        "masteryFlavor": "よろめく混乱の中でも、壁に手をついて平衡を保つこつを学んだ。"
+      },
+      "potion_detect_monsters": {
+        "name": "生命探知",
+        "flavor": "壁の向こうに潜むすべての怪物の位置と気配がはっきりと現れる。",
+        "masteryFlavor": "闇に潜む待ち伏せを先に察知し、いつも先に剣を抜いた。"
+      },
+      "potion_revival": {
+        "name": "蘇生",
+        "flavor": "倒れた仲間の口に注ぐと、消えかけた息が戻る — そばに立たないと届かない。",
+        "masteryFlavor": "危険を顧みず踏み込んで仲間を引きずり出した。一人だったら三人とも残らなかった。"
+      },
+      "ring_protection": {
+        "name": "守り",
+        "categoryLabel": "指輪",
+        "flavor": "身につけた者の周りに見えない防護膜を巡らせ、防御力を高める。",
+        "masteryFlavor": "千歩を共にし、数多の刃を弾いてくれた最も頼もしい守りの輪だ。"
+      },
+      "ring_add_strength": {
+        "name": "筋力",
+        "flavor": "指にはめている間、筋力をさらに引き上げる。",
+        "masteryFlavor": "指輪の強力な腕力で、重い剣を羽根のように振るって歩んできた。"
+      },
+      "ring_regeneration": {
+        "name": "再生",
+        "flavor": "歩くたびに傷が素早く癒える。代わりに空腹がずっと早く訪れる。",
+        "masteryFlavor": "食料を燃やして傷を癒す絶妙なタイミングを完璧に扱えるようになった。"
+      },
+      "ring_searching": {
+        "name": "探索",
+        "flavor": "隠し扉や危険な罠を自然に見つける確率が大きく上がる。",
+        "masteryFlavor": "指輪の共鳴のおかげで、壁の向こうの隠し道と床の罠を一目で見抜いた。"
+      },
+      "ring_sustain_strength": {
+        "name": "筋力維持",
+        "flavor": "毒や怪物の能力によって筋力が削られるのを完全に防ぐ。",
+        "masteryFlavor": "どんな猛毒や吸血の怪物の前でも、筋力を失わずに踏みとどまった。"
+      },
+      "ring_slow_digestion": {
+        "name": "消化抑制",
+        "flavor": "胃の働きを遅くし、空腹が訪れる速さを大きく減らす。",
+        "masteryFlavor": "食料の尽きた荒涼とした階でも、余裕を持って迷宮の隅々まで探検した。"
+      },
+      "ring_teleportation": {
+        "flavor": "不安定な空間の魔力が宿り、ことあるごとにとんでもない場所へ瞬間移動する。",
+        "masteryFlavor": "いつでもねじれる空間の中でも、落ち着いて態勢を立て直した。"
+      },
+      "ring_see_invisible": {
+        "name": "透明視",
+        "flavor": "視界をねじ曲げ、姿なきファントムまで暴き出す。",
+        "masteryFlavor": "見えない狩人の息遣いまで読み取りながら闇を歩いた。"
+      },
+      "ring_adornment": {
+        "name": "装飾",
+        "flavor": "まばゆいほど美しい装身具。原作どおりスコアで10ゴールドの価値がある。",
+        "masteryFlavor": "何の力もないが、暗い迷宮で指を輝かせてくれた素朴な友だ。"
+      },
+      "ring_aggravate_monsters": {
+        "name": "怪物挑発",
+        "flavor": "呪われた指輪。階のすべてのモンスターを起こし、身につけた者へ向かわせる。",
+        "masteryFlavor": "迷宮全体の敵意を一身に受けながらも、最後まで生き延びた。"
+      },
+      "ring_dexterity": {
+        "name": "敏捷",
+        "flavor": "指先の感覚を高め、攻撃に命中補正を与える。",
+        "masteryFlavor": "切っ先が隙を逃さない境地に達した。"
+      },
+      "ring_increase_damage": {
+        "name": "ダメージ増加",
+        "flavor": "武器の打撃に指輪の数値分のダメージを加える。",
+        "masteryFlavor": "一撃一撃がより深く、より重く突き刺さった。"
+      },
+      "ring_stealth": {
+        "name": "隠密",
+        "flavor": "足音を隠し、眠っているモンスターを起こさない。",
+        "masteryFlavor": "敵の鼻先を通っても眠りを覚まさない静かな歩みを身につけた。"
+      },
+      "ring_maintain_armor": {
+        "name": "鎧維持",
+        "flavor": "アクエイターの腐食攻撃から鎧を守る。",
+        "masteryFlavor": "鎧を守る力を信じ、溶かす部屋の前でも退かなかった。"
+      },
+      "wand_magic_missile": {
+        "name": "魔法の矢",
+        "categoryLabel": "杖",
+        "flavor": "目標に向けて純粋な魔力弾(2d4)を放つ。外れない。",
+        "masteryFlavor": "遠くの敵を正確に撃ち落とし、杖魔法の基本を完成させた。"
+      },
+      "wand_lightning": {
+        "name": "稲妻",
+        "flavor": "まばゆい電撃(6d6)を放ち、一直線上の敵を感電させて灰にする。",
+        "masteryFlavor": "壁を揺るがす雷鳴とともに、強力なモンスターの群れを一気に制圧した。"
+      },
+      "wand_fire": {
+        "name": "火炎",
+        "flavor": "猛烈な炎の筋(6d6)を吐き出し、前方の対象を焼き尽くす。",
+        "masteryFlavor": "暗い廊下を真っ赤に染め、深淵の怪物たちを焼き払った。"
+      },
+      "wand_cold": {
+        "name": "冷気",
+        "flavor": "身を切るような極寒の冷気(6d6)を吹き出し、敵の息まで凍りつかせる。",
+        "masteryFlavor": "氷点下の冷気で敵の進撃を凍りつかせ、勝機を固めた。"
+      },
+      "wand_slow_monster": {
+        "name": "鈍化",
+        "flavor": "光線を受けた怪物の体が重くなり、移動と攻撃の速度が半分に落ちる。",
+        "masteryFlavor": "素早い妖怪たちもカタツムリのように鈍くして、たやすく料理した。"
+      },
+      "wand_haste_monster": {
+        "name": "加速",
+        "flavor": "対象を興奮させ、速度を2倍にする。撃ち間違えると大きな災いを招く。",
+        "masteryFlavor": "危険極まりない魔力の流れを制御し、魔法の極意を理解した。"
+      },
+      "wand_teleport_away": {
+        "name": "押し出し",
+        "flavor": "目の前の怪物を、今いる階の遠く離れたランダムな位置へ即座に吹き飛ばす。",
+        "masteryFlavor": "命の危うい接近戦で、危険な強敵をはるか遠くへ追放した。"
+      },
+      "wand_digging": {
+        "name": "掘削",
+        "flavor": "前方の硬い壁を破壊して新しい通路を開け、破片ダメージを与える。",
+        "masteryFlavor": "迷宮の地形を思いのままに操り、塞がれた道を自在に掘り抜いた。"
+      },
+      "wand_swapping": {
+        "name": "位置交換",
+        "flavor": "視界内の怪物と英雄の位置を一瞬で入れ替え、危機を逃れる。",
+        "masteryFlavor": "空間をねじ曲げて敵を罠に陥れ、危険な包囲網から悠々と脱出した。"
+      },
+      "wand_gust": {
+        "name": "突風",
+        "flavor": "猛烈な突風を吹き出して敵を3マス押し退け、壁に衝突すると気絶と大ダメージを与える。",
+        "masteryFlavor": "敵を壁に叩きつけて無力化し、完璧な戦術的間合いを完成させた。"
+      },
+      "wand_cancel": {
+        "name": "無力化",
+        "flavor": "怪物が持つすべての特殊な技と魔法能力を完全に消し去る。",
+        "masteryFlavor": "脅威となる特殊攻撃を無力化し、ただの獣へと格下げした。"
+      },
+      "food_food_ration": {
+        "name": "食料",
+        "categoryLabel": "その他",
+        "flavor": "干し肉と硬いパンでできた冒険者の非常食。空腹を満たしてくれる。",
+        "masteryFlavor": "迷宮の闇の中でかじった一口の食料が、再び歩く力をくれた。"
+      },
+      "amulet_amulet": {
+        "name": "イェンダーの魔除け",
+        "flavor": "地下26階の深淵の祭壇に安置された神秘的な護符。これを手に1階まで生きて出なければならない。",
+        "masteryFlavor": "ダンジョンの最も深い底にたどり着き、栄光の魔除けを手に入れた伝説的な偉業だ。"
+      },
+      "tool_tinning_kit": {
+        "flavor": "モンスターの死体を缶詰に密封し、腐敗と毒のダメージを防ぐ。缶詰は供物や蘇生には使えない。",
+        "masteryFlavor": "危険な死体を保存して食料にする術を身につけた。"
+      },
+      "tool_magic_marker": {
+        "flavor": "白紙の巻物や白紙の魔法書に、すでに解明した魔法を記録する。巻物より魔法書のほうがインクを多く使う。",
+        "masteryFlavor": "魔法のマーカーのインクを節約し、必要な魔法の文書を作り出した。"
+      }
+    },
+    "top": {
+      "m1": " 掘るときは一緒に持っているつるはしに持ち替える。",
+      "m2": "{character}の武器を模した装備。{name}が{v}%の確率で装備して始める。通常のダンジョンでは落ちていない。{v2}",
+      "m3": "{character}の武器で数多の戦いを越えた。今では手に馴染み、次の行動をためらわない。",
+      "m4": "空腹が早く訪れる",
+      "m5": "魔法の効果が続く",
+      "m6": "身につけている間、{v}。",
+      "m7": "千歩を共にして、この指輪の力を身につけた。",
+      "m8": "首飾り",
+      "m9": "首にかけて魔法の効果を得る装身具だ。",
+      "m10": "千歩の間、首飾りの力と共にあった。",
+      "m11": "{name}の魔法書",
+      "m12": "知力で内容を覚え、呪文を記憶する。呪文を使うときは魔力を使う。",
+      "m13": "同じ本を繰り返し研究し、呪文を長く覚えていられるようになった。",
+      "wandName": "{name}の杖"
+    },
+    "rareStartSource": {
+      "m1": "{name}の希少な初期装備 · {v}%"
+    },
+    "weaponCodexSource": {
+      "m1": "盗賊の希少な初期装備 · {v}% · オーク感知5マス",
+      "m2": "泉から得る遺物の武器",
+      "m3": "考古学者の初期装備",
+      "m4": "{min}–{max}階",
+      "m5": "1–26階"
+    },
+    "itemCodexStats": {
+      "m1": "1–26階 · 空腹回復",
+      "m2": "死体の食料 · 毒耐性、ドラゴンで炎/イエティで冷気耐性、レイスでレベル上昇",
+      "m3": "{v}階以降 · 白紙の巻物/魔法書に記録",
+      "m4": "{v}階以降 · 死体保存の道具",
+      "m5": "地下26階 · 勝利の証",
+      "m6": "首飾り · {depthStr}"
     }
   }
 }

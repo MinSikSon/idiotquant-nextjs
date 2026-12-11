@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { koreanIntl } from "./intl-mock.ts";
 import { asyncThunkCreator, buildCreateSlice, configureStore } from "@reduxjs/toolkit";
 
 const require = createRequire(import.meta.url);
@@ -22,6 +23,7 @@ function editor(overrides: Record<string, unknown> = {}) {
     onApply: async (settings: unknown) => { calls.push(settings); }, onClose: () => { closed++; }, ...overrides };
   const output = { exports: {} as any };
   runInNewContext(editorScript, { exports: output.exports, require(name: string) {
+    if (name === "next-intl") return koreanIntl;
     if (name === "./detailHelp") return { DetailHelp: () => null };
     if (name === "./weightStrategyEditor") return { default: () => null };
     if (name !== "react") return require(name);

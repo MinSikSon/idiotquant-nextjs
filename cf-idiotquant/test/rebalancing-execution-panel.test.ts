@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { koreanIntl } from "./intl-mock.ts";
 
 const require = createRequire(import.meta.url);
 const source = ts.transpileModule(readFileSync(new URL("../components/balance/rebalancingExecutionPanel.tsx", import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
@@ -41,6 +42,7 @@ function panel(overrides:Record<string,unknown>={}) {
   runInNewContext(pollingSource, { exports: polling, document, window, AbortController, queueMicrotask, require: () => react });
   runInNewContext(source, { exports, crypto, document, require(name:string){
     if (name === "react") return react;
+    if (name === "next-intl") return koreanIntl;
     if (name === "@/lib/utils/usePolling") return polling;
     return require(name);
   }});

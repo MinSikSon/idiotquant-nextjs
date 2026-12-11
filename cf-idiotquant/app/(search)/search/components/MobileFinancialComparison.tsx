@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import * as Popover from "@radix-ui/react-popover";
 import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,11 +19,12 @@ type Props = {
     formatValue: (value: number | null) => string;
 };
 
-function shortPeriod(label: string) {
+// 기간 꼬리표(" · 분기 공시"·" · 연간")는 financialPeriods 가 붙이는 코드값이라 화면에서 번역한다.
+function shortPeriod(label: string, basisText: (basis: string) => string) {
     const dates = label.match(/\d{4}[-.]\d{2}(?:[-.]\d{2})?/g);
     const date = (dates?.at(-1)?.replaceAll("-", ".") ?? label).replace(/^(\d{2})(\d{2})\./, "$2.");
-    const basis = label.includes(" · ") ? label.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined;
-    return basis ? `${date} · ${basis}` : date;
+    const basis = label.includes(" · ") ? label.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined; // i18n-ignore 공시 기간 코드 파싱
+    return basis ? `${date} · ${basisText(basis)}` : date;
 }
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
@@ -46,25 +48,29 @@ export function MobileFinancialComparison({ periods, sections, formatValue }: Pr
     const [selectedPeriod, setSelectedPeriod] = useState(1);
     const comparisonIndex = Math.min(Math.max(1, selectedPeriod), periods.length - 1);
     const hasComparison = periods.length > 1;
+    const t = useTranslations("search.mobileComparison");
+    const finance = useTranslations("finance");
+    const basisText = (basis: string) => basis === "분기" ? finance("quarter") : basis === "연간" ? finance("annual") : basis; // i18n-ignore 공시 기간 코드값
+    const fullPeriod = (label: string) => label.replace(/ · 분기 공시$/, ` · ${t("quarterFiling")}`).replace(/ · 연간$/, ` · ${finance("annual")}`); // i18n-ignore 공시 기간 코드값
 
     return (
         <div className="min-w-0 sm:hidden">
             <div className={cn("grid items-center gap-3 border-b border-neutral-200 px-2 py-2 dark:border-neutral-700", hasComparison ? "grid-cols-2" : "grid-cols-1")}>
                 <div className="min-w-0">
-                    <span className="block text-[11px] font-medium text-brand-ink">최신 공시</span>
+                    <span className="block text-[11px] font-medium text-brand-ink">{t("latest")}</span>
                     <div className="flex items-center gap-1">
-                        <span className="text-xs font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">{shortPeriod(periods[0])}</span>
-                        <Detail label="선택한 공시 기간 상세">
-                            <p className="font-semibold">최신 공시</p><p>{periods[0]}</p>
-                            {hasComparison && <><p className="mt-2 font-semibold">비교 공시</p><p>{periods[comparisonIndex]}</p></>}
+                        <span className="text-xs font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">{shortPeriod(periods[0], basisText)}</span>
+                        <Detail label={t("periodDetail")}>
+                            <p className="font-semibold">{t("latest")}</p><p>{fullPeriod(periods[0])}</p>
+                            {hasComparison && <><p className="mt-2 font-semibold">{t("compared")}</p><p>{fullPeriod(periods[comparisonIndex])}</p></>}
                         </Detail>
                     </div>
                 </div>
                 {hasComparison && (
                     <label className="min-w-0 text-right">
-                        <span className="block text-[11px] text-neutral-600 dark:text-neutral-400">비교 공시</span>
-                        <select aria-label="비교할 공시 기간" value={comparisonIndex} onChange={event => setSelectedPeriod(Number(event.target.value))} className="min-h-11 w-full min-w-0 rounded-md border border-neutral-200 bg-surface-card px-2 text-xs font-medium tabular-nums text-neutral-700 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
-                            {periods.slice(1).map((period, index) => <option key={index + 1} value={index + 1}>{shortPeriod(period)}</option>)}
+                        <span className="block text-[11px] text-neutral-600 dark:text-neutral-400">{t("compared")}</span>
+                        <select aria-label={t("periodSelect")} value={comparisonIndex} onChange={event => setSelectedPeriod(Number(event.target.value))} className="min-h-11 w-full min-w-0 rounded-md border border-neutral-200 bg-surface-card px-2 text-xs font-medium tabular-nums text-neutral-700 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
+                            {periods.slice(1).map((period, index) => <option key={index + 1} value={index + 1}>{shortPeriod(period, basisText)}</option>)}
                         </select>
                     </label>
                 )}
@@ -77,11 +83,11 @@ export function MobileFinancialComparison({ periods, sections, formatValue }: Pr
                             <div key={row.label} className={cn("px-2 py-1.5", row.isTotal && "bg-neutral-100/70 dark:bg-surface-dark-muted")}>
                                 <dt className="flex items-center justify-between gap-2 text-[13px] leading-snug text-neutral-800 dark:text-neutral-100">
                                     <span className={row.isTotal ? "font-semibold" : "font-medium"}>{row.label}</span>
-                                    <Detail label={`${row.label} 설명`}><p className="font-semibold">{row.label}</p><p className="mt-1">{row.description}</p></Detail>
+                                    <Detail label={t("explain", { label: row.label })}><p className="font-semibold">{row.label}</p><p className="mt-1">{row.description}</p></Detail>
                                 </dt>
                                 <dd className={cn("grid gap-3 pb-1 font-mono tabular-nums", hasComparison ? "grid-cols-2" : "grid-cols-1")}>
-                                    <span aria-label={`최신 공시 ${formatValue(row.values[0])}`} className={cn("whitespace-nowrap text-[15px] font-semibold leading-6", row.values[0] !== null && row.values[0] < 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-900 dark:text-white")}>{formatValue(row.values[0])}</span>
-                                    {hasComparison && <span aria-label={`비교 공시 ${formatValue(row.values[comparisonIndex])}`} className={cn("whitespace-nowrap text-right text-[15px] leading-6", row.values[comparisonIndex] !== null && row.values[comparisonIndex] < 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-600 dark:text-neutral-300")}>{formatValue(row.values[comparisonIndex])}</span>}
+                                    <span aria-label={t("latestValue", { value: formatValue(row.values[0]) })} className={cn("whitespace-nowrap text-[15px] font-semibold leading-6", row.values[0] !== null && row.values[0] < 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-900 dark:text-white")}>{formatValue(row.values[0])}</span>
+                                    {hasComparison && <span aria-label={t("comparedValue", { value: formatValue(row.values[comparisonIndex]) })} className={cn("whitespace-nowrap text-right text-[15px] leading-6", row.values[comparisonIndex] !== null && row.values[comparisonIndex] < 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-600 dark:text-neutral-300")}>{formatValue(row.values[comparisonIndex])}</span>}
                                 </dd>
                             </div>
                         ))}

@@ -227,7 +227,7 @@ export function damageLine(
     power: number,
     defense: number,
     dealt: number,
-    hand?: "주손" | "보조손",
+    hand?: string,
 ): string {
     if (!dice) return `${DETAIL}피해 굴림${hand ? ` (${hand})` : ""}: ???(주사위 굴림)\n  ???(공격력)−???(방어력)=${dealt}(피해${dealt === 0 ? " · 튕겨 나갔다" : ""})`;
     const sum = rolled.reduce((a, n) => a + n, 0);

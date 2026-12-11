@@ -75,7 +75,7 @@ export function StockRatioRow({ item, displayName, actions, isLiked, onToggleLik
             notation: "compact", maximumFractionDigits: 2,
         });
         return us ? `$${(value / 1_000_000).toLocaleString(locale, { maximumFractionDigits: 1 })}M`
-            : `${Math.round(value).toLocaleString(locale)}억`;
+            : t("filter.eok", { value: Math.round(value).toLocaleString(locale) });
     };
 
     return (

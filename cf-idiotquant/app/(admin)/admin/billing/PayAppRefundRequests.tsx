@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
 import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { billingDate, formatBillingAmount } from "@/lib/utils/billingFormat";
 import { useClientQuery } from "@/lib/utils/clientQuery";
-import { billingPanel } from "./BillingMembers";
+import { billingPanel, useBillingFormat } from "./BillingMembers";
 
 type RefundRequest = {
     orderId: string;
@@ -19,6 +19,8 @@ type RefundRequest = {
 type RefundPage = { refunds: RefundRequest[]; nextOffset: number | null };
 
 export default function PayAppRefundRequests() {
+    const t = useTranslations("admin.billing.payapp");
+    const { date: billingDate, amount: formatBillingAmount } = useBillingFormat();
     const [offsets, setOffsets] = useState([0]);
     const [revision, setRevision] = useState(0);
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export default function PayAppRefundRequests() {
         setCompleting(true);
         setCompleteError("");
         const result = await apiRequest("/billing/admin/payapp-refunds/complete", { method: "POST", body: { orderId } });
-        if (!result.success) setCompleteError(result.error ?? "완료로 표시하지 못했습니다.");
+        if (!result.success) setCompleteError(result.error ?? t("completeFailed"));
         setCompleting(false);
         setConfirmingId(null);
         setRevision(value => value + 1);
@@ -46,13 +48,13 @@ export default function PayAppRefundRequests() {
     return (
         <section aria-labelledby="payapp-refunds" className={billingPanel}>
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <h2 id="payapp-refunds" className="font-semibold">PayApp 환불 요청</h2>
+                <h2 id="payapp-refunds" className="font-semibold">{t("title")}</h2>
                 <button type="button" className={PAGE_ACTION_CLS} disabled={!result} onClick={() => {
                     setOffsets([0]);
                     setRevision(value => value + 1);
-                }}>새로고침</button>
+                }}>{t("refresh")}</button>
             </div>
-            {!result && <p role="status" className="px-4 pb-4 text-sm">환불 요청을 불러오는 중입니다.</p>}
+            {!result && <p role="status" className="px-4 pb-4 text-sm">{t("loading")}</p>}
             {response?.success === false && <p role="alert" className="px-4 pb-4 text-sm">{response.error}</p>}
             {completeError && <p role="alert" className="px-4 pb-3 text-sm text-red-700 dark:text-red-300">{completeError}</p>}
             {page && (page.refunds.length > 0 ? (
@@ -60,8 +62,8 @@ export default function PayAppRefundRequests() {
                     <table className="w-full text-left text-sm">
                         <thead className="bg-surface-canvas dark:bg-surface-dark-hover">
                             <tr>
-                                {["PayApp 결제 번호 · 계정", "취소 금액", "결제 / 요청", ""].map(label =>
-                                    <th key={label} scope="col" className="px-4 py-3 text-xs font-semibold whitespace-nowrap">{label || <span className="sr-only">처리</span>}</th>
+                                {[t("colTransaction"), t("colRefund"), t("colDates"), ""].map(label =>
+                                    <th key={label} scope="col" className="px-4 py-3 text-xs font-semibold whitespace-nowrap">{label || <span className="sr-only">{t("action")}</span>}</th>
                                 )}
                             </tr>
                         </thead>
@@ -70,27 +72,27 @@ export default function PayAppRefundRequests() {
                                 <tr key={refund.orderId}>
                                     <td className="px-4 py-2 align-top [overflow-wrap:anywhere]">
                                         <span className="block font-semibold">{refund.transactionId}</span>
-                                        <span className="block text-xs text-neutral-700 dark:text-neutral-300">계정 {refund.accountId}</span>
+                                        <span className="block text-xs text-neutral-700 dark:text-neutral-300">{t("account", { id: refund.accountId })}</span>
                                     </td>
                                     <td className="px-4 py-2 align-top tabular-nums">
                                         <span className="block font-semibold">{formatBillingAmount({ amount: refund.refundAmount, currency: "krw" })}</span>
-                                        {refund.refundAmount < refund.amount && <span className="block text-xs text-neutral-700 dark:text-neutral-300">결제 {formatBillingAmount({ amount: refund.amount, currency: "krw" })} 중 부분 취소</span>}
+                                        {refund.refundAmount < refund.amount && <span className="block text-xs text-neutral-700 dark:text-neutral-300">{t("partial", { amount: formatBillingAmount({ amount: refund.amount, currency: "krw" }) })}</span>}
                                     </td>
                                     <td className="px-4 py-2 align-top whitespace-nowrap tabular-nums">
                                         <time className="block" dateTime={refund.paidAt}>{billingDate.format(new Date(refund.paidAt))}</time>
-                                        <time className="block text-xs text-neutral-700 dark:text-neutral-300" dateTime={refund.requestedAt}>요청 {billingDate.format(new Date(refund.requestedAt))}</time>
+                                        <time className="block text-xs text-neutral-700 dark:text-neutral-300" dateTime={refund.requestedAt}>{t("requested", { date: billingDate.format(new Date(refund.requestedAt)) })}</time>
                                     </td>
                                     <td className="px-4 py-2 align-top text-right">
                                         {confirmingId === refund.orderId ? (
                                             <div className="ml-auto max-w-64 space-y-2 text-left break-keep">
-                                                <p>PayApp에서 취소를 마쳤나요? 고객의 이용권이 바로 끝납니다.</p>
+                                                <p>{t("confirm")}</p>
                                                 <div className="flex flex-wrap justify-end gap-2">
-                                                    <button type="button" className={PAGE_ACTION_CLS} disabled={completing} onClick={() => setConfirmingId(null)}>돌아가기</button>
-                                                    <button type="button" className={PAGE_PRIMARY_ACTION_CLS} disabled={completing} onClick={() => complete(refund.orderId)}>완료로 표시</button>
+                                                    <button type="button" className={PAGE_ACTION_CLS} disabled={completing} onClick={() => setConfirmingId(null)}>{t("back")}</button>
+                                                    <button type="button" className={PAGE_PRIMARY_ACTION_CLS} disabled={completing} onClick={() => complete(refund.orderId)}>{t("markDone")}</button>
                                                 </div>
                                             </div>
                                         ) : (
-                                            <button type="button" className={`${PAGE_ACTION_CLS} whitespace-nowrap`} onClick={() => { setCompleteError(""); setConfirmingId(refund.orderId); }}>처리 완료</button>
+                                            <button type="button" className={`${PAGE_ACTION_CLS} whitespace-nowrap`} onClick={() => { setCompleteError(""); setConfirmingId(refund.orderId); }}>{t("done")}</button>
                                         )}
                                     </td>
                                 </tr>
@@ -98,20 +100,19 @@ export default function PayAppRefundRequests() {
                         </tbody>
                     </table>
                 </div>
-            ) : <p className="px-4 pb-4 text-sm">처리 중인 PayApp 환불 요청이 없습니다.</p>)}
+            ) : <p className="px-4 pb-4 text-sm">{t("none")}</p>)}
             {(offsets.length > 1 || nextOffset != null) && (
                 <div className="flex gap-2 px-4 py-3">
                     <button type="button" className={PAGE_ACTION_CLS} disabled={offsets.length === 1 || !result}
-                        onClick={() => setOffsets(offsets.slice(0, -1))}>이전</button>
+                        onClick={() => setOffsets(offsets.slice(0, -1))}>{t("prev")}</button>
                     <button type="button" className={PAGE_ACTION_CLS} disabled={nextOffset == null}
-                        onClick={() => nextOffset != null && setOffsets([...offsets, nextOffset])}>다음</button>
+                        onClick={() => nextOffset != null && setOffsets([...offsets, nextOffset])}>{t("next")}</button>
                 </div>
             )}
             <details className="border-t border-neutral-200 px-4 py-2 text-sm dark:border-border-subtle-dark">
-                <summary className="flex min-h-11 cursor-pointer items-center text-neutral-700 dark:text-neutral-300">처리 방법 보기</summary>
+                <summary className="flex min-h-11 cursor-pointer items-center text-neutral-700 dark:text-neutral-300">{t("howTo")}</summary>
                 <p className="mb-2 text-neutral-700 dark:text-neutral-300">
-                    PayApp 판매자 화면에서 결제 번호로 취소 금액만큼 취소해 주세요. 정산된 결제는 PayApp의 반환 절차를 따릅니다.
-                    전액 취소는 PayApp 통지로 완료되고, 부분 취소는 취소를 마친 뒤 완료로 표시해 주세요.
+                    {t("howToBody")}
                 </p>
             </details>
         </section>

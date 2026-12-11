@@ -190,6 +190,7 @@ import {
     socketGemIntoItem,
     hasRelic,
 } from "./relics";
+import { corpseName, inKorean, tr } from "./i18n";
 import {
     MONSTERS,
     depthRange,
@@ -1142,7 +1143,7 @@ export function scholarPreserveChance(hero: Hero): number {
 /** 되살리는 마법이 사체 하나를 근처의 빈 칸에서 다시 몬스터로 만든다. */
 function reviveCorpse(state: GameState, corpse: Item, anchor: Pos, rng: Rng): boolean {
     if (!corpse.corpseOf || corpse.corpseTinned) return false;
-    const ch = corpse.corpseOf === "사람" ? "Z" : Object.values(MONSTERS).find((def) => def.name === corpse.corpseOf)?.ch;
+    const ch = corpse.corpseOf === "사람" ? "Z" : Object.values(MONSTERS).find((def) => inKorean(() => def.name) === corpse.corpseOf)?.ch; // i18n-ignore
     if (!ch) return false;
     const candidates = corpse.x >= 0
         ? [{ x: corpse.x, y: corpse.y }, ...ALL_DIRS.map(({ dx, dy }) => ({ x: corpse.x + dx, y: corpse.y + dy }))]
@@ -1161,7 +1162,7 @@ function reviveCorpse(state: GameState, corpse: Item, anchor: Pos, rng: Rng): bo
     monster.hp = Math.max(1, Math.ceil(monster.maxHp / 2));
     monster.awake = true;
     state.level.monsters.push(monster);
-    say(state, `${corpse.corpseOf} 시체가 되살아났다!`);
+    say(state, `${corpseName(corpse.corpseOf)} 시체가 되살아났다!`);
     return true;
 }
 
@@ -2273,12 +2274,13 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     state.itemUsage[key] = (state.itemUsage[key] ?? 0) + 1;
     hero.food = Math.min(2000, Math.max(hero.food, 0) + (rotten ? Math.max(100, Math.floor(nutrition / 3)) : nutrition));
     if (corpse) {
-        say(state, `${corpse} 시체를 먹었다. 허기가 ${rotten ? "조금" : "크게"} 가셨다${rotten ? " — 오래되어 상했다." : "."}`);
-        const cannibal = (hero.race === "orc" && corpse === "오크")
-            || (hero.race === "human" && corpse === "사람")
-            || (hero.race === "elf" && corpse === "엘프")
-            || (hero.race === "dwarf" && corpse === "드워프")
-            || (hero.race === "gnome" && corpse === "노움");
+        say(state, `${corpseName(corpse)} 시체를 먹었다. 허기가 ${rotten ? "조금" : "크게"} 가셨다${rotten ? " — 오래되어 상했다." : "."}`);
+        // 시체의 종명은 저장된 한국어 원문이다(`inKorean`).
+        const cannibal = (hero.race === "orc" && corpse === "오크") // i18n-ignore
+            || (hero.race === "human" && corpse === "사람") // i18n-ignore
+            || (hero.race === "elf" && corpse === "엘프") // i18n-ignore
+            || (hero.race === "dwarf" && corpse === "드워프") // i18n-ignore
+            || (hero.race === "gnome" && corpse === "노움"); // i18n-ignore
         if (cannibal) {
             const oldLuck = hero.luck;
             hero.luck = Math.max(-13, hero.luck - 2);
@@ -2303,16 +2305,16 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
             hero.hp -= damage;
             say(state, `상한 시체에 탈이 났다. 체력 ${damage} 피해.`);
         }
-        if (corpse === "망령" && hero.hp > 0 && hero.level - 1 < EXP_LEVELS.length) {
+        if (corpse === "망령" && hero.hp > 0 && hero.level - 1 < EXP_LEVELS.length) { // i18n-ignore
             const nextLevel = hero.level + 1;
             gainExp(hero, Math.max(0, EXP_LEVELS[hero.level - 1] - hero.exp), rng);
             if (hero.level >= nextLevel) say(state, `망령의 생기를 흡수해 레벨 ${hero.level}이 되었다!`);
         }
-        if (corpse === "용" && hero.hp > 0 && !resistsFire(hero)) {
+        if (corpse === "용" && hero.hp > 0 && !resistsFire(hero)) { // i18n-ignore
             hero.fireResistant = true;
             say(state, "용의 마력이 몸에 깃들었다. 이제 화염 피해를 막는다.");
         }
-        if (corpse === "예티" && hero.hp > 0 && !hero.coldResistant && rng.rnd(3) === 0) {
+        if (corpse === "예티" && hero.hp > 0 && !hero.coldResistant && rng.rnd(3) === 0) { // i18n-ignore
             hero.coldResistant = true;
             say(state, "예티의 마력이 몸에 깃들었다. 이제 냉기 공격에 저항한다.");
         }
@@ -2347,7 +2349,7 @@ function tinCorpse(state: GameState, hero: Hero, kitLetter: string, corpseLetter
     state.itemUsage["tool:tinning kit"] = (state.itemUsage["tool:tinning kit"] ?? 0) + 1;
     state.itemCodex["tool:tinning kit"] = true;
     state.known["tool:tinning kit"] = true;
-    say(state, `${corpse.corpseOf} 시체 한 구를 통조림으로 보존했다. 상하거나 독이 퍼지지 않는다.`);
+    say(state, `${corpseName(corpse.corpseOf)} 시체 한 구를 통조림으로 보존했다. 상하거나 독이 퍼지지 않는다.`);
     return true;
 }
 
@@ -3129,7 +3131,7 @@ function killMonster(state: GameState, m: Monster, rng: Rng, by: Hero) {
     if (!m.shk && !m.spirit && !hasRelic(by, "midas_gauntlet") && shouldDropCorpse(m.def, rng)) {
         const corpse = makeItem("food", "food", state.nextItemId++, m.x, m.y);
         // 좀비와 흡혈귀는 넷핵처럼 본래 종의 신선한 사체 대신 오래된 사람 시체를 남긴다.
-        corpse.corpseOf = m.def.ch === "Z" || m.def.ch === "V" ? "사람" : m.def.name;
+        corpse.corpseOf = m.def.ch === "Z" || m.def.ch === "V" ? "사람" : inKorean(() => m.def.name); // i18n-ignore
         corpse.corpseTurn = state.turn - (m.def.ch === "Z" || m.def.ch === "V" ? 100 : 0);
         corpse.corpseValue = m.def.level;
         corpse.corpseWeight = m.def.corpseWeight ?? 0;
@@ -4944,8 +4946,8 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
 
     state.turn += 1;
     const trollBodies = [
-        ...state.level.items.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: { x: corpse.x, y: corpse.y } })),
-        ...state.heroes.flatMap((h) => h.pack.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: h }))),
+        ...state.level.items.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: { x: corpse.x, y: corpse.y } })), // i18n-ignore
+        ...state.heroes.flatMap((h) => h.pack.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: h }))), // i18n-ignore
     ];
     for (const { corpse, anchor } of trollBodies) {
         if (state.turn - (corpse.corpseTurn ?? state.turn) >= 12 && rng.rnd(3) === 0) reviveCorpse(state, corpse, anchor, rng);
@@ -5146,7 +5148,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
  * 이 한 마리가 몇 대 남았는지는 수첩에 없는 것이다. 그건 **보이는 만큼**만 — 성한지
  * 다쳤는지 정도로 준다. 숫자로 주면 「몇 대 더 때리면 죽는다」가 되어 싸움이 산수가 된다.
  */
-export type Condition = "성하다" | "다쳤다" | "반쯤 죽었다" | "빈사";
+export type Condition = "healthy" | "hurt" | "half" | "dying";
 
 export interface Sighting {
     id: number;
@@ -5175,10 +5177,10 @@ export interface Sighting {
 
 function conditionOf(m: Monster): Condition {
     const r = m.hp / Math.max(1, m.maxHp);
-    if (r > 0.99) return "성하다";
-    if (r > 0.6) return "다쳤다";
-    if (r > 0.25) return "반쯤 죽었다";
-    return "빈사";
+    if (r > 0.99) return "healthy";
+    if (r > 0.6) return "hurt";
+    if (r > 0.25) return "half";
+    return "dying";
 }
 
 /**

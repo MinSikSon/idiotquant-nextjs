@@ -5,10 +5,13 @@ export const runtime = 'edge';
 import { auth } from "@/auth";
 import { createBackendHeaders, ProxyIdentityError } from "@/lib/server/proxyIdentity";
 import { requireResearchAccess } from "@/lib/server/researchAccess";
+import { errorText, requestLocale } from "@/lib/server/requestLocale";
 import { NextResponse } from "next/server";
 import { PREVIEW_RESULT_LIMIT, PREVIEW_STRATEGIES, previewScanQuery } from "@/lib/researchPreview";
 
 async function handleProxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
+    const locale = requestLocale(req);
+    const t = errorText(locale);
     try {
         const resolvedParams = await params;
         const pathArray = resolvedParams?.path || [];
@@ -28,21 +31,21 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             'billing/sandbox', 'billing/sandbox/checkout', 'billing/sandbox/portal',
             'billing/test', 'billing/test/checkout', 'billing/test/portal',
         ].includes(path)) {
-            return NextResponse.json({ success: false, error: "요청한 결제 경로가 없습니다." }, { status: 404 });
+            return NextResponse.json({ success: false, error: t("billingPathMissing") }, { status: 404 });
         }
         if (isBilling && !session?.user?.id) {
-            return NextResponse.json({ success: false, error: "로그인이 필요합니다." }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t("signInRequired") }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
         }
         if (isBillingAdmin && (session?.user as { role?: string } | undefined)?.role !== 'admin') {
-            return NextResponse.json({ success: false, error: "관리자 권한이 필요합니다." }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t("adminRequired") }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
         }
         if (isMemberSandbox && process.env.NEXT_PUBLIC_PADDLE_SANDBOX_CHECKOUT !== 'true') {
-            return NextResponse.json({ success: false, error: "테스트 구독을 이용할 수 없습니다." }, { status: 404 });
+            return NextResponse.json({ success: false, error: t("testSubscriptionUnavailable") }, { status: 404 });
         }
         const billingWorkerUrl = isBillingSandbox ? process.env.BILLING_SANDBOX_WORKER_URL : process.env.BILLING_WORKER_URL;
         const billingSecret = isBillingSandbox ? process.env.BILLING_SANDBOX_INTERNAL_JWT_SECRET : process.env.BILLING_INTERNAL_JWT_SECRET;
         if (isBilling && (!billingWorkerUrl || !billingSecret)) {
-            const error = isBillingSandbox ? "Paddle Sandbox 결제 Worker 연결 설정이 필요합니다." : "결제 Worker 연결 설정이 필요합니다.";
+            const error = t(isBillingSandbox ? "billingSandboxWorkerMissing" : "billingWorkerMissing");
             return NextResponse.json({ success: false, error }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
         }
         const urlObj = new URL(req.url);
@@ -67,21 +70,21 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
 
         const baseUrl = (isBilling ? billingWorkerUrl : process.env.NEXT_PUBLIC_API_URL)?.replace(/\/$/, "");
         if (!baseUrl) return NextResponse.json(
-            { success: false, error: "서버 연결 설정을 확인 중입니다." }, { status: 503 },
+            { success: false, error: t("serverConfigPending") }, { status: 503 },
         );
         const backendUrl = `${baseUrl}/${scanPreview ? "scan/daily" : path}${search}`;
         const upstreamPath = new URL(backendUrl).pathname;
         const isTradingOperations = /^\/admin\/trading(?:\/|$)/.test(upstreamPath);
         const isOrderReview = /^\/trading\/order-reviews(?:\/|$)/.test(upstreamPath);
         if ((isOrderReview || isTradingOperations) && method === "POST" && req.headers.get("origin") !== urlObj.origin) {
-            return NextResponse.json({ success: false, error: "잘못된 요청입니다." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+            return NextResponse.json({ success: false, error: t("badRequest") }, { status: 403, headers: { "Cache-Control": "no-store" } });
         }
         if (isOrderReview && !session?.user?.id) {
-            return NextResponse.json({ success: false, error: "로그인이 필요합니다." }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t("signInRequired") }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
         }
         if (isTradingOperations &&
             (session?.user as { role?: string } | undefined)?.role !== 'admin') {
-            return NextResponse.json({ success: false, error: "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.", code: "FRONTEND_ADMIN_REQUIRED" }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t("sessionNotAdmin"), code: "FRONTEND_ADMIN_REQUIRED" }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
         }
         const isWatchlistSample = isGetOrHead && /^\/scan\/daily\/ticker\/(?:005930|000660)$/.test(upstreamPath) &&
             search === "?limit=1";
@@ -89,7 +92,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             ((isGetOrHead && upstreamPath.startsWith("/stock/strategy/ncav")) ||
             /^\/(?:scan\/(?:daily|archive|portfolio)|ncav|dashboard\/(?:ncav|scan)|strategy\/(?:all|kr|us)\/ncav)(?:\/|$)/.test(upstreamPath)));
         if (isResearchScan) {
-            const denied = await requireResearchAccess(session?.user?.id);
+            const denied = await requireResearchAccess(session?.user?.id, locale);
             if (denied) return denied;
         }
 
@@ -133,7 +136,7 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         console.log(`[Proxy] ${method} /${path}`);
         const response = await fetch(backendUrl, fetchOptions);
         if (isBilling && response.status >= 300 && response.status < 400) {
-            return NextResponse.json({ success: false, error: "결제 Worker 주소를 확인해 주세요." }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t("billingWorkerRedirect") }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
         }
 
         if (scanPreview) {
@@ -170,11 +173,11 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
 
     } catch (error) {
         if (error instanceof ProxyIdentityError) {
-            return NextResponse.json({ success: false, error: error.message, code: error.code }, { status: error.status, headers: { 'Cache-Control': 'no-store' } });
+            return NextResponse.json({ success: false, error: t(error.reason), code: error.code }, { status: error.status, headers: { 'Cache-Control': 'no-store' } });
         }
         console.error("Proxy Fatal Error:", error);
         return NextResponse.json(
-            { success: false, error: "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요." },
+            { success: false, error: t("serverUnreachable") },
             { status: 500 }
         );
     }
