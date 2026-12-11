@@ -33,7 +33,18 @@
     "createEtf": "ETFを作成",
     "closeMenu": "メニューを閉じる",
     "serviceMenu": "サービスメニュー",
-    "language": "言語"
+    "language": "言語",
+    "tickerMap": "銘柄マッピング",
+    "ledgerInvite": "家計簿招待",
+    "craftingGame": "クラフトゲーム",
+    "members": "会員管理",
+    "backtest": "バックテスト",
+    "algorithmTrade": "自動売買",
+    "dataSources": "データ出典",
+    "admin": "管理",
+    "viewAsUser": "一般ユーザー表示",
+    "turnOff": "オフ",
+    "paidRequired": "有料プランが必要です"
   },
   "researchPreview": {
     "analyze": "銘柄分析",
@@ -176,7 +187,19 @@
     "screenerPlaceholder": "銘柄名・コードで一覧を検索",
     "screenerStep1": "選択した銘柄で現在の結果を絞り込みます。",
     "screenerStep2": "市場、日付、戦略、フィルターはそのままです。他の条件に合わない場合は結果に表示されないことがあります。",
-    "screenerNote": "結果は選択した条件とスキャン時のデータに基づきます。条件を満たしても投資成果は保証されません。"
+    "screenerNote": "結果は選択した条件とスキャン時のデータに基づきます。条件を満たしても投資成果は保証されません。",
+    "balanceTitle": "この口座で取引する銘柄を探しましょう",
+    "balanceDescription": "この口座の市場で選べる銘柄を表示します。",
+    "balancePlaceholder": "注文する銘柄名またはティッカーを検索",
+    "balanceStep1": "銘柄を選ぶと注文入力画面が開きます。",
+    "balanceStep2": "口座・銘柄・数量・価格を確認し、ご自身で注文を送信してください。",
+    "balanceNote": "検索や銘柄の選択だけで注文が送信されることはありません。実際に注文する前に口座と注文内容をご確認ください。",
+    "ticker-mapTitle": "管理する銘柄マッピングを探しましょう",
+    "ticker-mapDescription": "選んだ市場のティッカーまたは銘柄名で検索できます。",
+    "ticker-mapPlaceholder": "ティッカーまたは銘柄名を検索",
+    "ticker-mapStep1": "選んだ銘柄でマッピング一覧を検索します。",
+    "ticker-mapStep2": "検索だけでマッピングが変更されることはありません。修正内容は保存後に反映されます。",
+    "ticker-mapNote": "銘柄マッピングはサービス内の銘柄名表示に使われます。市場とティッカーを確認してから修正してください。"
   },
   "compare": {
     "title": "銘柄比較",
@@ -428,7 +451,8 @@
     "saved": "保存済み",
     "saveHint": "ハートを押して保存",
     "save": "サンプル銘柄を保存",
-    "signInHint": "銘柄をアカウントに保存するにはログインしてください。"
+    "signInHint": "銘柄をアカウントに保存するにはログインしてください。",
+    "googleFailed": "Googleログインに失敗しました"
   },
   "screener": {
     "title": "銘柄発掘",
@@ -973,47 +997,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "流動資産 − 負債総額 ≥ 時価総額",
-      "formula": "NCAV ≥ 時価総額"
+      "formula": "NCAV ≥ 時価総額",
+      "plain": "流動資産から総負債を引いた額が時価総額以上の企業"
     },
     "low_pbr": {
       "label": "低PBR",
       "hint": "PBR 0倍超、0.5倍未満",
-      "formula": "PBR '<' 0.5"
+      "formula": "PBR '<' 0.5",
+      "plain": "株価が1株当たり純資産の半分未満の企業"
     },
     "low_per": {
       "label": "低PER",
       "hint": "PER 10未満かつEPSがプラス",
-      "formula": "PER '<' 10、EPS > 0"
+      "formula": "PER '<' 10、EPS > 0",
+      "plain": "株価が1株当たり利益の10倍未満の黒字企業"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE 8%超かつPBR 1倍未満",
-      "formula": "ROE > 8%、PBR '<' 1.0"
+      "formula": "ROE > 8%、PBR '<' 1.0",
+      "plain": "ROEが8%を超え、株価が1株当たり純資産を下回る企業"
     },
     "graham_number": {
       "label": "グレアム",
       "hint": "PER × PBRが22.5未満で、利益とBPSがプラス",
-      "formula": "PER × PBR '<' 22.5"
+      "formula": "PER × PBR '<' 22.5",
+      "plain": "黒字で1株当たり純資産がプラス、PERとPBRを掛けた値が22.5未満の企業"
     },
     "magic_formula": {
       "label": "魔法の公式",
       "hint": "黒字で、PER 15未満かつROE 10%超",
-      "formula": "PER '<' 15、ROE > 10%"
+      "formula": "PER '<' 15、ROE > 10%",
+      "plain": "PERが15倍未満でROEが10%を超える黒字企業"
     },
     "quality_value": {
       "label": "クオリティ",
       "hint": "黒字で、ROE 15%超かつPBR 2倍未満",
-      "formula": "ROE > 15%、PBR '<' 2.0"
+      "formula": "ROE > 15%、PBR '<' 2.0",
+      "plain": "ROEが15%を超えPBRが2倍未満の黒字企業"
     },
     "near_ncav": {
       "label": "NCAVに近い",
       "hint": "NCAVが時価総額の70%以上100%未満",
-      "formula": "0.7 ≤ NCAV / 時価総額 '<' 1.0"
+      "formula": "0.7 ≤ NCAV / 時価総額 '<' 1.0",
+      "plain": "NCAVが時価総額の70%以上100%未満の企業"
     },
     "balanced_value": {
       "label": "バランス型バリュー",
       "hint": "黒字で、PER 5超15未満かつPBR 1.5倍未満",
-      "formula": "5 '<' PER '<' 15、PBR '<' 1.5、EPS > 0"
+      "formula": "5 '<' PER '<' 15、PBR '<' 1.5、EPS > 0",
+      "plain": "PERが5倍超15倍未満でPBRが1.5倍未満の黒字企業"
     }
   },
   "assetRatios": {
@@ -2250,5 +2283,679 @@
       "thPer": "PER評価額",
       "reload": "再読み込み"
     }
-  }
+  },
+  "errors": {
+    "billingPathMissing": "指定された決済パスはありません。",
+    "signInRequired": "ログインが必要です。",
+    "adminRequired": "管理者権限が必要です。",
+    "testSubscriptionUnavailable": "テスト購読はご利用いただけません。",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 決済 Worker の接続設定が必要です。",
+    "billingWorkerMissing": "決済 Worker の接続設定が必要です。",
+    "serverConfigPending": "サーバー接続設定を確認中です。",
+    "badRequest": "不正なリクエストです。",
+    "sessionNotAdmin": "ログインセッションに管理者権限がありません。再度ログインしてください。",
+    "billingWorkerRedirect": "決済 Worker のアドレスを確認してください。",
+    "serverUnreachable": "サーバーに接続できません。しばらくしてから再度お試しください。",
+    "sessionExpired": "セッションの有効期限が切れました。再度ログインしてください。",
+    "signingKeyMissing": "Pages 本番環境の INTERNAL_JWT_SECRET の設定が必要です。",
+    "subscriptionRequired": "有効な有料購読が必要です。",
+    "subscriptionUnavailable": "購読状態を確認できません。",
+    "checkStock": "銘柄を確認してください。",
+    "historyServerPending": "過去比較サーバーの接続を確認中です。",
+    "historyLoadFailed": "過去比較の記録を読み込めませんでした。",
+    "historyRetry": "過去比較を読み込めませんでした。しばらくしてから再度お試しください。",
+    "scanServerPending": "スキャンサーバーの接続を確認中です。",
+    "scanLoadFailed": "最新のスキャンを読み込めませんでした。",
+    "checkStockAndDate": "銘柄と取引日を確認してください。",
+    "marketCapNotConfigured": "過去の時価総額の外部照会が設定されていません。",
+    "marketCapFailed": "過去の時価総額の外部照会に失敗しました。",
+    "marketCapMissing": "該当取引日の外部時価総額データがありません。",
+    "checkMarketAndTicker": "市場と銘柄コードを確認してください。",
+    "quoteServerPending": "株価サーバーの設定を確認中です。",
+    "quoteLoadFailed": "現在値を読み込めませんでした。",
+    "homeStocksFailed": "発掘銘柄を読み込めませんでした。もう一度お試しください。",
+    "storageUnavailable": "ストレージに接続できません。",
+    "nicknameLength": "ニックネームは2〜20文字で入力してください。",
+    "nicknameMonthly": "ニックネームの変更は月1回までです。",
+    "usageLimitExceeded": "利用回数の上限に達しました。プランをアップグレードしてください！",
+    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。"
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} のロゴ登録",
+      "buttonTitle": "ホームページのアドレスからロゴを登録",
+      "description": "企業のホームページまたはロゴ画像のアドレスを入力してください。",
+      "urlLabel": "ホームページまたは画像のアドレス",
+      "previewAlt": "{name} の登録予定ロゴ",
+      "previewHint": "見つかった画像が企業ロゴか確認してから登録してください。",
+      "close": "閉じる",
+      "registering": "登録中…",
+      "finding": "検索中…",
+      "register": "ロゴ登録",
+      "find": "ロゴ検索",
+      "registerFailed": "ロゴを登録できません。",
+      "imageSize": "画像サイズを確認してください。",
+      "imageConvert": "画像を変換できません。",
+      "errors": {
+        "checkTicker": "韓国の銘柄コードを確認してください。",
+        "checkName": "企業名を確認してください。",
+        "invalidUrl": "正しいホームページまたは画像のアドレスを入力してください。",
+        "publicOnly": "公開されている企業ホームページのアドレスのみ使用できます。",
+        "dnsFailed": "ホームページのアドレスを確認できません。",
+        "emptyResponse": "応答内容がありません。",
+        "tooLarge": "画像またはホームページのサイズが大きすぎます。",
+        "fetchFailed": "このアドレスから画像を取得できません。",
+        "tooManyRedirects": "ホームページのリダイレクトが多すぎます。",
+        "unsupportedImage": "対応していない画像です。",
+        "notFound": "ロゴが見つかりませんでした。ロゴ画像のアドレスを直接入力してください。",
+        "serverUnreachable": "ロゴサーバーに接続できません。",
+        "checkImage": "画像のサイズまたは形式を確認してください。",
+        "checkFormat": "画像の形式を確認してください。",
+        "pngOnly": "PNG 画像で再度お試しください。",
+        "alreadyRegisteredRefresh": "すでに登録済みのロゴがあります。画面を更新してください。",
+        "saveFailed": "ロゴの保存に失敗しました。サーバー接続と登録設定を確認してください。",
+        "passwordMissing": "ロゴ登録用のサーバー設定が必要です。",
+        "checkInput": "入力内容を確認してください。",
+        "checkWebsite": "ホームページのアドレスを確認してください。",
+        "alreadyRegistered": "すでに登録済みのロゴがあります。",
+        "adminOnly": "ロゴを登録できるのは管理者のみです。",
+        "badRequest": "不正なリクエストです。",
+        "unsupportedMethod": "対応していないリクエストです。",
+        "serverRetry": "ロゴサーバーに接続できません。しばらくしてから再度お試しください。"
+      }
+    },
+    "dashboard": {
+      "loadFailed": "読み込みに失敗しました",
+      "saved": "保存しました",
+      "saveFailed": "保存に失敗しました",
+      "checking": "権限を確認中…",
+      "noAccess": "アクセス権限がありません。",
+      "title": "管理ダッシュボード",
+      "meta": "カカオ登録会員の状況",
+      "tickerMap": "銘柄名マッピング管理",
+      "billing": "会員一覧・購読管理",
+      "mailing": "会員メール管理",
+      "trading": "自動売買の運用状況",
+      "cooldown": "再登録のクールダウン",
+      "cooldownHint": "退会後に同じカカオアカウントの再登録を制限する期間（日）。0なら制限なし。",
+      "days": "日",
+      "saving": "保存中…",
+      "save": "保存",
+      "totalMembers": "全会員",
+      "proPlan": "Proプラン",
+      "business": "Business",
+      "admins": "管理者",
+      "countFailed": "会員数を読み込めませんでした。"
+    },
+    "openDart": {
+      "failed": "使用量の取得に失敗しました。",
+      "title": "OpenDART API 使用量",
+      "loading": "取得中…",
+      "refresh": "更新",
+      "registered": "登録済み",
+      "unregistered": "未登録",
+      "keyStatus": "APIキー {status} · {time} KST 時点",
+      "today": "本日 (KST)",
+      "used": "制限集計の呼び出し",
+      "limit": "サービスの呼び出し上限",
+      "remaining": "残りの呼び出し",
+      "calls": "{count}回",
+      "note1": "スキャン・銘柄照会・企業コード更新など、このサービスが予約した外部呼び出しの数です。失敗したリクエストは含み、キャッシュ参照は除きます。同じキーを使う他サービスの呼び出しは含みません。",
+      "note2": "上限は直近24時間をすべて含むよう、現在の時間帯と直前の24時間帯を合算します。深夜0時にはリセットされません。集計開始: {time} KST。",
+      "hourly": "時間別の呼び出し履歴 (KST)",
+      "hourStart": "時間帯の開始",
+      "callCount": "呼び出し数",
+      "none": "集計期間内の呼び出し記録はありません。"
+    },
+    "billing": {
+      "management": {
+        "title": "会員・購読管理",
+        "paddleTest": "Paddle購読テスト",
+        "menu": "会員・購読管理メニュー",
+        "members": "会員一覧",
+        "requests": "利用券・キャンセル申請",
+        "payappRefunds": "PayApp返金申請",
+        "dashboard": "管理ダッシュボード",
+        "backToMembers": "会員一覧へ",
+        "memberRequests": "この会員のキャンセル申請",
+        "history": "決済・送信履歴"
+      },
+      "status": {
+        "none": "未購入",
+        "pending": "決済待ち",
+        "active": "有効",
+        "expired": "期限切れ",
+        "canceled": "キャンセル"
+      },
+      "providers": {
+        "kakao": "カカオ",
+        "google": "Google"
+      },
+      "noProvider": "ログイン方法の情報なし",
+      "members": "会員一覧",
+      "emailOrId": "ログインメールまたはアカウントID",
+      "search": "検索",
+      "provider": "ログイン方法",
+      "all": "すべて",
+      "passStatus": "利用券の状態",
+      "loadingMembers": "会員と利用券を照会中です。",
+      "loadMembersFailed": "会員または利用券を照会できませんでした。",
+      "reload": "再読み込み",
+      "colMember": "会員",
+      "colEmail": "ログインメール・方法",
+      "colPass": "利用券",
+      "colFirst": "初回購読",
+      "colJoined": "登録 / 最終ログイン",
+      "history": "履歴",
+      "admin": "管理者",
+      "viewHistoryFor": "{name}の決済・送信履歴を見る",
+      "viewHistory": "履歴を見る",
+      "noneInRange": "この区間に条件に一致する会員はいません。",
+      "none": "条件に一致する会員はいません。",
+      "lookupOrphan": "このIDの以前の決済・送信履歴を照会",
+      "prev": "前の会員",
+      "next": "次の会員",
+      "historyView": {
+        "loading": "履歴を照会中です。",
+        "reload": "再読み込み",
+        "notFound": "一致するアカウントや履歴はありません。",
+        "byAccount": "アカウント別履歴",
+        "passStatus": "利用券: {status}",
+        "accountId": "アカウントID {id}",
+        "loginEmail": "ログインメール",
+        "none": "なし",
+        "passExpiry": "利用券の期限 (KST)",
+        "alertRecipient": "お気に入り銘柄通知の宛先",
+        "alertRecipientValue": "{recipient} · 予約送信 {target}",
+        "unregistered": "未登録",
+        "target": "対象",
+        "notTarget": "対象外",
+        "freeMail": "無料銘柄メール",
+        "noSubscription": "受信申請なし",
+        "paymentsTitle": "決済・利用券履歴",
+        "paymentsNote": "KST · 返金状況は各決済サービスで確認できます。",
+        "colPayStatus": "決済状態",
+        "colAmount": "金額",
+        "colPaidAt": "決済日時",
+        "colPassStatus": "利用券の状態",
+        "colExpiry": "期限",
+        "colService": "決済サービス",
+        "done": "完了",
+        "unconfirmed": "未確認",
+        "created": "作成",
+        "notGranted": "未付与",
+        "paymentDetail": "決済詳細",
+        "toss": "トスペイメンツ",
+        "noPayments": "このページに決済履歴はありません。",
+        "deliveriesTitle": "お気に入り銘柄メール送信履歴",
+        "colDay": "基準日",
+        "colState": "状態",
+        "colClaimed": "処理開始",
+        "colAccepted": "送信受理",
+        "accepted": "送信受理",
+        "resultUnknown": "送信結果未確認",
+        "noDeliveries": "このページにメール送信履歴はありません。",
+        "prev": "前の履歴",
+        "next": "次の履歴"
+      },
+      "payapp": {
+        "completeFailed": "完了にできませんでした。",
+        "title": "PayApp返金申請",
+        "refresh": "更新",
+        "loading": "返金申請を読み込み中です。",
+        "colTransaction": "PayApp決済番号・アカウント",
+        "colRefund": "取消金額",
+        "colDates": "決済 / 申請",
+        "action": "処理",
+        "account": "アカウント {id}",
+        "partial": "決済{amount}のうち一部取消",
+        "requested": "申請 {date}",
+        "confirm": "PayAppで取消を完了しましたか？お客様の利用券はすぐに終了します。",
+        "back": "戻る",
+        "markDone": "完了にする",
+        "done": "処理完了",
+        "none": "処理中のPayApp返金申請はありません。",
+        "prev": "前へ",
+        "next": "次へ",
+        "howTo": "処理方法を見る",
+        "howToBody": "PayAppの販売者画面で、決済番号を使って取消金額分を取り消してください。精算済みの決済はPayAppの返還手続きに従います。全額取消はPayAppの通知で完了し、一部取消は取消を終えてから完了にしてください。"
+      },
+      "subscriptions": {
+        "cancelPending": "処理待ち",
+        "cancelApproved": "承認",
+        "cancelRejected": "却下",
+        "approvedNotice": "キャンセル申請を承認しました。",
+        "rejectedNotice": "キャンセル申請を却下しました。",
+        "title": "利用券とキャンセル申請",
+        "accountId": "アカウントID {id}",
+        "view": "一覧表示",
+        "allPasses": "すべての利用券",
+        "pendingRequests": "待機中のキャンセル申請",
+        "allRequests": "すべてのキャンセル申請",
+        "approvedRequests": "承認済みのキャンセル申請",
+        "rejectedRequests": "却下されたキャンセル申請",
+        "loading": "一覧を読み込み中です。",
+        "reload": "再読み込み",
+        "colMember": "会員",
+        "colRecipient": "通知の宛先メール",
+        "colPass": "利用券",
+        "colRequest": "キャンセル申請",
+        "action": "処理",
+        "noEmail": "ログインメールなし",
+        "noAddress": "登録アドレスなし",
+        "paid": "決済",
+        "prevExpiry": "元の期限",
+        "expiry": "期限",
+        "received": "受付",
+        "processed": "処理",
+        "adminId": "管理者ID {id}",
+        "approveWarning": "承認すると利用券と通知の送信が終了します。返金は該当の決済サービスで別途処理します。",
+        "rejectWarning": "このキャンセル申請を却下します。",
+        "back": "戻る",
+        "processing": "処理中",
+        "confirmDecision": "{decision}を確定",
+        "approve": "承認",
+        "reject": "却下",
+        "noPasses": "決済が確認された利用券はありません。",
+        "noRequests": "選択した状態のキャンセル申請はありません。",
+        "prevPage": "前のページ",
+        "nextPage": "次のページ",
+        "flow": "サービスの流れを見る",
+        "flow1": "ユーザーが受信メールを登録し、Paddleで月額購読を決済します。",
+        "flow2": "決済が確認されると利用券が有効になります。指定されたテストアカウントは、毎日午前9時(KST)の送信ジョブで新しい目標株価の状況を受け取ります。",
+        "flow3": "Paddleの購読は毎月更新され、ユーザーがPaddleで解約します。以前の30日利用券のキャンセル申請は管理者が処理します。"
+      }
+    },
+    "meta": {
+      "billing": "会員・購読管理 | Admin",
+      "mailing": "会員メール管理 | Admin",
+      "paddle": "Paddle購読テスト | Admin"
+    },
+    "mailing": {
+      "market": {
+        "KR": "国内株",
+        "US": "米国株"
+      },
+      "unknownCondition": "不明な条件 {preference}",
+      "byMemberCondition": "会員の条件（{condition}）で",
+      "noSubscriptionInfo": "購読情報がないため条件なしで",
+      "confirmSubscribers": "現在の入力内容で、有効な購読者全員に[テスト]メールを送信しますか？",
+      "testRequested": "{recipient}に{filter}テストメールの送信を依頼しました。",
+      "subscribersResult": "購読者テストメール送信 成功{sent}件 · 失敗{failed}件",
+      "nothingSent": "今回のリクエストで新たに送信されたメールはありません。",
+      "formatSaved": "メール形式を保存しました。",
+      "title": "会員メール管理",
+      "dashboard": "管理ダッシュボード",
+      "destinations": "Cloudflare受信アドレス",
+      "registered": "アカウント全体の登録",
+      "registeredCount": "{registered} / {limit}件",
+      "count": "{count}件",
+      "verified": "認証済み",
+      "unverified": "認証待ち",
+      "addressList": "登録メール一覧",
+      "sendTestTo": "{email}にテストメールを送信",
+      "processing": "処理中…",
+      "sendTest": "テストメールを送信",
+      "noAddresses": "登録されたメールはありません。",
+      "loadingAddresses": "登録アドレスを読み込み中です。",
+      "subscribers": "購読会員",
+      "subscribersSummary": "購読{count}名 · 銘柄数は、各会員の市場・投資条件で最新スキャンから選んだ銘柄です（市場ごとに最大5件）。",
+      "excluded": "Cloudflare未認証のため送信対象外",
+      "stocksCount": "{count}銘柄",
+      "noSubscribers": "購読中の会員はいません。",
+      "loadingSubscribers": "購読会員を読み込み中です。",
+      "formatTitle": "メール形式",
+      "formatNote": "件名と案内文は保存後、次回の送信から適用されます。プレビューと下のテストメールは、条件なしで選んだ銘柄を使います。",
+      "subject": "件名",
+      "note": "案内文",
+      "save": "保存",
+      "preview": "メールをプレビュー",
+      "testEmail": "テスト受信メール",
+      "testNote": "現在の入力内容でテストメールを1通送信します。未保存の文言も反映されます。",
+      "subscribersNote": "現在の入力内容で、受信中の購読者にそれぞれの条件に沿って[テスト]件名を付けて送信します。",
+      "sendTestAll": "購読者全員にテストメールを送信",
+      "loadingFormat": "メール形式を読み込み中です。",
+      "previewTitle": "メールプレビュー",
+      "subjectLabel": "件名:",
+      "previewNote": "直近の完了四半期までの株価と適正価格です。送信時に再度照会します。",
+      "previewFrame": "実際のメール本文プレビュー"
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "データ出典",
+      "intro": "分析画面の「データ出典・原データ」で提供元と財務項目を照合できます。表の値はサービスが受信した財務データです。韓国の財務はバックエンドで OpenDART の主要勘定をマッピングし億ウォン単位に換算した値で、開示原本ファイル・原本金額とは区別されます。",
+      "derivedTitle": "加工指標と原データ",
+      "derivedBody": "NCAV・適正価値・等級は、提供された財務と株価を使ってサービスが計算した値です。財務表の単位換算、期間の整列、四半期・年次の選択により、原データと表示形式が異なる場合があります。データ基準日は各表の決算月または開示期間をご確認ください。",
+      "derivedNote": "韓国投資証券の日次株価は原データの表から除外します。過去の時価総額の補完値は比較画面に表示し、保管していない外部 API の原本を原データとして提供しません。",
+      "checkedOn": "利用条件の確認日: 2026-11-16。出典表示は商用利用・再配布の許可に代わるものではありません。",
+      "sources": {
+        "kis": {
+          "name": "韓国投資証券 KIS Developers",
+          "usage": "韓国・米国の株価と銘柄情報",
+          "terms": "利用契約と株価情報の提供条件に従います。出典表示のみで再配布の権利が付与されるわけではありません。"
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "米国の開示財務諸表 (Financials As Reported)",
+          "terms": "データおよび派生結果を第三者に提供するには書面による承認が必要です。個人向けプランは別途承認なく事業目的で使用できません。"
+        },
+        "dataGoKr": {
+          "name": "金融委員会 · 公共データポータル",
+          "usage": "銘柄比較の過去時価総額の補完 · 金融委員会_株式時価情報",
+          "terms": "公共ヌリ第4類型（出典表示・商用利用禁止・改変禁止）。第三者への無断提供・再配布は禁止され、商用利用は原権利者である韓国取引所に別途問い合わせる必要があります。"
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "米国の開示財務諸表 · Company Facts（Finnhub のデータがないか古い場合）",
+          "terms": "米国証券取引委員会の公開開示データです。アクセス頻度の制限（fair access）を守って照会します。"
+        },
+        "dart": {
+          "name": "金融監督院 OpenDART",
+          "usage": "韓国の貸借対照表・損益計算書 · 単一会社主要勘定（fnlttSinglAcnt.json）",
+          "terms": "OpenDART 利用規約と個別データの権利条件に従います。バックエンドで勘定をマッピングし、金額を億ウォン単位に換算して提供します。"
+        }
+      }
+    },
+    "nav": {
+      "dataSources": "データの出典",
+      "terms": "利用規約",
+      "privacy": "プライバシーポリシー",
+      "refund": "返金ポリシー",
+      "login": "ログインへ"
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "提供元:",
+      "krSource": "韓国の財務は OpenDART の単一会社主要勘定から取得します。サーバーがサービスの項目名に合わせて変換し、金額を億ウォン単位で表示します。NCAV は流動資産（cras）から負債合計（total_lblt）を引いた値です。",
+      "usSourceSec": "米国の財務は SEC EDGAR の Company Facts から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "usSourceFinnhub": "米国の財務は Finnhub の Financials As Reported から取得します。bs は貸借対照表、ic は損益計算書、cf はキャッシュフロー計算書です。concept は開示項目を識別するコードです。",
+      "krFields": "fs_div は連結（CFS）と個別（OFS）を区別します。rcept_no は開示受付番号です。表の期間は財務諸表の基準日または報告期間です。",
+      "usFields": "表には単位換算と四捨五入の前の金額を表示します。表の期間は財務諸表の基準日または報告期間です。",
+      "tableLabel": "財務原データの表",
+      "caption": "{source} の財務原データとデータパス",
+      "colPeriod": "基準期間・開示",
+      "colItem": "項目",
+      "colField": "原フィールド",
+      "colValue": "受信値",
+      "colUnit": "単位",
+      "filing": "開示原文",
+      "prev": "前へ",
+      "next": "次へ",
+      "pageStatus": "{page} / {pages} · 全{count}項目",
+      "empty": "今回の照会で受信した財務原データはありません。",
+      "financialData": "財務データ:",
+      "termsLink": "出典と利用条件",
+      "summary": "データ出典・原データ",
+      "unitEok": "億ウォン",
+      "fields": {
+        "endDate": "基準日",
+        "startDate": "期間開始日",
+        "filedDate": "開示日",
+        "fs_div": "連結・個別区分",
+        "rcept_no": "開示受付番号",
+        "reprt_code": "報告書コード",
+        "source": "データ提供元",
+        "periodType": "期間区分",
+        "stac_yymm": "決算月",
+        "cras": "流動資産",
+        "fxas": "固定資産",
+        "total_aset": "資産合計",
+        "flow_lblt": "流動負債",
+        "fix_lblt": "固定負債",
+        "total_lblt": "負債合計",
+        "cpfn": "資本金",
+        "cfp_surp": "資本剰余金",
+        "prfi_surp": "利益剰余金",
+        "total_cptl": "純資産合計",
+        "sale_account": "売上高",
+        "sale_cost": "売上原価",
+        "sale_totl_prfi": "売上総利益",
+        "depr_cost": "減価償却費",
+        "sell_mang": "販売費及び一般管理費",
+        "bsop_prti": "営業利益",
+        "bsop_non_ernn": "営業外収益",
+        "bsop_non_expn": "営業外費用",
+        "op_prfi": "経常利益",
+        "spec_prfi": "特別利益",
+        "spec_loss": "特別損失",
+        "thtr_ntin": "当期純利益"
+      }
+    },
+    "assetGoal": {
+      "title": "目標資産",
+      "inputLabel": "目標資産（{unit}）",
+      "clear": "目標を解除",
+      "unsetHint": "0は目標未設定",
+      "reached": "目標達成",
+      "rate": "目標達成率",
+      "rateLabel": "目標資産の達成率",
+      "reachedMessage": "目標金額に到達しました。",
+      "remaining": "目標まであと{amount}です。",
+      "saveHint": "今月の資産・負債を保存すると達成状況を確認できます。"
+    },
+    "scanRefresh": {
+      "refreshing": "以前の結果を表示しながら最新の一覧を確認しています。",
+      "failed": "最新の一覧を確認できなかったため、以前の結果を表示しています。",
+      "retry": "再試行"
+    },
+    "auth": {
+      "kakaoSignIn": "カカオでログイン",
+      "signOut": "ログアウト",
+      "welcome": "{name}さん、ようこそ！"
+    },
+    "comparison": {
+      "selectForEtf": "ETFに入れる銘柄として選択",
+      "select": "比較に選択"
+    },
+    "valueMedal": {
+      "title": "割安度スコア {score}/100 · {label}等級（NCAV・PBR・PER・ROE総合）"
+    },
+    "searchPreparing": "銘柄検索を準備中",
+    "closeNotice": "通知を閉じる",
+    "passBadge": {
+      "active": "利用中",
+      "until": "{date}まで",
+      "locked": "利用券が必要です",
+      "lockedSubject": "ロック中"
+    },
+    "freshness": {
+      "source": "財務の出典: {source}",
+      "sourceLabel": "財務情報の出典",
+      "basis": "{periods}時点の財務データです。",
+      "basisAnnual": "{periods}時点の年次財務データです。"
+    },
+    "analysisPreview": {
+      "price": "{value}ウォン",
+      "eok": "{value}億ウォン",
+      "manShares": "{value}万株",
+      "title": "銘柄分析のプレビュー",
+      "intro": "現在値と適正価格の推定値を比べ、財務上の根拠を確認しましょう。",
+      "company": "ガオン精密",
+      "fictional": "架空の銘柄",
+      "sampleDate": "例の基準日",
+      "priceAndFair": "現在値と適正価格",
+      "sharePrice": "現在値",
+      "fairEstimate": "NCAV基準の適正価格推定値",
+      "howCalculated": "適正価格の計算根拠",
+      "explanation": "流動資産{assets}から負債総額{liabilities}を引き、上場株式{shares}で割りました。",
+      "keyMetrics": "主要指標",
+      "fiscalYear": "2025年通期の財務ベース",
+      "times": "{value}倍",
+      "operatingProfit": "営業利益の推移",
+      "annualUnit": "年間・億ウォン",
+      "year": "{year}年",
+      "riskChecks": "リスク点検",
+      "capitalImpairment": "資本侵食の有無",
+      "none": "該当なし"
+    },
+    "paywall": {
+      "stockAnalysis": "銘柄分析",
+      "tryAgain": "再確認",
+      "signIn": "ログイン",
+      "viewSubscription": "購読案内を見る",
+      "checkoutUnavailable": "現在、新規購読はお申し込みいただけません。",
+      "signInNote": "銘柄分析を利用するにはログインしてください。",
+      "subscriptionNote": "実際の銘柄を分析するには有料購読が必要です。",
+      "verifyFailed": "購読状況を確認できませんでした。もう一度お試しください。",
+      "requiresPaid": "有料購読で銘柄の検索・発掘・分析・比較をご利用いただけます。",
+      "features": {
+        "search": {
+          "title": "銘柄検索",
+          "description": "国内外の銘柄を銘柄名やティッカーで探せます。"
+        },
+        "screener": {
+          "title": "銘柄発掘",
+          "description": "財務条件と投資戦略で国内外の銘柄を探せます。"
+        },
+        "analyze": {
+          "title": "銘柄分析",
+          "description": "国内外の銘柄を銘柄名やティッカーで探し、財務諸表・適正価値・リスク指標を確認できます。"
+        },
+        "compare": {
+          "title": "銘柄比較",
+          "description": "複数銘柄の財務指標と日付別の株価変化を並べて確認できます。"
+        },
+        "backtest": {
+          "title": "バックテスト",
+          "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "すべて",
+      "m500": "500億ウォン以上",
+      "m1000": "1000億ウォン以上",
+      "m5000": "5000億ウォン以上"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "堅実",
+        "trap": "罠",
+        "plain": "無難",
+        "weak": "脆弱"
+      },
+      "quadrantDesc": {
+        "solid": "割安で、今売れます",
+        "trap": "安い理由がリスクかもしれません",
+        "plain": "安全ですが、特に割安ではありません",
+        "weak": "割安でも安全でもありません"
+      },
+      "chartLabel": "お気に入り銘柄{count}件の割安度と回収可能性の分布。罠ゾーンは{trap}銘柄。",
+      "yAxis": "回収可能性 →",
+      "scores": "割安 {value} · 回収 {safety}",
+      "xAxisLow": "← 割高",
+      "xAxisHigh": "割安 →",
+      "sampleAxes": "横軸は<b>どれだけ割安か</b>、縦軸は<b>今売れるか</b>です。",
+      "sampleTrap": "右下の<b>罠</b>は、安い理由が上場廃止である銘柄です。お気に入りに追加すると、ここに入ったものをお知らせします。",
+      "trapZone": "罠ゾーン {count}銘柄",
+      "trapExplain": "割安ですが、今は売りにくい銘柄です。廃止が確定すると株価が先に崩れ、<b>さらに割安に見えます</b>。",
+      "tapHint": "点をタップして銘柄を確認してください。",
+      "noTrap": "罠ゾーンはありません",
+      "noTrapExplain": "右上に行くほど、割安で売れる銘柄です。十字はお気に入り全体の平均です。"
+    },
+    "usage": {
+      "requestFailed": "リクエストに失敗しました。",
+      "title": "本日の使用量",
+      "reset": "韓国時間の午前9時にリセット",
+      "readFailed": "使用量を読み取れませんでした。",
+      "noReason": "サーバーから理由が返されませんでした。",
+      "d1RowsRead": "D1 読み取り",
+      "d1RowsWritten": "D1 書き込み",
+      "kvReads": "KV 読み取り",
+      "kvWrites": "KV 書き込み",
+      "rows": "行",
+      "times": "回"
+    }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "どんなサービスですか？",
+          "a": "IdiotQuantは、NCAV・PBR・PERなどの財務基準でKOSPI・KOSDAQの銘柄を探し、国内・米国株の財務指標と価値評価を確認できるサービスです。銘柄ごとの日付比較や複利計算機も提供しています。"
+        },
+        "i1": {
+          "q": "発掘結果は買いの推奨ですか？",
+          "a": "いいえ。発掘結果は財務基準を満たした銘柄の一覧です。企業を調べるための参考情報であり、利益を保証するものではありません。"
+        },
+        "i2": {
+          "q": "ログインなしで使える機能は？",
+          "a": "ホームで例の銘柄と相場を確認できます。銘柄の発掘・分析・比較は、ログイン後に有料購読でご利用いただけます。"
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "銘柄比較の使い方は？",
+          "a": "銘柄を追加すると、直近の取引日の価格で比較を始めます。比較日を追加すると、日付別の価格と株価変化率を並べて確認できます。PER・PBR・EPS・BPS・ROEは過去の日付の値ではなく、現在基準の指標です。"
+        },
+        "i1": {
+          "q": "休場日を選ぶとどの価格を使いますか？",
+          "a": "選んだ日が休場日の場合は、その日より前の直近の取引日の終値を使い、実際の取引日を表示します。該当する相場がなければ価格は表示しません。"
+        },
+        "i2": {
+          "q": "比較画面の変化率はどう計算しますか？",
+          "a": "銘柄ごとに最も早い取引日の価格を基準に変化率を計算します。時価総額換算価格を優先して使い、換算価格が欠けた日が1つでもあれば、すべての日付に終値を使います。時価総額換算価格は、各日付の時価総額を直近の比較取引日の上場株式数で割った値で、米国銘柄の時価総額は当時の終値とSEC開示の株式数から求めます。配当・手数料・税金は反映しません。"
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "複利計算機には何を入力しますか？",
+          "a": "初期投資額、毎月の積立額、年間利回り、投資期間を入力します。単利・複利と複利の周期を選んで、満期評価額と年ごとの明細を比較できます。"
+        },
+        "i1": {
+          "q": "税引後金額と実質金額とは？",
+          "a": "税引後金額は計算機に設定した税の前提を反映した金額で、実質金額は入力した物価上昇率で購買力の変化を反映した金額です。実際の商品の課税方式や個人ごとの税額計算とは異なる場合があります。"
+        },
+        "i2": {
+          "q": "複利計算の結果は実際の利益を保証しますか？",
+          "a": "計算機は入力した利回りと積立条件で満期金額を推定します。利回りの範囲を入力すると、その範囲で満期金額がどう変わるかを示します。"
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "クオンツ投資とは？",
+          "a": "クオンツ投資は、財務指標や株価に数値基準を設けて銘柄を選ぶ方法です。たとえばPBRが0.5倍未満の銘柄を探せます。"
+        },
+        "i1": {
+          "q": "クオンツ投資にプログラミングは必要ですか？",
+          "a": "銘柄発掘でNCAV・低PBR・低PER・S-RIMなどの基準を選べば、コードなしで条件に合う銘柄を確認できます。"
+        },
+        "i2": {
+          "q": "IdiotQuantではどんなクオンツ戦略を選べますか？",
+          "a": "資産基準ではNCAV（純流動資産価値 ≥ 時価総額）と低PBR（PBR 0.5未満）、利益基準では低PER（PER 10未満、黒字）とマジックフォーミュラ（PER 15未満かつROE 10%超）が代表的です。両者を合わせたグレアム基準（PER × PBR < 22.5）と、超過利益モデルのS-RIM（ROE 8%超かつPBR 1.0未満）も選べます。"
+        },
+        "i3": {
+          "q": "クオンツ投資は必ず儲かりますか？",
+          "a": "過去に利益を出した戦略でも、その後に損失を出すことがあります。財務条件を通過した銘柄の中にも、連続赤字や出来高不足の企業があるため、投資前にその企業を別途確認してください。"
+        },
+        "i4": {
+          "q": "クオンツ株スクリーナーの使い方は？",
+          "a": "有料購読を有効にすると、発掘リスト全体とフィルター、銘柄分析、最大20銘柄・10日付の比較を利用できます。ホームの例の銘柄はログインなしで確認できます。"
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV・低PBR・低PER株スクリーナー",
+      "description": "NCAV・PBR・PERなどの財務基準で銘柄を発掘し、国内・米国株の財務指標と価値評価を確認できます。銘柄比較と複利計算機も提供します。",
+      "keywords": "クオンツ投資|NCAV株|割安株|株スクリーナー|低PBR株|低PER株|S-RIM|株の財務分析|目標株価|銘柄比較|KOSPI割安株|KOSDAQ割安株|クオンツ戦略|銘柄発掘|バリュー投資",
+      "ogTitle": "IdiotQuant - NCAV・低PBR株スクリーナー",
+      "ogDescription": "クオンツアルゴリズムが毎日KOSPI・KOSDAQの割安株を発掘します。NCAV、低PBR、低PER、S-RIM戦略を提供。",
+      "twitterDescription": "クオンツアルゴリズムが毎日KOSPI・KOSDAQの割安株を発掘します。",
+      "siteDescription": "クオンツ戦略に基づく株スクリーナー・財務分析サービス",
+      "orgDescription": "クオンツアルゴリズムに基づく株スクリーナー・財務分析サービス",
+      "appDescription": "クオンツ戦略（NCAV、低PBR、低PER、S-RIM）でKOSPI・KOSDAQの割安株を毎日自動で発掘する株スクリーナー。",
+      "featureList": "NCAVスクリーナー、低PBRスクリーナー、株の財務分析、株の価値評価、銘柄比較、複利計算機"
+    }
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "description": "お探しのページは存在しないか、移動した可能性があります。",
+    "checkAddress": "入力したアドレスが正しいかもう一度ご確認ください。",
+    "backHome": "メインページに戻る",
+    "metaTitle": "ページが見つかりません | IdiotQuant",
+    "goHome": "ホームに戻る"
+  },
+  "x": {}
 }

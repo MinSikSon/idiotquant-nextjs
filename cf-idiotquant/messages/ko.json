@@ -33,7 +33,18 @@
     "createEtf": "ETF 만들기",
     "closeMenu": "메뉴 닫기",
     "serviceMenu": "서비스 메뉴",
-    "language": "언어"
+    "language": "언어",
+    "tickerMap": "종목 매핑",
+    "ledgerInvite": "가계부 초대",
+    "craftingGame": "제작 게임",
+    "members": "회원 관리",
+    "backtest": "백테스트",
+    "algorithmTrade": "자동매매",
+    "dataSources": "데이터 출처",
+    "admin": "관리",
+    "viewAsUser": "일반 사용자 화면",
+    "turnOff": "끄기",
+    "paidRequired": "유료 구독 필요"
   },
   "researchPreview": {
     "analyze": "종목 분석",
@@ -176,7 +187,19 @@
     "screenerPlaceholder": "목록에서 종목명 또는 코드 검색",
     "screenerStep1": "선택한 종목을 현재 발굴 목록의 검색 조건에 적용해요.",
     "screenerStep2": "시장·날짜·전략·필터는 유지돼요. 다른 조건에 맞지 않으면 결과가 없을 수 있어요.",
-    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다."
+    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다.",
+    "balanceTitle": "현재 계좌에서 거래할 종목을 찾아보세요",
+    "balanceDescription": "현재 계좌의 시장에서 선택할 수 있는 종목을 보여드려요.",
+    "balancePlaceholder": "주문할 종목명 또는 티커 검색",
+    "balanceStep1": "종목을 선택하면 주문 입력창을 열어요.",
+    "balanceStep2": "계좌·종목·수량·가격을 확인하고 직접 주문을 제출해 주세요.",
+    "balanceNote": "검색과 종목 선택만으로 주문이 전송되지는 않습니다. 실제 주문 전 계좌와 주문 내용을 확인해 주세요.",
+    "ticker-mapTitle": "관리할 종목 매핑을 찾아보세요",
+    "ticker-mapDescription": "선택한 시장의 티커나 종목명으로 조회할 수 있어요.",
+    "ticker-mapPlaceholder": "티커 또는 종목명 검색",
+    "ticker-mapStep1": "선택한 종목으로 매핑 목록을 검색해요.",
+    "ticker-mapStep2": "검색만으로 매핑이 변경되지는 않아요. 수정한 내용은 저장 후 반영돼요.",
+    "ticker-mapNote": "종목 매핑은 서비스의 종목명 표시에 사용됩니다. 시장과 티커를 확인한 뒤 수정해 주세요."
   },
   "compare": {
     "title": "종목 비교",
@@ -428,7 +451,8 @@
     "saved": "저장됨",
     "saveHint": "하트를 눌러 저장",
     "save": "예시 관심종목 저장",
-    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요."
+    "signInHint": "관심종목을 계정에 저장하려면 로그인하세요.",
+    "googleFailed": "구글 로그인 실패"
   },
   "screener": {
     "title": "종목 발굴",
@@ -973,47 +997,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "유동자산 − 총부채 ≥ 시가총액",
-      "formula": "NCAV ≥ 시가총액"
+      "formula": "NCAV ≥ 시가총액",
+      "plain": "유동자산에서 총부채를 뺀 값이 시가총액 이상인 기업"
     },
     "low_pbr": {
       "label": "저PBR",
       "hint": "PBR 0배 초과, 0.5배 미만",
-      "formula": "PBR '<' 0.5"
+      "formula": "PBR '<' 0.5",
+      "plain": "주가가 주당순자산의 절반 미만인 기업"
     },
     "low_per": {
       "label": "저PER",
       "hint": "PER '<' 10 + 흑자(EPS > 0)",
-      "formula": "PER '<' 10 & EPS > 0"
+      "formula": "PER '<' 10 & EPS > 0",
+      "plain": "주가가 주당순이익의 10배 미만인 흑자 기업"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE > 8% & PBR '<' 1.0 — 초과이익 기업 장부가 이하",
-      "formula": "ROE > 8% & PBR '<' 1.0"
+      "formula": "ROE > 8% & PBR '<' 1.0",
+      "plain": "ROE가 8%를 넘고 주가가 주당순자산 미만인 기업"
     },
     "graham_number": {
       "label": "그레이엄",
       "hint": "PER × PBR '<' 22.5 · 흑자 · BPS 양수",
-      "formula": "PER × PBR '<' 22.5"
+      "formula": "PER × PBR '<' 22.5",
+      "plain": "흑자이고 주당순자산이 양수이며, PER과 PBR을 곱한 값이 22.5 미만인 기업"
     },
     "magic_formula": {
       "label": "마법공식",
       "hint": "PER '<' 15 & ROE > 10% — Greenblatt 변형",
-      "formula": "PER '<' 15 & ROE > 10%"
+      "formula": "PER '<' 15 & ROE > 10%",
+      "plain": "PER이 15배 미만이고 ROE가 10%를 넘는 흑자 기업"
     },
     "quality_value": {
       "label": "퀄리티",
       "hint": "ROE > 15% · PBR '<' 2.0 · 흑자",
-      "formula": "ROE > 15% & PBR '<' 2.0"
+      "formula": "ROE > 15% & PBR '<' 2.0",
+      "plain": "ROE가 15%를 넘고 PBR이 2배 미만인 흑자 기업"
     },
     "near_ncav": {
       "label": "NCAV근접",
       "hint": "NCAV ÷ 시가총액이 0.7 이상, 1.0 미만",
-      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0"
+      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0",
+      "plain": "NCAV가 시가총액의 70% 이상, 100% 미만인 기업"
     },
     "balanced_value": {
       "label": "균형가치",
       "hint": "5 '<' PER '<' 15 · PBR '<' 1.5 · 흑자",
-      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0"
+      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0",
+      "plain": "PER이 5배 초과 15배 미만이고 PBR이 1.5배 미만인 흑자 기업"
     }
   },
   "assetRatios": {
@@ -2250,5 +2283,679 @@
       "thPer": "PER 평가액",
       "reload": "다시 불러오기"
     }
-  }
+  },
+  "errors": {
+    "billingPathMissing": "요청한 결제 경로가 없습니다.",
+    "signInRequired": "로그인이 필요합니다.",
+    "adminRequired": "관리자 권한이 필요합니다.",
+    "testSubscriptionUnavailable": "테스트 구독을 이용할 수 없습니다.",
+    "billingSandboxWorkerMissing": "Paddle Sandbox 결제 Worker 연결 설정이 필요합니다.",
+    "billingWorkerMissing": "결제 Worker 연결 설정이 필요합니다.",
+    "serverConfigPending": "서버 연결 설정을 확인 중입니다.",
+    "badRequest": "잘못된 요청입니다.",
+    "sessionNotAdmin": "로그인 세션에 관리자 권한이 없습니다. 다시 로그인해 주세요.",
+    "billingWorkerRedirect": "결제 Worker 주소를 확인해 주세요.",
+    "serverUnreachable": "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "sessionExpired": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+    "signingKeyMissing": "Pages 운영 환경의 INTERNAL_JWT_SECRET 설정이 필요합니다.",
+    "subscriptionRequired": "활성 유료 구독이 필요합니다.",
+    "subscriptionUnavailable": "구독 상태를 확인할 수 없습니다.",
+    "checkStock": "종목을 확인해 주세요.",
+    "historyServerPending": "과거 비교 서버 연결을 확인 중입니다.",
+    "historyLoadFailed": "과거 비교 기록을 불러오지 못했습니다.",
+    "historyRetry": "과거 비교를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "scanServerPending": "스캔 서버 연결을 확인 중입니다.",
+    "scanLoadFailed": "최근 스캔을 불러오지 못했습니다.",
+    "checkStockAndDate": "종목과 거래일을 확인해 주세요.",
+    "marketCapNotConfigured": "외부 과거 시총 조회가 설정되지 않았습니다.",
+    "marketCapFailed": "외부 과거 시총 조회에 실패했습니다.",
+    "marketCapMissing": "해당 거래일의 외부 시가총액 자료가 없습니다.",
+    "checkMarketAndTicker": "시장과 종목 코드를 확인해 주세요.",
+    "quoteServerPending": "시세 서버 설정을 확인 중입니다.",
+    "quoteLoadFailed": "현재가를 불러오지 못했습니다.",
+    "homeStocksFailed": "발굴 종목을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "storageUnavailable": "저장소에 연결할 수 없습니다.",
+    "nicknameLength": "닉네임은 2~20자로 입력해 주세요.",
+    "nicknameMonthly": "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
+    "usageLimitExceeded": "사용 횟수를 초과했습니다. 플랜을 업그레이드 하세요!",
+    "earlyAccessRequired": "얼리액세스를 시작해야 이용할 수 있습니다."
+  },
+  "admin": {
+    "logo": {
+      "title": "{name} 로고 등록",
+      "buttonTitle": "홈페이지 주소로 로고 등록",
+      "description": "기업 홈페이지나 로고 이미지 주소를 입력하세요.",
+      "urlLabel": "홈페이지 또는 이미지 주소",
+      "previewAlt": "{name} 등록 예정 로고",
+      "previewHint": "찾은 이미지가 기업 로고인지 확인한 후 등록하세요.",
+      "close": "닫기",
+      "registering": "등록 중…",
+      "finding": "찾는 중…",
+      "register": "로고 등록",
+      "find": "로고 찾기",
+      "registerFailed": "로고를 등록할 수 없습니다.",
+      "imageSize": "이미지 크기를 확인해 주세요.",
+      "imageConvert": "이미지를 변환할 수 없습니다.",
+      "errors": {
+        "checkTicker": "국내 종목코드를 확인해 주세요.",
+        "checkName": "기업명을 확인해 주세요.",
+        "invalidUrl": "올바른 홈페이지 또는 이미지 주소를 입력해 주세요.",
+        "publicOnly": "공개된 기업 홈페이지 주소만 사용할 수 있습니다.",
+        "dnsFailed": "홈페이지 주소를 확인할 수 없습니다.",
+        "emptyResponse": "응답 내용이 없습니다.",
+        "tooLarge": "이미지 또는 홈페이지 용량이 너무 큽니다.",
+        "fetchFailed": "해당 주소에서 이미지를 가져올 수 없습니다.",
+        "tooManyRedirects": "홈페이지 이동이 너무 많습니다.",
+        "unsupportedImage": "지원하는 이미지가 아닙니다.",
+        "notFound": "로고를 찾지 못했습니다. 로고 이미지 주소를 직접 입력해 주세요.",
+        "serverUnreachable": "로고 서버에 연결할 수 없습니다.",
+        "checkImage": "이미지 크기 또는 형식을 확인해 주세요.",
+        "checkFormat": "이미지 형식을 확인해 주세요.",
+        "pngOnly": "PNG 이미지로 다시 시도해 주세요.",
+        "alreadyRegisteredRefresh": "이미 등록된 로고가 있습니다. 화면을 새로고침해 주세요.",
+        "saveFailed": "로고 저장에 실패했습니다. 서버 연결과 등록 설정을 확인해 주세요.",
+        "passwordMissing": "로고 등록용 서버 설정이 필요합니다.",
+        "checkInput": "입력 내용을 확인해 주세요.",
+        "checkWebsite": "홈페이지 주소를 확인해 주세요.",
+        "alreadyRegistered": "이미 등록된 로고가 있습니다.",
+        "adminOnly": "관리자만 로고를 등록할 수 있습니다.",
+        "badRequest": "잘못된 요청입니다.",
+        "unsupportedMethod": "지원하지 않는 요청입니다.",
+        "serverRetry": "로고 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."
+      }
+    },
+    "dashboard": {
+      "loadFailed": "불러오기 실패",
+      "saved": "저장되었습니다",
+      "saveFailed": "저장 실패",
+      "checking": "권한 확인 중…",
+      "noAccess": "접근 권한이 없습니다.",
+      "title": "어드민 대시보드",
+      "meta": "카카오 가입 회원 현황",
+      "tickerMap": "종목명 매핑 관리",
+      "billing": "가입자 목록·구독 관리",
+      "mailing": "회원 메일 관리",
+      "trading": "자동매매 운영 현황",
+      "cooldown": "재가입 쿨다운",
+      "cooldownHint": "탈퇴 후 같은 카카오 계정의 재가입을 막을 기간(일). 0이면 제한 없음.",
+      "days": "일",
+      "saving": "저장 중…",
+      "save": "저장",
+      "totalMembers": "전체 회원",
+      "proPlan": "Pro 플랜",
+      "business": "Business",
+      "admins": "어드민",
+      "countFailed": "회원 수를 불러오지 못했습니다."
+    },
+    "openDart": {
+      "failed": "사용량 조회에 실패했습니다.",
+      "title": "OpenDART API 사용량",
+      "loading": "조회 중…",
+      "refresh": "새로고침",
+      "registered": "등록됨",
+      "unregistered": "미등록",
+      "keyStatus": "API 키 {status} · {time} KST 기준",
+      "today": "오늘 (KST)",
+      "used": "제한 집계 호출",
+      "limit": "서비스 호출 한도",
+      "remaining": "남은 호출",
+      "calls": "{count}회",
+      "note1": "스캔·종목 조회·기업코드 갱신 등 이 서비스의 외부 호출 예약 수입니다. 실패한 요청은 포함하고 캐시 조회는 제외합니다. 같은 키를 쓰는 다른 서비스의 호출은 포함하지 않습니다.",
+      "note2": "한도는 최근 24시간을 모두 포함하도록 현재 시간대와 직전 24개 시간대를 합산합니다. 자정에 초기화되지 않습니다. 집계 시작: {time} KST.",
+      "hourly": "시간별 호출 내역 (KST)",
+      "hourStart": "시간대 시작",
+      "callCount": "호출 수",
+      "none": "집계 기간 내 호출 기록이 없습니다."
+    },
+    "billing": {
+      "management": {
+        "title": "회원·구독 관리",
+        "paddleTest": "Paddle 구독 테스트",
+        "menu": "회원·구독 관리 메뉴",
+        "members": "회원 목록",
+        "requests": "이용권·취소 요청",
+        "payappRefunds": "PayApp 환불 요청",
+        "dashboard": "어드민 대시보드",
+        "backToMembers": "회원 목록으로",
+        "memberRequests": "이 회원의 취소 요청",
+        "history": "결제·발송 이력"
+      },
+      "status": {
+        "none": "미구매",
+        "pending": "결제 대기",
+        "active": "활성",
+        "expired": "만료",
+        "canceled": "취소"
+      },
+      "providers": {
+        "kakao": "카카오",
+        "google": "구글"
+      },
+      "noProvider": "로그인 수단 정보 없음",
+      "members": "회원 목록",
+      "emailOrId": "로그인 이메일 또는 계정 ID",
+      "search": "검색",
+      "provider": "로그인 수단",
+      "all": "전체",
+      "passStatus": "이용권 상태",
+      "loadingMembers": "회원과 이용권을 조회하는 중입니다.",
+      "loadMembersFailed": "회원 또는 이용권을 조회하지 못했습니다.",
+      "reload": "다시 불러오기",
+      "colMember": "회원",
+      "colEmail": "로그인 이메일 · 수단",
+      "colPass": "이용권",
+      "colFirst": "첫 구독",
+      "colJoined": "가입 / 최근 로그인",
+      "history": "이력",
+      "admin": "관리자",
+      "viewHistoryFor": "{name} 결제·발송 이력 보기",
+      "viewHistory": "이력 보기",
+      "noneInRange": "이 구간에 조건과 일치하는 회원이 없습니다.",
+      "none": "조건과 일치하는 회원이 없습니다.",
+      "lookupOrphan": "이 ID의 이전 결제·발송 이력 조회",
+      "prev": "이전 회원",
+      "next": "다음 회원",
+      "historyView": {
+        "loading": "이력을 조회하는 중입니다.",
+        "reload": "다시 불러오기",
+        "notFound": "일치하는 계정이나 이력이 없습니다.",
+        "byAccount": "계정별 이력",
+        "passStatus": "이용권 {status}",
+        "accountId": "계정 ID {id}",
+        "loginEmail": "로그인 이메일",
+        "none": "없음",
+        "passExpiry": "이용권 만료 (KST)",
+        "alertRecipient": "관심종목 알림 수신",
+        "alertRecipientValue": "{recipient} · 예약 발송 {target}",
+        "unregistered": "미등록",
+        "target": "대상",
+        "notTarget": "대상 아님",
+        "freeMail": "무료 종목 메일",
+        "noSubscription": "수신 신청 없음",
+        "paymentsTitle": "결제·이용권 이력",
+        "paymentsNote": "KST · 환불 상태는 각 결제 서비스에서 확인할 수 있습니다.",
+        "colPayStatus": "결제 상태",
+        "colAmount": "금액",
+        "colPaidAt": "결제 시각",
+        "colPassStatus": "이용권 상태",
+        "colExpiry": "만료 시각",
+        "colService": "결제 서비스",
+        "done": "완료",
+        "unconfirmed": "미확인",
+        "created": "생성",
+        "notGranted": "미부여",
+        "paymentDetail": "결제 상세",
+        "toss": "토스페이먼츠",
+        "noPayments": "이 페이지에 결제 이력이 없습니다.",
+        "deliveriesTitle": "관심종목 메일 발송 이력",
+        "colDay": "기준일",
+        "colState": "상태",
+        "colClaimed": "처리 시작",
+        "colAccepted": "발송 수락",
+        "accepted": "발송 수락",
+        "resultUnknown": "발송 결과 미확인",
+        "noDeliveries": "이 페이지에 메일 발송 이력이 없습니다.",
+        "prev": "이전 이력",
+        "next": "다음 이력"
+      },
+      "payapp": {
+        "completeFailed": "완료로 표시하지 못했습니다.",
+        "title": "PayApp 환불 요청",
+        "refresh": "새로고침",
+        "loading": "환불 요청을 불러오는 중입니다.",
+        "colTransaction": "PayApp 결제 번호 · 계정",
+        "colRefund": "취소 금액",
+        "colDates": "결제 / 요청",
+        "action": "처리",
+        "account": "계정 {id}",
+        "partial": "결제 {amount} 중 부분 취소",
+        "requested": "요청 {date}",
+        "confirm": "PayApp에서 취소를 마쳤나요? 고객의 이용권이 바로 끝납니다.",
+        "back": "돌아가기",
+        "markDone": "완료로 표시",
+        "done": "처리 완료",
+        "none": "처리 중인 PayApp 환불 요청이 없습니다.",
+        "prev": "이전",
+        "next": "다음",
+        "howTo": "처리 방법 보기",
+        "howToBody": "PayApp 판매자 화면에서 결제 번호로 취소 금액만큼 취소해 주세요. 정산된 결제는 PayApp의 반환 절차를 따릅니다. 전액 취소는 PayApp 통지로 완료되고, 부분 취소는 취소를 마친 뒤 완료로 표시해 주세요."
+      },
+      "subscriptions": {
+        "cancelPending": "처리 대기",
+        "cancelApproved": "승인",
+        "cancelRejected": "반려",
+        "approvedNotice": "취소 요청을 승인했습니다.",
+        "rejectedNotice": "취소 요청을 반려했습니다.",
+        "title": "이용권과 취소 요청",
+        "accountId": "계정 ID {id}",
+        "view": "목록 보기",
+        "allPasses": "전체 이용권",
+        "pendingRequests": "대기 중인 취소 요청",
+        "allRequests": "모든 취소 요청",
+        "approvedRequests": "승인된 취소 요청",
+        "rejectedRequests": "반려된 취소 요청",
+        "loading": "목록을 불러오는 중입니다.",
+        "reload": "다시 불러오기",
+        "colMember": "회원",
+        "colRecipient": "알림 수신 이메일",
+        "colPass": "이용권",
+        "colRequest": "취소 요청",
+        "action": "처리",
+        "noEmail": "로그인 이메일 없음",
+        "noAddress": "등록 주소 없음",
+        "paid": "결제",
+        "prevExpiry": "기존 만료",
+        "expiry": "만료",
+        "received": "접수",
+        "processed": "처리",
+        "adminId": "관리자 ID {id}",
+        "approveWarning": "승인하면 이용권과 알림 발송이 종료됩니다. 환불은 해당 결제 서비스에서 별도로 처리합니다.",
+        "rejectWarning": "이 취소 요청을 반려합니다.",
+        "back": "돌아가기",
+        "processing": "처리 중",
+        "confirmDecision": "{decision} 확정",
+        "approve": "승인",
+        "reject": "반려",
+        "noPasses": "결제가 확인된 이용권이 없습니다.",
+        "noRequests": "선택한 상태의 취소 요청이 없습니다.",
+        "prevPage": "이전 페이지",
+        "nextPage": "다음 페이지",
+        "flow": "서비스 흐름 보기",
+        "flow1": "사용자가 수신 이메일을 등록하고 Paddle에서 월 구독을 결제합니다.",
+        "flow2": "결제가 확인되면 이용권이 활성화됩니다. 지정된 테스트 계정은 매일 오전 9시(KST) 발송 작업에서 새 목표가 현황을 받습니다.",
+        "flow3": "Paddle 구독은 매월 갱신되며 사용자가 Paddle에서 해지합니다. 이전 30일 이용권의 취소 요청은 관리자가 처리합니다."
+      }
+    },
+    "meta": {
+      "billing": "회원·구독 관리 | Admin",
+      "mailing": "회원 메일 관리 | Admin",
+      "paddle": "Paddle 구독 테스트 | Admin"
+    },
+    "mailing": {
+      "market": {
+        "KR": "국내주식",
+        "US": "미국주식"
+      },
+      "unknownCondition": "알 수 없는 조건 {preference}",
+      "byMemberCondition": "회원 조건({condition})으로",
+      "noSubscriptionInfo": "구독 정보가 없어 조건 없이",
+      "confirmSubscribers": "현재 입력 내용으로 활성 구독자 전체에게 [테스트] 메일을 보내시겠어요?",
+      "testRequested": "{recipient}에 {filter} 테스트 메일 발송을 요청했습니다.",
+      "subscribersResult": "구독자 테스트 메일 발송 성공 {sent}건 · 실패 {failed}건",
+      "nothingSent": "이번 요청에서 새로 발송된 메일이 없습니다.",
+      "formatSaved": "메일 포맷을 저장했습니다.",
+      "title": "회원 메일 관리",
+      "dashboard": "어드민 대시보드",
+      "destinations": "Cloudflare 수신 주소",
+      "registered": "계정 전체 등록",
+      "registeredCount": "{registered} / {limit}개",
+      "count": "{count}개",
+      "verified": "인증 완료",
+      "unverified": "인증 대기",
+      "addressList": "등록 이메일 목록",
+      "sendTestTo": "{email}에 테스트 메일 보내기",
+      "processing": "처리 중…",
+      "sendTest": "테스트 메일 보내기",
+      "noAddresses": "등록된 이메일이 없습니다.",
+      "loadingAddresses": "등록 주소를 불러오는 중입니다.",
+      "subscribers": "구독 회원",
+      "subscribersSummary": "구독 {count}명 · 종목 수는 각 회원의 시장·투자 조건으로 최신 스캔에서 고른 종목입니다(시장별 최대 5개).",
+      "excluded": "Cloudflare 미인증으로 발송 제외",
+      "stocksCount": "{count}종목",
+      "noSubscribers": "구독 중인 회원이 없습니다.",
+      "loadingSubscribers": "구독 회원을 불러오는 중입니다.",
+      "formatTitle": "메일 포맷",
+      "formatNote": "제목과 안내 문구는 저장 후 다음 발송부터 적용됩니다. 미리보기와 아래 테스트 메일은 조건 없이 고른 종목을 사용합니다.",
+      "subject": "제목",
+      "note": "안내 문구",
+      "save": "저장",
+      "preview": "메일 미리보기",
+      "testEmail": "테스트 수신 이메일",
+      "testNote": "현재 입력 내용으로 테스트 메일 한 통을 보냅니다. 저장하지 않은 문구도 적용됩니다.",
+      "subscribersNote": "현재 입력 내용으로 수신 중인 구독자에게 각자의 조건대로 [테스트] 제목을 붙여 보냅니다.",
+      "sendTestAll": "구독자 전체에 테스트 메일 보내기",
+      "loadingFormat": "메일 포맷을 불러오는 중입니다.",
+      "previewTitle": "메일 미리보기",
+      "subjectLabel": "제목:",
+      "previewNote": "최근 완료 분기까지의 주가와 적정가입니다. 발송 시 다시 조회합니다.",
+      "previewFrame": "실제 메일 본문 미리보기"
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "데이터 출처",
+      "intro": "분석 화면의 ‘데이터 출처·원본 값’에서 제공처와 재무 항목을 대조할 수 있습니다. 표의 값은 서비스가 수신한 재무 데이터입니다. 국내 재무는 백엔드에서 OpenDART 주요계정을 매핑하고 억 원으로 환산한 값으로, 공시 원문 파일·원문 금액과는 구분됩니다.",
+      "derivedTitle": "가공 지표와 원본 값",
+      "derivedBody": "NCAV·적정가치·등급은 제공된 재무 및 시세를 이용해 서비스가 계산한 값입니다. 재무 표의 단위 환산, 기간 정렬, 분기·연간 선택에 따라 원본 값과 표시 형태가 다를 수 있습니다. 데이터 기준일은 각 표의 결산월 또는 공시 기간을 확인해 주세요.",
+      "derivedNote": "한국투자증권의 일별 주가는 원본 표에서 제외합니다. 과거 시가총액 보완값은 비교 화면에 표시하며, 보관하지 않은 외부 API 원본을 원본 데이터로 제공하지 않습니다.",
+      "checkedOn": "이용 조건 확인일: 2026-11-16. 출처 표시는 상업적 이용·재배포 허가를 대신하지 않습니다.",
+      "sources": {
+        "kis": {
+          "name": "한국투자증권 KIS Developers",
+          "usage": "국내·미국 시세 및 종목 정보",
+          "terms": "이용 계약과 시세 정보 제공 조건에 따릅니다. 출처 표시만으로 재배포 권한이 부여되지는 않습니다."
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "미국 공시 재무제표 (Financials As Reported)",
+          "terms": "데이터 및 파생 결과의 제3자 제공에는 서면 승인이 필요합니다. 개인용 요금제는 별도 승인 없이 사업 용도로 사용할 수 없습니다."
+        },
+        "dataGoKr": {
+          "name": "금융위원회 · 공공데이터포털",
+          "usage": "종목 비교의 과거 시가총액 보완 · 금융위원회_주식시세정보",
+          "terms": "공공누리 제4유형(출처표시·상업적 이용금지·변경금지). 제3자 무단 제공·재배포가 금지되며, 상업적 이용은 원천 소유자인 한국거래소에 별도 문의해야 합니다."
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "미국 공시 재무제표 · Company Facts (Finnhub 자료가 없거나 오래됐을 때)",
+          "terms": "미국 증권거래위원회의 공개 공시 자료입니다. 접속 빈도 제한(fair access)을 지켜 조회합니다."
+        },
+        "dart": {
+          "name": "금융감독원 OpenDART",
+          "usage": "국내 재무상태표·손익계산서 · 단일회사 주요계정(fnlttSinglAcnt.json)",
+          "terms": "OpenDART 이용약관과 개별 자료의 권리 조건을 따릅니다. 백엔드에서 계정을 매핑하고 금액을 억 원으로 환산하여 제공합니다."
+        }
+      }
+    },
+    "nav": {
+      "dataSources": "데이터 출처",
+      "terms": "이용약관",
+      "privacy": "개인정보 처리방침",
+      "refund": "환불정책",
+      "login": "로그인으로"
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "제공처:",
+      "krSource": "국내 재무는 OpenDART의 단일회사 주요계정에서 가져옵니다. 서버가 서비스의 항목명에 맞춰 변환하고 금액을 억 원으로 표시합니다. NCAV는 유동자산(cras)에서 부채총계(total_lblt)를 뺀 값입니다.",
+      "usSourceSec": "미국 재무는 SEC EDGAR의 Company Facts에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "usSourceFinnhub": "미국 재무는 Finnhub의 Financials As Reported에서 가져옵니다. bs는 재무상태표, ic는 손익계산서, cf는 현금흐름표입니다. concept는 공시 항목을 식별하는 코드입니다.",
+      "krFields": "fs_div는 연결(CFS)과 별도(OFS)를 구분합니다. rcept_no는 공시 접수번호입니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "usFields": "표에는 단위 변환과 반올림 전의 금액을 표시합니다. 표의 기간은 재무제표의 기준일 또는 보고 기간입니다.",
+      "tableLabel": "재무 원본 값 표",
+      "caption": "{source} 재무 원본 값과 데이터 경로",
+      "colPeriod": "기준 기간·공시",
+      "colItem": "항목",
+      "colField": "원본 필드",
+      "colValue": "수신 값",
+      "colUnit": "단위",
+      "filing": "공시 원문",
+      "prev": "이전",
+      "next": "다음",
+      "pageStatus": "{page} / {pages} · 총 {count}개 항목",
+      "empty": "현재 조회에서 받은 재무 원본 값이 없습니다.",
+      "financialData": "재무 데이터:",
+      "termsLink": "출처 및 이용 조건",
+      "summary": "데이터 출처·원본 값",
+      "unitEok": "억 원",
+      "fields": {
+        "endDate": "기준일",
+        "startDate": "기간 시작일",
+        "filedDate": "공시일",
+        "fs_div": "연결·별도 구분",
+        "rcept_no": "공시 접수번호",
+        "reprt_code": "보고서 코드",
+        "source": "데이터 제공처",
+        "periodType": "기간 구분",
+        "stac_yymm": "결산월",
+        "cras": "유동자산",
+        "fxas": "고정자산",
+        "total_aset": "자산총계",
+        "flow_lblt": "유동부채",
+        "fix_lblt": "고정부채",
+        "total_lblt": "부채총계",
+        "cpfn": "자본금",
+        "cfp_surp": "자본잉여금",
+        "prfi_surp": "이익잉여금",
+        "total_cptl": "자본총계",
+        "sale_account": "매출액",
+        "sale_cost": "매출원가",
+        "sale_totl_prfi": "매출총이익",
+        "depr_cost": "감가상각비",
+        "sell_mang": "판매 및 관리비",
+        "bsop_prti": "영업이익",
+        "bsop_non_ernn": "영업외수익",
+        "bsop_non_expn": "영업외비용",
+        "op_prfi": "경상이익",
+        "spec_prfi": "특별이익",
+        "spec_loss": "특별손실",
+        "thtr_ntin": "당기순이익"
+      }
+    },
+    "assetGoal": {
+      "title": "목표 자산",
+      "inputLabel": "목표 자산 ({unit})",
+      "clear": "목표 해제",
+      "unsetHint": "0은 목표 미설정",
+      "reached": "목표 달성",
+      "rate": "목표 달성률",
+      "rateLabel": "목표 자산 달성률",
+      "reachedMessage": "목표 금액에 도달했습니다.",
+      "remaining": "목표까지 {amount} 남았습니다.",
+      "saveHint": "이 달의 자산·부채를 저장하면 달성 현황을 볼 수 있습니다."
+    },
+    "scanRefresh": {
+      "refreshing": "기존 결과를 표시하며 최신 목록을 확인하고 있습니다.",
+      "failed": "최신 목록을 확인하지 못해 이전 결과를 표시합니다.",
+      "retry": "다시 시도"
+    },
+    "auth": {
+      "kakaoSignIn": "카카오로 로그인하기",
+      "signOut": "로그아웃",
+      "welcome": "{name}님 환영합니다!"
+    },
+    "comparison": {
+      "selectForEtf": "ETF에 담을 종목으로 선택",
+      "select": "비교 선택"
+    },
+    "valueMedal": {
+      "title": "저평가 점수 {score}/100 · {label}등급 (NCAV·PBR·PER·ROE 종합)"
+    },
+    "searchPreparing": "종목 검색 준비",
+    "closeNotice": "알림 닫기",
+    "passBadge": {
+      "active": "이용 중",
+      "until": "{date}까지",
+      "locked": "이용권 필요",
+      "lockedSubject": "잠김"
+    },
+    "freshness": {
+      "source": "재무 출처: {source}",
+      "sourceLabel": "재무정보 출처",
+      "basis": "{periods} 기준 재무자료입니다.",
+      "basisAnnual": "{periods} 기준 연간 재무자료입니다."
+    },
+    "analysisPreview": {
+      "price": "{value}원",
+      "eok": "{value}억 원",
+      "manShares": "{value}만 주",
+      "title": "종목 분석 미리보기",
+      "intro": "현재가와 적정가 추정치를 비교하고 재무 근거를 확인해 보세요.",
+      "company": "가온정밀",
+      "fictional": "가상 종목",
+      "sampleDate": "예시 기준일",
+      "priceAndFair": "현재가와 적정가",
+      "sharePrice": "현재가",
+      "fairEstimate": "NCAV 기준 적정가 추정치",
+      "howCalculated": "적정가 계산 근거",
+      "explanation": "유동자산 {assets}에서 부채총계 {liabilities}을 빼고, 상장주식 {shares}로 나눴습니다.",
+      "keyMetrics": "주요 지표",
+      "fiscalYear": "2025년 연간 재무 기준",
+      "times": "{value}배",
+      "operatingProfit": "영업이익 추이",
+      "annualUnit": "연간 · 억 원",
+      "year": "{year}년",
+      "riskChecks": "위험 점검",
+      "capitalImpairment": "자본잠식 여부",
+      "none": "해당 없음"
+    },
+    "paywall": {
+      "stockAnalysis": "종목 분석",
+      "tryAgain": "다시 확인",
+      "signIn": "로그인",
+      "viewSubscription": "구독 안내 보기",
+      "checkoutUnavailable": "현재 신규 구독을 신청할 수 없습니다.",
+      "signInNote": "종목 분석을 이용하려면 로그인해 주세요.",
+      "subscriptionNote": "실제 종목을 분석하려면 유료 구독이 필요합니다.",
+      "verifyFailed": "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.",
+      "requiresPaid": "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.",
+      "features": {
+        "search": {
+          "title": "종목 검색",
+          "description": "국내외 종목을 종목명이나 티커로 찾을 수 있습니다."
+        },
+        "screener": {
+          "title": "종목 발굴",
+          "description": "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다."
+        },
+        "analyze": {
+          "title": "종목 분석",
+          "description": "국내외 종목을 종목명이나 티커로 찾아 재무제표, 적정가치, 위험 지표를 확인할 수 있습니다."
+        },
+        "compare": {
+          "title": "종목 비교",
+          "description": "여러 종목의 재무지표와 날짜별 주가 변화를 함께 볼 수 있습니다."
+        },
+        "backtest": {
+          "title": "백테스트",
+          "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "전체",
+      "m500": "500억+",
+      "m1000": "1000억+",
+      "m5000": "5000억+"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "탄탄",
+        "trap": "함정",
+        "plain": "무난",
+        "weak": "취약"
+      },
+      "quadrantDesc": {
+        "solid": "싸고, 지금 팔 수 있습니다",
+        "trap": "싼 이유가 위험일 수 있습니다",
+        "plain": "안전하지만 특별히 싸지는 않습니다",
+        "weak": "싸지도 안전하지도 않습니다"
+      },
+      "chartLabel": "관심 종목 {count}개의 저평가·회수 가능성 분포. 함정 구역 {trap}종목.",
+      "yAxis": "회수 가능성 →",
+      "scores": "저평가 {value} · 회수 {safety}",
+      "xAxisLow": "← 비쌈",
+      "xAxisHigh": "저평가 →",
+      "sampleAxes": "가로는 <b>얼마나 싼가</b>, 세로는 <b>지금 팔 수 있는가</b>입니다.",
+      "sampleTrap": "오른쪽 아래 <b>함정</b>은 싼 이유가 상장폐지인 종목입니다. 관심 종목을 담으면 여기 들어온 것을 알려드립니다.",
+      "trapZone": "함정 구역 {count}종목",
+      "trapExplain": "싼데 지금 팔기 어려운 종목입니다. 폐지가 확정되면 주가가 먼저 무너져 <b>더 싸 보이게</b> 됩니다.",
+      "tapHint": "점을 눌러 종목을 확인하세요.",
+      "noTrap": "함정 구역 없음",
+      "noTrapExplain": "오른쪽 위로 갈수록 싸면서 팔 수 있는 종목입니다. 십자는 관심 목록 전체의 평균입니다."
+    },
+    "usage": {
+      "requestFailed": "요청이 실패했습니다.",
+      "title": "오늘 사용량",
+      "reset": "한국시간 오전 9시 리셋",
+      "readFailed": "사용량을 읽지 못했습니다.",
+      "noReason": "서버가 이유를 주지 않았습니다.",
+      "d1RowsRead": "D1 읽기",
+      "d1RowsWritten": "D1 쓰기",
+      "kvReads": "KV 읽기",
+      "kvWrites": "KV 쓰기",
+      "rows": "행",
+      "times": "회"
+    }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "무엇을 하는 서비스인가요?",
+          "a": "IdiotQuant는 NCAV·PBR·PER 등 재무 기준으로 코스피·코스닥 종목을 찾고, 국내·미국 주식의 재무지표와 가치 평가를 살펴보는 서비스입니다. 종목별 날짜 비교와 복리 계산기도 제공합니다."
+        },
+        "i1": {
+          "q": "발굴 결과는 매수 추천인가요?",
+          "a": "아닙니다. 발굴 결과는 재무 기준을 충족한 종목 목록입니다. 기업을 조사하기 위한 참고 정보이며 수익을 보장하지 않습니다."
+        },
+        "i2": {
+          "q": "로그인 없이 어떤 기능을 사용할 수 있나요?",
+          "a": "홈에서 예시 종목과 시세를 확인할 수 있습니다. 종목 발굴·분석·비교는 로그인 후 유료 구독으로 이용할 수 있습니다."
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "종목 비교는 어떻게 사용하나요?",
+          "a": "종목을 추가하면 최근 거래일 가격으로 비교를 시작합니다. 비교 날짜를 추가하면 날짜별 가격과 주가 변화율을 나란히 볼 수 있습니다. PER·PBR·EPS·BPS·ROE는 과거 날짜의 값이 아니라 현재 기준 지표입니다."
+        },
+        "i1": {
+          "q": "휴장일을 선택하면 어떤 가격을 사용하나요?",
+          "a": "선택한 날짜가 휴장일이면 그 날짜 이전의 최근 거래일 종가를 사용하고 실제 거래일을 표시합니다. 해당 시세가 없으면 가격을 표시하지 않습니다."
+        },
+        "i2": {
+          "q": "비교 화면의 변화율은 어떻게 계산하나요?",
+          "a": "종목마다 가장 이른 거래일의 가격을 기준으로 변화율을 계산합니다. 시총 환산가를 우선 사용하고, 환산가가 빠진 날짜가 하나라도 있으면 모든 날짜에 종가를 씁니다. 시총 환산가는 각 날짜 시가총액을 가장 최근 비교 거래일의 상장주식 수로 나눈 값이며, 미국 종목의 시총은 당시 종가와 SEC 공시 주식 수로 구합니다. 배당금·수수료·세금은 반영하지 않습니다."
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "복리 계산기에는 무엇을 입력하나요?",
+          "a": "초기 투자금, 매월 적립금, 연 수익률과 투자 기간을 입력합니다. 단리·복리와 복리 주기를 선택해 만기 평가금액과 연도별 명세를 비교할 수 있습니다."
+        },
+        "i1": {
+          "q": "세후 금액과 실질 금액은 무엇인가요?",
+          "a": "세후 금액은 계산기에 설정된 세금 가정을 반영한 금액이고, 실질 금액은 입력한 물가상승률로 구매력 변화를 반영한 금액입니다. 실제 상품의 과세 방식이나 개인별 세금 계산과는 다를 수 있습니다."
+        },
+        "i2": {
+          "q": "복리 계산 결과가 실제 수익을 보장하나요?",
+          "a": "계산기는 입력한 수익률과 적립 조건으로 만기 금액을 추정합니다. 수익률 범위를 입력하면 그 범위에서 만기 금액이 어떻게 달라지는지 보여줍니다."
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "퀀트 투자란 무엇인가요?",
+          "a": "퀀트 투자는 재무지표나 주가에 숫자 기준을 정해 종목을 고르는 방법입니다. 예를 들어 PBR이 0.5배 미만인 종목을 찾을 수 있습니다."
+        },
+        "i1": {
+          "q": "퀀트 투자는 프로그래밍을 할 줄 알아야 하나요?",
+          "a": "종목 발굴에서 NCAV·저PBR·저PER·S-RIM 같은 기준을 선택하면 코드 없이 조건에 맞는 종목을 볼 수 있습니다."
+        },
+        "i2": {
+          "q": "IdiotQuant에서는 어떤 퀀트 전략을 고를 수 있나요?",
+          "a": "자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다."
+        },
+        "i3": {
+          "q": "퀀트 투자는 무조건 수익이 나나요?",
+          "a": "과거에 수익을 낸 전략도 이후에 손실을 낼 수 있습니다. 재무 조건을 통과한 종목 중에도 연속 적자나 거래량 부족을 겪는 기업이 있으므로, 투자 전에 해당 기업을 따로 살펴보세요."
+        },
+        "i4": {
+          "q": "퀀트 주식 스크리너를 어떻게 이용하나요?",
+          "a": "유료 구독을 활성화하면 전체 발굴 목록과 필터, 종목 분석, 최대 20종목·10개 날짜 비교를 이용할 수 있습니다. 홈의 예시 종목은 로그인 없이 확인할 수 있습니다."
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV·저PBR·저PER 주식 스크리너",
+      "description": "NCAV·PBR·PER 등 재무 기준으로 종목을 발굴하고 국내·미국 주식의 재무지표와 가치 평가를 확인하세요. 종목 비교와 복리 계산기를 제공합니다.",
+      "keywords": "퀀트 투자|NCAV 주식|저평가 주식|주식 스크리너|저PBR 주식|저PER 주식|S-RIM|주식 재무분석|목표주가|종목 비교|코스피 저평가|코스닥 저평가|퀀트 전략|주식 발굴|가치투자",
+      "ogTitle": "IdiotQuant - NCAV·저PBR 주식 스크리너",
+      "ogDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다. NCAV, 저PBR, 저PER, S-RIM 전략 제공.",
+      "twitterDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다.",
+      "siteDescription": "퀀트 전략 기반 주식 스크리너 및 재무분석 서비스",
+      "orgDescription": "퀀트 알고리즘 기반 주식 스크리너 및 재무분석 서비스",
+      "appDescription": "퀀트 전략(NCAV, 저PBR, 저PER, S-RIM)으로 코스피·코스닥 저평가 주식을 매일 자동 발굴하는 주식 스크리너.",
+      "featureList": "NCAV 스크리너, 저PBR 스크리너, 주식 재무분석, 주식 가치 평가, 종목 비교, 복리 계산기"
+    }
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "description": "요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다.",
+    "checkAddress": "입력하신 주소가 정확한지 다시 한번 확인해 주세요.",
+    "backHome": "메인 페이지로 돌아가기",
+    "metaTitle": "페이지를 찾을 수 없습니다 | IdiotQuant",
+    "goHome": "홈으로 돌아가기"
+  },
+  "x": {}
 }

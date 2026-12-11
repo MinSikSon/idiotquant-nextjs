@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import './global.css';
 
-export const metadata: Metadata = { title: '페이지를 찾을 수 없습니다 | IdiotQuant' };
+export async function generateMetadata(): Promise<Metadata> {
+    return { title: (await getTranslations('notFound'))('metaTitle') };
+}
 
-export default function GlobalNotFound() {
+export default async function GlobalNotFound() {
+    const t = await getTranslations('notFound');
     return (
-        <html lang="ko">
+        <html lang={await getLocale()}>
             <body>
                 <main className="mx-auto max-w-xl px-6 py-16">
-                    <h1 className="text-2xl font-semibold">페이지를 찾을 수 없습니다</h1>
-                    <Link href="/" className="mt-4 inline-block underline underline-offset-4">홈으로 돌아가기</Link>
+                    <h1 className="text-2xl font-semibold">{t('title')}</h1>
+                    <Link href="/" className="mt-4 inline-block underline underline-offset-4">{t('goHome')}</Link>
                 </main>
             </body>
         </html>

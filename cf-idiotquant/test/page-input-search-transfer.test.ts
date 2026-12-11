@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import { koreanIntl } from './intl-mock.ts';
 
 function navigationHarness(pathname: string) {
   let onClick: (event: unknown) => void;
@@ -66,6 +67,7 @@ function navigationHarness(pathname: string) {
         return { jsx: element, jsxs: element };
       }
       if (name === 'next/navigation') return { usePathname: () => pathname };
+      if (name === 'next-intl') return koreanIntl;
       throw new Error(`Unexpected import: ${name}`);
     },
   });

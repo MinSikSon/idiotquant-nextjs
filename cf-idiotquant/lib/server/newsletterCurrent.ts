@@ -1,10 +1,13 @@
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
+import { errorText } from "@/lib/server/requestLocale";
+import type { Locale } from "@/i18n/locales";
 import { scanPath, scanSnapshot, type NewsletterStock } from "@/lib/utils/newsletterValuation";
 
-export async function loadCurrentValuation(stock: Pick<NewsletterStock, "market" | "ticker">) {
+export async function loadCurrentValuation(stock: Pick<NewsletterStock, "market" | "ticker">, locale?: Locale) {
+    const t = errorText(locale);
     const marketBase = newsletterMarketBase();
     if (!marketBase) {
-        return Response.json({ success: false, error: "스캔 서버 연결을 확인 중입니다." }, { status: 503 });
+        return Response.json({ success: false, error: t("scanServerPending") }, { status: 503 });
     }
 
     try {
@@ -17,6 +20,6 @@ export async function loadCurrentValuation(stock: Pick<NewsletterStock, "market"
         const snapshot = payload.data[0] ? scanSnapshot(payload.data[0], stock) : null;
         return Response.json({ success: true, data: snapshot });
     } catch {
-        return Response.json({ success: false, error: "최근 스캔을 불러오지 못했습니다." }, { status: 502 });
+        return Response.json({ success: false, error: t("scanLoadFailed") }, { status: 502 });
     }
 }

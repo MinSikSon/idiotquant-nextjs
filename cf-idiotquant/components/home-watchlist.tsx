@@ -129,7 +129,7 @@ function WatchlistItems({ items, grouping, expanded, onToggle }: { items: Watchl
                 return <li key={`${item.is_us}:${item.ticker}`}>
                     <WatchlistStockRow
                         ticker={item.ticker} name={item.stock_name || item.ticker} isUs={Boolean(item.is_us)} scanDate={item.scan_date}
-                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: '스캔 기준가' } : null}
+                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: '스캔 기준가' } : null} // i18n-ignore: 식별값
                         models={models.some(model => model.targetPrice !== null) ? models : []}
                         emptyMessage={item.scan_date ? t("valuationMissing") : t("scanMissing")}
                     />
@@ -158,7 +158,7 @@ export function WatchlistSample() {
                     {data.items.map(item => <li key={item.ticker}>
                         <WatchlistStockRow
                             ticker={item.ticker} name={item.stock_name || item.ticker} isUs={false} scanDate={item.scan_date}
-                            reference={{ price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: '스캔 기준가' }}
+                            reference={{ price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: '스캔 기준가' }} // i18n-ignore: 식별값
                             models={scanValuationSummary(item)}
                         />
                     </li>)}

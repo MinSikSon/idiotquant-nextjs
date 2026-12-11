@@ -33,7 +33,18 @@
     "createEtf": "Create ETF",
     "closeMenu": "Close menu",
     "serviceMenu": "Services menu",
-    "language": "Language"
+    "language": "Language",
+    "tickerMap": "Ticker mapping",
+    "ledgerInvite": "Ledger invite",
+    "craftingGame": "Crafting game",
+    "members": "Members",
+    "backtest": "Backtest",
+    "algorithmTrade": "Auto trading",
+    "dataSources": "Data sources",
+    "admin": "Admin",
+    "viewAsUser": "Regular user view",
+    "turnOff": "Off",
+    "paidRequired": "Paid subscription required"
   },
   "researchPreview": {
     "analyze": "Stock analysis",
@@ -176,7 +187,19 @@
     "screenerPlaceholder": "Search results by company name or code",
     "screenerStep1": "Use the selected stock to filter the current results.",
     "screenerStep2": "Market, date, strategy, and filters are retained. Stocks outside these criteria may not appear.",
-    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance."
+    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance.",
+    "balanceTitle": "Find a stock to trade in this account",
+    "balanceDescription": "Shows the stocks you can pick in this account’s market.",
+    "balancePlaceholder": "Search by name or ticker to order",
+    "balanceStep1": "Select a stock to open the order form.",
+    "balanceStep2": "Check the account, stock, quantity, and price, then submit the order yourself.",
+    "balanceNote": "Searching and selecting a stock does not send an order. Check your account and order details before placing one.",
+    "ticker-mapTitle": "Find the stock mapping to manage",
+    "ticker-mapDescription": "Look up by ticker or name in the selected market.",
+    "ticker-mapPlaceholder": "Search by ticker or name",
+    "ticker-mapStep1": "Search the mapping list with the selected stock.",
+    "ticker-mapStep2": "Searching does not change any mapping. Edits take effect after you save.",
+    "ticker-mapNote": "Stock mappings are used to display stock names in the service. Check the market and ticker before editing."
   },
   "compare": {
     "title": "Compare stocks",
@@ -428,7 +451,8 @@
     "saved": "Saved",
     "saveHint": "Select the heart to save",
     "save": "Save sample stock",
-    "signInHint": "Sign in to save stocks to your watchlist."
+    "signInHint": "Sign in to save stocks to your watchlist.",
+    "googleFailed": "Google sign-in failed"
   },
   "screener": {
     "title": "Stock screener",
@@ -973,47 +997,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "Current assets − total liabilities ≥ market cap",
-      "formula": "NCAV ≥ market cap"
+      "formula": "NCAV ≥ market cap",
+      "plain": "Companies whose current assets minus total liabilities are at least their market cap"
     },
     "low_pbr": {
       "label": "Low P/B",
       "hint": "P/B above 0× and below 0.5×",
-      "formula": "P/B '<' 0.5"
+      "formula": "P/B '<' 0.5",
+      "plain": "Companies trading below half of book value per share"
     },
     "low_per": {
       "label": "Low P/E",
       "hint": "P/E below 10 with positive EPS",
-      "formula": "P/E '<' 10 and EPS > 0"
+      "formula": "P/E '<' 10 and EPS > 0",
+      "plain": "Profitable companies trading below 10 times earnings per share"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE above 8% and price below book value",
-      "formula": "ROE > 8% and P/B '<' 1.0"
+      "formula": "ROE > 8% and P/B '<' 1.0",
+      "plain": "Companies with ROE above 8% trading below book value per share"
     },
     "graham_number": {
       "label": "Graham",
       "hint": "P/E × P/B below 22.5, with positive earnings and book value",
-      "formula": "P/E × P/B '<' 22.5"
+      "formula": "P/E × P/B '<' 22.5",
+      "plain": "Profitable companies with positive book value per share whose P/E times P/B is below 22.5"
     },
     "magic_formula": {
       "label": "Magic formula",
       "hint": "Positive earnings, P/E below 15, and ROE above 10%",
-      "formula": "P/E '<' 15 and ROE > 10%"
+      "formula": "P/E '<' 15 and ROE > 10%",
+      "plain": "Profitable companies with P/E below 15 and ROE above 10%"
     },
     "quality_value": {
       "label": "Quality",
       "hint": "Positive earnings, ROE above 15%, and P/B below 2.0",
-      "formula": "ROE > 15% and P/B '<' 2.0"
+      "formula": "ROE > 15% and P/B '<' 2.0",
+      "plain": "Profitable companies with ROE above 15% and P/B below 2"
     },
     "near_ncav": {
       "label": "Near NCAV",
       "hint": "NCAV is at least 70% and below 100% of market cap",
-      "formula": "0.7 ≤ NCAV / market cap '<' 1.0"
+      "formula": "0.7 ≤ NCAV / market cap '<' 1.0",
+      "plain": "Companies whose NCAV is 70% or more but under 100% of market cap"
     },
     "balanced_value": {
       "label": "Balanced value",
       "hint": "Positive earnings, P/E between 5 and 15, and P/B below 1.5",
-      "formula": "5 '<' P/E '<' 15, P/B '<' 1.5, EPS > 0"
+      "formula": "5 '<' P/E '<' 15, P/B '<' 1.5, EPS > 0",
+      "plain": "Profitable companies with P/E between 5 and 15 and P/B below 1.5"
     }
   },
   "assetRatios": {
@@ -2250,5 +2283,679 @@
       "thPer": "PER valuation",
       "reload": "Reload"
     }
-  }
+  },
+  "errors": {
+    "billingPathMissing": "The requested billing path does not exist.",
+    "signInRequired": "Please sign in.",
+    "adminRequired": "Administrator access is required.",
+    "testSubscriptionUnavailable": "Test subscriptions are unavailable.",
+    "billingSandboxWorkerMissing": "The Paddle Sandbox billing Worker connection is not configured.",
+    "billingWorkerMissing": "The billing Worker connection is not configured.",
+    "serverConfigPending": "We’re checking the server connection settings.",
+    "badRequest": "Invalid request.",
+    "sessionNotAdmin": "Your session doesn’t have administrator access. Please sign in again.",
+    "billingWorkerRedirect": "Please check the billing Worker URL.",
+    "serverUnreachable": "Can’t reach the server. Please try again shortly.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "signingKeyMissing": "INTERNAL_JWT_SECRET must be set in the Pages production environment.",
+    "subscriptionRequired": "An active paid subscription is required.",
+    "subscriptionUnavailable": "We couldn’t check your subscription status.",
+    "checkStock": "Please check the stock.",
+    "historyServerPending": "We’re checking the history comparison server connection.",
+    "historyLoadFailed": "Couldn’t load the history comparison records.",
+    "historyRetry": "Couldn’t load the history comparison. Please try again shortly.",
+    "scanServerPending": "We’re checking the scan server connection.",
+    "scanLoadFailed": "Couldn’t load the latest scan.",
+    "checkStockAndDate": "Please check the stock and trading date.",
+    "marketCapNotConfigured": "Historical market cap lookup is not configured.",
+    "marketCapFailed": "Historical market cap lookup failed.",
+    "marketCapMissing": "No external market cap data for that trading date.",
+    "checkMarketAndTicker": "Please check the market and ticker.",
+    "quoteServerPending": "We’re checking the quote server settings.",
+    "quoteLoadFailed": "Couldn’t load the current price.",
+    "homeStocksFailed": "Couldn’t load the screened stocks. Please try again.",
+    "storageUnavailable": "Can’t connect to storage.",
+    "nicknameLength": "Nicknames must be 2–20 characters.",
+    "nicknameMonthly": "You can change your nickname once a month.",
+    "usageLimitExceeded": "You’ve reached your usage limit. Please upgrade your plan!",
+    "earlyAccessRequired": "Start early access to use this feature."
+  },
+  "admin": {
+    "logo": {
+      "title": "Register {name} logo",
+      "buttonTitle": "Register a logo from the website URL",
+      "description": "Enter the company website or a logo image URL.",
+      "urlLabel": "Website or image URL",
+      "previewAlt": "{name} logo to register",
+      "previewHint": "Make sure the image is the company logo before registering.",
+      "close": "Close",
+      "registering": "Registering…",
+      "finding": "Searching…",
+      "register": "Register logo",
+      "find": "Find logo",
+      "registerFailed": "Couldn’t register the logo.",
+      "imageSize": "Please check the image size.",
+      "imageConvert": "Couldn’t convert the image.",
+      "errors": {
+        "checkTicker": "Please check the Korean stock code.",
+        "checkName": "Please check the company name.",
+        "invalidUrl": "Please enter a valid website or image URL.",
+        "publicOnly": "Only public company website addresses can be used.",
+        "dnsFailed": "Couldn’t verify the website address.",
+        "emptyResponse": "The response was empty.",
+        "tooLarge": "The image or web page is too large.",
+        "fetchFailed": "Couldn’t fetch an image from that address.",
+        "tooManyRedirects": "The website redirected too many times.",
+        "unsupportedImage": "Unsupported image type.",
+        "notFound": "No logo found. Please enter the logo image URL directly.",
+        "serverUnreachable": "Can’t reach the logo server.",
+        "checkImage": "Please check the image size or format.",
+        "checkFormat": "Please check the image format.",
+        "pngOnly": "Please try again with a PNG image.",
+        "alreadyRegisteredRefresh": "A logo is already registered. Please refresh the page.",
+        "saveFailed": "Couldn’t save the logo. Check the server connection and registration settings.",
+        "passwordMissing": "The logo registration server setting is required.",
+        "checkInput": "Please check your input.",
+        "checkWebsite": "Please check the website address.",
+        "alreadyRegistered": "A logo is already registered.",
+        "adminOnly": "Only administrators can register logos.",
+        "badRequest": "Invalid request.",
+        "unsupportedMethod": "Unsupported request.",
+        "serverRetry": "Can’t reach the logo server. Please try again shortly."
+      }
+    },
+    "dashboard": {
+      "loadFailed": "Failed to load",
+      "saved": "Saved",
+      "saveFailed": "Save failed",
+      "checking": "Checking permissions…",
+      "noAccess": "You do not have access.",
+      "title": "Admin dashboard",
+      "meta": "Members signed up with Kakao",
+      "tickerMap": "Manage stock name mapping",
+      "billing": "Members and subscriptions",
+      "mailing": "Member mail management",
+      "trading": "Auto-trading operations",
+      "cooldown": "Re-signup cooldown",
+      "cooldownHint": "Days to block the same Kakao account from signing up again after withdrawal. 0 means no limit.",
+      "days": "days",
+      "saving": "Saving…",
+      "save": "Save",
+      "totalMembers": "All members",
+      "proPlan": "Pro plan",
+      "business": "Business",
+      "admins": "Admins",
+      "countFailed": "Couldn’t load member counts."
+    },
+    "openDart": {
+      "failed": "Failed to load usage.",
+      "title": "OpenDART API usage",
+      "loading": "Loading…",
+      "refresh": "Refresh",
+      "registered": "registered",
+      "unregistered": "not registered",
+      "keyStatus": "API key {status} · as of {time} KST",
+      "today": "Today (KST)",
+      "used": "Calls counted toward limit",
+      "limit": "Service call limit",
+      "remaining": "Remaining calls",
+      "calls": "{count} calls",
+      "note1": "Number of external calls this service has reserved for scans, stock lookups, company code refreshes, and so on. Failed requests are included and cache lookups are excluded. Calls from other services using the same key are not included.",
+      "note2": "The limit adds up the current hour and the previous 24 hours so it covers the last 24 hours in full. It does not reset at midnight. Counting started: {time} KST.",
+      "hourly": "Hourly calls (KST)",
+      "hourStart": "Hour start",
+      "callCount": "Calls",
+      "none": "No calls were recorded in the counting period."
+    },
+    "billing": {
+      "management": {
+        "title": "Members and subscriptions",
+        "paddleTest": "Paddle subscription test",
+        "menu": "Members and subscriptions menu",
+        "members": "Members",
+        "requests": "Pass and cancellation requests",
+        "payappRefunds": "PayApp refund requests",
+        "dashboard": "Admin dashboard",
+        "backToMembers": "Back to members",
+        "memberRequests": "This member’s cancellation requests",
+        "history": "Payment and mail history"
+      },
+      "status": {
+        "none": "Not purchased",
+        "pending": "Payment pending",
+        "active": "Active",
+        "expired": "Expired",
+        "canceled": "Canceled"
+      },
+      "providers": {
+        "kakao": "Kakao",
+        "google": "Google"
+      },
+      "noProvider": "No sign-in method info",
+      "members": "Members",
+      "emailOrId": "Sign-in email or account ID",
+      "search": "Search",
+      "provider": "Sign-in method",
+      "all": "All",
+      "passStatus": "Pass status",
+      "loadingMembers": "Loading members and passes…",
+      "loadMembersFailed": "Couldn’t load members or passes.",
+      "reload": "Reload",
+      "colMember": "Member",
+      "colEmail": "Sign-in email · method",
+      "colPass": "Pass",
+      "colFirst": "First subscription",
+      "colJoined": "Joined / last sign-in",
+      "history": "History",
+      "admin": "Admin",
+      "viewHistoryFor": "View payment and mail history for {name}",
+      "viewHistory": "View history",
+      "noneInRange": "No matching members in this range.",
+      "none": "No matching members.",
+      "lookupOrphan": "Look up earlier payment and mail history for this ID",
+      "prev": "Previous members",
+      "next": "Next members",
+      "historyView": {
+        "loading": "Loading history…",
+        "reload": "Reload",
+        "notFound": "No matching account or history.",
+        "byAccount": "History by account",
+        "passStatus": "Pass: {status}",
+        "accountId": "Account ID {id}",
+        "loginEmail": "Sign-in email",
+        "none": "None",
+        "passExpiry": "Pass expiry (KST)",
+        "alertRecipient": "Watchlist alert recipient",
+        "alertRecipientValue": "{recipient} · scheduled sending: {target}",
+        "unregistered": "Not registered",
+        "target": "included",
+        "notTarget": "not included",
+        "freeMail": "Free stock mail",
+        "noSubscription": "No subscription",
+        "paymentsTitle": "Payment and pass history",
+        "paymentsNote": "KST · Refund status can be checked in each payment service.",
+        "colPayStatus": "Payment status",
+        "colAmount": "Amount",
+        "colPaidAt": "Paid at",
+        "colPassStatus": "Pass status",
+        "colExpiry": "Expires at",
+        "colService": "Payment service",
+        "done": "Completed",
+        "unconfirmed": "Unconfirmed",
+        "created": "Created",
+        "notGranted": "Not granted",
+        "paymentDetail": "Payment details",
+        "toss": "Toss Payments",
+        "noPayments": "No payment history on this page.",
+        "deliveriesTitle": "Watchlist mail delivery history",
+        "colDay": "Date",
+        "colState": "Status",
+        "colClaimed": "Processing started",
+        "colAccepted": "Send accepted",
+        "accepted": "Send accepted",
+        "resultUnknown": "Send result unconfirmed",
+        "noDeliveries": "No mail delivery history on this page.",
+        "prev": "Previous history",
+        "next": "Next history"
+      },
+      "payapp": {
+        "completeFailed": "Couldn’t mark it as done.",
+        "title": "PayApp refund requests",
+        "refresh": "Refresh",
+        "loading": "Loading refund requests…",
+        "colTransaction": "PayApp payment number · account",
+        "colRefund": "Refund amount",
+        "colDates": "Paid / requested",
+        "action": "Action",
+        "account": "Account {id}",
+        "partial": "Partial refund of {amount} paid",
+        "requested": "Requested {date}",
+        "confirm": "Did you finish the cancellation in PayApp? The customer’s pass ends right away.",
+        "back": "Go back",
+        "markDone": "Mark as done",
+        "done": "Mark processed",
+        "none": "No PayApp refund requests in progress.",
+        "prev": "Previous",
+        "next": "Next",
+        "howTo": "How to process",
+        "howToBody": "In the PayApp seller screen, cancel the refund amount using the payment number. Settled payments follow PayApp’s return procedure. Full cancellations are completed by PayApp’s notification; for partial cancellations, mark as done after finishing the cancellation."
+      },
+      "subscriptions": {
+        "cancelPending": "Pending",
+        "cancelApproved": "Approved",
+        "cancelRejected": "Rejected",
+        "approvedNotice": "Cancellation request approved.",
+        "rejectedNotice": "Cancellation request rejected.",
+        "title": "Passes and cancellation requests",
+        "accountId": "Account ID {id}",
+        "view": "List view",
+        "allPasses": "All passes",
+        "pendingRequests": "Pending cancellation requests",
+        "allRequests": "All cancellation requests",
+        "approvedRequests": "Approved cancellation requests",
+        "rejectedRequests": "Rejected cancellation requests",
+        "loading": "Loading the list…",
+        "reload": "Reload",
+        "colMember": "Member",
+        "colRecipient": "Alert email",
+        "colPass": "Pass",
+        "colRequest": "Cancellation request",
+        "action": "Action",
+        "noEmail": "No sign-in email",
+        "noAddress": "No registered address",
+        "paid": "Paid",
+        "prevExpiry": "Previous expiry",
+        "expiry": "Expires",
+        "received": "Received",
+        "processed": "Processed",
+        "adminId": "admin ID {id}",
+        "approveWarning": "Approving ends the pass and alert delivery. Refunds are handled separately in the payment service.",
+        "rejectWarning": "This cancellation request will be rejected.",
+        "back": "Go back",
+        "processing": "Processing",
+        "confirmDecision": "Confirm: {decision}",
+        "approve": "Approve",
+        "reject": "Reject",
+        "noPasses": "No passes with confirmed payment.",
+        "noRequests": "No cancellation requests in the selected status.",
+        "prevPage": "Previous page",
+        "nextPage": "Next page",
+        "flow": "View service flow",
+        "flow1": "Users register an email address and pay for a monthly subscription through Paddle.",
+        "flow2": "Once payment is confirmed, the pass is activated. Designated test accounts receive the new target price status in the daily 9 AM (KST) send job.",
+        "flow3": "Paddle subscriptions renew monthly and users cancel them in Paddle. Cancellation requests for the earlier 30-day pass are handled by an admin."
+      }
+    },
+    "meta": {
+      "billing": "Members and subscriptions | Admin",
+      "mailing": "Member mail management | Admin",
+      "paddle": "Paddle subscription test | Admin"
+    },
+    "mailing": {
+      "market": {
+        "KR": "Korean stocks",
+        "US": "US stocks"
+      },
+      "unknownCondition": "Unknown condition {preference}",
+      "byMemberCondition": "with the member’s condition ({condition})",
+      "noSubscriptionInfo": "with no condition because there is no subscription info",
+      "confirmSubscribers": "Send a [Test] mail with the current input to all active subscribers?",
+      "testRequested": "Requested a test mail to {recipient} {filter}.",
+      "subscribersResult": "Subscriber test mail: {sent} sent · {failed} failed",
+      "nothingSent": "No new mail was sent in this request.",
+      "formatSaved": "Mail format saved.",
+      "title": "Member mail management",
+      "dashboard": "Admin dashboard",
+      "destinations": "Cloudflare destination addresses",
+      "registered": "Registered on account",
+      "registeredCount": "{registered} / {limit}",
+      "count": "{count}",
+      "verified": "Verified",
+      "unverified": "Awaiting verification",
+      "addressList": "Registered emails",
+      "sendTestTo": "Send a test mail to {email}",
+      "processing": "Processing…",
+      "sendTest": "Send test mail",
+      "noAddresses": "No registered emails.",
+      "loadingAddresses": "Loading registered addresses…",
+      "subscribers": "Subscribers",
+      "subscribersSummary": "{count, plural, one {# subscriber} other {# subscribers}} · The stock count is the number of stocks picked from the latest scan using each member’s market and investing conditions (up to 5 per market).",
+      "excluded": "excluded from sending: not verified in Cloudflare",
+      "stocksCount": "{count, plural, one {# stock} other {# stocks}}",
+      "noSubscribers": "No subscribers.",
+      "loadingSubscribers": "Loading subscribers…",
+      "formatTitle": "Mail format",
+      "formatNote": "The subject and note apply from the next send after saving. The preview and the test mail below use stocks picked without conditions.",
+      "subject": "Subject",
+      "note": "Note",
+      "save": "Save",
+      "preview": "Preview mail",
+      "testEmail": "Test recipient email",
+      "testNote": "Sends one test mail with the current input. Unsaved text is applied too.",
+      "subscribersNote": "Sends to current subscribers with a [Test] subject prefix, according to each one’s conditions, using the current input.",
+      "sendTestAll": "Send test mail to all subscribers",
+      "loadingFormat": "Loading mail format…",
+      "previewTitle": "Mail preview",
+      "subjectLabel": "Subject:",
+      "previewNote": "Share prices and fair values through the latest completed quarter. They are looked up again when sent.",
+      "previewFrame": "Preview of the actual mail body"
+    }
+  },
+  "legal": {
+    "dataSources": {
+      "title": "Data sources",
+      "intro": "In the analysis screen’s “Data sources & raw values,” you can match providers against financial items. Table values are the financial data the service received. Korean financials are OpenDART key accounts mapped by the backend and converted to units of 100 million KRW, which differ from the original filing files and amounts.",
+      "derivedTitle": "Derived metrics and raw values",
+      "derivedBody": "NCAV, fair value, and grades are calculated by the service from the provided financials and prices. Unit conversion, period alignment, and quarterly/annual selection may make displayed values differ from the originals. Check each table’s fiscal month or filing period for the data date.",
+      "derivedNote": "Daily prices from Korea Investment & Securities are excluded from the raw tables. Historical market cap supplements are shown on the comparison screen, and unstored external API responses are not provided as raw data.",
+      "checkedOn": "Terms checked: 2026-11-16. Attribution does not grant permission for commercial use or redistribution.",
+      "sources": {
+        "kis": {
+          "name": "Korea Investment & Securities KIS Developers",
+          "usage": "Korean and US quotes and stock information",
+          "terms": "Subject to the service agreement and quote data terms. Attribution alone does not grant redistribution rights."
+        },
+        "finnhub": {
+          "name": "Finnhub",
+          "usage": "US filed financial statements (Financials As Reported)",
+          "terms": "Providing data or derived results to third parties requires written approval. Personal plans may not be used for business purposes without separate approval."
+        },
+        "dataGoKr": {
+          "name": "Financial Services Commission · Public Data Portal",
+          "usage": "Historical market cap supplement for stock comparison · FSC stock price information",
+          "terms": "KOGL Type 4 (attribution, no commercial use, no modification). Unauthorized provision to third parties and redistribution are prohibited; commercial use requires a separate inquiry to the Korea Exchange, the original owner."
+        },
+        "sec": {
+          "name": "SEC EDGAR",
+          "usage": "US filed financial statements · Company Facts (when Finnhub data is missing or stale)",
+          "terms": "Public filing data from the US Securities and Exchange Commission. Queries respect its fair access rate limits."
+        },
+        "dart": {
+          "name": "FSS OpenDART",
+          "usage": "Korean balance sheets and income statements · single-company key accounts (fnlttSinglAcnt.json)",
+          "terms": "Subject to the OpenDART terms of use and the rights conditions of each dataset. The backend maps accounts and converts amounts to units of 100 million KRW."
+        }
+      }
+    },
+    "nav": {
+      "dataSources": "Data sources",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "refund": "Refund Policy",
+      "login": "Go to sign in"
+    }
+  },
+  "common": {
+    "dataEvidence": {
+      "provider": "Provider:",
+      "krSource": "Korean financials come from OpenDART’s single-company key accounts. The server maps them to the service’s item names and shows amounts in units of 100 million KRW. NCAV is current assets (cras) minus total liabilities (total_lblt).",
+      "usSourceSec": "US financials come from SEC EDGAR Company Facts. bs is the balance sheet, ic the income statement, and cf the cash flow statement. concept is the code identifying the filing item.",
+      "usSourceFinnhub": "US financials come from Finnhub Financials As Reported. bs is the balance sheet, ic the income statement, and cf the cash flow statement. concept is the code identifying the filing item.",
+      "krFields": "fs_div distinguishes consolidated (CFS) from separate (OFS) statements. rcept_no is the filing receipt number. The table period is the statement’s reference date or reporting period.",
+      "usFields": "The table shows amounts before unit conversion and rounding. The table period is the statement’s reference date or reporting period.",
+      "tableLabel": "Raw financial values table",
+      "caption": "{source} raw financial values and data paths",
+      "colPeriod": "Period · filing",
+      "colItem": "Item",
+      "colField": "Source field",
+      "colValue": "Received value",
+      "colUnit": "Unit",
+      "filing": "Original filing",
+      "prev": "Previous",
+      "next": "Next",
+      "pageStatus": "{page} / {pages} · {count, plural, one {# item} other {# items}}",
+      "empty": "No raw financial values were received for this lookup.",
+      "financialData": "Financial data:",
+      "termsLink": "Sources & terms of use",
+      "summary": "Data sources & raw values",
+      "unitEok": "100M KRW",
+      "fields": {
+        "endDate": "Reference date",
+        "startDate": "Period start",
+        "filedDate": "Filing date",
+        "fs_div": "Consolidated/separate",
+        "rcept_no": "Filing receipt no.",
+        "reprt_code": "Report code",
+        "source": "Data provider",
+        "periodType": "Period type",
+        "stac_yymm": "Fiscal month",
+        "cras": "Current assets",
+        "fxas": "Non-current assets",
+        "total_aset": "Total assets",
+        "flow_lblt": "Current liabilities",
+        "fix_lblt": "Non-current liabilities",
+        "total_lblt": "Total liabilities",
+        "cpfn": "Share capital",
+        "cfp_surp": "Capital surplus",
+        "prfi_surp": "Retained earnings",
+        "total_cptl": "Total equity",
+        "sale_account": "Revenue",
+        "sale_cost": "Cost of sales",
+        "sale_totl_prfi": "Gross profit",
+        "depr_cost": "Depreciation",
+        "sell_mang": "SG&A expenses",
+        "bsop_prti": "Operating income",
+        "bsop_non_ernn": "Non-operating income",
+        "bsop_non_expn": "Non-operating expenses",
+        "op_prfi": "Ordinary income",
+        "spec_prfi": "Extraordinary gains",
+        "spec_loss": "Extraordinary losses",
+        "thtr_ntin": "Net income"
+      }
+    },
+    "assetGoal": {
+      "title": "Target assets",
+      "inputLabel": "Target assets ({unit})",
+      "clear": "Clear target",
+      "unsetHint": "0 means no target",
+      "reached": "Target reached",
+      "rate": "Progress to target",
+      "rateLabel": "Target asset progress",
+      "reachedMessage": "You have reached your target.",
+      "remaining": "{amount} left to reach your target.",
+      "saveHint": "Save this month’s assets and debts to see your progress."
+    },
+    "scanRefresh": {
+      "refreshing": "Showing earlier results while checking for the latest list.",
+      "failed": "Couldn’t check the latest list, so earlier results are shown.",
+      "retry": "Try again"
+    },
+    "auth": {
+      "kakaoSignIn": "Sign in with Kakao",
+      "signOut": "Sign out",
+      "welcome": "Welcome, {name}!"
+    },
+    "comparison": {
+      "selectForEtf": "Select to add to ETF",
+      "select": "Select to compare"
+    },
+    "valueMedal": {
+      "title": "Undervaluation score {score}/100 · grade {label} (combines NCAV, P/B, P/E, ROE)"
+    },
+    "searchPreparing": "Preparing stock search",
+    "closeNotice": "Close notification",
+    "passBadge": {
+      "active": "Active",
+      "until": "until {date}",
+      "locked": "Pass required",
+      "lockedSubject": "locked"
+    },
+    "freshness": {
+      "source": "Financial source: {source}",
+      "sourceLabel": "Financial data source",
+      "basis": "Financial data as of {periods}.",
+      "basisAnnual": "Annual financial data as of {periods}."
+    },
+    "analysisPreview": {
+      "price": "₩{value}",
+      "eok": "₩{value}00M",
+      "manShares": "{value}0K shares",
+      "title": "Stock analysis preview",
+      "intro": "Compare the share price with an estimated fair value and see how it was calculated.",
+      "company": "Gaon Precision",
+      "fictional": "Fictional company",
+      "sampleDate": "Sample date",
+      "priceAndFair": "Share price and fair value",
+      "sharePrice": "Share price",
+      "fairEstimate": "NCAV fair value estimate",
+      "howCalculated": "How fair value is calculated",
+      "explanation": "Subtract {liabilities} in total liabilities from {assets} in current assets, then divide by {shares} listed shares.",
+      "keyMetrics": "Key metrics",
+      "fiscalYear": "FY 2025 financials",
+      "times": "{value}",
+      "operatingProfit": "Operating profit",
+      "annualUnit": "Annual · KRW 100M",
+      "year": "{year}",
+      "riskChecks": "Risk checks",
+      "capitalImpairment": "Capital impairment",
+      "none": "None detected"
+    },
+    "paywall": {
+      "stockAnalysis": "Stock analysis",
+      "tryAgain": "Try again",
+      "signIn": "Sign in",
+      "viewSubscription": "View subscription",
+      "checkoutUnavailable": "New subscriptions are currently unavailable.",
+      "signInNote": "Sign in to check your access to stock analysis.",
+      "subscriptionNote": "Analyzing real stocks requires a paid subscription.",
+      "verifyFailed": "We couldn’t verify your subscription. Please try again.",
+      "requiresPaid": "Stock search, screening, analysis, and comparison require a paid subscription.",
+      "features": {
+        "search": {
+          "title": "Stock search",
+          "description": "Find Korean and US stocks by company name or ticker."
+        },
+        "screener": {
+          "title": "Stock screener",
+          "description": "Find Korean and US stocks using financial filters and investing strategies."
+        },
+        "analyze": {
+          "title": "Stock analysis",
+          "description": "Review financial statements, valuation estimates, and risk indicators for a stock."
+        },
+        "compare": {
+          "title": "Stock comparison",
+          "description": "Compare financial metrics and historical price changes across stocks."
+        },
+        "backtest": {
+          "title": "Backtest",
+          "description": "Evaluate strategies and portfolio performance using historical stock screening data."
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "All",
+      "m500": "₩50B+",
+      "m1000": "₩100B+",
+      "m5000": "₩500B+"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "Solid",
+        "trap": "Trap",
+        "plain": "Fair",
+        "weak": "Weak"
+      },
+      "quadrantDesc": {
+        "solid": "Cheap, and you can sell now",
+        "trap": "It may be cheap because of risk",
+        "plain": "Safe, but not especially cheap",
+        "weak": "Neither cheap nor safe"
+      },
+      "chartLabel": "Distribution of {count} watchlist stocks by undervaluation and recoverability. {trap} in the trap zone.",
+      "yAxis": "Recoverability →",
+      "scores": "Undervaluation {value} · Recoverability {safety}",
+      "xAxisLow": "← Expensive",
+      "xAxisHigh": "Undervalued →",
+      "sampleAxes": "Horizontal is <b>how cheap it is</b>; vertical is <b>whether you can sell now</b>.",
+      "sampleTrap": "The <b>trap</b> at the bottom right holds stocks that are cheap because of delisting. Add stocks to your watchlist and we will tell you if any land here.",
+      "trapZone": "{count} in the trap zone",
+      "trapExplain": "These are cheap but hard to sell now. Once delisting is confirmed, the price collapses first and the stock looks <b>even cheaper</b>.",
+      "tapHint": "Tap a dot to see the stock.",
+      "noTrap": "No stocks in the trap zone",
+      "noTrapExplain": "Toward the upper right, stocks are cheap and sellable. The cross is the average of your whole watchlist."
+    },
+    "usage": {
+      "requestFailed": "The request failed.",
+      "title": "Today’s usage",
+      "reset": "Resets at 9 AM KST",
+      "readFailed": "Couldn’t read usage.",
+      "noReason": "The server gave no reason.",
+      "d1RowsRead": "D1 reads",
+      "d1RowsWritten": "D1 writes",
+      "kvReads": "KV reads",
+      "kvWrites": "KV writes",
+      "rows": " rows",
+      "times": " times"
+    }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "What does this service do?",
+          "a": "IdiotQuant finds KOSPI and KOSDAQ stocks using financial criteria such as NCAV, P/B, and P/E, and lets you review the financial metrics and valuations of Korean and US stocks. It also offers date-by-date stock comparison and a compound interest calculator."
+        },
+        "i1": {
+          "q": "Are the screening results buy recommendations?",
+          "a": "No. The results are a list of stocks that meet the financial criteria. They are reference information for researching companies and do not guarantee returns."
+        },
+        "i2": {
+          "q": "What can I use without signing in?",
+          "a": "You can see example stocks and quotes on the home page. Stock screening, analysis, and comparison are available with a paid subscription after you sign in."
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "How do I use stock comparison?",
+          "a": "Add stocks to start comparing at the latest trading day’s price. Add comparison dates to see prices and price changes by date side by side. P/E, P/B, EPS, BPS, and ROE are current metrics, not values as of past dates."
+        },
+        "i1": {
+          "q": "Which price is used if I pick a market holiday?",
+          "a": "If the selected date is a market holiday, the closing price of the latest trading day before it is used, and the actual trading day is shown. If no quote is available, no price is shown."
+        },
+        "i2": {
+          "q": "How is the change rate on the comparison screen calculated?",
+          "a": "The change rate is calculated against each stock’s price on its earliest trading day. The market-cap-converted price is used first; if any date lacks it, closing prices are used for every date. The converted price is each date’s market cap divided by the number of listed shares on the most recent compared trading day, and the market cap of US stocks is derived from the closing price at the time and the share count in SEC filings. Dividends, fees, and taxes are not reflected."
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "What do I enter in the compound interest calculator?",
+          "a": "Enter the initial investment, monthly contribution, annual return, and investment period. Choose simple or compound interest and the compounding frequency to compare the final value and the year-by-year breakdown."
+        },
+        "i1": {
+          "q": "What are the after-tax and real amounts?",
+          "a": "The after-tax amount reflects the tax assumptions set in the calculator, and the real amount reflects the change in purchasing power using the inflation rate you enter. They may differ from how an actual product is taxed or from your personal tax calculation."
+        },
+        "i2": {
+          "q": "Do the results guarantee actual returns?",
+          "a": "The calculator estimates the final amount from the return and contribution terms you enter. If you enter a range of returns, it shows how the final amount varies within that range."
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "What is quant investing?",
+          "a": "Quant investing is a way of choosing stocks by setting numeric criteria on financial metrics or prices. For example, you can look for stocks with a P/B below 0.5."
+        },
+        "i1": {
+          "q": "Do I need to know programming for quant investing?",
+          "a": "No. In stock screening, choose criteria such as NCAV, low P/B, low P/E, or S-RIM to see matching stocks without writing code."
+        },
+        "i2": {
+          "q": "Which quant strategies can I choose on IdiotQuant?",
+          "a": "Asset-based strategies include NCAV (net current asset value ≥ market cap) and low P/B (P/B below 0.5); earnings-based ones include low P/E (P/E below 10, profitable) and the Magic Formula (P/E below 15 and ROE above 10%). You can also choose the Graham criterion (P/E × P/B < 22.5), which combines the two, and the residual income model S-RIM (ROE above 8% and P/B below 1.0)."
+        },
+        "i3": {
+          "q": "Does quant investing always make money?",
+          "a": "A strategy that made money in the past can lose money later. Even among stocks that pass the financial criteria, some companies have consecutive losses or thin trading volume, so look into each company separately before investing."
+        },
+        "i4": {
+          "q": "How do I use the quant stock screener?",
+          "a": "Activating a paid subscription gives you the full screening list and filters, stock analysis, and comparison of up to 20 stocks and 10 dates. The example stocks on the home page can be viewed without signing in."
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV, low P/B, low P/E stock screener",
+      "description": "Screen stocks by financial criteria such as NCAV, P/B, and P/E, and review the financial metrics and valuations of Korean and US stocks. Stock comparison and a compound interest calculator are included.",
+      "keywords": "quant investing|NCAV stocks|undervalued stocks|stock screener|low P/B stocks|low P/E stocks|S-RIM|stock financial analysis|target price|stock comparison|undervalued KOSPI stocks|undervalued KOSDAQ stocks|quant strategy|stock screening|value investing",
+      "ogTitle": "IdiotQuant - NCAV and low P/B stock screener",
+      "ogDescription": "A quant algorithm screens undervalued KOSPI and KOSDAQ stocks every day. NCAV, low P/B, low P/E, and S-RIM strategies included.",
+      "twitterDescription": "A quant algorithm screens undervalued KOSPI and KOSDAQ stocks every day.",
+      "siteDescription": "A stock screener and financial analysis service based on quant strategies",
+      "orgDescription": "A stock screener and financial analysis service based on quant algorithms",
+      "appDescription": "A stock screener that automatically finds undervalued KOSPI and KOSDAQ stocks every day using quant strategies (NCAV, low P/B, low P/E, S-RIM).",
+      "featureList": "NCAV screener, low P/B screener, stock financial analysis, stock valuation, stock comparison, compound interest calculator"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you requested may not exist or may have moved.",
+    "checkAddress": "Please double-check the address you entered.",
+    "backHome": "Back to the main page",
+    "metaTitle": "Page not found | IdiotQuant",
+    "goHome": "Back to home"
+  },
+  "x": {}
 }

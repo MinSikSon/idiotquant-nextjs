@@ -2,6 +2,8 @@ import { cache } from "react";
 import { auth } from "@/auth";
 import { EARLY_ACCESS, earlyAccessDecision, hasPaidResearchAccess, researchPassExpiresAt, type ResearchAccess } from "@/lib/researchAccess";
 import { earlyAccessSince } from "@/lib/server/earlyAccess";
+import { errorText } from "@/lib/server/requestLocale";
+import type { Locale } from "@/i18n/locales";
 import { fetchMemberBilling, getMemberBillingSource, isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 
 export type ResearchPass = { access: ResearchAccess; expiresAt: string | null };
@@ -40,18 +42,19 @@ export const getCurrentResearchPass = cache(async (): Promise<ResearchPass> => g
 
 export const getCurrentResearchAccess = async () => (await getCurrentResearchPass()).access;
 
-export async function requireResearchAccess(userId: string | undefined): Promise<Response | undefined> {
-    return researchAccessDenial(await getResearchAccess(userId));
+export async function requireResearchAccess(userId: string | undefined, locale?: Locale): Promise<Response | undefined> {
+    return researchAccessDenial(await getResearchAccess(userId), locale);
 }
 
-export function researchAccessDenial(access: ResearchAccess): Response | undefined {
+export function researchAccessDenial(access: ResearchAccess, locale?: Locale): Response | undefined {
     if (access === "granted") return;
+    const t = errorText(locale);
 
     const errors = {
-        "signed-out": { status: 401, code: "SIGN_IN_REQUIRED", error: "로그인이 필요합니다." },
-        "early-access-required": { status: 403, code: "EARLY_ACCESS_REQUIRED", error: "얼리액세스를 시작해야 이용할 수 있습니다." },
-        "subscription-required": { status: 403, code: "SUBSCRIPTION_REQUIRED", error: "활성 유료 구독이 필요합니다." },
-        unavailable: { status: 503, code: "SUBSCRIPTION_UNAVAILABLE", error: "구독 상태를 확인할 수 없습니다." },
+        "signed-out": { status: 401, code: "SIGN_IN_REQUIRED", error: t("signInRequired") },
+        "early-access-required": { status: 403, code: "EARLY_ACCESS_REQUIRED", error: t("earlyAccessRequired") },
+        "subscription-required": { status: 403, code: "SUBSCRIPTION_REQUIRED", error: t("subscriptionRequired") },
+        unavailable: { status: 503, code: "SUBSCRIPTION_UNAVAILABLE", error: t("subscriptionUnavailable") },
     } as const;
     const { status, ...error } = errors[access];
     return Response.json({ success: false, ...error }, { status, headers: { "Cache-Control": "private, no-store" } });
