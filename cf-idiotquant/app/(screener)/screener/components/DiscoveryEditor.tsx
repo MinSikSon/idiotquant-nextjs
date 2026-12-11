@@ -17,7 +17,7 @@ import styles from './build.module.css';
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
     const fallback = useTranslations('investmentBuild') as unknown as BuildTranslate;
-    return (key, values) => t.has(key) ? t(key, values) : fallback(key, values);
+    return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
 const STRATEGY_ICONS = {
@@ -91,7 +91,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             build: recipe.build,
             translate: t,
             trees: DISCOVERY_TREES,
-            groupedTrees: { main: 'safety', label: t('safetyTree'), tabs: ['safety', 'trade', 'special'] },
             skills: discoverySkillsFor(country, recipe.strategy),
             beforeTrees: picker,
             floor: id => conditionLevel(floor, id),

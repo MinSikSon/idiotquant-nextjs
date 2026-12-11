@@ -1270,7 +1270,6 @@
     "nodeLabel": "{name}, {level}/{max} 레벨",
     "nodeLocked": "{name}, {level}/{max} 레벨, 잠김: {requirement}",
     "nodeReady": "{name}, 찍을 수 있음",
-    "ready": "찍을 수 있어요",
     "treeReady": "찍을 수 있는 스킬 있음",
     "requirement": "{name} {level}레벨 필요",
     "buildName": "빌드 이름",
@@ -1526,7 +1525,6 @@
     "title": "내 투자 빌드",
     "strategy": "기본 전략",
     "direct": "직접 설정",
-    "safetyTree": "안전",
     "pointBreakdown": "기본 전략 {preset}포인트 · 추가 {extra}포인트",
     "presetLevel": "{label} · 기본 전략",
     "basePoints": "기본 전략 · {points}포인트",
@@ -1562,16 +1560,12 @@
         "label": "수익",
         "desc": "이익과 현금흐름"
       },
-      "trade": {
-        "label": "거래",
-        "desc": "시가총액과 거래대금"
-      },
       "safety": {
-        "label": "위험",
-        "desc": "거래 상태와 재무 위험"
+        "label": "안전",
+        "desc": "거래 상태·규모와 위험"
       },
       "special": {
-        "label": "종목 유형",
+        "label": "특수",
         "desc": "보통주와 상장 유형"
       }
     },
@@ -1630,6 +1624,11 @@
     "requirement": "{name} {level}레벨 필요",
     "levelOf": "{level}/{max} 레벨",
     "levelRow": "{level}레벨 · {label}",
-    "lockedDesc": "이 스킬을 열려면 {requirement}"
+    "lockedDesc": "이 스킬을 열려면 {requirement}",
+    "previewTitle": "이 빌드의 종목",
+    "previewHint": "빌드 점수 순 · 찍으면 바로 바뀌어요",
+    "previewAll": "{count}종목 전체 보기",
+    "previewEmpty": "이 빌드에 맞는 종목이 없어요.",
+    "previewScore": "{score}점"
   }
 }

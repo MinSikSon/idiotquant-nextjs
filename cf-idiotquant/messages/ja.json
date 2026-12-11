@@ -1270,7 +1270,6 @@
     "nodeLabel": "{name}、レベル {level}/{max}",
     "nodeLocked": "{name}、レベル {level}/{max}、ロック中: {requirement}",
     "nodeReady": "{name}、取得できます",
-    "ready": "取得できます",
     "treeReady": "取得できるスキルあり",
     "requirement": "{name} レベル{level}が必要",
     "buildName": "ビルド名",
@@ -1526,7 +1525,6 @@
     "title": "銘柄発掘スキル",
     "strategy": "基本戦略",
     "direct": "自分で設定",
-    "safetyTree": "安全性",
     "pointBreakdown": "基本戦略 {preset} · 追加 {extra}ポイント",
     "presetLevel": "{label} · 基本戦略",
     "basePoints": "基本戦略 · {points}ポイント",
@@ -1555,23 +1553,19 @@
     "editNotice": "条件を変えると、該当銘柄数の見込みが更新されます。",
     "trees": {
       "value": {
-        "label": "割安度",
+        "label": "バリュー",
         "desc": "株価と企業価値"
       },
       "quality": {
-        "label": "収益性",
+        "label": "収益",
         "desc": "利益とキャッシュフロー"
       },
-      "trade": {
-        "label": "取引",
-        "desc": "時価総額と売買代金"
-      },
       "safety": {
-        "label": "リスク",
-        "desc": "取引状況と財務リスク"
+        "label": "安全",
+        "desc": "取引状況・規模とリスク"
       },
       "special": {
-        "label": "銘柄区分",
+        "label": "特殊",
         "desc": "株式の種類と上場区分"
       }
     },
@@ -1605,6 +1599,11 @@
         "name": "52週安値圏"
       }
     },
-    "failed": "抽出に失敗しました。もう一度お試しください。"
+    "failed": "抽出に失敗しました。もう一度お試しください。",
+    "previewTitle": "このビルドの銘柄",
+    "previewHint": "ビルドスコア順・取るとすぐ更新",
+    "previewAll": "{count}銘柄をすべて見る",
+    "previewEmpty": "このビルドに合う銘柄はありません。",
+    "previewScore": "{score}点"
   }
 }

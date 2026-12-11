@@ -15,7 +15,7 @@ const BUILD_OFF: Required<BuildFilters> = {
     excludePreferred: false, excludeHoldings: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false,
 };
 
-export type TreeId = 'value' | 'quality' | 'safety' | 'special' | 'trade';
+export type TreeId = 'value' | 'quality' | 'safety' | 'special';
 export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[] = [
     { id: 'value', label: '가치', desc: '싸게 사기' },
     { id: 'quality', label: '수익', desc: '돈 버는 회사' },

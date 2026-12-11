@@ -22,7 +22,6 @@ export type BuildEditorOptions = {
     build: Build;
     translate: BuildTranslate;
     trees: readonly TreeId[];
-    groupedTrees?: { main: TreeId; label: string; tabs: readonly TreeId[] };
     skills: readonly Skill<ConditionId>[];
     beforeTrees: ReactNode;
     pointsSpent: (build: Build, tree?: TreeId) => number;
@@ -75,9 +74,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const build = editor?.build ?? localBuild;
     const setBuild = (next: Build) => { if (!editor) setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
-    const [groupTree, setGroupTree] = useState<TreeId>(editor?.groupedTrees?.main ?? 'safety');
-    const group = editor?.groupedTrees;
-    const visibleTrees = group ? trees.filter(id => id === group.main || !group.tabs.includes(id)) : trees;
     const [selected, setSelected] = useState<ConditionId | null>(null);
     const selectedControl = useRef<HTMLButtonElement>(null);
     const skillPanel = useRef<HTMLDivElement>(null);
@@ -89,7 +85,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setSeenRequest(guideRequest);
         setGuideStep(0);
         setTree('value');
-        if (group) setGroupTree(group.main);
         setSelected(null);
     }
 
@@ -225,29 +220,20 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         {editor?.beforeTrees}
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
-            {visibleTrees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
+            {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
-                {group?.main === id ? group.label : text.tree(id).label}<em className="tabular-nums">{group?.main === id ? group.tabs.reduce((sum, tab) => sum + pointsIn(tab), 0) : pointsIn(id)}</em>
-                {tree !== id && allSkills.some(entry => (entry.tree === id || (group?.main === id && group.tabs.includes(entry.tree))) && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
+                {text.tree(id).label}<em className="tabular-nums">{pointsIn(id)}</em>
+                {tree !== id && allSkills.some(entry => entry.tree === id && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
             </button>)}
         </div>
 
         <div ref={editor ? undefined : bindTrees} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
-            {visibleTrees.map(id => {
-                const grouped = group?.main === id;
-                const activeTree = grouped ? groupTree : id;
-                const label = grouped ? group.label : text.tree(id).label;
-                const skills = allSkills.filter(entry => entry.tree === activeTree);
+            {trees.map(id => {
+                const label = text.tree(id).label;
+                const skills = allSkills.filter(entry => entry.tree === id);
                 return <div key={id} id={`build-tree-${id}`} role="tabpanel" data-tree={id} data-active={tree === id}
                     aria-label={t('treePanel', { tree: label })} className={styles.tree}>
-                    <h3 className={styles.treeHead}>{label}{!grouped &&
-                        <small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small>}</h3>
-                    {grouped && <div role="group" aria-label={label} className={styles.groupTabs}>
-                        {group.tabs.map(tab => <button key={tab} type="button" aria-pressed={activeTree === tab} onClick={() => { if (activation && tab !== activeTree) setSelected(null); setGroupTree(tab); }}>
-                            {text.tree(tab).label}
-                            {pointsIn(tab) > 0 && <> · {pointsIn(tab)}</>}
-                        </button>)}
-                    </div>}
+                    <h3 className={styles.treeHead}>{label}<small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small></h3>
                     <div className={styles.canvas}>
                         <svg aria-hidden="true" className={styles.lines} viewBox="0 0 100 420" preserveAspectRatio="none">
                             {skills.filter(entry => entry.requires).map(entry => {
@@ -261,13 +247,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const level = levelOf(entry.id);
                             const base = floor(entry.id);
                             const bonus = base > 0 && level === base;
-                            const customPreset = bonus && !editor?.usesStandardPresetLevels(entry.id);
                             const locked = !unlocked(entry);
                             const ready = isReady(entry);
                             const inactive = level > 0 && activation?.isDisabled(entry.id);
                             const chosen = selected === entry.id;
                             const open = !!activation && level > 0 && !locked && chosen;
-                            const current = level > 0 ? text.levelLabel(entry, level - 1) : null;
                             const name = text.skillName(entry.id);
                             const label = locked
                                 ? t('nodeLocked', { name, level, max: maxLevel(entry), requirement: requirementText(entry) })
@@ -282,10 +266,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             };
                             const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
                             const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>;
-                            const caption = <>
-                                <span className={styles.name}>{name}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : customPreset ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
-                            </>;
+                            // 조건 문구·잠금 조건은 노드를 눌러 여는 창에서 보여 준다.
+                            const caption = <span className={styles.name}>{name}</span>;
                             if (activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
                                     ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>

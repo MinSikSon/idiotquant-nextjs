@@ -40,6 +40,8 @@ import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { BuildPreview } from "./components/BuildPreview";
+import { buildWords } from "./buildWords";
 import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -78,6 +80,7 @@ const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] mi
 // 비로그인에게 보여 주는 줄 수. 검색엔진과 처음 온 사람에게 "무엇이 나오는 화면인지"는
 // 보여 주되, 목록 전체는 계정이 있어야 본다.
 const PREVIEW_SIZE = 10;
+const BUILD_PREVIEW_SIZE = 10;
 
 // 밸류에이션 필터 프리셋 (0 = 미적용)
 const PBR_MAX_PRESETS = [0.5, 0.7, 1.0];   // PBR 이하
@@ -989,6 +992,18 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const isLoading = scanLoading;
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = ncavDailyList.state === 'rejected';
+
+    // 넓은 화면에서 빌드 옆에 보이는 상위 10종목. 아직 적용하지 않은 빌드(draft)로 바로 바뀐다.
+    const buildPreview = useMemo(() => {
+        if (!discovery || scanLoading || resultsFailed) return { stocks: [], total: null };
+        const matching = applyDiscovery(baseList, country, draftRecipe);
+        const scores = rankDiscovery(matching, draftRecipe, buildWords(discoveryText, country).reasons);
+        const top = scores ?? sortList([...matching], DEFAULT_SORT, 'desc').map(row => ({ row, score: null, reasons: [] }));
+        return {
+            total: matching.length,
+            stocks: top.slice(0, BUILD_PREVIEW_SIZE).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
+        };
+    }, [discovery, scanLoading, resultsFailed, baseList, country, draftRecipe, discoveryText]);
     const resultName = t("scanData");
 
     const bindDiscoveryLocation = useCallback((element: HTMLDivElement | null) => {
@@ -1409,9 +1424,15 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
-                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget}
-                    countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
-                    guideRequest={buildGuideRequest} onApply={applyRecipe} />
+                <div className={styles.discoveryLayout}>
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget}
+                        countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
+                        guideRequest={buildGuideRequest} onApply={applyRecipe} />
+                    <BuildPreview t={discoveryText} total={buildPreview.total} disabled={discoveryOverBudget}
+                        stocks={buildPreview.stocks.map(stock => ({ ...stock, name: stockName(stock) }))}
+                        onOpen={stock => openStockDetails(stock.ticker, buildPreview.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name)}
+                        onShowAll={applyRecipe} />
+                </div>
             </div>}
             {!discovery && path === '/screener/legacy' && <div className="service-container flex justify-end">
                 <Link href={`/screener${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('newScreen')}</Link>
