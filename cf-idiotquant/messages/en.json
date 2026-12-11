@@ -1507,5 +1507,384 @@
     "paidMonthly": "{price} billed monthly · Korean VAT included",
     "pretaxAnnual": "{price} per year before tax",
     "pretaxMonthly": "{price} per month before tax"
+  },
+  "gameSituations": {
+    "report": {
+      "name": "Nights with the Reports",
+      "scene": "There were days I stayed late and read every report to the last page.",
+      "short": "Regime + turns left",
+      "effect": "Shows the current regime, its average move per turn, and how many more turns it lasts. Counts as a thesis for this turn’s buy.",
+      "when": "Before deciding what to recommend.",
+      "how": "Owned from the start"
+    },
+    "split": {
+      "name": "Habit of Splitting Orders",
+      "scene": "Never putting it all in at once was the one thing that stuck.",
+      "short": "Half fees",
+      "effect": "Pay only half the commission and transaction tax this turn.",
+      "when": "When buying in several steps.",
+      "how": "Owned from the start"
+    },
+    "burned": {
+      "name": "Been Burned Before",
+      "scene": "Once before, too, I had taken a big hit.",
+      "short": "Blocks 40% of drops",
+      "effect": "Cuts only this turn’s downside by 40%. Gains are untouched.",
+      "when": "When the regime looks down.",
+      "how": "Owned from the start"
+    },
+    "phone": {
+      "name": "When the Phone Rang First",
+      "scene": "There was a time someone told me things before I even asked.",
+      "short": "Preview next turn",
+      "effect": "Draws the next turn’s move on the chart as a ghost candle. Counts as a thesis for this turn’s buy.",
+      "when": "When this turn looks risky.",
+      "how": "Finish a chapter with 60+ energy"
+    },
+    "stoploss": {
+      "name": "The Day I Learned Stop-Loss",
+      "scene": "That day I admitted for the first time it could go lower.",
+      "short": "Auto-sell at −8%",
+      "effect": "For the next 3 turns, sells everything on the spot if a day drops below −8%.",
+      "when": "When you must hold but you’re scared.",
+      "how": "Get stopped out three times"
+    },
+    "explained": {
+      "name": "A Loss I Can Explain",
+      "scene": "I lost, but I could say why. That made all the difference.",
+      "short": "Half thesis loss",
+      "effect": "If you recommend with a thesis and lose, the energy you lose is halved.",
+      "when": "When you have a thesis but the outcome feels shaky.",
+      "how": "Lose three times with a thesis"
+    },
+    "kimsmile": {
+      "name": "The Day Mr. Kim Smiled",
+      "scene": "He smiled. The first time since 1997.",
+      "short": "Keep energy this turn",
+      "effect": "Energy doesn’t decay on its own this turn. Counts as a thesis for this turn’s buy.",
+      "when": "When you’re down to your last bit of energy.",
+      "how": "Earn for Mr. Kim with a thesis three times in a row"
+    },
+    "patience": {
+      "name": "Learned to Wait",
+      "scene": "I learned that doing nothing is the hardest thing of all.",
+      "short": "Keep energy + defense",
+      "effect": "Energy doesn’t decay this turn, and drops shrink by 20%.",
+      "when": "While waiting for the regime to change.",
+      "how": "Wait five times in one chapter"
+    },
+    "margin": {
+      "name": "Bought on Margin Once",
+      "scene": "I bought with money I didn’t have. It worked. The next part was the problem.",
+      "short": "Up to 2× cash",
+      "effect": "Buy up to twice your cash this turn. In exchange, 5% of this turn’s cash goes to interest.",
+      "when": "When you’re sure. And that’s exactly when it’s most dangerous.",
+      "how": "Lose three times recommending without a thesis"
+    },
+    "bottom": {
+      "name": "Seen the Bottom",
+      "scene": "I lost everything once. After that the market looked a little different.",
+      "short": "Regime + next regime",
+      "effect": "Shows the current regime, turns left, and even what comes next. Counts as a thesis for this turn’s buy.",
+      "when": "Right as the round opens.",
+      "how": "Lose all the money in your care"
+    },
+    "spread": {
+      "name": "Not in One Basket",
+      "scene": "I split it three ways, and when one collapsed the office still stood.",
+      "short": "No fees",
+      "effect": "Pay no commission or transaction tax this turn.",
+      "when": "When closing several positions at once.",
+      "how": "End a chapter holding three stocks"
+    },
+    "insider": {
+      "name": "Insider Tip",
+      "scene": "Nobody asked where I heard it.",
+      "short": "Preview next 2 turns",
+      "effect": "Preview the next 2 turns’ moves. But this **does not count as a thesis** — you didn’t research it, you overheard it.",
+      "when": "When you want to know but can’t explain how.",
+      "how": "Win three times recommending without a thesis"
+    },
+    "everyone": {
+      "name": "Everyone Else Got Rich",
+      "scene": "From the day I heard the neighbor doubled his money, I couldn’t hear anything else.",
+      "short": "No thesis this turn",
+      "effect": "You can’t give a thesis this turn. Whatever you hold, it becomes “Just trust me.”",
+      "when": "Not a card you play because you want to.",
+      "how": "Lose once recommending without a thesis"
+    }
+  },
+  "gameChapters": {
+    "stocks": {
+      "daesung": {
+        "name": "Daesung Heavy",
+        "blurb": "The heavy industry I used to cover"
+      },
+      "dongbang": {
+        "name": "Dongbang Shipping",
+        "blurb": "First to get hit by the exchange rate"
+      },
+      "cheongwoo": {
+        "name": "Cheongwoo Foods",
+        "blurb": "Never goes up, never goes down"
+      },
+      "hanbit": {
+        "name": "Hanbit Semi",
+        "blurb": "Coming back on exports"
+      },
+      "taepyeong": {
+        "name": "Taepyeong Steel",
+        "blurb": "Survived the restructuring"
+      },
+      "nuri": {
+        "name": "Nuri Soft",
+        "blurb": "First-gen KOSDAQ internet"
+      },
+      "geoin": {
+        "name": "Giant.com",
+        "blurb": "The face of the mania"
+      },
+      "mirae": {
+        "name": "Mirae Bio",
+        "blurb": "The last venture IPO"
+      },
+      "mujin": {
+        "name": "Mujin Holdings",
+        "blurb": "Listed after the crash"
+      }
+    },
+    "chapters": {
+      "1997": {
+        "title": "Prologue",
+        "narration": [
+          "November 1997. Talk that the firm was shaky had been around since summer.",
+          "I said it was fine. Saying that was my job.",
+          "I still have ₩25M of client money. I haven’t put it anywhere."
+        ],
+        "news": {
+          "good": [
+            "Government announces market stabilization plan",
+            "Intervention to defend the won"
+          ],
+          "bad": [
+            "Kia declared in default",
+            "Merchant banks suspended",
+            "Won breaks 1,700 per dollar",
+            "Korea applies for IMF bailout",
+            "Two brokerages default"
+          ]
+        }
+      },
+      "1998": {
+        "title": "From the Bottom",
+        "narration": [
+          "January 1998. The firm is gone.",
+          "The people who trusted my word lost that money.",
+          "I rented an office on the third floor of a Myeongdong alley."
+        ],
+        "news": {
+          "good": [
+            "Exports boom on the weak won",
+            "Foreigners turn net buyers",
+            "Rate cut",
+            "Restructuring wraps up"
+          ],
+          "bad": [
+            "Unemployment hits record",
+            "Corporate bond issue fails",
+            "Major shareholder sells stake",
+            "Capital reduction decided"
+          ]
+        }
+      },
+      "1999": {
+        "title": "Fever",
+        "narration": [
+          "January 1999.",
+          "People started calling again.",
+          "Only this time they didn’t want to hear what I had to say."
+        ],
+        "news": {
+          "good": [
+            "Flood of new KOSDAQ listings",
+            "Stock hits limit-up 15 days straight",
+            "Filing: entering the internet business",
+            "Stock split announced",
+            "Bonus share issue announced"
+          ],
+          "bad": [
+            "Probe into price manipulation",
+            "Major shareholder sale filed",
+            "Critics: filings with no earnings"
+          ]
+        }
+      },
+      "2000": {
+        "title": "The Bill",
+        "narration": [
+          "January 2000.",
+          "Everyone knew how much they’d made last year.",
+          "Nobody asked how they’d made it."
+        ],
+        "news": {
+          "good": [
+            "Oversold bounce",
+            "Share buyback announced",
+            "Government stabilization fund"
+          ],
+          "bad": [
+            "KOSDAQ cut in half",
+            "Nasdaq plunges −8% overnight",
+            "Margin calls on major shareholders",
+            "Delisting review",
+            "Auditor disclaims opinion"
+          ]
+        }
+      }
+    }
+  },
+  "gameClients": {
+    "kim": {
+      "name": "Mr. Kim",
+      "blurb": "Lost his severance because of me. Slow to trust."
+    },
+    "mother": {
+      "name": "Mother",
+      "blurb": "Accepts even without a thesis. Which is why losing hurts most."
+    },
+    "park": {
+      "name": "Park",
+      "blurb": "My junior. Knows more than me. Turns down weak theses."
+    },
+    "choi": {
+      "name": "Boss Choi",
+      "blurb": "Loan shark. Moves on interest, not people."
+    }
+  },
+  "game": {
+    "orders": {
+      "noClient": {
+        "label": "Nobody’s here",
+        "sub": "No one to pitch to today"
+      },
+      "done": {
+        "label": "Pitched today",
+        "sub": "Undo to pitch again"
+      },
+      "refused": {
+        "label": "They shook their head",
+        "sub": "That’s it for today"
+      },
+      "soldToday": {
+        "label": "Cashed out today",
+        "sub": "Undo to pitch"
+      },
+      "fullyInvested": {
+        "label": "No cash to put in",
+        "sub": "Sell to free up cash"
+      },
+      "notEnoughCash": {
+        "label": "Not enough cash",
+        "sub": "Less than one share"
+      }
+    },
+    "sell": {
+      "nothing": {
+        "label": "Nothing held"
+      },
+      "tradedToday": {
+        "label": "Traded today",
+        "sub": "Undo to trade again"
+      },
+      "none": {
+        "label": "Sell now"
+      }
+    },
+    "research": {
+      "none": "Research this stock — energy {cost}",
+      "thisStock": "Researched — you have a thesis",
+      "otherStock": "Researched {other} this turn",
+      "afterRecommend": "Already pitched — research comes first",
+      "soldToday": "Cashed out — no pitching this turn",
+      "noEnergy": "No energy to research ({cost} needed)"
+    },
+    "verdict": {
+      "buy": {
+        "head": "Now’s the time",
+        "sub": "A rising regime. You can pitch with a thesis"
+      },
+      "avoid": {
+        "head": "Not this one",
+        "sub": "A falling regime. Pitch it and you lose, thesis or not"
+      },
+      "unclear": {
+        "head": "Can’t tell",
+        "sub": "No direction. Not worth a bet"
+      },
+      "unknown": {
+        "head": "Not researched yet",
+        "sub": "Research to reveal the regime"
+      }
+    },
+    "recall": {
+      "bull": {
+        "head": "This turn went up",
+        "sub": "You lived it. Worth researching"
+      },
+      "bear": {
+        "head": "This turn went down",
+        "sub": "You lived it. Save your energy"
+      },
+      "chop": {
+        "head": "This turn was murky",
+        "sub": "You lived it. Not a spot to bet"
+      }
+    },
+    "energyReason": {
+      "thesisGain": "A gain you can explain",
+      "thesisLoss": "A loss you can explain",
+      "blindGain": "Luck isn’t skill",
+      "blindLoss": "It was a gamble"
+    },
+    "check": {
+      "accepted": "{who} accepted. Dice {dice} · needs {need}+",
+      "refused": "{who} shook their head. Dice {dice} · needs {need}+"
+    },
+    "regime": {
+      "bull": "Bull",
+      "bear": "Bear",
+      "chop": "Sideways"
+    },
+    "engine": {
+      "noStock": "No such stock.",
+      "notListed": "Not listed yet.",
+      "noPrice": "Couldn’t read the price.",
+      "notEnoughCash": "Cash is less than one share.",
+      "nothingToSell": "No shares to sell."
+    },
+    "cut": {
+      "again": "Loop {cycle} — back to the start.",
+      "entrusted": "I’m holding {money} of client money. Not invested anywhere yet.",
+      "wallet": "My wallet has {money} left from my salary.",
+      "debtToCome": "When this year ends, {money} of debt will remain.",
+      "december": "December {year}",
+      "cycleEnd": "End of loop {cycle}",
+      "wokeUp": "I closed my eyes, opened them, and it was December 1997 again.",
+      "nextCycle": "Now it’s loop {cycle}.",
+      "repaid": "Paid off",
+      "debtZero": "The debt hit zero on loop {cycle}.",
+      "noMoreLoops": "No more going back.",
+      "openedOffice": "I opened the office door.",
+      "returnLine": "Client money {pct}%",
+      "energyLine": "Energy {energy}",
+      "feeLine": "Fee {money} — into the wallet",
+      "walletLine": "Wallet {money}",
+      "debtLine": "Debt left {money}",
+      "debtPaid": "Debt fully paid",
+      "earnedLine": "Newly lived {count, plural, one {# card} other {# cards}}",
+      "idle": "Never pitched once.",
+      "settlement": "{year} results",
+      "winter": "Winter {year}"
+    }
   }
 }
