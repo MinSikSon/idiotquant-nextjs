@@ -9,7 +9,7 @@ const n = (value: number) => value.toLocaleString();
 
 // 아래 가치평가 모델의 지표 이름·표 머리·계산식·각주·배수 문구는 한국어 원문 키다. 화면(ValuationSection)이
 // i18n/financial-labels 로 사전을 찾아 언어별로 바꾸고, "원"·"배"·"영구성장" 값은 같은 화면이 원문을 읽어 바꾼다.
-// 그래서 그 줄들은 i18n-ignore 로 둔다. title·description 은 어느 화면도 그리지 않는다.
+// 그래서 그 줄들은 i18n-ignore 로 둔다. title 은 공유 결과가 같은 방식으로 바꾸고, description 은 어디서도 그리지 않는다.
 
 export const ONE_HUNDRED_MILLION = 100000000;
 
@@ -149,7 +149,7 @@ export function calculateKrNcav(kiBS: any, kiChart: any): ValuationResult {
     });
 
     return {
-        title: "NCAV 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "NCAV 청산가치 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "벤자민 그레이엄의 청산가치 기반 계량 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "NCAV = 유동자산 - 총부채", // i18n-ignore financial-labels 원문 키
         headers: ["가중치 (배수)", "기준가 대비", "주당 평가액"], // i18n-ignore financial-labels 원문 키
@@ -193,7 +193,7 @@ export function calculateKrSRIM(kiBS: any, kiIS: any, kiChart: any, baseKe: numb
     });
 
     return {
-        title: "S-RIM 초과수익 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "S-RIM 초과수익 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "사경인 회계사의 한국형 초과이익가치 평가 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "적정 가치 = 자기자본 × (ROE / 요구수익률)", // i18n-ignore financial-labels 원문 키
         headers: ["요구수익률 (Ke)", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -241,7 +241,7 @@ export function calculateKrDCF(kiCF: any, kiChart: any, wacc: number = 10.0, ter
     });
 
     return {
-        title: "DCF 현금흐름할인 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "DCF 현금흐름할인 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "미래 5개년 영업 현금 흐름을 WACC 할인율로 현가화한 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "기업가치 = ∑[FCF / (1+WACC)^t] + [Terminal Value / (1+WACC)^5]", // i18n-ignore financial-labels 원문 키
         headers: ["성장률 영구 시나리오", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -276,7 +276,7 @@ export function calculateKrMultipliers(kiBS: any, kiIS: any, kiChart: any): Valu
     });
 
     return {
-        title: "PER Multiplier 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "PER Multiplier 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "수익성 지표에 적정 주가수익배수 타겟을 적용하여 산출합니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "적정 주가 = EPS × Target PER", // i18n-ignore financial-labels 원문 키
         headers: ["타겟 멀티플 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -309,7 +309,7 @@ export function calculateKrPbrBand(kiBS: any, kiChart: any): ValuationResult {
     });
 
     return {
-        title: "PBR 밴드 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "PBR 밴드 청산가치 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "순자산(장부가치) 대비 주가배율 밴드를 적용한 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "적정 주가 = BPS × Target PBR", // i18n-ignore financial-labels 원문 키
         headers: ["타겟 PBR 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -352,7 +352,7 @@ export function calculateUsNcav(finnhub: FinnhubFinancialsAsReportedType, detail
     });
 
     return {
-        title: "미국 NCAV 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "미국 NCAV 청산가치 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "Benjamin Graham's Asset-driven Strategy.",
         formula: "NCAV = Current Assets - Total Liabilities",
         headers: ["평가 기준 (배수)", "기준가 대비", "주당 평가액"], // i18n-ignore financial-labels 원문 키
@@ -390,7 +390,7 @@ export function calculateUsSRIM(finnhub: FinnhubFinancialsAsReportedType, detail
     });
 
     return {
-        title: "미국 S-RIM 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "미국 S-RIM 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "Residual Income Valuation Model for US Securities.",
         formula: "Fair Value = Equity × (ROE / Ke)",
         headers: ["요구수익률 기준(Ke)", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -426,7 +426,7 @@ export function calculateUsPEG(finnhub: FinnhubFinancialsAsReportedType, detail:
     });
 
     return {
-        title: "미국 주식 PEG 가치성장 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "미국 주식 PEG 가치성장 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "피터 린치의 성장성 대비 주가 수익 비율 밸류에이션 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "Target Price = EPS × 이익성장률 × Target PEG", // i18n-ignore financial-labels 원문 키
         headers: ["Target PEG", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -475,7 +475,7 @@ export function calculateUsDCF(finnhub: FinnhubFinancialsAsReportedType, detail:
     });
 
     return {
-        title: "미국 주식 DCF 현금흐름 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "미국 주식 DCF 현금흐름 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "미래 5개년 현금 인프라에 자본비용을 반영한 전통 할인 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "Fair Value = [∑PV of FCF] + PV of Terminal Value",
         headers: ["영구 성장률", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
@@ -510,7 +510,7 @@ export function calculateUsMultipliers(finnhub: FinnhubFinancialsAsReportedType,
     });
 
     return {
-        title: "미국 주식 PER Multiplier 모델", // i18n-ignore 화면에 그리지 않는 필드
+        title: "미국 주식 PER Multiplier 모델", // i18n-ignore 원문 키 — 공유 결과(lib/share/analysis)가 사전으로 바꾼다
         description: "미국 S&P500 및 동종 멀티플을 적용한 가치 추정 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "적정 주가 = Net Income / Shares × Target PER", // i18n-ignore financial-labels 원문 키
         headers: ["타겟 PER 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키

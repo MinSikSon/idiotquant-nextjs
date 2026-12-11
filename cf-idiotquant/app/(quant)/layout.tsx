@@ -1,4 +1,6 @@
-import { QUANT_FAQ, faqSchema } from '@/lib/seo-content';
+import { faqFromMessages, faqSchema } from '@/lib/seo-content';
+import { serverMessages } from '@/lib/server/requestLocale';
+import type { Locale } from '@/i18n/locales';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -32,10 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const jsonLdFaq = faqSchema(QUANT_FAQ, '/quant');
 
 export default async function QuantLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations('quant.meta');
+  const locale = await getLocale() as Locale;
+  const jsonLdFaq = faqSchema(faqFromMessages(serverMessages(locale), 'quant'), '/quant', locale);
   const jsonLdBreadcrumb = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -50,7 +53,7 @@ export default async function QuantLayout({ children }: { children: React.ReactN
     '@type': 'Article',
     headline: t('ogTitle'),
     description: t('articleDescription'),
-    inLanguage: await getLocale(),
+    inLanguage: locale,
     author: { '@type': 'Organization', name: 'IdiotQuant', url: 'https://idiotquant.com' },
     publisher: {
       '@type': 'Organization',

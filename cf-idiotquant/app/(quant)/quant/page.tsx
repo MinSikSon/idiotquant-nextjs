@@ -1,6 +1,8 @@
-import { QUANT_FAQ as FAQ } from '@/lib/seo-content';
+import { faqFromMessages } from '@/lib/seo-content';
+import { serverMessages } from '@/lib/server/requestLocale';
+import type { Locale } from '@/i18n/locales';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowRight, Filter, Search, Calculator } from 'lucide-react';
 import { STRATEGY_PRESETS_CLIENT } from '@/lib/constants/strategies';
 import type ko from '@/messages/ko.json';
@@ -28,6 +30,7 @@ const TOOLS = [
 
 export default async function QuantPage() {
   const t = await getTranslations('quant');
+  const FAQ = faqFromMessages(serverMessages(await getLocale() as Locale), 'quant');
   const strategies = await getTranslations('strategies');
   return (
     <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
