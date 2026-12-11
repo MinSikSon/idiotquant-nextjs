@@ -19,6 +19,7 @@
  */
 
 import { Component, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import { clear } from "@/lib/rogue/storage";
 
@@ -28,6 +29,11 @@ interface Props {
 
 interface State {
     error: Error | null;
+}
+
+/** 클래스 컴포넌트는 훅을 못 쓴다 — 문구 한 줄만 함수 컴포넌트로 옮겨 읽는다. */
+function Say({ k }: { k: "boundary.title" | "boundary.body" | "boundary.reset" }) {
+    return useTranslations("gameUi")(k);
 }
 
 export default class GameBoundary extends Component<Props, State> {
@@ -54,16 +60,16 @@ export default class GameBoundary extends Component<Props, State> {
         return (
             <div className="grid h-full w-full place-items-center bg-[var(--rg-bg)] p-4">
                 <div className="max-w-[420px] border border-[var(--rg-line)] bg-[var(--rg-panel)] p-4 font-[family-name:var(--font-plex-mono)] text-[13px] text-[var(--rg-text)]">
-                    <p className="mb-2 text-[var(--rg-strong)]">게임을 계속할 수 없습니다.</p>
+                    <p className="mb-2 text-[var(--rg-strong)]"><Say k="boundary.title" /></p>
                     <p className="mb-3 text-[var(--rg-muted)]">
-                        진행 중인 판을 지우고 새 판을 시작할 수 있습니다. 도감과 지난 판 기록은 남습니다.
+                        <Say k="boundary.body" />
                     </p>
                     <button
                         type="button"
                         onClick={this.restart}
                         className="rounded-[2px] border border-[var(--rg-line)] px-3 py-1 text-[var(--rg-strong)] hover:bg-[var(--rg-raised)]"
                     >
-                        저장을 지우고 새 판
+                        <Say k="boundary.reset" />
                     </button>
                     <pre className="mt-3 max-h-24 overflow-auto whitespace-pre-wrap text-[11px] text-[var(--rg-ghost)]">
                         {this.state.error.message}

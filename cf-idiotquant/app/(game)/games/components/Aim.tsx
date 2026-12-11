@@ -10,6 +10,7 @@
  * 지금 무엇을 하는 중인지가 화면에 크게 적혀 있어야 한다 — 그것이 제목 줄이다.
  */
 
+import { useTranslations } from "next-intl";
 import Panel from "./Panel";
 
 const CELLS: ({ dx: number; dy: number; label: string } | null)[] = [
@@ -41,8 +42,9 @@ export default function Aim({
     accent?: string;
     closeKey?: string;
 }) {
+    const t = useTranslations("gameUi");
     return (
-        <Panel side={side} accent={accent} closeKey={closeKey} title={title} onClose={onCancel} footer="방향키·hjkl·yubn 로도 겨눌 수 있습니다.">
+        <Panel side={side} accent={accent} closeKey={closeKey} title={title} onClose={onCancel} footer={t("aimFooter")}>
             <p className="mb-3 text-[var(--rg-muted)]">{what}</p>
             <div className="mx-auto grid w-[168px] grid-cols-3 gap-1">
                 {CELLS.map((c, i) =>

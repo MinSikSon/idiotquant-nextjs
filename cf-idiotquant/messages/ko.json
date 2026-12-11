@@ -2233,5 +2233,59 @@
       "armor": "입고 있다",
       "ring": "끼고 있다"
     }
+  },
+  "gameUi": {
+    "dir": {
+      "upLeft": "왼쪽 위",
+      "up": "위",
+      "upRight": "오른쪽 위",
+      "left": "왼쪽",
+      "rest": "제자리에서 쉰다",
+      "right": "오른쪽",
+      "downLeft": "왼쪽 아래",
+      "down": "아래",
+      "downRight": "오른쪽 아래"
+    },
+    "autoPickup": "아이템 자동 줍기 {state}",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "autoPickupShort": "자동줍기",
+    "options": "옵션",
+    "map": {
+      "label": "지하 {depth}층 지도",
+      "offscreen": "{tag} 는 화면 밖 {dist}칸{down}{hunger}",
+      "downSuffix": ", 쓰러짐",
+      "down": "쓰러짐",
+      "hungerTitle": "배고픔 상태: {label}"
+    },
+    "hunger": {
+      "hungry": "배고픔",
+      "weak": "허약",
+      "faint": "기진"
+    },
+    "close": "닫기",
+    "closeKey": "닫기 ({key})",
+    "aimFooter": "방향키·hjkl·yubn 로도 겨눌 수 있습니다.",
+    "boundary": {
+      "title": "게임을 계속할 수 없습니다.",
+      "body": "진행 중인 판을 지우고 새 판을 시작할 수 있습니다. 도감과 지난 판 기록은 남습니다.",
+      "reset": "저장을 지우고 새 판"
+    },
+    "meta": {
+      "title": "던전 탐험",
+      "description": "1980년 Rogue 를 웹으로 옮겼습니다. 지하 26층의 옌더의 증표를 찾아 살아서 돌아오십시오. 방마다 어둡고, 포션은 마셔 봐야 알고, 죽으면 그것으로 끝입니다.",
+      "keywords": [
+        "로그라이크",
+        "Rogue",
+        "던전",
+        "턴제",
+        "퍼머데스",
+        "웹게임",
+        "ASCII 게임",
+        "고전 게임"
+      ],
+      "ogTitle": "게임 | IdiotQuant",
+      "ogDescription": "지하 26층. 옌더의 증표를 찾아 살아서 돌아오십시오."
+    }
   }
 }
