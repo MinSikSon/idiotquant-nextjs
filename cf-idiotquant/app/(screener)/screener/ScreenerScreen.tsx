@@ -1291,7 +1291,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
             {/* ── 페이지 헤더 (공통 규칙) ── */}
             <PageHeader
-                title={etfCreationMode ? t("etfTitle") : t("title")}
+                title={etfCreationMode ? t("etfTitle") : discovery ? nav("discoverStocks") : t("title")}
                 mobileTitleInNavigation
                 mobileCompact
                 mobileTitleOnScroll
@@ -2136,7 +2136,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         {/* 검색 조건과 결과 표현을 분리해, 목록을 훑으면서 보기/묶기를 바꿀 수 있게 한다. */}
                         <div className={styles.resultsHeading}>
                             <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
-                                {t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
+                                {discovery ? discoveryText('results') : t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
                                 {appliedRecipe?.strategy && <span className="ml-2 text-xs text-[var(--service-muted)]">{strategyText(appliedRecipe.strategy)}</span>}
                             </h2>
                             {discovery && (customOrder ? (

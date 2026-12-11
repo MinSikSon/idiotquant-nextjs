@@ -1528,6 +1528,7 @@
     "direct": "自分で設定",
     "safetyTree": "安全性",
     "pointBreakdown": "基本戦略 {preset} · 追加 {extra}ポイント",
+    "presetLevel": "{label} · 基本戦略",
     "basePoints": "基本戦略 · {points}ポイント",
     "pointsUsed": "使用 {points}ポイント",
     "overBudget": "アカウントの上限を{points}ポイント超えています。スキルレベルを下げると適用できます。",
@@ -1550,6 +1551,7 @@
     "legacy": "旧スクリーナー",
     "newScreen": "新しいスクリーナー",
     "results": "抽出結果",
+    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？",
     "editNotice": "条件を変えると、該当銘柄数の見込みが更新されます。",
     "trees": {
       "value": {

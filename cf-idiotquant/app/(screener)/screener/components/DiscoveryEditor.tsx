@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
+import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { BUILD_POINTS } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
@@ -38,6 +39,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
     const words = buildWords(t, country);
     const strategy = DISCOVERY_PRESETS.find(preset => preset.id === recipe.strategy);
     const floor = startingConditions(recipe.strategy);
+    const presetChecks = recipe.strategy ? STRATEGY_SKILL_CHECKS[recipe.strategy] : {};
     const revealStrategy = useCallback((button: HTMLButtonElement | null) => {
         const rail = button?.parentElement;
         if (!button || !rail || rail.scrollWidth <= rail.clientWidth) return;
@@ -93,6 +95,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             skills: discoverySkillsFor(country, recipe.strategy),
             beforeTrees: picker,
             floor: id => conditionLevel(floor, id),
+            usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
             unlocked: conditionUnlocked,
             activation: {
                 isDisabled: id => recipe.disabled?.includes(id) ?? false,
