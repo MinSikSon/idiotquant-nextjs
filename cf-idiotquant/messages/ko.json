@@ -1521,8 +1521,6 @@
     "nodeReady": "{name}, 추가 가능",
     "nodeInactive": "{name}, {level}/{max}레벨, 적용 꺼짐",
     "nodeSwitch": "{name} 조건 적용",
-    "nodePoints": "{name} 포인트 투자",
-    "skillPoints": "포인트 투자",
     "treeReady": "추가 가능한 조건 있음",
     "funnel": "조건별 남은 종목 수",
     "title": "발굴 스킬",

@@ -1521,8 +1521,6 @@
     "nodeReady": "{name}, available to add",
     "nodeInactive": "{name}, level {level} of {max}, inactive",
     "nodeSwitch": "Apply {name} filter",
-    "nodePoints": "Invest points in {name}",
-    "skillPoints": "Invest points",
     "treeReady": "Criteria available to add",
     "funnel": "Matching stocks by criteria",
     "title": "Discovery Skills",
