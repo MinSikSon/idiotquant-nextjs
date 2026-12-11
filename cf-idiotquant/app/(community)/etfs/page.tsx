@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, Copy, Heart, LoaderCircle, Wallet } from "lucide-react";
 import Link from "next/link";
 import { ToastContainer, useToast } from "@/components/ui/toast";
@@ -20,16 +21,24 @@ import { type EtfPortfolio, useEtfPortfolio, useEtfPortfolioKey } from "./useEtf
 
 const PAGE_SIZE = 20;
 const EMPTY_FEED: CommunityEtf[] = [];
-const FEED_ERROR = "ETF 피드를 불러오지 못했습니다.";
 const loadFeed = () => getCommunityEtfs(PAGE_SIZE, 0);
 const HOLDINGS_PER_SLIDE = 8;
-const percentFormat = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
-const priceFormats = {
-    KR: new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" }),
-    US: new Intl.NumberFormat("ko-KR", { style: "currency", currency: "USD", maximumFractionDigits: 4 }),
+const intlTags = { ko: "ko-KR", en: "en-US", ja: "ja-JP" } as const;
+const numberFormats = (locale: string) => {
+    const tag = intlTags[locale as keyof typeof intlTags] ?? "ko-KR";
+    return {
+        percent: new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" }),
+        price: {
+            KR: new Intl.NumberFormat(tag, { style: "currency", currency: "KRW" }),
+            US: new Intl.NumberFormat(tag, { style: "currency", currency: "USD", maximumFractionDigits: 4 }),
+        },
+    };
 };
 
 export default function CommunityEtfsPage() {
+    const t = useTranslations("community.feed");
+    const FEED_ERROR = t("error");
+    const tc = useTranslations("community");
     const { data: session, status } = useSession();
     const { toasts, addToast, removeToast } = useToast();
     const { result: initial, retry } = useClientQuery(loadFeed);
@@ -104,27 +113,27 @@ export default function CommunityEtfsPage() {
             setItems(current => (current ?? firstPage).map(value => value.id === item.id
                 ? { ...value, likedByMe: result.liked!, likeCount: result.likeCount! }
                 : value).sort((a, b) => b.likeCount - a.likeCount || b.createdAt - a.createdAt));
-        } else setError(result.error || "좋아요를 저장하지 못했습니다.");
+        } else setError(result.error || t("likeFailed"));
         setBusyLike(null);
     }
 
     async function copyHoldings(item: CommunityEtf) {
         try {
             await navigator.clipboard.writeText(etfHoldingsText(item.holdings));
-            addToast("success", `${item.holdings.length}종목을 복사했습니다.`);
+            addToast("success", t("copied", { count: item.holdings.length }));
         } catch {
-            addToast("error", "종목을 복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.");
+            addToast("error", t("copyFailed"));
         }
     }
 
     return <div className="mx-auto flex h-[calc(100dvh-var(--navigation-h)-var(--mobile-bottom-inset))] w-full max-w-3xl flex-col text-neutral-900 dark:text-neutral-100 md:h-[calc(100dvh-var(--navigation-h))]">
         <ToastContainer toasts={toasts} onRemove={removeToast} />
-        <h1 className="sr-only">공개 가상 ETF 피드</h1>
-        <section ref={feed} id="etf-feed" aria-label="ETF 목록" tabIndex={0} onScroll={syncActiveCard}
+        <h1 className="sr-only">{t("heading")}</h1>
+        <section ref={feed} id="etf-feed" aria-label={t("listAria")} tabIndex={0} onScroll={syncActiveCard}
             className={`relative min-h-0 min-w-0 flex-1 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain ${CONTROL_FOCUS_CLS} focus-visible:-outline-offset-2`}>
-            {loading ? <p role="status" className="flex min-h-48 items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-300"><LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" />피드를 불러오는 중…</p>
-                : error && items.length === 0 ? <div className="px-4 py-10 text-center"><p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p><button type="button" onClick={retry} className="mt-3 min-h-11 px-3 text-sm font-semibold text-brand-ink">다시 불러오기</button></div>
-                : items.length === 0 ? <div className="px-4 py-10"><h2 className="text-lg font-semibold">아직 공개된 가상 ETF가 없어요</h2><p className="mt-2 text-base text-neutral-700 dark:text-neutral-300">종목을 골라 첫 가상 ETF를 만들고, 함께 고른 이유를 공유해 보세요.</p></div>
+            {loading ? <p role="status" className="flex min-h-48 items-center justify-center gap-2 text-sm text-neutral-600 dark:text-neutral-300"><LoaderCircle size={18} className="animate-spin motion-reduce:animate-none" />{t("loading")}</p>
+                : error && items.length === 0 ? <div className="px-4 py-10 text-center"><p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p><button type="button" onClick={retry} className="mt-3 min-h-11 px-3 text-sm font-semibold text-brand-ink">{tc("reload")}</button></div>
+                : items.length === 0 ? <div className="px-4 py-10"><h2 className="text-lg font-semibold">{t("noneTitle")}</h2><p className="mt-2 text-base text-neutral-700 dark:text-neutral-300">{t("noneBody")}</p></div>
                 : items.map((item, index) => <div key={item.id} className="min-h-full snap-start snap-always border-b border-neutral-200 dark:border-surface-dark-border">
                     <EtfEpisode item={item} busy={busyLike === item.id} onLike={() => void toggleLike(item)} onCopy={() => void copyHoldings(item)}
                         portfolio={item.market === "US" ? usPortfolio : krPortfolio}
@@ -132,22 +141,22 @@ export default function CommunityEtfsPage() {
                     {hasMore && index === items.length - 1 && <div className="flex justify-center px-4 pb-4">
                         <button type="button" disabled={loadingMore} onClick={() => void loadMore()} className={`service-button-quiet inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold text-brand-ink disabled:opacity-50 ${CONTROL_FOCUS_CLS}`}>
                             {loadingMore ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" /> : <ArrowDown size={16} aria-hidden="true" />}
-                            {loadingMore ? "불러오는 중…" : "ETF 더 불러오기"}
+                            {loadingMore ? t("loadingMore") : t("loadMore")}
                         </button>
                     </div>}
                 </div>)}
         </section>
         {items.length > 0 && error && <p role="alert" className="px-4 py-1 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
-        {items.length > 1 && <nav aria-label="피드 카드 탐색" className="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-200 px-3 dark:border-surface-dark-border">
+        {items.length > 1 && <nav aria-label={t("navAria")} className="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-200 px-3 dark:border-surface-dark-border">
             <p className="flex min-w-0 items-center gap-1.5 text-sm text-neutral-700 dark:text-neutral-300">
                 <ChevronsUpDown size={16} aria-hidden="true" className="shrink-0 text-brand-ink" />
-                <span className="md:hidden">위아래로 밀어 ETF 보기</span>
-                <span className="hidden md:inline">스크롤로 ETF 넘기기</span>
+                <span className="md:hidden">{t("swipeHint")}</span>
+                <span className="hidden md:inline">{t("scrollHint")}</span>
             </p>
             <div className="flex shrink-0 items-center">
                 <span className="mr-1 text-xs tabular-nums text-neutral-700 dark:text-neutral-300" aria-live="polite">{activeIndex + 1} / {items.length}</span>
-                <button type="button" onClick={() => goToCard(activeIndex - 1)} disabled={activeIndex === 0} aria-label="이전 ETF" aria-controls="etf-feed" className={CONTROL_ICON_BUTTON_CLS}><ChevronUp size={20} aria-hidden="true" /></button>
-                <button type="button" onClick={() => goToCard(activeIndex + 1)} disabled={activeIndex >= items.length - 1} aria-label="다음 ETF" aria-controls="etf-feed" className={CONTROL_ICON_BUTTON_CLS}><ChevronDown size={20} aria-hidden="true" /></button>
+                <button type="button" onClick={() => goToCard(activeIndex - 1)} disabled={activeIndex === 0} aria-label={t("prev")} aria-controls="etf-feed" className={CONTROL_ICON_BUTTON_CLS}><ChevronUp size={20} aria-hidden="true" /></button>
+                <button type="button" onClick={() => goToCard(activeIndex + 1)} disabled={activeIndex >= items.length - 1} aria-label={t("next")} aria-controls="etf-feed" className={CONTROL_ICON_BUTTON_CLS}><ChevronDown size={20} aria-hidden="true" /></button>
             </div>
         </nav>}
     </div>;
@@ -157,6 +166,8 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
     item: CommunityEtf; busy: boolean; onLike: () => void; onCopy: () => void;
     portfolio?: EtfPortfolio; portfolioMissing: boolean; onRetryPortfolio: () => void;
 }) {
+    const t = useTranslations("community.feed");
+    const tc = useTranslations("community");
     const { holdings, createdAt, market } = item;
     const isUs = market === "US";
     const createdDate = etfCreationDate(createdAt);
@@ -178,12 +189,12 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
     [createdAt, holdings, market]);
     const { result: prices, retry: retryPrices } = useClientQuery(visible ? loadPrices : null);
 
-    return <article ref={observeArticle} aria-label={`${item.name} 가상 ETF`} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
+    return <article ref={observeArticle} aria-label={t("etfAria", { name: item.name })} className="min-w-0 px-4 pb-4 pt-2 sm:px-6 md:pt-6">
         <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-            <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-brand-on">{(item.creator.name || "투").slice(0, 1)}</span>
-            <span className="min-w-0 flex-1 break-words">@{item.creator.name || "투자자"}</span>
-            <span>{isUs ? "미국" : "국내"}</span>
-            <button type="button" disabled={busy} onClick={onLike} aria-pressed={item.likedByMe} aria-label={`${item.name} 좋아요 ${item.likeCount}개`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded px-1.5 font-semibold tabular-nums hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink disabled:opacity-50 aria-pressed:text-brand-ink dark:hover:bg-white/10">
+            <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand font-bold text-brand-on">{(item.creator.name || t("anonymous")).slice(0, 1)}</span>
+            <span className="min-w-0 flex-1 break-words">@{item.creator.name || t("anonymous")}</span>
+            <span>{tc(`market.${market}`)}</span>
+            <button type="button" disabled={busy} onClick={onLike} aria-pressed={item.likedByMe} aria-label={t("likeAria", { name: item.name, count: item.likeCount })} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded px-1.5 font-semibold tabular-nums hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink disabled:opacity-50 aria-pressed:text-brand-ink dark:hover:bg-white/10">
                 <Heart size={18} aria-hidden="true" fill={item.likedByMe ? "currentColor" : "none"} />
                 <span>{item.likeCount}</span>
             </button>
@@ -191,7 +202,7 @@ function EtfEpisode({ item, busy, onLike, onCopy, portfolio, portfolioMissing, o
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="min-w-0 break-words text-2xl font-bold leading-tight tracking-tight min-[360px]:text-3xl md:text-4xl">{item.name}</h2>
-            <time dateTime={createdDate} aria-label={`생성일 ${createdDate}`} className="shrink-0 text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{createdDate.replaceAll("-", ".")} 생성</time>
+            <time dateTime={createdDate} aria-label={t("createdAria", { date: createdDate })} className="shrink-0 text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{t("created", { date: createdDate.replaceAll("-", ".") })}</time>
         </div>
         <p className="mt-2 break-words text-base leading-relaxed text-neutral-800 dark:text-neutral-200 md:text-lg">{item.idea}</p>
         <PriceComparison item={item} prices={prices?.data} market={market} onCopy={onCopy}
@@ -209,11 +220,15 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
     portfolioMissing: boolean;
     onRetryPortfolio: () => void;
 }) {
+    const t = useTranslations("community.feed");
+    const tc = useTranslations("community");
+    const locale = useLocale();
+    const { percent: percentFormat } = numberFormats(locale);
     const { holdings } = item;
     const [per, ...strategies] = etfValuationModels[market];
     const expected = averageEtfValuationReturn(prices ?? [], per);
     const sinceCreation = averageEtfReturn(prices?.map(price => etfReturnPercent(price.baseline?.price ?? null, price.current)) ?? []);
-    const showPercent = (percent: number | null) => percent === null ? "자료 없음" : percentFormat.format(percent / 100);
+    const showPercent = (percent: number | null) => percent === null ? t("noData") : percentFormat.format(percent / 100);
     const hasMissingPrices = prices?.some(price => price.current === null || price.baseline === null || price.valuationFailed);
 
     const actualTone = sinceCreation.percent === null || sinceCreation.percent === 0 ? ""
@@ -264,37 +279,37 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
     // Keep the snap areas in flow while only the selected panel sets the carousel height.
     const slideContentClass = (index: number) => index === page ? "pb-1" : "absolute inset-x-0 top-0 pb-1";
 
-    return <section aria-label="수익률과 종목별 가격 비교" className="mt-3 border-t border-neutral-200 dark:border-surface-dark-border">
+    return <section aria-label={t("compareAria")} className="mt-3 border-t border-neutral-200 dark:border-surface-dark-border">
         <div className="flex min-h-11 items-center justify-between gap-2">
-            <span className="text-base font-semibold">{page === 0 ? "요약" : "종목별 상세"}</span>
+            <span className="text-base font-semibold">{page === 0 ? t("summary") : t("perStock")}</span>
             <div className="flex items-center gap-1">
-                <button type="button" onClick={onCopy} aria-label={`${item.name} 종목 리스트 복사`} title="종목 복사" className={`${CONTROL_ICON_BUTTON_CLS} gap-1.5 px-2 text-sm font-semibold`}><Copy size={16} aria-hidden="true" /><span className="hidden min-[400px]:inline">종목 복사</span></button>
+                <button type="button" onClick={onCopy} aria-label={t("copyListAria", { name: item.name })} title={t("copyStocks")} className={`${CONTROL_ICON_BUTTON_CLS} gap-1.5 px-2 text-sm font-semibold`}><Copy size={16} aria-hidden="true" /><span className="hidden min-[400px]:inline">{t("copyStocks")}</span></button>
                 <span aria-live="polite" className="min-w-8 text-center text-xs tabular-nums text-neutral-600 dark:text-neutral-300">{page + 1} / {pageCount}</span>
-                <button type="button" onClick={() => showPage(page - 1)} disabled={page <= 0} aria-label="이전 상세 페이지" className={CONTROL_ICON_BUTTON_CLS}><ChevronLeft size={18} aria-hidden="true" /></button>
-                <button type="button" onClick={() => showPage(page + 1)} disabled={page >= pageCount - 1} aria-label="다음 상세 페이지" className={CONTROL_ICON_BUTTON_CLS}><ChevronRight size={18} aria-hidden="true" /></button>
+                <button type="button" onClick={() => showPage(page - 1)} disabled={page <= 0} aria-label={t("prevPage")} className={CONTROL_ICON_BUTTON_CLS}><ChevronLeft size={18} aria-hidden="true" /></button>
+                <button type="button" onClick={() => showPage(page + 1)} disabled={page >= pageCount - 1} aria-label={t("nextPage")} className={CONTROL_ICON_BUTTON_CLS}><ChevronRight size={18} aria-hidden="true" /></button>
             </div>
         </div>
-        <div ref={attachScroller} aria-label="가상 ETF 요약과 상세 페이지" tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
-            <section aria-label="가상 ETF 요약" aria-hidden={page !== 0} className={slideClass}>
+        <div ref={attachScroller} aria-label={t("pagesAria")} tabIndex={0} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
+            <section aria-label={t("summaryAria")} aria-hidden={page !== 0} className={slideClass}>
                 <div className={slideContentClass(0)}>
                     <div className="grid grid-cols-2 gap-x-3 py-3 md:py-4">
-                        <div><span className="block text-sm font-medium text-neutral-600 dark:text-neutral-300">기대 수익률 · PER</span><span className={`block break-words font-bold leading-tight tabular-nums ${expected.percent === null ? "text-sm" : "text-2xl min-[360px]:text-3xl md:text-4xl"}`}>{prices ? showPercent(expected.percent) : "조회 중…"}</span></div>
-                        <div><span className="block text-sm font-medium text-neutral-600 dark:text-neutral-300">실제 수익률 · 생성 후</span><span className={`block break-words font-bold leading-tight tabular-nums ${sinceCreation.percent === null ? "text-sm" : "text-2xl min-[360px]:text-3xl md:text-4xl"} ${actualTone}`}>{prices ? showPercent(sinceCreation.percent) : "조회 중…"}</span></div>
+                        <div><span className="block text-sm font-medium text-neutral-600 dark:text-neutral-300">{t("expected")}</span><span className={`block break-words font-bold leading-tight tabular-nums ${expected.percent === null ? "text-sm" : "text-2xl min-[360px]:text-3xl md:text-4xl"}`}>{prices ? showPercent(expected.percent) : t("querying")}</span></div>
+                        <div><span className="block text-sm font-medium text-neutral-600 dark:text-neutral-300">{t("actual")}</span><span className={`block break-words font-bold leading-tight tabular-nums ${sinceCreation.percent === null ? "text-sm" : "text-2xl min-[360px]:text-3xl md:text-4xl"} ${actualTone}`}>{prices ? showPercent(sinceCreation.percent) : t("querying")}</span></div>
                     </div>
-                    <dl aria-label="전략별 기대 수익률" className="mb-2 grid grid-cols-4 gap-x-1 text-sm tabular-nums md:mb-3 md:text-base">
+                    <dl aria-label={t("strategyAria")} className="mb-2 grid grid-cols-4 gap-x-1 text-sm tabular-nums md:mb-3 md:text-base">
                         {strategies.map(model => {
                             const { percent } = averageEtfValuationReturn(prices ?? [], model);
                             return <div key={model} className="min-w-0 break-words">
                                 <dt className="text-xs text-neutral-600 dark:text-neutral-300">{model === "SRIM" ? "S-RIM" : model}</dt>
-                                <dd className="font-semibold">{prices ? showPercent(percent) : "조회 중…"}</dd>
+                                <dd className="font-semibold">{prices ? showPercent(percent) : t("querying")}</dd>
                             </div>;
                         })}
                     </dl>
-                    {expected.count > 0 && expected.count < holdings.length && <p className="mb-2 text-xs text-neutral-600 dark:text-neutral-300">PER 수익률은 {expected.count}/{holdings.length}종목 기준</p>}
+                    {expected.count > 0 && expected.count < holdings.length && <p className="mb-2 text-xs text-neutral-600 dark:text-neutral-300">{t("perBasis", { count: expected.count, total: holdings.length })}</p>}
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 border-t border-neutral-200 pt-2 dark:border-surface-dark-border">
-                        <h3 className="font-semibold">구성 종목</h3>
+                        <h3 className="font-semibold">{tc("new.holdings")}</h3>
                         <span className="text-xs tabular-nums text-neutral-600 dark:text-neutral-300">
-                            {holdings.length}종목{holdings.length > 0 && ` · 각 ${(100 / holdings.length).toFixed(1)}%`}
+                            {tc("stockCount", { count: holdings.length })}{holdings.length > 0 && t("each", { weight: (100 / holdings.length).toFixed(1) })}
                         </span>
                     </div>
                     <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 md:gap-y-3">
@@ -305,17 +320,17 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
                             return <li key={holding.ticker} className="flex min-w-0 items-center justify-between gap-1.5 text-base leading-snug md:text-lg">
                                 <span title={holding.ticker} className="min-w-0 break-words">{holding.name}<span className="sr-only"> {holding.ticker}</span></span>
                                 {(held || trading) && <span className="inline-flex shrink-0 items-center gap-1">
-                                    {held && <span role="img" aria-label="보유 중" title="보유 중" className="text-neutral-600 dark:text-neutral-300"><Wallet size={15} aria-hidden="true" /></span>}
+                                    {held && <span role="img" aria-label={t("held")} title={t("held")} className="text-neutral-600 dark:text-neutral-300"><Wallet size={15} aria-hidden="true" /></span>}
                                     {trading && <TradingDirectionIcon trading={trading} />}
                                 </span>}
                             </li>;
                         })}
                     </ul>
-                    {portfolioMissing && <Link href={`/balance?country=${market.toLowerCase()}`} className={`inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>대표 포트폴리오 지정하기</Link>}
-                    {portfolio?.failed && <button type="button" onClick={onRetryPortfolio} className={`service-button-quiet min-h-11 text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>포트폴리오 상태 다시 조회</button>}
+                    {portfolioMissing && <Link href={`/balance?country=${market.toLowerCase()}`} className={`inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>{t("setPortfolio")}</Link>}
+                    {portfolio?.failed && <button type="button" onClick={onRetryPortfolio} className={`service-button-quiet min-h-11 text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>{t("retryPortfolio")}</button>}
                 </div>
             </section>
-            {detailPages.map((rows, index) => <section key={index} aria-label={`종목 상세 ${index + 1}페이지`} aria-hidden={page !== index + 1} className={slideClass}>
+            {detailPages.map((rows, index) => <section key={index} aria-label={t("detailPageAria", { page: index + 1 })} aria-hidden={page !== index + 1} className={slideClass}>
                 <div className={slideContentClass(index + 1)}>
                     <HoldingPriceTable rows={rows} market={market} loading={!prices} />
                 </div>
@@ -323,17 +338,18 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
         </div>
         <div className="mt-1 flex flex-wrap items-start gap-x-4">
             <details className="group text-sm text-neutral-700 open:w-full dark:text-neutral-300">
-                <summary className="service-button-quiet flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 font-medium"><ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />수익률 계산 기준</summary>
-                <p className="max-w-prose pb-2">기대 수익률은 분석 모델의 평가액을 현재가와 비교한 추정치입니다. 실제 수익률은 ETF 생성일 종가부터 현재가까지의 변화이며, 배당·환율·거래비용은 반영하지 않습니다.</p>
+                <summary className="service-button-quiet flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 font-medium"><ChevronDown size={16} aria-hidden="true" className="group-open:rotate-180" />{t("basis")}</summary>
+                <p className="max-w-prose pb-2">{t("basisBody")}</p>
             </details>
-            {hasMissingPrices && <button type="button" onClick={onRetry} className={`service-button-quiet min-h-11 text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>누락된 자료 다시 조회</button>}
+            {hasMissingPrices && <button type="button" onClick={onRetry} className={`service-button-quiet min-h-11 text-sm font-semibold text-brand-ink ${CONTROL_FOCUS_CLS}`}>{t("retryMissing")}</button>}
         </div>
     </section>;
 }
 
 function TradingDirectionIcon({ trading }: { trading: PortfolioTradingStatus }) {
+    const t = useTranslations("community.feed");
     const sell = trading.side === "sell";
-    const description = `자동${sell ? "매도" : "매수"} 중 · ${trading.groupName}`;
+    const description = sell ? t("autoSell", { group: trading.groupName }) : t("autoBuy", { group: trading.groupName });
     const Direction = sell ? ArrowDownRight : ArrowUpRight;
     return <span role="img" aria-label={description} title={description} className={`inline-flex items-center ${sell ? "text-rose-700 dark:text-rose-400" : "text-brand-ink"}`}>
         <Bot size={15} aria-hidden="true" /><Direction size={11} aria-hidden="true" />
@@ -345,23 +361,26 @@ function HoldingPriceTable({ rows, market, loading }: {
     market: CommunityEtf["market"];
     loading: boolean;
 }) {
+    const t = useTranslations("community.feed");
+    const locale = useLocale();
+    const { percent: percentFormat, price: priceFormats } = numberFormats(locale);
     const dates = new Set(rows.flatMap(({ price }) => price?.baseline ? [price.baseline.priceDate] : []));
     const commonDate = dates.size === 1 ? [...dates][0] : undefined;
     const formatDate = (date: string) => date.replace(/^(....)(..)(..)$/, "$1.$2.$3");
     const showPrice = (value: number | null | undefined) => value == null
-        ? <span aria-label="자료 없음">–</span>
+        ? <span aria-label={t("noData")}>–</span>
         : priceFormats[market].format(value);
 
     return <table className="w-full table-fixed text-sm leading-5 tabular-nums">
         <caption className="py-1 text-left text-xs text-neutral-600 dark:text-neutral-300">
-            {loading ? "가격 조회 중…" : commonDate ? `기준일 ${formatDate(commonDate)}` : <span className="sr-only">종목별 가격 비교</span>}
+            {loading ? t("pricesLoading") : commonDate ? t("asOf", { date: formatDate(commonDate) }) : <span className="sr-only">{t("priceCompare")}</span>}
         </caption>
         <thead className="border-b border-neutral-200 text-xs text-neutral-600 dark:border-surface-dark-border dark:text-neutral-300">
             <tr>
-                <th scope="col" className="w-[34%] pb-1 pr-1 text-left font-medium">종목 · 수익률</th>
-                <th scope="col" className="pb-1 pl-1 text-right font-medium">기준 종가</th>
-                <th scope="col" className="pb-1 pl-1 text-right font-medium">현재가</th>
-                <th scope="col" className="pb-1 pl-1 text-right font-medium">PER 평가액</th>
+                <th scope="col" className="w-[34%] pb-1 pr-1 text-left font-medium">{t("thStock")}</th>
+                <th scope="col" className="pb-1 pl-1 text-right font-medium">{t("thBase")}</th>
+                <th scope="col" className="pb-1 pl-1 text-right font-medium">{t("thCurrent")}</th>
+                <th scope="col" className="pb-1 pl-1 text-right font-medium">{t("thPer")}</th>
             </tr>
         </thead>
         <tbody className="divide-y divide-neutral-200 dark:divide-surface-dark-border">
