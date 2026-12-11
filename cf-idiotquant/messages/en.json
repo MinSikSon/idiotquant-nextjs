@@ -2350,6 +2350,246 @@
       "privacy": "Privacy Policy",
       "refund": "Refund Policy",
       "login": "Go to sign in"
+    },
+    "doc": {
+      "effectiveLabel": "Effective date: {date}",
+      "date": "December 12, 2026",
+      "koreanPrevails": "The Korean original prevails if there is any discrepancy between it and this translation."
+    },
+    "terms": {
+      "s1": {
+        "title": "Article 1 (Purpose)",
+        "body": "These Terms set out the rights, obligations, responsibilities and other necessary matters between IDIOTQUANT (the “Service”) and its users in connection with the use of all services the Service provides, including stock screening, financial analysis and backtesting."
+      },
+      "s2": {
+        "title": "Article 2 (Definitions)",
+        "items": [
+          "“Service” means all services that IDIOTQUANT provides for users to access through their devices, including stock screening, financial analysis, fair value calculation and backtesting.",
+          "“User” means a member or non-member who agrees to these Terms and uses the Service.",
+          "“Member” means a person who signs in with a Kakao account or similar and uses the Service."
+        ]
+      },
+      "s3": {
+        "title": "Article 3 (Effect and Amendment of the Terms)",
+        "items": [
+          "These Terms take effect when they are posted on the Service screen or otherwise announced to users.",
+          "The Service may amend these Terms to the extent that doing so does not violate applicable law. When it does, it will announce the effective date and the reason for the amendment at least 7 days before the effective date.",
+          "A user who does not agree to the amended Terms may stop using the Service and withdraw their membership. A user who keeps using the Service after the amended Terms take effect is deemed to have agreed to the amendment."
+        ]
+      },
+      "s4": {
+        "title": "Article 4 (Provision and Change of the Service)",
+        "items": [
+          "The Service is, in principle, provided 24 hours a day, every day of the year.",
+          "The Service may change all or part of what it provides for operational or technical reasons, and will announce such changes in advance.",
+          "The data the Service provides is collected from external market and financial data providers, and its accuracy, completeness and timeliness are not guaranteed."
+        ]
+      },
+      "s5": {
+        "title": "Article 5 (Formation of the Service Agreement)",
+        "items": [
+          "The service agreement is formed when a user agrees to these Terms and signs in with a Kakao account or similar.",
+          "The Service uses the profile information (name, email and so on) received from the Kakao account at sign-up to identify members and provide the Service."
+        ]
+      },
+      "s6": {
+        "title": "Article 6 (Obligations of Users)",
+        "items": [
+          "Users must comply with these Terms, applicable law and the notices the Service announces.",
+          "Users must not use another person’s information, interfere with the normal operation of the Service, or copy, distribute or commercially use information provided by the Service without permission.",
+          "Users are responsible for managing their own accounts and sign-in information and must not allow third parties to use them."
+        ]
+      },
+      "s7": {
+        "title": "Article 7 (Limitation of Liability for Investment Information)",
+        "items": [
+          "All information the Service provides, including screening results, financial indicators, fair value estimates and backtest results, is for investment reference only. It is not a recommendation to buy or sell any particular stock and does not guarantee investment returns.",
+          "The Service is not a financial investment business operator under the Financial Investment Services and Capital Markets Act, such as an investment advisory or discretionary investment business, and the information it provides does not constitute investment advice.",
+          "The final decision and responsibility for any investment rest with the user, and the Service bears no responsibility for investment results (including losses) based on information it provided."
+        ]
+      },
+      "s8": {
+        "title": "Article 8 (Restriction and Suspension of the Service)",
+        "items": [
+          "The Service may temporarily suspend the Service for unavoidable reasons such as equipment maintenance or inspection, communication outages or natural disasters.",
+          "If a user violates these Terms, the Service may, after prior notice, restrict the user’s use of the Service or terminate the service agreement."
+        ]
+      },
+      "s9": {
+        "title": "Article 9 (Withdrawal and Loss of Membership)",
+        "items": [
+          "Members may terminate the service agreement at any time through the “Delete account” function in the Service, and their personal information will be destroyed in accordance with the Privacy Policy.",
+          "To keep the Service running stably, re-registration with the same account may be restricted for a certain period after withdrawal."
+        ]
+      },
+      "s10": {
+        "title": "Article 10 (Paid Services and Payment)",
+        "items": [
+          "The Service provides its stock search, analysis, screening and comparison features through 1-month (30-day), 3-month (90-day) and 12-month (365-day) passes, and shows prices on the pricing screen before payment.",
+          "The seller of the passes is the operator, and payment is processed by UDID Co., Ltd. (PayApp), an electronic payment gateway.",
+          "A pass is a one-time purchase and does not renew automatically. If you buy an additional pass while one is active, the new period starts after the remaining period ends.",
+          "Refunds follow the separate Refund Policy: the amount for the remaining period, excluding days used, is refunded, and a further 10% is deducted once 7 days have passed from the day after payment. If you receive a refund within 7 days of payment, you cannot buy a pass again with the same account for 30 days from the refund request date. If you switch to a longer pass within the same period, you pay the full price for the new pass and the existing pass is automatically refunded in the same way; this refund does not count toward the repurchase restriction."
+        ]
+      },
+      "s11": {
+        "title": "Article 11 (Disclaimer)",
+        "items": [
+          "The Service is exempt from liability when it cannot provide the Service due to force majeure such as natural disasters, outages at external data providers or telecommunication service failures.",
+          "Unless applicable law provides otherwise, the Service is not liable for damages incurred by users in connection with features for which no separate fee is charged."
+        ]
+      },
+      "s12": {
+        "title": "Article 12 (Governing Law and Jurisdiction)",
+        "body": "These Terms are governed by the laws of the Republic of Korea, and any dispute between the Service and a user in connection with the use of the Service shall be subject to the jurisdiction of the court determined under the Civil Procedure Act."
+      },
+      "title": "Terms of Service",
+      "footer": "Supplementary provision: These Terms take effect on {date}.",
+      "operator": "Operator: {seller} · Contact: <mail>{email}</mail>"
+    },
+    "privacy": {
+      "s1": {
+        "title": "Article 1 (Personal Information Collected)",
+        "intro": "The Service collects the following personal information for member registration and service provision.",
+        "items": [
+          "When signing in with Kakao: Kakao account identifier (member ID), name (nickname), email address",
+          "When signing in with Google: Google account identifier, name, email address, profile photo",
+          "Generated or collected automatically while using the Service: access date and time, usage records, and information users save in the Service such as watchlists",
+          "Cookies for keeping you signed in (sign-in token)",
+          "When purchasing a pass: pass type, payment amount and time, payment status and the payment gateway’s transaction number. Information needed for payment, such as mobile phone and card numbers, is collected and processed directly by the payment gateway in the PayApp payment window, and the Service does not store it."
+        ]
+      },
+      "s2": {
+        "title": "Article 2 (Purposes of Collection and Use)",
+        "items": [
+          "Identifying members and providing member-based services such as sign-in",
+          "Providing personalized features such as saving watchlists",
+          "Preventing abuse of the Service and operating it reliably",
+          "Responding to inquiries about the Service and delivering notices"
+        ]
+      },
+      "s3": {
+        "title": "Article 3 (Retention and Use Period)",
+        "items": [
+          "In principle, the Service destroys collected personal information without delay when a member withdraws.",
+          "However, to operate the Service reliably and prevent abusive re-registration, it may keep the minimum identifying information needed to restrict re-registration for a certain period after withdrawal.",
+          "Where retention is required by applicable law, the information is kept for the period that law specifies."
+        ]
+      },
+      "s4": {
+        "title": "Article 4 (Provision to Third Parties)",
+        "body": "The Service does not provide users’ personal information to third parties beyond the scope stated in this policy, except where the law provides otherwise or an investigative agency makes a lawful request."
+      },
+      "s5": {
+        "title": "Article 5 (Outsourcing and Overseas Transfer)",
+        "intro": "To provide the Service smoothly, the Service outsources the processing of personal information as follows.",
+        "items": [
+          "Kakao: social sign-in authentication (when the user chooses Kakao sign-in)",
+          "Google LLC: social sign-in authentication (when the user chooses Google sign-in; servers located overseas)",
+          "Cloudflare, Inc.: service hosting and data storage and processing (servers located overseas). Users’ information may be stored and processed overseas to the extent necessary to provide the Service.",
+          "UDID Co., Ltd. (PayApp): pass payment processing and payment cancellation and refunds (when the user has paid for a pass)"
+        ]
+      },
+      "s6": {
+        "title": "Article 6 (Rights and Obligations of Data Subjects and How to Exercise Them)",
+        "items": [
+          "Users may at any time request access to, correction or deletion of, or suspension of the processing of their personal information.",
+          "Users can directly request deletion of their personal information through the “Delete account” function in the Service.",
+          "Rights can be exercised by emailing the Data Protection Officer below, and the Service will act without delay."
+        ]
+      },
+      "s7": {
+        "title": "Article 7 (Procedure and Method of Destruction)",
+        "items": [
+          "Procedure: personal information whose purpose of use has been achieved or whose retention period has elapsed is destroyed in accordance with internal policy and applicable law.",
+          "Method: personal information stored as electronic files is deleted by technical means that make recovery or reproduction impossible."
+        ]
+      },
+      "s8": {
+        "title": "Article 8 (Security Measures)",
+        "items": [
+          "Access to personal information is limited to the minimum number of people.",
+          "Security measures such as encryption are applied where personal information is stored and transmitted.",
+          "Technical protections such as access controls are applied against external intrusion."
+        ]
+      },
+      "s9": {
+        "title": "Article 9 (Use and Refusal of Cookies)",
+        "items": [
+          "The Service uses authentication cookies to keep you signed in.",
+          "Users can refuse to store cookies in their web browser settings, but some services that require sign-in may then be restricted."
+        ]
+      },
+      "s10": {
+        "title": "Article 10 (Data Protection Officer)",
+        "body": "The Service designates a Data Protection Officer as follows to oversee the processing of personal information and to handle users’ inquiries, complaints and remedies related to it.",
+        "officer": "Data Protection Officer: IDIOTQUANT operator",
+        "contact": "Contact (email):",
+        "outro": "If you need consultation about a personal information infringement, you can contact the Personal Information Dispute Mediation Committee (1833-6972) or the Personal Information Infringement Report Center (118)."
+      },
+      "s11": {
+        "title": "Article 11 (Changes to the Privacy Policy)",
+        "body": "This Privacy Policy may be added to, deleted from or revised in line with changes to laws, policies or the Service, and any changes will be announced on the Service screen."
+      },
+      "title": "Privacy Policy",
+      "footer": "This policy takes effect on {date}.",
+      "intro": "IDIOTQUANT (the “Service”) complies with applicable laws such as the Personal Information Protection Act and maintains the following policy to protect users’ personal information."
+    },
+    "refund": {
+      "s1": {
+        "title": "Article 1 (Seller and Payment Processing)",
+        "items": [
+          "IDIOTQUANT passes are sold by {seller}.",
+          "Payment is processed by UDID Co., Ltd. (PayApp), an electronic payment gateway. Card statements and similar records may show PayApp as the merchant."
+        ]
+      },
+      "s2": {
+        "title": "Article 2 (Refund Amount)",
+        "items": [
+          "We refund the portion of the payment for the remaining days, excluding days used, rounded down to the nearest 10 won. If you have not used the pass, the full amount is refunded.",
+          "Days used are counted only as full 24-hour periods from the moment the usage period began.",
+          "After the 7th day from the day after payment ends (Korea time), the cancellation is treated as early termination: a further 10% cancellation fee is deducted from the remaining-days amount, rounded down to the nearest 10 won. Example: if you paid on December 1, there is no cancellation fee until midnight on December 8.",
+          "Example: if you use a 1-month pass (₩13,900, 30 days) for 7 days and request a refund within 7 days of payment, the remaining 23 days amount to ₩10,650, which is refunded.",
+          "Example: if you use a 12-month pass (₩139,000, 365 days) for 96 days and then cancel, ₩10,250 is deducted from the remaining 269 days amount of ₩102,440, and ₩92,190 is refunded.",
+          "For a pass bought in succession that has not yet started, the whole usage period counts as remaining. A pass whose usage period has ended has no amount to refund.",
+          "This is the same for 1-month, 3-month and 12-month passes, and when you have bought passes several times, each payment is calculated separately."
+        ]
+      },
+      "s3": {
+        "title": "Article 3 (How to Request a Refund)",
+        "items": [
+          "Sign in with the account used for payment, then in the payment history under <link>Pass management</link>, choose “Request refund” (within 7 days of payment) or “Early termination” (after that) for the payment.",
+          "When you press “Request refund” or “Early termination”, the refund amount and how it was calculated are shown. After you confirm and submit the request, you can check its processing status in the payment history."
+        ]
+      },
+      "s4": {
+        "title": "Article 4 (Refund Processing)",
+        "items": [
+          "Refunds are returned by the payment method used, and after the refund is completed it may take 5 to 10 business days to appear, depending on the card issuer or payment method.",
+          "For payments already settled to the seller, PayApp’s return procedure may take longer.",
+          "Early termination is processed as a partial cancellation of the amount refunded, by the payment method used.",
+          "When a refund is completed, the pass provided by that payment ends, and the period of any pass bought after it moves up.",
+          "If you receive a refund within 7 days of payment, you cannot buy a pass again with the same account for 30 days from the refund request date."
+        ]
+      },
+      "s5": {
+        "title": "Article 5 (Switching to a Longer Pass)",
+        "items": [
+          "Before the 7th day from the day after payment ends (Korea time), you can switch that pass to a longer one. Choose a longer period under “Extend” in Pass management and pay.",
+          "The new pass is paid at the regular price, and once payment is confirmed the existing pass is automatically refunded and ends. The refund is the remaining-days amount excluding days used, as in Article 2, with no cancellation fee.",
+          "Example: if you pay for a 1-month pass (₩13,900) and switch to a 3-month pass (₩37,900) a day later, ₩13,430 is refunded, excluding the 1 day used.",
+          "When the existing pass ends, the period of the new pass moves up accordingly.",
+          "A refund received by switching passes is not subject to the 30-day repurchase restriction in Article 4."
+        ]
+      },
+      "s6": {
+        "title": "Article 6 (No Automatic Renewal)",
+        "items": [
+          "A pass is a one-time purchase and is not renewed or charged again automatically.",
+          "When the usage period ends, the pass ends without any separate cancellation procedure."
+        ]
+      },
+      "title": "Refund Policy",
+      "footer": "Supplementary provision: This policy takes effect on {date}."
     }
   },
   "common": {
