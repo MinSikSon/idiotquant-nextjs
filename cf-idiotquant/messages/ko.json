@@ -2233,7 +2233,79 @@
       "runLog": "실행 기록",
       "scheduleBranch": "스케줄 분기 실행: {id}",
       "footer": "최근 24시간 · 단계 상세는 실행 종료 후 반영 · 5초마다 조회",
-      "lastResponse": "최근 응답 {time} KST"
+      "lastResponse": "최근 응답 {time} KST",
+      "orderReviews": {
+        "marketKr": "국내",
+        "marketUs": "미국",
+        "loadFailed": "주문 잠금 목록을 불러오지 못했습니다.",
+        "releaseUnknown": "잠금 해제 결과를 확인하지 못했습니다.",
+        "released": "{account} 계좌의 주문 잠금을 해제했습니다.",
+        "title": "주문 확인 필요",
+        "intro": "한국투자증권 주문 내역에서 계좌와 접수 여부를 확인한 뒤 해당 잠금을 해제해 주세요.",
+        "retryHint": "상단의 새로고침을 눌러 다시 시도해 주세요.",
+        "checking": "주문 잠금 확인 중",
+        "none": "확인이 필요한 주문 잠금이 없습니다.",
+        "buy": "매수",
+        "sell": "매도",
+        "shares": "{count}주",
+        "account": "계좌 {label}",
+        "accountUnknown": "계좌를 식별할 수 없음",
+        "noDetail": "저장된 주문 상세 없음",
+        "confirmed": "증권사 주문 내역을 확인했습니다",
+        "releasing": "해제 중",
+        "release": "확인 완료, 잠금 해제",
+        "needsLog": "이 잠금은 운영 로그에서 추가 확인이 필요합니다."
+      }
+    },
+    "tickerMap": {
+      "country": {
+        "kr": "국내(KR)",
+        "us": "미국(US)",
+        "all": "전체"
+      },
+      "source": {
+        "all": "전체",
+        "hardcoded": "기본 목록",
+        "overridesOnly": "오버라이드만"
+      },
+      "loadFailed": "티커 목록을 조회하지 못했습니다.",
+      "addRequired": "티커와 종목명을 모두 입력하세요.",
+      "checkingAccess": "권한 확인 중…",
+      "title": "종목명 매핑 관리",
+      "meta": "티커 코드 ↔ 종목명 오버라이드 조회 및 관리",
+      "addOverride": "오버라이드 추가",
+      "add": "추가",
+      "addNew": "새 오버라이드 추가",
+      "tickerPlaceholder": "티커 (예: 005930, AAPL)",
+      "namePlaceholder": "종목명 (예: 삼성전자, Apple Inc.)",
+      "save": "저장",
+      "closeAddForm": "추가 양식 닫기",
+      "searchLabel": "티커 매핑 검색",
+      "clearSearch": "검색 해제: {query}",
+      "refreshList": "티커 목록 새로고침",
+      "loadingUs": "미국 종목 로딩 중…",
+      "total": "총 {count}개",
+      "clientFilter": "(클라이언트 필터)",
+      "colTicker": "티커",
+      "colName": "종목명",
+      "colCountry": "국가",
+      "colSource": "소스",
+      "colAction": "액션",
+      "loadingUsFirst": "미국 종목 데이터 로딩 중… (최초 1회)",
+      "loading": "불러오는 중...",
+      "noResults": "결과 없음",
+      "saveName": "{ticker} 종목명 저장",
+      "cancelEdit": "{ticker} 이름 수정 취소",
+      "override": "오버라이드",
+      "sourceDefault": "기본",
+      "editName": "{ticker} 종목명 수정",
+      "editNameTitle": "이름 수정 (오버라이드 저장)",
+      "confirm": "확인",
+      "cancel": "취소",
+      "deleteOverride": "{ticker} 오버라이드 삭제",
+      "deleteOverrideTitle": "오버라이드 삭제",
+      "prevPage": "이전 페이지",
+      "nextPage": "다음 페이지"
     }
   },
   "legal": {
@@ -2436,7 +2508,13 @@
           "title": "백테스트",
           "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
         }
-      }
+      },
+      "earlyHeading": "얼리액세스 회원은 지금 ₩0",
+      "earlyBody": "국내외 모든 종목의 재무 흐름과 위험 신호를 봅니다. 판매 시작 전에 메일로 알려 드립니다.",
+      "earlyStart": "얼리액세스로 무료 시작",
+      "perMonthAfterLaunch": "정식 판매 시 1개월 {price}",
+      "earlyNote": "얼리액세스 회원은 지금 ₩0 · 정식 판매 시 1개월 {price}",
+      "signInAndStart": "로그인하고 무료로 시작"
     },
     "mktcapPresets": {
       "all": "전체",
@@ -2482,6 +2560,22 @@
       "kvWrites": "KV 쓰기",
       "rows": "행",
       "times": "회"
+    },
+    "lockPreview": {
+      "sampleName": "가온정밀",
+      "openedFromLetter": "{day} 퀀트 레터에서 연 종목",
+      "fictional": "가상 종목",
+      "conclusion": "결론",
+      "fairAndPrice": "적정가 {fair} · 현재가 {price}",
+      "asOfMail": " ({day} 메일 기준)",
+      "toFair": "적정가까지 ",
+      "aboveFair": "적정가보다 ",
+      "financialTrends": "재무 흐름 10년",
+      "financialTrendsLabel": "매출·영업이익·부채비율 10년",
+      "riskSignals": "위험 신호",
+      "riskSignalsDetail": "현금흐름 · 재고 · 지배구조 · 자본잠식",
+      "unlock": "종목 분석 열기",
+      "wonAmount": "{amount}원"
     }
   },
   "seo": {

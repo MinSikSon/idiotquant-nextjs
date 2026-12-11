@@ -2233,7 +2233,79 @@
       "runLog": "実行記録",
       "scheduleBranch": "スケジュール分岐実行: {id}",
       "footer": "直近24時間 · ステージの詳細は実行終了後に反映 · 5秒ごとに照会",
-      "lastResponse": "最終応答 {time} KST"
+      "lastResponse": "最終応答 {time} KST",
+      "orderReviews": {
+        "marketKr": "韓国",
+        "marketUs": "米国",
+        "loadFailed": "注文ロックの一覧を読み込めませんでした。",
+        "releaseUnknown": "ロック解除の結果を確認できませんでした。",
+        "released": "口座 {account} の注文ロックを解除しました。",
+        "title": "注文の確認が必要",
+        "intro": "韓国投資証券の注文履歴で口座と受付状況を確認してから、該当のロックを解除してください。",
+        "retryHint": "上部の更新ボタンを押して再試行してください。",
+        "checking": "注文ロックを確認中",
+        "none": "確認が必要な注文ロックはありません。",
+        "buy": "買い",
+        "sell": "売り",
+        "shares": "{count}株",
+        "account": "口座 {label}",
+        "accountUnknown": "口座を特定できません",
+        "noDetail": "保存された注文詳細なし",
+        "confirmed": "証券会社の注文履歴を確認しました",
+        "releasing": "解除中",
+        "release": "確認完了、ロック解除",
+        "needsLog": "このロックは運用ログでの追加確認が必要です。"
+      }
+    },
+    "tickerMap": {
+      "country": {
+        "kr": "韓国(KR)",
+        "us": "米国(US)",
+        "all": "すべて"
+      },
+      "source": {
+        "all": "すべて",
+        "hardcoded": "標準リスト",
+        "overridesOnly": "上書きのみ"
+      },
+      "loadFailed": "ティッカー一覧を取得できませんでした。",
+      "addRequired": "ティッカーと銘柄名の両方を入力してください。",
+      "checkingAccess": "権限を確認中…",
+      "title": "銘柄名マッピング管理",
+      "meta": "ティッカー ↔ 銘柄名の上書きの表示と管理",
+      "addOverride": "上書きを追加",
+      "add": "追加",
+      "addNew": "新しい上書きを追加",
+      "tickerPlaceholder": "ティッカー (例: 005930, AAPL)",
+      "namePlaceholder": "銘柄名 (例: サムスン電子, Apple Inc.)",
+      "save": "保存",
+      "closeAddForm": "追加フォームを閉じる",
+      "searchLabel": "ティッカーマッピングを検索",
+      "clearSearch": "検索を解除: {query}",
+      "refreshList": "ティッカー一覧を更新",
+      "loadingUs": "米国銘柄を読み込み中…",
+      "total": "全{count}件",
+      "clientFilter": "(クライアント側フィルター)",
+      "colTicker": "ティッカー",
+      "colName": "銘柄名",
+      "colCountry": "国",
+      "colSource": "ソース",
+      "colAction": "操作",
+      "loadingUsFirst": "米国銘柄データを読み込み中… (初回のみ)",
+      "loading": "読み込み中...",
+      "noResults": "結果なし",
+      "saveName": "{ticker}の銘柄名を保存",
+      "cancelEdit": "{ticker}の名前編集をキャンセル",
+      "override": "上書き",
+      "sourceDefault": "標準",
+      "editName": "{ticker}の銘柄名を編集",
+      "editNameTitle": "名前を編集 (上書きとして保存)",
+      "confirm": "確認",
+      "cancel": "キャンセル",
+      "deleteOverride": "{ticker}の上書きを削除",
+      "deleteOverrideTitle": "上書きを削除",
+      "prevPage": "前のページ",
+      "nextPage": "次のページ"
     }
   },
   "legal": {
@@ -2436,7 +2508,13 @@
           "title": "バックテスト",
           "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
         }
-      }
+      },
+      "earlyHeading": "アーリーアクセス会員は今は0ウォン",
+      "earlyBody": "国内外すべての銘柄の財務推移とリスクシグナルを確認できます。販売開始前にメールでお知らせします。",
+      "earlyStart": "アーリーアクセスを無料で始める",
+      "perMonthAfterLaunch": "正式販売後は1か月 {price}",
+      "earlyNote": "アーリーアクセス会員は今は0ウォン · 正式販売後は1か月 {price}",
+      "signInAndStart": "ログインして無料で始める"
     },
     "mktcapPresets": {
       "all": "すべて",
@@ -2482,6 +2560,22 @@
       "kvWrites": "KV 書き込み",
       "rows": "行",
       "times": "回"
+    },
+    "lockPreview": {
+      "sampleName": "ガオン精密",
+      "openedFromLetter": "{day}のクオンツレターから開いた銘柄",
+      "fictional": "架空の銘柄",
+      "conclusion": "結論",
+      "fairAndPrice": "適正価格 {fair} · 現在価格 {price}",
+      "asOfMail": " ({day}のメール時点)",
+      "toFair": "適正価格まで ",
+      "aboveFair": "適正価格より ",
+      "financialTrends": "財務推移10年",
+      "financialTrendsLabel": "売上・営業利益・負債比率10年",
+      "riskSignals": "リスクシグナル",
+      "riskSignalsDetail": "キャッシュフロー · 在庫 · ガバナンス · 資本の毀損",
+      "unlock": "銘柄分析を開く",
+      "wonAmount": "{amount}ウォン"
     }
   },
   "seo": {

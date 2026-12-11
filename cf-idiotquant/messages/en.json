@@ -2233,7 +2233,79 @@
       "runLog": "Run log",
       "scheduleBranch": "Scheduled branch run: {id}",
       "footer": "Last 24 hours · Stage details appear after a run ends · Refreshed every 5 seconds",
-      "lastResponse": "Last response {time} KST"
+      "lastResponse": "Last response {time} KST",
+      "orderReviews": {
+        "marketKr": "Korea",
+        "marketUs": "US",
+        "loadFailed": "Could not load the list of order locks.",
+        "releaseUnknown": "Could not confirm the result of releasing the lock.",
+        "released": "Released the order lock on account {account}.",
+        "title": "Orders to review",
+        "intro": "Check the account and whether the order was accepted in the Korea Investment & Securities order history, then release the lock.",
+        "retryHint": "Press refresh at the top to try again.",
+        "checking": "Checking order locks",
+        "none": "No order locks need review.",
+        "buy": "Buy",
+        "sell": "Sell",
+        "shares": "{count} shares",
+        "account": "Account {label}",
+        "accountUnknown": "Account could not be identified",
+        "noDetail": "No saved order details",
+        "confirmed": "I checked the brokerage order history",
+        "releasing": "Releasing",
+        "release": "Confirmed, release lock",
+        "needsLog": "This lock needs further review in the operations log."
+      }
+    },
+    "tickerMap": {
+      "country": {
+        "kr": "Korea (KR)",
+        "us": "US",
+        "all": "All"
+      },
+      "source": {
+        "all": "All",
+        "hardcoded": "Default list",
+        "overridesOnly": "Overrides only"
+      },
+      "loadFailed": "Could not load the ticker list.",
+      "addRequired": "Enter both a ticker and a stock name.",
+      "checkingAccess": "Checking access…",
+      "title": "Stock name mapping",
+      "meta": "View and manage ticker ↔ stock name overrides",
+      "addOverride": "Add override",
+      "add": "Add",
+      "addNew": "Add new override",
+      "tickerPlaceholder": "Ticker (e.g. 005930, AAPL)",
+      "namePlaceholder": "Stock name (e.g. Samsung Electronics, Apple Inc.)",
+      "save": "Save",
+      "closeAddForm": "Close add form",
+      "searchLabel": "Search ticker mapping",
+      "clearSearch": "Clear search: {query}",
+      "refreshList": "Refresh ticker list",
+      "loadingUs": "Loading US stocks…",
+      "total": "{count} total",
+      "clientFilter": "(client-side filter)",
+      "colTicker": "Ticker",
+      "colName": "Name",
+      "colCountry": "Country",
+      "colSource": "Source",
+      "colAction": "Actions",
+      "loadingUsFirst": "Loading US stock data… (first time only)",
+      "loading": "Loading...",
+      "noResults": "No results",
+      "saveName": "Save name for {ticker}",
+      "cancelEdit": "Cancel name edit for {ticker}",
+      "override": "Override",
+      "sourceDefault": "Default",
+      "editName": "Edit name for {ticker}",
+      "editNameTitle": "Edit name (saved as override)",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "deleteOverride": "Delete override for {ticker}",
+      "deleteOverrideTitle": "Delete override",
+      "prevPage": "Previous page",
+      "nextPage": "Next page"
     }
   },
   "legal": {
@@ -2436,7 +2508,13 @@
           "title": "Backtest",
           "description": "Evaluate strategies and portfolio performance using historical stock screening data."
         }
-      }
+      },
+      "earlyHeading": "Early access members pay ₩0 now",
+      "earlyBody": "See financial trends and risk signals for every Korean and US stock. We will email you before paid plans start.",
+      "earlyStart": "Start early access for free",
+      "perMonthAfterLaunch": "{price} per month after launch",
+      "earlyNote": "Early access members pay ₩0 now · {price} per month after launch",
+      "signInAndStart": "Sign in and start for free"
     },
     "mktcapPresets": {
       "all": "All",
@@ -2482,6 +2560,22 @@
       "kvWrites": "KV writes",
       "rows": " rows",
       "times": " times"
+    },
+    "lockPreview": {
+      "sampleName": "Gaon Precision",
+      "openedFromLetter": "Opened from the {day} quant letter",
+      "fictional": "Fictional company",
+      "conclusion": "Conclusion",
+      "fairAndPrice": "Fair value {fair} · price {price}",
+      "asOfMail": " (as of {day} mail)",
+      "toFair": "To fair value ",
+      "aboveFair": "Above fair value ",
+      "financialTrends": "Financial trends",
+      "financialTrendsLabel": "Revenue, profit and debt for 10 years",
+      "riskSignals": "Risk signals",
+      "riskSignalsDetail": "Cash flow · inventory · governance · capital impairment",
+      "unlock": "Unlock stock analysis",
+      "wonAmount": "₩{amount}"
     }
   },
   "seo": {
