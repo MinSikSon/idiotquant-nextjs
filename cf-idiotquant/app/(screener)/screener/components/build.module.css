@@ -72,7 +72,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .node[data-state="ready"] .icon::after { content: ""; position: absolute; inset: -9px; border: 2px solid var(--build-on); border-radius: 48% 53% 46% 52%; rotate: -8deg; pointer-events: none; animation: buildReady 2s ease-out infinite; }
 .node[data-state="ready"] .value { color: var(--build-on-ink); font-weight: 700; background: linear-gradient(transparent 55%, var(--build-mark) 55%), var(--build-paper); }
 @keyframes buildReady { 0% { scale: .9; opacity: 1; } 70%, 100% { scale: 1.25; opacity: 0; } }
-.node:active .icon { translate: 0 2px; box-shadow: 1px 1px 0 var(--build-edge); }
+:is(button.node, .nodeControl):active .icon { translate: 0 2px; box-shadow: 1px 1px 0 var(--build-edge); }
 .pips { display: flex; gap: 3px; margin-top: 7px; padding: 0 3px; background: var(--build-paper); }
 .pips i { display: block; width: 14px; height: 5px; border-radius: 2px; border: 1.2px solid var(--build-edge); }
 .pips i[data-on="true"] { background: var(--build-on); }
@@ -249,6 +249,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .groupTabs button[aria-pressed="true"] { color: var(--build-ink); border-color: var(--build-ink); font-weight: 800; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
+[data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
+[data-discovery] .node[data-inactive] .value { color: var(--build-muted); }
 [data-discovery] .funnel li { grid-template-columns: minmax(5rem, auto) 1fr 3rem; }
 [data-discovery] .funnel i { height: 6px; border: 0; background: var(--build-line); }
 [data-discovery] .funnel b { background: var(--build-ink); box-shadow: none; }
@@ -278,7 +280,67 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) [data-discovery] .node .icon { border: 1.5px solid var(--build-edge); box-shadow: 2px 3px var(--build-line); background: var(--build-paper); color: var(--build-ink); }
 :global(.dark) [data-discovery] .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }
 :global(.dark) [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
+:global(.dark) [data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
 :global(.dark) [data-discovery] .node[data-state="locked"] { opacity: 1; }
 :global(.dark) [data-discovery] .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-muted); color: var(--build-muted); }
 :global(.dark) [data-discovery] .lines line[data-on="true"] { stroke: var(--build-ink); filter: none; }
 :global(.dark) [data-discovery] .lines line[data-ready="true"][data-on="false"] { stroke: var(--build-muted); }
+
+.node[data-switch-open] { z-index: 2; }
+.nodeControl, .nodePoints {
+  display: flex; width: 100%; flex-direction: column; align-items: center;
+  padding: 0; border: 0; background: none; color: inherit; box-shadow: none;
+}
+.nodeControl { border-radius: 12px; }
+.nodePoints { min-height: 44px; border-radius: 6px; }
+.nodePoints:focus-visible, .nodeControl:focus-visible { outline: 2px solid var(--build-ink); outline-offset: 2px; }
+.pointsLink {
+  padding-inline: 4px; background: var(--build-paper); color: var(--build-ink);
+  font-size: .75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+}
+[data-discovery] .nodeControl[role="switch"] {
+  --switch-thumb: 44px;
+  --switch-inset: 5px;
+  --switch-rim: color-mix(in srgb, var(--build-muted) 55%, var(--build-line));
+  --switch-face: color-mix(in srgb, var(--build-paper) 82%, var(--build-line));
+  --switch-well: color-mix(in srgb, var(--build-paper) 45%, var(--build-line));
+  --switch-position: var(--switch-inset);
+  position: relative; width: min(100%, 112px); height: 56px; border-radius: 999px;
+}
+[data-discovery] .nodeControl[aria-checked="true"] {
+  --switch-rim: color-mix(in srgb, var(--build-on-ink) 42%, var(--build-line));
+  --switch-face: var(--build-on-face);
+  --switch-well: color-mix(in srgb, var(--build-on-ink) 23%, var(--build-on-face));
+  --switch-position: calc(100% - var(--switch-thumb) - var(--switch-inset));
+}
+.switchTrack {
+  position: absolute; inset: 0; border: 1px solid var(--switch-rim); border-radius: inherit;
+  background: var(--switch-face);
+  box-shadow: inset 1px 3px var(--switch-well), inset -1px -1px var(--build-paper);
+  animation: revealBuildSwitch 180ms ease-out;
+  transition: background-color 150ms, border-color 150ms, box-shadow 150ms;
+}
+.switchTrack::before, .switchTrack::after {
+  content: ""; position: absolute; inset-block-start: 50%; translate: 0 -50%;
+  width: var(--switch-thumb); height: var(--switch-thumb); border-radius: 50%;
+  box-shadow: inset 1px 1px var(--switch-well), inset -1px -1px var(--build-paper);
+}
+.switchTrack::before { inset-inline-start: calc(var(--switch-inset) - 1px); }
+.switchTrack::after { inset-inline-end: calc(var(--switch-inset) - 1px); }
+[data-discovery] .node[data-switch-open] .nodeControl .icon {
+  position: absolute; inset-block-start: 6px; inset-inline-start: var(--switch-position);
+  width: var(--switch-thumb); height: var(--switch-thumb); margin: 0; border-radius: 50%;
+  color: var(--build-ink); background: var(--switch-face); border: 1.5px solid var(--switch-rim);
+  box-shadow: 2px 3px var(--build-line);
+  animation: revealBuildThumb 180ms ease-out;
+  transition: inset-inline-start 200ms ease-out, background-color 150ms, translate 100ms;
+}
+[data-discovery] .node[data-switch-open] .nodeControl[aria-checked="true"] .icon {
+  color: var(--service-action-ink); background: var(--build-on); border-color: var(--service-action-edge);
+  box-shadow: 2px 3px var(--service-action-edge);
+}
+@keyframes revealBuildSwitch { from { clip-path: inset(0 25% round 999px); } to { clip-path: inset(0 round 999px); } }
+@keyframes revealBuildThumb { from { inset-inline-start: calc((100% - var(--switch-thumb)) / 2); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-discovery] .node[data-switch-open] .nodeControl .icon, .switchTrack { animation: none; transition: none; }
+}

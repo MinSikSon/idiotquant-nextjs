@@ -8,7 +8,7 @@ import { BUILD_POINTS } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_PRESETS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe,
 } from '../discovery';
 import { InvestmentBuild } from './InvestmentBuild';
 import styles from './build.module.css';
@@ -83,7 +83,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
         countFor={build => countFor({ ...recipe, build })}
-        onBuildChange={build => onChange({ ...recipe, build })}
+        onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         editor={{
             build: recipe.build,
@@ -93,7 +93,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             skills: discoverySkillsFor(country, recipe.strategy),
             beforeTrees: picker,
             floor: id => conditionLevel(floor, id),
-            unlocked: (build, skill) => conditionUnlocked(build, floor, skill),
+            unlocked: conditionUnlocked,
+            activation: {
+                isDisabled: id => recipe.disabled?.includes(id) ?? false,
+                toggle: id => onChange(toggleDiscoverySkill(recipe, id)),
+            },
             changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level),
             pointsSpent: discoveryPoints,
             title,
