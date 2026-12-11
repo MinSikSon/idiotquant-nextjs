@@ -10,8 +10,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const QUICK_SEARCHES = [
-  { label: "삼성전자",   ticker: "005930",  market: "KR" },
-  { label: "SK하이닉스", ticker: "000660", market: "KR" },
+  { label: "삼성전자",   ticker: "005930",  market: "KR" }, // i18n-ignore 원문 종목명·미표시 값, 표시는 krStockDisplayName·underZero
+  { label: "SK하이닉스", ticker: "000660", market: "KR" }, // i18n-ignore 원문 종목명·미표시 값, 표시는 krStockDisplayName·underZero
   { label: "NAVER",      ticker: "035420",      market: "KR" },
   { label: "AAPL",       ticker: "AAPL",       market: "US" },
   { label: "NVDA",       ticker: "NVDA",       market: "US" },
@@ -24,7 +24,7 @@ const GRADES = [
   { grade: "S",   range: "NCAV +100%↑", desc: "undervalued",        bg: "bg-emerald-500", text: "text-white" },
   { grade: "A",   range: "NCAV +50%↑",  desc: "belowFair",     bg: "bg-slate-500",  text: "text-white" },
   { grade: "B",   range: "NCAV 0%↑",    desc: "fair",        bg: "bg-neutral-200 dark:bg-surface-dark-elevated", text: "text-neutral-700 dark:text-neutral-200" },
-  { grade: "F",   range: "NCAV 0% 미만", desc: "overvalued",       bg: "bg-red-500",    text: "text-white" },
+  { grade: "F",   range: "NCAV 0% 미만", desc: "overvalued",       bg: "bg-red-500",    text: "text-white" }, // i18n-ignore 원문 종목명·미표시 값, 표시는 krStockDisplayName·underZero
 ] as const;
 
 const MODELS = [
@@ -78,6 +78,7 @@ export const SearchGuide = ({ onSelect, market, showAnalysis = true }: { showAna
           <div className="text-center mb-8">
             <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 font-mono">Output Preview</p>
             <h2 className="text-xl font-semibold text-neutral-900 dark:text-white tracking-tight">{t("sampleHeading")}</h2>
+            {/* i18n-ignore 원문 종목명, 표시는 krStockDisplayName */}
             <p className="text-xs text-neutral-400 mt-1.5">{t("sample", { stock: krStockDisplayName("005930", "삼성전자", locale) })}</p>
           </div>
 
