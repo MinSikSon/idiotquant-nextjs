@@ -1,7 +1,12 @@
+import { isLocale, type Locale } from '@/i18n/locales';
+import { shareText, sharerLocale } from './text';
+
 export type SnapshotTable = { title: string; columns: string[]; rows: string[][] };
 export type ResultSnapshot = {
   version: 1;
   kind: 'screener' | 'compare' | 'analyze' | 'calculator';
+  /** 만든 사람의 화면 언어. 표 제목·열 이름이 이 언어로 적혀 있다. 없으면 한국어(옛 스냅샷). */
+  locale?: Locale;
   title: string;
   createdAt: string;
   sourcePath: string;
@@ -12,7 +17,8 @@ export type ResultSnapshot = {
 
 export const MAX_SNAPSHOT_BYTES = 2_000_000;
 export const MAX_SHARE_LINK_LENGTH = 12_000;
-const invalid = () => new Error('공유 결과의 형식이 올바르지 않습니다.');
+const fail = (key: string) => new Error(shareText(sharerLocale())(key));
+const invalid = () => fail('errInvalid');
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid();
   return value as Record<string, unknown>;
@@ -36,8 +42,9 @@ export function validateSnapshot(value: unknown): ResultSnapshot {
       !['/screener', '/compare', '/analyze', '/calculator'].includes(url.pathname)) throw invalid();
   const createdAt = text(data.createdAt, 40);
   if (!Number.isFinite(Date.parse(createdAt))) throw invalid();
+  if (data.locale !== undefined && !isLocale(data.locale)) throw invalid();
   return {
-    version: 1, kind: data.kind as ResultSnapshot['kind'], title: text(data.title, 160), createdAt, sourcePath,
+    version: 1, kind: data.kind as ResultSnapshot['kind'], ...(data.locale ? { locale: data.locale as Locale } : {}), title: text(data.title, 160), createdAt, sourcePath,
     summary: array(data.summary, 12).map(item => {
       const pair = record(item);
       return { label: text(pair.label, 100), value: text(pair.value, 300) };
@@ -61,7 +68,7 @@ export function validateSnapshot(value: unknown): ResultSnapshot {
 
 export function serializeSnapshot(snapshot: ResultSnapshot): string {
   const json = JSON.stringify(validateSnapshot(snapshot));
-  if (new TextEncoder().encode(json).length > MAX_SNAPSHOT_BYTES) throw new Error('공유할 결과의 용량이 너무 큽니다. 종목 수를 줄여 주세요.');
+  if (new TextEncoder().encode(json).length > MAX_SNAPSHOT_BYTES) throw fail('errSnapshotSize');
   return json;
 }
 export function parseSnapshot(json: string): ResultSnapshot {
@@ -102,7 +109,7 @@ export async function encodeSnapshot(snapshot: ResultSnapshot): Promise<string> 
 export async function decodeSnapshot(encoded: string): Promise<ResultSnapshot> {
   if (encoded.length > MAX_SHARE_LINK_LENGTH || !/^[gj]\.[A-Za-z0-9_-]+$/.test(encoded)) throw invalid();
   if (encoded.startsWith('g.') && typeof DecompressionStream === 'undefined') {
-    throw new Error('이 브라우저에서는 공유 링크를 열 수 없습니다. 최신 브라우저를 이용해 주세요.');
+    throw fail('errBrowser');
   }
   try {
     const base64 = encoded.slice(2).replaceAll('-', '+').replaceAll('_', '/');
@@ -110,12 +117,12 @@ export async function decodeSnapshot(encoded: string): Promise<ResultSnapshot> {
     let stream = new Blob([bytes]).stream();
     if (encoded.startsWith('g.')) stream = stream.pipeThrough(new DecompressionStream('gzip'));
     return parseSnapshot(new TextDecoder().decode(await readLimited(stream)));
-  } catch { throw new Error('공유 링크의 데이터를 읽지 못했습니다. 원본 링크나 결과 파일을 다시 받아 주세요.'); }
+  } catch { throw fail('errRead'); }
 }
 
 export async function snapshotLink(snapshot: ResultSnapshot, origin: string): Promise<string> {
   const url = new URL('/share', origin);
   url.hash = `r=${await encodeSnapshot(snapshot)}`;
-  if (url.href.length > MAX_SHARE_LINK_LENGTH) throw new Error('결과가 많아 링크로 공유하기 어렵습니다. 결과 파일을 저장해 전달해 주세요.');
+  if (url.href.length > MAX_SHARE_LINK_LENGTH) throw fail('errLinkLong');
   return url.href;
 }

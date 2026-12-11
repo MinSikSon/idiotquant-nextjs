@@ -4,10 +4,10 @@ import { isValuationEligible } from '@/lib/utils/stockValuationEligibility';
 import { PER_VALUATION_MULTIPLE, type scanValuationSummary } from '@/lib/utils/valuationSummary';
 
 export const guestWatchlistGroups = [
-    { id: 'kr-large', title: '한국 대형주', country: 'KR' },
-    { id: 'kr-value', title: '한국 저평가주', country: 'KR' },
-    { id: 'us-large', title: '미국 대형주', country: 'US' },
-    { id: 'us-value', title: '미국 저평가주', country: 'US' },
+    { id: 'kr-large', title: '한국 대형주', country: 'KR' }, // i18n-ignore 화면에 쓰이지 않는 식별용 이름. 화면 문구는 home.krLarge 등
+    { id: 'kr-value', title: '한국 저평가주', country: 'KR' }, // i18n-ignore 식별용 이름(위와 같음)
+    { id: 'us-large', title: '미국 대형주', country: 'US' }, // i18n-ignore 식별용 이름(위와 같음)
+    { id: 'us-value', title: '미국 저평가주', country: 'US' }, // i18n-ignore 식별용 이름(위와 같음)
 ] as const;
 
 export type GuestWatchlistGroup = typeof guestWatchlistGroups[number];
@@ -54,13 +54,13 @@ export async function loadGuestWatchlist(group: GuestWatchlistGroup): Promise<{ 
     if (group.id === 'us-large') {
         const response = await fetch('/api/public/home-stocks?country=US');
         const result = await response.json();
-        if (!response.ok || !Array.isArray(result.groups?.large_cap)) throw new Error('대형주 조회 실패');
+        if (!response.ok || !Array.isArray(result.groups?.large_cap)) throw new Error('대형주 조회 실패'); // i18n-ignore 화면에 보이지 않는 개발자용 오류 문구
         return { stocks: result.groups.large_cap.flatMap((row: Record<string, unknown>) => stockFromScan(row, group.country)).slice(0, 2), partialFailure: false };
     }
 
     const response = await fetch(`/api/public/home-stocks?country=${group.country}&view=discovery`);
     const result = await response.json();
-    if (!response.ok || !Array.isArray(result.groups?.per10)) throw new Error('저PER 종목 조회 실패');
+    if (!response.ok || !Array.isArray(result.groups?.per10)) throw new Error('저PER 종목 조회 실패'); // i18n-ignore 화면에 보이지 않는 개발자용 오류 문구
     const stocks = result.groups.per10
         .filter((row: Record<string, any>) => row.per > 0 && row.per < PER_VALUATION_MULTIPLE
             && profitableScanStock({ ...row, country: group.country }) && isValuationEligible(row, group.country))
@@ -73,8 +73,8 @@ export async function loadGuestWatchlist(group: GuestWatchlistGroup): Promise<{ 
 export async function loadGuestQuote(ticker: string, country: 'KR' | 'US') {
     const params = new URLSearchParams({ country, ticker });
     const response = await fetch(`/api/public/home-quote?${params}`, { credentials: 'omit' });
-    if (!response.ok) throw new Error('시세 조회 실패');
+    if (!response.ok) throw new Error('시세 조회 실패'); // i18n-ignore 화면에 보이지 않는 개발자용 오류 문구
     const { price } = await response.json();
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) throw new Error('시세 조회 실패');
+    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) throw new Error('시세 조회 실패'); // i18n-ignore 화면에 보이지 않는 개발자용 오류 문구
     return price;
 }
