@@ -1519,6 +1519,10 @@
     "treeTabs": "Discovery skill trees",
     "treePanel": "{tree} criteria",
     "nodeReady": "{name}, available to add",
+    "nodeInactive": "{name}, level {level} of {max}, inactive",
+    "nodeSwitch": "Apply {name} filter",
+    "nodePoints": "Invest points in {name}",
+    "skillPoints": "Invest points",
     "treeReady": "Criteria available to add",
     "funnel": "Matching stocks by criteria",
     "title": "Discovery Skills",
@@ -1542,7 +1546,7 @@
     "guide0Title": "Choose discovery skills",
     "guide0Body": "Presets use points. Each skill you add or upgrade costs one point.",
     "guide1Title": "Check prerequisites",
-    "guide1Body": "Open a locked criterion to see what to apply first.",
+    "guide1Body": "Select a locked skill to see where to spend points to unlock it.",
     "guide2Title": "View matching stocks",
     "guide2Body": "Check how many stocks pass each group, then select View stocks.",
     "legacy": "Legacy screener",
@@ -1590,6 +1594,9 @@
         "name": "Corporate income tax",
         "desc": "Keep companies reporting a positive income tax expense.",
         "level": "Income tax expense > 0"
+      },
+      "pbr": {
+        "level1": "P/B below 2"
       },
       "mktcap": {
         "name": "Minimum market cap"
