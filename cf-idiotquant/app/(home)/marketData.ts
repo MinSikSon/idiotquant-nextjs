@@ -1,7 +1,7 @@
 type DollarObservation = { date: string; rate: number };
 export const dollarSources = {
     fred: { name: "FRED", url: "https://fred.stlouisfed.org/series/DEXKOUS" },
-    fed: { name: "미 연준 H.10", url: "https://www.federalreserve.gov/releases/h10/hist/dat00_ko.htm" },
+    fed: { name: "미 연준 H.10", url: "https://www.federalreserve.gov/releases/h10/hist/dat00_ko.htm" }, // i18n-ignore name 은 화면에서 home.fed 로 바꿔 쓰고, 이 값은 원문 출처명
 } as const;
 
 type DollarRates = DollarObservation & {

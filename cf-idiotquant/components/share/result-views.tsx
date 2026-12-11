@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { sharedStockAnalysisHref } from '@/lib/share/navigation';
 import { ChevronDown, LayoutGrid, List } from 'lucide-react';
 import LineChart from '@/components/LineChart';
@@ -18,6 +19,8 @@ import {
   type AnalysisTab,
 } from '@/lib/share/presentation';
 import type { ResultSnapshot, SnapshotTable } from '@/lib/share/snapshot';
+import { analysisSubject } from '@/lib/share/navigation';
+import { shareText, type ShareT } from '@/lib/share/text';
 import { SHARE_CARD, SharedTable, StoredValue } from './shared-table';
 
 function Metrics({ rows, columns = 4 }: { rows: string[][]; columns?: 3 | 4 }) {
@@ -58,7 +61,14 @@ function Section({
   );
 }
 
+/** 화면 문구는 받는 사람의 언어(`t`), 표를 찾는 이름은 만든 사람의 언어(`c`)다. */
+function useShareTexts(snapshot: ResultSnapshot) {
+  const t = useTranslations('share') as unknown as ShareT;
+  return { t, c: shareText(snapshot.locale ?? 'ko') };
+}
+
 function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
+  const { t, c } = useShareTexts(snapshot);
   const [view, setView] = useState<'card' | 'table'>(() =>
     new URL(snapshot.sourcePath, 'https://idiotquant.com').searchParams.get(
       'view'
@@ -70,9 +80,10 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
   const table = snapshot.tables[0];
   const conditions =
     snapshot.notes
-      .find((note) => note.startsWith('적용 조건:'))
-      ?.slice(6)
+      .find((note) => note.startsWith(c('noteConditions')))
+      ?.slice(c('noteConditions').length)
       .split(' · ')
+      .map((condition) => condition.trim())
       .filter(Boolean) ?? [];
   if (!table) return null;
   return (
@@ -81,23 +92,25 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold">
-              {snapshot.summary.find((item) => item.label === '시장')?.value ??
-                '발굴'}{' '}
-              종목
+              {t('screenerHeading', {
+                market:
+                  snapshot.summary.find((item) => item.label === c('sumMarket'))
+                    ?.value ?? t('screenerFallback'),
+              })}
             </span>
             <span className="text-neutral-500">
-              {table.rows.length.toLocaleString()}개
+              {t('itemCount', { count: table.rows.length.toLocaleString() })}
             </span>
           </div>
           <div
             role="group"
-            aria-label="발굴 결과 보기 방식"
+            aria-label={t('viewModeLabel')}
             className="flex gap-1"
           >
             {(
               [
-                ['card', '카드', LayoutGrid],
-                ['table', '목록', List],
+                ['card', t('viewCard'), LayoutGrid],
+                ['table', t('viewList'), List],
               ] as const
             ).map(([key, label, Icon]) => (
               <button
@@ -139,15 +152,15 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
                 at,
               }));
               const metrics = metricColumns.filter((column) =>
-                ['NCAV 배수', 'PBR', 'PER', 'ROE'].includes(column.label)
+                [c('colNcav'), 'PBR', 'PER', 'ROE'].includes(column.label)
               );
               const price = metricColumns.find(
-                (column) => column.label === '현재가'
+                (column) => column.label === c('colPrice')
               );
               const extra = metricColumns.filter(
                 (column) =>
                   column.at > 0 &&
-                  !['현재가', 'NCAV 배수', 'PBR', 'PER', 'ROE'].includes(
+                  ![c('colPrice'), c('colNcav'), 'PBR', 'PER', 'ROE'].includes(
                     column.label
                   )
               );
@@ -203,7 +216,7 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
                       prefetch={false}
                       className="inline-flex min-h-9 items-center text-xs font-medium text-brand-ink"
                     >
-                      이 종목의 최신 분석 보기 →
+                      {t('latestAnalysis')}
                     </Link>
                   </div>
                 </article>
@@ -216,7 +229,7 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
               className={`${PAGE_ACTION_CLS} mx-auto mt-6 flex`}
               onClick={() => setVisible((count) => count + 30)}
             >
-              더 보기 ({table.rows.length - visible}개 남음)
+              {t('moreRemaining', { count: table.rows.length - visible })}
             </button>
           )}
         </>
@@ -231,24 +244,28 @@ function ScreenerView({ snapshot }: { snapshot: ResultSnapshot }) {
 }
 
 function CompareView({ snapshot }: { snapshot: ResultSnapshot }) {
+  const { t, c } = useShareTexts(snapshot);
+  const closeSuffix = ` ${c('colClose')}`;
   const table = snapshot.tables[0];
   const statistics = snapshot.tables.find(
-    (table) => table.title === '날짜별 주가 변화율 통계'
+    (table) => table.title === c('tblCompareStats')
   );
   const dates =
-    table?.columns.filter((column) =>
-      /^\d{4}-\d{2}-\d{2} 종가$/.test(column)
+    table?.columns.filter(
+      (column) =>
+        column.endsWith(closeSuffix) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(column.slice(0, -closeSuffix.length))
     ) ?? [];
   return (
     <>
       {dates.length > 0 && (
-        <div className="mb-6 flex flex-wrap gap-2" aria-label="비교 날짜">
+        <div className="mb-6 flex flex-wrap gap-2" aria-label={t('compareDatesLabel')}>
           {dates.map((date) => (
             <span
               key={date}
               className={`${SHARE_CARD} px-3 py-2 text-xs font-medium`}
             >
-              {date.replace(' 종가', '')}
+              {date.slice(0, -closeSuffix.length)}
             </span>
           ))}
         </div>
@@ -264,10 +281,10 @@ function CompareView({ snapshot }: { snapshot: ResultSnapshot }) {
                   <StoredValue value={row[1]} />
                 </div>
                 <p className="mt-1 text-xs text-neutral-500">
-                  평균 변화율 · 중앙값 {row[2]}
+                  {t('statLine', { median: row[2] })}
                 </p>
                 <p className="mt-2 text-xs text-neutral-500">
-                  상승 / 집계 종목 {row[3]}
+                  {t('statUp', { count: row[3] })}
                 </p>
               </div>
             ))}
@@ -275,7 +292,7 @@ function CompareView({ snapshot }: { snapshot: ResultSnapshot }) {
         </section>
       )}
       {table && (
-        <section aria-label="종목 비교 결과">
+        <section aria-label={t('compareResultLabel')}>
           <div className="space-y-2 md:hidden">
             {table.rows.map((row, index) => {
               const stock = snapshotStockName(row[0]);
@@ -326,7 +343,7 @@ function CompareView({ snapshot }: { snapshot: ResultSnapshot }) {
                       prefetch={false}
                       className="inline-flex min-h-9 items-center text-xs font-medium text-brand-ink"
                     >
-                      이 종목의 최신 분석 보기 →
+                      {t('latestAnalysis')}
                     </Link>
                   </div>
                 </details>
@@ -350,21 +367,23 @@ function CompareView({ snapshot }: { snapshot: ResultSnapshot }) {
 }
 
 function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
+  const { t, c } = useShareTexts(snapshot);
+  const contentLocale = snapshot.locale ?? 'ko';
   const [tab, setTab] = useState<AnalysisTab>(() =>
-    snapshot.tables.some((table) => analysisTableTab(table) === 'valuation')
+    snapshot.tables.some((table) => analysisTableTab(table, contentLocale) === 'valuation')
       ? 'valuation'
       : 'metrics'
   );
   const [financeView, setFinanceView] = useState<'bars' | 'table'>('bars');
   const tables = snapshot.tables.filter(
-    (table) => analysisTableTab(table) === tab
+    (table) => analysisTableTab(table, contentLocale) === tab
   );
-  const metrics = tables.find((table) => table.title === '핵심 지표');
-  const price = snapshot.summary.find((item) => item.label === '현재가');
+  const metrics = tables.find((table) => table.title === c('tblMetrics'));
+  const price = snapshot.summary.find((item) => item.label === c('sumPrice'));
   return (
     <>
       <nav
-        aria-label="분석 항목"
+        aria-label={t('tabsLabel')}
         className="mb-5 flex gap-1 overflow-x-auto border-b border-neutral-200 dark:border-neutral-800"
       >
         {ANALYSIS_TABS.map((item) => (
@@ -375,22 +394,25 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
             onClick={() => setTab(item.key)}
             className={`min-h-11 flex-1 shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium ${tab === item.key ? 'border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100' : 'border-transparent text-neutral-500 dark:text-neutral-400'}`}
           >
-            {item.label}
+            {t(item.labelKey)}
           </button>
         ))}
       </nav>
       {tab === 'metrics' && metrics && (
         <section
           className={`${SHARE_CARD} mb-6 overflow-hidden`}
-          aria-label="종목 핵심 지표"
+          aria-label={t('metricsLabel')}
         >
           <div className="p-4 sm:p-5">
             <p className="text-xs text-neutral-500">
-              {snapshot.summary.find((item) => item.label === '시장')?.value} ·
-              공유된 종목 분석
+              {t('sharedAnalysis', {
+                market:
+                  snapshot.summary.find((item) => item.label === c('sumMarket'))
+                    ?.value ?? '',
+              })}
             </p>
             <h2 className="mt-1 text-base font-semibold">
-              {snapshot.title.replace(/ 분석 결과$/, '')}
+              {analysisSubject(snapshot)}
             </h2>
             {price && (
               <p className="mt-3 text-3xl font-semibold tabular-nums">
@@ -404,7 +426,7 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
       {tab === 'financials' && tables.length > 0 && (
         <div
           role="group"
-          aria-label="재무제표 보기 방식"
+          aria-label={t('financeViewLabel')}
           className="mb-4 flex justify-end gap-1"
         >
           {(['bars', 'table'] as const).map((mode) => (
@@ -415,7 +437,7 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
               onClick={() => setFinanceView(mode)}
               className={PAGE_ACTION_CLS}
             >
-              {mode === 'bars' ? '막대' : '표'}
+              {t(mode === 'bars' ? 'viewBars' : 'viewTable')}
             </button>
           ))}
         </div>
@@ -434,12 +456,12 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
               return (
                 <FinancialBars
                   key={index}
-                  bs={snapshotFinancialModel(table)}
+                  bs={snapshotFinancialModel(table, contentLocale)}
                   is={null}
                   unit={table.title.endsWith('USD') ? 'usd' : 'eok'}
                 />
               );
-            if (table.title === '상장유지 위험도 확인')
+            if (table.title === c('tblRisk'))
               return (
                 <section
                   key={index}
@@ -468,7 +490,7 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
                   ))}
                 </section>
               );
-            if (table.title === '저평가 기준 확인')
+            if (table.title === c('tblVerdict'))
               return (
                 <section key={index} aria-label={table.title}>
                   <h2 className="mb-3 text-base font-semibold">
@@ -489,7 +511,7 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
                           </p>
                         </div>
                         <span
-                          className={`text-xs font-medium ${row[3] === '충족' ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-500'}`}
+                          className={`text-xs font-medium ${row[3] === c('met') ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-500'}`}
                         >
                           {row[3]}
                         </span>
@@ -498,27 +520,27 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
                   </div>
                 </section>
               );
-            if (table.title === '조회된 주가 추이') {
-              const series = snapshotPriceSeries(table);
+            if (table.title === c('tblPrices')) {
+              const series = snapshotPriceSeries(table, contentLocale);
               return (
                 <section
                   key={index}
                   className={`${SHARE_CARD} overflow-hidden p-4 sm:p-5`}
-                  aria-label="조회된 주가 추이"
+                  aria-label={table.title}
                 >
-                  <h2 className="mb-4 text-base font-semibold">주가 추이</h2>
+                  <h2 className="mb-4 text-base font-semibold">{t('priceTrend')}</h2>
                   {series.length > 1 && (
                     <LineChart
                       category_array={series.map((bar) => bar.date)}
                       data_array={[
-                        { name: '종가', data: series.map((bar) => bar.close) },
+                        { name: c('colClose'), data: series.map((bar) => bar.close) },
                       ]}
                       height={240}
                     />
                   )}
                   <details className="mt-4">
                     <summary className="min-h-11 cursor-pointer py-3 text-xs font-medium text-neutral-500">
-                      거래일별 종가 · 거래량 보기
+                      {t('priceDetails')}
                     </summary>
                     <SharedTable table={table} title={false} />
                   </details>
@@ -543,7 +565,7 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
       </div>
       {tables.length === 0 && (
         <div className={`${SHARE_CARD} p-6 text-sm leading-6 text-neutral-500`}>
-          이 항목은 공유된 결과에 포함되어 있지 않습니다.
+          {t('notShared')}
         </div>
       )}
     </>
@@ -551,19 +573,22 @@ function AnalysisView({ snapshot }: { snapshot: ResultSnapshot }) {
 }
 
 function CalculatorView({ snapshot }: { snapshot: ResultSnapshot }) {
+  const { t, c } = useShareTexts(snapshot);
   const conditions = snapshot.tables.find(
-    (table) => table.title === '계산 조건'
+    (table) => table.title === c('tblCalcInputs')
   );
-  const result = snapshot.tables.find((table) => table.title === '계산 결과');
+  const result = snapshot.tables.find(
+    (table) => table.title === c('tblCalcResult')
+  );
   const breakdown = snapshot.tables.find(
-    (table) => table.title === '연도별 명세'
+    (table) => table.title === c('tblYearly')
   );
   const growthRows = snapshotGrowthRows(snapshot);
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,490px)_minmax(0,1fr)] lg:items-start lg:gap-8">
       <div>
         {conditions && (
-          <Section title="조건">
+          <Section title={t('secConditions')}>
             <dl
               className={`${SHARE_CARD} divide-y divide-neutral-100 dark:divide-neutral-800`}
             >
@@ -583,16 +608,16 @@ function CalculatorView({ snapshot }: { snapshot: ResultSnapshot }) {
         )}
       </div>
       <div className="min-w-0">
-        <Section title="결과">
+        <Section title={t('secResult')}>
           <div className={`${SHARE_CARD} p-4 sm:p-5`}>
-            <p className="text-xs text-neutral-500">만기 평가금액</p>
+            <p className="text-xs text-neutral-500">{t('sumMaturity')}</p>
             <p className="mt-2 break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-              {snapshot.summary.find((item) => item.label === '만기 평가금액')
+              {snapshot.summary.find((item) => item.label === c('sumMaturity'))
                 ?.value ?? '—'}
             </p>
             <p className="mt-3 text-sm text-neutral-500">
               {snapshot.summary
-                .filter((item) => item.label !== '만기 평가금액')
+                .filter((item) => item.label !== c('sumMaturity'))
                 .map((item) => `${item.label} ${item.value}`)
                 .join(' · ')}
             </p>
@@ -604,7 +629,7 @@ function CalculatorView({ snapshot }: { snapshot: ResultSnapshot }) {
           )}
         </Section>
         {growthRows.length > 1 && (
-          <Section title="자산 구성 추이">
+          <Section title={t('secGrowth')}>
             <GrowthChart rows={growthRows} />
           </Section>
         )}
@@ -619,7 +644,7 @@ function CalculatorView({ snapshot }: { snapshot: ResultSnapshot }) {
             </Section>
           ))}
         {breakdown && (
-          <Section title="연도별 명세">
+          <Section title={t('tblYearly')}>
             <SharedTable table={breakdown} title={false} />
           </Section>
         )}

@@ -31,19 +31,15 @@ const STRATEGY_BADGE: Record<string, string> = {
     near_ncav:      "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400",
     balanced_value: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-400",
 };
-const STRATEGY_LABEL: Record<string, string> = {
-    ncav: "NCAV", low_pbr: "저PBR", low_per: "저PER", s_rim: "S-RIM",
-    graham_number: "그레이엄", magic_formula: "마법공식", quality_value: "퀄리티",
-    near_ncav: "NCAV근접", balanced_value: "균형가치",
-};
-
 const WATCHLIST_SECTIONS = [
-    { value: "watchlist", label: "저장 목록", Icon: Grid2X2 },
-    { value: "valuation", label: "적정가", Icon: ChartNoAxesCombined },
+    { value: "watchlist", label: "sectionList", Icon: Grid2X2 },
+    { value: "valuation", label: "sectionValuation", Icon: ChartNoAxesCombined },
 ] as const;
 
 export default function WatchlistScreen() {
     const t = useTranslations("home");
+    const w = useTranslations("watchlist");
+    const nav = useTranslations("nav");
     const analysis = useTranslations("analysis");
     const dispatch = useAppDispatch();
     const likedList = useAppSelector(selectLikedList);
@@ -70,26 +66,26 @@ export default function WatchlistScreen() {
 
     return (
         <div className="landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
-            <PageHeader title="내 관심종목" icon={<Heart size={18} aria-hidden="true" />} mobileTitleInNavigation mobileTitleOnScroll />
+            <PageHeader title={nav("watchlist")} icon={<Heart size={18} aria-hidden="true" />} mobileTitleInNavigation mobileTitleOnScroll />
             <ToastContainer toasts={toasts} onRemove={removeToast} />
             <div className={cn(PAGE_WIDTH.data, "pt-3 pb-10 sm:pt-5")}>
                 {loading ? (
                     <div role="status" className="flex items-center gap-3 py-5 text-sm text-neutral-600 dark:text-neutral-300">
                         <div aria-hidden="true" className="size-5 rounded-full border-2 border-neutral-300 border-t-brand motion-safe:animate-spin" />
-                        관심 종목을 불러오는 중입니다.
+                        {w("screenLoading")}
                     </div>
                 ) : likesState === "rejected" ? (
                     <div role="alert" className="py-5 text-sm text-neutral-600 dark:text-neutral-300">
-                        관심 종목을 불러오지 못했습니다.
-                        <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">다시 불러오기</button>
+                        {w("screenFailed")}
+                        <button type="button" onClick={() => dispatch(reqGetMyLikes())} className="ml-2 min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">{w("reload")}</button>
                     </div>
                 ) : (
                     <Tabs.Root value={view} onValueChange={setView}>
-                        <Tabs.List aria-label="관심종목 보기" className="grid grid-cols-2 border-y border-neutral-200 dark:border-border-subtle-dark">
+                        <Tabs.List aria-label={w("viewAria")} className="grid grid-cols-2 border-y border-neutral-200 dark:border-border-subtle-dark">
                             {WATCHLIST_SECTIONS.map(({ value, label, Icon }) => (
                                 <Tabs.Trigger key={value} value={value} className="flex min-h-11 items-center justify-center gap-1.5 border-b-2 border-transparent px-1 py-2 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-ink data-[state=active]:border-brand data-[state=active]:text-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
                                     <Icon size={16} aria-hidden="true" className="hidden shrink-0 min-[360px]:block" />
-                                    {label}
+                                    {w(label)}
                                 </Tabs.Trigger>
                             ))}
                         </Tabs.List>
@@ -97,27 +93,27 @@ export default function WatchlistScreen() {
                             <Tabs.Content key={panel} value={panel} className="pt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                                 {isNewUser ? (
                                     <section className="space-y-3 py-5">
-                                        <h2 className="text-lg font-semibold">저장한 관심 종목이 없습니다</h2>
-                                        <p className="text-sm text-neutral-600 dark:text-neutral-300">상단의 종목 검색에서 관심 종목을 찾아 담아보세요.</p>
+                                        <h2 className="text-lg font-semibold">{w("emptyTitle")}</h2>
+                                        <p className="text-sm text-neutral-600 dark:text-neutral-300">{w("emptyHint")}</p>
                                     </section>
                                 ) : (
                                     <>
                                         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                                            <select aria-label="관심 종목 시장·거래소 필터" value={market} onChange={event => setMarket(event.target.value as WatchlistMarket)} className="min-h-11 max-w-full rounded border border-neutral-400 bg-surface-card px-2 text-base font-medium text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink dark:border-neutral-500 dark:bg-surface-dark-card dark:text-neutral-100 dark:[color-scheme:dark]">
+                                            <select aria-label={w("marketFilterAria")} value={market} onChange={event => setMarket(event.target.value as WatchlistMarket)} className="min-h-11 max-w-full rounded border border-neutral-400 bg-surface-card px-2 text-base font-medium text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink dark:border-neutral-500 dark:bg-surface-dark-card dark:text-neutral-100 dark:[color-scheme:dark]">
                                                 {WATCHLIST_MARKETS.map(option => {
                                                     const count = likedList.filter(item => matchesWatchlistMarket(item, option.value)).length;
                                                     if (option.value === "unknown" && count === 0 && market !== option.value) return null;
-                                                    return <option key={option.value} value={option.value}>{option.label} ({count})</option>;
+                                                    return <option key={option.value} value={option.value}>{w(`markets.${option.value}`)} ({count})</option>;
                                                 })}
                                             </select>
                                             <span role="status" className="text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">
-                                                {market !== "all" && `전체 ${likedList.length}개 중 ${filteredLikedList.length}개`}
+                                                {market !== "all" && w("filteredCount", { total: likedList.length, count: filteredLikedList.length })}
                                             </span>
                                         </div>
                                         {filteredLikedList.length === 0 ? (
                                             <div className="py-5 text-sm text-neutral-600 dark:text-neutral-300">
-                                                <p>선택한 시장의 관심 종목이 없습니다.</p>
-                                                <button type="button" onClick={() => setMarket("all")} className="min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">전체보기</button>
+                                                <p>{w("noneInMarket")}</p>
+                                                <button type="button" onClick={() => setMarket("all")} className="min-h-11 font-semibold text-brand-ink underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">{w("showAll")}</button>
                                             </div>
                                         ) : (
                                             <>
@@ -128,12 +124,12 @@ export default function WatchlistScreen() {
                                                             {panel === "valuation" ? (
                                                                 <div className="min-w-0 flex-1">
                                                                     <WatchlistStockRow ticker={item.ticker} name={item.stock_name ?? item.ticker} isUs={!!item.is_us} scanDate={item.scan_date}
-                                                                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: "스캔 기준가" } : null}
+                                                                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: "스캔 기준가" /* i18n-ignore 조회 키 */ } : null}
                                                                         models={item.scan_date ? scanValuationSummary(item) : []} emptyMessage={t(item.scan_date ? "valuationMissing" : "scanMissing")}
                                                                     />
                                                                 </div>
                                                             ) : <StockSummary item={item} />}
-                                                            <button type="button" onClick={() => void removeStock(item)} aria-label={`${item.stock_name ?? item.ticker} 관심 해제`} title="관심 해제"
+                                                            <button type="button" onClick={() => void removeStock(item)} aria-label={w("unwatchAria", { name: item.stock_name ?? item.ticker })} title={w("unwatch")}
                                                                 className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded text-rose-600 hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-rose-400 dark:hover:bg-rose-950/20">
                                                                 <Heart size={16} fill="currentColor" aria-hidden="true" />
                                                             </button>
@@ -154,10 +150,12 @@ export default function WatchlistScreen() {
 }
 
 function StockSummary({ item }: { item: LikedStockItem }) {
+    const w = useTranslations("watchlist");
+    const strategies = useTranslations("strategies");
     const position = w52Position(item);
 
     return (
-        <Link href={analysisHref(item.stock_name ?? item.ticker)} aria-label={`${item.stock_name ?? item.ticker} 분석 보기`}
+        <Link href={analysisHref(item.stock_name ?? item.ticker)} aria-label={w("viewAnalysisAria", { name: item.stock_name ?? item.ticker })}
             className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded p-1 hover:bg-brand-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:hover:bg-brand-muted/30">
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -193,8 +191,8 @@ function StockSummary({ item }: { item: LikedStockItem }) {
                         "싸다"의 근거는 아니지만, 담아둔 뒤 얼마나 움직였는지가 한눈에 보인다. */}
                     {position !== null && (
                         <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums"
-                            title={`52주 저점~고점 구간에서 ${position.toFixed(0)}% 지점 (0=저점, 100=고점)`}>
-                            52주 {position.toFixed(0)}%
+                            title={w("week52Hint", { position: position.toFixed(0) })}>
+                            {w("week52", { position: position.toFixed(0) })}
                         </span>
                     )}
                     {item.sector && (
@@ -211,7 +209,7 @@ function StockSummary({ item }: { item: LikedStockItem }) {
                                     STRATEGY_BADGE[s] ?? "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
                                 )}
                             >
-                                {STRATEGY_LABEL[s] ?? s}
+                                {s in STRATEGY_BADGE ? strategies(`${s as "ncav"}.label`) : s}
                             </span>
                         ))}
                     </div>

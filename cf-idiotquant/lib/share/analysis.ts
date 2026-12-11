@@ -2,55 +2,63 @@ import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/finan
 import { technicalSummary, type PriceBar } from '@/lib/research/technical';
 import { valuationModels } from '@/lib/utils/valuationModels';
 import { financialFreshness, financialSourceLabel, analysisFinancialPeriods } from '@/lib/utils/financialFreshness';
+import type { Locale } from '@/i18n/locales';
 import { shareNumber } from './builders';
+import { financialText, shareText, sharerLocale } from './text';
 import type { ResultSnapshot } from './snapshot';
 
 type AnalysisValues = { per: number; pbr: number; eps: number; bps: number; curPrice: number };
-export function analysisSnapshot({ title, sourcePath, market, values, ncav, roe, data, bars, includeDetails, verdict }: {
+export function analysisSnapshot({ title, sourcePath, market, values, ncav, roe, data, bars, includeDetails, verdict, locale = sharerLocale() }: {
   title: string; sourcePath: string; market: 'KR' | 'US'; values: AnalysisValues;
   ncav: number | null; roe: number | null; data: any; bars: PriceBar[]; includeDetails: boolean;
   verdict: { lead: string; checks: { label: string; criterion: string; value: string; ok: boolean }[] } | null;
+  locale?: Locale;
 }): ResultSnapshot {
+  const t = shareText(locale);
+  const fresh = shareText(locale, 'shareFreshness');
+  const label = financialText(locale);
+  const times = t('unitTimes');
   const currency = market === 'US' ? '$' : '₩';
   const snapshot: ResultSnapshot = {
-    version: 1, kind: 'analyze', title: `${title} 분석 결과`, sourcePath, createdAt: new Date().toISOString(),
-    summary: [{ label: '시장', value: market === 'US' ? '미국' : '국내' }, { label: '현재가', value: shareNumber(values.curPrice, '', currency) }],
-    tables: [{ title: '핵심 지표', columns: ['지표', '값'], rows: [
-      ['PER', shareNumber(values.per, '배')], ['PBR', shareNumber(values.pbr, '배')],
-      ['ROE', shareNumber(roe, '%')], ['NCAV 배수', shareNumber(ncav, '배')],
+    version: 1, kind: 'analyze', locale, title: t('snapAnalysis', { name: title }), sourcePath, createdAt: new Date().toISOString(),
+    summary: [{ label: t('sumMarket'), value: t(market === 'US' ? 'sumUs' : 'sumKr') }, { label: t('sumPrice'), value: shareNumber(values.curPrice, '', currency) }],
+    tables: [{ title: t('tblMetrics'), columns: [t('colMetric'), t('colValue')], rows: [
+      ['PER', shareNumber(values.per, times)], ['PBR', shareNumber(values.pbr, times)],
+      ['ROE', shareNumber(roe, '%')], [t('colNcav'), shareNumber(ncav, times)],
       ['EPS', shareNumber(values.eps, '', currency)], ['BPS', shareNumber(values.bps, '', currency)],
     ] }],
-    notes: ['공유자가 조회한 시점의 결과이며 실시간 데이터가 아닙니다.', '평가 모델의 가정에 따른 참고값이며 투자 수익을 보장하지 않습니다.'],
+    notes: [t('noteLiveAnalysis'), t('noteModel')],
   };
-  const source = market === 'US' ? financialSourceLabel(data?.finnhubData?.source) : '';
-  if (source) snapshot.notes.push(`재무 출처: ${source}`);
-  const freshness = financialFreshness(analysisFinancialPeriods(data, market));
-  snapshot.notes.push(`재무정보 기준: ${freshness.periods || '미확인'}. ${freshness.message || freshness.label}`);
+  const source = market === 'US' ? financialSourceLabel(data?.finnhubData?.source, fresh) : '';
+  if (source) snapshot.notes.push(t('noteFinSource', { source }));
+  const freshness = financialFreshness(analysisFinancialPeriods(data, market, fresh), undefined, fresh);
+  snapshot.notes.push(t('noteFinBasis', { periods: freshness.periods || t('unconfirmed'), message: freshness.message || freshness.label }));
   if (verdict) {
     snapshot.notes.push(verdict.lead);
-    snapshot.tables.push({ title: '저평가 기준 확인', columns: ['지표', '기준', '조회값', '충족 여부'], rows: verdict.checks.map(check => [check.label, check.criterion, check.value, check.ok ? '충족' : '미충족']) });
+    snapshot.tables.push({ title: t('tblVerdict'), columns: [t('colMetric'), t('colCriterion'), t('colQueried'), t('colMet')], rows: verdict.checks.map(check => [check.label, check.criterion, check.value, t(check.ok ? 'met' : 'unmet')]) });
   }
   if (bars.length) {
-    snapshot.tables.push({ title: '조회된 주가 추이', columns: ['거래일', '종가', '거래량'], rows: bars.map(bar => [bar.date, shareNumber(bar.close, '', currency), shareNumber(bar.volume)]) });
+    snapshot.tables.push({ title: t('tblPrices'), columns: [t('colTradeDate'), t('colClose'), t('colVolume')], rows: bars.map(bar => [bar.date, shareNumber(bar.close, '', currency), shareNumber(bar.volume)]) });
     const tech = technicalSummary(bars);
-    snapshot.tables.push({ title: '모멘텀 · 기술적 지표', columns: ['지표', '값'], rows: [
-      ['최근 20개 시세 기준 등락률', shareNumber(tech.momentum20, '%')], ['최근 60개 시세 기준 등락률', shareNumber(tech.momentum60, '%')],
-      ['RSI · 14개 시세 기준', shareNumber(tech.rsi14)], ['최근 20개 종가 평균', shareNumber(tech.sma20, '', currency)],
-      ['최근 60개 종가 평균', shareNumber(tech.sma60, '', currency)], ['직전 20개 시세 평균 대비 거래량', shareNumber(tech.volumeRatio, '배')],
+    snapshot.tables.push({ title: t('tblMomentum'), columns: [t('colMetric'), t('colValue')], rows: [
+      [t('mom20'), shareNumber(tech.momentum20, '%')], [t('mom60'), shareNumber(tech.momentum60, '%')],
+      [t('rsi14'), shareNumber(tech.rsi14)], [t('sma20'), shareNumber(tech.sma20, '', currency)],
+      [t('sma60'), shareNumber(tech.sma60, '', currency)], [t('volRatio'), shareNumber(tech.volumeRatio, times)],
     ] });
   }
   if (includeDetails) {
     for (const { result } of valuationModels(data, market === 'US')) {
-      snapshot.tables.push({ title: result.title, columns: ['가정', '평가 가격', '기준가 대비'], rows: result.rows.map(row => [String(row.multiplier), shareNumber(row.targetPrice, '', currency), shareNumber(row.returnPct, '%')]) });
-      snapshot.notes.push(`${result.title}: ${result.footerNotice}`);
+      const modelTitle = label(result.title);
+      snapshot.tables.push({ title: modelTitle, columns: [t('colAssumption'), t('colEvalPrice'), t('colVsBase')], rows: result.rows.map(row => [String(row.multiplier), shareNumber(row.targetPrice, '', currency), shareNumber(row.returnPct, '%')]) });
+      snapshot.notes.push(`${modelTitle}: ${label(result.footerNotice)}`);
     }
     const finance = market === 'US' ? buildUsBars(data.finnhubData?.data ?? []) : buildKrBars(data.kiBS, data.kiIS);
     for (const model of [finance.bs, finance.is]) {
       if (!model?.periods.length) continue;
       snapshot.tables.push({
-        title: `${model.title} · ${market === 'US' ? 'USD' : '억 원'}`,
-        columns: ['계정과목', ...model.periods],
-        rows: model.groups.flatMap(group => group.items.map(item => [item.label, ...item.values.map(value => shareNumber(value))])),
+        title: `${label(model.title)} · ${market === 'US' ? 'USD' : t('unitEok')}`,
+        columns: [t('colAccount'), ...model.periods],
+        rows: model.groups.flatMap(group => group.items.map(item => [label(item.label), ...item.values.map(value => shareNumber(value))])),
       });
     }
   }
