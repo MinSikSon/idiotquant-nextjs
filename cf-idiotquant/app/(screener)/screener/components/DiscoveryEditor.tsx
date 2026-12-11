@@ -1,11 +1,14 @@
 'use client';
 
+import { useCallback } from 'react';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
+import { BUILD_POINTS } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_PRESETS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, type DiscoveryRecipe,
 } from '../discovery';
 import { InvestmentBuild } from './InvestmentBuild';
 import styles from './build.module.css';
@@ -16,7 +19,12 @@ export function useDiscoveryText(): BuildTranslate {
     return (key, values) => t.has(key) ? t(key, values) : fallback(key, values);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, guideRequest, points }: {
+const STRATEGY_ICONS = {
+    ncav: 'N', low_pbr: 'P/B', low_per: 'P/E', magic_formula: 'ROE', graham_number: 'G',
+    quality_value: 'Q', near_ncav: '≈', balanced_value: '±', s_rim: 'S',
+};
+
+export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, guideRequest, points = BUILD_POINTS }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -30,31 +38,46 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
     const words = buildWords(t, country);
     const strategy = DISCOVERY_PRESETS.find(preset => preset.id === recipe.strategy);
     const floor = startingConditions(recipe.strategy);
+    const revealStrategy = useCallback((button: HTMLButtonElement | null) => {
+        const rail = button?.parentElement;
+        if (!button || !rail || rail.scrollWidth <= rail.clientWidth) return;
+        const railBounds = rail.getBoundingClientRect();
+        const card = button.getBoundingClientRect();
+        if (card.left < railBounds.left || card.right > railBounds.right) {
+            rail.scrollLeft += card.left - railBounds.left + (card.width - railBounds.width) / 2;
+        }
+    }, []);
+
     const title = (build: DiscoveryRecipe['build']) => {
         const groups = DISCOVERY_TREES.filter(tree => purchasedPoints(build, floor, tree)).map(tree => words.tree(tree).label);
         return [strategy ? strategyText(strategy.id) : t('direct'), ...groups].join(' · ');
     };
+    const strategyCard = (id: DiscoveryRecipe['strategy'], name: string, hint: string, icon: string) => {
+        const next = switchStrategy(recipe, id);
+        const overBudget = discoveryPoints(next.build) > points;
+        return <button type="button" key={id ?? 'direct'} aria-pressed={recipe.strategy === id}
+            ref={recipe.strategy === id ? revealStrategy : undefined} disabled={overBudget} onClick={() => onChange(next)}>
+            <span className={styles.strategyIcon} aria-hidden="true">{id ? icon : <Plus size={15} />}</span>
+            <strong>{name}</strong>
+            <span>{hint}</span>
+            <span className={styles.strategyCost}>{t('treePoints', { points: discoveryPoints(startingConditions(id)) })}</span>
+        </button>;
+    };
     const picker = <fieldset className={styles.strategyPicker}>
-        <legend>{t('strategy')}</legend>
+        <legend className="sr-only">{t('strategy')}</legend>
         <div className={styles.strategyCards}>
-            <button type="button" aria-pressed={!strategy} onClick={() => onChange(switchStrategy(recipe, null))}>
-                <strong>{t('direct')}</strong><span>{t('directHint')}</span>
-            </button>
-            {DISCOVERY_PRESETS.map(preset => {
-                const id = preset.id;
-                if (!isDiscoveryStrategy(id)) return null;
-                return <button type="button" key={id} aria-pressed={recipe.strategy === id}
-                    onClick={() => onChange(switchStrategy(recipe, id))}>
-                    <strong>{strategyText(id)}</strong>
-                    <span>{strategyText(id, 'formula', preset.formula)}</span>
-                </button>;
-            })}
+            {strategyCard(null, t('direct'), t('directHint'), '')}
+            {DISCOVERY_PRESETS.map(preset => isDiscoveryStrategy(preset.id) && strategyCard(
+                preset.id, strategyText(preset.id), strategyText(preset.id, 'formula', preset.formula), STRATEGY_ICONS[preset.id],
+            ))}
         </div>
-        {strategy && <p className={styles.strategyNote} aria-live="polite">
-            <strong>{strategyText(strategy.id)}</strong>
-            <span>{strategyText(strategy.id, 'hint', strategy.hint)}</span>
-            <span className={styles.baseMark}>{t('includedPoints')}</span>
-        </p>}
+        <p className={styles.strategyNote} aria-live="polite">
+            <strong>{strategy ? strategyText(strategy.id) : t('direct')}</strong>
+            <span>{strategy ? strategyText(strategy.id, 'hint', strategy.hint) : t('directHint')}</span>
+            <span className={styles.baseMark}>{t('pointBreakdown', {
+                preset: discoveryPoints(floor), extra: purchasedPoints(recipe.build, floor),
+            })}</span>
+        </p>
     </fieldset>;
 
     return <InvestmentBuild
@@ -66,12 +89,13 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             build: recipe.build,
             translate: t,
             trees: DISCOVERY_TREES,
+            groupedTrees: { main: 'safety', label: t('safetyTree'), tabs: ['safety', 'trade', 'special'] },
             skills: discoverySkillsFor(country, recipe.strategy),
             beforeTrees: picker,
             floor: id => conditionLevel(floor, id),
             unlocked: (build, skill) => conditionUnlocked(build, floor, skill),
             changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level),
-            pointsSpent: (build, tree) => purchasedPoints(build, floor, tree),
+            pointsSpent: discoveryPoints,
             title,
             sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
             funnel: build => discoverySteps({ ...recipe, build }).map((step, index) => ({

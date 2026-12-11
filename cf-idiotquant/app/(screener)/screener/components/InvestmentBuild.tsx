@@ -21,6 +21,7 @@ export type BuildEditorOptions = {
     build: Build;
     translate: BuildTranslate;
     trees: readonly TreeId[];
+    groupedTrees?: { main: TreeId; label: string; tabs: readonly TreeId[] };
     skills: readonly Skill<ConditionId>[];
     beforeTrees: ReactNode;
     pointsSpent: (build: Build, tree?: TreeId) => number;
@@ -71,6 +72,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const build = editor?.build ?? localBuild;
     const setBuild = (next: Build) => { if (!editor) setBuildState(next); onBuildChange?.(next); };
     const [tree, setTree] = useState<TreeId>('value');
+    const [groupTree, setGroupTree] = useState<TreeId>(editor?.groupedTrees?.main ?? 'safety');
+    const group = editor?.groupedTrees;
+    const visibleTrees = group ? trees.filter(id => id === group.main || !group.tabs.includes(id)) : trees;
     const [selected, setSelected] = useState<ConditionId | null>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [seenRequest, setSeenRequest] = useState(guideRequest);
@@ -80,6 +84,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setSeenRequest(guideRequest);
         setGuideStep(0);
         setTree('value');
+        if (group) setGroupTree(group.main);
         setSelected(null);
     }
 
@@ -119,8 +124,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         ? editor.changeLevel(build, skill, level)
         : withLevel(build, skill.id as SkillId, level);
     // 포인트보다 많이 찍힌 빌드(포인트가 많은 회원이 보낸 공유 링크)도 칸이 모자라지 않게 그린다.
-    const budget = Math.max(points, spent);
-    const left = budget - spent;
+    const budget = editor ? points : Math.max(points, spent);
+    const left = Math.max(0, budget - spent);
+    const overBudget = !!editor && spent > points;
     // 잠금이 풀렸지만 아직 0레벨이고 포인트가 남은 스킬. 다음에 찍을 곳으로 강조한다.
     const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
     const count = countFor(build);
@@ -160,7 +166,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         <span className={styles.pointsLabel}>{t('left')}</span>
         <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
-        <b className="tabular-nums">{left}{pointsDetail && <small> / {budget}</small>}</b>
+        <span className={editor ? styles.pointBalance : undefined}>
+            <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
+            {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
+        </span>
     </>;
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
@@ -175,24 +184,35 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {pointsDetail
                 ? <button type="button" ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass}
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
-                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={pointsLabel}>{pointsInner}</p>}
+                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
         </header>
 
         {editor?.beforeTrees}
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
-            {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
+            {visibleTrees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => setTree(id)} className={styles.tab}>
-                {text.tree(id).label}<em className="tabular-nums">{pointsIn(id)}</em>
-                {tree !== id && allSkills.some(entry => entry.tree === id && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
+                {group?.main === id ? group.label : text.tree(id).label}<em className="tabular-nums">{group?.main === id ? group.tabs.reduce((sum, tab) => sum + pointsIn(tab), 0) : pointsIn(id)}</em>
+                {tree !== id && allSkills.some(entry => (entry.tree === id || (group?.main === id && group.tabs.includes(entry.tree))) && isReady(entry)) && <i className={styles.readyDot} title={t('treeReady')} />}
             </button>)}
         </div>
 
-        <div ref={bindTrees} onScroll={followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
-            {trees.map(id => {
-                const skills = allSkills.filter(entry => entry.tree === id);
-                return <div key={id} id={`build-tree-${id}`} role="tabpanel" data-tree={id} aria-label={t('treePanel', { tree: text.tree(id).label })} className={styles.tree}>
-                    <h3 className={styles.treeHead}>{text.tree(id).label}<small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small></h3>
+        <div ref={editor ? undefined : bindTrees} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
+            {visibleTrees.map(id => {
+                const grouped = group?.main === id;
+                const activeTree = grouped ? groupTree : id;
+                const label = grouped ? group.label : text.tree(id).label;
+                const skills = allSkills.filter(entry => entry.tree === activeTree);
+                return <div key={id} id={`build-tree-${id}`} role="tabpanel" data-tree={id} data-active={tree === id}
+                    aria-label={t('treePanel', { tree: label })} className={styles.tree}>
+                    <h3 className={styles.treeHead}>{label}{!grouped &&
+                        <small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small>}</h3>
+                    {grouped && <div role="group" aria-label={label} className={styles.groupTabs}>
+                        {group.tabs.map(tab => <button key={tab} type="button" aria-pressed={activeTree === tab} onClick={() => setGroupTree(tab)}>
+                            {text.tree(tab).label}
+                            {pointsIn(tab) > 0 && <> · {pointsIn(tab)}</>}
+                        </button>)}
+                    </div>}
                     <div className={styles.canvas}>
                         <svg aria-hidden="true" className={styles.lines} viewBox="0 0 100 420" preserveAspectRatio="none">
                             {skills.filter(entry => entry.requires).map(entry => {
@@ -204,7 +224,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                         </svg>
                         {skills.map(entry => {
                             const level = levelOf(entry.id);
-                            const bonus = floor(entry.id) > 0 && level === floor(entry.id);
+                            const base = floor(entry.id);
+                            const bonus = base > 0 && level === base;
                             const locked = !unlocked(entry);
                             const ready = isReady(entry);
                             const current = level > 0 ? text.levelLabel(entry, level - 1) : null;
@@ -219,7 +240,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 <span className={styles.icon}>{locked ? <Lock size={16} aria-hidden="true" /> : text.icon(entry.id)}</span>
                                 <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>
                                 <span className={styles.name}>{text.skillName(entry.id)}</span>
-                                <span className={styles.value}>{locked ? requirementText(entry) : bonus ? t('baseIncluded') : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
+                                <span className={styles.value}>{locked ? requirementText(entry) : bonus ? t('basePoints', { points: base }) : ready && !editor ? t('ready') : current ?? text.levelLabel(entry, 0)}</span>
                             </button>;
                         })}
                     </div>
@@ -227,6 +248,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             })}
         </div>
 
+        {overBudget && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
                 <span className={styles.label}>{t('buildName')}</span>
@@ -243,8 +265,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
