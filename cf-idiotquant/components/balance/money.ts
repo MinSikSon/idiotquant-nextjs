@@ -15,7 +15,7 @@ export function useWon() {
 
 // 한국어는 `1,234원` 꼴 그대로, 영어·일본어는 그 언어 관습으로 쓴다.
 export function wonUnitText(value: number, locale: Locale) {
-  return locale === "ko" ? `${value.toLocaleString()}원` : formatKrw(value, locale);
+  return locale === "ko" ? `${value.toLocaleString()}원` : formatKrw(value, locale); // i18n-ignore
 }
 
 export function useWonUnit() {
