@@ -16,14 +16,15 @@ import {
   getInquireCcnlApi,
   type OrderQuery,
 } from "./koreaInvestmentAPI";
+import { featureText, featureTextSync } from "@/lib/features/featureText";
 
 // =========================================================================
 // 1. 한국투자증권 에러 코드 및 공통 데이터 인터페이스 정의 연동
 // =========================================================================
 
 const koreaInvestmentErrorCode = {
-  "0": "정상",
-  "1": "유효하지 않은 token" // {rt_cd: "1", msg_cd: "EGW00121", msg1: "유효하지 않은 token 입니다."}
+  "0": "정상", // i18n-ignore 미사용 상수 — 어디서도 읽지 않는다
+  "1": "유효하지 않은 token" // i18n-ignore 미사용 상수 — {rt_cd: "1", msg_cd: "EGW00121", msg1: "유효하지 않은 token 입니다."}
 } as const;
 
 type ApiState = "init" | "req" | "pending" | "fulfilled" | "rejected";
@@ -755,7 +756,7 @@ export const koreaInvestmentSlice = createAppSlice({
         const result = await getInquireBalanceApi(key);
         if ((result?.rt_cd != null && String(result.rt_cd) !== "0") ||
           !Array.isArray(result?.output1) || !Array.isArray(result?.output2)) {
-          throw new Error(result?.msg1 || "잔고를 불러오지 못했습니다.");
+          throw new Error(result?.msg1 || await featureText("errors.balanceLoad"));
         }
         return result;
       },
@@ -782,7 +783,7 @@ export const koreaInvestmentSlice = createAppSlice({
         rejected: (state, action) => {
           if (state.accountRequests.reqGetInquireBalance !== action.meta.requestId) return;
           state.koreaInvestmentBalance.state = "rejected";
-          state.koreaInvestmentBalance.msg1 = action.error.message || "잔고를 불러오지 못했습니다.";
+          state.koreaInvestmentBalance.msg1 = action.error.message || featureTextSync("errors.balanceLoad");
         }
       }
     ),
@@ -832,13 +833,13 @@ export const koreaInvestmentSlice = createAppSlice({
 
           // 💡 한국투자증권 응답 스펙상 성공(200) 형태 내부에서 비즈니스 에러(rt_cd !== '0')가 오는 경우가 있으므로 검증 단계를 추가합니다.
           if (response && response.rt_cd && response.rt_cd !== "0") {
-            return rejectWithValue(response.msg1 || "주문 처리 중 증권사 내부 에러 발생");
+            return rejectWithValue(response.msg1 || await featureText("errors.brokerOrder"));
           }
 
           return response;
         } catch (error: any) {
           // postKoreaInvestmentRequest에서 throw한 에러 메시지를 catch하여 리덕스 페이로드로 토스합니다.
-          return rejectWithValue(error.message || "주문 API 프록시 통신 실패");
+          return rejectWithValue(error.message || await featureText("errors.orderProxy"));
         }
       },
       {
@@ -859,7 +860,7 @@ export const koreaInvestmentSlice = createAppSlice({
           state.koreaInvestmentOrderCash.state = "rejected";
           state.state = "get-rejected";
           // 💡 컴포넌트단(UI)에서 어떤 사유로 거부되었는지 렌더링할 수 있도록 에러 메시지 저장
-          state.koreaInvestmentOrderCash.error = action.payload || "알 수 없는 주문 에러";
+          state.koreaInvestmentOrderCash.error = action.payload || featureTextSync("errors.unknownOrder");
         }
       }
     ),
@@ -944,7 +945,7 @@ export const koreaInvestmentSlice = createAppSlice({
       async ({ PDNO }: { PDNO: string }) => {
         const result = await getBalanceSheet(PDNO);
         if (result?.success === false || (result?.rt_cd !== undefined && result.rt_cd !== "0") || !Array.isArray(result?.output)) {
-          throw new Error(result?.msg1 || result?.error || "재무 정보를 불러오지 못했습니다.");
+          throw new Error(result?.msg1 || result?.error || await featureText("errors.financialInfo"));
         }
         return result;
       },
@@ -973,7 +974,7 @@ export const koreaInvestmentSlice = createAppSlice({
       async ({ PDNO }: { PDNO: string }) => {
         const result = await getIncomeStatement(PDNO);
         if (result?.success === false || (result?.rt_cd !== undefined && result.rt_cd !== "0") || !Array.isArray(result?.output)) {
-          throw new Error(result?.msg1 || result?.error || "재무 정보를 불러오지 못했습니다.");
+          throw new Error(result?.msg1 || result?.error || await featureText("errors.financialInfo"));
         }
         return result;
       },
@@ -1003,14 +1004,14 @@ export const koreaInvestmentSlice = createAppSlice({
         try {
           const response = await getInquireCcnlApi(params?.DV, params?.kakaoId);
           if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
-            return rejectWithValue(response.msg1 || "체결 내역 조회 실패 (증권사 오류)");
+            return rejectWithValue(response.msg1 || await featureText("errors.ccnlBroker"));
           }
           if (!Array.isArray(response?.output)) {
-            return rejectWithValue("주문 내역 응답 형식이 올바르지 않습니다.");
+            return rejectWithValue(await featureText("errors.orderFormat"));
           }
           return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
-          return rejectWithValue(error.message || "체결 내역 네트워크 통신 실패");
+          return rejectWithValue(error.message || await featureText("errors.ccnlNetwork"));
         }
       },
       {
@@ -1036,7 +1037,7 @@ export const koreaInvestmentSlice = createAppSlice({
         rejected: (state, action) => {
             if (state.accountRequests.reqGetInquireCcnl !== action.meta.requestId) return;
           state.koreaInvestmentInquireKrCcnl.state = "rejected";
-          state.koreaInvestmentInquireKrCcnl.error = action.payload || "알 수 없는 에러";
+          state.koreaInvestmentInquireKrCcnl.error = action.payload || featureTextSync("errors.unknown");
         }
       }
     ),
@@ -1048,14 +1049,14 @@ export const koreaInvestmentSlice = createAppSlice({
         try {
           const response = await getInquireNccsApi(params?.DV, params?.kakaoId);
           if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
-            return rejectWithValue(response.msg1 || "미체결 내역 조회 실패 (증권사 오류)");
+            return rejectWithValue(response.msg1 || await featureText("errors.nccsBroker"));
           }
           if (!Array.isArray(response?.output)) {
-            return rejectWithValue("주문 내역 응답 형식이 올바르지 않습니다.");
+            return rejectWithValue(await featureText("errors.orderFormat"));
           }
           return fulfillWithValue(response, { orderQuery: { accountKey: params?.kakaoId, requestedAt, retrievedAt: Date.now() } });
         } catch (error: any) {
-          return rejectWithValue(error.message || "미체결 내역 네트워크 통신 실패");
+          return rejectWithValue(error.message || await featureText("errors.nccsNetwork"));
         }
       },
       {
@@ -1081,7 +1082,7 @@ export const koreaInvestmentSlice = createAppSlice({
         rejected: (state, action) => {
             if (state.accountRequests.reqGetInquireNccs !== action.meta.requestId) return;
           state.koreaInvestmentInquireKrNccs.state = "rejected";
-          state.koreaInvestmentInquireKrNccs.error = action.payload || "알 수 없는 에러";
+          state.koreaInvestmentInquireKrNccs.error = action.payload || featureTextSync("errors.unknown");
         }
       }
     )

@@ -13,6 +13,11 @@
  * 맞는지 알 방법이 없다. **뺄셈하는 자리는 이 파일 하나다.**
  */
 
+import { koTranslate, type Translate } from "@/lib/utils/libText";
+
+// 화면은 useTranslations("ledgerBalances") 를 넘긴다. 넘기지 않으면 한국어다.
+const ko = koTranslate("ledgerBalances");
+
 export interface BalanceItem {
     kind: "asset" | "liability";
     name: string;
@@ -29,12 +34,12 @@ export function balanceTotals(items: readonly BalanceItem[]) {
 }
 
 /** 합계만 있던 과거 기록도 금액을 잃지 않고 항목으로 편집한다. */
-export function balanceItems(balance: LedgerBalance | null): BalanceItem[] {
+export function balanceItems(balance: LedgerBalance | null, t: Translate = ko): BalanceItem[] {
     if (!balance) return [];
     if (balance.items != null) return balance.items;
     const items: BalanceItem[] = [];
-    if (balance.assets) items.push({ kind: "asset", name: "기존 자산", amount: balance.assets, rate: null });
-    if (balance.liabilities) items.push({ kind: "liability", name: "기존 부채", amount: balance.liabilities, rate: null });
+    if (balance.assets) items.push({ kind: "asset", name: t("existingAssets"), amount: balance.assets, rate: null });
+    if (balance.liabilities) items.push({ kind: "liability", name: t("existingLiabilities"), amount: balance.liabilities, rate: null });
     return items;
 }
 
@@ -92,10 +97,15 @@ export function monthsBefore(month: string, n: number): string {
  * 밀려 나가고, 값 축이 없는 막대 차트는 읽을 수가 없다). 그보다 옛날은 보고 있는
  * 달을 옮겨서 본다.
  */
+/** 구간 이름(1년·2년·3년). BALANCE_RANGES.label 은 한국어 원문이다. */
+export function rangeLabel(months: number, t: Translate = ko) {
+    return t("range", { years: months / 12 });
+}
+
 export const BALANCE_RANGES = [
-    { months: 12, label: "1년" },
-    { months: 24, label: "2년" },
-    { months: 36, label: "3년" },
+    { months: 12, label: rangeLabel(12) },
+    { months: 24, label: rangeLabel(24) },
+    { months: 36, label: rangeLabel(36) },
 ] as const;
 
 export const DEFAULT_BALANCE_RANGE = 12;

@@ -1,5 +1,6 @@
 import { createAppSlice } from "@/lib/createAppSlice";
 import { getSearchLog, postSearchLog } from "./searchLogAPI";
+import { featureText } from "@/lib/features/featureText";
 
 interface SearchLogState {
     getStatus: "init" | "pending" | "fulfilled" | "rejected";
@@ -20,7 +21,7 @@ export const searchLogSlice = createAppSlice({
         reqPostSearchLog: create.asyncThunk(
             async (data: Parameters<typeof postSearchLog>[0]) => {
                 const result = await postSearchLog(data);
-                if (result?.success === false) throw new Error(result.error || '검색 기록 저장 실패');
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.searchLogSave"));
                 return result;
             },
             {
@@ -32,7 +33,7 @@ export const searchLogSlice = createAppSlice({
         reqGetSearchLog: create.asyncThunk(
             async (count: string) => {
                 const result = await getSearchLog(count);
-                if (result?.success === false) throw new Error(result.error || '인기 검색 조회 실패');
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.popularSearch"));
                 return result;
             },
             {

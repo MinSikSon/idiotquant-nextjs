@@ -6504,5 +6504,122 @@
     "share": "투자 빌드 공유하기",
     "copied": "✓ 링크를 복사했어요. 카톡이나 문자에 붙여 넣으세요.",
     "copy": "링크 복사"
+  },
+  "features": {
+    "errors": {
+      "scanListRead": "발굴 목록을 읽지 못했습니다.",
+      "previewUpdate": "발굴 미리보기 서버 업데이트가 필요합니다.",
+      "weeklyPending": "주간 스캔 조회를 준비 중입니다.",
+      "loadFailed": "불러오기 실패",
+      "saveFailed": "저장 실패",
+      "deleteFailed": "삭제 실패",
+      "tokenCheck": "토큰 유효성을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "network": "네트워크 연결을 확인해 주세요.",
+      "signIn": "로그인이 필요합니다.",
+      "notFound": "서버에 아직 이 기능이 없습니다. 잠시 후 다시 시도해 주세요.",
+      "server": "서버에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.",
+      "unreadable": "서버 응답을 읽지 못했습니다 (HTTP {status}).",
+      "budget": "예산 균등 분배에 실패했습니다.",
+      "orderPreview": "주문 미리보기를 불러오지 못했습니다.",
+      "runStatus": "실행 상태를 확인하지 못했습니다.",
+      "groupApply": "그룹 설정을 적용하지 못했습니다.",
+      "removeStock": "종목 제거에 실패했습니다.",
+      "currentPrice": "현재가를 불러오지 못했습니다.",
+      "financials": "평가에 필요한 재무 자료를 불러오지 못했습니다.",
+      "creationClose": "생성일 근처의 종가가 없습니다.",
+      "marketCapFailed": "외부 과거 시총 조회에 실패했습니다.",
+      "usNoData": "미국 거래일 기준의 당시 자료가 제공되지 않아 환산할 수 없습니다.",
+      "krNoData": "당시 시가총액 또는 가격·상장주식 수 자료가 없어 환산할 수 없습니다.",
+      "noShares": "현재 상장주식 수 자료가 없어 환산할 수 없습니다.",
+      "interrupted": "조회가 중단되었습니다. 날짜를 다시 추가해 주세요.",
+      "networkShort": "네트워크 오류",
+      "proxyPost": "프록시 서버 통신 실패 (POST: {status})",
+      "unparsable": "서버 응답을 해석할 수 없습니다.",
+      "proxyGet": "프록시 서버 통신 실패 (GET: 500)",
+      "ledgerUpdate": "항목 저장을 지원하는 서버 업데이트가 필요합니다. 입력한 항목은 저장되지 않았습니다.",
+      "searchLogSave": "검색 기록 저장 실패",
+      "popularSearch": "인기 검색 조회 실패",
+      "operationsLoad": "실행 기록을 불러오지 못했습니다.",
+      "balanceLoad": "잔고를 불러오지 못했습니다.",
+      "brokerOrder": "주문 처리 중 증권사 내부 에러 발생",
+      "orderProxy": "주문 API 프록시 통신 실패",
+      "unknownOrder": "알 수 없는 주문 에러",
+      "financialInfo": "재무 정보를 불러오지 못했습니다.",
+      "ccnlBroker": "체결 내역 조회 실패 (증권사 오류)",
+      "orderFormat": "주문 내역 응답 형식이 올바르지 않습니다.",
+      "ccnlNetwork": "체결 내역 네트워크 통신 실패",
+      "unknown": "알 수 없는 에러",
+      "nccsBroker": "미체결 내역 조회 실패 (증권사 오류)",
+      "nccsNetwork": "미체결 내역 네트워크 통신 실패",
+      "networkComm": "네트워크 통신 오류",
+      "orderRejected": "한투 서버 주문 거부",
+      "orderFailed": "주문 요청 실패",
+      "usOrders": "해외주식 주문 내역 조회 실패",
+      "etfMarket": "현재 초안에는 {market} 종목을 담고 있어요. 같은 시장의 종목을 골라 주세요.",
+      "etfLimit": "가상 ETF에는 최대 {limit}종목까지 담을 수 있어요. 초안에서 종목을 빼고 다시 시도해 주세요."
+    },
+    "markets": {
+      "KR": "국내",
+      "US": "미국"
+    },
+    "operationStatus": {
+      "running": "실행 중",
+      "completed": "완료",
+      "partial": "일부 실패",
+      "failed": "실패",
+      "skipped": "생략",
+      "pending": "대기",
+      "unknown": "확인 불가"
+    },
+    "tradingTime": {
+      "none": "기록 없음",
+      "invalid": "시각 확인 불가"
+    },
+    "watchlistMarkets": {
+      "all": "전체보기",
+      "KR": "국내",
+      "US": "미국",
+      "KOSPI": "코스피",
+      "KOSDAQ": "코스닥",
+      "KONEX": "코넥스",
+      "NASDAQ": "나스닥",
+      "NYSE": "NYSE",
+      "AMEX": "AMEX",
+      "unknown": "거래소 미분류"
+    },
+    "watchChanges": {
+      "price": "가격 {value}%",
+      "strategy": "전략 조건"
+    }
+  },
+  "ledgerCategories": {
+    "income": {
+      "salary": "급여",
+      "dividend": "주식 배당",
+      "interest": "이자",
+      "etc": "기타"
+    },
+    "expense": {
+      "fixed": "고정비",
+      "living": "생활비",
+      "etc": "기타"
+    },
+    "saving": {
+      "deposit": "예·적금",
+      "invest": "투자",
+      "pension": "연금",
+      "etc": "기타"
+    },
+    "kinds": {
+      "income": "수입",
+      "expense": "지출",
+      "saving": "저축"
+    },
+    "deleted": "지운 항목"
+  },
+  "ledgerBalances": {
+    "existingAssets": "기존 자산",
+    "existingLiabilities": "기존 부채",
+    "range": "{years}년"
   }
 }

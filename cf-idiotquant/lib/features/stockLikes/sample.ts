@@ -5,8 +5,8 @@ export type SampleStock = Pick<LikedStockItem, 'ticker' | 'stock_name' | 'is_us'
 export type WatchlistSampleData = { items: SampleStock[]; failed: number };
 
 export const WATCHLIST_SAMPLE_COMPANIES = [
-    { ticker: '005930', name: '삼성전자' },
-    { ticker: '000660', name: 'SK하이닉스' },
+    { ticker: '005930', name: '삼성전자' }, // i18n-ignore 종목명 원문 — 스캔 데이터의 국내 종목명과 같은 값
+    { ticker: '000660', name: 'SK하이닉스' }, // i18n-ignore 종목명 원문
 ] as const;
 
 // 대표 종목의 최신 스캔만 조회한다. 예시 조회는 사용자 목록과 확인 기준을 변경하지 않는다.

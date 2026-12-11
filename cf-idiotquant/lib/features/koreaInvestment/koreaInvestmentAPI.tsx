@@ -1,3 +1,4 @@
+import { featureText } from "@/lib/features/featureText";
 export type OrderQuery = {
     accountKey?: string;
     requestedAt: number;
@@ -236,16 +237,16 @@ export async function postKoreaInvestmentRequest(
         let message = text;
         try {
             const payload = JSON.parse(text);
-            message = [payload?.error, payload?.message, payload?.msg1].find(value => typeof value === "string" && value.trim()) || `프록시 서버 통신 실패 (POST: ${res.status})`;
+            message = [payload?.error, payload?.message, payload?.msg1].find(value => typeof value === "string" && value.trim()) || await featureText("errors.proxyPost", { status: String(res.status) });
         } catch { /* 평문 응답 */ }
-        throw new Error(message || `프록시 서버 통신 실패 (POST: ${res.status})`);
+        throw new Error(message || await featureText("errors.proxyPost", { status: String(res.status) }));
     }
 
     try {
         return JSON.parse(text);
     } catch {
         // 백엔드가 JSON이 아닌 평문(예: 권한 거부 'need to valid id')을 200으로 반환한 경우
-        throw new Error(text || "서버 응답을 해석할 수 없습니다.");
+        throw new Error(text || await featureText("errors.unparsable"));
     }
 }
 
@@ -270,7 +271,7 @@ export async function getKoreaInvestmentRequest(
 
     if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "프록시 서버 통신 실패 (GET: 500)");
+        throw new Error(errorData.message || await featureText("errors.proxyGet"));
     }
     
     return res.json();

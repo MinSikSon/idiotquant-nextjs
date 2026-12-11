@@ -1,6 +1,7 @@
 import type { RebalancingPolicy, RebalancingPreview, RebalancingAction, RebalancingRun } from "./rebalancing";
 import { AdditionalHeaders, getKoreaInvestmentRequest, postKoreaInvestmentRequest } from "../koreaInvestment/koreaInvestmentAPI";
 import { apiRequest } from "../apiRequest";
+import { featureText } from "@/lib/features/featureText";
 
 // KR Capital API
 export const getKrCapital: any = async (key: string) => {
@@ -89,7 +90,7 @@ type GroupUpdates = { rebalancing?: RebalancingPolicy | null; name?: string; is_
 
 export async function postCapitalGroupDistributeBudget(country: "KR" | "US", key: string, groupId: string): Promise<void> {
     const result = await apiRequest(`/${country.toLowerCase()}/capital/groups/${encodeURIComponent(groupId)}/distribute-budget?kakao-id=${encodeURIComponent(key)}`, { method: "POST" });
-    if (result?.success !== true) throw new Error(result?.error || "예산 균등 분배에 실패했습니다.");
+    if (result?.success !== true) throw new Error(result?.error || await featureText("errors.budget"));
 }
 
 // KR
@@ -168,13 +169,13 @@ export const postUsCapitalStocksRemove: any = async (key: string, tickers: strin
 
 export async function postRebalancingPreview(country: "KR" | "US", key: string, groupId: string, rebalancing: RebalancingPolicy): Promise<RebalancingPreview> {
     const result = await postKoreaInvestmentRequest(`/${country.toLowerCase()}/capital/groups/${encodeURIComponent(groupId)}/rebalance-preview?kakao-id=${encodeURIComponent(key)}`, {}, { rebalancing });
-    if (result?.success !== true || !result.preview) throw new Error(result?.error || "주문 미리보기를 불러오지 못했습니다.");
+    if (result?.success !== true || !result.preview) throw new Error(result?.error || await featureText("errors.orderPreview"));
     return result.preview;
 }
 
 export async function requestRebalancingAction(country: "KR" | "US", key: string, groupId: string, action: RebalancingAction, body: Record<string, unknown> = {}): Promise<{ run?: RebalancingRun; runs?: RebalancingRun[] }> {
     const path = `/${country.toLowerCase()}/capital/groups/${encodeURIComponent(groupId)}/rebalance-${action}?kakao-id=${encodeURIComponent(key)}`;
     const result = action === "runs" ? await getKoreaInvestmentRequest(path, {}) : await postKoreaInvestmentRequest(path, {}, body);
-    if (result?.success !== true) throw new Error(result?.error || "실행 상태를 확인하지 못했습니다.");
+    if (result?.success !== true) throw new Error(result?.error || await featureText("errors.runStatus"));
     return result;
 }

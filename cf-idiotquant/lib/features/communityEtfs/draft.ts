@@ -1,4 +1,5 @@
 import type { CommunityEtfDescription, CommunityEtfDraft, EtfMarket } from "./api";
+import { featureTextSync } from "@/lib/features/featureText";
 
 const DRAFT_KEY = "idiotquant:community-etf-draft:v1";
 const DRAFT_CHANGED = "idiotquant:community-etf-draft-changed";
@@ -39,8 +40,7 @@ export function writeEtfDraft(draft: SavedEtfDraft | null) {
 export function addEtfHoldings(selection: CommunityEtfDraft) {
     const draft = readEtfDraft();
     if (draft?.holdings.length && draft.market !== selection.market) {
-        const market = draft.market === "US" ? "미국" : "국내";
-        throw new Error(`현재 초안에는 ${market} 종목을 담고 있어요. 같은 시장의 종목을 골라 주세요.`);
+        throw new Error(featureTextSync("errors.etfMarket", { market: featureTextSync(`markets.${draft.market === "US" ? "US" : "KR"}`) }));
     }
     const holdings = new Map(draft?.holdings.map(holding => [holding.ticker.trim().toUpperCase(), holding]));
     for (const holding of selection.holdings) {
@@ -48,7 +48,7 @@ export function addEtfHoldings(selection: CommunityEtfDraft) {
         if (!holdings.has(ticker)) holdings.set(ticker, { ...holding, ticker });
     }
     if (holdings.size > ETF_HOLDING_LIMIT) {
-        throw new Error(`가상 ETF에는 최대 ${ETF_HOLDING_LIMIT}종목까지 담을 수 있어요. 초안에서 종목을 빼고 다시 시도해 주세요.`);
+        throw new Error(featureTextSync("errors.etfLimit", { limit: ETF_HOLDING_LIMIT }));
     }
     const next = { ...draft, market: selection.market, holdings: [...holdings.values()] };
     writeEtfDraft(next);

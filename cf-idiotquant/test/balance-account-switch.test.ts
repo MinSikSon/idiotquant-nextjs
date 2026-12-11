@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { asyncThunkCreator, buildCreateSlice, configureStore } from '@reduxjs/toolkit';
 import ts from 'typescript';
+import { koreanFeatureText } from './intl-mock.ts';
 
 function load(path: string, dependencies: Record<string, unknown> = {}) {
     const output = { exports: {} as any };
@@ -15,6 +16,7 @@ function load(path: string, dependencies: Record<string, unknown> = {}) {
         ...dependencies,
         require(name: string) {
             if (name in dependencies) return dependencies[name];
+            if (name === '@/lib/features/featureText') return koreanFeatureText;
             if (name === '@/lib/createAppSlice') return { createAppSlice: buildCreateSlice({ creators: { asyncThunk: asyncThunkCreator } }) };
             return {};
         },

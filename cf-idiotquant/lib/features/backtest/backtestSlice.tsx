@@ -150,28 +150,28 @@ const initialState: BackTestInfo = {
     state: "init",
     backTestConditionType1: {
         state: "init",
-        title: "전략",
+        title: "전략", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         // strategyList: ["none", "NCAV"],
         strategyList: ["NCAV"],
         strategy: "NCAV",
     },
     backTestConditionType2: {
         state: "init",
-        title: "시작날짜",
+        title: "시작날짜", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         startDate: "2018-12-01",
         min: "2018-12-01",
         max: "2024-11-30",
     },
     backTestConditionType3: {
         state: "init",
-        title: "종료날짜",
+        title: "종료날짜", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         endDate: "2024-11-30",
         min: "2018-12-01",
         max: "2024-11-30",
     },
     backTestConditionFilterResultType: {
         state: "init",
-        title: "필터결과",
+        title: "필터결과", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         startDate: "",
         endDate: "",
         output: {},
@@ -180,7 +180,7 @@ const initialState: BackTestInfo = {
     },
     backTestConditionFinancialInfoList: {
         state: "init",
-        title: "재무정보 리스트",
+        title: "재무정보 리스트", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         output1: [],
         output2: [],
     },

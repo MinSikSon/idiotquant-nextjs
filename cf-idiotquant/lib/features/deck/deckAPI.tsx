@@ -1,3 +1,4 @@
+import { featureText } from "@/lib/features/featureText";
 // 카드 게임 덱 API — 계정별 보유 카드 (백엔드 /user/deck)
 
 export interface DeckCardSnapshot {
@@ -29,7 +30,7 @@ async function deckRequest(subUrl: string, method = "GET", body?: object) {
         }
         return json;
     } catch {
-        return { success: false, status: 0, error: "네트워크 오류" };
+        return { success: false, status: 0, error: await featureText("errors.networkShort") };
     }
 }
 

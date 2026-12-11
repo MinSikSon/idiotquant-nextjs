@@ -6504,5 +6504,122 @@
     "share": "投資ビルドを共有",
     "copied": "✓ リンクをコピーしました。チャットやメッセージに貼り付けてください。",
     "copy": "リンクをコピー"
+  },
+  "features": {
+    "errors": {
+      "scanListRead": "発掘リストを読み込めませんでした。",
+      "previewUpdate": "発掘プレビューのサーバー更新が必要です。",
+      "weeklyPending": "週次スキャンの照会を準備中です。",
+      "loadFailed": "読み込み失敗",
+      "saveFailed": "保存失敗",
+      "deleteFailed": "削除失敗",
+      "tokenCheck": "トークンの有効性を確認できませんでした。しばらくしてから再度お試しください。",
+      "network": "ネットワーク接続を確認してください。",
+      "signIn": "ログインが必要です。",
+      "notFound": "サーバーにまだこの機能がありません。しばらくしてから再度お試しください。",
+      "server": "サーバーで問題が発生しました。しばらくしてから再度お試しください。",
+      "unreadable": "サーバーの応答を読み込めませんでした (HTTP {status})。",
+      "budget": "予算の均等配分に失敗しました。",
+      "orderPreview": "注文プレビューを読み込めませんでした。",
+      "runStatus": "実行状態を確認できませんでした。",
+      "groupApply": "グループ設定を適用できませんでした。",
+      "removeStock": "銘柄を削除できませんでした。",
+      "currentPrice": "現在値を読み込めませんでした。",
+      "financials": "評価に必要な財務資料を読み込めませんでした。",
+      "creationClose": "作成日付近の終値がありません。",
+      "marketCapFailed": "外部の過去時価総額の照会に失敗しました。",
+      "usNoData": "米国の取引日基準の当時の資料がないため換算できません。",
+      "krNoData": "当時の時価総額、または価格・上場株式数の資料がないため換算できません。",
+      "noShares": "現在の上場株式数の資料がないため換算できません。",
+      "interrupted": "照会が中断されました。日付をもう一度追加してください。",
+      "networkShort": "ネットワークエラー",
+      "proxyPost": "プロキシサーバーとの通信に失敗しました (POST: {status})",
+      "unparsable": "サーバーの応答を解釈できません。",
+      "proxyGet": "プロキシサーバーとの通信に失敗しました (GET: 500)",
+      "ledgerUpdate": "項目を保存するにはサーバーの更新が必要です。入力した項目は保存されていません。",
+      "searchLogSave": "検索履歴の保存に失敗",
+      "popularSearch": "人気検索の取得に失敗",
+      "operationsLoad": "実行履歴を読み込めませんでした。",
+      "balanceLoad": "残高を読み込めませんでした。",
+      "brokerOrder": "注文処理中に証券会社の内部エラーが発生しました",
+      "orderProxy": "注文APIプロキシとの通信に失敗",
+      "unknownOrder": "不明な注文エラー",
+      "financialInfo": "財務情報を読み込めませんでした。",
+      "ccnlBroker": "約定履歴の照会に失敗 (証券会社エラー)",
+      "orderFormat": "注文履歴の応答形式が正しくありません。",
+      "ccnlNetwork": "約定履歴のネットワーク通信に失敗",
+      "unknown": "不明なエラー",
+      "nccsBroker": "未約定履歴の照会に失敗 (証券会社エラー)",
+      "nccsNetwork": "未約定履歴のネットワーク通信に失敗",
+      "networkComm": "ネットワーク通信エラー",
+      "orderRejected": "証券会社サーバーが注文を拒否しました",
+      "orderFailed": "注文リクエストに失敗",
+      "usOrders": "米国株の注文履歴の照会に失敗",
+      "etfMarket": "現在の下書きには{market}の銘柄が入っています。同じ市場の銘柄を選んでください。",
+      "etfLimit": "仮想ETFには最大{limit}銘柄まで入れられます。下書きから銘柄を外して再度お試しください。"
+    },
+    "markets": {
+      "KR": "韓国",
+      "US": "米国"
+    },
+    "operationStatus": {
+      "running": "実行中",
+      "completed": "完了",
+      "partial": "一部失敗",
+      "failed": "失敗",
+      "skipped": "省略",
+      "pending": "待機",
+      "unknown": "確認不可"
+    },
+    "tradingTime": {
+      "none": "記録なし",
+      "invalid": "時刻を確認できません"
+    },
+    "watchlistMarkets": {
+      "all": "すべて",
+      "KR": "韓国",
+      "US": "米国",
+      "KOSPI": "KOSPI",
+      "KOSDAQ": "KOSDAQ",
+      "KONEX": "KONEX",
+      "NASDAQ": "NASDAQ",
+      "NYSE": "NYSE",
+      "AMEX": "AMEX",
+      "unknown": "取引所未分類"
+    },
+    "watchChanges": {
+      "price": "価格 {value}%",
+      "strategy": "戦略条件"
+    }
+  },
+  "ledgerCategories": {
+    "income": {
+      "salary": "給与",
+      "dividend": "株式配当",
+      "interest": "利息",
+      "etc": "その他"
+    },
+    "expense": {
+      "fixed": "固定費",
+      "living": "生活費",
+      "etc": "その他"
+    },
+    "saving": {
+      "deposit": "預金・積立",
+      "invest": "投資",
+      "pension": "年金",
+      "etc": "その他"
+    },
+    "kinds": {
+      "income": "収入",
+      "expense": "支出",
+      "saving": "貯蓄"
+    },
+    "deleted": "削除した項目"
+  },
+  "ledgerBalances": {
+    "existingAssets": "既存の資産",
+    "existingLiabilities": "既存の負債",
+    "range": "{years}年"
   }
 }

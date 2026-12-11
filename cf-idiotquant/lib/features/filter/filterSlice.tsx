@@ -40,7 +40,7 @@ interface StrategyFilterInterface {
 
 const initialState: StrategyFilterInterface = {
     step0: {
-        title: "전략 선택",
+        title: "전략 선택", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         subTitle: "-",
         defaultStrategy: '-',
         defaultStrategyList: ['-', 'NCAV'],
@@ -56,17 +56,17 @@ const initialState: StrategyFilterInterface = {
 
     },
     step2: {
-        title: "시가총액 최대",
-        subTitle1: "시가총액 최소값",
-        subTitle2: "시가총액 최대값",
+        title: "시가총액 최대", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        subTitle1: "시가총액 최소값", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        subTitle2: "시가총액 최대값", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         capitalizationMin: 'ALL',
         capitalizationMinList: ['ALL', 10000000000, 50000000000, 100000000000],
         capitalization: 'ALL',
         capitalizationList: ['ALL', 100000000000, 500000000000, 1000000000000]
     },
     step3: {
-        title: "당기순이익 고려",
-        subTitle: "당기순이익 = 총수익 - 총비용 - 세금",
+        title: "당기순이익 고려", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        subTitle: "당기순이익 = 총수익 - 총비용 - 세금", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         netIncome: false,
         netIncomeList: [false, true]
     },

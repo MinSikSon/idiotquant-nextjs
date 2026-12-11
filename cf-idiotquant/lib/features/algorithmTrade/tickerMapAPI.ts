@@ -1,4 +1,5 @@
 import { apiRequest } from "../apiRequest";
+import { featureText } from "@/lib/features/featureText";
 
 export interface TickerRow {
   ticker: string;
@@ -31,17 +32,17 @@ export async function fetchTickerMap(params: {
   if (params.source) sp.set("source", params.source);
 
   const json = await apiRequest(`/ticker-map?${sp.toString()}`);
-  if (!json.success) throw new Error(json.error ?? "불러오기 실패");
+  if (!json.success) throw new Error(json.error ?? await featureText("errors.loadFailed"));
   return { data: json.data, meta: json.meta };
 }
 
 export async function upsertTickerMap(ticker: string, name: string, country = "KR"): Promise<TickerRow> {
   const json = await apiRequest("/ticker-map", { method: "POST", body: { ticker, name, country } });
-  if (!json.success) throw new Error(json.error ?? "저장 실패");
+  if (!json.success) throw new Error(json.error ?? await featureText("errors.saveFailed"));
   return json.data;
 }
 
 export async function deleteTickerMap(ticker: string): Promise<void> {
   const json = await apiRequest(`/ticker-map/${encodeURIComponent(ticker)}`, { method: "DELETE" });
-  if (!json.success) throw new Error(json.error ?? "삭제 실패");
+  if (!json.success) throw new Error(json.error ?? await featureText("errors.deleteFailed"));
 }

@@ -1,4 +1,5 @@
 import type { ComparisonPrice } from './compareSlice';
+import { featureTextSync } from "@/lib/features/featureText";
 
 export type MarketCapUpdate = Pick<ComparisonPrice, 'marketCap' | 'marketCapSource' | 'marketCapError'>;
 
@@ -10,6 +11,6 @@ export async function getExternalMarketCap(ticker: string, priceDate: string): P
     const external: ComparisonPrice = await response.json();
     return { marketCap: external.marketCap, marketCapSource: external.marketCapSource, marketCapError: external.marketCapError };
   } catch {
-    return { marketCapError: '외부 과거 시총 조회에 실패했습니다.' };
+    return { marketCapError: featureTextSync("errors.marketCapFailed") };
   }
 }

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
-import { koreanIntl } from "./intl-mock.ts";
+import { koreanFeatureText, koreanIntl } from "./intl-mock.ts";
 import { asyncThunkCreator, buildCreateSlice, configureStore } from "@reduxjs/toolkit";
 
 const require = createRequire(import.meta.url);
@@ -121,6 +121,7 @@ test("KR·US 그룹 저장 API의 success:false를 rejected로 전달한다", as
   runInNewContext(compile("../lib/features/capital/capitalSlice.tsx"), { exports: output.exports, require(name: string) {
     if (name === "@/lib/createAppSlice") return { createAppSlice };
     if (name === "./capitalAPI") return new Proxy({}, { get: () => async () => response });
+    if (name === "@/lib/features/featureText") return koreanFeatureText;
     return require(name);
   } });
   const store = configureStore({ reducer: { capital: output.exports.capitalSlice.reducer } });
@@ -191,7 +192,7 @@ test("주문 처리 중 409 응답은 JSON 원문 대신 서버 사유를 전달
   const message = "계좌 주문 처리 중입니다. 실행을 중단하고 접수 주문 정산 후 설정을 변경해 주세요.";
   const output = { exports: {} as any };
   runInNewContext(compile("../lib/features/koreaInvestment/koreaInvestmentAPI.tsx"), {
-    exports: output.exports,
+    exports: output.exports, require: (name: string) => name === "@/lib/features/featureText" ? koreanFeatureText : undefined,
     fetch: async () => new Response(JSON.stringify({ success: false, error: message }), { status: 409 }),
   });
   for (const market of ["kr", "us"]) {
@@ -235,6 +236,7 @@ test("POST 오류는 error·message·증권사 msg1과 평문 응답을 호환�
     const output = { exports: {} as any };
     runInNewContext(compile("../lib/features/koreaInvestment/koreaInvestmentAPI.tsx"), {
       exports: output.exports, fetch: async () => new Response(body, { status: 409 }),
+      require: (name: string) => name === "@/lib/features/featureText" ? koreanFeatureText : undefined,
     });
     await assert.rejects(output.exports.postKoreaInvestmentRequest("/kr/capital/groups/group/update"), { message });
   }

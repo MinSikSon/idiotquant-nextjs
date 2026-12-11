@@ -1,16 +1,11 @@
 import type { LikedStockItem } from "./stockLikesSlice";
+import { featureTextSync } from "@/lib/features/featureText";
 
+// label 은 한국어 원문이다. 화면 언어로는 사전 features.watchlistMarkets.<value> 를 읽는다.
+const market = <V extends string>(value: V) => ({ value, label: featureTextSync(`watchlistMarkets.${value}`) });
 export const WATCHLIST_MARKETS = [
-    { value: "all", label: "전체보기" },
-    { value: "KR", label: "국내" },
-    { value: "US", label: "미국" },
-    { value: "KOSPI", label: "코스피" },
-    { value: "KOSDAQ", label: "코스닥" },
-    { value: "KONEX", label: "코넥스" },
-    { value: "NASDAQ", label: "나스닥" },
-    { value: "NYSE", label: "NYSE" },
-    { value: "AMEX", label: "AMEX" },
-    { value: "unknown", label: "거래소 미분류" },
+    market("all"), market("KR"), market("US"), market("KOSPI"), market("KOSDAQ"),
+    market("KONEX"), market("NASDAQ"), market("NYSE"), market("AMEX"), market("unknown"),
 ] as const;
 
 export type WatchlistMarket = typeof WATCHLIST_MARKETS[number]["value"];

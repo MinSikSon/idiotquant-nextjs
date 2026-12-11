@@ -9,6 +9,7 @@ import {
 } from "./ledgerAPI";
 import { rangeStart, type LedgerBalance, type BalanceItem } from "./balances";
 import { catKey, frozenKey, type LedgerKind, type StoredCategory } from "./categories";
+import { featureText } from "@/lib/features/featureText";
 
 /** 사용자가 보는 달은 KST 기준이다 — UTC 로 세면 매달 1일 오전 9시 전에 지난달이 열린다. */
 export function currentMonthKst(): string {
@@ -427,7 +428,7 @@ export const ledgerSlice = createAppSlice({
                 );
                 if (result?.success === false) throw new Error(result?.error ?? "API error");
                 if (!Array.isArray(result?.data?.balance?.items)) {
-                    throw new Error("항목 저장을 지원하는 서버 업데이트가 필요합니다. 입력한 항목은 저장되지 않았습니다.");
+                    throw new Error(await featureText("errors.ledgerUpdate"));
                 }
                 return result;
             },

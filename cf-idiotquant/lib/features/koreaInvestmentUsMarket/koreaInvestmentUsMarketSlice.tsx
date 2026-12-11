@@ -2,6 +2,7 @@ import { PayloadAction } from "@reduxjs/toolkit";
 import { createAppSlice } from "@/lib/createAppSlice";
 import type { OrderQuery } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 import { getOverseasPriceQuotationsDailyPrice, getOverseasStockTradingInquireBalance, getOverseasStockTradingInquireNccs, getOverseasStockTradingInquireCcnl, getOverseasStockTradingInquirePresentBalance, getQuotationsPriceDetail, getQuotationsSearchInfo, postOrderUs, getkiOverseasInquirePeriodProfit } from "./koreaInvestmentUsMarketAPI";
+import { featureText, featureTextSync } from "@/lib/features/featureText";
 
 export interface KoreaInvestmentOverseasSearchInfoOutput {
     std_pdno: string;
@@ -753,7 +754,7 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
 
                     return response;
                 } catch (error: any) {
-                    return rejectWithValue({ rt_msg: error.message || "네트워크 통신 오류" });
+                    return rejectWithValue({ rt_msg: error.message || await featureText("errors.networkComm") });
                 }
             },
             {
@@ -772,7 +773,7 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                             ...state.usOrder,
                             ...action.payload,
                             state: "rejected",
-                            error: action.payload?.rt_msg || action.payload?.msg1 || "한투 서버 주문 거부"
+                            error: action.payload?.rt_msg || action.payload?.msg1 || featureTextSync("errors.orderRejected")
                         };
                         return;
                     }
@@ -796,7 +797,7 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                         // 만약 action.payload에 한투 응답 객체(rt_cd, msg1 등)가 들어있다면 함께 머지
                         ...(action.payload || {}),
                         state: "rejected",
-                        error: action.payload?.rt_msg || action.payload?.msg1 || action.error?.message || "주문 요청 실패"
+                        error: action.payload?.rt_msg || action.payload?.msg1 || action.error?.message || featureTextSync("errors.orderFailed")
                     };
                 },
             }
@@ -869,10 +870,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 const requestedAt = Date.now();
                 const response = await getOverseasStockTradingInquireCcnl(key);
                 if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
-                    throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
+                    throw new Error(response.msg1 || await featureText("errors.usOrders"));
                 }
                 if (!Array.isArray(response?.output)) {
-                    throw new Error("주문 내역 응답 형식이 올바르지 않습니다.");
+                    throw new Error(await featureText("errors.orderFormat"));
                 }
                 return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },
@@ -901,10 +902,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 const requestedAt = Date.now();
                 const response = await getOverseasStockTradingInquireNccs(key);
                 if (response?.rt_cd != null && String(response.rt_cd) !== "0") {
-                    throw new Error(response.msg1 || "해외주식 주문 내역 조회 실패");
+                    throw new Error(response.msg1 || await featureText("errors.usOrders"));
                 }
                 if (!Array.isArray(response?.output)) {
-                    throw new Error("주문 내역 응답 형식이 올바르지 않습니다.");
+                    throw new Error(await featureText("errors.orderFormat"));
                 }
                 return fulfillWithValue(response, { orderQuery: { accountKey: key, requestedAt, retrievedAt: Date.now() } });
             },

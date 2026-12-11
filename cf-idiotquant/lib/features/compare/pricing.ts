@@ -1,4 +1,5 @@
 import type { ComparisonPrice, ComparisonStock } from './compareSlice';
+import { featureTextSync } from "@/lib/features/featureText";
 
 export type ShareCount = { date: string; shares: number };
 
@@ -55,10 +56,10 @@ export function usHistoricalMarketCap(raw: any, adjusted: any, counts: ShareCoun
 export function comparisonUnavailableReason(stock: Pick<ComparisonStock, 'market' | 'currentShares'>, price?: ComparisonPrice): string {
   if (!price?.marketCap || !Number.isFinite(price.marketCap) || price.marketCap <= 0) {
     return stock.market === 'US'
-      ? '미국 거래일 기준의 당시 자료가 제공되지 않아 환산할 수 없습니다.'
-      : '당시 시가총액 또는 가격·상장주식 수 자료가 없어 환산할 수 없습니다.';
+      ? featureTextSync("errors.usNoData")
+      : featureTextSync("errors.krNoData");
   }
-  return '현재 상장주식 수 자료가 없어 환산할 수 없습니다.';
+  return featureTextSync("errors.noShares");
 }
 
 export function historicalMarketCap(result: any, market: 'KR' | 'US', priceDate: string): number | undefined {

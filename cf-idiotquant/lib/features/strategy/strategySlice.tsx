@@ -42,58 +42,58 @@ export const STRATEGY_TABLE_HEAD: Example8TableHeadType[] = [
         customeStyle: "text-left",
     },
     {
-        head: "종목명",
+        head: "종목명", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         desc: "🥭🍒",
         customeStyle: "text-right",
     },
     {
-        head: "주가",
-        desc: "market date 일자의 종가입니다.",
+        head: "주가", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "market date 일자의 종가입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
-        head: "기대수익율",
-        desc: "기대수익율 = (유동자산 - 부채총계) / 시가총액",
+        head: "기대수익율", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "기대수익율 = (유동자산 - 부채총계) / 시가총액", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
-        head: "목표가",
-        desc: "시가총액 대비 순유동자산 비율로 계산됩니다.",
+        head: "목표가", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "시가총액 대비 순유동자산 비율로 계산됩니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
-        head: "시가 총액",
-        desc: "시가총액(Market Capitalization)은 주식시장에서 거래되는 기업의 전체 가치를 나타내는 지표로, 해당 기업의 주식 가격과 발행 주식 수를 곱한 값입니다. 이는 주식 시장에서 기업의 상대적인 크기나 가치를 평가하는 데 사용됩니다.",
+        head: "시가 총액", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "시가총액(Market Capitalization)은 주식시장에서 거래되는 기업의 전체 가치를 나타내는 지표로, 해당 기업의 주식 가격과 발행 주식 수를 곱한 값입니다. 이는 주식 시장에서 기업의 상대적인 크기나 가치를 평가하는 데 사용됩니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
-        head: "순유동자산",
-        desc: "순유동자산(Net Working Capital, NWC)은 기업의 유동자산에서 유동부채를 차감한 값으로, 기업의 단기적인 재무건전성을 나타내는 지표입니다. 이 값이 클수록 기업은 단기적인 채무를 갚을 수 있는 능력이 높다는 의미입니다.",
+        head: "순유동자산", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "순유동자산(Net Working Capital, NWC)은 기업의 유동자산에서 유동부채를 차감한 값으로, 기업의 단기적인 재무건전성을 나타내는 지표입니다. 이 값이 클수록 기업은 단기적인 채무를 갚을 수 있는 능력이 높다는 의미입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
-        head: "당기순이익",
-        desc: "당기순이익(Net Income)은 기업이 일정 기간 동안 벌어들인 최종적인 이익을 의미합니다. 즉, 매출에서 모든 비용(원가, 운영비, 이자, 세금 등)을 차감한 후 실제 남는 돈입니다.",
+        head: "당기순이익", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
+        desc: "당기순이익(Net Income)은 기업이 일정 기간 동안 벌어들인 최종적인 이익을 의미합니다. 즉, 매출에서 모든 비용(원가, 운영비, 이자, 세금 등)을 차감한 후 실제 남는 돈입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
         head: "BPS",
-        desc: "BPS는 기업의 주당 순자산 가치(Book Value Per Share) 를 의미하며, 주식 한 주당 순자산(자본)이 얼마나 되는지를 나타내는 지표입니다.",
+        desc: "BPS는 기업의 주당 순자산 가치(Book Value Per Share) 를 의미하며, 주식 한 주당 순자산(자본)이 얼마나 되는지를 나타내는 지표입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
         head: "EPS",
-        desc: "EPS는 주당순이익(Earnings Per Share,)을 의미하며, 기업이 한 해 동안 벌어들인 순이익을 주식 한 주당 얼마씩 배분할 수 있는지를 나타내는 지표입니다.",
+        desc: "EPS는 주당순이익(Earnings Per Share,)을 의미하며, 기업이 한 해 동안 벌어들인 순이익을 주식 한 주당 얼마씩 배분할 수 있는지를 나타내는 지표입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
         head: "PBR",
-        desc: "PBR(Price to Book Ratio, 주가순자산비율)는 기업의 주가를 주당순자산(BPS) 으로 나눈 비율로, 주식 시장에서 그 기업의 순자산 대비 주식이 얼마나 고평가되었는지 또는 저평가되었는지를 나타내는 지표입니다.",
+        desc: "PBR(Price to Book Ratio, 주가순자산비율)는 기업의 주가를 주당순자산(BPS) 으로 나눈 비율로, 주식 시장에서 그 기업의 순자산 대비 주식이 얼마나 고평가되었는지 또는 저평가되었는지를 나타내는 지표입니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
     {
         head: "PER",
-        desc: "PER(Price to Earnings Ratio, 주가수익비율)는 주가를 주당순이익(EPS) 으로 나눈 비율로, 기업의 주가가 그 기업의 이익에 비해 얼마나 고평가되거나 저평가되었는지를 나타내는 지표입니다. 이는 주식이 상대적으로 비싸거나 싼지를 평가하는 데 사용됩니다.",
+        desc: "PER(Price to Earnings Ratio, 주가수익비율)는 주가를 주당순이익(EPS) 으로 나눈 비율로, 기업의 주가가 그 기업의 이익에 비해 얼마나 고평가되거나 저평가되었는지를 나타내는 지표입니다. 이는 주식이 상대적으로 비싸거나 싼지를 평가하는 데 사용됩니다.", // i18n-ignore 미사용 slice — 어디서도 import 하지 않아 화면에 나오지 않는다
         customeStyle: "text-right",
     },
 ];
@@ -106,10 +106,10 @@ function translateJsonToTableRow(json: any) {
         const name = keys[i];
         const obj = json[name];
         const stockCode = obj[`stock_code`];
-        const close = obj[`종가`];
-        const netCurrentAssert = (Number(obj[`유동자산`]) - Number(obj[`부채총계`]));
-        const targetPrice = netCurrentAssert / Number(obj[`상장주식수`]);
-        let expectedRateOfReturn = `유동자산 x`;
+        const close = obj[`종가`]; // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
+        const netCurrentAssert = (Number(obj[`유동자산`]) - Number(obj[`부채총계`])); // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
+        const targetPrice = netCurrentAssert / Number(obj[`상장주식수`]); // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
+        let expectedRateOfReturn = `유동자산 x`; // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
         let expectedRateOfReturnColor = ``;
         if (true == isNaN(targetPrice)) {
             expectedRateOfReturnColor = `text-red-500`;
@@ -133,9 +133,9 @@ function translateJsonToTableRow(json: any) {
             column_4: expectedRateOfReturn,
             expectedRateOfReturnColor: expectedRateOfReturnColor,
             column_5: targetPrice.toFixed(0).toString(),
-            column_6: obj[`시가총액`],
+            column_6: obj[`시가총액`], // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
             column_7: String(netCurrentAssert),
-            column_8: obj[`당기순이익`],
+            column_8: obj[`당기순이익`], // i18n-ignore 백엔드 열 이름 원문 — 미사용 slice
             column_9: obj[`BPS`],
             column_10: obj[`EPS`],
             column_11: obj[`PBR`],

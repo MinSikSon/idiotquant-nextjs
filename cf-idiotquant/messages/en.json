@@ -6504,5 +6504,122 @@
     "share": "Share investment build",
     "copied": "✓ Link copied. Paste it into a chat or text message.",
     "copy": "Copy link"
+  },
+  "features": {
+    "errors": {
+      "scanListRead": "Couldn’t read the discovery list.",
+      "previewUpdate": "The discovery preview server needs an update.",
+      "weeklyPending": "Weekly scan lookup is being prepared.",
+      "loadFailed": "Load failed",
+      "saveFailed": "Save failed",
+      "deleteFailed": "Delete failed",
+      "tokenCheck": "Couldn’t verify the token. Please try again shortly.",
+      "network": "Check your network connection.",
+      "signIn": "Please sign in.",
+      "notFound": "The server doesn’t support this yet. Please try again shortly.",
+      "server": "Something went wrong on the server. Please try again shortly.",
+      "unreadable": "Couldn’t read the server response (HTTP {status}).",
+      "budget": "Couldn’t split the budget evenly.",
+      "orderPreview": "Couldn’t load the order preview.",
+      "runStatus": "Couldn’t check the run status.",
+      "groupApply": "Couldn’t apply the group settings.",
+      "removeStock": "Couldn’t remove the stock.",
+      "currentPrice": "Couldn’t load the current price.",
+      "financials": "Couldn’t load the financial data needed for valuation.",
+      "creationClose": "No closing price near the creation date.",
+      "marketCapFailed": "Historical market cap lookup failed.",
+      "usNoData": "Data for that US trading day isn’t available, so it can’t be converted.",
+      "krNoData": "No market cap, or price and share count, for that date, so it can’t be converted.",
+      "noShares": "No current share count, so it can’t be converted.",
+      "interrupted": "The lookup was interrupted. Please add the date again.",
+      "networkShort": "Network error",
+      "proxyPost": "Proxy server request failed (POST: {status})",
+      "unparsable": "Couldn’t parse the server response.",
+      "proxyGet": "Proxy server request failed (GET: 500)",
+      "ledgerUpdate": "The server needs an update to save categories. Your category was not saved.",
+      "searchLogSave": "Couldn’t save search history",
+      "popularSearch": "Couldn’t load popular searches",
+      "operationsLoad": "Couldn’t load run history.",
+      "balanceLoad": "Couldn’t load the balance.",
+      "brokerOrder": "The broker hit an internal error while processing the order",
+      "orderProxy": "Order API proxy request failed",
+      "unknownOrder": "Unknown order error",
+      "financialInfo": "Couldn’t load financial information.",
+      "ccnlBroker": "Couldn’t load executions (broker error)",
+      "orderFormat": "The order history response is malformed.",
+      "ccnlNetwork": "Network error loading executions",
+      "unknown": "Unknown error",
+      "nccsBroker": "Couldn’t load open orders (broker error)",
+      "nccsNetwork": "Network error loading open orders",
+      "networkComm": "Network communication error",
+      "orderRejected": "Order rejected by the broker server",
+      "orderFailed": "Order request failed",
+      "usOrders": "Couldn’t load US stock order history",
+      "etfMarket": "Your draft already holds {market} stocks. Choose stocks from the same market.",
+      "etfLimit": "A virtual ETF can hold up to {limit} stocks. Remove some from the draft and try again."
+    },
+    "markets": {
+      "KR": "Korean",
+      "US": "US"
+    },
+    "operationStatus": {
+      "running": "Running",
+      "completed": "Done",
+      "partial": "Partly failed",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "pending": "Pending",
+      "unknown": "Unknown"
+    },
+    "tradingTime": {
+      "none": "No record",
+      "invalid": "Time unavailable"
+    },
+    "watchlistMarkets": {
+      "all": "All",
+      "KR": "Korea",
+      "US": "US",
+      "KOSPI": "KOSPI",
+      "KOSDAQ": "KOSDAQ",
+      "KONEX": "KONEX",
+      "NASDAQ": "NASDAQ",
+      "NYSE": "NYSE",
+      "AMEX": "AMEX",
+      "unknown": "Unclassified exchange"
+    },
+    "watchChanges": {
+      "price": "Price {value}%",
+      "strategy": "Strategy conditions"
+    }
+  },
+  "ledgerCategories": {
+    "income": {
+      "salary": "Salary",
+      "dividend": "Dividends",
+      "interest": "Interest",
+      "etc": "Other"
+    },
+    "expense": {
+      "fixed": "Fixed costs",
+      "living": "Living costs",
+      "etc": "Other"
+    },
+    "saving": {
+      "deposit": "Deposits",
+      "invest": "Investing",
+      "pension": "Pension",
+      "etc": "Other"
+    },
+    "kinds": {
+      "income": "Income",
+      "expense": "Spending",
+      "saving": "Saving"
+    },
+    "deleted": "Deleted category"
+  },
+  "ledgerBalances": {
+    "existingAssets": "Existing assets",
+    "existingLiabilities": "Existing liabilities",
+    "range": "{years, plural, one {# year} other {# years}}"
   }
 }

@@ -1,3 +1,5 @@
+import { featureTextSync } from "@/lib/features/featureText";
+import type { Translate } from "@/lib/utils/libText";
 export type WatchSnapshot = {
     market?: 'KR' | 'US';
     ticker: string; name: string; scanDate: string; strategies: string[];
@@ -9,15 +11,16 @@ export type WatchChange = {
 };
 const metric = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
 
-export function watchChangeLabel(change: WatchChange) {
+/** 바뀐 항목 요약. 화면은 useTranslations("features") 를 넘기고, 넘기지 않으면 한국어다. */
+export function watchChangeLabel(change: WatchChange, t: Translate = featureTextSync) {
     const labels: string[] = [];
     if (change.pricePercent !== null && change.before.price !== change.after.price) {
-        labels.push(`가격 ${change.pricePercent > 0 ? '+' : ''}${change.pricePercent.toFixed(2)}%`);
+        labels.push(t('watchChanges.price', { value: `${change.pricePercent > 0 ? '+' : ''}${change.pricePercent.toFixed(2)}` }));
     }
     for (const field of ['per', 'pbr', 'ncav'] as const) {
         if (change.before[field] !== null && change.after[field] !== null && change.before[field] !== change.after[field]) labels.push(field.toUpperCase());
     }
-    if (change.entered.length || change.exited.length) labels.push('전략 조건');
+    if (change.entered.length || change.exited.length) labels.push(t('watchChanges.strategy'));
     return labels.join(' · ');
 }
 

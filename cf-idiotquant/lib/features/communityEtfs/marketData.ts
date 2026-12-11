@@ -7,6 +7,7 @@ import { isValuationEligible } from "@/lib/utils/stockValuationEligibility";
 import { valuationModels } from "@/lib/utils/valuationModels";
 import { valuationComparisonAxis, valuationSummary } from "@/lib/utils/valuationSummary";
 import type { CommunityEtf, EtfMarket } from "./api";
+import { featureText } from "@/lib/features/featureText";
 
 type ClosingPrice = ReturnType<typeof historicalPrice>;
 
@@ -48,7 +49,7 @@ function loadQuote(ticker: string, market: EtfMarket) {
         const response = isUs ? await getQuotationsPriceDetail(code) : await getInquirePrice(code);
         const row = response?.output ?? response?.output1;
         const current = positivePrice(isUs ? row?.last : row?.stck_prpr);
-        if (response?.rt_cd !== "0" || current === null) throw new Error("현재가를 불러오지 못했습니다.");
+        if (response?.rt_cd !== "0" || current === null) throw new Error(await featureText("errors.currentPrice"));
         return { current, detail: response };
     });
 }
@@ -61,7 +62,7 @@ async function loadValuationTargets(ticker: string, market: EtfMarket, detail: A
             const result = await request();
             if (result?.success === false || (result?.rt_cd !== undefined && result.rt_cd !== "0") ||
                 (field === "output1" ? !positivePrice(result?.output1?.lstn_stcn) : !Array.isArray(result?.[field]))) {
-                throw new Error("평가에 필요한 재무 자료를 불러오지 못했습니다.");
+                throw new Error(await featureText("errors.financials"));
             }
             return result;
         });
@@ -101,7 +102,7 @@ async function loadBaseline(ticker: string, market: EtfMarket, date: string): Pr
             ? await getInquireDailyItemChartPrice(code, start, end)
             : await getOverseasPriceQuotationsDailyPrice(code, end);
         const price = historicalPrice(response, market, end);
-        if (price.priceDate < start) throw new Error("생성일 근처의 종가가 없습니다.");
+        if (price.priceDate < start) throw new Error(await featureText("errors.creationClose"));
         return price;
     });
 }

@@ -8,7 +8,7 @@ const CHANGE_EVENT = "iq:representativePortfolio";
 export function defaultPortfolioKey(response: unknown): string | null {
     const list = Array.isArray(response) ? response : (response as { list?: unknown } | null)?.list;
     if (!Array.isArray(list)) return null;
-    const matches = list.filter(member => typeof member?.value?.nickname === "string" && member.value.nickname.trim() === "손가을" && member.key);
+    const matches = list.filter(member => typeof member?.value?.nickname === "string" && member.value.nickname.trim() === "손가을" && member.key); // i18n-ignore 대표 포트폴리오 닉네임 원문 매칭
     return matches.length === 1 ? String(matches[0].key) : null;
 }
 

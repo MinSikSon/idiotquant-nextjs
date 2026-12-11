@@ -1,4 +1,5 @@
 import { apiRequest } from "../apiRequest";
+import { featureText } from "@/lib/features/featureText";
 
 // 자동매매 계정(trading_accounts) 관리 — admin 전용. key = 선택 계정 kakaoId.
 export interface TradingAccountInfo {
@@ -68,7 +69,7 @@ export interface TradingAccountTokenCheck {
 export async function checkTradingAccountToken(country: "KR" | "US", key: string): Promise<TradingAccountTokenCheck> {
   const json = await apiRequest(`/trading/account?country=${country}&kakao-id=${encodeURIComponent(key)}`, { method: "PATCH" });
   if (json.success !== true || !json.data || ![true, false, null].includes(json.data.valid) || typeof json.data.message !== "string") {
-    return { valid: null, message: typeof json.error === "string" && json.error.trim() ? json.error : "토큰 유효성을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    return { valid: null, message: typeof json.error === "string" && json.error.trim() ? json.error : await featureText("errors.tokenCheck") };
   }
   const { valid, message, code, checked_at } = json.data;
   return {

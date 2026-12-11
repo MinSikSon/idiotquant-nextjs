@@ -1,3 +1,4 @@
+import { featureText, featureTextSync } from "@/lib/features/featureText";
 export type OperationJob = 'trade' | 'scan' | 'archive' | 'scheduler';
 export type OperationStatus = 'running' | 'completed' | 'partial' | 'failed' | 'skipped' | 'pending' | 'unknown';
 export type OperationContext = Record<string, string | number | boolean>;
@@ -56,9 +57,10 @@ export interface OperationsPage {
     items: OperationRun[];
     next_cursor: { at: number; id: string } | null;
 }
-export const OPERATION_STATUS_LABELS: Record<OperationStatus, string> = {
-    running: '실행 중', completed: '완료', partial: '일부 실패', failed: '실패', skipped: '생략', pending: '대기', unknown: '확인 불가',
-};
+// 한국어 원문. 화면 언어로는 사전 features.operationStatus.<상태> 를 읽는다.
+export const OPERATION_STATUS_LABELS = Object.fromEntries(
+    (['running', 'completed', 'partial', 'failed', 'skipped', 'pending', 'unknown'] as const).map(status => [status, featureTextSync(`operationStatus.${status}`)]),
+) as Record<OperationStatus, string>;
 export function operationStatus(item: Pick<OperationRun, 'status' | 'updated_at'>, now: number): OperationStatus {
     return item.status === 'running' && now - item.updated_at >= 600_000 ? 'unknown' : item.status;
 }
@@ -70,7 +72,7 @@ export async function fetchOperations<T>(path: string, signal: AbortSignal): Pro
     const response = await fetch(`/api/proxy/admin/trading/${path}`, { cache: 'no-store', signal });
     const payload = await response.json().catch(() => null);
     if (!response.ok || payload?.success !== true || !payload.data) {
-        const message = typeof payload?.error === 'string' ? payload.error : '실행 기록을 불러오지 못했습니다.';
+        const message = typeof payload?.error === 'string' ? payload.error : await featureText("errors.operationsLoad");
         throw new Error(typeof payload?.code === 'string' ? `${message} (${payload.code})` : message);
     }
     return payload.data as T;

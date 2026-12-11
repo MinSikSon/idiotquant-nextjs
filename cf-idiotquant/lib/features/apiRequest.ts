@@ -1,3 +1,4 @@
+import { featureText } from "@/lib/features/featureText";
 /**
  * /api/proxy 로 나가는 요청 한 자리.
  *
@@ -30,11 +31,11 @@ export interface ApiRequestOptions {
 
 /** 본문을 못 읽었을 때 사용자에게 보일 말. 원문은 화면이 아니라 콘솔로 간다. */
 function messageFor(status: number) {
-    if (status === 0) return "네트워크 연결을 확인해 주세요.";
-    if (status === 401 || status === 403) return "로그인이 필요합니다.";
-    if (status === 404) return "서버에 아직 이 기능이 없습니다. 잠시 후 다시 시도해 주세요.";
-    if (status >= 500) return "서버에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.";
-    return `서버 응답을 읽지 못했습니다 (HTTP ${status}).`;
+    if (status === 0) return featureText("errors.network");
+    if (status === 401 || status === 403) return featureText("errors.signIn");
+    if (status === 404) return featureText("errors.notFound");
+    if (status >= 500) return featureText("errors.server");
+    return featureText("errors.unreadable", { status: String(status) });
 }
 
 export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}): Promise<any> {
@@ -51,7 +52,7 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
         });
     } catch {
         // 오프라인·중단 등 응답이 아예 없는 경우.
-        return { success: false, status: 0, error: messageFor(0) } satisfies ApiFailure;
+        return { success: false, status: 0, error: await messageFor(0) } satisfies ApiFailure;
     }
 
     const text = await res.text().catch(() => "");
@@ -62,7 +63,7 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
     } catch {
         // 원문은 콘솔에만 남긴다. 예전에 text.slice(0,100) 을 그대로 오류 메시지로 써서
         // Cloudflare 오류 페이지의 "<!DOCTYPE html …" 이 토스트에 뜬 적이 있다.
-        console.error(`[api] ${method} ${subUrl} → ${res.status}, JSON 아님:`, text.slice(0, 500));
+        console.error(`[api] ${method} ${subUrl} → ${res.status}, JSON 아님:`, text.slice(0, 500)); // i18n-ignore 콘솔 로그
     }
 
     if (!res.ok) {
@@ -73,12 +74,12 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
             success: false,
             status: res.status,
             error: typeof payload.error === "string" && payload.error.trim()
-                ? payload.error : messageFor(res.status),
+                ? payload.error : await messageFor(res.status),
         } satisfies ApiFailure;
     }
 
     if (parsed === null || typeof parsed !== "object") {
-        return { success: false, status: res.status, error: messageFor(res.status) } satisfies ApiFailure;
+        return { success: false, status: res.status, error: await messageFor(res.status) } satisfies ApiFailure;
     }
 
     // 배열이나 원시값을 객체로 펼치면 모양이 망가진다 — 그때는 받은 그대로 돌려준다.

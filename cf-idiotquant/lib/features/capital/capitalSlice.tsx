@@ -2,6 +2,7 @@ import type { RebalancingPolicy } from "./rebalancing";
 import { PayloadAction } from "@reduxjs/toolkit";
 import { createAppSlice } from "@/lib/createAppSlice";
 import { getKrCapital, getUsCapital, postKrCapitalTokenMinusAll, postKrCapitalTokenMinusOne, postKrCapitalTokenPlusAll, postKrCapitalTokenPlusOne, postUsCapitalTokenMinusAll, postUsCapitalTokenMinusOne, postUsCapitalTokenPlusAll, postUsCapitalTokenPlusOne, postKrCapitalGroupCreate, postKrCapitalGroupUpdate, postKrCapitalGroupDelete, postKrCapitalStockGroup, postKrCapitalStocksGroup, postKrCapitalLikesCopy, postUsCapitalGroupCreate, postUsCapitalGroupUpdate, postUsCapitalGroupDelete, postUsCapitalStockGroup, postUsCapitalStocksGroup, postUsCapitalLikesCopy, getKrQuantRule, postKrQuantRule, getUsQuantRule, postUsQuantRule, getKrCapitalBudget, postKrCapitalBudget, postKrCapitalTokenResetAll, postKrCapitalTokenResetOne, postUsCapitalTokenResetAll, postUsCapitalTokenResetOne, postKrCapitalStockRemove, postUsCapitalStockRemove, postKrCapitalStocksRemove, postUsCapitalStocksRemove, getKrCapitalActivity, getUsCapitalActivity } from "./capitalAPI";
+import { featureText } from "@/lib/features/featureText";
 
 /** 예약(가상) 그룹 id — 좋아요(찜) 종목 그룹 */
 export const LIKES_GROUP_ID = "__likes__";
@@ -616,7 +617,7 @@ export const capitalSlice = createAppSlice({
         reqPostKrCapitalGroupUpdate: create.asyncThunk(
             async ({ key, groupId, updates }: { key?: string, groupId: string, updates: { rebalancing?: RebalancingPolicy | null, name?: string, is_trading_active?: boolean, quant_rule?: QuantRule | null, budget_krw?: number | null, side?: "buy" | "sell", dca?: boolean } }) => {
                 const result = await postKrCapitalGroupUpdate(key, groupId, updates);
-                if (result?.success === false) throw new Error(result.error || "그룹 설정을 적용하지 못했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.groupApply"));
                 return result;
             },
             {
@@ -670,7 +671,7 @@ export const capitalSlice = createAppSlice({
         reqPostUsCapitalGroupUpdate: create.asyncThunk(
             async ({ key, groupId, updates }: { key?: string, groupId: string, updates: { rebalancing?: RebalancingPolicy | null, name?: string, is_trading_active?: boolean, quant_rule?: QuantRule | null, budget_krw?: number | null, side?: "buy" | "sell", dca?: boolean } }) => {
                 const result = await postUsCapitalGroupUpdate(key, groupId, updates);
-                if (result?.success === false) throw new Error(result.error || "그룹 설정을 적용하지 못했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.groupApply"));
                 return result;
             },
             {
@@ -822,7 +823,7 @@ export const capitalSlice = createAppSlice({
         reqPostKrCapitalStockRemove: create.asyncThunk(
             async ({ key, ticker }: { key?: string, ticker: string }) => {
                 const result = await postKrCapitalStockRemove(key, ticker);
-                if (result?.success === false) throw new Error(result.error || "종목 제거에 실패했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.removeStock"));
                 return result;
             },
             {
@@ -844,7 +845,7 @@ export const capitalSlice = createAppSlice({
         reqPostUsCapitalStockRemove: create.asyncThunk(
             async ({ key, ticker }: { key?: string, ticker: string }) => {
                 const result = await postUsCapitalStockRemove(key, ticker);
-                if (result?.success === false) throw new Error(result.error || "종목 제거에 실패했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.removeStock"));
                 return result;
             },
             {
@@ -867,7 +868,7 @@ export const capitalSlice = createAppSlice({
         reqPostKrCapitalStocksRemove: create.asyncThunk(
             async ({ key, tickers }: { key?: string, tickers: string[] }) => {
                 const result = await postKrCapitalStocksRemove(key, tickers);
-                if (result?.success === false) throw new Error(result.error || "종목 제거에 실패했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.removeStock"));
                 return result;
             },
             {
@@ -889,7 +890,7 @@ export const capitalSlice = createAppSlice({
         reqPostUsCapitalStocksRemove: create.asyncThunk(
             async ({ key, tickers }: { key?: string, tickers: string[] }) => {
                 const result = await postUsCapitalStocksRemove(key, tickers);
-                if (result?.success === false) throw new Error(result.error || "종목 제거에 실패했습니다.");
+                if (result?.success === false) throw new Error(result.error || await featureText("errors.removeStock"));
                 return result;
             },
             {

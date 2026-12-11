@@ -2,6 +2,7 @@
 import { AdditionalHeaders } from "../koreaInvestment/koreaInvestmentAPI";
 import { apiRequest } from "../apiRequest";
 import { createPublicRequestCache } from "@/lib/utils/publicRequestCache";
+import { featureText } from "@/lib/features/featureText";
 
 const reuseDailyList = createPublicRequestCache<any>();
 
@@ -65,8 +66,8 @@ export const getScanDailyList: any = async (date?: string, strategy?: string, li
     return reuseDailyList(subUrl, async () => {
         const result = await getAlgorithmTradeRequest(subUrl);
         if (result?.success === false) throw new Error(result.error ?? "API error");
-        if (!Array.isArray(result?.data)) throw new Error("발굴 목록을 읽지 못했습니다.");
-        if (preview && result?.meta?.preview !== "per20") throw new Error("발굴 미리보기 서버 업데이트가 필요합니다.");
+        if (!Array.isArray(result?.data)) throw new Error(await featureText("errors.scanListRead"));
+        if (preview && result?.meta?.preview !== "per20") throw new Error(await featureText("errors.previewUpdate"));
         return result;
     }, force);
 }
@@ -86,7 +87,7 @@ export const getScanWeeklyList = async (period: string, country: "KR" | "US") =>
             `/scan/archive?period_type=weekly&country=${country}&period=${encodeURIComponent(period)}&strategy=all&limit=500&offset=${offset}`
         );
         if (result?.success === false) return result;
-        if (result?.meta?.offset !== offset) return { success: false, error: "주간 스캔 조회를 준비 중입니다." };
+        if (result?.meta?.offset !== offset) return { success: false, error: await featureText("errors.weeklyPending") };
         const page: any[] = result?.data ?? [];
         data.push(...page);
         if (page.length < 500) break;
