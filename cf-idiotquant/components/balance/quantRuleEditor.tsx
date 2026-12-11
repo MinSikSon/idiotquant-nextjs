@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { DetailHelp } from "./detailHelp";
 import React, { useMemo, useState } from "react";
 import { SlidersHorizontal, Save, RotateCcw, Lock, CheckCircle2 } from "lucide-react";
@@ -36,6 +37,7 @@ function ruleToDraft(rule: QuantRule): Record<string, string | boolean> {
 }
 
 export default function QuantRuleEditor({ data, isMaster, onSave, className = "" }: Props) {
+  const t = useTranslations("balanceQuantRule");
   const rule = data?.rule ?? {};
   const desc = data?.desc ?? {};
   const saving = data?.saveState === "pending";
@@ -61,7 +63,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
     return Array.from(set);
   }, [desc, rule]);
 
-  const metaFor = (k: string) => desc[k] ?? inferMeta(k);
+  const metaFor = (k: string) => desc[k] ?? inferMeta(k, t);
 
   // 저장값/기본값 대비 변경 여부 — 변경된 필드를 강조하고 기본값을 힌트로 보여준다.
   const savedDraft = ruleToDraft(rule);
@@ -75,7 +77,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
     const meta = metaFor(k);
     const dv = defaultDraft[k];
     if (dv == null || dv === "") return null;
-    if (meta.type === "boolean") return dv ? "사용함" : "사용 안 함";
+    if (meta.type === "boolean") return dv ? t("on") : t("off");
     return String(dv);
   };
 
@@ -120,30 +122,30 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
             <SlidersHorizontal className="h-4 w-4" />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">기본 선정·퀀트 조건</span>
+            <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t("title")}</span>
             <span className="text-xs text-neutral-400">
-              {data?.is_override ? "계좌 전용 조건 적용 중" : "전역 기본값 적용 중 (저장 시 계좌 전용으로 전환)"}
+              {data?.is_override ? t("override") : t("global")}
             </span>
           </div>
         </div>
         {!isMaster && (
           <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-xs font-bold text-neutral-400 dark:bg-surface-dark-muted">
-            <Lock className="h-3 w-3" /> 읽기 전용
+            <Lock className="h-3 w-3" /> {t("readOnly")}
           </span>
         )}
       </div>
 
       {noAccount && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-2.5 py-2 md:px-4 md:py-3 text-xs text-amber-700 dark:border-amber-900/40 dark:bg-amber-900/10 dark:text-amber-400">
-          이 계좌에는 자동매매 계정이 없어 조건을 저장할 수 없습니다. 표시값은 전역 기본값입니다.
+          {t("noAccount")}
         </div>
       )}
 
-      {data?.state === "pending" && <p role="status" className="text-xs text-neutral-500">조건을 불러오는 중…</p>}
-      {data?.state === "rejected" && <p role="alert" className="text-xs text-rose-500">조건 조회에 실패했습니다. 페이지를 새로고침해 다시 시도하세요.</p>}
-      {data?.saveState === "rejected" && <p role="alert" className="text-xs text-rose-500">조건을 저장하지 못했습니다. 입력 내용을 확인하고 다시 저장하세요.</p>}
+      {data?.state === "pending" && <p role="status" className="text-xs text-neutral-500">{t("loading")}</p>}
+      {data?.state === "rejected" && <p role="alert" className="text-xs text-rose-500">{t("loadFailed")}</p>}
+      {data?.saveState === "rejected" && <p role="alert" className="text-xs text-rose-500">{t("saveFailed")}</p>}
 
-      <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">아래 조건은 그룹별 설정이 없을 때 적용되며 DCA에도 적용됩니다. 계좌의 콜워런트 제외는 매수 그룹에만 적용됩니다.</p>
+      <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("note")}</p>
 
       {/* 필드 그리드 */}
       <div className="grid grid-cols-1 gap-1.5 sm:gap-3 sm:grid-cols-2">
@@ -162,7 +164,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
               <div className="min-w-0 flex items-center justify-between gap-2 sm:mb-1.5">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-neutral-200">
                   {meta.label}<DetailHelp label={meta.label}>{meta.desc}<span className="mt-2 block tabular-nums text-xs text-neutral-400">{k}</span></DetailHelp>
-                  {changed && <span className="rounded bg-neutral-900/10 dark:bg-neutral-100/10 px-1.5 py-0.5 text-xs font-semibold text-neutral-900 dark:text-neutral-100">변경됨</span>}
+                  {changed && <span className="rounded bg-neutral-900/10 dark:bg-neutral-100/10 px-1.5 py-0.5 text-xs font-semibold text-neutral-900 dark:text-neutral-100">{t("changed")}</span>}
                 </span>
               </div>
               {meta.type === "boolean" ? (
@@ -178,7 +180,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
                     !isMaster && "cursor-not-allowed opacity-60"
                   )}
                 >
-                  {val ? "사용함" : "사용 안 함"}
+                  {val ? t("on") : t("off")}
                 </button>
               ) : meta.type === "string[]" ? (
                 <input
@@ -186,7 +188,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
                   disabled={!isMaster}
                   value={String(val ?? "")}
                   onChange={(e) => setField(k, e.target.value)}
-                  placeholder="쉼표로 구분 (예: 홀딩스, 지주)"
+                  placeholder={t("keywordPlaceholder")}
                   className="col-span-2 min-h-11 min-w-0 w-full rounded-lg border border-neutral-200 bg-[#fcfaf7] px-3 py-1.5 tabular-nums text-base sm:text-xs text-neutral-800 outline-none focus:border-neutral-300 dark:focus:border-neutral-600 disabled:opacity-60 dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-200"
                 />
               ) : (
@@ -201,9 +203,9 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
               )}
               {defaultVal != null && (
                 <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 sm:mt-1.5 text-xs text-neutral-400">
-                  <span>기본값 <span className="tabular-nums">{defaultVal}</span></span>
+                  <span>{t("defaultLabel")} <span className="tabular-nums">{defaultVal}</span></span>
                   {changed && isMaster && (
-                    <button type="button" onClick={() => setField(k, defaultDraft[k])} className="font-bold text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100">되돌리기</button>
+                    <button type="button" onClick={() => setField(k, defaultDraft[k])} className="font-bold text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100">{t("revert")}</button>
                   )}
                 </div>
               )}
@@ -216,11 +218,11 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
       {isMaster && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {changedCount > 0 && (
-            <span className="mr-auto text-xs font-bold text-neutral-900 dark:text-neutral-100">{changedCount}개 변경됨</span>
+            <span className="mr-auto text-xs font-bold text-neutral-900 dark:text-neutral-100">{t("changedCount", { count: changedCount })}</span>
           )}
           {data?.saveState === "fulfilled" && !dirty && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-neutral-900 dark:text-neutral-100">
-              <CheckCircle2 className="h-3.5 w-3.5" /> 저장됨
+              <CheckCircle2 className="h-3.5 w-3.5" /> {t("saved")}
             </span>
           )}
           <button
@@ -228,7 +230,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
             onClick={handleReset}
             className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-surface-card px-3 py-2 text-xs font-bold text-neutral-500 transition-colors hover:bg-neutral-50 dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-400"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> 기본값으로
+            <RotateCcw className="h-3.5 w-3.5" /> {t("resetDefault")}
           </button>
           <button
             type="button"
@@ -239,7 +241,7 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
               (saving || !dirty || noAccount) && "cursor-not-allowed opacity-50"
             )}
           >
-            <Save className="h-3.5 w-3.5" /> {saving ? "저장 중…" : "조건 저장"}
+            <Save className="h-3.5 w-3.5" /> {saving ? t("saving") : t("save")}
           </button>
         </div>
       )}
@@ -248,9 +250,9 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
 }
 
 // desc 가 비어 있을 때 키 이름으로 최소 메타 추론
-function inferMeta(k: string): { label: string; desc: string; type: "number" | "int" | "boolean" | "string[]"; step?: number } {
-  if (k === "exclude_key_word") return { label: "제외 키워드", desc: "종목명에 포함되면 제외 (쉼표 구분)", type: "string[]" };
+function inferMeta(k: string, t: (key: any) => string): { label: string; desc: string; type: "number" | "int" | "boolean" | "string[]"; step?: number } {
+  if (k === "exclude_key_word") return { label: t("excludeKeyword"), desc: t("excludeKeywordDesc"), type: "string[]" };
   if (k.startsWith("exclude_")) return { label: k, desc: "", type: "boolean" };
-  if (k === "active_count") return { label: "활성 종목 수", desc: "NCAV 상위 N개만 자동매매", type: "int", step: 1 };
+  if (k === "active_count") return { label: t("activeCount"), desc: t("activeCountDesc"), type: "int", step: 1 };
   return { label: k, desc: "", type: "number", step: 0.1 };
 }

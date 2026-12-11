@@ -1,4 +1,5 @@
 import { Database } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { LIKES_GROUP_ID, type KrUsCapitalType } from "@/lib/features/capital/capitalSlice";
 import { stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
 import { SectionHeader } from "./shared";
@@ -9,6 +10,7 @@ export default function TradingProgressHeader({ country, capital, tradingActive,
   tradingActive: boolean | null;
   compact?: boolean;
 }) {
+  const t = useTranslations("balanceTrading.progress");
   const loaded = capital.state === "fulfilled";
   const groups = new Map((capital.groups ?? [])
     .filter(group => group.id !== LIKES_GROUP_ID && group.is_trading_active !== false)
@@ -35,18 +37,18 @@ export default function TradingProgressHeader({ country, capital, tradingActive,
     }
   }
 
-  const status = !loaded ? "조회 중"
-    : tradingActive === null ? "가동 상태 미확인"
-    : !tradingActive ? "자동매매 OFF"
-    : active > 0 ? `활성 ${active}종목` : "대상 선정 대기";
+  const status = !loaded ? t("loading")
+    : tradingActive === null ? t("unknownState")
+    : !tradingActive ? t("off")
+    : active > 0 ? t("active", { count: active }) : t("waiting");
 
   if (compact) {
     return (
       <div className="flex flex-wrap items-center gap-x-3 text-xs text-neutral-600 dark:text-neutral-300">
         <span>{status}</span>
-        {loaded && <span>가동 그룹 <strong>{groups.size}</strong></span>}
-        {priced > 0 && <span>1주 예산 확보 <strong>{funded}/{priced}</strong></span>}
-        {unknown > 0 && <span>예산 미확인 <strong>{unknown}</strong></span>}
+        {loaded && <span>{t.rich("groups", { count: groups.size, strong: chunks => <strong>{chunks}</strong> })}</span>}
+        {priced > 0 && <span>{t.rich("fundedCompact", { funded, priced, strong: chunks => <strong>{chunks}</strong> })}</span>}
+        {unknown > 0 && <span>{t.rich("unknownCompact", { count: unknown, strong: chunks => <strong>{chunks}</strong> })}</span>}
       </div>
     );
   }
@@ -54,17 +56,17 @@ export default function TradingProgressHeader({ country, capital, tradingActive,
   return (
     <SectionHeader
       icon={<Database size={16} />}
-      title="자동매매 운영"
-      subtitle="그룹별 매매 대상 종목과 예산 포인트를 설정하세요."
+      title={t("title")}
+      subtitle={t("subtitle")}
       badge={<span className="text-xs font-medium tabular-nums text-neutral-600 dark:text-neutral-300">{status}</span>}
       action={(priced > 0 || unknown > 0) && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1.5 text-xs text-neutral-600 dark:text-neutral-300 md:px-0">
           {priced > 0 ? (
             <span className="tabular-nums">
-              1주 예산 확보 <strong className="font-semibold text-neutral-900 dark:text-neutral-100">{funded}/{priced}종목</strong>
+              {t.rich("funded", { funded, priced, strong: chunks => <strong className="font-semibold text-neutral-900 dark:text-neutral-100">{chunks}</strong> })}
             </span>
-          ) : <span>1주 예산 계산 대기</span>}
-          {unknown > 0 && <span className="tabular-nums">· 미확인 {unknown}종목</span>}
+          ) : <span>{t("fundedWaiting")}</span>}
+          {unknown > 0 && <span className="tabular-nums">{t("unknown", { count: unknown })}</span>}
           {priced > 0 && (
             <span aria-hidden="true" className="hidden h-1 w-12 rounded-full bg-neutral-200 dark:bg-neutral-700 md:block">
               <span className="block h-full rounded-full bg-neutral-800 dark:bg-neutral-200" style={{ width: `${funded / priced * 100}%` }} />
