@@ -1282,6 +1282,7 @@
     "share": "Share",
     "apply": "Apply build",
     "count": "Matching",
+    "mailPicks": "{count} in the mail",
     "levelOf": "Level {level}/{max}",
     "close": "Close",
     "lockedDesc": "Locked. {requirement}.",

@@ -1282,6 +1282,7 @@
     "share": "共有",
     "apply": "このビルドで発掘",
     "count": "条件に合う",
+    "mailPicks": "メールに{count}銘柄",
     "levelOf": "レベル {level}/{max}",
     "close": "閉じる",
     "lockedDesc": "ロックされています。{requirement}。",
