@@ -3,6 +3,23 @@ export interface RunHighlight {
     score: number;
 }
 
+import { rogueLocale, tr } from "./i18n";
+
+/**
+ * 기록 글을 가려내는 틀은 **기록이 쓰인 말**로 짜야 한다 — 기록은 만들어진 순간의 언어로
+ * 쌓인다(`i18n.ts`). 그래서 틀을 사전(`rogueRunHighlights`)에 두고 언어마다 한 번만 만든다.
+ */
+const compiled = new Map<string, RegExp>();
+function pattern(name: string): RegExp {
+    const key = `${rogueLocale()}:${name}`;
+    let re = compiled.get(key);
+    if (!re) {
+        re = new RegExp(tr(`rogueRunHighlights.${name}`), "i");
+        compiled.set(key, re);
+    }
+    return re;
+}
+
 function messageBody(log: string): string {
     return log
         .replace(/^T:\d+\s*/, "")
@@ -10,10 +27,10 @@ function messageBody(log: string): string {
 }
 
 function dangerScore(body: string): number {
-    if (/생명 구명|죽음을 막았다|쓰러졌다|굶어 쓰러졌다/.test(body)) return 100;
-    const damage = /피해\s*(\d+)|(\d+)\s*피해/.exec(body);
+    if (pattern("fatal").test(body)) return 100;
+    const damage = pattern("damage").exec(body);
     if (damage) return 40 + Number(damage[1] ?? damage[2]);
-    if (/독이 퍼|화상|불길로 .*피해|함정에 빠|허기가|굶|저주|수호자.*깨어났다/.test(body)) return 30;
+    if (pattern("hazard").test(body)) return 30;
     return 0;
 }
 
@@ -21,9 +38,9 @@ function itemScore(body: string): number {
     const pickup = /^[a-z]\)\s+(.+)$/.exec(body);
     if (!pickup) return 0;
     const item = pickup[1];
-    if (/금화|식량|화살|탄환/.test(item)) return 0;
-    if (/옌더의 증표|엑스칼리버|희귀 전리품|전설/.test(item)) return 100;
-    if (/\+\d|축복|보석|검|장검|갑옷|방패|반지|지팡이|마법책|주문서|물약|목걸이/.test(item)) return 60;
+    if (pattern("common").test(item)) return 0;
+    if (pattern("legendary").test(item)) return 100;
+    if (pattern("valuable").test(item)) return 60;
     return 25;
 }
 

@@ -20,7 +20,7 @@
 import { PageShareTools } from "@/components/page-share";
 import { useCallback, useRef, useState } from "react";
 import { useLocale, useMessages } from "next-intl";
-import { setRogueLocale, tr, trRich, trText } from "@/lib/rogue/i18n";
+import { rogueLocale, setRogueLocale, tr, trRich, trText } from "@/lib/rogue/i18n";
 import type { DataConnection, Peer } from "peerjs";
 import { loadOnlineConfig, onlineErrorMessage } from "@/lib/rogue/online";
 
@@ -200,6 +200,11 @@ function Roll({ text }: { text: string }) {
             {formula && <span className="block pl-2 text-[var(--rg-text)]">{formula}</span>}
         </span>
     );
+}
+
+/** 지난 판 날짜 — 한국어는 예전처럼 브라우저 기본 형식, 다른 언어는 그 언어 형식. */
+function dateLocale(): string | undefined {
+    return rogueLocale() === "ko" ? undefined : rogueLocale();
 }
 
 function Msg({ text, heroes }: { text: string; heroes: GameState["heroes"] }) {
@@ -2274,7 +2279,9 @@ export default function Rogue() {
     // 띠는 **일어난 일**만 보여 준다. 계산 줄(`· 명중 …`)까지 넣으면 두 줄이 산수로
     // 차서 정작 무슨 일이 났는지가 밀려난다. 계산은 기록 판이 전부 갖고 있다.
     const visibleMessages = state.messages.filter((m) => !isDetail(m));
-    const isImportantMessage = (m: string) => /함정|저주|쓰러|피해|반지가.*옮겼|증표/.test(m);
+    // 기록이 쓰인 말로 가린다 — 틀은 사전에 있다(`rogueUi.important.pattern`).
+    const importantPattern = new RegExp(tr("rogueUi.important.pattern"), "i");
+    const isImportantMessage = (m: string) => importantPattern.test(m);
     // 중요 이벤트 여부와 관계없이 가장 최근 네 줄만 요약 띠에 둔다.
     const recent = [...visibleMessages.slice(-4)].reverse();
     /** 이번 판이 내 지난 판들 사이에서 선 자리 — 끝난 판에서만 쓴다. */
@@ -3718,7 +3725,7 @@ export default function Rogue() {
                                         {tr("rogueUi.Rogue.m295")}
                                     </button>
                                     <span className="text-right text-[11px] text-[var(--rg-faint)]">
-                                        {new Date(selectedTomb.at).toLocaleString()}
+                                        {new Date(selectedTomb.at).toLocaleString(dateLocale())}
                                     </span>
                                 </div>
                             }
@@ -3942,7 +3949,7 @@ export default function Rogue() {
                                                 )}
 
                                                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--rg-line-soft)] pt-2 text-xs text-[var(--rg-faint)]">
-                                                    <span>{new Date(t.at).toLocaleDateString()} {new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                    <span>{new Date(t.at).toLocaleDateString(dateLocale())} {new Date(t.at).toLocaleTimeString(dateLocale() ?? [], { hour: '2-digit', minute: '2-digit' })}</span>
                                                     <span className="shrink-0 text-[var(--rg-label)]">{tr("rogueUi.Rogue.m321")}</span>
                                                 </div>
                                             </button>
