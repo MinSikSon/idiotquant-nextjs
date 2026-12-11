@@ -1,5 +1,4 @@
 import { publicPageMetadata } from '@/lib/seo';
-import { CALCULATOR_FAQ } from '@/lib/seo-content';
 import PageAnswers from '@/components/pageAnswers';
 import { getTranslations } from 'next-intl/server';
 
@@ -22,7 +21,7 @@ export default async function CalculatorLayout({ children }: { children: React.R
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       {children}
-      <PageAnswers title={t('mobileTitle')} path="/calculator" items={CALCULATOR_FAQ} />
+      <PageAnswers title={t('mobileTitle')} path="/calculator" faq="calculator" />
     </>
   );
 }

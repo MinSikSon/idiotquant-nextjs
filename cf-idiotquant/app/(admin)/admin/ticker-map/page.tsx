@@ -3,6 +3,7 @@
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { PageSearch } from "@/components/page-search";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState, useCallback, useRef } from "react";
 import {
   Plus, Trash2, RefreshCw, AlertCircle, BookOpen,
@@ -16,20 +17,21 @@ import {
 } from "@/lib/features/algorithmTrade/tickerMapAPI";
 
 const COUNTRY_OPTIONS = [
-  { value: "KR", label: "국내(KR)" },
-  { value: "US", label: "미국(US)" },
-  { value: "all", label: "전체" },
-];
+  { value: "KR", label: "kr" },
+  { value: "US", label: "us" },
+  { value: "all", label: "all" },
+] as const;
 
 const SOURCE_OPTIONS = [
-  { value: "all", label: "전체" },
-  { value: "hardcoded", label: "기본 목록" },
-  { value: "overrides", label: "오버라이드만" },
+  { value: "all", label: "all" },
+  { value: "hardcoded", label: "hardcoded" },
+  { value: "overrides", label: "overridesOnly" },
 ] as const;
 
 const PAGE_LIMIT = 50;
 
 export default function TickerMapPage() {
+  const t = useTranslations("admin.tickerMap");
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as any)?.role === "admin";
 
@@ -138,7 +140,7 @@ export default function TickerMapPage() {
   const rows = lastResult?.data ?? [];
   const meta = lastResult?.meta ?? { total: 0, page: 1, limit: PAGE_LIMIT, pages: 1 };
   const loading = enabled && !result;
-  const error = actionError ?? (result?.error ? (result.error instanceof Error ? result.error.message : "티커 목록을 조회하지 못했습니다.") : null);
+  const error = actionError ?? (result?.error ? (result.error instanceof Error ? result.error.message : t("loadFailed")) : null);
 
   const reload = () => {
     setActionError(null);
@@ -152,7 +154,7 @@ export default function TickerMapPage() {
 
   const handleAdd = async () => {
     if (!addTicker.trim() || !addName.trim()) {
-      setAddError("티커와 종목명을 모두 입력하세요.");
+      setAddError(t("addRequired"));
       return;
     }
     setAddLoading(true);
@@ -201,7 +203,7 @@ export default function TickerMapPage() {
   }
 
   if (status === "loading") {
-    return <div className="flex items-center justify-center min-h-[60vh] text-sm text-neutral-600 dark:text-neutral-300">권한 확인 중…</div>;
+    return <div className="flex items-center justify-center min-h-[60vh] text-sm text-neutral-600 dark:text-neutral-300">{t("checkingAccess")}</div>;
   }
 
   const isClientPaginated = country === "US";
@@ -211,16 +213,16 @@ export default function TickerMapPage() {
       <PageHeader
         width="content"
         icon={<BookOpen size={18} />}
-        title="종목명 매핑 관리"
+        title={t("title")}
         mobileTitleInNavigation
-        meta="티커 코드 ↔ 종목명 오버라이드 조회 및 관리"
+        meta={t("meta")}
         primaryAction={isAdmin && (
           <button
             onClick={() => { setShowAddForm(v => !v); setAddError(null); }}
-            aria-label="오버라이드 추가"
+            aria-label={t("addOverride")}
             className="flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-brand text-brand-on rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
           >
-            <Plus size={14} /><span className="hidden sm:inline">추가</span>
+            <Plus size={14} /><span className="hidden sm:inline">{t("add")}</span>
           </button>
         )}
       />
@@ -228,18 +230,18 @@ export default function TickerMapPage() {
 
         {isAdmin && showAddForm && (
           <div className="bg-surface-card dark:bg-surface-dark-card border border-brand/30 rounded-2xl p-4 space-y-3">
-            <p className="text-xs font-black text-neutral-500 uppercase tracking-wider">새 오버라이드 추가</p>
+            <p className="text-xs font-black text-neutral-500 uppercase tracking-wider">{t("addNew")}</p>
             <div className="flex flex-wrap gap-2">
               <input
                 value={addTicker}
                 onChange={e => setAddTicker(e.target.value.toUpperCase())}
-                placeholder="티커 (예: 005930, AAPL)"
+                placeholder={t("tickerPlaceholder")}
                 className="min-h-11 flex-1 min-w-[120px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base font-mono focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               />
               <input
                 value={addName}
                 onChange={e => setAddName(e.target.value)}
-                placeholder="종목명 (예: 삼성전자, Apple Inc.)"
+                placeholder={t("namePlaceholder")}
                 className="min-h-11 flex-1 min-w-[160px] px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-base focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               />
               <select
@@ -247,19 +249,19 @@ export default function TickerMapPage() {
                 onChange={e => setAddCountry(e.target.value)}
                 className="min-h-11 px-3 py-2 bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-ink dark:text-white"
               >
-                <option value="KR">국내(KR)</option>
-                <option value="US">미국(US)</option>
+                <option value="KR">{t("country.kr")}</option>
+                <option value="US">{t("country.us")}</option>
               </select>
               <button
                 onClick={handleAdd}
                 disabled={addLoading}
                 className="flex min-h-11 items-center gap-1 px-3 py-2 bg-brand text-brand-on rounded-[var(--radius-control)] text-sm font-semibold hover:bg-brand-hover disabled:opacity-50 transition-colors"
               >
-                {addLoading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} 저장
+                {addLoading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />} {t("save")}
               </button>
               <button
                 onClick={() => { setShowAddForm(false); setAddError(null); }}
-                aria-label="추가 양식 닫기"
+                aria-label={t("closeAddForm")}
                 className="flex min-h-11 min-w-11 items-center justify-center px-3 py-2 bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 rounded-[var(--radius-control)] text-sm font-semibold hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
               >
                 <X size={12} />
@@ -287,7 +289,7 @@ export default function TickerMapPage() {
                     ? "bg-brand text-brand-on"
                     : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted"
                 )}
-              >{opt.label}</button>
+              >{t(`country.${opt.label}`)}</button>
             ))}
           </div>
 
@@ -303,26 +305,26 @@ export default function TickerMapPage() {
                     ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
                     : "bg-neutral-100 dark:bg-surface-dark-muted text-neutral-500 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated"
                 )}
-              >{opt.label}</button>
+              >{t(`source.${opt.label}`)}</button>
             ))}
           </div>
 
-          <PageSearch purpose="ticker-map" label="티커 매핑 검색" market={country === "KR" || country === "US" ? country : undefined} onSelect={handleSearch} />
-          {q && <button type="button" onClick={() => handleSearch("")} className="min-h-11 px-2 text-xs text-neutral-500">검색 해제: {q}</button>}
+          <PageSearch purpose="ticker-map" label={t("searchLabel")} market={country === "KR" || country === "US" ? country : undefined} onSelect={handleSearch} />
+          {q && <button type="button" onClick={() => handleSearch("")} className="min-h-11 px-2 text-xs text-neutral-500">{t("clearSearch", { query: q })}</button>}
 
           <button
             onClick={reload}
             disabled={loading}
-            aria-label="티커 목록 새로고침"
+            aria-label={t("refreshList")}
             className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
           >
             <RefreshCw size={13} className={(loading || usBaseLoading) ? "animate-spin" : ""} />
           </button>
 
           <span className="text-xs font-mono text-neutral-600 dark:text-neutral-300 ml-auto">
-            {usBaseLoading ? "미국 종목 로딩 중…" : `총 ${meta.total.toLocaleString()}개`}
+            {usBaseLoading ? t("loadingUs") : t("total", { count: meta.total.toLocaleString() })}
             {isClientPaginated && !usBaseLoading && (
-              <span className="ml-1 text-neutral-300 dark:text-neutral-600">(클라이언트 필터)</span>
+              <span className="ml-1 text-neutral-300 dark:text-neutral-600">{t("clientFilter")}</span>
             )}
           </span>
         </div>
@@ -338,21 +340,21 @@ export default function TickerMapPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-neutral-100 dark:border-border-subtle-dark">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">티커</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">종목명</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">국가</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">소스</th>
-                  {isAdmin && <th className="px-4 py-3 text-center text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">액션</th>}
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">{t("colTicker")}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">{t("colName")}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">{t("colCountry")}</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">{t("colSource")}</th>
+                  {isAdmin && <th className="px-4 py-3 text-center text-xs font-semibold text-neutral-600 dark:text-neutral-300 uppercase tracking-wide">{t("colAction")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-50 dark:divide-border-subtle-dark/40">
                 {(loading || usBaseLoading) && rows.length === 0 && (
                   <tr><td colSpan={isAdmin ? 5 : 4} className="py-12 text-center text-xs text-neutral-600 dark:text-neutral-300">
-                    {usBaseLoading ? "미국 종목 데이터 로딩 중… (최초 1회)" : "불러오는 중..."}
+                    {usBaseLoading ? t("loadingUsFirst") : t("loading")}
                   </td></tr>
                 )}
                 {!loading && !usBaseLoading && rows.length === 0 && (
-                  <tr><td colSpan={isAdmin ? 5 : 4} className="py-12 text-center text-xs text-neutral-600 dark:text-neutral-300">결과 없음</td></tr>
+                  <tr><td colSpan={isAdmin ? 5 : 4} className="py-12 text-center text-xs text-neutral-600 dark:text-neutral-300">{t("noResults")}</td></tr>
                 )}
                 {rows.map(row => (
                   <tr key={row.ticker} className="hover:bg-surface-muted-hover dark:hover:bg-[#2a2825] transition-colors group">
@@ -369,10 +371,10 @@ export default function TickerMapPage() {
                             onKeyDown={e => { if (e.key === "Enter") handleEditSave(row.ticker); if (e.key === "Escape") setEditingTicker(null); }}
                             className="min-h-11 flex-1 px-2 py-1 text-base border border-brand rounded-[var(--radius-control)] bg-surface-canvas dark:bg-surface-dark-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-white"
                           />
-                          <button aria-label={`${row.ticker} 종목명 저장`} onClick={() => handleEditSave(row.ticker)} disabled={editLoading} className="flex min-h-11 min-w-11 items-center justify-center text-brand-ink hover:bg-brand-light rounded-[var(--radius-control)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
+                          <button aria-label={t("saveName", { ticker: row.ticker })} onClick={() => handleEditSave(row.ticker)} disabled={editLoading} className="flex min-h-11 min-w-11 items-center justify-center text-brand-ink hover:bg-brand-light rounded-[var(--radius-control)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                             {editLoading ? <RefreshCw size={12} className="animate-spin" /> : <Check size={12} />}
                           </button>
-                          <button aria-label={`${row.ticker} 이름 수정 취소`} onClick={() => setEditingTicker(null)} className="flex min-h-11 min-w-11 items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-surface-dark-muted rounded-[var(--radius-control)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
+                          <button aria-label={t("cancelEdit", { ticker: row.ticker })} onClick={() => setEditingTicker(null)} className="flex min-h-11 min-w-11 items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-surface-dark-muted rounded-[var(--radius-control)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink">
                             <X size={12} />
                           </button>
                         </div>
@@ -380,7 +382,7 @@ export default function TickerMapPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-neutral-800 dark:text-neutral-100">{row.name}</span>
                           {row.has_override && (
-                            <span className="text-xs px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 rounded-full font-black">오버라이드</span>
+                            <span className="text-xs px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 rounded-full font-black">{t("override")}</span>
                           )}
                         </div>
                       )}
@@ -399,7 +401,7 @@ export default function TickerMapPage() {
                         row.source === "hardcoded"
                           ? "bg-neutral-100 dark:bg-surface-dark-muted text-neutral-500"
                           : "bg-brand-light dark:bg-brand-muted/30 text-brand-ink"
-                      )}>{row.source === "hardcoded" ? "기본" : "오버라이드"}</span>
+                      )}>{row.source === "hardcoded" ? t("sourceDefault") : t("override")}</span>
                     </td>
                     {isAdmin && (
                       <td className="px-4 py-3">
@@ -407,9 +409,9 @@ export default function TickerMapPage() {
                           {editingTicker !== row.ticker && (
                             <button
                               onClick={() => { setEditingTicker(row.ticker); setEditName(row.name); }}
-                              aria-label={`${row.ticker} 종목명 수정`}
+                              aria-label={t("editName", { ticker: row.ticker })}
                               className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] hover:bg-neutral-100 dark:hover:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
-                              title="이름 수정 (오버라이드 저장)"
+                              title={t("editNameTitle")}
                             >
                               <Edit3 size={13} />
                             </button>
@@ -420,18 +422,18 @@ export default function TickerMapPage() {
                                 <button
                                   onClick={() => handleDelete(row.ticker)}
                                   className="min-h-11 px-3 py-1 rounded-[var(--radius-control)] bg-rose-500 text-white text-sm font-semibold hover:bg-rose-600 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
-                                >확인</button>
+                                >{t("confirm")}</button>
                                 <button
                                   onClick={() => setDeletingTicker(null)}
                                   className="min-h-11 px-3 py-1 rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-700 dark:text-neutral-200 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
-                                >취소</button>
+                                >{t("cancel")}</button>
                               </div>
                             ) : (
                               <button
                                 onClick={() => setDeletingTicker(row.ticker)}
-                                aria-label={`${row.ticker} 오버라이드 삭제`}
+                                aria-label={t("deleteOverride", { ticker: row.ticker })}
                                 className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] hover:bg-rose-50 dark:hover:bg-rose-950/20 text-neutral-600 dark:text-neutral-300 hover:text-rose-500 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
-                                title="오버라이드 삭제"
+                                title={t("deleteOverrideTitle")}
                               >
                                 <Trash2 size={13} />
                               </button>
@@ -455,7 +457,7 @@ export default function TickerMapPage() {
                 <button
                   onClick={() => changePage(meta.page - 1)}
                   disabled={meta.page <= 1 || loading}
-                  aria-label="이전 페이지"
+                  aria-label={t("prevPage")}
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 disabled:opacity-40 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
                 >
                   <ChevronLeft size={13} />
@@ -466,7 +468,7 @@ export default function TickerMapPage() {
                 <button
                   onClick={() => changePage(meta.page + 1)}
                   disabled={meta.page >= meta.pages || loading}
-                  aria-label="다음 페이지"
+                  aria-label={t("nextPage")}
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] bg-neutral-100 dark:bg-surface-dark-muted text-neutral-600 dark:text-neutral-300 disabled:opacity-40 hover:bg-neutral-200 dark:hover:bg-surface-dark-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink"
                 >
                   <ChevronRight size={13} />
