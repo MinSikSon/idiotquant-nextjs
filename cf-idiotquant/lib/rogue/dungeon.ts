@@ -16,6 +16,7 @@
  * 방 고르기와 잇기는 전부 `Rng` 를 지난다 — 같은 시드는 같은 층이어야 다시 볼 수 있다.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import { type Category } from "./items";
 import { doorwayInside, startingTill } from "./shop";
 import {
@@ -599,26 +600,26 @@ export const SPECIAL_ROOMS: Record<
 > = {
     // 금화와 반지가 쌓여 있고 **지키는 놈들이 깨어 있다.** 식량은 없다 — 보물방이
     // 「먹을 것도 주는 방」이면 위험을 무릅쓸 까닭이 두 겹이 되어 저울이 흐려진다.
-    treasure: { name: "보물방", kappa: 2.0, bias: { gold: 12, ring: 2, amulet: 0, food: 0 }, monsters: 2, awake: true },
+    treasure: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.treasure.name"); }, kappa: 2.0, bias: { gold: 12, ring: 2, amulet: 0, food: 0 }, monsters: 2, awake: true },
     // 장비만 나온다. 등급도 두 칸 위 — 무기고에서 단검이 나오면 무기고가 아니다.
     armory: {
-        name: "무기고",
+        get name() { return tr("rogueDungeon.SPECIAL_ROOMS.armory.name"); },
         kappa: 1.8,
         bias: { weapon: 4, armor: 4, gold: 0.3, potion: 0.3, scroll: 0.3, food: 0.3, enchant: 0.3, ring: 0.3, wand: 0.3 },
         monsters: 1,
         awake: false,
     },
     // 소모품 창고. 지키는 놈이 적은 대신 주는 것도 조용하다.
-    store: { name: "창고", kappa: 1.5, bias: { potion: 3, scroll: 3 }, monsters: 0.5, awake: false },
+    store: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.store.name"); }, kappa: 1.5, bias: { potion: 3, scroll: 3 }, monsters: 0.5, awake: false },
     // 제단은 **몫이 작다**(κ 0.5). 대신 나오는 것이 강화라 값이 다르다 — 그리고 모루가
     // 여기 선다. 물건 수로 보면 손해인 방인데 그래서 「찾아 들어갈 값이 있나」가 갈린다.
-    altar: { name: "제단", kappa: 0.5, bias: { enchant: 3 }, monsters: 1, awake: false },
+    altar: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.altar.name"); }, kappa: 0.5, bias: { enchant: 3 }, monsters: 1, awake: false },
     // 상점은 **몫을 안 받는다**(κ 0) — 진열품은 값을 치러야 하는 물건이라 층의 공짜 몫과
     // 따로 센다(`game.stockShop`). 고르는 길도 따로다(`pickSpecialRoom` 이 먼저 굴린다).
-    shop: { name: "상점", kappa: 0, bias: {}, monsters: 0, awake: false },
+    shop: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.shop.name"); }, kappa: 0, bias: {}, monsters: 0, awake: false },
     // 분수방은 여러 분수를 직접 찾아다니는 탐험 보상이다. 일반 분수처럼 각 분수의
     // 마법 여부와 효과는 따로 굴리고, 방 안의 아이템 몫은 소모품 쪽으로 기울인다.
-    fountain: { name: "분수방", kappa: 0.8, bias: { potion: 2, food: 0.5 }, monsters: 1, awake: false },
+    fountain: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.fountain.name"); }, kappa: 0.8, bias: { potion: 2, food: 0.5 }, monsters: 1, awake: false },
 };
 
 /** 상점이 서는 첫 층 — NetHack 은 2층부터지만, 우리 2층은 금화가 거의 없다(잰 것: 중앙값 0). */

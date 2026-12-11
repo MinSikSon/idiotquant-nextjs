@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import { AlertTriangle, Info } from 'lucide-react';
 import {
@@ -17,6 +18,7 @@ export default function FinancialFreshnessNotice(props: {
   source?: string | null;
   collectionDate?: unknown;
 }) {
+  const t = useTranslations("common.freshness");
   const { data: session } = useSession();
   const viewAsUser = useViewAsUser();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
@@ -36,7 +38,7 @@ export default function FinancialFreshnessNotice(props: {
     return (
       <span
         className={`inline-flex max-w-full ${compact ? "items-center overflow-hidden whitespace-nowrap" : "flex-col items-start"} text-[10px] font-medium ${tone}`}
-        title={`${sourceLabel ? `재무 출처: ${sourceLabel}. ` : ''}${result.message}${!collected && result.periods ? ` (${result.periods})` : ''}`}
+        title={`${sourceLabel ? `${t('source', { source: sourceLabel })}. ` : ''}${result.message}${!collected && result.periods ? ` (${result.periods})` : ''}`}
       >
         <span className="inline-flex min-w-0 items-center gap-1">
           <Icon size={11} className="shrink-0" aria-hidden="true" />
@@ -50,13 +52,13 @@ export default function FinancialFreshnessNotice(props: {
   return (
     <aside
       role="note"
-      aria-label={result.status === 'fresh' ? '재무정보 출처' : result.label}
+      aria-label={result.status === 'fresh' ? t('sourceLabel') : result.label}
       className={`mb-4 flex items-start gap-2.5 rounded-xl border p-3 sm:p-4 ${tone} ${result.status === 'stale' ? 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/20' : 'border-neutral-200 bg-white dark:border-neutral-700 dark:bg-surface-dark-card'}`}
     >
       <Icon size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div>
-        <p className="text-sm font-semibold">{result.status === 'fresh' ? `재무 출처: ${sourceLabel}` : result.label}</p>
-        <p className="mt-1 text-xs leading-5">{result.status === 'fresh' ? `${result.periods} 기준${source === 'sec' ? ' 연간' : ''} 재무자료입니다.` : `${sourceLabel ? `재무 출처: ${sourceLabel}. ` : ''}${result.message}`}</p>
+        <p className="text-sm font-semibold">{result.status === 'fresh' ? t('source', { source: sourceLabel ?? '' }) : result.label}</p>
+        <p className="mt-1 text-xs leading-5">{result.status === 'fresh' ? t(source === 'sec' ? 'basisAnnual' : 'basis', { periods: result.periods }) : `${sourceLabel ? `${t('source', { source: sourceLabel })}. ` : ''}${result.message}`}</p>
       </div>
     </aside>
   );

@@ -2,14 +2,14 @@ import { earlyAccessStartPath } from "@/lib/researchAccess";
 import { EMPTY_BUILD, buildDigits, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
 
 export const mailingMarkets = [
-    { id: "KR", label: "국내주식", flag: "🇰🇷" },
-    { id: "US", label: "미국주식", flag: "🇺🇸" },
+    { id: "KR", flag: "🇰🇷" },
+    { id: "US", flag: "🇺🇸" },
 ] as const;
 
 export type MailingMarket = (typeof mailingMarkets)[number]["id"];
 
 /** 온보딩의 옛 조건 선택에만 남아 있다. 메일 조건은 투자 빌드로 정한다. */
-export const mailingCriteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가"];
+export const mailingCriteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가"]; // i18n-ignore: 온보딩 옛 조건 선택이 쓰는 값(온보딩은 다른 작업자 담당)
 
 /** 메일 조건은 "시장:빌드 숫자" 한 줄이다. 예: KR,US:21010110000 */
 export const DEFAULT_MAILING_PREFERENCE = `KR,US:${buildDigits(EMPTY_BUILD)}`;

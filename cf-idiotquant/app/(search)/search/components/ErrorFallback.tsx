@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertCircle, RefreshCcw, RotateCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ErrorFallbackProps {
   error: Error;
@@ -12,6 +13,7 @@ export function ErrorFallback({
   error,
   resetErrorBoundary,
 }: ErrorFallbackProps) {
+  const t = useTranslations('search.errorFallback');
   return (
     <div className="flex flex-col items-center justify-center py-24 px-6 text-center animate-in fade-in zoom-in duration-300">
       {/* 경고 아이콘 영역 */}
@@ -24,12 +26,12 @@ export function ErrorFallback({
 
       {/* 텍스트 영역 */}
       <h3 className="text-2xl font-black text-neutral-900 dark:text-neutral-100 mb-3 tracking-tight">
-        데이터를 불러오는 중 문제가 발생했습니다
+        {t('title')}
       </h3>
 
       <p className="text-neutral-500 dark:text-neutral-400 mb-10 max-w-sm font-medium leading-relaxed">
         {error.message ||
-          '주식 정보를 가져오는 중에 예상치 못한 오류가 발생했습니다. 네트워크 상태를 확인하거나 잠시 후 다시 시도해주세요.'}
+          t('body')}
       </p>
 
       {/* 액션 버튼 그룹 */}
@@ -39,7 +41,7 @@ export function ErrorFallback({
           className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 text-white rounded-2xl font-bold transition-all active:scale-95 shadow-lg shadow-red-500/20"
         >
           <RefreshCcw size={18} className="animate-spin-slow" />
-          다시 시도
+          {t('retry')}
         </button>
         
         <button
@@ -47,7 +49,7 @@ export function ErrorFallback({
           className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark text-neutral-700 dark:text-neutral-300 rounded-2xl font-bold hover:bg-[#f5f1eb] dark:hover:bg-surface-dark-muted transition-all active:scale-95"
         >
           <RotateCw size={18} />
-          페이지 새로고침
+          {t('reload')}
         </button>
       </div>
 

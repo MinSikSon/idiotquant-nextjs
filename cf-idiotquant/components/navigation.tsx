@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useLayoutEffect, useState, useRef, useSyncExternalStore, Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,7 +47,7 @@ import type { NavMessage } from "@/i18n/messages";
 /* ─── NAV CONFIG ──────────────────────────────────────────────────── */
 type NavItem = {
   label: string;
-  message?: NavMessage;
+  message: NavMessage;
   href: string;
   icon: any;
   emoji?: string;   // 홈 온보딩 3D 모티브(돛단배·금화·젬)를 활용한 아이콘
@@ -55,55 +55,56 @@ type NavItem = {
   adminOnly?: boolean;
   authOnly?: boolean;   // 로그인해야 보이는 항목 (미들웨어가 어차피 막지만, 못 쓸 메뉴를 띄우지 않는다)
 };
+type NavEntry = Omit<NavItem, "label">;
 
 // 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
-const MAIN_NAV: NavItem[] = [
-  { label: "메일링", message: "mailing", href: "/", icon: Mail, exact: true },
-  { label: "빌드", message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
-  { label: "분석", message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
+const MAIN_NAV: NavEntry[] = [
+  { message: "mailing", href: "/", icon: Mail, exact: true },
+  { message: "discover", href: "/screener", icon: Filter, emoji: "🥇", adminOnly: true },
+  { message: "analyze", href: "/analyze", icon: ChartLine, adminOnly: true },
 ];
 
-const RESEARCH_NAV: NavItem[] = [
-  { label: "종목 비교", message: "compare", href: "/compare", icon: GitCompareArrows, adminOnly: true },
-  { label: "내 관심종목", message: "watchlist", href: WATCHLIST_HREF, icon: Heart, authOnly: true },
+const RESEARCH_NAV: NavEntry[] = [
+  { message: "compare", href: "/compare", icon: GitCompareArrows, adminOnly: true },
+  { message: "watchlist", href: WATCHLIST_HREF, icon: Heart, authOnly: true },
 ];
 
-const OTHER_SERVICES_NAV: NavItem[] = [
-  { label: "수익 계산", message: "calculator", href: "/calculator", icon: Calculator },
-  { label: "가상 ETF", message: "etf", href: "/etfs", icon: Layers },
-  { label: "가계부", message: "ledger", href: "/ledger", icon: NotebookText },
-  { label: "게임", message: "games", href: "/games", icon: Swords },
+const OTHER_SERVICES_NAV: NavEntry[] = [
+  { message: "calculator", href: "/calculator", icon: Calculator },
+  { message: "etf", href: "/etfs", icon: Layers },
+  { message: "ledger", href: "/ledger", icon: NotebookText },
+  { message: "games", href: "/games", icon: Swords },
 ];
 
 // 한 화면(/balance)으로 가는 항목이라 하나만 둔다. 국가 선택은 그 화면 안의 🇰🇷/🇺🇸 토글이 맡는다.
 // 예전엔 KR/US 두 항목이 각각 /balance-kr · /balance-us 로 갔다가 클라이언트 리다이렉트로
 // 같은 화면에 도착했다 — 누를 때마다 "이동 중…" 이 한 번 스쳤다.
-const PORTFOLIO_NAV: NavItem[] = [
-  { label: "포트폴리오", message: "portfolio", href: "/balance", icon: Eye },
+const PORTFOLIO_NAV: NavEntry[] = [
+  { message: "portfolio", href: "/balance", icon: Eye },
 ];
 
-const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "label" | "exact" | "message">[] = [
-  { href: "/admin/ticker-map", label: "종목 매핑" },
-  { href: "/ledger/join", label: "가계부 초대" },
-  { href: "/games/crafting-prototype", label: "제작 게임" },
-  { href: "/screener", label: "투자 빌드", message: "discoverStocks" },
-  { href: "/analyze", label: "종목 분석", message: "analyzeStocks" },
+const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "exact" | "message">[] = [
+  { href: "/admin/ticker-map", message: "tickerMap" },
+  { href: "/ledger/join", message: "ledgerInvite" },
+  { href: "/games/crafting-prototype", message: "craftingGame" },
+  { href: "/screener", message: "discoverStocks" },
+  { href: "/analyze", message: "analyzeStocks" },
   ...MAIN_NAV,
-  { href: "/mailing", label: "메일링", message: "mailing", exact: true },
+  { href: "/mailing", message: "mailing", exact: true },
   ...RESEARCH_NAV,
   ...OTHER_SERVICES_NAV,
   ...PORTFOLIO_NAV,
-  { href: "/admin", label: "회원 관리" },
-  { href: "/profile", label: "내 계정", message: "account" },
-  { href: "/login", label: "로그인", message: "signIn" },
-  { href: "/search", label: "종목 검색", message: "search" },
-  { href: "/backtest", label: "백테스트" },
-  { href: "/algorithm-trade", label: "자동매매" },
-  { href: "/quant", label: "퀀트 투자", message: "quant" },
-  { href: "/share", label: "공유 결과", message: "share" },
-  { href: "/data-sources", label: "데이터 출처" },
-  { href: "/terms", label: "이용약관", message: "terms" },
-  { href: "/privacy", label: "개인정보 처리방침", message: "privacy" },
+  { href: "/admin", message: "members" },
+  { href: "/profile", message: "account" },
+  { href: "/login", message: "signIn" },
+  { href: "/search", message: "search" },
+  { href: "/backtest", message: "backtest" },
+  { href: "/algorithm-trade", message: "algorithmTrade" },
+  { href: "/quant", message: "quant" },
+  { href: "/share", message: "share" },
+  { href: "/data-sources", message: "dataSources" },
+  { href: "/terms", message: "terms" },
+  { href: "/privacy", message: "privacy" },
 ];
 
 /* ─── HELPERS ─────────────────────────────────────────────────────── */
@@ -265,14 +266,13 @@ export function NavbarWithSimpleLinks() {
   const isAdmin = realAdmin && !viewAsUser;
 
   const { researchGranted } = useStockSearchModal();
-  const locale = useLocale();
-  const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
+  const lockedLabel = t("paidRequired");
   const lockFor = (href: string) => !researchGranted && isResearchPath(href.split("?")[0])
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
-  const labelFor = (item: Pick<NavItem, "label" | "message">) => item.message ? t(item.message) : item.label;
+  const labelFor = (item: Pick<NavItem, "message">) => t(item.message);
   // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다.
-  const canShow = (item: NavItem) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
+  const canShow = (item: NavEntry) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin);
   const mainNav = MAIN_NAV.filter(canShow).map(item => ({
     ...item,
     href: item.href === "/" && status === "authenticated" ? "/mailing" : item.href,
@@ -281,7 +281,7 @@ export function NavbarWithSimpleLinks() {
   const researchNav = RESEARCH_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const otherServicesNav = status === "authenticated" && isAdmin ? OTHER_SERVICES_NAV.map(item => ({ ...item, label: labelFor(item) })) : [];
   const moreNav = [...researchNav, ...otherServicesNav];
-  const adminNav: NavItem[] = isMasterUser ? [...PORTFOLIO_NAV, { label: "회원 관리", href: "/admin", icon: ShieldCheck }] : [];
+  const adminNav: NavItem[] = isMasterUser ? [...PORTFOLIO_NAV, { message: "members" as const, href: "/admin", icon: ShieldCheck }].map(item => ({ ...item, label: labelFor(item) })) : [];
   const utilityNav = [...moreNav, ...adminNav];
   const moreActive = moreNav.some(i => active(pathname, i.href, i.exact)) ||
     (isMasterUser && (active(pathname, "/balance") || active(pathname, "/admin")));
@@ -335,7 +335,7 @@ export function NavbarWithSimpleLinks() {
       })) },
       { label: t("research"), items: researchNav },
       { label: t("other"), items: otherServicesNav },
-      { label: "관리", items: adminNav },
+      { label: t("admin"), items: adminNav },
     ];
 
     return <div className="navigation-service-menu text-base md:text-sm">
@@ -482,7 +482,7 @@ export function NavbarWithSimpleLinks() {
                 <SideItem
                   key={item.href}
                   href={item.href}
-                  label={item.label}
+                  label={labelFor(item)}
                   icon={item.icon}
                   isActive={active(pathname, item.href)}
                 />
@@ -495,7 +495,7 @@ export function NavbarWithSimpleLinks() {
               </div>
               <SideItem
                 href="/admin"
-                label="회원 관리"
+                label={t("members")}
                 icon={ShieldCheck}
                 isActive={active(pathname, "/admin")}
               />
@@ -620,9 +620,9 @@ export function NavbarWithSimpleLinks() {
           className="fixed z-50 bottom-[calc(var(--mobile-bottom-inset)+12px)] left-3 md:bottom-4 md:left-4 flex items-center gap-2 rounded-xl border border-brand-light-hover bg-brand-light px-3.5 py-2 text-[11px] font-bold text-brand-ink shadow-lg hover:bg-surface-muted-hover dark:border-brand/40 dark:bg-brand-muted dark:text-brand-ink-hover"
         >
           <EyeOff size={13} className="shrink-0" />
-          일반 사용자 화면
+          {t("viewAsUser")}
           <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-extrabold text-brand-on">
-            끄기
+            {t("turnOff")}
           </span>
         </button>
       )}

@@ -19,6 +19,7 @@
 // 카드 효과였다. 지금 `TurnBuff` 는 근거와 국면 두 가지만 채워져서 나간다 —
 // **판의 뼈대를 세우는 동안에는 이 둘이면 된다.**
 
+import { gameT } from "../i18n";
 import { NO_BUFF, type MarketRead, type TurnBuff } from "./types";
 
 /** 한 종목을 알아보는 데 드는 에너지. 정보 카드가 들던 값과 같다. */
@@ -81,12 +82,8 @@ export function verdictOf(read: MarketRead | null | undefined): Verdict {
  * 뜻이 있고, 이 줄은 규칙을 모르는 사람이 첫 턴에 읽는 줄이다. 숫자는 부제가 진다.
  */
 export function verdictSay(v: Verdict): { head: string; sub: string } {
-    switch (v) {
-        case "buy":     return { head: "지금이다", sub: "오르는 국면이다. 근거를 대고 권할 수 있다" };
-        case "avoid":   return { head: "이 종목은 아니다", sub: "떨어지는 국면이다. 권하면 근거가 있어도 잃는다" };
-        case "unclear": return { head: "모르겠다", sub: "방향이 없는 국면이다. 걸 만한 자리가 아니다" };
-        case "unknown": return { head: "아직 안 알아봤다", sub: "알아봐야 국면이 열린다" };
-    }
+    const t = gameT("game");
+    return { head: t(`verdict.${v}.head`), sub: t(`verdict.${v}.sub`) };
 }
 
 /** 이 판정에서 권하는 것이 **이번 턴의 다음 걸음**인가. 화면이 어느 버튼을 밝힐지 정한다. */

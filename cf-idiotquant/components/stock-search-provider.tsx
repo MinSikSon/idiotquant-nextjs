@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { usePolling } from "@/lib/utils/usePolling";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -43,7 +43,7 @@ const Context = createContext<SearchContext | null>(null);
 
 export function useStockSearchModal() {
   const context = useContext(Context);
-  if (!context) throw new Error("StockSearchProvider가 필요합니다.");
+  if (!context) throw new Error("StockSearchProvider가 필요합니다."); // i18n-ignore: 개발자용 오류
   return context;
 }
 
@@ -112,8 +112,7 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
 
 // 분석 화면은 구독하지 않으면 들어올 수 없으니 showLock={false} 로 늘 돋보기만 보인다.
 export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu?: boolean; showLock?: boolean }) {
-  const locale = useLocale();
-  const lockedLabel = locale === "en" ? "Paid subscription required" : locale === "ja" ? "有料プランが必要です" : "유료 구독 필요";
+  const lockedLabel = useTranslations("nav")("paidRequired");
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const defaultLabel = useTranslations("search")("title");
   const menuLabel = useTranslations("nav")("analyzeStocks");

@@ -28,6 +28,8 @@
 // **`acceptsBlind` 는 이 표로 대체됐다.** 「근거 없이 받아들일 확률」을 정하는 값이
 // 둘이면 어느 날 한쪽만 바뀐다.
 
+import { gameT } from "../i18n";
+
 /** 주사위 하나의 면. */
 const FACES = 6;
 /** 몇 개를 굴리는가. */
@@ -108,6 +110,5 @@ export function diceSay(c: Check): string {
  * 「7 이 나왔다」가 아니라 「받아들였다」가 먼저다 — 숫자는 근거고 결과가 사실이다.
  */
 export function checkSay(c: Check, who: string): string {
-    const head = c.ok ? `${who}이(가) 받아들였다` : `${who}이(가) 고개를 저었다`;
-    return `${head}. 주사위 ${diceSay(c)} · ${c.need}+ 필요`;
+    return gameT("game")(c.ok ? "check.accepted" : "check.refused", { who, dice: diceSay(c), need: c.need });
 }

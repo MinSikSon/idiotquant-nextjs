@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import "@/app/global.css";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -31,19 +31,20 @@ import { cn } from "@/lib/utils";
 // Cloudflare Pages uses the Edge Runtime for pages rendered with a locale cookie.
 export const runtime = "edge";
 
-export const metadata: Metadata = {
+const ogLocale = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' } as const;
+const schemaLocale = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale() as keyof typeof ogLocale;
+  const t = await getTranslations('seo.layout');
+  return {
   metadataBase: new URL('https://idiotquant.com'),
   title: {
-    default: 'IdiotQuant - NCAV·저PBR·저PER 주식 스크리너',
+    default: t('title'),
     template: '%s | IdiotQuant',
   },
-  description: 'NCAV·PBR·PER 등 재무 기준으로 종목을 발굴하고 국내·미국 주식의 재무지표와 가치 평가를 확인하세요. 종목 비교와 복리 계산기를 제공합니다.',
-  keywords: [
-    '퀀트 투자', 'NCAV 주식', '저평가 주식', '주식 스크리너',
-    '저PBR 주식', '저PER 주식', 'S-RIM', '주식 재무분석',
-    '목표주가', '종목 비교', '코스피 저평가', '코스닥 저평가',
-    '퀀트 전략', '주식 발굴', '가치투자',
-  ],
+  description: t('description'),
+  keywords: t('keywords').split('|'),
   icons: {
     icon: [
       { url: '/favicon.ico?v=20261014', sizes: 'any' },
@@ -72,11 +73,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'IdiotQuant - NCAV·저PBR 주식 스크리너',
-    description: '퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다. NCAV, 저PBR, 저PER, S-RIM 전략 제공.',
+    title: t('ogTitle'),
+    description: t('ogDescription'),
     url: 'https://idiotquant.com',
     siteName: 'IdiotQuant',
-    locale: 'ko_KR',
+    locale: ogLocale[locale],
     type: 'website',
     images: [
       { url: 'https://idiotquant.com/icon-512.png', width: 512, height: 512, alt: 'IdiotQuant' },
@@ -84,21 +85,22 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'IdiotQuant - NCAV·저PBR 주식 스크리너',
-    description: '퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다.',
+    title: t('ogTitle'),
+    description: t('twitterDescription'),
     images: ['https://idiotquant.com/icon-512.png'],
   },
-};
+  };
+}
 
-const jsonLdWebSite = {
+const jsonLdWebSite = (t: (key: 'siteDescription') => string, locale: keyof typeof schemaLocale) => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': 'https://idiotquant.com/#website',
-  'inLanguage': 'ko-KR',
+  'inLanguage': schemaLocale[locale],
   'publisher': { '@id': 'https://idiotquant.com/#organization' },
   'name': 'IdiotQuant',
   'url': 'https://idiotquant.com',
-  'description': '퀀트 전략 기반 주식 스크리너 및 재무분석 서비스',
+  'description': t('siteDescription'),
   'potentialAction': {
     '@type': 'SearchAction',
     'target': {
@@ -107,38 +109,39 @@ const jsonLdWebSite = {
     },
     'query-input': 'required name=search_term_string',
   },
-};
+});
 
-const jsonLdOrg = {
+const jsonLdOrg = (t: (key: 'orgDescription') => string) => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': 'https://idiotquant.com/#organization',
   'name': 'IdiotQuant',
   'url': 'https://idiotquant.com',
   'logo': 'https://idiotquant.com/icon-512.png',
-  'description': '퀀트 알고리즘 기반 주식 스크리너 및 재무분석 서비스',
-};
+  'description': t('orgDescription'),
+});
 
-const jsonLdApp = {
+const jsonLdApp = (t: (key: 'appDescription' | 'featureList') => string, locale: keyof typeof schemaLocale) => ({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   '@id': 'https://idiotquant.com/#application',
   'publisher': { '@id': 'https://idiotquant.com/#organization' },
   'name': 'IdiotQuant',
   'url': 'https://idiotquant.com',
-  'description': '퀀트 전략(NCAV, 저PBR, 저PER, S-RIM)으로 코스피·코스닥 저평가 주식을 매일 자동 발굴하는 주식 스크리너.',
+  'description': t('appDescription'),
   'applicationCategory': 'FinanceApplication',
   'operatingSystem': 'Web',
-  'featureList': 'NCAV 스크리너, 저PBR 스크리너, 주식 재무분석, 주식 가치 평가, 종목 비교, 복리 계산기',
-  'inLanguage': 'ko',
-};
+  'featureList': t('featureList'),
+  'inLanguage': locale,
+});
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const locale = await getLocale();
+  const locale = await getLocale() as keyof typeof schemaLocale;
+  const t = await getTranslations('seo.layout');
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -165,9 +168,9 @@ export default async function RootLayout({
         "desktop-workspace min-h-screen font-sans antialiased",
         "bg-surface-canvas dark:bg-surface-dark-canvas text-[var(--service-ink)]"
       )}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdApp) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebSite(t, locale)) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg(t)) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdApp(t, locale)) }} />
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6995198721227228"

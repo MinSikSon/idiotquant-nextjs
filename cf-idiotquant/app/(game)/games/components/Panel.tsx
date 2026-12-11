@@ -11,6 +11,7 @@
  */
 
 import { useCallback, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 export default function Panel({
     title,
@@ -43,6 +44,7 @@ export default function Panel({
     /** 모바일 배낭은 맨 위의 5rem 기록 요약 아래에서 연다. */
     belowLog?: boolean;
 }) {
+    const t = useTranslations("gameUi");
     /** 이번 누름이 바탕에서 시작했는가 — 아래 `onClick` 의 까닭 참고. */
     const fromBackdrop = useRef(false);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -121,9 +123,9 @@ export default function Panel({
                             type="button"
                             onClick={onClose}
                             className="min-h-10 rounded-[2px] border border-[var(--rg-line)] bg-[var(--rg-raised)] px-3 py-1 text-[12px] font-bold text-[var(--rg-label)] shadow-[0_1px_0_var(--rg-shadow)] transition-colors hover:border-[var(--rg-strong)] hover:bg-[var(--rg-hover)] hover:text-[var(--rg-strong)] active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)]"
-                            aria-label="닫기"
+                            aria-label={t("close")}
                         >
-                            닫기 ({closeKey ?? "Esc"})
+                            {t("closeKey", { key: closeKey ?? "Esc" })}
                         </button>
                     )}
                 </div>

@@ -35,6 +35,7 @@
  */
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 /** 첫 걸음 뒤 이만큼 기다렸다가, 그 뒤로 이 간격으로 걷는다. */
 export const HOLD_DELAY = 400;
@@ -199,10 +200,13 @@ export interface PadKeys {
     keys: string[];
 }
 
-const DIRS: [number, number, string, string][] = [
-    [-1, -1, "↖", "왼쪽 위"], [0, -1, "↑", "위"], [1, -1, "↗", "오른쪽 위"],
-    [-1, 0, "←", "왼쪽"], [0, 0, "·", "제자리에서 쉰다"], [1, 0, "→", "오른쪽"],
-    [-1, 1, "↙", "왼쪽 아래"], [0, 1, "↓", "아래"], [1, 1, "↘", "오른쪽 아래"],
+/** 칸 이름은 사전 `gameUi.dir.<키>` 에 있다. */
+type DirKey = "upLeft" | "up" | "upRight" | "left" | "rest" | "right" | "downLeft" | "down" | "downRight";
+
+const DIRS: [number, number, string, DirKey][] = [
+    [-1, -1, "↖", "upLeft"], [0, -1, "↑", "up"], [1, -1, "↗", "upRight"],
+    [-1, 0, "←", "left"], [0, 0, "·", "rest"], [1, 0, "→", "right"],
+    [-1, 1, "↙", "downLeft"], [0, 1, "↓", "down"], [1, 1, "↘", "downRight"],
 ];
 
 export default function TouchPad({
@@ -215,7 +219,7 @@ export default function TouchPad({
     hold = true,
     centerLabel = "·",
     centerMark,
-    centerHint = "제자리에서 쉰다",
+    centerHint,
     centerHot = false,
     centerWarn = false,
 }: {
@@ -240,6 +244,7 @@ export default function TouchPad({
     centerHot?: boolean;
     centerWarn?: boolean;
 }) {
+    const t = useTranslations("gameUi");
     const step = (dx: number, dy: number) => () => onMove(dx, dy);
     const [blockedReason, setBlockedReason] = useState("");
     return (
@@ -252,7 +257,7 @@ export default function TouchPad({
             <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-1">
                 <div className="grid grid-cols-3 gap-1">
                     {DIRS.map(([dx, dy, arrow, title], i) => (
-                        <Key key={i} hold={hold} onPress={step(dx, dy)} title={i === 4 ? centerHint : title} hot={i === 4 && centerHot} warn={i === 4 && centerWarn}>
+                        <Key key={i} hold={hold} onPress={step(dx, dy)} title={i === 4 ? centerHint ?? t("dir.rest") : t(`dir.${title}`)} hot={i === 4 && centerHot} warn={i === 4 && centerWarn}>
                             <span className="flex flex-col items-center gap-0.5">
                                 {i === 4 ? <span className="flex max-w-[40px] flex-col items-center gap-0.5 whitespace-pre-line text-center text-[9px] font-bold leading-tight">{centerLabel}{centerMark && <span className="text-[11px] text-[var(--rg-gold)] md:hidden">{centerMark}</span>}</span> : arrow}
                                 {dirKeys.some((p) => p.keys[i]) && (
@@ -292,15 +297,15 @@ export default function TouchPad({
                     <button
                         type="button"
                         aria-pressed={autoPickup}
-                        aria-label={`아이템 자동 줍기 ${autoPickup ? "켜짐" : "꺼짐"}`}
-                        title={`아이템 자동 줍기 ${autoPickup ? "켜짐" : "꺼짐"}`}
+                        aria-label={t("autoPickup", { state: autoPickup ? t("on") : t("off") })}
+                        title={t("autoPickup", { state: autoPickup ? t("on") : t("off") })}
                         onClick={(event) => {
                             onAutoPickup();
                             event.currentTarget.blur();
                         }}
                         className={`rounded-[3px] border bg-[var(--rg-hover)] px-2 py-1 font-[family-name:var(--font-plex-mono)] text-[10px] leading-none text-[var(--rg-strong)] hover:bg-[var(--rg-raised)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] ${autoPickup ? "border-[var(--rg-gold)]" : "border-[var(--rg-key-line)]"}`}
                     >
-                        자동줍기 <span className={`font-bold ${autoPickup ? "text-[var(--rg-gold)]" : "text-[var(--rg-trap)]"}`}>{autoPickup ? "ON" : "OFF"}</span>
+                        {t("autoPickupShort")} <span className={`font-bold ${autoPickup ? "text-[var(--rg-gold)]" : "text-[var(--rg-trap)]"}`}>{autoPickup ? "ON" : "OFF"}</span>
                     </button>
                     <button
                         type="button"
@@ -310,7 +315,7 @@ export default function TouchPad({
                         }}
                         className="rounded-[3px] border border-[var(--rg-key-line)] bg-[var(--rg-hover)] px-2 py-1 font-[family-name:var(--font-plex-mono)] text-[10px] leading-none text-[var(--rg-faint)] hover:bg-[var(--rg-raised)] hover:text-[var(--rg-strong)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)]"
                     >
-                        옵션
+                        {t("options")}
                     </button>
                 </div>
             </div>

@@ -8,8 +8,10 @@ const EXCLUDED_HEADERS = new Set([
 
 export class ProxyIdentityError extends Error {
     status: number;
+    /** errors 사전 키. 화면 문장은 응답을 만드는 쪽이 요청 언어로 옮긴다. */
+    reason: 'sessionExpired' | 'signingKeyMissing';
     code?: string;
-    constructor(status: number, message: string, code?: string) { super(message); this.status = status; this.code = code; }
+    constructor(status: number, reason: ProxyIdentityError['reason'], code?: string) { super(reason); this.status = status; this.reason = reason; this.code = code; }
 }
 
 export async function createBackendHeaders(
@@ -26,9 +28,9 @@ export async function createBackendHeaders(
     headers.set('accept-encoding', 'identity');
     headers.set('content-type', 'application/json');
     if (!user) return headers;
-    if (!user.id) throw new ProxyIdentityError(401, '세션이 만료되었습니다. 다시 로그인해 주세요.');
+    if (!user.id) throw new ProxyIdentityError(401, 'sessionExpired');
     if (!secret) {
-        if (requireSigned || researchAccess) throw new ProxyIdentityError(503, 'Pages 운영 환경의 INTERNAL_JWT_SECRET 설정이 필요합니다.', 'FRONTEND_SIGNING_KEY_MISSING');
+        if (requireSigned || researchAccess) throw new ProxyIdentityError(503, 'signingKeyMissing', 'FRONTEND_SIGNING_KEY_MISSING');
         // 기존 Worker 배포와의 호환 경로. 외부 헤더는 위에서 제거했으며,
         // auth()로 검증한 서버 세션의 신원만 전달한다.
         // 양쪽에 INTERNAL_JWT_SECRET을 설정하면 아래 JWT 검증 경로를 사용한다.

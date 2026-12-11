@@ -17,6 +17,7 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { glyphAt } from "@/lib/rogue/game";
 import { hasRing, hungerOf } from "@/lib/rogue/hero";
@@ -254,6 +255,7 @@ export default function MapView({
     /** 흔들기 연출이 끝났다 — 부모가 `shake` 를 내린다. */
     onShakeEnd?: () => void;
 }) {
+    const t = useTranslations("gameUi");
     const probeRef = useRef<HTMLSpanElement>(null);
     const [fontSize, setFontSize] = useState(13);
     const [cell, setCell] = useState({ w: 8.4, h: 17 });
@@ -352,7 +354,7 @@ export default function MapView({
                 onAnimationEnd={(e) => { if (e.target === e.currentTarget) onShakeEnd?.(); }}
             >
                 <pre
-                    aria-label={`지하 ${state.level.depth}층 지도`}
+                    aria-label={t("map.label", { depth: state.level.depth })}
                     className="m-0 select-none whitespace-pre font-[family-name:var(--font-plex-mono)] leading-[1.32]"
                     style={{ fontSize }}
                 >
@@ -437,12 +439,12 @@ export default function MapView({
                     const tag = h.nick ?? `${i + 1}P`;
                     const hunger = hungerOf(h);
                     const hungerMark = hunger === "Hungry" ? "!" : hunger === "Weak" ? "‼" : hunger === "Faint" ? "×" : "";
-                    const hungerLabel = hunger === "Hungry" ? "배고픔" : hunger === "Weak" ? "허약" : hunger === "Faint" ? "기진" : "";
+                    const hungerLabel = hunger === "Hungry" ? t("hunger.hungry") : hunger === "Weak" ? t("hunger.weak") : hunger === "Faint" ? t("hunger.faint") : "";
                     const downed = h.hp <= 0;
                     return (
                         <span
                             key={i}
-                            aria-label={`${tag} 는 화면 밖 ${dist}칸${downed ? ", 쓰러짐" : ""}${hungerLabel ? `, ${hungerLabel}` : ""}`}
+                            aria-label={t("map.offscreen", { tag, dist, down: downed ? t("map.downSuffix") : "", hunger: hungerLabel ? `, ${hungerLabel}` : "" })}
                             className="pointer-events-none absolute whitespace-nowrap rounded-[2px] px-1 font-[family-name:var(--font-plex-mono)] text-[11px] font-bold leading-[1.4]"
                             style={{
                                 color: PARTY_INK[i],
@@ -455,8 +457,8 @@ export default function MapView({
                             {dx < 0 || (!dx && dy) ? arrow : ""}
                             {downed ? "†" : "@"}
                             {tag} {dist}
-                            {downed && <span className="ml-1 text-[var(--rg-trap)]">쓰러짐</span>}
-                            {hungerMark && <span title={`배고픔 상태: ${hungerLabel}`} className={`ml-1 ${hunger === "Faint" ? "text-[var(--rg-trap)]" : hunger === "Weak" ? "text-[var(--rg-monster)]" : "text-[var(--rg-gold)]"}`}>{hungerMark}</span>}
+                            {downed && <span className="ml-1 text-[var(--rg-trap)]">{t("map.down")}</span>}
+                            {hungerMark && <span title={t("map.hungerTitle", { label: hungerLabel })} className={`ml-1 ${hunger === "Faint" ? "text-[var(--rg-trap)]" : hunger === "Weak" ? "text-[var(--rg-monster)]" : "text-[var(--rg-gold)]"}`}>{hungerMark}</span>}
                             {dx > 0 ? arrow : ""}
                         </span>
                     );

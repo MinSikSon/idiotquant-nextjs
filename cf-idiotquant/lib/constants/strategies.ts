@@ -1,10 +1,18 @@
+import { createTranslator } from 'next-intl';
+import ko from '../../messages/ko.json' with { type: 'json' };
 import { safeNum } from '@/lib/utils/numbers';
 import { profitableScanStock, scanRoePercent } from '@/lib/utils/scanFinancials';
 
+// 한국어 원문은 사전(strategies.<id>.*)에서 꺼낸다. 화면의 언어별 문구는 useStrategyText 가 같은 사전에서 읽는다.
+const koStrategy = createTranslator({ locale: 'ko', messages: ko, namespace: 'strategies' });
+const koCommon = createTranslator({ locale: 'ko', messages: ko, namespace: 'common.mktcapPresets' });
+type StrategyId = keyof typeof ko.strategies;
+const text = (id: StrategyId, field: 'label' | 'formula' | 'hint' | 'plain') => koStrategy(`${id}.${field}` as 'ncav.label');
+
 export const STRATEGY_LABEL: Record<string, string> = {
-    ncav: 'NCAV', low_pbr: '저PBR', low_per: '저PER', s_rim: 'S-RIM',
-    graham_number: '그레이엄', magic_formula: '마법공식', quality_value: '퀄리티',
-    near_ncav: 'NCAV근접', balanced_value: '균형가치',
+    ncav: text('ncav', 'label'), low_pbr: text('low_pbr', 'label'), low_per: text('low_per', 'label'), s_rim: text('s_rim', 'label'),
+    graham_number: text('graham_number', 'label'), magic_formula: text('magic_formula', 'label'), quality_value: text('quality_value', 'label'),
+    near_ncav: text('near_ncav', 'label'), balanced_value: text('balanced_value', 'label'),
 };
 
 export const STRATEGY_BADGE: Record<string, string> = {
@@ -41,10 +49,10 @@ export const STRATEGY_HEX: Record<string, string> = {
 };
 
 export const MKTCAP_PRESETS: { label: string; value: number }[] = [
-    { label: '전체', value: 0 },
-    { label: '500억+', value: 500 },
-    { label: '1000억+', value: 1_000 },
-    { label: '5000억+', value: 5_000 },
+    { label: koCommon('all'), value: 0 },
+    { label: koCommon('m500'), value: 500 },
+    { label: koCommon('m1000'), value: 1_000 },
+    { label: koCommon('m5000'), value: 5_000 },
 ];
 
 export interface StrategyPreset {
@@ -84,13 +92,13 @@ const strategyCheck = (id: keyof typeof STRATEGY_SKILL_CHECKS): StrategyCheck =>
 };
 
 export const STRATEGY_PRESETS_CLIENT: StrategyPreset[] = [
-    { id: 'ncav',           label: 'NCAV',     formula: 'NCAV ≥ 시가총액',           plain: '유동자산에서 총부채를 뺀 값이 시가총액 이상인 기업',  hint: '유동자산 − 총부채 ≥ 시가총액',          clientFilter: strategyCheck('ncav') },
-    { id: 'low_pbr',        label: '저PBR',    formula: 'PBR < 0.5',                       plain: '주가가 주당순자산의 절반 미만인 기업',     hint: 'PBR 0배 초과, 0.5배 미만',                       clientFilter: strategyCheck('low_pbr') },
-    { id: 'low_per',        label: '저PER',    formula: 'PER < 10 & EPS > 0',              plain: '주가가 주당순이익의 10배 미만인 흑자 기업',           hint: 'PER < 10 + 흑자(EPS > 0)',                                 clientFilter: strategyCheck('low_per') },
-    { id: 's_rim',          label: 'S-RIM',    formula: 'ROE > 8% & PBR < 1.0',            plain: 'ROE가 8%를 넘고 주가가 주당순자산 미만인 기업',         hint: 'ROE > 8% & PBR < 1.0 — 초과이익 기업 장부가 이하',        clientFilter: strategyCheck('s_rim') },
-    { id: 'graham_number',  label: '그레이엄', formula: 'PER × PBR < 22.5',                plain: '흑자이고 주당순자산이 양수이며, PER과 PBR을 곱한 값이 22.5 미만인 기업',         hint: 'PER × PBR < 22.5 · 흑자 · BPS 양수',               clientFilter: strategyCheck('graham_number') },
-    { id: 'magic_formula',  label: '마법공식', formula: 'PER < 15 & ROE > 10%',            plain: 'PER이 15배 미만이고 ROE가 10%를 넘는 흑자 기업',                 hint: 'PER < 15 & ROE > 10% — Greenblatt 변형',                  clientFilter: strategyCheck('magic_formula') },
-    { id: 'quality_value',  label: '퀄리티',   formula: 'ROE > 15% & PBR < 2.0',           plain: 'ROE가 15%를 넘고 PBR이 2배 미만인 흑자 기업',             hint: 'ROE > 15% · PBR < 2.0 · 흑자',                     clientFilter: strategyCheck('quality_value') },
-    { id: 'near_ncav',      label: 'NCAV근접', formula: '0.7 ≤ NCAV ÷ 시가총액 < 1.0',                  plain: 'NCAV가 시가총액의 70% 이상, 100% 미만인 기업',          hint: 'NCAV ÷ 시가총액이 0.7 이상, 1.0 미만',                       clientFilter: strategyCheck('near_ncav') },
-    { id: 'balanced_value', label: '균형가치', formula: '5 < PER < 15 · PBR < 1.5 · EPS > 0',  plain: 'PER이 5배 초과 15배 미만이고 PBR이 1.5배 미만인 흑자 기업',           hint: '5 < PER < 15 · PBR < 1.5 · 흑자',                          clientFilter: strategyCheck('balanced_value') },
+    { id: 'ncav', label: text('ncav', 'label'), formula: text('ncav', 'formula'), plain: text('ncav', 'plain'), hint: text('ncav', 'hint'), clientFilter: strategyCheck('ncav') },
+    { id: 'low_pbr', label: text('low_pbr', 'label'), formula: text('low_pbr', 'formula'), plain: text('low_pbr', 'plain'), hint: text('low_pbr', 'hint'), clientFilter: strategyCheck('low_pbr') },
+    { id: 'low_per', label: text('low_per', 'label'), formula: text('low_per', 'formula'), plain: text('low_per', 'plain'), hint: text('low_per', 'hint'), clientFilter: strategyCheck('low_per') },
+    { id: 's_rim', label: text('s_rim', 'label'), formula: text('s_rim', 'formula'), plain: text('s_rim', 'plain'), hint: text('s_rim', 'hint'), clientFilter: strategyCheck('s_rim') },
+    { id: 'graham_number', label: text('graham_number', 'label'), formula: text('graham_number', 'formula'), plain: text('graham_number', 'plain'), hint: text('graham_number', 'hint'), clientFilter: strategyCheck('graham_number') },
+    { id: 'magic_formula', label: text('magic_formula', 'label'), formula: text('magic_formula', 'formula'), plain: text('magic_formula', 'plain'), hint: text('magic_formula', 'hint'), clientFilter: strategyCheck('magic_formula') },
+    { id: 'quality_value', label: text('quality_value', 'label'), formula: text('quality_value', 'formula'), plain: text('quality_value', 'plain'), hint: text('quality_value', 'hint'), clientFilter: strategyCheck('quality_value') },
+    { id: 'near_ncav', label: text('near_ncav', 'label'), formula: text('near_ncav', 'formula'), plain: text('near_ncav', 'plain'), hint: text('near_ncav', 'hint'), clientFilter: strategyCheck('near_ncav') },
+    { id: 'balanced_value', label: text('balanced_value', 'label'), formula: text('balanced_value', 'formula'), plain: text('balanced_value', 'plain'), hint: text('balanced_value', 'hint'), clientFilter: strategyCheck('balanced_value') },
 ];

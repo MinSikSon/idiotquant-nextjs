@@ -1,10 +1,10 @@
 "use client";
 
 import { Power, Check, ChevronRight, AlertTriangle, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { useWon } from "./money";
 import { StockGroup, QuantRule, BudgetState, LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
-
-const won = (n: number) => `₩${Math.round(Number(n) || 0).toLocaleString("ko-KR")}`;
 
 interface FlowStep {
   key: string;
@@ -31,6 +31,8 @@ export default function TradingFlowSummary({
   country, tradingActive, groups, stockList, budget,
   onToggleTrading, togglePending, className,
 }: Props) {
+  const t = useTranslations("balanceTrading.flow");
+  const won = useWon();
   const realGroups = groups.filter(g => g.id !== LIKES_GROUP_ID);
   const activeGroups = realGroups.filter(g => g.is_trading_active !== false);
   // 좋아요(__likes__) 풀은 관심목록이라 매매 대상이 아니므로 제외
@@ -44,26 +46,26 @@ export default function TradingFlowSummary({
   const budgetOk = !budget || budget.monthly_budget_krw > 0;
 
   const steps: FlowStep[] = [
-    { key: "trading", label: "자동매매", ok: isOn, detail: tradingActive === null ? "—" : isOn ? "ON" : "OFF" },
-    { key: "target", label: "활성 대상", ok: hasActiveTarget, detail: `그룹 ${activeGroups.length}/${realGroups.length}${unassigned.length ? ` · 미지정 ${unassigned.length}(제외)` : ""}` },
-    { key: "stocks", label: "운용 종목", ok: hasStocks, detail: `${operating.length}종목` },
-    ...(budget ? [{ key: "budget", label: "월 예산", ok: budget.monthly_budget_krw > 0, detail: budget.monthly_budget_krw > 0 ? won(budget.monthly_budget_krw) : "미설정" }] : []),
+    { key: "trading", label: t("trading"), ok: isOn, detail: tradingActive === null ? "—" : isOn ? "ON" : "OFF" },
+    { key: "target", label: t("target"), ok: hasActiveTarget, detail: `${t("groupRatio", { active: activeGroups.length, total: realGroups.length })}${unassigned.length ? t("unassigned", { count: unassigned.length }) : ""}` },
+    { key: "stocks", label: t("stocks"), ok: hasStocks, detail: t("stockCount", { count: operating.length }) },
+    ...(budget ? [{ key: "budget", label: t("budget"), ok: budget.monthly_budget_krw > 0, detail: budget.monthly_budget_krw > 0 ? won(budget.monthly_budget_krw) : t("unset") }] : []),
   ];
 
   const ready = isOn && hasActiveTarget && hasStocks && budgetOk;
 
   const missing: string[] = [];
-  if (!isOn) missing.push("자동매매 ON");
-  if (!hasStocks) missing.push("운용 종목 추가");
-  if (!hasActiveTarget) missing.push("그룹 ON");
-  if (budget && budget.monthly_budget_krw <= 0) missing.push("월 예산 설정");
+  if (!isOn) missing.push(t("needTrading"));
+  if (!hasStocks) missing.push(t("needStocks"));
+  if (!hasActiveTarget) missing.push(t("needGroup"));
+  if (budget && budget.monthly_budget_krw <= 0) missing.push(t("needBudget"));
 
   // 그룹별 운용 모드를 요약한다. 계좌 기본 퀀트 조건을 DCA 조건처럼 표시하지 않는다.
   const quantGroups = activeGroups.filter(group => !group.dca).length;
   const dcaGroups = activeGroups.filter(group => group.dca).length;
   const condBits: string[] = [];
-  if (quantGroups) condBits.push(`퀀트 ${quantGroups}그룹`);
-  if (dcaGroups) condBits.push(`DCA ${dcaGroups}그룹`);
+  if (quantGroups) condBits.push(t("quantGroups", { count: quantGroups }));
+  if (dcaGroups) condBits.push(t("dcaGroups", { count: dcaGroups }));
 
   return (
     <div className={cn(
@@ -81,12 +83,12 @@ export default function TradingFlowSummary({
           </span>
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:block">
             <p className={cn("text-sm font-semibold leading-normal", ready ? "text-neutral-900 dark:text-neutral-100" : "text-amber-700 dark:text-amber-400")}>
-              {ready ? "자동매매 가동 중" : "자동매매 대기"}
+              {ready ? t("running") : t("idle")}
             </p>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
               {ready
-                ? (condBits.length ? `${condBits.join(" · ")} 조건으로 5분마다 매매` : "조건 충족 종목을 5분마다 매매합니다")
-                : `매매 실행에 필요: ${missing.join(", ")}`}
+                ? (condBits.length ? t("everyFiveWith", { conditions: condBits.join(" · ") }) : t("everyFive"))
+                : t("needs", { items: missing.join(", ") })}
             </p>
           </div>
         </div>
@@ -108,7 +110,7 @@ export default function TradingFlowSummary({
       </div>
 
       {/* 파이프라인 단계 */}
-      <details><summary className="min-h-11 cursor-pointer py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">단계별 가동 조건</summary><div className="flex items-center gap-1.5 flex-wrap">
+      <details><summary className="min-h-11 cursor-pointer py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("steps")}</summary><div className="flex items-center gap-1.5 flex-wrap">
         {steps.map((s, i) => (
           <div key={s.key} className="flex items-center gap-1.5">
             <div className={cn(

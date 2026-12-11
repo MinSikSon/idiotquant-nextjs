@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { sharedStockAnalysisHref } from '@/lib/share/navigation';
 import { PAGE_ACTION_CLS } from '@/components/pageHeader';
 import type { SnapshotTable } from '@/lib/share/snapshot';
@@ -38,6 +39,7 @@ export function SharedTable({
   title?: boolean;
   stockColumn?: boolean;
 }) {
+  const t = useTranslations('share');
   const [visible, setVisible] = useState(50);
   return (
     <section aria-label={table.title}>
@@ -45,7 +47,7 @@ export function SharedTable({
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold">{table.title}</h2>
           <span className="text-xs text-neutral-500">
-            {table.rows.length.toLocaleString()}개 항목
+            {t('tableItems', { count: table.rows.length.toLocaleString() })}
           </span>
         </div>
       )}
@@ -95,7 +97,7 @@ export function SharedTable({
                           prefetch={false}
                           className="mt-2 inline-flex min-h-9 items-center text-xs font-medium text-brand-ink"
                         >
-                          최신 분석 보기 →
+                          {t('latestAnalysisShort')}
                         </Link>
                       )}
                     </th>
@@ -121,7 +123,7 @@ export function SharedTable({
           onClick={() => setVisible((count) => count + 100)}
           className={`${PAGE_ACTION_CLS} mt-3`}
         >
-          더 보기 ({table.rows.length - visible}개 남음)
+          {t('moreRemaining', { count: table.rows.length - visible })}
         </button>
       )}
     </section>

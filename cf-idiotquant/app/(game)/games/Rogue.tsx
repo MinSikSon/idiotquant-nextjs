@@ -2756,8 +2756,8 @@ export default function Rogue() {
                                                         <span className="text-[var(--rg-faint)]">
                                                             {" "}· {m.distance}칸 · {m.awake ? "쫓고 있다" : "아직 못 봤다"} ·{" "}
                                                         </span>
-                                                        <span className={m.condition === "성하다" ? "text-[var(--rg-muted)]" : "text-[var(--rg-trap)]"}>
-                                                            {m.condition}
+                                                        <span className={m.condition === "healthy" ? "text-[var(--rg-muted)]" : "text-[var(--rg-trap)]"}>
+                                                            {{ healthy: "성하다", hurt: "다쳤다", half: "반쯤 죽었다", dying: "빈사" }[m.condition]}
                                                         </span>
                                                     </div>
                                                     {m.known ? (
@@ -3497,7 +3497,7 @@ export default function Rogue() {
                                                 <span className="mt-1 block text-xs leading-relaxed text-[var(--rg-label)]">{o.hint}</span>
                                             </span>
                                         </span>
-                                        {"status" in o && <span className={`mt-0.5 shrink-0 rounded border px-2 py-1 text-[11px] font-bold ${o.status === "켜짐" ? "border-[var(--rg-strong)] bg-[var(--rg-strong)]/10 text-[var(--rg-strong)]" : "border-[var(--rg-line)] text-[var(--rg-label)]"}`}>{o.status}</span>}
+                                        {"status" in o && <span className={`mt-0.5 shrink-0 rounded border px-2 py-1 text-[11px] font-bold ${"pressed" in o && o.pressed ? "border-[var(--rg-strong)] bg-[var(--rg-strong)]/10 text-[var(--rg-strong)]" : "border-[var(--rg-line)] text-[var(--rg-label)]"}`}>{o.status}</span>}
                                     </button>
                                 </li>
                             ))}

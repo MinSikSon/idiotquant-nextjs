@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
-import { ChevronRight, Lock, X } from 'lucide-react';
+import { ChevronRight, Lock, Mail, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -52,7 +52,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
     onCountsClick?: () => void;
     countsLabel?: string;
-    /** 메일처럼 이 수만큼만 쓰일 때. 후보가 더 많으면 큰 숫자를 cap 으로 두고 전체 후보 수를 ' / N' 으로 작게 붙인다. */
+    /** 메일처럼 이 수만큼만 쓰일 때. 큰 숫자는 후보 수로 두고, 밑 봉투 알약에 실리는 수(후보와 cap 중 작은 값)를 적는다. */
     countCap?: number;
     points?: number;
     pointsDetail?: ReactNode;
@@ -161,8 +161,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const funnel = editor?.funnel(build) ?? funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
     const total = funnel[0].count;
     const shown = (value: number | null) => value === null ? '—' : value.toLocaleString(locale);
-    const shownCount = (value: number | null) => countCap !== undefined && value !== null && value > countCap
-        ? <>{shown(countCap)}<small> / {shown(value)}</small></> : shown(value);
+    const shownCount = (value: number | null) => countCap === undefined || value === null ? shown(value) : <>
+        {shown(value)}
+        <span className={styles.mailPill} data-empty={value === 0} aria-label={t('mailPicks', { count: Math.min(countCap, value) })}>
+            <Mail aria-hidden="true" size={11} strokeWidth={2.4} />{Math.min(countCap, value)}
+        </span>
+    </>;
     const skill = allSkills.find(item => item.id === selected);
     const inactive = !!(skill && levelOf(skill.id) > 0 && activation?.isDisabled(skill.id));
 

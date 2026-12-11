@@ -18,7 +18,7 @@ interface DelistingRiskProps {
   notice?: string;
 }
 
-type CriterionStatus = "위험" | "주의" | "양호" | "—";
+type CriterionStatus = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
 interface Criterion {
   label: string;
@@ -44,20 +44,20 @@ interface SuspicionFlag {
 }
 
 const STATUS_COLOR: Record<CriterionStatus, string> = {
-  "위험": "text-[var(--service-error)]",
-  "주의": "text-[var(--service-accent-ink)]",
-  "양호": "text-[var(--service-ink)]",
+  "위험": "text-[var(--service-error)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+  "주의": "text-[var(--service-accent-ink)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+  "양호": "text-[var(--service-ink)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
   "—":    "text-[var(--service-muted)]",
 };
 
 const OVERALL_CONFIG = {
-  "위험": {
+  "위험": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "dangerSummary",
   },
-  "주의": {
+  "주의": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "cautionSummary",
   },
-  "양호": {
+  "양호": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "okSummary",
   },
 } as const;
@@ -79,8 +79,8 @@ function OpBar({ val, max }: { val: number; max: number }) {
 export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRiskProps) {
   const t = useTranslations("risk");
   const locale = useLocale();
-  const statusLabel = (status: "위험" | "주의" | "양호" | "—") =>
-    t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]);
+  const statusLabel = (status: "위험" | "주의" | "양호" | "—") => // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
   const formatCurrency = useMemo(() => new Intl.NumberFormat(locale, {
     style: "currency", currency: "KRW", currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 2,
   }), [locale]);
@@ -115,16 +115,16 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
       let status: CriterionStatus;
       let note: string;
       if (totalCptl <= 0) {
-        status = "위험";
+        status = "위험"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note = t("capitalComplete");
       } else if (rate >= 50) {
-        status = "위험";
+        status = "위험"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note = t("capitalHigh");
       } else if (rate > 0) {
-        status = "주의";
+        status = "주의"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note = t("capitalModerate");
       } else {
-        status = "양호";
+        status = "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note = "";
       }
       criteria.push({ label: t("capitalImpairment"), value: `${rate.toFixed(1)}%`, status, note, law: t("bothMarkets") });
@@ -136,7 +136,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
     criteria.push({
       label: t("operatingIncome"),
       value: fmt(bsopPrti),
-      status: bsopPrti >= 0 ? "양호" : "주의",
+      status: bsopPrti >= 0 ? "양호" : "주의", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       note: bsopPrti < 0 ? t("operatingLossRule") : "",
       law: t("kospiRule"),
     });
@@ -145,9 +145,9 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
     criteria.push({
       label: t("netIncome"),
       value: fmt(thtrNtin),
-      status: thtrNtin >= 0 ? "양호" : "주의",
+      status: thtrNtin >= 0 ? "양호" : "주의", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       note: thtrNtin < 0 ? t("netLossWarning") : "",
-      law: "참고지표",
+      law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     });
 
     // ── 4. 매출액 ────────────────────────────────────────────────────
@@ -157,11 +157,11 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
       if (saleAccount <= 0) {
         status = "—"; note = "";
       } else if (saleAccount < 50) {
-        status = "위험"; note = t("revenueRisk");
+        status = "위험"; note = t("revenueRisk"); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       } else if (saleAccount < 100) {
-        status = "주의"; note = t("revenueWatch");
+        status = "주의"; note = t("revenueWatch"); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       } else {
-        status = "양호"; note = "";
+        status = "양호"; note = ""; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       }
       criteria.push({ label: t("revenue"), value: saleAccount > 0 ? formatEok(saleAccount) : "—", status, note, law: t("bothMarkets") });
     }
@@ -172,12 +172,12 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
       criteria.push({
         label: t("currentRatio"),
         value: `${ratio.toFixed(0)}%`,
-        status: ratio < 100 ? "주의" : "양호",
+        status: ratio < 100 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: ratio < 100 ? t("liquidityWarning") : "",
-        law: "참고지표",
+        law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       });
     } else {
-      criteria.push({ label: t("currentRatio"), value: "—", status: "—", note: t("noCurrentLiabilities"), law: "참고지표" });
+      criteria.push({ label: t("currentRatio"), value: "—", status: "—", note: t("noCurrentLiabilities"), law: "참고지표" }); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     }
 
     // ── 영업이익 연속 이력 + 관리종목 회피 의심 분석 ────────────────
@@ -250,20 +250,20 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
     }
 
     // 연속 손실 상태 요약 (현재년 포함)
-    let consLossStatus: "위험" | "주의" | "양호" | "—" = "양호";
+    let consLossStatus: "위험" | "주의" | "양호" | "—" = "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     let consLossCount = 0;
     for (const y of opYears) {
       if (y.op < 0) consLossCount++;
       else break;
     }
-    if (consLossCount >= 4) consLossStatus = "위험";
-    else if (consLossCount >= 2 || isAvoidancePattern) consLossStatus = "주의";
+    if (consLossCount >= 4) consLossStatus = "위험"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    else if (consLossCount >= 2 || isAvoidancePattern) consLossStatus = "주의"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
     const maxAbsOp = Math.max(...opYears.map(y => Math.abs(y.op)), 1);
 
-    const hasDanger  = criteria.some(c => c.status === "위험");
-    const hasCaution = criteria.some(c => c.status === "주의") || consLossStatus !== "양호";
-    const overall: "위험" | "주의" | "양호" = hasDanger ? "위험" : hasCaution ? "주의" : "양호";
+    const hasDanger  = criteria.some(c => c.status === "위험"); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    const hasCaution = criteria.some(c => c.status === "주의") || consLossStatus !== "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    const overall: "위험" | "주의" | "양호" = hasDanger ? "위험" : hasCaution ? "주의" : "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
     return { criteria, overall, opYears, maxAbsOp, consLossCount, consLossStatus, isAvoidancePattern, flags, prevLossCount };
   }, [kiBS, kiIS, showHistory, formatEok, t]);
@@ -288,7 +288,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
 
         {/* 기준 항목 목록 */}
         {criteria.map(c => {
-          const hasLaw = c.law !== "참고지표";
+          const hasLaw = c.law !== "참고지표"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
           const hasDetails = hasLaw || Boolean(c.note);
           const Row = hasDetails ? "details" : "div";
           const RowBody = hasDetails ? "summary" : "div";

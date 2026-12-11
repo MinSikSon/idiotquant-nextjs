@@ -23,84 +23,84 @@ type SectionDef = { label: string; labelEn: string; accent: string; dotColor: st
 
 const BS_SECTIONS: SectionDef[] = [
     {
-        label: "자산",
+        label: "자산", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "ASSETS",
         accent: "border-brand/50 bg-brand-light text-brand-ink-hover dark:bg-brand-muted/40 dark:text-brand-ink",
         dotColor: "bg-brand-ink",
         rows: [
-            { label: "유동자산", key: "cras", description: "1년 내 현금화 가능한 자산 — NCAV 청산가치의 핵심 안전마진 원천" },
-            { label: "고정자산", key: "fxas", description: "설비·토지·무형자산 등 현금화에 1년 이상 소요되는 장기 자산" },
-            { label: "자산총계", key: "total_aset", isTotal: true, description: "유동자산 + 고정자산의 합계 — 기업이 보유한 총 자산 규모" },
+            { label: "유동자산", key: "cras", description: "1년 내 현금화 가능한 자산 — NCAV 청산가치의 핵심 안전마진 원천" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "고정자산", key: "fxas", description: "설비·토지·무형자산 등 현금화에 1년 이상 소요되는 장기 자산" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "자산총계", key: "total_aset", isTotal: true, description: "유동자산 + 고정자산의 합계 — 기업이 보유한 총 자산 규모" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
     {
-        label: "부채",
+        label: "부채", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "LIABILITIES",
         accent: "border-rose-400/50 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
         dotColor: "bg-rose-400",
         rows: [
-            { label: "유동부채", key: "flow_lblt", description: "1년 이내 상환해야 하는 단기 채무 — 단기 유동성 리스크 지표" },
-            { label: "고정부채", key: "fix_lblt", description: "만기 1년 초과 장기 차입금·회사채 등" },
-            { label: "부채총계", key: "total_lblt", isTotal: true, description: "총 채무 합계 — 청산가치(NCAV) 계산 시 유동자산에서 전액 차감" },
+            { label: "유동부채", key: "flow_lblt", description: "1년 이내 상환해야 하는 단기 채무 — 단기 유동성 리스크 지표" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "고정부채", key: "fix_lblt", description: "만기 1년 초과 장기 차입금·회사채 등" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "부채총계", key: "total_lblt", isTotal: true, description: "총 채무 합계 — 청산가치(NCAV) 계산 시 유동자산에서 전액 차감" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
     {
-        label: "자본",
+        label: "자본", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "EQUITY",
         accent: "border-emerald-400/50 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-brand-ink",
         dotColor: "bg-emerald-400",
         rows: [
-            { label: "자본금", key: "cpfn", description: "주주가 납입한 주식의 액면가 총액" },
-            { label: "이익잉여금", key: "prfi_surp", description: "순이익 중 배당하지 않고 사내에 유보한 잉여금 — 클수록 재무 안정" },
-            { label: "자본총계", key: "total_cptl", isTotal: true, description: "순자산(자산 − 부채) — 주주 몫의 실체이자 S-RIM 모델 기초 체력" },
+            { label: "자본금", key: "cpfn", description: "주주가 납입한 주식의 액면가 총액" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "이익잉여금", key: "prfi_surp", description: "순이익 중 배당하지 않고 사내에 유보한 잉여금 — 클수록 재무 안정" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "자본총계", key: "total_cptl", isTotal: true, description: "순자산(자산 − 부채) — 주주 몫의 실체이자 S-RIM 모델 기초 체력" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
 ];
 
 const IS_SECTIONS: SectionDef[] = [
     {
-        label: "수익",
+        label: "수익", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "REVENUE",
         accent: "border-indigo-400/50 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300",
         dotColor: "bg-indigo-400",
         rows: [
-            { label: "매출액", key: "sale_account", isTotal: true, description: "제품·서비스 판매 총 수입 (Top-line) — 성장성의 핵심 척도" },
-            { label: "매출원가", key: "sale_cost", description: "제품 생산에 직접 투입된 원재료·가공비" },
-            { label: "매출총이익", key: "sale_totl_prfi", description: "매출액 − 매출원가 (Gross Profit) — 순수 제조·판매 마진" },
+            { label: "매출액", key: "sale_account", isTotal: true, description: "제품·서비스 판매 총 수입 (Top-line) — 성장성의 핵심 척도" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "매출원가", key: "sale_cost", description: "제품 생산에 직접 투입된 원재료·가공비" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "매출총이익", key: "sale_totl_prfi", description: "매출액 − 매출원가 (Gross Profit) — 순수 제조·판매 마진" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
     {
-        label: "영업",
+        label: "영업", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "OPERATING",
         accent: "border-violet-400/50 bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300",
         dotColor: "bg-violet-400",
         rows: [
-            { label: "판관비", key: "sell_mang", description: "임직원 급여·마케팅·임차료 등 판매비와 관리비 전체" },
-            { label: "영업이익", key: "bsop_prti", isTotal: true, description: "본업 수익력(EBIT) — 매출총이익에서 판관비를 뺀 진짜 이익" },
+            { label: "판관비", key: "sell_mang", description: "임직원 급여·마케팅·임차료 등 판매비와 관리비 전체" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "영업이익", key: "bsop_prti", isTotal: true, description: "본업 수익력(EBIT) — 매출총이익에서 판관비를 뺀 진짜 이익" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
     {
-        label: "영업외손익",
+        label: "영업외손익", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "NON-OPERATING",
         accent: "border-amber-400/50 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
         dotColor: "bg-amber-400",
         rows: [
-            { label: "영업외수익", key: "bsop_non_ernn", description: "이자·배당 등 본업 외 활동에서 발생한 수익" },
-            { label: "영업외비용", key: "bsop_non_expn", description: "이자비용 등 본업 외 활동에서 발생한 비용" },
-            { label: "경상이익", key: "op_prfi", isTotal: true, description: "영업이익에 영업외손익을 반영한 이익" },
-            { label: "특별이익", key: "spec_prfi", description: "제공 재무제표에서 특별이익으로 분류한 금액" },
-            { label: "특별손실", key: "spec_loss", description: "제공 재무제표에서 특별손실로 분류한 금액" },
+            { label: "영업외수익", key: "bsop_non_ernn", description: "이자·배당 등 본업 외 활동에서 발생한 수익" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "영업외비용", key: "bsop_non_expn", description: "이자비용 등 본업 외 활동에서 발생한 비용" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "경상이익", key: "op_prfi", isTotal: true, description: "영업이익에 영업외손익을 반영한 이익" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "특별이익", key: "spec_prfi", description: "제공 재무제표에서 특별이익으로 분류한 금액" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "특별손실", key: "spec_loss", description: "제공 재무제표에서 특별손실로 분류한 금액" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
     {
-        label: "순이익",
+        label: "순이익", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         labelEn: "NET INCOME",
         accent: "border-teal-400/50 bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300",
         dotColor: "bg-teal-400",
         rows: [
-            { label: "세전손익(계산)", key: "pretax_income", isTotal: true, description: "경상이익 + 특별이익 − 특별손실. 필요한 항목이 없으면 표시하지 않습니다." },
-            { label: "법인세 등(차액)", key: "tax_difference", description: "계산한 세전손익 − 당기순이익. 법인세 외 조정이 포함될 수 있어 공시 법인세비용과 다를 수 있습니다." },
-            { label: "당기순이익", key: "thtr_ntin", isTotal: true, description: "세금·금융비용 모두 반영한 최종 순이익 (Bottom-line)" },
+            { label: "세전손익(계산)", key: "pretax_income", isTotal: true, description: "경상이익 + 특별이익 − 특별손실. 필요한 항목이 없으면 표시하지 않습니다." }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "법인세 등(차액)", key: "tax_difference", description: "계산한 세전손익 − 당기순이익. 법인세 외 조정이 포함될 수 있어 공시 법인세비용과 다를 수 있습니다." }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "당기순이익", key: "thtr_ntin", isTotal: true, description: "세금·금융비용 모두 반영한 최종 순이익 (Bottom-line)" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ],
     },
 ];
