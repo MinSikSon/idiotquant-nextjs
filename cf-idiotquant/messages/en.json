@@ -187,7 +187,19 @@
     "screenerPlaceholder": "Search results by company name or code",
     "screenerStep1": "Use the selected stock to filter the current results.",
     "screenerStep2": "Market, date, strategy, and filters are retained. Stocks outside these criteria may not appear.",
-    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance."
+    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance.",
+    "balanceTitle": "Find a stock to trade in this account",
+    "balanceDescription": "Shows the stocks you can pick in this account’s market.",
+    "balancePlaceholder": "Search by name or ticker to order",
+    "balanceStep1": "Select a stock to open the order form.",
+    "balanceStep2": "Check the account, stock, quantity, and price, then submit the order yourself.",
+    "balanceNote": "Searching and selecting a stock does not send an order. Check your account and order details before placing one.",
+    "ticker-mapTitle": "Find the stock mapping to manage",
+    "ticker-mapDescription": "Look up by ticker or name in the selected market.",
+    "ticker-mapPlaceholder": "Search by ticker or name",
+    "ticker-mapStep1": "Search the mapping list with the selected stock.",
+    "ticker-mapStep2": "Searching does not change any mapping. Edits take effect after you save.",
+    "ticker-mapNote": "Stock mappings are used to display stock names in the service. Check the market and ticker before editing."
   },
   "compare": {
     "title": "Compare stocks",
@@ -985,47 +997,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "Current assets − total liabilities ≥ market cap",
-      "formula": "NCAV ≥ market cap"
+      "formula": "NCAV ≥ market cap",
+      "plain": "Companies whose current assets minus total liabilities are at least their market cap"
     },
     "low_pbr": {
       "label": "Low P/B",
       "hint": "P/B above 0× and below 0.5×",
-      "formula": "P/B '<' 0.5"
+      "formula": "P/B '<' 0.5",
+      "plain": "Companies trading below half of book value per share"
     },
     "low_per": {
       "label": "Low P/E",
       "hint": "P/E below 10 with positive EPS",
-      "formula": "P/E '<' 10 and EPS > 0"
+      "formula": "P/E '<' 10 and EPS > 0",
+      "plain": "Profitable companies trading below 10 times earnings per share"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE above 8% and price below book value",
-      "formula": "ROE > 8% and P/B '<' 1.0"
+      "formula": "ROE > 8% and P/B '<' 1.0",
+      "plain": "Companies with ROE above 8% trading below book value per share"
     },
     "graham_number": {
       "label": "Graham",
       "hint": "P/E × P/B below 22.5, with positive earnings and book value",
-      "formula": "P/E × P/B '<' 22.5"
+      "formula": "P/E × P/B '<' 22.5",
+      "plain": "Profitable companies with positive book value per share whose P/E times P/B is below 22.5"
     },
     "magic_formula": {
       "label": "Magic formula",
       "hint": "Positive earnings, P/E below 15, and ROE above 10%",
-      "formula": "P/E '<' 15 and ROE > 10%"
+      "formula": "P/E '<' 15 and ROE > 10%",
+      "plain": "Profitable companies with P/E below 15 and ROE above 10%"
     },
     "quality_value": {
       "label": "Quality",
       "hint": "Positive earnings, ROE above 15%, and P/B below 2.0",
-      "formula": "ROE > 15% and P/B '<' 2.0"
+      "formula": "ROE > 15% and P/B '<' 2.0",
+      "plain": "Profitable companies with ROE above 15% and P/B below 2"
     },
     "near_ncav": {
       "label": "Near NCAV",
       "hint": "NCAV is at least 70% and below 100% of market cap",
-      "formula": "0.7 ≤ NCAV / market cap '<' 1.0"
+      "formula": "0.7 ≤ NCAV / market cap '<' 1.0",
+      "plain": "Companies whose NCAV is 70% or more but under 100% of market cap"
     },
     "balanced_value": {
       "label": "Balanced value",
       "hint": "Positive earnings, P/E between 5 and 15, and P/B below 1.5",
-      "formula": "5 '<' P/E '<' 15, P/B '<' 1.5, EPS > 0"
+      "formula": "5 '<' P/E '<' 15, P/B '<' 1.5, EPS > 0",
+      "plain": "Profitable companies with P/E between 5 and 15 and P/B below 1.5"
     }
   },
   "assetRatios": {
@@ -1635,6 +1656,13 @@
           "terms": "Subject to the OpenDART terms of use and the rights conditions of each dataset. The backend maps accounts and converts amounts to units of 100 million KRW."
         }
       }
+    },
+    "nav": {
+      "dataSources": "Data sources",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "refund": "Refund Policy",
+      "login": "Go to sign in"
     }
   },
   "common": {
@@ -1694,6 +1722,239 @@
         "spec_loss": "Extraordinary losses",
         "thtr_ntin": "Net income"
       }
+    },
+    "assetGoal": {
+      "title": "Target assets",
+      "inputLabel": "Target assets ({unit})",
+      "clear": "Clear target",
+      "unsetHint": "0 means no target",
+      "reached": "Target reached",
+      "rate": "Progress to target",
+      "rateLabel": "Target asset progress",
+      "reachedMessage": "You have reached your target.",
+      "remaining": "{amount} left to reach your target.",
+      "saveHint": "Save this month’s assets and debts to see your progress."
+    },
+    "scanRefresh": {
+      "refreshing": "Showing earlier results while checking for the latest list.",
+      "failed": "Couldn’t check the latest list, so earlier results are shown.",
+      "retry": "Try again"
+    },
+    "auth": {
+      "kakaoSignIn": "Sign in with Kakao",
+      "signOut": "Sign out",
+      "welcome": "Welcome, {name}!"
+    },
+    "comparison": {
+      "selectForEtf": "Select to add to ETF",
+      "select": "Select to compare"
+    },
+    "valueMedal": {
+      "title": "Undervaluation score {score}/100 · grade {label} (combines NCAV, P/B, P/E, ROE)"
+    },
+    "searchPreparing": "Preparing stock search",
+    "closeNotice": "Close notification",
+    "passBadge": {
+      "active": "Active",
+      "until": "until {date}",
+      "locked": "Pass required",
+      "lockedSubject": "locked"
+    },
+    "freshness": {
+      "source": "Financial source: {source}",
+      "sourceLabel": "Financial data source",
+      "basis": "Financial data as of {periods}.",
+      "basisAnnual": "Annual financial data as of {periods}."
+    },
+    "analysisPreview": {
+      "price": "₩{value}",
+      "eok": "₩{value}00M",
+      "manShares": "{value}0K shares",
+      "title": "Stock analysis preview",
+      "intro": "Compare the share price with an estimated fair value and see how it was calculated.",
+      "company": "Gaon Precision",
+      "fictional": "Fictional company",
+      "sampleDate": "Sample date",
+      "priceAndFair": "Share price and fair value",
+      "sharePrice": "Share price",
+      "fairEstimate": "NCAV fair value estimate",
+      "howCalculated": "How fair value is calculated",
+      "explanation": "Subtract {liabilities} in total liabilities from {assets} in current assets, then divide by {shares} listed shares.",
+      "keyMetrics": "Key metrics",
+      "fiscalYear": "FY 2025 financials",
+      "times": "{value}",
+      "operatingProfit": "Operating profit",
+      "annualUnit": "Annual · KRW 100M",
+      "year": "{year}",
+      "riskChecks": "Risk checks",
+      "capitalImpairment": "Capital impairment",
+      "none": "None detected"
+    },
+    "paywall": {
+      "stockAnalysis": "Stock analysis",
+      "tryAgain": "Try again",
+      "signIn": "Sign in",
+      "viewSubscription": "View subscription",
+      "checkoutUnavailable": "New subscriptions are currently unavailable.",
+      "signInNote": "Sign in to check your access to stock analysis.",
+      "subscriptionNote": "Analyzing real stocks requires a paid subscription.",
+      "verifyFailed": "We couldn’t verify your subscription. Please try again.",
+      "requiresPaid": "Stock search, screening, analysis, and comparison require a paid subscription.",
+      "features": {
+        "search": {
+          "title": "Stock search",
+          "description": "Find Korean and US stocks by company name or ticker."
+        },
+        "screener": {
+          "title": "Stock screener",
+          "description": "Find Korean and US stocks using financial filters and investing strategies."
+        },
+        "analyze": {
+          "title": "Stock analysis",
+          "description": "Review financial statements, valuation estimates, and risk indicators for a stock."
+        },
+        "compare": {
+          "title": "Stock comparison",
+          "description": "Compare financial metrics and historical price changes across stocks."
+        },
+        "backtest": {
+          "title": "Backtest",
+          "description": "Evaluate strategies and portfolio performance using historical stock screening data."
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "All",
+      "m500": "₩50B+",
+      "m1000": "₩100B+",
+      "m5000": "₩500B+"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "Solid",
+        "trap": "Trap",
+        "plain": "Fair",
+        "weak": "Weak"
+      },
+      "quadrantDesc": {
+        "solid": "Cheap, and you can sell now",
+        "trap": "It may be cheap because of risk",
+        "plain": "Safe, but not especially cheap",
+        "weak": "Neither cheap nor safe"
+      },
+      "chartLabel": "Distribution of {count} watchlist stocks by undervaluation and recoverability. {trap} in the trap zone.",
+      "yAxis": "Recoverability →",
+      "scores": "Undervaluation {value} · Recoverability {safety}",
+      "xAxisLow": "← Expensive",
+      "xAxisHigh": "Undervalued →",
+      "sampleAxes": "Horizontal is <b>how cheap it is</b>; vertical is <b>whether you can sell now</b>.",
+      "sampleTrap": "The <b>trap</b> at the bottom right holds stocks that are cheap because of delisting. Add stocks to your watchlist and we will tell you if any land here.",
+      "trapZone": "{count} in the trap zone",
+      "trapExplain": "These are cheap but hard to sell now. Once delisting is confirmed, the price collapses first and the stock looks <b>even cheaper</b>.",
+      "tapHint": "Tap a dot to see the stock.",
+      "noTrap": "No stocks in the trap zone",
+      "noTrapExplain": "Toward the upper right, stocks are cheap and sellable. The cross is the average of your whole watchlist."
+    },
+    "usage": {
+      "requestFailed": "The request failed.",
+      "title": "Today’s usage",
+      "reset": "Resets at 9 AM KST",
+      "readFailed": "Couldn’t read usage.",
+      "noReason": "The server gave no reason.",
+      "d1RowsRead": "D1 reads",
+      "d1RowsWritten": "D1 writes",
+      "kvReads": "KV reads",
+      "kvWrites": "KV writes",
+      "rows": " rows",
+      "times": " times"
     }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "What does this service do?",
+          "a": "IdiotQuant finds KOSPI and KOSDAQ stocks using financial criteria such as NCAV, P/B, and P/E, and lets you review the financial metrics and valuations of Korean and US stocks. It also offers date-by-date stock comparison and a compound interest calculator."
+        },
+        "i1": {
+          "q": "Are the screening results buy recommendations?",
+          "a": "No. The results are a list of stocks that meet the financial criteria. They are reference information for researching companies and do not guarantee returns."
+        },
+        "i2": {
+          "q": "What can I use without signing in?",
+          "a": "You can see example stocks and quotes on the home page. Stock screening, analysis, and comparison are available with a paid subscription after you sign in."
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "How do I use stock comparison?",
+          "a": "Add stocks to start comparing at the latest trading day’s price. Add comparison dates to see prices and price changes by date side by side. P/E, P/B, EPS, BPS, and ROE are current metrics, not values as of past dates."
+        },
+        "i1": {
+          "q": "Which price is used if I pick a market holiday?",
+          "a": "If the selected date is a market holiday, the closing price of the latest trading day before it is used, and the actual trading day is shown. If no quote is available, no price is shown."
+        },
+        "i2": {
+          "q": "How is the change rate on the comparison screen calculated?",
+          "a": "The change rate is calculated against each stock’s price on its earliest trading day. The market-cap-converted price is used first; if any date lacks it, closing prices are used for every date. The converted price is each date’s market cap divided by the number of listed shares on the most recent compared trading day, and the market cap of US stocks is derived from the closing price at the time and the share count in SEC filings. Dividends, fees, and taxes are not reflected."
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "What do I enter in the compound interest calculator?",
+          "a": "Enter the initial investment, monthly contribution, annual return, and investment period. Choose simple or compound interest and the compounding frequency to compare the final value and the year-by-year breakdown."
+        },
+        "i1": {
+          "q": "What are the after-tax and real amounts?",
+          "a": "The after-tax amount reflects the tax assumptions set in the calculator, and the real amount reflects the change in purchasing power using the inflation rate you enter. They may differ from how an actual product is taxed or from your personal tax calculation."
+        },
+        "i2": {
+          "q": "Do the results guarantee actual returns?",
+          "a": "The calculator estimates the final amount from the return and contribution terms you enter. If you enter a range of returns, it shows how the final amount varies within that range."
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "What is quant investing?",
+          "a": "Quant investing is a way of choosing stocks by setting numeric criteria on financial metrics or prices. For example, you can look for stocks with a P/B below 0.5."
+        },
+        "i1": {
+          "q": "Do I need to know programming for quant investing?",
+          "a": "No. In stock screening, choose criteria such as NCAV, low P/B, low P/E, or S-RIM to see matching stocks without writing code."
+        },
+        "i2": {
+          "q": "Which quant strategies can I choose on IdiotQuant?",
+          "a": "Asset-based strategies include NCAV (net current asset value ≥ market cap) and low P/B (P/B below 0.5); earnings-based ones include low P/E (P/E below 10, profitable) and the Magic Formula (P/E below 15 and ROE above 10%). You can also choose the Graham criterion (P/E × P/B < 22.5), which combines the two, and the residual income model S-RIM (ROE above 8% and P/B below 1.0)."
+        },
+        "i3": {
+          "q": "Does quant investing always make money?",
+          "a": "A strategy that made money in the past can lose money later. Even among stocks that pass the financial criteria, some companies have consecutive losses or thin trading volume, so look into each company separately before investing."
+        },
+        "i4": {
+          "q": "How do I use the quant stock screener?",
+          "a": "Activating a paid subscription gives you the full screening list and filters, stock analysis, and comparison of up to 20 stocks and 10 dates. The example stocks on the home page can be viewed without signing in."
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV, low P/B, low P/E stock screener",
+      "description": "Screen stocks by financial criteria such as NCAV, P/B, and P/E, and review the financial metrics and valuations of Korean and US stocks. Stock comparison and a compound interest calculator are included.",
+      "keywords": "quant investing|NCAV stocks|undervalued stocks|stock screener|low P/B stocks|low P/E stocks|S-RIM|stock financial analysis|target price|stock comparison|undervalued KOSPI stocks|undervalued KOSDAQ stocks|quant strategy|stock screening|value investing",
+      "ogTitle": "IdiotQuant - NCAV and low P/B stock screener",
+      "ogDescription": "A quant algorithm screens undervalued KOSPI and KOSDAQ stocks every day. NCAV, low P/B, low P/E, and S-RIM strategies included.",
+      "twitterDescription": "A quant algorithm screens undervalued KOSPI and KOSDAQ stocks every day.",
+      "siteDescription": "A stock screener and financial analysis service based on quant strategies",
+      "orgDescription": "A stock screener and financial analysis service based on quant algorithms",
+      "appDescription": "A stock screener that automatically finds undervalued KOSPI and KOSDAQ stocks every day using quant strategies (NCAV, low P/B, low P/E, S-RIM).",
+      "featureList": "NCAV screener, low P/B screener, stock financial analysis, stock valuation, stock comparison, compound interest calculator"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you requested may not exist or may have moved.",
+    "checkAddress": "Please double-check the address you entered.",
+    "backHome": "Back to the main page",
+    "metaTitle": "Page not found | IdiotQuant",
+    "goHome": "Back to home"
   }
 }

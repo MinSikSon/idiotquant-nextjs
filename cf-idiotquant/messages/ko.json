@@ -187,7 +187,19 @@
     "screenerPlaceholder": "목록에서 종목명 또는 코드 검색",
     "screenerStep1": "선택한 종목을 현재 발굴 목록의 검색 조건에 적용해요.",
     "screenerStep2": "시장·날짜·전략·필터는 유지돼요. 다른 조건에 맞지 않으면 결과가 없을 수 있어요.",
-    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다."
+    "screenerNote": "발굴 결과는 선택한 조건과 스캔 시점의 자료입니다. 조건 충족 여부가 투자 성과를 보장하지 않습니다.",
+    "balanceTitle": "현재 계좌에서 거래할 종목을 찾아보세요",
+    "balanceDescription": "현재 계좌의 시장에서 선택할 수 있는 종목을 보여드려요.",
+    "balancePlaceholder": "주문할 종목명 또는 티커 검색",
+    "balanceStep1": "종목을 선택하면 주문 입력창을 열어요.",
+    "balanceStep2": "계좌·종목·수량·가격을 확인하고 직접 주문을 제출해 주세요.",
+    "balanceNote": "검색과 종목 선택만으로 주문이 전송되지는 않습니다. 실제 주문 전 계좌와 주문 내용을 확인해 주세요.",
+    "ticker-mapTitle": "관리할 종목 매핑을 찾아보세요",
+    "ticker-mapDescription": "선택한 시장의 티커나 종목명으로 조회할 수 있어요.",
+    "ticker-mapPlaceholder": "티커 또는 종목명 검색",
+    "ticker-mapStep1": "선택한 종목으로 매핑 목록을 검색해요.",
+    "ticker-mapStep2": "검색만으로 매핑이 변경되지는 않아요. 수정한 내용은 저장 후 반영돼요.",
+    "ticker-mapNote": "종목 매핑은 서비스의 종목명 표시에 사용됩니다. 시장과 티커를 확인한 뒤 수정해 주세요."
   },
   "compare": {
     "title": "종목 비교",
@@ -985,47 +997,56 @@
     "ncav": {
       "label": "NCAV",
       "hint": "유동자산 − 총부채 ≥ 시가총액",
-      "formula": "NCAV ≥ 시가총액"
+      "formula": "NCAV ≥ 시가총액",
+      "plain": "유동자산에서 총부채를 뺀 값이 시가총액 이상인 기업"
     },
     "low_pbr": {
       "label": "저PBR",
       "hint": "PBR 0배 초과, 0.5배 미만",
-      "formula": "PBR '<' 0.5"
+      "formula": "PBR '<' 0.5",
+      "plain": "주가가 주당순자산의 절반 미만인 기업"
     },
     "low_per": {
       "label": "저PER",
       "hint": "PER '<' 10 + 흑자(EPS > 0)",
-      "formula": "PER '<' 10 & EPS > 0"
+      "formula": "PER '<' 10 & EPS > 0",
+      "plain": "주가가 주당순이익의 10배 미만인 흑자 기업"
     },
     "s_rim": {
       "label": "S-RIM",
       "hint": "ROE > 8% & PBR '<' 1.0 — 초과이익 기업 장부가 이하",
-      "formula": "ROE > 8% & PBR '<' 1.0"
+      "formula": "ROE > 8% & PBR '<' 1.0",
+      "plain": "ROE가 8%를 넘고 주가가 주당순자산 미만인 기업"
     },
     "graham_number": {
       "label": "그레이엄",
       "hint": "PER × PBR '<' 22.5 · 흑자 · BPS 양수",
-      "formula": "PER × PBR '<' 22.5"
+      "formula": "PER × PBR '<' 22.5",
+      "plain": "흑자이고 주당순자산이 양수이며, PER과 PBR을 곱한 값이 22.5 미만인 기업"
     },
     "magic_formula": {
       "label": "마법공식",
       "hint": "PER '<' 15 & ROE > 10% — Greenblatt 변형",
-      "formula": "PER '<' 15 & ROE > 10%"
+      "formula": "PER '<' 15 & ROE > 10%",
+      "plain": "PER이 15배 미만이고 ROE가 10%를 넘는 흑자 기업"
     },
     "quality_value": {
       "label": "퀄리티",
       "hint": "ROE > 15% · PBR '<' 2.0 · 흑자",
-      "formula": "ROE > 15% & PBR '<' 2.0"
+      "formula": "ROE > 15% & PBR '<' 2.0",
+      "plain": "ROE가 15%를 넘고 PBR이 2배 미만인 흑자 기업"
     },
     "near_ncav": {
       "label": "NCAV근접",
       "hint": "NCAV ÷ 시가총액이 0.7 이상, 1.0 미만",
-      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0"
+      "formula": "0.7 ≤ NCAV ÷ 시가총액 '<' 1.0",
+      "plain": "NCAV가 시가총액의 70% 이상, 100% 미만인 기업"
     },
     "balanced_value": {
       "label": "균형가치",
       "hint": "5 '<' PER '<' 15 · PBR '<' 1.5 · 흑자",
-      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0"
+      "formula": "5 '<' PER '<' 15 · PBR '<' 1.5 · EPS > 0",
+      "plain": "PER이 5배 초과 15배 미만이고 PBR이 1.5배 미만인 흑자 기업"
     }
   },
   "assetRatios": {
@@ -1635,6 +1656,13 @@
           "terms": "OpenDART 이용약관과 개별 자료의 권리 조건을 따릅니다. 백엔드에서 계정을 매핑하고 금액을 억 원으로 환산하여 제공합니다."
         }
       }
+    },
+    "nav": {
+      "dataSources": "데이터 출처",
+      "terms": "이용약관",
+      "privacy": "개인정보 처리방침",
+      "refund": "환불정책",
+      "login": "로그인으로"
     }
   },
   "common": {
@@ -1694,6 +1722,239 @@
         "spec_loss": "특별손실",
         "thtr_ntin": "당기순이익"
       }
+    },
+    "assetGoal": {
+      "title": "목표 자산",
+      "inputLabel": "목표 자산 ({unit})",
+      "clear": "목표 해제",
+      "unsetHint": "0은 목표 미설정",
+      "reached": "목표 달성",
+      "rate": "목표 달성률",
+      "rateLabel": "목표 자산 달성률",
+      "reachedMessage": "목표 금액에 도달했습니다.",
+      "remaining": "목표까지 {amount} 남았습니다.",
+      "saveHint": "이 달의 자산·부채를 저장하면 달성 현황을 볼 수 있습니다."
+    },
+    "scanRefresh": {
+      "refreshing": "기존 결과를 표시하며 최신 목록을 확인하고 있습니다.",
+      "failed": "최신 목록을 확인하지 못해 이전 결과를 표시합니다.",
+      "retry": "다시 시도"
+    },
+    "auth": {
+      "kakaoSignIn": "카카오로 로그인하기",
+      "signOut": "로그아웃",
+      "welcome": "{name}님 환영합니다!"
+    },
+    "comparison": {
+      "selectForEtf": "ETF에 담을 종목으로 선택",
+      "select": "비교 선택"
+    },
+    "valueMedal": {
+      "title": "저평가 점수 {score}/100 · {label}등급 (NCAV·PBR·PER·ROE 종합)"
+    },
+    "searchPreparing": "종목 검색 준비",
+    "closeNotice": "알림 닫기",
+    "passBadge": {
+      "active": "이용 중",
+      "until": "{date}까지",
+      "locked": "이용권 필요",
+      "lockedSubject": "잠김"
+    },
+    "freshness": {
+      "source": "재무 출처: {source}",
+      "sourceLabel": "재무정보 출처",
+      "basis": "{periods} 기준 재무자료입니다.",
+      "basisAnnual": "{periods} 기준 연간 재무자료입니다."
+    },
+    "analysisPreview": {
+      "price": "{value}원",
+      "eok": "{value}억 원",
+      "manShares": "{value}만 주",
+      "title": "종목 분석 미리보기",
+      "intro": "현재가와 적정가 추정치를 비교하고 재무 근거를 확인해 보세요.",
+      "company": "가온정밀",
+      "fictional": "가상 종목",
+      "sampleDate": "예시 기준일",
+      "priceAndFair": "현재가와 적정가",
+      "sharePrice": "현재가",
+      "fairEstimate": "NCAV 기준 적정가 추정치",
+      "howCalculated": "적정가 계산 근거",
+      "explanation": "유동자산 {assets}에서 부채총계 {liabilities}을 빼고, 상장주식 {shares}로 나눴습니다.",
+      "keyMetrics": "주요 지표",
+      "fiscalYear": "2025년 연간 재무 기준",
+      "times": "{value}배",
+      "operatingProfit": "영업이익 추이",
+      "annualUnit": "연간 · 억 원",
+      "year": "{year}년",
+      "riskChecks": "위험 점검",
+      "capitalImpairment": "자본잠식 여부",
+      "none": "해당 없음"
+    },
+    "paywall": {
+      "stockAnalysis": "종목 분석",
+      "tryAgain": "다시 확인",
+      "signIn": "로그인",
+      "viewSubscription": "구독 안내 보기",
+      "checkoutUnavailable": "현재 신규 구독을 신청할 수 없습니다.",
+      "signInNote": "종목 분석을 이용하려면 로그인해 주세요.",
+      "subscriptionNote": "실제 종목을 분석하려면 유료 구독이 필요합니다.",
+      "verifyFailed": "구독 상태를 확인하지 못했습니다. 다시 시도해 주세요.",
+      "requiresPaid": "유료 구독으로 종목 검색·발굴·분석·비교를 이용할 수 있습니다.",
+      "features": {
+        "search": {
+          "title": "종목 검색",
+          "description": "국내외 종목을 종목명이나 티커로 찾을 수 있습니다."
+        },
+        "screener": {
+          "title": "종목 발굴",
+          "description": "재무 조건과 투자 전략으로 국내외 종목을 찾을 수 있습니다."
+        },
+        "analyze": {
+          "title": "종목 분석",
+          "description": "국내외 종목을 종목명이나 티커로 찾아 재무제표, 적정가치, 위험 지표를 확인할 수 있습니다."
+        },
+        "compare": {
+          "title": "종목 비교",
+          "description": "여러 종목의 재무지표와 날짜별 주가 변화를 함께 볼 수 있습니다."
+        },
+        "backtest": {
+          "title": "백테스트",
+          "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
+        }
+      }
+    },
+    "mktcapPresets": {
+      "all": "전체",
+      "m500": "500억+",
+      "m1000": "1000억+",
+      "m5000": "5000억+"
+    },
+    "solidity": {
+      "quadrantLabel": {
+        "solid": "탄탄",
+        "trap": "함정",
+        "plain": "무난",
+        "weak": "취약"
+      },
+      "quadrantDesc": {
+        "solid": "싸고, 지금 팔 수 있습니다",
+        "trap": "싼 이유가 위험일 수 있습니다",
+        "plain": "안전하지만 특별히 싸지는 않습니다",
+        "weak": "싸지도 안전하지도 않습니다"
+      },
+      "chartLabel": "관심 종목 {count}개의 저평가·회수 가능성 분포. 함정 구역 {trap}종목.",
+      "yAxis": "회수 가능성 →",
+      "scores": "저평가 {value} · 회수 {safety}",
+      "xAxisLow": "← 비쌈",
+      "xAxisHigh": "저평가 →",
+      "sampleAxes": "가로는 <b>얼마나 싼가</b>, 세로는 <b>지금 팔 수 있는가</b>입니다.",
+      "sampleTrap": "오른쪽 아래 <b>함정</b>은 싼 이유가 상장폐지인 종목입니다. 관심 종목을 담으면 여기 들어온 것을 알려드립니다.",
+      "trapZone": "함정 구역 {count}종목",
+      "trapExplain": "싼데 지금 팔기 어려운 종목입니다. 폐지가 확정되면 주가가 먼저 무너져 <b>더 싸 보이게</b> 됩니다.",
+      "tapHint": "점을 눌러 종목을 확인하세요.",
+      "noTrap": "함정 구역 없음",
+      "noTrapExplain": "오른쪽 위로 갈수록 싸면서 팔 수 있는 종목입니다. 십자는 관심 목록 전체의 평균입니다."
+    },
+    "usage": {
+      "requestFailed": "요청이 실패했습니다.",
+      "title": "오늘 사용량",
+      "reset": "한국시간 오전 9시 리셋",
+      "readFailed": "사용량을 읽지 못했습니다.",
+      "noReason": "서버가 이유를 주지 않았습니다.",
+      "d1RowsRead": "D1 읽기",
+      "d1RowsWritten": "D1 쓰기",
+      "kvReads": "KV 읽기",
+      "kvWrites": "KV 쓰기",
+      "rows": "행",
+      "times": "회"
     }
+  },
+  "seo": {
+    "faq": {
+      "home": {
+        "i0": {
+          "q": "무엇을 하는 서비스인가요?",
+          "a": "IdiotQuant는 NCAV·PBR·PER 등 재무 기준으로 코스피·코스닥 종목을 찾고, 국내·미국 주식의 재무지표와 가치 평가를 살펴보는 서비스입니다. 종목별 날짜 비교와 복리 계산기도 제공합니다."
+        },
+        "i1": {
+          "q": "발굴 결과는 매수 추천인가요?",
+          "a": "아닙니다. 발굴 결과는 재무 기준을 충족한 종목 목록입니다. 기업을 조사하기 위한 참고 정보이며 수익을 보장하지 않습니다."
+        },
+        "i2": {
+          "q": "로그인 없이 어떤 기능을 사용할 수 있나요?",
+          "a": "홈에서 예시 종목과 시세를 확인할 수 있습니다. 종목 발굴·분석·비교는 로그인 후 유료 구독으로 이용할 수 있습니다."
+        }
+      },
+      "compare": {
+        "i0": {
+          "q": "종목 비교는 어떻게 사용하나요?",
+          "a": "종목을 추가하면 최근 거래일 가격으로 비교를 시작합니다. 비교 날짜를 추가하면 날짜별 가격과 주가 변화율을 나란히 볼 수 있습니다. PER·PBR·EPS·BPS·ROE는 과거 날짜의 값이 아니라 현재 기준 지표입니다."
+        },
+        "i1": {
+          "q": "휴장일을 선택하면 어떤 가격을 사용하나요?",
+          "a": "선택한 날짜가 휴장일이면 그 날짜 이전의 최근 거래일 종가를 사용하고 실제 거래일을 표시합니다. 해당 시세가 없으면 가격을 표시하지 않습니다."
+        },
+        "i2": {
+          "q": "비교 화면의 변화율은 어떻게 계산하나요?",
+          "a": "종목마다 가장 이른 거래일의 가격을 기준으로 변화율을 계산합니다. 시총 환산가를 우선 사용하고, 환산가가 빠진 날짜가 하나라도 있으면 모든 날짜에 종가를 씁니다. 시총 환산가는 각 날짜 시가총액을 가장 최근 비교 거래일의 상장주식 수로 나눈 값이며, 미국 종목의 시총은 당시 종가와 SEC 공시 주식 수로 구합니다. 배당금·수수료·세금은 반영하지 않습니다."
+        }
+      },
+      "calculator": {
+        "i0": {
+          "q": "복리 계산기에는 무엇을 입력하나요?",
+          "a": "초기 투자금, 매월 적립금, 연 수익률과 투자 기간을 입력합니다. 단리·복리와 복리 주기를 선택해 만기 평가금액과 연도별 명세를 비교할 수 있습니다."
+        },
+        "i1": {
+          "q": "세후 금액과 실질 금액은 무엇인가요?",
+          "a": "세후 금액은 계산기에 설정된 세금 가정을 반영한 금액이고, 실질 금액은 입력한 물가상승률로 구매력 변화를 반영한 금액입니다. 실제 상품의 과세 방식이나 개인별 세금 계산과는 다를 수 있습니다."
+        },
+        "i2": {
+          "q": "복리 계산 결과가 실제 수익을 보장하나요?",
+          "a": "계산기는 입력한 수익률과 적립 조건으로 만기 금액을 추정합니다. 수익률 범위를 입력하면 그 범위에서 만기 금액이 어떻게 달라지는지 보여줍니다."
+        }
+      },
+      "quant": {
+        "i0": {
+          "q": "퀀트 투자란 무엇인가요?",
+          "a": "퀀트 투자는 재무지표나 주가에 숫자 기준을 정해 종목을 고르는 방법입니다. 예를 들어 PBR이 0.5배 미만인 종목을 찾을 수 있습니다."
+        },
+        "i1": {
+          "q": "퀀트 투자는 프로그래밍을 할 줄 알아야 하나요?",
+          "a": "종목 발굴에서 NCAV·저PBR·저PER·S-RIM 같은 기준을 선택하면 코드 없이 조건에 맞는 종목을 볼 수 있습니다."
+        },
+        "i2": {
+          "q": "IdiotQuant에서는 어떤 퀀트 전략을 고를 수 있나요?",
+          "a": "자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다."
+        },
+        "i3": {
+          "q": "퀀트 투자는 무조건 수익이 나나요?",
+          "a": "과거에 수익을 낸 전략도 이후에 손실을 낼 수 있습니다. 재무 조건을 통과한 종목 중에도 연속 적자나 거래량 부족을 겪는 기업이 있으므로, 투자 전에 해당 기업을 따로 살펴보세요."
+        },
+        "i4": {
+          "q": "퀀트 주식 스크리너를 어떻게 이용하나요?",
+          "a": "유료 구독을 활성화하면 전체 발굴 목록과 필터, 종목 분석, 최대 20종목·10개 날짜 비교를 이용할 수 있습니다. 홈의 예시 종목은 로그인 없이 확인할 수 있습니다."
+        }
+      }
+    },
+    "layout": {
+      "title": "IdiotQuant - NCAV·저PBR·저PER 주식 스크리너",
+      "description": "NCAV·PBR·PER 등 재무 기준으로 종목을 발굴하고 국내·미국 주식의 재무지표와 가치 평가를 확인하세요. 종목 비교와 복리 계산기를 제공합니다.",
+      "keywords": "퀀트 투자|NCAV 주식|저평가 주식|주식 스크리너|저PBR 주식|저PER 주식|S-RIM|주식 재무분석|목표주가|종목 비교|코스피 저평가|코스닥 저평가|퀀트 전략|주식 발굴|가치투자",
+      "ogTitle": "IdiotQuant - NCAV·저PBR 주식 스크리너",
+      "ogDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다. NCAV, 저PBR, 저PER, S-RIM 전략 제공.",
+      "twitterDescription": "퀀트 알고리즘이 매일 코스피·코스닥 저평가 주식을 발굴합니다.",
+      "siteDescription": "퀀트 전략 기반 주식 스크리너 및 재무분석 서비스",
+      "orgDescription": "퀀트 알고리즘 기반 주식 스크리너 및 재무분석 서비스",
+      "appDescription": "퀀트 전략(NCAV, 저PBR, 저PER, S-RIM)으로 코스피·코스닥 저평가 주식을 매일 자동 발굴하는 주식 스크리너.",
+      "featureList": "NCAV 스크리너, 저PBR 스크리너, 주식 재무분석, 주식 가치 평가, 종목 비교, 복리 계산기"
+    }
+  },
+  "notFound": {
+    "title": "페이지를 찾을 수 없습니다",
+    "description": "요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다.",
+    "checkAddress": "입력하신 주소가 정확한지 다시 한번 확인해 주세요.",
+    "backHome": "메인 페이지로 돌아가기",
+    "metaTitle": "페이지를 찾을 수 없습니다 | IdiotQuant",
+    "goHome": "홈으로 돌아가기"
   }
 }

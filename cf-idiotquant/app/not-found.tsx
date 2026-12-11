@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Search, Home, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,7 @@ interface NotFoundProps {
 }
 
 export default function NotFound({ warnText = "Oops! Not Found!" }: NotFoundProps) {
+  const t = useTranslations("notFound");
   return (
     <div className="min-h-[80vh] flex items-center justify-center p-6 bg-surface-canvas dark:bg-surface-dark-canvas transition-colors duration-300">
       <div className="max-w-md w-full flex flex-col items-center text-center">
@@ -24,13 +26,13 @@ export default function NotFound({ warnText = "Oops! Not Found!" }: NotFoundProp
 
         {/* Text Section */}
         <h1 className="text-3xl md:text-4xl font-black text-neutral-900 dark:text-white tracking-tighter mb-4">
-          페이지를 찾을 수 없습니다
+          {t("title")}
         </h1>
         
         <div className="space-y-6 mb-10">
           <p className="text-neutral-500 dark:text-neutral-400 font-medium break-keep">
-            요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다. <br />
-            입력하신 주소가 정확한지 다시 한번 확인해 주세요.
+            {t("description")} <br />
+            {t("checkAddress")}
           </p>
 
           <div className="inline-block px-4 py-2 rounded-lg bg-neutral-200/50 dark:bg-surface-dark-muted/50 border border-neutral-300 dark:border-surface-dark-elevated">
@@ -45,7 +47,7 @@ export default function NotFound({ warnText = "Oops! Not Found!" }: NotFoundProp
           <div className="absolute -inset-0.5 bg-gradient-to-r from-brand to-emerald-400 rounded-xl blur opacity-30 group-hover:opacity-100 transition duration-300" />
           <button className="relative flex items-center justify-center gap-2 px-8 py-4 bg-surface-card dark:bg-surface-dark-card text-neutral-900 dark:text-white rounded-xl font-bold border border-neutral-200 dark:border-border-subtle-dark transition-all hover:scale-[1.02] active:scale-[0.98]">
             <Home className="w-4 h-4 text-green-50" />
-            메인 페이지로 돌아가기
+            {t("backHome")}
           </button>
         </Link>
 

@@ -24,7 +24,7 @@ type WatchlistStockRowProps = {
     name: string;
     isUs: boolean;
     scanDate: string | null;
-    reference: { price: number | null; label: '현재가' | '스캔 기준가'; pending?: boolean } | null;
+    reference: { price: number | null; label: '현재가' | '스캔 기준가'; pending?: boolean } | null; // i18n-ignore: 호출부와 맞춘 식별값. 화면 문구는 사전으로 옮긴다
     models: { label: string; basis: string; targetPrice: number | null }[];
     emptyMessage?: string;
 };
@@ -76,6 +76,7 @@ export function StockValuationContent({ ticker, name, isUs, scanDate, reference,
                     {scanDate && <p className={`text-xs ${secondary}`}>{t("scanDate", { date: scanDateLabel(scanDate) })}</p>}
                 </div>
                 {reference && <div className="ml-auto min-w-0 max-w-full text-right tabular-nums [overflow-wrap:anywhere]">
+                    {/* i18n-ignore: 식별값 비교 */}
                     <p className={`text-xs ${secondary}`}>{t(reference.label === "현재가" ? "currentPrice" : "scanPrice")}</p>
                     <p className="font-semibold leading-5">{price !== null ? formatPrice(price) : reference.pending ? t("loading") : t("unavailable")}</p>
                 </div>}

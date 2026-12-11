@@ -1,12 +1,17 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
-import { faqSchema, type FaqItem } from '@/lib/seo-content';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { faqFromMessages, faqSchema, type FaqItem } from '@/lib/seo-content';
+import { serverMessages } from '@/lib/server/requestLocale';
+import type { Locale } from '@/i18n/locales';
 
 // 클라이언트 도구가 로딩 중이어도 설명과 답변은 서버 HTML에 포함한다.
-export default async function PageAnswers({ title, path, items, related = true }: {
-  title: string; path: string; items: readonly FaqItem[]; related?: boolean;
+// items 대신 faq 를 주면 요청 언어의 사전에서 질문·답변을 꺼낸다.
+export default async function PageAnswers({ title, path, items: given, faq, related = true }: {
+  title: string; path: string; items?: readonly FaqItem[]; faq?: Parameters<typeof faqFromMessages>[1]; related?: boolean;
 }) {
   const t = await getTranslations("faq");
+  const locale = await getLocale() as Locale;
+  const items = given ?? (faq ? faqFromMessages(serverMessages(locale), faq) : []);
   return (
     <section aria-label={t("help", { title })} className="desktop-page-answers mx-auto max-w-5xl lg:max-w-none px-4 py-10 sm:px-6 sm:py-14">
       <h2 className="text-lg font-semibold tracking-tight">{t("heading", { title })}</h2>
@@ -26,7 +31,7 @@ export default async function PageAnswers({ title, path, items, related = true }
           <Link key={href} href={href} className="underline underline-offset-4">{label}</Link>
         ))}
       </nav>}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(items, path)).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(items, path, locale)).replace(/</g, '\\u003c') }} />
     </section>
   );
 }

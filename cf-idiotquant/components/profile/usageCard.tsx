@@ -9,6 +9,7 @@
 // "오늘 넘길 것 같은가" 하나뿐이고, 거기에 더 붙이면 매번 읽어야 할 것이 늘어난다.
 
 import { Gauge } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { apiRequest } from "@/lib/features/apiRequest";
 import { cn } from "@/lib/utils";
@@ -22,10 +23,10 @@ interface Usage {
 }
 
 const ROWS = [
-    { key: "d1RowsRead", label: "D1 읽기", unit: "행" },
-    { key: "d1RowsWritten", label: "D1 쓰기", unit: "행" },
-    { key: "kvReads", label: "KV 읽기", unit: "회" },
-    { key: "kvWrites", label: "KV 쓰기", unit: "회" },
+    { key: "d1RowsRead", unit: "rows" },
+    { key: "d1RowsWritten", unit: "rows" },
+    { key: "kvReads", unit: "times" },
+    { key: "kvWrites", unit: "times" },
 ] as const;
 
 /** 80% 를 넘으면 노랑, 다 쓰면 빨강. 색이 곧 "오늘 넘길 것 같은가" 의 답이다. */
@@ -38,12 +39,13 @@ function toneOf(pct: number) {
 const loadUsage = () => apiRequest("/admin/usage");
 
 export default function UsageCard() {
+    const t = useTranslations("common.usage");
     const { result } = useClientQuery(loadUsage);
     const response = result?.data;
     const loading = !result;
     const usage: Usage | null = response?.success === false ? null : response?.data ?? null;
     const reason = response?.success === false
-        ? `${response.error ?? "요청이 실패했습니다."} (HTTP ${response.status})`
+        ? `${response.error ?? t("requestFailed")} (HTTP ${response.status})`
         : usage?.available === false ? usage.reason ?? null : null;
 
     return (
@@ -51,10 +53,10 @@ export default function UsageCard() {
             <div className="flex items-center gap-2 px-5 pt-4 pb-3">
                 <Gauge size={13} className="text-neutral-400" />
                 <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500 tracking-tight leading-tight">
-                    오늘 사용량
+                    {t("title")}
                 </span>
                 <span className="ml-auto text-xs text-neutral-400 dark:text-neutral-500">
-                    한국시간 오전 9시 리셋
+                    {t("reset")}
                 </span>
             </div>
 
@@ -65,16 +67,16 @@ export default function UsageCard() {
                     반대로 안심하게 된다. 왜 못 읽었는지를 그대로 적는다. */}
                 {!loading && (!usage || !usage.available) && (
                     <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                        사용량을 읽지 못했습니다.
+                        {t("readFailed")}
                         <span className="block mt-1 text-xs text-neutral-400 dark:text-neutral-500 break-words">
-                            {reason ?? "서버가 이유를 주지 않았습니다."}
+                            {reason ?? t("noReason")}
                         </span>
                     </p>
                 )}
 
                 {!loading && usage?.available && usage.used && (
                     <div className="space-y-3">
-                        {ROWS.map(({ key, label, unit }) => {
+                        {ROWS.map(({ key, unit }) => {
                             const used = usage.used![key];
                             const limit = usage.limits[key];
                             const pct = limit > 0 ? (used / limit) * 100 : 0;
@@ -82,9 +84,9 @@ export default function UsageCard() {
                             return (
                                 <div key={key}>
                                     <div className="flex items-baseline justify-between gap-2 mb-1">
-                                        <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{label}</span>
+                                        <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t(key)}</span>
                                         <span className={cn("text-xs tabular-nums", tone.text)}>
-                                            {used.toLocaleString()} / {limit.toLocaleString()}{unit}
+                                            {used.toLocaleString()} / {limit.toLocaleString()}{t(unit)}
                                             <b className="ml-1.5">{Math.round(pct)}%</b>
                                         </span>
                                     </div>
