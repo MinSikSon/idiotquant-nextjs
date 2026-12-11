@@ -1891,6 +1891,9 @@
       "settings": "Auto-trading settings"
     },
     "review": {
+      "loadError": "Could not load the order locks.",
+      "released": "The selected account’s order lock has been released.",
+      "releaseError": "Could not confirm that the order lock was released.",
       "title": "Order check needed",
       "body": "Check in your Korea Investment & Securities order history whether the orders below were received.",
       "korea": "Korea",
