@@ -16,6 +16,8 @@
 // 그래서 막는 것을 값으로 만든다. 화면은 이 값을 받아 버튼을 잠그고 그 이유를 이름과
 // 부제에 적는다 — 판단이 화면에 있으면 규칙이 두 군데가 되고 어느 날 한쪽만 바뀐다.
 
+import { gameT } from "../i18n";
+
 /**
  * 지금 권하는 것을 막는 것. `"none"` 이면 누를 수 있다.
  *
@@ -101,22 +103,16 @@ export function recommendBlock(c: OrderCheck): OrderBlock {
  * 「권할 수 없음」처럼 화면 밖의 말을 쓰지 않는다 — 이름은 언제나 *일어나는 일*이거나
  * *지금 어떤가*여야 한다.
  */
+// 문구는 사전 `game.orders.<막힘>` 에 있다.
+//   done           **무르면 다시 권할 수 있다는 것을 여기서 말한다.** 무름 버튼은 아래 버튼 띠에
+//                  있는데, 이 칸을 보고 있던 사람이 그 사실을 모르면 턴이 끝난 줄 안다.
+//   fullyInvested  **다음에 할 일을 적는다.** 「막혔다」로 끝내면 화면이 사람을 세워 두기만 한다.
+//                  「팔아야 **권할** 현금이 생긴다」라고 적던 자리다. 한 턴에 체결이 한 번이 되면서
+//                  그 말이 **오늘은 못 하는 일**을 가리키게 됐다 — 팔면 그 턴은 끝난다.
 export function blockSay(b: OrderBlock): { label: string; sub: string } {
-    switch (b) {
-        case "noClient":      return { label: "앞에 아무도 없다", sub: "오늘은 권할 사람이 없다" };
-        // **무르면 다시 권할 수 있다는 것을 여기서 말한다.** 무름 버튼은 아래 버튼 띠에
-        // 있는데, 이 칸을 보고 있던 사람이 그 사실을 모르면 턴이 끝난 줄 안다.
-        case "done":          return { label: "오늘은 권했다", sub: "무르면 다시 권할 수 있다" };
-        case "refused":       return { label: "고개를 저었다", sub: "오늘은 여기까지다" };
-        case "soldToday":     return { label: "오늘은 거뒀다", sub: "무르면 권할 수 있다" };
-        // **다음에 할 일을 적는다.** 「막혔다」로 끝내면 화면이 사람을 세워 두기만 한다.
-        //
-        // 「팔아야 **권할** 현금이 생긴다」라고 적던 자리다. 한 턴에 체결이 한 번이 되면서
-        // 그 말이 **오늘은 못 하는 일**을 가리키게 됐다 — 팔면 그 턴은 끝난다.
-        case "fullyInvested": return { label: "넣을 현금이 없다", sub: "팔면 현금이 생긴다" };
-        case "notEnoughCash": return { label: "현금이 모자란다", sub: "한 주 값에 못 미친다" };
-        case "none":          return { label: "", sub: "" };
-    }
+    if (b === "none") return { label: "", sub: "" };
+    const t = gameT("game");
+    return { label: t(`orders.${b}.label`), sub: t(`orders.${b}.sub`) };
 }
 
 /* ── 파는 것을 막는 것 ───────────────────────────────────────── */
@@ -149,11 +145,8 @@ export function sellBlock(p: { shares: number; traded: boolean }): SellBlock {
 
 /** 막힌 매도 칸이 뭐라고 적히는가. */
 export function sellSay(b: SellBlock): { label: string; sub: string } {
-    switch (b) {
-        case "nothing":     return { label: "가진 것이 없다", sub: "" };
-        case "tradedToday": return { label: "오늘은 체결했다", sub: "무르면 다시 할 수 있다" };
-        case "none":        return { label: "지금 판다", sub: "" };
-    }
+    const t = gameT("game");
+    return { label: t(`sell.${b}.label`), sub: b === "tradedToday" ? t("sell.tradedToday.sub") : "" };
 }
 
 /* ── 알아보는 것을 막는 것 ────────────────────────────────────── */
@@ -198,12 +191,5 @@ export function researchBlock(p: {
 
 /** 그 줄에 뭐라고 적히는가. 값이 필요한 문구가 있어 인자를 받는다. */
 export function researchSay(b: ResearchBlock, p: { other: string | null; cost: number }): string {
-    switch (b) {
-        case "none":           return `이 종목을 알아본다 — 에너지 ${p.cost}`;
-        case "thisStock":      return "이 종목은 알아봤다 — 근거가 있다";
-        case "otherStock":     return `이번 턴은 ${p.other}을(를) 알아봤다`;
-        case "afterRecommend": return "이미 권했다 — 근거는 권하기 전에";
-        case "soldToday":      return "오늘은 거뒀다 — 권할 수 없는 턴이다";
-        case "noEnergy":       return `알아볼 에너지가 없다 (${p.cost} 필요)`;
-    }
+    return gameT("game")(`research.${b}`, { cost: p.cost, other: p.other ?? "" });
 }

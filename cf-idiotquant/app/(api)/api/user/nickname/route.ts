@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { errorText, requestLocale } from "@/lib/server/requestLocale";
 
 export const runtime = "edge";
 type D1DatabaseLike = {
@@ -42,9 +43,10 @@ async function isAdminUser(db: D1DatabaseLike, userId: string) {
 }
 
 export async function GET(req: Request) {
+    const t = errorText(requestLocale(req));
     const { userId, db } = await getUserAndDb(req);
-    if (!userId) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
-    if (!db) return NextResponse.json({ error: "저장소에 연결할 수 없습니다." }, { status: 503 });
+    if (!userId) return NextResponse.json({ error: t("signInRequired") }, { status: 401 });
+    if (!db) return NextResponse.json({ error: t("storageUnavailable") }, { status: 503 });
     const unlimited = await isAdminUser(db, userId);
     await ensureTable(db);
     const row = await db.prepare("SELECT nickname, updated_at FROM user_nicknames WHERE user_id = ?").bind(userId).first<{ nickname: string; updated_at: number }>();
@@ -58,13 +60,14 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+    const t = errorText(requestLocale(req));
     const { userId, db } = await getUserAndDb(req);
-    if (!userId) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
-    if (!db) return NextResponse.json({ error: "저장소에 연결할 수 없습니다." }, { status: 503 });
+    if (!userId) return NextResponse.json({ error: t("signInRequired") }, { status: 401 });
+    if (!db) return NextResponse.json({ error: t("storageUnavailable") }, { status: 503 });
     const body = await req.json().catch(() => null) as { nickname?: unknown } | null;
     const nickname = typeof body?.nickname === "string" ? body.nickname.trim() : "";
     if (nickname.length < 2 || nickname.length > 20 || /[\u0000-\u001f]/.test(nickname)) {
-        return NextResponse.json({ error: "닉네임은 2~20자로 입력해 주세요." }, { status: 400 });
+        return NextResponse.json({ error: t("nicknameLength") }, { status: 400 });
     }
     const unlimited = await isAdminUser(db, userId);
     await ensureTable(db);
@@ -82,7 +85,7 @@ export async function PATCH(req: Request) {
     }
     if (!unlimited && availableAt != null && now < availableAt) {
         return NextResponse.json({
-            error: "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
+            error: t("nicknameMonthly"),
             unlimited: false,
             canChange: false,
             nextChangeAt: availableAt,
@@ -100,7 +103,7 @@ export async function PATCH(req: Request) {
             return NextResponse.json({ nickname, unlimited, canChange: unlimited, nextChangeAt: unlimited ? null : currentAvailableAt });
         }
         return NextResponse.json({
-            error: "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
+            error: t("nicknameMonthly"),
             unlimited: false,
             canChange: false,
             nextChangeAt: currentAvailableAt,

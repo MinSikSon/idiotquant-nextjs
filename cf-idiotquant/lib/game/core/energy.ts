@@ -24,6 +24,7 @@
 // 돈을 벌어도, 그건 **설명할 수 없는** 수익이라 「그대로」 칸에 떨어진다. 회귀자만 아는
 // 미래는 김 부장에게 근거가 되지 못한다.
 
+import { gameT } from "../i18n";
 import type { Client } from "./clients";
 
 /** 매 턴 저절로 줄어드는 양. 하루가 지나가는 것만으로 드는 값이다. */
@@ -75,8 +76,9 @@ export function energyDelta(s: Settlement): number {
 
 /** 왜 움직였는지 화면이 말할 수 있게. */
 export function energyReason(s: Settlement): string {
-    if (s.hadThesis) return s.gained ? "설명할 수 있는 수익" : "설명할 수 있는 손실";
-    return s.gained ? "운으로 번 것은 실력이 아니다" : "도박이었다";
+    const t = gameT("game");
+    if (s.hadThesis) return t(s.gained ? "energyReason.thesisGain" : "energyReason.thesisLoss");
+    return t(s.gained ? "energyReason.blindGain" : "energyReason.blindLoss");
 }
 
 /** 0~100 안에 가둔다. */

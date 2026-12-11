@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useTranslations } from "next-intl";
 
 import { type Command, enchantScrollKind, scrollTargetKinds, spellCastingChance } from "@/lib/rogue/game";
 import {
@@ -68,6 +69,18 @@ interface Aiming {
 
 const CURSOR = "outline outline-1 outline-[var(--rg-strong)]";
 
+/**
+ * 한글 원문을 그대로 들고 다니는 문구 — `test/rogue-layout.test.ts` 가 이 원문들이 소스에 그 모양
+ * 그대로 있는지 본다. 그래서 원문을 키로 두고 **그리는 자리에서** 사전(`gameDesk`)으로 옮긴다.
+ */
+const KO_KEYS = {
+    "장비에 바른다": "act.anoint", // i18n-ignore — 원문 매칭 키
+    "시체를 되살린다": "act.revive", // i18n-ignore
+    "마신다": "act.quaff", // i18n-ignore
+    "무엇에 축복을 입힐까": "pick.anoint", // i18n-ignore
+    "이도류 장착": "pack.dualWield", // i18n-ignore
+} as const;
+
 export type DeskMode = "none" | "pack" | "picker" | "aim";
 
 /** 부모(`Rogue`)가 키보드와 단추 판에서 부르는 문. */
@@ -112,6 +125,9 @@ export default function Desk({
     closeKey?: string;
     onMode: (w: number, mode: DeskMode) => void;
 }) {
+    const t = useTranslations("gameDesk");
+    /** `KO_KEYS` 의 원문이면 사전으로 옮기고, 이미 옮긴 문구는 그대로 둔다. */
+    const tk = (s: string) => (Object.hasOwn(KO_KEYS, s) ? t(KO_KEYS[s as keyof typeof KO_KEYS]) : s);
     const hero = state.heroes[w] ?? state.heroes[0];
     const who = label ? `${label} · ` : "";
     const [picker, setPicker] = useState<Picker | null>(null);
@@ -139,22 +155,22 @@ export default function Desk({
 
     const PICKERS: Record<string, Picker> = useMemo(
         () => ({
-            q: { title: "무엇을 마실까", kinds: ["potion"], make: (letter) => ({ t: "quaff", letter }), empty: "마실 것이 없다." },
-            r: { title: "무엇을 읽을까", kinds: ["scroll"], make: (letter) => ({ t: "read", letter }), empty: "읽을 것이 없다." },
-            e: { title: "무엇을 먹을까", kinds: ["food"], make: (letter) => ({ t: "eat", letter }), empty: "먹을 것이 없다." },
-            w: { title: "무엇을 쥘까", kinds: canWieldWand(hero) ? ["weapon", "wand"] : ["weapon"], make: (letter) => ({ t: "wield", letter }), empty: "쥘 것이 없다.", allow: (it) => canWieldWeapon(hero, it) },
-            W: { title: "무엇을 입을까", kinds: ["armor"], make: (letter) => ({ t: "wear", letter }), empty: "입을 것이 없다." },
-            P: { title: "무엇을 낄까", kinds: ["ring", "amulet"], make: (letter) => ({ t: "putOn", letter }), empty: "낄 반지나 목걸이가 없다." },
-            R: { title: "무엇을 뺄까", kinds: ["ring", "amulet"], make: (letter) => ({ t: "removeRing", letter }), empty: "낀 반지나 목걸이가 없다." },
+            q: { title: t("pick.quaff"), kinds: ["potion"], make: (letter) => ({ t: "quaff", letter }), empty: t("pick.quaffEmpty") },
+            r: { title: t("pick.read"), kinds: ["scroll"], make: (letter) => ({ t: "read", letter }), empty: t("pick.readEmpty") },
+            e: { title: t("pick.eat"), kinds: ["food"], make: (letter) => ({ t: "eat", letter }), empty: t("pick.eatEmpty") },
+            w: { title: t("pick.wield"), kinds: canWieldWand(hero) ? ["weapon", "wand"] : ["weapon"], make: (letter) => ({ t: "wield", letter }), empty: t("pick.wieldEmpty"), allow: (it) => canWieldWeapon(hero, it) },
+            W: { title: t("pick.wear"), kinds: ["armor"], make: (letter) => ({ t: "wear", letter }), empty: t("pick.wearEmpty") },
+            P: { title: t("pick.putOn"), kinds: ["ring", "amulet"], make: (letter) => ({ t: "putOn", letter }), empty: t("pick.putOnEmpty") },
+            R: { title: t("pick.remove"), kinds: ["ring", "amulet"], make: (letter) => ({ t: "removeRing", letter }), empty: t("pick.removeEmpty") },
             d: {
-                title: "무엇을 내려놓을까",
+                title: t("pick.drop"),
                 kinds: ["potion", "scroll", "spellbook", "food", "weapon", "armor", "ring", "wand", "tool", "amulet"],
                 make: (letter) => ({ t: "drop", letter }),
-                empty: "배낭이 비었다.",
+                empty: t("pick.dropEmpty"),
                 acceptUnpaid: true,
             },
         }),
-        [hero],
+        [hero, t],
     );
 
     /** 지팡이·던지기는 물건을 고른 **뒤에** 방향을 묻는다. */
@@ -162,20 +178,20 @@ export default function Desk({
         (kind: "zap" | "throw") => {
             setPackOpen(false);
             setPicker({
-                title: kind === "zap" ? "무슨 지팡이로" : "무엇을 던질까",
+                title: kind === "zap" ? t("pick.zap") : t("pick.throw"),
                 kinds:
                     kind === "zap"
                         ? ["wand"]
                         : ["weapon", "potion"],
                 // 활 없이도 화살은 던질 수 있다(명중 −4 · 피해 1d2) — 엔진이 가른다.
                 allow: kind === "throw" ? isThrowable : undefined,
-                empty: kind === "zap" ? "지팡이가 없다." : "던질 만한 것이 없다.",
+                empty: kind === "zap" ? t("pick.zapEmpty") : t("pick.throwEmpty"),
                 make: () => ({ t: "rest" }), // 쓰이지 않는다 — 아래에서 가로챈다
             });
             setAiming(null);
             pendingAim.current = kind;
         },
-        [],
+        [t],
     );
     /** 물건을 고르면 방향 판으로 넘어가야 하는가. */
     const pendingAim = useRef<"zap" | "throw" | null>(null);
@@ -219,14 +235,14 @@ export default function Desk({
             const wantSingle = targetKinds.length === 1 ? targetKinds[0] : null;
             setPicker({
                 title: style === "transmute"
-                    ? "무엇을 재련할까 — 다른 종류로 바뀐다"
+                    ? t("pick.transmute")
                     : style === "recharge"
-                    ? `어느 지팡이에 ${WAND_RECHARGE}회를 더할까`
+                    ? t("pick.recharge", { n: WAND_RECHARGE })
                     : style === "blessed"
-                    ? "무엇에 축복을 걸까"
+                    ? t("pick.bless")
                     : wantSingle === "weapon"
-                    ? "무엇을 강화할까"
-                    : "무슨 갑옷을 강화할까",
+                    ? t("pick.enchantWeapon")
+                    : t("pick.enchantArmor"),
                 kinds: targetKinds,
                 // **상한에 닿은 것은 안 보여 준다** (재련은 제한 없음)
                 // **겹쳐 쌓이는 것도 안 보여 준다** — 한 장이 열 자루를 올리고, 모루는
@@ -236,18 +252,18 @@ export default function Desk({
                 allow: (p) =>
                     style === "transmute" || style === "recharge" || (canHoldEnchant(p) && enchantOf(p) < ENCHANT_MAX),
                 empty: style === "transmute"
-                    ? "재련할 장비(무기·갑옷·반지)가 없다."
+                    ? t("pick.transmuteEmpty")
                     : style === "recharge"
-                    ? "충전할 지팡이가 없다."
+                    ? t("pick.rechargeEmpty")
                     : style === "blessed"
-                    ? "축복을 걸 무기나 갑옷이 없다."
+                    ? t("pick.blessEmpty")
                     : wantSingle === "weapon"
-                    ? "강화할 무기가 없다."
-                    : "강화할 갑옷이 없다.",
+                    ? t("pick.enchantWeaponEmpty")
+                    : t("pick.enchantArmorEmpty"),
                 make: () => ({ t: "rest" }), // 쓰이지 않는다 — `choosePicked` 가 가로챈다
             });
         },
-        [run, state, w],
+        [run, state, t, w],
     );
 
     const quaffPotion = useCallback(
@@ -259,14 +275,14 @@ export default function Desk({
             }
             pendingBlessing.current = letter;
             setPicker({
-                title: "무엇에 축복을 입힐까",
+                title: "무엇에 축복을 입힐까", // i18n-ignore — KO_KEYS
                 kinds: ["weapon", "armor"],
                 allow: (it) => canHoldEnchant(it) && enchantOf(it) < ENCHANT_MAX && !it.blessed,
-                empty: "축복을 입힐 무기나 갑옷이 없다.",
+                empty: t("pick.anointEmpty"),
                 make: () => ({ t: "rest" }),
             });
         },
-        [run, state.heroes, w],
+        [run, state.heroes, t, w],
     );
 
     const choosePicked = useCallback(
@@ -276,8 +292,8 @@ export default function Desk({
                 pendingAim.current = null;
                 setPicker(null);
                 setAiming({
-                    title: mode === "zap" ? "어디로 쏠까" : "어디로 던질까",
-                    what: mode === "zap" ? "지팡이를 겨눕니다." : "겨눈 방향으로 날아갑니다.",
+                    title: mode === "zap" ? t("aim.fire") : t("aim.throw"),
+                    what: mode === "zap" ? t("aim.zapWhat") : t("aim.throwHint"),
                     make: (dx, dy) => ({ t: mode, letter, dx, dy }),
                 });
                 return;
@@ -303,10 +319,10 @@ export default function Desk({
                 if (!ingredient) {
                     pendingCraft.current = letter;
                     setPicker({
-                        title: "두 번째 재료 포션을 고르세요",
+                        title: t("pick.mix2"),
                         kinds: ["potion"],
                         allow: (it) => it.type !== "blessing" && (it.letter !== letter || it.count >= 2),
-                        empty: "두 번째 재료로 쓸 포션이 없다.",
+                        empty: t("pick.mix2Empty"),
                         make: () => ({ t: "rest" }),
                     });
                     return;
@@ -332,7 +348,7 @@ export default function Desk({
             if (picker) run(picker.make(letter));
             setPicker(null);
         },
-        [picker, quaffPotion, readScroll, run],
+        [picker, quaffPotion, readScroll, run, t],
     );
 
     const relicCombos = activeRelicCombos(hero);
@@ -341,13 +357,13 @@ export default function Desk({
         setPackOpen(false);
         pendingCraft.current = "";
         setPicker({
-            title: "첫 번째 재료 포션을 고르세요",
+            title: t("pick.mix1"),
             kinds: ["potion"],
             allow: (it) => it.type !== "blessing",
-            empty: "재료로 쓸 포션이 없다.",
+            empty: t("pick.mix1Empty"),
             make: () => ({ t: "rest" }),
         });
-    }, []);
+    }, [t]);
     /** 새 장비의 물건 몫만 지금 장비와 비교한다 — 힘·직업 같은 영웅 값은 여기서 다시 계산하지 않는다. */
     const comparedPower = (it: Item): "better" | "worse" | null => {
         const current = it.kind === "weapon" ? equippedWeapon(hero) : it.kind === "armor" ? equippedArmor(hero) : undefined;
@@ -372,19 +388,19 @@ export default function Desk({
 
     // 분류 제목만 끼우고, 각 분류 안에서는 배낭의 기존 순서를 그대로 둔다.
     const packGroups: { kind: ItemKind; label: string; items: { item: Item; index: number }[] }[] = [
-        { kind: "weapon", label: "무기", items: [] },
-        { kind: "armor", label: "갑옷", items: [] },
-        { kind: "ring", label: "반지", items: [] },
-        { kind: "potion", label: "물약", items: [] },
-        { kind: "scroll", label: "주문서", items: [] },
-        { kind: "spellbook", label: "마법책", items: [] },
-        { kind: "wand", label: "지팡이", items: [] },
-        { kind: "food", label: "식량", items: [] },
-        { kind: "tool", label: "도구", items: [] },
-        { kind: "gem", label: "보석", items: [] },
-        { kind: "relic", label: "유물", items: [] },
-        { kind: "gold", label: "금화", items: [] },
-        { kind: "amulet", label: "증표", items: [] },
+        { kind: "weapon", label: t("group.weapon"), items: [] },
+        { kind: "armor", label: t("group.armor"), items: [] },
+        { kind: "ring", label: t("group.ring"), items: [] },
+        { kind: "potion", label: t("group.potion"), items: [] },
+        { kind: "scroll", label: t("group.scroll"), items: [] },
+        { kind: "spellbook", label: t("group.spellbook"), items: [] },
+        { kind: "wand", label: t("group.wand"), items: [] },
+        { kind: "food", label: t("group.food"), items: [] },
+        { kind: "tool", label: t("group.tool"), items: [] },
+        { kind: "gem", label: t("group.gem"), items: [] },
+        { kind: "relic", label: t("group.relic"), items: [] },
+        { kind: "gold", label: t("group.gold"), items: [] },
+        { kind: "amulet", label: t("group.amulet"), items: [] },
     ];
     for (const [index, item] of hero.pack.entries()) {
         packGroups.find((group) => group.kind === item.kind)?.items.push({ item, index });
@@ -399,14 +415,14 @@ export default function Desk({
      */
     const enchantHint = (it: Item, style: "plain" | "blessed" | "transmute" | "recharge") => {
         if (style === "recharge") {
-            return <span className="text-[var(--rg-ring)]"> → 사용 횟수 +{WAND_RECHARGE}</span>;
+            return <span className="text-[var(--rg-ring)]"> → {t("hint.recharge", { n: WAND_RECHARGE })}</span>;
         }
         // **재련은 숫자가 아니라 종류를 바꾼다.** 줄에 아무것도 안 적으면 강화 창과 똑같이
         // 생겨서, 강화인 줄 알고 눌렀다가 무기가 딴 것이 된다.
         if (style === "transmute") {
             // 조사까지 같이 적는다 — 「갑옷로」가 화면에 뜨면 안 된다.
-            const what = it.kind === "weapon" ? "무기로" : it.kind === "armor" ? "갑옷으로" : "반지로";
-            return <span className="text-[var(--rg-trap)]"> → 다른 {what} 바뀐다</span>;
+            const what = it.kind === "weapon" ? t("hint.toWeapon") : it.kind === "armor" ? t("hint.toArmor") : t("hint.toRing");
+            return <span className="text-[var(--rg-trap)]"> → {what}</span>;
         }
         const plus = enchantOf(it);
         const safeMax = enchantSafeMax(it.kind);
@@ -416,7 +432,7 @@ export default function Desk({
             return (
                 <span className="text-[var(--rg-muted)]">
                     {" "}→ +{lo}
-                    {hi > lo ? `~+${hi}` : ""} <span className="text-[var(--rg-ring)]">(안전)</span>
+                    {hi > lo ? `~+${hi}` : ""} <span className="text-[var(--rg-ring)]">({t("hint.safe")})</span>
                 </span>
             );
         }
@@ -433,7 +449,7 @@ export default function Desk({
                               : "text-[var(--rg-gold)]"
                     }
                 >
-                    ({Math.round(odds * 100)}%{odds >= 1 ? " 안전" : ""})
+                    ({Math.round(odds * 100)}%{odds >= 1 ? ` ${t("hint.safe")}` : ""})
                 </span>
             </span>
         );
@@ -455,14 +471,14 @@ export default function Desk({
         };
         const atFountain = !!fountainAt(state.level, hero.x, hero.y);
         const atPool = state.level.tiles[idx(hero.x, hero.y)] === T.POOL;
-        if (atFountain || atPool) out.push({ label: atFountain ? "분수에 담근다" : "웅덩이에 담근다", on: go({ t: "dip", letter: it.letter! }) });
+        if (atFountain || atPool) out.push({ label: atFountain ? t("act.dipFountain") : t("act.dipPool"), on: go({ t: "dip", letter: it.letter! }) });
         // **외상인 것은 돌려주거나 값을 치르는 것뿐이다** — 쓰는 줄을 세우면 눌러도 안 되는
         // 줄이 된다(엔진이 막는다, `game.unpaidIn`).
         if (it.unpaid) {
             return [
-                { label: `값을 치른다 (외상 전부 ${billOf(hero.pack, hero.charisma)})`, on: go({ t: "pay" }) },
-                { label: it.count > 1 ? "1개 돌려준다 — 외상에서 뺀다" : "도로 내려놓는다 — 외상에서 뺀다", on: go({ t: "drop", letter: it.letter! }) },
-                ...(it.count > 1 ? [{ label: `전부 돌려준다 (${it.count}개) — 외상에서 뺀다`, on: go({ t: "drop", letter: it.letter!, count: it.count }) }] : []),
+                { label: t("act.pay", { bill: String(billOf(hero.pack, hero.charisma)) }), on: go({ t: "pay" }) },
+                { label: it.count > 1 ? t("act.returnOne") : t("act.putBack"), on: go({ t: "drop", letter: it.letter! }) },
+                ...(it.count > 1 ? [{ label: t("act.returnAll", { count: it.count }), on: go({ t: "drop", letter: it.letter!, count: it.count }) }] : []),
             ];
         }
         /**
@@ -478,7 +494,7 @@ export default function Desk({
         const meltRow = () => {
             if (!onAnvil) return;
             if (it.kind === "wand") {
-                out.push({ label: `녹인다 (충전 주문서 1장 · +${WAND_RECHARGE}회)`, on: go({ t: "melt", letter: it.letter! }) });
+                out.push({ label: t("act.meltWand", { n: WAND_RECHARGE }), on: go({ t: "melt", letter: it.letter! }) });
                 return;
             }
             const { sure, risky } = meltYield(it);
@@ -488,10 +504,10 @@ export default function Desk({
             // (`meltYield`), 여기 숫자를 적으면 **쥐어 보지도 않고 강화 수치를 읽는** 뒷문이
             // 된다 — 「써 봐야 안다」가 모루 앞에서만 무너진다.
             const label = !it.plusKnown
-                ? "녹인다 (나올 장수는 녹여 봐야)"
+                ? t("act.meltUnknown")
                 : risky > 0
-                  ? `녹인다 (최대 ${meltMax(it)}장 · 강화분 ${odds}%)`
-                  : `녹인다 (주문서 ${meltMax(it)}장)`;
+                  ? t("act.meltOdds", { max: meltMax(it), odds })
+                  : t("act.melt", { max: meltMax(it) });
             out.push({ label, on: go({ t: "melt", letter: it.letter! }) });
         };
 
@@ -505,7 +521,7 @@ export default function Desk({
             if (!onAnvil || !isStashable(it) || hero.chest.length >= CHEST_SLOTS) return;
             const ammoStack = it.kind === "weapon" && !!WEAPONS[it.type]?.stack && !!WEAPONS[it.type]?.launcher && !!WEAPONS[it.type]?.ammunition;
             out.push({
-                label: `${ammoStack ? "탄약 묶음 맡긴다" : "맡긴다"} (${hero.chest.length}/${CHEST_SLOTS})`,
+                label: `${ammoStack ? t("act.stashAmmo") : t("act.stash")} (${hero.chest.length}/${CHEST_SLOTS})`,
                 on: go({ t: "stash", letter: it.letter! }),
             });
         };
@@ -513,27 +529,27 @@ export default function Desk({
         switch (it.kind) {
             case "weapon":
                 if (WEAPONS[it.type]?.launcher === "bow") {
-                    out.push({ label: it.id === hero.ammoId ? "화살통에서 뺀다" : "화살통에 장착", on: go({ t: "wield", letter: it.letter! }) });
+                    out.push({ label: it.id === hero.ammoId ? t("act.unquiver") : t("act.quiver"), on: go({ t: "wield", letter: it.letter! }) });
                 } else if (it.id === hero.weaponId || (!worn && canWieldWeapon(hero, it))) {
-                    out.push({ label: it.id === hero.weaponId ? "손에서 뺀다" : "쥔다", on: go({ t: "wield", letter: it.letter! }) });
+                    out.push({ label: it.id === hero.weaponId ? t("act.unwield") : t("act.wield"), on: go({ t: "wield", letter: it.letter! }) });
                 }
                 // 이도류 — **값 읽기지 규칙이 아니다**(`canOffHand`). 눌러도 엔진이 한 번 더 본다.
                 if (hero.offWeaponId === it.id) {
-                    out.push({ label: "보조손에서 내린다", on: go({ t: "offHand", letter: it.letter! }) });
+                    out.push({ label: t("act.offHandOff"), on: go({ t: "offHand", letter: it.letter! }) });
                 } else if (canOffHand(hero, it)) {
-                    out.push({ label: "보조손에 쥔다", on: go({ t: "offHand", letter: it.letter! }) });
+                    out.push({ label: t("act.offHandOn"), on: go({ t: "offHand", letter: it.letter! }) });
                 }
                 if (onAnvil && !it.socketGem && hero.pack.some((p) => p.kind === "gem")) {
                     out.push({
-                        label: "보석 세공 (모루)",
+                        label: t("act.gemAnvil"),
                         on: () => {
                             const gearLetter = it.letter!;
                             setChosen(null);
                             setPackOpen(false);
                             setPicker({
-                                title: "어느 보석을 세공할까",
+                                title: t("pick.gem"),
                                 kinds: ["gem"],
-                                empty: "세공할 보석이 없다.",
+                                empty: t("pick.gemEmpty"),
                                 make: (gemLetter) => ({ t: "socket", gearLetter, gemLetter }),
                             });
                         },
@@ -543,19 +559,19 @@ export default function Desk({
                 break;
             case "armor":
                 if (it.id === hero.armorId || !worn) {
-                    out.push({ label: it.id === hero.armorId ? "벗는다" : "입는다", on: go({ t: "wear", letter: it.letter! }) });
+                    out.push({ label: it.id === hero.armorId ? t("act.takeOff") : t("act.wear"), on: go({ t: "wear", letter: it.letter! }) });
                 }
                 if (onAnvil && !it.socketGem && hero.pack.some((p) => p.kind === "gem")) {
                     out.push({
-                        label: "보석 세공 (모루)",
+                        label: t("act.gemAnvil"),
                         on: () => {
                             const gearLetter = it.letter!;
                             setChosen(null);
                             setPackOpen(false);
                             setPicker({
-                                title: "어느 보석을 세공할까",
+                                title: t("pick.gem"),
                                 kinds: ["gem"],
-                                empty: "세공할 보석이 없다.",
+                                empty: t("pick.gemEmpty"),
                                 make: (gemLetter) => ({ t: "socket", gearLetter, gemLetter }),
                             });
                         },
@@ -564,25 +580,25 @@ export default function Desk({
                 meltRow();
                 break;
             case "ring":
-                if (worn) out.push({ label: "뺀다", on: go({ t: "removeRing", letter: it.letter! }) });
-                else out.push({ label: "낀다", on: go({ t: "putOn", letter: it.letter! }) });
+                if (worn) out.push({ label: t("act.remove"), on: go({ t: "removeRing", letter: it.letter! }) });
+                else out.push({ label: t("act.putOn"), on: go({ t: "putOn", letter: it.letter! }) });
                 break;
             case "amulet":
                 if (it.type !== "amulet") {
-                    if (worn) out.push({ label: "목에서 뺀다", on: go({ t: "removeRing", letter: it.letter! }) });
-                    else out.push({ label: "목에 건다", on: go({ t: "putOn", letter: it.letter! }) });
+                    if (worn) out.push({ label: t("act.unneck"), on: go({ t: "removeRing", letter: it.letter! }) });
+                    else out.push({ label: t("act.neck"), on: go({ t: "putOn", letter: it.letter! }) });
                 }
                 break;
             case "relic":
                 if (it.type === "time_hourglass") {
                     if (it.relicCooldown && it.relicCooldown > 0) {
                         out.push({
-                            label: `모래시계 쿨다운 (${it.relicCooldown}턴)`,
+                            label: t("act.hourglass", { turns: it.relicCooldown }),
                             on: () => {},
                         });
                     } else {
                         out.push({
-                            label: "시간 정지 (3턴)",
+                            label: t("act.timeStop"),
                             on: go({ t: "use_relic", letter: it.letter! }),
                         });
                     }
@@ -591,16 +607,16 @@ export default function Desk({
             case "gem":
                 if (onAnvil) {
                     out.push({
-                        label: "보석 세공 (장비 장착)",
+                        label: t("act.gemSocket"),
                         on: () => {
                             const gemLetter = it.letter!;
                             setChosen(null);
                             setPackOpen(false);
                             setPicker({
-                                title: "어느 장비에 세공할까",
+                                title: t("pick.socket"),
                                 kinds: ["weapon", "armor"],
                                 allow: (p) => !p.socketGem,
-                                empty: "소켓이 비어있는 장비가 없다.",
+                                empty: t("pick.socketEmpty"),
                                 make: (gearLetter) => ({ t: "socket", gearLetter, gemLetter }),
                             });
                         },
@@ -613,7 +629,7 @@ export default function Desk({
                 {
                     const corpseAtFeet = state.level.items.some((p) => p.corpseOf && !p.corpseTinned && p.x === hero.x && p.y === hero.y);
                     out.push({
-                        label: it.type === "blessing" ? "장비에 바른다" : it.type === "revival" && corpseAtFeet ? "시체를 되살린다" : "마신다",
+                        label: it.type === "blessing" ? "장비에 바른다" : it.type === "revival" && corpseAtFeet ? "시체를 되살린다" : "마신다", // i18n-ignore — KO_KEYS
                         on: () => quaffPotion(it.letter!),
                     });
                 }
@@ -623,7 +639,7 @@ export default function Desk({
                 // 묻는데, 여기서 `read` 를 곧장 던지면 대상이 없어 **아무 일도 안 난다** —
                 // 화면은 멀쩡하고 주문서만 그대로 남아서 고장처럼 읽힌다.
                 out.push({
-                    label: "읽는다",
+                    label: t("act.read"),
                     on: () => {
                         setChosen(null);
                         setPackOpen(false);
@@ -632,17 +648,17 @@ export default function Desk({
                 });
                 break;
             case "spellbook":
-                if (it.type !== "blank" && (it.studyCount ?? 0) < 3) out.push({ label: `공부한다 (${it.studyCount ?? 0}/3회)`, on: go({ t: "study", letter: it.letter! }) });
+                if (it.type !== "blank" && (it.studyCount ?? 0) < 3) out.push({ label: t("act.study", { n: it.studyCount ?? 0 }), on: go({ t: "study", letter: it.letter! }) });
                 break;
             case "food":
-                out.push({ label: it.corpseOf ? "시체를 먹는다" : "먹는다", on: go({ t: "eat", letter: it.letter! }) });
+                out.push({ label: it.corpseOf ? t("act.eatCorpse") : t("act.eat"), on: go({ t: "eat", letter: it.letter! }) });
                 break;
             case "tool":
                 if (it.type === "tinning kit") {
                     for (const corpse of hero.pack.filter((p) => p.corpseOf && !p.corpseTinned)) {
                         if ((it.charges ?? 0) < 1) continue;
                         out.push({
-                            label: `통조림으로 보존 (${corpse.corpseOf}${corpse.count > 1 ? ` 1/${corpse.count}개` : ""})`,
+                            label: t("act.can", { name: corpse.corpseOf ?? "", part: corpse.count > 1 ? t("act.canPart", { count: corpse.count }) : "" }),
                             on: go({ t: "tin", kitLetter: it.letter!, corpseLetter: corpse.letter! }),
                         });
                     }
@@ -654,14 +670,14 @@ export default function Desk({
                                 if (type === "blank" || !state.known[`scroll:${type}`]) continue;
                                 const [minCost, maxCost] = markerInkRange("scroll", type);
                                 if ((it.charges ?? 0) < minCost) continue;
-                                out.push({ label: `${def.name} 주문서 쓰기 (빈 주문서 · 잉크 ${minCost}~${maxCost})`, on: go({ t: "write", markerLetter: it.letter!, paperLetter: paper.letter!, kind: "scroll", type }) });
+                                out.push({ label: t("act.writeScroll", { name: def.name, min: minCost, max: maxCost }), on: go({ t: "write", markerLetter: it.letter!, paperLetter: paper.letter!, kind: "scroll", type }) });
                             }
                         } else {
                             for (const [type, def] of Object.entries(SPELLBOOKS)) {
                                 if (type === "blank" || !(hero.spells[type] || state.itemCodex[`spellbook:${type}`])) continue;
                                 const [minCost, maxCost] = markerInkRange("spellbook", type);
                                 if ((it.charges ?? 0) < minCost) continue;
-                                out.push({ label: `${def.name} 마법책 쓰기 (빈 마법책 · 잉크 ${minCost}~${maxCost})`, on: go({ t: "write", markerLetter: it.letter!, paperLetter: paper.letter!, kind: "spellbook", type }) });
+                                out.push({ label: t("act.writeBook", { name: def.name, min: minCost, max: maxCost }), on: go({ t: "write", markerLetter: it.letter!, paperLetter: paper.letter!, kind: "spellbook", type }) });
                             }
                         }
                     }
@@ -669,16 +685,16 @@ export default function Desk({
                 break;
             case "wand":
                 if (canWieldWand(hero)) {
-                    out.push({ label: it.id === hero.weaponId ? "손에서 뺀다" : "주손에 쥔다", on: go({ t: "wield", letter: it.letter! }) });
+                    out.push({ label: it.id === hero.weaponId ? t("act.unwield") : t("act.mainHand"), on: go({ t: "wield", letter: it.letter! }) });
                 }
                 out.push({
-                    label: "쏜다",
+                    label: t("act.fire"),
                     on: () => {
                         setChosen(null);
                         setPackOpen(false);
                         setAiming({
-                            title: "어디로 쏠까",
-                            what: `${name(it)} 를 겨눕니다.`,
+                            title: t("aim.fire"),
+                            what: t("aim.aimWhat", { name: name(it) }),
                             make: (dx, dy) => ({ t: "zap", letter: it.letter!, dx, dy }),
                         });
                     },
@@ -690,13 +706,13 @@ export default function Desk({
             // 쥔 활로 쏘는 화살만 「쏜다」 — 활 없이 든 화살은 손으로 던진다(`launcherFor`).
             const fire = !!launcherFor(hero, it);
             out.push({
-                label: fire ? "쏜다" : "던진다",
+                label: fire ? t("act.fire") : t("act.throw"),
                 on: () => {
                     setChosen(null);
                     setPackOpen(false);
                     setAiming({
-                        title: fire ? "어디로 쏠까" : "어디로 던질까",
-                        what: `${name(it)} 를 ${fire ? "쏩니다" : "던집니다"}.`,
+                        title: fire ? t("aim.fire") : t("aim.throw"),
+                        what: t(fire ? "aim.fireWhat" : "aim.throwWhat", { name: name(it) }),
                         make: (dx, dy) => ({ t: "throw", letter: it.letter!, dx, dy }),
                     });
                 },
@@ -706,7 +722,7 @@ export default function Desk({
         // 눌러도 안 되는 줄은 고장처럼 읽힌다(엔진이 한 번 더 막는다 — 자물쇠는 둘이다).
         const mate = state.heroes.find((h) => h !== hero && h.hp > 0);
         if (mate && Math.max(Math.abs(mate.x - hero.x), Math.abs(mate.y - hero.y)) <= 1) {
-            out.push({ label: "건넨다", on: go({ t: "give", letter: it.letter! }) });
+            out.push({ label: t("act.give"), on: go({ t: "give", letter: it.letter! }) });
         }
         // **맡기는 것은 종류를 안 가린다** — 그래서 갈래 문 뒤가 아니라 여기 선다.
         stashRow();
@@ -714,16 +730,16 @@ export default function Desk({
         const level = state.level;
         const shopOpen = !!level.shop && !level.shop.angry && !!shopkeeperOf(level) && inShop(level, hero.x, hero.y);
         if (shopOpen && isTradable(it) && !worn && it.id !== hero.offWeaponId) {
-            out.push({ label: `판다 (+${sellPrice(it)}G)`, on: go({ t: "sell", letter: it.letter! }) });
+            out.push({ label: t("act.sell", { price: String(sellPrice(it)) }), on: go({ t: "sell", letter: it.letter! }) });
         }
         if (it.kind !== "amulet") {
             const offer = it.corpseOf && !it.corpseTinned && level.transmuteAltar?.x === hero.x && level.transmuteAltar.y === hero.y && level.transmuteAltar.uses > 0;
             out.push({
-                label: offer ? "제물로 바친다" : it.count > 1 ? "버린다 (1개)" : "내려놓는다",
+                label: offer ? t("act.offer") : it.count > 1 ? t("act.dropOne") : t("act.drop"),
                 on: go({ t: "drop", letter: it.letter! }),
             });
             if (it.count > 1) out.push({
-                label: `전부 버린다 (${it.count}개)`,
+                label: t("act.dropAll", { count: it.count }),
                 on: go({ t: "drop", letter: it.letter!, count: it.count }),
             });
         }
@@ -871,7 +887,7 @@ export default function Desk({
                     side={side}
                     accent={accent}
                     closeKey={closeKey}
-                    title={who + picker.title}
+                    title={who + tk(picker.title)}
                     onClose={() => {
                         pendingAim.current = null;
                         pendingEnchant.current = null;
@@ -882,14 +898,14 @@ export default function Desk({
                         // 안전 구간 숫자도 **엔진의 표에서** 읽는다 — 여기 적어 두면 표를 고친 날
                         // 화면만 옛말을 하게 된다.
                         enchantStyle === "transmute"
-                            ? "고른 장비가 같은 분류의 다른 종류로 바뀝니다 — 강화 수치는 따라갑니다."
+                            ? t("foot.transmute")
                             : enchantStyle === "recharge"
-                              ? `고른 지팡이의 사용 횟수가 ${WAND_RECHARGE}회 늘어납니다.`
+                              ? t("foot.recharge", { n: WAND_RECHARGE })
                             : enchantStyle === "blessed"
-                              ? `안전 구간 안에서 한 번에 1~3 칸 오르고 천장에서 멈춥니다. 그 위로는 보통 주문서와 같습니다.`
+                              ? t("foot.blessed", {  })
                               : enchantStyle
-                                ? `실패하면 그 물건은 부서집니다. 무기는 +${enchantSafeMax("weapon")}, 갑옷은 +${enchantSafeMax("armor")} 까지 안전합니다.`
-                                : "글자를 누르거나 줄을 눌러 고릅니다."
+                                ? t("foot.enchant", { weapon: enchantSafeMax("weapon"), armor: enchantSafeMax("armor") })
+                                : t("foot.pick")
                     }
                 >
                     {pickable.length === 0 ? (
@@ -923,35 +939,35 @@ export default function Desk({
                     side={side}
                     accent={accent}
                     closeKey={closeKey}
-                    title={`${who}배낭 (${hero.pack.length}/${PACK_CAPACITY}칸 · 무게 ${packWeight(hero)}/${carryCapacity(hero)})`}
+                    title={t("pack.title", { who, n: hero.pack.length, cap: PACK_CAPACITY, weight: String(packWeight(hero)), carry: String(carryCapacity(hero)) })}
                     onClose={() => {
                         setChosen(null);
                         setPackOpen(false);
                     }}
                     footer={
                         side
-                            ? "방향 키로 줄을 옮기고 확인으로 고릅니다."
-                            : "물건을 누르거나 그 앞의 글자를 누르면 할 수 있는 일이 뜹니다. 그 일은 앞에 적힌 숫자로 합니다."
+                            ? t("foot.packPad")
+                            : t("foot.pack")
                     }
                 >
                     <div className="mb-2 border-b border-[var(--rg-line-soft)] pb-2">
-                        <div className="text-[var(--rg-label)]">마력 {hero.power}/{hero.maxPower} · 외운 주문</div>
+                        <div className="text-[var(--rg-label)]">{t("pack.mana", { power: hero.power, max: hero.maxPower })}</div>
                         <div className="flex flex-wrap gap-1 pt-1">
                             {Object.entries(hero.spells).filter(([spell, until]) => SPELLBOOKS[spell] && until > state.turn).length === 0
-                                ? <span className="text-[var(--rg-faint)]">없음</span>
+                                ? <span className="text-[var(--rg-faint)]">{t("pack.none")}</span>
                                 : Object.entries(hero.spells).filter(([spell, until]) => SPELLBOOKS[spell] && until > state.turn).map(([spell, until]) => (
                                     <button key={spell} type="button" onClick={() => run({ t: "cast", spell })}
                                         className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-1 text-[var(--rg-strong)]">
-                                        {SPELLBOOKS[spell].name} ({SPELLBOOKS[spell].cost}마력 · {spellCastingChance(hero, spell)}% · 기억 {until - state.turn}턴)
+                                        {t("pack.spell", { name: SPELLBOOKS[spell].name, cost: SPELLBOOKS[spell].cost, chance: spellCastingChance(hero, spell), turns: String(until - state.turn) })}
                                     </button>
                                 ))}
                         </div>
                     </div>
                     {relicCombos.length > 0 && <div className="mb-2 border-b border-[var(--rg-line-soft)] pb-2 text-xs text-[var(--rg-gold)]">
-                        {relicCombos.map((combo) => <p key={combo.name}>유물 조합 · {combo.name} · 피해 +{combo.damage}</p>)}
+                        {relicCombos.map((combo) => <p key={combo.name}>{t("pack.combo", { name: combo.name, damage: combo.damage })}</p>)}
                     </div>}
                     {hero.pack.length === 0 ? (
-                        <p className="text-[var(--rg-faint)]">아무것도 없다.</p>
+                        <p className="text-[var(--rg-faint)]">{t("pack.empty")}</p>
                     ) : (
                         <ul className="space-y-1">
                             {packGroups.filter((group) => group.items.length > 0).map((group) => (
@@ -962,16 +978,16 @@ export default function Desk({
                                 const open = chosen === it.id;
                                     const worn =
                                         it.id === hero.weaponId
-                                        ? "쥐고 있다"
+                                        ? t("worn.weapon")
                                         : it.id === hero.ammoId
-                                        ? "화살통에 장착"
+                                        ? t("act.quiver")
                                         // **보조손도 적는다** — 안 적으면 배낭에서 그냥 놀고 있는 한 자루로 읽힌다.
                                         : it.id === hero.offWeaponId
-                                        ? "보조손에 쥐고 있다"
+                                        ? t("worn.offHand")
                                         : it.id === hero.armorId
-                                          ? "입고 있다"
+                                          ? t("worn.armor")
                                           : it.id === hero.leftRingId || it.id === hero.rightRingId
-                                            ? "끼고 있다"
+                                            ? t("worn.ring")
                                             : null;
                                 const dualWield = isDualWielding(hero) && (it.id === hero.weaponId || it.id === hero.offWeaponId);
                                 const equipped = worn !== null;
@@ -993,14 +1009,14 @@ export default function Desk({
                                                 {itemChar(it.kind)}
                                             </span>{" "}
                                             <span className={nameInk} style={it.stingGlowing ? { color: itemInk(it, state.appearance), textShadow: "0 0 8px var(--rg-item-blue)" } : undefined}>{name(it)}</span>
-                                            {it.stingGlowing && <span className="text-[var(--rg-item-blue)]"> · 푸른빛</span>}
+                                            {it.stingGlowing && <span className="text-[var(--rg-item-blue)]"> · {t("pack.glowing")}</span>}
                                             {it.count > 1 && <span className="text-[var(--rg-faint)]"> ×{it.count}</span>}
                                             {/* 지팡이의 충전량은 정체를 안 뒤에만 보인다. 미식별 지팡이에
                                                 숨은 자원을 드러내지 않으면서, 쓸 지팡이를 고를 때는
                                                 남은 횟수와 빈 지팡이를 한눈에 구분한다. */}
                                             {it.kind === "wand" && state.known[`wand:${it.type}`] && (
                                                 <span className={(it.charges ?? 0) > 0 ? "text-[var(--rg-muted)]" : "font-bold text-[var(--rg-trap)]"}>
-                                                    {` · ${(it.charges ?? 0) > 0 ? `${it.charges}회 남음` : "충전 없음"}`}
+                                                    {` · ${(it.charges ?? 0) > 0 ? t("pack.charges", { n: it.charges ?? 0 }) : t("pack.noCharges")}`}
                                                 </span>
                                             )}
                                             {/* 고르는 자리에서 숫자가 보여야 고를 수 있다. **손질이 붙은
@@ -1012,8 +1028,9 @@ export default function Desk({
                                                 </span>
                                             )}
                                             {worn && <span className={equippedInk}> ({worn})</span>}
-                                            {it.unpaid && <span className="text-[var(--rg-trap)]"> (외상 {price(it, hero.charisma)})</span>}
-                                            {dualWield && <span className="font-bold text-[var(--rg-weapon)]"> · 이도류 장착</span>}
+                                            {it.unpaid && <span className="text-[var(--rg-trap)]"> ({t("pack.unpaid", { price: String(price(it, hero.charisma)) })})</span>}
+                                            {/* i18n-ignore — KO_KEYS */}
+                                            {dualWield && <span className="font-bold text-[var(--rg-weapon)]"> · {tk("이도류 장착")}</span>}
                                         </button>
                                         {open && (
                                             <div className="my-1 flex flex-wrap gap-1 pl-5">
@@ -1026,7 +1043,7 @@ export default function Desk({
                                                     >
                                                         {/* 숫자는 **혼자 할 때의 단축키**다. 둘이서는 방향 키로 고른다. */}
                                                         {!side && <span className="text-[var(--rg-label)]">{j + 1} </span>}
-                                                        {a.label}
+                                                        {tk(a.label)}
                                                     </button>
                                                 ))}
                                             </div>
@@ -1046,10 +1063,10 @@ export default function Desk({
                     {onAnvil && (
                         <div className="mt-3 border-t border-[var(--rg-line-soft)] pt-2">
                             <div className="text-[var(--rg-label)]">
-                                캠프 상자 ({hero.chest.length}/{CHEST_SLOTS})
+                                {t("chest.title", { n: hero.chest.length, max: CHEST_SLOTS })}
                             </div>
                             {hero.chest.length === 0 ? (
-                                <p className="text-[var(--rg-faint)]">비어 있다 — 맡긴 것은 다음 판까지 남는다.</p>
+                                <p className="text-[var(--rg-faint)]">{t("chest.empty")}</p>
                             ) : (
                                 <ul className="mt-1 space-y-1">
                                     {hero.chest.map((it, i) => (
@@ -1066,7 +1083,7 @@ export default function Desk({
                                                 }}
                                                 className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 text-[var(--rg-strong)] active:translate-y-px"
                                             >
-                                                꺼낸다
+                                                {t("chest.take")}
                                             </button>
                                         </li>
                                     ))}

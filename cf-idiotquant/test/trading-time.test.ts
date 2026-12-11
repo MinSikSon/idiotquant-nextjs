@@ -7,6 +7,7 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatTradingTime } from "../lib/features/capital/tradingTime.ts";
+import { koreanIntl } from "./intl-mock.ts";
 
 const legacy = "Wed Nov 18 2026 23:50:00 GMT+0000 (Coordinated Universal Time)";
 
@@ -30,6 +31,8 @@ const source = ts.transpileModule(readFileSync(new URL("../components/balance/tr
 }).outputText;
 const output = { exports: {} as { default: React.ComponentType<Record<string, unknown>> } };
 runInNewContext(source, { exports: output.exports, Date, require(name: string) {
+    if (name === "next-intl") return koreanIntl;
+    if (name === "@/i18n/money") return require("../i18n/money.ts");
     if (name === "@/lib/features/capital/tradingTime") return { formatTradingTime };
     if (name === "@/lib/features/capital/tradingSummary") return require("../lib/features/capital/tradingSummary.ts");
     if (name === "@/lib/features/capital/capitalSlice") return { LIKES_GROUP_ID: "likes" };

@@ -24,6 +24,7 @@ import {
 import { PixelCandleChart } from "@/lib/game/components/PixelCandleChart";
 import type { StockRow } from "@/lib/game/components/StockList";
 import { C, FS, PAD, S, type Band, fontOf, mkText, price, pressable } from "@/lib/game/ui/theme";
+import { st } from "@/lib/game/i18n";
 import { btnFace, crt, skinOf } from "@/lib/game/ui/win95";
 
 /** 이보다 얇으면 봉의 몸통과 꼬리가 안 갈린다 — 그때는 차트를 안 그린다. */
@@ -174,7 +175,7 @@ export class StockSheet {
             if (read?.regimeDrift != null) {
                 const d = read.regimeDrift;
                 root.add(mkText(scene, x0 + inW - 8, verdictY + 5,
-                    `턴당 ${d >= 0 ? "+" : ""}${d.toFixed(1)}%`, {
+                    st("sheet.perTurn", { sign: d >= 0 ? "+" : "", pct: d.toFixed(1) }), {
                     fontFamily: f, fontSize: `${FS.sm}px`, color: tone,
                 }).setOrigin(1, 0));
             }
@@ -239,8 +240,8 @@ export class StockSheet {
             // **판정이 어느 버튼을 밝힐지 정한다.** 「이 종목은 아니다」라고 말해 놓고
             // 「권한다」를 제일 밝게 두면 화면이 스스로와 싸운다 — 실제로 그랬다.
             this.cell(root, x0, btnY, half, BTN_H,
-                mine ? "근거를 대고 권한다" : "근거 없이 권한다",
-                mine ? `${who}에게 · ${this.d.incomingSay()}` : "틀리면 에너지가 크게 준다",
+                mine ? st("sheet.pitchThesis") : st("sheet.pitchBlind"),
+                mine ? st("sheet.toWho", { who, say: this.d.incomingSay() }) : st("sheet.blindRisk"),
                 () => this.d.onBuy(row.stock.id), mine && worthRecommending(v));
         }
 
@@ -251,7 +252,7 @@ export class StockSheet {
             // `sellSay` 가 들고 있다. 「가진 것이 없다」에는 부제가 없다: 이름이 이미
             // 그 말을 하고 있다.
             sb === "none"
-                ? `${row.shares}주 · ${row.pnlPct >= 0 ? "+" : ""}${row.pnlPct.toFixed(0)}%`
+                ? st("sharesPnl", { shares: row.shares, sign: row.pnlPct >= 0 ? "+" : "", pct: row.pnlPct.toFixed(0) })
                 : sell.sub,
             sb === "none" ? () => this.d.onSell(row.stock.id) : null, false);
     }

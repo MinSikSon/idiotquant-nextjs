@@ -2,6 +2,9 @@
 
 import { useState, useMemo, useCallback, useRef, Suspense } from "react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
+import { useStrategyText } from "@/i18n/strategy-labels";
+import { formatKrw } from "@/i18n/money";
 import { useRouter } from "next/navigation";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
@@ -18,10 +21,10 @@ import {
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
 import { safeNum } from "@/lib/utils/numbers";
-import { STRATEGY_LABEL, STRATEGY_BADGE, STRATEGY_PRESETS_CLIENT, MKTCAP_PRESETS } from "@/lib/constants/strategies";
+import { STRATEGY_BADGE, STRATEGY_PRESETS_CLIENT, MKTCAP_PRESETS } from "@/lib/constants/strategies";
 import type { StrategyPreset } from "@/lib/constants/strategies";
 import {
-    parseStrategies, resolveAllStrategies, getDayKor, fmtDate,
+    parseStrategies, resolveAllStrategies, getDayKor, fmtDate, SYNTHETIC_NOTE,
     fillDateGaps, calcReturn, recomputePortfolioWithFilter, augmentPortfolioResult,
     type PortfolioPoint, type PortfolioSummary, type TickerSeries,
     type PortfolioResult, type DailyItem,
@@ -44,20 +47,7 @@ type SortOrder = 'asc' | 'desc';
 
 // 각 뷰 탭에 대한 사용 설명
 type ViewTabId = 'history' | 'portfolio' | 'stocks';
-const TAB_HELP: Record<ViewTabId, { title: string; desc: string }> = {
-    history: {
-        title: '히스토리 — 일별 후보 수 추이',
-        desc: '날짜별로 위 필터 바 조건을 통과한 종목 수를 막대로 보여줍니다. 막대를 클릭하면 그 날을 기준일로 잡고, 아래 요약 카드(후보 수·평균 NCAV·평균 PBR·평균 수익률)가 함께 갱신됩니다. 각 날짜 데이터는 탭 진입 시 분리 로드되며, 로딩 중인 날짜는 잠정 집계로 표시됩니다.',
-    },
-    portfolio: {
-        title: '포트폴리오 — 균등 매수 시뮬레이션 + 종목별 스냅샷',
-        desc: '선택한 기준일에 후보 종목을 동일 금액으로 매수했다고 가정한 누적 수익률 추이입니다. 이후 스캔 데이터가 쌓이면 시계열 차트로, 데이터가 부족하면 현재가 기준 스냅샷으로 자동 대체됩니다. 차트 아래에 진입가 대비 종목별 수익률 스냅샷도 함께 표시됩니다.',
-    },
-    stocks: {
-        title: '종목 목록 — 후보 상세 테이블',
-        desc: '기준일 후보 종목을 표로 보여줍니다. 헤더를 클릭해 정렬하고, 행을 클릭하면 30일 주가·수익률 차트가 펼쳐집니다. 필터 바 조건이 테이블에 즉시 반영됩니다.',
-    },
-};
+// 문구는 사전 backtest.help.<탭>.title·desc 에 있다.
 
 
 
@@ -97,10 +87,12 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
     splitAdjusted: boolean;
     currentLstnMap: Map<string, number>;
 }) {
+    const t = useTranslations("backtest");
+    const locale = useLocale();
     const priceChartData = useMemo(() => {
         const raw = stockHistory.map(d => ({ date: d.scan_date, price: d.last_price }));
-        return fillDateGaps(raw, ['price']).map(d => ({ ...d, date: fmtDate(d.date) }));
-    }, [stockHistory]);
+        return fillDateGaps(raw, ['price']).map(d => ({ ...d, date: fmtDate(d.date, locale) }));
+    }, [stockHistory, locale]);
 
     const returnChartData = useMemo(() => {
         if (!entryDate || entryPrice <= 0) return [];
@@ -116,8 +108,8 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                 }
                 return { date: d.scan_date, return_pct };
             });
-        return fillDateGaps(raw, ['return_pct']).map(d => ({ ...d, date: fmtDate(d.date) }));
-    }, [stockHistory, entryDate, entryPrice, entryMarketCap, splitAdjusted]);
+        return fillDateGaps(raw, ['return_pct']).map(d => ({ ...d, date: fmtDate(d.date, locale) }));
+    }, [stockHistory, entryDate, entryPrice, entryMarketCap, splitAdjusted, locale]);
 
     const currentReturn = returnChartData.at(-1)?.return_pct ?? 0;
     const returnColor = currentReturn >= 0 ? "#16a34a" : "#ef4444";
@@ -144,7 +136,7 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                     onClick={onNavigate}
                     className="flex items-center gap-1 service-button px-3 py-1.5 bg-brand hover:bg-brand-hover text-brand-on text-xs font-bold"
                 >
-                    상세 분석
+                    {t("detail")}
                     <ChevronRight size={11} />
                 </button>
             </div>
@@ -154,12 +146,12 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                     <Loader2 size={20} className="animate-spin text-brand-ink/40" />
                 </div>
             ) : priceChartData.length === 0 ? (
-                <p className="text-center text-xs text-neutral-400 py-6">이력 데이터가 없습니다.</p>
+                <p className="text-center text-xs text-neutral-400 py-6">{t("noHistory")}</p>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* 주가 추이 */}
                     <div>
-                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">주가 추이 (30일)</p>
+                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">{t("price30d")}</p>
                         <ResponsiveContainer width="100%" height={140}>
                             <AreaChart data={priceChartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                                 <defs>
@@ -173,7 +165,7 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                                 <YAxis tick={{ fontSize: 9, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={44} />
                                 <RTooltip
                                     contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }}
-                                    formatter={(v: unknown) => [Number(v).toLocaleString(), '주가']}
+                                    formatter={(v: unknown) => [Number(v).toLocaleString(), t("price")]}
                                 />
                                 <Area type="monotone" dataKey="price" stroke="#16a34a" strokeWidth={2} fill="url(#priceGrad)" dot={false} />
                             </AreaChart>
@@ -183,11 +175,11 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                     {/* 수익률 추이 (기준일 대비) */}
                     <div>
                         <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
-                            수익률 추이
-                            {entryDate && <span className="ml-1 font-normal normal-case text-neutral-300">(기준일 {fmtDate(entryDate)} 대비)</span>}
+                            {t("returnTrend")}
+                            {entryDate && <span className="ml-1 font-normal normal-case text-neutral-300">{t("vsBaseDate", { date: fmtDate(entryDate, locale) })}</span>}
                         </p>
                         {returnChartData.length === 0 ? (
-                            <p className="text-center text-xs text-neutral-400 py-10">기준일 이후 데이터가 없습니다.</p>
+                            <p className="text-center text-xs text-neutral-400 py-10">{t("noDataAfterBase")}</p>
                         ) : (
                             <ResponsiveContainer width="100%" height={140}>
                                 <AreaChart data={returnChartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
@@ -211,7 +203,7 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                                         contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }}
                                         formatter={(v: unknown) => {
                                             const n = Number(v);
-                                            return [`${n >= 0 ? '+' : ''}${n.toFixed(2)}%`, '수익률'];
+                                            return [`${n >= 0 ? '+' : ''}${n.toFixed(2)}%`, t("return")];
                                         }}
                                     />
                                     <Area
@@ -241,6 +233,9 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
     strategy: string;
     synthetic?: boolean;
 }) {
+    const t = useTranslations("backtest");
+    const locale = useLocale();
+    const strategyText = useStrategyText();
     const chartData = useMemo(() => {
         const raw = (result?.time_series ?? []).map(d => ({
             date: d.date,
@@ -249,8 +244,8 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
             win_rate: d.covered > 0 ? Math.round((d.win_count / d.covered) * 100) : 0,
         }));
         const data = synthetic ? fillDateGaps(raw, ['pct', 'win_rate']) : raw;
-        return data.map(d => ({ ...d, label: fmtDate(d.date) }));
-    }, [result, synthetic]);
+        return data.map(d => ({ ...d, label: fmtDate(d.date, locale) }));
+    }, [result, synthetic, locale]);
 
     if (loading) {
         return (
@@ -262,20 +257,17 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
 
     if (chartData.length === 0) return null;
 
-    const strategyLabel: Record<string, string> = {
-        ncav: 'NCAV', low_pbr: '저PBR', low_per: '저PER', s_rim: 'S-RIM', all: '전체',
-    };
 
     const maxAbs = Math.max(...chartData.map(d => Math.abs(d.pct)), 0.1);
 
     return (
         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
             <div className="px-5 py-3.5 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-2">
-                <p className="text-sm font-black text-neutral-900 dark:text-white">구간별 수익률</p>
+                <p className="text-sm font-black text-neutral-900 dark:text-white">{t("periodReturns")}</p>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-light dark:bg-brand-muted/40 text-brand-ink">
-                    {strategyLabel[strategy] ?? strategy}
+                    {strategy === "all" ? t("all") : strategyText(strategy)}
                 </span>
-                <span className="text-[10px] text-neutral-400 ml-1">선택 기준일 → 해당 시점 누적 수익률</span>
+                <span className="text-[10px] text-neutral-400 ml-1">{t("periodReturnsHint")}</span>
             </div>
             <div className="px-5 pt-4 pb-3">
                 <ResponsiveContainer width="100%" height={160}>
@@ -302,16 +294,16 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
                             formatter={(v: unknown, _name: string, props: any) => {
                                 const n = Number(v);
                                 const p = props?.payload;
-                                const estimatedTag = p?.estimated ? ' (추정)' : '';
+                                const estimatedTag = p?.estimated ? t("estimated") : '';
                                 if (p?.estimated) {
                                     return [
                                         `${n >= 0 ? '+' : ''}${n.toFixed(2)}%${estimatedTag}`,
-                                        '포트폴리오 누적 수익률',
+                                        t("portfolioCumulative"),
                                     ];
                                 }
                                 return [
-                                    `${n >= 0 ? '+' : ''}${n.toFixed(2)}%  (${p?.covered}종목, 승률 ${p?.win_rate}%)`,
-                                    '포트폴리오 누적 수익률',
+                                    `${n >= 0 ? '+' : ''}${n.toFixed(2)}%  ${t("coveredWinRate", { covered: String(p?.covered), winRate: String(p?.win_rate) })}`,
+                                    t("portfolioCumulative"),
                                 ];
                             }}
                             labelFormatter={(label: string) => label}
@@ -339,6 +331,9 @@ function PortfolioChart({ result, loading, strategy }: {
     loading: boolean;
     strategy: string;
 }) {
+    const t = useTranslations("backtest");
+    const locale = useLocale();
+    const strategyText = useStrategyText();
     const [showLines, setShowLines] = useState(false);
 
     const chartData = useMemo(() => {
@@ -364,9 +359,9 @@ function PortfolioChart({ result, loading, strategy }: {
                     if (v !== undefined) extra[`t_${ts.ticker}`] = v;
                 }
             }
-            return { label: fmtDate(row.date), date: row.date, pct: row.pct, covered: row.covered, win: row.win, estimated: row.estimated, ...extra };
+            return { label: fmtDate(row.date, locale), date: row.date, pct: row.pct, covered: row.covered, win: row.win, estimated: row.estimated, ...extra };
         });
-    }, [result, showLines]);
+    }, [result, showLines, locale]);
 
     const tickerLines = useMemo(() => {
         if (!showLines || !result?.ticker_series?.length) return [];
@@ -390,14 +385,11 @@ function PortfolioChart({ result, loading, strategy }: {
     if (!result || result.candidate_count === 0) {
         return (
             <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 flex items-center justify-center h-36">
-                <p className="text-xs text-neutral-400">{result?.note ?? "포트폴리오 시뮬레이션 데이터가 없습니다."}</p>
+                <p className="text-xs text-neutral-400">{result?.note ? (result.note === SYNTHETIC_NOTE ? t("syntheticNote") : result.note) : t("noPortfolio")}</p>
             </div>
         );
     }
 
-    const strategyLabel: Record<string, string> = {
-        ncav: 'NCAV', low_pbr: '저PBR', low_per: '저PER', s_rim: 'S-RIM', all: '전체',
-    };
 
     const hasTickerSeries = (result.ticker_series?.length ?? 0) > 0;
 
@@ -407,9 +399,9 @@ function PortfolioChart({ result, loading, strategy }: {
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                     <TrendingUp size={15} className={isPositive ? "text-emerald-500" : "text-red-500"} />
-                    <p className="text-sm font-black text-neutral-900 dark:text-white">포트폴리오 수익률 추이</p>
+                    <p className="text-sm font-black text-neutral-900 dark:text-white">{t("portfolioTrend")}</p>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-light dark:bg-brand-muted/40 text-brand-ink">
-                        {strategyLabel[strategy] ?? strategy}
+                        {strategy === "all" ? t("all") : strategyText(strategy)}
                     </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -423,11 +415,11 @@ function PortfolioChart({ result, loading, strategy }: {
                                     : "border-neutral-200 dark:border-border-subtle-dark text-neutral-500 dark:text-neutral-400 hover:border-emerald-400 dark:hover:border-emerald-600"
                             )}
                         >
-                            종목별
+                            {t("perStock")}
                         </button>
                     )}
                     <div className="text-right">
-                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">현재 수익률</p>
+                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{t("currentReturn")}</p>
                         <p className={cn(
                             "text-lg font-black font-mono tabular-nums",
                             isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
@@ -436,7 +428,7 @@ function PortfolioChart({ result, loading, strategy }: {
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">종목 수</p>
+                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{t("stockCount")}</p>
                         <p className="text-lg font-black font-mono tabular-nums">{result.candidate_count}</p>
                     </div>
                 </div>
@@ -473,7 +465,7 @@ function PortfolioChart({ result, loading, strategy }: {
                             formatter={(v: unknown, name: string) => {
                                 if (name === 'pct') {
                                     const num = Number(v);
-                                    return [`${num >= 0 ? '+' : ''}${num.toFixed(2)}%`, '포트폴리오'];
+                                    return [`${num >= 0 ? '+' : ''}${num.toFixed(2)}%`, t("portfolio")];
                                 }
                                 if (name.startsWith('t_')) {
                                     const ticker = name.slice(2);
@@ -516,11 +508,11 @@ function PortfolioChart({ result, loading, strategy }: {
             {/* Summary row */}
             <div className="px-5 pb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
-                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">기간</p>
-                    <p className="text-xs font-black mt-0.5">{result.summary.days}일</p>
+                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("period")}</p>
+                    <p className="text-xs font-black mt-0.5">{t("days", { count: result.summary.days })}</p>
                 </div>
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
-                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">승률</p>
+                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("winRate")}</p>
                     <p className="text-xs font-black mt-0.5">
                         {result.time_series.length > 0
                             ? `${Math.round((result.time_series.at(-1)!.win_count / result.time_series.at(-1)!.covered) * 100)}%`
@@ -529,7 +521,7 @@ function PortfolioChart({ result, loading, strategy }: {
                 </div>
                 {result.summary.top_gainer && (
                     <div className="bg-brand-light dark:bg-brand-muted/20 rounded-xl p-3 text-center">
-                        <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">최고 수익</p>
+                        <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">{t("best")}</p>
                         <p className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                             {result.summary.top_gainer.name}
                         </p>
@@ -540,7 +532,7 @@ function PortfolioChart({ result, loading, strategy }: {
                 )}
                 {result.summary.top_loser && (
                     <div className="bg-[#fef2f2] dark:bg-red-950/10 rounded-xl p-3 text-center">
-                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-wider">최저 수익</p>
+                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-wider">{t("worst")}</p>
                         <p className="text-[10px] font-black text-red-500 dark:text-red-400 mt-0.5 truncate">
                             {result.summary.top_loser.name}
                         </p>
@@ -574,6 +566,9 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
     splitAdjusted: boolean;
     filteredTickers: Set<string>;
 }) {
+    const t = useTranslations("backtest");
+    const locale = useLocale();
+    const strategyText = useStrategyText();
     // portfolioResult.candidates 가 있으면 filteredTickers 로 교차 필터, 없으면 fallbackCandidates(이미 filteredList 기반)
     const effectiveCandidates = useMemo(() => {
         if ((result?.candidates?.length ?? 0) > 0) {
@@ -604,9 +599,6 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
             .sort((a, b) => b.pct - a.pct);
     }, [effectiveCandidates, currentPriceMap, splitAdjusted, currentLstnMap]);
 
-    const strategyLabel: Record<string, string> = {
-        ncav: 'NCAV', low_pbr: '저PBR', low_per: '저PER', s_rim: 'S-RIM', all: '전체',
-    };
 
     if (loading) {
         return (
@@ -620,9 +612,9 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
         return (
             <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
                 <Info size={20} className="text-neutral-300" />
-                <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">표시할 후보 종목이 없습니다</p>
+                <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("noCandidates")}</p>
                 <p className="text-[11px] text-neutral-400 max-w-xs leading-relaxed">
-                    {result?.note ?? "선택한 기준일에 조건을 충족한 종목이 없거나, 필터가 모든 종목을 제외했습니다. 필터를 완화하거나 다른 기준일을 선택해 보세요."}
+                    {result?.note ? (result.note === SYNTHETIC_NOTE ? t("syntheticNote") : result.note) : t("noCandidatesHint")}
                 </p>
             </div>
         );
@@ -634,9 +626,9 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
                 <Loader2 size={16} className="animate-spin text-brand-ink/50 shrink-0" />
                 <div>
                     <p className="text-xs font-bold text-neutral-600 dark:text-neutral-400">
-                        {effectiveCount}개 후보 — 최근 스캔 가격 로딩 중
+                        {t("loadingPrices", { count: String(effectiveCount) })}
                     </p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">이후 스캔 사이클 완료 시 수익률이 표시됩니다</p>
+                    <p className="text-[10px] text-neutral-400 mt-0.5">{t("returnsLater")}</p>
                 </div>
             </div>
         );
@@ -654,14 +646,14 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                     <TrendingUp size={15} className={isPositive ? "text-emerald-500" : "text-red-500"} />
-                    <p className="text-sm font-black text-neutral-900 dark:text-white">종목별 수익률 스냅샷</p>
+                    <p className="text-sm font-black text-neutral-900 dark:text-white">{t("snapshot")}</p>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-light dark:bg-brand-muted/40 text-brand-ink">
-                        {strategyLabel[strategy] ?? strategy}
+                        {strategy === "all" ? t("all") : strategyText(strategy)}
                     </span>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="text-right">
-                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">포트폴리오 평균</p>
+                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{t("portfolioAvg")}</p>
                         <p className={cn(
                             "text-lg font-black font-mono tabular-nums",
                             isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
@@ -670,7 +662,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">커버</p>
+                        <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{t("coverage")}</p>
                         <p className="text-lg font-black font-mono tabular-nums">
                             {snapshotData.length}
                             <span className="text-xs text-neutral-400">/{effectiveCount}</span>
@@ -682,7 +674,7 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
             {/* Sub-note */}
             <div className="px-5 pt-3">
                 <p className="text-[10px] text-neutral-400">
-                    기준일 {selectedDate ? fmtDate(selectedDate) : '—'} 진입가 대비 최근 스캔가 기준 · {winCount}/{snapshotData.length} 수익
+                    {t("snapshotBasis", { date: selectedDate ? fmtDate(selectedDate, locale) : '—', wins: String(winCount), total: String(snapshotData.length) })}
                 </p>
             </div>
 
@@ -733,15 +725,15 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
             {/* Summary row */}
             <div className="px-5 pb-4 grid grid-cols-3 gap-2">
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
-                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">후보 수</p>
-                    <p className="text-xs font-black mt-0.5">{effectiveCount}개</p>
+                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("candidateCount")}</p>
+                    <p className="text-xs font-black mt-0.5">{t("countUnit", { count: String(effectiveCount) })}</p>
                 </div>
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
-                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">커버</p>
-                    <p className="text-xs font-black mt-0.5">{snapshotData.length}개 ({Math.round(snapshotData.length / effectiveCount * 100)}%)</p>
+                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("coverage")}</p>
+                    <p className="text-xs font-black mt-0.5">{t("coverageValue", { count: String(snapshotData.length), percent: String(Math.round(snapshotData.length / effectiveCount * 100)) })}</p>
                 </div>
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
-                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">승률</p>
+                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("winRate")}</p>
                     <p className={cn(
                         "text-xs font-black mt-0.5",
                         isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"
@@ -759,6 +751,13 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 const EMPTY_DAILY_LIST: DailyItem[] = [];
 
 function BacktestContent() {
+    const t = useTranslations("backtest");
+    const locale = useLocale();
+    const strategyText = useStrategyText();
+    // 시가총액 하한 표기 — 한국어는 기존 프리셋 이름("500억+") 그대로, 영어·일본어는 그 언어 관습대로.
+    const capLabel = (eok: number) => locale === "ko"
+        ? (MKTCAP_PRESETS.find(p => p.value === eok)?.label ?? t("eokPlus", { value: String(eok) }))
+        : `${formatKrw(eok * 100_000_000, locale as "en" | "ja")}+`;
     const dispatch    = useAppDispatch();
     const router      = useRouter();
     const datesState  = useAppSelector(selectNcavDailyDates);
@@ -821,7 +820,7 @@ function BacktestContent() {
         if (pending) return pending;
         const request = (getScanDailyList(date, 'all') as Promise<{ success?: boolean; data?: Record<string, unknown>[] }>)
             .then(response => {
-                if (response?.success === false) throw new Error('스캔 목록을 불러오지 못했습니다.');
+                if (response?.success === false) throw new Error(t("scanListFailed"));
                 const list = (response?.data ?? []).map(item => ({
                     ...(item as Omit<DailyItem, 'strategies'>),
                     strategies: parseStrategies(item.strategies),
@@ -895,7 +894,7 @@ function BacktestContent() {
             if (!ok) return false;
         }
         if (minMarketCap > 0 && safeNum(item.market_cap) < minMarketCap) return false;
-        if (excludeHoldings && item.name.includes('홀딩스')) return false;
+        if (excludeHoldings && item.name.includes('홀딩스')) return false; // i18n-ignore 종목명 원문 매칭
         if (excludeDeficit && !(safeNum(item.eps) > 0)) return false;
         if (filterNcav !== 'all' && !(safeNum(item.ncav_ratio) >= parseFloat(filterNcav))) return false;
         if (applyReturn && filterReturn !== 'all') {
@@ -920,7 +919,7 @@ function BacktestContent() {
                 : null;
             return {
                 ...d,
-                label: fmtDate(d.scan_date),
+                label: fmtDate(d.scan_date, locale),
                 total_cnt: filteredCnt ?? ((d.ncav_cnt ?? 0) + (d.low_pbr_cnt ?? 0) + (d.low_per_cnt ?? 0) + (d.s_rim_cnt ?? 0)),
                 filtered: filteredCnt !== null,
             };
@@ -1064,12 +1063,12 @@ function BacktestContent() {
     }, [filteredList, currentPriceMap, splitAdjusted, currentLstnMap]);
 
     const formattedSelectedDate = selectedDate
-        ? `${selectedDate.slice(0, 4)}.${selectedDate.slice(4, 6)}.${selectedDate.slice(6, 8)}(${getDayKor(selectedDate)})`
+        ? `${selectedDate.slice(0, 4)}.${selectedDate.slice(4, 6)}.${selectedDate.slice(6, 8)}(${getDayKor(selectedDate, locale)})`
         : null;
 
     const latestScanDate = datesState.dates[0]?.scan_date;
     const formattedLatestDate = latestScanDate
-        ? `${latestScanDate.slice(0, 4)}.${latestScanDate.slice(4, 6)}.${latestScanDate.slice(6, 8)}(${getDayKor(latestScanDate)})`
+        ? `${latestScanDate.slice(0, 4)}.${latestScanDate.slice(4, 6)}.${latestScanDate.slice(6, 8)}(${getDayKor(latestScanDate, locale)})`
         : null;
 
     // 시계열 부족 시 현재가 기준 보간 결과 (항상 차트 표시용)
@@ -1096,12 +1095,12 @@ function BacktestContent() {
 
             <PageHeader
                 icon={<History size={18} strokeWidth={2.5} />}
-                title="전략 히스토리"
+                title={t("title")}
                 mobileTitleInNavigation
-                meta="기준일 후보 수 추이 · 기준일 대비 현재 주가 수익률 · 개별 종목 30일 차트"
+                meta={t("meta")}
                 actions={formattedLatestDate && (
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-light dark:bg-brand-muted/40 text-brand-ink">
-                        최신 {formattedLatestDate}
+                        {t("latestDate", { date: formattedLatestDate })}
                     </span>
                 )}
             />
@@ -1118,14 +1117,14 @@ function BacktestContent() {
                 {/* Error state */}
                 {datesState.state === 'rejected' && (
                     <div className="text-center py-16 text-sm text-neutral-400">
-                        데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+                        {t("loadFailed")}
                     </div>
                 )}
 
                 {/* Empty state */}
                 {!datesLoading && datesState.state === 'fulfilled' && datesState.dates.length === 0 && (
                     <div className="text-center py-16 text-sm text-neutral-400">
-                        스캔 이력 데이터가 없습니다.
+                        {t("noScanHistory")}
                     </div>
                 )}
 
@@ -1140,7 +1139,7 @@ function BacktestContent() {
                                 {/* ── 전략 필터 (전체 9종) ── */}
                                 <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-neutral-100 dark:border-border-subtle-dark">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider shrink-0">전략</span>
+                                        <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider shrink-0">{t("strategy")}</span>
                                         {STRATEGY_PRESETS_CLIENT.map(preset => {
                                             const isActive = filterStrategies.has(preset.id);
                                             const count = strategyCounts[preset.id] ?? 0;
@@ -1181,7 +1180,7 @@ function BacktestContent() {
                                             <button
                                                 onClick={() => setFilterStrategies(new Set())}
                                                 className="text-[10px] text-neutral-400 hover:text-brand-ink dark:hover:text-brand-ink ml-0.5"
-                                            >초기화</button>
+                                            >{t("reset")}</button>
                                         )}
                                     </div>
                                 </div>
@@ -1193,7 +1192,7 @@ function BacktestContent() {
                                             type="text"
                                             value={searchQuery}
                                             onChange={e => setSearchQuery(e.target.value)}
-                                            placeholder="종목명·티커"
+                                            placeholder={t("searchPlaceholder")}
                                             className="text-xs px-3 py-1.5 pr-6 rounded-lg border border-neutral-200 dark:border-border-subtle-dark bg-white dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 w-28 focus:outline-none focus:ring-1 focus:ring-brand-ink"
                                         />
                                         {searchQuery && (
@@ -1228,7 +1227,7 @@ function BacktestContent() {
                                                               : "border-brand bg-brand-light dark:bg-brand-muted/40 text-brand-ink z-10 relative"
                                                             : "border-neutral-200 dark:border-border-subtle-dark text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-500"
                                                     )}
-                                                >{v === 'all' ? '수익률' : v === 'win' ? '수익' : '손실'}</button>
+                                                >{t(v === 'all' ? "returnAll" : v === 'win' ? "returnWin" : "returnLoss")}</button>
                                             ))}
                                         </div>
                                     )}
@@ -1270,7 +1269,7 @@ function BacktestContent() {
                                         )}
                                     >
                                         <SlidersHorizontal size={10} />
-                                        고급
+                                        {t("advanced")}
                                         {(minMarketCap > 0 || excludeHoldings || excludeDeficit) && (
                                             <span className="w-3.5 h-3.5 flex items-center justify-center rounded-full bg-brand text-brand-on text-[8px] font-black">
                                                 {[minMarketCap > 0, excludeHoldings, excludeDeficit].filter(Boolean).length}
@@ -1280,7 +1279,7 @@ function BacktestContent() {
 
                                     {/* 전체 초기화 */}
                                     {hasAnyFilter && (
-                                        <button onClick={resetAll} className="text-[10px] text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 underline ml-0.5">전체 초기화</button>
+                                        <button onClick={resetAll} className="text-[10px] text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 underline ml-0.5">{t("resetAll")}</button>
                                     )}
 
                                     {/* 결과 종목 수 — 필터 적용 시 강조 */}
@@ -1294,7 +1293,7 @@ function BacktestContent() {
                                             "text-sm font-black tabular-nums leading-none",
                                             hasAnyFilter ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-200"
                                         )}>{filteredList.length}</span>
-                                        <span className="text-[10px] font-bold text-neutral-400">개</span>
+                                        <span className="text-[10px] font-bold text-neutral-400">{t("countSuffix")}</span>
                                         {filteredList.length !== historicalList.length && (
                                             <span className="text-[10px] font-medium text-neutral-400 ml-0.5">/ {historicalList.length}</span>
                                         )}
@@ -1304,22 +1303,22 @@ function BacktestContent() {
                                 {/* ── 적용된 조건 칩 — 무엇이 걸려있는지 한눈에 ── */}
                                 {(() => {
                                     const chips: { key: string; label: string; clear: () => void }[] = [];
-                                    if (searchQuery)        chips.push({ key: 'q',    label: `검색 "${searchQuery}"`, clear: () => setSearchQuery('') });
+                                    if (searchQuery)        chips.push({ key: 'q',    label: t("searchChip", { query: searchQuery }), clear: () => setSearchQuery('') });
                                     if (filterNcav !== 'all') chips.push({ key: 'ncav', label: `NCAV ≥${filterNcav}x`, clear: () => setFilterNcav('all') });
-                                    if (filterReturn !== 'all') chips.push({ key: 'ret', label: filterReturn === 'win' ? '수익' : '손실', clear: () => setFilterReturn('all') });
+                                    if (filterReturn !== 'all') chips.push({ key: 'ret', label: t(filterReturn === 'win' ? "returnWin" : "returnLoss"), clear: () => setFilterReturn('all') });
                                     if (filterPbr !== 'all') chips.push({ key: 'pbr',  label: `PBR ≤${filterPbr}`, clear: () => setFilterPbr('all') });
                                     if (filterPer !== 'all') chips.push({ key: 'per',  label: `PER ≤${filterPer}`, clear: () => setFilterPer('all') });
-                                    if (minMarketCap > 0)   chips.push({ key: 'cap',  label: `시총 ${MKTCAP_PRESETS.find(p => p.value === minMarketCap)?.label ?? `${minMarketCap}억+`}`, clear: () => setMinMarketCap(0) });
-                                    if (excludeHoldings)    chips.push({ key: 'hold', label: '홀딩스 제외', clear: () => setExcludeHoldings(false) });
-                                    if (excludeDeficit)     chips.push({ key: 'def',  label: '적자 제외',  clear: () => setExcludeDeficit(false) });
+                                    if (minMarketCap > 0)   chips.push({ key: 'cap',  label: t("capChip", { amount: capLabel(minMarketCap) }), clear: () => setMinMarketCap(0) });
+                                    if (excludeHoldings)    chips.push({ key: 'hold', label: t("excludeHoldings"), clear: () => setExcludeHoldings(false) });
+                                    if (excludeDeficit)     chips.push({ key: 'def',  label: t("excludeDeficit"),  clear: () => setExcludeDeficit(false) });
                                     if (chips.length === 0) return null;
                                     return (
                                         <div className="px-5 sm:px-6 pb-3 -mt-0.5 flex items-center gap-1.5 flex-wrap">
-                                            <span className="text-[10px] text-neutral-400 font-medium">적용:</span>
+                                            <span className="text-[10px] text-neutral-400 font-medium">{t("applied")}</span>
                                             {chips.map(c => (
                                                 <span key={c.key} className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-light dark:bg-brand-muted/30 border border-brand-light-hover dark:border-brand/50 text-brand-ink-hover dark:text-brand-ink">
                                                     {c.label}
-                                                    <button onClick={c.clear} className="hover:opacity-60" title="제거"><X size={9} /></button>
+                                                    <button onClick={c.clear} className="hover:opacity-60" title={t("remove")}><X size={9} /></button>
                                                 </span>
                                             ))}
                                         </div>
@@ -1331,7 +1330,7 @@ function BacktestContent() {
                                     <div className="px-5 sm:px-6 pb-4 pt-3 border-t border-neutral-100 dark:border-border-subtle-dark flex flex-wrap items-center gap-x-5 gap-y-3">
                                         {/* 시가총액 */}
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">시가총액</span>
+                                            <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">{t("marketCap")}</span>
                                             {MKTCAP_PRESETS.map(p => (
                                                 <button
                                                     key={p.value}
@@ -1342,16 +1341,16 @@ function BacktestContent() {
                                                             ? "bg-brand border-brand text-brand-on"
                                                             : "bg-white dark:bg-transparent border-neutral-200 dark:border-border-subtle-dark text-neutral-500 hover:border-neutral-300 dark:hover:border-neutral-500"
                                                     )}
-                                                >{p.label}</button>
+                                                >{p.value === 0 ? (locale === "ko" ? p.label : t("all")) : capLabel(p.value)}</button>
                                             ))}
                                         </div>
                                         <div className="w-px h-4 bg-neutral-200 dark:bg-surface-dark-elevated hidden sm:block" />
                                         {/* 제외 조건 */}
                                         <div className="flex items-center gap-4 flex-wrap">
-                                            <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">제외</span>
+                                            <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">{t("exclude")}</span>
                                             {[
-                                                { label: '홀딩스', value: excludeHoldings, set: setExcludeHoldings },
-                                                { label: '적자 기업', value: excludeDeficit, set: setExcludeDeficit },
+                                                { label: t("holdings"), value: excludeHoldings, set: setExcludeHoldings },
+                                                { label: t("deficitCompanies"), value: excludeDeficit, set: setExcludeDeficit },
                                             ].map(opt => (
                                                 <label key={opt.label} className="flex items-center gap-1.5 cursor-pointer select-none">
                                                     <input type="checkbox" checked={opt.value} onChange={e => opt.set(e.target.checked)} className="rounded accent-brand" />
@@ -1368,7 +1367,7 @@ function BacktestContent() {
                         {/* ── View Tabs ── */}
                         <div className="flex items-end gap-0 border-b border-neutral-200 dark:border-border-subtle-dark -mb-2">
                             {(['history', 'portfolio', 'stocks'] as const).map(tab => {
-                                const labels = { history: '히스토리', portfolio: '포트폴리오', stocks: '종목 목록' };
+                                const labels = { history: t("tab.history"), portfolio: t("tab.portfolio"), stocks: t("tab.stocks") };
                                 return (
                                     <button
                                         key={tab}
@@ -1396,7 +1395,7 @@ function BacktestContent() {
                                                 : "border-neutral-200 dark:border-border-subtle-dark text-neutral-400 hover:border-neutral-300"
                                         )}
                                     >
-                                        병합조정 {splitAdjusted ? 'ON' : 'OFF'}
+                                        {t("splitAdjusted", { state: splitAdjusted ? 'ON' : 'OFF' })}
                                     </button>
                                 </div>
                             )}
@@ -1404,7 +1403,7 @@ function BacktestContent() {
 
                         {/* ── 탭 사용 설명 ── */}
                         {(() => {
-                            const help = TAB_HELP[viewTab as ViewTabId];
+                            const help = { title: t(`help.${viewTab as ViewTabId}.title`), desc: t(`help.${viewTab as ViewTabId}.desc`) };
                             return (
                                 <div className="flex items-start gap-2.5 rounded-xl bg-brand-light dark:bg-brand-muted/20 border border-brand-light-hover dark:border-brand/40 px-4 py-3">
                                     <Info size={14} className="text-brand-ink shrink-0 mt-0.5" />
@@ -1424,12 +1423,12 @@ function BacktestContent() {
                         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 shadow-sm">
                             <div className="flex items-center gap-2 mb-4">
                                 <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                                    일별 후보 수 추이 (필터 반영)
+                                    {t("dailyCandidates")}
                                 </p>
                                 {historyLoadedCount < datesState.dates.length && (
                                     <span className="flex items-center gap-1 text-[10px] text-neutral-400">
                                         {!history && <Loader2 size={11} className="animate-spin text-brand-ink/60" />}
-                                        {history ? '필터 반영 집계' : '필터 반영 집계 중'} {historyLoadedCount}/{datesState.dates.length}
+                                        {t(history ? "aggregated" : "aggregating", { loaded: String(historyLoadedCount), total: String(datesState.dates.length) })}
                                     </span>
                                 )}
                             </div>
@@ -1446,7 +1445,7 @@ function BacktestContent() {
                                     <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={32} />
                                     <RTooltip
                                         contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb', background: 'white' }}
-                                        formatter={(value: unknown) => [String(value), '후보 수']}
+                                        formatter={(value: unknown) => [String(value), t("candidateCount")]}
                                         labelFormatter={(label: string) => label}
                                     />
                                     <Bar
@@ -1467,11 +1466,11 @@ function BacktestContent() {
                             </ResponsiveContainer>
                             {formattedSelectedDate && (
                                 <p className="mt-2 text-[11px] text-neutral-400 text-center">
-                                    선택한 기준일:
+                                    {t("selectedBaseDate")}
                                     <span className="font-bold text-neutral-700 dark:text-neutral-300 ml-1">{formattedSelectedDate}</span>
                                     {isLatestDate && (
                                         <span className="ml-1.5 text-[10px] bg-brand-light dark:bg-brand-muted/40 text-brand-ink px-1.5 py-0.5 rounded font-bold">
-                                            최신
+                                            {t("latest")}
                                         </span>
                                     )}
                                 </p>
@@ -1482,18 +1481,18 @@ function BacktestContent() {
                         {stats && !loadingList && (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 {[
-                                    { label: '후보 수',    value: `${stats.cnt}개`,     color: '' },
-                                    { label: '평균 NCAV',  value: stats.avgNcav > 0 ? `${stats.avgNcav.toFixed(2)}x` : '—', color: '' },
-                                    { label: '평균 PBR',   value: stats.avgPbr > 0  ? stats.avgPbr.toFixed(2) : '—', color: '' },
+                                    { label: t("candidateCount"), value: t("countUnit", { count: String(stats.cnt) }), color: '' },
+                                    { label: t("avgNcav"),  value: stats.avgNcav > 0 ? `${stats.avgNcav.toFixed(2)}x` : '—', color: '' },
+                                    { label: t("avgPbr"),   value: stats.avgPbr > 0  ? stats.avgPbr.toFixed(2) : '—', color: '' },
                                     !isLatestDate && stats.avgReturn !== null
                                         ? {
-                                            label: splitAdjusted ? '평균수익률(조정)' : '평균 수익률',
+                                            label: t(splitAdjusted ? "avgReturnAdjusted" : "avgReturn"),
                                             value: `${stats.avgReturn >= 0 ? '+' : ''}${stats.avgReturn.toFixed(1)}%`,
                                             color: stats.avgReturn >= 0
                                                 ? 'text-emerald-600 dark:text-emerald-400'
                                                 : 'text-red-500 dark:text-red-400',
                                           }
-                                        : { label: '평균 PER', value: stats.avgPer > 0 ? stats.avgPer.toFixed(1) : '—', color: '' },
+                                        : { label: t("avgPer"), value: stats.avgPer > 0 ? stats.avgPer.toFixed(1) : '—', color: '' },
                                 ].map(card => (
                                     <div key={card.label} className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-4 text-center">
                                         <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{card.label}</p>
@@ -1522,10 +1521,7 @@ function BacktestContent() {
                                         <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 px-4 py-3">
                                             <Info size={14} className="text-amber-500 shrink-0 mt-0.5" />
                                             <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
-                                                후속 스캔 데이터가 부족해
-                                                <span className="font-bold"> 현재가 기준 보간</span> 시뮬레이션을 표시합니다.
-                                                기준일({formattedSelectedDate ?? '—'}) 진입가(0%) → 최근 스캔가를 선형 보간한 추정치이며,
-                                                실제 스캔 데이터가 쌓이면 자동으로 실측 시계열로 전환됩니다.
+                                                {t.rich("interpolationNote", { date: formattedSelectedDate ?? '—', b: chunks => <span className="font-bold">{chunks}</span> })}
                                             </p>
                                         </div>
                                     )}
@@ -1545,9 +1541,9 @@ function BacktestContent() {
                                 /* 후보 없음 또는 가격 데이터 없음 */
                                 <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
                                     <Info size={20} className="text-neutral-300" />
-                                    <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">표시할 데이터가 없습니다</p>
+                                    <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("noData")}</p>
                                     <p className="text-[11px] text-neutral-400 max-w-xs leading-relaxed">
-                                        선택한 날짜의 후보 종목이 없거나 가격 데이터를 로드하지 못했습니다. 다른 날짜를 선택하거나 필터를 초기화해 보세요.
+                                        {t("noDataHint")}
                                     </p>
                                 </div>
                             )}
@@ -1557,7 +1553,7 @@ function BacktestContent() {
                                 <>
                                     <div className="border-t border-neutral-200 dark:border-border-subtle-dark pt-4">
                                         <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-3">
-                                            종목별 수익률 스냅샷
+                                            {t("snapshot")}
                                         </p>
                                     </div>
                                     <PortfolioSnapshotChart
@@ -1584,7 +1580,7 @@ function BacktestContent() {
                         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden shadow-sm">
                             <div className="px-5 sm:px-6 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-3">
                                 <p className="text-sm font-black text-neutral-900 dark:text-white">
-                                    {formattedSelectedDate ? `${formattedSelectedDate} 후보 종목` : '후보 종목'}
+                                    {formattedSelectedDate ? t("candidatesOn", { date: formattedSelectedDate }) : t("candidates")}
                                 </p>
                                 {loadingList && <Loader2 size={13} className="animate-spin text-neutral-400" />}
                                 {!loadingList && historicalList.length > 0 && (
@@ -1595,14 +1591,14 @@ function BacktestContent() {
                                             : "text-neutral-400"
                                     )}>
                                         <span className="text-xs font-black tabular-nums">{filteredList.length}</span>
-                                        <span className="text-[10px] font-bold">개</span>
+                                        <span className="text-[10px] font-bold">{t("countSuffix")}</span>
                                         {filteredList.length !== historicalList.length && (
                                             <span className="text-[10px] font-medium text-neutral-400">/ {historicalList.length}</span>
                                         )}
                                     </span>
                                 )}
                                 {!isLatestDate && currentPriceMap.size > 0 && (
-                                    <span className="ml-auto text-[10px] text-neutral-400 font-medium">현재가 기준 수익률</span>
+                                    <span className="ml-auto text-[10px] text-neutral-400 font-medium">{t("returnVsCurrent")}</span>
                                 )}
                             </div>
 
@@ -1612,11 +1608,11 @@ function BacktestContent() {
                                 </div>
                             ) : historicalList.length === 0 ? (
                                 <p className="text-center py-14 text-sm text-neutral-400">
-                                    해당 날짜의 후보 데이터가 없습니다.
+                                    {t("noCandidateData")}
                                 </p>
                             ) : filteredList.length === 0 ? (
                                 <p className="text-center py-14 text-sm text-neutral-400">
-                                    필터 조건에 맞는 종목이 없습니다.
+                                    {t("noFilterMatch")}
                                 </p>
                             ) : (
                                 <>
@@ -1629,11 +1625,11 @@ function BacktestContent() {
                                                 ? "grid-cols-[minmax(160px,2.5fr)_80px_90px_90px_68px_68px_48px]"
                                                 : "grid-cols-[minmax(160px,2.5fr)_80px_90px_90px_80px_68px_68px_48px]"
                                         )}>
-                                            <SortTh label="종목명"    sortKey="name"       current={sortKey} order={sortOrder} onToggle={toggleSort} />
-                                            <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">전략</div>
-                                            <SortTh label="NCAV 비율" sortKey="ncav_ratio"  current={sortKey} order={sortOrder} onToggle={toggleSort} />
-                                            <SortTh label="기준일 주가" sortKey="last_price" current={sortKey} order={sortOrder} onToggle={toggleSort} />
-                                            {!isLatestDate && <SortTh label="수익률" sortKey="return_pct" current={sortKey} order={sortOrder} onToggle={toggleSort} />}
+                                            <SortTh label={t("colName")}    sortKey="name"       current={sortKey} order={sortOrder} onToggle={toggleSort} />
+                                            <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">{t("strategy")}</div>
+                                            <SortTh label={t("colNcav")} sortKey="ncav_ratio"  current={sortKey} order={sortOrder} onToggle={toggleSort} />
+                                            <SortTh label={t("colBasePrice")} sortKey="last_price" current={sortKey} order={sortOrder} onToggle={toggleSort} />
+                                            {!isLatestDate && <SortTh label={t("return")} sortKey="return_pct" current={sortKey} order={sortOrder} onToggle={toggleSort} />}
                                             <SortTh label="PBR"       sortKey="pbr"         current={sortKey} order={sortOrder} onToggle={toggleSort} />
                                             <SortTh label="PER"       sortKey="per"         current={sortKey} order={sortOrder} onToggle={toggleSort} />
                                             <div />
@@ -1675,7 +1671,7 @@ function BacktestContent() {
                                                                 <div className="flex flex-wrap gap-1">
                                                                     {strats.slice(0, 2).map(s => (
                                                                         <span key={s} className={cn("px-1.5 py-0.5 rounded text-[9px] font-bold", STRATEGY_BADGE[s] ?? "bg-surface-canvas dark:bg-surface-dark-elevated text-neutral-500")}>
-                                                                            {STRATEGY_LABEL[s] ?? s}
+                                                                            {strategyText(s)}
                                                                         </span>
                                                                     ))}
                                                                     {strats.length > 2 && (
@@ -1807,7 +1803,7 @@ function BacktestContent() {
 
                                                         <div className="grid grid-cols-3 gap-2">
                                                             <div className="text-center p-2.5 bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl">
-                                                                <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">기준가</p>
+                                                                <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("basePrice")}</p>
                                                                 <p className="text-xs font-mono font-bold mt-0.5 tabular-nums">
                                                                     {item.last_price > 0 ? item.last_price.toLocaleString() : '—'}
                                                                 </p>
@@ -1815,7 +1811,7 @@ function BacktestContent() {
 
                                                             {!isLatestDate ? (
                                                                 <div className="text-center p-2.5 bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl">
-                                                                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">수익률</p>
+                                                                    <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("return")}</p>
                                                                     <p className={cn(
                                                                         "text-xs font-mono font-bold mt-0.5 tabular-nums",
                                                                         returnPct === null
@@ -1880,6 +1876,7 @@ function BacktestContent() {
 // ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function BacktestPage() {
+    const t = useTranslations("backtest");
     const { data: session, status } = useSession();
     const isAdmin = (session?.user as any)?.role === "admin";
 
@@ -1894,7 +1891,7 @@ export default function BacktestPage() {
     if (!isAdmin) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas gap-3">
-                <p className="text-sm font-bold text-neutral-500 dark:text-neutral-400">준비 중인 기능입니다.</p>
+                <p className="text-sm font-bold text-neutral-500 dark:text-neutral-400">{t("comingSoon")}</p>
             </div>
         );
     }

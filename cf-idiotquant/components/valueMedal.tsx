@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { computeValueScore, type ValueTone } from "@/lib/utils/valueScore";
 
@@ -20,6 +21,7 @@ const MEDAL_TONE: Record<ValueTone, string> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function ValueMedal({ item, size = "sm" }: { item: any; size?: "sm" | "lg" }) {
+    const t = useTranslations("common.valueMedal");
     const v = computeValueScore(item);
     return (
         <span
@@ -28,7 +30,7 @@ export function ValueMedal({ item, size = "sm" }: { item: any; size?: "sm" | "lg
                 size === "lg" ? "px-2.5 py-1 text-sm" : "px-1.5 py-0.5 text-[11px]",
                 MEDAL_TONE[v.tone]
             )}
-            title={`저평가 점수 ${v.score}/100 · ${v.label}등급 (NCAV·PBR·PER·ROE 종합)`}
+            title={t("title", { score: v.score, label: v.label })}
         >
             <span aria-hidden>{v.medal}</span>{v.score}
         </span>

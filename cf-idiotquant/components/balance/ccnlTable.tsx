@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import * as ScrollArea from "@radix-ui/react-scroll-area";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { KoreaInvestmentOverseasCcnl, KoreaInvestmentOverseasCcnlOutput } from "@/lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketSlice";
@@ -10,39 +11,40 @@ interface Props {
     className?: string;
 }
 
-const HEADERS: { key: keyof KoreaInvestmentOverseasCcnlOutput | "actions"; label: string; small?: boolean }[] = [
-    { key: "ord_dt", label: "주문일자", small: true },
-    { key: "ord_tmd", label: "주문시각", small: true },
-    { key: "odno", label: "주문번호" },
-    { key: "orgn_odno", label: "원주문번호" },
-    { key: "prdt_name", label: "상품명" },
-    { key: "sll_buy_dvsn_cd_name", label: "매도/매수" },
-    { key: "tr_mket_name", label: "거래시장" },
-    { key: "tr_crcy_cd", label: "통화" },
-    { key: "tr_natn_name", label: "국가" },
-    { key: "ft_ord_qty", label: "주문수량" },
-    { key: "ft_ccld_qty", label: "체결수량" },
-    { key: "nccs_qty", label: "미체결수량" },
-    { key: "ft_ord_unpr3", label: "주문단가" },
-    { key: "ft_ccld_unpr3", label: "체결단가" },
-    { key: "ft_ccld_amt3", label: "체결금액" },
-    { key: "prcs_stat_name", label: "처리상태" },
-    { key: "rjct_rson_name", label: "거부사유" },
-    { key: "loan_dt", label: "대출일자", small: true },
-    { key: "usa_amk_exts_rqst_yn", label: "미국애프터마켓연장" },
-    { key: "splt_buy_attr_name", label: "분할속성" },
-    { key: "actions", label: "동작" },
+const HEADERS: { key: keyof KoreaInvestmentOverseasCcnlOutput | "actions"; small?: boolean }[] = [
+    { key: "ord_dt", small: true },
+    { key: "ord_tmd", small: true },
+    { key: "odno" },
+    { key: "orgn_odno" },
+    { key: "prdt_name" },
+    { key: "sll_buy_dvsn_cd_name" },
+    { key: "tr_mket_name" },
+    { key: "tr_crcy_cd" },
+    { key: "tr_natn_name" },
+    { key: "ft_ord_qty" },
+    { key: "ft_ccld_qty" },
+    { key: "nccs_qty" },
+    { key: "ft_ord_unpr3" },
+    { key: "ft_ccld_unpr3" },
+    { key: "ft_ccld_amt3" },
+    { key: "prcs_stat_name" },
+    { key: "rjct_rson_name" },
+    { key: "loan_dt", small: true },
+    { key: "usa_amk_exts_rqst_yn" },
+    { key: "splt_buy_attr_name" },
+    { key: "actions" },
 ];
 
 export default function OverseasCcnlTable({ data, className = "" }: Props) {
+    const t = useTranslations("balanceOrders");
     const rows = data?.output ?? [];
 
     return (
         <div className={`w-full ${className}`}>
             {/* 상태 바 */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs text-neutral-500 dark:text-neutral-400">
-                <span className="font-bold text-neutral-700 dark:text-neutral-200">주문체결내역</span>
-                <span>상태: <span className="font-medium">{data?.state}</span></span>
+                <span className="font-bold text-neutral-700 dark:text-neutral-200">{t("ccnlTitle")}</span>
+                <span>{t("statusLabel")} <span className="font-medium">{data?.state}</span></span>
                 {data?.msg1 && <span className="text-neutral-400 truncate">{data?.rt_cd} · {data?.msg1}</span>}
             </div>
 
@@ -54,7 +56,7 @@ export default function OverseasCcnlTable({ data, className = "" }: Props) {
                                 <tr>
                                     {HEADERS.map((h, idx) => (
                                         <th key={String(h.key)} className={`px-3 py-2 text-left text-xs font-medium uppercase tracking-wider border-b sticky top-0 z-20 bg-white dark:!bg-black`} style={idx === 0 ? { position: "sticky", left: 0, zIndex: 30 } : {}}>
-                                            {h.label}
+                                            {t(`col.${String(h.key)}` as never)}
                                         </th>
                                     ))}
                                 </tr>
@@ -63,7 +65,7 @@ export default function OverseasCcnlTable({ data, className = "" }: Props) {
                                 {rows.length === 0 ? (
                                     <tr>
                                         <td colSpan={HEADERS.length} className="p-6 text-center text-sm">
-                                            결과가 없습니다.
+                                            {t("noResult")}
                                         </td>
                                     </tr>
                                 ) : (
@@ -74,8 +76,8 @@ export default function OverseasCcnlTable({ data, className = "" }: Props) {
                                                     return (
                                                         <td key={`cell-${rIndex}-${cIndex}`} className="px-3 py-2 whitespace-nowrap border-b">
                                                             <div className="flex gap-2">
-                                                                <button className="text-xs px-2 py-1 rounded-md !bg-slate-100 dark:!bg-slate-900 hover:!bg-slate-200">상세</button>
-                                                                <button className="text-xs px-2 py-1 rounded-md bg-neutral-100 dark:!bg-slate-900 hover:!bg-neutral-100 dark:bg-neutral-800">취소</button>
+                                                                <button className="text-xs px-2 py-1 rounded-md !bg-slate-100 dark:!bg-slate-900 hover:!bg-slate-200">{t("detail")}</button>
+                                                                <button className="text-xs px-2 py-1 rounded-md bg-neutral-100 dark:!bg-slate-900 hover:!bg-neutral-100 dark:bg-neutral-800">{t("cancel")}</button>
                                                             </div>
                                                         </td>
                                                     );

@@ -5,6 +5,7 @@ import { apiRequest } from "@/lib/features/apiRequest";
 import { scanRequestKey } from "@/lib/utils/scanRequest";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
+import { formatKrw } from "@/i18n/money";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
@@ -137,7 +138,7 @@ function buildMix(list: any[], keyOf: (i: any) => string, colorAt: (idx: number,
     const head = sorted.slice(0, top);
     const restCount = sorted.slice(top).reduce((acc, [, n]) => acc + n, 0);
     const segs = head.map(([name, n], idx) => ({ name, n, pct: (n / known) * 100, color: colorAt(idx, name) }));
-    if (restCount > 0) segs.push({ name: '그 외', n: restCount, pct: (restCount / known) * 100, color: MIX_COLORS[5] });
+    if (restCount > 0) segs.push({ name: '그 외', n: restCount, pct: (restCount / known) * 100, color: MIX_COLORS[5] }); // i18n-ignore 내부 구분값, 화면은 otherSectors
     const top3 = sorted.slice(0, 3).reduce((acc, [, n]) => acc + n, 0);
     return { segs, known, top3Pct: (top3 / known) * 100, topNames: sorted.slice(0, 3).map(([nm]) => nm) };
 }
@@ -147,7 +148,7 @@ function buildMix(list: any[], keyOf: (i: any) => string, colorAt: (idx: number,
 function MixRow({ label, mix, strategy = false }: { label: string; mix: Mix; strategy?: boolean }) {
     const t = useTranslations("screener");
     const strategyText = useStrategyText();
-    const nameFor = (name: string) => strategy ? strategyText(name) : name === "그 외" ? t("otherSectors") : name;
+    const nameFor = (name: string) => strategy ? strategyText(name) : name === "그 외" ? t("otherSectors") : name; // i18n-ignore 내부 구분값
     return (
         <div className="flex items-start gap-2.5">
             <span className="w-16 shrink-0 break-words pt-[5px] text-xs font-extrabold text-neutral-400">{label}</span>
@@ -194,8 +195,7 @@ const parseViewMode = (value: string | null | undefined): ViewMode =>
 type MetricKey = "ncav_ratio" | "pbr" | "per" | "roe";
 type HighlightMap = Partial<Record<MetricKey, (i: any) => boolean>>;
 // 상세 분석 화면의 S-RIM 카드는 ROE를 당기순이익÷자본총계(연결 전체)로 계산해 값이 다르다.
-// 같은 이름으로 다른 값이 보이면 데이터 오류로 오해하므로 양쪽에 기준을 명시한다.
-const ROE_BASIS_HINT = "ROE = EPS ÷ BPS (지배주주 기준). 상세 분석의 S-RIM 카드는 당기순이익÷자본총계(연결 전체) 기준이라 지주회사 등에서는 값이 다를 수 있습니다.";
+// 같은 이름으로 다른 값이 보이면 데이터 오류로 오해하므로 양쪽에 기준을 명시한다(문구는 screener.view.roeBasisHint).
 const STRATEGY_HIGHLIGHT: Record<string, HighlightMap> = {
     ncav:           { ncav_ratio: i => safeNum(i.ncav_ratio) >= 1.0 },
     near_ncav:      { ncav_ratio: i => safeNum(i.ncav_ratio) >= 0.7 && safeNum(i.ncav_ratio) < 1.0 },
@@ -267,6 +267,7 @@ function SortableHeader({ label, sortKey: key, currentKey, order, onToggle, rele
     relevant?: boolean;
     title?: string;
 }) {
+    const t = useTranslations("screener");
     const active = currentKey === key;
     const ascending = order === "asc";
     const SortIcon = active ? (ascending ? ArrowUp : ArrowDown) : ArrowDownUp;
@@ -274,7 +275,7 @@ function SortableHeader({ label, sortKey: key, currentKey, order, onToggle, rele
         <button
             type="button"
             title={title}
-            aria-label={active ? `${label}, ${ascending ? "오름차순" : "내림차순"} 정렬 중` : `${label} 정렬`}
+            aria-label={active ? t(ascending ? "view.sortingAsc" : "view.sortingDesc", { label }) : t("view.sortBy", { label })}
             onClick={() => onToggle(key)}
             className={cn(
                 styles.sortControl,
@@ -415,11 +416,12 @@ interface SavedFilterSet { id: string; name: string; qs: string }
 function DrawerCard({ label, remain, dashed, span2, children }: {
     label: string; remain?: number; dashed?: boolean; span2?: boolean; children: React.ReactNode;
 }) {
+    const t = useTranslations("screener");
     return (
         <div className={cn(styles.drawerCard, dashed && styles.drawerSaved, span2 && "sm:col-span-2")}>
             <div className={styles.drawerCardHeading}>
                 <h3>{label}</h3>
-                {remain !== undefined && <span className="tabular-nums">{remain.toLocaleString('ko-KR')}개</span>}
+                {remain !== undefined && <span className="tabular-nums">{t("filter.remain", { count: remain })}</span>}
             </div>
             <div className={styles.drawerCardBody}>
                 {children}
@@ -533,6 +535,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const [country, setCountry] = useState<"KR" | "US">(() =>
         sharedDiscovery?.country ?? ((searchParams.get('country') ?? saved.country) === 'US' ? 'US' : 'KR')
     );
+    // 금액 조건 표기 — 한국어는 기존 "500억"·"50M달러" 그대로, 영어·일본어는 그 언어 관습대로.
+    const eokLabel = useCallback((value: number) => locale === 'ko'
+        ? t("filter.eok", { value: String(value) })
+        : formatKrw(value * 100_000_000, locale as 'en' | 'ja'), [locale, t]);
+    const amountLabel = useCallback((value: number) => country === 'US'
+        ? t("filter.usdM", { value: String(value) })
+        : eokLabel(value), [country, eokLabel, t]);
     const urlExclude = useMemo(() => searchParams.get('exclude')?.split(',') ?? null, [searchParams]);
     const initExclude = (key: string): boolean =>
         urlExclude ? urlExclude.includes(key) : (Array.isArray(saved.exclude) && saved.exclude.includes(key));
@@ -967,10 +976,10 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         const steps: { label: string; patch: Partial<ScreenerFilters> }[] = [
             { label: t("all"),      patch: {} },
             { label: t("strategy"),      patch: { strategies: filters.strategies } },
-            { label: '가치 지표', patch: { minMarketCap: filters.minMarketCap, maxPbr: filters.maxPbr, maxPer: filters.maxPer, minNcav: filters.minNcav } },
-            { label: '수익·제외', patch: { minRoe: filters.minRoe, minIncomeTax: filters.minIncomeTax, maxIncomeTax: filters.maxIncomeTax, excludeDeficit: filters.excludeDeficit, excludeHoldings: filters.excludeHoldings, excludePreferred: filters.excludePreferred, excludeAdr: filters.excludeAdr, excludeChinaSmall: filters.excludeChinaSmall, excludeChina: filters.excludeChina, excludeLowLiquidity: filters.excludeLowLiquidity, excludeCashBurn: filters.excludeCashBurn, excludeOutliers: filters.excludeOutliers } },
-            { label: '시장·업종', patch: { markets: filters.markets, sectors: filters.sectors } },
-            { label: '위치·유동성', patch: { maxW52Pos: filters.maxW52Pos, excludeHalted: filters.excludeHalted, excludeManaged: filters.excludeManaged, excludeDelisting: filters.excludeDelisting } },
+            { label: t("filter.stepValue"), patch: { minMarketCap: filters.minMarketCap, maxPbr: filters.maxPbr, maxPer: filters.maxPer, minNcav: filters.minNcav } },
+            { label: t("filter.stepProfit"), patch: { minRoe: filters.minRoe, minIncomeTax: filters.minIncomeTax, maxIncomeTax: filters.maxIncomeTax, excludeDeficit: filters.excludeDeficit, excludeHoldings: filters.excludeHoldings, excludePreferred: filters.excludePreferred, excludeAdr: filters.excludeAdr, excludeChinaSmall: filters.excludeChinaSmall, excludeChina: filters.excludeChina, excludeLowLiquidity: filters.excludeLowLiquidity, excludeCashBurn: filters.excludeCashBurn, excludeOutliers: filters.excludeOutliers } },
+            { label: t("filter.stepMarket"), patch: { markets: filters.markets, sectors: filters.sectors } },
+            { label: t("filter.stepPosition"), patch: { maxW52Pos: filters.maxW52Pos, excludeHalted: filters.excludeHalted, excludeManaged: filters.excludeManaged, excludeDelisting: filters.excludeDelisting } },
         ];
         let acc = { ...none };
         return steps.map(s => {
@@ -1036,7 +1045,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             addEtfHoldings({ market: country, holdings: selectedEtfHoldings });
             router.push("/etfs/draft");
         } catch (error) {
-            setEtfSelectionError(error instanceof Error && !(error instanceof DOMException) ? error.message : "초안을 저장하지 못했어요.");
+            setEtfSelectionError(error instanceof Error && !(error instanceof DOMException) ? error.message : t("view.etfSaveFailed"));
         }
     };
     const comparisonFor = (ticker: string): ComparisonChoice | undefined => compareMode ? {
@@ -1098,7 +1107,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
     const scanDate = ncavDailyList.scanDate;
     const formattedDate = scanDate
-        ? `${scanDate.slice(0, 4)}.${scanDate.slice(4, 6)}.${scanDate.slice(6, 8)}${weeklyPeriod ? " 주간" : ""}`
+        ? (date => weeklyPeriod ? t("view.weeklyDate", { date }) : date)(`${scanDate.slice(0, 4)}.${scanDate.slice(4, 6)}.${scanDate.slice(6, 8)}`)
         : null;
     const prevDate = ncavDailyList.prevDate;
     const formattedPrevDate = prevDate
@@ -1150,30 +1159,30 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
     // 현재 걸려 있는 상세 조건 목록 — 서랍 카운트·빈 결과 제안이 공유한다
     const activeConditions = useMemo(() => ([
-        minIncomeTax !== null && { label: `법인세 등 ≥ ${minIncomeTax}${country === 'US' ? 'M달러' : '억'}`, override: { minIncomeTax: null }, clear: () => setMinIncomeTax(null) },
-        maxIncomeTax !== null && { label: `법인세 등 ≤ ${maxIncomeTax}${country === 'US' ? 'M달러' : '억'}`, override: { maxIncomeTax: null }, clear: () => setMaxIncomeTax(null) },
-        minMarketCap > 0 && { label: `시총 ${minMarketCap}${country === 'US' ? 'M달러' : '억'}+`, override: { minMarketCap: 0 } as Partial<ScreenerFilters>, clear: () => setMinMarketCap(0) },
+        minIncomeTax !== null && { label: t("filter.taxMin", { amount: amountLabel(minIncomeTax) }), override: { minIncomeTax: null }, clear: () => setMinIncomeTax(null) },
+        maxIncomeTax !== null && { label: t("filter.taxMax", { amount: amountLabel(maxIncomeTax) }), override: { maxIncomeTax: null }, clear: () => setMaxIncomeTax(null) },
+        minMarketCap > 0 && { label: t("filter.capMin", { amount: amountLabel(minMarketCap) }), override: { minMarketCap: 0 } as Partial<ScreenerFilters>, clear: () => setMinMarketCap(0) },
         maxPbr > 0       && { label: `PBR ≤ ${maxPbr}`,        override: { maxPbr: 0 } as Partial<ScreenerFilters>,       clear: () => setMaxPbr(0) },
         maxPer > 0       && { label: `PER ≤ ${maxPer}`,        override: { maxPer: 0 } as Partial<ScreenerFilters>,       clear: () => setMaxPer(0) },
         minNcav > 0      && { label: `NCAV ≥ ${minNcav}`,      override: { minNcav: 0 } as Partial<ScreenerFilters>,      clear: () => setMinNcav(0) },
         minRoe > 0       && { label: `ROE ≥ ${minRoe}%`,       override: { minRoe: 0 } as Partial<ScreenerFilters>,       clear: () => setMinRoe(0) },
-        excludeDeficit   && { label: '적자 기업 제외',           override: { excludeDeficit: false } as Partial<ScreenerFilters>,   clear: () => setExcludeDeficit(false) },
-        excludeHoldings  && { label: '홀딩스 제외',              override: { excludeHoldings: false } as Partial<ScreenerFilters>,  clear: () => setExcludeHoldings(false) },
-        excludePreferred && { label: '우선주 제외',              override: { excludePreferred: false } as Partial<ScreenerFilters>, clear: () => setExcludePreferred(false) },
-        country === 'US' && excludeAdr && { label: 'ADR 제외', override: { excludeAdr: false } as Partial<ScreenerFilters>, clear: () => setExcludeAdr(false) },
-        excludeChinaSmall && { label: '중국 소재 소형주 제외', override: { excludeChinaSmall: false } as Partial<ScreenerFilters>, clear: () => setExcludeChinaSmall(false) },
-        excludeChina && { label: '중국 소재 기업 제외', override: { excludeChina: false } as Partial<ScreenerFilters>, clear: () => setExcludeChina(false) },
-        excludeLowLiquidity && { label: '저유동성 제외', override: { excludeLowLiquidity: false } as Partial<ScreenerFilters>, clear: () => setExcludeLowLiquidity(false) },
-        excludeCashBurn && { label: '지속 현금 소진 제외', override: { excludeCashBurn: false } as Partial<ScreenerFilters>, clear: () => setExcludeCashBurn(false) },
-        excludeOutliers && { label: '극단값 제외', override: { excludeOutliers: false } as Partial<ScreenerFilters>, clear: () => setExcludeOutliers(false) },
-        excludeHalted    && { label: '거래정지 제외',             override: { excludeHalted: false } as Partial<ScreenerFilters>,    clear: () => setExcludeHalted(false) },
-        excludeManaged   && { label: '관리종목 제외',             override: { excludeManaged: false } as Partial<ScreenerFilters>,   clear: () => setExcludeManaged(false) },
-        excludeDelisting && { label: '정리매매 제외',             override: { excludeDelisting: false } as Partial<ScreenerFilters>, clear: () => setExcludeDelisting(false) },
-        maxW52Pos > 0    && { label: `52주 저점권 ${maxW52Pos}%`, override: { maxW52Pos: 0 } as Partial<ScreenerFilters>,            clear: () => setMaxW52Pos(0) },
-        sectors.size > 0 && { label: `업종 ${sectors.size}개`,    override: { sectors: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setSectors(new Set()) },
-        markets.size > 0 && { label: `시장 ${Array.from(markets).join('·')}`, override: { markets: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setMarkets(new Set()) },
+        excludeDeficit   && { label: t("filter.excludeDeficitCompanies"),           override: { excludeDeficit: false } as Partial<ScreenerFilters>,   clear: () => setExcludeDeficit(false) },
+        excludeHoldings  && { label: t("filter.excludeHoldings"),              override: { excludeHoldings: false } as Partial<ScreenerFilters>,  clear: () => setExcludeHoldings(false) },
+        excludePreferred && { label: t("filter.excludePreferred"),              override: { excludePreferred: false } as Partial<ScreenerFilters>, clear: () => setExcludePreferred(false) },
+        country === 'US' && excludeAdr && { label: t("filter.excludeAdr"), override: { excludeAdr: false } as Partial<ScreenerFilters>, clear: () => setExcludeAdr(false) },
+        excludeChinaSmall && { label: t("filter.excludeChinaSmall"), override: { excludeChinaSmall: false } as Partial<ScreenerFilters>, clear: () => setExcludeChinaSmall(false) },
+        excludeChina && { label: t("filter.excludeChina"), override: { excludeChina: false } as Partial<ScreenerFilters>, clear: () => setExcludeChina(false) },
+        excludeLowLiquidity && { label: t("filter.excludeLowLiquidity"), override: { excludeLowLiquidity: false } as Partial<ScreenerFilters>, clear: () => setExcludeLowLiquidity(false) },
+        excludeCashBurn && { label: t("filter.excludeCashBurn"), override: { excludeCashBurn: false } as Partial<ScreenerFilters>, clear: () => setExcludeCashBurn(false) },
+        excludeOutliers && { label: t("filter.excludeOutliers"), override: { excludeOutliers: false } as Partial<ScreenerFilters>, clear: () => setExcludeOutliers(false) },
+        excludeHalted    && { label: t("filter.excludeHalted"),             override: { excludeHalted: false } as Partial<ScreenerFilters>,    clear: () => setExcludeHalted(false) },
+        excludeManaged   && { label: t("filter.excludeManaged"),             override: { excludeManaged: false } as Partial<ScreenerFilters>,   clear: () => setExcludeManaged(false) },
+        excludeDelisting && { label: t("filter.excludeDelisting"),             override: { excludeDelisting: false } as Partial<ScreenerFilters>, clear: () => setExcludeDelisting(false) },
+        maxW52Pos > 0    && { label: t("filter.w52Low", { value: maxW52Pos }), override: { maxW52Pos: 0 } as Partial<ScreenerFilters>,            clear: () => setMaxW52Pos(0) },
+        sectors.size > 0 && { label: t("filter.sectorCount", { count: sectors.size }),    override: { sectors: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setSectors(new Set()) },
+        markets.size > 0 && { label: t("filter.marketList", { markets: Array.from(markets).join('·') }), override: { markets: new Set<string>() } as Partial<ScreenerFilters>, clear: () => setMarkets(new Set()) },
     ].filter(Boolean) as { label: string; override: Partial<ScreenerFilters>; clear: () => void }[]),
-    [country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
+    [t, amountLabel, country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
 
     // 결과가 0개일 때 — "무엇을 풀면 몇 개가 돌아오는지"를 짚어준다. 그냥 "없습니다"로 끝내면
     // 어떤 조건이 결과를 죽였는지 사용자가 하나씩 꺼보며 찾아야 한다.
@@ -1202,7 +1211,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
     const saveCurrentSet = useCallback(() => {
         const fallback = activeConditions.map(c => c.label).join(' · ') || t("all");
-        const name = (window.prompt('저장할 이름', fallback) ?? '').trim();
+        const name = (window.prompt(t("filter.savePrompt"), fallback) ?? '').trim();
         if (!name) return;
         persistSets([...savedSets, { id: `${Date.now()}`, name, qs: queryString }].slice(-12));
     }, [activeConditions, savedSets, queryString, persistSets]);
@@ -1342,15 +1351,15 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                 primaryAction={etfCreationMode
                     ? <button type="button" disabled={!canAddEtfHoldings} onClick={addSelectionToEtf} className={`${PAGE_PRIMARY_ACTION_CLS} dark:text-neutral-950 max-[479px]:px-0`}>
                         <Plus size={16} aria-hidden="true" className="min-[480px]:hidden" />
-                        <span className="max-[479px]:sr-only">초안에 담기{compareTickers.length > 0 && ` (${compareTickers.length})`}</span>
+                        <span className="max-[479px]:sr-only">{t("view.addToDraft")}{compareTickers.length > 0 && ` (${compareTickers.length})`}</span>
                     </button>
                     : undefined}
 
             />
 
             {etfCreationMode && <div className="service-container flex flex-wrap items-center justify-between gap-x-3">
-                <p className="py-2 text-sm text-neutral-600 dark:text-neutral-300">목록에서 같은 시장의 종목을 골라 초안에 담으세요.</p>
-                <Link href="/etfs/draft" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">초안 보기</Link>
+                <p className="py-2 text-sm text-neutral-600 dark:text-neutral-300">{t("view.draftHint")}</p>
+                <Link href="/etfs/draft" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">{t("view.viewDraft")}</Link>
                 {etfSelectionError && <p role="alert" className="w-full pb-2 text-sm text-rose-700 dark:text-rose-300">{etfSelectionError}</p>}
             </div>}
 
@@ -1369,12 +1378,12 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 datesLoading && "opacity-50",
                             )} aria-hidden="true">
                                 {datesLoading ? <Loader2 size={13} className="shrink-0 animate-spin" /> : <CalendarDays size={13} className="shrink-0" />}
-                                <span className="truncate">{datesError ? "날짜 조회 실패" : selectedDate === "latest" ? "최신 스캔" : `${weeklyPeriod ? "주간 " : ""}${selectedDate.replace("weekly:", "").replace(/^(\d{4})(\d{2})(\d{2})$/, "$1.$2.$3")}`}</span>
+                                <span className="truncate">{datesError ? t("view.dateFailed") : selectedDate === "latest" ? t("view.latestScan") : (date => weeklyPeriod ? t("view.weeklyLabel", { date }) : date)(selectedDate.replace("weekly:", "").replace(/^(\d{4})(\d{2})(\d{2})$/, "$1.$2.$3"))}</span>
                                 <ChevronDown size={12} className="shrink-0 text-neutral-400" />
                             </div>
                             <select
                                 id="screener-date"
-                                aria-label={datesError ? "조회 날짜 · 날짜 조회 실패" : "조회 날짜"}
+                                aria-label={datesError ? t("view.dateAriaFailed") : t("view.dateAria")}
                                 value={selectedDate}
                                 onChange={event => {
                                     setSelectedDate(event.target.value);
@@ -1383,13 +1392,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 disabled={datesLoading || datesError}
                                 className="absolute inset-0 h-full w-full cursor-pointer rounded-full opacity-0 disabled:cursor-wait"
                             >
-                                <option value="latest">최신 스캔</option>
+                                <option value="latest">{t("view.latestScan")}</option>
                                 {availableDates.map(date => (
                                     <option key={date} value={date}>{date.slice(0, 4)}.{date.slice(4, 6)}.{date.slice(6, 8)}</option>
                                 ))}
-                                {weeklyPeriods.length > 0 && <optgroup label="주간 아카이브">
+                                {weeklyPeriods.length > 0 && <optgroup label={t("view.weeklyArchive")}>
                                     {weeklyPeriods.map(period => (
-                                        <option key={period} value={`weekly:${period}`}>주간 {period.slice(0, 4)}.{period.slice(4, 6)}.{period.slice(6, 8)} 시작</option>
+                                        <option key={period} value={`weekly:${period}`}>{t("view.weeklyStart", { date: `${period.slice(0, 4)}.${period.slice(4, 6)}.${period.slice(6, 8)}` })}</option>
                                     ))}
                                 </optgroup>}
                             </select>
@@ -1453,7 +1462,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         </div>
                         <div className={styles.overviewMetric}>
                             <span>{t("conditions")}</span>
-                            <strong className="tabular-nums">{activeFilterCount}<small>개</small></strong>
+                            <strong className="tabular-nums">{t.rich("view.conditionCount", { count: activeFilterCount, small: chunks => <small>{chunks}</small> })}</strong>
                         </div>
                         <div className={styles.overviewMetric}>
                             <span>{t("asOf")}</span>
@@ -1471,7 +1480,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         className={styles.actionQuiet}
                         onClick={() => setFilterMethod('manual')}
                     >
-                        직접 필터로 돌아가기
+                        {t("filter.backToManual")}
                     </button>
                     <FilterWorldcup key={`${country}:${worldcupAnswers.join()}`} country={country} initialAnswers={worldcupAnswers} loading={scanLoading}
                         previewCount={proposal => applyFilters(baseList, { ...filters, ...proposal }).length}
@@ -1488,7 +1497,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             {!discovery && filterMethod === 'build' && <div id="screener-build" className={styles.worldcupSection}>
                 <div className="service-container">
                     <button type="button" ref={focusFilterControl} className={styles.actionQuiet} onClick={() => setFilterMethod('manual')}>
-                        직접 필터로 돌아가기
+                        {t("filter.backToManual")}
                     </button>
                     <InvestmentBuild key={country} country={country} initialBuild={investmentBuild} guideRequest={buildGuideRequest}
                         countFor={build => scanLoading ? null : applyFilters(baseList, { ...filters, ...buildFilters(build, country) }).length}
@@ -1579,38 +1588,38 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         그대로 보이므로 두 번 나열할 이유가 없다. */}
                     {!filterOpen && (() => {
                         const chips: { key: string; label: string; clear: () => void }[] = [];
-                        if (minIncomeTax !== null) chips.push({ key: 'mintax', label: `법인세 등 ≥ ${minIncomeTax}${country === 'US' ? 'M달러' : '억'}`, clear: () => setMinIncomeTax(null) });
-                        if (maxIncomeTax !== null) chips.push({ key: 'maxtax', label: `법인세 등 ≤ ${maxIncomeTax}${country === 'US' ? 'M달러' : '억'}`, clear: () => setMaxIncomeTax(null) });
-                        if (minMarketCap > 0) chips.push({ key: 'cap', label: `시총 ${country === 'US' ? `${minMarketCap}M달러+` : (MKTCAP_PRESETS.find(p => p.value === minMarketCap)?.label ?? `${minMarketCap}억+`)}`, clear: () => { setMinMarketCap(0); setDisplayCount(DAILY_PAGE_SIZE); } });
+                        if (minIncomeTax !== null) chips.push({ key: 'mintax', label: t("filter.taxMin", { amount: amountLabel(minIncomeTax) }), clear: () => setMinIncomeTax(null) });
+                        if (maxIncomeTax !== null) chips.push({ key: 'maxtax', label: t("filter.taxMax", { amount: amountLabel(maxIncomeTax) }), clear: () => setMaxIncomeTax(null) });
+                        if (minMarketCap > 0) chips.push({ key: 'cap', label: t("filter.capMin", { amount: amountLabel(minMarketCap) }), clear: () => { setMinMarketCap(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (minNcav > 0)     chips.push({ key: 'ncav', label: `NCAV ≥ ${minNcav}`, clear: () => { setMinNcav(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (maxPbr > 0)      chips.push({ key: 'pbr', label: `PBR ≤ ${maxPbr}`, clear: () => { setMaxPbr(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (maxPer > 0)      chips.push({ key: 'per', label: `PER ≤ ${maxPer}`, clear: () => { setMaxPer(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (minRoe > 0)      chips.push({ key: 'roe', label: `ROE ≥ ${minRoe}%`, clear: () => { setMinRoe(0); setDisplayCount(DAILY_PAGE_SIZE); } });
-                        if (excludeHoldings) chips.push({ key: 'hold', label: '홀딩스 제외', clear: () => setExcludeHoldings(false) });
-                        if (excludeDeficit)  chips.push({ key: 'def',  label: '적자 제외',  clear: () => setExcludeDeficit(false) });
-                        if (excludePreferred) chips.push({ key: 'pref', label: '우선주 제외', clear: () => setExcludePreferred(false) });
-                        if (country === 'US' && excludeAdr) chips.push({ key: 'adr', label: 'ADR 제외', clear: () => setExcludeAdr(false) });
-                        if (excludeChinaSmall) chips.push({ key: 'china-small', label: '중국 소재 소형주 제외', clear: () => setExcludeChinaSmall(false) });
-                        if (excludeChina) chips.push({ key: 'china', label: '중국 소재 기업 제외', clear: () => setExcludeChina(false) });
-                        if (excludeLowLiquidity) chips.push({ key: 'low-liquidity', label: '저유동성 제외', clear: () => setExcludeLowLiquidity(false) });
-                        if (excludeCashBurn) chips.push({ key: 'cash-burn', label: '지속 현금 소진 제외', clear: () => setExcludeCashBurn(false) });
-                        if (excludeOutliers) chips.push({ key: 'outliers', label: '극단값 제외', clear: () => setExcludeOutliers(false) });
-                        if (excludeHalted)   chips.push({ key: 'halt', label: '거래정지 제외', clear: () => setExcludeHalted(false) });
-                        if (excludeManaged)  chips.push({ key: 'mang', label: '관리종목 제외', clear: () => setExcludeManaged(false) });
-                        if (excludeDelisting) chips.push({ key: 'slt', label: '정리매매 제외', clear: () => setExcludeDelisting(false) });
-                        if (maxW52Pos > 0)   chips.push({ key: 'w52',  label: `52주 저점권 ${maxW52Pos}%`, clear: () => { setMaxW52Pos(0); setDisplayCount(DAILY_PAGE_SIZE); } });
-                        if (sectors.size > 0) chips.push({ key: 'sec', label: `업종 ${sectors.size}개`, clear: () => { setSectors(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
-                        if (markets.size > 0) chips.push({ key: 'mkt', label: `시장 ${Array.from(markets).join('·')}`, clear: () => { setMarkets(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
+                        if (excludeHoldings) chips.push({ key: 'hold', label: t("filter.excludeHoldings"), clear: () => setExcludeHoldings(false) });
+                        if (excludeDeficit)  chips.push({ key: 'def',  label: t("filter.excludeDeficit"),  clear: () => setExcludeDeficit(false) });
+                        if (excludePreferred) chips.push({ key: 'pref', label: t("filter.excludePreferred"), clear: () => setExcludePreferred(false) });
+                        if (country === 'US' && excludeAdr) chips.push({ key: 'adr', label: t("filter.excludeAdr"), clear: () => setExcludeAdr(false) });
+                        if (excludeChinaSmall) chips.push({ key: 'china-small', label: t("filter.excludeChinaSmall"), clear: () => setExcludeChinaSmall(false) });
+                        if (excludeChina) chips.push({ key: 'china', label: t("filter.excludeChina"), clear: () => setExcludeChina(false) });
+                        if (excludeLowLiquidity) chips.push({ key: 'low-liquidity', label: t("filter.excludeLowLiquidity"), clear: () => setExcludeLowLiquidity(false) });
+                        if (excludeCashBurn) chips.push({ key: 'cash-burn', label: t("filter.excludeCashBurn"), clear: () => setExcludeCashBurn(false) });
+                        if (excludeOutliers) chips.push({ key: 'outliers', label: t("filter.excludeOutliers"), clear: () => setExcludeOutliers(false) });
+                        if (excludeHalted)   chips.push({ key: 'halt', label: t("filter.excludeHalted"), clear: () => setExcludeHalted(false) });
+                        if (excludeManaged)  chips.push({ key: 'mang', label: t("filter.excludeManaged"), clear: () => setExcludeManaged(false) });
+                        if (excludeDelisting) chips.push({ key: 'slt', label: t("filter.excludeDelisting"), clear: () => setExcludeDelisting(false) });
+                        if (maxW52Pos > 0)   chips.push({ key: 'w52',  label: t("filter.w52Low", { value: maxW52Pos }), clear: () => { setMaxW52Pos(0); setDisplayCount(DAILY_PAGE_SIZE); } });
+                        if (sectors.size > 0) chips.push({ key: 'sec', label: t("filter.sectorCount", { count: sectors.size }), clear: () => { setSectors(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
+                        if (markets.size > 0) chips.push({ key: 'mkt', label: t("filter.marketList", { markets: Array.from(markets).join('·') }), clear: () => { setMarkets(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
                         // 전략은 옵션의 ‘전체’에서 해제한다. 정렬·관심을 초기화하는 경로는 유지한다.
                         if (chips.length === 0 && !hasActiveNonStrategyFilters) return null;
                         return (
                             <div className="pb-2.5 flex items-center gap-1.5 min-w-0">
-                                {chips.length > 0 && <span className="hidden sm:inline text-xs text-neutral-400 font-medium shrink-0">적용:</span>}
+                                {chips.length > 0 && <span className="hidden sm:inline text-xs text-neutral-400 font-medium shrink-0">{t("filter.applied")}</span>}
                                 <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
                                 {chips.map(c => (
                                     <span key={c.key} className={styles.appliedChip}>
                                         {c.label}
-                                        <button type="button" onClick={c.clear} className={styles.actionQuiet} aria-label={`${c.label} 해제`}><X size={13} aria-hidden="true" /></button>
+                                        <button type="button" onClick={c.clear} className={styles.actionQuiet} aria-label={t("filter.clearChip", { label: c.label })}><X size={13} aria-hidden="true" /></button>
                                     </span>
                                 ))}
                                 </div>
@@ -1618,10 +1627,10 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     <button
                                         type="button"
                                         onClick={resetAllFilters}
-                                        title="모든 조건 초기화"
+                                        title={t("filter.resetAllTitle")}
                                         className={cn(styles.actionQuiet, "shrink-0")}
                                     >
-                                        전체 해제
+                                        {t("filter.clearAll")}
                                     </button>
                                 )}
                             </div>
@@ -1639,30 +1648,30 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                             <header className={styles.drawerHeader}>
                                 <div className="min-w-0">
                                     <h2 className="text-lg font-bold">{t("advanced")}</h2>
-                                    <p className={styles.drawerMeta} aria-live="polite">현재 {t("count", { count: filteredList.length })} · 조건을 바꾸면 바로 반영됩니다</p>
+                                    <p className={styles.drawerMeta} aria-live="polite">{t("filter.drawerMeta", { current: t("count", { count: filteredList.length }) })}</p>
                                 </div>
                                 <div className={styles.drawerHeaderActions}>
                                     <button type="button" className={cn(styles.action, styles.actionRaised)}
-                                        aria-label="이상형 월드컵으로 필터 고르기" onClick={() => {
+                                        aria-label={t("filter.worldcupAria")} onClick={() => {
                                         setFilterOpen(false);
                                         setFilterMethod('worldcup');
                                     }}>
-                                        이상형 월드컵
+                                        {t("filter.worldcup")}
                                     </button>
                                     <button type="button" className={cn(styles.action, styles.actionRaised)}
-                                        aria-label="투자 빌드로 필터 고르기" onClick={() => {
+                                        aria-label={t("filter.buildAria")} onClick={() => {
                                         setFilterOpen(false);
                                         setFilterMethod('build');
                                     }}>
-                                        투자 빌드
+                                        {t("filter.build")}
                                     </button>
-                                    <button type="button" onClick={clearDetailFilters} className={styles.actionQuiet}>전체 해제</button>
-                                    <button type="button" onClick={() => setFilterOpen(false)} aria-label="필터 닫기" className={styles.actionQuiet}>
+                                    <button type="button" onClick={clearDetailFilters} className={styles.actionQuiet}>{t("filter.clearAll")}</button>
+                                    <button type="button" onClick={() => setFilterOpen(false)} aria-label={t("filter.close")} className={styles.actionQuiet}>
                                         <X size={16} aria-hidden="true" />
                                     </button>
                                 </div>
                             </header>
-                            <dl className={styles.drawerFunnel} aria-label="조건별 남은 종목 수">
+                            <dl className={styles.drawerFunnel} aria-label={t("filter.funnelAria")}>
                                 {funnel.map(step => (
                                     <div key={step.label}>
                                         <dt>{step.label}</dt>
@@ -1678,7 +1687,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
                             {/* 시가총액 — 프리셋과 직접 입력을 함께 둔다. 프리셋만 있으면 정확한 값을
                                 못 넣고, 입력만 있으면 초보자가 무슨 값을 넣을지 모른다. */}
-                            <DrawerCard label="시가총액" remain={cumulativeCounts.mktcap}>
+                            <DrawerCard label={t("filter.marketCap")} remain={cumulativeCounts.mktcap}>
                                 <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
                                     {(country === 'US' ? US_MKTCAP_PRESETS : MKTCAP_PRESETS.filter(p => p.value > 0)).map(p => (
                                         <DrawerChip
@@ -1686,13 +1695,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                             active={minMarketCap === p.value}
                                             onClick={() => { setMinMarketCap(minMarketCap === p.value ? 0 : p.value); setDisplayCount(DAILY_PAGE_SIZE); }}
                                         >
-                                            {p.label}
+                                            {country === 'US' ? p.label : `${eokLabel(p.value)}+`}
                                         </DrawerChip>
                                     ))}
                                 </div>
                                 <div className="flex items-center gap-1.5 text-xs">
                                     <input
-                                        aria-label="시가총액 하한 직접 입력"
+                                        aria-label={t("filter.capInputAria")}
                                         type="number"
                                         min={0}
                                         value={minMarketCap || ''}
@@ -1700,7 +1709,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                         placeholder="0"
                                         className="w-24"
                                     />
-                                    <span className={styles.drawerMeta}>{country === 'US' ? '백만 달러' : '억원'} 이상</span>
+                                    <span className={styles.drawerMeta}>{t(country === 'US' ? "filter.minAboveUs" : "filter.minAboveKr")}</span>
                                 </div>
                             </DrawerCard>
 
@@ -1709,7 +1718,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 <div className="flex items-center gap-1.5 flex-wrap mb-3">
                                     {PBR_MAX_PRESETS.map(p => (
                                         <DrawerChip key={p} active={maxPbr === p} onClick={() => { setMaxPbr(maxPbr === p ? 0 : p); setDisplayCount(DAILY_PAGE_SIZE); }}>
-                                            {p} 미만
+                                            {t("filter.under", { value: String(p) })}
                                         </DrawerChip>
                                     ))}
                                 </div>
@@ -1718,11 +1727,11 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     min={0} max={1.3} step={0.05}
                                     value={maxPbr}
                                     onChange={e => { setMaxPbr(Number(e.target.value)); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                    aria-label="PBR 상한" className="w-full h-1 accent-brand cursor-pointer"
+                                    aria-label={t("filter.pbrMax")} className="w-full h-1 accent-brand cursor-pointer"
                                 />
                                 <div className={cn(styles.drawerMeta, "mt-1 flex items-center justify-between tabular-nums")}>
                                     <span>0</span>
-                                    <span className={cn(maxPbr > 0 && "font-bold text-brand-ink")}>{maxPbr > 0 ? maxPbr.toFixed(2) : '미적용'}</span>
+                                    <span className={cn(maxPbr > 0 && "font-bold text-brand-ink")}>{maxPbr > 0 ? maxPbr.toFixed(2) : t("filter.notApplied")}</span>
                                     <span>1.3</span>
                                 </div>
                             </DrawerCard>
@@ -1732,31 +1741,31 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                     {PER_MAX_PRESETS.map(p => (
                                         <DrawerChip key={p} active={maxPer === p} onClick={() => { setMaxPer(maxPer === p ? 0 : p); setDisplayCount(DAILY_PAGE_SIZE); }}>
-                                            {p} 이하
+                                            {t("filter.atMost", { value: String(p) })}
                                         </DrawerChip>
                                     ))}
                                 </div>
-                                <label className="mt-3 block text-xs text-neutral-500">직접 입력 · PER
-                                    <input aria-label="PER 직접 입력" type="number" min="0" step="0.1" value={maxPer || ''} placeholder="미적용" onChange={e => { setMaxPer(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
+                                <label className="mt-3 block text-xs text-neutral-500">{t("filter.directInput", { metric: "PER" })}
+                                    <input aria-label={t("filter.directInputAria", { metric: "PER" })} type="number" min="0" step="0.1" value={maxPer || ''} placeholder={t("filter.notApplied")} onChange={e => { setMaxPer(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
                                 </label>
                             </DrawerCard>
 
                             {/* NCAV */}
-                            <DrawerCard label="NCAV 비율" remain={cumulativeCounts.ncav}>
+                            <DrawerCard label={t("filter.ncavRatio")} remain={cumulativeCounts.ncav}>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                     {NCAV_MIN_PRESETS.map(p => (
                                         <DrawerChip key={p} active={minNcav === p} onClick={() => { setMinNcav(minNcav === p ? 0 : p); setDisplayCount(DAILY_PAGE_SIZE); }}>
-                                            {p} 이상
+                                            {t("filter.atLeast", { value: String(p) })}
                                         </DrawerChip>
                                     ))}
                                 </div>
-                                <label className="mt-3 block text-xs text-neutral-500">직접 입력 · NCAV 비율
-                                    <input aria-label="NCAV 비율 직접 입력" type="number" min="0" step="0.01" value={minNcav || ''} placeholder="미적용" onChange={e => { setMinNcav(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
+                                <label className="mt-3 block text-xs text-neutral-500">{t("filter.directInput", { metric: t("filter.ncavRatio") })}
+                                    <input aria-label={t("filter.directInputAria", { metric: t("filter.ncavRatio") })} type="number" min="0" step="0.01" value={minNcav || ''} placeholder={t("filter.notApplied")} onChange={e => { setMinNcav(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
                                 </label>
                             </DrawerCard>
 
                             {/* 수익성 — −N 표기가 핵심. 어떤 조건이 결과를 많이 죽이는지 켜기 전에 안다. */}
-                            <DrawerCard label="수익성" remain={cumulativeCounts.profit}>
+                            <DrawerCard label={t("filter.profitability")} remain={cumulativeCounts.profit}>
                                 <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
                                     {ROE_MIN_PRESETS.map(p => (
                                         <DrawerChip key={p} active={minRoe === p} onClick={() => { setMinRoe(minRoe === p ? 0 : p); setDisplayCount(DAILY_PAGE_SIZE); }}>
@@ -1767,32 +1776,32 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 <DrawerCheck
                                     checked={excludeDeficit}
                                     onChange={v => { setExcludeDeficit(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                    label="적자 기업 제외"
+                                    label={t("filter.excludeDeficitCompanies")}
                                     delta={excludeDeficit
                                         ? countWith({ excludeDeficit: false }) - filteredList.length
                                         : filteredList.length - countWith({ excludeDeficit: true })}
                                 />
-                                <label className="mt-3 block text-xs text-neutral-500">직접 입력 · ROE (%)
-                                    <input aria-label="ROE (%) 직접 입력" type="number" min="0" step="0.1" value={minRoe || ''} placeholder="미적용" onChange={e => { setMinRoe(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
+                                <label className="mt-3 block text-xs text-neutral-500">{t("filter.directInput", { metric: "ROE (%)" })}
+                                    <input aria-label={t("filter.directInputAria", { metric: "ROE (%)" })} type="number" min="0" step="0.1" value={minRoe || ''} placeholder={t("filter.notApplied")} onChange={e => { setMinRoe(Math.max(0, safeNum(e.target.value))); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
                                 </label>
                                 <fieldset className="mt-3 border-t border-neutral-200 pt-3 dark:border-surface-dark-border">
-                                    <legend className="text-xs font-bold">{country === 'KR' ? '법인세 등(차액) · 억 원' : '법인세비용(혜택) · 백만 달러'}</legend>
+                                    <legend className="text-xs font-bold">{t(country === 'KR' ? "filter.taxLegendKr" : "filter.taxLegendUs")}</legend>
                                     <div className="grid grid-cols-2 gap-2">
-                                        <label className="text-xs text-neutral-500">최소 금액
-                                            <input aria-label="법인세 등 최소 금액" type="number" step="any" value={minIncomeTax ?? ''} placeholder="미적용" onChange={e => { setMinIncomeTax(parseIncomeTaxBound(e.target.value)); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
+                                        <label className="text-xs text-neutral-500">{t("filter.minAmount")}
+                                            <input aria-label={t("filter.taxMinAria")} type="number" step="any" value={minIncomeTax ?? ''} placeholder={t("filter.notApplied")} onChange={e => { setMinIncomeTax(parseIncomeTaxBound(e.target.value)); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
                                         </label>
-                                        <label className="text-xs text-neutral-500">최대 금액
-                                            <input aria-label="법인세 등 최대 금액" type="number" step="any" value={maxIncomeTax ?? ''} placeholder="미적용" onChange={e => { setMaxIncomeTax(parseIncomeTaxBound(e.target.value)); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
+                                        <label className="text-xs text-neutral-500">{t("filter.maxAmount")}
+                                            <input aria-label={t("filter.taxMaxAria")} type="number" step="any" value={maxIncomeTax ?? ''} placeholder={t("filter.notApplied")} onChange={e => { setMaxIncomeTax(parseIncomeTaxBound(e.target.value)); setDisplayCount(DAILY_PAGE_SIZE); }} className="mt-1 w-full" />
                                         </label>
                                     </div>
-                                    <p className="mt-2 text-xs leading-5 text-neutral-500">{country === 'KR' ? '경상이익 + 특별이익 − 특별손실 − 당기순이익의 차액이며, 공시 법인세비용과 다를 수 있습니다.' : '공시된 법인세비용이며 음수는 세금 혜택입니다.'} 최신 수집 재무기간 기준이며, 조건 적용 시 자료가 없는 종목은 제외합니다. 0·음수도 입력할 수 있습니다.</p>
-                                    {minIncomeTax !== null && maxIncomeTax !== null && minIncomeTax > maxIncomeTax && <p role="alert" className="mt-1 text-xs text-rose-500">최소 금액이 최대 금액보다 큽니다.</p>}
+                                    <p className="mt-2 text-xs leading-5 text-neutral-500">{t(country === 'KR' ? "filter.taxNoteKr" : "filter.taxNoteUs")} {t("filter.taxNoteTail")}</p>
+                                    {minIncomeTax !== null && maxIncomeTax !== null && minIncomeTax > maxIncomeTax && <p role="alert" className="mt-1 text-xs text-rose-500">{t("filter.taxRangeError")}</p>}
                                 </fieldset>
                             </DrawerCard>
 
                             {/* 시장 — 코스닥은 같은 지표라도 변동성·유동성 성격이 다르다. */}
                             {marketOptions.length > 1 && (
-                                <DrawerCard label="시장" remain={cumulativeCounts.market}>
+                                <DrawerCard label={t("filter.market")} remain={cumulativeCounts.market}>
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         {marketOptions.map(([mk, n]) => (
                                             <DrawerChip
@@ -1816,7 +1825,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
                             {/* 업종 — 저PBR·NCAV 결과는 한 업종에 몰리기 쉽다. 골라서 좁히거나 덜어낸다. */}
                             {hasSectorData && sectorOptions.length > 0 && (
-                                <DrawerCard label="업종" remain={cumulativeCounts.sector} span2>
+                                <DrawerCard label={t("sector")} remain={cumulativeCounts.sector} span2>
                                     <div className="flex items-center gap-1.5 flex-wrap max-h-28 overflow-y-auto -mr-1 pr-1">
                                         {sectorOptions.map(([sec, n]) => (
                                             <DrawerChip
@@ -1840,7 +1849,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                             onClick={() => { setSectors(new Set()); setDisplayCount(DAILY_PAGE_SIZE); }}
                                             className={cn(styles.actionQuiet, "mt-2")}
                                         >
-                                            업종 선택 해제
+                                            {t("filter.clearSectors")}
                                         </button>
                                     )}
                                 </DrawerCard>
@@ -1849,16 +1858,16 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                             {/* 52주 위치 — 0%면 52주 저점, 100%면 고점. 낮을수록 덜 오른 구간이다.
                                 "싸다"의 근거는 아니지만, 이미 크게 오른 종목을 걸러내는 데 쓴다. */}
                             {hasW52Data && (
-                                <DrawerCard label="52주 위치" remain={cumulativeCounts.w52}>
+                                <DrawerCard label={t("filter.w52")} remain={cumulativeCounts.w52}>
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         {W52_POS_PRESETS.map(v => (
                                             <DrawerChip
                                                 key={v}
                                                 active={maxW52Pos === v}
-                                                title={`현재가가 52주 저점~고점 구간의 아래쪽 ${v}% 안에 있는 종목`}
+                                                title={t("filter.w52Title", { value: v })}
                                                 onClick={() => { setMaxW52Pos(maxW52Pos === v ? 0 : v); setDisplayCount(DAILY_PAGE_SIZE); }}
                                             >
-                                                저점권 {v}%
+                                                {t("filter.w52Chip", { value: v })}
                                             </DrawerChip>
                                         ))}
                                     </div>
@@ -1866,12 +1875,12 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                             )}
 
                             {/* 제외 조건 */}
-                            <DrawerCard label="제외" remain={cumulativeCounts.exclude}>
+                            <DrawerCard label={t("filter.exclude")} remain={cumulativeCounts.exclude}>
                                 <div className="flex flex-col gap-1">
                                     <DrawerCheck
                                         checked={excludeHoldings}
                                         onChange={v => { setExcludeHoldings(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="홀딩스 제외"
+                                        label={t("filter.excludeHoldings")}
                                         delta={excludeHoldings
                                             ? countWith({ excludeHoldings: false }) - filteredList.length
                                             : filteredList.length - countWith({ excludeHoldings: true })}
@@ -1879,7 +1888,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     <DrawerCheck
                                         checked={excludePreferred}
                                         onChange={v => { setExcludePreferred(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="우선주 제외"
+                                        label={t("filter.excludePreferred")}
                                         delta={excludePreferred
                                             ? countWith({ excludePreferred: false }) - filteredList.length
                                             : filteredList.length - countWith({ excludePreferred: true })}
@@ -1888,7 +1897,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                         <DrawerCheck
                                             checked={excludeAdr}
                                             onChange={v => { setExcludeAdr(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                            label="ADR 제외"
+                                            label={t("filter.excludeAdr")}
                                             delta={excludeAdr
                                                 ? countWith({ excludeAdr: false }) - filteredList.length
                                                 : filteredList.length - countWith({ excludeAdr: true })}
@@ -1897,41 +1906,41 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     <DrawerCheck
                                         checked={excludeChinaSmall}
                                         onChange={v => { setExcludeChinaSmall(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="중국 소재 소형주 제외"
+                                        label={t("filter.excludeChinaSmall")}
                                         delta={excludeChinaSmall ? countWith({ excludeChinaSmall: false }) - filteredList.length : filteredList.length - countWith({ excludeChinaSmall: true })}
                                     />
                                     <DrawerCheck
                                         checked={excludeChina}
                                         onChange={v => { setExcludeChina(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="중국 소재 기업 제외"
+                                        label={t("filter.excludeChina")}
                                         delta={excludeChina ? countWith({ excludeChina: false }) - filteredList.length : filteredList.length - countWith({ excludeChina: true })}
                                     />
                                     <DrawerCheck
                                         checked={excludeLowLiquidity}
                                         onChange={v => { setExcludeLowLiquidity(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="저유동성 제외"
+                                        label={t("filter.excludeLowLiquidity")}
                                         delta={excludeLowLiquidity ? countWith({ excludeLowLiquidity: false }) - filteredList.length : filteredList.length - countWith({ excludeLowLiquidity: true })}
                                     />
                                     <DrawerCheck
                                         checked={excludeCashBurn}
                                         onChange={v => { setExcludeCashBurn(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="지속 현금 소진 제외"
+                                        label={t("filter.excludeCashBurn")}
                                         delta={excludeCashBurn ? countWith({ excludeCashBurn: false }) - filteredList.length : filteredList.length - countWith({ excludeCashBurn: true })}
                                     />
                                     <DrawerCheck
                                         checked={excludeOutliers}
                                         onChange={v => { setExcludeOutliers(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                        label="극단값 제외"
+                                        label={t("filter.excludeOutliers")}
                                         delta={excludeOutliers ? countWith({ excludeOutliers: false }) - filteredList.length : filteredList.length - countWith({ excludeOutliers: true })}
                                     />
                                     <p className="px-2 py-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                                        중국 소재 소형주: 미국 상장·본사 중국·시총 3억 달러 미만. 저유동성: 일 거래대금 국내 3억원·미국 10만 달러 미만. 현금 소진: 최근 3개 연도 영업현금흐름 연속 음수. 극단값: PER 2배 미만·PBR 0.1배 미만·ROE 50% 초과. 미확인 종목은 제외하지 않습니다.
+                                        {t("filter.excludeNote")}
                                     </p>
                                     {hasHaltData && (
                                         <DrawerCheck
                                             checked={excludeHalted}
                                             onChange={v => { setExcludeHalted(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                            label="거래정지 제외"
+                                            label={t("filter.excludeHalted")}
                                             delta={excludeHalted
                                                 ? countWith({ excludeHalted: false }) - filteredList.length
                                                 : filteredList.length - countWith({ excludeHalted: true })}
@@ -1941,7 +1950,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                         <DrawerCheck
                                             checked={excludeManaged}
                                             onChange={v => { setExcludeManaged(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                            label="관리종목 제외"
+                                            label={t("filter.excludeManaged")}
                                             delta={excludeManaged
                                                 ? countWith({ excludeManaged: false }) - filteredList.length
                                                 : filteredList.length - countWith({ excludeManaged: true })}
@@ -1951,7 +1960,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                         <DrawerCheck
                                             checked={excludeDelisting}
                                             onChange={v => { setExcludeDelisting(v); setDisplayCount(DAILY_PAGE_SIZE); }}
-                                            label="정리매매 제외"
+                                            label={t("filter.excludeDelisting")}
                                             delta={excludeDelisting
                                                 ? countWith({ excludeDelisting: false }) - filteredList.length
                                                 : filteredList.length - countWith({ excludeDelisting: true })}
@@ -1961,9 +1970,9 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                             </DrawerCard>
 
                             {/* 이 조합 저장 — 재방문 동기 장치. 저장된 필터가 있으면 다시 올 이유가 생긴다. */}
-                            <DrawerCard label="이 조합 저장" dashed span2>
+                            <DrawerCard label={t("filter.saveCombo")} dashed span2>
                                 <p className="text-xs leading-relaxed text-neutral-400 mb-2.5">
-                                    자주 쓰는 필터를 이름 붙여 저장하고 다음에 한 번에 불러옵니다.
+                                    {t("filter.saveComboHint")}
                                 </p>
                                 {savedSets.length > 0 && (
                                     <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
@@ -1972,7 +1981,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                                 <button type="button" onClick={() => applySavedSet(s.qs)} className={styles.actionQuiet} title={s.name}>
                                                     <span className="max-w-[160px] truncate">{s.name}</span>
                                                 </button>
-                                                <button type="button" onClick={() => persistSets(savedSets.filter(x => x.id !== s.id))} className={styles.actionQuiet} aria-label={`${s.name} 삭제`}>
+                                                <button type="button" onClick={() => persistSets(savedSets.filter(x => x.id !== s.id))} className={styles.actionQuiet} aria-label={t("filter.deleteSaved", { name: s.name })}>
                                                     <X size={13} aria-hidden="true" />
                                                 </button>
                                             </span>
@@ -1983,7 +1992,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     onClick={saveCurrentSet}
                                     className={cn(styles.action, "w-full")}
                                 >
-                                    <Plus size={14} aria-hidden="true" /> 내 필터로 저장
+                                    <Plus size={14} aria-hidden="true" /> {t("filter.saveMine")}
                                 </button>
                             </DrawerCard>
                         </div>
@@ -1991,7 +2000,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     </div>
                     <div className={styles.drawerFooter}>
                         <button type="button" onClick={() => setFilterOpen(false)} className={cn(styles.actionPrimary, "w-full")}>
-                            {filteredList.length}종목 결과 보기
+                            {t("filter.showResults", { count: String(filteredList.length) })}
                         </button>
                     </div>
                 </div>
@@ -2073,13 +2082,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         <div>
                             {resultsFailed ? (
                                 <>
-                                    <p role="alert" className="text-sm font-bold text-neutral-700 dark:text-neutral-300">스캔 데이터를 불러오지 못했습니다</p>
+                                    <p role="alert" className="text-sm font-bold text-neutral-700 dark:text-neutral-300">{t("view.scanLoadFailed")}</p>
                                     <button type="button" onClick={handleRefresh} className={cn(styles.action, "mt-2")}>{t("retry")}</button>
                                 </>
                             ) : baseList.length === 0 ? (
                                 <>
                                     <p className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
-                                        {country === 'US' ? t("us") : t("kr")} 스캔 데이터가 없습니다
+                                        {t("view.noScanData", { market: country === 'US' ? t("us") : t("kr") })}
                                     </p>
                                     <button type="button" onClick={handleRefresh} className={cn(styles.action, "mt-2")}>
                                         {t("retry")}
@@ -2093,13 +2102,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     {discovery ? <p className="mt-2 text-sm">{discoveryText('editNotice')}</p> : <div className="mt-2 flex flex-wrap justify-center gap-2">
                                         {emptySuggestion ? (
                                             <button type="button" onClick={() => { emptySuggestion.clear(); setDisplayCount(DAILY_PAGE_SIZE); }} className={styles.action}>
-                                                &lsquo;{emptySuggestion.label}&rsquo; 해제 · {emptySuggestion.count}종목 충족
+                                                {t("view.emptySuggestion", { label: emptySuggestion.label, count: String(emptySuggestion.count) })}
                                             </button>
                                         ) : activeConditions.length > 0 && (
                                             <button type="button" onClick={clearDetailFilters} className={styles.action}>{t("clearAdvanced")}</button>
                                         )}
                                         {activeStrategyIds.size > 0 && (
-                                            <button type="button" onClick={clearStrategies} className={styles.action}>전략 선택 해제</button>
+                                            <button type="button" onClick={clearStrategies} className={styles.action}>{t("view.clearStrategies")}</button>
                                         )}
                                     </div>}
                                 </>
@@ -2144,7 +2153,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     setCustomOrder(false); setDisplayCount(DAILY_PAGE_SIZE);
                                 }}>{discoveryText('defaultOrder')}</button>
                             ) : <span className="text-xs text-[var(--service-muted)]">{discoveryText(orderedResults.ranked ? 'scoreOrder' : 'ncavOrder')}</span>)}
-                            {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>선택 취소</button>}
+                            {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>{t("view.cancelSelection")}</button>}
                             <button
                                 onClick={() => setShowInsights(v => !v)}
                                 aria-expanded={showInsights}
@@ -2153,10 +2162,10 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 {showInsights ? t("hideInsights") : t("insights")}
                             </button>
                         </div>
-                        {compareMode && <div aria-label={etfCreationMode ? "ETF 종목 선택 현황" : "비교 선택 현황"} className={cn(styles.panelSurface, "m-3 p-3 text-sm")}>
-                            <p role="status">{etfCreationMode ? "선택한 종목" : "목록에서 비교할 종목을 선택하세요."} {compareTickers.length}/{compareLimit}개</p>
+                        {compareMode && <div aria-label={t(etfCreationMode ? "view.etfSelectionAria" : "view.compareSelectionAria")} className={cn(styles.panelSurface, "m-3 p-3 text-sm")}>
+                            <p role="status">{t(etfCreationMode ? "view.selectedEtf" : "view.selectedCompare", { count: String(compareTickers.length), limit: String(compareLimit) })}</p>
                             {!etfCreationMode && etfSelectionError && <p role="alert" className="text-rose-700 dark:text-rose-300">{etfSelectionError}</p>}
-                            <div className="mt-2 flex flex-wrap gap-2">{compareTickers.map(ticker => <button key={ticker} type="button" onClick={() => toggleComparison(ticker)} className={styles.action} aria-label={`${ticker} 선택 해제`}>
+                            <div className="mt-2 flex flex-wrap gap-2">{compareTickers.map(ticker => <button key={ticker} type="button" onClick={() => toggleComparison(ticker)} className={styles.action} aria-label={t("view.deselect", { ticker })}>
                                 {stockName({ ticker, name: filteredList.find((item: any) => item.ticker === ticker)?.name ?? ticker })} ×
                             </button>)}</div>
                         </div>}
@@ -2217,7 +2226,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     <SortableHeader label="NCAV" sortKey="ncav_ratio" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "ncav_ratio" in metricHighlight} />
                                     <SortableHeader label="PBR" sortKey="pbr" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "pbr" in metricHighlight} />
                                     <SortableHeader label="PER" sortKey="per" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "per" in metricHighlight} />
-                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={ROE_BASIS_HINT} /></div>
+                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={t("view.roeBasisHint")} /></div>
                                     <div />
                                 </div>
                                 {groups ? (
@@ -2263,7 +2272,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                     onClick={() => setDisplayCount(c => c + DAILY_PAGE_SIZE)}
                                     className={styles.action}
                                 >
-                                    더 보기 ({filteredList.length - displayCount}개 남음)
+                                    {t("view.moreRemaining", { count: String(filteredList.length - displayCount) })}
                                 </button>
                             </div>
                         )}
@@ -2271,13 +2280,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     </>
                 )}
                 {!etfCreationMode && compareTickers.length > 0 && (
-                    <div aria-label="선택한 종목 비교" role="group" className={cn(styles.panelSurface, "sticky bottom-[var(--mobile-bottom-inset)] z-30 mt-3 flex flex-wrap items-center justify-end gap-2 p-2 md:bottom-4")}>
-                        <button type="button" onClick={clearStockSelection} className={styles.action}>선택 취소</button>
-                        {canAddEtfHoldings && <button type="button" onClick={addSelectionToEtf} className={styles.action}>ETF에 담기</button>}
+                    <div aria-label={t("view.compareGroupAria")} role="group" className={cn(styles.panelSurface, "sticky bottom-[var(--mobile-bottom-inset)] z-30 mt-3 flex flex-wrap items-center justify-end gap-2 p-2 md:bottom-4")}>
+                        <button type="button" onClick={clearStockSelection} className={styles.action}>{t("view.cancelSelection")}</button>
+                        {canAddEtfHoldings && <button type="button" onClick={addSelectionToEtf} className={styles.action}>{t("view.addToEtf")}</button>}
                         <button type="button" className={styles.actionPrimary} onClick={() => {
                             router.push(comparisonHref(country, compareTickers, scanDate || new Date().toLocaleDateString('sv-SE'), crypto.randomUUID()));
                         }}>
-                            {compareTickers.length}종목 비교하기
+                            {t("view.compareCount", { count: String(compareTickers.length) })}
                         </button>
                     </div>
                 )}

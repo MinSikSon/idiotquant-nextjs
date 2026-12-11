@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useStrategyText } from "@/i18n/strategy-labels";
 import { cn } from "@/lib/utils";
 import { ValueMedal } from "@/components/valueMedal";
 import { computeValueScore } from "@/lib/utils/valueScore";
-import { STRATEGY_LABEL, STRATEGY_BADGE, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategies";
+import { STRATEGY_BADGE, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategies";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const safeNum = (v: any): number => { const n = Number(v); return isNaN(n) ? 0 : n; };
@@ -41,6 +43,8 @@ export function TodayDiscovery({
   totalCount: number;
   isLoading: boolean;
 }) {
+  const t = useTranslations("home");
+  const strategyText = useStrategyText();
   const top = [...list]
     .sort((a, b) => computeValueScore(b).score - computeValueScore(a).score)
     .slice(0, TOP_N);
@@ -53,14 +57,14 @@ export function TodayDiscovery({
 
         <div className="flex items-end justify-between gap-3 mb-3.5">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-base font-bold text-neutral-900 dark:text-white shrink-0">오늘 남은 회사</h2>
-            <span className="text-xs text-neutral-500 dark:text-white/70 shrink-0">싼 순서로</span>
+            <h2 className="text-base font-bold text-neutral-900 dark:text-white shrink-0">{t("discoverTitle")}</h2>
+            <span className="text-xs text-neutral-500 dark:text-white/70 shrink-0">{t("discoverCheapFirst")}</span>
           </div>
           <Link
             href="/screener"
             className="inline-flex items-center min-h-[44px] px-2 -mx-2 text-[13px] font-bold text-brand-ink dark:text-brand-ink hover:opacity-70 transition-opacity shrink-0"
           >
-            {totalCount > 0 ? `${totalCount}개 전체 보기 →` : "발굴 결과 보기 →"}
+            {totalCount > 0 ? t("discoverViewAll", { count: String(totalCount) }) : t("discoverViewResults")}
           </Link>
         </div>
 
@@ -68,7 +72,7 @@ export function TodayDiscovery({
 
           {/* 헤더 행 — 좁은 폭에서는 지표 컬럼을 접고 종목·전략만 남긴다 */}
           <div className="hidden sm:grid gap-3.5 items-center sm:grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_74px_62px_62px_66px] px-[18px] py-2.5 bg-surface-canvas dark:bg-[#0c1712] border-b border-neutral-200 dark:border-[#22402f]">
-            {["종목", "전략"].map(h => (
+            {[t("discoverColStock"), t("discoverColStrategy")].map(h => (
               <span key={h} className="text-xs font-semibold text-neutral-600 dark:text-white/75 uppercase tracking-[0.04em]">{h}</span>
             ))}
             {["NCAV", "PBR", "PER", "ROE"].map(h => (
@@ -87,7 +91,7 @@ export function TodayDiscovery({
             </div>
           ) : top.length === 0 ? (
             <p className="px-[18px] py-8 text-center text-xs text-neutral-400 dark:text-white/40">
-              오늘 조건을 충족한 종목이 아직 없습니다.
+              {t("discoverEmpty")}
             </p>
           ) : (
             <div>
@@ -124,7 +128,7 @@ export function TodayDiscovery({
                           "inline-block px-1.5 py-0.5 rounded text-xs font-semibold",
                           STRATEGY_BADGE[strategy] ?? "bg-surface-canvas text-neutral-500 dark:bg-white/10 dark:text-white/70"
                         )}>
-                          {STRATEGY_LABEL[strategy] ?? strategy}
+                          {strategyText(strategy, "label", strategy)}
                         </span>
                       )}
                     </div>
@@ -150,7 +154,7 @@ export function TodayDiscovery({
                   href="/screener"
                   className="block px-[18px] py-3 bg-surface-canvas dark:bg-[#0c1712] text-center text-[11.5px] font-bold text-brand-ink dark:text-brand-ink hover:opacity-70 transition-opacity"
                 >
-                  나머지 {rest}개 종목 보기 →
+                  {t("discoverRest", { count: String(rest) })}
                 </Link>
               )}
             </div>

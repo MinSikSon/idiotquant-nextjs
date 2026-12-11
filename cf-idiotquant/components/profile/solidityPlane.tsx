@@ -18,26 +18,13 @@
 // 가장 중요한 칸은 오른쪽 아래 "함정"이다. 폐지가 확정되면 주가가 먼저 무너져
 // 청산가치 대비 저평가 점수가 오히려 올라가므로, 싸다는 이유만 보면 상위에 온다.
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
     SAFETY_LINE, VALUE_LINE,
     type SolidityPoint, type Quadrant,
 } from "@/lib/utils/portfolioSolidity";
-
-const QUADRANT_LABEL: Record<Quadrant, string> = {
-    solid: "탄탄",
-    trap: "함정",
-    plain: "무난",
-    weak: "취약",
-};
-
-const QUADRANT_DESC: Record<Quadrant, string> = {
-    solid: "싸고, 지금 팔 수 있습니다",
-    trap: "싼 이유가 위험일 수 있습니다",
-    plain: "안전하지만 특별히 싸지는 않습니다",
-    weak: "싸지도 안전하지도 않습니다",
-};
 
 // 좌표계 — 0~100 을 그대로 쓰고 여백만 둔다
 const PAD = { l: 7, r: 7, t: 7, b: 7 };
@@ -57,6 +44,7 @@ export default function SolidityPlane({
     /** 아직 담은 종목이 없는 사용자에게 개념만 보여주는 예시. 오른쪽 설명이 바뀐다. */
     sample?: boolean;
 }) {
+    const t = useTranslations("common.solidity");
     const uid = useId();
     const [active, setActive] = useState<SolidityPoint | null>(null);
 
@@ -98,7 +86,7 @@ export default function SolidityPlane({
                         viewBox={`0 0 ${W} ${H}`}
                         className="w-full h-auto overflow-visible"
                         role="img"
-                        aria-label={`관심 종목 ${points.length}개의 저평가·회수 가능성 분포. 함정 구역 ${trapCount}종목.`}
+                        aria-label={t("chartLabel", { count: points.length, trap: trapCount })}
                     >
                         {/* 함정 칸만 바탕을 깐다 — 눈이 먼저 가야 하는 곳이다 */}
                         <rect
@@ -120,19 +108,19 @@ export default function SolidityPlane({
                         {/* 사분면 이름 — 위쪽 두 칸은 경계선 바로 위에 붙인다.
                             정상 종목은 회수 100에 몰려 위 모서리를 채우므로, 거기 두면 점에 가린다. */}
                         <text x={px(97)} y={py(SAFETY_LINE) - 2.5} textAnchor="end"
-                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">탄탄</text>
+                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">{t("quadrantLabel.solid")}</text>
                         <text x={px(3)} y={py(SAFETY_LINE) - 2.5}
-                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">무난</text>
+                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">{t("quadrantLabel.plain")}</text>
                         <text x={px(3)} y={py(3)}
-                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">취약</text>
+                              className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">{t("quadrantLabel.weak")}</text>
                         <text x={px(97)} y={py(3)} textAnchor="end"
-                              className="fill-rose-400 dark:fill-rose-500/80 text-[7px] font-semibold">함정</text>
+                              className="fill-rose-400 dark:fill-rose-500/80 text-[7px] font-semibold">{t("quadrantLabel.trap")}</text>
 
                         {/* Y축 이름 — CSS 로 겹쳐 놓으면 축선과 붙으므로 SVG 안에서 회전시킨다 */}
                         <text x={PAD.l - 2.5} y={py(50)} textAnchor="middle"
                               transform={`rotate(-90 ${PAD.l - 2.5} ${py(50)})`}
                               className="fill-neutral-400 dark:fill-neutral-500 text-[6.5px] font-semibold">
-                            회수 가능성 →
+                            {t("yAxis")}
                         </text>
 
                         {/* 종목 점 — 그리기만 한다. 손가락으로 6px 점을 정확히 누를 수는 없어서
@@ -150,7 +138,7 @@ export default function SolidityPlane({
                                             : "fill-neutral-300 dark:fill-[#57534a]"
                                 )}
                             >
-                                <title>{`${p.name} · 저평가 ${p.value} · 회수 ${p.safety}`}</title>
+                                <title>{`${p.name} · ${t("scores", { value: p.value, safety: p.safety })}`}</title>
                             </circle>
                         ))}
 
@@ -179,8 +167,8 @@ export default function SolidityPlane({
 
                     {/* X축 이름 */}
                     <div className="flex items-center justify-between mt-0.5 pl-3 text-xs font-semibold text-neutral-400 dark:text-neutral-500">
-                        <span>← 비쌈</span>
-                        <span>저평가 →</span>
+                        <span>{t("xAxisLow")}</span>
+                        <span>{t("xAxisHigh")}</span>
                     </div>
                 </div>
 
@@ -192,7 +180,7 @@ export default function SolidityPlane({
                                 {active.name}
                             </p>
                             <p className="text-xs font-mono text-neutral-400 mt-0.5 tabular-nums">
-                                저평가 {active.value} · 회수 {active.safety}
+                                {t("scores", { value: active.value, safety: active.safety })}
                             </p>
                             <p className={cn(
                                 "text-xs font-semibold mt-1",
@@ -200,41 +188,37 @@ export default function SolidityPlane({
                                     ? "text-rose-600 dark:text-rose-400"
                                     : "text-neutral-500 dark:text-neutral-400"
                             )}>
-                                {QUADRANT_LABEL[active.quadrant]} — {QUADRANT_DESC[active.quadrant]}
+                                {t(`quadrantLabel.${active.quadrant}`)} — {t(`quadrantDesc.${active.quadrant}`)}
                             </p>
                         </div>
                     ) : sample ? (
                         <div>
                             <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-                                가로는 <b className="font-semibold text-brand-ink dark:text-brand-ink">얼마나 싼가</b>,
-                                세로는 <b className="font-semibold text-brand-ink dark:text-brand-ink">지금 팔 수 있는가</b>입니다.
+                                {t.rich("sampleAxes", { b: chunks => <b className="font-semibold text-brand-ink dark:text-brand-ink">{chunks}</b> })}
                             </p>
                             <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 mt-1.5">
-                                오른쪽 아래 <b className="font-semibold text-rose-600 dark:text-rose-400">함정</b>은
-                                싼 이유가 상장폐지인 종목입니다. 관심 종목을 담으면 여기 들어온 것을 알려드립니다.
+                                {t.rich("sampleTrap", { b: chunks => <b className="font-semibold text-rose-600 dark:text-rose-400">{chunks}</b> })}
                             </p>
                         </div>
                     ) : trapCount > 0 ? (
                         <div>
                             <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                                함정 구역 {trapCount}종목
+                                {t("trapZone", { count: trapCount })}
                             </p>
                             <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 mt-1">
-                                싼데 지금 팔기 어려운 종목입니다. 폐지가 확정되면 주가가 먼저
-                                무너져 <b className="font-semibold">더 싸 보이게</b> 됩니다.
+                                {t.rich("trapExplain", { b: chunks => <b className="font-semibold">{chunks}</b> })}
                             </p>
                             <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-1.5">
-                                점을 눌러 종목을 확인하세요.
+                                {t("tapHint")}
                             </p>
                         </div>
                     ) : (
                         <div>
                             <p className="text-xs font-semibold text-brand-ink dark:text-brand-ink">
-                                함정 구역 없음
+                                {t("noTrap")}
                             </p>
                             <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 mt-1">
-                                오른쪽 위로 갈수록 싸면서 팔 수 있는 종목입니다.
-                                십자는 관심 목록 전체의 평균입니다.
+                                {t("noTrapExplain")}
                             </p>
                         </div>
                     )}

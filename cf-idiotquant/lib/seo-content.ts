@@ -1,53 +1,28 @@
+import ko from '../messages/ko.json' with { type: 'json' };
+
 export type FaqItem = { q: string; a: string };
+type FaqKind = keyof typeof ko.seo.faq;
+type Messages = { seo: { faq: Record<string, Record<string, FaqItem>> } };
 
-// 화면의 답변과 구조화 데이터가 같은 원본을 사용한다.
-export const HOME_FAQ: FaqItem[] = [
-  { q: '무엇을 하는 서비스인가요?', a: 'IdiotQuant는 NCAV·PBR·PER 등 재무 기준으로 코스피·코스닥 종목을 찾고, 국내·미국 주식의 재무지표와 가치 평가를 살펴보는 서비스입니다. 종목별 날짜 비교와 복리 계산기도 제공합니다.' },
-  { q: '발굴 결과는 매수 추천인가요?', a: '아닙니다. 발굴 결과는 재무 기준을 충족한 종목 목록입니다. 기업을 조사하기 위한 참고 정보이며 수익을 보장하지 않습니다.' },
-  { q: '로그인 없이 어떤 기능을 사용할 수 있나요?', a: '홈에서 예시 종목과 시세를 확인할 수 있습니다. 종목 발굴·분석·비교는 로그인 후 유료 구독으로 이용할 수 있습니다.' },
-];
+/** 사전의 FAQ 묶음을 순서대로 꺼낸다. 어느 언어의 사전이든 넘길 수 있다. */
+export function faqFromMessages(messages: Messages, kind: FaqKind): FaqItem[] {
+  return Object.values(messages.seo.faq[kind]).map(({ q, a }) => ({ q, a }));
+}
 
-export const COMPARE_FAQ: FaqItem[] = [
-  { q: '종목 비교는 어떻게 사용하나요?', a: '종목을 추가하면 최근 거래일 가격으로 비교를 시작합니다. 비교 날짜를 추가하면 날짜별 가격과 주가 변화율을 나란히 볼 수 있습니다. PER·PBR·EPS·BPS·ROE는 과거 날짜의 값이 아니라 현재 기준 지표입니다.' },
-  { q: '휴장일을 선택하면 어떤 가격을 사용하나요?', a: '선택한 날짜가 휴장일이면 그 날짜 이전의 최근 거래일 종가를 사용하고 실제 거래일을 표시합니다. 해당 시세가 없으면 가격을 표시하지 않습니다.' },
-  { q: '비교 화면의 변화율은 어떻게 계산하나요?', a: '종목마다 가장 이른 거래일의 가격을 기준으로 변화율을 계산합니다. 시총 환산가를 우선 사용하고, 환산가가 빠진 날짜가 하나라도 있으면 모든 날짜에 종가를 씁니다. 시총 환산가는 각 날짜 시가총액을 가장 최근 비교 거래일의 상장주식 수로 나눈 값이며, 미국 종목의 시총은 당시 종가와 SEC 공시 주식 수로 구합니다. 배당금·수수료·세금은 반영하지 않습니다.' },
-];
+// 화면의 답변과 구조화 데이터가 같은 원본을 사용한다. 아래 상수는 한국어 원문이고, 언어별 값은 faqFromMessages 로 꺼낸다.
+export const HOME_FAQ: FaqItem[] = faqFromMessages(ko, 'home');
+export const COMPARE_FAQ: FaqItem[] = faqFromMessages(ko, 'compare');
+export const CALCULATOR_FAQ: FaqItem[] = faqFromMessages(ko, 'calculator');
+export const QUANT_FAQ: FaqItem[] = faqFromMessages(ko, 'quant');
 
-export const CALCULATOR_FAQ: FaqItem[] = [
-  { q: '복리 계산기에는 무엇을 입력하나요?', a: '초기 투자금, 매월 적립금, 연 수익률과 투자 기간을 입력합니다. 단리·복리와 복리 주기를 선택해 만기 평가금액과 연도별 명세를 비교할 수 있습니다.' },
-  { q: '세후 금액과 실질 금액은 무엇인가요?', a: '세후 금액은 계산기에 설정된 세금 가정을 반영한 금액이고, 실질 금액은 입력한 물가상승률로 구매력 변화를 반영한 금액입니다. 실제 상품의 과세 방식이나 개인별 세금 계산과는 다를 수 있습니다.' },
-  { q: '복리 계산 결과가 실제 수익을 보장하나요?', a: '계산기는 입력한 수익률과 적립 조건으로 만기 금액을 추정합니다. 수익률 범위를 입력하면 그 범위에서 만기 금액이 어떻게 달라지는지 보여줍니다.' },
-];
+const schemaLanguage = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' } as const;
 
-export const QUANT_FAQ = [
-  {
-    q: '퀀트 투자란 무엇인가요?',
-    a: '퀀트 투자는 재무지표나 주가에 숫자 기준을 정해 종목을 고르는 방법입니다. 예를 들어 PBR이 0.5배 미만인 종목을 찾을 수 있습니다.',
-  },
-  {
-    q: '퀀트 투자는 프로그래밍을 할 줄 알아야 하나요?',
-    a: '종목 발굴에서 NCAV·저PBR·저PER·S-RIM 같은 기준을 선택하면 코드 없이 조건에 맞는 종목을 볼 수 있습니다.',
-  },
-  {
-    q: 'IdiotQuant에서는 어떤 퀀트 전략을 고를 수 있나요?',
-    a: '자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다.',
-  },
-  {
-    q: '퀀트 투자는 무조건 수익이 나나요?',
-    a: '과거에 수익을 낸 전략도 이후에 손실을 낼 수 있습니다. 재무 조건을 통과한 종목 중에도 연속 적자나 거래량 부족을 겪는 기업이 있으므로, 투자 전에 해당 기업을 따로 살펴보세요.',
-  },
-  {
-    q: '퀀트 주식 스크리너를 어떻게 이용하나요?',
-    a: '유료 구독을 활성화하면 전체 발굴 목록과 필터, 종목 분석, 최대 20종목·10개 날짜 비교를 이용할 수 있습니다. 홈의 예시 종목은 로그인 없이 확인할 수 있습니다.',
-  },
-];
-
-export function faqSchema(items: readonly FaqItem[], path: string) {
+export function faqSchema(items: readonly FaqItem[], path: string, locale: keyof typeof schemaLanguage = 'ko') {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     '@id': `https://idiotquant.com${path}#faq`,
-    inLanguage: 'ko-KR',
+    inLanguage: schemaLanguage[locale],
     mainEntity: items.map(({ q, a }) => ({
       '@type': 'Question', name: q,
       acceptedAnswer: { '@type': 'Answer', text: a },

@@ -12,6 +12,7 @@
 // 성격을 말한다** — 1999 하반기의 거인닷컴(β 2.0)이 이 표의 핵심이다. 열병이 정점일 때
 // 상장해 날아오르고, 2000 에 그만큼 무너진다.
 
+import { localize } from "../i18n";
 import type { Regime } from "./types";
 
 /* ── 전 구간의 시간 ──────────────────────────────────────────── */
@@ -51,33 +52,24 @@ export interface StockDef {
  * 이름은 지어낸 것이다 — 실제 회사의 성적을 흉내 내는 게임이 아니다.
  * 티커도 장식이다.
  */
-export const UNIVERSE: readonly StockDef[] = [
+export const UNIVERSE: readonly StockDef[] = localize<StockDef, "name" | "blurb">("gameChapters", "stocks.", ["name", "blurb"], [
     // 시작 셋 — 내가 이미 담당하던 것들
-    { id: "daesung", name: "대성중공업", ticker: "004150", price: 18_500, vol: 0.028, beta: 1.1, listedAt: 1,
-      blurb: "내가 담당하던 중공업" },
-    { id: "dongbang", name: "동방해운", ticker: "001680", price: 9_400, vol: 0.041, beta: 1.3, listedAt: 1,
-      blurb: "환율에 제일 먼저 맞았다" },
-    { id: "cheongwoo", name: "청우식품", ticker: "005180", price: 31_200, vol: 0.019, beta: 0.5, listedAt: 1,
-      blurb: "안 오르고 안 내린다" },
+    { id: "daesung", ticker: "004150", price: 18_500, vol: 0.028, beta: 1.1, listedAt: 1 },
+    { id: "dongbang", ticker: "001680", price: 9_400, vol: 0.041, beta: 1.3, listedAt: 1 },
+    { id: "cheongwoo", ticker: "005180", price: 31_200, vol: 0.019, beta: 0.5, listedAt: 1 },
     // 1998 상 — 수출로 살아나는 쪽
-    { id: "hanbit", name: "한빛반도체", ticker: "011000", price: 24_000, vol: 0.035, beta: 1.2, listedAt: 5,
-      blurb: "수출로 살아나는 쪽" },
+    { id: "hanbit", ticker: "011000", price: 24_000, vol: 0.035, beta: 1.2, listedAt: 5 },
     // 1998 하 — 구조조정 끝에 남은 자산주
-    { id: "taepyeong", name: "태평제강", ticker: "003030", price: 12_700, vol: 0.030, beta: 0.9, listedAt: 11,
-      blurb: "구조조정 끝에 남았다" },
+    { id: "taepyeong", ticker: "003030", price: 12_700, vol: 0.030, beta: 0.9, listedAt: 11 },
     // 1999 상 — 코스닥 인터넷 1세대
-    { id: "nuri", name: "누리소프트", ticker: "078340", price: 16_800, vol: 0.046, beta: 1.6, listedAt: 17,
-      blurb: "코스닥 인터넷 1세대" },
+    { id: "nuri", ticker: "078340", price: 16_800, vol: 0.046, beta: 1.6, listedAt: 17 },
     // 1999 하 — 광풍의 얼굴. 이 표의 핵심이다
-    { id: "geoin", name: "거인닷컴", ticker: "038290", price: 21_500, vol: 0.062, beta: 2.0, listedAt: 23,
-      blurb: "광풍의 얼굴" },
+    { id: "geoin", ticker: "038290", price: 21_500, vol: 0.062, beta: 2.0, listedAt: 23 },
     // 2000 상 — 마지막 벤처 상장
-    { id: "mirae", name: "미래바이오", ticker: "092300", price: 44_000, vol: 0.052, beta: 1.8, listedAt: 29,
-      blurb: "마지막 벤처 상장" },
+    { id: "mirae", ticker: "092300", price: 44_000, vol: 0.052, beta: 1.8, listedAt: 29 },
     // 2000 하 — 무너진 뒤에 상장한 배당주
-    { id: "mujin", name: "무진홀딩스", ticker: "001440", price: 8_900, vol: 0.016, beta: 0.4, listedAt: 35,
-      blurb: "무너진 뒤에 상장했다" },
-] as const;
+    { id: "mujin", ticker: "001440", price: 8_900, vol: 0.016, beta: 0.4, listedAt: 35 },
+]);
 
 /** 이 턴에 이미 상장한 종목들. */
 export function listedAt(turn: number): readonly StockDef[] {
@@ -130,16 +122,11 @@ export interface Chapter {
     accountLost?: boolean;
 }
 
-export const CHAPTERS: readonly Chapter[] = [
+export const CHAPTERS: readonly Chapter[] = localize<Chapter, "title" | "narration" | "news">(
+    "gameChapters", "chapters.", ["title", "narration", "news"], [
     {
         id: "1997",
         year: "1997",
-        title: "프롤로그",
-        narration: [
-            "1997년 11월. 회사가 흔들린다는 말은 여름부터 있었다.",
-            "나는 괜찮다고 말했다. 그렇게 말하는 것이 내 일이었다.",
-            "고객 2,500만원이 아직 내 손에 있다. 어디에도 안 넣었다.",
-        ],
         turns: 4,
         startTurn: 1,
         // 무엇을 해도 진다. 국면이 처음부터 끝까지 아래를 본다.
@@ -147,16 +134,6 @@ export const CHAPTERS: readonly Chapter[] = [
             { kind: "bear", turns: 2, driftMult: 1.6, volMult: 1.2 },
             { kind: "bear", turns: 2, driftMult: 3.0, volMult: 1.6 },
         ],
-        news: {
-            good: ["정부, 금융시장 안정 대책 발표", "환율 방어 개입"],
-            bad: [
-                "기아, 부도 처리",
-                "종금사 영업정지",
-                "환율 1,700원 돌파",
-                "IMF 구제금융 신청",
-                "증권사 두 곳 부도",
-            ],
-        },
         interest: 0,
         debtOnEnd: 30_000_000,
         accountLost: true,
@@ -164,12 +141,6 @@ export const CHAPTERS: readonly Chapter[] = [
     {
         id: "1998",
         year: "1998",
-        title: "바닥에서",
-        narration: [
-            "1998년 1월. 회사는 없어졌다.",
-            "내 말을 믿고 맡긴 사람들은 그 돈을 잃었다.",
-            "명동 골목 3층에 사무실 하나를 얻었다.",
-        ],
         turns: CHAPTER_TURNS,
         startTurn: 5,
         regimes: [
@@ -177,21 +148,11 @@ export const CHAPTERS: readonly Chapter[] = [
             { kind: "chop", turns: 3, volMult: 1.3 },
             { kind: "bull", turns: 5, driftMult: 1.3 },
         ],
-        news: {
-            good: ["수출 호조 — 환율 효과", "외국인 순매수 전환", "금리 인하", "구조조정 마무리 발표"],
-            bad: ["실업률 최고치", "회사채 발행 실패", "대주주 지분 매각", "감자 결정"],
-        },
         interest: 0.12,
     },
     {
         id: "1999",
         year: "1999",
-        title: "열병",
-        narration: [
-            "1999년 1월.",
-            "사람들이 다시 전화를 걸어오기 시작했다.",
-            "다만 이번엔 내 말을 듣고 싶어서가 아니었다.",
-        ],
         turns: CHAPTER_TURNS,
         startTurn: 17,
         // 안 타면 뒤처지고 타면 죽는다. 기울기도 흔들림도 극단이다.
@@ -200,27 +161,11 @@ export const CHAPTERS: readonly Chapter[] = [
             { kind: "chop", turns: 2, volMult: 1.8 },
             { kind: "bull", turns: 5, driftMult: 2.1, volMult: 1.8 },
         ],
-        news: {
-            good: [
-                "코스닥 신규 상장 봇물",
-                "15일 연속 상한가 종목 등장",
-                "인터넷 사업 진출 공시",
-                "액면분할 결정",
-                "무상증자 발표",
-            ],
-            bad: ["작전 세력 조사 착수", "대주주 매도 공시", "실적 없는 공시라는 지적"],
-        },
         interest: 0.1,
     },
     {
         id: "2000",
         year: "2000",
-        title: "청구서",
-        narration: [
-            "2000년 1월.",
-            "작년에 번 돈이 얼마인지 다들 알고 있었다.",
-            "그것이 어떻게 번 돈인지는 아무도 묻지 않았다.",
-        ],
         turns: CHAPTER_TURNS,
         startTurn: 29,
         regimes: [
@@ -228,19 +173,9 @@ export const CHAPTERS: readonly Chapter[] = [
             { kind: "bear", turns: 6, driftMult: 2.2, volMult: 1.6 },
             { kind: "bear", turns: 4, driftMult: 1.4 },
         ],
-        news: {
-            good: ["낙폭 과대 반등", "자사주 매입 발표", "정부 안정 기금 조성"],
-            bad: [
-                "코스닥 반토막",
-                "나스닥 급락 — 밤사이 −8%",
-                "대주주 담보 반대매매",
-                "상장폐지 실질심사",
-                "감사의견 거절",
-            ],
-        },
         interest: 0.15,
     },
-] as const;
+]);
 
 /** 전 구간의 총 턴 수. 프롤로그 4 + 12 × 3 = 40. */
 export const TOTAL_TURNS = CHAPTERS.reduce((n, c) => n + c.turns, 0);

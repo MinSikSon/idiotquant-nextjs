@@ -34,6 +34,7 @@ import { updateStingGlow } from "./sting";
 import { ORIGIN_ALIGNMENT, ORIGIN_RACE, ORIGINS } from "./origins";
 import { cleanNick, partyAmulet, partyGold, score } from "./game";
 import { MONSTERS, SPIRIT_NAMES, spiritDef } from "./monsters";
+import { corpseName, inKorean, tr } from "./i18n";
 import { SHOPKEEPER } from "./shop";
 import { TRANSMUTE_ALTAR_USES } from "./dungeon";
 import { MAP_H, MAP_W, inBounds, type GameState, type Hero, type HeroOrigin, type Item, type ItemKind, type Level, type Monster, type Pos, type ReligionAlignment, type RunAchievement, type ShopState, type SpiritBond, type TransmuteAltar } from "./types";
@@ -258,9 +259,9 @@ function learnPlus(items: Item[], known: Record<string, boolean>): Item[] {
  */
 function liftEnchants(items: Item[]): Item[] {
     const fit = (n: number | undefined) => Math.max(ENCHANT_MIN, Math.min(ENCHANT_MAX, n ?? 0));
-    const corpseWeight = (name: string) => name === "사람"
+    const corpseWeight = (name: string) => name === "사람" // i18n-ignore
         ? 1450
-        : Object.values(MONSTERS).find((monster) => monster.name === name)?.corpseWeight ?? 0;
+        : Object.values(MONSTERS).find((monster) => inKorean(() => monster.name) === name)?.corpseWeight ?? 0;
     for (const it of items) {
         if (typeof it.corpseTinned !== "boolean" || !it.corpseOf) delete it.corpseTinned;
         if (it.kind === "tool") it.charges = Math.max(0, Math.min(99, Math.trunc(num(it.charges, 0))));
@@ -740,7 +741,7 @@ export function tombItemOf(it: Item, hero: Hero): TombItem {
             name = `금화 ${it.count}`;
             break;
         case "food":
-            name = it.corpseOf ? (it.corpseTinned ? `${it.corpseOf} 고기 통조림` : `${it.corpseOf}의 시체`) : it.count > 1 ? `식량 ${it.count}개` : "식량";
+            name = it.corpseOf ? (it.corpseTinned ? `${corpseName(it.corpseOf)} 고기 통조림` : `${corpseName(it.corpseOf)}의 시체`) : it.count > 1 ? `식량 ${it.count}개` : "식량";
             break;
         case "amulet":
             name = "옌더의 증표";

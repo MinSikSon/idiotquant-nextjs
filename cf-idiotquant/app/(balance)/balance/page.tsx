@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LoadingState } from "@/components/balance/shared";
 import { BalanceKrView } from "@/components/balance/balanceKrView";
 import { BalanceUsView } from "@/components/balance/balanceUsView";
@@ -14,9 +15,10 @@ type Country = "kr" | "us";
 // KR / US 전환 토글
 // =========================================================================
 function CountryToggle({ country, onChange }: { country: Country; onChange: (c: Country) => void }) {
+  const t = useTranslations("balance");
   const items: { id: Country; label: string; code: string }[] = [
-    { id: "kr", label: "한국", code: "KR" },
-    { id: "us", label: "미국", code: "US" },
+    { id: "kr", label: t("korea"), code: "KR" },
+    { id: "us", label: t("usa"), code: "US" },
   ];
   return (
     <div data-header-market-switch className="flex shrink-0 items-center gap-0.5 md:gap-1 bg-surface-canvas dark:bg-surface-dark-muted p-1 rounded-[var(--radius-input)]">
@@ -81,7 +83,7 @@ function BalancePage() {
 // =========================================================================
 export default function Page() {
   return (
-    <Suspense fallback={<LoadingState message="계좌 데이터를 불러오는 중..." />}>
+    <Suspense fallback={<LoadingState />}>
       <BalancePage />
     </Suspense>
   );

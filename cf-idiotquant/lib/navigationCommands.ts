@@ -7,11 +7,11 @@ export type NavigationCommand = {
 };
 
 const DETAILS: Record<string, Omit<NavigationCommand, "href" | "label">> = {
-  "/": { description: "오늘의 발굴 종목과 서비스 시작점", keywords: "home 시작" },
-  "/screener": { description: "조건을 정해 투자 후보 좁히기", keywords: "screener 필터 per pbr ncav", shortcut: "1" },
-  "/compare": { description: "여러 종목의 핵심 지표 나란히 비교", keywords: "compare 비교하기", shortcut: "2" },
-  "/analyze": { description: "한 종목의 재무와 가치 자세히 살펴보기", keywords: "analyze analyzer 분석하기 재무", shortcut: "3" },
-  "/calculator": { description: "투자 조건에 따른 수익 계산", keywords: "calculator 계산기" },
+  "/": { description: "오늘의 발굴 종목과 서비스 시작점", keywords: "home 시작" }, // i18n-ignore: 한국어로도 찾도록 남기는 검색어와 사전 없는 호출부용 설명
+  "/screener": { description: "조건을 정해 투자 후보 좁히기", keywords: "screener 필터 per pbr ncav", shortcut: "1" }, // i18n-ignore: 한국어로도 찾도록 남기는 검색어와 사전 없는 호출부용 설명
+  "/compare": { description: "여러 종목의 핵심 지표 나란히 비교", keywords: "compare 비교하기", shortcut: "2" }, // i18n-ignore: 한국어로도 찾도록 남기는 검색어와 사전 없는 호출부용 설명
+  "/analyze": { description: "한 종목의 재무와 가치 자세히 살펴보기", keywords: "analyze analyzer 분석하기 재무", shortcut: "3" }, // i18n-ignore: 한국어로도 찾도록 남기는 검색어와 사전 없는 호출부용 설명
+  "/calculator": { description: "투자 조건에 따른 수익 계산", keywords: "calculator 계산기" }, // i18n-ignore: 한국어로도 찾도록 남기는 검색어와 사전 없는 호출부용 설명
 };
 
 export function navigationCommands(items: { href: string; label: string }[]): NavigationCommand[] {

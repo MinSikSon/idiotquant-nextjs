@@ -1,3 +1,4 @@
+import { shareText, sharerLocale } from './text';
 function drawRangeForCapture(input: HTMLInputElement, doc: Document) {
   const slider = doc.createElement('div');
   const track = doc.createElement('div');
@@ -56,7 +57,7 @@ export async function captureScreen() {
     },
   });
   const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(image => image ? resolve(image) : reject(new Error('캡처 이미지를 만들지 못했습니다.')), 'image/png');
+    canvas.toBlob(image => image ? resolve(image) : reject(new Error(shareText(sharerLocale())('errCapture'))), 'image/png');
   });
   const file = new File([blob], 'idiotquant-capture.png', { type: 'image/png' });
   return { file, width: canvas.width, height: canvas.height };

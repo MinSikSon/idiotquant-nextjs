@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { formatKrw } from "@/i18n/money";
+import type { Locale } from "@/i18n/locales";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { listTradingAccounts } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 import { defaultPortfolioKey, saveRepresentativePortfolio, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
@@ -17,8 +20,8 @@ import balanceStyles from "./balanceTheme.module.css";
 // =========================================================================
 // 유틸
 // =========================================================================
-export function formatTime(timeStr?: string) {
-  if (!timeStr) return "원주문";
+export function formatTime(timeStr: string | undefined, empty: string) {
+  if (!timeStr) return empty;
   const s = timeStr.replace(/[^0-9]/g, "");
   return s.length === 6 ? `${s.slice(0, 2)}:${s.slice(2, 4)}:${s.slice(4, 6)}` : timeStr;
 }
@@ -31,13 +34,14 @@ export function fmtUsd(v: number | string) {
   return `${sign}$${abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function fmtKrw(v: number | string) {
+export function fmtKrw(v: number | string, locale: Locale = "ko") {
   const n = Number(v);
   if (isNaN(n)) return "₩0";
+  if (locale !== "ko") return formatKrw(n, locale);
   const abs = Math.abs(n);
   const sign = n < 0 ? "-" : "";
   if (abs >= 1_000_000_000_000) {
-    return `${sign}₩${(abs / 1_000_000_000_000).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}조`;
+    return `${sign}₩${(abs / 1_000_000_000_000).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}조`; // i18n-ignore 한국어 표기만 여기로 온다
   }
   return `${sign}₩${Math.round(abs).toLocaleString()}`;
 }
@@ -53,13 +57,14 @@ export type { ToastType, ToastItem } from "@/components/ui/toast";
 // =========================================================================
 // 공용 서브 컴포넌트
 // =========================================================================
-export function LoadingState({ message = "계좌 데이터를 불러오는 중..." }: { message?: string }) {
+export function LoadingState({ message }: { message?: string }) {
+  const t = useTranslations("balance");
   return (
     <div className="h-screen w-full flex flex-col items-center justify-center bg-[#fcfaf7] dark:bg-surface-dark-canvas gap-3">
       <div className="p-4 rounded-2xl bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark shadow-none">
         <Loader2 className="w-7 h-7 text-neutral-900 dark:text-neutral-100 animate-spin" />
       </div>
-      <p className="text-sm font-bold text-neutral-600 dark:text-neutral-400">{message}</p>
+      <p className="text-sm font-bold text-neutral-600 dark:text-neutral-400">{message ?? t("loadingAccount")}</p>
     </div>
   );
 }
@@ -100,6 +105,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   compactDesktop?: boolean;
   mobile?: boolean;
 }) {
+  const t = useTranslations("balance");
   const accountDialog = useRef<HTMLDialogElement>(null);
   const load = useCallback(() => listTradingAccounts(country), [country]);
   const { result } = useClientQuery(isMaster ? load : null);
@@ -120,10 +126,10 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   }
   const selectedSuffix = selected?.account_number?.slice(-4);
   const showSelectedId = !!selectedSuffix && (suffixCounts.get(selectedSuffix) ?? 0) > 1;
-  const label = compactDesktop ? "조회 계좌" : "계좌 선택";
-  const placeholder = loading ? "계좌 목록 로딩 중..." : list.length === 0 ? "등록된 계좌가 없습니다" : "조회 계좌를 선택하세요";
-  const mobileLabel = selectedSuffix ? `끝 네 자리 ${selectedSuffix}` : selected ? `관리 ID ${balanceKey}` : placeholder;
-  const mobileText = selectedSuffix ? `•••• ${selectedSuffix}` : selected ? `ID ${balanceKey}` : list.length ? "계좌 선택" : loading ? "불러오는 중" : "계좌 없음";
+  const label = compactDesktop ? t("lookupAccount") : t("selectAccount");
+  const placeholder = loading ? t("loadingAccounts") : list.length === 0 ? t("noAccounts") : t("chooseAccount");
+  const mobileLabel = selectedSuffix ? t("lastFour", { suffix: selectedSuffix }) : selected ? t("manageId", { id: balanceKey }) : placeholder;
+  const mobileText = selectedSuffix ? `•••• ${selectedSuffix}` : selected ? `ID ${balanceKey}` : list.length ? t("selectAccount") : loading ? t("loadingShort") : t("noAccountShort");
   const getNickname = (id: string) => members.find((item: any) => String(item.key) === id)?.value?.nickname;
   return (
     <div data-account-selector className="flex items-center gap-2 md:gap-3 bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-2 md:px-4 md:py-3 shadow-none">
@@ -137,7 +143,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
           <button
             type="button"
             aria-haspopup="dialog"
-            aria-label={`${label}: ${mobileLabel}${showSelectedId ? `, 관리 ID ${balanceKey}` : ""}`}
+            aria-label={`${label}: ${mobileLabel}${showSelectedId ? `, ${t("manageId", { id: balanceKey })}` : ""}`}
             disabled={loading || list.length === 0}
             className={cn("service-button", balanceStyles.accountPickerTrigger, CONTROL_FOCUS_CLS)}
             onClick={() => accountDialog.current?.showModal()}
@@ -147,15 +153,15 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
           </button>
           <dialog
             ref={accountDialog}
-            aria-label="조회 계좌 선택"
+            aria-label={t("pickerTitle")}
             className={balanceStyles.accountPickerDialog}
             onClick={event => {
               if (event.target === event.currentTarget) event.currentTarget.close();
             }}
           >
             <header>
-              <h2>조회 계좌 선택</h2>
-              <button type="button" className={cn("service-button", CONTROL_FOCUS_CLS)} onClick={() => accountDialog.current?.close()}>닫기</button>
+              <h2>{t("pickerTitle")}</h2>
+              <button type="button" className={cn("service-button", CONTROL_FOCUS_CLS)} onClick={() => accountDialog.current?.close()}>{t("close")}</button>
             </header>
             <ul>
               {list.map(account => {
@@ -176,9 +182,9 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
                       }}
                     >
                       <span>
-                        <strong>{nickname || `관리 ID ${id}`}</strong>
+                        <strong>{nickname || t("manageId", { id })}</strong>
                         {suffix && <span>•••• {suffix}</span>}
-                        {showId && <span>관리 ID {id}</span>}
+                        {showId && <span>{t("manageId", { id })}</span>}
                       </span>
                       {active && <Check size={16} aria-hidden="true" />}
                     </button>
@@ -212,7 +218,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
           </select>
           <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-600 dark:text-neutral-400" />
         </div>}
-        {showSelectedId && <p className="break-all px-1 text-xs text-[var(--service-muted)]">관리 ID {balanceKey}</p>}
+        {showSelectedId && <p className="break-all px-1 text-xs text-[var(--service-muted)]">{t("manageId", { id: balanceKey })}</p>}
       </div>
     </div>
   );
@@ -224,16 +230,17 @@ function RepresentativePortfolioButton({ userId, balanceKey, members, mobile }: 
   members: unknown[];
   mobile?: boolean;
 }) {
+  const t = useTranslations("balance");
   const savedKey = useRepresentativePortfolio(userId);
   const representative = (savedKey ?? defaultPortfolioKey(members)) === balanceKey;
   const [saveFailed, setSaveFailed] = useState(false);
-  const actionLabel = saveFailed ? "저장 실패 · 재시도" : representative ? "대표 포트폴리오" : "대표로 지정";
+  const actionLabel = saveFailed ? t("saveFailedRetry") : representative ? t("representative") : t("makeRepresentative");
   return (
     <button
       type="button"
       disabled={representative && !saveFailed}
       aria-label={actionLabel}
-      title={mobile ? actionLabel : "ETF 구성 종목 상태를 표시할 대표 포트폴리오"}
+      title={mobile ? actionLabel : t("representativeHint")}
       onClick={() => setSaveFailed(!saveRepresentativePortfolio(userId, balanceKey))}
       className={cn("service-button-quiet min-h-11 shrink-0 rounded px-2 text-xs font-semibold", CONTROL_FOCUS_CLS,
         representative && "text-brand-ink")}
@@ -365,19 +372,20 @@ export function OrderTabAction({
   isPending: boolean;
   onRefresh: () => void;
 }) {
+  const t = useTranslations("balance");
   return (
     <div className="flex items-center gap-1 bg-surface-canvas dark:bg-surface-dark-muted p-1 rounded-xl">
       <TabButton active={viewerTab === "ccnl"} onClick={() => setViewerTab("ccnl")}>
-        체결 ({ccnlCount})
+        {t("filledCount", { count: ccnlCount })}
       </TabButton>
       <TabButton active={viewerTab === "nccs"} onClick={() => setViewerTab("nccs")}>
-        미체결 ({nccsCount})
+        {t("pendingCount", { count: nccsCount })}
       </TabButton>
       <button
         onClick={onRefresh}
         disabled={isPending}
         className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors disabled:opacity-40 rounded-lg hover:bg-white dark:hover:bg-surface-dark-elevated"
-        title="새로고침"
+        title={t("refresh")}
       >
         <RefreshCw size={13} className={cn(isPending && "animate-spin")} />
       </button>
@@ -408,12 +416,13 @@ export function BalanceHeaderActions({
   onRefresh: () => void;
   extra?: React.ReactNode;
 }) {
+  const t = useTranslations("balance");
   return (
     <div data-balance-header-actions className="flex min-w-0 flex-wrap items-center gap-1 md:gap-2 [&>button]:min-h-11 [&>button]:justify-center [&>button]:px-2 md:[&>button]:px-3">
       {extra}
       <button
         type="button"
-        aria-label="자동갱신"
+        aria-label={t("autoRefresh")}
         aria-pressed={autoRefresh}
         onClick={onToggleAutoRefresh}
         className={cn(
@@ -425,17 +434,17 @@ export function BalanceHeaderActions({
         )}
       >
         <Activity size={13} className={autoRefresh ? "animate-pulse text-emerald-500" : ""} />
-        {autoRefresh ? "자동갱신 ON" : "자동갱신"}
+        {autoRefresh ? t("autoRefreshOn") : t("autoRefresh")}
       </button>
       <button
         type="button"
         onClick={onRefresh}
         disabled={isLoading}
-        aria-label="잔고 새로고침"
+        aria-label={t("refreshBalance")}
         className={PAGE_ACTION_CLS}
       >
         <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
-        <span className="hidden md:inline">새로고침</span>
+        <span className="hidden md:inline">{t("refresh")}</span>
       </button>
     </div>
   );
