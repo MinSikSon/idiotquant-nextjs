@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import * as portfolioStocks from "../lib/features/algorithmTrade/portfolioStocks.ts";
+import { koreanIntl } from "./intl-mock.ts";
 
 const require = createRequire(import.meta.url);
 const source = ts.transpileModule(readFileSync(new URL("../components/inquireBalanceResult.tsx", import.meta.url), "utf8") + "\nexports.Table = SortableBalanceTable;", {
@@ -13,6 +14,7 @@ const source = ts.transpileModule(readFileSync(new URL("../components/inquireBal
 const exports: any = {};
 runInNewContext(source, { exports, Intl, require(name: string) {
   if (name === "react") return { useState: (value: unknown) => [value, () => {}], useMemo: (fn: () => unknown) => fn() };
+  if (name === "next-intl") return koreanIntl;
   if (name === "next/navigation") return { useRouter: () => ({}) };
   if (name === "@/lib/features/algorithmTrade/portfolioStocks") return portfolioStocks;
   if (name.endsWith("validCorpCode.json")) return JSON.parse(readFileSync(new URL(`../public/data/${name.split("/").at(-1)}`, import.meta.url), "utf8"));
@@ -148,6 +150,7 @@ test("자산 상단 네 탭의 아이콘을 작은 화면에서도 숨기지 않
   }).outputText;
   const navExports: any = {};
   runInNewContext(navSource, { exports: navExports, require(name: string) {
+    if (name === "next-intl") return koreanIntl;
     if (name === "@/lib/utils") return { cn: (...classes: string[]) => classes.join(" ") };
     return require(name);
   } });

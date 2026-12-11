@@ -1,3 +1,4 @@
+import { earlyAccessStartPath } from "@/lib/researchAccess";
 import { EMPTY_BUILD, buildDigits, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
 
 export const mailingMarkets = [
@@ -52,7 +53,8 @@ export function mailingSignupPath(preference: string, next?: string) {
     return `/mailing?${query}`;
 }
 
-/** 신청 뒤 이어 갈 주소. 주소창으로 들어오는 값이라 우리 결제·분석 화면만 받는다. */
+/** 신청 뒤 이어 갈 주소. 주소창으로 들어오는 값이라 우리 결제·분석 화면과 얼리액세스 시작만 받는다. */
 export function readMailingNext(value: unknown) {
+    if (value === earlyAccessStartPath()) return value;
     return typeof value === "string" && /^\/(billing|analyze)(\?[\w=&-]*)?$/.test(value) ? value : null;
 }

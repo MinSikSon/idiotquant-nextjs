@@ -62,6 +62,7 @@ import {
     fitRows, fontOf, mkText, money, pressable, pxOf, setSize, stackPlan,
     type Band, type Bands, type LogKind,
 } from "@/lib/game/ui/theme";
+import { st } from "@/lib/game/i18n";
 import { DIE, TITLE_H, bevel, btnFace, crt, die, skinOf, winFrame } from "@/lib/game/ui/win95";
 
 /** 버튼 띠 한 칸. */
@@ -318,7 +319,7 @@ export class TradingScene extends Phaser.Scene {
         this.engine.setFocus(id);
         this.read = this.engine.read(this.buff());
         this.actedThisTurn = true;
-        this.pushLog(`${stock.name}을(를) 알아봤다. (에너지 −${RESEARCH_COST})`, "card");
+        this.pushLog(st("log.researched", { name: stock.name, cost: RESEARCH_COST }), "card");
 
         // **시세판을 닫지 않는다.** `redraw()` 는 판을 닫으므로 여기서 부르면 알아본
         // 직후에 사무실로 튕겨 나가고, 곧바로 권하려면 다시 열어야 한다. 판만 다시
@@ -479,7 +480,7 @@ export class TradingScene extends Phaser.Scene {
         }
         this.text(x + side / 2, y + side / 2 - FS.xxl / 2, name,
             side >= 140 ? FS.xxl : FS.xl, nameColor, 0.5);
-        if (side >= 120) this.text(x + side / 2, y + side - 20, "그래픽 자리", FS.xs, S.inkDim, 0.5);
+        if (side >= 120) this.text(x + side / 2, y + side - 20, st("artPlaceholder"), FS.xs, S.inkDim, 0.5);
     }
 
     /**
@@ -617,7 +618,7 @@ export class TradingScene extends Phaser.Scene {
         // 손가락으로 겨우 닿는다. 대신 단추가 `parts` 로 들어가 있어서, 띠 어디를
         // 눌러도 단추가 같이 눌린다.
         if (onOpen) {
-            const label = "장부 ▸";
+            const label = st("ledgerOpen");
             const bw = Math.round(cells(label) * FS.xs * 0.62) + 14;
             const bx = b.x + b.w - PAD - bw;
             const face = bevel(this, bx, cy, bw, ROW_H, { face: C.panel });
@@ -638,7 +639,7 @@ export class TradingScene extends Phaser.Scene {
 
         // 빚부터 자리를 잡는다 — 자릿수가 그때그때 달라서, 먼저 재야 게이지가 안 밀린다.
         const debt = this.engine.player.debt;
-        const debtT = this.text(rightEdge, ty, debt > 0 ? `빚 −${money(debt)}` : "빚 없음",
+        const debtT = this.text(rightEdge, ty, debt > 0 ? st("debtNeg", { money: money(debt) }) : st("noDebt"),
             FS.xs, debt > 0 ? S.down : S.up, 1);
 
         // **지갑은 빚 왼쪽에 붙는다.** 둘은 같은 주머니의 양쪽이라 나란히 있어야 읽힌다 —
@@ -649,7 +650,7 @@ export class TradingScene extends Phaser.Scene {
         const wallet = this.engine.player.wallet;
         const walletX = rightEdge - debtT.displayWidth - 8;
         // 가운뎃점으로 가른다 — 안 그으면 「지갑 0 빚 없음」이 한 덩이로 읽힌다.
-        const walletT = this.text(walletX, ty, `지갑 ${money(wallet)} ·`,
+        const walletT = this.text(walletX, ty, st("walletDot", { money: money(wallet) }),
             FS.xs, wallet < LIVING_COST ? S.down : S.inkDim, 1);
         const walletLeft = walletX - walletT.displayWidth;
 
@@ -660,7 +661,7 @@ export class TradingScene extends Phaser.Scene {
         const bw = 5, gap = 2;
         const barsW = 10 * bw + 9 * gap;
         const col = energy <= 10 ? C.danger : energy <= 30 ? C.gold : C.up;
-        const label = this.text(x0, ty, "에너지", FS.xs, S.inkDim);
+        const label = this.text(x0, ty, st("energy"), FS.xs, S.inkDim);
         const bx = x0 + label.displayWidth + 6;
         for (let i = 0; i < 10; i++) {
             this.rect(bx + i * (bw + gap), cy + 4, bw, 10, i < on ? col : 0x16211f, 1);
@@ -695,16 +696,18 @@ export class TradingScene extends Phaser.Scene {
      * 보수만이 빚을 줄인다」가 절반만 맞는 말이 됐다 — 보수는 이제 빚을 저절로
      * 안 깎는다. 화면이 안 하는 일을 설명하고 있으면 첫 챕터가 통째로 어긋난다.
      */
-    private static readonly HOW = [
-        // **「빚 3천만원」이라고 적으면 안 된다.** 빚은 1997년이 끝날 때 생긴다
-        // (`chapters.ts` 의 `debtOnEnd`). 프롤로그 네 턴 동안 배너는 「빚 없음」이라고
-        // 적혀 있는데 시작 화면이 「빚 3천만원」이라고 하면, 처음 켠 사람에게는
-        // 화면 둘이 서로 다른 말을 하는 것으로 보인다.
-        "1997년이 끝나면 빚 3천만원이 남는다.",
-        "알아보고 근거를 대야 설득된다 — 주사위 둘을 굴린다.",
-        "설득하면 고객이 맡긴다. 늘린 만큼이 내 보수다.",
-        "보수는 지갑으로 온다. 빚은 내가 갚을 때만 준다.",
-    ];
+    private static get HOW(): string[] {
+        return [
+            // **「빚 3천만원」이라고 적으면 안 된다.** 빚은 1997년이 끝날 때 생긴다
+            // (`chapters.ts` 의 `debtOnEnd`). 프롤로그 네 턴 동안 배너는 「빚 없음」이라고
+            // 적혀 있는데 시작 화면이 「빚 3천만원」이라고 하면, 처음 켠 사람에게는
+            // 화면 둘이 서로 다른 말을 하는 것으로 보인다.
+            st("how.debt"),
+            st("how.persuade"),
+            st("how.fee"),
+            st("how.wallet"),
+        ];
+    }
 
     private drawTitle(): void {
         const m = this.memory;
@@ -713,20 +716,20 @@ export class TradingScene extends Phaser.Scene {
 
         // 배너가 「IMF」를 말하므로 화면 한가운데의 큰 제목은 없앴다. 같은 세 글자가
         // 한 화면에 두 번 서는 것은 강조가 아니라 중복이다.
-        this.drawBanner("1997년 12월, 서울", false);
-        const body = this.paper(first ? "새 회차" : `${m.cycle}회차`);
+        this.drawBanner(st("title.banner"), false);
+        const body = this.paper(first ? st("title.newCycle") : st("cycleN", { cycle: m.cycle }));
         if (body.h <= 0) return;
 
         const rows: Array<[string, string, string]> = [
-            ["회차", `${m.cycle}회차`, S.ink],
-            ["가장 멀리", CHAPTERS[m.bestChapter]?.year ?? CHAPTERS[0]!.year, S.ink],
-            ["여태 갚은 빚", money(m.career.repaid), m.career.repaid > 0 ? S.up : S.ink],
+            [st("cycle"), st("cycleN", { cycle: m.cycle }), S.ink],
+            [st("title.furthest"), CHAPTERS[m.bestChapter]?.year ?? CHAPTERS[0]!.year, S.ink],
+            [st("repaidTotal"), money(m.career.repaid), m.career.repaid > 0 ? S.up : S.ink],
         ];
         // **쌓인 것이 보여야 다시 한다.** 회귀가 지우지 못하는 것이 이 줄 하나뿐이라,
         // 회차가 도는 동안 이 숫자가 올라가는 것이 「헛돌지 않았다」의 증거다.
         const noted = notedCount(m.chronicle);
-        if (noted > 0) rows.push(["연대기", `${noted}턴 / ${TOTAL_TURNS}턴`, S.neon]);
-        if (m.escaped) rows.push(["빚 완납", "해낸 적 있다", S.gold]);
+        if (noted > 0) rows.push([st("chronicle"), st("title.noted", { noted, total: TOTAL_TURNS }), S.neon]);
+        if (m.escaped) rows.push([st("title.cleared"), st("title.doneBefore"), S.gold]);
         const rowsTop = this.crtRows(body, rows);
 
         const { side, top } = this.artFit(body, rowsTop, 0.62,
@@ -735,10 +738,10 @@ export class TradingScene extends Phaser.Scene {
 
         let y = top + side + 12;
         const line = first
-            ? "증권사를 나온 지 한 달이 됐다."
+            ? st("title.first")
             : m.escaped
-                ? "한 번 빠져나온 적이 있다. 다시 들어간다."
-                : "또 1997년이다. 이번에는 다르게 해 본다.";
+                ? st("title.escaped")
+                : st("title.again");
         if (y + FS.sm <= rowsTop) {
             this.textFit(body.x + body.w / 2, y, line, FS.sm, S.faceInk, 0.5, body.w - 16);
             y += FS.sm + 12;
@@ -754,7 +757,7 @@ export class TradingScene extends Phaser.Scene {
         }
 
         this.buttons([
-            { label: first ? "시작한다" : "다시 시작한다", sub: `${m.cycle}회차`,
+            { label: first ? st("title.start") : st("title.restart"), sub: st("cycleN", { cycle: m.cycle }),
               primary: true, on: () => this.beginRun() },
         ], bar);
     }
@@ -769,28 +772,28 @@ export class TradingScene extends Phaser.Scene {
         const m = this.memory;
         const bar = this.placeBar;
 
-        this.drawBanner("2000년 겨울 · 끝", false);
-        const body = this.paper("끝");
+        this.drawBanner(st("ending.banner"), false);
+        const body = this.paper(st("ending.title"));
         if (body.h <= 0) return;
 
         const rowsTop = this.crtRows(body, [
-            ["걸린 회차", `${m.cycle}회차`, S.gold],
-            ["여태 갚은 빚", money(m.career.repaid), S.up],
-            ["남은 빚", "0", S.up],
+            [st("ending.loops"), st("cycleN", { cycle: m.cycle }), S.gold],
+            [st("repaidTotal"), money(m.career.repaid), S.up],
+            [st("debtLeft"), "0", S.up],
         ]);
 
         const { side, top } = this.artFit(body, rowsTop, 0.54, FS.lg + 20 + 3 * (FS.xs + 6));
         this.placeArt("park-debtCleared", body.x + (body.w - side) / 2, top, side,
-            "공원", S.up, "갚았다");
+            st("park.title"), S.up, st("end.debtCleared.title"));
 
         let y = top + side + 10;
         // 이 한 줄이 이 화면의 전부다. **색이 곧 뜻이라** 검은 화면 안으로 들여보낸다.
-        if (y + FS.lg + 12 <= rowsTop) y += this.crtLine(body, y, "빚을 다 갚았다", FS.lg, S.up);
+        if (y + FS.lg + 12 <= rowsTop) y += this.crtLine(body, y, st("ending.allRepaid"), FS.lg, S.up);
 
         for (const line of [
-            "2000년의 겨울을 빚 없이 넘겼다.",
-            "공원을 지나 어디로든 갈 수 있다.",
-            "이 회차는 여기서 끝난다.",
+            st("ending.line1"),
+            st("anywhere"),
+            st("ending.line3"),
         ]) {
             if (y + FS.xs > rowsTop - 4) break;
             this.textFit(body.x + body.w / 2, y, line, FS.xs, S.faceDim, 0.5, body.w - 16);
@@ -798,7 +801,7 @@ export class TradingScene extends Phaser.Scene {
         }
 
         this.buttons([
-            { label: "처음부터", sub: "기억은 남는다", primary: true,
+            { label: st("ending.fromStart"), sub: st("ending.memory"), primary: true,
               on: () => this.goBack("debtCleared") },
         ], bar);
     }
@@ -814,9 +817,9 @@ export class TradingScene extends Phaser.Scene {
      */
     private drawHome(): void {
         const ch = this.engine.chapter;
-        this.drawBanner(`집 · ${ch.year}   ${this.memory.cycle}회차`);
+        this.drawBanner(st("home.banner", { year: ch.year, cycle: this.memory.cycle }));
         const bar = this.placeBar;
-        const body = this.paper("집");
+        const body = this.paper(st("home.title"));
         if (body.h <= 0) return;
 
         // 요약 줄은 창 바닥에 못 박는다 — 무엇을 갖고 있는지는 늘 보여야 한다.
@@ -824,16 +827,16 @@ export class TradingScene extends Phaser.Scene {
         // 벌어 왔나」를 보고 사무실에 나간다. 맡은 돈은 챕터마다 0 에서 다시 쌓이지만
         // 지갑은 이어지므로, 둘이 나란히 있어야 어느 쪽이 내 것인지가 보인다.
         const rowsTop = this.crtRows(body, [
-            ["회차", `${this.memory.cycle}회차`, S.ink],
-            ["맡은 돈", money(this.engine.equity), S.ink],
-            ["지갑", money(this.engine.player.wallet),
+            [st("cycle"), st("cycleN", { cycle: this.memory.cycle }), S.ink],
+            [st("entrusted"), money(this.engine.equity), S.ink],
+            [st("wallet"), money(this.engine.player.wallet),
                 this.engine.player.wallet < LIVING_COST ? S.down : S.up],
         ]);
 
         // 정사각은 남는 세로의 절반까지만. 그래야 아래 글이 설 자리가 남는다.
         const { side, top } = this.artFit(body, rowsTop, 0.64,
             ch.narration.length * (FS.sm + 7));
-        this.placeArt("home", body.x + (body.w - side) / 2, top, side, "집");
+        this.placeArt("home", body.x + (body.w - side) / 2, top, side, st("home.title"));
 
         // 내레이션 — 들어가는 줄만. **이 화면의 이유라 마지막까지 지킨다.**
         let y = top + side + 12;
@@ -846,14 +849,14 @@ export class TradingScene extends Phaser.Scene {
         // **버튼 하나.** 「여섯 장 고른다」는 상황카드를 걷어 내면서 같이 없앴다 —
         // 고를 것이 없는데 버튼만 남으면 눌러 보고 나서야 안다.
         this.buttons([
-            { label: "사무실로 나간다", sub: `${ch.year}년 · ${ch.title}`, primary: true,
+            { label: st("home.toOffice"), sub: st("home.yearTitle", { year: ch.year, title: ch.title }), primary: true,
               on: () => this.leaveHome() },
         ], bar);
     }
 
     private leaveHome(): void {
         this.entries = [];
-        this.pushLog(`${this.engine.chapter.year}년. 사무실 문을 열었다.`, "turn");
+        this.pushLog(st("log.openedOffice", { year: this.engine.chapter.year }), "turn");
         this.go("office", cutToOffice(this.engine.chapter));
         this.beginTurn();
     }
@@ -872,7 +875,7 @@ export class TradingScene extends Phaser.Scene {
         const ch = e.chapter;
         // **반기는 안 적는다.** 상장이 반기마다 일어나지만 그건 로그가 말하고,
         // 「상반기」라는 말로 이번 턴에 무엇을 할지가 갈리지 않는다.
-        this.drawBanner(`${ch.year}년 · ${e.player.maxTurns}턴 중 ${e.player.currentTurn}턴째`,
+        this.drawBanner(st("turnBanner", { year: ch.year, max: e.player.maxTurns, turn: e.player.currentTurn }),
             true, () => { this.place = "ledger"; this.redraw(); });
         this.drawLog();
         this.drawSheet();
@@ -891,7 +894,7 @@ export class TradingScene extends Phaser.Scene {
         if (b.h <= 0) return;
 
         // 창 하나 — 제목 표시줄이 이 창이 무엇을 말하는지를 적는다.
-        const win = this.frame(b, "뉴스");
+        const win = this.frame(b, st("news"));
         const body = win.body;
         if (body.h <= 0) return;
 
@@ -919,14 +922,14 @@ export class TradingScene extends Phaser.Scene {
         const cueW = c && rowH >= 34 ? this.drawCheckCue(body, rowH) : 0;
         const room = body.x + body.w - 4 - tx - cueW;
         if (!c) {
-            this.text(tx, body.y + rowH / 2 - FS.xs / 2, "오늘은 아무도 앉지 않았다.", FS.xs, "#7a2f2f");
+            this.text(tx, body.y + rowH / 2 - FS.xs / 2, st("office.nobody"), FS.xs, "#7a2f2f");
         } else if (rowH >= 34) {
             this.textClip(tx, body.y + 2, c.name, FS.xs, S.faceInk, 0, room);
             // **굴린 뒤에는 한마디 대신 결과를 적는다.** 「나 때문에 퇴직금을 잃었다」는
             // 여러 번 읽은 줄이고, 방금 굴린 주사위는 처음 보는 값이다.
             const said = this.lastCheck
                 ? `${this.lastCheck.total} ${this.lastCheck.ok ? "≥" : "<"} ${this.lastCheck.need}`
-                    + ` — ${this.lastCheck.ok ? "받아들였다" : "고개를 저었다"}`
+                    + ` — ${this.lastCheck.ok ? st("office.accepted") : st("office.refused")}`
                 : c.blurb;
             const ink = this.lastCheck ? (this.lastCheck.ok ? S.up : S.down) : S.faceDim;
             this.textClip(tx, body.y + 19, said, FS.xs, ink, 0, room);
@@ -988,7 +991,7 @@ export class TradingScene extends Phaser.Scene {
         // 1998 내내 빨간 숫자가 떠 있고, 그건 「잃고 있다」는 거짓말이다.
         // `chapterStart` 는 맡은 돈이 들어올 때 같이 올라가므로(`entrust`), 이 비교는
         // 정확히 **내가 굴려서 늘렸는가**를 말한다.
-        const win = this.frame(b, "주식 현황", {
+        const win = this.frame(b, st("office.holdings"), {
             text: money(eq),
             color: eq >= this.engine.chapterStart ? S.barInk : S.down,
         });
@@ -1007,7 +1010,7 @@ export class TradingScene extends Phaser.Scene {
                 shares: this.rowOf(this.engine.focus)?.shares ?? 0,
                 traded: this.traded,
             }),
-            clientName: () => this.client?.name ?? "아무도",
+            clientName: () => this.client?.name ?? st("office.nobodyName"),
             incomingSay: () => {
                 if (!this.client) return "";
                 const thesis = this.buff().thesis !== null;
@@ -1047,15 +1050,15 @@ export class TradingScene extends Phaser.Scene {
      */
     private drawStockList(): void {
         const e = this.engine;
-        this.drawBanner(`${e.chapter.year}년 · ${e.player.maxTurns}턴 중 ${e.player.currentTurn}턴째`);
+        this.drawBanner(st("turnBanner", { year: e.chapter.year, max: e.player.maxTurns, turn: e.player.currentTurn }));
 
         const bar = this.placeBar;
         const top = this.bands.strip.h;
         const th = this.buff().thesis;
         // 근거는 **있을 때만** 적는다. 「근거 없음」은 읽어도 아무것도 안 알려 준다.
         const win = winFrame(this, 2, top, this.W - 4, Math.max(0, bar.y - top),
-            "종목 — 하나를 고른다",
-            th ? { text: `근거 ${th}`, color: S.up } : undefined);
+            st("market.title"),
+            th ? { text: st("market.thesis", { thesis: th }), color: S.up } : undefined);
         for (const o of win.parts) this.keep(o);
 
         this.list = new StockList({
@@ -1073,7 +1076,7 @@ export class TradingScene extends Phaser.Scene {
         this.list.open();
 
         this.buttons([
-            { label: "회사로 돌아간다", sub: `지금 고른 것 — ${e.focusStock.name}`,
+            { label: st("backToOffice"), sub: st("market.picked", { name: e.focusStock.name }),
               primary: false, on: () => { this.place = "office"; this.redraw(); } },
         ], bar);
     }
@@ -1099,15 +1102,15 @@ export class TradingScene extends Phaser.Scene {
     private drawLedger(): void {
         const e = this.engine;
         const ch = e.chapter;
-        this.drawBanner(`${ch.year}년 · ${e.player.maxTurns}턴 중 ${e.player.currentTurn}턴째`);
+        this.drawBanner(st("turnBanner", { year: ch.year, max: e.player.maxTurns, turn: e.player.currentTurn }));
 
         const bar = this.placeBar;
         const top = this.bands.strip.h;
-        const win = winFrame(this, 2, top, this.W - 4, Math.max(0, bar.y - top), "장부");
+        const win = winFrame(this, 2, top, this.W - 4, Math.max(0, bar.y - top), st("ledger.title"));
         for (const o of win.parts) this.keep(o);
         const body = win.body;
         if (body.h <= 0) {
-            this.buttons([{ label: "회사로 돌아간다", sub: "", on: () => this.leaveLedger() }], bar);
+            this.buttons([{ label: st("backToOffice"), sub: "", on: () => this.leaveLedger() }], bar);
             return;
         }
 
@@ -1165,72 +1168,72 @@ export class TradingScene extends Phaser.Scene {
             // 값이 아래 덩이와 겹치는 것은 알고 그런 것이다. 대신 겹치는 만큼
             // **「맡은 돈」과 「지갑」의 「지금」 줄을 뺐다** — 늘어난 줄은 하나뿐이다.
             {
-                head: "한눈에", note: "셋을 한 자로 잰다", tint: C.lit,
+                head: st("ledger.glance"), note: st("ledger.glanceNote"), tint: C.lit,
                 rows: [
-                    ["맡은 돈", money(en.now), S.ink, true, oneBar(en.now, allScale, C.steel)],
-                    ["지갑", money(he.now), he.now > 0 ? S.up : S.down, true,
+                    [st("entrusted"), money(en.now), S.ink, true, oneBar(en.now, allScale, C.steel)],
+                    [st("wallet"), money(he.now), he.now > 0 ? S.up : S.down, true,
                         oneBar(he.now, allScale, C.up)],
-                    ["갚을 돈", ow.now > 0 ? money(ow.now) : "없다",
+                    [st("ledger.owed"), ow.now > 0 ? money(ow.now) : st("none"),
                         ow.now > 0 ? S.down : S.up, true, oneBar(ow.now, allScale, C.down)],
                 ],
             },
             {
-                head: "맡은 돈", note: "고객 것이다", tint: C.steel,
+                head: st("entrusted"), note: st("ledger.clients"), tint: C.steel,
                 rows: [
                     // **「지금」은 위의 「한눈에」가 말한다.** 여기 남는 것은 그 값을
                     // *둘러싼* 것들이다 — 어디서 시작했고, 얼마가 현금이고, 최고가 얼마였나.
-                    ["챕터 시작", money(en.start), S.inkDim, false, oneBar(en.start, enScale, C.inkDim)],
+                    [st("ledger.chapterStart"), money(en.start), S.inkDim, false, oneBar(en.start, enScale, C.inkDim)],
                     // **이 줄에는 막대가 없다.** 증감은 나머지 막대들의 *차이*가 이미 말하고,
                     // 음수를 같은 자에 올릴 방법도 없다.
-                    ["이번 챕터", `${signed(en.delta)} · ${en.pct >= 0 ? "+" : ""}${en.pct.toFixed(1)}%`,
+                    [st("ledger.thisChapter"), `${signed(en.delta)} · ${en.pct >= 0 ? "+" : ""}${en.pct.toFixed(1)}%`,
                         tone(en.delta), true],
                     // 한 줄에 두 칸 — **이어 붙은 길이가 곧 「지금」이다.** 얼마가 현금으로
                     // 남아 있고 얼마가 시장에 들어가 있는지가 비율로 보인다.
-                    ["현금 · 주식", `${money(en.cash)} · ${money(en.invested)}`, S.inkDim, false,
+                    [st("ledger.cashStock"), `${money(en.cash)} · ${money(en.invested)}`, S.inkDim, false,
                         enScale > 0
                             ? [[barFrac(en.cash, enScale), C.steel],
                                [barFrac(en.invested, enScale), C.gold]]
                             : undefined],
-                    ["이번 판 최고", money(en.peak), S.inkDim, false, oneBar(en.peak, enScale, C.inkDim)],
+                    [st("ledger.peak"), money(en.peak), S.inkDim, false, oneBar(en.peak, enScale, C.inkDim)],
                 ],
-                flow: `↓ 늘린 것에서 ${Math.round(ea.rate * 100)}% 를 뗀다`,
+                flow: st("ledger.flowFee", { rate: Math.round(ea.rate * 100) }),
             },
             {
-                head: "얻은 돈", note: "내 것이다", tint: C.gold,
+                head: st("ledger.earned"), note: st("ledger.mine"), tint: C.gold,
                 rows: [
                     // 보수율은 **돈이 아니라 비율이라 막대가 없다.** 이 덩이의 자는
                     // 금액이고, 58% 를 그 자에 올리면 옆 줄의 길이가 거짓말이 된다.
-                    ["보수율", `${Math.round(ea.rate * 100)}% · 에너지 ${e.player.energy}`, S.gold, true],
+                    [st("ledger.feeRate"), st("ledger.feeRateVal", { rate: Math.round(ea.rate * 100), energy: e.player.energy }), S.gold, true],
                     // **이 한 줄이 이 화면의 이유다.** 지금 끝나면 내 몫이 얼마인가.
                     // 막대가 「여태 받은」 옆에 서면서 이번 한 챕터의 무게가 보인다.
-                    ["지금 끝나면", ea.fee > 0 ? money(ea.fee) : "없다 — 못 늘렸다",
+                    [st("ledger.ifEndNow"), ea.fee > 0 ? money(ea.fee) : st("ledger.notGrown"),
                         ea.fee > 0 ? S.up : S.inkDim, true, oneBar(ea.fee, eaScale, C.up)],
-                    ["여태 받은", money(ea.paid), S.inkDim, false, oneBar(ea.paid, eaScale, C.gold)],
+                    [st("ledger.paidSoFar"), money(ea.paid), S.inkDim, false, oneBar(ea.paid, eaScale, C.gold)],
                 ],
-                flow: "↓ 보수는 지갑으로 들어온다",
+                flow: st("ledger.flowWallet"),
             },
             {
-                head: "지갑", note: "내 것이다", tint: C.up,
+                head: st("wallet"), note: st("ledger.mine"), tint: C.up,
                 rows: [
                     // **「지금」은 위의 「한눈에」가 말한다.** 액수를 여기 또 적으면 한 화면에
                     // 같은 숫자가 두 번 서고, 그러면 요약이 자리를 번 것이 아니라 쓴 것이 된다.
                     //
                     // **「몇 턴치」가 액수보다 결정에 쓰인다.** 한 자리면 알바를 해야 하고,
                     // 두 자리면 영업에 쓸 턴이 남았다는 뜻이다. 턴은 돈이 아니라 막대가 없다.
-                    [`생활비 ${money(he.cost)}`,
-                        he.turns > 0 ? `${he.turns}턴치 남았다` : "이번 턴을 못 낸다",
+                    [st("ledger.living", { money: money(he.cost) }),
+                        he.turns > 0 ? st("ledger.turnsLeft", { turns: he.turns }) : st("ledger.cantPay"),
                         he.turns > 2 ? S.inkDim : S.down, true],
                     // 막대가 없다. 「지금」이 이 덩이를 떠나면서 견줄 짝이 없어졌고,
                     // 짝 없는 막대는 언제나 꽉 찬 채로 서서 아무 말도 안 한다.
                     // 얼마나 불어나는지는 위 「한눈에」의 지갑과 이 숫자가 말한다.
                     ...(ea.fee > 0
-                        ? [["챕터 끝에", money(he.afterFee), S.up, false] as LedgerRow]
+                        ? [[st("ledger.atEnd"), money(he.afterFee), S.up, false] as LedgerRow]
                         : []),
                 ],
-                flow: "↓ 갚는 것은 내가 정한다",
+                flow: st("ledger.flowRepay"),
             },
             {
-                head: "갚을 돈", note: "내 빚이다", tint: C.down,
+                head: st("ledger.owed"), note: st("ledger.myDebt"), tint: C.down,
                 // **빚이 없으면 이자도 없다.** 프롤로그가 그 상태인데, 거기서
                 // 「이자 0% —」를 세워 두면 줄이 아무 말도 안 하고 자리만 차지한다.
                 // 얹히는 빚 3천만만 남기는 편이 훨씬 아프게 읽힌다.
@@ -1240,27 +1243,27 @@ export class TradingScene extends Phaser.Scene {
                 // 「챕터 끝에」의 길이다 — 셋을 더해 봐야 알던 것이 눈에 보인다.
                 // 그래서 이 덩이의 자는 `ow.end` 다(`owScale`).
                 rows: [
-                    ["지금", ow.now > 0 ? money(ow.now) : "없다", ow.now > 0 ? S.down : S.up, true,
+                    [st("ledger.now"), ow.now > 0 ? money(ow.now) : st("none"), ow.now > 0 ? S.down : S.up, true,
                         oneBar(ow.now, owScale, C.down)],
                     ...(ow.now > 0 && ch.interest > 0
                         // **이 줄이 「지금 갚을 이유」다.** 이자는 챕터 끝에 남은 빚에만
                         // 붙으므로, 그 전에 넣은 돈은 이 숫자를 그만큼 깎는다. 금색인
                         // 것은 이 조각만이 **안 생기게 할 수 있는 것**이기 때문이다.
-                        ? [[`이자 ${Math.round(ch.interest * 100)}%`, `+${money(ow.interest)}`,
+                        ? [[st("ledger.interest", { rate: Math.round(ch.interest * 100) }), `+${money(ow.interest)}`,
                             S.down, true, oneBar(ow.interest, owScale, C.gold)] as LedgerRow]
                         : []),
                     ...(ow.added > 0
                         // 정해진 것이라 흐리게 — 누른다고 안 생기지 않는다.
                         // **`C.grid` 를 쓰지 말 것**: 그건 트랙 색이라 막대가 통째로
                         // 안 보인다. 프롤로그에서 3,000만짜리 막대가 빈 줄로 나왔다.
-                        ? [["새로 지는 빚", `+${money(ow.added)}`, S.down, true,
+                        ? [[st("ledger.newDebt"), `+${money(ow.added)}`, S.down, true,
                             oneBar(ow.added, owScale, C.inkDim)] as LedgerRow]
                         : []),
                     ...(ow.repaid > 0
-                        ? [["여태 갚은", money(ow.repaid), S.up, false,
+                        ? [[st("ledger.repaidSoFar"), money(ow.repaid), S.up, false,
                             oneBar(ow.repaid, owScale, C.up)] as LedgerRow]
                         : []),
-                    ["챕터 끝에", ow.end > 0 ? money(ow.end) : "다 갚는다",
+                    [st("ledger.atEnd"), ow.end > 0 ? money(ow.end) : st("ledger.paidOff"),
                         ow.end > 0 ? S.down : S.gold, true, oneBar(ow.end, owScale, C.down)],
                 ],
             },
@@ -1279,12 +1282,12 @@ export class TradingScene extends Phaser.Scene {
         this.buttons([
             ...(he.canRepay > 0
                 ? [{
-                    label: "빚을 갚는다", short: "갚는다",
-                    sub: `지갑에서 ${money(he.canRepay)}`,
+                    label: st("ledger.repay"), short: st("ledger.repayShort"),
+                    sub: st("ledger.fromWallet", { money: money(he.canRepay) }),
                     primary: true, on: () => this.repayAll(),
                 }]
                 : []),
-            { label: "회사로 돌아간다", sub: `${ch.year}년 ${e.player.currentTurn}턴째`,
+            { label: st("backToOffice"), sub: st("ledger.yearTurn", { year: ch.year, turn: e.player.currentTurn }),
               primary: he.canRepay <= 0, on: () => this.leaveLedger() },
         ], bar);
     }
@@ -1303,7 +1306,7 @@ export class TradingScene extends Phaser.Scene {
         if (r.paid <= 0) return;
         this.memory.career = recordRepay(this.memory.career, r.paid);
         saveMemory(this.memory);
-        this.pushLog(`빚을 ${money(r.paid)} 갚았다. 남은 빚 ${money(r.debt)}.`,
+        this.pushLog(st("log.repaid", { paid: money(r.paid), debt: money(r.debt) }),
             r.debt > 0 ? "fee" : "up");
         this.redraw();
     }
@@ -1333,10 +1336,10 @@ export class TradingScene extends Phaser.Scene {
 
         const HEAD = 18, CELL = 16;
         this.rect(body.x + 4, top + 5, 3, HEAD - 6, C.neon, 1);
-        this.text(body.x + 12, top + 4, "연대기", FS.xs, S.faceInk);
+        this.text(body.x + 12, top + 4, st("chronicle"), FS.xs, S.faceInk);
         // **모르면 모른다고 적는다.** 「0/12」 는 「여기는 처음이다」를 세는 말이다.
         this.textFit(body.x + body.w - 6, top + 4,
-            known > 0 ? `겪어서 아는 턴 ${known}/${turns}` : "이 해는 처음이다",
+            known > 0 ? st("ledger.known", { known, turns }) : st("ledger.firstYear"),
             FS.xs, known > 0 ? S.faceDim : "#8b6a3a", 1, body.w * 0.6);
 
         const y = top + HEAD;
@@ -1551,12 +1554,12 @@ export class TradingScene extends Phaser.Scene {
         // 종목의 이름은 바로 위 창 제목이 이미 말하고 있어서 여기서 뺐다.
         const acts: ButtonDef[] = [
             {
-                label: "종목 고르기", short: "고르기", sub: "", primary: false,
+                label: st("act.pick"), short: st("act.pickShort"), sub: "", primary: false,
                 on: () => { this.place = "market"; this.redraw(); },
             },
         ];
         if (this.traded) {
-            acts.push({ label: "무른다", sub: "아침으로", primary: false, on: () => this.undoTrades() });
+            acts.push({ label: st("act.undo"), sub: st("act.toMorning"), primary: false, on: () => this.undoTrades() });
         }
         // **알바와 무름은 한 화면에 같이 설 수 없다.** 무를 것이 있다는 건 이미 권했다는
         // 뜻이고, 하루는 하나뿐이라 권한 날에 하루를 팔 수는 없다. 그래서 버튼은
@@ -1565,16 +1568,16 @@ export class TradingScene extends Phaser.Scene {
             // 지갑이 이번 턴 생활비에 못 미치면 **이 버튼이 그날의 유일한 할 일이다.**
             const broke = this.engine.player.wallet < LIVING_COST;
             acts.push({
-                label: "하루를 판다", short: "알바",
-                sub: `+${money(PARTTIME_PAY)} · 에너지 −${PARTTIME_ENERGY}`,
+                label: st("act.gig"), short: st("act.gigShort"),
+                sub: st("act.gigSub", { money: money(PARTTIME_PAY), energy: PARTTIME_ENERGY }),
                 primary: broke,
                 on: () => this.workShift(),
             });
         }
         acts.push({
-            label: "하루를 넘긴다", short: "넘긴다",
+            label: st("act.pass"), short: st("act.passShort"),
             // 안 권하고 넘기면 그것이 곧 기다리는 것이다. 대가를 누르기 전에 말한다.
-            sub: done ? `권했다 · −${ENERGY_DECAY}` : `에너지 −${ENERGY_DECAY}`,
+            sub: done ? st("act.pitchedDecay", { n: ENERGY_DECAY }) : st("act.decay", { n: ENERGY_DECAY }),
             primary: nothingLeft && this.engine.player.wallet >= LIVING_COST,
             on: () => this.endTurn(),
         });
@@ -1594,7 +1597,7 @@ export class TradingScene extends Phaser.Scene {
         this.memory.career = recordWage(this.memory.career, pay);
         saveMemory(this.memory);
         this.actedThisTurn = true;
-        this.pushLog(`하루를 팔았다. ${money(pay)}. 에너지 −${PARTTIME_ENERGY}`, "fee");
+        this.pushLog(st("log.gig", { money: money(pay), energy: PARTTIME_ENERGY }), "fee");
         this.endTurn();
     }
 
@@ -1618,7 +1621,7 @@ export class TradingScene extends Phaser.Scene {
      * @param title 이 띠가 무엇을 하는 곳인가. 기본은 「할 일」 — 어느 화면에서든
      *   이 자리의 뜻은 같으므로, 화면마다 다른 이름을 붙이면 같은 것이 달라 보인다.
      */
-    private buttons(defs: ButtonDef[], band?: Band, title = "할 일"): void {
+    private buttons(defs: ButtonDef[], band?: Band, title = st("act.title")): void {
         const outer = band ?? this.bands.action;
         // **버튼이 놓인 판.** 그 시절 대화상자의 아래쪽이 이렇게 생겼다 — 버튼은 회색
         // 판 위에 놓이지, 허공에 떠 있지 않다. (한때 이 띠를 안 칠하고 위 선 하나로만
@@ -1785,7 +1788,7 @@ export class TradingScene extends Phaser.Scene {
         if (thesis) {
             this.engine.player.energy = clampEnergy(
                 this.engine.player.energy + ENERGY_PERSUADED, ENERGY_MAX);
-            this.pushLog(`설득했다. 에너지 +${ENERGY_PERSUADED}`, "up");
+            this.pushLog(st("log.persuaded", { n: ENERGY_PERSUADED }), "up");
         }
 
         // **받아들였다는 것은 돈을 맡긴다는 뜻이다.** 여기가 맡은 돈이 생기는 유일한
@@ -1793,7 +1796,7 @@ export class TradingScene extends Phaser.Scene {
         // 액수는 에너지와 그 사람의 형편이 정한다(`core/clients.ts`).
         const got = this.engine.entrust(entrustAmount(c, this.engine.player.energy, thesis !== null));
         if (got > 0) {
-            this.pushLog(`${c.name}이(가) ${money(got)}을 맡겼다.`, "up");
+            this.pushLog(st("log.entrusted", { name: c.name, money: money(got) }), "up");
         }
 
         const before = this.engine.player.cash;
@@ -1807,11 +1810,11 @@ export class TradingScene extends Phaser.Scene {
         this.pending = { id, thesis, client: c, cost: before - this.engine.player.cash };
         if (thesis) {
             this.facts.thesisPlays += 1;
-            this.pushLog(`${c.name}에게 ${r.qty}주를 권했다. 근거는 「${thesis}」.`, "buy");
+            this.pushLog(st("log.pitchedThesis", { name: c.name, qty: r.qty, thesis }), "buy");
         } else {
-            this.pushLog(`${c.name}에게 ${r.qty}주를 권했다. 근거는 대지 못했다.`, "buy");
+            this.pushLog(st("log.pitchedBlind", { name: c.name, qty: r.qty }), "buy");
         }
-        if (r.fee > 0) this.pushLog(`수수료 ${money(r.fee)}.`, "fee");
+        if (r.fee > 0) this.pushLog(st("log.fee", { money: money(r.fee) }), "fee");
         this.closeBoardAndRedraw();
     }
 
@@ -1830,7 +1833,7 @@ export class TradingScene extends Phaser.Scene {
         const pnl = this.engine.unrealizedPct(id);
         const r = this.engine.sellAll(id, buff);
         if (!r.ok) { this.pushLog(r.error, "warn"); this.closeBoardAndRedraw(); return; }
-        this.pushLog(`${s?.name ?? "종목"}을(를) 거뒀다. ${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%`,
+        this.pushLog(st("log.cashedOut", { name: s?.name ?? st("stockFallback"), sign: pnl >= 0 ? "+" : "", pct: pnl.toFixed(1) }),
             pnl >= 0 ? "up" : "down");
         this.actedThisTurn = true;
         this.traded = true;
@@ -1871,7 +1874,7 @@ export class TradingScene extends Phaser.Scene {
         // 일어나지 않은 일이 일어난 것처럼 보인다.
         this.lastCheck = null;
         this.entries.length = Math.min(this.entries.length, m.logLen);
-        this.pushLog("방금 한 것을 무르고 아침으로 돌렸다.", "system");
+        this.pushLog(st("log.undone"), "system");
         this.redraw();
     }
 
@@ -1933,7 +1936,7 @@ export class TradingScene extends Phaser.Scene {
         };
 
         const fresh = this.engine.newlyListed;
-        if (fresh) this.pushLog(`${fresh.name}이(가) 상장했다. ${fresh.blurb}.`, "system");
+        if (fresh) this.pushLog(st("log.listed", { name: fresh.name, blurb: fresh.blurb }), "system");
         this.redraw();
     }
 
@@ -1944,7 +1947,7 @@ export class TradingScene extends Phaser.Scene {
         // 누르면 「기다릴 줄 알게 됐다」가 안 채워졌다.
         if (!this.actedThisTurn) {
             this.facts.waitsThisChapter += 1;
-            this.pushLog("오늘은 아무것도 하지 않았다.", "turn");
+            this.pushLog(st("log.idle"), "turn");
         }
 
         const buff = this.buff();
@@ -1959,16 +1962,16 @@ export class TradingScene extends Phaser.Scene {
         }
         for (const id of this.engine.stoppedOut) {
             this.facts.stopHits += 1;
-            this.pushLog(`손절이 걸렸다. ${this.engine.stockOf(id)?.name ?? ""} 전부 팔렸다.`, "warn");
+            this.pushLog(st("log.stopLoss", { name: this.engine.stockOf(id)?.name ?? "" }), "warn");
         }
 
         // **생활비는 매 턴 빠진다.** 굶는 것이 조용히 넘어가지 않게 하는 자리다 —
         // 못 내면 최 사장에게 급전을 당기고, 그만큼 빚이 늘어 이자가 붙을 몸통이 커진다.
         const live = this.engine.payLivingCost(LIVING_COST);
         if (live.short) {
-            this.pushLog(`생활비를 못 냈다. 급전 ${money(SHORTFALL_DEBT)}을 당겼다.`, "warn");
+            this.pushLog(st("log.shortfall", { money: money(SHORTFALL_DEBT) }), "warn");
         } else {
-            this.pushLog(`생활비 ${money(live.paid)}.`, "fee");
+            this.pushLog(st("log.living", { money: money(live.paid) }), "fee");
         }
 
         this.settleEnergy(buff);
@@ -2024,7 +2027,7 @@ export class TradingScene extends Phaser.Scene {
 
             energy += d;
             const why = energyReason({ hadThesis: thesis !== null, gained, client });
-            this.pushLog(`${client.name} — ${why}. 에너지 ${d >= 0 ? "+" : ""}${d}`,
+            this.pushLog(st("log.settle", { name: client.name, why, sign: d >= 0 ? "+" : "", d }),
                 d > 0 ? "up" : d < 0 ? "warn" : "turn");
 
             if (thesis !== null && !gained) this.facts.thesisLosses += 1;
@@ -2043,7 +2046,7 @@ export class TradingScene extends Phaser.Scene {
         if (this.engine.player.energy <= 15 && this.client && this.gone.length < CLIENTS.length - 1) {
             if (!this.gone.includes(this.client.id)) {
                 this.gone.push(this.client.id);
-                this.pushLog(`${this.client.name}이(가) 맡긴 돈을 거둬 갔다.`, "warn");
+                this.pushLog(st("log.withdrew", { name: this.client.name }), "warn");
             }
         }
     }
@@ -2110,12 +2113,14 @@ export class TradingScene extends Phaser.Scene {
 
     /* ── 공원 ─────────────────────────────────────────── */
 
-    private readonly ENDINGS: Record<EndReason, { title: string; lines: string[] }> = {
-        debtCleared: { title: "갚았다", lines: ["빚이 0 이 됐다.", "공원을 지나 어디로든 갈 수 있다.", "루프가 끝났다."] },
-        debtRemains: { title: "아직", lines: ["2000년이 지났고 빚은 남았다.", "끝나지 않았다.", "벤치에 앉아 눈을 감으면 — 다시 1997년이다."] },
-        burnout: { title: "소진", lines: ["더는 그 자리에 앉아 있을 힘이 없었다.", "낮의 공원에는 나 같은 사람이 많았다.", "눈을 감으면 다시 1997년이다."] },
-        ruined: { title: "전부", lines: ["맡은 돈을 다 날렸다.", "설명할 것이 남아 있지 않았다.", "눈을 감으면 다시 1997년이다."] },
-    };
+    private get ENDINGS(): Record<EndReason, { title: string; lines: string[] }> {
+        return {
+            debtCleared: { title: st("end.debtCleared.title"), lines: [st("end.debtCleared.l1"), st("anywhere"), st("end.debtCleared.l3")] },
+            debtRemains: { title: st("end.debtRemains.title"), lines: [st("end.debtRemains.l1"), st("end.debtRemains.l2"), st("end.debtRemains.l3")] },
+            burnout: { title: st("end.burnout.title"), lines: [st("end.burnout.l1"), st("end.burnout.l2"), st("end.eyesClosed")] },
+            ruined: { title: st("end.ruined.title"), lines: [st("end.ruined.l1"), st("end.ruined.l2"), st("end.eyesClosed")] },
+        };
+    }
 
     /** 공원. 집과 같은 예산 규칙 — **안 들어가는 블록은 안 그린다.** */
     private drawPark(): void {
@@ -2123,24 +2128,24 @@ export class TradingScene extends Phaser.Scene {
         const info = this.ENDINGS[reason];
         // **규칙은 core 에 있다.** 화면이 조건을 다시 적으면 둘이 어긋난다.
         const won = breaksLoop(reason);
-        this.drawBanner(`공원 · ${this.engine.chapter.year}   ${this.memory.cycle}회차`);
+        this.drawBanner(st("park.banner", { year: this.engine.chapter.year, cycle: this.memory.cycle }));
         const bar = this.placeBar;
-        const body = this.paper("공원");
+        const body = this.paper(st("park.title"));
         if (body.h <= 0) return;
 
         const rowsTop = this.crtRows(body, [
-            ["남은 빚", this.engine.player.debt > 0 ? `−${money(this.engine.player.debt)}` : "0",
+            [st("debtLeft"), this.engine.player.debt > 0 ? `−${money(this.engine.player.debt)}` : "0",
                 this.engine.player.debt > 0 ? S.down : S.up],
-            ["떠난 사람", this.gone.length
-                ? this.gone.map(id => CLIENTS.find(c => c.id === id)?.name ?? id).join(" · ") : "없다", S.down],
-            ["모은 상황카드", `${this.memory.situations.length} — 남는다`, S.up],
+            [st("park.gone"), this.gone.length
+                ? this.gone.map(id => CLIENTS.find(c => c.id === id)?.name ?? id).join(" · ") : st("none"), S.down],
+            [st("park.cards"), st("park.cardsKept", { n: this.memory.situations.length }), S.up],
         ]);
 
         const { side, top } = this.artFit(body, rowsTop, 0.56,
             FS.md + 20 + info.lines.length * (FS.xs + 6));
         // **끝난 방식에 따라 그림이 갈린다** — 아직 굴러가는 둘은 벤치, 무너진 둘은 그 인물.
         this.placeArt(`park-${reason}`, body.x + (body.w - side) / 2, top, side,
-            "공원", won ? S.up : S.danger, info.title);
+            st("park.title"), won ? S.up : S.danger, info.title);
 
         // 어떻게 끝났는가 — **색이 곧 뜻이라** 검은 화면 안이다. 예전에는 끝나는 방법
         // 넷을 늘어놓고 걸린 것만 켰는데, 판 하나에 못 누르는 칸이 셋이나 서는 셈이었다.
@@ -2164,9 +2169,9 @@ export class TradingScene extends Phaser.Scene {
         // 있는데 화면이 그걸 안 봤다.
         this.buttons([
             won
-                ? { label: "여기서 끝낸다", sub: `${this.memory.cycle}회차 만에 갚았다`, primary: true,
+                ? { label: st("park.endHere"), sub: st("park.repaidIn", { cycle: this.memory.cycle }), primary: true,
                     on: () => this.go("ending", cutEnded(this.memory.cycle)) }
-                : { label: "눈을 감는다", sub: "다시 1997년으로", primary: true,
+                : { label: st("park.closeEyes"), sub: st("park.back"), primary: true,
                     on: () => this.goBack(reason) },
         ], bar);
     }

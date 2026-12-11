@@ -5,6 +5,7 @@ import styles from "./balanceTheme.module.css";
 
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
 import { Clock, Ellipsis } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { NavigationPopover } from "@/components/navigation-popover";
 import { cn } from "@/lib/utils";
 import { SectionNav, type NavSection } from "@/components/balance/sectionNav";
@@ -57,6 +58,8 @@ export function BalanceShell({
 }) {
   // 고른 탭이 이 화면에 없으면(예: 자동매매가 없는 국가) 첫 탭을 보여준다. 고른 값은 그대로 둬서
   // 자동매매가 있는 국가로 돌아오면 다시 그 탭이 열린다.
+  const t = useTranslations("balance");
+  const locale = useLocale();
   const activeTab = navSections.some(s => s.id === mobileTab) ? mobileTab : navSections[0].id;
   const tabs = <SectionNav sections={navSections} mobileTab={activeTab} onMobileTabChange={onMobileTabChange} />;
   const actions = <BalanceHeaderActions
@@ -73,7 +76,7 @@ export function BalanceShell({
 
       {compactDesktop ? (
         <header className={cn(PAGE_WIDTH.data, styles.portfolioBar)}>
-          <h1 className="sr-only">포트폴리오</h1>
+          <h1 className="sr-only">{t("portfolio")}</h1>
           {tabs}
           <div className={styles.portfolioControls}>
             <BalanceScrollControls label={scrollLabel} className={styles.contextControls}>
@@ -82,8 +85,8 @@ export function BalanceShell({
             </BalanceScrollControls>
             <div className="hidden lg:contents">{actions}</div>
             <div className="lg:hidden">
-              <NavigationPopover label="포트폴리오 도구" trigger={
-                <button type="button" aria-label="포트폴리오 더 보기" className={styles.contextMenu}>
+              <NavigationPopover label={t("portfolioTools")} trigger={
+                <button type="button" aria-label={t("portfolioMore")} className={styles.contextMenu}>
                   <Ellipsis size={19} aria-hidden="true" />
                 </button>
               }>
@@ -97,7 +100,7 @@ export function BalanceShell({
           title={title}
           description={breadcrumb}
           meta={<>
-            {lastUpdated && <span className="inline-flex items-center gap-1"><Clock size={10} />{lastUpdated.toLocaleTimeString("ko-KR")} 기준</span>}
+            {lastUpdated && <span className="inline-flex items-center gap-1"><Clock size={10} />{t("asOf", { time: lastUpdated.toLocaleTimeString(locale === "ko" ? "ko-KR" : locale) })}</span>}
             {footerBadge}
           </>}
           tabs={tabs}

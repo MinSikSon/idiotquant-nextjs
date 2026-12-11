@@ -6,6 +6,8 @@ import { postRebalancingPreview, requestRebalancingAction } from "@/lib/features
 import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capital/rebalancing";
 import type { BalanceTabs } from "./balanceTabs";
 import { useState, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
+import { useWonUnit } from "./money";
 import {
   LayoutDashboard, ChevronRight, MapPin,
   Wallet, Coins, Percent,
@@ -130,12 +132,16 @@ export interface KoreaInvestmentBalance {
 // 체결/미체결 행
 // =========================================================================
 function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
-  const isBuy = item.ord_dvsn_name?.includes("매수") || item.sll_buy_dvsn_cd === "02";
+  const t = useTranslations("balanceView");
+  const tb = useTranslations("balance");
+  const won = useWonUnit();
+  const isBuy = item.ord_dvsn_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+     item.sll_buy_dvsn_cd === "02";
   return (
     <tr className="hover:bg-surface-muted-hover dark:hover:bg-surface-dark-card/40 transition-colors group">
       <td className="py-3.5 px-4">
         <span className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-          {isNccs ? "대기 중" : formatTime(item.ccld_time)}
+          {isNccs ? t("orderWaiting") : formatTime(item.ccld_time, tb("originalOrder"))}
         </span>
         <span className="text-xs tabular-nums text-neutral-400 block mt-0.5">No. {item.odno}</span>
       </td>
@@ -146,7 +152,7 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
             ? "bg-red-50 text-red-500 dark:bg-red-950/40"
             : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
         )}>
-          {item.ord_dvsn_name || (isNccs ? "대기" : "현금")}
+          {item.ord_dvsn_name || (isNccs ? t("orderWaitShort") : t("cash"))}
         </span>
       </td>
       <td className="py-3.5 px-4">
@@ -155,22 +161,22 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
       </td>
       <td className="py-3.5 px-4 text-right">
         <span className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
-          {Number(item.ord_unpr).toLocaleString()}원
+          {won(Number(item.ord_unpr))}
         </span>
-        <span className="text-xs text-neutral-400">{item.ord_qty}주</span>
+        <span className="text-xs text-neutral-400">{t("qtyShares", { qty: item.ord_qty })}</span>
       </td>
       <td className="py-3.5 px-4 text-right">
         {isNccs ? (
           <>
             <span className="block text-xs text-neutral-400">-</span>
-            <span className="text-xs text-neutral-400">{item.tot_ccld_qty}주 완료</span>
+            <span className="text-xs text-neutral-400">{t("qtyDone", { qty: item.tot_ccld_qty })}</span>
           </>
         ) : (
           <>
             <span className="block text-xs font-semibold text-neutral-900 dark:text-white">
-              {Number(item.ccld_unpr) > 0 ? `${Number(item.ccld_unpr).toLocaleString()}원` : "-"}
+              {Number(item.ccld_unpr) > 0 ? won(Number(item.ccld_unpr)) : "-"}
             </span>
-            <span className="text-xs font-bold text-emerald-500">{item.tot_ccld_qty}주</span>
+            <span className="text-xs font-bold text-emerald-500">{t("qtyShares", { qty: item.tot_ccld_qty })}</span>
           </>
         )}
       </td>
@@ -181,7 +187,7 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
             ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30"
             : "text-neutral-400"
         )}>
-          {(item.ccld_nyqty || item.not_ccld_qty || 0)}주
+          {t("qtyShares", { qty: item.ccld_nyqty || item.not_ccld_qty || 0 })}
         </span>
       </td>
     </tr>
@@ -192,6 +198,9 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
 // 메인 컴포넌트
 // =========================================================================
 export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
+  const t = useTranslations("balanceView");
+  const tb = useTranslations("balance");
+  const won = useWonUnit();
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
 
@@ -278,9 +287,9 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     const next = !tradingStatus.KR;
     try {
       await dispatch(reqSetTradingActive({ country: "KR", isActive: next, key: balanceKey })).unwrap();
-      addToast("success", `국내 자동매매가 ${next ? "활성화" : "비활성화"}되었습니다.`);
+      addToast("success", t("krToggled", { state: next ? t("enabled") : t("disabled") }));
     } catch {
-      addToast("error", "자동매매 상태 변경에 실패했습니다.");
+      addToast("error", t("toggleFailed"));
     }
   }, [tradingStatus, dispatch, addToast, balanceKey]);
 
@@ -327,7 +336,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const doDistributeGroupBudget = useCallback(async (groupId: string) => {
     await postCapitalGroupDistributeBudget("KR", balanceKey, groupId);
     dispatch(reqGetKrCapital(balanceKey));
-    addToast("success", "그룹의 적립 예산을 균등 분배했습니다.");
+    addToast("success", t("distributed"));
   }, [dispatch, balanceKey, addToast]);
   const doDeleteGroup = useCallback((groupId: string) => dispatch(reqPostKrCapitalGroupDelete({ key: balanceKey, groupId })), [dispatch, balanceKey]);
   const doMoveStock = useCallback((ticker: string, groupId: string | null) => dispatch(reqPostKrCapitalStockGroup({ key: balanceKey, ticker, groupId })).unwrap(), [dispatch, balanceKey]);
@@ -341,9 +350,9 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const doSaveQuantRule = async (rule: QuantRule) => {
     const result = await dispatch(reqPostKrQuantRule({ key: balanceKey, rule }));
     if (reqPostKrQuantRule.fulfilled.match(result) && result.payload?.success !== false) {
-      addToast("success", "트레이딩 조건이 저장되었습니다.");
+      addToast("success", t("ruleSaved"));
     } else {
-      addToast("error", "조건 저장에 실패했습니다.");
+      addToast("error", t("ruleSaveFailed"));
     }
   };
   const doSaveBudget = (monthly_budget_krw: number) => dispatch(reqPostKrCapitalBudget({ key: balanceKey, monthly_budget_krw }));
@@ -398,10 +407,10 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const pendingOrders = krNccs.orderQuery?.accountKey === balanceKey ? krNccs.output ?? [] : [];
   const activeOrderQuery = viewerTab === "ccnl" ? krCcnl : krNccs;
   const navSections: NavSection[] = [
-    { id: "section-kpi", label: "자산", icon: <Wallet size={14} /> },
-    ...(hasCapital ? [{ id: "section-stocks", label: "자동매매", icon: <Bot size={14} /> }] : []),
-    { id: "section-orders", label: "주문내역", icon: <ClipboardList size={14} /> },
-    { id: "section-account", label: "계정", icon: <KeyRound size={14} /> },
+    { id: "section-kpi", label: t("nav.assets"), icon: <Wallet size={14} /> },
+    ...(hasCapital ? [{ id: "section-stocks", label: t("nav.trading"), icon: <Bot size={14} /> }] : []),
+    { id: "section-orders", label: t("nav.orders"), icon: <ClipboardList size={14} /> },
+    { id: "section-account", label: t("nav.account"), icon: <KeyRound size={14} /> },
   ];
 
   const tradingStatusHeader = <TradingProgressHeader compact={compactDesktop} country="KR" capital={krCapital} tradingActive={tradingStatus.KR} />;
@@ -447,39 +456,39 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const assetMetrics = !isFirstLoad && (
     <details className="group/metrics mt-2">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
-        {compactDesktop ? "자산 상세" : "추가 자산 지표"}
+        {compactDesktop ? t("assetDetail") : t("extraMetrics")}
         <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
       </summary>
       <div className="flex flex-wrap gap-2 pb-0.5">
         <MetricChip
           icon={<PnlIcon positive={isDailyPositive} size={13} />}
-          label="당일 등락"
-          value={`${isDailyPositive ? "▲ +" : "▼ "}${asstIcdcAmt.toLocaleString()}원`}
+          label={t("kr.dailyChange")}
+          value={`${isDailyPositive ? "▲ +" : "▼ "}${won(asstIcdcAmt)}`}
           valueClass={isDailyPositive ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
         />
         <MetricChip
           icon={<ArrowDownToLine size={13} />}
-          label="금일 매수"
-          value={`${thdtBuyAmt.toLocaleString()}원`}
+          label={t("kr.todayBuy")}
+          value={won(thdtBuyAmt)}
           valueClass="text-rose-400 dark:text-rose-400"
         />
         <MetricChip
           icon={<ArrowUpFromLine size={13} />}
-          label="금일 매도"
-          value={`${thdtSllAmt.toLocaleString()}원`}
+          label={t("kr.todaySell")}
+          value={won(thdtSllAmt)}
           valueClass="text-neutral-900 dark:text-neutral-100"
         />
         <MetricChip
           icon={<ArrowLeftRight size={13} />}
-          label="금일 순매수"
-          value={`${(thdtBuyAmt - thdtSllAmt) >= 0 ? "+" : ""}${(thdtBuyAmt - thdtSllAmt).toLocaleString()}원`}
+          label={t("kr.todayNet")}
+          value={`${(thdtBuyAmt - thdtSllAmt) >= 0 ? "+" : ""}${won(thdtBuyAmt - thdtSllAmt)}`}
           valueClass={(thdtBuyAmt - thdtSllAmt) >= 0 ? "text-rose-500" : "text-emerald-600 dark:text-emerald-400"}
         />
         {totLoanAmt > 0 && (
           <MetricChip
             icon={<Landmark size={13} />}
-            label="대출 잔고"
-            value={`${totLoanAmt.toLocaleString()}원`}
+            label={t("kr.loan")}
+            value={won(totLoanAmt)}
             valueClass="text-orange-500"
           />
         )}
@@ -501,9 +510,9 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
       onRemoveToast={removeToast}
       lastUpdated={lastUpdated}
       countryToggle={countryToggle}
-      scrollLabel={isMaster ? `한국 · ${(Array.isArray(kakaoMemberList?.list)
+      scrollLabel={isMaster ? t("scrollKrWith", { name: (Array.isArray(kakaoMemberList?.list)
         ? kakaoMemberList.list.find((item: { key: string | number; value?: { nickname?: string } }) => String(item.key) === balanceKey)?.value?.nickname
-        : undefined) || balanceKey}` : "한국"}
+        : undefined) || balanceKey }) : t("scrollKr")}
       autoRefresh={autoRefresh}
       onToggleAutoRefresh={() => setAutoRefresh(v => !v)}
       isLoading={isLoading}
@@ -534,11 +543,11 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
         <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 flex-wrap">
           <span className="flex items-center gap-1">
             <LayoutDashboard size={12} />
-            투자 현황
+            {t("investStatus")}
           </span>
           <ChevronRight size={11} className="text-neutral-300 dark:text-neutral-600" />
           <span className="flex items-center gap-1 text-neutral-900 dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800/20 px-2 py-0.5 rounded-md">
-            <MapPin size={11} />한국(KR)
+            <MapPin size={11} />{t("krTag")}
           </span>
           {currentKakaoUser && (
             <>
@@ -551,14 +560,14 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           )}
         </span>
       }
-      title="국내 포트폴리오"
+      title={t("krPortfolio")}
       // 상태를 모를 때(null) 버튼을 아예 빼면, 조회가 끝나는 몇 초 뒤 헤더에 버튼이
       // 불쑥 끼어들며 레이아웃이 밀린다. 자리는 처음부터 지키고 비활성으로만 둔다.
       headerExtra={(
         <button
           onClick={handleToggleTrading}
           disabled={tradingStatus.state === "pending" || tradingStatus.KR === null}
-          title={tradingStatus.KR === null ? "자동매매 상태 확인 중" : tradingStatus.KR ? "자동매매 비활성화" : "자동매매 활성화"}
+          title={tradingStatus.KR === null ? t("tradingChecking") : tradingStatus.KR ? t("tradingDisable") : t("tradingEnable")}
           className={cn(
             "flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-[var(--radius-control)] text-sm font-semibold border transition-colors",
             tradingStatus.KR
@@ -568,7 +577,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           )}
         >
           <Power size={13} className={tradingStatus.KR ? "text-neutral-900 dark:text-neutral-100" : ""} />
-          {tradingStatus.KR === null ? "자동매매" : tradingStatus.KR ? "자동매매 ON" : "자동매매 OFF"}
+          {tradingStatus.KR === null ? t("tradingLabel") : tradingStatus.KR ? t("tradingOn") : t("tradingOff")}
         </button>
       )}
       footerBadge={
@@ -583,30 +592,30 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
             <div data-asset-summary>
               <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
                 <KpiCard
-                  label="총 평가 금액"
-                  value={isFirstLoad ? null : `${totalEvalAmt.toLocaleString()}원`}
-                  sub={isFirstLoad ? "" : `주식 ${sctsEvluAmt.toLocaleString()}원 · CMA ${cmaEvluAmt.toLocaleString()}원`}
+                  label={t("kr.totalEval")}
+                  value={isFirstLoad ? null : won(totalEvalAmt)}
+                  sub={isFirstLoad ? "" : t("kr.stockCma", { stock: won(sctsEvluAmt), cma: won(cmaEvluAmt) })}
                   icon={<Wallet size={15} />}
                 />
                 <KpiCard
-                  label="예수금 (D+2)"
-                  value={isFirstLoad ? null : `${d2Deposit.toLocaleString()}원`}
-                  sub={isFirstLoad ? "" : `순자산 ${nassAmt.toLocaleString()}원`}
+                  label={t("kr.deposit")}
+                  value={isFirstLoad ? null : won(d2Deposit)}
+                  sub={isFirstLoad ? "" : t("kr.netAssets", { amount: won(nassAmt) })}
                   icon={<Coins size={15} />}
                 />
                 <KpiCard
-                  label="평가손익 합계"
-                  value={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${totalPnl.toLocaleString()}원`}
-                  sub={isFirstLoad ? "" : `매입원금 ${pchs.toLocaleString()}원`}
+                  label={t("kr.pnlTotal")}
+                  value={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${won(totalPnl)}`}
+                  sub={isFirstLoad ? "" : t("kr.cost", { amount: won(pchs) })}
                   icon={<PnlIcon positive={isPnlPositive} />}
 
                   valueColor={pnlValueColor(isPnlPositive)}
 
                 />
                 <KpiCard
-                  label="자산 수익률"
+                  label={t("kr.returnRate")}
                   value={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${pnlRate.toFixed(2)}%`}
-                  sub={isFirstLoad ? "" : `당일 증감 ${isDailyPositive ? "+" : ""}${asstIcdcErngRt.toFixed(2)}%`}
+                  sub={isFirstLoad ? "" : t("kr.dailyDelta", { value: `${isDailyPositive ? "+" : ""}${asstIcdcErngRt.toFixed(2)}` })}
                   icon={<Percent size={15} />}
 
                   valueColor={pnlValueColor(isPnlPositive)}
@@ -622,7 +631,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-portfolio",
           tab: "section-kpi",
           node: !mobile && (
-            <SectionPanel id="section-portfolio" summary="자산 구성·수익률 차트">
+            <SectionPanel id="section-portfolio" summary={t("portfolioSummary")}>
               {portfolioChart}
             </SectionPanel>
           ),
@@ -707,7 +716,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-conditions",
           tab: "section-stocks",
           node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-conditions" summary="계좌 기본 조건·예산 설정" hasError={krQuantRule.state === "rejected" || krQuantRule.saveState === "rejected" || krBudget.state === "rejected" || krBudget.saveState === "rejected"}>
+            <SectionPanel id="section-conditions" summary={t("conditionsSummary")} hasError={krQuantRule.state === "rejected" || krQuantRule.saveState === "rejected" || krBudget.state === "rejected" || krBudget.saveState === "rejected"}>
               {conditions}
             </SectionPanel>
           ) : null,
@@ -716,7 +725,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           id: "section-activity",
           tab: "section-stocks",
           node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-activity" summary="자동매매 실행·주문 접수 기록" hasError={krActivity.state === "rejected"}>
+            <SectionPanel id="section-activity" summary={t("activitySummary")} hasError={krActivity.state === "rejected"}>
               {activity()}
             </SectionPanel>
           ) : null,
@@ -744,7 +753,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
                   return {
                     id: item.odno, code: item.pdno, name: item.prdt_name,
                     side: brokerOrderSide(sideCode, item.ord_dvsn_name), sideLabel: item.ord_dvsn_name,
-                    time: viewerTab === "ccnl" ? formatTime(item.ccld_time) : filled > 0 ? "부분 체결" : "대기 중",
+                    time: viewerTab === "ccnl" ? formatTime(item.ccld_time, tb("originalOrder")) : filled > 0 ? t("partialFill") : t("orderWaiting"),
                     orderPrice: Number(item.ord_unpr) > 0 ? Number(item.ord_unpr).toLocaleString("ko-KR") : "—",
                     orderQuantity: item.ord_qty, fillQuantity: item.tot_ccld_qty,
                     fillPrice: Number(item.ccld_unpr) > 0 ? Number(item.ccld_unpr).toLocaleString("ko-KR") : "—",
@@ -754,8 +763,8 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
               /> : <>
               <SectionHeader
                 icon={<OrderSectionIcon viewerTab={viewerTab} />}
-                title="증권사 주문·체결 내역"
-                subtitle="한국투자증권 실시간 체결 및 미체결 조회"
+                title={t("brokerOrders")}
+                subtitle={t("kr.brokerSubtitle")}
                 action={
                   <OrderTabAction
                     viewerTab={viewerTab}
@@ -768,36 +777,37 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
                 }
               />
 
-              <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">자동매매 접수 기록과 실제 체결 결과는 다를 수 있습니다. <span className="block md:hidden">주문을 눌러 상세 항목을 확인하세요.</span><span className="hidden md:inline">좌우로 스크롤해 상세 항목을 확인하세요.</span></p>
+              <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("orderNote")}<span className="block md:hidden">{t("tapDetail")}</span><span className="hidden md:inline">{t("scrollDetail")}</span></p>
               <MobileOrderList
                 orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
-                    const buy = item.ord_dvsn_name?.includes("매수") || ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
+                    const buy = item.ord_dvsn_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+                       ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
                     return {
                       id: item.odno, name: item.prdt_name, buy,
-                      side: item.ord_dvsn_name || "주문",
-                      time: viewerTab === "nccs" ? "대기 중" : formatTime(item.ccld_time),
-                      price: Number(item.ord_unpr) > 0 ? `${Number(item.ord_unpr).toLocaleString()}원` : "—",
-                      quantity: `주문 ${item.ord_qty || 0}주 · 체결 ${item.tot_ccld_qty || 0}주`,
+                      side: item.ord_dvsn_name || t("order"),
+                      time: viewerTab === "nccs" ? t("orderWaiting") : formatTime(item.ccld_time, tb("originalOrder")),
+                      price: Number(item.ord_unpr) > 0 ? won(Number(item.ord_unpr)) : "—",
+                      quantity: t("orderQty", { order: item.ord_qty || 0, filled: item.tot_ccld_qty || 0 }),
                       details: [
-                        { label: "주문번호", value: item.odno || "—" },
-                        { label: "종목코드", value: item.pdno || "—" },
-                        { label: "주문구분", value: item.ord_dvsn_name || "—" },
-                        { label: "체결가", value: Number(item.ccld_unpr) > 0 ? `${Number(item.ccld_unpr).toLocaleString()}원` : "—" },
-                        { label: "미체결", value: `${item.ccld_nyqty || item.not_ccld_qty || 0}주` },
+                        { label: t("detail.orderNo"), value: item.odno || "—" },
+                        { label: t("detail.code"), value: item.pdno || "—" },
+                        { label: t("detail.orderType"), value: item.ord_dvsn_name || "—" },
+                        { label: t("detail.fillPrice"), value: Number(item.ccld_unpr) > 0 ? won(Number(item.ccld_unpr)) : "—" },
+                        { label: t("detail.unfilled"), value: t("qtyShares", { qty: item.ccld_nyqty || item.not_ccld_qty || 0 }) },
                       ],
                     };
                 })}
-                emptyMessage={viewerTab === "ccnl" ? "금일 체결된 거래 내역이 없습니다." : "현재 미체결 주문이 없습니다."}
+                emptyMessage={viewerTab === "ccnl" ? t("emptyFilled") : t("emptyOpen")}
               />
-              <div tabIndex={0} role="region" aria-label="증권사 주문 상세 표" className="hidden md:block overflow-x-auto rounded-xl border border-neutral-100 dark:border-border-subtle-dark">
+              <div tabIndex={0} role="region" aria-label={t("tableAria")} className="hidden md:block overflow-x-auto rounded-xl border border-neutral-100 dark:border-border-subtle-dark">
                 <table className="w-full text-sm text-left min-w-[600px]">
                   <TableHeader headers={[
-                    { label: "주문시간 / 번호" },
-                    { label: "구분" },
-                    { label: "종목" },
-                    { label: "주문가 / 수량", align: "text-right" },
-                    { label: "체결가 / 수량", align: "text-right" },
-                    { label: "미체결", align: "text-right" },
+                    { label: t("th.timeNo") },
+                    { label: t("th.side") },
+                    { label: t("th.stock") },
+                    { label: t("th.orderPriceQty"), align: "text-right" },
+                    { label: t("th.fillPriceQty"), align: "text-right" },
+                    { label: t("th.unfilled"), align: "text-right" },
                   ]} />
                   <tbody className="divide-y divide-neutral-50 dark:divide-border-subtle-dark/40">
                     {viewerTab === "ccnl" ? (
@@ -805,13 +815,13 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
                         ? krCcnl.output.map((item, i) => (
                             <OrderRow key={i} item={item} isNccs={false} />
                           ))
-                        : <EmptyRow colSpan={6} message="금일 체결된 거래 내역이 없습니다." />
+                        : <EmptyRow colSpan={6} message={t("emptyFilled")} />
                     ) : (
                       krNccs.output?.length > 0
                         ? krNccs.output.map((item, i) => (
                             <OrderRow key={i} item={item} isNccs={true} />
                           ))
-                        : <EmptyRow colSpan={6} message="금일 미체결 주문이 없습니다." />
+                        : <EmptyRow colSpan={6} message={t("emptyOpenToday")} />
                     )}
                   </tbody>
                 </table>
@@ -826,8 +836,8 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
             <SectionPanel id="section-account">
               {!compactDesktop && <SectionHeader
                 icon={<KeyRound size={16} />}
-                title="자동매매 계정 관리"
-                subtitle="한국투자증권 API 키, 계좌번호와 월 예산을 설정합니다. 자동매매 실행은 상단에서 켜거나 끌 수 있습니다."
+                title={t("accountTitle")}
+                subtitle={t("accountSubtitle")}
               />}
               <TradingAccountManager
                 compactDesktop={compactDesktop}

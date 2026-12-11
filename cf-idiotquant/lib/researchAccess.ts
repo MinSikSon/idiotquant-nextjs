@@ -7,7 +7,7 @@ export const RESEARCH_FEATURES = { // i18n-ignore: 결제 화면이 아직 쓰�
 } as const;
 
 export type ResearchPath = keyof typeof RESEARCH_FEATURES;
-export type ResearchAccess = "signed-out" | "subscription-required" | "granted" | "unavailable";
+export type ResearchAccess = "signed-out" | "early-access-required" | "subscription-required" | "granted" | "unavailable";
 
 export function isResearchPath(path: string): path is ResearchPath {
     return Object.hasOwn(RESEARCH_FEATURES, path);
@@ -55,5 +55,18 @@ export function passDaysLeft(expiresAt: string, now = Date.now()) {
     return Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / DAY));
 }
 
-/** 얼리액세스 동안에는 로그인한 회원이면 결제 없이 종목 분석을 쓴다. */
+/** 얼리액세스 동안에는 얼리액세스를 고른 회원이 결제 없이 종목 분석을 쓴다. 로그인만 한 회원은 메일만 받는다. */
 export const EARLY_ACCESS = process.env.NEXT_PUBLIC_EARLY_ACCESS === "true";
+
+export function earlyAccessDecision(since: number | null): ResearchAccess {
+    return since == null ? "early-access-required" : "granted";
+}
+
+/** 얼리액세스를 고르는 단 하나의 문. 로그인 전이면 미들웨어가 로그인을 거쳐 이 주소로 돌려보낸다. */
+export function earlyAccessStartPath(destination = "/analyze") {
+    return `/api/user/early-access/start?${new URLSearchParams({ next: destination })}`;
+}
+
+export function readEarlyAccessNext(value: unknown) {
+    return parseResearchDestination(value)?.href ?? "/analyze";
+}

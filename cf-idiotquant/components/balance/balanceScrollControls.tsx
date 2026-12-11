@@ -3,11 +3,13 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMobilePageHeader } from "@/components/mobile-page-header";
 import { NavigationPopover } from "@/components/navigation-popover";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 
 export function BalanceScrollControls({ label, children, className = "flex flex-col gap-3" }: { label: string; children: ReactNode; className?: string }) {
+  const t = useTranslations("balance");
   const slots = useMobilePageHeader();
   const [scrolled, setScrolled] = useState(false);
 
@@ -33,8 +35,8 @@ export function BalanceScrollControls({ label, children, className = "flex flex-
   return <>
     <div ref={observeAnchor} data-balance-controls className={className}>{children}</div>
     {scrolled && slots?.infoTarget && createPortal(
-      <NavigationPopover label="국가·계좌 선택" trigger={
-        <button type="button" aria-label={`국가·계좌 선택: ${label}`} title={label}
+      <NavigationPopover label={t("countryAccountSelect")} trigger={
+        <button type="button" aria-label={t("countryAccountSelectWith", { label })} title={label}
           className={`flex min-h-11 w-full min-w-0 items-center gap-1 rounded px-1 text-left text-sm font-semibold text-neutral-900 dark:text-neutral-100 ${CONTROL_FOCUS_CLS}`}>
           <span className="min-w-0 flex-1 truncate">{label}</span>
           <ChevronDown size={14} className="shrink-0" aria-hidden="true" />

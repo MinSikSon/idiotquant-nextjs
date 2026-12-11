@@ -5,6 +5,8 @@
 // 타입만 받는다 — 이 파일이 Phaser 를 실제로 부르면 상수를 읽으려던 자리가 전부
 // 브라우저 전용이 된다. `import type` 은 컴파일에서 통째로 지워진다.
 import type Phaser from "phaser";
+import { formatKrw } from "@/i18n/money";
+import { gameLocale } from "../i18n";
 
 /**
  * 세로일 때의 설계 폭. 그리고 아래 모든 치수가 기준으로 삼는 값이다.
@@ -586,10 +588,10 @@ export function pct(v: number): string {
  * 한 줄이면 되는 것이라 막아 둔다 — 없으면 `12345678억` 같은 것이 화면에 남는다.
  */
 const SCALES = [
-    { at: 10_000_000_000_000_000, name: "경" },
-    { at: 1_000_000_000_000, name: "조" },
-    { at: 100_000_000, name: "억" },
-    { at: 10_000, name: "만" },
+    { at: 10_000_000_000_000_000, name: "경" }, // i18n-ignore — 한국어 표기 전용, 다른 언어는 formatKrw
+    { at: 1_000_000_000_000, name: "조" }, // i18n-ignore
+    { at: 100_000_000, name: "억" }, // i18n-ignore
+    { at: 10_000, name: "만" }, // i18n-ignore
 ] as const;
 
 /**
@@ -599,6 +601,8 @@ const SCALES = [
  * 한 줄이 통째로 숫자가 되는데, 그 아랫자리는 판을 정할 때 아무 값도 안 한다.
  */
 export function money(v: number): string {
+    const locale = gameLocale();
+    if (locale !== "ko") return formatKrw(v, locale);
     const n = Math.round(v);
     const neg = n < 0 ? "-" : "";
     const a = Math.abs(n);

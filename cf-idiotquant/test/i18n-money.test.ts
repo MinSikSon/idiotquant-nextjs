@@ -17,4 +17,6 @@ test('일본어는 億·万 단위에 ウォン 을 붙인다', () => {
     assert.equal(formatKrw(512_345, 'ja'), '51万2,345ウォン');
     assert.equal(formatKrw(9_800, 'ja'), '9,800ウォン');
     assert.equal(formatKrw(0, 'ja'), '0ウォン');
+    assert.equal(formatKrw(262_615_000, 'ja'), '2億6,262万ウォン');
+    assert.equal(formatKrw(199_995_000, 'ja'), '2億ウォン');
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { EmptyState } from "./shared";
 import { cn } from "@/lib/utils";
 import styles from "./balanceTheme.module.css";
@@ -23,11 +24,12 @@ export function MobileOrderList({ orders, emptyMessage, columns, className }: {
   columns?: [string, string];
   className?: string;
 }) {
+  const t = useTranslations("balance");
   return (
     <div data-mobile-row-list className={cn("divide-y divide-[var(--service-line)]", className ?? "md:hidden")}>
       {columns && orders.length > 0 && (
         <div className={cn(styles.mobileOrderColumns, styles.mobileColumns)}>
-          <span>{columns[0]}</span><span>구분</span><span>{columns[1]}</span><span aria-hidden="true" />
+          <span>{columns[0]}</span><span>{t("side")}</span><span>{columns[1]}</span><span aria-hidden="true" />
         </div>
       )}
       {orders.length === 0 && <EmptyState message={emptyMessage} />}

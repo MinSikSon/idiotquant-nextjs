@@ -35,8 +35,8 @@ export function LiquidityBadge({ item }: { item: any }) {
 
     const warn = marketWarn(item);
     // 투자주의(01)는 흔해서 배지로 달면 목록 절반에 붙는다 — 경고·위험만 드러낸다.
-    if (warn === "투자경고" || warn === "투자위험") {
-        return <span className={ROSE}>{t(warn === "투자경고" ? "warning" : "danger")}</span>;
+    if (warn === "투자경고" || warn === "투자위험") { // i18n-ignore KIS 경고 원문 매칭
+        return <span className={ROSE}>{t(warn === "투자경고" ? "warning" : "danger")}</span>; // i18n-ignore KIS 경고 원문 매칭
     }
 
     if (isCautionAdvised(item)) return <span className={AMBER}>{t("caution")}</span>;

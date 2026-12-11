@@ -150,16 +150,16 @@ function makeStack(
 
 // ── 국내 (KIS) ───────────────────────────────────────────────────────────
 const KR_BS_GROUPS: { labelEn: string; tone: Tone; rows: [string, string, boolean?][] }[] = [
-    { labelEn: "자산", tone: "green", rows: [["유동자산", "cras"], ["고정자산", "fxas"], ["자산총계", "total_aset", true]] },
-    { labelEn: "부채", tone: "rose", rows: [["유동부채", "flow_lblt"], ["고정부채", "fix_lblt"], ["부채총계", "total_lblt", true]] },
-    { labelEn: "자본", tone: "emerald", rows: [["자본금", "cpfn"], ["이익잉여금", "prfi_surp"], ["자본총계", "total_cptl", true]] },
+    { labelEn: "자산", tone: "green", rows: [["유동자산", "cras"], ["고정자산", "fxas"], ["자산총계", "total_aset", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+    { labelEn: "부채", tone: "rose", rows: [["유동부채", "flow_lblt"], ["고정부채", "fix_lblt"], ["부채총계", "total_lblt", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+    { labelEn: "자본", tone: "emerald", rows: [["자본금", "cpfn"], ["이익잉여금", "prfi_surp"], ["자본총계", "total_cptl", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
 ];
 
 const KR_IS_GROUPS: { labelEn: string; tone: Tone; rows: [string, string, boolean?][] }[] = [
-    { labelEn: "수익", tone: "indigo", rows: [["매출액", "sale_account", true], ["매출원가", "sale_cost"], ["매출총이익", "sale_totl_prfi"]] },
-    { labelEn: "영업", tone: "violet", rows: [["판관비", "sell_mang"], ["영업이익", "bsop_prti", true]] },
-    { labelEn: "영업외손익", tone: "amber", rows: [["영업외수익", "bsop_non_ernn"], ["영업외비용", "bsop_non_expn"], ["경상이익", "op_prfi", true], ["특별이익", "spec_prfi"], ["특별손실", "spec_loss"]] },
-    { labelEn: "순이익", tone: "teal", rows: [["세전손익(계산)", "pretax_income", true], ["법인세 등(차액)", "tax_difference"], ["당기순이익", "thtr_ntin", true]] },
+    { labelEn: "수익", tone: "indigo", rows: [["매출액", "sale_account", true], ["매출원가", "sale_cost"], ["매출총이익", "sale_totl_prfi"]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+    { labelEn: "영업", tone: "violet", rows: [["판관비", "sell_mang"], ["영업이익", "bsop_prti", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+    { labelEn: "영업외손익", tone: "amber", rows: [["영업외수익", "bsop_non_ernn"], ["영업외비용", "bsop_non_expn"], ["경상이익", "op_prfi", true], ["특별이익", "spec_prfi"], ["특별손실", "spec_loss"]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+    { labelEn: "순이익", tone: "teal", rows: [["세전손익(계산)", "pretax_income", true], ["법인세 등(차액)", "tax_difference"], ["당기순이익", "thtr_ntin", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
 ];
 
 const KR_COST_KEYS = new Set(["flow_lblt", "fix_lblt", "total_lblt", "sale_cost", "sell_mang", "bsop_non_expn", "spec_loss"]);
@@ -195,19 +195,19 @@ export function buildKrBars(kiBS: any, kiIS: any): { bs: BarModel | null; is: Ba
         const at = (key: string) => num(bsRows[0]?.[key]);
         const asset = at("total_aset");
         const stacks = [
-            makeStack("자산 구성", asset, [
-                { label: "유동자산", value: at("cras"), tone: "green" },
-                { label: "고정자산", value: at("fxas"), tone: "green", pale: true },
+            makeStack("자산 구성", asset, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "유동자산", value: at("cras"), tone: "green" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "고정자산", value: at("fxas"), tone: "green", pale: true }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
             ], undefined, asset === null ? undefined : { label: "total", value: asset }),
-            makeStack("부채와 자본 비중", asset, [
-                { label: "부채", value: at("total_lblt"), tone: "rose" },
-                { label: "자본", value: at("total_cptl"), tone: "emerald" },
+            makeStack("부채와 자본 비중", asset, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "부채", value: at("total_lblt"), tone: "rose" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "자본", value: at("total_cptl"), tone: "emerald" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
             ], [
                 { label: "liability", value: at("total_lblt"), tone: "rose" },
                 { label: "equity", value: at("total_cptl"), tone: "emerald" },
             ]),
         ].filter((s): s is StackRow => s !== null);
-        return { title: "재무상태표", periods: bsRows.map(r => krPeriodLabel(r?.stac_yymm)), groups: toGroups(KR_BS_GROUPS, bsRows), stacks };
+        return { title: "재무상태표", periods: bsRows.map(r => krPeriodLabel(r?.stac_yymm)), groups: toGroups(KR_BS_GROUPS, bsRows), stacks }; // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
     })() : null;
 
     const is: BarModel | null = isRows.length ? (() => {
@@ -215,14 +215,14 @@ export function buildKrBars(kiBS: any, kiIS: any): { bs: BarModel | null; is: Ba
         const sale = at("sale_account");
         const op = at("bsop_prti");
         const stacks = [
-            makeStack("매출 대비 비용과 이익", sale, [
-                { label: "매출원가", value: at("sale_cost"), tone: "indigo", pale: true },
-                { label: "판관비", value: at("sell_mang"), tone: "violet", pale: true },
-                { label: "영업이익", value: op, tone: "violet" },
+            makeStack("매출 대비 비용과 이익", sale, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "매출원가", value: at("sale_cost"), tone: "indigo", pale: true }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "판관비", value: at("sell_mang"), tone: "violet", pale: true }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                { label: "영업이익", value: op, tone: "violet" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
             ], op !== null && sale ? [{ label: "operatingMargin", value: op, margin: ((op / sale) * 100).toFixed(1), tone: "violet" }] : undefined,
                 sale === null ? undefined : { label: "revenue", value: sale }),
         ].filter((s): s is StackRow => s !== null);
-        return { title: "손익계산서", periods: isRows.map(r => krPeriodLabel(r?.stac_yymm)), groups: toGroups(KR_IS_GROUPS, isRows), stacks };
+        return { title: "손익계산서", periods: isRows.map(r => krPeriodLabel(r?.stac_yymm)), groups: toGroups(KR_IS_GROUPS, isRows), stacks }; // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
     })() : null;
 
     return { bs, is };
@@ -291,13 +291,13 @@ export function buildUsBars(reports: any[]): { bs: BarModel | null; is: BarModel
     const assets = latest("assets");
     const currentAssets = latest("currentAssets");
     const bsStacks = [
-        makeStack("자산 구성", assets, [
-            { label: "유동자산", value: currentAssets, tone: "green" },
-            { label: "비유동", value: assets !== null && currentAssets !== null ? assets - currentAssets : null, tone: "green", pale: true },
+        makeStack("자산 구성", assets, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "유동자산", value: currentAssets, tone: "green" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "비유동", value: assets !== null && currentAssets !== null ? assets - currentAssets : null, tone: "green", pale: true }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ], undefined, assets === null ? undefined : { label: "total", value: assets }),
-        makeStack("부채와 자본 비중", assets, [
-            { label: "부채", value: latest("liabilities"), tone: "rose" },
-            { label: "자본", value: latest("equity"), tone: "emerald" },
+        makeStack("부채와 자본 비중", assets, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "부채", value: latest("liabilities"), tone: "rose" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "자본", value: latest("equity"), tone: "emerald" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ], [
             { label: "liability", value: latest("liabilities"), tone: "rose" },
             { label: "equity", value: latest("equity"), tone: "emerald" },
@@ -305,23 +305,23 @@ export function buildUsBars(reports: any[]): { bs: BarModel | null; is: BarModel
     ].filter((s): s is StackRow => s !== null);
 
     const bs: BarModel = {
-        title: "재무상태표",
+        title: "재무상태표", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         periods,
         stacks: bsStacks,
         groups: [
             {
-                labelEn: "자산", tone: "green", items: [
-                    { label: "현금성 자산", tone: "green", values: series("cash") },
-                    { label: "매출·수취채권", tone: "green", values: series("ar") },
-                    { label: "재고자산", tone: "green", values: series("inventory") },
-                    { label: "유동자산 합계", tone: "green", isTotal: true, values: series("currentAssets") },
-                    { label: "자산 총계", tone: "green", isTotal: true, values: series("assets") },
+                labelEn: "자산", tone: "green", items: [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "현금성 자산", tone: "green", values: series("cash") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "매출·수취채권", tone: "green", values: series("ar") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "재고자산", tone: "green", values: series("inventory") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "유동자산 합계", tone: "green", isTotal: true, values: series("currentAssets") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "자산 총계", tone: "green", isTotal: true, values: series("assets") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
                 ],
             },
             {
-                labelEn: "부채 및 자본", tone: "rose", items: [
-                    { label: "부채 총계", tone: "rose", isTotal: true, costLike: true, values: series("liabilities") },
-                    { label: "자본 총계", tone: "emerald", isTotal: true, values: series("equity") },
+                labelEn: "부채 및 자본", tone: "rose", items: [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "부채 총계", tone: "rose", isTotal: true, costLike: true, values: series("liabilities") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "자본 총계", tone: "emerald", isTotal: true, values: series("equity") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
                 ],
             },
         ],
@@ -330,33 +330,33 @@ export function buildUsBars(reports: any[]): { bs: BarModel | null; is: BarModel
     const revenue = latest("revenue");
     const operating = latest("operating");
     const isStacks = [
-        makeStack("매출 대비 비용과 이익", revenue, [
-            { label: "비용", value: revenue !== null && operating !== null ? revenue - operating : null, tone: "indigo", pale: true },
-            { label: "영업이익", value: operating, tone: "violet" },
+        makeStack("매출 대비 비용과 이익", revenue, [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "비용", value: revenue !== null && operating !== null ? revenue - operating : null, tone: "indigo", pale: true }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+            { label: "영업이익", value: operating, tone: "violet" }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         ], operating !== null && revenue ? [{ label: "operatingMargin", value: operating, margin: ((operating / revenue) * 100).toFixed(1), tone: "violet" }] : undefined,
             revenue === null ? undefined : { label: "revenue", value: revenue }),
     ].filter((s): s is StackRow => s !== null);
 
     const is: BarModel = {
-        title: "손익계산서 · 현금흐름",
+        title: "손익계산서 · 현금흐름", // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
         periods,
         stacks: isStacks,
         groups: [
             {
-                labelEn: "수익 · 이익", tone: "indigo", items: [
-                    { label: "매출액", tone: "indigo", isTotal: true, values: series("revenue") },
-                    { label: "영업이익", tone: "violet", isTotal: true, values: series("operating") },
-                    { label: "세전이익(계속영업)", tone: "teal", isTotal: true, values: series("pretax") },
-                    { label: "법인세비용(혜택)", tone: "amber", hideDelta: true, values: series("incomeTax") },
-                    { label: "순이익", tone: "teal", isTotal: true, values: series("netIncome") },
+                labelEn: "수익 · 이익", tone: "indigo", items: [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "매출액", tone: "indigo", isTotal: true, values: series("revenue") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "영업이익", tone: "violet", isTotal: true, values: series("operating") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "세전이익(계속영업)", tone: "teal", isTotal: true, values: series("pretax") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "법인세비용(혜택)", tone: "amber", hideDelta: true, values: series("incomeTax") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "순이익", tone: "teal", isTotal: true, values: series("netIncome") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
                 ],
             },
             {
-                labelEn: "현금흐름", tone: "amber", items: [
-                    { label: "영업활동", tone: "amber", values: series("cfo") },
+                labelEn: "현금흐름", tone: "amber", items: [ // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "영업활동", tone: "amber", values: series("cfo") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
                     // 유출이 늘어난 게 좋은지 나쁜지는 단정할 수 없다(설비투자일 수도, 자사주 매입일 수도)
-                    { label: "투자활동", tone: "amber", neutral: true, values: series("cfi") },
-                    { label: "재무활동", tone: "amber", neutral: true, values: series("cff") },
+                    { label: "투자활동", tone: "amber", neutral: true, values: series("cfi") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
+                    { label: "재무활동", tone: "amber", neutral: true, values: series("cff") }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
                 ],
             },
         ],

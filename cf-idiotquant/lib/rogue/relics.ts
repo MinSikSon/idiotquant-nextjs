@@ -14,6 +14,7 @@
  *    - topaz (토파즈): [갑옷] 방어 등급 -1 (방어력 +1) 및 회피 보정 +2.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import { type Rng } from "./rng";
 import { type GameState, type Hero, type Item } from "./types";
 import { takeFromPack } from "./hero";
@@ -37,27 +38,27 @@ export interface RelicDef {
 export const RELIC_DEFS: Record<RelicType, RelicDef> = {
     daedalus_compass: {
         type: "daedalus_compass",
-        name: "다이달로스의 나침반",
-        description: "고대 미궁의 나침반. 던전의 모든 비밀문과 숨겨진 통로를 감지합니다.",
+        get name() { return tr("rogueRelics.RELIC_DEFS.daedalus_compass.name"); },
+        get description() { return tr("rogueRelics.RELIC_DEFS.daedalus_compass.description"); },
         icon: "🧭",
     },
     midas_gauntlet: {
         type: "midas_gauntlet",
-        name: "미다스의 건틀릿",
-        description: "황금의 힘이 깃든 장갑. 소지한 금화 100G마다 공격력이 +1(최대 +10) 증가합니다.",
+        get name() { return tr("rogueRelics.RELIC_DEFS.midas_gauntlet.name"); },
+        get description() { return tr("rogueRelics.RELIC_DEFS.midas_gauntlet.description"); },
         icon: "🧤",
     },
     time_hourglass: {
         type: "time_hourglass",
-        name: "시간의 모래시계",
-        description: "시간을 멈추는 모래시계. 사용 시 3턴 동안 모든 몬스터가 멈춥니다. (재사용 50턴)",
+        get name() { return tr("rogueRelics.RELIC_DEFS.time_hourglass.name"); },
+        get description() { return tr("rogueRelics.RELIC_DEFS.time_hourglass.description"); },
         icon: "⏳",
         cooldown: 50,
     },
     phoenix_feather: {
         type: "phoenix_feather",
-        name: "불사조의 깃털",
-        description: "불멸의 깃털. 치명적인 피해를 입었을 때 생명력을 가득 채워 1회 부활시킵니다.",
+        get name() { return tr("rogueRelics.RELIC_DEFS.phoenix_feather.name"); },
+        get description() { return tr("rogueRelics.RELIC_DEFS.phoenix_feather.description"); },
         icon: "🪶",
     },
 };
@@ -73,30 +74,30 @@ export interface GemDef {
 export const GEM_DEFS: Record<GemType, GemDef> = {
     ruby: {
         type: "ruby",
-        name: "불꽃의 루비",
+        get name() { return tr("rogueRelics.GEM_DEFS.ruby.name"); },
         slot: "weapon",
-        description: "무기 소켓용. 공격 시 3턴간 화염 지속 피해(턴당 2)를 입힙니다.",
+        get description() { return tr("rogueRelics.GEM_DEFS.ruby.description"); },
         icon: "💎",
     },
     sapphire: {
         type: "sapphire",
-        name: "서리의 사파이어",
+        get name() { return tr("rogueRelics.GEM_DEFS.sapphire.name"); },
         slot: "weapon",
-        description: "무기 소켓용. 공격 시 25% 확률로 대상을 1턴간 동결시킵니다.",
+        get description() { return tr("rogueRelics.GEM_DEFS.sapphire.description"); },
         icon: "🔷",
     },
     emerald: {
         type: "emerald",
-        name: "생명의 에메랄드",
+        get name() { return tr("rogueRelics.GEM_DEFS.emerald.name"); },
         slot: "weapon",
-        description: "무기 소켓용. 적 처치 시 체력을 +2 즉시 흡혈 회복합니다.",
+        get description() { return tr("rogueRelics.GEM_DEFS.emerald.description"); },
         icon: "❇️",
     },
     topaz: {
         type: "topaz",
-        name: "수호의 토파즈",
+        get name() { return tr("rogueRelics.GEM_DEFS.topaz.name"); },
         slot: "armor",
-        description: "갑옷 소켓용. 방어력 +1 및 수비 회피 보정 +2를 부여합니다.",
+        get description() { return tr("rogueRelics.GEM_DEFS.topaz.description"); },
         icon: "🔶",
     },
 };
@@ -127,16 +128,16 @@ export function socketGemIntoItem(
     gemItem: Item,
 ): { ok: boolean; message: string } {
     if (gearItem.socketGem) {
-        return { ok: false, message: "이미 보석이 장착되어 있습니다." };
+        return { ok: false, message: tr("rogueRelics.socketGemIntoItem.m1") };
     }
     const gemDef = GEM_DEFS[gemItem.type as GemType];
     if (!gemDef) {
-        return { ok: false, message: "올바른 보석이 아닙니다." };
+        return { ok: false, message: tr("rogueRelics.socketGemIntoItem.m2") };
     }
     if (gearItem.kind !== gemDef.slot) {
         return {
             ok: false,
-            message: `${gemDef.name}은(는) ${gemDef.slot === "weapon" ? "무기" : "갑옷"}에만 장착할 수 있습니다.`,
+            message: tr("rogueRelics.socketGemIntoItem.m5", { name: gemDef.name, v: gemDef.slot === "weapon" ? tr("rogueRelics.socketGemIntoItem.m3") : tr("rogueRelics.socketGemIntoItem.m4") }),
         };
     }
 
@@ -144,14 +145,14 @@ export function socketGemIntoItem(
     takeFromPack(hero, gemItem, 1);
     return {
         ok: true,
-        message: `${gemDef.name}을(를) ${gearItem.type}에 완벽히 세공하여 장착했습니다!`,
+        message: tr("rogueRelics.socketGemIntoItem.m6", { name: gemDef.name, type: gearItem.type }),
     };
 }
 
 /** 조합은 소지한 유물만 읽는다. 보너스는 heroDamTerms 한 자리에서 적용한다. */
 export const RELIC_COMBOS = [
-    { name: "황금의 길", pair: ["daedalus_compass", "midas_gauntlet"], damage: 1 },
-    { name: "불멸의 순간", pair: ["time_hourglass", "phoenix_feather"], damage: 1 },
+    { get name() { return tr("rogueRelics.RELIC_COMBOS.0.name"); }, pair: ["daedalus_compass", "midas_gauntlet"], damage: 1 },
+    { get name() { return tr("rogueRelics.RELIC_COMBOS.1.name"); }, pair: ["time_hourglass", "phoenix_feather"], damage: 1 },
 ] as const;
 
 export function activeRelicCombos(hero: Hero): (typeof RELIC_COMBOS)[number][] {

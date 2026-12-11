@@ -72,15 +72,17 @@ export function resolveAllStrategies(item: DailyItem): string[] {
     return Array.from(base);
 }
 
-export const DAY_KOR = ['일', '월', '화', '수', '목', '금', '토'] as const;
+/** 보간 결과에 붙는 안내 코드값. 화면은 backtest.syntheticNote 로 번역한다. */
+export const SYNTHETIC_NOTE = '현재가 기준 보간 데이터 포함'; // i18n-ignore 코드값
 
-export function getDayKor(yyyymmdd: string): string {
+/** 요일 한 글자. 기본 한국어("일"~"토")는 Intl 의 ko 짧은 요일과 같다. */
+export function getDayKor(yyyymmdd: string, locale = 'ko'): string {
     const d = new Date(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8));
-    return DAY_KOR[d.getDay()];
+    return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d);
 }
 
-export function fmtDate(yyyymmdd: string): string {
-    return `${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(6, 8)}(${getDayKor(yyyymmdd)})`;
+export function fmtDate(yyyymmdd: string, locale = 'ko'): string {
+    return `${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(6, 8)}(${getDayKor(yyyymmdd, locale)})`;
 }
 
 // 날짜 간격이 있는 데이터를 선형 보간으로 채움 (차트 연속성 확보)
@@ -277,6 +279,6 @@ export function augmentPortfolioResult(
                 ? { ticker: sorted.at(-1)!.ticker, name: sorted.at(-1)!.name, pct: sorted.at(-1)!.pct }
                 : null,
         },
-        note: '현재가 기준 보간 데이터 포함',
+        note: SYNTHETIC_NOTE,
     };
 }
