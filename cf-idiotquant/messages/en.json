@@ -1510,5 +1510,1465 @@
     "paidMonthly": "{price} billed monthly · Korean VAT included",
     "pretaxAnnual": "{price} per year before tax",
     "pretaxMonthly": "{price} per month before tax"
+  },
+  "rogueMonsters": {
+    "MONSTERS": {
+      "A": {
+        "name": "Aquator",
+        "special": "Rusts armor"
+      },
+      "B": {
+        "name": "Bat"
+      },
+      "C": {
+        "name": "Centaur"
+      },
+      "D": {
+        "name": "Dragon"
+      },
+      "E": {
+        "name": "Emu"
+      },
+      "F": {
+        "name": "Venus Flytrap",
+        "special": "Grabs with vines"
+      },
+      "G": {
+        "name": "Griffin"
+      },
+      "H": {
+        "name": "Hobgoblin"
+      },
+      "I": {
+        "name": "Ice Monster",
+        "special": "Freezes you in place"
+      },
+      "J": {
+        "name": "Jabberwock"
+      },
+      "K": {
+        "name": "Kestrel"
+      },
+      "L": {
+        "name": "Leprechaun",
+        "special": "Snatches gold and flees"
+      },
+      "M": {
+        "name": "Medusa"
+      },
+      "N": {
+        "name": "Nymph",
+        "special": "Snatches an item and flees"
+      },
+      "O": {
+        "name": "Orc"
+      },
+      "P": {
+        "name": "Phantom"
+      },
+      "Q": {
+        "name": "Quagga"
+      },
+      "R": {
+        "name": "Rattlesnake"
+      },
+      "S": {
+        "name": "Snake"
+      },
+      "T": {
+        "name": "Troll"
+      },
+      "U": {
+        "name": "Ur-vile"
+      },
+      "V": {
+        "name": "Vampire"
+      },
+      "W": {
+        "name": "Wraith",
+        "special": "Drains experience"
+      },
+      "X": {
+        "name": "Xeroc"
+      },
+      "Y": {
+        "name": "Yeti"
+      },
+      "Z": {
+        "name": "Zombie"
+      },
+      "p": {
+        "name": "Black Pudding"
+      }
+    },
+    "SPIRIT_NAMES": {
+      "fire": "Fire Spirit",
+      "water": "Water Spirit",
+      "air": "Air Spirit",
+      "earth": "Earth Spirit"
+    },
+    "SPIRIT_VERBS": {
+      "fire": "scorched it with flame",
+      "water": "struck it with a torrent",
+      "air": "slashed it with a wind blade",
+      "earth": "crushed it with stone"
+    },
+    "monsterName": {
+      "m1": "Blazing",
+      "m2": "Shadow",
+      "m3": "Gilded",
+      "m4": "Swift",
+      "m5": "Vampiric"
+    },
+    "human": "Human"
+  },
+  "rogueRelics": {
+    "RELIC_DEFS": {
+      "daedalus_compass": {
+        "name": "Daedalus’s Compass",
+        "description": "A compass from the ancient labyrinth. Detects every secret door and hidden passage in the dungeon."
+      },
+      "midas_gauntlet": {
+        "name": "Midas Gauntlet",
+        "description": "A gauntlet steeped in the power of gold. Gains +1 attack for every 100G you carry (up to +10)."
+      },
+      "time_hourglass": {
+        "name": "Hourglass of Time",
+        "description": "An hourglass that stops time. When used, all monsters freeze for 3 turns. (Recharges in 50 turns)"
+      },
+      "phoenix_feather": {
+        "name": "Phoenix Feather",
+        "description": "An undying feather. When you take lethal damage, it restores you to full health once."
+      }
+    },
+    "GEM_DEFS": {
+      "ruby": {
+        "name": "Ruby of Flame",
+        "description": "For weapon sockets. Hits set the target burning for 3 turns (2 damage per turn)."
+      },
+      "sapphire": {
+        "name": "Sapphire of Frost",
+        "description": "For weapon sockets. Hits have a 25% chance to freeze the target for 1 turn."
+      },
+      "emerald": {
+        "name": "Emerald of Life",
+        "description": "For weapon sockets. Instantly drains +2 HP when you slay an enemy."
+      },
+      "topaz": {
+        "name": "Topaz of Warding",
+        "description": "For armor sockets. Grants +1 defense and +2 to evasion."
+      }
+    },
+    "RELIC_COMBOS": {
+      "0": {
+        "name": "Path of Gold"
+      },
+      "1": {
+        "name": "Moment of Immortality"
+      }
+    },
+    "socketGemIntoItem": {
+      "m1": "A gem is already set in it.",
+      "m2": "That is not a valid gem.",
+      "m3": "weapons",
+      "m4": "armor",
+      "m5": "{name} can only be set in {v}.",
+      "m6": "You flawlessly cut {name} and set it in the {type}!"
+    }
+  },
+  "rogueChampions": {
+    "CHAMPION_DEFS": {
+      "blazing": {
+        "name": "Blazing",
+        "description": "Reflects fire when struck, burning the attacker for 3 turns."
+      },
+      "shadow": {
+        "name": "Shadow",
+        "description": "Teleports behind you when hit and is hard to land a blow on."
+      },
+      "gilded": {
+        "name": "Gilded",
+        "description": "Spills gold when hit and drops a hoard of gold and treasure when slain."
+      },
+      "swift": {
+        "name": "Swift",
+        "description": "Acts twice per turn with deadly accuracy."
+      },
+      "vampiric": {
+        "name": "Vampiric",
+        "description": "Absorbs HP equal to 50% of the damage it deals."
+      }
+    },
+    "FLOOR_MUTATOR_DEFS": {
+      "fog": {
+        "name": "Thick Fog",
+        "banner": "🌫️ A thick fog hangs here — you can’t see beyond the next tile!",
+        "description": "Even lit rooms aren’t revealed whole; you only see adjacent tiles."
+      },
+      "frenzy": {
+        "name": "Monster Frenzy",
+        "banner": "⚡ The monsters are in a frenzy and faster, but grant double XP!",
+        "description": "All monsters move and attack faster, and kills grant double XP."
+      },
+      "vault": {
+        "name": "Ancient Vault",
+        "banner": "👑 An ancient vault lies open, brimming with gold and rare items!",
+        "description": "Three times as much gold and items appear on the floor."
+      },
+      "armory_floor": {
+        "name": "Legendary Armory",
+        "banner": "⚔️ A legendary forge floor! High-grade gear is scattered around the anvil.",
+        "description": "Many high-grade weapons and armor are placed around the anvil."
+      }
+    }
+  },
+  "rogueDungeon": {
+    "SPECIAL_ROOMS": {
+      "treasure": {
+        "name": "Treasure Room"
+      },
+      "armory": {
+        "name": "Armory"
+      },
+      "store": {
+        "name": "Storeroom"
+      },
+      "altar": {
+        "name": "Altar"
+      },
+      "shop": {
+        "name": "Shop"
+      },
+      "fountain": {
+        "name": "Fountain Room"
+      }
+    }
+  },
+  "rogueShop": {
+    "SHOPKEEPER": {
+      "name": "Shopkeeper"
+    }
+  },
+  "rogueHero": {
+    "weaponSkillName": {
+      "m1": "Unskilled",
+      "m2": "Basic",
+      "m3": "Skilled",
+      "m4": "Expert"
+    },
+    "weaponSkillTerms": {
+      "m1": "Weapon"
+    },
+    "heroDefenseTerms": {
+      "m1": "Gear",
+      "m2": "Armor skill",
+      "m3": "Growth",
+      "m4": "Unyielding Bulwark",
+      "m5": "Iron Wall"
+    },
+    "heroArmorClassTerms": {
+      "m1": "Base"
+    },
+    "heroHitTerms": {
+      "m1": "Level",
+      "m2": "Str",
+      "m3": "Dex",
+      "m4": "Ring of accuracy",
+      "m5": "Excalibur",
+      "m6": "Overload",
+      "m7": "Luck",
+      "m8": "Two weapons"
+    },
+    "heroDamTerms": {
+      "m1": "Ring of damage",
+      "m2": "Midas"
+    }
+  },
+  "rogueOrigins": {
+    "RARE_STARTS": {
+      "knight": {
+        "character": "Aragorn"
+      },
+      "rogue": {
+        "character": "Frodo"
+      },
+      "alchemist": {
+        "character": "Gandalf the Grey"
+      },
+      "scholar": {
+        "character": "Saruman"
+      },
+      "ranger": {
+        "character": "Legolas"
+      },
+      "archeologist": {
+        "character": "Gimli"
+      },
+      "elementalist": {
+        "character": "Gandalf the White"
+      }
+    },
+    "RACE_NAME": {
+      "human": "Human",
+      "orc": "Orc",
+      "gnome": "Gnome",
+      "elf": "Elf",
+      "dwarf": "Dwarf",
+      "hobbit": "Hobbit"
+    },
+    "ALIGNMENT_NAME": {
+      "lawful": "Lawful",
+      "neutral": "Neutral",
+      "chaotic": "Chaotic"
+    },
+    "ORIGINS": {
+      "knight": {
+        "name": "Royal Guard",
+        "advancedName": "Royal Guard Commander",
+        "description": "A steadfast warrior with high HP and sturdy armor.",
+        "traitName": "Iron Stance",
+        "traitDescription": "After waiting in place (.), +2 defense for 3 combat turns (2 less damage taken)",
+        "weaponAffinity": {
+          "name": "Guard Weapons",
+          "description": "Royal Guard’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Unyielding Bulwark",
+        "advancedSkillDescription": "+2 defense while at half HP or less (stacks with Iron Stance)"
+      },
+      "rogue": {
+        "name": "Underground Thief",
+        "advancedName": "Shadow Assassin",
+        "description": "A nimble infiltrator skilled at stealth, searching, dagger volleys and ambushes.",
+        "traitName": "Ambush",
+        "traitDescription": "Start with some enemies asleep thanks to stealth · 2-dagger volley · Lv10 searching · ambush crits · 50% trap evasion",
+        "weaponAffinity": {
+          "name": "Assassin’s Dagger",
+          "description": "Thief’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Smoke Screen",
+        "advancedSkillDescription": "Ordinary monsters in sight lose track of you · once per floor"
+      },
+      "alchemist": {
+        "name": "Wandering Alchemist",
+        "advancedName": "Sage Alchemist",
+        "description": "A master of elixirs who knows the secret of every potion.",
+        "traitName": "Alchemical Insight",
+        "traitDescription": "All potions identified from the start, healing potions ×1.5 · harmful potions give a random boon · starts with a wand in the main hand, +1 charge when resting by walking",
+        "weaponAffinity": {
+          "name": "Alchemy Tools",
+          "description": "Alchemist’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Brew Holy Oil",
+        "advancedSkillDescription": "Make holy oil from 2 potions · once per floor"
+      },
+      "scholar": {
+        "name": "Tome Scholar",
+        "advancedName": "Archmage",
+        "description": "An arcane seeker who wields ancient scrolls and magic wands.",
+        "traitName": "Arcane Conduit",
+        "traitDescription": "Wand charges +30%, uses the equipped wand · +1 charge when resting by walking · 25% chance a read scroll is not consumed",
+        "weaponAffinity": {
+          "name": "Arcane Blades",
+          "description": "Scholar’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Arcane Insight",
+        "advancedSkillDescription": "Reveals the floor’s layout and the presence of monsters · once per floor"
+      },
+      "ranger": {
+        "name": "Frontier Ranger",
+        "advancedName": "Marksman",
+        "description": "A tracker who fells foes from afar with bow and arrow.",
+        "traitName": "Volley",
+        "traitDescription": "Bow and shuriken volley +1 (adds to Skilled +1 · Expert +2) · `.` toggles firing (arrows with a bow, otherwise shuriken and other thrown weapons) · bow, dagger and shuriken up to Expert",
+        "weaponAffinity": {
+          "name": "Hunting Gear",
+          "description": "Ranger’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Marksman’s Eye",
+        "advancedSkillDescription": "Bow and shuriken volley +1 → +2"
+      },
+      "archeologist": {
+        "name": "Ruin Archeologist",
+        "advancedName": "Master Excavator",
+        "description": "A ruin explorer who breaks through walls and digs down with a pick-axe.",
+        "traitName": "Digging Instinct",
+        "traitDescription": "Walk into a wall holding a pick-axe to dig · descend where there are no stairs to dig down · double digging power · 45% wall searching",
+        "weaponAffinity": {
+          "name": "Digging Tools",
+          "description": "Archeologist’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Sense for Hidden Paths",
+        "advancedSkillDescription": "Wall searching and trap finding 45% → 65%"
+      },
+      "elementalist": {
+        "name": "Elementalist",
+        "advancedName": "Lord of Elements",
+        "description": "A caster who summons a spirit of fire, water, air or earth to fight at their side.",
+        "traitName": "Summon Spirit",
+        "traitDescription": "Choose an elemental spirit to summon at your side (★ button) · each element fights differently · on a new floor right away, on the same floor again after 60 turns · scales with your level and stays 20 turns · swaps places when you bump it",
+        "weaponAffinity": {
+          "name": "Spirit Focus",
+          "description": "Elementalist’s favored weapon line · skill bonus applies"
+        },
+        "advancedSkillName": "Spirit Avatar",
+        "advancedSkillDescription": "Spirits stay 40 turns, and each element gains one deeper power"
+      }
+    }
+  },
+  "rogueItems": {
+    "WEAPONS": {
+      "anduril": {
+        "name": "Andúril"
+      },
+      "legolas_bow": {
+        "name": "Legolas’s bow"
+      },
+      "gimli_axe": {
+        "name": "Gimli’s axe"
+      },
+      "sting": {
+        "name": "Sting"
+      },
+      "dagger": {
+        "name": "dagger"
+      },
+      "magic_dagger": {
+        "name": "magic dagger"
+      },
+      "crystal_dagger": {
+        "name": "crystal dagger"
+      },
+      "oriharukon_dagger": {
+        "name": "oriharukon dagger"
+      },
+      "damascus_dagger": {
+        "name": "damascus dagger"
+      },
+      "short_bow": {
+        "name": "short bow"
+      },
+      "mace": {
+        "name": "mace"
+      },
+      "spear": {
+        "name": "spear"
+      },
+      "dart": {
+        "name": "shuriken"
+      },
+      "arrow": {
+        "name": "arrow"
+      },
+      "long_sword": {
+        "name": "long sword"
+      },
+      "excalibur": {
+        "name": "Excalibur"
+      },
+      "two-handed_sword": {
+        "name": "two-handed sword"
+      },
+      "silver_arrow": {
+        "name": "silver arrow"
+      },
+      "mithril_arrow": {
+        "name": "mithril arrow"
+      },
+      "oriharukon_arrow": {
+        "name": "oriharukon arrow"
+      },
+      "silver_sword": {
+        "name": "true silver sword"
+      },
+      "thirsty_sword": {
+        "name": "sword of the thirsting"
+      },
+      "magic_sword": {
+        "name": "magic sword"
+      },
+      "knight_sword": {
+        "name": "knight’s sword"
+      },
+      "baphomet_sword": {
+        "name": "Baphomet’s sword"
+      },
+      "long_bow": {
+        "name": "long bow"
+      },
+      "elven_bow": {
+        "name": "elven bow"
+      },
+      "sayha_bow": {
+        "name": "Sayha’s bow"
+      },
+      "crossbow": {
+        "name": "crossbow"
+      },
+      "bolt": {
+        "name": "bolt"
+      },
+      "pick-axe": {
+        "name": "pick-axe"
+      }
+    },
+    "ARMORS": {
+      "leather": {
+        "name": "leather armor"
+      },
+      "ring_mail": {
+        "name": "ring mail"
+      },
+      "scale_mail": {
+        "name": "scale mail"
+      },
+      "chain_mail": {
+        "name": "chain mail"
+      },
+      "banded_mail": {
+        "name": "banded mail"
+      },
+      "plate_mail": {
+        "name": "plate mail"
+      },
+      "mithril_mail": {
+        "name": "mithril coat"
+      },
+      "dragon_mail": {
+        "name": "dragon scale mail"
+      },
+      "baphomet_mail": {
+        "name": "Baphomet’s armor"
+      }
+    },
+    "POTIONS": {
+      "water": {
+        "name": "water"
+      },
+      "healing": {
+        "name": "healing"
+      },
+      "extra_healing": {
+        "name": "extra healing"
+      },
+      "strength": {
+        "name": "courage"
+      },
+      "restore_strength": {
+        "name": "antidote"
+      },
+      "poison": {
+        "name": "poison"
+      },
+      "blindness": {
+        "name": "blindness"
+      },
+      "confusion": {
+        "name": "confusion"
+      },
+      "detect_monsters": {
+        "name": "life detection"
+      },
+      "revival": {
+        "name": "revival"
+      }
+    },
+    "SCROLLS": {
+      "blank": {
+        "name": "blank"
+      },
+      "magic_mapping": {
+        "name": "magic mapping"
+      },
+      "teleport": {
+        "name": "teleportation"
+      },
+      "enchant_weapon": {
+        "name": "enchant weapon"
+      },
+      "enchant_armor": {
+        "name": "enchant armor"
+      },
+      "blessed_enchant": {
+        "name": "blessed enchantment"
+      },
+      "transmutation": {
+        "name": "reforging"
+      },
+      "identify": {
+        "name": "identify"
+      },
+      "remove_curse": {
+        "name": "remove curse"
+      },
+      "aggravate_monsters": {
+        "name": "aggravation"
+      },
+      "sleep": {
+        "name": "sleep"
+      },
+      "recharge_wand": {
+        "name": "charging"
+      }
+    },
+    "SPELLBOOKS": {
+      "blank": {
+        "name": "blank"
+      },
+      "healing": {
+        "name": "healing"
+      },
+      "detect_monsters": {
+        "name": "detect monsters"
+      },
+      "magic_mapping": {
+        "name": "magic mapping"
+      }
+    },
+    "RINGS": {
+      "protection": {
+        "name": "protection"
+      },
+      "add_strength": {
+        "name": "strength"
+      },
+      "sustain_strength": {
+        "name": "sustain strength"
+      },
+      "searching": {
+        "name": "searching"
+      },
+      "see_invisible": {
+        "name": "see invisible"
+      },
+      "adornment": {
+        "name": "adornment"
+      },
+      "aggravate_monsters": {
+        "name": "aggravate monster"
+      },
+      "dexterity": {
+        "name": "dexterity"
+      },
+      "increase_damage": {
+        "name": "increase damage"
+      },
+      "regeneration": {
+        "name": "regeneration"
+      },
+      "slow_digestion": {
+        "name": "slow digestion"
+      },
+      "stealth": {
+        "name": "stealth"
+      },
+      "maintain_armor": {
+        "name": "maintain armor"
+      },
+      "increase_accuracy": {
+        "name": "increase accuracy"
+      },
+      "constitution": {
+        "name": "constitution"
+      },
+      "fire_resistance": {
+        "name": "fire resistance"
+      },
+      "cold_resistance": {
+        "name": "cold resistance"
+      },
+      "poison_resistance": {
+        "name": "poison resistance"
+      },
+      "shock_resistance": {
+        "name": "shock resistance"
+      },
+      "free_action": {
+        "name": "free action"
+      },
+      "warning": {
+        "name": "warning"
+      },
+      "invisibility": {
+        "name": "invisibility"
+      },
+      "conflict": {
+        "name": "conflict"
+      },
+      "hunger": {
+        "name": "hunger"
+      },
+      "levitation": {
+        "name": "levitation"
+      }
+    },
+    "AMULETS": {
+      "amulet_of_life_saving": {
+        "name": "amulet of life saving"
+      },
+      "amulet_of_ESP": {
+        "name": "amulet of ESP"
+      },
+      "amulet_versus_poison": {
+        "name": "amulet versus poison"
+      },
+      "amulet_of_guarding": {
+        "name": "amulet of guarding"
+      },
+      "amulet_of_reflection": {
+        "name": "amulet of reflection"
+      },
+      "amulet_of_strangulation": {
+        "name": "amulet of strangulation"
+      },
+      "amulet_of_restful_sleep": {
+        "name": "amulet of restful sleep"
+      },
+      "amulet_of_change": {
+        "name": "amulet of change"
+      },
+      "amulet_of_magical_breathing": {
+        "name": "amulet of magical breathing"
+      },
+      "amulet_of_flying": {
+        "name": "amulet of flying"
+      },
+      "amulet_of_unchanging": {
+        "name": "amulet of unchanging"
+      }
+    },
+    "RING_EFFECTS": {
+      "protection": "Defense +N",
+      "add_strength": "Str +N",
+      "regeneration": "Recover 1 HP every turn",
+      "searching": "65% search success",
+      "sustain_strength": "Poison can’t lower your Str",
+      "slow_digestion": "50% less food consumption",
+      "teleportation": "Random teleports",
+      "see_invisible": "Lets you see phantoms",
+      "adornment": "Worth 10 gold in score",
+      "aggravate_monsters": "Cursed · wakes every monster",
+      "dexterity": "Accuracy +N",
+      "increase_damage": "Damage +N",
+      "stealth": "Doesn’t wake sleeping monsters",
+      "maintain_armor": "Prevents aquator armor corrosion",
+      "constitution": "Con +N · better natural healing",
+      "fire_resistance": "Resists fire damage",
+      "cold_resistance": "Resists cold damage",
+      "poison_resistance": "Resists poison damage and Str loss",
+      "shock_resistance": "Resists shock effects",
+      "free_action": "Resists sleep and paralysis",
+      "warning": "Senses dangerous enemies nearby",
+      "invisibility": "Enemies can’t spot you",
+      "conflict": "Enemies fight each other",
+      "hunger": "You get hungry faster",
+      "levitation": "Floats over traps and pools"
+    },
+    "AMULET_EFFECTS": {
+      "amulet_of_life_saving": "Prevents one fatal blow, then the amulet vanishes",
+      "amulet_of_ESP": "Senses monsters through walls",
+      "amulet_of_guarding": "Defense +2",
+      "amulet_of_reflection": "Reflects dragon breath",
+      "amulet_of_strangulation": "Lose HP every turn · can’t be removed if cursed",
+      "amulet_of_restful_sleep": "You fall asleep while wearing it",
+      "amulet_of_change": "Changes your stats depending on luck",
+      "amulet_of_magical_breathing": "Cross pools safely",
+      "amulet_of_flying": "Cross pools without triggering traps",
+      "amulet_of_unchanging": "Blocks polymorph and transmutation effects"
+    },
+    "WANDS": {
+      "gandalf_grey_staff": {
+        "name": "Gandalf the Grey"
+      },
+      "saruman_staff": {
+        "name": "Saruman"
+      },
+      "gandalf_white_staff": {
+        "name": "Gandalf the White"
+      },
+      "magic_missile": {
+        "name": "magic missile"
+      },
+      "lightning": {
+        "name": "lightning"
+      },
+      "fire": {
+        "name": "fire"
+      },
+      "cold": {
+        "name": "cold"
+      },
+      "digging": {
+        "name": "digging"
+      },
+      "swapping": {
+        "name": "swapping"
+      },
+      "gust": {
+        "name": "gust"
+      },
+      "slow_monster": {
+        "name": "slow monster"
+      },
+      "haste_monster": {
+        "name": "speed monster"
+      },
+      "teleport_away": {
+        "name": "repelling"
+      },
+      "cancel": {
+        "name": "cancellation"
+      }
+    },
+    "TOOLS": {
+      "tinning_kit": {
+        "name": "tinning kit"
+      },
+      "magic_marker": {
+        "name": "magic marker"
+      }
+    },
+    "curseText": {
+      "m1": " (cursed)"
+    },
+    "socketText": {
+      "m1": "Ruby",
+      "m2": "Sapphire",
+      "m3": "Emerald",
+      "m4": "Topaz"
+    },
+    "blessPrefix": {
+      "m1": "blessed "
+    },
+    "describe": {
+      "m1": "{count} gold",
+      "m2": "tin of {corpseName} meat",
+      "m3": "{corpseName} corpse",
+      "m4": "{count} food rations",
+      "m5": "food ration",
+      "m6": "Amulet of Yendor",
+      "m7": "nameless amulet",
+      "m8": "amulet",
+      "m9": "Ruby of Flame",
+      "m10": "Sapphire of Frost",
+      "m11": "Emerald of Life",
+      "m12": "Topaz of Warding",
+      "m13": "elemental gem",
+      "m14": "Daedalus’s Compass",
+      "m15": "Midas Gauntlet",
+      "m16": "Hourglass of Time",
+      "m17": "Phoenix Feather",
+      "m18": " (ready in {relicCooldown} turns)",
+      "m19": "legendary relic",
+      "m20": "holy oil",
+      "m21": "{blessPrefix}water",
+      "m22": "diluted ",
+      "m23": "nameless",
+      "m24": "{v}{blessPrefix}potion of {v2}",
+      "m25": "potion",
+      "m26": "{blessPrefix}scroll of {v}",
+      "m27": "scroll",
+      "m28": "blank spellbook",
+      "m29": "spellbook of {v}",
+      "m30": "tattered spellbook",
+      "m31": "{blessPrefix}ring of {v}",
+      "m32": "ring",
+      "m33": "{blessPrefix}wand of {v}",
+      "m34": "wand",
+      "m35": "{base} ({v} charges)",
+      "m36": "{name} ({v} uses)",
+      "m37": "tool",
+      "m38": "{v} ({v2} charges)",
+      "m39": "nameless weapon",
+      "m40": "nameless armor"
+    },
+    "itemPower": {
+      "m1": "Burn (2 damage per turn)",
+      "m2": "Freeze (25% chance, 1-turn stop)",
+      "m3": "Drain (+2 HP on kill)",
+      "m4": "Ward (defense +1, evasion +2)",
+      "m5": "Gem for socketing",
+      "m6": "Detects secret doors & mazes",
+      "m7": "+1 attack per 100G",
+      "m8": "Stops time for 3 turns (50-turn cooldown)",
+      "m9": "Full revival once on a fatal blow",
+      "m10": "Ancient legendary relic",
+      "m11": "Freeze",
+      "m12": "Drain",
+      "m13": "Melee {weaponDamageOf} · Fire {fire}{signed}{sock}",
+      "m14": "Damage {weaponDamageOf} · Excalibur +3 hit +5 dmg{signed}{sock}",
+      "m15": "Fire {weaponDamageOf} · Throw {damage}{sock}",
+      "m16": "Damage {weaponDamageOf}{signed}{sock}",
+      "m17": " [Ward]",
+      "m18": "Defense {defenseOf}{sock}",
+      "m19": "Defense {v}{n}",
+      "m20": "Str {v}{n}",
+      "m21": "Accuracy +{n}",
+      "m22": "Damage +{n}",
+      "m23": "Con +{n}",
+      "m24": "Amulet effect",
+      "m25": "Ink {v} · writes scrolls/spellbooks",
+      "m26": "Can record spells with a magic marker"
+    },
+    "looks": {
+      "potion": {
+        "0": "red",
+        "1": "blue",
+        "2": "green",
+        "3": "yellow",
+        "4": "black",
+        "5": "brown",
+        "6": "silver",
+        "7": "purple",
+        "8": "orange",
+        "9": "white",
+        "10": "murky",
+        "11": "sparkling",
+        "12": "bubbly",
+        "13": "dark",
+        "14": "clear"
+      },
+      "ring": {
+        "0": "ruby",
+        "1": "sapphire",
+        "2": "emerald",
+        "3": "diamond",
+        "4": "opal",
+        "5": "amber",
+        "6": "obsidian",
+        "7": "pearl",
+        "8": "amethyst",
+        "9": "garnet",
+        "10": "turquoise",
+        "11": "agate",
+        "12": "iron",
+        "13": "steel",
+        "14": "copper",
+        "15": "brass",
+        "16": "bronze",
+        "17": "silver",
+        "18": "gold",
+        "19": "platinum",
+        "20": "glass",
+        "21": "wooden",
+        "22": "bone",
+        "23": "coral",
+        "24": "crystal",
+        "25": "black pearl",
+        "26": "moonstone",
+        "27": "jade",
+        "28": "quartz",
+        "29": "magnetite",
+        "30": "yellow brass"
+      },
+      "amulet": {
+        "0": "circular",
+        "1": "spherical",
+        "2": "oval",
+        "3": "triangular",
+        "4": "pyramidal",
+        "5": "square",
+        "6": "concave",
+        "7": "hexagonal",
+        "8": "octagonal",
+        "9": "pentagonal",
+        "10": "cubic",
+        "11": "rhombic"
+      },
+      "wand": {
+        "0": "oak",
+        "1": "yew",
+        "2": "silver",
+        "3": "copper",
+        "4": "brass",
+        "5": "ivory",
+        "6": "crystal",
+        "7": "ebony",
+        "8": "bamboo",
+        "9": "tin",
+        "10": "platinum",
+        "11": "bone"
+      },
+      "spellbook": {
+        "0": "parchment",
+        "1": "vellum",
+        "2": "cloth",
+        "3": "leather",
+        "4": "white",
+        "5": "red"
+      }
+    },
+    "syllables": {
+      "0": "A",
+      "1": "NA",
+      "2": "RI",
+      "3": "MU",
+      "4": "KA",
+      "5": "ZEN",
+      "6": "TO",
+      "7": "BA",
+      "8": "SHI",
+      "9": "RU",
+      "10": "NE",
+      "11": "PO",
+      "12": "GU",
+      "13": "RA",
+      "14": "MI",
+      "15": "DEL",
+      "16": "HA",
+      "17": "ON",
+      "18": "ZU",
+      "19": "EUK"
+    },
+    "appearance": {
+      "potion": "{look} potion",
+      "ring": "{look} ring",
+      "amulet": "{look} amulet",
+      "wand": "{look} wand",
+      "spellbook": "{look} spellbook",
+      "scroll": "scroll labeled “{title}”"
+    }
+  },
+  "rogueCodex": {
+    "CODEX_ENTRIES": {
+      "weapon_sting": {
+        "name": "Sting",
+        "categoryLabel": "Weapon",
+        "flavor": "A small blade a hobbit thief starts with, {v}% of the time, along with a mithril coat. In your pack it glows blue when orcs are within 5 tiles, regardless of walls or sight.",
+        "masteryFlavor": "The moment the blue light flares, you stop in your tracks. Now not even an unseen orc’s approach slips past you."
+      },
+      "weapon_dagger": {
+        "name": "Dagger",
+        "flavor": "The shortest, lightest blade. Easy to swing even in narrow corridors.",
+        "masteryFlavor": "Countless monsters that scoffed at its size have fallen. The feel of a well-thrown hit is superb."
+      },
+      "weapon_mace": {
+        "name": "Mace",
+        "flavor": "A blunt weapon with a heavy iron head. It crushes even hard-shelled monsters bone and all.",
+        "masteryFlavor": "The weight that was in your hand when you first set foot in the dungeon. Reliable to the very end."
+      },
+      "weapon_spear": {
+        "name": "Spear",
+        "flavor": "A long shaft with a sharp iron point. Good for thrusting at a distance or throwing far.",
+        "masteryFlavor": "You have perfected piercing vital spots from beyond the enemy’s reach."
+      },
+      "weapon_dart": {
+        "name": "Shuriken",
+        "flavor": "A thin sliver of steel that fits in one hand. Hold several at once and throw them fast.",
+        "masteryFlavor": "A mere snap of the fingertips sends it straight into the enemy’s neck."
+      },
+      "weapon_short_bow": {
+        "name": "Short Bow",
+        "flavor": "A short curved wooden bow. Swung, it’s just a stick, but nock an arrow and you strike first from afar.",
+        "masteryFlavor": "At the end of a narrow corridor, the string sang before you could even count the approaching footsteps."
+      },
+      "weapon_long_bow": {
+        "name": "Long Bow",
+        "flavor": "A bow as tall as a person. Heavy to draw, but its arrows sink much deeper.",
+        "masteryFlavor": "One arrow at a time from afar — by the time the enemy reached you, it was already over."
+      },
+      "weapon_elven_bow": {
+        "name": "Elven Bow",
+        "flavor": "A light bow shaped by elven hands. Its string makes almost no sound.",
+        "masteryFlavor": "A string quieter than breath laid the deep-floor monsters low one after another."
+      },
+      "weapon_sayha_bow": {
+        "name": "Sayha’s Bow",
+        "flavor": "A legendary bow said to hold the power of the wind. Its arrows ride the wind farther and harder.",
+        "masteryFlavor": "Before volleys that seemed pushed by the wind itself, no monster could close the distance."
+      },
+      "weapon_crossbow": {
+        "name": "Crossbow",
+        "flavor": "A bow laid crosswise on a stock. Slow to reload, so only one shot at a time, but that shot is heavy.",
+        "masteryFlavor": "After the long breath of cranking the string, more and more fights ended in a single shot."
+      },
+      "weapon_bolt": {
+        "name": "Bolt",
+        "flavor": "A short, thick iron bolt for crossbows. It won’t fit a bow, and thrown by hand it barely scratches.",
+        "masteryFlavor": "Thick hide or scales, it made no difference — one shot pierced them all."
+      },
+      "weapon_pick-axe": {
+        "name": "Pick-axe",
+        "flavor": "Walk into a wall holding it to dig through; descend where there are no stairs to dig down.",
+        "masteryFlavor": "The hand that dug the earth swung a blade that dug right into monster skulls."
+      },
+      "weapon_arrow": {
+        "name": "Arrow",
+        "flavor": "A straight shaft with fletching. It only shows its strength when shot from a bow; thrown by hand it barely scratches.",
+        "masteryFlavor": "Arrow after arrow left the string and felled enemies before they could even approach."
+      },
+      "weapon_long_sword": {
+        "name": "Long Sword",
+        "flavor": "A standard sword with a balanced blade and hilt. Fine for both cutting and thrusting.",
+        "masteryFlavor": "The blade most adventurers carried down, honing the fundamentals of the dungeon."
+      },
+      "weapon_two-handed_sword": {
+        "name": "Two-Handed Sword",
+        "flavor": "A huge sword brought down with all your strength in both hands. Every swing cleaves the air.",
+        "masteryFlavor": "The destructive force that comes from perfect control of its massive weight tears through any armor."
+      },
+      "weapon_silver_arrow": {
+        "name": "Silver Arrow",
+        "flavor": "A precious arrow forged from pure silver. It gleams sharply, as if burning away evil.",
+        "masteryFlavor": "Trailing a silver streak, it pierced the fiends of the deep floors in a single stroke."
+      },
+      "weapon_mithril_arrow": {
+        "name": "Mithril Arrow",
+        "flavor": "An arrow with a mithril-hammered head. Light, yet it sinks deep when it hits.",
+        "masteryFlavor": "Each time a blue streak split the darkness, another one fell."
+      },
+      "weapon_oriharukon_arrow": {
+        "name": "Oriharukon Arrow",
+        "flavor": "An arrow forged from the legendary metal oriharukon. Even the sound as it leaves the string is different.",
+        "masteryFlavor": "Before this arrow, even the armor of the deepest monsters was like paper."
+      },
+      "weapon_silver_sword": {
+        "name": "True Silver Sword",
+        "flavor": "Hammered flat from solid silver. Not light, yet it settles snugly in the hand.",
+        "masteryFlavor": "Its worth is that the edge never dulls. Many have carried it all the way down twenty-six floors."
+      },
+      "weapon_thirsty_sword": {
+        "name": "Sword of the Thirsting",
+        "flavor": "Its dark red blade gleams eerily, as if craving blood. Wounds it cuts do not heal easily.",
+        "masteryFlavor": "Soothing the hunger within the blade, you cut off the breath of countless foes."
+      },
+      "weapon_magic_sword": {
+        "name": "Magic Sword",
+        "flavor": "Blue magical power wraps the whole blade. It rings clear each time it cuts the air.",
+        "masteryFlavor": "Magic and blade tip in perfect unison cut down flesh and soul alike."
+      },
+      "weapon_knight_sword": {
+        "name": "Knight’s Sword",
+        "flavor": "A fine sword steeped in the honor of the knightly order. Flawless in strength and sharpness.",
+        "masteryFlavor": "The sword of a hero who kept their honor in the dark and cut down the demon lord’s minions."
+      },
+      "weapon_baphomet_sword": {
+        "name": "Baphomet’s Sword",
+        "flavor": "A legendary demon sword said to have been wielded by the ruler of the abyss. The moment you grasp it, an aura of ruin engulfs you.",
+        "masteryFlavor": "Only the legend who stood on the floor of the 26th level and reclaimed the Amulet becomes its true master."
+      },
+      "armor_leather": {
+        "name": "Leather Armor",
+        "categoryLabel": "Armor",
+        "flavor": "Light armor made of layered tough leather. It doesn’t slow you down.",
+        "masteryFlavor": "Over a thousand light steps through the labyrinth, it kept the scratches at bay."
+      },
+      "armor_ring_mail": {
+        "name": "Ring Mail",
+        "flavor": "Armor with iron rings densely riveted onto leather. Sturdy for early exploration.",
+        "masteryFlavor": "Iron rings that guarded you from your very first step. Their jingle is familiar now."
+      },
+      "armor_scale_mail": {
+        "name": "Scale Mail",
+        "flavor": "Armor of overlapping iron plates shaped like fish scales. Strong against slashing attacks.",
+        "masteryFlavor": "Interlocking scales deflected a rain of blades and held out to the deep floors."
+      },
+      "armor_chain_mail": {
+        "name": "Chain Mail",
+        "flavor": "Classic chain mail carefully woven from hard steel links.",
+        "masteryFlavor": "With steps used to the weight of heavy chain, you broke through countless battles."
+      },
+      "armor_banded_mail": {
+        "name": "Banded Mail",
+        "flavor": "Armor of wide iron bands joined horizontally. It protects by binding the torso tight.",
+        "masteryFlavor": "Sturdy steel bands braced your chest and carried you through many fatal blows."
+      },
+      "armor_plate_mail": {
+        "name": "Plate Mail",
+        "flavor": "Heavy armor hammered from solid iron. Most monsters’ claws can’t even scratch it.",
+        "masteryFlavor": "A fortress of steel, you survived the labyrinth’s death struggles in one piece."
+      },
+      "armor_mithril_mail": {
+        "name": "Mithril Coat",
+        "flavor": "A treasure woven from silvery magic metal. Light as a feather yet harder than steel.",
+        "masteryFlavor": "Thanks to its magical spring and lightness, you moved through the darkness like the wind."
+      },
+      "armor_dragon_mail": {
+        "name": "Dragon Scale Mail",
+        "flavor": "Legendary armor crafted whole from an ancient dragon’s hide and scales.",
+        "masteryFlavor": "Beneath scales imbued with a dragon’s menace, no monster frightened you anymore."
+      },
+      "armor_baphomet_mail": {
+        "name": "Baphomet’s Armor",
+        "flavor": "The finest armor, once worn by the lord of the abyss. It carries an absolute majesty beyond physical defense.",
+        "masteryFlavor": "Undying armor that only one who has passed through the nightmare of the deepest depths may wear."
+      },
+      "scroll_magic_mapping": {
+        "name": "Magic Mapping",
+        "categoryLabel": "Scroll",
+        "flavor": "The moment you read it, the rooms, corridors and secret doors of the current floor appear clearly in your mind.",
+        "masteryFlavor": "Seeing through the labyrinth’s outline, you found the stairs without wandering even in the dark."
+      },
+      "scroll_teleport": {
+        "name": "Teleportation",
+        "flavor": "Warps space to instantly move the reader to a random safe spot on the floor.",
+        "masteryFlavor": "In desperate straits, a single teleportation scroll saved your life countless times."
+      },
+      "scroll_enchant_weapon": {
+        "name": "Enchant Weapon",
+        "flavor": "Imbues the wielded weapon with magic, raising accuracy and damage. Above +6 it may shatter on failure.",
+        "masteryFlavor": "The sharp glow that burst forth with every increase became a steady strength on your adventure."
+      },
+      "scroll_enchant_armor": {
+        "name": "Enchant Armor",
+        "flavor": "Raises the worn armor’s defense by one step. Above +4 it shatters on failure.",
+        "masteryFlavor": "Every time a single point of defense meant life or death, it wrapped you firmly."
+      },
+      "scroll_blessed_enchant": {
+        "name": "Blessed Enchantment",
+        "flavor": "Raises a weapon or armor by 1–3 steps at once within the safe range. Whatever exceeds the cap is lost, and ",
+        "flavor_2": "above the cap it is no different from an ordinary enchant scroll.",
+        "masteryFlavor": "Leaping the forging path in one go time and again, you saved up that many scrolls."
+      },
+      "scroll_identify": {
+        "name": "Identify",
+        "flavor": "Choose one unknown item in your pack to reveal its true identity, enchantment and whether it’s cursed.",
+        "masteryFlavor": "Amid doubt and curiosity, you uncovered the nature of things and grew wiser."
+      },
+      "scroll_remove_curse": {
+        "name": "Remove Curse",
+        "flavor": "Lifts the evil curse on worn equipment so you can take it off or drop it.",
+        "masteryFlavor": "You cleanly purified cursed weapons and rings that clung to your hands."
+      },
+      "scroll_aggravate_monsters": {
+        "name": "Aggravation",
+        "flavor": "Lets out a piercing shriek that wakes and enrages every sleeping monster on the floor.",
+        "masteryFlavor": "You reached the point of risking it all to wake your foes and wipe them out at once."
+      },
+      "scroll_transmutation": {
+        "name": "Reforging",
+        "flavor": "Mysteriously reforges gear in your pack into a different random item of the same kind.",
+        "masteryFlavor": "Grasping the secrets of alchemy, you transmuted surplus gear into rare treasures."
+      },
+      "scroll_sleep": {
+        "name": "Sleep",
+        "flavor": "A sweet hypnotic haze spreads, sending the reader into a deep sleep for a few turns.",
+        "masteryFlavor": "Facing danger that struck while you slept, you learned never to let your guard down."
+      },
+      "potion_healing": {
+        "name": "Healing",
+        "categoryLabel": "Potion",
+        "flavor": "Drink to close wounds and restore HP. At full HP it raises max HP.",
+        "masteryFlavor": "In blood-soaked struggles, a single sip of respite kept you alive."
+      },
+      "potion_extra_healing": {
+        "name": "Extra Healing",
+        "flavor": "A potion of concentrated life force. Restores a great deal of HP and greatly raises max HP.",
+        "masteryFlavor": "An elixir that restored vigor to your whole body at once, even when your heart felt ready to burst."
+      },
+      "potion_strength": {
+        "name": "Courage",
+        "flavor": "The moment you drink it your muscles swell, permanently raising Str by 1.",
+        "masteryFlavor": "With surging courage and strength, you overpowered giant monsters with bare fists."
+      },
+      "potion_restore_strength": {
+        "name": "Antidote",
+        "flavor": "Instantly restores Str lost to poison or monster tricks back to its maximum.",
+        "masteryFlavor": "You fully mastered washing away foul toxins and regaining your full strength."
+      },
+      "potion_poison": {
+        "name": "Poison",
+        "flavor": "A vile poison. Drinking it saps your Str. Throw it to hit a foe and it works on them too.",
+        "masteryFlavor": "Tasting its bitterness taught you its lethality, and how to weaken foes by throwing it."
+      },
+      "potion_blindness": {
+        "name": "Blindness",
+        "flavor": "Numbs the optic nerves, plunging everything into pitch darkness for a while.",
+        "masteryFlavor": "In the terror of not seeing, you survived on footsteps and a sixth sense alone."
+      },
+      "potion_confusion": {
+        "name": "Confusion",
+        "flavor": "Your mind reels, and your feet stumble somewhere other than where you meant to go.",
+        "masteryFlavor": "Even reeling in confusion, you learned to lean on walls and keep your balance."
+      },
+      "potion_detect_monsters": {
+        "name": "Life Detection",
+        "flavor": "Reveals the location and presence of every monster hiding beyond the walls.",
+        "masteryFlavor": "Sensing ambushes crouched in the dark ahead of time, you always drew first."
+      },
+      "potion_revival": {
+        "name": "Revival",
+        "flavor": "Pour it into a fallen ally’s mouth and their fading breath returns — you must stand beside them.",
+        "masteryFlavor": "You walked into danger and dragged your ally out. Alone, none of the three would have made it."
+      },
+      "ring_protection": {
+        "name": "Protection",
+        "categoryLabel": "Ring",
+        "flavor": "Wraps an invisible barrier around the wearer, raising defense.",
+        "masteryFlavor": "The most trusted ring of warding, which deflected countless blades over a thousand steps together."
+      },
+      "ring_add_strength": {
+        "name": "Strength",
+        "flavor": "Boosts your Str while worn on your finger.",
+        "masteryFlavor": "With the ring’s mighty strength you swung heavy blades like feathers."
+      },
+      "ring_regeneration": {
+        "name": "Regeneration",
+        "flavor": "Wounds heal quickly with every step. In return, hunger comes much faster.",
+        "masteryFlavor": "You mastered the fine timing of burning food to heal wounds."
+      },
+      "ring_searching": {
+        "name": "Searching",
+        "flavor": "Greatly raises the chance of automatically finding secret doors and dangerous traps.",
+        "masteryFlavor": "Thanks to the ring’s resonance, you saw at a glance the hidden paths behind walls and snares on the floor."
+      },
+      "ring_sustain_strength": {
+        "name": "Sustain Strength",
+        "flavor": "Completely prevents Str loss from poison or monster abilities.",
+        "masteryFlavor": "Before any venom or blood-drinking monster, you held firm without losing strength."
+      },
+      "ring_slow_digestion": {
+        "name": "Slow Digestion",
+        "flavor": "Slows your stomach, greatly reducing how fast hunger comes.",
+        "masteryFlavor": "Even on barren floors with no food, you explored every corner of the labyrinth at ease."
+      },
+      "ring_teleportation": {
+        "flavor": "Unstable spatial magic dwells in it, often teleporting you somewhere unexpected.",
+        "masteryFlavor": "Even in space that twisted at any moment, you calmly regrouped."
+      },
+      "ring_see_invisible": {
+        "name": "See Invisible",
+        "flavor": "Bends your sight to reveal even formless phantoms.",
+        "masteryFlavor": "Reading even the breath of unseen hunters, you walked through the dark."
+      },
+      "ring_adornment": {
+        "name": "Adornment",
+        "flavor": "A dazzlingly beautiful trinket. As in the original, it’s worth 10 gold in score.",
+        "masteryFlavor": "It has no power, but it was a humble friend that made your finger shine in the dark labyrinth."
+      },
+      "ring_aggravate_monsters": {
+        "name": "Aggravate Monster",
+        "flavor": "A cursed ring. It wakes every monster on the floor and turns them toward the wearer.",
+        "masteryFlavor": "Drawing the hostility of the entire labyrinth, you still survived to the end."
+      },
+      "ring_dexterity": {
+        "name": "Dexterity",
+        "flavor": "Sharpens your fingertips, giving an accuracy bonus to attacks.",
+        "masteryFlavor": "You reached the point where your blade never misses an opening."
+      },
+      "ring_increase_damage": {
+        "name": "Increase Damage",
+        "flavor": "Adds the ring’s value as damage to your weapon’s blows.",
+        "masteryFlavor": "Every single blow struck deeper and heavier."
+      },
+      "ring_stealth": {
+        "name": "Stealth",
+        "flavor": "Hides your footsteps so sleeping monsters don’t wake.",
+        "masteryFlavor": "You learned a quiet step that wakes no one, even passing right under an enemy’s nose."
+      },
+      "ring_maintain_armor": {
+        "name": "Maintain Armor",
+        "flavor": "Protects your armor from the aquator’s corroding attack.",
+        "masteryFlavor": "Trusting its protective power, you didn’t back down even before rooms that melt armor."
+      },
+      "wand_magic_missile": {
+        "name": "Magic Missile",
+        "categoryLabel": "Wand",
+        "flavor": "Fires a bolt of pure magic (2d4) at the target. It never misses.",
+        "masteryFlavor": "Shooting down distant foes with precision, you perfected the basics of wand magic."
+      },
+      "wand_lightning": {
+        "name": "Lightning",
+        "flavor": "Fires a blinding bolt of electricity (6d6) that shocks foes in a straight line to ashes.",
+        "masteryFlavor": "With thunder shaking the walls, you overwhelmed packs of powerful monsters in an instant."
+      },
+      "wand_fire": {
+        "name": "Fire",
+        "flavor": "Spews a fierce stream of flame (6d6) that burns whatever is ahead.",
+        "masteryFlavor": "Dyeing dark corridors crimson, you burned away the monsters of the abyss."
+      },
+      "wand_cold": {
+        "name": "Cold",
+        "flavor": "Breathes out a bone-chilling cold (6d6) that freezes even an enemy’s breath.",
+        "masteryFlavor": "Freezing the enemy advance solid with subzero cold, you sealed your victory."
+      },
+      "wand_slow_monster": {
+        "name": "Slow Monster",
+        "flavor": "A monster struck by the beam grows heavy, halving its movement and attack speed.",
+        "masteryFlavor": "You made even nimble fiends slow as snails and dealt with them easily."
+      },
+      "wand_haste_monster": {
+        "name": "Speed Monster",
+        "flavor": "Excites the target, doubling its speed. Fire it wrong and disaster follows.",
+        "masteryFlavor": "By controlling a perilous flow of magic, you grasped the essence of sorcery."
+      },
+      "wand_teleport_away": {
+        "name": "Repelling",
+        "flavor": "Instantly hurls the monster in front of you to a far-off random spot on the floor.",
+        "masteryFlavor": "In life-threatening close combat, you banished dangerous foes far away."
+      },
+      "wand_digging": {
+        "name": "Digging",
+        "flavor": "Destroys the solid wall ahead to bore a new passage, dealing debris damage.",
+        "masteryFlavor": "Shaping the labyrinth’s terrain at will, you bored through blocked paths freely."
+      },
+      "wand_swapping": {
+        "name": "Swapping",
+        "flavor": "Instantly swaps the positions of the hero and a monster in sight to escape danger.",
+        "masteryFlavor": "Twisting space, you lured foes into traps and calmly slipped out of deadly encirclements."
+      },
+      "wand_gust": {
+        "name": "Gust",
+        "flavor": "Blasts a fierce gust that knocks foes back 3 tiles; hitting a wall stuns them and deals heavy damage.",
+        "masteryFlavor": "Slamming foes into walls to neutralize them, you perfected tactical spacing."
+      },
+      "wand_cancel": {
+        "name": "Cancellation",
+        "flavor": "Completely erases every special trick and magical ability a monster has.",
+        "masteryFlavor": "Neutralizing threatening special attacks, you reduced them to ordinary beasts."
+      },
+      "food_food_ration": {
+        "name": "Food Ration",
+        "categoryLabel": "Other",
+        "flavor": "An adventurer’s emergency ration of dried meat and hard bread. It fills your hunger.",
+        "masteryFlavor": "In the darkness of the labyrinth, a single bite of rations gave you the strength to walk on."
+      },
+      "amulet_amulet": {
+        "name": "Amulet of Yendor",
+        "flavor": "A mysterious charm enshrined on the altar of the abyss on the 26th level. Take it and make it out alive to level 1.",
+        "masteryFlavor": "A legendary feat: reaching the dungeon’s deepest floor and claiming the Amulet of glory."
+      },
+      "tool_tinning_kit": {
+        "flavor": "Seals monster corpses into tins to prevent rot and poison damage. Tins can’t be used as offerings or for revival.",
+        "masteryFlavor": "You learned to preserve dangerous corpses and use them as food."
+      },
+      "tool_magic_marker": {
+        "flavor": "Records magic you’ve already identified onto blank scrolls or blank spellbooks. Spellbooks take more ink than scrolls.",
+        "masteryFlavor": "Saving the magic marker’s ink, you produced the magical documents you needed."
+      }
+    },
+    "top": {
+      "m1": " When digging, it switches to the pick-axe you also carry.",
+      "m2": "Gear modeled on {character}’s weapon. A {name} starts with it {v}% of the time. It never drops in the regular dungeon.{v2}",
+      "m3": "It carried you through countless fights as {character}’s weapon. Now it’s second nature, and you never hesitate over your next move.",
+      "m4": "hunger comes quickly",
+      "m5": "its magic effect persists",
+      "m6": "While worn, {v}.",
+      "m7": "Over a thousand steps together, you learned this ring’s power.",
+      "m8": "Amulet",
+      "m9": "A trinket worn around the neck for a magical effect.",
+      "m10": "You walked a thousand steps with the amulet’s power.",
+      "m11": "Spellbook of {name}",
+      "m12": "Learn its contents with Int and memorize the spell. Casting spells costs mana.",
+      "m13": "Studying the same book again and again, you came to remember the spell for longer.",
+      "wandName": "{name}’s Wand"
+    },
+    "rareStartSource": {
+      "m1": "Rare starting gear of the {name} · {v}%"
+    },
+    "weaponCodexSource": {
+      "m1": "Thief’s rare starting gear · {v}% · detects orcs within 5 tiles",
+      "m2": "Relic weapon from a fountain",
+      "m3": "Archeologist’s starting gear",
+      "m4": "Floors {min}–{max}",
+      "m5": "Floors 1–26"
+    },
+    "itemCodexStats": {
+      "m1": "Floors 1–26 · cures hunger",
+      "m2": "Corpse food · poison resistance, fire resistance from dragons / cold from yetis, level up from wraiths",
+      "m3": "Floor {v}+ · writes on blank scrolls/spellbooks",
+      "m4": "Floor {v}+ · corpse preservation tool",
+      "m5": "Floor 26 · token of victory",
+      "m6": "Amulet · {depthStr}"
+    }
   }
 }

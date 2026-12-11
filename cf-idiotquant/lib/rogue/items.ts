@@ -17,6 +17,7 @@
  * 없다. 그것이 「좋아 보이는 것을 집는 일」에 값을 매기는 유일한 장치다.
  */
 
+import { corpseName, rogueLocale, tr } from "./i18n";
 import {
     Rng,
 } from "./rng";
@@ -118,107 +119,107 @@ export interface ArmorDef {
  */
 export const WEAPONS: Record<string, WeaponDef> = {
     // 1층부터 — 처음 쥐는 것들
-    anduril: { name: "안두릴", damage: "3d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
-    "legolas bow": { name: "레골라스의 활", damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 0, depth: 1, skill: "bow", hands: 1, material: "wood", noDrop: true },
-    "gimli axe": { name: "김리의 도끼", damage: "2d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "axe", hands: 1, material: "iron", noDrop: true },
-    sting: { name: "스팅", damage: "2d4", damageLarge: "1d6", freq: 0, depth: 1, skill: "dagger", hands: 1, material: "iron", noDrop: true },
-    dagger: { name: "단검", damage: "1d6", damageLarge: "1d4", freq: 10, depth: 1, throwable: true, skill: "dagger", hands: 1, material: "iron" },
+    anduril: { get name() { return tr("rogueItems.WEAPONS.anduril.name"); }, damage: "3d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
+    "legolas bow": { get name() { return tr("rogueItems.WEAPONS.legolas_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 0, depth: 1, skill: "bow", hands: 1, material: "wood", noDrop: true },
+    "gimli axe": { get name() { return tr("rogueItems.WEAPONS.gimli_axe.name"); }, damage: "2d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "axe", hands: 1, material: "iron", noDrop: true },
+    sting: { get name() { return tr("rogueItems.WEAPONS.sting.name"); }, damage: "2d4", damageLarge: "1d6", freq: 0, depth: 1, skill: "dagger", hands: 1, material: "iron", noDrop: true },
+    dagger: { get name() { return tr("rogueItems.WEAPONS.dagger.name"); }, damage: "1d6", damageLarge: "1d4", freq: 10, depth: 1, throwable: true, skill: "dagger", hands: 1, material: "iron" },
     // 리니지풍 단검 사다리 — 단검 숙련을 공유하며, 표준 단검만 던질 수 있다.
-    "magic dagger": { name: "마력의 단검", damage: "2d4", damageLarge: "1d6", freq: 7, depth: 5, skill: "dagger", hands: 1, material: "iron" },
-    "crystal dagger": { name: "수정 단검", damage: "2d5", damageLarge: "1d8", freq: 5, depth: 10, skill: "dagger", hands: 1, material: "silver" },
-    "oriharukon dagger": { name: "오리하루콘 단검", damage: "3d4", damageLarge: "2d5", freq: 4, depth: 16, skill: "dagger", hands: 1, material: "iron" },
-    "damascus dagger": { name: "다마스커스 단검", damage: "3d5", damageLarge: "2d6", freq: 2, depth: 22, skill: "dagger", hands: 1, material: "iron" },
+    "magic dagger": { get name() { return tr("rogueItems.WEAPONS.magic_dagger.name"); }, damage: "2d4", damageLarge: "1d6", freq: 7, depth: 5, skill: "dagger", hands: 1, material: "iron" },
+    "crystal dagger": { get name() { return tr("rogueItems.WEAPONS.crystal_dagger.name"); }, damage: "2d5", damageLarge: "1d8", freq: 5, depth: 10, skill: "dagger", hands: 1, material: "silver" },
+    "oriharukon dagger": { get name() { return tr("rogueItems.WEAPONS.oriharukon_dagger.name"); }, damage: "3d4", damageLarge: "2d5", freq: 4, depth: 16, skill: "dagger", hands: 1, material: "iron" },
+    "damascus dagger": { get name() { return tr("rogueItems.WEAPONS.damascus_dagger.name"); }, damage: "3d5", damageLarge: "2d6", freq: 2, depth: 22, skill: "dagger", hands: 1, material: "iron" },
     // 활은 **쏘는 도구**다 — 휘두르면 1 뿐이고(`1d1`), 숙련은 쏜 화살로만 쌓인다.
     // 쏠 때는 `fireDamage` 가 화살에 얹힌다. 활의 사다리는 아래 「활 사다리」에 있다.
-    "short bow": { name: "단궁", damage: "1d1", damageLarge: "1d1", fireDamage: "1d2", freq: 8, depth: 1, skill: "bow", hands: 1, material: "wood" },
-    mace: { name: "철퇴", damage: "2d4", damageLarge: "1d6", freq: 10, depth: 1, skill: "mace", hands: 1, material: "iron" },
-    spear: { name: "창", damage: "2d3", damageLarge: "1d6", freq: 6, depth: 1, throwable: true, skill: "spear", hands: 1, material: "iron" },
-    dart: { name: "표창", damage: "1d3", damageLarge: "1d2", freq: 8, depth: 1, throwable: true, stack: true, skill: "dart", hands: 1, material: "iron", ammunition: true },
+    "short bow": { get name() { return tr("rogueItems.WEAPONS.short_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d2", freq: 8, depth: 1, skill: "bow", hands: 1, material: "wood" },
+    mace: { get name() { return tr("rogueItems.WEAPONS.mace.name"); }, damage: "2d4", damageLarge: "1d6", freq: 10, depth: 1, skill: "mace", hands: 1, material: "iron" },
+    spear: { get name() { return tr("rogueItems.WEAPONS.spear.name"); }, damage: "2d3", damageLarge: "1d6", freq: 6, depth: 1, throwable: true, skill: "spear", hands: 1, material: "iron" },
+    dart: { get name() { return tr("rogueItems.WEAPONS.dart.name"); }, damage: "1d3", damageLarge: "1d2", freq: 8, depth: 1, throwable: true, stack: true, skill: "dart", hands: 1, material: "iron", ammunition: true },
     // 화살의 주사위는 **활로 쏠 때** 굴린다(NetHack 화살 d6). 손으로 던지면 `HAND_THROWN_AMMO`.
-    arrow: { name: "화살", damage: "1d6", damageLarge: "1d6", freq: 8, depth: 1, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
+    arrow: { get name() { return tr("rogueItems.WEAPONS.arrow.name"); }, damage: "1d6", damageLarge: "1d6", freq: 8, depth: 1, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
     // 사다리
-    "long sword": { name: "장검", damage: "3d4", damageLarge: "1d8", freq: 9, depth: 4, skill: "long sword", hands: 1, material: "iron" },
-    excalibur: { name: "엑스칼리버", damage: "5d5", damageLarge: "2d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
-    "two-handed sword": { name: "양손검", damage: "4d4", damageLarge: "2d6", freq: 7, depth: 8, skill: "two-handed sword", hands: 2, material: "iron" },
-    "silver arrow": { name: "은화살", damage: "1d8", damageLarge: "1d8", freq: 6, depth: 9, throwable: true, stack: true, skill: "bow", hands: 1, material: "silver", ammunition: true, launcher: "bow" },
+    "long sword": { get name() { return tr("rogueItems.WEAPONS.long_sword.name"); }, damage: "3d4", damageLarge: "1d8", freq: 9, depth: 4, skill: "long sword", hands: 1, material: "iron" },
+    excalibur: { get name() { return tr("rogueItems.WEAPONS.excalibur.name"); }, damage: "5d5", damageLarge: "2d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
+    "two-handed sword": { get name() { return tr("rogueItems.WEAPONS.two-handed_sword.name"); }, damage: "4d4", damageLarge: "2d6", freq: 7, depth: 8, skill: "two-handed sword", hands: 2, material: "iron" },
+    "silver arrow": { get name() { return tr("rogueItems.WEAPONS.silver_arrow.name"); }, damage: "1d8", damageLarge: "1d8", freq: 6, depth: 9, throwable: true, stack: true, skill: "bow", hands: 1, material: "silver", ammunition: true, launcher: "bow" },
     // 화살 사다리 — 은화살(9) 뒤로 이어 붙인다. 장비 띠(`GEAR_BAND`)가 탄약에도 걸려서
     // 은화살 하나로 끝나면 23층부터 화살이 한 대도 안 나온다(사이하의 활은 20층부터다).
-    "mithril arrow": { name: "미스릴 화살", damage: "1d10", damageLarge: "1d10", freq: 2, depth: 15, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
-    "oriharukon arrow": { name: "오리하루콘 화살", damage: "2d6", damageLarge: "2d6", freq: 2, depth: 21, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
-    "silver sword": { name: "진은검", damage: "4d5", damageLarge: "2d6", freq: 6, depth: 12, skill: "long sword", hands: 1, material: "silver" },
-    "thirsty sword": { name: "목마른 자의 검", damage: "4d6", damageLarge: "2d8", freq: 5, depth: 16, skill: "long sword", hands: 1, material: "iron" },
-    "magic sword": { name: "마법의 검", damage: "5d5", damageLarge: "2d7", freq: 4, depth: 19, skill: "long sword", hands: 1, material: "iron" },
-    "knight sword": { name: "기사의 검", damage: "5d6", damageLarge: "2d8", freq: 3, depth: 22, skill: "long sword", hands: 1, material: "iron" },
-    "baphomet sword": { name: "바포메트의 검", damage: "6d5", damageLarge: "3d6", freq: 2, depth: 25, skill: "long sword", hands: 1, material: "iron" },
+    "mithril arrow": { get name() { return tr("rogueItems.WEAPONS.mithril_arrow.name"); }, damage: "1d10", damageLarge: "1d10", freq: 2, depth: 15, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
+    "oriharukon arrow": { get name() { return tr("rogueItems.WEAPONS.oriharukon_arrow.name"); }, damage: "2d6", damageLarge: "2d6", freq: 2, depth: 21, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
+    "silver sword": { get name() { return tr("rogueItems.WEAPONS.silver_sword.name"); }, damage: "4d5", damageLarge: "2d6", freq: 6, depth: 12, skill: "long sword", hands: 1, material: "silver" },
+    "thirsty sword": { get name() { return tr("rogueItems.WEAPONS.thirsty_sword.name"); }, damage: "4d6", damageLarge: "2d8", freq: 5, depth: 16, skill: "long sword", hands: 1, material: "iron" },
+    "magic sword": { get name() { return tr("rogueItems.WEAPONS.magic_sword.name"); }, damage: "5d5", damageLarge: "2d7", freq: 4, depth: 19, skill: "long sword", hands: 1, material: "iron" },
+    "knight sword": { get name() { return tr("rogueItems.WEAPONS.knight_sword.name"); }, damage: "5d6", damageLarge: "2d8", freq: 3, depth: 22, skill: "long sword", hands: 1, material: "iron" },
+    "baphomet sword": { get name() { return tr("rogueItems.WEAPONS.baphomet_sword.name"); }, damage: "6d5", damageLarge: "3d6", freq: 2, depth: 25, skill: "long sword", hands: 1, material: "iron" },
     // 활 사다리 — 쏠 때 화살에 얹는 주사위(`fireDamage`)만 오른다. 연사가 발 수를 곱하므로
     // 칼의 사다리보다 한 칸이 훨씬 작다(칼은 한 번 휘두르고, 활은 한 턴에 여러 발이다).
-    "long bow": { name: "장궁", damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 7, depth: 6, skill: "bow", hands: 1, material: "wood" },
-    "elven bow": { name: "요정족 활", damage: "1d1", damageLarge: "1d1", fireDamage: "1d4", freq: 5, depth: 12, skill: "bow", hands: 1, material: "wood" },
-    "sayha bow": { name: "사이하의 활", damage: "1d1", damageLarge: "1d1", fireDamage: "1d6", freq: 2, depth: 20, skill: "bow", hands: 1, material: "wood" },
+    "long bow": { get name() { return tr("rogueItems.WEAPONS.long_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 7, depth: 6, skill: "bow", hands: 1, material: "wood" },
+    "elven bow": { get name() { return tr("rogueItems.WEAPONS.elven_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d4", freq: 5, depth: 12, skill: "bow", hands: 1, material: "wood" },
+    "sayha bow": { get name() { return tr("rogueItems.WEAPONS.sayha_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d6", freq: 2, depth: 20, skill: "bow", hands: 1, material: "wood" },
     // 석궁과 볼트 — 활과 계열이 다르다(볼트는 석궁으로만, 화살은 활로만 쏜다). 연사가 없는 대신
     // 한 발이 무겁다: 볼트 1d6 + 석궁 2d4 = 한 발 기댓값 8.5 — 같은 층 장궁 한 발(5.5)의 1.5배쯤.
-    crossbow: { name: "석궁", damage: "1d1", damageLarge: "1d1", fireDamage: "2d4", slowReload: true, freq: 5, depth: 8, skill: "crossbow", hands: 1, material: "wood" },
-    bolt: { name: "볼트", damage: "1d6", damageLarge: "1d6", freq: 5, depth: 8, throwable: true, stack: true, skill: "crossbow", hands: 1, material: "iron", ammunition: true, launcher: "crossbow" },
+    crossbow: { get name() { return tr("rogueItems.WEAPONS.crossbow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "2d4", slowReload: true, freq: 5, depth: 8, skill: "crossbow", hands: 1, material: "wood" },
+    bolt: { get name() { return tr("rogueItems.WEAPONS.bolt.name"); }, damage: "1d6", damageLarge: "1d6", freq: 5, depth: 8, throwable: true, stack: true, skill: "crossbow", hands: 1, material: "iron", ammunition: true, launcher: "crossbow" },
     // 곡괭이 — NetHack 의 pick-axe(d6/d3). 휘두르면 단검만 하고, **쥐고 있으면 판다**
     // (`digStep`). 고고학자의 시작 장비로만 들어오고(`noDrop`) 고고학자만 쥔다(`origin`).
-    "pick-axe": { name: "곡괭이", damage: "1d6", damageLarge: "1d3", freq: 0, depth: 1, skill: "pick-axe", hands: 1, material: "iron", noDrop: true, origin: "archeologist" },
+    "pick-axe": { get name() { return tr("rogueItems.WEAPONS.pick-axe.name"); }, damage: "1d6", damageLarge: "1d3", freq: 0, depth: 1, skill: "pick-axe", hands: 1, material: "iron", noDrop: true, origin: "archeologist" },
 };
 
 /** 갑옷 사다리 — 방어 등급이 내려가고(= 방어도가 올라가고) 층이 오른다. */
 export const ARMORS: Record<string, ArmorDef> = {
-    leather: { name: "가죽 갑옷", armor: 8, freq: 10, depth: 1 },
-    "ring mail": { name: "사슬 고리 갑옷", armor: 7, freq: 9, depth: 1 },
-    "scale mail": { name: "비늘 갑옷", armor: 6, freq: 8, depth: 4 },
-    "chain mail": { name: "사슬 갑옷", armor: 5, freq: 8, depth: 7 },
-    "banded mail": { name: "띠 갑옷", armor: 4, freq: 7, depth: 9 },
-    "plate mail": { name: "판금 갑옷", armor: 3, freq: 6, depth: 11 },
-    "mithril mail": { name: "미스릴 갑옷", armor: 2, freq: 5, depth: 15 },
-    "dragon mail": { name: "용비늘 갑옷", armor: 1, freq: 3, depth: 19 },
-    "baphomet mail": { name: "바포메트의 갑옷", armor: 0, freq: 2, depth: 23 },
+    leather: { get name() { return tr("rogueItems.ARMORS.leather.name"); }, armor: 8, freq: 10, depth: 1 },
+    "ring mail": { get name() { return tr("rogueItems.ARMORS.ring_mail.name"); }, armor: 7, freq: 9, depth: 1 },
+    "scale mail": { get name() { return tr("rogueItems.ARMORS.scale_mail.name"); }, armor: 6, freq: 8, depth: 4 },
+    "chain mail": { get name() { return tr("rogueItems.ARMORS.chain_mail.name"); }, armor: 5, freq: 8, depth: 7 },
+    "banded mail": { get name() { return tr("rogueItems.ARMORS.banded_mail.name"); }, armor: 4, freq: 7, depth: 9 },
+    "plate mail": { get name() { return tr("rogueItems.ARMORS.plate_mail.name"); }, armor: 3, freq: 6, depth: 11 },
+    "mithril mail": { get name() { return tr("rogueItems.ARMORS.mithril_mail.name"); }, armor: 2, freq: 5, depth: 15 },
+    "dragon mail": { get name() { return tr("rogueItems.ARMORS.dragon_mail.name"); }, armor: 1, freq: 3, depth: 19 },
+    "baphomet mail": { get name() { return tr("rogueItems.ARMORS.baphomet_mail.name"); }, armor: 0, freq: 2, depth: 23 },
 };
 
 export const POTIONS: Record<string, { name: string; freq: number; depth: number; noDrop?: boolean }> = {
-    water: { name: "물", freq: 0, depth: 1, noDrop: true },
-    healing: { name: "체력 회복", freq: 14, depth: 1 },
-    "extra healing": { name: "고급 체력 회복", freq: 6, depth: 6 },
+    water: { get name() { return tr("rogueItems.POTIONS.water.name"); }, freq: 0, depth: 1, noDrop: true },
+    healing: { get name() { return tr("rogueItems.POTIONS.healing.name"); }, freq: 14, depth: 1 },
+    "extra healing": { get name() { return tr("rogueItems.POTIONS.extra_healing.name"); }, freq: 6, depth: 6 },
     // 리니지의 「용기의 포션」이 근력을 올린다. 여기서도 그 일을 한다.
-    strength: { name: "용기", freq: 8, depth: 3 },
+    strength: { get name() { return tr("rogueItems.POTIONS.strength.name"); }, freq: 8, depth: 3 },
     // 이 게임에서 힘을 깎는 것은 독이고, 이것이 그것을 되돌린다 — 곧 해독제다.
-    "restore strength": { name: "해독", freq: 10, depth: 3 },
-    poison: { name: "독", freq: 8, depth: 1 },
-    blindness: { name: "암흑", freq: 5, depth: 2 },
-    confusion: { name: "혼란", freq: 6, depth: 2 },
-    "detect monsters": { name: "생명 탐지", freq: 6, depth: 4 },
+    "restore strength": { get name() { return tr("rogueItems.POTIONS.restore_strength.name"); }, freq: 10, depth: 3 },
+    poison: { get name() { return tr("rogueItems.POTIONS.poison.name"); }, freq: 8, depth: 1 },
+    blindness: { get name() { return tr("rogueItems.POTIONS.blindness.name"); }, freq: 5, depth: 2 },
+    confusion: { get name() { return tr("rogueItems.POTIONS.confusion.name"); }, freq: 6, depth: 2 },
+    "detect monsters": { get name() { return tr("rogueItems.POTIONS.detect_monsters.name"); }, freq: 6, depth: 4 },
     /**
      * **곁에 쓰러진 동료를 일으킨다.** 혼자일 때는 제 몸을 가득 채운다 — 그래야 단독
      * 플레이에서도 쓸모가 있다(협동에서만 듣는 물건은 혼자 하는 사람에게 빈 칸이다).
      */
-    revival: { name: "소생", freq: 5, depth: 2 },
+    revival: { get name() { return tr("rogueItems.POTIONS.revival.name"); }, freq: 5, depth: 2 },
 };
 
 export const SCROLLS: Record<string, { name: string; freq: number; depth: number; noDrop?: boolean }> = {
-    blank: { name: "빈 주문서", freq: 0, depth: 1, noDrop: true },
-    "magic mapping": { name: "지도", freq: 8, depth: 3 },
-    teleport: { name: "순간이동", freq: 8, depth: 1 },
-    "enchant weapon": { name: "무기 강화", freq: 12, depth: 1 },
-    "enchant armor": { name: "갑옷 강화", freq: 12, depth: 1 },
-    "blessed enchant": { name: "축복받은 강화", freq: 4, depth: 1 },
-    transmutation: { name: "재련", freq: 7, depth: 3 },
-    identify: { name: "감정", freq: 14, depth: 1 },
-    "remove curse": { name: "저주 해제", freq: 8, depth: 3 },
-    "aggravate monsters": { name: "도발", freq: 3, depth: 2 },
-    sleep: { name: "수면", freq: 5, depth: 2 },
+    blank: { get name() { return tr("rogueItems.SCROLLS.blank.name"); }, freq: 0, depth: 1, noDrop: true },
+    "magic mapping": { get name() { return tr("rogueItems.SCROLLS.magic_mapping.name"); }, freq: 8, depth: 3 },
+    teleport: { get name() { return tr("rogueItems.SCROLLS.teleport.name"); }, freq: 8, depth: 1 },
+    "enchant weapon": { get name() { return tr("rogueItems.SCROLLS.enchant_weapon.name"); }, freq: 12, depth: 1 },
+    "enchant armor": { get name() { return tr("rogueItems.SCROLLS.enchant_armor.name"); }, freq: 12, depth: 1 },
+    "blessed enchant": { get name() { return tr("rogueItems.SCROLLS.blessed_enchant.name"); }, freq: 4, depth: 1 },
+    transmutation: { get name() { return tr("rogueItems.SCROLLS.transmutation.name"); }, freq: 7, depth: 3 },
+    identify: { get name() { return tr("rogueItems.SCROLLS.identify.name"); }, freq: 14, depth: 1 },
+    "remove curse": { get name() { return tr("rogueItems.SCROLLS.remove_curse.name"); }, freq: 8, depth: 3 },
+    "aggravate monsters": { get name() { return tr("rogueItems.SCROLLS.aggravate_monsters.name"); }, freq: 3, depth: 2 },
+    sleep: { get name() { return tr("rogueItems.SCROLLS.sleep.name"); }, freq: 5, depth: 2 },
     // 모루에서 지팡이를 녹여서만 만든다. 일반 주문서 통에 섞이면 충전이 무한히 쌓여
     // 지팡이를 바꾸는 선택의 값이 사라진다(`PLAIN_SCROLLS`에서 제외).
-    "recharge wand": { name: "지팡이 충전", freq: 0, depth: 1 },
+    "recharge wand": { get name() { return tr("rogueItems.SCROLLS.recharge_wand.name"); }, freq: 0, depth: 1 },
 };
 
 /** 현재 던전에서 시전할 수 있는 NetHack 주문의 작은 묶음. */
 export const SPELLBOOKS: Record<string, { name: string; level: number; depth: number; cost: number }> = {
-    blank: { name: "빈", level: 0, depth: 1, cost: 0 },
-    healing: { name: "치유", level: 1, depth: 1, cost: 5 },
-    "detect monsters": { name: "괴물 탐지", level: 1, depth: 2, cost: 5 },
-    "magic mapping": { name: "지도 작성", level: 5, depth: 10, cost: 25 },
+    blank: { get name() { return tr("rogueItems.SPELLBOOKS.blank.name"); }, level: 0, depth: 1, cost: 0 },
+    healing: { get name() { return tr("rogueItems.SPELLBOOKS.healing.name"); }, level: 1, depth: 1, cost: 5 },
+    "detect monsters": { get name() { return tr("rogueItems.SPELLBOOKS.detect_monsters.name"); }, level: 1, depth: 2, cost: 5 },
+    "magic mapping": { get name() { return tr("rogueItems.SPELLBOOKS.magic_mapping.name"); }, level: 5, depth: 10, cost: 25 },
 };
 
 /** 충전 주문서 한 장이 지팡이에 되돌리는 사용 횟수. */
@@ -228,114 +229,114 @@ export const MAX_WAND_CHARGES = 15;
 
 /** 원작 반지와 NetHack에서 가져온 착용 효과. */
 export const RINGS: Record<string, { name: string; freq: number; depth: number }> = {
-    protection: { name: "보호", freq: 9, depth: 1 },
-    "add strength": { name: "힘", freq: 9, depth: 1 },
-    "sustain strength": { name: "힘 유지", freq: 5, depth: 3 },
-    searching: { name: "탐색", freq: 10, depth: 3 },
-    "see invisible": { name: "투명 보기", freq: 10, depth: 5 },
-    adornment: { name: "장식", freq: 1, depth: 1 },
-    "aggravate monsters": { name: "몬스터 도발", freq: 10, depth: 2 },
-    dexterity: { name: "민첩", freq: 8, depth: 4 },
-    "increase damage": { name: "피해 증가", freq: 8, depth: 4 },
-    regeneration: { name: "재생", freq: 4, depth: 5 },
-    "slow digestion": { name: "소화 억제", freq: 9, depth: 5 },
-    teleportation: { name: "순간이동", freq: 5, depth: 7 },
-    stealth: { name: "은신", freq: 7, depth: 4 },
-    "maintain armor": { name: "갑옷 유지", freq: 5, depth: 6 },
-    "increase accuracy": { name: "명중 증가", freq: 7, depth: 4 },
-    constitution: { name: "건강", freq: 6, depth: 4 },
-    "fire resistance": { name: "화염 저항", freq: 5, depth: 7 },
-    "cold resistance": { name: "냉기 저항", freq: 5, depth: 7 },
-    "poison resistance": { name: "독 저항", freq: 5, depth: 5 },
-    "shock resistance": { name: "전격 저항", freq: 4, depth: 8 },
-    "free action": { name: "자유 행동", freq: 5, depth: 6 },
-    warning: { name: "위험 감지", freq: 6, depth: 5 },
-    invisibility: { name: "투명화", freq: 4, depth: 8 },
-    conflict: { name: "갈등", freq: 3, depth: 8 },
-    hunger: { name: "허기", freq: 4, depth: 4 },
-    levitation: { name: "비행", freq: 3, depth: 8 },
+    protection: { get name() { return tr("rogueItems.RINGS.protection.name"); }, freq: 9, depth: 1 },
+    "add strength": { get name() { return tr("rogueItems.RINGS.add_strength.name"); }, freq: 9, depth: 1 },
+    "sustain strength": { get name() { return tr("rogueItems.RINGS.sustain_strength.name"); }, freq: 5, depth: 3 },
+    searching: { get name() { return tr("rogueItems.RINGS.searching.name"); }, freq: 10, depth: 3 },
+    "see invisible": { get name() { return tr("rogueItems.RINGS.see_invisible.name"); }, freq: 10, depth: 5 },
+    adornment: { get name() { return tr("rogueItems.RINGS.adornment.name"); }, freq: 1, depth: 1 },
+    "aggravate monsters": { get name() { return tr("rogueItems.RINGS.aggravate_monsters.name"); }, freq: 10, depth: 2 },
+    dexterity: { get name() { return tr("rogueItems.RINGS.dexterity.name"); }, freq: 8, depth: 4 },
+    "increase damage": { get name() { return tr("rogueItems.RINGS.increase_damage.name"); }, freq: 8, depth: 4 },
+    regeneration: { get name() { return tr("rogueItems.RINGS.regeneration.name"); }, freq: 4, depth: 5 },
+    "slow digestion": { get name() { return tr("rogueItems.RINGS.slow_digestion.name"); }, freq: 9, depth: 5 },
+    teleportation: { get name() { return tr("rogueItems.SCROLLS.teleport.name"); }, freq: 5, depth: 7 },
+    stealth: { get name() { return tr("rogueItems.RINGS.stealth.name"); }, freq: 7, depth: 4 },
+    "maintain armor": { get name() { return tr("rogueItems.RINGS.maintain_armor.name"); }, freq: 5, depth: 6 },
+    "increase accuracy": { get name() { return tr("rogueItems.RINGS.increase_accuracy.name"); }, freq: 7, depth: 4 },
+    constitution: { get name() { return tr("rogueItems.RINGS.constitution.name"); }, freq: 6, depth: 4 },
+    "fire resistance": { get name() { return tr("rogueItems.RINGS.fire_resistance.name"); }, freq: 5, depth: 7 },
+    "cold resistance": { get name() { return tr("rogueItems.RINGS.cold_resistance.name"); }, freq: 5, depth: 7 },
+    "poison resistance": { get name() { return tr("rogueItems.RINGS.poison_resistance.name"); }, freq: 5, depth: 5 },
+    "shock resistance": { get name() { return tr("rogueItems.RINGS.shock_resistance.name"); }, freq: 4, depth: 8 },
+    "free action": { get name() { return tr("rogueItems.RINGS.free_action.name"); }, freq: 5, depth: 6 },
+    warning: { get name() { return tr("rogueItems.RINGS.warning.name"); }, freq: 6, depth: 5 },
+    invisibility: { get name() { return tr("rogueItems.RINGS.invisibility.name"); }, freq: 4, depth: 8 },
+    conflict: { get name() { return tr("rogueItems.RINGS.conflict.name"); }, freq: 3, depth: 8 },
+    hunger: { get name() { return tr("rogueItems.RINGS.hunger.name"); }, freq: 4, depth: 4 },
+    levitation: { get name() { return tr("rogueItems.RINGS.levitation.name"); }, freq: 3, depth: 8 },
 };
 
 /** 착용하는 목걸이. `amulet` 은 승리 조건인 옌더의 증표를 위해 예약한다. */
 export const AMULETS: Record<string, { name: string; freq: number; depth: number }> = {
-    "amulet of life saving": { name: "생명 구명 목걸이", freq: 8, depth: 8 },
-    "amulet of ESP": { name: "감응 목걸이", freq: 12, depth: 3 },
-    "amulet versus poison": { name: "독 저항 목걸이", freq: 11, depth: 4 },
-    "amulet of guarding": { name: "수호 목걸이", freq: 8, depth: 6 },
-    "amulet of reflection": { name: "반사 목걸이", freq: 8, depth: 8 },
-    "amulet of strangulation": { name: "교살 목걸이", freq: 11, depth: 3 },
-    "amulet of restful sleep": { name: "안식 목걸이", freq: 11, depth: 3 },
-    "amulet of change": { name: "변화 목걸이", freq: 11, depth: 3 },
-    "amulet of magical breathing": { name: "호흡 목걸이", freq: 7, depth: 7 },
-    "amulet of flying": { name: "비행 목걸이", freq: 6, depth: 8 },
-    "amulet of unchanging": { name: "불변 목걸이", freq: 6, depth: 8 },
+    "amulet of life saving": { get name() { return tr("rogueItems.AMULETS.amulet_of_life_saving.name"); }, freq: 8, depth: 8 },
+    "amulet of ESP": { get name() { return tr("rogueItems.AMULETS.amulet_of_ESP.name"); }, freq: 12, depth: 3 },
+    "amulet versus poison": { get name() { return tr("rogueItems.AMULETS.amulet_versus_poison.name"); }, freq: 11, depth: 4 },
+    "amulet of guarding": { get name() { return tr("rogueItems.AMULETS.amulet_of_guarding.name"); }, freq: 8, depth: 6 },
+    "amulet of reflection": { get name() { return tr("rogueItems.AMULETS.amulet_of_reflection.name"); }, freq: 8, depth: 8 },
+    "amulet of strangulation": { get name() { return tr("rogueItems.AMULETS.amulet_of_strangulation.name"); }, freq: 11, depth: 3 },
+    "amulet of restful sleep": { get name() { return tr("rogueItems.AMULETS.amulet_of_restful_sleep.name"); }, freq: 11, depth: 3 },
+    "amulet of change": { get name() { return tr("rogueItems.AMULETS.amulet_of_change.name"); }, freq: 11, depth: 3 },
+    "amulet of magical breathing": { get name() { return tr("rogueItems.AMULETS.amulet_of_magical_breathing.name"); }, freq: 7, depth: 7 },
+    "amulet of flying": { get name() { return tr("rogueItems.AMULETS.amulet_of_flying.name"); }, freq: 6, depth: 8 },
+    "amulet of unchanging": { get name() { return tr("rogueItems.AMULETS.amulet_of_unchanging.name"); }, freq: 6, depth: 8 },
 };
 
 /** 반지는 감정한 뒤 배낭과 도감에서 효과를 바로 읽을 수 있어야 한다. */
 export const RING_EFFECTS: Record<string, string> = {
-    protection: "방어력 +N",
-    "add strength": "힘 +N",
-    regeneration: "매 턴 체력 1 회복",
-    searching: "탐색 성공률 65%",
-    "sustain strength": "독으로 힘이 줄지 않음",
-    "slow digestion": "음식 소모 50% 감소",
-    teleportation: "무작위 순간이동",
-    "see invisible": "팬텀을 볼 수 있음",
-    adornment: "점수 가치 10 gold",
-    "aggravate monsters": "저주 · 모든 몬스터를 깨움",
-    dexterity: "명중 +N",
-    "increase damage": "피해 +N",
-    stealth: "잠든 몬스터를 깨우지 않음",
-    "maintain armor": "아쿠에이터의 갑옷 부식 방지",
-    "increase accuracy": "명중 +N",
-    constitution: "건강 +N · 자연 회복 개선",
-    "fire resistance": "화염 피해 저항",
-    "cold resistance": "냉기 피해 저항",
-    "poison resistance": "독 피해와 힘 감소 저항",
-    "shock resistance": "전격 효과 저항",
-    "free action": "수면·마비 저항",
-    warning: "근처 위험한 적을 감지",
-    invisibility: "적에게 들키지 않음",
-    conflict: "적들이 서로 싸움",
-    hunger: "허기가 더 빨리 참",
-    levitation: "함정·웅덩이를 건너뜀",
+    get protection() { return tr("rogueItems.RING_EFFECTS.protection"); },
+    get "add strength"() { return tr("rogueItems.RING_EFFECTS.add_strength"); },
+    get regeneration() { return tr("rogueItems.RING_EFFECTS.regeneration"); },
+    get searching() { return tr("rogueItems.RING_EFFECTS.searching"); },
+    get "sustain strength"() { return tr("rogueItems.RING_EFFECTS.sustain_strength"); },
+    get "slow digestion"() { return tr("rogueItems.RING_EFFECTS.slow_digestion"); },
+    get teleportation() { return tr("rogueItems.RING_EFFECTS.teleportation"); },
+    get "see invisible"() { return tr("rogueItems.RING_EFFECTS.see_invisible"); },
+    get adornment() { return tr("rogueItems.RING_EFFECTS.adornment"); },
+    get "aggravate monsters"() { return tr("rogueItems.RING_EFFECTS.aggravate_monsters"); },
+    get dexterity() { return tr("rogueItems.RING_EFFECTS.dexterity"); },
+    get "increase damage"() { return tr("rogueItems.RING_EFFECTS.increase_damage"); },
+    get stealth() { return tr("rogueItems.RING_EFFECTS.stealth"); },
+    get "maintain armor"() { return tr("rogueItems.RING_EFFECTS.maintain_armor"); },
+    get "increase accuracy"() { return tr("rogueItems.RING_EFFECTS.dexterity"); },
+    get constitution() { return tr("rogueItems.RING_EFFECTS.constitution"); },
+    get "fire resistance"() { return tr("rogueItems.RING_EFFECTS.fire_resistance"); },
+    get "cold resistance"() { return tr("rogueItems.RING_EFFECTS.cold_resistance"); },
+    get "poison resistance"() { return tr("rogueItems.RING_EFFECTS.poison_resistance"); },
+    get "shock resistance"() { return tr("rogueItems.RING_EFFECTS.shock_resistance"); },
+    get "free action"() { return tr("rogueItems.RING_EFFECTS.free_action"); },
+    get warning() { return tr("rogueItems.RING_EFFECTS.warning"); },
+    get invisibility() { return tr("rogueItems.RING_EFFECTS.invisibility"); },
+    get conflict() { return tr("rogueItems.RING_EFFECTS.conflict"); },
+    get hunger() { return tr("rogueItems.RING_EFFECTS.hunger"); },
+    get levitation() { return tr("rogueItems.RING_EFFECTS.levitation"); },
 };
 
 export const AMULET_EFFECTS: Record<string, string> = {
-    "amulet of life saving": "치명상을 한 번 막고 목걸이가 사라짐",
-    "amulet of ESP": "벽 너머의 몬스터를 감지",
-    "amulet versus poison": "독 피해와 힘 감소 저항",
-    "amulet of guarding": "방어력 +2",
-    "amulet of reflection": "용의 숨결을 되돌림",
-    "amulet of strangulation": "매 턴 체력 감소 · 저주받으면 벗을 수 없음",
-    "amulet of restful sleep": "착용하면 잠듦",
-    "amulet of change": "행운에 따라 능력치가 바뀜",
-    "amulet of magical breathing": "웅덩이를 안전하게 건넘",
-    "amulet of flying": "함정을 밟지 않고 웅덩이를 건넘",
-    "amulet of unchanging": "변이·변환 효과를 막음",
+    get "amulet of life saving"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_life_saving"); },
+    get "amulet of ESP"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_ESP"); },
+    get "amulet versus poison"() { return tr("rogueItems.RING_EFFECTS.poison_resistance"); },
+    get "amulet of guarding"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_guarding"); },
+    get "amulet of reflection"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_reflection"); },
+    get "amulet of strangulation"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_strangulation"); },
+    get "amulet of restful sleep"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_restful_sleep"); },
+    get "amulet of change"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_change"); },
+    get "amulet of magical breathing"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_magical_breathing"); },
+    get "amulet of flying"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_flying"); },
+    get "amulet of unchanging"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_unchanging"); },
 };
 
 /** 지팡이 — 방향을 겨눠 쏜다. 횟수가 정해져 있다. */
 export const WANDS: Record<string, { name: string; freq: number; damage?: string; depth: number; noDrop?: boolean; effect?: string }> = {
-    "gandalf grey staff": { name: "회색 간달프의", freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "magic missile" },
-    "saruman staff": { name: "사루만의", freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "lightning" },
-    "gandalf white staff": { name: "백색 간달프의", freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "magic missile" },
-    "magic missile": { name: "마법 화살", freq: 10, damage: "2d4", depth: 1 },
-    lightning: { name: "번개", freq: 5, damage: "6d6", depth: 10 },
-    fire: { name: "화염", freq: 5, damage: "6d6", depth: 10 },
-    cold: { name: "냉기", freq: 5, damage: "6d6", depth: 10 },
-    digging: { name: "굴착", freq: 6, depth: 3 },
-    swapping: { name: "위치 교환", freq: 6, depth: 2 },
-    gust: { name: "돌풍", freq: 6, depth: 2 },
-    "slow monster": { name: "둔화", freq: 7, depth: 3 },
-    "haste monster": { name: "가속", freq: 4, depth: 5 },
-    "teleport away": { name: "밀어내기", freq: 5, depth: 5 },
-    "cancel": { name: "무력화", freq: 5, depth: 7 },
+    "gandalf grey staff": { get name() { return tr("rogueItems.WANDS.gandalf_grey_staff.name"); }, freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "magic missile" },
+    "saruman staff": { get name() { return tr("rogueItems.WANDS.saruman_staff.name"); }, freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "lightning" },
+    "gandalf white staff": { get name() { return tr("rogueItems.WANDS.gandalf_white_staff.name"); }, freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "magic missile" },
+    "magic missile": { get name() { return tr("rogueItems.WANDS.magic_missile.name"); }, freq: 10, damage: "2d4", depth: 1 },
+    lightning: { get name() { return tr("rogueItems.WANDS.lightning.name"); }, freq: 5, damage: "6d6", depth: 10 },
+    fire: { get name() { return tr("rogueItems.WANDS.fire.name"); }, freq: 5, damage: "6d6", depth: 10 },
+    cold: { get name() { return tr("rogueItems.WANDS.cold.name"); }, freq: 5, damage: "6d6", depth: 10 },
+    digging: { get name() { return tr("rogueItems.WANDS.digging.name"); }, freq: 6, depth: 3 },
+    swapping: { get name() { return tr("rogueItems.WANDS.swapping.name"); }, freq: 6, depth: 2 },
+    gust: { get name() { return tr("rogueItems.WANDS.gust.name"); }, freq: 6, depth: 2 },
+    "slow monster": { get name() { return tr("rogueItems.WANDS.slow_monster.name"); }, freq: 7, depth: 3 },
+    "haste monster": { get name() { return tr("rogueItems.WANDS.haste_monster.name"); }, freq: 4, depth: 5 },
+    "teleport away": { get name() { return tr("rogueItems.WANDS.teleport_away.name"); }, freq: 5, depth: 5 },
+    "cancel": { get name() { return tr("rogueItems.WANDS.cancel.name"); }, freq: 5, depth: 7 },
 };
 
 export const TOOLS: Record<string, { name: string; freq: number; depth: number; noDrop?: boolean }> = {
-    "tinning kit": { name: "통조림 도구", freq: 1, depth: 3 },
-    "magic marker": { name: "마법 표식기", freq: 1, depth: 4 },
+    "tinning kit": { get name() { return tr("rogueItems.TOOLS.tinning_kit.name"); }, freq: 1, depth: 3 },
+    "magic marker": { get name() { return tr("rogueItems.TOOLS.magic_marker.name"); }, freq: 1, depth: 4 },
 };
 
 const MARKER_SCROLL_COST: Record<string, number> = {
@@ -390,32 +391,32 @@ export function itemWeight(it: Item): number {
 
 /** 포션이 이 판에서 무슨 색으로 보이는가. */
 const POTION_LOOKS = [
-    "빨간", "파란", "초록", "노란", "검은", "갈색", "은빛", "보라", "주황", "하얀",
-    "탁한", "반짝이는", "거품 이는", "짙은", "투명한",
+    "빨간", "파란", "초록", "노란", "검은", "갈색", "은빛", "보라", "주황", "하얀", // i18n-ignore
+    "탁한", "반짝이는", "거품 이는", "짙은", "투명한", // i18n-ignore
 ];
 
 /** 반지의 보석. */
 const RING_LOOKS = [
-    "루비", "사파이어", "에메랄드", "다이아몬드", "오팔", "호박", "흑요석", "진주",
-    "자수정", "석류석", "터키석", "마노",
-    "철", "강철", "구리", "놋쇠", "청동", "은", "금", "백금", "유리", "나무", "뼈", "산호",
-    "수정", "흑진주", "월장석", "비취", "석영", "자철석", "황동",
+    "루비", "사파이어", "에메랄드", "다이아몬드", "오팔", "호박", "흑요석", "진주", // i18n-ignore
+    "자수정", "석류석", "터키석", "마노", // i18n-ignore
+    "철", "강철", "구리", "놋쇠", "청동", "은", "금", "백금", "유리", "나무", "뼈", "산호", // i18n-ignore
+    "수정", "흑진주", "월장석", "비취", "석영", "자철석", "황동", // i18n-ignore
 ];
-const AMULET_LOOKS = ["원형", "구형", "타원형", "삼각형", "피라미드형", "사각형", "오목한", "육각형", "팔각형", "오각형", "정육면체", "마름모형"];
+const AMULET_LOOKS = ["원형", "구형", "타원형", "삼각형", "피라미드형", "사각형", "오목한", "육각형", "팔각형", "오각형", "정육면체", "마름모형"]; // i18n-ignore
 
 /** 지팡이의 재질. */
 const WAND_LOOKS = [
-    "떡갈나무", "주목", "은", "구리", "놋쇠", "상아", "수정", "흑단", "대나무", "주석",
-    "백금", "뼈",
+    "떡갈나무", "주목", "은", "구리", "놋쇠", "상아", "수정", "흑단", "대나무", "주석", // i18n-ignore
+    "백금", "뼈", // i18n-ignore
 ];
 
 /** NetHack 마법책의 표지 묘사 — 주문 종류는 공부하거나 감정하기 전까지 가린다. */
-const BOOK_LOOKS = ["양피지 표지", "벨럼 표지", "천 표지", "가죽 표지", "흰 표지", "붉은 표지"];
+const BOOK_LOOKS = ["양피지 표지", "벨럼 표지", "천 표지", "가죽 표지", "흰 표지", "붉은 표지"]; // i18n-ignore
 
 /** 주문서의 이름 — 뜻 없는 음절을 이어 붙인다. Rogue 가 그렇게 한다. */
 const SYLLABLES = [
-    "아", "나", "리", "무", "카", "젠", "토", "바", "시", "루",
-    "네", "포", "구", "라", "미", "델", "하", "온", "즈", "윽",
+    "아", "나", "리", "무", "카", "젠", "토", "바", "시", "루", // i18n-ignore
+    "네", "포", "구", "라", "미", "델", "하", "온", "즈", "윽", // i18n-ignore
 ];
 
 function randomTitle(rng: Rng): string {
@@ -434,12 +435,12 @@ export function rollAppearances(rng: Rng): Record<string, string> {
 
     const looks = rng.shuffle([...POTION_LOOKS]);
     Object.keys(POTIONS).filter((k) => !POTIONS[k].noDrop).forEach((k, i) => {
-        out[`potion:${k}`] = `${looks[i % looks.length]} 포션`;
+        out[`potion:${k}`] = `${looks[i % looks.length]} 포션`; // i18n-ignore
     });
 
     const gems = rng.shuffle([...RING_LOOKS]);
     Object.keys(RINGS).forEach((k, i) => {
-        out[`ring:${k}`] = `${gems[i % gems.length]} 반지`;
+        out[`ring:${k}`] = `${gems[i % gems.length]} 반지`; // i18n-ignore
     });
 
     // 목걸이 겉모습은 새 아이템 표의 난수만 쓴다. 주사위 흐름을 공유하면
@@ -447,17 +448,17 @@ export function rollAppearances(rng: Rng): Record<string, string> {
     const amuletRng = new Rng(rng.state ^ 0x6a09e667);
     const amulets = amuletRng.shuffle([...AMULET_LOOKS]);
     Object.keys(AMULETS).forEach((k, i) => {
-        out[`amulet:${k}`] = `${amulets[i % amulets.length]} 목걸이`;
+        out[`amulet:${k}`] = `${amulets[i % amulets.length]} 목걸이`; // i18n-ignore
     });
 
     const woods = rng.shuffle([...WAND_LOOKS]);
     Object.keys(WANDS).filter((k) => !WANDS[k].noDrop).forEach((k, i) => {
-        out[`wand:${k}`] = `${woods[i % woods.length]} 지팡이`;
+        out[`wand:${k}`] = `${woods[i % woods.length]} 지팡이`; // i18n-ignore
     });
 
     const covers = rng.shuffle([...BOOK_LOOKS]);
     Object.keys(SPELLBOOKS).filter((k) => k !== "blank").forEach((k, i) => {
-        out[`spellbook:${k}`] = `${covers[i % covers.length]} 마법책`;
+        out[`spellbook:${k}`] = `${covers[i % covers.length]} 마법책`; // i18n-ignore
     });
 
     const used = new Set<string>();
@@ -465,9 +466,36 @@ export function rollAppearances(rng: Rng): Record<string, string> {
         let t = randomTitle(rng);
         while (used.has(t)) t = randomTitle(rng);
         used.add(t);
-        out[`scroll:${k}`] = `「${t}」이라 적힌 주문서`;
+        out[`scroll:${k}`] = `「${t}」이라 적힌 주문서`; // i18n-ignore
     }
     return out;
+}
+
+/**
+ * 저장된 겉모습(한국어)을 지금 언어로 읽는다.
+ *
+ * 겉모습은 판과 함께 저장되므로 **한국어 그대로 둔다** — 언어를 바꿔도 같은 물약이 같은 색이어야
+ * 한다. 화면에 낼 때만 낱말 표의 자리를 찾아 바꾼다. 모르는 모양이면 원문을 그대로 낸다.
+ */
+export function appearanceText(raw: string | undefined): string | undefined {
+    if (raw === undefined || rogueLocale() === "ko") return raw;
+    const looks: [RegExp, string[], string][] = [
+        [/^(.+) 포션$/, POTION_LOOKS, "potion"], // i18n-ignore
+        [/^(.+) 반지$/, RING_LOOKS, "ring"], // i18n-ignore
+        [/^(.+) 목걸이$/, AMULET_LOOKS, "amulet"], // i18n-ignore
+        [/^(.+) 지팡이$/, WAND_LOOKS, "wand"], // i18n-ignore
+        [/^(.+) 마법책$/, BOOK_LOOKS, "spellbook"], // i18n-ignore
+    ];
+    for (const [pattern, words, kind] of looks) {
+        const word = raw.match(pattern)?.[1];
+        const at = word === undefined ? -1 : words.indexOf(word);
+        if (at >= 0) return tr(`rogueItems.appearance.${kind}`, { look: tr(`rogueItems.looks.${kind}.${at}`) });
+    }
+    const title = raw.match(/^「(.+)」이라 적힌 주문서$/)?.[1]; // i18n-ignore
+    if (title !== undefined && Array.from(title).every((ch) => SYLLABLES.includes(ch))) {
+        return tr("rogueItems.appearance.scroll", { title: Array.from(title).map((ch) => tr(`rogueItems.syllables.${SYLLABLES.indexOf(ch)}`)).join("") });
+    }
+    return raw;
 }
 
 /**
@@ -1025,7 +1053,7 @@ export function itemChar(kind: ItemKind): string {
 /** NetHack처럼 알려지지 않은 물건은 종류가 아니라 이 판의 겉모습 색으로 그린다. */
 export function itemInk(it: Pick<Item, "kind" | "type" | "stingGlowing">, appearance: Record<string, string>): string {
     if (it.kind === "weapon" && it.type === "sting" && it.stingGlowing) return "var(--rg-item-blue)";
-    const shown = appearance[`${it.kind}:${it.type}`] ?? "";
+    const shown = appearanceText(appearance[`${it.kind}:${it.type}`]) ?? "";
     const tones: Record<string, string> = {
         빨간: "red", 붉은: "red", 루비: "red", 석류석: "red", 주황: "orange", 마노: "orange", 노란: "yellow", 호박: "yellow", 토파즈: "yellow",
         초록: "green", 에메랄드: "green", 대나무: "green", 터키석: "cyan", 거품: "cyan", 은빛: "white", 사파이어: "blue", 파란: "blue",
@@ -1071,22 +1099,22 @@ function plusText(n: number | undefined): string {
 
 /** 저주가 드러났으면 그렇게 적는다. 드러나기 전에는 아무 표시도 없다. */
 function curseText(it: Item): string {
-    return it.curseKnown && it.cursed ? " (저주)" : "";
+    return it.curseKnown && it.cursed ? tr("rogueItems.curseText.m1") : "";
 }
 
 function socketText(it: Item): string {
     if (!it.socketGem) return "";
     const nameMap: Record<string, string> = {
-        ruby: "루비",
-        sapphire: "사파이어",
-        emerald: "에메랄드",
-        topaz: "토파즈",
+        ruby: tr("rogueItems.socketText.m1"),
+        sapphire: tr("rogueItems.socketText.m2"),
+        emerald: tr("rogueItems.socketText.m3"),
+        topaz: tr("rogueItems.socketText.m4"),
     };
     return ` [${nameMap[it.socketGem] ?? it.socketGem}]`;
 }
 
 function blessPrefix(it: Item, isKnown: boolean): string {
-    return isKnown && it.blessed ? "축복받은 " : "";
+    return isKnown && it.blessed ? tr("rogueItems.blessPrefix.m1") : "";
 }
 
 /**
@@ -1103,67 +1131,67 @@ export function describe(
     const key = `${it.kind}:${it.type}`;
     switch (it.kind) {
         case "gold":
-            return `금화 ${it.count}`;
+            return tr("rogueItems.describe.m1", { count: it.count });
         case "food":
-            if (it.corpseOf) return it.corpseTinned ? `${it.corpseOf} 고기 통조림` : `${it.corpseOf}의 시체`;
-            return it.count > 1 ? `식량 ${it.count}개` : "식량";
+            if (it.corpseOf) return it.corpseTinned ? tr("rogueItems.describe.m2", { corpseName: corpseName(it.corpseOf) }) : tr("rogueItems.describe.m3", { corpseName: corpseName(it.corpseOf) });
+            return it.count > 1 ? tr("rogueItems.describe.m4", { count: it.count }) : tr("rogueItems.describe.m5");
         case "amulet": {
-            if (it.type === "amulet") return "옌더의 증표";
-            const base = known[key] ? `${AMULETS[it.type]?.name ?? "이름 없는 목걸이"}` : (appearance[key] ?? "목걸이");
+            if (it.type === "amulet") return tr("rogueItems.describe.m6");
+            const base = known[key] ? `${AMULETS[it.type]?.name ?? tr("rogueItems.describe.m7")}` : (appearanceText(appearance[key]) ?? tr("rogueItems.describe.m8"));
             return `${blessPrefix(it, !!known[key])}${base}${curseText(it)}`;
         }
         case "gem": {
             const gemNames: Record<string, string> = {
-                ruby: "불꽃의 루비",
-                sapphire: "서리의 사파이어",
-                emerald: "생명의 에메랄드",
-                topaz: "수호의 토파즈",
+                ruby: tr("rogueItems.describe.m9"),
+                sapphire: tr("rogueItems.describe.m10"),
+                emerald: tr("rogueItems.describe.m11"),
+                topaz: tr("rogueItems.describe.m12"),
             };
-            return gemNames[it.type] ?? "원소 보석";
+            return gemNames[it.type] ?? tr("rogueItems.describe.m13");
         }
         case "relic": {
             const relicNames: Record<string, string> = {
-                daedalus_compass: "다이달로스의 나침반",
-                midas_gauntlet: "미다스의 건틀릿",
-                time_hourglass: "시간의 모래시계",
-                phoenix_feather: "불사조의 깃털",
+                daedalus_compass: tr("rogueItems.describe.m14"),
+                midas_gauntlet: tr("rogueItems.describe.m15"),
+                time_hourglass: tr("rogueItems.describe.m16"),
+                phoenix_feather: tr("rogueItems.describe.m17"),
             };
-            const cool = it.relicCooldown && it.relicCooldown > 0 ? ` (대기 ${it.relicCooldown}턴)` : "";
-            return (relicNames[it.type] ?? "전설 유물") + cool;
+            const cool = it.relicCooldown && it.relicCooldown > 0 ? tr("rogueItems.describe.m18", { relicCooldown: it.relicCooldown }) : "";
+            return (relicNames[it.type] ?? tr("rogueItems.describe.m19")) + cool;
         }
         case "potion":
-            if (it.type === "blessing") return "축복의 기름";
-            if (it.type === "water") return `${blessPrefix(it, true)}물`;
-            return known[key] ? `${it.diluted ? "희석된 " : ""}${blessPrefix(it, true)}${POTIONS[it.type]?.name ?? "이름 없는"} 포션` : `${it.diluted ? "희석된 " : ""}${appearance[key] ?? "포션"}`;
+            if (it.type === "blessing") return tr("rogueItems.describe.m20");
+            if (it.type === "water") return tr("rogueItems.describe.m21", { blessPrefix: blessPrefix(it, true) });
+            return known[key] ? tr("rogueItems.describe.m24", { v: it.diluted ? tr("rogueItems.describe.m22") : "", blessPrefix: blessPrefix(it, true), v2: POTIONS[it.type]?.name ?? tr("rogueItems.describe.m23") }) : `${it.diluted ? tr("rogueItems.describe.m22") : ""}${appearanceText(appearance[key]) ?? tr("rogueItems.describe.m25")}`;
         case "scroll":
-            if (it.type === "blank") return "빈 주문서";
-            return known[key] ? `${blessPrefix(it, true)}${SCROLLS[it.type]?.name ?? "이름 없는"} 주문서` : (appearance[key] ?? "주문서");
+            if (it.type === "blank") return tr("rogueItems.SCROLLS.blank.name");
+            return known[key] ? tr("rogueItems.describe.m26", { blessPrefix: blessPrefix(it, true), v: SCROLLS[it.type]?.name ?? tr("rogueItems.describe.m23") }) : (appearanceText(appearance[key]) ?? tr("rogueItems.describe.m27"));
         case "spellbook":
-            if (it.type === "blank") return "빈 마법책";
-            return known[key] ? `${SPELLBOOKS[it.type]?.name ?? "이름 없는"} 마법책` : (appearance[key] ?? "표지가 낡은 마법책");
+            if (it.type === "blank") return tr("rogueItems.describe.m28");
+            return known[key] ? tr("rogueItems.describe.m29", { v: SPELLBOOKS[it.type]?.name ?? tr("rogueItems.describe.m23") }) : (appearanceText(appearance[key]) ?? tr("rogueItems.describe.m30"));
         case "ring": {
-            const base = known[key] ? `${blessPrefix(it, true)}${RINGS[it.type]?.name ?? "이름 없는"} 반지` : (appearance[key] ?? "반지");
+            const base = known[key] ? tr("rogueItems.describe.m31", { blessPrefix: blessPrefix(it, true), v: RINGS[it.type]?.name ?? tr("rogueItems.describe.m23") }) : (appearanceText(appearance[key]) ?? tr("rogueItems.describe.m32"));
             return known[key] ? `${base}${plusText(it.plusRing)}${curseText(it)}` : `${base}${curseText(it)}`;
         }
         case "wand": {
-            const base = known[key] ? `${blessPrefix(it, true)}${WANDS[it.type]?.name ?? "이름 없는"} 지팡이` : (appearance[key] ?? "지팡이");
-            return known[key] ? `${base} (${it.charges ?? 0}회)` : base;
+            const base = known[key] ? tr("rogueItems.describe.m33", { blessPrefix: blessPrefix(it, true), v: WANDS[it.type]?.name ?? tr("rogueItems.describe.m23") }) : (appearanceText(appearance[key]) ?? tr("rogueItems.describe.m34"));
+            return known[key] ? tr("rogueItems.describe.m35", { base, v: it.charges ?? 0 }) : base;
         }
         case "tool":
-            return it.type === "magic marker" ? `${TOOLS[it.type].name} (${it.charges ?? 0}회분)` : `${TOOLS[it.type]?.name ?? "도구"} (${it.charges ?? 0}회)`;
+            return it.type === "magic marker" ? tr("rogueItems.describe.m36", { name: TOOLS[it.type].name, v: it.charges ?? 0 }) : tr("rogueItems.describe.m38", { v: TOOLS[it.type]?.name ?? tr("rogueItems.describe.m37"), v2: it.charges ?? 0 });
         // 무기·갑옷의 손질 정도는 **물건마다** 안다(`plusKnown`). `known` 은 종류의
         // 지식이라 도감이 쓰고, 이름은 그것으로 늘 보인다 — 숨기는 것은 `+N` 과 축복뿐이다.
         case "weapon": {
             // **개수는 여기서 안 붙인다.** 화면이 이미 `×10` 을 붙이므로 「다트 10개 ×10」
             // 이 되고, 하나를 던졌을 때 「다트 10개를 던졌다」로도 읽힌다.
-            const base = `${blessPrefix(it, !!it.plusKnown)}${WEAPONS[it.type]?.name ?? "이름 없는 무기"}`;
+            const base = `${blessPrefix(it, !!it.plusKnown)}${WEAPONS[it.type]?.name ?? tr("rogueItems.describe.m39")}`;
             const sock = socketText(it);
             return it.plusKnown
                 ? `${base}${plusText(it.plusHit)}${sock}${curseText(it)}`
                 : `${base}${sock}${curseText(it)}`;
         }
         case "armor": {
-            const base = `${blessPrefix(it, !!it.plusKnown)}${ARMORS[it.type]?.name ?? "이름 없는 갑옷"}`;
+            const base = `${blessPrefix(it, !!it.plusKnown)}${ARMORS[it.type]?.name ?? tr("rogueItems.describe.m40")}`;
             const sock = socketText(it);
             return it.plusKnown
                 ? `${base}${plusText(it.plusArmor)}${sock}${curseText(it)}`
@@ -1213,58 +1241,58 @@ export function itemPower(it: Item, known: Record<string, boolean>): string {
     const seen = known[`${it.kind}:${it.type}`] === true;
     if (it.kind === "gem") {
         const descMap: Record<string, string> = {
-            ruby: "화상 (턴당 2 지속 피해)",
-            sapphire: "동결 (25% 확률 1턴 정지)",
-            emerald: "흡혈 (처치 시 HP +2 회복)",
-            topaz: "수호 (방어력 +1, 회피 +2)",
+            ruby: tr("rogueItems.itemPower.m1"),
+            sapphire: tr("rogueItems.itemPower.m2"),
+            emerald: tr("rogueItems.itemPower.m3"),
+            topaz: tr("rogueItems.itemPower.m4"),
         };
-        return descMap[it.type] ?? "소켓 세공용 보석";
+        return descMap[it.type] ?? tr("rogueItems.itemPower.m5");
     }
     if (it.kind === "relic") {
         const descMap: Record<string, string> = {
-            daedalus_compass: "비밀문 & 미로 탐지",
-            midas_gauntlet: "100G당 공격력 +1",
-            time_hourglass: "시간 정지 3턴 (쿨 50턴)",
-            phoenix_feather: "치명상 시 1회 완전 부활",
+            daedalus_compass: tr("rogueItems.itemPower.m6"),
+            midas_gauntlet: tr("rogueItems.itemPower.m7"),
+            time_hourglass: tr("rogueItems.itemPower.m8"),
+            phoenix_feather: tr("rogueItems.itemPower.m9"),
         };
-        return descMap[it.type] ?? "고대 전설 유물";
+        return descMap[it.type] ?? tr("rogueItems.itemPower.m10");
     }
     if (it.kind === "weapon") {
         // 손질 정도는 **이 물건을 써 봤는지**로 가른다 — 같은 종류의 딴 자루는 모른다.
         const plus = it.plusKnown ? (it.plusDam ?? 0) : 0;
-        const sock = it.socketGem ? ` [${it.socketGem === "ruby" ? "화염" : it.socketGem === "sapphire" ? "동결" : "흡혈"}]` : "";
+        const sock = it.socketGem ? ` [${it.socketGem === "ruby" ? tr("rogueItems.WANDS.fire.name") : it.socketGem === "sapphire" ? tr("rogueItems.itemPower.m11") : tr("rogueItems.itemPower.m12")}]` : "";
         const signed = plus === 0 ? "" : plus > 0 ? `+${plus}` : `${plus}`;
         // **활은 때리기와 쏘기를 갈라 적는다.** 손질은 쏠 때만 붙으므로 쏘기 쪽에만 적는다 —
         // 때리기는 막대기로 치는 것이라 손질도 숙련도 안 붙는다(`hero.ts` 의 `bashesWith`).
         const fire = launcherDamageOf(it);
-        if (fire) return `때리기 ${weaponDamageOf(it)} · 쏘기 ${fire}${signed}${sock}`;
-        if (it.type === "excalibur") return `피해 ${weaponDamageOf(it)} · 엑스칼리버 +3명중 +5피해${signed}${sock}`;
+        if (fire) return tr("rogueItems.itemPower.m13", { weaponDamageOf: weaponDamageOf(it), fire, signed, sock });
+        if (it.type === "excalibur") return tr("rogueItems.itemPower.m14", { weaponDamageOf: weaponDamageOf(it), signed, sock });
         // 발사기로 쏘는 탄약은 쏠 때의 주사위와 손으로 던질 때의 주사위가 다르다.
-        if (WEAPONS[it.type]?.launcher) return `쏘기 ${weaponDamageOf(it)} · 던지기 ${HAND_THROWN_AMMO.damage}${sock}`;
-        return `피해 ${weaponDamageOf(it)}${signed}${sock}`;
+        if (WEAPONS[it.type]?.launcher) return tr("rogueItems.itemPower.m15", { weaponDamageOf: weaponDamageOf(it), damage: HAND_THROWN_AMMO.damage, sock });
+        return tr("rogueItems.itemPower.m16", { weaponDamageOf: weaponDamageOf(it), signed, sock });
     }
     if (it.kind === "armor") {
         // 모르는 갑옷은 손질을 뺀 기본값으로 적는다.
         const base = ARMORS[it.type]?.armor ?? 10;
-        const sock = it.socketGem === "topaz" ? " [수호]" : "";
-        return `방어력 ${defenseOf(it.plusKnown ? armorClassOf(it) : base)}${sock}`;
+        const sock = it.socketGem === "topaz" ? tr("rogueItems.itemPower.m17") : "";
+        return tr("rogueItems.itemPower.m18", { defenseOf: defenseOf(it.plusKnown ? armorClassOf(it) : base), sock });
     }
     if (it.kind === "ring") {
         if (!seen) return "";
         const n = it.plusRing ?? 0;
-        if (it.type === "protection") return n === 0 ? "" : `방어력 ${n > 0 ? "+" : ""}${n}`;
-        if (it.type === "add strength") return n === 0 ? "" : `힘 ${n > 0 ? "+" : ""}${n}`;
-        if (it.type === "dexterity" || it.type === "increase accuracy") return n === 0 ? RING_EFFECTS[it.type] : `명중 +${n}`;
-        if (it.type === "increase damage") return n === 0 ? RING_EFFECTS[it.type] : `피해 +${n}`;
-        if (it.type === "constitution") return n === 0 ? RING_EFFECTS[it.type] : `건강 +${n}`;
+        if (it.type === "protection") return n === 0 ? "" : tr("rogueItems.itemPower.m19", { v: n > 0 ? "+" : "", n });
+        if (it.type === "add strength") return n === 0 ? "" : tr("rogueItems.itemPower.m20", { v: n > 0 ? "+" : "", n });
+        if (it.type === "dexterity" || it.type === "increase accuracy") return n === 0 ? RING_EFFECTS[it.type] : tr("rogueItems.itemPower.m21", { n });
+        if (it.type === "increase damage") return n === 0 ? RING_EFFECTS[it.type] : tr("rogueItems.itemPower.m22", { n });
+        if (it.type === "constitution") return n === 0 ? RING_EFFECTS[it.type] : tr("rogueItems.itemPower.m23", { n });
         return RING_EFFECTS[it.type] ?? "";
     }
     if (it.kind === "amulet" && it.type !== "amulet") {
         if (!seen) return "";
-        return AMULET_EFFECTS[it.type] ?? "목걸이 효과";
+        return AMULET_EFFECTS[it.type] ?? tr("rogueItems.itemPower.m24");
     }
-    if (it.kind === "tool" && it.type === "magic marker") return `잉크 ${it.charges ?? 0} · 주문서/마법책 작성`;
-    if (it.kind === "spellbook" && it.type === "blank") return "마법 표식기로 주문을 기록할 수 있음";
+    if (it.kind === "tool" && it.type === "magic marker") return tr("rogueItems.itemPower.m25", { v: it.charges ?? 0 });
+    if (it.kind === "spellbook" && it.type === "blank") return tr("rogueItems.itemPower.m26");
     return "";
 }
 

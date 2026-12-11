@@ -8,6 +8,7 @@
  * 가격 감정). 이 성질을 깨지 않으려면 값을 겉모습이 아니라 `type` 으로만 매길 것.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import { type Item, type Level, type Monster, type MonsterDef, type Pos } from "./types";
 import { AMULETS } from "./items";
 
@@ -169,7 +170,7 @@ export function sellPrice(it: Item): number {
  */
 export const SHOPKEEPER: MonsterDef = {
     ch: "@",
-    name: "상점 주인",
+    get name() { return tr("rogueShop.SHOPKEEPER.name"); },
     exp: 300,
     level: 12,
     armor: 0,
