@@ -2970,5 +2970,187 @@
       "m5": "Floor 26 · token of victory",
       "m6": "Amulet · {depthStr}"
     }
+  },
+  "rogueCombat": {
+    "withDamage": {
+      "m1": "{line} {n} damage"
+    },
+    "terms": {
+      "m1": "twice",
+      "m2": " {v} rolled: {join}"
+    },
+    "rollEyes": {
+      "m1": "{roll}(d20 roll)",
+      "m2": "advantage",
+      "m3": "disadvantage",
+      "m4": "{join}(d20 {v} → took {roll})"
+    },
+    "outcomeOf": {
+      "m1": "Critical!",
+      "m2": "Fumble",
+      "m3": "Hit",
+      "m4": "Miss"
+    },
+    "attackLine": {
+      "m1": "+???(attack bonus)",
+      "m2": "critical",
+      "m3": "hit",
+      "m4": "miss",
+      "m5": "=???(total)",
+      "m6": "{DETAIL}To-hit roll: {who} {rollEyes}\n  {roll}{add}{v}({result})"
+    },
+    "multiAttackLine": {
+      "m1": "{DETAIL}To-hit roll: {who} {eyes}(d20 roll)\n  {totals}"
+    },
+    "damageLine": {
+      "m1": " · deflected",
+      "m2": "{DETAIL}Damage roll{v}: ???(dice roll)\n  ???(attack)−???(defense)={dealt}(damage{v2})",
+      "m3": "{join}({dice} rolled twice)={sum}(dice total)",
+      "m4": "{sum}({dice} roll)",
+      "m5": "−{defense}(defense)",
+      "m6": "={dealt}(damage · deflected)",
+      "m7": "={dealt}(damage)",
+      "m8": "={power}(attack)",
+      "m9": "{DETAIL}Damage roll{v}: {eyes}\n  {sum}{add}{v2}{cut}{tail}"
+    },
+    "monsterDamageLine": {
+      "m1": "{DETAIL}Damage roll: ???(dice roll)\n  ???+???(attack bonus)−{defense}(defense)={total}(total damage)",
+      "m2": "{v}{abs}(attack bonus)",
+      "m3": "{eyes}{add}{cut}={dealt}(damage)",
+      "m4": "{DETAIL}Attack {each}  = {total}(total damage)"
+    },
+    "silverTerm": {
+      "m1": "silver {SILVER_BANE}"
+    },
+    "silverLine": {
+      "m1": "The silver sears the {name}’s flesh!"
+    },
+    "swing": {
+      "m1": "off hand",
+      "m2": "main hand",
+      "m3": "You",
+      "m4": "You miss the {mName}.",
+      "m5": "Ambush",
+      "m6": "⚔ You have become a {advanced}.",
+      "m7": "The {mName}’s body splits in two!",
+      "m8": "You defeat the {mName}.",
+      "m9": "Your blow glances off the {mName}’s armor.",
+      "m10": "You catch the {mName} off guard and strike a vital spot!",
+      "m11": "You strike the {mName}’s vital spot!",
+      "m12": "You hit the {mName}.",
+      "m13": "The blazing flames reflect back and set you on fire! (Burning 3 turns)",
+      "m14": "The gilded monster spills {goldDropped}G as it’s struck!",
+      "m15": "The ruby’s flame spreads to the {mName}! (Burning 3 turns)",
+      "m16": "The sapphire’s chill freezes the {mName} for 1 turn!",
+      "m17": "The emerald drains life! (+2 HP)"
+    },
+    "monsterAttack": {
+      "m1": "Attack+Swift",
+      "m2": "Attack",
+      "m3": "The {mName} drains {leech} HP from the damage it dealt!",
+      "m4": "The blazing blow sets you on fire! (Burning 3 turns)",
+      "m5": " ({crits} critical)",
+      "m6": "{hits} of {length} hit{v}",
+      "m7": "{mName} → {target}: the attack misses.",
+      "m8": "{mName} → {target}: a vital strike!",
+      "m9": "{mName} → {target}: hit.",
+      "m10": "{mName} → {target}: the attack glances off the armor."
+    },
+    "special": {
+      "m1": "The {name} lunges in vain.",
+      "m2": "You learned the {name}’s trick."
+    },
+    "specialEffect": {
+      "m1": "The aquator tries in vain to corrode you.",
+      "m2": "The ring of maintain armor stopped the corrosion.",
+      "m3": "It tries to corrode your armor, but there’s nothing left to corrode.",
+      "m4": "Your armor corrodes!",
+      "m5": "You feel your life force draining away.",
+      "m6": "The wraith brushes past you.",
+      "m7": "The leprechaun snatches {stolen} gold!",
+      "m8": "The leprechaun flees empty-handed.",
+      "m9": "The nymph flees empty-handed.",
+      "m10": " ({left} left)",
+      "m11": "The nymph snatches your {name}!{v}",
+      "m12": "The cold touches you, but you resist.",
+      "m13": "The ice monster claws at your already frozen body.",
+      "m14": "Your body freezes and you can’t move!",
+      "m15": "The vines tighten around your already bound ankle.",
+      "m16": "Vines wrap around your ankle!",
+      "m17": "The {name} clings to you."
+    }
+  },
+  "rogueStorage": {
+    "tombItemOf": {
+      "m1": " (cursed)",
+      "m2": "{count} gold",
+      "m3": "tin of {corpseName} meat",
+      "m4": "{corpseName} corpse",
+      "m5": "{count} food rations",
+      "m6": "food ration",
+      "m7": "Amulet of Yendor",
+      "m8": "key of victory",
+      "m9": "Ruby of Flame",
+      "m10": "Sapphire of Frost",
+      "m11": "Emerald of Life",
+      "m12": "Topaz of Warding",
+      "m13": "elemental gem",
+      "m14": "gem for socketing",
+      "m15": "Daedalus’s Compass",
+      "m16": "Midas Gauntlet",
+      "m17": "Hourglass of Time",
+      "m18": "Phoenix Feather",
+      "m19": "legendary relic",
+      "m20": "ancient legendary relic",
+      "m21": "nameless",
+      "m22": "potion of {v}",
+      "m23": "scroll of {v}",
+      "m24": "blank spellbook",
+      "m25": "spellbook of {v}",
+      "m26": "Can record spells with a magic marker",
+      "m27": "Can be studied {max} more times",
+      "m28": "ring of {v}",
+      "m29": "Defense {v}{n}",
+      "m30": "Str {v}{n}",
+      "m31": "Accuracy {v}{n}",
+      "m32": "Damage {v}{n}",
+      "m33": "Recover 1 HP every turn",
+      "m34": "Slower digestion",
+      "m35": "Finds secret doors/traps",
+      "m36": "Sustains Str",
+      "m37": "Teleportation",
+      "m38": "Lets you see phantoms",
+      "m39": "Worth 10 gold in score",
+      "m40": "Wakes every monster",
+      "m41": "wand of {v}",
+      "m42": "{v} charges left",
+      "m43": "tool",
+      "m44": "Ink {v}",
+      "m45": "nameless weapon",
+      "m46": "Ruby",
+      "m47": "Sapphire",
+      "m48": "Emerald",
+      "m49": "Fire",
+      "m50": "Damage",
+      "m51": "nameless armor",
+      "m52": " [Topaz]",
+      "m53": "Defense {defenseOf}"
+    },
+    "bury": {
+      "m1": "Escaped the dungeon",
+      "m2": "Fell in the dungeon",
+      "m3": "Brought the Amulet of Yendor to the surface"
+    }
+  },
+  "rogueOnline": {
+    "onlineErrorMessage": {
+      "m1": "Couldn’t find the room. Check the room number and whether the host is online.",
+      "m2": "This browser doesn’t support online play. Please open it in Safari or Chrome.",
+      "m3": "That room number is already in use. Close the old host tab or create a new room.",
+      "m4": "Connected to the host but didn’t receive the room info. Please check the host’s screen.",
+      "m5": "Couldn’t connect the devices. Try a different network or try again in a moment.",
+      "m6": "Direct connection between devices failed and no relay is available. Try again on the same Wi-Fi.",
+      "m7": "Couldn’t reach the online server. Please check your internet connection."
+    }
   }
 }

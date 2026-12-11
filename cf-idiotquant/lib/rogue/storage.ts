@@ -734,110 +734,110 @@ export function tombItemOf(it: Item, hero: Hero): TombItem {
     let power: string | undefined;
 
     const plusText = (n: number | undefined) => (n ? (n > 0 ? ` +${n}` : ` ${n}`) : "");
-    const curseText = it.cursed ? " (저주)" : "";
+    const curseText = it.cursed ? tr("rogueStorage.tombItemOf.m1") : "";
 
     switch (it.kind) {
         case "gold":
-            name = `금화 ${it.count}`;
+            name = tr("rogueStorage.tombItemOf.m2", { count: it.count });
             break;
         case "food":
-            name = it.corpseOf ? (it.corpseTinned ? `${corpseName(it.corpseOf)} 고기 통조림` : `${corpseName(it.corpseOf)}의 시체`) : it.count > 1 ? `식량 ${it.count}개` : "식량";
+            name = it.corpseOf ? (it.corpseTinned ? tr("rogueStorage.tombItemOf.m3", { corpseName: corpseName(it.corpseOf) }) : tr("rogueStorage.tombItemOf.m4", { corpseName: corpseName(it.corpseOf) })) : it.count > 1 ? tr("rogueStorage.tombItemOf.m5", { count: it.count }) : tr("rogueStorage.tombItemOf.m6");
             break;
         case "amulet":
-            name = "옌더의 증표";
-            power = "승리의 열쇠";
+            name = tr("rogueStorage.tombItemOf.m7");
+            power = tr("rogueStorage.tombItemOf.m8");
             break;
         case "gem": {
             const gemNames: Record<string, string> = {
-                ruby: "불꽃의 루비",
-                sapphire: "서리의 사파이어",
-                emerald: "생명의 에메랄드",
-                topaz: "수호의 토파즈",
+                ruby: tr("rogueStorage.tombItemOf.m9"),
+                sapphire: tr("rogueStorage.tombItemOf.m10"),
+                emerald: tr("rogueStorage.tombItemOf.m11"),
+                topaz: tr("rogueStorage.tombItemOf.m12"),
             };
-            name = gemNames[it.type] ?? "원소 보석";
-            power = "소켓 세공용 보석";
+            name = gemNames[it.type] ?? tr("rogueStorage.tombItemOf.m13");
+            power = tr("rogueStorage.tombItemOf.m14");
             break;
         }
         case "relic": {
             const relicNames: Record<string, string> = {
-                daedalus_compass: "다이달로스의 나침반",
-                midas_gauntlet: "미다스의 건틀릿",
-                time_hourglass: "시간의 모래시계",
-                phoenix_feather: "불사조의 깃털",
+                daedalus_compass: tr("rogueStorage.tombItemOf.m15"),
+                midas_gauntlet: tr("rogueStorage.tombItemOf.m16"),
+                time_hourglass: tr("rogueStorage.tombItemOf.m17"),
+                phoenix_feather: tr("rogueStorage.tombItemOf.m18"),
             };
-            name = relicNames[it.type] ?? "전설 유물";
-            power = "고대 전설 유물";
+            name = relicNames[it.type] ?? tr("rogueStorage.tombItemOf.m19");
+            power = tr("rogueStorage.tombItemOf.m20");
             break;
         }
         case "potion":
-            name = `${POTIONS[it.type]?.name ?? "이름 없는"} 포션`;
+            name = tr("rogueStorage.tombItemOf.m22", { v: POTIONS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m21") });
             break;
         case "scroll":
-            name = `${SCROLLS[it.type]?.name ?? "이름 없는"} 주문서`;
+            name = tr("rogueStorage.tombItemOf.m23", { v: SCROLLS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m21") });
             break;
         case "spellbook":
-            name = it.type === "blank" ? "빈 마법책" : `${SPELLBOOKS[it.type]?.name ?? "이름 없는"} 마법책`;
-            power = it.type === "blank" ? "마법 표식기로 주문을 기록할 수 있음" : `${Math.max(0, 3 - (it.studyCount ?? 0))}회 더 공부할 수 있음`;
+            name = it.type === "blank" ? tr("rogueStorage.tombItemOf.m24") : tr("rogueStorage.tombItemOf.m25", { v: SPELLBOOKS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m21") });
+            power = it.type === "blank" ? tr("rogueStorage.tombItemOf.m26") : tr("rogueStorage.tombItemOf.m27", { max: Math.max(0, 3 - (it.studyCount ?? 0)) });
             break;
         case "ring": {
-            const base = `${RINGS[it.type]?.name ?? "이름 없는"} 반지`;
+            const base = tr("rogueStorage.tombItemOf.m28", { v: RINGS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m21") });
             name = `${base}${plusText(it.plusRing)}${curseText}`;
             if (it.type === "protection") {
                 const n = it.plusRing ?? 0;
-                power = `방어력 ${n > 0 ? "+" : ""}${n}`;
+                power = tr("rogueStorage.tombItemOf.m29", { v: n > 0 ? "+" : "", n });
             } else if (it.type === "add strength") {
                 const n = it.plusRing ?? 0;
-                power = `힘 ${n > 0 ? "+" : ""}${n}`;
+                power = tr("rogueStorage.tombItemOf.m30", { v: n > 0 ? "+" : "", n });
             } else if (it.type === "dexterity") {
                 const n = it.plusRing ?? 0;
-                power = `명중 ${n > 0 ? "+" : ""}${n}`;
+                power = tr("rogueStorage.tombItemOf.m31", { v: n > 0 ? "+" : "", n });
             } else if (it.type === "increase damage") {
                 const n = it.plusRing ?? 0;
-                power = `피해 ${n > 0 ? "+" : ""}${n}`;
+                power = tr("rogueStorage.tombItemOf.m32", { v: n > 0 ? "+" : "", n });
             } else if (it.type === "regeneration") {
-                power = "매 턴 체력 1 회복";
+                power = tr("rogueStorage.tombItemOf.m33");
             } else if (it.type === "slow digestion") {
-                power = "소화 속도 둔화";
+                power = tr("rogueStorage.tombItemOf.m34");
             } else if (it.type === "searching") {
-                power = "비밀문/함정 탐색";
+                power = tr("rogueStorage.tombItemOf.m35");
             } else if (it.type === "sustain strength") {
-                power = "힘 보존";
+                power = tr("rogueStorage.tombItemOf.m36");
             } else if (it.type === "teleportation") {
-                power = "순간이동";
+                power = tr("rogueStorage.tombItemOf.m37");
             } else if (it.type === "see invisible") {
-                power = "팬텀을 볼 수 있음";
+                power = tr("rogueStorage.tombItemOf.m38");
             } else if (it.type === "adornment") {
-                power = "점수 가치 10 gold";
+                power = tr("rogueStorage.tombItemOf.m39");
             } else if (it.type === "aggravate monsters") {
-                power = "모든 몬스터를 깨움";
+                power = tr("rogueStorage.tombItemOf.m40");
             }
             break;
         }
         case "wand": {
-            const base = `${WANDS[it.type]?.name ?? "이름 없는"} 지팡이`;
+            const base = tr("rogueStorage.tombItemOf.m41", { v: WANDS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m21") });
             name = base;
-            power = `${it.charges ?? 0}회 남음`;
+            power = tr("rogueStorage.tombItemOf.m42", { v: it.charges ?? 0 });
             break;
         }
         case "tool":
-            name = TOOLS[it.type]?.name ?? "도구";
-            power = it.type === "magic marker" ? `잉크 ${it.charges ?? 0}` : `${it.charges ?? 0}회 남음`;
+            name = TOOLS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m43");
+            power = it.type === "magic marker" ? tr("rogueStorage.tombItemOf.m44", { v: it.charges ?? 0 }) : tr("rogueStorage.tombItemOf.m42", { v: it.charges ?? 0 });
             break;
         case "weapon": {
-            const base = WEAPONS[it.type]?.name ?? "이름 없는 무기";
-            const sock = it.socketGem ? ` [${it.socketGem === "ruby" ? "루비" : it.socketGem === "sapphire" ? "사파이어" : "에메랄드"}]` : "";
+            const base = WEAPONS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m45");
+            const sock = it.socketGem ? ` [${it.socketGem === "ruby" ? tr("rogueStorage.tombItemOf.m46") : it.socketGem === "sapphire" ? tr("rogueStorage.tombItemOf.m47") : tr("rogueStorage.tombItemOf.m48")}]` : "";
             name = `${base}${plusText(it.plusHit)}${sock}${curseText}`;
             const fire = launcherDamageOf(it);
             const dam = fire ?? weaponDamageOf(it);
             const plusDam = it.plusDam ? (it.plusDam > 0 ? `+${it.plusDam}` : `${it.plusDam}`) : "";
-            power = `${fire ? "쏘기" : "피해"} ${dam}${plusDam}`;
+            power = `${fire ? tr("rogueStorage.tombItemOf.m49") : tr("rogueStorage.tombItemOf.m50")} ${dam}${plusDam}`;
             break;
         }
         case "armor": {
-            const base = ARMORS[it.type]?.name ?? "이름 없는 갑옷";
-            const sock = it.socketGem === "topaz" ? " [토파즈]" : "";
+            const base = ARMORS[it.type]?.name ?? tr("rogueStorage.tombItemOf.m51");
+            const sock = it.socketGem === "topaz" ? tr("rogueStorage.tombItemOf.m52") : "";
             name = `${base}${plusText(it.plusArmor)}${sock}${curseText}`;
-            power = `방어력 ${defenseOf(armorClassOf(it))}`;
+            power = tr("rogueStorage.tombItemOf.m53", { defenseOf: defenseOf(armorClassOf(it)) });
             break;
         }
     }
@@ -922,12 +922,12 @@ export function bury(state: GameState): Tomb[] {
         depth: state.deepest,
         gold: partyGold(state),
         turns: state.turn,
-        epitaph: state.epitaph || (state.phase === "won" ? "던전을 탈출했다" : "던전에서 쓰러졌다"),
+        epitaph: state.epitaph || (state.phase === "won" ? tr("rogueStorage.bury.m1") : tr("rogueStorage.bury.m2")),
         won: state.phase === "won",
         achievements: [
             ...state.achievements,
             ...(state.phase === "won" && !state.achievements.some((a) => a.id === "escape")
-                ? [{ id: "escape", title: "옌더의 증표를 지상으로 가져왔다", depth: 1, turn: state.turn }]
+                ? [{ id: "escape", title: tr("rogueStorage.bury.m3"), depth: 1, turn: state.turn }]
                 : []),
         ],
         amulet: partyAmulet(state),

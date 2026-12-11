@@ -28,6 +28,7 @@
  * Rogue 를 Rogue 로 만드는 자리라 피해 없는 몬스터도 무섭다.
  */
 
+import { tr } from "@/lib/rogue/i18n";
 import {
     Rng,
 } from "./rng";
@@ -109,7 +110,7 @@ export function isDetail(line: string): boolean {
  * 로 적으면 같은 것이 여섯 모양으로 보인다.
  */
 export function withDamage(line: string, n: number): string {
-    return n > 0 ? `${line} 피해 ${n}` : line;
+    return n > 0 ? tr("rogueCombat.withDamage.m1", { line, n }) : line;
 }
 
 /** 굴림에 얹히는 것 하나 — 얼마가, 무엇 때문에. */
@@ -132,7 +133,7 @@ function terms(list: Term[]): string {
         .filter((t) => t.n !== 0 || t.showZero)
         .map((t) => {
             const roll = t.rolled?.length
-                ? ` ${t.rolled.length > 1 ? "두 번" : ""} 굴림: ${t.rolled.join(", ")}`
+                ? tr("rogueCombat.terms.m2", { v: t.rolled.length > 1 ? tr("rogueCombat.terms.m1") : "", join: t.rolled.join(", ") })
                 : "";
             return `${t.n > 0 ? "+" : "−"}${Math.abs(t.n)}(${t.why}${roll})`;
         })
@@ -148,16 +149,16 @@ export function seenBefore(state: GameState, m: Monster): boolean {
 function rollEyes(a: Attack): string {
     const eyes =
         a.luck === "normal"
-            ? `${a.roll}(d20 굴림)`
-            : `${a.rolls.join(", ")}(d20 ${a.luck === "advantage" ? "유리" : "불리"} → ${a.roll} 채택)`;
+            ? tr("rogueCombat.rollEyes.m1", { roll: a.roll })
+            : tr("rogueCombat.rollEyes.m4", { join: a.rolls.join(", "), v: a.luck === "advantage" ? tr("rogueCombat.rollEyes.m2") : tr("rogueCombat.rollEyes.m3"), roll: a.roll });
     return eyes;
 }
 
 /** 공격 굴림이 무엇으로 끝났나 — 치명타·대실패는 따로 말한다. */
 export function outcomeOf(a: Attack): string {
-    if (a.crit) return "치명타!";
-    if (a.fumble) return "대실패";
-    return a.hit ? "맞았다" : "빗나갔다";
+    if (a.crit) return tr("rogueCombat.outcomeOf.m1");
+    if (a.fumble) return tr("rogueCombat.outcomeOf.m2");
+    return a.hit ? tr("rogueCombat.outcomeOf.m3") : tr("rogueCombat.outcomeOf.m4");
 }
 
 /**
@@ -182,9 +183,9 @@ export function attackLine(
     a: Attack,
     bonuses: Term[] | null,
 ): string {
-    const add = bonuses === null ? "+???(공격 보정)" : terms(bonuses);
-    const result = a.crit ? "대성공" : a.fumble ? "대실패" : a.hit ? "명중" : "실패";
-    return `${DETAIL}명중 굴림: ${who} ${rollEyes(a)}\n  ${a.roll}${add}${bonuses === null ? "=???(합계)" : add ? `=${a.total}` : ""}(${result})`;
+    const add = bonuses === null ? tr("rogueCombat.attackLine.m1") : terms(bonuses);
+    const result = a.crit ? tr("rogueCombat.attackLine.m2") : a.fumble ? tr("rogueCombat.outcomeOf.m2") : a.hit ? tr("rogueCombat.attackLine.m3") : tr("rogueCombat.attackLine.m4");
+    return tr("rogueCombat.attackLine.m6", { DETAIL, who, rollEyes: rollEyes(a), roll: a.roll, add, v: bonuses === null ? tr("rogueCombat.attackLine.m5") : add ? `=${a.total}` : "", result });
 }
 
 /** 여러 번 때리는 놈의 굴림을 한 줄로 — 눈만 늘어놓는다(어느 눈의 합인지 모른다). */
@@ -194,9 +195,9 @@ export function multiAttackLine(
     bonuses: Term[] | null,
 ): string {
     const eyes = attacks.map((a) => (a.crit ? `${a.roll}!` : `${a.roll}`)).join(", ");
-    const add = bonuses === null ? "+???(공격 보정)" : terms(bonuses);
-    const totals = attacks.map((a) => `${a.roll}${add}${bonuses === null ? "=???(합계)" : add ? `=${a.total}` : ""}(${a.crit ? "대성공" : a.fumble ? "대실패" : a.hit ? "명중" : "실패"})`).join(" · ");
-    return `${DETAIL}명중 굴림: ${who} ${eyes}(d20 굴림)\n  ${totals}`;
+    const add = bonuses === null ? tr("rogueCombat.attackLine.m1") : terms(bonuses);
+    const totals = attacks.map((a) => `${a.roll}${add}${bonuses === null ? tr("rogueCombat.attackLine.m5") : add ? `=${a.total}` : ""}(${a.crit ? tr("rogueCombat.attackLine.m2") : a.fumble ? tr("rogueCombat.outcomeOf.m2") : a.hit ? tr("rogueCombat.attackLine.m3") : tr("rogueCombat.attackLine.m4")})`).join(" · ");
+    return tr("rogueCombat.multiAttackLine.m1", { DETAIL, who, eyes, totals });
 }
 
 /**
@@ -229,17 +230,17 @@ export function damageLine(
     dealt: number,
     hand?: string,
 ): string {
-    if (!dice) return `${DETAIL}피해 굴림${hand ? ` (${hand})` : ""}: ???(주사위 굴림)\n  ???(공격력)−???(방어력)=${dealt}(피해${dealt === 0 ? " · 튕겨 나갔다" : ""})`;
+    if (!dice) return tr("rogueCombat.damageLine.m2", { DETAIL, v: hand ? ` (${hand})` : "", dealt, v2: dealt === 0 ? tr("rogueCombat.damageLine.m1") : "" });
     const sum = rolled.reduce((a, n) => a + n, 0);
     const add = terms(bonuses);
     const bonus = bonuses.reduce((a, t) => a + t.n, 0);
     const eyes = rolled.length > 1
-        ? `${rolled.join(", ")}(${dice} 두 번 굴림)=${sum}(주사위 합)`
-        : `${sum}(${dice} 굴림)`;
-    const cut = defense > 0 ? `−${defense}(방어력)` : "";
+        ? tr("rogueCombat.damageLine.m3", { join: rolled.join(", "), dice, sum })
+        : tr("rogueCombat.damageLine.m4", { sum, dice });
+    const cut = defense > 0 ? tr("rogueCombat.damageLine.m5", { defense }) : "";
     // **0 은 따로 말해 준다.** 「피해 0」만 적혀 있으면 고장인지 갑옷인지 알 수 없다.
-    const tail = dealt === 0 ? `=${dealt}(피해 · 튕겨 나갔다)` : `=${dealt}(피해)`;
-    return `${DETAIL}피해 굴림${hand ? ` (${hand})` : ""}: ${eyes}\n  ${sum}${add}${bonus !== 0 ? `=${power}(공격력)` : ""}${cut}${tail}`;
+    const tail = dealt === 0 ? tr("rogueCombat.damageLine.m6", { dealt }) : tr("rogueCombat.damageLine.m7", { dealt });
+    return tr("rogueCombat.damageLine.m9", { DETAIL, v: hand ? ` (${hand})` : "", eyes, sum, add, v2: bonus !== 0 ? tr("rogueCombat.damageLine.m8", { power }) : "", cut, tail });
 }
 
 /**
@@ -263,21 +264,21 @@ export function monsterDamageLine(
     defense: number,
     total: number,
 ): string {
-    if (parts.length === 0) return `${DETAIL}피해 굴림: ???(주사위 굴림)\n  ???+???(공격 보정)−${defense}(방어력)=${total}(총 피해)`;
+    if (parts.length === 0) return tr("rogueCombat.monsterDamageLine.m1", { DETAIL, defense, total });
     // **상대의 보정도 적는다.** 안 적으면 `1d8 → 1 −4방어력 → 3` 처럼 **줄 위에서 셈이
     // 안 맞는다** — 실제로 그랬다. 숫자가 안 맞는 줄은 기록을 통째로 못 믿게 만든다.
-    const add = bonus !== 0 ? `${bonus > 0 ? "+" : "−"}${Math.abs(bonus)}(공격 보정)` : "";
-    const cut = defense > 0 ? `−${defense}(방어력)` : "";
+    const add = bonus !== 0 ? tr("rogueCombat.monsterDamageLine.m2", { v: bonus > 0 ? "+" : "−", abs: Math.abs(bonus) }) : "";
+    const cut = defense > 0 ? tr("rogueCombat.damageLine.m5", { defense }) : "";
     const each = parts
         .map(({ dice, rolled, dealt }) => {
             const sum = rolled.reduce((total, n) => total + n, 0);
             const eyes = rolled.length > 1
-                ? `${rolled.join(", ")}(${dice} 두 번 굴림)=${sum}(주사위 합)`
-                : `${sum}(${dice} 굴림)`;
-            return `${eyes}${add}${cut}=${dealt}(피해)`;
+                ? tr("rogueCombat.damageLine.m3", { join: rolled.join(", "), dice, sum })
+                : tr("rogueCombat.damageLine.m4", { sum, dice });
+            return tr("rogueCombat.monsterDamageLine.m3", { eyes, add, cut, dealt });
         })
         .join(" · ");
-    return `${DETAIL}공격력 ${each}  = ${total}(총 피해)`;
+    return tr("rogueCombat.monsterDamageLine.m4", { DETAIL, each, total });
 }
 
 import { monsterName, spawnMonster } from "./monsters";
@@ -360,12 +361,12 @@ export const SILVER_BANE = "1d20";
 /** 휘두르거나 쏜 것이 은이고, 맞는 놈이 은에 약하면 그 한 항을 굴려 준다. 아니면 `null`. */
 export function silverTerm(m: Monster, weapon: Item | undefined, rng: Rng): Term | null {
     if (!weapon || weaponMaterialOf(weapon.type) !== "silver" || !m.def.traits?.includes("S")) return null;
-    return { n: rng.rollDice(SILVER_BANE), why: `은 ${SILVER_BANE}`, showZero: true };
+    return { n: rng.rollDice(SILVER_BANE), why: tr("rogueCombat.silverTerm.m1", { SILVER_BANE }), showZero: true };
 }
 
 /** 은이 살을 태우는 줄 — 칼로 친 것과 쏜 것이 같은 말을 쓴다. */
 export function silverLine(name: string): string {
-    return `은이 ${name}의 살을 태운다!`;
+    return tr("rogueCombat.silverLine.m1", { name });
 }
 
 /** 내가 몬스터를 때린다. */
@@ -391,13 +392,13 @@ function swing(
         ...heroHitTerms(hero, weapon),
         // 같은 종류 두 자루는 맞춰 쥔 이점을 얻는다. 양손 모두의 표시와 굴림은
         // `heroHitTerms` 하나가 함께 계산한다.
-        ...(off ? [{ n: OFF_HAND_HIT, why: "보조손" }] : []),
+        ...(off ? [{ n: OFF_HAND_HIT, why: tr("rogueCombat.swing.m1") }] : []),
     ];
     const mName = monsterName(m);
     // 이도류 기록은 두 줄이 한 짝이라는 것을 즉시 보여야 한다. 공격력 줄은 이미
     // 주손/보조손으로 갈리므로, 명중 줄도 같은 이름을 써야 `나`와 `보조손`을 머릿속에서
     // 다시 맞춰 보지 않는다.
-    const hand = off ? "보조손" : offHandWeapon(hero) ? "주손" : "나";
+    const hand = off ? tr("rogueCombat.swing.m1") : offHandWeapon(hero) ? tr("rogueCombat.swing.m2") : tr("rogueCombat.swing.m3");
     const a = attackRoll(
         hitTerms.reduce((t, b) => t + b.n, 0),
         hitDifficulty(monsterDodgeBonus(m)),
@@ -408,7 +409,7 @@ function swing(
 
     if (!a.hit) {
         messages.push(attackLine(hand, a, hitTerms));
-        messages.push(`${mName}을(를) 헛쳤다.`);
+        messages.push(tr("rogueCombat.swing.m4", { mName }));
         return { hit: false, roll: a.roll, damage: 0, killed: false, messages };
     }
 
@@ -417,7 +418,7 @@ function swing(
     const dice = heroDamageDice(hero, weapon);
     const damTerms = [...heroDamTerms(hero, weapon, !off)];
     if (isBackstab) {
-        damTerms.push({ n: 3, why: "기습" });
+        damTerms.push({ n: 3, why: tr("rogueCombat.swing.m5") });
     }
     const silver = silverTerm(m, weapon, rng);
     if (silver) damTerms.push(silver);
@@ -426,13 +427,13 @@ function swing(
     const dealt = pierce(d.total, guard);
     m.hp -= dealt;
     const advanced = trainWeaponSkill(hero, weapon, d.rolled.reduce((sum, roll) => sum + roll, 0) > 1);
-    if (advanced) messages.push(`⚔ ${advanced}에 도달했다.`);
+    if (advanced) messages.push(tr("rogueCombat.swing.m6", { advanced }));
     // 맞은 순간 깨어난다 — 자던 놈도 이제 쫓아온다. **0 이어도 깨운다**: 갑옷에 튕긴
     // 것도 맞은 것이고, 안 깨우면 못 뚫는 놈 옆에서 영영 안전해진다.
     m.awake = true;
     const killed = m.hp <= 0;
     // 모르는 종의 산식은 ???로 남긴다. 내 공격력 중간값도 숨겨 상대 방어력 역산을 막는다.
-    const dualHand = offHandWeapon(hero) ? (off ? "보조손" : "주손") : undefined;
+    const dualHand = offHandWeapon(hero) ? (off ? tr("rogueCombat.swing.m1") : tr("rogueCombat.swing.m2")) : undefined;
     messages.push(
         seenBefore(state, m)
             ? damageLine(dice, d.rolled, damTerms, d.total, guard, dealt, dualHand)
@@ -440,19 +441,19 @@ function swing(
     );
     if (silver) messages.push(silverLine(mName));
     if (!killed && splitOnIron(state, m, weapon, dealt, rng)) {
-        messages.push(`${mName}의 몸이 갈라져 둘이 되었다!`);
+        messages.push(tr("rogueCombat.swing.m7", { mName }));
     }
     messages.push(
         withDamage(
             killed
-                ? `${mName}을(를) 쓰러뜨렸다.`
+                ? tr("rogueCombat.swing.m8", { mName })
                 : dealt === 0
-                  ? `${mName}의 갑옷에 튕겼다.`
+                  ? tr("rogueCombat.swing.m9", { mName })
                   : isBackstab
-                    ? `${mName}의 빈틈을 기습하여 급소를 찔렀다!`
+                    ? tr("rogueCombat.swing.m10", { mName })
                     : a.crit
-                      ? `${mName}의 급소를 찔렀다!`
-                      : `${mName}을(를) 맞혔다.`,
+                      ? tr("rogueCombat.swing.m11", { mName })
+                      : tr("rogueCombat.swing.m12", { mName }),
             dealt,
         ),
     );
@@ -464,10 +465,10 @@ function swing(
     // ── 챔피언 피격 특수 반응 ──
     if (m.champion === "blazing") {
         hero.burnTurns = 3;
-        messages.push("타오르는 화염이 반사되어 몸에 불이 붙었다! (화상 3턴)");
+        messages.push(tr("rogueCombat.swing.m13"));
     } else if (m.champion === "gilded" && dealt > 0) {
         const goldDropped = rng.between(10, 30);
-        messages.push(`황금 몬스터가 피격되며 금화 ${goldDropped}G를 흘렸다!`);
+        messages.push(tr("rogueCombat.swing.m14", { goldDropped }));
         state.level.items.push(makeItem("gold", "gold", state.nextItemId++, m.x, m.y, goldDropped));
     }
 
@@ -476,15 +477,15 @@ function swing(
         m.burnTurns = 3;
         // **불을 붙인 사람을 적어 둔다** — 화상으로 죽을 때 경험치가 갈 자리다.
         m.burnBy = state.heroes.indexOf(hero);
-        messages.push(`루비의 화염이 ${mName}에게 옮겨붙었다! (화상 3턴)`);
+        messages.push(tr("rogueCombat.swing.m15", { mName }));
     } else if (weapon?.socketGem === "sapphire") {
         if (rng.rnd(100) < 25) {
             m.frozenTurns = 1;
-            messages.push(`사파이어의 냉기가 ${mName}을(를) 1턴간 얼어붙게 만들었다!`);
+            messages.push(tr("rogueCombat.swing.m16", { mName }));
         }
     } else if (weapon?.socketGem === "emerald" && killed) {
         hero.hp = Math.min(hero.maxHp, hero.hp + 2);
-        messages.push("에메랄드가 생명력을 흡수했다! (+2 HP)");
+        messages.push(tr("rogueCombat.swing.m17"));
     }
 
     return {
@@ -536,13 +537,13 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
     const heroIndex = state.heroes.indexOf(hero);
     const target = state.heroes.length > 1
         ? `${heroIndex + 1}P${hero.nick ? `(${hero.nick})` : ""}`
-        : "나";
+        : tr("rogueCombat.swing.m3");
     // **내 방어력** — 대마다 이만큼씩 깎인다. 여러 대를 때리는 놈에게 갑옷이 특히 세게
     // 듣는 자리가 여기다.
     const guard = heroDefense(hero);
     const myDodge = heroDodgeBonus(hero);
     const bonus = monsterHitBonus(m);
-    const bonusTerms: Term[] = [{ n: bonus, why: m.champion === "swift" ? "공격+신속" : "공격" }];
+    const bonusTerms: Term[] = [{ n: bonus, why: m.champion === "swift" ? tr("rogueCombat.monsterAttack.m1") : tr("rogueCombat.monsterAttack.m2") }];
     // **내가 자거나 덫에 걸려 있으면 상대가 유리하다** — 못 움직이는 상대를 치는 것이다.
     const luck = luckOf([hero.asleep > 0 || hero.stuck > 0], []);
     let total = 0;
@@ -577,11 +578,11 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
     if (m.champion === "vampiric" && total > 0) {
         const leech = Math.ceil(total * 0.5);
         m.hp = Math.min(m.maxHp, m.hp + leech);
-        messages.push(`${mName}이(가) 입힌 피해에서 생명력 ${leech}을(를) 흡혈했다!`);
+        messages.push(tr("rogueCombat.monsterAttack.m3", { mName, leech }));
     }
     if (m.champion === "blazing" && hits > 0) {
         hero.burnTurns = 3;
-        messages.push("타오르는 일격에 몸에 불이 붙었다! (화상 3턴)");
+        messages.push(tr("rogueCombat.monsterAttack.m4"));
     }
 
     // 계산 줄을 맨 앞에 끼운다 — 특수 공격이 이미 남긴 말보다 먼저 와야 한다.
@@ -590,7 +591,7 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
         const outcome =
             attacks.length === 1
                 ? outcomeOf(attacks[0])
-                : `${attacks.length}대 중 ${hits}대${crits > 0 ? ` (치명타 ${crits})` : ""}`;
+                : tr("rogueCombat.monsterAttack.m6", { length: attacks.length, hits, v: crits > 0 ? tr("rogueCombat.monsterAttack.m5", { crits }) : "" });
         const hitLine =
             attacks.length === 1
                 ? attackLine(mName, attacks[0], seen ? bonusTerms : null)
@@ -608,16 +609,16 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
         messages.splice(hasDamageLine ? 1 : 0, 0, hitLine);
     }
 
-    if (hits === 0) messages.push(`${mName} → ${target}: 공격이 빗나갔다.`);
+    if (hits === 0) messages.push(tr("rogueCombat.monsterAttack.m7", { mName, target }));
     else if (total > 0) {
         messages.push(
             withDamage(
-                crits > 0 ? `${mName} → ${target}: 급소를 찔렀다!` : `${mName} → ${target}: 맞았다.`,
+                crits > 0 ? tr("rogueCombat.monsterAttack.m8", { mName, target }) : tr("rogueCombat.monsterAttack.m9", { mName, target }),
                 total,
             ),
         );
     } else if (blocked > 0) {
-        messages.push(`${mName} → ${target}: 공격이 갑옷에 튕겼다.`);
+        messages.push(tr("rogueCombat.monsterAttack.m10", { mName, target }));
     }
 
     return {
@@ -682,12 +683,12 @@ function freeze(hero: Hero, turns: number): number | null {
 
 function special(state: GameState, m: Monster, hero: Hero, rng: Rng): string[] {
     // 무력화 지팡이를 맞은 놈은 때리기만 한다. **아무 일도 안 났으니 배울 것도 없다.**
-    if (m.cancelled) return [`${m.def.name}이(가) 헛되이 달려든다.`];
+    if (m.cancelled) return [tr("rogueCombat.special.m1", { name: m.def.name })];
     // **당해 봐야 안다** — 잡는 것과 다른 열쇠다(`GameState.specials`). 빈손으로
     // 달아난 님프에게서도 배운다. 수법을 본 것이지 잃은 것을 센 것이 아니다.
     const first = (state.specials[m.def.ch] = (state.specials[m.def.ch] ?? 0) + 1) === 1;
     const said = specialEffect(state, m, hero, rng);
-    return first ? [...said, `${m.def.name}의 수법을 알았다.`] : said;
+    return first ? [...said, tr("rogueCombat.special.m2", { name: m.def.name })] : said;
 }
 
 /** `hero` 는 **맞은 사람**이다 — 협동에서 방장의 갑옷·금화·배낭이 대신 털리면 안 된다. */
@@ -701,17 +702,17 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             // 그러면 「벗을까」가 아니라 「이 판은 끝났다」가 되고, 되돌릴 길도 강화
             // 주문서뿐이다. 깎을 것이 남았을 때만 녹는다 — 맨 갑옷은 더 나빠지지 않는다.
             const armor = equippedArmor(hero);
-            if (!armor) return ["아쿠에이터가 헛되이 녹이려 든다."];
-            if (hasRing(hero, "maintain armor")) return ["갑옷 유지 반지가 부식을 막았다."];
-            if ((armor.plusArmor ?? 0) <= 0) return ["갑옷을 녹이려 들지만 더 녹을 것이 없다."];
+            if (!armor) return [tr("rogueCombat.specialEffect.m1")];
+            if (hasRing(hero, "maintain armor")) return [tr("rogueCombat.specialEffect.m2")];
+            if ((armor.plusArmor ?? 0) <= 0) return [tr("rogueCombat.specialEffect.m3")];
             armor.plusArmor = (armor.plusArmor ?? 0) - 1;
-            return ["갑옷이 녹아내렸다!"];
+            return [tr("rogueCombat.specialEffect.m4")];
         }
         case "W": {
             // 망령 — 경험을 빨아먹는다. 레벨은 안 내린다(내리면 최대 체력 계산이 꼬인다).
             const drained = Math.min(hero.exp, rng.between(5, 20));
             hero.exp -= drained;
-            return drained > 0 ? ["기운이 빠져나간다."] : ["망령이 스쳐 갔다."];
+            return drained > 0 ? [tr("rogueCombat.specialEffect.m5")] : [tr("rogueCombat.specialEffect.m6")];
         }
         case "L": {
             // 레프러콘 — 금화를 채고 사라진다.
@@ -719,8 +720,8 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             hero.gold -= stolen;
             m.hp = 0;
             return stolen > 0
-                ? [`레프러콘이 금화 ${stolen}을(를) 채 갔다!`]
-                : ["레프러콘이 빈손으로 달아났다."];
+                ? [tr("rogueCombat.specialEffect.m7", { stolen })]
+                : [tr("rogueCombat.specialEffect.m8")];
         }
         case "N": {
             // 님프 — 물건 하나를 채고 사라진다. 쥐고 입은 것은 안 가져간다.
@@ -729,29 +730,29 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             const loot = hero.pack.filter((i) => i.id !== hero.weaponId && i.id !== hero.armorId);
             const taken = rng.pick(loot);
             m.hp = 0;
-            if (!taken) return ["님프가 빈손으로 달아났다."];
+            if (!taken) return [tr("rogueCombat.specialEffect.m9")];
             const n = taken.count > 1 ? Math.floor(taken.count / 2) : taken.count;
             const name = describe({ ...taken, count: n }, state.known, state.appearance);
             takeFromPack(hero, taken, n);
             const left = hero.pack.find((i) => i.id === taken.id)?.count ?? 0;
-            return [`님프가 ${name}을(를) 채 갔다!${left > 0 ? ` (${left}개 남음)` : ""}`];
+            return [tr("rogueCombat.specialEffect.m11", { name, v: left > 0 ? tr("rogueCombat.specialEffect.m10", { left }) : "" })];
         }
         case "I": {
             // 얼음괴물 — 얼린다.
-            if (resistsCold(hero)) return ["냉기가 닿았지만 저항했다."];
+            if (resistsCold(hero)) return [tr("rogueCombat.specialEffect.m12")];
             const t = freeze(hero, rng.between(2, 4));
-            if (t === null) return ["얼음괴물이 이미 얼어붙은 몸을 할퀸다."];
+            if (t === null) return [tr("rogueCombat.specialEffect.m13")];
             hero.asleep = t;
-            return ["몸이 얼어붙어 움직일 수 없다!"];
+            return [tr("rogueCombat.specialEffect.m14")];
         }
         case "F": {
             // 파리지옥 — 붙잡는다.
             const t = freeze(hero, 1);
-            if (t === null) return ["덩굴이 이미 감긴 발목을 조인다."];
+            if (t === null) return [tr("rogueCombat.specialEffect.m15")];
             hero.asleep = t;
-            return ["덩굴이 발목을 감았다!"];
+            return [tr("rogueCombat.specialEffect.m16")];
         }
         default:
-            return [`${m.def.name}이(가) 달라붙는다.`];
+            return [tr("rogueCombat.specialEffect.m17", { name: m.def.name })];
     }
 }
