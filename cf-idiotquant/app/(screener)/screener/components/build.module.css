@@ -246,7 +246,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
-[data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
+[data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
 [data-discovery] .funnel li { grid-template-columns: minmax(5rem, auto) 1fr 3rem; }
 [data-discovery] .funnel i { height: 6px; border: 0; background: var(--build-line); }
 [data-discovery] .funnel b { background: var(--build-ink); box-shadow: none; }
@@ -272,7 +272,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) [data-discovery] .node .icon { border: 1.5px solid var(--build-edge); box-shadow: 2px 3px var(--build-line); background: var(--build-paper); color: var(--build-ink); }
 :global(.dark) [data-discovery] .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }
 :global(.dark) [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
-:global(.dark) [data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
+:global(.dark) [data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
 :global(.dark) [data-discovery] .node[data-state="locked"] { opacity: 1; }
 :global(.dark) [data-discovery] .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-muted); color: var(--build-muted); }
 :global(.dark) [data-discovery] .lines line[data-on="true"] { stroke: var(--build-ink); filter: none; }
@@ -284,7 +284,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; box-shadow: none;
 }
 .nodeControl:focus-visible { outline: 2px solid var(--build-ink); outline-offset: 2px; }
-[data-discovery] .nodeControl[role="switch"] {
+[data-activation] .nodeControl[role="switch"] {
   --switch-thumb: 44px;
   --switch-inset: 5px;
   --switch-rim: color-mix(in srgb, var(--build-muted) 55%, var(--build-line));
@@ -293,7 +293,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   --switch-position: var(--switch-inset);
   position: relative; width: min(100%, 112px); height: 56px; border-radius: 999px;
 }
-[data-discovery] .nodeControl[aria-checked="true"] {
+[data-activation] .nodeControl[aria-checked="true"] {
   --switch-rim: color-mix(in srgb, var(--build-on-ink) 42%, var(--build-line));
   --switch-face: var(--build-on-face);
   --switch-well: color-mix(in srgb, var(--build-on-ink) 23%, var(--build-on-face));
@@ -313,7 +313,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 .switchTrack::before { inset-inline-start: calc(var(--switch-inset) - 1px); }
 .switchTrack::after { inset-inline-end: calc(var(--switch-inset) - 1px); }
-[data-discovery] .node[data-switch-open] .nodeControl .icon {
+[data-activation] .node[data-switch-open] .nodeControl .icon {
   position: absolute; inset-block-start: 6px; inset-inline-start: var(--switch-position);
   width: var(--switch-thumb); height: var(--switch-thumb); margin: 0; border-radius: 50%;
   color: var(--build-ink); background: var(--switch-face); border: 1.5px solid var(--switch-rim);
@@ -321,12 +321,12 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   animation: revealBuildThumb 180ms ease-out;
   transition: inset-inline-start 200ms ease-out, background-color 150ms, translate 100ms;
 }
-[data-discovery] .node[data-switch-open] .nodeControl[aria-checked="true"] .icon {
+[data-activation] .node[data-switch-open] .nodeControl[aria-checked="true"] .icon {
   color: var(--service-action-ink); background: var(--build-on); border-color: var(--service-action-edge);
   box-shadow: 2px 3px var(--service-action-edge);
 }
 @keyframes revealBuildSwitch { from { clip-path: inset(0 25% round 999px); } to { clip-path: inset(0 round 999px); } }
 @keyframes revealBuildThumb { from { inset-inline-start: calc((100% - var(--switch-thumb)) / 2); } }
 @media (prefers-reduced-motion: reduce) {
-  [data-discovery] .node[data-switch-open] .nodeControl .icon, .switchTrack { animation: none; transition: none; }
+  [data-activation] .node[data-switch-open] .nodeControl .icon, .switchTrack { animation: none; transition: none; }
 }

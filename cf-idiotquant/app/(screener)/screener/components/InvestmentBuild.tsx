@@ -27,7 +27,6 @@ export type BuildEditorOptions = {
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
-    activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
     changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
@@ -37,7 +36,7 @@ export type BuildEditorOptions = {
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, editor }: {
+    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -60,6 +59,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onShare?: () => void;
     /** 본 적이 있어도 들어올 때마다 사용법을 띄운다(로그인 전 메일 화면). */
     guideEveryVisit?: boolean;
+    /** 찍은 스킬을 눌러 스위치로 켜고 끈다. 끈 스킬은 레벨·포인트를 두고 조건에서만 빠진다. */
+    activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
     editor?: BuildEditorOptions;
 }) {
     const defaults = useTranslations('investmentBuild');
@@ -87,7 +88,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setSelected(null);
     }
 
-    const activation = editor?.activation;
     const hasActivation = !!activation;
     const closeSkill = useCallback(() => {
         selectedControl.current?.focus({ preventScroll: true });
@@ -210,7 +210,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined}>
+    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>

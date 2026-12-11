@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyFilters, type ScreenerFilters } from '../app/(screener)/screener/filters.ts';
 import {
-    BUILD_POINTS, EMPTY_BUILD, SKILLS, buildCode, buildDigits, buildFilters, buildName, buildConditions, buildTreeView, buildVariants, canRaise, lower, raise, readBuildCode, scoreByBuild, spentPoints, type Build, type SkillId,
+    BUILD_POINTS, EMPTY_BUILD, SKILLS, activeBuild, buildCode, buildSetting, readBuildSetting, buildDigits, buildFilters, buildName, buildConditions, buildTreeView, buildVariants, canRaise, lower, raise, readBuildCode, scoreByBuild, spentPoints, type Build, type SkillId,
 } from '../app/(screener)/screener/build.ts';
 
 const climb = (steps: SkillId[], from: Build = EMPTY_BUILD) => steps.reduce((build, id) => raise(build, id), from);
@@ -64,6 +64,20 @@ test('공유 코드는 같은 빌드를 다시 열고 규칙에 어긋난 코드
     assert.equal(readBuildCode('k40000000000'), null, '최대 레벨을 넘은 코드');
     assert.equal(readBuildCode('k33313300000'), null, '포인트를 넘은 코드');
     assert.equal(readBuildCode('x0000000000'), null);
+});
+
+test('꺼 둔 스킬은 빌드 숫자 뒤 0/1 꼬리로 적고, 레벨은 두고 조건에서만 뺀다', () => {
+    const build = climb(['pbr', 'pbr', 'ncav', 'profit']);
+    assert.equal(buildSetting(build, []), buildDigits(build), '끈 스킬이 없으면 예전처럼 숫자만');
+    const setting = buildSetting(build, ['ncav']);
+    assert.equal(setting, `${buildDigits(build)}.${SKILLS.map(skill => skill.id === 'ncav' ? '1' : '0').join('')}`);
+    assert.deepEqual(readBuildSetting(setting), { build, off: ['ncav'] });
+    assert.equal(buildSetting(lower(build, 'ncav'), ['ncav']), buildDigits(lower(build, 'ncav')), '레벨이 0이 된 스킬은 꼬리에서 빠진다');
+    assert.deepEqual(activeBuild(build, ['ncav']), { ...build, ncav: 0 });
+    assert.equal(spentPoints(readBuildSetting(setting)!.build), spentPoints(build), '끈 스킬도 포인트는 그대로');
+    assert.equal(readBuildSetting(`${buildDigits(build)}.${'0'.repeat(SKILLS.length)}`), null, '0 뿐인 꼬리');
+    assert.equal(readBuildSetting(`${buildDigits(build)}.${'0'.repeat(SKILLS.length - 1)}1`), null, '레벨 없는 스킬을 끈 꼬리');
+    assert.equal(readBuildSetting(`${buildDigits(build)}.1`), null, '길이가 틀린 꼬리');
 });
 
 test('극단값 제외는 일회성 이익·자료 오류로 보이는 PER·PBR·ROE를 뺀다', () => {

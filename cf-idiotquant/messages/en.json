@@ -1570,6 +1570,8 @@
     "treePanel": "{tree} tree",
     "treePoints": "{points, plural, one {# point} other {# points}}",
     "nodeLabel": "{name}, level {level}/{max}",
+    "nodeInactive": "{name}, level {level} of {max}, inactive",
+    "nodeSwitch": "Apply {name} filter",
     "nodeLocked": "{name}, level {level}/{max}, locked: {requirement}",
     "nodeReady": "{name}, ready to unlock",
     "treeReady": "Has skills ready to unlock",

@@ -78,6 +78,10 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
             countFor={build => countFor({ ...recipe, build })}
             onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
             onApply={onApply}
+            activation={{
+                isDisabled: id => recipe.disabled?.includes(id) ?? false,
+                toggle: id => onChange(toggleDiscoverySkill(recipe, id)),
+            }}
             editor={{
                 build: recipe.build,
                 translate: t,
@@ -86,10 +90,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
                 floor: id => conditionLevel(floor, id),
                 usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
                 unlocked: conditionUnlocked,
-                activation: {
-                    isDisabled: id => recipe.disabled?.includes(id) ?? false,
-                    toggle: id => onChange(toggleDiscoverySkill(recipe, id)),
-                },
                 changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level),
                 pointsSpent: discoveryPoints,
                 title,
