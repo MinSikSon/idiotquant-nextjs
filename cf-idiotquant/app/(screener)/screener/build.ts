@@ -15,7 +15,7 @@ const BUILD_OFF: Required<BuildFilters> = {
     excludePreferred: false, excludeHoldings: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false,
 };
 
-export type TreeId = 'value' | 'quality' | 'safety' | 'special' | 'trade';
+export type TreeId = 'value' | 'quality' | 'safety' | 'special';
 export const BUILD_TREES: readonly { id: TreeId; label: string; desc: string }[] = [
     { id: 'value', label: '가치', desc: '싸게 사기' }, // i18n-ignore 한국어 원본 — 화면·메일은 buildWords 로 investmentBuild 사전을 읽는다
     { id: 'quality', label: '수익', desc: '돈 버는 회사' }, // i18n-ignore 한국어 원본 — 화면·메일은 buildWords 로 investmentBuild 사전을 읽는다

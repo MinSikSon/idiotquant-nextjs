@@ -1,11 +1,11 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
-import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, maxLevel, scoreByBuild, type Build, type ConditionId, type Skill, type TreeId } from './build';
+import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, maxLevel, scoreByBuild, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
 import { applyFilters, safeNum, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
 
-export const DISCOVERY_TREES = ['value', 'quality', 'trade', 'safety', 'special'] as const;
+export const DISCOVERY_TREES = ['value', 'quality', 'safety', 'special'] as const;
 const LEGACY_STRATEGY_LEVELS = {
     ncav: { pbr: 2, ncav: 2 },
     low_pbr: { pbr: 3 },
@@ -24,15 +24,17 @@ export const isDiscoveryStrategy = (value: string): value is DiscoveryStrategy =
 export const DISCOVERY_SKILLS: readonly Skill<ConditionId>[] = [
     ...SKILLS.map((skill): Skill<ConditionId> => {
         switch (skill.id) {
-            case 'mktcap': return { ...skill, tree: 'trade', tier: 1, slot: 'center', requires: undefined };
+            // 안전 트리는 두 줄기다. 왼쪽 관리→극단값, 오른쪽 시총→거래대금→52주.
+            case 'clean': return { ...skill, slot: 'left' };
+            case 'mktcap': return { ...skill, tier: 1, slot: 'right', requires: undefined };
             case 'liquid': return {
-                ...skill, tree: 'trade', slot: 'center', requires: { id: 'mktcap', level: 1 },
+                ...skill, slot: 'right', requires: { id: 'mktcap', level: 1 },
                 levels: country => (country === 'KR' ? [3, 10, 30] : [0.1, 0.5, 1]).map(value => ({
                     label: String(value), patch: { minTrAmt: value },
                 })),
             };
-            case 'w52': return { ...skill, tree: 'trade', slot: 'center', requires: { id: 'liquid', level: 1 } };
-            case 'outlier': return { ...skill, tier: 2, slot: 'center', requires: { id: 'clean', level: 1 } };
+            case 'w52': return { ...skill, slot: 'right', requires: { id: 'liquid', level: 1 } };
+            case 'outlier': return { ...skill, tier: 2, slot: 'left', requires: { id: 'clean', level: 1 } };
             case 'cash': return { ...skill, slot: 'left' };
             default: return skill;
         }
@@ -193,12 +195,12 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
         && (filters.minTrAmt === 0 || scanTradingAmount(row, country) !== null));
 }
 
-export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], recipe: DiscoveryRecipe) {
+export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], recipe: DiscoveryRecipe, words?: ReasonWords) {
     const ranking = { ...recipe.build };
     for (const skill of DISCOVERY_SKILLS) ranking[skill.id] = activeLevel(recipe, skill);
     // 퀄리티의 첫 PBR 단계는 기존 전략 기준이고, 추가로 투자한 단계만 기존 발굴 점수에 반영한다.
     if (recipe.strategy === 'quality_value') ranking.pbr = Math.max(0, ranking.pbr - 1);
-    return scoreByBuild(rows, ranking);
+    return scoreByBuild(rows, ranking, words);
 }
 
 export function discoverySteps(recipe: DiscoveryRecipe) {

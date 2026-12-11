@@ -70,7 +70,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 /* 다음에 찍을 수 있는 스킬: 바깥 연필 고리가 숨 쉬듯 커졌다 사라진다. */
 .node[data-state="ready"] .icon { position: relative; }
 .node[data-state="ready"] .icon::after { content: ""; position: absolute; inset: -9px; border: 2px solid var(--build-on); border-radius: 48% 53% 46% 52%; rotate: -8deg; pointer-events: none; animation: buildReady 2s ease-out infinite; }
-.node[data-state="ready"] .value { color: var(--build-on-ink); font-weight: 700; background: linear-gradient(transparent 55%, var(--build-mark) 55%), var(--build-paper); }
 @keyframes buildReady { 0% { scale: .9; opacity: 1; } 70%, 100% { scale: 1.25; opacity: 0; } }
 :is(button.node, .nodeControl):active .icon { translate: 0 2px; box-shadow: 1px 1px 0 var(--build-edge); }
 .pips { display: flex; gap: 3px; margin-top: 7px; padding: 0 3px; background: var(--build-paper); }
@@ -78,7 +77,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .pips i[data-on="true"] { background: var(--build-on); }
 .node[data-state="locked"] .pips i { border-color: var(--build-line); }
 .name { margin-top: 5px; padding: 0 4px; background: var(--build-paper); font-size: .8125rem; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-.value { padding: 0 4px; background: var(--build-paper); color: var(--build-muted); font-size: .75rem; line-height: 1.35; text-align: center; }
 .node[data-state="locked"] .name { color: var(--build-muted); }
 
 .result { position: relative; }
@@ -174,11 +172,10 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) .icon { width: 50px; height: 50px; margin-top: 3px; border: 1px solid var(--build-edge); border-radius: 50%; background: #1d2238; box-shadow: none; color: var(--build-muted); font-size: .8125rem; }
 :global(.dark) .node[data-state="on"] .icon { border: 0; background: radial-gradient(circle, #fff3cf 0%, #ffd27a 45%, #d99a1e 100%); color: #151515; box-shadow: 0 0 0 4px rgb(255 210 122 / 15%), 0 0 22px rgb(255 210 122 / 55%); }
 :global(.dark) .node[data-state="locked"] { opacity: .45; }
+:global(.dark) .pips, :global(.dark) .name { background: transparent; }
 :global(.dark) .node[data-state="ready"] .icon { border: 1.5px solid var(--build-on); color: var(--build-on); box-shadow: 0 0 0 6px rgb(255 210 122 / 12%), 0 0 18px rgb(255 210 122 / 45%); }
 :global(.dark) .node[data-state="ready"] .icon::after { border-width: 1.5px; border-color: rgb(255 210 122 / 55%); border-radius: 50%; rotate: none; }
-:global(.dark) .node[data-state="ready"] .value { background: transparent; }
 :global(.dark) .readyDot { border: 0; box-shadow: 0 0 6px var(--build-on); }
-:global(.dark) .pips, :global(.dark) .name, :global(.dark) .value { background: transparent; }
 :global(.dark) .pips i { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #2c3148; }
 :global(.dark) .pips i[data-on="true"] { background: var(--build-on); box-shadow: 0 0 4px var(--build-on); }
 :global(.dark) .summary, :global(.dark) .tree { border: 1px solid rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); }
@@ -221,45 +218,39 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
-.strategyPicker { min-width: 0; margin: 16px 0 0; }
-.strategyCards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6rem, 1fr); gap: 8px; overflow-x: auto; padding: 3px 3px 8px; scroll-padding-inline: 3px; }
+/* 스크리너의 번호 단계. 메일 화면(1 시장 · 2 투자 빌드)과 같은 머리말과 입체 토글 카드를 쓴다. */
+.discoverySteps > * + * { margin-top: 10px; }
+.step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; color: var(--service-ink); white-space: nowrap; }
+.step i { color: var(--service-accent-ink); font-style: normal; }
+.step small { min-width: 0; margin-inline-start: auto; color: var(--service-muted); font-size: .75rem; font-weight: 600; text-align: end; white-space: normal; }
+.strategyPicker {
+  min-width: 0; margin: 0 0 16px; padding: 14px 16px 12px; border: 1.5px solid var(--service-ink); border-radius: 14px; color: var(--service-ink);
+  background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel);
+}
+.strategyCards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 1fr); gap: 10px; overflow-x: auto; margin-top: 10px; padding: 3px 3px 8px; scroll-padding-inline: 3px; }
 .strategyCards button {
-  display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; align-items: start;
-  gap: 4px; min-height: 96px; padding: 7px 4px;
-  border: 1.5px solid var(--build-edge); border-radius: 9px; background: var(--build-paper);
-  box-shadow: 0 3px var(--build-edge); text-align: center;
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 60px; padding: 8px 12px;
+  border: 1.5px solid var(--service-ink); border-radius: 12px; background: var(--service-panel); color: var(--service-ink);
+  box-shadow: 0 3px 0 var(--service-ink); text-align: start;
 }
-.strategyCards button:first-child { border-style: dashed; }
-.strategyCards button[aria-pressed="true"] { border-color: var(--build-on-ink); background: var(--build-on-face); outline: 1px solid var(--build-on-ink); }
-.strategyCards button:disabled { cursor: not-allowed; border-style: dashed; }
-.strategyCards button:not(:disabled):hover { translate: 0 -1.5px; box-shadow: 0 4.5px var(--build-edge); }
-.strategyCards button:not(:disabled):active { translate: 0 1.5px; box-shadow: 0 1.5px var(--build-edge); }
-.strategyCards strong { font-size: .875rem; line-height: 1.25; }
-.strategyCards span, .strategyNote { color: var(--build-muted); font-size: .75rem; line-height: 1.4; }
-.strategyCards .strategyIcon {
-  display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%;
-  border: 1px solid var(--build-edge); font-size: .6875rem; font-weight: 800; color: var(--build-ink);
+.strategyCards button[aria-pressed="true"] { background: var(--service-accent); color: var(--service-accent-ink); }
+.strategyCards button:disabled { cursor: not-allowed; border-style: dashed; box-shadow: none; color: var(--service-muted); }
+.strategyCards button:not(:disabled):hover { translate: 0 -1.5px; box-shadow: 0 4.5px 0 var(--service-ink); }
+.strategyCards button:not(:disabled):active { translate: 0 1.5px; box-shadow: 0 1.5px 0 var(--service-ink); }
+.strategyCheck { grid-row: span 2; display: grid; width: 22px; height: 22px; place-items: center; border: 1.5px solid currentColor; border-radius: 6px; }
+.strategyCards strong { font-size: .9375rem; line-height: 1.3; }
+.strategyCards span:last-child { color: var(--service-muted); font-size: .75rem; line-height: 1.4; }
+.strategyCards span b { color: var(--service-accent-ink); font-weight: 800; }
+@media (min-width: 768px) {
+  .strategyCards { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); overflow: visible; }
 }
-.strategyCards button[aria-pressed="true"] .strategyIcon { background: var(--build-on); color: var(--service-action-ink); }
-.strategyCards .strategyCost { color: var(--build-on-ink); font-weight: 800; }
-.strategyNote { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; padding: 7px 10px; border: 1px dashed var(--build-edge); border-radius: 7px; background: var(--build-paper); }
-.strategyNote strong { color: var(--build-ink); }
-.baseMark { margin-inline-start: auto; color: var(--build-on-ink); font-weight: 700; white-space: nowrap; }
-.groupTabs { display: flex; justify-content: center; gap: 6px; }
-.groupTabs button {
-  min-height: 44px; padding-inline: 5px; border-bottom: 2px solid transparent; font-size: .8125rem;
-  color: var(--build-muted); white-space: nowrap;
-}
-.groupTabs button[aria-pressed="true"] { color: var(--build-ink); border-color: var(--build-ink); font-weight: 800; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
 [data-discovery] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
-[data-discovery] .node[data-inactive] .value { color: var(--build-muted); }
 [data-discovery] .funnel li { grid-template-columns: minmax(5rem, auto) 1fr 3rem; }
 [data-discovery] .funnel i { height: 6px; border: 0; background: var(--build-line); }
 [data-discovery] .funnel b { background: var(--build-ink); box-shadow: none; }
 [data-discovery] .node[data-state="ready"] .icon::after { display: none; }
-[data-discovery] .node[data-state="ready"] .value { color: var(--build-muted); font-weight: 500; background: var(--build-paper); }
 [data-discovery] .bar { position: static; margin: 10px 0 0; padding: 8px; border: 1px solid var(--build-edge); border-radius: 10px; background: var(--build-paper); }
 [data-discovery] .count { white-space: normal; }
 .overBudget { color: var(--build-on-ink); font-size: .875rem; margin-block: 8px; }
@@ -273,9 +264,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 @media (min-width: 768px) {
   .build[data-discovery] { padding-bottom: 20px; }
-  [data-discovery] .trees { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 0; }
-  [data-discovery] .tree { padding: 12px 5px 0; background: transparent; border: 0; border-radius: 0; }
-  [data-discovery] .tree + .tree { border-inline-start: 1px dashed var(--build-line); }
   [data-discovery] .treeHead small { min-height: 44px; display: grid; place-items: center; margin-top: 0; }
   [data-discovery] .result { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
   [data-discovery] .bar { margin: 0; }

@@ -735,3 +735,33 @@
     color: var(--service-ink);
 }
 .discoveryResults { scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); }
+
+/* 넓은 데스크톱에서만 투자 빌드 오른쪽에 상위 종목을 미리 보인다. 좁으면 아래 빌드 결과로 본다. */
+.discoveryPreview { display: none; }
+@media (min-width: 1280px) {
+    .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+    .discoveryLayout > * { width: 100%; min-width: 0; }
+    .discoveryPreview { display: block; position: sticky; top: calc(var(--navigation-h, 56px) + 12px); }
+}
+.discoveryPreview h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; }
+.discoveryPreview h2 small { margin-left: auto; color: var(--service-muted); font-size: .75rem; font-weight: 600; }
+.previewCard {
+    padding: 14px 16px; border: 1.5px solid var(--service-ink); border-radius: 14px; color: var(--service-ink);
+    background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel);
+}
+.previewCount { display: flex; align-items: baseline; justify-content: space-between; color: var(--service-muted); font-size: .8125rem; }
+.previewCount b { color: var(--service-ink); font-size: 1.5rem; }
+.previewEmpty { margin-top: 8px; color: var(--service-muted); font-size: .875rem; }
+.previewList { margin-top: 4px; }
+.previewList li + li { border-top: 1px solid var(--service-line); }
+.previewList button {
+    display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: 0 8px; align-items: baseline;
+    width: 100%; min-height: 44px; padding: 8px 0; text-align: start;
+    border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit;
+}
+.previewList button:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.previewList button:focus-visible { outline: 2px solid var(--service-ink); outline-offset: 2px; }
+.previewList b { color: var(--service-accent-ink); font-size: 1rem; }
+.previewList strong { overflow: hidden; font-size: .9375rem; text-overflow: ellipsis; white-space: nowrap; }
+.previewList em { font-style: normal; font-weight: 800; font-size: .875rem; }
+.previewList small { grid-column: 2 / 4; color: var(--service-muted); font-size: .75rem; line-height: 1.4; }
