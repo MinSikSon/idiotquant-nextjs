@@ -4408,11 +4408,10 @@
           "description": "과거 종목 발굴 데이터로 투자 전략과 포트폴리오의 성과를 확인할 수 있습니다."
         }
       },
-      "earlyHeading": "얼리액세스 회원은 지금 ₩0",
+      "earlyHeading": "얼리액세스",
       "earlyBody": "국내외 모든 종목의 재무 흐름과 위험 신호를 봅니다. 판매 시작 전에 메일로 알려 드립니다.",
       "earlyStart": "얼리액세스로 무료 시작",
-      "perMonthAfterLaunch": "정식 판매 시 1개월 {price}",
-      "earlyNote": "얼리액세스 회원은 지금 ₩0 · 정식 판매 시 1개월 {price}",
+      "noAutoRenew": "유료 구독으로 자동 전환되지 않습니다.",
       "signInAndStart": "로그인하고 무료로 시작",
       "requiresPaidScreener": "유료 구독으로 투자 빌드와 종목 검색·분석·비교를 이용할 수 있습니다."
     },

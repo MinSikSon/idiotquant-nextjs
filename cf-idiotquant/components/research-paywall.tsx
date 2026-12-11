@@ -2,7 +2,6 @@ import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EARLY_ACCESS, earlyAccessStartPath, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
-import { passPlans } from "@/app/(profile)/billing/PassPlanPricing";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { PageHeader } from "@/components/pageHeader";
 import ResearchLockPreview from "@/components/research-lock-preview";
@@ -35,7 +34,6 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         : signedOut ? t("signIn")
         : t("viewSubscription");
     const checkoutUnavailable = t("checkoutUnavailable");
-    const launchPrice = `₩${passPlans["1m"].amount.toLocaleString("ko-KR")}`;
     const earlyAccessOffer = access === "early-access-required" && (
         <section aria-labelledby="early-access-offer" className="mt-4 rounded-lg border-2 border-[var(--service-ink)] bg-[var(--service-panel)] p-4 sm:p-5">
             <h2 id="early-access-offer" className="text-lg font-bold">{t("earlyHeading")}</h2>
@@ -46,7 +44,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 {t("earlyStart")}
             </a>
             <p className="mt-2 text-center text-sm text-[var(--service-muted)]">
-                {t("perMonthAfterLaunch", { price: launchPrice })}
+                {t("noAutoRenew")}
             </p>
         </section>
     );
@@ -55,7 +53,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         const subscriptionNote = signedOut
             ? t("signInNote")
             : t("subscriptionNote");
-        const earlyNote = t("earlyNote", { price: launchPrice });
+        const earlyNote = t("noAutoRenew");
         const offer = access === "early-access-required"
             ? { href: earlyAccessStartPath(destination), label: t("earlyStart"), note: earlyNote }
             : signedOut && EARLY_ACCESS

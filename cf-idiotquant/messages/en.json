@@ -4408,11 +4408,10 @@
           "description": "Evaluate strategies and portfolio performance using historical stock screening data."
         }
       },
-      "earlyHeading": "Early access members pay ₩0 now",
+      "earlyHeading": "Early access",
       "earlyBody": "See financial trends and risk signals for every Korean and US stock. We will email you before paid plans start.",
       "earlyStart": "Start early access for free",
-      "perMonthAfterLaunch": "{price} per month after launch",
-      "earlyNote": "Early access members pay ₩0 now · {price} per month after launch",
+      "noAutoRenew": "You won't be moved to a paid plan automatically.",
       "signInAndStart": "Sign in and start for free",
       "requiresPaidScreener": "Stock search, screening, analysis, and comparison require a paid subscription."
     },

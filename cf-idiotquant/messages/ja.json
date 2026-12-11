@@ -4408,11 +4408,10 @@
           "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
         }
       },
-      "earlyHeading": "アーリーアクセス会員は今は0ウォン",
+      "earlyHeading": "アーリーアクセス",
       "earlyBody": "国内外すべての銘柄の財務推移とリスクシグナルを確認できます。販売開始前にメールでお知らせします。",
       "earlyStart": "アーリーアクセスを無料で始める",
-      "perMonthAfterLaunch": "正式販売後は1か月 {price}",
-      "earlyNote": "アーリーアクセス会員は今は0ウォン · 正式販売後は1か月 {price}",
+      "noAutoRenew": "有料プランへ自動で切り替わりません。",
       "signInAndStart": "ログインして無料で始める",
       "requiresPaidScreener": "有料購読で投資ビルドと銘柄の検索・分析・比較をご利用いただけます。"
     },
