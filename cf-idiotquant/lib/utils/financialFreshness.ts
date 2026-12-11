@@ -1,3 +1,10 @@
+import { createTranslator } from 'next-intl';
+import ko from '../../messages/ko.json' with { type: 'json' };
+
+/** 문구 번역기(`shareFreshness`). 기본은 한국어이고, 공유 스냅샷은 공유하는 사람의 언어 번역기를 넘긴다. */
+export type FreshnessT = (key: string, values?: Record<string, string>) => string;
+const koText = createTranslator({ locale: 'ko', messages: ko, namespace: 'shareFreshness' }) as unknown as FreshnessT;
+
 export type FinancialPeriod = { label: string; date: unknown };
 export type FinancialFreshness = {
   status: 'fresh' | 'stale' | 'unknown';
@@ -27,7 +34,8 @@ function financialDate(value: unknown): { end: string; label: string } | null {
 
 export function financialFreshness(
   periods: FinancialPeriod[],
-  now = new Date()
+  now = new Date(),
+  t: FreshnessT = koText
 ): FinancialFreshness {
   const today = new Date(now.getTime() + 9 * 3600000);
   const year = today.getUTCFullYear(),
@@ -63,33 +71,33 @@ export function financialFreshness(
       .join(' · ');
     return {
       status: 'stale',
-      label: '재무정보 3년 경과',
+      label: t('staleLabel'),
       periods: dates,
-      message: `${oldDates} 기준으로, 최근 3년 이내 재무정보가 아닙니다. 최신 재무정보를 확인해 주세요.${unknown ? ' 일부 재무 기준일도 확인할 수 없습니다.' : ''}`,
+      message: t('staleMessage', { old: oldDates, tail: unknown ? t('partialUnknown') : '' }),
     };
   }
   if (unknown)
     return {
       status: 'unknown',
-      label: '재무 기준일 미확인',
+      label: t('unknownLabel'),
       periods: dates,
-      message:
-        '재무정보의 기준일을 확인할 수 없어 최근 3년 이내 자료인지 판단할 수 없습니다.',
+      message: t('unknownMessage'),
     };
   return {
     status: 'fresh',
-    label: '최근 3년 이내',
+    label: t('freshLabel'),
     periods: dates,
     message: '',
   };
 }
 
 export function scanFinancialPeriods(
-  item: Record<string, any>
+  item: Record<string, any>,
+  t: FreshnessT = koText
 ): FinancialPeriod[] {
   return [
-    { label: '재무상태표', date: item.financial_bs_date },
-    { label: '손익계산서', date: item.financial_is_date },
+    { label: t('periodBs'), date: item.financial_bs_date },
+    { label: t('periodIs'), date: item.financial_is_date },
   ];
 }
 
@@ -102,19 +110,20 @@ export function scanCollectionDate(item: Record<string, any>): unknown {
 export function collectionFinancialFreshness(
   periods: FinancialPeriod[],
   collectedAt: unknown,
-  now = new Date()
+  now = new Date(),
+  t: FreshnessT = koText
 ): FinancialFreshness & { collectionDate: string } {
   const collected = financialDate(collectedAt);
   const today = new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
   if (!collected || collected.label.length !== 10 || collected.end > today) {
-    const dates = financialFreshness(periods, now).periods;
+    const dates = financialFreshness(periods, now, t).periods;
     return {
-      status: 'unknown', label: '수집일 미확인', collectionDate: '',
+      status: 'unknown', label: t('collUnknownLabel'), collectionDate: '',
       periods: dates,
-      message: `수집일 미확인${dates ? ` · ${dates}` : ''}. 수집일과 재무 기준일의 차이를 판단할 수 없습니다.`,
+      message: t('collUnknownMessage', { dates: dates ? ` · ${dates}` : '' }),
     };
   }
-  const result = financialFreshness(periods, new Date(`${collected.end}T00:00:00+09:00`));
+  const result = financialFreshness(periods, new Date(`${collected.end}T00:00:00+09:00`), t);
   const valid = periods.flatMap(period => {
     const parsed = financialDate(period.date);
     return parsed && parsed.end <= collected.end ? [{ ...period, parsed }] : [];
@@ -126,45 +135,46 @@ export function collectionFinancialFreshness(
     const [cy, cm, cd] = collected.end.split('-').map(Number);
     const [fy, fm, fd] = oldest.split('-').map(Number);
     const months = (cy - fy) * 12 + cm - fm - (cd < fd ? 1 : 0);
-    gap = months < 1 ? `${days}일` : [
-      months >= 12 ? `${Math.floor(months / 12)}년` : '',
-      months % 12 ? `${months % 12}개월` : '',
+    gap = months < 1 ? t('gapDays', { n: String(days) }) : [
+      months >= 12 ? t('gapYears', { n: String(Math.floor(months / 12)) }) : '',
+      months % 12 ? t('gapMonths', { n: String(months % 12) }) : '',
     ].join(' ');
   }
-  const dates = result.periods || '재무 기준일 미확인';
-  const detail = `수집 ${collected.label} · ${dates}`;
+  const dates = result.periods || t('unknownLabel');
+  const detail = t('detail', { collected: collected.label, dates });
   if (result.status === 'stale') return {
     ...result, collectionDate: collected.label,
-    label: `수집일과 약 ${gap} 차이`,
-    message: `${detail}. 수집 당시 이미 3년을 초과한 재무정보입니다.${valid.length < periods.length ? ' 일부 재무 기준일도 확인할 수 없습니다.' : ''}`,
+    label: t('collStaleLabel', { gap }),
+    message: t('collStaleMessage', { detail, tail: valid.length < periods.length ? t('partialUnknown') : '' }),
   };
   return {
     ...result, collectionDate: collected.label,
-    label: result.status === 'fresh' ? '수집일 기준 3년 이내' : result.label,
-    message: result.status === 'fresh' ? `${detail}. 수집일 기준 최근 3년 이내 자료입니다.` : `${detail}. 수집일과 일부 재무 기준일의 차이를 확인할 수 없습니다.`,
+    label: result.status === 'fresh' ? t('collFreshLabel') : result.label,
+    message: t(result.status === 'fresh' ? 'collFreshMessage' : 'collOtherMessage', { detail }),
   };
 }
 
 /** 지표 계산이 사용하는 첫 응답 행의 회계 종료일을 확인한다. 수집일·공시 제출일로 대체하지 않는다. */
 export function analysisFinancialPeriods(
   data: any,
-  market: 'KR' | 'US'
+  market: 'KR' | 'US',
+  t: FreshnessT = koText
 ): FinancialPeriod[] {
   if (market === 'US')
-    return [{ label: '재무제표', date: data?.finnhubData?.data?.[0]?.endDate }];
+    return [{ label: t('periodFs'), date: data?.finnhubData?.data?.[0]?.endDate }];
   return [
-    ['재무상태표', data?.kiBS],
-    ['손익계산서', data?.kiIS],
+    [t('periodBs'), data?.kiBS],
+    [t('periodIs'), data?.kiIS],
   ].flatMap(([label, report]) => {
     if (report?.state === 'pending' || report?.state === 'init') return [];
     return [{ label: String(label), date: report?.output?.[0]?.stac_yymm }];
   });
 }
 
-export function financialSourceLabel(source: unknown): string {
+export function financialSourceLabel(source: unknown, t: FreshnessT = koText): string {
   if (source === 'sec') return 'SEC EDGAR';
   if (source === 'finnhub') return 'Finnhub';
-  if (source === 'kis') return '한국투자증권';
+  if (source === 'kis') return t('sourceKis');
   return '';
 }
 

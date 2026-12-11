@@ -1,51 +1,57 @@
 import { snapshotStockName } from './presentation';
 import type { ResultSnapshot } from './snapshot';
+import { shareText, type ShareT } from './text';
 
+/** `labelKey`·`descriptionKey` 는 `share` 사전의 키 — 화면이 자기 언어로 읽는다. */
 export const SHARE_SERVICE_PAGES = [
   {
     kind: 'screener',
     href: '/screener',
-    label: '종목 발굴',
-    description: '조건에 맞는 국내·미국 종목 찾기',
+    labelKey: 'navScreenerLabel',
+    descriptionKey: 'navScreenerDesc',
   },
   {
     kind: 'analyze',
     href: '/analyze',
-    label: '종목 분석',
-    description: '원하는 종목의 가치와 재무 살펴보기',
+    labelKey: 'navAnalyzeLabel',
+    descriptionKey: 'navAnalyzeDesc',
   },
   {
     kind: 'calculator',
     href: '/calculator',
-    label: '복리 계산기',
-    description: '내 투자 조건으로 결과 계산하기',
+    labelKey: 'navCalculatorLabel',
+    descriptionKey: 'navCalculatorDesc',
   },
 ] as const;
 
-export function shareServiceTarget(snapshot: ResultSnapshot) {
+/** 스냅샷 제목 "{이름} 분석 결과" 에서 종목 이름만 꺼낸다. 접미사는 만든 사람의 언어를 따른다. */
+export function analysisSubject(snapshot: ResultSnapshot): string {
+  const suffix = shareText(snapshot.locale ?? 'ko')('snapAnalysisSuffix');
+  return snapshot.title.endsWith(suffix) ? snapshot.title.slice(0, -suffix.length) : snapshot.title;
+}
+
+/** `t` 는 화면(받는 사람)의 언어, 종목 이름은 스냅샷에서 온다. */
+export function shareServiceTarget(snapshot: ResultSnapshot, t: ShareT = shareText('ko')) {
   const copy = {
     screener: {
-      title: '같은 조건으로 종목을 발굴해 보세요',
-      label: '이 조건으로 발굴하기',
-      description: '공유된 발굴 조건을 적용해 최신 종목을 확인할 수 있습니다.',
+      title: t('targetScreenerTitle'),
+      label: t('targetScreenerLabel'),
+      description: t('targetScreenerDesc'),
     },
     compare: {
-      title: '내 관심 종목으로 비교해 보세요',
-      label: '종목 비교 시작하기',
-      description:
-        '원하는 종목과 날짜를 골라 가격과 지표를 비교할 수 있습니다.',
+      title: t('targetCompareTitle'),
+      label: t('targetCompareLabel'),
+      description: t('targetCompareDesc'),
     },
     analyze: {
-      title: `${snapshot.title.replace(/ 분석 결과$/, '')} 분석을 이어서 확인하세요`,
-      label: '이 종목의 최신 분석 보기',
-      description:
-        '종목의 최신 시세·재무제표와 가치평가를 원래 분석 화면에서 확인할 수 있습니다.',
+      title: t('targetAnalyzeTitle', { name: analysisSubject(snapshot) }),
+      label: t('targetAnalyzeLabel'),
+      description: t('targetAnalyzeDesc'),
     },
     calculator: {
-      title: '내 투자 조건으로 직접 계산해 보세요',
-      label: '이 조건으로 계산기 열기',
-      description:
-        '공유된 조건을 불러온 뒤 투자금·기간·수익률을 바꿔 볼 수 있습니다.',
+      title: t('targetCalculatorTitle'),
+      label: t('targetCalculatorLabel'),
+      description: t('targetCalculatorDesc'),
     },
   }[snapshot.kind];
   return { ...copy, href: snapshot.sourcePath };
