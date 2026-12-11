@@ -176,7 +176,25 @@
     "screenerPlaceholder": "Search results by company name or code",
     "screenerStep1": "Use the selected stock to filter the current results.",
     "screenerStep2": "Market, date, strategy, and filters are retained. Stocks outside these criteria may not appear.",
-    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance."
+    "screenerNote": "Results reflect your criteria and the data at the time of the scan. Meeting the criteria does not guarantee investment performance.",
+    "errorFallback": {
+      "title": "Something went wrong while loading data",
+      "body": "An unexpected error occurred while fetching stock data. Check your connection or try again shortly.",
+      "retry": "Try again",
+      "reload": "Reload page"
+    },
+    "won": "KRW",
+    "wonAmount": "₩{value}",
+    "mobileComparison": {
+      "latest": "Latest filing",
+      "compared": "Compared filing",
+      "periodDetail": "Selected filing periods",
+      "periodSelect": "Filing period to compare",
+      "quarterFiling": "quarterly filing",
+      "explain": "About {label}",
+      "latestValue": "Latest filing {value}",
+      "comparedValue": "Compared filing {value}"
+    }
   },
   "compare": {
     "title": "Compare stocks",
@@ -397,6 +415,36 @@
       "note": "Tap a point to see that quarter. Past quarters use the median of models computed from filings available then; now matches the verdict card above.",
       "error": "Couldn't load the quarterly record.",
       "retry": "Try again"
+    },
+    "gradeHelp": {
+      "range": {
+        "SSS": "+200% or more",
+        "SS": "+150% to under +200%",
+        "S": "+100% to under +150%",
+        "A": "+50% to under +100%",
+        "B": "0% to under +50%",
+        "F": "Below 0%"
+      },
+      "triggerAria": "How grade {grade} is set",
+      "trigger": "NCAV grade {grade}",
+      "unrated": "N/A",
+      "title": "How grades are set",
+      "close": "Close grade guide",
+      "intro": "Net current asset value (NCAV) is current assets minus total liabilities. The grade comes from the gap between NCAV per share and the current price.",
+      "formulaPerShare": "NCAV per share = (current assets − total liabilities) ÷ shares outstanding",
+      "formulaUpside": "Gap vs. price (%) = (NCAV per share ÷ current price − 1) × 100",
+      "yours": "This stock’s gap is {upside}%, grade {grade}.",
+      "noData": "Not enough data to calculate a grade.",
+      "caption": "Grades by NCAV gap vs. current price",
+      "colGrade": "Grade",
+      "colUpside": "Gap vs. price",
+      "footnote": "Grades are based on net current assets per share only. Profitability, growth and delisting risk are not reflected."
+    },
+    "meta": {
+      "title": "Stock analysis - financials, momentum and technicals",
+      "description": "Check financials, valuation, momentum, moving averages, RSI and volume for Korean and US stocks. Compare each stock’s data alongside model assumptions.",
+      "home": "Home",
+      "breadcrumb": "Stock analysis"
     }
   },
   "login": {

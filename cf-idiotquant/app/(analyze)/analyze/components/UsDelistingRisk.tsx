@@ -7,7 +7,7 @@ import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import styles from "../analyze.module.css";
 import { ChevronDown } from "lucide-react";
 
-type Status = "위험" | "주의" | "양호" | "—";
+type Status = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
 interface Criterion {
   label: string;
@@ -61,20 +61,20 @@ function fmtUSDPlain(v: number | null): string {
 }
 
 const STATUS_COLOR: Record<Status, string> = {
-  "위험": "text-[var(--service-error)]",
-  "주의": "text-[var(--service-accent-ink)]",
-  "양호": "text-[var(--service-ink)]",
+  "위험": "text-[var(--service-error)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+  "주의": "text-[var(--service-accent-ink)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+  "양호": "text-[var(--service-ink)]", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
   "—":    "text-[var(--service-muted)]",
 };
 
 const OVERALL_CONFIG = {
-  "위험": {
+  "위험": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "usDangerSummary",
   },
-  "주의": {
+  "주의": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "usCautionSummary",
   },
-  "양호": {
+  "양호": { // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     sub: "usOkSummary",
   },
 } as const;
@@ -104,8 +104,8 @@ interface Props {
 
 export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: Props) {
   const t = useTranslations("risk");
-  const statusLabel = (status: "위험" | "주의" | "양호" | "—") =>
-    t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]);
+  const statusLabel = (status: "위험" | "주의" | "양호" | "—") => // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
   const result = useMemo(() => {
     const allReports: any[] = finnhubData?.annualData ?? finnhubData?.data ?? [];
     const annuals = allReports
@@ -145,7 +145,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
       criteria.push({
         label: t("price"),
         value: `$${price.toFixed(2)}`,
-        status: price < 1 ? "위험" : price < 5 ? "주의" : "양호",
+        status: price < 1 ? "위험" : price < 5 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: price < 1
           ? t("lowPrice")
           : price < 5
@@ -160,7 +160,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
       criteria.push({
         label: t("shareholderEquity"),
         value: fmtUSDPlain(equity),
-        status: equity < 0 ? "위험" : equity < 2_500_000 ? "주의" : "양호",
+        status: equity < 0 ? "위험" : equity < 2_500_000 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: equity < 0
           ? t("negativeEquity")
           : equity < 2_500_000
@@ -176,13 +176,13 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
       criteria.push({
         label: t("currentRatio"),
         value: `${ratio.toFixed(2)}x`,
-        status: ratio < 1 ? "위험" : ratio < 1.5 ? "주의" : "양호",
+        status: ratio < 1 ? "위험" : ratio < 1.5 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: ratio < 1
           ? t("shortfall")
           : ratio < 1.5
           ? t("lowLiquidity")
           : t("adequateLiquidity"),
-        law: "참고지표",
+        law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       });
     }
 
@@ -191,11 +191,11 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
       criteria.push({
         label: t("operatingCash"),
         value: fmtUSDPlain(cfo),
-        status: cfo < 0 ? "주의" : "양호",
+        status: cfo < 0 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: cfo < 0
           ? t("cashOutflow")
           : t("cashGeneration"),
-        law: "참고지표",
+        law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       });
     }
 
@@ -204,9 +204,9 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
       criteria.push({
         label: t("netIncome"),
         value: fmtUSDPlain(netIncome),
-        status: netIncome < 0 ? "주의" : "양호",
+        status: netIncome < 0 ? "주의" : "양호", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
         note: netIncome < 0 ? t("usNetLoss") : t("usNetProfit"),
-        law: "참고지표",
+        law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
       });
     }
 
@@ -254,12 +254,12 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
         });
     }
 
-    const dangerCount  = criteria.filter(c => c.status === "위험").length;
-    const cautionCount = criteria.filter(c => c.status === "주의").length;
+    const dangerCount  = criteria.filter(c => c.status === "위험").length; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+    const cautionCount = criteria.filter(c => c.status === "주의").length; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     const overallGrade: Status =
-      dangerCount >= 1 || consLossCount >= 3 ? "위험"
-      : cautionCount >= 2 || consLossCount >= 2 ? "주의"
-      : "양호";
+      dangerCount >= 1 || consLossCount >= 3 ? "위험" // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+      : cautionCount >= 2 || consLossCount >= 2 ? "주의" // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+      : "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
     return { criteria, opYears, consLossCount, isAvoidancePattern, flags, overallGrade };
   }, [finnhubData, usDetail, t]);
@@ -274,7 +274,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
 
   const { criteria, opYears, consLossCount, isAvoidancePattern, flags, overallGrade } = result;
   const maxAbsOp = Math.max(...opYears.map(y => Math.abs(y.op)), 1);
-  const cfg = OVERALL_CONFIG[overallGrade as Exclude<Status, "—">] ?? OVERALL_CONFIG["양호"];
+  const cfg = OVERALL_CONFIG[overallGrade as Exclude<Status, "—">] ?? OVERALL_CONFIG["양호"]; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
 
   return (
     <div data-share-risk data-share-overall={overallGrade} className={styles.riskCard}>
@@ -300,7 +300,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice }: 
                     <span className={cn("col-span-2 min-w-0 break-words text-[0.9375rem] font-extrabold tabular-nums sm:col-span-1", STATUS_COLOR[c.status])}>{c.value}</span>
                   </div>
                   <p className="mt-0.5 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]">{c.note}</p>
-                  {c.law !== "참고지표" && (
+                  {c.law !== "참고지표" && ( // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
                     <details className="group mt-1 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">{t("criteria")}<ChevronDown size={15} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary><p className="mt-2 break-words">{c.law}</p></details>
                   )}
                 </div>

@@ -36,7 +36,7 @@ const MODEL_CONFIG = {
         ncavPrice > 0 && curPrice > 0
           ? `${((ncavPrice - curPrice) / ncavPrice * 100).toFixed(1)}%`
           : "—";
-      return [...base, { label: "안전마진율", value: margin }];
+      return [...base, { label: "안전마진율", value: margin }]; // i18n-ignore financial-labels 원문 키
     },
   },
   PBR: {
@@ -344,6 +344,7 @@ function ModelCalculation({ modelType, result, currency, showScenarios }: ModelC
                       <td>
                         <div className="flex items-center gap-2">
                           <span>
+                            {/* i18n-ignore 배수 원문 파싱 */}
                             {displayMultiplier.startsWith("영구성장 ") ? t("perpetualGrowth", { value: displayMultiplier.slice(5, -1) })
                               : /^PEG [\d.]+배 기준$/.test(displayMultiplier) ? t("pegScenario", { value: displayMultiplier.split(" ")[1].slice(0, -1) })
                               : formatValuationTextValue(displayMultiplier, locale)}
