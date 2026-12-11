@@ -1,6 +1,6 @@
 import { STRATEGY_PRESETS_CLIENT } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
-import { BUILD_POINTS, EMPTY_BUILD, SKILLS, maxLevel, scoreByBuild, type Build, type ConditionId, type Skill, type TreeId } from './build';
+import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, maxLevel, scoreByBuild, type Build, type ConditionId, type Skill, type TreeId } from './build';
 import { applyFilters, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -182,7 +182,7 @@ export function readDiscoveryCode(code: string | null) {
         return level >= conditionLevel(floor, skill.id) && level <= discoveryMaxLevel(strategy, skill)
             && (level === 0 || conditionUnlocked(build, floor, skill));
     });
-    if (!valid || purchasedPoints(build, floor) > BUILD_POINTS) return null;
+    if (!valid || purchasedPoints(build, floor) > BUILD_MAX_POINTS) return null;
     return { country, recipe: { strategy, build } };
 }
 

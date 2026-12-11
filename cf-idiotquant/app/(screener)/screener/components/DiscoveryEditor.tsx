@@ -16,13 +16,14 @@ export function useDiscoveryText(): BuildTranslate {
     return (key, values) => t.has(key) ? t(key, values) : fallback(key, values);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, guideRequest }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, guideRequest, points }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
     onApply: () => void;
     guideRequest: number;
+    points?: number;
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -57,7 +58,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, onApply, 
     </fieldset>;
 
     return <InvestmentBuild
-        country={country} initialBuild={recipe.build} guideRequest={guideRequest}
+        country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
         countFor={build => countFor({ ...recipe, build })}
         onBuildChange={build => onChange({ ...recipe, build })}
         onApply={onApply}

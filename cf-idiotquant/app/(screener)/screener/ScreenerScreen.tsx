@@ -1,6 +1,7 @@
 "use client";
 
 import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { apiRequest } from "@/lib/features/apiRequest";
 import { scanRequestKey } from "@/lib/utils/scanRequest";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useLocale, useTranslations } from "next-intl";
@@ -67,6 +68,11 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 // 상수 & 타입
 // =========================================================================
 const DAILY_PAGE_SIZE = 30;
+const loadMailingPoints = async (signal: AbortSignal): Promise<number | undefined> => {
+    const result = await apiRequest("/billing/mailing", { signal });
+    const points = result?.success ? result.data?.points : undefined;
+    return typeof points === "number" && Number.isSafeInteger(points) && points >= 0 ? points : undefined;
+};
 const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] min-[360px]:grid-cols-[minmax(0,1fr)_3.75rem_3.5rem_3.25rem_44px] sm:grid-cols-[minmax(0,1fr)_4.25rem_3.25rem_3.25rem_44px] lg:grid-cols-[minmax(160px,2fr)_minmax(110px,1.25fr)_minmax(88px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_9.5rem]";
 
 // 비로그인에게 보여 주는 줄 수. 검색엔진과 처음 온 사람에게 "무엇이 나오는 화면인지"는
@@ -500,6 +506,8 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
+    const accountId = session?.user?.id;
+    const { result: mailingPoints } = useClientQuery(discovery && accountId ? loadMailingPoints : null, accountId);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -1398,7 +1406,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
-                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe}
+                <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={mailingPoints?.data}
                     countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                     guideRequest={buildGuideRequest} onApply={applyRecipe} />
             </div>}
