@@ -7740,5 +7740,91 @@
     "collFreshLabel": "수집일 기준 3년 이내",
     "collFreshMessage": "{detail}. 수집일 기준 최근 3년 이내 자료입니다.",
     "collOtherMessage": "{detail}. 수집일과 일부 재무 기준일의 차이를 확인할 수 없습니다."
+  },
+  "utilsText": {
+    "billingCancellation": {
+      "pending": "처리 대기",
+      "approved": "승인",
+      "rejected": "반려"
+    },
+    "periods": {
+      "annual": "{end} · 연간",
+      "ytd": "{start} ~ {end} · 누적",
+      "quarterly": "{end} · 분기 공시"
+    },
+    "candidate": {
+      "per10": "저PER",
+      "low_pbr": "저PBR",
+      "ncav": "NCAV",
+      "ncavFormula": "순유동자산 / 시가총액 ≥ 100%",
+      "loss": "적자 또는 이익 없음",
+      "negativeNcav": "순유동자산 음수",
+      "negativeBps": "주당 순자산 0 이하",
+      "signConflict": "순이익·EPS 부호 불일치",
+      "noProfit": "이익 정보 미확인",
+      "noBps": "순자산 정보 미확인",
+      "partialMultiples": "PER·PBR 일부 미확인",
+      "noDate": "수집 기준일 확인 필요",
+      "stalePrice": "주가 수집 후 3일 초과"
+    },
+    "homeFilters": {
+      "large_cap": {
+        "label": "대형주",
+        "description": "시가총액이 큰 순"
+      },
+      "per10": {
+        "label": "저PER",
+        "description": "PER 0 초과·10 이하 · PER 낮은 순"
+      },
+      "low_pbr": {
+        "label": "저PBR",
+        "description": "PBR 0 초과·0.5 미만 · PBR 낮은 순"
+      },
+      "ncav": {
+        "label": "NCAV",
+        "description": "순유동자산/시가총액 100% 이상 · 비율 높은 순"
+      }
+    },
+    "marketCap": {
+      "eok": "{amount}억 원",
+      "jo": "{amount}조 원"
+    },
+    "solidity": {
+      "veryStrong": "매우 탄탄",
+      "strong": "탄탄",
+      "fair": "보통",
+      "weak": "보강 필요"
+    },
+    "valueScore": {
+      "impaired": "자본잠식",
+      "tiers": {
+        "legend": "전설",
+        "treasure": "보물",
+        "diamond": "다이아",
+        "gold": "금",
+        "silver": "은",
+        "bronze": "동",
+        "iron": "철",
+        "raw": "원석",
+        "clay": "흙",
+        "explore": "탐색"
+      }
+    },
+    "valuation": {
+      "nonPositive": "기초 재무 수치가 부족하거나 계산값이 0 이하로, 양수 적정주가를 산출하지 못했습니다.",
+      "missing": "계산에 필요한 재무 수치가 부족하거나 유효하지 않습니다."
+    }
+  },
+  "financeCalc": {
+    "units": {
+      "joEok": "{jo}조 {eok}억",
+      "jo": "{jo}조",
+      "eok": "{eok}억",
+      "joEokWon": "{jo}조 {eok}억 원",
+      "joWon": "{jo}조 원",
+      "eokWon": "{eok}억 원",
+      "joShort": "{value}조",
+      "eokShort": "{value}억"
+    }
   }
 }

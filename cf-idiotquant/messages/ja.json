@@ -7740,5 +7740,91 @@
     "collFreshLabel": "収集日基準で3年以内",
     "collFreshMessage": "{detail}。収集日基準で直近3年以内の資料です。",
     "collOtherMessage": "{detail}。収集日と一部の財務基準日の差を確認できません。"
+  },
+  "utilsText": {
+    "billingCancellation": {
+      "pending": "処理待ち",
+      "approved": "承認",
+      "rejected": "却下"
+    },
+    "periods": {
+      "annual": "{end} · 年次",
+      "ytd": "{start} 〜 {end} · 累計",
+      "quarterly": "{end} · 四半期開示"
+    },
+    "candidate": {
+      "per10": "低PER",
+      "low_pbr": "低PBR",
+      "ncav": "NCAV",
+      "ncavFormula": "純流動資産 / 時価総額 ≥ 100%",
+      "loss": "赤字または利益なし",
+      "negativeNcav": "純流動資産がマイナス",
+      "negativeBps": "1株当たり純資産が0以下",
+      "signConflict": "純利益とEPSの符号が不一致",
+      "noProfit": "利益情報が未確認",
+      "noBps": "純資産情報が未確認",
+      "partialMultiples": "PER・PBRの一部が未確認",
+      "noDate": "収集基準日の確認が必要",
+      "stalePrice": "株価の収集から3日超過"
+    },
+    "homeFilters": {
+      "large_cap": {
+        "label": "大型株",
+        "description": "時価総額の大きい順"
+      },
+      "per10": {
+        "label": "低PER",
+        "description": "PER 0超・10以下 · PERの低い順"
+      },
+      "low_pbr": {
+        "label": "低PBR",
+        "description": "PBR 0超・0.5未満 · PBRの低い順"
+      },
+      "ncav": {
+        "label": "NCAV",
+        "description": "純流動資産/時価総額 100%以上 · 比率の高い順"
+      }
+    },
+    "marketCap": {
+      "eok": "{amount}億ウォン",
+      "jo": "{amount}兆ウォン"
+    },
+    "solidity": {
+      "veryStrong": "とても堅実",
+      "strong": "堅実",
+      "fair": "普通",
+      "weak": "補強が必要"
+    },
+    "valueScore": {
+      "impaired": "資本毀損",
+      "tiers": {
+        "legend": "伝説",
+        "treasure": "宝物",
+        "diamond": "ダイヤ",
+        "gold": "金",
+        "silver": "銀",
+        "bronze": "銅",
+        "iron": "鉄",
+        "raw": "原石",
+        "clay": "土",
+        "explore": "探索"
+      }
+    },
+    "valuation": {
+      "nonPositive": "基礎的な財務数値が不足しているか計算値が0以下のため、プラスの適正株価を算出できませんでした。",
+      "missing": "計算に必要な財務数値が不足しているか無効です。"
+    }
+  },
+  "financeCalc": {
+    "units": {
+      "joEok": "{jo}兆{eok}億",
+      "jo": "{jo}兆",
+      "eok": "{eok}億",
+      "joEokWon": "{jo}兆{eok}億ウォン",
+      "joWon": "{jo}兆ウォン",
+      "eokWon": "{eok}億ウォン",
+      "joShort": "{value}兆",
+      "eokShort": "{value}億"
+    }
   }
 }

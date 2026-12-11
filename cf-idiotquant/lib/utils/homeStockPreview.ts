@@ -1,11 +1,14 @@
 import { isValuationEligible } from "./stockValuationEligibility";
+import { formatKrw } from "@/i18n/money";
+import type { Locale } from "@/i18n/locales";
+import { koTranslate, type Translate } from "@/lib/utils/libText";
 
-export const HOME_STOCK_FILTERS = [
-    { id: "large_cap", label: "대형주", description: "시가총액이 큰 순" },
-    { id: "per10", label: "저PER", description: "PER 0 초과·10 이하 · PER 낮은 순" },
-    { id: "low_pbr", label: "저PBR", description: "PBR 0 초과·0.5 미만 · PBR 낮은 순" },
-    { id: "ncav", label: "NCAV", description: "순유동자산/시가총액 100% 이상 · 비율 높은 순" },
-] as const;
+// 문구는 사전 utilsText.* 에 있다. 화면은 useTranslations("utilsText") 를 마지막 인자로 넘기고, 넘기지 않으면 한국어다.
+const ko = koTranslate("utilsText");
+
+// label·description 은 한국어 원문이다. 화면 언어로는 사전 utilsText.homeFilters.<id> 를 읽는다.
+const filter = <I extends string>(id: I) => ({ id, label: ko(`homeFilters.${id}.label`), description: ko(`homeFilters.${id}.description`) });
+export const HOME_STOCK_FILTERS = [filter("large_cap"), filter("per10"), filter("low_pbr"), filter("ncav")] as const;
 export type HomeStockFilter = typeof HOME_STOCK_FILTERS[number]["id"];
 export type HomeStock = {
     ticker: string; name: string; country?: "KR" | "US"; last_price: number; per: number; pbr: number;
@@ -21,12 +24,14 @@ export type HomeStockPreview = {
 };
 
 // 수집 시총 단위는 국내 억 원, 미국 달러다.
-export function formatHomeMarketCap(value: number, country: "KR" | "US") {
+export function formatHomeMarketCap(value: number, country: "KR" | "US", locale: Locale = "ko") {
     if (!Number.isFinite(value) || value <= 0) return "—";
-    if (country === "KR" && value < 1e4) return `${value.toLocaleString("ko-KR", { maximumFractionDigits: 0 })}억 원`;
+    if (locale !== "ko") return country === "KR" ? formatKrw(value * 1e8, locale)
+        : new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(value);
+    if (country === "KR" && value < 1e4) return ko("marketCap.eok", { amount: value.toLocaleString("ko-KR", { maximumFractionDigits: 0 }) });
     if (country === "US" && value < 1e9) return `$${(value / 1e6).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}M`;
     const amount = (value / (country === "US" ? 1e9 : 1e4)).toLocaleString("ko-KR", { maximumFractionDigits: 1 });
-    return country === "US" ? `$${amount}B` : `${amount}조 원`;
+    return country === "US" ? `$${amount}B` : ko("marketCap.jo", { amount });
 }
 
 export function matchesHomeFilter(item: Pick<HomeStock, "per" | "pbr" | "ncav_ratio" | "market_cap">, filter: HomeStockFilter) {

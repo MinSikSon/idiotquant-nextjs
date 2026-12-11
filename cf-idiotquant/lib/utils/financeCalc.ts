@@ -1,23 +1,36 @@
 import { annualKrIncomeRows, annualUsReport, latestFirst } from "./financialPeriods";
+import { formatKrw } from "@/i18n/money";
+import type { Locale } from "@/i18n/locales";
+import { koTranslate } from "@/lib/utils/libText";
+
+// 조·억 단위 문구는 사전 financeCalc.units 에 있다. 한국어가 아닌 언어는 formatKrw 로 그 언어 관습대로 쓴다.
+const units = koTranslate("financeCalc");
+const n = (value: number) => value.toLocaleString();
+
+// 아래 가치평가 모델의 지표 이름·표 머리·계산식·각주·배수 문구는 한국어 원문 키다. 화면(ValuationSection)이
+// i18n/financial-labels 로 사전을 찾아 언어별로 바꾸고, "원"·"배"·"영구성장" 값은 같은 화면이 원문을 읽어 바꾼다.
+// 그래서 그 줄들은 i18n-ignore 로 둔다. title·description 은 어느 화면도 그리지 않는다.
 
 export const ONE_HUNDRED_MILLION = 100000000;
 
 // 이미 억 단위인 값을 조/억으로 포맷 (접미사 없음)
-export function fmtJoEok(eok: number): string {
+export function fmtJoEok(eok: number, locale: Locale = "ko"): string {
+  if (locale !== "ko") return formatKrw(eok * ONE_HUNDRED_MILLION, locale);
   const abs = Math.abs(eok);
   const sign = eok < 0 ? "-" : "";
   if (abs >= 10000) {
     const jo = Math.floor(abs / 10000);
     const rem = Math.round(abs % 10000);
     return rem > 0
-      ? `${sign}${jo.toLocaleString()}조 ${rem.toLocaleString()}억`
-      : `${sign}${jo.toLocaleString()}조`;
+      ? sign + units("units.joEok", { jo: n(jo), eok: n(rem) })
+      : sign + units("units.jo", { jo: n(jo) });
   }
-  return `${sign}${Math.round(abs).toLocaleString()}억`;
+  return sign + units("units.eok", { eok: n(Math.round(abs)) });
 }
 
 // 원 단위 값을 조/억 원으로 포맷
-export function fmtEok(won: number): string {
+export function fmtEok(won: number, locale: Locale = "ko"): string {
+  if (locale !== "ko") return formatKrw(won, locale);
   const abs = Math.abs(won);
   const sign = won < 0 ? "-" : "";
   const eok = Math.round(abs / ONE_HUNDRED_MILLION);
@@ -25,10 +38,10 @@ export function fmtEok(won: number): string {
     const jo = Math.floor(eok / 10000);
     const rem = eok % 10000;
     return rem > 0
-      ? `${sign}${jo.toLocaleString()}조 ${rem.toLocaleString()}억 원`
-      : `${sign}${jo.toLocaleString()}조 원`;
+      ? sign + units("units.joEokWon", { jo: n(jo), eok: n(rem) })
+      : sign + units("units.joWon", { jo: n(jo) });
   }
-  return `${sign}${eok.toLocaleString()}억 원`;
+  return sign + units("units.eokWon", { eok: n(eok) });
 }
 
 export interface ValuationRow {
@@ -129,24 +142,24 @@ export function calculateKrNcav(kiBS: any, kiChart: any): ValuationResult {
         const adjustedTarget = target / r;
         const returnPct = Number.isFinite(prpr) && prpr > 0 ? (adjustedTarget / prpr - 1) * 100 : NaN;
         return {
-            multiplier: `${r.toFixed(1)}배`,
+            multiplier: `${r.toFixed(1)}배`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Math.round(adjustedTarget)
         };
     });
 
     return {
-        title: "NCAV 청산가치 모델",
-        description: "벤자민 그레이엄의 청산가치 기반 계량 모델입니다.",
-        formula: "NCAV = 유동자산 - 총부채",
-        headers: ["가중치 (배수)", "기준가 대비", "주당 평가액"],
+        title: "NCAV 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "벤자민 그레이엄의 청산가치 기반 계량 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "NCAV = 유동자산 - 총부채", // i18n-ignore financial-labels 원문 키
+        headers: ["가중치 (배수)", "기준가 대비", "주당 평가액"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "순유동자산", value: Number.isFinite(netCurrentAsset) ? fmtEok(netCurrentAsset) : "—" },
-            { label: "총부채", value: Number.isFinite(lblt) ? fmtEok(lblt) : "—" },
-            { label: "현재가", value: `${prpr.toLocaleString()}원` }
+            { label: "순유동자산", value: Number.isFinite(netCurrentAsset) ? fmtEok(netCurrentAsset) : "—" }, // i18n-ignore financial-labels 원문 키
+            { label: "총부채", value: Number.isFinite(lblt) ? fmtEok(lblt) : "—" }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `${prpr.toLocaleString()}원` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "시가총액이 순유동자산의 2/3(약 0.67배) 이하일 때 강력한 자산 안전마진 확보로 간주합니다."
+        footerNotice: "시가총액이 순유동자산의 2/3(약 0.67배) 이하일 때 강력한 자산 안전마진 확보로 간주합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -180,19 +193,19 @@ export function calculateKrSRIM(kiBS: any, kiIS: any, kiChart: any, baseKe: numb
     });
 
     return {
-        title: "S-RIM 초과수익 모델",
-        description: "사경인 회계사의 한국형 초과이익가치 평가 모델입니다.",
-        formula: "적정 가치 = 자기자본 × (ROE / 요구수익률)",
-        headers: ["요구수익률 (Ke)", "기대 수익률", "적정 주가"],
+        title: "S-RIM 초과수익 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "사경인 회계사의 한국형 초과이익가치 평가 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "적정 가치 = 자기자본 × (ROE / 요구수익률)", // i18n-ignore financial-labels 원문 키
+        headers: ["요구수익률 (Ke)", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
             // "(연결)"을 붙여 스크리너의 ROE(EPS÷BPS, 지배주주 기준)와 구분한다 —
             // 같은 이름으로 다른 값이 보이면 데이터 오류로 오해하게 된다(아래 footerNotice 로 근거 설명).
-            { label: "ROE (연결)", value: `${ROE.toFixed(2)}%` },
-            { label: "자본총계", value: `${fmtEok(total_cptl)}` },
-            { label: "현재가", value: `${prpr.toLocaleString()}원` }
+            { label: "ROE (연결)", value: `${ROE.toFixed(2)}%` }, // i18n-ignore financial-labels 원문 키
+            { label: "자본총계", value: `${fmtEok(total_cptl)}` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `${prpr.toLocaleString()}원` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "요구수익률(Ke)은 투자자가 기대하는 최소 한계치이며, 보통 BBB- 회사채 수익률을 준용합니다. 이 모델의 ROE는 재무제표의 당기순이익÷자본총계(연결 전체, 비지배지분 포함) 기준입니다 — 종목 발굴 화면의 ROE는 EPS÷BPS(지배주주 기준)라, 지주회사처럼 자회사 비중이 큰 기업에서는 두 값이 크게 다를 수 있습니다."
+        footerNotice: "요구수익률(Ke)은 투자자가 기대하는 최소 한계치이며, 보통 BBB- 회사채 수익률을 준용합니다. 이 모델의 ROE는 재무제표의 당기순이익÷자본총계(연결 전체, 비지배지분 포함) 기준입니다 — 종목 발굴 화면의 ROE는 EPS÷BPS(지배주주 기준)라, 지주회사처럼 자회사 비중이 큰 기업에서는 두 값이 크게 다를 수 있습니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -221,24 +234,24 @@ export function calculateKrDCF(kiCF: any, kiChart: any, wacc: number = 10.0, ter
         const target = ev / lstn;
         const returnPct = prpr > 0 ? (target / prpr - 1) * 100 : 0;
         return {
-            multiplier: `영구성장 ${(tg * 100).toFixed(1)}%`,
+            multiplier: `영구성장 ${(tg * 100).toFixed(1)}%`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Math.max(0, Math.round(target))
         };
     });
 
     return {
-        title: "DCF 현금흐름할인 모델",
-        description: "미래 5개년 영업 현금 흐름을 WACC 할인율로 현가화한 모델입니다.",
-        formula: "기업가치 = ∑[FCF / (1+WACC)^t] + [Terminal Value / (1+WACC)^5]",
-        headers: ["성장률 영구 시나리오", "기대 수익률", "적정 주가"],
+        title: "DCF 현금흐름할인 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "미래 5개년 영업 현금 흐름을 WACC 할인율로 현가화한 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "기업가치 = ∑[FCF / (1+WACC)^t] + [Terminal Value / (1+WACC)^5]", // i18n-ignore financial-labels 원문 키
+        headers: ["성장률 영구 시나리오", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "영업현금흐름", value: `${fmtEok(ocf)}` },
-            { label: "할인율", value: `${wacc.toFixed(1)}%` },
-            { label: "현재가", value: `${prpr.toLocaleString()}원` }
+            { label: "영업현금흐름", value: `${fmtEok(ocf)}` }, // i18n-ignore financial-labels 원문 키
+            { label: "할인율", value: `${wacc.toFixed(1)}%` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `${prpr.toLocaleString()}원` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "영업활동현금흐름(OCF)을 FCF의 대용치로 보수적으로 할인하여 절대적 내재가치를 도출합니다."
+        footerNotice: "영업활동현금흐름(OCF)을 FCF의 대용치로 보수적으로 할인하여 절대적 내재가치를 도출합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -256,24 +269,24 @@ export function calculateKrMultipliers(kiBS: any, kiIS: any, kiChart: any): Valu
         const target = eps * targetPer;
         const returnPct = prpr > 0 ? (target / prpr - 1) * 100 : 0;
         return {
-            multiplier: `Target PER ${targetPer.toFixed(1)}배`,
+            multiplier: `Target PER ${targetPer.toFixed(1)}배`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Math.max(0, Math.round(target))
         };
     });
 
     return {
-        title: "PER Multiplier 모델",
-        description: "수익성 지표에 적정 주가수익배수 타겟을 적용하여 산출합니다.",
-        formula: "적정 주가 = EPS × Target PER",
-        headers: ["타겟 멀티플 배수", "기대 수익률", "적정 주가"],
+        title: "PER Multiplier 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "수익성 지표에 적정 주가수익배수 타겟을 적용하여 산출합니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "적정 주가 = EPS × Target PER", // i18n-ignore financial-labels 원문 키
+        headers: ["타겟 멀티플 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "주당순이익", value: `${Math.round(eps).toLocaleString()}원` },
-            { label: "주당순자산", value: `${Math.round(bps).toLocaleString()}원` },
-            { label: "현재가", value: `${prpr.toLocaleString()}원` }
+            { label: "주당순이익", value: `${Math.round(eps).toLocaleString()}원` }, // i18n-ignore financial-labels 원문 키
+            { label: "주당순자산", value: `${Math.round(bps).toLocaleString()}원` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `${prpr.toLocaleString()}원` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "업종 평균 멀티플 밴드와 비교하여 현재 주가의 상대적 위치를 트래킹합니다."
+        footerNotice: "업종 평균 멀티플 밴드와 비교하여 현재 주가의 상대적 위치를 트래킹합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -289,24 +302,24 @@ export function calculateKrPbrBand(kiBS: any, kiChart: any): ValuationResult {
         const target = bps * targetPbr;
         const returnPct = prpr > 0 ? (target / prpr - 1) * 100 : 0;
         return {
-            multiplier: `Target PBR ${targetPbr.toFixed(1)}배`,
+            multiplier: `Target PBR ${targetPbr.toFixed(1)}배`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Math.max(0, Math.round(target))
         };
     });
 
     return {
-        title: "PBR 밴드 청산가치 모델",
-        description: "순자산(장부가치) 대비 주가배율 밴드를 적용한 모델입니다.",
-        formula: "적정 주가 = BPS × Target PBR",
-        headers: ["타겟 PBR 배수", "기대 수익률", "적정 주가"],
+        title: "PBR 밴드 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "순자산(장부가치) 대비 주가배율 밴드를 적용한 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "적정 주가 = BPS × Target PBR", // i18n-ignore financial-labels 원문 키
+        headers: ["타겟 PBR 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "주당순자산", value: `${Math.round(bps).toLocaleString()}원` },
-            { label: "자본총계", value: `${fmtEok(total_cptl)}` },
-            { label: "현재가", value: `${prpr.toLocaleString()}원` }
+            { label: "주당순자산", value: `${Math.round(bps).toLocaleString()}원` }, // i18n-ignore financial-labels 원문 키
+            { label: "자본총계", value: `${fmtEok(total_cptl)}` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `${prpr.toLocaleString()}원` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "전통적 제조업이나 저PBR 밸류업 프로그램 대상 기업의 자산 하방 경직성을 확인하는 데 유용합니다."
+        footerNotice: "전통적 제조업이나 저PBR 밸류업 프로그램 대상 기업의 자산 하방 경직성을 확인하는 데 유용합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -332,24 +345,24 @@ export function calculateUsNcav(finnhub: FinnhubFinancialsAsReportedType, detail
         const adjustedTarget = target / r;
         const returnPct = Number.isFinite(last) && last > 0 ? (adjustedTarget / last - 1) * 100 : NaN;
         return {
-            multiplier: `${r.toFixed(1)}배`,
+            multiplier: `${r.toFixed(1)}배`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Number(adjustedTarget.toFixed(2))
         };
     });
 
     return {
-        title: "미국 NCAV 청산가치 모델",
+        title: "미국 NCAV 청산가치 모델", // i18n-ignore 화면에 그리지 않는 필드
         description: "Benjamin Graham's Asset-driven Strategy.",
         formula: "NCAV = Current Assets - Total Liabilities",
-        headers: ["평가 기준 (배수)", "기준가 대비", "주당 평가액"],
+        headers: ["평가 기준 (배수)", "기준가 대비", "주당 평가액"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "순유동자산", value: Number.isFinite(netCurrentAsset) ? `$${(netCurrentAsset / 1000000).toLocaleString()}M` : "—" },
-            { label: "총부채", value: Number.isFinite(lblt) ? `$${(lblt / 1000000).toLocaleString()}M` : "—" },
-            { label: "현재가", value: `$${last.toLocaleString()}` }
+            { label: "순유동자산", value: Number.isFinite(netCurrentAsset) ? `$${(netCurrentAsset / 1000000).toLocaleString()}M` : "—" }, // i18n-ignore financial-labels 원문 키
+            { label: "총부채", value: Number.isFinite(lblt) ? `$${(lblt / 1000000).toLocaleString()}M` : "—" }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `$${last.toLocaleString()}` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "청산가치가 시가총액을 압도하는 극단적 저평가 기업 발굴용 기법입니다."
+        footerNotice: "청산가치가 시가총액을 압도하는 극단적 저평가 기업 발굴용 기법입니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -377,17 +390,17 @@ export function calculateUsSRIM(finnhub: FinnhubFinancialsAsReportedType, detail
     });
 
     return {
-        title: "미국 S-RIM 모델",
+        title: "미국 S-RIM 모델", // i18n-ignore 화면에 그리지 않는 필드
         description: "Residual Income Valuation Model for US Securities.",
         formula: "Fair Value = Equity × (ROE / Ke)",
-        headers: ["요구수익률 기준(Ke)", "기대 수익률", "적정 주가"],
+        headers: ["요구수익률 기준(Ke)", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
             { label: "ROE", value: `${ROE.toFixed(2)}%` },
-            { label: "자본총계", value: `$${(total_equity / 1000000).toLocaleString()}M` },
-            { label: "현재가", value: `$${last.toLocaleString()}` }
+            { label: "자본총계", value: `$${(total_equity / 1000000).toLocaleString()}M` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `$${last.toLocaleString()}` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "순이익은 최근 연간 공시 기준입니다. 미국 채권 시장 벤치마크 수익률 스프레드를 가산하여 안전마진을 가산합니다."
+        footerNotice: "순이익은 최근 연간 공시 기준입니다. 미국 채권 시장 벤치마크 수익률 스프레드를 가산하여 안전마진을 가산합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -406,24 +419,24 @@ export function calculateUsPEG(finnhub: FinnhubFinancialsAsReportedType, detail:
         const targetPrice = eps * defaultGrowthRate * peg;
         const returnPct = (targetPrice / last - 1) * 100;
         return {
-            multiplier: `PEG ${peg.toFixed(1)}배 기준`,
+            multiplier: `PEG ${peg.toFixed(1)}배 기준`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Number(Math.max(0, targetPrice).toFixed(2))
         };
     });
 
     return {
-        title: "미국 주식 PEG 가치성장 모델",
-        description: "피터 린치의 성장성 대비 주가 수익 비율 밸류에이션 모델입니다.",
-        formula: "Target Price = EPS × 이익성장률 × Target PEG",
-        headers: ["Target PEG", "기대 수익률", "적정 주가"],
+        title: "미국 주식 PEG 가치성장 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "피터 린치의 성장성 대비 주가 수익 비율 밸류에이션 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "Target Price = EPS × 이익성장률 × Target PEG", // i18n-ignore financial-labels 원문 키
+        headers: ["Target PEG", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "Trailing PER", value: `${currentPer.toFixed(1)}배` },
-            { label: "가정 성장률", value: `${defaultGrowthRate.toFixed(1)}%` },
-            { label: "현재가", value: `$${last.toLocaleString()}` }
+            { label: "Trailing PER", value: `${currentPer.toFixed(1)}배` }, // i18n-ignore financial-labels 원문 키
+            { label: "가정 성장률", value: `${defaultGrowthRate.toFixed(1)}%` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `$${last.toLocaleString()}` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "순이익은 최근 연간 공시 기준입니다. PEG 지표가 1.0배 미만이면 성장 속도 대비 주가가 저렴함을 뜻합니다."
+        footerNotice: "순이익은 최근 연간 공시 기준입니다. PEG 지표가 1.0배 미만이면 성장 속도 대비 주가가 저렴함을 뜻합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -455,24 +468,24 @@ export function calculateUsDCF(finnhub: FinnhubFinancialsAsReportedType, detail:
         const target = ev / shar;
         const returnPct = (target / last - 1) * 100;
         return {
-            multiplier: `영구성장 ${(tg * 100).toFixed(1)}%`,
+            multiplier: `영구성장 ${(tg * 100).toFixed(1)}%`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Number(Math.max(0, target).toFixed(2))
         };
     });
 
     return {
-        title: "미국 주식 DCF 현금흐름 모델",
-        description: "미래 5개년 현금 인프라에 자본비용을 반영한 전통 할인 모델입니다.",
+        title: "미국 주식 DCF 현금흐름 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "미래 5개년 현금 인프라에 자본비용을 반영한 전통 할인 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
         formula: "Fair Value = [∑PV of FCF] + PV of Terminal Value",
-        headers: ["영구 성장률", "기대 수익률", "적정 주가"],
+        headers: ["영구 성장률", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "영업현금흐름", value: `$${(ocf / 1000000).toLocaleString()}M` },
-            { label: "할인율", value: `${wacc.toFixed(1)}%` },
-            { label: "현재가", value: `$${last.toLocaleString()}` }
+            { label: "영업현금흐름", value: `$${(ocf / 1000000).toLocaleString()}M` }, // i18n-ignore financial-labels 원문 키
+            { label: "할인율", value: `${wacc.toFixed(1)}%` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `$${last.toLocaleString()}` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "영업현금흐름은 최근 연간 공시 기준입니다. 빅테크 및 성숙기 기업의 현금 생성 능력 가치를 절대 연산합니다."
+        footerNotice: "영업현금흐름은 최근 연간 공시 기준입니다. 빅테크 및 성숙기 기업의 현금 생성 능력 가치를 절대 연산합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -490,24 +503,24 @@ export function calculateUsMultipliers(finnhub: FinnhubFinancialsAsReportedType,
         const target = eps * targetPer;
         const returnPct = (target / last - 1) * 100;
         return {
-            multiplier: `Target PER ${targetPer.toFixed(1)}배`,
+            multiplier: `Target PER ${targetPer.toFixed(1)}배`, // i18n-ignore financial-labels 원문 키
             returnPct: Number(returnPct.toFixed(2)),
             targetPrice: Number(Math.max(0, target).toFixed(2))
         };
     });
 
     return {
-        title: "미국 주식 PER Multiplier 모델",
-        description: "미국 S&P500 및 동종 멀티플을 적용한 가치 추정 모델입니다.",
-        formula: "적정 주가 = Net Income / Shares × Target PER",
-        headers: ["타겟 PER 배수", "기대 수익률", "적정 주가"],
+        title: "미국 주식 PER Multiplier 모델", // i18n-ignore 화면에 그리지 않는 필드
+        description: "미국 S&P500 및 동종 멀티플을 적용한 가치 추정 모델입니다.", // i18n-ignore 화면에 그리지 않는 필드
+        formula: "적정 주가 = Net Income / Shares × Target PER", // i18n-ignore financial-labels 원문 키
+        headers: ["타겟 PER 배수", "기대 수익률", "적정 주가"], // i18n-ignore financial-labels 원문 키
         rows,
         metrics: [
-            { label: "주당순이익", value: `$${eps.toFixed(2)}` },
-            { label: "순이익", value: `$${(net_income / 1000000).toLocaleString()}M` },
-            { label: "현재가", value: `$${last.toLocaleString()}` }
+            { label: "주당순이익", value: `$${eps.toFixed(2)}` }, // i18n-ignore financial-labels 원문 키
+            { label: "순이익", value: `$${(net_income / 1000000).toLocaleString()}M` }, // i18n-ignore financial-labels 원문 키
+            { label: "현재가", value: `$${last.toLocaleString()}` } // i18n-ignore financial-labels 원문 키
         ],
-        footerNotice: "순이익은 최근 연간 공시 기준입니다. 고성장 기술주나 전통 소비재의 상대적 밸류에이션 위치를 가늠합니다."
+        footerNotice: "순이익은 최근 연간 공시 기준입니다. 고성장 기술주나 전통 소비재의 상대적 밸류에이션 위치를 가늠합니다." // i18n-ignore financial-labels 원문 키
     };
 }
 
@@ -554,7 +567,7 @@ export function getKrSRIMTargetPrice(kiBS: any, kiIS: any, kiChart: any, baseKe:
     const ROE = total_cptl > 0 ? (thtr_ntin / total_cptl) * 100 : 0;
     const lstn = Number(kiChart?.output1?.lstn_stcn ?? 1) === 0 ? 1 : Number(kiChart?.output1?.lstn_stcn ?? 1);
     const targetPrice = baseKe > 0 ? (total_cptl * (ROE / baseKe)) / lstn : 0;
-    return `(요구수익률 ${baseKe}% 기준) 적정주가: ₩${Math.round(targetPrice).toLocaleString()}`;
+    return `(요구수익률 ${baseKe}% 기준) 적정주가: ₩${Math.round(targetPrice).toLocaleString()}`; // i18n-ignore 화면에 쓰지 않는 값(srimScore)
 }
 
 export function calculateUsNcavValue(finnhub: FinnhubFinancialsAsReportedType, detail: any) {
@@ -591,11 +604,12 @@ export function getUsNcavGrade(finnhub: FinnhubFinancialsAsReportedType, detail:
     return { grade: "F", color: "text-red-500", cardGradeColor: "from-red-500/20 via-red-900/10 to-transparent" };
 }
 
-export function formatKoreanUnit(value: number | string): string {
+export function formatKoreanUnit(value: number | string, locale: Locale = "ko"): string {
     const num = Number(value);
     if (isNaN(num) || num === 0) return "0";
+    if (locale !== "ko") return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 2 }).format(num);
     const absoluteValue = Math.abs(num);
-    if (absoluteValue >= 1000000000000) return (num / 1000000000000).toFixed(2) + "조";
-    if (absoluteValue >= 100000000) return (num / 100000000).toLocaleString(undefined, { maximumFractionDigits: 0 }) + "억";
+    if (absoluteValue >= 1000000000000) return units("units.joShort", { value: (num / 1000000000000).toFixed(2) });
+    if (absoluteValue >= 100000000) return units("units.eokShort", { value: (num / 100000000).toLocaleString(undefined, { maximumFractionDigits: 0 }) });
     return num.toLocaleString();
 }

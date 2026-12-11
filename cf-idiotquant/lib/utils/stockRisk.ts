@@ -61,11 +61,11 @@ export function isOverheated(i: any): boolean {
 }
 
 /** 시장경고 등급 — 없으면 null. */
-export function marketWarn(i: any): "투자주의" | "투자경고" | "투자위험" | null {
+export function marketWarn(i: any): "투자주의" | "투자경고" | "투자위험" | null { // i18n-ignore KIS 경고 원문 — 비교 값이며 화면은 사전으로 바꿔 보인다
     const code = String(i?.mrkt_warn_cls_code ?? "").trim();
-    if (code === "01") return "투자주의";
-    if (code === "02") return "투자경고";
-    if (code === "03") return "투자위험";
+    if (code === "01") return "투자주의"; // i18n-ignore KIS 경고 원문 — 비교 값이며 화면은 사전으로 바꿔 보인다
+    if (code === "02") return "투자경고"; // i18n-ignore KIS 경고 원문 — 비교 값이며 화면은 사전으로 바꿔 보인다
+    if (code === "03") return "투자위험"; // i18n-ignore KIS 경고 원문 — 비교 값이며 화면은 사전으로 바꿔 보인다
     return null;
 }
 

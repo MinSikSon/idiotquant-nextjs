@@ -16,6 +16,10 @@ import {
     isDelisting, isHalted, isManaged, marketWarn,
     isCautionAdvised, isOverheated, trAmtEok, LOW_TR_AMT_EOK,
 } from "./stockRisk";
+import { koTranslate, type Translate } from "@/lib/utils/libText";
+
+// 문구는 사전 utilsText.* 에 있다. 화면은 useTranslations("utilsText") 를 마지막 인자로 넘기고, 넘기지 않으면 한국어다.
+const ko = koTranslate("utilsText");
 
 /**
  * 좌표평면의 사분면.
@@ -74,8 +78,8 @@ export function riskFactor(item: any): number {
     if (isDelisting(item) || isHalted(item)) return 0.3;
 
     const warn = marketWarn(item);
-    if (isManaged(item) || warn === "투자위험") return 0.5;
-    if (warn === "투자경고") return 0.7;
+    if (isManaged(item) || warn === "투자위험") return 0.5; // i18n-ignore KIS 경고 원문 매칭
+    if (warn === "투자경고") return 0.7; // i18n-ignore KIS 경고 원문 매칭
     if (isCautionAdvised(item) || isOverheated(item)) return 0.85;
 
     // 유동성 — 지표가 좋아도 원하는 수량을 담거나 빼지 못하면 탄탄하다고 하기 어렵다.
@@ -86,20 +90,17 @@ export function riskFactor(item: any): number {
     return 1;
 }
 
-function labelOf(score: number): string {
-    if (score >= 70) return "매우 탄탄";
-    if (score >= 50) return "탄탄";
-    if (score >= 35) return "보통";
-    return "보강 필요";
+function labelOf(score: number, t: Translate): string {
+    return t(`solidity.${score >= 70 ? "veryStrong" : score >= 50 ? "strong" : score >= 35 ? "fair" : "weak"}`);
 }
 
 /** 업종 쏠림을 판단하려면 표본이 있어야 한다. 2~3종목은 몰린 게 아니라 그냥 적은 것이다. */
 const MIN_FOR_CONCENTRATION = 4;
 
-export function computeSolidity(items: any[]): SolidityBreakdown {
+export function computeSolidity(items: any[], t: Translate = ko): SolidityBreakdown {
     if (!items?.length) {
         return {
-            score: 0, label: labelOf(0), base: 0, safety: 0,
+            score: 0, label: labelOf(0, t), base: 0, safety: 0,
             points: [], trapCount: 0, riskCount: 0, concentrationPenalty: 0, topSector: null,
         };
     }
@@ -144,7 +145,7 @@ export function computeSolidity(items: any[]): SolidityBreakdown {
 
     const score = Math.max(0, Math.min(100, Math.round(adjusted) - concentrationPenalty));
     return {
-        score, label: labelOf(score), base, safety,
+        score, label: labelOf(score, t), base, safety,
         points, trapCount, riskCount, concentrationPenalty, topSector,
     };
 }

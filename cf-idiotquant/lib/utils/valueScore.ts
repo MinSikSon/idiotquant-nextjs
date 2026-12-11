@@ -1,3 +1,7 @@
+import { koTranslate, type Translate } from "@/lib/utils/libText";
+
+// 문구는 사전 utilsText.* 에 있다. 화면은 useTranslations("utilsText") 를 마지막 인자로 넘기고, 넘기지 않으면 한국어다.
+const ko = koTranslate("utilsText");
 // 저평가 점수 (게임 스코어 + 데이터 정제)
 // NCAV·PBR·PER·ROE 기준을 각각 0~1 서브점수로 환산해 가중 평균한 뒤 0~100 점수로.
 // 데이터가 없는 지표는 제외하고 남은 지표의 가중치로 정규화한다.
@@ -33,7 +37,7 @@ const num = (v: unknown) => {
   return Number.isFinite(x) ? x : NaN;
 };
 
-export function computeValueScore(item: any): ValueScore {
+export function computeValueScore(item: any, t: Translate = ko): ValueScore {
   const ncav = num(item?.ncav_ratio);
   const pbr = num(item?.pbr);
   const per = num(item?.per);
@@ -71,7 +75,7 @@ export function computeValueScore(item: any): ValueScore {
       available: Number.isFinite(eps) && Number.isFinite(bps) && bps !== 0,
       sub: bps > 0 ? clamp01((roe - 3) / (18 - 3)) : 0,
       raw: bps > 0 ? roe : -Infinity, higherBetter: true,     // 자본잠식(bps<0)은 항상 지도록 -∞로
-      valueStr: bps > 0 ? `${roe.toFixed(1)}%` : (Number.isFinite(bps) && bps < 0 ? "자본잠식" : "—"),
+      valueStr: bps > 0 ? `${roe.toFixed(1)}%` : (Number.isFinite(bps) && bps < 0 ? t("valueScore.impaired") : "—"),
     },
   ];
 
@@ -79,18 +83,19 @@ export function computeValueScore(item: any): ValueScore {
   const wsum = avail.reduce((a, p) => a + p.weight, 0);
   const score = wsum > 0 ? Math.round((avail.reduce((a, p) => a + p.weight * p.sub, 0) / wsum) * 100) : 0;
 
-  return { score, ...tier(score), parts };
+  return { score, ...tier(score, t), parts };
 }
 
-function tier(score: number): Omit<ValueScore, "score" | "parts"> {
-  if (score >= 90) return { grade: "SS", medal: "👑", label: "전설", tone: "legend" };
-  if (score >= 80) return { grade: "S", medal: "🏆", label: "보물", tone: "treasure" };
-  if (score >= 70) return { grade: "A", medal: "💎", label: "다이아", tone: "diamond" };
-  if (score >= 62) return { grade: "B", medal: "🥇", label: "금", tone: "gold" };
-  if (score >= 54) return { grade: "C", medal: "🥈", label: "은", tone: "silver" };
-  if (score >= 46) return { grade: "D", medal: "🥉", label: "동", tone: "bronze" };
-  if (score >= 38) return { grade: "E", medal: "🔩", label: "철", tone: "iron" };
-  if (score >= 30) return { grade: "F", medal: "🪨", label: "원석", tone: "raw" };
-  if (score >= 20) return { grade: "G", medal: "🟤", label: "흙", tone: "clay" };
-  return { grade: "H", medal: "🧭", label: "탐색", tone: "explore" };
+function tier(score: number, t: Translate): Omit<ValueScore, "score" | "parts"> {
+  const named = (grade: ValueScore["grade"], medal: string, tone: ValueScore["tone"]) => ({ grade, medal, label: t(`valueScore.tiers.${tone}`), tone });
+  if (score >= 90) return named("SS", "👑", "legend");
+  if (score >= 80) return named("S", "🏆", "treasure");
+  if (score >= 70) return named("A", "💎", "diamond");
+  if (score >= 62) return named("B", "🥇", "gold");
+  if (score >= 54) return named("C", "🥈", "silver");
+  if (score >= 46) return named("D", "🥉", "bronze");
+  if (score >= 38) return named("E", "🔩", "iron");
+  if (score >= 30) return named("F", "🪨", "raw");
+  if (score >= 20) return named("G", "🟤", "clay");
+  return named("H", "🧭", "explore");
 }

@@ -1,7 +1,11 @@
 import type { ValuationResult } from "./financeCalc";
+import { koTranslate, type Translate } from "@/lib/utils/libText";
+
+// 문구는 사전 utilsText.* 에 있다. 화면은 useTranslations("utilsText") 를 마지막 인자로 넘기고, 넘기지 않으면 한국어다.
+const ko = koTranslate("utilsText");
 
 /** 계산 불가 모델도 남겨 세부 카드와 요약의 모델 수를 일치시킨다. */
-export function valuationSummary(models: { type: string; result: ValuationResult }[]) {
+export function valuationSummary(models: { type: string; result: ValuationResult }[], t: Translate = ko) {
     return models.map(({ type, result }) => {
         const row = result.rows.find(r =>
             /1\.0|100|기준|적정/i.test(r.multiplier.replace(/\s+/g, ""))
@@ -12,8 +16,8 @@ export function valuationSummary(models: { type: string; result: ValuationResult
             ? row.returnPct : null;
         const notice = targetPrice !== null ? null
             : row && Number.isFinite(row.targetPrice)
-                ? "기초 재무 수치가 부족하거나 계산값이 0 이하로, 양수 적정주가를 산출하지 못했습니다."
-                : "계산에 필요한 재무 수치가 부족하거나 유효하지 않습니다.";
+                ? t("valuation.nonPositive")
+                : t("valuation.missing");
         return { type, targetPrice, returnPct, notice };
     });
 }
@@ -41,9 +45,9 @@ export function scanValuationSummary(item: {
     const profitable = !(item.is_us && item.net_income != null && item.net_income <= 0);
     const precision = item.is_us ? 100 : 1;
     const models = [
-        { label: 'NCAV', basis: '1배', target: ncav },
-        { label: 'PER', basis: `${PER_VALUATION_MULTIPLE}배`, target: profitable ? perTargetPrice(item.eps) : null },
-        { label: 'PBR', basis: '1배', target: positive(item.bps) ? item.bps : null },
+        { label: 'NCAV', basis: '1배', target: ncav }, // i18n-ignore 배수 원문 — 관심종목 행이 언어별로 × · 倍 로 바꾼다
+        { label: 'PER', basis: `${PER_VALUATION_MULTIPLE}배`, target: profitable ? perTargetPrice(item.eps) : null }, // i18n-ignore 배수 원문
+        { label: 'PBR', basis: '1배', target: positive(item.bps) ? item.bps : null }, // i18n-ignore 배수 원문
     ];
     return models.map(({ label, basis, target }) => {
         const targetPrice = positive(target) && Math.round(target * precision) > 0 ? Math.round(target * precision) / precision : null;

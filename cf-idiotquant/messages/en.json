@@ -7740,5 +7740,91 @@
     "collFreshLabel": "Within 3 years of the collection date",
     "collFreshMessage": "{detail}. The data is from within 3 years of the collection date.",
     "collOtherMessage": "{detail}. The gap between the collection date and some financial dates cannot be determined."
+  },
+  "utilsText": {
+    "billingCancellation": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "periods": {
+      "annual": "{end} · Annual",
+      "ytd": "{start} – {end} · Year to date",
+      "quarterly": "{end} · Quarterly filing"
+    },
+    "candidate": {
+      "per10": "Low P/E",
+      "low_pbr": "Low P/B",
+      "ncav": "NCAV",
+      "ncavFormula": "Net current assets / market cap ≥ 100%",
+      "loss": "Loss or no earnings",
+      "negativeNcav": "Negative net current assets",
+      "negativeBps": "Book value per share ≤ 0",
+      "signConflict": "Net income and EPS signs disagree",
+      "noProfit": "Earnings not confirmed",
+      "noBps": "Book value not confirmed",
+      "partialMultiples": "P/E or P/B partly unconfirmed",
+      "noDate": "Check the collection date",
+      "stalePrice": "Price collected over 3 days ago"
+    },
+    "homeFilters": {
+      "large_cap": {
+        "label": "Large cap",
+        "description": "Largest market cap first"
+      },
+      "per10": {
+        "label": "Low P/E",
+        "description": "P/E above 0 and at most 10 · lowest P/E first"
+      },
+      "low_pbr": {
+        "label": "Low P/B",
+        "description": "P/B above 0 and below 0.5 · lowest P/B first"
+      },
+      "ncav": {
+        "label": "NCAV",
+        "description": "Net current assets / market cap ≥ 100% · highest ratio first"
+      }
+    },
+    "marketCap": {
+      "eok": "₩{amount} hundred million",
+      "jo": "₩{amount} trillion"
+    },
+    "solidity": {
+      "veryStrong": "Very solid",
+      "strong": "Solid",
+      "fair": "Fair",
+      "weak": "Needs work"
+    },
+    "valueScore": {
+      "impaired": "Capital impaired",
+      "tiers": {
+        "legend": "Legend",
+        "treasure": "Treasure",
+        "diamond": "Diamond",
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze",
+        "iron": "Iron",
+        "raw": "Ore",
+        "clay": "Clay",
+        "explore": "Explore"
+      }
+    },
+    "valuation": {
+      "nonPositive": "Basic financial figures are missing or the result is 0 or below, so no positive fair price could be calculated.",
+      "missing": "The financial figures needed for the calculation are missing or invalid."
+    }
+  },
+  "financeCalc": {
+    "units": {
+      "joEok": "{jo} trillion {eok} hundred million",
+      "jo": "{jo} trillion",
+      "eok": "{eok} hundred million",
+      "joEokWon": "₩{jo} trillion {eok} hundred million",
+      "joWon": "₩{jo} trillion",
+      "eokWon": "₩{eok} hundred million",
+      "joShort": "{value} trillion",
+      "eokShort": "{value} hundred million"
+    }
   }
 }
