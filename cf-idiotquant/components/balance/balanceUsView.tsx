@@ -549,7 +549,12 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         />
       }
       orderNotice={session?.user?.id && balanceKey && (
-        <TradingOrderReviewBanner key={`${session.user.id}:${balanceKey}`} country="US" account={balanceKey} />
+        <TradingOrderReviewBanner
+          key={`${session.user.id}:${isMaster}:${balanceKey}`}
+          country="US"
+          account={balanceKey}
+          adminView={isMaster && balanceKey !== String(session.user.id)}
+        />
       )}
       navSections={navSections}
       mobileTab={mobileTab}
