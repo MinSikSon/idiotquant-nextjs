@@ -11,7 +11,7 @@ import {
     DISCOVERY_PRESETS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe, type DiscoveryStrategy,
 } from '../discovery';
-import { InvestmentBuild } from './InvestmentBuild';
+import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
 import styles from './build.module.css';
 
 const STRATEGY_ICONS = {
@@ -27,13 +27,15 @@ export function useDiscoveryText(): BuildTranslate {
 
 const STRATEGY_TIP_ID = 'discovery-strategy-tip';
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCounts, onApply, guideRequest, points = BUILD_POINTS }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = BUILD_POINTS }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
-    marketCounts?: { label: string; count: number | null }[];
+    /** 국내·미국을 함께 볼 때 시장별 종목 수. 하단 바와 스킬 시트의 레벨별 수에 쓴다. */
+    marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
     onApply: () => void;
+    applyLabel?: string;
     guideRequest: number;
     points?: number;
 }) {
@@ -113,7 +115,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             countFor={build => countFor({ ...recipe, build })}
             onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
             onApply={onApply}
-            marketCounts={marketCounts}
+            applyLabel={applyLabel}
+            marketCountFor={marketCountFor && (build => marketCountFor({ ...recipe, build }))}
             activation={{
                 isDisabled: id => recipe.disabled?.includes(id) ?? false,
                 toggle: id => onChange(toggleDiscoverySkill(recipe, id)),

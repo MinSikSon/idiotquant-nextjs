@@ -3467,7 +3467,8 @@
     "nicknameLength": "Nicknames must be 2–20 characters.",
     "nicknameMonthly": "You can change your nickname once a month.",
     "usageLimitExceeded": "You’ve reached your usage limit. Please upgrade your plan!",
-    "earlyAccessRequired": "Start early access to use this feature."
+    "earlyAccessRequired": "Start early access to use this feature.",
+    "invalidBuild": "Check the build."
   },
   "admin": {
     "logo": {
@@ -7530,6 +7531,15 @@
     "levelRow": "Level {level} · {label}",
     "lockedDesc": "To add this filter: {requirement}",
     "presetLevel": "{label} · Preset",
-    "faqResultsQuestion": "What should I check in the screening results?"
+    "faqResultsQuestion": "What should I check in the screening results?",
+    "marketBoth": "Both",
+    "saveBuild": "Save build",
+    "buildSaved": "Build saved to your account.",
+    "saveFailed": "Couldn't save the build. Please try again.",
+    "previewTop": "{market} top {count}",
+    "previewMarketTotal": "{count} stocks",
+    "previewMarketAll": "All {market}",
+    "chooseMarket": "Which market do you want to see?",
+    "marketResults": "{market} results"
   }
 }

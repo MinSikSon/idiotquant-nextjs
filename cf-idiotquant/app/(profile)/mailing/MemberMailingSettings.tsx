@@ -84,9 +84,9 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         mergeCounts("US", usPreviewResult?.data);
     }
     const countFor = (variant: Build) => counts[`${previewCountry}:${buildSetting(variant, off)}`] ?? null;
-    const marketCounts = bothMarkets ? [
-        { label: t("countKR"), date: scanDates.KR, count: counts[`KR:${digits}`] ?? null },
-        { label: t("countUS"), date: scanDates.US, count: counts[`US:${digits}`] ?? null },
+    const marketCountFor = bothMarkets ? (variant: Build) => [
+        { label: t("countKR"), date: scanDates.KR, count: counts[`KR:${buildSetting(variant, off)}`] ?? null },
+        { label: t("countUS"), date: scanDates.US, count: counts[`US:${buildSetting(variant, off)}`] ?? null },
     ] : undefined;
     const form = useRef<HTMLFormElement>(null);
     const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -512,7 +512,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                             }}
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={t("applyBuild")}
-                            countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCounts={marketCounts}
+                            countLabel={scanDates[previewCountry] ? t("countLabelDated", { date: scanDates[previewCountry] }) : t("countLabel")} marketCountFor={marketCountFor}
                             onCountsClick={showMail} countsLabel={t("liveOpen")} countCap={MAILING_PICKS_PER_MARKET} guideEveryVisit={!signedIn}
                             points={settings?.points} onShare={claimShare}
                             pointsDetail={settings && <BuildAchievements achievements={settings.achievements ?? []} subscribedAt={settings.subscribedAt} />} />

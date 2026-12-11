@@ -3467,7 +3467,8 @@
     "nicknameLength": "닉네임은 2~20자로 입력해 주세요.",
     "nicknameMonthly": "닉네임은 한 달에 한 번만 변경할 수 있습니다.",
     "usageLimitExceeded": "사용 횟수를 초과했습니다. 플랜을 업그레이드 하세요!",
-    "earlyAccessRequired": "얼리액세스를 시작해야 이용할 수 있습니다."
+    "earlyAccessRequired": "얼리액세스를 시작해야 이용할 수 있습니다.",
+    "invalidBuild": "빌드를 확인해 주세요."
   },
   "admin": {
     "logo": {
@@ -7530,6 +7531,15 @@
     "previewScore": "{score}점",
     "strategyStepHint": "고르면 그 빌드로 채워지고, 아래에서 다듬어요",
     "buildStep": "투자 빌드",
-    "buildStepHint": "포인트로 조건 다듬기"
+    "buildStepHint": "포인트로 조건 다듬기",
+    "marketBoth": "함께",
+    "saveBuild": "빌드 저장",
+    "buildSaved": "빌드를 계정에 저장했어요.",
+    "saveFailed": "빌드를 저장하지 못했어요. 다시 시도해 주세요.",
+    "previewTop": "{market} 상위 {count}",
+    "previewMarketTotal": "{count}종목",
+    "previewMarketAll": "{market} 전체 보기",
+    "chooseMarket": "어느 시장 결과를 볼까요?",
+    "marketResults": "{market} 결과 보기"
   }
 }

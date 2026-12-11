@@ -3467,7 +3467,8 @@
     "nicknameLength": "ニックネームは2〜20文字で入力してください。",
     "nicknameMonthly": "ニックネームの変更は月1回までです。",
     "usageLimitExceeded": "利用回数の上限に達しました。プランをアップグレードしてください！",
-    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。"
+    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。",
+    "invalidBuild": "ビルドを確認してください。"
   },
   "admin": {
     "logo": {
@@ -7530,6 +7531,15 @@
     "levelRow": "{level}段階 · {label}",
     "lockedDesc": "この条件を追加するには{requirement}",
     "presetLevel": "{label} · 基本戦略",
-    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？"
+    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？",
+    "marketBoth": "両方",
+    "saveBuild": "ビルドを保存",
+    "buildSaved": "ビルドをアカウントに保存しました。",
+    "saveFailed": "ビルドを保存できませんでした。もう一度お試しください。",
+    "previewTop": "{market} 上位 {count}",
+    "previewMarketTotal": "{count}銘柄",
+    "previewMarketAll": "{market}をすべて見る",
+    "chooseMarket": "どの市場の結果を見ますか？",
+    "marketResults": "{market}の結果を見る"
   }
 }
