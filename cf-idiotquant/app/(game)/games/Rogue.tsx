@@ -19,6 +19,8 @@
 
 import { PageShareTools } from "@/components/page-share";
 import { useCallback, useRef, useState } from "react";
+import { useLocale, useMessages } from "next-intl";
+import { setRogueLocale, tr, trRich, trText } from "@/lib/rogue/i18n";
 import type { DataConnection, Peer } from "peerjs";
 import { loadOnlineConfig, onlineErrorMessage } from "@/lib/rogue/online";
 
@@ -117,35 +119,35 @@ import { billOf, forSale, inShop, price, shopkeeperOf } from "@/lib/rogue/shop";
 
 const FLOOR_EVENT_BANNER: Record<string, { title: string; desc: string; icon: string }> = {
     fog: {
-        title: "짙은 안개",
-        desc: "한 치 앞도 보이지 않아 시야가 2칸으로 극도로 좁아집니다.",
+        get title() { return tr("rogueUi.FLOOR_EVENT_BANNER.m1"); },
+        get desc() { return tr("rogueUi.FLOOR_EVENT_BANNER.m2"); },
         icon: "🌫️",
     },
     frenzy: {
-        title: "광기의 둥지",
-        desc: "몬스터들이 흥분 상태에 빠져 신속하게 움직입니다!",
+        get title() { return tr("rogueUi.FLOOR_EVENT_BANNER.m3"); },
+        get desc() { return tr("rogueUi.FLOOR_EVENT_BANNER.m4"); },
         icon: "⚡",
     },
     vault: {
-        title: "고대 보물창고",
-        desc: "어딘가에 막대한 금화와 진귀한 보석들이 숨겨져 있습니다.",
+        get title() { return tr("rogueUi.FLOOR_EVENT_BANNER.m5"); },
+        get desc() { return tr("rogueUi.FLOOR_EVENT_BANNER.m6"); },
         icon: "💰",
     },
     armory_floor: {
-        title: "버려진 무기고",
-        desc: "오래된 모루와 다양한 장비들이 널브러져 있습니다.",
+        get title() { return tr("rogueUi.FLOOR_EVENT_BANNER.m7"); },
+        get desc() { return tr("rogueUi.FLOOR_EVENT_BANNER.m8"); },
         icon: "⚔️",
     },
 };
 
 function runGoals(depth: number, hasAmulet: boolean, won: boolean) {
     return [
-        { label: "지하 5층 돌파", done: depth >= 5 },
-        { label: "지하 10층 도달", done: depth >= 10 },
-        { label: "지하 20층 도달", done: depth >= 20 },
-        { label: "지하 26층 도달", done: depth >= 26 },
-        { label: "옌더의 증표 획득", done: hasAmulet },
-        { label: "증표를 들고 탈출", done: won },
+        { label: tr("rogueUi.runGoals.m1"), done: depth >= 5 },
+        { label: tr("rogueUi.runGoals.m2"), done: depth >= 10 },
+        { label: tr("rogueUi.runGoals.m3"), done: depth >= 20 },
+        { label: tr("rogueUi.runGoals.m4"), done: depth >= 26 },
+        { label: tr("rogueUi.runGoals.m5"), done: hasAmulet },
+        { label: tr("rogueUi.runGoals.m6"), done: won },
     ];
 }
 
@@ -155,10 +157,10 @@ function RunGoalList({ depth, hasAmulet, won }: { depth: number; hasAmulet: bool
     const next = goals.find((goal) => !goal.done);
 
     return (
-        <section aria-label="이번 판 목표" className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
+        <section aria-label={tr("rogueUi.RunGoalList.m3")} className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="font-bold text-[var(--rg-strong)]">이번 판 목표</h3>
-                <span className="text-xs font-semibold text-[var(--rg-label)]">{achieved} / {goals.length} 달성</span>
+                <h3 className="font-bold text-[var(--rg-strong)]">{tr("rogueUi.RunGoalList.m3")}</h3>
+                <span className="text-xs font-semibold text-[var(--rg-label)]">{trRich("rogueUi.RunGoalList.m1", { achieved: achieved, length: goals.length })}</span>
             </div>
             <ul className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
                 {goals.map((goal) => (
@@ -170,7 +172,7 @@ function RunGoalList({ depth, hasAmulet, won }: { depth: number; hasAmulet: bool
                     </li>
                 ))}
             </ul>
-            {next && <p className="mt-2 text-xs text-[var(--rg-faint)]">다음 목표 · {next.label}</p>}
+            {next && <p className="mt-2 text-xs text-[var(--rg-faint)]">{trRich("rogueUi.RunGoalList.m2", { label: next.label })}</p>}
         </section>
     );
 }
@@ -209,7 +211,8 @@ function Msg({ text, heroes }: { text: string; heroes: GameState["heroes"] }) {
     // 그 표식을 이름으로 읽는다 — 이름을 바꿔도 지난 기록과 네트워크 판의 문법은 같다.
     // `▸`는 행동한 사람, 없는 것은 허기처럼 그 사람의 상태가 바뀐 기록이다.
     const m = /^([1-4])P(▸)? /.exec(body);
-    if (!m) return <>{text}</>;
+    // 네트워크 안내(`note`)는 한국어 원문으로 쌓인다 — 화면에서 지금 언어로 바꾼다.
+    if (!m) return <>{trText(text)}</>;
     const who = Number(m[1]) - 1;
     const label = heroes[who]?.nick ?? `${m[1]}P`;
     return (
@@ -218,7 +221,7 @@ function Msg({ text, heroes }: { text: string; heroes: GameState["heroes"] }) {
             <span className="font-bold" style={{ color: PARTY_INK[who] }}>
                 {label}{m[2] ?? ""}
             </span>{" "}
-            {body.slice(m[0].length)}
+            {trText(body.slice(m[0].length))}
         </>
     );
 }
@@ -228,13 +231,13 @@ function RunHighlights({ logs, heroes }: { logs: string[]; heroes?: GameState["h
     if (dangers.length === 0 && finds.length === 0) return null;
 
     const groups = [
-        { title: "위험했던 순간", icon: "⚠", entries: dangers, ink: "var(--rg-trap)" },
-        { title: "좋은 아이템 획득", icon: "✦", entries: finds, ink: "var(--rg-amulet)" },
+        { title: tr("rogueUi.groups.m1"), icon: "⚠", entries: dangers, ink: "var(--rg-trap)" },
+        { title: tr("rogueUi.groups.m2"), icon: "✦", entries: finds, ink: "var(--rg-amulet)" },
     ];
 
     return (
         <section className="mb-3 rounded-[4px] border border-[var(--rg-line)] bg-[var(--rg-raised)] p-3">
-            <h4 className="mb-2 text-sm font-bold text-[var(--rg-strong)]">이번 모험의 주요 순간</h4>
+            <h4 className="mb-2 text-sm font-bold text-[var(--rg-strong)]">{tr("rogueUi.RunHighlights.m1")}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
                 {groups.map((group) => group.entries.length > 0 && (
                     <div key={group.title} className="min-w-0">
@@ -291,12 +294,12 @@ function OriginTag({
 }
 
 const ORIGIN_STATS = [
-    { key: "baseStr", short: "St", name: "힘", description: "공격 명중·피해와 들 수 있는 무게를 정합니다." },
-    { key: "baseDex", short: "Dx", name: "민첩", description: "공격 명중과 회피에 보정치를 더합니다." },
-    { key: "baseCon", short: "Co", name: "건강", description: "레벨업 체력·고레벨 회복량과 들 수 있는 무게를 정합니다." },
-    { key: "baseInt", short: "In", name: "지능", description: "마법책 학습과 마법 계열 직업의 주문 시전을 돕습니다." },
-    { key: "baseWis", short: "Wi", name: "지혜", description: "마력 성장과 나머지 직업의 주문 시전을 돕습니다." },
-    { key: "baseCha", short: "Ch", name: "매력", description: "상점에서 물건을 사는 가격에 영향을 줍니다." },
+    { key: "baseStr", short: "St", get name() { return tr("rogueUi.ORIGIN_STATS.m1"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m2"); } },
+    { key: "baseDex", short: "Dx", get name() { return tr("rogueUi.ORIGIN_STATS.m3"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m4"); } },
+    { key: "baseCon", short: "Co", get name() { return tr("rogueUi.ORIGIN_STATS.m5"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m6"); } },
+    { key: "baseInt", short: "In", get name() { return tr("rogueUi.ORIGIN_STATS.m7"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m8"); } },
+    { key: "baseWis", short: "Wi", get name() { return tr("rogueUi.ORIGIN_STATS.m9"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m10"); } },
+    { key: "baseCha", short: "Ch", get name() { return tr("rogueUi.ORIGIN_STATS.m11"); }, get description() { return tr("rogueUi.ORIGIN_STATS.m12"); } },
 ] as const;
 
 function OriginStatRadar({ origin, className }: { origin: OriginDef; className: string }) {
@@ -331,7 +334,7 @@ function OriginStatRadar({ origin, className }: { origin: OriginDef; className: 
 }
 
 /** 상대 책상의 이름 — 온라인에서 상대 줄에 붙는다. */
-const DESK_DOING: Record<DeskMode, string> = { none: "", pack: "배낭 보는 중", picker: "고르는 중", aim: "겨누는 중" };
+const DESK_DOING: Record<DeskMode, string> = { none: "", get pack() { return tr("rogueUi.DESK_DOING.m1"); }, get picker() { return tr("rogueUi.DESK_DOING.m2"); }, get aim() { return tr("rogueUi.DESK_DOING.m3"); } };
 
 const KEY_DIRS: Record<string, [number, number]> = {
     h: [-1, 0], ArrowLeft: [-1, 0],
@@ -468,7 +471,7 @@ function askNick(ask = true): string | undefined {
     if (!ask) return had;
     let typed: string | null;
     try {
-        typed = window.prompt(`지도에 적을 이름 (한글·영문·숫자·기호, ${NICK_MAX}자)`, had ?? "");
+        typed = window.prompt(tr("rogueUi.askNick.m1", { NICK_MAX }), had ?? "");
     } catch {
         // 앱 내 브라우저에서 prompt를 지원하지 않아도 접속은 계속한다.
         return had;
@@ -633,7 +636,7 @@ function ConnectionNotice({ online, netText, netLost, onLeave, onCopyInvite }: {
                             onClick={onLeave}
                             className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
                         >
-                            기다리지 않고 나가기
+                            {tr("rogueUi.ConnectionNotice.m1")}
                         </button>
                     )}
                     {online === "host" && (
@@ -642,7 +645,7 @@ function ConnectionNotice({ online, netText, netLost, onLeave, onCopyInvite }: {
                             onClick={onCopyInvite}
                             className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-0.5 hover:bg-[var(--rg-raised)]"
                         >
-                            초대 링크 복사
+                            {tr("rogueUi.ConnectionNotice.m2")}
                         </button>
                     )}
                 </div>
@@ -652,6 +655,8 @@ function ConnectionNotice({ online, netText, netLost, onLeave, onCopyInvite }: {
 }
 
 export default function Rogue() {
+    // 엔진과 표가 만드는 문장의 언어를 그리기 전에 맞춘다(`lib/rogue/i18n.ts`).
+    setRogueLocale(useLocale(), useMessages());
     const [state, setState] = useState<GameState | null>(null);
     const [sheet, setSheet] = useState<
         "none" | "log" | "help" | "graves" | "options" | "bestiary" | "origins" | "status" | "roomCode"
@@ -872,8 +877,8 @@ export default function Rogue() {
 
         // 2. 이번 턴에 새롭게 추가된 메시지만 분석
         const newMsgs = state.messages.slice(prev.messagesLen);
-        const hasCritMsg = newMsgs.some((m) => m.includes("치명타") || m.includes("CRIT") || m.includes("급소를 찔렀다"));
-        const hasPhoenixMsg = newMsgs.some((m) => m.includes("불사조의 깃털이 타오르며"));
+        const hasCritMsg = newMsgs.some((m) => m.includes(tr("rogueUi.hasCritMsg.m1")) || m.includes("CRIT") || m.includes(tr("rogueUi.hasCritMsg.m2")));
+        const hasPhoenixMsg = newMsgs.some((m) => m.includes(tr("rogueUi.hasPhoenixMsg.m1")));
         const advanced = state.heroes.find((h, i) => (prev.heroes[i]?.level ?? h.level) < ADVANCE_LEVEL && h.level >= ADVANCE_LEVEL);
         if (advanced) {
             setAdvanceBanner(advanced.origin ?? "knight");
@@ -928,9 +933,9 @@ export default function Rogue() {
             if (h.origin === "knight" && h.level >= ADVANCE_LEVEL && was.hp > h.maxHp / 2 && h.hp <= h.maxHp / 2) {
                 flashes[heroKey] = { ink: "var(--rg-armor)", bg: "rgba(234, 179, 8, 0.25)" };
             }
-            if (newMsgs.some((m) => m.includes("연막")) && h.origin === "rogue") {
+            if (newMsgs.some((m) => m.includes(tr("rogueUi.updateCombatFeedback.m1"))) && h.origin === "rogue") {
                 flashes[heroKey] = { ink: "var(--rg-faint)", bg: "rgba(100, 116, 139, 0.3)" };
-            } else if (newMsgs.some((m) => m.includes("비전 통찰")) && h.origin === "scholar") {
+            } else if (newMsgs.some((m) => m.includes(tr("rogueUi.updateCombatFeedback.m2"))) && h.origin === "scholar") {
                 flashes[heroKey] = { ink: "var(--rg-scroll)", bg: "rgba(168, 85, 247, 0.25)" };
             }
         }
@@ -1211,7 +1216,7 @@ export default function Rogue() {
                 broadcast({ t: "init", state: serialize(next) });
                 return next;
             });
-            note("동료를 내보냈다. 방은 그대로 열려 있다.");
+            note("동료를 내보냈다. 방은 그대로 열려 있다."); // i18n-ignore
         },
         [note, syncGuests, broadcast],
     );
@@ -1317,7 +1322,7 @@ export default function Rogue() {
         setRoom(code);
         setLinked(false);
         setGuests([]);
-        setNetStatus("온라인 서버에 방을 등록하는 중…");
+        setNetStatus(tr("rogueUi.hostRoom.m1"));
         watchPeer(peer, () => {
             if (net.current?.peer !== peer) return;
             setNetStatus(onlineErrorMessage("network", ice.relay));
@@ -1460,7 +1465,7 @@ export default function Rogue() {
                         broadcast({ t: "init", state: serialize(next) });
                         return next;
                     });
-                    note("동료가 방을 나갔다.");
+                    note(tr("rogueUi.hostRoom.m2"));
                     return;
                 }
                 if (m?.t !== "cmd" || !m.cmd) return;
@@ -1482,7 +1487,7 @@ export default function Rogue() {
                 n.guests.delete(conn);
                 const s = stateRef.current;
                 if (s) syncGuests(s);
-                note("동료가 끊겼다 — 같은 방에서 기다린다.");
+                note(tr("rogueUi.hostRoom.m3"));
             });
         });
     }, [note, retry, broadcast, syncGuests]);
@@ -1510,7 +1515,7 @@ export default function Rogue() {
         setOnline("guest");
         setRoom(code);
         setLinked(false);
-        setNetStatus((current) => current ?? "온라인 연결 서버에 접속 중…");
+        setNetStatus((current) => current ?? "온라인 연결 서버에 접속 중…"); // i18n-ignore
         const { Peer } = await import("peerjs");
         const ice = await loadOnlineConfig();
         if (attempt !== netAttempt.current) return;
@@ -1533,7 +1538,7 @@ export default function Rogue() {
         peer.on("error", (error) => failed(error.type));
         peer.on("open", () => {
             if (net.current?.peer !== peer) return;
-            setNetStatus("방장에게 연결 요청 중…");
+            setNetStatus("방장에게 연결 요청 중…"); // i18n-ignore
             const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
             net.current = { role: "guest", peer, conn };
             const handshake: RoomHandshake = { timedOut: () => failed("room-timeout") };
@@ -1541,7 +1546,7 @@ export default function Rogue() {
             conn.on("error", () => failed("webrtc"));
             conn.on("open", () => {
                 if (net.current?.peer !== peer) return;
-                setNetStatus("방장 정보를 받는 중…");
+                setNetStatus("방장 정보를 받는 중…"); // i18n-ignore
                 handshake.deadline = Date.now() + CONNECT_MS;
                 // **이어졌다고 `linked` 가 서지는 않는다** — 판을 받아야(`init`) 같이 보는 것이다.
                 // 안 그러면 아직 자리도 없는데 키가 먹어, 방장 쪽에서 없는 영웅을 움직이게 된다.
@@ -1605,17 +1610,17 @@ export default function Rogue() {
                         setPeerModes((pm) => ({ ...pm, [m.who!]: m.mode }));
                     }
                 } else if (m?.t === "kick") {
-                    closeRoomRef.current("방장이 나를 내보냈다. 내 판으로 돌아왔다.");
+                    closeRoomRef.current("방장이 나를 내보냈다. 내 판으로 돌아왔다."); // i18n-ignore
                 } else if (m?.t === "bye") {
-                    closeRoomRef.current("방장의 판이 끝나 방이 닫혔다. 내 판으로 돌아왔다.");
+                    closeRoomRef.current("방장의 판이 끝나 방이 닫혔다. 내 판으로 돌아왔다."); // i18n-ignore
                 } else if (m?.t === "full") {
-                    closeRoomRef.current("방이 다 찼다(최대 " + (MAX_PARTY - 1) + "명). 내 판으로 돌아왔다.");
+                    closeRoomRef.current("방이 다 찼다(최대 " + (MAX_PARTY - 1) + "명). 내 판으로 돌아왔다."); // i18n-ignore
                 }
             });
             conn.on("close", () => {
                 if (net.current?.peer !== peer) return;
                 setLinked(false);
-                note("방장과 끊겼다 — 다시 잇는 중…");
+                note("방장과 끊겼다 — 다시 잇는 중…"); // i18n-ignore
                 again();
             });
         });
@@ -1653,7 +1658,7 @@ export default function Rogue() {
             const saved = readRoomRecord();
             if (!saved?.code) return;
             setLinked(false);
-            note("방으로 다시 잇는 중…");
+            note("방으로 다시 잇는 중…"); // i18n-ignore
             retry(current.peer, () => joinRoom(saved.code!, saved.origin), 0);
         };
         const onKey = (event: KeyboardEvent) => keyboardHandler.current?.(event);
@@ -1708,8 +1713,8 @@ export default function Rogue() {
     const copyInvite = useCallback(() => {
         if (!room) return;
         const url = `${location.origin}${location.pathname}?room=${room}`;
-        const said = () => note(`초대 링크를 복사했다 — ${url}`);
-        navigator.clipboard?.writeText(url).then(said, () => note(`초대 링크: ${url}`)) ?? note(`초대 링크: ${url}`);
+        const said = () => note(tr("rogueUi.said.m1", { url }));
+        navigator.clipboard?.writeText(url).then(said, () => note(tr("rogueUi.copyInvite.m1", { url }))) ?? note(tr("rogueUi.copyInvite.m1", { url }));
     }, [room, note]);
 
     // 새로고침·탭을 닫았다 연 뒤에도 **들어 있던 방으로** 돌아간다.
@@ -1770,7 +1775,7 @@ export default function Rogue() {
     const pickOrigin = (origin: HeroOrigin) => {
         const f = originFor;
         if ((f.t === "new" || f.t === "host") && state?.phase === "playing" &&
-            !window.confirm("직업을 확정하면 현재 판이 지워집니다. 새 판을 시작할까요? 현재 판은 되돌릴 수 없습니다.")) return;
+            !window.confirm(tr("rogueUi.pickOrigin.m1"))) return;
         setOriginFor({ t: "new" });
         if (f.t === "host") {
             // 방을 열기 전에 방장의 시작 장비부터 정한다. 손님은 이미 `peek` 뒤에 같은
@@ -1802,7 +1807,7 @@ export default function Rogue() {
             const n = net.current;
             const conn = n?.role === "guest" ? n.conn : undefined;
             if (!conn?.open) {
-                note("방장과 끊겼다 — 직업 선택을 보낼 수 없다.");
+                note(tr("rogueUi.pickOrigin.m2"));
                 return;
             }
             if (room) writeRoomRecord({ role: "guest", code: room, origin });
@@ -1838,7 +1843,7 @@ export default function Rogue() {
         // 새 던전은 방장이 하나만 만든다. 손님도 방에 남아, 방장이 보낸 새 `init`을
         // 받으면 같은 방·같은 파티로 곧바로 이어서 한다.
         if (online === "guest") {
-            note("방장이 새 판을 열기를 기다린다.");
+            note("방장이 새 판을 열기를 기다린다."); // i18n-ignore
             return;
         }
         setOriginFor({ t: "new" });
@@ -1851,33 +1856,33 @@ export default function Rogue() {
         const url = sharedRunUrl(location.href, { seed: state.seed, origin: hero.origin ?? "knight" });
         try {
             await navigator.clipboard.writeText(url);
-            setSeedLinkNote(`시드 ${state.seed} 링크를 복사했다 — 같은 직업으로 새 던전이 열린다.`);
+            setSeedLinkNote(tr("rogueUi.copySeedLink.m1", { seed: state.seed }));
         } catch {
             // 권한 없는 브라우저에서도 링크를 잃지 않는다. 직접 복사할 수 있게 한 번 보여 준다.
-            window.prompt("시드 공유 링크", url);
-            setSeedLinkNote("시드 링크를 열었다 — 복사해서 동료에게 보내면 된다.");
+            window.prompt(tr("rogueUi.copySeedLink.m2"), url);
+            setSeedLinkNote(tr("rogueUi.copySeedLink.m3"));
         }
     }, [state, who]);
 
     const shareTombSummary = useCallback(async (tomb: Tomb) => {
         const origin = tomb.hero?.origin ? ORIGINS[tomb.hero.origin]?.name : undefined;
         const summary = [
-            tomb.won ? "★ 던전 탈출 성공" : `† ${tomb.epitaph}`,
+            tomb.won ? tr("rogueUi.summary.m1") : `† ${tomb.epitaph}`,
             origin,
-            `점수 ${tombScore(tomb)}점 · 지하 ${tomb.depth}층 · ${tomb.turns}턴 · 금화 ${tomb.gold}G`,
+            tr("rogueUi.summary.m2", { tombScore: tombScore(tomb), depth: tomb.depth, turns: tomb.turns, gold: tomb.gold }),
         ].filter(Boolean).join("\n");
         try {
             if (navigator.share) {
-                await navigator.share({ title: "게임 지난 판 기록", text: summary });
-                setSeedLinkNote("지난 판 기록을 공유했다.");
+                await navigator.share({ title: tr("rogueUi.shareTombSummary.m1"), text: summary });
+                setSeedLinkNote(tr("rogueUi.shareTombSummary.m2"));
                 return;
             }
             await navigator.clipboard.writeText(summary);
-            setSeedLinkNote("지난 판 기록을 복사했다 — 동료에게 보내면 된다.");
+            setSeedLinkNote(tr("rogueUi.shareTombSummary.m3"));
         } catch (error) {
             if (error instanceof DOMException && error.name === "AbortError") return;
-            window.prompt("지난 판 기록 — 복사해서 공유하세요", summary);
-            setSeedLinkNote("지난 판 기록을 열었다 — 복사해서 동료에게 보내면 된다.");
+            window.prompt(tr("rogueUi.shareTombSummary.m4"), summary);
+            setSeedLinkNote(tr("rogueUi.shareTombSummary.m5"));
         }
     }, []);
 
@@ -1887,10 +1892,10 @@ export default function Rogue() {
         const url = sharedRunUrl(location.href, { seed: tomb.seed, origin });
         try {
             await navigator.clipboard.writeText(url);
-            setSeedLinkNote(`시드 ${tomb.seed} 링크를 복사했다 — 같은 직업으로 새 던전이 열린다.`);
+            setSeedLinkNote(tr("rogueUi.shareTombSeed.m1", { seed: tomb.seed }));
         } catch {
-            window.prompt("해당 판의 시드 공유 링크 — 열면 같은 시드로 새 판을 시작합니다", url);
-            setSeedLinkNote("시드 공유 링크를 열었다 — 복사해서 동료에게 보내면 된다.");
+            window.prompt(tr("rogueUi.shareTombSeed.m2"), url);
+            setSeedLinkNote(tr("rogueUi.shareTombSeed.m3"));
         }
     }, []);
 
@@ -2148,7 +2153,7 @@ export default function Rogue() {
         return (
             <div ref={loadGame} className="grid h-full w-full place-items-center bg-[var(--rg-bg)]">
                 <span className="font-[family-name:var(--font-plex-mono)] text-[12px] tracking-[0.14em] text-[var(--rg-ghost)]">
-                    던전을 파는 중…
+                    {tr("rogueUi.Rogue.m60")}
                 </span>
             </div>
         );
@@ -2214,54 +2219,54 @@ export default function Rogue() {
         // 발밑 — **줍기가 맨 앞이다.** 셋 다 발밑을 보는 일이지만 줍는 것이 압도적으로
         // 잦고(층마다 여러 번), 계단은 층에 한 번씩이다. 잦은 것이 첫 칸에 서야 손가락이
         // 제일 짧은 길을 간다.
-        { label: "줍기", detail: hereItem ? describe(hereItem, state.known, state.appearance) : "발밑 아이템", mobileMark: hereItem ? itemChar(hereItem.kind) : undefined, hint: hereWare !== null ? `, 또는 g — 값 ${hereWare}G · 집으면 외상` : ", 또는 g", keys: coopKeys ? "S · K" : "g", on: () => run({ t: "pickup" }), off: hereItem ? undefined : "발밑에 아무것도 없다", hot: !!hereItem },
+        { label: tr("rogueUi.actions.m1"), detail: hereItem ? describe(hereItem, state.known, state.appearance) : tr("rogueUi.actions.m2"), mobileMark: hereItem ? itemChar(hereItem.kind) : undefined, hint: hereWare !== null ? tr("rogueUi.actions.m3", { hereWare }) : tr("rogueUi.actions.m4"), keys: coopKeys ? "S · K" : "g", on: () => run({ t: "pickup" }), off: hereItem ? undefined : tr("rogueUi.actions.m5"), hot: !!hereItem },
         // 곡괭이를 쥐었으면 계단 밖에서도 열린다 — 누르면 발밑을 판다(`descend` 가 가른다).
-        { label: "내려간다", detail: heldPickAxe(hero) && !onStairs ? onFountain ? "분수 파내기" : "발밑 굴착" : "내려가는 계단", mobileMark: ">", hint: "> — 곡괭이는 발밑을 파고, 분수도 파낼 수 있다", keys: coopKeys ? "S · K" : ">", on: () => run({ t: "descend" }), off: onStairs || heldPickAxe(hero) ? undefined : "계단 위가 아니다", hot: onStairs },
+        { label: tr("rogueUi.actions.m6"), detail: heldPickAxe(hero) && !onStairs ? onFountain ? tr("rogueUi.actions.m7") : tr("rogueUi.actions.m8") : tr("rogueUi.actions.m9"), mobileMark: ">", hint: tr("rogueUi.actions.m10"), keys: coopKeys ? "S · K" : ">", on: () => run({ t: "descend" }), off: onStairs || heldPickAxe(hero) ? undefined : tr("rogueUi.actions.m11"), hot: onStairs },
         {
-            label: "올라간다",
-            detail: "올라가는 계단",
+            label: tr("rogueUi.actions.m12"),
+            detail: tr("rogueUi.actions.m13"),
             mobileMark: "<",
-            hint: "< — 1층 계단은 증표가 있어야 열린다",
+            hint: tr("rogueUi.actions.m14"),
             keys: "<",
             on: () => run({ t: "ascend" }),
             off: !onUpStairs
-                ? "계단 위가 아니다"
+                ? tr("rogueUi.actions.m11")
                 : level.depth === 1 && !hero.hasAmulet
-                    ? "증표 없이는 못 나간다"
+                    ? tr("rogueUi.actions.m15")
                     : undefined,
             hot: onUpStairs && !(level.depth === 1 && !hero.hasAmulet),
         },
         // 배낭에서 꺼내 쓰는 것들
-        { label: "배낭", detail: itemText("weapon") ?? itemText("potion") ?? itemText("scroll") ?? "소지품", hint: "i — 쥐기·입기·끼기는 여기서", keys: coopKeys ? "R · P" : "i", on: () => desks.current[who]?.togglePack(), hot: onAnvil },
-        { label: "마신다", detail: itemText("potion") ?? "물약", mobileMark: "!", hint: "q", keys: coopKeys ? undefined : "q", on: () => desks.current[who]?.openPicker("q"), off: has("potion") ? undefined : "마실 것이 없다" },
-        { label: "읽는다", detail: itemText("scroll") ?? "주문서", mobileMark: "?", hint: "r", keys: coopKeys ? undefined : "r", on: () => desks.current[who]?.openPicker("r"), off: has("scroll") ? undefined : "읽을 것이 없다" },
-        { label: "먹는다", detail: itemText("food") ?? "음식", mobileMark: "%", hint: "e", keys: coopKeys ? undefined : "e", on: () => desks.current[who]?.openPicker("e"), off: has("food") ? undefined : "먹을 것이 없다" },
-        { label: "쏜다", detail: itemText("wand") ?? "지팡이", mobileMark: "/", hint: "z", keys: coopKeys ? undefined : "z", on: () => desks.current[who]?.aim("zap"), off: has("wand") ? undefined : "지팡이가 없다" },
+        { label: tr("rogueUi.actions.m16"), detail: itemText("weapon") ?? itemText("potion") ?? itemText("scroll") ?? tr("rogueUi.actions.m17"), hint: tr("rogueUi.actions.m18"), keys: coopKeys ? "R · P" : "i", on: () => desks.current[who]?.togglePack(), hot: onAnvil },
+        { label: tr("rogueUi.actions.m19"), detail: itemText("potion") ?? tr("rogueUi.actions.m20"), mobileMark: "!", hint: "q", keys: coopKeys ? undefined : "q", on: () => desks.current[who]?.openPicker("q"), off: has("potion") ? undefined : tr("rogueUi.actions.m21") },
+        { label: tr("rogueUi.actions.m22"), detail: itemText("scroll") ?? tr("rogueUi.actions.m23"), mobileMark: "?", hint: "r", keys: coopKeys ? undefined : "r", on: () => desks.current[who]?.openPicker("r"), off: has("scroll") ? undefined : tr("rogueUi.actions.m24") },
+        { label: tr("rogueUi.actions.m25"), detail: itemText("food") ?? tr("rogueUi.actions.m26"), mobileMark: "%", hint: "e", keys: coopKeys ? undefined : "e", on: () => desks.current[who]?.openPicker("e"), off: has("food") ? undefined : tr("rogueUi.actions.m27") },
+        { label: tr("rogueUi.actions.m28"), detail: itemText("wand") ?? tr("rogueUi.actions.m29"), mobileMark: "/", hint: "z", keys: coopKeys ? undefined : "z", on: () => desks.current[who]?.aim("zap"), off: has("wand") ? undefined : tr("rogueUi.actions.m30") },
         {
-            label: "던진다",
-            detail: hero.pack.find((p) => isThrowable(p) && !p.unpaid) ? describe(hero.pack.find((p) => isThrowable(p) && !p.unpaid)!, state.known, state.appearance) : "투척 무기",
+            label: tr("rogueUi.actions.m31"),
+            detail: hero.pack.find((p) => isThrowable(p) && !p.unpaid) ? describe(hero.pack.find((p) => isThrowable(p) && !p.unpaid)!, state.known, state.appearance) : tr("rogueUi.actions.m32"),
             mobileMark: ")",
             hint: "t",
             keys: coopKeys ? undefined : "t",
             on: () => desks.current[who]?.aim("throw"),
-            off: hero.pack.some((p) => isThrowable(p) && !p.unpaid) ? undefined : "던질 만한 것이 없다",
+            off: hero.pack.some((p) => isThrowable(p) && !p.unpaid) ? undefined : tr("rogueUi.actions.m33"),
         },
         // 살피는 것 · 그 밖
-        { label: "뒤진다", detail: "숨은 문 · 함정", hint: "s — 숨은 문과 함정", keys: coopKeys ? "S · K" : "s", on: () => run({ t: "search" }) },
+        { label: tr("rogueUi.actions.m34"), detail: tr("rogueUi.actions.m35"), hint: tr("rogueUi.actions.m36"), keys: coopKeys ? "S · K" : "s", on: () => run({ t: "search" }) },
         {
-            label: "기도",
-            detail: hero.prayerTimeout > prayerTimeoutLimit(hero) ? `기도 대기 ${hero.prayerTimeout - prayerTimeoutLimit(hero)}턴` : "위기에서 신에게 도움을 청한다",
+            label: tr("rogueUi.actions.m37"),
+            detail: hero.prayerTimeout > prayerTimeoutLimit(hero) ? tr("rogueUi.actions.m38", { v1: hero.prayerTimeout - prayerTimeoutLimit(hero) }) : tr("rogueUi.actions.m39"),
             mobileMark: "†",
-            hint: "Alt+p — 서두르면 벌을 받을 수 있다",
+            hint: tr("rogueUi.actions.m40"),
             keys: "Alt+P",
             on: () => run({ t: "pray" }),
-            off: hero.prayerTimeout > prayerTimeoutLimit(hero) ? `기도 대기 중 · ${hero.prayerTimeout - prayerTimeoutLimit(hero)}턴 남음` : undefined,
+            off: hero.prayerTimeout > prayerTimeoutLimit(hero) ? tr("rogueUi.actions.m41", { v1: hero.prayerTimeout - prayerTimeoutLimit(hero) }) : undefined,
         },
         {
-            label: "도감",
-            detail: "몬스터 · 아이템",
+            label: tr("rogueUi.actions.m42"),
+            detail: tr("rogueUi.actions.m43"),
             keys: coopKeys ? undefined : "x",
-            hint: `x — 몬스터 ${progress.found}/${progress.total} · 아이템 ${itemProg.identifiedCount}/${itemProg.totalCount}`,
+            hint: tr("rogueUi.actions.m44", { found: progress.found, total: progress.total, identifiedCount: itemProg.identifiedCount, totalCount: itemProg.totalCount }),
             on: () => setSheet("bestiary"),
         },
     ];
@@ -2282,11 +2287,11 @@ export default function Rogue() {
     const netLost = online === "guest" || state.heroes.length > 1;
     const netText = !online
         ? ""
-        : netStatus ?? (online === "guest"
-            ? "방장과 잇는 중… 판은 멈춰 있고, 이어지면 그대로 이어서 한다"
+        : netStatus != null ? trText(netStatus) : (online === "guest"
+            ? tr("rogueUi.netText.m1")
             : netLost
-                ? `동료와 끊겼다 — 방 ${room} 에서 기다리는 중`
-                : `동료를 기다리는 중 · 방 코드 ${room}`);
+                ? tr("rogueUi.netText.m2", { room })
+                : tr("rogueUi.netText.m3", { room }));
     return (
         <div ref={bindGameWindow} className="relative flex h-full w-full flex-col bg-[var(--rg-bg)] text-[var(--rg-text)]">
             {/* 복사는 끝난 일이다 — 확인할 시간만 남기고 지도 위 안내는 저절로 걷는다. */}
@@ -2299,11 +2304,11 @@ export default function Rogue() {
                 <button
                     type="button"
                     onClick={() => setSheet("log")}
-                    aria-label="기록 열기 — 지나온 메시지"
+                    aria-label={tr("rogueUi.Rogue.m61")}
                     data-game-log
                     className="grid h-[5rem] min-w-0 flex-1 grid-rows-4 overflow-hidden border-b border-[var(--rg-line-faint)] bg-[var(--rg-bg)] py-0.5 text-left font-[family-name:var(--font-plex-mono)] text-[12px] text-[var(--rg-msg)] hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] sm:text-[13px]"
                 >
-                    {recent.length === 0 && <span className="col-span-1 row-span-4 flex items-center justify-between gap-3 px-3 text-[var(--rg-faint)]"><span><span className="text-[var(--rg-gold)]">&gt; </span>던전이 당신의 첫 걸음을 기다립니다.</span><span className="hidden text-[10px] sm:inline">기록 열기 ↗</span></span>}
+                    {recent.length === 0 && <span className="col-span-1 row-span-4 flex items-center justify-between gap-3 px-3 text-[var(--rg-faint)]"><span>{trRich("rogueUi.Rogue.m1", { x0: () => <span className="text-[var(--rg-gold)]">&gt; </span> })}</span><span className="hidden text-[10px] sm:inline">{tr("rogueUi.Rogue.m62")}</span></span>}
                     {recent.map((m, i) => (
                         <span key={`${state.turn}-${i}`} className={`flex min-w-0 items-center gap-1.5 overflow-hidden border-b border-[var(--rg-line-faint)] px-2 last:border-b-0 ${isImportantMessage(m) ? "font-bold text-[var(--rg-strong)]" : ""}`}>
                             <span aria-hidden className="shrink-0 text-[var(--rg-gold)]">{i === 0 ? ">" : ":"}</span>
@@ -2315,7 +2320,7 @@ export default function Rogue() {
             </div>
             {saveFailed && (
                 <div role="alert" className="shrink-0 border-b border-[var(--rg-trap)] bg-[var(--rg-raised)] px-3 py-2 text-center text-xs font-bold text-[var(--rg-trap)]">
-                    저장에 실패했습니다. 새로고침하면 진행 상황을 잃을 수 있습니다. 브라우저 저장 공간을 확인하세요.
+                    {tr("rogueUi.Rogue.m63")}
                 </div>
             )}
 
@@ -2344,7 +2349,7 @@ export default function Rogue() {
                         online={online}
                         netText={netText}
                         netLost={netLost}
-                        onLeave={() => closeRoom("방을 나왔다. 내 판으로 돌아왔다.")}
+                        onLeave={() => closeRoom(tr("rogueUi.Rogue.m64"))}
                         onCopyInvite={copyInvite}
                     />
                 )}
@@ -2360,7 +2365,7 @@ export default function Rogue() {
                     {((hero.level >= ADVANCE_LEVEL && classSkill.advancedSkillKind === "active") || hero.origin === "elementalist") && (() => {
                         const summons = hero.origin === "elementalist";
                         const skillName = summons ? classSkill.traitName : classSkill.advancedSkillName;
-                        const skillText = summons ? `곁에 원소 정령을 골라 부른다 · 같은 층에서는 ${SPIRIT_COOLDOWN}턴 뒤 다시` : classSkill.advancedSkillDescription;
+                        const skillText = summons ? tr("rogueUi.skillText.m1", { SPIRIT_COOLDOWN }) : classSkill.advancedSkillDescription;
                         const wait = summons ? spiritWait(state, hero) : 0;
                         return (
                             <>
@@ -2369,7 +2374,7 @@ export default function Rogue() {
                                 onClick={() => summons ? setSpiritOpen((v) => !v) : hero.origin === "alchemist" ? desks.current[who]?.craftBlessing() : run({ t: "classSkill" })}
                                 aria-expanded={summons ? spiritOpen : undefined}
                                 disabled={summons ? wait > 0 : hero.classSkillDepth === level.depth}
-                                aria-label={`${skillName} — ${skillText}${wait > 0 ? ` · ${wait}턴 남음` : ""}`}
+                                aria-label={`${skillName} — ${skillText}${wait > 0 ? tr("rogueUi.Rogue.m65", { wait }) : ""}`}
                                 title={`${skillName} · ${skillText}`}
                                 className="h-7 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)]/90 px-2 font-[family-name:var(--font-plex-mono)] text-[11px] font-bold text-[var(--rg-gold)] disabled:opacity-40"
                             >
@@ -2391,11 +2396,11 @@ export default function Rogue() {
 
                     {onAltar && altarOpen && (
                         <div className="absolute bottom-full left-0 z-20 mb-1 flex w-[min(18rem,calc(100vw-1rem))] flex-col gap-1.5 rounded-[3px] border border-[var(--rg-gold)] bg-[var(--rg-panel)] px-3 py-2 font-[family-name:var(--font-plex-mono)] text-[12px] text-[var(--rg-strong)] shadow-[0_0_0_1px_var(--rg-shadow)]">
-                            <span className="font-bold text-[var(--rg-gold)]">하나만 고른다 · 확정하면 턴을 쓴다</span>
+                            <span className="font-bold text-[var(--rg-gold)]">{tr("rogueUi.Rogue.m66")}</span>
                             {([
-                                ["blood", "피의 서약 · 현재 HP 1/3 (최소 5) → 축복 강화 주문서"],
-                                ["hunger", "굶주림의 서약 · 허기 400 → 지도 · 감정 주문서"],
-                                ["guardian", "수호자의 서약 · 챔피언 전투 → 처치 시 보석"],
+                                ["blood", tr("rogueUi.Rogue.m67")],
+                                ["hunger", tr("rogueUi.Rogue.m68")],
+                                ["guardian", tr("rogueUi.Rogue.m69")],
                             ] as const).map(([choice, label]) => (
                                 <button key={choice} type="button" onClick={() => { run({ t: "altar", choice }); setAltarOpen(false); }} className="rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-1 text-left hover:bg-[var(--rg-raised)]">
                                     {label}
@@ -2414,10 +2419,10 @@ export default function Rogue() {
                             className="h-7 rounded-[3px] border border-[var(--rg-gold)] bg-[var(--rg-panel)]/90 px-2 font-[family-name:var(--font-plex-mono)] text-[11px] font-bold text-[var(--rg-gold)] disabled:opacity-60"
                         >
                             {level.shop.angry
-                                ? `빚 갚는다 · ${level.shop.debt}G`
+                                ? tr("rogueUi.Rogue.m70", { debt: level.shop.debt })
                                 : bill > 0
-                                    ? `값 치른다 · 외상 ${bill}G`
-                                    : "$ 상점 — 집으면 외상 · 배낭에서 판다"}
+                                    ? tr("rogueUi.Rogue.m71", { bill })
+                                    : tr("rogueUi.Rogue.m72")}
                         </button>
                     )}
                 </div>
@@ -2425,11 +2430,10 @@ export default function Rogue() {
                 {/* 배너는 제 연출(`banner-pop`)이 끝나면 걷힌다 — 같은 배너가 또 오면 key 가 연출을 새로 돌린다. */}
                 {advanceBanner && (
                     <div key={advanceBanner} onAnimationEnd={() => setAdvanceBanner(null)} className="banner-pop pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 rounded border border-[var(--rg-gold)] bg-[var(--rg-panel)] px-4 py-2 text-center shadow-md">
-                        <div className="text-[11px] font-bold text-[var(--rg-gold)]">★ 전직 완료</div>
+                        {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                        <div className="text-[11px] font-bold text-[var(--rg-gold)]">{trText("★ 전직 완료")}</div>
                         <div className="text-[13px] font-bold text-[var(--rg-strong)]">{ORIGINS[advanceBanner].advancedName}</div>
-                        <div className="text-[11px] text-[var(--rg-muted)]">
-                            {ORIGINS[advanceBanner].advancedSkillName} 해금 · {ORIGINS[advanceBanner].advancedSkillKind === "active" ? "층마다 한 번" : "지속 효과"}
-                        </div>
+                        <div className="text-[11px] text-[var(--rg-muted)]">{trRich("rogueUi.Rogue.m2", { advancedSkillName: ORIGINS[advanceBanner].advancedSkillName, v1: ORIGINS[advanceBanner].advancedSkillKind === "active" ? tr("rogueUi.Rogue.m74") : tr("rogueUi.Rogue.m75") })}</div>
                     </div>
                 )}
                 {/* 층 돌발 이벤트 진입 알림 배너 */}
@@ -2493,12 +2497,12 @@ export default function Rogue() {
                             줄 끝에 뒀더니 390px 에서 통째로 밀려 나가 안 보였다(재 봤다). */}
                         {coop && expandedPartyStats === i && i === who && iAmDown && state.heroes.some((o) => o.hp > 0) && (
                             <span className="font-bold text-[var(--rg-gold)]">
-                                쓰러졌다 — 동료 이름표를 누르면 그쪽 눈으로 본다
+                                {tr("rogueUi.Rogue.m76")}
                             </span>
                         )}
-                        {!coop && <span className="shrink-0">{h.nick ?? "나"}</span>}
+                        {!coop && <span className="shrink-0">{h.nick ?? tr("rogueUi.Rogue.m77")}</span>}
                         <span className="shrink-0">[{expandedPartyStats === i ? <OriginTag origin={h.origin} level={h.level} /> : <span className="font-[family-name:var(--font-plex-mono)] font-bold" style={{ color: originInfo.iconInk }}>{originInfo.icon}</span>}]</span>
-                        {expandedPartyStats === i && <button type="button" className="ml-auto shrink-0 rounded border border-[var(--rg-line-soft)] px-1 text-[var(--rg-faint)] hover:text-[var(--rg-strong)]" aria-expanded={true} onClick={() => setExpandedPartyStats(null)}>간략히</button>}
+                        {expandedPartyStats === i && <button type="button" className="ml-auto shrink-0 rounded border border-[var(--rg-line-soft)] px-1 text-[var(--rg-faint)] hover:text-[var(--rg-strong)]" aria-expanded={true} onClick={() => setExpandedPartyStats(null)}>{tr("rogueUi.Rogue.m78")}</button>}
                         {expandedPartyStats === i && <span className="basis-full h-0" />}
                         {expandedPartyStats === i && <button type="button" className="shrink-0 hover:underline" onClick={() => { setStatusKind("str"); setSheetOwner(i); setSheet("status"); }}>St:{heroStr(h)}</button>}
                         {expandedPartyStats === i && <div className="flex shrink-0 flex-nowrap items-center gap-x-[1ch] text-[var(--rg-faint)]">
@@ -2514,7 +2518,7 @@ export default function Rogue() {
                         <button type="button" onClick={() => { setStatusKind("dlvl"); setSheetOwner(i); setSheet("status"); }} className="shrink-0 hover:underline">Dlvl:{level.depth}</button>
                         <button type="button" onClick={() => { setStatusKind("gold"); setSheetOwner(i); setSheet("status"); }} className={`${statChip} shrink-0 text-[var(--rg-gold)]`}>$:{h.gold}</button>
                         <span data-health={h.hp <= h.maxHp / 4 ? "danger" : "normal"} className={`shrink-0 ${h.hp <= h.maxHp / 4 ? "font-bold text-[var(--rg-trap)]" : "text-[var(--rg-strong)]"}`}>
-                            HP:{h.hp}({h.maxHp}){h.hp <= 0 ? " 쓰러짐" : h.hp <= h.maxHp / 4 ? " 위험" : ""}
+                            HP:{h.hp}({h.maxHp}){h.hp <= 0 ? tr("rogueUi.Rogue.m79") : h.hp <= h.maxHp / 4 ? tr("rogueUi.Rogue.m80") : ""}
                         </span>
                         {([
                             ["defense", `AC:${heroArmorClass(h)}`],
@@ -2522,7 +2526,8 @@ export default function Rogue() {
                         ] as const).map(([kind, label]) => <button key={kind} type="button" className="shrink-0 hover:underline" onClick={() => { setStatusKind(kind); setSheetOwner(i); setSheet("status"); }}>{label}</button>)}
                         <button type="button" className="shrink-0 hover:underline" onClick={() => { setStatusKind("turn"); setSheetOwner(i); setSheet("status"); }}>T:{coop || expandedPartyStats === i ? `${h.turns}/${state.turn}` : state.turn}</button>
                         {(hHunger || expandedPartyStats === i) && <button type="button" className={`shrink-0 font-bold ${hHunger ? "text-[var(--rg-monster)]" : "text-[var(--rg-faint)]"}`} onClick={() => { setStatusKind("hunger"); setSheetOwner(i); setSheet("status"); }}>{hHunger || "Well-fed"}</button>}
-                        {expandedPartyStats === i && h.hp > 0 && h.hp <= h.maxHp / 4 && <span className=" font-bold text-[var(--rg-trap)]">⚠ HP 낮음</span>}
+                        {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                        {expandedPartyStats === i && h.hp > 0 && h.hp <= h.maxHp / 4 && <span className=" font-bold text-[var(--rg-trap)]">{trText("⚠ HP 낮음")}</span>}
                         {
                             expandedPartyStats === i && (h.timeStop ?? 0) > 0 && (
                                 <span className=" text-[var(--rg-wand)] font-bold">TimeStop({h.timeStop})</span>
@@ -2532,25 +2537,25 @@ export default function Rogue() {
                         {h.confused > 0 && <span className="text-[var(--rg-potion)]">Confused</span>}
                         {h.blind > 0 && <span className="text-[var(--rg-potion)]">Blind</span>}
                         {h.stuck > 0 && <span className="text-[var(--rg-monster)]">Held</span>}
-                        {expandedPartyStats === i && h.race && <span className="text-[var(--rg-faint)]" title="직업별 기본 종족. 같은 종족의 시체를 먹으면 행운이 감소합니다.">{RACE_NAME[h.race]}</span>}
-                        {expandedPartyStats === i && (!coop || foodCount <= 2) && <span className={` ${foodCount <= 2 ? "font-bold text-[var(--rg-trap)]" : "text-[var(--rg-food)]"}`} title="배낭에 남은 식량">
-                            식량:{foodCount}
-                        </span>}
+                        {expandedPartyStats === i && h.race && <span className="text-[var(--rg-faint)]" title={tr("rogueUi.Rogue.m82")}>{RACE_NAME[h.race]}</span>}
+                        {expandedPartyStats === i && (!coop || foodCount <= 2) && <span className={` ${foodCount <= 2 ? "font-bold text-[var(--rg-trap)]" : "text-[var(--rg-food)]"}`} title={tr("rogueUi.Rogue.m83")}>{trRich("rogueUi.Rogue.m3", { foodCount: foodCount })}</span>}
                         {expandedPartyStats === i && !coop && i === 0 && level.mutator && FLOOR_EVENT_BANNER[level.mutator] && (
                             <span className=" text-[var(--rg-gold)] font-medium">
                                 {FLOOR_EVENT_BANNER[level.mutator].icon} {FLOOR_EVENT_BANNER[level.mutator].title}
                             </span>
                         )}
                         {expandedPartyStats === i && !coop && hRings > 0 && <span className=" text-[var(--rg-ring)]">Ring: {hRings}</span>}
-                        {expandedPartyStats === i && h.poisonResistant && <span className="text-[var(--rg-ring)]" title="독 피해와 독으로 인한 힘 감소에 저항합니다.">독 저항</span>}
-                        {expandedPartyStats === i && h.fireResistant && <span className="text-[var(--rg-trap)]" title="용의 불꽃 공격에 저항합니다.">화염 저항</span>}
-                        {expandedPartyStats === i && h.coldResistant && <span className="text-[var(--rg-ice)]" title="냉기 공격과 동결에 저항합니다.">냉기 저항</span>}
-                        {expandedPartyStats === i && cursedGear && <span className="font-bold text-[var(--rg-trap)]">⚠ 저주 장비</span>}
-                        {expandedPartyStats === i && emptyWand && <span className="text-[var(--rg-wand)]">⚠ 빈 지팡이</span>}
+                        {expandedPartyStats === i && h.poisonResistant && <span className="text-[var(--rg-ring)]" title={tr("rogueUi.Rogue.m84")}>{tr("rogueUi.Rogue.m85")}</span>}
+                        {expandedPartyStats === i && h.fireResistant && <span className="text-[var(--rg-trap)]" title={tr("rogueUi.Rogue.m86")}>{tr("rogueUi.Rogue.m87")}</span>}
+                        {expandedPartyStats === i && h.coldResistant && <span className="text-[var(--rg-ice)]" title={tr("rogueUi.Rogue.m88")}>{tr("rogueUi.Rogue.m89")}</span>}
+                        {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                        {expandedPartyStats === i && cursedGear && <span className="font-bold text-[var(--rg-trap)]">{trText("⚠ 저주 장비")}</span>}
+                        {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                        {expandedPartyStats === i && emptyWand && <span className="text-[var(--rg-wand)]">{trText("⚠ 빈 지팡이")}</span>}
                         {expandedPartyStats === i && h.hasAmulet && <span className="text-[var(--rg-amulet)] font-bold">Amulet</span>}
                         {coop && expandedPartyStats === i && <div className=" flex flex-nowrap items-center gap-x-[1ch] overflow-x-auto text-[var(--rg-faint)] [scrollbar-width:none]">
-                            {hRings > 0 && <span>반지:{hRings}</span>}
-                            {wornAmulet(h) && <span>목걸이:{describe(wornAmulet(h)!, state.known, state.appearance)}</span>}
+                            {hRings > 0 && <span>{trRich("rogueUi.Rogue.m4", { hRings: hRings })}</span>}
+                            {wornAmulet(h) && <span>{trRich("rogueUi.Rogue.m5", { describe: describe(wornAmulet(h)!, state.known, state.appearance) })}</span>}
                         </div>}
                         {
                             online && linked && i !== who && expandedPartyStats === i && DESK_DOING[peerModes[i] ?? "none"] && (
@@ -2562,11 +2567,11 @@ export default function Rogue() {
                         {
                             coop && expandedPartyStats === i && !online && i === state.heroes.length - 1 && (
                                 <span className=" ml-auto shrink-0 text-[var(--rg-faint)]">
-                                    ? 조작
+                                    {tr("rogueUi.Rogue.m92")}
                                 </span>
                             )
                         }
-                        {expandedPartyStats !== i && <button type="button" className="shrink-0 rounded border border-[var(--rg-line-soft)] px-1 text-[var(--rg-faint)] hover:text-[var(--rg-strong)]" aria-expanded={false} onClick={() => setExpandedPartyStats(i)}>더 보기</button>}
+                        {expandedPartyStats !== i && <button type="button" className="shrink-0 rounded border border-[var(--rg-line-soft)] px-1 text-[var(--rg-faint)] hover:text-[var(--rg-strong)]" aria-expanded={false} onClick={() => setExpandedPartyStats(i)}>{tr("rogueUi.Rogue.m93")}</button>}
                     </div >
                 );
             })}
@@ -2580,29 +2585,29 @@ export default function Rogue() {
                         const activeHero = state.heroes[who] ?? state.heroes[0];
                         const shot = modes[who] === "none" ? rapidFireOf(activeHero) : undefined;
                         if (!shot) {
-                            if (onAltar) return "제단\n선택";
-                            if (hereItem) return "줍기";
-                            if (onFountain) return "분수 물";
-                            if (!coopKeys && modes[who] === "none" && activeHero.origin === "knight" && !isDualWielding(activeHero)) return "철벽의\n자세";
+                            if (onAltar) return tr("rogueUi.Rogue.m94");
+                            if (hereItem) return tr("rogueUi.Rogue.m95");
+                            if (onFountain) return tr("rogueUi.Rogue.m96");
+                            if (!coopKeys && modes[who] === "none" && activeHero.origin === "knight" && !isDualWielding(activeHero)) return tr("rogueUi.Rogue.m97");
                             return "·";
                         }
                         // 켜짐·꺼짐은 글자가 아니라 강조색(`centerWarn`)이 말한다 — 비전 속사와 같은 모양.
-                        return shot.kind === "zap" ? "비전\n속사" : activeHero.origin === "ranger" ? "연속\n사격" : "사격";
+                        return shot.kind === "zap" ? tr("rogueUi.Rogue.m98") : activeHero.origin === "ranger" ? tr("rogueUi.Rogue.m99") : tr("rogueUi.Rogue.m100");
                     })()}
                     centerMark={onAltar ? "†" : hereItem ? itemChar(hereItem.kind) : onFountain ? "}" : undefined}
                     centerHint={(() => {
                         const activeHero = state.heroes[who] ?? state.heroes[0];
                         const shot = modes[who] === "none" ? rapidFireOf(activeHero) : undefined;
                         if (!shot) {
-                            if (onAltar) return "제단의 힘을 고른다";
-                            if (hereItem) return `발밑의 ${describe(hereItem, state.known, state.appearance)}를 줍는다`;
-                            if (onFountain) return "분수 물을 마신다 · Luck에 따라 효과가 달라진다";
-                            if (!coopKeys && modes[who] === "none" && activeHero.origin === "knight" && !isDualWielding(activeHero)) return "철벽의 자세 · 제자리에서 쉬며 방어 자세를 잡는다";
-                            return "제자리에서 쉰다";
+                            if (onAltar) return tr("rogueUi.Rogue.m101");
+                            if (hereItem) return tr("rogueUi.Rogue.m102", { describe: describe(hereItem, state.known, state.appearance) });
+                            if (onFountain) return tr("rogueUi.Rogue.m103");
+                            if (!coopKeys && modes[who] === "none" && activeHero.origin === "knight" && !isDualWielding(activeHero)) return tr("rogueUi.Rogue.m104");
+                            return tr("rogueUi.Rogue.m105");
                         }
                         return shot.kind === "zap"
-                            ? `비전 속사 ${fireMode[who] ? "켜짐" : "꺼짐"} · 눌러 전환`
-                            : `사격 ${fireMode[who] ? "켜짐" : "꺼짐"} · ${WEAPONS[shot.item.type]?.name ?? "투척 무기"} ${shot.item.count}개 · 눌러 전환`;
+                            ? tr("rogueUi.Rogue.m108", { v1: fireMode[who] ? tr("rogueUi.Rogue.m106") : tr("rogueUi.Rogue.m107") })
+                            : tr("rogueUi.Rogue.m110", { v1: fireMode[who] ? tr("rogueUi.Rogue.m106") : tr("rogueUi.Rogue.m107"), v2: WEAPONS[shot.item.type]?.name ?? tr("rogueUi.Rogue.m109"), count: shot.item.count });
                     })()}
                     centerWarn={(() => {
                         const activeHero = state.heroes[who] ?? state.heroes[0];
@@ -2654,7 +2659,7 @@ export default function Rogue() {
                         w={w}
                         run={(cmd) => runAs(w, cmd)}
                         side={coopKeys ? (w === 0 ? "left" : "right") : undefined}
-                        label={coopKeys ? (w === 0 ? "1P 방장" : "2P 동료") : undefined}
+                        label={coopKeys ? (w === 0 ? tr("rogueUi.Rogue.m111") : tr("rogueUi.Rogue.m112")) : undefined}
                         accent={coopKeys ? PARTY_INK[w] : undefined}
                         closeKey={coopKeys ? (w === 0 ? "F" : ";") : undefined}
                         onMode={onDeskMode}
@@ -2668,8 +2673,8 @@ export default function Rogue() {
                         {...shared}
                         title={
                             codexTab === "monster"
-                                ? `몬스터 도감 ${progress.found}/${progress.total}`
-                                : `아이템 도감 · 식별 ${itemProg.identifiedCount}/${itemProg.totalCount}`
+                                ? tr("rogueUi.Rogue.m113", { found: progress.found, total: progress.total })
+                                : tr("rogueUi.Rogue.m114", { identifiedCount: itemProg.identifiedCount, totalCount: itemProg.totalCount })
                         }
                         onClose={() => {
                             setOpenMon(null);
@@ -2678,21 +2683,21 @@ export default function Rogue() {
                         }}
                         footer={
                             codexTab === "monster"
-                                ? "줄 선택: 제원과 모습 보기 · 턴 소모 없음"
-                                : "줄 선택: 상세 보기 · ● 식별은 판을 넘어 남음"
+                                ? tr("rogueUi.Rogue.m115")
+                                : tr("rogueUi.Rogue.m116")
                         }
                     >
                         {/* 카테고리 탭 목록 */}
                         <div className="mb-2.5 flex flex-nowrap gap-1 overflow-x-auto border-y border-[var(--rg-line-soft)] py-1.5 font-mono text-[11px] [scrollbar-width:none]">
                             {[
-                                { id: "monster" as const, label: "몬스터", countStr: `${progress.found}/${progress.total}` },
-                                { id: "weapon" as const, label: "무기", countStr: `${itemProg.byCategory.weapon.identified}/${itemProg.byCategory.weapon.total}` },
-                                { id: "armor" as const, label: "방어구", countStr: `${itemProg.byCategory.armor.identified}/${itemProg.byCategory.armor.total}` },
-                                { id: "scroll" as const, label: "주문서", countStr: `${itemProg.byCategory.scroll.identified}/${itemProg.byCategory.scroll.total}` },
-                                { id: "potion" as const, label: "포션", countStr: `${itemProg.byCategory.potion.identified}/${itemProg.byCategory.potion.total}` },
-                                { id: "ring" as const, label: "반지", countStr: `${itemProg.byCategory.ring.identified}/${itemProg.byCategory.ring.total}` },
-                                { id: "wand" as const, label: "지팡이", countStr: `${itemProg.byCategory.wand.identified}/${itemProg.byCategory.wand.total}` },
-                                { id: "other" as const, label: "그 밖", countStr: `${itemProg.byCategory.other.identified}/${itemProg.byCategory.other.total}` },
+                                { id: "monster" as const, label: tr("rogueUi.Rogue.m117"), countStr: `${progress.found}/${progress.total}` },
+                                { id: "weapon" as const, label: tr("rogueUi.Rogue.m118"), countStr: `${itemProg.byCategory.weapon.identified}/${itemProg.byCategory.weapon.total}` },
+                                { id: "armor" as const, label: tr("rogueUi.Rogue.m119"), countStr: `${itemProg.byCategory.armor.identified}/${itemProg.byCategory.armor.total}` },
+                                { id: "scroll" as const, label: tr("rogueUi.Rogue.m120"), countStr: `${itemProg.byCategory.scroll.identified}/${itemProg.byCategory.scroll.total}` },
+                                { id: "potion" as const, label: tr("rogueUi.Rogue.m121"), countStr: `${itemProg.byCategory.potion.identified}/${itemProg.byCategory.potion.total}` },
+                                { id: "ring" as const, label: tr("rogueUi.Rogue.m122"), countStr: `${itemProg.byCategory.ring.identified}/${itemProg.byCategory.ring.total}` },
+                                { id: "wand" as const, label: tr("rogueUi.Rogue.m123"), countStr: `${itemProg.byCategory.wand.identified}/${itemProg.byCategory.wand.total}` },
+                                { id: "other" as const, label: tr("rogueUi.Rogue.m124"), countStr: `${itemProg.byCategory.other.identified}/${itemProg.byCategory.other.total}` },
                             ].map((tab) => {
                                 const active = codexTab === tab.id;
                                 return (
@@ -2719,13 +2724,13 @@ export default function Rogue() {
 
                         <div className="mb-2 flex min-w-0 items-center gap-1.5 border-b border-[var(--rg-line-soft)] pb-2 font-mono text-[11px]">
                             <label className="flex min-w-0 flex-1 items-center gap-1.5 border border-[var(--rg-line)] bg-[var(--rg-bg)] px-1.5 py-1.5 text-[var(--rg-muted)] focus-within:border-[var(--rg-strong)]">
-                                <span className="shrink-0">/ 찾기</span>
+                                <span className="shrink-0">{tr("rogueUi.Rogue.m125")}</span>
                                 <input
                                     type="search"
                                     value={codexQuery}
                                     onChange={(e) => setCodexQuery(e.target.value)}
-                                    placeholder={codexTab === "monster" ? "이름 또는 글자" : "드러난 이름 또는 글자"}
-                                    aria-label="도감 검색"
+                                    placeholder={codexTab === "monster" ? tr("rogueUi.Rogue.m126") : tr("rogueUi.Rogue.m127")}
+                                    aria-label={tr("rogueUi.Rogue.m128")}
                                     className="min-w-0 w-full bg-transparent text-[var(--rg-strong)] outline-none placeholder:text-[var(--rg-ghost)]"
                                 />
                             </label>
@@ -2736,7 +2741,7 @@ export default function Rogue() {
                                     onClick={() => setCodexKnownOnly((known) => !known)}
                                     className={`shrink-0 border px-1.5 py-1.5 ${codexKnownOnly ? "border-[var(--rg-strong)] bg-[var(--rg-raised)] text-[var(--rg-strong)]" : "border-[var(--rg-line)] text-[var(--rg-muted)] hover:bg-[var(--rg-hover)]"}`}
                                 >
-                                    {codexKnownOnly ? "[x] 본 물건" : "[ ] 본 물건"}
+                                    {codexKnownOnly ? tr("rogueUi.Rogue.m129") : tr("rogueUi.Rogue.m130")}
                                 </button>
                             )}
                         </div>
@@ -2746,28 +2751,26 @@ export default function Rogue() {
                                 {/* 기존 몬스터 도감 내용 */}
                                 {sightings.length > 0 && (
                                     <div className="mb-3 border-b border-[var(--rg-line-soft)] pb-2">
-                                        <p className="mb-1 text-[var(--rg-faint)]">지금 보이는 놈</p>
+                                        <p className="mb-1 text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m131")}</p>
                                         <ul className="space-y-1 font-mono text-[12px]">
                                             {sightings.map((m: Sighting) => (
                                                 <li key={m.id} className="min-w-0 border-b border-[var(--rg-line-soft)] py-1 break-words">
                                                     <div className="min-w-0 whitespace-normal">
                                                         <span className="text-[var(--rg-monster)]">{m.ch}</span>{" "}
                                                         <span className="text-[var(--rg-strong)]">{m.name}</span>
-                                                        <span className="text-[var(--rg-faint)]">
-                                                            {" "}· {m.distance}칸 · {m.awake ? "쫓고 있다" : "아직 못 봤다"} ·{" "}
-                                                        </span>
+                                                        <span className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m6", { distance: m.distance, v1: m.awake ? tr("rogueUi.Rogue.m132") : tr("rogueUi.Rogue.m133") })}</span>
                                                         <span className={m.condition === "healthy" ? "text-[var(--rg-muted)]" : "text-[var(--rg-trap)]"}>
-                                                            {{ healthy: "성하다", hurt: "다쳤다", half: "반쯤 죽었다", dying: "빈사" }[m.condition]}
+                                                            {{ healthy: tr("rogueUi.Rogue.m134"), hurt: tr("rogueUi.Rogue.m135"), half: tr("rogueUi.Rogue.m136"), dying: tr("rogueUi.Rogue.m137") }[m.condition]}
                                                         </span>
                                                     </div>
                                                     {m.known ? (
                                                         <div className="break-words text-[var(--rg-muted)]">
-                                                            Lv:{m.level} · HP:{m.hp} · AC:{10 - (m.defense ?? 0)} · Dmg:{m.damage?.join("+") || "없음"} · Xp:{m.exp}
-                                                            {(m.traits?.length || m.mean) ? ` · ${[...(m.traits ?? []), ...(m.mean ? ["보자마자 달려든다"] : [])].join(" · ")}` : ""}
+                                                            Lv:{m.level} · HP:{m.hp} · AC:{10 - (m.defense ?? 0)} · Dmg:{m.damage?.join("+") || tr("rogueUi.Rogue.m138")} · Xp:{m.exp}
+                                                            {(m.traits?.length || m.mean) ? ` · ${[...(m.traits ?? []), ...(m.mean ? [tr("rogueUi.Rogue.m139")] : [])].join(" · ")}` : ""}
                                                         </div>
                                                     ) : (
                                                         <div className="break-words text-[var(--rg-faint)]">
-                                                            처음 보는 놈이다 — 한 마리를 잡아야 속을 안다.
+                                                            {tr("rogueUi.Rogue.m140")}
                                                         </div>
                                                     )}
                                                 </li>
@@ -2777,13 +2780,13 @@ export default function Rogue() {
                                 )}
 
                                 {monsterRows.length === 0 ? (
-                                    <p className="py-3 text-[var(--rg-faint)]">{progress.found === 0 ? "아직 아무것도 못 잡았다." : "찾은 몬스터가 없다."}</p>
+                                    <p className="py-3 text-[var(--rg-faint)]">{progress.found === 0 ? tr("rogueUi.Rogue.m141") : tr("rogueUi.Rogue.m142")}</p>
                                 ) : (
                                     <ul className="space-y-0 font-mono text-[12px]">
                                         {monsterRows.map((r) => {
                                             if (!r.known) return (
                                                 <li key={r.ch} className="min-w-0 border-b border-[var(--rg-line-soft)] px-1 py-2 text-[var(--rg-faint)]">
-                                                    <span className="mr-2">{r.ch}</span> ??? <span className="float-right">미발견 · 처치하면 공개</span>
+                                                    <span className="mr-2">{r.ch}</span> ??? <span className="float-right">{tr("rogueUi.Rogue.m143")}</span>
                                                 </li>
                                             );
                                             const open = openMon === r.ch;
@@ -2809,20 +2812,20 @@ export default function Rogue() {
                                                                 <div><dt>HP</dt><dd>{r.hp}</dd></div>
                                                                 <div><dt>AC</dt><dd>{10 - r.defense}</dd></div>
                                                                 <div><dt>Xp</dt><dd>{r.exp}</dd></div>
-                                                                <div className="col-span-2"><dt>Dmg</dt><dd>{r.damage.join(" + ") || "없음"}</dd></div>
-                                                                {(r.traits.length > 0 || r.mean) && <div className="col-span-2"><dt>특성</dt><dd>{[...r.traits, ...(r.mean ? ["보자마자 달려든다"] : [])].join(" · ")}</dd></div>}
+                                                                <div className="col-span-2"><dt>Dmg</dt><dd>{r.damage.join(" + ") || tr("rogueUi.Rogue.m138")}</dd></div>
+                                                                {(r.traits.length > 0 || r.mean) && <div className="col-span-2"><dt>{tr("rogueUi.Rogue.m144")}</dt><dd>{[...r.traits, ...(r.mean ? [tr("rogueUi.Rogue.m139")] : [])].join(" · ")}</dd></div>}
                                                             {/* 종의 능력치는 층을 안 탄다 — 같은 트롤은 어디서나 같다.
                                                             층이 정하는 것은 **어느 종이 나오는가**뿐이라, 도감이 적을
                                                             수 있는 「층에 따른 것」은 이 띠 하나다. */}
-                                                                {r.depths && <div className="col-span-2 text-[var(--rg-faint)]"><dt>층</dt><dd>{r.depths.min}–{r.depths.max}층 · 어디서나 같은 능력치</dd></div>}
+                                                                {r.depths && <div className="col-span-2 text-[var(--rg-faint)]"><dt>{tr("rogueUi.Rogue.m145")}</dt><dd>{trRich("rogueUi.Rogue.m7", { min: r.depths.min, max: r.depths.max })}</dd></div>}
                                                             {/* **수법은 잡아서 아는 것이 아니라 당해서 아는 것이다.**
                                                             그래서 잡은 수와 따로 적는다 — 열 마리를 잡고도 한 번도
                                                             안 당했으면 여기는 아직 비어 있어야 맞다. */}
                                                                 {r.hasSpecial && (
                                                                     r.special ? (
-                                                                        <div className="col-span-2 text-[var(--rg-trap)]"><dt>수법</dt><dd>{r.special} · {r.suffered}번 당했다</dd></div>
+                                                                        <div className="col-span-2 text-[var(--rg-trap)]"><dt>{tr("rogueUi.Rogue.m146")}</dt><dd>{trRich("rogueUi.Rogue.m8", { special: r.special, suffered: r.suffered })}</dd></div>
                                                                     ) : (
-                                                                        <div className="col-span-2 text-[var(--rg-faint)]"><dt>수법</dt><dd>아직 모른다 — 당해 봐야 안다</dd></div>
+                                                                        <div className="col-span-2 text-[var(--rg-faint)]"><dt>{tr("rogueUi.Rogue.m146")}</dt><dd>{tr("rogueUi.Rogue.m147")}</dd></div>
                                                                     )
                                                                 )}
                                                             </dl>
@@ -2841,14 +2844,14 @@ export default function Rogue() {
                                     </ul>
                                 )}
                                 <p className="mt-3 border-t border-[var(--rg-line-soft)] pt-2 text-[11px] text-[var(--rg-faint)]">
-                                    ※ 특성: M 사나움 · F 비행 · R 재생 · G 탐욕 · I 투명 · S 은에 약함 · D 철에 분열
+                                    {tr("rogueUi.Rogue.m148")}
                                 </p>
                             </>
                         ) : (
                             /* 아이템 도감 목록 */
                             <>
-                            <p className="mb-1 text-[11px] text-[var(--rg-faint)]">● 식별 · ○ 소지 · ◌ 목격 · 확인 전은 빈 칸</p>
-                            {itemRows.length === 0 && <p className="py-3 text-[var(--rg-faint)]">찾은 물건이 없다.</p>}
+                            <p className="mb-1 text-[11px] text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m149")}</p>
+                            {itemRows.length === 0 && <p className="py-3 text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m150")}</p>}
                             <ul className="space-y-0 font-mono text-[12px]">
                                 {itemRows.map((entry) => {
                                     const stage = itemCodexStage(entry, state);
@@ -2955,15 +2958,15 @@ export default function Rogue() {
                                                         /* 미식별 상세 (정보 누출 차단) */
                                                         <div className="min-w-0 space-y-1 text-[var(--rg-muted)]">
                                                             <div className="flex flex-wrap gap-x-4 gap-y-1">
-                                                                <span className="text-[var(--rg-faint)]">분류:</span>
+                                                                <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m151")}</span>
                                                                 <span>{entry.categoryLabel}</span>
-                                                                <span className="text-[var(--rg-faint)]">나오는 층:</span>
+                                                                <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m152")}</span>
                                                                 <span>?</span>
                                                             </div>
                                                             <div className="text-[var(--rg-faint)] italic pt-1">
                                                                 {stage === 2
-                                                                    ? "배낭에 보관 중입니다. 마셔 보거나 읽거나 써 봐야 정체를 알 수 있습니다."
-                                                                    : "시야에서 목격한 아이템입니다. 직접 획득해 감정하거나 사용해야 속을 알 수 있습니다."}
+                                                                    ? tr("rogueUi.Rogue.m153")
+                                                                    : tr("rogueUi.Rogue.m154")}
                                                             </div>
                                                         </div>
                                                     ) : (
@@ -2975,158 +2978,158 @@ export default function Rogue() {
                                                                         {/* 활·석궁은 때리기와 쏘기가 다른 값이다 — 둘 다 적는다. 탄약은 쏠 때와 손으로 던질 때가 다르다. */}
                                                                         {WEAPONS[entry.type]?.fireDamage ? (
                                                                             <div>
-                                                                                <span className="text-[var(--rg-faint)]">때리기 · 쏘기: </span>
+                                                                                <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m155")}</span>
                                                                                 <span className="text-[var(--rg-strong)]">{WEAPONS[entry.type]?.damage} · {WEAPONS[entry.type]?.fireDamage}</span>
                                                                             </div>
                                                                         ) : WEAPONS[entry.type]?.launcher ? (
                                                                             <div>
-                                                                                <span className="text-[var(--rg-faint)]">쏘기 · 던지기: </span>
+                                                                                <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m156")}</span>
                                                                                 <span className="text-[var(--rg-strong)]">{WEAPONS[entry.type]?.damage} · {HAND_THROWN_AMMO.damage}</span>
                                                                             </div>
                                                                         ) : (
                                                                             <div>
-                                                                                <span className="text-[var(--rg-faint)]">피해: </span>
+                                                                                <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m157")}</span>
                                                                                 <span className="text-[var(--rg-strong)]">{WEAPONS[entry.type]?.damage ?? "1d2"}</span>
                                                                             </div>
                                                                         )}
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">숙련: </span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m158")}</span>
                                                                             <span className="font-bold text-[var(--rg-gold)]">{currentWeaponSkill && `${currentWeaponSkill.rank} ${currentWeaponSkill.hit >= 0 ? `+${currentWeaponSkill.hit}` : currentWeaponSkill.hit}/${currentWeaponSkill.damage >= 0 ? `+${currentWeaponSkill.damage}` : currentWeaponSkill.damage}`}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">무기 계열: </span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m159")}</span>
                                                                             <span>{weaponSkillOf(entry.type)}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">{WEAPONS[entry.type]?.noDrop ? "획득: " : "나오는 층: "}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{WEAPONS[entry.type]?.noDrop ? tr("rogueUi.Rogue.m160") : tr("rogueUi.Rogue.m161")}</span>
                                                                             <span>{weaponCodexSource(entry.type)}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">던지기: </span>
-                                                                            <span>{WEAPONS[entry.type]?.throwable ? "가능" : "안 됨"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m162")}</span>
+                                                                            <span>{WEAPONS[entry.type]?.throwable ? tr("rogueUi.Rogue.m163") : tr("rogueUi.Rogue.m164")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">잡은 수: </span>
-                                                                            <span>{usage}킬</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m165")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m9", { usage: usage })}</span>
                                                                         </div>
                                                                         <div className="text-[11px] text-[var(--rg-faint)]">
-                                                                            <span>강화: </span><span>+{ENCHANT_MAX}까지 · 모루: 분해 시 주문서 추출({Math.round(MELT_RETURN * 100)}%)</span>
+                                                                            <span>{tr("rogueUi.Rogue.m166")}</span><span>{trRich("rogueUi.Rogue.m10", { ENCHANT_MAX: ENCHANT_MAX, round: Math.round(MELT_RETURN * 100) })}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {entry.kind === "armor" && (
                                                                     <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">숙련: </span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m158")}</span>
                                                                             <span className="font-bold text-[var(--rg-gold)]">{armorSkillRankName(armorSkillLevel(currentHero, entry.type))}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">방어력: </span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m167")}</span>
                                                                             <span className="text-[var(--rg-strong)]">{defenseOf(ARMORS[entry.type]?.armor ?? 10)}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">내 훈련: </span>
-                                                                            <span>{currentHero.armorTraining?.[entry.type] ?? 0}걸음 · Skilled 1,000 / Expert 5,000</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m168")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m11", { v1: currentHero.armorTraining?.[entry.type] ?? 0 })}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">나오는 층: </span>
-                                                                            <span>{itemDepthRange("armor", entry.type) ? `${itemDepthRange("armor", entry.type)!.min}–${itemDepthRange("armor", entry.type)!.max}층` : "1–26층"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m161")}</span>
+                                                                            <span>{itemDepthRange("armor", entry.type) ? tr("rogueUi.Rogue.m169", { min: itemDepthRange("armor", entry.type)!.min, max: itemDepthRange("armor", entry.type)!.max }) : tr("rogueUi.Rogue.m170")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">착용 걸음: </span>
-                                                                            <span>{usage}걸음</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m171")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m12", { usage: usage })}</span>
                                                                         </div>
                                                                         <div className="text-[11px] text-[var(--rg-faint)]">
-                                                                            <span>강화: </span><span>+{ENCHANT_MAX}까지 · 모루: 1장 확정 + 분해 추출({Math.round(MELT_RETURN * 100)}%)</span>
+                                                                            <span>{tr("rogueUi.Rogue.m166")}</span><span>{trRich("rogueUi.Rogue.m13", { ENCHANT_MAX: ENCHANT_MAX, round: Math.round(MELT_RETURN * 100) })}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {(entry.kind === "potion" || entry.kind === "scroll") && (
                                                                     <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">분류: </span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m172")}</span>
                                                                             <span>{entry.categoryLabel}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">나오는 층: </span>
-                                                                            <span>{itemDepthRange(entry.kind, entry.type) ? `${itemDepthRange(entry.kind, entry.type)!.min}–${itemDepthRange(entry.kind, entry.type)!.max}층` : "1–26층"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m161")}</span>
+                                                                            <span>{itemDepthRange(entry.kind, entry.type) ? tr("rogueUi.Rogue.m169", { min: itemDepthRange(entry.kind, entry.type)!.min, max: itemDepthRange(entry.kind, entry.type)!.max }) : tr("rogueUi.Rogue.m170")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">사용 횟수: </span>
-                                                                            <span>{usage}회</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m173")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m14", { usage: usage })}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {entry.kind === "wand" && (
                                                                     <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">분류: </span>
-                                                                            <span>지팡이</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m172")}</span>
+                                                                            <span>{tr("rogueUi.Rogue.m123")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">{WANDS[entry.type]?.noDrop ? "획득: " : "나오는 층: "}</span>
-                                                                            <span>{rareStartSource("wand", entry.type) ?? (itemDepthRange("wand", entry.type) ? `${itemDepthRange("wand", entry.type)!.min}–${itemDepthRange("wand", entry.type)!.max}층` : "1–26층")}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{WANDS[entry.type]?.noDrop ? tr("rogueUi.Rogue.m160") : tr("rogueUi.Rogue.m161")}</span>
+                                                                            <span>{rareStartSource("wand", entry.type) ?? (itemDepthRange("wand", entry.type) ? tr("rogueUi.Rogue.m169", { min: itemDepthRange("wand", entry.type)!.min, max: itemDepthRange("wand", entry.type)!.max }) : tr("rogueUi.Rogue.m170"))}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">발사 횟수: </span>
-                                                                            <span>{usage}회</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m174")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m14", { usage: usage })}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {entry.kind === "ring" && (
                                                                     <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">효과: </span>
-                                                                            <span className="text-[var(--rg-strong)]">{RING_EFFECTS[entry.type] ?? "알 수 없음"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m175")}</span>
+                                                                            <span className="text-[var(--rg-strong)]">{RING_EFFECTS[entry.type] ?? tr("rogueUi.Rogue.m176")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">분류: </span>
-                                                                            <span>반지</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m172")}</span>
+                                                                            <span>{tr("rogueUi.Rogue.m122")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">나오는 층: </span>
-                                                                            <span>{itemDepthRange("ring", entry.type) ? `${itemDepthRange("ring", entry.type)!.min}–${itemDepthRange("ring", entry.type)!.max}층` : "1–26층"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m161")}</span>
+                                                                            <span>{itemDepthRange("ring", entry.type) ? tr("rogueUi.Rogue.m169", { min: itemDepthRange("ring", entry.type)!.min, max: itemDepthRange("ring", entry.type)!.max }) : tr("rogueUi.Rogue.m170")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">허기: </span>
-                                                                            <span>{entry.type === "slow digestion" ? "음식 소모 50% 감소 · 착용마다 허기 5% 증가" : `${["regeneration", "conflict", "hunger"].includes(entry.type) ? "고유 효과로 허기 증가 · " : ""}착용마다 허기 5% 증가`}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m177")}</span>
+                                                                            <span>{entry.type === "slow digestion" ? tr("rogueUi.Rogue.m178") : tr("rogueUi.Rogue.m180", { v1: ["regeneration", "conflict", "hunger"].includes(entry.type) ? tr("rogueUi.Rogue.m179") : "" })}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">착용 걸음: </span>
-                                                                            <span>{usage}걸음</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m171")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m12", { usage: usage })}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {entry.kind === "food" && (
                                                                     <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">효과: </span>
-                                                                            <span className="text-[var(--rg-strong)]">허기 1300 회복</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m175")}</span>
+                                                                            <span className="text-[var(--rg-strong)]">{tr("rogueUi.Rogue.m181")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">나오는 층: </span>
-                                                                            <span>1–26층</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m161")}</span>
+                                                                            <span>{tr("rogueUi.Rogue.m170")}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
                                                                 {entry.kind === "amulet" && (
                                                                     entry.type === "amulet" ? <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">목표: </span>
-                                                                            <span className="text-[var(--rg-gold)] font-bold">승리의 증표</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m182")}</span>
+                                                                            <span className="text-[var(--rg-gold)] font-bold">{tr("rogueUi.Rogue.m183")}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">위치: </span>
-                                                                            <span>지하 26층</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m184")}</span>
+                                                                            <span>{tr("rogueUi.Rogue.m185")}</span>
                                                                         </div>
                                                                     </> : <>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">분류: </span>
-                                                                            <span>목걸이 · {itemDepthRange("amulet", entry.type) ? `${itemDepthRange("amulet", entry.type)!.min}–${itemDepthRange("amulet", entry.type)!.max}층` : "출현 안 함"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m172")}</span>
+                                                                            <span>{trRich("rogueUi.Rogue.m15", { v1: itemDepthRange("amulet", entry.type) ? tr("rogueUi.Rogue.m169", { min: itemDepthRange("amulet", entry.type)!.min, max: itemDepthRange("amulet", entry.type)!.max }) : tr("rogueUi.Rogue.m186") })}</span>
                                                                         </div>
                                                                         <div>
-                                                                            <span className="text-[var(--rg-faint)]">효과: </span>
-                                                                            <span>{AMULET_EFFECTS[entry.type] ?? AMULETS[entry.type]?.name ?? "목걸이 효과"}</span>
+                                                                            <span className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m175")}</span>
+                                                                            <span>{AMULET_EFFECTS[entry.type] ?? AMULETS[entry.type]?.name ?? tr("rogueUi.Rogue.m187")}</span>
                                                                         </div>
                                                                     </>
                                                                 )}
@@ -3134,7 +3137,7 @@ export default function Rogue() {
 
                                                             {originCaps.length > 0 && (
                                                                 <section className="border-b border-[var(--rg-line-soft)] pb-2">
-                                                                    <h3 className="mb-1 text-[11px] font-bold text-[var(--rg-label)]">직업별 최대 숙련 · › 현재 직업</h3>
+                                                                    <h3 className="mb-1 text-[11px] font-bold text-[var(--rg-label)]">{tr("rogueUi.Rogue.m188")}</h3>
                                                                     <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 [&_dd]:m-0">
                                                                         {originCaps.map((origin) => {
                                                                             const mine = origin.id === (currentHero.origin ?? "knight");
@@ -3164,7 +3167,7 @@ export default function Rogue() {
                             </ul>
                             {codexTab === "weapon" && (
                                 <p className="mt-3 border-t border-[var(--rg-line-soft)] pt-2 text-[11px] text-[var(--rg-faint)]">
-                                    ※ 숙련 보정: Basic +0/+0 · Skilled +2/+1 · Expert +3/+2 (앞값은 명중, 뒷값은 피해)
+                                    {tr("rogueUi.Rogue.m189")}
                                 </p>
                             )}
                             </>
@@ -3177,36 +3180,36 @@ export default function Rogue() {
                 const statusHero = state.heroes[sheetOwner] ?? state.heroes[0];
                 const origin = ORIGINS[statusHero.origin ?? "knight"];
                 const status = statusKind === "origin"
-                    ? `직업: ${origin.name}\n전직: ${statusHero.level >= ADVANCE_LEVEL ? origin.advancedName : `${ADVANCE_LEVEL}레벨에 ${origin.advancedName}`}\n${origin.traitDescription}`
+                    ? tr("rogueUi.status.m2", { name: origin.name, v1: statusHero.level >= ADVANCE_LEVEL ? origin.advancedName : tr("rogueUi.status.m1", { ADVANCE_LEVEL, advancedName: origin.advancedName }), traitDescription: origin.traitDescription })
                     : statusKind === "str"
-                      ? `St:${heroStr(statusHero)}\n공격 명중·피해와 들 수 있는 무게를 정합니다. 힘 물약 등으로 올릴 수 있습니다.`
+                      ? `St:${heroStr(statusHero)}\n${trText("공격 명중·피해와 들 수 있는 무게를 정합니다. 힘 물약 등으로 올릴 수 있습니다.")}` // i18n-ignore — 테스트가 원문을 찾는다
                       : statusKind === "dexterity"
-                        ? `Dx:${heroDexterity(statusHero)}\n직업의 초기 민첩과 민첩 반지의 합입니다. 원작 참고 규칙으로 명중과 회피 굴림에 반영됩니다.`
+                        ? tr("rogueUi.status.m4", { heroDexterity: heroDexterity(statusHero) })
                       : statusKind === "constitution"
-                        ? `Co:${heroConstitution(statusHero)}\n레벨업 때 얻는 최대 체력, 10레벨부터 자연 회복량, 들 수 있는 무게를 정합니다.`
+                        ? tr("rogueUi.status.m5", { heroConstitution: heroConstitution(statusHero) })
                       : statusKind === "charisma"
-                        ? `Ch:${statusHero.charisma}\n매력 수치에 따라 상점 구매가가 달라집니다.`
+                        ? tr("rogueUi.status.m6", { charisma: statusHero.charisma })
                       : statusKind === "intelligence"
-                        ? `In:${statusHero.intelligence}\n마법책 학습 성공률과 마력 회복을 높입니다. 주문 시전은 직업에 따라 지능 또는 지혜를 씁니다.`
+                        ? tr("rogueUi.status.m7", { intelligence: statusHero.intelligence })
                       : statusKind === "defense"
-                        ? `AC:${heroArmorClass(statusHero)}\n방어등급은 낮을수록 좋습니다. 적의 공격 판정에서 받는 피해를 줄입니다.`
+                        ? tr("rogueUi.status.m8", { heroArmorClass: heroArmorClass(statusHero) })
                       : statusKind === "wisdom"
-                        ? `Wi:${statusHero.wisdom}\n레벨업 마력과 마력 회복을 높입니다. 주문 시전은 직업에 따라 지능 또는 지혜를 씁니다. 현재 마력 ${statusHero.power}/${statusHero.maxPower}.`
+                        ? tr("rogueUi.status.m9", { wisdom: statusHero.wisdom, power: statusHero.power, maxPower: statusHero.maxPower })
                       : statusKind === "luck"
-                        ? `Lu:${statusHero.luck}\n자연 행운입니다. 공격 명중과 마법 분수·기도에 영향을 줍니다. 평소 600번, 증표 소지나 신의 분노 중에는 300번의 본인 행동마다 0에 가까워집니다.`
+                        ? tr("rogueUi.status.m10", { luck: statusHero.luck })
                         : statusKind === "hunger"
-                          ? `${hungerOf(statusHero) || "Well-fed"}\n걸음을 옮길 때마다 줄어드는 허기 상태입니다. 식량을 먹으면 회복됩니다.`
+                          ? tr("rogueUi.status.m11", { v1: hungerOf(statusHero) || "Well-fed" })
                           : statusKind === "dlvl"
-                            ? `Dlvl:${level.depth}\n현재 던전 층입니다. 더 깊이 내려갈수록 강한 몬스터와 좋은 아이템이 나타납니다.`
+                            ? tr("rogueUi.status.m12", { depth: level.depth })
                             : statusKind === "gold"
-                              ? `$:${statusHero.gold}\n몬스터를 처치하거나 바닥에서 주워 얻습니다. 현재 판의 점수에 반영됩니다.`
+                              ? tr("rogueUi.status.m13", { gold: statusHero.gold })
                               : statusKind === "xp"
-                                ? `Xp:${statusHero.level}/${statusHero.exp}\n표시 형식은 Xp:레벨/경험치입니다. 몬스터를 처치하면 경험치를 얻고, 일정량이 쌓이면 레벨이 오릅니다.`
+                                ? tr("rogueUi.status.m14", { level: statusHero.level, exp: statusHero.exp })
                               : state.heroes.length > 1
-                                ? `T:${statusHero.turns}/${state.turn}\n내가 실제로 턴을 쓴 행동 횟수 / 파티 전체 행동 횟수입니다. 벽을 들이받거나 성장만 고른 행동은 세지 않습니다.`
-                                : `T:${state.turn}\n플레이어가 행동한 횟수입니다. 행동할 때마다 허기와 몬스터의 차례가 진행됩니다.`;
+                                ? tr("rogueUi.status.m15", { turns: statusHero.turns, turn: state.turn })
+                                : tr("rogueUi.status.m16", { turn: state.turn });
                 return (
-                    <Panel {...shared} title={`${sheetOwner + 1}P 상태 설명`} onClose={() => setSheet("none")} footer="상태창을 누르면 해당 상태의 설명을 다시 볼 수 있습니다.">
+                    <Panel {...shared} title={tr("rogueUi.Rogue.m190", { v1: sheetOwner + 1 })} onClose={() => setSheet("none")} footer={tr("rogueUi.Rogue.m191")}>
                         <p className="whitespace-pre-line leading-relaxed text-[var(--rg-muted)]">{status}</p>
                     </Panel>
                 );
@@ -3221,11 +3224,11 @@ export default function Rogue() {
                 sheet === "log" && (
                     <Panel
                         {...shared}
-                        title="기록"
+                        title={tr("rogueUi.Rogue.m192")}
                         onClose={() => setSheet("none")}
                         /* 「이 d20 은 뭘 정하는 건가」를 여기서 답한다 — 줄에 이름은 붙였지만
                            스무면체가 명중에만 쓰인다는 것은 한 줄로 말해 주는 편이 빠르다. */
-                        footer={`현재 Turn ${state.turn} · d20 은 명중에만 굴립니다 — 내 굴림과 보정의 합이 명중 난이도 이상이면 맞습니다. 최종값 20 이상은 대성공, 자연 1은 대실패입니다. 피해는 공격력(2d4 같은 것)에서 상대의 방어력을 뺀 값입니다.`}
+                        footer={tr("rogueUi.Rogue.m193", { turn: state.turn })}
                     >
                         {/* 결과가 먼저, 바로 아래 들여쓴 줄이 그 결과의 산식이다. 엔진이
                             `DETAIL` 로 가른 값을 읽기만 한다 — 화면이 전투 기록을 다시
@@ -3235,8 +3238,10 @@ export default function Rogue() {
                                 <span>┌─ MESSAGE LOG</span>
                                 <span>TURN {state.turn}</span>
                             </div>
-                            <p className="mt-0.5">최신 기록이 위에 있습니다. <span className="text-[var(--rg-strong)]">&gt;</span> 사건 · <span className="text-[var(--rg-muted)]">:</span> 명중과 피해 계산</p>
-                            <span className="sr-only">결과를 먼저 읽고, 들여쓴 줄에서 명중과 피해 계산을 확인합니다.</span>
+                            {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                            <p className="mt-0.5">{trText("최신 기록이 위에 있습니다. ")}<span className="text-[var(--rg-strong)]">&gt;</span>{tr("rogueUi.Rogue.m195")}<span className="text-[var(--rg-muted)]">:</span>{trText(" 명중과 피해 계산")}</p>
+                            {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                            <span className="sr-only">{trText("결과를 먼저 읽고, 들여쓴 줄에서 명중과 피해 계산을 확인합니다.")}</span>
                         </div>
                         <ul className="overflow-hidden border border-[var(--rg-line)] bg-[var(--rg-bg)]">
                             {[...state.messages]
@@ -3264,7 +3269,7 @@ export default function Rogue() {
                 「도움말」이 「마신다」와 같은 무게로 보이고, 급할 때 손가락이 헤맨다. */}
             {
                 sheet === "roomCode" && (
-                    <Panel {...shared} title="온라인 방 들어가기" onClose={() => setSheet("options")}>
+                    <Panel {...shared} title={tr("rogueUi.Rogue.m198")} onClose={() => setSheet("options")}>
                         <form
                             className="space-y-3 p-3"
                             onSubmit={(event) => {
@@ -3276,7 +3281,7 @@ export default function Rogue() {
                                 void joinRoom(roomCodeInput);
                             }}
                         >
-                            <label htmlFor="rogue-room-code" className="block text-[var(--rg-label)]">방 코드 네 자리</label>
+                            <label htmlFor="rogue-room-code" className="block text-[var(--rg-label)]">{tr("rogueUi.Rogue.m199")}</label>
                             <input
                                 id="rogue-room-code"
                                 type="tel"
@@ -3286,7 +3291,7 @@ export default function Rogue() {
                                 maxLength={4}
                                 value={roomCodeInput}
                                 onChange={(event) => setRoomCodeInput(event.target.value.replace(/\D/g, "").slice(0, 4))}
-                                aria-label="방 코드 네 자리"
+                                aria-label={tr("rogueUi.Rogue.m199")}
                                 placeholder="0000"
                                 className="w-full rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-bg)] px-3 py-2 text-center font-[family-name:var(--font-plex-mono)] text-2xl tracking-[0.35em] text-[var(--rg-strong)] outline-none focus:border-[var(--rg-strong)]"
                             />
@@ -3295,7 +3300,7 @@ export default function Rogue() {
                                 disabled={!/^\d{4}$/.test(roomCodeInput)}
                                 className="w-full rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-raised)] px-3 py-2 font-bold text-[var(--rg-label)] enabled:hover:bg-[var(--rg-hover)] disabled:opacity-40"
                             >
-                                방 들어가기
+                                {tr("rogueUi.Rogue.m200")}
                             </button>
                         </form>
                     </Panel>
@@ -3303,23 +3308,24 @@ export default function Rogue() {
             }
             {
                 sheet === "options" && (
-                    <Panel {...shared} title="옵션" onClose={() => setSheet("none")} footer="화면 밝기: 위·왼쪽 바의 테마 단추">
+                    <Panel {...shared} title={tr("rogueUi.Rogue.m201")} onClose={() => setSheet("none")} footer={tr("rogueUi.Rogue.m202")}>
                         <p className="border-b border-[var(--rg-line-soft)] bg-[var(--rg-raised)]/40 px-3 py-2 text-[11px] leading-relaxed text-[var(--rg-muted)]">
-                            항목 이름과 설명을 나눠 표시합니다. 오른쪽 상태 표시는 설정 토글의 현재 값입니다.
+                            {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                            {trText("항목 이름과 설명을 나눠 표시합니다. 오른쪽 상태 표시는 설정 토글의 현재 값입니다.")}
                         </p>
                         <ul className="text-sm">
                             {[
                                 {
-                                    section: "판",
-                                    label: "새 판 시작", hint: "출신 직업과 시작 장비 선택", go: () => {
+                                    section: tr("rogueUi.Rogue.m204"),
+                                    label: tr("rogueUi.Rogue.m205"), hint: tr("rogueUi.Rogue.m206"), go: () => {
                                         setOriginFor({ t: "new" });
                                         setSheet("origins");
                                     }
                                 },
                                 {
-                                    section: "판",
-                                    label: "시드 링크 복사",
-                                    hint: `시드 ${state.seed} · ${ORIGINS[(state.heroes[who] ?? state.heroes[0]).origin ?? "knight"].name}`,
+                                    section: tr("rogueUi.Rogue.m204"),
+                                    label: "시드 링크 복사", // i18n-ignore
+                                    hint: tr("rogueUi.Rogue.m208", { seed: state.seed, name: ORIGINS[(state.heroes[who] ?? state.heroes[0]).origin ?? "knight"].name }),
                                     go: () => {
                                         void copySeedLink();
                                         setSheet("none");
@@ -3332,9 +3338,9 @@ export default function Rogue() {
                                         ? []
                                         : [
                                             {
-                                                section: "판",
-                                                label: "동료 보내기 (다시 혼자로)",
-                                                hint: state.heroes[0].hp > 0 ? "이 판 안에서는 다시 부르면 직업·배낭 그대로 돌아온다" : "방장이 쓰러져 있으면 못 보낸다",
+                                                section: tr("rogueUi.Rogue.m204"),
+                                                label: tr("rogueUi.Rogue.m209"),
+                                                hint: state.heroes[0].hp > 0 ? tr("rogueUi.Rogue.m210") : tr("rogueUi.Rogue.m211"),
                                                 go: () => {
                                                     setState((g) => (g ? leaveGame(g) : g));
                                                     setWho(0);
@@ -3348,11 +3354,11 @@ export default function Rogue() {
                                         (() => {
                                             const hotseatBenched = state.benched?.find((h) => h.guestKey === undefined);
                                             return {
-                                                section: "판",
-                                                label: hotseatBenched ? "동료 다시 부르기 (한 화면에서 둘)" : "동료 부르기 (한 화면에서 둘)",
+                                                section: tr("rogueUi.Rogue.m204"),
+                                                label: hotseatBenched ? tr("rogueUi.Rogue.m212") : tr("rogueUi.Rogue.m213"),
                                                 hint: hotseatBenched
-                                                    ? `보냈던 ${ORIGINS[hotseatBenched.origin ?? "knight"]?.name} Lv ${hotseatBenched.level} — 배낭 그대로`
-                                                    : "직업을 고르면 내 곁에 선다",
+                                                    ? tr("rogueUi.Rogue.m214", { name: ORIGINS[hotseatBenched.origin ?? "knight"]?.name, level: hotseatBenched.level })
+                                                    : tr("rogueUi.Rogue.m215"),
                                                 go: () => {
                                                     // 보냈던 동료는 **직업을 다시 안 묻는다** — 그 사람이 돌아온다.
                                                     if (hotseatBenched) {
@@ -3370,11 +3376,11 @@ export default function Rogue() {
                                 ...(online
                                     ? [
                                         {
-                                            section: "함께하기",
-                                            label: "내 이름 바꾸기",
+                                            section: tr("rogueUi.Rogue.m216"),
+                                            label: tr("rogueUi.Rogue.m217"),
                                             hint: state.heroes[online === "guest" ? who : 0]?.nick
-                                                ? `지금 ${state.heroes[online === "guest" ? who : 0]?.nick} — 지도의 내 칸에 적힌다`
-                                                : `한글·영문·숫자 ${NICK_MAX}자까지 — 지도의 내 칸에 적힌다`,
+                                                ? tr("rogueUi.Rogue.m218", { nick: state.heroes[online === "guest" ? who : 0]?.nick })
+                                                : tr("rogueUi.Rogue.m219", { NICK_MAX }),
                                             go: () => {
                                                 changeNick();
                                                 setSheet("none");
@@ -3386,12 +3392,12 @@ export default function Rogue() {
                                 // 늘며 「동료 내보내기」한 줄로는 **누구를** 내보내는지 못 적게 됐다.
                                 ...(room && online === "host"
                                     ? guests.map((g2) => ({
-                                        section: "함께하기",
-                                        label: `${g2.nick ?? `${g2.who + 1}P`} 내보내기`,
+                                        section: tr("rogueUi.Rogue.m216"),
+                                        label: tr("rogueUi.Rogue.m220", { v1: g2.nick ?? `${g2.who + 1}P` }),
                                         hint:
-                                            (g2.linked ? "연결됨" : "끊긴 채 자리만 지키는 중") +
+                                            (g2.linked ? tr("rogueUi.Rogue.m221") : tr("rogueUi.Rogue.m222")) +
                                             (g2.origin ? ` · ${ORIGINS[g2.origin]?.name}` : "") +
-                                            " — 이 방에 다시 못 들어온다",
+                                            tr("rogueUi.Rogue.m223"),
                                         go: () => {
                                             kickGuest(g2.who);
                                             setSheet("none");
@@ -3401,17 +3407,17 @@ export default function Rogue() {
                                 ...(room && online === "host"
                                     ? [
                                         {
-                                            section: "함께하기",
+                                            section: tr("rogueUi.Rogue.m216"),
                                             // 방을 닫고 **다시 혼자로.** 판이 끝날 때까지 열어 두는 것이 기본이지만
                                             // (창을 닫았다 열어도 손님이 다시 붙는다), 그만두고 싶을 때가 있다.
                                             // 동료 자리는 `closeRoom` 이 `leaveGame` 으로 비운다 — 직업·배낭은 그
                                             // 판 안에 남아, 다시 열어 부르면 그대로 돌아온다.
-                                            label: "온라인 방 닫기 (다시 혼자 하기)",
+                                            label: tr("rogueUi.Rogue.m224"),
                                             hint: linked
-                                                ? "동료는 제 판으로 돌아간다 — 내 판은 이어서 한다"
-                                                : "기다리기를 그만두고 혼자 이어서 한다",
+                                                ? tr("rogueUi.Rogue.m225")
+                                                : tr("rogueUi.Rogue.m226"),
                                             go: () => {
-                                                closeRoom("방을 닫았다. 다시 혼자다.");
+                                                closeRoom(tr("rogueUi.Rogue.m227"));
                                                 setSheet("none");
                                             },
                                         },
@@ -3420,17 +3426,17 @@ export default function Rogue() {
                                 ...(room
                                     ? [
                                         {
-                                            section: "함께하기",
+                                            section: tr("rogueUi.Rogue.m216"),
                                             // 방은 **판이 끝날 때까지** 열려 있다 — 창을 닫았다 열어도 손님이
                                             // 기다렸다 다시 붙는다. 저절로 닫히는 것은 새 판을 열 때다.
-                                            label: online === "guest" ? `온라인 방 나가기 (${room})` : `온라인 방 ${room} — 초대 링크 복사`,
+                                            label: online === "guest" ? tr("rogueUi.Rogue.m228", { room }) : tr("rogueUi.Rogue.m229", { room }),
                                             hint:
                                                 (online === "guest"
-                                                    ? linked ? "연결됨" : "상대를 기다리는 중"
-                                                    : `${guests.length}/${MAX_PARTY - 1}명 접속`) +
-                                                (online === "guest" ? "" : " · 이 판이 끝나 새 판을 열 때까지 열어 둔다"),
+                                                    ? linked ? tr("rogueUi.Rogue.m221") : tr("rogueUi.Rogue.m230")
+                                                    : tr("rogueUi.Rogue.m231", { length: guests.length, v1: MAX_PARTY - 1 })) +
+                                                (online === "guest" ? "" : tr("rogueUi.Rogue.m232")),
                                             go: () => {
-                                                if (online === "guest") closeRoom("방을 나왔다. 내 판으로 돌아왔다.");
+                                                if (online === "guest") closeRoom(tr("rogueUi.Rogue.m64"));
                                                 else copyInvite();
                                                 setSheet("none");
                                             },
@@ -3438,9 +3444,9 @@ export default function Rogue() {
                                     ]
                                     : [
                                         {
-                                            section: "함께하기",
-                                            label: "온라인 방 만들기",
-                                            hint: `새 판으로 방을 열고 초대 링크나 코드 네 자리를 동료에게 보낸다 (최대 ${MAX_PARTY - 1}명까지)`,
+                                            section: tr("rogueUi.Rogue.m216"),
+                                            label: "온라인 방 만들기", // i18n-ignore
+                                            hint: tr("rogueUi.Rogue.m234", { v1: MAX_PARTY - 1 }),
                                             go: () => {
                                                 // 방장의 시작 직업도 손님처럼 먼저 고른다. 방을 열고 난
                                                 // 뒤에 고르면 먼저 붙은 손님에게 기본 기사가 보인다.
@@ -3449,9 +3455,9 @@ export default function Rogue() {
                                             },
                                         },
                                         {
-                                            section: "함께하기",
-                                            label: "온라인 방 들어가기",
-                                            hint: "동료가 알려 준 코드로 — 내 저장 판은 그대로 남는다",
+                                            section: tr("rogueUi.Rogue.m216"),
+                                            label: "온라인 방 들어가기", // i18n-ignore
+                                            hint: tr("rogueUi.Rogue.m235"),
                                             go: () => {
                                                 setRoomCodeInput("");
                                                 setSheet("roomCode");
@@ -3459,25 +3465,29 @@ export default function Rogue() {
                                         },
                                     ]),
                                 {
-                                    section: "설정 · 참고",
+                                    section: tr("rogueUi.Rogue.m236"),
+                                    // i18n-ignore — 이름표·상태는 목록 끝에서 trText 로 바꾼다(테스트가 원문으로 찾는다).
                                     label: "자동 줍기",
-                                    status: (state.heroes[who] ?? state.heroes[0]).autoPickup ? "켜짐" : "꺼짐",
+                                    status: /* i18n-ignore */ (state.heroes[who] ?? state.heroes[0]).autoPickup ? "켜짐" : "꺼짐",
                                     pressed: (state.heroes[who] ?? state.heroes[0]).autoPickup,
-                                    hint: "이동한 칸의 아이템을 자동으로 줍습니다. 눌러서 켜고 끕니다. 꺼도 줍기 버튼과 , / g 키는 쓸 수 있습니다.",
+                                    hint: tr("rogueUi.Rogue.m238"),
                                     go: () => run({ t: "toggleAutopickup" }),
                                 },
-                                { section: "설정 · 참고", label: "도움말", hint: "키와 규칙 — ?", go: () => setSheet("help") },
+                                { section: tr("rogueUi.Rogue.m236"), label: tr("rogueUi.Rogue.m239"), hint: tr("rogueUi.Rogue.m240"), go: () => setSheet("help") },
                                 {
-                                    section: "설정 · 참고",
-                                    label: "지난 판",
-                                    hint: "여태 죽은 자리와 점수",
+                                    section: tr("rogueUi.Rogue.m236"),
+                                    label: tr("rogueUi.Rogue.m241"),
+                                    hint: tr("rogueUi.Rogue.m242"),
                                     go: () => {
                                         setTombs(graves());
                                         setSelectedTomb(null);
                                         setSheet("graves");
                                     },
                                 },
-                            ].map((o, index, all) => (
+                            ]
+                                // 테스트가 원문으로 찾는 이름표·상태는 한국어로 들고 와서 여기서 바꾼다.
+                                .map((o) => ({ ...o, label: trText(o.label), ...("status" in o ? { status: trText(o.status ?? "") } : {}) }))
+                                .map((o, index, all) => (
                                 <li key={o.label}>
                                     {(index === 0 || o.section !== all[index - 1]?.section) && (
                                         <p className={`${index === 0 ? "" : "mt-4"} mb-2 border-b border-[var(--rg-line)] pb-1.5 text-xs font-bold tracking-wide text-[var(--rg-label)]`}>
@@ -3509,7 +3519,7 @@ export default function Rogue() {
             {
                 sheet === "origins" && (
                     <Panel
-                        title={originFor.t === "rematch" ? "다음 판의 출신(직업) 선택" : originFor.t === "host" ? "방장의 출신(직업) 선택" : originFor.t === "new" ? "출신(직업) 선택" : "동료의 출신(직업) 선택"}
+                        title={originFor.t === "rematch" ? tr("rogueUi.Rogue.m243") : originFor.t === "host" ? tr("rogueUi.Rogue.m244") : originFor.t === "new" ? tr("rogueUi.Rogue.m245") : tr("rogueUi.Rogue.m246")}
                         accent={originFor.t === "new" || originFor.t === "host" ? undefined : PARTY_INK[1]}
                         onClose={() => {
                             // **안 고르고 닫으면 방에서 나온다.** 물어보려고 붙어만 있는 상태라,
@@ -3517,7 +3527,7 @@ export default function Rogue() {
                             if (originFor.t === "guest") {
                                 setOriginFor({ t: "new" });
                                 setSheet("none");
-                                closeRoom("직업을 안 고르고 방에서 나왔다.");
+                                closeRoom(tr("rogueUi.Rogue.m247"));
                             } else if (originFor.t === "rematch") {
                                 // 선택 없이 닫아 방장과 다른 동료를 영원히 기다리게 하지 않는다.
                                 pickOrigin("knight");
@@ -3530,13 +3540,13 @@ export default function Rogue() {
                         <div className="space-y-3 text-xs">
                             {originFor.t === "new" && <div className="border-l-2 border-[var(--rg-gold)] bg-[var(--rg-hover)] px-3 py-3">
                                 <p className="mb-1 text-[10px] tracking-[0.18em] text-[var(--rg-gold)]">ROGUE / DUNGEON EXPEDITION</p>
-                                <h2 className="text-lg font-bold text-[var(--rg-strong)]">내려가는 용기. 돌아오는 지혜.</h2>
-                                <p className="mt-2 leading-relaxed text-[var(--rg-muted)]">지하 26층의 옌더의 증표를 찾아 1층으로 돌아오세요. 한 걸음이 한 턴, 멈춰 있으면 던전도 기다립니다.</p>
-                                <p className="mt-2 text-[10px] text-[var(--rg-faint)]">@ 모험가 · &gt; 내려가는 계단 · 자동 저장 · 죽으면 판 종료</p>
+                                <h2 className="text-lg font-bold text-[var(--rg-strong)]">{tr("rogueUi.Rogue.m248")}</h2>
+                                <p className="mt-2 leading-relaxed text-[var(--rg-muted)]">{tr("rogueUi.Rogue.m249")}</p>
+                                <p className="mt-2 text-[10px] text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m250")}</p>
                             </div>}
-                            <div role="group" aria-label="캐릭터 미리보기" className="grid grid-cols-7 gap-1">
+                            <div role="group" aria-label={tr("rogueUi.Rogue.m251")} className="grid grid-cols-7 gap-1">
                                 {ORIGIN_LIST.map((orig) => (
-                                    <button key={orig.id} type="button" aria-label={`${orig.name} 미리보기`} aria-pressed={selectedOrigin === orig.id}
+                                    <button key={orig.id} type="button" aria-label={tr("rogueUi.Rogue.m252", { name: orig.name })} aria-pressed={selectedOrigin === orig.id}
                                         title={orig.name} onClick={() => setSelectedOrigin(orig.id)}
                                         className={`grid min-h-11 min-w-0 place-items-center rounded-[3px] border font-mono text-xl leading-none transition-colors hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] ${selectedOrigin === orig.id ? "border-[var(--rg-gold)] bg-[var(--rg-hover)]" : "border-[var(--rg-line-soft)] bg-[var(--rg-raised)]"}`}
                                         style={{ color: orig.iconInk }}>
@@ -3547,17 +3557,15 @@ export default function Rogue() {
                             </div>
                             <p className="text-[11px] text-[var(--rg-faint)]">
                                 {originFor.t === "new"
-                                    ? "새 판을 떠날 출신을 고릅니다 — 시작 장비와 고유 특성이 갈립니다."
+                                    ? tr("rogueUi.Rogue.m253")
                                     : originFor.t === "host"
-                                        ? "방을 열기 전에 방장의 출신을 고릅니다 — 손님도 방에 들어올 때 자신의 출신을 고릅니다."
+                                        ? tr("rogueUi.Rogue.m254")
                                     : originFor.t === "rematch"
-                                        ? "방장이 다음 판을 준비 중입니다 — 내가 맡을 출신을 다시 고릅니다."
-                                    : "동료가 맡을 출신을 고릅니다 — 방장과 다른 쪽을 고르면 서로 메웁니다."}
+                                        ? tr("rogueUi.Rogue.m255")
+                                    : tr("rogueUi.Rogue.m256")}
                             </p>
                             {originFor.t === "guest" && roomParty.length === 0 && (
-                                <p role="status" className="text-[11px] text-[var(--rg-label)]">
-                                    방 {originFor.code} · {netStatus ?? "방장 정보를 기다리는 중…"} 직업을 미리 살펴볼 수 있습니다.
-                                </p>
+                                <p role="status" className="text-[11px] text-[var(--rg-label)]">{trRich("rogueUi.Rogue.m16", { code: originFor.code, v1: netStatus != null ? trText(netStatus) : tr("rogueUi.Rogue.m257") })}</p>
                             )}
                             {/* **지금 누가 무엇인가.** 위의 「다른 쪽을 고르면 서로 메웁니다」가
                             조언이 되려면 이 줄이 있어야 한다 — 없으면 그건 수수께끼다. 정원이
@@ -3567,7 +3575,7 @@ export default function Rogue() {
                                 <p className="flex flex-col gap-0.5 rounded-[3px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] px-2 py-1">
                                     {roomParty.map((p, i) => (
                                         <span key={i} className="font-bold" style={{ color: PARTY_INK[i] }}>
-                                            {i === 0 ? "방장은 " : `${i + 1}P는 `}
+                                            {i === 0 ? tr("rogueUi.Rogue.m258") : tr("rogueUi.Rogue.m259", { v1: i + 1 })}
                                             <OriginTag origin={p.origin} nick={p.nick} title />
                                         </span>
                                     ))}
@@ -3583,13 +3591,13 @@ export default function Rogue() {
                                             <h3 className="min-w-0 flex-1 font-bold text-[var(--rg-strong)]">{orig.name} <span className="font-normal text-[var(--rg-faint)]">· {orig.title}</span></h3>
                                             <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--rg-gold)]">Hp {orig.baseHp}</span>
                                         </div>
-                                        <p className="text-[11px] text-[var(--rg-faint)]">시작 능력치 · <span className="font-bold text-[var(--rg-gold)]">강점</span>은 15 이상 · 능력치를 눌러 설명 보기</p>
+                                        <p className="text-[11px] text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m17", { t0: (c) => <span className="font-bold text-[var(--rg-gold)]">{c}</span> })}</p>
                                         <div className="mb-2 flex items-center gap-2">
                                             <OriginStatRadar origin={orig} className="h-auto w-[42%] max-w-[205px] shrink-0" />
                                             <div className="grid w-full grid-cols-3 gap-1 font-mono text-xs tabular-nums">
                                                 {ORIGIN_STATS.map((stat) => {
                                                     const value = orig[stat.key];
-                                                    return <button key={stat.key} type="button" aria-label={`${stat.name} ${value}${value >= 15 ? ", 강점" : ""} 설명 보기`} aria-pressed={selectedOriginStat === stat.key} onClick={() => setSelectedOriginStat(stat.key)} className={`flex justify-between gap-1 rounded-[3px] border px-2 py-1 text-left hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] ${selectedOriginStat === stat.key ? "border-[var(--rg-strong)] bg-[var(--rg-hover)] text-[var(--rg-strong)]" : value >= 15 ? "border-[var(--rg-gold)] bg-[var(--rg-hover)] font-bold text-[var(--rg-gold)]" : "border-[var(--rg-line-soft)] text-[var(--rg-muted)]"}`}><span>{stat.short}</span><span>{value}</span></button>;
+                                                    return <button key={stat.key} type="button" aria-label={tr("rogueUi.Rogue.m261", { name: stat.name, value, v1: value >= 15 ? tr("rogueUi.Rogue.m260") : "" })} aria-pressed={selectedOriginStat === stat.key} onClick={() => setSelectedOriginStat(stat.key)} className={`flex justify-between gap-1 rounded-[3px] border px-2 py-1 text-left hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] ${selectedOriginStat === stat.key ? "border-[var(--rg-strong)] bg-[var(--rg-hover)] text-[var(--rg-strong)]" : value >= 15 ? "border-[var(--rg-gold)] bg-[var(--rg-hover)] font-bold text-[var(--rg-gold)]" : "border-[var(--rg-line-soft)] text-[var(--rg-muted)]"}`}><span>{stat.short}</span><span>{value}</span></button>;
                                                 })}
                                             </div>
                                         </div>
@@ -3597,18 +3605,18 @@ export default function Rogue() {
                                             const stat = ORIGIN_STATS.find((entry) => entry.key === selectedOriginStat);
                                             return stat && <p role="status" className="mb-2 rounded-[3px] border border-[var(--rg-line-soft)] bg-[var(--rg-hover)] px-2 py-1.5 text-[11px] text-[var(--rg-strong)]"><b>{stat.name} ({stat.short})</b> · {stat.description}</p>;
                                         })()}
-                                        <p className="mb-2 text-[11px] text-[var(--rg-faint)]">신앙 {ALIGNMENT_NAME[ORIGIN_ALIGNMENT[orig.id]]}</p>
+                                        <p className="mb-2 text-[11px] text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m18", { v1: ALIGNMENT_NAME[ORIGIN_ALIGNMENT[orig.id]] })}</p>
                                         <p className="mb-2 text-[11.5px] text-[var(--rg-muted)]">{orig.description}</p>
                                         <div className="border-t border-[var(--rg-line-soft)] pt-2 text-[11px]">
                                             <b className="text-[var(--rg-strong)]"><span className="font-mono text-[var(--rg-gold)]">*</span> {orig.traitName}: </b>
                                             <span className="text-[var(--rg-faint)]">{orig.traitDescription}</span>
                                         </div>
                                         <div className="mt-2 border-t border-[var(--rg-line-soft)] pt-2 text-[11px]">
-                                            <b className="text-[var(--rg-gold)]">Lv {ADVANCE_LEVEL} 전직 · {orig.advancedName}</b>
+                                            <b className="text-[var(--rg-gold)]">{trRich("rogueUi.Rogue.m19", { ADVANCE_LEVEL: ADVANCE_LEVEL, advancedName: orig.advancedName })}</b>
                                             <p className="mt-0.5 text-[var(--rg-faint)]">★ {orig.advancedSkillName} — {orig.advancedSkillDescription}</p>
                                         </div>
                                         <button type="button" onClick={() => pickOrigin(orig.id)} disabled={originFor.t === "guest" && roomParty.length === 0} className="mt-3 min-h-11 w-full rounded-[3px] border border-[var(--rg-gold)] bg-[var(--rg-hover)] px-3 py-2 font-bold text-[var(--rg-strong)] hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] disabled:opacity-40">
-                                            {originFor.t === "guest" && roomParty.length === 0 ? "방 연결 중…" : `${orig.name} 선택`}
+                                            {originFor.t === "guest" && roomParty.length === 0 ? tr("rogueUi.Rogue.m262") : tr("rogueUi.Rogue.m263", { name: orig.name })}
                                         </button>
                                     </section>
                                 );
@@ -3620,142 +3628,73 @@ export default function Rogue() {
 
             {
                 sheet === "help" && (
-                    <Panel {...shared} title="조작" onClose={() => setSheet("none")} footer="죽으면 그것으로 끝입니다. 저장은 자동이고, 되돌리기는 없습니다.">
+                    <Panel {...shared} title={tr("rogueUi.Rogue.m264")} onClose={() => setSheet("none")} footer={tr("rogueUi.Rogue.m265")}>
                         {/* **한 화면 둘이면 그 키를 보여 준다** — 혼자 키를 늘어놓으면 반은 안 먹는 키다. */}
                         {!online && state.heroes.length > 1 ? (
                             <div className="space-y-3">
                                 {[
-                                    { name: "방장 — 왼손", move: "W A X D", diag: "Q E Z C", act: "S (가운데)", pack: "R · Tab", cancel: "F" },
-                                    { name: "동료 — 오른손", move: "I J , L (방향키도)", diag: "U O M .", act: "K (가운데) · Enter", pack: "P", cancel: ";" },
+                                    { name: tr("rogueUi.Rogue.m266"), move: "W A X D", diag: "Q E Z C", act: tr("rogueUi.Rogue.m267"), pack: "R · Tab", cancel: "F" },
+                                    { name: tr("rogueUi.Rogue.m268"), move: tr("rogueUi.Rogue.m269"), diag: "U O M .", act: tr("rogueUi.Rogue.m270"), pack: "P", cancel: ";" },
                                 ].map((k, i) => (
                                     <div key={k.name}>
                                         <p className="mb-1 font-bold" style={{ color: PARTY_INK[i] }}>@ {k.name}</p>
                                         <dl className="grid grid-cols-[7.5em_1fr] gap-y-1">
-                                            <dt className="text-[var(--rg-label)]">{k.move}</dt><dd>위 왼 아래 오른쪽</dd>
-                                            <dt className="text-[var(--rg-label)]">{k.diag}</dt><dd>대각선 — 왼위 · 오른위 · 왼아래 · 오른아래</dd>
-                                            <dt className="text-[var(--rg-label)]">{k.act}</dt><dd><b>확인</b> — 걸을 때는 발밑 물건을 줍고, 분수에서는 물을 마시고, 계단에서는 내려간다. 그 밖에는 뒤진다. 배낭·고르기에서는 고른다</dd>
-                                            <dt className="text-[var(--rg-label)]">{k.pack}</dt><dd><b>내 배낭</b> — 화면의 내 반쪽에 열린다. 위아래로 줄을 옮기고 확인으로 짚은 뒤, 좌우로 할 일을 골라 확인으로 한다. 다시 누르면 닫힌다</dd>
-                                            <dt className="text-[var(--rg-label)]">{k.cancel}</dt><dd><b>취소</b> — 내 판만 한 단계 물린다(짚은 줄 풀기 → 닫기). Esc 는 둘이서는 안 쓴다</dd>
+                                            <dt className="text-[var(--rg-label)]">{k.move}</dt><dd>{tr("rogueUi.Rogue.m271")}</dd>
+                                            <dt className="text-[var(--rg-label)]">{k.diag}</dt><dd>{tr("rogueUi.Rogue.m272")}</dd>
+                                            <dt className="text-[var(--rg-label)]">{k.act}</dt><dd>{trRich("rogueUi.Rogue.m20", { t0: (c) => <b>{c}</b> })}</dd>
+                                            <dt className="text-[var(--rg-label)]">{k.pack}</dt><dd>{trRich("rogueUi.Rogue.m21", { t0: (c) => <b>{c}</b> })}</dd>
+                                            <dt className="text-[var(--rg-label)]">{k.cancel}</dt><dd>{trRich("rogueUi.Rogue.m22", { t0: (c) => <b>{c}</b> })}</dd>
                                         </dl>
                                     </div>
                                 ))}
                                 <dl className="grid grid-cols-[7.5em_1fr] gap-y-1 border-t border-[var(--rg-line-soft)] pt-2">
-                                    <dt className="text-[var(--rg-label)]">&lt;</dt><dd>올라간다 — 실수로 오르지 않게 행동 키에서 뺐습니다 (마지막에 움직인 사람)</dd>
-                                    <dt className="text-[var(--rg-label)]">?</dt><dd>이 화면 (도감은 단추로 — <b>X</b> 는 방장의 아래쪽이다)</dd>
-                                    <dt className="text-[var(--rg-label)]">Alt+p</dt><dd>기도 — 위기에서 도움을 청합니다. 너무 이르거나 운이 나쁘면 벌을 받을 수 있습니다</dd>
-                                    <dt className="text-[var(--rg-label)]">단추 판</dt><dd>마지막에 움직인 사람이 합니다 — 파티 줄을 눌러 바꿀 수도 있습니다</dd>
-                                    <dt className="text-[var(--rg-label)]">쓰러지면</dt><dd>살아 있는 사람이 <b>더 깊은 층</b>에 닿으면 체력 1/4 로 일어납니다 (올라갈 때는 안 일어납니다). 계단은 한 명만 눌러도 둘이 함께 옮깁니다</dd>
+                                    <dt className="text-[var(--rg-label)]">&lt;</dt><dd>{tr("rogueUi.Rogue.m273")}</dd>
+                                    <dt className="text-[var(--rg-label)]">?</dt><dd>{trRich("rogueUi.Rogue.m23", { x0: () => <b>X</b> })}</dd>
+                                    <dt className="text-[var(--rg-label)]">Alt+p</dt><dd>{tr("rogueUi.Rogue.m274")}</dd>
+                                    <dt className="text-[var(--rg-label)]">{tr("rogueUi.Rogue.m275")}</dt><dd>{tr("rogueUi.Rogue.m276")}</dd>
+                                    <dt className="text-[var(--rg-label)]">{tr("rogueUi.Rogue.m277")}</dt><dd>{trRich("rogueUi.Rogue.m24", { t0: (c) => <b>{c}</b> })}</dd>
                                 </dl>
                             </div>
                         ) : (
                             <dl className="grid grid-cols-[7.5em_1fr] gap-y-1">
-                                <dt className="text-[var(--rg-label)]">h j k l</dt><dd>왼 아래 위 오른쪽 (방향키도 됩니다)</dd>
-                                <dt className="text-[var(--rg-label)]">y u b n</dt><dd>대각선 넷</dd>
-                                <dt className="text-[var(--rg-label)]">.</dt><dd>제자리에서 쉰다</dd>
-                                <dt className="text-[var(--rg-label)]">, 또는 g</dt><dd>발밑의 것을 줍는다 · 자동 줍기는 옵션에서 켜고 끈다</dd>
-                                <dt className="text-[var(--rg-label)]">s</dt><dd>벽을 뒤진다 — 숨은 문과 함정이 드러난다</dd>
-                                <dt className="text-[var(--rg-label)]">Alt+p</dt><dd>기도 — 위기에서 도움을 청합니다. 너무 이르거나 운이 나쁘면 벌을 받을 수 있습니다</dd>
-                                <dt className="text-[var(--rg-label)]">f</dt><dd>발밑 분수의 물을 마신다 — 행운에 따라 이롭거나 위험한 일이 생기며, 분수는 말라 없어질 수 있다</dd>
-                                <dt className="text-[var(--rg-label)]">&gt; &lt;</dt><dd>계단을 내려간다 · 올라간다</dd>
-                                <dt className="text-[var(--rg-label)]">q r e</dt><dd>마신다 · 읽는다 · 먹는다</dd>
-                                <dt className="text-[var(--rg-label)]">w W</dt><dd><b>쥔다 · 입는다</b></dd>
-                                <dt className="text-[var(--rg-label)]">P R</dt><dd>반지를 낀다 · 뺀다</dd>
-                                <dt className="text-[var(--rg-label)]">z t</dt><dd>지팡이를 쏜다 · 던진다 (고른 뒤 방향)</dd>
-                                <dt className="text-[var(--rg-label)]">d</dt><dd>내려놓는다</dd>
-                                <dt className="text-[var(--rg-label)]">x</dt><dd><b>도감</b> — 지금 보이는 놈과 여태 잡은 놈 (턴을 안 씁니다)</dd>
-                                <dt className="text-[var(--rg-label)]">온라인</dt><dd>옵션의 「온라인 방」 — 각자 이 키를 그대로 씁니다</dd>
-                                <dt className="text-[var(--rg-label)]">i m ?</dt><dd>배낭 · 기록 · 이 화면 (기록은 <b>맨 위 메시지 줄</b>을 눌러도 열립니다)</dd>
+                                <dt className="text-[var(--rg-label)]">h j k l</dt><dd>{tr("rogueUi.Rogue.m278")}</dd>
+                                <dt className="text-[var(--rg-label)]">y u b n</dt><dd>{tr("rogueUi.Rogue.m279")}</dd>
+                                <dt className="text-[var(--rg-label)]">.</dt><dd>{tr("rogueUi.Rogue.m105")}</dd>
+                                <dt className="text-[var(--rg-label)]">{tr("rogueUi.Rogue.m280")}</dt><dd>{tr("rogueUi.Rogue.m281")}</dd>
+                                <dt className="text-[var(--rg-label)]">s</dt><dd>{tr("rogueUi.Rogue.m282")}</dd>
+                                <dt className="text-[var(--rg-label)]">Alt+p</dt><dd>{tr("rogueUi.Rogue.m274")}</dd>
+                                <dt className="text-[var(--rg-label)]">f</dt><dd>{tr("rogueUi.Rogue.m283")}</dd>
+                                <dt className="text-[var(--rg-label)]">&gt; &lt;</dt><dd>{tr("rogueUi.Rogue.m284")}</dd>
+                                <dt className="text-[var(--rg-label)]">q r e</dt><dd>{tr("rogueUi.Rogue.m285")}</dd>
+                                <dt className="text-[var(--rg-label)]">w W</dt><dd><b>{tr("rogueUi.Rogue.m286")}</b></dd>
+                                <dt className="text-[var(--rg-label)]">P R</dt><dd>{tr("rogueUi.Rogue.m287")}</dd>
+                                <dt className="text-[var(--rg-label)]">z t</dt><dd>{tr("rogueUi.Rogue.m288")}</dd>
+                                <dt className="text-[var(--rg-label)]">d</dt><dd>{tr("rogueUi.Rogue.m289")}</dd>
+                                <dt className="text-[var(--rg-label)]">x</dt><dd>{trRich("rogueUi.Rogue.m25", { t0: (c) => <b>{c}</b> })}</dd>
+                                <dt className="text-[var(--rg-label)]">{tr("rogueUi.Rogue.m290")}</dt><dd>{tr("rogueUi.Rogue.m291")}</dd>
+                                <dt className="text-[var(--rg-label)]">i m ?</dt><dd>{trRich("rogueUi.Rogue.m26", { t0: (c) => <b>{c}</b> })}</dd>
                             </dl>
                         )}
                         <div className="mt-3 space-y-1 border-t border-[var(--rg-line-soft)] pt-2 text-[var(--rg-muted)]">
                             <div className="mb-2 rounded-[3px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-2">
-                                <p className="font-bold text-[var(--rg-strong)]">전직과 기술</p>
-                                <p className="text-[var(--rg-faint)]">레벨 {ADVANCE_LEVEL}에 전직합니다. 기사단장의 불굴의 방벽은 체력이 절반 이하일 때 항상 발동하고, 다른 전직 기술은 지도 아래(상태 줄 바로 위)의 ★ 단추로 층마다 한 번 씁니다.</p>
+                                <p className="font-bold text-[var(--rg-strong)]">{tr("rogueUi.Rogue.m292")}</p>
+                                <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m27", { ADVANCE_LEVEL: ADVANCE_LEVEL })}</p>
                             </div>
-                            <p className="text-[var(--rg-strong)]">
-                                갑옷을 입으려면 <b>배낭</b>을 열고 갑옷을 누른 뒤 <b>「입는다」</b>를 누릅니다.
-                                키보드로는 <b>W</b>.
-                            </p>
-                            <p><span className="text-[var(--rg-hero)]">@</span> 나 · <span className="text-[var(--rg-hero)]">†</span> 쓰러진 사람 · <span className="text-[var(--rg-monster)]">A–Z·p</span> 몬스터 · <span className="text-[var(--rg-gold)]">$</span> 금화 · <span className="text-[var(--rg-gem)]">*</span> 보석 · <span className="text-[var(--rg-amulet)]">✦</span> 전설 유물</p>
-                            <p><span className="text-[var(--rg-potion)]">!</span> 포션 · <span className="text-[var(--rg-scroll)]">?</span> 주문서 · <span className="text-[var(--rg-weapon)]">)</span> 무기 · <span className="text-[var(--rg-armor)]">]</span> 갑옷 · <span className="text-[var(--rg-ring)]">=</span> 반지 · <span className="text-[var(--rg-wand)]">/</span> 지팡이 · <span className="text-[var(--rg-food)]">%</span> 식량</p>
-                            <p><span className="text-[var(--rg-trap)]">^</span> 함정 · <span className="text-[var(--rg-stairs)]">&gt;</span> 아래 계단 · <span className="text-[var(--rg-stairs)]">&lt;</span> 위 계단 · <span className="text-[var(--rg-door)]">+</span> 문</p>
-                            <p className="pt-1 text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">명중은 서로 굴려서 겨룹니다.</b>{" "}
-                                내 <span className="text-[var(--rg-muted)]">d20 + 숙련 + 힘 + 무기</span>가 상대의{" "}
-                                <span className="text-[var(--rg-muted)]">d20 + 숙련</span>보다 <b>높으면</b> 맞습니다
-                                (같으면 빗나갑니다). <b>20</b> 은 무조건 맞고 <b>공격력 주사위를 두 번</b> 굴리며,
-                                <b>1</b> 은 무조건 빗나갑니다. 자는 놈을 치면 <b>유리</b>(두 번 굴려 높은 쪽),
-                                눈이 멀거나 헷갈리면 <b>불리</b>입니다. 굴린 값은 모두 <b>기록</b>에 남습니다.
-                            </p>
-                            <p className="pt-1 text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">피해 = 공격력 − 상대의 방어력.</b>{" "}
-                                갑옷은 <b>안 맞게 해 주는 것이 아니라 덜 아프게</b> 해 줍니다. 방어력이 더 크면{" "}
-                                <b>0</b> — 갑옷에 튕깁니다. <b>여러 대를 때리는 놈은 대마다 따로 깎이므로</b>{" "}
-                                좋은 갑옷이 특히 세게 듣습니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">강화 주문서로 캐릭터를 키웁니다.</b>{" "}
-                                <b>무기 강화</b>와 <b>갑옷 강화</b>가 따로 있습니다. 읽으면{" "}
-                                <b>배낭의 어느 것에 걸지</b>를 묻습니다. 떨어지는 물건은 <b>+3</b>{" "}
-                                까지지만 <b>+5</b> 까지는 안전하게 올릴 수 있고, 그 위는 도박입니다 —{" "}
-                                <b className="text-[var(--rg-trap)]">실패하면 그 물건이 부서집니다.</b>{" "}
-                                성공률은 고르는 화면에 적혀 있습니다. 끝은 <b>+9</b> 입니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-anvil)]">&amp;</b> 는{" "}
-                                <b className="text-[var(--rg-muted)]">모루</b>입니다. 층마다 하나 있고, 그
-                                칸에 서서 <b>배낭</b>을 열면 무기·갑옷에 <b>녹인다</b>가 뜹니다. 그
-                                물건은 사라지고 주문서가 나옵니다 — <b>쇠붙이 몫 한 장</b>은 반드시,{" "}
-                                <b>걸린 강화는 칸마다 {Math.round(MELT_RETURN * 100)}%</b> 로 돌아옵니다.
-                                더 좋은 것을 주웠을 때 <b>강화를 옮겨 심는</b> 길입니다 — 다만 옮길
-                                때마다 조금씩 샙니다. 화살·표창은 소모품이라 걸린 강화만 되뽑습니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">모루 칸은 캠프이기도 합니다.</b> 그 칸에서{" "}
-                                <b>배낭</b>을 열면 <b>캠프 상자</b>가 뜹니다 — <b>{CHEST_SLOTS}칸</b>까지 맡길 수
-                                있고, 맡긴 것은{" "}
-                                <b className="text-[var(--rg-muted)]">죽어도 사라지지 않아 다음 판에서 그대로
-                                    꺼냅니다.</b>{" "}
-                                다만 <b>꺼내는 것도 캠프에서만</b> 합니다 — 새 판은 맨손으로 시작하고, 모루를 찾아
-                                걸어가야 상자가 열립니다. <b className="text-[var(--rg-trap)]">증표는 못 맡깁니다.</b>{" "}
-                                둘이서 할 때는 <b>사람마다 상자가 따로</b>입니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-altar)]">_</b> 는{" "}
-                                <b className="text-[var(--rg-muted)]">변환 제단</b>입니다. 2층부터 가끔 서고, 그 칸에서
-                                물약·주문서·무기·갑옷·반지·지팡이를 <b>내려놓으면</b> 같은 종류의 다른 물건으로
-                                바뀝니다 — 등급은 그 층의 것입니다.{" "}
-                                <b className="text-[var(--rg-trap)]">{TRANSMUTE_SWALLOW_CHANCE}%는 제단이 삼킵니다.</b>{" "}
-                                제단의 정렬은 밟으면 로그에 나옵니다. 같은 정렬의 신에게 식량 한 개를 바치면 기도 대기 시간과 신의 분노가 줄고, 다른 정렬의 제단에서 기도하거나 제물을 바치면 신이 노합니다. 같은 정렬 제단 위의 물은 성공한 기도로 축복받습니다. 제물과 변환을 합쳐{" "}
-                                <b>{TRANSMUTE_ALTAR_USES}번</b> 쓰면 불이 꺼집니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-gold)]">@</b>(금빛)는{" "}
-                                <b className="text-[var(--rg-muted)]">상점 주인</b>입니다. 3층부터 문이 하나뿐인 방에 가게가
-                                섭니다. 물건 위에 서면 <b>값</b>이 보이고, <b>집으면 외상</b>입니다 — 외상인 것은 못 쓰고,
-                                나가기 전에 <b>값 치른다</b>로 삽니다. 도로 내려놓으면 돌려준 것입니다. 배낭의 물건은{" "}
-                                <b>사는 값의 절반</b>에 팝니다. 값은 참 이름을 따르니, 이름 모를 물약도 값으로 짐작할 수
-                                있습니다.{" "}
-                                <b className="text-[var(--rg-trap)]">외상을 든 채 벽을 파거나 순간이동으로 빠져나가면
-                                    도둑입니다</b> — 주인이 화내고 쫓아옵니다. 곡괭이는 가게 밖에 두고 들어가야 합니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                숨은 문은 벽과 똑같이 보입니다. 막힌 것 같으면 <b>뒤져</b> 보십시오.
-                                반지는 끼고 있으면 배가 더 고픕니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">한 종을 한 마리라도 잡으면</b> 그 뒤로는 도감에서
-                                레벨·방어·피해를 볼 수 있습니다. 이 도감은 <b className="text-[var(--rg-muted)]">죽어도
-                                    남습니다</b> — 포션의 색은 판마다 섞이지만 오크가 얼마나 단단한지는 세상의 사실입니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                <b className="text-[var(--rg-muted)]">위 계단으로 언제든 물러설 수 있습니다.</b> 지나온
-                                층은 떠난 그대로 남아 있으니, 두고 온 물건을 가지러 돌아가도 됩니다.
-                            </p>
-                            <p className="text-[var(--rg-faint)]">
-                                지하 26층에 옌더의 증표가 있습니다. <b className="text-[var(--rg-muted)]">1층의 계단은
-                                    증표가 있어야 열립니다</b> — 그것을 쥐고 밖으로 나오면 이깁니다.
-                            </p>
+                            <p className="text-[var(--rg-strong)]">{trRich("rogueUi.Rogue.m28", { t0: (c) => <b>{c}</b>, t1: (c) => <b>{c}</b>, x0: () => <b>W</b> })}</p>
+                            <p>{trRich("rogueUi.Rogue.m29", { x0: () => <span className="text-[var(--rg-hero)]">@</span>, x1: () => <span className="text-[var(--rg-hero)]">†</span>, x2: () => <span className="text-[var(--rg-monster)]">A–Z·p</span>, x3: () => <span className="text-[var(--rg-gold)]">$</span>, x4: () => <span className="text-[var(--rg-gem)]">*</span>, x5: () => <span className="text-[var(--rg-amulet)]">✦</span> })}</p>
+                            <p>{trRich("rogueUi.Rogue.m30", { x0: () => <span className="text-[var(--rg-potion)]">!</span>, x1: () => <span className="text-[var(--rg-scroll)]">?</span>, x2: () => <span className="text-[var(--rg-weapon)]">)</span>, x3: () => <span className="text-[var(--rg-armor)]">]</span>, x4: () => <span className="text-[var(--rg-ring)]">=</span>, x5: () => <span className="text-[var(--rg-wand)]">/</span>, x6: () => <span className="text-[var(--rg-food)]">%</span> })}</p>
+                            <p>{trRich("rogueUi.Rogue.m31", { x0: () => <span className="text-[var(--rg-trap)]">^</span>, x1: () => <span className="text-[var(--rg-stairs)]">&gt;</span>, x2: () => <span className="text-[var(--rg-stairs)]">&lt;</span>, x3: () => <span className="text-[var(--rg-door)]">+</span> })}</p>
+                            <p className="pt-1 text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m32", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <span className="text-[var(--rg-muted)]">{c}</span>, t2: (c) => <span className="text-[var(--rg-muted)]">{c}</span>, t3: (c) => <b>{c}</b>, x0: () => <b>20</b>, t4: (c) => <b>{c}</b>, x1: () => <b>1</b>, t5: (c) => <b>{c}</b>, t6: (c) => <b>{c}</b>, t7: (c) => <b>{c}</b> })}</p>
+                            <p className="pt-1 text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m33", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, x0: () => <b>0</b>, t2: (c) => <b>{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m34", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, t2: (c) => <b>{c}</b>, t3: (c) => <b>{c}</b>, x0: () => <b>+3</b>, x1: () => <b>+5</b>, t4: (c) => <b className="text-[var(--rg-trap)]">{c}</b>, x2: () => <b>+9</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m35", { x0: () => <b className="text-[var(--rg-anvil)]">&amp;</b>, t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, t2: (c) => <b>{c}</b>, t3: (c) => <b>{c}</b>, t4: (c) => <b>{c}</b>, round: Math.round(MELT_RETURN * 100), t5: (c) => <b>{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m36", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, t2: (c) => <b>{c}</b>, t3: (c) => <b>{c}</b>, CHEST_SLOTS: CHEST_SLOTS, t4: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t5: (c) => <b>{c}</b>, t6: (c) => <b className="text-[var(--rg-trap)]">{c}</b>, t7: (c) => <b>{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m37", { x0: () => <b className="text-[var(--rg-altar)]">_</b>, t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, t2: (c) => <b className="text-[var(--rg-trap)]">{c}</b>, TRANSMUTE_SWALLOW_CHANCE: TRANSMUTE_SWALLOW_CHANCE, t3: (c) => <b>{c}</b>, TRANSMUTE_ALTAR_USES: TRANSMUTE_ALTAR_USES })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m38", { x0: () => <b className="text-[var(--rg-gold)]">@</b>, t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b>{c}</b>, t2: (c) => <b>{c}</b>, t3: (c) => <b>{c}</b>, t4: (c) => <b>{c}</b>, t5: (c) => <b className="text-[var(--rg-trap)]">{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m39", { t0: (c) => <b>{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m40", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b>, t1: (c) => <b className="text-[var(--rg-muted)]">{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m41", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b> })}</p>
+                            <p className="text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m42", { t0: (c) => <b className="text-[var(--rg-muted)]">{c}</b> })}</p>
                         </div>
                     </Panel>
                 )
@@ -3767,7 +3706,7 @@ export default function Rogue() {
                         <Panel
                             {...shared}
                             size="wide"
-                            title={selectedTomb.won ? "★ 탈출 기록 상세" : "† 지난 판 상세"}
+                            title={selectedTomb.won ? tr("rogueUi.Rogue.m293") : tr("rogueUi.Rogue.m294")}
                             onClose={() => setSheet("none")}
                             footer={
                                 <div className="sticky bottom-[-1px] flex items-center justify-between gap-3 bg-[var(--rg-panel)]/95 py-1">
@@ -3776,7 +3715,7 @@ export default function Rogue() {
                                         onClick={() => setSelectedTomb(null)}
                                         className="min-h-10 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-raised)] px-3 py-2 text-xs font-bold text-[var(--rg-strong)] hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)]"
                                     >
-                                        ← 지난 판 목록
+                                        {tr("rogueUi.Rogue.m295")}
                                     </button>
                                     <span className="text-right text-[11px] text-[var(--rg-faint)]">
                                         {new Date(selectedTomb.at).toLocaleString()}
@@ -3786,38 +3725,33 @@ export default function Rogue() {
                         >
                             <div className="space-y-3 text-xs leading-relaxed sm:space-y-4">
                                 {/* 1. 기본 판 요약 */}
-                                <section aria-label="판 결과" className="rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
-                                    <h3 className="mb-2 text-[11px] font-bold tracking-wide text-[var(--rg-label)]">판 결과</h3>
+                                <section aria-label={tr("rogueUi.Rogue.m296")} className="rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
+                                    <h3 className="mb-2 text-[11px] font-bold tracking-wide text-[var(--rg-label)]">{tr("rogueUi.Rogue.m296")}</h3>
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rg-line-soft)] pb-2">
                                         <span className={selectedTomb.won ? "font-bold text-[var(--rg-amulet)]" : "font-bold text-[var(--rg-strong)]"}>
-                                            {selectedTomb.won ? "★ 옌더의 증표를 쥐고 던전을 탈출했다!" : `† ${selectedTomb.epitaph}`}
+                                            {selectedTomb.won ? tr("rogueUi.Rogue.m297") : `† ${selectedTomb.epitaph}`}
                                         </span>
-                                        <span className="font-mono text-base font-bold text-[var(--rg-gold)]">
-                                            {tombScore(selectedTomb)}점
-                                        </span>
+                                        <span className="font-mono text-base font-bold text-[var(--rg-gold)]">{trRich("rogueUi.Rogue.m43", { tombScore: tombScore(selectedTomb) })}</span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3 text-[11px]">
-                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">도달 층</span><b className="text-[var(--rg-strong)]">지하 {selectedTomb.depth}층</b></div>
-                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">생존 턴</span><b className="text-[var(--rg-strong)]">{selectedTomb.turns}턴</b></div>
-                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">소지 금화</span><b className="text-[var(--rg-gold)]">{selectedTomb.gold} G</b></div>
+                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m298")}</span><b className="text-[var(--rg-strong)]">{trRich("rogueUi.Rogue.m44", { depth: selectedTomb.depth })}</b></div>
+                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m299")}</span><b className="text-[var(--rg-strong)]">{trRich("rogueUi.Rogue.m45", { turns: selectedTomb.turns })}</b></div>
+                                        <div className="rounded bg-[var(--rg-bg)] p-2"><span className="block text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m300")}</span><b className="text-[var(--rg-gold)]">{selectedTomb.gold} G</b></div>
                                     </div>
                                     <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[var(--rg-line-soft)] pt-3 sm:grid-cols-2">
                                         <button
                                             type="button"
                                             onClick={() => void shareTombSummary(selectedTomb)}
                                             className="min-h-10 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-bg)] px-3 py-2 text-left text-xs font-bold text-[var(--rg-strong)] hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)]"
-                                        >
-                                            지난 판 기록 공유
-                                            <span className="mt-0.5 block text-[10px] font-normal text-[var(--rg-muted)]">결과와 점수 요약을 공유하거나 복사합니다</span>
-                                        </button>
+                                        >{trRich("rogueUi.Rogue.m46", { t0: (c) => <span className="mt-0.5 block text-[10px] font-normal text-[var(--rg-muted)]">{c}</span> })}</button>
                                         <button
                                             type="button"
                                             disabled={selectedTomb.seed === undefined}
                                             onClick={() => void shareTombSeed(selectedTomb)}
                                             className="min-h-10 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-bg)] px-3 py-2 text-left text-xs font-bold text-[var(--rg-strong)] hover:bg-[var(--rg-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--rg-strong)] disabled:cursor-not-allowed disabled:opacity-45"
                                         >
-                                            {selectedTomb.seed === undefined ? "시드 정보 없음" : `시드 ${selectedTomb.seed} 공유`}
-                                            <span className="mt-0.5 block text-[10px] font-normal text-[var(--rg-muted)]">{selectedTomb.seed === undefined ? "오래된 기록에는 시드가 저장되지 않았습니다" : "같은 시드와 직업으로 새 판을 엽니다"}</span>
+                                            {selectedTomb.seed === undefined ? tr("rogueUi.Rogue.m301") : tr("rogueUi.Rogue.m302", { seed: selectedTomb.seed })}
+                                            <span className="mt-0.5 block text-[10px] font-normal text-[var(--rg-muted)]">{selectedTomb.seed === undefined ? tr("rogueUi.Rogue.m303") : tr("rogueUi.Rogue.m304")}</span>
                                         </button>
                                     </div>
                                 </section>
@@ -3830,12 +3764,12 @@ export default function Rogue() {
 
                                 {selectedTomb.achievements && selectedTomb.achievements.length > 0 && (
                                     <section className="rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
-                                        <h4 className="mb-2 text-xs font-bold text-[var(--rg-label)]">이번 판의 업적</h4>
+                                        <h4 className="mb-2 text-xs font-bold text-[var(--rg-label)]">{tr("rogueUi.Rogue.m305")}</h4>
                                         <ol className="space-y-1.5 text-xs text-[var(--rg-muted)]">
                                             {selectedTomb.achievements.map((achievement) => (
                                                 <li key={achievement.id} className="flex items-baseline justify-between gap-3">
                                                     <span><b className="mr-2 text-[var(--rg-amulet)]">★</b>{achievement.title}</span>
-                                                    <span className="shrink-0 font-mono text-[var(--rg-faint)]">{achievement.depth}층 · T:{achievement.turn}</span>
+                                                    <span className="shrink-0 font-mono text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m47", { depth: achievement.depth, turn: achievement.turn })}</span>
                                                 </li>
                                             ))}
                                         </ol>
@@ -3846,7 +3780,7 @@ export default function Rogue() {
                                 {selectedTomb.hero && (
                                     <section className="rounded-[4px] border border-[var(--rg-line-soft)] p-3">
                                         <div className="mb-1 flex items-center justify-between">
-                                            <h4 className="text-xs font-bold text-[var(--rg-label)]">영웅 · 능력치</h4>
+                                            <h4 className="text-xs font-bold text-[var(--rg-label)]">{tr("rogueUi.Rogue.m306")}</h4>
                                             {selectedTomb.hero.origin && (
                                                 <span className="text-xs font-bold text-[var(--rg-strong)]">
                                                     <OriginTag origin={selectedTomb.hero.origin} nick={selectedTomb.hero.nick} level={selectedTomb.hero.level} title />
@@ -3854,10 +3788,10 @@ export default function Rogue() {
                                             )}
                                         </div>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2.5 text-xs text-[var(--rg-muted)]">
-                                            <div><span className="block text-xs text-[var(--rg-faint)]">힘</span><b className="text-[var(--rg-strong)]">{selectedTomb.hero.str} / {selectedTomb.hero.maxStr}</b></div>
-                                            <div><span className="block text-xs text-[var(--rg-faint)]">체력</span><b className={selectedTomb.hero.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{selectedTomb.hero.hp} / {selectedTomb.hero.maxHp}</b></div>
-                                            <div><span className="block text-xs text-[var(--rg-faint)]">방어</span><b className="text-[var(--rg-armor)]">{10 - selectedTomb.hero.defense}</b></div>
-                                            <div><span className="block text-xs text-[var(--rg-faint)]">레벨 · 경험치</span><b className="text-[var(--rg-strong)]">{selectedTomb.hero.level} · {selectedTomb.hero.exp}</b></div>
+                                            <div><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m307")}</span><b className="text-[var(--rg-strong)]">{selectedTomb.hero.str} / {selectedTomb.hero.maxStr}</b></div>
+                                            <div><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m308")}</span><b className={selectedTomb.hero.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{selectedTomb.hero.hp} / {selectedTomb.hero.maxHp}</b></div>
+                                            <div><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m309")}</span><b className="text-[var(--rg-armor)]">{10 - selectedTomb.hero.defense}</b></div>
+                                            <div><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m310")}</span><b className="text-[var(--rg-strong)]">{selectedTomb.hero.level} · {selectedTomb.hero.exp}</b></div>
                                         </div>
                                     </section>
                                 )}
@@ -3866,12 +3800,10 @@ export default function Rogue() {
                                 {selectedTomb.hero && (
                                     <div>
                                         <div className="mb-1 flex items-center justify-between">
-                                            <h4 className="text-xs font-bold text-[var(--rg-label)]">
-                                                장비 · 소지품 배낭 ({selectedTomb.hero.pack.length}개)
-                                            </h4>
+                                            <h4 className="text-xs font-bold text-[var(--rg-label)]">{trRich("rogueUi.Rogue.m48", { length: selectedTomb.hero.pack.length })}</h4>
                                         </div>
                                         {selectedTomb.hero.pack.length === 0 ? (
-                                            <p className="text-xs text-[var(--rg-faint)]">배낭이 비어 있었습니다.</p>
+                                            <p className="text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m311")}</p>
                                         ) : (
                                             <div className="max-h-48 overflow-y-auto space-y-1 rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2">
                                                 {selectedTomb.hero.pack.map((it, idx) => {
@@ -3887,7 +3819,7 @@ export default function Rogue() {
                                                                     {char}
                                                                 </span>
                                                                 <span className="text-[var(--rg-strong)] truncate">{it.name}</span>
-                                                                {it.count > 1 && !it.name.includes(`${it.count}개`) && (
+                                                                {it.count > 1 && !it.name.includes(tr("rogueUi.Rogue.m312", { count: it.count })) && (
                                                                     <span className="text-[var(--rg-faint)] font-mono">×{it.count}</span>
                                                                 )}
                                                             </div>
@@ -3899,22 +3831,22 @@ export default function Rogue() {
                                                                 )}
                                                                 {it.equipped === "weapon" && (
                                                                     <span className="text-[10px] text-[var(--rg-weapon)] bg-[var(--rg-raised)] px-1.5 py-0.5 rounded-[2px] font-bold">
-                                                                        장착 중
+                                                                        {tr("rogueUi.Rogue.m313")}
                                                                     </span>
                                                                 )}
                                                                 {it.equipped === "armor" && (
                                                                     <span className="text-[10px] text-[var(--rg-armor)] bg-[var(--rg-raised)] px-1.5 py-0.5 rounded-[2px] font-bold">
-                                                                        착용 중
+                                                                        {tr("rogueUi.Rogue.m314")}
                                                                     </span>
                                                                 )}
                                                                 {it.equipped === "leftRing" && (
                                                                     <span className="text-[10px] text-[var(--rg-ring)] bg-[var(--rg-raised)] px-1.5 py-0.5 rounded-[2px]">
-                                                                        왼손
+                                                                        {tr("rogueUi.Rogue.m315")}
                                                                     </span>
                                                                 )}
                                                                 {it.equipped === "rightRing" && (
                                                                     <span className="text-[10px] text-[var(--rg-ring)] bg-[var(--rg-raised)] px-1.5 py-0.5 rounded-[2px]">
-                                                                        오른손
+                                                                        {tr("rogueUi.Rogue.m316")}
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -3930,7 +3862,7 @@ export default function Rogue() {
                                 {selectedTomb.recentLog && selectedTomb.recentLog.length > 0 && (
                                     <div>
                                         <RunHighlights logs={selectedTomb.recentLog} />
-                                        <h4 className="mb-1 text-xs font-bold text-[var(--rg-label)]">진행 · 이번 판 기록</h4>
+                                        <h4 className="mb-1 text-xs font-bold text-[var(--rg-label)]">{tr("rogueUi.Rogue.m317")}</h4>
                                         <div className="max-h-52 overflow-y-auto rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2.5 font-mono text-[11px] leading-[1.65] text-[var(--rg-muted)]">
                                             {[...selectedTomb.recentLog].reverse().map((logMsg, lIdx) => (
                                                 <div key={lIdx} className="break-words whitespace-normal">
@@ -3943,14 +3875,12 @@ export default function Rogue() {
                             </div>
                         </Panel>
                     ) : (
-                        <Panel {...shared} title="지난 판들" onClose={() => setSheet("none")}>
+                        <Panel {...shared} title={tr("rogueUi.Rogue.m318")} onClose={() => setSheet("none")}>
                             {tombs.length === 0 ? (
-                                <p className="text-[var(--rg-faint)]">아직 기록이 없습니다.</p>
+                                <p className="text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m319")}</p>
                             ) : (
                                 <div className="space-y-2">
-                                    <p className="text-xs text-[var(--rg-faint)]">
-                                        총 {tombs.length}판의 기록 — 원하는 판을 누르면 스탯·장비·배낭 상세를 조회할 수 있습니다.
-                                    </p>
+                                    <p className="text-xs text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m49", { length: tombs.length })}</p>
                                     <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-1">
                                         {tombs.map((t, i) => (
                                             <button
@@ -3968,9 +3898,7 @@ export default function Rogue() {
                                                             {t.epitaph}
                                                         </span>
                                                     </div>
-                                                    <span className="shrink-0 font-mono text-sm font-bold text-[var(--rg-gold)]">
-                                                        {tombScore(t)}점
-                                                    </span>
+                                                    <span className="shrink-0 font-mono text-sm font-bold text-[var(--rg-gold)]">{trRich("rogueUi.Rogue.m43", { tombScore: tombScore(t) })}</span>
                                                 </div>
 
                                                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--rg-muted)]">
@@ -3979,17 +3907,17 @@ export default function Rogue() {
                                                             <span className="font-semibold text-[var(--rg-strong)]"><OriginTag origin={t.hero.origin} nick={t.hero.nick} level={t.hero.level} /></span>
                                                         </>
                                                     )}
-                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1">지하 {t.depth}층</span>
-                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1">생존 {t.turns}턴</span>
-                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1 text-[var(--rg-gold)]">금화 {t.gold} G</span>
+                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m44", { depth: t.depth })}</span>
+                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m50", { turns: t.turns })}</span>
+                                                    <span className="rounded bg-[var(--rg-bg)] px-2 py-1 text-[var(--rg-gold)]">{trRich("rogueUi.Rogue.m51", { gold: t.gold })}</span>
                                                 </div>
 
                                                 {t.hero && (
                                                     <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-4">
-                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">체력 <b className={t.hero.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{t.hero.hp}/{t.hero.maxHp}</b></span>
-                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">힘 <b className="text-[var(--rg-strong)]">{t.hero.str}/{t.hero.maxStr}</b></span>
-                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">방어 <b className="text-[var(--rg-armor)]">{10 - t.hero.defense}</b></span>
-                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">레벨 <b className="text-[var(--rg-strong)]">{t.hero.level}</b></span>
+                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m52", { x0: () => <b className={t.hero!.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{t.hero!.hp}/{t.hero!.maxHp}</b> })}</span>
+                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m53", { x0: () => <b className="text-[var(--rg-strong)]">{t.hero!.str}/{t.hero!.maxStr}</b> })}</span>
+                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m54", { x0: () => <b className="text-[var(--rg-armor)]">{10 - t.hero!.defense}</b> })}</span>
+                                                        <span className="rounded bg-[var(--rg-bg)] px-2 py-1">{trRich("rogueUi.Rogue.m55", { x0: () => <b className="text-[var(--rg-strong)]">{t.hero!.level}</b> })}</span>
                                                     </div>
                                                 )}
 
@@ -4007,7 +3935,7 @@ export default function Rogue() {
                                                         )}
                                                         {t.hero.hasAmulet && (
                                                             <span className="rounded-[2px] bg-[var(--rg-bg)] px-1 py-0.2 text-[var(--rg-amulet)] font-semibold">
-                                                                ✨ 옌더의 증표
+                                                                {tr("rogueUi.Rogue.m320")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -4015,7 +3943,7 @@ export default function Rogue() {
 
                                                 <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--rg-line-soft)] pt-2 text-xs text-[var(--rg-faint)]">
                                                     <span>{new Date(t.at).toLocaleDateString()} {new Date(t.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                                    <span className="shrink-0 text-[var(--rg-label)]">상세 보기 →</span>
+                                                    <span className="shrink-0 text-[var(--rg-label)]">{tr("rogueUi.Rogue.m321")}</span>
                                                 </div>
                                             </button>
                                         ))}
@@ -4030,7 +3958,7 @@ export default function Rogue() {
             {
                 state.phase !== "playing" && sheet === "none" && modes.every((m) => m === "none") && (
                     <Panel
-                        title={state.phase === "won" ? "살아 돌아왔다" : "여기 잠들다"}
+                        title={state.phase === "won" ? tr("rogueUi.Rogue.m322") : tr("rogueUi.Rogue.m323")}
                         footer={
                             <div className="flex flex-wrap items-center gap-2">
                                 <button
@@ -4038,7 +3966,7 @@ export default function Rogue() {
                                     onClick={restart}
                                     className="rounded-[2px] border border-[var(--rg-line)] px-3 py-1 text-[var(--rg-strong)] hover:bg-[var(--rg-raised)] font-bold"
                                 >
-                                    새 판
+                                    {tr("rogueUi.Rogue.m324")}
                                 </button>
                                 <button
                                     type="button"
@@ -4050,14 +3978,14 @@ export default function Rogue() {
                                     }}
                                     className="rounded-[2px] border border-[var(--rg-line)] bg-[var(--rg-raised)] px-3 py-1 text-[var(--rg-strong)] hover:bg-[var(--rg-hover)]"
                                 >
-                                    이번 판 상세 기록
+                                    {tr("rogueUi.Rogue.m325")}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setSheet("log")}
                                     className="rounded-[2px] border border-[var(--rg-line-soft)] px-3 py-1 hover:bg-[var(--rg-raised)]"
                                 >
-                                    기록
+                                    {tr("rogueUi.Rogue.m192")}
                                 </button>
                                 <button
                                     type="button"
@@ -4068,7 +3996,7 @@ export default function Rogue() {
                                     }}
                                     className="rounded-[2px] border border-[var(--rg-line-soft)] px-3 py-1 hover:bg-[var(--rg-raised)]"
                                 >
-                                    지난 판들
+                                    {tr("rogueUi.Rogue.m318")}
                                 </button>
                             </div>
                         }
@@ -4077,73 +4005,70 @@ export default function Rogue() {
                         <RunHighlights logs={state.messages} heroes={state.heroes} />
                         {state.phase === "dead" && (
                             <div className="mb-3 rounded-[3px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] px-3 py-2">
-                                <p className="mb-1 font-bold text-[var(--rg-strong)]">마지막 순간</p>
+                                {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                                <p className="mb-1 font-bold text-[var(--rg-strong)]">{trText("마지막 순간")}</p>
                                 <ul className="space-y-1 text-sm leading-relaxed text-[var(--rg-muted)]">
                                     {[...state.messages.filter((m) => !isDetail(m)).slice(-5)].reverse().map((m, i) => (
                                         <li key={i}>· <Msg text={m} heroes={state.heroes} /></li>
                                     ))}
                                 </ul>
                                 <p className="mt-2 border-t border-[var(--rg-line-soft)] pt-2 text-xs leading-relaxed text-[var(--rg-muted)]">
-                                    남긴 포션 {hero.pack.filter((it) => it.kind === "potion").reduce((n, it) => n + it.count, 0)} 개
-                                    {" · "}미식별 물건 {hero.pack.filter((it) => ["potion", "scroll", "ring", "wand"].includes(it.kind) && !state.known[`${it.kind}:${it.type}`]).length} 종
-                                    {" · "}남은 식량 {hero.pack.filter((it) => it.kind === "food" && !it.corpseOf).reduce((n, it) => n + it.count, 0)} 개
+                                    {tr("rogueUi.Rogue.m327", { n: hero.pack.filter((it) => it.kind === "potion").reduce((n, it) => n + it.count, 0) })}
+                                    {/* i18n-ignore — 테스트가 이 원문을 소스에서 찾는다. 화면에는 trText 가 사전 값을 낸다. */}
+                                    {" · "}{trText("미식별 물건 ")}{hero.pack.filter((it) => ["potion", "scroll", "ring", "wand"].includes(it.kind) && !state.known[`${it.kind}:${it.type}`]).length}{tr("rogueUi.Rogue.m330")}
+                                    {" · "}{tr("rogueUi.Rogue.m331", { n: hero.pack.filter((it) => it.kind === "food" && !it.corpseOf).reduce((n, it) => n + it.count, 0) })}
                                 </p >
                             </div >
                         )
                         }
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
-                            <div><span className="block text-xs text-[var(--rg-faint)]">이번 판 점수</span><strong className="font-mono text-xl text-[var(--rg-gold)]">{score(state)}</strong></div>
-                            <div className="text-right"><span className="block text-xs text-[var(--rg-faint)]">최고 도달</span><strong className="text-base text-[var(--rg-strong)]">지하 {state.deepest}층</strong></div>
+                            <div><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m332")}</span><strong className="font-mono text-xl text-[var(--rg-gold)]">{score(state)}</strong></div>
+                            <div className="text-right"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m333")}</span><strong className="text-base text-[var(--rg-strong)]">{trRich("rogueUi.Rogue.m56", { deepest: state.deepest })}</strong></div>
                         </div>
                         <div className="mb-3">
                             <RunGoalList depth={state.deepest} hasAmulet={partyAmulet(state)} won={state.phase === "won"} />
                         </div>
                         {(state.achievements.length > 0 || state.phase === "won") && (
                             <section className="mb-3 rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
-                                <h4 className="mb-2 text-sm font-bold text-[var(--rg-label)]">이번 판의 업적</h4>
+                                <h4 className="mb-2 text-sm font-bold text-[var(--rg-label)]">{tr("rogueUi.Rogue.m305")}</h4>
                                 <ol className="space-y-1.5 text-xs text-[var(--rg-muted)]">
                                     {[
                                         ...state.achievements,
                                         ...(state.phase === "won" && !state.achievements.some((a) => a.id === "escape")
-                                            ? [{ id: "escape", title: "옌더의 증표를 지상으로 가져왔다", depth: 1, turn: state.turn }]
+                                            ? [{ id: "escape", title: tr("rogueUi.Rogue.m334"), depth: 1, turn: state.turn }]
                                             : []),
                                     ].map((achievement) => (
                                         <li key={achievement.id} className="flex items-baseline justify-between gap-3">
                                             <span><b className="mr-2 text-[var(--rg-amulet)]">★</b>{achievement.title}</span>
-                                            <span className="shrink-0 font-mono text-[var(--rg-faint)]">{achievement.depth}층 · T:{achievement.turn}</span>
+                                            <span className="shrink-0 font-mono text-[var(--rg-faint)]">{trRich("rogueUi.Rogue.m47", { depth: achievement.depth, turn: achievement.turn })}</span>
                                         </li>
                                     ))}
                                 </ol>
                             </section>
                         )}
                         <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--rg-muted)]">
-                            <span className="text-xs text-[var(--rg-faint)]">출신</span>
+                            <span className="text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m335")}</span>
                             <span className="font-semibold text-[var(--rg-strong)]"><OriginTag origin={hero.origin} nick={hero.nick} level={hero.level} title /></span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">레벨 · 경험치</span><b className="text-[var(--rg-strong)]">{hero.level} · {hero.exp}</b></div>
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">체력</span><b className={hero.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{hero.hp} / {hero.maxHp}</b></div>
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">힘</span><b className="text-[var(--rg-strong)]">{heroStr(hero)} / {hero.maxStr}</b></div>
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">방어</span><b className="text-[var(--rg-armor)]">{heroArmor(hero)}</b></div>
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">금화</span><b className="text-[var(--rg-gold)]">{hero.gold} G</b></div>
-                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">생존 턴</span><b className="text-[var(--rg-strong)]">{state.turn}</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m310")}</span><b className="text-[var(--rg-strong)]">{hero.level} · {hero.exp}</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m308")}</span><b className={hero.hp <= 0 ? "text-[var(--rg-trap)]" : "text-[var(--rg-hero)]"}>{hero.hp} / {hero.maxHp}</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m307")}</span><b className="text-[var(--rg-strong)]">{heroStr(hero)} / {hero.maxStr}</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m309")}</span><b className="text-[var(--rg-armor)]">{heroArmor(hero)}</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m336")}</span><b className="text-[var(--rg-gold)]">{hero.gold} G</b></div>
+                            <div className="rounded border border-[var(--rg-line-soft)] bg-[var(--rg-bg)] p-2"><span className="block text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m299")}</span><b className="text-[var(--rg-strong)]">{state.turn}</b></div>
                         </div>
                         <div className="mt-3 rounded border border-[var(--rg-line-soft)] px-3 py-2 text-sm text-[var(--rg-muted)]">
-                            <span className="mr-2 text-xs text-[var(--rg-faint)]">지난 판 순위</span>
+                            <span className="mr-2 text-xs text-[var(--rg-faint)]">{tr("rogueUi.Rogue.m337")}</span>
                             <span>
                                 {place.total <= 1 ? (
-                                    "첫 판"
+                                    tr("rogueUi.Rogue.m338")
                                 ) : place.place === 1 && !place.shared ? (
-                                    <span className="text-[var(--rg-amulet)]">
-                                        {place.total}판 중 1등 — 최고 기록!
-                                    </span>
+                                    <span className="text-[var(--rg-amulet)]">{trRich("rogueUi.Rogue.m57", { total: place.total })}</span>
                                 ) : place.place === 1 ? (
-                                    <>{place.total}판 중 공동 1등</>
+                                    <>{trRich("rogueUi.Rogue.m58", { total: place.total })}</>
                                 ) : (
-                                    <>
-                                        {place.total}판 중 {place.place}등{" "}
-                                        <span className="text-[var(--rg-faint)]">(최고 {place.best})</span>
-                                    </>
+                                    <>{trRich("rogueUi.Rogue.m59", { total: place.total, place: place.place, t0: (c) => <span className="text-[var(--rg-faint)]">{c}</span>, best: place.best })}</>
                                 )}
                             </span>
                         </div>

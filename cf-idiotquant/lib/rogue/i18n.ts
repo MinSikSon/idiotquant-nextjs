@@ -13,10 +13,14 @@
  * `inKorean` 으로 한국어 원문을 꺼내 쓴다 — 언어마다 다른 값이 저장되면 옛 판과 어긋난다.
  */
 import { createTranslator } from "next-intl";
+import type { ReactNode } from "react";
 import ko from "../../messages/ko.json" with { type: "json" };
 
 type Values = Record<string, string | number | boolean | null | undefined>;
-type Translate = (key: string, values?: Record<string, string>) => string;
+type Translate = ((key: string, values?: Record<string, string>) => string) & {
+    rich: (key: string, values?: Record<string, string | ((chunks: ReactNode) => ReactNode)>) => ReactNode;
+};
+type RichValues = Record<string, string | number | boolean | null | undefined | ((chunks: ReactNode) => ReactNode)>;
 
 const korean = createTranslator({ locale: "ko", messages: ko }) as unknown as Translate;
 
@@ -44,6 +48,18 @@ function stringify(values?: Values): Record<string, string> | undefined {
 
 export function tr(key: string, values?: Values): string {
     return current(key, stringify(values));
+}
+
+/**
+ * 강조 태그가 섞인 화면 문장(`<t0>배낭</t0>을 연다`). 태그 값은 그 조각을 그리는 함수다.
+ * 글 값은 JSX 가 그리는 대로 바꾼다 — `false`·`null`·`undefined` 는 아무것도 안 그린다.
+ */
+export function trRich(key: string, values: RichValues = {}): ReactNode {
+    const out: Record<string, string | ((chunks: ReactNode) => ReactNode)> = {};
+    for (const [k, v] of Object.entries(values)) {
+        out[k] = typeof v === "function" ? v : v === false || v === true || v == null ? "" : String(v);
+    }
+    return current.rich(key, out);
 }
 
 /** 지금 화면 언어 — `Intl` 에 넘기는 값. */
@@ -94,7 +110,32 @@ function koreanIndex(): Map<string, string> {
 export function trText(text: string): string {
     if (currentLocale === "ko") return text;
     const key = koreanIndex().get(text);
-    return key ? tr(key) : text;
+    if (key) return tr(key);
+    for (const [re, k, names] of patterns()) {
+        const m = re.exec(text);
+        if (m) return tr(k, Object.fromEntries(names.map((n, i) => [n, m[i + 1]])));
+    }
+    return text;
+}
+
+/**
+ * 값이 끼는 원문(`방이 다 찼다(최대 {max}명)…`)을 되찾는 틀. 수가 많으면 기록 한 줄마다
+ * 다 돌아야 하므로 `rogueUi.net` 아래의 네트워크 안내만 담는다.
+ */
+let netPatterns: [RegExp, string, string[]][] | null = null;
+function patterns(): [RegExp, string, string[]][] {
+    if (netPatterns) return netPatterns;
+    netPatterns = [];
+    for (const [k, v] of Object.entries(ko.rogueUi.net)) {
+        if (!v.includes("{")) continue;
+        const names: string[] = [];
+        const source = v.replace(/''/g, "'").split(/\{(\w+)\}/).map((part, i) => {
+            if (i % 2) { names.push(part); return "(.+?)"; }
+            return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }).join("");
+        netPatterns.push([new RegExp(`^${source}$`), `rogueUi.net.${k}`, names]);
+    }
+    return netPatterns;
 }
 
 /**

@@ -622,7 +622,7 @@ function enterLevel(state: GameState, depth: number, rng: Rng, from: "above" | "
             // 「굶어 죽었다」는 **일어난 사람의 비문이 아니다.** 안 지우면 나중에 판이 끝날 때
             // `if (!state.epitaph)` 가 그 옛 문구를 그대로 쓴다.
             state.epitaph = "";
-            say(state, "쓰러졌던 동료가 층을 넘으며 숨을 되찾았다.");
+            say(state, tr("rogueGame.enterLevel.m1"));
         }
     }
     // 이미 살던 층에 몬스터와 물건을 또 뿌리면 갈 때마다 불어난다.
@@ -635,9 +635,9 @@ function enterLevel(state: GameState, depth: number, rng: Rng, from: "above" | "
     }
     computeFov(level, state.heroes);
     state.deepest = Math.max(state.deepest, depth);
-    if (depth === 5) recordRunAchievement(state, "depth-5", "지하 5층에 도달했다");
-    if (depth === 10) recordRunAchievement(state, "depth-10", "지하 10층에 도달했다");
-    if (depth === AMULET_LEVEL) recordRunAchievement(state, "depth-26", "던전의 가장 깊은 곳에 도달했다");
+    if (depth === 5) recordRunAchievement(state, "depth-5", tr("rogueGame.enterLevel.m2"));
+    if (depth === 10) recordRunAchievement(state, "depth-10", tr("rogueGame.enterLevel.m3"));
+    if (depth === AMULET_LEVEL) recordRunAchievement(state, "depth-26", tr("rogueGame.enterLevel.m4"));
 }
 
 /** 시야 내에 들어온 바닥의 물건들을 이번 판 목격 목록에 기록한다. */
@@ -733,7 +733,7 @@ export function newGame(
     updateSeenItems(state);
     refreshStingGlow(state);
     state.rngState = rng.state;
-    say(state, "지하 1층. 옌더의 증표는 26층에 있다.");
+    say(state, tr("rogueGame.newGame.m1"));
     return state;
 }
 
@@ -804,7 +804,7 @@ export function leaveGame(state: GameState, who = 1): GameState {
     const hero = state.heroes[who];
     if (!hero || who === 0) return state;
     if (state.heroes[0].hp <= 0 && !hero.guestKey) {
-        say(state, "쓰러진 채로는 동료를 보낼 수 없다.");
+        say(state, tr("rogueGame.leaveGame.m1"));
         return { ...state };
     }
     state.heroes.splice(who, 1);
@@ -816,7 +816,7 @@ export function leaveGame(state: GameState, who = 1): GameState {
         }
     }
     computeFov(state.level, state.heroes);
-    say(state, "동료가 떠났다. 다시 혼자다.");
+    say(state, tr("rogueGame.leaveGame.m2"));
     return { ...state };
 }
 
@@ -904,7 +904,7 @@ export function joinGame(
     updateSeenItems(state);
     refreshStingGlow(state);
     state.rngState = rng.state;
-    say(state, back ? "동료가 돌아왔다." : "동료가 합류했다.");
+    say(state, back ? tr("rogueGame.joinGame.m1") : tr("rogueGame.joinGame.m2"));
     return { ...state };
 }
 
@@ -966,7 +966,7 @@ function heroMove(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng
     }
 
     if (encumbrance(hero) >= 5) {
-        say(state, "짐이 너무 무거워 움직일 수 없다. 물건을 내려놓아야 한다.");
+        say(state, tr("rogueGame.heroMove.m1"));
         return { acted: false, fought: false };
     }
 
@@ -995,7 +995,7 @@ function heroMove(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng
             const k = `armor:${arm.type}`;
             state.itemUsage[k] = (state.itemUsage[k] ?? 0) + 1;
             const promoted = trainArmorSkill(hero, arm);
-            if (promoted) say(state, `갑옷 숙련 상승: ${promoted}`);
+            if (promoted) say(state, tr("rogueGame.heroMove.m2", { promoted }));
         }
     }
     if (hero.leftRingId) {
@@ -1018,7 +1018,7 @@ function heroMove(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng
         if (hero.autoPickup) {
             // 이동 턴 안에서 그 칸의 아이템을 전부 줍는다. 용량이 다 차면 남은 것은 바닥에 둔다.
             if (forSale(level, it)) {
-                say(state, `발밑에 ${describe(it, state.known, state.appearance)}이(가) 있다 — 값 ${price(it, hero.charisma)}`);
+                say(state, tr("rogueGame.heroMove.m3", { describe: describe(it, state.known, state.appearance), price: price(it, hero.charisma) }));
             }
             while (it) {
                 const before = level.items.length;
@@ -1027,21 +1027,21 @@ function heroMove(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng
             }
         } else {
             // 파는 물건이면 **값을 같이 말한다** — 이름을 모르는 물약도 값으로 무리를 짐작한다.
-            const tag = forSale(level, it) ? ` — 값 ${price(it, hero.charisma)}` : "";
-            say(state, `발밑에 ${describe(it, state.known, state.appearance)}이(가) 있다${tag}.`);
+            const tag = forSale(level, it) ? tr("rogueGame.tag.m1", { price: price(it, hero.charisma) }) : "";
+            say(state, tr("rogueGame.heroMove.m4", { describe: describe(it, state.known, state.appearance), tag }));
         }
     }
-    if (tileAt(level, nx, ny) === T.STAIRS) say(state, "아래로 가는 계단이다.");
+    if (tileAt(level, nx, ny) === T.STAIRS) say(state, tr("rogueGame.heroMove.m5"));
     if (level.upStairs && level.upStairs.x === nx && level.upStairs.y === ny) {
-        say(state, level.depth === 1 ? "바깥으로 나가는 계단이다." : "위로 가는 계단이다.");
+        say(state, level.depth === 1 ? tr("rogueGame.heroMove.m6") : tr("rogueGame.heroMove.m7"));
     }
-    if (tileAt(level, nx, ny) === T.POOL) say(state, "물웅덩이를 첨벙 지나간다 — 여기서 물건을 담글 수 있다.");
+    if (tileAt(level, nx, ny) === T.POOL) say(state, tr("rogueGame.heroMove.m8"));
     // **모루는 밟았을 때 말해 준다.** 「배낭 → 무기 → 녹인다」는 눌러 봐야 나오는 길이라,
     // 여기서 한 마디 안 하면 `&` 가 그냥 못 보던 글자로 남는다.
     if (level.anvil && level.anvil.x === nx && level.anvil.y === ny) {
         say(
             state,
-            `모루다 — 캠프. 무기·갑옷을 녹여 강화 주문서를 되뽑고, 상자에 ${CHEST_SLOTS}칸까지 맡긴다 (${hero.chest.length}/${CHEST_SLOTS} · 다음 판까지 남는다).`,
+            tr("rogueGame.heroMove.m9", { CHEST_SLOTS, length: hero.chest.length, CHEST_SLOTS2: CHEST_SLOTS }),
         );
     }
     // 변환 제단도 밟았을 때 말한다 — 「내려놓는다」가 곧 쓰는 법이라 말 안 하면 아무도 모른다.
@@ -1050,8 +1050,8 @@ function heroMove(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng
         say(
             state,
             altar.uses > 0
-                ? `변환 제단이다 — 신의 정렬은 ${ALIGNMENT_NAME[altar.alignment]}이다 (내 신: ${ALIGNMENT_NAME[hero.alignment]}). 같은 정렬의 제단에서 기도하면 대기 시간이 최대 100턴 줄고, 식량 제물은 대기 시간·신의 분노를 줄인다. 다른 정렬에서 기도하면 신이 노한다. 물은 같은 정렬의 성공한 기도로 축복한다. 이번 물건은 ${transmuteSwallowChance(altar.uses)}%로 삼켜진다 (남은 ${altar.uses}번, 쓸수록 위험 증가).`
-                : "불 꺼진 변환 제단이다.",
+                ? tr("rogueGame.heroMove.m10", { v1: ALIGNMENT_NAME[altar.alignment], v2: ALIGNMENT_NAME[hero.alignment], transmuteSwallowChance: transmuteSwallowChance(altar.uses), uses: altar.uses })
+                : tr("rogueGame.heroMove.m11"),
         );
     }
 
@@ -1064,14 +1064,14 @@ function pickUp(state: GameState, hero: Hero): boolean {
     const { level } = state;
     const it = itemAt(level, hero.x, hero.y);
     if (!it) {
-        say(state, "여기에는 아무것도 없다.");
+        say(state, tr("rogueGame.pickUp.m1"));
         return false;
     }
     if (it.kind === "gold") {
         const gold = goldGain(hero, it.count);
         hero.gold += gold;
         level.items = level.items.filter((i) => i.id !== it.id);
-        say(state, `금화 ${gold}을(를) 주웠다.`);
+        say(state, tr("rogueGame.pickUp.m2", { gold }));
         return true;
     }
     // 겹쳐 쌓이는 무기는 한 뭉치가 `STACK_MAX` 까지다. 바닥 더미가 그보다 크면(한 칸에
@@ -1100,7 +1100,7 @@ function pickUp(state: GameState, hero: Hero): boolean {
     if (it.x >= 0) delete it.unpaid;
     else delete it.noCharge;
     if (!inPack) {
-        const reason = encumbrance(hero, itemWeight(picked)) >= 5 ? "짐이 너무 무겁다" : "배낭이 꽉 찼다";
+        const reason = encumbrance(hero, itemWeight(picked)) >= 5 ? tr("rogueGame.reason.m1") : tr("rogueGame.reason.m2");
         // 못 얹은 몫은 `picked.count` 에 남아 있다 — 떼어 온 것이면 더미로 돌려놓는다.
         if (split) it.count += picked.count;
         const took = pile - it.count;
@@ -1108,23 +1108,23 @@ function pickUp(state: GameState, hero: Hero): boolean {
             say(state, `${reason}.`);
             return false;
         }
-        say(state, `${describe(it, state.known, state.appearance)} ${took}개만 주웠다 — ${reason}.`);
+        say(state, tr("rogueGame.pickUp.m3", { describe: describe(it, state.known, state.appearance), took, reason }));
         return true;
     }
     if (!split) level.items = level.items.filter((i) => i.id !== it.id);
     if (it.kind === "amulet" && it.type === "amulet") {
         hero.hasAmulet = true;
-        recordRunAchievement(state, "amulet", "옌더의 증표를 손에 넣었다");
+        recordRunAchievement(state, "amulet", tr("rogueGame.pickUp.m4"));
         state.known["amulet:amulet"] = true;
         state.itemCodex["amulet:amulet"] = true;
         state.itemUsage["amulet:amulet"] = Math.max(state.itemUsage["amulet:amulet"] ?? 0, 1);
-        say(state, "옌더의 증표를 손에 넣었다! 이제 올라갈 수 있다.");
+        say(state, tr("rogueGame.pickUp.m5"));
     } else {
-        const bill = selling ? ` — 외상 ${unitPrice(it, hero.charisma) * (split ? STACK_MAX : pile)}. 나가기 전에 값을 치른다` : "";
-        const loadWarning = encumbrance(hero) >= 3 ? " — 짐이 과중해져 이동이 둔해졌다" : "";
+        const bill = selling ? tr("rogueGame.bill.m1", { v1: unitPrice(it, hero.charisma) * (split ? STACK_MAX : pile) }) : "";
+        const loadWarning = encumbrance(hero) >= 3 ? tr("rogueGame.loadWarning.m1") : "";
         say(state, `${inPack.letter}) ${describe(inPack, state.known, state.appearance)}${bill}${loadWarning}`);
     }
-    if (split) say(state, `발밑에 ${it.count}개가 남았다.`);
+    if (split) say(state, tr("rogueGame.pickUp.m6", { count: it.count }));
     return true;
 }
 
@@ -1162,29 +1162,29 @@ function reviveCorpse(state: GameState, corpse: Item, anchor: Pos, rng: Rng): bo
     monster.hp = Math.max(1, Math.ceil(monster.maxHp / 2));
     monster.awake = true;
     state.level.monsters.push(monster);
-    say(state, `${corpseName(corpse.corpseOf)} 시체가 되살아났다!`);
+    say(state, tr("rogueGame.reviveCorpse.m1", { corpseName: corpseName(corpse.corpseOf) }));
     return true;
 }
 
 function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: string): boolean {
     const it = packItem(hero, letter);
     if (!it || it.kind !== "potion") {
-        say(state, "마실 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.quaff.m1"));
         return false;
     }
     if (it.type === "blessing") {
         const gear = target ? packItem(hero, target) : undefined;
         if (!gear || (gear.kind !== "weapon" && gear.kind !== "armor")) {
-            say(state, "축복을 입힐 무기나 갑옷을 골라야 한다.");
+            say(state, tr("rogueGame.quaff.m2"));
             return false;
         }
         if (gear.blessed) {
-            say(state, "이미 축복받은 장비다.");
+            say(state, tr("rogueGame.quaff.m3"));
             return false;
         }
         takeFromPack(hero, it);
         gear.blessed = true;
-        say(state, `${describe(gear, state.known, state.appearance)}에 축복이 깃들었다.`);
+        say(state, tr("rogueGame.quaff.m4", { describe: describe(gear, state.known, state.appearance) }));
         return true;
     }
 
@@ -1201,15 +1201,15 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
             case 0:
                 hero.str = Math.min(31, hero.str + 1);
                 hero.maxStr = Math.max(hero.maxStr, hero.str);
-                say(state, "연금술의 통찰로 독성을 힘으로 바꾸었다!");
+                say(state, tr("rogueGame.quaff.m5"));
                 break;
             case 1:
                 hero.food = Math.min(2000, Math.max(hero.food, 0) + 800);
-                say(state, "연금술의 통찰로 속이 든든해졌다!");
+                say(state, tr("rogueGame.quaff.m6"));
                 break;
             default:
                 hero.detect += 200;
-                say(state, "연금술의 통찰로 괴물의 기척이 드러났다!");
+                say(state, tr("rogueGame.quaff.m7"));
                 break;
         }
         return true;
@@ -1221,11 +1221,11 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
             heal = Math.floor(heal * alchemistHealMult(hero));
             if (hero.hp + heal >= hero.maxHp) hero.maxHp += 1;
             hero.hp = Math.min(hero.maxHp, hero.hp + heal);
-            say(state, "기운이 돈다.");
+            say(state, tr("rogueGame.quaff.m8"));
             break;
         }
         case "water":
-            say(state, "맹물이다.");
+            say(state, tr("rogueGame.quaff.m9"));
             break;
         case "extra healing": {
             let heal = rng.roll(hero.level, 8);
@@ -1233,7 +1233,7 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
             if (hero.hp + heal >= hero.maxHp) hero.maxHp += 2;
             hero.hp = Math.min(hero.maxHp, hero.hp + heal);
             hero.blind = 0;
-            say(state, "몸이 놀랄 만큼 가볍다.");
+            say(state, tr("rogueGame.quaff.m10"));
             break;
         }
         /**
@@ -1254,7 +1254,7 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
             const body = state.level.items.find((p) => p.corpseOf && !p.corpseTinned && p.x === hero.x && p.y === hero.y);
             if (body) {
                 if (reviveCorpse(state, body, hero, rng)) break;
-                say(state, "시체를 일으킬 빈자리가 없다.");
+                say(state, tr("rogueGame.quaff.m11"));
                 break;
             }
             const fallen = state.heroes.find(
@@ -1269,46 +1269,46 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
                 fallen.blind = 0;
                 // 굶어 쓰러졌다면 그 비문은 일어난 사람의 것이 아니다(`enterLevel` 과 같은 자리).
                 state.epitaph = "";
-                say(state, `${heroLabel(state, fallen)}이(가) 숨을 되찾고 일어났다!`);
+                say(state, tr("rogueGame.quaff.m12", { heroLabel: heroLabel(state, fallen) }));
                 break;
             }
             hero.hp = hero.maxHp;
             hero.blind = 0;
-            say(state, "곁에 일으킬 사람이 없다 — 대신 내 몸이 가득 찬다.");
+            say(state, tr("rogueGame.quaff.m13"));
             break;
         }
         case "strength":
             hero.str = Math.min(31, hero.str + 1);
             hero.maxStr = Math.max(hero.maxStr, hero.str);
-            say(state, "힘이 솟는다.");
+            say(state, tr("rogueGame.quaff.m14"));
             break;
         case "restore strength":
             hero.str = hero.maxStr;
-            say(state, "힘이 돌아왔다.");
+            say(state, tr("rogueGame.quaff.m15"));
             break;
         case "poison":
             if (hasRing(hero, "sustain strength")) {
-                say(state, "속이 뒤집혔지만 힘은 그대로다.");
+                say(state, tr("rogueGame.quaff.m16"));
                 break;
             }
             hero.str = Math.max(3, hero.str - (rng.rnd(3) + 1));
-            say(state, "속이 뒤집힌다. 힘이 빠졌다.");
+            say(state, tr("rogueGame.quaff.m17"));
             break;
         case "blindness":
             hero.blind += rng.between(40, 80);
-            say(state, "눈앞이 캄캄하다.");
+            say(state, tr("rogueGame.quaff.m18"));
             break;
         case "confusion":
             hero.confused += rng.between(15, 25);
-            say(state, "바닥이 일렁인다.");
+            say(state, tr("rogueGame.quaff.m19"));
             break;
         case "detect monsters":
             hero.detect += rng.between(150, 300);
             say(
                 state,
                 state.level.monsters.length > 0
-                    ? "벽 너머에서 무언가 움직이는 것이 느껴진다."
-                    : "이 층에는 아무것도 없다.",
+                    ? tr("rogueGame.quaff.m20")
+                    : tr("rogueGame.quaff.m21"),
             );
             break;
     }
@@ -1319,7 +1319,7 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
 function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
     const fountain = fountainAt(state.level, hero.x, hero.y);
     if (!fountain || fountain.x !== hero.x || fountain.y !== hero.y) {
-        say(state, "분수 위에 서야 물을 마실 수 있다.");
+        say(state, tr("rogueGame.drinkFountain.m1"));
         return false;
     }
 
@@ -1329,7 +1329,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
     const magicEffect = freshMagicFountain && hero.luck >= 0 && !refresh;
     if (refresh) {
         hero.food = Math.min(2000, hero.food + rng.rnd(10) + 1);
-        say(state, "시원한 물이 목을 축인다.");
+        say(state, tr("rogueGame.drinkFountain.m2"));
     } else if (magicEffect) {
         // blessed restore ability + gain ability. 이 게임에 존재하는 능력치에 대응한다.
         hero.str = hero.maxStr;
@@ -1356,7 +1356,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
         const attributes = ["strength", "wisdom", "dexterity", "constitution", "intelligence", "charisma"] as const;
         if (hero.luck >= 4) {
             for (const attribute of attributes) raise(attribute);
-            say(state, "분수의 마력이 온몸을 채운다. 잃은 힘이 회복되고 여러 능력이 높아졌다!");
+            say(state, tr("rogueGame.drinkFountain.m3"));
         } else {
             const start = rng.rnd(attributes.length);
             let gained = false;
@@ -1364,18 +1364,18 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                 if (raise(attributes[(start + i) % attributes.length])) { gained = true; break; }
             }
             say(state, gained
-                ? "분수의 마력이 온몸을 채운다. 잃은 힘이 회복되고 능력 하나가 높아졌다!"
-                : "분수의 마력이 온몸을 채운다. 잃은 힘이 회복됐다.");
+                ? tr("rogueGame.drinkFountain.m4")
+                : tr("rogueGame.drinkFountain.m5"));
         }
         fountain.magicUsed = true;
     } else {
         switch (fate) {
             case 19:
-                say(state, `물속을 들여다보며 자신을 돌아본다. 체력 ${hero.hp}/${hero.maxHp} · 힘 ${hero.str}/${hero.maxStr} · 지혜 ${hero.wisdom}.`);
+                say(state, tr("rogueGame.drinkFountain.m6", { hp: hero.hp, maxHp: hero.maxHp, str: hero.str, maxStr: hero.maxStr, wisdom: hero.wisdom }));
                 break;
             case 20:
                 hero.food = Math.max(0, hero.food - rng.between(11, 30));
-                say(state, "물이 역해 토하고 허기가 몰려온다.");
+                say(state, tr("rogueGame.drinkFountain.m7"));
                 break;
             case 21: {
             const resisted = resistsPoison(hero);
@@ -1383,7 +1383,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                 if (loss) hero.str = Math.max(3, hero.str - loss);
                 const damage = rng.between(1, resisted ? 4 : 10);
                 hero.hp -= damage;
-                say(state, `오염된 물의 독이 퍼진다. ${damage} 피해${loss ? `와 힘 ${loss} 감소` : ""}를 입었다.`);
+                say(state, tr("rogueGame.drinkFountain.m9", { damage, v1: loss ? tr("rogueGame.drinkFountain.m8", { loss }) : "" }));
                 break;
             }
             case 22:
@@ -1394,7 +1394,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                     const gem = rng.pick(["ruby", "sapphire", "emerald", "topaz"] as const)!;
                     state.level.items.push(makeItem("gem", gem, state.nextItemId++, fountain.x, fountain.y));
                     fountain.looted = true;
-                    say(state, "물결 속에서 보석 하나가 반짝인다.");
+                    say(state, tr("rogueGame.drinkFountain.m10"));
                     break;
                 }
                 // Water demon has no entry in this game's monster roster; use an existing hostile.
@@ -1407,7 +1407,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                     monster.target = state.heroes.indexOf(hero);
                     state.level.monsters.push(monster);
                 }
-                say(state, fate === 22 ? `${count}마리의 뱀이 분수에서 쏟아져 나온다!` : fate === 23 ? "분수에서 적대적인 물의 악마가 나타났다!" : "물속에서 님프가 나타났다!");
+                say(state, fate === 22 ? tr("rogueGame.drinkFountain.m11", { count }) : fate === 23 ? tr("rogueGame.drinkFountain.m12") : tr("rogueGame.drinkFountain.m13"));
                 break;
             }
             case 24: {
@@ -1416,16 +1416,16 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                 for (const item of hero.pack) {
                     if (rng.rnd(5) === 0) { item.cursed = true; item.blessed = false; item.curseKnown = false; cursed++; }
                 }
-                say(state, cursed ? `역한 물을 마시고 토했다. 허기가 지고 배낭의 물건 ${cursed}개가 저주받았다.` : "역한 물을 마시고 토했다. 허기가 졌지만 물건은 변하지 않았다.");
+                say(state, cursed ? tr("rogueGame.drinkFountain.m14", { cursed }) : tr("rogueGame.drinkFountain.m15"));
                 break;
             }
             case 25:
                 hero.seeInvisible = Math.max(hero.seeInvisible ?? 0, 200);
-                say(state, "투명한 존재의 모습이 드러나기 시작한다.");
+                say(state, tr("rogueGame.drinkFountain.m16"));
                 break;
             case 26:
                 hero.detect = Math.max(hero.detect, rng.between(150, 300));
-                say(state, "이 층의 괴물들이 감지된다.");
+                say(state, tr("rogueGame.drinkFountain.m17"));
                 break;
             case 29:
                 for (const monster of state.level.monsters) {
@@ -1435,16 +1435,16 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
                         monster.fleeTurns = Math.max(monster.fleeTurns ?? 0, 5);
                     }
                 }
-                say(state, "나쁜 입 냄새에 괴물들이 물러난다.");
+                say(state, tr("rogueGame.drinkFountain.m18"));
                 break;
             case 30: {
                 const spots = fountainGushSpots(state, fountain.x, fountain.y, rng);
                 for (const spot of spots) state.level.tiles[idx(spot.x, spot.y)] = T.POOL;
-                say(state, spots.length ? `분수가 넘쳐 물줄기가 뿜어져 나와 주변 바닥 ${spots.length}칸을 적셨다.` : "분수가 넘쳐 물이 솟구쳤지만 발밑으로만 쏟아졌다.");
+                say(state, spots.length ? tr("rogueGame.drinkFountain.m19", { length: spots.length }) : tr("rogueGame.drinkFountain.m20"));
                 break;
             }
             default:
-                say(state, "물은 밋밋하고 아무 일도 일어나지 않는다.");
+                say(state, tr("rogueGame.drinkFountain.m21"));
         }
     }
 
@@ -1454,7 +1454,7 @@ function drinkFountain(state: GameState, hero: Hero, rng: Rng): boolean {
     if (!(magicEffect || (freshMagicFountain && refresh)) && rng.rnd(3) === 0) {
         state.level.fountains = (state.level.fountains ?? []).filter((candidate) => candidate !== fountain);
         if (state.level.fountain === fountain) state.level.fountain = null;
-        say(state, "분수가 바싹 말라 사라졌다.");
+        say(state, tr("rogueGame.drinkFountain.m22"));
     }
     return true;
 }
@@ -1465,11 +1465,11 @@ function dipFountain(state: GameState, hero: Hero, letter: string, rng: Rng): bo
     const fountain = fountainAt(state.level, hero.x, hero.y);
     const pool = tileAt(state.level, hero.x, hero.y) === T.POOL;
     if (!item || (!fountain && !pool)) {
-        say(state, "분수나 물웅덩이 위에서 물건을 골라야 한다.");
+        say(state, tr("rogueGame.dipFountain.m1"));
         return false;
     }
     if (item.count > 1 && hero.pack.length >= PACK_CAPACITY) {
-        say(state, "뭉치에서 한 개를 나눌 배낭 자리가 없다.");
+        say(state, tr("rogueGame.dipFountain.m2"));
         return false;
     }
     let dipped = item;
@@ -1488,14 +1488,14 @@ function dipFountain(state: GameState, hero: Hero, letter: string, rng: Rng): bo
             dipped.erosionProof = true;
             dipped.plusKnown = true;
             state.known["weapon:excalibur"] = true;
-            say(state, "탁한 물속에서 손이 솟아 장검을 축복한다. 엑스칼리버를 얻었다!");
+            say(state, tr("rogueGame.dipFountain.m3"));
         } else {
             dipped.cursed = true;
             dipped.blessed = false;
             dipped.curseKnown = true;
             if (enchantOf(dipped) > -6 && rng.rnd(3) === 0) setEnchant(dipped, enchantOf(dipped) - 1);
             dipped.erosionProof = false;
-            say(state, "얼어붙은 안개가 장검을 휘감는다. 검이 저주받고 분수가 사라졌다.");
+            say(state, tr("rogueGame.dipFountain.m4"));
         }
         dryFountain(state, fountain);
         if (dipped !== item) addToPack(hero, dipped);
@@ -1506,31 +1506,31 @@ function dipFountain(state: GameState, hero: Hero, letter: string, rng: Rng): bo
         if (dipped.diluted) {
             dipped.type = "water";
             dipped.diluted = false;
-            say(state, "포션이 묽어져 맹물이 되었다.");
+            say(state, tr("rogueGame.dipFountain.m5"));
         } else {
             dipped.diluted = true;
-            say(state, "포션이 물에 희석되었다.");
+            say(state, tr("rogueGame.dipFountain.m6"));
         }
         wetEffect = true;
     } else if (dipped.kind === "scroll" && dipped.type !== "blank") {
         dipped.type = "blank";
-        say(state, "주문서의 글씨가 물에 씻겨 빈 주문서가 되었다.");
+        say(state, tr("rogueGame.dipFountain.m7"));
         wetEffect = true;
     } else if (dipped.kind === "spellbook" && dipped.type !== "blank") {
         dipped.type = "blank";
-        say(state, "마법책의 글씨가 물에 씻겨 빈 마법책이 되었다.");
+        say(state, tr("rogueGame.dipFountain.m8"));
         wetEffect = true;
     } else if (dipped.kind === "weapon" && WEAPONS[dipped.type]?.material === "iron" && !dipped.erosionProof) {
         const plus = enchantOf(dipped);
         if (plus > -3) setEnchant(dipped, plus - 1);
         dipped.plusKnown = true;
-        say(state, plus > -3 ? "철 무기가 녹슬어 손질이 나빠졌다." : "철 무기에 녹이 슬었지만 더 약해지진 않았다.");
+        say(state, plus > -3 ? tr("rogueGame.dipFountain.m9") : tr("rogueGame.dipFountain.m10"));
         wetEffect = true;
     }
 
     if (fountain) {
         if (wetEffect && rng.rnd(2) === 0) {
-            say(state, "물에 젖은 물건에서 다른 효과는 일어나지 않았다.");
+            say(state, tr("rogueGame.dipFountain.m11"));
             if (dipped !== item) addToPack(hero, dipped);
             return true;
         }
@@ -1546,7 +1546,7 @@ function allItems(state: GameState): Item[] {
         ...Object.values(state.levels ?? {}).flatMap((level) => level.items)];
 }
 
-function dryFountain(state: GameState, fountain?: NonNullable<ReturnType<typeof fountainAt>>, message = "분수가 바싹 말라 사라졌다."): void {
+function dryFountain(state: GameState, fountain?: NonNullable<ReturnType<typeof fountainAt>>, message = tr("rogueGame.dryFountain.m1")): void {
     if (!fountain) return;
     state.level.fountains = (state.level.fountains ?? []).filter((candidate) => candidate !== fountain);
     if (state.level.fountain === fountain) state.level.fountain = null;
@@ -1557,10 +1557,10 @@ function resolveDipEvent(state: GameState, hero: Hero, item: Item, fountain: Non
     const result = rng.rnd(30) + 1;
     if (result === 16) {
         item.cursed = true; item.blessed = false; item.curseKnown = false;
-        say(state, "분수의 물이 담근 물건을 저주했다.");
+        say(state, tr("rogueGame.resolveDipEvent.m1"));
     } else if (result >= 17 && result <= 20) {
-        if (item.cursed) { item.cursed = false; item.curseKnown = false; say(state, "분수의 물이 담근 물건의 저주를 씻어냈다."); }
-        else say(state, "물결이 담근 물건을 감싸지만 달라진 것은 없다.");
+        if (item.cursed) { item.cursed = false; item.curseKnown = false; say(state, tr("rogueGame.resolveDipEvent.m2")); }
+        else say(state, tr("rogueGame.resolveDipEvent.m3"));
     } else if (result === 21 || result === 22 || result === 23) {
         const ch = result === 21 ? randomMonsterChar(state.level.depth, rng) : result === 22 ? "N" : "S";
         const count = result === 23 ? rng.between(2, 6) : 1;
@@ -1569,30 +1569,30 @@ function resolveDipEvent(state: GameState, hero: Hero, item: Item, fountain: Non
             const monster = spawnMonster(ch, spot.x, spot.y, rng);
             monster.awake = true; monster.target = state.heroes.indexOf(hero); state.level.monsters.push(monster);
         }
-        say(state, result === 22 ? "물속에서 님프가 나타났다!" : result === 23 ? "분수에서 뱀들이 끝없이 기어 나온다!" : "분수에서 적대적인 존재가 솟아난다!");
+        say(state, result === 22 ? tr("rogueGame.resolveDipEvent.m4") : result === 23 ? tr("rogueGame.resolveDipEvent.m5") : tr("rogueGame.resolveDipEvent.m6"));
     } else if (result === 24 && !fountain.looted) {
         const gem = rng.pick(["ruby", "sapphire", "emerald", "topaz"] as const)!;
         state.level.items.push(makeItem("gem", gem, state.nextItemId++, fountain.x, fountain.y));
         fountain.looted = true;
-        say(state, "물결 속에서 보석 하나가 반짝인다.");
+        say(state, tr("rogueGame.resolveDipEvent.m7"));
     } else if (result === 24 || result === 25) {
         const spots = fountainGushSpots(state, fountain.x, fountain.y, rng);
         for (const spot of spots) state.level.tiles[idx(spot.x, spot.y)] = T.POOL;
-        say(state, spots.length ? `분수가 넘쳐 물줄기가 뿜어져 나와 주변 바닥 ${spots.length}칸을 적셨다.` : "분수가 넘쳐 물이 솟구쳤다.");
+        say(state, spots.length ? tr("rogueGame.resolveDipEvent.m8", { length: spots.length }) : tr("rogueGame.resolveDipEvent.m9"));
     } else if (result === 28 && hero.gold > 10) {
         const loss = Math.max(1, Math.floor(hero.gold / 10));
         hero.gold -= loss;
         fountain.looted = false;
-        say(state, `분수에 돈을 씻기다가 금화 ${loss}개를 잃었다.`);
+        say(state, tr("rogueGame.resolveDipEvent.m10", { loss }));
     } else if (result === 29 && !fountain.looted) {
         const count = rng.rnd(Math.max(1, 2 * (27 - state.level.depth + 1) + 5)) + 1;
         const gold = makeItem("gold", "gold", state.nextItemId++, fountain.x, fountain.y);
         gold.count = count;
         state.level.items.push(gold);
         fountain.looted = true;
-        say(state, `분수 밑에서 금화 ${count}개가 반짝인다.`);
+        say(state, tr("rogueGame.resolveDipEvent.m11", { count }));
     } else {
-        say(state, "물결이 담근 물건을 스치고 지나간다.");
+        say(state, tr("rogueGame.resolveDipEvent.m12"));
     }
 }
 
@@ -1646,9 +1646,9 @@ function pray(state: GameState, hero: Hero, rng: Rng): boolean {
             altarWater.blessed = false;
             altarWater.cursed = true;
             altarWater.curseKnown = false;
-            say(state, "다른 정렬의 제단에서 빈 기도를 올려 물이 저주받은 물로 변했다.");
+            say(state, tr("rogueGame.pray.m1"));
         }
-        say(state, `기도가 받아들여지지 않았다${tooSoon ? " — 아직 너무 이르다" : misalignedAltar ? " — 다른 신의 제단 위 물을 축복하려 했다" : " — 신이 노했다"}. 행운이 나빠지고 신의 분노 ${hero.deityAnger}/3, ${damage} 피해.`);
+        say(state, tr("rogueGame.pray.m5", { v1: tooSoon ? tr("rogueGame.pray.m2") : misalignedAltar ? tr("rogueGame.pray.m3") : tr("rogueGame.pray.m4"), deityAnger: hero.deityAnger, damage }));
         return true;
     }
 
@@ -1701,14 +1701,14 @@ function pray(state: GameState, hero: Hero, rng: Rng): boolean {
     }
     const unresolved = hero.hp < hero.maxHp || hero.food < 700 || hero.blind > 0 || hero.confused > 0 || hero.stuck > 0 || (hero.burnTurns ?? 0) > 0 || hero.str < hero.maxStr || hero.pack.some((item) => item.cursed);
     say(state, curedCurses
-        ? `기도가 응답했다. 몸의 고통이 가라앉고 저주 ${curedCurses}개가 풀렸다.`
+        ? tr("rogueGame.pray.m6", { curedCurses })
         : helped
-            ? "기도가 응답했다. 몸과 마음의 고통이 가라앉았다."
+            ? tr("rogueGame.pray.m7")
             : unresolved
-                ? "기도는 들렸지만 신의 도움이 충분하지 않았다."
-                : "기도가 응답했지만 당장 바로잡을 문제는 없었다.");
-    if (coAltar) say(state, `같은 정렬의 제단에서 기도했다. 신의 분노 ${hero.deityAnger}/3 · 다음 기도까지 ${hero.prayerTimeout}턴.`);
-    if (altarWater && coAltar) say(state, "제단 위 물이 축복받은 물로 변했다.");
+                ? tr("rogueGame.pray.m8")
+                : tr("rogueGame.pray.m9"));
+    if (coAltar) say(state, tr("rogueGame.pray.m10", { deityAnger: hero.deityAnger, prayerTimeout: hero.prayerTimeout }));
+    if (altarWater && coAltar) say(state, tr("rogueGame.pray.m11"));
     return true;
 }
 
@@ -1830,7 +1830,7 @@ function transmute(state: GameState, it: Item, rng: Rng, isBlessed = false): voi
         } else if (isBlessed || rng.chance(0.25)) {
             it.plusHit = (it.plusHit ?? 0) + 1;
             it.plusDam = (it.plusDam ?? 0) + 1;
-            say(state, "✨ 재련 과정에서 마법의 기운이 깃들어 성능이 더욱 강화되었다!");
+            say(state, tr("rogueGame.transmute.m1"));
         }
     } else if (it.kind === "armor") {
         const pool = Object.keys(ARMORS).filter((k) => k !== it.type);
@@ -1845,7 +1845,7 @@ function transmute(state: GameState, it: Item, rng: Rng, isBlessed = false): voi
         it.type = nextType;
         if (isBlessed || rng.chance(0.25)) {
             it.plusArmor = (it.plusArmor ?? 0) + 1;
-            say(state, "✨ 재련 과정에서 마법의 기운이 깃들어 성능이 더욱 강화되었다!");
+            say(state, tr("rogueGame.transmute.m1"));
         }
     } else if (it.kind === "ring") {
         const pool = Object.keys(RINGS).filter((k) => k !== it.type);
@@ -1856,7 +1856,7 @@ function transmute(state: GameState, it: Item, rng: Rng, isBlessed = false): voi
         }
         if (isBlessed || rng.chance(0.25)) {
             it.plusRing = (it.plusRing ?? 0) + 1;
-            say(state, "✨ 재련 과정에서 마법의 기운이 깃들어 성능이 더욱 강화되었다!");
+            say(state, tr("rogueGame.transmute.m1"));
         }
     }
 
@@ -1867,7 +1867,7 @@ function transmute(state: GameState, it: Item, rng: Rng, isBlessed = false): voi
     it.plusKnown = true;
     say(
         state,
-        `연금술의 불꽃이 일며 ${oldDesc}이(가) ${describe(it, state.known, state.appearance)}(으)로 재련되었다!`,
+        tr("rogueGame.transmute.m2", { oldDesc, describe: describe(it, state.known, state.appearance) }),
     );
 }
 
@@ -1899,13 +1899,13 @@ function enchant(state: GameState, hero: Hero, it: Item, rng: Rng, blessed: bool
         const next = Math.min(plus + step, safeMax);
         say(
             state,
-            `${DETAIL}축복 강화 ${describe(it, state.known, state.appearance)} → +${next}` +
-            `   d3 ${step}${plus + step > safeMax ? `  → 천장 +${safeMax} 에서 잘림` : ""}`,
+            tr("rogueGame.enchant.m1", { DETAIL, describe: describe(it, state.known, state.appearance), next }) +
+            `   d3 ${step}${plus + step > safeMax ? tr("rogueGame.enchant.m2", { safeMax }) : ""}`,
         );
         setEnchant(it, next);
         say(
             state,
-            `${describe(it, state.known, state.appearance)}이(가) 축복의 빛을 머금고 단숨에 벼려졌다.` +
+            tr("rogueGame.enchant.m3", { describe: describe(it, state.known, state.appearance) }) +
             `${withPower(it, state)}`,
         );
         return;
@@ -1917,37 +1917,37 @@ function enchant(state: GameState, hero: Hero, it: Item, rng: Rng, blessed: bool
     const ok = roll <= Math.round(odds * 100);
     say(
         state,
-        `${DETAIL}강화 ${describe(it, state.known, state.appearance)} → +${plus + 1}` +
-        `   d100 ${roll}  vs  ${Math.round(odds * 100)}%  → ${ok ? "성공" : "실패"}`,
+        tr("rogueGame.enchant.m4", { DETAIL, describe: describe(it, state.known, state.appearance), v1: plus + 1 }) +
+        `   d100 ${roll}  vs  ${Math.round(odds * 100)}%  → ${ok ? tr("rogueGame.enchant.m5") : tr("rogueGame.enchant.m6")}`,
     );
     if (!ok) {
         if (it.blessed) {
             it.blessed = false;
-            say(state, `${describe(it, state.known, state.appearance)}의 축복이 깨짐을 막고 사라졌다!`);
+            say(state, tr("rogueGame.enchant.m7", { describe: describe(it, state.known, state.appearance) }));
             return;
         }
         // 쥐고/입고 있던 것이면 그 자리도 같이 빈다(`takeFromPack` 이 한다).
         takeFromPack(hero, it, it.count);
-        say(state, `${describe(it, state.known, state.appearance)}이(가) 산산이 부서졌다!`);
+        say(state, tr("rogueGame.enchant.m8", { describe: describe(it, state.known, state.appearance) }));
         return;
     }
     setEnchant(it, plus + 1);
     say(
         state,
-        `${describe(it, state.known, state.appearance)}이(가) ` +
-        `${it.kind === "armor" ? "단단해졌다" : "파랗게 빛난다"}.${withPower(it, state)}`,
+        tr("rogueGame.enchant.m9", { describe: describe(it, state.known, state.appearance) }) +
+        `${it.kind === "armor" ? tr("rogueGame.enchant.m10") : tr("rogueGame.enchant.m11")}.${withPower(it, state)}`,
     );
 }
 
 function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: string): boolean {
     const { level } = state;
     if (hero.blind > 0) {
-        say(state, "앞이 안 보여 읽을 수 없다.");
+        say(state, tr("rogueGame.read.m1"));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it || it.kind !== "scroll") {
-        say(state, "읽을 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.read.m2"));
         return false;
     }
 
@@ -1967,7 +1967,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             : defaultTarget(hero, targetKinds, ENCHANT_SCROLLS.includes(it.type) ? canHoldEnchant : undefined);
         if (!on || !targetKinds.includes(on.kind)) {
             if (known) {
-                say(state, "선택한 대상에 적용할 수 없다.");
+                say(state, tr("rogueGame.read.m3"));
                 return false;
             }
             // 모르는 주문서인데 걸 것이 없다 — **주문서는 탄다.** 그래야 무엇이었는지 안다.
@@ -1976,7 +1976,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             state.known[k] = true;
             state.itemCodex[k] = true;
             state.itemUsage[k] = (state.itemUsage[k] ?? 0) + 1;
-            say(state, `${describe(it, state.known, state.appearance)}를 읽었지만 걸 것이 없었다.`);
+            say(state, tr("rogueGame.read.m4", { describe: describe(it, state.known, state.appearance) }));
             return true;
         }
         if (ENCHANT_SCROLLS.includes(it.type)) {
@@ -1986,12 +1986,12 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             // 창을 안 지나고 몸에 걸친 것에 곧장 걸리므로, 표창을 쥔 채 읽으면 이쪽으로만
             // 걸러진다(`defaultTarget` 이 그 경우를 「걸 것이 없다」로 보낸다).
             if (!canHoldEnchant(on)) {
-                say(state, "벼려 만든 것이 아니라 주문이 걸리지 않는다.");
+                say(state, tr("rogueGame.read.m5"));
                 return false;
             }
             const plus = enchantOf(on);
             if (plus >= ENCHANT_MAX) {
-                say(state, "더 손댈 곳이 없다.");
+                say(state, tr("rogueGame.read.m6"));
                 return false;
             }
             // `rng.chance` 는 **확률이 0보다 클 때만** 부른다 — 안 그러면 연구자가
@@ -2000,7 +2000,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             const scholarChance = scholarPreserveChance(hero);
             const preserved = scholarChance > 0 && rng.chance(scholarChance);
             if (preserved) {
-                say(state, "🔮 비전 전도: 주문서가 소모되지 않고 보존되었다!");
+                say(state, tr("rogueGame.read.m7"));
             } else {
                 takeFromPack(hero, it);
             }
@@ -2017,7 +2017,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             const scholarChance = scholarPreserveChance(hero);
             const preserved = scholarChance > 0 && rng.chance(scholarChance);
             if (preserved) {
-                say(state, "🔮 비전 전도: 주문서가 소모되지 않고 보존되었다!");
+                say(state, tr("rogueGame.read.m7"));
             } else {
                 takeFromPack(hero, it);
             }
@@ -2030,13 +2030,13 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
         } else if (it.type === "recharge wand") {
             const currentCharges = on.charges ?? 0;
             if (currentCharges >= MAX_WAND_CHARGES) {
-                say(state, `${describe(on, state.known, state.appearance)}은(는) 이미 최대 충전 횟수(${MAX_WAND_CHARGES}회)입니다.`);
+                say(state, tr("rogueGame.read.m8", { describe: describe(on, state.known, state.appearance), MAX_WAND_CHARGES }));
                 return true;
             }
             const scholarChance = scholarPreserveChance(hero);
             const preserved = scholarChance > 0 && rng.chance(scholarChance);
             if (preserved) {
-                say(state, "🔮 비전 전도: 주문서가 소모되지 않고 보존되었다!");
+                say(state, tr("rogueGame.read.m7"));
             } else {
                 takeFromPack(hero, it);
             }
@@ -2046,7 +2046,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
             state.itemUsage[scrKey] = (state.itemUsage[scrKey] ?? 0) + 1;
             on.charges = Math.min(MAX_WAND_CHARGES, currentCharges + WAND_RECHARGE);
             const gained = on.charges - currentCharges;
-            say(state, `${describe(on, state.known, state.appearance)}에 마력이 돌아와 사용 횟수가 ${gained}회 늘었다 (최대 ${MAX_WAND_CHARGES}회).`);
+            say(state, tr("rogueGame.read.m9", { describe: describe(on, state.known, state.appearance), gained, MAX_WAND_CHARGES }));
             return true;
         }
     }
@@ -2055,7 +2055,7 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
     const scholarChance = scholarPreserveChance(hero);
     const preserved = scholarChance > 0 && rng.chance(scholarChance);
     if (preserved) {
-        say(state, "🔮 비전 전도: 주문서가 소모되지 않고 보존되었다!");
+        say(state, tr("rogueGame.read.m7"));
     } else {
         takeFromPack(hero, it);
     }
@@ -2065,16 +2065,16 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
 
     switch (it.type) {
         case "blank":
-            say(state, "빈 주문서에는 읽을 글이 없다.");
+            say(state, tr("rogueGame.read.m10"));
             break;
         case "magic mapping":
             revealAll(level);
             if (it.blessed) {
                 for (const t of level.traps) t.found = true;
                 hero.detect = Math.max(hero.detect, 30);
-                say(state, "✨ 축복의 빛이 미궁의 모든 지도와 숨겨진 함정, 괴물의 기척을 환히 비추었습니다!");
+                say(state, tr("rogueGame.read.m11"));
             } else {
-                say(state, "이 층의 지도가 머릿속에 그려졌다.");
+                say(state, tr("rogueGame.read.m12"));
             }
             break;
         case "teleport": {
@@ -2097,12 +2097,12 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
                 const p = rng.pick(candidates) ?? level.stairs;
                 hero.x = p.x;
                 hero.y = p.y;
-                say(state, "✨ 축복받은 공간 이동의 힘으로 계단 근처의 안전한 장소로 이동했습니다.");
+                say(state, tr("rogueGame.read.m13"));
             } else {
                 const p = freeSpot(level, rng, [level.stairs, ...state.heroes.filter((h) => h !== hero)]);
                 hero.x = p.x;
                 hero.y = p.y;
-                say(state, "몸이 홱 당겨졌다.");
+                say(state, tr("rogueGame.read.m14"));
             }
             break;
         }
@@ -2126,9 +2126,9 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
                     }
                 }
                 computeFov(level, state.heroes);
-                say(state, `✨ 축복의 혜안으로 배낭의 모든 물건을 감정하고 미궁의 비밀문(${doorsOpened}개)이 모두 드러났습니다!`);
+                say(state, tr("rogueGame.read.m15", { doorsOpened }));
             } else {
-                say(state, "배낭 속의 것들이 무엇인지 알겠다.");
+                say(state, tr("rogueGame.read.m16"));
             }
             break;
         case "remove curse": {
@@ -2142,25 +2142,25 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
                 const arm = equippedArmor(hero);
                 if (wep) wep.blessed = true;
                 if (arm) arm.blessed = true;
-                say(state, "✨ 성스러운 축복의 기운이 온몸을 감싸며 착용한 무기와 갑옷이 축복받았습니다!");
+                say(state, tr("rogueGame.read.m17"));
             } else {
-                say(state, freed.length ? "몸에 붙었던 것이 헐거워졌다." : "누군가 지켜보는 듯하다.");
+                say(state, freed.length ? tr("rogueGame.read.m18") : tr("rogueGame.read.m19"));
             }
             break;
         }
         case "aggravate monsters":
             for (const m of level.monsters) m.awake = true;
-            say(state, "어디선가 일제히 깨어나는 소리가 났다.");
+            say(state, tr("rogueGame.read.m20"));
             break;
         case "sleep":
             if (it.blessed) {
                 for (const m of level.monsters) {
                     m.awake = false;
                 }
-                say(state, "✨ 축복의 자장가가 울려 퍼지며 이 층의 모든 괴물이 깊은 잠에 빠졌습니다!");
+                say(state, tr("rogueGame.read.m21"));
             } else {
                 hero.asleep += rng.between(4, 9);
-                say(state, "눈꺼풀이 감긴다…");
+                say(state, tr("rogueGame.read.m22"));
             }
             break;
     }
@@ -2171,20 +2171,20 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
 function study(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const book = packItem(hero, letter);
     if (!book || book.kind !== "spellbook" || !SPELLBOOKS[book.type] || book.type === "blank") return false;
-    if (hero.blind > 0) { say(state, "앞이 안 보여 마법책을 읽을 수 없다."); return false; }
-    if ((book.studyCount ?? 0) >= 3) { say(state, "이 책에서 더 배울 수 없다."); return false; }
+    if (hero.blind > 0) { say(state, tr("rogueGame.study.m1")); return false; }
+    if ((book.studyCount ?? 0) >= 3) { say(state, tr("rogueGame.study.m2")); return false; }
     const def = SPELLBOOKS[book.type];
     const threshold = hero.intelligence + 4 + Math.floor(hero.level / 2) - 2 * def.level;
     if (rng.between(1, 20) > threshold) {
         hero.confused = Math.max(hero.confused, rng.between(2, 5));
-        say(state, `${def.name} 마법책을 이해하지 못해 혼란에 빠졌다.`);
+        say(state, tr("rogueGame.study.m3", { name: def.name }));
         return true;
     }
     book.studyCount = (book.studyCount ?? 0) + 1;
     hero.spells[book.type] = state.turn + 20_000;
     state.itemCodex[`spellbook:${book.type}`] = true;
     state.itemUsage[`spellbook:${book.type}`] = (state.itemUsage[`spellbook:${book.type}`] ?? 0) + 1;
-    say(state, `${def.name} 주문을 익혔다 (기억 20,000턴).`);
+    say(state, tr("rogueGame.study.m4", { name: def.name }));
     return true;
 }
 
@@ -2194,16 +2194,16 @@ function writeWithMarker(state: GameState, hero: Hero, markerLetter: string, pap
     const paper = packItem(hero, paperLetter);
     const table = kind === "scroll" ? SCROLLS : SPELLBOOKS;
     if (!marker || marker.kind !== "tool" || marker.type !== "magic marker" || !paper || paper.kind !== kind || paper.type !== "blank" || !table[type] || type === "blank") return false;
-    if (kind === "spellbook" && hero.blind > 0) { say(state, "앞이 보이지 않아 마법책을 쓸 수 없다."); return false; }
+    if (kind === "spellbook" && hero.blind > 0) { say(state, tr("rogueGame.writeWithMarker.m1")); return false; }
     // NetHack write.c: book base cost is 10 × spell level; scroll costs are by kind.
     const [minimumCost, lastCost] = markerInkRange(kind, type);
     const ink = marker.charges ?? 0;
-    if (ink < minimumCost) { say(state, "마법 표식기가 너무 말라 쓸 수 없다."); return true; }
+    if (ink < minimumCost) { say(state, tr("rogueGame.writeWithMarker.m2")); return true; }
     const cost = rng.between(minimumCost, lastCost);
     if (ink < cost) {
         marker.charges = 0;
         if (kind === "scroll") hero.pack = hero.pack.filter((item) => item.id !== paper.id);
-        say(state, kind === "scroll" ? "표식기의 잉크가 마르는 바람에 주문서가 쓸모없이 사라졌다." : "표식기의 잉크가 말랐다. 마법책의 글씨는 흐려져 빈 책으로 남았다.");
+        say(state, kind === "scroll" ? tr("rogueGame.writeWithMarker.m3") : tr("rogueGame.writeWithMarker.m4"));
         return true;
     }
     marker.charges = ink - cost;
@@ -2213,7 +2213,7 @@ function writeWithMarker(state: GameState, hero: Hero, markerLetter: string, pap
     paper.cursed = blessing < 0;
     state.known[`${kind}:${type}`] = true;
     state.itemCodex[`${kind}:${type}`] = true;
-    say(state, `${kind === "scroll" ? SCROLLS[type].name + " 주문서" : SPELLBOOKS[type].name + " 마법책"}를 썼다 (잉크 ${cost}).`);
+    say(state, tr("rogueGame.writeWithMarker.m7", { v1: kind === "scroll" ? SCROLLS[type].name + tr("rogueGame.writeWithMarker.m5") : SPELLBOOKS[type].name + tr("rogueGame.writeWithMarker.m6"), cost }));
     return true;
 }
 
@@ -2238,27 +2238,27 @@ export function spellCastingChance(hero: Hero, spell: string): number {
 
 function cast(state: GameState, hero: Hero, spell: string, rng: Rng): boolean {
     const def = SPELLBOOKS[spell];
-    if (!def || (hero.spells[spell] ?? 0) <= state.turn) { say(state, "외운 주문이 아니다."); return false; }
-    if (hero.power < def.cost) { say(state, `마력이 모자라다 (${hero.power}/${def.cost}).`); return false; }
-    if (spell === "healing" && hero.hp >= hero.maxHp) { say(state, "이미 체력이 가득하다."); return false; }
+    if (!def || (hero.spells[spell] ?? 0) <= state.turn) { say(state, tr("rogueGame.cast.m1")); return false; }
+    if (hero.power < def.cost) { say(state, tr("rogueGame.cast.m2", { power: hero.power, cost: def.cost })); return false; }
+    if (spell === "healing" && hero.hp >= hero.maxHp) { say(state, tr("rogueGame.cast.m3")); return false; }
     hero.food = Math.max(0, hero.food - 2 * def.level);
     if (rng.rnd(100) >= spellCastingChance(hero, spell)) {
         hero.power -= Math.floor(def.cost / 2);
-        say(state, `${def.name} 주문 시전에 실패했다.`);
+        say(state, tr("rogueGame.cast.m4", { name: def.name }));
         return true;
     }
     hero.power -= def.cost;
     if (spell === "healing") hero.hp = Math.min(hero.maxHp, hero.hp + rng.roll(1, 8) + Math.floor(hero.level / 3));
     else if (spell === "detect monsters") hero.detect = Math.max(hero.detect, 30);
     else if (spell === "magic mapping") revealAll(state.level);
-    say(state, `${def.name} 주문을 시전했다.`);
+    say(state, tr("rogueGame.cast.m5", { name: def.name }));
     return true;
 }
 
 function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const it = packItem(hero, letter);
     if (!it || it.kind !== "food") {
-        say(state, "먹을 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.eat.m1"));
         return false;
     }
     const corpse = it.corpseOf;
@@ -2274,7 +2274,7 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     state.itemUsage[key] = (state.itemUsage[key] ?? 0) + 1;
     hero.food = Math.min(2000, Math.max(hero.food, 0) + (rotten ? Math.max(100, Math.floor(nutrition / 3)) : nutrition));
     if (corpse) {
-        say(state, `${corpseName(corpse)} 시체를 먹었다. 허기가 ${rotten ? "조금" : "크게"} 가셨다${rotten ? " — 오래되어 상했다." : "."}`);
+        say(state, tr("rogueGame.eat.m5", { corpseName: corpseName(corpse), v1: rotten ? tr("rogueGame.eat.m2") : tr("rogueGame.eat.m3"), v2: rotten ? tr("rogueGame.eat.m4") : "." }));
         // 시체의 종명은 저장된 한국어 원문이다(`inKorean`).
         const cannibal = (hero.race === "orc" && corpse === "오크") // i18n-ignore
             || (hero.race === "human" && corpse === "사람") // i18n-ignore
@@ -2284,42 +2284,42 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
         if (cannibal) {
             const oldLuck = hero.luck;
             hero.luck = Math.max(-13, hero.luck - 2);
-            say(state, `같은 종족의 시체를 먹었다. 식인으로 행운이 ${oldLuck - hero.luck} 감소했다 (현재 ${hero.luck}).`);
+            say(state, tr("rogueGame.eat.m6", { v1: oldLuck - hero.luck, luck: hero.luck }));
         }
         // 독을 가진 뱀·전갈 고기는 원작처럼 위험한 음식으로 취급한다.
         if (!it.corpseTinned && /방울뱀|뱀|전갈|용/.test(corpse)) {
             if (resistsPoison(hero)) {
-                say(state, "독사 시체의 독이 몸에 듣지 않는다.");
+                say(state, tr("rogueGame.eat.m7"));
             } else {
                 const damage = rng.between(1, 6);
                 hero.hp -= damage;
                 if (hero.str > 3) hero.str -= 1;
-                say(state, `독이 퍼진다! 체력 ${damage} 피해, 힘이 1 줄었다.`);
+                say(state, tr("rogueGame.eat.m8", { damage }));
                 if (hero.hp > 0 && rng.rnd(3) === 0) {
                     hero.poisonResistant = true;
-                    say(state, "몸이 독에 적응했다. 이제 독 피해와 힘 감소를 막는다.");
+                    say(state, tr("rogueGame.eat.m9"));
                 }
             }
         } else if (rotten && rng.rnd(2) === 1) {
             const damage = rng.between(1, 4);
             hero.hp -= damage;
-            say(state, `상한 시체에 탈이 났다. 체력 ${damage} 피해.`);
+            say(state, tr("rogueGame.eat.m10", { damage }));
         }
         if (corpse === "망령" && hero.hp > 0 && hero.level - 1 < EXP_LEVELS.length) { // i18n-ignore
             const nextLevel = hero.level + 1;
             gainExp(hero, Math.max(0, EXP_LEVELS[hero.level - 1] - hero.exp), rng);
-            if (hero.level >= nextLevel) say(state, `망령의 생기를 흡수해 레벨 ${hero.level}이 되었다!`);
+            if (hero.level >= nextLevel) say(state, tr("rogueGame.eat.m11", { level: hero.level }));
         }
         if (corpse === "용" && hero.hp > 0 && !resistsFire(hero)) { // i18n-ignore
             hero.fireResistant = true;
-            say(state, "용의 마력이 몸에 깃들었다. 이제 화염 피해를 막는다.");
+            say(state, tr("rogueGame.eat.m12"));
         }
         if (corpse === "예티" && hero.hp > 0 && !hero.coldResistant && rng.rnd(3) === 0) { // i18n-ignore
             hero.coldResistant = true;
-            say(state, "예티의 마력이 몸에 깃들었다. 이제 냉기 공격에 저항한다.");
+            say(state, tr("rogueGame.eat.m13"));
         }
     } else {
-        say(state, "배가 든든하다.");
+        say(state, tr("rogueGame.eat.m14"));
     }
     return true;
 }
@@ -2329,11 +2329,11 @@ function tinCorpse(state: GameState, hero: Hero, kitLetter: string, corpseLetter
     const kit = packItem(hero, kitLetter);
     const corpse = packItem(hero, corpseLetter);
     if (!kit || kit.kind !== "tool" || kit.type !== "tinning kit" || !corpse?.corpseOf || corpse.kind !== "food") {
-        say(state, "통조림 도구와 시체가 필요하다.");
+        say(state, tr("rogueGame.tinCorpse.m1"));
         return false;
     }
     if (kit.id === corpse.id || (kit.charges ?? 0) < 1 || corpse.corpseTinned) {
-        say(state, corpse.corpseTinned ? "이미 통조림으로 보존된 시체다." : "통조림 도구의 충전이 없다.");
+        say(state, corpse.corpseTinned ? tr("rogueGame.tinCorpse.m2") : tr("rogueGame.tinCorpse.m3"));
         return false;
     }
     if (corpse.count > 1) {
@@ -2341,7 +2341,7 @@ function tinCorpse(state: GameState, hero: Hero, kitLetter: string, corpseLetter
         corpse.count -= 1;
         if (!addToPack(hero, preserved)) {
             corpse.count += 1;
-            say(state, "통조림을 넣을 배낭 자리가 없다.");
+            say(state, tr("rogueGame.tinCorpse.m4"));
             return false;
         }
     } else corpse.corpseTinned = true;
@@ -2349,7 +2349,7 @@ function tinCorpse(state: GameState, hero: Hero, kitLetter: string, corpseLetter
     state.itemUsage["tool:tinning kit"] = (state.itemUsage["tool:tinning kit"] ?? 0) + 1;
     state.itemCodex["tool:tinning kit"] = true;
     state.known["tool:tinning kit"] = true;
-    say(state, `${corpseName(corpse.corpseOf)} 시체 한 구를 통조림으로 보존했다. 상하거나 독이 퍼지지 않는다.`);
+    say(state, tr("rogueGame.tinCorpse.m5", { corpseName: corpseName(corpse.corpseOf) }));
     return true;
 }
 
@@ -2368,27 +2368,27 @@ function revealCurse(state: GameState, it: Item): boolean {
 function wield(state: GameState, hero: Hero, letter: string): boolean {
     const it = packItem(hero, letter);
     if (!it || (it.kind !== "weapon" && it.kind !== "wand")) {
-        say(state, "쥘 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.wield.m1"));
         return false;
     }
     if (it.kind === "wand") {
         const current = equippedWeapon(hero);
         if (current?.cursed) {
             current.curseKnown = true;
-            say(state, `${describe(current, state.known, state.appearance)}이(가) 손에서 떨어지지 않는다!`);
+            say(state, tr("rogueGame.wield.m2", { describe: describe(current, state.known, state.appearance) }));
             return false;
         }
         if (hero.weaponId === it.id) {
             hero.weaponId = null;
-            say(state, `${describe(it, state.known, state.appearance)} 장착을 해제했다.`);
+            say(state, tr("rogueGame.wield.m3", { describe: describe(it, state.known, state.appearance) }));
             return true;
         }
         hero.weaponId = it.id;
         hero.offWeaponId = null;
         state.known[`wand:${it.type}`] = true;
         state.itemCodex[`wand:${it.type}`] = true;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 주손에 쥐었다.`);
-        if (revealCurse(state, it)) say(state, "손에 착 달라붙는다. 저주받았다!");
+        say(state, tr("rogueGame.wield.m4", { describe: describe(it, state.known, state.appearance) }));
+        if (revealCurse(state, it)) say(state, tr("rogueGame.wield.m5"));
         return true;
     }
     // 화살통 — 활로 쏠 수 있는 화살 뭉치 하나를 골라 둔다.
@@ -2396,30 +2396,30 @@ function wield(state: GameState, hero: Hero, letter: string): boolean {
         const currentAmmo = hero.pack.find((p) => p.id === hero.ammoId);
         if (currentAmmo?.cursed) {
             currentAmmo.curseKnown = true;
-            say(state, `${describe(currentAmmo, state.known, state.appearance)}을(를) 화살통에서 뺄 수 없다!`);
+            say(state, tr("rogueGame.wield.m6", { describe: describe(currentAmmo, state.known, state.appearance) }));
             return false;
         }
         if (hero.ammoId === it.id) {
             hero.ammoId = null;
-            say(state, `${describe(it, state.known, state.appearance)}을(를) 화살통에서 뺐다.`);
+            say(state, tr("rogueGame.wield.m7", { describe: describe(it, state.known, state.appearance) }));
             return true;
         }
         hero.ammoId = it.id;
         state.known[`weapon:${it.type}`] = true;
         state.itemCodex[`weapon:${it.type}`] = true;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 화살통에 장착했다.`);
-        if (revealCurse(state, it)) say(state, "화살통에 착 달라붙는다. 저주받았다!");
+        say(state, tr("rogueGame.wield.m8", { describe: describe(it, state.known, state.appearance) }));
+        if (revealCurse(state, it)) say(state, tr("rogueGame.wield.m9"));
         return true;
     }
     if (!canWieldWeapon(hero, it) && hero.weaponId !== it.id) {
         const only = WEAPONS[it.type]?.origin;
-        say(state, `${describe(it, state.known, state.appearance)}은(는) ${only ? ORIGINS[only].name : "다른 직업"}만 다룰 수 있다.`);
+        say(state, tr("rogueGame.wield.m11", { describe: describe(it, state.known, state.appearance), v1: only ? ORIGINS[only].name : tr("rogueGame.wield.m10") }));
         return false;
     }
     const cur = equippedWeapon(hero);
     if (cur && cur.cursed) {
         cur.curseKnown = true;
-        say(state, `${describe(cur, state.known, state.appearance)}이(가) 손에서 떨어지지 않는다!`);
+        say(state, tr("rogueGame.wield.m2", { describe: describe(cur, state.known, state.appearance) }));
         return false;
     }
     if (hero.weaponId === it.id) {
@@ -2427,9 +2427,9 @@ function wield(state: GameState, hero: Hero, letter: string): boolean {
         if (hero.offWeaponId !== null) {
             const off = offHandWeapon(hero);
             hero.offWeaponId = null;
-            if (off) say(state, `${describe(off, state.known, state.appearance)}을(를) 보조손에서 내렸다.`);
+            if (off) say(state, tr("rogueGame.wield.m12", { describe: describe(off, state.known, state.appearance) }));
         }
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 손에서 뺐다.`);
+        say(state, tr("rogueGame.wield.m13", { describe: describe(it, state.known, state.appearance) }));
         return true;
     }
     hero.weaponId = it.id;
@@ -2440,15 +2440,15 @@ function wield(state: GameState, hero: Hero, letter: string): boolean {
     const off = offHandWeapon(hero);
     if (off && !canOffHand(hero, off)) {
         hero.offWeaponId = null;
-        say(state, `${describe(off, state.known, state.appearance)}을(를) 보조손에서 내렸다.`);
+        say(state, tr("rogueGame.wield.m12", { describe: describe(off, state.known, state.appearance) }));
     }
     const key = `weapon:${it.type}`;
     state.known[key] = true;
     state.itemCodex[key] = true;
     // **그 물건의 성능**을 적는다 — 내 명중·피해가 아니라. 무엇을 쥐었는지가 바로 보여야
     // 「이게 지금 것보다 나은가」를 그 자리에서 판단할 수 있다.
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 쥐었다.${withPower(it, state)}`);
-    if (revealCurse(state, it)) say(state, "손에 착 달라붙는다. 저주받았다!");
+    say(state, tr("rogueGame.wield.m14", { describe: describe(it, state.known, state.appearance), withPower: withPower(it, state) }));
+    if (revealCurse(state, it)) say(state, tr("rogueGame.wield.m5"));
     return true;
 }
 
@@ -2461,30 +2461,30 @@ function wield(state: GameState, hero: Hero, letter: string): boolean {
 function offHand(state: GameState, hero: Hero, letter: string): boolean {
     const it = packItem(hero, letter);
     if (!it) {
-        say(state, "그런 것이 없다.");
+        say(state, tr("rogueGame.offHand.m1"));
         return false;
     }
     // 이미 보조손에 든 것을 다시 고르면 내려놓는다.
     if (hero.offWeaponId === it.id) {
         if (it.cursed) {
             it.curseKnown = true;
-            say(state, `${describe(it, state.known, state.appearance)}이(가) 손에서 떨어지지 않는다!`);
+            say(state, tr("rogueGame.offHand.m2", { describe: describe(it, state.known, state.appearance) }));
             return false;
         }
         hero.offWeaponId = null;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 보조손에서 내렸다.`);
+        say(state, tr("rogueGame.offHand.m3", { describe: describe(it, state.known, state.appearance) }));
         return true;
     }
     if (!canOffHand(hero, it)) {
-        say(state, "보조손에 쥘 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.offHand.m4"));
         return false;
     }
     hero.offWeaponId = it.id;
     const key = `weapon:${it.type}`;
     state.known[key] = true;
     state.itemCodex[key] = true;
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 보조손에 쥐었다.${withPower(it, state)}`);
-    if (revealCurse(state, it)) say(state, "손에 착 달라붙는다. 저주받았다!");
+    say(state, tr("rogueGame.offHand.m5", { describe: describe(it, state.known, state.appearance), withPower: withPower(it, state) }));
+    if (revealCurse(state, it)) say(state, tr("rogueGame.offHand.m6"));
     return true;
 }
 
@@ -2492,17 +2492,17 @@ function wear(state: GameState, hero: Hero, letter: string): boolean {
     const cur = equippedArmor(hero);
     if (cur && cur.cursed) {
         cur.curseKnown = true;
-        say(state, `${describe(cur, state.known, state.appearance)}이(가) 벗겨지지 않는다!`);
+        say(state, tr("rogueGame.wear.m1", { describe: describe(cur, state.known, state.appearance) }));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it || it.kind !== "armor") {
-        say(state, "입을 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.wear.m2"));
         return false;
     }
     if (hero.armorId === it.id) {
         hero.armorId = null;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 벗었다.`);
+        say(state, tr("rogueGame.wear.m3", { describe: describe(it, state.known, state.appearance) }));
         return true;
     }
     hero.armorId = it.id;
@@ -2510,8 +2510,8 @@ function wear(state: GameState, hero: Hero, letter: string): boolean {
     const key = `armor:${it.type}`;
     state.known[key] = true;
     state.itemCodex[key] = true;
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 입었다.${withPower(it, state)}`);
-    if (revealCurse(state, it)) say(state, "몸에 달라붙는다. 저주받았다!");
+    say(state, tr("rogueGame.wear.m4", { describe: describe(it, state.known, state.appearance), withPower: withPower(it, state) }));
+    if (revealCurse(state, it)) say(state, tr("rogueGame.wear.m5"));
     return true;
 }
 
@@ -2519,41 +2519,41 @@ function wear(state: GameState, hero: Hero, letter: string): boolean {
 function putOn(state: GameState, hero: Hero, letter: string): boolean {
     const it = packItem(hero, letter);
     if (!it || (it.kind !== "ring" && !(it.kind === "amulet" && it.type !== "amulet"))) {
-        say(state, "낄 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.putOn.m1"));
         return false;
     }
     if (it.kind === "amulet") {
         if (hero.wornAmuletId === it.id) {
-            say(state, "이미 목에 걸고 있다.");
+            say(state, tr("rogueGame.putOn.m2"));
             return false;
         }
         const current = wornAmulet(hero);
         if (current?.cursed) {
             current.curseKnown = true;
-            say(state, `${describe(current, state.known, state.appearance)}이(가) 목에서 빠지지 않는다!`);
+            say(state, tr("rogueGame.putOn.m3", { describe: describe(current, state.known, state.appearance) }));
             return false;
         }
         if (current) {
-            say(state, "이미 목걸이를 걸고 있다. 먼저 빼야 한다.");
+            say(state, tr("rogueGame.putOn.m4"));
             return false;
         }
         hero.wornAmuletId = it.id;
         const key = `amulet:${it.type}`;
         state.known[key] = true;
         state.itemCodex[key] = true;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 목에 걸었다.${withPower(it, state)}`);
-        if (revealCurse(state, it)) say(state, "목에 착 달라붙는다. 저주받았다!");
+        say(state, tr("rogueGame.putOn.m5", { describe: describe(it, state.known, state.appearance), withPower: withPower(it, state) }));
+        if (revealCurse(state, it)) say(state, tr("rogueGame.putOn.m6"));
         if (it.type === "amulet of restful sleep") hero.asleep = Math.max(hero.asleep, 8);
-        if (it.type === "amulet of change") say(state, "목걸이의 힘이 외모를 바꾸었다.");
+        if (it.type === "amulet of change") say(state, tr("rogueGame.putOn.m7"));
         return true;
     }
     if (it.id === hero.leftRingId || it.id === hero.rightRingId) {
-        say(state, "이미 끼고 있다.");
+        say(state, tr("rogueGame.putOn.m8"));
         return false;
     }
     const hand = hero.leftRingId === null ? "left" : hero.rightRingId === null ? "right" : null;
     if (!hand) {
-        say(state, "양손에 이미 반지를 꼈다. 하나를 빼야 한다.");
+        say(state, tr("rogueGame.putOn.m9"));
         return false;
     }
     if (hand === "left") hero.leftRingId = it.id;
@@ -2561,10 +2561,10 @@ function putOn(state: GameState, hero: Hero, letter: string): boolean {
     const key = `ring:${it.type}`;
     state.known[key] = true;
     state.itemCodex[key] = true;
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 꼈다.${withPower(it, state)}`);
-    if (revealCurse(state, it)) say(state, "손가락에서 빠지지 않는다. 저주받았다!");
+    say(state, tr("rogueGame.putOn.m10", { describe: describe(it, state.known, state.appearance), withPower: withPower(it, state) }));
+    if (revealCurse(state, it)) say(state, tr("rogueGame.putOn.m11"));
     else if (it.type === "slow digestion") {
-        say(state, "배가 늦게 고파진다.");
+        say(state, tr("rogueGame.putOn.m12"));
     }
     return true;
 }
@@ -2574,30 +2574,30 @@ function removeRing(state: GameState, hero: Hero, letter: string): boolean {
     if (!it || (it.kind !== "ring" && !(it.kind === "amulet" && it.type !== "amulet"))) return false;
     if (it.kind === "amulet") {
         if (it.id !== hero.wornAmuletId) {
-            say(state, "목에 걸고 있지 않다.");
+            say(state, tr("rogueGame.removeRing.m1"));
             return false;
         }
         if (it.cursed) {
             it.curseKnown = true;
-            say(state, "목걸이가 목에서 빠지지 않는다!");
+            say(state, tr("rogueGame.removeRing.m2"));
             return false;
         }
         hero.wornAmuletId = null;
-        say(state, `${describe(it, state.known, state.appearance)}을(를) 뺐다.`);
+        say(state, tr("rogueGame.removeRing.m3", { describe: describe(it, state.known, state.appearance) }));
         return true;
     }
     if (it.id !== hero.leftRingId && it.id !== hero.rightRingId) {
-        say(state, "끼고 있지 않다.");
+        say(state, tr("rogueGame.removeRing.m4"));
         return false;
     }
     if (it.cursed) {
         it.curseKnown = true;
-        say(state, "반지가 손가락에서 빠지지 않는다!");
+        say(state, tr("rogueGame.removeRing.m5"));
         return false;
     }
     if (hero.leftRingId === it.id) hero.leftRingId = null;
     else hero.rightRingId = null;
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 뺐다.`);
+    say(state, tr("rogueGame.removeRing.m3", { describe: describe(it, state.known, state.appearance) }));
     return true;
 }
 
@@ -2653,13 +2653,13 @@ function offerAtAltar(state: GameState, hero: Hero, it: Item, rng: Rng): boolean
     if (it.kind === "food" && it.corpseOf && !it.corpseTinned && !it.unpaid) {
         const corpseName = describe(it, state.known, state.appearance);
         if (state.turn - (it.corpseTurn ?? state.turn) > 50) {
-            say(state, `${corpseName}은(는) 너무 오래되어 제물이 되지 못한다.`);
+            say(state, tr("rogueGame.offerAtAltar.m1", { corpseName }));
             return true;
         }
         if (hero.alignment !== altar.alignment) {
             hero.deityAnger = Math.min(3, hero.deityAnger + 1);
             altar.uses -= 1;
-            say(state, `${corpseName}을(를) 다른 정렬의 제단에 바쳤다. 제단이 거부했고 신의 분노가 ${hero.deityAnger}/3이 되었다.`);
+            say(state, tr("rogueGame.offerAtAltar.m2", { corpseName, deityAnger: hero.deityAnger }));
         } else {
             const timeout = hero.prayerTimeout;
             const offering = Math.min(300, 100 + Math.max(1, it.corpseValue ?? 1) * 10);
@@ -2669,9 +2669,9 @@ function offerAtAltar(state: GameState, hero: Hero, it: Item, rng: Rng): boolean
             const gainedLuck = (timeout === 0 || afterTurnTimeout === 0) && hero.deityAnger === 0 && hero.luck < 13;
             if (gainedLuck) hero.luck += 1;
             altar.uses -= 1;
-            say(state, `${corpseName}을(를) 같은 정렬의 신에게 바쳤다. 기도 대기 시간이 ${timeout} → ${afterTurnTimeout}턴으로 줄었다 · 신의 분노 ${hero.deityAnger}/3${gainedLuck ? ` · 행운 ${hero.luck > 0 ? "+" : ""}${hero.luck}` : ""}.`);
+            say(state, tr("rogueGame.offerAtAltar.m4", { corpseName, timeout, afterTurnTimeout, deityAnger: hero.deityAnger, v1: gainedLuck ? tr("rogueGame.offerAtAltar.m3", { v1: hero.luck > 0 ? "+" : "", luck: hero.luck }) : "" }));
         }
-        if (altar.uses === 0) say(state, "제단의 불빛이 꺼졌다.");
+        if (altar.uses === 0) say(state, tr("rogueGame.offerAtAltar.m5"));
         return true;
     }
     if (it.kind === "food" && !it.unpaid) {
@@ -2679,8 +2679,8 @@ function offerAtAltar(state: GameState, hero: Hero, it: Item, rng: Rng): boolean
         if (hero.alignment !== altar.alignment) {
             hero.deityAnger = Math.min(3, hero.deityAnger + 1);
             altar.uses -= 1;
-            say(state, `${name}을(를) 다른 정렬의 제단에 바쳤다. 제단이 거부했고 신의 분노가 ${hero.deityAnger}/3이 되었다.`);
-            if (altar.uses === 0) say(state, "제단의 불빛이 꺼졌다.");
+            say(state, tr("rogueGame.offerAtAltar.m6", { name, deityAnger: hero.deityAnger }));
+            if (altar.uses === 0) say(state, tr("rogueGame.offerAtAltar.m5"));
             return true;
         }
         const timeout = hero.prayerTimeout;
@@ -2690,9 +2690,9 @@ function offerAtAltar(state: GameState, hero: Hero, it: Item, rng: Rng): boolean
         const gainedLuck = (timeout === 0 || afterTurnTimeout === 0) && hero.deityAnger === 0 && hero.luck < 13;
         if (gainedLuck) hero.luck += 1;
         altar.uses -= 1;
-        const timeoutText = timeout > 0 ? `기도 대기 시간이 ${timeout} → ${afterTurnTimeout}턴으로 줄었다` : "기도할 수 있는 상태다";
-        say(state, `${name}을(를) 같은 정렬의 신에게 바쳤다. ${timeoutText} · 신의 분노 ${hero.deityAnger}/3${gainedLuck ? ` · 행운 ${hero.luck > 0 ? "+" : ""}${hero.luck}` : ""}.`);
-        if (altar.uses === 0) say(state, "제단의 불빛이 꺼졌다.");
+        const timeoutText = timeout > 0 ? tr("rogueGame.timeoutText.m1", { timeout, afterTurnTimeout }) : tr("rogueGame.timeoutText.m2");
+        say(state, tr("rogueGame.offerAtAltar.m7", { name, timeoutText, deityAnger: hero.deityAnger, v1: gainedLuck ? tr("rogueGame.offerAtAltar.m3", { v1: hero.luck > 0 ? "+" : "", luck: hero.luck }) : "" }));
+        if (altar.uses === 0) say(state, tr("rogueGame.offerAtAltar.m5"));
         return true;
     }
     const cat = it.unpaid ? null : transmuteCategory(it);
@@ -2701,13 +2701,13 @@ function offerAtAltar(state: GameState, hero: Hero, it: Item, rng: Rng): boolean
     const swallowChance = transmuteSwallowChance(altar.uses);
     altar.uses -= 1;
     if (rng.rnd(100) < swallowChance) {
-        say(state, `${name}을(를) 제단에 올렸다 — 제단이 삼켰다.`);
+        say(state, tr("rogueGame.offerAtAltar.m8", { name }));
     } else {
         const made = randomItem(state.level.depth, state.nextItemId++, altar.x, altar.y, rng, cat);
         state.level.items.push(made);
-        say(state, `${name}을(를) 제단에 올렸다 — 빛이 걷히자 ${describe(made, state.known, state.appearance)}이(가) 놓여 있다.`);
+        say(state, tr("rogueGame.offerAtAltar.m9", { name, describe: describe(made, state.known, state.appearance) }));
     }
-    if (altar.uses === 0) say(state, "제단의 불빛이 꺼졌다.");
+    if (altar.uses === 0) say(state, tr("rogueGame.offerAtAltar.m5"));
     return true;
 }
 
@@ -2717,11 +2717,11 @@ function drop(state: GameState, hero: Hero, letter: string, rng: Rng, requestedC
     if (!it) return false;
     if (it.cursed && isWorn(hero, it)) {
         it.curseKnown = true;
-        say(state, "몸에서 떨어지지 않는다!");
+        say(state, tr("rogueGame.drop.m1"));
         return false;
     }
     if (itemAt(level, hero.x, hero.y)) {
-        say(state, "발밑에 이미 뭔가 있다.");
+        say(state, tr("rogueGame.drop.m2"));
         return false;
     }
     const offeringFood = requestedCount <= 1 && level.transmuteAltar?.x === hero.x && level.transmuteAltar.y === hero.y && it.kind === "food" && !it.unpaid;
@@ -2741,14 +2741,14 @@ function drop(state: GameState, hero: Hero, letter: string, rng: Rng, requestedC
     if (dropped.unpaid) {
         // 외상인 것을 내려놓으면 **돌려준 것**이다 — 다시 파는 물건이 된다.
         delete dropped.unpaid;
-        say(state, `${name}을(를) 도로 내려놓았다 — 외상에서 뺐다.`);
+        say(state, tr("rogueGame.drop.m3", { name }));
     } else if (inShop(level, hero.x, hero.y) && shopkeeperOf(level) && !level.shop!.angry) {
         // 내 물건은 가게 바닥에 놓아도 내 것이다 — 안 그러면 제 물건을 되사야 한다.
         dropped.noCharge = true;
-        say(state, `${name}을(를) 내려놓았다 — 팔려면 「판다」.`);
+        say(state, tr("rogueGame.drop.m4", { name }));
     } else {
         delete dropped.noCharge;
-        say(state, `${name}을(를) 내려놓았다.`);
+        say(state, tr("rogueGame.drop.m5", { name }));
     }
     return true;
 }
@@ -2765,28 +2765,28 @@ function drop(state: GameState, hero: Hero, letter: string, rng: Rng, requestedC
 function give(state: GameState, hero: Hero, letter: string): boolean {
     const mate = state.heroes.find((h) => h !== hero && h.hp > 0);
     if (!mate) {
-        say(state, "건넬 동료가 없다.");
+        say(state, tr("rogueGame.give.m1"));
         return false;
     }
     if (Math.max(Math.abs(mate.x - hero.x), Math.abs(mate.y - hero.y)) > 1) {
-        say(state, "동료가 곁에 없다 — 옆 칸에 서야 건넨다.");
+        say(state, tr("rogueGame.give.m2"));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it) return false;
     if (it.cursed && isWorn(hero, it)) {
         it.curseKnown = true;
-        say(state, "몸에서 떨어지지 않는다!");
+        say(state, tr("rogueGame.give.m3"));
         return false;
     }
     takeFromPack(hero, it, it.count);
     if (!addToPack(mate, it)) {
         // 못 받으면 **없던 일로 한다** — 돌려놓지 않으면 물건이 사라진다.
         addToPack(hero, it);
-        say(state, "동료의 배낭이 꽉 찼다.");
+        say(state, tr("rogueGame.give.m4"));
         return false;
     }
-    say(state, `${describe(it, state.known, state.appearance)}을(를) 동료에게 건넸다.`);
+    say(state, tr("rogueGame.give.m5", { describe: describe(it, state.known, state.appearance) }));
     return true;
 }
 
@@ -2814,17 +2814,17 @@ function give(state: GameState, hero: Hero, letter: string): boolean {
 function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const { level } = state;
     if (!level.anvil || level.anvil.x !== hero.x || level.anvil.y !== hero.y) {
-        say(state, "여기에는 모루가 없다.");
+        say(state, tr("rogueGame.melt.m1"));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it || (it.kind !== "weapon" && it.kind !== "armor" && it.kind !== "wand")) {
-        say(state, "모루에 올릴 것이 아니다.");
+        say(state, tr("rogueGame.melt.m2"));
         return false;
     }
     if (it.cursed && isWorn(hero, it)) {
         it.curseKnown = true;
-        say(state, "몸에서 떨어지지 않는다!");
+        say(state, tr("rogueGame.melt.m3"));
         return false;
     }
     if (it.kind === "wand") {
@@ -2835,19 +2835,19 @@ function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
         const scrKey = "scroll:recharge wand";
         state.known[scrKey] = true;
         state.itemCodex[scrKey] = true;
-        say(state, `${name}을(를) 모루에 올렸다. 마력이 굳어 충전 주문서가 되었다.`);
-        if (inPack) say(state, `지팡이 충전 주문서를 얻었다 — 다른 지팡이에 ${WAND_RECHARGE}회를 더한다.`);
+        say(state, tr("rogueGame.melt.m4", { name }));
+        if (inPack) say(state, tr("rogueGame.melt.m5", { WAND_RECHARGE }));
         else {
             made.x = hero.x;
             made.y = hero.y;
             level.items.push(made);
-            say(state, "배낭이 꽉 차 충전 주문서가 발밑에 떨어졌다.");
+            say(state, tr("rogueGame.melt.m6"));
         }
         return true;
     }
     const { sure, risky } = meltYield(it);
     if (sure + risky <= 0) {
-        say(state, "뽑아낼 것이 없다 — 벼린 쇠가 아니다.");
+        say(state, tr("rogueGame.melt.m7"));
         return false;
     }
 
@@ -2858,14 +2858,14 @@ function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const got = meltRoll(it, rng);
     takeFromPack(hero, it, 1);
     const type = kind === "armor" ? "enchant armor" : "enchant weapon";
-    const label = kind === "armor" ? "갑옷 강화 주문서" : "무기 강화 주문서";
-    say(state, `${name}을(를) 모루에 올렸다. 쇳물이 되어 흘러내린다.`);
+    const label = kind === "armor" ? tr("rogueGame.label.m1") : tr("rogueGame.label.m2");
+    say(state, tr("rogueGame.melt.m8", { name }));
     // **굴린 것을 적는다.** 확률이 걸린 자리는 기록에 남아야 「왜 두 장뿐인가」에 답이 된다.
     if (risky > 0) {
-        say(state, `${DETAIL}되뽑기 강화 ${risky}칸 × ${Math.round(MELT_RETURN * 100)}%  → ${got - sure}칸 회수`);
+        say(state, tr("rogueGame.melt.m9", { DETAIL, risky, round: Math.round(MELT_RETURN * 100), v1: got - sure }));
     }
     if (got <= 0) {
-        say(state, `${label}가 한 장도 안 남았다.`);
+        say(state, tr("rogueGame.melt.m10", { label }));
         return true;
     }
     const made = makeItem("scroll", type, state.nextItemId++, -1, -1, got);
@@ -2873,7 +2873,7 @@ function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const scrKey = `scroll:${type}`;
     state.known[scrKey] = true;
     state.itemCodex[scrKey] = true;
-    say(state, inPack ? `${label} ${got}장을 되뽑았다.` : `배낭이 꽉 차서 ${got}장이 발밑에 떨어졌다.`);
+    say(state, inPack ? tr("rogueGame.melt.m11", { label, got }) : tr("rogueGame.melt.m12", { got }));
     if (!inPack) {
         made.x = hero.x;
         made.y = hero.y;
@@ -2913,22 +2913,22 @@ function atCamp(state: GameState, hero: Hero): boolean {
  */
 function stash(state: GameState, hero: Hero, letter: string): boolean {
     if (!atCamp(state, hero)) {
-        say(state, "여기에는 캠프가 없다.");
+        say(state, tr("rogueGame.stash.m1"));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it) return false;
     if (!isStashable(it)) {
-        say(state, it.kind === "amulet" ? "증표는 손에서 떨어지지 않는다." : "맡길 것이 아니다.");
+        say(state, it.kind === "amulet" ? tr("rogueGame.stash.m2") : tr("rogueGame.stash.m3"));
         return false;
     }
     if (hero.chest.length >= CHEST_SLOTS) {
-        say(state, `상자가 꽉 찼다 — ${CHEST_SLOTS}칸뿐이다.`);
+        say(state, tr("rogueGame.stash.m4", { CHEST_SLOTS }));
         return false;
     }
     if (it.cursed && isWorn(hero, it)) {
         it.curseKnown = true;
-        say(state, "몸에서 떨어지지 않는다!");
+        say(state, tr("rogueGame.stash.m5"));
         return false;
     }
 
@@ -2950,14 +2950,14 @@ function stash(state: GameState, hero: Hero, letter: string): boolean {
     stored.x = -1;
     stored.y = -1;
     hero.chest.push(stored);
-    say(state, `${name}${ammoStack ? ` ×${stashCount} 묶음` : ""}을(를) 상자에 맡겼다. (${hero.chest.length}/${CHEST_SLOTS})`);
+    say(state, tr("rogueGame.stash.m7", { name, v1: ammoStack ? tr("rogueGame.stash.m6", { stashCount }) : "", length: hero.chest.length, CHEST_SLOTS }));
     return true;
 }
 
 /** 캠프 상자의 칸 하나를 배낭으로 꺼낸다. 배낭이 꽉 찼으면 **상자에 그대로 둔다.** */
 function unstash(state: GameState, hero: Hero, slot: number): boolean {
     if (!atCamp(state, hero)) {
-        say(state, "여기에는 캠프가 없다.");
+        say(state, tr("rogueGame.unstash.m1"));
         return false;
     }
     const it = hero.chest[slot];
@@ -2966,11 +2966,11 @@ function unstash(state: GameState, hero: Hero, slot: number): boolean {
     // **넣을 자리부터 본다.** 먼저 상자에서 빼고 나서 배낭이 꽉 찬 것을 알면 그 물건은
     // 어디에도 없는 것이 된다 — 바닥에 떨구는 갈래를 만드느니 아예 안 꺼낸다.
     if (!addToPack(hero, it)) {
-        say(state, "배낭이 꽉 찼다.");
+        say(state, tr("rogueGame.unstash.m2"));
         return false;
     }
     hero.chest.splice(slot, 1);
-    say(state, `${name}을(를) 상자에서 꺼냈다.`);
+    say(state, tr("rogueGame.unstash.m3", { name }));
     return true;
 }
 
@@ -2983,21 +2983,21 @@ function useClassSkill(state: GameState, hero: Hero, rng: Rng, ingredients?: [st
     // 적는다 — 정령술사의 전직 기술은 지속 효과(정령 화신)라 칸이 겹치지 않는다. 같은 층의 재소환은 `spiritWait`.
     if (hero.origin === "elementalist") return summonSpirit(state, hero, rng, element);
     if (hero.level < ADVANCE_LEVEL) {
-        say(state, `레벨 ${ADVANCE_LEVEL}에 전직해야 쓸 수 있다.`);
+        say(state, tr("rogueGame.useClassSkill.m1", { ADVANCE_LEVEL }));
         return false;
     }
     if (hero.classSkillDepth === state.level.depth) {
-        say(state, "이 층에서는 이미 전직 기술을 썼다.");
+        say(state, tr("rogueGame.useClassSkill.m2"));
         return false;
     }
 
     switch (hero.origin ?? "knight") {
         case "knight": {
-            say(state, "불굴의 방벽은 체력이 절반 이하일 때 저절로 발동한다.");
+            say(state, tr("rogueGame.useClassSkill.m3"));
             return false;
         }
         case "ranger": {
-            say(state, "명사수의 눈은 활로 쏠 때마다 저절로 듣는다.");
+            say(state, tr("rogueGame.useClassSkill.m4"));
             return false;
         }
         case "rogue": {
@@ -3005,7 +3005,7 @@ function useClassSkill(state: GameState, hero: Hero, rng: Rng, ingredients?: [st
                 (m) => isVisible(state.level, m.x, m.y) && !m.champion,
             );
             if (seen.length === 0) {
-                say(state, "연막에 숨길 평범한 괴물이 보이지 않는다.");
+                say(state, tr("rogueGame.useClassSkill.m5"));
                 return false;
             }
             for (const m of seen) {
@@ -3014,22 +3014,22 @@ function useClassSkill(state: GameState, hero: Hero, rng: Rng, ingredients?: [st
                 m.frozenTurns = Math.max(m.frozenTurns ?? 0, 1);
                 delete m.target;
             }
-            say(state, `🌑 연막 — 보이는 괴물 ${seen.length}마리가 나를 놓쳤다.`);
+            say(state, tr("rogueGame.useClassSkill.m6", { length: seen.length }));
             break;
         }
         case "alchemist": {
             if (!ingredients) {
-                say(state, "축복의 기름을 만들 포션 두 개를 골라야 한다.");
+                say(state, tr("rogueGame.useClassSkill.m7"));
                 return false;
             }
             const first = packItem(hero, ingredients[0]);
             const second = packItem(hero, ingredients[1]);
             if (!first || !second || first.kind !== "potion" || second.kind !== "potion" || first.type === "blessing" || second.type === "blessing" || (first === second && first.count < 2)) {
-                say(state, "일반 포션 두 개가 필요하다.");
+                say(state, tr("rogueGame.useClassSkill.m8"));
                 return false;
             }
             if (hero.pack.length >= PACK_CAPACITY && first.count === 1 && second.count === 1) {
-                say(state, "배낭이 꽉 찼다.");
+                say(state, tr("rogueGame.useClassSkill.m9"));
                 return false;
             }
             takeFromPack(hero, first);
@@ -3037,18 +3037,18 @@ function useClassSkill(state: GameState, hero: Hero, rng: Rng, ingredients?: [st
             const blessing = makeItem("potion", "blessing", state.nextItemId++, -1, -1);
             if (!addToPack(hero, blessing)) {
                 // 위의 자리 검사 뒤에는 닿지 않는 방어막이다.
-                say(state, "배낭이 꽉 찼다.");
+                say(state, tr("rogueGame.useClassSkill.m9"));
                 return false;
             }
             state.known["potion:blessing"] = true;
             state.itemCodex["potion:blessing"] = true;
-            say(state, "⚗️ 포션 두 병에서 정수를 뽑아 축복의 기름을 만들었다.");
+            say(state, tr("rogueGame.useClassSkill.m10"));
             break;
         }
         case "scholar":
             revealAll(state.level);
             hero.detect = Math.max(hero.detect, 12);
-            say(state, "✦ 비전 통찰 — 층의 지형을 밝히고 괴물의 기척을 읽었다.");
+            say(state, tr("rogueGame.useClassSkill.m11"));
             break;
     }
     hero.classSkillDepth = state.level.depth;
@@ -3136,13 +3136,13 @@ function killMonster(state: GameState, m: Monster, rng: Rng, by: Hero) {
         corpse.corpseValue = m.def.level;
         corpse.corpseWeight = m.def.corpseWeight ?? 0;
         state.level.items.push(corpse);
-        if (m.def.ch === "T") say(state, "트롤 시체는 다시 살아날 수 있다. 통조림으로 보존하면 막을 수 있다.");
+        if (m.def.ch === "T") say(state, tr("rogueGame.killMonster.m1"));
     }
     // 상점 주인은 도감의 몬스터 표 밖이다 — 세지 않는다. 대신 가게가 닫힌다.
     if (m.shk) closeShop(state, m);
     else {
         state.bestiary[m.def.ch] = (state.bestiary[m.def.ch] ?? 0) + 1;
-        recordRunAchievement(state, "first-kill", "첫 몬스터를 쓰러뜨렸다");
+        recordRunAchievement(state, "first-kill", tr("rogueGame.killMonster.m2"));
     }
     // 무기 처치 수 누적 (도감 통달) — **잡은 사람이 쥔 칼**이다.
     if (by.weaponId) {
@@ -3159,38 +3159,38 @@ function killMonster(state: GameState, m: Monster, rng: Rng, by: Hero) {
         // 둘이면 **누가 올랐는지**를 적는다 — 한 줄만 뜨면 제 레벨이 오른 줄 안다.
         const tag = state.heroes.length > 1 ? `${heroLabel(state, h)} ` : "";
         for (const l of levels) {
-            say(state, `${tag}레벨 ${l} 이 되었다.`);
+            say(state, tr("rogueGame.killMonster.m3", { tag, l }));
             // **전직은 그 레벨에서 한 번만** 말한다 — 여러 레벨을 한꺼번에 건너뛰어도
             // `l === ADVANCE_LEVEL` 은 그 판에 정확히 한 번만 참이다.
             if (l === ADVANCE_LEVEL) {
                 const def = ORIGINS[h.origin ?? "knight"];
-                say(state, `🎖️ ${tag}${def.advancedName}(${def.advancedTitle})로 전직했다!`);
+                say(state, tr("rogueGame.killMonster.m4", { tag, advancedName: def.advancedName, advancedTitle: def.advancedTitle }));
             }
         }
-        if (levels.length > 0) for (const skill of enhanceWeaponSkills(h)) say(state, `⚔ ${tag}${skill}에 도달했다.`);
+        if (levels.length > 0) for (const skill of enhanceWeaponSkills(h)) say(state, tr("rogueGame.killMonster.m5", { tag, skill }));
     }
 
     // 챔피언 처치 시 100% 확정 전리품 드랍
     if (m.champion) {
         const dropped = dropChampionLoot(state, m, rng);
         state.level.items.push(...dropped);
-        say(state, `${monsterName(m)}을(를) 쓰러뜨려 희귀 전리품이 바닥에 떨어졌습니다!`);
+        say(state, tr("rogueGame.killMonster.m6", { monsterName: monsterName(m) }));
     }
     if (m.altarGuardian) {
         const gem = makeItem("gem", rng.pick(GEMS) ?? "ruby", state.nextItemId++, m.x, m.y);
         state.level.items.push(gem);
-        say(state, "제단 수호자가 보석을 남겼다.");
+        say(state, tr("rogueGame.killMonster.m7"));
     }
 
     // 미다스의 건틀릿 소지 시 추가 금화 생성 — **잡은 사람이 낀 것**이다.
     if (hasRelic(by, "midas_gauntlet")) {
         const midasGold = m.def.level * 15 + rng.between(10, 30);
         state.level.items.push(makeItem("gold", "gold", state.nextItemId++, m.x, m.y, midasGold));
-        say(state, `미다스의 건틀릿이 몬스터의 유골을 황금(${midasGold}G)으로 바꾸었습니다!`);
+        say(state, tr("rogueGame.killMonster.m8", { midasGold }));
     }
 
     if (state.bestiary[m.def.ch] === 1) {
-        say(state, `${m.def.name}을(를) 처음 잡았다 — 이제 조사하면 속을 안다.`);
+        say(state, tr("rogueGame.killMonster.m9", { name: m.def.name }));
     }
 }
 
@@ -3199,11 +3199,11 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
     const { level } = state;
     const it = equippedWand(hero) ?? packItem(hero, letter);
     if (!it || it.kind !== "wand") {
-        say(state, "쏠 수 있는 것이 아니다.");
+        say(state, tr("rogueGame.zap.m1"));
         return false;
     }
     if (dx === 0 && dy === 0) {
-        say(state, "어디를 겨눌지 정해야 한다.");
+        say(state, tr("rogueGame.zap.m2"));
         return false;
     }
     const wandKey = `wand:${it.type}`;
@@ -3216,7 +3216,7 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
     // 쓰면 배가 고파진다. 벽을 들이받는 것과 같은 자리다(못 박은 규칙 셋째). 사용 횟수도
     // 같이 멈춘다 — 안 그러면 다 쓴 지팡이를 허공에 난사해서 도감의 숫자를 올릴 수 있다.
     if ((it.charges ?? 0) <= 0) {
-        say(state, "지팡이가 아무 반응도 없다.");
+        say(state, tr("rogueGame.zap.m3"));
         if (state.known[wandKey]) return false;
         state.itemUsage[wandKey] = (state.itemUsage[wandKey] ?? 0) + 1;
         state.known[wandKey] = true;
@@ -3235,7 +3235,7 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
     const saySpellDamage = (line: string, damage: { dice: string; rolled: number; total: number }) => {
         // 공격 지팡이도 무기와 같은 기록 문법을 쓴다. 요약 줄에는 결과, 펼친 기록에는
         // 어느 주사위가 얼마였는지가 남아야 지혜가 실제로 무엇을 더했는지 읽을 수 있다.
-        say(state, `${DETAIL}피해 굴림: ${damage.rolled}(${damage.dice} 굴림)\n  ${damage.total}(피해)`);
+        say(state, tr("rogueGame.saySpellDamage.m1", { DETAIL, rolled: damage.rolled, dice: damage.dice, total: damage.total }));
         say(state, withDamage(line, damage.total));
     };
 
@@ -3260,9 +3260,9 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
                 pullAggro(state, m, hero);
                 m.hp -= dmg.total;
                 m.awake = true;
-                saySpellDamage(`${m.def.name}이(가) 무너지는 파편에 맞았다.`, dmg);
+                saySpellDamage(tr("rogueGame.zap.m4", { name: m.def.name }), dmg);
                 if (m.hp <= 0) {
-                    say(state, `${m.def.name}을(를) 쓰러뜨렸다.`);
+                    say(state, tr("rogueGame.zap.m5", { name: m.def.name }));
                     killMonster(state, m, rng, hero);
                 }
             }
@@ -3273,9 +3273,9 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
         state.known[wandKey] = true;
         state.itemCodex[wandKey] = true;
         if (broke.length > 0) {
-            say(state, `지팡이 끝에서 굉음이 일며 벽이 부서지고 새로운 길이 뚫렸다! (${broke.length}칸)`);
+            say(state, tr("rogueGame.zap.m6", { length: broke.length }));
         } else {
-            say(state, "지팡이 끝에서 강력한 파쇄 광선이 뻗어 나갔다.");
+            say(state, tr("rogueGame.zap.m7"));
         }
         return true;
     }
@@ -3288,7 +3288,7 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
     if (it.type === "swapping") {
         const target = hit.monster ?? hit.hero;
         if (!target) {
-            say(state, `${name()}에서 은빛 광선이 허공을 갈랐으나 아무도 맞지 않았다.`);
+            say(state, tr("rogueGame.zap.m8", { name: name() }));
             return true;
         }
         const hx = hero.x;
@@ -3302,15 +3302,15 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
         state.known[wandKey] = true;
         state.itemCodex[wandKey] = true;
         say(state, hit.hero
-            ? `공간이 뒤틀리며 ${heroLabel(state, hero)}와(과) ${heroLabel(state, hit.hero)}의 위치가 바뀌었다!`
-            : `공간이 뒤틀리며 ${hit.monster?.def.name ?? "괴물"}와(과) 위치가 바뀌었다!`);
+            ? tr("rogueGame.zap.m9", { heroLabel: heroLabel(state, hero), heroLabel2: heroLabel(state, hit.hero) })
+            : tr("rogueGame.zap.m11", { v1: hit.monster?.def.name ?? tr("rogueGame.zap.m10") }));
         return true;
     }
 
     // ── 돌풍의 지팡이 (gust) : 3칸 넉백 및 벽 충돌 시 3d4 피해 + 둔화 ────────────
     if (it.type === "gust") {
         if (!hit.monster) {
-            say(state, `${name()}에서 거센 돌풍이 뿜어져 나왔으나 허공을 갈랐다.`);
+            say(state, tr("rogueGame.zap.m12", { name: name() }));
             return true;
         }
         const m = hit.monster;
@@ -3337,19 +3337,19 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
             m.speed = -1;
             // `finishTurn` 에서 이번 턴의 동작을 처리하기 전에 한 번 줄이므로 2 를 넣는다.
             m.frozenTurns = Math.max(m.frozenTurns ?? 0, 2);
-            saySpellDamage(`돌풍에 밀려난 ${m.def.name}이(가) 벽에 강하게 충돌했다! (기절)`, dmg);
+            saySpellDamage(tr("rogueGame.zap.m13", { name: m.def.name }), dmg);
             if (m.hp <= 0) {
-                say(state, `${m.def.name}을(를) 쓰러뜨렸다.`);
+                say(state, tr("rogueGame.zap.m5", { name: m.def.name }));
                 killMonster(state, m, rng, hero);
             }
         } else {
-            say(state, `돌풍이 ${m.def.name}을(를) 뒤로 세차게 밀쳐냈다! (${pushed}칸)`);
+            say(state, tr("rogueGame.zap.m14", { name: m.def.name, pushed }));
         }
         return true;
     }
 
     if (!hit.monster) {
-        say(state, `${name()}에서 무언가 뻗어 나가 사라졌다.`);
+        say(state, tr("rogueGame.zap.m15", { name: name() }));
         return true;
     }
     state.known[wandKey] = true;
@@ -3361,9 +3361,9 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
         pullAggro(state, m, hero);
         m.hp -= dmg.total;
         m.awake = true;
-        saySpellDamage(`${m.def.name}이(가) ${def.noDrop ? `${def.name} 지팡이` : def.name}에 맞았다.`, dmg);
+        saySpellDamage(tr("rogueGame.zap.m17", { name: m.def.name, v1: def.noDrop ? tr("rogueGame.zap.m16", { name: def.name }) : def.name }), dmg);
         if (m.hp <= 0) {
-            say(state, `${m.def.name}을(를) 쓰러뜨렸다.`);
+            say(state, tr("rogueGame.zap.m5", { name: m.def.name }));
             killMonster(state, m, rng, hero);
         }
         return true;
@@ -3372,23 +3372,23 @@ function zap(state: GameState, hero: Hero, letter: string, dx: number, dy: numbe
     switch (it.type) {
         case "slow monster":
             m.speed = -1;
-            say(state, `${m.def.name}의 움직임이 느려졌다.`);
+            say(state, tr("rogueGame.zap.m18", { name: m.def.name }));
             break;
         case "haste monster":
             m.speed = 1;
             m.awake = true;
-            say(state, `${m.def.name}이(가) 빨라졌다!`);
+            say(state, tr("rogueGame.zap.m19", { name: m.def.name }));
             break;
         case "teleport away": {
             const p = freeSpot(level, rng, state.heroes);
             m.x = p.x;
             m.y = p.y;
-            say(state, `${m.def.name}이(가) 사라졌다.`);
+            say(state, tr("rogueGame.zap.m20", { name: m.def.name }));
             break;
         }
         case "cancel":
             m.cancelled = true;
-            say(state, `${m.def.name}에게서 기운이 빠졌다.`);
+            say(state, tr("rogueGame.zap.m21", { name: m.def.name }));
             break;
     }
     return true;
@@ -3400,23 +3400,23 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     const it = packItem(hero, letter);
     if (!it) return false;
     if (!isThrowable(it)) {
-        say(state, "던질 만한 것이 아니다.");
+        say(state, tr("rogueGame.throwItem.m1"));
         return false;
     }
     if (it.cursed && isWorn(hero, it)) {
         it.curseKnown = true;
-        say(state, "몸에서 떨어지지 않는다!");
+        say(state, tr("rogueGame.throwItem.m2"));
         return false;
     }
     if (dx === 0 && dy === 0) {
-        say(state, "어디를 겨눌지 정해야 한다.");
+        say(state, tr("rogueGame.throwItem.m3"));
         return false;
     }
 
     // NetHack Rogue는 단검을 던질 때 +1 multishot을 얻는다. 이 게임의 던지기는 한 번에
     // 한 글자 묶음에서 하나씩 빼므로, 두 번째 단검도 같은 조준선으로 즉시 보낸다.
     if (volley && hero.origin === "rogue" && it.type === "dagger" && it.count > 1) {
-        say(state, "🗡️ 도적의 단검 2연사!");
+        say(state, tr("rogueGame.throwItem.m4"));
         throwItem(state, hero, letter, dx, dy, rng, false);
         if (packItem(hero, letter)) throwItem(state, hero, letter, dx, dy, rng, false);
         return true;
@@ -3429,7 +3429,7 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     const most = volley ? Math.min(volleyMax(hero, it), it.count) : 1;
     if (most > 1) {
         const shots = 1 + rng.rnd(most);
-        if (shots > 1) say(state, `${bow ? "🏹" : "🎯"} ${WEAPONS[it.type]?.name ?? "화살"} ${shots}연사!`);
+        if (shots > 1) say(state, tr("rogueGame.throwItem.m6", { v1: bow ? "🏹" : "🎯", v2: WEAPONS[it.type]?.name ?? tr("rogueGame.throwItem.m5"), shots }));
         for (let i = 0; i < shots && packItem(hero, letter); i++) throwItem(state, hero, letter, dx, dy, rng, false);
         return true;
     }
@@ -3440,7 +3440,7 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     const name = describe(it, state.known, state.appearance);
     takeFromPack(hero, it, 1);
     const left = hero.pack.find((p) => p.id === it.id)?.count ?? 0;
-    const rest = left > 0 ? ` (${left}개 남음)` : "";
+    const rest = left > 0 ? tr("rogueGame.rest.m1", { left }) : "";
     const hit = ray(level, hero, dx, dy, 8);
     // 원작은 던진 물건의 문자 자체를 한 칸씩 옮겼다. 착탄 뒤의 물건 처리와는 분리해
     // 경로만 남겨, 화면이 지나간 자리에 있던 지형을 그대로 되돌려 그릴 수 있게 한다.
@@ -3487,7 +3487,7 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     };
 
     if (!hit.monster) {
-        say(state, `${name}을(를) ${bow ? "쏘았다" : "던졌다"}.${rest}`);
+        say(state, tr("rogueGame.throwItem.m9", { name, v1: bow ? tr("rogueGame.throwItem.m7") : tr("rogueGame.throwItem.m8"), rest }));
         land();
         return true;
     }
@@ -3499,10 +3499,10 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
         state.known[potKey] = true;
         state.itemCodex[potKey] = true;
         state.itemUsage[potKey] = (state.itemUsage[potKey] ?? 0) + 1;
-        say(state, `포션이 ${m.def.name}에게 깨졌다.${rest}`);
+        say(state, tr("rogueGame.throwItem.m10", { name: m.def.name, rest }));
         if (it.type === "confusion") {
             m.speed = -1;
-            say(state, `${m.def.name}이(가) 비틀거린다.`);
+            say(state, tr("rogueGame.throwItem.m11", { name: m.def.name }));
         }
         return true;
     }
@@ -3512,16 +3512,16 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     // 쓰고 피해는 화살의 손질로 올리지만, 여기서는 겹치는 화살이 강화를 못 가진다
     // (`canHoldEnchant`) — 활에 안 실으면 활잡이가 키울 자리가 없다.
     const hitTerms: Term[] = [
-        { n: proficiency(hero.level), why: "레벨" },
-        ...(byHand ? [{ n: HAND_THROWN_AMMO.hit, why: "활 없이" }] : weaponSkillTerms(hero, it).slice(0, 1)),
-        ...(bow ? [{ n: bow.plusHit ?? 0, why: "활 enchant" }] : []),
+        { n: proficiency(hero.level), why: tr("rogueGame.hitTerms.m1") },
+        ...(byHand ? [{ n: HAND_THROWN_AMMO.hit, why: tr("rogueGame.hitTerms.m2") }] : weaponSkillTerms(hero, it).slice(0, 1)),
+        ...(bow ? [{ n: bow.plusHit ?? 0, why: tr("rogueGame.hitTerms.m3") }] : []),
         { n: it.plusHit ?? 0, why: "enchant" },
     ];
     const seen = seenBefore(state, m);
     const a = attackRoll(hitTerms.reduce((t, b) => t + b.n, 0), hitDifficulty(monsterDodgeBonus(m)), rng);
     if (!a.hit) {
-        say(state, attackLine(bow ? "나(쏨)" : "나(던짐)", a, hitTerms));
-        say(state, `${name}이(가) ${m.def.name}을(를) 비껴갔다.${rest}`);
+        say(state, attackLine(bow ? tr("rogueGame.throwItem.m12") : tr("rogueGame.throwItem.m13"), a, hitTerms));
+        say(state, tr("rogueGame.throwItem.m14", { name, name2: m.def.name, rest }));
         land();
         return true;
     }
@@ -3532,8 +3532,8 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     const bowRoll = bowDice ? damageRoll(bowDice, 0, a.crit, rng) : null;
     const damTerms: Term[] = [
         ...(byHand ? [] : weaponSkillTerms(hero, it).slice(1)),
-        ...(bowRoll ? [{ n: bowRoll.total, why: `${WEAPONS[bow!.type]?.name ?? "활"} ${bowDice}`, showZero: true, rolled: bowRoll.rolled }] : []),
-        ...(bow ? [{ n: bow.plusDam ?? 0, why: "활 enchant" }] : []),
+        ...(bowRoll ? [{ n: bowRoll.total, why: `${WEAPONS[bow!.type]?.name ?? tr("rogueGame.damTerms.m1")} ${bowDice}`, showZero: true, rolled: bowRoll.rolled }] : []),
+        ...(bow ? [{ n: bow.plusDam ?? 0, why: tr("rogueGame.damTerms.m2") }] : []),
         { n: it.plusDam ?? 0, why: "enchant" },
     ];
     // 은화살이 은에 약한 놈에게 박히면 — 손으로 던졌어도 은은 은이다(NetHack 도 그렇다).
@@ -3546,35 +3546,35 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     // 활 강화·숙련으로 명중이 오를수록 자주 난다. 손으로 던진 것·표창은 안 꿰뚫는다.
     const armorPierce = !!bow && a.crit;
     const guard = armorPierce ? 0 : monsterDefense(m);
-    if (armorPierce && monsterDefense(m) > 0) say(state, `🎯 ${WEAPONS[it.type]?.name ?? "화살"}이(가) 갑옷 틈을 꿰뚫었다 — 방어력 무시!`);
+    if (armorPierce && monsterDefense(m) > 0) say(state, tr("rogueGame.throwItem.m15", { v1: WEAPONS[it.type]?.name ?? tr("rogueGame.throwItem.m5") }));
     const got = pierce(d.total, guard);
     pullAggro(state, m, hero);
     m.hp -= got;
     // 손으로 던진 화살은 활 숙련을 안 쌓는다 — 활 없이 활이 늘면 활을 쥘 까닭이 없다.
     const advanced = byHand ? null : trainWeaponSkill(hero, it, d.rolled.reduce((sum, roll) => sum + roll, 0) > 1);
-    if (advanced) say(state, `⚔ ${advanced}에 도달했다.`);
+    if (advanced) say(state, tr("rogueGame.throwItem.m16", { advanced }));
     say(state, seen ? damageLine(dice, d.rolled, damTerms, d.total, guard, got) : damageLine(null, [], [], 0, 0, got));
-    say(state, attackLine(bow ? "나(쏨)" : "나(던짐)", a, hitTerms));
+    say(state, attackLine(bow ? tr("rogueGame.throwItem.m12") : tr("rogueGame.throwItem.m13"), a, hitTerms));
     if (silver) say(state, silverLine(m.def.name));
     // 남은 개수보다 피해가 먼저다 — 둘 다 붙으면 「(5개 남음) 피해 3」 순서가 어색하다.
     say(
         state,
         `${withDamage(
             got === 0
-                ? `${name}이(가) ${m.def.name}의 갑옷에 튕겼다.`
-                : `${name}이(가) ${m.def.name}에게 맞았다.`,
+                ? tr("rogueGame.throwItem.m17", { name, name2: m.def.name })
+                : tr("rogueGame.throwItem.m18", { name, name2: m.def.name }),
             got,
         )}${rest}`,
     );
     m.awake = true;
     if (m.hp <= 0) {
-        say(state, `${m.def.name}을(를) 쓰러뜨렸다.`);
+        say(state, tr("rogueGame.throwItem.m19", { name: m.def.name }));
         killMonster(state, m, rng, hero);
     }
     // 쏘아 **맞힌** 화살은 부러지기도 한다(NetHack 의 `!rn2(4)`). 빗나간 것과 손으로
     // 던진 것은 그대로 떨어진다 — 줍는 수고가 곧 탄약의 값이다.
     if (bow && rng.chance(ARROW_BREAK_CHANCE)) {
-        say(state, `${WEAPONS[it.type]?.name ?? "화살"}이(가) 부러졌다.`);
+        say(state, tr("rogueGame.throwItem.m20", { v1: WEAPONS[it.type]?.name ?? tr("rogueGame.throwItem.m5") }));
         return true;
     }
     land();
@@ -3619,11 +3619,11 @@ function digStep(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng)
         const onUp = level.upStairs?.x === x && level.upStairs?.y === y;
         const onAnvil = level.anvil?.x === x && level.anvil?.y === y;
         if (onAnvil) {
-            say(state, "모루가 박힌 바닥은 너무 단단해서 팔 수 없다.");
+            say(state, tr("rogueGame.digStep.m1"));
             return false;
         }
         if (onUp || !(t === T.FLOOR || t === T.CORRIDOR || t === T.PASSAGE)) {
-            say(state, "여기는 팔 수 없다.");
+            say(state, tr("rogueGame.digStep.m2"));
             return false;
         }
     } else if (!diggable(level, x, y)) {
@@ -3636,7 +3636,7 @@ function digStep(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng)
     const goal = down ? DIG_DOWN_EFFORT : DIG_WALL_EFFORT;
     if (effort < goal) {
         hero.dig = { x, y, depth: level.depth, effort };
-        say(state, `${down ? "발밑을" : "벽을"} 판다… (${Math.floor((effort / goal) * 100)}%)`);
+        say(state, tr("rogueGame.digStep.m5", { v1: down ? tr("rogueGame.digStep.m3") : tr("rogueGame.digStep.m4"), floor: Math.floor((effort / goal) * 100) }));
         return true;
     }
 
@@ -3644,23 +3644,23 @@ function digStep(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng)
     if (down) {
         const fountain = fountainAt(level, x, y);
         if (fountain) {
-            dryFountain(state, fountain, "곡괭이가 분수를 깨뜨렸다.");
+            dryFountain(state, fountain, tr("rogueGame.digStep.m6"));
             const candidates = poolSpots(state, x, y);
             const chosen = rng.shuffle(candidates).slice(0, rng.between(3, 6));
             for (const p of chosen) level.tiles[idx(p.x, p.y)] = T.POOL;
-            say(state, `분수를 파내자 물이 터져 나와 ${chosen.length}개의 웅덩이를 만들었다.`);
+            say(state, tr("rogueGame.digStep.m7", { length: chosen.length }));
             computeFov(level, state.heroes);
             return true;
         }
-        say(state, "바닥이 무너졌다! 뚫린 구멍으로 떨어진다.");
+        say(state, tr("rogueGame.digStep.m8"));
         enterLevel(state, level.depth + 1, rng, "fall");
-        say(state, `지하 ${state.level.depth}층.`);
+        say(state, tr("rogueGame.digStep.m9", { depth: state.level.depth }));
         return true;
     }
     const was = tileAt(level, x, y);
     level.tiles[idx(x, y)] = was === T.ROCK ? T.CORRIDOR : T.DOOR;
     computeFov(level, state.heroes);
-    say(state, was === T.ROCK ? "바위를 뚫고 길을 냈다." : was === T.SECRET ? "벽을 허물자 숨은 문이 드러났다." : "벽에 구멍을 뚫었다.");
+    say(state, was === T.ROCK ? tr("rogueGame.digStep.m10") : was === T.SECRET ? tr("rogueGame.digStep.m11") : tr("rogueGame.digStep.m12"));
     return true;
 }
 
@@ -3683,27 +3683,27 @@ function search(state: GameState, hero: Hero, rng: Rng): boolean {
                 level.tiles[idx(x, y)] = T.DOOR;
                 level.flags[idx(x, y)] |= 1;
                 found++;
-                say(state, "숨은 문을 찾았다!");
+                say(state, tr("rogueGame.search.m1"));
             }
             const trap = level.traps.find((t) => t.x === x && t.y === y && !t.found);
             if (trap && rng.rnl(100, hero.luck) < Math.round(chance * 100)) {
                 trap.found = true;
                 found++;
-                say(state, `${TRAP_NAME[trap.kind]}을(를) 찾았다.`);
+                say(state, tr("rogueGame.search.m2", { v1: TRAP_NAME[trap.kind] }));
             }
         }
     }
-    if (found === 0) say(state, "아무것도 못 찾았다.");
+    if (found === 0) say(state, tr("rogueGame.search.m3"));
     return true;
 }
 
 const TRAP_NAME: Record<Trap["kind"], string> = {
-    trapdoor: "함정문",
-    arrow: "화살 덫",
-    sleep: "잠 가스",
-    beartrap: "곰덫",
-    teleport: "순간이동 덫",
-    dart: "다트 덫",
+    get trapdoor() { return tr("rogueGame.TRAP_NAME.m1"); },
+    get arrow() { return tr("rogueGame.TRAP_NAME.m2"); },
+    get sleep() { return tr("rogueGame.TRAP_NAME.m3"); },
+    get beartrap() { return tr("rogueGame.TRAP_NAME.m4"); },
+    get teleport() { return tr("rogueGame.TRAP_NAME.m5"); },
+    get dart() { return tr("rogueGame.TRAP_NAME.m6"); },
 };
 
 /** 도적의 함정 회피 확률 — 전직(`ADVANCE_LEVEL`)하면 `origins.ADVANCED_TRAP_EVADE` 로 깊어진다. */
@@ -3718,53 +3718,53 @@ function springTrap(state: GameState, hero: Hero, trap: Trap, rng: Rng) {
     trap.found = true;
     const evade = rogueTrapEvade(hero);
     if (evade > 0 && rng.rnl(100, hero.luck) < Math.round(evade * 100)) {
-        say(state, "🗡️ 기습 본능: 재빠른 몸놀림으로 함정을 회피했다!");
+        say(state, tr("rogueGame.springTrap.m1"));
         return;
     }
     switch (trap.kind) {
         case "trapdoor":
-            say(state, "바닥이 꺼졌다!");
+            say(state, tr("rogueGame.springTrap.m2"));
             // 떨어진 것이라 계단 위가 아니다 — 아무 데나 처박힌다.
             enterLevel(state, level.depth + 1, rng, "fall");
-            say(state, `지하 ${state.level.depth}층.`);
+            say(state, tr("rogueGame.springTrap.m3", { depth: state.level.depth }));
             break;
         case "arrow": {
             const dmg = rng.roll(1, 6);
             hero.hp -= dmg;
-            say(state, withDamage("어디선가 화살이 날아왔다!", dmg));
+            say(state, withDamage(tr("rogueGame.springTrap.m4"), dmg));
             break;
         }
         case "sleep":
             if (hasRing(hero, "free action")) {
-                say(state, "자유 행동 반지가 수면 가스를 막았다.");
+                say(state, tr("rogueGame.springTrap.m5"));
                 break;
             }
             hero.asleep += rng.between(3, 6);
-            say(state, "가스가 뿜어져 나온다. 정신이 아득하다…");
+            say(state, tr("rogueGame.springTrap.m6"));
             break;
         case "beartrap":
             if (hasRing(hero, "free action")) {
-                say(state, "자유 행동 반지가 곰덫에서 발을 빼게 했다.");
+                say(state, tr("rogueGame.springTrap.m7"));
                 break;
             }
             hero.stuck += rng.between(2, 5);
-            say(state, "곰덫이 발목을 물었다!");
+            say(state, tr("rogueGame.springTrap.m8"));
             break;
         case "teleport": {
             const p = freeSpot(level, rng, [level.stairs, ...state.heroes.filter((h) => h !== hero)]);
             hero.x = p.x;
             hero.y = p.y;
-            say(state, "몸이 홱 당겨졌다.");
+            say(state, tr("rogueGame.springTrap.m9"));
             break;
         }
         case "dart": {
             const dmg = rng.roll(1, 4);
             hero.hp -= dmg;
             if (hasRing(hero, "sustain strength")) {
-                say(state, withDamage("다트에 찔렸다. 힘은 그대로다.", dmg));
+                say(state, withDamage(tr("rogueGame.springTrap.m10"), dmg));
             } else {
                 hero.str = Math.max(3, hero.str - 1);
-                say(state, withDamage("독 다트에 찔렸다. 힘이 빠졌다.", dmg));
+                say(state, withDamage(tr("rogueGame.springTrap.m11"), dmg));
             }
             break;
         }
@@ -3776,11 +3776,11 @@ function descend(state: GameState, hero: Hero, rng: Rng): boolean {
     if (tileAt(level, hero.x, hero.y) !== T.STAIRS) {
         // 계단이 아닌 곳에서 내려가려 하면 **곡괭이로 발밑을 판다**(NetHack 의 apply → `>`).
         if (heldPickAxe(hero)) return digStep(state, hero, 0, 0, rng);
-        say(state, "여기에는 내려가는 계단이 없다.");
+        say(state, tr("rogueGame.descend.m1"));
         return false;
     }
     enterLevel(state, level.depth + 1, rng, "above");
-    say(state, `지하 ${state.level.depth}층.`);
+    say(state, tr("rogueGame.descend.m2", { depth: state.level.depth }));
     return true;
 }
 
@@ -3801,22 +3801,22 @@ function ascend(state: GameState, hero: Hero, rng: Rng): boolean {
     const { level } = state;
     const up = level.upStairs;
     if (!up || up.x !== hero.x || up.y !== hero.y) {
-        say(state, "여기에는 올라가는 계단이 없다.");
+        say(state, tr("rogueGame.ascend.m1"));
         return false;
     }
     if (level.depth === 1) {
         if (!hero.hasAmulet) {
-            say(state, "보이지 않는 힘이 앞을 막는다. 증표 없이는 나갈 수 없다.");
+            say(state, tr("rogueGame.ascend.m2"));
             return false;
         }
         state.phase = "won";
-        state.epitaph = `옌더의 증표를 들고 지상으로 나왔다. 금화 ${hero.gold}.`;
+        state.epitaph = tr("rogueGame.ascend.m3", { gold: hero.gold });
         revealAll(level);
-        say(state, "햇빛이다. 살아 돌아왔다.");
+        say(state, tr("rogueGame.ascend.m4"));
         return true;
     }
     enterLevel(state, level.depth - 1, rng, "below");
-    say(state, `지하 ${state.level.depth}층.`);
+    say(state, tr("rogueGame.ascend.m5", { depth: state.level.depth }));
     return true;
 }
 
@@ -3838,21 +3838,21 @@ function tickHunger(state: GameState, hero: Hero, rng: Rng) {
     if (after !== before && after) {
         const msg =
             after === "Hungry"
-                ? "시장해지기 시작했다 (Hungry)."
+                ? tr("rogueGame.msg.m1")
                 : after === "Weak"
-                    ? "허기져서 힘이 빠진다 (Weak)."
-                    : "배가 너무 고파 쓰러질 것 같다 (Faint).";
+                    ? tr("rogueGame.msg.m2")
+                    : tr("rogueGame.msg.m3");
         // 배고픔은 움직인 사람만의 일이 아니다 — 파티 모두의 시계가 돈다. 그래서 1P도
         // 명시해야 같은 턴에 둘 이상이 허기져도 누구의 몸 상태인지 기록에서 가려진다.
         say(state, `${heroLabel(state, hero)} ${msg}`);
     }
     if (hero.food <= 0 && rng.chance(0.2)) {
         hero.asleep += 1;
-        say(state, `${heroLabel(state, hero)} 배가 고파 정신이 아득하다.`);
+        say(state, tr("rogueGame.tickHunger.m1", { heroLabel: heroLabel(state, hero) }));
     }
     if (hero.food <= STARVE_AT) {
         hero.hp = 0;
-        state.epitaph = "굶어 죽었다.";
+        state.epitaph = tr("rogueGame.tickHunger.m2");
     }
 }
 
@@ -3882,7 +3882,7 @@ function bearCurse(state: GameState, hero: Hero) {
         it.curseKnown = false;
         it.bond = 0;
         if (it.kind !== "weapon") {
-            say(state, `${describe(it, state.known, state.appearance)}에 걸린 저주가 삭아 떨어졌다.`);
+            say(state, tr("rogueGame.bearCurse.m1", { describe: describe(it, state.known, state.appearance) }));
             continue;
         }
         // 수치를 놓는 자리는 `setEnchant` 하나다 — 무기는 명중과 피해 **둘 다**여서
@@ -3890,7 +3890,7 @@ function bearCurse(state: GameState, hero: Hero) {
         setEnchant(it, Math.min(ENCHANT_MAX, enchantOf(it) + 1));
         it.blessed = true;
         it.plusKnown = true;
-        say(state, `${describe(it, state.known, state.appearance)}이(가) 저주를 삼키고 검게 벼려졌다.`);
+        say(state, tr("rogueGame.bearCurse.m2", { describe: describe(it, state.known, state.appearance) }));
     }
 }
 
@@ -3911,7 +3911,7 @@ function regenerate(state: GameState, hero: Hero, rng: Rng) {
     const wand = equippedWand(hero);
     if (wand && (wand.charges ?? 0) < MAX_WAND_CHARGES) {
         wand.charges = Math.min(MAX_WAND_CHARGES, (wand.charges ?? 0) + 1);
-        say(state, `${describe(wand, state.known, state.appearance)}의 기운이 돌아옵니다 (충전+1).`);
+        say(state, tr("rogueGame.regenerate.m1", { describe: describe(wand, state.known, state.appearance) }));
     }
 }
 
@@ -4009,7 +4009,7 @@ function monsterTurns(state: GameState, rng: Rng, fled?: { hero: Hero; x: number
     const stopper = state.heroes.find((h) => (h.timeStop ?? 0) > 0);
     if (stopper) {
         for (const h of state.heroes) if ((h.timeStop ?? 0) > 0) h.timeStop! -= 1;
-        say(state, `⏳ 시간 정지 지속 중... (남은 턴: ${stopper.timeStop})`);
+        say(state, tr("rogueGame.monsterTurns.m1", { timeStop: stopper.timeStop }));
         return;
     }
     for (const m of [...level.monsters]) {
@@ -4026,7 +4026,7 @@ function monsterTurns(state: GameState, rng: Rng, fled?: { hero: Hero; x: number
         }
         if (m.frozenTurns && m.frozenTurns > 0) {
             m.frozenTurns -= 1;
-            say(state, `${monsterName(m)}이(가) 얼어붙어 움직이지 못한다.`);
+            say(state, tr("rogueGame.monsterTurns.m2", { monsterName: monsterName(m) }));
             continue;
         }
         // 격턴으로 움직이는 놈은 **적이 움직인 횟수**를 센다 — `turn` 을 보면 둘일 때
@@ -4156,7 +4156,7 @@ function monsterAct(state: GameState, m: Monster, rng: Rng, fled?: { hero: Hero;
             const guard = earth ?? (adjacent(m, victim) ? undefined : guards[0]);
             if (guard) {
                 // 목표를 두고 땅에 끌려간 때만 적는다 — 도발이 기록에서 드러나는 자리.
-                if (earth && adjacent(m, victim)) say(state, `${monsterName(m)}이(가) ${monsterName(earth)}에게 발이 묶였다.`);
+                if (earth && adjacent(m, victim)) say(state, tr("rogueGame.monsterAct.m1", { monsterName: monsterName(m), monsterName2: monsterName(earth) }));
                 strikeMonster(state, m, guard, rng);
                 return;
             }
@@ -4177,18 +4177,18 @@ function monsterAct(state: GameState, m: Monster, rng: Rng, fled?: { hero: Hero;
             const victimIndex = state.heroes.indexOf(victim);
             const target = state.heroes.length > 1
                 ? `${victimIndex + 1}P${victim.nick ? `(${victim.nick})` : ""}`
-                : "나";
+                : tr("rogueGame.target.m1");
             const flame = dragonFlamePath(level, m, victim);
             state.projectile = { id: `${state.turn}:${m.id}:${state.messages.length}`, cells: flame.cells };
-            say(state, `🐉 ${monsterName(m)} → ${target}: 불꽃을 뿜었다${flame.bounced ? " — 벽에 튕겨 돌아왔다" : ""}!`);
+            say(state, tr("rogueGame.monsterAct.m3", { monsterName: monsterName(m), target, v1: flame.bounced ? tr("rogueGame.monsterAct.m2") : "" }));
             if (flame.hit) {
-                if (resistsFire(victim)) say(state, `${target}에게 화염이 닿았지만 저항했다.`);
+                if (resistsFire(victim)) say(state, tr("rogueGame.monsterAct.m4", { target }));
                 else {
                     const dmg = rng.rollDice("6d6");
                     victim.hp -= dmg;
-                    say(state, withDamage("화염에 휩싸였다!", dmg));
+                    say(state, withDamage(tr("rogueGame.monsterAct.m5"), dmg));
                 }
-            } else say(state, "불꽃이 빗나갔다.");
+            } else say(state, tr("rogueGame.monsterAct.m6"));
             return;
         }
 
@@ -4265,12 +4265,12 @@ export function spiritWait(state: GameState, hero: Hero): number {
 function summonSpirit(state: GameState, hero: Hero, rng: Rng, element?: SpiritElement): boolean {
     const wait = spiritWait(state, hero);
     if (wait > 0) {
-        say(state, `정령을 다시 부르려면 ${wait}턴 더 지나야 한다.`);
+        say(state, tr("rogueGame.summonSpirit.m1", { wait }));
         return false;
     }
     const spot = spiritSpot(state, hero, rng);
     if (!spot) {
-        say(state, "정령이 설 자리가 없다.");
+        say(state, tr("rogueGame.summonSpirit.m2"));
         return false;
     }
     const advanced = hero.level >= ADVANCE_LEVEL;
@@ -4288,7 +4288,7 @@ function summonSpirit(state: GameState, hero: Hero, rng: Rng, element?: SpiritEl
     state.level.monsters.push(spirit);
     hero.classSkillDepth = state.level.depth;
     hero.spiritTurn = state.turn;
-    say(state, `✦ ${SPIRIT_GLYPHS[spirit.spirit!.element]} ${spirit.def.name}을(를) 불러냈다. (HP ${spirit.hp} · ${spirit.spirit!.turns}턴)`);
+    say(state, tr("rogueGame.summonSpirit.m3", { v1: SPIRIT_GLYPHS[spirit.spirit!.element], name: spirit.def.name, hp: spirit.hp, turns: spirit.spirit!.turns }));
     return true;
 }
 
@@ -4302,7 +4302,7 @@ function strikeMonster(state: GameState, attacker: Monster, defender: Monster, r
     const dName = monsterName(defender);
     // 정령이 낀 싸움은 줄 끝에 **정령의 체력**을 적는다 — 언제 흩어질지 기록만 보고도 안다.
     const spirit = attacker.spirit ? attacker : defender.spirit ? defender : undefined;
-    const spiritHp = () => (spirit ? ` (정령 HP ${Math.max(0, spirit.hp)}/${spirit.maxHp})` : "");
+    const spiritHp = () => (spirit ? tr("rogueGame.spiritHp.m1", { max: Math.max(0, spirit.hp), maxHp: spirit.maxHp }) : "");
     let total = 0;
     let hits = 0;
     for (const dice of attacker.def.damage) {
@@ -4313,35 +4313,35 @@ function strikeMonster(state: GameState, attacker: Monster, defender: Monster, r
         total += pierce(damageRoll(dice, monsterDamBonus(attacker), a.crit, rng).total, monsterDefense(defender));
     }
     if (hits === 0) {
-        say(state, `${aName}의 공격이 ${dName}을(를) 빗나갔다.${spiritHp()}`);
+        say(state, tr("rogueGame.strikeMonster.m1", { aName, dName, spiritHp: spiritHp() }));
         return;
     }
     defender.hp -= total;
     defender.awake = true;
     // 정령이 친 줄은 원소의 말로 적는다(`SPIRIT_VERBS`) — 설명 없이 기록에서 원소가 드러난다. 두 번 맞으면 그렇게 적는다.
-    const verb = attacker.spirit ? `${hits > 1 ? "두 번 " : ""}${SPIRIT_VERBS[attacker.spirit.element]}` : "쳤다";
-    say(state, withDamage(`${aName}이(가) ${dName}을(를) ${verb}.`, total) + spiritHp());
+    const verb = attacker.spirit ? `${hits > 1 ? tr("rogueGame.verb.m1") : ""}${SPIRIT_VERBS[attacker.spirit.element]}` : tr("rogueGame.verb.m2");
+    say(state, withDamage(tr("rogueGame.strikeMonster.m2", { aName, dName, verb }), total) + spiritHp());
     // 물의 정령은 친 피해의 절반(적어도 1)만큼 주인을 고친다 — 전직 뒤에는 다. 피해가 0이면 안 고친다.
     const healer = attacker.spirit?.element === "water" ? state.heroes[attacker.spirit.owner] : undefined;
     if (healer && healer.hp > 0 && total > 0 && healer.hp < healer.maxHp) {
         const heal = attacker.spirit!.advanced ? total : Math.max(1, Math.floor(total / 2));
         const gain = Math.min(healer.maxHp - healer.hp, heal);
         healer.hp += gain;
-        say(state, `물의 정령이 상처를 씻어 준다. (HP +${gain})`);
+        say(state, tr("rogueGame.strikeMonster.m3", { gain }));
     }
     if (defender.hp > 0) {
         // 전직한 땅의 정령은 맞고 버티면 되받아친다 — 적이 친 때만이라 되받기가 되받기를 안 부른다.
         if (defender.spirit?.element === "earth" && defender.spirit.advanced && !attacker.spirit && attacker.hp > 0) {
-            say(state, `${dName}이(가) 되받아친다!`);
+            say(state, tr("rogueGame.strikeMonster.m4", { dName }));
             strikeMonster(state, defender, attacker, rng);
         }
         return;
     }
     if (defender.spirit) {
-        say(state, `${dName}이(가) 흩어졌다.`);
+        say(state, tr("rogueGame.strikeMonster.m5", { dName }));
         return;
     }
-    say(state, `${dName}을(를) 쓰러뜨렸다.`);
+    say(state, tr("rogueGame.strikeMonster.m6", { dName }));
     const owner = attacker.spirit ? state.heroes[attacker.spirit.owner] : undefined;
     killMonster(state, defender, rng, owner ?? state.heroes[0]);
 }
@@ -4352,7 +4352,7 @@ function spiritAct(state: GameState, m: Monster, rng: Rng) {
     bond.turns -= 1;
     if (!owner || owner.hp <= 0 || bond.turns <= 0) {
         m.hp = 0;
-        say(state, `${monsterName(m)}이(가) 바람 속으로 흩어졌다.`);
+        say(state, tr("rogueGame.spiritAct.m1", { monsterName: monsterName(m) }));
         return;
     }
     // 바람의 정령은 한 턴에 두 번 움직인다 — 머무는 턴(`turns`)은 한 번만 준다. 몬스터의 빠르기(`speed`)로
@@ -4432,9 +4432,9 @@ function carriesPickAxe(hero: Hero): boolean {
 /** 주인에게 부딪혔을 때 — 까닭에 맞는 한 마디. */
 function shopkeeperSays(state: GameState, hero: Hero) {
     const bill = billOf(hero.pack, hero.charisma);
-    if (bill > 0) say(state, `상점 주인: 「먼저 값을 치르시오.」 (외상 ${bill} · 가진 금화 ${hero.gold})`);
-    else if (!inShop(state.level, hero.x, hero.y) && carriesPickAxe(hero)) say(state, "상점 주인: 「곡괭이는 밖에 두고 들어오시오.」");
-    else say(state, "상점 주인: 「어서 오시오! 천천히 둘러보시오.」");
+    if (bill > 0) say(state, tr("rogueGame.shopkeeperSays.m1", { bill, gold: hero.gold }));
+    else if (!inShop(state.level, hero.x, hero.y) && carriesPickAxe(hero)) say(state, tr("rogueGame.shopkeeperSays.m2"));
+    else say(state, tr("rogueGame.shopkeeperSays.m3"));
 }
 
 /**
@@ -4477,7 +4477,7 @@ function robShop(state: GameState, hero: Hero) {
     if (!level.shop || stolen === 0) return;
     level.shop.debt += stolen;
     angerShopkeeper(state, level, hero);
-    say(state, `🛎️ 상점 주인: 「도둑이야!」 — 금화 ${stolen}어치를 훔쳤다. 빚 ${level.shop.debt}.`);
+    say(state, tr("rogueGame.robShop.m1", { stolen, debt: level.shop.debt }));
 }
 
 /** 턴마다 — 가게를 벗어난 외상, 다친 주인. */
@@ -4487,7 +4487,7 @@ function shopUpkeep(state: GameState, actor: Hero) {
     if (!level.shop || !shk) return;
     if (!level.shop.angry && shk.hp < shk.maxHp) {
         angerShopkeeper(state, level, actor);
-        say(state, "상점 주인이 화를 낸다! 「감히 나를 치다니!」");
+        say(state, tr("rogueGame.shopUpkeep.m1"));
     }
     for (const h of state.heroes) {
         if (h.pack.some((it) => it.unpaid) && !inShop(level, h.x, h.y)) robShop(state, h);
@@ -4501,7 +4501,7 @@ function closeShop(state: GameState, m: Monster) {
     level.shop = null;
     for (const h of state.heroes) for (const it of h.pack) delete it.unpaid;
     if (till > 0) level.items.push(makeItem("gold", "gold", state.nextItemId++, m.x, m.y, till));
-    say(state, `상점 주인이 쓰러졌다 — 가게의 물건은 이제 임자가 없다${till > 0 ? ` (금고 ${till}G)` : ""}.`);
+    say(state, tr("rogueGame.closeShop.m2", { v1: till > 0 ? tr("rogueGame.closeShop.m1", { till }) : "" }));
 }
 
 /** 명령이 짚는 배낭 물건 중 **외상인 것** — 내려놓기·값 치르기·팔기는 뺀다(따로 본다). */
@@ -4518,22 +4518,22 @@ function payShop(state: GameState, hero: Hero): boolean {
     const shop = level.shop;
     const shk = shopkeeperOf(level);
     if (!shop || !shk) {
-        say(state, "값을 받을 주인이 없다.");
+        say(state, tr("rogueGame.payShop.m1"));
         return false;
     }
     const close = Math.max(Math.abs(hero.x - shk.x), Math.abs(hero.y - shk.y)) <= 1;
     if (!inShop(level, hero.x, hero.y) && !close) {
-        say(state, "주인이 곁에 없다 — 가게 안에서 치른다.");
+        say(state, tr("rogueGame.payShop.m2"));
         return false;
     }
     if (shop.angry) {
         if (hero.gold < shop.debt) {
-            say(state, `빚 ${shop.debt} — 금화 ${hero.gold}로는 모자라다.`);
+            say(state, tr("rogueGame.payShop.m3", { debt: shop.debt, gold: hero.gold }));
             return false;
         }
         hero.gold -= shop.debt;
         shop.till += shop.debt;
-        say(state, `빚 ${shop.debt}을(를) 갚았다. 상점 주인이 누그러졌다.`);
+        say(state, tr("rogueGame.payShop.m4", { debt: shop.debt }));
         shop.debt = 0;
         shop.angry = false;
         shk.awake = false;
@@ -4543,7 +4543,7 @@ function payShop(state: GameState, hero: Hero): boolean {
     }
     const owed = hero.pack.filter((it) => it.unpaid);
     if (!owed.length) {
-        say(state, "치를 외상이 없다.");
+        say(state, tr("rogueGame.payShop.m5"));
         return false;
     }
     let paid = 0;
@@ -4556,11 +4556,11 @@ function payShop(state: GameState, hero: Hero): boolean {
         delete it.unpaid;
     }
     if (paid === 0) {
-        say(state, `금화가 모자라다 — 외상 ${billOf(hero.pack, hero.charisma)}, 가진 금화 ${hero.gold}.`);
+        say(state, tr("rogueGame.payShop.m6", { billOf: billOf(hero.pack, hero.charisma), gold: hero.gold }));
         return false;
     }
     const left = billOf(hero.pack, hero.charisma);
-    say(state, `금화 ${paid}을(를) 치렀다${left > 0 ? ` — 남은 외상 ${left}` : ""}. 상점 주인: 「고맙소!」`);
+    say(state, tr("rogueGame.payShop.m8", { paid, v1: left > 0 ? tr("rogueGame.payShop.m7", { left }) : "" }));
     return true;
 }
 
@@ -4569,32 +4569,32 @@ function sellItem(state: GameState, hero: Hero, letter: string): boolean {
     const level = state.level;
     const shop = level.shop;
     if (!shop || !shopkeeperOf(level) || shop.angry || !inShop(level, hero.x, hero.y)) {
-        say(state, "가게 안에서만 판다.");
+        say(state, tr("rogueGame.sellItem.m1"));
         return false;
     }
     const it = packItem(hero, letter);
     if (!it) return false;
     const name = describe(it, state.known, state.appearance);
     if (it.unpaid) {
-        say(state, `${name} — 아직 가게 물건이다. 도로 내려놓으면 외상에서 뺀다.`);
+        say(state, tr("rogueGame.sellItem.m2", { name }));
         return false;
     }
     if (!isTradable(it)) {
-        say(state, `상점 주인이 고개를 젓는다 — ${name}은(는) 안 산다.`);
+        say(state, tr("rogueGame.sellItem.m3", { name }));
         return false;
     }
     if (isWorn(hero, it) || it.id === hero.offWeaponId) {
-        say(state, "몸에 걸친 것은 벗어야 판다.");
+        say(state, tr("rogueGame.sellItem.m4"));
         return false;
     }
     const offer = sellPrice(it);
     if (shop.till < offer) {
-        say(state, `상점 주인의 돈(${shop.till})이 모자라다 — ${offer}은(는) 못 준다.`);
+        say(state, tr("rogueGame.sellItem.m5", { till: shop.till, offer }));
         return false;
     }
     const spot = itemAt(level, hero.x, hero.y) ? shopFloorSpot(level) : { x: hero.x, y: hero.y };
     if (!spot) {
-        say(state, "진열할 자리가 없다.");
+        say(state, tr("rogueGame.sellItem.m6"));
         return false;
     }
     takeFromPack(hero, it, it.count);
@@ -4604,7 +4604,7 @@ function sellItem(state: GameState, hero: Hero, letter: string): boolean {
     level.items.push(it);
     hero.gold += offer;
     shop.till -= offer;
-    say(state, `${name}을(를) 금화 ${offer}에 팔았다.`);
+    say(state, tr("rogueGame.sellItem.m7", { name, offer }));
     return true;
 }
 
@@ -4625,38 +4625,38 @@ function shopFloorSpot(level: Level): Pos | null {
 function useRelicCommand(state: GameState, hero: Hero, letter: string): boolean {
     const it = packItem(hero, letter);
     if (!it || it.kind !== "relic") {
-        say(state, "사용할 수 있는 유물이 아니다.");
+        say(state, tr("rogueGame.useRelicCommand.m1"));
         return false;
     }
     if (it.type === "time_hourglass") {
         if (it.relicCooldown && it.relicCooldown > 0) {
-            say(state, `시간의 모래시계가 충전 중입니다. (남은 턴: ${it.relicCooldown})`);
+            say(state, tr("rogueGame.useRelicCommand.m2", { relicCooldown: it.relicCooldown }));
             return false;
         }
         hero.timeStop = 3;
         it.relicCooldown = 50;
-        say(state, "⏳ 시간의 모래시계를 발동했습니다! 3턴 동안 모든 몬스터의 시간이 정지합니다.");
+        say(state, tr("rogueGame.useRelicCommand.m3"));
         return true;
     }
     const def = RELIC_DEFS[it.type as RelicType];
-    say(state, `${def?.name ?? "유물"}은(는) 소지 시 상시 발동하는 패시브 유물입니다.`);
+    say(state, tr("rogueGame.useRelicCommand.m5", { v1: def?.name ?? tr("rogueGame.useRelicCommand.m4") }));
     return false;
 }
 
 function socketGemCommand(state: GameState, hero: Hero, gearLetter: string, gemLetter: string): boolean {
     const { level } = state;
     if (!level.anvil || hero.x !== level.anvil.x || hero.y !== level.anvil.y) {
-        say(state, "보석을 장착하려면 모루 칸(&) 위에 서 있어야 합니다.");
+        say(state, tr("rogueGame.socketGemCommand.m1"));
         return false;
     }
     const gear = packItem(hero, gearLetter);
     const gem = packItem(hero, gemLetter);
     if (!gear || (gear.kind !== "weapon" && gear.kind !== "armor")) {
-        say(state, "보석을 장착할 무기나 갑옷을 선택해야 합니다.");
+        say(state, tr("rogueGame.socketGemCommand.m2"));
         return false;
     }
     if (!gem || gem.kind !== "gem") {
-        say(state, "장착할 원소 보석을 선택해야 합니다.");
+        say(state, tr("rogueGame.socketGemCommand.m3"));
         return false;
     }
     const res = socketGemIntoItem(hero, gear, gem);
@@ -4681,34 +4681,34 @@ function useAltar(state: GameState, hero: Hero, choice: "blood" | "hunger" | "gu
     const { level } = state;
     const onAltar = level.special?.kind === "altar" && level.anvil && hero.x === level.anvil.x && hero.y === level.anvil.y;
     if (!onAltar || level.altarUsed) {
-        say(state, level.altarUsed ? "이 제단의 불빛은 이미 꺼졌다." : "제단 앞에 서야 한다.");
+        say(state, level.altarUsed ? tr("rogueGame.useAltar.m1") : tr("rogueGame.useAltar.m2"));
         return false;
     }
     if (choice === "blood") {
         const cost = Math.max(5, Math.ceil(hero.hp / 3));
         if (hero.hp <= cost || hero.pack.length >= PACK_CAPACITY) {
-            say(state, hero.hp <= cost ? "바칠 피가 모자라다." : "배낭이 꽉 찼다.");
+            say(state, hero.hp <= cost ? tr("rogueGame.useAltar.m3") : tr("rogueGame.useAltar.m4"));
             return false;
         }
         hero.hp -= cost;
         const reward = makeItem("scroll", "blessed enchant", state.nextItemId++, -1, -1);
         reward.blessed = true;
         addToPack(hero, reward);
-        say(state, `피 ${cost}를 바쳤다. 축복받은 강화 주문서를 얻었다.`);
+        say(state, tr("rogueGame.useAltar.m5", { cost }));
     } else if (choice === "hunger") {
         if (hero.food <= 400 || hero.pack.length >= PACK_CAPACITY - 1) {
-            say(state, hero.food <= 400 ? "바칠 식량이 모자라다." : "배낭에 두 장을 담을 자리가 없다.");
+            say(state, hero.food <= 400 ? tr("rogueGame.useAltar.m6") : tr("rogueGame.useAltar.m7"));
             return false;
         }
         hero.food -= 400;
         addToPack(hero, makeItem("scroll", "magic mapping", state.nextItemId++, -1, -1));
         addToPack(hero, makeItem("scroll", "identify", state.nextItemId++, -1, -1));
-        say(state, "허기 400을 바쳤다. 지도와 감정 주문서를 얻었다.");
+        say(state, tr("rogueGame.useAltar.m8"));
     } else {
         const room = level.rooms[level.special!.room];
         const [spot] = roomSpots(level, room, 1, rng, [hero]);
         if (!spot) {
-            say(state, "제단방에 수호자가 설 자리가 없다.");
+            say(state, tr("rogueGame.useAltar.m9"));
             return false;
         }
         for (const m of level.monsters) {
@@ -4717,10 +4717,10 @@ function useAltar(state: GameState, hero: Hero, choice: "blood" | "hunger" | "gu
         const guardian = spawnMonster(randomMonsterChar(level.depth, rng), spot.x, spot.y, rng, rollChampionPrefix(level.depth, rng) ?? "blazing");
         guardian.altarGuardian = true;
         level.monsters.push(guardian);
-        say(state, `${monsterName(guardian)} 수호자가 깨어났다. 쓰러뜨리면 보석을 남긴다.`);
+        say(state, tr("rogueGame.useAltar.m10", { monsterName: monsterName(guardian) }));
     }
     level.altarUsed = true;
-    recordRunAchievement(state, "altar", "제단의 힘을 사용했다");
+    recordRunAchievement(state, "altar", tr("rogueGame.useAltar.m11"));
     return true;
 }
 
@@ -4729,27 +4729,27 @@ function inspectStatus(state: GameState, hero: Hero, who: number, kind: "origin"
     if (kind === "origin") {
         const origin = ORIGINS[hero.origin ?? "knight"];
         const advancement = hero.level < ADVANCE_LEVEL
-            ? `전직: Lv ${ADVANCE_LEVEL} ${origin.advancedSkillName} 해금까지 ${ADVANCE_LEVEL - hero.level}레벨`
-            : `전직: ${origin.advancedName} · ${origin.advancedSkillName}`;
-        const skills = Object.entries(hero.weaponSkills ?? {}).map(([type, level]) => `${type} ${weaponSkillName(level)}/${weaponSkillName(weaponSkillMax(hero, type))}`).join(", ") || "무기 훈련 없음";
-        say(state, `${tag}직업 · ${origin.advancedName} | 무기 숙련: ${skills} | ${advancement}`);
+            ? tr("rogueGame.advancement.m1", { ADVANCE_LEVEL, advancedSkillName: origin.advancedSkillName, v1: ADVANCE_LEVEL - hero.level })
+            : tr("rogueGame.advancement.m2", { advancedName: origin.advancedName, advancedSkillName: origin.advancedSkillName });
+        const skills = Object.entries(hero.weaponSkills ?? {}).map(([type, level]) => `${type} ${weaponSkillName(level)}/${weaponSkillName(weaponSkillMax(hero, type))}`).join(", ") || tr("rogueGame.skills.m1");
+        say(state, tr("rogueGame.inspectStatus.m1", { tag, advancedName: origin.advancedName, skills, advancement }));
     } else if (kind === "str") {
-        say(state, `${tag}St:${heroStr(hero)} · 기본 ${hero.str} · 최대 ${hero.maxStr}`);
+        say(state, `${tag}St:${heroStr(hero)} · ${tr("rogueGame.inspectStatus.m2", { str: hero.str, maxStr: hero.maxStr })}`);
     } else if (kind === "dexterity") {
-        say(state, `${tag}Dx:${heroDexterity(hero)} · 명중·회피에 능력 보정이 적용된다`);
+        say(state, tr("rogueGame.inspectStatus.m3", { tag, heroDexterity: heroDexterity(hero) }));
     } else if (kind === "constitution") {
         const constitution = heroConstitution(hero);
         const regenAmount = hero.level > 9 && constitution > 12 ? `1~${Math.min(hero.level - 9, constitution)}HP` : "1HP";
-        say(state, `${tag}Co:${constitution} · 레벨업 체력 +${hpGainPerLevel(hero)} · 자연 회복 ${regenEvery(hero)}턴마다 ${regenAmount}`);
+        say(state, tr("rogueGame.inspectStatus.m4", { tag, constitution, hpGainPerLevel: hpGainPerLevel(hero), regenEvery: regenEvery(hero), regenAmount }));
     } else if (kind === "charisma") {
         const factor = charismaPriceFactor(hero.charisma);
-        say(state, `${tag}Ch:${hero.charisma} · 상점 구매가 ${Math.round(factor * 100)}%`);
+        say(state, tr("rogueGame.inspectStatus.m5", { tag, charisma: hero.charisma, round: Math.round(factor * 100) }));
     } else if (kind === "intelligence") {
-        say(state, `${tag}In:${hero.intelligence} · 마법책 학습과 마력 회복에 쓰인다. 마법 계열 직업은 주문 시전에도 쓴다`);
+        say(state, tr("rogueGame.inspectStatus.m6", { tag, intelligence: hero.intelligence }));
     } else if (kind === "defense") {
         say(state, `${tag}AC:${heroArmorClass(hero)} · ${heroArmorClassTerms(hero).map((term) => `${term.why} ${term.n >= 0 ? "+" : ""}${term.n}`).join(" · ")}`);
     } else {
-        say(state, `${tag}Wi:${hero.wisdom} · 레벨업 마력·마력 회복에 쓰인다. 다른 직업은 주문 시전에도 쓴다`);
+        say(state, tr("rogueGame.inspectStatus.m7", { tag, wisdom: hero.wisdom }));
     }
 }
 
@@ -4768,7 +4768,7 @@ function act(state: GameState, cmd: Command): GameState {
     }
     if (cmd.t === "toggleAutopickup") {
         hero.autoPickup = !hero.autoPickup;
-        say(state, `자동 줍기를 ${hero.autoPickup ? "켰다" : "껐다"}.`);
+        say(state, tr("rogueGame.act.m3", { v1: hero.autoPickup ? tr("rogueGame.act.m1") : tr("rogueGame.act.m2") }));
         return { ...state };
     }
     const turnStart = { x: hero.x, y: hero.y };
@@ -4778,7 +4778,7 @@ function act(state: GameState, cmd: Command): GameState {
     // 얼어붙었거나 자는 동안에는 내 차례가 없다. 그래도 시간은 간다.
     if (hero.asleep > 0) {
         hero.asleep -= 1;
-        say(state, "움직일 수 없다.");
+        say(state, tr("rogueGame.act.m4"));
         return finishTurn(state, hero, rng, true);
     }
 
@@ -4787,7 +4787,7 @@ function act(state: GameState, cmd: Command): GameState {
         hero.stuck -= 1;
         const target = monsterAt(state.level, hero.x + cmd.dx, hero.y + cmd.dy);
         if (!target) {
-            say(state, "덫에 걸려 발이 안 떨어진다.");
+            say(state, tr("rogueGame.act.m5"));
             return finishTurn(state, hero, rng, true);
         }
     }
@@ -4796,7 +4796,7 @@ function act(state: GameState, cmd: Command): GameState {
     // 나서 값을 매기지만(usage fee), 여기서는 한 자리에서 막는다. 내려놓기(돌려주기)는 된다.
     const owed = unpaidIn(hero, cmd);
     if (owed) {
-        say(state, `${describe(owed, state.known, state.appearance)} — 아직 가게 물건이다. 값을 치르거나 도로 내려놓는다.`);
+        say(state, tr("rogueGame.act.m6", { describe: describe(owed, state.known, state.appearance) }));
         return finishTurn(state, hero, rng, false);
     }
 
@@ -4804,12 +4804,12 @@ function act(state: GameState, cmd: Command): GameState {
     let heldGuard = false;
     if (cmd.t === "rest") {
         if (hero.origin === "knight" && isDualWielding(hero)) {
-            say(state, "이도류를 쓰는 동안에는 철벽의 자세를 취할 수 없다.");
+            say(state, tr("rogueGame.act.m7"));
         } else if (hero.origin === "knight") {
             hero.guarded = true;
             hero.guardTurns = 3;
             const guardArmor = hero.level >= ADVANCE_LEVEL ? ADVANCED_GUARD_BONUS : 2;
-            say(state, `🛡️ 철벽의 자세를 취했다 (제자리 전투 3턴 방어 등급 -${guardArmor} / 받는 피해 2 경감).`);
+            say(state, tr("rogueGame.act.m8", { guardArmor }));
         }
         acted = true;
     } else {
@@ -4920,7 +4920,7 @@ function act(state: GameState, cmd: Command): GameState {
         if (hero.guarded && hero.origin === "knight" && !heldGuard) {
             hero.guarded = false;
             hero.guardTurns = 0;
-            say(state, "🛡️ 철벽의 자세가 풀렸다.");
+            say(state, tr("rogueGame.act.m9"));
         }
     }
 
@@ -4932,7 +4932,7 @@ function act(state: GameState, cmd: Command): GameState {
 
 function refreshStingGlow(state: GameState): void {
     updateStingGlow(state, (h, glowing) => say(state,
-        `${h.nick ?? `${state.heroes.indexOf(h) + 1}P`} ${glowing ? "스팅이 푸른빛을 띤다. 주변에 오크가 있다!" : "스팅의 푸른빛이 잦아들었다."}`));
+        `${h.nick ?? `${state.heroes.indexOf(h) + 1}P`} ${glowing ? tr("rogueGame.refreshStingGlow.m1") : tr("rogueGame.refreshStingGlow.m2")}`));
 }
 
 function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, heldGuard = false, fled?: { hero: Hero; x: number; y: number }): GameState {
@@ -4963,9 +4963,9 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
     const luckDriftPeriod = hero.hasAmulet || hero.deityAnger > 0 ? 300 : 600;
     if (hero.turns % luckDriftPeriod === 0 && hero.luck !== 0) {
         hero.luck -= Math.sign(hero.luck);
-        say(state, `행운이 시간에 씻겨 ${hero.luck > 0 ? "+" : ""}${hero.luck}이(가) 되었다.`);
+        say(state, tr("rogueGame.finishTurn.m1", { v1: hero.luck > 0 ? "+" : "", luck: hero.luck }));
     }
-    if (inShop(state.level, hero.x, hero.y)) recordRunAchievement(state, "shop", "상점에 들어섰다");
+    if (inShop(state.level, hero.x, hero.y)) recordRunAchievement(state, "shop", tr("rogueGame.finishTurn.m2"));
 
     // ── 영웅에게 붙은 것은 **누가 움직이든** 한 칸씩 돈다 ────────────────────────
     //
@@ -4980,7 +4980,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         tickHunger(state, h, rng);
         if (hasAmuletType(h, "amulet of strangulation")) {
             h.hp -= 1;
-            say(state, "교살 목걸이가 목을 조른다!");
+            say(state, tr("rogueGame.finishTurn.m3"));
         }
         regenerate(state, h, rng);
         bearCurse(state, h);
@@ -4995,7 +4995,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         if (h.burnTurns && h.burnTurns > 0) {
             h.hp -= 2;
             h.burnTurns -= 1;
-            say(state, "몸에 붙은 불로 2의 화염 피해를 입었다! (화상)");
+            say(state, tr("rogueGame.finishTurn.m4"));
         }
 
         // 유물 쿨다운 감소
@@ -5012,7 +5012,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         if (m.burnTurns && m.burnTurns > 0 && m.hp > 0) {
             m.hp -= 2;
             m.burnTurns -= 1;
-            say(state, `${monsterName(m)}이(가) 불길로 2의 지속 피해를 입었다.`);
+            say(state, tr("rogueGame.finishTurn.m5", { monsterName: monsterName(m) }));
             if (m.hp <= 0) {
                 // **불을 붙인 사람의 몫**이다 — 이 턴에 움직인 사람이 아니다. 여기서
                 // `hero` 를 쓰면 동료가 붙인 불로 내가 경험치를 받는다.
@@ -5049,7 +5049,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         hero.guardTurns = Math.max(0, (hero.guardTurns ?? 0) - 1);
         if (hero.guardTurns === 0) {
             hero.guarded = false;
-            say(state, "🛡️ 철벽의 자세가 풀렸다.");
+            say(state, tr("rogueGame.finishTurn.m6"));
         }
     }
 
@@ -5063,7 +5063,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         const p = freeSpot(state.level, rng, [state.level.stairs, ...state.heroes.filter((o) => o !== h)]);
         h.x = p.x;
         h.y = p.y;
-        say(state, coOp ? `${i + 1}P 순간이동 반지가 몸을 무작위 장소로 옮겼다.` : "순간이동 반지가 몸을 무작위 장소로 옮겼다.");
+        say(state, coOp ? tr("rogueGame.finishTurn.m7", { v1: i + 1 }) : tr("rogueGame.finishTurn.m8"));
     }
 
     computeFov(state.level, state.heroes);
@@ -5084,7 +5084,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
                 h.asleep = 0;
                 h.confused = 0;
                 h.blind = 0;
-                say(state, "생명 구명 목걸이가 산산이 부서지며 죽음을 막았다!");
+                say(state, tr("rogueGame.finishTurn.m9"));
             }
             if (h.hp > 0) continue;
             const featherIdx = h.pack.findIndex((it) => it.kind === "relic" && it.type === "phoenix_feather");
@@ -5096,7 +5096,7 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
             h.asleep = 0;
             h.confused = 0;
             h.blind = 0;
-            say(state, "🔥 불사조의 깃털이 타오르며 영웅을 최대 생명력으로 부활시켰습니다! 🔥");
+            say(state, tr("rogueGame.finishTurn.m10"));
             for (const m of state.level.monsters) {
                 if (Math.abs(m.x - h.x) <= 1 && Math.abs(m.y - h.y) <= 1) {
                     const pushSpot = freeSpot(state.level, rng, [...state.heroes, { x: m.x, y: m.y }]);
@@ -5119,11 +5119,11 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
         if (down.length === state.heroes.length) {
             state.phase = "dead";
             if (!state.epitaph) {
-                state.epitaph = `지하 ${state.level.depth}층에서 쓰러졌다. 금화 ${state.heroes[0].gold}.`;
+                state.epitaph = tr("rogueGame.finishTurn.m11", { depth: state.level.depth, gold: state.heroes[0].gold });
             }
             revealAll(state.level);
         } else if (newlyDowned) {
-            say(state, "동료가 쓰러졌다. 살아서 더 깊은 층에 닿으면 일으킬 수 있다.");
+            say(state, tr("rogueGame.finishTurn.m12"));
         }
     }
 
