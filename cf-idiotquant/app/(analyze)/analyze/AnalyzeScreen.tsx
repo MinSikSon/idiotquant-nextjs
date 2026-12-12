@@ -554,6 +554,8 @@ function AnalyzeContent() {
 
   // 헤더와 카드가 함께 쓰는 표시용 값 (같은 식을 두 곳에 적으면 한쪽만 고쳐진다)
   const tickerLabel = krOrUs === 'US' ? name : (stockData?.stockTicker || tickerFromUrl || '');
+  // 국내 종목은 주소에 이름이 실려 오므로(스크리너·검색), 스캔과 맞춰 볼 6자리 코드를 따로 쓴다.
+  const buildGapTicker = krOrUs === 'US' ? (isPriceLoaded ? name : '') : stockData?.stockTicker ?? '';
   const historyStock = parseStockKey(`${krOrUs}:${tickerLabel.toUpperCase()}`);
   const usDirectory = useUsStockDirectory(krOrUs === 'US');
   const localizedDisplayName = krOrUs === 'KR' ? krStockDisplayName(tickerLabel, displayName, locale)
@@ -853,7 +855,7 @@ function AnalyzeContent() {
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop} active={activeReason?.target === 'metrics'}>
-                  {isLoggedIn && isPriceLoaded && tickerFromUrl && <BuildGap country={krOrUs} ticker={tickerFromUrl} />}
+                  {isLoggedIn && buildGapTicker && <BuildGap country={krOrUs} ticker={buildGapTicker} />}
                   {verdictBlock}
                   {isPriceLoaded && <>
                     <StockCard
