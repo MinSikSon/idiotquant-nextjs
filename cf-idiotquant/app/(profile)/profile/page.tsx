@@ -163,7 +163,8 @@ export default function ProfilePage() {
                 mobileTitleInNavigation
                 mobileTitleOnScroll
             />
-            <div className={cn(PROFILE_CONTAINER, "pb-8")}>
+            {/* 관리자 미리보기 배지가 화면 아래에 떠 있으면 마지막 줄을 가리지 않게 그만큼 띄운다. */}
+            <div className={cn(PROFILE_CONTAINER, realAdmin && viewAsUser ? "pb-24" : "pb-8")}>
                 <div className="mx-auto max-w-xl">
                     {session?.user?.id && <TradingOrderReviewBanner key={session.user.id} />}
                     <section aria-label={t("summaryAria")} className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
@@ -354,7 +355,7 @@ export default function ProfilePage() {
                             </div>
                             <button
                                 onClick={() => signOut({ callbackUrl: "/" })}
-                                className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left"
+                                className="service-button-quiet flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left"
                             >
                                 <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
                                     <LogOut size={15} className="text-neutral-500 dark:text-neutral-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
@@ -371,7 +372,7 @@ export default function ProfilePage() {
                             {!showDanger && !confirmingDelete ? (
                                 <button
                                     onClick={openAccountSettings}
-                                    className="min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
+                                    className="service-button-quiet min-h-11 w-full px-5 py-3 text-left text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 motion-safe:transition-colors"
                                 >
                                     {t("moreSettings")}
                                 </button>
@@ -381,7 +382,7 @@ export default function ProfilePage() {
                                 <button
                                     onClick={() => setConfirmingDelete(true)}
                                     disabled={realAdmin}
-                                    className="flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                    className="service-button-quiet flex items-center gap-3 w-full px-5 py-3.5 hover:bg-red-50 dark:hover:bg-red-950/20 motion-safe:transition-colors group text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                 >
                                     <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0 group-hover:bg-red-100 dark:group-hover:bg-red-950/30 motion-safe:transition-colors">
                                         <Trash2 size={15} className="text-red-400 group-hover:text-red-500 dark:group-hover:text-red-400 motion-safe:transition-colors" />
