@@ -457,6 +457,11 @@ html {
   color: var(--service-action-ink);
 }
 
+/* 관리자 미리보기 배지가 화면 아래에 떠 있는 동안 마지막 줄을 가리지 않게 그만큼 비운다. */
+body:has([data-view-as-user-badge]) {
+  padding-bottom: calc(var(--mobile-bottom-inset) + 4.5rem);
+}
+
 body:not(:has(.desktop-game-sidebar, [data-admin-screen])) {
   --font-sans: "Open Runde", "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
