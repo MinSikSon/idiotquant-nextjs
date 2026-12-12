@@ -109,7 +109,7 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
     assert.equal(headerNav.length, 0);
     assert.equal(Boolean(analysisButton), pathname === '/analyze');
     for (const menu of desktopMenus) {
-      const links = menu.props.children[0].props.children[1];
+      const links = menu.props.children[0].props.children[2];
       assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/']);
       assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링']);
       assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/' ? pathname : undefined);
@@ -121,8 +121,8 @@ test('비로그인 메뉴에서 리서치 항목이 없어도 종목 검색은 �
   const { serviceMenus } = header(0, '/').render();
   for (const menu of serviceMenus) {
     const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-    assert.equal(research.props.children[1].length, 0);
-    assert.equal(research.props.children[2].props.inMenu, true);
+    assert.equal(research.props.children[2].length, 0);
+    assert.equal(research.props.children[1].props.inMenu, true);
   }
 });
 
@@ -133,9 +133,9 @@ test('구독 상태는 리서치 메뉴 잠금에 반영되고 관심종목은 �
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
     for (const menu of serviceMenus) {
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-      const watchlist = research.props.children[1].find((link: any) => link.props.href === '/watchlist');
+      const watchlist = research.props.children[2].find((link: any) => link.props.href === '/watchlist');
       assert.equal(watchlist.props.children[2], null);
-      const compare = research.props.children[1].find((link: any) => link.props.href === '/compare');
+      const compare = research.props.children[2].find((link: any) => link.props.href === '/compare');
       assert.equal(compare.props.children[2]?.props['aria-label'], locked);
     }
   }
@@ -153,12 +153,12 @@ test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·
     assert.equal(serviceMenus.length, 2);
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);
-      const linksIn = (item: any) => Array.from(item.props.children[1], (link: any) => link.props.href);
+      const linksIn = (item: any) => Array.from(item.props.children[2], (link: any) => link.props.href);
       const admin = role === 'admin' && !viewAsUser;
       const primaryHref = role ? '/mailing' : '/';
       const primary = section('주요 서비스');
       assert.deepEqual(linksIn(primary), admin ? ['/mailing', '/screener'] : [primaryHref]);
-      assert.equal(primary.props.children[1][0].props['aria-current'], 'page');
+      assert.equal(primary.props.children[2][0].props['aria-current'], 'page');
       assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/watchlist'] : role ? ['/watchlist'] : []);
       const otherServices = section('기타 서비스');
       if (admin) {
