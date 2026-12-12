@@ -765,3 +765,15 @@
 .previewList strong { overflow: hidden; font-size: .9375rem; text-overflow: ellipsis; white-space: nowrap; }
 .previewList em { font-style: normal; font-weight: 800; font-size: .875rem; }
 .previewList small { grid-column: 2 / 4; color: var(--service-muted); font-size: .75rem; line-height: 1.4; }
+.previewMarket + .previewMarket { margin-top: 10px; }
+.previewMarket h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 800; }
+.previewMarket h3 span { color: var(--service-muted); font-weight: 600; }
+.previewMarketActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+/* 국내·미국을 함께 볼 때 모바일 ‘빌드 결과 보기’가 어느 시장 결과를 볼지 묻는다. */
+.marketChoiceDim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 35%); }
+.marketChoice {
+    position: fixed; inset: auto 0 0; z-index: 61; display: grid; gap: 8px;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--service-ink);
+    border-radius: 16px 16px 0 0; background: var(--service-panel); color: var(--service-ink);
+}
+.marketChoice h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 800; }

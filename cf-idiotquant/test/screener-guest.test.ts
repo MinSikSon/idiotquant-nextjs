@@ -101,7 +101,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   const output = { exports: {} as { ScreenerContent: () => any } };
   runInNewContext(script, {
     module: output, exports: output.exports, URLSearchParams, console,
-    window: { location: { search: query }, history: { replaceState() {} } },
+    window: { location: { search: query }, history: { replaceState() {} }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
     localStorage: {
       getItem: (key: string) => key === 'screener:filters' ? JSON.stringify(savedFilters) : null,
       setItem() {},

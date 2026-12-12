@@ -190,15 +190,17 @@ test('닫기는 선택을 실행하지 않고, 페이지 이동 시 열린 모�
   assert.equal(app.modal().open, false);
 });
 
-test('비로그인과 무료 회원에게는 종목 검색 대신 구독 안내를 연다', async () => {
+test('비로그인과 무료 회원도 검색창을 열고, 고른 종목은 종목 분석 잠금 화면으로 간다', async () => {
   for (const user of [null, 'free']) {
     const app = harness(user, false);
     await app.accessReady();
     assert.match(app.trigger().props['aria-label'], /유료 구독 필요/);
-    assert.equal(app.trigger().props['aria-haspopup'], undefined);
+    assert.equal(app.trigger().props['aria-haspopup'], 'dialog');
     app.context().openSearch();
-    assert.equal(app.modal().open, false);
-    assert.deepEqual(app.routes, ['/search']);
+    app.render();
+    assert.equal(app.modal().open, true);
+    app.modal().onSelect('005930');
+    assert.deepEqual(app.routes, ['/analyze?ticker=005930']);
     assert.equal(app.reads(), user ? 1 : 0);
   }
 });
@@ -217,15 +219,19 @@ test('계정을 바꾸면 이전 계정의 응답과 열린 검색창을 재사�
   assert.equal(app.modal().open, false);
 });
 
-test('관리자 종목 선택은 지정된 도구와 관리자 계정에서만 열고 리서치 권한은 그대로 둔다', async () => {
+test('관리자 종목 선택은 지정된 도구와 관리자 계정에서만 쓰고 리서치 권한은 그대로 둔다', async () => {
   for (const [pathname, purpose] of [['/balance', 'balance'], ['/admin/ticker-map', 'ticker-map']]) {
     for (const role of ['user', 'admin'] as const) {
       const app = harness('account', false, pathname, role);
       await app.accessReady();
-      app.context().register({ purpose, onSelect() {} });
+      let picked = false;
+      app.context().register({ purpose, onSelect() { picked = true; } });
       app.render();
       app.context().openSearch();
-      assert.equal(app.modal().open, role === 'admin');
+      app.render();
+      assert.equal(app.modal().purpose, role === 'admin' ? purpose : 'analyze');
+      app.modal().onSelect('005930');
+      assert.equal(picked, role === 'admin');
       assert.equal(app.context().researchGranted, false);
     }
   }

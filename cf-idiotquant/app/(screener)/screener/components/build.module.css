@@ -114,6 +114,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .levels li[aria-current="true"] { color: var(--build-on-ink); font-weight: 700; }
 .levels li[aria-current="true"] > span { color: var(--build-on-ink); }
 .levels li[aria-current="true"] > span:first-child { background: linear-gradient(transparent 55%, var(--build-mark) 55%); }
+.levelMarkets { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 4.5rem); color: var(--build-muted); }
+.levelMarkets > span { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
+.levelMarkets small { font-size: .75rem; }
 .sheetActions { display: flex; gap: 8px; margin-top: 14px; }
 
 .guideDim { background: rgb(var(--service-ink-rgb) / 55%); }
@@ -291,6 +294,9 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
   [data-discovery] .result { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
   [data-discovery] .bar { margin: 0; }
   [data-discovery] .count b { display: inline; margin-inline-start: 7px; }
+  /* 국내·미국 수는 메일 화면처럼 라벨 아래에 숫자를 두고 칸을 넓혀, 네 자리 수가 옆 칸·공유 버튼을 덮지 않게 한다. */
+  [data-discovery] .counts { grid-template-columns: repeat(2, 5.25rem); }
+  [data-discovery] .counts .count b { display: block; margin-inline-start: 0; }
 }
 :global(.dark) [data-discovery] .node .icon { border: 1.5px solid var(--build-edge); box-shadow: 2px 3px var(--build-line); background: var(--build-paper); color: var(--build-ink); }
 :global(.dark) [data-discovery] .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }

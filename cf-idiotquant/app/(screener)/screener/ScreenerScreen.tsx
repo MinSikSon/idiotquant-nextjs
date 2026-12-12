@@ -14,7 +14,7 @@ import { ToastContainer, useToast } from "@/components/ui/toast";
 import { ComparisonCheckbox, type ComparisonChoice } from "@/components/comparison-checkbox";
 import { addEtfHoldings, ETF_HOLDING_LIMIT } from "@/lib/features/communityEtfs/draft";
 import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection, WATCHLIST_HREF } from "@/lib/investmentFlow";
-import { useMemo, useState, useCallback, useRef, Suspense, memo } from "react";
+import { useMemo, useState, useCallback, useRef, Suspense, memo, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useViewAsUser } from "@/lib/viewAsUser";
@@ -42,6 +42,7 @@ import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { BuildPreview } from "./components/BuildPreview";
+import type { SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
 import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
@@ -82,6 +83,17 @@ const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] mi
 // 보여 주되, 목록 전체는 계정이 있어야 본다.
 const PREVIEW_SIZE = 10;
 const BUILD_PREVIEW_SIZE = 10;
+// 국내·미국을 함께 보면 메일처럼 시장마다 상위 5종목씩 싣는다.
+const MARKET_PREVIEW_SIZE = 5;
+// 빌드 옆 미리보기가 보이는 너비. screener.module.css 의 .discoveryPreview 와 같다.
+const PREVIEW_QUERY = '(min-width: 1280px)';
+const subscribePreviewWidth = (onChange: () => void) => {
+    const query = window.matchMedia(PREVIEW_QUERY);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+};
+const loadSavedBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
+    .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
 
 // 밸류에이션 필터 프리셋 (0 = 미적용)
 const PBR_MAX_PRESETS = [0.5, 0.7, 1.0];   // PBR 이하
@@ -501,6 +513,10 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? EMPTY_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery?.recipe ?? null);
     const resultsRef = useRef<HTMLDivElement>(null);
+    // 국내·미국을 함께 보는지. 결과 표는 한 시장(country)씩 본다.
+    const [bothMarkets, setBothMarkets] = useState(false);
+    const [choosingMarket, setChoosingMarket] = useState(false);
+    const previewVisible = useSyncExternalStore(subscribePreviewWidth, () => window.matchMedia(PREVIEW_QUERY).matches, () => false);
     const [sharedWorldcup] = useState(() => readWorldcupCode(rawSearchParams.get('w')));
     const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
     const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
@@ -1003,30 +1019,53 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const resultsFailed = ncavDailyList.state === 'rejected';
 
     // 넓은 화면에서 빌드 옆에 보이는 상위 10종목. 아직 적용하지 않은 빌드(draft)로 바로 바뀐다.
-    const buildPreview = useMemo(() => {
-        if (!discovery || scanLoading || resultsFailed) return { stocks: [], total: null };
-        const matching = applyDiscovery(baseList, country, draftRecipe);
-        const scores = rankDiscovery(matching, draftRecipe, buildWords(discoveryText, country).reasons);
+    const previewOf = useCallback((rows: Record<string, any>[], market: 'KR' | 'US', size: number) => {
+        const matching = applyDiscovery(rows, market, draftRecipe);
+        const scores = rankDiscovery(matching, draftRecipe, buildWords(discoveryText, market).reasons);
         const top = scores ?? sortList([...matching], DEFAULT_SORT, 'desc').map(row => ({ row, score: null, reasons: [] }));
         return {
-            total: matching.length,
-            stocks: top.slice(0, BUILD_PREVIEW_SIZE).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
+            total: matching.length as number | null,
+            stocks: top.slice(0, size).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
         };
-    }, [discovery, scanLoading, resultsFailed, baseList, country, draftRecipe, discoveryText]);
+    }, [draftRecipe, discoveryText]);
+    const buildPreview = useMemo(() => !discovery || scanLoading || resultsFailed
+        ? { stocks: [], total: null }
+        : previewOf(baseList, country, bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE),
+    [discovery, scanLoading, resultsFailed, previewOf, baseList, country, bothMarkets]);
 
     // 빌드 아래 종목 수는 메일 화면처럼 국내·미국을 함께 센다. 보고 있지 않은 시장은 최신 스캔을 따로 받는다.
-    const otherCountry = country === 'KR' ? 'US' : 'KR';
+    const otherCountry: 'KR' | 'US' = country === 'KR' ? 'US' : 'KR';
     const loadOtherScan = useCallback((): Promise<{ data: Record<string, any>[] }> => getScanDailyList("latest", undefined, undefined, otherCountry), [otherCountry]);
     const { result: otherScan } = useClientQuery(discovery && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
     const otherRows = otherScan?.data?.data;
-    const marketCounts = useMemo(() => {
-        if (!discovery) return undefined;
+    const otherPreview = useMemo(() => bothMarkets && otherRows
+        ? previewOf(otherRows, otherCountry, MARKET_PREVIEW_SIZE)
+        : { stocks: [], total: null }, [bothMarkets, otherRows, previewOf, otherCountry]);
+    // 함께 볼 때만 하단 바와 스킬 시트에 시장별 수를 적는다.
+    const marketCountFor = useMemo(() => discovery && bothMarkets ? (recipe: DiscoveryRecipe) => {
         const counts = {
-            [country]: scanLoading || resultsFailed ? null : buildPreview.total,
-            [otherCountry]: otherRows ? applyDiscovery(otherRows, otherCountry, draftRecipe).length : null,
+            [country]: scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length,
+            [otherCountry]: otherRows ? applyDiscovery(otherRows, otherCountry, recipe).length : null,
         };
         return [{ label: t("kr"), count: counts.KR }, { label: t("us"), count: counts.US }];
-    }, [discovery, country, otherCountry, scanLoading, resultsFailed, buildPreview.total, otherRows, draftRecipe, t]);
+    } : undefined, [discovery, bothMarkets, country, otherCountry, scanLoading, resultsFailed, baseList, otherRows, t]);
+    const previewMarkets = [
+        { country, label: t(country === 'KR' ? "kr" : "us"), ...buildPreview },
+        ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
+    ].sort((a, b) => a.country.localeCompare(b.country));
+
+    // 계정에 저장한 빌드. 공유 링크로 들어오지 않았으면 처음 한 번 불러온다.
+    const { result: savedBuild } = useClientQuery(discovery && !sharedDiscovery && sessionStatus === "authenticated" ? loadSavedBuild : null, "saved-build");
+    const [restoredBuild, setRestoredBuild] = useState(false);
+    if (!restoredBuild && savedBuild?.data?.build) {
+        setRestoredBuild(true);
+        const restored = readDiscoveryCode(savedBuild.data.build.code);
+        if (restored && draftRecipe === EMPTY_RECIPE) {
+            setCountry(restored.country);
+            setDraftRecipe(restored.recipe);
+            setBothMarkets(savedBuild.data.build.view === 'both');
+        }
+    }
     const resultName = t("scanData");
 
     const bindDiscoveryLocation = useCallback((element: HTMLDivElement | null) => {
@@ -1099,14 +1138,14 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         } catch { /* 저장소를 사용할 수 없어도 목록은 열린다. */ }
     }, [isLoading, returnPath]);
 
-    const openStockDetails = (ticker: string, name: string) => {
+    const openStockDetails = (ticker: string, name: string, market: 'KR' | 'US' = country) => {
         try { sessionStorage.setItem('screener:return-position', JSON.stringify({ path: returnPath, y: window.scrollY, count: displayCount })); }
         catch { /* 필터 조건은 복귀 링크에 남긴다. */ }
-        router.push(analysisHref(country === 'US' ? ticker : name, returnPath));
+        router.push(analysisHref(market === 'US' ? ticker : name, returnPath));
     };
 
-    const stockName = (item: { ticker: string; name: string; eng_name?: string }) =>
-        country === 'KR' ? krStockDisplayName(item.ticker, item.name, locale)
+    const stockName = (item: { ticker: string; name: string; eng_name?: string }, market: 'KR' | 'US' = country) =>
+        market === 'KR' ? krStockDisplayName(item.ticker, item.name, locale)
             : locale === 'ko' ? item.name : item.eng_name || item.name;
     const stockActions: StockResultActions = { openDetails: openStockDetails, toggleComparison: isAdmin ? toggleComparison : undefined };
     const ChartRow = viewMode === 'valuation' ? StockValuationRow : StockRatioRow;
@@ -1310,9 +1349,13 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         setDisplayCount(DAILY_PAGE_SIZE);
     };
 
-    const applyRecipe = () => {
+    const applyRecipe = (market: 'KR' | 'US' = country) => {
         if (discoveryOverBudget) return;
-        setAppliedRecipe(draftRecipe);
+        if (market === country) setAppliedRecipe(draftRecipe);
+        else {
+            changeMarket(market);
+            setAppliedRecipe(discoveryRecipeFor(market, draftRecipe));
+        }
         setDisplayCount(DAILY_PAGE_SIZE);
         requestAnimationFrame(() => {
             const result = resultsRef.current;
@@ -1321,6 +1364,23 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
     };
+
+    const saveBuild = async () => {
+        const build: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
+        const response = await fetch('/api/user/screener-build', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(build),
+        }).catch(() => null);
+        addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
+    };
+    // 하단 바 버튼은 빌드를 계정에 저장한다. 옆 미리보기가 없는 화면에서는 결과도 바로 보여 준다.
+    const applyFromBar = () => {
+        if (discoveryOverBudget) return;
+        void saveBuild();
+        if (previewVisible) return;
+        if (bothMarkets) setChoosingMarket(true);
+        else applyRecipe();
+    };
+    const marketLabel = (market: 'KR' | 'US') => t(market === 'KR' ? "kr" : "us");
 
     return (
         <Tooltip.Provider delayDuration={300}>
@@ -1438,8 +1498,9 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             {discovery && <div ref={bindDiscoveryLocation} className="service-container pt-2 md:pt-5">
                 <div className={styles.discoveryToolbar}>
                     <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
-                        <button type="button" aria-pressed={country === 'KR'} onClick={() => changeMarket('KR')}>{t("kr")}</button>
-                        <button type="button" aria-pressed={country === 'US'} onClick={() => changeMarket('US')}>{t("us")}</button>
+                        {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
+                            onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
+                        <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                     </div>
                     <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>
                 </div>
@@ -1448,13 +1509,25 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget} marketCounts={marketCounts}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget} marketCountFor={marketCountFor}
+                        applyLabel={previewVisible ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
-                        guideRequest={buildGuideRequest} onApply={applyRecipe} />
-                    <BuildPreview t={discoveryText} total={buildPreview.total} disabled={discoveryOverBudget}
-                        stocks={buildPreview.stocks.map(stock => ({ ...stock, name: stockName(stock) }))}
-                        onOpen={stock => openStockDetails(stock.ticker, buildPreview.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name)}
+                        guideRequest={buildGuideRequest} onApply={applyFromBar} />
+                    <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
+                        markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
+                        onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}
                         onShowAll={applyRecipe} />
+                    {choosingMarket && <>
+                        <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
+                        <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}
+                            onKeyDown={event => { if (event.key === 'Escape') setChoosingMarket(false); }}>
+                            <h3 id="market-choice-title">{discoveryText('chooseMarket')}</h3>
+                            {(['KR', 'US'] as const).map((market, index) => <button key={market} type="button" autoFocus={index === 0}
+                                className="service-button min-h-12 px-4 text-base font-semibold" onClick={() => { setChoosingMarket(false); applyRecipe(market); }}>
+                                {discoveryText('marketResults', { market: marketLabel(market) })}
+                            </button>)}
+                        </div>
+                    </>}
                 </div>
             </div>}
             {!discovery && path === '/screener/legacy' && <div className="service-container flex justify-end">

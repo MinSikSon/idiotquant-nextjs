@@ -3467,7 +3467,8 @@
     "nicknameLength": "ニックネームは2〜20文字で入力してください。",
     "nicknameMonthly": "ニックネームの変更は月1回までです。",
     "usageLimitExceeded": "利用回数の上限に達しました。プランをアップグレードしてください！",
-    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。"
+    "earlyAccessRequired": "この機能を使うには早期アクセスを開始してください。",
+    "invalidBuild": "ビルドを確認してください。"
   },
   "admin": {
     "logo": {
@@ -4407,11 +4408,10 @@
           "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
         }
       },
-      "earlyHeading": "アーリーアクセス会員は今は0ウォン",
+      "earlyHeading": "アーリーアクセス",
       "earlyBody": "国内外すべての銘柄の財務推移とリスクシグナルを確認できます。販売開始前にメールでお知らせします。",
       "earlyStart": "アーリーアクセスを無料で始める",
-      "perMonthAfterLaunch": "正式販売後は1か月 {price}",
-      "earlyNote": "アーリーアクセス会員は今は0ウォン · 正式販売後は1か月 {price}",
+      "noAutoRenew": "有料プランへ自動で切り替わりません。",
       "signInAndStart": "ログインして無料で始める",
       "requiresPaidScreener": "有料購読で投資ビルドと銘柄の検索・分析・比較をご利用いただけます。"
     },
@@ -4474,7 +4474,10 @@
       "riskSignals": "リスクシグナル",
       "riskSignalsDetail": "キャッシュフロー · 在庫 · ガバナンス · 資本の毀損",
       "unlock": "銘柄分析を開く",
-      "wonAmount": "{amount}ウォン"
+      "wonAmount": "{amount}ウォン",
+      "priceOnly": "現在値 {price}",
+      "noFair": "適正株価を計算する財務データが不足しています",
+      "asOfClose": "{day} 終値基準"
     }
   },
   "seo": {
@@ -7530,6 +7533,15 @@
     "levelRow": "{level}段階 · {label}",
     "lockedDesc": "この条件を追加するには{requirement}",
     "presetLevel": "{label} · 基本戦略",
-    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？"
+    "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？",
+    "marketBoth": "両方",
+    "saveBuild": "ビルドを保存",
+    "buildSaved": "ビルドをアカウントに保存しました。",
+    "saveFailed": "ビルドを保存できませんでした。もう一度お試しください。",
+    "previewTop": "{market} 上位 {count}",
+    "previewMarketTotal": "{count}銘柄",
+    "previewMarketAll": "{market}をすべて見る",
+    "chooseMarket": "どの市場の結果を見ますか？",
+    "marketResults": "{market}の結果を見る"
   }
 }

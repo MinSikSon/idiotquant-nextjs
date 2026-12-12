@@ -33,10 +33,12 @@ export type BuildEditorOptions = {
     funnel: (build: Build) => { label: string; count: number | null }[];
 };
 
+export type MarketCount = { label: string; date?: string; count: number | null };
+
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCounts, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
+    applyLabel, countLabel, marketCountFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -46,8 +48,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onSharePathChange?: (path?: string) => void;
     applyLabel?: string;
     countLabel?: string;
-    /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. */
-    marketCounts?: { label: string; date?: string; count: number | null }[];
+    /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. 스킬 시트의 레벨별 수도 시장마다 적는다. */
+    marketCountFor?: (build: Build) => MarketCount[];
     /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
     onCountsClick?: () => void;
     countsLabel?: string;
@@ -204,6 +206,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
         </span>
     </>;
+    const marketCounts = marketCountFor?.(build);
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
             {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shownCount(market.count)}</b></p>)}
@@ -333,8 +336,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
                         const rowLevel = index + 1;
-                        const at = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)))
-                            ? null : countFor(withNewLevel(skill, rowLevel));
+                        const hidden = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)));
+                        const at = hidden ? null : countFor(withNewLevel(skill, rowLevel));
+                        const byMarket = hidden ? undefined : marketCountFor?.(withNewLevel(skill, rowLevel));
                         const label = editor && rowLevel <= floor(skill.id)
                             ? editor.usesStandardPresetLevels(skill.id)
                                 ? t('presetLevel', { label: text.levelLabel(skill, index) })
@@ -342,7 +346,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             : text.levelLabel(skill, index);
                         return <li key={level.label} aria-current={levelOf(skill.id) === rowLevel ? 'true' : undefined}>
                             <span>{t('levelRow', { level: rowLevel, label })}</span>
-                            <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>
+                            {byMarket
+                                ? <span className={styles.levelMarkets}>{byMarket.map(market => <span key={market.label}><small>{market.label}</small><b className="tabular-nums">{shown(market.count)}</b></span>)}</span>
+                                : <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>}
                         </li>;
                     })}
                 </ol>

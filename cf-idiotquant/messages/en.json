@@ -3467,7 +3467,8 @@
     "nicknameLength": "Nicknames must be 2–20 characters.",
     "nicknameMonthly": "You can change your nickname once a month.",
     "usageLimitExceeded": "You’ve reached your usage limit. Please upgrade your plan!",
-    "earlyAccessRequired": "Start early access to use this feature."
+    "earlyAccessRequired": "Start early access to use this feature.",
+    "invalidBuild": "Check the build."
   },
   "admin": {
     "logo": {
@@ -4407,11 +4408,10 @@
           "description": "Evaluate strategies and portfolio performance using historical stock screening data."
         }
       },
-      "earlyHeading": "Early access members pay ₩0 now",
+      "earlyHeading": "Early access",
       "earlyBody": "See financial trends and risk signals for every Korean and US stock. We will email you before paid plans start.",
       "earlyStart": "Start early access for free",
-      "perMonthAfterLaunch": "{price} per month after launch",
-      "earlyNote": "Early access members pay ₩0 now · {price} per month after launch",
+      "noAutoRenew": "You won't be moved to a paid plan automatically.",
       "signInAndStart": "Sign in and start for free",
       "requiresPaidScreener": "Stock search, screening, analysis, and comparison require a paid subscription."
     },
@@ -4474,7 +4474,10 @@
       "riskSignals": "Risk signals",
       "riskSignalsDetail": "Cash flow · inventory · governance · capital impairment",
       "unlock": "Unlock stock analysis",
-      "wonAmount": "₩{amount}"
+      "wonAmount": "₩{amount}",
+      "priceOnly": "Price {price}",
+      "noFair": "Not enough financial data to estimate a fair value",
+      "asOfClose": "As of {day} close"
     }
   },
   "seo": {
@@ -7530,6 +7533,15 @@
     "levelRow": "Level {level} · {label}",
     "lockedDesc": "To add this filter: {requirement}",
     "presetLevel": "{label} · Preset",
-    "faqResultsQuestion": "What should I check in the screening results?"
+    "faqResultsQuestion": "What should I check in the screening results?",
+    "marketBoth": "Both",
+    "saveBuild": "Save build",
+    "buildSaved": "Build saved to your account.",
+    "saveFailed": "Couldn't save the build. Please try again.",
+    "previewTop": "{market} top {count}",
+    "previewMarketTotal": "{count} stocks",
+    "previewMarketAll": "All {market}",
+    "chooseMarket": "Which market do you want to see?",
+    "marketResults": "{market} results"
   }
 }
