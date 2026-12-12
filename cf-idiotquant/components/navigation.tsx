@@ -618,6 +618,7 @@ export function NavbarWithSimpleLinks() {
       {realAdmin && viewAsUser && !inGame && (
         <button
           type="button"
+          data-view-as-user-badge
           onClick={() => setViewAsUser(false)}
           className="fixed z-50 bottom-[calc(var(--mobile-bottom-inset)+12px)] left-3 md:bottom-4 md:left-4 flex items-center gap-2 rounded-xl border border-brand-light-hover bg-brand-light px-3.5 py-2 text-[11px] font-bold text-brand-ink shadow-lg hover:bg-surface-muted-hover dark:border-brand/40 dark:bg-brand-muted dark:text-brand-ink-hover"
         >

@@ -163,8 +163,7 @@ export default function ProfilePage() {
                 mobileTitleInNavigation
                 mobileTitleOnScroll
             />
-            {/* 관리자 미리보기 배지가 화면 아래에 떠 있으면 마지막 줄을 가리지 않게 그만큼 띄운다. */}
-            <div className={cn(PROFILE_CONTAINER, realAdmin && viewAsUser ? "pb-24" : "pb-8")}>
+            <div className={cn(PROFILE_CONTAINER, "pb-8")}>
                 <div className="mx-auto max-w-xl">
                     {session?.user?.id && <TradingOrderReviewBanner key={session.user.id} />}
                     <section aria-label={t("summaryAria")} className="flex items-center gap-4 px-5 py-5 sm:gap-6 sm:py-8">
