@@ -50,7 +50,6 @@ type NavItem = {
   message: NavMessage;
   href: string;
   icon: any;
-  emoji?: string;   // 홈 온보딩 3D 모티브(돛단배·금화·젬)를 활용한 아이콘
   exact?: boolean;
   adminOnly?: boolean;
   paidOnly?: boolean;   // 이용권(얼리액세스 포함)이 있거나 관리자일 때만 보이는 항목
@@ -61,7 +60,7 @@ type NavEntry = Omit<NavItem, "label">;
 // 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
 const MAIN_NAV: NavEntry[] = [
   { message: "mailing", href: "/", icon: Mail, exact: true },
-  { message: "discover", href: "/screener", icon: Filter, emoji: "🥇", paidOnly: true },
+  { message: "discover", href: "/screener", icon: Filter, paidOnly: true },
   { message: "analyze", href: "/analyze", icon: ChartLine, paidOnly: true },
 ];
 
@@ -133,9 +132,9 @@ function active(pathname: string, href: string, exact = false) {
 
 /* ─── SIDEBAR NAV ITEM ────────────────────────────────────────────── */
 function SideItem({
-  href, label, icon: Icon, emoji, isActive, locked,
+  href, label, icon: Icon, isActive, locked,
 }: {
-  href: string; label: string; icon?: any; emoji?: string; isActive: boolean; locked?: React.ReactNode;
+  href: string; label: string; icon?: any; isActive: boolean; locked?: React.ReactNode;
 }) {
   return (
     <Link
@@ -147,15 +146,11 @@ function SideItem({
           : "font-medium text-neutral-600 dark:text-neutral-400 hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover hover:text-neutral-900 dark:hover:text-neutral-100"
       )}
     >
-      {emoji && isActive ? (
-        <span className="shrink-0 w-4 text-center text-[15px] leading-none transition-transform group-hover:scale-110" aria-hidden>{emoji}</span>
-      ) : (
-        <Icon
-          size={16}
-          strokeWidth={isActive ? 2.2 : 1.8}
-          className={cn("shrink-0 transition-colors", isActive ? "text-brand-ink dark:text-brand-ink" : "")}
-        />
-      )}
+      <Icon
+        size={16}
+        strokeWidth={isActive ? 2.2 : 1.8}
+        className={cn("shrink-0 transition-colors", isActive ? "text-brand-ink dark:text-brand-ink" : "")}
+      />
       <span className="flex-1 truncate">{label}</span>
       {locked}
     </Link>
@@ -366,6 +361,7 @@ export function NavbarWithSimpleLinks() {
             {group.label}
             {group.items === researchNav && status === "authenticated" && <ResearchPassBadge />}
           </p>
+          {group.items === researchNav && <StockSearchTrigger inMenu />}
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
             return <Link key={item.href} href={item.href}
@@ -379,7 +375,6 @@ export function NavbarWithSimpleLinks() {
               {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
             </Link>;
           })}
-          {group.items === researchNav && <StockSearchTrigger inMenu />}
         </section>)}
       </nav>
       {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
@@ -438,7 +433,6 @@ export function NavbarWithSimpleLinks() {
                   href={item.href}
                   label={item.label}
                   icon={item.icon}
-                  emoji={item.emoji}
                   isActive={isActive}
                   locked={lockFor(item.href)}
                 />
