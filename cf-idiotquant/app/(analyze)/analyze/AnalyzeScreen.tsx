@@ -53,6 +53,7 @@ import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/feature
 import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
+import { BuildGap } from './components/BuildGap';
 import { parseStockKey } from '@/lib/utils/newsletterValuation';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
@@ -852,6 +853,7 @@ function AnalyzeContent() {
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop} active={activeReason?.target === 'metrics'}>
+                  {isLoggedIn && isPriceLoaded && tickerFromUrl && <BuildGap country={krOrUs} ticker={tickerFromUrl} />}
                   {verdictBlock}
                   {isPriceLoaded && <>
                     <StockCard
