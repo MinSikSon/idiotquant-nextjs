@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, LockKeyhole, Search } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { StockSearchModal } from "@/components/stock-search-modal";
 
@@ -111,6 +111,8 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
 // 분석 화면은 구독하지 않으면 들어올 수 없으니 showLock={false} 로 늘 돋보기만 보인다.
 export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu?: boolean; showLock?: boolean }) {
   const lockedLabel = useTranslations("nav")("paidRequired");
+  const pathname = usePathname();
+  const isCurrent = inMenu && pathname === "/analyze";
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const defaultLabel = useTranslations("search")("title");
   const menuLabel = useTranslations("nav")("analyzeStocks");
@@ -125,13 +127,14 @@ export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu
     {inMenu
       ? <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">{locked ? <LockKeyhole size={17} strokeWidth={1.8} aria-hidden="true" /> : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</span>
       : locked && showLock ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
-    {inMenu && <span>{text}</span>}
+    {inMenu && <span className="min-w-0 flex-1">{text}</span>}
+    {isCurrent && <Check size={16} aria-hidden="true" className="shrink-0" />}
   </>;
-  if (!locked && !hasPageSearch) return <Link data-page-search-trigger aria-label={text} href="/analyze?search=1" className={className}>
+  if (!locked && !hasPageSearch) return <Link data-page-search-trigger aria-label={text} aria-current={isCurrent ? "page" : undefined} href="/analyze?search=1" className={className}>
     {content}
   </Link>;
   return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${text} · ${lockedLabel}` : text}
-    aria-haspopup="dialog" aria-controls="stock-search-modal" aria-expanded={open}
+    aria-current={isCurrent ? "page" : undefined} aria-haspopup="dialog" aria-controls="stock-search-modal" aria-expanded={open}
     onClick={openSearch} className={className}>
     {content}
   </button>;
