@@ -4474,7 +4474,10 @@
       "riskSignals": "Risk signals",
       "riskSignalsDetail": "Cash flow · inventory · governance · capital impairment",
       "unlock": "Unlock stock analysis",
-      "wonAmount": "₩{amount}"
+      "wonAmount": "₩{amount}",
+      "priceOnly": "Price {price}",
+      "noFair": "Not enough financial data to estimate a fair value",
+      "asOfClose": "As of {day} close"
     }
   },
   "seo": {

@@ -4474,7 +4474,10 @@
       "riskSignals": "リスクシグナル",
       "riskSignalsDetail": "キャッシュフロー · 在庫 · ガバナンス · 資本の毀損",
       "unlock": "銘柄分析を開く",
-      "wonAmount": "{amount}ウォン"
+      "wonAmount": "{amount}ウォン",
+      "priceOnly": "現在値 {price}",
+      "noFair": "適正株価を計算する財務データが不足しています",
+      "asOfClose": "{day} 終値基準"
     }
   },
   "seo": {

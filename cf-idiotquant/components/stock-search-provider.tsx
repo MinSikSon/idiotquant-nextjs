@@ -56,13 +56,15 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   const [access, setAccess] = useState<{ userId?: string; granted: boolean; expiresAt: string | null }>({ userId, granted: false, expiresAt: null });
   if (access.userId !== userId) setAccess({ userId, granted: false, expiresAt: null });
   const [registered, setRegistered] = useState<{ pathname: string; config: PageSearchConfig } | null>(null);
-  const config = registered?.pathname === pathname ? registered.config : undefined;
+  const pageConfig = registered?.pathname === pathname ? registered.config : undefined;
   const admin = !!userId && (session?.user as { role?: string } | undefined)?.role === "admin";
-  const adminPicker = admin && ((config?.purpose === "ticker-map" && pathname === "/admin/ticker-map") ||
-    (config?.purpose === "balance" && pathname === "/balance"));
+  const adminPicker = admin && ((pageConfig?.purpose === "ticker-map" && pathname === "/admin/ticker-map") ||
+    (pageConfig?.purpose === "balance" && pathname === "/balance"));
   const researchGranted = !!userId && access.userId === userId && access.granted;
   const researchExpiresAt = researchGranted ? access.expiresAt : null;
   const locked = !(adminPicker || researchGranted);
+  // 잠긴 회원도 검색은 하되, 고른 종목은 페이지 전용 동작 대신 종목 분석 잠금 화면으로 보낸다.
+  const config = locked ? undefined : pageConfig;
   const checkAccess = useCallback(async (signal: AbortSignal) => {
     if (!userId) return;
     const pass = await fetch("/api/research-access", { cache: "no-store", signal })
@@ -73,7 +75,7 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   }, [userId]);
   usePolling(userId ? checkAccess : null, null, "focus");
   const [openFor, setOpenFor] = useState<{ pathname: string; userId: string | undefined }>();
-  const open = !locked && openFor?.pathname === pathname && openFor.userId === userId;
+  const open = openFor?.pathname === pathname && openFor.userId === userId;
   if (openFor && !open) setOpenFor(undefined);
   const trigger = useRef<HTMLElement | null>(null);
   const register = useCallback((value: PageSearchConfig) => {
@@ -82,14 +84,10 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
     return () => setRegistered(current => current === registration ? null : current);
   }, [pathname]);
   const openSearch = useCallback(() => {
-    if (locked) {
-      router.push("/search");
-      return;
-    }
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     // 클릭 안에서 렌더링하고 포커스해야 iOS에서도 키보드가 열린다.
     flushSync(() => setOpenFor({ pathname, userId }));
-  }, [locked, pathname, router, userId]);
+  }, [pathname, userId]);
   const close = useCallback(() => setOpenFor(undefined), []);
 
   const select = (value: string) => {
@@ -133,7 +131,7 @@ export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu
     {content}
   </Link>;
   return <button type="button" data-page-search-trigger data-page-input-trigger aria-label={locked ? `${text} · ${lockedLabel}` : text}
-    aria-haspopup={locked ? undefined : "dialog"} aria-controls={locked ? undefined : "stock-search-modal"} aria-expanded={locked ? undefined : open}
+    aria-haspopup="dialog" aria-controls="stock-search-modal" aria-expanded={open}
     onClick={openSearch} className={className}>
     {content}
   </button>;

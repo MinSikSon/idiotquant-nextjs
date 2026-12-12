@@ -4474,7 +4474,10 @@
       "riskSignals": "위험 신호",
       "riskSignalsDetail": "현금흐름 · 재고 · 지배구조 · 자본잠식",
       "unlock": "종목 분석 열기",
-      "wonAmount": "{amount}원"
+      "wonAmount": "{amount}원",
+      "priceOnly": "현재가 {price}",
+      "noFair": "적정가를 계산할 재무 자료가 부족합니다",
+      "asOfClose": "{day} 종가 기준"
     }
   },
   "seo": {

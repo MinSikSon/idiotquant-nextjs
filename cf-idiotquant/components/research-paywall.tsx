@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { EARLY_ACCESS, earlyAccessStartPath, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
 import { isMemberSandboxCheckout } from "@/lib/server/billingAccess";
 import { PageHeader } from "@/components/pageHeader";
 import ResearchLockPreview from "@/components/research-lock-preview";
 import { readLetterPick } from "@/lib/letterPick";
+import { readSearchedPick } from "@/lib/server/searchedPick";
 
 export default async function ResearchPaywall({ path, access, searchParams }: {
     path: ResearchPath;
@@ -60,10 +61,14 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                 ? { href: `/login?${new URLSearchParams({ callbackUrl: earlyAccessStartPath(destination) })}`, label: t("signInAndStart"), note: earlyNote }
                 : signedOut || billingEnabled ? { href, label: action, note: subscriptionNote } : null;
 
+        const ticker = typeof searchParams.ticker === "string" ? searchParams.ticker : "";
+        const pick = path !== "/analyze" ? null
+            : readLetterPick(searchParams) ?? (ticker ? await readSearchedPick(ticker, await getLocale()) : null);
+
         return (
             <section className="mx-auto w-full max-w-[60.5rem] px-4 pt-5 pb-36 sm:px-5 sm:pt-8">
                 <PageHeader title={title} />
-                <ResearchLockPreview pick={path === "/analyze" ? readLetterPick(searchParams) : null} action={offer ? <>
+                <ResearchLockPreview pick={pick} action={offer ? <>
                     <a href={offer.href} className="service-button flex min-h-11 items-center justify-center bg-brand px-4 font-semibold text-brand-on hover:bg-brand-hover">{offer.label}</a>
                     <p className="mt-1.5 break-keep text-center text-sm text-[var(--service-muted)]">{offer.note}</p>
                 </> : <p className="break-keep text-center text-sm text-[var(--service-muted)]">{checkoutUnavailable}</p>} />
