@@ -4,6 +4,7 @@ import { Suspense, useCallback, useRef, useState, useSyncExternalStore, type Cha
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { ArrowUpRight, FileUp, Loader2 } from 'lucide-react';
 import { PageHeader, PAGE_ACTION_CLS, PAGE_WIDTH } from '@/components/pageHeader';
 import { liveScreenTarget } from '@/lib/share/screen';
@@ -13,6 +14,7 @@ import { analysisSubject, shareServiceTarget } from '@/lib/share/navigation';
 import type { ShareT } from '@/lib/share/text';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { loadSnapshot } from '@/lib/share/client';
+import { useViewAsUser } from '@/lib/viewAsUser';
 import { decodeSnapshot, MAX_SNAPSHOT_BYTES, parseSnapshot, type ResultSnapshot } from '@/lib/share/snapshot';
 
 export default function SharedResultPage() {
@@ -62,9 +64,16 @@ function SharedResultContent({ id, encoded, waitingForHash, live }: {
   }, [id, encoded, live]);
   const hasLink = Boolean(id || encoded);
   const { result: link } = useClientQuery(file === undefined && hasLink ? openLink : null);
-  const snapshot = file === undefined ? link?.data : file?.snapshot;
-  const loading = file === undefined ? (hasLink ? !link || link.data === null : waitingForHash) : !file;
-  const error = file === undefined
+  const opened = file === undefined ? link?.data : file?.snapshot;
+  // 종목 비교는 관리자만 쓰므로 공유받은 비교 결과도 관리자에게만 연다.
+  const { data: session, status } = useSession();
+  const viewAsUser = useViewAsUser();
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin' && !viewAsUser;
+  const blocked = opened?.kind === 'compare' && !isAdmin;
+  const snapshot = blocked ? undefined : opened;
+  const loading = (file === undefined ? (hasLink ? !link || link.data === null : waitingForHash) : !file)
+    || (opened?.kind === 'compare' && status === 'loading');
+  const error = blocked && status !== 'loading' ? t('openFailed') : file === undefined
     ? (link?.error instanceof Error ? link.error.message : link?.error ? t('openFailed') : '')
     : file?.error;
 

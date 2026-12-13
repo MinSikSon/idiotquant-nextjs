@@ -110,9 +110,9 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
     assert.equal(Boolean(analysisButton), pathname === '/analyze');
     for (const menu of desktopMenus) {
       const links = menu.props.children[0].props.children[2];
-      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/']);
-      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링']);
-      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/' ? pathname : undefined);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/', '/screener']);
+      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['메일링', '투자 빌드']);
+      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/analyze' ? undefined : pathname);
     }
   }
 });
@@ -141,7 +141,7 @@ test('구독 상태는 리서치 메뉴 잠금에 반영되고 관심종목은 �
   }
 });
 
-test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·내 계정만 남고 나머지는 관리자에게만 표시한다', () => {
+test('일반 사용자 메뉴에는 메일링·투자 빌드·종목 검색·내 관심종목·내 계정만 남고 나머지는 관리자에게만 표시한다', () => {
   const sessions = [
     { role: undefined, viewAsUser: false },
     { role: 'user', viewAsUser: false },
@@ -157,7 +157,7 @@ test('일반 사용자 메뉴에는 메일링·종목 검색·내 관심종목·
       const admin = role === 'admin' && !viewAsUser;
       const primaryHref = role ? '/mailing' : '/';
       const primary = section('주요 서비스');
-      assert.deepEqual(linksIn(primary), admin ? ['/mailing', '/screener'] : [primaryHref]);
+      assert.deepEqual(linksIn(primary), [primaryHref, '/screener']);
       assert.equal(primary.props.children[2][0].props['aria-current'], 'page');
       assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/watchlist'] : role ? ['/watchlist'] : []);
       const otherServices = section('기타 서비스');

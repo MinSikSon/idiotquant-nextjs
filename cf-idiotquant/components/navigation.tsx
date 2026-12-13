@@ -60,7 +60,7 @@ type NavEntry = Omit<NavItem, "label">;
 // 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
 const MAIN_NAV: NavEntry[] = [
   { message: "mailing", href: "/", icon: Mail, exact: true },
-  { message: "discover", href: "/screener", icon: Filter, paidOnly: true },
+  { message: "discover", href: "/screener", icon: Filter },
   { message: "analyze", href: "/analyze", icon: ChartLine, paidOnly: true },
 ];
 

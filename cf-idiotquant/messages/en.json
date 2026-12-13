@@ -1270,7 +1270,7 @@
     "navigate": "Open",
     "dismiss": "Close",
     "pageInput": "Page input",
-    "shortcuts": "Use {option} + 1, 2, or 3 to open Discover, Compare, or Analyze.",
+    "shortcuts": "Use {option} + {keys} to open {names}.",
     "homeDesc": "Today’s stock discoveries and the service home",
     "discoverDesc": "Narrow down stocks by your criteria",
     "compareDesc": "Compare key metrics side by side",
@@ -1436,9 +1436,9 @@
     "mailing5": "For stocks in the email, stock analysis shows the recent price together with fair value estimates by strategy. Once you find a strategy with a large gap, the key metrics and financial trend make it easier to decide what to check next. The risk check shows whether there are warning signs in the financial condition or trading.",
     "mailing6": "To find more companies like those in the email, choose the same market on the screener. Finding profitable companies and finding companies priced low relative to assets use different criteria. Adding the volume filter also shows the trading size of candidates that pass the same financial criteria.",
     "mailing7": "You can put stocks from the email and stocks you found yourself side by side on the compare screen. Pick a date to see that day's price. Key financial metrics are current, so read them separately from that day's price. With several candidates, you can see differences in earnings size and asset mix on one screen.",
-    "mailing8": "The email also shows the gap between the latest quarter's price and each strategy's fair value. Check the financial items used in the calculation in stock analysis, and compare metrics with other candidates in stock comparison. After signing in, you can change your email address or unsubscribe in email settings.",
-    "mailing9": "For a company you have not seen before, start with the strategy shown in the email. Then see on the analysis screen how far the current price is from fair value. If you want other candidates, find stocks in the same market on the screener and put each company's figures together on the compare screen.",
-    "mailing10": "When comparing profitability, separate the size of earnings from the margin. Even for companies with different revenue sizes, margins for the same period show how much of revenue was left as profit. When looking at past prices, check the reference date and the actual trading date. Do not read results published later as if they were known at the time.",
+    "mailing8": "The email also shows the gap between the latest quarter's price and each strategy's fair value. Check the financial items used in the calculation in stock analysis. After signing in, you can change your email address or unsubscribe in email settings.",
+    "mailing9": "For a company you have not seen before, start with the strategy shown in the email. Then see on the analysis screen how far the current price is from fair value. If you want other candidates, find stocks in the same market on the screener.",
+    "mailing10": "When comparing profitability, separate the size of earnings from the margin. Even for companies with different revenue sizes, margins for the same period show how much of revenue was left as profit. When looking at past prices, do not read results published later as if they were known at the time.",
     "pricing": "Pricing",
     "terms": "Terms",
     "privacy": "Privacy Policy",
@@ -1542,7 +1542,7 @@
     "freeMail": "Investment build stock email",
     "freeSchedule": "Daily 9 AM · 5 stocks",
     "researchTitle": "Stock research",
-    "researchTools": "Research · screener · compare",
+    "researchTools": "Research · screener",
     "earlyAccess": "Free during early access",
     "paidPass": "Paid pass",
     "startFree": "Start with free email",
@@ -1821,7 +1821,7 @@
     "ctaMonthly": "Choose monthly",
     "ctaInfo": "See subscription details",
     "plusFree": "Everything in Free, plus",
-    "plusTools": "Stock search · screener · research · compare",
+    "plusTools": "Stock search · screener · research",
     "noteEarly": "During early access, sign in and start early access to use stock research for free. The mail alone does not open stock research. We'll let you know before paid passes go on sale.",
     "notePass": "A pass is a one-time payment with no auto-renewal. Buying again while active adds time after your remaining period. Refunds cover the unused days, with an extra 10% deducted once 7 days have passed since the day after payment.",
     "noteSub": "Subscriptions renew automatically each billing cycle. After canceling, you keep access for the period already paid.",
@@ -3264,8 +3264,8 @@
     "latestPayment": "Latest payment <b>{date} · {amount}</b>",
     "locked": "Locked · {state}",
     "noPass": "No pass",
-    "buyOpens": "Buy a pass to unlock stock search, discovery, analysis and comparison right away.",
-    "allInUse": "You’re using stock search, discovery, analysis and comparison. You don’t need to pay again now.",
+    "buyOpens": "Buy a pass to unlock stock search, discovery and analysis right away.",
+    "allInUse": "You’re using stock search, discovery and analysis. You don’t need to pay again now.",
     "extend": "Extend",
     "switchNoticeLead": "<b>It has been less than 7 days since you paid for the {months}-month pass.</b>",
     "switchNoticeBody": "If you pay for the {newMonths}-month pass ({newAmount}), the {oldMonths}-month pass is refunded automatically ({refund}, {used}), and the {newMonths}-month pass runs for {days} days from the time you pay. (You can switch until {until}.) Depending on your card issuer, the refund may take 5–10 business days to appear.",
@@ -3283,7 +3283,7 @@
     "noAutoRenew": "Passes don’t renew automatically. You’ll need to buy again after it expires.",
     "early": {
       "title": "Free during early access",
-      "body1": "Right now every signed-in member can use stock search, discovery, analysis and comparison for free. We’ll let you know in advance when paid passes go on sale.",
+      "body1": "Right now every signed-in member can use stock search, discovery and analysis for free. We’ll let you know in advance when paid passes go on sale.",
       "body2": "If you use stock analysis during early access, an early-access badge stays on your profile."
     },
     "planName": "{months}-month pass",
@@ -4423,7 +4423,7 @@
       "signInNote": "Sign in to check your access to stock analysis.",
       "subscriptionNote": "Analyzing real stocks requires a paid subscription.",
       "verifyFailed": "We couldn’t verify your subscription. Please try again.",
-      "requiresPaid": "Stock search, screening, analysis, and comparison require a paid subscription.",
+      "requiresPaid": "Stock search, screening, and analysis require a paid subscription.",
       "features": {
         "search": {
           "title": "Stock search",
@@ -4451,7 +4451,7 @@
       "earlyStart": "Start early access for free",
       "noAutoRenew": "You won't be moved to a paid plan automatically.",
       "signInAndStart": "Sign in and start for free",
-      "requiresPaidScreener": "Stock search, screening, analysis, and comparison require a paid subscription."
+      "requiresPaidScreener": "Investment builds, stock search, and analysis require a paid subscription."
     },
     "mktcapPresets": {
       "all": "All",
@@ -4531,7 +4531,7 @@
         },
         "i2": {
           "q": "What can I use without signing in?",
-          "a": "You can see example stocks and quotes on the home page. Stock screening, analysis, and comparison are available with a paid subscription after you sign in."
+          "a": "You can see example stocks and quotes on the home page. Stock screening and analysis are available with a paid subscription after you sign in."
         }
       },
       "compare": {
@@ -4581,7 +4581,7 @@
         },
         "i4": {
           "q": "How do I use the quant stock screener?",
-          "a": "Activating a paid subscription gives you the full screening list and filters, stock analysis, and comparison of up to 20 stocks and 10 dates. The example stocks on the home page can be viewed without signing in."
+          "a": "Activating a paid subscription gives you the full screening list and filters, and stock analysis. The example stocks on the home page can be viewed without signing in."
         }
       }
     },

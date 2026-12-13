@@ -1427,7 +1427,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                     </button>
                     {discovery || filterMethod === 'build'
                         ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} translate={discovery ? discoveryText : undefined} />
-                        : <ScreenerUsageGuide />}
+                        : <ScreenerUsageGuide isAdmin={isAdmin} />}
                     {scanningInProgress && filterMethod === 'manual' && (
                         <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
                             <Clock size={13} className="mt-1 shrink-0" />
