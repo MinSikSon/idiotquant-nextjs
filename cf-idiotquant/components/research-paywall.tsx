@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EARLY_ACCESS, earlyAccessStartPath, type ResearchAccess, type ResearchPath } from "@/lib/researchAccess";
@@ -75,6 +76,9 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
             </section>
         );
     }
+
+    // 종목 분석·검색 말고는 잠금 카드로 보여 줄 게 없으니, 로그인 전이면 바로 로그인으로 보낸다. 로그인 뒤 원래 화면으로 돌아온다.
+    if (signedOut) redirect(href);
 
     return (
         <section className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
