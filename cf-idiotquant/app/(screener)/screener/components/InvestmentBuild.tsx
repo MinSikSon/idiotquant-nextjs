@@ -208,10 +208,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
-            {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
             {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-                disabled={spent <= editor.pointsSpent(editor.startBuild)} title={t('resetHint')}
-                onClick={() => setBuild(editor.startBuild)}><RotateCcw size={14} aria-hidden="true" />{t('reset')}</button>}
+                disabled={spent <= editor.pointsSpent(editor.startBuild)} aria-label={t('reset')} title={t('resetHint')}
+                onClick={() => setBuild(editor.startBuild)}><RotateCcw size={16} aria-hidden="true" /></button>}
+            {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
         </span>
     </>;
     const marketCounts = marketCountFor?.(build);
