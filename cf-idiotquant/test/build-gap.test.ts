@@ -1,73 +1,86 @@
-// 판정 — **「주가 ○○원 이하면 통과」라는 말이 메일 필터와 같은 말인가.**
+// 판정 — **분석 화면의 「내 빌드와 비교」가 스크리너와 같은 말을 하는가.**
 //
-// 화면이 적는 가격 경계는 스캔 값을 주가에 비례해 거꾸로 푼 것이다. 그 경계 바로 안쪽과
-// 바깥쪽으로 주가를 옮긴 줄을 메일 필터(applyFilters)에 넣어, 판정이 정확히 거기서
-// 뒤집히는지 본다. 공식을 손으로 고치다 틀리면 여기서 깨진다.
+// 카드는 스크리너에 저장한 빌드(DiscoveryRecipe)로 종목을 재고, 조건마다 「주가 ○○원 이하면 통과」를
+// 적는다. 그 경계 바로 안쪽과 바깥쪽으로 주가를 옮긴 줄을 스크리너 필터(applyDiscovery)에 넣어,
+// 판정이 정확히 거기서 뒤집히는지 본다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildGap, findScanRow } from "@/lib/research/buildGap";
-import { applyFilters } from "@/app/(screener)/screener/filters";
-import { EMPTY_BUILD, buildFilters, type Build, type SkillId } from "@/app/(screener)/screener/build";
+import { buildGap, findScanRow, repriced } from "@/lib/research/buildGap";
+import { applyDiscovery, startingConditions, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
+import { EMPTY_BUILD, type ConditionId } from "@/app/(screener)/screener/build";
 
 const ROW = {
     ticker: "012345", name: "샘플", country: "KR", scan_date: "2026-12-11",
     last_price: 12340, per: 14.2, pbr: 0.6, ncav_ratio: 0.8, market_cap: 1200, // 국내 스캔은 억원 단위
-    eps: 869, bps: 20567, w52_hgpr: 16000, w52_lwpr: 9000,
+    eps: 869, bps: 20567, w52_hgpr: 16000, w52_lwpr: 9000, acml_tr_pbmn: 4_100_000_000,
 };
 
-/** 실적·자산은 그대로 두고 주가만 바꾼 줄. 시가총액·PER·PBR 은 비례, NCAV 비율은 반비례한다. */
-function repriced(price: number) {
-    const k = price / ROW.last_price;
-    return { ...ROW, last_price: price, per: ROW.per * k, pbr: ROW.pbr * k, market_cap: ROW.market_cap * k, ncav_ratio: ROW.ncav_ratio / k };
-}
+const recipe = (levels: Partial<Record<ConditionId, number>>, extra: Partial<DiscoveryRecipe> = {}): DiscoveryRecipe =>
+    ({ strategy: null, build: { ...EMPTY_BUILD, ...levels }, ...extra });
+const inScreener = (row: Record<string, unknown>, r: DiscoveryRecipe) => applyDiscovery([row], "KR", r).length === 1;
+const at = (price: number) => repriced(ROW, price / ROW.last_price);
 
-const mailPasses = (row: Record<string, unknown>, build: Build) => applyFilters([row], {
-    country: "KR", strategies: new Set(), q: "", markets: new Set(), sectors: new Set(), minTrAmt: 0, ...buildFilters(build, "KR"),
-}).length === 1;
-
-const CASES: [SkillId, number][] = [["pbr", 1], ["pbr", 3], ["per", 2], ["per", 3], ["ncav", 1], ["ncav", 3], ["mktcap", 2], ["mktcap", 3], ["w52", 2]];
-
-test("경계 바로 안쪽은 메일 필터를 넘고 바로 바깥쪽은 못 넘는다", () => {
-    for (const [skill, level] of CASES) {
-        const build = { ...EMPTY_BUILD, [skill]: level };
-        const check = buildGap(ROW, "KR", build)!.checks[0];
-        assert.ok(check.range, `${skill}${level}: 구간이 있어야 한다`);
-        assert.equal(check.pass, mailPasses(ROW, build), `${skill}${level}: 지금 판정이 메일과 같다`);
-        const { min, max } = check.range!;
-        if (max !== null) {
-            assert.ok(mailPasses(repriced(max * 0.99), build), `${skill}${level}: ${max * 0.99} 통과`);
-            assert.ok(!mailPasses(repriced(max * 1.01), build), `${skill}${level}: ${max * 1.01} 탈락`);
-        }
-        if (min !== null) {
-            assert.ok(mailPasses(repriced(min * 1.01), build), `${skill}${level}: ${min * 1.01} 통과`);
-            assert.ok(!mailPasses(repriced(min * 0.99), build), `${skill}${level}: ${min * 0.99} 탈락`);
+test("조건마다 경계 바로 안쪽은 스크리너를 넘고 바로 바깥쪽은 못 넘는다", () => {
+    const cases: [string, DiscoveryRecipe][] = [
+        ["PBR", recipe({ pbr: 2 })],
+        ["PER", recipe({ pbr: 1, per: 2 })],
+        ["NCAV", recipe({ pbr: 2, ncav: 1 })],
+        ["그레이엄", recipe({ pbr: 1, graham: 1 })],
+        ["시가총액", recipe({ mktcap: 3 })],
+        ["52주", recipe({ mktcap: 1, liquid: 1, w52: 2 })],
+        ["기본 전략(저PER)", { strategy: "low_per", build: startingConditions("low_per") }],
+    ];
+    for (const [name, r] of cases) {
+        const gap = buildGap(ROW, "KR", r)!;
+        const priced = gap.checks.filter(check => check.range);
+        assert.ok(priced.length > 0, `${name}: 주가로 움직이는 조건이 있다`);
+        for (const check of priced) {
+            const alone = { ...r, disabled: gap.checks.filter(other => other.skill !== check.skill).map(other => other.skill) };
+            assert.equal(check.pass, inScreener(ROW, alone), `${name}/${check.skill}: 지금 판정이 스크리너와 같다`);
+            const { min, max } = check.range!;
+            if (max !== null) {
+                assert.ok(inScreener(at(max * 0.999), alone), `${name}/${check.skill}: ${max} 바로 아래는 통과`);
+                assert.ok(!inScreener(at(max * 1.001), alone), `${name}/${check.skill}: ${max} 바로 위는 탈락`);
+            }
+            if (min !== null) {
+                assert.ok(inScreener(at(min * 1.001), alone), `${name}/${check.skill}: ${min} 바로 위는 통과`);
+                assert.ok(!inScreener(at(min * 0.999), alone), `${name}/${check.skill}: ${min} 바로 아래는 탈락`);
+            }
         }
     }
 });
 
-test("모든 조건을 함께 넘는 구간은 각 구간의 겹침이다", () => {
-    const gap = buildGap(ROW, "KR", { ...EMPTY_BUILD, pbr: 1, per: 2, mktcap: 1 })!;
-    // PER 10배 → 12,340 × 10 / 14.2 ≈ 8,690원
+test("빌드 전체 판정과 구간이 스크리너 결과와 같다", () => {
+    const r = recipe({ pbr: 1, per: 2, mktcap: 1 });
+    const gap = buildGap(ROW, "KR", r)!;
+    assert.equal(gap.passesAll, inScreener(ROW, r));
+    assert.equal(gap.passesAll, false);
+    // PER 10배 → 12,340 × 10 / 14.2 ≈ 8,690원, 시총 500억 → 12,340 × 500 / 1,200 ≈ 5,142원
     assert.equal(Math.round(gap.window!.max!), 8690);
-    assert.equal(gap.window!.min, 12340 * 500 / 1200);
-    assert.ok(mailPasses(repriced(8600), { ...EMPTY_BUILD, pbr: 1, per: 2, mktcap: 1 }));
+    assert.equal(Math.round(gap.window!.min!), 5142);
+    assert.ok(inScreener(at(8600), r));
 });
 
-test("주가로 못 넘는 조건이 걸리면 함께 넘는 구간이 없다", () => {
-    // 적자(PER 없음)면 PER 조건은 주가와 상관없이 탈락한다.
-    const row = { ...ROW, per: 0 };
-    const gap = buildGap(row, "KR", { ...EMPTY_BUILD, pbr: 1, per: 1 })!;
+test("그레이엄 기준은 PER·PBR 이 함께 움직여 주가의 제곱으로 커진다", () => {
+    const gap = buildGap(ROW, "KR", recipe({ pbr: 1, graham: 1 }))!;
+    const graham = gap.checks.find(check => check.skill === "graham")!;
+    assert.equal(Math.round(graham.range!.max!), Math.round(12340 * Math.sqrt(22.5 / (14.2 * 0.6))));
+});
+
+test("꺼 둔 조건은 판정에서 빠진다", () => {
+    const r = recipe({ pbr: 1, per: 2 }, { disabled: ["per"] });
+    const gap = buildGap(ROW, "KR", r)!;
     const per = gap.checks.find(check => check.skill === "per")!;
-    assert.equal(per.pass, false);
+    assert.equal(per.off, true);
     assert.equal(per.range, null);
-    assert.equal(gap.window, null);
+    assert.equal(gap.passesAll, true);
 });
 
-test("구간이 겹치지 않으면 함께 넘는 구간이 없다", () => {
-    // 시가총액 5000억 이상(주가 ↑)과 PBR 0.5배 이하(주가 ↓)는 이 종목에서 겹치지 않는다.
-    const gap = buildGap(ROW, "KR", { ...EMPTY_BUILD, pbr: 3, mktcap: 3 })!;
+test("주가와 상관없는 조건은 구간이 없다", () => {
+    const gap = buildGap({ ...ROW, eps: -10, per: 0 }, "KR", recipe({ profit: 1 }))!;
+    assert.deepEqual(gap.checks.map(check => [check.skill, check.pass, check.range]), [["profit", false, null]]);
     assert.equal(gap.window, null);
 });
 
