@@ -7580,6 +7580,7 @@
     "previewMarketTotal": "{count}종목",
     "previewMarketAll": "{market} 전체 보기",
     "chooseMarket": "어느 시장 결과를 볼까요?",
-    "marketResults": "{market} 결과 보기"
+    "marketResults": "{market} 결과 보기",
+    "trialNotice": "체험 중이에요. 빌드는 마음껏 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요."
   }
 }

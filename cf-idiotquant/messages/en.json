@@ -7580,6 +7580,7 @@
     "previewMarketTotal": "{count} stocks",
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
-    "marketResults": "{market} results"
+    "marketResults": "{market} results",
+    "trialNotice": "You're trying it out. Spend points freely; each build shows its top {count} stocks."
   }
 }

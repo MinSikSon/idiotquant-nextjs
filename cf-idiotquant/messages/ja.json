@@ -7580,6 +7580,7 @@
     "previewMarketTotal": "{count}銘柄",
     "previewMarketAll": "{market}をすべて見る",
     "chooseMarket": "どの市場の結果を見ますか？",
-    "marketResults": "{market}の結果を見る"
+    "marketResults": "{market}の結果を見る",
+    "trialNotice": "お試し中です。ビルドは自由に組めて、銘柄はビルドごとに上位{count}件まで見られます。"
   }
 }

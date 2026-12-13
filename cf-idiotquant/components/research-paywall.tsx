@@ -8,6 +8,32 @@ import ResearchLockPreview from "@/components/research-lock-preview";
 import { readLetterPick } from "@/lib/letterPick";
 import { readSearchedPick } from "@/lib/server/searchedPick";
 
+export type ResearchOffer = { href: string; label: string; note: string };
+
+const billingEnabled = () => process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
+
+export function researchDestination(path: ResearchPath, searchParams: Record<string, string | string[] | undefined>) {
+    const query = new URLSearchParams();
+    for (const [key, values] of Object.entries(searchParams)) {
+        for (const value of [values].flat()) {
+            if (value !== undefined) query.append(key, value);
+        }
+    }
+    return query.size ? `${path}?${query}` : path;
+}
+
+/** 잠긴 리서치에서 권하는 다음 한 걸음. 결제를 받지 않는 동안 구독이 필요하면 null. */
+export async function researchOffer(access: Exclude<ResearchAccess, "granted" | "unavailable">, destination: string): Promise<ResearchOffer | null> {
+    const t = await getTranslations("common.paywall");
+    if (access === "early-access-required") return { href: earlyAccessStartPath(destination), label: t("earlyStart"), note: t("noAutoRenew") };
+    if (access === "signed-out") return EARLY_ACCESS
+        ? { href: `/login?${new URLSearchParams({ callbackUrl: earlyAccessStartPath(destination) })}`, label: t("signInAndStart"), note: t("noAutoRenew") }
+        : { href: `/login?${new URLSearchParams({ callbackUrl: destination })}`, label: t("signIn"), note: t("signInNote") };
+    return billingEnabled()
+        ? { href: `/billing?${new URLSearchParams({ research: destination })}`, label: t("viewSubscription"), note: t("subscriptionNote") }
+        : null;
+}
+
 export default async function ResearchPaywall({ path, access, searchParams }: {
     path: ResearchPath;
     access: Exclude<ResearchAccess, "granted">;
@@ -18,16 +44,9 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
     const stockAnalysis = path === "/search" || path === "/analyze";
     const feature = { title: t(`features.${featureKey}.title`), description: t(`features.${featureKey}.description`) };
     const title = stockAnalysis ? t("stockAnalysis") : feature.title;
-    const billingEnabled = process.env.NEXT_PUBLIC_PAYAPP_CHECKOUT === "true" || process.env.NEXT_PUBLIC_PADDLE_CHECKOUT === "true" || isMemberSandboxCheckout();
     const retry = access === "unavailable";
     const signedOut = access === "signed-out";
-    const query = new URLSearchParams();
-    for (const [key, values] of Object.entries(searchParams)) {
-        for (const value of [values].flat()) {
-            if (value !== undefined) query.append(key, value);
-        }
-    }
-    const destination = query.size ? `${path}?${query}` : path;
+    const destination = researchDestination(path, searchParams);
     const href = retry ? destination : signedOut
         ? `/login?${new URLSearchParams({ callbackUrl: destination })}`
         : `/billing?${new URLSearchParams({ research: destination })}`;
@@ -50,16 +69,8 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         </section>
     );
 
-    if (stockAnalysis && !retry) {
-        const subscriptionNote = signedOut
-            ? t("signInNote")
-            : t("subscriptionNote");
-        const earlyNote = t("noAutoRenew");
-        const offer = access === "early-access-required"
-            ? { href: earlyAccessStartPath(destination), label: t("earlyStart"), note: earlyNote }
-            : signedOut && EARLY_ACCESS
-                ? { href: `/login?${new URLSearchParams({ callbackUrl: earlyAccessStartPath(destination) })}`, label: t("signInAndStart"), note: earlyNote }
-                : signedOut || billingEnabled ? { href, label: action, note: subscriptionNote } : null;
+    if (stockAnalysis && access !== "unavailable") {
+        const offer = await researchOffer(access, destination);
 
         const ticker = typeof searchParams.ticker === "string" ? searchParams.ticker : "";
         const pick = path !== "/analyze" ? null
@@ -87,7 +98,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
                     {retry ? t("verifyFailed")
                         : t(path === "/screener" ? "requiresPaidScreener" : "requiresPaid")}
                 </p>
-                {(retry || signedOut || billingEnabled) ? (
+                {(retry || signedOut || billingEnabled()) ? (
                     <Link href={href} prefetch={false} className="service-button mt-5 inline-flex min-h-11 items-center rounded-lg bg-brand-ink px-4 font-semibold text-[var(--service-canvas)]">
                         {action}
                     </Link>

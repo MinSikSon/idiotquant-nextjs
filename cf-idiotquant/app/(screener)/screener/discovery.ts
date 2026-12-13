@@ -1,7 +1,7 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
-import { applyFilters, safeNum, type ScreenerFilters } from './filters';
+import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
 
@@ -203,6 +203,16 @@ export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], reci
     // 퀄리티의 첫 PBR 단계는 기존 전략 기준이고, 추가로 투자한 단계만 기존 발굴 점수에 반영한다.
     if (recipe.strategy === 'quality_value') ranking.pbr = Math.max(0, ranking.pbr - 1);
     return scoreByBuild(rows, ranking, words);
+}
+
+/** 리서치 권한 없이 체험할 때 빌드마다 보여 주는 상위 종목 수. 공유 빌드 화면·메일과 같다. */
+export const TRIAL_PICKS = 5;
+
+/** 빌드에 맞는 종목을 빌드 점수 순으로. 점수를 매길 조건이 없으면 기본 정렬을 따른다. */
+export function topDiscovery<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe, words?: ReasonWords) {
+    const matching = sortList([...applyDiscovery(rows, country, recipe)], DEFAULT_SORT, 'desc') as T[];
+    const ranked = rankDiscovery(matching, recipe, words) ?? matching.map(row => ({ row, score: null, reasons: [] }));
+    return { total: matching.length, ranked };
 }
 
 export function discoverySteps(recipe: DiscoveryRecipe) {
