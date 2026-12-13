@@ -133,6 +133,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 pointsSpent: discoveryPoints,
                 title,
                 sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
+                startBuild: floor,
                 funnel: build => discoverySteps({ ...recipe, build }).map((step, index) => ({
                     label: step.tree ? t('funnelTree', { tree: words.tree(step.tree).label }) : index ? t('funnelStrategy') : t('funnelAll'),
                     count: countFor(step.recipe),

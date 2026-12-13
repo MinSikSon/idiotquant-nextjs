@@ -1794,7 +1794,9 @@
         "title": "8 weeks subscribed",
         "how": "After 8 weeks of emails"
       }
-    }
+    },
+    "reset": "Reset",
+    "resetHint": "Keep the base strategy and get back the points you added."
   },
   "planPicker": {
     "startFreeMail": "Get the free email",
@@ -7581,6 +7583,8 @@
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
     "marketResults": "{market} results",
-    "trialNotice": "You're trying it out. Spend points freely; each build shows its top {count} stocks."
+    "trialNoticeGuest": "You're trying it out with {points} points. Each build shows its top {count} stocks. Sign in to get {next} points.",
+    "trialNoticeEarly": "You're trying it out with {points} points. Each build shows its top {count} stocks. Start early access to get {next} or more.",
+    "trialNoticeMember": "You're trying it out with {points} points. Each build shows its top {count} stocks. Subscribe to get {next} or more."
   }
 }

@@ -40,6 +40,8 @@ import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
+import { trialPoints } from "./trial";
+import { EARLY_ACCESS } from "@/lib/researchAccess";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { BuildPreview } from "./components/BuildPreview";
 import type { SavedScreenerBuild } from "./savedBuild";
@@ -537,7 +539,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
     const accountId = session?.user?.id;
-    const { result: mailingPoints } = useClientQuery(discovery && accountId ? loadMailingPoints : null, accountId);
+    const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -1115,7 +1117,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
-    const discoveryBudget = mailingPoints?.data ?? BUILD_POINTS;
+    const discoveryBudget = trial ? trialPoints(isLoggedIn) : mailingPoints?.data ?? BUILD_POINTS;
     const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > discoveryBudget;
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
@@ -1536,7 +1538,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
                 {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
-                    {discoveryText('trialNotice', { count: TRIAL_PICKS })}
+                    {discoveryText(!isLoggedIn ? 'trialNoticeGuest' : EARLY_ACCESS ? 'trialNoticeEarly' : 'trialNoticeMember',
+                        { points: discoveryBudget, count: TRIAL_PICKS, next: isLoggedIn ? BUILD_POINTS : trialPoints(true) })}
                 </p>}
                 {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                     <span>{discoveryText('failed')}</span>

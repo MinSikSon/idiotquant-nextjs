@@ -1794,7 +1794,9 @@
         "title": "購読8週",
         "how": "メールを8週受け取ると"
       }
-    }
+    },
+    "reset": "リセット",
+    "resetHint": "基本戦略だけ残して、追加したポイントを戻します。"
   },
   "planPicker": {
     "startFreeMail": "無料でメールを受け取る",
@@ -7581,6 +7583,8 @@
     "previewMarketAll": "{market}をすべて見る",
     "chooseMarket": "どの市場の結果を見ますか？",
     "marketResults": "{market}の結果を見る",
-    "trialNotice": "お試し中です。ビルドは自由に組めて、銘柄はビルドごとに上位{count}件まで見られます。"
+    "trialNoticeGuest": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。ログインするとポイントが{next}個に増えます。",
+    "trialNoticeEarly": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。アーリーアクセスを始めると{next}個から使えます。",
+    "trialNoticeMember": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。購読すると{next}個から使えます。"
   }
 }

@@ -1,4 +1,6 @@
-import { applyDiscovery, discoveryCode, discoverySteps, readDiscoveryCode, topDiscovery, TRIAL_PICKS } from "@/app/(screener)/screener/discovery";
+import { auth } from "@/auth";
+import { readDiscoveryCode } from "@/app/(screener)/screener/discovery";
+import { trialPoints, trialScan, withinTrialPoints } from "@/app/(screener)/screener/trial";
 import { latestScanDate, loadMailingScan } from "@/lib/server/mailingScan";
 
 export const runtime = "edge";
@@ -9,15 +11,15 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
     const shared = readDiscoveryCode(new URL(request.url).searchParams.get("r"));
     if (!shared) return Response.json({ error: true }, { status: 400, headers: privateHeaders });
+    // 화면과 같은 포인트를 넘는 빌드는 주소를 직접 고쳐 와도 종목을 주지 않는다.
+    const signedIn = !!(await auth())?.user?.id;
+    if (!withinTrialPoints(shared.recipe, signedIn)) {
+        return Response.json({ error: true, points: trialPoints(signedIn) }, { status: 403, headers: privateHeaders });
+    }
     try {
         // 공유 빌드 화면(/build)·메일 미리보기와 같은 이름으로 스캔을 읽는다.
         const rows = await loadMailingScan(shared.country, "member-mailing");
-        const { country, recipe } = shared;
-        const { total, ranked } = topDiscovery(rows, country, recipe);
-        const counts = Object.fromEntries(discoverySteps(recipe).map(step =>
-            [discoveryCode(country, step.recipe), applyDiscovery(rows, country, step.recipe).length]));
-        counts[discoveryCode(country, recipe)] = total;
-        return Response.json({ total, counts, rows: ranked.slice(0, TRIAL_PICKS).map(entry => entry.row), scanDate: latestScanDate(rows) }, { headers: privateHeaders });
+        return Response.json({ ...trialScan(rows, shared.country, shared.recipe), scanDate: latestScanDate(rows) }, { headers: privateHeaders });
     } catch {
         return Response.json({ error: true }, { status: 502, headers: privateHeaders });
     }

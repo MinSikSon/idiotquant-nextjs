@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
-import { ChevronRight, Lock, Mail, X } from 'lucide-react';
+import { ChevronRight, Lock, Mail, RotateCcw, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -31,6 +31,8 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
+    /** 초기화하면 돌아가는 빌드. 고른 기본 전략만 찍힌 상태다. */
+    startBuild: Build;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -207,6 +209,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
+            {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
+                disabled={spent <= editor.pointsSpent(editor.startBuild)} title={t('resetHint')}
+                onClick={() => setBuild(editor.startBuild)}><RotateCcw size={14} aria-hidden="true" />{t('reset')}</button>}
         </span>
     </>;
     const marketCounts = marketCountFor?.(build);
