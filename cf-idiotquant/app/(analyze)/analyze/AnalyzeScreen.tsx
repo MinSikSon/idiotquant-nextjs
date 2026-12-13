@@ -31,7 +31,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from '@/components/pageHeader';
-import { GradeHelp } from './components/GradeHelp';
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
 import { AnalysisConclusion, type ReasonTarget } from './components/AnalysisConclusion';
@@ -114,8 +113,8 @@ import { useStockDirectory } from '@/lib/utils/useStockDirectory';
 import {
   calculateKrNcavRatio, calculateKrNcavValue,
   calculateUsNcavRatio, calculateUsNcavValue,
-  getKrNcavGrade, getKrSRIMTargetPrice,
-  getUsNcavGrade, calculateUsSRIM,
+  getKrSRIMTargetPrice,
+  calculateUsSRIM,
 } from '@/lib/utils/financeCalc';
 
 // =========================================================================
@@ -524,24 +523,22 @@ function AnalyzeContent() {
       const per = Number(data?.kiPrice?.output?.per ?? 0);
       const eps = Number(data?.kiPrice?.output?.eps ?? 0);
       const curPrice = Number(data?.kiPrice?.output?.stck_prpr ?? 0);
-      const grade = isLoaded ? getKrNcavGrade(data.kiBS, data.kiChart) : undefined;
       const fairValue = isLoaded ? calculateKrNcavValue(data.kiBS, data.kiChart) : 0;
       const srimScore = isLoaded ? getKrSRIMTargetPrice(data.kiBS, data.kiIS, data.kiChart) : undefined;
       const stockTicker = data.kiChart?.output1?.stck_shrn_iscd
         || (/^\d{6}$/.test(name) ? name : corpCodeJson?.[name]?.stock_code ?? '');
       const bps = Number(data?.kiPrice?.output?.bps ?? 0);
-      return { ncavRatio, pbr, per, eps, bps, curPrice, grade, fairValue, srimScore, stockTicker };
+      return { ncavRatio, pbr, per, eps, bps, curPrice, fairValue, srimScore, stockTicker };
     } else {
       const ncavRatio = isLoaded ? calculateUsNcavRatio(data.finnhubData, data.usDetail) : 0;
       const pbr = Number(data?.usDetail?.output?.pbrx ?? 0);
       const per = Number(data?.usDetail?.output?.perx ?? 0);
       const eps = Number(data?.usDetail?.output?.epsx ?? 0);
       const curPrice = Number(data?.usDetail?.output?.last ?? 0);
-      const grade = isLoaded ? getUsNcavGrade(data.finnhubData, data.usDetail) : undefined;
       const fairValue = isLoaded ? calculateUsNcavValue(data.finnhubData, data.usDetail) : 0;
       const srimScore = isLoaded ? calculateUsSRIM(data.finnhubData, data.usDetail) : undefined;
       const bps = Number(data?.usDetail?.output?.bpsx ?? 0);
-      return { ncavRatio, pbr, per, eps, bps, curPrice, grade, fairValue, srimScore, stockTicker: '' };
+      return { ncavRatio, pbr, per, eps, bps, curPrice, fairValue, srimScore, stockTicker: '' };
     }
   }, [isPriceLoaded, isLoaded, krOrUs, data, name, corpCodeJson]);
 
@@ -576,11 +573,6 @@ function AnalyzeContent() {
   const marketName = krOrUs === 'US'
     ? (data?.usSearchInfo?.output?.tr_mket_name || data?.usSearchInfo?.output?.ovrs_excg_name || '')
     : (data?.kiPrice?.output?.rprs_mrkt_kor_name ?? '');
-  const gradeLabel = (() => {
-    const g: any = stockData?.grade;
-    if (!g) return null;
-    return typeof g === 'object' ? (String(g.grade || '') || null) : String(g);
-  })();
   const headerPrice = stockData
     ? currency + (krOrUs === 'US'
         ? stockData.curPrice.toFixed(2)
@@ -757,7 +749,6 @@ function AnalyzeContent() {
           <span className="shrink-0 font-semibold tabular-nums text-neutral-900 dark:text-white">{headerPrice}</span>
           {conclusion && !isDesktop && (
             <span className={styles.chapterMini} data-shown={!coverVisible || undefined} aria-hidden={coverVisible}>
-              {gradeLabel && <b>{gradeLabel}</b>}
               {`${conclusion.upside >= 0 ? '+' : '−'}${Math.abs(Math.round(conclusion.upside))}%`}
             </span>
           )}
@@ -783,7 +774,6 @@ function AnalyzeContent() {
             className={cn(PAGE_ACTION_CLS, "justify-start aria-pressed:bg-brand-light aria-pressed:text-brand-ink dark:aria-pressed:bg-brand-muted/50")}>
             <Heart size={16} fill={isInWatchlist ? 'currentColor' : 'none'} />{likeBusy ? t("saving") : isInWatchlist ? t("removeWatchlist") : t("addWatchlistButton")}
           </button>
-          {gradeLabel && <GradeHelp key={tickerLabel} grade={gradeLabel} upside={stockData?.ncavRatio ?? 0} />}
         </div> : undefined}
         tabs={isPriceLoaded && !isDesktop ? <nav aria-label={t("chapters")} className={styles.chapterIndex}>
           {DETAIL_TAB_KEYS.map((tab, index) => (
@@ -828,7 +818,7 @@ function AnalyzeContent() {
                 </p>
               )}
               {conclusion && (
-                <AnalysisConclusion conclusion={conclusion} grade={gradeLabel} met={verdict?.metCount ?? 0}
+                <AnalysisConclusion conclusion={conclusion} met={verdict?.metCount ?? 0}
                   total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
                   source={isLoaded && <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />}
                   links={isDesktop ? undefined : {

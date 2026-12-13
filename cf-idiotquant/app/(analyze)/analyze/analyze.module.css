@@ -236,7 +236,7 @@
 .evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
 .evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
-/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄과 등급, 적정가까지 비율, 현재가·적정가 막대, 이유 목록 순서다. */
+/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄과 적정가까지 비율, 현재가·적정가 막대, 이유 목록 순서다. */
 .conclusion {
   position: relative;
   margin-top: 40px;
@@ -252,11 +252,9 @@
 .windowBar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 2px solid var(--service-ink); border-radius: 16px 16px 0 0; background: var(--service-soft); }
 :global(.dark) .windowBar { border-bottom-color: var(--service-card-border); }
 .windowBar .conclusionEyebrow { color: var(--service-ink); }
-/* 결론 문장 옆에 등급, 그 아래 이 카드의 답인 적정가까지 비율을 가장 크게 둔다. 주황은 이 비율 하나에만 쓴다. */
+/* 결론 문장 아래에 적정가까지 비율을 가장 크게 둔다. 주황은 이 비율 하나에만 쓴다. */
 .conclusionBody { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px 6px; }
 .conclusionHeadline { font-size: 1.0625rem; font-weight: 720; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
-.conclusionGrade { display: flex; flex: none; flex-direction: column; align-items: center; font-size: 0.625rem; font-weight: 700; letter-spacing: .06em; color: var(--service-muted); }
-.conclusionGrade b { display: grid; place-items: center; width: 30px; height: 30px; margin-top: 2px; border: 2px solid var(--service-ink); border-radius: 6px; color: var(--service-ink); font-size: 1.0625rem; }
 .conclusionHero { padding: 0 14px; font-variant-numeric: tabular-nums; }
 .conclusionHero dt { font-size: 0.75rem; font-weight: 700; color: var(--service-muted); }
 .conclusionUpside { font-size: 3.25rem; font-weight: 850; line-height: 1.05; letter-spacing: -.04em; color: var(--service-accent-ink); }
@@ -409,10 +407,9 @@
 .chapterPill[aria-current] > span { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
 .chapterPill:focus-visible { outline: none; }
 .chapterPill:focus-visible > span { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
-/* 표지가 지나가면 가격 옆에 등급과 적정가까지 남은 비율이 나타난다. */
+/* 표지가 지나가면 가격 옆에 적정가까지 남은 비율이 나타난다. */
 .chapterMini { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: 4px; font-size: 0.75rem; font-weight: 800; color: var(--service-accent-ink); opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
 .chapterMini[data-shown] { opacity: 1; }
-.chapterMini b { display: grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; font-size: 0.625rem; font-weight: 900; }
 .coverSource:empty { display: none; }
 .coverSource { padding: 8px 14px; border-top: 1px solid var(--service-line); }
 .coverSource aside { margin: 0; padding: 0; border: 0; background: none; }

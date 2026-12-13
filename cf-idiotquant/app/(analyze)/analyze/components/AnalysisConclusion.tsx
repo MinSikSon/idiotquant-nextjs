@@ -23,8 +23,8 @@ export interface ReasonLinks {
 }
 export type ReasonTarget = 'strategy' | 'metrics';
 
-export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links, source }: {
-  conclusion: Conclusion; grade: string | null; met: number; total: number; isUs: boolean; links?: ReasonLinks; source?: ReactNode;
+export function AnalysisConclusion({ conclusion, met, total, isUs, links, source }: {
+  conclusion: Conclusion; met: number; total: number; isUs: boolean; links?: ReasonLinks; source?: ReactNode;
 }) {
   const t = useTranslations('analysis.conclusion');
   const locale = useLocale();
@@ -68,7 +68,6 @@ export function AnalysisConclusion({ conclusion, grade, met, total, isUs, links,
         <h2 id={`${id}-title`} className={styles.conclusionHeadline}>
           {t.rich(conclusion.stance, { mark: chunks => chunks, br: () => <br /> })}
         </h2>
-        {grade && <p className={styles.conclusionGrade}>{t('grade')}<b>{grade}</b></p>}
       </div>
       <dl className={styles.conclusionHero}>
         <dt>{cheap ? t('toFair') : t('overFair')}</dt>
