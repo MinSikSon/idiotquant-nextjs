@@ -1438,7 +1438,7 @@
     "mailing7": "You can put stocks from the email and stocks you found yourself side by side on the compare screen. Pick a date to see that day's price. Key financial metrics are current, so read them separately from that day's price. With several candidates, you can see differences in earnings size and asset mix on one screen.",
     "mailing8": "The email also shows the gap between the latest quarter's price and each strategy's fair value. Check the financial items used in the calculation in stock analysis. After signing in, you can change your email address or unsubscribe in email settings.",
     "mailing9": "For a company you have not seen before, start with the strategy shown in the email. Then see on the analysis screen how far the current price is from fair value. If you want other candidates, find stocks in the same market on the screener.",
-    "mailing10": "When comparing profitability, separate the size of earnings from the margin. Even for companies with different revenue sizes, margins for the same period show how much of revenue was left as profit. When looking at past prices, check the reference date and the actual trading date. Do not read results published later as if they were known at the time.",
+    "mailing10": "When comparing profitability, separate the size of earnings from the margin. Even for companies with different revenue sizes, margins for the same period show how much of revenue was left as profit. When looking at past prices, do not read results published later as if they were known at the time.",
     "pricing": "Pricing",
     "terms": "Terms",
     "privacy": "Privacy Policy",
