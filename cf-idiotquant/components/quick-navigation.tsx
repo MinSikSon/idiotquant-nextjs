@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
@@ -38,6 +38,10 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
     return key ? { ...command, description: t(key), keywords: [command.keywords, command.description].filter(Boolean).join(" ") } : command;
   }), [items, t]);
   const results = useMemo(() => searchNavigation(commands, query), [commands, query]);
+  // 단축키 안내는 이 사람에게 보이는 메뉴만 적는다.
+  const locale = useLocale();
+  const shortcuts = commands.filter(command => command.shortcut);
+  const joiner = locale === "en" ? ", " : "·";
 
   const open = useCallback(() => {
     setQuery("");
@@ -118,7 +122,9 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
           )) : <p role="status" className="px-3 py-8 text-center text-sm text-neutral-600 dark:text-neutral-400">{t("empty")}</p>}
         </div>
         <div className="flex items-center gap-4 border-t border-neutral-200 px-4 py-3 text-[11px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"><span><kbd>↑ ↓</kbd> {t("select")}</span><span><kbd>Enter</kbd> {t("navigate")}</span><span><kbd>Esc</kbd> {t("dismiss")}</span><span><kbd>/</kbd> {t("pageInput")}</span></div>
-        <p className="px-4 pb-3 text-[11px] text-neutral-600 dark:text-neutral-400">{t("shortcuts", { option })}</p>
+        {shortcuts.length > 0 && <p className="px-4 pb-3 text-[11px] text-neutral-600 dark:text-neutral-400">{t("shortcuts", {
+          option, keys: shortcuts.map(command => command.shortcut).join(joiner), names: shortcuts.map(command => command.label).join(joiner),
+        })}</p>}
       </dialog>, document.body)}
     </>
   );

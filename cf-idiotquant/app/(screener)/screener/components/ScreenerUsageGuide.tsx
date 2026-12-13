@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 
 const topics = ["guideStrategies", "guideFilters", "guideRisk", "guideWatch", "guideCompare"] as const;
 
-export default function ScreenerUsageGuide() {
+/** 종목 비교는 관리자만 쓰므로 그 안내도 관리자에게만 보인다. */
+export default function ScreenerUsageGuide({ isAdmin }: { isAdmin: boolean }) {
   const t = useTranslations("screener");
     return (
         <details className="group">
@@ -12,7 +13,7 @@ export default function ScreenerUsageGuide() {
                 <span aria-hidden="true" className="hidden text-neutral-400 group-open:inline">−</span>
             </summary>
             <ul className="grid gap-4 px-3 py-3">
-                {topics.map(topic => (
+                {topics.filter(topic => isAdmin || topic !== "guideCompare").map(topic => (
                     <li key={topic}>
                         <h2 className="text-sm font-semibold">{t(topic)}</h2>
                         <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{t(`${topic}Desc`)}</p>

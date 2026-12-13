@@ -20,6 +20,8 @@ type Preview = { stocks: { ticker: string; name: string }[] } | { error: true };
 const stepTitles = { mail: "stepMail", 1: "step1", 2: "step2", 3: "step3" } as const;
 const researchParagraphs = ["research0", "research1", "research2", "research3", "research4", "research5", "research6", "research7"] as const;
 const mailingParagraphs = ["mailing0", "mailing1", "mailing2", "mailing3", "mailing4", "mailing5", "mailing6", "mailing7", "mailing8", "mailing9", "mailing10"] as const;
+// 종목 비교 화면을 설명하는 문단. 종목 비교는 관리자만 쓰므로 관리자에게만 보인다.
+const compareParagraphs = new Set<string>(["research6", "mailing7"]);
 const rounds = [0, 1, 2] as const;
 
 const button = `service-button ${styles.control} px-3 py-2`;
@@ -122,10 +124,10 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                             {t.rich("adminAnalyze", { link: chunks => <Link href="/analyze">{chunks}</Link> })}
                         </p>
                         </>}
-                        {researchParagraphs.map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
+                        {researchParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
                     </section>
                     <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label={t("mailingLabel")}>
-                        {mailingParagraphs.map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
+                        {mailingParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
                     </section>
                 </div>
                 <footer className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
