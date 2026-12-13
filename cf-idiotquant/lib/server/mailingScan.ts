@@ -1,6 +1,6 @@
 import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(screener)/screener/filters";
 import { createTranslator } from "next-intl";
-import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type Build, type SkillId } from "@/app/(screener)/screener/build";
+import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -77,9 +77,9 @@ function stockName(row: ScanRow, country: Market, locale: MailingLocale) {
 
 /** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개.
  *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. 문구는 locale 언어로 적는다.
- *  off 는 메일 화면에서 꺼 둔 스킬이다. 종목·조건·이름은 그 스킬을 빼고 고르고, 트리·포인트·링크는 찍은 빌드 그대로 둔다. */
-export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko", off: readonly SkillId[] = []) {
-    const active = activeBuild(build, off);
+ *  applied 는 메일 화면에서 낮추거나 꺼 둔 스킬의 적용 레벨이다. 종목·조건·이름은 그 레벨로 고르고, 트리·포인트·링크는 찍은 빌드 그대로 둔다. */
+export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko", applied: AppliedLevels = {}) {
+    const active = activeBuild(build, applied);
     const t = locale === "ko" ? null
         : createTranslator({ locale, messages: translations[locale], namespace: "investmentBuild" }) as unknown as BuildTranslate;
     const words = t && buildWords(t, country);
@@ -101,7 +101,7 @@ export function mailingPicks(rows: ScanRow[], country: Market, build: Build, loc
             tiers: tree.tiers.map(tier => tier.map(node => ({ ...node, icon: words.icon(node.id) }))) })) : trees,
         funnel: funnelSteps(build).map(step => ({
             label: !t || !words ? step.label : step.tree ? `+ ${words.tree(step.tree).label}` : t("funnelAll"),
-            count: filterMailingScan(rows, country, activeBuild(step.build, off)).length,
+            count: filterMailingScan(rows, country, activeBuild(step.build, applied)).length,
         })),
     };
 }

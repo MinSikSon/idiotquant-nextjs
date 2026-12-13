@@ -51,8 +51,9 @@ test('얼리액세스를 고르면 메일 신청 뒤 얼리액세스 시작으�
 
 test('메일 조건은 꺼 둔 스킬을 담아 저장하고 그대로 다시 읽는다', () => {
     const { build } = parseMailingPreference('KR,US:210000000000000')!;
-    const preference = mailingPreference(['US', 'KR'], build, ['pbr']);
+    const preference = mailingPreference(['US', 'KR'], build, { pbr: 0 });
     assert.equal(preference, 'KR,US:210000000000000.100000000000000');
-    assert.deepEqual(parseMailingPreference(preference), { markets: ['KR', 'US'], build, off: ['pbr'] });
-    assert.deepEqual(parseMailingPreference(DEFAULT_MAILING_PREFERENCE)?.off, []);
+    assert.deepEqual(parseMailingPreference(preference), { markets: ['KR', 'US'], build, applied: { pbr: 0 } });
+    assert.equal(mailingPreference(['KR'], build, { pbr: 1 }), 'KR:210000000000000.200000000000000', '1레벨로 적용');
+    assert.deepEqual(parseMailingPreference(DEFAULT_MAILING_PREFERENCE)?.applied, {});
 });

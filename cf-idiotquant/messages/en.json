@@ -1609,6 +1609,7 @@
     "nodeLabel": "{name}, level {level}/{max}",
     "nodeInactive": "{name}, level {level} of {max}, inactive",
     "nodeSwitch": "Apply {name} filter",
+    "appliedTag": "Applied",
     "nodeLocked": "{name}, level {level}/{max}, locked: {requirement}",
     "nodeReady": "{name}, ready to unlock",
     "treeReady": "Has skills ready to unlock",

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD, scoreByBuild } from '@/app/(screener)/screener/build';
 import {
     DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, conditionUnlocked, discoveryCode, discoveryPoints, discoverySkillsFor, discoverySteps,
-    isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe,
+    isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, applyDiscoveryLevel, withDiscoveryBuild, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 
 const rows = [
@@ -75,7 +75,7 @@ test('기존 그레이엄과 미국 PER 링크의 흑자 조건을 유지하고 
         assert.ok(restored);
         assert.deepEqual(applyDiscovery([profitable, loss], 'US', restored.recipe), [profitable]);
         const withProfit = { ...restored.recipe, build: { ...restored.recipe.build, profit: 1 } };
-        assert.deepEqual(applyDiscovery([profitable, loss], 'US', toggleDiscoverySkill(withProfit, 'profit')), [profitable, loss]);
+        assert.deepEqual(applyDiscovery([profitable, loss], 'US', applyDiscoveryLevel(withProfit, 'profit', 0)), [profitable, loss]);
     }
 });
 
@@ -116,7 +116,7 @@ test('발굴 점수는 선택한 조건의 지표로 계산한다', () => {
     const ncav = switchStrategy(EMPTY_RECIPE, 'ncav');
     const scored = rankDiscovery(applyDiscovery(rows, 'KR', ncav), ncav);
     assert.deepEqual(scored?.map(entry => entry.row.ticker), ['3']);
-    const pbrOff = toggleDiscoverySkill(ncav, 'pbr');
+    const pbrOff = applyDiscoveryLevel(ncav, 'pbr', 0);
     assert.deepEqual(tickers(pbrOff), ['1', '3'], 'PBR을 꺼도 NCAV는 적용한다');
     const ncavOnly = rankDiscovery(applyDiscovery(rows, 'KR', pbrOff), pbrOff);
     assert.deepEqual(ncavOnly?.map(entry => entry.reasons.map(reason => reason.label)), [['NCAV'], ['NCAV']]);
@@ -144,7 +144,7 @@ test('선행 스킬을 꺼도 후행 스킬을 추가하고 독립적으로 적�
     assert.equal(locked, EMPTY_BUILD);
     const floor = startingConditions('magic_formula');
     const original = switchStrategy(EMPTY_RECIPE, 'magic_formula');
-    const roeOff = toggleDiscoverySkill(original, 'roe');
+    const roeOff = applyDiscoveryLevel(original, 'roe', 0);
     assert.equal(discoveryPoints(roeOff.build), discoveryPoints(original.build));
     assert.equal(roeOff.build.roe, 2);
     assert.ok(conditionUnlocked(roeOff.build, skill('tax')));
@@ -154,23 +154,38 @@ test('선행 스킬을 꺼도 후행 스킬을 추가하고 독립적으로 적�
     const candidates = tickers(withTax);
     assert.deepEqual(candidates, [], 'ROE가 꺼져도 법인세 조건은 적용한다');
     assert.deepEqual(discoverySteps(withTax).map(step => tickers(step.recipe).length), [5, 2, 0]);
-    const bothOff = toggleDiscoverySkill(withTax, 'tax');
+    const bothOff = applyDiscoveryLevel(withTax, 'tax', 0);
     assert.deepEqual(tickers(bothOff), ['3', '4']);
-    assert.deepEqual(tickers(toggleDiscoverySkill(bothOff, 'roe')), ['4'], 'ROE를 켜도 법인세는 꺼져 있다');
+    assert.deepEqual(tickers(applyDiscoveryLevel(bothOff, 'roe', bothOff.build.roe)), ['4'], 'ROE를 켜도 법인세는 꺼져 있다');
     assert.deepEqual(readDiscoveryCode(discoveryCode('KR', bothOff)), {
         country: 'KR', recipe: { ...bothOff, build: { ...bothOff.build, graham: 0 } },
     });
     const released = withDiscoveryBuild(bothOff, changeCondition(bothOff.build, floor, skill('tax'), 0));
-    assert.deepEqual(released.disabled, ['roe']);
+    assert.deepEqual(released.applied, { roe: 0 });
+});
+
+test('찍은 레벨 안에서 낮은 레벨로 적용하고, 링크에 그대로 싣는다', () => {
+    const recipe: DiscoveryRecipe = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 2 } };
+    const lowered = applyDiscoveryLevel(recipe, 'pbr', 1);
+    assert.deepEqual(lowered.applied, { pbr: 1 });
+    assert.equal(lowered.build.pbr, 2, '찍은 레벨과 포인트는 그대로');
+    assert.deepEqual(tickers(lowered), tickers({ ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, pbr: 1 } }));
+    assert.equal(applyDiscoveryLevel(lowered, 'pbr', 2).applied, undefined, '찍은 레벨로 되돌리면 적용 레벨 표시를 지운다');
+    const code = discoveryCode('KR', lowered);
+    assert.match(code, /\.2[0]+$/);
+    assert.deepEqual(readDiscoveryCode(code)?.recipe, { ...lowered, build: { ...lowered.build, graham: 0, tax: 0 } });
+    assert.equal(readDiscoveryCode(code.replace(/\.2([0]+)$/, '.3$1')), null, '찍은 레벨 이상으로 적용한 링크');
+    const raised = withDiscoveryBuild(lowered, { ...lowered.build, pbr: 3 });
+    assert.equal(raised.applied, undefined, '레벨을 올리면 올린 레벨로 적용한다');
 });
 
 test('선행 포인트를 회수하면 꺼 둔 후행 스킬도 해제하고 비활성 표시를 지운다', () => {
     const started = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, profit: 1, roe: 2, tax: 1 } };
-    const disabled = toggleDiscoverySkill(started, 'tax');
+    const disabled = applyDiscoveryLevel(started, 'tax', 0);
     const next = withDiscoveryBuild(disabled, changeCondition(disabled.build, EMPTY_BUILD, skill('profit'), 0));
     assert.equal(next.build.roe, 0);
     assert.equal(next.build.tax, 0);
-    assert.equal(next.disabled, undefined);
+    assert.equal(next.applied, undefined);
 });
 
 test('기존 공유 링크를 읽고 선행 스킬을 배정하되 원래 꺼져 있던 조건은 그대로 둔다', () => {
@@ -179,6 +194,6 @@ test('기존 공유 링크를 읽고 선행 스킬을 배정하되 원래 꺼져
     const restored = readDiscoveryCode(oldCode);
     assert.ok(restored);
     assert.equal(restored.recipe.build.pbr, 1);
-    assert.deepEqual(restored.recipe.disabled, ['pbr']);
+    assert.deepEqual(restored.recipe.applied, { pbr: 0 });
     assert.deepEqual(tickers(restored.recipe), ['1', '4', '5']);
 });
