@@ -163,26 +163,54 @@ export function readBuildDigits(digits: string) {
     return valid ? build : null;
 }
 
-/** 메일 화면에서 꺼 둔 스킬을 뺀 빌드. 레벨과 포인트는 그대로 두고 종목을 고를 때만 이것을 쓴다. */
-export const activeBuild = (build: Build, off: readonly SkillId[]): Build =>
-    off.length ? { ...build, ...Object.fromEntries(off.map(id => [id, 0])) } : build;
+/** 찍은 레벨보다 낮게 적용한 스킬. 0이면 꺼 둔 것이다. 찍은 레벨 그대로 쓰는 스킬은 적지 않는다. */
+export type AppliedLevels = Partial<Record<ConditionId, number>>;
 
-/** 빌드 숫자 뒤에 꺼 둔 스킬을 스킬 순서대로 0/1 한 자리씩 붙인다. 꺼 둔 스킬이 없으면 빌드 숫자만이다.
- *  예: 210101100000000.001000000000000 */
-export function buildSetting(build: Build, off: readonly SkillId[]) {
-    const flags = SKILLS.map(skill => off.includes(skill.id) && build[skill.id] > 0 ? '1' : '0').join('');
-    return flags.includes('1') ? `${buildDigits(build)}.${flags}` : buildDigits(build);
+/** 적용 레벨로 낮춘 빌드. 레벨과 포인트는 그대로 두고 종목을 고를 때만 이것을 쓴다. */
+export const activeBuild = (build: Build, applied: AppliedLevels): Build =>
+    Object.fromEntries(SKILLS.map(skill => [skill.id, Math.min(build[skill.id], applied[skill.id] ?? build[skill.id])])) as Build;
+
+/** 스킬 하나의 적용 레벨을 바꾼다. 찍은 레벨 이상이면 목록에서 뺀다. */
+export function withAppliedLevel(build: Partial<Record<ConditionId, number>>, applied: AppliedLevels, id: ConditionId, level: number): AppliedLevels {
+    const next = { ...applied };
+    if (level < (build[id] ?? 0)) next[id] = level;
+    else delete next[id];
+    return next;
 }
 
-/** buildSetting 을 읽는다. 같은 설정은 한 가지로만 적히게, 레벨이 없는 스킬을 끈 값이나 0 뿐인 꼬리는 받지 않는다. */
+/** 찍은 레벨을 바꾼 뒤에도 남는 적용 레벨. 새로 올린 스킬은 올린 레벨 그대로 쓰고, 찍은 레벨 이상이 된 값은 뺀다. */
+export function keptAppliedLevels(previous: Partial<Record<ConditionId, number>>, build: Partial<Record<ConditionId, number>>, applied: AppliedLevels): AppliedLevels {
+    return Object.fromEntries(Object.entries(applied).filter(([id, level]) => {
+        const now = build[id as ConditionId] ?? 0;
+        return now <= (previous[id as ConditionId] ?? 0) && level! < now;
+    }));
+}
+
+/** 빌드 숫자 뒤에 스킬 순서대로 한 자리씩 적용 레벨을 붙인다. 0은 찍은 레벨 그대로, 1은 끔, 2·3은 1·2레벨로 적용.
+ *  낮춰 둔 스킬이 없으면 빌드 숫자만이다. 예: 210101100000000.001000000000000 */
+export function buildSetting(build: Build, applied: AppliedLevels) {
+    const flags = SKILLS.map(skill => {
+        const level = applied[skill.id];
+        return level === undefined || level >= build[skill.id] ? '0' : String(level + 1);
+    }).join('');
+    return /[^0]/.test(flags) ? `${buildDigits(build)}.${flags}` : buildDigits(build);
+}
+
+/** buildSetting 을 읽는다. 같은 설정은 한 가지로만 적히게, 찍은 레벨 이상을 적용한 값이나 0 뿐인 꼬리는 받지 않는다. */
 export function readBuildSetting(value: string) {
     const [digits, flags, ...rest] = value.split('.');
     const build = rest.length === 0 ? readBuildDigits(digits) : null;
     if (!build) return null;
-    if (flags === undefined) return { build, off: [] as SkillId[] };
-    if (!/^[01]+$/.test(flags) || flags.length !== SKILLS.length) return null;
-    const off = SKILLS.filter((_, index) => flags[index] === '1').map(skill => skill.id);
-    return off.length && off.every(id => build[id] > 0) ? { build, off } : null;
+    if (flags === undefined) return { build, applied: {} as AppliedLevels };
+    if (!/^[0-3]+$/.test(flags) || flags.length !== SKILLS.length || !/[^0]/.test(flags)) return null;
+    const applied: AppliedLevels = {};
+    for (const [index, skill] of SKILLS.entries()) {
+        if (flags[index] === '0') continue;
+        const level = Number(flags[index]) - 1;
+        if (level >= build[skill.id]) return null;
+        applied[skill.id] = level;
+    }
+    return { build, applied };
 }
 
 // 시장 한 글자 + 레벨 숫자. 서버 저장 없이 같은 빌드를 다시 연다.

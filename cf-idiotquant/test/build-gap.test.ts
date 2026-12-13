@@ -37,7 +37,7 @@ test("조건마다 경계 바로 안쪽은 스크리너를 넘고 바로 바깥�
         const priced = gap.checks.filter(check => check.range);
         assert.ok(priced.length > 0, `${name}: 주가로 움직이는 조건이 있다`);
         for (const check of priced) {
-            const alone = { ...r, disabled: gap.checks.filter(other => other.skill !== check.skill).map(other => other.skill) };
+            const alone = { ...r, applied: Object.fromEntries(gap.checks.filter(other => other.skill !== check.skill).map(other => [other.skill, 0])) };
             assert.equal(check.pass, inScreener(ROW, alone), `${name}/${check.skill}: 지금 판정이 스크리너와 같다`);
             const { min, max } = check.range!;
             if (max !== null) {
@@ -69,8 +69,13 @@ test("그레이엄 기준은 PER·PBR 이 함께 움직여 주가의 제곱으�
     assert.equal(Math.round(graham.range!.max!), Math.round(12340 * Math.sqrt(22.5 / (14.2 * 0.6))));
 });
 
+test("낮게 적용한 조건은 그 레벨로 판정한다", () => {
+    const gap = buildGap(ROW, "KR", recipe({ pbr: 1, per: 2 }, { applied: { per: 1 } }))!;
+    assert.equal(gap.checks.find(check => check.skill === "per")!.level, 1);
+});
+
 test("꺼 둔 조건은 판정에서 빠진다", () => {
-    const r = recipe({ pbr: 1, per: 2 }, { disabled: ["per"] });
+    const r = recipe({ pbr: 1, per: 2 }, { applied: { per: 0 } });
     const gap = buildGap(ROW, "KR", r)!;
     const per = gap.checks.find(check => check.skill === "per")!;
     assert.equal(per.off, true);

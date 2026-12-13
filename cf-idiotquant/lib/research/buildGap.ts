@@ -90,11 +90,14 @@ export function buildGap(row: ScanRow, country: Country, saved: DiscoveryRecipe)
     const passesWith = (only: DiscoveryRecipe) => (candidate: ScanRow) => applyDiscovery([candidate], country, only).length === 1;
     const active = DISCOVERY_SKILLS.filter(skill => conditionLevel(recipe.build, skill.id) > 0 && conditionUnlocked(recipe.build, skill));
     const checks = active.map((skill): GapCheck => {
-        const off = recipe.disabled?.includes(skill.id) ?? false;
-        // 다른 조건을 모두 끄고 이 조건 하나만 건다. 기본 전략의 판정식도 스크리너와 같이 따라온다.
-        const alone = passesWith({ ...recipe, disabled: active.filter(other => other.id !== skill.id).map(other => other.id) });
+        const invested = conditionLevel(recipe.build, skill.id);
+        const applied = Math.min(invested, recipe.applied?.[skill.id] ?? invested);
+        const off = applied === 0;
+        // 다른 조건을 모두 끄고 이 조건 하나만 적용 레벨로 건다. 기본 전략의 판정식도 스크리너와 같이 따라온다.
+        const alone = passesWith({ ...recipe, applied: { ...recipe.applied,
+            ...Object.fromEntries(active.filter(other => other.id !== skill.id).map(other => [other.id, 0])) } });
         return {
-            skill: skill.id, level: conditionLevel(recipe.build, skill.id), off, value: metric(row, skill.id, country),
+            skill: skill.id, level: off ? invested : applied, off, value: metric(row, skill.id, country),
             pass: !off && alone(row), range: off ? null : solveRange(row, price, alone),
         };
     });

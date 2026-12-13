@@ -1,5 +1,5 @@
 import { earlyAccessStartPath } from "@/lib/researchAccess";
-import { EMPTY_BUILD, buildDigits, buildSetting, readBuildSetting, type Build, type SkillId } from "@/app/(screener)/screener/build";
+import { EMPTY_BUILD, buildDigits, buildSetting, readBuildSetting, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 
 export const mailingMarkets = [
     { id: "KR", flag: "🇰🇷" },
@@ -12,11 +12,11 @@ export type MailingMarket = (typeof mailingMarkets)[number]["id"];
 export const mailingCriteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가"]; // i18n-ignore: 온보딩 옛 조건 선택이 쓰는 값(온보딩은 다른 작업자 담당)
 
 /** 메일 조건은 "시장:빌드 숫자" 한 줄이다. 예: KR,US:21010110000
- *  꺼 둔 스킬이 있으면 빌드 숫자 뒤에 점과 0/1 꼬리가 붙는다(buildSetting). */
+ *  낮추거나 꺼 둔 스킬이 있으면 빌드 숫자 뒤에 점과 적용 레벨 꼬리가 붙는다(buildSetting). */
 export const DEFAULT_MAILING_PREFERENCE = `KR,US:${buildDigits(EMPTY_BUILD)}`;
 
-export function mailingPreference(markets: MailingMarket[], build: Build, off: readonly SkillId[] = []) {
-    return `${[...markets].sort().join(",")}:${buildSetting(build, off)}`;
+export function mailingPreference(markets: MailingMarket[], build: Build, applied: AppliedLevels = {}) {
+    return `${[...markets].sort().join(",")}:${buildSetting(build, applied)}`;
 }
 
 export function parseMailingPreference(value: unknown) {

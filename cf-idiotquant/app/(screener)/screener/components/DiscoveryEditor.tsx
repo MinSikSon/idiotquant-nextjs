@@ -9,7 +9,7 @@ import { BUILD_POINTS } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_PRESETS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, toggleDiscoverySkill, withDiscoveryBuild, type DiscoveryRecipe, type DiscoveryStrategy,
+    discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe, type DiscoveryStrategy,
 } from '../discovery';
 import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
 import styles from './build.module.css';
@@ -112,14 +112,14 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         <h2 className={styles.step}><i>2</i>{t('buildStep')}<small>{t('buildStepHint')}</small></h2>
         <InvestmentBuild
             country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
-            countFor={build => countFor({ ...recipe, build })}
+            countFor={(build, full) => countFor(withoutApplied({ ...recipe, build }, full))}
             onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
             onApply={onApply}
             applyLabel={applyLabel}
-            marketCountFor={marketCountFor && (build => marketCountFor({ ...recipe, build }))}
+            marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
             activation={{
-                isDisabled: id => recipe.disabled?.includes(id) ?? false,
-                toggle: id => onChange(toggleDiscoverySkill(recipe, id)),
+                appliedLevel: id => recipe.applied?.[id] ?? conditionLevel(recipe.build, id),
+                apply: (id, level) => onChange(applyDiscoveryLevel(recipe, id, level)),
             }}
             editor={{
                 build: recipe.build,

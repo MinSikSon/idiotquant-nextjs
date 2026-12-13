@@ -36,20 +36,21 @@ export type BuildEditorOptions = {
 export type MarketCount = { label: string; date?: string; count: number | null };
 
 /** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
+ *  full 을 주면 그 스킬은 적용 레벨을 낮춰 뒀어도 빌드의 레벨 그대로 센다(스킬 창의 레벨 줄).
  *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
     applyLabel, countLabel, marketCountFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
-    countFor: (build: Build) => number | null;
+    countFor: (build: Build, full?: ConditionId) => number | null;
     onApply: (build: Build, filters: Required<BuildFilters>) => void;
     onBuildChange?: (build: Build) => void;
     onSharePathChange?: (path?: string) => void;
     applyLabel?: string;
     countLabel?: string;
     /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. 스킬 시트의 레벨별 수도 시장마다 적는다. */
-    marketCountFor?: (build: Build) => MarketCount[];
+    marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
     /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
     onCountsClick?: () => void;
     countsLabel?: string;
@@ -61,8 +62,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onShare?: () => void;
     /** 본 적이 있어도 들어올 때마다 사용법을 띄운다(로그인 전 메일 화면). */
     guideEveryVisit?: boolean;
-    /** 찍은 스킬을 눌러 스위치로 켜고 끈다. 끈 스킬은 레벨·포인트를 두고 조건에서만 빠진다. */
-    activation?: { isDisabled: (id: ConditionId) => boolean; toggle: (id: ConditionId) => void };
+    /** 찍은 스킬을 눌러 스위치로 켜고 끄고, 스킬 창에서 찍은 레벨 안의 적용 레벨을 고른다.
+     *  적용 레벨을 낮추거나 끈 스킬은 레벨·포인트를 두고 조건에서만 낮아진다. */
+    activation?: { appliedLevel: (id: ConditionId) => number; apply: (id: ConditionId, level: number) => void };
     editor?: BuildEditorOptions;
 }) {
     const defaults = useTranslations('investmentBuild');
@@ -170,7 +172,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </span>
     </>;
     const skill = allSkills.find(item => item.id === selected);
-    const inactive = !!(skill && levelOf(skill.id) > 0 && activation?.isDisabled(skill.id));
+    const appliedOf = (id: ConditionId) => activation ? Math.min(levelOf(id), activation.appliedLevel(id)) : levelOf(id);
+    const inactive = !!(skill && levelOf(skill.id) > 0 && appliedOf(skill.id) === 0);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
@@ -253,7 +256,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const bonus = base > 0 && level === base;
                             const locked = !unlocked(entry);
                             const ready = isReady(entry);
-                            const inactive = level > 0 && activation?.isDisabled(entry.id);
+                            const applied = appliedOf(entry.id);
+                            const inactive = level > 0 && applied === 0;
                             const chosen = selected === entry.id;
                             const open = !!activation && level > 0 && !locked && chosen;
                             const name = text.skillName(entry.id);
@@ -269,7 +273,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 'data-inactive': inactive || undefined,
                             };
                             const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
-                            const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} />)}</span>;
+                            const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} data-unapplied={(index < level && index >= applied) || undefined} />)}</span>;
                             // 조건 문구·잠금 조건은 노드를 눌러 여는 창에서 보여 준다.
                             const caption = <span className={styles.name}>{name}</span>;
                             if (activation && level > 0 && !locked) {
@@ -279,7 +283,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                         aria-checked={open ? !inactive : undefined} aria-expanded={open ? undefined : false}
                                         aria-haspopup={open ? undefined : 'dialog'} aria-controls={chosen ? SKILL_PANEL_ID : undefined}
                                         aria-label={open ? t('nodeSwitch', { name }) : label}
-                                        onClick={() => open ? activation.toggle(entry.id) : setSelected(entry.id)}>
+                                        onClick={() => open ? activation.apply(entry.id, inactive ? level : 0) : setSelected(entry.id)}>
                                         {open && <span className={styles.switchTrack} aria-hidden="true" />}
                                         {icon}
                                         {!open && <>{pips}{caption}</>}
@@ -337,15 +341,23 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     {skill.levels(country).map((level, index) => {
                         const rowLevel = index + 1;
                         const hidden = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)));
-                        const at = hidden ? null : countFor(withNewLevel(skill, rowLevel));
-                        const byMarket = hidden ? undefined : marketCountFor?.(withNewLevel(skill, rowLevel));
+                        const at = hidden ? null : countFor(withNewLevel(skill, rowLevel), skill.id);
+                        const byMarket = hidden ? undefined : marketCountFor?.(withNewLevel(skill, rowLevel), skill.id);
+                        // 찍은 레벨까지의 줄은 눌러서 그 레벨로 적용한다.
+                        const choosable = !!activation && rowLevel <= levelOf(skill.id);
+                        const current = appliedOf(skill.id) === rowLevel;
+                        const lowered = current && rowLevel < levelOf(skill.id);
                         const label = editor && rowLevel <= floor(skill.id)
                             ? editor.usesStandardPresetLevels(skill.id)
                                 ? t('presetLevel', { label: text.levelLabel(skill, index) })
                                 : t('basePoints', { points: rowLevel })
                             : text.levelLabel(skill, index);
-                        return <li key={level.label} aria-current={levelOf(skill.id) === rowLevel ? 'true' : undefined}>
-                            <span>{t('levelRow', { level: rowLevel, label })}</span>
+                        const rowText = <span>{t('levelRow', { level: rowLevel, label })}{lowered && <em className={styles.appliedTag}>{t('appliedTag')}</em>}</span>;
+                        return <li key={level.label} aria-current={current ? 'true' : undefined} data-choosable={choosable || undefined}>
+                            {choosable
+                                ? <button type="button" role="radio" aria-checked={current} className={`service-button-quiet ${styles.levelChoice}`}
+                                    onClick={() => activation!.apply(skill.id, rowLevel)}>{rowText}</button>
+                                : rowText}
                             {byMarket
                                 ? <span className={styles.levelMarkets}>{byMarket.map(market => <span key={market.label}><small>{market.label}</small><b className="tabular-nums">{shown(market.count)}</b></span>)}</span>
                                 : <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>}

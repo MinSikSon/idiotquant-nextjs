@@ -75,6 +75,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .pips { display: flex; gap: 3px; margin-top: 7px; padding: 0 3px; background: var(--build-paper); }
 .pips i { display: block; width: 14px; height: 5px; border-radius: 2px; border: 1.2px solid var(--build-edge); }
 .pips i[data-on="true"] { background: var(--build-on); }
+.pips i[data-unapplied] { background: transparent; border-style: dashed; }
 .node[data-state="locked"] .pips i { border-color: var(--build-line); }
 .name { margin-top: 5px; padding: 0 4px; background: var(--build-paper); font-size: .8125rem; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .node[data-state="locked"] .name { color: var(--build-muted); }
@@ -114,6 +115,13 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .levels li[aria-current="true"] { color: var(--build-on-ink); font-weight: 700; }
 .levels li[aria-current="true"] > span { color: var(--build-on-ink); }
 .levels li[aria-current="true"] > span:first-child { background: linear-gradient(transparent 55%, var(--build-mark) 55%); }
+/* 메일·발굴 편집기: 찍은 레벨까지의 줄은 눌러서 적용 레벨로 고른다. 찍지 않은 위 레벨은 흐리게 둔다. */
+.levelChoice { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; gap: 10px; color: inherit; font: inherit; text-align: left; }
+.levelChoice::before { content: ""; flex-shrink: 0; width: 18px; height: 18px; border: 1.5px solid var(--build-edge); border-radius: 50%; }
+.levelChoice[aria-checked="true"]::before { background: radial-gradient(circle, var(--build-ink) 0 4px, transparent 4.5px); }
+.levels li[aria-current="true"] .levelChoice > span { background: linear-gradient(transparent 55%, var(--build-mark) 55%); }
+.levels:has(li[data-choosable]) li:not([data-choosable]) { color: var(--build-muted); padding-left: 28px; }
+.appliedTag { margin-left: 6px; padding: 0 6px; border: 1.2px solid var(--build-edge); border-radius: 999px; font-size: .6875rem; font-style: normal; font-weight: 700; white-space: nowrap; }
 .levelMarkets { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 4.5rem); color: var(--build-muted); }
 .levelMarkets > span { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
 .levelMarkets small { font-size: .75rem; }
@@ -181,6 +189,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) .readyDot { border: 0; box-shadow: 0 0 6px var(--build-on); }
 :global(.dark) .pips i { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #2c3148; }
 :global(.dark) .pips i[data-on="true"] { background: var(--build-on); box-shadow: 0 0 4px var(--build-on); }
+:global(.dark) .pips i[data-unapplied] { background: transparent; box-shadow: inset 0 0 0 1px var(--build-on); }
 :global(.dark) .summary, :global(.dark) .tree { border: 1px solid rgb(255 255 255 / 10%); background: rgb(255 255 255 / 4%); }
 :global(.dark) .funnel i { border: 0; background: #2c3148; }
 :global(.dark) .funnel b { background: linear-gradient(90deg, #d99a1e, #ffd27a); box-shadow: 0 0 6px rgb(255 210 122 / 50%); }

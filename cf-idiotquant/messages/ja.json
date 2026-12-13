@@ -1609,6 +1609,7 @@
     "nodeLabel": "{name}、レベル {level}/{max}",
     "nodeInactive": "{name}、レベル {level}/{max}、適用停止中",
     "nodeSwitch": "{name}の条件を適用",
+    "appliedTag": "適用中",
     "nodeLocked": "{name}、レベル {level}/{max}、ロック中: {requirement}",
     "nodeReady": "{name}、取得できます",
     "treeReady": "取得できるスキルあり",

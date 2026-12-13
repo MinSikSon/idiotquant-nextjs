@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { defaultLocale, isLocale, localeNames } from "@/i18n/locales";
 import { useCallback, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { DEFAULT_MAILING_PREFERENCE, mailingMarkets, mailingPreference, parseMailingPreference, scanAgeDays, shortScanDate, STALE_SCAN_DAYS } from "@/lib/mailingPreferences";
-import { MAILING_PICKS_PER_MARKET, buildSetting, type Build, type SkillId } from "@/app/(screener)/screener/build";
+import { MAILING_PICKS_PER_MARKET, buildSetting, keptAppliedLevels, withAppliedLevel, type Build, type ConditionId } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { InvestmentBuild } from "@/app/(screener)/screener/components/InvestmentBuild";
 import { BuildAchievements, type Achievement } from "@/app/(screener)/screener/components/BuildAchievements";
@@ -42,12 +42,12 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const ready = !signedIn || settings !== null;
     const [email, setEmail] = useState("");
     const [preference, setPreference] = useState(initialPreference ?? DEFAULT_MAILING_PREFERENCE);
-    const { markets, build, off } = parseMailingPreference(preference) ?? parseMailingPreference(DEFAULT_MAILING_PREFERENCE)!;
+    const { markets, build, applied } = parseMailingPreference(preference) ?? parseMailingPreference(DEFAULT_MAILING_PREFERENCE)!;
     // 미리보기 숫자는 시장 하나만 센다. 둘 다 고르면 국내 기준이다.
     const previewCountry = markets.includes("KR") ? "KR" : "US";
     const buildText = useBuildText(markets[0] ?? "KR");
-    // 꺼 둔 스킬까지 담은 빌드 설정. 후보 수도 이 문자열로 찾는다.
-    const digits = buildSetting(build, off);
+    // 낮추거나 꺼 둔 스킬까지 담은 빌드 설정. 후보 수도 이 문자열로 찾는다.
+    const digits = buildSetting(build, applied);
     const previewUrl = `/api/mailing-preview?country=${previewCountry}&build=${digits}`;
     const loadPreview = useCallback((signal: AbortSignal) =>
         fetch(previewUrl, { signal })
@@ -83,10 +83,13 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         setSeenUsPreview(usPreviewResult);
         mergeCounts("US", usPreviewResult?.data);
     }
-    const countFor = (variant: Build) => counts[`${previewCountry}:${buildSetting(variant, off)}`] ?? null;
-    const marketCountFor = bothMarkets ? (variant: Build) => [
-        { label: t("countKR"), date: scanDates.KR, count: counts[`KR:${buildSetting(variant, off)}`] ?? null },
-        { label: t("countUS"), date: scanDates.US, count: counts[`US:${buildSetting(variant, off)}`] ?? null },
+    // full 스킬은 적용 레벨을 낮춰 뒀어도 찍은 레벨 그대로 센다(스킬 창의 레벨 줄).
+    const settingFor = (variant: Build, full?: ConditionId) =>
+        buildSetting(variant, full ? withAppliedLevel(variant, applied, full, variant[full] ?? 0) : applied);
+    const countFor = (variant: Build, full?: ConditionId) => counts[`${previewCountry}:${settingFor(variant, full)}`] ?? null;
+    const marketCountFor = bothMarkets ? (variant: Build, full?: ConditionId) => [
+        { label: t("countKR"), date: scanDates.KR, count: counts[`KR:${settingFor(variant, full)}`] ?? null },
+        { label: t("countUS"), date: scanDates.US, count: counts[`US:${settingFor(variant, full)}`] ?? null },
     ] : undefined;
     const form = useRef<HTMLFormElement>(null);
     const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -297,7 +300,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         const next = new Set(markets);
         if (on) next.add(id);
         else next.delete(id);
-        setPreference(mailingPreference([...next], build, off));
+        setPreference(mailingPreference([...next], build, applied));
     };
 
     // 인증을 마치기 전에는 메일이 오지 않으므로, 스크롤 위치와 상관없이 헤더에서 눈에 띄게 알린다.
@@ -504,11 +507,10 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
                     <section aria-labelledby="mailing-build" className="space-y-2 lg:[grid-area:build]">
                         <h2 id="mailing-build" className={styles.step}><i>{signedIn ? 3 : 2}</i>{t("build")}<small>{t("buildHint")}</small></h2>
                         <InvestmentBuild country={previewCountry} initialBuild={build} guideRequest={0} countFor={countFor}
-                            onBuildChange={next => setPreference(mailingPreference(markets, next, off))}
+                            onBuildChange={next => setPreference(mailingPreference(markets, next, keptAppliedLevels(build, next, applied)))}
                             activation={{
-                                isDisabled: id => off.includes(id as SkillId),
-                                toggle: id => setPreference(mailingPreference(markets, build,
-                                    off.includes(id as SkillId) ? off.filter(item => item !== id) : [...off, id as SkillId])),
+                                appliedLevel: id => applied[id] ?? build[id] ?? 0,
+                                apply: (id, level) => setPreference(mailingPreference(markets, build, withAppliedLevel(build, applied, id, level))),
                             }}
                             onApply={() => signedIn ? form.current?.requestSubmit() : planPicker.show()}
                             applyLabel={t("applyBuild")}

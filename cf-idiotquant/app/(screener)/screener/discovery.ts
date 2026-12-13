@@ -1,6 +1,6 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
-import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, maxLevel, scoreByBuild, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
+import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
 import { applyFilters, safeNum, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -76,7 +76,8 @@ export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): D
     return country === 'US' ? recipe : withDiscoveryBuild(recipe, { ...recipe.build, adr: 0, china: 0 });
 }
 
-export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; disabled?: readonly ConditionId[] };
+/** applied 는 찍은 레벨보다 낮게 적용한 조건이다. 0이면 꺼 둔 것이다. */
+export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; applied?: AppliedLevels };
 export const EMPTY_RECIPE: DiscoveryRecipe = { strategy: null, build: EMPTY_BUILD };
 export const conditionLevel = (build: Partial<Build>, id: ConditionId) => build[id] ?? 0;
 const skillsById = new Map(DISCOVERY_SKILLS.map(skill => [skill.id, skill]));
@@ -96,19 +97,20 @@ export function startingConditions(strategy: DiscoveryRecipe['strategy']): Build
     return build;
 }
 
-export function withDiscoveryBuild({ strategy, disabled }: DiscoveryRecipe, build: Build): DiscoveryRecipe {
-    const retained = disabled?.filter(id => conditionLevel(build, id) > 0);
-    return retained?.length ? { strategy, build, disabled: retained } : { strategy, build };
+const withApplied = (strategy: DiscoveryRecipe['strategy'], build: Build, applied: AppliedLevels): DiscoveryRecipe =>
+    Object.keys(applied).length ? { strategy, build, applied } : { strategy, build };
+
+export function withDiscoveryBuild({ strategy, build: previous, applied }: DiscoveryRecipe, build: Build): DiscoveryRecipe {
+    return withApplied(strategy, build, keptAppliedLevels(previous, build, applied ?? {}));
 }
 
-export function toggleDiscoverySkill(recipe: DiscoveryRecipe, id: ConditionId): DiscoveryRecipe {
-    if (!conditionLevel(recipe.build, id)) return recipe;
-    const disabled = new Set(recipe.disabled);
-    if (!disabled.delete(id)) disabled.add(id);
-    return withDiscoveryBuild({
-        ...recipe,
-        disabled: DISCOVERY_SKILLS.map(skill => skill.id).filter(skillId => disabled.has(skillId)),
-    }, recipe.build);
+/** full 조건만 찍은 레벨 그대로 적용한 레시피. 스킬 창의 레벨 줄이 그 레벨로 적용했을 때의 수를 센다. */
+export const withoutApplied = (recipe: DiscoveryRecipe, full?: ConditionId): DiscoveryRecipe =>
+    full ? applyDiscoveryLevel(recipe, full, conditionLevel(recipe.build, full)) : recipe;
+
+/** 찍은 레벨 안에서 조건 하나의 적용 레벨을 고른다. 0이면 끈다. */
+export function applyDiscoveryLevel({ strategy, build, applied }: DiscoveryRecipe, id: ConditionId, level: number): DiscoveryRecipe {
+    return withApplied(strategy, build, withAppliedLevel(build, applied ?? {}, id, level));
 }
 
 export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {
@@ -126,8 +128,8 @@ export function conditionUnlocked(build: Build, { requires }: Skill<ConditionId>
 }
 
 function activeLevel(recipe: DiscoveryRecipe, skill: Skill<ConditionId>) {
-    return !recipe.disabled?.includes(skill.id) && conditionUnlocked(recipe.build, skill)
-        ? conditionLevel(recipe.build, skill.id) : 0;
+    const level = conditionLevel(recipe.build, skill.id);
+    return conditionUnlocked(recipe.build, skill) ? Math.min(level, recipe.applied?.[skill.id] ?? level) : 0;
 }
 
 export function changeCondition(build: Build, floor: Build, skill: Skill<ConditionId>, nextLevel: number): Build {
@@ -173,7 +175,7 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
     const { strategy } = recipe;
     const floor = startingConditions(strategy);
     const presetChecks: Partial<Record<ConditionId, (row: T) => boolean>> = strategy ? STRATEGY_SKILL_CHECKS[strategy] : {};
-    const profitDisabled = recipe.disabled?.includes('profit');
+    const profitDisabled = recipe.applied?.profit === 0;
     const checks: ((row: T) => boolean)[] = [];
     const filters = DISCOVERY_SKILLS.reduce<ScreenerFilters>((filters, skill) => {
         const level = activeLevel(recipe, skill);
@@ -220,14 +222,18 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
     return steps;
 }
 
-export function discoveryCode(country: Country, { strategy, build, disabled }: DiscoveryRecipe) {
+/** 레벨 숫자 뒤의 꼬리는 조건마다 한 자리다. 0은 찍은 레벨 그대로, 1은 끔, 2·3은 1·2레벨로 적용. */
+export function discoveryCode(country: Country, { strategy, build, applied }: DiscoveryRecipe) {
     const digits = DISCOVERY_SKILLS.map(skill => conditionLevel(build, skill.id)).join('');
-    const flags = DISCOVERY_SKILLS.map(skill => disabled?.includes(skill.id) ? '1' : '0').join('');
+    const flags = DISCOVERY_SKILLS.map(skill => {
+        const level = applied?.[skill.id];
+        return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : String(level + 1);
+    }).join('');
     return `2.${country === 'US' ? 'u' : 'k'}.${strategy ?? 'direct'}.${digits}.${flags}`;
 }
 
 export function readDiscoveryCode(code: string | null) {
-    const match = /^(1|2)\.([ku])\.([a-z_]+)\.(\d+)(?:\.([01]+))?$/.exec(code ?? '');
+    const match = /^(1|2)\.([ku])\.([a-z_]+)\.(\d+)(?:\.([0-3]+))?$/.exec(code ?? '');
     if (!match) return null;
     const [, version, market, preset, digits, flags] = match;
     const legacy = version === '1';
@@ -241,27 +247,29 @@ export function readDiscoveryCode(code: string | null) {
     DISCOVERY_SKILLS.forEach((skill, index) => { build[skill.id] = Number(digits[index]); });
     const valid = DISCOVERY_SKILLS.every((skill, index) => {
         const level = conditionLevel(build, skill.id);
-        const disabled = flags?.[index] === '1';
-        if (country === 'KR' && US_ONLY_CONDITIONS.has(skill.id)) return level === 0 && !disabled;
+        const flag = Number(flags?.[index] ?? 0);
+        if (country === 'KR' && US_ONLY_CONDITIONS.has(skill.id)) return level === 0 && !flag;
         const max = legacy && strategy === 'quality_value' && skill.id === 'pbr' ? maxLevel(skill) : discoveryMaxLevel(strategy, skill);
         if (level < conditionLevel(linkFloor, skill.id) || level > max) return false;
-        if (level === 0) return !disabled;
+        if (flag && flag - 1 >= level) return false;
+        if (level === 0) return true;
         if (!legacy) return conditionUnlocked(build, skill);
         const { requires } = skill;
         return conditionLevel(linkFloor, skill.id) > 0 || !requires || conditionLevel(build, requires.id) >= requires.level;
     });
     if (!valid || purchasedPoints(build, linkFloor) > BUILD_MAX_POINTS) return null;
-    const disabled = DISCOVERY_SKILLS.filter((_, index) => flags?.[index] === '1').map(skill => skill.id);
+    const applied: AppliedLevels = Object.fromEntries(DISCOVERY_SKILLS.flatMap((skill, index) =>
+        flags && flags[index] !== '0' ? [[skill.id, Number(flags[index]) - 1]] : []));
     if (legacy && strategy) {
         const checks = STRATEGY_SKILL_CHECKS[strategy];
         for (const { id } of DISCOVERY_SKILLS) {
             const level = conditionLevel(build, id);
             const base = conditionLevel(floor, id);
             build[id] = strategy === 'quality_value' && id === 'pbr' ? level + base : Math.max(level, base);
-            if (base > 0 && level <= conditionLevel(linkFloor, id) && !Object.hasOwn(checks, id)) disabled.push(id);
+            if (base > 0 && level <= conditionLevel(linkFloor, id) && !Object.hasOwn(checks, id)) applied[id] = 0;
         }
     }
-    return { country, recipe: withDiscoveryBuild({ strategy, build, disabled }, build) };
+    return { country, recipe: withDiscoveryBuild({ strategy, build, applied }, build) };
 }
 
 export const DISCOVERY_PRESETS = STRATEGY_PRESETS_CLIENT.filter(preset => isDiscoveryStrategy(preset.id));

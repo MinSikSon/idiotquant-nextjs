@@ -1609,6 +1609,7 @@
     "nodeLabel": "{name}, {level}/{max} 레벨",
     "nodeInactive": "{name}, {level}/{max} 레벨, 적용 꺼짐",
     "nodeSwitch": "{name} 조건 적용",
+    "appliedTag": "적용 중",
     "nodeLocked": "{name}, {level}/{max} 레벨, 잠김: {requirement}",
     "nodeReady": "{name}, 찍을 수 있음",
     "treeReady": "찍을 수 있는 스킬 있음",

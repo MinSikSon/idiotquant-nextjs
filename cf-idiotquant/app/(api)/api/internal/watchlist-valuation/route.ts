@@ -42,7 +42,7 @@ export async function GET(request: Request) {
             const rows = await loadMailingScan(market, "member-mailing");
             return Response.json(Object.fromEntries(builds.flatMap(digits => {
                 const setting = readBuildSetting(digits);
-                return setting ? [[digits, mailingPicks(rows, market, setting.build, locale, setting.off)]] : [];
+                return setting ? [[digits, mailingPicks(rows, market, setting.build, locale, setting.applied)]] : [];
             })), { headers });
         } catch {
             return new Response(null, { status: 502, headers });
