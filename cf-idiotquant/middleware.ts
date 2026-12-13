@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 import { authConfig } from '@/auth.config';
 import { NextResponse } from 'next/server';
+import { isAiAgentRequest } from '@/lib/aiAgent';
 
 const { auth } = NextAuth(authConfig);
 
@@ -8,6 +9,13 @@ const { auth } = NextAuth(authConfig);
 // 기존 export async function + export default 이중 구조에서
 // export default가 실제 미들웨어로 사용되면서 authorized 콜백 없이 모든 경로를 허용하던 버그 수정.
 export default auth((req: any) => {
+    if (isAiAgentRequest(req.headers)) {
+        return new NextResponse("AI 에이전트를 통한 접근은 허용되지 않습니다. 브라우저에서 직접 이용해 주세요.", {
+            status: 403,
+            headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+    }
+
     const session = req.auth;
     const isLoggedIn = !!session;
     const isAdmin = session?.user?.role === "admin";

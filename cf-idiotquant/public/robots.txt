@@ -9,4 +9,10 @@ Disallow: /balance-us
 Disallow: /api/
 Disallow: /algorithm-trade
 
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: Pickle
+Disallow: /
+
 Sitemap: https://idiotquant.com/sitemap.xml
