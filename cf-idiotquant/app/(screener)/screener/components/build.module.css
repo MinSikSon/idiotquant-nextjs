@@ -136,7 +136,10 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 /* 가이드 중 밝힌 곳은 보여 주기만 한다. 카드가 위로 옮겨 간 단계에서 손이 기억하는 자리를 눌러도 아래 버튼이 실행되지 않게. */
 .spot { pointer-events: none; }
 .coachNext { position: relative; }
-.coach[data-place="top"] .coachNext::after { content: ""; position: absolute; inset: -6px; border: 2.5px solid var(--build-on); border-radius: 12px; pointer-events: none; animation: buildReady 2s ease-out infinite; }
+/* 눌러야 할 버튼은 고정 고리로 늘 보이고, 바깥 고리만 퍼진다. */
+.coachNext::before, .coachNext::after { content: ""; position: absolute; inset: -6px; border: 2.5px solid var(--build-on); border-radius: 12px; pointer-events: none; }
+.coachNext::after { animation: coachPulse 2s ease-out infinite; }
+@keyframes coachPulse { 0% { scale: 1; opacity: .7; } 70%, 100% { scale: 1.2; opacity: 0; } }
 .coach h3 { margin-top: 4px; font-size: 1.0625rem; font-weight: 800; }
 .coach > p:not(.coachStep) { margin-top: 4px; color: var(--build-muted); font-size: .875rem; line-height: 1.55; }
 .coachStep { display: flex; justify-content: space-between; color: var(--build-on-ink); font-size: .75rem; font-weight: 800; }
@@ -213,7 +216,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 
 @media (prefers-reduced-motion: reduce) {
   .icon { transition: none; }
-  .node[data-state="ready"] .icon::after, .coach[data-place="top"] .coachNext::after { animation: none; }
+  .node[data-state="ready"] .icon::after { animation: none; }
+  .coachNext::after { display: none; }
   .trees { scroll-behavior: auto; }
 }
 
