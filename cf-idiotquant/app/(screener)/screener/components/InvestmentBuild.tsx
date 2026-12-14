@@ -21,6 +21,8 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 
 export type BuildEditorOptions = {
     build: Build;
+    /** 다른 기본 전략을 미리 보는 중. 트리는 보기만 하고 찍기·초기화·공유·결과 보기를 막는다. */
+    preview?: boolean;
     translate: BuildTranslate;
     trees: readonly TreeId[];
     skills: readonly Skill<ConditionId>[];
@@ -91,6 +93,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
+    const previewing = !!editor?.preview;
+    if (previewing && selected) setSelected(null);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -222,7 +226,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-                disabled={refund <= 0 || (!overBudget && !editor.resets.left)}
+                disabled={previewing || refund <= 0 || (!overBudget && !editor.resets.left)}
                 aria-label={editor.resets.left === null ? t('reset') : t('resetLabel', { count: editor.resets.left })} title={t('resetHint')}
                 onClick={() => setReset('confirm')}>{t('reset')}{editor.resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: editor.resets.left })}</span>}</button>}
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
@@ -235,7 +239,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined}>
+    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined} data-preview={previewing || undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
@@ -253,7 +257,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             </button>)}
         </div>
 
-        <div ref={editor ? undefined : bindTrees} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
+        {/* 미리보기 중엔 트리를 눌러지지 않게 한다. @types/react 18 에 inert 가 없어 펼쳐 넘긴다. */}
+        <div ref={editor ? undefined : bindTrees} {...(previewing ? { inert: true } : {})} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
             {trees.map(id => {
                 const label = text.tree(id).label;
                 const skills = allSkills.filter(entry => entry.tree === id);
@@ -340,8 +345,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || previewing} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || previewing}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>

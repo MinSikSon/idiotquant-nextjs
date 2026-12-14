@@ -285,6 +285,16 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
 .strategyTip strong b { color: var(--service-accent-ink); }
 .strategyTip p { color: var(--service-ink); font-weight: 600; }
 .strategyTip > button { position: absolute; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; color: var(--service-ink); box-shadow: none; }
+/* 다른 기본 전략을 누르면 트리 위에 미리보기 안내를 둔다. 누를 수 없는 카드라 두께는 주지 않는다. */
+.strategyCards button[data-preview] { outline: 2px dashed var(--service-action); outline-offset: 2px; }
+.strategyPreview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 12px; padding: 12px 14px;
+  border: 1.5px dashed var(--service-ink); border-radius: 12px; background: var(--service-panel); color: var(--service-ink); font-size: .8125rem; line-height: 1.5;
+}
+.strategyPreview > div { display: grid; flex: 1 1 18rem; gap: 2px; }
+.strategyPreview strong { display: flex; align-items: center; gap: 6px; font-size: .875rem; }
+.strategyPreview strong .strategyIcon { width: 20px; height: 20px; font-size: .5rem; }
+.build[data-preview] { outline: 2px dashed var(--service-action); outline-offset: 3px; }
 @media (min-width: 768px) {
   .strategyCards { flex-wrap: wrap; overflow: visible; margin: 10px 0 0; padding: 3px 0 4px; mask-image: none; }
 }
