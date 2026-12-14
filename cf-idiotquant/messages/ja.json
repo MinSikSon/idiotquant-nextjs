@@ -1796,7 +1796,15 @@
       }
     },
     "reset": "リセット",
-    "resetHint": "基本戦略だけ残して、追加したポイントを戻します。"
+    "resetHint": "基本戦略だけ残して、追加したポイントを戻します。",
+    "cancel": "キャンセル",
+    "resetsLeft": "{count}回",
+    "resetLabel": "リセット、今日あと{count}回",
+    "resetTitle": "ビルドをリセットしますか？",
+    "resetBody": "基本戦略だけ残して、追加した{points}ポイントを戻します。",
+    "resetUses": "今日のリセット残り回数が{left}回から{next}回になります。",
+    "resetFree": "ポイント上限を超えたビルドなので、今回のリセットは回数を使いません。",
+    "resetFailed": "リセットできませんでした。今日の回数を使い切ったか、接続が切れました。"
   },
   "planPicker": {
     "startFreeMail": "無料でメールを受け取る",

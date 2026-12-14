@@ -1796,7 +1796,15 @@
       }
     },
     "reset": "Reset",
-    "resetHint": "Keep the base strategy and get back the points you added."
+    "resetHint": "Keep the base strategy and get back the points you added.",
+    "cancel": "Cancel",
+    "resetsLeft": "{count} left",
+    "resetLabel": "Reset, {count} left today",
+    "resetTitle": "Reset this build?",
+    "resetBody": "Keep only the base strategy and get back the {points} points you added.",
+    "resetUses": "Resets left today go from {left} to {next}.",
+    "resetFree": "This build is over the point limit, so this reset is free.",
+    "resetFailed": "Couldn't reset. You may be out of resets for today, or the connection dropped."
   },
   "planPicker": {
     "startFreeMail": "Get the free email",

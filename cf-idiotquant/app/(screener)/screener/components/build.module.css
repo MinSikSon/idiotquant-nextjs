@@ -230,7 +230,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
-.pointsReset { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; min-height: 2.25rem; margin-inline-start: 8px; padding: 0; vertical-align: middle; }
+.pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.pointsReset:disabled { opacity: .45; }
+.resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
 /* 스크리너의 번호 단계. 메일 화면(1 시장 · 2 투자 빌드)과 같은 머리말과 입체 토글 카드를 쓴다. */
 .discoverySteps > * + * { margin-top: 10px; }
 .step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; color: var(--service-ink); white-space: nowrap; }

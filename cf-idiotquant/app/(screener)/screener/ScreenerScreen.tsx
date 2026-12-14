@@ -43,6 +43,7 @@ import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } fr
 import { trialPoints } from "./trial";
 import { EARLY_ACCESS } from "@/lib/researchAccess";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { useBuildResets } from "./components/useBuildResets";
 import { BuildPreview } from "./components/BuildPreview";
 import type { SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
@@ -538,6 +539,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
+    const buildResets = useBuildResets(sessionStatus === 'loading' ? null : isLoggedIn);
     const accountId = session?.user?.id;
     const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
     const viewAsUser = useViewAsUser();
@@ -1550,7 +1552,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
-                        guideRequest={buildGuideRequest} onApply={applyFromBar} />
+                        guideRequest={buildGuideRequest} onApply={applyFromBar} resets={buildResets} />
                     <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
                         markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
                         onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}

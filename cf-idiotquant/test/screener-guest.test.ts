@@ -85,6 +85,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     './discovery': discovery,
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
     './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild', BuildUsageGuide: 'BuildUsageGuide' },
+    './components/useBuildResets': { useBuildResets: () => ({ left: null, consume: async () => false }) },
     './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
     './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },
