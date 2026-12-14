@@ -403,7 +403,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 <div className={styles.coachActions}>
                     <button type="button" className="service-button-quiet min-h-11 px-2 text-sm font-semibold" onClick={closeGuide}>{t('skip')}</button>
                     <span aria-hidden="true" className={styles.coachDots}>{BUILD_GUIDE.map((_, index) => <i key={index} data-on={index === guideStep} />)}</span>
-                    <button type="button" className="service-button min-h-11 bg-brand px-5 text-sm font-semibold text-brand-on"
+                    <button type="button" className={`service-button min-h-11 bg-brand px-5 text-sm font-semibold text-brand-on ${styles.coachNext}`}
                         onClick={() => guideStep === BUILD_GUIDE.length - 1 ? closeGuide() : setGuideStep(guideStep + 1)}>
                         {guideStep === BUILD_GUIDE.length - 1 ? t('start') : t('next')}
                     </button>
