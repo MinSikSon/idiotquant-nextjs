@@ -133,6 +133,10 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .coach { position: fixed; right: 16px; left: 16px; z-index: 62; max-width: 420px; margin: 0 auto; padding: 14px 16px 10px; border: 1.5px solid var(--build-edge); border-radius: 12px; background: var(--build-paper); box-shadow: 3px 4px 0 var(--build-edge); color: var(--build-ink); }
 .coach[data-place="bottom"] { bottom: calc(24px + var(--mobile-bottom-inset)); }
 .coach[data-place="top"] { top: calc(var(--navigation-h, 56px) + 16px); }
+/* 가이드 중 밝힌 곳은 보여 주기만 한다. 카드가 위로 옮겨 간 단계에서 손이 기억하는 자리를 눌러도 아래 버튼이 실행되지 않게. */
+.spot { pointer-events: none; }
+.coachNext { position: relative; }
+.coach[data-place="top"] .coachNext::after { content: ""; position: absolute; inset: -6px; border: 2.5px solid var(--build-on); border-radius: 12px; pointer-events: none; animation: buildReady 2s ease-out infinite; }
 .coach h3 { margin-top: 4px; font-size: 1.0625rem; font-weight: 800; }
 .coach > p:not(.coachStep) { margin-top: 4px; color: var(--build-muted); font-size: .875rem; line-height: 1.55; }
 .coachStep { display: flex; justify-content: space-between; color: var(--build-on-ink); font-size: .75rem; font-weight: 800; }
@@ -209,7 +213,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 
 @media (prefers-reduced-motion: reduce) {
   .icon { transition: none; }
-  .node[data-state="ready"] .icon::after { animation: none; }
+  .node[data-state="ready"] .icon::after, .coach[data-place="top"] .coachNext::after { animation: none; }
   .trees { scroll-behavior: auto; }
 }
 
