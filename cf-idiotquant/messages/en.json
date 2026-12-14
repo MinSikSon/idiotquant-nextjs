@@ -1794,7 +1794,17 @@
         "title": "8 weeks subscribed",
         "how": "After 8 weeks of emails"
       }
-    }
+    },
+    "reset": "Reset",
+    "resetHint": "Keep the base strategy and get back the points you added.",
+    "cancel": "Cancel",
+    "resetsLeft": "{count} left",
+    "resetLabel": "Reset, {count} left today",
+    "resetTitle": "Reset this build?",
+    "resetBody": "Keep only the base strategy and get back the {points} points you added.",
+    "resetUses": "Resets left today go from {left} to {next}.",
+    "resetFree": "This build is over the point limit, so this reset is free.",
+    "resetFailed": "Couldn't reset. You may be out of resets for today, or the connection dropped."
   },
   "planPicker": {
     "startFreeMail": "Get the free email",
@@ -7580,6 +7590,9 @@
     "previewMarketTotal": "{count} stocks",
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
-    "marketResults": "{market} results"
+    "marketResults": "{market} results",
+    "trialNoticeGuest": "You're trying it out with {points} points. Each build shows its top {count} stocks. Sign in to get {next} points.",
+    "trialNoticeEarly": "You're trying it out with {points} points. Each build shows its top {count} stocks. Start early access to get {next} or more.",
+    "trialNoticeMember": "You're trying it out with {points} points. Each build shows its top {count} stocks. Subscribe to get {next} or more."
   }
 }

@@ -1794,7 +1794,17 @@
         "title": "구독 8주",
         "how": "메일을 8주 받으면"
       }
-    }
+    },
+    "reset": "초기화",
+    "resetHint": "기본 전략만 남기고 더 찍은 포인트를 돌려받아요.",
+    "cancel": "취소",
+    "resetsLeft": "{count}회",
+    "resetLabel": "초기화, 오늘 {count}회 남음",
+    "resetTitle": "빌드를 초기화할까요?",
+    "resetBody": "기본 전략만 남기고 더 찍은 {points}포인트를 돌려받아요.",
+    "resetUses": "오늘 남은 초기화가 {left}회에서 {next}회로 줄어요.",
+    "resetFree": "포인트 한도를 넘은 빌드라 이번 초기화는 횟수를 쓰지 않아요.",
+    "resetFailed": "초기화하지 못했어요. 오늘 횟수를 다 썼거나 연결이 끊겼어요."
   },
   "planPicker": {
     "startFreeMail": "무료로 메일 받기",
@@ -7580,6 +7590,9 @@
     "previewMarketTotal": "{count}종목",
     "previewMarketAll": "{market} 전체 보기",
     "chooseMarket": "어느 시장 결과를 볼까요?",
-    "marketResults": "{market} 결과 보기"
+    "marketResults": "{market} 결과 보기",
+    "trialNoticeGuest": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요. 로그인하면 포인트가 {next}개로 늘어요.",
+    "trialNoticeEarly": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요. 얼리액세스를 시작하면 {next}개부터 써요.",
+    "trialNoticeMember": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요. 구독하면 {next}개부터 써요."
   }
 }

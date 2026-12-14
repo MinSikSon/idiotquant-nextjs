@@ -8,6 +8,7 @@ import {
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
+import type { BuildResets } from './useBuildResets';
 import styles from './build.module.css';
 
 const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
@@ -31,6 +32,10 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
+    /** 초기화하면 돌아가는 빌드. 고른 기본 전략만 찍힌 상태다. */
+    startBuild: Build;
+    /** 오늘 남은 초기화 횟수. 초기화는 확인을 거쳐 한 번을 쓴다. */
+    resets: BuildResets;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -85,6 +90,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
+    const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -159,6 +165,15 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const budget = editor ? points : Math.max(points, spent);
     const left = Math.max(0, budget - spent);
     const overBudget = !!editor && spent > points;
+    const refund = editor ? spent - editor.pointsSpent(editor.startBuild) : 0;
+    // 포인트 한도를 넘은 빌드(공유 링크)는 횟수를 쓰지 않고 초기화해 결과를 볼 수 있게 한다.
+    const confirmReset = async () => {
+        if (!editor) return;
+        setReset('busy');
+        if (!overBudget && !await editor.resets.consume()) { setReset('failed'); return; }
+        setBuild(editor.startBuild);
+        setReset(null);
+    };
     // 잠금이 풀렸지만 아직 0레벨이고 포인트가 남은 스킬. 다음에 찍을 곳으로 강조한다.
     const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
     const count = countFor(build);
@@ -206,6 +221,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
+            {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
+                disabled={refund <= 0 || (!overBudget && !editor.resets.left)}
+                aria-label={editor.resets.left === null ? t('reset') : t('resetLabel', { count: editor.resets.left })} title={t('resetHint')}
+                onClick={() => setReset('confirm')}>{t('reset')}{editor.resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: editor.resets.left })}</span>}</button>}
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
         </span>
     </>;
@@ -365,15 +384,30 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     })}
                 </ol>
                 <div className={styles.sheetActions}>
-                    <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
-                        onClick={() => {
-                            const next = editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId);
-                            setBuild(next);
-                        }}>{t('remove')}</button>
+                    {!editor && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
+                        onClick={() => setBuild(lower(build, skill.id as SkillId))}>{t('remove')}</button>}
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>
                         {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor && levelOf(skill.id) === 0 ? 'add' : 'raise')}
                     </button>
+                </div>
+            </div>
+        </>}
+
+        {editor && reset && <>
+            <div className={styles.dim} onClick={() => setReset(null)} aria-hidden="true" />
+            <div role="dialog" aria-modal="true" aria-labelledby="build-reset-title" className={styles.sheet}>
+                <div className={styles.sheetHead}>
+                    <h3 id="build-reset-title">{t('resetTitle')}</h3>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setReset(null)}><X size={18} aria-hidden="true" /></button>
+                </div>
+                <p className={styles.desc}>{t('resetBody', { points: refund })}<br />
+                    {overBudget ? t('resetFree') : t('resetUses', { left: editor.resets.left ?? 0, next: Math.max(0, (editor.resets.left ?? 0) - 1) })}</p>
+                {reset === 'failed' && <p className={styles.desc} role="alert">{t('resetFailed')}</p>}
+                <div className={styles.sheetActions}>
+                    <button type="button" className="service-button min-h-12 flex-1 px-5 text-base font-semibold" onClick={() => setReset(null)}>{t('cancel')}</button>
+                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
+                        disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t('reset')}</button>
                 </div>
             </div>
         </>}

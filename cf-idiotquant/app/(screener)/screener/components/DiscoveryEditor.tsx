@@ -12,6 +12,7 @@ import {
     discoveryCode, discoveryPoints, discoverySteps, isDiscoveryStrategy, purchasedPoints, startingConditions, switchStrategy, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe, type DiscoveryStrategy,
 } from '../discovery';
 import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
+import type { BuildResets } from './useBuildResets';
 import styles from './build.module.css';
 
 const STRATEGY_ICONS = {
@@ -27,7 +28,7 @@ export function useDiscoveryText(): BuildTranslate {
 
 const STRATEGY_TIP_ID = 'discovery-strategy-tip';
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = BUILD_POINTS }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = BUILD_POINTS, resets }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -38,6 +39,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     applyLabel?: string;
     guideRequest: number;
     points?: number;
+    resets: BuildResets;
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -133,6 +135,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 pointsSpent: discoveryPoints,
                 title,
                 sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
+                startBuild: floor,
+                resets,
                 funnel: build => discoverySteps({ ...recipe, build }).map((step, index) => ({
                     label: step.tree ? t('funnelTree', { tree: words.tree(step.tree).label }) : index ? t('funnelStrategy') : t('funnelAll'),
                     count: countFor(step.recipe),

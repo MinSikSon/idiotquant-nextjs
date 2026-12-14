@@ -40,11 +40,15 @@ import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
+import { trialPoints } from "./trial";
+import { EARLY_ACCESS } from "@/lib/researchAccess";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { useBuildResets } from "./components/useBuildResets";
 import { BuildPreview } from "./components/BuildPreview";
 import type { SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
 import { ScreenerHeroCoins } from "./components/ScreenerHeroCoins";
@@ -92,6 +96,13 @@ const subscribePreviewWidth = (onChange: () => void) => {
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
 };
+// 체험 모드는 전체 스캔 대신 빌드마다 종목 수와 상위 종목만 받는다.
+type TrialScan = { total: number; counts: Record<string, number>; rows: Record<string, any>[]; scanDate: string | null };
+const loadTrialScan = (code: string) => (signal: AbortSignal): Promise<TrialScan> =>
+    fetch(`/api/screener-trial?${new URLSearchParams({ r: code })}`, { signal }).then(response => {
+        if (!response.ok) throw new Error(`Trial scan failed: ${response.status}`);
+        return response.json();
+    });
 const loadSavedBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
     .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
 
@@ -490,9 +501,10 @@ function DrawerCheck({ checked, onChange, label, delta }: {
 // 기본 정렬. 예전엔 저평가 점수순이었는데 등급·점수를 화면에서 감추면서 보이지 않는
 // 값으로 순서가 정해지게 돼, 목록에 실제로 보이는 NCAV 비율을 기준으로 바꿨다.
 
-type ScreenerScreenProps = { discovery?: boolean; path?: "/screener" | "/screener/legacy" };
+/** trial 이 있으면 리서치 권한이 없는 사람에게 일부만 여는 체험 모드다. 남은 종목은 trial 의 다음 한 걸음으로 연다. */
+type ScreenerScreenProps = { discovery?: boolean; path?: "/screener" | "/screener/legacy"; trial?: ResearchOffer };
 
-function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScreenProps = {}) {
+function ScreenerContent({ discovery = false, path = "/screener", trial }: ScreenerScreenProps = {}) {
   const locale = useLocale();
   const t = useTranslations("screener");
   const nav = useTranslations("nav");
@@ -527,8 +539,9 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
+    const buildResets = useBuildResets(sessionStatus === 'loading' ? null : isLoggedIn);
     const accountId = session?.user?.id;
-    const { result: mailingPoints } = useClientQuery(discovery && accountId ? loadMailingPoints : null, accountId);
+    const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -700,7 +713,18 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     // 로그인 여부와 관계없이 전체 종목에 필터·정렬을 적용한다.
     const scanRequest = useMemo(() => ({ date: requestedDate, weeklyPeriod, country }), [requestedDate, weeklyPeriod, country]);
     const loadScan = useCallback(() => dispatch(reqGetNcavDailyList(scanRequest)), [dispatch, scanRequest]);
-    const { result: scan } = useClientQuery(sessionStatus === "loading" ? null : loadScan, sessionStatus);
+    const { result: scan } = useClientQuery(sessionStatus === "loading" || trial ? null : loadScan, sessionStatus);
+
+    // 체험 모드의 결과. 고치는 중인 빌드(미리보기)와 적용한 빌드(결과 목록)를 따로 묻고, 같으면 한 번만 묻는다.
+    const otherCountry: 'KR' | 'US' = country === 'KR' ? 'US' : 'KR';
+    const draftCode = discoveryCode(country, draftRecipe);
+    const otherDraftCode = discoveryCode(otherCountry, discoveryRecipeFor(otherCountry, draftRecipe));
+    const appliedCode = appliedRecipe && discoveryCode(country, appliedRecipe);
+    const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trial ? loadTrialScan(draftCode) : null, [trial, draftCode]));
+    const { result: trialOther } = useClientQuery(useMemo(() => trial && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trial, bothMarkets, otherDraftCode]));
+    const { result: trialAppliedOwn, retry: retryTrialApplied } = useClientQuery(
+        useMemo(() => trial && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trial, appliedCode, draftCode]));
+    const trialApplied = appliedCode === draftCode ? trialDraft : trialAppliedOwn;
 
     useLoadWatchlist(isLoggedIn);
 
@@ -818,9 +842,14 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     }, [queryString, savedFilters, path]);
 
     const handleRefresh = useCallback(() => {
+        if (trial) {
+            retryTrialDraft();
+            retryTrialApplied();
+            return;
+        }
         void dispatch(reqGetNcavDailyList({ date: requestedDate, weeklyPeriod, country, force: true }));
         setDisplayCount(DAILY_PAGE_SIZE);
-    }, [dispatch, country, requestedDate, weeklyPeriod]);
+    }, [trial, retryTrialDraft, retryTrialApplied, dispatch, country, requestedDate, weeklyPeriod]);
 
     const toggleSort = useCallback((key: DiscoverySortKey) => {
         setCustomOrder(true);
@@ -897,9 +926,9 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     const usDirectory = useUsStockDirectory(country === 'US');
 
     const baseList = useMemo(() => {
-        const list = ncavDailyList.list as Record<string, any>[];
+        const list = trial ? trialApplied?.data?.rows ?? [] : ncavDailyList.list as Record<string, any>[];
         return country === 'US' ? withUsEngNames(list, ticker => usDirectory?.get(ticker)?.name) : list;
-    }, [ncavDailyList.list, country, usDirectory]);
+    }, [trial, trialApplied, ncavDailyList.list, country, usDirectory]);
 
     const orderedResults = useMemo(() => {
         if (discovery && !appliedRecipe) return { items: [], ranked: false };
@@ -961,8 +990,8 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
             : '',
     };
 
-    const matchedTotal = filteredList.length;
-    const previewCapped = !isLoggedIn && matchedTotal > PREVIEW_SIZE;
+    const matchedTotal = trial ? trialApplied?.data?.total ?? 0 : filteredList.length;
+    const previewCapped = !trial && !isLoggedIn && matchedTotal > PREVIEW_SIZE;
     const visibleList = accessibleList.slice(0, displayCount);
     const hasMore = isLoggedIn && !groups && filteredList.length > displayCount;
 
@@ -1013,42 +1042,45 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
 
     const waitingForScope = sessionStatus !== 'loading' && !scan && ncavDailyList.requestKey != null
         && ncavDailyList.requestKey !== scanRequestKey(scanRequest);
-    const scanLoading = waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
+    const scanLoading = trial ? !!appliedRecipe && !trialApplied : waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
     const isLoading = scanLoading;
     const isRefreshing = ncavDailyList.refreshing;
-    const resultsFailed = ncavDailyList.state === 'rejected';
+    const resultsFailed = trial ? !!trialApplied?.error : ncavDailyList.state === 'rejected';
 
     // 넓은 화면에서 빌드 옆에 보이는 상위 10종목. 아직 적용하지 않은 빌드(draft)로 바로 바뀐다.
     const previewOf = useCallback((rows: Record<string, any>[], market: 'KR' | 'US', size: number) => {
-        const matching = applyDiscovery(rows, market, draftRecipe);
-        const scores = rankDiscovery(matching, draftRecipe, buildWords(discoveryText, market).reasons);
-        const top = scores ?? sortList([...matching], DEFAULT_SORT, 'desc').map(row => ({ row, score: null, reasons: [] }));
+        const { total, ranked } = topDiscovery(rows, market, draftRecipe, buildWords(discoveryText, market).reasons);
         return {
-            total: matching.length as number | null,
-            stocks: top.slice(0, size).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
+            total: total as number | null,
+            stocks: ranked.slice(0, size).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
         };
     }, [draftRecipe, discoveryText]);
-    const buildPreview = useMemo(() => !discovery || scanLoading || resultsFailed
+    // 체험 모드는 서버가 센 종목 수에 상위 종목만 받으므로 수는 서버 값을 쓴다.
+    const trialPreview = useCallback((scan: TrialScan | undefined, market: 'KR' | 'US', size: number) => scan
+        ? { ...previewOf(scan.rows, market, size), total: scan.total }
+        : { stocks: [], total: null }, [previewOf]);
+    const buildPreview = useMemo(() => trial ? trialPreview(trialDraft?.data, country, bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE)
+        : !discovery || scanLoading || resultsFailed
         ? { stocks: [], total: null }
         : previewOf(baseList, country, bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE),
-    [discovery, scanLoading, resultsFailed, previewOf, baseList, country, bothMarkets]);
+    [trial, trialPreview, trialDraft, discovery, scanLoading, resultsFailed, previewOf, baseList, country, bothMarkets]);
 
     // 빌드 아래 종목 수는 메일 화면처럼 국내·미국을 함께 센다. 보고 있지 않은 시장은 최신 스캔을 따로 받는다.
-    const otherCountry: 'KR' | 'US' = country === 'KR' ? 'US' : 'KR';
     const loadOtherScan = useCallback((): Promise<{ data: Record<string, any>[] }> => getScanDailyList("latest", undefined, undefined, otherCountry), [otherCountry]);
-    const { result: otherScan } = useClientQuery(discovery && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
+    const { result: otherScan } = useClientQuery(discovery && !trial && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
     const otherRows = otherScan?.data?.data;
-    const otherPreview = useMemo(() => bothMarkets && otherRows
+    const otherPreview = useMemo(() => trial ? trialPreview(trialOther?.data, otherCountry, MARKET_PREVIEW_SIZE)
+        : bothMarkets && otherRows
         ? previewOf(otherRows, otherCountry, MARKET_PREVIEW_SIZE)
-        : { stocks: [], total: null }, [bothMarkets, otherRows, previewOf, otherCountry]);
+        : { stocks: [], total: null }, [trial, trialPreview, trialOther, bothMarkets, otherRows, previewOf, otherCountry]);
     // 함께 볼 때만 하단 바와 스킬 시트에 시장별 수를 적는다.
-    const marketCountFor = useMemo(() => discovery && bothMarkets ? (recipe: DiscoveryRecipe) => {
+    const marketCountFor = useMemo(() => discovery && !trial && bothMarkets ? (recipe: DiscoveryRecipe) => {
         const counts = {
             [country]: scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length,
             [otherCountry]: otherRows ? applyDiscovery(otherRows, otherCountry, recipe).length : null,
         };
         return [{ label: t("kr"), count: counts.KR }, { label: t("us"), count: counts.US }];
-    } : undefined, [discovery, bothMarkets, country, otherCountry, scanLoading, resultsFailed, baseList, otherRows, t]);
+    } : undefined, [discovery, trial, bothMarkets, country, otherCountry, scanLoading, resultsFailed, baseList, otherRows, t]);
     const previewMarkets = [
         { country, label: t(country === 'KR' ? "kr" : "us"), ...buildPreview },
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
@@ -1087,7 +1119,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
-    const discoveryBudget = mailingPoints?.data ?? BUILD_POINTS;
+    const discoveryBudget = trial ? trialPoints(isLoggedIn) : mailingPoints?.data ?? BUILD_POINTS;
     const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > discoveryBudget;
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
@@ -1173,7 +1205,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
         }
     };
 
-    const scanDate = ncavDailyList.scanDate;
+    const scanDate = trial ? (trialApplied ?? trialDraft)?.data?.scanDate ?? null : ncavDailyList.scanDate;
     const formattedDate = scanDate
         ? (date => weeklyPeriod ? t("view.weeklyDate", { date }) : date)(`${scanDate.slice(0, 4)}.${scanDate.slice(4, 6)}.${scanDate.slice(6, 8)}`)
         : null;
@@ -1375,8 +1407,11 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
     // 하단 바 버튼은 빌드를 계정에 저장한다. 옆 미리보기가 없는 화면에서는 결과도 바로 보여 준다.
     const applyFromBar = () => {
         if (discoveryOverBudget) return;
-        void saveBuild();
-        if (previewVisible) return;
+        // 체험 모드는 빌드를 저장하지 않고 결과만 연다.
+        if (!trial) {
+            void saveBuild();
+            if (previewVisible) return;
+        }
         if (bothMarkets) setChoosingMarket(true);
         else applyRecipe();
     };
@@ -1413,7 +1448,7 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                         <>
                             {formattedDate && <><span className="font-mono">{formattedDate}</span><span>·</span></>}
                             {(!discovery || appliedRecipe) && <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>}
-                            {(!discovery || appliedRecipe) && ncavDailyList.list.length !== filteredList.length && (
+                            {!trial && (!discovery || appliedRecipe) && ncavDailyList.list.length !== filteredList.length && (
                                 <span className="text-neutral-300 dark:text-neutral-600">{t("totalCount", { count: ncavDailyList.list.length })}</span>
                             )}
                         </>
@@ -1502,17 +1537,22 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                             onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
                         <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                     </div>
-                    <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>
+                    {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
+                {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
+                    {discoveryText(!isLoggedIn ? 'trialNoticeGuest' : EARLY_ACCESS ? 'trialNoticeEarly' : 'trialNoticeMember',
+                        { points: discoveryBudget, count: TRIAL_PICKS, next: isLoggedIn ? BUILD_POINTS : trialPoints(true) })}
+                </p>}
                 {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
                     <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget} marketCountFor={marketCountFor}
-                        applyLabel={previewVisible ? discoveryText('saveBuild') : undefined}
-                        countFor={recipe => scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
-                        guideRequest={buildGuideRequest} onApply={applyFromBar} />
+                        applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
+                        countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
+                            : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
+                        guideRequest={buildGuideRequest} onApply={applyFromBar} resets={buildResets} />
                     <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
                         markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
                         onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}
@@ -2371,6 +2411,17 @@ function ScreenerContent({ discovery = false, path = "/screener" }: ScreenerScre
                                 >
                                     {t("signInMore")}
                                 </button>
+                            </div>
+                        )}
+
+                        {trial && matchedTotal > filteredList.length && (
+                            <div className={cn(styles.panelSurface, "m-3 p-5 text-center")}>
+                                <Lock size={18} className="mx-auto mb-3 text-neutral-400" />
+                                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                                    {t("moreStocks", { count: matchedTotal - filteredList.length })}
+                                </p>
+                                <a href={trial.href} className={cn(styles.actionPrimary, "mt-4")}>{trial.label}</a>
+                                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">{trial.note}</p>
                             </div>
                         )}
 
