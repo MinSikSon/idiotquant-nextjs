@@ -507,6 +507,14 @@
       "breadcrumb": "株式分析"
     },
     "buildGap": {
+      "widgetLogin": "ログインすると、この銘柄が自分のビルドを満たすか表示します",
+      "widgetEmpty": "ビルドを保存すると、この銘柄と比較します",
+      "widgetMarket": "保存したビルドは{market}銘柄用です",
+      "widgetPassed": "条件を通過",
+      "widgetAll": "今すべて通過",
+      "widgetNever": "株価だけではすべて通過できません",
+      "widgetMax": "{price}以下ですべて通過 · {change}",
+      "widgetMin": "{price}以上ですべて通過 · {change}",
       "title": "マイビルドと比較",
       "won": "{value}ウォン",
       "count": "{total}件中{passed}件通過",
@@ -543,7 +551,6 @@
       "noteOff": "スクリーナーでオフにした条件 · 判定から外しました",
       "scanSource": "スクリーナーと同じスキャン({date}終値)基準 · 業績・資産はそのまま株価だけ動かして計算"
     },
-    "widgetMet": "割安基準を達成",
     "widgetModelsAbove": "モデルが現在値より高く評価",
     "widgetCap": "時価総額",
     "widgetRevenue": "売上 · {since}比 {change}",

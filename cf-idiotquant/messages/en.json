@@ -507,6 +507,14 @@
       "breadcrumb": "Stock analysis"
     },
     "buildGap": {
+      "widgetLogin": "Log in to see whether this stock passes your build",
+      "widgetEmpty": "Save a build to compare it with this stock",
+      "widgetMarket": "Your saved build is for {market} stocks",
+      "widgetPassed": "conditions passed",
+      "widgetAll": "Passes everything now",
+      "widgetNever": "Price alone can't pass everything",
+      "widgetMax": "Passes all at {price} or below · {change}",
+      "widgetMin": "Passes all at {price} or above · {change}",
       "title": "Compare with my build",
       "won": "₩{value}",
       "count": "{passed} of {total} pass",
@@ -543,7 +551,6 @@
       "noteOff": "Turned off in the screener · left out of the result",
       "scanSource": "Same scan as the screener ({date} close) · price moved, earnings and assets held fixed"
     },
-    "widgetMet": "criteria met",
     "widgetModelsAbove": "models value it above price",
     "widgetCap": "Mkt cap",
     "widgetRevenue": "Revenue · {change} since {since}",

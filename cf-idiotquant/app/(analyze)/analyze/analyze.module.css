@@ -431,6 +431,12 @@
 /* 1x1 칸이 좁아지면(320px 화면) 값 글자도 칸 폭을 따라 줄여 잘리지 않게 한다. */
 .tile[data-size="small"] .tileValue { overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.75rem, 4.2cqw, 0.9375rem); letter-spacing: -.02em; }
 .tileSub { font-size: 0.75rem; line-height: 1.45; color: var(--service-muted); }
+/* 내 빌드 위젯. 조건마다 한 칸, 통과한 조건은 채운다. */
+.tileSteps { display: flex; gap: 4px; }
+.tileSteps i { flex: 1; height: 6px; border-radius: 3px; outline: 1.5px solid var(--service-ink); outline-offset: -1.5px; }
+.tileSteps i[data-pass="true"] { background: var(--service-ink); }
+.tileLine { font-size: 0.75rem; font-weight: 700; line-height: 1.4; }
+.tileNote { margin-top: auto; font-size: 0.8125rem; line-height: 1.45; color: var(--service-muted); }
 .tileRange { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; padding-bottom: 2px; }
 .tileTrack { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--service-line-rgb)); }
 .tileTrack i { position: absolute; top: 50%; translate: -50% -50%; }

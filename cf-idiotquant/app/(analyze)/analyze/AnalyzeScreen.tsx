@@ -55,7 +55,7 @@ import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/feature
 import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
-import { BuildGap } from './components/BuildGap';
+import { BuildGap, BuildGapSummary, useBuildGap } from './components/BuildGap';
 import { parseStockKey } from '@/lib/utils/newsletterValuation';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
@@ -514,7 +514,7 @@ function AnalyzeContent() {
   const shareParams = new URLSearchParams();
   if (tickerFromUrl) {
     shareParams.set('ticker', tickerFromUrl);
-    if (openChapter && openChapter !== 'cover') shareParams.set('tab', openChapter);
+    if (openChapter && openChapter !== 'cover' && openChapter !== 'build') shareParams.set('tab', openChapter);
     if (financeView === 'table') shareParams.set('finance', financeView);
   }
 
@@ -652,6 +652,8 @@ function AnalyzeContent() {
   const tickerLabel = krOrUs === 'US' ? name : (stockData?.stockTicker || tickerFromUrl || '');
   // 국내 종목은 주소에 이름이 실려 오므로(스크리너·검색), 스캔과 맞춰 볼 6자리 코드를 따로 쓴다.
   const buildGapTicker = krOrUs === 'US' ? (isPriceLoaded ? name : '') : stockData?.stockTicker ?? '';
+  // 위젯과 판(데스크톱은 주요 지표 열)이 같은 결과를 쓴다.
+  const buildGap = useBuildGap(krOrUs, isLoggedIn && buildGapTicker ? buildGapTicker : null);
   const historyStock = parseStockKey(`${krOrUs}:${tickerLabel.toUpperCase()}`);
   const usDirectory = useUsStockDirectory(krOrUs === 'US');
   const localizedDisplayName = krOrUs === 'KR' ? krStockDisplayName(tickerLabel, displayName, locale)
@@ -715,7 +717,8 @@ function AnalyzeContent() {
     fair: conclusion ? money(conclusion.median) : '—',
     models: conclusion ? `${conclusion.above.length}/${conclusion.above.length + conclusion.below.length}` : '—',
     range: conclusion && { price: conclusion.price, median: conclusion.median, low: conclusion.low, high: conclusion.high },
-    met: verdict ? `${verdict.metCount}/${verdict.checks.length}` : '—',
+    build: <BuildGapSummary country={krOrUs} loaded={buildGap} loggedIn={isLoggedIn} />,
+    buildHref: isLoggedIn ? null : loginHref,
     risk: !isLoaded ? '—' : krOrUs === 'KR'
       ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={false} summary />
       : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={false} summary />,
@@ -960,6 +963,17 @@ function AnalyzeContent() {
                 )}
                 {!isDesktop && <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />}
                 {/* 판 바로 아래 깔린 어둑한 막. 판을 끌어 내리면 드러나고, 닫힐 만큼 끌면 안내가 뜬다. */}
+                {/* 작은 화면에서 내 빌드는 주요 지표와 나눠 따로 판으로 연다. */}
+                {!isDesktop && isLoggedIn && buildGapTicker && (
+                  <section id="chapter-build" data-chapter="build" className={styles.chapter} aria-labelledby="chapter-build-title" hidden={mobileChapter !== 'build'}>
+                    <div className={styles.paneBar}>
+                      <span className={styles.paneGrab} aria-hidden="true" />
+                      <h2 id="chapter-build-title">{t('buildGap.title')}</h2>
+                      <button type="button" onClick={closeChapterView} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
+                    </div>
+                    <BuildGap country={krOrUs} loaded={buildGap} inPane />
+                  </section>
+                )}
                 {mobileChapter && <div id="pane-pull-hint" className={styles.paneBackdrop} aria-hidden="true"><span>{t('pullToClose')}</span></div>}
                 <div ref={columnsRef} className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop} open={mobileChapter === 'strategy'} onClose={closeChapterView}>
@@ -974,7 +988,7 @@ function AnalyzeContent() {
                 </AnalysisSection>
 
                 <AnalysisSection tab="metrics" desktop={isDesktop} open={mobileChapter === 'metrics'} onClose={closeChapterView}>
-                  {isLoggedIn && buildGapTicker && <BuildGap country={krOrUs} ticker={buildGapTicker} />}
+                  {isDesktop && isLoggedIn && buildGapTicker && <BuildGap country={krOrUs} loaded={buildGap} />}
                   {verdictBlock}
                   {isPriceLoaded && <>
                     <StockCard
