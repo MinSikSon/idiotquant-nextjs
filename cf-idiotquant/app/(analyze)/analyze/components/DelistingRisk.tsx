@@ -16,6 +16,8 @@ interface DelistingRiskProps {
   kiIS: any;
   /** 참고 결과라는 안내. 결론 제목 바로 밑에 붙인다. */
   notice?: string;
+  /** 위젯에 넣을 종합 판정 한 단어만 낸다. */
+  summary?: boolean;
 }
 
 type CriterionStatus = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -76,7 +78,7 @@ function OpBar({ val, max }: { val: number; max: number }) {
   );
 }
 
-export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRiskProps) {
+export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary }: DelistingRiskProps) {
   const t = useTranslations("risk");
   const locale = useLocale();
   const statusLabel = (status: "위험" | "주의" | "양호" | "—") => // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -268,7 +270,8 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice }: DelistingRisk
     return { criteria, overall, opYears, maxAbsOp, consLossCount, consLossStatus, isAvoidancePattern, flags, prevLossCount };
   }, [kiBS, kiIS, showHistory, formatEok, t]);
 
-  if (!result) return null;
+  if (!result) return summary ? statusLabel("—") : null;
+  if (summary) return statusLabel(result.overall);
 
   const { criteria, overall, opYears, maxAbsOp, consLossCount, consLossStatus, isAvoidancePattern, flags, prevLossCount } = result;
   const cfg = OVERALL_CONFIG[overall];

@@ -18,7 +18,6 @@ const anchor = (x: number) => x < 80 ? 'start' : x > 260 ? 'end' : 'middle';
 /** 이유 줄이 근거를 담은 장으로 이어질 때 쓴다. 적정가 이유는 적정가치 장, 저평가 기준 이유는 주요 지표 장이다. */
 export interface ReasonLinks {
   chapter: (target: ReasonTarget) => number;
-  active: number | null;
   select: (index: number, target: ReasonTarget) => void;
 }
 export type ReasonTarget = 'strategy' | 'metrics';
@@ -101,7 +100,7 @@ export function AnalysisConclusion({ conclusion, met, total, isUs, links, source
         ] satisfies ({ target: ReasonTarget; text: ReactNode } | false)[]).filter(reason => reason !== false).map(({ target, text }, index) => links ? (
           <li key={index} data-linked>
             <button type="button" className={cn("service-button-quiet", styles.reasonLink)} onClick={() => links.select(index, target)}>
-              <span className={styles.reasonNode} data-wire-from={index} data-wire-to={target} data-active={links.active === index || undefined}>
+              <span className={styles.reasonNode}>
                 {links.chapter(target)}
               </span>
               <span>{text}</span>
