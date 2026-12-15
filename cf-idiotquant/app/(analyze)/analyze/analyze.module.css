@@ -180,19 +180,113 @@
 :global([data-page-tabs]) .page .tabActive::after { left: 0; right: 0; }
 
 .columnScroll:focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: -2px; }
-.desktopResults { display: flex; flex-direction: column; gap: 8px; }
-.desktopResults .detailContent { display: flex; flex-direction: column; gap: 8px; }
-/* 네 열은 상단바 아래 화면 높이를 다 쓴다. 결론 카드가 위로 지나간 뒤(data-pinned)에만 열 안쪽이 스크롤된다. 그 전에는 휠이 페이지를 내린다. */
-.analysisColumns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 10px; height: calc(100dvh - var(--topbar-h, 48px)); min-height: 24rem; padding-top: 8px; }
-.analysisSection { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
-.sectionHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-width: 0; padding-bottom: 6px; }
-.sectionHead > :not(h2) { flex: none; }
-.sectionHead > :not(h2) p { font-size: 0.8125rem; }
-.sectionTitle { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 4px; font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
-/* 아래 64px 는 왼쪽 아래 떠 있는 관리자 미리보기 버튼이 마지막 값을 가리지 않게 남긴다. */
-.columnScroll { min-width: 0; overflow: hidden; scrollbar-gutter: stable; padding: 0 0 64px; container: analysis-column / inline-size; }
-.analysisColumns[data-pinned] .columnScroll { overflow: auto; }
+.page:has(.desktopResults) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--navigation-h, 32px) - 36px);
+  min-height: 0;
+}
+.desktopHelpLink { display: none; }
+.page:has(.desktopResults) ~ .layoutFooter .desktopHelpLink { display: inline; }
+.page:has(.desktopResults) ~ .pageHelp { display: none; }
+.page:has(.desktopResults) ~ .layoutFooter {
+  height: 36px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0;
+  font-size: .75rem;
+}
+.page .content:has(.desktopResults) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding-block: 8px 4px;
+}
+.desktopResults {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-rows: minmax(0, auto) minmax(0, 1fr);
+  gap: 8px;
+}
+.desktopResults > [role="status"] { margin: 0; grid-row: 3; }
+.desktopOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  max-height: 47dvh;
+  min-height: 0;
+}
+.buildOverview { overflow: auto; overscroll-behavior: contain; }
+.fairSummary {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px;
+  border: 1px solid var(--service-card-border);
+  border-radius: var(--radius-panel);
+  background: var(--analysis-panel);
+}
+.fairHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 650;
+}
+.fairHeader button { padding: 3px 5px; font-size: .8125rem; color: var(--analysis-lilac-ink); }
+.fairPrice { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.fairPrice strong { font-size: 1.75rem; }
+.fairPrice span { color: var(--analysis-lilac-ink); font-weight: 650; }
+.fairBasis { color: var(--analysis-muted); font-size: .8125rem; }
+.fairModels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.fairModels > div { border-top: 1px solid var(--analysis-line); padding-top: 2px; }
+.fairModels dt { color: var(--analysis-muted); }
+.fairModels dd { font-weight: 650; }
+.desktopResults .detailContent { display: flex; min-width: 0; min-height: 0; }
+.analysisColumns { display: grid; flex: 1; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 8px; min-height: 0; }
+.analysisSection {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--service-card-border);
+  border-radius: var(--radius-panel);
+  background: var(--analysis-panel);
+}
+.sectionHead, .reviewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-bottom: 1px solid var(--analysis-line);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--analysis-soft);
+}
+.sectionHead { justify-content: space-between; }
+.sectionHead > :not(h2) p { font-size: .75rem; }
+.sectionTitle { font-size: .9375rem; font-weight: 750; }
+.sectionTitle .chapterNode { display: none; }
+.sectionHead .segmentButton { min-height: 28px; padding: 2px 6px; font-size: .8125rem; }
+.reviewTabs button { min-height: 44px; border-bottom: 2px solid transparent; font-size: .875rem; }
+.reviewTabs button[aria-pressed="true"] { border-color: var(--analysis-action); font-weight: 700; }
+.columnScroll { min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 8px; container: analysis-column / inline-size; }
 .desktopResults .financialPanel { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.financialOverview { width: 100%; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.financialOverview :is(th, td) { padding: 6px 3px; border-bottom: 1px solid var(--analysis-line); text-align: end; }
+.financialOverview th[scope="row"] { text-align: start; }
+.financialOverview :is(th, td):last-child { background: var(--analysis-soft); font-weight: 700; }
 .columnScroll > :first-child { margin-top: 0; }
 @container analysis-column (max-width: 380px) {
   .riskCheck { grid-template-columns: minmax(0, 1fr) auto; }

@@ -1,0 +1,61 @@
+.metricPanel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.metricControls {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.metricControls button {
+  min-height: 32px;
+  padding-inline: 2px;
+  font-size: 0.8125rem;
+}
+
+.metricSummary,
+.observations {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricSummary > div {
+  padding: 5px 8px;
+  border: 1px solid var(--service-line);
+  border-radius: 8px;
+  background: var(--service-soft);
+}
+
+.metricSummary dt,
+.observations dt,
+.muted {
+  color: var(--service-muted);
+  font-size: 0.75rem;
+}
+
+.metricSummary dd,
+.observations dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.chart {
+  min-width: 0;
+  height: 126px;
+  font-size: 0.75rem;
+}
+
+.observations {
+  text-align: center;
+  font-size: 0.75rem;
+}

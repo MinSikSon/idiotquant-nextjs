@@ -52,10 +52,13 @@ import { StockLogo } from '@/components/stockLogo';
 import { analysisHref, comparisonHref, completeWatchRequest, matchesWatchStock, PENDING_WATCH_KEY, readPendingWatch, screenerReturnPath } from '@/lib/investmentFlow';
 import { useToast, ToastContainer } from '@/components/ui/toast';
 import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/features/communityEtfs/draft';
-import { buildKrBars, buildUsBars } from '@/app/(search)/search/components/financialBarsData';
+import { buildKrBars, buildUsBars, fmtEok, fmtUsd } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
 import { BuildGap, BuildGapSummary, useBuildGap } from './components/BuildGap';
+import { MetricComparison } from './components/MetricComparison';
+import type { ConditionId } from '@/app/(screener)/screener/build';
+import { useFinancialLabels } from '@/i18n/financial-labels';
 import { parseStockKey } from '@/lib/utils/newsletterValuation';
 
 const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
@@ -194,6 +197,8 @@ ResultSkeleton.displayName = 'ResultSkeleton';
 // 작은 화면의 탭과 데스크톱 열 제목이 같은 항목을 사용한다.
 const DETAIL_TAB_KEYS = ['strategy', 'metrics', 'risk', 'financials'] as const;
 type DetailTab = typeof DETAIL_TAB_KEYS[number];
+const REVIEW_TABS = ['risk', 'strategy', 'metrics'] as const;
+const FINANCIAL_SUMMARY_ROWS = new Set(['매출액', '영업이익', '당기순이익', '순이익', '영업활동']);
 
 const DESKTOP_ANALYSIS = '(min-width: 1024px)';
 const subscribeToDesktopAnalysis = (onChange: () => void) => {
@@ -461,13 +466,20 @@ function AnalyzeContent() {
   const [verdictExpanded, setVerdictExpanded] = useState(true);
   // 재무 장 — 추이 그래프와 기간별 숫자표를 전환한다
   const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab')) ?? null;
-  const requestedFinanceView = searchParams.get('finance') === 'table' ? 'table' : 'bars';
-  const [financeView, setFinanceView] = useState<'bars' | 'table'>(requestedFinanceView);
+  const financeParam = searchParams.get('finance');
+  const requestedFinanceView = financeParam === 'bars' || financeParam === 'table' ? financeParam : null;
+  const [chosenFinanceView, setFinanceView] = useState<'overview' | 'bars' | 'table' | null>(requestedFinanceView);
+  const [selectedSkill, setSelectedSkill] = useState<ConditionId | null>(null);
+  const requestedReview = requestedTab === 'strategy' || requestedTab === 'metrics' ? requestedTab : 'risk';
+  const [reviewTab, setReviewTab] = useState<(typeof REVIEW_TABS)[number]>(requestedReview);
+  const financialLabel = useFinancialLabels();
   // 작은 화면에서 화면 전체로 연 판(결론 또는 장, 공유 주소의 ?tab=). 없으면 위젯을 보인다.
   const [openChapter, setOpenChapter] = useState<Pane | null>(requestedTab);
   const [coverVisible, setCoverVisible] = useState(true);
   const isDesktop = useSyncExternalStore(subscribeToDesktopAnalysis, getDesktopAnalysis, getServerDesktopAnalysis);
   const mobileChapter = isDesktop ? null : openChapter;
+  const financeView = chosenFinanceView === 'overview' && !isDesktop ? 'bars'
+    : chosenFinanceView ?? (isDesktop ? 'overview' : 'bars');
   // 판은 누른 위젯 자리에서 커져 화면을 채우고, 닫으면 그 자리로 줄어든다.
   const zoomOrigin = useRef<HTMLElement | null>(null);
   const openChapterView = (pane: Pane, from?: HTMLElement) => {
@@ -508,6 +520,8 @@ function AnalyzeContent() {
     setPreviousIdentity(analysisIdentity);
     setOpenChapter(requestedTab);
     setFinanceView(requestedFinanceView);
+    setReviewTab(requestedReview);
+    setSelectedSkill(null);
     setVerdictExpanded(true);
   }
 
@@ -515,7 +529,7 @@ function AnalyzeContent() {
   if (tickerFromUrl) {
     shareParams.set('ticker', tickerFromUrl);
     if (openChapter && openChapter !== 'cover' && openChapter !== 'build') shareParams.set('tab', openChapter);
-    if (financeView === 'table') shareParams.set('finance', financeView);
+    if (financeView === 'table' || (isDesktop && financeView === 'bars')) shareParams.set('finance', financeView);
   }
 
   // API 응답에서 실제 종목명·종목코드 추출 (검색 입력값과 무관하게 항상 정확한 정보 표시)
@@ -690,9 +704,8 @@ function AnalyzeContent() {
       })
     : null;
   // 결론 카드는 적정가치 탭과 같은 모형의 기본 적정가로 만든다.
-  const conclusion = stockData && isLoaded
-    ? analysisConclusion(valuationSummary(valuationModels(data, krOrUs === 'US')), stockData.curPrice)
-    : null;
+  const fairModels = stockData && isLoaded ? valuationSummary(valuationModels(data, krOrUs === 'US')) : [];
+  const conclusion = stockData && isLoaded ? analysisConclusion(fairModels, stockData.curPrice) : null;
 
   // 작은 화면의 위젯이 쓰는 요약. 각 장 안에 보이는 값과 같은 계산에서 꺼낸다.
   const compactMoney = (value: number) => new Intl.NumberFormat(locale, {
@@ -706,7 +719,11 @@ function AnalyzeContent() {
   const marketCap = krOrUs === 'US'
     ? Number(data?.usDetail?.output?.last ?? 0) * Number(data?.usSearchInfo?.output?.lstg_stck_num ?? 0)
     : Number(data?.kiChart?.output1?.stck_prpr ?? 0) * Number(data?.kiChart?.output1?.lstn_stcn ?? 0);
-  const revenue = revenueTrend(!isLoaded ? null : krOrUs === 'KR' ? buildKrBars(data.kiBS, data.kiIS).is : buildUsBars(data.finnhubData?.data ?? []).is);
+  const report = !isLoaded ? null : krOrUs === 'KR'
+    ? buildKrBars(data.kiBS, data.kiIS) : buildUsBars(data.finnhubData?.data ?? []);
+  const revenue = revenueTrend(report?.is ?? null);
+  const periods = (report?.is?.periods.slice(0, isLoggedIn ? undefined : 1) ?? []).reverse();
+  const formatFinancial = krOrUs === 'KR' ? fmtEok : fmtUsd;
   const revenueUnit = krOrUs === 'KR' ? 100_000_000 : 1;
   const money = (value: number) => krOrUs === 'US'
     ? `$${value.toLocaleString(locale, { maximumFractionDigits: 2 })}`
@@ -792,13 +809,18 @@ function AnalyzeContent() {
   );
 
   // 공시 단위와 그래프·표 전환. 데스크톱은 열 제목 줄, 모바일은 재무 흐름 패널 맨 위에 둔다.
+  const financeModes = [
+    ...(isDesktop ? [['overview', t('buildGap.financeOverview')] as const] : []),
+    ['bars', t('chart')],
+    ['table', t('table')],
+  ] as const;
   const financeControls = (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <p className="text-sm sm:text-[15px] text-neutral-600 dark:text-neutral-300">
         {krOrUs === 'KR' ? t("krFilings") : t("usFilings")}
       </p>
       <div className="flex flex-wrap gap-2">
-        {([['bars', t('chart')], ['table', t('table')]] as const).map(([mode, label]) => (
+        {financeModes.map(([mode, label]) => (
           <button
             key={mode}
             type="button"
@@ -821,22 +843,6 @@ function AnalyzeContent() {
     if (coverElement) cover.observe(coverElement);
     return () => cover.disconnect();
   }, [chaptersReady, tickerFromUrl]);
-  // 데스크톱은 네 열이 상단바 밑에 닿을 때까지 페이지를 내리고, 닿은 뒤에야 열 안쪽을 스크롤한다.
-  const columnsRef = useRef<HTMLDivElement>(null);
-  const desktopColumnsReady = isPriceLoaded && isDesktop;
-  useEffect(() => {
-    const columns = columnsRef.current;
-    if (!desktopColumnsReady || !columns) return;
-    const sync = () => {
-      const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 48;
-      columns.toggleAttribute('data-pinned', columns.getBoundingClientRect().top <= topbar + 1);
-    };
-    sync();
-    window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync); };
-  }, [desktopColumnsReady, tickerFromUrl]);
-
   const financialStatus = !waitResponse ? (
                 <div role="alert" className="rounded-xl border border-neutral-200 p-4 text-[15px] dark:border-neutral-700">
                   <p>{t("financialError")}</p>
@@ -853,6 +859,88 @@ function AnalyzeContent() {
                   <div className="h-3 w-1/2 rounded bg-neutral-100 dark:bg-surface-dark-muted" />
                 </div>
               </div>;
+
+  const freshness = isLoaded && <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)}
+    source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />;
+  const strategyContent = (
+    <>
+      {assumptions}{trend}
+      {isLoaded ? (
+      <ValuationSection
+        data={data}
+        isUs={krOrUs === 'US'}
+        isLoggedIn={isLoggedIn}
+      />
+      ) : financialStatus}
+    </>
+  );
+  const metricsContent = (
+    <>
+      {verdictBlock}
+      {isPriceLoaded && <>
+        <StockCard
+          stock={{
+            ticker: tickerLabel,
+            isUs: krOrUs === 'US',
+            sector: krOrUs === 'KR' ? data?.kiPrice?.output?.bstp_kor_isnm : undefined,
+          }}
+          chartNotice={chartNotice}
+        />
+
+        {isLoaded ? <div className="space-y-2">
+          <StockMetrics data={data} isUs={krOrUs === 'US'} />
+        </div> : financialStatus}
+      </>}
+    </>
+  );
+  const riskContent = (
+    <>
+      {!isLoaded ? financialStatus : (
+        krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} notice={t("riskNotice")} />
+          : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} notice={t("riskNotice")} />
+      )}
+    </>
+  );
+  const financialsContent = (
+    <>
+      {isPriceLoaded && (!isLoaded ? financialStatus : (
+        <div className={cn(styles.panel, styles.financialPanel, "flex min-w-0 flex-col gap-2")}>
+          {!isDesktop && financeControls}
+
+          {financeView === 'overview' ? (report?.is ? (
+            <table className={styles.financialOverview} aria-label={t('financials')}>
+              <thead><tr><td />
+                {periods.map((period, index) => <th key={index} scope="col">{period}</th>)}
+              </tr></thead>
+              <tbody>{report.is.groups.flatMap(group => group.items)
+                .filter(item => FINANCIAL_SUMMARY_ROWS.has(item.label))
+                .map(item => <tr key={item.label}>
+                  <th scope="row">{financialLabel(item.label)}</th>
+                  {periods.map((_, index) => <td key={index}>{formatFinancial(item.values[periods.length - index - 1])}</td>)}
+                </tr>)}</tbody>
+            </table>
+          ) : <p>{t('noData')}</p>) : financeView === 'bars' && report ? (
+            <FinancialBars {...report} unit={krOrUs === 'KR' ? 'eok' : 'usd'} showHistory={isLoggedIn} />
+          ) : (
+            <div className="min-w-0 overflow-hidden bg-surface-card dark:bg-surface-dark-card sm:rounded-2xl sm:border border-neutral-200 dark:border-border-subtle-dark">
+              {krOrUs === 'KR'
+                ? <FinancialTables kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} />
+                : <FinnhubTable data={data.finnhubData.data} source={data.finnhubData.source} showHistory={isLoggedIn} />
+              }
+            </div>
+          )}
+
+          <FinancialDataEvidence key={`${krOrUs}:${name}`} market={krOrUs} kiBS={data.kiBS} kiIS={data.kiIS} finnhubData={data.finnhubData} />
+
+          <details className={styles.readingNote}>
+            <summary className="flex items-center justify-between gap-2">{t("period")}<ChevronDown size={16} aria-hidden="true" /></summary>
+            <p>{t("periodBalances")}</p>
+            <p>{t("periodModels")}</p>
+          </details>
+        </div>
+      ))}
+    </>
+  );
 
   if (!hasMounted) return <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas" />;
 
@@ -938,8 +1026,38 @@ function AnalyzeContent() {
                   {t("tickerFallback")}
                 </p>
               )}
-              {conclusion && (
-                <div id="chapter-cover" className={styles.coverSlot} hidden={!isDesktop && mobileChapter !== 'cover'}>
+              {isDesktop && (
+                <div className={styles.desktopOverview}>
+                  <div className={styles.buildOverview} role="region" aria-label={t('buildGap.title')} tabIndex={0}>
+                    {buildGap
+                      ? <BuildGap country={krOrUs} loaded={buildGap} desktop={{ selected: selectedSkill, onSelect: setSelectedSkill }} />
+                      : <section className={styles.fairSummary}>
+                          <h2>{t('buildGap.title')}</h2>
+                          {!isLoggedIn ? <AnalysisLoginPrompt href={loginHref}>{t('buildGap.widgetLogin')}</AnalysisLoginPrompt>
+                            : <p>{t(isLoaded ? 'noData' : 'financialLoading')}</p>}
+                        </section>}
+                  </div>
+                  <section className={styles.fairSummary} aria-label={t('strategy')}>
+                    <div className={styles.fairHeader}>
+                      <h2>{t('strategy')}</h2>
+                      {conclusion && <button type="button" className="service-button-quiet" onClick={() => setReviewTab('strategy')}>{t('assumptions.title')}</button>}
+                    </div>
+                    {conclusion ? (
+                      <>
+                        <p className={styles.fairPrice}><strong>{money(conclusion.median)}</strong><span>{signedPercent(conclusion.upside)}</span></p>
+                        <p className={styles.fairBasis}>{t('conclusion.basis', { count: conclusion.above.length + conclusion.below.length })}</p>
+                        <dl className={styles.fairModels}>
+                          {fairModels.map(({ type, targetPrice }) => targetPrice !== null && targetPrice > 0 && (
+                            <div key={type}><dt>{type === 'SRIM' ? 'S-RIM' : type}</dt><dd>{money(targetPrice)}</dd></div>
+                          ))}
+                        </dl>
+                      </>
+                    ) : <p>{t(isLoaded ? 'noData' : 'financialLoading')}</p>}
+                  </section>
+                </div>
+              )}
+              {!isDesktop && conclusion && (
+                <div id="chapter-cover" className={styles.coverSlot} hidden={mobileChapter !== 'cover'}>
                   {!isDesktop && (
                     <div className={styles.paneBar}>
                       <span className={styles.paneGrab} aria-hidden="true" />
@@ -949,7 +1067,7 @@ function AnalyzeContent() {
                   )}
                   <AnalysisConclusion conclusion={conclusion} met={verdict?.metCount ?? 0}
                     total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
-                    source={isLoaded && <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />}
+                    source={freshness}
                     links={isDesktop ? undefined : {
                       chapter: target => DETAIL_TAB_KEYS.indexOf(target) + 1,
                       select: (_index, target) => openChapterView(target),
@@ -958,7 +1076,7 @@ function AnalyzeContent() {
               )}
 
               <div className={styles.detailContent} key={tickerFromUrl}>
-                {isLoaded && !isLoggedIn && (
+                {!isDesktop && isLoaded && !isLoggedIn && (
                   <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
                 )}
                 {!isDesktop && <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />}
@@ -975,74 +1093,34 @@ function AnalyzeContent() {
                   </section>
                 )}
                 {mobileChapter && <div id="pane-pull-hint" className={styles.paneBackdrop} aria-hidden="true"><span>{t('pullToClose')}</span></div>}
-                <div ref={columnsRef} className={isDesktop ? styles.analysisColumns : undefined}>
-                <AnalysisSection tab="strategy" desktop={isDesktop} open={mobileChapter === 'strategy'} onClose={closeChapterView}>
-                  {assumptions}{trend}
-                  {isLoaded ? (
-                  <ValuationSection
-                    data={data}
-                    isUs={krOrUs === 'US'}
-                    isLoggedIn={isLoggedIn}
-                  />
-                  ) : financialStatus}
-                </AnalysisSection>
-
-                <AnalysisSection tab="metrics" desktop={isDesktop} open={mobileChapter === 'metrics'} onClose={closeChapterView}>
-                  {isDesktop && isLoggedIn && buildGapTicker && <BuildGap country={krOrUs} loaded={buildGap} />}
-                  {verdictBlock}
-                  {isPriceLoaded && <>
-                    <StockCard
-                      stock={{
-                        ticker: tickerLabel,
-                        isUs: krOrUs === 'US',
-                        sector: krOrUs === 'KR' ? data?.kiPrice?.output?.bstp_kor_isnm : undefined,
-                      }}
-                      chartNotice={chartNotice}
-                    />
-
-                    {isLoaded ? <div className="space-y-2">
-                      <StockMetrics data={data} isUs={krOrUs === 'US'} />
-                    </div> : financialStatus}
-                  </>}
-                </AnalysisSection>
-
-                <AnalysisSection tab="risk" desktop={isDesktop} open={mobileChapter === 'risk'} onClose={closeChapterView}>
-                  {!isLoaded ? financialStatus : (
-                    krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} notice={t("riskNotice")} />
-                      : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} notice={t("riskNotice")} />
-                  )}
-                </AnalysisSection>
-
-                <AnalysisSection tab="financials" desktop={isDesktop} open={mobileChapter === 'financials'} onClose={closeChapterView} aside={isLoaded ? financeControls : undefined}>
-                  {isPriceLoaded && (!isLoaded ? financialStatus : (
-                    <div className={cn(styles.panel, styles.financialPanel, "flex min-w-0 flex-col gap-2")}>
-                      {!isDesktop && financeControls}
-
-                      {financeView === 'bars' ? (
-                        krOrUs === 'KR'
-                          ? <FinancialBars {...buildKrBars(data.kiBS, data.kiIS)} unit="eok" showHistory={isLoggedIn} />
-                          : <FinancialBars {...buildUsBars(data.finnhubData?.data ?? [])} unit="usd" showHistory={isLoggedIn} />
-                      ) : (
-                        <div className="min-w-0 overflow-hidden bg-surface-card dark:bg-surface-dark-card sm:rounded-2xl sm:border border-neutral-200 dark:border-border-subtle-dark">
-                          {krOrUs === 'KR'
-                            ? <FinancialTables kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} />
-                            : <FinnhubTable data={data.finnhubData.data} source={data.finnhubData.source} showHistory={isLoggedIn} />
-                          }
-                        </div>
-                      )}
-
-                      <FinancialDataEvidence key={`${krOrUs}:${name}`} market={krOrUs} kiBS={data.kiBS} kiIS={data.kiIS} finnhubData={data.finnhubData} />
-
-                      <details className={styles.readingNote}>
-                        <summary className="flex items-center justify-between gap-2">{t("period")}<ChevronDown size={16} aria-hidden="true" /></summary>
-                        <p>{t("periodBalances")}</p>
-                        <p>{t("periodModels")}</p>
-                      </details>
-                    </div>
-                  ))}
-                </AnalysisSection>
-
-              </div>
+                {isDesktop ? (
+                  <div className={styles.analysisColumns}>
+                    <AnalysisSection tab="financials" desktop aside={isLoaded ? financeControls : undefined}>{financialsContent}</AnalysisSection>
+                    <AnalysisSection tab="metrics" desktop>
+                      <MetricComparison market={krOrUs} ticker={buildGapTicker} loaded={buildGap}
+                        selected={selectedSkill} onSelect={setSelectedSkill} showHistory={isLoggedIn} />
+                    </AnalysisSection>
+                    <section className={styles.analysisSection} aria-label={t('chapters')}>
+                      <div className={styles.reviewTabs}>
+                        {REVIEW_TABS.map(tab => (
+                          <button key={tab} type="button" aria-pressed={reviewTab === tab} onClick={() => setReviewTab(tab)}>{t(tab)}</button>
+                        ))}
+                      </div>
+                      <div className={styles.columnScroll} role="region" aria-label={t(reviewTab)} tabIndex={0} key={reviewTab}>
+                        {reviewTab === 'risk' && riskContent}
+                        {reviewTab === 'strategy' && <>{freshness}{strategyContent}</>}
+                        {reviewTab === 'metrics' && metricsContent}
+                      </div>
+                    </section>
+                  </div>
+                ) : (
+                  <>
+                    <AnalysisSection tab="strategy" desktop={false} open={mobileChapter === 'strategy'} onClose={closeChapterView}>{strategyContent}</AnalysisSection>
+                    <AnalysisSection tab="metrics" desktop={false} open={mobileChapter === 'metrics'} onClose={closeChapterView}>{metricsContent}</AnalysisSection>
+                    <AnalysisSection tab="risk" desktop={false} open={mobileChapter === 'risk'} onClose={closeChapterView}>{riskContent}</AnalysisSection>
+                    <AnalysisSection tab="financials" desktop={false} open={mobileChapter === 'financials'} onClose={closeChapterView}>{financialsContent}</AnalysisSection>
+                  </>
+                )}
               </div>
             </div>
           </>

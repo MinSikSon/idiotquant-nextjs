@@ -507,6 +507,16 @@
       "breadcrumb": "Stock analysis"
     },
     "buildGap": {
+      "trend": "Metric history",
+      "scanValue": "Last scan value",
+      "threshold": "My criteria",
+      "reference": "Reference only",
+      "historyLogin": "Sign in to see metric history.",
+      "historyLoading": "Loading metric history…",
+      "historyError": "Could not load metric history.",
+      "noHistory": "No saved metric values for recent quarters.",
+      "archiveBasis": "Last Screener observation each quarter. Dashed lines mark your criteria.",
+      "financeOverview": "Overview",
       "widgetLogin": "Log in to see whether this stock passes your build",
       "widgetEmpty": "Save a build to compare it with this stock",
       "widgetMarket": "Your saved build is for {market} stocks",
