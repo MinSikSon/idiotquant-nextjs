@@ -405,7 +405,7 @@
       "bps": "1株当たり純資産(BPS)"
     },
     "krSource": "韓国の財務情報は、<source>韓国金融監督院のOpenDART</source>の開示資料を加工して提供しています。",
-    "sourceTerms": "データの出典と利用条件",
+    "sources": "データの出典",
     "locked": "ログインして表示",
     "fullStockName": "銘柄名をすべて表示",
     "fullStockNameDialog": "銘柄名の詳細",

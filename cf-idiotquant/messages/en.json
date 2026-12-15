@@ -405,7 +405,7 @@
       "bps": "BPS"
     },
     "krSource": "Korean financial data is processed from disclosures published by the <source>Financial Supervisory Service’s OpenDART</source>.",
-    "sourceTerms": "Data sources and usage terms",
+    "sources": "Data sources",
     "locked": "Sign in to view",
     "fullStockName": "Show full stock name",
     "fullStockNameDialog": "Full stock name",
