@@ -1,5 +1,4 @@
-/* 「내 빌드와 비교」. 빌드 카드(build.module.css)의 종이·테두리와 스크리너 트리의 노드 모양을 쓰고, 글자는 분석 화면 규칙대로 검정·회색만 쓴다.
-   스크리너 트리는 넓은 화면에서 네 칸으로 펼쳐지지만, 분석 화면의 칸은 좁으므로 이 카드는 언제나 탭 하나씩 보인다. */
+/* 분석 화면에서도 스크리너 빌드 카드와 같은 노드를 사용한다. */
 .card { padding: 16px; margin-bottom: 16px; }
 /* 작은 화면의 판 안. 판이 바탕이므로 카드의 테두리·종이 무늬·옆 여백을 뺀다. */
 .card[data-pane] { padding-inline: 0; border: 0; border-radius: 0; background: none; }
@@ -62,3 +61,38 @@
 .lgGap { background: repeating-linear-gradient(-45deg, var(--build-on) 0 3px, var(--build-paper) 3px 6px); }
 .lgNow { width: 3px; height: 14px; background: var(--build-ink); }
 .source { margin: 4px 0 0; font-size: .8125rem; color: var(--build-muted); }
+
+.card[data-desktop] {
+    margin: 0;
+    padding: 8px 12px;
+}
+.card[data-desktop] .src { margin-top: 1px; }
+.card[data-desktop] .lead { margin-top: 3px; font-size: .875rem; }
+.desktopTrees {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 4px;
+    border-block: 1px solid var(--build-line);
+}
+.desktopTrees > section { min-width: 0; }
+.desktopTrees > section + section { border-inline-start: 1px solid var(--build-line); }
+.desktopTrees h3 { margin: 3px 0 0; text-align: center; font-size: .8125rem; font-weight: 700; }
+.desktopTrees .canvas { height: 166px; margin-top: 4px; }
+.desktopTrees .icon { width: 28px; height: 28px; font-size: .625rem; box-shadow: 1px 2px 0 var(--build-edge); }
+.desktopTrees .icon[data-long] { font-size: .5rem; }
+.desktopTrees .node[data-state="fail"] .icon { outline-width: 1.5px; outline-offset: 2px; }
+.desktopTrees .node[aria-pressed="true"] .icon { outline: 2px solid var(--build-ink); outline-offset: 2px; }
+.desktopTrees .node:has(.nodeValue) .nodeName { display: none; }
+.desktopTrees .nodeName, .desktopTrees .nodeValue { margin-top: 2px; font-size: .6875rem; line-height: 1.12; text-align: center; }
+.desktopTrees .nodeValue { white-space: nowrap; }
+.desktopTrees .badge { top: -4px; right: -23px; padding: 0 3px; font-size: .625rem; }
+.desktopTrees .badge[data-kind="pass"] { right: -10px; }
+.desktopTrees .pips { gap: 2px; margin-top: 4px; }
+.desktopTrees .pips i { width: 7px; height: 3px; }
+.card[data-desktop] .detail { padding: 4px 12px; margin-inline: -12px; border-top: 0; }
+.card[data-desktop] .rowHead b,
+.card[data-desktop] .value,
+.card[data-desktop] .note,
+.card[data-desktop] .source { font-size: .8125rem; }
+.card[data-desktop] .note,
+.card[data-desktop] .source { margin: 2px 0 0; }

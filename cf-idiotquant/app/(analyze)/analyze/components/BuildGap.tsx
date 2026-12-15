@@ -15,6 +15,7 @@ import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { BuildGap as Gap, GapCheck, PriceRange } from '@/lib/research/buildGap';
 import styles from './BuildGap.module.css';
 import widgetStyles from '../analyze.module.css';
+import { isTrendMetric, initialTrendMetric, presetCriterion } from './MetricComparison';
 
 type Country = 'KR' | 'US';
 export type Loaded =
@@ -49,6 +50,8 @@ const formatMoney = (country: Country, value: number, won: (value: string) => st
 const SLOT_X = { left: 20, center: 50, right: 80 } as const;
 const TIER_TOP = { 1: 0, 2: 112, 3: 224 } as const;
 const NODE_HEIGHT = 96;
+const DESKTOP_TIER_TOP = { 1: 0, 2: 56, 3: 112 } as const;
+const DESKTOP_NODE_HEIGHT = 54;
 
 /** 축 끝값. 지금 주가가 축 가운데 언저리에 오도록 주가의 두 배를 1·2·2.5·5 단위로 올린다. */
 function axisEnd(price: number) {
@@ -91,7 +94,12 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
 }
 
 /** 「내 빌드와 비교」 카드. inPane 이면 작은 화면의 판 안에 놓여 판 제목줄이 이름을 대신하므로 카드 테두리와 제목을 뺀다. */
-export function BuildGap({ country, loaded, inPane }: { country: Country; loaded: Loaded | null | undefined; inPane?: boolean }) {
+export function BuildGap({ country, loaded, inPane, desktop }: {
+    country: Country;
+    loaded: Loaded | null | undefined;
+    inPane?: boolean;
+    desktop?: { selected: ConditionId | null; onSelect: (id: ConditionId) => void };
+}) {
     const t = useTranslations('analysis.buildGap');
     const locale = useLocale();
     const strategyText = useStrategyText();
@@ -105,12 +113,12 @@ export function BuildGap({ country, loaded, inPane }: { country: Country; loaded
         {!inPane && <h2 className={buildStyles.title}>{t('title')}</h2>}
         {recipe && <span className={styles.name}>{recipe.strategy ? strategyText(recipe.strategy) : discoveryText('direct')}</span>}
     </div>;
-    if (loaded.state === 'none') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
+    if (loaded.state === 'none') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
         {head()}
         <p className={styles.lead}>{t('emptyText')}</p>
         <Link href="/screener" className={styles.cta}>{t('emptyCta')}</Link>
     </section>;
-    if (loaded.state === 'market') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
+    if (loaded.state === 'market') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
         {head(loaded.recipe)}
         <p className={styles.lead}>{t('marketText', { market: marketName(loaded.market), here: marketName(country) })}</p>
         <Link href="/screener" className={styles.cta}>{t('marketCta', { here: marketName(country) })}</Link>
@@ -126,7 +134,11 @@ export function BuildGap({ country, loaded, inPane }: { country: Country; loaded
     const tree = picked.tree ?? (firstFail && treeOf(firstFail.skill)) ?? treeOf(gap.checks[0]?.skill) ?? 'value';
     // 고른 노드가 없으면 이 트리에서 걸린 조건, 없으면 이 트리의 첫 조건을 펼친다.
     const inTree = gap.checks.filter(check => treeOf(check.skill) === tree);
-    const selected = (picked.skill && checkOf.get(picked.skill)) || inTree.find(check => !check.off && !check.pass) || inTree[0];
+    const selectedId = desktop ? desktop.selected ?? initialTrendMetric(loaded) : picked.skill;
+    const selected = desktop ? (selectedId ? checkOf.get(selectedId) : undefined)
+        : (selectedId && checkOf.get(selectedId)) || inTree.find(check => !check.off && !check.pass) || inTree[0];
+    const tierTop = desktop ? DESKTOP_TIER_TOP : TIER_TOP;
+    const nodeHeight = desktop ? DESKTOP_NODE_HEIGHT : NODE_HEIGHT;
 
     const money = (value: number) => formatMoney(country, value, value => t('won', { value }));
     const scanDate = shortScanDate(gap.scanDate);
@@ -171,12 +183,49 @@ export function BuildGap({ country, loaded, inPane }: { country: Country; loaded
     const band = (range: PriceRange) => ({ left: percent(range.min ?? 0, end), right: `calc(100% - ${percent(range.max ?? end, end)})` });
     const labelOf = (check: GapCheck) => {
         const skill = skills.find(item => item.id === check.skill)!;
-        return words.levelLabel(skill, check.level - 1);
+        const preset = desktop ? presetCriterion(check, recipe.strategy, locale) : undefined;
+        return preset ? `${words.icon(check.skill)} ${preset}` : words.levelLabel(skill, check.level - 1);
     };
 
-    const treeSkills = skills.filter(skill => skill.tree === tree);
+    const renderTree = (id: TreeId) => {
+        const treeSkills = skills.filter(skill => skill.tree === id);
+        return (
+            <div role={desktop ? undefined : "tabpanel"} className={styles.canvas}>
+                <svg aria-hidden="true" className={styles.lines} viewBox={`0 0 100 ${tierTop[3] + nodeHeight}`} preserveAspectRatio="none">
+                    {treeSkills.filter(skill => skill.requires).map(skill => {
+                        const parent = treeSkills.find(other => other.id === skill.requires?.id);
+                        return parent && <line key={skill.id} x1={SLOT_X[parent.slot]} y1={tierTop[parent.tier] + nodeHeight - (desktop ? 14 : 30)}
+                            x2={SLOT_X[skill.slot]} y2={tierTop[skill.tier]} data-on={checkOf.has(skill.id)} vectorEffect="non-scaling-stroke" />;
+                    })}
+                </svg>
+                {treeSkills.map(skill => {
+                    const check = checkOf.get(skill.id);
+                    const position = { left: `${SLOT_X[skill.slot]}%`, top: tierTop[skill.tier] };
+                    const pips = <span className={styles.pips} aria-hidden>
+                        {Array.from({ length: skill.levels(country).length }, (_, index) => <i key={index} data-on={index < (check?.level ?? 0)} />)}
+                    </span>;
+                    const inactive = <>
+                        <span className={styles.icon} data-long={words.icon(skill.id).length > 3 || undefined}>{words.icon(skill.id)}</span>{pips}<span className={styles.nodeName}>{words.skillName(skill.id)}</span>
+                    </>;
+                    if (!check) return desktop && isTrendMetric(skill.id)
+                        ? <button key={skill.id} type="button" className={styles.node} data-state="unused" style={position}
+                            aria-label={`${words.skillName(skill.id)} · ${t('off')}`} aria-pressed={selectedId === skill.id}
+                            onClick={() => desktop.onSelect(skill.id)}>{inactive}</button>
+                        : <div key={skill.id} className={styles.node} data-state="unused" style={position} aria-hidden>{inactive}</div>;
+                    const state = check.off ? 'off' : check.pass ? 'pass' : 'fail';
+                    return <button key={skill.id} type="button" className={styles.node} data-state={state} style={position}
+                        aria-pressed={(desktop ? selectedId : selected?.skill) === skill.id} aria-label={`${labelOf(check)} · ${note(check)}`}
+                        onClick={() => desktop ? desktop.onSelect(skill.id) : setPicked({ tree: id, skill: skill.id })}>
+                        <span className={styles.icon} data-long={words.icon(skill.id).length > 3 || undefined}>{words.icon(skill.id)}{badge(check)}</span>{pips}
+                        <span className={styles.nodeName}>{words.skillName(skill.id)}</span>
+                        {!check.off && <span className={styles.nodeValue}>{valueText(check)}</span>}
+                    </button>;
+                })}
+            </div>
+        );
+    };
     return (
-        <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
+        <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
             {head(recipe)}
             <p className={styles.src}>
                 <span>{t('source', { market: marketName(country) })}</span>
@@ -184,50 +233,30 @@ export function BuildGap({ country, loaded, inPane }: { country: Country; loaded
             </p>
             <p className={styles.lead}><b>{t('count', { passed, total: judged.length })}</b> · {headline}</p>
 
-            <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
-                {DISCOVERY_TREES.map(id => {
-                    const counted = judged.filter(check => treeOf(check.skill) === id);
-                    return <button key={id} type="button" role="tab" aria-selected={tree === id} className={styles.tab}
-                        data-fail={counted.some(check => !check.pass) || undefined} onClick={() => setPicked({ tree: id })}>
-                        {words.tree(id).label}<em>{counted.length ? `${counted.filter(check => check.pass).length}/${counted.length}` : '—'}</em>
-                    </button>;
-                })}
-            </div>
-
-            <div role="tabpanel" className={styles.canvas}>
-                <svg aria-hidden="true" className={styles.lines} viewBox={`0 0 100 ${TIER_TOP[3] + NODE_HEIGHT}`} preserveAspectRatio="none">
-                    {treeSkills.filter(skill => skill.requires).map(skill => {
-                        const parent = treeSkills.find(other => other.id === skill.requires?.id);
-                        return parent && <line key={skill.id} x1={SLOT_X[parent.slot]} y1={TIER_TOP[parent.tier] + NODE_HEIGHT - 30}
-                            x2={SLOT_X[skill.slot]} y2={TIER_TOP[skill.tier]} data-on={checkOf.has(skill.id)} vectorEffect="non-scaling-stroke" />;
+            {desktop ? <div className={styles.desktopTrees}>
+                {DISCOVERY_TREES.map(id => <section key={id} aria-label={words.tree(id).label}>
+                    <h3>{words.tree(id).label}</h3>{renderTree(id)}
+                </section>)}
+            </div> : <>
+                <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
+                    {DISCOVERY_TREES.map(id => {
+                        const counted = judged.filter(check => treeOf(check.skill) === id);
+                        return <button key={id} type="button" role="tab" aria-selected={tree === id} className={styles.tab}
+                            data-fail={counted.some(check => !check.pass) || undefined} onClick={() => setPicked({ tree: id })}>
+                            {words.tree(id).label}<em>{counted.length ? `${counted.filter(check => check.pass).length}/${counted.length}` : '—'}</em>
+                        </button>;
                     })}
-                </svg>
-                {treeSkills.map(skill => {
-                    const check = checkOf.get(skill.id);
-                    const position = { left: `${SLOT_X[skill.slot]}%`, top: TIER_TOP[skill.tier] };
-                    const pips = <span className={styles.pips} aria-hidden>
-                        {Array.from({ length: skill.levels(country).length }, (_, index) => <i key={index} data-on={index < (check?.level ?? 0)} />)}
-                    </span>;
-                    if (!check) return <div key={skill.id} className={styles.node} data-state="unused" style={position} aria-hidden>
-                        <span className={styles.icon} data-long={words.icon(skill.id).length > 3 || undefined}>{words.icon(skill.id)}</span>{pips}<span className={styles.nodeName}>{words.skillName(skill.id)}</span>
-                    </div>;
-                    const state = check.off ? 'off' : check.pass ? 'pass' : 'fail';
-                    return <button key={skill.id} type="button" className={styles.node} data-state={state} style={position}
-                        aria-pressed={selected?.skill === skill.id} aria-label={`${labelOf(check)} · ${note(check)}`}
-                        onClick={() => setPicked({ tree, skill: skill.id })}>
-                        <span className={styles.icon} data-long={words.icon(skill.id).length > 3 || undefined}>{words.icon(skill.id)}{badge(check)}</span>{pips}
-                        <span className={styles.nodeName}>{words.skillName(skill.id)}</span>
-                        {!check.off && <span className={styles.nodeValue}>{valueText(check)}</span>}
-                    </button>;
-                })}
-            </div>
+                </div>
+
+                {renderTree(tree)}
+            </>}
 
             {selected && <div className={styles.detail} data-fail={!selected.off && !selected.pass}>
                 <div className={styles.rowHead}>
                     <b>{labelOf(selected)}</b>
                     <span className={styles.value}>{selected.off ? t('off') : valueText(selected)}</span>
                 </div>
-                {!selected.off && <>
+                {!desktop && !selected.off && <>
                     <div className={styles.axis} aria-hidden>
                         <span style={{ left: 0 }}>0</span>
                         <span style={{ left: '50%' }}>{money(end / 2)}</span>
@@ -248,11 +277,12 @@ export function BuildGap({ country, loaded, inPane }: { country: Country; loaded
                 </>}
                 <p className={styles.note}>{note(selected)}</p>
             </div>}
-            <p className={styles.legend} aria-hidden>
+            {desktop && !selected && selectedId && <p className={styles.note}>{t('noteOff')}</p>}
+            {!desktop && <p className={styles.legend} aria-hidden>
                 <span><i className={styles.lgOk} />{t('legendPass')}</span>
                 <span><i className={styles.lgGap} />{t('legendGap')}</span>
                 <span><i className={styles.lgNow} />{t('legendNow', { price: money(gap.price) })}</span>
-            </p>
+            </p>}
             {scanDate && <p className={styles.source}>{t('scanSource', { date: scanDate })}</p>}
         </section>
     );

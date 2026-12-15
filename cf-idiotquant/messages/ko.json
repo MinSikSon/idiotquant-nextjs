@@ -507,6 +507,18 @@
       "breadcrumb": "주식 분석"
     },
     "buildGap": {
+      "trend": "투자 지표 추이",
+      "scanValue": "최근 스캔 값",
+      "threshold": "내 기준",
+      "reference": "참고",
+      "historyLogin": "기간별 지표를 확인하려면 로그인해 주세요.",
+      "historyLoading": "기간별 지표 불러오는 중…",
+      "historyError": "기간별 지표를 불러오지 못했습니다.",
+      "noHistory": "최근 분기에 저장된 지표가 없습니다.",
+      "archiveBasis": "월별 스크리너 기록 중 분기마다 마지막 기록",
+      "archiveThreshold": "점선은 내 기준",
+      "financeOverview": "요약",
+      "fairDetails": "적정가치 자세히",
       "widgetLogin": "로그인하면 이 종목이 내 빌드를 넘는지 보여 드려요",
       "widgetEmpty": "빌드를 저장하면 이 종목과 비교해 드려요",
       "widgetMarket": "저장한 빌드는 {market} 종목용이에요",

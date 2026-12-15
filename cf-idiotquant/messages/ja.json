@@ -507,6 +507,18 @@
       "breadcrumb": "株式分析"
     },
     "buildGap": {
+      "trend": "投資指標の推移",
+      "scanValue": "直近のスキャン値",
+      "threshold": "マイ基準",
+      "reference": "参考",
+      "historyLogin": "指標の推移を見るにはログインしてください。",
+      "historyLoading": "指標の推移を読み込み中…",
+      "historyError": "指標の推移を読み込めませんでした。",
+      "noHistory": "直近の四半期に保存された指標がありません。",
+      "archiveBasis": "月次スクリーナー記録のうち、各四半期の最新値",
+      "archiveThreshold": "破線はマイ基準",
+      "financeOverview": "概要",
+      "fairDetails": "適正価値の詳細",
       "widgetLogin": "ログインすると、この銘柄が自分のビルドを満たすか表示します",
       "widgetEmpty": "ビルドを保存すると、この銘柄と比較します",
       "widgetMarket": "保存したビルドは{market}銘柄用です",
