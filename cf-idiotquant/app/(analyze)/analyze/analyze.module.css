@@ -181,8 +181,6 @@
 :global([data-page-tabs]) .page .tabActive::after { left: 0; right: 0; }
 
 .columnScroll:focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: -2px; }
-/* 장으로 옮겨 가면 종목 이름 줄은 접히고 상단바와 목차만 남는다. 그 높이 아래에 장 제목이 오게 한다. */
-.chapter { scroll-margin-top: calc(var(--topbar-h, 48px) + 44px + 12px); }
 .desktopResults { display: flex; flex-direction: column; gap: 8px; }
 .desktopResults .detailContent { display: flex; flex-direction: column; gap: 8px; }
 /* 네 열은 상단바 아래 화면 높이를 다 쓴다. 결론 카드가 위로 지나간 뒤(data-pinned)에만 열 안쪽이 스크롤된다. 그 전에는 휠이 페이지를 내린다. */
@@ -386,27 +384,49 @@
 @media (min-width: 768px) {
   .riskCard { padding: 16px 20px 18px; }
 }
-/* 작은 화면의 근거 장. 결론의 이유에서 나온 선이 왼쪽 여백을 따라 내려와 장 번호 점에 닿는다.
-   평소에는 회색 선, 고른 이유의 선과 도착한 장의 점만 금색이다. */
-.chapters { position: relative; }
-.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.wires path { fill: none; stroke: var(--service-muted); stroke-width: 2; opacity: .6; transition: stroke .2s, opacity .2s; }
-.wires path[data-active] { stroke: var(--service-ink); stroke-width: 3; opacity: 1; }
-.chapter { position: relative; }
-.chapterTitle { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
-.chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; transition: background .2s, border-color .2s; }
+/* 작은 화면의 근거. 결론 아래 위젯을 두고, 위젯을 누르면 결론 대신 장 띠와 그 장 하나를 판으로 연다. */
+.chapterTitle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
+.chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; }
 .reasonNode { background: var(--service-panel); }
-.chapterNode[data-active], .reasonNode[data-active] { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
+.chapter { padding: 12px 14px 16px; border: 1.5px solid var(--service-card-border); border-radius: 20px; background: var(--service-panel); }
+:global(.dark) .chapter { box-shadow: 0 3px 0 var(--service-card-edge); }
+.chapter[hidden] { display: none; }
+.paneClose { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px -6px -6px auto; border-radius: 50%; background: var(--service-panel); }
+.coverSlot { display: contents; }
+.coverSlot[hidden] { display: none; }
+.widgetsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 20px 2px 8px; font-size: 0.75rem; font-weight: 700; color: var(--service-muted); scroll-margin-top: calc(var(--topbar-h, 48px) + 12px); }
+/* 칸은 정사각형이다. 4열 폭에서 사이 간격 셋을 뺀 값의 1/4 을 줄 높이로 쓴다. */
+.widgetsFrame { container-type: inline-size; }
+.widgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 30px) / 4); gap: 10px; }
+.chapterStrip { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.chapterStrip .tile { aspect-ratio: 1; }
+.tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px; border-radius: 16px; background: var(--service-panel); color: var(--service-ink); text-align: left; }
+.tile[data-size="wide"] { grid-column: span 4; grid-row: span 2; }
+.tile[data-size="big"] { grid-column: span 2; grid-row: span 2; }
+.tile[data-size="small"] { justify-content: space-between; padding: 8px 7px 8px 9px; border-radius: 14px; }
+.tile[aria-current] { background: var(--service-ink); color: var(--service-panel); }
+.tileHead { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.8125rem; font-weight: 800; }
+.tile[data-size="small"] .tileHead { gap: 4px; font-size: 0.6875rem; font-weight: 700; }
+.tileNode { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 0.6875rem; font-style: normal; }
+.tile[data-size="small"] .tileNode { width: 15px; height: 15px; border-width: 1.2px; font-size: 0.5625rem; }
+.tileMore { flex: none; margin-left: auto; color: var(--service-muted); }
+.tileFoot { display: flex; align-items: flex-end; gap: 16px; margin-top: auto; min-width: 0; }
+.tileFoot > span:first-child { flex: none; display: flex; flex-direction: column; }
+.tileValue { font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 1x1 칸이 좁아지면(320px 화면) 값 글자도 칸 폭을 따라 줄여 잘리지 않게 한다. */
+.tile[data-size="small"] .tileValue { overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.75rem, 4.2cqw, 0.9375rem); letter-spacing: -.02em; }
+.tileSub { font-size: 0.75rem; line-height: 1.45; color: var(--service-muted); }
+.tileRange { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; padding-bottom: 2px; }
+.tileTrack { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--service-line-rgb)); }
+.tileTrack i { position: absolute; top: 50%; translate: -50% -50%; }
+.tileBand { height: 8px; border-radius: 4px; background: var(--service-muted); opacity: .35; translate: 0 -50% !important; }
+.tileRing { width: 12px; height: 12px; border: 2px solid var(--service-ink); border-radius: 50%; background: var(--service-panel); }
+.tileDiamond { width: 9px; height: 9px; rotate: 45deg; background: var(--service-ink); }
+.tileSpark { flex: 1; min-width: 0; height: 40px; }
+.tileSpark polyline { fill: none; stroke: var(--service-ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .conclusionReasons li[data-linked] { display: block; padding-block: 0; }
 .reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding-block: 6px; text-align: left; }
 .reasonLink:focus-visible { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; border-radius: 6px; }
-/* 네 버튼이 목차 줄을 같은 너비로 채운다. 헤더 공통 탭 규칙(:is(button, a))보다 앞서도록 선택자를 맞춘다. */
-.chapterIndex { display: flex; align-items: center; gap: 6px; padding-inline: 16px; }
-.chapterIndex .chapterPill { display: grid; place-items: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 0; }
-.chapterPill > span { width: 100%; padding: 4px 0; text-align: center; border: 1.5px solid var(--service-line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; color: var(--service-muted); white-space: nowrap; }
-.chapterPill[aria-current] > span { border-color: var(--service-ink); background: var(--service-ink); color: var(--service-panel); }
-.chapterPill:focus-visible { outline: none; }
-.chapterPill:focus-visible > span { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
 /* 표지가 지나가면 가격 옆에 적정가까지 남은 비율이 나타난다. */
 .chapterMini { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: 4px; font-size: 0.75rem; font-weight: 800; color: var(--service-accent-ink); opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
 .chapterMini[data-shown] { opacity: 1; }
