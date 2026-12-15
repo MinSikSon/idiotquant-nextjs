@@ -546,8 +546,8 @@
     "widgetsTitle": "根拠",
     "widgetsHint": "タップで詳細を表示",
     "widgetMet": "割安基準を達成",
+    "widgetModelsAbove": "モデルが現在値より高く評価",
     "widgetCap": "時価総額",
-    "widgetFairGap": "現在値比 {gap}",
     "widgetRevenue": "売上 · {since}比 {change}",
     "widgetRevenueLatest": "直近の売上",
     "closeChapter": "閉じる"

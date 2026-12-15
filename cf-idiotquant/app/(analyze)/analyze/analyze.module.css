@@ -384,27 +384,28 @@
 @media (min-width: 768px) {
   .riskCard { padding: 16px 20px 18px; }
 }
-/* 작은 화면의 근거. 결론 아래 위젯을 두고, 위젯을 누르면 결론 대신 장 띠와 그 장 하나를 판으로 연다. */
-.chapterTitle { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
+/* 작은 화면의 근거. 결론과 네 장을 위젯으로 두고, 위젯을 누르면 그 자리에서 커져 화면 전체를 채우는 판으로 연다.
+   판 맨 위 줄(장 이름·닫기)은 판 안에서 스크롤해도 남는다. */
+.chapterTitle, .paneBar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -16px 12px; padding: env(safe-area-inset-top) 8px 0 16px; border-bottom: 1px solid rgb(var(--service-line-rgb)); background: var(--service-panel); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
 .chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; }
 .reasonNode { background: var(--service-panel); }
-.chapter { padding: 12px 14px 16px; border: 1.5px solid var(--service-card-border); border-radius: 20px; background: var(--service-panel); }
-:global(.dark) .chapter { box-shadow: 0 3px 0 var(--service-card-edge); }
+.chapter, .coverSlot:has(.paneBar) { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); background: var(--service-panel); color: var(--service-ink); }
 .chapter[hidden] { display: none; }
-.paneClose { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -6px -6px -6px auto; border-radius: 50%; background: var(--service-panel); }
+.paneClose { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; background: var(--service-panel); }
 .coverSlot { display: contents; }
+.coverSlot:has(.paneBar) { display: block; }
 .coverSlot[hidden] { display: none; }
+/* 판 줄이 '이번 분기 결론' 을 이미 적으므로 카드의 창 제목줄과 매달린 코요테는 뺀다. */
+.coverSlot:has(.paneBar) .windowBar, .coverSlot:has(.paneBar) .conclusionCoyote { display: none; }
+.coverSlot:has(.paneBar) .conclusion { margin: 0; }
 .widgetsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 20px 2px 8px; font-size: 0.75rem; font-weight: 700; color: var(--service-muted); scroll-margin-top: calc(var(--topbar-h, 48px) + 12px); }
 /* 칸은 정사각형이다. 4열 폭에서 사이 간격 셋을 뺀 값의 1/4 을 줄 높이로 쓴다. */
 .widgetsFrame { container-type: inline-size; }
 .widgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 30px) / 4); gap: 10px; }
-.chapterStrip { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-.chapterStrip .tile { aspect-ratio: 1; }
 .tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px; border-radius: 16px; background: var(--service-panel); color: var(--service-ink); text-align: left; }
 .tile[data-size="wide"] { grid-column: span 4; grid-row: span 2; }
 .tile[data-size="big"] { grid-column: span 2; grid-row: span 2; }
 .tile[data-size="small"] { justify-content: space-between; padding: 8px 7px 8px 9px; border-radius: 14px; }
-.tile[aria-current] { background: var(--service-ink); color: var(--service-panel); }
 .tileHead { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.8125rem; font-weight: 800; }
 .tile[data-size="small"] .tileHead { gap: 4px; font-size: 0.6875rem; font-weight: 700; }
 .tileNode { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 0.6875rem; font-style: normal; }
@@ -412,6 +413,12 @@
 .tileMore { flex: none; margin-left: auto; color: var(--service-muted); }
 .tileFoot { display: flex; align-items: flex-end; gap: 16px; margin-top: auto; min-width: 0; }
 .tileFoot > span:first-child { flex: none; display: flex; flex-direction: column; }
+.tileFoot[data-stack] { flex-direction: column; align-items: stretch; gap: 8px; }
+.tileHeadline { margin-top: 6px; font-size: 0.8125rem; font-weight: 700; line-height: 1.35; }
+/* 분석 화면의 주황은 결론의 ‘적정가까지 +N%’ 한 곳이다. 결론 위젯이 그 자리다. */
+.tileUpside { font-size: 2.25rem; color: var(--service-accent-ink); }
+.tilePair { display: flex; flex: 1; flex-direction: column; align-items: flex-end; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: right; }
+.tilePair > span { color: var(--service-muted); }
 .tileValue { font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 1x1 칸이 좁아지면(320px 화면) 값 글자도 칸 폭을 따라 줄여 잘리지 않게 한다. */
 .tile[data-size="small"] .tileValue { overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.75rem, 4.2cqw, 0.9375rem); letter-spacing: -.02em; }

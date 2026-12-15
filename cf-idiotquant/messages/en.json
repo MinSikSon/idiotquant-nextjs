@@ -546,8 +546,8 @@
     "widgetsTitle": "Evidence",
     "widgetsHint": "Tap a card for details",
     "widgetMet": "criteria met",
+    "widgetModelsAbove": "models value it above price",
     "widgetCap": "Mkt cap",
-    "widgetFairGap": "{gap} vs. price",
     "widgetRevenue": "Revenue · {change} since {since}",
     "widgetRevenueLatest": "Latest revenue",
     "closeChapter": "Close"
