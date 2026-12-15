@@ -546,8 +546,8 @@
     "widgetsTitle": "근거",
     "widgetsHint": "누르면 자세히 볼 수 있어요",
     "widgetMet": "저평가 기준 충족",
+    "widgetModelsAbove": "모형이 현재가보다 높게 봄",
     "widgetCap": "시총",
-    "widgetFairGap": "현재가 대비 {gap}",
     "widgetRevenue": "매출 · {since} 대비 {change}",
     "widgetRevenueLatest": "최근 매출",
     "closeChapter": "닫기"

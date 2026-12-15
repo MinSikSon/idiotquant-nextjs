@@ -12,11 +12,13 @@ import {
   useRef,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
   type ReactNode,
   memo,
   startTransition
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useViewAsUser } from '@/lib/viewAsUser';
@@ -34,7 +36,7 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
 import { AnalysisConclusion } from './components/AnalysisConclusion';
-import { ChapterWidgets, ChapterStrip, type ChapterSummary } from './components/ChapterWidgets';
+import { ChapterWidgets, type ChapterSummary, type Pane } from './components/ChapterWidgets';
 import { revenueTrend } from '@/lib/research/revenueTrend';
 import { AssumptionSliders } from './components/AssumptionSliders';
 import { PriceFairTrend } from './components/PriceFairTrend';
@@ -205,6 +207,26 @@ const subscribeToHydration = () => () => {};
 const getHydrated = () => true;
 const getServerHydrated = () => false;
 const EMPTY_TICKERS: string[] = [];
+
+/**
+ * 작은 화면의 판(전체 화면)을 위젯 자리 `origin` 에서 키우거나(closing=false) 그 자리로 줄인다.
+ * 판이 없으면 false. 움직임을 줄인 설정이나 위젯이 없으면 바로 열고 닫는다(닫을 때는 done 을 부르지 않는다).
+ */
+function zoomPane(pane: Pane, origin: HTMLElement | null, closing: boolean, done?: () => void) {
+  const element = document.getElementById(pane === 'cover' ? 'chapter-cover' : `chapter-${pane}`);
+  if (!element) return false;
+  if (!closing) element.scrollTop = 0;
+  if (!origin?.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return !closing;
+  const r = origin.getBoundingClientRect();
+  const frames = [
+    { clipPath: `inset(${r.top}px ${window.innerWidth - r.right}px ${window.innerHeight - r.bottom}px ${r.left}px round 16px)` },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+  ];
+  const motion = element.animate(closing ? frames.reverse() : frames, { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)', fill: closing ? 'forwards' : 'none' });
+  // 닫을 때는 줄어든 모양을 붙잡아 둔 채 판을 숨기고, 다음에 열 때 남지 않게 지운다.
+  if (closing) motion.onfinish = () => { done?.(); motion.cancel(); };
+  return true;
+}
 
 function AnalysisSection({ tab, desktop, open, onClose, aside, children }: {
   tab: DetailTab;
@@ -378,20 +400,26 @@ function AnalyzeContent() {
   const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab')) ?? null;
   const requestedFinanceView = searchParams.get('finance') === 'table' ? 'table' : 'bars';
   const [financeView, setFinanceView] = useState<'bars' | 'table'>(requestedFinanceView);
-  // 작은 화면에서 펼친 장(공유 주소의 ?tab=). 없으면 결론과 위젯을 보인다.
-  const [openChapter, setOpenChapter] = useState<DetailTab | null>(requestedTab);
+  // 작은 화면에서 화면 전체로 연 판(결론 또는 장, 공유 주소의 ?tab=). 없으면 위젯을 보인다.
+  const [openChapter, setOpenChapter] = useState<Pane | null>(requestedTab);
   const [coverVisible, setCoverVisible] = useState(true);
   const isDesktop = useSyncExternalStore(subscribeToDesktopAnalysis, getDesktopAnalysis, getServerDesktopAnalysis);
   const mobileChapter = isDesktop ? null : openChapter;
-
-  const openChapterView = (tab: DetailTab) => {
-    setOpenChapter(tab);
-    window.scrollTo({ top: 0 });
+  // 판은 누른 위젯 자리에서 커져 화면을 채우고, 닫으면 그 자리로 줄어든다.
+  const zoomOrigin = useRef<HTMLElement | null>(null);
+  const openChapterView = (pane: Pane, from?: HTMLElement) => {
+    zoomOrigin.current = from ?? null;
+    setOpenChapter(pane);
   };
   const closeChapterView = () => {
-    setOpenChapter(null);
-    requestAnimationFrame(() => document.getElementById('chapter-widgets')?.scrollIntoView({ block: 'start' }));
+    if (!openChapter || !zoomPane(openChapter, zoomOrigin.current, true, () => flushSync(() => setOpenChapter(null)))) setOpenChapter(null);
   };
+  useLayoutEffect(() => {
+    if (!mobileChapter || !zoomPane(mobileChapter, zoomOrigin.current, false)) return;
+    // 판 뒤의 페이지는 스크롤되지 않게 한다.
+    document.documentElement.style.overflow = 'hidden';
+    return () => { document.documentElement.style.overflow = ''; };
+  }, [mobileChapter]);
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
   const handleSearch = useCallback((stockName: string) => {
@@ -422,7 +450,7 @@ function AnalyzeContent() {
   const shareParams = new URLSearchParams();
   if (tickerFromUrl) {
     shareParams.set('ticker', tickerFromUrl);
-    if (openChapter) shareParams.set('tab', openChapter);
+    if (openChapter && openChapter !== 'cover') shareParams.set('tab', openChapter);
     if (financeView === 'table') shareParams.set('finance', financeView);
   }
 
@@ -600,7 +628,7 @@ function AnalyzeContent() {
     ? analysisConclusion(valuationSummary(valuationModels(data, krOrUs === 'US')), stockData.curPrice)
     : null;
 
-  // 작은 화면의 위젯과 장 띠가 쓰는 요약. 각 장 안에 보이는 값과 같은 계산에서 꺼낸다.
+  // 작은 화면의 위젯이 쓰는 요약. 각 장 안에 보이는 값과 같은 계산에서 꺼낸다.
   const compactMoney = (value: number) => new Intl.NumberFormat(locale, {
     style: 'currency', currency: krOrUs === 'US' ? 'USD' : 'KRW', currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1,
   }).format(value);
@@ -614,12 +642,14 @@ function AnalyzeContent() {
     : Number(data?.kiChart?.output1?.stck_prpr ?? 0) * Number(data?.kiChart?.output1?.lstn_stcn ?? 0);
   const revenue = revenueTrend(!isLoaded ? null : krOrUs === 'KR' ? buildKrBars(data.kiBS, data.kiIS).is : buildUsBars(data.finnhubData?.data ?? []).is);
   const revenueUnit = krOrUs === 'KR' ? 100_000_000 : 1;
+  const money = (value: number) => krOrUs === 'US'
+    ? `$${value.toLocaleString(locale, { maximumFractionDigits: 2 })}`
+    : t("conclusion.won", { value: Math.round(value).toLocaleString(locale) });
   const chapterSummary: ChapterSummary = {
-    fair: conclusion
-      ? krOrUs === 'US' ? `$${conclusion.median.toLocaleString(locale, { maximumFractionDigits: 2 })}` : t("conclusion.won", { value: Math.round(conclusion.median).toLocaleString(locale) })
-      : '—',
-    fairShort: conclusion ? `${krOrUs === 'US' ? '$' : ''}${conclusion.median.toLocaleString(locale, { maximumFractionDigits: krOrUs === 'US' ? 2 : 0 })}` : '—',
-    fairGap: conclusion && t("widgetFairGap", { gap: signedPercent(conclusion.upside) }),
+    conclusion,
+    price: conclusion ? money(conclusion.price) : '—',
+    fair: conclusion ? money(conclusion.median) : '—',
+    models: conclusion ? `${conclusion.above.length}/${conclusion.above.length + conclusion.below.length}` : '—',
     range: conclusion && { price: conclusion.price, median: conclusion.median, low: conclusion.low, high: conclusion.high },
     met: verdict ? `${verdict.metCount}/${verdict.checks.length}` : '—',
     risk: !isLoaded ? '—' : krOrUs === 'KR'
@@ -716,9 +746,9 @@ function AnalyzeContent() {
   const chaptersReady = isLoaded && !isDesktop;
   useEffect(() => {
     if (!chaptersReady) return;
-    // 결론 카드가 화면에서 사라지면(스크롤·장 펼침) 헤더 가격 옆에 적정가까지 남은 비율을 띄운다.
+    // 결론 위젯이 화면에서 사라지면(스크롤·판 열림) 헤더 가격 옆에 적정가까지 남은 비율을 띄운다.
     const cover = new IntersectionObserver(([entry]) => setCoverVisible(entry.isIntersecting), { rootMargin: '-100px 0px 0px 0px' });
-    const coverElement = document.querySelector('[data-cover]');
+    const coverElement = document.querySelector('[data-cover-tile]');
     if (coverElement) cover.observe(coverElement);
     return () => cover.disconnect();
   }, [chaptersReady, tickerFromUrl]);
@@ -840,7 +870,13 @@ function AnalyzeContent() {
                 </p>
               )}
               {conclusion && (
-                <div className={styles.coverSlot} hidden={!!mobileChapter}>
+                <div id="chapter-cover" className={styles.coverSlot} hidden={!isDesktop && mobileChapter !== 'cover'}>
+                  {!isDesktop && (
+                    <div className={styles.paneBar}>
+                      <p>{t("conclusion.eyebrow")}</p>
+                      <button type="button" onClick={closeChapterView} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
+                    </div>
+                  )}
                   <AnalysisConclusion conclusion={conclusion} met={verdict?.metCount ?? 0}
                     total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
                     source={isLoaded && <FinancialFreshnessNotice periods={analysisFinancialPeriods(data, krOrUs)} source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />}
@@ -852,12 +888,10 @@ function AnalyzeContent() {
               )}
 
               <div className={styles.detailContent} key={tickerFromUrl}>
-                {isLoaded && !isLoggedIn && !mobileChapter && (
+                {isLoaded && !isLoggedIn && (
                   <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
                 )}
-                {!isDesktop && (mobileChapter
-                  ? <ChapterStrip summary={chapterSummary} open={mobileChapter} onOpen={openChapterView} />
-                  : <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />)}
+                {!isDesktop && <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />}
                 <div ref={columnsRef} className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop} open={mobileChapter === 'strategy'} onClose={closeChapterView}>
                   {assumptions}{trend}
