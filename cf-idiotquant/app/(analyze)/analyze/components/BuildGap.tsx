@@ -14,9 +14,10 @@ import { shortScanDate } from '@/lib/mailingPreferences';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { BuildGap as Gap, GapCheck, PriceRange } from '@/lib/research/buildGap';
 import styles from './BuildGap.module.css';
+import widgetStyles from '../analyze.module.css';
 
 type Country = 'KR' | 'US';
-type Loaded =
+export type Loaded =
     | { state: 'none' }
     | { state: 'market'; market: Country; recipe: DiscoveryRecipe }
     | { state: 'gap'; code: string; recipe: DiscoveryRecipe; gap: Gap };
@@ -33,6 +34,16 @@ async function loadGap(country: Country, ticker: string, signal: AbortSignal): P
     const body = gapResponse.ok ? await gapResponse.json() as { gap: Gap | null } : null;
     return body?.gap ? { state: 'gap', code: saved.code, recipe: read.recipe, gap: body.gap } : null;
 }
+
+/** 저장한 빌드로 잰 이 종목. 위젯과 판이 같은 결과를 쓰도록 한 번만 불러온다. ticker 가 없으면(로그인 전) 부르지 않는다. */
+export function useBuildGap(country: Country, ticker: string | null) {
+    const load = useCallback((signal: AbortSignal) => loadGap(country, ticker ?? '', signal), [country, ticker]);
+    return useClientQuery(ticker ? load : null).result?.data;
+}
+
+const formatMoney = (country: Country, value: number, won: (value: string) => string) => country === 'US'
+    ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+    : won(Math.round(value).toLocaleString('ko-KR'));
 
 // 스크리너 트리와 같은 자리(줄·칸)에 노드를 둔다. 분석 화면에 맞게 줄 간격만 줄였다.
 const SLOT_X = { left: 20, center: 50, right: 80 } as const;
@@ -51,29 +62,55 @@ const change = (to: number, from: number) => { const n = Math.round((to / from -
 const target = ({ range }: GapCheck, price: number) =>
     !range ? null : range.max !== null && price > range.max ? range.max : range.min !== null && price < range.min ? range.min : null;
 
-export function BuildGap({ country, ticker }: { country: Country; ticker: string }) {
+/** 작은 화면의 2x2 위젯. 통과한 조건 수, 조건마다 한 칸, 전부 통과하는 주가 한 줄만 보인다. */
+export function BuildGapSummary({ country, loaded, loggedIn }: { country: Country; loaded: Loaded | null | undefined; loggedIn: boolean }) {
+    const t = useTranslations('analysis.buildGap');
+    const note = (text: string) => <span className={widgetStyles.tileNote}>{text}</span>;
+    if (!loggedIn) return note(t('widgetLogin'));
+    if (!loaded) return null;
+    if (loaded.state === 'none') return note(t('widgetEmpty'));
+    if (loaded.state === 'market') return note(t('widgetMarket', { market: t(loaded.market === 'US' ? 'marketUS' : 'marketKR') }));
+    const { gap } = loaded;
+    const judged = gap.checks.filter(check => !check.off);
+    const money = (value: number) => formatMoney(country, value, value => t('won', { value }));
+    const { window } = gap;
+    const line = gap.passesAll ? t('widgetAll')
+        : !window ? t('widgetNever')
+        : window.max !== null && gap.price > window.max ? t('widgetMax', { price: money(window.max), change: change(window.max, gap.price) })
+        : t('widgetMin', { price: money(window.min!), change: change(window.min!, gap.price) });
+    return (
+        <span className={widgetStyles.tileFoot} data-stack>
+            <span>
+                <b className={widgetStyles.tileValue}>{judged.filter(check => check.pass).length}/{judged.length}</b>
+                <span className={widgetStyles.tileSub}>{t('widgetPassed')}</span>
+            </span>
+            <span className={widgetStyles.tileSteps} aria-hidden="true">{judged.map(check => <i key={check.skill} data-pass={check.pass} />)}</span>
+            <span className={widgetStyles.tileLine}>{line}</span>
+        </span>
+    );
+}
+
+/** 「내 빌드와 비교」 카드. inPane 이면 작은 화면의 판 안에 놓여 판 제목줄이 이름을 대신하므로 카드 테두리와 제목을 뺀다. */
+export function BuildGap({ country, loaded, inPane }: { country: Country; loaded: Loaded | null | undefined; inPane?: boolean }) {
     const t = useTranslations('analysis.buildGap');
     const locale = useLocale();
     const strategyText = useStrategyText();
     const discoveryText = useDiscoveryText();
     const words = buildWords(discoveryText, country);
-    const load = useCallback((signal: AbortSignal) => loadGap(country, ticker, signal), [country, ticker]);
-    const { result } = useClientQuery(load);
-    const loaded = result?.data;
     const [picked, setPicked] = useState<{ tree?: TreeId; skill?: ConditionId }>({});
     if (!loaded) return null;
 
     const marketName = (market: Country) => t(market === 'US' ? 'marketUS' : 'marketKR');
     const head = (recipe?: DiscoveryRecipe) => <div className={buildStyles.head}>
-        <h2 className={buildStyles.title}>{t('title')}</h2>
+        {!inPane && <h2 className={buildStyles.title}>{t('title')}</h2>}
         {recipe && <span className={styles.name}>{recipe.strategy ? strategyText(recipe.strategy) : discoveryText('direct')}</span>}
     </div>;
-    if (loaded.state === 'none') return <section className={`${buildStyles.build} ${styles.card}`} aria-label={t('title')}>
+    if (loaded.state === 'none') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
         {head()}
         <p className={styles.lead}>{t('emptyText')}</p>
         <Link href="/screener" className={styles.cta}>{t('emptyCta')}</Link>
     </section>;
-    if (loaded.state === 'market') return <section className={`${buildStyles.build} ${styles.card}`} aria-label={t('title')}>
+    if (loaded.state === 'market') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
         {head(loaded.recipe)}
         <p className={styles.lead}>{t('marketText', { market: marketName(loaded.market), here: marketName(country) })}</p>
         <Link href="/screener" className={styles.cta}>{t('marketCta', { here: marketName(country) })}</Link>
@@ -91,9 +128,7 @@ export function BuildGap({ country, ticker }: { country: Country; ticker: string
     const inTree = gap.checks.filter(check => treeOf(check.skill) === tree);
     const selected = (picked.skill && checkOf.get(picked.skill)) || inTree.find(check => !check.off && !check.pass) || inTree[0];
 
-    const money = (value: number) => country === 'US'
-        ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-        : t('won', { value: Math.round(value).toLocaleString('ko-KR') });
+    const money = (value: number) => formatMoney(country, value, value => t('won', { value }));
     const scanDate = shortScanDate(gap.scanDate);
     const end = axisEnd(gap.price);
     const now = percent(gap.price, end);
@@ -141,7 +176,7 @@ export function BuildGap({ country, ticker }: { country: Country; ticker: string
 
     const treeSkills = skills.filter(skill => skill.tree === tree);
     return (
-        <section className={`${buildStyles.build} ${styles.card}`} aria-label={t('title')}>
+        <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} aria-label={t('title')}>
             {head(recipe)}
             <p className={styles.src}>
                 <span>{t('source', { market: marketName(country) })}</span>

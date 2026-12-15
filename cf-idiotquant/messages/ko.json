@@ -507,6 +507,14 @@
       "breadcrumb": "주식 분석"
     },
     "buildGap": {
+      "widgetLogin": "로그인하면 이 종목이 내 빌드를 넘는지 보여 드려요",
+      "widgetEmpty": "빌드를 저장하면 이 종목과 비교해 드려요",
+      "widgetMarket": "저장한 빌드는 {market} 종목용이에요",
+      "widgetPassed": "조건 통과",
+      "widgetAll": "지금 전부 통과",
+      "widgetNever": "주가만으로는 전부 통과 못 해요",
+      "widgetMax": "{price} 이하면 전부 통과 · {change}",
+      "widgetMin": "{price} 이상이면 전부 통과 · {change}",
       "title": "내 빌드와 비교",
       "won": "{value}원",
       "count": "{total}개 중 {passed}개 통과",
@@ -543,7 +551,6 @@
       "noteOff": "스크리너에서 꺼 둔 조건 · 판정에서 뺐어요",
       "scanSource": "스크리너와 같은 스캔({date} 종가) 기준 · 실적·자산은 그대로 두고 주가만 바꿔 셈"
     },
-    "widgetMet": "저평가 기준 충족",
     "widgetModelsAbove": "모형이 현재가보다 높게 봄",
     "widgetCap": "시총",
     "widgetRevenue": "매출 · {since} 대비 {change}",

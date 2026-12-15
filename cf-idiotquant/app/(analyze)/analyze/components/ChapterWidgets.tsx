@@ -2,14 +2,15 @@
 
 import type { ReactNode } from 'react';
 import type { Conclusion } from '@/lib/research/analysisConclusion';
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import styles from '../analyze.module.css';
 
 export type Chapter = 'strategy' | 'metrics' | 'risk' | 'financials';
-/** 위젯이 여는 판. 결론(cover)은 장 번호가 없다. */
-export type Pane = Chapter | 'cover';
+/** 위젯이 여는 판. 결론(cover)과 내 빌드(build)는 장 번호가 없다. */
+export type Pane = Chapter | 'cover' | 'build';
 const CHAPTERS: Chapter[] = ['strategy', 'metrics', 'risk', 'financials'];
 const number = (chapter: Chapter) => CHAPTERS.indexOf(chapter) + 1;
 
@@ -21,7 +22,9 @@ export interface ChapterSummary {
   /** 현재가보다 높게 본 모형 수 / 계산된 모형 수 */
   models: string;
   range: { price: number; median: number; low: number; high: number } | null;
-  met: string;
+  /** 내 빌드와 비교 위젯의 본문. 로그인 전이면 buildHref(로그인)로 보낸다. */
+  build: ReactNode;
+  buildHref: string | null;
   risk: ReactNode;
   per: string;
   pbr: string;
@@ -72,7 +75,7 @@ function Sparkline({ series }: { series: number[] }) {
 }
 
 /**
- * 작은 화면의 근거 위젯. 정사각형 칸 4열에 4x1·2x2·1x1 을 섞는다.
+ * 작은 화면의 근거 위젯. 정사각형 칸 4열에 4x1·2x2·1x1 을 섞는다. 2x2 둘은 적정가치와 내 빌드다.
  * 위젯은 답이 되는 숫자 하나와 한 줄만 보이고, 누르면 그 장 전체를 연다.
  */
 export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; onOpen: (pane: Pane, from: HTMLElement) => void }) {
@@ -87,6 +90,13 @@ export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; o
       <b className={styles.tileValue}>{value}</b>
     </button>
   );
+  const buildTile = <>
+    <span className={styles.tileHead}>
+      <span className="truncate">{t('buildGap.title')}</span>
+      <ChevronRight size={16} aria-hidden="true" className={styles.tileMore} />
+    </span>
+    {summary.build}
+  </>;
   return (
     <div className={styles.widgetsFrame}>
       <div className={styles.widgets}>
@@ -117,15 +127,11 @@ export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; o
             {summary.range && <RangeBar range={summary.range} />}
           </span>
         </button>
-        <button type="button" className={styles.tile} data-size="big" onClick={open('metrics')}>
-          <Head chapter="metrics" label={t('metrics')} />
-          <span className={styles.tileFoot}>
-            <span>
-              <b className={styles.tileValue}>{summary.met}</b>
-              <span className={styles.tileSub}>{t('widgetMet')}</span>
-            </span>
-          </span>
-        </button>
+        {summary.buildHref ? (
+          <Link href={summary.buildHref} className={cn(styles.tile, 'service-button')} data-size="big">{buildTile}</Link>
+        ) : (
+          <button type="button" className={styles.tile} data-size="big" onClick={open('build')}>{buildTile}</button>
+        )}
         {small('risk', t('riskShort'), summary.risk)}
         {small('metrics', 'PER', summary.per)}
         {small('metrics', 'PBR', summary.pbr)}
