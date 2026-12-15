@@ -196,7 +196,7 @@ export function MetricComparison({ market, ticker, loaded, selected, onSelect, s
                                     </LineChart>
                                 </ResponsiveContainer>
                             </div>
-                            <p className={styles.muted}>{t('archiveBasis')}</p>
+                            <p className={styles.muted}>{t('archiveBasis')}{bounds.length > 0 && ` · ${t('archiveThreshold')}`}</p>
                             <dl className={styles.observations}>
                                 {chart.map(point => <div key={point.label}><dt title={point.date}>{point.label}</dt><dd>{point.value == null ? '—' : unit(point.value)}</dd></div>)}
                             </dl>

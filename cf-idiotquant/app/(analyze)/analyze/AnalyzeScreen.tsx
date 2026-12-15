@@ -1040,7 +1040,7 @@ function AnalyzeContent() {
                   <section className={styles.fairSummary} aria-label={t('strategy')}>
                     <div className={styles.fairHeader}>
                       <h2>{t('strategy')}</h2>
-                      {conclusion && <button type="button" className="service-button-quiet" onClick={() => setReviewTab('strategy')}>{t('assumptions.title')}</button>}
+                      {conclusion && <button type="button" className="service-button-quiet" onClick={() => setReviewTab('strategy')}>{t('buildGap.fairDetails')}</button>}
                     </div>
                     {conclusion ? (
                       <>
@@ -1106,10 +1106,14 @@ function AnalyzeContent() {
                           <button key={tab} type="button" aria-pressed={reviewTab === tab} onClick={() => setReviewTab(tab)}>{t(tab)}</button>
                         ))}
                       </div>
-                      <div className={styles.columnScroll} role="region" aria-label={t(reviewTab)} tabIndex={0} key={reviewTab}>
-                        {reviewTab === 'risk' && riskContent}
-                        {reviewTab === 'strategy' && <>{freshness}{strategyContent}</>}
-                        {reviewTab === 'metrics' && metricsContent}
+                      <div className={styles.columnScroll} role="region" aria-label={t('risk')} tabIndex={0} hidden={reviewTab !== 'risk'}>
+                        {riskContent}
+                      </div>
+                      <div className={styles.columnScroll} role="region" aria-label={t('strategy')} tabIndex={0} hidden={reviewTab !== 'strategy'}>
+                        {freshness}{strategyContent}
+                      </div>
+                      <div className={styles.columnScroll} role="region" aria-label={t('metrics')} tabIndex={0} hidden={reviewTab !== 'metrics'}>
+                        {metricsContent}
                       </div>
                     </section>
                   </div>
