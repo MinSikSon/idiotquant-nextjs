@@ -543,13 +543,12 @@
       "noteOff": "スクリーナーでオフにした条件 · 判定から外しました",
       "scanSource": "スクリーナーと同じスキャン({date}終値)基準 · 業績・資産はそのまま株価だけ動かして計算"
     },
-    "widgetsTitle": "根拠",
-    "widgetsHint": "タップで詳細を表示",
     "widgetMet": "割安基準を達成",
     "widgetModelsAbove": "モデルが現在値より高く評価",
     "widgetCap": "時価総額",
     "widgetRevenue": "売上 · {since}比 {change}",
     "widgetRevenueLatest": "直近の売上",
+    "pullToClose": "離すと閉じます ↓",
     "closeChapter": "閉じる"
   },
   "login": {
