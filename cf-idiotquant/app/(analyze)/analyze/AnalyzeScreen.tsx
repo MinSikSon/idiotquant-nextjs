@@ -212,8 +212,10 @@ const EMPTY_TICKERS: string[] = [];
  * 작은 화면의 판(전체 화면)을 위젯 자리 `origin` 에서 키우거나(closing=false) 그 자리로 줄인다.
  * 판이 없으면 false. 움직임을 줄인 설정이나 위젯이 없으면 바로 열고 닫는다(닫을 때는 done 을 부르지 않는다).
  */
+const paneElement = (pane: Pane) => document.getElementById(pane === 'cover' ? 'chapter-cover' : `chapter-${pane}`);
+
 function zoomPane(pane: Pane, origin: HTMLElement | null, closing: boolean, done?: () => void) {
-  const element = document.getElementById(pane === 'cover' ? 'chapter-cover' : `chapter-${pane}`);
+  const element = paneElement(pane);
   if (!element) return false;
   if (!closing) element.scrollTop = 0;
   if (!origin?.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return !closing;
@@ -226,6 +228,66 @@ function zoomPane(pane: Pane, origin: HTMLElement | null, closing: boolean, done
   // 닫을 때는 줄어든 모양을 붙잡아 둔 채 판을 숨기고, 다음에 열 때 남지 않게 지운다.
   if (closing) motion.onfinish = () => { done?.(); motion.cancel(); };
   return true;
+}
+
+const PULL_CLOSE = 120;
+
+/**
+ * 판이 맨 위에 있을 때 아래로 끌면 판이 손을 따라 내려오고, PULL_CLOSE 넘게 끌고 놓으면 아래로 빠지며 닫힌다.
+ * 덜 끌면 제자리로 돌아온다. 위로 끌거나 옆으로 미는 손짓은 그대로 스크롤에 맡긴다. 떼어 내는 함수를 돌려준다.
+ */
+function pullToClose(pane: Pane, close: () => void) {
+  const element = paneElement(pane);
+  if (!element) return () => {};
+  const hint = document.getElementById('pane-pull-hint');
+  let start: { x: number; y: number } | null = null;
+  let pull = 0;
+  let pulling = false;
+  const onStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 && element.scrollTop <= 0 ? { x: touch.clientX, y: touch.clientY } : null;
+    pull = 0;
+    pulling = false;
+  };
+  const onMove = (event: TouchEvent) => {
+    if (!start) return;
+    const dx = event.touches[0].clientX - start.x, dy = event.touches[0].clientY - start.y;
+    if (!pulling) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dy <= 0 || Math.abs(dx) > dy) { start = null; return; }
+      pulling = true;
+      element.dataset.pulling = '';
+    }
+    event.preventDefault();
+    pull = Math.max(0, dy);
+    element.style.translate = `0 ${pull}px`;
+    hint?.toggleAttribute('data-ready', pull >= PULL_CLOSE);
+  };
+  const onEnd = (event: TouchEvent) => {
+    start = null;
+    if (!pulling) return;
+    pulling = false;
+    const closing = event.type === 'touchend' && pull >= PULL_CLOSE;
+    const motion = element.animate([{ translate: `0 ${pull}px` }, { translate: closing ? '0 100%' : '0 0' }],
+      { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    element.style.translate = '';
+    motion.onfinish = () => {
+      if (closing) close();
+      delete element.dataset.pulling;
+      hint?.removeAttribute('data-ready');
+      motion.cancel();
+    };
+  };
+  element.addEventListener('touchstart', onStart, { passive: true });
+  element.addEventListener('touchmove', onMove, { passive: false });
+  element.addEventListener('touchend', onEnd);
+  element.addEventListener('touchcancel', onEnd);
+  return () => {
+    element.removeEventListener('touchstart', onStart);
+    element.removeEventListener('touchmove', onMove);
+    element.removeEventListener('touchend', onEnd);
+    element.removeEventListener('touchcancel', onEnd);
+  };
 }
 
 function AnalysisSection({ tab, desktop, open, onClose, aside, children }: {
@@ -256,6 +318,7 @@ function AnalysisSection({ tab, desktop, open, onClose, aside, children }: {
   return (
     <section id={`chapter-${tab}`} data-chapter={tab} className={styles.chapter} aria-labelledby={titleId} hidden={!open}>
       <h2 id={titleId} className={styles.chapterTitle}>
+        <span className={styles.paneGrab} aria-hidden="true" />
         <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
         {t(tab)}
         <button type="button" onClick={onClose} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
@@ -418,7 +481,8 @@ function AnalyzeContent() {
     if (!mobileChapter || !zoomPane(mobileChapter, zoomOrigin.current, false)) return;
     // 판 뒤의 페이지는 스크롤되지 않게 한다.
     document.documentElement.style.overflow = 'hidden';
-    return () => { document.documentElement.style.overflow = ''; };
+    const stopPull = pullToClose(mobileChapter, () => flushSync(() => setOpenChapter(null)));
+    return () => { document.documentElement.style.overflow = ''; stopPull(); };
   }, [mobileChapter]);
   // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
 
@@ -657,7 +721,9 @@ function AnalyzeContent() {
       : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={false} summary />,
     per: checkValue('per'),
     pbr: checkValue('pbr'),
-    cap: marketCap > 0 ? compactMoney(marketCap) : '—',
+    // 1x1 칸은 좁다. 국내 시총은 ₩ 를 빼고 유효 숫자 세 자리로 줄인다(1012.6조 → 1010조).
+    cap: !(marketCap > 0) ? '—' : krOrUs === 'US' ? compactMoney(marketCap)
+      : new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(marketCap),
     revenue: revenue ? compactMoney(revenue.latest * revenueUnit) : '—',
     revenueCaption: revenue && (revenue.pct === null ? t("widgetRevenueLatest") : t("widgetRevenue", { since: revenue.since, change: signedPercent(revenue.pct) })),
     revenueSeries: revenue?.series ?? [],
@@ -873,6 +939,7 @@ function AnalyzeContent() {
                 <div id="chapter-cover" className={styles.coverSlot} hidden={!isDesktop && mobileChapter !== 'cover'}>
                   {!isDesktop && (
                     <div className={styles.paneBar}>
+                      <span className={styles.paneGrab} aria-hidden="true" />
                       <p>{t("conclusion.eyebrow")}</p>
                       <button type="button" onClick={closeChapterView} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
                     </div>
@@ -892,6 +959,8 @@ function AnalyzeContent() {
                   <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
                 )}
                 {!isDesktop && <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />}
+                {/* 판 바로 아래 깔린 어둑한 막. 판을 끌어 내리면 드러나고, 닫힐 만큼 끌면 안내가 뜬다. */}
+                {mobileChapter && <div id="pane-pull-hint" className={styles.paneBackdrop} aria-hidden="true"><span>{t('pullToClose')}</span></div>}
                 <div ref={columnsRef} className={isDesktop ? styles.analysisColumns : undefined}>
                 <AnalysisSection tab="strategy" desktop={isDesktop} open={mobileChapter === 'strategy'} onClose={closeChapterView}>
                   {assumptions}{trend}

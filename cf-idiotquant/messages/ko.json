@@ -543,13 +543,12 @@
       "noteOff": "스크리너에서 꺼 둔 조건 · 판정에서 뺐어요",
       "scanSource": "스크리너와 같은 스캔({date} 종가) 기준 · 실적·자산은 그대로 두고 주가만 바꿔 셈"
     },
-    "widgetsTitle": "근거",
-    "widgetsHint": "누르면 자세히 볼 수 있어요",
     "widgetMet": "저평가 기준 충족",
     "widgetModelsAbove": "모형이 현재가보다 높게 봄",
     "widgetCap": "시총",
     "widgetRevenue": "매출 · {since} 대비 {change}",
     "widgetRevenueLatest": "최근 매출",
+    "pullToClose": "놓으면 닫혀요 ↓",
     "closeChapter": "닫기"
   },
   "login": {

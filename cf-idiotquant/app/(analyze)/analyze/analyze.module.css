@@ -386,11 +386,17 @@
 }
 /* 작은 화면의 근거. 결론과 네 장을 위젯으로 두고, 위젯을 누르면 그 자리에서 커져 화면 전체를 채우는 판으로 연다.
    판 맨 위 줄(장 이름·닫기)은 판 안에서 스크롤해도 남는다. */
-.chapterTitle, .paneBar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -16px 12px; padding: env(safe-area-inset-top) 8px 0 16px; border-bottom: 1px solid rgb(var(--service-line-rgb)); background: var(--service-panel); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
+.chapterTitle, .paneBar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -16px 12px; padding: env(safe-area-inset-top) 12px 0 16px; border-bottom: 1px solid rgb(var(--service-line-rgb)); background: var(--service-panel); font-size: 1.0625rem; font-weight: 800; letter-spacing: -.02em; }
 .chapterNode, .reasonNode { position: relative; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--service-muted); border-radius: 50%; background: var(--service-canvas); color: var(--service-ink); font-size: 0.75rem; font-weight: 900; }
 .reasonNode { background: var(--service-panel); }
 .chapter, .coverSlot:has(.paneBar) { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); background: var(--service-panel); color: var(--service-ink); }
 .chapter[hidden] { display: none; }
+.chapter[data-pulling], .coverSlot[data-pulling] { border-radius: 20px 20px 0 0; }
+/* 판을 끌어 내릴 수 있다는 손잡이 */
+.paneGrab { position: absolute; top: calc(env(safe-area-inset-top) + 6px); left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgb(var(--service-line-rgb)); }
+.paneBackdrop { position: fixed; inset: 0; z-index: 59; background: rgb(0 0 0 / 22%); }
+.paneBackdrop span { position: absolute; top: 88px; left: 50%; translate: -50% 0; padding: 4px 12px; border-radius: 999px; background: rgb(0 0 0 / 62%); white-space: nowrap; font-size: 0.75rem; font-weight: 700; color: #fff; opacity: 0; transition: opacity .15s; }
+.paneBackdrop[data-ready] span { opacity: 1; }
 .paneClose { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; border-radius: 50%; background: var(--service-panel); }
 .coverSlot { display: contents; }
 .coverSlot:has(.paneBar) { display: block; }
@@ -398,12 +404,11 @@
 /* 판 줄이 '이번 분기 결론' 을 이미 적으므로 카드의 창 제목줄과 매달린 코요테는 뺀다. */
 .coverSlot:has(.paneBar) .windowBar, .coverSlot:has(.paneBar) .conclusionCoyote { display: none; }
 .coverSlot:has(.paneBar) .conclusion { margin: 0; }
-.widgetsHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 20px 2px 8px; font-size: 0.75rem; font-weight: 700; color: var(--service-muted); scroll-margin-top: calc(var(--topbar-h, 48px) + 12px); }
 /* 칸은 정사각형이다. 4열 폭에서 사이 간격 셋을 뺀 값의 1/4 을 줄 높이로 쓴다. */
-.widgetsFrame { container-type: inline-size; }
+.widgetsFrame { container-type: inline-size; margin-top: 12px; }
 .widgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc((100cqw - 30px) / 4); gap: 10px; }
 .tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px; border-radius: 16px; background: var(--service-panel); color: var(--service-ink); text-align: left; }
-.tile[data-size="wide"] { grid-column: span 4; grid-row: span 2; }
+.tile[data-size="row"] { grid-column: span 4; justify-content: center; padding-block: 10px; }
 .tile[data-size="big"] { grid-column: span 2; grid-row: span 2; }
 .tile[data-size="small"] { justify-content: space-between; padding: 8px 7px 8px 9px; border-radius: 14px; }
 .tileHead { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.8125rem; font-weight: 800; }
@@ -414,10 +419,13 @@
 .tileFoot { display: flex; align-items: flex-end; gap: 16px; margin-top: auto; min-width: 0; }
 .tileFoot > span:first-child { flex: none; display: flex; flex-direction: column; }
 .tileFoot[data-stack] { flex-direction: column; align-items: stretch; gap: 8px; }
-.tileHeadline { margin-top: 6px; font-size: 0.8125rem; font-weight: 700; line-height: 1.35; }
 /* 분석 화면의 주황은 결론의 ‘적정가까지 +N%’ 한 곳이다. 결론 위젯이 그 자리다. */
-.tileUpside { font-size: 2.25rem; color: var(--service-accent-ink); }
-.tilePair { display: flex; flex: 1; flex-direction: column; align-items: flex-end; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: right; }
+.tile[data-size="row"] .tileFoot { align-items: center; margin-top: 0; }
+.tile[data-size="row"] .tileHead { margin-bottom: 2px; color: var(--service-muted); font-weight: 700; }
+.tile[data-size="row"] .tileValue { font-size: 1.5rem; line-height: 1.15; }
+.tileUpside { color: var(--service-accent-ink); }
+.tile[data-size="row"] .tileUpside { font-size: 1.875rem; line-height: 1.1; }
+.tilePair { display: flex; flex: 1; flex-direction: column; align-items: flex-end; justify-content: center; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: right; }
 .tilePair > span { color: var(--service-muted); }
 .tileValue { font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 1x1 칸이 좁아지면(320px 화면) 값 글자도 칸 폭을 따라 줄여 잘리지 않게 한다. */
@@ -429,7 +437,9 @@
 .tileBand { height: 8px; border-radius: 4px; background: var(--service-muted); opacity: .35; translate: 0 -50% !important; }
 .tileRing { width: 12px; height: 12px; border: 2px solid var(--service-ink); border-radius: 50%; background: var(--service-panel); }
 .tileDiamond { width: 9px; height: 9px; rotate: 45deg; background: var(--service-ink); }
-.tileSpark { flex: 1; min-width: 0; height: 40px; }
+.tileTrend { display: flex; flex: 0 0 52%; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
+.tileTrend .tileSub { white-space: nowrap; }
+.tileSpark { width: 100%; height: 26px; }
 .tileSpark polyline { fill: none; stroke: var(--service-ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .conclusionReasons li[data-linked] { display: block; padding-block: 0; }
 .reasonLink { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding-block: 6px; text-align: left; }

@@ -543,13 +543,12 @@
       "noteOff": "Turned off in the screener · left out of the result",
       "scanSource": "Same scan as the screener ({date} close) · price moved, earnings and assets held fixed"
     },
-    "widgetsTitle": "Evidence",
-    "widgetsHint": "Tap a card for details",
     "widgetMet": "criteria met",
     "widgetModelsAbove": "models value it above price",
     "widgetCap": "Mkt cap",
     "widgetRevenue": "Revenue · {change} since {since}",
     "widgetRevenueLatest": "Latest revenue",
+    "pullToClose": "Release to close ↓",
     "closeChapter": "Close"
   },
   "login": {
