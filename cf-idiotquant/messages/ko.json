@@ -405,7 +405,7 @@
       "bps": "주당순자산(BPS)"
     },
     "krSource": "국내 재무정보 출처: <source>금융감독원 OpenDART</source> · 공시자료를 가공하여 제공합니다.",
-    "sourceTerms": "데이터 출처 및 이용 조건",
+    "sources": "데이터 출처",
     "locked": "로그인 후 확인",
     "fullStockName": "전체 종목명 보기",
     "fullStockNameDialog": "전체 종목명",

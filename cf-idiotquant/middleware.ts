@@ -29,7 +29,6 @@ export default auth((req: any) => {
     // admin 전용 페이지: 서버 단에서 차단 (페이지 코드가 비admin에게 전달되지 않음)
     const isAdminOnly =
         path.startsWith("/admin") ||
-        path === "/data-sources" ||
         path.startsWith("/balance") ||
         path === "/compare";
     if (isAdminOnly) {
@@ -55,6 +54,8 @@ export default auth((req: any) => {
         path === "/terms" ||
         path === "/privacy" ||
         path === "/refund" ||
+        // 분석 화면 하단의 '데이터 출처' 링크가 여는 곳. 이용 조건 검토 메모는 페이지가 관리자에게만 보인다.
+        path === "/data-sources" ||
         path === "/calculator" ||
         path === "/not-found" ||
         path === "/laboratory" ||

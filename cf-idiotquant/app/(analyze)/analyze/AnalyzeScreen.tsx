@@ -857,7 +857,7 @@ function AnalyzeContent() {
   if (!hasMounted) return <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas" />;
 
   return (
-    <div id="analyze-page" className={cn(styles.page, "min-h-screen antialiased")}>
+    <div id="analyze-page" className={cn(styles.page, "antialiased")}>
 
       <ToastContainer toasts={toasts} onRemove={dismissToast} />
 
@@ -915,7 +915,7 @@ function AnalyzeContent() {
       </PageHeader>
 
       {/* ── 메인 ── */}
-      {/* 좌우 여백은 ANALYZE_WIDTH 하나를 따른다(헤더·푸터도 같은 값).
+      {/* 좌우 여백은 ANALYZE_WIDTH 하나를 따른다(헤더도 같은 값).
           원래는 모바일 12px 을 따로 썼다 — 20px 바깥 여백에 카드 자신의 여백이 겹쳐
           글이 시작되는 자리가 390px 화면에서 40px 이 되던 문제를 막으려던 것이다.
           지금 프리셋은 16px 이라 그 합이 36px 이고, 무엇보다 페이지마다 본문
@@ -1049,16 +1049,6 @@ function AnalyzeContent() {
         )}
       </main>
 
-      {/* ── 푸터 ── */}
-      <footer className={cn(ANALYZE_WIDTH, styles.footer, "py-5 border-t")}>
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center max-w-md leading-relaxed">
-            {t("disclaimer")}
-          </p>
-          {krOrUs === 'KR' && <p className="text-sm text-neutral-500">{t.rich("krSource", { source: text => <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{text}</a> })}</p>}
-          {isAdmin && <Link href="/data-sources" className="text-xs text-neutral-500 underline">{t("sourceTerms")}</Link>}
-        </div>
-      </footer>
     </div>
   );
 }

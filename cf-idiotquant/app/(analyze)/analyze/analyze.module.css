@@ -135,7 +135,6 @@
   background: var(--service-accent);
   color: var(--service-accent-ink);
 }
-.page .footer { border-color: var(--analysis-line); }
 .page :is(button, a, summary):focus-visible { outline: 2px solid rgb(var(--brand-ink)); outline-offset: 2px; }
 .page .financialPanel { padding: 8px; container: financial-flow / inline-size; }
 .readingNote > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; font-size: 0.875rem; font-weight: 600; color: var(--analysis-ink); }
