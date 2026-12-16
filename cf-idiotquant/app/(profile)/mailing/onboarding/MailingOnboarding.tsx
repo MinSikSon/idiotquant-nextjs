@@ -74,26 +74,8 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
         return (
             <div className={`${styles.page} ${styles.homePage}`}>
                 <div className={styles.homeWelcome}>
-                    <div className={styles.morningLayout}>
-                        <div className={styles.morningStory}>
-                            <div className={styles.morningIllustration}>
-                                <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} sizes="180px" alt="" preload />
-                            </div>
-                            <p className={styles.morningLabel}><i aria-hidden="true" />{t("morning.edition")}</p>
-                            <h1 ref={focusHeading} tabIndex={-1} className="focus:outline-none">
-                                {t("morning.headlineLead")}<br />{t("morning.headline")}
-                            </h1>
-                            <p className={styles.morningDescription}>{t("morning.description")}</p>
-                        </div>
-                        <MorningPreview />
-                        <div className={styles.morningAction}>
-                            <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary}`}>
-                                {t(signedIn ? "mailSettings" : "morning.subscribe")} <span aria-hidden="true">→</span>
-                            </Link>
-                            <p>{t("morning.delivery")}</p>
-                        </div>
-                        {marketIndicators}
-                    </div>
+                    <MorningPreview signedIn={signedIn} focusHeading={focusHeading} />
+                    {marketIndicators}
                     {planPicker.open && <PlanPicker onClose={planPicker.close} />}
                 </div>
                 <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
