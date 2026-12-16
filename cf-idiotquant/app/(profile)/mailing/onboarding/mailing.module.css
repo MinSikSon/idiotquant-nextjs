@@ -288,13 +288,17 @@
 :global(.dark) .mailGap { border: 1px solid rgb(255 210 122 / 35%); }
 :global(.dark) .mailGap strong { color: var(--mail-accent); }
 
+/* 본문은 헤더 아래 화면 가운데, 하단 링크는 페이지 맨 아래 */
 .homePage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px));
   padding: 0 clamp(16px, 7vw, 120px) 24px;
 }
 
 .homeWelcome {
   width: min(100%, 74rem);
-  margin-inline: auto;
+  margin: auto;
 }
 
 .morningLabel {
