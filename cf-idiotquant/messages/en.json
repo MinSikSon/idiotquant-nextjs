@@ -1461,7 +1461,7 @@
       "build": "Value build",
       "count": "{count} stocks",
       "sample": "Showing {count} matches from {total} simulated stocks",
-      "subscribe": "Start with this build",
+      "subscribe": "Get emails for this build",
       "delivery": "Try before signing in · Unsubscribe anytime",
       "stocks": {
         "samsung": "Samsung Electronics",

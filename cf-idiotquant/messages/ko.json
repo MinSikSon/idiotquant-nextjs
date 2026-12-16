@@ -1461,7 +1461,7 @@
       "build": "가치 빌드",
       "count": "{count}종목",
       "sample": "가상 {total}종목 중 통과한 종목 {count}개 미리보기",
-      "subscribe": "이 빌드로 시작하기",
+      "subscribe": "이 투자 빌드로 메일 받기",
       "delivery": "로그인 없이 빌드 설정 · 언제든 구독 해제 가능",
       "stocks": {
         "samsung": "삼성전자",

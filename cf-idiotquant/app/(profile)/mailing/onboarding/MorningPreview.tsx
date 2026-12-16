@@ -6,13 +6,14 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Coins, Mail, Minus, Plus, Scale, Sunrise, Tags } from "lucide-react";
 import {
-    BUILD_POINTS, EMPTY_BUILD, SKILLS, buildFilters, canRaise, isUnlocked, lower, maxLevel, raise, spentPoints,
+    EMPTY_BUILD, SKILLS, TRIAL_POINTS, buildFilters, canRaise, isUnlocked, lower, maxLevel, raise, spentPoints,
 } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { mailingPreference } from "@/lib/mailingPreferences";
 import styles from "./MorningPreview.module.css";
 import mailing from "./mailing.module.css";
 
+const previewPoints = TRIAL_POINTS.guest;
 const skills = SKILLS.filter(skill => skill.tree === "value");
 const initialBuild = { ...EMPTY_BUILD, pbr: 2, per: 1 };
 const examples = [
@@ -58,7 +59,7 @@ export default function MorningPreview({ signedIn, focusHeading }: {
                 <div className={styles.book}>
                     <div className={styles.heading}>
                         <h2>{t("morning.tree")}</h2>
-                        <span>{t("morning.points", { left: BUILD_POINTS - spentPoints(build), total: BUILD_POINTS })}</span>
+                        <span>{t("morning.points", { left: previewPoints - spentPoints(build), total: previewPoints })}</span>
                     </div>
                     <div className={styles.tree}>
                         {skills.map(skill => {
@@ -88,7 +89,8 @@ export default function MorningPreview({ signedIn, focusHeading }: {
                                 ? t("morning.refund") : t("morning.level", { level, max: maxLevel(selected) })}</small>
                         </div>
                         <button className="service-button" type="button" aria-label={t("morning.raise", { skill: selected.icon })}
-                            disabled={!canRaise(build, selected.id)} onClick={() => setBuild(raise(build, selected.id))}>
+                            disabled={!canRaise(build, selected.id, previewPoints)}
+                            onClick={() => setBuild(raise(build, selected.id, previewPoints))}>
                             <Plus aria-hidden />
                         </button>
                     </div>
