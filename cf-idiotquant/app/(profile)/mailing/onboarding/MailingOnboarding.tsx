@@ -3,9 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
 import MorningPreview from "./MorningPreview";
 import MailingChartPreview from "./MailingChartPreview";
@@ -19,10 +17,6 @@ type Step = "welcome" | "mail" | 1 | 2 | 3;
 type Preview = { stocks: { ticker: string; name: string }[] } | { error: true };
 
 const stepTitles = { mail: "stepMail", 1: "step1", 2: "step2", 3: "step3" } as const;
-const researchParagraphs = ["research0", "research1", "research2", "research3", "research4", "research5", "research6", "research7"] as const;
-const mailingParagraphs = ["mailing0", "mailing1", "mailing2", "mailing3", "mailing4", "mailing5", "mailing6", "mailing7", "mailing8", "mailing9", "mailing10"] as const;
-// 종목 비교 화면을 설명하는 문단. 종목 비교는 관리자만 쓰므로 관리자에게만 보인다.
-const compareParagraphs = new Set<string>(["research6", "mailing7"]);
 const rounds = [0, 1, 2] as const;
 
 const button = `service-button ${styles.control} px-3 py-2`;
@@ -32,10 +26,6 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
     const t = useTranslations("mailingOnboarding");
     const [step, setStep] = useState<Step>("welcome");
     const planPicker = usePlanPicker();
-    const { data: session } = useSession();
-    const viewAsUser = useViewAsUser();
-    // 종목 발굴·분석·비교는 관리자에게만 보이는 메뉴라 그 안내도 관리자에게만 둔다.
-    const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
     const [selectedCriteria, setCriteria] = useState([true, true, true, false]);
     const [previews, setPreviews] = useState<Partial<Record<Market, Preview>>>({});
@@ -84,19 +74,16 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
         return (
             <div className={`${styles.page} ${styles.homePage}`}>
                 <div className={styles.homeWelcome}>
-                    <div className={styles.edition}>
-                        <strong><i aria-hidden="true" />idiotquant morning</strong>
-                        <span>{t("morning.edition")}</span>
-                    </div>
                     <div className={styles.morningLayout}>
                         <div className={styles.morningStory}>
                             <div className={styles.morningIllustration}>
                                 <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} sizes="180px" alt="" preload />
                             </div>
+                            <p className={styles.morningLabel}><i aria-hidden="true" />{t("morning.edition")}</p>
                             <h1 ref={focusHeading} tabIndex={-1} className="focus:outline-none">
                                 {t("morning.headlineLead")}<br />{t("morning.headline")}
                             </h1>
-                            <p>{t("morning.description")}</p>
+                            <p className={styles.morningDescription}>{t("morning.description")}</p>
                         </div>
                         <MorningPreview />
                         <div className={styles.morningAction}>
@@ -108,22 +95,8 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                         {marketIndicators}
                     </div>
                     {planPicker.open && <PlanPicker onClose={planPicker.close} />}
-                    <section className={styles.homeProse} aria-label={t("researchLabel")}>
-                        {isAdmin && <>
-                        <p>
-                            {t.rich("adminScreener", { link: chunks => <Link href="/screener">{chunks}</Link> })}
-                        </p>
-                        <p>
-                            {t.rich("adminAnalyze", { link: chunks => <Link href="/analyze">{chunks}</Link> })}
-                        </p>
-                        </>}
-                        {researchParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
-                    </section>
-                    <section className={styles.homeProse} aria-label={t("mailingLabel")}>
-                        {mailingParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
-                    </section>
                 </div>
-                <footer className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
+                <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
                     <button type="button" aria-haspopup="dialog" onClick={planPicker.show} className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("pricing")}</button>
                     <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
                     <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>
