@@ -54,7 +54,7 @@ export default auth((req: any) => {
         path === "/terms" ||
         path === "/privacy" ||
         path === "/refund" ||
-        // 분석 화면 하단의 '데이터 출처' 링크가 여는 곳. 이용 조건 검토 메모는 페이지가 관리자에게만 보인다.
+        // 분석 화면 하단의 '데이터 출처' 링크가 여는 곳.
         path === "/data-sources" ||
         path === "/calculator" ||
         path === "/not-found" ||

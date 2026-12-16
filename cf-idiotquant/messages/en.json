@@ -4047,7 +4047,6 @@
       "intro": "In the analysis screen’s “Data sources & raw values,” you can match providers against financial items. Table values are the financial data the service received. Korean financials are OpenDART key accounts mapped by the backend and converted to units of 100 million KRW, which differ from the original filing files and amounts.",
       "derivedTitle": "Derived metrics and raw values",
       "derivedBody": "NCAV, fair value, and grades are calculated by the service from the provided financials and prices. Unit conversion, period alignment, and quarterly/annual selection may make displayed values differ from the originals. Check each table’s fiscal month or filing period for the data date.",
-      "derivedNote": "Daily prices from Korea Investment & Securities are excluded from the raw tables. Historical market cap supplements are shown on the comparison screen, and unstored external API responses are not provided as raw data.",
       "checkedOn": "Terms checked: 2026-11-16. Attribution does not grant permission for commercial use or redistribution.",
       "sources": {
         "kis": {
@@ -4067,7 +4066,7 @@
         },
         "sec": {
           "name": "SEC EDGAR",
-          "usage": "US filed financial statements · Company Facts (when Finnhub data is missing or stale)",
+          "usage": "US filed financial statements · Company Facts",
           "terms": "Public filing data from the US Securities and Exchange Commission. Queries respect its fair access rate limits."
         },
         "dart": {
