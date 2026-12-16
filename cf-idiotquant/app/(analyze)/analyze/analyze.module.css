@@ -461,6 +461,8 @@
 :global(.dark) .riskCard { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .riskHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .compactRisk { padding: 8px 12px; border-width: 1px; }
+.compactRiskHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.compactRiskHeading .riskStamp { padding: 0; border: 0; font-size: .75rem; transform: none; }
 .compactRiskSummary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 2px; }
 .compactRiskSummary > span { font-size: .875rem; font-weight: 700; }
 .compactRiskSummary details { color: var(--service-muted); font-size: .75rem; }

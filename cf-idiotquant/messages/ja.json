@@ -1181,6 +1181,7 @@
     "nonOperatingHighDetail": "営業外収益{nonOperating}が営業利益{operating}を上回りました。本業以外の収益への依存があり、持続性には注意が必要です。",
     "criteria": "判定基準",
     "criteriaCounts": "リスク {danger} · 注意 {caution} · データなし {missing}",
+    "overallStatus": "総合 {status}",
     "annualOperating": "年間営業利益",
     "lossYears": "連続営業損失 <count></count>年",
     "noLossYears": "連続損失なし",

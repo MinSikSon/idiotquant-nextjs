@@ -281,7 +281,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
 
   return (
     <div data-share-risk data-share-overall={overall} className={cn(styles.riskCard, compact && styles.compactRisk)}>
-      {compact ? <RiskOverview title={`${t("krTitle")} ${t("krx")}`} criteria={visibleCriteria} notice={notice} /> : <div className={styles.riskHeader}>
+      {compact ? <RiskOverview title={`${t("krTitle")} ${t("krx")}`} criteria={visibleCriteria} overall={overall} overallLabel={statusLabel(overall)} notice={notice} /> : <div className={styles.riskHeader}>
         <div>
           <p className={styles.conclusionEyebrow}>{t("krTitle")} {t("krx")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>

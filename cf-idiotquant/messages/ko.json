@@ -1181,6 +1181,7 @@
     "nonOperatingHighDetail": "영업외수익 {nonOperating}이 영업이익 {operating}을 초과 — 본업 외 수익으로 영업이익 달성, 지속 가능성 낮음",
     "criteria": "판정 기준",
     "criteriaCounts": "위험 {danger} · 주의 {caution} · 자료 없음 {missing}",
+    "overallStatus": "종합 {status}",
     "annualOperating": "연간 영업이익",
     "lossYears": "<count></count>년 연속 영업손실",
     "noLossYears": "연속 손실 없음",

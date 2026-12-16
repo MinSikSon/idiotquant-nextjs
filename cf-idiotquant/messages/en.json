@@ -1181,6 +1181,7 @@
     "nonOperatingHighDetail": "Non-operating income of {nonOperating} exceeded operating income of {operating}. Earnings may rely on sources outside core operations and may be hard to sustain.",
     "criteria": "Assessment criteria",
     "criteriaCounts": "Risk {danger} · Caution {caution} · Missing data {missing}",
+    "overallStatus": "Overall: {status}",
     "annualOperating": "Annual operating income",
     "lossYears": "Consecutive years of operating losses: <count></count>",
     "noLossYears": "No consecutive losses",

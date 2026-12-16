@@ -293,7 +293,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
 
   return (
     <div data-share-risk data-share-overall={overallGrade} className={cn(styles.riskCard, compact && styles.compactRisk)}>
-      {compact ? <RiskOverview title={t("usTitle")} criteria={visibleCriteria} notice={notice} /> : <div className={styles.riskHeader}>
+      {compact ? <RiskOverview title={t("usTitle")} criteria={visibleCriteria} overall={overallGrade} overallLabel={statusLabel(overallGrade)} notice={notice} /> : <div className={styles.riskHeader}>
         <div>
           <p className={styles.conclusionEyebrow}>{t("usTitle")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
