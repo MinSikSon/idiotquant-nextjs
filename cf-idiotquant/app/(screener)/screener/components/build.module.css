@@ -109,6 +109,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .sheetHead > span { color: var(--build-muted); font-size: .8125rem; font-weight: 700; }
 .close { display: grid; width: 44px; height: 44px; margin-left: auto; place-items: center; box-shadow: none; }
 .desc { color: var(--build-muted); font-size: .875rem; line-height: 1.5; }
+.skillCurrentCounts { display: none; }
 .levels { margin-top: 8px; }
 .levels li { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--build-line); font-size: .875rem; }
 .levels li > span:last-child { color: var(--build-muted); }
@@ -126,6 +127,45 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .levelMarkets > span { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
 .levelMarkets small { font-size: .75rem; }
 .sheetActions { display: flex; gap: 8px; margin-top: 14px; }
+
+@media (max-width: 767px) {
+  .sheet.skillPanel:has(.skillCurrentCounts) { max-height: 65dvh; border-radius: 20px 20px 0 0; }
+  .skillCurrentCounts {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 38px;
+    margin-top: 11px;
+    padding: 4px 9px;
+    border: 1px solid var(--build-edge);
+    border-radius: 8px 8px 0 0;
+    background: color-mix(in srgb, var(--build-paper) 90%, var(--build-on));
+    color: var(--build-on-ink);
+    font-size: .8125rem;
+    font-weight: 750;
+  }
+  .skillCurrentCounts b { font-size: 1rem; }
+  .skillCurrentCounts .levelMarkets { color: inherit; }
+  .skillCurrentCounts + .levels {
+    margin-top: 0;
+    padding-inline: 9px;
+    border: 1px solid var(--build-line);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+  .skillCurrentCounts + .levels li { min-height: 40px; gap: 6px; font-size: .8125rem; }
+  .skillCurrentCounts + .levels li:last-child { border-bottom: 0; }
+  .skillCurrentCounts ~ .sheetActions { margin-top: 12px; }
+  .skillCurrentCounts .levelMarkets,
+  .skillCurrentCounts + .levels .levelMarkets { grid-template-columns: repeat(2, minmax(2.85rem, 1fr)); width: clamp(6rem, 28vw, 8rem); }
+  .skillCurrentCounts .levelMarkets > span,
+  .skillCurrentCounts + .levels .levelMarkets > span { flex-wrap: wrap; gap: 0 4px; }
+}
 
 .guideDim { background: rgb(var(--service-ink-rgb) / 55%); }
 .spot { position: relative; z-index: 61; outline: 2.5px dashed var(--build-on); outline-offset: 4px; background-color: var(--build-paper); }
