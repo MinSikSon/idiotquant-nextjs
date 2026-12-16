@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useViewAsUser } from "@/lib/viewAsUser";
 import styles from "./mailing.module.css";
+import MorningPreview from "./MorningPreview";
 import MailingChartPreview from "./MailingChartPreview";
 import AuthButton from "@/components/authButton";
 import PlanPicker, { usePlanPicker } from "@/app/(profile)/billing/PlanPicker";
@@ -27,10 +28,6 @@ const rounds = [0, 1, 2] as const;
 const button = `service-button ${styles.control} px-3 py-2`;
 const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
-// 분기별 주가처럼 지그재그로 들어와 적정가 원(r=112)으로 수렴하는 선
-const PRICE_TICKS = [[64, 274], [74, 284], [86, 262], [96, 270], [104, 250]];
-const PRICE_SPIRAL = "M52 292L64 274L74 284L86 262L96 270L104 250L92 241L82 231L74 219L67 206L63 191L62 176L62 162L66 147L71 134L78 121L87 110L97 100L107 91L119 83L131 76L144 71L157 67L172 65L186 65L201 67L215 71L229 77L241 86L252 96L261 108L268 122L272 136L275 150L276 165L274 179L271 193L267 207L261 220L254 232L245 244L235 254L223 263L211 271L197 276L182 280L167 281L152 280L137 276L123 270L110 262L99 253L89 242L80 229L74 216L69 202L65 188L64 174L64 159L65 145L69 130L75 116L82 103L92 91L103 81L115 72L129 66L144 61L159 59L174 59L189 61L204 66L217 72L230 79L242 89L252 99L261 111L269 124L275 138L279 152L281 167L281 183L278 198L274 212L267 226L259 239L248 250L236 260L223 268L209 274L195 278L180 280L164 280L149 278L135 275L121 269L108 262L95 252L85 242L75 229L68 216L62 202L59 187L58 171L59 156L62 141L67 127L74 113L82 100L93 89L105 79L118 71L132 65L146 61L162 58L177 58";
-
 export default function MailingOnboarding({ signedIn, email, marketIndicators }: { signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const t = useTranslations("mailingOnboarding");
     const [step, setStep] = useState<Step>("welcome");
@@ -85,37 +82,33 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
 
     if (step === "welcome") {
         return (
-            <div className={`${styles.page} ${styles.welcome} ${styles.homePage} relative`}>
+            <div className={`${styles.page} ${styles.homePage}`}>
                 <div className={styles.homeWelcome}>
-                    <div className={styles.welcomeContent}>
-                        <svg className={styles.homeOrbit} viewBox="0 0 900 900" aria-hidden="true">
-                            <ellipse cx="450" cy="450" rx="402" ry="392" transform="rotate(-6 450 450)" />
-                            <ellipse cx="452" cy="446" rx="396" ry="405" transform="rotate(11 450 450)" />
-                            <circle className={styles.fairValue} cx="450" cy="450" r="398" />
-                        </svg>
-                        <div className={styles.welcomeIllustration}>
-                            <svg className={styles.priceSpiral} viewBox="0 0 340 340" aria-hidden="true">
-                                <circle className={styles.fairValue} cx="170" cy="170" r="112" />
-                                <path d={PRICE_SPIRAL} />
-                                {PRICE_TICKS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" className={i % 2 ? styles.tickDown : styles.tickUp} />)}
-                            </svg>
-                            <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} alt="" />
+                    <div className={styles.edition}>
+                        <strong><i aria-hidden="true" />idiotquant morning</strong>
+                        <span>{t("morning.edition")}</span>
+                    </div>
+                    <div className={styles.morningLayout}>
+                        <div className={styles.morningStory}>
+                            <div className={styles.morningIllustration}>
+                                <Image src="/images/onboarding/newsletter-coyote.webp" width={404} height={440} sizes="180px" alt="" preload />
+                            </div>
+                            <h1 ref={focusHeading} tabIndex={-1} className="focus:outline-none">
+                                {t("morning.headlineLead")}<br />{t("morning.headline")}
+                            </h1>
+                            <p>{t("morning.description")}</p>
                         </div>
-                        <div className={styles.welcomeCopy}>
-                            <p className={styles.welcomeSchedule}>{t("schedule")}</p>
-                            <h1 ref={focusHeading} tabIndex={-1} className="focus:outline-none">{t("title")}</h1>
-                            <p className={styles.welcomeSummary}>
-                                {t.rich("summary", { br: () => <br /> })}
-                            </p>
-                            {/* 로그인 전에도 /mailing 에서 빌드부터 찍는다. 요금제는 빌드를 정한 뒤에 고른다. */}
-                            <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary} ${styles.startButton} inline-flex items-center justify-center`}>
-                                {signedIn ? t("mailSettings") : t("subscribe")}
+                        <MorningPreview />
+                        <div className={styles.morningAction}>
+                            <Link href="/mailing" className={`service-button ${styles.control} ${styles.primary}`}>
+                                {t(signedIn ? "mailSettings" : "morning.subscribe")} <span aria-hidden="true">→</span>
                             </Link>
+                            <p>{t("morning.delivery")}</p>
                         </div>
                         {marketIndicators}
                     </div>
                     {planPicker.open && <PlanPicker onClose={planPicker.close} />}
-                    <section className={`${styles.homeProse} ${styles.homeResearch}`} aria-label={t("researchLabel")}>
+                    <section className={styles.homeProse} aria-label={t("researchLabel")}>
                         {isAdmin && <>
                         <p>
                             {t.rich("adminScreener", { link: chunks => <Link href="/screener">{chunks}</Link> })}
@@ -126,7 +119,7 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                         </>}
                         {researchParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
                     </section>
-                    <section className={`${styles.homeProse} ${styles.homeMailing}`} aria-label={t("mailingLabel")}>
+                    <section className={styles.homeProse} aria-label={t("mailingLabel")}>
                         {mailingParagraphs.filter(key => isAdmin || !compareParagraphs.has(key)).map(key => <p key={key}>{t.rich(key, { strong: chunks => <strong>{chunks}</strong> })}</p>)}
                     </section>
                 </div>

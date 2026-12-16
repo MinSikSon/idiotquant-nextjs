@@ -1444,6 +1444,28 @@
     "goldTime": "{time} 韓国時間"
   },
   "mailingOnboarding": {
+    "morning": {
+      "edition": "朝の銘柄メール",
+      "headlineLead": "朝9時、",
+      "headline": "銘柄メールが届きます",
+      "description": "韓国株と米国株の過去3年間の株価と適正株価を比べてみましょう。市場と投資条件を選ぶと、条件に合う銘柄をメールでお届けします。",
+      "subscribe": "無料で朝のメールを受け取る",
+      "delivery": "韓国時間の午前9時に配信 · いつでも配信停止できます",
+      "paperTitle": "朝の銘柄レター",
+      "exampleLabel": "メールの例 · 架空のデータ",
+      "quarter": "{year}年第{quarter}四半期",
+      "chooseQuarter": "チャートで四半期を選択",
+      "price": "四半期末の株価",
+      "fairValue": "利益に基づく適正株価",
+      "higher": "株価は適正株価より<strong>{amount}高くなっています。</strong>",
+      "lower": "株価は適正株価より<strong>{amount}低くなっています。</strong>",
+      "equal": "株価と適正株価は同じです。",
+      "basis": "1株当たり利益{eps}にPER10倍を適用しています。",
+      "samsung": "サムスン電子",
+      "hyundai": "現代自動車",
+      "nvidia": "エヌビディア",
+      "stockPicker": "サンプル銘柄"
+    },
     "schedule": "無料の朝の銘柄メール · 韓国時間 午前9時",
     "title": "どの株から見てみますか？",
     "summary": "運営チームが選んだ韓国・米国の銘柄をご覧ください。<br></br>直近3年の四半期株価と戦略別の適正株価をお届けします。",

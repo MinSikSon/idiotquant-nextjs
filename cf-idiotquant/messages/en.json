@@ -1444,6 +1444,28 @@
     "goldTime": "{time} Korea time"
   },
   "mailingOnboarding": {
+    "morning": {
+      "edition": "Morning stock email",
+      "headlineLead": "At 9 a.m.,",
+      "headline": "your stock email arrives",
+      "description": "Compare three years of prices and fair value estimates for Korean and US stocks. Pick the markets and investment criteria you want to see in your inbox.",
+      "subscribe": "Get the free morning email",
+      "delivery": "Sent at 9 a.m. Korea time · Unsubscribe anytime",
+      "paperTitle": "Morning stock letter",
+      "exampleLabel": "Sample email · Fictional data",
+      "quarter": "Q{quarter} {year}",
+      "chooseQuarter": "Choose a quarter on the chart",
+      "price": "Quarter-end price",
+      "fairValue": "Earnings-based fair value",
+      "higher": "The share price is <strong>{amount} above fair value.</strong>",
+      "lower": "The share price is <strong>{amount} below fair value.</strong>",
+      "equal": "The share price equals fair value.",
+      "basis": "The estimate uses earnings per share of {eps} and a P/E of 10.",
+      "samsung": "Samsung Electronics",
+      "hyundai": "Hyundai Motor",
+      "nvidia": "Nvidia",
+      "stockPicker": "Sample stocks"
+    },
     "schedule": "Free morning stock email · 9 AM Korea time",
     "title": "Which stocks should you look at first?",
     "summary": "Browse Korean and US stocks picked by our team.<br></br>We send quarterly prices for the past 3 years and fair values by strategy.",
