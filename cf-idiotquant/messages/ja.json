@@ -1461,7 +1461,7 @@
       "build": "割安株ビルド",
       "count": "{count}銘柄",
       "sample": "架空の{total}銘柄から条件に合う{count}銘柄を表示",
-      "subscribe": "このビルドで始める",
+      "subscribe": "この投資ビルドでメールを受け取る",
       "delivery": "ログインなしで設定 · いつでも解除可能",
       "stocks": {
         "samsung": "サムスン電子",
