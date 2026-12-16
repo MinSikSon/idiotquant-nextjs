@@ -37,3 +37,19 @@ export function RiskOverview({ title, criteria, overall, overallLabel, notice }:
     </div>
   );
 }
+
+
+export function RiskTileSummary({ criteria, status, statusLabel }: {
+  criteria: readonly { label: string; status: RiskStatus }[];
+  status: RiskStatus;
+  statusLabel: (status: RiskStatus) => string;
+}) {
+  return (
+    <span className={styles.a1RiskSummary}>
+      <b className={styles.tileValue}>{statusLabel(status)}</b>
+      <span>{[...criteria].sort(riskPriority).slice(0, 3).map(criterion => (
+        <span key={criterion.label}><span>{criterion.label}</span><b>{statusLabel(criterion.status)}</b></span>
+      ))}</span>
+    </span>
+  );
+}

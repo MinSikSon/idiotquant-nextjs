@@ -12,13 +12,10 @@ import {
   useRef,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useSyncExternalStore,
-  type ReactNode,
   memo,
   startTransition
 } from 'react';
-import { flushSync } from 'react-dom';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useViewAsUser } from '@/lib/viewAsUser';
@@ -36,7 +33,10 @@ import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from
 import { FinancialDataEvidence } from '@/components/financial-data-evidence';
 import { VerdictEvidence } from './components/VerdictEvidence';
 import { AnalysisConclusion } from './components/AnalysisConclusion';
-import { ChapterWidgets, type ChapterSummary, type Pane } from './components/ChapterWidgets';
+import { IndustryComparison, IndustryComparisonBars, IndustryComparisonSummary } from './components/IndustryComparison';
+import { useIndustryComparison } from './components/useIndustryComparison';
+import { AnalysisDetail } from './components/AnalysisDetail';
+import { ChapterWidgets, Sparkline, type ChapterSummary, type Pane } from './components/ChapterWidgets';
 import { revenueTrend } from '@/lib/research/revenueTrend';
 import { AssumptionSliders } from './components/AssumptionSliders';
 import { PriceFairTrend } from './components/PriceFairTrend';
@@ -196,8 +196,6 @@ ResultSkeleton.displayName = 'ResultSkeleton';
 
 // 작은 화면의 탭과 데스크톱 열 제목이 같은 항목을 사용한다.
 const DETAIL_TAB_KEYS = ['strategy', 'metrics', 'risk', 'financials'] as const;
-type DetailTab = typeof DETAIL_TAB_KEYS[number];
-const REVIEW_TABS = ['risk', 'strategy', 'metrics'] as const;
 const FINANCIAL_SUMMARY_ROWS = new Set(['매출액', '영업이익', '당기순이익', '순이익', '영업활동']);
 
 const DESKTOP_ANALYSIS = '(min-width: 1024px)';
@@ -212,126 +210,6 @@ const subscribeToHydration = () => () => {};
 const getHydrated = () => true;
 const getServerHydrated = () => false;
 const EMPTY_TICKERS: string[] = [];
-
-/**
- * 작은 화면의 판(전체 화면)을 위젯 자리 `origin` 에서 키우거나(closing=false) 그 자리로 줄인다.
- * 판이 없으면 false. 움직임을 줄인 설정이나 위젯이 없으면 바로 열고 닫는다(닫을 때는 done 을 부르지 않는다).
- */
-const paneElement = (pane: Pane) => document.getElementById(pane === 'cover' ? 'chapter-cover' : `chapter-${pane}`);
-
-function zoomPane(pane: Pane, origin: HTMLElement | null, closing: boolean, done?: () => void) {
-  const element = paneElement(pane);
-  if (!element) return false;
-  if (!closing) element.scrollTop = 0;
-  if (!origin?.isConnected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return !closing;
-  const r = origin.getBoundingClientRect();
-  const frames = [
-    { clipPath: `inset(${r.top}px ${window.innerWidth - r.right}px ${window.innerHeight - r.bottom}px ${r.left}px round 16px)` },
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-  ];
-  const motion = element.animate(closing ? frames.reverse() : frames, { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)', fill: closing ? 'forwards' : 'none' });
-  // 닫을 때는 줄어든 모양을 붙잡아 둔 채 판을 숨기고, 다음에 열 때 남지 않게 지운다.
-  if (closing) motion.onfinish = () => { done?.(); motion.cancel(); };
-  return true;
-}
-
-const PULL_CLOSE = 120;
-
-/**
- * 판이 맨 위에 있을 때 아래로 끌면 판이 손을 따라 내려오고, PULL_CLOSE 넘게 끌고 놓으면 아래로 빠지며 닫힌다.
- * 덜 끌면 제자리로 돌아온다. 위로 끌거나 옆으로 미는 손짓은 그대로 스크롤에 맡긴다. 떼어 내는 함수를 돌려준다.
- */
-function pullToClose(pane: Pane, close: () => void) {
-  const element = paneElement(pane);
-  if (!element) return () => {};
-  const hint = document.getElementById('pane-pull-hint');
-  let start: { x: number; y: number } | null = null;
-  let pull = 0;
-  let pulling = false;
-  const onStart = (event: TouchEvent) => {
-    const touch = event.touches[0];
-    start = event.touches.length === 1 && element.scrollTop <= 0 ? { x: touch.clientX, y: touch.clientY } : null;
-    pull = 0;
-    pulling = false;
-  };
-  const onMove = (event: TouchEvent) => {
-    if (!start) return;
-    const dx = event.touches[0].clientX - start.x, dy = event.touches[0].clientY - start.y;
-    if (!pulling) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (dy <= 0 || Math.abs(dx) > dy) { start = null; return; }
-      pulling = true;
-      element.dataset.pulling = '';
-    }
-    event.preventDefault();
-    pull = Math.max(0, dy);
-    element.style.translate = `0 ${pull}px`;
-    hint?.toggleAttribute('data-ready', pull >= PULL_CLOSE);
-  };
-  const onEnd = (event: TouchEvent) => {
-    start = null;
-    if (!pulling) return;
-    pulling = false;
-    const closing = event.type === 'touchend' && pull >= PULL_CLOSE;
-    const motion = element.animate([{ translate: `0 ${pull}px` }, { translate: closing ? '0 100%' : '0 0' }],
-      { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-    element.style.translate = '';
-    motion.onfinish = () => {
-      if (closing) close();
-      delete element.dataset.pulling;
-      hint?.removeAttribute('data-ready');
-      motion.cancel();
-    };
-  };
-  element.addEventListener('touchstart', onStart, { passive: true });
-  element.addEventListener('touchmove', onMove, { passive: false });
-  element.addEventListener('touchend', onEnd);
-  element.addEventListener('touchcancel', onEnd);
-  return () => {
-    element.removeEventListener('touchstart', onStart);
-    element.removeEventListener('touchmove', onMove);
-    element.removeEventListener('touchend', onEnd);
-    element.removeEventListener('touchcancel', onEnd);
-  };
-}
-
-function AnalysisSection({ tab, desktop, open, onClose, aside, children }: {
-  tab: DetailTab;
-  desktop: boolean;
-  /** 작은 화면에서 이 장을 펼쳐 보이는 중인지. 접힌 장은 위젯 아래에 숨겨 둔다. */
-  open?: boolean;
-  onClose?: () => void;
-  /** 데스크톱 열 제목 줄 오른쪽에 두는 조작. 카드 시작 높이를 네 열이 맞추게 한다. */
-  aside?: ReactNode;
-  children: ReactNode;
-}) {
-  const t = useTranslations("analysis");
-  const titleId = `analysis-${tab}-title`;
-  if (desktop) return (
-    <section className={styles.analysisSection} aria-labelledby={titleId}>
-      <div className={styles.sectionHead}>
-        <h2 id={titleId} className={styles.sectionTitle}>
-          <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
-          {t(tab)}
-        </h2>
-        {aside}
-      </div>
-      <div className={styles.columnScroll} role="region" aria-labelledby={titleId} tabIndex={0}>{children}</div>
-    </section>
-  );
-  // 작은 화면은 위젯에서 고른 장 하나만 판으로 펼친다. 숨긴 장도 그려 둬 다시 열 때 읽던 상태가 남는다.
-  return (
-    <section id={`chapter-${tab}`} data-chapter={tab} className={styles.chapter} aria-labelledby={titleId} hidden={!open}>
-      <h2 id={titleId} className={styles.chapterTitle}>
-        <span className={styles.paneGrab} aria-hidden="true" />
-        <span className={styles.chapterNode}>{DETAIL_TAB_KEYS.indexOf(tab) + 1}</span>
-        {t(tab)}
-        <button type="button" onClick={onClose} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 // =========================================================================
 // 종합 판단 — 지표 값에서 문장과 색을 생성한다.
@@ -470,33 +348,15 @@ function AnalyzeContent() {
   const requestedFinanceView = financeParam === 'bars' || financeParam === 'table' ? financeParam : null;
   const [chosenFinanceView, setFinanceView] = useState<'overview' | 'bars' | 'table' | null>(requestedFinanceView);
   const [selectedSkill, setSelectedSkill] = useState<ConditionId | null>(null);
-  const requestedReview = requestedTab === 'strategy' || requestedTab === 'metrics' ? requestedTab : 'risk';
-  const [reviewTab, setReviewTab] = useState<(typeof REVIEW_TABS)[number]>(requestedReview);
   const financialLabel = useFinancialLabels();
   // 작은 화면에서 화면 전체로 연 판(결론 또는 장, 공유 주소의 ?tab=). 없으면 위젯을 보인다.
   const [openChapter, setOpenChapter] = useState<Pane | null>(requestedTab);
   const [coverVisible, setCoverVisible] = useState(true);
   const isDesktop = useSyncExternalStore(subscribeToDesktopAnalysis, getDesktopAnalysis, getServerDesktopAnalysis);
-  const mobileChapter = isDesktop ? null : openChapter;
   const financeView = chosenFinanceView === 'overview' && !isDesktop ? 'bars'
     : chosenFinanceView ?? (isDesktop ? 'overview' : 'bars');
-  // 판은 누른 위젯 자리에서 커져 화면을 채우고, 닫으면 그 자리로 줄어든다.
-  const zoomOrigin = useRef<HTMLElement | null>(null);
-  const openChapterView = (pane: Pane, from?: HTMLElement) => {
-    zoomOrigin.current = from ?? null;
-    setOpenChapter(pane);
-  };
-  const closeChapterView = () => {
-    if (!openChapter || !zoomPane(openChapter, zoomOrigin.current, true, () => flushSync(() => setOpenChapter(null)))) setOpenChapter(null);
-  };
-  useLayoutEffect(() => {
-    if (!mobileChapter || !zoomPane(mobileChapter, zoomOrigin.current, false)) return;
-    // 판 뒤의 페이지는 스크롤되지 않게 한다.
-    document.documentElement.style.overflow = 'hidden';
-    const stopPull = pullToClose(mobileChapter, () => flushSync(() => setOpenChapter(null)));
-    return () => { document.documentElement.style.overflow = ''; stopPull(); };
-  }, [mobileChapter]);
-  // 결과를 보는 중에는 검색줄을 접어 헤더가 종목 정보를 대신 보여준다
+  const openChapterView = (pane: Pane) => setOpenChapter(pane);
+  const closeChapterView = () => setOpenChapter(null);
 
   const handleSearch = useCallback((stockName: string) => {
     if (!stockName.trim()) return;
@@ -520,7 +380,6 @@ function AnalyzeContent() {
     setPreviousIdentity(analysisIdentity);
     setOpenChapter(requestedTab);
     setFinanceView(requestedFinanceView);
-    setReviewTab(requestedReview);
     setSelectedSkill(null);
     setVerdictExpanded(true);
   }
@@ -728,6 +587,17 @@ function AnalyzeContent() {
   const money = (value: number) => krOrUs === 'US'
     ? `$${value.toLocaleString(locale, { maximumFractionDigits: 2 })}`
     : t("conclusion.won", { value: Math.round(value).toLocaleString(locale) });
+  const industry = useIndustryComparison(krOrUs, tickerLabel, isPriceLoaded);
+  const industryProps = {
+    comparison: industry,
+    market: krOrUs,
+    fallback: {
+      per: checkValue('per'),
+      pbr: checkValue('pbr'),
+      roe: checkValue('roe'),
+      cap: marketCap > 0 ? compactMoney(marketCap) : '—',
+    },
+  };
   const chapterSummary: ChapterSummary = {
     conclusion,
     price: conclusion ? money(conclusion.price) : '—',
@@ -739,11 +609,7 @@ function AnalyzeContent() {
     risk: !isLoaded ? '—' : krOrUs === 'KR'
       ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={false} summary />
       : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={false} summary />,
-    per: checkValue('per'),
-    pbr: checkValue('pbr'),
-    // 1x1 칸은 좁다. 국내 시총은 ₩ 를 빼고 유효 숫자 세 자리로 줄인다(1012.6조 → 1010조).
-    cap: !(marketCap > 0) ? '—' : krOrUs === 'US' ? compactMoney(marketCap)
-      : new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(marketCap),
+    metrics: <IndustryComparisonSummary {...industryProps} />,
     revenue: revenue ? compactMoney(revenue.latest * revenueUnit) : '—',
     revenueCaption: revenue && (revenue.pct === null ? t("widgetRevenueLatest") : t("widgetRevenue", { since: revenue.since, change: signedPercent(revenue.pct) })),
     revenueSeries: revenue?.series ?? [],
@@ -864,7 +730,7 @@ function AnalyzeContent() {
     source={krOrUs === 'US' ? data.finnhubData?.source : undefined} banner />;
   const strategyContent = (
     <>
-      {assumptions}{trend}
+      {freshness}
       {isLoaded ? (
       <ValuationSection
         data={data}
@@ -905,7 +771,7 @@ function AnalyzeContent() {
     <>
       {isPriceLoaded && (!isLoaded ? financialStatus : (
         <div className={cn(styles.panel, styles.financialPanel, "flex min-w-0 flex-col gap-2")}>
-          {!isDesktop && financeControls}
+          {financeControls}
 
           {financeView === 'overview' ? (report?.is ? (
             <table className={styles.financialOverview} aria-label={t('financials')}>
@@ -1020,112 +886,48 @@ function AnalyzeContent() {
               </div>
             )}
 
-            <div className={cn(!isPriceLoaded && 'hidden', isPriceLoaded && isDesktop && styles.desktopResults)}>
+            <div hidden={!isPriceLoaded}>
               {krOrUs === 'US' && data.usSearchInfo.state === 'rejected' && (
                 <p role="status" className="mb-4 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
                   {t("tickerFallback")}
                 </p>
               )}
-              {isDesktop && (
-                <div className={styles.desktopOverview}>
-                  <div className={styles.buildOverview} role="region" aria-label={t('buildGap.title')} tabIndex={0}>
-                    {buildGap
-                      ? <BuildGap country={krOrUs} loaded={buildGap} desktop={{ selected: selectedSkill, onSelect: setSelectedSkill }} />
-                      : <section className={styles.fairSummary}>
-                          <h2>{t('buildGap.title')}</h2>
-                          {!isLoggedIn ? <AnalysisLoginPrompt href={loginHref}>{t('buildGap.widgetLogin')}</AnalysisLoginPrompt>
-                            : <p>{t(isLoaded ? 'noData' : 'financialLoading')}</p>}
-                        </section>}
-                  </div>
-                  <section className={styles.fairSummary} aria-label={t('strategy')}>
-                    <div className={styles.fairHeader}>
-                      <h2>{t('strategy')}</h2>
-                      {conclusion && <button type="button" className="service-button-quiet" onClick={() => setReviewTab('strategy')}>{t('buildGap.fairDetails')}</button>}
-                    </div>
-                    {conclusion ? (
-                      <>
-                        <p className={styles.fairPrice}><strong>{money(conclusion.median)}</strong><span>{signedPercent(conclusion.upside)}</span></p>
-                        <p className={styles.fairBasis}>{t('conclusion.basis', { count: conclusion.above.length + conclusion.below.length })}</p>
-                        <dl className={styles.fairModels}>
-                          {fairModels.map(({ type, targetPrice }) => targetPrice !== null && targetPrice > 0 && (
-                            <div key={type}><dt>{type === 'SRIM' ? 'S-RIM' : type}</dt><dd>{money(targetPrice)}</dd></div>
-                          ))}
-                        </dl>
-                      </>
-                    ) : <p>{t(isLoaded ? 'noData' : 'financialLoading')}</p>}
-                  </section>
-                </div>
+              {isLoaded && !isLoggedIn && (
+                <AnalysisLoginPrompt href={loginHref}>{t('detailLogin')}</AnalysisLoginPrompt>
               )}
-              {!isDesktop && conclusion && (
-                <div id="chapter-cover" className={styles.coverSlot} hidden={mobileChapter !== 'cover'}>
-                  {!isDesktop && (
-                    <div className={styles.paneBar}>
-                      <span className={styles.paneGrab} aria-hidden="true" />
-                      <p>{t("conclusion.eyebrow")}</p>
-                      <button type="button" onClick={closeChapterView} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
-                    </div>
-                  )}
-                  <AnalysisConclusion conclusion={conclusion} met={verdict?.metCount ?? 0}
-                    total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
-                    source={freshness}
-                    links={isDesktop ? undefined : {
-                      chapter: target => DETAIL_TAB_KEYS.indexOf(target) + 1,
-                      select: (_index, target) => openChapterView(target),
-                    }} />
-                </div>
-              )}
-
-              <div className={styles.detailContent} key={tickerFromUrl}>
-                {!isDesktop && isLoaded && !isLoggedIn && (
-                  <AnalysisLoginPrompt href={loginHref}>{t("detailLogin")}</AnalysisLoginPrompt>
-                )}
-                {!isDesktop && <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />}
-                {/* 판 바로 아래 깔린 어둑한 막. 판을 끌어 내리면 드러나고, 닫힐 만큼 끌면 안내가 뜬다. */}
-                {/* 작은 화면에서 내 빌드는 주요 지표와 나눠 따로 판으로 연다. */}
-                {!isDesktop && isLoggedIn && buildGapTicker && (
-                  <section id="chapter-build" data-chapter="build" className={styles.chapter} aria-labelledby="chapter-build-title" hidden={mobileChapter !== 'build'}>
-                    <div className={styles.paneBar}>
-                      <span className={styles.paneGrab} aria-hidden="true" />
-                      <h2 id="chapter-build-title">{t('buildGap.title')}</h2>
-                      <button type="button" onClick={closeChapterView} aria-label={t('closeChapter')} className={styles.paneClose}><X size={18} aria-hidden="true" /></button>
-                    </div>
-                    <BuildGap country={krOrUs} loaded={buildGap} inPane />
-                  </section>
-                )}
-                {mobileChapter && <div id="pane-pull-hint" className={styles.paneBackdrop} aria-hidden="true"><span>{t('pullToClose')}</span></div>}
-                {isDesktop ? (
-                  <div className={styles.analysisColumns}>
-                    <AnalysisSection tab="financials" desktop aside={isLoaded ? financeControls : undefined}>{financialsContent}</AnalysisSection>
-                    <AnalysisSection tab="metrics" desktop>
-                      <MetricComparison market={krOrUs} ticker={buildGapTicker} loaded={buildGap}
-                        selected={selectedSkill} onSelect={setSelectedSkill} showHistory={isLoggedIn} />
-                    </AnalysisSection>
-                    <section className={styles.analysisSection} aria-label={t('chapters')}>
-                      <div className={styles.reviewTabs}>
-                        {REVIEW_TABS.map(tab => (
-                          <button key={tab} type="button" aria-pressed={reviewTab === tab} onClick={() => setReviewTab(tab)}>{t(tab)}</button>
-                        ))}
-                      </div>
-                      <div className={styles.columnScroll} role="region" aria-label={t('risk')} tabIndex={0} hidden={reviewTab !== 'risk'}>
-                        {riskContent}
-                      </div>
-                      <div className={styles.columnScroll} role="region" aria-label={t('strategy')} tabIndex={0} hidden={reviewTab !== 'strategy'}>
-                        {freshness}{strategyContent}
-                      </div>
-                      <div className={styles.columnScroll} role="region" aria-label={t('metrics')} tabIndex={0} hidden={reviewTab !== 'metrics'}>
-                        {metricsContent}
-                      </div>
-                    </section>
-                  </div>
-                ) : (
-                  <>
-                    <AnalysisSection tab="strategy" desktop={false} open={mobileChapter === 'strategy'} onClose={closeChapterView}>{strategyContent}</AnalysisSection>
-                    <AnalysisSection tab="metrics" desktop={false} open={mobileChapter === 'metrics'} onClose={closeChapterView}>{metricsContent}</AnalysisSection>
-                    <AnalysisSection tab="risk" desktop={false} open={mobileChapter === 'risk'} onClose={closeChapterView}>{riskContent}</AnalysisSection>
-                    <AnalysisSection tab="financials" desktop={false} open={mobileChapter === 'financials'} onClose={closeChapterView}>{financialsContent}</AnalysisSection>
-                  </>
-                )}
-              </div>
+              <ChapterWidgets summary={chapterSummary} onOpen={openChapterView} />
+              <AnalysisDetail
+                key={tickerFromUrl}
+                pane={isPriceLoaded ? openChapter : null}
+                stock={localizedDisplayName || tickerLabel}
+                onOpen={openChapterView}
+                onClose={closeChapterView}
+                panes={{
+                  cover: {
+                    summary: conclusion && (
+                      <AnalysisConclusion conclusion={conclusion} met={verdict?.metCount ?? 0}
+                        total={verdict?.checks.length ?? 0} isUs={krOrUs === 'US'}
+                        links={{ chapter: target => DETAIL_TAB_KEYS.indexOf(target) + 1,
+                          select: (_index, target) => openChapterView(target) }} />
+                    ),
+                    details: <>{freshness}{verdictBlock}</>,
+                  },
+                  build: {
+                    summary: isLoggedIn
+                      ? <BuildGap country={krOrUs} loaded={buildGap} inPane desktop={isDesktop ? { selected: selectedSkill, onSelect: setSelectedSkill } : undefined} />
+                      : <AnalysisLoginPrompt href={loginHref}>{t('buildGap.widgetLogin')}</AnalysisLoginPrompt>,
+                    details: isLoggedIn && <MetricComparison market={krOrUs} ticker={buildGapTicker} loaded={buildGap}
+                      selected={selectedSkill} onSelect={setSelectedSkill} showHistory={isLoggedIn} />,
+                  },
+                  strategy: { summary: <>{assumptions}{trend}</>, details: strategyContent },
+                  metrics: {
+                    summary: <IndustryComparisonBars {...industryProps} />,
+                    details: <><IndustryComparison {...industryProps} />{metricsContent}</>,
+                  },
+                  risk: { summary: chapterSummary.risk, details: riskContent },
+                  financials: { summary: <><p className={styles.tileValue}>{chapterSummary.revenue}</p><p>{chapterSummary.revenueCaption}</p><Sparkline series={chapterSummary.revenueSeries} /></>, details: financialsContent },
+                }}
+              />
             </div>
           </>
         )}

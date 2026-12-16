@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailPopoverPortal } from '@/components/detail-popover-portal';
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import * as Popover from "@radix-ui/react-popover";
@@ -35,11 +36,11 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
                     <Info size={14} aria-hidden="true" />
                 </button>
             </Popover.Trigger>
-            <Popover.Portal>
+            <DetailPopoverPortal>
                 <Popover.Content sideOffset={6} collisionPadding={12} className="z-[200] w-72 max-w-[calc(100vw-24px)] rounded-xl border border-neutral-200 bg-surface-card p-3 text-xs leading-relaxed text-neutral-700 shadow-lg dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-200">
                     {children}
                 </Popover.Content>
-            </Popover.Portal>
+            </DetailPopoverPortal>
         </Popover.Root>
     );
 }

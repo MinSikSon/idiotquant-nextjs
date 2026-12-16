@@ -325,6 +325,20 @@
     "opening": "比較内容を読み込み中…"
   },
   "analysis": {
+    "industryComparison": {
+      "title": "業種平均との比較",
+      "average": "業種平均",
+      "difference": "平均比",
+      "company": "銘柄",
+      "loading": "業種平均を取得中…",
+      "unavailable": "同日に比較できる業種データがありません。",
+      "forbidden": "業種平均の表示には分析利用券が必要です。",
+      "error": "業種平均を取得できませんでした。",
+      "methodology": "同日のスキャンに含まれる同業種銘柄の算術平均です。表示中の銘柄と欠損値を除き、PERとPBRは正の値のみを集計します。",
+      "asOf": "{industry} · {date} スキャン",
+      "samples": "{count}銘柄",
+      "sampleLabel": "標本数"
+    },
     "search": "銘柄分析",
     "title": "銘柄分析",
     "description": "韓国の銘柄名・コード、または米国のティッカーを入力してください。",
