@@ -1444,6 +1444,28 @@
     "goldTime": "{time} 한국 시간"
   },
   "mailingOnboarding": {
+    "morning": {
+      "edition": "아침 종목 메일",
+      "headlineLead": "아침 9시,",
+      "headline": "종목 메일이 왔어요",
+      "description": "한국과 미국 주식의 최근 3년간 주가와 적정가를 비교해 보세요. 관심 시장과 투자 조건을 고르면 그에 맞는 종목을 메일로 보내드려요.",
+      "subscribe": "아침 메일 무료로 받기",
+      "delivery": "한국 시간 오전 9시 발송 · 언제든 구독 해제 가능",
+      "paperTitle": "아침 종목 편지",
+      "exampleLabel": "예시 메일 · 가상 데이터",
+      "quarter": "{year}년 {quarter}분기",
+      "chooseQuarter": "차트에서 분기 선택",
+      "price": "분기 말 주가",
+      "fairValue": "이익 기준 적정가",
+      "higher": "주가가 적정가보다 <strong>{amount} 높아요.</strong>",
+      "lower": "주가가 적정가보다 <strong>{amount} 낮아요.</strong>",
+      "equal": "주가와 적정가가 같아요.",
+      "basis": "주당순이익 {eps}에 PER 10배를 적용했어요.",
+      "samsung": "삼성전자",
+      "hyundai": "현대차",
+      "nvidia": "엔비디아",
+      "stockPicker": "예시 종목"
+    },
     "schedule": "무료 아침 종목 메일 · 한국 시간 오전 9시",
     "title": "어떤 주식부터 살펴볼까요?",
     "summary": "운영팀이 고른 국내외 종목을 살펴보세요.<br></br>최근 3년 분기별 주가와 전략별 적정가를 알려드려요.",

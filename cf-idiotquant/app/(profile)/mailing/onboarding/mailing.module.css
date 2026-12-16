@@ -72,84 +72,6 @@
   .providers > div { grid-template-columns: 1fr; }
 }
 
-.welcome {
-  display: grid;
-  min-height: calc(100svh - 4rem);
-  place-items: center;
-  padding: 64px 24px max(40px, env(safe-area-inset-bottom));
-}
-
-.welcomeContent {
-  display: grid;
-  justify-items: center;
-  gap: 20px;
-  width: min(100%, 24rem);
-  text-align: center;
-  word-break: keep-all;
-}
-
-.welcomeIllustration {
-  display: grid;
-  width: 112px;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--gold) 16%, var(--paper));
-}
-
-.welcomeIllustration img {
-  width: 88px;
-  height: auto;
-}
-
-.welcomeCopy h1 {
-  margin-top: 8px;
-  font-size: clamp(1.875rem, 6vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -.045em;
-  text-wrap: balance;
-}
-
-.welcomeSchedule {
-  font-size: .8125rem;
-  font-weight: 700;
-}
-
-.welcomeSummary {
-  margin-top: 12px;
-  color: var(--muted);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-.startButton {
-  width: 100%;
-  margin-top: 24px;
-}
-
-@media (min-width: 768px) {
-  .welcomeContent {
-    width: min(100%, 48rem);
-    grid-template-columns: 1fr 1.65fr;
-    align-items: center;
-    gap: 48px;
-    text-align: left;
-  }
-
-  .welcomeIllustration {
-    width: min(100%, 224px);
-  }
-
-  .welcomeIllustration img {
-    width: 176px;
-  }
-
-  .startButton {
-    max-width: 18rem;
-  }
-}
-
 /* 밝은 화면은 실제 메일과 같은 종이, 어두운 화면은 투자 빌드 편집기와 같은 밤하늘로 그린다. */
 .chartMail {
   --mail-paper: #fcf9f1;
@@ -367,259 +289,150 @@
 :global(.dark) .mailGap strong { color: var(--mail-accent); }
 
 .homePage {
-  padding: 48px 16px max(12px, env(safe-area-inset-bottom));
+  padding: clamp(16px, 4vh, 52px) clamp(16px, 7vw, 120px) 24px;
 }
 
 .homeWelcome {
-  --wrap-height: calc(100svh - 64px);
-  --wrap-radius: 150px;
-  display: grid;
-  width: min(100%, 90rem);
-  grid-template-areas: "research mailing";
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 10px;
-  align-items: start;
+  width: min(100%, 74rem);
+  margin-inline: auto;
 }
 
-/* 가운데 문구는 양쪽 단 위에 겹쳐 놓고, 원의 한가운데에 둔다 */
-.homeWelcome .welcomeContent {
-  position: relative;
-  grid-area: 1 / 1 / 2 / -1;
-  z-index: 1;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-self: center;
-  width: min(100%, 25rem);
-  min-height: var(--wrap-height);
-  text-align: center;
-  pointer-events: none;
-}
-
-.homeWelcome .startButton {
-  pointer-events: auto;
-}
-
-.homeResearch {
-  grid-area: research;
-}
-
-.homeMailing {
-  grid-area: mailing;
-}
-
-.homeProse {
-  min-width: 0;
-  max-width: 65ch;
-  justify-self: center;
-  color: var(--muted);
+.edition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 9px;
+  border-block: 3px solid var(--ink);
+  border-bottom-width: 1px;
   font-size: .875rem;
-  line-height: 1.55;
+  font-weight: 650;
+}
+
+.edition strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  letter-spacing: -.045em;
+}
+
+.edition i {
+  width: 1.05em;
+  height: .54em;
+  border: 1.5px solid var(--ink);
+  border-radius: 1em 1em 0 0;
+  background: var(--gold);
+  box-shadow: 0 3px 0 -1px var(--ink);
+  flex-shrink: 0;
+}
+
+.morningLayout {
+  display: grid;
+  grid-template-areas: "story preview" "action preview";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  align-items: center;
+  column-gap: clamp(24px, 6vw, 92px);
+  row-gap: 20px;
+  padding: clamp(25px, 5vh, 58px) 1% clamp(27px, 5vh, 56px);
+  border-bottom: 4px double var(--ink);
+}
+
+.morningStory { grid-area: story; align-self: end; min-width: 0; }
+.morningLayout > article { grid-area: preview; min-width: 0; }
+.morningAction { grid-area: action; align-self: start; }
+
+.morningIllustration {
+  display: grid;
+  width: clamp(120px, 19vh, 180px);
+  aspect-ratio: 1;
+  place-items: center;
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--gold) 48%, var(--paper)) 99%, transparent);
+}
+
+.morningIllustration img { width: 88%; height: auto; }
+
+.morningStory h1 {
+  margin-top: 16px;
+  font-size: clamp(2.15rem, 4.2vw, 4rem);
+  font-weight: 820;
+  line-height: 1.13;
+  letter-spacing: -.058em;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-.homeProse p + p {
-  margin-top: .65em;
+.morningStory p {
+  max-width: 36ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-.homeProse a {
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: .16em;
+.morningAction :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 21rem);
+  min-height: 54px;
+  padding: 10px 20px;
+  text-align: start;
+  font-size: 1.125rem;
+  font-weight: 750;
 }
 
-.homeProse a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.morningAction p {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: .8125rem;
 }
 
-/* 양옆 글이 가운데를 원으로 비켜 가 빈 공간이 하나의 원이 된다 */
-.homeProse::before {
-  content: "";
-  width: var(--wrap-radius);
-  height: var(--wrap-height);
-  shape-margin: .75rem;
+.homeProse {
+  max-width: 70ch;
+  margin: 40px auto 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.6;
 }
 
-.homeResearch::before {
-  float: right;
-  shape-outside: circle(var(--wrap-radius) at 100% 50%);
+.homeProse p + p { margin-top: .65em; }
+.homeProse a { color: var(--ink); font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 850px) {
+  .homePage { padding-inline: clamp(14px, 4.6vw, 26px); }
+  .homeWelcome { width: min(100%, 32rem); }
+  .edition { font-size: .75rem; }
+  .morningLayout {
+    grid-template-areas: "story" "preview" "action";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-inline: 0;
+  }
+  .morningStory { position: relative; }
+  .morningStory h1 {
+    margin-top: 0;
+    padding-inline-end: 23%;
+    font-size: clamp(1.55rem, 8vw, 2.65rem);
+  }
+  .morningIllustration {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: min(20%, 84px);
+  }
+  .morningStory p { margin-top: 10px; }
+  .morningAction :is(a, button) { width: 100%; }
+  .morningAction p { text-align: center; }
 }
 
-.homeMailing::before {
-  float: left;
-  shape-outside: circle(var(--wrap-radius) at 0 50%);
-}
-
-.homeWelcome .welcomeCopy h1 {
-  font-size: clamp(1.5rem, 6.5vw, 2.9375rem);
-  letter-spacing: -.04em;
-}
-
-.homeWelcome .welcomeIllustration {
-  position: relative;
-}
-
-.homeWelcome .welcomeIllustration img {
-  position: relative;
-}
-
-.priceSpiral {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 142%;
-  height: 142%;
-  overflow: visible;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.priceSpiral path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: .8;
-}
-
-.fairValue {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
-}
-
-.tickUp { fill: #ef4444; }
-.tickDown { fill: #3b82f6; }
-
-.homeOrbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -1;
-  width: calc(var(--wrap-radius) * 2.15);
-  height: calc(var(--wrap-radius) * 2.15);
-  overflow: visible;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.homeOrbit ellipse {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.2;
-  opacity: .4;
-}
-
-.homeOrbit .fairValue {
-  stroke-dasharray: 2 9;
-  opacity: .35;
-}
-
-.homeWelcome .startButton {
-  max-width: 19rem;
-  min-height: 3.25rem;
-  font-size: 1.0625rem;
-}
-
-/* 모바일은 원 안에 코요테·제목·버튼만 두고, 둘레 글을 작게 해 원을 그린다 */
-@media (max-width: 63.99rem) {
-  .homePage {
-    align-items: start;
-    padding: 8px 10px max(12px, env(safe-area-inset-bottom));
-  }
-
-  .homeWelcome .welcomeContent {
-    width: calc(var(--wrap-radius) * 1.4);
-    gap: 4px;
-  }
-
-  .homeWelcome :is(.welcomeSchedule, .welcomeSummary) {
-    display: none;
-  }
-
-  .homeWelcome .welcomeIllustration {
-    width: 112px;
-  }
-
-  .homeWelcome .welcomeIllustration img {
-    width: 92px;
-  }
-
-  .homeWelcome .welcomeCopy h1 {
-    margin-top: 6px;
-    font-size: 1.25rem;
-    line-height: 1.2;
-  }
-
-  .homeWelcome .startButton {
-    max-width: calc(var(--wrap-radius) * 1.25);
-    min-height: 36px;
-    margin-top: 8px;
-    padding-inline: 12px;
-    font-size: .8125rem;
-  }
-
-  .homeProse {
-    max-width: none;
-    font-size: .625rem;
-    line-height: 1.5;
-    overflow-wrap: normal;
-    word-break: keep-all;
-  }
-
-  .homeProse::before {
-    shape-margin: 6px;
-  }
-
-  /* 화면 원이 데스크톱의 3분의 1 크기라 선이 사라지지 않게 굵힌다 */
-  .homeOrbit ellipse {
-    stroke-width: 2.4;
-  }
-
-  .homeOrbit .fairValue {
-    stroke-width: 3;
-  }
-}
-
-@media (min-width: 64rem) {
-  .homePage {
-    padding: 16px 24px max(12px, env(safe-area-inset-bottom));
-  }
-
-  .homeWelcome {
-    --wrap-height: 51rem;
-    --wrap-radius: clamp(18rem, 26vw, 25rem);
-    gap: 0 24px;
-  }
-
-  .homeWelcome .welcomeContent {
-    gap: 28px;
-  }
-
-  .homeWelcome .welcomeIllustration {
-    width: 240px;
-  }
-
-  .homeWelcome .welcomeIllustration img {
-    width: 192px;
-  }
-
-  .homeProse {
-    max-width: none;
-  }
-
-  .homeMailing p:first-of-type {
-    padding-inline-end: 3rem;
-  }
-}
-
-/* 1024~1279px 에서는 연필 원이 버튼을 가로지르므로 그리지 않는다 */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .homeOrbit {
-    display: none;
-  }
+@media (max-width: 365px) {
+  .homePage { padding-top: 12px; }
+  .morningLayout { padding-top: 16px; gap: 14px; }
+  .morningStory h1 { font-size: 1.5rem; }
+  .morningStory p { font-size: .9375rem; line-height: 1.45; }
+  .morningAction :is(a, button) { min-height: 48px; }
+  .morningAction p { margin-top: 10px; font-size: .75rem; }
 }
