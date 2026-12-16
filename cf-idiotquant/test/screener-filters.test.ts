@@ -121,6 +121,10 @@ test("업종은 sector 를 먼저 보고 옛 응답의 industry 로 폴백한다
         for (const n of ["삼성전자", "우리금융지주", "한국우주항공"]) {
             assert.equal(isPreferredStock(n), false, n);
         }
+        // 티커가 있으면 코드 끝자리로 가린다. 이름이 '우'로 끝나는 보통주를 우선주로 보지 않는다.
+        assert.equal(isPreferredStock("이오플로우", "294090"), false);
+        assert.equal(isPreferredStock("삼성전자우", "005935"), true);
+        assert.equal(isPreferredStock("미래에셋증권2우B", "00680K"), true);
     }
 });
 
@@ -134,7 +138,7 @@ test("적자 제외는 EPS 가 양수인 것만 남긴다 · 지주·우선주 �
 
     // ── 지주·우선주 제외
     {
-        const list = [stock({ name: "삼성전자" }), stock({ name: "삼성홀딩스" }), stock({ name: "삼성전자우" })];
+        const list = [stock({ name: "삼성전자", ticker: "005930" }), stock({ name: "삼성홀딩스", ticker: "000120" }), stock({ name: "삼성전자우", ticker: "005935" })];
         assert.deepEqual(names(applyFilters(list, none({ excludeHoldings: true }))), ["삼성전자", "삼성전자우"]);
         assert.deepEqual(names(applyFilters(list, none({ excludePreferred: true }))), ["삼성전자", "삼성홀딩스"]);
     }

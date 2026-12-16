@@ -20,7 +20,8 @@ export const safeNum = (v: any): number => { const n = Number(v); return isNaN(n
 export const isPreferredStock = (name: string, ticker = "", country: "KR" | "US" = "KR"): boolean =>
     country === "US"
         ? /\b(preferred|depositary shares)\b/i.test(name) || /[.-]P[A-Z]?$/.test(ticker.toUpperCase())
-        : /\d*우[A-C]?$/.test((name ?? "").trim());
+        // 국내 보통주 코드는 0으로 끝나고 우선주는 5·7·9·K 등으로 끝난다. 이름만 보면 '이오플로우'를 우선주로 오판한다.
+        : /^[0-9A-Z]{6}$/i.test(ticker.trim()) ? !ticker.trim().endsWith("0") : /\d*우[A-C]?$/.test((name ?? "").trim());
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function marketOf(i: any): string {
