@@ -563,7 +563,8 @@
       "marketCta": "Make a {here} build in the screener →",
       "off": "Off",
       "noteOff": "Turned off in the screener · left out of the result",
-      "scanSource": "Same scan as the screener ({date} close) · price moved, earnings and assets held fixed"
+      "scanSource": "Same scan as the screener ({date} close) · price moved, earnings and assets held fixed",
+      "scanClose": "{date} scan close"
     },
     "widgetModelsAbove": "models value it above price",
     "widgetCap": "Mkt cap",
