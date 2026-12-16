@@ -1689,6 +1689,7 @@
     "apply": "이 빌드로 발굴",
     "count": "조건에 맞는",
     "mailPicks": "메일에 {count}종목",
+    "currentStockCount": "현재 종목 수",
     "levelOf": "{level}/{max} 레벨",
     "close": "닫기",
     "lockedDesc": "잠겨 있어요. {requirement}.",

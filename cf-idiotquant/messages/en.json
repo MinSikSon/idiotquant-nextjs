@@ -1689,6 +1689,7 @@
     "apply": "Apply build",
     "count": "Matching",
     "mailPicks": "{count} in the mail",
+    "currentStockCount": "Current matches",
     "levelOf": "Level {level}/{max}",
     "close": "Close",
     "lockedDesc": "Locked. {requirement}.",

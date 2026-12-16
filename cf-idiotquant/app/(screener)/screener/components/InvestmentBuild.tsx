@@ -361,6 +361,14 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}><X size={18} aria-hidden="true" /></button>
                 </div>
                 <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
+                {countCap !== undefined && <div className={styles.skillCurrentCounts} aria-live="polite" aria-atomic="true">
+                    <span>{defaults('currentStockCount')}</span>
+                    {marketCounts
+                        ? <span className={styles.levelMarkets}>{marketCounts.map(market => <span key={market.label}>
+                            <small>{market.label}</small><b className="tabular-nums">{shown(market.count)}</b>
+                        </span>)}</span>
+                        : <b className="tabular-nums">{shown(count)}</b>}
+                </div>}
                 <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
                         const rowLevel = index + 1;
