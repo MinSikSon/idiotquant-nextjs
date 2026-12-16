@@ -140,7 +140,11 @@ export function MetricComparison({ market, ticker, loaded, selected, onSelect, s
     });
     const points = chart.flatMap(entry => entry.value == null ? [] : [entry.value]);
     const check = loaded?.state === 'gap' ? loaded.gap.checks.find(check => check.skill === metric) : undefined;
-    const latestValue = check?.value ?? points.at(-1);
+    const archivedObservation = chart.filter(entry => entry.value != null).at(-1);
+    const fromBuild = loaded?.state === 'gap' && check?.value != null;
+    const latestValue = fromBuild ? check.value : archivedObservation?.value;
+    const latestDate = fromBuild ? valuationDate(loaded.gap.scanDate) : archivedObservation?.date;
+    const dateLabel = latestDate && new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(latestDate));
     const recipe = loaded?.state === 'gap' ? loaded.recipe : null;
     const skill = recipe ? discoverySkillsFor(market, recipe.strategy).find(skill => skill.id === metric) : undefined;
     const selectedLevel = check && !check.off ? check.level : 0;
@@ -173,7 +177,10 @@ export function MetricComparison({ market, ticker, loaded, selected, onSelect, s
                 ))}
             </div>
             <dl className={styles.metricSummary}>
-                <div><dt>{t('scanValue')}</dt><dd>{latestValue == null ? '—' : unit(latestValue)}</dd></div>
+                <div>
+                    <dt>{t(latestValue == null ? 'scanValue' : fromBuild ? 'buildScanValue' : 'archiveScanValue')}</dt>
+                    <dd>{latestValue == null ? '—' : unit(latestValue)}{dateLabel && <time className={styles.scanDate} dateTime={latestDate}>{dateLabel}</time>}</dd>
+                </div>
                 <div><dt>{t('threshold')}</dt><dd>{constraint}</dd></div>
             </dl>
             {!showHistory ? <p className={styles.muted}>{t('historyLogin')}</p> :

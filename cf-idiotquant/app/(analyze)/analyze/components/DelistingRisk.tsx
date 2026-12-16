@@ -9,6 +9,7 @@ import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import { ChevronDown } from "lucide-react";
 import { fmtJoEok } from "@/lib/utils/financeCalc";
 import styles from "../analyze.module.css";
+import { RiskOverview, riskPriority } from "./RiskOverview";
 
 interface DelistingRiskProps {
   showHistory: boolean;
@@ -18,6 +19,7 @@ interface DelistingRiskProps {
   notice?: string;
   /** 위젯에 넣을 종합 판정 한 단어만 낸다. */
   summary?: boolean;
+  compact?: boolean;
 }
 
 type CriterionStatus = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -78,7 +80,7 @@ function OpBar({ val, max }: { val: number; max: number }) {
   );
 }
 
-export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary }: DelistingRiskProps) {
+export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compact }: DelistingRiskProps) {
   const t = useTranslations("risk");
   const locale = useLocale();
   const statusLabel = (status: "위험" | "주의" | "양호" | "—") => // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -275,22 +277,23 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary }: Deli
 
   const { criteria, overall, opYears, maxAbsOp, consLossCount, consLossStatus, isAvoidancePattern, flags, prevLossCount } = result;
   const cfg = OVERALL_CONFIG[overall];
+  const visibleCriteria = compact ? [...criteria].sort(riskPriority) : criteria;
 
   return (
-    <div data-share-risk data-share-overall={overall} className={styles.riskCard}>
-      <div className={styles.riskHeader}>
+    <div data-share-risk data-share-overall={overall} className={cn(styles.riskCard, compact && styles.compactRisk)}>
+      {compact ? <RiskOverview title={`${t("krTitle")} ${t("krx")}`} criteria={visibleCriteria} overall={overall} overallLabel={statusLabel(overall)} notice={notice} /> : <div className={styles.riskHeader}>
         <div>
           <p className={styles.conclusionEyebrow}>{t("krTitle")} {t("krx")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
           {notice && <p className={styles.riskIntro}>{notice}</p>}
         </div>
         <span className={styles.riskStamp} data-status={overall}>{statusLabel(overall)}</span>
-      </div>
+      </div>}
 
       <div className={styles.riskBody}>
 
         {/* 기준 항목 목록 */}
-        {criteria.map(c => {
+        {visibleCriteria.map(c => {
           const hasLaw = c.law !== "참고지표"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
           const hasDetails = hasLaw || Boolean(c.note);
           const Row = hasDetails ? "details" : "div";

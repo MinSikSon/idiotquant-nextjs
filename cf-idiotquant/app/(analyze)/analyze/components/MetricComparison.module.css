@@ -49,10 +49,16 @@
   font-weight: 600;
 }
 
+.scanDate { display: inline-block; margin-inline-start: 6px; color: var(--service-muted); font-size: .75rem; font-weight: 400; }
+
 .chart {
   min-width: 0;
   height: 126px;
   font-size: 0.75rem;
+}
+
+@media (max-height: 760px) {
+  .chart { height: 108px; }
 }
 
 .observations {

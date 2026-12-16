@@ -77,8 +77,8 @@
 .desktopTrees > section { min-width: 0; }
 .desktopTrees > section + section { border-inline-start: 1px solid var(--build-line); }
 .desktopTrees h3 { margin: 3px 0 0; text-align: center; font-size: .8125rem; font-weight: 700; }
-.desktopTrees .canvas { height: 166px; margin-top: 4px; }
-.desktopTrees .icon { width: 28px; height: 28px; font-size: .625rem; box-shadow: 1px 2px 0 var(--build-edge); }
+.desktopTrees .canvas { margin-top: 4px; }
+.desktopTrees .icon { width: 30px; height: 30px; font-size: .625rem; box-shadow: 1px 2px 0 var(--build-edge); }
 .desktopTrees .icon[data-long] { font-size: .5rem; }
 .desktopTrees .node[data-state="fail"] .icon { outline-width: 1.5px; outline-offset: 2px; }
 .desktopTrees .node[aria-pressed="true"] .icon { outline: 2px solid var(--build-ink); outline-offset: 2px; }

@@ -509,6 +509,8 @@
     "buildGap": {
       "trend": "투자 지표 추이",
       "scanValue": "최근 스캔 값",
+      "buildScanValue": "빌드 판정 스캔",
+      "archiveScanValue": "월별 스크리너 기록",
       "threshold": "내 기준",
       "reference": "참고",
       "historyLogin": "기간별 지표를 확인하려면 로그인해 주세요.",
@@ -1178,6 +1180,8 @@
     "nonOperatingHigh": "영업외수익 > 영업이익",
     "nonOperatingHighDetail": "영업외수익 {nonOperating}이 영업이익 {operating}을 초과 — 본업 외 수익으로 영업이익 달성, 지속 가능성 낮음",
     "criteria": "판정 기준",
+    "criteriaCounts": "위험 {danger} · 주의 {caution} · 자료 없음 {missing}",
+    "overallStatus": "종합 {status}",
     "annualOperating": "연간 영업이익",
     "lossYears": "<count></count>년 연속 영업손실",
     "noLossYears": "연속 손실 없음",

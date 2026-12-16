@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import styles from "../analyze.module.css";
+import { RiskOverview, riskPriority } from "./RiskOverview";
 import { ChevronDown } from "lucide-react";
 
 type Status = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -102,9 +103,10 @@ interface Props {
   notice?: string;
   /** 위젯에 넣을 종합 판정 한 단어만 낸다. */
   summary?: boolean;
+  compact?: boolean;
 }
 
-export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, summary }: Props) {
+export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, summary, compact }: Props) {
   const t = useTranslations("risk");
   const statusLabel = (status: "위험" | "주의" | "양호" | "—") => // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     t(({ "위험": "danger", "주의": "caution", "양호": "ok", "—": "noData" } as const)[status]); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -278,21 +280,52 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
   const { criteria, opYears, consLossCount, isAvoidancePattern, flags, overallGrade } = result;
   const maxAbsOp = Math.max(...opYears.map(y => Math.abs(y.op)), 1);
   const cfg = OVERALL_CONFIG[overallGrade as Exclude<Status, "—">] ?? OVERALL_CONFIG["양호"]; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+  const visibleCriteria = [...criteria];
+  if (compact) {
+    for (const key of ["price", "shareholderEquity", "currentRatio", "operatingCash", "netIncome"] as const) {
+      const label = t(key);
+      if (!criteria.some(criterion => criterion.label === label)) {
+        visibleCriteria.push({ label, value: "—", status: "—", note: "", law: "" });
+      }
+    }
+    visibleCriteria.sort(riskPriority);
+  }
 
   return (
-    <div data-share-risk data-share-overall={overallGrade} className={styles.riskCard}>
-      <div className={styles.riskHeader}>
+    <div data-share-risk data-share-overall={overallGrade} className={cn(styles.riskCard, compact && styles.compactRisk)}>
+      {compact ? <RiskOverview title={t("usTitle")} criteria={visibleCriteria} overall={overallGrade} overallLabel={statusLabel(overallGrade)} notice={notice} /> : <div className={styles.riskHeader}>
         <div>
           <p className={styles.conclusionEyebrow}>{t("usTitle")}</p>
           <h3 className={styles.riskHeadline}>{t(cfg.sub)}</h3>
           {notice && <p className={styles.riskIntro}>{notice}</p>}
         </div>
         <span className={styles.riskStamp} data-status={overallGrade}>{statusLabel(overallGrade)}</span>
-      </div>
+      </div>}
 
       <div className={styles.riskBody}>
         <div>
-          {criteria.map(c => {
+          {visibleCriteria.map(c => {
+            const hasLaw = Boolean(c.law) && c.law !== "참고지표"; // i18n-ignore 상태·근거 코드값
+            if (compact) {
+              const hasDetails = Boolean(c.note) || hasLaw;
+              const Row = hasDetails ? "details" : "div";
+              const RowBody = hasDetails ? "summary" : "div";
+              return (
+                <Row key={c.label} data-share-risk-row data-share-label={c.label} data-share-status={c.status} data-share-value={c.value} data-share-note={c.note} data-share-law={c.law} className={cn("group", styles.riskRow)}>
+                  <RowBody className={cn("flex min-h-9 items-center gap-2 py-1 text-sm", hasDetails && "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+                    <i aria-hidden="true" className={styles.riskDot} data-status={c.status} />
+                    <span className="mr-auto min-w-0">{c.label}</span>
+                    {c.value !== "—" && <b className={cn("tabular-nums", STATUS_COLOR[c.status])}>{c.value}</b>}
+                    <b className={cn("whitespace-nowrap text-xs", STATUS_COLOR[c.status])}>{statusLabel(c.status)}</b>
+                    {hasDetails && <ChevronDown size={14} aria-hidden="true" className="shrink-0 group-open:rotate-180" />}
+                  </RowBody>
+                  {hasDetails && <div className={cn(styles.riskIntro, "pb-2 pl-5")}>
+                    {c.note && <p>{c.note}</p>}
+                    {hasLaw && <p>{c.law}</p>}
+                  </div>}
+                </Row>
+              );
+            }
             return (
               <div key={c.label} data-share-risk-row data-share-label={c.label} data-share-status={c.status} data-share-value={c.value} data-share-note={c.note} data-share-law={c.law} className={cn("break-keep py-2", styles.riskRow)}>
 
@@ -303,7 +336,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
                     <span className={cn("col-span-2 min-w-0 break-words text-[0.9375rem] font-extrabold tabular-nums sm:col-span-1", STATUS_COLOR[c.status])}>{c.value}</span>
                   </div>
                   <p className="mt-0.5 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]">{c.note}</p>
-                  {c.law !== "참고지표" && ( // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
+                  {hasLaw && (
                     <details className="group mt-1 pl-6 text-[0.8125rem] leading-relaxed text-[var(--service-muted)]"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">{t("criteria")}<ChevronDown size={15} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary><p className="mt-2 break-words">{c.law}</p></details>
                   )}
                 </div>
