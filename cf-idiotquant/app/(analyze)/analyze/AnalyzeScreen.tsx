@@ -343,9 +343,10 @@ function AnalyzeContent() {
   // 저평가 기준은 기본으로 펼쳐 두고, 한 줄 요약을 눌러 접는다
   const [verdictExpanded, setVerdictExpanded] = useState(true);
   // 재무 장 — 추이 그래프와 기간별 숫자표를 전환한다
-  const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab')) ?? null;
   const financeParam = searchParams.get('finance');
   const requestedFinanceView = financeParam === 'bars' || financeParam === 'table' ? financeParam : null;
+  const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab'))
+    ?? (requestedFinanceView ? 'financials' : null);
   const [chosenFinanceView, setFinanceView] = useState<'overview' | 'bars' | 'table' | null>(requestedFinanceView);
   const [selectedSkill, setSelectedSkill] = useState<ConditionId | null>(null);
   const financialLabel = useFinancialLabels();
