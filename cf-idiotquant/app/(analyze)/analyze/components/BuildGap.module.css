@@ -66,19 +66,19 @@
     margin: 0;
     padding: 8px 12px;
 }
-.card[data-desktop] .src { margin-top: 1px; }
+.card[data-desktop] .src { justify-content: flex-start; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
+.card[data-desktop] .src a { margin-inline-start: auto; }
 .card[data-desktop] .lead { margin-top: 3px; font-size: .875rem; }
 .desktopTrees {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: 4px;
-    border-block: 1px solid var(--build-line);
+    border-block-end: 1px solid var(--build-line);
 }
 .desktopTrees > section { min-width: 0; }
 .desktopTrees > section + section { border-inline-start: 1px solid var(--build-line); }
 .desktopTrees h3 { margin: 3px 0 0; text-align: center; font-size: .8125rem; font-weight: 700; }
 .desktopTrees .canvas { margin-top: 4px; }
-.desktopTrees .icon { width: 30px; height: 30px; font-size: .625rem; box-shadow: 1px 2px 0 var(--build-edge); }
+.desktopTrees .icon { width: 34px; height: 34px; font-size: .625rem; box-shadow: 1px 2px 0 var(--build-edge); }
 .desktopTrees .icon[data-long] { font-size: .5rem; }
 .desktopTrees .node[data-state="fail"] .icon { outline-width: 1.5px; outline-offset: 2px; }
 .desktopTrees .node[aria-pressed="true"] .icon { outline: 2px solid var(--build-ink); outline-offset: 2px; }

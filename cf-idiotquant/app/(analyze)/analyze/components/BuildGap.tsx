@@ -50,8 +50,8 @@ const formatMoney = (country: Country, value: number, won: (value: string) => st
 const SLOT_X = { left: 20, center: 50, right: 80 } as const;
 const TIER_TOP = { 1: 0, 2: 112, 3: 224 } as const;
 const NODE_HEIGHT = 96;
-const DESKTOP_TIER_TOP = { 1: 0, 2: 62, 3: 124 } as const;
-const DESKTOP_NODE_HEIGHT = 58;
+const DESKTOP_TIER_TOP = { 1: 0, 2: 78, 3: 156 } as const;
+const DESKTOP_NODE_HEIGHT = 69;
 
 /** 축 끝값. 지금 주가가 축 가운데 언저리에 오도록 주가의 두 배를 1·2·2.5·5 단위로 올린다. */
 function axisEnd(price: number) {
@@ -195,7 +195,7 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
                 <svg aria-hidden="true" className={styles.lines} viewBox={`0 0 100 ${treeHeight}`} preserveAspectRatio="none">
                     {treeSkills.filter(skill => skill.requires).map(skill => {
                         const parent = treeSkills.find(other => other.id === skill.requires?.id);
-                        return parent && <line key={skill.id} x1={SLOT_X[parent.slot]} y1={tierTop[parent.tier] + nodeHeight - (desktop ? 14 : 30)}
+                        return parent && <line key={skill.id} x1={SLOT_X[parent.slot]} y1={tierTop[parent.tier] + (desktop ? 48 : NODE_HEIGHT - 30)}
                             x2={SLOT_X[skill.slot]} y2={tierTop[skill.tier]} data-on={checkOf.has(skill.id)} vectorEffect="non-scaling-stroke" />;
                     })}
                 </svg>
@@ -227,12 +227,14 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
     };
     return (
         <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
-            {head(recipe)}
-            <p className={styles.src}>
-                <span>{desktop && scanDate ? t('scanSource', { date: scanDate }) : t('source', { market: marketName(country) })}</span>
-                <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
-            </p>
-            <p className={styles.lead}><b>{t('count', { passed, total: judged.length })}</b> · {headline}</p>
+            {!desktop && <>
+                {head(recipe)}
+                <p className={styles.src}>
+                    <span>{t('source', { market: marketName(country) })}</span>
+                    <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
+                </p>
+                <p className={styles.lead}><b>{t('count', { passed, total: judged.length })}</b> · {headline}</p>
+            </>}
 
             {desktop ? <div className={styles.desktopTrees}>
                 {DISCOVERY_TREES.map(id => <section key={id} aria-label={words.tree(id).label}>
@@ -284,7 +286,11 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
                 <span><i className={styles.lgGap} />{t('legendGap')}</span>
                 <span><i className={styles.lgNow} />{t('legendNow', { price: money(gap.price) })}</span>
             </p>}
-            {!desktop && scanDate && <p className={styles.source}>{t('scanSource', { date: scanDate })}</p>}
+            {desktop ? <p className={styles.src}>
+                <b>{t('count', { passed, total: judged.length })}</b>
+                {scanDate && <span>{t('scanClose', { date: scanDate })}</span>}
+                <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
+            </p> : scanDate && <p className={styles.source}>{t('scanSource', { date: scanDate })}</p>}
         </section>
     );
 }
