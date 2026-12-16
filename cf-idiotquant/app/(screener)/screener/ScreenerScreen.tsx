@@ -923,7 +923,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax,
     }), [country, activeStrategyIds, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax]);
 
-    const usDirectory = useUsStockDirectory(country === 'US');
+    const usDirectory = useUsStockDirectory(country === 'US' || (discovery && bothMarkets));
 
     const baseList = useMemo(() => {
         const list = trial ? trialApplied?.data?.rows ?? [] : ncavDailyList.list as Record<string, any>[];
@@ -1068,7 +1068,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     // 빌드 아래 종목 수는 메일 화면처럼 국내·미국을 함께 센다. 보고 있지 않은 시장은 최신 스캔을 따로 받는다.
     const loadOtherScan = useCallback((): Promise<{ data: Record<string, any>[] }> => getScanDailyList("latest", undefined, undefined, otherCountry), [otherCountry]);
     const { result: otherScan } = useClientQuery(discovery && !trial && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
-    const otherRows = otherScan?.data?.data;
+    // 미국 스캔 행은 이름이 티커뿐이라, 영문명을 채워야 우선주·지주사·ADR 스킬이 걸린다.
+    const otherRows = useMemo(() => {
+        const rows = otherScan?.data?.data;
+        return rows && otherCountry === 'US' ? withUsEngNames(rows, ticker => usDirectory?.get(ticker)?.name) : rows;
+    }, [otherScan, otherCountry, usDirectory]);
     const otherPreview = useMemo(() => trial ? trialPreview(trialOther?.data, otherCountry, MARKET_PREVIEW_SIZE)
         : bothMarkets && otherRows
         ? previewOf(otherRows, otherCountry, MARKET_PREVIEW_SIZE)
