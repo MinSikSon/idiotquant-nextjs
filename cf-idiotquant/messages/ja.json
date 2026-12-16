@@ -509,6 +509,8 @@
     "buildGap": {
       "trend": "投資指標の推移",
       "scanValue": "直近のスキャン値",
+      "buildScanValue": "ビルド判定のスキャン",
+      "archiveScanValue": "月次スクリーナー記録",
       "threshold": "マイ基準",
       "reference": "参考",
       "historyLogin": "指標の推移を見るにはログインしてください。",
@@ -1178,6 +1180,7 @@
     "nonOperatingHigh": "営業外収益が営業利益を上回る",
     "nonOperatingHighDetail": "営業外収益{nonOperating}が営業利益{operating}を上回りました。本業以外の収益への依存があり、持続性には注意が必要です。",
     "criteria": "判定基準",
+    "criteriaCounts": "リスク {danger} · 注意 {caution} · データなし {missing}",
     "annualOperating": "年間営業利益",
     "lossYears": "連続営業損失 <count></count>年",
     "noLossYears": "連続損失なし",

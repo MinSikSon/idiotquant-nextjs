@@ -896,8 +896,8 @@ function AnalyzeContent() {
   const riskContent = (
     <>
       {!isLoaded ? financialStatus : (
-        krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} notice={t("riskNotice")} />
-          : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} notice={t("riskNotice")} />
+        krOrUs === 'KR' ? <DelistingRisk kiBS={data.kiBS} kiIS={data.kiIS} showHistory={isLoggedIn} notice={t("riskNotice")} compact={isDesktop} />
+          : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={isLoggedIn} notice={t("riskNotice")} compact={isDesktop} />
       )}
     </>
   );

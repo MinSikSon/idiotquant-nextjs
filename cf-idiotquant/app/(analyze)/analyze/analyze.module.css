@@ -216,10 +216,10 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
-  max-height: 47dvh;
+  max-height: 56dvh;
   min-height: 0;
 }
-.buildOverview { overflow: auto; overscroll-behavior: contain; }
+.buildOverview { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .fairSummary {
   min-width: 0;
   overflow: auto;
@@ -460,6 +460,15 @@
 .riskCard { padding: 12px 14px 14px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); color: var(--service-ink); }
 :global(.dark) .riskCard { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .riskHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.compactRisk { padding: 8px 12px; border-width: 1px; }
+.compactRiskSummary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 2px; }
+.compactRiskSummary > span { font-size: .875rem; font-weight: 700; }
+.compactRiskSummary details { color: var(--service-muted); font-size: .75rem; }
+.compactRiskSummary summary { cursor: pointer; }
+.compactRiskSummary details[open] { flex-basis: 100%; }
+.compactRisk .riskBody { margin-top: 4px; }
+.compactRisk .riskRow > summary,
+.compactRisk div.riskRow > div { min-height: 36px; }
 .riskIntro { margin-top: 4px; font-size: 0.8125rem; line-height: 1.5; color: var(--service-muted); word-break: keep-all; }
 .riskHeadline { margin-top: 6px; font-size: 1.125rem; font-weight: 760; line-height: 1.35; letter-spacing: -.03em; word-break: keep-all; }
 .riskStamp { flex: none; padding: 2px 10px; border: 2px solid currentColor; border-radius: 999px; font-size: 0.8125rem; font-weight: 800; color: var(--service-ink); transform: rotate(-4deg); }
@@ -475,7 +484,7 @@
 .riskAlert { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--service-soft); font-size: 0.8125rem; line-height: 1.55; }
 .riskNote { margin-top: 10px; font-size: 0.8125rem; line-height: 1.55; color: var(--service-muted); }
 @media (min-width: 768px) {
-  .riskCard { padding: 16px 20px 18px; }
+  .riskCard:not(.compactRisk) { padding: 16px 20px 18px; }
 }
 /* 작은 화면의 근거. 결론과 네 장을 위젯으로 두고, 위젯을 누르면 그 자리에서 커져 화면 전체를 채우는 판으로 연다.
    판 맨 위 줄(장 이름·닫기)은 판 안에서 스크롤해도 남는다. */
