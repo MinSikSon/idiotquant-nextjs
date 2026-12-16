@@ -11,7 +11,7 @@ import styles from '../analyze.module.css';
 export type Chapter = 'strategy' | 'metrics' | 'risk' | 'financials';
 /** 위젯이 여는 판. 결론(cover)과 내 빌드(build)는 장 번호가 없다. */
 export type Pane = Chapter | 'cover' | 'build';
-const CHAPTERS: Chapter[] = ['strategy', 'metrics', 'risk', 'financials'];
+export const CHAPTERS = ['strategy', 'metrics', 'risk', 'financials'] as const;
 const number = (chapter: Chapter) => CHAPTERS.indexOf(chapter) + 1;
 
 /** 위젯에 들어가는 요약 값. 값이 아직 없으면 '—' 를 넣는다. */
@@ -26,9 +26,7 @@ export interface ChapterSummary {
   build: ReactNode;
   buildHref: string | null;
   risk: ReactNode;
-  per: string;
-  pbr: string;
-  cap: string;
+  metrics: ReactNode;
   revenue: string;
   revenueCaption: string | null;
   revenueSeries: number[];
@@ -62,7 +60,7 @@ function RangeBar({ range }: { range: NonNullable<ChapterSummary['range']> }) {
   );
 }
 
-function Sparkline({ series }: { series: number[] }) {
+export function Sparkline({ series }: { series: number[] }) {
   if (series.length < 2) return null;
   const low = Math.min(...series), high = Math.max(...series);
   const y = (value: number) => 36 - (high === low ? 0.5 : (value - low) / (high - low)) * 32;
@@ -74,22 +72,12 @@ function Sparkline({ series }: { series: number[] }) {
   );
 }
 
-/**
- * 작은 화면의 근거 위젯. 정사각형 칸 4열에 4x1·2x2·1x1 을 섞는다. 2x2 둘은 적정가치와 내 빌드다.
- * 위젯은 답이 되는 숫자 하나와 한 줄만 보이고, 누르면 그 장 전체를 연다.
- */
 export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; onOpen: (pane: Pane, from: HTMLElement) => void }) {
   const t = useTranslations('analysis');
   const tc = useTranslations('analysis.conclusion');
   const open = (pane: Pane) => (event: { currentTarget: HTMLElement }) => onOpen(pane, event.currentTarget);
   const conclusion = summary.conclusion;
   const cheap = (conclusion?.upside ?? 0) >= 0;
-  const small = (chapter: Chapter, label: string, value: ReactNode) => (
-    <button type="button" className={styles.tile} data-size="small" onClick={open(chapter)}>
-      <Head chapter={chapter} label={label} small />
-      <b className={styles.tileValue}>{value}</b>
-    </button>
-  );
   const buildTile = <>
     <span className={styles.tileHead}>
       <span className="truncate">{t('buildGap.title')}</span>
@@ -101,12 +89,15 @@ export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; o
     <div className={styles.widgetsFrame}>
       <div className={styles.widgets}>
         {conclusion && (
-          <button type="button" data-cover-tile className={styles.tile} data-size="row" onClick={open('cover')}>
+          <button type="button" data-cover-tile className={styles.tile} data-pane="cover" onClick={open('cover')}>
+            <span className={styles.tileHead}>
+              <span>{tc('eyebrow')}</span>
+              <ChevronRight size={16} aria-hidden="true" className={styles.tileMore} />
+            </span>
             <span className={styles.tileFoot}>
               <span>
-                <span className={styles.tileHead}>
+                <span className={styles.tileSub}>
                   <span className="truncate">{cheap ? tc('toFair') : tc('overFair')}</span>
-                  <ChevronRight size={16} aria-hidden="true" className={styles.tileMore} />
                 </span>
                 <b className={cn(styles.tileValue, styles.tileUpside)}>{`${cheap ? '+' : '−'}${Math.abs(Math.round(conclusion.upside))}%`}</b>
               </span>
@@ -115,31 +106,40 @@ export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; o
                 <span>→ {tc('fairLabel', { price: summary.fair })}</span>
               </span>
             </span>
+            {summary.range && <RangeBar range={summary.range} />}
           </button>
         )}
-        <button type="button" className={styles.tile} data-size="big" onClick={open('strategy')}>
+        {summary.buildHref ? (
+          <Link href={summary.buildHref} className={cn(styles.tile, 'service-button')} data-pane="build">{buildTile}</Link>
+        ) : (
+          <button type="button" className={styles.tile} data-pane="build" onClick={open('build')}>{buildTile}</button>
+        )}
+        <button type="button" className={styles.tile} data-pane="strategy" onClick={open('strategy')}>
           <Head chapter="strategy" label={t('strategy')} />
           <span className={styles.tileFoot} data-stack>
             <span>
               <b className={styles.tileValue}>{summary.models}</b>
               <span className={styles.tileSub}>{t('widgetModelsAbove')}</span>
             </span>
+            {conclusion && <span className={styles.tileSteps} aria-hidden="true">
+              {conclusion.above.map(model => <i key={model.type} data-pass="true" />)}
+              {conclusion.below.map(model => <i key={model.type} />)}
+            </span>}
             {summary.range && <RangeBar range={summary.range} />}
           </span>
         </button>
-        {summary.buildHref ? (
-          <Link href={summary.buildHref} className={cn(styles.tile, 'service-button')} data-size="big">{buildTile}</Link>
-        ) : (
-          <button type="button" className={styles.tile} data-size="big" onClick={open('build')}>{buildTile}</button>
-        )}
-        {small('risk', t('riskShort'), summary.risk)}
-        {small('metrics', 'PER', summary.per)}
-        {small('metrics', 'PBR', summary.pbr)}
-        {small('metrics', t('widgetCap'), summary.cap)}
-        <button type="button" className={styles.tile} data-size="row" onClick={open('financials')}>
+        <button type="button" className={styles.tile} data-pane="metrics" onClick={open('metrics')}>
+          <Head chapter="metrics" label={t('metrics')} />
+          {summary.metrics}
+        </button>
+        <button type="button" className={styles.tile} data-pane="risk" onClick={open('risk')}>
+          <Head chapter="risk" label={t('risk')} />
+          {summary.risk}
+        </button>
+        <button type="button" className={styles.tile} data-pane="financials" onClick={open('financials')}>
+          <Head chapter="financials" label={t('financials')} />
           <span className={styles.tileFoot}>
             <span>
-              <Head chapter="financials" label={t('financials')} small />
               <b className={styles.tileValue}>{summary.revenue}</b>
             </span>
             <span className={styles.tileTrend}>

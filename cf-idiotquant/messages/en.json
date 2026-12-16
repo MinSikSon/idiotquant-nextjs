@@ -325,6 +325,20 @@
     "opening": "Loading comparison…"
   },
   "analysis": {
+    "industryComparison": {
+      "title": "Industry comparison",
+      "average": "Industry average",
+      "difference": "vs. average",
+      "company": "Company",
+      "loading": "Loading industry averages…",
+      "unavailable": "No comparable industry data is available for the same date.",
+      "forbidden": "Industry averages require a research pass.",
+      "error": "Could not load industry averages.",
+      "methodology": "Arithmetic mean of same-industry stocks in the same daily scan, excluding the selected stock. Only positive PER and PBR values are included, and missing values are excluded.",
+      "asOf": "{industry} · {date} scan",
+      "samples": "{count, plural, one {# stock} other {# stocks}}",
+      "sampleLabel": "Sample size"
+    },
     "search": "Stock analysis",
     "title": "Stock analysis",
     "description": "Enter a Korean company name or code, or a U.S. ticker.",

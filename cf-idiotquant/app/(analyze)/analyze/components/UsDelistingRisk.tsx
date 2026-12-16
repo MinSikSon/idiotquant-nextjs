@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import styles from "../analyze.module.css";
-import { RiskOverview, riskPriority } from "./RiskOverview";
+import { RiskOverview, RiskTileSummary, riskPriority } from "./RiskOverview";
 import { ChevronDown } from "lucide-react";
 
 type Status = "위험" | "주의" | "양호" | "—"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
@@ -268,7 +268,7 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
     return { criteria, opYears, consLossCount, isAvoidancePattern, flags, overallGrade };
   }, [finnhubData, usDetail, t]);
 
-  if (summary) return statusLabel(result?.overallGrade ?? "—");
+  if (summary) return result ? <RiskTileSummary criteria={result.criteria} status={result.overallGrade} statusLabel={statusLabel} /> : statusLabel("—");
   if (!result) {
     return (
       <div className={styles.riskCard}>

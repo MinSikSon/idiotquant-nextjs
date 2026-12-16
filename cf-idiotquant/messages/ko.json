@@ -325,6 +325,20 @@
     "opening": "비교 내용을 불러오는 중..."
   },
   "analysis": {
+    "industryComparison": {
+      "title": "업종 평균 비교",
+      "average": "업종 평균",
+      "difference": "평균 대비",
+      "company": "종목",
+      "loading": "업종 평균 조회 중…",
+      "unavailable": "같은 날 비교할 수 있는 업종 데이터가 없습니다.",
+      "forbidden": "업종 평균은 종목 분석 이용권으로 확인할 수 있습니다.",
+      "error": "업종 평균을 불러오지 못했습니다.",
+      "methodology": "같은 날 스캔에서 조회 종목을 제외한 동일 업종 종목의 산술평균입니다. PER과 PBR은 양수만 포함하며, 누락 값은 제외합니다.",
+      "asOf": "{industry} · {date} 스캔",
+      "samples": "{count}개 종목",
+      "sampleLabel": "표본 수"
+    },
     "search": "종목 분석",
     "title": "종목 분석",
     "description": "국내 종목명·종목코드 또는 미국 티커를 입력하세요.",

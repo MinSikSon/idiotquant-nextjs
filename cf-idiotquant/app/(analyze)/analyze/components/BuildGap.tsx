@@ -65,9 +65,9 @@ const change = (to: number, from: number) => { const n = Math.round((to / from -
 const target = ({ range }: GapCheck, price: number) =>
     !range ? null : range.max !== null && price > range.max ? range.max : range.min !== null && price < range.min ? range.min : null;
 
-/** 작은 화면의 2x2 위젯. 통과한 조건 수, 조건마다 한 칸, 전부 통과하는 주가 한 줄만 보인다. */
 export function BuildGapSummary({ country, loaded, loggedIn }: { country: Country; loaded: Loaded | null | undefined; loggedIn: boolean }) {
     const t = useTranslations('analysis.buildGap');
+    const words = buildWords(useDiscoveryText(), country);
     const note = (text: string) => <span className={widgetStyles.tileNote}>{text}</span>;
     if (!loggedIn) return note(t('widgetLogin'));
     if (!loaded) return null;
@@ -75,6 +75,8 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
     if (loaded.state === 'market') return note(t('widgetMarket', { market: t(loaded.market === 'US' ? 'marketUS' : 'marketKR') }));
     const { gap } = loaded;
     const judged = gap.checks.filter(check => !check.off);
+    const firstFail = judged.find(check => !check.pass);
+    const preview = firstFail ? [...judged.filter(check => check !== firstFail).slice(0, 2), firstFail] : judged.slice(0, 3);
     const money = (value: number) => formatMoney(country, value, value => t('won', { value }));
     const { window } = gap;
     const line = gap.passesAll ? t('widgetAll')
@@ -87,7 +89,12 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
                 <b className={widgetStyles.tileValue}>{judged.filter(check => check.pass).length}/{judged.length}</b>
                 <span className={widgetStyles.tileSub}>{t('widgetPassed')}</span>
             </span>
-            <span className={widgetStyles.tileSteps} aria-hidden="true">{judged.map(check => <i key={check.skill} data-pass={check.pass} />)}</span>
+            {preview.length > 0 && <span className={widgetStyles.buildPreview}>
+                {preview.map(check => <span key={check.skill} data-pass={check.pass}>
+                    <b>{words.icon(check.skill)}</b>
+                    <span className="sr-only">{words.skillName(check.skill)} · {t(check.pass ? 'nowPass' : 'nowFail')}</span>
+                </span>)}
+            </span>}
             <span className={widgetStyles.tileLine}>{line}</span>
         </span>
     );

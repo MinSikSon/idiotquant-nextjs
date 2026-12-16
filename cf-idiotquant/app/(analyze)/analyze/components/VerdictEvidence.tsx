@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailPopoverPortal } from '@/components/detail-popover-portal';
 import * as Popover from '@radix-ui/react-popover';
 import { useLocale, useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
@@ -18,7 +19,7 @@ export function VerdictEvidence({ check, value, rows }: { check: string; value: 
   return (
     <Popover.Root>
       <Popover.Trigger className={styles.evidenceTrigger} aria-label={t('evidenceOpen', { check, value })}>{value}</Popover.Trigger>
-      <Popover.Portal>
+      <DetailPopoverPortal>
         <Popover.Content side="bottom" align="start" sideOffset={8} collisionPadding={12} className={styles.evidence}
           aria-label={t('evidenceTitle', { check })}>
           <div className={styles.evidenceHead}>
@@ -43,7 +44,7 @@ export function VerdictEvidence({ check, value, rows }: { check: string; value: 
             </p>
           )}
         </Popover.Content>
-      </Popover.Portal>
+      </DetailPopoverPortal>
     </Popover.Root>
   );
 }

@@ -9,7 +9,7 @@ import { LockedAnalysisValue } from "@/components/locked-analysis-value";
 import { ChevronDown } from "lucide-react";
 import { fmtJoEok } from "@/lib/utils/financeCalc";
 import styles from "../analyze.module.css";
-import { RiskOverview, riskPriority } from "./RiskOverview";
+import { RiskOverview, RiskTileSummary, riskPriority } from "./RiskOverview";
 
 interface DelistingRiskProps {
   showHistory: boolean;
@@ -273,7 +273,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
   }, [kiBS, kiIS, showHistory, formatEok, t]);
 
   if (!result) return summary ? statusLabel("—") : null;
-  if (summary) return statusLabel(result.overall);
+  if (summary) return <RiskTileSummary criteria={result.criteria} status={result.overall} statusLabel={statusLabel} />;
 
   const { criteria, overall, opYears, maxAbsOp, consLossCount, consLossStatus, isAvoidancePattern, flags, prevLossCount } = result;
   const cfg = OVERALL_CONFIG[overall];

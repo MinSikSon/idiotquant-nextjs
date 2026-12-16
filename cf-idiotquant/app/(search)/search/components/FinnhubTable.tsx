@@ -1,5 +1,6 @@
 "use client";
 
+import { DetailPopoverPortal } from '@/components/detail-popover-portal';
 import { useTranslations } from "next-intl";
 import { useFinancialLabels } from "@/i18n/financial-labels";
 import { latestFirst, usReportPeriodLabel } from "@/lib/utils/financialPeriods";
@@ -225,7 +226,7 @@ function InfoPopover({ label, description, isTotal }: { label: string; descripti
                     <span>{translated(label)}</span><Info size={14} aria-hidden="true" className="shrink-0 text-neutral-500 dark:text-neutral-400" />
                 </button>
             </Popover.Trigger>
-            <Popover.Portal>
+            <DetailPopoverPortal>
                 <Popover.Content
                     side="right"
                     sideOffset={6}
@@ -237,7 +238,7 @@ function InfoPopover({ label, description, isTotal }: { label: string; descripti
                     <p className="text-[13px] text-neutral-300 leading-relaxed">{translated(description)}</p>
                     <Popover.Arrow className="fill-neutral-700/60" />
                 </Popover.Content>
-            </Popover.Portal>
+            </DetailPopoverPortal>
         </Popover.Root>
     );
 }
