@@ -2407,6 +2407,7 @@
     "distributed": "グループの積立予算を均等に配分しました。",
     "ruleSaved": "トレーディング条件を保存しました。",
     "ruleSaveFailed": "条件の保存に失敗しました。",
+    "tradingLoadFailed": "自動売買情報を取得できませんでした。",
     "nav": {
       "assets": "資産",
       "trading": "自動売買",
