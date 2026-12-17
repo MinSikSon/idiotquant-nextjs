@@ -106,15 +106,21 @@ test('모바일 조회 계좌 패널은 끝자리가 같은 계좌를 표시명�
         { user_id: 'active', account_number: '12344028' },
         { user_id: 'inactive', account_number: '56784028' },
         { user_id: 'new' },
+        { user_id: 'number-only', account_number: '00005678' },
     ]);
     await flush();
     const tree = h.render(props);
     assert.equal(elements(tree, 'select').length, 0);
+    const trigger = (node: Element) => elements(node, 'button').find(button => button.props['aria-haspopup'] === 'dialog')!;
+    assert.equal(elements(trigger(tree), 'span')[0].children[0], '중단 회원');
+    assert.match(trigger(tree).props['aria-label'], /중단 회원, 관리 ID inactive/);
+    assert.equal(elements(trigger(h.render({ ...props, balanceKey: 'number-only' })), 'span')[0].children[0], '•••• 5678');
+    assert.equal(elements(trigger(h.render({ ...props, balanceKey: 'new' })), 'span')[0].children[0], 'ID new');
     const dialog = elements(tree, 'dialog')[0];
     assert.equal(dialog.props['aria-label'], '조회 계좌 선택');
     const options = elements(dialog, 'button').slice(1);
-    assert.deepEqual(options.map(option => option.props['aria-pressed']), [false, true, false]);
-    assert.deepEqual(elements(dialog, 'strong').map(title => title.children[0]), ['운용 회원', '중단 회원', '관리 ID new']);
+    assert.deepEqual(options.map(option => option.props['aria-pressed']), [false, true, false, false]);
+    assert.deepEqual(elements(dialog, 'strong').map(title => title.children[0]), ['운용 회원', '중단 회원', '관리 ID new', '관리 ID number-only']);
     const metadata = elements(options[0], 'span').slice(1).map(span => span.children.join(''));
     assert.deepEqual(metadata, ['•••• 4028', '관리 ID active']);
     options[0].props.onClick();

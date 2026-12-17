@@ -128,9 +128,11 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   const showSelectedId = !!selectedSuffix && (suffixCounts.get(selectedSuffix) ?? 0) > 1;
   const label = compactDesktop ? t("lookupAccount") : t("selectAccount");
   const placeholder = loading ? t("loadingAccounts") : list.length === 0 ? t("noAccounts") : t("chooseAccount");
-  const mobileLabel = selectedSuffix ? t("lastFour", { suffix: selectedSuffix }) : selected ? t("manageId", { id: balanceKey }) : placeholder;
-  const mobileText = selectedSuffix ? `•••• ${selectedSuffix}` : selected ? `ID ${balanceKey}` : list.length ? t("selectAccount") : loading ? t("loadingShort") : t("noAccountShort");
   const getNickname = (id: string) => members.find((item: any) => String(item.key) === id)?.value?.nickname;
+  const selectedNickname = mobile && selected ? getNickname(balanceKey) : undefined;
+  const selectedName = typeof selectedNickname === "string" ? selectedNickname.trim() : "";
+  const mobileLabel = selectedName || (selectedSuffix ? t("lastFour", { suffix: selectedSuffix }) : selected ? t("manageId", { id: balanceKey }) : placeholder);
+  const mobileText = selectedName || (selectedSuffix ? `•••• ${selectedSuffix}` : selected ? `ID ${balanceKey}` : list.length ? t("selectAccount") : loading ? t("loadingShort") : t("noAccountShort"));
   return (
     <div data-account-selector className="flex items-center gap-2 md:gap-3 bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-2 md:px-4 md:py-3 shadow-none">
       <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1 md:px-2.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 rounded-lg text-xs font-semibold uppercase">
