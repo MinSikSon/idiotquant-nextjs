@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 import { buildStockSearchIndex, findStockSuggestions } from '../lib/utils/stockSuggestions.ts';
-import type { SimdStockSearch } from '../lib/utils/stockSearchSimd/index.ts';
+import { isBalanceStockOption, type BalanceSimdStockSearch, type SimdStockSearch } from '../lib/utils/stockSearchSimd/index.ts';
 
 function harness(extra: Record<string, unknown> = {}) {
   const slots: any[] = [];
@@ -13,6 +13,7 @@ function harness(extra: Record<string, unknown> = {}) {
   let rendering = false;
   let renderAgain = false;
   let simdSearch: SimdStockSearch | undefined;
+  let balanceSearch: BalanceSimdStockSearch | undefined;
   const selected: string[] = [];
   const jsx = (type: unknown, props: unknown) => ({ type, props });
   const output = { exports: {} as any };
@@ -55,6 +56,8 @@ function harness(extra: Record<string, unknown> = {}) {
       if (name === '@/lib/utils/stockSearchSimd/client') return {
         getNoSimdStockSearch: () => undefined,
         getSimdStockSearch: () => simdSearch,
+        balanceSimdStockSearch: { US: { getSnapshot: () => balanceSearch } },
+        isBalanceStockOption,
       };
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === 'lucide-react') return { Search: 'Search', CornerDownLeft: 'Enter', X: 'X' };
@@ -97,6 +100,7 @@ function harness(extra: Record<string, unknown> = {}) {
     setOptions(value: string[]) { props.validCorpNameArray = value; render(); },
     setValue(value: string) { props.value = value; render(); },
     loadSimd(search: SimdStockSearch) { simdSearch = search; render(); },
+    loadBalanceSimd(search: BalanceSimdStockSearch) { balanceSearch = search; render(); },
   };
 }
 
@@ -144,6 +148,21 @@ test('SIMD 로드로 검색 결과가 그대로 교체되면 방향키 선택을
   assert.equal(app.input()['aria-activedescendant'], 'search-test-suggestion-0');
   app.key('Enter');
   assert.deepEqual(app.selected, ['삼성전자']);
+});
+
+test('주문 종목 SIMD가 회사명 일치를 선택하고 주문 목록에 없는 입력은 차단한다', () => {
+  const app = harness({ balanceStockIndex: 'US', selectionRequired: true, validCorpNameArray: ['MSFT', 'AAPL'] });
+  app.loadBalanceSimd(Object.assign((query: string) => query === 'apple'
+    ? { suggestions: ['AAPL'], exactTicker: 'AAPL' }
+    : { suggestions: [] }, { order: Uint16Array.of(1, 0) }));
+  app.type('없는종목');
+  assert.equal(app.search().disabled, true);
+  app.key('Enter');
+  assert.deepEqual(app.selected, []);
+  app.type('apple');
+  assert.equal(app.search().disabled, false);
+  app.key('Enter');
+  assert.deepEqual(app.selected, ['AAPL']);
 });
 
 test('부모가 검색어 또는 후보 목록을 바꾸면 이전 키보드 선택으로 검색하지 않는다', () => {

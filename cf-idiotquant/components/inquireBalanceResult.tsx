@@ -27,6 +27,7 @@ import { useAppDispatch } from "@/lib/hooks";
 import { useRouter } from "next/navigation";
 import { useToast, ToastContainer, EmptyState, EmptyRow } from "@/components/balance/shared";
 import type { StockGroup } from "@/lib/features/capital/capitalSlice";
+import { balanceStockOptions, buildBalanceStockMaster } from "@/lib/utils/balanceStockMaster";
 import { balanceHoldingQuantity, balanceTickerKey } from "@/lib/features/algorithmTrade/portfolioStocks";
 import {
     reqGetInquirePrice, reqPostOrderCash,
@@ -144,21 +145,8 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
     const [orderInitialQty, setOrderInitialQty] = useState<string>("1");
 
     // 시장에 맞는 종목 마스터만 구성 (국내/미국 분리)
-    const MARKET_STOCK_MASTER = useMemo(() => {
-        if (isUs) {
-            const list: { pdno: string; prdt_name: string; ovrs_excg_cd: string }[] = [];
-            nasdaq_tickers.forEach(t => list.push({ pdno: t, prdt_name: t, ovrs_excg_cd: "NASD" }));
-            nyse_tickers.forEach(t => list.push({ pdno: t, prdt_name: t, ovrs_excg_cd: "NYSE" }));
-            amex_tickers.forEach(t => list.push({ pdno: t, prdt_name: t, ovrs_excg_cd: "AMEX" }));
-            return list;
-        } else {
-            return Object.entries(validCorpCode).map(([name, data]) => ({
-                pdno: data.stock_code,
-                prdt_name: name,
-                ovrs_excg_cd: "",
-            }));
-        }
-    }, [isUs]);
+    const MARKET_STOCK_MASTER = useMemo(() => buildBalanceStockMaster(isUs ? 'US' : 'KR',
+        validCorpCode, [nasdaq_tickers, nyse_tickers, amex_tickers]), [isUs]);
 
     const handleOrderResult = (status: "success" | "error", message: string) => {
         if (status === "success") setIsOrderModalOpen(false);
@@ -182,7 +170,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
         setIsOrderModalOpen(true);
     };
 
-    const searchOptions = useMemo(() => [...new Set(MARKET_STOCK_MASTER.flatMap(stock => [stock.prdt_name, stock.pdno]))], [MARKET_STOCK_MASTER]);
+    const searchOptions = useMemo(() => balanceStockOptions(MARKET_STOCK_MASTER), [MARKET_STOCK_MASTER]);
 
     return (
         <div data-holdings-body className="space-y-2 md:space-y-6">
@@ -204,7 +192,7 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
 
                 <div data-holdings-toolbar className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     {/* 🔍 실시간 신규 종목 검색 및 주문 컴포넌트 */}
-                    <PageSearch purpose="balance" label={t("searchLabel")} market={isUs ? "US" : "KR"} options={searchOptions} requireSelection
+                    <PageSearch purpose="balance" label={t("searchLabel")} market={isUs ? "US" : "KR"} options={searchOptions} requireSelection useBalanceStockIndex
                         onSelect={value => {
                             const stock = MARKET_STOCK_MASTER.find(item => item.pdno.toLowerCase() === value.toLowerCase() || item.prdt_name.toLowerCase() === value.toLowerCase());
                             if (stock) handleOpenOrderModal(stock);

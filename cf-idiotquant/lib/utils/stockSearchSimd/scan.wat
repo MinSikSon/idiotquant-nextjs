@@ -241,4 +241,39 @@
         (local.set $records (i32.add (local.get $records) (i32.const 8)))
         (local.set $signatures (i32.add (local.get $signatures) (i32.const 4)))
         (br $scalar))))
+  (func (export "collect") (param $from i32) (param $size i32) (param $result i32)
+    (local $i i32) (local $bits i32) (local $id i32) (local $rank i32)
+    (local $bucket i32) (local $count i32) (local $tail i32)
+    (memory.fill (local.get $result) (i32.const 0) (i32.const 228))
+    (block $done
+      (loop $blocks
+        (br_if $done (i32.ge_u (local.get $i) (local.get $size)))
+        (local.set $bits
+          (i8x16.bitmask (i8x16.ne
+            (v128.load (i32.add (local.get $from) (local.get $i)))
+            (i8x16.splat (i32.const 127)))))
+        (local.set $tail (i32.sub (local.get $size) (local.get $i)))
+        (if (i32.lt_u (local.get $tail) (i32.const 16))
+          (then (local.set $bits (i32.and (local.get $bits) (i32.sub (i32.shl (i32.const 1) (local.get $tail)) (i32.const 1))))))
+        (block $advance
+          (loop $matches
+            (br_if $advance (i32.eqz (local.get $bits)))
+            (local.set $id (i32.add (local.get $i) (i32.ctz (local.get $bits))))
+            (local.set $rank (i32.load8_u (i32.add (local.get $from) (local.get $id))))
+            (if (i32.and (local.get $rank) (i32.const 128))
+              (then
+                (i32.store offset=224 (local.get $result) (local.get $id))
+                (i32.store offset=220 (local.get $result)
+                  (i32.add (i32.load offset=220 (local.get $result)) (i32.const 1)))))
+            (local.set $bucket (i32.add (local.get $result)
+              (i32.mul (i32.and (local.get $rank) (i32.const 127)) (i32.const 44))))
+            (local.set $count (i32.load (local.get $bucket)))
+            (if (i32.lt_u (local.get $count) (i32.const 10))
+              (then
+                (i32.store offset=4 (i32.add (local.get $bucket) (i32.shl (local.get $count) (i32.const 2))) (local.get $id))
+                (i32.store (local.get $bucket) (i32.add (local.get $count) (i32.const 1)))))
+            (local.set $bits (i32.and (local.get $bits) (i32.sub (local.get $bits) (i32.const 1))))
+            (br $matches)))
+        (local.set $i (i32.add (local.get $i) (i32.const 16)))
+        (br $blocks))))
 )
