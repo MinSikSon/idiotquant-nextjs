@@ -7570,6 +7570,7 @@
   },
   "discovery": {
     "resetBody": "すべてのスキルを消して、{points}ポイントを戻します。",
+    "faqBuildQuestion": "投資ビルドで銘柄をどう探しますか？",
     "faqBuildAnswer": "投資ビルドで選んだスキルの条件で韓国株と米国株を絞り込みます。組み合わせが完成すると、発掘記録に戦略名が表示されます。",
     "recordsTitle": "発掘記録",
     "recordSealed": "封印中",

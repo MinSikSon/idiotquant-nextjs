@@ -751,7 +751,7 @@
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
     .discoveryLayout > * { width: 100%; min-width: 0; }
-    .discoverySide { margin-top: 0; }
+    .discoverySide { position: sticky; top: calc(var(--navigation-h, 56px) + 12px); margin-top: 0; }
     .discoveryPreview { display: block; }
 }
 .discoveryPreview h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; }

@@ -7570,6 +7570,7 @@
   },
   "discovery": {
     "resetBody": "Clear all skills and get back {points} points.",
+    "faqBuildQuestion": "How do I find stocks with an investment build?",
     "faqBuildAnswer": "The screener narrows down Korean and U.S. stocks based on the skills in your build. Complete a skill combination to reveal its strategy in the discovery log.",
     "recordsTitle": "Discovery log",
     "recordSealed": "Sealed",
