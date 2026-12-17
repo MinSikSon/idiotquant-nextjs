@@ -3,8 +3,7 @@ import { WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { ResearchPreviewGate } from "@/components/research-preview-gate";
 import type { ResearchOffer } from "@/components/research-paywall";
 import ScreenerScreen from "./ScreenerScreen";
-import { getTranslations } from "next-intl/server";
-import PageAnswers from "@/components/pageAnswers";
+import { PageHelpFooter } from "@/components/pageHelpLink";
 import { readDiscoveryCode } from "./discovery";
 
 const LEGACY_PARAMETERS = ["b", "w", "strategies", "markets", "sectors", "exclude", "w52", "mincap",
@@ -26,16 +25,9 @@ export default async function Page({ searchParams }: {
         redirect(`/screener/legacy?${query}`);
     }
 
-    const [t, nav, build] = await Promise.all([
-        getTranslations("faq"), getTranslations("nav"), getTranslations("discovery"),
-    ]);
-    const items = ([1, 2, 3] as const).map(index => ({
-        q: index === 3 ? build("faqResultsQuestion") : t(`screenerQ${index}`),
-        a: t(`screenerA${index}`),
-    }));
     const screen = (trial?: ResearchOffer) => <ScreenerScreen key={recipe ? String(params.r) : "direct"} discovery trial={trial} />;
     return <>
         <ResearchPreviewGate mode="screener" searchParams={searchParams} trial={screen}>{screen()}</ResearchPreviewGate>
-        <PageAnswers title={nav("discoverStocks")} path="/screener" items={items} related={false} />
+        <PageHelpFooter topic="screener" />
     </>;
 }

@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 // 프로덕션 빌드 후 실행: node scripts/check-seo.mjs http://127.0.0.1:3100
 const base = process.argv[2] || 'http://127.0.0.1:3100';
-const paths = ['', '/quant', '/screener', '/analyze', '/compare', '/calculator'];
+const helpLinks = {
+  '': '/help',
+  '/quant': '/help#quant',
+  '/screener': '/help#screener',
+  '/analyze': '/help#analyze',
+  '/calculator': '/help#calculator',
+};
+const paths = [...Object.keys(helpLinks), '/help'];
 const decode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 for (const agent of ['Googlebot', 'OAI-SearchBot']) {
   for (const path of paths) {
@@ -15,27 +22,41 @@ for (const agent of ['Googlebot', 'OAI-SearchBot']) {
     assert.ok(html.includes('property="og:image"'), `${path}: share image`);
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match => JSON.parse(match[1]));
     const faq = scripts.find(schema => schema['@type'] === 'FAQPage');
-    assert.ok(faq?.mainEntity.length >= 3, `${path}: FAQ schema`);
-    const text = decode(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<[^>]*>/g, ''));
-    for (const item of faq.mainEntity) {
-      assert.ok(text.includes(item.name), `${path}: visible question ${item.name}`);
-      assert.ok(text.includes(item.acceptedAnswer.text), `${path}: visible answer`);
+    if (path === '/help') {
+      const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      const questionCount = [...body.matchAll(/<summary\b/g)].length;
+      const text = decode(body.replace(/<[^>]*>/g, ''));
+      assert.equal(faq?.['@id'], 'https://idiotquant.com/help#faq', 'help: FAQ schema');
+      assert.ok(faq.mainEntity.length >= 3 && faq.mainEntity.length <= questionCount, 'help: FAQ entries');
+      for (const item of faq.mainEntity) {
+        assert.ok(text.includes(item.name), `help: visible question ${item.name}`);
+        assert.ok(text.includes(item.acceptedAnswer.text), `help: visible answer ${item.name}`);
+      }
+      for (const href of [...Object.values(helpLinks).slice(1), '/help#screener-legacy']) {
+        assert.ok(body.includes(`id="${href.split('#')[1]}"`), `help: target for ${href}`);
+      }
+      assert.ok(!body.includes('id="compare"'), 'help: compare requires admin access');
+    } else {
+      assert.ok(!faq, `${path}: FAQ schema moved to help`);
+      assert.ok(html.includes(`href="${helpLinks[path]}"`), `${path}: help link`);
     }
-    console.log(`${agent} ${path || '/'}: 200, canonical, metadata, ${faq.mainEntity.length} visible FAQ answers`);
+    console.log(`${agent} ${path || '/'}: 200, canonical, metadata, ${faq ? `${faq.mainEntity.length} visible FAQ answers` : 'help link'}`);
   }
 }
-const redirect = await fetch(base + '/search?ticker=AAPL', { redirect: 'manual' });
-assert.equal(redirect.status, 308);
-assert.equal(new URL(redirect.headers.get('location'), base).pathname, '/analyze');
-assert.equal(new URL(redirect.headers.get('location'), base).searchParams.get('ticker'), 'AAPL');
+const legacySearch = await fetch(base + '/search?ticker=AAPL', { redirect: 'manual' });
+assert.equal(legacySearch.status, 200);
+assert.ok(/name="robots" content="[^"]*noindex/.test(await legacySearch.text()));
 const sitemap = await (await fetch(base + '/sitemap.xml')).text();
-assert.ok(sitemap.includes('https://idiotquant.com/compare'));
+assert.ok(sitemap.includes('https://idiotquant.com/help'));
+assert.ok(!sitemap.includes('https://idiotquant.com/compare'));
 assert.ok(!sitemap.includes('/search'));
 assert.ok(!sitemap.includes('<lastmod>'));
 const robots = await (await fetch(base + '/robots.txt')).text();
 assert.ok(robots.includes('User-agent: *\nAllow: /'));
 const admin = await fetch(base + '/admin', { redirect: 'manual' });
 assert.ok(admin.status >= 300 && admin.status < 400);
+const compare = await fetch(base + '/compare', { redirect: 'manual' });
+assert.ok(compare.status >= 300 && compare.status < 400);
 const profile = await (await fetch(base + '/profile')).text();
 assert.ok(/name="robots" content="[^"]*noindex/.test(profile));
-console.log('PASS: legacy ticker preserved; sitemap/robots correct; profile remains noindex; admin redirects');
+console.log('PASS: sitemap/robots correct; legacy search and profile are excluded from indexing; admin routes redirect');

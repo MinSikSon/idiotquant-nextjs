@@ -1,5 +1,5 @@
 import { publicPageMetadata } from '@/lib/seo';
-import PageAnswers from '@/components/pageAnswers';
+import { PageHelpFooter } from '@/components/pageHelpLink';
 import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata() {
@@ -21,7 +21,7 @@ export default async function CalculatorLayout({ children }: { children: React.R
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       {children}
-      <PageAnswers title={t('mobileTitle')} path="/calculator" faq="calculator" />
+      <PageHelpFooter topic="calculator" />
     </>
   );
 }

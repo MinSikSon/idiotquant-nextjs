@@ -59,6 +59,7 @@ export default auth((req: any) => {
         path === "/refund" ||
         // 분석 화면 하단의 '데이터 출처' 링크가 여는 곳.
         path === "/data-sources" ||
+        path === "/help" ||
         path === "/calculator" ||
         path === "/not-found" ||
         path === "/laboratory" ||

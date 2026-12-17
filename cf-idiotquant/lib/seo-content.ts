@@ -9,11 +9,8 @@ export function faqFromMessages(messages: Messages, kind: FaqKind): FaqItem[] {
   return Object.values(messages.seo.faq[kind]).map(({ q, a }) => ({ q, a }));
 }
 
-// 화면의 답변과 구조화 데이터가 같은 원본을 사용한다. 아래 상수는 한국어 원문이고, 언어별 값은 faqFromMessages 로 꺼낸다.
 export const HOME_FAQ: FaqItem[] = faqFromMessages(ko, 'home');
-export const COMPARE_FAQ: FaqItem[] = faqFromMessages(ko, 'compare');
 export const CALCULATOR_FAQ: FaqItem[] = faqFromMessages(ko, 'calculator');
-export const QUANT_FAQ: FaqItem[] = faqFromMessages(ko, 'quant');
 
 const schemaLanguage = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP' } as const;
 

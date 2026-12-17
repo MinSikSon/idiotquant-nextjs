@@ -1,4 +1,4 @@
-import { QUANT_FAQ as FAQ } from '@/lib/seo-content';
+import PageHelpLink from '@/components/pageHelpLink';
 import Link from 'next/link';
 import { ArrowRight, Filter, Search, Calculator } from 'lucide-react';
 import { STRATEGY_PRESETS_CLIENT } from '@/lib/constants/strategies';
@@ -184,24 +184,12 @@ export default function QuantPage() {
           </div>
         </section>
 
-        {/* ── FAQ ── 화면의 답변과 FAQPage 구조화 데이터가 같은 원본을 사용한다 */}
-        <section className="mt-14">
-          <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
-            퀀트 투자 자주 묻는 질문
-          </h2>
-          <div className="mt-6 divide-y divide-neutral-100 dark:divide-border-subtle-dark/60 rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card">
-            {FAQ.map(f => (
-              <div key={f.q} className="p-4 sm:p-5">
-                <h3 className="text-[14.5px] font-black text-neutral-900 dark:text-white break-keep">{f.q}</h3>
-                <p className="mt-2 text-[13.5px] leading-[1.85] text-neutral-600 dark:text-neutral-300 break-keep">{f.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <p className="mt-12 text-[11.5px] leading-relaxed text-neutral-400 dark:text-neutral-500 break-keep">
-          이 글은 투자 참고용입니다. 투자 결정은 이용자 본인의 책임입니다.
-        </p>
+        <footer className="mt-12 text-neutral-500 dark:text-neutral-400">
+          <PageHelpLink topic="quant" className="text-[0.8125rem]" />
+          <p className="text-[11.5px] leading-relaxed break-keep">
+            이 글은 투자 참고용입니다. 투자 결정은 이용자 본인의 책임입니다.
+          </p>
+        </footer>
       </article>
     </div>
   );

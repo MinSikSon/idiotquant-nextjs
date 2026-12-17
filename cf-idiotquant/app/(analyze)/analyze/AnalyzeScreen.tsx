@@ -812,7 +812,7 @@ function AnalyzeContent() {
   if (!hasMounted) return <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas" />;
 
   return (
-    <div id="analyze-page" className={cn(styles.page, "antialiased")}>
+    <div id="analyze-page" data-analysis-result className={cn(styles.page, "antialiased")}>
 
       <ToastContainer toasts={toasts} onRemove={dismissToast} />
 
