@@ -22,6 +22,7 @@ export type PageSearchConfig = {
   options?: string[];
   stockNames?: StockSearchName[];
   requireSelection?: boolean;
+  useBalanceStockIndex?: boolean;
   disabled?: boolean;
   guideTrigger?: boolean;
   onSelect: (value: string) => void | Promise<void>;
@@ -104,7 +105,7 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={context}>
     {children}
     <StockSearchModal purpose={config?.purpose ?? "analyze"} disabledMessage={config?.disabledMessage} open={open} label={label} market={config?.market} options={config?.options} stockNames={config?.stockNames} requireSelection={config?.requireSelection}
-      disabled={config?.disabled} onSelect={select} onClose={close} trigger={trigger} />
+      useBalanceStockIndex={config?.useBalanceStockIndex} disabled={config?.disabled} onSelect={select} onClose={close} trigger={trigger} />
   </Context.Provider>;
 }
 

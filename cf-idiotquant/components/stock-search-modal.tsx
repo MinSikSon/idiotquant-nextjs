@@ -12,7 +12,9 @@ import { backSwipe, type SwipePoint } from "@/lib/back-swipe";
 import type { StockSearchPurpose } from "@/lib/stock-search-guidance";
 import type { StockSearchName } from "@/lib/utils/stockSuggestions";
 
-export function StockSearchModal({ open, label, purpose = "analyze", disabledMessage, market, options, stockNames, requireSelection, disabled, onSelect, onClose, trigger }: {
+const EMPTY_OPTIONS: string[] = [];
+
+export function StockSearchModal({ open, label, purpose = "analyze", disabledMessage, market, options, stockNames, requireSelection, useBalanceStockIndex, disabled, onSelect, onClose, trigger }: {
   open: boolean;
   purpose?: StockSearchPurpose;
   disabledMessage?: string;
@@ -21,6 +23,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
   options?: string[];
   stockNames?: StockSearchName[];
   requireSelection?: boolean;
+  useBalanceStockIndex?: boolean;
   disabled?: boolean;
   onSelect: (value: string) => void;
   onClose: () => void;
@@ -79,7 +82,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
     };
   }, [open, trigger]);
 
-  const values = options ?? (market === "KR" ? data?.krTickers : market === "US" ? data?.usTickers : data?.allTickers) ?? [];
+  const values = options ?? (market === "KR" ? data?.krTickers : market === "US" ? data?.usTickers : data?.allTickers) ?? EMPTY_OPTIONS;
   const searchNames = useMemo(() => {
     const names = stockNames ?? [
       ...(market !== "US" ? data?.krStocks ?? [] : []),
@@ -92,7 +95,8 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
   const recentNames = useMemo(() => new Map(searchNames.flatMap(stock =>
     stock.market === "KR" ? [[stock.symbol, stock] as const] : []
   )), [searchNames]);
-  const recent = recentSearches.filter(value => values.some(item => item.toLowerCase() === value.toLowerCase()));
+  const recent = useMemo(() => recentSearches.filter(value =>
+    values.some(item => item.toLowerCase() === value.toLowerCase())), [recentSearches, values]);
   const select = (raw: string) => {
     const value = raw.trim();
     if (!value || disabled) return;
@@ -176,6 +180,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
         <div className="min-w-0 flex-1">
           <SearchAutocomplete validCorpNameArray={values} onSearchButton={select} autoFocus onEscape={onClose} stockNames={searchNames} resultsTarget={resultsTarget}
             disabled={disabled} loading={!data && !options && !loadError} selectionRequired={requireSelection}
+            balanceStockIndex={useBalanceStockIndex && data && !data.hasSearchOverrides && options && !stockNames ? market : undefined}
             useFullStockIndex={!!data && !data.hasSearchOverrides && !market && !options && !stockNames}
             onQueryChange={value => { setQuery(value); setError(""); }}
             placeHolder={market === "US" ? t("usPlaceholder") : guidance.placeholder} />

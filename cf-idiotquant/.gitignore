@@ -16,6 +16,8 @@
 # production
 /public/data/stock-search-v1.bin.gz
 /public/data/stock-search-v1.wasm
+/public/data/balance-stock-search-kr-v1.bin.gz
+/public/data/balance-stock-search-us-v1.bin.gz
 /build
 
 # misc

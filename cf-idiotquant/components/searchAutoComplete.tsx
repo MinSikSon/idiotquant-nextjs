@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { CONTROL_ICON_BUTTON_CLS } from "@/lib/ui-controls";
 import { PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { buildStockSearchIndex, findStockSuggestions, type StockSearchName } from "@/lib/utils/stockSuggestions";
-import { getNoSimdStockSearch, getSimdStockSearch, subscribeToSimdStockSearch } from "@/lib/utils/stockSearchSimd/client";
+import { balanceSimdStockSearch, getNoSimdStockSearch, getSimdStockSearch, isBalanceStockOption, subscribeToSimdStockSearch } from "@/lib/utils/stockSearchSimd/client";
 import { Search, CornerDownLeft, X } from "lucide-react";
 
 interface SearchAutocompleteProps {
@@ -15,6 +15,7 @@ interface SearchAutocompleteProps {
     loading?: boolean;
     selectionRequired?: boolean;
     useFullStockIndex?: boolean;
+    balanceStockIndex?: "KR" | "US";
     resultsTarget?: HTMLElement | null;
     className?: string;
     value?: string;
@@ -66,7 +67,7 @@ const HighlightText = ({ text, query }: { text: string; query: string }) => {
     );
 };
 
-const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequired = false, useFullStockIndex = false, resultsTarget, value, onQueryChange, className, validCorpNameArray, stockNames, onSearchButton, placeHolder, onSearchStateChange, autoFocus = false, onEscape }: SearchAutocompleteProps) => {
+const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequired = false, useFullStockIndex = false, balanceStockIndex, resultsTarget, value, onQueryChange, className, validCorpNameArray, stockNames, onSearchButton, placeHolder, onSearchStateChange, autoFocus = false, onEscape }: SearchAutocompleteProps) => {
     const t = useTranslations("search");
     const locale = useLocale();
     const [localQuery, setLocalQuery] = useState("");
@@ -82,13 +83,21 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     const statusId = `${id}-status`;
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const simdSearch = useSyncExternalStore(
+    const balanceStore = balanceStockIndex ? balanceSimdStockSearch[balanceStockIndex] : undefined;
+    const balanceSearch = useSyncExternalStore(
+        balanceStore?.subscribe ?? subscribeWithoutSimd,
+        balanceStore?.getSnapshot ?? getNoSimdStockSearch,
+        getNoSimdStockSearch,
+    );
+    const fullSearch = useSyncExternalStore(
         useFullStockIndex ? subscribeToSimdStockSearch : subscribeWithoutSimd,
         useFullStockIndex ? getSimdStockSearch : getNoSimdStockSearch,
         getNoSimdStockSearch,
     );
+    const order = balanceSearch && balanceSearch.order.length === validCorpNameArray.length ? balanceSearch.order : undefined;
+    const simdSearch = order ? balanceSearch : fullSearch;
     const exactQuery = query.trim().toLowerCase();
-    const needsFallbackIndex = !simdSearch && (!useFullStockIndex || !!exactQuery);
+    const needsFallbackIndex = !simdSearch && (!(useFullStockIndex || balanceStockIndex) || !!exactQuery);
     const searchIndex = useMemo(() => needsFallbackIndex ? buildStockSearchIndex(validCorpNameArray, stockNames) : [],
         [needsFallbackIndex, validCorpNameArray, stockNames]);
     const companyNames = useMemo(() => new Map(stockNames?.map(stock => [stock.symbol, stock])), [stockNames]);
@@ -112,12 +121,15 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
 
     const activeIndex = isFocused && selectedIndex >= 0 && selectedIndex < suggestions.length ? selectedIndex : -1;
     const target = activeIndex >= 0 ? suggestions[activeIndex] : exactTicker ?? query.trim();
-    const canSearch = !disabled && !!target && (!selectionRequired || validCorpNameArray.some(item => item.toLowerCase() === target.toLowerCase()));
+    const isAllowed = (value: string) => order
+        ? isBalanceStockOption(validCorpNameArray, order, value)
+        : validCorpNameArray.some(item => item.toLowerCase() === value.toLowerCase());
+    const canSearch = !disabled && !!target && (!selectionRequired || isAllowed(target));
 
     const executeSearch = (raw: string) => {
         const value = raw.trim();
         if (!value || disabled) return;
-        if (selectionRequired && !validCorpNameArray.some(item => item.toLowerCase() === value.toLowerCase())) return;
+        if (selectionRequired && !isAllowed(value)) return;
         setQuery(value);
         setIsFocused(false);
         if (onSearchStateChange) onSearchStateChange(false, !value.trim());
