@@ -270,7 +270,7 @@ export async function getKoreaInvestmentRequest(
 
     if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "프록시 서버 통신 실패 (GET: 500)");
+        throw Object.assign(new Error(errorData.message || "프록시 서버 통신 실패 (GET: 500)"), { status: res.status });
     }
     
     return res.json();

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LoadingState } from "@/components/balance/shared";
 import { BalanceKrView } from "@/components/balance/balanceKrView";
@@ -58,18 +58,18 @@ function BalancePage() {
     subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false,
   );
   const tabs = useBalanceTabs();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const country: Country = searchParams.get("country") === "us" ? "us" : "kr";
 
   const handleChange = useCallback((next: Country) => {
-    if (next === country) return;
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("country", next);
+    const url = new URL(window.location.href);
+    const current = url.searchParams.get("country") === "us" ? "us" : "kr";
+    if (next === current) return;
+    url.searchParams.set("country", next);
     // router.replace 는 라우트 이동이라 RSC 왕복이 끼어들어 전환이 새로고침처럼 보인다.
     // KR/US 뷰 교체는 어차피 이 클라이언트 컴포넌트가 하는 일이라 주소만 갈아끼우면 된다.
-    window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
-  }, [country, pathname, searchParams]);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
 
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 

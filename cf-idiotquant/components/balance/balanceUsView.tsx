@@ -36,7 +36,6 @@ import {
   reqGetOverseasStockTradingInquireNccs,
   getKoreaInvestmentUsMaretCcnl,
   reqGetOverseasStockTradingInquireCcnl,
-  KoreaInvestmentOverseasPresentBalance,
   KoreaInvestmentOverseasCcnl,
   KoreaInvestmentOverseasNccs,
   KoreaInvestmentUsOrder
@@ -190,8 +189,9 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const locale = useLocale() as Locale;
   const { data: session, status } = useSession();
   const dispatch = useAppDispatch();
+  const [balanceKey, setBalanceKey, syncDefaultKey] = useBalanceAccount(session?.user?.id);
 
-  const kiBalance = useAppSelector(getKoreaInvestmentUsMaretPresentBalance) as KoreaInvestmentOverseasPresentBalance;
+  const kiBalance = useAppSelector(state => getKoreaInvestmentUsMaretPresentBalance(state, balanceKey));
   const kiCcnl = useAppSelector(getKoreaInvestmentUsMaretCcnl) as KoreaInvestmentOverseasCcnl;
   const kiNccs = useAppSelector(getKoreaInvestmentUsMaretNccs) as KoreaInvestmentOverseasNccs;
   const kiUsOrder = useAppSelector(getKoreaInvestmentUsOrder) as KoreaInvestmentUsOrder;
@@ -231,7 +231,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
 
   const tradingStatus = useAppSelector(selectTradingStatus);
 
-  const [balanceKey, setBalanceKey, syncDefaultKey] = useBalanceAccount(session?.user?.id);
   const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
   const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
@@ -374,24 +373,8 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const positions = kiBalance.output1 || [];
   const stockWeight = totalAssetKrw > 0 ? (stockEvalKrw / totalAssetKrw) * 100 : 0;
 
-  if (kiBalance.state === "rejected") {
-    return (
-      <div className="h-[70vh] flex flex-col items-center justify-center text-center p-6">
-        <div className="p-5 bg-red-50 dark:bg-red-900/20 rounded-2xl mb-4">
-          <AlertCircle className="w-10 h-10 text-red-500" />
-        </div>
-        <h2 className="text-xl font-semibold mb-2 dark:text-white">{t("us.deniedTitle")}</h2>
-        <p className="text-sm text-neutral-500 mb-5 max-w-xs">{t("us.deniedBody")}</p>
-        <button
-          onClick={handleRefresh}
-          className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-xl"
-        >
-          <RefreshCw size={13} /> {t("retry")}
-        </button>
-        {countryToggle && <div className="mt-5">{countryToggle}</div>}
-      </div>
-    );
-  }
+  const balanceFailed = kiBalance.state === "rejected";
+  const balanceForbidden = kiBalance.failure === "forbidden";
 
   // 섹션 네비게이션 — 8개를 4개로 묶는다(국내 화면과 같은 기준). "내 돈이 지금 어떤가"(자산)와
   // "기계가 뭘 하고 있나"(자동매매)를 가른다. 각 항목은 묶음의 첫 패널로 스크롤한다.
@@ -604,7 +587,23 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
       sections={[
         {
           id: "section-kpi",
-          node: (
+          node: balanceFailed ? (
+            <SectionPanel id="section-kpi">
+              <div className="flex flex-wrap items-center gap-3 p-3">
+                <div role="status" className="flex flex-1 items-start gap-2">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-semibold">{t(balanceForbidden ? "us.deniedTitle" : "us.balanceLoadFailed")}</p>
+                    {balanceForbidden && <p className="text-xs text-neutral-500">{t("us.deniedBody")}</p>}
+                  </div>
+                </div>
+                <button type="button" onClick={() => dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey))}
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold">
+                  <RefreshCw size={13} aria-hidden="true" /> {t("retry")}
+                </button>
+              </div>
+            </SectionPanel>
+          ) : (
             <div data-asset-summary>
               <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
                 <UsdKpiCard
@@ -651,7 +650,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         {
           id: "section-portfolio",
           tab: "section-kpi",
-          node: !mobile && (
+          node: !balanceFailed && !mobile && (
             <SectionPanel id="section-portfolio" summary={t("portfolioSummary")}>
               {portfolioChart}
             </SectionPanel>
@@ -660,7 +659,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         {
           id: "section-balance",
           tab: "section-kpi",
-          node: (
+          node: !balanceFailed && (
             <SectionPanel id="section-balance">
               <InquireBalanceResult
                 mobileAssetDetails={mobile ? <>{assetMetrics}{portfolioChart}</> : undefined}

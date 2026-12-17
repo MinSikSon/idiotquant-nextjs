@@ -8,7 +8,7 @@ import ts from 'typescript';
 function load(path: string, dependencies: Record<string, unknown> = {}) {
     const output = { exports: {} as any };
     const script = ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), {
-        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText;
     runInNewContext(script, {
         exports: output.exports, module: output, URL,
@@ -124,6 +124,55 @@ test('국내 잔고는 계좌 전환 후 오류 응답을 실패 처리하고 �
     assert.equal(balance().output1.length, 1);
 });
 
+test('미국 잔고 조회 실패는 요청한 계좌에만 표시되고 HTTP 403과 다른 실패를 구분한다', async () => {
+    const valid = { rt_cd: '0', output1: [{ pdno: 'AAPL' }], output2: [], output3: { tot_asst_amt: '0' } };
+    let response = () => Response.json(valid);
+    const sharedApi = load('../lib/features/koreaInvestment/koreaInvestmentAPI.tsx', {
+        fetch: async () => response(),
+    });
+    const usApi = load('../lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketAPI.tsx', {
+        '../koreaInvestment/koreaInvestmentAPI': sharedApi,
+    });
+    const { koreaInvestmentUsMarketSlice: slice } = load('../lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketSlice.tsx', {
+        './koreaInvestmentUsMarketAPI': usApi,
+    });
+    const store = configureStore({ reducer: slice.reducer });
+    const fetch = slice.actions.reqGetOverseasStockTradingInquirePresentBalance;
+    const select = slice.getSelectors().getKoreaInvestmentUsMaretPresentBalance;
+    const balance = (key: string) => select(store.getState(), key);
+
+    await store.dispatch(fetch('A'));
+    assert.equal(balance('A').output1[0].pdno, 'AAPL');
+    assert.equal(balance('B').state, 'init');
+    assert.equal(balance('B').output1.length, 0);
+
+    response = () => Response.json({ message: 'Broker unavailable' }, { status: 503 });
+    const refresh = store.dispatch(fetch('A'));
+    assert.equal(balance('A').output1.length, 1);
+    await refresh;
+    assert.equal(balance('A').failure, 'unavailable');
+    assert.equal(balance('B').failure, undefined);
+
+    response = () => Response.json({ message: 'Forbidden' }, { status: 403 });
+    const change = store.dispatch(fetch('B'));
+    assert.equal(balance('B').state, 'pending');
+    assert.equal(balance('B').failure, undefined);
+    await change;
+    assert.equal(balance('B').failure, 'forbidden');
+    assert.equal(balance('A').failure, undefined);
+
+    response = () => Response.json({ ...valid, rt_cd: '1' });
+    await store.dispatch(fetch('B'));
+    assert.equal(balance('B').state, 'rejected');
+    assert.equal(balance('B').failure, 'unavailable');
+
+    response = () => Response.json({ ...valid, output1: [] });
+    await store.dispatch(fetch('B'));
+    assert.equal(balance('B').state, 'fulfilled');
+    assert.equal(balance('B').output3.tot_asst_amt, '0');
+    assert.equal(balance('B').failure, undefined);
+});
+
 for (const [market, sliceName, apiNames, orderFields] of [
     ['KR', 'koreaInvestment', ['getInquireCcnlApi', 'getInquireNccsApi'], ['koreaInvestmentInquireKrCcnl', 'koreaInvestmentInquireKrNccs']],
     ['US', 'koreaInvestmentUsMarket', ['getOverseasStockTradingInquireCcnl', 'getOverseasStockTradingInquireNccs'], ['ccnl', 'nccs']],
@@ -196,6 +245,32 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     location.href = 'https://example.com/balance?country=kr';
     useBalanceAccount('self')[2]();
     assert.equal(new URL(location.href).searchParams.get('key'), 'self');
+});
+
+test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계좌와 해시가 유지된다', () => {
+    const location = { href: 'https://example.com/balance?country=kr&key=A#assets' };
+    const window = {
+        location,
+        history: { replaceState(_state: unknown, _title: string, url: string) { location.href = new URL(url, location.href).href; } },
+    };
+    const react = { useCallback: (fn: unknown) => fn, useSyncExternalStore: () => false };
+    const searchParams = new URL(location.href).searchParams;
+    const dependencies = { react, window, 'next/navigation': { useSearchParams: () => searchParams } };
+    const { useBalanceAccount } = load('../components/balance/useBalanceAccount.ts', dependencies);
+    const { default: Page } = load('../app/(balance)/balance/page.tsx', {
+        ...dependencies,
+        'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
+        '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
+    });
+    const [, select] = useBalanceAccount('self');
+    const view = Page().props.children.type();
+    const changeCountry = view.props.countryToggle.props.onChange;
+
+    select('B');
+    changeCountry('us');
+    assert.equal(location.href, 'https://example.com/balance?country=us&key=B#assets');
+    changeCountry('kr');
+    assert.equal(location.href, 'https://example.com/balance?country=kr&key=B#assets');
 });
 
 for (const country of ['KR', 'US']) {

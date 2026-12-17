@@ -2480,6 +2480,7 @@
       "fillPriceSuffix": "{price} 체결가",
       "deniedTitle": "미국 계좌 조회 권한 없음",
       "deniedBody": "해외 주식 API 권한 또는 접근 토큰을 확인해 주세요.",
+      "balanceLoadFailed": "미국 잔고를 불러오지 못했습니다. 다시 시도해 주세요.",
       "statsCount": "{count}종목",
       "principal": "매입원금 (USD)",
       "withdrawable": "출금 가능 (USD)",
