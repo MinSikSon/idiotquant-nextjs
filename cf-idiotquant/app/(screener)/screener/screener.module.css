@@ -731,11 +731,28 @@
 }
 .discoveryResults { scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); }
 
+.discoverySide { min-width: 0; display: grid; gap: 14px; margin-top: 14px; }
+.discoveryRecords { padding: 14px 16px; border: 1.5px solid var(--service-ink); border-radius: 14px; background: var(--service-panel); color: var(--service-ink); }
+.discoveryRecords h2 { margin-bottom: 10px; font-size: 1.0625rem; font-weight: 800; }
+.discoveryRecords ul { display: grid; gap: 8px; }
+.discoveryRecord {
+    display: grid; gap: 2px; padding: 8px 10px; border: 1px dashed var(--service-muted); border-radius: 6px;
+    background: linear-gradient(rgb(var(--service-line-rgb) / 40%) 1px, transparent 1px) 0 0 / 100% 20px;
+}
+.discoveryRecord[data-state="clue"] { border-style: solid; }
+.discoveryRecord[data-state="open"] { border-style: solid; background: var(--service-accent); color: var(--service-accent-ink); }
+.discoveryRecord small { color: var(--service-muted); font-size: .75rem; font-weight: 750; }
+.discoveryRecord[data-state="open"] small { color: inherit; }
+.discoveryRecord strong { font-size: 1rem; font-weight: 800; }
+.discoveryRecord[data-state="open"] strong { font-size: 1.125rem; }
+.discoveryRecord p { font-size: .8125rem; }
+
 .discoveryPreview { display: none; }
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
     .discoveryLayout > * { width: 100%; min-width: 0; }
-    .discoveryPreview { display: block; position: sticky; top: calc(var(--navigation-h, 56px) + 12px); }
+    .discoverySide { margin-top: 0; }
+    .discoveryPreview { display: block; }
 }
 .discoveryPreview h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; }
 .discoveryPreview h2 small { margin-left: auto; color: var(--service-muted); font-size: .75rem; font-weight: 600; }

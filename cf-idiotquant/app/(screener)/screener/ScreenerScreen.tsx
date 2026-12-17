@@ -39,15 +39,15 @@ import { StockRatioRow } from "./components/StockRatioRow";
 import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
-import { BUILD_POINTS, EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
+import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints } from "./trial";
-import { EARLY_ACCESS } from "@/lib/researchAccess";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { useBuildResets } from "./components/useBuildResets";
+import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { BuildPreview } from "./components/BuildPreview";
 import type { SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -1008,8 +1008,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
-    const discoveryBudget = trial ? trialPoints(isLoggedIn) : mailingPoints?.data ?? BUILD_POINTS;
-    const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > discoveryBudget;
+    const points = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
+    const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > points;
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1412,23 +1412,26 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
                 {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
-                    {discoveryText(!isLoggedIn ? 'trialNoticeGuest' : EARLY_ACCESS ? 'trialNoticeEarly' : 'trialNoticeMember',
-                        { points: discoveryBudget, count: TRIAL_PICKS, next: isLoggedIn ? BUILD_POINTS : trialPoints(true) })}
+                    {discoveryText(isLoggedIn ? 'trialNoticeMember' : 'trialNoticeGuest',
+                        { points, count: TRIAL_PICKS, next: trialPoints(true) })}
                 </p>}
                 {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={discoveryBudget} marketCountFor={marketCountFor}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} marketCountFor={marketCountFor}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         guideRequest={buildGuideRequest} onApply={applyFromBar} resets={buildResets} />
-                    <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
-                        markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
-                        onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}
-                        onShowAll={applyRecipe} />
+                    <div className={styles.discoverySide}>
+                        <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />
+                        <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
+                            markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
+                            onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}
+                            onShowAll={applyRecipe} />
+                    </div>
                     {choosingMarket && <>
                         <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
                         <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}

@@ -1,11 +1,17 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
-import { BUILD_MAX_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
+import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
 
 export const DISCOVERY_TREES = ['value', 'quality', 'safety', 'special'] as const;
+export const DISCOVERY_BASE_POINTS = 7;
+
+export function discoveryBudget(mailingPoints = BUILD_POINTS) {
+    return DISCOVERY_BASE_POINTS + Math.max(0, mailingPoints - BUILD_POINTS);
+}
+
 const LEGACY_STRATEGY_LEVELS = {
     ncav: { pbr: 2, ncav: 2 },
     low_pbr: { pbr: 3 },
@@ -275,3 +281,26 @@ export function readDiscoveryCode(code: string | null) {
 }
 
 export const DISCOVERY_PRESETS = STRATEGY_PRESETS_CLIENT.filter(preset => isDiscoveryStrategy(preset.id));
+
+export function discoveryRecords(recipe: DiscoveryRecipe, points: number) {
+    const build = recipe.strategy === 'quality_value'
+        ? { ...recipe.build, pbr: Math.max(0, recipe.build.pbr - 1) }
+        : recipe.build;
+    const canFollowClue = discoveryPoints(recipe.build) < points;
+    return (Object.keys(LEGACY_STRATEGY_LEVELS) as DiscoveryStrategy[]).flatMap(id => {
+        const original = id === recipe.strategy;
+        const required = startingConditions(id);
+        const requirements = DISCOVERY_SKILLS.flatMap(skill => {
+            const level = conditionLevel(required, skill.id);
+            return level > 0 ? [{ id: skill.id, level }] : [];
+        });
+        const remaining = purchasedPoints(required, original ? recipe.build : build);
+        if (remaining === 0) return [{ id, requirements, revealed: true }];
+        if (remaining === 1 && canFollowClue) {
+            const reachable = requirements.every(({ id, level }) =>
+                level <= (recipe.strategy ? STRATEGY_LEVEL_LIMITS[recipe.strategy]?.[id] ?? Infinity : Infinity));
+            if (reachable) return [{ id, requirements, revealed: false }];
+        }
+        return [];
+    });
+}
