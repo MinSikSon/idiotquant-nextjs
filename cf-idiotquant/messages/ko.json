@@ -4095,6 +4095,27 @@
       "deleteOverrideTitle": "오버라이드 삭제",
       "prevPage": "이전 페이지",
       "nextPage": "다음 페이지"
+    },
+    "debug": {
+      "title": "디버그",
+      "close": "닫기",
+      "failed": "실패한 요청",
+      "ofRecent": "/ 최근 {count}개",
+      "build": "빌드",
+      "session": "세션",
+      "name": "이름",
+      "email": "이메일",
+      "expires": "로그인 만료",
+      "screen": "화면",
+      "path": "경로",
+      "size": "크기",
+      "requests": "최근 API 요청",
+      "failedOnly": "실패만",
+      "copy": "원문 복사",
+      "copied": "복사함",
+      "clear": "기록 지우기",
+      "empty": "아직 보낸 요청이 없습니다.",
+      "emptyFailed": "실패한 요청이 없습니다."
     }
   },
   "legal": {
