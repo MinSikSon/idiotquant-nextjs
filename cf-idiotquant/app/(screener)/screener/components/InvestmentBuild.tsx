@@ -21,7 +21,7 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 
 export type BuildEditorOptions = {
     build: Build;
-    preview?: boolean;
+    basePoints: number;
     translate: BuildTranslate;
     trees: readonly TreeId[];
     skills: readonly Skill<ConditionId>[];
@@ -33,7 +33,7 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
-    startBuild: Build;
+    onReset: () => void;
     resets: BuildResets;
 };
 
@@ -80,8 +80,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
-    const previewing = !!editor?.preview;
-    if (previewing && selected) setSelected(null);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -154,12 +152,13 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const budget = editor ? points : Math.max(points, spent);
     const left = Math.max(0, budget - spent);
     const overBudget = !!editor && spent > points;
-    const refund = editor ? spent - editor.pointsSpent(editor.startBuild) : 0;
+    const refund = editor ? spent : 0;
     const confirmReset = async () => {
         if (!editor) return;
         setReset('busy');
         if (!overBudget && !await editor.resets.consume()) { setReset('failed'); return; }
-        setBuild(editor.startBuild);
+        setSelected(null);
+        editor.onReset();
         setReset(null);
     };
     const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
@@ -205,11 +204,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const pointsInner = <>
         <span className={styles.pointsLabel}>{t('left')}</span>
         <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
-            <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>
+            <i key={index} data-on={index < left} data-earned={index >= (editor?.basePoints ?? BUILD_POINTS) || undefined} />)}</span>
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-                disabled={previewing || refund <= 0 || (!overBudget && !editor.resets.left)}
+                disabled={refund <= 0 || (!overBudget && !editor.resets.left)}
                 aria-label={editor.resets.left === null ? t('reset') : t('resetLabel', { count: editor.resets.left })} title={t('resetHint')}
                 onClick={() => setReset('confirm')}>{t('reset')}{editor.resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: editor.resets.left })}</span>}</button>}
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
@@ -222,7 +221,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined} data-preview={previewing || undefined}>
+    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
@@ -240,7 +239,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             </button>)}
         </div>
 
-        <div ref={editor ? undefined : bindTrees} {...(previewing ? { inert: true } : {})} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
+        <div ref={editor ? undefined : bindTrees} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
             {trees.map(id => {
                 const label = text.tree(id).label;
                 const skills = allSkills.filter(entry => entry.tree === id);
@@ -326,8 +325,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || previewing} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || previewing}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
                     onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
@@ -377,8 +376,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     })}
                 </ol>
                 <div className={styles.sheetActions}>
-                    {!editor && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
-                        onClick={() => setBuild(lower(build, skill.id as SkillId))}>{t('remove')}</button>}
+                    {(!editor || overBudget) && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
+                        onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId))}>{t('remove')}</button>}
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>
                         {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor && levelOf(skill.id) === 0 ? 'add' : 'raise')}

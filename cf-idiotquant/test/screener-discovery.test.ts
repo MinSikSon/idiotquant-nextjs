@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILD_MAX_POINTS, buildCode, readBuildCode, EMPTY_BUILD, scoreByBuild } from '@/app/(screener)/screener/build';
 import {
-    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, conditionUnlocked, discoveryCode, discoveryPoints, discoverySkillsFor, discoverySteps,
+    DISCOVERY_SKILLS, DISCOVERY_PRESETS, EMPTY_RECIPE, applyDiscovery, changeCondition, conditionUnlocked, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecords, discoverySkillsFor, discoverySteps,
     isDiscoveryStrategy, purchasedPoints, rankDiscovery, readDiscoveryCode, startingConditions, switchStrategy, applyDiscoveryLevel, withDiscoveryBuild, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 
@@ -196,4 +196,25 @@ test('기존 공유 링크를 읽고 선행 스킬을 배정하되 원래 꺼져
     assert.equal(restored.recipe.build.pbr, 1);
     assert.deepEqual(restored.recipe.applied, { pbr: 0 });
     assert.deepEqual(tickers(restored.recipe), ['1', '4', '5']);
+});
+
+test('전략 기록은 빈 빌드에서 숨기고, 남은 한 포인트로 완성하거나 스킬 조합을 채웠을 때만 보여 준다', () => {
+    const points = discoveryBudget();
+    assert.equal(points, 7);
+    assert.equal(discoveryBudget(15), 12);
+    assert.deepEqual(discoveryRecords(EMPTY_RECIPE, points), []);
+    const near = withDiscoveryBuild(EMPTY_RECIPE, { ...EMPTY_BUILD, pbr: 2 });
+    const record = (recipe: DiscoveryRecipe, limit = points) => discoveryRecords(recipe, limit).find(item => item.id === 'near_ncav');
+    assert.deepEqual(record(near), {
+        id: 'near_ncav', revealed: false, requirements: [{ id: 'pbr', level: 2 }, { id: 'ncav', level: 1 }],
+    });
+    assert.equal(record(near, 2), undefined);
+    const found = withDiscoveryBuild(near, { ...near.build, ncav: 1 });
+    assert.equal(record(found)?.revealed, true);
+    assert.equal(record(applyDiscoveryLevel(found, 'ncav', 0))?.revealed, true);
+    assert.equal(found.strategy, null);
+    assert.equal(discoveryRecords(found, points).find(item => item.id === 'ncav')?.revealed, false);
+    const legacy = switchStrategy(EMPTY_RECIPE, 'near_ncav');
+    assert.equal(record(legacy)?.revealed, true);
+    assert.equal(discoveryRecords(legacy, points).find(item => item.id === 'ncav'), undefined);
 });

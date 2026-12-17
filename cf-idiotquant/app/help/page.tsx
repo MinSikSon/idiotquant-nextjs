@@ -18,7 +18,7 @@ function questionsByTopic(messages: ReturnType<typeof serverMessages>): Record<H
   }));
   return {
     analyze: ([0, 1, 2, 3] as const).map(index => ({ q: faq[`q${index}`], a: faq[`a${index}`] })),
-    screener: [screener[1], screener[2], { q: discovery.faqResultsQuestion, a: screener[3].a }],
+    screener: [{ q: discovery.faqBuildQuestion, a: discovery.faqBuildAnswer }, screener[2], { q: discovery.faqResultsQuestion, a: screener[3].a }],
     'screener-legacy': screener,
     compare: faqFromMessages(messages, 'compare'),
     calculator: faqFromMessages(messages, 'calculator'),
