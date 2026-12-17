@@ -257,19 +257,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 
 .build[data-discovery] { max-width: 1280px; padding-bottom: 16px; }
-:global(.dark) .build[data-discovery] {
-  --build-paper: var(--service-panel);
-  --build-ink: var(--service-ink);
-  --build-muted: var(--service-muted);
-  --build-line: var(--service-line);
-  --build-edge: var(--service-ink);
-  --build-on: var(--service-action);
-  --build-on-ink: var(--service-accent-ink);
-  --build-on-face: var(--service-accent);
-  --build-mark: rgb(var(--service-action-rgb) / 30%);
-  border-color: var(--build-line);
-  background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--build-paper);
-}
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
@@ -357,14 +344,10 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
   [data-discovery] .counts { grid-template-columns: repeat(2, 5.25rem); }
   [data-discovery] .counts .count b { display: block; margin-inline-start: 0; }
 }
-:global(.dark) [data-discovery] .node .icon { border: 1.5px solid var(--build-edge); box-shadow: 2px 3px var(--build-line); background: var(--build-paper); color: var(--build-ink); }
-:global(.dark) [data-discovery] .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }
-:global(.dark) [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
-:global(.dark) [data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
+:global(.dark) [data-discovery] .node[data-base] .icon { border: 0; background: radial-gradient(circle, #fff3cf 0%, #ffd27a 45%, #d99a1e 100%); color: #151515; box-shadow: 0 0 0 4px rgb(255 210 122 / 15%), 0 0 22px rgb(255 210 122 / 55%); }
+:global(.dark) [data-activation] .node[data-inactive] .icon { border: 1px solid var(--build-edge); background: var(--build-paper); color: var(--build-muted); box-shadow: none; }
 :global(.dark) [data-discovery] .node[data-state="locked"] { opacity: 1; }
 :global(.dark) [data-discovery] .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-muted); color: var(--build-muted); }
-:global(.dark) [data-discovery] .lines line[data-on="true"] { stroke: var(--build-ink); filter: none; }
-:global(.dark) [data-discovery] .lines line[data-ready="true"][data-on="false"] { stroke: var(--build-muted); }
 
 .node[data-switch-open] { z-index: 2; }
 .nodeControl {
