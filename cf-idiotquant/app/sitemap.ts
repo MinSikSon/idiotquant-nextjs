@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { path: '/quant',        changeFrequency: 'monthly', priority: 0.9 },
         { path: '/analyze',      changeFrequency: 'weekly',  priority: 0.85 },
         { path: '/calculator',   changeFrequency: 'monthly', priority: 0.6 },
+        { path: '/help',         changeFrequency: 'monthly', priority: 0.5 },
         { path: '/games',        changeFrequency: 'monthly', priority: 0.5 },
         { path: '/terms',        changeFrequency: 'yearly',  priority: 0.2 },
         { path: '/privacy',      changeFrequency: 'yearly',  priority: 0.2 },

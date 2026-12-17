@@ -1,4 +1,3 @@
-import { QUANT_FAQ, faqSchema } from '@/lib/seo-content';
 import type { Metadata } from 'next';
 
 // "퀀트" 로 검색해서 들어오는 사람이 닿는 자리. 서비스 소개가 아니라 **설명**이 먼저다 —
@@ -55,14 +54,11 @@ const jsonLdArticle = {
   mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://idiotquant.com/quant' },
 };
 
-const jsonLdFaq = faqSchema(QUANT_FAQ, '/quant');
-
 export default function QuantLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq).replace(/</g, '\\u003c') }} />
       {children}
     </>
   );

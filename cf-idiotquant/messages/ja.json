@@ -902,6 +902,12 @@
     }
   },
   "faq": {
+    "link": "ヘルプ",
+    "title": "よくある質問",
+    "description": "IdiotQuantの銘柄分析、銘柄スクリーニング、複利計算、クオンツ投資に関するよくある質問にお答えします。",
+    "contents": "ヘルプの目次",
+    "legacyScreener": "旧スクリーナー",
+    "openTool": "{title}を開く",
     "help": "{title}のヘルプ",
     "heading": "{title}のよくある質問",
     "related": "関連ツール",

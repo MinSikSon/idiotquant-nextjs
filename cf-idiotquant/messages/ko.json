@@ -902,6 +902,12 @@
     }
   },
   "faq": {
+    "link": "도움말",
+    "title": "자주 묻는 질문",
+    "description": "IdiotQuant의 종목 분석, 종목 발굴, 복리 계산기와 퀀트 투자에 대한 답변을 확인하세요.",
+    "contents": "도움말 목차",
+    "legacyScreener": "기존 스크리너",
+    "openTool": "{title} 열기",
     "help": "{title} 도움말",
     "heading": "{title} 자주 묻는 질문",
     "related": "관련 도구",

@@ -902,6 +902,12 @@
     }
   },
   "faq": {
+    "link": "Help",
+    "title": "Frequently asked questions",
+    "description": "Find answers about stock analysis, stock screening, the compound interest calculator, and quant investing on IdiotQuant.",
+    "contents": "Help topics",
+    "legacyScreener": "Legacy screener",
+    "openTool": "Open {title}",
     "help": "{title} help",
     "heading": "{title} FAQ",
     "related": "Related tools",

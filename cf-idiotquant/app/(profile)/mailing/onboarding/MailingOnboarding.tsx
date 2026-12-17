@@ -24,6 +24,7 @@ const choice = `${styles.choice} relative block min-w-0 cursor-pointer`;
 const face = `${button} flex w-full items-center justify-center gap-2 break-keep text-center text-sm lg:min-h-14 lg:text-base`;
 export default function MailingOnboarding({ signedIn, email, marketIndicators }: { signedIn: boolean; email: string | null; marketIndicators?: ReactNode }) {
     const t = useTranslations("mailingOnboarding");
+    const help = useTranslations("faq");
     const [step, setStep] = useState<Step>("welcome");
     const planPicker = usePlanPicker();
     const [selectedMarkets, setMarkets] = useState<Market[]>(["KR", "US"]);
@@ -80,6 +81,8 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                 </div>
                 <footer className="flex flex-wrap justify-center gap-x-4 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
                     <button type="button" aria-haspopup="dialog" onClick={planPicker.show} className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("pricing")}</button>
+                    <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
+                    <Link href="/help" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{help("link")}</Link>
                     <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>
                     <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>
                     <span aria-hidden className="text-neutral-300 dark:text-neutral-700">·</span>

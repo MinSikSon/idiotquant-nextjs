@@ -1,6 +1,5 @@
 import { publicPageMetadata } from '@/lib/seo';
-import { COMPARE_FAQ } from '@/lib/seo-content';
-import PageAnswers from '@/components/pageAnswers';
+import { PageHelpFooter } from '@/components/pageHelpLink';
 
 export const metadata = publicPageMetadata('/compare', '종목 비교 - 날짜별 주가와 변화율 비교', '비교할 날짜와 종목을 등록해 날짜별 종가와 주가 변화율을 확인하세요. 액면분할·병합에 따라 비교가 부정확할 수 있습니다. PER·PBR·EPS·BPS·ROE 등 현재 재무지표도 함께 비교합니다.');
 
@@ -18,7 +17,7 @@ export default function CompareLayout({ children }: { children: React.ReactNode 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       {children}
-      <PageAnswers title="종목 비교" path="/compare" items={COMPARE_FAQ} />
+      <PageHelpFooter topic="compare" />
     </>
   );
 }
