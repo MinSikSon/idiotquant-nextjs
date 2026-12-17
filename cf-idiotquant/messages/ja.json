@@ -4095,6 +4095,27 @@
       "deleteOverrideTitle": "上書きを削除",
       "prevPage": "前のページ",
       "nextPage": "次のページ"
+    },
+    "debug": {
+      "title": "デバッグ",
+      "close": "閉じる",
+      "failed": "失敗したリクエスト",
+      "ofRecent": "/ 直近 {count}件",
+      "build": "ビルド",
+      "session": "セッション",
+      "name": "名前",
+      "email": "メール",
+      "expires": "ログイン期限",
+      "screen": "画面",
+      "path": "パス",
+      "size": "サイズ",
+      "requests": "最近のAPIリクエスト",
+      "failedOnly": "失敗のみ",
+      "copy": "原文をコピー",
+      "copied": "コピーしました",
+      "clear": "記録を消去",
+      "empty": "まだリクエストがありません。",
+      "emptyFailed": "失敗したリクエストはありません。"
     }
   },
   "legal": {

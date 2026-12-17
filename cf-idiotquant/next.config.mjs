@@ -47,6 +47,8 @@ const nextConfig = {
     env: {
         NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
         NEXT_PUBLIC_KAKAO_REST_API_KEY: process.env.NEXT_PUBLIC_KAKAO_REST_API_KEY,
+        // 관리자 디버그 패널에 보이는 빌드 커밋. Cloudflare Pages 가 빌드 때 넣어 준다.
+        NEXT_PUBLIC_BUILD_SHA: process.env.CF_PAGES_COMMIT_SHA,
     },
     reactStrictMode: false,
     // reactStrictMode: true,

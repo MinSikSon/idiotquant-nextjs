@@ -4095,6 +4095,27 @@
       "deleteOverrideTitle": "Delete override",
       "prevPage": "Previous page",
       "nextPage": "Next page"
+    },
+    "debug": {
+      "title": "Debug",
+      "close": "Close",
+      "failed": "Failed requests",
+      "ofRecent": "/ last {count}",
+      "build": "build",
+      "session": "Session",
+      "name": "Name",
+      "email": "Email",
+      "expires": "Expires",
+      "screen": "Screen",
+      "path": "Path",
+      "size": "Size",
+      "requests": "Recent API requests",
+      "failedOnly": "Failed only",
+      "copy": "Copy raw",
+      "copied": "Copied",
+      "clear": "Clear log",
+      "empty": "No requests yet.",
+      "emptyFailed": "No failed requests."
     }
   },
   "legal": {

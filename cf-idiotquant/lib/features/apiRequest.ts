@@ -12,6 +12,8 @@
  * 부르는 쪽은 result?.success === false 만 보면 된다(슬라이스들이 이미 쓰는 규칙).
  */
 
+import { recordApiCall } from "@/lib/debugLog";
+
 /** 응답이 JSON 이 아니거나 아예 닿지 못했을 때의 모양. */
 export interface ApiFailure {
     success: false;
@@ -39,6 +41,9 @@ function messageFor(status: number) {
 
 export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}): Promise<any> {
     const { method = "GET", body, headers, signal } = options;
+    const at = Date.now();
+    const log = (status: number, error?: string) =>
+        recordApiCall({ at, method, url: subUrl, status, ms: Date.now() - at, error });
 
     let res: Response;
     try {
@@ -49,8 +54,9 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
             headers: { "content-type": "application/json", ...headers },
             ...(body ? { body: JSON.stringify(body) } : {}),
         });
-    } catch {
-        // 오프라인·중단 등 응답이 아예 없는 경우.
+    } catch (e) {
+        // 오프라인·중단 등 응답이 아예 없는 경우. 부르는 쪽이 끊은 요청은 실패가 아니라 기록하지 않는다.
+        if (!signal?.aborted) log(0, e instanceof Error ? e.message : String(e));
         return { success: false, status: 0, error: messageFor(0) } satisfies ApiFailure;
     }
 
@@ -68,6 +74,8 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
     if (!res.ok) {
         const payload = parsed && typeof parsed === "object" && !Array.isArray(parsed)
             ? parsed as Record<string, unknown> : {};
+        log(res.status, typeof payload.error === "string" && payload.error.trim()
+            ? payload.error : text.slice(0, 500) || messageFor(res.status));
         return {
             ...payload,
             success: false,
@@ -78,8 +86,12 @@ export async function apiRequest(subUrl: string, options: ApiRequestOptions = {}
     }
 
     if (parsed === null || typeof parsed !== "object") {
+        log(res.status, text.slice(0, 500) || messageFor(res.status));
         return { success: false, status: res.status, error: messageFor(res.status) } satisfies ApiFailure;
     }
+
+    const failed = (parsed as { success?: unknown }).success === false;
+    log(res.status, failed ? String((parsed as { error?: unknown }).error ?? messageFor(res.status)) : undefined);
 
     // 배열이나 원시값을 객체로 펼치면 모양이 망가진다 — 그때는 받은 그대로 돌려준다.
     if (Array.isArray(parsed)) return parsed;

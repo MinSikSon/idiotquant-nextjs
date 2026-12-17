@@ -17,6 +17,7 @@ import { WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { isResearchPath } from "@/lib/researchAccess";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
+import { AdminDebugPanel } from "@/components/admin-debug-panel";
 import {
   Mail,
   Filter,
@@ -623,6 +624,10 @@ export function NavbarWithSimpleLinks() {
           </span>
         </button>
       )}
+
+      {/* 관리자 디버그 시트. 일반 사용자 화면으로 보는 중에는 그 화면 그대로 보이도록 숨기고,
+          /games 에서는 위 알약과 같은 이유로 띄우지 않는다. */}
+      {realAdmin && !viewAsUser && !inGame && session && <AdminDebugPanel session={session} />}
     </>
   );
 }
