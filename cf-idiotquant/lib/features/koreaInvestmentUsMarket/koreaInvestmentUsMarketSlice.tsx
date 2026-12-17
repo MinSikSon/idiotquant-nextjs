@@ -321,6 +321,8 @@ interface KoreaInvestmentOverseasPresentBalanceOutput3 {
 }
 export interface KoreaInvestmentOverseasPresentBalance {
     state: "init" | "req" | "pending" | "fulfilled" | "rejected";
+    accountKey?: string;
+    failure?: "forbidden" | "unavailable";
     output1: KoreaInvestmentOverseasPresentBalanceOutput1[];
     output2: KoreaInvestmentOverseasPresentBalanceOutput2[];
     output3: KoreaInvestmentOverseasPresentBalanceOutput3;
@@ -802,24 +804,41 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             }
         ),
         reqGetOverseasStockTradingInquirePresentBalance: create.asyncThunk(
-            async (key?: string) => {
-                return await getOverseasStockTradingInquirePresentBalance(key);
+            async (key: string, { rejectWithValue }) => {
+                try {
+                    const balance = await getOverseasStockTradingInquirePresentBalance(key);
+                    if (balance?.success === false || (balance?.rt_cd != null && String(balance.rt_cd) !== "0")
+                        || !Array.isArray(balance?.output1) || !Array.isArray(balance?.output2)
+                        || !balance.output3 || typeof balance.output3 !== "object" || Array.isArray(balance.output3)) {
+                        return rejectWithValue("unavailable");
+                    }
+                    return balance;
+                } catch (error) {
+                    const forbidden = error && typeof error === "object" && "status" in error && error.status === 403;
+                    return rejectWithValue(forbidden ? "forbidden" : "unavailable");
+                }
             },
             {
                 pending: (state, action) => {
                     state.accountRequests.reqGetOverseasStockTradingInquirePresentBalance = action.meta.requestId;
-                    // console.log(`[reqGetOverseasStockTradingInquirePresentBalance] pending`);
+                    if (state.presentBalance.accountKey !== action.meta.arg) {
+                        state.presentBalance = { ...initialState.presentBalance, accountKey: action.meta.arg };
+                    }
                     state.presentBalance.state = "pending";
+                    delete state.presentBalance.failure;
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquirePresentBalance !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquirePresentBalance] fulfilled`, `action.payload`, action.payload);
-                    state.presentBalance = { ...action.payload, state: "fulfilled" };
+                    state.presentBalance = { ...action.payload, state: "fulfilled", accountKey: action.meta.arg };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquirePresentBalance !== action.meta.requestId) return;
-                    console.log(`[reqGetOverseasStockTradingInquirePresentBalance] rejected`);
-                    state.presentBalance.state = "rejected";
+                    state.presentBalance = {
+                        ...initialState.presentBalance,
+                        accountKey: action.meta.arg,
+                        state: "rejected",
+                        failure: action.payload === "forbidden" ? "forbidden" : "unavailable",
+                    };
                 },
             }
         ),
@@ -983,7 +1002,8 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
         getKoreaInvestmentUsMaretCcnl: (state) => state.ccnl,
         getKoreaInvestmentUsMaretNccs: (state) => state.nccs,
 
-        getKoreaInvestmentUsMaretPresentBalance: (state) => state.presentBalance,
+        getKoreaInvestmentUsMaretPresentBalance: (state, accountKey: string) =>
+            state.presentBalance.accountKey === accountKey ? state.presentBalance : initialState.presentBalance,
         getKiOverseasInquirePeriodProfitResponseBody: (state) => state.kiOverseasInquirePeriodProfitResponseBody,
 
         getKoreaInvestmentUsOrder: (state) => state.usOrder,

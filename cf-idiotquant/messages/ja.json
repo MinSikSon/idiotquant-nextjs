@@ -2480,6 +2480,7 @@
       "fillPriceSuffix": "{price} 約定価格",
       "deniedTitle": "米国口座の照会権限がありません",
       "deniedBody": "海外株式APIの権限またはアクセストークンを確認してください。",
+      "balanceLoadFailed": "米国口座の残高を取得できませんでした。もう一度お試しください。",
       "statsCount": "{count}銘柄",
       "principal": "買入元本 (USD)",
       "withdrawable": "出金可能 (USD)",

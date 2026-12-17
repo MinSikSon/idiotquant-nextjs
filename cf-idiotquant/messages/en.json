@@ -2480,6 +2480,7 @@
       "fillPriceSuffix": "{price} fill price",
       "deniedTitle": "No permission to view the US account",
       "deniedBody": "Check the overseas stock API permission or the access token.",
+      "balanceLoadFailed": "Couldn't load the US balance. Please try again.",
       "statsCount": "{count, plural, one {# stock} other {# stocks}}",
       "principal": "Cost basis (USD)",
       "withdrawable": "Withdrawable (USD)",
