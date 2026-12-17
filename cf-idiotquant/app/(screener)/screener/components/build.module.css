@@ -345,7 +345,7 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
   [data-discovery] .counts .count b { display: block; margin-inline-start: 0; }
 }
 :global(.dark) [data-discovery] .node[data-base] .icon { border: 0; background: radial-gradient(circle, #fff3cf 0%, #ffd27a 45%, #d99a1e 100%); color: #151515; box-shadow: 0 0 0 4px rgb(255 210 122 / 15%), 0 0 22px rgb(255 210 122 / 55%); }
-:global(.dark) [data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: none; }
+:global(.dark) [data-activation] .node[data-inactive] .icon { border: 1px solid var(--build-edge); background: var(--build-paper); color: var(--build-muted); box-shadow: none; }
 :global(.dark) [data-discovery] .node[data-state="locked"] { opacity: 1; }
 :global(.dark) [data-discovery] .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-muted); color: var(--build-muted); }
 
