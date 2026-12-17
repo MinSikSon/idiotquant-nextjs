@@ -43,6 +43,8 @@ function hangulLines(file) {
     const src = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const lines = text.split('\n');
     const hits = new Set();
+    const remaining = new Map();
+    for (const text of exceptions[path.relative(root, file)] ?? []) remaining.set(text, (remaining.get(text) ?? 0) + 1);
     const visit = node => {
         const isText = ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isJsxText(node)
             || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
@@ -51,7 +53,10 @@ function hangulLines(file) {
             const inImport = ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent);
             if (!/^console\./.test(call) && !inImport) {
                 const line = src.getLineAndCharacterOfPosition(node.getStart(src)).line;
-                if (!exceptions[path.relative(root, file)]?.includes(node.getText(src))) hits.add(line);
+                const value = node.getText(src);
+                const count = remaining.get(value) ?? 0;
+                if (count > 0) remaining.set(value, count - 1);
+                else hits.add(line);
             }
         }
         ts.forEachChild(node, visit);
