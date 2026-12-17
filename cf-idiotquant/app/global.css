@@ -797,26 +797,27 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 }
 
 @media (min-width: 768px) {
-  html:has(.navigation-header) { --topbar-h: 32px; }
+  html:has(.navigation-header) { --topbar-h: 48px; }
   .navigation-header .navigation-main {
-    --navigation-button-height: 26px;
+    --navigation-button-height: 34px;
     max-width: 1440px;
     margin-inline: auto;
   }
   .navigation-header .navigation-main :is(.navigation-brand, .navigation-action, [data-page-title-meta]) {
-    font-size: .875rem;
+    font-size: .9375rem;
     line-height: 1.3;
   }
+  .navigation-header .navigation-main .navigation-brand { font-size: 1.125rem; }
   .navigation-header .navigation-main [data-page-title-meta] { max-height: none; }
   .navigation-header .navigation-main [data-primary-action] :is(button, a) {
-    min-height: 28px;
-    max-height: 28px;
+    min-height: var(--navigation-button-height);
+    max-height: var(--navigation-button-height);
     padding-block: 0;
   }
   .navigation-header .navigation-main :is(button, a).navigation-action {
     width: max-content;
     min-width: 6.25rem;
-    padding-inline: .375rem;
+    padding-inline: .625rem;
     height: var(--navigation-button-height);
     min-height: var(--navigation-button-height);
     max-height: var(--navigation-button-height);
