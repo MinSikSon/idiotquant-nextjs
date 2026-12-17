@@ -53,9 +53,9 @@ const TABLE_PREVIEW = 10;
 const LIFT = "transition-colors duration-150";
 
 const SLIDER_RANGE = {
-    initial: { min: 0, max: 20_000, step: 100 },   // 0 ~ 2억 (만원)
-    monthly: { min: 0, max: 500, step: 10 },       // 0 ~ 500만원
-    rate: { min: -10, max: 30, step: 0.5 },        // %
+    initial: { min: 0, max: 20_000, step: 100 },
+    monthly: { min: 0, max: 500, step: 10 },
+    rate: { min: -10, max: 30, step: 0.5 },
     years: { min: 1, max: 40, step: 1 },
 } as const;
 
@@ -79,7 +79,6 @@ function SliderRow({ id, label, hint, unit, value, range, format, onChange }: {
                     {label}
                     {hint && <span className={HINT_CLS}>{hint}</span>}
                 </label>
-                {/* 값을 크게 먼저 읽힌다 — 눈금을 움직이는 동안 보는 건 이 숫자다. */}
                 <div className="flex items-baseline gap-1 shrink-0">
                     <span className={cn(NUM_CLS, "text-[19px] font-semibold text-neutral-900 dark:text-neutral-50")}>
                         {format(value)}
@@ -141,7 +140,6 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
                         "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink rounded-lg"
                     )}
                 />
-                {/* 수익률은 음수가 될 수 있다 — 잃는 해를 넣어 보는 것이 이 칸의 쓸모다. */}
                 <NumberField
                     id={id} value={value} onCommit={onChange} allowNegative
                     className={cn(INPUT_CLS, "w-[92px] sm:w-[92px] shrink-0")}
@@ -178,8 +176,6 @@ function RerollRow({ onReroll }: { onReroll: () => void }) {
     const t = useTranslations("calculator");
     return (
         <div className={cn("flex items-center justify-between gap-3 px-3 sm:px-5 py-1.5 sm:py-3 border-b last:border-b-0", DIVIDE)}>
-            {/* 한 번 굴린 결과는 "일어날 수 있는 하나"일 뿐이다. 그 사실을 적어 두지 않으면
-                마음에 드는 숫자가 나올 때까지 굴리고 그걸 예상으로 삼게 된다. */}
             <span className={cn(FOLD, "text-[11px] font-medium text-neutral-600 dark:text-neutral-400 leading-relaxed")}>
                 {t.rich("rerollNote", {
                     b: (chunks) => <b className="font-bold text-neutral-700 dark:text-neutral-300">{chunks}</b>,
@@ -278,7 +274,7 @@ function Calculator() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(nextInputs));
             localStorage.setItem(DETAIL_KEY, nextDetail);
-        } catch { /* 저장 못 해도 계산은 된다 */ }
+        } catch {  }
     }, []);
 
     const restoreSettings = useCallback((page: HTMLDivElement | null) => {
@@ -297,7 +293,6 @@ function Calculator() {
             if (saved) savedInputs = sanitize(JSON.parse(saved));
             if (localStorage.getItem(DETAIL_KEY) === "detailed") savedDetail = "detailed";
         } catch {
-            // 저장해둔 값이 깨졌으면 기본값으로 시작한다 — 화면을 막을 일은 아니다.
         }
         saveSettings(savedInputs, savedDetail);
     }, [saveSettings]);
@@ -345,7 +340,6 @@ function Calculator() {
         >
             <div className={PAGE_WIDTH.data}>
 
-                {/* ── 문서 머리 ─────────────────────────────────── */}
                 <PageHeader
                     title={t("title")}
                     mobileTitle={t("mobileTitle")}
@@ -353,8 +347,6 @@ function Calculator() {
                     className="border-0 bg-transparent dark:bg-transparent [&>[data-header-main]]:p-0 [&_h1]:text-[18px] [&_h1]:min-[380px]:text-xl [&_h1]:sm:text-2xl [&_h1]:font-semibold [&_h1]:leading-[1.28]"
                     share={{ path: `/calculator?${serialize(effective, detail)}` }}
                     actions={<>
-                        {/* 설명 스위치는 좁은 화면에만 둔다 — 넓은 화면에서는 접는 것이 없으니
-                            눌러도 아무 일이 일어나지 않는 버튼이 된다. */}
                         <button
                             type="button"
                             onClick={() => setShowHelp((v) => !v)}
@@ -377,7 +369,6 @@ function Calculator() {
 
                 <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,490px)_minmax(0,1fr)] lg:items-start">
                 <section className="min-w-0 [&>div:first-child]:mt-0" aria-label={t("inputsSection")}>
-                {/* ── 입력 ──────────────────────────────────────── */}
                 <SectionHead title={t("inputs")} action={
                     <Segmented
                         label={t("detailGroup")}
@@ -388,8 +379,6 @@ function Calculator() {
                 } />
 
                 <div className={cn(CARD, "overflow-hidden")}>
-                {/* 간단 단계는 눈금으로 — 값을 정확히 아는 게 아니라 "이쯤이면 얼마"를
-                    가늠하는 단계다. 정확한 값이 필요하면 상세에서 직접 친다. */}
                 {!detailed ? (
                     <>
                         <SliderRow
@@ -594,7 +583,6 @@ function Calculator() {
                 </section>
 
                 <section className="min-w-0 [&>div:first-child]:mt-0" aria-label={t("resultSection")}>
-                {/* ── 결과 ──────────────────────────────────────── */}
                 <SectionHead title={t("result")} note={basis} />
 
                 <div className={cn(CARD, "flex items-end justify-between gap-2 sm:gap-5 flex-wrap px-3 sm:px-5 py-3 sm:py-6")}>
@@ -619,7 +607,6 @@ function Calculator() {
                         )}
                     </div>
 
-                    {/* 도장 — 결과가 한눈에 좋은지 나쁜지. 어중간할 때는 찍지 않는다. */}
                     {stamp && (
                         <div className="text-[11px] font-black tracking-wide px-3 py-1.5 rounded-full bg-[#fef2f2] dark:bg-[#450a0a]/40 text-[#b91c1c] dark:text-[#ef6a6a] whitespace-nowrap">
                             {stamp}
@@ -652,7 +639,6 @@ function Calculator() {
                     ))}
                 </div>
 
-                {/* ── 그래프 ────────────────────────────────────── */}
                 <SectionHead title={t("growth")} note={t("growthNote")} />
                 <div className="mt-3 sm:mt-4">
                     <GrowthChart rows={result.rows} />
@@ -725,7 +711,6 @@ function Calculator() {
                     </SecondarySection>
                 )}
 
-                {/* ── 표 ────────────────────────────────────────── */}
                 <SecondarySection title={t("yearly")} className="mt-4">
                 <div className={cn(CARD, "overflow-x-auto mt-3 p-1.5")}>
                     <table className="w-full border-collapse text-[13px]">
@@ -757,7 +742,6 @@ function Calculator() {
                                 return (
                                     <tr key={d.year} className={cn(final && "font-semibold")}>
                                         <td className={cn(cell, "text-neutral-600 dark:text-neutral-400")}>{t("yearCell", { year: d.year })}</td>
-                                        {/* 그 해에 실제로 뽑힌 수익률 — 이 열이 있어야 "매년 다르다"가 보인다. */}
                                         {ranged && (
                                             <td className={cn(
                                                 cell, NUM_CLS, "text-right",
@@ -802,7 +786,6 @@ function Calculator() {
 
                 </SecondarySection>
 
-                {/* ── 저장한 계산 ───────────────────────────────── */}
                 <SecondarySection title={t("history")} className="mt-4">
                 <div className="mt-3 sm:mt-4">
                     <CalculatorHistory
@@ -819,7 +802,6 @@ function Calculator() {
 
                 </SecondarySection>
 
-                {/* ── 각주 ──────────────────────────────────────── */}
                 <SecondarySection title={t("notesTitle")} className="mt-4">
                     <ol className="list-decimal pl-5 space-y-0.5 marker:font-mono">
                         {[

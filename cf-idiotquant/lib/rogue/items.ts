@@ -9,27 +9,6 @@ import {
     type ItemKind,
 } from "./types";
 
-/**
- * ── 물건의 **등급은 층이다** ────────────────────────────────────────────────
- *
- * 모든 표에 `depth` 가 있다. **그 층보다 얕은 데서는 안 나온다.** 예전에는 빈도표
- * 하나로만 뽑아서 지하 1층에서 판금 갑옷이 나오고 25층에서 단검이 나왔다 — 그러면
- * 내려갈 이유가 금화뿐이고, **줍는 일이 판단거리가 아니라 그냥 운**이 된다.
- *
- * 장비(무기·갑옷)에는 **위쪽 경계도** 있다(`GEAR_BAND`). 아래로 여덟 층을 지나면
- * 그 장비는 더 이상 안 떨어진다. 하한만 두면 깊은 층의 바닥이 단검과 가죽 갑옷으로
- * 덮여서, 고쳐도 고친 것 같지가 않다.
- *
- * **소모품(물약·주문서)과 반지·지팡이는 안 낡는다** — 하한만 본다. 26층에서도 체력
- * 회복 물약은 나와야 하고, 무력화 지팡이는 어느 층에서나 쓸모가 있다.
- *
- * ── 이름은 **리니지1** 을 참고했다 ──────────────────────────────────────────
- *
- * 사다리의 이름값이 곧 「지금 몇 층짜리 물건을 들고 있는가」다. 진은검·목마른 자의 검·
- * 기사의 검·바포메트의 검은 그 게임에서 순서가 몸에 밴 이름들이라, 처음 보는 사람도
- * 어느 쪽이 위인지 안다. **`type` 키(영문)는 안 바꿨다** — 저장과 테스트가 그 키를
- * 들고 있어서, 이름만 바꾸면 예전 저장도 그대로 열린다.
- */
 
 const GEAR_BAND = 8;
 
@@ -43,7 +22,6 @@ export interface WeaponDef {
     skill?: string;
     hands?: 1 | 2;
     material?: "iron" | "silver" | "wood" | "bone";
-    /** NetHack 표의 소형/대형 대상 피해. 기존 damage는 하위 호환용 소형 피해다. */
     damageLarge?: string;
     ammunition?: boolean;
     launcher?: string;
@@ -60,12 +38,6 @@ export interface ArmorDef {
     depth: number;
 }
 
-/**
- * 무기 사다리 — 피해의 기댓값이 층을 따라 오른다.
- *
- * `3d4`(7.5) → `4d4`(10) → `4d5`(12) → `4d6`(14) → `5d5`(15) → `5d6`(17.5) → `6d5`(18).
- * 한 칸이 두 배씩 뛰지 않는다 — 한 자루 주웠다고 판이 끝나면 그 뒤로 주울 이유가 없다.
- */
 export const WEAPONS: Record<string, WeaponDef> = {
     anduril: { get name() { return tr("rogueItems.WEAPONS.anduril.name"); }, damage: "3d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
     "legolas bow": { get name() { return tr("rogueItems.WEAPONS.legolas_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 0, depth: 1, skill: "bow", hands: 1, material: "wood", noDrop: true },
@@ -137,8 +109,6 @@ export const SCROLLS: Record<string, { name: string; freq: number; depth: number
     "remove curse": { get name() { return tr("rogueItems.SCROLLS.remove_curse.name"); }, freq: 8, depth: 3 },
     "aggravate monsters": { get name() { return tr("rogueItems.SCROLLS.aggravate_monsters.name"); }, freq: 3, depth: 2 },
     sleep: { get name() { return tr("rogueItems.SCROLLS.sleep.name"); }, freq: 5, depth: 2 },
-    // 모루에서 지팡이를 녹여서만 만든다. 일반 주문서 통에 섞이면 충전이 무한히 쌓여
-    // 지팡이를 바꾸는 선택의 값이 사라진다(`PLAIN_SCROLLS`에서 제외).
     "recharge wand": { get name() { return tr("rogueItems.SCROLLS.recharge_wand.name"); }, freq: 0, depth: 1 },
 };
 
@@ -308,28 +278,28 @@ export function itemWeight(it: Item): number {
 }
 
 const POTION_LOOKS = [
-    "빨간", "파란", "초록", "노란", "검은", "갈색", "은빛", "보라", "주황", "하얀", // i18n-ignore
-    "탁한", "반짝이는", "거품 이는", "짙은", "투명한", // i18n-ignore
+    "빨간", "파란", "초록", "노란", "검은", "갈색", "은빛", "보라", "주황", "하얀",
+    "탁한", "반짝이는", "거품 이는", "짙은", "투명한",
 ];
 
 const RING_LOOKS = [
-    "루비", "사파이어", "에메랄드", "다이아몬드", "오팔", "호박", "흑요석", "진주", // i18n-ignore
-    "자수정", "석류석", "터키석", "마노", // i18n-ignore
-    "철", "강철", "구리", "놋쇠", "청동", "은", "금", "백금", "유리", "나무", "뼈", "산호", // i18n-ignore
-    "수정", "흑진주", "월장석", "비취", "석영", "자철석", "황동", // i18n-ignore
+    "루비", "사파이어", "에메랄드", "다이아몬드", "오팔", "호박", "흑요석", "진주",
+    "자수정", "석류석", "터키석", "마노",
+    "철", "강철", "구리", "놋쇠", "청동", "은", "금", "백금", "유리", "나무", "뼈", "산호",
+    "수정", "흑진주", "월장석", "비취", "석영", "자철석", "황동",
 ];
-const AMULET_LOOKS = ["원형", "구형", "타원형", "삼각형", "피라미드형", "사각형", "오목한", "육각형", "팔각형", "오각형", "정육면체", "마름모형"]; // i18n-ignore
+const AMULET_LOOKS = ["원형", "구형", "타원형", "삼각형", "피라미드형", "사각형", "오목한", "육각형", "팔각형", "오각형", "정육면체", "마름모형"];
 
 const WAND_LOOKS = [
-    "떡갈나무", "주목", "은", "구리", "놋쇠", "상아", "수정", "흑단", "대나무", "주석", // i18n-ignore
-    "백금", "뼈", // i18n-ignore
+    "떡갈나무", "주목", "은", "구리", "놋쇠", "상아", "수정", "흑단", "대나무", "주석",
+    "백금", "뼈",
 ];
 
-const BOOK_LOOKS = ["양피지 표지", "벨럼 표지", "천 표지", "가죽 표지", "흰 표지", "붉은 표지"]; // i18n-ignore
+const BOOK_LOOKS = ["양피지 표지", "벨럼 표지", "천 표지", "가죽 표지", "흰 표지", "붉은 표지"];
 
 const SYLLABLES = [
-    "아", "나", "리", "무", "카", "젠", "토", "바", "시", "루", // i18n-ignore
-    "네", "포", "구", "라", "미", "델", "하", "온", "즈", "윽", // i18n-ignore
+    "아", "나", "리", "무", "카", "젠", "토", "바", "시", "루",
+    "네", "포", "구", "라", "미", "델", "하", "온", "즈", "윽",
 ];
 
 function randomTitle(rng: Rng): string {
@@ -344,28 +314,28 @@ export function rollAppearances(rng: Rng): Record<string, string> {
 
     const looks = rng.shuffle([...POTION_LOOKS]);
     Object.keys(POTIONS).filter((k) => !POTIONS[k].noDrop).forEach((k, i) => {
-        out[`potion:${k}`] = `${looks[i % looks.length]} 포션`; // i18n-ignore
+        out[`potion:${k}`] = `${looks[i % looks.length]} 포션`;
     });
 
     const gems = rng.shuffle([...RING_LOOKS]);
     Object.keys(RINGS).forEach((k, i) => {
-        out[`ring:${k}`] = `${gems[i % gems.length]} 반지`; // i18n-ignore
+        out[`ring:${k}`] = `${gems[i % gems.length]} 반지`;
     });
 
     const amuletRng = new Rng(rng.state ^ 0x6a09e667);
     const amulets = amuletRng.shuffle([...AMULET_LOOKS]);
     Object.keys(AMULETS).forEach((k, i) => {
-        out[`amulet:${k}`] = `${amulets[i % amulets.length]} 목걸이`; // i18n-ignore
+        out[`amulet:${k}`] = `${amulets[i % amulets.length]} 목걸이`;
     });
 
     const woods = rng.shuffle([...WAND_LOOKS]);
     Object.keys(WANDS).filter((k) => !WANDS[k].noDrop).forEach((k, i) => {
-        out[`wand:${k}`] = `${woods[i % woods.length]} 지팡이`; // i18n-ignore
+        out[`wand:${k}`] = `${woods[i % woods.length]} 지팡이`;
     });
 
     const covers = rng.shuffle([...BOOK_LOOKS]);
     Object.keys(SPELLBOOKS).filter((k) => k !== "blank").forEach((k, i) => {
-        out[`spellbook:${k}`] = `${covers[i % covers.length]} 마법책`; // i18n-ignore
+        out[`spellbook:${k}`] = `${covers[i % covers.length]} 마법책`;
     });
 
     const used = new Set<string>();
@@ -373,49 +343,32 @@ export function rollAppearances(rng: Rng): Record<string, string> {
         let t = randomTitle(rng);
         while (used.has(t)) t = randomTitle(rng);
         used.add(t);
-        out[`scroll:${k}`] = `「${t}」이라 적힌 주문서`; // i18n-ignore
+        out[`scroll:${k}`] = `「${t}」이라 적힌 주문서`;
     }
     return out;
 }
 
-/**
- * 저장된 겉모습(한국어)을 지금 언어로 읽는다.
- *
- * 겉모습은 판과 함께 저장되므로 **한국어 그대로 둔다** — 언어를 바꿔도 같은 물약이 같은 색이어야
- * 한다. 화면에 낼 때만 낱말 표의 자리를 찾아 바꾼다. 모르는 모양이면 원문을 그대로 낸다.
- */
 export function appearanceText(raw: string | undefined): string | undefined {
     if (raw === undefined || rogueLocale() === "ko") return raw;
     const looks: [RegExp, string[], string][] = [
-        [/^(.+) 포션$/, POTION_LOOKS, "potion"], // i18n-ignore
-        [/^(.+) 반지$/, RING_LOOKS, "ring"], // i18n-ignore
-        [/^(.+) 목걸이$/, AMULET_LOOKS, "amulet"], // i18n-ignore
-        [/^(.+) 지팡이$/, WAND_LOOKS, "wand"], // i18n-ignore
-        [/^(.+) 마법책$/, BOOK_LOOKS, "spellbook"], // i18n-ignore
+        [/^(.+) 포션$/, POTION_LOOKS, "potion"],
+        [/^(.+) 반지$/, RING_LOOKS, "ring"],
+        [/^(.+) 목걸이$/, AMULET_LOOKS, "amulet"],
+        [/^(.+) 지팡이$/, WAND_LOOKS, "wand"],
+        [/^(.+) 마법책$/, BOOK_LOOKS, "spellbook"],
     ];
     for (const [pattern, words, kind] of looks) {
         const word = raw.match(pattern)?.[1];
         const at = word === undefined ? -1 : words.indexOf(word);
         if (at >= 0) return tr(`rogueItems.appearance.${kind}`, { look: tr(`rogueItems.looks.${kind}.${at}`) });
     }
-    const title = raw.match(/^「(.+)」이라 적힌 주문서$/)?.[1]; // i18n-ignore
+    const title = raw.match(/^「(.+)」이라 적힌 주문서$/)?.[1];
     if (title !== undefined && Array.from(title).every((ch) => SYLLABLES.includes(ch))) {
         return tr("rogueItems.appearance.scroll", { title: Array.from(title).map((ch) => tr(`rogueItems.syllables.${SYLLABLES.indexOf(ch)}`)).join("") });
     }
     return raw;
 }
 
-/**
- * 옛 저장의 겉모습을 **메운다** — 있는 것은 그대로 두고 **빠진 것만** 채운다.
- *
- * 표에 물건을 더하면 이미 저장된 판에는 그 한 종의 겉모습이 없다. 그러면 `describe` 가
- * 「주문서」로 물러서는데 나머지는 다 제 이름이 있어서, **그 하나만 맨숭맨숭해 보인다**
- * — 못 알아보기는커녕 오히려 그것만 알아보게 된다. 축복받은 강화를 더하며 실제로 그랬다.
- *
- * 두 가지를 지킨다. **있는 이름은 안 건드린다**(알아낸 것이 소용없어지면 안 된다), 그리고
- * 같은 저장을 다시 열면 **같은 이름이 나와야** 한다 — 그래서 살아 있는 난수가 아니라
- * **시드**에서 굴린다. 부르는 쪽이 `rng` 를 넘기게 두면 열 때마다 이름이 달라진다.
- */
 export function fillAppearances(saved: Record<string, string>, seed: number): Record<string, string> {
     return { ...rollAppearances(new Rng(seed)), ...saved };
 }
@@ -467,23 +420,6 @@ export function makeItem(kind: ItemKind, type: string, id: number, x: number, y:
     return it;
 }
 
-/**
- * 손질 정도를 굴린다. 열에 하나는 **저주받았다.**
- *
- * **깊을수록 크게 손질된 것이 나온다.** 리니지의 얼굴이 그 숫자다 — 같은 진은검이라도
- * `+0` 과 `+3` 은 다른 물건이다. 다만 한 칸은 작게 둔다(26층에서도 최대 `+3`): 이
- * 숫자는 「무기 강화 주문서」로도 오르는 값이라, 떨어지는 것부터 크면 주문서가 쓸모를
- * 잃는다.
- *
- * ── **마이너스 손질은 없다** ───────────────────────────────────────────────
- * 예전에는 저주받은 물건이 `−2` 로 나왔다. 그러면 저주의 대가가 **두 벌**이 된다 —
- * 못 벗는다는 것과 숫자가 깎인다는 것. 지금은 하나다: **못 벗는다.** 깊은 층에서 더
- * 좋은 것을 주워도 못 바꾸는 것이 그 값이고, 사다리가 층을 타는 지금은 그 값이 예전보다
- * 오히려 크다 — 20층에서 4층짜리 장검에 손이 묶이는 것이 `−2` 보다 아프다.
- *
- * 그래서 저주 자체로 `−` 가 붙은 물건은 안 나온다. 다만 철 무기 부식이나 저주받은
- * 분수는 강화 수치를 낮출 수 있다 — 그 값은 `−6` 까지 저장하고 유지한다.
- */
 function rollEnchant(depth: number, rng: Rng): { plus: number; cursed: boolean } {
     const best = 1 + Math.floor(Math.min(26, Math.max(1, depth)) / 9);
     if (rng.rnd(10) === 0) return { plus: 0, cursed: true };
@@ -491,28 +427,6 @@ function rollEnchant(depth: number, rng: Rng): { plus: number; cursed: boolean }
     return { plus: 0, cursed: false };
 }
 
-/**
- * ── **강화** — 이 게임에서 캐릭터를 키우는 자리 ─────────────────────────────
- *
- * 레벨업은 체력 +5 와 네 레벨마다 숙련 +1 뿐이다. 키우는 맛은 **손에 쥔 것의 숫자**가
- * 낸다 — 리니지가 그랬듯이 `+0 진은검` 과 `+7 진은검` 은 다른 물건이다.
- *
- * 규칙 넷:
- *
- *   1. **무기와 갑옷 모두 `+3` 까지 안전 강화다.** 그 뒤에는 강화 수치 3칸을 표준편차로
- *      둔 정규분포 곡선에 따라 성공률이 내려간다.
- *   2. **실패하면 부서진다.** 수치가 내려가는 대신 물건이 사라진다 — 마이너스를 없앤
- *      방향과 결이 같고(`rollEnchant` 머리말), 대가가 한눈에 읽힌다.
- *   3. **`+9` 가 끝이다.** 상한이 없으면 운 좋은 `+12 장검`(4층짜리)이
- *      `바포메트의 검`(25층짜리)을 이겨서 **내려갈 이유가 사라진다.** 사다리(층)가
- *      주이고 강화는 보조다.
- *   4. **축복받은 주문서는 안전 구간 안에서만 다르다** — 한 번에 `1~3` 칸을 올리되 그
- *      종류의 천장에서 잘린다. 천장 위에서는 굴림도 대가도 일반과 똑같다. 그래서 축복은
- *      **「안 부서지는 주문서」가 아니라 「주문서를 아끼는 주문서」**다.
- *
- * 성공률은 **여기 한 자리**에서만 낸다. 화면이 적는 확률과 실제로 굴리는 확률이 갈리면
- * 사람은 자기가 본 숫자를 믿고 걸었다가 영문을 모른 채 물건을 잃는다.
- */
 export const ENCHANT_MAX = 9;
 export const ENCHANT_MIN = -6;
 
@@ -525,15 +439,6 @@ export const STACK_MAX = 40;
 
 export const CHEST_SLOTS = 3;
 
-/**
- * 이 물건을 캠프 상자에 맡길 수 있나 — **종류만 본다**(몸에 걸쳤는지는 엔진이 따로 본다).
- *
- * 막는 둘에는 까닭이 있다:
- *
- * - **증표**(`amulet`)는 절대 안 된다. 맡겨 두고 다음 판에 꺼내면 26층을 안 내려가고
- *   이긴다 — 이 게임의 이기는 조건이 통째로 사라진다.
- * - **금화**(`gold`)는 배낭의 물건이 아니라 점수다. 맡길 자리가 아니다.
- */
 export function isStashable(it: Item): boolean {
     return !(it.kind === "amulet" && it.type === "amulet") && it.kind !== "gold";
 }
@@ -571,27 +476,6 @@ export function setEnchant(it: Item, n: number): void {
 
 export const MELT_RETURN = 0.7;
 
-/**
- * 모루에 **하나** 올렸을 때 나올 수 있는 주문서 — 「반드시」와 「어쩌면」으로 나뉜다.
- *
- * **쇠붙이 하나에 한 장이 깔린다**(`sure`). 강화 안 된 것도 녹이면 한 장이 나온다 —
- * 안 그러면 층마다 떨어지는 칼이 그냥 쓰레기이고, 모루는 이미 키운 것을 갈아 끼울 때만
- * 쓰는 좁은 칸이 된다.
- *
- * **걸린 강화는 한 칸씩 따로 굴린다**(`risky`, 칸마다 `MELT_RETURN`). 예전에는 그대로
- * 다 돌려줬는데, 그러면 **옮겨 심기가 공짜**다 — 아무 때나 녹였다 다시 걸어도 잃는 것이
- * 없으니 「지금 이 칼에 넣을까」가 결정이 아니게 된다. 확률이 그 값을 매긴다.
- *
- * **화살·표창은 한 장도 안 나온다.** 겹쳐 쌓이는 것들이라 한 번에 대여섯 개씩 떨어지고
- * (`stack`), 낱개마다 한 장을 깔면 **한 판에 열여덟 장**이 나온다 — 재 봤다. 그러면
- * `+9` 가 그냥 걸어 들어오고 도박 구간이 사라진다. 화살 한 대는 벼려 만든 무기가
- * 아니라 **소모품**이라는 것이 이 구분의 근거다.
- *
- * 한때는 **걸린 강화만은 되뽑아 줬는데**(`sure: 0, risky: plus`), 거기가 주문서 복사
- * 구멍이었다 — 한 장으로 열 자루를 올리고 한 자루씩 녹이면 장수가 불어난다. 지금은
- * 겹치는 것이 **강화를 아예 안 가지므로**(`canHoldEnchant`) `risky` 도 늘 `0` 이다.
- * 그래도 여기서 한 번 더 `0` 을 박는다 — **자물쇠는 둘이다.**
- */
 export function meltYield(it: Item): { sure: number; risky: number } {
     if (it.kind === "armor") return { sure: 1, risky: enchantOf(it) };
     if (it.kind !== "weapon") return { sure: 0, risky: 0 };
@@ -629,13 +513,6 @@ export function categoryWeights(depth: number): Record<Category, number> {
 
 export const ENCHANT_SCROLLS = ["enchant weapon", "enchant armor", "blessed enchant"];
 
-/**
- * 강화 분류에서 **축복이 차지하는 몫**(백분율).
- *
- * 축복은 천장을 안 올린다 — 안전 구간 안을 빨리 지날 뿐이라 **끝점이 같다.** 그래서
- * 흔해져도 `+9` 가 걸어 들어오지는 않는다. 그럼에도 낮게 두는 까닭은 **안전 구간을
- * 걸어 올라가는 일 자체가 강화의 절반**이기 때문이다. 축복이 흔하면 그 절반이 사라진다.
- */
 const BLESSED_SHARE = 15;
 
 const PLAIN_SCROLLS = Object.fromEntries(
@@ -669,15 +546,6 @@ export function rollCharges(rng: Rng): number {
     return rng.between(3, 7);
 }
 
-/**
- * 이 층에 떨어져 있을 물건 하나. 깊을수록 금화가 두둑하고 **물건의 등급이 높다.**
- *
- * 분류는 부르는 쪽이 골라서 넘긴다(`pickCategory`) — 한 층에 강화 주문서를 두 장까지만
- * 놓는 것 같은 **층 단위 규칙**은 물건 하나가 알 수 있는 것이 아니기 때문이다.
- *
- * NetHack의 자연 Luck은 일반 드롭의 종류나 등급을 바꾸지 않는다. `luck` 인수는 저장된
- * 옛 호출부와 외부 도구의 호환을 위해 남겨 두고 계산에는 사용하지 않는다.
- */
 export function randomItem(depth: number, id: number, x: number, y: number, rng: Rng, cat?: ItemRollCategory, _luck = 0): Item {
     const c = cat ?? pickCategory(depth, rng);
     if (c === "gold") return makeItem("gold", "gold", id, x, y, rng.between(2, 50 + depth * 10));
@@ -759,12 +627,6 @@ export function randomItem(depth: number, id: number, x: number, y: number, rng:
     return it;
 }
 
-/**
- * 그 물건이 **몇 층에서 떨어지는가.** 도감의 「지하 1–8층에 나온다」와 같은 자리다.
- *
- * `randomItem` 과 **같은 식**을 쓴다. 둘이 갈리면 화면이 적어 놓은 띠와 실제로 떨어지는
- * 층이 달라지는데, 그건 고장이 고장처럼 안 보이는 자리다 — 테스트가 실제 뽑기와 맞춰 본다.
- */
 export function itemDepthRange(kind: ItemKind, type: string): { min: number; max: number } | null {
     const table =
         kind === "weapon" ? WEAPONS
@@ -973,18 +835,6 @@ export function defenseOf(rogueArmor: number): number {
     return Math.max(0, 10 - rogueArmor);
 }
 
-/**
- * 배낭에서 고를 때 보이는 한 줄짜리 성능 — **`+` 가 붙으면 숫자가 커져야 한다.**
- *
- * 무기는 **피해**를 적는다. 명중은 무기 혼자 정하는 값이 아니라 숙련과 힘이 같이
- * 만드는 것이라 배낭 줄에 적을 수 없다 — 그것은 「지금의 나」 줄이 맡는다.
- *
- * 예전에는 무기는 기본 주사위만, 갑옷은 방어 등급을 그대로 적었다. 그래서 `+2 장검`
- * 과 맹탕 장검이 똑같이 `3d4` 로 보였고, `+1` 을 손질한 가죽 갑옷은 `방어 8` 이
- * `방어 7` 로 **내려가서 나빠 보였다.** 둘 다 고쳤다.
- *
- * 손질은 **정체를 알아낸 물건에만** 얹는다 — 모르는 물건의 속을 화면이 흘리면 안 된다.
- */
 export function itemPower(it: Item, known: Record<string, boolean>): string {
     const seen = known[`${it.kind}:${it.type}`] === true;
     if (it.kind === "gem") {
@@ -1087,10 +937,6 @@ export function needsBow(it: Item): boolean {
     return it.kind === "weapon" && !!WEAPONS[it.type]?.launcher;
 }
 
-/**
- * 발사기 없이 손으로 던진 탄약 — NetHack 처럼 **명중 −4 · 피해 1d2** 이고 연사도 없다.
- * 숙련도 안 쌓는다 — 활 없이 활 숙련이 오르면 활을 쥘 이유가 없다.
- */
 export const HAND_THROWN_AMMO = { hit: -4, damage: "1d2" } as const;
 
 export const ARROW_BREAK_CHANCE = 0.25;

@@ -56,11 +56,11 @@ interface KakaoInfo {
 const initialState: KakaoInfo = {
     state: "init",
     kakaoTotal: {
-        access_token: "", // string;
-        access_date: "", // string;
-        connected_at: "", // string; // 최초 연동일
-        expires_in: 0, // number;
-        id: 0, // number;
+        access_token: "",
+        access_date: "",
+        connected_at: "",
+        expires_in: 0,
+        id: 0,
         kakao_account: {
             email: "",
             email_needs_agreement: false,
@@ -68,24 +68,24 @@ const initialState: KakaoInfo = {
             is_email_valid: false,
             is_email_verified: false,
             profile: {
-                is_default_image: false, // boolean;
-                is_default_nickname: false, // boolean;
-                nickname: "", // string;
-                profile_image_url: "", // string;
-                thumbnail_image_url: "", // string;
-            }, // KakaoAccountProfile;
-            profile_image_needs_agreement: false, // boolean;
+                is_default_image: false,
+                is_default_nickname: false,
+                nickname: "",
+                profile_image_url: "",
+                thumbnail_image_url: "",
+            },
+            profile_image_needs_agreement: false,
             profile_nickname_needs_agreement: false,
-        }, // KakaoAccount;
+        },
         properties: {
-            nickname: "",// string;
-            profile_image: "",// string;
-            thumbnail_image: "",// string;
-        }, // KakaoProperties;
-        refresh_token: "", // string;
-        refresh_token_expires_in: 0, // number;
-        scope: "", // string;
-        token_type: "", // string;
+            nickname: "",
+            profile_image: "",
+            thumbnail_image: "",
+        },
+        refresh_token: "",
+        refresh_token_expires_in: 0,
+        scope: "",
+        token_type: "",
     },
     kakaoMemberList: {
         state: "init",

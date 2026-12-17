@@ -142,7 +142,6 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        {/* Pretendard 가변 폰트 — unicode-range에 따라 필요한 서브셋을 내려받는다. */}
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
@@ -152,9 +151,6 @@ export default async function RootLayout({
         <link rel="dns-prefetch" href="//pagead2.googlesyndication.com" />
         <link rel="dns-prefetch" href="//www.googletagservices.com" />
         <meta name="google-adsense-account" content="ca-pub-6995198721227228" />
-        {/* 테마 선반영 — 다크가 기본이라, 렌더 전에 클래스를 붙여야 흰 화면이 한 번 번쩍이지 않는다.
-            저장된 선택만 존중하고 OS 설정은 보지 않는다(선택한 적 없으면 다크).
-            ThemeProviderClient의 초기 테마 판정과 기준이 같아야 한다. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(()=>{let theme='dark';try{if(localStorage.getItem('theme')==='light')theme='light'}catch{};const root=document.documentElement;root.classList.toggle('dark',theme==='dark');root.style.colorScheme=theme})()`,
@@ -181,14 +177,6 @@ export default async function RootLayout({
               <StockSearchProvider>
               <MobilePageHeaderProvider>
               <NavbarWithSimpleLinks />
-              {/* 모바일 상단 헤더와 하단 안전 영역. 데스크톱 헤더는 문서 흐름 안에 있다. */}
-              {/* min-h-screen(100vh) 이 아니라 100dvh 다.
-                  모바일 브라우저에서 100vh 는 주소창이 접혔을 때의 큰 높이라, 주소창이
-                  보이는 동안에는 화면보다 늘 커진다 — 내용이 다 들어가는 페이지에서도
-                  주소창 높이만큼 끌려 내려갔다 튕겨 오는 헛스크롤이 생긴다. dvh 는 지금
-                  보이는 높이라 그 차이가 없다.
-                  padding 은 box-sizing:border-box 라 이 높이에 포함된다(상단바와 고정 탭 + 하단 기기 안전 영역).
-                  가로만 자를 때 clip 을 써야 sticky 헤더의 기준이 이 main 으로 바뀌지 않는다. */}
               <PageInputShortcuts className={cn(
                 "pt-[var(--navigation-h,48px)] md:pt-0",
                 "pb-[var(--mobile-bottom-inset)] md:pb-0",

@@ -83,15 +83,6 @@ function carveRoom(tiles: Uint8Array, roomAt: Int8Array, r: Room, ri: number) {
     }
 }
 
-/**
- * 방 안쪽을 미로로 바꾼다.
- *
- * 되추적(recursive backtracker) 하나면 **반드시 하나로 이어진 미로**가 나온다 — 그래서
- * 안쪽에 갇히는 칸이 안 생긴다. 문에서 미로로 들어가는 길은 `linkDoorToMaze` 가 판다.
- *
- * 칸은 **홀수 자리**에만 선다(벽을 한 칸씩 남겨야 미로가 미로다). 그래서 안쪽이
- * 최소 3×3 은 되어야 하고, 그보다 좁으면 그냥 방으로 둔다.
- */
 function carveMaze(tiles: Uint8Array, roomAt: Int8Array, r: Room, rng: Rng) {
     const x0 = r.x + 1;
     const y0 = r.y + 1;
@@ -99,8 +90,6 @@ function carveMaze(tiles: Uint8Array, roomAt: Int8Array, r: Room, rng: Rng) {
     const h = r.h - 2;
     if (w < 3 || h < 3) return false;
 
-    // 안쪽을 통째로 되돌린 뒤 미로를 판다. 방이었던 표시(roomAt)도 지운다 —
-    // 미로는 방이 아니므로 「밝은 방은 통째로 보인다」가 걸리면 안 된다.
     for (let y = y0; y < y0 + h; y++) {
         for (let x = x0; x < x0 + w; x++) {
             put(tiles, x, y, T.ROCK);
@@ -274,7 +263,6 @@ function connectRoomsShortest(
 
 const N4: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-/** 「없는 방」의 그 한 점인가 — 방은 방이라, 길 하나만 물고 있어도 지우면 안 된다. */
 function isGoneAnchor(rooms: Room[], x: number, y: number): boolean {
     return rooms.some((r) => r.gone && r.x === x && r.y === y);
 }
@@ -311,7 +299,6 @@ function joinDiagonals(tiles: Uint8Array, rooms: Room[]) {
 }
 
 function pruneDeadEnds(tiles: Uint8Array, rooms: Room[]): void {
-    // 파는 선이 지도 폭을 넘을 수 없으므로 이 횟수 안에 반드시 멎는다.
     for (let pass = 0; pass < MAP_W; pass++) {
         let removed = 0;
         for (let y = 0; y < MAP_H; y++) {
@@ -319,8 +306,6 @@ function pruneDeadEnds(tiles: Uint8Array, rooms: Room[]): void {
                 const t = get(tiles, x, y);
                 if (t !== T.CORRIDOR && t !== T.PASSAGE) continue;
                 if (inMazeInterior(rooms, x, y)) continue;
-                // 「없는 방」은 방이다. 길을 하나만 물고 있어도 지우면 그 방이 지도에서
-                // 사라지고, 「모든 방이 이어진다」가 깨진다.
                 if (isGoneAnchor(rooms, x, y)) continue;
                 if (openNbrs(tiles, x, y) > 1) continue;
                 if (N4.some(([dx, dy]) => get(tiles, x + dx, y + dy) === T.SECRET)) continue;
@@ -434,16 +419,9 @@ export function freeSpot(level: Level, rng: Rng, avoid: Pos[] = []): Pos {
             return { x, y };
         }
     }
-    // 걸어갈 칸이 하나도 없는 층은 만들어질 수 없다 — 여기 오면 층 만들기가 깨진 것이다.
     return { x: level.rooms[0].x + 1, y: level.rooms[0].y + 1 };
 }
 
-/**
- * 이 층에 물건을 **몇 개** 놓나.
- *
- * 깊이를 제곱근으로 탄다 — 깊을수록 위험이 커지는데 보상이 그대로면 내려갈 까닭이 준다.
- * 다만 선형으로 늘리면 바닥층이 창고가 되므로 완만하게만 올린다(1층 3개 → 26층 4~5개).
- */
 export function floorQuota(depth: number, rng: Rng): number {
     const base = Math.round(QUOTA_BASE + QUOTA_SLOPE * Math.sqrt(Math.max(1, depth)));
     const jitter = [-1, 0, 0, 1][rng.rnd(4)];
@@ -454,21 +432,10 @@ function touching(a: Pos, b: Pos): boolean {
     return Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1;
 }
 
-/** 그 방 안에서 실제로 놓을 수 있는 칸들 — 이미 찬 자리와 피할 자리를 뺀다. */
-/**
- * 특수 방 — **새로 만들지 않고 이미 생긴 방 중에서 고른다.**
- *
- * 생성기를 안 건드리는 것이 이 설계의 값이다. 방의 모양은 그대로 두고 **무엇이 놓이는지**만
- * 바꾼다 — 그래서 「층은 반드시 다 이어져야 한다」도, 막다른 길 규칙도 하나도 안 흔들린다.
- *
- * `bias` 는 분류 가중치에 곱한다. `monsters` 는 그 방에 설 놈의 배수다.
- */
 export const SPECIAL_ROOMS: Record<
     SpecialKind,
     { name: string; kappa: number; bias: Partial<Record<Category, number>>; monsters: number; awake: boolean }
 > = {
-    // 금화와 반지가 쌓여 있고 **지키는 놈들이 깨어 있다.** 식량은 없다 — 보물방이
-    // 「먹을 것도 주는 방」이면 위험을 무릅쓸 까닭이 두 겹이 되어 저울이 흐려진다.
     treasure: { get name() { return tr("rogueDungeon.SPECIAL_ROOMS.treasure.name"); }, kappa: 2.0, bias: { gold: 12, ring: 2, amulet: 0, food: 0 }, monsters: 2, awake: true },
     armory: {
         get name() { return tr("rogueDungeon.SPECIAL_ROOMS.armory.name"); },
@@ -505,12 +472,6 @@ function doorCount(level: Level, r: Room): number {
     return n;
 }
 
-/**
- * 이 층에 특수 방이 서는가, 선다면 어디에 무엇이.
- *
- * **문이 정확히 하나**인 것이 핵심 조건이다 — 들어가면 나오는 길이 하나라, 위험과
- * 보상이 같은 자리에 선다. 계단이 있는 방은 뺀다(지나는 길에 공짜로 얻게 된다).
- */
 export function pickSpecialRoom(
     level: Level,
     depth: number,
@@ -697,19 +658,6 @@ interface Laid {
     extraDoors: Pos[];
 }
 
-/*
- * ── 넷핵식 — NetHack 3.x `mklev.c`·`rect.c`·`sp_lev.c(dig_corridor)` 를 옮겼다.
- *
- * 빈 사각형 목록에서 하나를 골라 방을 놓고, 방과 그 둘레(XLIM·YLIM)를 뺀 나머지를 다시
- * 사각형으로 쪼갠다. 더 놓을 데가 없을 때까지. 방을 x 순으로 줄 세워 **옆 방끼리 잇고**,
- * 끊긴 데를 이어 붙인 뒤, 아무 두 방이나 몇 쌍 더 잇는다.
- *
- * **안 옮긴 것** — 규칙이 바뀌는 것이라 따로 정한다:
- *   - 숨은 복도 칸(SCORR): 필수 길에도 나서 「못 찾으면 막힌 판」이 된다.
- *   - 중간에 끊기는 여분 복도(`nxcor && !rn2(35)`): 「눈에 보이는 막다른 길은 비밀문 앞뿐」과 부딪힌다.
- *   - 복도의 바위(boulder), 문 상태(잠김·부서짐): 여는 수단이 아직 없다.
- * 비밀문은 로그식과 같은 규칙이다 — **여분 통로의 문만** 숨는다.
- */
 
 const XLIM = 4;
 const YLIM = 3;
@@ -777,7 +725,6 @@ function nhCreateRoom(rects: Box[], placed: Box[], rng: Rng): Box | null {
     return null;
 }
 
-/** 문을 낼 수 있는 벽인가 — 곁에 문이 붙어 있으면 안 된다(`okdoor`·`bydoor`). */
 function okDoor(tiles: Uint8Array, x: number, y: number): boolean {
     const t = get(tiles, x, y);
     if (t !== T.WALL_H && t !== T.WALL_V) return false;
@@ -911,7 +858,6 @@ function tryNethack(tiles: Uint8Array, roomAt: Int8Array, depth: number, rng: Rn
     }
     if (boxes.length < NH_MIN_ROOMS) return null;
 
-    // x 순으로 줄 세운다(`sort_rooms`) — 「옆 방끼리 잇기」가 이 순서를 탄다.
     boxes.sort((p, q) => p.lx - q.lx || p.ly - q.ly);
     const rooms: Room[] = boxes.map((b) => ({
         x: b.lx - 1,
@@ -952,7 +898,6 @@ function tryNethack(tiles: Uint8Array, roomAt: Int8Array, depth: number, rng: Rn
             }
         }
     }
-    // **여기까지가 필수 길이다.** 하나라도 떨어졌으면 이 층은 버리고 다시 짓는다.
     for (let i = 1; i < n; i++) if (uf.find(i) !== uf.find(0)) return null;
 
     if (n > 2) {
@@ -963,16 +908,10 @@ function tryNethack(tiles: Uint8Array, roomAt: Int8Array, depth: number, rng: Rn
             link(a, b, true);
         }
     }
-    // 여분 통로가 **필수 길의 문을 같이 쓴** 자리는 뺀다 — 그 문을 숨기면 필수 길이 끊긴다.
     const extraDoors = extras.filter((d) => !needed.some((q) => q.x === d.x && q.y === d.y));
     return { rooms, doorsOf, extraDoors };
 }
 
-/**
- * **로그식 뼈대** — 3×3 칸에 방 하나씩, 이웃한 칸끼리 잇는다. 원래의 생성기 그대로다.
- *
- * 난수를 뽑는 순서를 바꾸지 말 것 — 같은 시드가 같은 층이어야 한다.
- */
 function layRogue(tiles: Uint8Array, roomAt: Int8Array, depth: number, rng: Rng): Laid {
     const rooms: Room[] = [];
 
@@ -1082,21 +1021,11 @@ export function buildLevel(depth: number, rng: Rng, layout: Layout = pickLayout(
         for (const d of doorsOf[i]) linkDoorToMaze(tiles, r, d);
     });
 
-    // **비밀문은 「여분 통로」에만 난다.**
-    //
-    // 방의 문 개수로 고르면 안 된다 — 문이 둘인 방 A 와 문이 하나인 방 B 가 한 통로로
-    // 이어져 있을 때, A 쪽 문을 숨기면 B 로 가는 길이 통째로 사라진다. A 는 멀쩡한데
-    // B 가 갇히므로 방만 보고는 못 잡는다.
-    //
-    // 신장 트리 밖의 통로는 **없어도 층이 이어진다**는 것이 정의라, 거기 난 문은
-    // 숨겨도 안전하다. 그래서 비밀문은 언제나 **지름길**이고, 못 찾아도 판은 돈다.
     const secretChance = depth <= 2 ? 0 : Math.min(0.55, (depth - 2) * 0.06);
     for (const d of extraDoors) {
         if (rng.chance(secretChance)) put(tiles, d.x, d.y, T.SECRET);
     }
 
-    // 판 자국을 다듬는다. **비밀문을 정한 뒤**에 해야 한다 — 비밀문에 닿은 막다른 끝은
-    // 못 찾은 지름길이라 남겨야 하기 때문이다.
     joinDiagonals(tiles, rooms);
     pruneDeadEnds(tiles, rooms);
 
@@ -1130,16 +1059,10 @@ export function buildLevel(depth: number, rng: Rng, layout: Layout = pickLayout(
 
     level.upStairs = freeSpot(level, rng, [down]);
 
-    // 모루는 **층마다 하나.** 계단 둘을 피해 아무 데나 선다 — 어디 있는지는 걸어 보고
-    // 알아야 하고, 가는 길이 위험한 것이 이 자리의 값이다.
     level.anvil = freeSpot(level, rng, [down, level.upStairs]);
 
-    // 특수 방은 **모루 다음, 함정 앞**이다. 제단이면 모루를 그 방으로 옮기는데, 함정이
-    // 피해야 할 자리가 그 옮긴 뒤의 자리이기 때문이다.
     level.special = bigRoom ? null : pickSpecialRoom(level, depth, rng);
     if (level.special?.kind === "altar") {
-        // **제단에는 모루가 선다.** 그 방을 찾는 것이 곧 모루를 찾는 것이 되어, 「문이
-        // 하나뿐인 방에 들어간다」는 위험에 값이 붙는다.
         const spot = rng.pick(openTiles(level, level.rooms[level.special.room], [down, level.upStairs]));
         if (spot) level.anvil = spot;
     }
@@ -1200,7 +1123,6 @@ export function buildLevel(depth: number, rng: Rng, layout: Layout = pickLayout(
 }
 
 export const TRANSMUTE_ALTAR_CHANCE = 25;
-/** 제단 하나로 바꿀 수 있는 횟수 — 잡동사니를 몽땅 올려 층 드롭을 다시 뽑는 것을 막는다. */
 export const TRANSMUTE_ALTAR_USES = 3;
 
 function openShop(level: Level, ri: number): ShopState | null {
@@ -1226,13 +1148,6 @@ function openShop(level: Level, ri: number): ShopState | null {
     return { room: ri, door, home, rest, angry: false, debt: 0, till: startingTill(level.depth) };
 }
 
-/**
- * 두 칸 사이를 걸어서 갈 수 있는가 — 층이 끊기지 않았는지 재는 자다.
- *
- * **상하좌우 넷으로만 센다.** 실제 이동은 여덟 방향이지만 문을 대각으로 드나들 수는
- * 없으므로(원작 규칙), 넷으로 이어지는 것이 더 엄한 조건이다. 넷으로 이어지면
- * 여덟으로도 반드시 이어진다.
- */
 export function reachable(level: Level, from: Pos, to: Pos): boolean {
     const seen = new Uint8Array(MAP_W * MAP_H);
     const queue: Pos[] = [from];

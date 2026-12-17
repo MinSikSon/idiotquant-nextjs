@@ -40,28 +40,8 @@ export const ENTRUST_BASE = 6_000_000;
 
 export const ENTRUST_BY_ENERGY = 8_400_000;
 
-/**
- * 근거를 못 댔는데도 받아 준 경우 맡기는 비율.
- *
- * **거절하지 않은 것과 믿는 것은 다르다.** 어머니는 언제나 받아 주지만 그렇다고 전 재산을
- * 내놓지는 않는다. 이 값이 1 이면 근거를 대는 이유가 에너지 하나로 줄어든다.
- */
 export const BLIND_ENTRUST = 0.35;
 
-/**
- * 이 사람이 이번에 맡기는 돈. **맡은 돈이 0 에서 시작하는 게임의 심장이다.**
- *
- * ── 에너지가 곧 운용 규모다 ────────────────────────────────
- * 예전에는 2,500만원이 판이 열릴 때 손에 쥐어져 있었고 에너지는 보수율만 정했다. 이제
- * 에너지는 **얼마를 굴리게 되는지**까지 정한다. 그래서 「근거를 대고 맞힌다 → 에너지가
- * 오른다 → 더 큰 돈을 맡는다 → 보수가 커진다 → 빚이 줄어든다」 가 한 줄로 닫힌다.
- *
- * 반대쪽도 닫힌다 — 알바로 연명하면 에너지가 말라 맡기는 돈이 바닥을 기고, 그러면
- * 영업으로 돌아올 자리도 없어진다. 버티기만 하는 전략이 공짜가 아닌 이유다.
- *
- * @param energy 지금 에너지(0~100).
- * @param hadThesis 근거를 대고 권했는가.
- */
 export function entrustAmount(client: Client, energy: number, hadThesis: boolean): number {
     const t = Math.max(0, Math.min(100, energy)) / 100;
     const raw = (ENTRUST_BASE + ENTRUST_BY_ENERGY * t) * client.purse;

@@ -42,7 +42,6 @@ test('가격 없음·조회 중·잘못된 종가는 비교와 기준 선택에�
 });
 
 test('각 날짜 시총을 가장 최근 날짜의 상장주식 수로 나눈다', () => {
-  // 3대1 분할 뒤 증자로 주식 수가 300주에서 330주로 늘었다.
   const stock = { prices: {
     '2026-10-02': { price: 50, marketCap: 50 * 330 },
     '2026-10-01': { price: 120, marketCap: 120 * 100 },
@@ -58,7 +57,6 @@ test('실제 거래일의 시총만 사용하고 국내 억원을 원으로 변�
     { scan_date: '2026-10-08', market_cap: 10 }, { scan_date: '2026-10-09', market_cap: 12 },
   ] };
   assert.equal(historicalMarketCap(history, 'KR', '20261009'), 1_200_000_000);
-  // 미국 수집일은 한국 날짜이므로 같은 날짜의 미국 거래일로 취급하지 않는다.
   assert.equal(historicalMarketCap(history, 'US', '20261009'), undefined);
   assert.equal(historicalMarketCap(history, 'KR', '20261010'), undefined);
   assert.equal(historicalMarketCap({ ...history, success: false }, 'KR', '20261009'), undefined);
@@ -109,14 +107,12 @@ test('미국 종목은 공시 기준일 이후 분할이 없으면 당시 종가
   const adjusted = usDaily([['20170801', 340 / 15], ['20170804', 350 / 15], ['20170807', 355.17 / 15]]);
   const counts = [{ date: '2017-04-28', shares: 164000000 }, { date: '2017-08-01', shares: 168045000 }, { date: '2017-10-27', shares: 169000000 }];
   assert.equal(usHistoricalMarketCap(raw, adjusted, counts, '20170807'), 355.17 * 168045000);
-  // 공시 기준일이 시세 범위보다 앞서면 분할 여부를 확인할 수 없다.
   assert.equal(usHistoricalMarketCap(raw, adjusted, counts.slice(0, 1), '20170807'), undefined);
   assert.equal(usHistoricalMarketCap(raw, adjusted, [], '20170807'), undefined);
   assert.equal(usHistoricalMarketCap(raw, undefined, counts, '20170807'), undefined);
 });
 
 test('미국 종목은 공시 기준일과 가격일 사이에 분할이 있으면 시총을 만들지 않는다', () => {
-  // 2022-08-25 3대1 분할. 공시 주식 수는 분할 전 기준이다.
   const raw = usDaily([['20220819', 890], ['20220824', 891], ['20220825', 296], ['20220826', 288]]);
   const adjusted = usDaily([['20220819', 890 / 3], ['20220824', 891 / 3], ['20220825', 296], ['20220826', 288]]);
   const counts = [{ date: '2022-07-15', shares: 1000 }, { date: '2022-08-20', shares: 1040 }];

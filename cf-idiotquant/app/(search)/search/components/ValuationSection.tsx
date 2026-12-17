@@ -33,7 +33,7 @@ const MODEL_CONFIG = {
         ncavPrice > 0 && curPrice > 0
           ? `${((ncavPrice - curPrice) / ncavPrice * 100).toFixed(1)}%`
           : "—";
-      return [...base, { label: "안전마진율", value: margin }]; // i18n-ignore financial-labels 원문 키
+      return [...base, { label: "안전마진율", value: margin }];
     },
   },
   PBR: {
@@ -101,8 +101,6 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
 
   const models = useMemo(() => valuationModels(data, isUs), [data, isUs]);
 
-  // 축 요약 — 모델들이 제시한 적정주가와 현재가를 한 눈금 위에 세워, 지금 가격이 그 사이
-  // 어디쯤인지 바로 읽히게 한다. 위치는 반드시 가격에서 계산한다(눈대중 배치는 어긋난다).
   const axis = useMemo(() => {
     const rows = valuationSummary(models).map(row => ({
       ...row,
@@ -160,9 +158,6 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
             <span><i className={styles.currentKey} aria-hidden="true" />{axisReference}</span>
             <span><i className={styles.targetKey} aria-hidden="true" />{t("fairPrice")}</span>
           </div>
-          {/* 모델별 트랙 — 축과 목록을 한 줄에 합친다. 점과 이름이 같은 행에 있으면
-              "이 점이 어느 모델인지" 를 색으로 되짚을 필요가 없다.
-              모든 행이 같은 min~max 스케일을 쓰므로 세로로 곧장 비교된다. */}
           <div className={styles.axis}>
             {axis.curPrice > 0 && <div
               className={styles.referenceColumn}
@@ -292,7 +287,6 @@ function ModelCalculation({ modelType, result, currency, showScenarios }: ModelC
     <>
           <p className={styles.formula}>{t("formula", { formula: label(result.formula) })}</p>
 
-          {/* 핵심 지표 그리드 */}
           {extendedMetrics.length > 0 && (
             <dl className={styles.receipt}>
               {extendedMetrics.map((m: any, i: number) => (
@@ -304,7 +298,6 @@ function ModelCalculation({ modelType, result, currency, showScenarios }: ModelC
             </dl>
           )}
 
-          {/* 목표주가 테이블 */}
           <div className="relative overflow-x-auto">
             <table className={styles.scenarios}>
               <thead>
@@ -328,7 +321,6 @@ function ModelCalculation({ modelType, result, currency, showScenarios }: ModelC
                       <td>
                         <div className="flex items-center gap-2">
                           <span>
-                            {/* i18n-ignore 배수 원문 파싱 */}
                             {displayMultiplier.startsWith("영구성장 ") ? t("perpetualGrowth", { value: displayMultiplier.slice(5, -1) })
                               : /^PEG [\d.]+배 기준$/.test(displayMultiplier) ? t("pegScenario", { value: displayMultiplier.split(" ")[1].slice(0, -1) })
                               : formatValuationTextValue(displayMultiplier, locale)}

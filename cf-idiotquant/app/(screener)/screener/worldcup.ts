@@ -42,7 +42,6 @@ export function worldcupFilters(answers: readonly (WorldcupAnswer | undefined)[]
 }
 
 export function worldcupRounds(country: 'KR' | 'US', t: WorldcupTranslate) {
-    // 문구는 사전 screener.worldcup.<라운드>.* 에 있다. 순서가 답변 자리(answers[0..2])다.
     return (['profit', 'per', 'pbr'] as const).map(id => ({
         label: t(`${id}.label`), question: t(`${id}.question`),
         context: t(id === 'profit' ? `profit.context${country}` : `${id}.context`),

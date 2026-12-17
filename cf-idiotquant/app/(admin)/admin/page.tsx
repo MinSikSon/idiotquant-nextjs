@@ -86,7 +86,6 @@ export default function AdminPage() {
       />
       <main className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-5")}>
 
-      {/* 관리 메뉴 링크 */}
       <div className="flex flex-wrap gap-2">
         <Link
           href="/admin/ticker-map"
@@ -120,7 +119,6 @@ export default function AdminPage() {
 
       <OpenDartUsage />
 
-      {/* 재가입 쿨다운 설정 */}
       <div className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-5">
         <div className="flex items-center gap-2 mb-1">
           <Clock size={14} className="text-neutral-600 dark:text-neutral-300" />
@@ -148,7 +146,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: t("totalMembers"),  value: users.length },

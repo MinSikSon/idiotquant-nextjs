@@ -9,7 +9,6 @@ const pollingSource = ts.transpileModule(readFileSync(new URL('../lib/utils/useP
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
-// 공통 Provider를 실행하고 React 렌더링·라우터 경계만 대체한다.
 function harness(initialUser: string | null = 'paid', granted = true, initialPath = '/compare', role: 'user' | 'admin' = 'user') {
   const slots: any[] = [];
   let cursor = 0;

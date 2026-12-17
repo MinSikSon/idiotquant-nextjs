@@ -86,7 +86,6 @@ test("잔여 예산은 선정 상태·풀 ON/OFF와 무관하게 운용 풀별�
     assert.equal(result.budgetSellRatio, 10);
     assert.equal(result.budgetStocks, 5);
     assert.equal(result.budgetPools, 3);
-    // 풀을 꺼도 적립된 예산은 사라지지 않는다.
     const paused = fundingMetrics({ ...current, groups: current.groups!.map(group => ({ ...group, is_trading_active: false })) }, 1000);
     assert.equal(paused.budgetTotal, 18600);
     assert.equal(paused.budgetPools, 3);

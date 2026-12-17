@@ -27,7 +27,6 @@ export function isValuationEligible(item: ValuationStock, country = item.country
     if (item.ncav_ratio != null && !Number.isFinite(item.ncav_ratio)) return false;
     if (item.current_assets != null && item.total_liabilities != null && (item.market_cap ?? 0) > 0 && item.ncav_ratio != null) {
         const ratio = (item.current_assets - item.total_liabilities) / item.market_cap!;
-        // 수집 NCAV 비율은 소수점 다섯 자리로 저장된다.
         if (Math.abs(ratio - item.ncav_ratio) > 0.0000051) return false;
     }
     if ((item.ncav_ratio ?? 0) >= 1 && (item.bps ?? 0) > 0 && (item.last_price ?? 0) > 0 &&

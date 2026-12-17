@@ -51,7 +51,6 @@ test('비교 검색은 NET을 부분 일치 티커보다 우선하고 클라우�
     const markets = ['nasdaq', 'nyse', 'amex'];
     const symbols: string[] = markets.flatMap(market => readSymbols(market));
     const stocks = markets.flatMap(market => readSymbols(market, true));
-    // 이전 비교 페이지의 선착순 5개 결과에서는 NET이 빠졌다.
     assert.equal(symbols.filter(symbol => symbol.toLowerCase().includes('net')).slice(0, 5).includes('NET'), false);
     const index = buildStockSearchIndex(symbols, stocks);
     for (const query of ['NET', 'net', 'Cloudflare', '클라우드플레어', 'ㅋㄹㅇㄷㅍㄹㅇ']) {

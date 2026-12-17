@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-// 💡 중요: Cloudflare에서 실행하려면 Edge Runtime을 반드시 명시해야 합니다.
 export const runtime = "edge";
 
 export async function GET(req: Request) {

@@ -62,7 +62,7 @@ export function resolveAllStrategies(item: DailyItem): string[] {
     return Array.from(base);
 }
 
-export const SYNTHETIC_NOTE = '현재가 기준 보간 데이터 포함'; // i18n-ignore 코드값
+export const SYNTHETIC_NOTE = '현재가 기준 보간 데이터 포함';
 
 export function getDayKor(yyyymmdd: string, locale = 'ko'): string {
     const d = new Date(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8));
@@ -87,10 +87,8 @@ export function fillDateGaps<T extends { date: string }>(data: T[], numericKeys:
             for (let j = 1; j < days; j++) {
                 const t = j / days;
                 const nd = new Date(d0); nd.setDate(nd.getDate() + j);
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const pt: any = { ...data[i], date: fmtD(nd), estimated: true };
                 for (const k of numericKeys) {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     pt[k] = safeNum((data[i] as any)[k]) + (safeNum((data[i + 1] as any)[k]) - safeNum((data[i] as any)[k])) * t;
                 }
                 out.push(pt);

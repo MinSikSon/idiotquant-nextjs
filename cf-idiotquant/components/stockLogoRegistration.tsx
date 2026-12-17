@@ -77,8 +77,6 @@ export function StockLogoRegistration({ ticker, name, onClose, onSaved }: {
         </label>
         {preview && <div className="space-y-2">
           <div className="flex h-28 items-center justify-center rounded-lg bg-neutral-200 p-4 dark:bg-neutral-700">
-            {/* 서버가 수집하고 PNG로 변환한 data URL만 표시한다. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt={t("previewAlt", { name })} className="max-h-full max-w-full object-contain" />
           </div>
           <p className="text-xs text-neutral-500">{t("previewHint")}</p>

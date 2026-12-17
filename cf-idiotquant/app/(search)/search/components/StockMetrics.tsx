@@ -117,7 +117,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
   return (
     <div className={cn(ui.surface, styles.compact, "w-full flex flex-col")}>
 
-      {/* ── 헤더 ── */}
       <div className={cn(ui.sectionHead, styles.header)}>
         <div className="flex items-center gap-x-2.5 md:gap-x-6">
           <div className="w-7 h-7 bg-surface-canvas dark:bg-surface-dark-card rounded-lg flex items-center justify-center border border-neutral-200 dark:border-surface-dark-border shrink-0">
@@ -147,7 +146,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
         </div>
       </div>
 
-      {/* ── 상장폐지 의심 배너 ── */}
       {isDelistedSuspect && (
         <div className="px-0 sm:px-5 py-3 bg-red-50 dark:bg-red-950/20 border-b border-red-200 dark:border-red-900/30 flex items-center gap-x-6">
           <AlertTriangle size={14} className="text-red-500 dark:text-red-400 shrink-0" />
@@ -157,10 +155,8 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
         </div>
       )}
 
-      {/* ── 콘텐츠 ── */}
       <div className="flex-1 p-3 space-y-2">
 
-        {/* 밸류에이션 지표 */}
         {valuationMetrics.length > 0 && (
           <div>
             <SectionLabel icon={<Layers size={11} />} label={t("perShareGroup")} />
@@ -170,7 +166,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
           </div>
         )}
 
-        {/* 시장 데이터 */}
         {volumeMetrics.length > 0 && (
           <div>
             <SectionLabel icon={<Activity size={11} />} label={t("marketGroup")} />

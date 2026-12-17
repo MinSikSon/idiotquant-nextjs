@@ -2,7 +2,7 @@
 export const getMarketInfo: any = async (date: string) => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/market-info?date=${date}`
     const options: RequestInit = {
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
         headers: {
         }
     }
@@ -17,7 +17,6 @@ export const setMarketInfoList: any = async (dateList: string[]) => {
         method: "POST",
         headers: {
             "Content-Type": "test/plain;charset=UTF-8",
-            // 'Content-Type': 'application/json',
         },
         body: JSON.stringify(dateList),
     };
@@ -29,7 +28,7 @@ export const setMarketInfoList: any = async (dateList: string[]) => {
 export const getMarketInfoList: any = async () => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/market-info-list`
     const options: RequestInit = {
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
         headers: {
         }
     }

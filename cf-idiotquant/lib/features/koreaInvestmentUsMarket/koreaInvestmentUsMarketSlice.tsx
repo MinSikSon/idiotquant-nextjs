@@ -763,7 +763,6 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                     console.log(`[reqPostOrderUs] rejected`);
                     state.state = "rejected";
 
-                    // 🔥 [핵심 교정] 필수 프로퍼티 유실을 막기 위해 기존 state.usOrder 구조를 스프레드(... ) 합니다.
                     state.usOrder = {
                         ...state.usOrder,
                         ...(action.payload || {}),

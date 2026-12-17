@@ -1,16 +1,3 @@
-// 손패를 돌린다. **덱은 이제 내가 겪은 장면들이다.**
-//
-// 예전 `RoguelikeManager` 는 카드에 강화 단계가 있었고, 3·6·9턴에 셋 중 하나를 고르게
-// 했고, 같은 카드 셋을 합쳤고, 인사이트로 유물과 카드를 해금했다. 그 다섯이 전부
-// 사라졌다 — 모으는 방식이 **조건 달성** 하나로 바뀌었기 때문이다(`core/situations.ts`).
-//
-//   유물        → 없앤다. 모으는 것은 하나뿐이어야 한다
-//   보상 턴     → 조건을 채운 그 자리에서 온다
-//   합성        → 겪은 장면은 하나뿐이라 같은 카드가 두 장이 안 나온다
-//   해금        → 겪는 것 자체가 해금이다
-//   경력 인사이트 → 쓸 데가 없어졌다. 진행도는 회차와 수집률이 말한다
-//
-// 남은 것은 이 파일이 하는 일 하나다: **여섯 장을 섞어 셋씩 돌린다.**
 
 import type { StrategyCard, TurnBuff } from "./types";
 import { NO_BUFF } from "./types";
@@ -64,7 +51,6 @@ export class DeckManager {
 
     constructor(seed: number, loadout: readonly string[]) {
         this.rand = mulberry32(seed >>> 0);
-        // 없는 id 는 조용히 버린다 — 저장된 덱이 정의보다 오래됐을 수 있다.
         this.loadout = loadout.filter(id => SITUATION_BY_ID[id]).slice(0, LOADOUT_SIZE);
         this.reshuffle();
     }

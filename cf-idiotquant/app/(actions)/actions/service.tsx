@@ -23,5 +23,5 @@ export async function useCoreService() {
         "UPDATE usage_limits SET usageCount = usageCount + 1 WHERE userId = ?"
     ).bind(session.user.id).run();
 
-    return { success: true, data: "서비스 결과값..." }; // i18n-ignore: 호출부 없는 자리표시 값
+    return { success: true, data: "서비스 결과값..." };
 }

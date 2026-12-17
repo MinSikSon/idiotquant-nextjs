@@ -18,7 +18,6 @@ const pollingSource = transpile('../lib/utils/usePolling.ts');
 const querySource = transpile('../lib/utils/clientQuery.ts');
 const stockRowSource = transpile('../components/watchlist-stock-row.tsx');
 
-// 홈 컴포넌트를 실행하고 네트워크와 React 상태 경계만 제어한다.
 function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") {
     const slots: any[] = [];
     let cursor = 0;

@@ -58,8 +58,6 @@ export default function ProfilePage() {
     const isAdmin = realAdmin && !viewAsUser;
 
     const DELETE_CONFIRM_PHRASE = t("deletePhrase");
-    // 회원 탈퇴는 한 단계 안에 둔다. 가입 직후 화면에서 가장 큰 액션이 계정 삭제일 이유가 없다.
-    // 경로를 없애는 것이 아니라 실수로 누를 자리에서 치우는 것이다.
     const [showDanger, setShowDanger] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -179,7 +177,6 @@ export default function ProfilePage() {
                     </section>
                     <section aria-labelledby="account-settings" className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
                         <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">{t("accountSettings")}</h2>
-                        {/* Profile card */}
                         <div className="overflow-hidden">
                             {(session.user?.name || session.user?.email || isMasterUser) && (
                                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-4 text-sm text-neutral-600 dark:text-neutral-300">
@@ -234,7 +231,6 @@ export default function ProfilePage() {
                             </Link>
                         )}
 
-                        {/* Admin: Portfolio section */}
                         {isMasterUser && (
                             <div className="overflow-hidden">
                                 <div className="px-5 pt-4 pb-1">
@@ -271,11 +267,8 @@ export default function ProfilePage() {
                             </div>
                         )}
 
-                        {/* 오늘 남은 무료 한도. 미리보기(viewAsUser) 중에는 접는다 — 일반 사용자에게
-                            보일 화면을 확인하는 모드이므로, 관리자에게만 보이는 칸은 그때 없어야 한다. */}
                         {isAdmin && <UsageCard />}
 
-                        {/* Admin section — 미리보기 중에도 이 칸만은 남는다(끌 자리가 필요하다) */}
                         {realAdmin && (
                             <div className="overflow-hidden">
                                 <div className="px-5 pt-4 pb-1">
@@ -299,8 +292,6 @@ export default function ProfilePage() {
                                         </Link>
                                     )}
 
-                                    {/* 일반 사용자 화면으로 보기 — 관리자 전용 메뉴와 조회 기능을 접어 두고 본다.
-                                        권한은 그대로다: 주소를 직접 치면 관리자 화면이 열린다. */}
                                     <button
                                         type="button"
                                         onClick={() => setViewAsUser(!viewAsUser)}
@@ -339,7 +330,6 @@ export default function ProfilePage() {
                             </div>
                         )}
 
-                        {/* Account actions */}
                         <div className="overflow-hidden">
                             <div className="px-5 pt-4 pb-1">
                                 <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
@@ -360,8 +350,6 @@ export default function ProfilePage() {
 
                             <div className="border-t border-neutral-200/70 dark:border-border-subtle-dark" />
 
-                            {/* 탈퇴는 접어 둔다 — 로그아웃 바로 아래에서 가장 큰 빨간 버튼일 이유가 없다.
-                                열려 있는 동안에는 지금과 똑같이 동작한다. */}
                             {!showDanger && !confirmingDelete ? (
                                 <button
                                     onClick={openAccountSettings}
@@ -370,8 +358,6 @@ export default function ProfilePage() {
                                     {t("moreSettings")}
                                 </button>
                             ) : !confirmingDelete ? (
-                                // 잠금은 미리보기와 무관하게 **실제 역할**로 판단한다 — 화면을
-                                // 접었다고 못 하던 일이 되면 안 된다.
                                 <button
                                     onClick={() => setConfirmingDelete(true)}
                                     disabled={realAdmin}

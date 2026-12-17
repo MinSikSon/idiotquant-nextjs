@@ -1,4 +1,3 @@
-// Rebuild after updating the exchange symbol metadata: node --experimental-strip-types --import ./test/register.mjs scripts/build-non-equity-symbols.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 import { isNonEquityName } from '../lib/utils/stockValuationEligibility.ts';
 

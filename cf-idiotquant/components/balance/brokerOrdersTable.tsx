@@ -22,8 +22,8 @@ const queryTimeFormat = new Intl.DateTimeFormat("en-GB", {
 export function brokerOrderSide(code: unknown, name?: string): OrderSide | undefined {
   if (code === "02") return "buy";
   if (code === "01") return "sell";
-  if (name?.includes("매수")) return "buy"; // i18n-ignore 증권사가 주는 한글 값
-  if (name?.includes("매도")) return "sell"; // i18n-ignore 증권사가 주는 한글 값
+  if (name?.includes("매수")) return "buy";
+  if (name?.includes("매도")) return "sell";
 }
 
 export type BrokerOrder = {

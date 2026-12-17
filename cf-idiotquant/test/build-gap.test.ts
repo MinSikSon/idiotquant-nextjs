@@ -1,8 +1,3 @@
-// 판정 — **분석 화면의 「내 빌드와 비교」가 스크리너와 같은 말을 하는가.**
-//
-// 카드는 스크리너에 저장한 빌드(DiscoveryRecipe)로 종목을 재고, 조건마다 「주가 ○○원 이하면 통과」를
-// 적는다. 그 경계 바로 안쪽과 바깥쪽으로 주가를 옮긴 줄을 스크리너 필터(applyDiscovery)에 넣어,
-// 판정이 정확히 거기서 뒤집히는지 본다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,7 +8,7 @@ import { EMPTY_BUILD, type ConditionId } from "@/app/(screener)/screener/build";
 
 const ROW = {
     ticker: "012345", name: "샘플", country: "KR", scan_date: "2026-12-11",
-    last_price: 12340, per: 14.2, pbr: 0.6, ncav_ratio: 0.8, market_cap: 1200, // 국내 스캔은 억원 단위
+    last_price: 12340, per: 14.2, pbr: 0.6, ncav_ratio: 0.8, market_cap: 1200,
     eps: 869, bps: 20567, w52_hgpr: 16000, w52_lwpr: 9000, acml_tr_pbmn: 4_100_000_000,
 };
 
@@ -57,7 +52,6 @@ test("빌드 전체 판정과 구간이 스크리너 결과와 같다", () => {
     const gap = buildGap(ROW, "KR", r)!;
     assert.equal(gap.passesAll, inScreener(ROW, r));
     assert.equal(gap.passesAll, false);
-    // PER 10배 → 12,340 × 10 / 14.2 ≈ 8,690원, 시총 500억 → 12,340 × 500 / 1,200 ≈ 5,142원
     assert.equal(Math.round(gap.window!.max!), 8690);
     assert.equal(Math.round(gap.window!.min!), 5142);
     assert.ok(inScreener(at(8600), r));

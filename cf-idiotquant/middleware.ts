@@ -5,9 +5,6 @@ import { isAiAgentRequest } from '@/lib/aiAgent';
 
 const { auth } = NextAuth(authConfig);
 
-// auth((req) => ...) 패턴: req.auth에 JWT 세션이 올바르게 주입됨.
-// 기존 export async function + export default 이중 구조에서
-// export default가 실제 미들웨어로 사용되면서 authorized 콜백 없이 모든 경로를 허용하던 버그 수정.
 export default auth((req: any) => {
     if (isAiAgentRequest(req.headers)) {
         return new NextResponse("AI 에이전트를 통한 접근은 허용되지 않습니다. 브라우저에서 직접 이용해 주세요.", {
@@ -65,7 +62,6 @@ export default auth((req: any) => {
         path === "/mailing" ||
         path === "/api/mailing-preview" ||
         path === "/api/screener-trial" ||
-        // 검색엔진이 들어오는 문이다. 로그인으로 돌려보내면 색인 자체가 안 된다.
         path === "/quant" ||
         path === "/analyze" ||
         path === "/share" ||

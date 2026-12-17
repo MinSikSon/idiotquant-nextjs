@@ -4,7 +4,6 @@ import type { HomeStock } from "./homeStockPreview";
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
-/** 첫 화면에서 실제 확인할 수 있는 세 가지 조건과 기초 위험 신호만 판정한다. */
 export function homeCandidateFacts(stock: HomeStock, now = new Date()) {
     const income = finite(stock.net_income) && stock.net_income !== 0 ? stock.net_income : null;
     const eps = finite(stock.eps) ? stock.eps : null;

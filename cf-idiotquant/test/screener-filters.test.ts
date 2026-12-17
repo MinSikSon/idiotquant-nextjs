@@ -1,7 +1,3 @@
-// 스크리너의 판단부 — 어떤 종목을 남기고 어떤 순서로 세우는가.
-//
-// 이 로직이 어긋나면 사용자는 "잘못된 종목 목록"을 보게 되는데, 화면은 멀쩡히
-// 그려지므로 아무도 알아채지 못한다. 그래서 여기를 건다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,17 +16,13 @@ test("member mail picks the top build stocks, ranked by the skills the build spe
             ...Array.from({ length: 6 }, (_, index) => ({ ticker: `CHEAP${index}`, country, eps: 1, net_income: 1, per: 10 + index, pbr: 0.4 + index / 10, ncav_ratio: 0.1 - index / 100 })),
         ];
         const tickers = (build: Build) => mailingPicks(rows, country, build).stocks.map(({ ticker }) => ticker);
-        // 빈 빌드는 거르지 않고 NCAV 비율 순서로 다섯 개만 싣는다.
         assert.deepEqual(tickers(EMPTY_BUILD), ["DEAR", "LOSS", "PASS", "CHEAP0", "CHEAP1"]);
         assert.equal(mailingPicks(rows, country, EMPTY_BUILD).count, rows.length);
-        // 흑자만 찍으면 줄 세울 스킬이 없어 NCAV 순서를 지킨다.
         assert.deepEqual(tickers({ ...EMPTY_BUILD, profit: 1 }), ["DEAR", "PASS", "CHEAP0", "CHEAP1", "CHEAP2"]);
-        // PBR 1레벨(1.0배 이하)을 찍으면 PBR이 낮은 순서로 선다.
         const cheap = { ...EMPTY_BUILD, pbr: 1, profit: 1 };
         assert.deepEqual(tickers(cheap), ["CHEAP0", "CHEAP1", "CHEAP2", "CHEAP3", "CHEAP4"]);
         assert.equal(mailingPicks(rows, country, cheap).count, 7);
         assert.equal(mailingPicks(rows, country, cheap).screener, `/screener?b=${country === "US" ? "u" : "k"}100100000000000`);
-        // PER에 PBR보다 많이 찍으면 PER이 낮은 PASS가 앞으로 온다.
         const earnings = { ...EMPTY_BUILD, pbr: 1, per: 2 };
         assert.equal(tickers(earnings)[0], "PASS");
         assert.ok(tickers(earnings).length <= MAILING_PICKS_PER_MARKET);
@@ -49,7 +41,6 @@ test("mail build digits follow the skill tree rules", () => {
     assert.equal(readBuildDigits("00000000001"), null, "거래 스킬 없이 극단값을 찍은 코드");
 });
 
-/** 아무것도 안 거르는 기본값. 테스트마다 한 조건씩만 켠다. */
 const none = (over: Partial<ScreenerFilters> = {}): ScreenerFilters => ({
     strategies: new Set(), q: "",
     excludeHoldings: false, excludeDeficit: false, excludePreferred: false, excludeAdr: false,
@@ -69,9 +60,7 @@ const stock = (over: Record<string, any> = {}) => ({
 
 const names = (list: any[]) => list.map(i => i.name);
 
-/* ── 값 뽑기 ─────────────────────────────────────────────────── */
 test("safeNum 은 숫자가 아닌 값을 0 으로 — 필터가 NaN 으로 무너지지 않는다 · ROE = EPS ÷ BPS × 100, bps 가 없으면 0", () => {
-    // ── safeNum 은 숫자가 아닌 값을 0 으로 — 필터가 NaN 으로 무너지지 않는다
     {
         assert.equal(safeNum("123"), 123);
         assert.equal(safeNum(null), 0);
@@ -79,7 +68,6 @@ test("safeNum 은 숫자가 아닌 값을 0 으로 — 필터가 NaN 으로 무�
         assert.equal(safeNum("없음"), 0);
     }
 
-    // ── ROE = EPS ÷ BPS × 100, bps 가 없으면 0
     {
         assert.equal(roeOf({ eps: 5000, bps: 50000 }), 10);
         assert.equal(roeOf({ eps: 5000, bps: 0 }), 0);
@@ -88,15 +76,13 @@ test("safeNum 은 숫자가 아닌 값을 0 으로 — 필터가 NaN 으로 무�
 });
 
 test("그레이엄 수 — PER × PBR < 22.5, 음수는 통과시키지 않는다 · 시장 이름을 한 가지 표기로 모은다", () => {
-    // ── 그레이엄 수 — PER × PBR < 22.5, 음수는 통과시키지 않는다
     {
-        assert.equal(grahamOk({ per: 10, pbr: 2 }), true);    // 20
-        assert.equal(grahamOk({ per: 10, pbr: 3 }), false);   // 30
-        assert.equal(grahamOk({ per: -5, pbr: 1 }), false);   // 적자
+        assert.equal(grahamOk({ per: 10, pbr: 2 }), true);
+        assert.equal(grahamOk({ per: 10, pbr: 3 }), false);
+        assert.equal(grahamOk({ per: -5, pbr: 1 }), false);
         assert.equal(grahamOk({ per: 10, pbr: 0 }), false);
     }
 
-    // ── 시장 이름을 한 가지 표기로 모은다
     {
         assert.equal(marketOf({ market: "코스닥" }), "KOSDAQ");
         assert.equal(marketOf({ market: "KOSDAQ GLOBAL" }), "KOSDAQ");
@@ -106,14 +92,12 @@ test("그레이엄 수 — PER × PBR < 22.5, 음수는 통과시키지 않는�
 });
 
 test("업종은 sector 를 먼저 보고 옛 응답의 industry 로 폴백한다 · 우선주 판별 — 본주는 남기고 우선주만 걸러낸다", () => {
-    // ── 업종은 sector 를 먼저 보고 옛 응답의 industry 로 폴백한다
     {
         assert.equal(sectorOf({ sector: "화학" }), "화학");
         assert.equal(sectorOf({ industry: "화학" }), "화학");
         assert.equal(sectorOf({}), "");
     }
 
-    // ── 우선주 판별 — 본주는 남기고 우선주만 걸러낸다
     {
         for (const n of ["삼성전자우", "현대차2우B", "LG화학우"]) {
             assert.equal(isPreferredStock(n), true, n);
@@ -121,22 +105,18 @@ test("업종은 sector 를 먼저 보고 옛 응답의 industry 로 폴백한다
         for (const n of ["삼성전자", "우리금융지주", "한국우주항공"]) {
             assert.equal(isPreferredStock(n), false, n);
         }
-        // 티커가 있으면 코드 끝자리로 가린다. 이름이 '우'로 끝나는 보통주를 우선주로 보지 않는다.
         assert.equal(isPreferredStock("이오플로우", "294090"), false);
         assert.equal(isPreferredStock("삼성전자우", "005935"), true);
         assert.equal(isPreferredStock("미래에셋증권2우B", "00680K"), true);
     }
 });
 
-/* ── 필터 ────────────────────────────────────────────────────── */
 test("적자 제외는 EPS 가 양수인 것만 남긴다 · 지주·우선주 제외", () => {
-    // ── 적자 제외는 EPS 가 양수인 것만 남긴다
     {
         const list = [stock({ name: "흑자", eps: 100 }), stock({ name: "적자", eps: -100 }), stock({ name: "0", eps: 0 })];
         assert.deepEqual(names(applyFilters(list, none({ excludeDeficit: true }))), ["흑자"]);
     }
 
-    // ── 지주·우선주 제외
     {
         const list = [stock({ name: "삼성전자", ticker: "005930" }), stock({ name: "삼성홀딩스", ticker: "000120" }), stock({ name: "삼성전자우", ticker: "005935" })];
         assert.deepEqual(names(applyFilters(list, none({ excludeHoldings: true }))), ["삼성전자", "삼성전자우"]);
@@ -145,7 +125,6 @@ test("적자 제외는 EPS 가 양수인 것만 남긴다 · 지주·우선주 �
 });
 
 test("업종·시장은 고른 것만 남긴다 · 여러 전략은 모두 충족해야 남는다", () => {
-    // ── 업종·시장은 고른 것만 남긴다
     {
         const list = [
             stock({ name: "가", sector: "화학", market: "KOSPI" }),
@@ -155,9 +134,7 @@ test("업종·시장은 고른 것만 남긴다 · 여러 전략은 모두 충�
         assert.deepEqual(names(applyFilters(list, none({ markets: new Set(["KOSDAQ"]) }))), ["나"]);
     }
 
-    // ── 여러 전략은 모두 충족해야 남는다
     {
-        // 저PBR(pbr<0.5) 과 저PER(per<10, eps>0) 둘 다 만족 / 하나만 만족
         const both = stock({ name: "둘다", pbr: 0.4, per: 8, eps: 100 });
         const onlyPbr = stock({ name: "PBR만", pbr: 0.4, per: 30, eps: 100 });
         const list = [both, onlyPbr];
@@ -169,15 +146,12 @@ test("업종·시장은 고른 것만 남긴다 · 여러 전략은 모두 충�
 });
 
 test("값을 모르는 종목은 유동성·52주 조건에서 통과시킨다 · 조건을 여러 개 걸면 모두 만족하는 것만 남는다", () => {
-    // ── 값을 모르는 종목은 유동성·52주 조건에서 통과시킨다
     {
-        // 수집이 덜 된 구간에서 "모르는 것"을 "조건 위반"으로 보면 목록이 통째로 빈다.
-        const unknown = stock({ name: "미수집" });   // acml_tr_pbmn·w52 없음
+        const unknown = stock({ name: "미수집" });
         assert.equal(applyFilters([unknown], none({ minTrAmt: 10 })).length, 1);
         assert.equal(applyFilters([unknown], none({ maxW52Pos: 25 })).length, 1);
     }
 
-    // ── 조건을 여러 개 걸면 모두 만족하는 것만 남는다
     {
         const list = [
             stock({ name: "다만족", pbr: 0.4, per: 8, eps: 100, bps: 100000, ncav_ratio: 1.2 }),
@@ -224,19 +198,16 @@ test("미국 회사명과 티커로 지주사·우선주를 제외한다", () =>
     assert.deepEqual(names(applyFilters(list, none({ country: "US", excludePreferred: true }))), ["ABC Corp", "ABC Holdings"]);
 });
 
-/* ── 정렬 ────────────────────────────────────────────────────── */
 test("ROE 를 모르는 종목은 맨 아래로 — 0 으로 두면 적자 사이에 섞여 올라온다 · 값이 없는 종목은 0 으로 세어 내림차순 끝에 놓인다", () => {
-    // ── ROE 를 모르는 종목은 맨 아래로 — 0 으로 두면 적자 사이에 섞여 올라온다
     {
         const list = [
-            stock({ name: "높음", eps: 5000, bps: 25000 }),   // 20%
-            stock({ name: "모름", eps: 5000, bps: 0 }),        // 값 없음
-            stock({ name: "적자", eps: -5000, bps: 50000 }),   // -10%
+            stock({ name: "높음", eps: 5000, bps: 25000 }),
+            stock({ name: "모름", eps: 5000, bps: 0 }),
+            stock({ name: "적자", eps: -5000, bps: 50000 }),
         ];
         assert.deepEqual(names(sortList([...list], "roe", "desc")), ["높음", "적자", "모름"]);
     }
 
-    // ── 값이 없는 종목은 0 으로 세어 내림차순 끝에 놓인다
     {
         const list = [stock({ name: "있음", per: 10 }), stock({ name: "없음", per: null })];
         assert.deepEqual(names(sortList([...list], "per", "desc")), ["있음", "없음"]);

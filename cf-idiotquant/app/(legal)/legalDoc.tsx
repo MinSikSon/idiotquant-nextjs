@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 
-/** 키를 문자열로 조합해 읽기 때문에, 사전 스키마 없는 느슨한 번역 함수 모양으로 쓴다. */
 export type Translator = {
     (key: string, values?: Record<string, unknown>): string;
     raw(key: string): unknown;
@@ -52,7 +51,6 @@ export async function LegalHeader({ title }: { title: string }) {
     );
 }
 
-/** 사전의 sN 구역(title + intro? + body? + items? + outro?)을 순서대로 그린다. */
 export function Sections({ t, ids, highlight = [], values = {} }: { t: Translator; ids: string[]; highlight?: string[]; values?: Record<string, string> }) {
     return <>{ids.map(id => (
         <Section key={id} title={t(`${id}.title`)} highlight={highlight.includes(id)}>

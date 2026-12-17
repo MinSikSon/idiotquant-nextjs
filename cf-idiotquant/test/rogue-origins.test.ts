@@ -19,7 +19,6 @@ test("7대 출신(직업) 목록 및 스탯이 올바르게 정의되어 있다"
     }
     assert.equal(ORIGINS.knight.advancedSkillKind, "passive");
     
-    // ── 모든 직업이 20% 확률로 자신의 반지의 제왕 무기를 장착한다
     for (const origin of ORIGIN_LIST) {
         const rare = RARE_STARTS[origin.id];
         let count = 0;
@@ -50,39 +49,32 @@ test("7대 출신(직업) 목록 및 스탯이 올바르게 정의되어 있다"
         assert.equal(held?.type, rare.type, `${origin.id}: 저장을 읽으면 희귀 장착 무기가 사라진다`);
     }
 
-    // Knight
     assert.equal(ORIGINS.knight.name, "왕실 근위대");
     assert.equal(ORIGINS.knight.baseHp, 14);
     assert.equal(ORIGINS.knight.baseStr, 16);
 
-    // Rogue
     assert.equal(ORIGINS.rogue.name, "지하 도적");
     assert.equal(ORIGINS.rogue.baseHp, 11);
     assert.equal(ORIGINS.rogue.baseStr, 13);
 
-    // Alchemist
     assert.equal(ORIGINS.alchemist.name, "방랑 연금술사");
     assert.equal(ORIGINS.alchemist.baseHp, 12);
     assert.equal(ORIGINS.alchemist.baseStr, 11);
 
-    // Scholar
     assert.equal(ORIGINS.scholar.name, "고서 연구자");
     assert.equal(ORIGINS.scholar.baseHp, 10);
     assert.equal(ORIGINS.scholar.baseStr, 9);
 
-    // Ranger (NetHack) — 활을 쥐고 화살 묶음을 든 채 시작한다
     assert.equal(ORIGINS.ranger.name, "변방 레인저");
     assert.equal(ORIGINS.ranger.baseHp, 12);
     assert.equal(ORIGINS.ranger.baseStr, 16);
     assert.equal(ORIGINS.ranger.advancedSkillKind, "passive");
 
-    // Archeologist (NetHack) — 곡괭이를 쥐고 시작한다
     assert.equal(ORIGINS.archeologist.name, "유적 고고학자");
     assert.equal(ORIGINS.archeologist.baseHp, 12);
     assert.equal(ORIGINS.archeologist.baseStr, 15);
     assert.equal(ORIGINS.archeologist.advancedSkillKind, "passive");
 
-    // Elementalist — 정령을 부르는 것은 직업 특성이다
     assert.equal(ORIGINS.elementalist.name, "정령술사");
     assert.equal(ORIGINS.elementalist.baseHp, 11);
     assert.equal(ORIGINS.elementalist.baseStr, 9);
@@ -137,7 +129,6 @@ test("왕실 근위대(Knight) 시작 장비 및 철벽의 자세 패시브 동�
     assert.equal(s.heroes[0].maxHp, 14);
     assert.equal(s.heroes[0].str, 16);
 
-    // 시작 장비 확인 (철퇴, 사슬 고리 갑옷, 식량)
     const mace = s.heroes[0].pack.find((p) => p.kind === "weapon" && p.type === "mace");
     const armor = s.heroes[0].pack.find((p) => p.kind === "armor" && p.type === "ring mail");
     assert.ok(mace, "철퇴가 있어야 함");
@@ -145,12 +136,10 @@ test("왕실 근위대(Knight) 시작 장비 및 철벽의 자세 패시브 동�
     assert.equal(mace.plusHit, 1);
     assert.equal(armor.plusArmor, 1);
 
-    // 기본 방어력
     const baseDef = heroDefense(s.heroes[0]);
     assert.equal(heroArmorClass(s.heroes[0]), 10 - baseDef, "Rogue식 방어 등급이 실제 방어력과 어긋난다");
     assert.equal(s.heroes[0].guarded, false);
 
-    // 제자리 대기(rest) 시 guarded 상태 활성화 및 방어력 +2
     const s1 = perform(s, { t: "rest" });
     assert.equal(s1.heroes[0].guarded, true);
     assert.equal(s1.heroes[0].guardTurns, 3);
@@ -158,7 +147,6 @@ test("왕실 근위대(Knight) 시작 장비 및 철벽의 자세 패시브 동�
     assert.equal(heroArmorClass(s1.heroes[0]), 10 - (baseDef + 2), "철벽 자세가 방어 등급에도 안 반영된다");
     assert.equal(heroArmorClassTerms(s1.heroes[0]).reduce((sum, term) => sum + term.n, 0), heroArmorClass(s1.heroes[0]), "상태 상세의 방어 등급 식이 실제 값과 다르다");
 
-    // 곁의 적을 제자리에서 치면 적의 반격까지 포함해 세 번 버틴다.
     const hero = s1.heroes[0];
     const mx = hero.x + 1;
     const my = hero.y;
@@ -179,7 +167,6 @@ test("왕실 근위대(Knight) 시작 장비 및 철벽의 자세 패시브 동�
     assert.equal(s2.heroes[0].guarded, false);
     assert.ok(s2.messages.some((m) => m.includes("철벽의 자세가 풀렸다")), "자세 해제 안내가 로그에 없다");
 
-    // 다른 행동을 하면 남은 횟수와 관계없이 바로 풀린다.
     const s3 = perform(s2, { t: "rest" });
     const s4 = perform(s3, { t: "search" });
     assert.equal(s4.heroes[0].guarded, false);
@@ -293,7 +280,6 @@ test("지하 도적(Rogue) 시작 장비 및 스탯 확인", () => {
 
     assert.equal(s.heroes[0].race, "hobbit", "도적 기본 종족은 호빗이다");
 
-    // ── 희귀 시작: 시드마다 재현되고 일반 장비와 함께 나온다
     let rare = 0;
     for (let seed = 1; seed <= 2000; seed++) {
         let id = 1;
@@ -309,7 +295,6 @@ test("지하 도적(Rogue) 시작 장비 및 스탯 확인", () => {
     }
     assert.ok(rare >= 330 && rare <= 470, `희귀 시작 확률은 약 20%여야 한다: ${rare}/2000`);
 
-    // ── 배낭 스팅은 보이지 않는 오크에도 반응하고 상태 전환만 알린다
     {
         const h = s.heroes[0];
         h.hp = h.maxHp = 1000;
@@ -339,7 +324,6 @@ test("지하 도적(Rogue) 시작 장비 및 스탯 확인", () => {
         assert.equal(sting.stingGlowing, false, "죽은 오크를 감지한다");
     }
 
-    // NetHack Rogue의 핵심 장비를 이 게임의 사다리에 맞춘다: 단검 묶음과 +1 가죽 갑옷.
     const dagger = s.heroes[0].pack.find((p) => p.kind === "weapon" && p.type === "dagger");
     const leather = s.heroes[0].pack.find((p) => p.kind === "armor" && p.type === "leather");
     const teleport = s.heroes[0].pack.find((p) => p.kind === "scroll" && p.type === "teleport");
@@ -363,13 +347,11 @@ test("방랑 연금술사(Alchemist) 시작 물약 100% 식별 및 회복 효과
     assert.equal(s.heroes[0].hp, 12);
     assert.equal(s.heroes[0].str, 11);
 
-    // 모든 물약이 시작부터 식별되어 있어야 함
     assert.equal(s.known["potion:healing"], true);
     assert.equal(s.known["potion:extra healing"], true);
     assert.equal(s.known["potion:poison"], true);
     assert.equal(s.known["potion:blindness"], true);
 
-    // 회복 물약이 배낭에 있어야 함
     const healPot = s.heroes[0].pack.find((p) => p.kind === "potion" && p.type === "healing");
     assert.ok(healPot, "체력 회복 물약이 있어야 함");
     assert.equal(equippedWand(s.heroes[0])?.type, "magic missile", "연금술사는 시작 지팡이를 장착해야 함");
@@ -460,18 +442,15 @@ test("고서 연구자(Scholar) 시작 주문서/지팡이 식별 및 지팡이 
     assert.equal(s.heroes[0].hp, 10);
     assert.equal(s.heroes[0].str, 9);
 
-    // 모든 주문서와 지팡이가 시작부터 식별되어 있어야 함
     assert.equal(s.known["scroll:magic mapping"], true);
     assert.equal(s.known["scroll:identify"], true);
     assert.equal(s.known["wand:magic missile"], true);
 
-    // 마법 화살 지팡이가 8회 충전되어 있어야 함
     const wand = s.heroes[0].pack.find((p) => p.kind === "wand" && p.type === "magic missile");
     assert.ok(wand, "마법 화살 지팡이가 있어야 함");
     assert.equal(wand.charges, 8);
 });
 
-/** 정령술사로 새 판을 열고, 판 위의 적을 치운 뒤 정령을 부른다. */
 function summoned(seed: number): { s: GameState; spirit: NonNullable<GameState["level"]["monsters"][number]> } {
     let s = newGame(seed, {}, {}, {}, {}, "elementalist");
     s.level.monsters = [];
@@ -481,7 +460,6 @@ function summoned(seed: number): { s: GameState; spirit: NonNullable<GameState["
     return { s, spirit };
 }
 
-/** 정령술사로 새 판을 열고, 판 위의 적을 치운 뒤 **고른 원소의** 정령을 부른다. */
 function summonedAs(seed: number, element: SpiritElement): { s: GameState; spirit: NonNullable<GameState["level"]["monsters"][number]> } {
     let s = newGame(seed, {}, {}, {}, {}, "elementalist");
     s.level.monsters = [];
@@ -491,7 +469,6 @@ function summonedAs(seed: number, element: SpiritElement): { s: GameState; spiri
     return { s, spirit };
 }
 
-/** 영웅 곁이면서 정령 곁이기도 한 빈 바닥(대각선 문턱은 피한다) — 적이 둘 중 누구든 칠 수 있는 자리. */
 function besideBoth(s: GameState, spirit: { x: number; y: number }): { x: number; y: number } | undefined {
     const h = s.heroes[0];
     for (let dy = -1; dy <= 1; dy++) {
@@ -508,7 +485,6 @@ function besideBoth(s: GameState, spirit: { x: number; y: number }): { x: number
     return undefined;
 }
 
-/** 정령 곁이면서 영웅과는 두 칸 떨어진 빈 바닥 — 적이 영웅 대신 정령을 칠 자리. */
 function besideSpiritOnly(s: GameState, spirit: { x: number; y: number }): { x: number; y: number } | undefined {
     const h = s.heroes[0];
     for (let dy = -1; dy <= 1; dy++) {
@@ -516,7 +492,7 @@ function besideSpiritOnly(s: GameState, spirit: { x: number; y: number }): { x: 
             const x = spirit.x + dx;
             const y = spirit.y + dy;
             if (Math.max(Math.abs(x - h.x), Math.abs(y - h.y)) < 2) continue;
-            if (dx !== 0 && dy !== 0) continue; // 대각선 문턱을 피한다
+            if (dx !== 0 && dy !== 0) continue;
             if (walkable(s.level.tiles[idx(x, y)] as Tile)) return { x, y };
         }
     }
@@ -524,7 +500,6 @@ function besideSpiritOnly(s: GameState, spirit: { x: number; y: number }): { x: 
 }
 
 test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시), 정령은 편으로 싸운다", () => {
-    // ── 시작: 단검·가죽·회복 물약 · 지팡이는 없다
     {
         const h = newGame(4, {}, {}, {}, {}, "elementalist").heroes[0];
         assert.equal(h.origin, "elementalist");
@@ -533,12 +508,10 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.ok(!h.pack.some((p) => p.kind === "wand"), "정령술사가 지팡이를 들고 시작했다");
     }
 
-    // ── 소환: 곁에 서고, 레벨 1부터 — 기다림이 남은 두 번째는 턴을 안 쓴다
     {
         const { s, spirit } = summoned(4);
         const h = s.heroes[0];
         assert.equal(Math.max(Math.abs(spirit.x - h.x), Math.abs(spirit.y - h.y)), 1, "정령이 곁에 안 섰다");
-        // 부른 턴에도 곧바로 움직인다(적의 차례에 같이 돈다) — 한 턴이 이미 흘렀다.
         assert.equal(spirit.spirit!.turns, SPIRIT_TURNS - 1);
         assert.ok(Object.values(SPIRIT_NAMES).includes(spirit.def.name), `정령 이름이 이상하다: ${spirit.def.name}`);
         const turn = s.turn;
@@ -546,12 +519,10 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.equal(again.turn, turn, "같은 층의 두 번째 소환이 턴을 썼다");
         assert.equal(again.level.monsters.filter((m) => m.spirit).length, 1, "같은 층에서 정령이 둘 섰다");
         assert.ok(again.messages.at(-1)!.includes(`${spiritWait(again, again.heroes[0])}턴 더`), "기다릴 턴을 안 적었다");
-        // 다른 직업은 여전히 레벨 9 전에는 못 쓴다
         const scholar = perform(newGame(4, {}, {}, {}, {}, "scholar"), { t: "classSkill" });
         assert.ok(scholar.messages.some((l) => l.includes(`레벨 ${ADVANCE_LEVEL}에 전직`)), "연구자가 레벨 1에 전직 기술을 썼다");
     }
 
-    // ── 전직 뒤에는 두 배 머문다 — 두 번 치는 것은 불뿐이다(원소별 깊어짐은 아래 원소 테스트)
     {
         let s = newGame(4, {}, {}, {}, {}, "elementalist");
         s.level.monsters = [];
@@ -562,7 +533,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.equal(spirit.def.damage.length, 2, "전직 뒤 불의 정령이 두 번 안 때린다");
     }
 
-    // ── 싸움: 정령이 적을 잡으면 경험치는 주인에게 · 적은 곁의 정령을 친다
     {
         let fought = 0;
         let hitSpirit = 0;
@@ -576,7 +546,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
             const exp = s.heroes[0].exp;
             for (let i = 0; i < 15 && s.level.monsters.some((m) => m.id === foe.id); i++) s = perform(s, { t: "search" });
             if (s.messages.some((l) => /홉고블린이\(가\) .+ 정령을\(를\) 쳤다/.test(l))) hitSpirit++;
-            // 정령이 낀 싸움 줄은 모두 정령의 체력으로 끝난다
             for (const l of s.messages.filter((m) => /정령(이\(가\)|의 공격|을\(를\) (쳤다|빗나갔다))/.test(m) && /(쳤다|태웠다|때렸다|베었다|짓눌렀다|빗나갔다)\./.test(m))) {
                 assert.match(l, /\(정령 HP \d+\/\d+\)$/, `정령 싸움 줄에 정령의 체력이 없다: ${l}`);
             }
@@ -586,7 +555,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.ok(hitSpirit > 0, "적이 곁의 정령을 친 판이 없다");
     }
 
-    // ── 부딪히면 자리를 바꾼다 · 지팡이는 정령을 지나간다
     {
         const { s: s0, spirit } = summoned(4);
         const h = s0.heroes[0];
@@ -598,7 +566,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.ok(moved!.hp === moved!.maxHp, "부딪힌 정령이 맞았다");
     }
 
-    // ── 다시 부르기: 같은 층은 SPIRIT_COOLDOWN 턴이 지나야 · 새 층은 곧바로
     {
         let { s } = summoned(4);
         const at = s.heroes[0].spiritTurn!;
@@ -628,7 +595,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.ok(t.level.monsters.some((m) => m.spirit), "새 층에 들어서자마자 못 불렀다");
     }
 
-    // ── 흩어지는 때: 턴이 다 되면 · 층을 떠나면
     {
         let { s } = summoned(4);
         for (let i = 0; i < SPIRIT_TURNS; i++) s = perform(s, { t: "search" });
@@ -644,7 +610,6 @@ test("정령술사 — 정령을 부르고(같은 층은 턴이 쌓이면 다시
         assert.ok(!t.levels[1]?.monsters.some((m) => m.spirit), "두고 온 층에 정령이 남았다");
     }
 
-    // ── 저장: 정령은 제 몸으로 되살고(에뮤가 아니다), 모양이 틀리면 버린다
     {
         const { s, spirit } = summoned(4);
         const back = deserialize(serialize(s))!.level.monsters.find((m) => m.spirit);
@@ -672,10 +637,8 @@ test("종료 시 무덤(Tomb) 기록에 영웅 origin 정보가 정상 보존된
 test("고고학자의 곡괭이 — 벽으로 걸으면 판다", () => {
     const s = newGame(11, {}, {}, {}, {}, "archeologist");
     const hero = s.heroes[0];
-    // 희귀 도끼로 출발해도 굴착 검증은 배낭에 남은 곡괭이를 쥐고 한다.
     hero.weaponId = hero.pack.find((it) => it.type === "pick-axe")!.id;
 
-    // ── 곡괭이를 쥔다 · 벽 뒤지기 45% → 전직 65%
     {
         const pick = hero.pack.find((p) => p.id === hero.weaponId);
         assert.equal(pick?.type, "pick-axe", "곡괭이를 쥐어야 곧바로 판다");
@@ -697,7 +660,6 @@ test("고고학자의 곡괭이 — 벽으로 걸으면 판다", () => {
         return h;
     };
 
-    // ── 벽은 여러 턴에 걸쳐 문턱이 되고, 그동안 제자리다
     {
         setup(s);
         s.level.tiles[idx(11, 10)] = T.WALL_V;
@@ -715,7 +677,6 @@ test("고고학자의 곡괭이 — 벽으로 걸으면 판다", () => {
         assert.equal(st.heroes[0].dig, undefined, "다 판 뒤에도 파던 자리가 남았다");
     }
 
-    // ── 바위는 복도가 된다 · 숨은 문은 문턱이 된다
     {
         for (const [tile, expect] of [[T.ROCK, T.CORRIDOR], [T.SECRET, T.DOOR]] as const) {
             const st0 = newGame(12, {}, {}, {}, {}, "archeologist");
@@ -727,7 +688,6 @@ test("고고학자의 곡괭이 — 벽으로 걸으면 판다", () => {
         }
     }
 
-    // ── 다른 칸으로 돌리면 처음부터 판다
     {
         const st0 = newGame(13, {}, {}, {}, {}, "archeologist");
         const h = setup(st0);
@@ -741,7 +701,6 @@ test("고고학자의 곡괭이 — 벽으로 걸으면 판다", () => {
         assert.ok(st.heroes[0].dig!.effort <= oneTurnMax, "새 칸에 옛 칸의 힘이 얹혔다");
     }
 
-    // ── 대각선·지도 테두리·곡괭이 없는 사람은 안 판다 — 턴도 안 쓴다
     {
         const st0 = newGame(14, {}, {}, {}, {}, "archeologist");
         setup(st0);
@@ -779,14 +738,12 @@ test("고고학자의 곡괭이 — 계단 밖에서 내려가면 발밑을 판�
     s.level.tiles[idx(10, 10)] = T.FLOOR;
     s.level.upStairs = { x: 3, y: 3 };
 
-    // ── 모루 위는 못 판다 — 턴도 안 쓴다
     s.level.anvil = { x: 10, y: 10 };
     const turnBefore = s.turn;
     const refused = perform(s, { t: "descend" });
     assert.equal(refused.turn, turnBefore, "모루 위를 파려다 턴을 썼다");
     assert.equal(refused.level.depth, 1);
 
-    // ── 여러 턴 파면 아래층으로 떨어진다
     s.level.anvil = { x: 3, y: 4 };
     let st = s;
     let turns = 0;
@@ -799,7 +756,6 @@ test("고고학자의 곡괭이 — 계단 밖에서 내려가면 발밑을 판�
     assert.ok(DIG_DOWN_EFFORT > DIG_WALL_EFFORT, "발밑이 벽보다 쉽게 뚫린다");
     assert.equal(st.heroes[0].dig, undefined);
 
-    // ── 곡괭이가 없으면 계단 밖에서 내려가도 아무 일도 없다
     const k = newGame(22, {}, {}, {}, {}, "knight");
     k.heroes[0].x = 10;
     k.heroes[0].y = 10;
@@ -834,7 +790,6 @@ test("곡괭이는 고고학자 전용 — 다른 직업은 못 쥐고, 억지�
         return { s, h, pick };
     };
 
-    // ── 파는 힘: 고고학자는 `10 + rn2(5) + 힘 보정 + 손질` 의 두 배 · 손질 한 칸마다 두 칸
     {
         const { h, pick } = withPick("archeologist", 41);
         for (let seed = 1; seed <= 20; seed++) {
@@ -846,7 +801,6 @@ test("곡괭이는 고고학자 전용 — 다른 직업은 못 쥐고, 억지�
         }
     }
 
-    // ── 근위대는 곡괭이를 못 쥔다 — 턴도 안 쓰고, 쥔 무기도 그대로다
     {
         const { s, h, pick } = withPick("knight", 42);
         const before = h.weaponId;
@@ -858,7 +812,6 @@ test("곡괭이는 고고학자 전용 — 다른 직업은 못 쥐고, 억지�
         assert.equal(canWieldWeapon(h, pick), false);
     }
 
-    // ── 어떤 길로든 남의 손에 곡괭이가 들렸어도 안 판다(자물쇠는 둘이다)
     {
         const { s, h, pick } = withPick("knight", 43);
         h.weaponId = pick.id;
@@ -871,7 +824,6 @@ test("곡괭이는 고고학자 전용 — 다른 직업은 못 쥐고, 억지�
         assert.equal(down.turn, turnBefore, "근위대가 들린 곡괭이로 발밑을 팠다");
     }
 
-    // ── 고고학자도 곡괭이를 내리면 못 판다 · 다시 쥐면 판다
     {
         const { s, h, pick } = withPick("archeologist", 44);
         const dagger = makeItem("weapon", "dagger", 9002, -1, -1);
@@ -900,7 +852,6 @@ test("곡괭이로 파다 만 자리 — 이어 파기 · 층이 바뀌면 처�
     s.level.tiles[idx(10, 10)] = T.FLOOR;
     s.level.tiles[idx(11, 10)] = T.ROCK;
 
-    // ── 같은 칸을 다시 파면 쌓인다
     let st = perform(s, { t: "move", dx: 1, dy: 0 });
     const first = st.heroes[0].dig!.effort;
     const foodAfterOne = st.heroes[0].food;
@@ -910,7 +861,6 @@ test("곡괭이로 파다 만 자리 — 이어 파기 · 층이 바뀌면 처�
         assert.ok(st.heroes[0].dig!.effort > first, "같은 칸을 이어 팠는데 힘이 안 쌓였다");
     }
 
-    // ── 다른 층의 같은 좌표는 이어 파지 않는다
     const s2 = newGame(52, {}, {}, {}, {}, "archeologist");
     const h2 = s2.heroes[0];
     h2.x = 10;
@@ -925,7 +875,6 @@ test("곡괭이로 파다 만 자리 — 이어 파기 · 층이 바뀌면 처�
 });
 
 test("곡괭이를 쥐어도 계단 위에서는 계단으로 내려가고, 올라가는 계단은 못 판다", () => {
-    // ── 계단 위: 파지 않고 곧장 내려가 **올라가는 계단 위**에 선다(떨어진 것이 아니다)
     {
         const s = newGame(61, {}, {}, {}, {}, "archeologist");
         const h = s.heroes[0];
@@ -936,7 +885,6 @@ test("곡괭이를 쥐어도 계단 위에서는 계단으로 내려가고, 올�
         assert.equal(down.heroes[0].dig, undefined, "계단 위에서 발밑을 팠다");
         assert.deepEqual({ x: down.heroes[0].x, y: down.heroes[0].y }, down.level.upStairs, "계단으로 내려왔는데 아무 데나 떨어졌다");
     }
-    // ── 올라가는 계단 위는 못 판다 — 턴도 안 쓴다
     {
         const s = newGame(62, {}, {}, {}, {}, "archeologist");
         const h = s.heroes[0];
@@ -956,7 +904,6 @@ test("협동 — 곡괭이는 쥔 사람의 것이고, 발밑이 뚫리면 파�
     const s = joinGame(newGame(71, {}, {}, {}, {}, "knight"), "archeologist");
     const [host, guest] = s.heroes;
     assert.equal(guest.origin, "archeologist");
-    // 희귀 도끼로 시작했어도 곡괭이는 배낭에 남는다. 이 사례는 곡괭이 굴착을 검증한다.
     guest.weaponId = guest.pack.find((it) => it.type === "pick-axe")!.id;
     assert.equal(heldPickAxe(guest)?.type, "pick-axe", "손님 고고학자의 곡괭이가 사라졌다");
     s.level.monsters = [];
@@ -971,17 +918,14 @@ test("협동 — 곡괭이는 쥔 사람의 것이고, 발밑이 뚫리면 파�
     s.level.upStairs = { x: 3, y: 3 };
     s.level.anvil = { x: 3, y: 4 };
 
-    // ── 방장(곡괭이 없음)이 계단 밖에서 내려가도 아무 일 없다 — 손님의 곡괭이를 안 빌린다
     const turnBefore = s.turn;
     const hostTry = perform(s, { t: "descend", who: 0 });
     assert.equal(hostTry.turn, turnBefore, "방장이 손님의 곡괭이로 팠다");
 
-    // ── 손님이 판다 — 파던 자리는 손님에게만 남는다
     let st = perform(s, { t: "descend", who: 1 });
     assert.ok(st.heroes[1].dig, "손님이 판 자리가 손님에게 없다");
     assert.equal(st.heroes[0].dig, undefined, "손님이 판 자리가 방장에게 남았다");
 
-    // ── 다 뚫리면 둘 다 아래층에 선다
     for (let i = 0; i < 40 && st.level.depth === 1; i++) st = perform(st, { t: "descend", who: 1 });
     assert.equal(st.level.depth, 2, "손님이 발밑을 40턴 파도 안 떨어진다");
     for (const h of st.heroes) {
@@ -991,13 +935,11 @@ test("협동 — 곡괭이는 쥔 사람의 것이고, 발밑이 뚫리면 파�
 });
 
 test("정령술사 — 원소를 골라 부르고, 원소마다 싸우는 법이 다르다", () => {
-    // ── 고른 원소가 선다 · 부를 때 그 원소의 특징을 적는다 · 몸이 다르다
     const bodies = Object.fromEntries(
         (Object.keys(SPIRIT_NAMES) as SpiritElement[]).map((element) => {
             const { s, spirit } = summonedAs(4, element);
             assert.equal(spirit.spirit!.element, element);
             assert.equal(spirit.def.name, SPIRIT_NAMES[element]);
-            // 부를 때는 문양만 — 설명은 안 적는다
             assert.ok(s.messages.some((l) => l.includes(`${SPIRIT_GLYPHS[element]} ${SPIRIT_NAMES[element]}을(를) 불러냈다.`)), `${element}: 부를 때 문양을 안 적었다`);
             return [element, spirit];
         }),
@@ -1005,10 +947,8 @@ test("정령술사 — 원소를 골라 부르고, 원소마다 싸우는 법이
     assert.equal(bodies.fire.def.damage[0], "2d6", "불의 정령이 세게 안 친다");
     assert.ok(bodies.earth.maxHp > bodies.fire.maxHp && bodies.earth.def.armor < bodies.fire.def.armor, "땅의 정령이 단단하지 않다");
     assert.ok(bodies.air.maxHp < bodies.fire.maxHp, "바람의 정령의 몸이 약하지 않다");
-    // 바람도 머무는 턴은 한 번만 준다
     assert.equal(bodies.air.spirit!.turns, SPIRIT_TURNS - 1, "바람의 정령의 수명이 두 배로 준다");
 
-    // ── 모르는 원소(남이 보낸 명령)는 굴린다
     {
         let s = newGame(4, {}, {}, {}, {}, "elementalist");
         s.level.monsters = [];
@@ -1017,7 +957,6 @@ test("정령술사 — 원소를 골라 부르고, 원소마다 싸우는 법이
         assert.ok(spirit && Object.values(SPIRIT_NAMES).includes(spirit.def.name), "모르는 원소로 이상한 정령이 섰다");
     }
 
-    // ── 바람: 한 턴에 두 번 친다 · 물: 친 만큼 주인을 고친다
     {
         let airTwice = 0;
         let healed = 0;
@@ -1051,7 +990,6 @@ test("정령술사 — 원소를 골라 부르고, 원소마다 싸우는 법이
         assert.ok(healed > 0, "물의 정령이 주인을 고친 판이 없다");
     }
 
-    // ── 땅: 곁의 적이 주인이 곁에 있어도 땅의 정령을 먼저 친다 · 불은 그렇지 않다
     {
         let taunted = 0;
         for (let seed = 1; seed <= 40 && taunted === 0; seed++) {
@@ -1075,7 +1013,6 @@ test("정령술사 — 원소를 골라 부르고, 원소마다 싸우는 법이
     }
 });
 
-/** 전직한 정령술사로 새 판을 열고, 고른 원소의 정령을 부른다. */
 function advancedAs(seed: number, element: SpiritElement): { s: GameState; spirit: NonNullable<GameState["level"]["monsters"][number]> } {
     let s = newGame(seed, {}, {}, {}, {}, "elementalist");
     s.level.monsters = [];
@@ -1087,7 +1024,6 @@ function advancedAs(seed: number, element: SpiritElement): { s: GameState; spiri
 }
 
 test("정령술사 — 전직 뒤에는 원소마다 한 가지가 깊어진다", () => {
-    // ── 몸: 두 번 치는 것은 불뿐 · 땅만 체력 1.5배 · 모두 두 배 머문다 · 부를 때 깊어진 것을 적는다
     for (const element of Object.keys(SPIRIT_NAMES) as SpiritElement[]) {
         const { s, spirit } = advancedAs(4, element);
         const plain = spiritDef({ ...spirit.spirit!, advanced: false });
@@ -1096,7 +1032,6 @@ test("정령술사 — 전직 뒤에는 원소마다 한 가지가 깊어진다"
         assert.equal(spirit.maxHp, element === "earth" ? Math.floor(plain.hp * 1.5) : plain.hp, `${element}: 체력이 이상하다`);
     }
 
-    // ── 물: 친 피해를 다 고친다 · 땅: 맞고 버티면 되받아친다
     {
         let fullHeal = 0;
         let countered = 0;
@@ -1135,7 +1070,6 @@ test("정령술사 — 전직 뒤에는 원소마다 한 가지가 깊어진다"
         assert.ok(countered > 0, "전직한 땅의 정령이 되받아친 판이 없다");
     }
 
-    // ── 전직 전 땅의 정령은 되받아치지 않는다
     for (let seed = 1; seed <= 20; seed++) {
         const { s: s0, spirit } = summonedAs(seed, "earth");
         const spot = besideSpiritOnly(s0, spirit);
@@ -1171,7 +1105,6 @@ test("정령술사 — 원소는 설명 대신 싸움 기록의 말로 드러난
         }
         assert.ok(found, `${element}: 정령이 적을 친 판이 없다`);
     }
-    // 전직한 불은 두 번 맞으면 그렇게 적는다
     let twice = false;
     for (let seed = 1; seed <= 60 && !twice; seed++) {
         const { s: s0, spirit } = advancedAs(seed, "fire");

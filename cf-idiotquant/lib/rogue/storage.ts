@@ -1,14 +1,3 @@
-/**
- * 판을 브라우저에 저장한다 — 새로고침이 곧 죽음이면 안 된다.
- *
- * **`JSON.stringify` 를 그냥 쓸 수 없다.** 지도는 `Uint8Array` 인데 JSON 은 그것을
- * `{"0":1,"1":0,…}` 짜리 객체로 바꿔 놓고, 되읽으면 배열이 아니라 그 객체가 돌아온다.
- * 화면은 아무 말 없이 텅 빈 지도를 그린다. 그래서 배열은 **숫자 배열로 풀어** 적고
- * 되읽을 때 다시 담는다.
- *
- * 몬스터의 `def` 도 저장하지 않는다 — 표를 가리키는 참조라 적어 봐야 사본이 생기고,
- * 표를 고치는 날 저장된 판만 옛 값으로 남는다. 글자 하나만 적고 되읽을 때 표에서 찾는다.
- */
 
 import {
     ARMORS,
@@ -101,20 +90,6 @@ export function serialize(state: GameState): string {
 const num = (v: unknown, fallback: number): number =>
     typeof v === "number" && Number.isFinite(v) ? v : fallback;
 
-/**
- * 되읽은 것의 **빈 칸을 채운다.**
- *
- * ── 왜 이 함수가 있나 ────────────────────────────────────────────────
- * 규칙에 값을 하나 더할 때마다(`traps` · `bestiary` · `stuck` …) **이미 저장된 판에는
- * 그 칸이 없다.** 그대로 넘기면 화면은 멀쩡히 뜨고, 한 걸음 걷는 순간
- * `level.traps.find` 가 undefined 를 읽어 터진다. 그리고 새로고침하면 **같은 저장을
- * 다시 읽어 또 터지므로 그 사람에게 `/game` 은 영영 안 열린다.** 실제로 그랬다.
- *
- * 그래서 빈 칸 채우기를 **여기 한 곳**에 둔다. 게임 코드 여기저기에 `?? []` 를 흩뿌리면
- * 규칙이 두 벌이 되고, 새로 더한 값은 또 빠뜨린다.
- *
- * **값을 새로 더하면 이 함수와 `test/rogue-storage.test.ts` 를 같이 고칠 것.**
- */
 function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level | null {
     if (!raw || typeof raw !== "object") return null;
     const { tiles, flags, roomAt } = raw;
@@ -135,12 +110,9 @@ function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level 
         ),
         rooms,
         monsters: (Array.isArray(raw.monsters) ? raw.monsters : [])
-            // 정령은 몸을 제 값(`spirit`)에서 다시 만든다 — 모양이 틀리면 **칸째 버린다**
-            // (에뮤로 되살아나 나를 물면 안 된다). 남이 보낸 판(`deserialize`)도 이 길이다.
             .filter(({ spirit }) => spirit === undefined || validSpirit(spirit))
             .map(({ ch, ...rest }) => ({
                 ...rest,
-                // 상점 주인은 도감의 몬스터 표 밖이다 — 표에 없다고 박쥐로 되살리면 안 된다.
                 def: rest.spirit ? spiritDef(rest.spirit) : ch === SHOPKEEPER.ch ? SHOPKEEPER : MONSTERS[ch] ?? MONSTERS.B,
                 speed: num((rest as Partial<Monster>).speed, 0),
                 cancelled: (rest as Partial<Monster>).cancelled === true,
@@ -197,25 +169,6 @@ function fixShop(raw: unknown, roomCount: number): ShopState | null {
     };
 }
 
-/**
- * **손질을 허용 범위로 맞춘다.**
- *
- * 무기·갑옷은 부식되거나 저주받은 분수에 담가 `−6` 까지 낮아질 수 있다. 이 값은
- * 게임 규칙이므로 되읽을 때 0 으로 올리면 안 된다. 상한 밖의 낡은 값만 잘라낸다.
- *
- * 저주는 **안 푼다.** 없앤 것은 깎인 숫자이지 저주가 아니다 — 저주받은 것은 여전히 못
- * 벗는다. 바닥에 떨어져 있는 물건도 같이 본다(주우면 배낭으로 들어온다).
- *
- * **하한(`ENCHANT_MIN`)과 상한(`ENCHANT_MAX`)을 같이 건다.**
- */
-/**
- * **v7 까지는 손질 정도를 종류로 알았다** — `known["weapon:long sword"]`. 이제는 물건마다
- * 든다(`Item.plusKnown`). 규칙만 바꾸면 **이미 저장된 판은 안 낫는다**: 어제까지 `+3` 이
- * 보이던 장검이 오늘 갑자기 `장검` 으로 돌아가 「내 강화가 날아갔나」로 읽힌다.
- *
- * 그래서 되읽을 때 **옛 지식을 물건으로 옮긴다** — 그 종류를 알던 사람은 들고 있던 그
- * 물건들도 알던 것으로 둔다. 새로 줍는 것부터 새 규칙을 탄다.
- */
 function learnPlus(items: Item[], known: Record<string, boolean>): Item[] {
     for (const it of items) {
         if (it.kind !== "weapon" && it.kind !== "armor") continue;
@@ -224,17 +177,9 @@ function learnPlus(items: Item[], known: Record<string, boolean>): Item[] {
     return items;
 }
 
-/**
- * 강화 수치를 **규칙 안으로 되돌린다.**
- *
- * 허용 범위 밖 수치를 자르고, **겹쳐 쌓이는 무기의 강화는 통째로 내린다**
- * (`canHoldEnchant`). 뒤엣것이 새로 붙은 까닭은 **규칙만 고치면 이미 저장된 판은 안 낫기**
- * 때문이다 — `+2` 표창 열 자루를 든 채 저장한 사람은 새 규칙이 와도 그 열 자루를 녹여
- * 주문서를 불릴 수 있다. 새로 생기는 길을 막았으면 되읽을 때도 고쳐야 끝이다.
- */
 function liftEnchants(items: Item[]): Item[] {
     const fit = (n: number | undefined) => Math.max(ENCHANT_MIN, Math.min(ENCHANT_MAX, n ?? 0));
-    const corpseWeight = (name: string) => name === "사람" // i18n-ignore
+    const corpseWeight = (name: string) => name === "사람"
         ? 1450
         : Object.values(MONSTERS).find((monster) => inKorean(() => monster.name) === name)?.corpseWeight ?? 0;
     for (const it of items) {
@@ -262,19 +207,6 @@ function liftEnchants(items: Item[]): Item[] {
     return items;
 }
 
-/**
- * 배낭의 **빈 자리를 메운다.**
- *
- * ── 왜 이 함수가 있나 ────────────────────────────────────────────────
- * 화면은 배낭 한 줄을 `${letter}) 이름` 으로 찍는다. 자리가 없는 물건이 하나라도
- * 섞여 있으면 거기 **「undefined) 식량」**이 뜨고, 더 나쁜 것은 **저장에 그대로 남아
- * 열 때마다 다시 뜬다**는 것이다. 규칙을 고쳐 새로 생기는 것은 막아도, **이미 그렇게
- * 저장된 판은 영영 안 낫는다.** 함정(`traps`) 때 배운 것과 같은 자리다 — 빈 칸 채우기는
- * 되읽는 여기 한 곳에서 해야 한다.
- *
- * 자리가 겹치는 것도 고친다. 겹치면 `packItem(letter)` 이 먼저 걸린 것만 집으므로
- * 나머지 하나는 **고를 수도 버릴 수도 없는 물건**이 된다.
- */
 function fixLetters(pack: Item[]): Item[] {
     const used = new Set<string>();
     for (const it of pack) {
@@ -317,7 +249,6 @@ function normalize(s: Saved): GameState | null {
         delete (fixed as Hero & { pendingSkillPicks?: number }).pendingSkillPicks;
         const d = h.dig;
         if (!(d && [d.x, d.y, d.depth, d.effort].every(Number.isFinite))) delete fixed.dig;
-        // 한 대씩 주운 화살이 칸마다 갈라져 저장된 판 — 되읽을 때 한 뭉치로 합친다.
         mergeStacks(fixed);
         const nick = cleanNick(h.nick);
         if (nick) fixed.nick = nick;
@@ -434,7 +365,6 @@ export function deserialize(text: string): GameState | null {
         if (!s || typeof s.v !== "number" || s.v > VERSION) return null;
         return normalize(s);
     } catch {
-        // 깨진 저장은 없는 것으로 친다 — 여기서 던지면 게임이 아예 안 열린다.
         return null;
     }
 }
@@ -461,17 +391,9 @@ export function clear(): void {
     try {
         localStorage.removeItem(KEY);
     } catch {
-        /* 지울 수 없어도 새 판은 시작된다 */
     }
 }
 
-/**
- * 도감 — 여태 잡아 본 몬스터와 그 수.
- *
- * 물약의 색과 달리 **판을 넘어 남는다.** 색은 그 판의 물건이라 섞이지만, 오크가 얼마나
- * 단단한지는 세상의 사실이라 죽는다고 잊히지 않는다. 죽어도 남는 것이 있어야 다시 할
- * 이유가 생긴다.
- */
 const BESTIARY_KEY = "rogue:bestiary:v1";
 const SPECIALS_KEY = "rogue:specials:v1";
 const ITEM_CODEX_KEY = "rogue:item_codex:v1";
@@ -496,7 +418,6 @@ function saveCounts(key: string, b: Record<string, number>): void {
     try {
         localStorage.setItem(key, JSON.stringify(b));
     } catch {
-        /* 못 적어도 이번 판은 굴러간다 */
     }
 }
 
@@ -519,7 +440,6 @@ function saveBooleans(key: string, b: Record<string, boolean>): void {
     try {
         localStorage.setItem(key, JSON.stringify(b));
     } catch {
-        /* 못 적어도 판은 굴러간다 */
     }
 }
 
@@ -574,7 +494,6 @@ export function saveChest(slot: number, chest: Item[]): void {
     try {
         localStorage.setItem(`${CHEST_KEY}:${slot}`, JSON.stringify(chest.slice(0, CHEST_SLOTS)));
     } catch {
-        /* 못 적어도 이번 판은 굴러간다 */
     }
 }
 
@@ -621,16 +540,6 @@ export interface Tomb {
     turns: number;
     epitaph: string;
     won: boolean;
-    /**
-     * 증표를 들고 있었나.
-     *
-     * **살아 돌아온 것과 다르다** — 증표를 쥐고 1층까지 못 올라와 죽는 판이 있고, 그
-     * 판도 점수에는 증표가 얹힌다(`score`). `won` 으로만 세면 그런 판이 무덤이 되는
-     * 순간 만 점이 날아가서, 죽음 화면에 적힌 점수와 지난 판 목록의 점수가 달라진다.
-     *
-     * 옛 기록에는 이 칸이 없다. 없으면 `won` 으로 메운다 — 살아 돌아왔으면 반드시
-     * 들고 있었고, 죽은 판은 알 길이 없으니 안 들었던 것으로 본다.
-     */
     amulet?: boolean;
     score?: number;
     seed?: number;
@@ -843,7 +752,6 @@ export function bury(state: GameState): Tomb[] {
     try {
         localStorage.setItem(TOMB_KEY, JSON.stringify(list));
     } catch {
-        /* 못 적어도 판은 끝난다 */
     }
     return list;
 }

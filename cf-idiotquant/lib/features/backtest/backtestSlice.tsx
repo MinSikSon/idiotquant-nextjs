@@ -231,7 +231,7 @@ export const backtestSlice = createAppSlice({
                     });
 
                     const output2 = [...state.backTestConditionFinancialInfoList.output2];
-                    const condition = (JSON.stringify(output2) != JSON.stringify(transformedData)); // list 중복 갱신 방지
+                    const condition = (JSON.stringify(output2) != JSON.stringify(transformedData));
                     {
                         console.log(`[reqGetFinancialInfoList] state.backTestConditionFinancialInfoList`, state.backTestConditionFinancialInfoList);
                         console.log(`[reqGetFinancialInfoList] output2`, typeof output2, output2);

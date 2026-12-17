@@ -61,13 +61,6 @@ export class StockSheet {
         const x0 = band.x + 3;
         const inW = band.w - 6;
 
-        /* ── 자리 잡기 ─────────────────────────────────────────────
-           아래에서부터 잡는다. 버튼과 「알아본다」는 반드시 서고, 차트가 남는 것을 쓴다.
-
-           **판정 칸은 알아봤을 때만 선다.** 안 알아본 턴에는 「아직 안 알아봤다 /
-           알아봐야 국면이 열린다」가 떴는데, 바로 아래 줄이 「이 종목을 알아본다」라
-           **같은 말을 두 번** 하는 셈이었다. 지금은 그 칸이 아예 없고, 차트가 그만큼
-           커진다 — 그리고 판정 칸이 뜨는 것 자체가 3 에너지를 쓴 표시가 된다. */
         const read = this.d.read();
         const hasVerdict = read?.regime != null;
         const memo = hasVerdict ? null : recallSay(this.d.recall());
@@ -104,8 +97,6 @@ export class StockSheet {
         const v = verdictOf(read);
         if (hasVerdict || memo) {
             const say = hasVerdict ? verdictSay(v) : memo!;
-            // **기억은 금색이 아니라 흐린 강철색이다.** 판정과 같은 색을 쓰면
-            // 「알아봤다」와 「겪어서 안다」가 화면에서 구별이 안 된다.
             const tone = hasVerdict
                 ? (v === "buy" ? S.up : v === "avoid" ? S.down : S.gold)
                 : S.steel;
@@ -134,9 +125,6 @@ export class StockSheet {
             root.add(subT);
         }
 
-        /* ── 알아본다 ──────────────────────────────────────────────
-           **근거는 권하기 전에 만들어야 붙는다.** 권한 뒤에 알아보면 에너지만 나가고
-           이번 턴에는 아무 값도 안 하는데, 이 줄은 그때도 멀쩡히 열려 있었다. */
         const rb = this.d.researchBlock();
         const other = this.d.otherThesis();
         const cost = this.d.researchCost();
@@ -165,8 +153,6 @@ export class StockSheet {
             const say = blockSay(block);
             this.cell(root, x0, btnY, half, BTN_H, say.label, say.sub, null, false);
         } else {
-            // **판정이 어느 버튼을 밝힐지 정한다.** 「이 종목은 아니다」라고 말해 놓고
-            // 「권한다」를 제일 밝게 두면 화면이 스스로와 싸운다 — 실제로 그랬다.
             this.cell(root, x0, btnY, half, BTN_H,
                 mine ? st("sheet.pitchThesis") : st("sheet.pitchBlind"),
                 mine ? st("sheet.toWho", { who, say: this.d.incomingSay() }) : st("sheet.blindRisk"),
@@ -208,11 +194,4 @@ export class StockSheet {
     }
 }
 
-/**
- * 이 판이 제 몫을 하려면 최소 이만큼. `bandsOf` 의 바닥값이 이 값을 센다.
- *
- * **차트는 안 센다.** 차트는 남는 것을 쓰고 자리가 모자라면 아예 안 선다(`hasChart`).
- * 차트까지 바닥값에 넣으면 제일 짧은 격자에서 띠 예산이 41px 모자라 — 넷을 쌓을 수가
- * 없어진다. 반드시 서야 하는 것은 머리 · 판정 · 알아본다 · 체결 넷이다.
- */
 export const SHEET_MIN = HEAD_H + 4 + VERDICT_H + 6 + ACT_H + 6 + BTN_H + 7;

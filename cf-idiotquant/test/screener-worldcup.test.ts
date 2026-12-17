@@ -157,7 +157,6 @@ test('짧은 코드는 국내·미국의 모든 답변 조합을 4글자로 손�
         }
     }
     for (const invalid of [null, '', 'kaa', 'kaaaaa', 'xaaa', 'kAAa', 'k<a>', 'uaaa/extra']) assert.equal(readWorldcupCode(invalid), null);
-    // 거래 규모 질문이 있던 때의 네 답 링크도 넷째 답을 버리고 연다.
     assert.deepEqual(readWorldcupCode('uabua'), { country: 'US', answers: ['a', 'b', 'unknown'] });
     assert.equal(expandWorldcupParams('w=kaaaa').get('mintr'), null);
     assert.equal(worldcupCode('KR', ['a']), null);

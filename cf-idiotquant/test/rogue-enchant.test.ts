@@ -1,22 +1,3 @@
-// 강화 — **이 게임에서 캐릭터를 키우는 자리.**
-//
-// 레벨업은 체력 +5 와 네 레벨마다 숙련 +1 뿐이라, 키우는 맛은 손에 쥔 것의 숫자가 낸다.
-// 그래서 이 규칙이 흔들리면 「키운다」가 통째로 사라진다.
-//
-// 거는 것:
-//
-//   ① 무기와 갑옷 모두 `+3` 까지 안전 강화다. 이후 성공률은 강화 수치 3칸을 표준편차로
-//      둔 정규분포 곡선으로 낮아진다.
-//   ② **실패하면 부서진다** — 수치가 내려가는 게 아니라 물건이 사라진다.
-//   ③ **+9 가 끝이다.** 상한이 없으면 운 좋은 `+12 장검`(4층짜리)이 바포메트의 검
-//      (25층짜리)을 이겨서 **내려갈 이유가 사라진다.**
-//   ④ **대상 없이 읽으면 아무 일도 안 난다** — 주문서도 턴도 안 쓴다. 화면이 고를 것을
-//      묻는 사이에 판이 한 턴 흐르면 안 된다.
-//   ⑤ **화면이 적는 확률과 실제로 굴리는 확률이 같다.** 갈리면 사람은 자기가 본 숫자를
-//      믿고 걸었다가 영문을 모른 채 물건을 잃는다.
-//   ⑥ **축복은 안전 구간 안에서만 다르다** — 한 번에 `1~3` 칸을 올리되 그 종류의 천장에서
-//      잘린다. 천장 위에서는 굴림도 대가도 일반과 똑같다. 축복이 천장까지 올리면 `+9` 가
-//      걸어 들어와서 사다리(층)가 무너진다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -28,12 +9,6 @@ import { deserialize, serialize } from "@/lib/rogue/storage";
 import { isDetail } from "@/lib/rogue/combat";
 import type { GameState, Item } from "@/lib/rogue/types";
 
-/**
- * 배낭에 강화 주문서 한 장과 물건 하나를 넣고 그 둘을 돌려준다.
- *
- * 수치는 **손으로** 놓는다(`setEnchant` 를 안 쓴다) — 그 함수가 고장 나도 테스트가
- * 같이 눈이 멀면 안 된다.
- */
 function setup(seed: number, kind: "weapon" | "armor", type: string, plus: number, blessed = false) {
     const s = newGame(seed);
     const it = makeItem(kind, type, 900, -1, -1);
@@ -50,14 +25,12 @@ function setup(seed: number, kind: "weapon" | "armor", type: string, plus: numbe
     return { s, it, scroll };
 }
 
-/** 종류마다 「어디까지 안전한가」 — 표와 테스트가 같은 것을 본다. */
 const SAFE = [
     ["weapon", "long sword", 3],
     ["armor", "plate mail", 3],
 ] as const;
 
 test("무기와 방어구는 +3까지 안전하고 이후 정규분포로 확률이 낮아진다", () => {
-    // ── 표: 천장까지 100%, 그 위는 단조 감소, 상한에서 0
     {
         for (const [kind, , safe] of SAFE) {
             assert.equal(enchantSafeMax(kind), safe, `${kind} 의 천장이 표와 다르다`);
@@ -82,7 +55,6 @@ test("무기와 방어구는 +3까지 안전하고 이후 정규분포로 확률
         }
     }
 
-    // ── 두 종류는 같은 정규분포 확률을 쓴다
     {
         for (let n = 0; n <= ENCHANT_MAX; n++) {
             assert.equal(
@@ -97,7 +69,6 @@ test("무기와 방어구는 +3까지 안전하고 이후 정규분포로 확률
         close(enchantOdds(8, "weapon"), 0.135);
     }
 
-    // ── 천장까지는 절대 안 부서진다
     {
         for (const [kind, type, safe] of SAFE) {
             for (let plus = 0; plus < safe; plus++) {
@@ -116,12 +87,10 @@ test("무기와 방어구는 +3까지 안전하고 이후 정규분포로 확률
 });
 
 test("실패하면 사라진다 — 쥐고 있던 자리도 빈다", () => {
-    // ── 실패하면 부서진다 — 수치가 내려가는 것이 아니라 사라진다
     {
         let broke = 0;
         let grew = 0;
         for (let seed = 1; seed <= 200; seed++) {
-            // +8 은 25% — 대부분 부서진다.
             const { s, it, scroll } = setup(seed * 7919, "weapon", "silver sword", 8);
             const after = perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
             const still = after.heroes[0].pack.find((p) => p.id === it.id);
@@ -131,14 +100,12 @@ test("실패하면 사라진다 — 쥐고 있던 자리도 빈다", () => {
             } else {
                 broke++;
             }
-            // **어느 쪽이든 마이너스는 없다.**
             assert.ok((still?.plusHit ?? 0) >= 0);
         }
         assert.ok(broke > 0, "한 번도 안 부서졌다 — 도박이 없다");
         assert.ok(grew > 0, "한 번도 안 올랐다 — 걸 이유가 없다");
     }
 
-    // ── 쥐고 있던 것이 부서지면 그 자리도 빈다
     {
         let seen = false;
         for (let seed = 1; seed <= 200 && !seen; seed++) {
@@ -155,7 +122,6 @@ test("실패하면 사라진다 — 쥐고 있던 자리도 빈다", () => {
 });
 
 test("상한과 대상 없는 읽기는 주문서도 턴도 안 쓴다", () => {
-    // ── +9 는 더 안 오른다 — 주문서도 턴도 안 쓴다
     {
         const { s, it, scroll } = setup(77, "weapon", "knight sword", ENCHANT_MAX);
         const packBefore = s.heroes[0].pack.length;
@@ -167,7 +133,6 @@ test("상한과 대상 없는 읽기는 주문서도 턴도 안 쓴다", () => {
         assert.ok(after.messages.some((m) => m.includes("더 손댈 곳이 없다")));
     }
 
-    // 저장 데이터 등이 이미 +9를 넘은 경우에도 더 강화되지 않는다.
     {
         const { s, it, scroll } = setup(79, "armor", "plate mail", ENCHANT_MAX + 1);
         const turnBefore = s.turn;
@@ -177,7 +142,6 @@ test("상한과 대상 없는 읽기는 주문서도 턴도 안 쓴다", () => {
         assert.ok(after.messages.some((m) => m.includes("더 손댈 곳이 없다")));
     }
 
-    // ── 대상 없이 읽으면 아무 일도 안 난다 — 주문서도 턴도 그대로
     {
         const { s, scroll } = setup(78, "weapon", "long sword", 0);
         const packBefore = s.heroes[0].pack.length;
@@ -191,14 +155,11 @@ test("상한과 대상 없는 읽기는 주문서도 턴도 안 쓴다", () => {
 });
 
 test("갑옷도 강화되고, 엉뚱한 것에는 안 걸린다", () => {
-    // ── 갑옷도 강화된다 — 실패하면 갑옷이 부서진다
     {
-        // 안전 구간에서는 반드시 오른다.
         const { s, it, scroll } = setup(84, "armor", "plate mail", 2);
         perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
         assert.equal(it.plusArmor, 3, "갑옷이 안 올랐다");
 
-        // 도박 구간에서는 부서지고, 입고 있었으면 맨몸이 된다.
         let seen = false;
         for (let seed = 1; seed <= 200 && !seen; seed++) {
             const g = setup(seed * 911, "armor", "plate mail", 8);
@@ -211,7 +172,6 @@ test("갑옷도 강화되고, 엉뚱한 것에는 안 걸린다", () => {
         assert.ok(seen, "이백 번을 걸어도 한 번도 안 부서졌다");
     }
 
-    // ── 무기 강화 주문서로 갑옷을 못 건드린다 — 주문서도 턴도 안 쓴다
     {
         const { s, scroll } = setup(83, "weapon", "long sword", 0);
         const armor = makeItem("armor", "plate mail", 951, -1, -1);
@@ -226,18 +186,14 @@ test("갑옷도 강화되고, 엉뚱한 것에는 안 걸린다", () => {
 });
 
 test("굴림 줄이 남고, 저주받은 것도 걸리고, 정체를 알게 된다", () => {
-    // ── 굴림 줄이 남는다 — 확률과 굴린 눈과 결과
     {
-        const { s, it, scroll } = setup(81, "weapon", "silver sword", 3); // 안전 구간 다음 시도 — 약 95%
+        const { s, it, scroll } = setup(81, "weapon", "silver sword", 3);
         const after = perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
-        // **마지막 계산 줄이 아니라 강화 줄을 집는다.** 같은 턴에 몬스터가 때리면 그
-        // 뒤에 `· 피해 …` 가 붙어서, 마지막 줄로 잡으면 엉뚱한 것을 본다.
         const line = after.messages.filter(isDetail).find((l) => l.startsWith("· 강화 "))!;
         assert.ok(line, `강화 줄이 없다: ${JSON.stringify(after.messages.filter(isDetail))}`);
         assert.match(line, /^· 강화 /, `강화 줄이 없다: ${line}`);
         assert.match(line, /→ \+4/, "어디로 가는지가 없다");
         assert.match(line, /d100 \d+/, "굴린 눈이 없다");
-        // **화면이 적는 확률과 같은 자리에서 온다**(`enchantOdds`).
         assert.ok(
             line.includes(`${Math.round(enchantOdds(3, "weapon") * 100)}%`),
             `적힌 확률이 표와 다르다: ${line}`,
@@ -245,7 +201,6 @@ test("굴림 줄이 남고, 저주받은 것도 걸리고, 정체를 알게 된�
         assert.match(line, /→ (성공|실패)$/, "결과가 없다");
     }
 
-    // ── 저주받은 것도 걸 수 있다 — 부서지면 저주에서 풀려난다
     {
         let seen = false;
         for (let seed = 1; seed <= 200 && !seen; seed++) {
@@ -256,13 +211,11 @@ test("굴림 줄이 남고, 저주받은 것도 걸리고, 정체를 알게 된�
             const after = perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
             if (after.heroes[0].pack.some((p) => p.id === it.id)) continue;
             seen = true;
-            // 쥐고 놓을 수 없던 것이 사라졌다 — 그것이 이 도박의 다른 쪽 값이다.
             assert.equal(equippedWeapon(after.heroes[0]), undefined);
         }
         assert.ok(seen, "저주받은 것을 이백 번 걸어도 한 번도 안 부서졌다");
     }
 
-    // ── 강화하면 그 물건의 정체를 알게 된다
     {
         const { s, it, scroll } = setup(82, "weapon", "thirsty sword", 0);
         assert.ok(!s.known["weapon:thirsty sword"], "걸기 전부터 알고 있다");
@@ -272,7 +225,6 @@ test("굴림 줄이 남고, 저주받은 것도 걸리고, 정체를 알게 된�
 });
 
 test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천장에서 잘린다", () => {
-    // ── +0 에 읽으면 1~3 칸이 오르고, 셋이 다 나온다
     {
         for (const [kind, type] of SAFE) {
             const steps = new Set<number>();
@@ -291,7 +243,6 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
         }
     }
 
-    // ── 천장을 넘는 눈이 나와도 **천장에서 멈춘다**
     {
         for (const [kind, type, safe] of SAFE) {
             for (let seed = 1; seed <= 120; seed++) {
@@ -306,7 +257,6 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
         }
     }
 
-    // ── 무기는 명중과 피해가 **같이** 움직인다 (여러 칸을 한 번에 올려도)
     {
         for (let seed = 1; seed <= 40; seed++) {
             const { s, it, scroll } = setup(seed * 4242, "weapon", "long sword", 0, true);
@@ -315,7 +265,6 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
         }
     }
 
-    // ── 천장 **위**에서는 일반과 똑같다 — 한 칸씩 오르고, 실패하면 부서진다
     {
         let broke = 0;
         let grew = 0;
@@ -334,7 +283,6 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
         assert.ok(grew > 0, "천장 위에서 한 번도 안 올랐다");
     }
 
-    // ── 상한에 닿은 것에는 축복도 안 걸린다 — 주문서도 턴도 안 쓴다
     {
         const { s, it, scroll } = setup(4244, "weapon", "knight sword", ENCHANT_MAX, true);
         const packBefore = s.heroes[0].pack.length;
@@ -345,7 +293,6 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
         assert.equal(enchantOf(it), ENCHANT_MAX, "축복이 상한을 넘었다");
     }
 
-    // ── 굴림 줄이 남는다 — 어디로 갔는지와 굴린 눈
     {
         const { s, it, scroll } = setup(4243, "weapon", "long sword", 0, true);
         const after = perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
@@ -357,25 +304,10 @@ test("축복은 안전 구간 안에서만 다르다 — 한 번에 1~3 칸, 천
 });
 
 test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 고리를 끊는다", () => {
-    // ── 왜 이 묶음이 있나 ─────────────────────────────────────────────────────
-    //
-    // 겹쳐 쌓이는 것은 **한 덩이가 한 물건**이다(`Item.count`). 그래서 주문서 한 장이
-    // 열 자루를 한꺼번에 올리는데, 모루는 **한 자루씩** 녹인다. 두 규칙이 맞물려 주문서가
-    // 복사됐다 — 재 본 값(각 200판):
-    //
-    //   ① 1장으로 표창 10자루를 `+1` 로 → 한 자루씩 녹인다 → 평균 **6.8장**
-    //   ② 바닥에서 주운 `+2` 표창 10자루를 그냥 녹인다 → 평균 **13.7장** (주문서 0장)
-    //
-    // ②가 더 컸다. 겹치는 것도 드랍부터 `+0~+3` 을 달고 나왔으므로, 주우면 곧 주문서였다.
-    //
-    // **단검·창은 그대로 강화된다.** 둘도 던질 수 있지만 한 자루씩이라 복사가 안 된다 —
-    // 가르는 값은 「던질 수 있나」가 아니라 **「한 덩이에 여럿인가」**이고, 도적의 이도류
-    // 단검이 그 구분에 걸려 있다.
 
     const STACKED = ["dart", "arrow", "silver arrow", "mithril arrow", "oriharukon arrow"] as const;
     const SINGLE = ["dagger", "spear"] as const;
 
-    // ── 표가 이 테스트의 전제와 같은가 — 표를 고치면 여기서 걸린다
     {
         for (const t of STACKED) {
             assert.ok(WEAPONS[t]?.stack, `${t} 가 겹치는 것이 아니게 됐다 — 이 묶음의 전제가 깨졌다`);
@@ -388,7 +320,6 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         }
     }
 
-    // ── 강화 주문서가 안 걸린다. **주문서도 턴도 안 쓴다**(못 박은 규칙 셋째)
     {
         const { s, it, scroll } = setup(4300, "weapon", "dart", 0);
         it.count = 10;
@@ -400,7 +331,6 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         assert.equal(after.turn, turnBefore, "아무 일도 안 일어났는데 턴이 갔다");
     }
 
-    // ── 단검은 그대로 걸린다 — 던질 수 있어도 한 자루씩이면 복사가 안 된다
     {
         const { s, it, scroll } = setup(4301, "weapon", "dagger", 0);
         perform(s, { t: "read", letter: scroll.letter!, target: it.letter! });
@@ -408,7 +338,6 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         void s;
     }
 
-    // ── **바닥에 떨어지는 것도 `+0` 이다** — ②가 여기서 났다
     {
         let stacked = 0;
         for (let seed = 1; seed <= 60; seed++) {
@@ -432,10 +361,8 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         assert.ok(stacked > 50, `겹치는 무기를 ${stacked}개밖에 못 봤다 — 자가 너무 성기다`);
     }
 
-    // ── **녹여도 한 장도 안 나온다** — 강화가 없으므로 `risky` 도 0 이다
     {
         const darts = makeItem("weapon", "dart", 910, -1, -1, 10);
-        // 규칙을 어기고 손으로 박아 넣어도 모루가 한 번 더 막는다 — 자물쇠는 둘이다.
         darts.plusHit = 3;
         darts.plusDam = 3;
         assert.deepEqual(meltYield(darts), { sure: 0, risky: 0 }, "겹치는 것을 녹여 주문서가 나온다");
@@ -455,14 +382,12 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         );
     }
 
-    // ── **옛 저장도 낫는다** — 규칙만 고치면 이미 저장된 판은 안 낫는다
     {
         const s = newGame(4303);
         const darts = makeItem("weapon", "dart", 920, -1, -1, 10);
         darts.plusHit = 2;
         darts.plusDam = 2;
         addToPack(s.heroes[0], darts);
-        // 바닥에도 한 뭉치 떨어뜨려 둔다 — 주우면 배낭으로 들어온다.
         const onFloor = makeItem("weapon", "arrow", 921, s.heroes[0].x, s.heroes[0].y, 8);
         onFloor.plusHit = 3;
         onFloor.plusDam = 3;
@@ -476,10 +401,7 @@ test("겹쳐 쌓이는 무기는 강화를 안 가진다 — 주문서 복사 �
         assert.equal(enchantOf(floorArrows), 0, "바닥의 옛 +3 화살이 안 내려갔다");
     }
 
-    // ── **재련으로도 못 얹는다** — 한 자리만 뚫려도 고리가 도로 열린다
     {
-        // 재련은 겹치는 것에도 걸린다(열 자루가 **한 자루**의 딴 무기가 되므로 안 불어난다).
-        // 다만 겹치는 것으로 바뀌면 강화는 0 이어야 한다.
         let sawStacked = 0;
         for (let seed = 4400; seed < 4500; seed++) {
             const s = newGame(seed);

@@ -12,7 +12,6 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas px-4 py-10 md:py-16">
             <div className="mx-auto max-w-2xl lg:max-w-none">
 
-                {/* Brand */}
                 <div className="flex justify-center mb-8">
                     <Link href="/" className="group flex items-center gap-3">
                         <div className="w-10 h-10 bg-brand rounded-2xl flex items-center justify-center shadow-sm shadow-brand/20">
@@ -28,7 +27,6 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                     {children}
                 </article>
 
-                {/* Footer nav */}
                 <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
                     {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("dataSources")}</Link>}
                     <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>

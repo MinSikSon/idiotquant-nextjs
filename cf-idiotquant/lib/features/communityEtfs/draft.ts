@@ -17,7 +17,7 @@ export function readEtfDraft(): SavedEtfDraft | null {
         previousRaw = raw;
         previousDraft = (draft?.market === "KR" || draft?.market === "US") && Array.isArray(draft.holdings) ? draft : null;
         return previousDraft;
-    } catch { /* 이전에 저장된 종목이 없으면 빈 초안에서 시작한다. */ }
+    } catch {  }
     return null;
 }
 

@@ -8,7 +8,6 @@ import { buildStockSearchIndex, findStockSuggestions } from '../lib/utils/stockS
 
 type Element = { type: string; props: Record<string, any> };
 
-// 브라우저 경계만 대체해 실제 입력·초기화·선택 핸들러를 실행한다.
 function render(value: string, inModal = false) {
     const changes: string[] = [];
     const searches: string[] = [];

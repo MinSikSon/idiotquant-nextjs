@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-// 프로덕션 빌드 후 실행: node scripts/check-seo.mjs http://127.0.0.1:3100
 const base = process.argv[2] || 'http://127.0.0.1:3100';
 const helpLinks = {
   '': '/help',

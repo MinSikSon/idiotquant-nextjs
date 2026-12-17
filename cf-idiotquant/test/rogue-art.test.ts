@@ -1,15 +1,3 @@
-// 도감의 얼굴 — **몬스터 전부 있고, 폰에서 안 접힌다.**
-//
-// 그림은 규칙이 아니지만 두 가지가 조용히 망가진다.
-//
-//   1. **한 종이 빠진다.** 새 몬스터를 넣거나 글자를 바꾸면 그 줄만 얼굴이 없다.
-//      화면은 멀쩡히 뜨므로 아무도 못 알아챈다.
-//   2. **줄이 접힌다.** 고정폭 글꼴이라 한 줄이 화면보다 길면 그 줄만 다음 줄로 넘어가
-//      그림이 통째로 무너진다. 제일 좁은 폰(390px)에서 패널 안쪽이 43칸쯤이다.
-//
-// 그리고 소스 쪽 함정 하나 — 그림의 마지막 줄이 `\` 로 끝나는 종이 여럿인데(용·트롤·
-// 오크 …), 닫는 backtick 을 같은 줄에 두면 **그 역슬래시가 backtick 을 이스케이프해서
-// 템플릿이 안 닫힌다.** 실제로 그렇게 터졌다. 아래 「줄 수」 검사가 그 사고를 잡는다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,14 +5,11 @@ import assert from "node:assert/strict";
 import { ART_LETTERS, artWidth, monsterArt } from "@/app/(game)/games/monsterArt";
 import { MONSTERS } from "@/lib/rogue/monsters";
 
-/** 패널 안쪽에 들어가는 칸 수. 이보다 길면 접힌다. */
 const MAX_COLS = 20;
-/** 폰에서 도감 한 줄이 너무 커지지 않게. */
 const MAX_ROWS = 8;
 
 test("폰에서 안 무너진다 — 너비·줄 수·탭", () => {
     assert.deepEqual([...ART_LETTERS].sort(), Object.keys(MONSTERS).sort(), "그림이 빠진 몬스터가 있다");
-    // ── 어떤 줄도 스무 칸을 안 넘는다 — 넘으면 폰에서 접혀 그림이 무너진다
     {
         for (const ch of ART_LETTERS) {
             const w = artWidth(ch);
@@ -33,19 +18,16 @@ test("폰에서 안 무너진다 — 너비·줄 수·탭", () => {
         }
     }
 
-    // ── 줄 수가 알맞다 — 앞뒤의 빈 줄이 남아 있으면 안 된다
     {
         for (const ch of ART_LETTERS) {
             const lines = monsterArt(ch)!.split("\n");
             assert.ok(lines.length <= MAX_ROWS, `${ch} 가 ${lines.length}줄이다 — ${MAX_ROWS}줄까지`);
             assert.ok(lines.length >= 3, `${ch} 가 ${lines.length}줄뿐이다`);
-            // 앞뒤가 빈 줄이면 `monsterArt` 의 다듬기가 빠진 것이다.
             assert.notEqual(lines[0].trim(), "", `${ch} 의 첫 줄이 비었다`);
             assert.notEqual(lines[lines.length - 1].trim(), "", `${ch} 의 마지막 줄이 비었다`);
         }
     }
 
-    // ── 그림에 탭이 없다 — 고정폭 글꼴에서 칸이 어긋난다
     {
         for (const ch of ART_LETTERS) {
             assert.ok(!monsterArt(ch)!.includes("\t"), `${ch} 에 탭이 들어 있다`);

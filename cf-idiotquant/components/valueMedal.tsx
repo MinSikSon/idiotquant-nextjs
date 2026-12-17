@@ -17,7 +17,6 @@ const MEDAL_TONE: Record<ValueTone, string> = {
     explore: "bg-neutral-50 text-neutral-400 ring-neutral-200 dark:bg-surface-dark-card dark:text-neutral-500 dark:ring-surface-dark-muted",
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function ValueMedal({ item, size = "sm" }: { item: any; size?: "sm" | "lg" }) {
     const t = useTranslations("common.valueMedal");
     const v = computeValueScore(item);

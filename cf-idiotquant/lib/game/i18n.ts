@@ -1,8 +1,3 @@
-// 트레이딩 게임의 언어.
-//
-// Phaser 씬과 core 의 순수 함수는 React 밖이라 useTranslations 를 못 쓴다. 판은 한 페이지에
-// 하나뿐이므로 언어를 모듈에 하나 두고, 게임을 켤 때(`config.ts` 의 preBoot) 정한다.
-// 정하지 않으면 한국어다 — 테스트와 기존 화면이 그대로 돈다.
 
 import { createTranslator } from "next-intl";
 import ko from "../../messages/ko.json" with { type: "json" };

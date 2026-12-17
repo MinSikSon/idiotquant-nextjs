@@ -66,7 +66,6 @@ test("구독 후 같은 기능으로 돌아가며 외부 주소는 허용하지 
 test("페이앱 이용권으로 열렸을 때만 만료 시각을 알려 준다", () => {
     const payapp = { ...pass, provider: "payapp" };
     assert.equal(researchPassExpiresAt({ success: true, data: { alerts: payapp } }, false, now), payapp.expiresAt);
-    // 자동 갱신 구독은 만료일이 아니라 다음 결제일이라 보여 주지 않는다.
     assert.equal(researchPassExpiresAt({ success: true, data: { alerts: pass, paddle: subscription } }, false, now), null);
     assert.equal(researchPassExpiresAt({ success: true, data: { alerts: { ...payapp, status: "expired" } } }, false, now), null);
 });

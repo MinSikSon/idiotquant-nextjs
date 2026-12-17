@@ -78,10 +78,6 @@ export const postOrderCash = async ({
     });
 };
 
-/**
- * 잔고/계좌 조회
- * 💡 백엔드 호환성을 위해 쿼리 스트링(?kakao-id)과 헤더 양쪽에 모두 적용되도록 맞췄습니다.
- */
 export const getInquireBalanceApi = async (key?: string) => {
     const subUrl = `/uapi/domestic-stock/v1/trading/inquire-balance?kakao-id=${key || ""}`;
     const additionalHeaders: AdditionalHeaders = { kakaoId: key };
@@ -94,16 +90,12 @@ export const getInquireBalanceRlzPl = async (key?: string) => {
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 };
 
-/**
- * 💡 [수정] 국내주식 당일 주식체결조회 API
- * KIS 공식 엔드포인트인 주식당일주문체결조회(인증 필수) API로 변경되었습니다.
- */
 export const getInquireCcnlApi = async (DV?: string, kakaoId?: string) => {
     const queryParams = new URLSearchParams({
-        THIST_DV: DV || "0",       // 0: 당일전체, 1: 당일체결, 2: 당일미체결
-        SMRY_YN: "N",              // 집계여부 (N: 일반 상세내역)
-        EXCH_CD: "01",             // 거래소코드 (01: 본장 기본값)
-        CTX_AREA_NK: "",           // 연속조회 키 (초기 조회 시 공백)
+        THIST_DV: DV || "0",
+        SMRY_YN: "N",
+        EXCH_CD: "01",
+        CTX_AREA_NK: "",
         CTX_AREA_FK: ""
     });
     const subUrl = `/uapi/domestic-stock/v1/trading/inquire-psbl-rvsecncl?${queryParams.toString()}`;
@@ -113,7 +105,7 @@ export const getInquireCcnlApi = async (DV?: string, kakaoId?: string) => {
 
 export const getInquireNccsApi = async (DV?: string, kakaoId?: string) => {
     const queryParams = new URLSearchParams({
-        THIST_DV: DV || "1",       // 기본값 대기 조회 구분 번호
+        THIST_DV: DV || "1",
         SMRY_YN: "N",
         EXCH_CD: "01",
         CTX_AREA_NK: "",
@@ -187,14 +179,13 @@ export async function postKoreaInvestmentRequest(
         try {
             const payload = JSON.parse(text);
             message = [payload?.error, payload?.message, payload?.msg1].find(value => typeof value === "string" && value.trim()) || `프록시 서버 통신 실패 (POST: ${res.status})`;
-        } catch { /* 평문 응답 */ }
+        } catch {  }
         throw new Error(message || `프록시 서버 통신 실패 (POST: ${res.status})`);
     }
 
     try {
         return JSON.parse(text);
     } catch {
-        // 백엔드가 JSON이 아닌 평문(예: 권한 거부 'need to valid id')을 200으로 반환한 경우
         throw new Error(text || "서버 응답을 해석할 수 없습니다.");
     }
 }

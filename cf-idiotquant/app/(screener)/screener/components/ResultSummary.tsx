@@ -8,7 +8,6 @@ import { STRATEGY_HEX, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategie
 import { scanRoePercent } from "@/lib/utils/scanFinancials";
 
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Item = Record<string, any>;
 const num = (v: unknown) => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const roeOf = scanRoePercent;
@@ -51,10 +50,7 @@ export function ResultSummary({ list }: { list: Item[] }) {
         </div>
 
         <div className="flex gap-1.5">
-          {/* 세로축 눈금 — 위가 큰 값. 축 이름(ROE)을 값 옆에 붙여 두면 무엇을 재는 축인지
-              범례를 찾지 않아도 안다. */}
           <div className="w-[64px] shrink-0 h-[180px] flex flex-col justify-between items-end">
-            {/* 눈금 글자의 가운데가 그 값의 높이에 오도록 위아래 끝만 반 칸씩 당긴다 */}
             <span className={cn(AXIS, "-translate-y-1/2")}>ROE {yMax.toFixed(0)}%</span>
             <span className={AXIS}>{(yMax / 2).toFixed(0)}%</span>
             <span className={cn(AXIS, "translate-y-1/2")}>0%</span>
@@ -64,11 +60,9 @@ export function ResultSummary({ list }: { list: Item[] }) {
             {[25, 50, 75].map(v => (
               <div key={`h${v}`} className="absolute inset-x-0 border-t border-neutral-200/60 dark:border-border-subtle-dark" style={{ bottom: `${v}%` }} />
             ))}
-            {/* 세로 격자 — 가로축 눈금(0 · 중간 · 최대)을 눈으로 따라가게 해 준다 */}
             {[25, 50, 75].map(v => (
               <div key={`v${v}`} className="absolute inset-y-0 border-l border-neutral-200/60 dark:border-border-subtle-dark" style={{ left: `${v}%` }} />
             ))}
-            {/* 색 = 전략. 위 '결과 분포' 카드의 전략 띠가 같은 색을 쓰므로 그게 곧 범례다. */}
             {dots.map(d => (
               <span
                 key={d.ticker}
@@ -80,7 +74,6 @@ export function ResultSummary({ list }: { list: Item[] }) {
           </div>
         </div>
 
-        {/* 가로축 눈금 — 왼쪽 여백은 세로축 눈금 칸과 같은 폭이라 0 이 축 시작점에 선다 */}
         <div className="flex gap-1.5 mt-1">
           <span className="w-[64px] shrink-0" />
           <div className="flex-1 flex justify-between">

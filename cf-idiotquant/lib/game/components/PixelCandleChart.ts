@@ -1,23 +1,3 @@
-// 캔들 차트 — 도트 격자 위에 그린다.
-//
-// Graphics 하나로 다 그리는 이유: 캔들은 사각형 하나와 선 하나가 전부라 차트 라이브러리가
-// 할 일이 없고, 캔버스 게임 위에 DOM 차트를 겹치면 구조가 꼬인다.
-//
-// 매 턴 `render()` 를 다시 부른다. 12봉짜리라 통째로 다시 그려도 싸다.
-//
-// ── 이 차트에는 **글자가 없다** ────────────────────────────────────
-// 고가·저가·현재가·국면을 네 귀퉁이에 적던 때가 있었다. 그런데 그 넷이 전부 다른
-// 자리에 이미 있다 — 현재가는 바로 위 머리줄에, 국면은 아래 판정 칸에(`StockSheet`),
-// 고가·저가는 **봉의 모양 자체가** 말한다. 같은 값을 두 번 적으면 화면만 시끄럽고,
-// 어느 쪽을 봐야 하는지가 오히려 흐려진다.
-//
-// 이동평균선도 같이 뺐다. **이 게임의 어떤 규칙도 이동평균을 안 읽는다** — 판단은
-// 국면과 베타에서 나오고(`core/research.ts` 의 `verdictOf`), 추세는 봉이 이미 말한다.
-// 게다가 5일선인데 프롤로그는 봉이 여섯뿐이라 점 두 개짜리 토막으로 떴다.
-// **정보처럼 생겼지만 아무것도 안 알려 주는 선**이 제일 나쁘다.
-//
-// 남은 것은 그림뿐이다: 봉과 지금 값의 가로 점선. 숫자로 읽을 것은 전부 검은 줄이
-// 지고, 여기는 **모양으로 읽는다.**
 
 import Phaser from "phaser";
 import type { Candle, MarketRead } from "@/lib/game/core/types";
@@ -74,10 +54,6 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
         }
     }
 
-    /**
-     * @param history 봉 전체. 뒤에서 VISIBLE_BARS 개만 그린다.
-     * @param read    읽어 낸 것. **예보의 유령 봉에만 쓴다** — 국면은 글자로 안 적는다.
-     */
     render(history: readonly Candle[], read?: MarketRead | null): void {
         const g = this.plot;
         g.clear();
@@ -110,9 +86,6 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
         const span = hi - lo || 1;
         const py = (v: number) => bottom - ((v - lo) / span) * (bottom - top);
 
-        // 칸은 **항상 12개**로 나눈다. 봉 개수로 나누면 턴이 갈 때마다 폭이 변해
-        // 차트 전체가 좌우로 요동친다.
-        // 예보가 있으면 그만큼 칸을 더 나눈다. 유령 봉이 화면 밖으로 나가면 안 된다.
         const slots = VISIBLE_BARS + ghosts.length;
         const step = (right - left) / slots;
         const bodyW = Math.max(3, Math.floor(step * 0.58));

@@ -30,9 +30,6 @@ export async function createBackendHeaders(
     if (!user.id) throw new ProxyIdentityError(401, 'sessionExpired');
     if (!secret) {
         if (requireSigned || researchAccess) throw new ProxyIdentityError(503, 'signingKeyMissing', 'FRONTEND_SIGNING_KEY_MISSING');
-        // 기존 Worker 배포와의 호환 경로. 외부 헤더는 위에서 제거했으며,
-        // auth()로 검증한 서버 세션의 신원만 전달한다.
-        // 양쪽에 INTERNAL_JWT_SECRET을 설정하면 아래 JWT 검증 경로를 사용한다.
         headers.set('x-user-id', user.id);
         headers.set('x-user-role', user.role ?? 'user');
         return headers;

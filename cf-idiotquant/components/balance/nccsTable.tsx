@@ -47,10 +47,9 @@ export default function OverseasNccsTable({ data, className = "" }: Props) {
                 {data?.msg1 && <span className="text-neutral-400 truncate">{data?.rt_cd} · {data?.msg1}</span>}
             </div>
 
-            {/* Radix ScrollArea를 써서 가로 스크롤과 세로 스크롤을 모두 잡아줍니다. */}
             <ScrollArea.Root className="rounded-md border border-slate-200">
                 <ScrollArea.Viewport className="w-full h-[420px]">
-                    <div className="min-w-[1200px]">{/* table min width to force horizontal scroll on small screens */}
+                    <div className="min-w-[1200px]">
                         <table className="w-full table-auto border-collapse">
                             <thead>
                                 <tr>

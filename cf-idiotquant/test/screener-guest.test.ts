@@ -13,7 +13,6 @@ import * as discovery from '@/app/(screener)/screener/discovery';
 import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
 
-// 페이지의 필터·결과·이벤트를 실행하고 React/세션/네트워크 경계만 대체한다.
 function screen(query = '', loggedIn = false, savedFilters = {}) {
   const states: any[] = [];
   let cursor = 0;
@@ -207,7 +206,6 @@ test('관리자가 아니면 종목 비교를 고를 수 없다', () => {
 
 
 test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원하고 복귀 주소도 짧게 유지한다', () => {
-  // 거래 규모 질문이 있던 때의 네 자리 링크는 넷째 답을 버리고 세 자리로 줄인다.
   const page = screen('w=kaabu', false, { maxper: 5, sectors: ['없는 업종'], filter: 'liked', country: 'US' });
   assert.deepEqual(Array.from(page.find('FilterWorldcup').props.initialAnswers), ['a', 'a', 'b']);
   assert.equal(page.find('FilterWorldcup').props.country, 'KR');

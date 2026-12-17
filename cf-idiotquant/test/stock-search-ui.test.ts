@@ -95,7 +95,6 @@ test('모바일 검색 본문에서 왼쪽으로 충분히 스와이프하면 �
   const ui = modal();
   ui.surface.onPointerDownCapture(ui.event(320, 200, 0));
   ui.surface.onPointerMoveCapture(ui.event(300, 201, 100));
-  // 자식에서 표면으로 포인터 캡처가 옮겨갈 때 자식의 이벤트가 버블링한다.
   ui.surface.onLostPointerCapture(ui.event(300, 201, 100));
   ui.surface.onPointerMoveCapture(ui.event(180, 207, 400));
   assert.equal(ui.closed(), 0);

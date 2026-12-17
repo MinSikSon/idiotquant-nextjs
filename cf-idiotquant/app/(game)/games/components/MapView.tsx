@@ -254,7 +254,6 @@ export default function MapView({
 
     return (
         <div ref={fitMap} className="relative grid h-full w-full place-items-center overflow-hidden">
-            {/* 재기용. 화면 밖에 두되 display:none 은 안 된다 — 크기가 0 이 된다. */}
             <span
                 ref={probeRef}
                 aria-hidden
@@ -283,8 +282,6 @@ export default function MapView({
                         </div>
                     ))}
                 </pre>
-                {/* 원작의 불꽃처럼 글자 한 칸씩 지나간 뒤 사라진다. 지도 글자를 바꾸지
-                    않고 그 위에 얹어야, 궤적이 끝난 뒤 벽·물건·괴물이 그대로 남는다. */}
                 {projectileCells.map((shot, i) => {
                     const cx = shot.x - ox;
                     const cy = shot.y - oy;
@@ -308,8 +305,6 @@ export default function MapView({
                         </span>
                     );
                 })}
-                {/* **이름표** — 화면 **안**에 서 있고 이름이 있는 사람에게만.
-                    화면 밖은 아래의 화살표가 맡는다. */}
                 {state.heroes.map((h, i) => {
                     if (!h.nick || h.hp <= 0 || h.x < 0) return null;
                     const cx = h.x - ox;
@@ -331,8 +326,6 @@ export default function MapView({
                     );
                 })}
 
-                {/* **화면 밖의 동료** — 좁은 화면에서 지도가 나를 따라가면 동료가 잘려 나간다.
-                    그 사람 쪽 가장자리에 제 색 화살표와 거리(칸)를 세운다. */}
                 {state.heroes.map((h, i) => {
                     if (i === who || h.x < 0) return null;
                     const dx = h.x < ox ? -1 : h.x >= ox + view.cols ? 1 : 0;

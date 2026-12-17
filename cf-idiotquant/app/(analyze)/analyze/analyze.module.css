@@ -91,7 +91,6 @@
 .page .content { padding-top: 24px; }
 .page .content:has(.desktopResults) { padding-top: 12px; }
 .detailContent { min-width: 0; }
-/* 저평가 기준. 머리에 충족 수를 크게 두고, 기준마다 값 → 막대 → 기준 문구 순서로 붙인다. 막대에는 만족 구간(금색)과 이 종목(마름모)을 그린다. */
 .verdict { container-type: inline-size; margin-bottom: 12px; padding: 4px 14px 6px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); }
 :global(.dark) .verdict { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .verdictHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding-block: 8px; text-align: left; }
@@ -327,7 +326,6 @@
 .evidenceSource { margin-top: 8px; font-size: 0.8125rem; opacity: .85; }
 .evidenceSource a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
-/* 이번 분기 결론 카드. 창 제목줄 아래에 결론 한 줄과 적정가까지 비율, 현재가·적정가 막대, 이유 목록 순서다. */
 .conclusion {
   position: relative;
   margin-top: 40px;

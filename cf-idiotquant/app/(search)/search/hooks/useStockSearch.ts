@@ -94,8 +94,6 @@ export function useStockSearch() {
         if (!stockName) return;
         const searchId = ++searchIdRef.current;
 
-        // 연속 검색 시 이전 호출의 await가 나중에 끝나 name이 뒤집히는 것을 막기 위해
-        // await 이전에 동기적으로 호출 순서대로 세팅한다.
         dispatch(addKrMarketHistory(stockName));
         setName(stockName);
         setWaitResponse(true);
@@ -150,7 +148,7 @@ export function useStockSearch() {
             else {
                 const code = krOverrides.get(stockName);
                 if (code && /^[A-Z0-9]{6}$/.test(code)) await searchKr(code);
-                else await searchUs(); // 유효한 국내 코드가 없으면 미국 티커로 폴백
+                else await searchUs();
             }
         } finally {
             if (searchId === searchIdRef.current) setWaitResponse(false);

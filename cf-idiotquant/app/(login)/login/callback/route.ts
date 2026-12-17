@@ -11,8 +11,6 @@ export async function GET(req: NextRequest) {
 
   const isLocalhost = req.nextUrl.hostname === "localhost" || req.nextUrl.hostname === "127.0.0.1";
 
-  // 🔒 보안 가이드: XSS 방지를 위해 httpOnly는 개발/운영 모두 true 권장
-  // 미들웨어나 서버 컴포넌트에서는 httpOnly가 true여도 쿠키를 정상적으로 읽을 수 있습니다.
   const httpOnly = true;
   
   const secure = isLocalhost ? false : true;
@@ -27,7 +25,7 @@ export async function GET(req: NextRequest) {
       httpOnly: httpOnly,
       secure: secure,
       sameSite: sameSite,
-      maxAge: 60 * 60, // 1시간 (3600초)
+      maxAge: 60 * 60,
     });
   } catch (cookieError) {
     console.error("🚨 [login/callback/route] 쿠키 설정 중 예외 발생:", cookieError);

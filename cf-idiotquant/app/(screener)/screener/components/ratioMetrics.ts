@@ -21,7 +21,6 @@ const num = (v: unknown): number => {
     return Number.isFinite(n) ? n : 0;
 };
 
-// 0 이하 분모는 비율을 만들 수 없다 → null. (자본잠식·데이터 누락 종목에서 Infinity/NaN 방지)
 const ratio = (a: number, b: number): number | null => (b > 0 ? a / b : null);
 
 export function ratioMetrics(item: RatioInput): RatioMetrics {

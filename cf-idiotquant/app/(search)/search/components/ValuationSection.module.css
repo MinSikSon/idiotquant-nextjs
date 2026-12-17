@@ -32,7 +32,6 @@
 .targetMarker { width: 13px; height: 13px; border: 2.5px solid var(--service-ink); border-radius: 50%; background: var(--service-panel); transform: translate(-50%, -50%); }
 .targetMarker[data-neutral] { border-color: var(--service-muted); }
 
-/* 펼친 모형 행의 세부 계산. 설명 → 계산식 → 입력값 → 시나리오 → 주의할 점 → 접힌 각주 순서다. */
 .detail { color: var(--service-muted); }
 .footnote { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--service-line); color: var(--service-muted); }
 .footnote summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-block: -6px; cursor: pointer; list-style: none; }

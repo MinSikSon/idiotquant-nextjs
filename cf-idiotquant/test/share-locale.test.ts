@@ -16,7 +16,6 @@ test('공유 스냅샷은 공유하는 사람의 언어로 만들어지고 받�
     assert.deepEqual(parseSnapshot(serializeSnapshot(snapshot)).locale, locale);
     const rows = snapshotGrowthRows(snapshot);
     assert.equal(rows.length, result.rows.length);
-    // 금액 표기가 달라도 같은 만원 단위로 복원된다(en 은 축약 표기라 근사).
     assert.ok(Math.abs(rows.at(-1)!.value - snapshotGrowthRows(ko).at(-1)!.value) / snapshotGrowthRows(ko).at(-1)!.value < 0.01);
   }
 });

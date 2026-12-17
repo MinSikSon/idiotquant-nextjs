@@ -13,7 +13,6 @@ const compile = (path: string) => ts.transpileModule(readFileSync(new URL(path, 
 }).outputText;
 const editorScript = compile("../components/balance/groupStrategyEditor.tsx");
 
-// 실제 편집 컴포넌트를 실행하고 React 훅과 저장 경계만 대체한다.
 function editor(overrides: Record<string, unknown> = {}) {
   const states: any[] = [];
   const calls: any[] = [];

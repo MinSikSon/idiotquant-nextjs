@@ -32,15 +32,6 @@ import {
 import { ADVANCED_ARCHEOLOGIST_SEARCH, ADVANCED_GUARD_BONUS, ADVANCED_RANGER_VOLLEY_BONUS, ADVANCE_LEVEL, ARCHEOLOGIST_DIG_MULT, ARCHEOLOGIST_SEARCH, ARMOR_SKILL_MAX, DUAL_WIELD, ORIGIN_ALIGNMENT, ORIGIN_RACE, ORIGINS, RACE_GROWTH, ROLE_GROWTH, RANGER_VOLLEY_BONUS, WEAPON_SKILL_MAX, type WeaponAffinity } from "./origins";
 
 export type WeaponSkill = 0 | 1 | 2 | 3;
-/**
- * Rogue/NetHack처럼 무기 계열별로 익힌다. 처음부터 기초는 알고 시작하지만,
- * 다음 단계는 그 무기로 실제 명중을 쌓아야 한다.
- *
- * `weaponTraining`은 계열별 누적 명중 수라서 새 판을 시작해도 이어지고, 직업별 상한은
- * `weaponSkillMax`가 막는다. 계열은 `items.ts`의 `WeaponDef.skill`로 정의하므로,
- * 화살 종류를 더해도 활 숙련을 공유한다. 숙련도를 레벨업에 묶지 않는 이유는 좋은 무기를 주웠을
- * 때 그 무기를 계속 써 볼 동기를 주기 위해서다.
- */
 const SKILL_HITS = [0, 20, 300, 900];
 const SKILL_RANK_NAME = ["unskilled", "basic", "skilled", "expert"];
 const SKILL_BONUSES = [{ hit: -4, damage: -2 }, { hit: 0, damage: 0 }, { hit: 2, damage: 1 }, { hit: 3, damage: 2 }];
@@ -359,12 +350,6 @@ function joinStack(into: Item, it: Item): number {
     return n;
 }
 
-/**
- * 배낭에 **갈라져 있는 같은 뭉치**를 합친다 — 화살을 한 대씩 주워 칸마다 따로 쌓이던
- * 때의 저장을 되읽을 때 쓴다(규칙만 고치면 이미 저장된 판은 안 낫는다). 앞의 칸부터
- * `STACK_MAX` 까지 채우고, 남는 것은 제 칸에 둔다. 이미 40 을 넘긴 옛 뭉치는 가르지 않는다
- * (새 번호가 필요하다) — 쏘면서 줄어든다.
- */
 export function mergeStacks(hero: Hero): void {
     const kept: Item[] = [];
     for (const it of hero.pack) {
@@ -440,7 +425,7 @@ export function takeFromPack(hero: Hero, it: Item, n = 1): void {
     hero.pack = hero.pack.filter((p) => p.id !== it.id);
     if (hero.weaponId === it.id) hero.weaponId = null;
     if (hero.ammoId === it.id) hero.ammoId = null;
-    if (hero.wandId === it.id) hero.wandId = null; // 구 저장 호환용
+    if (hero.wandId === it.id) hero.wandId = null;
     if (hero.armorId === it.id) hero.armorId = null;
     if (hero.leftRingId === it.id) hero.leftRingId = null;
     if (hero.rightRingId === it.id) hero.rightRingId = null;
@@ -522,16 +507,6 @@ export function hasMatchedDualWield(hero: Hero): boolean {
     return isDualWielding(hero) && !!main && !!off && main.type === off.type;
 }
 
-/**
- * 이 사람이 이 물건을 **보조손에 쥘 수 있는가.**
- *
- * 규칙이 넷이고 **여기 한 자리**에서 본다 — 화면도 엔진도 이것만 부른다(자물쇠는 둘이다).
- *
- *   ① 무기여야 한다.
- *   ② **제 직업이 이도류로 쓰는 종류**여야 한다(`DUAL_WIELD`). 도적은 단검, 근위대는 단검·철퇴·창·장검.
- *   ③ 주손에도 직업이 허용한 한손 무기를 쥐고 있어야 한다 — 한 손에만 들면 그냥 한 자루다.
- *   ④ 주손에 쥔 **그 물건 자체**는 안 된다. 한 자루를 두 손에 들 수는 없다.
- */
 export function canOffHand(hero: Hero, it: Item): boolean {
     if (it.kind !== "weapon") return false;
     if (weaponHandsOf(it.type) === 2) return false;
@@ -546,7 +521,6 @@ export function equippedArmor(hero: Hero): Item | undefined {
     return hero.pack.find((i) => i.id === hero.armorId);
 }
 
-/** 지금 낀 반지 — 왼손·오른손 순서. 없는 손은 건너뛴다. */
 export function wornRings(hero: Hero): Item[] {
     return [hero.leftRingId, hero.rightRingId]
         .map((id) => (id === null ? undefined : hero.pack.find((i) => i.id === id)))
@@ -637,7 +611,6 @@ export function heroProficiency(hero: Hero): number {
     return proficiency(hero.level);
 }
 
-/** 굴림에 얹히는 것 하나 — 얼마가, 무엇 때문에. 기록이 이 이름을 그대로 적는다. */
 export interface Term {
     n: number;
     why: string;
@@ -718,10 +691,6 @@ export function searchChance(hero: Hero): number {
 export const DIG_WALL_EFFORT = 100;
 export const DIG_DOWN_EFFORT = 200;
 
-/**
- * 이 무기를 쥘 수 있는가 — 직업 전용 무기(`WeaponDef.origin`)는 그 직업만 쥔다.
- * 화면은 이 값을 읽어 「쥔다」를 안 세우고, `wield` 가 한 번 더 막는다(자물쇠는 둘이다).
- */
 export function canWieldWeapon(hero: Hero, it: Item): boolean {
     const only = it.kind === "weapon" ? WEAPONS[it.type]?.origin : undefined;
     return !only || only === hero.origin;
@@ -741,20 +710,9 @@ export function heroDamageDice(hero: Hero, weapon = equippedWeapon(hero)): strin
     return weaponDamageOf(weapon);
 }
 
-/**
- * 지금 휘두르면 굴리는 것 — **화면에 적는 「피해」가 이 값이다.**
- *
- * 방어가 `heroArmor()` 하나로 나오듯 공격도 여기 하나로 나온다. 화면이 무기 주사위와
- * 손질과 힘을 따로 주워 모아 더하면 그 셈이 두 벌이 되고, 어느 날 화면에 적힌 공격과
- * 실제로 들어가는 피해가 달라진다.
- *
- * 손질(`+1`)은 **써 보기 전에는 모른다.** 그래서 `known` 을 받아, 모르는 무기면 그
- * 몫을 빼고 적는다 — 화면이 정체 모를 무기의 속을 흘리면 안 된다.
- */
 export function heroAttackText(hero: Hero, known: Record<string, boolean>): string {
     const one = (w: Item | undefined, withStr: boolean) => {
         const identified = !!w && known[`weapon:${w.type}`] === true;
-        // `heroHitBonus` 와 같은 이유로 **이름표가 아니라 값으로** 뺀다(거기 주석 참고).
         const all = heroDamTerms(hero, w, withStr).reduce((sum, t) => sum + t.n, 0);
         const bonus = identified ? all : all - meleePlus(w, "plusDam");
         return `${heroDamageDice(hero, w)}${bonus === 0 ? "" : bonus > 0 ? `+${bonus}` : `${bonus}`}`;
@@ -780,8 +738,6 @@ export function gainExp(hero: Hero, amount: number, rng: Rng): number[] {
     const gained: number[] = [];
     while (hero.level - 1 < EXP_LEVELS.length && hero.exp >= EXP_LEVELS[hero.level - 1]) {
         hero.level += 1;
-        // **굴리지 않는다.** 몬스터 체력과 같은 이유다 — 같은 레벨의 두 판이 체력만
-        // 다른 것은 판단거리가 아니라 그냥 운이다(`monsters.ts` 머리말 참고).
         const hpGain = hpGainPerLevel(hero);
         hero.maxHp += hpGain;
         hero.hp += hpGain;

@@ -14,7 +14,6 @@ const AXIS_Y = 28;
 
 const anchor = (x: number) => x < 80 ? 'start' : x > 260 ? 'end' : 'middle';
 
-/** 이유 줄이 근거를 담은 장으로 이어질 때 쓴다. 적정가 이유는 적정가치 장, 저평가 기준 이유는 주요 지표 장이다. */
 export interface ReasonLinks {
   chapter: (target: ReasonTarget) => number;
   select: (index: number, target: ReasonTarget) => void;
@@ -104,7 +103,6 @@ export function AnalysisConclusion({ conclusion, met, total, isUs, links, source
           </li>
         ) : <li key={index}><span>{text}</span></li>)}
       </ol>
-      {/* 재무 출처·기준일은 결론을 가리지 않게 카드 맨 아래에 둔다. 알릴 것이 없으면 비어 숨는다. */}
       <div className={styles.coverSource}>{source}</div>
     </section>
   );

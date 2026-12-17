@@ -14,7 +14,7 @@ export async function loadOnlineConfig(): Promise<{ config: RTCConfiguration; re
                 return { config: { iceServers: data.iceServers }, relay: data.relay === true };
             }
         }
-    } catch { /* 중계 설정 요청 실패가 같은 망의 직접 연결까지 막지는 않는다. */ }
+    } catch {  }
     return { config: { iceServers: DIRECT_ICE_SERVERS }, relay: false };
 }
 

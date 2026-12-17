@@ -30,7 +30,7 @@ test('동점 팩터는 평균 순위를 받아 입력 순서에 따라 유리해
 test('현재 지표로 과거를 고르지 않고 다음 시점 가격으로 체결한다', () => {
     const rows = [row('2026-01-01', 'A', 10, 0.5), row('2026-01-01', 'B', 10, 2), row('2026-01-02', 'A', 20, 4), row('2026-01-02', 'B', 10, 0.2), row('2026-01-03', 'A', 40, 4), row('2026-01-03', 'B', 10, 0.2)];
     const result = backtestFactors(rows, rules, 1, 20, 0);
-    near(result.totalReturn, 100); assert.equal(result.cagr, null); // A를 첫날 10이 아니라 다음날 20에 산다.
+    near(result.totalReturn, 100); assert.equal(result.cagr, null);
     assert.deepEqual(result.curve[1].holdings, ['A']);
     assert.equal(result.curve[1].signalDate, '2026-01-01');
     const changedFuture = rows.map(r => r.date === '2026-01-03' ? { ...r, pbr: 999 } : r);

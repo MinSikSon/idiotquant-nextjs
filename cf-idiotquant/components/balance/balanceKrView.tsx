@@ -128,7 +128,7 @@ function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
   const t = useTranslations("balanceView");
   const tb = useTranslations("balance");
   const won = useWonUnit();
-  const isBuy = item.ord_dvsn_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+  const isBuy = item.ord_dvsn_name?.includes("매수") ||
      item.sll_buy_dvsn_cd === "02";
   return (
     <tr className="hover:bg-surface-muted-hover dark:hover:bg-surface-dark-card/40 transition-colors group">
@@ -308,7 +308,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   }, [balanceKey, dispatch]);
   useBalanceAutoRefresh(autoRefresh, refreshBalance);
 
-  // StockListTable(memo)에 전달되는 핸들러 — useCallback으로 참조 고정해 잔고 자동새로고침 등에서 테이블 재렌더 방지
   const doTokenPlusAll = useCallback((num: number) => dispatch(reqPostKrCapitalTokenPlusAll({ key: balanceKey, num })), [dispatch, balanceKey]);
   const doTokenPlusOne = useCallback((num: number, ticker: string) => { if (ticker) dispatch(reqPostKrCapitalTokenPlusOne({ key: balanceKey, num, ticker })); }, [dispatch, balanceKey]);
   const doTokenMinusAll = useCallback((num: number) => dispatch(reqPostKrCapitalTokenMinusAll({ key: balanceKey, num })), [dispatch, balanceKey]);
@@ -753,7 +752,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
               <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("orderNote")}<span className="block md:hidden">{t("tapDetail")}</span><span className="hidden md:inline">{t("scrollDetail")}</span></p>
               <MobileOrderList
                 orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
-                    const buy = item.ord_dvsn_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+                    const buy = item.ord_dvsn_name?.includes("매수") ||
                        ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
                     return {
                       id: item.odno, name: item.prdt_name, buy,

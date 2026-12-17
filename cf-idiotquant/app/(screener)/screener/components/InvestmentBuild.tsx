@@ -21,7 +21,6 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 
 export type BuildEditorOptions = {
     build: Build;
-    /** 다른 기본 전략을 미리 보는 중. 트리는 보기만 하고 찍기·초기화·공유·결과 보기를 막는다. */
     preview?: boolean;
     translate: BuildTranslate;
     trees: readonly TreeId[];
@@ -241,7 +240,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             </button>)}
         </div>
 
-        {/* 미리보기 중엔 트리를 눌러지지 않게 한다. @types/react 18 에 inert 가 없어 펼쳐 넘긴다. */}
         <div ref={editor ? undefined : bindTrees} {...(previewing ? { inert: true } : {})} onScroll={editor ? undefined : followScroll} onTouchStart={() => { scrollTarget.current = null; }} className={styles.trees}>
             {trees.map(id => {
                 const label = text.tree(id).label;

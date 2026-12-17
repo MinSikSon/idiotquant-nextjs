@@ -25,7 +25,7 @@ def parse_master(archive, code):
         if len(row) != 24 or row[2].strip() != code.upper():
             raise ValueError(f"Unexpected {code} master format")
         if row[8].strip() not in {"2", "3", "4"}:
-            continue  # Indices are not stocks, ETPs or warrants.
+            continue
         symbol, name = row[4].strip(), row[7].strip()
         if not symbol or not name or symbol in entries:
             raise ValueError(f"Invalid or duplicate {code} symbol: {symbol}")
@@ -37,7 +37,6 @@ def parse_master(archive, code):
 
 
 def refresh(source_dir=None):
-    # Validate all three archives before replacing any checked-in data.
     output = {}
     metadata = {"provider": "Korea Investment & Securities", "markets": {}}
     seen = set()

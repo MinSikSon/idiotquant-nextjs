@@ -1,50 +1,32 @@
 import { screenerRisks } from "./risk";
-/**
- * 스크리너의 판단부 — 어떤 종목을 남기고 어떤 순서로 세울 것인가.
- *
- * page.tsx 안에 있던 것을 옮겨 왔다. 화면 밖으로 꺼낸 이유는 줄 수를 줄이려는 게
- * 아니라, 여기가 이 서비스의 값어치가 걸린 자리이기 때문이다 — 조건 하나가 어긋나면
- * 사용자는 "잘못된 종목 목록"을 보게 되는데, 화면 안에 있으면 확인할 방법이 없다.
- * 동작은 한 줄도 바꾸지 않았다(옮기기만 했다). 이제 test/screener-filters.test.ts 가 건다.
- */
 
 import { isValuationEligible } from "@/lib/utils/stockValuationEligibility";
 import { STRATEGY_PRESETS_CLIENT as STRATEGY_PRESETS } from "@/lib/constants/strategies";
 import { isHalted, isManaged, isDelisting, w52Position } from "@/lib/utils/stockRisk";
 import { profitableScanStock, scanIncomeTax, scanMarketCap, scanRoePercent, scanTradingAmount } from "@/lib/utils/scanFinancials";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const safeNum = (v: any): number => { const n = Number(v); return isNaN(n) ? 0 : n; };
 
-/** 삼성전자우·현대차2우B 같은 우선주. 본주와 같은 회사가 목록에 두 번 서는 것을 막는다. */
 export const isPreferredStock = (name: string, ticker = "", country: "KR" | "US" = "KR"): boolean =>
     country === "US"
         ? /\b(preferred|depositary shares)\b/i.test(name) || /[.-]P[A-Z]?$/.test(ticker.toUpperCase())
         : /^[0-9A-Z]{6}$/i.test(ticker.trim()) ? !ticker.trim().endsWith("0") : /\d*우[A-C]?$/.test((name ?? "").trim());
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function marketOf(i: any): string {
     const raw = String(i?.market ?? "").trim().toUpperCase();
     if (!raw) return "";
-    if (raw.includes("KOSDAQ") || raw.includes("코스닥")) return "KOSDAQ"; // i18n-ignore KIS 시장 표기 원문 매칭
-    if (raw.includes("KONEX") || raw.includes("코넥스")) return "KONEX"; // i18n-ignore KIS 시장 표기 원문 매칭
-    if (raw.includes("KOSPI") || raw.includes("코스피") || raw.includes("유가")) return "KOSPI"; // i18n-ignore KIS 시장 표기 원문 매칭
+    if (raw.includes("KOSDAQ") || raw.includes("코스닥")) return "KOSDAQ";
+    if (raw.includes("KONEX") || raw.includes("코넥스")) return "KONEX";
+    if (raw.includes("KOSPI") || raw.includes("코스피") || raw.includes("유가")) return "KOSPI";
     return raw;
 }
 
-// 업종명 — 워커는 sector 로 저장한다(inquire-price 의 bstp_kor_isnm). 예전 응답 호환으로 industry 도 본다.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const sectorOf = (i: any): string => String(i?.sector ?? i?.industry ?? "").trim();
 
-/** ROE = EPS ÷ BPS (지배주주 기준). bps 가 없으면 0 — 필터에서는 minRoe > 0 이라 자동으로 걸러진다. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const roeOf = scanRoePercent;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const grahamOk = (i: any) => safeNum(i.per) > 0 && safeNum(i.pbr) > 0 && safeNum(i.per) * safeNum(i.pbr) < 22.5;
 
-// 백엔드 strategies + 프론트엔드 clientFilter 병합 (백엔드 미분류 종목도 표시)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function resolveStrategies(item: Record<string, any>): string[] {
     const base = new Set<string>((item.strategies ?? []).filter((id: string) => {
         const preset = STRATEGY_PRESETS.find(p => p.id === id);
@@ -56,11 +38,6 @@ export function resolveStrategies(item: Record<string, any>): string[] {
     return Array.from(base);
 }
 
-// 대표 전략 — 한 종목이 여러 전략에 걸리므로 비율 띠를 그리려면 하나로 정해야 한다.
-// 규칙은 전략 묶기(buildGroups)·요약 산점도의 점 색과 같아야 한다: 프리셋 순서상 첫 번째,
-// 없으면 백엔드가 붙여 준 첫 전략. 뒤쪽 폴백을 빼먹으면 어느 프리셋에도 안 걸린 종목이
-// 띠에서만 사라져 합계가 전체보다 적어지고, 점 색의 범례로도 성립하지 않는다.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const primaryStrategyOf = (i: any): string =>
     STRATEGY_PRESETS.find(p => p.clientFilter?.(i))?.id ?? resolveStrategies(i)[0] ?? "";
 
@@ -101,7 +78,6 @@ export interface ScreenerFilters {
     maxIncomeTax?: number | null;
 }
 
-// 필터 그룹 — 서랍 카드 순서와 1:1. 누적 카운트(→N)는 이 순서대로 쌓아 계산한다.
 export type FilterGroupKey = "mktcap" | "pbr" | "per" | "ncav" | "profit" | "market" | "sector" | "w52" | "liquidity" | "exclude";
 export const FILTER_GROUP_ORDER: FilterGroupKey[] = ["mktcap", "pbr", "per", "ncav", "profit", "market", "sector", "w52", "liquidity", "exclude"];
 export const GROUP_DEFAULTS: Record<FilterGroupKey, Partial<ScreenerFilters>> = {
@@ -117,15 +93,12 @@ export const GROUP_DEFAULTS: Record<FilterGroupKey, Partial<ScreenerFilters>> = 
     exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
 };
 
-/** 일회성 이익이나 자료 오류로 보이는 값. 0 이하(적자·자본잠식)는 다른 조건이 다룬다. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const hasOutlierValue = (item: Record<string, any>) => {
     const per = safeNum(item.per);
     const pbr = safeNum(item.pbr);
     return (per > 0 && per < 2) || (pbr > 0 && pbr < 0.1) || roeOf(item) > 50;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): Record<string, any>[] {
     const country = f.country ?? "KR";
     let out = list.filter(item => isValuationEligible(item, country));
@@ -152,7 +125,6 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
     if (f.excludeHoldings)  out = out.filter(item => !/홀딩스|\bholdings?\b/i.test(filterNameOf(item, country)));
     if (f.excludeDeficit)   out = out.filter(profitableScanStock);
     if (f.excludePreferred) out = out.filter(item => !isPreferredStock(filterNameOf(item, country), item.ticker ?? "", country));
-    // ADS-TEC 같은 회사명이나 미국 우선주의 Depositary Shares는 ADR로 분류하지 않는다.
     if (country === "US" && f.excludeAdr) out = out.filter(item =>
         !/\bAmerican\s+depos(?:itary|itory)\s+(?:shares?|receipts?)\b|(?:^|\s)(?:ADRs?|ADSs?)(?=$|[\s(,.;])/i.test(filterNameOf(item, country))
     );
@@ -194,14 +166,6 @@ export type SortOrder = "asc" | "desc";
 export const DEFAULT_SORT: DiscoverySortKey = "ncav_ratio";
 export const VALID_SORT_KEYS: DiscoverySortKey[] = ["ticker", "ncav_ratio", "per", "pbr", "roe", "market_cap", "last_price"];
 
-/**
- * 받은 배열을 그 자리에서 정렬한다(부르는 쪽이 이미 사본을 넘긴다).
- *
- * ROE 만 -Infinity 를 쓴다: bps 가 없는 종목은 값을 모르는 것이지 0 이 아니라서,
- * 0 으로 두면 적자 기업들 사이에 섞여 올라온다. 아래로 가라앉히는 편이 맞다.
- * (필터의 roeOf 는 0 을 쓴다 — 거기서는 minRoe > 0 조건이 어차피 걸러낸다.)
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function sortList(list: Record<string, any>[], sortKey: DiscoverySortKey, sortOrder: SortOrder) {
     list.sort((a, b) => {
         if (sortKey === "ticker") {

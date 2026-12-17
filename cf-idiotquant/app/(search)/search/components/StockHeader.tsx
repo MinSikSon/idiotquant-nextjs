@@ -55,7 +55,6 @@ export const StockHeader = ({ data, isUs, isFixed }: StockHeaderProps) => {
         )}
       >
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 py-2 md:px-8">
-          {/* 종목 정보 영역 */}
           <div className="flex items-center gap-4 flex-none">
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
@@ -83,7 +82,6 @@ export const StockHeader = ({ data, isUs, isFixed }: StockHeaderProps) => {
             </div>
           </div>
 
-          {/* 차트 영역 */}
           <div className={cn(
             "flex-1 ml-4 md:ml-8 max-w-[450px] transition-all",
             isFixed ? "h-10 opacity-80" : "h-14 opacity-100"

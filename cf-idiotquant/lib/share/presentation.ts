@@ -22,7 +22,7 @@ const COMPACT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 } as const;
 
 export function snapshotMoney(value: string): number | null {
   const plain = value.replaceAll(',', '');
-  const korean = plain.match(/^([−-]?)(?:(\d+)억(?:\s*(\d+)만)?|(\d+)만)원$/); // i18n-ignore 한국어 금액 표기를 읽는 정규식
+  const korean = plain.match(/^([−-]?)(?:(\d+)억(?:\s*(\d+)만)?|(\d+)만)원$/);
   if (korean) {
     const amount =
       Number(korean[2] ?? 0) * 10000 + Number(korean[3] ?? korean[4] ?? 0);
@@ -33,7 +33,7 @@ export function snapshotMoney(value: string): number | null {
     const amount = (Number(english[2]) * (english[3] ? COMPACT[english[3] as keyof typeof COMPACT] : 1)) / 10000;
     return Number.isFinite(amount) ? amount * (english[1] ? -1 : 1) : null;
   }
-  const japanese = plain.match(/^([−-]?)(?:(\d+)億)?(?:(\d+)万)?(\d+)?ウォン$/); // i18n-ignore 일본어 금액 표기를 읽는 정규식
+  const japanese = plain.match(/^([−-]?)(?:(\d+)億)?(?:(\d+)万)?(\d+)?ウォン$/);
   if (japanese && (japanese[2] || japanese[3] || japanese[4])) {
     const amount =
       Number(japanese[2] ?? 0) * 10000 + Number(japanese[3] ?? 0) + Number(japanese[4] ?? 0) / 10000;
@@ -79,8 +79,8 @@ export function analysisTableTab(table: SnapshotTable, locale: Locale = 'ko'): A
   const label = financialText(locale);
   if (table.title.startsWith(t('tblRiskPrefix'))) return 'risk';
   if (
-    table.title.startsWith(label('재무상태표')) || // i18n-ignore financial-labels 원문 키
-    table.title.startsWith(label('손익계산서')) // i18n-ignore financial-labels 원문 키
+    table.title.startsWith(label('재무상태표')) ||
+    table.title.startsWith(label('손익계산서'))
   )
     return 'financials';
   if (table.columns.includes(t('colEvalPrice'))) return 'valuation';
@@ -122,13 +122,13 @@ export function snapshotFinancialModel(table: SnapshotTable, locale: Locale = 'k
         tone: 'green',
         items: table.rows.map((row) => {
           const name = original.get(row[0]) ?? row[0];
-          const costLike = /부채|원가|판관비/.test(name); // i18n-ignore financial-labels 원문 키
+          const costLike = /부채|원가|판관비/.test(name);
           return {
             label: row[0],
             values: row.slice(1).map(snapshotNumber),
-            tone: costLike ? 'rose' : /이익/.test(name) ? 'violet' : 'green', // i18n-ignore financial-labels 원문 키
+            tone: costLike ? 'rose' : /이익/.test(name) ? 'violet' : 'green',
             costLike,
-            neutral: /활동/.test(name), // i18n-ignore financial-labels 원문 키
+            neutral: /활동/.test(name),
           };
         }),
       },

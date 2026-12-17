@@ -139,7 +139,6 @@ export default function LedgerJoinPage() {
             <p className="text-[15px] font-black text-neutral-900 dark:text-white">
                 {t("invited", { owner })}
             </p>
-            {/* 수락하면 무엇을 보게 되는지 먼저 알린다 — 눌러본 뒤에 알면 늦다. */}
             <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
                 {t.rich("explain", {
                     owner,

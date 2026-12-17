@@ -23,7 +23,7 @@ type Props = {
 function shortPeriod(label: string, basisText: (basis: string) => string) {
     const dates = label.match(/\d{4}[-.]\d{2}(?:[-.]\d{2})?/g);
     const date = (dates?.at(-1)?.replaceAll("-", ".") ?? label).replace(/^(\d{2})(\d{2})\./, "$2.");
-    const basis = label.includes(" · ") ? label.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined; // i18n-ignore 공시 기간 코드 파싱
+    const basis = label.includes(" · ") ? label.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined;
     return basis ? `${date} · ${basisText(basis)}` : date;
 }
 
@@ -50,8 +50,8 @@ export function MobileFinancialComparison({ periods, sections, formatValue }: Pr
     const hasComparison = periods.length > 1;
     const t = useTranslations("search.mobileComparison");
     const finance = useTranslations("finance");
-    const basisText = (basis: string) => basis === "분기" ? finance("quarter") : basis === "연간" ? finance("annual") : basis; // i18n-ignore 공시 기간 코드값
-    const fullPeriod = (label: string) => label.replace(/ · 분기 공시$/, ` · ${t("quarterFiling")}`).replace(/ · 연간$/, ` · ${finance("annual")}`); // i18n-ignore 공시 기간 코드값
+    const basisText = (basis: string) => basis === "분기" ? finance("quarter") : basis === "연간" ? finance("annual") : basis;
+    const fullPeriod = (label: string) => label.replace(/ · 분기 공시$/, ` · ${t("quarterFiling")}`).replace(/ · 연간$/, ` · ${finance("annual")}`);
 
     return (
         <div className="min-w-0 sm:hidden">

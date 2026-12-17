@@ -29,7 +29,7 @@ export default function NewCommunityEtfPage() {
         setDescription(next);
         if (draft) {
             try { writeEtfDraft({ ...draft, description: next }); }
-            catch { /* 입력은 현재 화면에 유지하고 로그인 전 저장을 다시 시도한다. */ }
+            catch {  }
         }
     }
 
@@ -59,7 +59,7 @@ export default function NewCommunityEtfPage() {
             setError(result.error || tn("publishFailed"));
             return;
         }
-        try { writeEtfDraft(null); } catch { /* 공개된 결과는 계속 보여준다. */ }
+        try { writeEtfDraft(null); } catch {  }
         setPublished(result.data);
         setSaving(false);
     }

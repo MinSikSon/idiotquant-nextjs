@@ -44,7 +44,6 @@ export interface Picker {
     make: (letter: string) => Command;
     empty: string;
     allow?: (it: Item) => boolean;
-    /** 외상인 것도 고를 수 있는가 — 내려놓기(돌려주기)뿐이다. 나머지는 엔진이 막는다. */
     acceptUnpaid?: boolean;
 }
 
@@ -57,11 +56,11 @@ interface Aiming {
 const CURSOR = "outline outline-1 outline-[var(--rg-strong)]";
 
 const KO_KEYS = {
-    "장비에 바른다": "act.anoint", // i18n-ignore — 원문 매칭 키
-    "시체를 되살린다": "act.revive", // i18n-ignore
-    "마신다": "act.quaff", // i18n-ignore
-    "무엇에 축복을 입힐까": "pick.anoint", // i18n-ignore
-    "이도류 장착": "pack.dualWield", // i18n-ignore
+    "장비에 바른다": "act.anoint",
+    "시체를 되살린다": "act.revive",
+    "마신다": "act.quaff",
+    "무엇에 축복을 입힐까": "pick.anoint",
+    "이도류 장착": "pack.dualWield",
 } as const;
 
 export type DeskMode = "none" | "pack" | "picker" | "aim";
@@ -153,7 +152,7 @@ export default function Desk({
                         : ["weapon", "potion"],
                 allow: kind === "throw" ? isThrowable : undefined,
                 empty: kind === "zap" ? t("pick.zapEmpty") : t("pick.throwEmpty"),
-                make: () => ({ t: "rest" }), // 쓰이지 않는다 — 아래에서 가로챈다
+                make: () => ({ t: "rest" }),
             });
             setAiming(null);
             pendingAim.current = kind;
@@ -189,11 +188,6 @@ export default function Desk({
                     ? t("pick.enchantWeapon")
                     : t("pick.enchantArmor"),
                 kinds: targetKinds,
-                // **상한에 닿은 것은 안 보여 준다** (재련은 제한 없음)
-                // **겹쳐 쌓이는 것도 안 보여 준다** — 한 장이 열 자루를 올리고, 모루는
-                // 한 자루씩 녹이므로 거기서 주문서가 불어났다(`canHoldEnchant`).
-                // 재련은 그대로 둔다: 표창 열 자루가 **한 자루**의 딴 무기가 되므로
-                // 불어나지 않는다. 눌러도 엔진이 한 번 더 막는다 — 자물쇠는 둘이다.
                 allow: (p) =>
                     style === "transmute" || style === "recharge" || (canHoldEnchant(p) && enchantOf(p) < ENCHANT_MAX),
                 empty: style === "transmute"
@@ -205,7 +199,7 @@ export default function Desk({
                     : wantSingle === "weapon"
                     ? t("pick.enchantWeaponEmpty")
                     : t("pick.enchantArmorEmpty"),
-                make: () => ({ t: "rest" }), // 쓰이지 않는다 — `choosePicked` 가 가로챈다
+                make: () => ({ t: "rest" }),
             });
         },
         [run, state, t, w],
@@ -220,7 +214,7 @@ export default function Desk({
             }
             pendingBlessing.current = letter;
             setPicker({
-                title: "무엇에 축복을 입힐까", // i18n-ignore — KO_KEYS
+                title: "무엇에 축복을 입힐까",
                 kinds: ["weapon", "armor"],
                 allow: (it) => canHoldEnchant(it) && enchantOf(it) < ENCHANT_MAX && !it.blessed,
                 empty: t("pick.anointEmpty"),
@@ -286,8 +280,6 @@ export default function Desk({
                 quaffPotion(letter);
                 return;
             }
-            // **명령은 갱신 함수 밖에서 보낸다.** 갱신 함수는 그리는 도중에 돌아서, 그 안에서
-            // 부모의 상태를 건드리면 React 가 「그리는 중에 다른 컴포넌트를 고친다」고 막는다.
             if (picker) run(picker.make(letter));
             setPicker(null);
         },
@@ -317,12 +309,10 @@ export default function Desk({
     const { level } = state;
     const onAnvil = !!level.anvil && level.anvil.x === hero.x && level.anvil.y === hero.y;
     const pickable = picker
-        // 외상인 것은 고를 수 없다 — 엔진도 막는다(`game.unpaidIn`). 자물쇠는 둘이다.
         ? hero.pack.filter((p) => (picker.acceptUnpaid || !p.unpaid) && picker.kinds.includes(p.kind) && (!picker.allow || picker.allow(p)))
         : [];
     const enchantStyle = picker && pendingEnchant.current ? pendingEnchantStyle.current : null;
 
-    // 분류 제목만 끼우고, 각 분류 안에서는 배낭의 기존 순서를 그대로 둔다.
     const packGroups: { kind: ItemKind; label: string; items: { item: Item; index: number }[] }[] = [
         { kind: "weapon", label: t("group.weapon"), items: [] },
         { kind: "armor", label: t("group.armor"), items: [] },
@@ -342,19 +332,11 @@ export default function Desk({
         packGroups.find((group) => group.kind === item.kind)?.items.push({ item, index });
     }
 
-    /**
-     * 고르는 줄의 「→ +N (…)」 — **값은 전부 엔진의 표에서 온다**(`enchantOdds`·`enchantSafeMax`).
-     *
-     * 확률을 감추면 이건 판단이 아니라 그냥 동전 던지기다. 내 물건의 값이라 가릴 까닭도 없다.
-     * 축복은 안전 구간 안에서 **범위**를 적는다 — 한 번에 `1~3` 칸이 오르기 때문이고,
-     * 천장 위에서는 굴림이 일반과 같아서 같은 줄을 적는다.
-     */
     const enchantHint = (it: Item, style: "plain" | "blessed" | "transmute" | "recharge") => {
         if (style === "recharge") {
             return <span className="text-[var(--rg-ring)]"> → {t("hint.recharge", { n: WAND_RECHARGE })}</span>;
         }
         if (style === "transmute") {
-            // 조사까지 같이 적는다 — 「갑옷로」가 화면에 뜨면 안 된다.
             const what = it.kind === "weapon" ? t("hint.toWeapon") : it.kind === "armor" ? t("hint.toArmor") : t("hint.toRing");
             return <span className="text-[var(--rg-trap)]"> → {what}</span>;
         }
@@ -405,8 +387,6 @@ export default function Desk({
         const atFountain = !!fountainAt(state.level, hero.x, hero.y);
         const atPool = state.level.tiles[idx(hero.x, hero.y)] === T.POOL;
         if (atFountain || atPool) out.push({ label: atFountain ? t("act.dipFountain") : t("act.dipPool"), on: go({ t: "dip", letter: it.letter! }) });
-        // **외상인 것은 돌려주거나 값을 치르는 것뿐이다** — 쓰는 줄을 세우면 눌러도 안 되는
-        // 줄이 된다(엔진이 막는다, `game.unpaidIn`).
         if (it.unpaid) {
             return [
                 { label: t("act.pay", { bill: String(billOf(hero.pack, hero.charisma)) }), on: go({ t: "pay" }) },
@@ -414,16 +394,6 @@ export default function Desk({
                 ...(it.count > 1 ? [{ label: t("act.returnAll", { count: it.count }), on: go({ t: "drop", letter: it.letter!, count: it.count }) }] : []),
             ];
         }
-        /**
-         * 모루 줄 — **무기에도 갑옷에도 붙는다.**
-         *
-         * 나올 것이 없으면(화살 한 대 같은 것) 눌러도 아무 일이 안 나므로 아예 안 세운다:
-         * 눌러도 안 되는 줄은 고장처럼 읽힌다.
-         *
-         * **「최대」라고 적는다.** 강화 칸은 확률로 돌아오므로(`MELT_RETURN`) 장수를
-         * 단언하면 화면이 거짓말을 한다 — 이 게임에서 화면이 적는 확률과 엔진이 굴리는
-         * 확률은 같은 자리(`items`)에서 온다.
-         */
         const meltRow = () => {
             if (!onAnvil) return;
             if (it.kind === "wand") {
@@ -441,12 +411,6 @@ export default function Desk({
             out.push({ label, on: go({ t: "melt", letter: it.letter! }) });
         };
 
-        /**
-         * 「맡긴다」 — **캠프에서만, 자리가 남았을 때만.**
-         *
-         * 눌러도 안 되는 줄은 고장처럼 읽히므로 상자가 꽉 찼으면 아예 안 세운다.
-         * 증표를 거르는 것은 `isStashable` 한 자리다 — 엔진이 한 번 더 막는다.
-         */
         const stashRow = () => {
             if (!onAnvil || !isStashable(it) || hero.chest.length >= CHEST_SLOTS) return;
             const ammoStack = it.kind === "weapon" && !!WEAPONS[it.type]?.stack && !!WEAPONS[it.type]?.launcher && !!WEAPONS[it.type]?.ammunition;
@@ -556,15 +520,12 @@ export default function Desk({
                 {
                     const corpseAtFeet = state.level.items.some((p) => p.corpseOf && !p.corpseTinned && p.x === hero.x && p.y === hero.y);
                     out.push({
-                        label: it.type === "blessing" ? "장비에 바른다" : it.type === "revival" && corpseAtFeet ? "시체를 되살린다" : "마신다", // i18n-ignore — KO_KEYS
+                        label: it.type === "blessing" ? "장비에 바른다" : it.type === "revival" && corpseAtFeet ? "시체를 되살린다" : "마신다",
                         on: () => quaffPotion(it.letter!),
                     });
                 }
                 break;
             case "scroll":
-                // **배낭에서 읽어도 같은 길로 보낸다.** 강화 주문서는 고를 것을 한 번 더
-                // 묻는데, 여기서 `read` 를 곧장 던지면 대상이 없어 **아무 일도 안 난다** —
-                // 화면은 멀쩡하고 주문서만 그대로 남아서 고장처럼 읽힌다.
                 out.push({
                     label: t("act.read"),
                     on: () => {
@@ -644,14 +605,11 @@ export default function Desk({
                 },
             });
         }
-        // **곁에 선 동료에게 건넨다** — 바닥에 놓고 줍는 두 턴을 없앤다. 곁에 없으면 안 세운다:
-        // 눌러도 안 되는 줄은 고장처럼 읽힌다(엔진이 한 번 더 막는다 — 자물쇠는 둘이다).
         const mate = state.heroes.find((h) => h !== hero && h.hp > 0);
         if (mate && Math.max(Math.abs(mate.x - hero.x), Math.abs(mate.y - hero.y)) <= 1) {
             out.push({ label: t("act.give"), on: go({ t: "give", letter: it.letter! }) });
         }
         stashRow();
-        // 가게 안이면 판다 — 사는 값의 절반. 걸친 것·안 사는 것은 안 세운다(엔진도 막는다).
         const level = state.level;
         const shopOpen = !!level.shop && !level.shop.angry && !!shopkeeperOf(level) && inShop(level, hero.x, hero.y);
         if (shopOpen && isTradable(it) && !worn && it.id !== hero.offWeaponId) {
@@ -838,11 +796,7 @@ export default function Desk({
                                         className={`w-full rounded-[2px] px-1 text-left hover:bg-[var(--rg-raised)] ${side && cursor === i ? CURSOR : ""}`}
                                         onClick={() => choosePicked(it.letter!)}
                                     >
-                                        {/* 자리가 없으면 `?` — 「undefined) 식량」이 화면에 뜨면 안 된다. 되읽을 때
-                                            `storage.fixLetters` 가 메우지만 끝내 못 메우는 경우가 남는다. */}
-                                        {/* 위와 같다 — 화면에 `undefined` 를 내보내지 않는다. */}
                                             <span className="text-[var(--rg-label)]">{it.letter ?? "?"})</span> {name(it)}
-                                        {/* **거는 값을 숫자로 보여 준다** — `enchantHint` 한 자리에서. */}
                                         {enchantStyle && enchantHint(it, enchantStyle)}
                                     </button>
                                 </li>
@@ -920,26 +874,17 @@ export default function Desk({
                                             className={`w-full rounded-[2px] px-1 text-left ${dualWield ? "border border-[var(--rg-weapon)] bg-[var(--rg-hover)]" : equipped ? "border border-[var(--rg-gold)] bg-[var(--rg-hover)]" : open ? "bg-[var(--rg-raised)]" : "hover:bg-[var(--rg-hover)]"} ${side && cursor === i ? CURSOR : ""}`}
                                         >
                                             <span className="text-[var(--rg-label)]">{it.letter ?? "?"})</span>{" "}
-                                            {/* **종류 표식** — 지도에서 그 물건을 그리는 글자와 색을 그대로 쓴다
-                                                (`itemChar`·`--rg-${kind}`). 줄이 길어지면 이름만으로는 무기인지
-                                                갑옷인지 한눈에 안 갈린다. */}
                                             <span className="font-bold" style={{ color: itemInk(it, state.appearance) }}>
                                                 {itemChar(it.kind)}
                                             </span>{" "}
                                             <span className={nameInk} style={it.stingGlowing ? { color: itemInk(it, state.appearance), textShadow: "0 0 8px var(--rg-item-blue)" } : undefined}>{name(it)}</span>
                                             {it.stingGlowing && <span className="text-[var(--rg-item-blue)]"> · {t("pack.glowing")}</span>}
                                             {it.count > 1 && <span className="text-[var(--rg-faint)]"> ×{it.count}</span>}
-                                            {/* 지팡이의 충전량은 정체를 안 뒤에만 보인다. 미식별 지팡이에
-                                                숨은 자원을 드러내지 않으면서, 쓸 지팡이를 고를 때는
-                                                남은 횟수와 빈 지팡이를 한눈에 구분한다. */}
                                             {it.kind === "wand" && state.known[`wand:${it.type}`] && (
                                                 <span className={(it.charges ?? 0) > 0 ? "text-[var(--rg-muted)]" : "font-bold text-[var(--rg-trap)]"}>
                                                     {` · ${(it.charges ?? 0) > 0 ? t("pack.charges", { n: it.charges ?? 0 }) : t("pack.noCharges")}`}
                                                 </span>
                                             )}
-                                            {/* 고르는 자리에서 숫자가 보여야 고를 수 있다. **손질이 붙은
-                                                값**을 적되(그래야 `+1` 이 더 좋아 보인다) 아직 정체를
-                                                모르는 물건은 기본값만 — 화면이 속을 흘리면 안 된다. */}
                                             {(it.kind === "weapon" || it.kind === "armor") && (
                                                 <span className={comparison === "better" ? "text-[var(--rg-weapon)]" : comparison === "worse" ? "text-[var(--rg-trap)]" : "text-[var(--rg-faint)]"}>
                                                     {" "}{itemPower(it, state.known)}
@@ -947,7 +892,6 @@ export default function Desk({
                                             )}
                                             {worn && <span className={equippedInk}> ({worn})</span>}
                                             {it.unpaid && <span className="text-[var(--rg-trap)]"> ({t("pack.unpaid", { price: String(price(it, hero.charisma)) })})</span>}
-                                            {/* i18n-ignore — KO_KEYS */}
                                             {dualWield && <span className="font-bold text-[var(--rg-weapon)]"> · {tk("이도류 장착")}</span>}
                                         </button>
                                         {open && (
@@ -959,7 +903,6 @@ export default function Desk({
                                                         onClick={a.on}
                                                         className={`rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-hover)] px-2 py-1 text-[var(--rg-strong)] active:translate-y-px ${side && cursor === i && actCursor === j ? CURSOR : ""}`}
                                                     >
-                                                        {/* 숫자는 **혼자 할 때의 단축키**다. 둘이서는 방향 키로 고른다. */}
                                                         {!side && <span className="text-[var(--rg-label)]">{j + 1} </span>}
                                                         {tk(a.label)}
                                                     </button>
@@ -974,10 +917,6 @@ export default function Desk({
                             ))}
                         </ul>
                     )}
-                    {/* ── 캠프 상자 — **모루 칸에 섰을 때만 열린다.**
-                        배낭과 한 판에 둔다: 맡기는 것도 꺼내는 것도 배낭을 보면서 하는 일이라,
-                        판을 따로 세우면 두 판을 오가며 칸을 세게 된다. 캠프 밖에서는 통째로
-                        접는다 — 열 수 없는 줄이 늘 떠 있으면 그것도 고장처럼 읽힌다. */}
                     {onAnvil && (
                         <div className="mt-3 border-t border-[var(--rg-line-soft)] pt-2">
                             <div className="text-[var(--rg-label)]">
@@ -989,7 +928,6 @@ export default function Desk({
                                 <ul className="mt-1 space-y-1">
                                     {hero.chest.map((it, i) => (
                                         <li key={it.id} className="flex flex-wrap items-center gap-1">
-                                            {/* 자리는 칸 번호가 진다 — 배낭의 글자는 꺼낼 때 새로 받는다. */}
                                             <span className="text-[var(--rg-label)]">{i + 1}.</span> {name(it)}
                                             {it.count > 1 && <span className="text-[var(--rg-faint)]">×{it.count}</span>}
                                             <button

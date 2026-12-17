@@ -146,7 +146,7 @@ test('상세 분석의 재무 기간·단위와 계산된 평가 가격을 함�
 test('계산기는 재계산 대신 이미 나온 결과와 각 해의 무작위 수익률을 전달한다', async () => {
   const inputs = { ...DEFAULTS, rateMode: 'range' as const, seed: 42 };
   const computed = simulate(inputs);
-  computed.final = 12345; // 받은 결과를 다시 계산했다면 이 값이 사라진다.
+  computed.final = 12345;
   const snapshot = calculatorSnapshot(inputs, 'detailed', computed);
   const shared = await decodeSnapshot(await encodeSnapshot(snapshot));
   assert.equal(shared.summary[0].value, won(12345));

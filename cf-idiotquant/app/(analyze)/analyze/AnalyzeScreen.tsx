@@ -65,11 +65,6 @@ const ANALYZE_WIDTH = cn(PAGE_WIDTH.data, styles.container);
 const ANALYZE_ACTION_CLS = "whitespace-nowrap md:px-2.5 md:text-sm";
 const DESKTOP_ANALYZE_ACTION_CLS = "service-button navigation-action";
 
-// =========================================================================
-// Dynamic imports
-// Keep SSR enabled here. next-on-pages can corrupt the empty server loader
-// emitted for ssr: false when deduplicating Webpack modules.
-// =========================================================================
 const StockCard = dynamic(
   () => import('@/app/(search)/search/components/StockCard').then(mod => ({ default: mod.StockCard })),
   { loading: () => <StockCardSkeleton /> }
@@ -175,7 +170,6 @@ ValuationSkeleton.displayName = 'ValuationSkeleton';
 
 const ResultSkeleton = memo(() => (
   <div className="space-y-5 animate-in fade-in duration-300">
-    {/* 종합 판단 (레이블 + 결론 + 체크 4개) */}
     <div className="rounded-2xl border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card p-5 sm:p-6 animate-pulse">
       <div className="h-2.5 w-44 bg-neutral-200 dark:bg-surface-dark-muted rounded mb-3" />
       <div className="h-4 w-2/3 bg-neutral-200 dark:bg-surface-dark-muted rounded" />
@@ -204,12 +198,6 @@ const getHydrated = () => true;
 const getServerHydrated = () => false;
 const EMPTY_TICKERS: string[] = [];
 
-// =========================================================================
-// 종합 판단 — 지표 값에서 문장과 색을 생성한다.
-// 나열된 지표만 보고 사용자가 결론을 직접 계산하게 두지 않는 것이 목적이다.
-// 조건이 나쁠 때도 초록 배너가 나오면 배너 자체를 아무도 믿지 않게 되므로,
-// 충족 개수에 따라 톤(초록 / 중립 / 경고)이 반드시 갈리게 한다.
-// =========================================================================
 interface VerdictMetrics { ncavMultiple: number | null; pbr: number; per: number; roe: number | null }
 
 const VERDICT_LABELS = { ncav: "NCAV", pbr: "PBR", per: "PER", roe: "ROE" } as const;
@@ -433,7 +421,6 @@ function AnalyzeContent() {
     resumeStarted.current = true;
     setWatchSaving(true);
     try {
-      // 토글 API이므로 조회 성공 후 한 번만 소비하고, 기존 저장은 해제하지 않는다.
       await completeWatchRequest(intent,
         async () => (await dispatch(reqGetMyLikes()).unwrap())?.data ?? [],
         () => sessionStorage.removeItem(PENDING_WATCH_KEY),
@@ -466,8 +453,6 @@ function AnalyzeContent() {
     }
   })();
 
-  // 핵심 지표 + StockCard props 통합 (중복 계산 방지)
-  // isPriceLoaded 시점부터 가격·PBR·PER·EPS 표시. NCAV·fairValue·srimScore는 isLoaded 이후에 채워짐.
   const stockData = useMemo(() => {
     if (!isPriceLoaded) return null;
     if (krOrUs === 'KR') {
@@ -786,7 +771,6 @@ function AnalyzeContent() {
 
       <ToastContainer toasts={toasts} onRemove={dismissToast} />
 
-      {/* ── 헤더 ── */}
       <PageHeader
         icon={isPriceLoaded ? <StockLogo key={tickerLabel} ticker={tickerLabel} name={displayName} isUs={krOrUs === 'US'} /> : undefined}
         className={styles.header}
@@ -839,13 +823,6 @@ function AnalyzeContent() {
 
       </PageHeader>
 
-      {/* ── 메인 ── */}
-      {/* 좌우 여백은 ANALYZE_WIDTH 하나를 따른다(헤더도 같은 값).
-          원래는 모바일 12px 을 따로 썼다 — 20px 바깥 여백에 카드 자신의 여백이 겹쳐
-          글이 시작되는 자리가 390px 화면에서 40px 이 되던 문제를 막으려던 것이다.
-          지금 프리셋은 16px 이라 그 합이 36px 이고, 무엇보다 페이지마다 본문
-          시작선이 다른 쪽이 더 크게 걸린다. 카드 여백이 다시 두꺼워지면 여기가
-          아니라 카드 쪽을 줄인다. */}
       <main className={cn(ANALYZE_WIDTH, styles.content, "pb-8")}>
         {tickerFromUrl && (
           <>

@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/locales";
 import { categoryLabel, presetsOf, type LedgerKind, type StoredCategory } from "@/lib/features/ledger/categories";
 
 export const wonIn = (n: number, locale: Locale) =>
-    locale === "ko" ? `${n.toLocaleString("ko-KR")}원` : formatKrw(n, locale); // i18n-ignore 한국어 표기
+    locale === "ko" ? `${n.toLocaleString("ko-KR")}원` : formatKrw(n, locale);
 
 const compactNumber = (n: number, locale: Exclude<Locale, "ko">) =>
     new Intl.NumberFormat(locale === "en" ? "en-US" : "ja-JP", { notation: "compact", maximumFractionDigits: 1 }).format(n);
@@ -12,9 +12,9 @@ export function compactCell(n: number, locale: Locale) {
     if (locale !== "ko") return compactNumber(n, locale);
     if (n >= 10000) {
         const man = n / 10000;
-        return `${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`; // i18n-ignore 한국어 표기
+        return `${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`;
     }
-    if (n >= 1000) return `${Math.round(n / 1000)}천`; // i18n-ignore 한국어 표기
+    if (n >= 1000) return `${Math.round(n / 1000)}천`;
     return String(n);
 }
 
@@ -24,11 +24,11 @@ export function compactAxis(n: number, locale: Locale) {
     if (locale !== "ko") return `${sign}${compactNumber(abs, locale)}`;
     if (abs >= 100_000_000) {
         const eok = abs / 100_000_000;
-        return `${sign}${eok >= 100 ? Math.round(eok) : Math.round(eok * 10) / 10}억`; // i18n-ignore 한국어 표기
+        return `${sign}${eok >= 100 ? Math.round(eok) : Math.round(eok * 10) / 10}억`;
     }
     if (abs >= 10_000) {
         const man = abs / 10_000;
-        return `${sign}${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`; // i18n-ignore 한국어 표기
+        return `${sign}${man >= 100 ? Math.round(man) : Math.round(man * 10) / 10}만`;
     }
     return `${sign}${abs.toLocaleString("ko-KR")}`;
 }

@@ -226,9 +226,7 @@ type Action =
     | { t: "fountain" }
     | { t: "dip"; letter: string }
     | { t: "pray" }
-    /** 축복의 기름은 대상 장비에 바른다. 다른 포션은 대상 없이 마신다. */
     | { t: "quaff"; letter: string; target?: string }
-    /** 강화 주문서는 **무엇에 걸지**를 같이 준다. 없으면 아무 일도 안 난다. */
     | { t: "read"; letter: string; target?: string }
     | { t: "study"; letter: string }
     | { t: "write"; markerLetter: string; paperLetter: string; kind: "scroll" | "spellbook"; type: string }
@@ -236,7 +234,6 @@ type Action =
     | { t: "eat"; letter: string }
     | { t: "tin"; kitLetter: string; corpseLetter: string }
     | { t: "wield"; letter: string }
-    /** 보조손에 쥔다(이도류). 같은 글자를 다시 주면 내려놓는다. */
     | { t: "offHand"; letter: string }
     | { t: "wear"; letter: string }
     | { t: "putOn"; letter: string }
@@ -244,25 +241,18 @@ type Action =
     | { t: "zap"; letter: string; dx: number; dy: number }
     | { t: "throw"; letter: string; dx: number; dy: number }
     | { t: "search" }
-    /** 모루 위에서 무기나 갑옷을 녹인다 — 그 물건은 사라지고 강화 주문서가 나온다. */
     | { t: "melt"; letter: string }
-    /** 모루(캠프) 위에서 배낭의 물건을 상자에 맡긴다 — **다음 판까지 남는다.** */
     | { t: "stash"; letter: string }
-    /** 모루(캠프) 위에서 상자의 칸 하나를 배낭으로 꺼낸다. */
     | { t: "unstash"; slot: number }
     | { t: "inspectStatus"; kind: "origin" | "str" | "dexterity" | "constitution" | "charisma" | "intelligence" | "defense" | "wisdom" }
-    /** 레벨 9 전직 뒤 층마다 한 번 쓰는 직업 고유 기술. */
 
     | { t: "classSkill"; ingredients?: [string, string]; element?: SpiritElement }
     | { t: "drop"; letter: string; count?: number }
-    /** 곁에 선 동료에게 건넨다 — 협동에서만 쓴다. */
     | { t: "give"; letter: string }
     | { t: "use_relic"; letter: string }
     | { t: "altar"; choice: "blood" | "hunger" | "guardian" }
     | { t: "socket"; gearLetter: string; gemLetter: string }
-    /** 가게에서 외상을 치른다. 주인이 적대하면 빚을 갚아 달랜다. */
     | { t: "pay" }
-    /** 가게에서 배낭의 물건을 판다 — 사는 값의 절반. */
     | { t: "sell"; letter: string };
 
 export type Command = Action & { who?: number };
@@ -277,16 +267,12 @@ let sayTag = "";
 function say(state: GameState, ...lines: string[]) {
     for (const l of lines) {
         if (!l) continue;
-        // 전투 계산 줄은 `DETAIL` 표지로 화면이 따로 접어 그린다. 그 줄을 제외한 모든
-        // 기록에는 그 순간의 턴을 앞에 남겨, 사건의 순서를 지난 판에서도 알 수 있게 한다.
         if (l.startsWith(DETAIL)) state.messages.push(l);
         else {
             const player = sayTag && !/^\d+P(?:▸)? /.test(l) ? sayTag : "";
             state.messages.push(`T:${state.turn} ${player}${l}`);
         }
     }
-    // 기록은 판이 끝날 때까지 모두 남긴다. 위쪽 메시지 창은 두 줄만 보여 주지만,
-    // 기록 판에서는 처음부터 끝까지 되짚을 수 있어야 한다.
 }
 
 function recordRunAchievement(state: GameState, id: string, title: string) {
@@ -327,7 +313,6 @@ export function partyLuck(state: GameState): number {
     return best === -13 && !state.heroes.some((h) => h.hp > 0) ? 0 : best;
 }
 
-/** @deprecated 이전 테스트/외부 호출 이름만 잇는다. 실제 규칙은 `partyLuck`을 쓴다. */
 export function partyItemLuck(state: GameState): number {
     return state.heroes.some((h) => h.hp > 0 && h.itemLuck !== undefined)
         ? Math.max(0, ...state.heroes.filter((h) => h.hp > 0).map((h) => h.itemLuck ?? 0))
@@ -412,18 +397,6 @@ function populate(state: GameState, level: Level, rng: Rng) {
         const tierUp = sp.kind === "armory" ? ARMORY_TIER_UP : 0;
         for (const p of roomSpots(level, level.rooms[sp.room], ns, rng, avoid)) put(p, def.bias, tierUp);
     }
-    // ── 금고 — **파야만 들어가는 방** ───────────────────────────────────────────
-    //
-    //   ① **안에는 상을** — 층보다 두 칸 위 등급으로. 벽 한 겹을 뚫는 값이 있어야 한다.
-    //   ② **밖에는 굴착 지팡이를** — 금고가 있는 층에는 **반드시** 놓는다. 없으면 그 방은
-    //      그 판에서 영영 못 여는 죽은 칸이고, 그건 재미가 아니라 놀림이다.
-    //
-    // **일반 배치보다 먼저 놓는다.** 뒤에 놓으면 층이 이미 상한(`FLOOR_ITEM_CAP`)에 차
-    // 있을 때 금고 몫만 밀려나거나, 지팡이가 상한을 넘겨 얹힌다 — 테스트가 잡았다(9 > 8).
-    // 먼저 놓으면 꾸어 온 몫을 확실히 쓰고, 남은 것을 일반 배치가 채운다.
-    //
-    // 금고는 **마법 지도**와 **다이달로스의 나침반**에 잡힌다(바위가 아니라 바닥이라서다).
-    // 그래서 「어디를 파야 하나」가 운이 아니라 정보가 된다 — 따로 표시를 만들지 않았다.
     if (vaultRoom >= 0) {
         for (const p of roomSpots(level, level.rooms[vaultRoom], VAULT_ITEMS, rng, [])) {
             put(p, undefined, VAULT_TIER_UP);
@@ -447,18 +420,6 @@ function populate(state: GameState, level: Level, rng: Rng) {
     state.enchantDrought = enchants > 0 ? 0 : state.enchantDrought + 1;
     state.foodDrought = foods > 0 ? 0 : state.foodDrought + 1;
 
-    // ── 금고 — **파야만 들어가는 방** ───────────────────────────────────────────
-    //
-    // 두 가지를 같이 놓아야 이 방이 뜻을 갖는다:
-    //
-    //   ① **안에는 상을** — 층보다 두 칸 위 등급으로. 벽 한 겹을 뚫는 값이 있어야 한다.
-    //   ② **밖에는 굴착 지팡이를** — 금고가 있는 층에는 **반드시** 판다. 없으면 그 방은
-    //      그 판에서 영영 못 여는 죽은 칸이고, 그건 재미가 아니라 놀림이다.
-    //      `freeSpot` 은 금고를 피하므로(`dungeon.freeSpot`) 지팡이가 금고 안에 갇힐 일은 없다.
-    //
-    // 금고는 **마법 지도**와 **다이달로스의 나침반**에 잡힌다(바위가 아니라 바닥이라서다).
-    // 그래서 「어디를 파야 하나」가 운이 아니라 정보가 된다 — 따로 표시를 만들지 않았다.
-    // 증표는 딱 한 층에 있다. 여기가 이 판의 바닥이다.
     if (level.depth === AMULET_LEVEL) {
         const room = rng.pick(level.rooms.filter((r) => !r.gone)) ?? level.rooms[0];
         const p = randomSpotIn(room, rng);
@@ -899,7 +860,7 @@ export function scholarPreserveChance(hero: Hero): number {
 
 function reviveCorpse(state: GameState, corpse: Item, anchor: Pos, rng: Rng): boolean {
     if (!corpse.corpseOf || corpse.corpseTinned) return false;
-    const ch = corpse.corpseOf === "사람" ? "Z" : Object.values(MONSTERS).find((def) => inKorean(() => def.name) === corpse.corpseOf)?.ch; // i18n-ignore
+    const ch = corpse.corpseOf === "사람" ? "Z" : Object.values(MONSTERS).find((def) => inKorean(() => def.name) === corpse.corpseOf)?.ch;
     if (!ch) return false;
     const candidates = corpse.x >= 0
         ? [{ x: corpse.x, y: corpse.y }, ...ALL_DIRS.map(({ dx, dy }) => ({ x: corpse.x + dx, y: corpse.y + dy }))]
@@ -990,20 +951,6 @@ function quaff(state: GameState, hero: Hero, letter: string, rng: Rng, target?: 
             say(state, "몸이 놀랄 만큼 가볍다.");
             break;
         }
-        /**
-         * 소생 — **곁에 쓰러진 동료를 일으킨다.**
-         *
-         * 쓰러진 사람을 되살리는 길이 여태 둘뿐이었다: **층을 넘거나**(살아남은 사람이
-         * 계단까지 가야 한다), 불사조의 깃털(제 몸에만 듣는다). 둘 다 **곁에 가서 살리는**
-         * 길은 아니라, 동료가 눈앞에 누워 있는데 할 수 있는 것이 없었다.
-         *
-         * **곁(옆 칸)이어야 한다** — 건네기와 같은 거리다. 멀리서 살리면 위험을 무릅쓰고
-         * 다가가는 일이 사라진다. 일으키는 것은 **최대 체력의 절반** — 층을 넘어 일어나는
-         * 1/4 보다 후하다(물약 한 병을 썼으니).
-         *
-         * 곁에 쓰러진 사람이 없으면 **제 몸을 가득** 채운다. 혼자 하는 판에서 빈 칸이
-         * 되지 않게 하는 자리다 — 협동에서만 듣는 물건은 혼자인 사람에게 함정이다.
-         */
         case "revival": {
             const body = state.level.items.find((p) => p.corpseOf && !p.corpseTinned && p.x === hero.x && p.y === hero.y);
             if (body) {
@@ -1429,10 +1376,10 @@ function pray(state: GameState, hero: Hero, rng: Rng): boolean {
     const hasMajorTrouble = criticalHealth || hero.food <= 0 || !!hero.burnTurns || !!hero.stuck;
     if (hasMajorTrouble) {
         fixOne(major);
-        if (favor >= 2) while (fixOne(major)) { /* clear remaining major troubles */ }
+        if (favor >= 2) while (fixOne(major)) {  }
     }
     if (favor >= 3) fixOne(minor);
-    if (favor >= 4) while (fixOne(minor)) { /* clear remaining lesser troubles */ }
+    if (favor >= 4) while (fixOne(minor)) {  }
     hero.prayerTimeout = Math.max(50, rng.between(50, 1000) - (coAltar ? 100 : 0));
     if (altarWater && coAltar) {
         altarWater.blessed = true;
@@ -1486,12 +1433,6 @@ function targetKindsOf(it: Item): ItemKind[] | null {
     return null;
 }
 
-/**
- * 정체를 모르는 주문서가 **저절로 걸리는 자리** — 쥔 것 · 입은 것 · 낀 것 순서로 본다.
- *
- * 원작 Rogue 가 그랬다. 고를 수 없는 대신 **몸에 걸친 것**에 걸리므로, 모르는 주문서를
- * 읽는 것이 곧 「지금 쓰는 장비를 건다」는 뜻이 된다.
- */
 function defaultTarget(hero: Hero, kinds: ItemKind[], allow?: (it: Item) => boolean): Item | undefined {
     for (const k of kinds) {
         const it =
@@ -1506,15 +1447,6 @@ export function enchantTarget(state: GameState, letter: string, who = 0): ItemKi
     return kinds && kinds.length === 1 ? kinds[0] : null;
 }
 
-/**
- * 그 주문서가 **강화 갈래인가** — 축복까지 포함해서. 재련이면 `null`.
- *
- * 화면이 고르기 제목·상한 거르기·축복 범위 표기를 이것으로 가른다. **대상 종류의
- * 개수로 가르면 안 된다** — 축복도 재련도 여럿을 받아서 **축복이 재련으로 오인된다**.
- * 그러면 상한(`+9`)에 닿은 물건이 고르는 목록에 그대로 뜬다.
- *
- * `scrollTargetKinds` 와 같은 자리의 **값 읽기**다(못 박은 규칙 1).
- */
 export function enchantScrollKind(state: GameState, letter: string, who = 0): "plain" | "blessed" | null {
     const it = packItem(state.heroes[who] ?? state.heroes[0], letter);
     if (!it || it.kind !== "scroll" || !ENCHANT_SCROLLS.includes(it.type)) return null;
@@ -1650,9 +1582,6 @@ function read(state: GameState, hero: Hero, letter: string, rng: Rng, target?: s
         return false;
     }
 
-    // ── 대상이 필요한 주문서(강화/재련)는 **고를 것을 먼저 묻는다** ──────────────
-    // 대상 없이 들어오면 **아무 일도 안 난다** — 주문서도 턴도 안 쓴다(못 박은 규칙 3).
-    // 화면이 고르기를 띄우는 사이에 판이 한 턴 흐르면 안 된다.
     const targetKinds = targetKindsOf(it);
     if (targetKinds) {
         const known = !!state.known[`scroll:${it.type}`];
@@ -1950,18 +1879,16 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     hero.food = Math.min(2000, Math.max(hero.food, 0) + (rotten ? Math.max(100, Math.floor(nutrition / 3)) : nutrition));
     if (corpse) {
         say(state, `${corpseName(corpse)} 시체를 먹었다. 허기가 ${rotten ? "조금" : "크게"} 가셨다${rotten ? " — 오래되어 상했다." : "."}`);
-        // 시체의 종명은 저장된 한국어 원문이다(`inKorean`).
-        const cannibal = (hero.race === "orc" && corpse === "오크") // i18n-ignore
-            || (hero.race === "human" && corpse === "사람") // i18n-ignore
-            || (hero.race === "elf" && corpse === "엘프") // i18n-ignore
-            || (hero.race === "dwarf" && corpse === "드워프") // i18n-ignore
-            || (hero.race === "gnome" && corpse === "노움"); // i18n-ignore
+        const cannibal = (hero.race === "orc" && corpse === "오크")
+            || (hero.race === "human" && corpse === "사람")
+            || (hero.race === "elf" && corpse === "엘프")
+            || (hero.race === "dwarf" && corpse === "드워프")
+            || (hero.race === "gnome" && corpse === "노움");
         if (cannibal) {
             const oldLuck = hero.luck;
             hero.luck = Math.max(-13, hero.luck - 2);
             say(state, `같은 종족의 시체를 먹었다. 식인으로 행운이 ${oldLuck - hero.luck} 감소했다 (현재 ${hero.luck}).`);
         }
-        // 독을 가진 뱀·전갈 고기는 원작처럼 위험한 음식으로 취급한다.
         if (!it.corpseTinned && /방울뱀|뱀|전갈|용/.test(corpse)) {
             if (resistsPoison(hero)) {
                 say(state, "독사 시체의 독이 몸에 듣지 않는다.");
@@ -1980,16 +1907,16 @@ function eat(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
             hero.hp -= damage;
             say(state, `상한 시체에 탈이 났다. 체력 ${damage} 피해.`);
         }
-        if (corpse === "망령" && hero.hp > 0 && hero.level - 1 < EXP_LEVELS.length) { // i18n-ignore
+        if (corpse === "망령" && hero.hp > 0 && hero.level - 1 < EXP_LEVELS.length) {
             const nextLevel = hero.level + 1;
             gainExp(hero, Math.max(0, EXP_LEVELS[hero.level - 1] - hero.exp), rng);
             if (hero.level >= nextLevel) say(state, `망령의 생기를 흡수해 레벨 ${hero.level}이 되었다!`);
         }
-        if (corpse === "용" && hero.hp > 0 && !resistsFire(hero)) { // i18n-ignore
+        if (corpse === "용" && hero.hp > 0 && !resistsFire(hero)) {
             hero.fireResistant = true;
             say(state, "용의 마력이 몸에 깃들었다. 이제 화염 피해를 막는다.");
         }
-        if (corpse === "예티" && hero.hp > 0 && !hero.coldResistant && rng.rnd(3) === 0) { // i18n-ignore
+        if (corpse === "예티" && hero.hp > 0 && !hero.coldResistant && rng.rnd(3) === 0) {
             hero.coldResistant = true;
             say(state, "예티의 마력이 몸에 깃들었다. 이제 냉기 공격에 저항한다.");
         }
@@ -2258,7 +2185,6 @@ function removeRing(state: GameState, hero: Hero, letter: string): boolean {
 export const TRANSMUTE_SWALLOW_CHANCE = 30;
 const TRANSMUTE_SWALLOW_STEP = 20;
 
-/** 제단은 쓸수록 더 많은 것을 요구한다 — 세 번의 위험은 30% · 50% · 70%다. */
 export function transmuteSwallowChance(usesRemaining: number): number {
     const used = TRANSMUTE_ALTAR_USES - Math.max(1, Math.min(TRANSMUTE_ALTAR_USES, usesRemaining));
     return TRANSMUTE_SWALLOW_CHANCE + used * TRANSMUTE_SWALLOW_STEP;
@@ -2414,7 +2340,6 @@ function give(state: GameState, hero: Hero, letter: string): boolean {
     }
     takeFromPack(hero, it, it.count);
     if (!addToPack(mate, it)) {
-        // 못 받으면 **없던 일로 한다** — 돌려놓지 않으면 물건이 사라진다.
         addToPack(hero, it);
         say(state, "동료의 배낭이 꽉 찼다.");
         return false;
@@ -2423,27 +2348,6 @@ function give(state: GameState, hero: Hero, letter: string): boolean {
     return true;
 }
 
-/**
- * 무기·갑옷은 강화 주문서로, 지팡이는 충전 주문서로 모루에서 되뽑는다. 그 물건은 사라진다.
- *
- * ── 왜 이것이 있나 ──────────────────────────────────────────────────
- * 강화는 **못 되돌린다.** 4층에서 주운 장검에 주문서 다섯 장을 부어 `+5` 를 만들고 나면,
- * 16층에서 목마른 자의 검이 떨어져도 그 다섯 장이 낡은 칼에 갇혀 있다. 그러면 **좋은
- * 물건을 줍는 것이 반갑지 않은** 기묘한 자리가 생긴다. 모루가 그 자리를 연다 — 값은
- * 그 물건 자체이고, 되뽑은 주문서로 새것을 올린다.
- *
- * **다 돌아오지는 않는다**(`meltRoll`). 강화 한 칸마다 따로 굴려 `MELT_RETURN` 만큼만
- * 돌아온다 — 다 돌려주면 **옮겨 심기가 공짜**가 되어 「지금 이 칼에 넣을까, 더 좋은 것을
- * 주울 때까지 아낄까」가 결정이 아니게 된다. 쇠붙이 몫 한 장은 반드시 나온다.
- *
- * 나올 것이 없으면(화살 한 대 같은 것) **주문서도 턴도 안 쓴다**(못 박은 규칙 3).
- *
- * **저주받은 것을 쥐거나 입고 있으면 못 녹인다** — 벗지도 못하는 물건을 모루에 올릴 수는
- * 없다. 배낭에 든 것은 녹일 수 있다(몸에 붙은 것이 아니므로).
- *
- * **그 물건을 먼저 빼고 주문서를 넣는다.** 순서가 반대면 배낭이 꽉 찼을 때 자리가 없어
- * 실패하는데, 정작 자리를 비우는 것은 그 물건이다.
- */
 function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     const { level } = state;
     if (!level.anvil || level.anvil.x !== hero.x || level.anvil.y !== hero.y) {
@@ -2512,35 +2416,11 @@ function melt(state: GameState, hero: Hero, letter: string, rng: Rng): boolean {
     return true;
 }
 
-/**
- * 모루 칸 위에 서 있나 — **캠프에서만 되는 일은 전부 여기를 지난다.**
- *
- * 화면도 같은 값을 읽어 단추를 접지만(`Desk.onAnvil`), 자물쇠는 둘이다 — 눌러도 엔진이
- * 한 번 더 막는다.
- */
 function atCamp(state: GameState, hero: Hero): boolean {
     const { anvil } = state.level;
     return !!anvil && anvil.x === hero.x && anvil.y === hero.y;
 }
 
-/**
- * 배낭의 물건 하나를 **캠프 상자에 맡긴다.**
- *
- * 이 게임에서 **판을 넘어 남는 넷째 것**이다(앞의 셋은 도감·수법·지난 판). 죽어도 안 비고,
- * 다음 판의 모루에 걸어가면 그대로 있다.
- *
- * ── 지키는 것 ────────────────────────────────────────────────────────────────
- *
- * 1. **캠프에서만.** 아무 데서나 되면 상자가 아니라 배낭 한 칸이 더 생기는 것이다.
- * 2. **증표는 못 맡긴다**(`isStashable`). 맡겨 두고 다음 판에 꺼내면 26층을 안 내려가고
- *    이긴다 — 이기는 조건이 통째로 사라진다.
- * 3. **저주받아 몸에 붙은 것은 못 맡긴다.** 모루에 올리는 것과 같은 규칙이다 — 상자가
- *    저주를 떼는 뒷문이 되면 「못 벗는다」가 저주의 유일한 대가라는 말이 거짓이 된다.
- * 4. **하나만 맡긴다.** 겹쳐 쌓인 것도 한 칸에 하나다 — 뭉텅이째 넣으면 세 칸이라는
- *    상한이 「다트 30개」로 뚫린다.
- * 5. **몸에서 먼저 내린다.** 쥐거나 입거나 낀 것은 `takeFromPack` 이 자리를 비우는데,
- *    보조손(`offWeaponId`)만 그쪽이 안 지운다 — 여기서 같이 지운다.
- */
 function stash(state: GameState, hero: Hero, letter: string): boolean {
     if (!atCamp(state, hero)) {
         say(state, "여기에는 캠프가 없다.");
@@ -2571,7 +2451,7 @@ function stash(state: GameState, hero: Hero, letter: string): boolean {
     const oldId = it.id;
     takeFromPack(hero, it, stashCount);
     if (hero.offWeaponId === oldId) hero.offWeaponId = null;
-    if (hero.wandId === oldId) hero.wandId = null; // 구 저장 호환용
+    if (hero.wandId === oldId) hero.wandId = null;
     delete stored.letter;
     stored.x = -1;
     stored.y = -1;
@@ -2713,7 +2593,7 @@ function killMonster(state: GameState, m: Monster, rng: Rng, by: Hero) {
     state.level.monsters = state.level.monsters.filter((o) => o.id !== m.id);
     if (!m.shk && !m.spirit && !hasRelic(by, "midas_gauntlet") && shouldDropCorpse(m.def, rng)) {
         const corpse = makeItem("food", "food", state.nextItemId++, m.x, m.y);
-        corpse.corpseOf = m.def.ch === "Z" || m.def.ch === "V" ? "사람" : inKorean(() => m.def.name); // i18n-ignore
+        corpse.corpseOf = m.def.ch === "Z" || m.def.ch === "V" ? "사람" : inKorean(() => m.def.name);
         corpse.corpseTurn = state.turn - (m.def.ch === "Z" || m.def.ch === "V" ? 100 : 0);
         corpse.corpseValue = m.def.level;
         corpse.corpseWeight = m.def.corpseWeight ?? 0;
@@ -2996,16 +2876,9 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     const ch = itemChar(it.kind);
     state.projectile = { id: `${state.turn}:${hero.x},${hero.y}:${state.messages.length}`, cells: hit.cells.map((cell) => ({ ...cell, ch })) };
 
-    // 물약은 깨진다. 무기는 떨어진 자리에 남는다 — 주우러 갈 수 있어야 한다.
     const land = (): void => {
         if (it.kind === "potion") return;
         const here = itemAt(level, hit.x, hit.y);
-        // 같은 것이 이미 떨어져 있으면 겹쳐 쌓는다. 예전에는 그냥 사라졌다 —
-        // 다트를 한 자리에 열 번 던지면 아홉 개가 없어졌다.
-        //
-        // **다른 것이 떨어져 있어도 사라지면 안 된다.** 그 자리에 나란히 둔다 —
-        // `itemAt` 은 하나만 보여 주지만 `pickUp` 이 집은 것을 지우므로 다음 것이
-        // 그때 드러난다. 한 칸에 물건이 둘이면 두 번 주우면 된다.
         if (
             here &&
             here.kind === it.kind &&
@@ -3092,7 +2965,6 @@ function throwItem(state: GameState, hero: Hero, letter: string, dx: number, dy:
     say(state, seen ? damageLine(dice, d.rolled, damTerms, d.total, guard, got) : damageLine(null, [], [], 0, 0, got));
     say(state, attackLine(bow ? "나(쏨)" : "나(던짐)", a, hitTerms));
     if (silver) say(state, silverLine(m.def.name));
-    // 남은 개수보다 피해가 먼저다 — 둘 다 붙으면 「(5개 남음) 피해 3」 순서가 어색하다.
     say(
         state,
         `${withDamage(
@@ -3121,22 +2993,6 @@ function diggable(level: Level, x: number, y: number): boolean {
     return t === T.ROCK || t === T.WALL_H || t === T.WALL_V || t === T.SECRET;
 }
 
-/**
- * 곡괭이로 한 턴 판다 — 옆(`dx·dy`)이든 발밑(`0·0`)이든.
- *
- * **한 번에 안 뚫린다.** 턴마다 `digEffort` 만큼 쌓여 벽·바위는 `DIG_WALL_EFFORT`,
- * 발밑은 `DIG_DOWN_EFFORT` 에 닿으면 뚫린다. 쌓인 값은 `hero.dig` 에 남아서 같은 층의
- * 같은 칸을 다시 파면 이어서 판다 — 그 사이 턴과 배고픔이 파는 값이다.
- *
- * - 바위는 복도가, 벽은 **문턱(`T.DOOR`)** 이 된다. NetHack 도 방 벽을 파면 문 없는
- *   출입구가 난다 — 바닥으로 두면 방 테두리가 끊겨 밝은 방의 시야가 복도로 샌다.
- *   숨은 문도 벽이므로 파면 문턱이 된다(뒤지지 않고 찾는 또 하나의 길).
- * - 발밑이 뚫리면 **함정문과 같은 길**로 떨어진다(`enterLevel(…, "fall")`) — 협동이면
- *   파티가 같이 간다. 계단·모루 위는 못 판다(모루는 캠프라 층에 하나뿐이다).
- * - 굴착 지팡이처럼 **열기만 한다** — 걸을 수 있던 칸을 막는 갈래가 없다.
- *
- * @returns 턴을 썼는가. 팔 수 없는 자리면 `false` — 아무 일도 안 일어났으니 턴도 안 쓴다.
- */
 function digStep(state: GameState, hero: Hero, dx: number, dy: number, rng: Rng): boolean {
     const pick = heldPickAxe(hero);
     if (!pick) return false;
@@ -3355,20 +3211,6 @@ function tickHunger(state: GameState, hero: Hero, rng: Rng) {
 
 const CURSE_BOND = 400;
 
-/**
- * **오래 견디면 저주가 풀린다.**
- *
- * 저주받은 것을 떼는 길이 여태 둘뿐이었다 — 저주 해제 주문서, 그리고 강화하다 부서뜨리기.
- * 둘 다 **손에 다른 물건이 있어야** 하는 길이라, 초반에 저주받은 것을 쥐면 그 판이
- * 통째로 끌려다니는 판이 된다. 그래서 **시간을 세 번째 길**로 둔다: 벗을 수 없다는 대가를
- * 이미 치르고 있으니, 치른 만큼이 값이 되는 것이 맞다.
- *
- * **무기는 풀리면서 한 칸 벼려진다**(축복까지). 갑옷·반지는 풀리기만 한다 — 무기는
- * 저주받은 채 계속 휘두르는 것이 곧 견디는 일이라, 견딤이 제일 비싼 자리다.
- *
- * 세는 것은 **몸에 붙어 있는 동안**뿐이다(`isWorn`). 배낭에 넣어 둔 저주받은 것은
- * 아무 값도 안 치르므로 저절로 풀리면 안 된다.
- */
 function bearCurse(state: GameState, hero: Hero) {
     for (const it of hero.pack) {
         if (!it.cursed || !isWorn(hero, it)) continue;
@@ -3791,7 +3633,6 @@ function spiritStep(state: GameState, m: Monster, owner: Hero, rng: Rng) {
         return;
     }
     const goal = foe ?? owner;
-    // 주인 곁이면 가만히 있는다 — 비켜 서지 않으면 복도에서 주인과 자리를 계속 바꾼다.
     if (!foe && adjacent(m, owner)) return;
     const next = stepToward(level, m, goal);
     if (!next || state.heroes.some((h) => h.x === next.x && h.y === next.y)) return;
@@ -3799,16 +3640,6 @@ function spiritStep(state: GameState, m: Monster, owner: Hero, rng: Rng) {
     m.y = next.y;
 }
 
-// ── 상점 ─────────────────────────────────────────────────────────────────────
-//
-// NetHack 의 가게. 값과 「가게 안인가」는 `shop.ts` 가 안다 — 여기는 규칙이다.
-//
-//   ① 집으면 **외상**(`Item.unpaid`) · 내려놓으면 돌려준 것 · 「값 치른다」로 산다.
-//   ② 외상을 들고 있으면 **주인이 문 안쪽에 서서 막는다**(`shopkeeperAct`). 곡괭이를 든 손님도
-//      문 앞에서 막는다(NetHack 그대로).
-//   ③ 그래도 벗어나면(벽을 파고, 순간이동, 구멍, 층 이동) **훔친 것**이다 — 외상이 지워지고
-//      빚(`debt`)이 서고 주인이 화낸다(`robShop`). 주인을 다치게 해도 화낸다.
-//   ④ 화난 주인은 빚을 다 갚으면 누그러진다. 쓰러뜨리면 가게가 닫히고 물건은 임자가 없다.
 
 const SHOP_STOCK_BASE = 6;
 const SHOP_STOCK_MAX = 12;
@@ -4175,8 +4006,6 @@ function act(state: GameState, cmd: Command): GameState {
         }
     }
 
-    // **외상인 것은 못 쓴다** — 마시고 읽고 쥐고 던지는 것은 값을 치른 뒤다. NetHack 은 쓰고
-    // 나서 값을 매기지만(usage fee), 여기서는 한 자리에서 막는다. 내려놓기(돌려주기)는 된다.
     const owed = unpaidIn(hero, cmd);
     if (owed) {
         say(state, `${describe(owed, state.known, state.appearance)} — 아직 가게 물건이다. 값을 치르거나 도로 내려놓는다.`);
@@ -4328,8 +4157,8 @@ function finishTurn(state: GameState, hero: Hero, rng: Rng, acted: boolean, held
 
     state.turn += 1;
     const trollBodies = [
-        ...state.level.items.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: { x: corpse.x, y: corpse.y } })), // i18n-ignore
-        ...state.heroes.flatMap((h) => h.pack.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: h }))), // i18n-ignore
+        ...state.level.items.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: { x: corpse.x, y: corpse.y } })),
+        ...state.heroes.flatMap((h) => h.pack.filter((it) => it.corpseOf === "트롤" && !it.corpseTinned).map((corpse) => ({ corpse, anchor: h }))),
     ];
     for (const { corpse, anchor } of trollBodies) {
         if (state.turn - (corpse.corpseTurn ?? state.turn) >= 12 && rng.rnd(3) === 0) reviveCorpse(state, corpse, anchor, rng);
@@ -4508,7 +4337,6 @@ export function survey(state: GameState): Sighting[] {
     const { level } = state;
     const hero = state.heroes[0];
     return level.monsters
-        // 정령은 조사할 적이 아니다 — 도감의 몬스터 표 밖이기도 하다.
         .filter((m) => m.hp > 0 && !m.spirit && (isVisible(level, m.x, m.y) || hero.detect > 0))
         .map((m) => {
             const kills = state.bestiary[m.def.ch] ?? 0;
@@ -4630,7 +4458,6 @@ export function tombScore(t: Tomb): number {
 }
 
 export interface Standing {
-    /** 몇 등인가. **같은 점수는 같은 등수다** — 나란한 두 판의 순서를 시계가 정하면 안 된다. */
     place: number;
     total: number;
     best: number;

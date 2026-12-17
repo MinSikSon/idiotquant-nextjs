@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { newGame, perform } from "@/lib/rogue/game";
 import type { GameState } from "@/lib/rogue/types";
 
-/** 테스트용 선택 제단 — 실제 제단처럼 방 안 모루 위에 선다. */
 function altar(seed: number): GameState {
     const s = newGame(seed);
     const room = s.level.rooms.findIndex((r) => !r.gone && !r.maze);

@@ -16,22 +16,22 @@ import { useTheme } from "next-themes";
 
 const tailwindPalette = {
     light: {
-        primary: "#3b82f6",     // [#f0fdf4]0
-        secondary: "#10b981",   // emerald-500
-        accent: "#f59e0b",      // amber-500
-        pink: "#ec4899",       // pink-500
-        violet: "#8b5cf6",     // violet-500
-        text: "#4b5563",       // gray-600
-        grid: "#f3f4f6",       // gray-100
+        primary: "#3b82f6",
+        secondary: "#10b981",
+        accent: "#f59e0b",
+        pink: "#ec4899",
+        violet: "#8b5cf6",
+        text: "#4b5563",
+        grid: "#f3f4f6",
     },
     dark: {
-        primary: "#60a5fa",     // [#16a34a]
-        secondary: "#34d399",   // emerald-400
-        accent: "#fbbf24",      // amber-400
-        pink: "#f472b6",       // pink-400
-        violet: "#a78bfa",     // violet-400
-        text: "#9ca3af",       // gray-400
-        grid: "#1f2937",       // gray-800
+        primary: "#60a5fa",
+        secondary: "#34d399",
+        accent: "#fbbf24",
+        pink: "#f472b6",
+        violet: "#a78bfa",
+        text: "#9ca3af",
+        grid: "#1f2937",
     },
 };
 
@@ -64,8 +64,6 @@ export default function LineChart(props: any) {
     const t = useTranslations("metrics");
     const locale = useLocale();
     const { theme } = useTheme();
-    // forceTheme — 앱 테마를 무시하고 이 명암으로 그린다. 늘 어두운 바탕 위에 놓이는
-    // 자리(게임의 브라운관 화면)에서 밝은 테마의 축 글자가 사라지는 것을 막는다.
     const mode = (props.forceTheme ?? theme) === "dark" ? "dark" : "light";
 
     const textColor = tailwindPalette[mode].text;
@@ -175,7 +173,6 @@ export default function LineChart(props: any) {
                     width={props.show_yaxis_label === false ? 0 : 35}
                 />
 
-                {/* 상호작용을 켠 미니 차트는 떠 있는 툴팁 대신 상단에 날짜·종가를 표시한다. */}
                 {(!isMiniMode || interactive) && (
                     <Tooltip
                         content={interactive ? () => null : <CustomTooltip mode={mode} />}

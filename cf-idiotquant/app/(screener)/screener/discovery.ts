@@ -200,7 +200,6 @@ export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], reci
     return scoreByBuild(rows, ranking, words);
 }
 
-/** 리서치 권한 없이 체험할 때 빌드마다 보여 주는 상위 종목 수. 공유 빌드 화면·메일과 같다. */
 export const TRIAL_PICKS = 5;
 
 export function topDiscovery<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe, words?: ReasonWords) {

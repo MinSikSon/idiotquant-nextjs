@@ -25,7 +25,6 @@ type Settings = { accountEmail: string | null; recipient: string | null; pending
     points?: number; achievements?: Achievement[];
     subscribedAt?: number };
 
-/** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
 
 export default function MemberMailingSettings({ signedIn, confirmToken, initialPreference, autoSubscribe, next }: {
@@ -291,8 +290,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         statusBox.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     };
 
-    // 데스크톱은 위에 신청 상태·받는 곳·시장을 한 줄로, 아래에 빌드와 내일 받을 메일을 나란히 둔다.
-    // 모바일 순서를 지키려고 DOM 은 그대로 두고 칸 이름으로만 옮긴다.
     const welcomeShown = Boolean(settings && !settings.recipient && !settings.pendingRecipient && !autoSubscribe);
     const statusShown = Boolean(settings && (settings.recipient || settings.pendingRecipient || confirmToken));
     const rows = !settings ? ["market market market", "build build mailhead", "build build mail"] : [
@@ -374,7 +371,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
 
             {loading && <p role="status" className="text-sm">{t("loading")}</p>}
             {ready && <>
-                {/* 아직 한 번도 신청하지 않은 사람(대개 방금 가입한 사람)에게 무료·유료로 무엇을 쓸 수 있는지 먼저 알린다. */}
                 {welcomeShown && (
                     <section aria-labelledby="mailing-welcome" className={`${styles.welcome} lg:[grid-area:welcome]`}>
                         <h2 id="mailing-welcome">{t("welcome")}</h2>

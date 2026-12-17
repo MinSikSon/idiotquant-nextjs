@@ -55,8 +55,6 @@ export default function UsageCard() {
             <div className="px-5 pb-5">
                 {loading && <div className="h-20 rounded-xl bg-neutral-200 dark:bg-surface-dark-elevated motion-safe:animate-pulse" />}
 
-                {/* 못 읽었을 때 0 으로 그리지 않는다 — "한 방울도 안 썼다" 로 읽혀 정확히
-                    반대로 안심하게 된다. 왜 못 읽었는지를 그대로 적는다. */}
                 {!loading && (!usage || !usage.available) && (
                     <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                         {t("readFailed")}

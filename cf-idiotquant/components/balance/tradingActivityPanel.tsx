@@ -317,7 +317,6 @@ export default function TradingActivityPanel({
 
   return (
     <div>
-      {/* 가동 상태 배너 */}
       <div className={cn(
         "flex items-center gap-2 rounded-xl border px-2.5 py-2 mb-2 md:gap-3 md:px-4 md:py-3 md:mb-4",
         open
@@ -345,7 +344,6 @@ export default function TradingActivityPanel({
         )}
       </div>
 
-      {/* 요약 지표 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2.5 mb-2 md:mb-4">
         <Stat icon={<Clock size={12} />} label={t("lastRun")} value={fmtTime(t, capital?.time_stamp?.current, true)} />
         <Stat icon={<Gauge size={12} />} label={t("chargeRate")} value={`${won(chargeRate)}`} hint={t("chargeHint")} />
@@ -353,7 +351,6 @@ export default function TradingActivityPanel({
         <Stat icon={<Activity size={12} />} label={t("refillIndex")} value={`${refillIdx} / ${stockList.length}`} hint={t("refillHint")} />
       </div>
 
-      {/* 현재 매매 대상 (활성 그룹 소속 · action=active) — 워커가 이 종목들을 자동매매 */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 mb-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-neutral-100">{t("targetsTitle")}</p>
         <p className="text-xs font-bold text-neutral-400">{t("activeGroupCount", { count: activeCount })}</p>
@@ -429,7 +426,6 @@ export default function TradingActivityPanel({
         </table>
       </div>
 
-      {/* 최근 자동 체결 */}
       <p className="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-neutral-100 mb-2">{t("receiptsTitle")}</p>
       <details className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
         <summary className="min-h-11 cursor-pointer py-3 font-medium">{t("receiptDiffSummary")}</summary>

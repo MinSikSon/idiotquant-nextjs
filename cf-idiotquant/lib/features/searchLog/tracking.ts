@@ -26,7 +26,7 @@ export async function recordSearchOnce(
     try {
         const parsed = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '{}');
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) history = parsed;
-    } catch { /* 저장소를 쓸 수 없으면 메모리의 쿨다운을 쓴다. */ }
+    } catch {  }
     const last = Math.max(Number(history[key]) || 0, recorded.get(key) ?? 0);
     if (pending.has(key) || (now >= last && now - last < COOLDOWN_MS)) return { success: true, skipped: true };
     pending.add(key);
@@ -38,11 +38,11 @@ export async function recordSearchOnce(
             try {
                 const latest = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '{}');
                 if (latest && typeof latest === 'object' && !Array.isArray(latest)) history = latest;
-            } catch { /* 처음 읽은 기록을 쓴다. */ }
+            } catch {  }
             history[key] = now;
             history = Object.fromEntries(Object.entries(history).filter(([, time]) =>
                 Number.isFinite(time) && time <= now && now - time < COOLDOWN_MS));
-            try { storage?.setItem(STORAGE_KEY, JSON.stringify(history)); } catch { /* 메모리에 기록했다. */ }
+            try { storage?.setItem(STORAGE_KEY, JSON.stringify(history)); } catch {  }
         }
         return result;
     } finally {

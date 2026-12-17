@@ -23,6 +23,5 @@ test("직접 이동은 Alt와 숫자 조합만 처리하고 조합 입력·키 �
   for (const change of [{ altKey: false }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { isComposing: true }, { repeat: true }, { code: "Digit9" }]) {
     assert.equal(navigationShortcut(commands, { ...event, ...change }), undefined);
   }
-  // 제공받은 메뉴 밖의 경로를 단축키로 노출하지 않는다.
   assert.equal(navigationShortcut(commands.filter(item => item.href !== "/compare"), event), undefined);
 });
