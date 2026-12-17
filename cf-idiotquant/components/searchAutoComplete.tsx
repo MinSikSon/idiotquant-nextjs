@@ -2,17 +2,19 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
-import { useState, useMemo, KeyboardEvent, useRef, useId } from "react";
+import { useState, useMemo, KeyboardEvent, useRef, useId, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { CONTROL_ICON_BUTTON_CLS } from "@/lib/ui-controls";
 import { PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { buildStockSearchIndex, findStockSuggestions, type StockSearchName } from "@/lib/utils/stockSuggestions";
+import { getNoSimdStockSearch, getSimdStockSearch, subscribeToSimdStockSearch } from "@/lib/utils/stockSearchSimd/client";
 import { Search, CornerDownLeft, X } from "lucide-react";
 
 interface SearchAutocompleteProps {
     disabled?: boolean;
     loading?: boolean;
     selectionRequired?: boolean;
+    useFullStockIndex?: boolean;
     resultsTarget?: HTMLElement | null;
     className?: string;
     value?: string;
@@ -25,6 +27,8 @@ interface SearchAutocompleteProps {
     onEscape?: () => void;
     onSearchStateChange?: (focused: boolean, isEmpty: boolean) => void;
 }
+
+const subscribeWithoutSimd = () => () => {};
 
 // 선택된 항목이 목록에 연결되면 목록 안에서만 스크롤한다.
 function revealSuggestion(element: HTMLLIElement | null) {
@@ -62,7 +66,7 @@ const HighlightText = ({ text, query }: { text: string; query: string }) => {
     );
 };
 
-const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequired = false, resultsTarget, value, onQueryChange, className, validCorpNameArray, stockNames, onSearchButton, placeHolder, onSearchStateChange, autoFocus = false, onEscape }: SearchAutocompleteProps) => {
+const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequired = false, useFullStockIndex = false, resultsTarget, value, onQueryChange, className, validCorpNameArray, stockNames, onSearchButton, placeHolder, onSearchStateChange, autoFocus = false, onEscape }: SearchAutocompleteProps) => {
     const t = useTranslations("search");
     const locale = useLocale();
     const [localQuery, setLocalQuery] = useState("");
@@ -78,9 +82,24 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     const statusId = `${id}-status`;
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const searchIndex = useMemo(() => buildStockSearchIndex(validCorpNameArray, stockNames), [validCorpNameArray, stockNames]);
+    const simdSearch = useSyncExternalStore(
+        useFullStockIndex ? subscribeToSimdStockSearch : subscribeWithoutSimd,
+        useFullStockIndex ? getSimdStockSearch : getNoSimdStockSearch,
+        getNoSimdStockSearch,
+    );
+    const exactQuery = query.trim().toLowerCase();
+    const needsFallbackIndex = !simdSearch && !!exactQuery;
+    const searchIndex = useMemo(() => needsFallbackIndex ? buildStockSearchIndex(validCorpNameArray, stockNames) : [],
+        [needsFallbackIndex, validCorpNameArray, stockNames]);
     const companyNames = useMemo(() => new Map(stockNames?.map(stock => [stock.symbol, stock])), [stockNames]);
-    const suggestions = useMemo(() => findStockSuggestions(searchIndex, query), [query, searchIndex]);
+    const { suggestions, exactTicker } = useMemo(() => {
+        if (simdSearch) return simdSearch(query);
+        const exactNames = exactQuery ? searchIndex.filter(entry => entry.aliases.some(alias => alias.lower === exactQuery)) : [];
+        return {
+            suggestions: findStockSuggestions(searchIndex, query),
+            exactTicker: exactNames.length === 1 ? exactNames[0].text : undefined,
+        };
+    }, [query, exactQuery, searchIndex, simdSearch]);
 
     const [previousSuggestions, setPreviousSuggestions] = useState(suggestions);
     if (suggestions !== previousSuggestions) {
@@ -89,9 +108,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     }
 
     const activeIndex = isFocused && selectedIndex >= 0 && selectedIndex < suggestions.length ? selectedIndex : -1;
-    const exactQuery = query.trim().toLowerCase();
-    const exactNames = exactQuery ? searchIndex.filter(entry => entry.aliases.some(alias => alias.lower === exactQuery)) : [];
-    const target = activeIndex >= 0 ? suggestions[activeIndex] : exactNames.length === 1 ? exactNames[0].text : query.trim();
+    const target = activeIndex >= 0 ? suggestions[activeIndex] : exactTicker ?? query.trim();
     const canSearch = !disabled && !!target && (!selectionRequired || validCorpNameArray.some(item => item.toLowerCase() === target.toLowerCase()));
 
     const executeSearch = (raw: string) => {

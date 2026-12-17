@@ -14,6 +14,8 @@
 /out/
 
 # production
+/public/data/stock-search-v1.bin.gz
+/public/data/stock-search-v1.wasm
 /build
 
 # misc

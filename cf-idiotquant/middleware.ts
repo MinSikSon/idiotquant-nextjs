@@ -44,6 +44,9 @@ export default auth((req: any) => {
         path.startsWith("/_next") ||
         path.startsWith("/.well-known") ||
         path.startsWith("/images") ||
+        // 공개 분석 화면에서 기본 종목 자동완성에 사용한다.
+        path === "/data/stock-search-v1.wasm" ||
+        path === "/data/stock-search-v1.bin.gz" ||
         path === "/favicon.ico" ||
         // 브라우저·홈 화면 아이콘은 로그인 없이도 이미지로 응답해야 한다.
         path === "/icon.svg" ||

@@ -6,6 +6,9 @@
     "symbols:refresh": "python3 scripts/refresh-us-symbols.py",
     "symbols:refresh:kr": "python3 scripts/refresh-kr-stock-names.py",
     "art": "node scripts/build-game-sheet.mjs",
+    "search:generate": "node scripts/generate-stock-search.mjs",
+    "predev": "npm run search:generate",
+    "prebuild": "npm run search:generate",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
@@ -87,6 +90,7 @@
     "redux-thunk": "^3.1.0",
     "tailwindcss": "^3.3.0",
     "typescript": "^5.8",
-    "vercel": "46.1.0"
+    "vercel": "46.1.0",
+    "wabt": "1.0.39"
   }
 }

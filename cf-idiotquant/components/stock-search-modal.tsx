@@ -176,6 +176,7 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
         <div className="min-w-0 flex-1">
           <SearchAutocomplete validCorpNameArray={values} onSearchButton={select} autoFocus onEscape={onClose} stockNames={searchNames} resultsTarget={resultsTarget}
             disabled={disabled} loading={!data && !options && !loadError} selectionRequired={requireSelection}
+            useFullStockIndex={!!data && !data.hasSearchOverrides && !market && !options && !stockNames}
             onQueryChange={value => { setQuery(value); setError(""); }}
             placeHolder={market === "US" ? t("usPlaceholder") : guidance.placeholder} />
         </div>

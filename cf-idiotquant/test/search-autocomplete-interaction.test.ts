@@ -41,6 +41,7 @@ function harness(extra: Record<string, unknown> = {}) {
           return slots[index].value;
         },
         useEffect() {},
+        useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
         useRef: () => ({ current: null }),
         useId: () => 'search-test',
       };
@@ -49,6 +50,7 @@ function harness(extra: Record<string, unknown> = {}) {
       if (name === '@/lib/ui-controls') return { CONTROL_ICON_BUTTON_CLS: '' };
       if (name === '@/components/pageHeader') return { PAGE_PRIMARY_ACTION_CLS: '' };
       if (name === '@/lib/utils/stockSuggestions') return { buildStockSearchIndex, findStockSuggestions };
+      if (name === '@/lib/utils/stockSearchSimd/client') return { getNoSimdStockSearch: () => undefined };
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === 'lucide-react') return { Search: 'Search', CornerDownLeft: 'Enter', X: 'X' };
       throw new Error(`Unexpected import: ${name}`);
