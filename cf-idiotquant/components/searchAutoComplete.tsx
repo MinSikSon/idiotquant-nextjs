@@ -88,7 +88,7 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
         getNoSimdStockSearch,
     );
     const exactQuery = query.trim().toLowerCase();
-    const needsFallbackIndex = !simdSearch && !!exactQuery;
+    const needsFallbackIndex = !simdSearch && (!useFullStockIndex || !!exactQuery);
     const searchIndex = useMemo(() => needsFallbackIndex ? buildStockSearchIndex(validCorpNameArray, stockNames) : [],
         [needsFallbackIndex, validCorpNameArray, stockNames]);
     const companyNames = useMemo(() => new Map(stockNames?.map(stock => [stock.symbol, stock])), [stockNames]);
@@ -101,10 +101,13 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
         };
     }, [query, exactQuery, searchIndex, simdSearch]);
 
-    const [previousSuggestions, setPreviousSuggestions] = useState(suggestions);
-    if (suggestions !== previousSuggestions) {
-        setPreviousSuggestions(suggestions);
-        setSelectedIndex(-1);
+    const [previous, setPrevious] = useState({ query, suggestions, simdSearch });
+    if (suggestions !== previous.suggestions) {
+        setPrevious({ query, suggestions, simdSearch });
+        const sameResultsAfterSimdLoad = !previous.simdSearch && simdSearch && query === previous.query
+            && suggestions.length === previous.suggestions.length
+            && suggestions.every((value, index) => value === previous.suggestions[index]);
+        if (!sameResultsAfterSimdLoad) setSelectedIndex(-1);
     }
 
     const activeIndex = isFocused && selectedIndex >= 0 && selectedIndex < suggestions.length ? selectedIndex : -1;
