@@ -38,7 +38,6 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
     return key ? { ...command, description: t(key), keywords: [command.keywords, command.description].filter(Boolean).join(" ") } : command;
   }), [items, t]);
   const results = useMemo(() => searchNavigation(commands, query), [commands, query]);
-  // 단축키 안내는 이 사람에게 보이는 메뉴만 적는다.
   const locale = useLocale();
   const shortcuts = commands.filter(command => command.shortcut);
   const joiner = locale === "en" ? ", " : "·";

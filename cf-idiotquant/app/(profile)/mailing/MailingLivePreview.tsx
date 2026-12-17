@@ -7,7 +7,6 @@ import styles from "./onboarding/mailing.module.css";
 export type LivePick = { ticker: string; name: string; score: number | null; reasons: { label: string; text: string }[] };
 export type LiveSection = { market: "KR" | "US"; count: number | null; stocks: LivePick[] | null };
 
-/** 지금 찍은 빌드로 내일 아침 메일에 담길 종목. 그래프는 유료 이력 데이터라 싣지 않고 맨 아래에 알린다. */
 export default function MailingLivePreview({ buildName, sections, busy }: { buildName: string; sections: LiveSection[]; busy: boolean }) {
     const t = useTranslations("mailingSettings");
     const total = sections.reduce((sum, section) => sum + (section.stocks?.length ?? 0), 0);

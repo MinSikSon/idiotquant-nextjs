@@ -12,9 +12,6 @@ import { valuationModels } from "@/lib/utils/valuationModels";
 import { valuationSummary, valuationComparisonAxis } from "@/lib/utils/valuationSummary";
 
 
-// =========================================================================
-// 모델 설정
-// =========================================================================
 interface ModelConfig {
   name: string;
   category: "ASSET" | "EARNING";
@@ -86,9 +83,6 @@ function formatValuationTextValue(value: string, locale: string) {
   return locale === "en" ? value.replace(/배$/, "×") : value.replace(/배$/, "倍");
 }
 
-// =========================================================================
-// ValuationSection
-// =========================================================================
 interface ValuationSectionProps {
   data: any;
   isUs: boolean;
@@ -101,7 +95,6 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const currency = isUs ? "$" : "₩";
 
-  // 실제 시세. analyze 페이지가 이미 같은 필드를 직접 쓰고 있고, 같은 data prop 으로 들어온다.
   const marketPrice = isUs
     ? Number(data?.usDetail?.output?.last ?? 0)
     : Number(data?.kiPrice?.output?.stck_prpr ?? 0);
@@ -116,12 +109,8 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
       config: modelConfig(row.type),
     }));
 
-    // 모델이 계산에 쓴 기준가 — returnPct = targetPrice / 기준가 − 1 이므로 역산할 수 있다.
-    // 예전에는 이 값을 그대로 "현재가"라고 적었는데, 첫 유효 모델 하나에서 나온 값이라
-    // 화면 상단 시세와 다른 시점일 수 있다. 이제는 시세를 우선 쓰고 이 값은 대조용으로 남긴다.
     const ref = rows.find(r => r.targetPrice !== null && r.returnPct !== null && r.returnPct > -100);
     const modelBase = ref?.targetPrice != null && ref.returnPct !== null ? ref.targetPrice / (1 + ref.returnPct / 100) : 0;
-    // 시세를 못 읽는 경우(로딩 전·응답 누락)에는 기존대로 역산값으로 떨어진다 — 눈금이 비는 것보다 낫다.
     const hasMarketPrice = Number.isFinite(marketPrice) && marketPrice > 0;
     const curPrice = hasMarketPrice ? marketPrice : Number.isFinite(modelBase) && modelBase > 0 ? modelBase : 0;
 
@@ -138,8 +127,6 @@ export const ValuationSection = ({ data, isUs, isLoggedIn = true }: ValuationSec
     };
   }, [models, marketPrice]);
 
-  // 모델 기준가와 시세가 어긋나면 괴리율이 어느 가격 기준인지 헷갈린다 → 그 사실을 적는다.
-  // 0.5% 는 호가 한두 틱 수준의 차이를 잡음으로 흘려보내기 위한 문턱이다.
   const baseGap = axis && axis.usedMarketPrice && axis.modelBase > 0
     ? Math.abs(axis.modelBase - axis.curPrice) / axis.curPrice
     : 0;
@@ -270,9 +257,6 @@ function FooterNotice({ text }: { text: ValuationResult["footerNotice"] }) {
   );
 }
 
-// =========================================================================
-// ModelCalculation — 모형 행을 펼치면 그 밑에 계산식·입력값·시나리오를 보여준다.
-// =========================================================================
 interface ModelCalculationProps {
   modelType: string;
   result: ValuationResult;

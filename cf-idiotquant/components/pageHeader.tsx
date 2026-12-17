@@ -7,10 +7,6 @@ import { useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 
-/* 페이지 제목·메타·작업 버튼은 공통 내비게이션의 슬롯으로 보낸다.
-   핵심 작업은 상단에, 보조 작업은 더 보기 메뉴에, 탭은 상단바 바로 아래에 표시한다.
-   검색은 상단 검색 메뉴로 보내고 필터(children)는 본문과 함께 스크롤한다.
-   슬롯이 없는 독립 화면에서는 자체 헤더로 표시한다. */
 
 /* 본문 폭 — 화면 성격에 따라 둘 중 하나다.
    하나로 밀면 표가 많은 화면이 답답해지고 읽는 화면은 한 줄이 너무 길어진다.
@@ -26,20 +22,16 @@ export const PAGE_WIDTH = {
 
 export type PageWidth = keyof typeof PAGE_WIDTH;
 
-/* 검색·제목 헤더는 중성 표면과 얇은 아래 구분선만 공유한다. */
 export const PAGE_HEADER_CHROME =
   "bg-white dark:bg-surface-dark-canvas " +
   "border-b border-neutral-200 dark:border-surface-dark-border";
 
-// 헤더 우측 액션 버튼 — 세 화면이 같은 모양을 쓰도록 클래스를 한 곳에 둔다
 export const PAGE_ACTION_CLS =
   "service-button inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium " +
   "border border-neutral-500 dark:border-neutral-500 bg-transparent " +
   "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-surface-dark-hover " +
   "shrink-0 " + CONTROL_FOCUS_CLS + " " + CONTROL_DISABLED_CLS;
 
-// 입력·추가·저장처럼 작업을 진행하는 동작에 쓴다. 새로고침·공유·닫기는 PAGE_ACTION_CLS.
-// 다크 채움은 흰 글자 4.5:1과 캔버스 대비 3:1을 함께 확보한다.
 export const PAGE_PRIMARY_ACTION_CLS =
   "service-button inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold " +
   "bg-brand text-brand-on hover:bg-brand-hover " +
@@ -66,37 +58,24 @@ export function PageHeader({
   containerClassName,
   className,
 }: {
-  /** nav 가 이모지 대신 lucide 아이콘을 쓰는 화면용. emoji 와 같은 자리에 들어간다. */
   icon?: React.ReactNode;
   title: React.ReactNode;
-  /** 고정 상단바에 사용할 짧은 제목. 생략하면 본문 제목을 그대로 쓴다. */
   mobileTitle?: string;
-  /** 본문 제목이 화면 위로 사라지면 모바일 고정 상단바에도 표시한다. */
   mobileTitleOnScroll?: boolean;
   description?: React.ReactNode;
   meta?: React.ReactNode;
-  /** 모바일 헤더에 남길 핵심 정보(예: 현재가). */
   compactMeta?: React.ReactNode;
-  /** 모바일에서 요약을 스크롤 후 고정 상단바에만 표시한다. */
   compactMetaOnScrollOnly?: boolean;
   actions?: React.ReactNode;
   share?: ScreenShare;
-  /** 상단 한 줄에 표시할 핵심 작업 하나. */
   primaryAction?: React.ReactNode;
-  /** 핵심 작업을 상단 바로가기 대신 페이지 도구 메뉴에 표시할 때 사용한다. */
   primaryActionInMenu?: boolean;
-  /** 상단바 바로 아래에 고정할 한 줄의 내용 전환 탭. */
   tabs?: React.ReactNode;
-  /** 검색·필터처럼 본문과 함께 스크롤할 도구. */
   children?: React.ReactNode;
-  /** 본문 폭 프리셋. 페이지의 <main> 도 같은 값을 써야 한다. */
   width?: PageWidth;
 
-  /** 좁은 화면에서 제목·요약·아이콘을 짧은 헤더로 배치한다. */
   mobileCompact?: boolean;
-  /** 모바일 상단바가 페이지명을 표시하면 반복되는 제목을 시각적으로 접는다. 종목명 등 대상 제목은 유지한다. */
   mobileTitleInNavigation?: boolean;
-  /** 프리셋 밖의 폭이 필요할 때만. (예: 초대 수락 같은 좁은 단일 폼) */
   containerClassName?: string;
   className?: string;
 }) {
@@ -187,8 +166,6 @@ export function PageHeader({
   );
 }
 
-/* 얇은 컨텍스트 줄 — 헤더 위에 얹어 "어디서 왔고 어디로 돌아가는지"를 항상 열어둔다.
-   발굴 → 분석으로 넘어간 뒤 돌아올 길이 없으면 왕복 사용성이 끊긴다. */
 export function ContextBar({
   emoji,
   label,

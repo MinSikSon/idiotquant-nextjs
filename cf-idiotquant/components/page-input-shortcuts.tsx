@@ -46,8 +46,6 @@ export default function PageInputShortcuts({ className, children }: { className:
         target.focus();
         return;
       }
-      // iOS에서는 페이지 로딩 후 focus()만 호출하면 키보드가 열리지 않는다.
-      // 클릭 중 입력 세션을 시작하고 검색창이 준비될 때까지 유지한다.
       const input = document.createElement('input');
       input.setAttribute('aria-label', t('searchPreparing'));
       input.setAttribute('autocomplete', 'off');
@@ -59,7 +57,6 @@ export default function PageInputShortcuts({ className, children }: { className:
         if (window.location.pathname !== '/analyze') return;
         const target = searchInput();
         if (!target) return;
-        // 느린 페이지 이동 중 먼저 입력한 글자도 실제 검색창에 전달한다.
         if (input.value) {
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(target, input.value);
           target.dispatchEvent(new Event('input', { bubbles: true }));
@@ -77,7 +74,6 @@ export default function PageInputShortcuts({ className, children }: { className:
         release = undefined;
       };
       observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-      // 검색창이 끝내 안 나오면 사용자가 화면을 누르거나 키보드를 내릴 때(blur) 그만 기다린다.
       document.addEventListener('pointerdown', cancel, true);
       input.addEventListener('blur', cancel);
       transfer();
@@ -90,7 +86,6 @@ export default function PageInputShortcuts({ className, children }: { className:
   }, [t]);
 
   const bindRouteShortcuts = useCallback((anchor: HTMLSpanElement | null) => {
-    // 게임은 자체 키보드 조작을 사용한다.
     if (!anchor || /^\/games?(\/|$)/.test(pathname)) return;
     const main = anchor.closest("main");
     if (!main) return;
@@ -104,7 +99,6 @@ export default function PageInputShortcuts({ className, children }: { className:
       return document.activeElement === target;
     }
 
-    // 기다림은 찾았을 때, 사용자가 누르거나 키를 치거나 다른 곳에 초점을 줄 때, 페이지를 떠날 때 끝난다.
     let observer: MutationObserver | undefined;
     function stopWaiting() {
       observer?.disconnect();
@@ -136,7 +130,6 @@ export default function PageInputShortcuts({ className, children }: { className:
         return;
       }
       if (focusInput()) { event.preventDefault(); return; }
-      // 페이지 도구는 상단바로 이동하며 좁은 화면에서는 닫힌 메뉴 안에 있다.
       const trigger = document.querySelector<HTMLButtonElement>("[data-page-actions] [data-page-input-trigger], main [data-page-input-trigger]");
       const tools = trigger?.closest<HTMLElement>("details, [data-page-tools-panel]");
       if (trigger && !trigger.disabled && (visible(trigger) || tools && (visible(tools) || tools.id === "mobile-page-tools"))) {
@@ -160,7 +153,6 @@ export default function PageInputShortcuts({ className, children }: { className:
           }
           const trigger = document.querySelector<HTMLButtonElement>("button[data-page-search-trigger]");
           if (!trigger || !visible(trigger)) return false;
-          // Let the modal finish its own synchronous focus first.
           if (trigger.getAttribute("aria-expanded") !== "true") queueMicrotask(() => {
             if (mounted && trigger.isConnected && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
           });
@@ -172,7 +164,6 @@ export default function PageInputShortcuts({ className, children }: { className:
         }
       }
 
-      // 지연 렌더링되는 검색창도 기다리되, 사용자가 조작하면 자동 포커스를 취소한다.
       if (pathname === "/calculator" && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !modalOpen() && !editing(document.activeElement)) {
         if (!focusInput(true)) waitForInput(true);
       }

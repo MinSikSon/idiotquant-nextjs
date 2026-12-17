@@ -1,4 +1,3 @@
-/* 모형별 적정가와 세부 계산. 한 카드에 모형 행을 두고, 행을 펼치면 그 밑에 계산을 보여준다. 마름모는 주가·동그라미는 적정가다. */
 .card { container-type: inline-size; padding: 12px 14px 14px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); color: var(--service-ink); }
 :global(.dark) .card { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .eyebrow { font-size: 0.6875rem; font-weight: 700; letter-spacing: .14em; color: var(--service-muted); }

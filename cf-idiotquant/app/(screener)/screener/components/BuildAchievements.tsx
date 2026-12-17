@@ -8,7 +8,6 @@ export type Achievement = { id: string; at: number };
 const ORDER = ['watchlist', 'share', 'weeks1', 'weeks4', 'weeks8'] as const;
 const WEEK = 7 * 86400;
 
-/** 포인트 시트의 업적 목록. 받은 것은 채우고, 남은 것은 어떻게 받는지 적는다. 구독 중이면 구독 기간 업적을 받을 날짜를 알려 준다. */
 export function BuildAchievements({ achievements, subscribedAt }: { achievements: Achievement[]; subscribedAt?: number }) {
     const t = useTranslations('investmentBuild.achievements');
     const locale = useLocale();

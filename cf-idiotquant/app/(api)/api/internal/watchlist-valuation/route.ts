@@ -31,9 +31,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
     if (searchParams.get("mode") === "mailing-picks") {
-        // 워커가 그 시장 구독자들이 고른 빌드를 모아 보낸다. 규칙에 어긋난 빌드는 답에서 빠진다.
         const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
-        // 메일을 받는 언어. 예전 워커는 보내지 않으므로 없으면 한국어다.
         const locale = searchParams.get("locale") ?? "ko";
         if ((market !== "KR" && market !== "US") || builds.length === 0 || builds.length > 100 || !isMailingLocale(locale)) {
             return new Response(null, { status: 400, headers });
@@ -80,7 +78,6 @@ export async function GET(request: Request) {
     if (!base) return new Response(null, { status: 503, headers });
 
     const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-    // Match the inputs fetched by useStockSearch for the Analyze valuation panel.
     const sources = isUs ? {
         usDetail: "/uapi/overseas-price/v1/quotations/price-detail",
         finnhubData: "/finnhub/api/v1/stock/financials-reported",

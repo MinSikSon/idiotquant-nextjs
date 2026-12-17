@@ -33,7 +33,6 @@ export const calculatorSlice = createAppSlice({
                     state.runs = (action.payload?.data ?? []) as CalculatorRun[];
                     state.loaded = true;
                 },
-                // 저장 목록을 못 불러와도 계산기는 그대로 쓸 수 있다 — 화면을 막지 않는다.
                 rejected: (state) => { state.loaded = true; },
             }
         ),
@@ -50,7 +49,6 @@ export const calculatorSlice = createAppSlice({
                     state.saving = false;
                     const run = action.payload?.data as CalculatorRun | undefined;
                     if (!run) return;
-                    // 워커도 서른 개까지만 들고 있는다 — 화면도 같은 수로 잘라 맞춘다.
                     state.runs = [run, ...state.runs].slice(0, 30);
                 },
                 rejected: (state, action) => {

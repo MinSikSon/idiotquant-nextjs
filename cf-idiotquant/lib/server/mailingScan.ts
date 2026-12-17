@@ -33,15 +33,12 @@ type UsMasterStock = { name: string; koreanName?: string };
 let master: Map<string, UsMasterStock> | undefined;
 const usMaster = () => master ??= new Map([...nasdaq, ...nyse, ...amex].map(stock => [stock.symbol.trim().toUpperCase(), stock as UsMasterStock]));
 
-/** 증권사 마스터 영문명은 'LEXINFINTECH HOLDINGS LTD EACH ADS REP 2 ORD SHS CLASS A' 처럼 증권 설명이 붙어 있다.
- *  메일 제목줄에 맞게 증권 설명과 법인 꼬리(INC·LTD 등)를 뗀다. */
 export function shortUsName(name: string) {
     let short = name.trim().replace(/\s+(EACH\b|SPONSORED\b|SPON\b|AMERICAN DEPOS|ADS\b|ADR\b|ORD(INARY)?\s+SH|COMMON\s+STOCK|CLASS\s+[A-Z]\b|CL\s+[A-Z]\b|SHS\b|UNITS?\b|WTS?\b|WARRANTS?\b).*$/i, "");
     for (let pass = 0; pass < 2; pass++) short = short.replace(/[\s,]+(INC|CORP|CORPORATION|CO|LTD|LIMITED|PLC|LLC|L\.?P|N\.?V|S\.?A|AG|SE)\.?$/i, "");
     return short.trim() || name.trim();
 }
 
-/** 스캔 자료의 날짜(YYYYMMDD). 행마다 scan_date 가 있고, 가장 늦은 날짜가 이 자료의 기준일이다. */
 export function latestScanDate(rows: ScanRow[]) {
     return rows.reduce<string | null>((latest, row) => {
         const date = String(row.scan_date ?? "").replaceAll("-", "");
@@ -59,13 +56,10 @@ export function filterMailingScan(rows: ScanRow[], country: Market, build: Build
 
 export { MAILING_PICKS_PER_MARKET };
 
-/** 회원이 메일을 받는 언어. 한국어는 build.ts 의 문구를 그대로 쓴다. */
 export type MailingLocale = "ko" | "en" | "ja";
 export const isMailingLocale = (value: unknown): value is MailingLocale => value === "ko" || value === "en" || value === "ja";
 const translations = { en, ja };
 
-/** 종목 이름. 국내는 영문·일문 이름표를 찾는다. 미국 스캔 이름은 티커뿐이라 증권사 마스터에서
- *  한국어 메일은 한글명, 영어·일본어 메일은 다듬은 영문명을 쓰고, 마스터에 없으면 티커로 둔다. */
 function stockName(row: ScanRow, country: Market, locale: MailingLocale) {
     const ticker = String(row.ticker);
     const name = String(row.name || ticker);

@@ -93,7 +93,6 @@ export default function TradingOperationsDashboard() {
             if (!signal.aborted) setDetailError(failure instanceof Error ? failure.message : t('detailFailed'));
         }
     }, [id]);
-    // Pull a finished run on selection/manual refresh, then stop polling it.
     usePolling(id ? loadDetail : null, 5000, 'visibilitychange', true, refresh);
 
     function chooseJob(next: OperationJob) { setJob(next); setCursor(null); setSelectedId(''); setSelectedStage(null); }

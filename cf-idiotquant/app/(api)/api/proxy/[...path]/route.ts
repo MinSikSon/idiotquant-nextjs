@@ -1,4 +1,3 @@
-// src/app/api/proxy/[...path]/route.ts
 
 export const runtime = 'edge';
 
@@ -131,8 +130,6 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
             fetchOptions.body = await req.text();
         }
 
-        // 경로와 메서드만 남긴다. 본문에는 가계부 금액·메모가, 쿼리에는 가계부 주인의
-        // user id(?owner=)가 실려 있어서 그대로 찍으면 로그가 곧 사본이 된다.
         console.log(`[Proxy] ${method} /${path}`);
         const response = await fetch(backendUrl, fetchOptions);
         if (isBilling && response.status >= 300 && response.status < 400) {
@@ -149,7 +146,6 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         }
 
         const newResponseHeaders = new Headers(response.headers);
-        // 응답 본문 가공 및 압축 해제 전달을 위해 압축 관련 메타 헤더 제거
         newResponseHeaders.delete('content-encoding');
         newResponseHeaders.delete('content-length');
         if (isResearchScan) newResponseHeaders.set('Cache-Control', 'private, no-store');

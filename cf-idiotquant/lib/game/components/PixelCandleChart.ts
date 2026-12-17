@@ -23,7 +23,6 @@ import Phaser from "phaser";
 import type { Candle, MarketRead } from "@/lib/game/core/types";
 import { C, S, FS, fontOf, mkText } from "@/lib/game/ui/theme";
 
-/** 화면에 남기는 봉의 수. 한 판이 12턴이라 판 전체가 한눈에 들어온다. */
 export const VISIBLE_BARS = 12;
 
 export interface ChartOpts {
@@ -34,14 +33,11 @@ export interface ChartOpts {
 }
 
 export class PixelCandleChart extends Phaser.GameObjects.Container {
-    // Phaser 4 의 Container 가 w·h·body 를 이미 갖고 있다. 같은 이름을 쓰면 부모의
-    // 것을 덮어써서 컨테이너가 망가지므로, 이 클래스의 것은 다른 이름으로 둔다.
     private readonly boxW: number;
     private readonly boxH: number;
 
     private frame: Phaser.GameObjects.Graphics;
     private plot: Phaser.GameObjects.Graphics;
-    /** 유령 봉이 몇 턴 뒤인지(+1 · +2). 예보의 지속을 그림으로 말한다. */
     private ghostLabels: Phaser.GameObjects.Text[] = [];
 
     constructor(scene: Phaser.Scene, o: ChartOpts) {
@@ -64,16 +60,12 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
         this.drawFrame();
     }
 
-    /** 브라운관 바탕과 도트 격자. 값이 바뀌어도 이건 안 바뀐다 — 한 번만 그린다. */
     private drawFrame() {
         const g = this.frame;
         g.clear();
         g.fillStyle(C.screen, 1).fillRect(0, 0, this.boxW, this.boxH);
-        // 테두리와 격자는 **검은 화면 안의 색**이다. 회색 면의 모서리(`C.line`)를 여기
-        // 쓰면 CRT 위에서 은색 테가 되어 봉보다 밝아진다.
         g.lineStyle(1, C.grid, 1).strokeRect(0.5, 0.5, this.boxW - 1, this.boxH - 1);
 
-        // 도트 격자 — 선이 아니라 점이라야 이 시대 화면이 된다.
         g.fillStyle(C.grid, 1);
         for (let gy = 12; gy < this.boxH - 8; gy += 12) {
             for (let gx = 8; gx < this.boxW - 6; gx += 12) {
@@ -99,15 +91,9 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
 
         const peek = read?.next ?? [];
 
-        // 유령 봉의 값을 **범위를 재기 전에** 낸다. 예보가 지금 보이는 폭을 넘어가는
-        // 일이 흔한데(하루 −8% 면 바로 벗어난다), 범위에 안 넣으면 그 봉이 차트 밖에
-        // 그려져 아래 유물 줄 위에 얹힌다. Graphics 에는 클리핑이 없다.
         const ghosts: number[] = [];
         let ghostFrom = bars[bars.length - 1]!.c;
         for (let k = 0; k < Math.min(2, peek.length); k++) {
-            // 진짜 봉과 같이 **정수 원**으로 맞춘다. 이 값이 고·저가 라벨에도 들어가는데,
-            // 반올림을 안 하면 차트 구석에 21,376.808 같은 값이 찍힌다 — 원 단위로 도는
-            // 판에서 그건 없는 가격이다.
             ghostFrom = Math.max(1, Math.round(ghostFrom * (1 + peek[k]! / 100)));
             ghosts.push(ghostFrom);
         }
@@ -131,7 +117,6 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
         const step = (right - left) / slots;
         const bodyW = Math.max(3, Math.floor(step * 0.58));
 
-        // 캔들
         for (let i = 0; i < bars.length; i++) {
             const b = bars[i]!;
             const cx = Math.round(left + step * i + step / 2);
@@ -150,9 +135,6 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
             g.fillRect(cx - Math.floor(bodyW / 2), Math.round(Math.min(yo, yc)), bodyW, Math.round(bh));
         }
 
-        // ── 예보 — 아직 오지 않은 봉을 유령으로 그린다 ──────────────────
-        // 이 게임의 정보 카드가 값어치를 갖는 자리다. 뉴스 한 줄로 "다음 턴 상승" 이라고
-        // 말해 주는 것과, 지금 보고 있는 차트에 그 봉이 미리 서 있는 것은 다른 일이다.
         for (const gl of this.ghostLabels) gl.setVisible(false);
         if (ghosts.length > 0) {
             let ghostFrom = bars[bars.length - 1]!.c;
@@ -164,17 +146,13 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
 
                 const yFrom = py(ghostFrom), yTo = py(to);
                 const bh = Math.max(2, Math.abs(yTo - yFrom));
-                // 테두리만 — 채우면 진짜 봉과 헷갈린다. 아직 안 온 것이어야 한다.
                 g.lineStyle(1, col, 0.85);
                 g.strokeRect(
                     cx - Math.floor(bodyW / 2) + 0.5, Math.round(Math.min(yFrom, yTo)) + 0.5,
                     bodyW - 1, Math.round(bh),
                 );
-                // 몇 턴 뒤인지 — 예보가 언제까지 유효한지를 그림 옆에 적어 둔다.
                 const gl = this.ghostLabels[k];
                 if (gl) {
-                    // 봉 바로 위에 붙인다. 아래 칸에 두면 저·고가 라벨과 종목 이름이
-                    // 이미 앉아 있는 줄이라 글자끼리 겹친다.
                     const ly2 = Math.max(top + 1,
                         Math.min(bottom - FS.xs - 1, Math.min(yFrom, yTo) - FS.xs - 2));
                     gl.setVisible(true)
@@ -186,7 +164,6 @@ export class PixelCandleChart extends Phaser.GameObjects.Container {
             }
         }
 
-        // 마지막 봉의 종가에 가로 점선 — "지금 얼마" 가 한눈에 들어와야 한다.
         const last = bars[bars.length - 1]!;
         const ly = Math.round(py(last.c)) + 0.5;
         g.fillStyle(C.inkDim, 0.7);

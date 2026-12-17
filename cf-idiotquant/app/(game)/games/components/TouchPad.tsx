@@ -37,12 +37,9 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
-/** 첫 걸음 뒤 이만큼 기다렸다가, 그 뒤로 이 간격으로 걷는다. */
 export const HOLD_DELAY = 400;
 export const HOLD_STEP = 120;
 
-/** 누르고 있는 동안 `HOLD_DELAY` 뒤부터 `HOLD_STEP` 마다 `fire` 를 부른다. 멈추는 함수를 돌려준다.
- *  화면이 그려질 때마다 누른 뒤 흐른 시간으로 셈한다 — 탭이 가려지면 함께 쉰다. */
 export function repeatWhileHeld(fire: () => void): () => void {
     const start = performance.now();
     let fired = 0;
@@ -59,17 +56,13 @@ export function repeatWhileHeld(fire: () => void): () => void {
 
 export interface PadAction {
     label: string;
-    /** 짧은 보조 설명이나 대상 아이템 이름. */
     detail?: string;
-    /** 모바일에서 단축키·설명 대신 표시할 아이템 또는 계단 표식. */
     mobileMark?: string;
     hint?: string;
-    /** 단축키 — **넓은 화면에서만** 이름 옆에 적는다. 폰에서는 칸이 모자라고 키보드도 없다. */
     keys?: string;
     on: () => void;
     /** 못 누르는 이유. 있으면 잠긴다. */
     off?: string;
-    /** 지금 서 있는 자리에서 바로 쓸 수 있는 행동. */
     hot?: boolean;
 }
 
@@ -92,11 +85,8 @@ function Key({
     wide?: boolean;
     hot?: boolean;
     warn?: boolean;
-    /** 꾹 누르면 연타되는가. 방향판만 켠다. */
     hold?: boolean;
 }) {
-    // 타이머 안에서 **지금의** `onPress` 를 불러야 한다. 그대로 가두면 첫 렌더의
-    // 함수가 갇혀서, 겨누기로 넘어간 뒤에도 옛 동작이 계속 돈다.
     const fire = useRef(onPress);
     fire.current = onPress;
 
@@ -107,8 +97,6 @@ function Key({
         repeat.current = null;
     }, []);
 
-    // 손을 못 떼는 자리가 둘 있다 — 판이 덮여 단추가 사라질 때와, 겨누기로 넘어가
-    // 연타가 꺼질 때. 둘 다 안 멈추면 **손가락을 뗀 적도 없는데 계속 걷는다.**
     const attachHold = useCallback((node: HTMLButtonElement | null) => {
         if (node) return stop;
     }, [stop]);
@@ -130,11 +118,6 @@ function Key({
                           fire.current?.();
                           stop();
                           repeat.current = repeatWhileHeld(() => fire.current?.());
-                          // **누른 뒤 초점을 놓는다.** 안 놓으면 이 단추가 브라우저의
-                          // 포커스를 쥔 채로 남고, 한참 뒤에 상관없는 키(특히 Space —
-                          // 아무 단추나 눌러 버린다)를 누르면 **이 단추가 조용히 다시
-                          // 눌린다.** 손가락을 뗀 적도, 그 키를 원한 적도 없는데 걸음이
-                          // 나간다 — 「안 누른 키가 눌린다」는 보고가 대개 이 자리다.
                           e.currentTarget.blur();
                       }
                     : undefined
@@ -155,7 +138,6 @@ function Key({
                       }
                     : undefined
             }
-            // 길게 누르면 뜨는 「복사·공유」 메뉴가 연타를 끊는다.
             onContextMenu={hold ? (e) => e.preventDefault() : undefined}
             onClick={(e) => {
                 if (disabled) {
@@ -163,21 +145,11 @@ function Key({
                     e.currentTarget.blur();
                     return;
                 }
-                // 손가락·마우스로 누른 것은 `pointerdown` 에서 이미 걸었다. 여기까지
-                // 오는 것은 **키보드(Enter·Space)와 보조기술**이 만든 클릭뿐이고,
-                // 그것만 `detail` 이 0 이다. 안 가르면 한 번 누를 때 두 걸음 걷는다.
                 if (hold && e.detail !== 0) return;
                 onPress?.();
-                // 여기도 같은 까닭으로 초점을 놓는다 — 방향판이 아닌 명령 단추(「줍는다」
-                // 같은 한 번짜리)는 원래 연타를 안 받는데, 초점이 남아 있으면 Enter·Space를
-                // **OS 가 눌러 두는 동안 계속 눌러** 같은 값을 하는 것과 똑같이 된다
-                // (못 박은 규칙: 명령 단추는 한 번이 한 번이어야 한다).
                 e.currentTarget.blur();
             }}
             className={[
-                // 칸 크기는 격자가 정한다 — 단추는 그 칸을 꽉 채우고 글자는 가운데.
-                // `touch-none` 이 없으면 꾹 누르는 동안 브라우저가 스크롤·확대로
-                // 가로채 가고, 그 순간 `pointercancel` 이 떠서 연타가 끊긴다.
                 "grid touch-none select-none place-items-center rounded-[3px] border border-[var(--rg-key-line)] bg-[var(--rg-hover)]",
                 "font-[family-name:var(--font-plex-mono)] leading-none text-[var(--rg-text)]",
                 "active:translate-y-px active:bg-[var(--rg-press)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rg-gold)]",
@@ -194,13 +166,11 @@ function Key({
     );
 }
 
-/** 방향판 아홉 칸(↖ ↑ ↗ ← · → ↙ ↓ ↘ 순)에 적을 키 — 사람 하나에 한 줄. */
 export interface PadKeys {
     ink?: string;
     keys: string[];
 }
 
-/** 칸 이름은 사전 `gameUi.dir.<키>` 에 있다. */
 type DirKey = "upLeft" | "up" | "upRight" | "left" | "rest" | "right" | "downLeft" | "down" | "downRight";
 
 const DIRS: [number, number, string, DirKey][] = [
@@ -228,16 +198,8 @@ export default function TouchPad({
     onAutoPickup: () => void;
     autoPickup: boolean;
     actions: PadAction[];
-    /** 넓은 화면에서만 칸 아래에 적는다. 둘이면 둘 다, 사람마다 제 색으로. */
     dirKeys?: PadKeys[];
-    /**
-     * 방향판을 꾹 누르면 연타되는가.
-     *
-     * **겨누는 중에는 꺼야 한다.** 겨누기는 한 번 고르면 끝나는 것이라, 연타되면
-     * 첫 번째가 지팡이를 쏘고 **그 뒤로는 그 방향으로 걸어 들어간다.**
-     */
     hold?: boolean;
-    /** 장착 지팡이 단축 동작이 켜져 있을 때 가운데 칸에 표시한다. */
     centerLabel?: string;
     centerMark?: string;
     centerHint?: string;

@@ -1,40 +1,31 @@
-/**
- * 복리 수익률 계산 — 화면과 떨어진 순수 계산부.
- *
- * 금액 단위는 전부 만원이다. 원 단위로 두면 화면에 찍히는 숫자가 여덟 자리를
- * 넘어가고, 이 계산기가 다루는 값은 애초에 만원 아래를 따지지 않는다.
- */
 
 import { formatKrw } from "@/i18n/money";
 import type { Locale } from "@/i18n/locales";
 
 export type Method = "compound" | "simple";
 export type Periods = 1 | 2 | 4 | 12;
-/** 화면에 몇 줄을 펼칠지. 계산 조건도 함께 정한다(maskDetail). */
 export type Detail = "simple" | "detailed";
 
-/** 수익률을 한 값으로 둘지, 범위 안에서 해마다 뽑을지. */
 export type RateMode = "fixed" | "range";
 
 export interface CalcInputs {
-    target: number;     // 목표 자산 (만원), 0이면 미설정
-    initial: number;    // 초기 투자금 (만원)
-    monthly: number;    // 매월 적립금 (만원)
-    rate: number;       // 연 수익률 (%) — rateMode 가 fixed 일 때 쓰인다
+    target: number;
+    initial: number;
+    monthly: number;
+    rate: number;
     years: number;
     method: Method;
-    periods: Periods;   // 복리 편입 주기 (연 1 / 반기 2 / 분기 4 / 월 12)
-    tax: boolean;       // 이자소득세 15.4%
-    inflation: number;  // 물가상승률 (%)
-    usdChange: number;  // 원/달러 환율의 연간 변동률 (%)
-    goldChange: number; // 달러 기준 금값의 연간 변동률 (%)
-    krwM2Growth: number; // 한국 M2 통화량의 연간 변동률 (%)
-    usdM2Growth: number; // 미국 M2 통화량의 연간 변동률 (%)
+    periods: Periods;
+    tax: boolean;
+    inflation: number;
+    usdChange: number;
+    goldChange: number;
+    krwM2Growth: number;
+    usdM2Growth: number;
 
     rateMode: RateMode;
-    rateMin: number;    // 범위 하한 (%)
-    rateMax: number;    // 범위 상한 (%)
-    /** 난수의 씨앗. 같은 씨앗이면 언제 어디서 열어도 같은 해에 같은 수익률이 나온다. */
+    rateMin: number;
+    rateMax: number;
     seed: number;
 }
 
@@ -117,15 +108,6 @@ export function draftValue(raw: string): number | null {
     return Number.isFinite(n) ? n : null;
 }
 
-/**
- * 앞자리 0 을 떼어 낸다. **「01」은 1 이다.**
- *
- * 칸을 비울 수 있게 되면서 「01」은 대개 안 나지만, 0 이 든 칸의 **끝을 짚고 이어
- * 치면** 여전히 그렇게 된다. 값으로는 1 이라 계산은 맞지만 칸에 적힌 것이 1 이 아니라
- * 「01」인데, **적힌 것과 계산되는 것이 다르면 그 칸은 못 믿는 칸**이다.
- *
- * 0 **뒤에 숫자가 바로 붙을 때만** 뗀다 — `"0"` 은 0 이고 `"0.5"` 는 0.5 다.
- */
 export function trimLeadingZero(raw: string): string {
     return raw.replace(/^(-?)0+(\d)/, "$1$2");
 }
@@ -133,8 +115,6 @@ export function trimLeadingZero(raw: string): string {
 export function sanitize(raw: Partial<CalcInputs>): CalcInputs {
     const base = { ...DEFAULTS, ...raw };
 
-    // 하한이 상한보다 크면 바로잡는다. 눈금 둘을 따로 끌다 보면 자연스럽게 넘어가는데,
-    // 그대로 두면 뽑히는 값이 거꾸로 나오거나 범위가 음수 폭이 된다.
     const lo = clamp(Number(base.rateMin), LIMITS.rate, DEFAULTS.rateMin);
     const hi = clamp(Number(base.rateMax), LIMITS.rate, DEFAULTS.rateMax);
 
@@ -175,19 +155,12 @@ export function maskDetail(inputs: CalcInputs, detail: Detail): CalcInputs {
 
 export interface YearRow {
     year: number;
-    principal: number;  // 그 해까지 납입한 원금 누계
-    value: number;      // 평가금액
-    /** 그 해에 적용된 수익률(%). 범위 모드에서 해마다 달라진다. 0년차에는 없다. */
+    principal: number;
+    value: number;
     rate?: number;
 }
 
-/* ── 해마다 다른 수익률 ───────────────────────────────────────
 
-   Math.random 을 쓰지 않는다. 그러면 화면을 새로 그릴 때마다 숫자가 바뀌어
-   같은 조건인데 다른 답이 나오고, 링크로 보낸 결과를 상대가 재현할 수 없다.
-   씨앗에서 값을 만들어 두면 "이 조건 + 이 씨앗 = 이 결과"가 언제나 성립한다. */
-
-/** mulberry32 — 32비트 씨앗 하나로 도는 작은 난수기. 암호용이 아니다. */
 function rng(seed: number) {
     let a = seed >>> 0;
     return () => {
@@ -198,12 +171,6 @@ function rng(seed: number) {
     };
 }
 
-/**
- * 해마다 적용할 수익률. 고정 모드면 전부 같은 값이다.
- *
- * 소수 한 자리로 끊는다 — 화면에 그 값을 그대로 보여주는데, 표기는 7.3% 인데
- * 계산은 7.2718% 로 돌면 사용자가 손으로 검산했을 때 숫자가 안 맞는다.
- */
 export function yearlyRates(inputs: CalcInputs): number[] {
     const { years, rateMode, rate, rateMin, rateMax, seed } = inputs;
     if (rateMode !== "range") return Array.from({ length: years }, () => rate);
@@ -218,22 +185,21 @@ export interface CalcResult {
     final: number;
     principal: number;
     profit: number;
-    cumret: number;     // 누적 수익률 %
-    cagr: number;       // 연평균 %
-    real: number;       // 물가 반영 후 오늘의 구매력
+    cumret: number;
+    cagr: number;
+    real: number;
     taxPaid: number;
     valueComparison: {
-        krw: number;  // 물가만큼 원화 구매력을 보존하는 데 필요한 만기 금액
-        usd: number;  // 각 납입 시점에 달러를 사서 보유했을 때의 만기 원화 가치
-        gold: number; // 각 납입 시점에 금을 사서 보유했을 때의 만기 원화 가치
+        krw: number;
+        usd: number;
+        gold: number;
     };
     moneySupplyComparison: {
-        krw: number; // 원화 M2 증가 속도를 맞추는 데 필요한 만기 금액
-        usd: number; // 달러 M2 증가 속도와 환율 변화를 함께 맞추는 데 필요한 만기 원화 금액
+        krw: number;
+        usd: number;
     };
 }
 
-/** 월초에 납입할 때마다 비교 자산을 사서 만기까지 보유한 경우. */
 function holdingValue(initial: number, monthly: number, years: number, annualFactor: number): number {
     const monthlyFactor = Math.pow(annualFactor, 1 / 12);
     let value = initial;
@@ -250,14 +216,13 @@ export function simulate(inputs: CalcInputs): CalcResult {
     const { initial, monthly, years, method, periods, tax, inflation, usdChange, goldChange, krwM2Growth, usdM2Growth } = inputs;
 
     const months = years * 12;
-    const step = 12 / periods;              // 편입 간격(개월)
-    // 해마다 다른 값일 수 있다. 고정 모드면 전부 같은 값이 들어 있다.
+    const step = 12 / periods;
     const rates = yearlyRates(inputs);
 
-    let principal = initial;                // 총 납입 원금
-    let balance = initial;                  // 복리 평가금액
-    let simpleInterest = 0;                 // 단리 이자 — 원금과 섞이지 않는다
-    let pending = 0;                        // 아직 편입되지 않은 이자
+    let principal = initial;
+    let balance = initial;
+    let simpleInterest = 0;
+    let pending = 0;
     let taxPaid = 0;
 
     const rows: YearRow[] = [{ year: 0, principal: initial, value: initial }];
@@ -266,10 +231,8 @@ export function simulate(inputs: CalcInputs): CalcResult {
         principal += monthly;
         if (method === "compound") balance += monthly;
 
-        // 그 달이 몇 해째인가로 그 해 수익률을 고른다.
         const r = rates[Math.floor((m - 1) / 12)] / 100;
 
-        // 단리는 원금에만, 복리는 불어난 잔액 전체에 이자가 붙는다.
         pending += (method === "compound" ? balance : principal) * r / 12;
 
         if (m % step === 0) {
@@ -321,9 +284,7 @@ export function simulate(inputs: CalcInputs): CalcResult {
     };
 }
 
-/* ── 표기 ────────────────────────────────────────────────────── */
 
-/** 만원 단위 → '1억 2,340만원'. 계산서 전체가 이 규칙 하나를 쓴다. */
 export function won(man: number): string {
     const v = Math.round(man);
     const sign = v < 0 ? "−" : "";
@@ -337,7 +298,6 @@ export function won(man: number): string {
     return `${sign}${abs.toLocaleString("ko-KR")}만원`; // i18n-ignore 한국어 표기, en·ja 는 wonIn
 }
 
-/** 만원 단위 금액을 고른 언어의 관습대로. 영어·일본어는 원 단위로 바꿔 formatKrw 에 넘긴다. */
 export const wonIn = (man: number, locale: Locale) => locale === "ko" ? won(man) : formatKrw(man * 10_000, locale);
 
 export const pct = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
@@ -345,7 +305,6 @@ export const pct = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(
 // i18n-ignore 공유 스냅샷에 저장되는 한국어 원문. 화면은 calculator.period* 를 쓴다.
 export const PERIOD_LABEL: Record<Periods, string> = { 1: "연", 2: "반기", 4: "분기", 12: "월" };
 
-/** 결과가 어떤 조건에서 나온 값인지 한 줄로. 공유 스냅샷(한국어 원문으로 저장)이 쓴다. 화면은 calculator.basis. */
 export function basisOf(inputs: CalcInputs): string {
     const how = inputs.method === "compound"
         ? `복리 · ${PERIOD_LABEL[inputs.periods]} 편입` // i18n-ignore 공유 스냅샷 원문
@@ -356,12 +315,10 @@ export function basisOf(inputs: CalcInputs): string {
     return `${how} · ${inputs.tax ? "세후" : "세전"}${band}`; // i18n-ignore 공유 스냅샷 원문
 }
 
-/* ── 주소로 주고받기 ─────────────────────────────────────────── */
 
 export function serialize(inputs: CalcInputs, detail: Detail): string {
     const p = new URLSearchParams();
     (Object.keys(DEFAULTS) as (keyof CalcInputs)[]).forEach((k) => p.set(k, String(inputs[k])));
-    // 단계가 곧 계산 조건이다 — 안 실으면 링크를 받은 사람이 다른 숫자를 본다.
     p.set("detail", detail);
     return p.toString();
 }
@@ -390,7 +347,6 @@ export function parse(params: URLSearchParams): { inputs: CalcInputs; detail: De
             method: (params.get("method") as Method) ?? undefined,
             periods: (Number(params.get("periods")) as Periods) || undefined,
             tax: params.get("tax") === null ? undefined : params.get("tax") === "true",
-            // 씨앗까지 실어야 링크를 받은 사람이 같은 해에 같은 수익률을 본다.
             rateMode: (params.get("rateMode") as RateMode) ?? undefined,
             rateMin: num("rateMin"),
             rateMax: num("rateMax"),

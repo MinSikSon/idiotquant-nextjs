@@ -10,49 +10,49 @@ interface KakaoMessageResponse {
 }
 
 interface KakaoMessageContentLink {
-    web_url: string; // "http://www.daum.net",
-    mobile_web_url: string; // "http://m.daum.net",
-    android_execution_params: string; // "contentId=100",
-    ios_execution_params: string; // "contentId=100"
+    web_url: string;
+    mobile_web_url: string;
+    android_execution_params: string;
+    ios_execution_params: string;
 }
 interface KakaoMessageContent {
-    title: string; //	String	콘텐츠의 타이틀	O*
-    image_url: string; //	String	콘텐츠의 이미지 URL	O*
-    image_width: number; //	Int	콘텐츠의 이미지 너비, 픽셀 단위	X
-    image_height: number; //	Int	콘텐츠의 이미지 높이, 픽셀 단위	X
-    description: string; //	String	콘텐츠의 상세 설명, title과 합쳐 최대 4줄 표시	O*
-    link: KakaoMessageContentLink; //	Link	콘텐츠 클릭 시 이동할 링크 정보	O
+    title: string;
+    image_url: string;
+    image_width: number;
+    image_height: number;
+    description: string;
+    link: KakaoMessageContentLink;
 }
 
 interface KakaoMessageItemContentItem {
-    item: string; // "Cake1",
-    item_op: string; // "1000원"
+    item: string;
+    item_op: string;
 }
 interface KakaoMessageItemContent {
-    profile_text: string; // "Kakao",
-    profile_image_url: string; // "https://mud-kage.kakao.com/dn/Q2iNx/btqgeRgV54P/VLdBs9cvyn8BJXB3o7N8UK/kakaolink40_original.png",
-    title_image_url: string; // "https://mud-kage.kakao.com/dn/Q2iNx/btqgeRgV54P/VLdBs9cvyn8BJXB3o7N8UK/kakaolink40_original.png",
-    title_image_text: string; // "Cheese cake",
-    title_image_category: string; // "Cake",
+    profile_text: string;
+    profile_image_url: string;
+    title_image_url: string;
+    title_image_text: string;
+    title_image_category: string;
     items: KakaoMessageItemContentItem[];
-    sum: string; // "Total",
-    sum_op: string; // "15000원"
+    sum: string;
+    sum_op: string;
 }
 interface KakaoMessageSocial {
-    like_count: number; // 100,
-    comment_count: number; // 200,
-    shared_count: number; // 300,
-    view_count: number; // 400,
-    subscriber_count: number; // 500
+    like_count: number;
+    comment_count: number;
+    shared_count: number;
+    view_count: number;
+    subscriber_count: number;
 }
 
 interface KakaoMessageButton {
-    title: string; // "웹으로 이동",
+    title: string;
     link: {
-        web_url?: string; // "http://www.daum.net",
-        mobile_web_url?: string; // "http://m.daum.net"
-        android_execution_params?: string; // "contentId=100",
-        ios_execution_params?: string; // "contentId=100"
+        web_url?: string;
+        mobile_web_url?: string;
+        android_execution_params?: string;
+        ios_execution_params?: string;
     }
 }
 
@@ -105,7 +105,6 @@ export const loginSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[setCloudFlareLoginStatus] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // NOTE: get cookie (cf_token)
                     const msg = action.payload.msg;
                     if ("need kakao login" == msg) {
                         state.state = "cf-need-retry";
@@ -132,9 +131,6 @@ export const loginSlice = createAppSlice({
                 fulfilled: (state, action) => {
                     console.log(`[setCloudFlareLogoutStatus] fulfilled`, `typeof action.payload:`, typeof action.payload, `action.payload:`, action.payload);
                     state.state = "cf-logout";
-                    // state.id = action.payload['id'];
-                    // state.nickName = action.payload['name'];
-                    // state.info = action.payload['info'];
                 },
                 rejected: (state) => {
                     console.log(`[setCloudFlareLogoutStatus] rejected`);

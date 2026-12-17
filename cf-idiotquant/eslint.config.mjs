@@ -10,7 +10,6 @@ const config = [
     'react-hooks/immutability': 'warn',
     'react-hooks/use-memo': 'warn',
   } },
-  // 게임 엔진의 useAltar/useClassSkill 등은 React 훅이 아니라 게임 행동 함수다.
   { files: ['lib/rogue/**/*.ts'], rules: { 'react-hooks/rules-of-hooks': 'off' } },
 ];
 

@@ -203,7 +203,6 @@ const ART: Record<string, string> = {
 `,
 };
 
-/** 그 종의 얼굴. 없으면 null — 화면이 그 자리를 비워 둔다. */
 export function monsterArt(ch: string): string | null {
     const a = ART[ch];
     // 소스에서 읽기 좋으라고 앞뒤에 줄바꿈을 두었다. 그릴 때는 뗀다.
@@ -214,10 +213,8 @@ export function monsterArt(ch: string): string | null {
     return a ? a.replace(/^\n/, "").replace(/\n$/, "") : null;
 }
 
-/** 그림이 있는 글자들 — 테스트가 몬스터 표와 견준다. */
 export const ART_LETTERS = Object.keys(ART);
 
-/** 제일 긴 줄의 칸 수. 폰에서 안 접히는지 재는 데 쓴다. */
 export function artWidth(ch: string): number {
     const a = monsterArt(ch);
     if (!a) return 0;

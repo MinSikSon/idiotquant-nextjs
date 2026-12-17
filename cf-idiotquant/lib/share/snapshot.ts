@@ -5,7 +5,6 @@ export type SnapshotTable = { title: string; columns: string[]; rows: string[][]
 export type ResultSnapshot = {
   version: 1;
   kind: 'screener' | 'compare' | 'analyze' | 'calculator';
-  /** 만든 사람의 화면 언어. 표 제목·열 이름이 이 언어로 적혀 있다. 없으면 한국어(옛 스냅샷). */
   locale?: Locale;
   title: string;
   createdAt: string;
@@ -32,7 +31,6 @@ function array(value: unknown, max: number): unknown[] {
   return value;
 }
 
-// 공유 파일과 링크는 외부 입력이다. HTML을 받지 않고 표시용 필드만 다시 구성한다.
 export function validateSnapshot(value: unknown): ResultSnapshot {
   const data = record(value);
   if (data.version !== 1 || !['screener', 'compare', 'analyze', 'calculator'].includes(String(data.kind))) throw invalid();

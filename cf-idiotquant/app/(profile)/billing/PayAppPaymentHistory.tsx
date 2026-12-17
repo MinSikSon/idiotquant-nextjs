@@ -10,7 +10,6 @@ import { passPlans, type PassPlan } from "./PassPlanPricing";
 
 export type Payment = { stripe_session_id: string; paid_at: string; amount: number; currency: string };
 type Period = { startsAt: string; endsAt: string };
-// 워커가 계산한 지금 환불 금액. 남은 일수 금액을 돌려주고, 결제일 다음 날부터 7일째 되는 날이 지나면(prorated) 10%를 더 뺀다.
 export type RefundOffer =
     | ({ status: "early" | "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
     | { status: "none" }
@@ -22,10 +21,8 @@ export type PayAppPayment = {
     plan: PassPlan;
     paidAt: string;
     amount: number;
-    /** 이용 기간. 결제 전에 취소된 결제는 null. */
     startsAt: string | null;
     endsAt: string | null;
-    /** 이 결제로 바꾼 기존 이용권의 결제. */
     upgradeOf: string | null;
     refund: RefundOffer;
 };
@@ -55,7 +52,6 @@ export default function PayAppPaymentHistory({ payments, payappPayments, loading
     loading: boolean;
     onRefresh: () => void;
     onRefund: (orderId: string, refund: RefundResult) => void;
-    /** 지금 이용 중인 이용권의 결제. 그 줄에 "이용 중" 을 붙인다. */
     currentId?: string;
 }) {
     const t = useTranslations("billing");

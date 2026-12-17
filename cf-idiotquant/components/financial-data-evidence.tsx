@@ -37,7 +37,6 @@ function EvidenceRows({ market, kiBS, kiIS, finnhubData, isAdmin }: Props & { is
       for (const [path, records] of datasets) (records ?? []).forEach((record, index) => {
         if (!isAdmin && !isDart(record)) return;
         const filingUrl = dartFiling(record)?.url;
-        // 원문 링크는 공시 하나에 한 번, 그 공시의 첫 줄(결산월)에만 단다.
         for (const [field, value] of Object.entries(record)) result.push({
           path: `${path}[${index}].${field}`, field, filingUrl: field === 'stac_yymm' ? filingUrl : undefined, period: record.stac_yymm,
           label: t.has(`fields.${field}` as 'fields.cras') ? t(`fields.${field}` as 'fields.cras') : field, value, unit: field === 'stac_yymm' ? 'YYYYMM' : ['endDate', 'startDate', 'filedDate', 'fs_div', 'rcept_no', 'reprt_code', 'source', 'periodType'].includes(field) ? '—' : t('unitEok'),

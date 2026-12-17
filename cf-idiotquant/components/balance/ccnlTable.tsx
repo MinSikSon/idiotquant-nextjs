@@ -41,7 +41,6 @@ export default function OverseasCcnlTable({ data, className = "" }: Props) {
 
     return (
         <div className={`w-full ${className}`}>
-            {/* 상태 바 */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 text-xs text-neutral-500 dark:text-neutral-400">
                 <span className="font-bold text-neutral-700 dark:text-neutral-200">{t("ccnlTitle")}</span>
                 <span>{t("statusLabel")} <span className="font-medium">{data?.state}</span></span>

@@ -5,8 +5,6 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { headers } from "next/headers";
 import { isIosUserAgent } from "@/lib/iosViewport";
-// iOS는 입력에 포커스하면 화면을 확대한다. 최대 배율을 1로 두면 이 확대만 막고 두 손가락 확대는 그대로 허용한다.
-// 다른 기기에서는 같은 값이 두 손가락 확대까지 막으므로 iOS에만 넣는다.
 export async function generateViewport(): Promise<Viewport> {
   return {
     width: "device-width",
@@ -28,7 +26,6 @@ import { AuthProvider } from "@/components/auth-provider";
 import { MobilePageHeaderProvider } from "@/components/mobile-page-header";
 import { cn } from "@/lib/utils";
 
-// Cloudflare Pages uses the Edge Runtime for pages rendered with a locale cookie.
 export const runtime = "edge";
 
 const ogLocale = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP' } as const;

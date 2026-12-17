@@ -57,7 +57,6 @@ type Translate = (key: string, values?: Record<string, string | number | ((chunk
 const monthTick = (t: Translate, m: string) =>
     (m.endsWith("-01") ? t("yearTick", monthParams(t, m)) : t("monthOnly", monthParams(t, m)));
 
-/** 「11월」. 해가 다르면 「25년 11월」. */
 const monthName = (t: Translate, m: string, from: string) =>
     (m.slice(0, 4) === from.slice(0, 4) ? t("monthOnly", monthParams(t, m)) : t("monthWithYear", monthParams(t, m)));
 
@@ -169,8 +168,6 @@ function useEndLabelOffsets(ref: { current: HTMLDivElement | null }, points: Bal
             raf = requestAnimationFrame(measure);
         };
         scheduleMeasure();
-        // `y` 를 밀어낸 우리 자신의 리렌더도 한 번 더 이 관찰자를 울린다 — 그
-        // 다음 결과가 같으면 `setOffsets` 가 그대로 반환해 여기서 멈춘다.
         const mo = new MutationObserver(scheduleMeasure);
         mo.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["y"] });
         return () => { cancelAnimationFrame(raf); mo.disconnect(); };
@@ -178,13 +175,6 @@ function useEndLabelOffsets(ref: { current: HTMLDivElement | null }, points: Bal
     return offsets;
 }
 
-/**
- * 범례를 recharts 가 자동으로 그리게 두지 않는다. recharts 는 자기 범례 아이콘에
- * `stroke="currentColor"` 를 그대로 박아 넣는데, 이 아이콘은 `Line` 이 그려진
- * 자리가 아니라 **범례 자신의 자리**에서 색을 물려받는다 — 그래서 셋 다 범례
- * 둘레의 같은 글자색(흰색)을 물려받아 구분이 안 됐다. 툴팁의 색 점과 같은 자리를
- * 툴팁에서 이미 한 번 고쳤으니, 범례도 같은 방식(고정 `dot` 클래스)으로 직접 그린다.
- */
 function CompareLegend() {
     const t = useTranslations("ledger.balance");
     return (
@@ -225,16 +215,12 @@ function CompareTooltip({ active, payload }: { active?: boolean; payload?: { pay
 export function BalancePanel({
     month, thisMonthKst, balances, mutating, range, onRange, onMonth, onSave, onClear,
 }: {
-    /** 지금 보고 있는 달. 적고 고치는 것은 언제나 이 달이다. */
     month: string;
-    /** 오늘이 속한 달. 앞날은 적을 수 없다. */
     thisMonthKst: string;
     balances: LedgerBalance[];
     mutating: boolean;
-    /** 차트가 보는 달 수. */
     range: number;
     onRange: (months: number) => void;
-    /** 달을 옮긴다 — 폼 안의 달 고르개가 부른다. */
     onMonth: (month: string) => void;
     /**
      * 저장한다. **끝난 뒤의 결과를 돌려준다** — `null` 이면 됐고, 글자면 그 까닭이다.
@@ -258,7 +244,6 @@ export function BalancePanel({
     const labelOffsets = useEndLabelOffsets(chartWrapRef, points);
 
     const [open, setOpen] = useState(false);
-    /** 저장이 실패한 까닭. 있으면 폼을 안 닫는다. */
     const [saveError, setSaveError] = useState<string | null>(null);
     const nextId = useRef(0);
     const [previous, setPrevious] = useState({ month, thisMonth });
@@ -283,12 +268,9 @@ export function BalancePanel({
         setOpen(true);
     };
 
-    // ── 앞 달 값 가져오기 ──
-    // 가장 가까운 앞 달 기록. 바로 앞 달을 건너뛰었으면 그 전 달이다.
     const source = balances.filter(b => b.month < month).sort((a, b) => b.month.localeCompare(a.month))[0] ?? null;
     const sourceItems = balanceItems(source);
     const sourceName = source ? monthName(tx, source.month, month) : "";
-    /** 시트를 연 순간의 후보. 고르는 동안 목록이 움직이지 않게 그때 값으로 고정한다. */
     const [pick, setPick] = useState<{ choices: CarryChoice[]; same: BalanceItem[]; on: Set<number> } | null>(null);
     const [carried, setCarried] = useState<number | null>(null);
     const [pickDragY, setPickDragY] = useState(0);
@@ -361,7 +343,6 @@ export function BalancePanel({
                         disabled={mutating}
                         onClick={() => {
                             startEdit();
-                            // 빈 달은 앞 달 값으로 시작하는 게 보통이다 — 고르는 시트를 바로 연다.
                             if (!thisMonth && sourceItems.length) openPick([]);
                         }}
                         className="min-h-[34px] px-3 rounded-lg border border-neutral-200 dark:border-border-subtle-dark text-[11px] font-black text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-surface-dark-muted transition-colors"

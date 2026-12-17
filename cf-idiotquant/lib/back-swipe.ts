@@ -1,6 +1,5 @@
 export type SwipePoint = { x: number; y: number };
 
-/** 세로 스크롤·짧은 움직임을 뒤로가기 동작과 구분한다. */
 export function backSwipe(start: SwipePoint, end: SwipePoint, width: number) {
   const dx = end.x - start.x;
   const distance = Math.abs(dx);

@@ -78,7 +78,6 @@ import StockListTable from "@/components/balance/stockListTable";
 import { postCapitalGroupDistributeBudget } from "@/lib/features/capital/capitalAPI";
 import dynamic from "next/dynamic";
 import { ChartSectionSkeleton } from "@/components/balance/shared";
-// recharts(무거움)를 초기 번들에서 제외 — 차트 섹션 표시 시점에 로드
 const PortfolioChartSection = dynamic(
   () => import("@/components/balance/portfolioChart").then(m => ({ default: m.PortfolioChartSection })),
   { ssr: false, loading: () => <ChartSectionSkeleton /> }
@@ -95,9 +94,6 @@ import {
 } from "@/components/balance/shared";
 import { cn } from "@/lib/utils";
 
-// =========================================================================
-// 해외 주문 행
-// =========================================================================
 function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
   const t = useTranslations("balanceView");
   const tb = useTranslations("balance");
@@ -180,9 +176,6 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
   );
 }
 
-// =========================================================================
-// 메인 컴포넌트
-// =========================================================================
 export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
   const t = useTranslations("balanceView");
   const tb = useTranslations("balance");
@@ -212,8 +205,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const portfolioUserId = representativePortfolioUserId(session?.user);
   const isMaster = !!portfolioUserId;
 
-  // US 좋아요 종목은 stock_data_daily(KR 전용)에 없어 지표가 비어온다.
-  // KIS overseas price-detail 로 per/pbr/eps/bps 를 보강한다.
   const likedTickers = useMemo(() => {
     const tickers = new Set<string>();
     for (const item of usLikedList) if (item?.ticker) tickers.add(String(item.ticker));
@@ -265,7 +256,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
     addToast(status, message);
     if (status === "success") {
       setLastUpdated(new Date());
-      // 매매 성공 시 잔고·체결·미체결 1회만 재조회
       dispatch(reqGetOverseasStockTradingInquirePresentBalance(balanceKey));
       dispatch(reqGetOverseasStockTradingInquireCcnl(balanceKey));
       dispatch(reqGetOverseasStockTradingInquireNccs(balanceKey));
@@ -305,7 +295,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const doTokenResetAll = useCallback(() => dispatch(reqPostUsCapitalTokenResetAll({ key: balanceKey })), [dispatch, balanceKey]);
   const doTokenResetOne = useCallback((ticker: string) => { if (ticker) dispatch(reqPostUsCapitalTokenResetOne({ key: balanceKey, ticker })); }, [dispatch, balanceKey]);
 
-  // 그룹 관리 핸들러
   const doCreateGroup = useCallback((name: string, tickers?: string[]) => dispatch(reqPostUsCapitalGroupCreate({ key: balanceKey, name, tickers })).unwrap(), [dispatch, balanceKey]);
   const doRenameGroup = useCallback((groupId: string, name: string) => dispatch(reqPostUsCapitalGroupUpdate({ key: balanceKey, groupId, updates: { name } })), [dispatch, balanceKey]);
   const doToggleGroupTrading = useCallback((groupId: string, isActive: boolean) => dispatch(reqPostUsCapitalGroupUpdate({ key: balanceKey, groupId, updates: { is_trading_active: isActive } })), [dispatch, balanceKey]);
@@ -345,18 +334,9 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const totalPnlRate = Number(out3?.evlu_erng_rt1 || 0);
   const isPnlPositive = totalPnlKrw >= 0;
   const isLoading = kiBalance.state === "pending";
-  // 재조회(30초 자동새로고침·수동 새로고침) 중에도 직전 데이터는 슬라이스에 그대로 남아 있다.
-  // 그런데 isLoading 만 보고 스켈레톤으로 되돌리면, 가진 데이터를 버리고 화면을 처음부터 다시
-  // 그리는 꼴이라 매번 페이지가 새로고침되는 것처럼 보인다. 표시할 게 아무것도 없는 첫 로딩에만
-  // 스켈레톤을 쓰고, 재조회는 헤더 새로고침 버튼의 스피너로만 알린다.
-  // pending 을 함께 보면 요청 전(state="init") 이 빠져나가, 빈 응답으로 계산한 "$0.00"이
-  // 잠깐 진짜 잔고인 척 찍혔다가 스켈레톤 → 실제값으로 두 번 뒤집힌다. 기준은 오직
-  // "보여줄 데이터가 아직 없는가" 하나여야 한다. 응답이 오면 tot_asst_amt 는 "0" 이라도
-  // 문자열이라 truthy 다 — 잔고가 정말 0인 계좌도 스켈레톤에 갇히지 않는다.
   const isFirstLoad = !out3?.tot_asst_amt;
   const hasCapital = usCapital.state !== "rejected";
 
-  // 추가 지표
   const pchsAmtKrw = Number(out3?.pchs_amt_smtl_amt || 0);
   const pchsAmtUsd = exRate > 0 ? pchsAmtKrw / exRate : 0;
   const wdrwPsblKrw = Number(out3?.wdrw_psbl_tot_amt || 0);
@@ -367,15 +347,12 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const totLoanAmtUs = Number(out3?.tot_loan_amt || 0);
   const cmaEvluAmtUs = Number(out3?.cma_evlu_amt || 0);
 
-  // 포지션
   const positions = kiBalance.output1 || [];
   const stockWeight = totalAssetKrw > 0 ? (stockEvalKrw / totalAssetKrw) * 100 : 0;
 
   const balanceFailed = kiBalance.state === "rejected";
   const balanceForbidden = kiBalance.failure === "forbidden";
 
-  // 섹션 네비게이션 — 8개를 4개로 묶는다(국내 화면과 같은 기준). "내 돈이 지금 어떤가"(자산)와
-  // "기계가 뭘 하고 있나"(자동매매)를 가른다. 각 항목은 묶음의 첫 패널로 스크롤한다.
   const filledOrders = kiCcnl.orderQuery?.accountKey === balanceKey ? kiCcnl.output ?? [] : [];
   const pendingOrders = kiNccs.orderQuery?.accountKey === balanceKey ? kiNccs.output ?? [] : [];
   const activeOrderQuery = viewerTab === "ccnl" ? kiCcnl : kiNccs;

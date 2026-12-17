@@ -22,16 +22,8 @@
 import { gameT } from "../i18n";
 import { NO_BUFF, type MarketRead, type TurnBuff } from "./types";
 
-/** 한 종목을 알아보는 데 드는 에너지. 정보 카드가 들던 값과 같다. */
 export const RESEARCH_COST = 3;
 
-/**
- * 알아보면 국면이 **몇 겹까지** 열리는가.
- *
- * 2 면 「지금 국면 + 턴당 평균 등락 + 몇 턴 남았는가」까지다(`TurnBuff.regimeDepth`).
- * 1 은 "상승" 이라는 단어뿐이라 얼마를 걸지 못 정하고, 3 이상은 다음 국면까지 보여
- * 한 번 알아본 것으로 두 턴을 먹는다.
- */
 export const RESEARCH_DEPTH = 2;
 
 /**
@@ -47,7 +39,6 @@ export function researchBuff(researched: string | null): TurnBuff {
     return { ...NO_BUFF, thesis: researched, regimeDepth: RESEARCH_DEPTH };
 }
 
-/* ── 알아본 것이 무엇을 말하는가 ─────────────────────────────── */
 
 /**
  * 읽어 낸 국면이 내리는 **판정.**
@@ -75,18 +66,11 @@ export function verdictOf(read: MarketRead | null | undefined): Verdict {
     return "unclear";
 }
 
-/**
- * 판정을 사람 말로. **머리는 무엇을 할지, 부제는 왜 그런지.**
- *
- * 「상승 국면」이 아니라 「지금이다」라고 적는다 — 국면 이름은 규칙을 아는 사람에게만
- * 뜻이 있고, 이 줄은 규칙을 모르는 사람이 첫 턴에 읽는 줄이다. 숫자는 부제가 진다.
- */
 export function verdictSay(v: Verdict): { head: string; sub: string } {
     const t = gameT("game");
     return { head: t(`verdict.${v}.head`), sub: t(`verdict.${v}.sub`) };
 }
 
-/** 이 판정에서 권하는 것이 **이번 턴의 다음 걸음**인가. 화면이 어느 버튼을 밝힐지 정한다. */
 export function worthRecommending(v: Verdict): boolean {
     return v === "buy";
 }

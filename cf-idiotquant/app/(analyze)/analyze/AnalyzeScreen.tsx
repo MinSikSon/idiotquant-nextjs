@@ -85,8 +85,6 @@ const ValuationSection = dynamic(
   { loading: () => <ValuationSkeleton /> }
 );
 
-// loading 이 없으면 next/dynamic 이 Suspense 경계를 만들지 않아, 처음 불러오는 동안 화면 전체가
-// 페이지의 "여는 중" 문구로 바뀌고 스크롤이 맨 위로 튄다. 그래서 아래 모두에 loading 을 준다.
 const DelistingRisk = dynamic(
   () => import('@/app/(analyze)/analyze/components/DelistingRisk').then(mod => ({ default: mod.DelistingRisk })),
   { loading: () => null }
@@ -123,9 +121,6 @@ import {
   calculateUsSRIM,
 } from '@/lib/utils/financeCalc';
 
-// =========================================================================
-// 스켈레톤 컴포넌트
-// =========================================================================
 const StockCardSkeleton = memo(() => (
   <div className="w-full bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden animate-pulse">
     <div className="h-[3px] w-full bg-neutral-200 dark:bg-surface-dark-muted" />
@@ -178,7 +173,6 @@ const ValuationSkeleton = memo(() => (
 ));
 ValuationSkeleton.displayName = 'ValuationSkeleton';
 
-// 실제 화면과 같은 구성·높이로 자리를 잡는다. 모양이 다르면 데이터가 도착할 때 화면이 재배치된다.
 const ResultSkeleton = memo(() => (
   <div className="space-y-5 animate-in fade-in duration-300">
     {/* 종합 판단 (레이블 + 결론 + 체크 4개) */}
@@ -194,7 +188,6 @@ const ResultSkeleton = memo(() => (
 ));
 ResultSkeleton.displayName = 'ResultSkeleton';
 
-// 작은 화면의 탭과 데스크톱 열 제목이 같은 항목을 사용한다.
 const DETAIL_TAB_KEYS = ['strategy', 'metrics', 'risk', 'financials'] as const;
 const FINANCIAL_SUMMARY_ROWS = new Set(['매출액', '영업이익', '당기순이익', '순이익', '영업활동']);
 
@@ -219,7 +212,6 @@ const EMPTY_TICKERS: string[] = [];
 // =========================================================================
 interface VerdictMetrics { ncavMultiple: number | null; pbr: number; per: number; roe: number | null }
 
-// 주요 지표의 값과 계산식, 저평가 판정 기준을 같은 위치에 표시한다.
 const VERDICT_LABELS = { ncav: "NCAV", pbr: "PBR", per: "PER", roe: "ROE" } as const;
 const VERDICT_BASES = { ncav: "ncavBasis", pbr: "pbrBasis", per: "perBasis", roe: "roeBasis" } as const;
 const VERDICT_CHECKS: {
@@ -227,7 +219,6 @@ const VERDICT_CHECKS: {
   criterion: "minimumNcav" | "pbrRange" | "perRange" | "minimumRoe";
   test: (m: VerdictMetrics) => boolean;
   value: (m: VerdictMetrics) => string;
-  /** 막대 눈금. 0~max 위에 기준을 만족하는 구간(zone)과 기준값(mark)을 그린다. */
   gauge: { amount: (m: VerdictMetrics) => number | null; max: number; zone: [number, number]; mark: number };
 }[] = [
   {
@@ -269,9 +260,6 @@ function buildVerdict(metrics: VerdictMetrics) {
   return { metCount, checks };
 }
 
-// =========================================================================
-// 메인 콘텐츠
-// =========================================================================
 function StockName({ name }: { name: string }) {
   const t = useTranslations("analysis");
   const [truncated, setTruncated] = useState(false);
@@ -340,9 +328,7 @@ function AnalyzeContent() {
   const stockCatalog = directory === 'failed' ? undefined : directory;
   const knownTickers = stockCatalog?.allTickers ?? EMPTY_TICKERS;
   const corpCodeJson = stockCatalog?.corpCodeJson;
-  // 저평가 기준은 기본으로 펼쳐 두고, 한 줄 요약을 눌러 접는다
   const [verdictExpanded, setVerdictExpanded] = useState(true);
-  // 재무 장 — 추이 그래프와 기간별 숫자표를 전환한다
   const financeParam = searchParams.get('finance');
   const requestedFinanceView = financeParam === 'bars' || financeParam === 'table' ? financeParam : null;
   const requestedTab = DETAIL_TAB_KEYS.find(tab => tab === searchParams.get('tab'))
@@ -350,7 +336,6 @@ function AnalyzeContent() {
   const [chosenFinanceView, setFinanceView] = useState<'overview' | 'bars' | 'table' | null>(requestedFinanceView);
   const [selectedSkill, setSelectedSkill] = useState<ConditionId | null>(null);
   const financialLabel = useFinancialLabels();
-  // 작은 화면에서 화면 전체로 연 판(결론 또는 장, 공유 주소의 ?tab=). 없으면 위젯을 보인다.
   const [openChapter, setOpenChapter] = useState<Pane | null>(requestedTab);
   const [coverVisible, setCoverVisible] = useState(true);
   const isDesktop = useSyncExternalStore(subscribeToDesktopAnalysis, getDesktopAnalysis, getServerDesktopAnalysis);
@@ -392,7 +377,6 @@ function AnalyzeContent() {
     if (financeView === 'table' || (isDesktop && financeView === 'bars')) shareParams.set('finance', financeView);
   }
 
-  // API 응답에서 실제 종목명·종목코드 추출 (검색 입력값과 무관하게 항상 정확한 정보 표시)
   const displayName = krOrUs === 'KR'
     ? (data.kiChart?.output1?.hts_kor_isnm || name)
     : (data.usSearchInfo?.output?.prdt_eng_name || data.usSearchInfo?.output?.ovrs_item_name || name);
@@ -405,7 +389,6 @@ function AnalyzeContent() {
       (krOrUs === 'US' && usAvailability.priceReady && usAvailability.financialsReady)
     );
 
-  // 가격 정보만 필요한 섹션(StockCard·기본 지표)을 위한 조건 — 재무제표 없이도 주가·PBR·PER·EPS 표시
   const isPriceLoaded =
     tickerFromUrl === name &&
     (
@@ -467,15 +450,12 @@ function AnalyzeContent() {
 
   const hasDailyPrices = ((krOrUs === 'US' ? data.usDaily?.output2 : data.kiChart?.output2)?.length ?? 0) > 0;
 
-  // 일별 시세가 비어 있을 때, 실제 종목 상태 플래그로 거래정지/상장폐지가
-  // 확인된 경우에만 안내한다. 플래그가 없으면(단순 빈 응답·로딩 등) 오안내를 피하기 위해 표시하지 않음.
   const chartNotice: 'suspended' | 'delisted' | undefined = (() => {
     const dailyState = krOrUs === 'US' ? data.usDaily?.state : data.kiChart?.state;
     const settled = dailyState === 'fulfilled' || dailyState === 'rejected';
     if (!isPriceLoaded || hasDailyPrices || !settled) return undefined;
     if (krOrUs === 'KR') {
       const o = data.kiPrice?.output;
-      // 58: 거래정지 (iscd_stat_cls_code), temp_stop_yn: 임시정지여부
       if (o?.iscd_stat_cls_code === '58' || o?.temp_stop_yn === 'Y') return 'suspended';
       return undefined;
     } else {
@@ -515,18 +495,13 @@ function AnalyzeContent() {
     }
   }, [isPriceLoaded, isLoaded, krOrUs, data, name, corpCodeJson]);
 
-  // 발굴 목록과 같은 뜻의 지표를 쓴다 — 저기선 "NCAV 1.42x", 여기선 "업사이드 +42%" 처럼
-  // 같은 값을 다른 이름으로 부르면 두 화면을 오갈 때마다 환산을 해야 한다.
   const ncavMultiple = stockData && isLoaded && stockData.ncavRatio !== 0
     ? stockData.ncavRatio / 100 + 1
     : null;
   const roe = stockData && stockData.bps > 0 ? (stockData.eps / stockData.bps) * 100 : null;
 
-  // 헤더와 카드가 함께 쓰는 표시용 값 (같은 식을 두 곳에 적으면 한쪽만 고쳐진다)
   const tickerLabel = krOrUs === 'US' ? name : (stockData?.stockTicker || tickerFromUrl || '');
-  // 국내 종목은 주소에 이름이 실려 오므로(스크리너·검색), 스캔과 맞춰 볼 6자리 코드를 따로 쓴다.
   const buildGapTicker = krOrUs === 'US' ? (isPriceLoaded ? name : '') : stockData?.stockTicker ?? '';
-  // 위젯과 판(데스크톱은 주요 지표 열)이 같은 결과를 쓴다.
   const buildGap = useBuildGap(krOrUs, isLoggedIn && buildGapTicker ? buildGapTicker : null);
   const historyStock = parseStockKey(`${krOrUs}:${tickerLabel.toUpperCase()}`);
   const usDirectory = useUsStockDirectory(krOrUs === 'US');
@@ -553,7 +528,6 @@ function AnalyzeContent() {
         ? stockData.curPrice.toFixed(2)
         : Math.round(stockData.curPrice).toLocaleString())
     : '';
-  // 판정 값은 근거가 있으면 근거와 같은 계산에서 꺼내, 펼친 계산식의 결과와 화면의 값이 어긋나지 않게 한다.
   const evidence = stockData ? (krOrUs === 'KR' ? krVerdictEvidence(data) : usVerdictEvidence(data)) : null;
   const verdict = stockData && evidence
     ? buildVerdict({
@@ -563,11 +537,9 @@ function AnalyzeContent() {
         roe: evidenceResult(evidence.roe) ?? roe,
       })
     : null;
-  // 결론 카드는 적정가치 탭과 같은 모형의 기본 적정가로 만든다.
   const fairModels = stockData && isLoaded ? valuationSummary(valuationModels(data, krOrUs === 'US')) : [];
   const conclusion = stockData && isLoaded ? analysisConclusion(fairModels, stockData.curPrice) : null;
 
-  // 작은 화면의 위젯이 쓰는 요약. 각 장 안에 보이는 값과 같은 계산에서 꺼낸다.
   const compactMoney = (value: number) => new Intl.NumberFormat(locale, {
     style: 'currency', currency: krOrUs === 'US' ? 'USD' : 'KRW', currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1,
   }).format(value);
@@ -675,7 +647,6 @@ function AnalyzeContent() {
     </div>
   );
 
-  // 공시 단위와 그래프·표 전환. 데스크톱은 열 제목 줄, 모바일은 재무 흐름 패널 맨 위에 둔다.
   const financeModes = [
     ...(isDesktop ? [['overview', t('buildGap.financeOverview')] as const] : []),
     ['bars', t('chart')],
@@ -704,7 +675,6 @@ function AnalyzeContent() {
   const chaptersReady = isLoaded && !isDesktop;
   useEffect(() => {
     if (!chaptersReady) return;
-    // 결론 위젯이 화면에서 사라지면(스크롤·판 열림) 헤더 가격 옆에 적정가까지 남은 비율을 띄운다.
     const cover = new IntersectionObserver(([entry]) => setCoverVisible(entry.isIntersecting), { rootMargin: '-100px 0px 0px 0px' });
     const coverElement = document.querySelector('[data-cover-tile]');
     if (coverElement) cover.observe(coverElement);
@@ -938,9 +908,6 @@ function AnalyzeContent() {
   );
 }
 
-// =========================================================================
-// 페이지 내보내기
-// =========================================================================
 export default function AnalyzePage() {
   const t = useTranslations("analysis");
   return (

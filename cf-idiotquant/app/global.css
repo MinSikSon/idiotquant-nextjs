@@ -2,12 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* keep-all only breaks at spaces, and Japanese has none, so a whole sentence would become one line. */
 :lang(ja) {
   word-break: normal !important;
 }
 
-/* Leave digits to Pretendard, which supports the tabular figures used in market data. */
 @font-face {
   font-family: "Open Runde";
   src: url("./fonts/open-runde/open-runde-regular.woff2") format("woff2");
@@ -27,7 +25,6 @@
 }
 
 @layer components {
-  /* The base stays put; the face sinks onto it and keeps half its depth when pressed. */
   :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary,
          [role="button"], [role="tab"], .service-button, .service-button-quiet) {
     --button-rest-depth: 0px;
@@ -54,7 +51,6 @@
     border-radius: var(--radius-control);
   }
 
-  /* 주황 버튼은 어두운 화면에서도 주황 두께로 같은 버튼임을 보인다. */
   .bg-brand {
     --button-edge: var(--service-action-edge);
     --button-face: var(--service-action-edge);
@@ -131,7 +127,6 @@
   }
 }
 
-/* ── Layout tokens ── */
 :root {
   --service-canvas-rgb: 238 239 233;
   --service-canvas: rgb(var(--service-canvas-rgb));
@@ -157,7 +152,6 @@
   --service-accent: rgb(var(--service-accent-rgb));
   --service-accent-ink-rgb: 184 60 0;
   --service-accent-ink: rgb(var(--service-accent-ink-rgb));
-  /* 입체 버튼·카드의 테두리와 아래 두께. 주황 버튼은 따로 둔다. */
   --service-edge: rgb(21 21 21);
   --service-edge-border: rgb(21 21 21);
   --service-action-edge: rgb(21 21 21);
@@ -193,7 +187,6 @@ html.dark:not(:has([data-newsletter-light])) {
   --service-error: #fca5a5;
   --brand-ink: 255 136 64;
   --brand-ink-hover: 255 160 100;
-  /* 어두운 배경에서는 검은 두께가 묻힌다. 테두리는 밝게, 두께는 배경보다 밝은 회색·진한 주황으로 둔다. */
   --service-edge: rgb(98 101 114);
   --service-edge-border: rgb(238 239 233 / 60%);
   --service-action-edge: rgb(176 98 0);
@@ -201,7 +194,6 @@ html.dark:not(:has([data-newsletter-light])) {
   --service-card-edge: rgb(64 67 79);
 }
 
-/* 게임은 서비스 카드·입력 규칙과 별도의 기기 UI를 사용한다. */
 #game-canvas {
   --radius-control: 8px;
   --radius-input: 12px;
@@ -223,32 +215,28 @@ html.dark:not(:has([data-newsletter-light])) {
    `.dark` 는 `<html>` 에 붙는다(`app/ThemeProviderClient.tsx`). `html.dark` 로 적는
    것은 `:root` 와 특정도가 같아 **순서에 기대게 되는 것**을 피하려는 것이다. */
 :root {
-  /* 판과 테두리 */
-  --rg-bg: #e8e3d8;          /* 바깥 바탕 — 지도가 놓이는 종이 */
-  --rg-panel: #faf7f0;       /* 열리는 판 */
-  --rg-raised: #e4ded0;      /* 고른 줄 */
-  --rg-hover: #efeade;       /* 스치는 줄 */
-  --rg-line: #b4ab99;        /* 테두리 */
+  --rg-bg: #e8e3d8;
+  --rg-panel: #faf7f0;
+  --rg-raised: #e4ded0;
+  --rg-hover: #efeade;
+  --rg-line: #b4ab99;
   --rg-line-soft: #d6cebd;
   --rg-line-faint: #e1dacb;
-  --rg-press: #dbd3c2;       /* 눌린 단추 */
-  --rg-key-line: #c6bdab;    /* 방향 단추의 테두리 */
-  --rg-off-bg: #eee9dd;      /* 잠긴 단추 */
+  --rg-press: #dbd3c2;
+  --rg-key-line: #c6bdab;
+  --rg-off-bg: #eee9dd;
   --rg-off-line: #e1dacb;
   --rg-off-ink: #b3aa99;
-  --rg-scrim: rgba(46, 40, 30, 0.42);  /* 판 뒤를 덮는 것 */
-  --rg-shadow: #a99f8b;                /* 판의 테두리 한 겹 */
-  /* 글자 — 진한 쪽에서 흐린 쪽으로 */
-  --rg-strong: #171a19;      /* 제목 · 이름 */
-  --rg-msg: #1f2322;         /* 방금 일어난 일 */
-  --rg-text: #303634;        /* 본문 */
-  --rg-muted: #4a5450;       /* 곁들이는 설명 */
-  --rg-label: #5c6764;       /* 배낭의 글자 · 키 이름 */
-  --rg-faint: #6d7875;       /* 주석 */
-  --rg-ghost: #8b948f;       /* 거의 안 보이는 것 */
-  /* 지도의 잉크 */
+  --rg-scrim: rgba(46, 40, 30, 0.42);
+  --rg-shadow: #a99f8b;
+  --rg-strong: #171a19;
+  --rg-msg: #1f2322;
+  --rg-text: #303634;
+  --rg-muted: #4a5450;
+  --rg-label: #5c6764;
+  --rg-faint: #6d7875;
+  --rg-ghost: #8b948f;
   --rg-hero: #0d1012;
-  /* NetHack의 16색 문자 팔레트. 실제 RGB는 터미널마다 달라, 종이 테마에서 읽히는 잉크색으로 둔다. */
   --rg-nh-black: #545b58;
   --rg-nh-red: #b42318;
   --rg-nh-green: #216e39;
@@ -264,24 +252,19 @@ html.dark:not(:has([data-newsletter-light])) {
   --rg-nh-light-magenta: #a23a9c;
   --rg-nh-light-cyan: #087e8b;
   --rg-nh-white: #3b4240;
-  --rg-ally: #1d6b5f;        /* 동료 — 나와 같은 `@` 이되 색이 달라야 한다 */
-  /* 협동 — 사람마다의 색. 조종을 넘겨도 안 바뀐다. **색상환의 반대편**(파랑 ↔ 장미)에 두고
-     `@` 밑에 바닥색까지 깔아서, 몬스터·물건 글자와도 섞이지 않게 한다. */
+  --rg-ally: #1d6b5f;
   --rg-leader: #1f5fd6;
   --rg-mate: #c0266d;
   --rg-leader-bg: #d6e3ff;
   --rg-mate-bg: #ffd9e8;
-  /* 온라인 정원이 넷으로 늘며 든 셋째·넷째 색 — 초록·호박색으로 방장(파랑)·2P(장미)와 갈랐다. */
   --rg-third: #1a7a3c;
   --rg-third-bg: #d3f5de;
   --rg-fourth: #b45c09;
   --rg-fourth-bg: #ffe6c2;
   --rg-monster: #a8410b;
-  /* **몬스터 칸의 바닥.** 글자만으로는 `E`(에뮤)와 물건·벽이 한눈에 안 갈린다 —
-     영웅의 파티 바닥색과 같은 수법이되, 늘 깔리는 것이라 **훨씬 옅게** 둔다. */
   --rg-monster-bg: #f6e2d6;
-  --rg-monster-sensed: #cf9b78;  /* 감지 물약 — 본 것과 달라야 한다 */
-  --rg-monster-sensed-bg: #f3ece8;  /* 벽 너머로 느낀 것 — 본 것보다 더 옅다 */
+  --rg-monster-sensed: #cf9b78;
+  --rg-monster-sensed-bg: #f3ece8;
   --rg-gold: #8a6800;
   --rg-gem: #087e8b;
   --rg-potion: #8e3379;
@@ -302,7 +285,6 @@ html.dark:not(:has([data-newsletter-light])) {
   --rg-item-white: #5c5c5c;
   --rg-item-dark: #333333;
   --rg-item-brown: #78522c;
-  /* 정령 — 원소마다 한 색. 에뮤(몬스터 주황·몬스터 바닥)와 갈리게 바닥 없이 글자색만 다르다. */
   --rg-spirit-fire: #c8161d;
   --rg-spirit-water: #08609f;
   --rg-fountain: #174fb5;
@@ -314,10 +296,8 @@ html.dark:not(:has([data-newsletter-light])) {
   --rg-amulet: #7d5e00;
   --rg-trap: #b32b18;
   --rg-trap-dim: #dda99f;
-  /* 모루 — 불에 달군 쇠. 함정(붉은색)과 헷갈리지 않게 주황 쪽으로 민다. */
   --rg-anvil: #a55a06;
   --rg-anvil-dim: #d8b183;
-  /* 변환 제단 — 차가운 빛. 모루(주황)·함정(붉은색)과 갈린다. 불이 꺼지면 dim. */
   --rg-altar: #1c6fa8;
   --rg-altar-dim: #a9c6db;
   --rg-stairs: #171b1c;
@@ -369,7 +349,7 @@ html.dark {
   --rg-nh-light-magenta: #f0a0f4;
   --rg-nh-light-cyan: #8be9f5;
   --rg-nh-white: #f0f0f0;
-  --rg-ally: #63d9c0;        /* 동료 — 나와 같은 `@` 이되 색이 달라야 한다 */
+  --rg-ally: #63d9c0;
   --rg-leader: #6aaeff;
   --rg-mate: #ff6fa8;
   --rg-leader-bg: #1c3563;
@@ -428,7 +408,6 @@ html.dark {
   --rg-corridor-dim: #3d4845;
 }
 
-/* ── Slim custom scrollbar (Claude.ai style) ── */
 * {
   scrollbar-width: thin;
   scrollbar-color: #d4d4d4 transparent;
@@ -442,7 +421,6 @@ html.dark {
 .dark *::-webkit-scrollbar-thumb { background: #3a3a3a; }
 .dark *::-webkit-scrollbar-thumb:hover { background: #525252; }
 
-/* ── No scrollbar utility ── */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
@@ -457,7 +435,6 @@ html {
   color: var(--service-action-ink);
 }
 
-/* 관리자 미리보기 배지가 화면 아래에 떠 있는 동안 마지막 줄을 가리지 않게 그만큼 비운다. */
 body:has([data-view-as-user-badge]) {
   padding-bottom: calc(var(--mobile-bottom-inset) + 4.5rem);
 }
@@ -466,8 +443,6 @@ body:not(:has(.desktop-game-sidebar, [data-admin-screen])) {
   --font-sans: "Open Runde", "Pretendard Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-/* 타이포그래피: 일반 400, 제목·강조 600. 게임·관리자는 기존 굵기를 유지한다.
-   body에 두어 모바일 헤더 슬롯·포털에도 같은 토큰이 상속되게 한다. */
 body:not(:has(#game-canvas, [data-admin-screen])) {
   --ui-font-regular: 400;
   --ui-font-emphasis: 600;
@@ -488,14 +463,11 @@ body :is(.font-mono, .font-serif) {
   font-variant-numeric: tabular-nums;
 }
 
-/* 각 화면의 고정 헤더는 공통 네비게이션 바로 아래에 놓인다. */
 @media (max-width: 767px) {
   [data-page-header][data-mobile-integrated] [data-header-main] { display: none; }
-  /* 스크롤해도 그 자리에 올라올 종목명이 없으면 서비스 이름을 남긴다. */
   .navigation-main:has([data-navigation-scroll-title]:empty) .navigation-brand { display: inline-flex; }
   [data-mobile-page-actions] > :is(button, a)[aria-label] > span { display: none; }
   [data-mobile-page-actions] > :is(button, a)[aria-label]::after { content: attr(aria-label); }
-  /* 단축키로 연 네이티브 대화상자는 도구 메뉴가 닫혀 있어도 표시한다. */
   #mobile-page-tools[hidden]:has(dialog[open]) { display: block; }
   [data-mobile-page-title] .tabular-nums { font-variant-numeric: tabular-nums; }
   html[data-mobile-header-compact="true"] [data-mobile-header-details] { display: none; }
@@ -530,11 +502,8 @@ body :is(.font-mono, .font-serif) {
 }
 
 @media (max-width: 767px) {
-  /* 기존 115%의 약 76%: 서비스 전체의 rem 글자·간격을 함께 조정한다.
-     브라우저의 사용자 글자 크기와 확대 기능은 그대로 따른다. */
   html { font-size: 100%; }
 
-  /* rem 축소로 주요 컨트롤의 조작 영역까지 작아지지 않게 한다. */
   :is(button, a, input, select, summary, [role="button"]):is(.h-10, .h-11, .h-12, .min-h-10, .min-h-11, .min-h-12) {
     min-height: 44px;
   }
@@ -542,7 +511,6 @@ body :is(.font-mono, .font-serif) {
     min-width: 44px;
   }
 
-  /* iOS에서 입력 포커스 시 페이지가 자동 확대되지 않도록 유지한다. */
   :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
     font-size: max(16px, 1em);
   }
@@ -565,16 +533,9 @@ html:has(#game-canvas),
 html:has(#game-canvas) body { background-color: #0b0f10; }
 html:has(#game-canvas) { overscroll-behavior-y: none; }
 
-/* Rogue(`/game`)는 **테마를 따라간다**.
-   DOM 이라 밝은 테마가 되고, 그러면 고무줄 자리도 같이 밝아야 한다. `#rogue-root` 가
-   `#game-canvas` 안에 있어 두 규칙이 다 걸리므로 **이 규칙이 뒤에 온다.** */
 html:has(#rogue-root),
 html:has(#rogue-root) body { background-color: var(--rg-bg); }
 
-/* ── Scroll reveal ──
-   IntersectionObserver가 .is-in을 붙이면 올라오며 나타난다. 관측 전 기본값이 숨김이므로
-   JS가 실패하면 콘텐츠가 영영 안 보인다 → no-js 대비로 reduce-motion에서는 항상 보이게 둔다.
-   --d로 형제 요소마다 지연을 줘 계단식(cascade)으로 들어온다. */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
@@ -585,18 +546,13 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 }
 .reveal.is-in { opacity: 1; transform: none; }
 
-/* ── 게임(/game)의 순간 연출 ──
-   대시보드와 게임을 가르는 건 대개 0.2초다. 하루를 넘기고, 체결하고, 정답이 열릴 때
-   화면이 그냥 다시 그려지면 누른 보람이 없다. 전부 짧게(180~600ms) 한 번만 돈다. */
 
-/* 새 캔들 — 아래에서 자라 오른쪽에서 들어온다. 오늘이 어느 칸인지 눈이 따라간다. */
 @keyframes candle-in {
   from { opacity: 0; transform: translateX(6px) scaleY(0.25); }
   to   { opacity: 1; transform: none; }
 }
 .candle-in { animation: candle-in 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both; transform-box: fill-box; transform-origin: bottom; }
 
-/* 체결 — 값이 바뀐 자리가 한 번 물든다. 어느 줄이 달라졌는지 눈이 찾아간다. */
 @keyframes flash-mine {
   0%   { background-color: rgba(227, 179, 74, 0); }
   25%  { background-color: rgba(227, 179, 74, 0.28); }
@@ -604,39 +560,31 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 }
 .flash-mine { animation: flash-mine 520ms ease-out both; }
 
-/* 태블릿에서 Rogue 는 앱 사이드바를 접고 화면 너비를 전부 쓴다. */
 @media (min-width: 768px) and (max-width: 1023px) {
   main:has(#rogue-root) {
     margin-left: 0;
   }
 }
 
-/* 정답 공개 — 45일을 가린 끝에 종목명이 흐릿한 데서 잡힌다. */
 @keyframes reveal-answer {
   from { opacity: 0; filter: blur(7px); letter-spacing: 0.12em; }
   to   { opacity: 1; filter: none; letter-spacing: normal; }
 }
 .reveal-answer { animation: reveal-answer 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* 반기 마감 — 리포트가 올라오며 자리 잡는다. 숫자는 처음부터 최종값이다
-   (세는 연출을 넣으면 화면을 읽는 쪽이 중간값을 잡는다). */
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(7px); }
   to   { opacity: 1; transform: none; }
 }
 .pop-in { animation: pop-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* 시작 화면의 "PRESS ANY KEY", 결과 화면의 "NEW RECORD".
-   페이드가 아니라 딱딱 끊어야 그 시절 것으로 읽힌다 — steps(1) 이 그 일을 한다. */
 @keyframes retro-blink {
   0%, 49%   { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
 .retro-blink { animation: retro-blink 1.1s steps(1, end) infinite; }
 
-/* ── 전투 피드백 & 특수 효과 (P6 - 절제된 레트로 연출) ── */
 
-/* 플로팅 전투 텍스트 (차분하게 위로 12px 이동하며 페이드아웃) */
 @keyframes float-combat-text {
   0% {
     opacity: 0;
@@ -662,7 +610,6 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   will-change: transform, opacity;
 }
 
-/* 절제된 치명타/강타 미세 화면 진동 (150ms) */
 @keyframes shake-crit {
   0%   { transform: translate(0, 0); }
   25%  { transform: translate(-1.5px, 0.8px); }
@@ -674,7 +621,6 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   animation: shake-crit 160ms ease-out both;
 }
 
-/* 층 돌발 이벤트 배너 */
 @keyframes banner-pop {
   0% {
     opacity: 0;
@@ -698,10 +644,6 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   pointer-events: none;
 }
 
-/* 수명 — 아무것도 움직이지 않고 정해진 시간만 흐른다. 끝나면 onAnimationEnd 로 치운다.
-   보이는 것과 함께 생기고 사라지므로, 지운 뒤에 남는 타이머가 없다. 움직임이 없어
-   prefers-reduced-motion 에서도 그대로 돈다(꺼지면 끝 신호가 안 온다).
-   display:none 인 요소에는 애니메이션이 돌지 않는다. */
 @keyframes expire { to { --expire: 1; } }
 .expire { animation: expire var(--expire-ms, 1s) linear both; }
 
@@ -709,22 +651,16 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .animate-float { animation: none; }
-  /* 연출은 뜻이 아니라 덤이다 — 끄면 결과 화면만 남는다 */
   .candle-in, .flash-mine, .reveal-answer, .pop-in, .float-combat-text { animation: none; }
-  /* 둘은 끝 신호로 상태를 치운다 — 움직임만 빼고 시간은 남긴다 */
   .shake-crit, .banner-pop { animation-name: expire; }
-  /* 깜빡임은 끄되 글자는 남긴다 — 사라지면 "아무 키나 누르세요"를 못 읽는다 */
   .retro-blink { animation: none; opacity: 1; }
 }
 
-/* 페이지 골격을 공유하되 홈의 히어로와 게임의 타이포그래피는 별도로 둔다. */
 .landing-style-page :is(h1, h2) {
   font-weight: 600;
   letter-spacing: -0.04em;
 }
 
-/* 모든 라우트가 공유하는 데스크탑 작업 영역. 16:9에서는 화면을 채우고,
-   더 넓은 모니터에서는 높이를 기준으로 폭을 제한한다. 긴 본문은 자연스럽게 스크롤한다. */
 @media (min-width: 1024px) {
   html { background: theme('colors.surface.canvas'); }
   html.dark { background: theme('colors.surface-dark.canvas'); }
@@ -757,7 +693,6 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
 .navigation-action {
   --button-rest-depth: 3px;
   --button-edge: var(--service-action-edge);
-  /* 테두리를 안쪽 그림자 대신 실제 테두리로 그려 iOS 에서 테두리와 두께 사이에 줄이 하나 더 보이지 않게 한다. */
   --button-face: transparent;
   --button-rest-pressed: transparent;
   border: 1.5px solid var(--button-edge);
@@ -891,7 +826,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 .navigation-service-menu > .navigation-menu-group:not(:first-child),
 .navigation-service-menu > .navigation-menu-group + nav { border-top: 1px solid var(--service-line); }
 
-/* 메뉴의 모든 행은 같은 입체 버튼이다. 아래 테두리가 두께가 되고, 올리면 떠오르고 누르면 가라앉는다. */
 .navigation-menu-link {
   --menu-edge: var(--service-edge);
   --menu-border: var(--service-edge-border);
@@ -934,7 +868,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 }
 
 .navigation-menu-tools:has(> div:empty) { display: none; }
-/* 데스크톱 메뉴에서는 좁은 화면 전용 도구만 있으면 제목만 남으므로 칸을 숨긴다. */
 .navigation-service-popover .navigation-menu-tools:not(:has(:is(button, a, select, input):not(.sm\:hidden, .md\:hidden))) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -971,7 +904,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 }
 .navigation-header .navigation-main { border-bottom: 1px solid; border-color: inherit; }
 
-/* 스크리너 데스크톱: 발굴 화면과 같은 배경과 선택 표시를 사용한다. */
 @media (min-width: 768px) {
   [data-screener-navigation] {
     background: var(--service-canvas);
@@ -1002,14 +934,12 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   [data-navigation-info]:not(:empty) + [data-navigation-mobile-context] { display: none; }
 }
 
-/* 분석 화면의 폭·여백을 모든 서비스 화면에서 공유한다. */
 .service-container { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 16px; font-size: 15px; line-height: 1.65; }
 .service-content { padding-block: 24px; }
 .service-container-reading { max-width: 896px; }
 @media (min-width: 640px) { .service-container { padding-inline: 24px; } }
 @media (min-width: 1024px) { .service-container-reading { max-width: 1440px; } }
 
-/* 검색은 페이지와 같은 표면·서체를 쓰고, 모바일에서는 한 화면으로 펼친다. */
 html:has(.stock-search-modal:modal) { overflow: hidden; }
 @media (max-width: 767px) {
   body:has(.stock-search-modal:modal) {
@@ -1095,13 +1025,11 @@ body:has([data-analyze-search]) [data-navigation-header] .navigation-stock-searc
 .stock-search-modal .guide-quick-search > svg { display: none; }
 .stock-search-modal .guide-quick-label { flex-basis: 100%; margin-bottom: 4px; font-size: 13px; color: var(--service-muted); }
 
-/* 모바일 분석·발굴은 대상·페이지 제목 다음에 탭을 고정하고 본문 공간을 확보한다. */
 @media (max-width: 767px) {
   html:has(.navigation-analysis-identity) { --navigation-h: 104px; }
   html:has(.navigation-analysis-identity):has(.navigation-header [data-page-tabs]) { --navigation-h: 148px; }
 }
 
-/* 모바일 본문도 공통 rem 배율과 여백을 따른다. */
 @media (max-width: 767px) {
   .service-container, .stock-search-modal { font-size: 1rem; }
   .service-content { padding-block: 1rem; }
@@ -1110,10 +1038,8 @@ body:has([data-analyze-search]) [data-navigation-header] .navigation-stock-searc
   .service-container { padding-inline: 1rem; }
 }
 
-/* 카드는 진한 테두리로 구분한다. 어두운 화면에서는 가장 바깥 카드에만 얇은 두께를 더한다. */
 .bg-surface-card:is(.border, .border-y, .border-t, .border-b) { border-color: var(--service-card-border); }
 html.dark .bg-surface-card.border:not(.bg-surface-card *) { box-shadow: 0 3px 0 var(--service-card-edge); }
-/* 눌러서 여닫는 카드와 토글 묶음은 버튼과 같은 입체 테두리를 쓴다. */
 details.bg-surface-card.border,
 [role="group"].border:has(> button[aria-pressed]) {
   border-color: var(--service-edge-border);

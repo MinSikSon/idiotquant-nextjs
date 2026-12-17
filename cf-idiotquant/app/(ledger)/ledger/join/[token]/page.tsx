@@ -16,20 +16,11 @@ import {
     getLedgerInvite, acceptLedgerInvite,
 } from "@/lib/features/ledger/ledgerAPI";
 
-// 토큰이 주소에 들어가는 유일한 동적 라우트다 — 정적으로 구울 수 없고,
-// Cloudflare Pages 빌드는 그런 경로에 edge 런타임을 요구한다.
 export const runtime = "edge";
 
 const CARD_CLS =
     "bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl";
 
-/**
- * 초대 수락 화면.
- *
- * 이 경로는 middleware 의 public 목록에 없다 — 로그인하지 않았으면 자동으로
- * /login?callbackUrl=/ledger/join/<token> 으로 보내지고, 카카오 가입까지 마치면
- * 다시 여기로 돌아온다. 그래서 "회원이 아니면 가입" 흐름에 따로 만들 것이 없다.
- */
 export default function LedgerJoinPage() {
     const t = useTranslations("ledger.join");
     const { token } = useParams<{ token: string }>();
@@ -58,7 +49,6 @@ export default function LedgerJoinPage() {
             return;
         }
 
-        // 수락하자마자 그 가계부를 펼쳐준다 — 수락하고 다시 찾아 들어가게 두지 않는다.
         dispatch(setActiveOwner(String(result?.data?.owner_user_id)));
         router.replace("/ledger");
     }
@@ -81,7 +71,6 @@ export default function LedgerJoinPage() {
         </div>
     );
 
-    // middleware 가 막아주지만, 세션이 정리되는 찰나에 여기로 떨어질 수 있다.
     if (status === "loading" || (status === "authenticated" && loading)) {
         return shell(<div className="h-6 w-40 mx-auto bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />);
     }

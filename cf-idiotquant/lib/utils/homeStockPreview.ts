@@ -20,7 +20,6 @@ export type HomeStockPreview = {
     total: number; loaded: number; scanDate: string | null;
 };
 
-// 수집 시총 단위는 국내 억 원, 미국 달러다.
 export function formatHomeMarketCap(value: number, country: "KR" | "US") {
     if (!Number.isFinite(value) || value <= 0) return "—";
     if (country === "KR" && value < 1e4) return `${value.toLocaleString("ko-KR", { maximumFractionDigits: 0 })}억 원`;
@@ -64,7 +63,6 @@ export function homeResultsHref(filter: HomeStockFilter, country: "KR" | "US") {
     return `/screener?${params}`;
 }
 
-/** 공개 미리보기는 홈에서 제공하는 네 가지 조건만 해석한다. 개인 저장 필터는 섞지 않는다. */
 export function homeFilterFromParams(params: { get(name: string): string | null }): HomeStockFilter {
     const strategy = params.get("strategies");
     if (strategy === "ncav" || strategy === "low_pbr") return strategy;

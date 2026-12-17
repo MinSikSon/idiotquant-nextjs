@@ -18,12 +18,6 @@
 
 import { gameT } from "../i18n";
 
-/**
- * 지금 권하는 것을 막는 것. `"none"` 이면 누를 수 있다.
- *
- * **「이미 권했다」는 여기 없다.** 그건 막힌 것이 아니라 *되돌릴 수 있는* 상태이고
- * (`무른다`), 화면이 그 자리에 다른 버튼을 세운다.
- */
 export type OrderBlock =
     | "none" | "noClient" | "done" | "refused" | "soldToday"
     | "fullyInvested" | "notEnoughCash";
@@ -48,29 +42,13 @@ export type OrderBlock =
 export const MIN_ORDER_RATIO = 0.01;
 
 export interface OrderCheck {
-    /** 오늘 앞에 앉은 사람이 있는가. 없으면 권할 상대가 없다. */
     hasClient: boolean;
     /** 이번 턴에 이미 권했는가(거절당한 것도 권한 것이다). */
     recommended: boolean;
-    /** 이번 턴에 **실제로 체결이 일어났는가.** 권했는데 거절당했으면 false. */
     traded: boolean;
-    /** 지금 현금. */
     cash: number;
-    /**
-     * 지금 권하면 고객이 **그 자리에서 맡길 돈.** 0 이면 아무도 안 앉았거나 안 맡긴다.
-     *
-     * ── 이 값이 없으면 1998 이 열리지 않는다 ──────────────────
-     * 계좌가 0 원으로 시작하면서 생긴 자리다. 아래 두 판정이 `cash` 만 봤을 때는
-     * **첫 턴에 「현금이 모자란다」로 버튼이 잠겼다** — 그런데 현금을 만드는 유일한 길이
-     * 바로 그 버튼이다. 팔 주식도 없으니 영영 안 열린다.
-     *
-     * 맡길 돈은 권하는 **순간** 들어오므로(`StockEngine.entrust`), 판정도 들어온 뒤를
-     * 봐야 맞다.
-     */
     incoming: number;
-    /** 맡은 돈 전체(현금 + 평가액). 「굴릴 돈이 남았는가」를 이 값에 견준다. */
     equity: number;
-    /** 한 주 값(수수료 뺀 값이면 된다 — 경계에서 한 주 차이는 아래 주석 참고). */
     price: number;
 }
 
@@ -85,12 +63,7 @@ export function recommendBlock(c: OrderCheck): OrderBlock {
     if (!c.hasClient) return "noClient";
     // 이미 권한 턴 — 체결됐으면 무르면 되고, 거절당했으면 그걸로 끝이다.
     if (c.recommended) return c.traded ? "done" : "refused";
-    // **권하지도 않았는데 체결이 있었다면 판 것이다.** 한 턴에 체결은 한 번이므로
-    // 오늘은 여기까지다 — 무르면 판 것이 되돌아가고 다시 권할 수 있다.
     if (c.traded) return "soldToday";
-    // **먼저 「굴릴 돈이 있는가」를 본다.** 이쪽이 더 큰 사실이고, 할 일도 다르다 —
-    // 현금이 없으면 팔아야 하고, 한 주 값에 못 미치면 더 싼 종목을 보면 된다.
-    // 권하는 순간 들어올 돈까지 세고 본다 — 그 돈이 곧 이 주문의 재원이다.
     const funds = Math.max(0, c.cash) + Math.max(0, c.incoming);
     if (c.equity > 0 && funds < c.equity * MIN_ORDER_RATIO) return "fullyInvested";
     if (c.price <= 0 || Math.floor(funds / 2) < c.price) return "notEnoughCash";
@@ -115,41 +88,20 @@ export function blockSay(b: OrderBlock): { label: string; sub: string } {
     return { label: t(`orders.${b}.label`), sub: t(`orders.${b}.sub`) };
 }
 
-/* ── 파는 것을 막는 것 ───────────────────────────────────────── */
 
-/**
- * 지금 파는 것을 막는 것. `"none"` 이면 누를 수 있다.
- *
- * ── 한 턴에 체결은 한 번이다 ──────────────────────────────────
- * 예전에는 권하기와 팔기가 **같은 턴에 둘 다** 됐다. 그래서 이런 상태가 만들어졌다:
- * 권해서 고객이 214만을 맡기고 95주를 샀는데, 그 자리에서 도로 팔면 — 맡긴 돈은
- * 현금으로 남고, 「권했다」는 그 턴의 권하기를 이미 써 버렸고, 에너지 정산은
- * 안 일어난다(`pending` 이 지워지므로). **어느 것도 무른 것이 아닌데 어느 것도
- * 온전하지 않은** 자리였다.
- *
- * 지금은 하나다. 하루에 할 수 있는 체결이 하나이고, 바꾸려면 **무른다**(버튼 띠).
- * 알바가 「하루는 하나뿐」이라 권하기와 같이 못 서는 것과 같은 규칙이다.
- *
- * **값이 붙는다**: 손절이 하루 늦어질 수 있다. 자리를 들고 있는데 오늘 고객이 앉았다면
- * 둘 중 하나를 골라야 한다 — 그게 이 규칙이 만드는 결정이다.
- */
 export type SellBlock = "none" | "nothing" | "tradedToday";
 
 export function sellBlock(p: { shares: number; traded: boolean }): SellBlock {
-    // **체결을 먼저 본다.** 팔고 나면 주수가 0 이 되는데, 그때 「가진 것이 없다」라고
-    // 적으면 방금 판 사실이 화면에서 사라진다.
     if (p.traded) return "tradedToday";
     if (p.shares <= 0) return "nothing";
     return "none";
 }
 
-/** 막힌 매도 칸이 뭐라고 적히는가. */
 export function sellSay(b: SellBlock): { label: string; sub: string } {
     const t = gameT("game");
     return { label: t(`sell.${b}.label`), sub: b === "tradedToday" ? t("sell.tradedToday.sub") : "" };
 }
 
-/* ── 알아보는 것을 막는 것 ────────────────────────────────────── */
 
 /**
  * 지금 알아보는 것을 막는 것. `"none"` 이면 누를 수 있다.
@@ -168,28 +120,22 @@ export type ResearchBlock =
     | "none" | "thisStock" | "otherStock" | "afterRecommend" | "soldToday" | "noEnergy";
 
 export function researchBlock(p: {
-    /** 이 종목을 이번 턴에 이미 알아봤는가. */
     researchedThis: boolean;
-    /** 이번 턴에 다른 종목을 알아봤으면 그 이름. */
     otherThesis: string | null;
-    /** 이번 턴에 이미 권했는가. */
     recommended: boolean;
     /** 이번 턴에 이미 체결이 있었는가. 권한 것이 아니면 거둔 것이다. */
     traded: boolean;
     energy: number;
     cost: number;
 }): ResearchBlock {
-    // 이미 알아본 종목이면 그건 막힌 것이 아니라 **다 된** 것이다. 먼저 본다.
     if (p.researchedThis) return "thisStock";
     if (p.otherThesis !== null) return "otherStock";
     if (p.recommended) return "afterRecommend";
-    // 권하지도 않았는데 체결이 있었으면 거둔 것이다 — 오늘은 권할 수 없는 턴이다.
     if (p.traded) return "soldToday";
     if (p.energy < p.cost) return "noEnergy";
     return "none";
 }
 
-/** 그 줄에 뭐라고 적히는가. 값이 필요한 문구가 있어 인자를 받는다. */
 export function researchSay(b: ResearchBlock, p: { other: string | null; cost: number }): string {
     return gameT("game")(`research.${b}`, { cost: p.cost, other: p.other ?? "" });
 }

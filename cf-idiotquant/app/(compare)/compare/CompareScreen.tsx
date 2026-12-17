@@ -62,7 +62,6 @@ const formatDate = (date: string) => /^\d{8}$/.test(date) ? `${date.slice(0, 4)}
 
 type PriceSources = { history?: unknown; shareCounts: ShareCount[] };
 
-// 국내는 스캔 기록의 시총, 미국은 SEC 공시 주식 수로 과거 시총을 만든다.
 async function getPriceSources(ticker: string, market: 'KR' | 'US'): Promise<PriceSources> {
   return market === 'KR'
     ? { history: await getScanDailyByTicker(ticker, 200).catch(() => undefined), shareCounts: [] }
@@ -80,7 +79,6 @@ async function getHistoricalPrice(ticker: string, market: 'KR' | 'US', date: str
   if (market === 'US') return { ...price, ...await getUsMarketCap(ticker, price.priceDate, shareCounts, result) };
   const marketCap = historicalMarketCap(history, market, price.priceDate);
   if (marketCap) return { ...price, marketCap };
-  // 휴장일에는 선택일이 아니라 KIS가 확인한 실제 거래일로 외부 시총을 조회한다.
   return { ...price, ...await getExternalMarketCap(ticker, price.priceDate) };
 }
 
@@ -182,7 +180,6 @@ function ComparePageContent() {
         backfilledCaps.current.add(key);
         return [{ date, priceDate: price.priceDate }];
       });
-      // 같은 종목의 날짜는 순차 조회해 저장본 복원 시 요청이 몰리지 않게 한다.
       if (!missing.length) continue;
       void (async () => {
         const { shareCounts } = stock.market === 'US' ? await getPriceSources(stock.ticker, 'US') : { shareCounts: [] };

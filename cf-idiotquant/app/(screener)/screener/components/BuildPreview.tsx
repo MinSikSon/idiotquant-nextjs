@@ -8,8 +8,6 @@ export type PreviewStock = { ticker: string; name: string; score: number | null;
 
 export type PreviewMarket = { country: 'KR' | 'US'; label: string; stocks: PreviewStock[]; total: number | null };
 
-/** 넓은 데스크톱에서 투자 빌드 옆에 두는 상위 종목. total 이 null 이면 아직 불러오는 중이다.
- *  시장을 둘 다 보면 메일처럼 시장마다 나눠 싣고, 전체 보기도 시장마다 둔다. */
 export function BuildPreview({ t, markets, onOpen, onShowAll, disabled }: {
     t: BuildTranslate;
     markets: PreviewMarket[];

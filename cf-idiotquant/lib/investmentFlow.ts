@@ -34,7 +34,6 @@ export function analysisHref(ticker: string, returnTo?: string) {
     return `/analyze?${params}`;
 }
 
-/** 로그인 전 사용자가 직접 누른 저장 요청만 같은 탭에서 한 번 이어간다. */
 export function readPendingWatch(raw: string | null, ticker: string, now = Date.now()): WatchStock | null {
     try {
         const value = JSON.parse(raw ?? "null");
@@ -48,7 +47,6 @@ export function readPendingWatch(raw: string | null, ticker: string, now = Date.
 export function comparisonHref(country: "KR" | "US", tickers: string[], date: string, request?: string) {
     const compact = date.replaceAll('-', '');
     const day = `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6)}`;
-    // 수집일이 브라우저의 오늘보다 앞서 있으면 거래 가격을 조회할 수 있는 오늘을 쓴다.
     const comparisonDate = isComparisonDate(day) ? compact : localToday().replaceAll('-', '');
     const params = new URLSearchParams({ country, tickers: [...new Set(tickers)].join(","), date: comparisonDate });
     if (request) params.set('request', request);

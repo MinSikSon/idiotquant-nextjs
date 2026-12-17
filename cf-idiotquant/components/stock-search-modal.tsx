@@ -100,7 +100,6 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
   const select = (raw: string) => {
     const value = raw.trim();
     if (!value || disabled) return;
-    // 계좌 검색은 실제 주문 가능한 마스터 항목만 선택할 수 있다.
     if (requireSelection && options && !options.some(item => item.toLowerCase() === value.toLowerCase())) {
       setError(t("selectRequired"));
       return;
@@ -171,7 +170,6 @@ export function StockSearchModal({ open, label, purpose = "analyze", disabledMes
     {open && <div ref={surface} className="stock-search-surface" onClick={event => event.stopPropagation()}
       onPointerDownCapture={startSwipe} onPointerMoveCapture={moveSwipe} onPointerUpCapture={finishSwipe} onPointerCancelCapture={resetSwipe}
       onLostPointerCapture={event => {
-        // 자식의 암시적 캡처에서 표면으로 넘어가는 이벤트는 무시한다.
         if (event.target === event.currentTarget && swipe.current?.pointerId === event.pointerId) resetSwipe();
       }}>
       <h2 id="stock-search-title" className="sr-only">{label}</h2>

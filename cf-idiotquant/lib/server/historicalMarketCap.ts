@@ -8,7 +8,6 @@ const positive = (value: unknown) => {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 };
 
-// 날짜와 종목을 모두 대조한다. 인접 거래일의 시총으로 대체하지 않는다.
 export async function fetchHistoricalMarketCap(
   ticker: string, market: 'KR' | 'US', date: string,
   keys: { dataGoKr?: string }, request: typeof fetch = fetch, locale?: Locale,
@@ -34,7 +33,6 @@ export async function fetchHistoricalMarketCap(
     if (marketCap) return { marketCap, marketCapSource: 'data-go-kr' };
     return { marketCapError: t('marketCapMissing') };
   } catch {
-    // 외부 응답·URL에는 인증키가 포함될 수 있으므로 그대로 노출하지 않는다.
     return { marketCapError: t('marketCapFailed') };
   }
 }

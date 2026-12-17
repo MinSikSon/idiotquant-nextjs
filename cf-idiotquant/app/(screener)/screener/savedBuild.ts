@@ -1,6 +1,5 @@
 import { readDiscoveryCode } from './discovery';
 
-/** 투자 빌드에서 보는 시장. both 는 국내·미국을 함께 센다. */
 export type MarketView = 'KR' | 'US' | 'both';
 export type SavedScreenerBuild = { code: string; view: MarketView };
 

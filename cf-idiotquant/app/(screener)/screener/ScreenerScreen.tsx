@@ -72,9 +72,6 @@ import styles from "./screener.module.css";
 import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, CalendarDays, Loader2, Search, SlidersHorizontal, Info, X, Heart, Clock, Check, Lock, Plus } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 
-// =========================================================================
-// 상수 & 타입
-// =========================================================================
 const DAILY_PAGE_SIZE = 30;
 const loadMailingPoints = async (signal: AbortSignal): Promise<number | undefined> => {
     const result = await apiRequest("/billing/mailing", { signal });
@@ -83,20 +80,15 @@ const loadMailingPoints = async (signal: AbortSignal): Promise<number | undefine
 };
 const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] min-[360px]:grid-cols-[minmax(0,1fr)_3.75rem_3.5rem_3.25rem_44px] sm:grid-cols-[minmax(0,1fr)_4.25rem_3.25rem_3.25rem_44px] lg:grid-cols-[minmax(160px,2fr)_minmax(110px,1.25fr)_minmax(88px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_9.5rem]";
 
-// 비로그인에게 보여 주는 줄 수. 검색엔진과 처음 온 사람에게 "무엇이 나오는 화면인지"는
-// 보여 주되, 목록 전체는 계정이 있어야 본다.
 const PREVIEW_SIZE = 10;
 const BUILD_PREVIEW_SIZE = 10;
-// 국내·미국을 함께 보면 메일처럼 시장마다 상위 5종목씩 싣는다.
 const MARKET_PREVIEW_SIZE = 5;
-// 빌드 옆 미리보기가 보이는 너비. screener.module.css 의 .discoveryPreview 와 같다.
 const PREVIEW_QUERY = '(min-width: 1280px)';
 const subscribePreviewWidth = (onChange: () => void) => {
     const query = window.matchMedia(PREVIEW_QUERY);
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
 };
-// 체험 모드는 전체 스캔 대신 빌드마다 종목 수와 상위 종목만 받는다.
 type TrialScan = { total: number; counts: Record<string, number>; rows: Record<string, any>[]; scanDate: string | null };
 const loadTrialScan = (code: string) => (signal: AbortSignal): Promise<TrialScan> =>
     fetch(`/api/screener-trial?${new URLSearchParams({ r: code })}`, { signal }).then(response => {
@@ -106,14 +98,11 @@ const loadTrialScan = (code: string) => (signal: AbortSignal): Promise<TrialScan
 const loadSavedBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
     .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
 
-// 밸류에이션 필터 프리셋 (0 = 미적용)
-const PBR_MAX_PRESETS = [0.5, 0.7, 1.0];   // PBR 이하
-const PER_MAX_PRESETS = [5, 10, 15];        // PER 이하
-const ROE_MIN_PRESETS = [5, 10, 15];        // ROE(%) 이상
-const NCAV_MIN_PRESETS = [0.7, 1.0, 1.5];   // NCAV 비율 이상
+const PBR_MAX_PRESETS = [0.5, 0.7, 1.0];
+const PER_MAX_PRESETS = [5, 10, 15];
+const ROE_MIN_PRESETS = [5, 10, 15];
+const NCAV_MIN_PRESETS = [0.7, 1.0, 1.5];
 
-// 업종 분포 띠 색 — 앱 강조색(초록)에서 단계적으로 옅어지고, 마지막은 "그 외"용 중립색.
-// 두 테마 모두 같은 값을 쓴다: 채도가 있는 면 위에 흰 글씨라 바탕색이 바뀌어도 대비가 유지된다.
 const MIX_COLORS = ['#126557', '#218774', '#4a9d8b', '#78b5a6', '#93a89b', '#a8a29e'];
 
 const US_MKTCAP_PRESETS = [
@@ -121,7 +110,6 @@ const US_MKTCAP_PRESETS = [
     { label: "$100M+", value: 100 },
     { label: "$500M+", value: 500 },
 ];
-// 52주 구간에서 현재가 위치의 상한(%). 0=저점, 100=고점 → 낮게 잡을수록 저점권만 남는다.
 const W52_POS_PRESETS = [10, 25, 50];
 
 /** 시장 구분. KIS 는 "KOSPI"/"KOSDAQ"/"KONEX" 외에 "코스피" 같은 표기도 섞어 보낸다. */
@@ -138,17 +126,6 @@ interface Mix {
     topNames: string[];
 }
 
-/**
- * 비율 띠 하나 분량의 집계. 상위 top 개 + '그 외'.
- *
- * keyOf 가 빈 문자열을 주면 그 종목은 세지 않는다 — 업종이 비어 있는 종목이 "기타"라는
- * 이름으로 띠를 차지하는 것보다, 아예 빼고 분모를 줄이는 편이 정직하다.
- * 셀 게 4개도 안 되거나 종류가 하나뿐이면 띠를 그리지 않는다(null).
- *
- * top 은 업종처럼 종류가 수십 개일 때 띠와 범례가 감당 못 하는 걸 막는 장치다.
- * 전략 띠는 산점도 점 색의 범례를 겸하므로 자르지 않는다(Infinity) — '그 외'로 묶는 순간
- * 그 색의 점이 화면에서 설명되지 않는다.
- */
 function buildMix(list: any[], keyOf: (i: any) => string, colorAt: (idx: number, name: string) => string, top = 5): Mix | null {
     if (list.length < 4) return null;
     const counts = new Map<string, number>();
@@ -169,8 +146,6 @@ function buildMix(list: any[], keyOf: (i: any) => string, colorAt: (idx: number,
     return { segs, known, top3Pct: (top3 / known) * 100, topNames: sorted.slice(0, 3).map(([nm]) => nm) };
 }
 
-/** 비율 띠 한 줄. 좁은 화면에서는 띠 안에 이름을 넣을 자리가 없어 이름은 항상 아래 범례가 맡고,
-    띠 안에는 넉넉한 조각에만 퍼센트를 얹는다. */
 function MixRow({ label, mix, strategy = false }: { label: string; mix: Mix; strategy?: boolean }) {
     const t = useTranslations("screener");
     const strategyText = useStrategyText();
@@ -206,22 +181,17 @@ function MixRow({ label, mix, strategy = false }: { label: string; mix: Mix; str
         </div>
     );
 }
-// 거래대금·거래정지 판정은 배지와 같은 기준을 써야 하므로 LiquidityBadge 모듈에서 가져온다.
 
 
 // 백엔드 strategies + 프론트엔드 clientFilter 병합 (백엔드 미분류 종목도 표시)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
-// 단일 전략 선택 시 강조할 지표 컬럼 + 기준 충족 판정. 키는 전략의 기준이 되는 컬럼.
 type ViewMode = 'valuation' | 'table' | 'ratio';
 const DEFAULT_VIEW: ViewMode = 'valuation';
-// 기존 링크와 저장 설정에서 명시적으로 선택한 보기를 유지한다.
 const parseViewMode = (value: string | null | undefined): ViewMode =>
     value === 'ratio' ? 'ratio' : value === 'table' || value === 'card' ? 'table' : DEFAULT_VIEW;
 type MetricKey = "ncav_ratio" | "pbr" | "per" | "roe";
 type HighlightMap = Partial<Record<MetricKey, (i: any) => boolean>>;
-// 상세 분석 화면의 S-RIM 카드는 ROE를 당기순이익÷자본총계(연결 전체)로 계산해 값이 다르다.
-// 같은 이름으로 다른 값이 보이면 데이터 오류로 오해하므로 양쪽에 기준을 명시한다(문구는 screener.view.roeBasisHint).
 const STRATEGY_HIGHLIGHT: Record<string, HighlightMap> = {
     ncav:           { ncav_ratio: i => safeNum(i.ncav_ratio) >= 1.0 },
     near_ncav:      { ncav_ratio: i => safeNum(i.ncav_ratio) >= 0.7 && safeNum(i.ncav_ratio) < 1.0 },
@@ -234,7 +204,6 @@ const STRATEGY_HIGHLIGHT: Record<string, HighlightMap> = {
     balanced_value: { per: i => safeNum(i.per) > 5 && safeNum(i.per) < 15, pbr: i => safeNum(i.pbr) > 0 && safeNum(i.pbr) < 1.5 },
 };
 
-// 강조 컬럼의 값 span에 입힐 클래스 (기준 충족=초록 pill, 미달=중립 pill, 비대상=없음)
 function hlPillCls(highlight: HighlightMap | null, key: MetricKey, item: any): string {
     if (!highlight || !(key in highlight)) return "";
     return highlight[key]!(item)
@@ -264,8 +233,6 @@ const TOOLTIP_CLS =
     "data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 " +
     "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95";
 
-// =========================================================================
-// 전략 이름과 해당 종목 수를 함께 보여준다.
 function StrategyCell({ label, count, active, title, onClick }: {
     label: string;
     count: number;
@@ -281,9 +248,6 @@ function StrategyCell({ label, count, active, title, onClick }: {
     );
 }
 
-// =========================================================================
-// SortableHeader
-// =========================================================================
 function SortableHeader({ label, sortKey: key, currentKey, order, onToggle, relevant, title }: {
     label: string;
     sortKey: DiscoverySortKey;
@@ -316,9 +280,6 @@ function SortableHeader({ label, sortKey: key, currentKey, order, onToggle, rele
     );
 }
 
-// =========================================================================
-// TableRow — 목록 뷰 공통 행. 좁은 화면에서는 핵심 지표만 한 줄에 표시한다.
-// =========================================================================
 const TableRow = memo(function TableRow({ item, displayName, actions, isLiked, onToggleLike, highlight, comparison }: {
     item: any;
     displayName: string;
@@ -438,7 +399,6 @@ const TableRow = memo(function TableRow({ item, displayName, actions, isLiked, o
 const SAVED_SETS_KEY = 'screener:savedSets';
 interface SavedFilterSet { id: string; name: string; qs: string }
 
-// 서랍 카드 껍데기 — 라벨 + 우측에 "여기까지 좁히면 남는 개수"
 function DrawerCard({ label, remain, dashed, span2, children }: {
     label: string; remain?: number; dashed?: boolean; span2?: boolean; children: React.ReactNode;
 }) {
@@ -456,7 +416,6 @@ function DrawerCard({ label, remain, dashed, span2, children }: {
     );
 }
 
-// 서랍 안의 프리셋 칩 — 활성 값을 다시 누르면 해제
 function DrawerChip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
     return (
         <button
@@ -472,7 +431,6 @@ function DrawerChip({ active, onClick, children, title }: { active: boolean; onC
     );
 }
 
-// 체크박스 행 — 우측 −N 이 이 화면의 핵심. 어떤 조건이 결과를 많이 죽이는지 켜기 전에 알 수 있다.
 function DrawerCheck({ checked, onChange, label, delta }: {
     checked: boolean; onChange: (v: boolean) => void; label: string; delta: number;
 }) {
@@ -525,7 +483,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? EMPTY_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery?.recipe ?? null);
     const resultsRef = useRef<HTMLDivElement>(null);
-    // 국내·미국을 함께 보는지. 결과 표는 한 시장(country)씩 본다.
     const [bothMarkets, setBothMarkets] = useState(false);
     const [choosingMarket, setChoosingMarket] = useState(false);
     const previewVisible = useSyncExternalStore(subscribePreviewWidth, () => window.matchMedia(PREVIEW_QUERY).matches, () => false);
@@ -547,7 +504,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [selectedDate, setSelectedDate] = useState("latest");
     const weeklyPeriod = isAdmin && selectedDate.startsWith("weekly:") ? selectedDate.slice(7) : null;
     const requestedDate = isAdmin && !weeklyPeriod ? selectedDate : "latest";
-    // 비로그인 시 관심종목 사용 → 로그인 페이지로 유도 (복귀 URL 보존)
     const requireLogin = useCallback(() => {
         router.push(`/login?callbackUrl=${encodeURIComponent(`${path}${window.location.search}`)}`);
     }, [router, path]);
@@ -556,10 +512,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const likedList = useAppSelector(selectLikedList);
     const likedTickers = useMemo(() => new Set(likedTickersArr), [likedTickersArr]);
 
-    // URL query params → localStorage(전체 필터 스냅샷) 순 fallback으로 상태 초기화
-    // (다른 페이지 다녀와 URL 파라미터가 없어도 마지막 필터를 그대로 복원)
     const [saved] = useState(() => {
-        // 공개 미리보기에서 이어오면 이전 개인 필터 대신 명시한 조건부터 시작한다.
         if (discovery || sharedWorldcup || sharedBuild || fromSharedScreen || searchParams.get("from") === "preview" || typeof window === 'undefined') return {} as Record<string, any>;
         try { return JSON.parse(localStorage.getItem('screener:filters') || '{}') as Record<string, any>; }
         catch { return {} as Record<string, any>; }
@@ -567,7 +520,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [country, setCountry] = useState<"KR" | "US">(() =>
         sharedDiscovery?.country ?? ((searchParams.get('country') ?? saved.country) === 'US' ? 'US' : 'KR')
     );
-    // 금액 조건 표기 — 한국어는 기존 "500억"·"50M달러" 그대로, 영어·일본어는 그 언어 관습대로.
     const eokLabel = useCallback((value: number) => locale === 'ko'
         ? t("filter.eok", { value: String(value) })
         : formatKrw(value * 100_000_000, locale as 'en' | 'ja'), [locale, t]);
@@ -594,8 +546,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [etfCreationMode, setEtfCreationMode] = useState(() => rawSearchParams.get('createEtf') === '1');
     const [etfSelectionError, setEtfSelectionError] = useState('');
     const [comparisonSelection, setComparisonSelection] = useState<{ country: string; tickers: string[] }>({ country: "KR", tickers: [] });
-    // 분포·산점도는 유용하지만 매번 목록보다 먼저 읽을 정보는 아니다. 기본은 결과에
-    // 집중하고, 비교가 필요할 때만 같은 자리에서 펼친다.
     const [showInsights, setShowInsights] = useState(false);
     const [sortKey, setSortKey] = useState<DiscoverySortKey>(() => {
         const s = (searchParams.get('sort') ?? saved.sort) as DiscoverySortKey;
@@ -618,19 +568,16 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [excludeHalted, setExcludeHalted] = useState(() => initExclude('halted'));
     const [excludeManaged, setExcludeManaged] = useState(() => initExclude('managed'));
     const [excludeDelisting, setExcludeDelisting] = useState(() => initExclude('delisting'));
-    // 업종 다중 선택 (URL param: sectors, 쉼표 구분)
     const [sectors, setSectors] = useState<Set<string>>(() => {
         const urlS = searchParams.get('sectors');
         const src = urlS ?? (Array.isArray(saved.sectors) ? saved.sectors.join(',') : '');
         return new Set((src || '').split(',').map(v => v.trim()).filter(Boolean));
     });
-    // 시장 다중 선택 (URL param: markets, 쉼표 구분)
     const [markets, setMarkets] = useState<Set<string>>(() => {
         const urlM = searchParams.get('markets');
         const src = urlM ?? (Array.isArray(saved.markets) ? saved.markets.join(',') : '');
         return new Set((src || '').split(',').map(v => v.trim().toUpperCase()).filter(Boolean));
     });
-    // 52주 위치 상한 (%, URL param: w52)
     const [maxW52Pos, setMaxW52Pos] = useState<number>(() => initNum('w52', 'w52', W52_POS_PRESETS));
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterMethod, setFilterMethod] = useState<'manual' | 'worldcup' | 'build'>(fromSharedScreen ? 'manual' : sharedWorldcup ? 'worldcup' : sharedBuild ? 'build' : 'manual');
@@ -641,12 +588,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         button.focus();
     }, [filterMethod]);
 
-    // 시가총액 필터 (KR: 억원, US: 백만 달러, URL param: mincap)
-    // 시가총액 직접 입력값과 PBR 슬라이더의 중간값도 URL·저장 조합에서 그대로 복원해야
-    // 한다. 프리셋만 허용하면 750억·PBR 0.65처럼 사용자가 직접 고른 값이 재진입 때
-    // 조용히 사라져 "저장" 기능을 믿을 수 없게 된다.
     const [minMarketCap, setMinMarketCap] = useState<number>(() => initNum('mincap', 'mincap'));
-    // 밸류에이션 필터 (0 = 미적용)
     const [maxPbr, setMaxPbr] = useState<number>(() => initNum('maxpbr', 'maxpbr'));
     const [maxPer, setMaxPer] = useState<number>(() => initNum('maxper', 'maxper'));
     const [minRoe, setMinRoe] = useState<number>(() => initNum('minroe', 'minroe'));
@@ -661,7 +603,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         catch { return []; }
     });
 
-    // 묶어 보기 / 뷰 모드. 저장한 선택은 유지하고 첫 방문만 카드 보기로 시작한다.
     const [groupMode, setGroupMode] = useState<GroupMode>(() => {
         const v = (searchParams.get('group') ?? saved.group) as GroupMode;
         return (['sector', 'strategy'] as GroupMode[]).includes(v) ? v : 'none';
@@ -685,7 +626,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         };
     }, []);
 
-    // 날짜 목록은 관리자에게만 요청하고, 현재 시장의 일간·주간 스캔일만 선택지로 보여준다.
     const loadArchive = useCallback(async () => {
         const [result, weeklyResult] = await Promise.all([getScanDailyDates(country), getScanWeeklyPeriods(country)]);
         if (result?.success === false || weeklyResult?.success === false) throw new Error("scan dates unavailable");
@@ -710,12 +650,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         setSelectedDate("latest");
     }
 
-    // 로그인 여부와 관계없이 전체 종목에 필터·정렬을 적용한다.
     const scanRequest = useMemo(() => ({ date: requestedDate, weeklyPeriod, country }), [requestedDate, weeklyPeriod, country]);
     const loadScan = useCallback(() => dispatch(reqGetNcavDailyList(scanRequest)), [dispatch, scanRequest]);
     const { result: scan } = useClientQuery(sessionStatus === "loading" || trial ? null : loadScan, sessionStatus);
 
-    // 체험 모드의 결과. 고치는 중인 빌드(미리보기)와 적용한 빌드(결과 목록)를 따로 묻고, 같으면 한 번만 묻는다.
     const otherCountry: 'KR' | 'US' = country === 'KR' ? 'US' : 'KR';
     const draftCode = discoveryCode(country, draftRecipe);
     const otherDraftCode = discoveryCode(otherCountry, discoveryRecipeFor(otherCountry, draftRecipe));
@@ -913,7 +851,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return counts;
     }, [ncavDailyList.list]);
 
-    // 현재 필터 상태 스냅샷 — 목록·파생 카운트가 같은 입력을 쓰도록 한 곳에서 만든다
     const filters = useMemo<ScreenerFilters>(() => ({
         country,
         strategies: activeStrategyIds,
@@ -940,17 +877,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     }, [discovery, appliedRecipe, baseList, country, filters, customOrder, sortKey, sortOrder]);
     const filteredList = orderedResults.items;
 
-    // 묶기·복사·공유·결과 해석은 화면에서 볼 수 있는 결과를 함께 사용한다.
     const accessibleList = useMemo(() => isLoggedIn ? filteredList : filteredList.slice(0, PREVIEW_SIZE), [isLoggedIn, filteredList]);
 
-    // 조건 하나만 다르게 걸었을 때 남는 개수 — 서랍의 −N 표기용
     const countWith = useCallback(
         (override: Partial<ScreenerFilters>) => applyFilters(baseList, { ...filters, ...override }).length,
         [baseList, filters]
     );
 
-    // 그룹까지 누적 적용했을 때 남는 개수 — 서랍 카드 헤더의 →N개 표기용.
-    // 뒤 그룹은 기본값으로 되돌려 "여기까지 좁히면 이만큼 남는다"를 보여준다.
     const cumulativeCounts = useMemo(() => {
         const out = {} as Record<FilterGroupKey, number>;
         if (!filterOpen) return out;
@@ -962,11 +895,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return out;
     }, [baseList, filters, filterOpen]);
 
-    // 묶어 보기는 전체 결과를 대상으로 한다 — 페이지를 넘길 때마다 그룹 개수가 변하면
-    // "이 전략에 12개"라는 숫자를 믿을 수 없다. 대신 상위 2개 그룹만 펼쳐 DOM을 작게 유지한다.
     const groups = useMemo(() => buildGroups(accessibleList, groupMode), [accessibleList, groupMode]);
-    // 그룹 구성이 달라지면 펼침 상태를 다시 잡는다. groupMode 만 보면 필터를 바꿔 그룹이
-    // 통째로 바뀌었을 때 옛 키가 남아 "전부 접힘"이 된다.
     const groupSignature = (groups ?? []).map(g => g.key).join('|');
     const [previousGroupSignature, setPreviousGroupSignature] = useState(groupSignature);
     const [openGroups, setOpenGroups] = useState(() => defaultOpenGroups(groups));
@@ -975,8 +904,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         setOpenGroups(defaultOpenGroups(groups));
     }
 
-    // 묶기는 뷰 모드와 무관하게 같은 동작이라 props 를 한 번만 만든다 —
-    // 예전에는 데스크톱 표에만 붙어 있어서 기본 뷰(비율)와 폰에서는 눌러도 아무 일이 없었다.
     const groupedProps = {
         groups: groups ?? [],
         open: openGroups,
@@ -995,11 +922,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const visibleList = accessibleList.slice(0, displayCount);
     const hasMore = isLoggedIn && !groups && filteredList.length > displayCount;
 
-    // 결과 분포 — 지금 화면에 있는 목록 기준. 저PBR·NCAV 결과는 업황이 꺾인 산업 하나로
-    // 뒤덮이기 쉬운데, 표를 위에서부터 읽으면 그게 "싼 회사가 많다"로 보인다.
     const sectorMix = useMemo(() => buildMix(accessibleList, sectorOf, idx => MIX_COLORS[idx]), [accessibleList]);
-    // 전략도 같은 자리에서 본다. 예전에는 표 위 요약 카드가 따로 세었는데, 분포를 두 군데서
-    // 보여 주면 어느 쪽을 읽어야 할지 알 수 없어 한 카드로 합쳤다.
     const strategyMix = useMemo(
         () => buildMix(
             accessibleList,
@@ -1011,7 +934,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         [accessibleList]
     );
 
-    // 상세 필터가 열려 있을 때 단계별 남은 종목 수를 계산한다.
     const funnel = useMemo(() => {
         if (!filterOpen) return [];
         const none: ScreenerFilters = {
@@ -1036,7 +958,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         });
     }, [baseList, filters, filterOpen]);
 
-    // 단일 전략만 선택했을 때, 그 전략 기준 컬럼을 강조 (0개·복수 선택이면 강조 안 함)
     const highlightMap: HighlightMap | null =
         activeStrategyIds.size === 1 ? (STRATEGY_HIGHLIGHT[Array.from(activeStrategyIds)[0]] ?? null) : null;
 
@@ -1047,7 +968,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = trial ? !!trialApplied?.error : ncavDailyList.state === 'rejected';
 
-    // 넓은 화면에서 빌드 옆에 보이는 상위 10종목. 아직 적용하지 않은 빌드(draft)로 바로 바뀐다.
     const previewOf = useCallback((rows: Record<string, any>[], market: 'KR' | 'US', size: number) => {
         const { total, ranked } = topDiscovery(rows, market, draftRecipe, buildWords(discoveryText, market).reasons);
         return {
@@ -1055,7 +975,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             stocks: ranked.slice(0, size).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
         };
     }, [draftRecipe, discoveryText]);
-    // 체험 모드는 서버가 센 종목 수에 상위 종목만 받으므로 수는 서버 값을 쓴다.
     const trialPreview = useCallback((scan: TrialScan | undefined, market: 'KR' | 'US', size: number) => scan
         ? { ...previewOf(scan.rows, market, size), total: scan.total }
         : { stocks: [], total: null }, [previewOf]);
@@ -1065,10 +984,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : previewOf(baseList, country, bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE),
     [trial, trialPreview, trialDraft, discovery, scanLoading, resultsFailed, previewOf, baseList, country, bothMarkets]);
 
-    // 빌드 아래 종목 수는 메일 화면처럼 국내·미국을 함께 센다. 보고 있지 않은 시장은 최신 스캔을 따로 받는다.
     const loadOtherScan = useCallback((): Promise<{ data: Record<string, any>[] }> => getScanDailyList("latest", undefined, undefined, otherCountry), [otherCountry]);
     const { result: otherScan } = useClientQuery(discovery && !trial && sessionStatus !== "loading" ? loadOtherScan : null, `${otherCountry}:${sessionStatus}`);
-    // 미국 스캔 행은 이름이 티커뿐이라, 영문명을 채워야 우선주·지주사·ADR 스킬이 걸린다.
     const otherRows = useMemo(() => {
         const rows = otherScan?.data?.data;
         return rows && otherCountry === 'US' ? withUsEngNames(rows, ticker => usDirectory?.get(ticker)?.name) : rows;
@@ -1077,7 +994,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : bothMarkets && otherRows
         ? previewOf(otherRows, otherCountry, MARKET_PREVIEW_SIZE)
         : { stocks: [], total: null }, [trial, trialPreview, trialOther, bothMarkets, otherRows, previewOf, otherCountry]);
-    // 함께 볼 때만 하단 바와 스킬 시트에 시장별 수를 적는다.
     const marketCountFor = useMemo(() => discovery && !trial && bothMarkets ? (recipe: DiscoveryRecipe) => {
         const counts = {
             [country]: scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length,
@@ -1090,7 +1006,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
     ].sort((a, b) => a.country.localeCompare(b.country));
 
-    // 계정에 저장한 빌드. 공유 링크로 들어오지 않았으면 처음 한 번 불러온다.
     const { result: savedBuild } = useClientQuery(discovery && !sharedDiscovery && sessionStatus === "authenticated" ? loadSavedBuild : null, "saved-build");
     const [restoredBuild, setRestoredBuild] = useState(false);
     if (!restoredBuild && savedBuild?.data?.build) {
@@ -1127,7 +1042,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > discoveryBudget;
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
-    // 종목 비교는 관리자만 쓴다. 일반 사용자는 ETF 초안 담기 선택만 남는다.
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
     const compareMode = etfCreationMode || compareTickers.length > 0;
     const etfSourceList = (ncavDailyList.country === country ? ncavDailyList.list : []) as Record<string, any>[];
@@ -1223,16 +1137,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const isAllActive = activeStrategyIds.size === 0;
     const hasActiveNonStrategyFilters = excludeHoldings || excludeDeficit || excludePreferred || (country === 'US' && excludeAdr) || excludeChinaSmall || excludeChina || excludeLowLiquidity || excludeCashBurn || excludeOutliers || excludeHalted || excludeManaged || excludeDelisting || sectors.size > 0 || markets.size > 0 || maxW52Pos > 0 || minMarketCap > 0 || maxPbr > 0 || maxPer > 0 || minRoe > 0 || minNcav > 0 || minIncomeTax !== null || maxIncomeTax !== null || sortKey !== DEFAULT_SORT || sortOrder !== 'desc';
     const isFiltered = filteredList.length !== ncavDailyList.list.length;
-    // 업종 묶기는 응답에 sector/industry 가 있을 때만. 없으면 세그먼트에서 비활성.
     const hasSectorData = ncavDailyList.list.some((i: any) => i.sector ?? i.industry);
-    // 거래정지 판정은 stat_cls_code(58) 도 본다 → 둘 중 하나라도 있으면 손잡이를 띄운다.
     const hasHaltData = useMemo(() => baseList.some(i => i.temp_stop_yn != null || i.stat_cls_code != null), [baseList]);
-    // 관리종목은 전용 플래그(migration 0014) 우선, 옛 데이터는 stat_cls_code(51) 로도 잡힌다.
     const hasManagedData = useMemo(() => baseList.some(i => i.mang_issu_cls_code != null || i.stat_cls_code != null), [baseList]);
-    // 정리매매는 전용 플래그(sltr_yn)뿐이라 대체 경로가 없다.
     const hasDelistData = useMemo(() => baseList.some(i => i.sltr_yn != null), [baseList]);
     const hasW52Data = useMemo(() => baseList.some(i => w52Position(i) !== null), [baseList]);
-    // 시장 선택지 — 지금 목록에 실제로 있는 시장만, 종목이 많은 순으로.
     const marketOptions = useMemo(() => {
         const counts = new Map<string, number>();
         for (const i of baseList) {
@@ -1241,7 +1150,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         }
         return [...counts.entries()].sort((a, b) => b[1] - a[1]);
     }, [baseList]);
-    // 업종 선택지 — 지금 목록에 실제로 있는 업종만, 종목이 많은 순으로.
     const sectorOptions = useMemo(() => {
         const counts = new Map<string, number>();
         for (const i of baseList) {
@@ -1251,7 +1159,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return [...counts.entries()].sort((a, b) => b[1] - a[1]);
     }, [baseList]);
 
-    // 활성 조건에 걸린 컬럼은 초록 pill — 전략 기준이든 상세 필터든 규칙을 하나로 통일한다.
     const metricHighlight = useMemo<HighlightMap | null>(() => {
         const map: HighlightMap = { ...(highlightMap ?? {}) };
         if (minNcav > 0) map.ncav_ratio = i => safeNum(i.ncav_ratio) >= minNcav;
@@ -1261,7 +1168,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return Object.keys(map).length > 0 ? map : null;
     }, [highlightMap, minNcav, maxPbr, maxPer, minRoe]);
 
-    // 현재 걸려 있는 상세 조건 목록 — 서랍 카운트·빈 결과 제안이 공유한다
     const activeConditions = useMemo(() => ([
         minIncomeTax !== null && { label: t("filter.taxMin", { amount: amountLabel(minIncomeTax) }), override: { minIncomeTax: null }, clear: () => setMinIncomeTax(null) },
         maxIncomeTax !== null && { label: t("filter.taxMax", { amount: amountLabel(maxIncomeTax) }), override: { maxIncomeTax: null }, clear: () => setMaxIncomeTax(null) },
@@ -1288,8 +1194,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     ].filter(Boolean) as { label: string; override: Partial<ScreenerFilters>; clear: () => void }[]),
     [t, amountLabel, country, minMarketCap, maxPbr, maxPer, minNcav, minRoe, minIncomeTax, maxIncomeTax, excludeDeficit, excludeHoldings, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, maxW52Pos, sectors, markets]);
 
-    // 결과가 0개일 때 — "무엇을 풀면 몇 개가 돌아오는지"를 짚어준다. 그냥 "없습니다"로 끝내면
-    // 어떤 조건이 결과를 죽였는지 사용자가 하나씩 꺼보며 찾아야 한다.
     const emptySuggestion = useMemo(() => {
         if (filteredList.length > 0 || activeConditions.length === 0) return null;
         return activeConditions
@@ -1298,7 +1202,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             .sort((a, b) => b.count - a.count)[0] ?? null;
     }, [filteredList.length, activeConditions, countWith]);
 
-    // 상세 필터만 초기화 — 전략 선택은 남긴다 (전략은 "무엇을 보는지", 필터는 "얼마나 좁히는지")
     const clearDetailFilters = useCallback(() => {
         setMinMarketCap(0); setMaxPbr(0); setMaxPer(0); setMinRoe(0); setMinNcav(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
@@ -1375,7 +1278,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         setSelectedDate("latest");
         setMarkets(new Set());
         setSectors(new Set());
-        // 두 시장의 시가총액 입력 단위가 달라 이전 값을 옮길 수 없다.
         setMinMarketCap(0);
         setMinIncomeTax(null); setMaxIncomeTax(null);
         setExcludeAdr(false); setExcludeChinaSmall(false); setExcludeChina(false); setExcludeLowLiquidity(false); setExcludeCashBurn(false); setExcludeOutliers(false);
@@ -1408,10 +1310,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         }).catch(() => null);
         addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
     };
-    // 하단 바 버튼은 빌드를 계정에 저장한다. 옆 미리보기가 없는 화면에서는 결과도 바로 보여 준다.
     const applyFromBar = () => {
         if (discoveryOverBudget) return;
-        // 체험 모드는 빌드를 저장하지 않고 결과만 연다.
         if (!trial) {
             void saveBuild();
             if (previewVisible) return;
@@ -1762,7 +1662,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         if (maxW52Pos > 0)   chips.push({ key: 'w52',  label: t("filter.w52Low", { value: maxW52Pos }), clear: () => { setMaxW52Pos(0); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (sectors.size > 0) chips.push({ key: 'sec', label: t("filter.sectorCount", { count: sectors.size }), clear: () => { setSectors(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
                         if (markets.size > 0) chips.push({ key: 'mkt', label: t("filter.marketList", { markets: Array.from(markets).join('·') }), clear: () => { setMarkets(new Set()); setDisplayCount(DAILY_PAGE_SIZE); } });
-                        // 전략은 옵션의 ‘전체’에서 해제한다. 정렬·관심을 초기화하는 경로는 유지한다.
                         if (chips.length === 0 && !hasActiveNonStrategyFilters) return null;
                         return (
                             <div className="pb-2.5 flex items-center gap-1.5 min-w-0">
@@ -2461,9 +2360,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     );
 }
 
-// =========================================================================
-// 페이지 내보내기
-// =========================================================================
 export default function ScreenerPage(props: ScreenerScreenProps) {
     return (
         <Suspense fallback={

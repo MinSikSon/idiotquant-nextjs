@@ -16,7 +16,6 @@ export async function GET(request: Request) {
     const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
     if (!base) return NextResponse.json({ error: t("serverConfigPending") }, { status: 503 });
     try {
-        // The scanner materializes each strategy once; requests read only the stored small list.
         const response = await fetch(`${base}/scan/home?country=${country}`);
         const result = await response.json();
         const snapshot: HomeStockPreview = result?.data;

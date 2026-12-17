@@ -77,27 +77,21 @@ export const filterSlice = createAppSlice({
     initialState,
     reducers: (create) => ({
         setDefaultStrategy: create.reducer((state, action: PayloadAction<string>) => {
-            // console.log(`[setDefaultStrategy]`)
             state.step0.defaultStrategy = action.payload;
         }),
         setPer: create.reducer((state, action: PayloadAction<any>) => {
-            // console.log(`[setPer]`)
             state.step1.per = action.payload;
         }),
         setPbr: create.reducer((state, action: PayloadAction<any>) => {
-            // console.log(`[setPbr]`)
             state.step1.pbr = action.payload;
         }),
         setCapitalizationMin: create.reducer((state, action: PayloadAction<any>) => {
-            // console.log(`[setCapitalization]`)
             state.step2.capitalizationMin = action.payload;
         }),
         setCapitalization: create.reducer((state, action: PayloadAction<any>) => {
-            // console.log(`[setCapitalization]`)
             state.step2.capitalization = action.payload;
         }),
         setNetIncome: create.reducer((state, action: PayloadAction<boolean>) => {
-            // console.log(`[setCapitalization]`)
             state.step3.netIncome = action.payload;
         }),
     }),

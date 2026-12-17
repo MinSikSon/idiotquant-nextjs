@@ -37,21 +37,16 @@ import {
     ReferenceLine,
 } from "recharts";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 type SortKey = 'name' | 'ncav_ratio' | 'last_price' | 'return_pct' | 'pbr' | 'per';
 type SortOrder = 'asc' | 'desc';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 
-// 각 뷰 탭에 대한 사용 설명
 type ViewTabId = 'history' | 'portfolio' | 'stocks';
-// 문구는 사전 backtest.help.<탭>.title·desc 에 있다.
 
 
 
-// ─── SortableHeader ───────────────────────────────────────────────────────────
 
 function SortTh({ label, sortKey: key, current, order, onToggle }: {
     label: string; sortKey: SortKey; current: SortKey; order: SortOrder;
@@ -74,7 +69,6 @@ function SortTh({ label, sortKey: key, current, order, onToggle }: {
     );
 }
 
-// ─── DrillDown Panel ──────────────────────────────────────────────────────────
 
 function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate, entryPrice, entryMarketCap, splitAdjusted, currentLstnMap }: {
     name: string; ticker: string;
@@ -101,7 +95,6 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
             .map(d => {
                 let return_pct: number;
                 if (splitAdjusted && entryMarketCap && entryMarketCap > 0 && d.lstn_stcn && d.lstn_stcn > 0) {
-                    // entryMarketCap은 억원, last_price는 원 → ×100_000_000 변환
                     return_pct = Math.round((d.last_price * d.lstn_stcn / (entryMarketCap * 100_000_000) - 1) * 10000) / 100;
                 } else {
                     return_pct = Math.round((d.last_price / entryPrice - 1) * 10000) / 100;
@@ -225,7 +218,6 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
     );
 }
 
-// ─── Portfolio Overview Chart ─────────────────────────────────────────────────
 
 function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
     result: PortfolioResult | null;
@@ -324,7 +316,6 @@ function PortfolioOverviewChart({ result, loading, strategy, synthetic }: {
     );
 }
 
-// ─── Portfolio Simulation Chart ───────────────────────────────────────────────
 
 function PortfolioChart({ result, loading, strategy }: {
     result: PortfolioResult | null;
@@ -546,7 +537,6 @@ function PortfolioChart({ result, loading, strategy }: {
     );
 }
 
-// ─── Portfolio Snapshot Chart (이후 날짜 데이터 없을 때 대체 표시) ────────────
 
 interface SnapshotEntry {
     ticker: string;
@@ -569,16 +559,13 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
     const t = useTranslations("backtest");
     const locale = useLocale();
     const strategyText = useStrategyText();
-    // portfolioResult.candidates 가 있으면 filteredTickers 로 교차 필터, 없으면 fallbackCandidates(이미 filteredList 기반)
     const effectiveCandidates = useMemo(() => {
         if ((result?.candidates?.length ?? 0) > 0) {
-            // 필터가 전체를 포함하는 경우(no-op) vs 일부를 제외하는 경우 모두 처리
             return result!.candidates.filter(c => filteredTickers.has(c.ticker));
         }
         return fallbackCandidates;
     }, [result, fallbackCandidates, filteredTickers]);
 
-    // 전체 후보 수는 원본 API 값 우선, fallback 시 filteredList 기준
     const effectiveCount = result?.candidate_count ?? effectiveCandidates.length;
 
     const snapshotData: SnapshotEntry[] = useMemo(() => {
@@ -746,7 +733,6 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
     );
 }
 
-// ─── Main content ─────────────────────────────────────────────────────────────
 
 const EMPTY_DAILY_LIST: DailyItem[] = [];
 
@@ -754,7 +740,6 @@ function BacktestContent() {
     const t = useTranslations("backtest");
     const locale = useLocale();
     const strategyText = useStrategyText();
-    // 시가총액 하한 표기 — 한국어는 기존 프리셋 이름("500억+") 그대로, 영어·일본어는 그 언어 관습대로.
     const capLabel = (eok: number) => locale === "ko"
         ? (MKTCAP_PRESETS.find(p => p.value === eok)?.label ?? t("eokPlus", { value: String(eok) }))
         : `${formatKrw(eok * 100_000_000, locale as "en" | "ja")}+`;
@@ -783,13 +768,10 @@ function BacktestContent() {
     const [excludeDeficit,      setExcludeDeficit]      = useState(false);
     const [filterOpen,          setFilterOpen]          = useState(false);
 
-    // 날짜별 전체 종목 리스트 캐시 (히스토리 탭 필터 집계용, 분리 지연 로드)
     const dailyListRequests = useRef(new Map<string, Promise<DailyItem[]>>());
     const dailyListCache       = useRef<Map<string, DailyItem[]>>(new Map());
-    // 히스토리 탭 날짜별 리스트 로딩 진행 상태 (캐시된 날짜 수)
     const [historyLoadedCount, setHistoryLoadedCount] = useState(0);
 
-    // Load the date archive and latest prices once per visit.
     const loadLatestPrices = useCallback(async () => {
         void dispatch(reqGetNcavDailyDates());
         const res: { data?: { ticker: string; last_price: number; lstn_stcn?: number }[] } = await getScanDailyAll('latest');
@@ -812,7 +794,6 @@ function BacktestContent() {
         setSelectedDate(datesState.dates[0].scan_date);
     }
 
-    // Date selections and history prefetch share the same cache and in-flight request.
     const loadDailyList = useCallback((date: string) => {
         const cached = dailyListCache.current.get(date);
         if (cached) return Promise.resolve(cached);
@@ -855,7 +836,6 @@ function BacktestContent() {
         if (ticker !== selectedStock) setStockSelection(ticker ? { date: selectedDate, ticker } : null);
     }
 
-    // Keep the simulation for this date after the user first opens the tab.
     const [simulation, setSimulation] = useState({ date: selectedDate, requested: false });
     if (simulation.date !== selectedDate || (!simulation.requested && viewTab === 'portfolio')) {
         setSimulation({ date: selectedDate, requested: viewTab === 'portfolio' });
@@ -877,8 +857,6 @@ function BacktestContent() {
         && datesState.dates.length > 0
         && selectedDate === datesState.dates[0].scan_date;
 
-    // 단일 종목이 현재 공통 필터를 통과하는지 판정 (filteredList + 히스토리 날짜별 집계 공용).
-    // applyReturn: 수익률 필터 적용 여부 (최신일은 수익률 ~0 이라 제외).
     const matchesFilters = useCallback((item: DailyItem, applyReturn: boolean): boolean => {
         if (searchQuery.trim()) {
             const q = searchQuery.trim().toLowerCase();
@@ -908,8 +886,6 @@ function BacktestContent() {
         return true;
     }, [searchQuery, filterStrategies, filterStrategyMode, minMarketCap, excludeHoldings, excludeDeficit, filterNcav, filterReturn, filterPbr, filterPer, currentPriceMap, splitAdjusted, currentLstnMap]);
 
-    // Bar chart data (chronological).
-    // 날짜별 리스트가 캐시되면 공통 필터 통과 종목 수를, 아직 미도착이면 서버 집계 합계(임시)를 표시.
     const latestDateForChart = datesState.dates[0]?.scan_date;
     const chartData = useMemo(() =>
         [...datesState.dates].reverse().map(d => {
@@ -924,10 +900,8 @@ function BacktestContent() {
                 filtered: filteredCnt !== null,
             };
         }),
-    // historyLoadedCount: 캐시 갱신 시 재계산 (ref 변경은 리렌더를 트리거하지 않으므로)
     [datesState.dates, matchesFilters, historyLoadedCount, latestDateForChart]);
 
-    // 7. 히스토리 탭: 날짜별 전체 리스트를 지연 로드 (분리 로드 · 동시성 제한 · 캐시 재사용)
     const loadHistory = useCallback(async (signal: AbortSignal) => {
         const missing = datesState.dates.map(d => d.scan_date).filter(dt => !dailyListCache.current.has(dt));
         let idx = 0;
@@ -948,20 +922,17 @@ function BacktestContent() {
     }, [datesState.dates, loadDailyList]);
     const { result: history } = useClientQuery(viewTab === 'history' && datesState.dates.length ? loadHistory : null);
 
-    // Filtered list — 모든 필터 조건 적용 (선택 기준일)
     const filteredList = useMemo(
         () => historicalList.filter(i => matchesFilters(i, !isLatestDate)),
         [historicalList, matchesFilters, isLatestDate]
     );
 
-    // Fallback candidates — filteredList 기반으로 필터 조건 반영
     const fallbackCandidates = useMemo(() =>
         filteredList
             .filter(item => item.last_price > 0)
             .map(item => ({ ticker: item.ticker, name: item.name, start_price: item.last_price, start_market_cap: item.market_cap })),
     [filteredList]);
 
-    // 필터 적용 ticker set (portfolioResult.candidates 교차 필터링에 사용)
     const filteredTickers = useMemo(() => new Set(filteredList.map(i => i.ticker)), [filteredList]);
 
     const portfolioTickers = useMemo(() => {
@@ -993,7 +964,6 @@ function BacktestContent() {
     const { result: supplemental } = useClientQuery(viewTab === 'portfolio' && portfolioTickers !== '[]' ? loadSupplementalPrices : null);
     if (supplemental?.data && supplementalPrices !== supplemental.data) setSupplementalPrices(supplemental.data);
 
-    // Sorted table rows
     const sortedList = useMemo(() => {
         const list = [...filteredList];
         list.sort((a, b) => {
@@ -1046,7 +1016,6 @@ function BacktestContent() {
         return counts;
     }, [historicalList]);
 
-    // Summary stats
     const stats = useMemo(() => {
         if (filteredList.length === 0) return null;
         const cnt = filteredList.length;
@@ -1071,7 +1040,6 @@ function BacktestContent() {
         ? `${latestScanDate.slice(0, 4)}.${latestScanDate.slice(4, 6)}.${latestScanDate.slice(6, 8)}(${getDayKor(latestScanDate, locale)})`
         : null;
 
-    // 시계열 부족 시 현재가 기준 보간 결과 (항상 차트 표시용)
     const augmentedPortfolioResult = useMemo(() => {
         if (!selectedDate) return null;
         return augmentPortfolioResult(
@@ -1504,7 +1472,7 @@ function BacktestContent() {
                             </div>
                         )}
 
-                        </> /* end 히스토리 탭 */
+                        </>
                         )}
 
                         {/* ── 포트폴리오 탭 ── */}
@@ -1515,7 +1483,6 @@ function BacktestContent() {
                                     <Loader2 size={22} className="animate-spin text-brand-ink/50" />
                                 </div>
                             ) : augmentedPortfolioResult ? (
-                                /* 항상 시계열 시뮬레이션 차트 표시 (데이터 부족 시 현재가 보간) */
                                 <>
                                     {(portfolioResult?.time_series?.length ?? 0) < 2 && (
                                         <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 px-4 py-3">
@@ -1538,7 +1505,6 @@ function BacktestContent() {
                                     />
                                 </>
                             ) : (
-                                /* 후보 없음 또는 가격 데이터 없음 */
                                 <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-6 flex flex-col items-center justify-center gap-2 text-center">
                                     <Info size={20} className="text-neutral-300" />
                                     <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("noData")}</p>
@@ -1569,7 +1535,7 @@ function BacktestContent() {
                                     />
                                 </>
                             )}
-                        </> /* end 포트폴리오 탭 */
+                        </>
                         )}
 
                         {/* ── 종목 목록 탭 ── */}
@@ -1873,7 +1839,6 @@ function BacktestContent() {
     );
 }
 
-// ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function BacktestPage() {
     const t = useTranslations("backtest");

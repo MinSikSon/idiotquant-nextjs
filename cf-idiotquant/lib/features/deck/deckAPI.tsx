@@ -1,4 +1,3 @@
-// 카드 게임 덱 API — 계정별 보유 카드 (백엔드 /user/deck)
 
 export interface DeckCardSnapshot {
     ticker: string;
@@ -33,14 +32,11 @@ async function deckRequest(subUrl: string, method = "GET", body?: object) {
     }
 }
 
-// 내 덱 목록: [{ ticker, name, card }]
 export const getDeck = () => deckRequest("/user/deck");
 
-// 카드 추가 (같은 종목이면 수집 개수 +1). added: 수집 성공, count: 누적 개수
 export const addDeckCard = (card: DeckCardSnapshot) =>
     deckRequest("/user/deck", "POST", { ticker: card.ticker, name: card.name, card });
 
-// 내 지갑: { coins, best_streak }
 export const getWallet = () => deckRequest("/user/wallet");
 
 // 중복 카드(count-1장까지) 코인 전환. gained: 획득 코인, remaining: 전환 후 개수
@@ -48,7 +44,6 @@ export const getWallet = () => deckRequest("/user/wallet");
 export const convertDupes = (ticker: string, amount: number, tone: string) =>
     deckRequest("/user/wallet", "POST", { action: "convert", ticker, amount, tone });
 
-// 상점 구매용 코인 차감. coins: 차감 후 잔액
 export const spendCoins = (cost: number) =>
     deckRequest("/user/wallet", "POST", { action: "spend", cost });
 

@@ -2,7 +2,6 @@ import { annualKrIncomeRows, annualUsReport, latestFirst } from "./financialPeri
 
 export const ONE_HUNDRED_MILLION = 100000000;
 
-// 이미 억 단위인 값을 조/억으로 포맷 (접미사 없음)
 export function fmtJoEok(eok: number): string {
   const abs = Math.abs(eok);
   const sign = eok < 0 ? "-" : "";
@@ -16,7 +15,6 @@ export function fmtJoEok(eok: number): string {
   return `${sign}${Math.round(abs).toLocaleString()}억`;
 }
 
-// 원 단위 값을 조/억 원으로 포맷
 export function fmtEok(won: number): string {
   const abs = Math.abs(won);
   const sign = won < 0 ? "-" : "";
@@ -50,7 +48,6 @@ export interface ValuationResult {
   footerNotice: string;
 }
 
-// Finnhub 인터페이스 바인딩
 interface FinnhubFinancialsAsReportedDataReportCommonType {
     label: string;
     value: string;
@@ -87,19 +84,14 @@ export interface FinnhubFinancialsAsReportedType {
     annualData?: FinnhubFinancialsAsReportedDataType[];
 }
 
-// ============================================================================
-// [재무 데이터 안전 추출 헬퍼 함수 - us-gaap_ 접두사 완벽 대응]
-// ============================================================================
 export function findFinnhubValue(list: FinnhubFinancialsAsReportedDataReportCommonType[], targetConcepts: string[], fallback = 0): number {
     if (!Array.isArray(list)) return fallback;
 
-    // 비교 편의를 위해 찾고자 하는 concept 목록에서 'us-gaap_'을 제거한 순수 이름들을 준비합니다.
     const cleanTargets = targetConcepts.map(c => c.replace(/^us-gaap_/, ""));
 
     for (const target of cleanTargets) {
         const item = list.find(i => {
             if (!i.concept) return false;
-            // 리포트 데이터에 들어있는 concept에서도 'us-gaap_' 접두사를 제거하고 비교합니다.
             const cleanItemConcept = i.concept.replace(/^us-gaap_/, "");
             return cleanItemConcept === target;
         });
@@ -111,9 +103,6 @@ export function findFinnhubValue(list: FinnhubFinancialsAsReportedDataReportComm
     return fallback;
 }
 
-// ============================================================================
-// [1] 한국 주식 가치 평가 모델 연산 세트 (KRX)
-// ============================================================================
 
 export function calculateKrNcav(kiBS: any, kiChart: any): ValuationResult {
     const balanceSheet = latestFirst<any>(kiBS?.output)[0];
@@ -186,8 +175,6 @@ export function calculateKrSRIM(kiBS: any, kiIS: any, kiChart: any, baseKe: numb
         headers: ["요구수익률 (Ke)", "기대 수익률", "적정 주가"],
         rows,
         metrics: [
-            // "(연결)"을 붙여 스크리너의 ROE(EPS÷BPS, 지배주주 기준)와 구분한다 —
-            // 같은 이름으로 다른 값이 보이면 데이터 오류로 오해하게 된다(아래 footerNotice 로 근거 설명).
             { label: "ROE (연결)", value: `${ROE.toFixed(2)}%` },
             { label: "자본총계", value: `${fmtEok(total_cptl)}` },
             { label: "현재가", value: `${prpr.toLocaleString()}원` }
@@ -310,14 +297,10 @@ export function calculateKrPbrBand(kiBS: any, kiChart: any): ValuationResult {
     };
 }
 
-// ============================================================================
-// [2] 미국 주식 가치 평가 모델 연산 세트 (NYSE/NASDAQ)
-// ============================================================================
 
 export function calculateUsNcav(finnhub: FinnhubFinancialsAsReportedType, detail: any): ValuationResult | string {
     const bs = latestFirst(finnhub?.data)?.[0]?.report?.bs ?? [];
     
-    // us-gaap_ 유무와 상관없이 매칭 처리
     const cras = findFinnhubValue(bs, ["AssetsCurrent"], NaN);
     const lblt = findFinnhubValue(bs, ["Liabilities", "LiabilitiesTotal"], NaN);
     

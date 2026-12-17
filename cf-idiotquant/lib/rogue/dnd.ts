@@ -22,42 +22,26 @@
 
 import { Rng } from "./rng";
 
-/** 능력 보정 — `(능력치 − 10) ÷ 2` 내림. 10~11 이면 0, 16 이면 +3, 8 이면 −1. */
 export function abilityMod(score: number): number {
     return Math.floor((score - 10) / 2);
 }
 
-/** 숙련 보너스 — 레벨 1~4 는 +2, 5~8 은 +3, 네 레벨마다 하나씩. */
 export function proficiency(level: number): number {
     return 2 + Math.floor((Math.max(1, level) - 1) / 4);
 }
 
-/** 굴림에 얹히는 운 — 유리는 두 번 굴려 높은 쪽, 불리는 낮은 쪽. */
 export type Luck = "normal" | "advantage" | "disadvantage";
 
 export interface Attack {
     hit: boolean;
-    /** 때리는 쪽이 굴린 눈. 유리·불리면 두 개다. */
     rolls: number[];
-    /** 때리는 쪽이 실제로 쓴 눈. */
     roll: number;
     total: number;
-    /** 자연 1이 아니면서 최종 명중값이 20 이상 — 공격력 주사위를 두 번 굴린다. */
     crit: boolean;
-    /** 자연 1 — 대실패, 보정이 아무리 커도 빗나간다. */
     fumble: boolean;
     luck: Luck;
 }
 
-/**
- * D&D식 명중 굴림 하나 — **d20 + 보정이 고정 명중 난이도 이상이면 맞는다.**
- *
- * **최종 명중값 20 이상은 대성공이고 자연 1은 대실패다.** 대성공은 명중 난이도와
- * 무관하게 맞는다. 자연 1은 보정이 아무리 커도 빗나간다.
- *
- * 유리·불리는 때리는 쪽에만 붙는다. 자는 놈을 치는 것은 내 몫이 좋아지는 일이지
- * 그놈이 더 굴리는 일이 아니다.
- */
 export function attackRoll(bonus: number, difficulty: number, rng: Rng, luck: Luck = "normal"): Attack {
     const rolls = [rng.rnd(20) + 1];
     if (luck !== "normal") rolls.push(rng.rnd(20) + 1);
@@ -73,7 +57,6 @@ export function attackRoll(bonus: number, difficulty: number, rng: Rng, luck: Lu
     return { hit: crit || (!fumble && total >= difficulty), rolls, roll, total, crit, fumble, luck };
 }
 
-/** 예전 수비 굴림의 평균값을 고정 문턱으로 옮긴 D&D식 명중 난이도. */
 export function hitDifficulty(defenseBonus: number): number {
     return 11 + defenseBonus;
 }
@@ -89,14 +72,6 @@ export function pierce(power: number, defense: number): number {
     return Math.max(0, power - defense);
 }
 
-/**
- * **공격력**을 굴린다 — 무기 주사위 + 보정. 여기서 상대의 방어력을 빼면 피해다(`pierce`).
- *
- * **치명타면 주사위를 두 번 굴리고 보정은 한 번만 얹는다.** 보정까지 두 배로 하면
- * 힘센 캐릭터의 치명타가 걷잡을 수 없이 커진다.
- *
- * 깎여서 0 밑으로 내려가면 0 이다. 「맞았는데 0」은 드물지만 있는 일이다.
- */
 export function damageRoll(
     dice: string,
     bonus: number,
@@ -109,7 +84,6 @@ export function damageRoll(
     return { rolled, total: Math.max(0, sum + bonus) };
 }
 
-/** 유리와 불리는 **서로 지운다** — 5판의 규칙. 둘 다 있으면 그냥 굴린다. */
 export function luckOf(advantages: boolean[], disadvantages: boolean[]): Luck {
     const up = advantages.some(Boolean);
     const down = disadvantages.some(Boolean);

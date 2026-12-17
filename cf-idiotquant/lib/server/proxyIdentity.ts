@@ -8,7 +8,6 @@ const EXCLUDED_HEADERS = new Set([
 
 export class ProxyIdentityError extends Error {
     status: number;
-    /** errors 사전 키. 화면 문장은 응답을 만드는 쪽이 요청 언어로 옮긴다. */
     reason: 'sessionExpired' | 'signingKeyMissing';
     code?: string;
     constructor(status: number, reason: ProxyIdentityError['reason'], code?: string) { super(reason); this.status = status; this.reason = reason; this.code = code; }

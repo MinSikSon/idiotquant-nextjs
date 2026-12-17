@@ -38,7 +38,6 @@ export async function GET(request: Request) {
         const date = valuationDate(latest.data[0]?.scan_date);
         if (!date) return Response.json({ data: null }, { headers });
 
-        // The cached “latest” list serves screener candidates. The dated scan also includes stocks outside that list.
         const query = new URLSearchParams({ country, date: date.replaceAll('-', ''), strategy: 'all',
             limit: '2500', sort: 'ncav_ratio', order: 'desc' });
         const snapshot = await scan(`/scan/daily?${query}`);

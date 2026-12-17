@@ -252,7 +252,6 @@
   .tab { transition: none; }
 }
 
-/* 발굴 현황: 제목과 지표를 한 작업판에 묶는다. */
 .overview {
   overflow: hidden;
   border: 1px solid rgb(163 163 163 / .65);
@@ -276,7 +275,6 @@
   .overviewMetric .overviewDate { font-size: 1.25rem; }
 }
 
-/* 결과 제목, 보기 전환과 데이터 행을 하나의 작업 영역으로 연결한다. */
 .resultsWorkbench {
   min-width: 0;
   overflow: hidden;
@@ -301,7 +299,6 @@
   background: var(--service-panel);
 }
 .resultsWorkbench .resultPanel { background: var(--service-panel); }
-/* 스크리너 전용: 종이빛 바탕과 선명한 테두리의 리서치 작업판. */
 .page, .marketMenu, .stockMenu {
   --screener-paper: var(--service-canvas);
   --screener-panel: var(--service-panel);
@@ -486,7 +483,6 @@
 :global(.dark) .overviewIntro p, :global(.dark) .overviewMetric > :is(span, label), :global(.dark) .overviewMetric small, :global(.dark) .page .tab { color: var(--service-muted); }
 :global(.dark) .page .tab[aria-pressed="true"], :global(.dark) .page .tab[data-state="active"] { color: var(--service-ink); }
 
-/* 상세 필터와 보조 화면에서 같은 버튼, 테두리, 선택 상태를 사용한다. */
 .action, .actionPrimary, .actionQuiet, .drawerChip {
   display: inline-flex;
   min-height: 44px;
@@ -677,7 +673,6 @@
   .drawerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* 주요 실행 버튼의 아래쪽 면은 누르는 동안 안쪽으로 들어간다. */
 .actionPrimary, .actionRaised {
   --screener-button-edge: var(--service-action-ink);
   box-shadow: inset 0 0 0 1px var(--screener-button-edge), inset 0 -3px var(--screener-button-edge);
@@ -736,7 +731,6 @@
 }
 .discoveryResults { scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); }
 
-/* 넓은 데스크톱에서만 투자 빌드 오른쪽에 상위 종목을 미리 보인다. 좁으면 아래 빌드 결과로 본다. */
 .discoveryPreview { display: none; }
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
@@ -769,7 +763,6 @@
 .previewMarket h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 800; }
 .previewMarket h3 span { color: var(--service-muted); font-weight: 600; }
 .previewMarketActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-/* 국내·미국을 함께 볼 때 모바일 ‘빌드 결과 보기’가 어느 시장 결과를 볼지 묻는다. */
 .marketChoiceDim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 35%); }
 .marketChoice {
     position: fixed; inset: auto 0 0; z-index: 61; display: grid; gap: 8px;

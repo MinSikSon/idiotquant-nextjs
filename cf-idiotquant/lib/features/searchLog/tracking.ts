@@ -15,7 +15,6 @@ export function searchLogFromQuote(ticker: string, isUs: boolean, quote: any, na
     return { ticker: ticker.trim().toUpperCase(), name: name.trim() || ticker, isUs };
 }
 
-// 성공한 기록만 쿨다운에 넣는다. 저장소가 차단된 브라우저에서도 검색은 계속된다.
 export async function recordSearchOnce(
     entry: SearchLogEntry,
     post: (entry: SearchLogEntry) => Promise<any>,

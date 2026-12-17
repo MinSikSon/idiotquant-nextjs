@@ -37,7 +37,6 @@ type SearchContext = {
   guideTrigger: boolean;
   locked: boolean;
   researchGranted: boolean;
-  /** 리서치를 연 이용권의 만료 시각. 자동 갱신 구독·얼리액세스는 null. */
   researchExpiresAt: string | null;
 };
 const Context = createContext<SearchContext | null>(null);
@@ -64,7 +63,6 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   const researchGranted = !!userId && access.userId === userId && access.granted;
   const researchExpiresAt = researchGranted ? access.expiresAt : null;
   const locked = !(adminPicker || researchGranted);
-  // 잠긴 회원도 검색은 하되, 고른 종목은 페이지 전용 동작 대신 종목 분석 잠금 화면으로 보낸다.
   const config = locked ? undefined : pageConfig;
   const checkAccess = useCallback(async (signal: AbortSignal) => {
     if (!userId) return;
@@ -86,7 +84,6 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
   const openSearch = useCallback(() => {
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // 클릭 안에서 렌더링하고 포커스해야 iOS에서도 키보드가 열린다.
     flushSync(() => setOpenFor({ pathname, userId }));
   }, [pathname, userId]);
   const close = useCallback(() => setOpenFor(undefined), []);
@@ -117,7 +114,6 @@ export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const defaultLabel = useTranslations("search")("title");
   const menuLabel = useTranslations("nav")("analyzeStocks");
-  // 메뉴에서는 기본 검색을 "종목 분석"으로 부른다. 페이지 전용 검색(잔고 종목 검색 등)은 그 이름을 유지한다.
   const text = inMenu && label === defaultLabel ? menuLabel : label;
   const className = inMenu
     ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"

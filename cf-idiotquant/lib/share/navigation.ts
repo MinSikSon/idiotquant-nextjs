@@ -2,7 +2,6 @@ import { snapshotStockName } from './presentation';
 import type { ResultSnapshot } from './snapshot';
 import { shareText, type ShareT } from './text';
 
-/** `labelKey`·`descriptionKey` 는 `share` 사전의 키 — 화면이 자기 언어로 읽는다. */
 export const SHARE_SERVICE_PAGES = [
   {
     kind: 'screener',
@@ -24,13 +23,11 @@ export const SHARE_SERVICE_PAGES = [
   },
 ] as const;
 
-/** 스냅샷 제목 "{이름} 분석 결과" 에서 종목 이름만 꺼낸다. 접미사는 만든 사람의 언어를 따른다. */
 export function analysisSubject(snapshot: ResultSnapshot): string {
   const suffix = shareText(snapshot.locale ?? 'ko')('snapAnalysisSuffix');
   return snapshot.title.endsWith(suffix) ? snapshot.title.slice(0, -suffix.length) : snapshot.title;
 }
 
-/** `t` 는 화면(받는 사람)의 언어, 종목 이름은 스냅샷에서 온다. */
 export function shareServiceTarget(snapshot: ResultSnapshot, t: ShareT = shareText('ko')) {
   const copy = {
     screener: {

@@ -11,13 +11,11 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
     const shared = readDiscoveryCode(new URL(request.url).searchParams.get("r"));
     if (!shared) return Response.json({ error: true }, { status: 400, headers: privateHeaders });
-    // 화면과 같은 포인트를 넘는 빌드는 주소를 직접 고쳐 와도 종목을 주지 않는다.
     const signedIn = !!(await auth())?.user?.id;
     if (!withinTrialPoints(shared.recipe, signedIn)) {
         return Response.json({ error: true, points: trialPoints(signedIn) }, { status: 403, headers: privateHeaders });
     }
     try {
-        // 공유 빌드 화면(/build)·메일 미리보기와 같은 이름으로 스캔을 읽는다.
         const rows = await loadMailingScan(shared.country, "member-mailing");
         return Response.json({ ...trialScan(rows, shared.country, shared.recipe), scanDate: latestScanDate(rows) }, { headers: privateHeaders });
     } catch {

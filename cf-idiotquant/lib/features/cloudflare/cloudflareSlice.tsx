@@ -61,16 +61,13 @@ export const cloudflareSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[getCloudFlareUserInfo] pending`);
                     state.userInfo.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[getCloudFlareUserInfo] fulfilled`, `typeof action.payload:`, typeof action.payload, `action.payload:`, action.payload);
                     state.userInfo = action.payload;
                     state.userInfo.state = "fulfilled";
                 },
                 rejected: (state) => {
-                    // console.log(`[getCloudFlareUserInfo] rejected`);
                     state.userInfo.state = "rejected";
                 }
             }
@@ -81,18 +78,12 @@ export const cloudflareSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[setCloudFlareUserInfo] updating`);
                     state.userInfo.state = "updating"
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[setCloudFlareUserInfo] updated`, `typeof action.payload:`, typeof action.payload, `action.payload:`, action.payload);
                     state.userInfo.state = "updated";
-                    // state.id = action.payload['id'];
-                    // state.nickName = action.payload['name'];
-                    // state.info = action.payload['info'];
                 },
                 rejected: (state) => {
-                    // console.log(`[setCloudFlareUserInfo] update-rejected`);
                     state.userInfo.state = "update-rejected"
                 }
             }
@@ -103,11 +94,9 @@ export const cloudflareSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[getStarredStocks] pending`);
                     state.starredStocks.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[getStarredStocks] fulfilled`, `typeof action.payload:`, typeof action.payload, `action.payload:`, action.payload);
                     if (action.payload.msg && "need kakao login" == action.payload.msg) {
                         state.starredStocks.state = "rejected";
                     }
@@ -116,7 +105,6 @@ export const cloudflareSlice = createAppSlice({
                     }
                 },
                 rejected: (state) => {
-                    // console.log(`[getStarredStocks] rejected`);
                     state.starredStocks.state = "rejected";
                 }
             }
@@ -127,23 +115,17 @@ export const cloudflareSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[setCloudFlareStarredStocks] pending`);
                     state.starredStocks.state = "pending"
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[setCloudFlareStarredStocks] fulfilled`, `typeof action.payload:`, typeof action.payload, `action.payload:`, action.payload);
                     if (action.payload.msg && "need kakao login" == action.payload.msg) {
                         state.starredStocks.state = "rejected";
                     }
                     else {
                         state.starredStocks = { ...state.starredStocks, state: "fulfilled", starredStock: action.payload };
                     }
-                    // state.id = action.payload['id'];
-                    // state.nickName = action.payload['name'];
-                    // state.info = action.payload['info'];
                 },
                 rejected: (state) => {
-                    // console.log(`[setCloudFlareStarredStocks] rejected`);
                     state.starredStocks.state = "rejected"
                 }
             }

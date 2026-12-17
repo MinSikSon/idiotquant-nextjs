@@ -15,7 +15,6 @@ import PayAppPaymentHistory, { type PayAppPayment, type Payment, type RefundResu
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
 type PayAppSdk = {
-    // payapp-lite.js 의 setTarget 은 this 를 돌려주지 않아 체인으로 이을 수 없다.
     setTarget(target: string): void;
     payrequest(params: Record<string, string>): void;
 };
@@ -24,7 +23,6 @@ type BillingData = {
     payments: Payment[];
     payappPayments?: PayAppPayment[];
     returnStatus: "paid" | "pending" | "canceled" | null;
-    // 바꾸기 제안: 결제 후 7일 안의 이용권을 더 긴 이용권으로 바꾸면 워커가 refundAmount 를 자동 환불한다.
     payapp?: { userid: string; upgrade?: { orderId: string; plan: PassPlan; refundAmount: number; until: string } | null };
     alerts?: { status: "active" | "expired" | "canceled"; expiresAt: string; provider?: string; sessionId: string } | null;
 };
@@ -56,7 +54,6 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     const passDay = dayDateFor(locale);
     const submitting = useRef(false);
     const [billing, setBilling] = useState<BillingData | null>(null);
-    // 결제 정보를 받은 시각. 지금 이용 중인 이용권은 이 시각으로 고른다.
     const [loadedAt, setLoadedAt] = useState(0);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
@@ -65,7 +62,6 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
     const [redirecting, setRedirecting] = useState(false);
     const [checkoutError, setCheckoutError] = useState("");
     const [plan, setPlan] = useState(initialPlan);
-    // 이미 이용 중이면 결제 칸을 접어 두어 실수로 다시 사지 않게 한다.
     const [extending, setExtending] = useState(false);
 
     const loadBilling = useCallback(async (signal: AbortSignal) => {
@@ -81,7 +77,6 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                 setLoadError(result.error);
             }
             setLoading(false);
-            // 결제 직후에는 페이앱 통보가 늦게 올 수 있어 잠시 다시 확인한다.
             const shouldRetry = result.success ? result.data.returnStatus === "pending" : Boolean(returnedSessionId);
             if (!shouldRetry || attempt === 10) return;
             await waitForBillingRetry(signal);
@@ -117,7 +112,6 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
             const returnUrl = new URL(order.returnurl, window.location.origin);
             if (researchDestination) returnUrl.searchParams.set("research", researchDestination.href);
             try {
-                // 팝업 차단을 피하려고 현재 창에서 결제창으로 이동한다.
                 sdk.setTarget("_self");
                 sdk.payrequest({
                     userid: order.userid,
@@ -130,7 +124,6 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
                     returnurl: returnUrl.href,
                     var1: order.var1,
                     smsuse: "y",
-                    // 휴대전화 결제는 당월만 취소돼 환불정책을 지키기 어려워 받지 않는다.
                     openpaytype: "card,kakaopay,naverpay,tosspay,applepay,rbank,myaccount",
                     checkretry: "y",
                 });
@@ -147,10 +140,8 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
 
     const pass = billing?.alerts;
     const active = pass?.status === "active";
-    // 새 이용권은 페이앱 이용권 뒤에만 이어 붙는다. 예전 테스트 이용권과는 따로 시작한다.
     const stacking = active && pass?.provider === "payapp";
     const pending = billing?.returnStatus === "pending";
-    // 환불한 결제는 빼고 가장 최근 결제. 페이앱 결제는 영수증(payments)에도 있으므로 한 번만 센다.
     const payappIds = new Set(billing?.payappPayments?.map(payment => payment.orderId));
     const latestPayment = billing && [
         ...(billing.payappPayments ?? []).filter(payment => payment.refund.status !== "refunded")
@@ -158,13 +149,11 @@ export default function PayAppCheckout({ returnedSessionId, researchDestination,
         ...billing.payments.filter(payment => !payappIds.has(payment.stripe_session_id))
             .map(payment => ({ id: payment.stripe_session_id, paidAt: payment.paid_at, amount: amountFor(locale, payment) })),
     ].sort((a, b) => Date.parse(b.paidAt) - Date.parse(a.paidAt))[0];
-    // 지금 이용 중인 이용권의 결제. 이어 산 페이앱 이용권은 기간이 지금을 포함하는 결제다.
     const currentId = !active ? undefined : pass.provider === "payapp"
         ? billing?.payappPayments?.find(({ startsAt, endsAt, refund }) => refund.status !== "refunded" && startsAt && endsAt
             && Date.parse(startsAt) <= loadedAt && loadedAt < Date.parse(endsAt))?.orderId
         : pass.sessionId;
     const showCheckout = !active || extending;
-    // 고른 기간이 바꿀 수 있는 이용권보다 길면 연장 대신 바꾸기로 결제한다.
     const upgrade = billing?.payapp?.upgrade;
     const switching = upgrade && passPlans[plan].days > passPlans[upgrade.plan].days ? upgrade : null;
     const switchedRefund = billing?.payappPayments?.find(payment => payment.orderId === switching?.orderId)?.refund;

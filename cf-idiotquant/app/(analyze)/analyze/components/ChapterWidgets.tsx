@@ -9,20 +9,16 @@ import { cn } from '@/lib/utils';
 import styles from '../analyze.module.css';
 
 export type Chapter = 'strategy' | 'metrics' | 'risk' | 'financials';
-/** 위젯이 여는 판. 결론(cover)과 내 빌드(build)는 장 번호가 없다. */
 export type Pane = Chapter | 'cover' | 'build';
 export const CHAPTERS = ['strategy', 'metrics', 'risk', 'financials'] as const;
 const number = (chapter: Chapter) => CHAPTERS.indexOf(chapter) + 1;
 
-/** 위젯에 들어가는 요약 값. 값이 아직 없으면 '—' 를 넣는다. */
 export interface ChapterSummary {
   conclusion: Conclusion | null;
   price: string;
   fair: string;
-  /** 현재가보다 높게 본 모형 수 / 계산된 모형 수 */
   models: string;
   range: { price: number; median: number; low: number; high: number } | null;
-  /** 내 빌드와 비교 위젯의 본문. 로그인 전이면 buildHref(로그인)로 보낸다. */
   build: ReactNode;
   buildHref: string | null;
   risk: ReactNode;
@@ -42,7 +38,6 @@ function Head({ chapter, label, small }: { chapter: Chapter; label: string; smal
   );
 }
 
-// 현재가(마름모)와 적정가(동그라미)를 모형 범위 띠 위에 올린다. 결론 카드 막대의 축소판이다.
 function RangeBar({ range }: { range: NonNullable<ChapterSummary['range']> }) {
   const t = useTranslations('analysis.conclusion');
   const start = Math.min(range.low, range.price), end = Math.max(range.high, range.price);

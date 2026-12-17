@@ -59,7 +59,6 @@ export function PriceFairTrend({ market, ticker, price, fair }: { market: Market
   const gridStep = [1, 2, 2.5, 5, 10].map(scale => scale * step).find(size => (high + pad - (low - pad)) / size <= 4) ?? step * 10;
   const grid = Array.from({ length: 5 }, (_, index) => Math.ceil((low - pad) / gridStep) * gridStep + index * gridStep)
     .filter(value => value <= high + pad);
-  // 값이 빠진 분기에서 선을 끊는다.
   const line = (pick: (index: number) => number | null) => points.map((_, index) => {
     const value = pick(index);
     if (value === null) return '';

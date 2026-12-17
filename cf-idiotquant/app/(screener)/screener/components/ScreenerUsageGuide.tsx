@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 
 const topics = ["guideStrategies", "guideFilters", "guideRisk", "guideWatch", "guideCompare"] as const;
 
-/** 종목 비교는 관리자만 쓰므로 그 안내도 관리자에게만 보인다. */
 export default function ScreenerUsageGuide({ isAdmin }: { isAdmin: boolean }) {
   const t = useTranslations("screener");
     return (

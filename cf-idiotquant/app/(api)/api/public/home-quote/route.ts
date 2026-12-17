@@ -42,7 +42,6 @@ export async function GET(request: Request) {
             return { price, per: ratio(isUs ? row?.perx : row?.per), pbr: ratio(isUs ? row?.pbrx : row?.pbr), expiresAt: Date.now() + ttlSeconds * 1000 };
         });
 
-        // 서버에서 이미 보낸 시간만큼 CDN 캐시의 수명도 줄인다.
         const remaining = Math.max(0, Math.floor((quote.expiresAt - Date.now()) / 1000));
         return Response.json({ price: quote.price, per: quote.per, pbr: quote.pbr }, {
             headers: { 'Cache-Control': `public, max-age=0, s-maxage=${remaining}` },

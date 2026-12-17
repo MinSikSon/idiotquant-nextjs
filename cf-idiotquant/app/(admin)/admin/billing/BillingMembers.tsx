@@ -9,21 +9,18 @@ import { apiRequest } from "@/lib/features/apiRequest";
 const billingStatuses = ["none", "pending", "active", "expired", "canceled"] as const;
 type Status = (typeof billingStatuses)[number];
 
-/** 결제 화면의 날짜·금액 표기. 요청 언어로 쓴다. */
 export function useBillingFormat() {
     const locale = useLocale();
     return useMemo(() => ({
         date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }),
         amount({ amount, currency }: { amount: number; currency: string }) {
             const formatter = new Intl.NumberFormat(locale, { style: "currency", currency });
-            // Stripe의 ISK, UGX 금액 표기는 소수점 두 자리를 사용합니다.
             const digits = ["isk", "ugx"].includes(currency) ? 2 : formatter.resolvedOptions().maximumFractionDigits ?? 2;
             return formatter.format(amount / 10 ** digits);
         },
     }), [locale]);
 }
 
-/** 이용권 상태 이름. 사전(admin.billing.status)에서 요청 언어로 읽는다. */
 export function useBillingStatusLabels() {
     const t = useTranslations("admin.billing.status");
     return Object.fromEntries(billingStatuses.map(status => [status, t(status)])) as Record<Status, string>;
@@ -43,7 +40,6 @@ export type BillingMember = {
 
 type MemberPage = { members: BillingMember[]; nextAfter: string | null };
 
-/** `/admin/users` 의 한 줄. 이용권 목록에 없는 가입·로그인 정보만 골라 계정 ID 로 붙인다. */
 type AccountInfo = { id: string; nickname?: string | null; role: string; createdAt: number | null; lastLoginAt: number | null };
 
 const day = (seconds: number | null, locale: string) => seconds ? new Date(seconds * 1000).toLocaleDateString(locale) : "—";
@@ -57,7 +53,6 @@ const badgeTones = {
     off: "border-neutral-300 bg-neutral-100 text-neutral-700 dark:border-border-subtle-dark dark:bg-surface-dark-hover dark:text-neutral-300",
 };
 
-/** 이용권·결제·취소 상태 배지. 활성·완료는 초록, 대기는 주황, 나머지는 회색. */
 export function StatusBadge({ tone, children }: { tone: keyof typeof badgeTones; children: ReactNode }) {
     return <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold ${badgeTones[tone]}`}>{children}</span>;
 }
@@ -83,7 +78,6 @@ async function loadAccounts() {
     if (result.success) return new Map((result.users as AccountInfo[]).map(user => [user.id, user]));
 }
 
-// 회원 목록에는 결제일이 없다. 이용권의 계정별 첫 결제일을 모은다.
 async function loadFirstSubscriptions(signal: AbortSignal) {
     const first = new Map<string, string>();
     for (let offset: number | null = 0; offset !== null && !signal.aborted;) {

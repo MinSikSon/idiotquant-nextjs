@@ -5,19 +5,6 @@ import { useTranslations } from "next-intl";
 import { Check, AlertCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/* ─────────────────────────────────────────────────────────────────────────
-   토스트 — 화면 오른쪽 위에서 미끄러져 들어오고 스스로 사라진다.
-
-   두 벌이 있었다. components/balance/shared.tsx 의 것(잔고·매매창이
-   쓰던 것)과 analyze 가 따로 가진 것이다. 생김새는 거의 같은데 들어오는
-   방향(오른쪽/위)과 아이콘 유무가 달라서, 같은 서비스 안에서 화면마다 알림이
-   다르게 나타났다. 여기로 모은다.
-
-   남긴 쪽은 shared 의 것이다 — 쓰는 곳이 여섯 군데로 더 많았고 아이콘이 있어
-   성공·실패가 색뿐 아니라 모양으로도 갈린다(색만으로 가르면 색각 이상에서
-   구분이 사라진다). analyze 에만 있던 것 둘은 가져왔다: 토스트별 표시 시간과,
-   좁은 화면에서 토스트가 화면 끝에 붙지 않게 하는 좌우 여백.
-   ───────────────────────────────────────────────────────────────────────── */
 
 export type ToastType = "success" | "error" | "info" | "warning";
 
@@ -62,7 +49,6 @@ const TONES: Record<ToastType, string> = {
 export const ToastNotification = memo(({ toast, onRemove }: { toast: ToastItem; onRemove: (id: string) => void }) => {
   const t = useTranslations("common");
   return (
-  // 바깥 상자가 수명을 쥔다 — 안쪽의 들어오는 연출이 끝나는 신호와 이름으로 가른다.
   <div
     className="expire"
     style={{ "--expire-ms": `${toast.duration}ms` } as React.CSSProperties}

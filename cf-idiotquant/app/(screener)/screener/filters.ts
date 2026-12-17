@@ -20,7 +20,6 @@ export const safeNum = (v: any): number => { const n = Number(v); return isNaN(n
 export const isPreferredStock = (name: string, ticker = "", country: "KR" | "US" = "KR"): boolean =>
     country === "US"
         ? /\b(preferred|depositary shares)\b/i.test(name) || /[.-]P[A-Z]?$/.test(ticker.toUpperCase())
-        // 국내 보통주 코드는 0으로 끝나고 우선주는 5·7·9·K 등으로 끝난다. 이름만 보면 '이오플로우'를 우선주로 오판한다.
         : /^[0-9A-Z]{6}$/i.test(ticker.trim()) ? !ticker.trim().endsWith("0") : /\d*우[A-C]?$/.test((name ?? "").trim());
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -65,17 +64,13 @@ export function resolveStrategies(item: Record<string, any>): string[] {
 export const primaryStrategyOf = (i: any): string =>
     STRATEGY_PRESETS.find(p => p.clientFilter?.(i))?.id ?? resolveStrategies(i)[0] ?? "";
 
-// 미국 종목은 한글 표시명 대신 영문 원명으로 종목 유형을 판별한다.
 const filterNameOf = (item: { eng_name?: string; name?: string }, country: "KR" | "US"): string =>
     (country === "US" ? item.eng_name?.trim() : "") || item.name || "";
 
-/** 미국 스캔 행은 이름이 티커뿐이라 ADR·지주사를 가릴 수 없다. 증권사 종목 마스터의 영문명을 채운다.
- *  스크리너와 메일이 같은 함수를 써야 같은 빌드가 같은 종목을 거른다. */
 export function withUsEngNames<T extends { ticker?: unknown; eng_name?: string }>(list: T[], engNameOf: (ticker: string) => string | undefined): T[] {
     return list.map(item => ({ ...item, eng_name: item.eng_name?.trim() || engNameOf(String(item.ticker ?? "").trim().toUpperCase()) }));
 }
 
-/* ── 필터 ─────────────────────────────────────────────────────── */
 
 export interface ScreenerFilters {
     country?: "KR" | "US";
@@ -86,7 +81,6 @@ export interface ScreenerFilters {
     excludePreferred: boolean;
     excludeAdr: boolean;
     excludeChinaSmall?: boolean;
-    /** 크기와 관계없이 본사가 중국·홍콩인 미국 상장 종목을 뺀다. */
     excludeChina?: boolean;
     excludeLowLiquidity?: boolean;
     excludeCashBurn?: boolean;
@@ -184,8 +178,6 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
 
     if (f.sectors.size > 0) out = out.filter(item => f.sectors.has(sectorOf(item)));
     if (f.markets.size > 0) out = out.filter(item => f.markets.has(marketOf(item)));
-    // KR의 과거 수집 누락은 기존 동작대로 통과시킨다. US는 수집 누락이 흔하므로
-    // 선택한 수치 조건에서 값이 없는 종목을 제외해야 필터 결과를 믿을 수 있다.
     if (f.minTrAmt > 0) out = out.filter(item => { const v = scanTradingAmount(item, country); return v === null ? country === "KR" : v >= f.minTrAmt; });
     if (f.maxW52Pos > 0) out = out.filter(item => { const v = w52Position(item); return v === null ? country === "KR" : v <= f.maxW52Pos; });
     if (f.excludeHalted) out = out.filter(item => !isHalted(item));
@@ -195,7 +187,6 @@ export function applyFilters(list: Record<string, any>[], f: ScreenerFilters): R
     return out;
 }
 
-/* ── 정렬 ─────────────────────────────────────────────────────── */
 
 export type DiscoverySortKey = "ticker" | "ncav_ratio" | "per" | "pbr" | "roe" | "market_cap" | "last_price";
 export type SortOrder = "asc" | "desc";
@@ -230,7 +221,6 @@ export function sortList(list: Record<string, any>[], sortKey: DiscoverySortKey,
     return list;
 }
 
-// 0·음수도 유효한 금액 조건이며, 빈 값은 미적용이다.
 export function parseIncomeTaxBound(raw: unknown): number | null {
     if (raw == null || String(raw).trim() === "") return null;
     const value = Number(raw);

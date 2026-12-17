@@ -15,9 +15,7 @@ interface DelistingRiskProps {
   showHistory: boolean;
   kiBS: any;
   kiIS: any;
-  /** 참고 결과라는 안내. 결론 제목 바로 밑에 붙인다. */
   notice?: string;
-  /** 위젯에 넣을 종합 판정 한 단어만 낸다. */
   summary?: boolean;
   compact?: boolean;
 }
@@ -32,16 +30,14 @@ interface Criterion {
   law: string;
 }
 
-// ── 연도별 영업이익 요약 ─────────────────────────────────────────────
 interface OpYear {
-  year: string;   // "YYYY"
-  op: number;     // 영업이익 (억원)
-  rev: number;    // 매출액 (억원)
-  sgna: number;   // 판관비 (억원)
-  nonOpInc: number; // 영업외수익 (억원)
+  year: string;
+  op: number;
+  rev: number;
+  sgna: number;
+  nonOpInc: number;
 }
 
-// ── 의심 신호 ────────────────────────────────────────────────────────
 interface SuspicionFlag {
   label: string;
   desc: ReactNode;
@@ -66,7 +62,6 @@ const OVERALL_CONFIG = {
   },
 } as const;
 
-// ── 영업이익 추이 바 (최대 절대값 기준 정규화) ───────────────────────
 function OpBar({ val, max }: { val: number; max: number }) {
   const pct = max > 0 ? Math.min(Math.abs(val) / max, 1) * 100 : 0;
   const isPos = val >= 0;
@@ -94,7 +89,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
     const rawPeriods: any[] = annualKrIncomeRows<any>(kiIS);
     if (!bs || rawPeriods.length === 0) return null;
 
-    // ── IS: 최신순 정렬 ───────────────────────────────────────────────
     const periods = [...rawPeriods].sort((a, b) =>
       String(b.stac_yymm ?? "").localeCompare(String(a.stac_yymm ?? ""))
     );
@@ -113,7 +107,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
 
     const criteria: Criterion[] = [];
 
-    // ── 1. 자본잠식률 ────────────────────────────────────────────────
     if (cpfn > 0) {
       const rate = ((cpfn - totalCptl) / cpfn) * 100;
       let status: CriterionStatus;
@@ -136,7 +129,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       criteria.push({ label: t("capitalImpairment"), value: "—", status: "—", note: t("capitalMissing"), law: t("bothMarkets") });
     }
 
-    // ── 2. 영업이익 (최신 1개년) ─────────────────────────────────────
     criteria.push({
       label: t("operatingIncome"),
       value: fmt(bsopPrti),
@@ -145,7 +137,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       law: t("kospiRule"),
     });
 
-    // ── 3. 당기순이익 ────────────────────────────────────────────────
     criteria.push({
       label: t("netIncome"),
       value: fmt(thtrNtin),
@@ -154,7 +145,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       law: "참고지표", // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     });
 
-    // ── 4. 매출액 ────────────────────────────────────────────────────
     {
       let status: CriterionStatus;
       let note: string;
@@ -170,7 +160,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       criteria.push({ label: t("revenue"), value: saleAccount > 0 ? formatEok(saleAccount) : "—", status, note, law: t("bothMarkets") });
     }
 
-    // ── 5. 유동비율 ─────────────────────────────────────────────────
     if (flowLblt > 0) {
       const ratio = (cras / flowLblt) * 100;
       criteria.push({
@@ -184,7 +173,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       criteria.push({ label: t("currentRatio"), value: "—", status: "—", note: t("noCurrentLiabilities"), law: "참고지표" }); // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     }
 
-    // ── 영업이익 연속 이력 + 관리종목 회피 의심 분석 ────────────────
     const opYears: OpYear[] = periods.slice(0, 5).map(p => ({
       year: String(p.stac_yymm ?? "").slice(0, 4),
       op:      Number(p.bsop_prti    ?? 0),
@@ -193,7 +181,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       nonOpInc: Number(p.bsop_non_ernn ?? 0),
     }));
 
-    // 최신연도 기준 직전 N년 연속 손실 카운트
     let prevLossCount = 0;
     for (let i = 1; i < opYears.length; i++) {
       if (opYears[i].op < 0) prevLossCount++;
@@ -203,14 +190,11 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
     const curOp  = opYears[0];
     const prevOp = opYears[1] ?? null;
 
-    // 관리종목 회피 의심 패턴: 직전 3년 이상 손실 + 현재년 흑자전환
     const isAvoidancePattern = curOp.op > 0 && prevLossCount >= 3;
 
-    // 의심 신호 목록
     const flags: SuspicionFlag[] = [];
 
     if (isAvoidancePattern) {
-      // ① 마진이 극미 (영업이익률 < 0.5%)
       if (curOp.rev > 0 && (curOp.op / curOp.rev) * 100 < 0.5) {
         flags.push({
           label: t("thinMargin"),
@@ -218,7 +202,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
         });
       }
 
-      // ② 판관비 급감 (전년 대비 30%+ 감소)
       if (prevOp && prevOp.sgna > 0 && curOp.sgna > 0) {
         const sgnaDrop = (prevOp.sgna - curOp.sgna) / prevOp.sgna;
         if (sgnaDrop >= 0.30) {
@@ -233,7 +216,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
         }
       }
 
-      // ③ 매출 감소 중 흑자전환
       if (prevOp && prevOp.rev > 0 && curOp.rev < prevOp.rev) {
         flags.push({
           label: t("revenueDownProfit"),
@@ -244,7 +226,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
         });
       }
 
-      // ④ 영업외수익이 영업이익보다 큼 (영업이익의 질 낮음)
       if (curOp.nonOpInc > curOp.op && curOp.nonOpInc > 0) {
         flags.push({
           label: t("nonOperatingHigh"),
@@ -253,7 +234,6 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
       }
     }
 
-    // 연속 손실 상태 요약 (현재년 포함)
     let consLossStatus: "위험" | "주의" | "양호" | "—" = "양호"; // i18n-ignore 상태·근거 코드값, 화면은 statusLabel 로 번역
     let consLossCount = 0;
     for (const y of opYears) {

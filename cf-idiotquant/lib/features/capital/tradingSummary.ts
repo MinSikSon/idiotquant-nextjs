@@ -1,6 +1,5 @@
 import type { TradingLog, UsCapitalStockItem } from "./capitalSlice";
 
-/** 누락된 가격·수량을 0원 체결로 취급하지 않는다. */
 export function executionAmount(log: TradingLog): number | null {
     const price = numericValue(log.stck_prpr);
     const quantity = numericValue(log.ORD_QTY);
@@ -15,7 +14,6 @@ export function numericValue(value: unknown): number | null {
     return Number.isFinite(number) ? number : null;
 }
 
-/** 체결 당시 그룹 정보가 없으므로 현재 소속이 유일하게 확인되는 종목만 연결한다. */
 export function currentLogGroup(log: TradingLog, stocks: UsCapitalStockItem[], country: "KR" | "US"): string | null {
     const symbol = country === "KR" ? log.stock_code || log.symbol : log.symbol;
     if (!symbol) return null;
@@ -39,7 +37,6 @@ export function executionTotals(logs: TradingLog[]) {
     return { buy, sell, missing };
 }
 
-/** 원화 포인트를 종목별 1주 예산과 비교한다. 풀 합계로 주문 가능량을 계산하지 않는다. */
 export function stockBudgetProgress(stock: UsCapitalStockItem, country: "KR" | "US", exchangeRate?: number) {
     const price = numericValue(stock.condition?.LastPrice);
     const rate = country === "KR" ? 1 : numericValue(exchangeRate);
@@ -54,7 +51,6 @@ export function stockBudgetProgress(stock: UsCapitalStockItem, country: "KR" | "
     };
 }
 
-/** Stored cursor addresses the complete stock_list, before inactive stocks are skipped. */
 export function tradingCursorIndex(value: unknown, length: number): number | null {
     if (value === null || value === undefined || value === "" || length <= 0) return null;
     const index = Number(value);

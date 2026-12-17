@@ -3,7 +3,6 @@ import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { krStockCode, krStockDisplayName } from "@/lib/utils/krStockNames";
 import { parseStockKey, scanPath, scanSnapshot } from "@/lib/utils/newsletterValuation";
 
-/** 잠긴 회원이 검색한 종목. 적정가는 매일 스캔한 종가로 계산하고, 스캔이 없으면 scan 이 null 이다. */
 export type SearchedPick = {
     ticker: string; name: string; us: boolean;
     scan: { date: string; price: number; fair: number | null } | null;

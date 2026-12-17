@@ -9,11 +9,9 @@ export async function googleAuthenticate(
     formData: FormData,
 ) {
     try {
-        // await signIn('credentials', formData);
         await signIn('google');
     } catch (error) {
         if (error instanceof AuthError) {
-            // return '로그인 실패'
             return (await getTranslations('login'))('googleFailed')
         }
         throw error;

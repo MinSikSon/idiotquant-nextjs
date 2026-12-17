@@ -99,9 +99,7 @@ interface Props {
   showHistory: boolean;
   finnhubData: any;
   usDetail: any;
-  /** 참고 결과라는 안내. 결론 제목 바로 밑에 붙인다. */
   notice?: string;
-  /** 위젯에 넣을 종합 판정 한 단어만 낸다. */
   summary?: boolean;
   compact?: boolean;
 }
@@ -144,7 +142,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
 
     const criteria: Criterion[] = [];
 
-    // 1. 주가
     if (price > 0) {
       criteria.push({
         label: t("price"),
@@ -159,7 +156,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
       });
     }
 
-    // 2. 주주자본
     if (equity !== null) {
       criteria.push({
         label: t("shareholderEquity"),
@@ -174,7 +170,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
       });
     }
 
-    // 3. 유동비율
     if (currentAssets !== null && currentLiab !== null && currentLiab > 0) {
       const ratio = currentAssets / currentLiab;
       criteria.push({
@@ -190,7 +185,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
       });
     }
 
-    // 4. 영업현금흐름
     if (cfo !== null) {
       criteria.push({
         label: t("operatingCash"),
@@ -203,7 +197,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
       });
     }
 
-    // 5. 당기순이익
     if (netIncome !== null) {
       criteria.push({
         label: t("netIncome"),
@@ -214,7 +207,6 @@ export function UsDelistingRisk({ finnhubData, usDetail, showHistory, notice, su
       });
     }
 
-    // ── 영업이익 연간 추이 ───────────────────────────────────────────
     const opYears: OpYear[] = annuals.map((r: any) => {
       const ric = r.report?.ic ?? [];
       return {

@@ -20,7 +20,6 @@ type Props = {
     formatValue: (value: number | null) => string;
 };
 
-// 기간 꼬리표(" · 분기 공시"·" · 연간")는 financialPeriods 가 붙이는 코드값이라 화면에서 번역한다.
 function shortPeriod(label: string, basisText: (basis: string) => string) {
     const dates = label.match(/\d{4}[-.]\d{2}(?:[-.]\d{2})?/g);
     const date = (dates?.at(-1)?.replaceAll("-", ".") ?? label).replace(/^(\d{2})(\d{2})\./, "$2.");

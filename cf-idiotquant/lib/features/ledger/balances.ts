@@ -17,7 +17,6 @@ export interface BalanceItem {
     kind: "asset" | "liability";
     name: string;
     amount: number;
-    /** 자산 수익률 / 부채 연 이자율(%). 미입력은 null. */
     rate: number | null;
 }
 
@@ -28,7 +27,6 @@ export function balanceTotals(items: readonly BalanceItem[]) {
     }, { assets: 0, liabilities: 0 });
 }
 
-/** 합계만 있던 과거 기록도 금액을 잃지 않고 항목으로 편집한다. */
 export function balanceItems(balance: LedgerBalance | null): BalanceItem[] {
     if (!balance) return [];
     if (balance.items != null) return balance.items;
@@ -38,46 +36,33 @@ export function balanceItems(balance: LedgerBalance | null): BalanceItem[] {
     return items;
 }
 
-/** 워커가 돌려주는 한 달치. 순자산은 여기 없다 — 위 주석 참고. */
 export interface LedgerBalance {
-    month: string;          // 'YYYY-MM'
-    assets: number;         // 원 단위 0 이상
-    liabilities: number;    // 원 단위 0 이상
+    month: string;
+    assets: number;
+    liabilities: number;
     items?: BalanceItem[] | null;
     updated_by?: string | null;
     updated_by_name?: string | null;
     updated_at?: number | null;
 }
 
-/** 순자산. **이 게 유일한 정의다** — 화면이 따로 빼지 않는다. */
 export const netWorth = (b: Pick<LedgerBalance, "assets" | "liabilities">) =>
     b.assets - b.liabilities;
 
-/** 차트가 그리는 한 점. */
 export interface BalancePoint {
     month: string;
     assets: number;
     liabilities: number;
-    /** 자산 − 부채. */
     net: number;
-    /**
-     * **바로 앞 달**의 순자산 대비 증감. 앞 달이 안 적혀 있으면 `null`.
-     *
-     * `0` 이 아니라 `null` 인 것이 중요하다 — 0 은 「그대로였다」이고 null 은
-     * 「견줄 것이 없다」다. 둘을 같게 두면 첫 달에 「변화 없음」 막대가 서서,
-     * 아무것도 모르는 자리가 아는 것처럼 보인다.
-     */
     delta: number | null;
 }
 
-/** 'YYYY-MM' 의 한 달 전. */
 export function prevMonth(month: string): string {
     const [y, m] = month.split("-").map(Number);
     const d = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
     return `${d.y}-${String(d.m).padStart(2, "0")}`;
 }
 
-/** 'YYYY-MM' 에서 `n` 달 전. `n` 이 0 이면 그대로. */
 export function monthsBefore(month: string, n: number): string {
     let cur = month;
     for (let i = 0; i < n; i++) cur = prevMonth(cur);
@@ -100,7 +85,6 @@ export const BALANCE_RANGES = [
 
 export const DEFAULT_BALANCE_RANGE = 12;
 
-/** 구간의 시작 달. 끝은 언제나 보고 있는 달이다. */
 export const rangeStart = (month: string, months: number) =>
     monthsBefore(month, Math.max(1, months) - 1);
 
@@ -131,11 +115,9 @@ export function balancePoints(rows: readonly LedgerBalance[]): BalancePoint[] {
     });
 }
 
-/** 같은 항목인지. **종류와 이름**으로만 맞춘다 — 금액은 달마다 바뀌는 값이다. */
 const sameItem = (a: Pick<BalanceItem, "kind" | "name">, b: Pick<BalanceItem, "kind" | "name">) =>
     a.kind === b.kind && a.name.trim() === b.name.trim();
 
-/** 앞 달 항목 하나와, 이번 달 폼에서 같은 이름의 항목(없으면 null). */
 export interface CarryChoice {
     item: BalanceItem;
     current: BalanceItem | null;
@@ -161,10 +143,6 @@ export function carryChoices(previous: readonly BalanceItem[], current: readonly
     return { choices, same };
 }
 
-/**
- * 고른 앞 달 항목을 이번 달 폼에 넣는다. 같은 이름은 바꾸고, 없는 이름은 뒤에 붙이고,
- * 이번 달에만 있는 항목은 그대로 둔다.
- */
 export function mergeByName<T extends Pick<BalanceItem, "kind" | "name">>(current: readonly T[], picked: readonly T[]): T[] {
     const next = [...current];
     const used = new Set<number>();

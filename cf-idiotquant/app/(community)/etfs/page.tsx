@@ -276,7 +276,6 @@ function PriceComparison({ item, prices, market, onCopy, onRetry, portfolio, por
         });
     };
     const slideClass = "relative w-full min-w-0 shrink-0 snap-start snap-always overflow-clip";
-    // Keep the snap areas in flow while only the selected panel sets the carousel height.
     const slideContentClass = (index: number) => index === page ? "pb-1" : "absolute inset-x-0 top-0 pb-1";
 
     return <section aria-label={t("compareAria")} className="mt-3 border-t border-neutral-200 dark:border-surface-dark-border">

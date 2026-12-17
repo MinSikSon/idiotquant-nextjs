@@ -3,28 +3,10 @@ import { getKoreaInvestmentRequest, postKoreaInvestmentRequest } from "../koreaI
 export const getOverseasPriceQuotationsDailyPrice: any = async (PDNO: string, FID_INPUT_DATE_1: string, adjusted = false) => {
     const subUrl = `/uapi/overseas-price/v1/quotations/dailyprice?PDNO=${PDNO}&FID_INPUT_DATE_1=${FID_INPUT_DATE_1}${adjusted ? '&adjusted=true' : ''}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": getCookie("kakaoId"),
-        // "PDNO": PDNO,
-        // "FID_INPUT_DATE_1": FID_INPUT_DATE_1,
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// export const getOverseasPriceQuotationsInquireDailyChartPrice: any = async (koreaInvestmentToken: KoreaInvestmentToken, PDNO: string, FID_INPUT_DATE_1: string, FID_INPUT_DATE_2: string) => {
-//     const subUrl = `/uapi/overseas-price/v1/quotations/inquire-daily-chartprice`;
-//     const additionalHeaders: AdditionalHeaders = {
-//         "authorization": koreaInvestmentToken["access_token"],
-//         "kakaoId": getCookie("kakaoId"),
-//         "PDNO": PDNO,
-//         "FID_INPUT_DATE_1": FID_INPUT_DATE_1,
-//         "FID_INPUT_DATE_2": FID_INPUT_DATE_2,
-//         // "buyOrSell": buyOrSell,
-//     }
-//     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
-// }
-
-// 주문
 export const postOrderUs: any = async (PDNO: string, buyOrSell: string, excg_cd: string, price: string, kakaoId: string, qty: string) => {
     const subUrl = `/uapi/overseas-stock/v1/trading/order?PDNO=${PDNO}&buyOrSell=${buyOrSell}&excg_cd=${excg_cd}&price=${price}&kakao-id=${kakaoId}&ORD_QTY=${qty}`;
     const additionalHeaders: AdditionalHeaders = {}
@@ -32,47 +14,35 @@ export const postOrderUs: any = async (PDNO: string, buyOrSell: string, excg_cd:
 }
 
 export const getOverseasStockTradingInquirePresentBalance: any = async (key: string) => {
-    // console.log(`[getOverseasStockTradingInquireBalance] koreaInvestmentToken`, koreaInvestmentToken);
     const subUrl = `/uapi/overseas-stock/v1/trading/inquire-present-balance?kakao-id=${key}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": key,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 export const getkiOverseasInquirePeriodProfit: any = async (key: string) => {
-    // console.log(`[getOverseasStockTradingInquireBalance] koreaInvestmentToken`, koreaInvestmentToken);
     const subUrl = `/uapi/overseas-stock/v1/trading/inquire-period-profit?kakao-id=${key}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": key,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// 계좌 조회
 export const getOverseasStockTradingInquireBalance: any = async (key: string) => {
-    // console.log(`[getOverseasStockTradingInquireBalance] koreaInvestmentToken`, koreaInvestmentToken);
     const subUrl = `/uapi/overseas-stock/v1/trading/inquire-balance?kakao-id=${key}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": key,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// 해외주식 미체결내역[v1_해외주식-005]
 export const getOverseasStockTradingInquireCcnl: any = async (key: string) => {
     const subUrl = `/uapi/overseas-stock/v1/trading/inquire-ccnl?kakao-id=${key}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": key,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// 해외주식 미체결내역[v1_해외주식-005]
 export const getOverseasStockTradingInquireNccs: any = async (key: string) => {
-    // console.log(`[getOverseasStockTradingInquireBalance] koreaInvestmentToken`, koreaInvestmentToken);
     const subUrl = `/uapi/overseas-stock/v1/trading/inquire-nccs?kakao-id=${key}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": key,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
@@ -80,9 +50,6 @@ export const getOverseasStockTradingInquireNccs: any = async (key: string) => {
 export const getQuotationsPriceDetail: any = async (PDNO: string) => {
     const subUrl = `/uapi/overseas-price/v1/quotations/price-detail?PDNO=${PDNO}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": getCookie("kakaoId"),
-        // "PDNO": PDNO,
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
@@ -90,25 +57,17 @@ export const getQuotationsPriceDetail: any = async (PDNO: string) => {
 export const getQuotationsSearchInfo: any = async (PDNO: string) => {
     const subUrl = `/uapi/overseas-price/v1/quotations/search-info?PDNO=${PDNO}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": getCookie("kakaoId"),
-        // "PDNO": PDNO,
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// 시세 조회
 export const getInquirePrice: any = async (PDNO: string) => {
     const subUrl = `/uapi/domestic-stock/v1/quotations/inquire-price?PDNO=${PDNO}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "kakaoId": getCookie("kakaoId"),
-        // "PDNO": PDNO,
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }
 
-// 인증 및 토큰 요청
 export const postApprovalKeyApi: any = async () => {
     const subUrl = `/oauth2/Approval`;
     return postKoreaInvestmentRequest(subUrl);
@@ -122,7 +81,7 @@ export const postTokenApi: any = async () => {
 interface AdditionalHeaders {
     authorization?: string;
     kakaoId?: string;
-    PDNO?: string; // 종목 번호
+    PDNO?: string;
     buyOrSell?: string;
     FID_INPUT_DATE_1?: string;
     FID_INPUT_DATE_2?: string;

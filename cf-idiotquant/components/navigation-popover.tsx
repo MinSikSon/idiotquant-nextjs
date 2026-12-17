@@ -6,7 +6,6 @@ import { cloneElement, useLayoutEffect, useSyncExternalStore, useId, useRef, use
 
 const subscribe = () => () => {};
 
-/** 닫힌 동안에도 공유 대화상자·빠른 이동의 상태와 단축키를 유지한다. */
 export function NavigationPopover({ label, trigger, children, align = "end", defaultOpen = false, className = "" }: {
   label: string;
   trigger: ReactElement;
@@ -42,7 +41,6 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
       target?.focus({ preventScroll: true });
       return !!target;
     };
-    // 동적으로 불러오는 검색 입력창은 로딩이 끝난 뒤 포커스한다.
     const observer = new MutationObserver(() => {
       if (focusTarget()) observer.disconnect();
     });
@@ -79,7 +77,6 @@ export function NavigationPopover({ label, trigger, children, align = "end", def
   return <>
     {cloneElement(trigger as ReactElement<Record<string, unknown>>, {
       ref: triggerRef, "aria-expanded": open, "aria-controls": id, "aria-haspopup": "dialog",
-      // 사용자 클릭 안에서 입력창까지 렌더링·포커스해야 iOS 키보드가 열린다.
       onClick: () => { flushSync(() => setState({ pathname, open: !open })); },
     })}
     {mounted && createPortal(<div ref={contentRef} id={id} tabIndex={-1} role="dialog" aria-label={label} hidden={!open}

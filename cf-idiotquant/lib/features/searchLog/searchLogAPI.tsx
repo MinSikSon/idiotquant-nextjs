@@ -7,6 +7,5 @@ export const postSearchLog = (data: SearchLogEntry) => {
     return recordSearchOnce(data, entry => apiRequest("/api/search-log/", { method: "POST", body: entry }), storage);
 };
 
-// count 는 이 엔드포인트가 쿼리가 아니라 헤더로 받는다.
 export const getSearchLog = (count: string) =>
     apiRequest("/api/search-log/", { headers: { count } });

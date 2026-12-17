@@ -1,7 +1,6 @@
 import { publicPageMetadata } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 
-// 언어는 쿠키로 정하고 검색엔진은 쿠키 없이 오므로, 설명문은 한국어로 두고 탭에 보이는 제목만 바꾼다.
 export async function generateMetadata() {
   const t = await getTranslations('pageTitle');
   return publicPageMetadata('', t('home'),

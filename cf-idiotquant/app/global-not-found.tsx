@@ -5,8 +5,6 @@ import en from '../messages/en.json';
 import ja from '../messages/ja.json';
 import './global.css';
 
-// 요청 쿠키를 읽으면 동적 라우트가 되어 Cloudflare Pages 빌드가 Edge Runtime 선언을 요구한다.
-// 정적으로 두고 세 언어를 함께 보여 준다.
 const texts = [['ko', ko.notFound], ['en', en.notFound], ['ja', ja.notFound]] as const;
 
 export const metadata: Metadata = { title: ko.notFound.metaTitle };

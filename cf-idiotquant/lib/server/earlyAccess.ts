@@ -13,7 +13,6 @@ async function ensureTable(db: D1DatabaseLike) {
     )`).run();
 }
 
-/** 얼리액세스 동안 종목 분석을 처음 쓴 시각을 한 번만 남긴다. 배지는 유료 전환 뒤에도 남는다. */
 export async function recordEarlyAccess(userId: string) {
     const db = authDatabase();
     if (!db) return;
@@ -21,7 +20,6 @@ export async function recordEarlyAccess(userId: string) {
     await db.prepare("INSERT OR IGNORE INTO user_early_access (user_id) VALUES (?)").bind(userId).run();
 }
 
-/** 얼리액세스 배지를 받은 시각(초). 없으면 null. */
 export async function earlyAccessSince(userId: string): Promise<number | null> {
     const db = authDatabase();
     if (!db) return null;

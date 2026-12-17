@@ -1,8 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    // Keep the 404 fallback static when the main layout reads a locale cookie.
-    // 한 번 연 페이지는 60초 동안 서버에 다시 묻지 않고 바로 보여준다. 길게 잡으면
-    // 서버에서 그린 화면(홈·관리자 등)의 오래된 내용이 그만큼 오래 보인다.
     experimental: { globalNotFound: true, staleTimes: { dynamic: 60 } },
     images: {
         remotePatterns: [
@@ -34,7 +31,6 @@ const nextConfig = {
                 port: '',
                 pathname: '/**',
             },
-            // 기존 images.domains → remotePatterns 로 이전 (Next 16 에서 domains 제거됨)
             { protocol: 'https', hostname: 'cdn.pixabay.com' },
             { protocol: 'https', hostname: 'encrypted-tbn0.gstatic.com' },
             { protocol: 'https', hostname: 'encrypted-tbn1.gstatic.com' },
@@ -51,9 +47,7 @@ const nextConfig = {
         NEXT_PUBLIC_BUILD_SHA: process.env.CF_PAGES_COMMIT_SHA,
     },
     reactStrictMode: false,
-    // reactStrictMode: true,
 
-    // 예전 로그라이크 주소는 새 /games 경로로 보낸다.
     async redirects() {
         return [
             { source: '/game/roguelike', destination: '/games', permanent: true },

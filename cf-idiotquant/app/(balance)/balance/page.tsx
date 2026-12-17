@@ -11,9 +11,6 @@ import { cn } from "@/lib/utils";
 
 type Country = "kr" | "us";
 
-// =========================================================================
-// KR / US 전환 토글
-// =========================================================================
 function CountryToggle({ country, onChange }: { country: Country; onChange: (c: Country) => void }) {
   const t = useTranslations("balance");
   const items: { id: Country; label: string; code: string }[] = [
@@ -42,9 +39,6 @@ function CountryToggle({ country, onChange }: { country: Country; onChange: (c: 
   );
 }
 
-// =========================================================================
-// 통합 페이지 본문
-// =========================================================================
 const mobileQuery = "(max-width: 1023px)";
 
 function subscribeMobile(onChange: () => void) {
@@ -66,8 +60,6 @@ function BalancePage() {
     const current = url.searchParams.get("country") === "us" ? "us" : "kr";
     if (next === current) return;
     url.searchParams.set("country", next);
-    // router.replace 는 라우트 이동이라 RSC 왕복이 끼어들어 전환이 새로고침처럼 보인다.
-    // KR/US 뷰 교체는 어차피 이 클라이언트 컴포넌트가 하는 일이라 주소만 갈아끼우면 된다.
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
@@ -78,9 +70,6 @@ function BalancePage() {
     : <BalanceKrView tabs={tabs} countryToggle={toggle} compactDesktop mobile={mobile} />;
 }
 
-// =========================================================================
-// 페이지 내보내기
-// =========================================================================
 export default function Page() {
   return (
     <Suspense fallback={<LoadingState />}>

@@ -3,9 +3,6 @@ import { setNcavList, getNcavList } from "./strategyAPI";
 import { PayloadAction } from "@reduxjs/toolkit";
 import { getRandomMainImage, getRandomUserImage } from "@/app/(strategy)/strategy/image";
 
-/* 원래 components/tableExample8 이 들고 있던 표 모양.
-   그 컴포넌트가 정리되면서 사라졌는데, 이 두 타입은 화면이 아니라 이 슬라이스가
-   만드는 데이터의 모양이라 여기로 옮겨 왔다 — 쓰는 곳이 여기 하나뿐이다. */
 export interface Example8TableHeadType {
     head: string;
     desc?: string;
@@ -236,7 +233,6 @@ export const strategySlice = createAppSlice({
                         title: title,
                         subTitle: subTitle,
                         desc: desc,
-                        // img: getRandomMainImage(),
                         profileImg: getRandomUserImage(),
                         value: json,
                         financial_date: financial_date,

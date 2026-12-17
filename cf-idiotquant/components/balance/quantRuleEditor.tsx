@@ -48,7 +48,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
   const saveState = data?.saveState;
   const [previous, setPrevious] = useState({ ruleKey, saveState });
 
-  // 서버에서 새 설정이 와도 편집 중인 초안은 보존한다.
   if (previous.ruleKey !== ruleKey || previous.saveState !== saveState) {
     setPrevious({ ruleKey, saveState });
     if (previous.ruleKey !== ruleKey && !dirty) setDraft(ruleToDraft(rule));
@@ -65,7 +64,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
 
   const metaFor = (k: string) => desc[k] ?? inferMeta(k, t);
 
-  // 저장값/기본값 대비 변경 여부 — 변경된 필드를 강조하고 기본값을 힌트로 보여준다.
   const savedDraft = ruleToDraft(rule);
   const defaultDraft = useMemo(() => ruleToDraft(data?.default ?? {}), [JSON.stringify(data?.default)]);
   const isChanged = (k: string) => {
@@ -115,7 +113,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
 
   return (
     <div className={cn("w-full space-y-2 sm:space-y-4", className)}>
-      {/* 헤더 */}
       <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 md:px-4 md:py-3 dark:border-border-subtle-dark dark:bg-surface-dark-canvas">
         <div className="flex items-center gap-2">
           <div className="rounded-lg bg-neutral-900/10 dark:bg-neutral-100/10 p-1.5 text-neutral-900 dark:text-neutral-100">
@@ -147,7 +144,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
 
       <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("note")}</p>
 
-      {/* 필드 그리드 */}
       <div className="grid grid-cols-1 gap-1.5 sm:gap-3 sm:grid-cols-2">
         {fieldKeys.map((k) => {
           const meta = metaFor(k);
@@ -214,7 +210,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
         })}
       </div>
 
-      {/* 액션 */}
       {isMaster && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {changedCount > 0 && (
@@ -249,7 +244,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
   );
 }
 
-// desc 가 비어 있을 때 키 이름으로 최소 메타 추론
 function inferMeta(k: string, t: (key: any) => string): { label: string; desc: string; type: "number" | "int" | "boolean" | "string[]"; step?: number } {
   if (k === "exclude_key_word") return { label: t("excludeKeyword"), desc: t("excludeKeywordDesc"), type: "string[]" };
   if (k.startsWith("exclude_")) return { label: k, desc: "", type: "boolean" };

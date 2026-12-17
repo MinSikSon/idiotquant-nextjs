@@ -65,7 +65,6 @@ function SharedResultContent({ id, encoded, waitingForHash, live }: {
   const hasLink = Boolean(id || encoded);
   const { result: link } = useClientQuery(file === undefined && hasLink ? openLink : null);
   const opened = file === undefined ? link?.data : file?.snapshot;
-  // 종목 비교는 관리자만 쓰므로 공유받은 비교 결과도 관리자에게만 연다.
   const { data: session, status } = useSession();
   const viewAsUser = useViewAsUser();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin' && !viewAsUser;

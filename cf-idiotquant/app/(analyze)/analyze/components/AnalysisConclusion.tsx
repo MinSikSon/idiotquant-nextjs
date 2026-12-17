@@ -12,7 +12,6 @@ const LEFT = 26;
 const RIGHT = 314;
 const AXIS_Y = 28;
 
-// 글자가 카드 밖으로 나가지 않게 양 끝에서는 글자를 안쪽으로 붙인다.
 const anchor = (x: number) => x < 80 ? 'start' : x > 260 ? 'end' : 'middle';
 
 /** 이유 줄이 근거를 담은 장으로 이어질 때 쓴다. 적정가 이유는 적정가치 장, 저평가 기준 이유는 주요 지표 장이다. */
@@ -39,7 +38,6 @@ export function AnalysisConclusion({ conclusion, met, total, isUs, links, source
     return low === high ? `${high}%` : `${low}~${high}%`;
   };
 
-  // 현재가·적정가 범위를 한 가격 축에 올린다. 양 끝에 여백을 둬 표식이 테두리에 붙지 않게 한다.
   const start = Math.min(conclusion.low, conclusion.price);
   const end = Math.max(conclusion.high, conclusion.price);
   const pad = (end - start) * 0.06 || end * 0.1;
@@ -47,14 +45,12 @@ export function AnalysisConclusion({ conclusion, met, total, isUs, links, source
   const priceX = at(conclusion.price), medianX = at(conclusion.median);
   const lowX = at(conclusion.low), highX = at(conclusion.high);
   const cheap = conclusion.upside >= 0;
-  // 현재가·적정가 이름표가 겹치지 않게, 가까우면 둘 사이 한 점을 기준으로 양쪽에 붙인다.
   const near = Math.abs(medianX - priceX) < 120;
   const split = Math.min(Math.max((priceX + medianX) / 2, 110), 230);
   const label = (x: number, left: boolean) => near
     ? { x: split + (left ? -5 : 5), anchor: left ? 'end' : 'start' }
     : { x, anchor: anchor(x) };
   const priceTag = label(priceX, priceX <= medianX), fairTag = label(medianX, medianX < priceX);
-  // 범위 양 끝 값은 띠 위에 붙인다. 띠가 짧아 세 이름이 겹치면 가운데 한 줄로 합친다.
   const wideRange = highX - lowX >= 170;
 
   return (

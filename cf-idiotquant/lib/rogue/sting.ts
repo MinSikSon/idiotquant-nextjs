@@ -1,6 +1,5 @@
 import type { GameState, Hero } from "./types";
 
-/** 시야·벽과 무관하게 주변 다섯 칸(대각선 포함)의 살아 있는 오크를 감지한다. */
 export const STING_ORC_RADIUS = 5;
 
 export function updateStingGlow(state: GameState, notify?: (hero: Hero, glowing: boolean) => void): void {

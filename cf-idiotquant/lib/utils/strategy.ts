@@ -66,11 +66,9 @@ export function GetMergedStocksList(financialInfo: any, marketInfo: any) {
     return mergedStockInfo;
 }
 
-// filter 선택에 따라서, on/off 되게만 해도 좋을듯?
 export function GetArrayFilteredByStrategyExample(stockCompanyInfo: any) {
     let arrFinancialMarketInfo = Array.from(Object.values(cleansing(stockCompanyInfo, ['PBR', '거래량', 'EPS'])));
 
-    // 항목 추가
     arrFinancialMarketInfo.forEach(item => item['weight'] = 0);
     function addWeight(array: any) {
         let weight = 0;
@@ -80,30 +78,25 @@ export function GetArrayFilteredByStrategyExample(stockCompanyInfo: any) {
         return array;
     }
 
-    // sort(PBR)
     let arraySorted1 = new Array(...arrFinancialMarketInfo);
     arraySorted1.sort(function (a, b) {
         return Number(a['PBR']) - Number(b['PBR']);
     });
     addWeight(arraySorted1);
 
-    // sort(capital)
     let arraySorted2 = new Array(...arraySorted1);
     arraySorted2.sort(function (a, b) {
         return Number(a['시가총액']) - Number(b['시가총액']);
     });
     addWeight(arraySorted2);
-    // 시가총액 하위 20% cut-line
     const cutLine = Number(arraySorted2.length * 0.2).toFixed(0);
 
-    // sort(PER)
     let arraySorted3 = new Array(...arraySorted2);
     arraySorted3.sort(function (a, b) {
         return Number(a['PER']) - Number(b['PER']);
     });
     addWeight(arraySorted3);
 
-    // sort(weight)
     let arraySorted4 = new Array(...arraySorted3);
     arraySorted4.sort(function (a, b) {
         return Number(a['weight']) - Number(b['weight']);

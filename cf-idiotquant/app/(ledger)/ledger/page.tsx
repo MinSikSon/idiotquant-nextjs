@@ -34,7 +34,6 @@ import { BalancePanel } from "./BalancePanel";
 import AssetGoalPanel from "./AssetGoalPanel";
 import { DEFAULT_BALANCE_RANGE, netWorth } from "@/lib/features/ledger/balances";
 
-/* ─── 공통 클래스 ──────────────────────────────────────────────── */
 const CTL_CLS =
     "w-full px-3 min-h-[44px] bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark " +
     "rounded-xl text-sm font-bold text-neutral-900 dark:text-white " +
@@ -49,7 +48,6 @@ const CARD_CLS =
 const CHIP_CLS =
     "min-h-[40px] px-3.5 rounded-xl border text-[13px] font-bold transition-colors";
 
-/* ─── 날짜 유틸 — 사용자가 보는 달·오늘은 KST 기준이다 ─────────── */
 const todayKst = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 function shiftDay(date: string, delta: number) {
@@ -66,7 +64,6 @@ function shiftMonth(month: string, delta: number) {
 
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("ko-KR")}`;
 
-/** 그 달의 달력 칸. 앞뒤 빈칸은 null — 일요일 시작. */
 function monthGrid(month: string): (string | null)[] {
     const [y, m] = month.split("-").map(Number);
     const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
@@ -80,10 +77,8 @@ function monthGrid(month: string): (string | null)[] {
     return cells;
 }
 
-/** 모바일에서 0 을 여섯 번 치는 게 가장 성가시다. 지금 값에 더한다. */
 const QUICK_ADD = [10000, 50000, 100000];
 
-/** 초대 링크. 카톡으로 그대로 붙여넣을 수 있게 절대 주소로 만든다. */
 const inviteUrl = (token: string) =>
     `${typeof window === "undefined" ? "" : window.location.origin}/ledger/join/${token}`;
 
@@ -94,12 +89,10 @@ export default function LedgerPage() {
     const kindLabel = (kind: LedgerKind) => t(`kind.${kind}`);
     const catLabel = (kind: LedgerKind, key: string) =>
         localizedCategoryLabel(t as never, kind, key, customCategories);
-    /** 'YYYY-MM-DD' → '25일 (화)'. 요일이 있어야 "주말에 얼마 썼나"가 눈에 들어온다. */
     const dayLabel = (date: string) => {
         const [y, m, d] = date.split("-").map(Number);
         return t("dayLabel", { day: d, weekday: weekdays(locale)[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] });
     };
-    /** epoch 초 → '8월 20일'. 워커는 UTC 로 도니 보는 사람 기준으로 9시간 당겨 읽는다. */
     const stampKst = (sec: number) => {
         const d = new Date((sec + 9 * 60 * 60) * 1000);
         return t("stampDate", { monthName: (t as never as (k: string) => string)(`monthName.${d.getUTCMonth() + 1}`), day: d.getUTCDate() });
@@ -124,13 +117,11 @@ export default function LedgerPage() {
     const goalBalance = balances.find(balance => balance.month === month);
 
     const [barKind, setBarKind] = useState<LedgerKind>("income");
-    /** 잔액 차트가 보는 달 수. 「1년 / 2년 / 전체」를 고르면 바뀐다. */
     const [balanceRange, setBalanceRange] = useState<number>(DEFAULT_BALANCE_RANGE);
     const [calendarOpen, setCalendarOpen] = useState(false);
     const [shareOpen, setShareOpen] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    /* 시트 — editingId 가 null 이면 기입, 값이 있으면 그 줄을 수정한다 */
     const [sheetOpen, setSheetOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [askDelete, setAskDelete] = useState(false);
@@ -142,19 +133,14 @@ export default function LedgerPage() {
     const [formError, setFormError] = useState<string | null>(null);
     const amountRef = useRef<HTMLInputElement>(null);
 
-    // 항목 만들기 — 시트 안에서 칩 줄 아래로 펼친다
     const [newCatOpen, setNewCatOpen] = useState(false);
     const [newCatLabel, setNewCatLabel] = useState("");
-    /** null 이면 새로 만드는 중, 값이 있으면 그 항목의 이름을 고치는 중 — 입력 줄은 하나다. */
     const [catEditId, setCatEditId] = useState<number | null>(null);
-    // 입력줄이 붙는 순간 이름을 통째로 고른다 — 고치려고 연 것이니 지우고 치기부터 한다.
     const selectNewCat = useCallback((input: HTMLInputElement | null) => input?.select(), []);
 
-    // 시트가 목록을 가리므로 저장 결과는 시트 위에 뜨는 토스트로 알린다.
     const [toast, setToast] = useState<string | null>(null);
     const [justAddedId, setJustAddedId] = useState<number | null>(null);
 
-    // 아래로 끌어서 닫기. 손잡이를 그려놓고 안 잡히면 잡아당겨보고 실망한다.
     const [dragY, setDragY] = useState(0);
     const dragStartRef = useRef<number | null>(null);
 
@@ -180,7 +166,6 @@ export default function LedgerPage() {
         const monthChanged = ledgerChanged || previous?.month !== month;
         if (monthChanged) dispatch(reqGetLedger(month));
         if (monthChanged || previous?.range !== balanceRange) {
-            // 잔액은 이웃한 달의 기록과 함께 한 번에 읽는다.
             dispatch(reqGetLedgerBalances({ month, months: balanceRange }));
         }
         if (ledgerChanged) dispatch(reqGetLedgerCategories());
@@ -188,7 +173,6 @@ export default function LedgerPage() {
     }, [dispatch, status, userId, month, activeOwner, balanceRange]);
     useClientQuery(loadLedger);
 
-    // Esc — 삭제 확인이 떠 있으면 그것부터, 아니면 시트를 닫는다.
     const bindEntrySheet = useCallback((sheet: HTMLDivElement | null) => {
         if (!sheet) return;
         function onKey(ev: KeyboardEvent) {
@@ -200,9 +184,6 @@ export default function LedgerPage() {
         return () => window.removeEventListener("keydown", onKey);
     }, [askDelete, sheetOpen]);
 
-    /* 요약·항목별 — 그 달 내역이 이미 전부 있으므로 여기서 한 번 접는다.
-       저축은 쓴 돈이 아니라 옮긴 돈이라 소비와 따로 세지만, 지갑에서는 똑같이
-       나가므로 남은 돈에서는 둘 다 뺀다. */
     const totals = useMemo(() => {
         const sums: Record<LedgerKind, number> = { income: 0, expense: 0, saving: 0 };
         for (const e of entries) sums[e.kind] += e.amount;
@@ -211,14 +192,11 @@ export default function LedgerPage() {
 
     const { income, expense, saving } = totals;
     const net = income - expense - saving;
-    /* 저축률은 번 돈 중 얼마를 남겼는가다 — 수입이 없는 달엔 뜻이 없어 감춘다. */
     const savingRate = income > 0 ? Math.round((saving / income) * 100) : null;
 
     const buckets = useMemo(() => {
         const total = totals[barKind];
         if (!total) return [];
-        /* 지운 항목으로 적어둔 내역도 막대에 나와야 한다 — 목록을 돌지 않고
-           내역에 실제로 쓰인 키를 모아 접는다. */
         const sums = new Map<string, number>();
         for (const e of entries) {
             if (e.kind !== barKind) continue;
@@ -233,7 +211,6 @@ export default function LedgerPage() {
             .sort((a, b) => b.sum - a.sum);
     }, [entries, barKind, totals, customCategories, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    /* 달력 한 칸에 얹을 그날 구분별 합. 그 달 내역이 이미 전부 있어 요청이 더 필요 없다. */
     const byDay = useMemo(() => {
         const map = new Map<string, Record<LedgerKind, number>>();
         for (const e of entries) {
@@ -259,7 +236,6 @@ export default function LedgerPage() {
         }));
     }, [entries]);
 
-    /* ─── 끌어 옮기기 ─────────────────────────────────────────── */
     async function handleReorder(date: string, ids: number[]) {
         const result = await dispatch(reqReorderLedgerEntries({ date, ids }));
         if (result.meta.requestStatus === "fulfilled") return;
@@ -276,7 +252,6 @@ export default function LedgerPage() {
     const { dragId, dropTarget, rowProps, dayProps, consumeDragClick, bindDragSurface } =
         useEntryDrag({ days, onDrop: handleReorder });
 
-    /* ─── 시트 열고 닫기 ───────────────────────────────────────── */
     function changeKind(kind: LedgerKind, keep?: string) {
         setFKind(kind);
         closeCatForm();
@@ -296,7 +271,6 @@ export default function LedgerPage() {
         setNewCatOpen(true);
     }
 
-    /** 입력 줄 하나가 만들기와 이름 고치기를 겸한다 — 열려 있는 동안 무엇을 하는지는 catEditId 가 안다. */
     async function handleSaveCategory() {
         const label = newCatLabel.trim();
         if (!label) return;
@@ -304,7 +278,6 @@ export default function LedgerPage() {
         if (catEditId !== null) {
             const result = await dispatch(reqRenameLedgerCategory({ id: catEditId, label }));
             if (result.meta.requestStatus !== "fulfilled") return;
-            // 내역은 이 항목의 id 를 가리키고 있어 목록·막대의 이름이 저절로 따라온다.
             closeCatForm();
             setToast(t("toast.renamed"));
             return;
@@ -312,7 +285,6 @@ export default function LedgerPage() {
 
         const result = await dispatch(reqAddLedgerCategory({ kind: fKind, label }));
         if (result.meta.requestStatus !== "fulfilled") return;
-        // 방금 만든 항목을 바로 고른 상태로 둔다 — 만들고 또 눌러야 하면 두 번 일하는 셈이다.
         const created = (result.payload as { data?: StoredCategory } | undefined)?.data;
         if (created) setFCategory(catKey(created.id));
         closeCatForm();
@@ -321,7 +293,6 @@ export default function LedgerPage() {
     async function handleDeleteCategory(id: number, label: string) {
         const result = await dispatch(reqDeleteLedgerCategory({ id, label }));
         if (result.meta.requestStatus !== "fulfilled") return;
-        // 고른 항목이 사라졌으면 첫 칸으로 되돌린다.
         if (fCategory === catKey(id)) setFCategory(categoriesOf(fKind, [])[0].key);
         closeCatForm();
         setToast(t("toast.categoryDeleted"));
@@ -338,8 +309,6 @@ export default function LedgerPage() {
         setSheetOpen(true);
     }
 
-    /* 달력에서 날짜를 누르면 — 기록이 있으면 그 줄로 데려가고, 없으면 그 날짜로 기입을 연다.
-       빈 칸을 눌렀을 때 아무 일도 안 하면 달력이 읽기 전용 그림이 되어버린다. */
     function pickDay(date: string) {
         setCalendarOpen(false);
         if (byDay.has(date)) {
@@ -372,8 +341,6 @@ export default function LedgerPage() {
         dragStartRef.current = null;
     }
 
-    /* 손잡이·제목 줄에서만 잡는다 — 본문은 스크롤 영역이라 여기서 잡으면 둘이 싸운다.
-       90px 넘게 내리면 닫고, 덜 내리면 제자리로 돌아온다. */
     const CLOSE_AT = 90;
 
     function onDragStart(e: React.PointerEvent) {
@@ -416,7 +383,6 @@ export default function LedgerPage() {
         const entered = fDate.slice(0, 7);
 
         if (editingId !== null) {
-            // 수정은 한 건만 고치러 들어온 흐름이라 저장하면 닫는다.
             const result = await dispatch(reqUpdateLedgerEntry({ id: editingId, entry: payload }));
             if (result.meta.requestStatus !== "fulfilled") return;
             closeSheet();
@@ -428,7 +394,6 @@ export default function LedgerPage() {
         const result = await dispatch(reqAddLedgerEntry(payload));
         if (result.meta.requestStatus !== "fulfilled") return;
 
-        // 기입은 한 번에 여러 건을 넣는다. 금액·메모만 비우고 열어둔 채 금액으로 돌아간다.
         setFAmount("");
         setFMemo("");
         setJustAddedId((result.payload as { data?: { id?: number } })?.data?.id ?? null);
@@ -446,12 +411,9 @@ export default function LedgerPage() {
         setToast(t("toast.deleted"));
     }
 
-    // 미들웨어가 로그아웃 상태를 막아주지만, 보고 있는 사이 세션이 만료되면 여기로 떨어진다.
     const signedOut = status === "unauthenticated";
     const loading = status === "loading" || (loadState === "pending" && entries.length === 0);
 
-    /* 남의 가계부를 보고 있으면 그 사실이 제목에 드러나야 한다 —
-       어느 장부에 적고 있는지 모르면 잘못 적는다. */
     const activeLedger = ledgers.find(l => l.owner_user_id === activeOwner);
     const viewingShared = activeOwner !== null;
 
@@ -513,7 +475,6 @@ export default function LedgerPage() {
                     key={toast}
                     role="status"
                     className="expire fixed top-[60px] md:top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-brand text-brand-on text-xs font-black shadow-lg shadow-brand/30"
-                    // "저장했습니다" 는 스쳐도 되지만, 무엇이 잘못됐다는 말은 읽을 시간이 있어야 한다.
                     style={{ "--expire-ms": toast.length > 20 ? "3200ms" : "1600ms" } as React.CSSProperties}
                     onAnimationEnd={() => setToast(null)}
                 >
@@ -603,8 +564,6 @@ export default function LedgerPage() {
                                     const day = byDay.get(date);
                                     const isToday = date === todayKst();
                                     const future = date > todayKst();
-                                    /* 칸 하나에 숫자는 하나뿐이다 — '사용금액'이 먼저고,
-                                       없으면 수입, 그것도 없으면 저축을 보여준다. */
                                     const shown = day && (["expense", "income", "saving"] as LedgerKind[])
                                         .find(k => day[k] > 0);
                                     const kinds = day ? KIND_ORDER.filter(k => day[k] > 0).length : 0;
@@ -783,7 +742,6 @@ export default function LedgerPage() {
                                         {...dayProps(day.date)}
                                         className={cn(
                                             "flex items-baseline justify-between gap-3 px-4 py-1.5 bg-surface-canvas dark:bg-surface-dark border-y border-neutral-100 dark:border-border-subtle-dark scroll-mt-20",
-                                            // 머리글 위에 놓으면 그 날 맨 위로 간다 — 그 사실을 색으로 알린다
                                             dropTarget?.date === day.date && dropTarget.index === 0 && "bg-brand-light dark:bg-brand-muted/60"
                                         )}
                                     >
@@ -802,7 +760,6 @@ export default function LedgerPage() {
                                         {day.items.map((e, i) => {
                                             const style = KIND_STYLE[e.kind];
                                             const lifted = dragId === e.id;
-                                            // 놓을 자리는 줄 사이의 선이다 — i 앞, 그리고 마지막이면 뒤에도.
                                             const lineBefore = dropTarget?.date === day.date && dropTarget.index === i && i > 0;
                                             const lineAfter =
                                                 dropTarget?.date === day.date &&
@@ -889,7 +846,6 @@ export default function LedgerPage() {
                                 {t("noneInKind", { kind: kindLabel(barKind) })}
                             </div>
                         ) : buckets.map(b => (
-                            /* 이름과 막대를 위아래로 — "주식 배당" 같은 긴 이름이 잘리지 않는다 */
                             <div key={b.label} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
                                 <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400">{b.label}</span>
                                 <span className="text-xs font-black tabular-nums text-neutral-800 dark:text-neutral-200 whitespace-nowrap">
@@ -1025,7 +981,6 @@ export default function LedgerPage() {
                 <div ref={bindEntrySheet} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
                     <div
                         className="absolute inset-0 bg-neutral-900/45"
-                        // 끄는 만큼 뒷배경이 옅어져 "닫히는 중"이 눈에 보인다
                         style={dragY ? { opacity: Math.max(0, 1 - dragY / 260) } : undefined}
                         onClick={closeSheet}
                         aria-hidden
@@ -1086,7 +1041,6 @@ export default function LedgerPage() {
                             <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand-ink focus-within:ring-1 focus-within:ring-brand-ink">
                                 <input
                                     ref={amountRef}
-                                    // 새로 적을 때만 금액부터 — 고치러 열었을 때 키보드가 올라오면 내용을 가린다.
                                     autoFocus={editingId === null}
                                     id="f-amt" type="text" inputMode="numeric" required placeholder="0"
                                     autoComplete="off"
@@ -1137,7 +1091,6 @@ export default function LedgerPage() {
                                                 aria-pressed={on}
                                                 className={cn(
                                                     CHIP_CLS,
-                                                    // 내가 만든 항목은 고른 동안만 × 가 붙으므로 오른쪽을 붙여 잇는다
                                                     on && mine && "rounded-r-none border-r-0",
                                                     on
                                                         ? KIND_STYLE[fKind].solid
@@ -1196,7 +1149,6 @@ export default function LedgerPage() {
                             {newCatOpen && (
                                 <div className="flex gap-1.5">
                                     <input
-                                        // 열린 채로 다른 항목 이름 고치기를 누르면 다시 붙여 새로 고른다.
                                         key={catEditId ?? "new"}
                                         ref={selectNewCat}
                                         type="text"
@@ -1205,7 +1157,6 @@ export default function LedgerPage() {
                                         value={newCatLabel}
                                         onChange={e => setNewCatLabel(e.target.value)}
                                         onKeyDown={e => {
-                                            // 시트가 form 안이라 Enter 가 저장으로 새면 항목만 만들려다 기입이 된다.
                                             if (e.key === "Enter") { e.preventDefault(); handleSaveCategory(); }
                                         }}
                                         className={cn(CTL_CLS, "flex-1")}

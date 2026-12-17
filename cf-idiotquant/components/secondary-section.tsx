@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** 부가 기능은 처음 펼칠 때 준비하고, 접은 뒤에도 입력 상태를 유지한다. */
 export function SecondarySection({ title, children, className, defaultOpen = false }: {
     title: string;
     children: ReactNode;

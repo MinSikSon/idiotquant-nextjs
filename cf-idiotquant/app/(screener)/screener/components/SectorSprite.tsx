@@ -7,9 +7,6 @@ import { useCallback } from "react";
 
 const GW = 20, GH = 14;
 
-/** 스프라이트 한 종류당 강조색 하나. 키는 그림 이름이지 업종명이 아니다 — 이름 표기가
-    흔들려도(가운뎃점·"업" 접미사·코스피/코스닥 차이) 같은 그림·같은 색이 나오게 하려고
-    `spriteKeyFor` 를 거쳐 찾는다. */
 export const SECTOR_COLOR: Record<string, string> = {    "철강·금속": "#16a34a", "전기·전자": "#0369a1", "기계·장비": "#c2410c", // i18n-ignore 업종 원문 매칭 키
     "화학": "#6d28d9", "운수·창고": "#0f766e", // i18n-ignore 업종 원문 매칭 키
     "의약품": "#e11d48", "음식료품": "#ea580c", "섬유·의복": "#db2777", // i18n-ignore 업종 원문 매칭 키
@@ -21,8 +18,6 @@ export const SECTOR_COLOR: Record<string, string> = {    "철강·금속": "#16a
     "부동산": "#4d7c0f", "기타제조": "#525252", "출판·매체": "#92400e", // i18n-ignore 업종 원문 매칭 키
 };
 
-// 업종명은 KIS 가 주는 대로(bstp_kor_isnm) 들어와 표기가 일정하지 않다. 정확히 일치할 때만
-// 그림을 붙이면 대부분 기본 구로 떨어지므로 낱말로 고른다. 위에서부터 먼저 걸리는 것이 이긴다.
 const SPRITE_KEYWORDS: [string, string[]][] = [
     ["철강·금속", ["철강", "금속", "비철"]], // i18n-ignore 업종 원문 매칭 키
     ["전기·전자", ["전기전자", "전기·전자", "전자부품", "IT부품", "전자"]], // i18n-ignore 업종 원문 매칭 키
@@ -52,7 +47,6 @@ const SPRITE_KEYWORDS: [string, string[]][] = [
     ["출판·매체", ["출판", "매체", "인쇄", "교육"]], // i18n-ignore 업종 원문 매칭 키
 ];
 
-/** 업종명 → 스프라이트 키. 걸리는 낱말이 없으면 null(기본 구). */
 export function spriteKeyFor(sector?: string): string | null {
     const s = String(sector ?? "").replace(/[\s·.\-()]/g, "");
     if (!s) return null;
@@ -62,7 +56,6 @@ export function spriteKeyFor(sector?: string): string | null {
     return null;
 }
 
-/** 업종 강조색. 표기가 달라도 같은 색이 나오도록 스프라이트 키를 거친다. */
 export const sectorAccent = (sector?: string): string | undefined =>
     SECTOR_COLOR[spriteKeyFor(sector) ?? ""];
 

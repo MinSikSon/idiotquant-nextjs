@@ -2,7 +2,6 @@ import { DIRECT_ICE_SERVERS } from "@/lib/rogue/online";
 
 export const runtime = "edge";
 
-/** 장기 TURN 키는 서버에만 두고 브라우저에는 단기 ICE 인증만 돌려준다. */
 export async function POST(request: Request): Promise<Response> {
     const headers = { "Cache-Control": "no-store" };
     if (request.headers.get("origin") !== new URL(request.url).origin) {

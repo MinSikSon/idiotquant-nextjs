@@ -1,4 +1,3 @@
-/** PeerJS의 종료된 기본 TURN 서비스 대신 서버에서 발급한 단기 인증을 쓴다. */
 export const DIRECT_ICE_SERVERS: RTCIceServer[] = [
     { urls: "stun:stun.cloudflare.com:3478" },
     { urls: "stun:stun.l.google.com:19302" },

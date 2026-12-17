@@ -33,7 +33,6 @@ function addDays(dateStr: string, days: number): string {
     ].join('');
 }
 
-// --- 기존 인터페이스 유지 ---
 interface CapitalTokenTypeValueTimestamp {
     "current": string;
     "prev": string;
@@ -99,7 +98,6 @@ export interface QuantRule {
     value: QuantRuleValue;
 }
 
-// --- 다중 종목 및 리스트 관리를 위한 인터페이스 ---
 export interface StockDetailData {
     ticker: string;
     name: string;
@@ -133,7 +131,6 @@ interface StrategyList {
     updatedAt: string;
 }
 
-// --- D1 stock_data_daily 인터페이스 ---
 export interface NcavDailyItem {
     ticker: string;
     name: string;
@@ -150,9 +147,7 @@ export interface NcavDailyItem {
     last_price: number;
     net_income: number;
     income_tax?: number | null;
-    /** 상장 시장(country)과 구별되는 본사 소재지 ISO 코드. */
     headquarters_country?: string | null;
-    /** 최신 연간 영업현금흐름. 분기 누적값은 포함하지 않는다. */
     operating_cash_flow_history?: { fiscal_year: number; value: number | null }[] | null;
     per: number;
     pbr: number;
@@ -431,7 +426,6 @@ export const algorithmTradeSlice = createAppSlice({
             }
         ),
         reqGetNcavDailyList: create.asyncThunk(
-            // limit 을 주면 그만큼만 받는다. 미리보기만 그리는 화면(홈·게임 종목 풀)이 쓴다.
             async (arg: ScanDailyRequest) => {
                 const date = typeof arg === "string" ? arg : arg?.date;
                 const limit = typeof arg === "object" ? arg?.limit : undefined;
@@ -446,7 +440,6 @@ export const algorithmTradeSlice = createAppSlice({
             {
                 options: {
                     condition: (arg, { getState }) => {
-                        // 진입 시 지연 등록된 슬라이스는 첫 액션 전까지 스토어에 없을 수 있다.
                         const { algorithmTrade } = getState() as { algorithmTrade?: AlgorithmTradeType };
                         return shouldFetchScan(algorithmTrade?.ncavDailyList ?? initialState.ncavDailyList, arg);
                     },
@@ -479,7 +472,6 @@ export const algorithmTradeSlice = createAppSlice({
                             ? item.strategies
                             : (() => { try { return JSON.parse(item.strategies ?? "[]"); } catch { return []; } })(),
                     }));
-                    // 미리보기의 universeTotal은 PER 필터 전 전체 수다. 일반 목록은 matched를 쓴다.
                     state.ncavDailyList.total = action.payload?.meta?.universeTotal ?? action.payload?.meta?.matched ?? action.payload?.meta?.total ?? 0;
                     state.ncavDailyList.scanningInProgress = action.payload?.meta?.scanningInProgress ?? false;
                     state.ncavDailyList.state = "fulfilled";

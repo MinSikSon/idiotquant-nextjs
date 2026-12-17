@@ -29,80 +29,49 @@ import { advisoryFee, feeRate } from "./energy";
 import { repayable, turnsAfloat } from "./wallet";
 
 export interface LedgerInput {
-    /** 이번 챕터를 시작한 자산. */
     startEquity: number;
-    /** 지금 맡은 돈 전체(현금 + 평가액). */
     equity: number;
-    /** 그중 현금. */
     cash: number;
-    /** 이 **판**에서 맡은 돈이 가장 컸을 때. */
     peakEquity: number;
-    /** 지금 에너지. 보수율이 여기서 나온다. */
     energy: number;
-    /** 지금 빚. */
     debt: number;
-    /** 이번 챕터의 이자율(0.15 = 15%). */
     interest: number;
-    /** 이 챕터가 끝날 때 새로 얹히는 빚. 프롤로그의 3천만이 그것이다. */
     debtOnEnd: number;
-    /** 회차를 통틀어 여태 받은 보수의 합. */
     feePaid: number;
-    /** 지금 지갑. 내 돈이다. */
     wallet: number;
-    /** 한 턴 생활비. 지갑이 몇 턴치인지를 이 값으로 잰다. */
     livingCost: number;
-    /** 회차를 통틀어 지갑에서 빚으로 실제로 넣은 돈. */
     repaid: number;
 }
 
-/** 고객 것 — 내가 굴리는 돈. */
 export interface Entrusted {
     start: number;
     now: number;
-    /** 이번 챕터에 늘린 것. 음수면 잃은 것이다. */
     delta: number;
-    /** 그 비율(%). 시작이 0 이면 0. */
     pct: number;
     cash: number;
-    /** 주식에 들어가 있는 것. */
     invested: number;
-    /** 이 판에서 가장 컸을 때. */
     peak: number;
 }
 
-/** 내 것 — 보수. */
 export interface Earned {
-    /** 지금 에너지의 보수율(0~1). */
     rate: number;
-    /** **지금 챕터가 끝나면** 받을 보수. 잃고 있으면 0. */
     fee: number;
-    /** 여태 받은 합. */
     paid: number;
 }
 
-/** 내 것 — 지갑. 보수와 알바비가 모이고 생활비가 빠지는 자리. */
 export interface Held {
     now: number;
-    /** 한 턴 생활비. */
     cost: number;
-    /** 지금 지갑으로 생활비를 몇 턴 더 낼 수 있는가. */
     turns: number;
-    /** **챕터가 끝나 보수가 들어오면** 얼마가 되는가. */
     afterFee: number;
-    /** 지금 당장 갚을 수 있는 최대. */
     canRepay: number;
 }
 
-/** 내 빚 — 갚을 것. */
 export interface Owed {
     now: number;
-    /** 깎고 남은 것에 붙는 이자. */
     interest: number;
-    /** 챕터가 끝날 때 새로 얹히는 것. */
     added: number;
-    /** 그래서 챕터가 끝나면 얼마인가. */
     end: number;
-    /** 여태 갚은 합. */
     repaid: number;
 }
 
@@ -142,17 +111,10 @@ export interface Ledger {
  *    길이 차이가 거짓말이 된다.
  */
 
-/** 이 덩이의 자. 값이 다 0 이면 0 — 그때는 막대가 다 비어 있는 것이 맞다. */
 export function barScale(values: number[]): number {
     return Math.max(0, ...values);
 }
 
-/**
- * 자에 견준 길이(0~1). **자가 0 이면 0** — 나누지 않는다.
- *
- * 음수는 0 이다. 이 화면에서 음수가 오는 자리는 「이번 챕터 −1,258만」 하나인데
- * 그 줄에는 막대가 없다(증감은 위아래 두 막대의 **차이**가 이미 말한다).
- */
 export function barFrac(value: number, scale: number): number {
     if (!(scale > 0)) return 0;
     return Math.max(0, Math.min(1, value / scale));
@@ -172,8 +134,6 @@ export function ledgerOf(i: LedgerInput): Ledger {
             pct: i.startEquity > 0 ? (delta / i.startEquity) * 100 : 0,
             cash: i.cash,
             invested: Math.max(0, i.equity - i.cash),
-            // 지금이 최고일 수 있다 — 최고 기록은 턴이 넘어갈 때만 갱신되므로
-            // 이번 턴에 오른 것은 아직 안 들어가 있다.
             peak: Math.max(i.peakEquity, i.equity),
         },
         earned: {

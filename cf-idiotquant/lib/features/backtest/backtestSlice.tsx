@@ -81,18 +81,18 @@ export interface CanditateType {
     name?: string;
 }
 export interface DataSourceType {
-    balanceSheet: string;     // ex) 'finnhub'
-    prices: string;           // ex) 'koreainvestment'
-    fetchedAt: string;        // ISO8601 datetime
+    balanceSheet: string;
+    prices: string;
+    fetchedAt: string;
 }
 export interface KvFilterType {
     year: string;
     quarter: string;
 }
 export interface NcavStrategyParamsType {
-    ncavToMarketCapMin: number; // 최소 NCAV 비율
-    minMarketCap: number;       // 최소 시가총액 (usd)
-    minAvgVol30d: number;       // 최소 30일 평균 거래량
+    ncavToMarketCapMin: number;
+    minMarketCap: number;
+    minAvgVol30d: number;
 }
 export interface StrategyNcavLatestItemType {
     asOfDate: string;
@@ -141,7 +141,6 @@ interface BackTestInfo {
     backTestConditionFilterResultType: BackTestConditionFilterResultType;
     backTestConditionFinancialInfoList: BackTestConditionFinancialInfoList;
 
-    // US NCAV
     strategyUsNcavList: StrategyUsNcavListType;
     strategyNcavLatest: StrategyNcavLatestType;
 }
@@ -151,7 +150,6 @@ const initialState: BackTestInfo = {
     backTestConditionType1: {
         state: "init",
         title: "전략",
-        // strategyList: ["none", "NCAV"],
         strategyList: ["NCAV"],
         strategy: "NCAV",
     },
@@ -215,11 +213,8 @@ export const backtestSlice = createAppSlice({
             state.state = "filter-result";
         }),
         reqGetFinancialInfoList: create.asyncThunk(
-            // async ({ year, quarter }: { year: string, quarter: string }) => {
             async () => {
-                // console.log(`[reqGetFinancialInfoList]`, year, quarter);
                 const res: any = await getFinancialInfoList();
-                // const res: any = await getFinancialInfo(year, quarter);
                 return res;
             },
             {
@@ -231,13 +226,12 @@ export const backtestSlice = createAppSlice({
                     console.log(`[reqGetFinancialInfoList] fulfilled action.payload:`, typeof action.payload, action.payload);
                     const quarterMap: any = { "1Q": "03", "2Q": "06", "3Q": "09", "4Q": "12" };
                     const transformedData = JSON.parse(action.payload).map((item: any) => {
-                        const match = item.match(/financialInfo_(\d+)_(\dQ)/); // "YYYY_XQ" 패턴 찾기
-                        return match ? `${match[1]}${quarterMap[match[2]]}` : item; // "YYYYMM"으로 변환
+                        const match = item.match(/financialInfo_(\d+)_(\dQ)/);
+                        return match ? `${match[1]}${quarterMap[match[2]]}` : item;
                     });
 
                     const output2 = [...state.backTestConditionFinancialInfoList.output2];
                     const condition = (JSON.stringify(output2) != JSON.stringify(transformedData)); // list 중복 갱신 방지
-                    // if (condition)
                     {
                         console.log(`[reqGetFinancialInfoList] state.backTestConditionFinancialInfoList`, state.backTestConditionFinancialInfoList);
                         console.log(`[reqGetFinancialInfoList] output2`, typeof output2, output2);
@@ -260,13 +254,11 @@ export const backtestSlice = createAppSlice({
         ),
         reqGetFinancialInfoWithMarketInfo: create.asyncThunk(
             async ({ year, quarter }: { year: string, quarter: string }) => {
-                // console.log(`[reqGetStartFinancialInfo]`, year, quarter);
                 const res: any = await getFinancialInfoWithMarketInfo(year, quarter);
                 return res;
             },
             {
                 pending: (state) => {
-                    // console.log(`[reqGetFinancialInfo] pending`);
                     state.state = "pending";
                 },
                 fulfilled: (state, action) => {
@@ -282,30 +274,21 @@ export const backtestSlice = createAppSlice({
                     let newDictionary: OutputType = { ...state.backTestConditionFilterResultType.output };
                     newDictionary[key] = output;
                     newFilterResultType.output = newDictionary;
-                    // state.backTestConditionFilterResultType.output = newDictionary;
                     let newDictionary2: OutputType = { ...state.backTestConditionFilterResultType.output2 };
                     newDictionary2[key] = output2;
                     newFilterResultType.output2 = newDictionary2;
-                    // state.backTestConditionFilterResultType.output2 = newDictionary2;
 
-                    // filter list
                     if ("NCAV" == state.backTestConditionType1.strategy) {
                         let newDictionary3: OutputType = { ...state.backTestConditionFilterResultType.output3 };
 
                         const mergedStockInfo = GetMergedStocksList(output, output2);
-                        // console.log(`mergedStockInfo`, mergedStockInfo, Object.keys(mergedStockInfo).length);
-                        // filter: strategy
                         const filteredByStrategyStocks: any = GetStocksFilteredByStrategyNCAV(mergedStockInfo);
-                        // console.log(`defaultStrategy`, defaultStrategy, filteredByStrategyStocks, Object.keys(filteredByStrategyStocks).length);
 
-                        // filter: stock information
                         const filteredStocks = filteredByStrategyStocks;
-                        // const filteredStocks = GetStocksFilteredByCustom(filteredByStrategyStocks, ["PER", "PBR", "시가총액최소값", "시가총액", "당기순이익"], [per, pbr, capitalizationMin, capitalization, netIncome]);
                         console.log(`filteredStocks`, filteredStocks, Object.keys(filteredStocks).length);
 
                         newDictionary3[key] = filteredStocks;
                         newFilterResultType.output3 = newDictionary3;
-                        // state.backTestConditionFilterResultType.output3 = newDictionary3;
                     }
 
                     state.backTestConditionFilterResultType = newFilterResultType;
@@ -319,7 +302,6 @@ export const backtestSlice = createAppSlice({
         ),
         reqGetUsNcavList: create.asyncThunk(
             async () => {
-                // console.log(`[reqGetStartFinancialInfo]`, year, quarter);
                 const res: any = await getUsNcavList();
                 return res;
             },
@@ -341,7 +323,6 @@ export const backtestSlice = createAppSlice({
         ),
         reqGetNcavLatest: create.asyncThunk(
             async () => {
-                // console.log(`[reqGetStartFinancialInfo]`, year, quarter);
                 const res: any = await getNcavLatest();
                 return res;
             },
@@ -384,7 +365,6 @@ export const { getBackTestConditionType3 } = backtestSlice.selectors;
 export const { setBackTestConditionFilterResultType } = backtestSlice.actions;
 export const { getBackTestConditionFilterResultType } = backtestSlice.selectors;
 
-// request
 export const { reqGetFinancialInfoList } = backtestSlice.actions;
 export const { getBackTestConditionFinancialInfoList } = backtestSlice.selectors;
 export const { reqGetFinancialInfoWithMarketInfo } = backtestSlice.actions;

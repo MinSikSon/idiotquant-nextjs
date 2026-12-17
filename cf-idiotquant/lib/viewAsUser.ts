@@ -20,11 +20,9 @@
 import { useSyncExternalStore } from "react";
 
 const KEY = "iq:viewAsUser";
-/** 같은 탭 안에서 켜고 끄는 것을 알리는 신호. `storage` 는 **다른 탭에만** 간다. */
 const EVENT = "iq:viewAsUser";
 
 export function readViewAsUser(): boolean {
-    // 시크릿 창·저장 차단에서는 접근 자체가 던진다. 못 읽으면 그냥 끈 것으로 본다.
     try {
         return window.localStorage.getItem(KEY) === "1";
     } catch {

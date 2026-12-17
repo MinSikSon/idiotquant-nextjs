@@ -3,7 +3,6 @@ import { useTranslations } from "next-intl";
 
 export type PassPlan = "1m" | "3m" | "12m";
 
-/** 표시용 가격. 결제 금액은 Billing Worker 가 정한다. */
 export const passPlans: Record<PassPlan, { amount: number; days: number; months: number }> = {
     "1m": { amount: 13900, days: 30, months: 1 },
     "3m": { amount: 37900, days: 90, months: 3 },

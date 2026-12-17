@@ -55,7 +55,6 @@ function searchTerm(text: string): SearchTerm {
     return { lower, chosung: getChosung(lower), disassembled: disassembleHangul(lower) };
 }
 
-/** 목록이 바뀔 때만 한글 검색용 문자열을 준비한다. */
 export function buildStockSearchIndex(names: readonly string[], stocks: readonly StockSearchName[] = []): SearchEntry[] {
     const listedKoreanNames = new Set(stocks.flatMap(stock => stock.market === "KR" && stock.koreanName ? [stock.koreanName] : []));
     const entries = new Map(names.filter(name => !listedKoreanNames.has(name)).map(text => [text, { text, ...searchTerm(text), aliases: [] as SearchTerm[] }]));

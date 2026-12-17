@@ -5,15 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/locales";
 import { wonIn, type YearRow } from "./calc";
 
-/**
- * 납입 원금 위에 투자수익을 얹은 누적 면적.
- *
- * 두 띠 사이에는 종이색 선을 한 겹 깔아 2px 틈을 만든다 — 겹친 면을 그대로 두면
- * 한 덩어리로 뭉쳐서 어디까지가 원금인지 읽히지 않는다.
- *
- * 색은 검증기를 돌려 고른 두 값이다(밝은 화면 #1d4ed8/#16a34a, 어두운 화면
- * #4f83e0/#2fa85a — 색각 이상에서도 분리 ΔE 20 이상).
- */
 
 const W = 760;
 const H = 260;
@@ -29,7 +20,6 @@ export default function GrowthChart({ rows }: Props) {
     const t = useTranslations("calculator");
     const locale = useLocale() as Locale;
     const won = (man: number) => wonIn(man, locale);
-    /** 세로축 눈금. 0.1억(천만원) 단위로 끊고, 영어는 ₩260M 처럼 백만 단위로 읽는다. */
     const axis = (man: number) => {
         const eok = Math.round((man / 10000) * 10) / 10;
         return t("axis", { value: locale === "en" ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(eok * 100_000_000) : eok });
@@ -54,7 +44,6 @@ export default function GrowthChart({ rows }: Props) {
         return `${up}${down}Z`;
     };
 
-    /** 눈금은 둘이면 충분하다 — 격자가 촘촘하면 선보다 격자가 먼저 보인다. */
     const gridVals = [maxV, maxV / 2];
     const everyN = rows.length > 26 ? 10 : rows.length > 12 ? 5 : 2;
 

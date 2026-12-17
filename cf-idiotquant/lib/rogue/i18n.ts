@@ -24,7 +24,6 @@ function make(locale: string, messages: object): Translate {
     return createTranslator({
         locale,
         messages: messages as typeof ko,
-        // 사전에 빠진 키는 한국어로 — 키 이름이 화면에 새어 나가지 않게.
         onError: () => {},
         getMessageFallback: ({ key, namespace }) => korean(namespace ? `${namespace}.${key}` : key),
     }) as unknown as Translate;
@@ -34,7 +33,6 @@ let current: Translate = korean;
 let currentLocale = "ko";
 let currentMessages: object = ko;
 
-/** 숫자도 글자로 넘긴다 — ICU 가 `1234` 를 `1,234` 로 바꾸면 한국어 문장이 원래와 달라진다. */
 function stringify(values?: Values): Record<string, string> | undefined {
     if (!values) return undefined;
     const out: Record<string, string> = {};
@@ -46,12 +44,10 @@ export function tr(key: string, values?: Values): string {
     return current(key, stringify(values));
 }
 
-/** 지금 화면 언어 — `Intl` 에 넘기는 값. */
 export function rogueLocale(): string {
     return currentLocale;
 }
 
-/** 저장·비교에 쓰는 한국어 원문을 꺼낸다(표의 getter 도 이 안에서는 한국어를 낸다). */
 export function inKorean<T>(read: () => T): T {
     const saved = current;
     current = korean;
@@ -69,7 +65,6 @@ export function setRogueLocale(locale: string, messages: object): void {
     current = locale === "ko" ? korean : make(locale, messages);
 }
 
-/** 한국어 원문 → 사전 키. 인자 없는 `rogue*` 문구만 담는다. */
 let byKorean: Map<string, string> | null = null;
 function koreanIndex(): Map<string, string> {
     if (byKorean) return byKorean;
@@ -85,12 +80,6 @@ function koreanIndex(): Map<string, string> {
     return byKorean;
 }
 
-/**
- * 한국어 원문 그대로 들고 다니는 글(메뉴 이름표, 네트워크 안내 따위)을 지금 언어로.
- *
- * 그 글이 비교 키이거나 다른 곳이 원문으로 찾는 자리라서 코드에는 한국어로 남는다. 화면에 낼 때
- * 사전에서 같은 원문을 찾아 바꾼다. 사전에 없는 글은 그대로 낸다.
- */
 export function trText(text: string): string {
     if (currentLocale === "ko") return text;
     const key = koreanIndex().get(text);

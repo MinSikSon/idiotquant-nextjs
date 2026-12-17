@@ -20,9 +20,6 @@ interface MetricItem {
   desc: string;
 }
 
-// =========================================================================
-// 지표 카드
-// =========================================================================
 function MetricCard({ m }: { m: MetricItem }) {
   return (
     <div className={cn(ui.metric, styles.metric)}>
@@ -54,7 +51,6 @@ function MetricCard({ m }: { m: MetricItem }) {
   );
 }
 
-// 섹션 레이블
 function SectionLabel({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <div className="flex items-center gap-2 mb-1">
@@ -65,9 +61,6 @@ function SectionLabel({ icon, label }: { icon: React.ReactNode; label: string })
   );
 }
 
-// =========================================================================
-// StockMetrics
-// =========================================================================
 export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
   const t = useTranslations("metrics");
   const search = useTranslations("search");
@@ -93,7 +86,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
 
       const usMarketCap = n(detail.last) * n(search.lstg_stck_num);
 
-      // PER·PBR 은 같은 탭 위쪽 종목 카드가 크게 보여준다 — 여기서 또 적으면 같은 숫자가 두 번이다.
       return [
         { label: "EPS",     val: n(detail.epsx) ? `$${n(detail.epsx).toLocaleString()}` : "—", type: "valuation", desc: t("epsDesc") },
         { label: "BPS",     val: n(detail.bpsx) ? `$${n(detail.bpsx).toLocaleString()}` : "—", type: "valuation", desc: t("bpsDesc") },
@@ -106,7 +98,6 @@ export const StockMetrics = ({ data, isUs }: { data: any; isUs: boolean }) => {
       const c = data.kiChart.output1;
 
       const calculatedMarketCap = n(c.stck_prpr) * n(c?.lstn_stcn ?? 1);
-      // PER·PBR 은 같은 탭 위쪽 종목 카드가 크게 보여준다 — 여기서 또 적으면 같은 숫자가 두 번이다.
       return [
         { label: "EPS",     val: n(p.eps) ? won(n(p.eps)) : "—", type: "valuation", desc: t("epsDesc") },
         { label: "BPS",     val: n(p.bps) ? won(n(p.bps)) : "—", type: "valuation", desc: t("bpsDesc") },

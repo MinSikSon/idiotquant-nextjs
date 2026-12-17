@@ -45,7 +45,6 @@ import {
 import { LanguageSelect } from "@/components/language-select";
 import type { NavMessage } from "@/i18n/messages";
 
-/* ─── NAV CONFIG ──────────────────────────────────────────────────── */
 type NavItem = {
   label: string;
   message: NavMessage;
@@ -53,8 +52,8 @@ type NavItem = {
   icon: any;
   exact?: boolean;
   adminOnly?: boolean;
-  paidOnly?: boolean;   // 이용권(얼리액세스 포함)이 있거나 관리자일 때만 보이는 항목
-  authOnly?: boolean;   // 로그인해야 보이는 항목 (미들웨어가 어차피 막지만, 못 쓸 메뉴를 띄우지 않는다)
+  paidOnly?: boolean;
+  authOnly?: boolean;
 };
 type NavEntry = Omit<NavItem, "label">;
 
@@ -77,9 +76,6 @@ const OTHER_SERVICES_NAV: NavEntry[] = [
   { message: "games", href: "/games", icon: Swords },
 ];
 
-// 한 화면(/balance)으로 가는 항목이라 하나만 둔다. 국가 선택은 그 화면 안의 🇰🇷/🇺🇸 토글이 맡는다.
-// 예전엔 KR/US 두 항목이 각각 /balance-kr · /balance-us 로 갔다가 클라이언트 리다이렉트로
-// 같은 화면에 도착했다 — 누를 때마다 "이동 중…" 이 한 번 스쳤다.
 const PORTFOLIO_NAV: NavEntry[] = [
   { message: "portfolio", href: "/balance", icon: Eye },
 ];
@@ -108,7 +104,6 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "exact" | "message">[] = [
   { href: "/privacy", message: "privacy" },
 ];
 
-/* ─── HELPERS ─────────────────────────────────────────────────────── */
 function subscribeToPageScroll(onChange: () => void) {
   const observer = new ResizeObserver(onChange);
   observer.observe(document.body);
@@ -131,7 +126,6 @@ function active(pathname: string, href: string, exact = false) {
   return pathname === href || pathname.startsWith(href + "/") || (href !== "/" && pathname.startsWith(href));
 }
 
-/* ─── SIDEBAR NAV ITEM ────────────────────────────────────────────── */
 function SideItem({
   href, label, icon: Icon, isActive, locked,
 }: {
@@ -158,13 +152,11 @@ function SideItem({
   );
 }
 
-/** 플랜이 pro 인 계정의 이름 옆 배지. 메뉴 두 곳(사이드바·서비스 메뉴)이 같이 쓴다. */
 function ProBadge({ session }: { session: any }) {
   if (session?.user?.plan !== "pro") return null;
   return <span className="ml-1.5 inline-block shrink-0 rounded px-1.5 py-0.5 align-middle text-[0.625rem] font-extrabold uppercase leading-none tracking-tight bg-brand text-brand-on">Pro</span>;
 }
 
-/* ─── SIDEBAR USER SECTION ────────────────────────────────────────── */
 function SidebarUser({ session, status }: { session: any; status: string }) {
   const t = useTranslations("nav");
   if (status === "loading") {
@@ -214,7 +206,6 @@ function SidebarUser({ session, status }: { session: any; status: string }) {
   );
 }
 
-/* ─── MOBILE MINI SESSION ─────────────────────────────────────────── */
 function MiniSession({ session, status }: { session: any; status: string }) {
   const t = useTranslations("nav");
   if (status === "loading") {
@@ -245,7 +236,6 @@ function MiniSession({ session, status }: { session: any; status: string }) {
   );
 }
 
-/* ─── MAIN EXPORT ─────────────────────────────────────────────────── */
 export function NavbarWithSimpleLinks() {
   const t = useTranslations("nav");
   const { data: session, status } = useSession();
@@ -257,8 +247,6 @@ export function NavbarWithSimpleLinks() {
   // 주소를 치면 그대로 열리고, 서버는 이 값을 아예 모른다(lib/viewAsUser.ts).
   const viewAsUser = useViewAsUser();
   const realAdmin = (session?.user as any)?.role === "admin";
-  // 이름은 **자격이 아니다.** 프로필 이름은 본인이 바꿀 수 있고 같은 이름을 쓰는 계정도
-  // 있다. 이름은 "여러 관리자 중 그 한 명" 을 가리는 데만 쓰고, 관리자인지는 역할로 본다.
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
   const isAdmin = realAdmin && !viewAsUser;
 
@@ -268,7 +256,6 @@ export function NavbarWithSimpleLinks() {
     ? <LockKeyhole size={14} role="img" aria-label={lockedLabel} className="shrink-0 text-[var(--service-muted)]" />
     : null;
   const labelFor = (item: Pick<NavItem, "message">) => t(item.message);
-  // 일반 사용자에게는 메일링·종목 검색·내 관심종목·내 계정만 보인다. 이용권이 있으면 빌드·분석도 보인다.
   const canShow = (item: NavEntry) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin)
     && (!item.paidOnly || isAdmin || researchGranted);
   const mainNav = MAIN_NAV.filter(canShow).map(item => ({
@@ -294,7 +281,6 @@ export function NavbarWithSimpleLinks() {
   const inScreener = pathname === "/screener" || pathname === "/screener/legacy";
   const inAnalysis = pathname === "/analyze";
   const fixedPageIdentity = inAnalysis || inScreener;
-  // 게임의 데스크톱 사이드바는 별도 브랜드를 유지한다.
   const brandSuffix = inGame ? "GAMES" : "QUANT";
   const barStyle = inGame
       ? ({ background: "var(--rg-bg)", borderColor: "var(--rg-line-faint)" } as const)
@@ -394,7 +380,6 @@ export function NavbarWithSimpleLinks() {
   const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-[color:var(--service-ink)]";
   const logoText = <span>idiot<span className="text-brand-ink">quant</span></span>;
   const identityScrolled = identityOffset >= 56;
-  // 모바일에서는 최상단에서만 서비스 이름을 보여 주고, 스크롤하면 그 자리를 페이지 정보에 내준다.
   const brandHidden = fixedPageIdentity ? identityScrolled : scrolledFromTop;
   const mobileTitle = <>
     <div ref={mobile ? pageHeader?.setTitleTarget : undefined} className={cn("min-w-0", !pageHeader?.active && "hidden")} />
@@ -409,7 +394,6 @@ export function NavbarWithSimpleLinks() {
         barStyle ? "" : "bg-surface-card dark:bg-surface-dark border-neutral-200/70 dark:border-surface-dark-border")}
         style={barStyle}>
 
-        {/* Logo */}
         <div className="h-14 flex items-center px-4 border-b border-neutral-100 dark:border-surface-dark-hover shrink-0">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center shadow-md shadow-brand/25 shrink-0">
@@ -424,7 +408,6 @@ export function NavbarWithSimpleLinks() {
           </Link>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
           {mainNav.map(item => {
             const isActive = active(pathname, item.href, item.exact);
@@ -500,7 +483,6 @@ export function NavbarWithSimpleLinks() {
           )}
         </nav>
 
-        {/* Theme toggle + User */}
         <div className="border-t border-neutral-100 dark:border-surface-dark-hover shrink-0">
           <div className="flex items-center justify-end px-4 py-2.5">
             <ThemeChanger />

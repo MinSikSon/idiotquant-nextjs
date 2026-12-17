@@ -69,23 +69,19 @@ export const marketInfoSlice = createAppSlice({
         ),
         initMarketInfo: create.asyncThunk(
             async ({ date }: { date: string }) => {
-                // console.log(`[initMarketInfo]`, date);
-                const res: any = await getMarketInfo(date); // 20230426
+                const res: any = await getMarketInfo(date);
                 return res;
             },
             {
                 pending: (state) => {
-                    // console.log(`[initMarketInfo] pending`);
                     state.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[initMarketInfo] fulfilled`, action.payload);
                     state.state = "ready-marketInfo";
                     state.loaded = true;
                     state.value = action.payload;
                 },
                 rejected: (state) => {
-                    // console.log(`[initMarketInfo] rejected`);
                     state.state = "rejected";
                 }
             }

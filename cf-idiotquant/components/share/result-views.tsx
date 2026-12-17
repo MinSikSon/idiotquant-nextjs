@@ -61,7 +61,6 @@ function Section({
   );
 }
 
-/** 화면 문구는 받는 사람의 언어(`t`), 표를 찾는 이름은 만든 사람의 언어(`c`)다. */
 function useShareTexts(snapshot: ResultSnapshot) {
   const t = useTranslations('share') as unknown as ShareT;
   return { t, c: shareText(snapshot.locale ?? 'ko') };

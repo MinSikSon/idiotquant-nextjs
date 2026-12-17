@@ -32,12 +32,6 @@
 import { gameT } from "../i18n";
 import type { Regime } from "./types";
 
-/**
- * 챕터 id → 턴 번호 → 그 턴의 국면.
- *
- * 턴 번호는 **챕터 안에서의 번호**(1부터)다. 전 구간 통짜 번호를 쓰면 챕터 길이를
- * 바꿀 때 여태 적어 둔 것이 통째로 어긋난다.
- */
 export type Chronicle = Record<string, Record<string, Regime>>;
 
 export const EMPTY_CHRONICLE: Chronicle = {};
@@ -62,20 +56,12 @@ export function normalizeChronicle(raw: unknown): Chronicle {
     return out;
 }
 
-/**
- * 이 턴을 겪었다. **이미 적힌 것은 안 덮어쓴다** — 뼈대가 같으니 값도 같고,
- * 덮어쓰면 같은 것을 다시 쓰는 셈이다.
- *
- * 새로 적힌 것이 없으면 **받은 것을 그대로 돌려준다.** 그래야 부르는 쪽이 참조를
- * 견줘 「달라졌나」를 알 수 있고, 매 턴 저장하지 않아도 된다.
- */
 export function noteTurn(c: Chronicle, chapterId: string, turn: number, regime: Regime): Chronicle {
     if (turn < 1) return c;
     if (c[chapterId]?.[String(turn)] === regime) return c;
     return { ...c, [chapterId]: { ...c[chapterId], [String(turn)]: regime } };
 }
 
-/** 이 턴을 겪은 적이 있는가. 없으면 null. */
 export function recallAt(c: Chronicle, chapterId: string, turn: number): Regime | null {
     return c[chapterId]?.[String(turn)] ?? null;
 }
@@ -92,7 +78,6 @@ export function chapterStrip(c: Chronicle, chapterId: string, turns: number): (R
     return out;
 }
 
-/** 여태 몇 턴을 적었는가. 시작 화면이 「연대기 17턴」으로 쓴다. */
 export function notedCount(c: Chronicle): number {
     let n = 0;
     for (const turns of Object.values(c)) n += Object.keys(turns).length;
@@ -112,7 +97,6 @@ export function recallSay(r: Regime | null): { head: string; sub: string } | nul
     return { head: t(`recall.${r}.head`), sub: t(`recall.${r}.sub`) };
 }
 
-/** 겪어서 아는 것만으로 **알아볼 값어치가 있는 턴인가.** 모르면 true — 모르면 알아봐야 한다. */
 export function worthResearching(r: Regime | null): boolean {
     return r !== "bear" && r !== "chop";
 }

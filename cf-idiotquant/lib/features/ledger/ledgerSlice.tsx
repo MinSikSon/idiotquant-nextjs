@@ -10,13 +10,10 @@ import {
 import { rangeStart, type LedgerBalance, type BalanceItem } from "./balances";
 import { catKey, frozenKey, type LedgerKind, type StoredCategory } from "./categories";
 
-/** 사용자가 보는 달은 KST 기준이다 — UTC 로 세면 매달 1일 오전 9시 전에 지난달이 열린다. */
 export function currentMonthKst(): string {
     return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
 }
 
-/** thunk 안에서 "지금 보고 있는 가계부" 를 꺼낸다.
- *  store 를 import 하면 순환이 되므로 필요한 모양만 좁게 적는다. */
 const ownerOf = (getState: () => unknown) =>
     (getState() as { ledger: { activeOwner: string | null } }).ledger.activeOwner;
 
@@ -30,15 +27,13 @@ const byRecent = (a: LedgerEntry, b: LedgerEntry) =>
 
 interface LedgerState {
     state: "init" | "pending" | "fulfilled" | "rejected";
-    month: string;              // 'YYYY-MM'
+    month: string;
     entries: LedgerEntry[];
-    categories: StoredCategory[];   // 사용자가 만든 항목 (프리셋은 categories.ts 상수)
-    /** null 이면 내 가계부. 값이 있으면 그 사람 가계부를 보고 있다. */
+    categories: StoredCategory[];
     activeOwner: string | null;
-    ledgers: LedgerAccess[];        // 내가 볼 수 있는 가계부 (내 것이 항상 첫 번째)
-    members: LedgerMember[];        // 내 가계부에 들어와 있는 사람들
+    ledgers: LedgerAccess[];
+    members: LedgerMember[];
     inviteToken: string | null;
-    /** 차트가 읽는 구간의 월별 잔액. 달 순으로 온다. */
     balances: LedgerBalance[];
     mutating: boolean;
     error: string | null;
@@ -74,8 +69,6 @@ export const ledgerSlice = createAppSlice({
             delete state.latestReads["ledger/reqGetLedger"];
             delete state.latestReads["ledger/reqGetLedgerBalances"];
             state.balances = [];
-            // 이전 달 내역을 비운다. 남겨두면 새 응답이 오기 전까지 8월 제목 아래에
-            // 7월 합계가 떠 있게 된다 — 잠깐이라도 틀린 숫자를 보여주지 않는다.
             state.entries = [];
             state.state = "pending";
             state.error = null;
@@ -89,8 +82,6 @@ export const ledgerSlice = createAppSlice({
             },
             {
                 pending: (state) => { state.state = "pending"; state.error = null; },
-                // ◀▶ 를 연달아 누르면 먼저 보낸 요청이 나중에 도착할 수 있다. 그대로 반영하면
-                // 화면은 8월인데 목록은 6월인 상태가 된다 — 지금 보고 있는 달의 응답만 받는다.
                 fulfilled: (state, action) => {
                     if (!state.requests[action.meta.requestId] || state.latestReads["ledger/reqGetLedger"] !== action.meta.requestId) return;
                     if (action.meta.arg !== state.month) return;
@@ -119,8 +110,6 @@ export const ledgerSlice = createAppSlice({
                     state.mutating = false;
                     const entry = action.payload?.data as LedgerEntry | undefined;
                     if (!entry) return;
-                    // 보고 있는 달의 내역일 때만 목록에 얹는다. 다른 달이면 화면이 그 달로
-                    // 옮겨가면서 다시 조회하므로 여기서 넣으면 잠깐 남의 달 내역이 섞인다.
                     if (entry.entry_date.startsWith(state.month)) {
                         state.entries = [entry, ...state.entries].sort(byRecent);
                     }
@@ -145,8 +134,6 @@ export const ledgerSlice = createAppSlice({
                 return result;
             },
             {
-                // 손을 떼는 순간 자리가 잡혀 있어야 한다. 응답을 기다리면 줄이 원래
-                // 자리로 튕겼다가 다시 옮겨가는 게 보인다.
                 pending: (state, action) => {
                     state.error = null;
                     const { date, ids } = action.meta.arg;
@@ -157,7 +144,6 @@ export const ledgerSlice = createAppSlice({
                         })
                         .sort(byRecent);
                 },
-                // 워커가 그 날을 다시 읽어 준다 — 수정자까지 맞춰진 값으로 갈아끼운다.
                 fulfilled: (state, action) => {
                     if (!state.requests[action.meta.requestId]) return;
                     const moved = (action.payload?.data?.entries ?? []) as LedgerEntry[];
@@ -166,14 +152,11 @@ export const ledgerSlice = createAppSlice({
                     state.entries = [...state.entries.filter((e) => !movedIds.has(e.id)), ...moved]
                         .sort(byRecent);
                 },
-                // 되돌리기는 화면이 그 달을 다시 읽어서 한다 — 여기서 dispatch 하면
-                // 슬라이스가 자기 자신을 부르는 모양이 된다.
                 rejected: (state, action) => {
                     if (!state.requests[action.meta.requestId]) return; state.error = action.error?.message ?? null; },
             }
         ),
 
-        /* ── 공유 ── */
 
         /** 보는 가계부를 바꾼다. 달 전환과 같은 이유로 목록을 비운다 —
             남의 가계부 제목 아래에 내 합계가 잠깐이라도 떠 있으면 안 된다. */
@@ -203,7 +186,6 @@ export const ledgerSlice = createAppSlice({
                     if (!state.requests[action.meta.requestId]) return;
                     state.ledgers = (action.payload?.data?.ledgers ?? []) as LedgerAccess[];
                     state.members = (action.payload?.data?.members ?? []) as LedgerMember[];
-                    // 나가 있던 가계부에서 빠졌다면 내 것으로 되돌린다 — 아니면 계속 404 를 받는다.
                     if (state.activeOwner && !state.ledgers.some(l => l.owner_user_id === state.activeOwner)) {
                         state.activeOwner = null;
                         state.requests = {};
@@ -214,7 +196,6 @@ export const ledgerSlice = createAppSlice({
                         state.categories = [];
                     }
                 },
-                // 공유를 못 불러와도 내 가계부는 그대로 쓸 수 있다 — 화면을 막지 않는다.
                 rejected: () => {},
             }
         ),
@@ -240,7 +221,6 @@ export const ledgerSlice = createAppSlice({
             }
         ),
 
-        /* ── 사용자 항목 ── 월과 무관해서 화면이 열릴 때 한 번만 부른다 ── */
         reqGetLedgerCategories: create.asyncThunk(
             async (_: void, { getState }) => {
                 const result = await getLedgerCategories(ownerOf(getState));
@@ -252,7 +232,6 @@ export const ledgerSlice = createAppSlice({
                     if (!state.requests[action.meta.requestId] || state.latestReads["ledger/reqGetLedgerCategories"] !== action.meta.requestId) return;
                     state.categories = (action.payload?.data ?? []) as StoredCategory[];
                 },
-                // 항목을 못 불러와도 프리셋으로는 기입할 수 있다 — 화면을 막지 않는다.
                 rejected: () => {},
             }
         ),
@@ -282,8 +261,6 @@ export const ledgerSlice = createAppSlice({
             }
         ),
 
-        /** 이름 바꾸기 — 항목 한 줄만 갈아끼운다. 내역은 이 항목의 id 를 가리키고
-         *  있어 화면의 라벨이 저절로 따라온다(다시 조회할 것이 없다). */
         reqRenameLedgerCategory: create.asyncThunk(
             async ({ id, label }: { id: number; label: string }, { getState }) => {
                 const result = await renameLedgerCategory(ownerOf(getState), id, label);
@@ -348,8 +325,6 @@ export const ledgerSlice = createAppSlice({
                     state.mutating = false;
                     const entry = action.payload?.data as LedgerEntry | undefined;
                     if (!entry) return;
-                    // 날짜를 다른 달로 옮겼으면 이 달 목록에서 빠진다 — 화면이 그 달로
-                    // 따라가면서 다시 조회하므로 여기서는 지우기만 한다.
                     if (!entry.entry_date.startsWith(state.month)) {
                         state.entries = state.entries.filter((e) => e.id !== entry.id);
                         return;
@@ -401,9 +376,6 @@ export const ledgerSlice = createAppSlice({
             },
             {
                 pending: (state) => { state.error = null; },
-                // 달을 연달아 넘기면 먼저 보낸 응답이 나중에 올 수 있다. 내역과 같은
-                // 규약으로, **지금 보고 있는 달의 응답만** 받는다. 구간만 바꾼 요청도
-                // 같은 달이므로 그대로 받는다.
                 fulfilled: (state, action) => {
                     if (!state.requests[action.meta.requestId] || state.latestReads["ledger/reqGetLedgerBalances"] !== action.meta.requestId) return;
                     if (action.meta.arg.month !== state.month) return;
@@ -438,8 +410,6 @@ export const ledgerSlice = createAppSlice({
                     state.mutating = false;
                     const saved = action.payload?.data?.balance as LedgerBalance | undefined;
                     if (!saved) return;
-                    // **덮어쓰기다.** 같은 달이 이미 있으면 갈아 끼우고, 없으면 얹는다 —
-                    // 잔고는 그 달의 값 하나뿐이라 쌓이는 것이 아니다.
                     const rest = state.balances.filter((b) => b.month !== saved.month);
                     state.balances = [...rest, saved].sort((a, b) => a.month.localeCompare(b.month));
                 },

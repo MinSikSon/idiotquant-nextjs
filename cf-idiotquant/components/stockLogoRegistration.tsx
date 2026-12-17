@@ -52,7 +52,6 @@ export function StockLogoRegistration({ ticker, name, onClose, onSaved }: {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || t("registerFailed"));
       if (preview) { onSaved(); return; }
-      // SVG도 이미지로 디코딩한 뒤 PNG로 저장해 원본의 스크립트·외부 참조를 저장하지 않는다.
       const png = await pngBase64(result.dataUrl, t);
       setImageBase64(png);
       setPreview(`data:image/png;base64,${png}`);

@@ -32,7 +32,6 @@ const financialCache = createPublicRequestCache<unknown>(300_000, 480);
 const baselineCache = createPublicRequestCache<ClosingPrice>(300_000, 160);
 
 export function etfCreationDate(createdAt: number, market: EtfMarket = "KR") {
-    // Existing feed entries store Unix seconds.
     return marketDates[market].format(createdAt * 1000);
 }
 
@@ -87,7 +86,6 @@ async function loadValuationTargets(ticker: string, market: EtfMarket, detail: A
 async function loadBaseline(ticker: string, market: EtfMarket, date: string): Promise<ClosingPrice | null> {
     const today = marketDates[market].format(new Date());
     if (date > today) return null;
-    // Today’s daily candle can still be moving. Use the last completed date.
     const cutoff = new Date(`${date}T00:00:00Z`);
     if (date === today) cutoff.setUTCDate(cutoff.getUTCDate() - 1);
     const end = cutoff.toISOString().slice(0, 10).replaceAll("-", "");
@@ -111,7 +109,6 @@ export async function loadEtfHoldingPrices(item: Pick<CommunityEtf, "createdAt" 
     const date = etfCreationDate(item.createdAt, market);
     const prices: EtfHoldingPrices[] = [];
 
-    // Bound simultaneous quote and history requests as more cards scroll into view.
     for (let offset = 0; offset < item.holdings.length && isActive(); offset += 3) {
         const batch = await Promise.all(item.holdings.slice(offset, offset + 3).map(async holding => {
             const [quote, baseline] = await Promise.all([

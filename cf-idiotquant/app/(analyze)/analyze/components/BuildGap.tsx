@@ -23,7 +23,6 @@ export type Loaded =
     | { state: 'market'; market: Country; recipe: DiscoveryRecipe }
     | { state: 'gap'; code: string; recipe: DiscoveryRecipe; gap: Gap };
 
-/** 스크리너에 저장한 빌드를 불러와, 이 종목의 시장에 쓰는 빌드면 이 종목을 그 빌드로 잰다. 스캔에 종목이 없으면 null. */
 async function loadGap(country: Country, ticker: string, signal: AbortSignal): Promise<Loaded | null> {
     const response = await fetch('/api/user/screener-build', { signal });
     const saved = response.ok ? readSavedScreenerBuild((await response.json())?.build) : null;
@@ -36,7 +35,6 @@ async function loadGap(country: Country, ticker: string, signal: AbortSignal): P
     return body?.gap ? { state: 'gap', code: saved.code, recipe: read.recipe, gap: body.gap } : null;
 }
 
-/** 저장한 빌드로 잰 이 종목. 위젯과 판이 같은 결과를 쓰도록 한 번만 불러온다. ticker 가 없으면(로그인 전) 부르지 않는다. */
 export function useBuildGap(country: Country, ticker: string | null) {
     const load = useCallback((signal: AbortSignal) => loadGap(country, ticker ?? '', signal), [country, ticker]);
     return useClientQuery(ticker ? load : null).result?.data;
@@ -46,14 +44,12 @@ const formatMoney = (country: Country, value: number, won: (value: string) => st
     ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
     : won(Math.round(value).toLocaleString('ko-KR'));
 
-// 스크리너 트리와 같은 자리(줄·칸)에 노드를 둔다. 분석 화면에 맞게 줄 간격만 줄였다.
 const SLOT_X = { left: 20, center: 50, right: 80 } as const;
 const TIER_TOP = { 1: 0, 2: 112, 3: 224 } as const;
 const NODE_HEIGHT = 96;
 const DESKTOP_TIER_TOP = { 1: 0, 2: 78, 3: 156 } as const;
 const DESKTOP_NODE_HEIGHT = 69;
 
-/** 축 끝값. 지금 주가가 축 가운데 언저리에 오도록 주가의 두 배를 1·2·2.5·5 단위로 올린다. */
 function axisEnd(price: number) {
     const unit = 10 ** Math.floor(Math.log10(price * 2));
     return [1, 2, 2.5, 5, 10].map(step => step * unit).find(value => value >= price * 2)!;
@@ -61,7 +57,6 @@ function axisEnd(price: number) {
 
 const percent = (value: number, end: number) => `${Math.min(100, Math.max(0, value / end * 100))}%`;
 const change = (to: number, from: number) => { const n = Math.round((to / from - 1) * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}%`; };
-/** 걸린 조건이 넘으려면 가야 하는 경계. 지금 주가에서 가까운 쪽이다. */
 const target = ({ range }: GapCheck, price: number) =>
     !range ? null : range.max !== null && price > range.max ? range.max : range.min !== null && price < range.min ? range.min : null;
 
@@ -100,7 +95,6 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
     );
 }
 
-/** 「내 빌드와 비교」 카드. inPane 이면 작은 화면의 판 안에 놓여 판 제목줄이 이름을 대신하므로 카드 테두리와 제목을 뺀다. */
 export function BuildGap({ country, loaded, inPane, desktop }: {
     country: Country;
     loaded: Loaded | null | undefined;
@@ -139,7 +133,6 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
     const firstFail = judged.find(check => !check.pass);
     const treeOf = (id: ConditionId) => skills.find(skill => skill.id === id)?.tree;
     const tree = picked.tree ?? (firstFail && treeOf(firstFail.skill)) ?? treeOf(gap.checks[0]?.skill) ?? 'value';
-    // 고른 노드가 없으면 이 트리에서 걸린 조건, 없으면 이 트리의 첫 조건을 펼친다.
     const inTree = gap.checks.filter(check => treeOf(check.skill) === tree);
     const selectedId = desktop ? desktop.selected ?? initialTrendMetric(loaded) : picked.skill;
     const selected = desktop ? (selectedId ? checkOf.get(selectedId) : undefined)

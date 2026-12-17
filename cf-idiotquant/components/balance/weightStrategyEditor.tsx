@@ -47,7 +47,6 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
   const valid = scheduleValid && stocks.length > 0 && stocks.length <= 200 && sum === 10000 && targets.every(t => t.weight_bp !== null && t.weight_bp <= 10000) && cashBp !== null && cashBp <= 10000 && toleranceBp !== null && toleranceBp <= 10000 && cashMinor !== null && cashMinor <= 1e12 && minimumMinor !== null && minimumMinor <= 1e12;
   const draft: RebalancingPolicy = { ...(frequency !== "manual" && Number.isFinite(scheduleTime) ? { schedule: { frequency, start_at: new Date(scheduleTime).toISOString() } } : {}), execution, cash_bp: cashBp ?? 0, tolerance_bp: toleranceBp ?? 0, cash_minor: cashMinor ?? 0, min_order_minor: minimumMinor ?? 0, targets: targets.map(t => ({ symbol: t.symbol, weight_bp: t.weight_bp ?? 0 })) };
   const key = JSON.stringify(draft);
-  // Include current props in the identity: a changed account/group snapshot invalidates prior results.
   const identity = JSON.stringify({ key, currency, stocks, policy, stale });
   const error = failure?.key === identity ? failure.message : "";
   const shownPreview = preview?.key === identity && !stale ? preview.value : null;

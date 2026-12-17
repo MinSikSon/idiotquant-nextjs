@@ -11,8 +11,6 @@ import { listTradingAccounts } from "@/lib/features/algorithmTrade/tradingAccoun
 
 const won = (n: number) => new Intl.NumberFormat("ko-KR").format(Math.trunc(n || 0));
 
-// 등록된 자동매매 계정 목록 (admin 전용). 항목을 누르면 그 계정이 선택되어
-// 아래 계정 편집 패널·자동매매 토글이 해당 계정을 대상으로 동작한다.
 export default function TradingAccountList({ country, balanceKey, onSelect, refreshToken, compactDesktop, registrationKey }: {
   country: "KR" | "US";
   balanceKey: string;

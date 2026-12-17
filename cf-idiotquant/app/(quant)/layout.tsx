@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-// "퀀트" 로 검색해서 들어오는 사람이 닿는 자리. 서비스 소개가 아니라 **설명**이 먼저다 —
-// 무엇을 파는지부터 말하면 검색한 사람이 찾던 답이 아니라 광고를 읽게 된다.
 export const metadata: Metadata = {
   title: { absolute: '퀀트 투자란? 퀀트 주식 전략 9가지와 스크리너 | IdiotQuant' },
   description:
@@ -37,7 +35,6 @@ const jsonLdBreadcrumb = {
   ],
 };
 
-// 이 글이 무엇을 설명하는 글인지 검색엔진에 그대로 알린다.
 const jsonLdArticle = {
   '@context': 'https://schema.org',
   '@type': 'Article',

@@ -1,19 +1,14 @@
-/* 메일 설정 화면. 투자 빌드와 같은 연구 노트(밝은 화면)·별자리(어두운 화면) 테마를 쓴다.
-   누를 수 있는 것(시장 토글·예시 메일 열기)에만 아래 두께를 준다. */
 .page {
   --m-paper: var(--service-panel); --m-ink: var(--service-ink); --m-muted: var(--service-muted); --m-line: var(--service-line);
   --m-on: var(--service-action); --m-on-ink: var(--service-accent-ink); --m-on-face: var(--service-accent); --m-edge: var(--service-ink);
   --m-mark: rgb(var(--service-action-rgb) / 45%);
 }
-/* 데스크톱 칸 배치. 칸 이름과 줄 높이는 화면이 상태에 맞춰 --mailing-areas·--mailing-rows 로 넘긴다. */
 @media (min-width: 1024px) {
   .desktopGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 420px; grid-template-areas: var(--mailing-areas);
     grid-template-rows: var(--mailing-rows); gap: 14px 20px; align-items: start; }
   .desktopGrid .stamp:only-child { height: 100%; }
-  /* 내일 받을 메일. 누를 수 없으므로 두께 없이 테두리만 둔다. */
   .live { padding: 12px 16px 16px; border: 1.5px solid var(--m-edge); border-radius: 14px; background: var(--m-paper); }
 }
-/* 카드는 테두리만. 아래 두께는 누를 수 있는 것에만 준다. */
 .card { position: relative; padding: 16px; border: 1.5px solid var(--m-edge); border-radius: 14px; color: var(--m-ink);
   background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--m-paper); }
 .step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; }
@@ -68,13 +63,11 @@
 .preview { margin-top: 10px; color: var(--m-muted); font-size: .8125rem; line-height: 1.6; }
 .preview strong { color: var(--m-ink); }
 
-/* 신청한 사람의 모바일: 받는 곳·시장을 한 장에 한 줄씩 접어 두고, 누르면 펼친다. */
 .summary { padding: 4px 16px; }
 .summary button { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 8px; font-size: 1.0625rem; font-weight: 800; text-align: left; }
 .summary button + button { border-top: 1px dashed var(--m-line); }
 .summary i { color: var(--m-on-ink); font-style: normal; }
 .summary span { min-width: 0; margin-left: auto; overflow: hidden; color: var(--m-muted); font-size: .875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-/* 내일 받을 메일. 모바일은 하단 바 후보 수를 누르면 아래에서 올라오고, 데스크톱은 옆 칸 제목만 보인다. */
 .liveHead { display: none; }
 @media (min-width: 1024px) { .liveHead { display: flex; } }
 .sheetDim { position: fixed; inset: 0; z-index: 60; background: rgb(var(--service-ink-rgb) / 40%); }

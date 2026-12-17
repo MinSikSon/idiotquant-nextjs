@@ -17,9 +17,6 @@ import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { PAGE_ACTION_CLS } from "@/components/pageHeader";
 import balanceStyles from "./balanceTheme.module.css";
 
-// =========================================================================
-// 유틸
-// =========================================================================
 export function formatTime(timeStr: string | undefined, empty: string) {
   if (!timeStr) return empty;
   const s = timeStr.replace(/[^0-9]/g, "");
@@ -46,17 +43,9 @@ export function fmtKrw(v: number | string, locale: Locale = "ko") {
   return `${sign}₩${Math.round(abs).toLocaleString()}`;
 }
 
-// =========================================================================
-// Toast 시스템 — components/ui/toast.tsx 로 옮겼다.
-// analyze 가 같은 것을 따로 갖고 있어 화면마다 알림이 다르게 나타났다.
-// 잔고 뷰와 매매창에서도 쓸 수 있도록 다시 내보낸다.
-// =========================================================================
 export { useToast, ToastNotification, ToastContainer } from "@/components/ui/toast";
 export type { ToastType, ToastItem } from "@/components/ui/toast";
 
-// =========================================================================
-// 공용 서브 컴포넌트
-// =========================================================================
 export function LoadingState({ message }: { message?: string }) {
   const t = useTranslations("balance");
   return (
@@ -94,7 +83,6 @@ export function SectionHeader({
   );
 }
 
-// 계좌 선택기 (MASTER 전용). 탭 위 최상단에 배치해 종목관리·자동매매를 계좌 단위로 전환한다.
 export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMemberList, isMaster, userId, compactDesktop, mobile }: {
   country: "KR" | "US";
   balanceKey: string;
@@ -112,7 +100,6 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
 
   if (!isMaster) return null;
   const loading = !result;
-  // 잔고 조회는 자동매매 활성 여부와 무관하게 해당 시장의 등록 계정을 제공한다.
   const list = result?.data ?? [];
   const members = Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : [];
   const selected = list.find(account => String(account.user_id) === balanceKey);
@@ -271,7 +258,6 @@ export function TabButton({ active, onClick, children }: { active: boolean; onCl
   );
 }
 
-// 표가 아닌 곳(모바일 카드 등)에서 쓰는 빈 상태
 export function EmptyState({ message, icon }: { message: string; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center py-6 md:py-14 gap-2 md:gap-3">
@@ -293,9 +279,6 @@ export function EmptyRow({ colSpan, message }: { colSpan: number; message: strin
   );
 }
 
-// =========================================================================
-// 상세 지표 칩 (스크롤 스트립용 — KR/US 공용)
-// =========================================================================
 export function MetricChip({ icon, label, value, valueClass = "text-neutral-900 dark:text-neutral-100" }: {
   icon: React.ReactNode; label: string; value: string; valueClass?: string;
 }) {
@@ -307,9 +290,6 @@ export function MetricChip({ icon, label, value, valueClass = "text-neutral-900 
   );
 }
 
-// =========================================================================
-// KPI 카드 (단일값 — KR)
-// =========================================================================
 export function KpiCard({ label, value, sub, icon, valueColor = "text-neutral-900 dark:text-white" }: {
   label: string; value: string | null; sub: string;
   icon: React.ReactNode; valueColor?: string;
@@ -330,9 +310,6 @@ export function KpiCard({ label, value, sub, icon, valueColor = "text-neutral-90
   );
 }
 
-// =========================================================================
-// KPI 카드 (USD + KRW 이중 표시 — US)
-// =========================================================================
 export function UsdKpiCard({
   label, mainValue, mainColor = "text-neutral-900 dark:text-white",
   subLabel, subValue, subColor = "text-neutral-800 dark:text-neutral-200",
@@ -359,9 +336,6 @@ export function UsdKpiCard({
   );
 }
 
-// =========================================================================
-// 주문 내역 탭 액션 바 (체결 / 미체결 공용)
-// =========================================================================
 export function OrderTabAction({
   viewerTab, setViewerTab,
   ccnlCount, nccsCount,
@@ -395,18 +369,12 @@ export function OrderTabAction({
   );
 }
 
-// =========================================================================
-// 주문 섹션 SectionHeader 아이콘
-// =========================================================================
 export function OrderSectionIcon({ viewerTab }: { viewerTab: "ccnl" | "nccs" }) {
   return viewerTab === "ccnl"
     ? <CheckCircle2 size={16} className="text-emerald-500" />
     : <Clock size={16} className="text-amber-500" />;
 }
 
-// =========================================================================
-// 자동갱신 / 새로고침 헤더 버튼 그룹
-// =========================================================================
 export function BalanceHeaderActions({
   autoRefresh, onToggleAutoRefresh,
   isLoading, onRefresh,
@@ -452,9 +420,6 @@ export function BalanceHeaderActions({
   );
 }
 
-// =========================================================================
-// 손익 방향 헬퍼
-// =========================================================================
 export function PnlIcon({ positive, size = 15 }: { positive: boolean; size?: number }) {
   return positive ? <ArrowUpRight size={size} /> : <ArrowDownRight size={size} />;
 }
@@ -463,9 +428,6 @@ export function pnlValueColor(positive: boolean) {
   return positive ? "text-red-500" : "text-emerald-600 dark:text-emerald-400";
 }
 
-// =========================================================================
-// 스켈레톤 로딩 컴포넌트
-// =========================================================================
 export function KpiCardSkeleton() {
   return (
     <div data-kpi-skeleton className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
@@ -517,9 +479,6 @@ export function ChartSectionSkeleton() {
   );
 }
 
-// =========================================================================
-// 섹션 패널 래퍼
-// =========================================================================
 export function SectionPanel({ id, children, className, summary, hasError }: { id?: string; children: React.ReactNode; className?: string; summary?: string; hasError?: boolean }) {
   return (
     <section
@@ -552,9 +511,6 @@ export function TradingLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-// =========================================================================
-// 테이블 헤더 셀
-// =========================================================================
 export function TableHeader({ headers }: { headers: { label: string; align?: string }[] }) {
   return (
     <thead>

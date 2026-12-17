@@ -73,7 +73,6 @@ export function PageShareTools({ share, children }: {
         setContent({ kind, capture, preview: preview.current });
       } else {
         const { origin, search, hash } = window.location;
-        // 계정, 초대 화면의 주소는 공용 링크에 개인 식별값을 포함하지 않는다.
         let path = pathname;
         if (share && "path" in share) path = share.path;
         else if (pathname === "/share") path += search + hash;

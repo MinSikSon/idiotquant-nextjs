@@ -1,5 +1,3 @@
-// KIS는 법인세를 별도 제공하지 않아 특별손익까지 반영한 세전손익과
-// 당기순이익의 차액을 표시한다. 공시 법인세비용과 같은 값으로 단정하지 않는다.
 export function krIncomeValue(row: Record<string, unknown>, key: string): number | null {
     const at = (field: string): number | null => {
         const raw = row[field];

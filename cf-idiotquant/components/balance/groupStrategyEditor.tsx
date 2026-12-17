@@ -111,7 +111,6 @@ export default function GroupStrategyEditor({ groupRebalancing, stocks = [], cur
       await onApply({ quant_rule: Object.keys(rule).length ? rule : null, budget_krw: Number(draft.budget) > 0 ? Number(draft.budget) : null, side: draft.side, dca, ...(groupRebalancing ? { rebalancing: null } : {}) });
       onClose();
     } catch (cause) {
-      // unwrap() rejects with a serialized Redux error, not necessarily an Error instance.
       const message = cause && typeof cause === "object" && "message" in cause && typeof cause.message === "string" ? cause.message.trim() : "";
       setError(t("applyFailed", { message: message || t("requestFailed") }));
     } finally {

@@ -1,4 +1,3 @@
-/* 재무 흐름. 결론 카드와 같은 카드, 구성 막대는 옅은 상자에 둔다. */
 .card { padding: 12px 14px 14px; border: 2px solid var(--service-ink); border-radius: 18px; background: var(--service-panel); color: var(--service-ink); }
 :global(.dark) .card { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
 .title { font-size: 1.125rem; font-weight: 760; letter-spacing: -.03em; }

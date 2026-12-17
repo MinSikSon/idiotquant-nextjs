@@ -47,16 +47,13 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import validCorpCode from "@/public/data/validCorpCode.json";
 
-/** Tailwind 클래스 병합 유틸리티 */
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 type T = ReturnType<typeof useTranslations<"balanceStockList">>;
 
-/** 원화 금액. 한국어는 `₩1,234` 그대로, 영어·일본어는 그 언어 관습으로 쓴다. */
 const krwText = (won: number, locale: Locale) => locale === "ko" ? `₩${Math.round(won).toLocaleString("ko-KR")}` : formatKrw(won, locale);
-/** 억원 단위 값. 한국어는 `1,234억`(원화 기호 선택), 영어·일본어는 원 단위로 환산해 쓴다. */
 const eokText = (eok: number, locale: Locale, won = false) => locale === "ko" ? `${won ? "₩" : ""}${eok.toLocaleString()}억` : formatKrw(eok * 100_000_000, locale); // i18n-ignore
 /** 토큰 버튼 금액. 한국어는 `1만`, 영어·일본어는 원화 표기. */
 const manText = (amt: number, locale: Locale) => locale === "ko" ? `${amt / 10000}만` : formatKrw(amt, locale); // i18n-ignore
@@ -82,7 +79,6 @@ const KR_CODE_TO_NAME: Record<string, string> = Object.fromEntries(
   Object.entries(validCorpCode).map(([name, data]) => [data.stock_code, name])
 );
 
-/** symbol/ticker 에 대응하는 표시용 종목명 결정. 백엔드 name 우선, 없으면 KR 코드맵으로 보강. */
 function resolveDisplayName(symbol: string, rawName?: string | null): string | undefined {
   const n = (rawName ?? "").trim();
   if (n && n !== symbol) return n;
@@ -90,7 +86,6 @@ function resolveDisplayName(symbol: string, rawName?: string | null): string | u
   return kr && kr !== symbol ? kr : undefined;
 }
 
-/** 선택 상태 키: 섹션별로 독립 선택되도록 (section + symbol) 형태로 보관 */
 const PICK_SEP = "::";
 const pickKey = (section: string, symbol: string) => `${section}${PICK_SEP}${symbol}`;
 
@@ -105,14 +100,12 @@ const STOCK_STATUS: Record<Tone, EffStatus> = {
   watch: { tone: "watch" },
 };
 
-/** 종목의 실제 자동매매 상태(최근 스케줄 실행 + 현재 토글 기준) */
 function capitalStatus(action: string | undefined | null, groupActive: boolean, countryActive: boolean): EffStatus {
   if (!countryActive) return STOCK_STATUS.off;
   if (!groupActive) return STOCK_STATUS.excluded;
   if (action === "active") return STOCK_STATUS.active;
   return STOCK_STATUS.idle;
 }
-// 좋아요는 관심목록 전용(자동매매 대상 아님). 매매하려면 '복사'로 실제 그룹에 넣는다.
 const WATCH_STATUS = STOCK_STATUS.watch;
 
 function StatusBadge({ status, compact = false }: { status?: EffStatus; compact?: boolean }) {
@@ -140,7 +133,6 @@ function StatusBadge({ status, compact = false }: { status?: EffStatus; compact?
   );
 }
 
-/** quant_rule 을 사람이 읽는 조건 칩 목록으로 변환 */
 function formatConditions(t: T, r?: QuantRule): string[] {
   if (!r) return [];
   const out: string[] = [];
@@ -155,13 +147,12 @@ function formatConditions(t: T, r?: QuantRule): string[] {
   return out;
 }
 
-/** 그룹 섹션·찜 섹션이 공통으로 쓰는 정규화된 행 */
 interface DisplayRow {
   isLiked?: boolean;
   groupNames?: string[];
   currentCursor?: boolean;
   symbol: string;
-  name?: string;           // 표시용 종목명 (있으면 symbol 과 함께 노출)
+  name?: string;
   per?: number | string | null;
   pbr?: number | string | null;
   bps?: number | null;
@@ -169,9 +160,9 @@ interface DisplayRow {
   marketCap?: number | null;
   ncavRatio?: number | string | null;
   token?: number | null;
-  movable: boolean;        // 운용 종목(true) vs 찜 종목(읽기 전용, false)
+  movable: boolean;
   status?: EffStatus;
-  raw: any;                // 상세 모달용
+  raw: any;
 }
 
 interface Props {
@@ -188,7 +179,6 @@ interface Props {
   requestedGroup?: string | null;
   onSelectGroup?: (id: string) => void;
   session: any;
-  // 그룹 관리
   onCreateGroup?: (name: string, tickers?: string[]) => Promise<unknown> | void;
   onRenameGroup?: (groupId: string, name: string) => void;
   onToggleGroupTrading?: (groupId: string, isActive: boolean) => void;
@@ -203,15 +193,11 @@ interface Props {
   onRebalancingAction?: (groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => ReturnType<RebalancingActionHandler>;
   onPreviewRebalancing?: (groupId: string, policy: RebalancingPolicy) => Promise<RebalancingPreview>;
   onSaveGroupSettings?: (groupId: string, settings: GroupStrategySettings) => Promise<unknown>;
-  // 좋아요(찜) 그룹
   likedList?: LikedStockItem[];
   onToggleLikesTrading?: (isActive: boolean) => void;
-  // 자동매매 컨텍스트
   countryTradingActive?: boolean;
   quantRule?: QuantRule;
-  // 지표 보강 (예: US 좋아요 종목은 stock_data_daily 에 없어 KIS price-detail 로 보강)
   metricsOverride?: Record<string, { per?: number | null; pbr?: number | null; bps?: number | null; eps?: number | null; marketCap?: number | null }>;
-  // 종목당 월 예산 (토큰 충전 진행 막대 기준값)
   monthlyPerStock?: number;
 }
 
@@ -299,7 +285,7 @@ function StockListTable({
   const stockList = data?.stock_list ?? [];
   const cursorIndex = tradingCursorIndex(data?.token_info?.refill_stock_index, stockList.length);
   const cursorStock = cursorIndex === null ? undefined : stockList[cursorIndex];
-  const candidatePool = data?.candidate_pool ?? [];  // 미지정 NCAV 후보 (워커가 stock_list 와 분리)
+  const candidatePool = data?.candidate_pool ?? [];
   const groups: StockGroup[] = data?.groups ?? [];
 
   const [selectedDetail, setSelectedDetail] = useState<any | null>(null);
@@ -328,12 +314,10 @@ function StockListTable({
     finally { groupActionInFlight.current = false; setGroupActionPending(false); }
   }
 
-  // 관리자 여부 확인 (기존 로직 유지)
   const isMaster = useMemo(() =>
     session?.user?.name === process.env.NEXT_PUBLIC_MASTER,
     [session]);
 
-  // 실제(사용자) 그룹과 좋아요 그룹 분리
   const realGroups = useMemo(() => groups.filter(g => g.id !== LIKES_GROUP_ID), [groups]);
   const likesGroup = useMemo(() => groups.find(g => g.id === LIKES_GROUP_ID), [groups]);
   const likesActive = likesGroup?.is_trading_active ?? false;
@@ -341,8 +325,6 @@ function StockListTable({
     ? t("likesName")
     : realGroups.find(group => group.id === cursorStock?.group_id)?.name ?? t("unassigned");
 
-  // 종목을 그룹별 버킷으로 분류 + 상태 계산
-  // group_id === "__likes__" 인 운용 종목은 '미지정'이 아니라 좋아요 섹션으로 보낸다.
   const { byGroup, unassigned, likesPoolRows } = useMemo(() => {
     const gmap = new Map(realGroups.map(g => [g.id, g]));
     const likedTickers = new Set(likedList.map(lk => lk.ticker));
@@ -350,7 +332,6 @@ function StockListTable({
     realGroups.forEach(g => byGroup.set(g.id, []));
     const unassigned: DisplayRow[] = [];
     const likesPoolRows: DisplayRow[] = [];
-    // stock_list = 그룹 소속(매매 대상). 그룹별 버킷 + 레거시 좋아요 분리.
     for (const s of stockList) {
       if (s.group_id === LIKES_GROUP_ID) {
         likesPoolRows.push({ ...normalizeCapital(s, WATCH_STATUS), currentCursor: s === cursorStock });
@@ -361,9 +342,8 @@ function StockListTable({
       const status = capitalStatus(s.action, groupActive, countryTradingActive);
       const row = { ...normalizeCapital(s, status), currentCursor: s === cursorStock, isLiked: !!g && likedTickers.has(s.symbol) };
       if (s.group_id && gmap.has(s.group_id)) byGroup.get(s.group_id)!.push(row);
-      else unassigned.push(row); // 안전망: 혹시 stock_list 에 미지정이 남아 있으면 미지정으로
+      else unassigned.push(row);
     }
-    // 미지정 후보 = candidate_pool (워커가 매매용 stock_list 와 분리 보관)
     for (const s of candidatePool) {
       if (s.group_id === LIKES_GROUP_ID) { likesPoolRows.push(normalizeCapital(s, WATCH_STATUS)); continue; }
       unassigned.push(normalizeCapital(s, capitalStatus(s.action, false, countryTradingActive)));
@@ -371,8 +351,6 @@ function StockListTable({
     return { byGroup, unassigned, likesPoolRows };
   }, [stockList, candidatePool, realGroups, countryTradingActive, likesActive, cursorStock, likedList]);
 
-  // 좋아요 섹션 = 운용 중인 좋아요 종목(토큰/상태) + 아직 운용 풀에 없는 찜(읽기 전용 워치리스트)
-  // metricsOverride 로 비어있는 지표(US 등)를 보강한다.
   const likedRows = useMemo(() => {
     const poolSymbols = new Set(likesPoolRows.map(r => r.symbol));
     const applyOverride = (row: DisplayRow): DisplayRow => {
@@ -397,7 +375,6 @@ function StockListTable({
     return [...likesPoolRows, ...watchlistRows].map(applyOverride);
   }, [likesPoolRows, likedList, metricsOverride, realGroups, byGroup]);
 
-  // 요약 카운트 (좋아요(__likes__) 레거시 항목은 관심목록이라 매매 집계에서 제외)
   const summary = useMemo(() => {
     let active = 0, idle = 0, excluded = 0, total = 0;
     const gmap = new Map(realGroups.map(g => [g.id, g]));
@@ -439,8 +416,6 @@ function StockListTable({
       next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
-  // 선택은 섹션별로 독립적이다. 같은 종목이 좋아요·그룹에 동시에 나타나도
-  // 한 섹션에서 고른 게 다른 섹션까지 선택되지 않도록 키에 섹션을 포함한다.
   const togglePick = (section: string, ticker: string) =>
     setPicked(prev => {
       const next = new Set(prev);
@@ -936,9 +911,6 @@ function StockListTable({
   );
 }
 
-// =========================================================================
-// 그룹 섹션
-// =========================================================================
 interface GroupSectionProps {
   compactDesktop?: boolean;
   numberLabel: string;
@@ -998,16 +970,14 @@ function GroupSection({
   const [distributionError, setDistributionError] = useState("");
   const [showRuleEditor, setShowRuleEditor] = useState(false);
   const showRefill = isMaster && rows.some(r => r.movable);
-  const showCheck = isMaster && rows.length > 0; // 모든 행 선택 가능(좋아요는 복사용)
+  const showCheck = isMaster && rows.length > 0;
   const selectableTickers = useMemo(() => rows.map(r => r.symbol), [rows]);
-  // 그룹 예산(토큰) 합계 — 그룹 단위 운용 현황을 헤더에 표시
   const tokenTotal = useMemo(() => rows.reduce((s, r) => s + (r.movable ? (Number(r.token) || 0) : 0), 0), [rows]);
-  // 선택 여부는 이 섹션 키 기준으로만 판단(다른 섹션의 동일 종목과 분리)
   const isPicked = (sym: string) => picked.has(pickKey(sectionKey, sym));
   const allChecked = selectableTickers.length > 0 && selectableTickers.every(isPicked);
   const someChecked = selectableTickers.some(isPicked);
-  const baseCols = 6; // 종목/상태/PER·PBR/BPS·EPS/시총/NCAV
-  const colSpan = baseCols + 1 /*token*/ + (showCheck ? 1 : 0) + (showRefill ? 1 : 0) + (onDeleteStock ? 1 : 0);
+  const baseCols = 6;
+  const colSpan = baseCols + 1  + (showCheck ? 1 : 0) + (showRefill ? 1 : 0) + (onDeleteStock ? 1 : 0);
 
   const highlightTrading = !hideTrading && tradingActive;
   const containsCursor = rows.some(row => row.currentCursor);
@@ -1461,7 +1431,6 @@ function GroupSection({
   );
 }
 
-/** 모바일 카드용 지표 칩 */
 function MiniStat({ label, value, highlight }: { label: string; value: React.ReactNode; highlight?: boolean }) {
   return (
     <div className="min-w-0 flex items-baseline justify-between gap-2 rounded-lg bg-surface-canvas px-2 py-1 dark:bg-surface-dark-card">
@@ -1473,7 +1442,6 @@ function MiniStat({ label, value, highlight }: { label: string; value: React.Rea
   );
 }
 
-/** 상세 페이지용 스탯 컴포넌트 */
 function StatItem({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-[#fcfaf7] border border-neutral-100 dark:bg-surface-dark-card dark:border-border-subtle-dark">
@@ -1486,6 +1454,4 @@ function StatItem({ label, value, icon }: { label: string; value: string; icon: 
   );
 }
 
-// 부모(balance 뷰)의 잦은 상태 변화(잔고 자동새로고침·토스트 등)에서 대형 테이블 재렌더를 차단.
-// 모든 함수 prop은 뷰에서 useCallback으로 참조가 고정되어 있어야 memo가 유효하다.
 export default React.memo(StockListTable);

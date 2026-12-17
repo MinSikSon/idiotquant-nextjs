@@ -20,7 +20,6 @@ export function sharedRun(search: string): SharedRun | null {
     return { seed, origin: rawOrigin as HeroOrigin };
 }
 
-/** 방 초대 같은 기존 쿼리는 싣지 않는다 — 이 링크의 뜻은 오직 새 던전 하나다. */
 export function sharedRunUrl(href: string, run: SharedRun): string {
     const url = new URL(href);
     url.search = "";

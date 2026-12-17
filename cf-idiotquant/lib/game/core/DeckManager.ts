@@ -17,10 +17,8 @@ import { NO_BUFF } from "./types";
 import { SITUATION_BY_ID, countsAsThesis, type Situation } from "./situations";
 
 export const HAND_SIZE = 3;
-/** 집에서 골라 나가는 장 수. 모은 것이 늘어도 덱이 물처럼 묽어지지 않게 한다. */
 export const LOADOUT_SIZE = 6;
 
-/** mulberry32 — 짧고, 32비트 시드 하나로 충분히 고르게 흩어진다. */
 function mulberry32(seed: number): () => number {
     let a = seed >>> 0;
     return () => {
@@ -32,12 +30,10 @@ function mulberry32(seed: number): () => number {
     };
 }
 
-/** 덱이 지금 어떤 상태인가. HUD 한 줄이 이걸 읽는다. */
 export interface DeckState {
     draw: number;
     discard: number;
     total: number;
-    /** 그중 저주 — 덱이 얼마나 더러운가. */
     curses: number;
 }
 
@@ -54,7 +50,6 @@ function toCard(s: Situation, uid: string): StrategyCard {
 }
 
 export class DeckManager {
-    /** 이번 챕터에 들고 나온 장들(상황 id). 집에서 골랐다. */
     private readonly loadout: string[];
     private draw: string[] = [];
     private discard: string[] = [];
@@ -62,9 +57,7 @@ export class DeckManager {
     private rand: () => number;
     private uidSeq = 0;
 
-    /** 이번 턴에 낸 카드들. 턴이 넘어가면 비워진다. */
     private played: Situation[] = [];
-    /** 여러 턴 걸쳐 있는 것 — 예보와 손절은 걸어 두면 남는다. */
     private peekLeft = 0;
     private stopLeft = 0;
     private feeFreeLeft = 0;
@@ -85,7 +78,6 @@ export class DeckManager {
         this.discard = [];
     }
 
-    /** 이번 턴의 손패 셋. 덱이 모자라면 버린 더미를 다시 섞는다. */
     dealHand(): StrategyCard[] {
         this.hand = [];
         for (let i = 0; i < HAND_SIZE; i++) {
@@ -109,7 +101,6 @@ export class DeckManager {
 
     get currentHand(): readonly StrategyCard[] { return this.hand; }
 
-    /** 한 장을 낸다. 이미 낸 장은 다시 안 먹는다. */
     playCard(uid: string): boolean {
         const card = this.hand.find(c => c.uid === uid);
         if (!card || card.isUsed) return false;
@@ -120,18 +111,10 @@ export class DeckManager {
         return true;
     }
 
-    /**
-     * 이번 턴에 열린 것 전부.
-     *
-     * **근거는 여기서 정해진다.** `info` 갈래를 냈으면 그 이름이 `thesis` 에 박히고,
-     * 「내부자 제보」는 안 박힌다(알아본 것이 아니라 얻어들은 것이다). 저주가 있으면
-     * 무엇을 냈든 근거가 지워진다 — 그 턴은 「믿어보십시오」밖에 없다.
-     */
     buildBuff(): TurnBuff {
         let b: TurnBuff = { ...NO_BUFF };
         for (const s of this.played) b = s.apply(b);
 
-        // 걸어 둔 것이 남아 있으면 이어 준다.
         if (this.peekLeft > 0) b.peekTurns = Math.max(b.peekTurns, 1);
         if (this.stopLeft > 0 && b.stopLoss === 0) b.stopLoss = 0.08;
         if (this.feeFreeLeft > 0) b.feeMult = 0;
@@ -141,7 +124,6 @@ export class DeckManager {
         return b;
     }
 
-    /** 턴이 넘어갔다. 낸 카드를 버린 더미로 보내고, 걸어 둔 것의 남은 턴을 줄인다. */
     consumeTurn(buff: TurnBuff): void {
         for (const c of this.hand) if (c.isUsed) this.discard.push(c.id);
         this.hand = [];
@@ -162,11 +144,8 @@ export class DeckManager {
         };
     }
 
-    /** 이 카드가 지금 아무 일도 못 하는가. 손패에서 흐리게 칠할 근거다. */
     isIdle(card: StrategyCard, p: { holdings: number; cash: number }): boolean {
-        // 방어와 손절은 들고 있는 것이 있어야 뜻이 있다.
         if (card.id === "stoploss" || card.id === "burned" || card.id === "explained") return p.holdings === 0;
-        // 살 돈이 없으면 집행 카드가 헛돈다.
         if (card.lane === "act" && card.id !== "spread") return p.cash <= 0;
         return false;
     }

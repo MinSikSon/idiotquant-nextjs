@@ -13,16 +13,9 @@ import {
   ToastContainer, BalanceHeaderActions, type ToastItem,
 } from "@/components/balance/shared";
 
-// =========================================================================
-// 통합 잔고 페이지 공용 스캐폴드
-// =========================================================================
-// KR / US 두 뷰가 공유하는 레이아웃·헤더·섹션 네비게이션 골격.
-// 국가별로 다른 부분(브레드크럼/타이틀/KPI/주문 등)은 노드로 주입한다.
 
 export interface BalanceSection {
   id: string;
-  // 이 패널이 속한 탭(navSections 의 id). 탭 하나가 패널 여러 개를 묶으므로 id 와 다를 수 있다.
-  // 생략하면 자기 id 를 탭으로 쓴다(패널 하나가 곧 탭인 경우).
   tab?: string;
   node: React.ReactNode;
 }
@@ -56,8 +49,6 @@ export function BalanceShell({
   sections: BalanceSection[];
   compactDesktop?: boolean;
 }) {
-  // 고른 탭이 이 화면에 없으면(예: 자동매매가 없는 국가) 첫 탭을 보여준다. 고른 값은 그대로 둬서
-  // 자동매매가 있는 국가로 돌아오면 다시 그 탭이 열린다.
   const t = useTranslations("balance");
   const locale = useLocale();
   const activeTab = navSections.some(s => s.id === mobileTab) ? mobileTab : navSections[0].id;

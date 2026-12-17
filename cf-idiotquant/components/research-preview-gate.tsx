@@ -16,7 +16,6 @@ export async function ResearchPreviewGate({ mode, path = `/${mode}`, searchParam
     const access = await getCurrentResearchAccess();
     if (access === "granted") return <>{children}</>;
     const params = await searchParams;
-    // 예전 공유 링크와 메일의 발굴 링크는 빌드를 담고 온다. 잠금 화면 대신 공유 빌드 화면을 보여 준다.
     if (mode === "screener" && typeof params.b === "string" && readBuildCode(params.b)) redirect(`/build?b=${params.b}`);
     const offer = trial && access !== "unavailable" && await researchOffer(access, researchDestination(path, params));
     if (offer) return <>{trial(offer)}</>;

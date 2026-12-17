@@ -4,7 +4,6 @@ import { localAuthDatabase } from "./lib/server/localAuthDatabase";
 import { authConfig } from "./auth.config";
 
 export const { handlers, auth, signIn, signOut } = NextAuth((req: any) => {
-    // 1. 모든 경로를 통해 env 확보 시도
     const env = req?.context?.env || (process as any).env;
     const node_env = env?.NODE_ENV;
     const localUrl = node_env === "development" && process.env.LOCAL_AUTH_D1_URL;
@@ -18,7 +17,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req: any) => {
         console.error("CRITICAL: D1 binding is missing — 세션이 저장되지 않습니다.");
     }
 
-    // 💡 중요: 환경 변수가 제대로 안 읽힐 경우를 대비해 로그 출력
     if (!env?.AUTH_SECRET) {
         console.error("CRITICAL: AUTH_SECRET is missing from environment!");
     }
@@ -34,7 +32,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req: any) => {
             async createUser({ user }) {
                 if (db) {
                     try {
-                        // user.id 를 로그에 남기지 않는다 — 그 값이 곧 그 사람의 가계부 주소다.
                         await db.prepare(`
                           INSERT OR IGNORE INTO usage_limits (userId, usageCount, maxLimit)
                           VALUES (?, 0, 10)
