@@ -15,7 +15,7 @@ export const setNcavList: any = async (financialInfoDate: string, marketInfoDate
 
     const options: RequestInit = {
         method: "POST",
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
         headers: {
             "Content-Type": "test/plain;charset=UTF-8",
         },

@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Behavioral Guidelines
 
+**Do not write comments in code.** Express intent through names, structure, and tests. Do not add code comments when creating or changing files.
+
 **Always think in English.** Regardless of the language used in the request, reason and think in English.
 
 **Explain results in Korean.** While thinking in English, write explanations and responses to the user in Korean.

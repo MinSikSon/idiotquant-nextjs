@@ -22,7 +22,7 @@ function parseFactorRules(raw: string | null): FactorRule[] {
     try {
         const stored = JSON.parse(raw ?? 'null');
         if (Array.isArray(stored) && stored.length === FACTORS.length && stored.every((r, i) => r?.key === FACTORS[i].key && Number.isFinite(r.weight) && r.weight >= 0 && typeof r.lower === 'boolean' && (r.min == null || Number.isFinite(r.min)) && (r.max == null || Number.isFinite(r.max)))) return stored;
-    } catch { /* 저장된 조건이 없으면 기본 조합을 사용한다. */ }
+    } catch {  }
     return DEFAULT_RULES;
 }
 

@@ -19,7 +19,6 @@ const sourceOf = (market: Props['market'], finnhubData: FinnhubFinancialsAsRepor
   market === 'KR' ? 'dart' : finnhubData.source === 'sec' ? 'sec' : 'finnhub';
 type Row = { path: string; field: string; period: string; filingUrl?: string; label: string; value: unknown; unit: string };
 
-// 관리자가 아니면 OpenDART·SEC 공시에서 받은 재무만 보여준다. 다른 제공처의 원본 값은 재배포 조건 때문에 열지 않는다.
 const isDart = (record: object) => (record as { source?: string }).source === 'opendart';
 
 function EvidenceRows({ market, kiBS, kiIS, finnhubData, isAdmin }: Props & { isAdmin: boolean }) {

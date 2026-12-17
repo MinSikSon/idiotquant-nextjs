@@ -4,8 +4,6 @@ import { useCallback, useState } from "react";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
 import styles from "./build.module.css";
 
-/** 메일의 「투자 빌드 공유하기」로 연 화면. 메일 안에서는 복사할 수 없어 여기서 링크를 보여 주고 복사한다.
- *  사파리처럼 누르지 않으면 복사를 막는 브라우저에서는 복사 버튼을 남긴다. */
 export function ShareLink({ path }: { path: string }) {
     const [url, setUrl] = useState("");
     const [copied, setCopied] = useState(false);

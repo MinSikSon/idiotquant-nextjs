@@ -1,21 +1,5 @@
 "use client";
 
-/**
- * Rogue — 화면.
- *
- * **규칙은 여기 없다.** `lib/rogue/game.ts` 의 `perform(state, cmd)` 하나가 판을 바꾸고
- * 이 파일은 명령을 만들어 보내고 돌아온 것을 그린다. 「계단 위인가」 같은 판단을 여기
- * 적기 시작하면 규칙이 두 벌이 되고, 어느 날 한쪽만 바뀐다 — 예전 게임이 무너진 자리다.
- *
- * 단추가 잠기는 이유만은 화면이 안다(`stairsHere` 따위). 그것도 **판단이 아니라 값을
- * 읽는 것**이라 규칙이 두 벌이 되지 않는다. 눌러도 규칙이 한 번 더 막는다.
- *
- * ── 배낭이 조작의 중심이다 ───────────────────────────────────────────────
- * 원작은 `w`(쥔다)·`W`(입는다)·`P`(낀다) 처럼 **행동마다 키가 따로**다. 키보드에서는
- * 그게 빠르지만, 폰에서 그 키들을 단추로 다 세우면 열 개가 넘고 그중 대부분이 늘
- * 잠겨 있다. 그래서 **물건을 먼저 고르고 할 일을 고른다** — 갑옷을 누르면 「입는다」가
- * 뜬다. 키는 원작 그대로 살아 있다.
- */
 
 import { PageShareTools } from "@/components/page-share";
 import { useCallback, useRef, useState } from "react";
@@ -190,9 +174,6 @@ function Msg({ text, heroes }: { text: string; heroes: GameState["heroes"] }) {
     if (isDetail(text)) return <Roll text={text} />;
     const turn = /^(T:\d+ )/.exec(text);
     const body = turn ? text.slice(turn[0].length) : text;
-    // 엔진은 저장·협동 동기화가 흔들리지 않도록 `1P`라는 붙박이 표식을 남긴다. 화면만
-    // 그 표식을 이름으로 읽는다 — 이름을 바꿔도 지난 기록과 네트워크 판의 문법은 같다.
-    // `▸`는 행동한 사람, 없는 것은 허기처럼 그 사람의 상태가 바뀐 기록이다.
     const m = /^([1-4])P(▸)? /.exec(body);
     if (!m) return <>{text}</>;
     const who = Number(m[1]) - 1;
@@ -256,9 +237,6 @@ function OriginTag({
     const advanced = (level ?? 0) >= ADVANCE_LEVEL;
     return (
         <>
-            {/* **이름이 있으면 직업 앞에 선다.** 직업만 적힌 화면에서는 「누구의 근위대인가」가
-                안 보인다 — 지도·상태 줄에서 이름으로 찾아 놓고 여기서 못 찾으면 헛걸음이다.
-                혼자 한 판에는 이름이 없어 이 자리가 통째로 빈다(예전 그대로). */}
             {nick && <span className="font-bold">{nick} · </span>}
             <span className="font-[family-name:var(--font-plex-mono)] font-bold" style={{ color: o.iconInk }}>
                 {o.icon}
@@ -374,17 +352,6 @@ function clearRoomRecord(): void {
     } catch { }
 }
 
-/**
- * 그 방에서 **이미 고른 직업** — 없으면 아직 안 골랐다.
- *
- * 고르기는 한 번이면 된다. 그런데 끊겨서 다시 잇는 길도 `joinRoom` 을 지나고, 그때
- * 넘어오는 `origin` 은 **처음 붙을 때의 값**이라 비어 있다(그 사이에 골랐으므로).
- * 그래서 「고를 것인가」는 클로저가 아니라 **적어 둔 것**을 봐야 한다 — 안 그러면
- * 끊길 때마다 고르기 창이 다시 뜬다.
- *
- * 방 코드가 다르면 안 쓴다 — 나갔다 다른 방에 들어간 사람에게 옛 직업을 먹이면 안 된다.
- */
-/** `.` 토글 사격의 한 발 — 지팡이는 휘두르고(`zap`), 화살·투척 무기는 던진다(`throw`, 활을 쥐었으면 엔진이 쏜다). */
 function fireCommand(shot: NonNullable<ReturnType<typeof rapidFireOf>>, dx: number, dy: number): Command {
     return shot.kind === "zap"
         ? { t: "zap", letter: shot.item.letter!, dx, dy }
@@ -409,12 +376,6 @@ function savedNick(): string | undefined {
     }
 }
 
-/**
- * 이름을 묻는다 — **온라인에 들어설 때만.** 혼자 하는 판은 이름이 필요 없다(`@` 그대로).
- *
- * `ask` 가 거짓이면 기억해 둔 것을 그대로 쓴다 — 초대 링크로 들어온 사람에게 창이 먼저
- * 뜨는 것을 막는다. 취소하면 `undefined`, 그러면 이름표 없이 `@` 로 논다.
- */
 function askNick(ask = true): string | undefined {
     const had = savedNick();
     if (!ask) return had;
@@ -433,44 +394,17 @@ function askNick(ask = true): string | undefined {
     return nick;
 }
 
-/**
- * 온라인에서 오가는 말. **방장이 순서를 정한다** — 손님의 명령도 방장에게 갔다가
- * 방장이 적용한 순서대로 되돌아온다. 엔진이 결정적이라 같은 판에 같은 순서면 같은 판이다
- * (`test/rogue-coop.test.ts`).
- *
- * **방장은 이제 손님을 여럿(`MAX_PARTY - 1`) 받는다.** 그래서 방장이 보내는 것은 전부
- * **모든 이어진 손님에게 뿌린다**(`broadcast`) — 예전에는 손님이 하나라 「보낸다」와
- * 「그 사람에게 보낸다」가 같은 말이었다.
- */
 type NetMsg =
     | { t: "init"; state: string }
     | { t: "cmd"; cmd: Command }
-    // 손님이 이으면 먼저 제 출신과 이름을 알린다 — 방장이 그 직업으로 동료를 세운다.
-    // **이름은 믿고 그리는 값이 아니다** — 받는 쪽이 `cleanNick` 으로 다시 다듬는다.
-    // 상자도 같이 보낸다 — **손님의 상자는 손님 브라우저의 것**이라 방장이 알 길이 없다.
-    // **자리표(`guestKey`)도 같이 보낸다** — 방장이 이 값으로 「돌아온 그 사람」을 고른다.
     | { t: "hello"; origin: HeroOrigin; nick?: string; chest?: Item[]; guestKey: string }
-    // **아직 안 골랐다** — 방장이 지금 누구누구인지부터 묻는다. 이게 있어야 손님이
-    // **보고** 고를 수 있다. 이 말로는 판에 들어가지 않는다(자리도 안 차지한다).
     | { t: "peek" }
-    // 그 답 — **지금 판에 있는 모두**(방장 + 이미 들어온 손님들)의 출신·이름.
-    // 판을 통째로 보내지 않는 까닭은, 아직 손님이 아니기 때문이다.
     | { t: "room"; party: { origin: HeroOrigin; nick?: string }[] }
-    // **나간다는 인사.** 이것 없이 끊기면 사고(망 끊김)로 보고 자리를 지켜 기다린다.
     | { t: "bye" }
-    // **방장이 내보냈다.** `bye` 와 갈라 둔다 — 손님 화면에 적는 까닭이 다르고,
-    // 이쪽은 **그 손님을 다시 안 받는다**(`banned`).
     | { t: "kick" }
-    // **방이 이미 찼다** — 정원(`MAX_PARTY`)을 넘겨 붙은 손님에게 보낸다. 자리도 안 주고
-    // 곧바로 끊는다.
     | { t: "full" }
-    // 살아 있다는 신호. WebRTC 는 상대가 창을 닫아도 한참 「열림」으로 남는다.
     | { t: "ping" }
-    // 게임 오버 뒤 다음 판의 직업을 다시 고른다. 방장이 `round`를 열고, 손님은 같은
-    // 번호에 자기 선택만 돌려 보낸다 — 늦게 온 지난 선택이 다음 판에 섞이지 않는다.
     | { t: "rematch"; round: number; origin?: HeroOrigin; party?: { origin: HeroOrigin; nick?: string }[] }
-    // 내 책상에 무엇이 떠 있나 — 상대 화면이 「2P 배낭 보는 중」을 적는다. `who` 없이
-    // 오면 방장이 보낸 것이다(방장은 자신의 `heroes` 칸 번호를 모르는 사람이 없다).
     | { t: "ui"; mode: DeskMode; who?: number };
 
 const MAX_PARTY = 4;
@@ -490,7 +424,6 @@ function guestKey(): string {
 
 const PING_MS = 2000;
 const DEAD_MS = 6000;
-// ICE 후보 교환·TURN 우회는 heartbeat보다 오래 걸릴 수 있다.
 const CONNECT_MS = 30000;
 function destroyPeer(peer: Peer) {
     peer.removeAllListeners("disconnected");
@@ -530,7 +463,6 @@ function watchConn(conn: DataConnection, timedOut?: () => void, handshake?: Room
     conn.on("close", () => clearTimeout(timer));
 }
 
-/** 판을 넘어 남는 기록은 칸마다 큰 쪽을 남긴다. */
 function higher(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
     const out = { ...a };
     for (const [ch, n] of Object.entries(b)) out[ch] = Math.max(out[ch] ?? 0, n);
@@ -610,7 +542,6 @@ export default function Rogue() {
     const [saveFailed, setSaveFailed] = useState(false);
     const buried = useRef(false);
 
-    /** 키를 누르고 있는 동안의 이동 반복 — 판이 바뀌면 반드시 같이 멈춘다. */
     const holds = useRef<({ code: string; stop: () => void } | null)[]>([]);
     const stopHold = useCallback((w: number) => {
         holds.current[w]?.stop();
@@ -647,8 +578,6 @@ export default function Rogue() {
         const knownSpecials = loadSpecials();
         const keptCodex = loadItemCodex();
         const keptUsage = loadItemUsage();
-        // 공유 링크는 저장된 판보다 먼저다. 링크를 열었는데 내 지난 판이 뜨면 같은 던전을
-        // 같이 보자는 약속이 깨진다. 주소는 한 번 읽고 지워 새로고침마다 새 판을 만들지 않는다.
         const shared = sharedRun(location.search);
         if (shared) {
             history.replaceState(null, "", location.pathname);
@@ -657,15 +586,10 @@ export default function Rogue() {
         }
         const saved = load();
         if (saved && saved.phase === "playing") {
-            // 저장된 판과 저장소의 도감 중 **큰 쪽**을 남긴다. 판을 띄워 둔 채 다른
-            // 탭에서 한 판을 더 돌았을 수 있고, 그때 잡은 것을 잃으면 안 된다.
             saved.bestiary = higher(saved.bestiary, kept);
             saved.specials = higher(saved.specials, knownSpecials);
             saved.itemCodex = { ...keptCodex, ...(saved.itemCodex ?? {}) };
             saved.itemUsage = higher(saved.itemUsage ?? {}, keptUsage);
-            // **상자는 판이 아니라 그 사람의 것이다.** 저장된 판에도 한 벌이 들어 있지만,
-            // 그 사이에 같은 브라우저로 남의 방에 손님으로 들어가 맡겼을 수 있다 — 그쪽이
-            // 더 나중이다. 두 벌을 화해시키는 규칙은 하나다: **저장소가 참이다.**
             setState(setChest(saved, 0, loadChest(0)));
             return;
         }
@@ -785,7 +709,6 @@ export default function Rogue() {
             }
         }
 
-        // 4. 영웅 체력 변동 (피격 / 치유)
         for (let i = 0; i < state.heroes.length; i++) {
             const h = state.heroes[i];
             const was = prev.heroes[i];
@@ -841,16 +764,6 @@ export default function Rogue() {
     const [guests, setGuests] = useState<{ who: number; nick?: string; origin?: HeroOrigin; linked: boolean }[]>([]);
     const [altarOpen, setAltarOpen] = useState(false);
     const [spiritOpen, setSpiritOpen] = useState(false);
-    /**
-     * 내보낸 손님들의 **자리표**(`guestKey`) — 이 방이 열려 있는 동안 다시 안 받는다.
-     *
-     * 이게 없으면 내보내도 그 사람이 곧바로 다시 붙어서, 내보낸 것이 아니라 잠깐 끊은
-     * 것이 된다. 방을 닫으면(`closeRoom`) 피어가 통째로 사라지므로 명부도 같이 간다.
-     *
-     * **피어 id 가 아니라 자리표로 막는다.** 피어 id 는 접속마다 새로 뽑는 값이라
-     * (`joinRoom` 이 `new Peer()` 를 매번 새로 만든다), 그것으로 막으면 창을 닫았다 다시
-     * 열기만 해도 도로 들어온다. 자리표는 그 브라우저가 계속 쓰는 값이라 안 새어 나간다.
-     */
     const banned = useRef<Set<string>>(new Set());
     const net = useRef<
         | { role: "host"; peer: Peer; guests: Map<DataConnection, string> }
@@ -900,7 +813,6 @@ export default function Rogue() {
 
     const dispatchCmd = useCallback(
         (cmd: Command) => {
-            // 단추 판도 키와 같이 막는다.
             if (frozenRef.current || projectilePlaying.current) return;
             if (online === "guest") {
                 broadcast({ t: "cmd", cmd });
@@ -931,13 +843,6 @@ export default function Rogue() {
         setState((s) => (s ? { ...s, messages: [...s.messages, m] } : s));
     }, []);
 
-    /**
-     * 방을 **스스로** 나간다(또는 상대가 나간다고 알려 왔다).
-     *
-     * 상대에게 `bye` 를 보내고 판을 혼자로 되돌린다:
-     *   · 방장 — 동료를 보낸다(`leaveGame`). 직업·배낭은 그 판에 남아 다시 들어오면 돌아온다.
-     *   · 손님 — 남의 판을 들고 있으면 안 된다. **제 저장 판**으로 돌아간다(손님일 동안은 안 썼다).
-     */
     const closeRoom = useCallback((why: string) => {
         netAttempt.current++;
         const n = net.current;
@@ -961,9 +866,6 @@ export default function Rogue() {
                     : newGame(undefined, loadBestiary(), loadSpecials(), loadItemCodex(), loadItemUsage(), undefined, loadChest(0)),
             );
         } else {
-            // 방장 — 손님을 **자리마다 하나씩** 보낸다. 한꺼번에 `heroes.length = 1` 로
-            // 자르지 않는 까닭은, 몬스터의 어그로(`m.target`)가 칸 번호라 자리 하나가
-            // 빠질 때마다 뒤엣사람들 몫을 다시 매겨야 하기 때문이다(`leaveGame`).
             setState((g) => {
                 let s = g;
                 while (s && s.heroes.length > 1) s = leaveGame(s, 1);
@@ -979,18 +881,6 @@ export default function Rogue() {
         setView(null);
         if (why) note(why);
     }, [note]);
-    /**
-     * 들어온 손님 하나를 **내보낸다**(`who` = `heroes` 의 그 사람 칸) — 방은 그대로 열어 둔다.
-     *
-     * 방 나가기(`closeRoom`)와 다르다. 방 코드도 피어도 살아 있고 나가는 것은 그 손님뿐이라,
-     * 곧바로 다른 사람을 부를 수 있다. 내보낸 사람은 **이 방이 열려 있는 동안 다시 못
-     * 들어온다**(`banned`) — 다시 붙을 수 있으면 그건 내보낸 것이 아니라 잠깐 끊은 것이다.
-     * **자리표(`guestKey`)로 막는다** — 접속마다 바뀌는 피어 id로 막으면, 창을 닫았다
-     * 새로 열어 딴 id로 오는 순간 도로 들어온다.
-     *
-     * 동료 자리는 `leaveGame` 이 **그 판 안에** 앉혀 둔다(직업·배낭 그대로). 나가기와 같은
-     * 자리를 쓰는 까닭은, 규칙을 두 벌로 두면 한쪽만 고치는 날이 오기 때문이다.
-     */
     const kickGuest = useCallback(
         (who: number) => {
             const n = net.current;
@@ -1017,7 +907,6 @@ export default function Rogue() {
         [note, syncGuests, broadcast],
     );
 
-    // 네트워크 콜백은 현재 상태를 참조한다.
     const onlineRef = useRef(online);
     onlineRef.current = online;
 
@@ -1044,13 +933,11 @@ export default function Rogue() {
     const retry = useCallback((peer: Peer, again: () => void, delay = RETRY_MS) => {
         if (net.current?.peer !== peer) return;
         const attempt = netAttempt.current;
-        // destroy 안에서 close/error가 다시 와도 재시도를 중복 예약하지 않는다.
         net.current = null;
         destroyPeer(peer);
         setTimeout(() => netAttempt.current === attempt && again(), delay);
     }, []);
 
-    /** 끝난 판의 입력 상태를 초기화한다. */
     const resetRunInput = useCallback(() => {
         stopAllHolds();
         ignoreHeldDirections();
@@ -1069,8 +956,6 @@ export default function Rogue() {
         const s = stateRef.current;
         if (n?.role !== "host" || !s) return false;
         const guests = s.heroes.slice(1)
-            // 연결이 잠깐 끊긴 손님도 다음 판의 초대 명단에 남긴다.
-            // 돌아오면 현재 새 판과 직업 선택을 다시 받아 합류한다.
             .filter((hero) => !!hero.guestKey)
             .map((hero) => ({ guestKey: hero.guestKey!, nick: hero.nick, chest: hero.chest }));
         if (guests.length === 0) return false;
@@ -1346,7 +1231,6 @@ export default function Rogue() {
         });
     }, [note, retry, resetRunInput]);
 
-    // iOS Safari may suspend WebRTC timers while the tab is backgrounded.
     const bindGameWindow = useCallback((game: HTMLDivElement | null) => {
         if (!game) return;
         let mounted = true;
@@ -1438,15 +1322,12 @@ export default function Rogue() {
             const r = readRoomRecord();
             const code = r?.code;
             if (r?.role === "host" && code) pendingRoom.current = () => { void hostRoom(code); };
-            // 직업이 안 적혀 있으면 **아직 안 고르고 나간 것**이다 — 다시 붙어서 다시 묻는다.
             else if (r?.role === "guest" && code) {
                 setOnline("guest");
                 setRoom(code);
                 pendingRoom.current = () => { void joinRoom(code, r.origin); };
             }
         }
-        // 초대 링크로 왔다 — 주소에서 코드를 걷어 내고(새로고침에 또 묻지 않게) 직업부터 묻는다.
-        // 명시한 초대 링크가 이 탭에 저장된 방보다 우선한다.
         if (validInvite) {
             history.replaceState(null, "", location.pathname);
             askNick(false);
@@ -1544,7 +1425,6 @@ export default function Rogue() {
             await navigator.clipboard.writeText(url);
             setSeedLinkNote(`시드 ${state.seed} 링크를 복사했다 — 같은 직업으로 새 던전이 열린다.`);
         } catch {
-            // 권한 없는 브라우저에서도 링크를 잃지 않는다. 직접 복사할 수 있게 한 번 보여 준다.
             window.prompt("시드 공유 링크", url);
             setSeedLinkNote("시드 링크를 열었다 — 복사해서 동료에게 보내면 된다.");
         }
@@ -1920,7 +1800,6 @@ export default function Rogue() {
                 : `동료를 기다리는 중 · 방 코드 ${room}`);
     return (
         <div ref={bindGameWindow} className="relative flex h-full w-full flex-col bg-[var(--rg-bg)] text-[var(--rg-text)]">
-            {/* 복사는 끝난 일이다 — 확인할 시간만 남기고 지도 위 안내는 저절로 걷는다. */}
             {seedLinkNote && (
                 <div key={seedLinkNote} role="status" onAnimationEnd={() => setSeedLinkNote(null)} className="expire [--expire-ms:2600ms] pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-[3px] border border-[var(--rg-line)] bg-[var(--rg-panel)] px-3 py-1 text-center text-[11px] text-[var(--rg-strong)] shadow-md">
                     {seedLinkNote}
@@ -1952,8 +1831,6 @@ export default function Rogue() {
 
             <div className="relative min-h-0 flex-1" ref={bindGameBoard}>
                 <MapView state={state} who={eye} cellFlashes={{ ...cellFlashes, ...zapImpactFlash?.flashes }} projectileCells={projectileCells} projectileLight={projectileLight} shake={shake} onShakeEnd={() => setShake(false)} />
-                {/* 번쩍임은 칸 색으로 칠해져 제 애니메이션이 없다 — 보이지 않는 수명 막대가 끝나면 걷는다.
-                    key 가 바뀌면 새 번쩍임의 시간을 처음부터 다시 잰다. */}
                 {Object.keys(cellFlashes).length > 0 && (
                     <span key={`${state.turn}:${state.level.depth}`} aria-hidden className="expire [--expire-ms:350ms] pointer-events-none absolute" onAnimationEnd={() => setCellFlashes({})} />
                 )}
@@ -1961,15 +1838,6 @@ export default function Rogue() {
                     <span aria-hidden className="expire pointer-events-none absolute" style={{ "--expire-ms": `${zapImpactFlash.ms}ms` } as React.CSSProperties} onAnimationEnd={() => setZapImpactFlash(null)} />
                 )}
 
-                {/* 온라인에서 **이어져 있지 않은 동안** — 누른 키가 안 먹는 까닭을 알린다.
-                    **늘 떠 있는 것은 우상단의 작은 단추 하나**다. 본문은 눌러야 펼쳐진다.
-
-                    거쳐 온 길이 둘이다. 처음에는 지도 한가운데 위에 띠로 떠 있었는데,
-                    390px 에서 초대 단추까지 두 줄로 접히며 **내가 선 자리와 앞의 몬스터를
-                    덮었다**(재 보니 13285px²). 그래서 지도 밖 한 줄로 내렸더니 이번에는
-                    **지도가 그만큼 줄었다.** 둘 다 싫은 것이 맞다 — 끊긴 동안에도 방장은
-                    계속 논다. 그래서 지금은 **모서리 한 칸만 쓰고**, 가리는 것은 내가 보자고
-                    누른 순간뿐이다. */}
                 {online && !linked && (
                     <ConnectionNotice
                         online={online}
@@ -1980,14 +1848,7 @@ export default function Rogue() {
                     />
                 )}
 
-                {/* ── 그때그때 생기는 단추들(직업 기술 · 제단 · 상점) — **지도 하단, 상태 줄 바로 위.**
-                    한 줄로 모아 둔다. 지도 위쪽 모서리에 따로따로 떠 있으면 기록 줄 밑에 묻혀 찾기
-                    어렵고, 엄지가 닿는 아래쪽이 폰에서 누르기 쉽다. 펼치는 판은 **위로** 연다. */}
                 <div className="absolute bottom-1 left-1 z-20 flex max-w-[calc(100%-0.5rem)] flex-wrap items-end gap-1">
-                    {/* 액티브 전직 기술만 층마다 한 번 단추 줄에 선다. 기사의 방벽은 패시브다.
-                        정령술사의 소환은 직업 특성이라 레벨 1부터 같은 자리에 선다(엔진이 같은 명령으로 받는다).
-                        소환은 같은 층에서 턴이 쌓이면 다시 열린다 — 남은 턴을 이름 옆에 적는다(폰에는 `title` 이 안 뜬다).
-                        소환은 ★ 를 누르면 원소 넷의 **문양만** 펼쳐 고른다(`SPIRIT_GLYPHS`) — 원소의 쓰임은 싸움 기록에서 알아 간다. */}
                     {((hero.level >= ADVANCE_LEVEL && classSkill.advancedSkillKind === "active") || hero.origin === "elementalist") && (() => {
                         const summons = hero.origin === "elementalist";
                         const skillName = summons ? classSkill.traitName : classSkill.advancedSkillName;
@@ -2050,7 +1911,6 @@ export default function Rogue() {
                     )}
                 </div>
 
-                {/* 배너는 제 연출(`banner-pop`)이 끝나면 걷힌다 — 같은 배너가 또 오면 key 가 연출을 새로 돌린다. */}
                 {advanceBanner && (
                     <div key={advanceBanner} onAnimationEnd={() => setAdvanceBanner(null)} className="banner-pop pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 rounded border border-[var(--rg-gold)] bg-[var(--rg-panel)] px-4 py-2 text-center shadow-md">
                         <div className="text-[11px] font-bold text-[var(--rg-gold)]">★ 전직 완료</div>
@@ -2075,7 +1935,6 @@ export default function Rogue() {
                 )}
             </div>
 
-            {/* 캐릭터 상태: 접힌 줄은 가로로 넘기고, 펼친 상세 줄은 세 줄 높이에서 안쪽으로 넘긴다. */}
             {(state.heroes.length > 1 ? state.heroes : [hero]).map((h, i) => {
                 const coop = state.heroes.length > 1;
                 const hHunger = hungerOf(h);
@@ -2094,12 +1953,6 @@ export default function Rogue() {
                         {coop && (
                             <button
                                 type="button"
-                                // **쓰러진 사람에게는 조종을 안 넘긴다** — 넘겨 봐야 아무
-                                // 명령도 안 먹는다(엔진이 막는다). 자물쇠는 둘이다.
-                                //
-                                // 온라인에서는 **내가 쓰러져 있을 때만** 눌린다. 그때 넘어가는
-                                // 것은 **눈뿐**이다(`setView`) — 조종까지 넘기면 방장이 손님의
-                                // 영웅을 움직이는 대리 조종이 된다.
                                 onClick={() => {
                                     if (h.hp <= 0) return;
                                     if (!online) setWho(i);
@@ -2109,15 +1962,9 @@ export default function Rogue() {
                                 className={`shrink-0 rounded-[2px] border-2 px-1.5 font-bold ${i === eye ? "" : "border-transparent"}`}
                                 style={{ color: PARTY_INK[i], backgroundColor: PARTY_BG[i], borderColor: i === eye ? PARTY_INK[i] : undefined }}
                             >
-                                {/* 이름이 있으면 그것을 적는다 — 넉 자라 `1P` 보다 두 글자 길 뿐이고,
-                                    지도에서 찾는 이름과 상태 줄의 이름이 같아야 눈이 안 헤맨다. */}
                                 {h.hp > 0 ? "@" : "†"}{h.nick ?? `${i + 1}P`}
                             </button>
                         )}
-                        {/* **쓰러진 사람에게 제일 먼저 알려 줄 것은 이것**이다 — 누워 있는 동안
-                            화면에 할 일이 하나도 없으면 판이 끝난 줄 안다. 줄은 가로로 넘치므로
-                            (`overflow-x-auto whitespace-nowrap`) **이름표 바로 뒤**에 세운다 —
-                            줄 끝에 뒀더니 390px 에서 통째로 밀려 나가 안 보였다(재 봤다). */}
                         {coop && expandedPartyStats === i && i === who && iAmDown && state.heroes.some((o) => o.hp > 0) && (
                             <span className="font-bold text-[var(--rg-gold)]">
                                 쓰러졌다 — 동료 이름표를 누르면 그쪽 눈으로 본다
@@ -2266,8 +2113,6 @@ export default function Rogue() {
                 />
             </div>
 
-            {/* ── 덮는 판들 ───────────────────────────────────────────── */}
-            {/* 사람마다의 책상 — 둘이서면 제 반쪽에, 혼자면 한가운데. */}
             {
                 (coopKeys ? [0, 1] : [who]).map((w) => (
                     <Desk
@@ -2413,7 +2258,6 @@ export default function Rogue() {
                                             const art = monsterArt(r.ch);
                                             return (
                                                 <li key={r.ch} className="min-w-0 border-b border-[var(--rg-line-soft)]">
-                                                    {/* 목록은 한 종 한 줄로 훑고, 제원과 얼굴은 고른 뒤 읽는다. */}
                                                     <button
                                                         type="button"
                                                         onClick={() => setOpenMon(open ? null : r.ch)}
@@ -2434,13 +2278,7 @@ export default function Rogue() {
                                                                 <div><dt>Xp</dt><dd>{r.exp}</dd></div>
                                                                 <div className="col-span-2"><dt>Dmg</dt><dd>{r.damage.join(" + ") || "없음"}</dd></div>
                                                                 {(r.traits.length > 0 || r.mean) && <div className="col-span-2"><dt>특성</dt><dd>{[...r.traits, ...(r.mean ? ["보자마자 달려든다"] : [])].join(" · ")}</dd></div>}
-                                                            {/* 종의 능력치는 층을 안 탄다 — 같은 트롤은 어디서나 같다.
-                                                            층이 정하는 것은 **어느 종이 나오는가**뿐이라, 도감이 적을
-                                                            수 있는 「층에 따른 것」은 이 띠 하나다. */}
                                                                 {r.depths && <div className="col-span-2 text-[var(--rg-faint)]"><dt>층</dt><dd>{r.depths.min}–{r.depths.max}층 · 어디서나 같은 능력치</dd></div>}
-                                                            {/* **수법은 잡아서 아는 것이 아니라 당해서 아는 것이다.**
-                                                            그래서 잡은 수와 따로 적는다 — 열 마리를 잡고도 한 번도
-                                                            안 당했으면 여기는 아직 비어 있어야 맞다. */}
                                                                 {r.hasSpecial && (
                                                                     r.special ? (
                                                                         <div className="col-span-2 text-[var(--rg-trap)]"><dt>수법</dt><dd>{r.special} · {r.suffered}번 당했다</dd></div>
@@ -2511,7 +2349,6 @@ export default function Rogue() {
                                         : null;
                                     const originCaps = stage < 3 ? [] : entry.kind === "weapon"
                                         ? ORIGIN_LIST
-                                            // 곡괭이처럼 직업 전용인 무기는 쓸 수 있는 직업만 적는다.
                                             .filter((origin) => !WEAPONS[entry.type]?.origin || WEAPONS[entry.type]?.origin === origin.id)
                                             .map((origin) => ({
                                                 id: origin.id,
@@ -2566,7 +2403,6 @@ export default function Rogue() {
                                                 </div>
                                             </button>
 
-                                            {/* 상세 제원 및 플레이버 텍스트 (펼침) */}
                                             {open && stage > 0 && (
                                                 <div className="my-1.5 min-w-0 border-l-2 border-[var(--rg-line)] bg-[var(--rg-bg)] p-2 text-[12px] space-y-2 break-words">
                                                     {stage < 3 ? (
@@ -2588,7 +2424,6 @@ export default function Rogue() {
                                                             <div className="grid min-w-0 grid-cols-1 gap-y-1 text-[var(--rg-muted)] border-b border-[var(--rg-line-soft)] pb-2 [&>div]:grid [&>div]:min-w-0 [&>div]:grid-cols-[36%_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-x-2 [&>div]:break-words [&_span]:min-w-0 [&_span]:break-words">
                                                                 {entry.kind === "weapon" && (
                                                                     <>
-                                                                        {/* 활·석궁은 때리기와 쏘기가 다른 값이다 — 둘 다 적는다. 탄약은 쏠 때와 손으로 던질 때가 다르다. */}
                                                                         {WEAPONS[entry.type]?.fireDamage ? (
                                                                             <div>
                                                                                 <span className="text-[var(--rg-faint)]">때리기 · 쏘기: </span>
@@ -2827,11 +2662,6 @@ export default function Rogue() {
                 );
             })()}
 
-            {/*
-              * 기록은 **최신이 맨 위**다. 판을 열면 방금 일어난 일이 손 닿는 자리에
-              * 있어야 한다 — 아래로 굴려 내려가서 찾을 일이 아니다.
-              * 위쪽 네 줄 띠는 그대로 시간순이다(그쪽은 「방금」만 보여 주므로).
-              */}
             {
                 sheet === "log" && (
                     <Panel
@@ -2840,9 +2670,6 @@ export default function Rogue() {
                         onClose={() => setSheet("none")}
                         footer={`현재 Turn ${state.turn} · d20 은 명중에만 굴립니다 — 내 굴림과 보정의 합이 명중 난이도 이상이면 맞습니다. 최종값 20 이상은 대성공, 자연 1은 대실패입니다. 피해는 공격력(2d4 같은 것)에서 상대의 방어력을 뺀 값입니다.`}
                     >
-                        {/* 결과가 먼저, 바로 아래 들여쓴 줄이 그 결과의 산식이다. 엔진이
-                            `DETAIL` 로 가른 값을 읽기만 한다 — 화면이 전투 기록을 다시
-                            분류하면 전투 규칙과 기록의 뜻이 갈릴 수 있다. */}
                         <div className="mb-3 border border-[var(--rg-line)] bg-[var(--rg-bg)] px-2 py-1.5 text-[11px] leading-relaxed text-[var(--rg-faint)]">
                             <div className="flex items-center justify-between gap-2 text-[var(--rg-label)]">
                                 <span>┌─ MESSAGE LOG</span>
@@ -2873,8 +2700,6 @@ export default function Rogue() {
                 )
             }
 
-            {/* 걸으면서 쓰지 않는 것들이 여기 모인다. 단추 판에 나란히 세워 두면
-                「도움말」이 「마신다」와 같은 무게로 보이고, 급할 때 손가락이 헤맨다. */}
             {
                 sheet === "roomCode" && (
                     <Panel {...shared} title="온라인 방 들어가기" onClose={() => setSheet("options")}>
@@ -2953,8 +2778,6 @@ export default function Rogue() {
                                             },
                                         ]
                                     : [
-                                        // 핫시트 동료는 자리표(`guestKey`)가 없는 사람이다 — 온라인 손님이
-                                        // 나갔다 대기석에 남긴 것과 섞이면 안 된다.
                                         (() => {
                                             const hotseatBenched = state.benched?.find((h) => h.guestKey === undefined);
                                             return {
@@ -3154,10 +2977,6 @@ export default function Rogue() {
                                     방 {originFor.code} · {netStatus ?? "방장 정보를 기다리는 중…"} 직업을 미리 살펴볼 수 있습니다.
                                 </p>
                             )}
-                            {/* **지금 누가 무엇인가.** 위의 「다른 쪽을 고르면 서로 메웁니다」가
-                            조언이 되려면 이 줄이 있어야 한다 — 없으면 그건 수수께끼다. 정원이
-                            늘며 **방장뿐 아니라 먼저 들어온 손님들**도 같이 보여야 한다 —
-                            셋째로 들어오는 사람은 둘을 보고 고른다. */}
                             {(originFor.t === "guest" || originFor.t === "rematch") && roomParty.length > 0 && (
                                 <p className="flex flex-col gap-0.5 rounded-[3px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] px-2 py-1">
                                     {roomParty.map((p, i) => (
@@ -3216,7 +3035,6 @@ export default function Rogue() {
             {
                 sheet === "help" && (
                     <Panel {...shared} title="조작" onClose={() => setSheet("none")} footer="죽으면 그것으로 끝입니다. 저장은 자동이고, 되돌리기는 없습니다.">
-                        {/* **한 화면 둘이면 그 키를 보여 준다** — 혼자 키를 늘어놓으면 반은 안 먹는 키다. */}
                         {!online && state.heroes.length > 1 ? (
                             <div className="space-y-3">
                                 {[
@@ -3380,7 +3198,6 @@ export default function Rogue() {
                             }
                         >
                             <div className="space-y-3 text-xs leading-relaxed sm:space-y-4">
-                                {/* 1. 기본 판 요약 */}
                                 <section aria-label="판 결과" className="rounded-[4px] border border-[var(--rg-line-soft)] bg-[var(--rg-raised)] p-3">
                                     <h3 className="mb-2 text-[11px] font-bold tracking-wide text-[var(--rg-label)]">판 결과</h3>
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rg-line-soft)] pb-2">
@@ -3437,7 +3254,6 @@ export default function Rogue() {
                                     </section>
                                 )}
 
-                                {/* 2. 영웅 능력치 (Hero Stats) */}
                                 {selectedTomb.hero && (
                                     <section className="rounded-[4px] border border-[var(--rg-line-soft)] p-3">
                                         <div className="mb-1 flex items-center justify-between">
@@ -3457,7 +3273,6 @@ export default function Rogue() {
                                     </section>
                                 )}
 
-                                {/* 3. 소지품 배낭 (Inventory) */}
                                 {selectedTomb.hero && (
                                     <div>
                                         <div className="mb-1 flex items-center justify-between">
@@ -3521,7 +3336,6 @@ export default function Rogue() {
                                     </div>
                                 )}
 
-                                {/* 4. 이번 판의 전체 기록 */}
                                 {selectedTomb.recentLog && selectedTomb.recentLog.length > 0 && (
                                     <div>
                                         <RunHighlights logs={selectedTomb.recentLog} />

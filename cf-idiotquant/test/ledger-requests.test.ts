@@ -5,7 +5,6 @@ import { runInNewContext } from 'node:vm';
 import { asyncThunkCreator, buildCreateSlice, isPending, isFulfilled, isRejected } from '@reduxjs/toolkit';
 import ts from 'typescript';
 
-// 실제 reducer를 실행한다. JSX 없는 .tsx 파일은 테스트 환경에서만 변환한다.
 const output = { exports: {} as any };
 const script = ts.transpileModule(readFileSync(new URL('../lib/features/ledger/ledgerSlice.tsx', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },

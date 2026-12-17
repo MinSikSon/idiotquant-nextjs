@@ -32,13 +32,13 @@ function stampKst(sec: number, t: Translate) {
 
 function formatMan(valueInMan: number, locale: Locale) {
     if (locale !== "ko") return formatKrw((valueInMan || 0) * 10_000, locale);
-    if (!valueInMan || isNaN(valueInMan)) return "0원"; // i18n-ignore 한국어 표기
+    if (!valueInMan || isNaN(valueInMan)) return "0원";
     const sign = valueInMan < 0 ? "-" : "";
     const abs = Math.abs(valueInMan);
     const eok = Math.floor(abs / 10000);
     const man = Math.floor(abs % 10000);
-    const parts = [eok > 0 && `${eok.toLocaleString()}억`, man > 0 && `${man.toLocaleString()}만`].filter(Boolean); // i18n-ignore 한국어 표기
-    return `${sign}${parts.join(" ") || "0"}원`; // i18n-ignore 한국어 표기
+    const parts = [eok > 0 && `${eok.toLocaleString()}억`, man > 0 && `${man.toLocaleString()}만`].filter(Boolean);
+    return `${sign}${parts.join(" ") || "0"}원`;
 }
 
 interface Props {
@@ -82,7 +82,6 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
         try {
             onLoad(JSON.parse(run.inputs), run.mode);
         } catch {
-            // 저장된 JSON 이 깨졌다면 되돌릴 방법이 없다. 조용히 넘기지 않고 지우게 둔다.
         }
     }
 
@@ -146,7 +145,6 @@ export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
                 </p>
             )) : (
                 <>
-                    {/* 목록이 길어지면 이 칸이 화면을 다 먹는다 — 처음엔 세 줄만 편다. */}
                     <ul className="mt-3">
                         {(open ? runs : runs.slice(0, 3)).map((run) => (
                             <li

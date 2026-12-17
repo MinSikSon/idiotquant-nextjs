@@ -106,8 +106,6 @@ export function BalanceShell({
 
         {orderNotice}
 
-        {/* 섹션 본문 — 활성 탭에 속한 패널을 모두 표시한다.
-            탭 id 와 패널 id 를 1:1 로 보면, 탭을 묶는 순간 짝 없는 패널이 조용히 사라진다. */}
         {sections.map(s => (
           <div key={s.id} data-balance-panel={s.id} className={cn(activeTab !== (s.tab ?? s.id) && "hidden")}>
             {s.node}

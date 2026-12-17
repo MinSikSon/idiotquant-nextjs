@@ -46,13 +46,6 @@ export interface Room {
     dark: boolean;
     gone: boolean;
     maze: boolean;
-    /**
-     * **금고** — 문도 복도도 없이 바위에 둘러싸인 방. 굴착 지팡이로 뚫어야만 들어간다.
-     *
-     * 이 표가 있어야 「층은 반드시 다 이어져야 한다」를 **느슨하게 만들지 않고** 예외를
-     * 둘 수 있다. 연결성 자물쇠는 금고만 콕 집어 빼고 나머지에는 그대로 걸린다
-     * (`test/rogue-mapshape.test.ts`). 계단·모루·증표는 여기 **절대** 안 놓는다.
-     */
     vault?: boolean;
 }
 
@@ -190,12 +183,6 @@ export interface Level {
     anvil: Pos | null;
     maze: boolean;
     bigRoom?: boolean;
-    /**
-     * 특수 방 — **새로 만들지 않고 이미 생긴 방 중에서 고른다.**
-     *
-     * 고르는 조건의 핵심은 **문이 하나**라는 것이다. 들어가면 나오는 길이 하나라
-     * 위험과 보상이 같은 자리에 선다. 층에 하나까지고, 옛 저장에는 없다(`null`).
-     */
     special: { room: number; kind: SpecialKind } | null;
     altarUsed?: boolean;
     mutator?: FloorMutator | null;
@@ -246,12 +233,6 @@ export interface Hero {
     race?: HeroRace;
     alignment: ReligionAlignment;
     deityAnger: number;
-    /**
-     * 온라인에서 지도에 적는 **이름 넉 자.** 없으면 `@` 그대로다.
-     *
-     * 규칙이 아니라 **보이는 값**이다 — 판에 두는 까닭은 하나, 상대에게 건너가야 하기
-     * 때문이다(판을 통째로 보낸다). 길이와 글자는 `cleanNick` 한 자리에서 다듬는다.
-     */
     nick?: string;
     guestKey?: string;
     guarded?: boolean;
@@ -305,7 +286,6 @@ export interface Hero {
     prayerTimeout: number;
     autoPickup: boolean;
     wisdom: number;
-    /** 저장 이전 호환 전용. normalize에서 Wisdom으로 옮기며 게임 규칙은 읽지 않는다. */
     itemLuck?: number;
     weaponSkills?: Record<string, number>;
     weaponTraining?: Record<string, number>;
@@ -318,7 +298,6 @@ export interface Hero {
 
 export type Phase = "playing" | "dead" | "won";
 
-/** 한 판 안에서 얻은 결산 업적. 획득 순서대로 저장한다. */
 export interface RunAchievement {
     id: string;
     title: string;
@@ -332,15 +311,6 @@ export interface GameState {
     level: Level;
     levels: Record<number, Level>;
     heroes: Hero[];
-    /**
-     * 보낸 동료들 — **그 판 안에서는** 직업·배낭·레벨을 그대로 들고 기다린다. 다시 부르면
-     * 그 사람이 돌아온다(`joinGame`). 새 판(`newGame`)에는 없다 — 판이 끝나면 비워진다.
-     *
-     * **배열인 까닭은 손님이 여럿이라서다.** 하나뿐이면 「보낸 동료」가 곧 「돌아올 그
-     * 사람」이라 안 가려도 됐는데, 이제는 A 가 나가고 B 가 들어오면 A 의 몫과 B 의 몫이
-     * 뒤섞이면 안 된다 — `Hero.guestKey` 로 고른다(온라인). 핫시트 동료는 그 값이 없어
-     * `guestKey: undefined` 인 자리끼리 짝짓는다.
-     */
     benched?: Hero[];
     messages: string[];
     turn: number;
@@ -348,18 +318,10 @@ export interface GameState {
     monsterRound?: number;
     phase: Phase;
     epitaph: string;
-    /** 이 판에서 달성한 기록 — 결산에 획득 순서대로 남긴다. */
     achievements: RunAchievement[];
     deepest: number;
     appearance: Record<string, string>;
     known: Record<string, boolean>;
-    /**
-     * 여태 잡아 본 몬스터와 그 수 — **판을 넘어 남는다.**
-     *
-     * 물약의 색과는 다른 것이다. 색은 **그 판의 물건**이라 판마다 섞이지만, 오크가
-     * 얼마나 단단한지는 **세상의 사실**이라 죽는다고 잊히지 않는다. 그래서 죽어도
-     * 남는 유일한 것이 되고, 그것이 다시 하는 이유다.
-     */
     bestiary: Record<string, number>;
     specials: Record<string, number>;
     enchantDrought: number;

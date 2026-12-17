@@ -17,9 +17,6 @@ export function currentMonthKst(): string {
 const ownerOf = (getState: () => unknown) =>
     (getState() as { ledger: { activeOwner: string | null } }).ledger.activeOwner;
 
-/** 최신 날짜가 위. 같은 날은 손으로 정한 순서(position)를 따르고, 그 다음이 id 다.
- *  워커 ORDER BY 와 글자 그대로 같은 기준이어야 한다 — 다르면 저장 직후 화면과
- *  다시 불러온 화면의 줄 순서가 달라진다. position 이 없던 시절 줄은 -id 로 센다. */
 const posOf = (e: LedgerEntry) => e.position ?? -e.id;
 
 const byRecent = (a: LedgerEntry, b: LedgerEntry) =>
@@ -122,11 +119,6 @@ export const ledgerSlice = createAppSlice({
             }
         ),
 
-        /**
-         * 끌어놓기 — "이 날의 순서는 이것이다" 하나만 보낸다.
-         * 같은 날 안에서 자리를 바꾼 것도, 다른 날에서 끌어온 것도 도착한 날의
-         * 목록으로는 똑같아서, 부르는 쪽도 받는 쪽도 구분할 일이 없다.
-         */
         reqReorderLedgerEntries: create.asyncThunk(
             async ({ date, ids }: { date: string; ids: number[] }, { getState }) => {
                 const result = await reorderLedgerEntries(ownerOf(getState), date, ids);
@@ -158,8 +150,6 @@ export const ledgerSlice = createAppSlice({
         ),
 
 
-        /** 보는 가계부를 바꾼다. 달 전환과 같은 이유로 목록을 비운다 —
-            남의 가계부 제목 아래에 내 합계가 잠깐이라도 떠 있으면 안 된다. */
         setActiveOwner: create.reducer((state, action: PayloadAction<string | null>) => {
             if (state.activeOwner === action.payload) return;
             state.activeOwner = action.payload;
@@ -249,7 +239,6 @@ export const ledgerSlice = createAppSlice({
                     state.mutating = false;
                     const category = action.payload?.data as StoredCategory | undefined;
                     if (!category) return;
-                    // 같은 이름을 다시 넣으면 워커가 기존 행을 그대로 준다 — 중복으로 쌓지 않는다.
                     if (state.categories.some((c) => c.id === category.id)) return;
                     state.categories = [...state.categories, category];
                 },
@@ -296,8 +285,6 @@ export const ledgerSlice = createAppSlice({
                     if (!state.requests[action.meta.requestId]) return;
                     state.mutating = false;
                     state.categories = state.categories.filter((c) => c.id !== action.payload);
-                    // 워커가 지우기 직전에 그 내역들을 custom:<라벨> 로 굳혔다. 화면의 내역도
-                    // 같은 값으로 맞춰두지 않으면 다시 조회하기 전까지 "지운 항목"으로 보인다.
                     const frozen = frozenKey(action.meta.arg.label);
                     const key = catKey(action.payload);
                     state.entries = state.entries.map((e) =>
@@ -362,11 +349,6 @@ export const ledgerSlice = createAppSlice({
             }
         ),
 
-        /* ── 월별 잔액 ────────────────────────────────────────────
-         *
-         * 내역과 달리 **여러 달을 한 번에** 읽는다 — 달별 증감을 그리려면 이웃한
-         * 달이 같이 있어야 하기 때문이다. 그래서 달을 옮겨도 구간만 밀릴 뿐
-         * 다시 읽는 모양은 같다. */
         reqGetLedgerBalances: create.asyncThunk(
             async (arg: { month: string; months: number }, { getState }) => {
                 const from = rangeStart(arg.month, arg.months);

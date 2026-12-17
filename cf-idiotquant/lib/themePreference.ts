@@ -22,7 +22,7 @@ export function setTheme(theme: Theme) {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
-    try { localStorage.setItem("theme", theme); } catch { /* 이 화면의 테마는 유지한다. */ }
+    try { localStorage.setItem("theme", theme); } catch {  }
     for (const listener of listeners) listener();
 }
 

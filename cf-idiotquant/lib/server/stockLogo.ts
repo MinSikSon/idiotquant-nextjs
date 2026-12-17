@@ -130,7 +130,7 @@ export function logoCandidates(html: string, pageUrl: string): URL[] {
         }
         const type = tag[1].toLowerCase();
         let value = '', priority = 9;
-        if (type === 'img' && /logo|로고/i.test([attrs.src, attrs['data-src'], attrs.alt, attrs.id, attrs.class].join(' '))) { // i18n-ignore: 기업 홈페이지의 한글 alt·class 를 찾는 패턴
+        if (type === 'img' && /logo|로고/i.test([attrs.src, attrs['data-src'], attrs.alt, attrs.id, attrs.class].join(' '))) {
             value = attrs['data-src'] || attrs.src; priority = 0;
         } else if (type === 'link' && /(?:^|\s)(?:icon|apple-touch-icon)(?:\s|$)/i.test(attrs.rel ?? '')) {
             value = attrs.href; priority = attrs.rel.includes('apple') ? 1 : 2;
@@ -138,7 +138,7 @@ export function logoCandidates(html: string, pageUrl: string): URL[] {
             value = attrs.content; priority = 3;
         }
         if (value) {
-            try { candidates.push({ url: publicWebsite(value, pageUrl), priority }); } catch { /* 공개 이미지 주소만 사용한다. */ }
+            try { candidates.push({ url: publicWebsite(value, pageUrl), priority }); } catch {  }
         }
     }
     candidates.push({ url: publicWebsite('/favicon.ico', pageUrl), priority: 4 });
@@ -183,7 +183,6 @@ export async function discoverLogo(website: string) {
 export async function logoMissing(ticker: string): Promise<boolean> {
     const response = await fetch(`${LOGO_SERVER}/view/${ticker}`, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8_000) });
     if (response.ok && response.headers.get('content-type')?.toLowerCase().includes('image/svg+xml')) {
-        // 서버에 기업 로고 대신 저장된 클립보드 기본 아이콘. 실제 SVG 로고는 유지한다.
         const svg = new TextDecoder().decode(await readLimited(response, MAX_IMAGE_BYTES)).replace(/\s+/g, '');
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(svg));
         const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -221,7 +220,7 @@ export async function handleLogoRequest(req: Request, user: { role?: string } | 
     if (req.method !== 'GET' && req.headers.get('origin') !== new URL(req.url).origin) return json({ error: t('badRequest') }, 403);
     try {
         if (req.method === 'GET') {
-            const { ticker } = validateCompany(new URL(req.url).searchParams.get('ticker'), '조회'); // i18n-ignore: 이름 검사를 통과시키는 내부 값
+            const { ticker } = validateCompany(new URL(req.url).searchParams.get('ticker'), '조회');
             return json({ missing: await logoMissing(ticker) });
         }
         if (!password) throw new LogoError('passwordMissing', 503);

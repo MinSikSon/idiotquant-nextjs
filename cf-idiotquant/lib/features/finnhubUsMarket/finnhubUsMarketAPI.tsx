@@ -5,8 +5,6 @@ import { getKoreaInvestmentRequest, postKoreaInvestmentRequest } from "../koreaI
 export const getFinnhubUsFinancialsReported: any = async (PDNO: string) => {
     const subUrl = `/finnhub/api/v1/stock/financials-reported?PDNO=${PDNO}`;
     const additionalHeaders: AdditionalHeaders = {
-        // "authorization": koreaInvestmentToken["access_token"],
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }

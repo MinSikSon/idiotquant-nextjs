@@ -13,7 +13,7 @@ export function useWon() {
 }
 
 export function wonUnitText(value: number, locale: Locale) {
-  return locale === "ko" ? `${value.toLocaleString()}원` : formatKrw(value, locale); // i18n-ignore
+  return locale === "ko" ? `${value.toLocaleString()}원` : formatKrw(value, locale);
 }
 
 export function useWonUnit() {

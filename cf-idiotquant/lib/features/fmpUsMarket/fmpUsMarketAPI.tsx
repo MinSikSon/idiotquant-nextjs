@@ -7,7 +7,6 @@ export const getFmpBalanceSheetStatement: any = async (PDNO: string) => {
     const additionalHeaders: AdditionalHeaders = {
         "kakaoId": getCookie("kakaoId"),
         "PDNO": PDNO,
-        // "buyOrSell": buyOrSell,
     }
     return getKoreaInvestmentRequest(subUrl, additionalHeaders);
 }

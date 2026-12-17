@@ -1,7 +1,3 @@
-// 판정 — **투자 빌드 체험 모드는 정한 만큼만 연다.**
-//
-// 리서치 권한이 없는 사람은 전체 스캔을 받지 못한다. 체험 결과가 상위 종목보다 많은 줄을 싣거나,
-// 비로그인 5포인트·무료 회원 7포인트를 넘는 빌드에 종목을 주면 잠금이 무너진다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +10,6 @@ const rows = Array.from({ length: 12 }, (_, index) => ({
     ncav_ratio: 10 + index, pbr: 0.5, per: 5, bps: 1000, eps: 100, market_cap: 1e11,
 }));
 
-// NCAV 전략은 4포인트(PBR 2 + NCAV 2)에서 시작하고, 레벨 하나에 1포인트를 더 쓴다.
 const ncavWith = (extra: Partial<DiscoveryRecipe["build"]>): DiscoveryRecipe =>
     ({ strategy: "ncav", build: { ...startingConditions("ncav"), ...extra } });
 

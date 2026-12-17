@@ -1,4 +1,3 @@
-// 판정 — **빌드 초기화는 하루 정한 횟수만 된다.** 비로그인 1 · 무료 회원 3 · 얼리액세스·유료 5, 한국 자정에 다시 찬다.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

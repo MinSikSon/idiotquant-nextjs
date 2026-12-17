@@ -87,7 +87,6 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
 
   return (
     <div className="flex flex-row gap-2 md:gap-6 items-start">
-      {/* 파이차트 */}
       <div className="w-28 shrink-0 sm:w-full sm:flex-1 sm:min-w-0 h-32 sm:h-[260px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -110,7 +109,6 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
         </ResponsiveContainer>
       </div>
 
-      {/* 종목별 비중 리스트 */}
       <div className="min-w-0 flex-1 space-y-1 sm:space-y-2.5 max-h-48 sm:max-h-[260px] overflow-y-auto">
         {pieData.map((item, index) => {
           const percent = (item.value / totalValue) * 100;

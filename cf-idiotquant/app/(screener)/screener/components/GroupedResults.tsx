@@ -12,7 +12,6 @@ import SectorSprite, { sectorAccent } from "./SectorSprite";
 
 export type GroupMode = "none" | "sector" | "strategy";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Item = Record<string, any>;
 const num = (v: unknown) => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const roeOf = scanRoePercent;
@@ -37,8 +36,8 @@ export function buildGroups(list: Item[], mode: GroupMode): Group[] | null {
     if (mode === "none") return null;
     const keyOf = (i: Item): string =>
         mode === "sector"
-            ? (i.sector ?? i.industry ?? "기타") // i18n-ignore 묶음 키, 화면은 view.otherSector
-            : (STRATEGY_PRESETS_CLIENT.find(p => p.clientFilter?.(i))?.id ?? i.strategies?.[0] ?? "미분류"); // i18n-ignore 묶음 키, 화면은 unclassified
+            ? (i.sector ?? i.industry ?? "기타")
+            : (STRATEGY_PRESETS_CLIENT.find(p => p.clientFilter?.(i))?.id ?? i.strategies?.[0] ?? "미분류");
 
     const map = new Map<string, Item[]>();
     for (const i of list) {
@@ -101,14 +100,11 @@ export function GroupedResults({
                             className={styles.groupToggle}
                         >
                             <ChevronDown size={14} aria-hidden="true" className={cn("shrink-0", !isOpen && "-rotate-90")} />
-                            {/* 폰에서는 한 줄에 이름·개수까지 들어가야 해서 아이콘을 한 단계 줄인다.
-                                20×14 격자 비율(1.4)은 유지해야 도트가 정수 배로 떨어진다. */}
                             {g.sector && (
                                 <span className="w-[30px] h-[21px] sm:w-[42px] sm:h-[30px] shrink-0 rounded-md overflow-hidden border border-neutral-200 dark:border-border-subtle-dark">
                                     <SectorSprite sector={g.sector} color={sectorAccent(g.sector)} />
                                 </span>
                             )}
-                            {/* i18n-ignore 묶음 키 "기타"·"미분류" 비교 */}
                             <span className="text-[12.5px] font-extrabold text-neutral-900 dark:text-neutral-100 shrink-0">{g.sector ? (g.key === "기타" ? t("view.otherSector") : g.label) : g.key === "미분류" ? t("unclassified") : strategyText(g.key)}</span>
                             <span className="px-1.5 py-0.5 rounded-full bg-brand-light dark:bg-brand-muted/40 text-brand-ink text-xs font-mono font-bold shrink-0">
                                 {t("groupCount", { count: g.rows.length })}

@@ -69,7 +69,6 @@ export default function QuantPage() {
     <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas">
       <article className="desktop-guide-grid max-w-3xl lg:max-w-none mx-auto px-2 sm:px-6 py-10 sm:py-16">
 
-        {/* ── 머리 ── */}
         <header>
           <h1 className="mt-3 text-[26px] sm:text-[38px] font-black leading-[1.3] text-neutral-900 dark:text-white break-keep">
             퀀트 투자란?
@@ -80,7 +79,6 @@ export default function QuantPage() {
           </p>
         </header>
 
-        {/* ── 절차 ── */}
         <section className="mt-14">
           <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
             재무 기준으로 종목 고르기
@@ -102,7 +100,6 @@ export default function QuantPage() {
           </div>
         </section>
 
-        {/* ── 전략 표 ── */}
         <section className="mt-14">
           <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
             대표 퀀트 주식 전략 {STRATEGY_PRESETS_CLIENT.length}가지
@@ -111,8 +108,6 @@ export default function QuantPage() {
             IdiotQuant 종목 발굴에서 선택할 수 있는 전략입니다.
           </p>
 
-          {/* 표가 아니라 목록이다. 세 칸짜리 표는 390px 화면에서 마지막 칸이 밖으로
-              밀려나 옆으로 끌어야 읽히는데, 그 칸이 이 표에서 제일 중요한 말이다. */}
           <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
             {STRATEGY_PRESETS_CLIENT.map(s => (
               <li
@@ -137,7 +132,6 @@ export default function QuantPage() {
           </Link>
         </section>
 
-        {/* ── 한계 ── */}
         <section className="mt-14">
           <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
             재무 기준을 쓸 때 주의할 점
@@ -152,7 +146,6 @@ export default function QuantPage() {
           </div>
         </section>
 
-        {/* ── 시작하기 ── */}
         <section className="mt-14">
           <h2 className="text-[20px] sm:text-[26px] font-black text-neutral-900 dark:text-white break-keep">
             관련 도구

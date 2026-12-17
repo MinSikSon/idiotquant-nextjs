@@ -679,7 +679,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 종목 조회 결과 초기화 (stale data 방지)
     resetKrStockData: create.reducer((state) => {
       state.koreaInvestmentInquirePrice.state = "init";
       state.koreaInvestmentInquireDailyItemChartPrice.state = "init";
@@ -687,7 +686,6 @@ export const koreaInvestmentSlice = createAppSlice({
       state.koreaInvestmentIncomeStatement.state = "init";
     }),
 
-    // 로컬 스토리지/쿠키 동기화용 동기 리듀서
     setKoreaInvestmentToken: create.reducer((state, action: PayloadAction<KoreaInvestmentToken>) => {
       const json = action.payload;
       state.koreaInvestmentToken = {
@@ -790,7 +788,7 @@ export const koreaInvestmentSlice = createAppSlice({
     ),
 
     reqPostOrderCash: create.asyncThunk<
-      any, // 성공 시 반환 타입 (필요시 구체적인 타입 지정 가능)
+      any,
       {
         PDNO: string;
         buyOrSell: string;
@@ -890,7 +888,6 @@ export const koreaInvestmentSlice = createAppSlice({
       },
       {
         pending: (state) => {
-          // 버그 수정: 오동작하던 OrderCash 타겟팅을 자기 자신인 InquireDailyItemChartPrice 상태 변경으로 교정했습니다.
           state.koreaInvestmentInquireDailyItemChartPrice.state = "pending";
         },
         fulfilled: (state, action) => {

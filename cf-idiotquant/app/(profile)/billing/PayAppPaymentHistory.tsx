@@ -13,7 +13,6 @@ type Period = { startsAt: string; endsAt: string };
 export type RefundOffer =
     | ({ status: "early" | "prorated"; amount: number; remainingValue: number; deduction: number; usedDays: number; totalDays: number } & Period)
     | { status: "none" }
-    // reason "upgrade": 더 긴 이용권으로 바꿔 워커가 자동 환불한 이용권.
     | { status: "pending" | "refunded"; amount: number; reason?: "upgrade" };
 export type RefundResult = Extract<RefundOffer, { status: "pending" | "refunded" }>;
 export type PayAppPayment = {

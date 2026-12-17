@@ -137,7 +137,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        // 한글 입력기(IME) 조합 중 엔터 처리가 더블 트리거되는 버그 차단
         if (e.nativeEvent.isComposing) return;
 
         if (e.key === "Enter") {
@@ -220,7 +219,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
 
     return (
         <div className={cn("relative w-full z-20", className)}>
-            {/* 검색 아키텍처 입력 폼 바디 */}
             <div
                 data-search-field
                 className={cn(
@@ -309,7 +307,6 @@ const SearchAutocomplete = ({ disabled = false, loading = false, selectionRequir
                         ? t("suggestions", { count: suggestions.length, instruction: activeIndex >= 0 ? t("activeSuggestion", { stock: target }) : t(selectionRequired ? "chooseSuggestion" : "freeSearch") })
                         : selectionRequired ? t("noMatch") : t("noSuggestions")}
             </p>
-            {/* 자동완성 드롭다운 오버레이 슬롯 */}
             {resultsTarget ? createPortal(results, resultsTarget) : results}
         </div>
     );

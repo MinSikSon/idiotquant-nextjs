@@ -148,8 +148,6 @@ export default function LedgerPage() {
     const editing = editingId !== null;
     const editingEntry = editingId === null ? null : entries.find(e => e.id === editingId) ?? null;
 
-    /* 기록자를 보여줄 이유는 "누가 넣었지"를 물을 사람이 있을 때뿐이다.
-       혼자 쓰는 가계부에서는 답이 언제나 나 하나라 줄만 늘어난다. */
     const shared = activeOwner !== null || members.length > 0;
 
     const requestedLedger = useRef<{ userId: string; owner: typeof activeOwner; month: string; range: number } | null>(null);
@@ -209,7 +207,7 @@ export default function LedgerPage() {
                 pct: Math.round((sum / total) * 100),
             }))
             .sort((a, b) => b.sum - a.sum);
-    }, [entries, barKind, totals, customCategories, locale]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [entries, barKind, totals, customCategories, locale]);
 
     const byDay = useMemo(() => {
         const map = new Map<string, Record<LedgerKind, number>>();
@@ -221,7 +219,6 @@ export default function LedgerPage() {
         return map;
     }, [entries]);
 
-    /* 날짜로 묶는다 — entries 가 이미 날짜 내림차순이라 Map 삽입 순서가 곧 표시 순서다. */
     const days = useMemo(() => {
         const map = new Map<string, LedgerEntry[]>();
         for (const e of entries) {
@@ -240,11 +237,8 @@ export default function LedgerPage() {
         const result = await dispatch(reqReorderLedgerEntries({ date, ids }));
         if (result.meta.requestStatus === "fulfilled") return;
 
-        // 낙관적으로 옮겨둔 자리는 되돌릴 수가 없다 — 그 달을 다시 읽어 서버 순서로 맞춘다.
         dispatch(reqGetLedger(month));
 
-        // 그리고 왜 돌아왔는지 말한다. 말없이 제자리로 가면 끌기가 고장 난 것처럼 보인다 —
-        // 실제로는 워커가 거절했거나 아직 그 경로를 모르는 것이다.
         const reason = (result as unknown as { error?: { message?: string } }).error?.message;
         setToast(t("reorderFailed", { reason: reason ?? t("retryLater") }));
     }
@@ -344,7 +338,6 @@ export default function LedgerPage() {
     const CLOSE_AT = 90;
 
     function onDragStart(e: React.PointerEvent) {
-        // 데스크톱에서는 가운데 뜨는 대화상자라 끌어내릴 이유가 없다.
         if (window.matchMedia("(min-width: 640px)").matches) return;
         dragStartRef.current = e.clientY;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -365,8 +358,6 @@ export default function LedgerPage() {
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         const amount = amountValue();
-        // "0" 은 입력값이 있는 상태라 저장 버튼이 열려 있다. 조용히 되돌아가면
-        // 눌러도 아무 일이 없는 것처럼 보이므로 이유를 적어준다.
         if (!amount) {
             setFormError(t("amountPositive"));
             return;
@@ -484,8 +475,6 @@ export default function LedgerPage() {
 
             <div className="service-container desktop-panel-grid py-6 space-y-6 lg:space-y-0">
 
-                {/* ⓪ 가계부 전환 — 볼 수 있는 가계부가 둘 이상일 때만 나온다.
-                    혼자 쓰는 사람에게는 없던 UI 가 생기지 않는다. */}
                 {ledgers.length > 1 && (
                     <div className={cn(CARD_CLS, "flex gap-1.5 p-1.5 overflow-x-auto")}>
                         {ledgers.map(l => {
@@ -601,7 +590,6 @@ export default function LedgerPage() {
                                                 <span className="h-[9px]" />
                                             )}
 
-                                            {/* 한 날에 구분이 둘 이상이면 가려진 것이 있다는 뜻으로 점 하나 */}
                                             <span className={cn(
                                                 "w-1 h-1 rounded-full",
                                                 kinds > 1 ? "bg-brand" : "bg-transparent"
@@ -615,7 +603,6 @@ export default function LedgerPage() {
                                 <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
                                     {t("calendarHint")}
                                 </span>
-                                {/* 몇 해 전으로 가려고 ◀ 를 스무 번 누르게 두지 않는다 */}
                                 <label className="relative shrink-0 px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-surface-dark-border text-[11px] font-bold text-neutral-500 dark:text-neutral-400 cursor-pointer hover:bg-surface-muted-hover dark:hover:bg-surface-dark-hover transition-colors">
                                     {t("otherMonth")}
                                     <input
@@ -632,12 +619,6 @@ export default function LedgerPage() {
                     )}
                 </div>
 
-                {/* ④ 자산·부채 — 아래 내역은 **흐름**(이 달 들어오고 나간 돈)이고
-                    이 칸은 **잔고**(달이 끝난 시점에 가진 것과 갚을 것)다.
-                    흐름을 아무리 더해도 잔고가 안 나오므로 따로 적는다.
-                    달마다 가장 먼저 챙기는 칸이라 달 고르개 바로 밑에 펼쳐 둔다.
-                    데스크톱 두 열에서는 달 고르개와 함께 두 열에 걸친다 — 한 열에만 두면
-                    펼친 이 칸의 높이만큼 옆 열이 비어 요약이 첫 화면 밖으로 밀린다. */}
                 <SecondarySection title={t("balanceSection")} defaultOpen className="lg:col-span-2">
                 <BalancePanel
                     month={month}
@@ -648,8 +629,6 @@ export default function LedgerPage() {
                     onRange={setBalanceRange}
                     onMonth={(m) => dispatch(setLedgerMonth(m))}
                     onSave={async (assets, liabilities, items) => {
-                        // **결과를 돌려준다.** 예전에는 던지고 잊어서, 워커가 404 를 내도
-                        // 폼이 닫히고 값은 그대로였다 — 「저장했는데 반영이 안 된다」의 정체다.
                         const r = await dispatch(reqPutLedgerBalance({ month, assets, liabilities, items }));
                         const failed = (r as unknown as { error?: { message?: string } }).error;
                         return failed ? (failed.message ?? t("unknownError")) : null;
@@ -659,8 +638,6 @@ export default function LedgerPage() {
 
                 </SecondarySection>
 
-                {/* ② 요약 — 남은 돈을 크게 한 줄, 아래에 수입·소비·저축 세 칸.
-                    소비와 저축을 한 칸에 묶으면 "이번 달 얼마 썼나"를 다시 셈해야 한다. */}
                 <div className={CARD_CLS}>
                     <div className="px-4 pt-3.5 pb-3 text-center border-b border-neutral-100 dark:border-border-subtle-dark">
                         <div className={FIELD_LABEL_CLS}>{t("leftover")}</div>
@@ -693,7 +670,6 @@ export default function LedgerPage() {
                     </div>
                 </div>
 
-                {/* ⑤ 기입 — 데스크톱은 흐름 안의 버튼, 모바일은 아래 고정 FAB */}
                 <button
                     type="button"
                     onClick={() => openAdd()}
@@ -703,12 +679,10 @@ export default function LedgerPage() {
                     {t("addEntry")}
                 </button>
 
-                {/* ⑥ 내역 */}
                 <section className={cn(CARD_CLS, "overflow-hidden")}>
                     <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark">
                         <h2 className={FIELD_LABEL_CLS}>{t("entries")}</h2>
                         <div className="flex items-baseline gap-2">
-                            {/* 손잡이를 줄마다 붙이면 목록이 시끄러워진다 — 한 줄로 알린다 */}
                             {entries.length > 1 && (
                                 <span className="text-[11px] font-bold text-neutral-300 dark:text-neutral-600">
                                     <span className="sm:hidden">{t("dragHintShort")}</span>
@@ -766,8 +740,6 @@ export default function LedgerPage() {
                                                 dropTarget.index === i + 1 &&
                                                 i === day.items.length - 1;
                                             return (
-                                                /* 줄 전체가 수정 진입점 — 작은 아이콘을 겨눌 필요가 없다.
-                                                   꾹 누르면 들려서 순서·날짜를 바꾼다(useEntryDrag). */
                                                 <button
                                                     key={e.id}
                                                     type="button"
@@ -815,7 +787,6 @@ export default function LedgerPage() {
                     )}
                 </section>
 
-                {/* ③ 항목별 막대 */}
                 <SecondarySection title={t("byCategorySection")}>
                 <section className={CARD_CLS}>
                     <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-neutral-100 dark:border-border-subtle-dark">
@@ -878,7 +849,6 @@ export default function LedgerPage() {
                 )}
             </div>
 
-            {/* 모바일 FAB — 하단 탭바(64px) 위에 떠 있어 어디까지 스크롤해도 닿는다 */}
             {!sheetOpen && (
                 <button
                     type="button"
@@ -890,7 +860,6 @@ export default function LedgerPage() {
                 </button>
             )}
 
-            {/* ── 공유 시트 ── */}
             {shareOpen && (
                 <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
                     <div className="absolute inset-0 bg-neutral-900/45" onClick={() => setShareOpen(false)} aria-hidden />
@@ -903,7 +872,6 @@ export default function LedgerPage() {
                             {t.rich("shareIntro", { b: bold })}
                         </p>
 
-                        {/* 지금 들어와 있는 사람 */}
                         <div className="flex flex-col gap-1.5 mb-4">
                             <span className={FIELD_LABEL_CLS}>{t("members")}</span>
                             {members.length === 0 ? (
@@ -924,7 +892,6 @@ export default function LedgerPage() {
                             )}
                         </div>
 
-                        {/* 초대 링크 */}
                         <div className="flex flex-col gap-1.5">
                             <span className={FIELD_LABEL_CLS}>{t("inviteLink")}</span>
                             {inviteToken ? (
@@ -976,7 +943,6 @@ export default function LedgerPage() {
                 </div>
             )}
 
-            {/* ── 기입·수정 시트 ── */}
             {sheetOpen && (
                 <div ref={bindEntrySheet} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
                     <div
@@ -990,7 +956,6 @@ export default function LedgerPage() {
                         style={dragY ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined}
                         className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface-card dark:bg-surface-dark-card border-t sm:border border-neutral-200 dark:border-border-subtle-dark rounded-t-3xl sm:rounded-2xl px-4 pt-2 pb-5 sm:pb-4 shadow-2xl transition-transform duration-200"
                     >
-                        {/* 손잡이·제목 줄이 드래그 영역 — 본문은 스크롤이라 여기서만 잡는다 */}
                         <div
                             onPointerDown={onDragStart}
                             onPointerMove={onDragMove}
@@ -1012,7 +977,6 @@ export default function LedgerPage() {
                             </div>
                         </div>
 
-                        {/* 구분 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <span className={FIELD_LABEL_CLS}>{t("kindField")}</span>
                             <div className="flex rounded-xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
@@ -1035,7 +999,6 @@ export default function LedgerPage() {
                             </div>
                         </div>
 
-                        {/* 금액 — 이 화면에서 가장 자주 치는 값이라 가장 크게 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <label htmlFor="f-amt" className={FIELD_LABEL_CLS}>{t("amountField")}</label>
                             <div className="flex items-baseline gap-1.5 px-3.5 py-2.5 rounded-2xl bg-surface-canvas dark:bg-surface-dark-canvas border border-neutral-200 dark:border-border-subtle-dark focus-within:border-brand-ink focus-within:ring-1 focus-within:ring-brand-ink">
@@ -1076,7 +1039,6 @@ export default function LedgerPage() {
                             </div>
                         </div>
 
-                        {/* 항목 — 셀렉트 대신 칩. 한 번 탭으로 고른다 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <span className={FIELD_LABEL_CLS}>{t("categoryField")}</span>
                             <div className="flex flex-wrap gap-1.5">
@@ -1099,9 +1061,6 @@ export default function LedgerPage() {
                                             >
                                                 {c.id === undefined ? catLabel(fKind, c.key) : c.label}
                                             </button>
-                                            {/* 이름 고치기·지우기는 고른 항목에만 — 칩마다 붙으면 고르다가 누른다.
-                                                이름을 바꿔도 그 항목으로 적어둔 기록은 새 이름으로 함께 따라오고,
-                                                지우면 항목만 사라지고 기록은 그때의 이름으로 남는다. */}
                                             {on && mine && (
                                                 <>
                                                     <button
@@ -1180,7 +1139,6 @@ export default function LedgerPage() {
                             )}
                         </div>
 
-                        {/* 날짜 — 대부분 오늘이라 빠른 선택을 앞에 둔다 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <label htmlFor="f-date" className={FIELD_LABEL_CLS}>{t("dateField")}</label>
                             <div className="flex gap-1.5 items-center">
@@ -1198,21 +1156,17 @@ export default function LedgerPage() {
                             </div>
                         </div>
 
-                        {/* 메모 */}
                         <div className="flex flex-col gap-1.5 mb-3">
                             <label htmlFor="f-memo" className={FIELD_LABEL_CLS}>{t("memoOptional")}</label>
                             <input id="f-memo" type="text" maxLength={40} placeholder={t("memoPlaceholder")}
                                 value={fMemo} onChange={e => setFMemo(e.target.value)} className={CTL_CLS} />
                         </div>
 
-                        {/* 누가 적었고 누가 고쳤는가 — 함께 쓰는 가계부에서만.
-                            0028 이전 내역은 기록이 없어 줄 자체를 띄우지 않는다(빈칸도, 지어낸 이름도 두지 않는다). */}
                         {shared && editingEntry?.created_by && (
                             <div className="mb-3 pt-3 border-t border-neutral-100 dark:border-surface-dark-hover flex flex-col gap-0.5">
                                 <p className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500">
                                     {t("createdBy", { name: editingEntry.created_by_name ?? t("unknownPerson"), when: stampKst(editingEntry.created_at) })}
                                 </p>
-                                {/* 고친 적이 없으면 기록 줄과 같은 말이 된다 — 달라졌을 때만 보탠다. */}
                                 {editingEntry.updated_at != null && editingEntry.updated_at !== editingEntry.created_at && (
                                     <p className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500">
                                         {t("updatedBy", { name: editingEntry.updated_by_name ?? t("unknownPerson"), when: stampKst(editingEntry.updated_at) })}
@@ -1227,7 +1181,6 @@ export default function LedgerPage() {
                             </p>
                         )}
 
-                        {/* 추가와 수정은 다른 일이라 버튼도 다르다 */}
                         {editing && askDelete ? (
                             <div className="flex items-center gap-2">
                                 <span className="flex-1 text-xs font-bold text-red-600 dark:text-red-400">

@@ -19,13 +19,6 @@ export function roomOf(level: Level, x: number, y: number): number {
     return inBounds(x, y) ? level.roomAt[idx(x, y)] : -1;
 }
 
-/**
- * 그 칸을 **사각형 안에 품는** 방. 벽과 문까지 친다.
- *
- * `roomAt` 은 안쪽에만 박혀 있어서 **문 위에 서면 -1** 이다. 그것 때문에 문턱에 선 채로는
- * 방이 안 밝혀졌다 — 「방에 들어갔는데 깜깜하다」가 그 자리였다. 방은 아홉 개뿐이라
- * 훑어도 싸다.
- */
 export function roomAround(level: Level, x: number, y: number): number {
     for (let i = 0; i < level.rooms.length; i++) {
         const r = level.rooms[i];
@@ -150,12 +143,6 @@ export function isSeen(level: Level, x: number, y: number): boolean {
     return inBounds(x, y) && (level.flags[idx(x, y)] & SEEN) !== 0;
 }
 
-/**
- * 몬스터가 나를 알아보는가.
- *
- * 원작의 몬스터는 **같은 방에 있으면** 쫓아오고, 복도에서는 **맞닿아 있을 때**만
- * 안다. 이것이 복도가 안전한 이유이자 방이 무서운 이유다.
- */
 export function monsterSees(level: Level, mx: number, my: number, hero: Pos): boolean {
     if (Math.abs(mx - hero.x) <= 1 && Math.abs(my - hero.y) <= 1) return true;
     const mr = roomOf(level, mx, my);

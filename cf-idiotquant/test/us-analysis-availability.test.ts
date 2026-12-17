@@ -7,7 +7,6 @@ import { usAnalysisAvailability } from '../lib/utils/usAnalysisAvailability.ts';
 
 const financial = JSON.parse(readFileSync(new URL('./fixtures/sec-sohu-2025.json', import.meta.url), 'utf8'));
 const sohu = {
-  // 운영에서 재현한 EGW00317: 기본정보 API 09:00~09:30 제한, 시세·SEC는 성공.
   usSearchInfo: { state: 'rejected', msg_cd: 'EGW00317' },
   usDetail: { rt_cd: '0', output: { last: '12.7500', shar: '26069020' } },
   finnhubData: { ...financial, state: 'fulfilled' },
@@ -30,7 +29,6 @@ test('재무정보의 로딩·실패·빈 결과와 무관하게 정상 시세�
 });
 
 test('다음 미국 종목 조회가 실패해도 이전 종목의 이름·시세가 남지 않는다', () => {
-  // 실제 Redux slice의 요청 핸들러를 실행한다. API 경계만 대체한다.
   const source = readFileSync(new URL('../lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketSlice.tsx', import.meta.url), 'utf8');
   const script = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   let config: any, handlers: any;

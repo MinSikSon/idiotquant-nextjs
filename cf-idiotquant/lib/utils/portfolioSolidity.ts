@@ -1,15 +1,3 @@
-// 포트폴리오 탄탄함 지수.
-//
-// computeValueScore 는 "얼마나 싼가"(저평가)를 잰다. 탄탄함은 다른 질문이다 —
-// 정리매매 종목만 담은 목록은 청산가치 대비 만점에 가깝게 싸지만 전혀 탄탄하지 않다.
-// 폐지가 확정되면 주가가 먼저 무너져 오히려 저평가 점수가 올라가기 때문이다.
-//
-// 그래서 저평가 점수를 그대로 쓰지 않고, 실제로 회수할 수 있는지를 두 가지로 깎는다.
-//   1) 종목별 거래상태 — 못 파는 종목은 장부상 가치가 있어도 탄탄함에 기여하지 못한다
-//   2) 업종 쏠림     — 개별 종목이 아무리 좋아도 한 업종에 몰리면 같이 무너진다
-//
-// computeValueScore 자체는 건드리지 않는다. 카드 게임의 전투 스탯·카드 등급·업적이
-// 모두 그 값에 걸려 있어서, 여기서 바꾸면 게임 밸런스가 통째로 흔들린다.
 
 import { computeValueScore } from "./valueScore";
 import {
@@ -17,12 +5,6 @@ import {
     isCautionAdvised, isOverheated, trAmtEok, LOW_TR_AMT_EOK,
 } from "./stockRisk";
 
-/**
- * 좌표평면의 사분면.
- *  trap — 싼데 회수가 어렵다. NCAV 스크리너에서 가장 위험한 자리다.
- *         폐지가 확정되면 주가가 먼저 무너져 저평가 점수가 *올라가므로*,
- *         싸다는 이유만 보면 오히려 상위에 온다.
- */
 export type Quadrant = "solid" | "trap" | "plain" | "weak";
 
 export const SAFETY_LINE = 75;
@@ -44,7 +26,6 @@ export interface SolidityPoint {
 export interface SolidityBreakdown {
     score: number;
     label: string;
-    /** 위험 반영 전 평균 저평가 점수 — 좌표평면의 X. 얼마나 깎였는지도 이 값으로 보여준다 */
     base: number;
     safety: number;
     points: SolidityPoint[];

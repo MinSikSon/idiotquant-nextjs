@@ -9,8 +9,6 @@ import { SignJWT } from 'jose';
 import { createBackendHeaders } from '../lib/server/proxyIdentity.ts';
 import { watchSnapshot, watchChanges } from '../lib/features/stockLikes/changes.ts';
 
-// Worker 원본과 wrangler deploy --dry-run 번들이 주어지면 실제 workerd·로컬 D1에서 실행한다.
-// 기본은 임시 키다. 로컬 키 확인 시에만 WORKER_TEST_SECRET_FILE을 명시한다. DB·브로커는 로컬 테스트 전용이다.
 const workerRoot = process.env.WORKER_TEST_ROOT;
 const bundle = process.env.WORKER_TEST_BUNDLE;
 const localSecretFile = process.env.WORKER_TEST_SECRET_FILE;
@@ -28,7 +26,6 @@ describe('프록시 JWT → Worker → 로컬 D1 통합', { skip: !workerRoot ||
     before(async () => {
         if (localSecretFile) {
             const workerEnv = parseEnv(readFileSync(localSecretFile, 'utf8')) as Record<string, string>;
-            // assert.equal로 비교하면 실패 시 비밀값을 출력하므로 일치 여부만 검사한다.
             assert.ok(secret.length > 0 && workerEnv.INTERNAL_JWT_SECRET === secret, '프론트와 Worker의 로컬 내부 서명 키가 없거나 서로 다릅니다.');
         }
         const { Miniflare } = createRequire(join(workerRoot!, 'package.json'))('miniflare');

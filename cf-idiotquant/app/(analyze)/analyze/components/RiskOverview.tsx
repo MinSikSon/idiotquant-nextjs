@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import styles from "../analyze.module.css";
 
-const priority = { "위험": 0, "주의": 1, "—": 2, "양호": 3 } as const; // i18n-ignore 위험 판정 코드
+const priority = { "위험": 0, "주의": 1, "—": 2, "양호": 3 } as const;
 type RiskStatus = keyof typeof priority;
 
 export function riskPriority(first: { status: RiskStatus }, second: { status: RiskStatus }) {

@@ -14,7 +14,7 @@ export const ART_VEIL_BACK = 0.84;
 
 export function preloadArt(scene: Phaser.Scene): void {
     scene.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
-        console.warn(`[game] ${SHEET_URL} 을 못 받았다. 그림 자리는 자리표시로 남는다.`); // i18n-ignore — 콘솔 로그
+        console.warn(`[game] ${SHEET_URL} 을 못 받았다. 그림 자리는 자리표시로 남는다.`);
     });
     scene.load.image(SHEET, SHEET_URL);
 }
@@ -47,14 +47,6 @@ export function hasArt(scene: Phaser.Scene, key: ArtKey): boolean {
     return resolve(scene, key) !== null;
 }
 
-/**
- * 칸 안에 그림을 앉힌다. **비율은 안 건드린다** — 늘려서 채우면 인물이 찌그러진다.
- *
- * 그림과 그 위를 덮는 겹을 **함께** 돌려준다. 부르는 쪽은 받은 것을 전부 화면 목록에
- * 넣으면 되고, 겹을 따로 챙길 일이 없다.
- *
- * @returns 그림이 없으면 `null`.
- */
 export function drawArt(
     scene: Phaser.Scene, key: ArtKey, x: number, y: number, w: number, h: number,
     opts: { veil?: number; cover?: boolean; tint?: number } = {},

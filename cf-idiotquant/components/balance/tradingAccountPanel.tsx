@@ -77,8 +77,8 @@ function TradingAccountEditor({ country, balanceKey, onChanged, compactDesktop }
     const budgetNum = Math.trunc(Number(budget) || 0);
     const { ok, error } = await saveTradingAccount(country, {
       user_id: balanceKey,
-      appkey: appkey.trim() || undefined,       // 빈값이면 기존 유지
-      appsecret: appsecret.trim() || undefined, // 빈값이면 기존 유지
+      appkey: appkey.trim() || undefined,
+      appsecret: appsecret.trim() || undefined,
       account_number: accountNumber?.trim() || undefined,
       monthly_budget_krw: budgetNum,
       is_active: isActive,

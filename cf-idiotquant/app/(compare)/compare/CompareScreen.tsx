@@ -157,7 +157,6 @@ function ComparePageContent() {
       restored.current = true;
       try {
         const { stocks, dates, loading, dateLoading, dateInput } = selectComparison(store.getState());
-        // 직접 발굴 링크로 진입해도 저장된 종목을 복원한 뒤 초과 여부를 확인한다.
         if (!stocks.length && !dates.length && !loading && !dateLoading) {
           const saved = readComparisonSnapshot(localStorage.getItem(COMPARISON_STORAGE_KEY));
           if (saved) dispatch(restoreComparison({ ...saved, dateInput: saved.dateInput || defaultComparisonDates()[0], stocks: saved.stocks.slice(0, limits.stocks), dates: saved.dates.slice(0, limits.dates) }));
@@ -211,7 +210,7 @@ function ComparePageContent() {
         recentStocksRef.current = recent;
         setRecentStocks(recent);
       }
-    } catch { /* 저장소가 비어 있거나 사용할 수 없으면 빈 목록으로 시작한다. */ }
+    } catch {  }
     return () => { recentStocksRef.current = null; };
   }, []);
 
@@ -219,7 +218,7 @@ function ComparePageContent() {
     recentStocksRef.current = next;
     setRecentStocks(next);
     try { window.localStorage.setItem(RECENT_STOCKS_KEY, JSON.stringify(next)); }
-    catch { /* 저장소가 막혀 있어도 종목 비교는 계속 쓸 수 있다. */ }
+    catch {  }
   }
 
   const runImport = useCallback(async (request: ScreenerImport, replace: boolean) => {

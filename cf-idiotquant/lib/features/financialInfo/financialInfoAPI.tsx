@@ -2,7 +2,7 @@
 export const getFinancialInfo: any = async (year: string, quarter: string) => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/financial-info?year=${year}&quarter=${quarter}`
     const res = await fetch(url, {
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
     });
 
 
@@ -13,7 +13,7 @@ export const setFinancialInfoList: any = async (dateList: string[]) => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/financial-info-list`;
     const options: RequestInit = {
         method: "POST",
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
         headers: {
             "Content-Type": "charset=UTF-8",
         },
@@ -28,7 +28,7 @@ export const getFinancialInfoList: any = async () => {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/stock/financial-info-list`
     const options: RequestInit = {
         method: "GET",
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
     };
     const res = await fetch(url, options);
 

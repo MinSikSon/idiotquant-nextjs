@@ -1,4 +1,3 @@
-// 레벨업은 체력과 무기 숙련을 올리며, 능력치를 고르는 단계는 없다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -55,7 +54,6 @@ test("전직 기술 — 근위대는 패시브, 나머지는 층마다 한 번 �
         return m;
     };
 
-    // 전직 전에는 턴도 사용 기회도 쓰지 않는다.
     const novice = newGame(730, {}, {}, {}, {}, "knight");
     const noviceTurn = novice.turn;
     run(novice, { t: "classSkill" });
@@ -98,7 +96,6 @@ test("전직 기술 — 근위대는 패시브, 나머지는 층마다 한 번 �
 
 
 test("Luck은 일반 아이템의 등급과 난수 흐름을 바꾸지 않는다", () => {
-    // ── luck=0 은 인자를 안 준 것과 완전히 같다 — 결과도 난수 소모도
     {
         const rngA = new Rng(42);
         const a = itemTier(10, rngA);
@@ -108,7 +105,6 @@ test("Luck은 일반 아이템의 등급과 난수 흐름을 바꾸지 않는다
         assert.equal(rngA.state, rngB.state, "luck=0 인데 난수 소모가 달라졌다 — 안 고른 판의 시드가 갈린다");
     }
 
-    // ── Luck 값이 달라도 같은 시드에서는 등급과 난수 흐름이 같다.
     {
         const N = 4000;
         let sumPlain = 0;
@@ -121,13 +117,11 @@ test("Luck은 일반 아이템의 등급과 난수 흐름을 바꾸지 않는다
         assert.equal(r1.state, r2.state, "Luck이 아이템 등급의 난수 흐름을 바꿨다");
     }
 
-    // ── randomItem 에도 그대로 전달된다
     {
         const TRIALS = 500;
         for (let seed = 1; seed <= TRIALS; seed++) {
             const rPlain = new Rng(seed);
             const rLucky = new Rng(seed);
-            // 같은 시드로 같은 분류를 뽑되, Luck 값만 다르게 준다.
             const plain = randomItem(10, seed, -1, -1, rPlain, "weapon", 0);
             const lucky = randomItem(10, seed, -1, -1, rLucky, "weapon", 0.5);
             assert.equal(lucky.type, plain.type, `시드 ${seed}: Luck이 물건 종류를 바꿨다`);
@@ -136,7 +130,6 @@ test("Luck은 일반 아이템의 등급과 난수 흐름을 바꾸지 않는다
         }
     }
 
-    // ── partyItemLuck — **가장 높은 값**, 쓰러진 사람은 안 센다
     {
         const s = newGame(720);
         s.heroes[0].itemLuck = 0.1;
@@ -153,7 +146,6 @@ test("Luck은 일반 아이템의 등급과 난수 흐름을 바꾸지 않는다
 });
 
 test("전직(레벨 9) — 칭호가 바뀌고, 이미 있던 특성이 숫자만 깊어진다", () => {
-    // ── 근위대: 대기(guarded) 방어 보너스가 +2 → +4
     {
         const s = newGame(730);
         const hero = s.heroes[0];
@@ -168,7 +160,6 @@ test("전직(레벨 9) — 칭호가 바뀌고, 이미 있던 특성이 숫자�
         assert.equal(heroDefense(hero) - bare, ADVANCED_GUARD_BONUS, "전직했는데 보너스가 그대로다");
     }
 
-    // ── 도적: 함정 회피 확률이 0.5 → ADVANCED_TRAP_EVADE
     {
         const s = newGame(731);
         const hero = s.heroes[0];
@@ -177,12 +168,10 @@ test("전직(레벨 9) — 칭호가 바뀌고, 이미 있던 특성이 숫자�
         assert.equal(rogueTrapEvade(hero), 0.5);
         hero.level = ADVANCE_LEVEL;
         assert.equal(rogueTrapEvade(hero), ADVANCED_TRAP_EVADE);
-        // 다른 직업은 언제나 0 — 함정 회피 자체가 없다
         hero.origin = "knight";
         assert.equal(rogueTrapEvade(hero), 0);
     }
 
-    // ── 연금술사: 회복 배율은 기본 특성 1.5배로 유지한다.
     {
         const s = newGame(732);
         const hero = s.heroes[0];
@@ -195,7 +184,6 @@ test("전직(레벨 9) — 칭호가 바뀌고, 이미 있던 특성이 숫자�
         assert.equal(alchemistHealMult(hero), 1, "연금술사가 아닌데 배율이 붙는다");
     }
 
-    // ── 연구자: 주문서 보존 확률이 0.25 → ADVANCED_PRESERVE_CHANCE
     {
         const s = newGame(733);
         const hero = s.heroes[0];
@@ -210,7 +198,6 @@ test("전직(레벨 9) — 칭호가 바뀌고, 이미 있던 특성이 숫자�
 });
 
 test("옛 저장의 성장 선택권을 버리고 다른 상태는 유지한다", () => {
-    // ── 저장 · 되읽기
     {
         const s0 = newGame(740);
         s0.heroes[0].bonusDefense = 3;
@@ -222,7 +209,6 @@ test("옛 저장의 성장 선택권을 버리고 다른 상태는 유지한다"
         assert.equal(back!.heroes[0].itemLuck, undefined, "옛 아이템운이 현재 저장에 남았다");
     }
 
-    // ── 옛 저장에 남은 선택권은 복구하지 않는다.
     {
         const s0 = newGame(741);
         const raw = JSON.parse(serialize(s0));

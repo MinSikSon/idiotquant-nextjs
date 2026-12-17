@@ -200,20 +200,6 @@ html.dark:not(:has([data-newsletter-light])) {
   --radius-panel: 16px;
 }
 
-/* ── /game (Rogue) 의 색 — **여기가 유일한 자리다** ──────────────────────────
-   화면 쪽 파일에는 `#rrggbb` 를 하나도 두지 않는다. 색이 화면마다 적히면 같은 `@` 가
-   판마다 달라 보이고, 무엇보다 **밝은 테마를 붙일 자리가 없다** — 실제로 140군데에
-   흩어져 있었다.
-
-   어두운 값은 예전 그대로다(한 자도 안 바꿨다). 밝은 쪽은 「종이와 잉크」다 — 색상은
-   같은 자리에 두고 밝기만 뒤집었다. 던전이 **누렇게 바랜 종이**이고 글자가 잉크다.
-
-   뒤집을 때 지켜야 하는 것 하나: **`-dim` 은 「기억」이다.** 어두운 테마에서는 더
-   어둡게 흐려지지만, 밝은 테마에서는 **더 밝게** 흐려져야 한다. 방향을 그대로 두면
-   기억한 칸이 지금 보이는 칸보다 진해져서 지도가 거꾸로 읽힌다.
-
-   `.dark` 는 `<html>` 에 붙는다(`app/ThemeProviderClient.tsx`). `html.dark` 로 적는
-   것은 `:root` 와 특정도가 같아 **순서에 기대게 되는 것**을 피하려는 것이다. */
 :root {
   --rg-bg: #e8e3d8;
   --rg-panel: #faf7f0;
@@ -472,8 +458,6 @@ body :is(.font-mono, .font-serif) {
   [data-mobile-page-title] .tabular-nums { font-variant-numeric: tabular-nums; }
   html[data-mobile-header-compact="true"] [data-mobile-header-details] { display: none; }
   body:not(:has(#public-home, #game-canvas)) main .sticky.top-0 { top: var(--topbar-h); }
-  /* Rogue 는 스크롤할 페이지가 아니다. Safari 도구 막대가 보이는 높이에 고정해
-     dvh 와 visual viewport 가 어긋날 때 생기는 하단 빈 칸과 세로 스크롤을 막는다. */
   html:has(#rogue-root) { height: 100svh; overflow: hidden; }
   html:has(#rogue-root) body { height: 100%; overflow: hidden; }
   main:has(#rogue-root) {
@@ -516,19 +500,6 @@ body :is(.font-mono, .font-serif) {
   }
 }
 
-/* ── 게임 화면의 바탕은 문서 뿌리까지 ──
-   /game 은 앱 테마와 무관하게 브라운관 안이고, 그 어둠은 페이지 안쪽 div 에 칠해져 있다.
-   그런데 끝까지 내린 뒤 한 번 더 당기면(고무줄 스크롤) 화면 밖이 잠깐 드러나는데, 그 자리를
-   칠하는 것은 페이지가 아니라 **문서 뿌리**다 — body 의 밝은 캔버스가 흰 띠로 튀어나왔다.
-   그래서 뿌리에도 같은 어둠을 칠하고, 애초에 튕기지 않게 한다(게임은 한 화면이라 이어서
-   스크롤될 곳이 없다). 페이지 쪽 규칙이 아니라 여기 있어야 하는 이유가 그것이다.
-
-   #game-canvas 는 app/(game)/layout.tsx 가 다는 표식이다. 색은 lib/retroPalette.ts 의 R.bg
-   와 같아야 한다 — CSS 가 TS 를 못 읽어 한 곳에서 읽지 못하는 자리라, 한쪽을 바꾸면
-   다른 쪽도 바꾼다.
-
-   :has() 를 못 읽는 옛 브라우저는 지금까지처럼 동작한다(고무줄에 밝은 띠). 기능이 아니라
-   마감이라 그렇게 물러나도 된다. */
 html:has(#game-canvas),
 html:has(#game-canvas) body { background-color: #0b0f10; }
 html:has(#game-canvas) { overscroll-behavior-y: none; }
@@ -772,8 +743,6 @@ html:has(.navigation-mobile-menu:modal) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-/* body 를 position: fixed 로 고정하면 iOS Safari 가 화면은 옮겨 그리고 터치는 예전 스크롤 위치로 판정해
-   누른 곳 아래 버튼이 눌린다. 메뉴가 화면 전체를 덮고 스스로 스크롤하므로 문서 스크롤만 막는다. */
 html:has(.navigation-mobile-menu:modal) body { overflow: hidden; }
 .navigation-mobile-menu {
   position: fixed;

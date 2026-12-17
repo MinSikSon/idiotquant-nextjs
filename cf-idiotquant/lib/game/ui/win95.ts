@@ -6,11 +6,6 @@ export { TITLE_H };
 const B = 2;
 const STEP = 2;
 
-/**
- * 3D 베벨 상자 하나.
- *
- * @param sunken 들어간 것으로 그린다(홈·눌린 버튼·못 누르는 버튼). 모서리가 뒤집힌다.
- */
 export function bevel(
     scene: Phaser.Scene, x: number, y: number, w: number, h: number,
     opts: { face?: number; sunken?: boolean } = {},
@@ -42,17 +37,6 @@ export interface WinFrame {
     bar: Band;
 }
 
-/**
- * 창 하나 — 베벨 + 남색 제목 표시줄.
- *
- * **제목 표시줄에 `_ □ ×` 를 그리지 않는다.** 그 시절 화면에는 있었지만 눌러도 아무
- * 일이 없는 버튼을 셋이나 세우는 셈이다. 이 게임에서 창은 사람이 연 것이 아니라 화면이
- * 세운 것이라, 닫을 수도 최소화할 수도 없다.
- *
- * @param note 제목 표시줄 오른쪽에 붙는 한마디. 그 시절 프로그램이 파일 이름이나 접속
- *   상태를 여기 적었다. 이 게임에서는 계좌와 근거가 든다 — 늘 보여야 하지만 **판을
- *   하나 더 세울 값어치는 없는** 것들이다.
- */
 export function winFrame(
     scene: Phaser.Scene, x: number, y: number, w: number, h: number,
     title: string, note?: { text: string; color?: string },
@@ -128,11 +112,6 @@ const PIPS: Record<number, ReadonlyArray<readonly [number, number]>> = {
     6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
 };
 
-/**
- * 주사위 한 알. **흰 면에 검은 눈** — 그 시절 화면에서도 주사위는 주사위였다.
- *
- * @param value 1~6. 범위를 벗어나면 빈 면을 그린다(고장을 숨기지 않는다).
- */
 export function die(
     scene: Phaser.Scene, x: number, y: number, value: number, size = DIE,
 ): Phaser.GameObjects.Graphics {

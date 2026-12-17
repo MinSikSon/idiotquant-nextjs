@@ -1,5 +1,3 @@
-// 관리자 디버그 패널이 보여 주는 최근 요청 기록.
-// 화면에는 일반 문구만 뜨는 실패의 원문이 여기 남아야 한다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

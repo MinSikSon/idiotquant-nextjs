@@ -15,8 +15,6 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { analysisHref } from "@/lib/investmentFlow";
 import { cn } from "@/lib/utils";
 import { scanValuationSummary } from "@/lib/utils/valuationSummary";
-// 위험 배지는 스크리너와 같은 기준·같은 모양이어야 한다 — 같은 종목이 두 화면에서
-// 다르게 보이면 어느 쪽을 믿어야 할지 알 수 없다. 그래서 판정까지 한 모듈에서 가져온다.
 import { LiquidityBadge, w52Position } from "@/app/(screener)/screener/components/LiquidityBadge";
 
 
@@ -124,7 +122,7 @@ export default function WatchlistScreen() {
                                                             {panel === "valuation" ? (
                                                                 <div className="min-w-0 flex-1">
                                                                     <WatchlistStockRow ticker={item.ticker} name={item.stock_name ?? item.ticker} isUs={!!item.is_us} scanDate={item.scan_date}
-                                                                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: "스캔 기준가" /* i18n-ignore 조회 키 */ } : null}
+                                                                        reference={item.scan_date ? { price: item.last_price != null && item.last_price > 0 ? item.last_price : null, label: "스캔 기준가"  } : null}
                                                                         models={item.scan_date ? scanValuationSummary(item) : []} emptyMessage={t(item.scan_date ? "valuationMissing" : "scanMissing")}
                                                                     />
                                                                 </div>
@@ -167,11 +165,8 @@ function StockSummary({ item }: { item: LikedStockItem }) {
                             US
                         </span>
                     )}
-                    {/* 담아두고 잊은 사이 상태가 바뀐 종목을 여기서 알린다.
-                        정상 종목에는 아무것도 붙지 않는다. */}
                     <LiquidityBadge item={item} />
                 </div>
-                {/* 지표 요약 — 항목이 늘어 좁은 화면에서는 줄바꿈시킨다 */}
                 <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap mt-0.5">
                     {item.ncav_ratio != null && item.ncav_ratio > 0 && (
                         <span className={cn(
@@ -187,8 +182,6 @@ function StockSummary({ item }: { item: LikedStockItem }) {
                     {item.per != null && item.per > 0 && (
                         <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums">PER {item.per.toFixed(1)}</span>
                     )}
-                    {/* 52주 구간에서 현재가가 선 위치. 0=저점, 100=고점.
-                        "싸다"의 근거는 아니지만, 담아둔 뒤 얼마나 움직였는지가 한눈에 보인다. */}
                     {position !== null && (
                         <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums"
                             title={w("week52Hint", { position: position.toFixed(0) })}>

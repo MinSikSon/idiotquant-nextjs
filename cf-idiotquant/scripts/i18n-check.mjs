@@ -1,8 +1,3 @@
-// 사전 세 개(ko·en·ja)의 키·자리표시자가 맞는지, 코드에 사전을 거치지 않은 한글이 남았는지 본다.
-//   node scripts/i18n-check.mjs              → 사전 검사 + 남은 한글 파일별 개수
-//   node scripts/i18n-check.mjs --dict       → 사전 검사만
-//   node scripts/i18n-check.mjs <경로...>     → 그 경로의 남은 한글을 줄 단위로
-// 한글이 남아야 하는 줄(외부 데이터 파싱, 원문 매칭 키 등)은 그 줄이나 바로 윗줄에 `i18n-ignore` 주석을 단다.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -11,6 +6,7 @@ import { parse } from '@formatjs/icu-messageformat-parser';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const locales = ['ko', 'en', 'ja'];
 const HANGUL = /[가-힣]/;
+const exceptions = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'i18n-exceptions.json'), 'utf8'));
 
 function leaves(obj, prefix = '', out = new Map()) {
     for (const [k, v] of Object.entries(obj)) {
@@ -29,7 +25,6 @@ function argNames(nodes, out = new Set()) {
 }
 const placeholders = s => [...argNames(parse(s, { ignoreTag: false }))].sort().join(',');
 
-// 호출부가 두 단위를 함께 넘겨 언어마다 다른 쪽을 쓰는 키.
 const ARG_EXCEPTIONS = new Set(['investmentBuild.skills.mktcap.levelKR', 'discovery.skills.liquid.levelKR']);
 const problems = [];
 const dict = Object.fromEntries(locales.map(l => [l, leaves(JSON.parse(fs.readFileSync(path.join(root, 'messages', `${l}.json`), 'utf8')))]));
@@ -56,7 +51,7 @@ function hangulLines(file) {
             const inImport = ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent);
             if (!/^console\./.test(call) && !inImport) {
                 const line = src.getLineAndCharacterOfPosition(node.getStart(src)).line;
-                if (!/i18n-ignore/.test(lines[line]) && !/i18n-ignore/.test(lines[line - 1] ?? '')) hits.add(line);
+                if (!exceptions[path.relative(root, file)]?.includes(node.getText(src))) hits.add(line);
             }
         }
         ts.forEachChild(node, visit);

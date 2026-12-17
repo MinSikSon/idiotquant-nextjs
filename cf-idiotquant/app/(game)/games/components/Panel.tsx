@@ -23,10 +23,6 @@ export default function Panel({
     align?: "top" | "center";
     side?: "left" | "right";
     accent?: string;
-    /**
-     * 이 판을 닫는 키의 이름. 주면 **Esc 를 안 듣는다** — 한 화면 둘이서 판이 둘 떠 있을 때
-     * Esc 하나가 둘 다 닫으면 안 된다. 그 키는 부르는 쪽이 듣는다.
-     */
     closeKey?: string;
     size?: "default" | "wide";
     belowLog?: boolean;
@@ -84,15 +80,6 @@ export default function Panel({
             className={`absolute ${belowLog ? "top-[5rem] bottom-0 md:top-0" : "inset-y-0"} ${side === "left" ? "left-0 w-1/2" : side === "right" ? "right-0 w-1/2" : "inset-x-0"} z-20 flex justify-center overflow-y-auto bg-[var(--rg-scrim)] p-3 ${
                 align === "center" ? "items-center" : "items-start pt-6 sm:pt-10"
             }`}
-            /* 바깥의 빈 곳을 눌러도 닫는다. 조건이 둘인 데에는 까닭이 있다.
-             *
-             *   · **누르기 시작한 자리도 빈 곳이어야 한다.** 판 안에서 글자를 끌다가
-             *     바깥에서 손을 떼면 `click` 은 둘의 공통 조상인 이 바탕에서 터진다 —
-             *     끌었다고 창이 닫히면 안 된다.
-             *   · **누르는 순간이 아니라 뗄 때 닫는다.** 누르자마자 지우면 손을 뗄 때
-             *     그 클릭이 **아래의 명령 단추로 새어 들어간다.**
-             *
-             * 닫을 길이 없는 판(끝난 판)은 `onClose` 가 없어서 여기도 안 닫힌다. */
             onPointerDown={(e) => {
                 fromBackdrop.current = e.target === e.currentTarget;
             }}

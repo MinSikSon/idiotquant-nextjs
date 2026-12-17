@@ -37,7 +37,6 @@ test("건강 반지가 레벨 10 이후 자연 회복량에도 반영된다", ()
     hero.leftRingId = ring.id;
     assert.equal(heroConstitution(hero), 13);
 
-    // 자연 회복 발동 턴(3의 배수)을 만든다. Con 13이면 1~3HP를 회복한다.
     state.turn = 2;
     const after = perform(state, { t: "rest" });
     assert.ok(after.heroes[0].hp >= 21 && after.heroes[0].hp <= 23, `건강 반지 회복량이 잘못됐다: ${after.heroes[0].hp - 20}`);

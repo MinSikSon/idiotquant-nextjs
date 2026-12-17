@@ -104,7 +104,6 @@ export default function GrowthChart({ rows }: Props) {
                 <path d={area((d) => d.principal, () => 0)} className="fill-[#1d4ed8]/[0.13] dark:fill-[#4f83e0]/20" />
                 <path d={area((d) => d.value, (d) => d.principal)} className="fill-[#16a34a]/[0.14] dark:fill-[#2fa85a]/20" />
 
-                {/* 두 띠 사이의 틈 — 종이색을 한 겹 깔아 경계가 붙어 보이지 않게 한다 */}
                 <path d={line((d) => d.principal)} fill="none" strokeWidth={4} className="stroke-[#faf9f7] dark:stroke-surface-dark-canvas" />
                 <path d={line((d) => d.principal)} fill="none" strokeWidth={2} className="stroke-[#1d4ed8] dark:stroke-[#4f83e0]" />
                 <path d={line((d) => d.value)} fill="none" strokeWidth={2} className="stroke-[#16a34a] dark:stroke-[#2fa85a]" />

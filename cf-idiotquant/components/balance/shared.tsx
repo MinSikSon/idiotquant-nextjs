@@ -38,7 +38,7 @@ export function fmtKrw(v: number | string, locale: Locale = "ko") {
   const abs = Math.abs(n);
   const sign = n < 0 ? "-" : "";
   if (abs >= 1_000_000_000_000) {
-    return `${sign}₩${(abs / 1_000_000_000_000).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}조`; // i18n-ignore 한국어 표기만 여기로 온다
+    return `${sign}₩${(abs / 1_000_000_000_000).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}조`;
   }
   return `${sign}₩${Math.round(abs).toLocaleString()}`;
 }

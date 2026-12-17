@@ -1,16 +1,3 @@
-/**
- * /api/proxy 로 나가는 요청 한 자리.
- *
- * 이 파일이 생긴 이유는 한 가지다 — `res.json()` 은 응답이 JSON 이 아니면 던진다.
- * 워커가 죽어 Cloudflare 오류 페이지를 돌려주거나 프록시가 502 HTML 을 주면,
- * 사용자가 보는 것은 브라우저가 만든 "The string did not match the expected pattern."
- * 한 줄뿐이고 정작 원인(예: no such table: ledger_invites)은 어디에도 안 남는다.
- * 가계부에서 실제로 겪은 일이고, 같은 자리가 여러 기능에 흩어져 있었다.
- *
- * 그래서 규칙은 하나다: **이 함수는 절대 던지지 않는다.**
- * 언제나 객체를 돌려주고, 실패는 { success: false, error } 로 말한다.
- * 부르는 쪽은 result?.success === false 만 보면 된다(슬라이스들이 이미 쓰는 규칙).
- */
 
 import { recordApiCall } from "@/lib/debugLog";
 

@@ -75,5 +75,4 @@ if __name__ == "__main__":
     except ValueError as error:
         sys.exit(str(error))
     except (OSError, StopIteration, zipfile.BadZipFile, ET.ParseError) as error:
-        # An HTTP exception can contain the request URL with the API key.
         sys.exit(f"OpenDART refresh failed ({type(error).__name__})")

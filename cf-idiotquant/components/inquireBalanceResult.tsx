@@ -183,7 +183,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                 </div>
 
                 <div data-holdings-toolbar className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    {/* 🔍 실시간 신규 종목 검색 및 주문 컴포넌트 */}
                     <PageSearch purpose="balance" label={t("searchLabel")} market={isUs ? "US" : "KR"} options={searchOptions} requireSelection useBalanceStockIndex
                         onSelect={value => {
                             const stock = MARKET_STOCK_MASTER.find(item => item.pdno.toLowerCase() === value.toLowerCase() || item.prdt_name.toLowerCase() === value.toLowerCase());
@@ -211,7 +210,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                 </div>
             </div>
 
-            {/* 메인 요약 카드 (계좌 선택기는 페이지 상단 AccountSelector로 이동됨) */}
             <details data-holdings-summary className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden"><summary className="min-h-11 cursor-pointer px-4 py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{props.mobileAssetDetails ? <>{t("metricsChart")} <ChevronDown size={14} aria-hidden="true" /></> : t("detailMetrics")}</summary>
                 <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-neutral-100 dark:divide-border-subtle-dark">
                     <SummaryItem
@@ -262,7 +260,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
                 />
             </div>
 
-            {/* 주문 처리 모달 컴포넌트 */}
             {isOrderModalOpen && selectedStock && (
                 <OrderModal
                     isUs={isUs}
@@ -396,7 +393,6 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 <span>{item.pdno || item.ovrs_pdno}</span>
                                 {groupByTicker?.get(balanceTickerKey(item.pdno || item.ovrs_pdno, isUs))?.name}
                             </div>
-                        {/* 항목명과 값을 한 줄에 배치 */}
                         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-4 gap-y-1 text-xs">
                             <div className="flex items-baseline justify-between gap-2">
                                 <span className="shrink-0 flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-bold"><Layers size={12} aria-hidden="true" />{t("qty")}</span>
@@ -450,12 +446,10 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
 
     return (
         <>
-            {/* 모바일: 카드 뷰 */}
             <div className={compactDesktop ? "lg:hidden" : "md:hidden"}>
                 {MobileCardList()}
             </div>
 
-            {/* 데스크탑: 테이블 뷰 */}
             <div className={`hidden overflow-x-auto ${compactDesktop ? "lg:block" : "md:block"}`}>
                 <table className="w-full text-left border-collapse min-w-[900px]">
                     <thead>

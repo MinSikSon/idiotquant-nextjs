@@ -90,8 +90,6 @@ function DeltaBadge({ item, showHistory }: { item: BarItem; showHistory: boolean
     if (!showHistory) return d.pct !== null || d.turnedLoss ? <LockedAnalysisValue /> : null;
     if (d.turnedLoss) return <span className="text-[0.8125rem] font-extrabold text-[var(--service-error)]">{t("turnedLoss")}</span>;
 
-    // 현금흐름처럼 음수가 정상인 항목은 변화율이 오해를 부른다 — 유출이 −4,200 → −5,900 으로
-    // 커진 것을 "−40.5%" 로 적으면 줄어든 것처럼 읽힌다. 규모의 방향으로 바꿔 말한다.
     if (item.neutral) {
         const latest = item.values.find(v => v !== null) ?? null;
         const oldest = [...item.values].reverse().find(v => v !== null) ?? null;
@@ -122,7 +120,7 @@ function compactPeriod(period: string) {
     const dates = period.match(/\d{4}-\d{2}-\d{2}/g);
     const date = dates?.at(-1)?.slice(2).replaceAll("-", ".")
         ?? period.replace(/^(\d{2})(\d{2})\./, "$2.").replace(/^FY(\d{4})$/, "$1");
-    const basis = period.includes(" · ") ? period.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined; // i18n-ignore 공시 기간 코드 파싱
+    const basis = period.includes(" · ") ? period.split(" · ").at(-1)?.replace("분기 공시", "분기") : undefined;
     return { date, basis };
 }
 
@@ -168,7 +166,7 @@ function TrendBlock({ item, periods, unit, showHistory }: { item: BarItem; perio
                 const locked = !showHistory && !isLatest && v !== null;
                 const period = periods[i] ?? "";
                 const { date, basis } = compactPeriod(period);
-                const basisLabel = basis === "분기" ? t("quarter") : basis === "연간" ? t("annual") : basis; // i18n-ignore 공시 기간 코드 파싱
+                const basisLabel = basis === "분기" ? t("quarter") : basis === "연간" ? t("annual") : basis;
                 const periodLabel = basisLabel ? `${date} · ${basisLabel}` : date;
                 return (
                     <div key={periods[i] ?? i} className={cn(styles.periodRow, "grid min-h-7 sm:min-h-8 grid-cols-[4rem_minmax(0,1fr)_4.25rem] sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem] items-center gap-1.5")}>

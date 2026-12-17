@@ -43,7 +43,7 @@ test("챔피언 몬스터 생성 및 스탯 보정 (체력 1.5배, 신속 속도
 
     const champion = spawnMonster("O", 5, 5, rng, "blazing");
     assert.equal(champion.champion, "blazing");
-    assert.equal(champion.hp, 6); // 4 * 1.5 = 6
+    assert.equal(champion.hp, 6);
     assert.equal(champion.maxHp, 6);
     assert.equal(champion.awake, true);
     assert.equal(monsterName(champion), "타오르는 오크");
@@ -72,12 +72,10 @@ test("챔피언 특수 전투 효과: 흡혈(vampiric) 및 화염 반사(blazing
     const rng = new Rng(999);
     const state = newGame(999);
 
-    // 타오르는 챔피언 공격 시 영웅에게 화상 반사
     const blazing = spawnMonster("O", 1, 1, rng, "blazing");
     heroAttack(state, state.heroes[0], blazing, rng);
     assert.equal(state.heroes[0].burnTurns, 3, "타오르는 챔피언 피격 시 영웅에게 3턴 화상이 걸려야 합니다.");
 
-    // 흡혈 챔피언 공격 성공 시 몬스터 체력 회복
     const vampiric = spawnMonster("T", 1, 1, rng, "vampiric");
     vampiric.hp = 10;
     vampiric.maxHp = 40;

@@ -26,7 +26,6 @@ export interface LikedStockItem {
     acml_tr_pbmn?: number | null;
     w52_hgpr?: number | null;
     w52_lwpr?: number | null;
-    // 위험 플래그는 KIS 원문 문자열을 그대로 담는다 (해석은 LiquidityBadge 에서)
     stat_cls_code?: string | null;
     temp_stop_yn?: string | null;
     mang_issu_cls_code?: string | null;

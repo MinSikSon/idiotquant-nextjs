@@ -43,7 +43,7 @@ const Context = createContext<SearchContext | null>(null);
 
 export function useStockSearchModal() {
   const context = useContext(Context);
-  if (!context) throw new Error("StockSearchProvider가 필요합니다."); // i18n-ignore: 개발자용 오류
+  if (!context) throw new Error("StockSearchProvider가 필요합니다.");
   return context;
 }
 
@@ -106,7 +106,6 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-// 분석 화면은 구독하지 않으면 들어올 수 없으니 showLock={false} 로 늘 돋보기만 보인다.
 export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu?: boolean; showLock?: boolean }) {
   const lockedLabel = useTranslations("nav")("paidRequired");
   const pathname = usePathname();

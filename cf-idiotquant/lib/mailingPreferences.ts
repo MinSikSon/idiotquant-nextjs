@@ -8,7 +8,7 @@ export const mailingMarkets = [
 
 export type MailingMarket = (typeof mailingMarkets)[number]["id"];
 
-export const mailingCriteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가"]; // i18n-ignore: 온보딩 옛 조건 선택이 쓰는 값(온보딩은 다른 작업자 담당)
+export const mailingCriteria = ["흑자 기업", "이익 대비 저렴한 주가", "자산 대비 저렴한 주가"];
 
 export const DEFAULT_MAILING_PREFERENCE = `KR,US:${buildDigits(EMPTY_BUILD)}`;
 

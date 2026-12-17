@@ -29,12 +29,12 @@ export async function GET(request: Request) {
                 cache: 'no-store',
                 signal: AbortSignal.timeout(8000),
             });
-            if (!response.ok) throw new Error('시세 조회 실패'); // i18n-ignore
+            if (!response.ok) throw new Error('시세 조회 실패');
             const result = await response.json();
             const row = result?.output ?? result?.output1;
             const rawPrice = isUs ? row?.last : row?.stck_prpr;
             const price = typeof rawPrice === 'number' || typeof rawPrice === 'string' ? Number(rawPrice) : NaN;
-            if (result?.rt_cd !== '0' || !Number.isFinite(price) || price <= 0) throw new Error('시세 조회 실패'); // i18n-ignore
+            if (result?.rt_cd !== '0' || !Number.isFinite(price) || price <= 0) throw new Error('시세 조회 실패');
             const ratio = (value: unknown) => {
                 const parsed = typeof value === "string" || typeof value === "number" ? Number(value) : NaN;
                 return Number.isFinite(parsed) && parsed !== 0 ? parsed : undefined;

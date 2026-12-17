@@ -69,9 +69,6 @@ function stockName(row: ScanRow, country: Market, locale: MailingLocale) {
     return stock ? shortUsName(stock.name) : /[가-힣]/.test(name) ? ticker : name;
 }
 
-/** 빌드를 통과한 종목 수와, 빌드 점수 순서(줄 세울 스킬이 없으면 스크리너 기본 정렬)로 고른 상위 몇 개.
- *  메일이 빌드를 다시 그릴 수 있게 빌드 이름·조건·줄인 트리·단계별 종목 수도 함께 준다. 문구는 locale 언어로 적는다.
- *  applied 는 메일 화면에서 낮추거나 꺼 둔 스킬의 적용 레벨이다. 종목·조건·이름은 그 레벨로 고르고, 트리·포인트·링크는 찍은 빌드 그대로 둔다. */
 export function mailingPicks(rows: ScanRow[], country: Market, build: Build, locale: MailingLocale = "ko", applied: AppliedLevels = {}) {
     const active = activeBuild(build, applied);
     const t = locale === "ko" ? null

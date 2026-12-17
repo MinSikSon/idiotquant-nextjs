@@ -8,16 +8,9 @@ import { createPortal } from "react-dom";
 import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 
 
-/* 본문 폭 — 화면 성격에 따라 둘 중 하나다.
-   하나로 밀면 표가 많은 화면이 답답해지고 읽는 화면은 한 줄이 너무 길어진다.
-   좌우 패딩은 어느 쪽이든 같다 — 페이지를 옮길 때 본문 시작선이 흔들리지
-   않으려면 여기가 갈리면 안 된다.
-
-   헤더와 본문이 **같은 프리셋**을 써야 한다. 페이지에서 <main> 을 직접 감쌀
-   때도 PAGE_WIDTH[width] 를 그대로 가져다 쓴다. */
 export const PAGE_WIDTH = {
-  content: "service-container service-container-reading",  // 읽는 화면 — 프로필 · 관리자 · 약관
-  data: "service-container",     // 표 · 그리드 화면 — 분석 · 비교 · 발굴 · 계산기 · 백테스트 · 가계부 · 잔고
+  content: "service-container service-container-reading",
+  data: "service-container",
 } as const;
 
 export type PageWidth = keyof typeof PAGE_WIDTH;

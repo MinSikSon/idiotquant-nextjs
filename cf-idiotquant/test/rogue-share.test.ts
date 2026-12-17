@@ -9,7 +9,6 @@ test("시드 공유 링크는 시작 직업까지 읽고, 방 초대 같은 다�
     assert.equal(sharedRun("?seed=-1&origin=knight"), null);
     assert.equal(sharedRun("?seed=2147483648&origin=knight"), null);
     assert.equal(sharedRun("?seed=77&origin=unknown"), null);
-    // 직업을 더하면 공유 링크도 받아야 한다 — 따로 적힌 목록이라 빠뜨리면 그 직업만 링크가 조용히 버려진다.
     for (const o of ORIGIN_LIST) {
         assert.deepEqual(sharedRun(`?seed=5&origin=${o.id}`), { seed: 5, origin: o.id }, `${o.name} 공유 링크가 안 읽힌다`);
     }

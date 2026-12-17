@@ -170,7 +170,7 @@ export default function GroupStrategyEditor({ groupRebalancing, stocks = [], cur
         {!valid && draft.mode !== "weight" && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{t("invalid")}</p>}
         {error && <div role="alert" className="space-y-2 text-xs text-rose-600 dark:text-rose-400">
             <p>{error}</p>
-            {error.includes("계좌 주문 처리 중") /* i18n-ignore 서버가 주는 한글 오류 문구 */ && <p>{t("lockedHelp")}</p>}
+            {error.includes("계좌 주문 처리 중")  && <p>{t("lockedHelp")}</p>}
           </div>}
         {draft.mode !== "weight" && <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className={buttonClass} onClick={() => { setDraft(previous => ({ ...previous, budget: "", count: "", ncav: "", details: Object.fromEntries(selectionFields.map(({ key }) => [key, ""])), warrants: "", keywordMode: "inherit", keywords: "" })); setResetRule(true); setError(""); }}>{t("resetBtn")}</button>

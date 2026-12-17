@@ -96,23 +96,8 @@ export class TradingScene extends Phaser.Scene {
     private client: Client | null = null;
     private lastCheck: Check | null = null;
     private recommendedThisTurn = false;
-    /**
-     * 이번 턴에 뭐라도 했는가 — 권했거나 거뒀거나.
-     *
-     * 「권했는가」와 따로 두는 이유: 거두기만 한 턴은 권한 것은 아니지만 **기다린 것도
-     * 아니다.** 이 값이 `endTurn` 에서 기다림을 셀지를 가른다.
-     */
     private actedThisTurn = false;
-    /** 이번 턴에 권한 종목과 그때의 근거. 다음 턴에 이걸로 정산한다. */
     private pending: { id: string; thesis: string | null; client: Client; cost: number } | null = null;
-    /**
-     * 이번 턴에 **실제로 체결이 일어났는가.** 「무른다」가 이 값을 본다.
-     *
-     * `recommendedThisTurn` 과 따로 두는 이유: 고객이 고개를 저은 턴은 권한 것이지만
-     * **아무것도 안 사졌다.** 그것까지 무를 수 있게 두면 거절을 무르고 다시 굴려
-     * 받아 줄 때까지 되풀이할 수 있다 — 무름은 잘못 누른 것을 고치는 자리이지
-     * 주사위를 다시 굴리는 자리가 아니다.
-     */
     private traded = false;
     private mark: {
         trades: TradeMark;
@@ -136,8 +121,6 @@ export class TradingScene extends Phaser.Scene {
     create() {
         sliceArt(this);
         this.memory = loadMemory();
-        // **띠부터 나눈다.** `startCycle` 이 집으로 가는 전환을 세우면서 화면을 그리는데,
-        // 그 전에 `measure()` 가 돌지 않으면 `this.bands` 가 없어 씬이 그 자리에서 죽는다.
         this.measure();
         this.newRun(null);
 
@@ -202,21 +185,6 @@ export class TradingScene extends Phaser.Scene {
         this.redraw();
     }
 
-    /**
-     * 지금 격자를 재고 띠를 나눈다. 켤 때 한 번, 돌릴 때마다 한 번.
-     *
-     * ── 여기서 `designSize()` 를 부르면 안 된다 ─────────────────────
-     * `designSize` 는 **호스트 칸의 CSS 픽셀**을 받는 함수이고, 그건 이미
-     * `config.ts` 와 `PhaserGame.tsx` 가 불렀다. 씬이 보는 `this.scale.width` 는
-     * 그 결과에 `k` 를 곱한 **캔버스 버퍼**다 — 그걸 다시 넣으면 격자를 두 번 유도해
-     * 값이 틀어진다.
-     *
-     * ── 카메라를 k 배 확대한다 ─────────────────────────────────────
-     * 버퍼는 기기 해상도(설계 × k)로 잡혀 있다. 카메라를 그만큼 확대해야 이 아래로는
-     * 전부 설계 격자 좌표로 되돌아간다 — 그래야 치수를 한 벌만 들고 있으면 되고,
-     * 배율이 1 이든 3 이든 배치가 같다. **이 줄이 없으면 DPR 3 폰에서 게임이
-     * 좌상단 1/3 에만 그려진다.**
-     */
     private measure(): void {
         const k = pxOf(this);
         this.W = this.scale.width / k;
@@ -243,8 +211,6 @@ export class TradingScene extends Phaser.Scene {
         else if (this.place === "ledger") this.drawLedger();
         else this.drawOffice();
 
-        // 막은 **맨 마지막에.** z 순서로 위에 서야 아래 장소의 입력을 삼킨다.
-        // 여기 있으므로 화면을 돌려도(=redraw) 막이 공짜로 다시 선다.
         if (this.cut) {
             for (const o of drawInterlude(this, this.cut, this.W, this.H, () => this.dismissCut())) {
                 this.keep(o);
@@ -327,14 +293,6 @@ export class TradingScene extends Phaser.Scene {
         return win.body;
     }
 
-    /**
-     * 요약 줄 — **검은 화면 안.** 창 바닥에 붙는다.
-     *
-     * 회차·맡은 돈·남은 빚 같은 것들이다. 값을 읽는 자리는 전부 CRT 안이라는 규칙이
-     * 여기에도 걸린다 — 회색 면 위에 늘어놓으면 그 시절 화면이 아니라 표가 된다.
-     *
-     * @returns 이 블록의 윗변. 그 위로만 글이 설 수 있다.
-     */
     private crtRows(body: Band, rows: Array<[string, string, string]>): number {
         const h = rows.length * 20 + 8;
         const y = body.y + body.h - h - 2;
@@ -355,18 +313,6 @@ export class TradingScene extends Phaser.Scene {
         return h + 8;
     }
 
-    /**
-     * 그림 한 변과 그 윗변을 **한꺼번에** 정한다. 집·공원·시작·끝이 다 이걸 쓴다.
-     *
-     * 두 가지를 같이 막는 자리다.
-     *
-     * 1. 위에서부터 쌓으면 남는 여백이 전부 아래에 몰려, 긴 폰에서 그림과 글이 창 위쪽에
-     *    붙고 그 아래가 통째로 빈 은색 판이 된다 — 실제로 시작 화면이 그랬다.
-     * 2. 그렇다고 그림을 비율대로만 키우면 **글이 먼저 잘린다.** 내레이션과 설명은
-     *    이 화면들의 존재 이유라 그림보다 뒤에 밀리면 안 된다.
-     *
-     * @param textH 그림 아래에 설 글의 높이. 그림은 이만큼을 남기고 남는 것만 쓴다.
-     */
     private artFit(
         body: Band, rowsTop: number, share: number, textH: number,
     ): { side: number; top: number } {
@@ -384,23 +330,6 @@ export class TradingScene extends Phaser.Scene {
     }
 
 
-    /**
-     * 화면 맨 위의 **배너** — 붉은 제목과 날짜, 그리고 그 아래 CRT 한 줄.
-     *
-     * 참고한 그 시절 화면이 이렇게 생겼다: 남색 띠에 붉은 픽셀 제목, 오른쪽에 날짜.
-     * 이 게임에서는 거기에 「지금 몇 턴인가」가 붙는다 — 날짜가 곧 진행도니까.
-     *
-     * ── 왜 값이 검은 줄 안으로 들어갔나 ──────────────────────────
-     * 예전에는 에너지 막대와 빚이 띠 위에 그냥 얹혀 있었다. 화면이 90년대 윈도우가 되면서
-     * **값을 읽는 자리는 검은 화면 안**이라는 규칙이 섰고(`ui/win95.ts`), 이 둘이 화면에서
-     * 제일 자주 읽는 값이라 제일 먼저 그 안으로 들어갔다. 남색 위에 형광 초록을 얹으면
-     * 색은 예쁜데 그게 「모니터에 뜬 값」인지 「띠에 그린 그림」인지가 안 갈린다.
-     *
-     * @param stats 에너지와 빚을 같이 적을까. 시작·끝 화면은 판이 없어서 안 적는다.
-     * @param onOpen 검은 줄을 누르면 무엇을 열까. **장부로 가는 유일한 길이다.**
-     *   버튼 띠에 넷째 버튼을 세우지 않으려고 여기로 왔다 — 셋만 서도 칸이 118px 이고,
-     *   무엇보다 이 줄이 이미 **돈을 읽는 자리**라 장부가 그 뒤에 있는 것이 자연스럽다.
-     */
     private drawBanner(sub: string, stats = true, onOpen?: () => void): void {
         const b = this.bands.strip;
         this.rect(b.x, b.y, b.w, b.h, C.banner, 1);
@@ -466,10 +395,6 @@ export class TradingScene extends Phaser.Scene {
 
     private static get HOW(): string[] {
         return [
-            // **「빚 3천만원」이라고 적으면 안 된다.** 빚은 1997년이 끝날 때 생긴다
-            // (`chapters.ts` 의 `debtOnEnd`). 프롤로그 네 턴 동안 배너는 「빚 없음」이라고
-            // 적혀 있는데 시작 화면이 「빚 3천만원」이라고 하면, 처음 켠 사람에게는
-            // 화면 둘이 서로 다른 말을 하는 것으로 보인다.
             st("how.debt"),
             st("how.persuade"),
             st("how.fee"),
@@ -482,8 +407,6 @@ export class TradingScene extends Phaser.Scene {
         const first = m.cycle <= 1;
         const bar = this.placeBar;
 
-        // 배너가 「IMF」를 말하므로 화면 한가운데의 큰 제목은 없앴다. 같은 세 글자가
-        // 한 화면에 두 번 서는 것은 강조가 아니라 중복이다.
         this.drawBanner(st("title.banner"), false);
         const body = this.paper(first ? st("title.newCycle") : st("cycleN", { cycle: m.cycle }));
         if (body.h <= 0) return;
@@ -525,12 +448,6 @@ export class TradingScene extends Phaser.Scene {
         ], bar);
     }
 
-    /**
-     * 끝. **빚을 다 갚았을 때만 여기에 온다.**
-     *
-     * 이 화면의 존재 이유는 하나다 — 루프에 끝이 있다는 것을 보여 주는 것. 「처음부터」를
-     * 누르면 그때 비로소 새 판이고, 그것도 시작 화면으로 간다.
-     */
     private drawEnding(): void {
         const m = this.memory;
         const bar = this.placeBar;
@@ -569,13 +486,6 @@ export class TradingScene extends Phaser.Scene {
     }
 
 
-    /**
-     * 집. **장소가 곧 화면이라 두 칸 배치를 안 쓴다** — 가로에서도 전폭이다.
-     *
-     * 세로가 짧으면 블록이 겹친다. 그래서 고정 오프셋으로 쌓지 않고 **남는 세로를 재서
-     * 들어가는 것만 그린다** — 요약 줄은 버튼 띠에서 위로 붙이고, 조건 줄은 그 위에
-     * 자리가 남을 때만 선다. 내레이션은 마지막까지 지킨다(이 화면의 이유다).
-     */
     private drawHome(): void {
         const ch = this.engine.chapter;
         this.drawBanner(st("home.banner", { year: ch.year, cycle: this.memory.cycle }));
@@ -594,7 +504,6 @@ export class TradingScene extends Phaser.Scene {
             ch.narration.length * (FS.sm + 7));
         this.placeArt("home", body.x + (body.w - side) / 2, top, side, st("home.title"));
 
-        // 내레이션 — 들어가는 줄만. **이 화면의 이유라 마지막까지 지킨다.**
         let y = top + side + 12;
         for (const line of ch.narration) {
             if (y + FS.sm > rowsTop - 4) break;
@@ -626,13 +535,6 @@ export class TradingScene extends Phaser.Scene {
         this.drawActions();
     }
 
-    /**
-     * 무슨 일이 있었나 — **고객 한 줄과 그 아래 1인칭 기록.**
-     *
-     * 고객이 여기로 온 이유: 「누가 앞에 앉았나」는 지나간 일이 아니라 지금의 상황이고,
-     * 로그의 맨 윗줄로 읽는 것이 자연스럽다. 예전에는 회사 정보판 안에 들어 있어서
-     * 손패와 같은 상자를 썼는데, 고객은 내가 만지는 것이 아니다.
-     */
     private drawLog(): void {
         const b = this.bands.log;
         if (b.h <= 0) return;
@@ -645,9 +547,6 @@ export class TradingScene extends Phaser.Scene {
         const rowH = Math.min(CLIENT_ROW, body.h);
         this.rect(body.x + 4, body.y + 3, 3, rowH - 6, c ? C.bar : C.down, 1);
 
-        // **얼굴.** 이 게임은 사람에게 설명하는 이야기인데, 그 사람이 여태 글자 두 줄이었다.
-        // 그림이 없으면 아무것도 안 그리고 글자가 원래 자리에 선다 — 자리표시를 두지
-        // 않는 이유는, 여기 빈 네모가 서면 「누가 앉았다」보다 「뭔가 빠졌다」로 읽혀서다.
         const faceH = rowH - 6;
         const face = c && rowH >= 34
             ? drawArt(this, `client-${c.id as ClientId}`, body.x + 10, body.y + 3, faceH, faceH,
@@ -662,8 +561,6 @@ export class TradingScene extends Phaser.Scene {
             this.text(tx, body.y + rowH / 2 - FS.xs / 2, st("office.nobody"), FS.xs, "#7a2f2f");
         } else if (rowH >= 34) {
             this.textClip(tx, body.y + 2, c.name, FS.xs, S.faceInk, 0, room);
-            // **굴린 뒤에는 한마디 대신 결과를 적는다.** 「나 때문에 퇴직금을 잃었다」는
-            // 여러 번 읽은 줄이고, 방금 굴린 주사위는 처음 보는 값이다.
             const said = this.lastCheck
                 ? `${this.lastCheck.total} ${this.lastCheck.ok ? "≥" : "<"} ${this.lastCheck.need}`
                     + ` — ${this.lastCheck.ok ? st("office.accepted") : st("office.refused")}`
@@ -771,22 +668,6 @@ export class TradingScene extends Phaser.Scene {
     }
 
 
-    /**
-     * 돈 셋이 어떻게 이어지는가. **화면 하나를 통째로 쓴다.**
-     *
-     * 여태 화면에 뜬 돈은 둘이었다 — 「주식 현황」 옆의 자산과 배너의 빚. 그런데 실제로
-     * 도는 돈은 셋이고 주인이 각각 다르다(`core/ledger.ts`). 그리고 **셋을 잇는 화살표가
-     * 화면에 한 번도 없었다**: 늘린 것에서 보수를 떼고, 그 보수가 빚을 깎고, 남은 빚에
-     * 이자가 붙는다.
-     *
-     * 그래서 플레이 중에는 「지금 347만을 벌어 놨는데 빚이 얼마나 깎이지?」 를 알 수
-     * 없었고, 답은 챕터가 끝나야 나왔다 — 에너지를 올릴 턴이 다 지난 뒤에.
-     *
-     * ── 왜 사무실이 아니라 여기인가 ──────────────────────────
-     * 이 열세 줄을 사무실에 얹으면 화면이 무너진다. 사무실은 **이번 턴에 무엇을 할까**만
-     * 말하는 자리고, 장부는 **여태 어떻게 됐나**를 말한다. 종목 목록이 화면 하나로 나간
-     * 것과 같은 이유다.
-     */
     private drawLedger(): void {
         const e = this.engine;
         const ch = e.chapter;
@@ -858,8 +739,6 @@ export class TradingScene extends Phaser.Scene {
                 head: st("ledger.earned"), note: st("ledger.mine"), tint: C.gold,
                 rows: [
                     [st("ledger.feeRate"), st("ledger.feeRateVal", { rate: Math.round(ea.rate * 100), energy: e.player.energy }), S.gold, true],
-                    // **이 한 줄이 이 화면의 이유다.** 지금 끝나면 내 몫이 얼마인가.
-                    // 막대가 「여태 받은」 옆에 서면서 이번 한 챕터의 무게가 보인다.
                     [st("ledger.ifEndNow"), ea.fee > 0 ? money(ea.fee) : st("ledger.notGrown"),
                         ea.fee > 0 ? S.up : S.inkDim, true, oneBar(ea.fee, eaScale, C.up)],
                     [st("ledger.paidSoFar"), money(ea.paid), S.inkDim, false, oneBar(ea.paid, eaScale, C.gold)],
@@ -884,9 +763,6 @@ export class TradingScene extends Phaser.Scene {
                     [st("ledger.now"), ow.now > 0 ? money(ow.now) : st("none"), ow.now > 0 ? S.down : S.up, true,
                         oneBar(ow.now, owScale, C.down)],
                     ...(ow.now > 0 && ch.interest > 0
-                        // **이 줄이 「지금 갚을 이유」다.** 이자는 챕터 끝에 남은 빚에만
-                        // 붙으므로, 그 전에 넣은 돈은 이 숫자를 그만큼 깎는다. 금색인
-                        // 것은 이 조각만이 **안 생기게 할 수 있는 것**이기 때문이다.
                         ? [[st("ledger.interest", { rate: Math.round(ch.interest * 100) }), `+${money(ow.interest)}`,
                             S.down, true, oneBar(ow.interest, owScale, C.gold)] as LedgerRow]
                         : []),
@@ -907,8 +783,6 @@ export class TradingScene extends Phaser.Scene {
         const stripH = this.chronicleH(body);
         this.drawLedgerBlocks(body, blocks, stripH, y => this.drawChronicleStrip(body, y));
 
-        // **갚는 자리는 장부 안이다.** 「지금 갚으면 이자가 얼마나 줄까」를 보고 있는 바로
-        // 그 화면에서 누르지 않으면, 그 숫자를 다른 화면까지 들고 가야 한다.
         this.buttons([
             ...(he.canRepay > 0
                 ? [{
@@ -932,18 +806,6 @@ export class TradingScene extends Phaser.Scene {
         this.redraw();
     }
 
-    /**
-     * 이번 챕터의 턴 띠 — **겪어서 아는 것.**
-     *
-     * 열두 칸이 한 줄로 선다. 초록은 올랐던 턴, 빨강은 떨어졌던 턴, 금색은 흐렸던 턴,
-     * 검은 칸은 **아직 안 가 본 곳**이다. 지금 턴에는 흰 눈금이 선다.
-     *
-     * 이 한 줄이 이 게임에서 회귀가 헛돌지 않게 하는 자리다(`core/chronicle.ts`).
-     * 떨어질 턴이 보이면 3 에너지를 안 쓰고 넘기고, 그 에너지가 보수율이 되고,
-     * 보수가 빚을 깎는다.
-     *
-     * @returns 이 띠가 먹은 세로. 0 이면 아무것도 안 그렸다.
-     */
     private chronicleH(body: Band): number {
         return body.h < CHRON_H + 40 ? 0 : CHRON_H;
     }
@@ -981,34 +843,6 @@ export class TradingScene extends Phaser.Scene {
         this.redraw();
     }
 
-    /**
-     * 한 덩이의 막대들을 **이름과 값 사이의 빈자리에** 놓는다.
-     *
-     * ── 왜 줄을 새로 안 만드나 ─────────────────────────────────
-     * 이 화면은 이미 세로가 모자라 줄을 버리고 있다(`drawLedgerBlocks`). 막대에 줄
-     * 하나씩을 주면 열세 줄이 스물여섯이 되어 눕힌 폰에서는 **막대를 넣은 대가로 숫자가
-     * 사라진다.** 그런데 이름과 값 사이는 여태 통째로 비어 있던 자리다 — 길이는 거기서
-     * 온다. 세로 예산은 한 픽셀도 안 바뀐다.
-     *
-     * ── 트랙은 덩이가 나눠 쓴다. **이게 이 함수의 전부다.** ────
-     * 처음에는 줄마다 제 이름과 제 값 사이를 재서 그렸다. 그랬더니 **둘 다 2,500만인
-     * 「챕터 시작」과 「지금」의 막대 길이가 눈에 띄게 달랐다** — 이름이 네 글자와 두
-     * 글자라 시작점이 다르고, 값의 폭도 달라 끝점이 달랐다. 길이가 값이 아니라 **글자
-     * 수**를 그리고 있었던 것이다. 견주라고 넣은 것이 견줄 수 없게 만든다.
-     *
-     * 그래서 덩이 안에서 제일 긴 이름과 제일 넓은 값을 찾아 **트랙 하나**를 내고 모든
-     * 막대가 거기서 시작해 거기서 끝난다. 그러면 길이는 오직 값이다.
-     *
-     * 자리를 좁히는 것은 **막대가 있는 줄뿐이다.** 「이번 챕터 +0 · +0.0%」처럼 막대가
-     * 없는 줄의 긴 값까지 세면, 아무 막대도 안 쓰는 자리 때문에 모든 막대가 짧아진다.
-     *
-     * ── 안 그리는 두 경우 ─────────────────────────────────────
-     * · 막대가 **하나뿐**이면 안 그린다. 견줄 짝이 없으면 그 막대는 언제나 꽉 찬 채로
-     *   서서 아무것도 안 말한다 — 보수가 없는 챕터의 지갑이 그렇다.
-     * · 남는 폭이 `MIN_LANE` 보다 좁으면 안 그린다. 8px 짜리 막대는 길이가 아니라
-     *   점이고, 점은 견줄 수가 없다. **정보처럼 생겼지만 아무것도 안 알려 주는 것이
-     *   이 화면에서 제일 나쁘다.**
-     */
     private drawRowBars(
         bars: { ry: number; segs: BarSeg[]; label: number; value: number }[],
     ): void {
@@ -1033,25 +867,11 @@ export class TradingScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * 세 덩이를 세로로 쌓는다. **안 들어가면 줄을 버린다** — 눌러 담지 않는다.
-     *
-     * 격자 세로는 398 까지 짧아질 수 있고 가로로 눕히면 창이 245px 밖에 안 된다. 열세
-     * 줄을 그 안에 억지로 넣으면 줄 높이가 12px 이 되어 아무것도 안 읽힌다. 그래서
-     * **덜 중요한 줄부터 버린다**(`keep` 이 false 인 것). 그것도 모자라면 뒤에서부터
-     * 버린다 — 어차피 안 그려지는 줄이라면 자리라도 어긋나지 않는 편이 낫다.
-     */
     private drawLedgerBlocks(
         body: Band, blocks: LedgerBlock[], headH = 0, drawHead?: (y: number) => void,
     ): void {
-        // 치수와 셈은 `ui/theme.ts` 가 낸다 — 사이(gap)의 개수를 한 번 잘못 세어
-        // 마지막 덩이가 버튼 띠 밑으로 밀린 적이 있고, 스크린샷으로는 그때그때만
-        // 잡히는 고장이라 값으로 빼서 테스트가 붙잡게 했다(`stackPlan`).
         const { ROW, HEAD, INNER } = STACK;
 
-        // 버리는 순서와 그 이유는 `fitRows` 가 안다(`ui/theme.ts`). **여기 다시 적지 말 것** —
-        // 그 셈이 이 파일 안에 닫혀 있던 동안 눕힌 화면에서 장부가 얼어붙었고,
-        // 캔버스라 프레임이 멈춰도 화면은 마지막 그림 그대로라 눈으로는 티도 안 났다.
         const room = body.h - 4;
         const kept = fitRows(blocks.map(b => b.rows.map(r => r[3])), headH, room);
         blocks.forEach((b, i) => {
@@ -1059,9 +879,6 @@ export class TradingScene extends Phaser.Scene {
             b.rows = kept[i]!.map(j => all[j]!);
         });
 
-        // **다 버린 덩이는 여기서 빠진다.** 머리도 검은 화면도 안 그리므로 자리 계산에
-        // 남아 있으면 안 된다 — 남겨 두면 사이(gap)와 가운데 맞춤이 안 보이는 덩이 몫까지
-        // 세어, 보이는 것들이 위로 쏠리고 아래가 텅 빈다.
         const shown = blocks.filter(b => b.rows.length > 0);
 
         const { gap, top } = stackPlan(shown.map(b => b.rows.length), headH, room);
@@ -1110,28 +927,10 @@ export class TradingScene extends Phaser.Scene {
             && this.orderBlock() === "none"
             && this.researched === focus
             && worthRecommending(verdictOf(this.readOf(focus)));
-        // **겪어서 아는 턴은 알아볼 값어치가 없을 수 있다.** 떨어졌던 턴인 걸 아는데
-        // 3 에너지를 쓰는 것은 낭비고, 그 낭비를 줄이는 것이 회귀의 유일한 보상이다
-        // (`core/chronicle.ts`). 그래서 기억이 「아니다」라고 말하면 알아보기는
-        // **할 일에서 빠지고** 「하루를 넘긴다」가 밝아진다.
-        //
-        // 막지는 않는다 — 뉴스는 시드가 굴리므로 기억이 다 맞지는 않고, 무엇보다
-        // 아는 것을 이유로 버튼을 잠그면 「내가 정한다」가 없어진다.
         const memoSaysSkip = this.researched !== focus && !worthResearching(this.recallNow());
 
-        // **무름은 「남은 일」이 아니라 고치는 자리다.** 그것 때문에 「하루를 넘긴다」를
-        // 안 밝히면, 사고 난 뒤에 다음 걸음이 화면에서 사라진다.
         const nothingLeft = (!canStillResearch || memoSaysSkip) && !worthBuying;
 
-        // **버튼 둘, 무를 것이 있으면 셋.**
-        //
-        // 「무른다」가 여기 있는 이유: 무름은 한 턴을 통째로 되돌리는 **턴 단위 행동**이라
-        // 종목 하나의 물건이 아니다. 그리고 **한 턴에 체결이 하나뿐이 되면서 이 버튼이
-        // 바꾸는 유일한 길이 됐다** — 권했는데 팔았어야 했다면, 되돌리는 자리가 여기다.
-        // 종목 판의 두 칸은 각각 「무르면 …」이라고 적어 이리로 보낸다.
-        //
-        // 셋이 서면 칸이 118px 로 줄어 부제가 눌린다. 그래서 부제를 짧게 둔다 — 고른
-        // 종목의 이름은 바로 위 창 제목이 이미 말하고 있어서 여기서 뺐다.
         const acts: ButtonDef[] = [
             {
                 label: st("act.pick"), short: st("act.pickShort"), sub: "", primary: false,
@@ -1141,9 +940,6 @@ export class TradingScene extends Phaser.Scene {
         if (this.traded) {
             acts.push({ label: st("act.undo"), sub: st("act.toMorning"), primary: false, on: () => this.undoTrades() });
         }
-        // **알바와 무름은 한 화면에 같이 설 수 없다.** 무를 것이 있다는 건 이미 권했다는
-        // 뜻이고, 하루는 하나뿐이라 권한 날에 하루를 팔 수는 없다. 그래서 버튼은
-        // 어느 쪽이든 셋을 넘지 않는다 — 넷이 서면 칸이 좁아져 부제가 눌린다.
         else if (!done) {
             const broke = this.engine.player.wallet < LIVING_COST;
             acts.push({
@@ -1171,26 +967,6 @@ export class TradingScene extends Phaser.Scene {
         this.endTurn();
     }
 
-    /**
-     * 버튼 띠 — **이 띠도 창이다.**
-     *
-     * ── 왜 제목을 다나 ─────────────────────────────────────
-     * 화면의 다른 판은 전부 제 이름을 달고 있다(「뉴스」·「주식 현황」·「장부」·「집」).
-     * 그런데 버튼만 **이름 없는 회색 판**이었다. 그래서 이 자리가 무엇을 하는 곳인지
-     * 화면이 한 번도 말하지 않았다 — 다른 판은 「무엇을 보는 곳」이고 여기만
-     * 「무엇을 하는 곳」인데, 그 차이가 생김새에 안 나타나 있었다.
-     *
-     * 제목 표시줄이 서면 그 차이가 한눈에 보인다. 그 시절 대화상자가 실제로 그랬다 —
-     * 아래쪽 버튼 줄도 창의 일부였지 허공에 뜬 단추가 아니었다.
-     *
-     * **자리가 모자라면 제목을 접는다.** 짧은 격자(398)에서는 껍데기 29px 이 버튼을
-     * 15px 로 눌러 버린다 — 그때는 이름보다 누를 수 있는 것이 먼저다.
-     *
-     * @param band 어느 띠에 세울까. 안 주면 회사 화면의 버튼 띠.
-     *   **집·공원은 두 칸 배치를 안 쓴다** — 장소가 곧 화면이라 가로에서도 전폭이다.
-     * @param title 이 띠가 무엇을 하는 곳인가. 기본은 「할 일」 — 어느 화면에서든
-     *   이 자리의 뜻은 같으므로, 화면마다 다른 이름을 붙이면 같은 것이 달라 보인다.
-     */
     private buttons(defs: ButtonDef[], band?: Band, title = st("act.title")): void {
         const outer = band ?? this.bands.action;
         let b = outer;
@@ -1239,29 +1015,12 @@ export class TradingScene extends Phaser.Scene {
         });
     }
 
-    /**
-     * 고객 줄 오른쪽 끝 — **굴리기 전에는 승산, 굴린 뒤에는 주사위.**
-     *
-     * ── 왜 승산을 미리 보여 주나 ───────────────────────────
-     * 주사위를 굴리게 하면서 승산을 숨기면 그건 도박이지 결정이 아니다. 이 게임은
-     * 근거를 대는 쪽이 이기는 게임이고, 그러려면 **근거가 승산을 얼마나 바꾸는지가
-     * 누르기 전에** 보여야 한다. 알아보고 나면 이 숫자가 눈앞에서 올라간다 —
-     * 「알아본다」가 무엇을 해 주는지를 화면이 처음으로 직접 말하는 자리다.
-     *
-     * ── 왜 굴린 뒤에는 눈을 그리나 ─────────────────────────
-     * 숫자만 적어도 규칙은 돌아간다. 그런데 **굴렸다는 사실이 화면에 없으면 실패가
-     * 그냥 「안 됐다」로 읽힌다** — 무엇이 정했는지 모르니 억울하기만 하고, 다음에
-     * 무엇을 바꿔야 할지가 안 남는다.
-     *
-     * @returns 이 칸이 오른쪽에서 먹은 폭. 이름과 한마디가 그만큼 좁게 쓴다.
-     */
     private drawCheckCue(body: Band, rowH: number): number {
         const right = body.x + body.w - 8;
         const cy = body.y + rowH / 2;
 
         const c = this.lastCheck;
         if (c) {
-            // 굴린 눈 그대로. 왼쪽부터 순서대로 놓는다.
             const w = c.dice.length * (DIE + 3) - 3;
             let dx = right - w;
             for (const d of c.dice) {
@@ -1300,24 +1059,8 @@ export class TradingScene extends Phaser.Scene {
         return this.stockRows().find(r => r.stock.id === id) ?? null;
     }
 
-    /* ── 권한다 · 거둔다 · 기다린다 ───────────────────── */
 
-    /**
-     * 권한다. **한 턴에 한 번뿐이다** — 고객이 한 명이니까.
-     *
-     * ── 여기서 주사위를 굴린다 ─────────────────────────────
-     * 굴리는 것은 **설득**이지 시장이 아니다(`core/check.ts`). 통하면 그 자리에서
-     * 돈을 맡기고 체결이 일어나고, 그 돈이 오르는지 내리는지는 다음 턴에 시장이 정한다.
-     *
-     * 문턱은 사람마다 다르고 **근거가 그것을 내린다.** 어머니는 안 움직이고(5+/5+)
-     * 박 대리는 통째로 움직인다(6+/12) — 근거를 대는 일이 누구에게 먹히는지가
-     * 그 한 칸에 들어 있다.
-     *
-     * 실패해도 **권하려 한 턴**이다. 기다린 것으로 세지 않는다.
-     */
     private recommend(id: string): void {
-        // **막힌 이유가 있으면 여기까지 오지 않는다.** 화면이 이미 버튼을 잠그고 그
-        // 이유를 적어 두었으므로(`orderBlock`), 이 줄은 두 번째 자물쇠다.
         if (this.recommendedThisTurn || this.orderBlock() !== "none") return;
         if (!this.client) return;
         const buff = this.buff();
@@ -1365,12 +1108,6 @@ export class TradingScene extends Phaser.Scene {
         this.closeBoardAndRedraw();
     }
 
-    /**
-     * **거둔다.** 한 턴에 체결은 한 번이므로 오늘 이미 체결이 있었으면 안 선다.
-     *
-     * `recommend` 와 같은 규약이다 — 화면이 이미 칸을 잠그고 이유를 적어 두었고
-     * (`sellBlock`), 이 줄은 두 번째 자물쇠다. **막는 것은 화면이 아니라 규칙이다.**
-     */
     private sell(id: string): void {
         if (sellBlock({ shares: this.engine.positionOf(id).shares, traded: this.traded }) !== "none") {
             return;
@@ -1384,7 +1121,6 @@ export class TradingScene extends Phaser.Scene {
             pnl >= 0 ? "up" : "down");
         this.actedThisTurn = true;
         this.traded = true;
-        // 권한 종목을 그 턴에 도로 팔면 정산은 그 결과로 한다.
         if (this.pending?.id === id) this.pending = null;
         this.closeBoardAndRedraw();
     }
@@ -1393,19 +1129,6 @@ export class TradingScene extends Phaser.Scene {
         this.redraw();
     }
 
-    /**
-     * **방금 한 체결을 되돌린다.** 턴이 열린 자리로 돌아간다.
-     *
-     * 주가는 `endTurn` 에서만 움직이므로, 턴이 넘어가기 전이라면 되돌리는 데 값이
-     * 없다 — 되돌리고 다시 사면 값도 수수료도 똑같다. 그래서 무름으로 이득을 볼 수
-     * 없고, 오직 잘못 누른 것을 고치는 데만 쓰인다.
-     *
-     * **알아본 것은 안 되돌린다.** 에너지를 써서 안 것을 도로 모르게 만들 수는 없고,
-     * 그걸 허용하면 알아보고 → 마음에 안 들면 무르고 → 다른 걸 알아보는 것이 공짜가 된다.
-     *
-     * 로그도 턴이 열린 자리로 잘라 낸다. 무른 것은 일어나지 않은 일이라 기록에 남을
-     * 이유가 없다 — 대신 **무른 사실 한 줄**은 남는다. 그것은 실제로 일어난 일이다.
-     */
     private undoTrades(): void {
         const m = this.mark;
         if (!m || !this.traded) return;

@@ -73,7 +73,6 @@ export function krVerdictEvidence({ kiBS, kiChart, kiPrice }: KrSource): Verdict
   };
 }
 
-// 미국 종목의 NCAV 근거는 SEC 공시로 받은 재무에만 만든다. Finnhub 자료는 재배포 조건 때문에 근거를 열지 않는다.
 export function usVerdictEvidence({ finnhubData, usDetail }: UsSource): VerdictEvidence {
   const report = latestFirst(finnhubData.data)[0];
   const bs = report?.report?.bs ?? [];

@@ -1,16 +1,3 @@
-// 게임 칸의 높이는 **루트 레이아웃과 맞아야 한다.**
-//
-// Rogue 는 스크롤할 화면이 아니다. 모바일은 Safari 도구 막대가 보이는 `svh` 에 맞춰
-// 문서와 게임 칸을 고정한다. `dvh` 가 visual viewport 보다 크게 잡히면 화면이 밀려
-// 버튼 아래에 빈 칸이 생긴다.
-//
-// 뷰포트 동작은 헤드리스 크로뮴에서 재현되지 않으므로, 화면 높이와 상단 여백 계산이
-// 서로 맞는지 글자로 확인한다.
-//
-// 여기서 지키는 것 셋:
-//   ① 모바일 게임은 `svh`, 데스크톱은 `dvh` 를 쓴다
-//   ② 게임 화면에는 하단 탭이 없으므로 모바일에서 상단 48px 만 뺀다
-//   ③ 게임 경로의 `main` 은 하단 padding 을 없애 게임 칸과 화면 높이를 맞춘다
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,13 +14,11 @@ const NAV = "components/navigation.tsx";
 const TOUCHPAD = "app/(game)/games/components/TouchPad.tsx";
 
 test("모바일 게임은 보이는 브라우저 화면(svh)에 고정한다", () => {
-    // ── 루트는 최소한 화면 높이를 보장한다
     {
         const s = read(LAYOUT);
         assert.match(s, /min-h-\[100dvh\]/, `${LAYOUT} 이 100dvh 를 안 쓴다`);
     }
 
-    // ── 모바일 게임 칸은 Safari 도구 막대가 보일 때의 높이를 쓴다
     {
         const s = read(GAME);
         const box = /h-\[calc\(100(\w+)-(\d+)px\)\]/.exec(s);
@@ -48,14 +33,12 @@ test("모바일 게임은 보이는 브라우저 화면(svh)에 고정한다", (
             "svh",
             "모바일 게임 칸은 도구 막대가 보이는 높이(svh)를 써야 한다",
         );
-        // 데스크톱 쪽은 주소창 높이가 바뀌지 않으므로 dvh 를 쓴다.
         assert.match(s, /md:h-dvh/, `${GAME} 의 md 높이가 dvh 가 아니다`);
         assert.doesNotMatch(s, /-mb-\[\d+px\]/, "하단 여백을 음수 마진으로 다시 당기고 있다");
     }
 });
 
 test("모바일 게임은 상단 헤더만큼만 빼고 하단 여백을 없앤다", () => {
-    // ── 게임 경로에는 하단 탭이 없으므로 상단 헤더 높이만 뺀다
     {
         const layout = read(LAYOUT);
         const pt = /pt-\[var\(--navigation-h,(\d+)px\)\]/.exec(layout);
@@ -78,7 +61,6 @@ test("모바일 게임은 상단 헤더만큼만 빼고 하단 여백을 없앤�
         );
     }
 
-    // ── 공통 모바일 바의 치수는 레이아웃 여백 값과 맞는다
     {
         const layout = read(LAYOUT);
         const nav = read(NAV);
@@ -86,7 +68,6 @@ test("모바일 게임은 상단 헤더만큼만 빼고 하단 여백을 없앤�
         const pt = Number(/pt-\[var\(--navigation-h,(\d+)px\)\]/.exec(layout)![1]);
         assert.match(layout, /pb-\[var\(--mobile-bottom-inset\)\]/);
 
-        // 공통 레이아웃은 상단 헤더와 기기 하단 안전 영역의 높이를 반영한다.
         const headerHeight = /--topbar-h:\s*(\d+)px/.exec(css);
         assert.ok(headerHeight, "공통 헤더의 기본 높이를 찾지 못했다");
         assert.equal(Number(headerHeight[1]), pt, "헤더의 기본 높이와 레이아웃의 기본 상단 여백이 다르다");
@@ -114,13 +95,6 @@ test("게임에서는 공통 헤더의 서비스 이름도 idiotgames로 바뀐�
     );
 });
 
-// ── 명령 단추는 **세 개씩 딱 떨어져야** 한다 ────────────────────────────────
-//
-// 단추 판은 세 칸 격자다(`TouchPad` 의 `grid-cols-3`). 개수가 3의 배수가 아니면
-// **마지막 줄만 이가 빠지고**, 그 순간 「한 줄이 한 묶음」이 깨진다 — 계단 둘이 나란히,
-// 배낭에서 꺼내 쓰는 것들이 한 줄에, 라는 자리 약속이 거기서 무너진다.
-//
-// 사람이 세다가 틀리는 자리라 여기서 센다. 단추 하나를 더하거나 뺄 때는 **셋 단위로**.
 
 test("명령 단추는 세 개씩 딱 떨어진다", () => {
     const s = read("app/(game)/games/Rogue.tsx");
@@ -202,7 +176,6 @@ test("상태 줄은 최종 수치를 보여 주고 누르면 근거를 기록에
     assert.match(rogue, /Dlvl:\{level\.depth\}/, "현재 층이 Dlvl로 표시된다");
     assert.doesNotMatch(rogue, /i === 0 && <button[^>]*>Dlvl:/, "멀티플레이 동료 상태 줄에 Dlvl이 없다");
     assert.match(rogue, /const statChip = /, "핵심 스탯 표기가 없다");
-    // 위험·파티 색은 부모의 강제 글자색에 덮이면 안 된다.
     assert.ok(!rogue.includes("[&_*]:!text-"), "상태 줄이 자식의 위험·파티 색을 강제로 덮는다");
     for (const condition of ["confused", "blind", "stuck"]) {
         assert.ok(!rogue.includes(`expandedPartyStats === i && h.${condition} > 0`), `${condition} 상태가 상세 보기에만 표시된다`);
@@ -222,7 +195,7 @@ test("상태 줄은 최종 수치를 보여 주고 누르면 근거를 기록에
 
 test("상태 줄을 펼쳐도 공통 항목의 순서가 유지된다", () => {
     const rogue = read("app/(game)/games/Rogue.tsx");
-    const status = rogue.slice(rogue.indexOf("{/* 캐릭터 상태:"), rogue.indexOf("<TouchPad", rogue.indexOf("{/* 캐릭터 상태:")));
+    const status = rogue.slice(rogue.indexOf("{(state.heroes.length > 1 ? state.heroes : [hero]).map"), rogue.indexOf("<TouchPad", rogue.indexOf("{(state.heroes.length > 1 ? state.heroes : [hero]).map")));
     const labels = ['St:{heroStr(h)}', 'Dx:${heroDexterity(h)}', 'Co:${heroConstitution(h)}', 'In:${h.intelligence}', 'Wi:${h.wisdom}', 'Ch:${h.charisma}', 'Lu:${h.luck}', 'Dlvl:{level.depth}', '$:{h.gold}', 'HP:{h.hp}', 'AC:${heroArmorClass(h)}', 'Xp:${h.level}/${h.exp}', 'T:{coop', '{hHunger || "Well-fed"}'];
     const positions = labels.map((label) => status.indexOf(label));
     assert.ok(positions.every((position) => position >= 0), "상태 항목이 빠졌다");
@@ -258,17 +231,9 @@ test("축복의 기름은 마시지 않고 장비에 바른다", () => {
     assert.match(s, /title: "무엇에 축복을 입힐까"[\s\S]*?kinds: \["weapon", "armor"\]/, "기름을 바를 장비를 고르지 않는다");
 });
 
-// 누른 단추는 **눌린 뒤 초점을 놓는다.**
-//
-// 안 놓으면 그 단추가 브라우저 포커스를 쥔 채 남고, 한참 뒤에 상관없는 키(특히 Space —
-// 아무 단추나 눌러 버린다)를 누르면 **그 단추가 조용히 다시 눌린다.** 「안 누른 키가
-// 눌린다」는 보고가 대개 이 자리다. 실제 포커스는 헤드리스 크로뮴에서도 잴 수는 있지만,
-// 이 게임의 단추는 전부 `TouchPad.Key` 하나를 지나므로 **그 자리 하나만** 보면 된다 —
-// 글자로 거는 것이 브라우저를 띄우는 것보다 빠르고 확실하다.
 test("눌린 단추는 초점을 놓는다 — 안 놓으면 나중에 딴 키가 그 단추를 깨운다", () => {
     const s = read(TOUCHPAD);
 
-    // ── 방향판(hold): pointerdown 에서 쏜 직후, pointerup·pointercancel 에서도
     {
         const from = s.indexOf("onPointerDown=");
         const to = s.indexOf("onContextMenu=", from);
@@ -279,7 +244,6 @@ test("눌린 단추는 초점을 놓는다 — 안 놓으면 나중에 딴 키�
         assert.match(block, /onPointerCancel=[\s\S]*?blur\(\)/, "포인터가 끊길 때 초점을 안 놓는다");
     }
 
-    // ── 그 밖의 단추(방향판이 아닌 명령 단추 포함): onClick 에서 쏜 뒤
     {
         const from = s.indexOf("onClick=");
         assert.ok(from >= 0, "onClick 블록을 못 찾았다");
@@ -289,19 +253,9 @@ test("눌린 단추는 초점을 놓는다 — 안 놓으면 나중에 딴 키�
     }
 });
 
-// 끊김 안내는 **모서리 한 칸만 쓴다.**
-//
-// 거쳐 온 길이 둘이다. 처음에는 지도 한가운데 위에 띠로 떠 있었고, 390px 에서 초대 단추까지
-// 두 줄로 접히며 **내가 선 자리와 앞의 몬스터를 덮었다**(재 보니 13285px²). 그래서 지도 밖
-// 한 줄로 내렸더니 이번에는 **지도가 그만큼 줄었다.** 끊긴 동안에도 방장은 계속 논다 —
-// 가리는 것도 줄이는 것도 값을 치른다.
-//
-// 지금 거는 것: **늘 떠 있는 것은 우상단 작은 단추 하나**이고, 본문은 **눌러야** 펼쳐진다.
-// 끊긴 상태를 브라우저에서 매번 만들기가 까다로워 글자로 건다.
 test("끊김 안내는 늘 떠 있는 작은 단추 하나다 — 본문은 눌러야 뜬다", () => {
     const s = read("app/(game)/games/Rogue.tsx");
 
-    // ── 안내 자체는 있어야 한다 — 없애서 통과시키면 안 된다
     const idx = s.indexOf("{online && !linked && (");
     assert.ok(idx > 0, "끊김 안내가 통째로 사라졌다 — 누른 키가 안 먹는 까닭을 어디서도 안 적는다");
     assert.match(s.slice(idx), /^\{online && !linked && \(\s*<ConnectionNotice\b/);
@@ -310,11 +264,9 @@ test("끊김 안내는 늘 떠 있는 작은 단추 하나다 — 본문은 눌�
     assert.ok(noticeStart > 0 && noticeEnd > noticeStart);
     const block = s.slice(noticeStart, noticeEnd);
 
-    // ── 늘 떠 있는 쪽은 **크기가 못 박힌 단추**다 (모서리 한 칸)
     assert.match(block, /\bh-7 w-7\b/, "늘 떠 있는 단추의 크기가 안 박혀 있다 — 글이 길어지면 지도를 덮는다");
     assert.match(block, /absolute top-1 right-1/, "단추가 우상단에 안 붙어 있다");
 
-    // ── 본문은 **눌러야** 뜬다 — 늘 떠 있으면 안 된다
     const bodyAt = block.indexOf("{netOpen && (");
     assert.ok(bodyAt > 0, "본문이 `netOpen` 뒤에 안 숨어 있다 — 안 눌러도 지도를 덮는다");
     assert.ok(
@@ -322,13 +274,11 @@ test("끊김 안내는 늘 떠 있는 작은 단추 하나다 — 본문은 눌�
         "초대 단추가 늘 떠 있다 — 예전에 두 줄로 접히며 지도를 덮은 자리가 이것이다",
     );
 
-    // ── 지도 **높이는 안 가져간다** — 흐름 안의 줄로 두면 지도가 줄어든다
     const mapOpen = s.indexOf('<div className="relative min-h-0 flex-1"');
     assert.ok(mapOpen > 0 && idx > mapOpen, "안내가 지도 칸 밖에 있다 — 그러면 지도 높이를 가져간다");
     assert.ok(!block.includes("shrink-0"), "안내가 흐름 안의 줄로 서 있다 — 지도가 그만큼 줄어든다");
 });
 
-// 엔진이 이미 밝힌 방을 화면에서 다시 가리면 밝음 → 어두움 → 밝음으로 보인다.
 test("불 켜진 방은 엔진의 시야를 그대로 그린다", () => {
     const rogue = read("app/(game)/games/Rogue.tsx");
     const map = read("app/(game)/games/components/MapView.tsx");
@@ -336,16 +286,9 @@ test("불 켜진 방은 엔진의 시야를 그대로 그린다", () => {
     assert.doesNotMatch(map, /reveal\.room|reveal\.r/, "지도에서 밝은 방을 다시 가린다");
 });
 
-// 이름은 **직업이 뜨는 자리마다 같이** 뜬다.
-//
-// 지도와 상태 줄에서 이름으로 찾아 놓고, 정작 「출신」이라고 적힌 자리(죽음 화면·지난 판)
-// 에서는 직업만 떠서 **누구의 근위대인지**를 못 찾았다. 이름과 직업을 잇는 자리를
-// `OriginTag` **하나**로 두고, 그리는 쪽은 이름을 넘기기만 한다 — 화면마다 따로 이어
-// 붙이면 어느 날 한 곳만 이름이 빠진다.
 test("직업이 뜨는 자리에는 이름도 같이 뜬다", () => {
     const s = read("app/(game)/games/Rogue.tsx");
 
-    // ── ① 잇는 자리는 `OriginTag` 하나다
     {
         assert.match(
             s,
@@ -355,10 +298,6 @@ test("직업이 뜨는 자리에는 이름도 같이 뜬다", () => {
         assert.match(s, /\{nick && <span className="font-bold">\{nick\} · <\/span>\}/, "받은 이름을 안 그린다");
     }
 
-    // ── ② **그 사람의** 직업을 그리는 자리는 전부 이름을 넘긴다
-    //
-    // 상태 줄만 예외다 — 바로 앞의 이름표 단추(`@MSON`)가 이미 같은 것을 적고 있어서,
-    // 넘기면 `@MSON  MSON · 왕실 근위대` 로 두 번 뜬다.
     {
         const tags = [...s.matchAll(/<OriginTag origin=\{([^}]+)\}([^/]*)\/>/g)];
         assert.ok(tags.length >= 5, `직업을 그리는 자리가 ${tags.length} 곳뿐이다 — 이 테스트가 무엇을 재는지 잃었다`);
@@ -369,15 +308,9 @@ test("직업이 뜨는 자리에는 이름도 같이 뜬다", () => {
     }
 });
 
-// 칸이 번쩍이는 연출은 **사람마다** 돈다.
-//
-// `heroes[0]` 하나만 보고 있었다 — 그래서 협동에서 **동료가 맞아도 나아도 화면이 가만히
-// 있었다.** 2P 쪽에서는 무슨 일이 난 건지 기록 줄을 읽어야만 알 수 있다. 프레임 단위의
-// 연출이라 테스트로 눈으로는 못 잡으니 **무엇을 보고 있는지**를 글자로 건다.
 test("피격·치유 번쩍임은 사람마다 돈다", () => {
     const s = read("app/(game)/games/Rogue.tsx");
 
-    // ── ① 지난 판의 기억을 **사람마다** 든다
     {
         assert.match(
             s,
@@ -390,12 +323,9 @@ test("피격·치유 번쩍임은 사람마다 돈다", () => {
         );
     }
 
-    // ── ② 번쩍이는 칸을 **사람마다** 고른다
     {
-        const at = s.indexOf("// 4. 영웅 체력 변동");
+        const at = s.indexOf("for (let i = 0; i < state.heroes.length; i++)");
         assert.ok(at > 0, "체력 변동 연출이 통째로 사라졌다");
-        // 깃털(`hasPhoenixMsg`) 갈래는 빼고 본다 — 거기 `heroes[0]` 은 **못 찾았을 때의
-        // 대비**지, 누구 칸을 번쩍일지 고르는 자리가 아니다.
         const body = s.slice(at, s.indexOf("if (hasPhoenixMsg)", at));
         assert.match(body, /for \(let i = 0; i < state\.heroes\.length; i\+\+\)/, "사람마다 안 돈다");
         assert.ok(
@@ -405,20 +335,12 @@ test("피격·치유 번쩍임은 사람마다 돈다", () => {
     }
 });
 
-// 지도의 이름표는 **한 칸 안에** 산다.
-//
-// 넉 자를 한 줄로 늘어놓으면 그 줄의 오른쪽이 통째로 밀려 벽 `|` 이 어긋나므로, 폭이
-// 정확히 한 칸인 상자를 그 칸 위에 덮고 속을 2×2 로 접는다. 크기는 잰 칸에서 되짚어
-// 내는데(`글꼴 = 칸높이 ÷ LEADING`), 그 비율이 `<pre>` 의 `leading-[…]` 과 어긋나면
-// 이름표만 칸 밖으로 삐져나간다 — 화면으로는 잘 안 보이는 자리라 글자로 건다.
 test("지도의 이름표는 한 칸을 넘지 않는다", () => {
     const s = read("app/(game)/games/components/MapView.tsx");
 
-    // ── ① 줄 높이 비율이 `<pre>` 의 것과 **같은 수**다
     {
         const declared = /const LEADING = ([\d.]+);/.exec(s);
         assert.ok(declared, "이름표가 쓰는 줄 높이 비율을 못 찾았다");
-        // `[^>]` 는 줄바꿈도 먹으므로 `s` 플래그가 필요 없다(있으면 es2017 빌드가 막는다).
         const used = /<pre[^>]*?leading-\[([\d.]+)\]/.exec(s);
         assert.ok(used, "지도 `<pre>` 의 leading 클래스를 못 찾았다");
         assert.equal(
@@ -428,7 +350,6 @@ test("지도의 이름표는 한 칸을 넘지 않는다", () => {
         );
     }
 
-    // ── ② 상자는 **한 칸 크기**이고 넘치는 것은 잘라 낸다
     {
         const at = s.indexOf("function NickTag");
         assert.ok(at > 0, "이름표가 통째로 사라졌다");
@@ -438,13 +359,10 @@ test("지도의 이름표는 한 칸을 넘지 않는다", () => {
         assert.match(body, /overflow-hidden/, "칸을 넘긴 것을 안 잘라 낸다");
         assert.match(body, /lengthAdjust: "spacingAndGlyphs"/, "가로만 누르지 않는다 — 균등 축소면 글자가 절반으로 준다");
         assert.match(body, /const glyphH = font \*[\s\S]*fontSize:\s*glyphH/, "글꼴 크기를 칸에서 안 되짚는다");
-        // CSS `scaleX` 로 절반 아래까지 누르면(한 자 · 서너 자) 기기에 따라 한글이 잘렸다.
-        // 폭은 브라우저가 맞추게 한다 — SVG `textLength` 는 그 글자를 정확히 자리 폭에 그린다.
         assert.match(body, /textLength: glyphW/, "글자를 자리 폭에 맞춰 그리지 않는다 — 한글 한 자·서너 자가 잘린다");
         assert.doesNotMatch(body, /scaleX\(/, "CSS 로 누르는 길이 남았다 — 기기에 따라 한글이 잘린다");
     }
 
-    // ── ③ **쓰러진 사람에게는 안 붙인다** — `†` 를 덮으면 생사가 지도에서 안 보인다
     {
         assert.match(
             s,
@@ -453,10 +371,6 @@ test("지도의 이름표는 한 칸을 넘지 않는다", () => {
         );
     }
 
-    // ── ④ **번쩍임이 이름표를 이긴다**
-    //
-    // 이름표가 칸을 통째로 덮으므로 아래 `<pre>` 에 칠한 피격·치유 색이 뒤로 숨는다 —
-    // 이름을 지은 사람만 맞아도 나아도 화면이 가만히 있게 된다.
     {
         const at = s.indexOf("{state.heroes.map((h, i) => {");
         assert.ok(at > 0, "이름표를 세우는 자리를 못 찾았다");
@@ -467,20 +381,14 @@ test("지도의 이름표는 한 칸을 넘지 않는다", () => {
     }
 });
 
-// 쓰러진 사람은 **동료의 눈을 빌린다** — 옮기는 것은 시점(`view`)뿐이고 조종(`who`)은
-// 절대 안 옮긴다. 둘을 한 값으로 묶으면 온라인에서 방장이 손님의 영웅을 움직이게 되고,
-// 그건 협동이 아니라 대리 조종이다. 브라우저로는 피어 둘을 붙여야 재지는 자리라
-// **배선의 모양**을 글자로 건다.
 test("쓰러지면 동료의 눈을 빌린다 — 조종은 안 옮긴다", () => {
     const s = read("app/(game)/games/Rogue.tsx");
 
-    // ── ① 시점과 조종은 **다른 값**이다
     {
         assert.match(s, /const \[view, setView\] = useState<number \| null>\(null\)/, "시점 칸이 없다");
         assert.match(s, /const eye = iAmDown \? view \?\? who : who;/, "시점이 조종에서 갈라지지 않는다");
     }
 
-    // ── ② 명령에 실리는 것은 **언제나 `who`** 다 — 지도가 보는 사람이 아니다
     {
         const at = s.indexOf("const run = useCallback");
         assert.ok(at > 0, "명령을 싣는 자리를 못 찾았다");
@@ -489,12 +397,10 @@ test("쓰러지면 동료의 눈을 빌린다 — 조종은 안 옮긴다", () =
         assert.ok(!/\beye\b|\bview\b/.test(body), "빌린 눈이 명령에 실린다 — 남의 영웅을 조종하게 된다");
     }
 
-    // ── ③ 지도는 **빌린 눈**을 따라간다
     {
         assert.match(s, /<MapView state=\{state\} who=\{eye\}/, "지도가 시점을 안 따라간다");
     }
 
-    // ── ④ 이름표는 온라인에서 **내가 쓰러져 있을 때만** 눌리고, 눈만 옮긴다
     {
         const at = s.indexOf("if (!online) setWho(i);");
         assert.ok(at > 0, "이름표가 시점과 조종을 안 가른다");
@@ -503,19 +409,9 @@ test("쓰러지면 동료의 눈을 빌린다 — 조종은 안 옮긴다", () =
     }
 });
 
-// 몬스터 칸에는 **바닥색**이 깔린다.
-//
-// 글자판은 `E`(에뮤)와 `!`(물약)와 `-`(벽)이 모두 같은 바탕 위에 앉아 있어, 방에 들어선
-// 순간 "무엇이 나를 노리는가" 를 글자 모양 하나로 골라내야 했다. 바닥을 칠하면 그 셋이
-// 한눈에 갈린다.
-//
-// 다만 바닥은 **이미 셋이 다툰다** — 번쩍임(맞음·나음), 파티 색(영웅), 몬스터. 순서가
-// 뒤집히면 맞는 순간의 붉은 번쩍임이 몬스터 바닥에 먹혀 **화면이 아무 일도 없었던 것처럼
-// 보인다.** 눈으로는 한 프레임이라 못 잡으니 순서를 글자로 건다.
 test("몬스터 칸은 바닥색으로 갈리고, 번쩍임이 그 위에 온다", () => {
     const s = read("app/(game)/games/components/MapView.tsx");
 
-    // ── ① 바닥을 고르는 순서: 번쩍임 > 파티 > 몬스터
     {
         assert.match(
             s,
@@ -524,7 +420,6 @@ test("몬스터 칸은 바닥색으로 갈리고, 번쩍임이 그 위에 온다
         );
     }
 
-    // ── ② 본 놈과 **느낀 놈**의 바닥이 다르다 — 잉크를 가른 것과 같은 까닭이다
     {
         const at = s.indexOf("function monsterBg");
         assert.ok(at > 0, "몬스터 바닥을 고르는 자리가 없다");
@@ -533,7 +428,6 @@ test("몬스터 칸은 바닥색으로 갈리고, 번쩍임이 그 위에 온다
         assert.match(body, /--rg-monster-bg/, "본 놈의 바닥이 없다");
     }
 
-    // ── ③ 챔피언도 몬스터다 — `champion-` 으로 갈라 두었으므로 빠지기 쉽다
     {
         const at = s.indexOf("function isMonsterKind");
         assert.ok(at > 0, "몬스터를 가리는 자리가 없다");

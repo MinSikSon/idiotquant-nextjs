@@ -35,36 +35,33 @@ export function computeValueScore(item: any): ValueScore {
   const bps = num(item?.bps);
   const roe = bps > 0 && Number.isFinite(eps) ? (eps / bps) * 100 : NaN;
 
-  // 값이 존재하면(finite) 계산에 포함. 음수/0(적자 PER·음수 PBR·자본잠식 등)은 "제외"가 아니라
-  // 서브점수 0으로 페널티 — 나쁜 펀더멘털이 빠지면서 점수가 부풀려지는 문제를 막는다.
-  // 값이 아예 없을(NaN) 때만 제외하고 남은 가중치로 정규화한다.
   const parts: ValuePart[] = [
     {
-      key: "ncav", label: "NCAV", weight: 0.40,               // 1.5x↑ 만점
+      key: "ncav", label: "NCAV", weight: 0.40,
       available: Number.isFinite(ncav),
       sub: ncav > 0 ? clamp01((ncav - 0.3) / (1.5 - 0.3)) : 0,
-      raw: ncav, higherBetter: true,                          // 음수도 그대로 비교(높을수록 유리라 자연스럽게 정렬됨)
+      raw: ncav, higherBetter: true,
       valueStr: Number.isFinite(ncav) ? `${ncav.toFixed(2)}x` : "—",
     },
     {
-      key: "pbr", label: "PBR", weight: 0.25,                 // 0.3↓ 만점, 음수(자본잠식)는 0점
+      key: "pbr", label: "PBR", weight: 0.25,
       available: Number.isFinite(pbr),
       sub: pbr > 0 ? clamp01((1.5 - pbr) / (1.5 - 0.3)) : 0,
-      raw: pbr > 0 ? pbr : Infinity, higherBetter: false,     // 0 이하(자본잠식)는 "낮을수록 유리"에서 항상 지도록 +∞로
+      raw: pbr > 0 ? pbr : Infinity, higherBetter: false,
       valueStr: Number.isFinite(pbr) ? pbr.toFixed(2) : "—",
     },
     {
-      key: "per", label: "PER", weight: 0.20,                 // 5↓ 만점, 적자(음수)는 0점
+      key: "per", label: "PER", weight: 0.20,
       available: Number.isFinite(per),
       sub: per > 0 ? clamp01((20 - per) / (20 - 5)) : 0,
-      raw: per > 0 ? per : Infinity, higherBetter: false,     // 0 이하(적자)는 항상 지도록 +∞로
+      raw: per > 0 ? per : Infinity, higherBetter: false,
       valueStr: Number.isFinite(per) ? per.toFixed(1) : "—",
     },
     {
-      key: "roe", label: "ROE", weight: 0.15,                 // 18%↑ 만점, 자본잠식(bps≤0)·적자는 0점
+      key: "roe", label: "ROE", weight: 0.15,
       available: Number.isFinite(eps) && Number.isFinite(bps) && bps !== 0,
       sub: bps > 0 ? clamp01((roe - 3) / (18 - 3)) : 0,
-      raw: bps > 0 ? roe : -Infinity, higherBetter: true,     // 자본잠식(bps<0)은 항상 지도록 -∞로
+      raw: bps > 0 ? roe : -Infinity, higherBetter: true,
       valueStr: bps > 0 ? `${roe.toFixed(1)}%` : (Number.isFinite(bps) && bps < 0 ? "자본잠식" : "—"),
     },
   ];

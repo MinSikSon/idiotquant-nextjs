@@ -19,7 +19,6 @@ interface Props {
   className?: string;
 }
 
-// 기본 표시 순서 (백엔드 desc 가 비어 있어도 최소한의 폴백)
 const FALLBACK_ORDER = [
   "ncav_ratio", "active_count", "portfolio_weight",
   "max_pbr", "min_pbr", "min_per", "min_eps", "min_bps",
@@ -54,7 +53,6 @@ export default function QuantRuleEditor({ data, isMaster, onSave, className = ""
     if (previous.saveState !== saveState && saveState === "fulfilled") setDirty(false);
   }
 
-  // 표시할 필드 키 (desc 우선, 없으면 폴백 + rule 의 키)
   const fieldKeys = useMemo(() => {
     const keys = Object.keys(desc);
     if (keys.length > 0) return keys;

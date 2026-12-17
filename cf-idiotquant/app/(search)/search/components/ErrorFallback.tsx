@@ -16,7 +16,6 @@ export function ErrorFallback({
   const t = useTranslations('search.errorFallback');
   return (
     <div className="flex flex-col items-center justify-center py-24 px-6 text-center animate-in fade-in zoom-in duration-300">
-      {/* 경고 아이콘 영역 */}
       <div className="mb-8 relative">
         <div className="absolute inset-0 bg-red-500/20 blur-2xl rounded-full" />
         <div className="relative p-6 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 rounded-3xl">
@@ -24,7 +23,6 @@ export function ErrorFallback({
         </div>
       </div>
 
-      {/* 텍스트 영역 */}
       <h3 className="text-2xl font-black text-neutral-900 dark:text-neutral-100 mb-3 tracking-tight">
         {t('title')}
       </h3>
@@ -34,7 +32,6 @@ export function ErrorFallback({
           t('body')}
       </p>
 
-      {/* 액션 버튼 그룹 */}
       <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs sm:max-w-none justify-center">
         <button
           onClick={resetErrorBoundary}
@@ -53,7 +50,6 @@ export function ErrorFallback({
         </button>
       </div>
 
-      {/* 에러 코드 푸터 */}
       <div className="mt-16 flex flex-col items-center gap-2">
         <div className="h-px w-12 bg-neutral-200 dark:bg-surface-dark-muted" />
         <span className="text-[10px] text-neutral-400 uppercase tracking-[0.3em] font-black">

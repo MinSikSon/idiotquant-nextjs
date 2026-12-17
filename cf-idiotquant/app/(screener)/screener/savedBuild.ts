@@ -5,7 +5,6 @@ export type SavedScreenerBuild = { code: string; view: MarketView };
 
 const VIEWS: readonly MarketView[] = ['KR', 'US', 'both'];
 
-/** 계정에 저장할(또는 저장된) 빌드를 읽는다. 공유 링크와 같은 빌드 코드와 보던 시장이 맞아야 한다. */
 export function readSavedScreenerBuild(value: unknown): SavedScreenerBuild | null {
     const input = value as { code?: unknown; view?: unknown } | null;
     if (typeof input?.code !== 'string' || !readDiscoveryCode(input.code)) return null;

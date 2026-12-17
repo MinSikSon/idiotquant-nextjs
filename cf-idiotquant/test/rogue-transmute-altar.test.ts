@@ -1,16 +1,3 @@
-// 변환 제단 — 넷핵의 제단을 빌린 **도박 자리.**
-//
-// 거는 것:
-//
-//   ① **2층부터 가끔 선다.** 1층에는 없다(그래야 1층은 섞기 전과 같은 판이다). 계단·모루·
-//      함정 위, 특수 방·금고 안에는 안 선다.
-//   ② **올릴수록 삼킬 위험이 커진다**(30% → 50% → 70%). 살아남으면 같은 분류의 다른 물건이다.
-//      강화 주문서는 강화 주문서끼리만 바뀐다 — 안 그러면 지도 주문서가 강화 주문서를 뽑는
-//      뒷문이 된다.
-//   ③ **제단마다 `TRANSMUTE_ALTAR_USES` 번.** 삼켜도 한 번이다. 다 쓰면 그냥 바닥이다.
-//   ④ **분류가 없는 물건은 그냥 내려놓는다** — 증표·금화·유물·보석. 식량은 정렬이 맞으면
-//      기도 제물로 바치며, 다른 정렬에 바치면 신의 분노가 쌓인다.
-//   ⑤ **저장을 오가도 남은 횟수가 그대로다.** 되읽으며 채워지면 제단이 무한이 된다.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +10,6 @@ import { deserialize, serialize } from "@/lib/rogue/storage";
 import { Rng } from "@/lib/rogue/rng";
 import { walkable, idx, type GameState, type Item, type ItemKind, type Tile } from "@/lib/rogue/types";
 
-/** 제단 위에 세우고 발밑·주변 몬스터를 비운 판. */
 function atAltar(seed: number, uses = TRANSMUTE_ALTAR_USES): GameState {
     const s = newGame(seed);
     const h = s.heroes[0];
@@ -74,7 +60,6 @@ test("변환 제단은 2층부터 가끔, 안전한 자리에 선다", () => {
 });
 
 test("올리면 같은 분류로 바뀌거나 삼켜진다", () => {
-    // ── 분류마다: 배낭에서 빠지고, 남은 것은 같은 분류이고, 횟수가 하나 줄고, 턴을 쓴다
     const cases: [ItemKind, string][] = [
         ["potion", "healing"],
         ["scroll", "identify"],
@@ -140,7 +125,6 @@ test("제단을 연달아 쓸수록 삼킬 위험이 오른다", () => {
 });
 
 test("제물과 분류가 없는 물건 · 다 쓴 제단 · 제단 밖은 구분한다", () => {
-    // ── 같은 정렬의 식량은 제물로 바쳐 기도 대기 시간을 줄인다
     {
         const s = atAltar(3);
         const it = give(s, "food", "food ration");
@@ -150,7 +134,6 @@ test("제물과 분류가 없는 물건 · 다 쓴 제단 · 제단 밖은 구�
         assert.equal(after.level.transmuteAltar!.uses, TRANSMUTE_ALTAR_USES - 1, "제물 횟수가 줄지 않았다");
     }
 
-    // ── 증표는 제단 분류에 없으므로 그냥 내려놓는다
     for (const [kind, type] of [["amulet", "amulet"]] as [ItemKind, string][]) {
         const s = atAltar(3);
         const it = give(s, kind, type);
@@ -159,7 +142,6 @@ test("제물과 분류가 없는 물건 · 다 쓴 제단 · 제단 밖은 구�
         assert.equal(after.level.transmuteAltar!.uses, TRANSMUTE_ALTAR_USES, `${kind}: 횟수가 줄었다`);
     }
 
-    // ── 횟수를 다 쓰면 불이 꺼지고 그다음부터는 그냥 바닥이다
     {
         const s = atAltar(5, 1);
         const first = give(s, "potion", "healing", 9001);
@@ -173,7 +155,6 @@ test("제물과 분류가 없는 물건 · 다 쓴 제단 · 제단 밖은 구�
         assert.equal(after.level.transmuteAltar!.uses, 0);
     }
 
-    // ── 제단 칸이 아니면 보통 내려놓기다
     {
         const s = atAltar(7);
         s.level.transmuteAltar!.x += 1;
@@ -189,7 +170,6 @@ test("저장을 오가도 제단의 남은 횟수가 그대로다", () => {
     const back = deserialize(serialize(s))!;
     assert.deepEqual(back.level.transmuteAltar, s.level.transmuteAltar, "되읽으며 제단이 달라졌다");
 
-    // 옛 저장(칸 없음)·모양이 틀린 것은 없는 것으로, 넘치는 횟수는 잘라서 읽는다
     const raw = JSON.parse(serialize(s));
     delete raw.level.transmuteAltar;
     assert.equal(deserialize(JSON.stringify(raw))!.level.transmuteAltar, null, "옛 저장에 제단이 생겼다");

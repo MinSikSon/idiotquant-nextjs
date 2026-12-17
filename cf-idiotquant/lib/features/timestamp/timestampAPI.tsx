@@ -5,8 +5,8 @@ export const postTimestamp: any = async (data: any) => {
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/timestamp/`
     const options: RequestInit = {
-        method: "POST", // GET -> OPTION -> POST
-        credentials: "include",  // include credentials (like cookies) in the request
+        method: "POST",
+        credentials: "include",
         headers: {
             "content-type": "application/json; utf-8",
             "authToken": authToken,
@@ -23,8 +23,8 @@ export const getTimestampList: any = async (count: string) => {
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/timestamp/`
     const options: RequestInit = {
-        method: "GET", // GET -> OPTION -> POST
-        credentials: "include",  // include credentials (like cookies) in the request
+        method: "GET",
+        credentials: "include",
         headers: {
             "content-type": "application/json; utf-8",
             "authToken": authToken,

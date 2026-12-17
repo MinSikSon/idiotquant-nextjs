@@ -8,7 +8,6 @@ import { analysisSnapshot } from '../lib/share/analysis.ts';
 import { screenerSnapshot } from '../lib/share/builders.ts';
 import { parseSnapshot, serializeSnapshot } from '../lib/share/snapshot.ts';
 
-// 2026-10-17 SEC Company Facts 실제 응답을 새 어댑터로 변환한 2025 연간 보고서.
 const financial = JSON.parse(readFileSync(new URL('./fixtures/sec-sohu-2025.json', import.meta.url), 'utf8'));
 const detail = { output: { last: '15', shar: '26069022' } };
 

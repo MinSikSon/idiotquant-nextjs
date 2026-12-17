@@ -12,7 +12,6 @@ import { LiquidityBadge } from "./LiquidityBadge";
 import { StockResult, type StockResultActions } from "./StockResult";
 import { ratioMetrics, barPct } from "./ratioMetrics";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Item = Record<string, any>;
 
 

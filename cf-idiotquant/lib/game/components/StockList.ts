@@ -130,12 +130,6 @@ export class StockList {
         this.draw();
     }
 
-    /**
-     * 오른쪽 스크롤 막대. **줄이 넘칠 때만 선다.**
-     *
-     * 누르는 물건이 아니라 **읽는 물건**이다 — 끄는 것은 목록 위 아무 데서나 되고,
-     * 이건 「지금 어디쯤이고 얼마나 더 있는가」를 말한다. 죽은 버튼이 아닌 이유가 그것이다.
-     */
     private drawScrollbar(root: Phaser.GameObjects.Container): void {
         const { scene, band } = this.d;
         const total = this.d.rows().length;

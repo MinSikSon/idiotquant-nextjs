@@ -57,7 +57,6 @@ type NavItem = {
 };
 type NavEntry = Omit<NavItem, "label">;
 
-// 홈 온보딩 순서에 맞춰 빌드 다음에 분석을 표시한다.
 const MAIN_NAV: NavEntry[] = [
   { message: "mailing", href: "/", icon: Mail, exact: true },
   { message: "discover", href: "/screener", icon: Filter },
@@ -243,8 +242,6 @@ export function NavbarWithSimpleLinks() {
   const pageHeader = useMobilePageHeader();
   const mobile = useMobileViewport();
 
-  // 관리자가 일반 사용자 화면을 보는 중인가. **권한이 아니라 표시**만 접는다 —
-  // 주소를 치면 그대로 열리고, 서버는 이 값을 아예 모른다(lib/viewAsUser.ts).
   const viewAsUser = useViewAsUser();
   const realAdmin = (session?.user as any)?.role === "admin";
   const isMasterUser = realAdmin && session?.user?.name === process.env.NEXT_PUBLIC_MASTER && !viewAsUser;
@@ -271,11 +268,6 @@ export function NavbarWithSimpleLinks() {
   const moreActive = moreNav.some(i => active(pathname, i.href, i.exact)) ||
     (isMasterUser && (active(pathname, "/balance") || active(pathname, "/admin")));
 
-  /* 게임 화면에서는 이 바도 **기기의 일부**다. 흰 앱 껍데기로 남아 있으면 기기가 그
-     안에 얹힌 다른 물건으로 보인다. 구조는 그대로 두고 색만 바꿔 끼운다 — 이 바는 모든
-     화면이 쓰는 것이라, 게임 때문에 배치가 달라지면 다른 화면이 그 값을 치른다.
-
-     `/game` Rogue는 DOM이라 앱 테마를 따른다. */
   const inGame = pathname.startsWith("/games");
   const inEtfFeed = pathname === "/etfs";
   const inScreener = pathname === "/screener" || pathname === "/screener/legacy";
@@ -389,7 +381,6 @@ export function NavbarWithSimpleLinks() {
 
   return (
     <>
-      {/* 게임은 전체 높이 지도에 맞춘 사이드바를 유지한다. */}
       {inGame && <aside className={cn("desktop-game-sidebar hidden lg:flex flex-col fixed left-0 top-0 h-full w-[220px] z-40 border-r",
         barStyle ? "" : "bg-surface-card dark:bg-surface-dark border-neutral-200/70 dark:border-surface-dark-border")}
         style={barStyle}>
@@ -424,7 +415,6 @@ export function NavbarWithSimpleLinks() {
             );
           })}
 
-          {/* 더 보기 (보조 메뉴 — 계산기) */}
           <button
             type="button"
             onClick={() => setMoreOpen(v => !v)}
@@ -544,7 +534,6 @@ export function NavbarWithSimpleLinks() {
         <div ref={pageHeader?.setTabsTarget} data-navigation-tabs />
       </header>}
 
-      {/* 게임은 사이드바를 사용할 수 없는 너비에서 상단 헤더를 표시한다. */}
       {inGame && <header data-navigation-header data-mobile-header data-page-active={pageHeader?.active || undefined} className={cn("navigation-mobile-header lg:hidden fixed top-0 left-0 right-0 z-40 border-b",
         barStyle ? "" : "bg-surface-canvas/95 backdrop-blur-[12px] dark:bg-surface-dark-canvas/95 border-neutral-300/50 dark:border-neutral-700/60")}
         style={barStyle}>
@@ -587,11 +576,6 @@ export function NavbarWithSimpleLinks() {
         </div>
       </dialog>}
 
-      {/* ══ 일반 사용자 화면으로 보는 중 ══════════════════════════════
-          켜 놓고 잊으면 "메뉴가 왜 없지" 가 되므로 어디서나 보이는 자리에 둔다.
-          이 알약 자체가 끄는 버튼이다 — 내 계정까지 돌아가지 않아도 된다.
-          /game 에는 안 띄운다: 관리자 전용 메뉴가 없어 볼 것이 없고, 그 화면은
-          기기 한 대라 위에 뜬 버튼이 판을 가린다. */}
       {realAdmin && viewAsUser && !inGame && (
         <button
           type="button"
@@ -607,8 +591,6 @@ export function NavbarWithSimpleLinks() {
         </button>
       )}
 
-      {/* 관리자 디버그 시트. 일반 사용자 화면으로 보는 중에는 그 화면 그대로 보이도록 숨기고,
-          /games 에서는 위 알약과 같은 이유로 띄우지 않는다. */}
       {realAdmin && !viewAsUser && !inGame && session && <AdminDebugPanel session={session} />}
     </>
   );

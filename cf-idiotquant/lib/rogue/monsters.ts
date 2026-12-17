@@ -41,12 +41,6 @@ export const MONSTERS: Record<string, MonsterDef> = {
     p: { ch: "p", get name() { return tr("rogueMonsters.MONSTERS.p.name"); }, exp: 180, level: 10, armor: 6, hp: 45, corpseWeight: 900, damage: ["3d8"], mean: false, traits: ["D"] },
 };
 
-/**
- * Rogue 몬스터 난이도 순서 — 1부터 26까지의 자리에 글자가 하나씩 있다.
- *
- * 원작의 `lvl_mons` 와 같은 장치다. 층수가 이 표의 자리를 고르므로 **깊이가 곧 난이도**가
- * 되고, 표를 고치는 것만으로 곡선이 움직인다.
- */
 const LVL_MONS = "KEBHISORZLNQCYAWTUXFMPVDGJ".split("");
 
 export function randomMonsterChar(depth: number, rng: Rng): string {

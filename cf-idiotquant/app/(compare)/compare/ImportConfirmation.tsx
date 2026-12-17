@@ -30,7 +30,6 @@ export default function ImportConfirmation({ limit, onDecision }: {
       두 목록을 합치면 {limit}종목 한도를 넘습니다. 교체하면 기존 종목과 비교 날짜가 지워집니다.
     </p>
     <div className="mt-4">
-      {/* 1초짜리 수명이 다섯 번 돈다 — 한 바퀴마다 1초를 빼고, 다 돌면 교체한다. */}
       <p
         className="expire mb-2 text-xs text-neutral-500 dark:text-neutral-400"
         style={{ '--expire-ms': '1000ms', animationIterationCount: 5 } as React.CSSProperties}

@@ -56,7 +56,6 @@ export default function AnalyzeSearchEntry() {
     return locale !== 'ko' && localized !== (code ?? ticker) ? `${localized} · ${code ?? ticker}` : localized;
   }
 
-  // 같은 종목을 여러 번 찾았어도 최근 순으로 한 번만 보여 준다. 예전에 겹쳐 저장된 기록도 여기서 걸러진다.
   const recent = [...new Set([...recentStocks].reverse())].slice(0, 8);
   const popularList = popularStocks.slice(0, 8);
 
@@ -78,7 +77,6 @@ export default function AnalyzeSearchEntry() {
       </PageHeader>
 
       <div className={cn(ANALYZE_WIDTH, styles.entry, styles.content, 'pb-6')}>
-        {/* 데스크톱은 왼쪽 인기, 오른쪽 최근 검색과 관심 통계. 모바일은 최근 검색 · 인기 · 관심 통계 순서로 쌓는다. */}
         <div className={styles.entryGrid}>
           {popularList.length > 0 && <section aria-labelledby="analyze-popular" className={styles.entryCard}>
             <div className={styles.entryHead}>

@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
-// 실제 검색 훅을 실행하되 React 상태·Redux 요청 경계만 대체한다.
 const source = readFileSync(
   new URL('../app/(search)/search/hooks/useStockSearch.ts', import.meta.url),
   'utf8'

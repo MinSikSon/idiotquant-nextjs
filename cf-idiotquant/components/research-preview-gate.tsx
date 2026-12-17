@@ -9,7 +9,6 @@ export async function ResearchPreviewGate({ mode, path = `/${mode}`, searchParam
     mode: "analyze" | "screener" | "compare";
     path?: ResearchPath;
     searchParams: Promise<Record<string, string | string[] | undefined>>;
-    /** 권한이 없어도 일부를 열어 보이는 화면. 잠금 화면과 같은 다음 한 걸음을 받는다. */
     trial?: (offer: ResearchOffer) => ReactNode;
     children: ReactNode;
 }) {

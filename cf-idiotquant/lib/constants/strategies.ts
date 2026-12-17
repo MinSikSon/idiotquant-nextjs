@@ -57,8 +57,7 @@ export interface StrategyPreset {
     label: string;
     hint: string;
     plain: string;
-    formula: string;   // 판정 기준 수식만 — 전략 기준 배너에서 굵게 단독 표기
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    formula: string;
     clientFilter?: (item: Record<string, any>) => boolean;
 }
 

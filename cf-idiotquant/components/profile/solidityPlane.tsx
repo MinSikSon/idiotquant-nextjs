@@ -1,22 +1,5 @@
 "use client";
 
-// 탄탄함 좌표평면.
-//
-// 지금까지 탄탄함은 0~100 막대 하나였다. 그런데 그 숫자는 두 가지를 눌러 합친 값이다 —
-// "얼마나 싼가"와 "실제로 회수할 수 있는가". 둘을 합치면 성격이 정반대인 포트폴리오가
-// 같은 점수에 앉는다. 싸지만 정리매매가 섞인 목록과, 안 싸지만 전부 멀쩡한 목록이
-// 똑같이 72로 보인다.
-//
-// 그래서 두 축으로 편다.
-//   X — 저평가 (computeValueScore)
-//   Y — 회수 가능성 (riskFactor)
-//
-// Y축 경계 75는 임의로 고른 값이 아니다. riskFactor 0.3·0.5·0.7 구간은 목록에서
-// 빨간 배지가 붙는 종목(정리매매·거래정지·관리종목·투자위험·투자경고)과 정확히 같은
-// 집합이고, 0.85 이상이 노란 배지·무배지다. 화면에 이미 보이는 선을 그대로 쓴다.
-//
-// 가장 중요한 칸은 오른쪽 아래 "함정"이다. 폐지가 확정되면 주가가 먼저 무너져
-// 청산가치 대비 저평가 점수가 오히려 올라가므로, 싸다는 이유만 보면 상위에 온다.
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
@@ -73,7 +56,6 @@ export default function SolidityPlane({
     return (
         <div className="px-5 pt-1 pb-3">
             <div className="flex flex-col items-start gap-3 min-[420px]:flex-row">
-                {/* ── 평면 ─────────────────────────────────────────── */}
                 <div className="relative shrink-0 w-[9.5rem] sm:w-[11rem]">
                     <svg
                         viewBox={`0 0 ${W} ${H}`}
@@ -81,25 +63,20 @@ export default function SolidityPlane({
                         role="img"
                         aria-label={t("chartLabel", { count: points.length, trap: trapCount })}
                     >
-                        {/* 함정 칸만 바탕을 깐다 — 눈이 먼저 가야 하는 곳이다 */}
                         <rect
                             x={px(VALUE_LINE)} y={py(SAFETY_LINE)}
                             width={100 - VALUE_LINE} height={SAFETY_LINE}
                             className="fill-rose-500/[0.07] dark:fill-rose-400/[0.09]"
                         />
-                        {/* 축 */}
                         <line x1={px(0)} y1={py(0)} x2={px(100)} y2={py(0)}
                               className="stroke-neutral-300 dark:stroke-[#4a4741]" strokeWidth=".7" />
                         <line x1={px(0)} y1={py(0)} x2={px(0)} y2={py(100)}
                               className="stroke-neutral-300 dark:stroke-[#4a4741]" strokeWidth=".7" />
-                        {/* 사분면 경계 */}
                         <line x1={px(VALUE_LINE)} y1={py(0)} x2={px(VALUE_LINE)} y2={py(100)}
                               className="stroke-neutral-200 dark:stroke-[#3a3833]" strokeWidth=".6" strokeDasharray="2 2" />
                         <line x1={px(0)} y1={py(SAFETY_LINE)} x2={px(100)} y2={py(SAFETY_LINE)}
                               className="stroke-neutral-200 dark:stroke-[#3a3833]" strokeWidth=".6" strokeDasharray="2 2" />
 
-                        {/* 사분면 이름 — 위쪽 두 칸은 경계선 바로 위에 붙인다.
-                            정상 종목은 회수 100에 몰려 위 모서리를 채우므로, 거기 두면 점에 가린다. */}
                         <text x={px(97)} y={py(SAFETY_LINE) - 2.5} textAnchor="end"
                               className="fill-neutral-300 dark:fill-[#57534a] text-[7px] font-semibold">{t("quadrantLabel.solid")}</text>
                         <text x={px(3)} y={py(SAFETY_LINE) - 2.5}
@@ -109,15 +86,12 @@ export default function SolidityPlane({
                         <text x={px(97)} y={py(3)} textAnchor="end"
                               className="fill-rose-400 dark:fill-rose-500/80 text-[7px] font-semibold">{t("quadrantLabel.trap")}</text>
 
-                        {/* Y축 이름 — CSS 로 겹쳐 놓으면 축선과 붙으므로 SVG 안에서 회전시킨다 */}
                         <text x={PAD.l - 2.5} y={py(50)} textAnchor="middle"
                               transform={`rotate(-90 ${PAD.l - 2.5} ${py(50)})`}
                               className="fill-neutral-400 dark:fill-neutral-500 text-[6.5px] font-semibold">
                             {t("yAxis")}
                         </text>
 
-                        {/* 종목 점 — 그리기만 한다. 손가락으로 6px 점을 정확히 누를 수는 없어서
-                            집는 일은 아래 판 전체가 맡는다. */}
                         {placed.map((p, i) => (
                             <circle
                                 key={`${uid}-${p.ticker}-${i}`}
@@ -135,7 +109,6 @@ export default function SolidityPlane({
                             </circle>
                         ))}
 
-                        {/* 포트폴리오 평균 — 십자로 그려 종목 점과 섞이지 않게 한다 */}
                         <g className="pointer-events-none">
                             <line x1={px(value) - 5} y1={py(safety)} x2={px(value) + 5} y2={py(safety)}
                                   className="stroke-neutral-900 dark:stroke-neutral-100" strokeWidth="1.1" />
@@ -146,9 +119,6 @@ export default function SolidityPlane({
                                     strokeWidth="1.1" />
                         </g>
 
-                        {/* 집는 판 — 판 위 아무 데나 누르면 가장 가까운 종목이 잡힌다.
-                            점 하나는 화면에서 6px 남짓이라 손가락으로 겨냥할 수 없고,
-                            20종목이 150px 안에 들어가므로 점마다 큰 터치 영역을 두면 서로 겹친다. */}
                         <rect
                             x="0" y="0" width={W} height={H} fill="transparent"
                             className="cursor-pointer touch-none"
@@ -158,14 +128,12 @@ export default function SolidityPlane({
                         />
                     </svg>
 
-                    {/* X축 이름 */}
                     <div className="flex items-center justify-between mt-0.5 pl-3 text-xs font-semibold text-neutral-400 dark:text-neutral-500">
                         <span>{t("xAxisLow")}</span>
                         <span>{t("xAxisHigh")}</span>
                     </div>
                 </div>
 
-                {/* ── 읽는 법 ──────────────────────────────────────── */}
                 <div className="flex-1 min-w-0 pt-1">
                     {active ? (
                         <div>

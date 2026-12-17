@@ -113,17 +113,6 @@ export interface OriginDef {
     createStartingItems: (nextId: () => number) => Item[];
 }
 
-/**
- * **직업마다 이도류로 쓸 수 있는 무기 종류를 정한다.** 없으면 이도류가 없는 직업이다.
- *
- * 「가벼운 무기」라는 특성을 따로 두지 않았다. 지금 사다리에 가벼운 날붙이가 단검
- * 하나뿐이라, 특성으로 열면 이도류가 **4층에서 끝나는** 기능이 된다. 직업마다 한
- * 종류를 못 박으면 새 무기 없이도 끝까지 살고, 무엇보다 **값이 저절로 붙는다** —
- * 근위대는 목록의 한손 무기라면 종류가 달라도 짝을 지을 수 있다. 같은 종류 두 자루는
- * 명중 +1 세트 보너스를 얻어 맞춰 들 이유도 생긴다.
- *
- * 연금술사와 고서 연구자는 안 준다. 둘은 포션·주문서로 푸는 직업이라 손이 비어야 한다.
- */
 export const DUAL_WIELD: Partial<Record<HeroOrigin, string[]>> = {
     rogue: ["sting", "dagger", "magic dagger", "crystal dagger", "oriharukon dagger", "damascus dagger"],
     knight: [

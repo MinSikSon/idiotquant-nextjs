@@ -142,7 +142,6 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                 <p className="text-center text-xs text-neutral-400 py-6">{t("noHistory")}</p>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* 주가 추이 */}
                     <div>
                         <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">{t("price30d")}</p>
                         <ResponsiveContainer width="100%" height={140}>
@@ -165,7 +164,6 @@ function DrillDown({ name, ticker, stockHistory, loading, onNavigate, entryDate,
                         </ResponsiveContainer>
                     </div>
 
-                    {/* 수익률 추이 (기준일 대비) */}
                     <div>
                         <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                             {t("returnTrend")}
@@ -386,7 +384,6 @@ function PortfolioChart({ result, loading, strategy }: {
 
     return (
         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
-            {/* Header */}
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                     <TrendingUp size={15} className={isPositive ? "text-emerald-500" : "text-red-500"} />
@@ -425,7 +422,6 @@ function PortfolioChart({ result, loading, strategy }: {
                 </div>
             </div>
 
-            {/* Chart */}
             <div className="px-5 pt-4 pb-2">
                 <ResponsiveContainer width="100%" height={200}>
                     <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
@@ -496,7 +492,6 @@ function PortfolioChart({ result, loading, strategy }: {
                 </ResponsiveContainer>
             </div>
 
-            {/* Summary row */}
             <div className="px-5 pb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
                     <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("period")}</p>
@@ -629,7 +624,6 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
 
     return (
         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
-            {/* Header */}
             <div className="px-5 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                     <TrendingUp size={15} className={isPositive ? "text-emerald-500" : "text-red-500"} />
@@ -658,14 +652,12 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
                 </div>
             </div>
 
-            {/* Sub-note */}
             <div className="px-5 pt-3">
                 <p className="text-[10px] text-neutral-400">
                     {t("snapshotBasis", { date: selectedDate ? fmtDate(selectedDate, locale) : '—', wins: String(winCount), total: String(snapshotData.length) })}
                 </p>
             </div>
 
-            {/* Horizontal bar chart */}
             <div className="px-5 pt-2 pb-4">
                 <ResponsiveContainer width="100%" height={chartHeight}>
                     <BarChart data={snapshotData} layout="vertical" margin={{ top: 4, right: 48, left: 0, bottom: 0 }}>
@@ -709,7 +701,6 @@ function PortfolioSnapshotChart({ result, loading, strategy, currentPriceMap, se
                 </ResponsiveContainer>
             </div>
 
-            {/* Summary row */}
             <div className="px-5 pb-4 grid grid-cols-3 gap-2">
                 <div className="bg-surface-canvas dark:bg-surface-dark-canvas rounded-xl p-3 text-center">
                     <p className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">{t("candidateCount")}</p>
@@ -872,7 +863,7 @@ function BacktestContent() {
             if (!ok) return false;
         }
         if (minMarketCap > 0 && safeNum(item.market_cap) < minMarketCap) return false;
-        if (excludeHoldings && item.name.includes('홀딩스')) return false; // i18n-ignore 종목명 원문 매칭
+        if (excludeHoldings && item.name.includes('홀딩스')) return false;
         if (excludeDeficit && !(safeNum(item.eps) > 0)) return false;
         if (filterNcav !== 'all' && !(safeNum(item.ncav_ratio) >= parseFloat(filterNcav))) return false;
         if (applyReturn && filterReturn !== 'all') {
@@ -913,7 +904,6 @@ function BacktestContent() {
                 try {
                     await loadDailyList(dt);
                 } catch {
-                    // 실패한 날짜는 캐시하지 않음 → 서버 집계 합계로 임시 표시, 탭 재진입 시 재시도
                 }
             }
         };
@@ -981,9 +971,7 @@ function BacktestContent() {
                 const ra = getPct(a), rb = getPct(b);
                 return sortOrder === 'asc' ? ra - rb : rb - ra;
             }
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const va = safeNum((a as any)[sortKey]);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const vb = safeNum((b as any)[sortKey]);
             return sortOrder === 'asc' ? va - vb : vb - va;
         });
@@ -1052,8 +1040,6 @@ function BacktestContent() {
             selectedDate,
             latestScanDate ?? null,
         );
-    // splitAdjusted 변경 시 수익률 재계산 필요
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [portfolioResult, fallbackCandidates, currentPriceMap, currentLstnMap, splitAdjusted, filteredTickers, selectedDate, latestScanDate]);
 
     const datesLoading = datesState.state === 'pending' || datesState.state === 'init';
@@ -1075,21 +1061,18 @@ function BacktestContent() {
 
             <div className={cn(PAGE_WIDTH.data, "py-6 space-y-6 pb-24")}>
 
-                {/* Loading state */}
                 {datesLoading && (
                     <div className="flex items-center justify-center py-24">
                         <Loader2 size={28} className="animate-spin text-brand-ink/50" />
                     </div>
                 )}
 
-                {/* Error state */}
                 {datesState.state === 'rejected' && (
                     <div className="text-center py-16 text-sm text-neutral-400">
                         {t("loadFailed")}
                     </div>
                 )}
 
-                {/* Empty state */}
                 {!datesLoading && datesState.state === 'fulfilled' && datesState.dates.length === 0 && (
                     <div className="text-center py-16 text-sm text-neutral-400">
                         {t("noScanHistory")}
@@ -1098,13 +1081,11 @@ function BacktestContent() {
 
                 {!datesLoading && datesState.dates.length > 0 && (
                     <>
-                        {/* ── 공통 필터 바 (뷰 탭 위) ── */}
                         {!loadingList && historicalList.length > 0 && (() => {
                             const hasAnyFilter = filterStrategies.size > 0 || minMarketCap > 0 || excludeHoldings || excludeDeficit || searchQuery !== '' || filterNcav !== 'all' || filterReturn !== 'all' || filterPbr !== 'all' || filterPer !== 'all';
                             const resetAll = () => { setFilterStrategies(new Set()); setMinMarketCap(0); setExcludeHoldings(false); setExcludeDeficit(false); setSearchQuery(''); setFilterNcav('all'); setFilterReturn('all'); setFilterPbr('all'); setFilterPer('all'); };
                             return (
                             <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
-                                {/* ── 전략 필터 (전체 9종) ── */}
                                 <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-neutral-100 dark:border-border-subtle-dark">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider shrink-0">{t("strategy")}</span>
@@ -1152,9 +1133,7 @@ function BacktestContent() {
                                         )}
                                     </div>
                                 </div>
-                                {/* ── 수치 필터 바 ── */}
                                 <div className="px-5 sm:px-6 py-3 flex flex-wrap items-center gap-2">
-                                    {/* 검색 */}
                                     <div className="relative">
                                         <input
                                             type="text"
@@ -1168,7 +1147,6 @@ function BacktestContent() {
                                         )}
                                     </div>
 
-                                    {/* NCAV */}
                                     <div className="flex">
                                         {(['all', '0.5', '0.7', '1.0'] as const).map((v, idx) => (
                                             <button key={v} onClick={() => setFilterNcav(v)}
@@ -1181,7 +1159,6 @@ function BacktestContent() {
                                         ))}
                                     </div>
 
-                                    {/* 수익률 */}
                                     {!isLatestDate && currentPriceMap.size > 0 && (
                                         <div className="flex">
                                             {(['all', 'win', 'loss'] as const).map((v, idx) => (
@@ -1200,7 +1177,6 @@ function BacktestContent() {
                                         </div>
                                     )}
 
-                                    {/* PBR */}
                                     <div className="flex">
                                         {(['all', '0.3', '0.5', '0.7'] as const).map((v, idx) => (
                                             <button key={v} onClick={() => setFilterPbr(v)}
@@ -1213,7 +1189,6 @@ function BacktestContent() {
                                         ))}
                                     </div>
 
-                                    {/* PER */}
                                     <div className="flex">
                                         {(['all', '5', '10', '15'] as const).map((v, idx) => (
                                             <button key={v} onClick={() => setFilterPer(v)}
@@ -1226,7 +1201,6 @@ function BacktestContent() {
                                         ))}
                                     </div>
 
-                                    {/* 고급 필터 토글 */}
                                     <button
                                         onClick={() => setFilterOpen(o => !o)}
                                         className={cn(
@@ -1245,12 +1219,10 @@ function BacktestContent() {
                                         )}
                                     </button>
 
-                                    {/* 전체 초기화 */}
                                     {hasAnyFilter && (
                                         <button onClick={resetAll} className="text-[10px] text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 underline ml-0.5">{t("resetAll")}</button>
                                     )}
 
-                                    {/* 결과 종목 수 — 필터 적용 시 강조 */}
                                     <div className={cn(
                                         "ml-auto flex items-baseline gap-1 px-2.5 py-1 rounded-lg border",
                                         hasAnyFilter
@@ -1268,7 +1240,6 @@ function BacktestContent() {
                                     </div>
                                 </div>
 
-                                {/* ── 적용된 조건 칩 — 무엇이 걸려있는지 한눈에 ── */}
                                 {(() => {
                                     const chips: { key: string; label: string; clear: () => void }[] = [];
                                     if (searchQuery)        chips.push({ key: 'q',    label: t("searchChip", { query: searchQuery }), clear: () => setSearchQuery('') });
@@ -1293,10 +1264,8 @@ function BacktestContent() {
                                     );
                                 })()}
 
-                                {/* ── 고급 필터 확장 패널 ── */}
                                 {filterOpen && (
                                     <div className="px-5 sm:px-6 pb-4 pt-3 border-t border-neutral-100 dark:border-border-subtle-dark flex flex-wrap items-center gap-x-5 gap-y-3">
-                                        {/* 시가총액 */}
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">{t("marketCap")}</span>
                                             {MKTCAP_PRESETS.map(p => (
@@ -1313,7 +1282,6 @@ function BacktestContent() {
                                             ))}
                                         </div>
                                         <div className="w-px h-4 bg-neutral-200 dark:bg-surface-dark-elevated hidden sm:block" />
-                                        {/* 제외 조건 */}
                                         <div className="flex items-center gap-4 flex-wrap">
                                             <span className="text-[10px] font-extrabold text-neutral-400 uppercase tracking-wider">{t("exclude")}</span>
                                             {[
@@ -1332,7 +1300,6 @@ function BacktestContent() {
                             );
                         })()}
 
-                        {/* ── View Tabs ── */}
                         <div className="flex items-end gap-0 border-b border-neutral-200 dark:border-border-subtle-dark -mb-2">
                             {(['history', 'portfolio', 'stocks'] as const).map(tab => {
                                 const labels = { history: t("tab.history"), portfolio: t("tab.portfolio"), stocks: t("tab.stocks") };
@@ -1351,7 +1318,6 @@ function BacktestContent() {
                                     </button>
                                 );
                             })}
-                            {/* 병합조정 토글 — 비최신일 + 현재가 로드됐을 때만 표시 */}
                             {!isLatestDate && !loadingCurrentPrices && currentPriceMap.size > 0 && (
                                 <div className="ml-auto pb-2 flex items-center gap-1.5">
                                     <button
@@ -1369,7 +1335,6 @@ function BacktestContent() {
                             )}
                         </div>
 
-                        {/* ── 탭 사용 설명 ── */}
                         {(() => {
                             const help = { title: t(`help.${viewTab as ViewTabId}.title`), desc: t(`help.${viewTab as ViewTabId}.desc`) };
                             return (
@@ -1383,11 +1348,9 @@ function BacktestContent() {
                             );
                         })()}
 
-                        {/* ── 히스토리 탭 ── */}
                         {viewTab === 'history' && (
                         <>
 
-                        {/* ── Bar Chart ── */}
                         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark p-5 shadow-sm">
                             <div className="flex items-center gap-2 mb-4">
                                 <p className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
@@ -1420,7 +1383,6 @@ function BacktestContent() {
                                         dataKey="total_cnt"
                                         radius={[3, 3, 0, 0]}
                                         cursor="pointer"
-                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                         onClick={(data: any) => setSelectedDate(data.scan_date)}
                                     >
                                         {chartData.map(entry => (
@@ -1445,7 +1407,6 @@ function BacktestContent() {
                             )}
                         </div>
 
-                        {/* ── Summary Cards ── */}
                         {stats && !loadingList && (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 {[
@@ -1475,7 +1436,6 @@ function BacktestContent() {
                         </>
                         )}
 
-                        {/* ── 포트폴리오 탭 ── */}
                         {viewTab === 'portfolio' && (
                         <>
                             {loadingPortfolio ? (
@@ -1514,7 +1474,6 @@ function BacktestContent() {
                                 </div>
                             )}
 
-                            {/* ── 종목별 수익률 스냅샷 (포트폴리오 탭 하단) ── */}
                             {!loadingPortfolio && currentPriceMap.size > 0 && (
                                 <>
                                     <div className="border-t border-neutral-200 dark:border-border-subtle-dark pt-4">
@@ -1538,11 +1497,9 @@ function BacktestContent() {
                         </>
                         )}
 
-                        {/* ── 종목 목록 탭 ── */}
                         {viewTab === 'stocks' && (
                         <>
 
-                        {/* ── Table ── */}
                         <div className="bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden shadow-sm">
                             <div className="px-5 sm:px-6 py-4 border-b border-neutral-100 dark:border-border-subtle-dark flex items-center gap-3">
                                 <p className="text-sm font-black text-neutral-900 dark:text-white">
@@ -1582,9 +1539,7 @@ function BacktestContent() {
                                 </p>
                             ) : (
                                 <>
-                                    {/* ── Desktop table ── */}
                                     <div className="hidden md:block overflow-x-auto">
-                                        {/* Header */}
                                         <div className={cn(
                                             "grid gap-4 items-center px-6 py-3.5 bg-[#fcfaf7] dark:bg-surface-dark border-b border-neutral-200 dark:border-border-subtle-dark",
                                             isLatestDate
@@ -1601,7 +1556,6 @@ function BacktestContent() {
                                             <div />
                                         </div>
 
-                                        {/* Rows */}
                                         {sortedList.map(item => {
                                             const curPrice  = currentPriceMap.get(item.ticker);
                                             const returnPct = !isLatestDate && curPrice && item.last_price > 0
@@ -1624,13 +1578,11 @@ function BacktestContent() {
                                                         )}
                                                         onClick={() => openStockHistory(isExpanded ? null : item.ticker)}
                                                     >
-                                                        {/* 종목명 */}
                                                         <div className="min-w-0">
                                                             <p className="font-bold text-sm truncate leading-tight">{item.name}</p>
                                                             <p className="text-[11px] text-neutral-400 font-mono mt-0.5 tracking-wider">{item.ticker}</p>
                                                         </div>
 
-                                                        {/* 전략 배지 */}
                                                         {(() => {
                                                             const strats = resolveAllStrategies(item);
                                                             return (
@@ -1649,7 +1601,6 @@ function BacktestContent() {
                                                             );
                                                         })()}
 
-                                                        {/* NCAV 비율 */}
                                                         <div className="text-right">
                                                             <span className={cn(
                                                                 "text-sm font-mono font-black tabular-nums",
@@ -1661,14 +1612,12 @@ function BacktestContent() {
                                                             </span>
                                                         </div>
 
-                                                        {/* 기준일 주가 */}
                                                         <div className="text-right">
                                                             <span className="text-sm font-mono text-neutral-700 dark:text-neutral-300 tabular-nums">
                                                                 {item.last_price > 0 ? item.last_price.toLocaleString() : '—'}
                                                             </span>
                                                         </div>
 
-                                                        {/* 수익률 */}
                                                         {!isLatestDate && (
                                                             <div className="text-right">
                                                                 {returnPct !== null ? (
@@ -1686,21 +1635,18 @@ function BacktestContent() {
                                                             </div>
                                                         )}
 
-                                                        {/* PBR */}
                                                         <div className="text-right">
                                                             <span className="text-sm font-mono text-neutral-600 dark:text-neutral-300 tabular-nums">
                                                                 {safeNum(item.pbr) > 0 ? safeNum(item.pbr).toFixed(2) : '—'}
                                                             </span>
                                                         </div>
 
-                                                        {/* PER */}
                                                         <div className="text-right">
                                                             <span className="text-sm font-mono text-neutral-600 dark:text-neutral-300 tabular-nums">
                                                                 {safeNum(item.per) > 0 ? safeNum(item.per).toFixed(1) : '—'}
                                                             </span>
                                                         </div>
 
-                                                        {/* Expand toggle */}
                                                         <div className="flex justify-end">
                                                             <ChevronRight
                                                                 size={14}
@@ -1731,7 +1677,6 @@ function BacktestContent() {
                                         })}
                                     </div>
 
-                                    {/* ── Mobile cards ── */}
                                     <div className="md:hidden divide-y divide-neutral-100 dark:divide-border-subtle-dark">
                                         {sortedList.map(item => {
                                             const curPrice  = currentPriceMap.get(item.ticker);

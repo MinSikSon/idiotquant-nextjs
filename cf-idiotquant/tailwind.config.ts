@@ -1,5 +1,5 @@
 const config = {
-  darkMode: ["class"], // class 기반으로 제어
+  darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -97,8 +97,6 @@ const config = {
           card: "rgb(var(--service-panel-rgb) / <alpha-value>)",
           hover: "rgb(var(--service-hover-rgb) / <alpha-value>)",
           muted: "rgb(var(--service-soft-rgb) / <alpha-value>)",
-          // 테두리는 아래 border-subtle.dark 와 같은 값이다. 이름이 둘인 것은
-          // 역사적 이유이고, 값이 갈라지면 안 된다 — 아래 주석 참고.
           border: "rgb(var(--service-line-rgb) / <alpha-value>)",
           elevated: "rgb(var(--service-elevated-rgb) / <alpha-value>)",
         },

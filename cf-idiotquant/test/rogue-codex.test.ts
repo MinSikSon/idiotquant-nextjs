@@ -1,11 +1,3 @@
-// 아이템 도감 (Item Codex) & 최단 거리 통로 테스트
-//
-// 1. 현재 게임의 82종 아이템 (무기 22, 방어구 9, 주문서 10, 물약 9, 반지 14, 지팡이 11, 그 밖 7)
-// 2. 5단계 해금 모델 (0 미발견, 1 목격, 2 획득, 3 식별, 4 통달)
-// 3. 미식별 정보 누출 차단 (스탯/층/피해 미공개)
-// 4. 통달 조건 (무기 20킬, 방어구 1000걸음, 소모품 5회, 지팡이 15회, 반지 1000걸음, 식량/증표 즉시)
-// 5. 판을 넘어 영구 보존 및 판 단위 초기화 격리
-// 6. 방과 방 사이 최단 거리 연결 및 직통 연결
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -58,15 +50,13 @@ test("도감은 현재 게임의 112종 아이템을 7개 카테고리로 나눈
     assert.match(sting.flavor, /20%/, "스팅의 희귀 시작 확률을 설명하지 않는다");
     assert.match(itemCodexStats(sting), /오크 감지 5칸/, "스팅의 감지 범위가 도감에 없다");
 
-    // 각 카테고리 정의 항목과 일치하는지 확인
-    assert.equal(Object.keys(WEAPONS).length, 31); // 드랍 불가 시작 장비도 종류 표에는 남는다
+    assert.equal(Object.keys(WEAPONS).length, 31);
     assert.equal(Object.keys(ARMORS).length, 9);
-    assert.equal(Object.keys(SCROLLS).length, 12); // 빈 종이와 모루 제작용 충전 주문서 포함
+    assert.equal(Object.keys(SCROLLS).length, 12);
     assert.equal(Object.keys(POTIONS).length, 10);
     assert.equal(Object.keys(RINGS).length, 26);
     assert.equal(Object.keys(WANDS).length, 14);
 
-    // ── 바닥에 안 떨어지는 곡괭이는 층 띠 대신 어디서 오는지를 적는다(「1–26층」은 거짓말이다)
     {
         const pick = CODEX_ENTRIES.find((e) => e.key === "weapon:pick-axe");
         assert.ok(pick, "곡괭이가 도감에 없다");
@@ -76,31 +66,25 @@ test("도감은 현재 게임의 112종 아이템을 7개 카테고리로 나눈
 
 test("5단계 해금 판정이 정확하다 (0 미발견 -> 1 목격 -> 2 획득 -> 3 식별 -> 4 통달)", () => {
     const s = newGame(101);
-    // 기본 시작 시 철퇴, 사슬 고리 갑옷, 식량은 식별 상태
     const daggerEntry = CODEX_ENTRIES.find((e) => e.key === "weapon:dagger")!;
     assert.ok(daggerEntry);
 
-    // 1. 미발견 (0)
     delete s.seenItems["weapon:dagger"];
     delete s.itemCodex["weapon:dagger"];
     delete s.known["weapon:dagger"];
     s.heroes[0].pack = s.heroes[0].pack.filter((it) => it.type !== "dagger");
     assert.equal(itemCodexStage(daggerEntry, s), 0);
 
-    // 2. 목격 (1)
     s.seenItems["weapon:dagger"] = true;
     assert.equal(itemCodexStage(daggerEntry, s), 1);
 
-    // 3. 획득 (2)
     s.heroes[0].pack.push(makeItem("weapon", "dagger", 888, -1, -1));
     assert.equal(itemCodexStage(daggerEntry, s), 2);
 
-    // 4. 식별 (3)
     s.itemCodex["weapon:dagger"] = true;
     s.itemUsage["weapon:dagger"] = 5;
     assert.equal(itemCodexStage(daggerEntry, s), 3);
 
-    // 5. 통달 (4) - 무기는 20킬
     s.itemUsage["weapon:dagger"] = 20;
     assert.equal(itemCodexStage(daggerEntry, s), 4);
 });
@@ -139,7 +123,6 @@ test("통달 목표 수치가 기획안과 일치한다", () => {
 });
 
 test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기록된다", () => {
-    // 1. 물약 마시기 -> 식별 및 사용 횟수 증가
     {
         const s = newGame(202);
         const pot = makeItem("potion", "healing", 901, -1, -1);
@@ -153,7 +136,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         assert.equal(after.itemUsage["potion:healing"], beforeUses + 1);
     }
 
-    // 2. 주문서 읽기 -> 식별 및 사용 횟수 증가
     {
         const s = newGame(203);
         const scr = makeItem("scroll", "teleport", 902, -1, -1);
@@ -166,7 +148,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         assert.equal(after.itemUsage["scroll:teleport"], beforeUses + 1);
     }
 
-    // 3. 지팡이 쏘기 -> 식별 및 발사 횟수 증가
     {
         const s = newGame(204);
         const wand = makeItem("wand", "slow monster", 903, -1, -1);
@@ -174,7 +155,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         wand.letter = "x";
         s.heroes[0].pack.push(wand);
 
-        // 몬스터 배치
         const mx = s.heroes[0].x + 1;
         const my = s.heroes[0].y;
         s.level.tiles[idx(mx, my)] = T.FLOOR;
@@ -188,7 +168,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         assert.equal(after.itemUsage["wand:slow monster"], beforeUses + 1);
     }
 
-    // 4. 무기 킬 -> 해당 무기 킬 수 증가
     {
         const s = newGame(205);
         const dagger = makeItem("weapon", "dagger", 904, -1, -1);
@@ -198,7 +177,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         s.heroes[0].pack.push(dagger);
         const sWield = perform(s, { t: "wield", letter: "w" });
 
-        // 적 배치
         const mx = sWield.heroes[0].x + 1;
         const my = sWield.heroes[0].y;
         sWield.level.tiles[idx(mx, my)] = T.FLOOR;
@@ -211,10 +189,8 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         assert.equal(sKill.itemUsage["weapon:dagger"], beforeKills + 1);
     }
 
-    // 5. 착용 상태 이동 -> 갑옷 및 반지 걸음 수 증가
     {
         const s = newGame(206);
-        // 사슬 고리 갑옷 착용 상태에서 이동
         const armor = s.heroes[0].pack.find((it) => it.id === s.heroes[0].armorId);
         assert.ok(armor);
 
@@ -226,7 +202,6 @@ test("게임 플레이 중 액션에 따라 숙련도와 식별이 정확히 기
         const beforeArmorSteps = sRing.itemUsage[`armor:${armor!.type}`] ?? 0;
         const beforeRingSteps = sRing.itemUsage["ring:regeneration"] ?? 0;
 
-        // 1보 이동
         const targetX = sRing.heroes[0].x + 1;
         const targetY = sRing.heroes[0].y;
         sRing.level.tiles[idx(targetX, targetY)] = T.FLOOR;
@@ -247,9 +222,7 @@ test("새 판을 시작해도 식별과 숙련도는 이어받고 시야 목격(
     assert.equal(s.itemUsage["weapon:dagger"], 25);
     assert.equal(s.itemUsage["scroll:magic mapping"], 3);
 
-    // 새 판에서는 seenItems가 초기화된 후 시작 시야만 반영
     assert.ok(s.seenItems);
-    // 아직 보지 못한 아이템은 seenItems에 없음
     assert.equal(s.seenItems["weapon:baphomet sword"], undefined);
 });
 
@@ -258,11 +231,9 @@ test("모든 방 사이의 통로는 최단 거리로 연결되며 고립된 방
         const s = newGame(seed);
         const { level } = s;
 
-        // 실제 존재하는 방들의 바닥이 모두 연결되어 있는지 확인
         const realRooms = level.rooms.filter((r) => !r.gone);
         assert.ok(realRooms.length >= 4, "방 개수가 너무 적음");
 
-        // 첫 번째 방의 바닥 좌표에서 BFS 탐색으로 모든 방에 도달 가능한지 검증
         const startRoom = realRooms[0];
         const startX = startRoom.x + 1;
         const startY = startRoom.y + 1;
@@ -288,7 +259,6 @@ test("모든 방 사이의 통로는 최단 거리로 연결되며 고립된 방
             }
         }
 
-        // 모든 방의 내부 바닥 좌표 중 최소 한 칸 이상에 도달할 수 있는지 검증
         for (const room of realRooms) {
             let reached = false;
             for (let y = room.y + 1; y < room.y + room.h - 1; y++) {
@@ -305,17 +275,10 @@ test("모든 방 사이의 통로는 최단 거리로 연결되며 고립된 방
     }
 });
 
-// 도감은 **대의 수**를 적는다 — `0d0` 을 걸러 내면 안 된다.
-//
-// 아쿠에이터는 `damage` 가 `["0d0","0d0"]` 이다. 대가 둘이고 대마다 갑옷을 한 칸 녹이므로
-// **한 턴에 두 칸**이 녹는다. 그런데 도감이 `0d0` 을 걸러 버려서 「Dmg 없음」이라고 적었고,
-// 왜 두 칸이 녹는지가 **판 어디에도 안 적힌** 상태였다. 무엇을 하는 수법인지는 여전히
-// 당해 봐야 열린다(`special`) — 여기 거는 것은 **대가 몇 번인가**뿐이다.
 test("도감은 특수 공격도 대의 수로 적는다", async () => {
     const { bestiaryRows } = await import("@/lib/rogue/game");
     const { MONSTERS } = await import("@/lib/rogue/monsters");
 
-    // ── 표가 먼저다 — 아쿠에이터는 대가 둘이다
     assert.deepEqual(MONSTERS.A.damage, ["0d0", "0d0"], "아쿠에이터의 대가 둘이 아니다 — 아래 주장이 뜻을 잃는다");
 
     const rows = bestiaryRows({ A: 3, T: 2 }, { A: 1 });
@@ -324,6 +287,5 @@ test("도감은 특수 공격도 대의 수로 적는다", async () => {
 
     assert.equal(aquator.damage.length, 2, `아쿠에이터의 대가 ${aquator.damage.length} 개로 적힌다 — 두 칸이 녹는 까닭이 화면에 안 남는다`);
     assert.deepEqual(aquator.damage, ["0d0", "0d0"], "특수 공격이 걸러졌다");
-    // 피해를 주는 놈은 지금까지처럼 주사위가 그대로 적힌다.
     assert.deepEqual(troll.damage, MONSTERS.T.damage, "피해 주사위가 달라졌다");
 });

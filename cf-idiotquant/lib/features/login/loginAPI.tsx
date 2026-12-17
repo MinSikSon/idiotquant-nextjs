@@ -6,13 +6,12 @@ export const setLoginStatus: any = async () => {
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/login/`
     const options: RequestInit = {
-        method: "POST", // GET -> OPTION -> POST
-        credentials: "include",  // include credentials (like cookies) in the request
+        method: "POST",
+        credentials: "include",
         headers: {
             "content-type": "application/json; utf-8",
             "authToken": authToken,
         },
-        // body: JSON.stringify({})
     };
     const res = await fetch(url, options);
 
@@ -28,7 +27,7 @@ export const setLogoutStatus: any = async (startList: string[]) => {
     }
     const options: RequestInit = {
         method: "POST",
-        credentials: "include",  // include credentials (like cookies) in the request
+        credentials: "include",
         headers: {
             "content-type": "application/json; utf-8",
             ...additionalHeaders,
@@ -46,8 +45,8 @@ export const postKakaoMessage: any = async (kakaoMessage: KakaoMessage) => {
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/kakao/message`
     const options: RequestInit = {
-        method: "POST", // GET -> OPTION -> POST
-        credentials: "include",  // include credentials (like cookies) in the request
+        method: "POST",
+        credentials: "include",
         headers: {
             "content-type": "application/json; utf-8",
             "authToken": authToken,

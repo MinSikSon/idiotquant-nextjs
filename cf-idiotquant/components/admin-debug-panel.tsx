@@ -1,7 +1,5 @@
 "use client";
 
-// 관리자에게만 뜨는 디버그 시트. 실패한 /api/proxy 요청의 원문을 개발자 도구 없이 본다.
-// 띄울지는 navigation.tsx 가 실제 역할(realAdmin)로 정한다. 이 파일은 권한을 판단하지 않는다.
 
 import { useEffect, useState } from "react";
 import type { Session } from "next-auth";

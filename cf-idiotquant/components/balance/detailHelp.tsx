@@ -28,7 +28,6 @@ export function DetailHelp({ label, children }: { label: string; children: React
     const closeOnLeave = (event: PointerEvent) => {
         if (!pinned.current && !inside(event.relatedTarget)) setOpen(false);
     };
-    // 단추를 떠나도 설명 쪽으로 가는 동안은 열어 둔다. 비스듬히 가면 둘 사이 빈 곳을 지나기 때문이다.
     const leaveTrigger = (event: PointerEvent) => {
         if (!pinned.current && !inside(event.relatedTarget)) leftAt.current = [event.clientX, event.clientY];
     };

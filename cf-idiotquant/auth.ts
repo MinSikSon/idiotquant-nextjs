@@ -10,9 +10,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req: any) => {
     const localToken = process.env.LOCAL_AUTH_D1_TOKEN;
     const db = localUrl && localToken ? localAuthDatabase(localUrl, localToken) : env?.DB || env?.db;
 
-    // 이 블록은 요청마다 돈다 — 다섯 줄짜리 디버그를 남겨두면 로그가 그것만으로 찬다.
-    // 게다가 db 바인딩 객체를 통째로 찍고 있었다. 정말 알아야 할 것(설정이 빠졌는가)만
-    // 아래에서 오류로 남긴다.
     if (!db && node_env !== "development") {
         console.error("CRITICAL: D1 binding is missing — 세션이 저장되지 않습니다.");
     }
@@ -23,7 +20,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth((req: any) => {
 
     return {
         ...authConfig,
-        secret: env?.AUTH_SECRET, // 💡 명시적 주입
+        secret: env?.AUTH_SECRET,
         trustHost: true,
         basePath: "/api/auth",
         adapter: db ? D1Adapter(db) : undefined,

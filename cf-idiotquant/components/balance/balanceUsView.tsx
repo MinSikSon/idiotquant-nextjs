@@ -97,7 +97,7 @@ import { cn } from "@/lib/utils";
 function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
   const t = useTranslations("balanceView");
   const tb = useTranslations("balance");
-  const isBuy = item.sll_buy_dvsn_cd_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+  const isBuy = item.sll_buy_dvsn_cd_name?.includes("매수") ||
     item.sll_buy_dvsn_cd === "02";
   const hasPartialFill = Number(item.ft_ccld_qty || 0) > 0;
 
@@ -152,7 +152,7 @@ function OverseasOrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
       <td className="py-3.5 px-4 text-center">
         <span className={cn(
           "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide",
-          item.prcs_stat_name?.includes("체결") || item.prcs_stat_name?.includes("완료") // i18n-ignore 증권사가 주는 한글 값
+          item.prcs_stat_name?.includes("체결") || item.prcs_stat_name?.includes("완료")
 
             ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
             : isNccs
@@ -287,7 +287,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   }, [balanceKey, dispatch]);
   useBalanceAutoRefresh(autoRefresh, refreshBalance);
 
-  // StockListTable(memo)에 전달되는 핸들러 — useCallback으로 참조 고정해 잔고 자동새로고침 등에서 테이블 재렌더 방지
   const doTokenPlusAll = useCallback((num: number) => dispatch(reqPostUsCapitalTokenPlusAll({ key: balanceKey, num })), [dispatch, balanceKey]);
   const doTokenPlusOne = useCallback((num: number, ticker: string) => { if (ticker) dispatch(reqPostUsCapitalTokenPlusOne({ key: balanceKey, num, ticker })); }, [dispatch, balanceKey]);
   const doTokenMinusAll = useCallback((num: number) => dispatch(reqPostUsCapitalTokenMinusAll({ key: balanceKey, num })), [dispatch, balanceKey]);
@@ -532,8 +531,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
       title={t("usPortfolio")}
       headerExtra={
         <>
-          {/* 상태를 모를 때(null) 버튼을 아예 빼면, 조회가 끝나는 몇 초 뒤 헤더에 버튼이
-              불쑥 끼어들며 레이아웃이 밀린다. 자리는 처음부터 지키고 비활성으로만 둔다. */}
           <button
             onClick={handleToggleTrading}
             disabled={tradingStatus.state === "pending" || tradingStatus.US === null}
@@ -785,7 +782,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
               <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("orderNote")}<span className="block md:hidden">{t("tapDetail")}</span><span className="hidden md:inline">{t("scrollDetail")}</span></p>
               <MobileOrderList
                 orders={(viewerTab === "ccnl" ? kiCcnl.output ?? [] : kiNccs.output ?? []).map(item => {
-                    const buy = item.sll_buy_dvsn_cd_name?.includes("매수") || // i18n-ignore 증권사가 주는 한글 값
+                    const buy = item.sll_buy_dvsn_cd_name?.includes("매수") ||
                        item.sll_buy_dvsn_cd === "02";
                     return {
                       id: item.odno, name: item.prdt_name, buy,
