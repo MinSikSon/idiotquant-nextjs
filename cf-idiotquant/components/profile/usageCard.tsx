@@ -1,12 +1,5 @@
 "use client";
 
-// 오늘 Cloudflare 무료 한도를 얼마나 썼는가 (관리자 전용).
-//
-// 이틀 연속으로 D1 하루 한도를 넘겨 로그인이 통째로 막혔는데, 넘기 전까지 아무 신호가
-// 없었던 것이 문제의 절반이었다. 멎고 나서야 알았다. 그래서 남은 양을 여기서 본다.
-//
-// 화면은 막대 넷이 전부다. 그래프 라이브러리도, 기간 선택도 없다 — 알고 싶은 것은
-// "오늘 넘길 것 같은가" 하나뿐이고, 거기에 더 붙이면 매번 읽어야 할 것이 늘어난다.
 
 import { Gauge } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -29,7 +22,6 @@ const ROWS = [
     { key: "kvWrites", unit: "times" },
 ] as const;
 
-/** 80% 를 넘으면 노랑, 다 쓰면 빨강. 색이 곧 "오늘 넘길 것 같은가" 의 답이다. */
 function toneOf(pct: number) {
     if (pct >= 100) return { bar: "bg-red-500", text: "text-red-600 dark:text-red-400" };
     if (pct >= 80) return { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-500" };

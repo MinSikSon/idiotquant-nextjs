@@ -3,13 +3,6 @@ import Link from 'next/link';
 import { ArrowRight, Filter, Search, Calculator } from 'lucide-react';
 import { STRATEGY_PRESETS_CLIENT } from '@/lib/constants/strategies';
 
-// "퀀트" 를 검색해 들어온 사람이 읽는 글.
-//
-// **서버 컴포넌트다.** 이 페이지의 값은 글 자체라, 자바스크립트가 실행돼야 글이 보이면
-// 크롤러에게도 사람에게도 늦다. 상태도 클릭도 없으므로 "use client" 를 붙이지 않는다.
-//
-// 전략 표는 `STRATEGY_PRESETS_CLIENT` 를 그대로 읽는다 — 스크리너가 쓰는 그 기준이다.
-// 여기에 기준을 다시 적으면 언젠가 둘이 어긋나고, 그때 이 글은 거짓말이 된다.
 
 
 

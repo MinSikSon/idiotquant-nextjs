@@ -1,32 +1,3 @@
-/**
- * 싸움 — **D&D식 명중 굴림과 깎는 갑옷.**
- *
- * ```
- *   때리는 쪽 = d20 + 숙련 + 능력 보정 + 손질
- *   명중 난이도 = 11 + 수비 보정
- *   맞았다    = 때리는 쪽 ≥ 명중 난이도          ← 때리는 쪽만 굴린다
- *   공격력    = 무기 주사위 + 능력 보정 + 손질
- *   피해      = 공격력 − 상대의 방어력           ← 0 밑은 0, 완전히 막힌다
- * ```
- *
- * 갑옷은 **안 맞게 해 주는 것이 아니라 덜 아프게 해 주는 것**이다. 명중 난이도에는
- * 숙련 기반 수비 보정만 쓰므로, 갑옷을 명중과 피해에서 두 번 세지 않는다.
- *
- * **여러 대를 때리는 놈은 대마다 따로 깎인다.** 트롤의 세 대는 방어력을 세 번 만난다 —
- * 갑옷이 다중 공격에 특히 세게 듣는 자리이고, 그것이 판금을 입을 까닭이 된다.
- *
- * 같이 오는 것 넷:
- *
- *   · **최종 명중값 20 이상은 치명타** — 명중 난이도와 무관하게 맞고 **공격력 주사위를 두 번** 굴린다
- *     (보정은 한 번). 갑옷은 그래도 깎는다.
- *   · **자연 1 은 대실패** — 보정이 아무리 커도 빗나간다.
- *   · **유리/불리** — 때리는 쪽이 d20 을 두 번 굴려 높은/낮은 쪽을 쓴다. 자는 놈을 치면
- *     유리, 눈이 멀거나 헷갈리면 불리.
- *   · **능력 보정 = (능력치 − 10) ÷ 2 내림**, **숙련 = 2 + (레벨−1) ÷ 4 내림.**
- *
- * 특수 공격(0d0)은 피해 대신 **다른 것을 가져간다** — 금화·물건·갑옷·정신. 그 목록이
- * Rogue 를 Rogue 로 만드는 자리라 피해 없는 몬스터도 무섭다.
- */
 
 import {
     Rng,
@@ -48,8 +19,6 @@ import {
     proficiency,
 } from "./dnd";
 
-// 방어력으로 옮기는 자리는 `items.ts` 에 있다(갑옷의 값이라서). 싸움 쪽에서 찾는 것이
-// 자연스러운 이름이라 여기서 그대로 다시 내보낸다.
 export { defenseOf };
 import {
     equippedArmor,
@@ -83,14 +52,6 @@ import {
     walkable,
 } from "./types";
 
-/**
- * **계산을 보여 주는 줄**은 이 표시로 시작한다.
- *
- * 화면 위 두 줄 띠는 마지막 두 줄만 보여 준다. 계산 줄이 거기 섞이면 띠가 산수로
- * 가득 차고 **무슨 일이 났는지가 밀려난다.** 그래서 띠는 이 표시가 붙은 줄을 걸러
- * 내고, 기록 판만 전부 보여 준다. 엔진이 붙이고 화면이 읽는다 — 화면이 「이건
- * 계산 줄이군」 하고 다시 판단하지 않게.
- */
 export const DETAIL = "· ";
 
 export function isDetail(line: string): boolean {
@@ -117,7 +78,6 @@ export interface Term {
     n: number;
     why: string;
     showZero?: boolean;
-    /** 별도로 굴린 보너스 주사위의 눈. 치명타 로그에서 굴림을 숨기지 않는다. */
     rolled?: number[];
 }
 
@@ -139,12 +99,10 @@ function terms(list: Term[]): string {
         .join("");
 }
 
-/** 도감에 오른 종인가 — **잡아 본 적이 있어야 숫자를 준다.** */
 export function seenBefore(state: GameState, m: Monster): boolean {
     return (state.bestiary[m.def.ch] ?? 0) > 0;
 }
 
-/** `13(d20 굴림)` — 유리·불리면 두 눈과 고른 쪽까지. */
 function rollEyes(a: Attack): string {
     const eyes =
         a.luck === "normal"
@@ -153,30 +111,12 @@ function rollEyes(a: Attack): string {
     return eyes;
 }
 
-/** 공격 굴림이 무엇으로 끝났나 — 치명타·대실패는 따로 말한다. */
 export function outcomeOf(a: Attack): string {
     if (a.crit) return "치명타!";
     if (a.fumble) return "대실패";
     return a.hit ? "맞았다" : "빗나갔다";
 }
 
-/**
- * 명중 굴림 한 줄 — 결과와 산식을 두 줄로 적는다.
- *
- * ```
- * · 명중 나 d20 13 +2숙련 +3힘 +2장검 = 20  vs  트롤 d20 7 +3숙련 = 10  → 맞았다
- * · 명중 나 d20 20  vs  트롤 d20 18 +3숙련 = 21  → 치명타!
- * · 명중 나 d20 6, 14 (유리 → 14) +2숙련 = 16  vs  에뮤 d20 9 +?  → 맞았다
- * ```
- *
- * **줄 앞에 무슨 굴림인지를 적는다.** 안 적으면 `d20` 만 덩그러니 남아 「이 스무면체가
- * 무엇을 정하는 건가」를 읽는 사람이 알 수 없다 — 실제로 그 물음을 들었다. 이 게임에서
- * d20 이 도는 자리는 **명중 하나뿐**이고, 공격력은 무기 주사위(`2d4` 따위)가 돈다.
- *
- * **상대의 보정은 아는 종에게만 적는다.** 그것은 곧 레벨이고 표의 값이라, 잡아 본 적
- * 없는 종의 것을 보여 주면 「한 마리 잡아야 준다」는 도감 규칙이 뒷문으로 뚫린다. 굴린
- * 눈은 그대로 적는다 — 눈만으로는 아무것도 역산되지 않는다.
- */
 export function attackLine(
     who: string,
     a: Attack,
@@ -187,7 +127,6 @@ export function attackLine(
     return `${DETAIL}명중 굴림: ${who} ${rollEyes(a)}\n  ${a.roll}${add}${bonuses === null ? "=???(합계)" : add ? `=${a.total}` : ""}(${result})`;
 }
 
-/** 여러 번 때리는 놈의 굴림을 한 줄로 — 눈만 늘어놓는다(어느 눈의 합인지 모른다). */
 export function multiAttackLine(
     who: string,
     attacks: Attack[],
@@ -264,8 +203,6 @@ export function monsterDamageLine(
     total: number,
 ): string {
     if (parts.length === 0) return `${DETAIL}피해 굴림: ???(주사위 굴림)\n  ???+???(공격 보정)−${defense}(방어력)=${total}(총 피해)`;
-    // **상대의 보정도 적는다.** 안 적으면 `1d8 → 1 −4방어력 → 3` 처럼 **줄 위에서 셈이
-    // 안 맞는다** — 실제로 그랬다. 숫자가 안 맞는 줄은 기록을 통째로 못 믿게 만든다.
     const add = bonus !== 0 ? `${bonus > 0 ? "+" : "−"}${Math.abs(bonus)}(공격 보정)` : "";
     const cut = defense > 0 ? `−${defense}(방어력)` : "";
     const each = parts
@@ -282,7 +219,6 @@ export function monsterDamageLine(
 
 import { monsterName, spawnMonster } from "./monsters";
 
-/** 검은 푸딩은 철 타격을 견디면 갈라진다. 두 몸은 체력과 경험치를 나눠 갖는다. */
 function splitOnIron(state: GameState, m: Monster, weapon: Item | undefined, dealt: number, rng: Rng): boolean {
     if (!m.def.traits?.includes("D") || m.cancelled || !weapon || weaponMaterialOf(weapon.type) !== "iron" ||
         dealt <= 0 || m.hp <= 1 || m.maxHp <= 1) return false;
@@ -324,61 +260,33 @@ export interface AttackResult {
     messages: string[];
 }
 
-/**
- * 내가 때릴 때의 유리·불리.
- *
- * · **자는 놈을 친다** → 유리. 5판에서 의식을 잃은 상대를 치면 유리다.
- * · **눈이 멀었거나 헷갈린다** → 불리.
- *
- * 둘 다면 서로 지운다(`luckOf`) — 이것도 5판의 규칙이다.
- */
 export function heroLuck(hero: GameState["heroes"][number], m: Monster): Luck {
     return luckOf([!m.awake], [hero.blind > 0, hero.confused > 0]);
 }
 
-/** 몬스터의 명중 난이도에 쓰는 수비 보정 — 숙련 하나뿐이다. */
 export function monsterDodgeBonus(m: Monster): number {
     const base = proficiency(m.def.level);
     const shadowBonus = m.champion === "shadow" ? 2 : 0;
     return base + shadowBonus;
 }
 
-/** 몬스터의 **방어력** — 맞았을 때 내 공격력에서 빠지는 값. */
 export function monsterDefense(m: Monster): number {
     return defenseOf(m.def.armor);
 }
 
-/**
- * 은에 약한 종(`S`)이 은 무기에 맞으면 더 입는 주사위 — NetHack 의 `rnd(20)`.
- *
- * 무기 주사위와 **따로** 굴려 한 항으로 적는다. 치명타가 이것까지 두 배로 하면 은화살
- * 대성공 한 발이 뱀파이어를 통째로 지운다. 은이 아니거나 약하지 않은 상대에게는
- * **굴리지 않는다** — 난수 흐름이 은을 안 쓴 판과 한 글자도 안 달라진다.
- */
 export const SILVER_BANE = "1d20";
 
-/** 휘두르거나 쏜 것이 은이고, 맞는 놈이 은에 약하면 그 한 항을 굴려 준다. 아니면 `null`. */
 export function silverTerm(m: Monster, weapon: Item | undefined, rng: Rng): Term | null {
     if (!weapon || weaponMaterialOf(weapon.type) !== "silver" || !m.def.traits?.includes("S")) return null;
     return { n: rng.rollDice(SILVER_BANE), why: `은 ${SILVER_BANE}`, showZero: true };
 }
 
-/** 은이 살을 태우는 줄 — 칼로 친 것과 쏜 것이 같은 말을 쓴다. */
 export function silverLine(name: string): string {
     return `은이 ${name}의 살을 태운다!`;
 }
 
-/** 내가 몬스터를 때린다. */
-/** 이도류의 **보조손이 치르는 값** — 명중에 이만큼 불리하다. */
 export const OFF_HAND_HIT = -2;
 
-/**
- * 한 번 휘두른다. `weapon` 이 무엇인지는 부르는 쪽이 정한다.
- *
- * **보조손은 두 가지를 잃는다**: 명중이 `OFF_HAND_HIT` 만큼 불리하고, 피해에 **힘 보정이
- * 안 얹힌다**(D&D 가 그렇다). 그게 없으면 이도류가 그냥 피해 두 배라 한 자루를 쥘
- * 까닭이 사라진다.
- */
 function swing(
     state: GameState,
     hero: Hero,
@@ -389,14 +297,9 @@ function swing(
 ): AttackResult {
     const hitTerms = [
         ...heroHitTerms(hero, weapon),
-        // 같은 종류 두 자루는 맞춰 쥔 이점을 얻는다. 양손 모두의 표시와 굴림은
-        // `heroHitTerms` 하나가 함께 계산한다.
         ...(off ? [{ n: OFF_HAND_HIT, why: "보조손" }] : []),
     ];
     const mName = monsterName(m);
-    // 이도류 기록은 두 줄이 한 짝이라는 것을 즉시 보여야 한다. 공격력 줄은 이미
-    // 주손/보조손으로 갈리므로, 명중 줄도 같은 이름을 써야 `나`와 `보조손`을 머릿속에서
-    // 다시 맞춰 보지 않는다.
     const hand = off ? "보조손" : offHandWeapon(hero) ? "주손" : "나";
     const a = attackRoll(
         hitTerms.reduce((t, b) => t + b.n, 0),
@@ -427,8 +330,6 @@ function swing(
     m.hp -= dealt;
     const advanced = trainWeaponSkill(hero, weapon, d.rolled.reduce((sum, roll) => sum + roll, 0) > 1);
     if (advanced) messages.push(`⚔ ${advanced}에 도달했다.`);
-    // 맞은 순간 깨어난다 — 자던 놈도 이제 쫓아온다. **0 이어도 깨운다**: 갑옷에 튕긴
-    // 것도 맞은 것이고, 안 깨우면 못 뚫는 놈 옆에서 영영 안전해진다.
     m.awake = true;
     const killed = m.hp <= 0;
     // 모르는 종의 산식은 ???로 남긴다. 내 공격력 중간값도 숨겨 상대 방어력 역산을 막는다.
@@ -461,7 +362,6 @@ function swing(
     const damageAt = messages.findIndex(isDetail);
     messages.splice(damageAt < 0 ? 0 : damageAt + 1, 0, attackLine(hand, a, hitTerms));
 
-    // ── 챔피언 피격 특수 반응 ──
     if (m.champion === "blazing") {
         hero.burnTurns = 3;
         messages.push("타오르는 화염이 반사되어 몸에 불이 붙었다! (화상 3턴)");
@@ -471,10 +371,8 @@ function swing(
         state.level.items.push(makeItem("gold", "gold", state.nextItemId++, m.x, m.y, goldDropped));
     }
 
-    // ── 무기 보석 소켓 효과 — **휘두른 그 칼의 보석**이다 ──
     if (weapon?.socketGem === "ruby") {
         m.burnTurns = 3;
-        // **불을 붙인 사람을 적어 둔다** — 화상으로 죽을 때 경험치가 갈 자리다.
         m.burnBy = state.heroes.indexOf(hero);
         messages.push(`루비의 화염이 ${mName}에게 옮겨붙었다! (화상 3턴)`);
     } else if (weapon?.socketGem === "sapphire") {
@@ -537,20 +435,16 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
     const target = state.heroes.length > 1
         ? `${heroIndex + 1}P${hero.nick ? `(${hero.nick})` : ""}`
         : "나";
-    // **내 방어력** — 대마다 이만큼씩 깎인다. 여러 대를 때리는 놈에게 갑옷이 특히 세게
-    // 듣는 자리가 여기다.
     const guard = heroDefense(hero);
     const myDodge = heroDodgeBonus(hero);
     const bonus = monsterHitBonus(m);
     const bonusTerms: Term[] = [{ n: bonus, why: m.champion === "swift" ? "공격+신속" : "공격" }];
-    // **내가 자거나 덫에 걸려 있으면 상대가 유리하다** — 못 움직이는 상대를 치는 것이다.
     const luck = luckOf([hero.asleep > 0 || hero.stuck > 0], []);
     let total = 0;
     let hits = 0;
     let crits = 0;
     let blocked = 0;
     let lastRoll = 0;
-    /** 맞은 대마다 무슨 주사위로 얼마가 나왔고 갑옷을 지나 얼마가 들어왔나. */
     const dealt: { dice: string; rolled: number[]; dealt: number }[] = [];
 
     for (const dice of m.def.damage) {
@@ -573,7 +467,6 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
         hero.hp -= got;
     }
 
-    // ── 챔피언 공격 특수 효과 ──
     if (m.champion === "vampiric" && total > 0) {
         const leech = Math.ceil(total * 0.5);
         m.hp = Math.min(m.maxHp, m.hp + leech);
@@ -584,7 +477,6 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
         messages.push("타오르는 일격에 몸에 불이 붙었다! (화상 3턴)");
     }
 
-    // 계산 줄을 맨 앞에 끼운다 — 특수 공격이 이미 남긴 말보다 먼저 와야 한다.
     if (attacks.length > 0) {
         const seen = seenBefore(state, m);
         const outcome =
@@ -595,12 +487,6 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
             attacks.length === 1
                 ? attackLine(mName, attacks[0], seen ? bonusTerms : null)
                 : multiAttackLine(mName, attacks, seen ? bonusTerms : null);
-        // **잡아 본 종이면 상대의 주사위까지 적는다.** 싸움의 절반이 상대의 차례인데
-        // 그쪽만 속을 안 보여 주면 내가 왜 죽었는지를 기록에서 되짚을 수가 없다. 모르는
-        // 종은 숫자만 — 주사위 표기는 표의 값이라 도감 규칙이 뒷문으로 뚫린다.
-        //
-        // **한 대라도 갑옷에 튕겼으면 0 이어도 적는다.** 갑옷이 일하고 있다는 것이
-        // 이 체계에서 제일 보고 싶은 줄이다.
         const hasDamageLine = total > 0 || blocked > 0;
         if (hasDamageLine) {
             messages.unshift(monsterDamageLine(seen ? dealt : [], monsterDamBonus(m), guard, total));
@@ -631,30 +517,10 @@ export function monsterAttack(state: GameState, m: Monster, hero: Hero, rng: Rng
     };
 }
 
-/**
- * 몬스터의 공격 보정 — D&D 의 **숙련 + 힘** 모양을 레벨 하나로 낸다.
- *
- * 표에는 공격 보정 칸이 따로 없고 레벨만 있다. 5판의 괴물은 대체로 숙련에 능력 보정이
- * 얹힌 값을 쓰므로, 레벨을 그 둘로 나눠 본다 — 레벨 1 짜리가 +3, 용(10)이 +9 다.
- *
- * **내 방어도는 맨몸 10, 판금 17 언저리**라 이 값이 그 폭과 맞물린다. 숫자를 바꾸면
- * `scripts/measure-rogue.mjs` 로 다시 재 볼 것.
- */
 export function monsterHitBonus(m: Monster): number {
     return proficiency(m.def.level) + Math.floor(m.def.level / 2);
 }
 
-/**
- * 몬스터의 **공격력 보정** — 내 쪽의 「힘」에 해당한다.
- *
- * 예전에는 0 이었다. 문턱식일 때는 그래도 됐다 — 갑옷은 맞는가 마는가만 정했고 피해
- * 주사위는 통째로 들어갔으니까. **깎는 갑옷으로 바뀌자 그 0 이 한쪽만 손해 보는 식이
- * 됐다**: 나는 힘과 손질을 얹은 값에서 상대 갑옷을 빼는데, 상대는 맨 주사위에서 내 갑옷을
- * 뺀다. 같은 식이 아니면 「공격력 − 방어력」이 한쪽에만 공평하다.
- *
- * 표에는 공격력 칸이 따로 없고 레벨만 있다. 레벨을 그대로 쓴다 — 레벨 1 짜리가 +1,
- * 트롤(6)이 +6, 용(10)이 +10. 숫자를 바꾸면 `scripts/measure-rogue.mjs` 로 다시 잴 것.
- */
 export function monsterDamBonus(m: Monster): number {
     return m.def.level;
 }
@@ -681,10 +547,7 @@ function freeze(hero: Hero, turns: number): number | null {
 }
 
 function special(state: GameState, m: Monster, hero: Hero, rng: Rng): string[] {
-    // 무력화 지팡이를 맞은 놈은 때리기만 한다. **아무 일도 안 났으니 배울 것도 없다.**
     if (m.cancelled) return [`${m.def.name}이(가) 헛되이 달려든다.`];
-    // **당해 봐야 안다** — 잡는 것과 다른 열쇠다(`GameState.specials`). 빈손으로
-    // 달아난 님프에게서도 배운다. 수법을 본 것이지 잃은 것을 센 것이 아니다.
     const first = (state.specials[m.def.ch] = (state.specials[m.def.ch] ?? 0) + 1) === 1;
     const said = specialEffect(state, m, hero, rng);
     return first ? [...said, `${m.def.name}의 수법을 알았다.`] : said;
@@ -694,12 +557,6 @@ function special(state: GameState, m: Monster, hero: Hero, rng: Rng): string[] {
 function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): string[] {
     switch (m.def.ch) {
         case "A": {
-            // 아쿠에이터 — 갑옷을 녹인다.
-            //
-            // **손질을 0 아래로는 못 녹인다.** 예전에는 바닥이 없어서, 한 마리에게 오래
-            // 붙들리면 `+0` 판금이 `−7` 짜리가 되어 **안 입느니만 못한 갑옷**이 되었다.
-            // 그러면 「벗을까」가 아니라 「이 판은 끝났다」가 되고, 되돌릴 길도 강화
-            // 주문서뿐이다. 깎을 것이 남았을 때만 녹는다 — 맨 갑옷은 더 나빠지지 않는다.
             const armor = equippedArmor(hero);
             if (!armor) return ["아쿠에이터가 헛되이 녹이려 든다."];
             if (hasRing(hero, "maintain armor")) return ["갑옷 유지 반지가 부식을 막았다."];
@@ -708,13 +565,11 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             return ["갑옷이 녹아내렸다!"];
         }
         case "W": {
-            // 망령 — 경험을 빨아먹는다. 레벨은 안 내린다(내리면 최대 체력 계산이 꼬인다).
             const drained = Math.min(hero.exp, rng.between(5, 20));
             hero.exp -= drained;
             return drained > 0 ? ["기운이 빠져나간다."] : ["망령이 스쳐 갔다."];
         }
         case "L": {
-            // 레프러콘 — 금화를 채고 사라진다.
             const stolen = Math.min(hero.gold, rng.between(10, 60 + state.level.depth * 10));
             hero.gold -= stolen;
             m.hp = 0;
@@ -723,9 +578,6 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
                 : ["레프러콘이 빈손으로 달아났다."];
         }
         case "N": {
-            // 님프 — 물건 하나를 채고 사라진다. 쥐고 입은 것은 안 가져간다.
-            // **개수가 있는 것(화살 40대·물약 3병)은 절반만** 채 간다(내림, 한 개짜리는 통째로) —
-            // 뭉치째 가져가면 한 번 스친 것으로 레인저의 화살이 통째로 사라진다.
             const loot = hero.pack.filter((i) => i.id !== hero.weaponId && i.id !== hero.armorId);
             const taken = rng.pick(loot);
             m.hp = 0;
@@ -737,7 +589,6 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             return [`님프가 ${name}을(를) 채 갔다!${left > 0 ? ` (${left}개 남음)` : ""}`];
         }
         case "I": {
-            // 얼음괴물 — 얼린다.
             if (resistsCold(hero)) return ["냉기가 닿았지만 저항했다."];
             const t = freeze(hero, rng.between(2, 4));
             if (t === null) return ["얼음괴물이 이미 얼어붙은 몸을 할퀸다."];
@@ -745,7 +596,6 @@ function specialEffect(state: GameState, m: Monster, hero: Hero, rng: Rng): stri
             return ["몸이 얼어붙어 움직일 수 없다!"];
         }
         case "F": {
-            // 파리지옥 — 붙잡는다.
             const t = freeze(hero, 1);
             if (t === null) return ["덩굴이 이미 감긴 발목을 조인다."];
             hero.asleep = t;

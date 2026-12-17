@@ -15,7 +15,6 @@ function KakaoIcon({ size = 20 }: { size?: number }) {
     )
 }
 
-/** 구글 브랜드 가이드의 네 색 G. 단색으로 바꾸면 구글 로고가 아니게 된다. */
 function GoogleIcon({ size = 18 }: { size?: number }) {
     return (
         <svg width={size} height={size} viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -27,10 +26,8 @@ function GoogleIcon({ size = 18 }: { size?: number }) {
     )
 }
 
-/** 어느 문으로 들어가는 중인가. 둘 다 도는 것처럼 보이면 안 눌린 쪽도 눌린 줄 안다. */
 type Pending = null | "kakao" | "google"
 
-/** 로그인 제공자 버튼의 크기·모서리·로딩 상태를 공유한다. */
 function ProviderAuthButton({ provider, pending, onClick, label }: {
     provider: Exclude<Pending, null>
     pending: Pending
@@ -74,7 +71,6 @@ export default function AuthButton({ callbackUrl = "/" }: { callbackUrl?: string
         }
     }
 
-    // 연결 중에는 두 제공자 버튼을 함께 잠근다.
     return (
         <div className="flex flex-col gap-2">
             <ProviderAuthButton provider="kakao" pending={pending} onClick={() => handleLogin("kakao")} label={t("kakao")} />

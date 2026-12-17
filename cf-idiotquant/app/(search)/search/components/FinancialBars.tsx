@@ -10,8 +10,6 @@ import {
     type BarModel, type BarItem, type StackRow, type Tone,
 } from "./financialBarsData";
 
-// 토큰 하나에서 막대·점·스택 색이 전부 나온다 — 항목마다 색 클래스를 따로 붙이면
-// 다크 모드 대응이 두 배가 되고 색이 어긋나기 시작한다. 색은 공통 색 변수에서만 고른다.
 const TONE_BG: Record<Tone, string> = {
     green: "bg-[var(--service-action)]",
     rose: "bg-[var(--service-muted)]",
@@ -21,7 +19,6 @@ const TONE_BG: Record<Tone, string> = {
     teal: "bg-[var(--service-ink)]",
     amber: "bg-[var(--service-accent-ink)]",
 };
-// 스택 칸 위 글자색. 금색 칸은 버튼 글자색, 나머지는 카드 바탕색으로 대비를 맞춘다.
 const TONE_TEXT: Record<Tone, string> = {
     green: "text-[var(--service-action-ink)]",
     rose: "text-[var(--service-panel)]",
@@ -36,7 +33,6 @@ type Unit = "eok" | "usd";
 const blockFormatter = (unit: Unit, values: (number | null)[]) =>
     unit === "eok" ? fmtEok : usdBlockFormatter(values);
 
-// ── 구성 스택 ────────────────────────────────────────────────────────────
 function Stack({ row, unit }: { row: StackRow; unit: Unit }) {
     const t = useTranslations("finance");
     const label = useFinancialLabels();
@@ -87,7 +83,6 @@ function Stack({ row, unit }: { row: StackRow; unit: Unit }) {
     );
 }
 
-// ── 증감 배지 ────────────────────────────────────────────────────────────
 function DeltaBadge({ item, showHistory }: { item: BarItem; showHistory: boolean }) {
     const t = useTranslations("finance");
     if (item.hideDelta) return null;
@@ -110,7 +105,6 @@ function DeltaBadge({ item, showHistory }: { item: BarItem; showHistory: boolean
     }
 
     if (d.pct === null) return null;
-    // 방향이 아니라 좋고/나쁨으로 칠한다 — 부채·비용은 늘면 나쁘다.
     const good = item.costLike ? d.pct < 0 : d.pct > 0;
     const flat = Math.abs(d.pct) < 0.05;
     return (
@@ -124,7 +118,6 @@ function DeltaBadge({ item, showHistory }: { item: BarItem; showHistory: boolean
     );
 }
 
-// ── 항목 하나(최근 → 과거) ───────────────────────────────────────────────
 function compactPeriod(period: string) {
     const dates = period.match(/\d{4}-\d{2}-\d{2}/g);
     const date = dates?.at(-1)?.slice(2).replaceAll("-", ".")
@@ -223,7 +216,6 @@ function TrendBlock({ item, periods, unit, showHistory }: { item: BarItem; perio
     );
 }
 
-// ── 명세서 한 장 ─────────────────────────────────────────────────────────
 function StatementCard({ model, unit, showHistory }: { model: BarModel; unit: Unit; showHistory: boolean }) {
     const t = useTranslations("finance");
     const label = useFinancialLabels();

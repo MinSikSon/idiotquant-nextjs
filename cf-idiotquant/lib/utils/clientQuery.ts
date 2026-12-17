@@ -56,11 +56,6 @@ function createQuery<T>(load: Loader<T> | null) {
     };
 }
 
-/**
- * A read scoped to a stable loader. Subscription starts the request after
- * commit, and repeated subscriptions reuse the pending response. A different
- * loader or revision gets a fresh snapshot, so a late response cannot overwrite it.
- */
 export function useClientQuery<T>(load: Loader<T> | null, revision: number | string = 0) {
     const [entry, setEntry] = useState(() => ({ load, revision, query: createQuery(load) }));
     const current = entry.load === load && entry.revision === revision

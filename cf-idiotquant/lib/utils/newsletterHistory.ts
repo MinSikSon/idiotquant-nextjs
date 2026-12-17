@@ -26,7 +26,6 @@ export function historyPricePath(stock: HistoryStock, through: string, adjusted 
         return `/uapi/overseas-price/v1/quotations/dailyprice?${query}`;
     }
     const firstQuarter = historyQuarterEnds(through, quarterCount)[0];
-    // Load two earlier quarters so the oldest chart point can verify the share-count price basis.
     const from = new Date(Date.UTC(Number(firstQuarter.slice(0, 4)), Number(firstQuarter.slice(5, 7)) - 9, 1));
     query.set("FID_INPUT_DATE_1", from.toISOString().slice(0, 10).replaceAll("-", ""));
     query.set("FID_INPUT_DATE_2", end);
@@ -50,8 +49,6 @@ function fact(rows: Fact[] | undefined, concept: string) {
 export function fillHistoryQuarters(scans: ValuationSnapshot[], quotes: Quote[], through: string, name: string,
     adjusted: Quote[] = [], filings: Filing[] = [], dart: DartBalance[] = []): ValuationSnapshot[] {
     const adjustedPrices = new Map(adjusted.map(quote => [quote.date, quote.price]));
-    // A change in the raw/adjusted price ratio marks an interval with a corporate action.
-    // Only compare per-share fundamentals when both sides of the share count date confirm the same basis.
     const ratios = quotes.flatMap(({ date, price }) => {
         const adjustedPrice = adjustedPrices.get(date);
         return adjustedPrice ? [{ date, ratio: adjustedPrice / price }] : [];

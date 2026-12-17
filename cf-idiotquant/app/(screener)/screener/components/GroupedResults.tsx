@@ -9,8 +9,6 @@ import { STRATEGY_LABEL, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strateg
 import { scanRoePercent } from "@/lib/utils/scanFinancials";
 import SectorSprite, { sectorAccent } from "./SectorSprite";
 
-/* 결과를 묶어 읽게 만드는 부분. 낱개 147행을 훑는 것보다 "이 전략 12개는 PBR 중위 0.4" 처럼
-   덩어리로 읽는 편이 판단이 빠르다. */
 
 export type GroupMode = "none" | "sector" | "strategy";
 
@@ -19,7 +17,6 @@ type Item = Record<string, any>;
 const num = (v: unknown) => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const roeOf = scanRoePercent;
 
-// 평균이 아니라 중위값 — 저PBR 모집단은 이상치가 많아 평균이 쉽게 왜곡된다
 function median(xs: number[]): number {
     const v = xs.filter(x => x > 0).sort((a, b) => a - b);
     if (v.length === 0) return 0;
@@ -62,7 +59,6 @@ export function buildGroups(list: Item[], mode: GroupMode): Group[] | null {
         .sort((a, b) => b.rows.length - a.rows.length);
 }
 
-// 기본 펼침 = 상위 2개 그룹. 전부 펼치면 묶은 의미가 없고, 전부 접으면 한 번 더 클릭해야 한다.
 export const defaultOpenGroups = (groups: Group[] | null) =>
     new Set((groups ?? []).slice(0, 2).map(g => g.key));
 
@@ -86,7 +82,6 @@ export function GroupedResults({
     onToggle: (key: string) => void;
     renderRow: (item: Item) => React.ReactNode;
     hint?: (g: Group) => string;
-    /** 그룹 본문 감싸개. 카드·비율 뷰는 격자라 그 격자 클래스를 그대로 넘긴다. */
     bodyClassName?: string;
 }) {
     const t = useTranslations("screener");

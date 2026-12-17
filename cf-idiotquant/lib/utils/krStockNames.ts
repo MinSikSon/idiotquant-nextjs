@@ -13,9 +13,7 @@ export function krStockCode(symbolOrName: string): string | undefined {
 const englishByCode: Readonly<Record<string, string>> = englishNames;
 
 const japaneseByCode: Readonly<Record<string, string>> = {
-    // https://ssd.skhynix.com/jp/about_us/
     '000660': 'SKハイニックス',
-    // https://www.samsung.com/jp/about-us/company-info/
     '005930': 'サムスン電子',
 };
 

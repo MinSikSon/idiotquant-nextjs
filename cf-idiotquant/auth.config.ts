@@ -9,26 +9,12 @@ export const authConfig = {
             clientSecret: process.env.AUTH_KAKAO_SECRET,
             allowDangerousEmailAccountLinking: true,
         }),
-        // 카카오가 없는 사람(과 회사 계정을 쓰는 사람)에게 문이 하나뿐이었다.
-        //
-        // `allowDangerousEmailAccountLinking` 은 카카오와 **같은 값**이어야 한다. 한쪽만
-        // 켜 두면 같은 이메일로 두 번째 제공자를 눌렀을 때 로그인이 통째로 막힌다
-        // (OAuthAccountNotLinked). 켜 둔 이상 이메일이 곧 계정 열쇠이므로, 두 제공자
-        // 모두 이메일을 검증해 주는 곳이어야 한다 — 카카오·구글 다 그렇다.
         Google({
-            // 이 프로젝트에는 `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` 이 이미 있다.
-            // 있는 이름을 그대로 쓴다 — 같은 값을 다른 이름으로 한 벌 더 두면 어느 쪽이
-            // 진짜인지 아무도 모르게 된다.
-            //
-            // 값이 없으면 next-auth 가 자기 규약(`AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET`)으로
-            // 채운다(`setEnvDefaults` 가 `??=` 로 넣는다). 그래서 둘 중 아무 이름으로 넣어도
-            // 켜지고, `GOOGLE_CLIENT_*` 가 있으면 그쪽이 이긴다.
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
             allowDangerousEmailAccountLinking: true,
         }),
     ],
-    // 페이지 설정 (선택 사항)
     pages: {
         signIn: "/login", // 커스텀 로그인 페이지를 사용할 경우
     },
@@ -52,7 +38,6 @@ export const authConfig = {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
-                            // 옛 이름 — 워커가 아직 이 키로 읽는다. 카카오일 때만 채운다.
                             kakaoId: account.provider === "kakao" ? account.providerAccountId : undefined,
                             provider: account.provider,
                             providerAccountId: account.providerAccountId,
@@ -62,12 +47,10 @@ export const authConfig = {
                     if (res.ok) {
                         const data: any = await res.json();
                         if (data?.blocked) {
-                            // string 반환 시 해당 URL로 리다이렉트 (가입 거부)
                             return `/login?error=withdraw_cooldown&days=${data.remainingDays ?? 30}`;
                         }
                     }
                 } catch (e) {
-                    // fail-open: 백엔드 장애 시 정상 사용자 가입을 막지 않음
                     console.error("[signIn] withdraw-status check failed:", e);
                 }
             }

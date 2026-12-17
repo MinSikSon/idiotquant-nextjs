@@ -22,16 +22,12 @@ import styles from "./settings.module.css";
 type Preview = { count: number; stocks: LivePick[]; counts: Record<string, number>; scanDate?: string | null };
 
 type Settings = { accountEmail: string | null; recipient: string | null; pendingRecipient: string | null; cloudflarePending?: boolean; recipientNeedsVerification?: boolean; preference?: string; locale?: string | null;
-    /** 투자 빌드 포인트. 기본 10에 업적(achievements)마다 1씩 더한다. */
     points?: number; achievements?: Achievement[];
-    /** 구독을 시작한 시각(초). 받고 있을 때만 온다. 구독 1주·4주·8주 업적을 여기서 센다. */
     subscribedAt?: number };
 
 /** 저장된 조건이 옛 형식이거나 깨져 있으면 기본 조건으로 연다. */
 const readSaved = (value?: string) => parseMailingPreference(value) ? value! : DEFAULT_MAILING_PREFERENCE;
 
-/** 로그인 전(signedIn=false)에는 시장과 빌드만 찍고 요금제 창으로 넘긴다. 요금제를 골라 로그인하고 돌아오면(autoSubscribe)
- *  가입한 메일로 그 빌드를 바로 신청하고, 유료를 골랐으면 next 로 결제를 이어 간다. */
 export default function MemberMailingSettings({ signedIn, confirmToken, initialPreference, autoSubscribe, next }: {
     signedIn: boolean; confirmToken: string | null; initialPreference: string | null; autoSubscribe: boolean; next: string | null;
 }) {
@@ -43,17 +39,14 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const [email, setEmail] = useState("");
     const [preference, setPreference] = useState(initialPreference ?? DEFAULT_MAILING_PREFERENCE);
     const { markets, build, applied } = parseMailingPreference(preference) ?? parseMailingPreference(DEFAULT_MAILING_PREFERENCE)!;
-    // 미리보기 숫자는 시장 하나만 센다. 둘 다 고르면 국내 기준이다.
     const previewCountry = markets.includes("KR") ? "KR" : "US";
     const buildText = useBuildText(markets[0] ?? "KR");
-    // 낮추거나 꺼 둔 스킬까지 담은 빌드 설정. 후보 수도 이 문자열로 찾는다.
     const digits = buildSetting(build, applied);
     const previewUrl = `/api/mailing-preview?country=${previewCountry}&build=${digits}`;
     const loadPreview = useCallback((signal: AbortSignal) =>
         fetch(previewUrl, { signal })
             .then(response => response.ok ? response.json() as Promise<Preview> : null), [previewUrl]);
     const { result: previewResult } = useClientQuery(ready ? loadPreview : null, `${previewCountry}:${digits}:${locale}`);
-    // 둘 다 고르면 미국 후보 수도 따로 센다.
     const bothMarkets = markets.length > 1;
     const usPreviewUrl = `/api/mailing-preview?country=US&build=${digits}`;
     const loadUsCount = useCallback((signal: AbortSignal) =>
@@ -63,9 +56,7 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [seenPreview, setSeenPreview] = useState(previewResult);
     const [seenUsPreview, setSeenUsPreview] = useState(usPreviewResult);
-    // 시장마다 스캔 날짜가 다를 수 있어 후보 수 옆에 시장별 기준일을 붙인다. 스캔이 멈춰 오래됐으면 'N일 전'으로 적는다. 빌드를 바꿔 다시 받는 동안에도 마지막 날짜를 둔다.
     const [scanDates, setScanDates] = useState<Partial<Record<"KR" | "US", string>>>({});
-    // 빌드를 바꾸는 동안 데스크톱 미리보기가 비지 않게 시장마다 마지막 결과를 둔다.
     const [picks, setPicks] = useState<Partial<Record<"KR" | "US", Preview>>>({});
     const mergeCounts = (country: "KR" | "US", fresh?: Preview | null) => {
         if (!fresh) return;
@@ -83,7 +74,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         setSeenUsPreview(usPreviewResult);
         mergeCounts("US", usPreviewResult?.data);
     }
-    // full 스킬은 적용 레벨을 낮춰 뒀어도 찍은 레벨 그대로 센다(스킬 창의 레벨 줄).
     const settingFor = (variant: Build, full?: ConditionId) =>
         buildSetting(variant, full ? withAppliedLevel(variant, applied, full, variant[full] ?? 0) : applied);
     const countFor = (variant: Build, full?: ConditionId) => counts[`${previewCountry}:${settingFor(variant, full)}`] ?? null;
@@ -102,19 +92,16 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         setFlash(message);
         flashTimer.current = setTimeout(() => setFlash(""), 4000);
     }, []);
-    // 업적으로 포인트가 늘었으면 안내 칩 끝에 붙인다.
     const withGain = useCallback((message: string, before: Settings | null | undefined, after: Settings) => {
         const gained = (after.points ?? 0) - (before?.points ?? after.points ?? 0);
         const note = gained > 0 ? t("flashAchievement", { count: gained }) : "";
         return message && note ? `${message} · ${note}` : message || note;
     }, [t]);
-    // 주소의 next 는 신청을 마치면 지운다. 결제로 이어 가는 버튼은 그 뒤에도 남긴다.
     const [payNext] = useState(next);
     const loadSettings = useCallback(async () => {
         const loaded = await apiRequest("/billing/mailing");
         const current: Settings | undefined = loaded?.success ? loaded.data : undefined;
         const target = current?.recipient ?? current?.accountEmail;
-        // 요금제를 고르고 로그인해 돌아왔으면 가입한 메일(이미 받는 주소가 있으면 그 주소)로 찍은 빌드를 바로 신청한다.
         if (!autoSubscribe || !initialPreference || !current || !target || current.pendingRecipient
             || (current.recipient && current.preference === initialPreference)) return loaded;
         const result = await apiRequest("/billing/mailing", { method: "POST", body: { action: "subscribe", email: target, preference: initialPreference, locale } });
@@ -144,11 +131,9 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const header = useMobilePageHeader();
     const planPicker = usePlanPicker();
     const [statusHidden, setStatusHidden] = useState(false);
-    // 신청한 사람은 받는 곳·시장을 거의 안 바꾸므로 모바일에서 한 장으로 접어 둔다.
     const [editingSettings, setEditingSettings] = useState(false);
     const [mailSheetOpen, setMailSheetOpen] = useState(false);
 
-    // 모바일에서 상태 카드가 헤더 뒤로 지나가면 신청 상태를 헤더에 띄운다.
     const statusBox = useRef<HTMLDivElement | null>(null);
     const observeStatus = useCallback((status: HTMLDivElement | null) => {
         statusBox.current = status;
@@ -221,7 +206,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
             stopPolling.current?.();
             setCheckingTest(false);
         }
-        // 메일과 서버 안내 문구를 화면 언어로 받는다.
         const result = await apiRequest("/billing/mailing", { method: "POST", body: { ...body, locale } });
         if (!mounted.current) return;
         setPendingAction(null);
@@ -246,7 +230,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         const next: Settings = result.data;
         const before = settings;
         setSettings(next);
-        // 해제는 받는 주소만 지운다. 칸까지 비우면 가입 이메일이 없는 계정은 다시 신청할 주소가 사라진다.
         if (body.action !== "unsubscribe") setEmail(next.pendingRecipient ?? next.recipient ?? next.accountEmail ?? "");
         if (body.action === "subscribe" && next.preference !== body.preference) {
             setError(t("saveFailed"));
@@ -270,7 +253,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         if (confirmToken || (initialPreference && body.action === "subscribe")) router.replace("/mailing");
     }
 
-    // 빌드 공유 업적. 이미 받았으면 다시 알리지 않는다.
     const claimShare = settings && !settings.achievements?.some(item => item.id === "share") ? async () => {
         const result = await apiRequest("/billing/mailing", { method: "POST", body: { action: "achieve", achievement: "share", locale } });
         if (!mounted.current || !result.success) return;
@@ -290,7 +272,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         void update({ action: "subscribe", email: email.trim(), preference });
     }
 
-    // 메일은 저장할 때의 서비스 언어로 나간다. 저장한 적 없으면 한국어. 언어를 바꾸면 다시 저장해야 바뀐다.
     const mailLocale = isLocale(settings?.locale) ? settings.locale : defaultLocale;
     const subscribedNow = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
     const unchanged = subscribedNow && email.trim().toLowerCase() === settings?.recipient?.toLowerCase()
@@ -303,7 +284,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
         setPreference(mailingPreference([...next], build, applied));
     };
 
-    // 인증을 마치기 전에는 메일이 오지 않으므로, 스크롤 위치와 상관없이 헤더에서 눈에 띄게 알린다.
     const needsVerification = Boolean(settings?.pendingRecipient);
     const chip = flash || (subscribedNow ? t("chipOn", { language: localeNames[mailLocale] }) : t("chipOff"));
     const showVerification = () => {
@@ -315,7 +295,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     // 모바일 순서를 지키려고 DOM 은 그대로 두고 칸 이름으로만 옮긴다.
     const welcomeShown = Boolean(settings && !settings.recipient && !settings.pendingRecipient && !autoSubscribe);
     const statusShown = Boolean(settings && (settings.recipient || settings.pendingRecipient || confirmToken));
-    // 로그인 전에는 받는 곳·신청 상태가 없어 시장을 한 줄로 쓴다.
     const rows = !settings ? ["market market market", "build build mailhead", "build build mail"] : [
         welcomeShown && "welcome welcome welcome",
         statusShown ? "status recipient market" : "recipient recipient market",
@@ -335,7 +314,6 @@ export default function MemberMailingSettings({ signedIn, confirmToken, initialP
     const liveBusy = previewResult === undefined || (bothMarkets && usPreviewResult === undefined);
     const settingsCollapsed = subscribedNow && !editingSettings;
     const livePreview = <MailingLivePreview buildName={buildText.buildName(build)} sections={liveSections} busy={liveBusy} />;
-    // 데스크톱은 옆 칸에 이미 보이므로 그쪽으로 옮기고, 모바일은 아래에서 시트로 연다.
     const showMail = () => {
         if (window.matchMedia("(min-width: 1024px)").matches) {
             document.getElementById("mailing-live")?.scrollIntoView({ block: "start", behavior: "smooth" });

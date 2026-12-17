@@ -26,30 +26,25 @@ import {
     type SolidityPoint, type Quadrant,
 } from "@/lib/utils/portfolioSolidity";
 
-// 좌표계 — 0~100 을 그대로 쓰고 여백만 둔다
 const PAD = { l: 7, r: 7, t: 7, b: 7 };
 const W = 100 + PAD.l + PAD.r;
 const H = 100 + PAD.t + PAD.b;
 const px = (v: number) => PAD.l + v;
-const py = (v: number) => PAD.t + (100 - v);   // Y 는 위가 큰 값
+const py = (v: number) => PAD.t + (100 - v);
 
 export default function SolidityPlane({
     points, value, safety, trapCount, sample = false,
 }: {
     points: SolidityPoint[];
-    /** 포트폴리오 평균 — 큰 표식 */
     value: number;
     safety: number;
     trapCount: number;
-    /** 아직 담은 종목이 없는 사용자에게 개념만 보여주는 예시. 오른쪽 설명이 바뀐다. */
     sample?: boolean;
 }) {
     const t = useTranslations("common.solidity");
     const uid = useId();
     const [active, setActive] = useState<SolidityPoint | null>(null);
 
-    // 같은 좌표에 여러 종목이 겹치면 한 점처럼 보인다. 살짝 흩어 개수가 드러나게 한다.
-    // 흩어는 폭은 눈금 1칸 미만이라 사분면 판정을 넘지 않는다.
     const spread = new Map<string, number>();
     const placed = points.map(p => {
         const key = `${p.value}:${p.safety}`;
@@ -61,7 +56,6 @@ export default function SolidityPlane({
         return { ...p, cx: px(p.value) + Math.cos(ang) * r, cy: py(p.safety) + Math.sin(ang) * r };
     });
 
-    /** 누른 지점에서 가장 가까운 종목. viewBox 와 실제 크기의 비율만 맞추면 되므로 좌표 변환은 선형이다. */
     function nearest(e: React.PointerEvent<SVGRectElement>): SolidityPoint | null {
         const box = e.currentTarget.getBoundingClientRect();
         if (!box.width || !box.height) return null;
@@ -73,7 +67,6 @@ export default function SolidityPlane({
             const d = (p.cx - x) ** 2 + (p.cy - y) ** 2;
             if (d < bestD) { bestD = d; best = p; }
         }
-        // 판의 빈 구석을 눌렀을 때까지 억지로 집지는 않는다
         return best && bestD <= 22 ** 2 ? best : null;
     }
 

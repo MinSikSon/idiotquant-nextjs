@@ -22,7 +22,6 @@ import {
 const STORAGE_KEY = "compound_calc_inputs_v1";
 const DETAIL_KEY = "compound_calc_detail_v1";
 
-/* 공통 카드 표면 안에 조건과 결과를 나란히 배치한다. */
 
 const CARD = cn(
     "rounded-2xl border bg-surface-card dark:bg-surface-dark-card",
@@ -36,11 +35,6 @@ const ROW_CLS = cn(
 );
 const LABEL_CLS = "text-[13px] font-bold text-neutral-700 dark:text-neutral-300";
 
-/* 좁은 화면에서 접히는 부연 설명.
-   설명글은 한 줄씩은 짧아도 전부 합치면 휴대폰 화면 몇 개 분량이라, 처음 오는 사람에게는
-   도움이 되지만 두 번째부터는 눈금까지 가는 길을 늘리기만 한다. ⓘ 를 누르면 최상위
-   div 의 data-help 가 켜져 한꺼번에 펼쳐진다 — 넓은 화면에서는 접지 않는다.
-   여러 컴포넌트가 같이 쓰는 규칙이라 prop 을 층층이 내리는 대신 CSS 로 잇는다. */
 const FOLD = "hidden group-data-[help=on]:block sm:block";
 
 const HINT_CLS = cn(FOLD, "text-[11px] font-medium text-neutral-600 dark:text-neutral-400");
@@ -54,16 +48,10 @@ const INPUT_CLS = cn(
     "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
 );
 
-/** 연도별 명세에서 처음에 펴 두는 줄 수. */
 const TABLE_PREVIEW = 10;
 
-/** 손을 올리면 살짝 뜬다 — 홈의 버튼이 전부 이렇게 움직인다. */
 const LIFT = "transition-colors duration-150";
 
-/* 간단 단계에서 쓰는 눈금 범위.
-   sanitize 의 한계값(초기 100만만원 등)을 그대로 쓰면 눈금 한 칸이 수백만원이라
-   손가락으로 원하는 값을 짚을 수가 없다. 여기 값은 "흔히 넣는 범위"이고,
-   그 밖의 값이 필요하면 상세 단계에서 직접 친다. */
 const SLIDER_RANGE = {
     initial: { min: 0, max: 20_000, step: 100 },   // 0 ~ 2억 (만원)
     monthly: { min: 0, max: 500, step: 10 },       // 0 ~ 500만원
@@ -81,8 +69,6 @@ function SliderRow({ id, label, hint, unit, value, range, format, onChange }: {
     format: (v: number) => string;
     onChange: (v: number) => void;
 }) {
-    /* 상세에서 눈금 밖의 값을 넣어두고 넘어오면 손잡이는 끝에 붙는데 숫자는 다른 값이라
-       읽는 사람이 어느 쪽을 믿어야 할지 알 수 없다. 눈금을 그 값까지 넓혀 늘 일치시킨다. */
     const min = Math.min(range.min, value);
     const max = Math.max(range.max, value);
 
@@ -125,16 +111,6 @@ function SliderRow({ id, label, hint, unit, value, range, format, onChange }: {
     );
 }
 
-/**
- * 상세 단계의 수익률 행 — 눈금과 입력칸을 함께 둔다.
- *
- * 상세는 정확히 치라고 있는 단계라 입력칸을 뺄 수 없다. 그렇다고 수익률처럼 이리저리
- * 흔들어 보는 값을 숫자로만 두면 한 번 고치는 데 손이 많이 간다. 굵게는 끌고 정확히는
- * 치도록 둘 다 둔다 — 같은 값을 보고 같은 값을 고치므로 어긋날 자리가 없다.
- *
- * 눈금은 0.5%p 로 끊고 입력칸은 0.1%p 다. 눈금으로 7%까지 간 뒤 7.3%가 필요하면
- * 그때 숫자를 치면 된다.
- */
 function RateFieldRow({ id, label, hint, value, onChange }: {
     id: string;
     label: string;
@@ -143,7 +119,6 @@ function RateFieldRow({ id, label, hint, value, onChange }: {
     onChange: (v: number) => void;
 }) {
     const { min, step } = SLIDER_RANGE.rate;
-    // 한계 밖의 값을 쳐 넣었으면 눈금을 거기까지 늘린다(손잡이와 숫자가 어긋나지 않게).
     const lo = Math.min(min, value);
     const hi = Math.max(SLIDER_RANGE.rate.max, value);
     const t = useTranslations("calculator");
@@ -291,9 +266,7 @@ function Calculator() {
     const [{ inputs, detail }, setSettings] = useState<{ inputs: CalcInputs; detail: Detail }>({
         inputs: DEFAULTS, detail: "simple",
     });
-    /* 좁은 화면에서만 접히는 설명글(FOLD)의 스위치. 넓은 화면은 이 값과 무관하게 늘 보인다. */
     const [showHelp, setShowHelp] = useState(false);
-    /* 연도별 명세는 40년이면 40줄이다 — 처음엔 앞쪽만 편다. */
     const [tableOpen, setTableOpen] = useState(false);
     const readUrlRef = useRef(false);
     const t = useTranslations("calculator");
@@ -308,7 +281,6 @@ function Calculator() {
         } catch { /* 저장 못 해도 계산은 된다 */ }
     }, []);
 
-    /* 주소가 있으면 주소, 없으면 지난번에 쓰던 값. 링크로 받은 조건이 항상 이긴다. */
     const restoreSettings = useCallback((page: HTMLDivElement | null) => {
         if (!page || readUrlRef.current) return;
         readUrlRef.current = true;
@@ -330,7 +302,6 @@ function Calculator() {
         saveSettings(savedInputs, savedDetail);
     }, [saveSettings]);
 
-    /** 이 단계에서 실제로 쓰이는 조건. 안 보이는 항목은 계산에서도 빠진다. */
     const effective = useMemo(() => maskDetail(inputs, detail), [inputs, detail]);
     const result = useMemo(() => simulate(effective), [effective]);
     const goalYear = inputs.target > 0 ? result.rows.find(row => row.value >= inputs.target)?.year : undefined;
@@ -338,7 +309,6 @@ function Calculator() {
     const set = <K extends keyof CalcInputs>(key: K, value: CalcInputs[K]) =>
         saveSettings(sanitize({ ...inputs, [key]: value }), detail);
 
-    /* 씨앗만 바꾼다. 조건은 그대로 두고 "다른 갈래"만 다시 뽑는 것이다. */
     const reroll = () => set("seed", Math.floor(Math.random() * 1_000_000) + 1);
 
     const detailed = detail === "detailed";
@@ -364,8 +334,6 @@ function Calculator() {
         max: effective.rateMax.toFixed(1),
     });
 
-    /* 연도별 명세는 40년을 고르면 40줄이라, 휴대폰에서는 이 표 하나가 화면 몇 개를 먹는다.
-       만기 금액은 위 결과 칸에 이미 크게 적혀 있으니 표는 앞쪽만 펴 둔다. */
     const yearRows = result.rows.filter((d) => d.year > 0);
     const shownRows = tableOpen ? yearRows : yearRows.slice(0, TABLE_PREVIEW);
 
@@ -783,7 +751,6 @@ function Calculator() {
                                 const rate = d.principal > 0 ? (d.value / d.principal - 1) * 100 : 0;
                                 const tone = profit < 0 ? "text-[#b91c1c] dark:text-[#ef6a6a]" : "text-emerald-700 dark:text-[#2fa85a]";
                                 const bottom = i === arr.length - 1;
-                                /* 굵게는 "만기"라는 뜻이다 — 표를 접었을 때 앞줄에 찍히면 거짓말이 된다. */
                                 const final = d.year === yearRows.length;
                                 const cell = cn("py-2 sm:py-2.5 px-2.5 sm:px-3 border-b",
                                     bottom ? "border-neutral-200 dark:border-surface-dark-border" : DIVIDE);

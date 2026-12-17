@@ -5,7 +5,6 @@ type SampleStock = NewsletterStock & {
     targets: readonly [srim: number, per: number, ncav: number];
 };
 
-// Fictional prices in each stock's native currency, ordered from oldest to newest.
 export const sampleStocks: readonly SampleStock[] = [
     { market: "KR", ticker: "005930", name: "삼성전자", prices: [67700, 70100, 68400, 62100, 57300, 60100, 65300, 71500, 72800, 75900, 79200, 64200, 57100, 55300, 59000, 67100, 71600, 73700, 69500, 76100], targets: [78000, 72000, 57000] }, // i18n-ignore 데이터 표의 종목 이름·산식 이름. 화면에는 사전의 이름을 쓴다
     { market: "KR", ticker: "000660", name: "SK하이닉스", prices: [103000, 113000, 105500, 94300, 87600, 102500, 111000, 126500, 139000, 163000, 208500, 184000, 172500, 201000, 224000, 239500, 252000, 282500, 265000, 304000], targets: [326000, 296000, 143000] }, // i18n-ignore 데이터 표의 종목 이름·산식 이름. 화면에는 사전의 이름을 쓴다

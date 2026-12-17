@@ -19,14 +19,12 @@ interface Props {
   groups: StockGroup[];
   stockList: { group_id?: string | null }[];
   quantRule?: QuantRule;
-  budget?: BudgetState;          // KR 전용 (US 는 예산 단계 없음)
+  budget?: BudgetState;
   onToggleTrading?: () => void;
   togglePending?: boolean;
   className?: string;
 }
 
-// 자동매매가 실제로 일어나는 조건(자동매매 ON → 활성 대상 → 운용 종목 → 예산)을
-// 파이프라인으로 시각화하고, 막혀 있으면 무엇이 필요한지 알려준다.
 export default function TradingFlowSummary({
   country, tradingActive, groups, stockList, budget,
   onToggleTrading, togglePending, className,
@@ -35,12 +33,10 @@ export default function TradingFlowSummary({
   const won = useWon();
   const realGroups = groups.filter(g => g.id !== LIKES_GROUP_ID);
   const activeGroups = realGroups.filter(g => g.is_trading_active !== false);
-  // 좋아요(__likes__) 풀은 관심목록이라 매매 대상이 아니므로 제외
   const operating = stockList.filter(s => s.group_id !== LIKES_GROUP_ID);
   const unassigned = operating.filter(s => !s.group_id || !realGroups.some(g => g.id === s.group_id));
 
   const isOn = tradingActive === true;
-  // 매매 대상은 '활성 그룹' 소속 종목만 (미지정 종목은 워커에서 제외). 프론트 stockListTable 집계와 일치.
   const hasActiveTarget = activeGroups.length > 0;
   const hasStocks = operating.length > 0;
   const budgetOk = !budget || budget.monthly_budget_krw > 0;
@@ -60,7 +56,6 @@ export default function TradingFlowSummary({
   if (!hasActiveTarget) missing.push(t("needGroup"));
   if (budget && budget.monthly_budget_krw <= 0) missing.push(t("needBudget"));
 
-  // 그룹별 운용 모드를 요약한다. 계좌 기본 퀀트 조건을 DCA 조건처럼 표시하지 않는다.
   const quantGroups = activeGroups.filter(group => !group.dca).length;
   const dcaGroups = activeGroups.filter(group => group.dca).length;
   const condBits: string[] = [];
@@ -75,7 +70,6 @@ export default function TradingFlowSummary({
         : "border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20",
       className
     )}>
-      {/* 헤더: 상태 + 토글 */}
       <div className="flex items-center justify-between gap-1.5 mb-1.5 md:gap-3 md:mb-4">
         <div className="flex items-center gap-2 min-w-0">
           <span className={cn("p-1.5 rounded-lg shrink-0", ready ? "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 text-white" : "bg-amber-400 text-white")}>
@@ -109,7 +103,6 @@ export default function TradingFlowSummary({
         )}
       </div>
 
-      {/* 파이프라인 단계 */}
       <details><summary className="min-h-11 cursor-pointer py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("steps")}</summary><div className="flex items-center gap-1.5 flex-wrap">
         {steps.map((s, i) => (
           <div key={s.key} className="flex items-center gap-1.5">

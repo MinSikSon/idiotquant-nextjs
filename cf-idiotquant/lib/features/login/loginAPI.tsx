@@ -3,7 +3,6 @@ import { KakaoMessage } from "./loginSlice";
 
 export const setLoginStatus: any = async () => {
     const authToken = getCookie("authToken");
-    // console.log(`[setLoginStatus] authToken:`, authToken);
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/login/`
     const options: RequestInit = {
@@ -11,12 +10,10 @@ export const setLoginStatus: any = async () => {
         credentials: "include",  // include credentials (like cookies) in the request
         headers: {
             "content-type": "application/json; utf-8",
-            // ...additionalHeaders,
             "authToken": authToken,
         },
         // body: JSON.stringify({})
     };
-    // const res = await fetch(url, options);
     const res = await fetch(url, options);
 
     return res.json();
@@ -46,7 +43,6 @@ export const setLogoutStatus: any = async (startList: string[]) => {
 
 export const postKakaoMessage: any = async (kakaoMessage: KakaoMessage) => {
     const authToken = getCookie("authToken");
-    // console.log(`[setLoginStatus] authToken:`, authToken);
 
     const url = `${process.env.NEXT_PUBLIC_API_URL}/kakao/message`
     const options: RequestInit = {
@@ -54,12 +50,10 @@ export const postKakaoMessage: any = async (kakaoMessage: KakaoMessage) => {
         credentials: "include",  // include credentials (like cookies) in the request
         headers: {
             "content-type": "application/json; utf-8",
-            // ...additionalHeaders,
             "authToken": authToken,
         },
         body: JSON.stringify(kakaoMessage)
     };
-    // const res = await fetch(url, options);
     const res = await fetch(url, options);
 
     return res.json();

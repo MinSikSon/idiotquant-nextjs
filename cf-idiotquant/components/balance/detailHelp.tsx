@@ -9,7 +9,6 @@ import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 
 type Point = readonly [number, number];
 const cross = (a: Point, b: Point, p: Point) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
-/** `p` 가 `from` 과 상자를 함께 감싸는 볼록 껍질 안에 있는가 — 단추를 떠난 자리에서 설명 쪽으로 가는 중인가. */
 function headingTo(from: Point, box: DOMRect, p: Point) {
     const corners: Point[] = [[box.left, box.top], [box.right, box.top], [box.right, box.bottom], [box.left, box.bottom]];
     return corners.some((a, i) => {
@@ -18,7 +17,6 @@ function headingTo(from: Point, box: DOMRect, p: Point) {
     });
 }
 
-/** 마우스로 읽거나 클릭으로 고정하는 설명. Portal로 카드 경계 밖에서도 표시한다. */
 export function DetailHelp({ label, children }: { label: string; children: ReactNode }) {
     const t = useTranslations("balance");
     const [open, setOpen] = useState(false);

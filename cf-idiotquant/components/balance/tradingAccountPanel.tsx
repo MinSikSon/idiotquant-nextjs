@@ -10,7 +10,6 @@ import {
   checkTradingAccountToken, TradingAccountTokenCheck,
 } from "@/lib/features/algorithmTrade/tradingAccountAPI";
 
-// 자동매매 계정(trading_accounts) 등록/수정/삭제 패널 (admin 전용, 선택 계정 kakaoId 대상)
 type TradingAccountPanelProps = {
   country: "KR" | "US"; balanceKey: string; onChanged?: () => void; compactDesktop?: boolean;
 };

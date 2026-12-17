@@ -37,12 +37,10 @@ export function hasPaidResearchAccess(payload: unknown, sandbox: boolean, now = 
     const paddle = record(data?.paddle);
     const provider = activePass(data, now)?.provider;
 
-    // PayApp has no sandbox; its passes count only on the live billing source.
     if (provider === "payapp") return !sandbox;
     return provider === "paddle" && paddle?.sandbox === sandbox && paddle.subscriptionStatus === "active";
 }
 
-/** 리서치를 연 이용권의 만료 시각. 자동 갱신되는 구독이거나 열리지 않았으면 null. */
 export function researchPassExpiresAt(payload: unknown, sandbox: boolean, now = Date.now()): string | null {
     if (!hasPaidResearchAccess(payload, sandbox, now)) return null;
     const pass = activePass(record(record(payload)?.data), now);
@@ -51,19 +49,16 @@ export function researchPassExpiresAt(payload: unknown, sandbox: boolean, now = 
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** 만료까지 남은 날. 하루가 안 남아도 1일로 센다. */
 export function passDaysLeft(expiresAt: string, now = Date.now()) {
     return Math.max(0, Math.ceil((Date.parse(expiresAt) - now) / DAY));
 }
 
-/** 얼리액세스 동안에는 얼리액세스를 고른 회원이 결제 없이 종목 분석을 쓴다. 로그인만 한 회원은 메일만 받는다. */
 export const EARLY_ACCESS = process.env.NEXT_PUBLIC_EARLY_ACCESS === "true";
 
 export function earlyAccessDecision(since: number | null): ResearchAccess {
     return since == null ? "early-access-required" : "granted";
 }
 
-/** 얼리액세스를 고르는 단 하나의 문. 로그인 전이면 미들웨어가 로그인을 거쳐 이 주소로 돌려보낸다. */
 export function earlyAccessStartPath(destination = "/analyze") {
     return `/api/user/early-access/start?${new URLSearchParams({ next: destination })}`;
 }

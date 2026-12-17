@@ -1,21 +1,3 @@
-/**
- * 물건 — 그리고 **정체를 모른 채 줍는다**는 Rogue 의 규칙.
- *
- * 물약의 색, 주문서의 이름, 반지의 보석, 지팡이의 재질은 **판마다 섞인다.** 그래서
- * 「파란 물약」이 회복인지 독인지는 마셔 봐야 알고, 그 한 모금이 이 게임의 도박이다.
- * 알아낸 것은 `GameState.known` 에 쌓이고 **판이 끝나면 사라진다.**
- *
- * 이름을 부르는 자리는 `describe()` **하나뿐이다.** 화면이 따로 이름을 지어내면
- * 알아낸 것과 안 알아낸 것이 화면마다 달라 보인다.
- *
- * **화면에 로마자를 안 내보낸다.** 표에 없는 `type` 이 오면 예전에는 그 키(`banded mail`
- * 같은 영문)를 그대로 찍었다. 표에서 한 줄을 지우는 순간 **그걸 들고 있던 옛 저장이
- * 영어로 뜬다** — 실제로 그렇게 됐었다. 지금은 「이름 없는 갑옷」으로 물러선다.
- * (표에서 줄을 지우는 것 자체를 되도록 하지 말 것. 옛 저장은 그 키를 계속 들고 있다.)
- *
- * **저주는 겉모습으로 못 가른다.** 쥐거나 입은 순간에만 드러나고, 드러나면 벗을 수
- * 없다. 그것이 「좋아 보이는 것을 집는 일」에 값을 매기는 유일한 장치다.
- */
 
 import { corpseName, rogueLocale, tr } from "./i18n";
 import {
@@ -49,65 +31,32 @@ import {
  * 들고 있어서, 이름만 바꾸면 예전 저장도 그대로 열린다.
  */
 
-/** 장비가 낡아 사라지기까지 — 제 층에서 이만큼 내려가면 더 안 떨어진다. */
 const GEAR_BAND = 8;
 
 export interface WeaponDef {
     name: string;
     damage: string;
-    /** 나올 만한 정도 — 클수록 흔하다. */
     freq: number;
-    /** **이 층부터** 나온다. 그보다 얕은 층에는 없다. */
     depth: number;
-    /** 던질 수 있는가. 던지면 그 자리에 떨어진다. */
     throwable?: boolean;
-    /** 뭉쳐 다니는가 (화살·다트). */
     stack?: boolean;
-    /** NetHack의 weapon skill 계열. 같은 계열은 같은 숙련을 공유한다. */
     skill?: string;
-    /** 한 손/양손 무기. 양손 무기는 보조손에 들 수 없다. */
     hands?: 1 | 2;
-    /** 무기 소재. 향후 부식·은 무기 상호작용의 기준이 된다. */
     material?: "iron" | "silver" | "wood" | "bone";
     /** NetHack 표의 소형/대형 대상 피해. 기존 damage는 하위 호환용 소형 피해다. */
     damageLarge?: string;
-    /** 발사기 없이 던지는 탄약인지. */
     ammunition?: boolean;
-    /**
-     * 이 탄약을 **쏘는** 발사기의 계열(NetHack 의 launcher) — 발사기의 `skill` 과 맞춘다.
-     * 화살은 `"bow"` 라 **어느 활로든** 쏜다. 없이 던지면 손으로 던진 것이 된다(명중 −4 · 피해 1d2).
-     */
     launcher?: string;
-    /**
-     * **발사기만 가진다** — 쏠 때 탄약 주사위에 얹는 활의 주사위. 이것이 있으면 발사기다.
-     * 휘두를 때의 `damage` 와 **다른 값**이다: 활로 때리는 것은 모든 활이 `1d1` 이고(숙련도
-     * 안 쌓인다), 사다리를 타고 오르는 것은 이 값뿐이다.
-     */
     fireDamage?: string;
-    /**
-     * **연사가 없는 발사기** — NetHack 의 석궁은 다시 걸기가 느려 multishot 이 막힌다.
-     * 대신 한 발이 무겁다(`fireDamage`). 숙련·레인저 보너스가 있어도 늘 한 발이다(`volleyMax`).
-     */
     slowReload?: boolean;
-    /**
-     * **바닥에 안 떨어진다** — 뽑기(`weightedAt`)도 재련(`transmute`)도 이 줄을 안 본다.
-     * 곡괭이가 그렇다: 고고학자가 들고 들어오는 것뿐이다. 뽑기 표에서 **걸러 내는** 것이라
-     * 이 줄이 있어도 다른 무기가 떨어지는 난수 흐름은 한 글자도 안 바뀐다.
-     */
     noDrop?: boolean;
-    /**
-     * **그 직업만 쥔다** — 곡괭이는 고고학자 전용이다. 배낭에 넣어 두거나 건네는 것은 되지만
-     * 다른 직업은 쥘 수 없고, 쥐어야 파므로 팔 수도 없다. 판단은 `canWieldWeapon` 하나다.
-     */
     origin?: HeroOrigin;
 }
 
 export interface ArmorDef {
     name: string;
-    /** 방어 등급 — **낮을수록 단단하다.** */
     armor: number;
     freq: number;
-    /** **이 층부터** 나온다. */
     depth: number;
 }
 
@@ -118,32 +67,24 @@ export interface ArmorDef {
  * 한 칸이 두 배씩 뛰지 않는다 — 한 자루 주웠다고 판이 끝나면 그 뒤로 주울 이유가 없다.
  */
 export const WEAPONS: Record<string, WeaponDef> = {
-    // 1층부터 — 처음 쥐는 것들
     anduril: { get name() { return tr("rogueItems.WEAPONS.anduril.name"); }, damage: "3d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
     "legolas bow": { get name() { return tr("rogueItems.WEAPONS.legolas_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 0, depth: 1, skill: "bow", hands: 1, material: "wood", noDrop: true },
     "gimli axe": { get name() { return tr("rogueItems.WEAPONS.gimli_axe.name"); }, damage: "2d4", damageLarge: "1d8", freq: 0, depth: 1, skill: "axe", hands: 1, material: "iron", noDrop: true },
     sting: { get name() { return tr("rogueItems.WEAPONS.sting.name"); }, damage: "2d4", damageLarge: "1d6", freq: 0, depth: 1, skill: "dagger", hands: 1, material: "iron", noDrop: true },
     dagger: { get name() { return tr("rogueItems.WEAPONS.dagger.name"); }, damage: "1d6", damageLarge: "1d4", freq: 10, depth: 1, throwable: true, skill: "dagger", hands: 1, material: "iron" },
-    // 리니지풍 단검 사다리 — 단검 숙련을 공유하며, 표준 단검만 던질 수 있다.
     "magic dagger": { get name() { return tr("rogueItems.WEAPONS.magic_dagger.name"); }, damage: "2d4", damageLarge: "1d6", freq: 7, depth: 5, skill: "dagger", hands: 1, material: "iron" },
     "crystal dagger": { get name() { return tr("rogueItems.WEAPONS.crystal_dagger.name"); }, damage: "2d5", damageLarge: "1d8", freq: 5, depth: 10, skill: "dagger", hands: 1, material: "silver" },
     "oriharukon dagger": { get name() { return tr("rogueItems.WEAPONS.oriharukon_dagger.name"); }, damage: "3d4", damageLarge: "2d5", freq: 4, depth: 16, skill: "dagger", hands: 1, material: "iron" },
     "damascus dagger": { get name() { return tr("rogueItems.WEAPONS.damascus_dagger.name"); }, damage: "3d5", damageLarge: "2d6", freq: 2, depth: 22, skill: "dagger", hands: 1, material: "iron" },
-    // 활은 **쏘는 도구**다 — 휘두르면 1 뿐이고(`1d1`), 숙련은 쏜 화살로만 쌓인다.
-    // 쏠 때는 `fireDamage` 가 화살에 얹힌다. 활의 사다리는 아래 「활 사다리」에 있다.
     "short bow": { get name() { return tr("rogueItems.WEAPONS.short_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d2", freq: 8, depth: 1, skill: "bow", hands: 1, material: "wood" },
     mace: { get name() { return tr("rogueItems.WEAPONS.mace.name"); }, damage: "2d4", damageLarge: "1d6", freq: 10, depth: 1, skill: "mace", hands: 1, material: "iron" },
     spear: { get name() { return tr("rogueItems.WEAPONS.spear.name"); }, damage: "2d3", damageLarge: "1d6", freq: 6, depth: 1, throwable: true, skill: "spear", hands: 1, material: "iron" },
     dart: { get name() { return tr("rogueItems.WEAPONS.dart.name"); }, damage: "1d3", damageLarge: "1d2", freq: 8, depth: 1, throwable: true, stack: true, skill: "dart", hands: 1, material: "iron", ammunition: true },
-    // 화살의 주사위는 **활로 쏠 때** 굴린다(NetHack 화살 d6). 손으로 던지면 `HAND_THROWN_AMMO`.
     arrow: { get name() { return tr("rogueItems.WEAPONS.arrow.name"); }, damage: "1d6", damageLarge: "1d6", freq: 8, depth: 1, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
-    // 사다리
     "long sword": { get name() { return tr("rogueItems.WEAPONS.long_sword.name"); }, damage: "3d4", damageLarge: "1d8", freq: 9, depth: 4, skill: "long sword", hands: 1, material: "iron" },
     excalibur: { get name() { return tr("rogueItems.WEAPONS.excalibur.name"); }, damage: "5d5", damageLarge: "2d8", freq: 0, depth: 1, skill: "long sword", hands: 1, material: "iron", noDrop: true },
     "two-handed sword": { get name() { return tr("rogueItems.WEAPONS.two-handed_sword.name"); }, damage: "4d4", damageLarge: "2d6", freq: 7, depth: 8, skill: "two-handed sword", hands: 2, material: "iron" },
     "silver arrow": { get name() { return tr("rogueItems.WEAPONS.silver_arrow.name"); }, damage: "1d8", damageLarge: "1d8", freq: 6, depth: 9, throwable: true, stack: true, skill: "bow", hands: 1, material: "silver", ammunition: true, launcher: "bow" },
-    // 화살 사다리 — 은화살(9) 뒤로 이어 붙인다. 장비 띠(`GEAR_BAND`)가 탄약에도 걸려서
-    // 은화살 하나로 끝나면 23층부터 화살이 한 대도 안 나온다(사이하의 활은 20층부터다).
     "mithril arrow": { get name() { return tr("rogueItems.WEAPONS.mithril_arrow.name"); }, damage: "1d10", damageLarge: "1d10", freq: 2, depth: 15, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
     "oriharukon arrow": { get name() { return tr("rogueItems.WEAPONS.oriharukon_arrow.name"); }, damage: "2d6", damageLarge: "2d6", freq: 2, depth: 21, throwable: true, stack: true, skill: "bow", hands: 1, material: "iron", ammunition: true, launcher: "bow" },
     "silver sword": { get name() { return tr("rogueItems.WEAPONS.silver_sword.name"); }, damage: "4d5", damageLarge: "2d6", freq: 6, depth: 12, skill: "long sword", hands: 1, material: "silver" },
@@ -151,21 +92,14 @@ export const WEAPONS: Record<string, WeaponDef> = {
     "magic sword": { get name() { return tr("rogueItems.WEAPONS.magic_sword.name"); }, damage: "5d5", damageLarge: "2d7", freq: 4, depth: 19, skill: "long sword", hands: 1, material: "iron" },
     "knight sword": { get name() { return tr("rogueItems.WEAPONS.knight_sword.name"); }, damage: "5d6", damageLarge: "2d8", freq: 3, depth: 22, skill: "long sword", hands: 1, material: "iron" },
     "baphomet sword": { get name() { return tr("rogueItems.WEAPONS.baphomet_sword.name"); }, damage: "6d5", damageLarge: "3d6", freq: 2, depth: 25, skill: "long sword", hands: 1, material: "iron" },
-    // 활 사다리 — 쏠 때 화살에 얹는 주사위(`fireDamage`)만 오른다. 연사가 발 수를 곱하므로
-    // 칼의 사다리보다 한 칸이 훨씬 작다(칼은 한 번 휘두르고, 활은 한 턴에 여러 발이다).
     "long bow": { get name() { return tr("rogueItems.WEAPONS.long_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d3", freq: 7, depth: 6, skill: "bow", hands: 1, material: "wood" },
     "elven bow": { get name() { return tr("rogueItems.WEAPONS.elven_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d4", freq: 5, depth: 12, skill: "bow", hands: 1, material: "wood" },
     "sayha bow": { get name() { return tr("rogueItems.WEAPONS.sayha_bow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "1d6", freq: 2, depth: 20, skill: "bow", hands: 1, material: "wood" },
-    // 석궁과 볼트 — 활과 계열이 다르다(볼트는 석궁으로만, 화살은 활로만 쏜다). 연사가 없는 대신
-    // 한 발이 무겁다: 볼트 1d6 + 석궁 2d4 = 한 발 기댓값 8.5 — 같은 층 장궁 한 발(5.5)의 1.5배쯤.
     crossbow: { get name() { return tr("rogueItems.WEAPONS.crossbow.name"); }, damage: "1d1", damageLarge: "1d1", fireDamage: "2d4", slowReload: true, freq: 5, depth: 8, skill: "crossbow", hands: 1, material: "wood" },
     bolt: { get name() { return tr("rogueItems.WEAPONS.bolt.name"); }, damage: "1d6", damageLarge: "1d6", freq: 5, depth: 8, throwable: true, stack: true, skill: "crossbow", hands: 1, material: "iron", ammunition: true, launcher: "crossbow" },
-    // 곡괭이 — NetHack 의 pick-axe(d6/d3). 휘두르면 단검만 하고, **쥐고 있으면 판다**
-    // (`digStep`). 고고학자의 시작 장비로만 들어오고(`noDrop`) 고고학자만 쥔다(`origin`).
     "pick-axe": { get name() { return tr("rogueItems.WEAPONS.pick-axe.name"); }, damage: "1d6", damageLarge: "1d3", freq: 0, depth: 1, skill: "pick-axe", hands: 1, material: "iron", noDrop: true, origin: "archeologist" },
 };
 
-/** 갑옷 사다리 — 방어 등급이 내려가고(= 방어도가 올라가고) 층이 오른다. */
 export const ARMORS: Record<string, ArmorDef> = {
     leather: { get name() { return tr("rogueItems.ARMORS.leather.name"); }, armor: 8, freq: 10, depth: 1 },
     "ring mail": { get name() { return tr("rogueItems.ARMORS.ring_mail.name"); }, armor: 7, freq: 9, depth: 1 },
@@ -182,18 +116,12 @@ export const POTIONS: Record<string, { name: string; freq: number; depth: number
     water: { get name() { return tr("rogueItems.POTIONS.water.name"); }, freq: 0, depth: 1, noDrop: true },
     healing: { get name() { return tr("rogueItems.POTIONS.healing.name"); }, freq: 14, depth: 1 },
     "extra healing": { get name() { return tr("rogueItems.POTIONS.extra_healing.name"); }, freq: 6, depth: 6 },
-    // 리니지의 「용기의 포션」이 근력을 올린다. 여기서도 그 일을 한다.
     strength: { get name() { return tr("rogueItems.POTIONS.strength.name"); }, freq: 8, depth: 3 },
-    // 이 게임에서 힘을 깎는 것은 독이고, 이것이 그것을 되돌린다 — 곧 해독제다.
     "restore strength": { get name() { return tr("rogueItems.POTIONS.restore_strength.name"); }, freq: 10, depth: 3 },
     poison: { get name() { return tr("rogueItems.POTIONS.poison.name"); }, freq: 8, depth: 1 },
     blindness: { get name() { return tr("rogueItems.POTIONS.blindness.name"); }, freq: 5, depth: 2 },
     confusion: { get name() { return tr("rogueItems.POTIONS.confusion.name"); }, freq: 6, depth: 2 },
     "detect monsters": { get name() { return tr("rogueItems.POTIONS.detect_monsters.name"); }, freq: 6, depth: 4 },
-    /**
-     * **곁에 쓰러진 동료를 일으킨다.** 혼자일 때는 제 몸을 가득 채운다 — 그래야 단독
-     * 플레이에서도 쓸모가 있다(협동에서만 듣는 물건은 혼자 하는 사람에게 빈 칸이다).
-     */
     revival: { get name() { return tr("rogueItems.POTIONS.revival.name"); }, freq: 5, depth: 2 },
 };
 
@@ -214,7 +142,6 @@ export const SCROLLS: Record<string, { name: string; freq: number; depth: number
     "recharge wand": { get name() { return tr("rogueItems.SCROLLS.recharge_wand.name"); }, freq: 0, depth: 1 },
 };
 
-/** 현재 던전에서 시전할 수 있는 NetHack 주문의 작은 묶음. */
 export const SPELLBOOKS: Record<string, { name: string; level: number; depth: number; cost: number }> = {
     blank: { get name() { return tr("rogueItems.SPELLBOOKS.blank.name"); }, level: 0, depth: 1, cost: 0 },
     healing: { get name() { return tr("rogueItems.SPELLBOOKS.healing.name"); }, level: 1, depth: 1, cost: 5 },
@@ -222,12 +149,9 @@ export const SPELLBOOKS: Record<string, { name: string; level: number; depth: nu
     "magic mapping": { get name() { return tr("rogueItems.SPELLBOOKS.magic_mapping.name"); }, level: 5, depth: 10, cost: 25 },
 };
 
-/** 충전 주문서 한 장이 지팡이에 되돌리는 사용 횟수. */
 export const WAND_RECHARGE = 8;
-/** 지팡이 한 자루가 보유할 수 있는 최대 사용 횟수. */
 export const MAX_WAND_CHARGES = 15;
 
-/** 원작 반지와 NetHack에서 가져온 착용 효과. */
 export const RINGS: Record<string, { name: string; freq: number; depth: number }> = {
     protection: { get name() { return tr("rogueItems.RINGS.protection.name"); }, freq: 9, depth: 1 },
     "add strength": { get name() { return tr("rogueItems.RINGS.add_strength.name"); }, freq: 9, depth: 1 },
@@ -257,7 +181,6 @@ export const RINGS: Record<string, { name: string; freq: number; depth: number }
     levitation: { get name() { return tr("rogueItems.RINGS.levitation.name"); }, freq: 3, depth: 8 },
 };
 
-/** 착용하는 목걸이. `amulet` 은 승리 조건인 옌더의 증표를 위해 예약한다. */
 export const AMULETS: Record<string, { name: string; freq: number; depth: number }> = {
     "amulet of life saving": { get name() { return tr("rogueItems.AMULETS.amulet_of_life_saving.name"); }, freq: 8, depth: 8 },
     "amulet of ESP": { get name() { return tr("rogueItems.AMULETS.amulet_of_ESP.name"); }, freq: 12, depth: 3 },
@@ -272,7 +195,6 @@ export const AMULETS: Record<string, { name: string; freq: number; depth: number
     "amulet of unchanging": { get name() { return tr("rogueItems.AMULETS.amulet_of_unchanging.name"); }, freq: 6, depth: 8 },
 };
 
-/** 반지는 감정한 뒤 배낭과 도감에서 효과를 바로 읽을 수 있어야 한다. */
 export const RING_EFFECTS: Record<string, string> = {
     get protection() { return tr("rogueItems.RING_EFFECTS.protection"); },
     get "add strength"() { return tr("rogueItems.RING_EFFECTS.add_strength"); },
@@ -316,7 +238,6 @@ export const AMULET_EFFECTS: Record<string, string> = {
     get "amulet of unchanging"() { return tr("rogueItems.AMULET_EFFECTS.amulet_of_unchanging"); },
 };
 
-/** 지팡이 — 방향을 겨눠 쏜다. 횟수가 정해져 있다. */
 export const WANDS: Record<string, { name: string; freq: number; damage?: string; depth: number; noDrop?: boolean; effect?: string }> = {
     "gandalf grey staff": { get name() { return tr("rogueItems.WANDS.gandalf_grey_staff.name"); }, freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "magic missile" },
     "saruman staff": { get name() { return tr("rogueItems.WANDS.saruman_staff.name"); }, freq: 0, damage: "3d4", depth: 1, noDrop: true, effect: "lightning" },
@@ -345,13 +266,11 @@ const MARKER_SCROLL_COST: Record<string, number> = {
     "aggravate monsters": 10, sleep: 8, "recharge wand": 16,
 };
 
-/** NetHack write.c의 실제 잉크 굴림 범위(기본 비용 절반부터 기본 비용 직전까지). */
 export function markerInkRange(kind: "scroll" | "spellbook", type: string): [number, number] {
     const baseCost = kind === "spellbook" ? (SPELLBOOKS[type]?.level ?? 0) * 10 : MARKER_SCROLL_COST[type] ?? 10;
     return [Math.floor(baseCost / 2), baseCost - 1];
 }
 
-/** NetHack 물건 무게(au). 계열 안에서도 크기·재료가 다른 것은 종류별로 나눈다. */
 const WEAPON_WEIGHT: Record<string, number> = {
     anduril: 40, "legolas bow": 30, "gimli axe": 40, sting: 10, dagger: 10, "magic dagger": 10, "crystal dagger": 10, "oriharukon dagger": 10, "damascus dagger": 10,
     "short bow": 30, "long bow": 30, "elven bow": 30, "sayha bow": 30, crossbow: 50,
@@ -371,7 +290,6 @@ const RELIC_WEIGHT: Record<string, number> = {
 };
 
 export function itemWeight(it: Item): number {
-    // 원래 무게는 저장에 남기고 운반할 때만 10%로 센다. 기존 시체에도 같은 비율을 적용한다.
     const unit = it.kind === "weapon" ? (WEAPON_WEIGHT[it.type] ?? 40)
         : it.kind === "armor" ? (ARMOR_WEIGHT[it.type] ?? 200)
         : it.kind === "gold" ? Math.floor((it.count + 50) / 100)
@@ -389,13 +307,11 @@ export function itemWeight(it: Item): number {
     return it.kind === "gold" ? unit : unit * Math.max(1, it.count);
 }
 
-/** 포션이 이 판에서 무슨 색으로 보이는가. */
 const POTION_LOOKS = [
     "빨간", "파란", "초록", "노란", "검은", "갈색", "은빛", "보라", "주황", "하얀", // i18n-ignore
     "탁한", "반짝이는", "거품 이는", "짙은", "투명한", // i18n-ignore
 ];
 
-/** 반지의 보석. */
 const RING_LOOKS = [
     "루비", "사파이어", "에메랄드", "다이아몬드", "오팔", "호박", "흑요석", "진주", // i18n-ignore
     "자수정", "석류석", "터키석", "마노", // i18n-ignore
@@ -404,16 +320,13 @@ const RING_LOOKS = [
 ];
 const AMULET_LOOKS = ["원형", "구형", "타원형", "삼각형", "피라미드형", "사각형", "오목한", "육각형", "팔각형", "오각형", "정육면체", "마름모형"]; // i18n-ignore
 
-/** 지팡이의 재질. */
 const WAND_LOOKS = [
     "떡갈나무", "주목", "은", "구리", "놋쇠", "상아", "수정", "흑단", "대나무", "주석", // i18n-ignore
     "백금", "뼈", // i18n-ignore
 ];
 
-/** NetHack 마법책의 표지 묘사 — 주문 종류는 공부하거나 감정하기 전까지 가린다. */
 const BOOK_LOOKS = ["양피지 표지", "벨럼 표지", "천 표지", "가죽 표지", "흰 표지", "붉은 표지"]; // i18n-ignore
 
-/** 주문서의 이름 — 뜻 없는 음절을 이어 붙인다. Rogue 가 그렇게 한다. */
 const SYLLABLES = [
     "아", "나", "리", "무", "카", "젠", "토", "바", "시", "루", // i18n-ignore
     "네", "포", "구", "라", "미", "델", "하", "온", "즈", "윽", // i18n-ignore
@@ -426,10 +339,6 @@ function randomTitle(rng: Rng): string {
     return s;
 }
 
-/**
- * 이 판의 겉모습을 정한다. **한 판에 한 번만** 부른다 — 층을 내려갈 때마다 부르면
- * 같은 물약이 층마다 다른 색이 되어 알아낸 것이 소용없어진다.
- */
 export function rollAppearances(rng: Rng): Record<string, string> {
     const out: Record<string, string> = {};
 
@@ -443,8 +352,6 @@ export function rollAppearances(rng: Rng): Record<string, string> {
         out[`ring:${k}`] = `${gems[i % gems.length]} 반지`; // i18n-ignore
     });
 
-    // 목걸이 겉모습은 새 아이템 표의 난수만 쓴다. 주사위 흐름을 공유하면
-    // 장신구를 추가할 때마다 같은 시드의 지도·분수·전투까지 달라진다.
     const amuletRng = new Rng(rng.state ^ 0x6a09e667);
     const amulets = amuletRng.shuffle([...AMULET_LOOKS]);
     Object.keys(AMULETS).forEach((k, i) => {
@@ -513,32 +420,10 @@ export function fillAppearances(saved: Record<string, string>, seed: number): Re
     return { ...rollAppearances(new Rng(seed)), ...saved };
 }
 
-/**
- * 이 층에서 뽑을 **물건의 등급.**
- *
- * `randomMonsterChar` 와 **같은 식**이다 — 지금 층에서 여섯 위, 셋 아래까지 샌다.
- * 그래서 가끔 한 수 위의 물건이 일찍 나오고(그 한 번이 판을 바꾼다), 가끔 한 수
- * 아래의 것이 늦게 나온다. 층과 딱 맞아떨어지면 주울 때마다 놀랄 일이 없다.
- *
- * NetHack의 자연 Luck은 일반 아이템 등급을 다시 굴리지 않는다. 이 게임에서도 아이템 등급은
- * 층에만 따르고, Luck은 원작처럼 명중과 Luck 판정에 적용한다.
- */
 export function itemTier(depth: number, rng: Rng, _luck = 0): number {
     return Math.min(26, Math.max(1, depth + rng.rnd(10) - 6));
 }
 
-/**
- * 빈도표에서 **그 등급에 맞는 것** 하나 뽑기.
- *
- * `band` 를 주면 위쪽도 자른다 — 장비는 낡으면 안 떨어진다. 안 주면 하한만 본다.
- * 띠가 비면(사다리에 구멍이 있으면) 하한까지만 물러선다. 그마저 비는 일은 1층짜리
- * 물건이 있는 한 없고, 테스트가 스물여섯 층을 다 훑어 확인한다.
- *
- * **띠를 줄 때는 그 안에서 위쪽에 무게를 싣는다**(`GEAR_TILT`). 20층 장비 띠는
- * `[6, 23]` 이라 단검이 그대로 들어 있는데, 띠를 좁혀서 빼면 「낡은 것이 아예 안 나와
- * 등급이 튄다」가 된다. 띠는 그대로 두고 **기울기만** 준다 — 띠의 맨 위가 맨 아래보다
- * 1.8배 자주 나온다.
- */
 const GEAR_TILT = 0.8;
 
 function weightedAt<T extends { freq: number; depth: number; noDrop?: boolean }>(
@@ -550,19 +435,14 @@ function weightedAt<T extends { freq: number; depth: number; noDrop?: boolean }>
     const all = Object.keys(table).filter((k) => !table[k].noDrop);
     const fits = all.filter((k) => table[k].depth <= tier);
     const keys = fits.filter((k) => table[k].depth > tier - band);
-    // 조건을 만족하는 등급이 아직 없으면 가장 낮은 등급만 나온다. 전체 표로
-    // 되돌아가면 높은 층 전용 목걸이도 1층에서 떨어진다.
     const shallowest = Math.min(...all.map((k) => table[k].depth));
     const pool = keys.length ? keys : fits.length ? fits : all.filter((k) => table[k].depth === shallowest);
 
-    // 기울기는 **띠를 줄 때만**(장비). 물약·주문서까지 기울이면 깊은 층에서 감정과
-    // 체력 회복이 밀려나는데, 그건 「등급이 오른다」가 아니라 그냥 소모품이 마르는 것이다.
     const lo = Math.min(...pool.map((k) => table[k].depth));
     const hi = Math.max(...pool.map((k) => table[k].depth));
     const span = Math.max(1, hi - lo);
     const tilt = (k: string) =>
         band === Infinity ? 1 : 1 + GEAR_TILT * ((table[k].depth - lo) / span);
-    // 정수 굴림이라 백 배로 키운다 — 안 키우면 기울기가 반올림에 다 먹힌다.
     const w = pool.map((k) => Math.max(1, Math.round(table[k].freq * tilt(k) * 100)));
 
     const total = w.reduce((s, n) => s + n, 0);
@@ -605,7 +485,7 @@ export function makeItem(kind: ItemKind, type: string, id: number, x: number, y:
  * 분수는 강화 수치를 낮출 수 있다 — 그 값은 `−6` 까지 저장하고 유지한다.
  */
 function rollEnchant(depth: number, rng: Rng): { plus: number; cursed: boolean } {
-    const best = 1 + Math.floor(Math.min(26, Math.max(1, depth)) / 9); // 1 … 3
+    const best = 1 + Math.floor(Math.min(26, Math.max(1, depth)) / 9);
     if (rng.rnd(10) === 0) return { plus: 0, cursed: true };
     if (rng.rnd(5) === 0) return { plus: rng.rnd(best) + 1, cursed: false };
     return { plus: 0, cursed: false };
@@ -634,46 +514,15 @@ function rollEnchant(depth: number, rng: Rng): { plus: number; cursed: boolean }
  * 사람은 자기가 본 숫자를 믿고 걸었다가 영문을 모른 채 물건을 잃는다.
  */
 export const ENCHANT_MAX = 9;
-/** 부식과 저주받은 분수로 낮아지는 장비 강화의 최저값. */
 export const ENCHANT_MIN = -6;
 
-/**
- * 이 물건이 **강화를 가질 수 있나** — 겹쳐 쌓이는 무기(표창·화살·은화살)는 못 가진다.
- *
- * ── 왜 막나: **주문서가 복사됐다** ───────────────────────────────────────────
- *
- * 겹쳐 쌓이는 것은 **한 덩이가 한 물건**이다(`Item.count`). 그래서 강화 주문서 한 장이
- * 열 자루를 한꺼번에 올리는데, 모루는 **한 자루씩** 녹인다(그쪽이 옳다 — 뭉텅이째 태우면
- * 같은 주문서가 갑절로 쏟아지므로). 두 규칙이 맞물려 고리가 생겼다:
- *
- *   ① 1장으로 표창 10자루를 `+1` 로 → 한 자루씩 녹인다 → 평균 **6.8장** (200판)
- *   ② 바닥에서 주운 `+2` 표창 10자루를 그냥 녹인다 → 평균 **13.7장** (주문서 0장)
- *
- * ②가 더 크다 — 겹치는 것도 드랍부터 `+0~+3` 을 달고 나왔으므로(`rollEnchant`), 주우면
- * 곧 주문서였다. 나온 주문서로 또 표창을 올리면 끝이 없다.
- *
- * `meltYield` 가 겹치는 것에 **쇳물 몫을 안 주는 것**(`sure: 0`)으로 이미 한 번 막으려
- * 했는데, **걸린 강화(`risky`)가 자루마다 따로 굴려서** 그 자리로 샜다. 그 한 자리를
- * 또 손보는 대신 **「겹치는 것은 강화를 안 가진다」** 한 줄로 올렸다 — 뽑기·주문서·재련·
- * 녹이기 넷이 이 함수 하나를 보므로, 다음에 강화를 건드리는 사람이 한 곳만 지키면 된다.
- *
- * **단검·창은 그대로 강화된다.** 둘도 던질 수 있지만(`throwable`) 한 자루씩이라
- * (`stack` 이 없다) 1장으로 1자루만 올라간다 — 복사 고리가 안 돈다. 가르는 값은
- * 「던질 수 있나」가 아니라 **「한 덩이에 여럿인가」**이고, 도적의 이도류 단검이 그
- * 구분에 걸려 있다.
- */
 export function canHoldEnchant(it: Item): boolean {
     if (it.kind !== "weapon") return true;
     return !WEAPONS[it.type]?.stack;
 }
 
-/**
- * 겹쳐 쌓이는 무기(화살·은화살·볼트·표창) **한 뭉치의 상한.** 넘치는 것은 배낭의 새 칸에
- * 새 뭉치로 담긴다(`addToPack`). 레인저가 들고 시작하는 화살 한 묶음이 이 수다.
- */
 export const STACK_MAX = 40;
 
-/** 캠프 상자의 칸 수. 화면도 엔진도 이 수 하나를 본다. */
 export const CHEST_SLOTS = 3;
 
 /**
@@ -689,52 +538,29 @@ export function isStashable(it: Item): boolean {
     return !(it.kind === "amulet" && it.type === "amulet") && it.kind !== "gold";
 }
 
-/** 강화 시도 시작 단계. +3까지는 안전 성공이며 +3에서 +4로 올릴 때부터 확률을 굴린다. */
 export const ENCHANT_SAFE_MAX = 3;
 
-/**
- * 성공률은 정규분포 종 모양 곡선을 따른다. 강화 수치 3칸을 표준편차 하나로 두며,
- * +3 시도의 확률은 평균(+2)에서 1/3 표준편차 떨어진 값이다. 무기와 방어구는 같은 곡선.
- */
 function enchantGaussianOdds(plus: number): number {
     if (plus < ENCHANT_SAFE_MAX) return 1;
     const z = (plus - ENCHANT_SAFE_MAX + 1) / 3;
     return Math.exp(-0.5 * z * z);
 }
 
-/** `+plus` 에서 한 칸 더 올릴 때의 성공률(0~1). 상한에서는 0. */
 export function enchantOdds(plus: number, kind: ItemKind): number {
     if (plus < 0) return 1;
     if (plus >= ENCHANT_MAX) return 0;
     return enchantGaussianOdds(plus);
 }
 
-/**
- * **안전 구간의 천장** — 무기와 방어구 모두 `+3`까지 확정 성공.
- */
 export function enchantSafeMax(kind: ItemKind): number {
     void kind;
     return ENCHANT_SAFE_MAX;
 }
 
-/**
- * 그 물건에 걸린 **강화 수치** — 무기는 명중, 갑옷은 방어.
- *
- * **한 자리에서 읽는다.** 강화도 모루도 화면도 이 값을 보는데, `it.kind === "armor" ?
- * it.plusArmor : it.plusHit` 를 부르는 쪽마다 적으면 어느 날 한 군데가 빠진다 —
- * 실제로 갑옷 강화를 없앴다 되살리는 사이에 그 갈래가 세 군데로 흩어져 있었다.
- */
 export function enchantOf(it: Item): number {
     return (it.kind === "armor" ? it.plusArmor : it.plusHit) ?? 0;
 }
 
-/**
- * 그 물건의 강화 수치를 **`n` 으로 놓는다** — `enchantOf` 의 반대쪽.
- *
- * 무기는 `plusHit` 과 `plusDam` **둘 다** 움직인다. 한쪽만 적으면 「명중은 `+3` 인데
- * 피해는 `+5`」 가 조용히 생기고, 상태 줄의 두 숫자가 갈린다. 한 칸씩 올릴 때는
- * 안 갈렸지만 축복이 **여러 칸을 한 번에** 올리면서 그 갈래가 드러났다.
- */
 export function setEnchant(it: Item, n: number): void {
     if (it.kind === "armor") it.plusArmor = n;
     else {
@@ -743,7 +569,6 @@ export function setEnchant(it: Item, n: number): void {
     }
 }
 
-/** 녹일 때 **강화 한 칸이 주문서로 돌아올 확률.** 화면이 적는 값도 이것 하나다. */
 export const MELT_RETURN = 0.7;
 
 /**
@@ -774,13 +599,11 @@ export function meltYield(it: Item): { sure: number; risky: number } {
     return { sure: 1, risky: enchantOf(it) };
 }
 
-/** 그 물건에서 나올 수 있는 **가장 많은** 장수 — 화면이 단추에 적는 값. */
 export function meltMax(it: Item): number {
     const { sure, risky } = meltYield(it);
     return sure + risky;
 }
 
-/** 실제로 나온 장수 — 강화 칸마다 한 번씩 굴린다. */
 export function meltRoll(it: Item, rng: Rng): number {
     const { sure, risky } = meltYield(it);
     let got = sure;
@@ -790,22 +613,9 @@ export function meltRoll(it: Item, rng: Rng): number {
     return got;
 }
 
-/**
- * 물건의 **분류** — 뽑기의 첫 갈래.
- *
- * **강화 주문서가 「주문서」에서 떨어져 나와 여기 선다.** 강화는 이 게임의 캐릭터
- * 키우기 자리인데(`CLAUDE.md`), 주문서 안에 섞여 있으면 **층별로 조절할 손잡이가
- * 없다** — 여덟 종 중 둘이라 빈도표를 건드리면 감정·지도까지 같이 움직인다.
- */
 export type Category = "gold" | "potion" | "scroll" | "spellbook" | "food" | "enchant" | "weapon" | "armor" | "ring" | "amulet" | "wand" | "tool";
 export type ItemRollCategory = Category | "darts" | "arrows" | "bolts";
 
-/**
- * 층 구간별 분류 가중치.
- *
- * 일반 아이템 표에서 식량은 원작의 20%로 유지하고, 무기·방어구를 합계 30%로 높였다.
- * 깊은 층으로 갈수록 강화 주문서도 늘린다. 층별 몫은 항상 100이다.
- */
 const CATEGORIES: { upTo: number; w: Record<Category, number> }[] = [
     { upTo: 5, w: { gold: 9, potion: 14, scroll: 8, spellbook: 3, food: 15, enchant: 5, weapon: 18, armor: 17, ring: 4, amulet: 1, wand: 5, tool: 1 } },
     { upTo: 12, w: { gold: 7, potion: 14, scroll: 8, spellbook: 3, food: 15, enchant: 7, weapon: 18, armor: 17, ring: 4, amulet: 1, wand: 5, tool: 1 } },
@@ -817,7 +627,6 @@ export function categoryWeights(depth: number): Record<Category, number> {
     return (CATEGORIES.find((b) => depth <= b.upTo) ?? CATEGORIES[CATEGORIES.length - 1]).w;
 }
 
-/** 강화 주문서 셋. 최상위 분류로 섰으므로 **보통 주문서 통에서는 뺀다.** */
 export const ENCHANT_SCROLLS = ["enchant weapon", "enchant armor", "blessed enchant"];
 
 /**
@@ -829,31 +638,17 @@ export const ENCHANT_SCROLLS = ["enchant weapon", "enchant armor", "blessed ench
  */
 const BLESSED_SHARE = 15;
 
-/**
- * 강화를 뺀 주문서 통.
- *
- * 안 빼면 강화가 **두 통에 다 들어** 있어서, 최상위 가중치를 6 으로 낮춰도 주문서
- * 쪽으로 새어 나온다 — 손잡이를 달아 놓고 안 듣는 꼴이다.
- */
 const PLAIN_SCROLLS = Object.fromEntries(
     Object.entries(SCROLLS).filter(([k]) => !ENCHANT_SCROLLS.includes(k) && k !== "recharge wand"),
 ) as typeof SCROLLS;
 
-/**
- * 분류 하나 뽑기.
- *
- * `enchantScale` 은 **그 층의 사정**이다(가뭄 보정·모루·1층). 부르는 쪽이 층을 알고
- * 여기는 비율만 안다 — 층 규칙을 여기 넣으면 이 함수가 던전을 알게 된다.
- */
 export function pickCategory(
     depth: number,
     rng: Rng,
     enchantScale = 1,
-    /** 특수 방의 편향 — 분류마다 곱한다. 0 이면 그 방에서는 안 나온다. */
     bias: Partial<Record<Category, number>> = {},
 ): Category {
     const base = categoryWeights(depth);
-    // `rng.rnd` 는 정수만 준다. 열 배로 키워 굴리면 0.7·2.5 같은 배율이 살아난다.
     const w = Object.entries(base).map(
         ([k, n]) =>
             [
@@ -870,14 +665,6 @@ export function pickCategory(
     return "gold";
 }
 
-/**
- * 지팡이의 사용 횟수를 굴린다 — **지팡이를 놓는 자리는 전부 여기를 지난다.**
- *
- * `makeItem` 은 `charges = 0` 을 박아 두고 채우지 않으므로, 이 함수를 안 지나고 놓인
- * 지팡이는 **주워도 아무 반응이 없는 죽은 물건**이 된다. 금고 열쇠(굴착 지팡이)가 실제로
- * 그랬다 — 벽을 뚫을 유일한 열쇠가 언제나 0회라 금고가 영영 안 열렸다. 「길이 막힌 판은
- * 절대 없다」를 지도만 보고 세면 안 잡히는 자리다(지도에는 지팡이가 분명히 놓여 있다).
- */
 export function rollCharges(rng: Rng): number {
     return rng.between(3, 7);
 }
@@ -916,12 +703,7 @@ export function randomItem(depth: number, id: number, x: number, y: number, rng:
         return it;
     }
     if (c === "enchant") {
-        // **축복은 얕은 층부터 나온다.** 한 번에 `1~3` 칸을 올리는 것이라 **수치가 낮을수록
-        // 값어치가 크다** — 깊은 층에만 두면 주웠을 때는 이미 안전 구간을 채운 뒤라 쓸 데가
-        // 없다. 값은 층이 아니라 **드문 것**으로만 매긴다.
         if (rng.rnd(100) < BLESSED_SHARE) return makeItem("scroll", "blessed enchant", id, x, y);
-        // **무기 쪽을 살짝 높인다**(55:45). 갑옷 강화는 피해를 깎는 쪽이라 한 장의 체감이
-        // 더 크고, 무기는 더 많이 부어야 티가 난다.
         const it = makeItem("scroll", rng.rnd(100) < 55 ? "enchant weapon" : "enchant armor", id, x, y);
         it.blessed = rollBlessed();
         return it;
@@ -935,12 +717,9 @@ export function randomItem(depth: number, id: number, x: number, y: number, rng:
             )) as typeof WEAPONS;
         const type = weightedAt(weaponTable, tier, rng, GEAR_BAND);
         const def = WEAPONS[type];
-        // 화살과 다트는 한 줌씩 나온다 — 하나씩 던져 봐야 아무 일도 안 난다.
         const count = def.stack ? rng.between(5, 14) : 1;
         const it = makeItem("weapon", type, id, x, y, count);
         const e = rollEnchant(depth, rng);
-        // **겹치는 것에는 안 건다**(`canHoldEnchant`). 굴림은 그대로 지난다 — 여기서 건너뛰면
-        // 난수 흐름이 무기 종류에 따라 갈려서 같은 시드가 다른 판이 된다.
         const plus = canHoldEnchant(it) ? e.plus : 0;
         it.plusHit = plus;
         it.plusDam = plus;
@@ -960,12 +739,9 @@ export function randomItem(depth: number, id: number, x: number, y: number, rng:
         const type = weightedAt(RINGS, tier, rng);
         const it = makeItem("ring", type, id, x, y);
         const e = rollEnchant(depth, rng);
-        // 세기가 있는 반지만 숫자를 쓴다. 나머지는 끼는 것만으로 듣는다.
         const chargeable = ["protection", "add strength", "dexterity", "increase damage", "increase accuracy", "constitution"].includes(type);
         const negative = chargeable && rng.rnd(10) === 0;
         it.plusRing = chargeable ? negative ? -(rng.rnd(3) + 1) : e.plus : 0;
-        // **저주받은 반지도 숫자를 안 깎는다**(위 `rollEnchant` 참고). 대가는 「손가락
-        // 하나를 잃는다」다 — 두 개뿐인 자리를 쓸모없는 반지가 차지하고, 뺄 수 없다.
         if (e.cursed || type === "aggravate monsters") it.cursed = true;
         return it;
     }
@@ -1007,7 +783,6 @@ export function itemDepthRange(kind: ItemKind, type: string): { min: number; max
     let min = Infinity;
     let max = -Infinity;
     for (let depth = 1; depth <= 26; depth++) {
-        // `itemTier` 가 낼 수 있는 값 전부 — 지금 층에서 여섯 위, 셋 아래.
         for (let roll = 0; roll < 10; roll++) {
             const tier = Math.min(26, Math.max(1, depth + roll - 6));
             if (def.depth > tier || def.depth <= tier - band) continue;
@@ -1018,7 +793,6 @@ export function itemDepthRange(kind: ItemKind, type: string): { min: number; max
     return Number.isFinite(min) ? { min, max } : null;
 }
 
-/** 지도·배낭·도감이 함께 쓰는 한 칸짜리 아이템 글리프. 금화·보석은 NetHack 기호를 따른다. */
 export function itemChar(kind: ItemKind): string {
     switch (kind) {
         case "gold":
@@ -1050,7 +824,6 @@ export function itemChar(kind: ItemKind): string {
     }
 }
 
-/** NetHack처럼 알려지지 않은 물건은 종류가 아니라 이 판의 겉모습 색으로 그린다. */
 export function itemInk(it: Pick<Item, "kind" | "type" | "stingGlowing">, appearance: Record<string, string>): string {
     if (it.kind === "weapon" && it.type === "sting" && it.stingGlowing) return "var(--rg-item-blue)";
     const shown = appearanceText(appearance[`${it.kind}:${it.type}`]) ?? "";
@@ -1097,7 +870,6 @@ function plusText(n: number | undefined): string {
     return n > 0 ? ` +${n}` : ` ${n}`;
 }
 
-/** 저주가 드러났으면 그렇게 적는다. 드러나기 전에는 아무 표시도 없다. */
 function curseText(it: Item): string {
     return it.curseKnown && it.cursed ? tr("rogueItems.curseText.m1") : "";
 }
@@ -1117,12 +889,6 @@ function blessPrefix(it: Item, isKnown: boolean): string {
     return isKnown && it.blessed ? tr("rogueItems.blessPrefix.m1") : "";
 }
 
-/**
- * 이름을 부른다 — **알아낸 만큼만.**
- *
- * 물약·주문서·반지·지팡이는 정체를 알기 전까지 겉모습으로만 불린다. 무기와 갑옷은
- * 이름은 알되 손질 정도(`+1` · `−1`)는 **써 봐야** 안다.
- */
 export function describe(
     it: Item,
     known: Record<string, boolean>,
@@ -1179,11 +945,7 @@ export function describe(
         }
         case "tool":
             return it.type === "magic marker" ? tr("rogueItems.describe.m36", { name: TOOLS[it.type].name, v: it.charges ?? 0 }) : tr("rogueItems.describe.m38", { v: TOOLS[it.type]?.name ?? tr("rogueItems.describe.m37"), v2: it.charges ?? 0 });
-        // 무기·갑옷의 손질 정도는 **물건마다** 안다(`plusKnown`). `known` 은 종류의
-        // 지식이라 도감이 쓰고, 이름은 그것으로 늘 보인다 — 숨기는 것은 `+N` 과 축복뿐이다.
         case "weapon": {
-            // **개수는 여기서 안 붙인다.** 화면이 이미 `×10` 을 붙이므로 「다트 10개 ×10」
-            // 이 되고, 하나를 던졌을 때 「다트 10개를 던졌다」로도 읽힌다.
             const base = `${blessPrefix(it, !!it.plusKnown)}${WEAPONS[it.type]?.name ?? tr("rogueItems.describe.m39")}`;
             const sock = socketText(it);
             return it.plusKnown
@@ -1200,7 +962,6 @@ export function describe(
     }
 }
 
-/** 갑옷이 실제로 내주는 방어 등급 — 손질한 만큼 **내려간다.** */
 export function armorClassOf(it: Item | undefined): number {
     if (!it || it.kind !== "armor") return 10;
     const base = ARMORS[it.type]?.armor ?? 10;
@@ -1208,19 +969,6 @@ export function armorClassOf(it: Item | undefined): number {
     return base - (it.plusArmor ?? 0) - topazBonus;
 }
 
-/**
- * 원작의 방어 등급을 **방어력**으로 옮긴다 — 맞았을 때 공격력에서 빼는 값이다.
- *
- * Rogue 의 등급은 낮을수록 단단하다(맨몸 10, 판금 3, 용 −1). `10 − 등급` 이 그것을
- * 뒤집는다 — **맨몸이 0** 이고, 판금이 7, 용이 11 이다. 맨몸에서 0 이 되는 것이 이
- * 식의 근거다: 아무것도 안 입었으면 깎을 것도 없어야 한다.
- *
- * 표는 원작 값을 그대로 들고, **옮기는 자리는 여기 하나뿐이다.** 굴림도 화면도 전부
- * 이쪽 값을 쓴다. 뒤집는 곳이 둘이 되면 어느 날 한쪽만 바뀐다.
- *
- * 0 밑으로는 안 내려간다. 손질을 잔뜩 한 갑옷의 등급은 음수가 될 수 있지만 **방어력이
- * 음수면 맞을 때마다 더 아프다** — 그건 갑옷이 아니다.
- */
 export function defenseOf(rogueArmor: number): number {
     return Math.max(0, 10 - rogueArmor);
 }
@@ -1258,21 +1006,16 @@ export function itemPower(it: Item, known: Record<string, boolean>): string {
         return descMap[it.type] ?? tr("rogueItems.itemPower.m10");
     }
     if (it.kind === "weapon") {
-        // 손질 정도는 **이 물건을 써 봤는지**로 가른다 — 같은 종류의 딴 자루는 모른다.
         const plus = it.plusKnown ? (it.plusDam ?? 0) : 0;
         const sock = it.socketGem ? ` [${it.socketGem === "ruby" ? tr("rogueItems.WANDS.fire.name") : it.socketGem === "sapphire" ? tr("rogueItems.itemPower.m11") : tr("rogueItems.itemPower.m12")}]` : "";
         const signed = plus === 0 ? "" : plus > 0 ? `+${plus}` : `${plus}`;
-        // **활은 때리기와 쏘기를 갈라 적는다.** 손질은 쏠 때만 붙으므로 쏘기 쪽에만 적는다 —
-        // 때리기는 막대기로 치는 것이라 손질도 숙련도 안 붙는다(`hero.ts` 의 `bashesWith`).
         const fire = launcherDamageOf(it);
         if (fire) return tr("rogueItems.itemPower.m13", { weaponDamageOf: weaponDamageOf(it), fire, signed, sock });
         if (it.type === "excalibur") return tr("rogueItems.itemPower.m14", { weaponDamageOf: weaponDamageOf(it), signed, sock });
-        // 발사기로 쏘는 탄약은 쏠 때의 주사위와 손으로 던질 때의 주사위가 다르다.
         if (WEAPONS[it.type]?.launcher) return tr("rogueItems.itemPower.m15", { weaponDamageOf: weaponDamageOf(it), damage: HAND_THROWN_AMMO.damage, sock });
         return tr("rogueItems.itemPower.m16", { weaponDamageOf: weaponDamageOf(it), signed, sock });
     }
     if (it.kind === "armor") {
-        // 모르는 갑옷은 손질을 뺀 기본값으로 적는다.
         const base = ARMORS[it.type]?.armor ?? 10;
         const sock = it.socketGem === "topaz" ? tr("rogueItems.itemPower.m17") : "";
         return tr("rogueItems.itemPower.m18", { defenseOf: defenseOf(it.plusKnown ? armorClassOf(it) : base), sock });
@@ -1296,12 +1039,6 @@ export function itemPower(it: Item, known: Record<string, boolean>): string {
     return "";
 }
 
-/**
- * 장비 자체의 좋고 나쁨을 가르는 비교용 값.
- *
- * 배낭은 영웅의 힘·직업 보정을 다시 계산하지 않고, 아직 확인하지 않은 손질(`+N`)도
- * 여기서 드러내지 않는다. 화면은 이 값으로 색만 고른다.
- */
 export function equipmentRating(it: Item): number | null {
     if (it.kind === "weapon") {
         const [count, sides] = (launcherDamageOf(it) ?? weaponDamageOf(it)).split("d").map(Number);
@@ -1319,7 +1056,6 @@ export function weaponDamageOf(it: Item | undefined): string {
     return WEAPONS[it.type]?.damage ?? "1d2";
 }
 
-/** NetHack식 대상 크기별 무기 피해. 기존 호출은 소형 대상 피해를 그대로 받는다. */
 export function weaponDamageAgainst(it: Item | undefined, size: "small" | "large" = "small"): string {
     if (!it || it.kind !== "weapon") return "1d2";
     const def = WEAPONS[it.type];
@@ -1343,12 +1079,10 @@ export function isThrowable(it: Item): boolean {
     return it.kind === "weapon" && !!WEAPONS[it.type]?.throwable;
 }
 
-/** 발사기가 쏠 때 화살에 얹는 주사위. 발사기가 아니면 `null`. */
 export function launcherDamageOf(it: Item | undefined): string | null {
     return it && it.kind === "weapon" ? (WEAPONS[it.type]?.fireDamage ?? null) : null;
 }
 
-/** 화살은 활이 있어야 **쏠** 수 있는 탄약이다 — 없으면 손으로 던진다(`HAND_THROWN_AMMO`). */
 export function needsBow(it: Item): boolean {
     return it.kind === "weapon" && !!WEAPONS[it.type]?.launcher;
 }
@@ -1359,8 +1093,4 @@ export function needsBow(it: Item): boolean {
  */
 export const HAND_THROWN_AMMO = { hit: -4, damage: "1d2" } as const;
 
-/**
- * 쏘아 **맞힌** 화살이 부러질 확률 — NetHack 의 `!rn2(4)`.
- * 빗나간 것은 떨어진 자리에 남는다. 탄약이 끝없이 돌면 화살 줍기가 판단거리가 아니다.
- */
 export const ARROW_BREAK_CHANCE = 0.25;

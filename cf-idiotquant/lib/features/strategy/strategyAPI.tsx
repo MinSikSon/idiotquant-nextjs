@@ -13,7 +13,6 @@ export const setNcavList: any = async (financialInfoDate: string, marketInfoDate
         ncavList: ncavList
     };
 
-    // console.log(`[setNcavList]`, data);
     const options: RequestInit = {
         method: "POST",
         credentials: "include",  // include credentials (like cookies) in the request
@@ -22,7 +21,6 @@ export const setNcavList: any = async (financialInfoDate: string, marketInfoDate
         },
         body: JSON.stringify(data),
     };
-    // console.log(`[setNcavList] data:`, data);
     const res = await fetch(url, options);
 
     return res.json();

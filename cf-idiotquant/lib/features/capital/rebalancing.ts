@@ -1,4 +1,3 @@
-/** Monetary amounts use KRW for Korea and USD cents for the US. */
 export interface RebalancingPolicy {
   schedule?: { frequency: "once" | "weekly" | "monthly"; start_at: string };
   execution: "buy_only" | "buy_sell";
@@ -30,7 +29,6 @@ export interface RebalancingPreview {
   }[];
 }
 
-// Parse decimal text without accepting exponent notation or silently rounding input.
 export function parseScaled(value: string, decimals = 2): number | null {
   if (!Number.isInteger(decimals) || decimals < 1 || decimals > 2) return null;
   if (!new RegExp(`^\\d+(?:\\.\\d{1,${decimals}})?$`).test(value)) return null;

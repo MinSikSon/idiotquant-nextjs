@@ -1,4 +1,3 @@
-/* KR/US 잔고와 검색 모달은 분석 화면에서 정한 공통 서비스 표면을 따른다. */
 .page {
   --balance-separator: var(--service-line);
   --balance-kpi: var(--service-panel);
@@ -17,7 +16,6 @@
   letter-spacing: -0.025em;
 }
 
-/* Mobile KPI cards share a thin theme-aware divider instead of exposing a white grid gap. */
 @media (max-width: 479px) {
   .page :global(#section-kpi) {
     gap: 1px;

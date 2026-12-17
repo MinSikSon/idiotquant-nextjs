@@ -28,7 +28,6 @@ const initialState: CompareState = {
   dateLoading: false, error: '', importProgress: null, importSource: null,
 };
 
-// 루트 StoreProvider에 보관하므로 페이지 이동 중에 끝난 조회도 비교표에 반영된다.
 export const compareSlice = createSlice({
   name: 'compare',
   initialState,
@@ -62,7 +61,6 @@ export const compareSlice = createSlice({
       const { id, date, priceDate, update } = action.payload;
       const stock = state.stocks.find(item => item.id === id);
       const price = stock?.prices[date];
-      // 삭제·재조회 중이거나 더 최신인 조회값은 늦게 도착한 보정으로 덮지 않는다.
       if (stock && price && !price.loading && price.priceDate === priceDate && !price.marketCap) {
         Object.assign(price, update);
       }
@@ -102,7 +100,6 @@ export const compareSlice = createSlice({
     },
     importFinished(state) { state.loading = false; state.importProgress = null; },
     clearComparison(state) {
-      // 같은 스크리너 링크로 돌아와도 비운 결과를 자동으로 다시 채우지 않는다.
       return { ...initialState, importSource: state.importSource };
     },
   },

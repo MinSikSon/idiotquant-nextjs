@@ -1,6 +1,5 @@
 import type { ValuationResult } from "./financeCalc";
 
-/** 계산 불가 모델도 남겨 세부 카드와 요약의 모델 수를 일치시킨다. */
 export function valuationSummary(models: { type: string; result: ValuationResult }[]) {
     return models.map(({ type, result }) => {
         const row = result.rows.find(r =>
@@ -26,7 +25,6 @@ export function perTargetPrice(eps: number | null) {
     return Number.isFinite(target) ? target : null;
 }
 
-/** 스캔 기준 평가액. 주식 수가 없는 관심목록은 동일 스캔의 NCAV 비율×가격을 사용한다. */
 export function scanValuationSummary(item: {
     last_price: number | null; eps: number | null; bps: number | null;
     current_assets: number | null; total_liabilities: number | null; lstn_stcn?: number | null;
@@ -53,7 +51,6 @@ export function scanValuationSummary(item: {
     });
 }
 
-/** 현재 시세와 모델 평가액을 같은 선형 축에서 비교한다. */
 export function valuationComparisonAxis(currentPrice: number, targets: (number | null)[]) {
     const finite = (value: number | null): value is number => value !== null && Number.isFinite(value);
     const hasCurrentPrice = Number.isFinite(currentPrice) && currentPrice > 0;

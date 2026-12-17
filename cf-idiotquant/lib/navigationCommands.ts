@@ -26,7 +26,6 @@ export function searchNavigation(commands: NavigationCommand[], query: string): 
   });
 }
 
-/** 다른 수정 키 조합이나 한글 조합 중 입력을 페이지 이동으로 해석하지 않는다. */
 export function navigationShortcut(commands: NavigationCommand[], event: {
   code: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean;
   shiftKey: boolean; isComposing: boolean; repeat: boolean;

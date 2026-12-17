@@ -32,7 +32,6 @@
   display: flex;
 }
 
-/* 이름·가격·변동은 글자 기준선으로, 항목 사이 금색 점은 세로 가운데로 맞춘다 */
 .item {
   display: inline-flex;
   align-items: baseline;
@@ -80,7 +79,6 @@
   color: var(--down);
 }
 
-/* Tailwind 기본값이 svg 를 block 으로 만들어 줄이 바뀌므로 인라인으로 되돌린다 */
 .mark,
 .gauge {
   display: inline-block;

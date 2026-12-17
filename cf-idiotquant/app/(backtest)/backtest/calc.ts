@@ -1,13 +1,3 @@
-/**
- * 백테스트의 계산부 — 수익률과 포트폴리오 집계.
- *
- * page.tsx 안에 있던 것을 옮겨 왔다. 여기가 틀리면 사용자는 "잘못된 백테스트 결과"를
- * 사실로 믿는다 — 화면은 멀쩡히 그려지므로 아무도 되짚어보지 않는다. 특히 calcReturn 은
- * 병합(역분할)을 시가총액 ÷ 상장주식수로 되돌리는 자리라, 한 번 어긋나면 옛 종목의
- * 수익률이 통째로 거짓이 된다.
- *
- * 동작은 한 줄도 바꾸지 않았다(옮기기만 했다). test/backtest-calc.test.ts 가 건다.
- */
 
 import { safeNum } from "@/lib/utils/numbers";
 import { STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategies";
@@ -72,10 +62,8 @@ export function resolveAllStrategies(item: DailyItem): string[] {
     return Array.from(base);
 }
 
-/** 보간 결과에 붙는 안내 코드값. 화면은 backtest.syntheticNote 로 번역한다. */
 export const SYNTHETIC_NOTE = '현재가 기준 보간 데이터 포함'; // i18n-ignore 코드값
 
-/** 요일 한 글자. 기본 한국어("일"~"토")는 Intl 의 ko 짧은 요일과 같다. */
 export function getDayKor(yyyymmdd: string, locale = 'ko'): string {
     const d = new Date(+yyyymmdd.slice(0, 4), +yyyymmdd.slice(4, 6) - 1, +yyyymmdd.slice(6, 8));
     return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d);
@@ -85,7 +73,6 @@ export function fmtDate(yyyymmdd: string, locale = 'ko'): string {
     return `${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(6, 8)}(${getDayKor(yyyymmdd, locale)})`;
 }
 
-// 날짜 간격이 있는 데이터를 선형 보간으로 채움 (차트 연속성 확보)
 export function fillDateGaps<T extends { date: string }>(data: T[], numericKeys: string[]): (T & { estimated?: boolean })[] {
     if (data.length <= 1) return data;
     const parseD = (s: string) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
@@ -114,8 +101,6 @@ export function fillDateGaps<T extends { date: string }>(data: T[], numericKeys:
     return out;
 }
 
-// 병합(역분할) 보정 수익률: entry_market_cap / current_lstn_stcn 으로 기준가 재계산
-// splitAdjusted=false 이면 기존 last_price 기반 단순 수익률 반환
 export function calcReturn(
     entryPrice: number,
     entryMarketCap: number | undefined,
@@ -124,7 +109,6 @@ export function calcReturn(
     splitAdjusted: boolean,
     lstnMap: Map<string, number>
 ): number {
-    // market_cap은 억원 단위(KIS hts_avls), last_price는 원 단위이므로 ×100_000_000 변환 필요
     if (splitAdjusted && entryMarketCap && entryMarketCap > 0) {
         const curLstn = lstnMap.get(ticker);
         if (curLstn && curLstn > 0) {
@@ -135,22 +119,17 @@ export function calcReturn(
     return (curPrice / entryPrice - 1) * 100;
 }
 
-// 실측 시계열(>=2)이 있는 결과에 공통 필터(filteredTickers)를 적용해 포트폴리오 지표를 재계산.
-// 백엔드가 전략·전체 후보로 계산한 결과를 클라이언트 필터 기준으로 다시 평균낸다.
 export function recomputePortfolioWithFilter(
     result: PortfolioResult,
     filteredTickers: Set<string>,
 ): PortfolioResult | null {
-    // 필터 미적용(모든 후보 포함) → 백엔드 계산과 동일하므로 원본 그대로 반환
     if (result.candidates.every(c => filteredTickers.has(c.ticker))) return result;
 
     const candidates = result.candidates.filter(c => filteredTickers.has(c.ticker));
     const series = (result.ticker_series ?? []).filter(ts => filteredTickers.has(ts.ticker));
 
-    // 필터가 전체를 제외 → null 반환해 페이지 빈 상태 메시지 노출
     if (series.length === 0) return null;
 
-    // 날짜별로 필터 종목들의 pct 평균 → time_series 재구성 (백엔드 fill-forward 시계열과 동일 의미)
     const dateAgg = new Map<string, { sum: number; n: number; win: number }>();
     for (const ts of series) {
         for (const pt of ts.data) {
@@ -190,7 +169,6 @@ export function recomputePortfolioWithFilter(
     };
 }
 
-// 시계열 데이터 부족 시 currentPriceMap 으로 보간하여 항상 PortfolioResult 를 반환
 export function augmentPortfolioResult(
     result: PortfolioResult | null,
     fallbackCandidates: { ticker: string; name: string; start_price: number; start_market_cap?: number }[],
@@ -201,17 +179,14 @@ export function augmentPortfolioResult(
     selectedDate: string,
     latestScanDate: string | null,
 ): PortfolioResult | null {
-    // 이미 충분한 시계열 → 공통 필터(filteredTickers)를 적용해 재계산 후 반환
     if ((result?.time_series?.length ?? 0) >= 2) return recomputePortfolioWithFilter(result!, filteredTickers);
 
-    // 유효 후보 목록 결정 (portfolioResult.candidates 우선, 없으면 filteredList 기반 fallback)
     const candidates: { ticker: string; name: string; start_price: number; start_market_cap?: number }[] =
         (result?.candidates?.length ?? 0) > 0
             ? result!.candidates.filter(c => filteredTickers.has(c.ticker))
             : fallbackCandidates;
     if (!candidates.length) return result;
 
-    // currentPriceMap 으로 종목별 현재 수익률 계산
     const tickerReturns: { ticker: string; name: string; pct: number }[] = [];
     for (const c of candidates) {
         const cur = currentPriceMap.get(c.ticker);
@@ -231,7 +206,6 @@ export function augmentPortfolioResult(
 
     const existing = result?.time_series ?? [];
 
-    // 시계열 조립: 기존 포인트 유지 + 현재가 end-point 추가
     const synthesized: PortfolioPoint[] = existing.length === 0
         ? [{ date: startDate, portfolio_pct: 0, covered: tickerReturns.length, win_count: 0 }]
         : [...existing];
@@ -239,7 +213,6 @@ export function augmentPortfolioResult(
     if (synthesized.at(-1)!.date < endDate) {
         synthesized.push({ date: endDate, portfolio_pct: avgPct, covered: tickerReturns.length, win_count: winCount });
     } else {
-        // 같은 날짜 → 마지막 포인트 현재값으로 갱신
         synthesized[synthesized.length - 1] = {
             ...synthesized.at(-1)!,
             portfolio_pct: avgPct,
@@ -247,7 +220,6 @@ export function augmentPortfolioResult(
             win_count: winCount,
         };
     }
-    // 최소 2포인트 보장 (startDate === endDate 엣지케이스)
     if (synthesized.length < 2) {
         synthesized.push({ date: endDate, portfolio_pct: avgPct, covered: tickerReturns.length, win_count: winCount });
     }

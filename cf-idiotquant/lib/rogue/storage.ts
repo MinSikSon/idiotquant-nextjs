@@ -41,12 +41,6 @@ import { MAP_H, MAP_W, inBounds, type GameState, type Hero, type HeroOrigin, typ
 
 const KEY = "rogue:save:v1";
 
-/**
- * 저장의 판(版).
- *
- * 값이 늘 때마다 올린다. 되읽는 쪽은 **옛 판도 받아서 빈 칸을 채워 준다**(`normalize`) —
- * 굴리던 판을 버리지 않기 위해서다.
- */
 const VERSION = 33;
 
 interface SavedMonster extends Omit<Monster, "def"> {
@@ -74,11 +68,8 @@ interface SavedLevel extends Omit<Level, "tiles" | "flags" | "roomAt" | "monster
 
 interface Saved extends Omit<GameState, "level" | "levels" | "heroes"> {
     level: SavedLevel;
-    /** 지나온 층들. v2 이하의 저장에는 없다. */
     levels?: Record<string, SavedLevel>;
-    /** v6 부터. 그 아래 저장에는 `hero` 하나만 있다. */
     heroes?: Hero[];
-    /** v5 이하의 저장 — 영웅이 하나뿐이던 때. `normalize` 가 `heroes` 로 옮긴다. */
     hero?: Hero;
     v: number;
 }
@@ -126,7 +117,6 @@ const num = (v: unknown, fallback: number): number =>
  */
 function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level | null {
     if (!raw || typeof raw !== "object") return null;
-    // 지도가 없으면 채울 방법이 없다 — 그건 층이 아니다.
     const { tiles, flags, roomAt } = raw;
     if (!Array.isArray(tiles) || !Array.isArray(flags) || !Array.isArray(roomAt)) return null;
     if (tiles.length !== MAP_W * MAP_H) return null;
@@ -135,14 +125,9 @@ function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level 
     return {
         depth: num(raw.depth, fallbackDepth),
         tiles: new Uint8Array(tiles),
-        // 길이가 어긋난 것은 통째로 새로 만든다 — 반쯤 맞는 기억은 없는 것만 못하다.
         flags: new Uint8Array(
             flags.length === tiles.length ? flags : (new Array<number>(tiles.length).fill(0)),
         ),
-        // **없는 방을 가리키는 칸은 −1 로 돌린다.** 길이는 맞는데 `rooms` 쪽이 비었거나
-        // 짧으면 `level.rooms[roomAt[i]]` 가 undefined 가 되고, 그것을 읽는 자리
-        // (`fov.monsterSees` 의 `room.dark`)에서 **한 걸음 걷다 터진다.** 길이가 어긋난
-        // 것을 통째로 새로 만드는 것과 같은 까닭이다 — 반쯤 맞는 기억은 없는 것만 못하다.
         roomAt: new Int8Array(
             roomAt.length === tiles.length
                 ? roomAt.map((n) => (n >= 0 && n < rooms.length ? n : -1))
@@ -162,22 +147,17 @@ function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level 
                 fleeTurns: Math.max(0, Math.trunc(num((rest as Partial<Monster>).fleeTurns, 0))),
                 champion: (rest as Partial<Monster>).champion ?? undefined,
             })),
-        // 바닥에 떨어져 있는 것도 손질을 올린다 — 주우면 배낭으로 들어온다.
         items: liftEnchants(Array.isArray(raw.items) ? raw.items : []),
         traps: Array.isArray(raw.traps) ? raw.traps : [],
         stairs: raw.stairs ?? { x: 0, y: 0 },
         upStairs: raw.upStairs ?? null,
-        // 옛 저장에는 모루가 없다 — **그 층에는 없는 것이 맞다.** 이미 걸어 본 층에
-        // 없던 것을 되읽으며 슬쩍 세우면 「아까는 없었는데」가 된다.
         anvil: raw.anvil ?? null,
         maze: raw.maze === true,
         bigRoom: raw.bigRoom === true,
-        // 옛 저장에는 특수 방이 없다 — **그 층에는 없는 것이 맞다**(모루와 같은 까닭).
         special: raw.special ?? null,
         altarUsed: raw.altarUsed === true,
         mutator: raw.mutator ?? null,
         shop: fixShop(raw.shop, rooms.length),
-        // 옛 저장에는 변환 제단이 없다 — 모루와 같은 까닭으로 **없는 것이 맞다.**
         transmuteAltar: fixTransmuteAltar(raw.transmuteAltar, num(raw.depth, fallbackDepth)),
         fountain: null,
         fountains: (Array.isArray(raw.fountains) ? raw.fountains : raw.fountain ? [raw.fountain] : [])
@@ -186,7 +166,6 @@ function unpackLevel(raw: SavedLevel | undefined, fallbackDepth: number): Level 
     };
 }
 
-/** 변환 제단 — 모양이 틀리면 없는 것으로 한다. 횟수는 0~최대로 자른다(남이 보낸 판도 이 길이다). */
 function fixTransmuteAltar(raw: unknown, depth: number): TransmuteAltar | null {
     if (!raw || typeof raw !== "object") return null;
     const a = raw as Partial<TransmuteAltar>;
@@ -200,10 +179,6 @@ function fixTransmuteAltar(raw: unknown, depth: number): TransmuteAltar | null {
     return { x: a.x!, y: a.y!, uses, alignment };
 }
 
-/**
- * 상점 — 모양이 틀리면 **없는 것으로** 한다. 반쯤 맞는 가게(문 자리가 없는 등)를 살리면
- * 주인이 서 있을 자리를 못 찾아 한 걸음마다 터진다. 옛 저장에는 없다 — 그 층에는 없는 것이 맞다.
- */
 function fixShop(raw: unknown, roomCount: number): ShopState | null {
     if (!raw || typeof raw !== "object") return null;
     const s = raw as Partial<ShopState>;
@@ -308,8 +283,6 @@ function fixLetters(pack: Item[]): Item[] {
             continue;
         }
         const free = PACK_LETTERS.find((l) => !used.has(l));
-        // 50칸을 넘겨 담긴 저장이면 더 줄 자리가 없다. 그래도 판은 굴러가야 하므로
-        // 그 물건만 자리 없이 둔다 — 화면이 `?)` 로 찍고, 버리면 자리가 난다.
         it.letter = free;
         if (free) used.add(free);
     }
@@ -318,21 +291,16 @@ function fixLetters(pack: Item[]): Item[] {
 
 function normalize(s: Saved): GameState | null {
     if (!s || typeof s !== "object") return null;
-    // **옛 저장은 영웅이 하나였다**(`hero`). 그 한 명을 길이 1 짜리 `heroes` 로 옮긴다 —
-    // 규칙을 한 벌로 두려고 배열로 바꿨으니, 되읽는 쪽도 여기 한 자리에서 메운다.
     const saved = Array.isArray(s.heroes) && s.heroes.length > 0 ? s.heroes : s.hero ? [s.hero] : null;
     if (!s.level || !saved) return null;
 
     const level = unpackLevel(s.level, 1);
     if (!level) return null;
 
-    // 지나온 층들. **여기서 하나가 깨져도 판은 버리지 않는다** — 그 층의 기억만 잃고
-    // 다음에 가면 새로 파인다. 굴리던 판을 통째로 버리는 것보다 낫다.
     const levels: Record<number, Level> = {};
     for (const [key, raw] of Object.entries(s.levels ?? {})) {
         const depth = Number(key);
         if (!Number.isInteger(depth) || depth < 1) continue;
-        // 지금 딛고 선 층이 저기에도 있으면 두 벌이 된다. 딛고 선 쪽만 남긴다.
         if (depth === level.depth) continue;
         const l = unpackLevel(raw, depth);
         if (l) levels[depth] = l;
@@ -340,8 +308,6 @@ function normalize(s: Saved): GameState | null {
 
     const fixHero = (h: Hero): Hero => {
         const fixed = rawHero(h);
-        // 예전 저장은 지팡이를 별도 슬롯에 들었다. 무기 슬롯이 비어 있으면 그 장착을
-        // 새 주손 슬롯으로 옮기고, 일반 무기를 이미 쥐었다면 그것을 유지한다.
         if (fixed.wandId != null) {
             const legacyWand = fixed.pack.find((item) => item.id === fixed.wandId && item.kind === "wand");
             if (fixed.weaponId == null && legacyWand) fixed.weaponId = legacyWand.id;
@@ -349,17 +315,10 @@ function normalize(s: Saved): GameState | null {
         }
         delete fixed.itemLuck;
         delete (fixed as Hero & { pendingSkillPicks?: number }).pendingSkillPicks;
-        // 파다 만 자리는 숫자 넷이 다 있을 때만 잇는다. 남이 보낸 판(`deserialize`)도 이 길이라
-        // 모양이 틀리면 **칸째 지운다** — 처음부터 다시 파면 그만이다.
         const d = h.dig;
         if (!(d && [d.x, d.y, d.depth, d.effort].every(Number.isFinite))) delete fixed.dig;
         // 한 대씩 주운 화살이 칸마다 갈라져 저장된 판 — 되읽을 때 한 뭉치로 합친다.
         mergeStacks(fixed);
-        // **이름도 되읽을 때 다시 다듬는다.** 온라인에서는 남이 보낸 판이 이 길로 들어오므로
-        // (`deserialize`), 여기서 안 거르면 규칙이 보내는 쪽에만 있는 셈이 된다.
-        //
-        // 쓸 수 없는 이름이면 **칸째 지운다** — `undefined` 를 넣어 두면 저장했다 되읽은 판이
-        // 저장 전과 달라진다(빈 칸도 칸이다, `test/rogue-storage.test.ts`).
         const nick = cleanNick(h.nick);
         if (nick) fixed.nick = nick;
         else delete fixed.nick;
@@ -389,18 +348,13 @@ function normalize(s: Saved): GameState | null {
                 : 25))),
         ),
         pack: liftEnchants(fixLetters(learnPlus(Array.isArray(h.pack) ? h.pack : [], s.known ?? {}))),
-        // **v8 이하에는 캠프 상자가 없다.** 안 채우면 모루에 올라선 순간 `chest.length` 가
-        // undefined 를 읽어 터지고, 새로고침해도 같은 저장을 또 읽어 영영 안 열린다.
-        // 자리는 배낭이 아니므로 `letter` 는 안 매긴다 — 꺼낼 때 `addToPack` 이 준다.
         chest: Array.isArray(h.chest) ? liftEnchants(h.chest).slice(0, CHEST_SLOTS) : [],
-        // v6 이하에는 보조손이 없다 — 이도류가 없던 때다.
         offWeaponId: h.offWeaponId ?? null,
         wandId: h.wandId ?? null,
         ammoId: h.ammoId ?? null,
         leftRingId: h.leftRingId ?? null,
         rightRingId: h.rightRingId ?? null,
         wornAmuletId: h.wornAmuletId ?? null,
-        // 예전 저장의 철벽 자세는 다음 제자리 전투 세 번까지로 잇는다.
         guardTurns: Math.min(3, Math.max(0, num(h.guardTurns, h.guarded ? 3 : 0))),
         blind: num(h.blind, 0),
         confused: num(h.confused, 0),
@@ -409,8 +363,6 @@ function normalize(s: Saved): GameState | null {
         detect: num(h.detect, 0),
         seeInvisible: Math.max(0, Math.trunc(num(h.seeInvisible, 0))),
         bonusDefense: Math.max(0, num(h.bonusDefense, 0)),
-        // 예전 `itemLuck` 은 Luck 판정과 Wi(지팡이 주사위 +1/성장)에 함께 쓰였다.
-        // 진행도를 각각 새 Luck(기존 등급 보정과 비슷한 확률)과 Wisdom으로 옮긴다.
         luck: Math.max(-13, Math.min(13, Math.trunc(num(h.luck, Math.round(num((h as Hero).itemLuck, 0) * 20))))),
         prayerTimeout: Math.max(0, Math.trunc(num(h.prayerTimeout, Math.max(0, 300 - num(s.turn, 0))))),
         autoPickup: h.autoPickup !== false,
@@ -421,7 +373,6 @@ function normalize(s: Saved): GameState | null {
         poisonResistant: h.poisonResistant === true,
         fireResistant: h.fireResistant === true,
         coldResistant: h.coldResistant === true,
-        // v24 and earlier encoded Wisdom growth in itemLuck. Keep that earned Wisdom on migration.
         wisdom: Math.max(
             Math.trunc(num(h.baseWisdom, ORIGINS[h.origin ?? "knight"]?.baseWis ?? 12)),
             Math.min(
@@ -429,17 +380,12 @@ function normalize(s: Saved): GameState | null {
                 Math.trunc(num(h.wisdom, num((h as Hero).itemLuck, 0) * 100) + (h.baseWisdom == null ? (ORIGINS[h.origin ?? "knight"]?.baseWis ?? 12) : 0)),
             ),
         ),
-        // v12 이하에는 사람별 행동 횟수가 없다. 지난 판의 전체 턴을 나누어 지어내지 않고
-        // 0에서 새로 센다 — 옛 기록에 없던 일을 누구 몫으로 둘 수는 없다.
         turns: Math.max(0, num(h.turns, 0)),
         weaponSkills: Object.fromEntries(Object.entries(h.weaponSkills ?? {}).map(([type, level]) => [type, Math.max(0, Math.min(3, num(level, 0)))])),
         weaponTraining: Object.fromEntries(Object.entries(h.weaponTraining ?? {}).map(([type, hits]) => [type, Math.max(0, num(hits, 0))])),
         armorSkills: Object.fromEntries(Object.entries(h.armorSkills ?? {}).map(([type, level]) => [type, Math.max(1, Math.min(3, num(level, 1)))])),
         armorTraining: Object.fromEntries(Object.entries(h.armorTraining ?? {}).map(([type, steps]) => [type, Math.max(0, num(steps, 0))])),
-        // v11 이하에는 전직 액티브 기술이 없다. 0은 어느 실제 층과도 같지 않아
-        // 되읽은 뒤 현재 층에서 한 번 쓸 수 있다.
         classSkillDepth: Math.max(0, num(h.classSkillDepth, 0)),
-        // 정령을 다시 부르는 기다림이 생기기 전의 판에는 없다 — 0이면 곧바로 부를 수 있다.
         spiritTurn: Math.max(0, num(h.spiritTurn, 0)),
     });
     const heroes: Hero[] = saved.map(fixHero);
@@ -449,8 +395,6 @@ function normalize(s: Saved): GameState | null {
         level,
         levels,
         heroes,
-        // 없으면 칸째 안 둔다 — `undefined` 칸이 남으면 되읽은 판이 저장 전과 달라진다.
-        // **v10 이하는 `benched` 가 영웅 하나였다**(손님이 하나뿐이던 시절) — 배열로 감싼다.
         ...(Array.isArray(s.benched)
             ? { benched: s.benched.filter((h): h is Hero => !!h && typeof h === "object").map(fixHero) }
             : s.benched && typeof s.benched === "object"
@@ -461,8 +405,6 @@ function normalize(s: Saved): GameState | null {
             ? s.achievements.filter((a): a is RunAchievement => !!a && typeof a.id === "string" && typeof a.title === "string")
                 .map((a) => ({ id: a.id, title: a.title, depth: Math.max(1, num(a.depth, 1)), turn: Math.max(0, num(a.turn, 0)) }))
             : [],
-        // **빠진 겉모습을 메운다** — 표에 물건을 더하면 옛 저장에는 그 한 종이 없고,
-        // 그러면 그것만 이름 없는 「주문서」로 떠서 오히려 눈에 띈다(`fillAppearances`).
         appearance: fillAppearances(
             s.appearance && typeof s.appearance === "object" ? s.appearance : {},
             num(s.seed, 1),
@@ -477,7 +419,6 @@ function normalize(s: Saved): GameState | null {
         foodDrought: num(s.foodDrought, 0),
         nextItemId: num(s.nextItemId, 1),
         turn: num(s.turn, 0),
-        // 적의 박자 — 옛 저장에는 없다. 0 에서 시작해도 반 걸음이 어긋날 뿐이다.
         pendingSteps: num(s.pendingSteps, 0),
         monsterRound: num(s.monsterRound, num(s.turn, 0)),
         deepest: num(s.deepest, num(s.level.depth, 1)),
@@ -490,7 +431,6 @@ function normalize(s: Saved): GameState | null {
 export function deserialize(text: string): GameState | null {
     try {
         const s = JSON.parse(text) as Saved;
-        // 앞으로 나올 판은 못 읽는다 — 억지로 읽으면 모르는 규칙 위에서 굴리게 된다.
         if (!s || typeof s.v !== "number" || s.v > VERSION) return null;
         return normalize(s);
     } catch {
@@ -504,7 +444,6 @@ export function save(state: GameState): boolean {
         localStorage.setItem(KEY, serialize(state));
         return true;
     } catch {
-        // 사생활 보호 창이나 저장 공간이 꽉 찬 경우. 판은 그대로 굴리되 화면에 알려 준다.
         return false;
     }
 }
@@ -518,10 +457,6 @@ export function load(): GameState | null {
     }
 }
 
-/**
- * 굴러가던 판을 지운다. **도감과 지난 판들은 안 지운다** — 그 둘은 판의 것이 아니라
- * 이 사람의 것이다.
- */
 export function clear(): void {
     try {
         localStorage.removeItem(KEY);
@@ -546,7 +481,6 @@ function loadCounts(key: string): Record<string, number> {
     try {
         const t = localStorage.getItem(key);
         const o = t ? JSON.parse(t) : {};
-        // 남이 고쳐 넣은 값이 들어와도 판이 안 깨지게 숫자만 남긴다.
         if (!o || typeof o !== "object" || Array.isArray(o)) return {};
         const out: Record<string, number> = {};
         for (const [k, v] of Object.entries(o)) {
@@ -597,12 +531,6 @@ export function saveBestiary(b: Record<string, number>): void {
     saveCounts(BESTIARY_KEY, b);
 }
 
-/**
- * 당해 본 수법들 — **도감과 따로 적는다.**
- *
- * 한 칸에 담으면 「잡아 봤다」와 「당해 봤다」가 섞여서, 님프를 잡아만 본 사람과
- * 물건을 털려 본 사람이 같은 도감을 보게 된다.
- */
 export function loadSpecials(): Record<string, number> {
     return loadCounts(SPECIALS_KEY);
 }
@@ -627,23 +555,12 @@ export function saveItemUsage(u: Record<string, number>): void {
     saveCounts(ITEM_USAGE_KEY, u);
 }
 
-/**
- * 캠프 상자 — **자리마다 따로 적는다.**
- *
- * 자리(`slot`)는 그 브라우저에 앉은 사람이다. 한 화면 둘이서 할 때 두 사람이 같은
- * 브라우저를 쓰므로, 한 칸에 담으면 **둘의 상자가 한 벌**이 된다.
- *
- * 온라인에서는 **각자 제 브라우저의 0번**을 쓴다 — 손님에게도 제 상자는 「내 상자」
- * 하나여야 한다. 방장으로 놀 때와 손님으로 놀 때 딴 상자가 열리면 그건 상자가 둘인 것이다.
- * 손님의 상자가 방장의 브라우저로 넘어가지 않게 하는 것도 같은 규칙이다(`Rogue.tsx`).
- */
 const CHEST_KEY = "rogue:chest:v1";
 
 export function loadChest(slot: number): Item[] {
     try {
         const t = localStorage.getItem(`${CHEST_KEY}:${slot}`);
         const a = t ? JSON.parse(t) : [];
-        // 남이 고쳐 넣을 수 있는 파일이다 — 물건의 모양을 갖춘 것만, 칸 수만큼만 받는다.
         if (!Array.isArray(a)) return [];
         return a
             .filter((it): it is Item => !!it && typeof it === "object" && typeof it.kind === "string" && typeof it.type === "string")
@@ -661,7 +578,6 @@ export function saveChest(slot: number, chest: Item[]): void {
     }
 }
 
-/** 지난 판의 소지 아이템 기록 */
 export interface TombItem {
     id: number;
     kind: ItemKind;
@@ -679,10 +595,8 @@ export interface TombItem {
     plusRing?: number;
 }
 
-/** 지난 판의 영웅 상세 스탯 및 장비/인벤토리 기록 */
 export interface TombHero {
     origin?: HeroOrigin;
-    /** 그 판에서 쓰던 이름 — 없으면(혼자 한 판) 직업만 적는다. 옛 기록에도 없다. */
     nick?: string;
     level: number;
     exp: number;
@@ -700,7 +614,6 @@ export interface TombHero {
     pack: TombItem[];
 }
 
-/** 죽고 이긴 기록 — 판을 넘어 남는다. */
 export interface Tomb {
     at: number;
     depth: number;
@@ -723,7 +636,6 @@ export interface Tomb {
     seed?: number;
     hero?: TombHero;
     recentLog?: string[];
-    /** 해당 판에서 획득한 업적. 구버전 기록에는 없다. */
     achievements?: RunAchievement[];
 }
 
@@ -875,8 +787,6 @@ export function createTombHero(hero: Hero): TombHero {
 
     return {
         origin: hero.origin ?? "knight",
-        // **적어 둘 때도 한 번 더 다듬는다** — 지난 판 목록은 저장 판과 다른 칸에 살아서
-        // `normalize` 를 안 지난다.
         ...(cleanNick(hero.nick) ? { nick: cleanNick(hero.nick) } : {}),
         level: hero.level,
         exp: hero.exp,
@@ -905,17 +815,7 @@ export function graves(): Tomb[] {
     }
 }
 
-/**
- * 끝난 판을 지난 판 목록에 적고 **적힌 목록을 돌려준다.**
- *
- * 돌려주는 까닭은 하나다 — 죽음 화면이 「몇 등인가」를 세려면 **이번 판이 들어 있는**
- * 목록이 있어야 하는데, 적고 나서 다시 `graves()` 를 부르면 「이번 판이 벌써 들어갔
- * 는가」를 화면이 짐작해야 한다. 적은 쪽이 결과를 그대로 넘기면 그 짐작이 사라진다.
- * 적기에 실패해도(사파리 비공개 창 등) 목록은 돌려준다 — 이번 판의 등수는 나와야 한다.
- */
 export function bury(state: GameState): Tomb[] {
-    // 남기는 얼굴은 방장이되 **금화·증표·점수는 파티의 것**이다(`score` 한 자리에서 센다).
-    // 여기서 다시 더하면 화면이 적는 점수와 무덤에 적힌 점수가 어느 날 갈린다.
     const tombHero = createTombHero(state.heroes[0]);
     const item: Tomb = {
         at: Date.now(),
@@ -934,8 +834,6 @@ export function bury(state: GameState): Tomb[] {
         score: score(state),
         seed: state.seed,
         hero: tombHero,
-        // 필드 이름은 예전 저장 데이터와 읽는 코드를 위해 그대로 둔다. 이제는 마지막
-        // 몇 줄만 남기지 않고, 끝난 판의 전체 기록을 보존한다.
         recentLog: [...(state.messages ?? [])],
     };
     const list = [

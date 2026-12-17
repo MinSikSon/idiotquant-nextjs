@@ -10,15 +10,9 @@ import {
 import { InboxIcon } from "lucide-react";
 import { TabButton, ChartSectionSkeleton, fmtKrw } from "@/components/balance/shared";
 
-// =========================================================================
-// 팔레트
-// =========================================================================
 const PIE_COLORS_LIGHT = ["#292827", "#8b8985", "#555350", "#c7c4be", "#716e68", "#e3e0da", "#aaa69e", "#403e3a"];
 const PIE_COLORS_DARK = ["#eeece7", "#898680", "#c5c1b9", "#55534e", "#a6a198", "#3b3936", "#706c65", "#d8d4cc"];
 
-// =========================================================================
-// 커스텀 툴팁
-// =========================================================================
 function PieTooltip({ active, payload }: { active?: boolean; payload?: any[] }) {
   const locale = useLocale() as Locale;
   if (!active || !payload || payload.length === 0) return null;
@@ -54,9 +48,6 @@ function BarTooltip({ active, payload }: { active?: boolean; payload?: any[] }) 
   );
 }
 
-// =========================================================================
-// 파이차트 컴포넌트
-// =========================================================================
 interface PortfolioPieChartProps {
   output1: any[];
   isUs: boolean;
@@ -152,9 +143,6 @@ function PortfolioPieChart({ output1, isUs }: PortfolioPieChartProps) {
   );
 }
 
-// =========================================================================
-// 수익률 바차트 컴포넌트
-// =========================================================================
 function ProfitBarChart({ output1, isUs }: PortfolioPieChartProps) {
   const t = useTranslations("balance");
   const { theme } = useTheme();
@@ -218,9 +206,6 @@ function ProfitBarChart({ output1, isUs }: PortfolioPieChartProps) {
   );
 }
 
-// =========================================================================
-// 포트폴리오 차트 섹션 (탭 전환)
-// =========================================================================
 interface PortfolioChartSectionProps {
   output1: any[];
   isUs: boolean;

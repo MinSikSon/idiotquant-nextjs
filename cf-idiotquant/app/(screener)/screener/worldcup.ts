@@ -1,19 +1,16 @@
 import type { ScreenerFilters } from './filters';
 
-/** screener.worldcup 이름공간의 번역 함수. 화면은 useTranslations 결과를, 테스트는 한국어 번역기를 넘긴다. */
 export type WorldcupTranslate = (key: string) => string;
 
 export type WorldcupAnswer = 'a' | 'b' | 'unknown' | 'neither';
 export type WorldcupFilters = Pick<ScreenerFilters, 'excludeDeficit' | 'maxPer' | 'maxPbr'>;
 
-// 시장 한 글자 + 세 답변. 서버 저장 없이도 같은 선택을 다시 열 수 있다.
 export function worldcupCode(country: 'KR' | 'US', answers: readonly WorldcupAnswer[]) {
     if (answers.length !== 3 || answers.some(answer => !['a', 'b', 'unknown', 'neither'].includes(answer))) return null;
     return `${country === 'US' ? 'u' : 'k'}${answers.map(answer => answer === 'unknown' ? 'u' : answer === 'neither' ? 'n' : answer).join('')}`;
 }
 
 export function readWorldcupCode(code: string | null) {
-    // 거래 규모 질문이 있던 때의 네 자리 링크도 넷째 답을 버리고 연다.
     if (!code || !/^[ku][abun]{3,4}$/.test(code)) return null;
     return {
         country: code[0] === 'u' ? 'US' as const : 'KR' as const,

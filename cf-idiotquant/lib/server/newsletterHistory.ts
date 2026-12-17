@@ -3,7 +3,6 @@ import { historyQuarterEnds, mergeValuationSnapshots, scanPath, scanSnapshot, se
 
 export async function loadNewsletterHistory(stock: Pick<NewsletterStock, "market" | "ticker">,
     marketBase: string, historyIdentity?: Headers, now = Date.now(), through = seoulDate(now), quarterCount?: number) {
-    // The quote API can include a still-trading candle on the current calendar day.
     const yesterday = seoulDate(now - 86_400_000);
     const closedThrough = through < yesterday ? through : yesterday;
     const marketData = async (path: string, timeout = 8000, identity?: Headers) => {
@@ -38,7 +37,6 @@ export async function loadNewsletterHistory(stock: Pick<NewsletterStock, "market
             const initial = await requestYear(26000).catch(() => null);
             if (initial && !initial.partial) return initial;
 
-            // OpenDART can return only some reports when an individual request fails upstream.
             const retry = await requestYear(8000).catch(() => null);
             const filingKey = (row: DartBalance) => `${row.endDate}|${row.filedDate}|${row.fs_div ?? ""}`;
             const reports = new Map(initial?.rows.map(row => [filingKey(row), row]));
@@ -50,16 +48,12 @@ export async function loadNewsletterHistory(stock: Pick<NewsletterStock, "market
                 }
             }
             if (retry && !retry.partial) return { rows: [...reports.values()], partial: false };
-            // Preserve the published balances for local verification when the upstream
-            // aggregate omits a filing. OpenDART amounts below are in KRW 100 millions.
             if (process.env.NODE_ENV === "development" && stock.ticker === "000660") {
                 const localFilings = year === 2022 ? [
-                    // DART 20220516001502, 20220816001536, 20221114001566.
                     ["2022-03-31", "2022-05-16", 633986.39, 277677.61, 360674.17, null],
                     ["2022-06-30", "2022-08-16", 667601.60, 297192.76, 373874.62, 728002365],
                     ["2022-09-30", "2022-11-14", 687231.86, 318969.13, 408226.14, null],
                 ] as const : year === 2024 ? [
-                    // DART 20240516001638, consolidated statements and note 27.
                     ["2024-03-31", "2024-05-16", 555074.02, 330260.65, 476901.13, 728002365],
                 ] as const : [];
                 const periodEnds = new Set([...reports.values()].map(row => row.endDate));

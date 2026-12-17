@@ -20,23 +20,16 @@ export function trAmtEok(i: any): number | null {
     return Number.isFinite(n) ? n / 1e8 : null;
 }
 
-/** KIS 의 Y/N 플래그. 값 도메인을 단정하지 않으므로 'Y' 만 참으로 본다. */
 function isY(v: any): boolean {
     return String(v ?? "").trim().toUpperCase() === "Y";
 }
 
 const statCode = (i: any) => String(i?.stat_cls_code ?? "").trim();
 
-/**
- * 지금 매매할 수 없는 상태.
- * temp_stop_yn 은 원래 이름이 "임시 정지 여부"라 이것만으로 "거래정지"라 부르면 넓게 읽힌다
- * — 실제 매매거래정지(58)를 함께 본다. 사용자에게는 둘 다 "지금 못 산다"로 같은 뜻이다.
- */
 export function isHalted(i: any): boolean {
     return statCode(i) === "58" || isY(i?.temp_stop_yn);
 }
 
-/** 관리종목. 전용 플래그가 없던 시절 데이터를 위해 stat_cls_code 51 도 함께 본다. */
 export function isManaged(i: any): boolean {
     return isY(i?.mang_issu_cls_code) || statCode(i) === "51";
 }
@@ -55,12 +48,10 @@ export function isCautionAdvised(i: any): boolean {
     return isY(i?.invt_caful_yn);
 }
 
-/** 단기과열 — 전용 플래그가 없으면 stat_cls_code 59 로 떨어진다. */
 export function isOverheated(i: any): boolean {
     return isY(i?.short_over_yn) || statCode(i) === "59";
 }
 
-/** 시장경고 등급 — 없으면 null. */
 export function marketWarn(i: any): "투자주의" | "투자경고" | "투자위험" | null {
     const code = String(i?.mrkt_warn_cls_code ?? "").trim();
     if (code === "01") return "투자주의";
@@ -69,19 +60,13 @@ export function marketWarn(i: any): "투자주의" | "투자경고" | "투자위
     return null;
 }
 
-/**
- * 52주 구간에서 현재가가 선 위치(0=저점, 100=고점). 값이 없거나 구간이 0이면 null.
- * 저점 근처는 "싸다"가 아니라 "덜 올랐다"는 뜻일 뿐이라, 판단이 아니라 위치만 돌려준다.
- */
 export function w52Position(i: any): number | null {
     const hi = Number(i?.w52_hgpr);
     const lo = Number(i?.w52_lwpr);
     const px = Number(i?.last_price);
     if (![hi, lo, px].every(Number.isFinite)) return null;
     if (hi <= lo || px <= 0) return null;
-    // 장중 신고가/신저가면 구간을 벗어날 수 있다 — 0~100 으로 눕힌다
     return Math.max(0, Math.min(100, ((px - lo) / (hi - lo)) * 100));
 }
 
-/** 하루 거래대금이 이보다 적으면 원하는 수량을 한 번에 담기 어렵다 */
 export const LOW_TR_AMT_EOK = 3;

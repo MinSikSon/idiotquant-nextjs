@@ -1,4 +1,3 @@
-/** 공개 발굴 결과만 잠깐 재사용한다. 계좌·인증 응답에는 사용하지 않는다. */
 export function createPublicRequestCache<T>(ttlMs = 30_000, capacity = 4, now = Date.now) {
     const entries = new Map<string, { expires: number; promise: Promise<T> }>();
     return async (key: string, load: () => Promise<T>, force = false): Promise<T> => {

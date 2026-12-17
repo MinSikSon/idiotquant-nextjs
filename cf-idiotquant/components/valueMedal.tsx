@@ -4,8 +4,6 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { computeValueScore, type ValueTone } from "@/lib/utils/valueScore";
 
-// 등급 메달 pill — 저평가 점수(NCAV·PBR·PER·ROE 종합)를 한 덩어리로 보여준다.
-// 발굴 목록과 랜딩의 "오늘의 상위 발굴"이 같은 것을 써야 두 화면이 같은 제품으로 읽힌다.
 const MEDAL_TONE: Record<ValueTone, string> = {
     legend: "bg-violet-100 text-violet-700 ring-violet-300 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-800",
     treasure: "bg-amber-100 text-amber-700 ring-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-800",

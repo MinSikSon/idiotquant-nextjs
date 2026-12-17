@@ -23,7 +23,6 @@ export function scanResearchRows(items: Record<string, any>[], date: string): Re
         const row: ResearchRow = { date, availableDate: date, ticker: item.ticker, name: item.name, close };
         for (const { key } of FACTORS) if (key !== 'roe') row[key] = number(item[key]);
         const eps = number(item.eps), bps = number(item.bps), roe = number(item.roe);
-        // EPS/BPS 기준의 부호를 유지한다. 값이 없다는 사실을 ROE 0%로 바꾸지 않는다.
         row.roe = eps != null && bps != null && bps > 0 ? eps / bps * 100 : roe == null ? undefined : roe * 100;
         return row;
     });
@@ -57,7 +56,6 @@ function validDate(value: string) {
     return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
 
-// Excel의 따옴표·쉼표·개행·BOM을 처리한다. 파일 내용은 서버로 전송하지 않는다.
 export function parseResearchCsv(text: string): ResearchRow[] {
     const records: string[][] = []; let row: string[] = [], cell = '', quoted = false;
     text = text.replace(/^\uFEFF/, '');
@@ -102,7 +100,6 @@ export function parseResearchCsv(text: string): ResearchRow[] {
     });
 }
 
-// 모멘텀 열이 없으면 해당 날짜까지 관측된 종가만으로 보완한다.
 export function withHistoricalMomentum(rows: ResearchRow[]): ResearchRow[] {
     const history = new Map<string, number[]>();
     return [...rows].sort((a, b) => a.date.localeCompare(b.date) || a.ticker.localeCompare(b.ticker)).map(row => {
@@ -127,7 +124,7 @@ export function backtestFactors(rows: ResearchRow[], rules: FactorRule[], topN: 
     }
     const dates = [...snapshots.keys()].sort();
     if (dates.length < 3) throw new Error('과거 검증에는 서로 다른 날짜의 스냅샷이 3개 이상 필요합니다.');
-    rankFactors([], rules); // 빈 날짜에도 잘못된 조건을 먼저 거절한다.
+    rankFactors([], rules);
     let cash = 1, holdings = new Map<string, number>(), peak = 1, mdd = 0, totalCosts = 0, trades = 0;
     const curve = [{ date: dates[0], value: 1, holdings: [] as string[], signalDate: '' }];
     for (let i = 1; i < dates.length; i++) {
@@ -149,7 +146,6 @@ export function backtestFactors(rows: ResearchRow[], rules: FactorRule[], topN: 
             const turnover = (net: number) => [...all].reduce((sum, ticker) => sum + Math.abs((names.has(ticker) ? net / names.size : 0) - (positions.get(ticker) ?? 0)), 0);
             const rate = costBps / 10000;
             let net = value;
-            // 비용 차감 후 동일 비중이 되도록 거래 금액과 비용을 함께 푼다.
             for (let j = 0; j < 30; j++) net = Math.max(0, value - turnover(net) * rate);
             const cost = value - net;
             if (turnover(net) > 1e-10) trades++;

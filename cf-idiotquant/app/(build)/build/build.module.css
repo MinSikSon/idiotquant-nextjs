@@ -38,7 +38,6 @@
 
 .foot { color: var(--service-muted); font-size: .75rem; text-align: center; }
 
-/* 어두운 화면: 메일 변수는 mailing.module.css 의 별자리 값을 그대로 쓴다. */
 :global(.dark) .name mark { padding: 0; background: transparent; color: #ffd27a; }
 :global(.dark) .card { border: 1px solid rgb(255 255 255 / 10%); background: var(--mail-sky); }
 :global(.dark) .conditions li { background: rgb(255 255 255 / 4%); }

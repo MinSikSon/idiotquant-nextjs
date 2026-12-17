@@ -17,13 +17,10 @@ import {
   type OrderQuery,
 } from "./koreaInvestmentAPI";
 
-// =========================================================================
-// 1. 한국투자증권 에러 코드 및 공통 데이터 인터페이스 정의 연동
-// =========================================================================
 
 const koreaInvestmentErrorCode = {
   "0": "정상",
-  "1": "유효하지 않은 token" // {rt_cd: "1", msg_cd: "EGW00121", msg1: "유효하지 않은 token 입니다."}
+  "1": "유효하지 않은 token"
 } as const;
 
 type ApiState = "init" | "req" | "pending" | "fulfilled" | "rejected";
@@ -34,7 +31,7 @@ export interface KoreaInvestmentApproval {
 }
 
 export interface KoreaInvestmentToken {
-  state: Extract<ApiState, "init" | "req" | "pending" | "fulfilled" | "rejected">; // 토큰 발급은 분당 1회 제한
+  state: Extract<ApiState, "init" | "req" | "pending" | "fulfilled" | "rejected">;
   access_token: string;
   access_token_token_expired: string;
   token_type: string;
@@ -42,59 +39,59 @@ export interface KoreaInvestmentToken {
 }
 
 interface KoreaInvestmentBalanceStockInfo {
-  bfdy_buy_qty: string;     // 전일매수수량
-  bfdy_cprs_icdc: string;   // 전일대비증감
-  bfdy_sll_qty: string;     // 전일매도수량
-  evlu_amt: string;         // 평가금액
-  evlu_erng_rt: string;     // 평가수익율
-  evlu_pfls_amt: string;    // 평가손익금액
-  evlu_pfls_rt: string;     // 평가손익율
-  expd_dt: string;          // 만기일자
-  fltt_rt: string;          // 등락율
-  grta_rt_name: string;     // 보증비율명
-  hldg_qty: string;         // 보유수량
-  item_mgna_rt_name: string;// 종목증거금율명
-  loan_amt: string;         // 대출금액
-  loan_dt: string;          // 대출일자
-  ord_psbl_qty: string;     // 주문가능수량
-  pchs_amt: string;         // 매입금액
-  pchs_avg_pric: string;    // 매입평균가격
-  pdno: string;             // 상품번호
-  prdt_name: string;        // 상품명
-  prpr: string;             // 현재가
-  sbst_pric: string;        // 대용가격
-  stck_loan_unpr: string;   // 주식대출단가
-  stln_slng_chgs: string;   // 대주매각대금
-  thdt_buyqty: string;      // 금일매수수량
-  thdt_sll_qty: string;     // 금일매도수량
-  trad_dvsn_name: string;   // 매매구분명
+  bfdy_buy_qty: string;
+  bfdy_cprs_icdc: string;
+  bfdy_sll_qty: string;
+  evlu_amt: string;
+  evlu_erng_rt: string;
+  evlu_pfls_amt: string;
+  evlu_pfls_rt: string;
+  expd_dt: string;
+  fltt_rt: string;
+  grta_rt_name: string;
+  hldg_qty: string;
+  item_mgna_rt_name: string;
+  loan_amt: string;
+  loan_dt: string;
+  ord_psbl_qty: string;
+  pchs_amt: string;
+  pchs_avg_pric: string;
+  pdno: string;
+  prdt_name: string;
+  prpr: string;
+  sbst_pric: string;
+  stck_loan_unpr: string;
+  stln_slng_chgs: string;
+  thdt_buyqty: string;
+  thdt_sll_qty: string;
+  trad_dvsn_name: string;
 }
 
 interface KoreaInvestmentBalanceOutput2 {
-  asst_icdc_amt: string;           // 자산증감액
-  asst_icdc_erng_rt: string;       // 자산증감수익율
-  bfdy_buy_amt: string;            // 전일매수금액
-  bfdy_sll_amt: string;            // 전일매도금액
-  bfdy_tlex_amt: string;           // 전일제비용금액
-  bfdy_tot_asst_evlu_amt: string;  // 전일총자산평가금액
-  cma_evlu_amt: string;            // CMA평가금액
-  d2_auto_rdpt_amt: string;        // D+2자동상환금액
-  dnca_tot_amt: string;            // 예수금총금액
-  evlu_amt_smtl_amt: string;       // 평가금액합계금액
-  evlu_pfls_smtl_amt: string;      // 평가손익합계금액
-  fncg_gld_auto_rdpt_yn: string;   // 융자금자동상환여부
-  nass_amt: string;                // 순자산금액
-  nxdy_auto_rdpt_amt: string;      // 익일자동상환금액
-  nxdy_excc_amt: string;           // 익일정산금액
-  pchs_amt_smtl_amt: string;       // 매입금액합계금액
-  prvs_rcdl_excc_amt: string;      // 가수도정산금액
-  scts_evlu_amt: string;           // 유가평가금액
-  thdt_buy_amt: string;            // 금일매수금액
-  thdt_sll_amt: string;            // 금일매도금액
-  thdt_tlex_amt: string;           // 금일제비용금액
-  tot_evlu_amt: string;            // 총평가금액
-  tot_loan_amt: string;            // 총대출금액
-  tot_stln_slng_chgs: string;      // 총대주매각대금
+  asst_icdc_amt: string;
+  asst_icdc_erng_rt: string;
+  bfdy_buy_amt: string;
+  bfdy_sll_amt: string;
+  bfdy_tlex_amt: string;
+  bfdy_tot_asst_evlu_amt: string;
+  cma_evlu_amt: string;
+  d2_auto_rdpt_amt: string;
+  dnca_tot_amt: string;
+  evlu_amt_smtl_amt: string;
+  evlu_pfls_smtl_amt: string;
+  fncg_gld_auto_rdpt_yn: string;
+  nass_amt: string;
+  nxdy_auto_rdpt_amt: string;
+  nxdy_excc_amt: string;
+  pchs_amt_smtl_amt: string;
+  prvs_rcdl_excc_amt: string;
+  scts_evlu_amt: string;
+  thdt_buy_amt: string;
+  thdt_sll_amt: string;
+  thdt_tlex_amt: string;
+  tot_evlu_amt: string;
+  tot_loan_amt: string;
+  tot_stln_slng_chgs: string;
 }
 
 export interface KoreaInvestmentBalance {
@@ -124,73 +121,73 @@ export interface KoreaInvestmentOrderCash {
 }
 
 interface KoreaInvestmentSearchStockInfoOutput {
-  pdno: string;                        // 상품번호
-  prdt_type_cd: string;                 // 상품유형코드
-  mket_id_cd: string;                   // 시장ID코드
-  scty_grp_id_cd: string;               // 증권그룹ID코드
-  excg_dvsn_cd: string;                 // 거래소구분코드
-  setl_mmdd: string;                    // 결산월일
-  lstg_stqt: string;                    // 상장주수
-  lstg_cptl_amt: string;                // 상장자본금액
-  cpta: string;                         // 자본금
-  papr: string;                         // 액면가
-  issu_pric: string;                    // 발행가격
-  kospi200_item_yn: string;             // 코스피200종목여부
-  scts_mket_lstg_dt: string;            // 유가증권시장상장일자
-  scts_mket_lstg_abol_dt: string;       // 유가증권시장상장폐지일자
-  kosdaq_mket_lstg_dt: string;          // 코스닥시장상장일자
-  kosdaq_mket_lstg_abol_dt: string;     // 코스닥시장상장폐지일자
-  frbd_mket_lstg_dt: string;            // 프리보드시장상장일자
-  frbd_mket_lstg_abol_dt: string;       // 프리보드시장상장폐지일자
-  reits_kind_cd: string;                // 리츠종류코드
-  etf_dvsn_cd: string;                  // ETF구분코드
-  oilf_fund_yn: string;                 // 유전펀드여부
-  idx_bztp_lcls_cd: string;             // 지수업종대분류코드
-  idx_bztp_mcls_cd: string;             // 지수업종중분류코드
-  idx_bztp_scls_cd: string;             // 지수업종소분류코드
-  stck_kind_cd: string;                 // 주식종류코드
-  mfnd_opng_dt: string;                 // 뮤추얼펀드개시일자
-  mfnd_end_dt: string;                  // 뮤추얼펀드종료일자
-  dpsi_erlm_cncl_dt: string;            // 예탁등록취소일자
-  etf_cu_qty: string;                   // ETFCU수량
-  prdt_name: string;                    // 상품명
-  prdt_name120: string;                 // 상품명120
-  prdt_abrv_name: string;               // 상품약어명
-  std_pdno: string;                     // 표준상품번호
-  prdt_eng_name: string;                // 상품영문명
-  prdt_eng_name120: string;             // 상품영문명120
-  prdt_eng_abrv_name: string;           // 상품영문약어명
-  dpsi_aptm_erlm_yn: string;            // 예탁지정등록여부
-  etf_txtn_type_cd: string;             // ETF과세유형코드
-  etf_type_cd: string;                  // ETF유형코드
-  lstg_abol_dt: string;                 // 상장폐지일자
-  nwst_odst_dvsn_cd: string;            // 신주구주구분코드
-  sbst_pric: string;                    // 대용가격
-  thco_sbst_pric: string;               // 당사대용가격
-  thco_sbst_pric_chng_dt: string;       // 당사대용가격변경일자
-  tr_stop_yn: string;                   // 거래정지여부
-  admn_item_yn: string;                 // 관리종목여부
-  thdt_clpr: string;                    // 당일종가
-  bfdy_clpr: string;                    // 전일종가
-  clpr_chng_dt: string;                 // 종가변경일자
-  std_idst_clsf_cd: string;             // 표준산업분류코드
-  std_idst_clsf_cd_name: string;        // 표준산업분류코드명
-  idx_bztp_lcls_cd_name: string;        // 지수업종대분류코드명
-  idx_bztp_mcls_cd_name: string;        // 지수업종중분류코드명
-  idx_bztp_scls_cd_name: string;        // 지수업종소분류코드명
-  ocr_no: string;                       // OCR번호
-  crfd_item_yn: string;                 // 크라우드펀딩종목여부
-  elec_scty_yn: string;                 // 전자증권여부
-  issu_istt_cd: string;                 // 발행기관코드
-  etf_chas_erng_rt_dbnb: string;        // ETF추적수익율배수
-  etf_etn_ivst_heed_item_yn: string;    // ETFETN투자유의종목여부
-  stln_int_rt_dvsn_cd: string;          // 대주이자율구분코드
-  frnr_psnl_lmt_rt: string;             // 외국인개인한도비율
-  lstg_rqsr_issu_istt_cd: string;       // 상장신청인발행기관코드
-  lstg_rqsr_item_cd: string;            // 상장신청인종목코드
-  trst_istt_issu_istt_cd: string;       // 신탁기관발행기관코드
-  cptt_trad_tr_psbl_yn: string;         // NXT 거래종목여부
-  nxt_tr_stop_yn: string;               // NXT 거래정지여부
+  pdno: string;
+  prdt_type_cd: string;
+  mket_id_cd: string;
+  scty_grp_id_cd: string;
+  excg_dvsn_cd: string;
+  setl_mmdd: string;
+  lstg_stqt: string;
+  lstg_cptl_amt: string;
+  cpta: string;
+  papr: string;
+  issu_pric: string;
+  kospi200_item_yn: string;
+  scts_mket_lstg_dt: string;
+  scts_mket_lstg_abol_dt: string;
+  kosdaq_mket_lstg_dt: string;
+  kosdaq_mket_lstg_abol_dt: string;
+  frbd_mket_lstg_dt: string;
+  frbd_mket_lstg_abol_dt: string;
+  reits_kind_cd: string;
+  etf_dvsn_cd: string;
+  oilf_fund_yn: string;
+  idx_bztp_lcls_cd: string;
+  idx_bztp_mcls_cd: string;
+  idx_bztp_scls_cd: string;
+  stck_kind_cd: string;
+  mfnd_opng_dt: string;
+  mfnd_end_dt: string;
+  dpsi_erlm_cncl_dt: string;
+  etf_cu_qty: string;
+  prdt_name: string;
+  prdt_name120: string;
+  prdt_abrv_name: string;
+  std_pdno: string;
+  prdt_eng_name: string;
+  prdt_eng_name120: string;
+  prdt_eng_abrv_name: string;
+  dpsi_aptm_erlm_yn: string;
+  etf_txtn_type_cd: string;
+  etf_type_cd: string;
+  lstg_abol_dt: string;
+  nwst_odst_dvsn_cd: string;
+  sbst_pric: string;
+  thco_sbst_pric: string;
+  thco_sbst_pric_chng_dt: string;
+  tr_stop_yn: string;
+  admn_item_yn: string;
+  thdt_clpr: string;
+  bfdy_clpr: string;
+  clpr_chng_dt: string;
+  std_idst_clsf_cd: string;
+  std_idst_clsf_cd_name: string;
+  idx_bztp_lcls_cd_name: string;
+  idx_bztp_mcls_cd_name: string;
+  idx_bztp_scls_cd_name: string;
+  ocr_no: string;
+  crfd_item_yn: string;
+  elec_scty_yn: string;
+  issu_istt_cd: string;
+  etf_chas_erng_rt_dbnb: string;
+  etf_etn_ivst_heed_item_yn: string;
+  stln_int_rt_dvsn_cd: string;
+  frnr_psnl_lmt_rt: string;
+  lstg_rqsr_issu_istt_cd: string;
+  lstg_rqsr_item_cd: string;
+  trst_istt_issu_istt_cd: string;
+  cptt_trad_tr_psbl_yn: string;
+  nxt_tr_stop_yn: string;
 }
 
 interface KoreaInvestmentInquirePriceOutput {
@@ -373,147 +370,134 @@ export interface KoreaInvestmentBalanceSheet {
 }
 
 interface KoreaInvestmentIncomeStatementOutput {
-  stac_yymm: string;     // 결산 년월
-  sale_account: string;  // 매출액
-  sale_cost: string;     // 매출 원가
-  sale_totl_prfi: string; // 매출 총 이익
-  depr_cost: string;     // 감가상각비
-  sell_mang: string;     // 판매 및 관리비
-  bsop_prti: string;     // 영업 이익
-  bsop_non_ernn: string; // 영업 외 수익
-  bsop_non_expn: string; // 영업 외 비용
-  op_prfi: string;       // 경상 이익
-  spec_prfi: string;     // 특별 이익
-  spec_loss: string;     // 특별 손실
-  thtr_ntin: string;     // 당기순이익
+  stac_yymm: string;
+  sale_account: string;
+  sale_cost: string;
+  sale_totl_prfi: string;
+  depr_cost: string;
+  sell_mang: string;
+  bsop_prti: string;
+  bsop_non_ernn: string;
+  bsop_non_expn: string;
+  op_prfi: string;
+  spec_prfi: string;
+  spec_loss: string;
+  thtr_ntin: string;
 }
 
 export interface KoreaInvestmentIncomeStatement {
   state: Extract<ApiState, "init" | "req" | "pending" | "fulfilled" | "rejected">;
-  rt_cd: string;         // 성공 실패 여부
-  msg_cd: string;        // 응답코드
-  msg1: string;          // 응답메세지
+  rt_cd: string;
+  msg_cd: string;
+  msg1: string;
   output: KoreaInvestmentIncomeStatementOutput[];
   annualOutput?: KoreaInvestmentIncomeStatementOutput[];
   frequency?: "annual" | "quarterly";
 }
 
 export interface KiInquireBalanceRlzPlResponseBodyOutput1 {
-  pdno: string;           // 상품번호
-  prdt_name: string;      // 상품명
-  trad_dvsn_name: string; // 매매구분명
-  bfdy_buy_qty: string;   // 전일매수수량
-  bfdy_sll_qty: string;   // 전일매도수량
-  thdt_buyqty: string;    // 금일매수수량
-  thdt_sll_qty: string;   // 금일매도수량
-  hldg_qty: string;       // 보유수량
-  ord_psbl_qty: string;   // 주문가능수량
-  pchs_avg_pric: string;  // 매입평균가격
-  pchs_amt: string;       // 매입금액
-  prpr: string;           // 현재가
-  evlu_amt: string;       // 평가금액
-  evlu_pfls_amt: string;  // 평가손익금액
-  evlu_pfls_rt: string;   // 평가손익율
-  evlu_erng_rt: string;   // 평가수익율
-  loan_dt: string;        // 대출일자
-  loan_amt: string;       // 대출금액
-  stln_slng_chgs: string; // 대주매각대금
-  expd_dt: string;        // 만기일자
-  stck_loan_unpr: string; // 주식대출단가
-  bfdy_cprs_icdc: string; // 전일대비증감
-  fltt_rt: string;        // 등락율
+  pdno: string;
+  prdt_name: string;
+  trad_dvsn_name: string;
+  bfdy_buy_qty: string;
+  bfdy_sll_qty: string;
+  thdt_buyqty: string;
+  thdt_sll_qty: string;
+  hldg_qty: string;
+  ord_psbl_qty: string;
+  pchs_avg_pric: string;
+  pchs_amt: string;
+  prpr: string;
+  evlu_amt: string;
+  evlu_pfls_amt: string;
+  evlu_pfls_rt: string;
+  evlu_erng_rt: string;
+  loan_dt: string;
+  loan_amt: string;
+  stln_slng_chgs: string;
+  expd_dt: string;
+  stck_loan_unpr: string;
+  bfdy_cprs_icdc: string;
+  fltt_rt: string;
 }
 
 export interface KiInquireBalanceRlzPlResponseBodyOutput2 {
-  dnca_tot_amt: string;               // 예수금총금액
-  nxdy_excc_amt: string;              // 익일정산금액
-  prvs_rcdl_excc_amt: string;         // 가수도정산금액
-  cma_evlu_amt: string;               // CMA평가금액
-  bfdy_buy_amt: string;               // 전일매수금액
-  thdt_buy_amt: string;               // 금일매수금액
-  nxdy_auto_rdpt_amt: string;         // 익일자동상환금액
-  bfdy_sll_amt: string;               // 전일매도금액
-  thdt_sll_amt: string;               // 금일매도금액
-  d2_auto_rdpt_amt: string;           // D+2자동상환금액
-  bfdy_tlex_amt: string;              // 전일제비용금액
-  thdt_tlex_amt: string;              // 금일제비용금액
-  tot_loan_amt: string;               // 총대출금액
-  scts_evlu_amt: string;              // 유가평가금액
-  tot_evlu_amt: string;               // 총평가금액
-  nass_amt: string;                   // 순자산금액
-  fncg_gld_auto_rdpt_yn: string;      // 융자금자동상환여부
-  pchs_amt_smtl_amt: string;          // 매입금액합계금액
-  evlu_amt_smtl_amt: string;          // 평가금액합계금액
-  evlu_pfls_smtl_amt: string;         // 평가손익합계금액
-  tot_stln_slng_chgs: string;          // 총대주매각대금
-  bfdy_tot_asst_evlu_amt: string;     // 전일총자산평가금액
-  asst_icdc_amt: string;              // 자산증감액
-  asst_icdc_erng_rt: string;          // 자산증감수익율
-  rlzt_pfls: string;                  // 실현손익
-  rlzt_erng_rt: string;               // 실현수익율
-  real_evlu_pfls: string;             // 실평가손익
-  real_evlu_pfls_erng_rt: string;     // 실평가손익수익율
+  dnca_tot_amt: string;
+  nxdy_excc_amt: string;
+  prvs_rcdl_excc_amt: string;
+  cma_evlu_amt: string;
+  bfdy_buy_amt: string;
+  thdt_buy_amt: string;
+  nxdy_auto_rdpt_amt: string;
+  bfdy_sll_amt: string;
+  thdt_sll_amt: string;
+  d2_auto_rdpt_amt: string;
+  bfdy_tlex_amt: string;
+  thdt_tlex_amt: string;
+  tot_loan_amt: string;
+  scts_evlu_amt: string;
+  tot_evlu_amt: string;
+  nass_amt: string;
+  fncg_gld_auto_rdpt_yn: string;
+  pchs_amt_smtl_amt: string;
+  evlu_amt_smtl_amt: string;
+  evlu_pfls_smtl_amt: string;
+  tot_stln_slng_chgs: string;
+  bfdy_tot_asst_evlu_amt: string;
+  asst_icdc_amt: string;
+  asst_icdc_erng_rt: string;
+  rlzt_pfls: string;
+  rlzt_erng_rt: string;
+  real_evlu_pfls: string;
+  real_evlu_pfls_erng_rt: string;
 }
 
 export interface KiInquireBalanceRlzPlResponseBody {
   state: ApiState;
-  rt_cd: string;          // 성공 실패 여부
-  msg_cd: string;         // 응답코드
-  msg1: string;           // 응답메세지
+  rt_cd: string;
+  msg_cd: string;
+  msg1: string;
   output1: KiInquireBalanceRlzPlResponseBodyOutput1[];
   output2: KiInquireBalanceRlzPlResponseBodyOutput2[];
 }
-/**
- * 한국투자증권 국내주식 체결/미체결 상세 내역 데이터 인터페이스 (output1 / output)
- * 💡 한투 공식 가이드 기준 국내주식 당일 체결/미체결 데이터 필드는 소문자로 리턴됩니다.
- */
 export interface KoreaInvestmentInquireCcnlOutput {
-  ord_gno: string;              // 주문원번호 (주문 발생 시점의 고유 그룹 번호)
-  odno: string;                 // 주문번호 (당일 발급된 해당 주문의 고유 번호)
-  orgn_odno: string;            // 원주문번호 (정정/취소 주문 시 기준이 되는 직전 주문번호)
-  ord_dvsn_name: string;        // 주문구분명 (예: 현금매수, 현금매도, 정정, 취소 등)
-  pdno: string;                 // 상품번호 (종목코드 6자리)
-  prdt_name: string;            // 상품명 (종목명)
-  rvse_cncl_dvsn_name: string;   // 정정취소구분명 (예: 정상, 정정, 취소)
-  ord_qty: string;              // 주문수량
-  ord_unpr: string;             // 주문단가 (지정가 금액, 시장가 주문 시 "0" 혹은 공백 가능)
-  tot_ccld_qty: string;         // 총체결수량
-  tot_ccld_amt: string;         // 총체결금액 (총 체결수량 * 체결단가의 합산액)
-  ccld_nyqty: string;           // 체결잔량 (총 주문수량 중 아직 체결되지 않고 대기 중인 잔량)
-  not_ccld_qty: string;         // 미체결수량 (당일 미체결 내역 조회 시 핵심 지표)
-  rmnd_qty: string;             // 잔여수량
-  ccld_unpr: string;            // 체결단가 (실제 매칭되어 체결된 가격, 미체결 시 "0")
-  ccld_time: string;            // 체결시간 또는 주문시간 (HHMMSS 형식)
+  ord_gno: string;
+  odno: string;
+  orgn_odno: string;
+  ord_dvsn_name: string;
+  pdno: string;
+  prdt_name: string;
+  rvse_cncl_dvsn_name: string;
+  ord_qty: string;
+  ord_unpr: string;
+  tot_ccld_qty: string;
+  tot_ccld_amt: string;
+  ccld_nyqty: string;
+  not_ccld_qty: string;
+  rmnd_qty: string;
+  ccld_unpr: string;
+  ccld_time: string;
 }
 
-/**
- * 🛠️ 국내주식 당일 주문 체결 내역 조회 API 응답 래퍼 인터페이스
- */
 export interface KoreaInvestmentInquireCcnl {
   orderQuery?: OrderQuery;
-  state: ApiState;              // 클라이언트 사이드 데이터 fetching 상태 관리 플래그
-  error: any;                   // 에러 발생 시 Error 객체 또는 백엔드 커스텀 에러 페이로드 저장
-  rt_cd: string;                // 성공/실패 여부 (0: 성공, 0 이외의 값: 실패)
-  msg_cd: string;               // 응답 메시지 코드
-  msg1: string;                 // 응답 메시지 내용 (한투 서버에서 전달한 한글 안내 문구)
-  output: KoreaInvestmentInquireCcnlOutput[]; // 체결 데이터 리스트 배열
+  state: ApiState;
+  error: any;
+  rt_cd: string;
+  msg_cd: string;
+  msg1: string;
+  output: KoreaInvestmentInquireCcnlOutput[];
 }
 
-/**
- * 🛠️ 국내주식 당일 미체결 내역 조회 API 응답 래퍼 인터페이스
- */
 export interface KoreaInvestmentInquireNccs {
   orderQuery?: OrderQuery;
-  state: ApiState;              // 클라이언트 사이드 데이터 fetching 상태 관리 플래그
-  error: any;                   // 에러 발생 시 데이터 구조화 캐싱
-  rt_cd: string;                // 성공/실패 여부 (0: 성공, 0 이외의 값: 실패)
-  msg_cd: string;               // 응답 메시지 코드
-  msg1: string;                 // 응답 메시지 내용
-  output: KoreaInvestmentInquireCcnlOutput[]; // 동일한 미체결 데이터 명세 바인딩
+  state: ApiState;
+  error: any;
+  rt_cd: string;
+  msg_cd: string;
+  msg1: string;
+  output: KoreaInvestmentInquireCcnlOutput[];
 }
-// =========================================================================
-// 2. Global State 인터페이스 및 초기 값 선언
-// =========================================================================
 
 interface KoreaInvestmentInfo {
     accountRequests: Record<string, string>;
@@ -531,8 +515,8 @@ interface KoreaInvestmentInfo {
   | "inquire-daily-itemchartprice"
   | "balance-sheet"
   | "income-statement"
-  | "inquire-kr-ccnl" // 💡 추가: 당일 체결 상태
-  | "inquire-kr-nccs"; // 💡 추가: 당일 미체결 상태
+  | "inquire-kr-ccnl"
+  | "inquire-kr-nccs";
   id: string;
   nickName: string;
   koreaInvestmentApproval: KoreaInvestmentApproval;
@@ -665,16 +649,12 @@ const initialState: KoreaInvestmentInfo = {
   },
 };
 
-// =========================================================================
-// 3. Slice 생성 및 비동기 액션(Thunk) / 셀렉터 정의
-// =========================================================================
 
 export const koreaInvestmentSlice = createAppSlice({
   name: "koreaInvestment",
   initialState,
   reducers: (create) => ({
 
-    // 실시간 웹소켓용 Approval Key 발급
     reqPostApprovalKey: create.asyncThunk(
       async () => {
         const res = await postApprovalKeyApi();
@@ -720,7 +700,6 @@ export const koreaInvestmentSlice = createAppSlice({
       registerCookie("koreaInvestmentToken", JSON.stringify(json));
     }),
 
-    // API 접근용 Access Token 발급
     reqPostToken: create.asyncThunk(
       async () => {
         return await postTokenApi();
@@ -749,7 +728,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 주식 잔고 및 계좌 평가현황 조회
     reqGetInquireBalance: create.asyncThunk(
       async (key: string) => {
         const result = await getInquireBalanceApi(key);
@@ -787,7 +765,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 기간별 실현손익 및 투자수익률 조회
     reqGetInquireBalanceRlzPl: create.asyncThunk(
       async (key?: string) => {
         return await getInquireBalanceRlzPl(key);
@@ -812,7 +789,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 현금 주문 제어 (매수/매도 고도화)
     reqPostOrderCash: create.asyncThunk<
       any, // 성공 시 반환 타입 (필요시 구체적인 타입 지정 가능)
       {
@@ -823,28 +799,25 @@ export const koreaInvestmentSlice = createAppSlice({
         qty: string;
         kakaoId: string;
       },
-      { rejectValue: string } // rejectWithValue 사용을 위한 타입 지정
+      { rejectValue: string }
     >(
       async ({ PDNO, buyOrSell, excg_cd, price, qty, kakaoId }, { rejectWithValue }) => {
         try {
-          // 내부 API 함수인 postOrderCash가 객체나 확장된 인자들을 받을 수 있도록 매개변수를 그대로 넘겨줍니다.
           const response = await postOrderCash({ PDNO, buyOrSell, excg_cd, price, qty, kakaoId });
 
-          // 💡 한국투자증권 응답 스펙상 성공(200) 형태 내부에서 비즈니스 에러(rt_cd !== '0')가 오는 경우가 있으므로 검증 단계를 추가합니다.
           if (response && response.rt_cd && response.rt_cd !== "0") {
             return rejectWithValue(response.msg1 || "주문 처리 중 증권사 내부 에러 발생");
           }
 
           return response;
         } catch (error: any) {
-          // postKoreaInvestmentRequest에서 throw한 에러 메시지를 catch하여 리덕스 페이로드로 토스합니다.
           return rejectWithValue(error.message || "주문 API 프록시 통신 실패");
         }
       },
       {
         pending: (state) => {
           state.koreaInvestmentOrderCash.state = "pending";
-          state.koreaInvestmentOrderCash.error = null; // 💡 새로운 요청 시 기존 에러 초기화
+          state.koreaInvestmentOrderCash.error = null;
         },
         fulfilled: (state, action) => {
           state.state = "order-cash";
@@ -858,13 +831,11 @@ export const koreaInvestmentSlice = createAppSlice({
         rejected: (state, action) => {
           state.koreaInvestmentOrderCash.state = "rejected";
           state.state = "get-rejected";
-          // 💡 컴포넌트단(UI)에서 어떤 사유로 거부되었는지 렌더링할 수 있도록 에러 메시지 저장
           state.koreaInvestmentOrderCash.error = action.payload || "알 수 없는 주문 에러";
         }
       }
     ),
 
-    // 종목 기본 정보 마스터 검색
     reqGetSearchStockInfo: create.asyncThunk(
       async ({ PDNO }: { PDNO: string }) => {
         return await getSearchStockInfo(PDNO);
@@ -889,7 +860,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 주식 현재가 정보 조회
     reqGetInquirePrice: create.asyncThunk(
       async ({ PDNO }: { PDNO: string }) => {
         return await getInquirePrice(PDNO);
@@ -914,7 +884,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 주식 일별/차트 데이터 조회
     reqGetInquireDailyItemChartPrice: create.asyncThunk(
       async ({ PDNO, FID_INPUT_DATE_1, FID_INPUT_DATE_2 }: { PDNO: string; FID_INPUT_DATE_1: string; FID_INPUT_DATE_2: string }) => {
         return await getInquireDailyItemChartPrice(PDNO, FID_INPUT_DATE_1, FID_INPUT_DATE_2);
@@ -925,7 +894,6 @@ export const koreaInvestmentSlice = createAppSlice({
           state.koreaInvestmentInquireDailyItemChartPrice.state = "pending";
         },
         fulfilled: (state, action) => {
-          // 에러 응답(output1 없음)이어도 항상 settle 시킨다. pending에 머물면 차트도 안내도 안 나옴.
           state.koreaInvestmentInquireDailyItemChartPrice = {
             ...state.koreaInvestmentInquireDailyItemChartPrice,
             ...action.payload,
@@ -939,7 +907,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 기업 재무제표 대조표 조회
     reqGetBalanceSheet: create.asyncThunk(
       async ({ PDNO }: { PDNO: string }) => {
         const result = await getBalanceSheet(PDNO);
@@ -968,7 +935,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 기업 손익계산서 조회
     reqGetIncomeStatement: create.asyncThunk(
       async ({ PDNO }: { PDNO: string }) => {
         const result = await getIncomeStatement(PDNO);
@@ -996,7 +962,6 @@ export const koreaInvestmentSlice = createAppSlice({
         }
       }
     ),
-    // 💡 추가: 국내주식 당일 체결 내역 조회 비동기 액션
     reqGetInquireCcnl: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string; fulfilledMeta: { orderQuery: OrderQuery } }>(
       async (params, { rejectWithValue, fulfillWithValue }) => {
         const requestedAt = Date.now();
@@ -1041,7 +1006,6 @@ export const koreaInvestmentSlice = createAppSlice({
       }
     ),
 
-    // 💡 추가: 국내주식 당일 미체결 내역 조회 비동기 액션
     reqGetInquireNccs: create.asyncThunk<any, { DV?: string, kakaoId?: string }, { rejectValue: string; fulfilledMeta: { orderQuery: OrderQuery } }>(
       async (params, { rejectWithValue, fulfillWithValue }) => {
         const requestedAt = Date.now();
@@ -1103,12 +1067,8 @@ export const koreaInvestmentSlice = createAppSlice({
   }
 });
 
-// =========================================================================
-// 4. Export 구조화 및 통합 관리
-// =========================================================================
 
 export const {
-  // 4-1. 비동기/동기 액션 디스패처 (Actions)
   reqPostApprovalKey,
   reqPostToken,
   setKoreaInvestmentToken,
@@ -1126,7 +1086,6 @@ export const {
 } = koreaInvestmentSlice.actions;
 
 export const {
-  // 4-2. 컴포넌트 구독용 데이터 선택자 (Selectors)
   getKoreaInvestmentApproval,
   getKoreaInvestmentToken,
   getKoreaInvestmentBalance,

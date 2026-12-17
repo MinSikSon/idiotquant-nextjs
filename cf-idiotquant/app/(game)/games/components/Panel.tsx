@@ -1,14 +1,5 @@
 "use client";
 
-/**
- * 화면을 덮는 판 — 배낭·고르기·끝난 판·도움말이 전부 이 한 벌을 쓴다.
- *
- * 저마다 모양을 정하면 같은 「닫기」가 화면마다 달라 보인다. 이 파일이 정하는 것은
- * 테두리와 제목 줄 하나이고, 안쪽은 부르는 쪽이 채운다.
- *
- * **Esc 로 닫히고, 바깥의 빈 곳을 눌러도 닫힌다.** 캔버스가 아니라 DOM 이라 이런 것이
- * 공짜로 붙는다.
- */
 
 import { useCallback, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -30,22 +21,17 @@ export default function Panel({
     children: ReactNode;
     footer?: ReactNode;
     align?: "top" | "center";
-    /** 한 화면 둘이서 — 제 반쪽만 덮는다. 남은 반쪽에서는 다른 사람이 계속 걷는다. */
     side?: "left" | "right";
-    /** 누구의 판인지 — 테두리와 제목을 그 사람의 색으로. */
     accent?: string;
     /**
      * 이 판을 닫는 키의 이름. 주면 **Esc 를 안 듣는다** — 한 화면 둘이서 판이 둘 떠 있을 때
      * Esc 하나가 둘 다 닫으면 안 된다. 그 키는 부르는 쪽이 듣는다.
      */
     closeKey?: string;
-    /** 긴 기록 화면은 넓은 화면을 더 활용한다. */
     size?: "default" | "wide";
-    /** 모바일 배낭은 맨 위의 5rem 기록 요약 아래에서 연다. */
     belowLog?: boolean;
 }) {
     const t = useTranslations("gameUi");
-    /** 이번 누름이 바탕에서 시작했는가 — 아래 `onClick` 의 까닭 참고. */
     const fromBackdrop = useRef(false);
     const panelRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
@@ -67,7 +53,6 @@ export default function Panel({
                 onClose();
             }
         };
-        // 캡처 단계에서 받는다 — 아래의 게임 키 처리보다 먼저 서야 한다.
         window.addEventListener("keydown", onKey, true);
         return () => window.removeEventListener("keydown", onKey, true);
     }, [onClose, closeKey]);

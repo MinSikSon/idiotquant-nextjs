@@ -34,17 +34,12 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
-    /** 초기화하면 돌아가는 빌드. 고른 기본 전략만 찍힌 상태다. */
     startBuild: Build;
-    /** 오늘 남은 초기화 횟수. 초기화는 확인을 거쳐 한 번을 쓴다. */
     resets: BuildResets;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
 
-/** countFor 는 빌드에 맞는 종목 수를 돌려준다. 아직 모르면 null 이고 화면은 '—'로 둔다.
- *  full 을 주면 그 스킬은 적용 레벨을 낮춰 뒀어도 빌드의 레벨 그대로 센다(스킬 창의 레벨 줄).
- *  points 는 쓸 수 있는 포인트(회원은 업적만큼 10보다 많다). pointsDetail 을 주면 포인트를 눌러 받은 업적을 보는 시트를 연다. */
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
     applyLabel, countLabel, marketCountFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
@@ -56,21 +51,14 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     onSharePathChange?: (path?: string) => void;
     applyLabel?: string;
     countLabel?: string;
-    /** 시장을 둘 다 고른 메일 설정처럼, 시장별 후보 수를 같은 너비로 나란히 보일 때 쓴다. 스킬 시트의 레벨별 수도 시장마다 적는다. */
     marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
-    /** 메일 설정처럼 후보 수를 눌러 그 종목을 보여 줄 때. 주면 후보 수가 버튼이 되고 countsLabel 이 버튼 이름이다. */
     onCountsClick?: () => void;
     countsLabel?: string;
-    /** 메일처럼 이 수만큼만 쓰일 때. 큰 숫자는 후보 수로 두고, 밑 봉투 알약에 실리는 수(후보와 cap 중 작은 값)를 적는다. */
     countCap?: number;
     points?: number;
     pointsDetail?: ReactNode;
-    /** 링크를 보내거나 복사했을 때. */
     onShare?: () => void;
-    /** 본 적이 있어도 들어올 때마다 사용법을 띄운다(로그인 전 메일 화면). */
     guideEveryVisit?: boolean;
-    /** 찍은 스킬을 눌러 스위치로 켜고 끄고, 스킬 창에서 찍은 레벨 안의 적용 레벨을 고른다.
-     *  적용 레벨을 낮추거나 끈 스킬은 레벨·포인트를 두고 조건에서만 낮아진다. */
     activation?: { appliedLevel: (id: ConditionId) => number; apply: (id: ConditionId, level: number) => void };
     editor?: BuildEditorOptions;
 }) {
@@ -139,7 +127,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const showGuideOnce = useCallback((node: HTMLElement | null) => {
         if (node && (guideEveryVisit || !localStorage.getItem(GUIDE_SEEN_KEY))) setGuideStep(0);
     }, [guideEveryVisit, setGuideStep]);
-    // 탭으로 움직이는 동안 지나가는 트리로 탭을 바꾸면 목적지가 바뀐다.
     const scrollTarget = useRef<number | null>(null);
     const treeFromScroll = useRef(false);
     const bindTrees = useCallback((node: HTMLDivElement | null) => {
@@ -165,12 +152,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const withNewLevel = (skill: Skill<ConditionId>, level: number) => editor
         ? editor.changeLevel(build, skill, level)
         : withLevel(build, skill.id as SkillId, level);
-    // 포인트보다 많이 찍힌 빌드(포인트가 많은 회원이 보낸 공유 링크)도 칸이 모자라지 않게 그린다.
     const budget = editor ? points : Math.max(points, spent);
     const left = Math.max(0, budget - spent);
     const overBudget = !!editor && spent > points;
     const refund = editor ? spent - editor.pointsSpent(editor.startBuild) : 0;
-    // 포인트 한도를 넘은 빌드(공유 링크)는 횟수를 쓰지 않고 초기화해 결과를 볼 수 있게 한다.
     const confirmReset = async () => {
         if (!editor) return;
         setReset('busy');
@@ -178,7 +163,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         setBuild(editor.startBuild);
         setReset(null);
     };
-    // 잠금이 풀렸지만 아직 0레벨이고 포인트가 남은 스킬. 다음에 찍을 곳으로 강조한다.
     const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
     const count = countFor(build);
     const funnel = editor?.funnel(build) ?? funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
@@ -298,7 +282,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             };
                             const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
                             const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} data-unapplied={(index < level && index >= applied) || undefined} />)}</span>;
-                            // 조건 문구·잠금 조건은 노드를 눌러 여는 창에서 보여 준다.
                             const caption = <span className={styles.name}>{name}</span>;
                             if (activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
@@ -375,7 +358,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                         const hidden = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)));
                         const at = hidden ? null : countFor(withNewLevel(skill, rowLevel), skill.id);
                         const byMarket = hidden ? undefined : marketCountFor?.(withNewLevel(skill, rowLevel), skill.id);
-                        // 찍은 레벨까지의 줄은 눌러서 그 레벨로 적용한다.
                         const choosable = !!activation && rowLevel <= levelOf(skill.id);
                         const current = appliedOf(skill.id) === rowLevel;
                         const lowered = current && rowLevel < levelOf(skill.id);
@@ -460,7 +442,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     </section>;
 }
 
-/** 더 보기의 페이지 도구. 처음 화면 안내를 다시 띄울 수 있다. */
 export function BuildUsageGuide({ onReplay, translate }: { onReplay: () => void; translate?: BuildTranslate }) {
     const defaults = useTranslations('investmentBuild');
     const t = translate ?? (defaults as unknown as BuildTranslate);

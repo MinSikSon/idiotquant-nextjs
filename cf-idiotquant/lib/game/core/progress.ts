@@ -23,31 +23,14 @@ import { EMPTY_CHRONICLE, normalizeChronicle, type Chronicle } from "./chronicle
 
 const KEY = "iq:rise:v1";
 
-/** 회차를 넘어 남는 것. */
 export interface Memory {
-    /** 몇 번째 회차인가. 1 부터. */
     cycle: number;
-    /** 겪은 상황카드의 id. **처음 셋은 여기 이미 들어 있다.** */
     situations: string[];
-    /** 다음 챕터에 들고 나갈 여섯 장. */
     loadout: string[];
-    /** 조건이 읽는 사실. 회차를 넘어 남는 것만 여기 쌓인다. */
     facts: SituationFacts;
-    /** 루프를 끊은 적이 있는가 — 빚을 다 갚아 본 적이 있는가. */
     escaped: boolean;
-    /** 여태 가장 멀리 간 챕터(0=프롤로그). */
     bestChapter: number;
-    /**
-     * 지나온 이력. **`regress()` 가 손대지 않는 유일한 누적**이다(`core/career.ts`).
-     *
-     * `facts` 와 헷갈리기 쉬운데 정반대다 — `facts` 는 조건이 읽는 **이번 판의** 사실이고
-     * 판이 끝나면 비워진다. `career` 는 그 비워지기 직전에 접어 둔 합이다.
-     */
     career: Career;
-    /**
-     * 겪은 턴의 국면. **회귀가 지우지 못하는 단 하나의 쓸모 있는 것**이다
-     * (`core/chronicle.ts`). 회차를 넘어 나아지는 길이 지금은 이것 하나다.
-     */
     chronicle: Chronicle;
 }
 
@@ -62,7 +45,6 @@ export const EMPTY: Memory = {
     chronicle: EMPTY_CHRONICLE,
 };
 
-/** `EMPTY` 를 그대로 넘기면 중첩된 객체를 공유한다 — 매번 새로 뜬다. */
 const freshEmpty = (): Memory => ({
     ...EMPTY,
     situations: [...STARTER_IDS],
@@ -101,21 +83,17 @@ function normalize(raw: unknown): Memory {
     };
 }
 
-/* ── 한 챕터가 끝났다 ──────────────────────────────────────── */
 
-/** 새로 겪은 것을 기억에 넣는다. **이미 가진 것은 다시 안 들어간다.** */
 export function remember(prev: Memory, run: ChapterSummary, chapterIndex: number): Memory {
     const situations = [...new Set([...prev.situations, ...run.earned])];
     return {
         ...prev,
         situations,
-        // 새로 얻은 것은 아직 안 골랐으므로 덱에는 자동으로 안 들어간다 — 집에서 고른다.
         loadout: prev.loadout.filter(id => situations.includes(id)),
         bestChapter: Math.max(prev.bestChapter, chapterIndex),
     };
 }
 
-/* ── 회귀 ─────────────────────────────────────────────────── */
 
 /**
  * 판이 어떻게 끝났는가. **공원의 그림이 이 값으로 갈린다.**
@@ -131,20 +109,11 @@ export function endReasonOf(p: { debt: number; energy: number; ruined: boolean; 
     return null;
 }
 
-/** 이 끝이 루프를 끊는가. 넷 중 하나뿐이다. */
 export function breaksLoop(reason: EndReason): boolean {
     return reason === "debtCleared";
 }
 
-/**
- * 1997년 겨울로 돌아간다.
- *
- * **`facts.everRuined` 만은 회차를 넘어 남는다** — 「바닥을 본 적 있다」가 그 위에 서 있다.
- * 다 날려 본 사람은 그 사실을 잊지 못한다.
- */
 export function regress(prev: Memory, reason: EndReason): Memory {
-    // **`chronicle` 은 `...prev` 로 그대로 넘어간다.** 여기서 비우면 회귀가
-    // 나아질 길을 통째로 지운다 — 이 파일이 지키는 선이 바로 그것이다.
     return {
         ...prev,
         cycle: prev.cycle + 1,
@@ -156,7 +125,6 @@ export function regress(prev: Memory, reason: EndReason): Memory {
     };
 }
 
-/* ── 저장 ─────────────────────────────────────────────────── */
 
 export function loadMemory(): Memory {
     try {

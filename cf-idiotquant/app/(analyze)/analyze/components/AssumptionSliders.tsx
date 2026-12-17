@@ -10,7 +10,6 @@ const RANGES: Record<keyof Assumptions, { min: number; max: number }> = {
   wacc: { min: 6, max: 14 },
   growth: { min: 0, max: 4 },
 };
-// 영구성장률 상한(4%)이 할인율 하한(6%)보다 낮아 DCF 잔존가치가 발산하지 않는다.
 const STEP = 0.5;
 
 export function AssumptionSliders({ data, isUs, price }: { data: any; isUs: boolean; price: number }) {

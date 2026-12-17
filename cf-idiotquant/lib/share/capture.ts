@@ -40,7 +40,6 @@ export async function captureScreen() {
     logging: false,
     ignoreElements: element => element.matches('.navigation-popover, nextjs-portal, ins.adsbygoogle'),
     onclone: doc => {
-      // 복제한 문서에서는 부드러운 스크롤을 기다리지 않고 실제 위치를 맞춘다.
       doc.defaultView?.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
       doc.querySelectorAll<HTMLElement>('[data-share-controls], [data-navigation-actions], .navigation-search, dialog').forEach(element => {
         element.style.visibility = 'hidden';

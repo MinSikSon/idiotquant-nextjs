@@ -19,7 +19,6 @@ export function gameLocale(): Locale { return current; }
 type Namespace = "game" | "gameSituations" | "gameChapters" | "gameClients" | "gameScene";
 export type GameT = ((key: string, values?: Record<string, string | number>) => string) & { raw: (key: string) => unknown };
 
-/** 지금 언어의 번역기. 키를 문자열로 받는다 — 데이터 표의 id 로 키를 만들어서다. */
 const cache = new Map<string, GameT>();
 
 export function gameT(ns: Namespace): GameT {
@@ -32,20 +31,11 @@ export function gameT(ns: Namespace): GameT {
     return t;
 }
 
-/**
- * 씬과 캔버스 컴포넌트의 문구(`gameScene.<key>`). 값은 문자열로 바꿔 넘긴다 — ICU 가 숫자에
- * 자릿수 쉼표를 넣으면(1000 → 1,000) 한국어 출력이 예전과 달라진다.
- */
 export function st(key: string, values?: Record<string, string | number>): string {
     if (!values) return gameT("gameScene")(key);
     return gameT("gameScene")(key, Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])));
 }
 
-/**
- * 데이터 표의 문구 칸을 사전(`<ns>.<group><id>.<칸>`, group 은 `""` 또는 `"stocks."` 처럼)에서 읽는 getter 로 단다. 값이 아니라
- * getter 라서 언어를 바꾼 뒤에 읽어도 그 언어로 나온다. 자리표시자가 없는 문구와 배열
- * 칸(내레이션·뉴스)이라 `raw` 로 읽는다.
- */
 export function localize<T extends { id: string }, K extends keyof T & string>(
     ns: Namespace, group: string, keys: readonly K[], rows: readonly (Omit<T, K> & { id: string })[],
 ): readonly T[] {

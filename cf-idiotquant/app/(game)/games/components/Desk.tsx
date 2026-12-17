@@ -1,15 +1,5 @@
 "use client";
 
-/**
- * 한 사람의 책상 — **배낭 · 고르기 · 겨누기.**
- *
- * 한 화면 둘이서 할 때 두 사람이 **따로** 연다. 한쪽이 배낭을 뒤지는 동안 다른 쪽은 걷는다.
- * 그래서 이 판들의 상태(무엇을 고르는 중인가, 어디를 겨누는 중인가)는 판(`GameState`)이
- * 아니라 **사람마다 하나씩** 이 컴포넌트 안에 산다. 혼자 할 때는 하나만 서서 예전과 같다.
- *
- * 둘이서 할 때는 글자 키가 이동이 되므로 고르는 줄을 **그 사람의 방향 키로 옮기고 행동 키로
- * 고른다**(`padKey`). 혼자 할 때는 원작처럼 글자로 고른다(`soloKey`).
- */
 
 import { useCallback, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { useTranslations } from "next-intl";
@@ -48,19 +38,16 @@ import { T, fountainAt, idx } from "@/lib/rogue/types";
 import Aim from "./Aim";
 import Panel from "./Panel";
 
-/** 무엇을 고르는 중인가 — 원작의 「어느 것을?」 자리. */
 export interface Picker {
     title: string;
     kinds: ItemKind[];
     make: (letter: string) => Command;
     empty: string;
-    /** 이 물건이 고를 만한가 — 종류만으로 안 갈리는 경우(던지기). */
     allow?: (it: Item) => boolean;
     /** 외상인 것도 고를 수 있는가 — 내려놓기(돌려주기)뿐이다. 나머지는 엔진이 막는다. */
     acceptUnpaid?: boolean;
 }
 
-/** 방향을 기다리는 중 — 지팡이·던지기. */
 interface Aiming {
     title: string;
     what: string;
@@ -69,10 +56,6 @@ interface Aiming {
 
 const CURSOR = "outline outline-1 outline-[var(--rg-strong)]";
 
-/**
- * 한글 원문을 그대로 들고 다니는 문구 — `test/rogue-layout.test.ts` 가 이 원문들이 소스에 그 모양
- * 그대로 있는지 본다. 그래서 원문을 키로 두고 **그리는 자리에서** 사전(`gameDesk`)으로 옮긴다.
- */
 const KO_KEYS = {
     "장비에 바른다": "act.anoint", // i18n-ignore — 원문 매칭 키
     "시체를 되살린다": "act.revive", // i18n-ignore
@@ -83,18 +66,13 @@ const KO_KEYS = {
 
 export type DeskMode = "none" | "pack" | "picker" | "aim";
 
-/** 부모(`Rogue`)가 키보드와 단추 판에서 부르는 문. */
 export interface DeskHandle {
     togglePack(): void;
     craftBlessing(): void;
-    /** 원작의 한 글자 명령(`q r e w W P R d`) — 없는 키면 `false`. */
     openPicker(key: string): boolean;
     aim(kind: "zap" | "throw"): void;
-    /** 겨누는 중이면 그 방향으로 쏘고 `true`. */
     aimAt(dx: number, dy: number): boolean;
-    /** 혼자 할 때의 키 — 판이 떠 있으면 먹고 `true`(아래로 안 흘린다). */
     soloKey(key: string, dir?: [number, number]): boolean;
-    /** 둘이서 할 때의 키 — 방향은 줄을 옮기고, 행동은 고르고, 배낭 키는 열고 닫는다. */
     padKey(input: { dir?: [number, number]; act?: boolean; pack?: boolean; cancel?: boolean }): void;
 }
 
@@ -111,31 +89,22 @@ export default function Desk({
 }: {
     ref?: Ref<DeskHandle>;
     state: GameState;
-    /** 누구의 책상인가 — `heroes` 의 칸 번호. */
     w: number;
-    /** 이 사람의 명령으로 보낸다(`who` 는 부르는 쪽이 싣는다). */
     run: (cmd: Command) => void;
-    /** 둘이서면 화면의 반쪽에 뜬다. 없으면 예전처럼 한가운데. */
     side?: "left" | "right";
-    /** 판 제목 앞에 붙는 이름 — 둘이서면 누구의 판인지 적는다. */
     label?: string;
-    /** 그 사람의 색 — 둘이서면 판 테두리와 제목에 칠한다. */
     accent?: string;
-    /** 둘이서면 그 사람의 취소 키 — Esc 대신 닫기 단추에 적는다. */
     closeKey?: string;
     onMode: (w: number, mode: DeskMode) => void;
 }) {
     const t = useTranslations("gameDesk");
-    /** `KO_KEYS` 의 원문이면 사전으로 옮기고, 이미 옮긴 문구는 그대로 둔다. */
     const tk = (s: string) => (Object.hasOwn(KO_KEYS, s) ? t(KO_KEYS[s as keyof typeof KO_KEYS]) : s);
     const hero = state.heroes[w] ?? state.heroes[0];
     const who = label ? `${label} · ` : "";
     const [picker, setPicker] = useState<Picker | null>(null);
     const [aiming, setAiming] = useState<Aiming | null>(null);
     const [packOpen, setPackOpen] = useState(false);
-    /** 배낭에서 짚은 물건 — 그 아래에 할 수 있는 일이 뜬다. */
     const [chosen, setChosen] = useState<number | null>(null);
-    /** 둘이서 할 때 키로 옮기는 줄 · 그 줄에서 고른 할 일. */
     const [cursor, setCursor] = useState(0);
     const [actCursor, setActCursor] = useState(0);
 
@@ -173,7 +142,6 @@ export default function Desk({
         [hero, t],
     );
 
-    /** 지팡이·던지기는 물건을 고른 **뒤에** 방향을 묻는다. */
     const aimAfterPick = useCallback(
         (kind: "zap" | "throw") => {
             setPackOpen(false);
@@ -183,7 +151,6 @@ export default function Desk({
                     kind === "zap"
                         ? ["wand"]
                         : ["weapon", "potion"],
-                // 활 없이도 화살은 던질 수 있다(명중 −4 · 피해 1d2) — 엔진이 가른다.
                 allow: kind === "throw" ? isThrowable : undefined,
                 empty: kind === "zap" ? t("pick.zapEmpty") : t("pick.throwEmpty"),
                 make: () => ({ t: "rest" }), // 쓰이지 않는다 — 아래에서 가로챈다
@@ -193,32 +160,13 @@ export default function Desk({
         },
         [t],
     );
-    /** 물건을 고르면 방향 판으로 넘어가야 하는가. */
     const pendingAim = useRef<"zap" | "throw" | null>(null);
 
-    /** 강화 주문서를 읽었으면 **무엇에 걸지**를 한 번 더 묻는다 — 그 주문서의 자리. */
     const pendingEnchant = useRef<string | null>(null);
-    /** 축복의 기름은 마시는 대신 장비 하나에 바른다. */
     const pendingBlessing = useRef<string | null>(null);
     const pendingCraft = useRef<string | null>(null);
-    /**
-     * 그 주문서가 강화냐 축복이냐 재련이냐 — 줄마다 적을 것이 갈린다.
-     *
-     * **재련을 `null` 로 두지 않는다.** 그러면 「고르기가 안 열린 상태」와 같은 값이 되어
-     * 화면이 두 가지를 못 가리고, 재련 줄이 강화 줄과 **똑같이 생긴 채** 뜬다 — 강화인 줄
-     * 알고 눌러서 무기 종류가 바뀌는 사고가 거기서 난다.
-     */
     const pendingEnchantStyle = useRef<"plain" | "blessed" | "transmute" | "recharge" | null>(null);
 
-    /**
-     * 주문서 하나를 읽는다 — **강화나 재련이면 고를 것을 한 번 더 묻는다.**
-     *
-     * 「무엇을 읽을까」 고르기에서도, 배낭 줄의 「읽는다」에서도 여기로 온다. 두 길이
-     * 갈리면 한쪽만 고치는 날이 오고, 실제로 배낭 쪽은 대상 없이 `read` 를 던져서
-     * **아무 일도 안 나는** 자리가 됐었다.
-     *
-     * 대상이 필요한지는 **엔진에 묻는다**(`scrollTargetKinds`) — 판단이 아니라 값 읽기다.
-     */
     const readScroll = useCallback(
         (letter: string) => {
             const targetKinds = scrollTargetKinds(state, letter, w);
@@ -226,9 +174,6 @@ export default function Desk({
                 run({ t: "read", letter });
                 return;
             }
-            // **강화냐 재련이냐는 엔진이 답한다**(`enchantScrollKind`). 대상 종류의 개수로
-            // 가르면 축복(무기·갑옷)이 재련(무기·갑옷·반지)과 같은 칸에 떨어져서, 상한에
-            // 닿은 물건이 고르는 목록에 그대로 뜬다.
             const style = enchantScrollKind(state, letter, w) ?? (targetKinds[0] === "wand" ? "recharge" : "transmute");
             pendingEnchant.current = letter;
             pendingEnchantStyle.current = style;
@@ -298,7 +243,6 @@ export default function Desk({
                 });
                 return;
             }
-            // 두 번째 고르기 — 강화할 물건을 짚었다.
             const scroll = pendingEnchant.current;
             if (scroll) {
                 pendingEnchant.current = null;
@@ -332,7 +276,6 @@ export default function Desk({
                 run({ t: "classSkill", ingredients: [ingredient, letter] });
                 return;
             }
-            // 주문서를 짚었으면 **강화인지 아닌지**를 `readScroll` 이 엔진에 묻는다.
             if (picker?.kinds.length === 1 && picker.kinds[0] === "scroll") {
                 setPicker(null);
                 readScroll(letter);
@@ -364,26 +307,19 @@ export default function Desk({
             make: () => ({ t: "rest" }),
         });
     }, [t]);
-    /** 새 장비의 물건 몫만 지금 장비와 비교한다 — 힘·직업 같은 영웅 값은 여기서 다시 계산하지 않는다. */
     const comparedPower = (it: Item): "better" | "worse" | null => {
         const current = it.kind === "weapon" ? equippedWeapon(hero) : it.kind === "armor" ? equippedArmor(hero) : undefined;
         if (!current || current.id === it.id) return null;
-        // 활은 쏘기 주사위, 칼은 휘두르는 주사위라 서로 견줄 수 없다 — 활은 활끼리만 견준다.
         if (!!launcherDamageOf(it) !== !!launcherDamageOf(current)) return null;
         const difference = (equipmentRating(it) ?? 0) - (equipmentRating(current) ?? 0);
         return difference > 0 ? "better" : difference < 0 ? "worse" : null;
     };
     const { level } = state;
-    /** 모루 위인가 — 여기서만 배낭 줄에 「녹인다」가 뜬다. */
     const onAnvil = !!level.anvil && level.anvil.x === hero.x && level.anvil.y === hero.y;
     const pickable = picker
         // 외상인 것은 고를 수 없다 — 엔진도 막는다(`game.unpaidIn`). 자물쇠는 둘이다.
         ? hero.pack.filter((p) => (picker.acceptUnpaid || !p.unpaid) && picker.kinds.includes(p.kind) && (!picker.allow || picker.allow(p)))
         : [];
-    /**
-     * 지금 고르는 것이 **강화할 대상**인가 — 그러면 줄마다 거는 값을 적는다.
-     * 재련이면 `null` 이다(재련은 수치를 올리는 것이 아니라 종류를 바꾸는 것이라 적을 값이 없다).
-     */
     const enchantStyle = picker && pendingEnchant.current ? pendingEnchantStyle.current : null;
 
     // 분류 제목만 끼우고, 각 분류 안에서는 배낭의 기존 순서를 그대로 둔다.
@@ -417,8 +353,6 @@ export default function Desk({
         if (style === "recharge") {
             return <span className="text-[var(--rg-ring)]"> → {t("hint.recharge", { n: WAND_RECHARGE })}</span>;
         }
-        // **재련은 숫자가 아니라 종류를 바꾼다.** 줄에 아무것도 안 적으면 강화 창과 똑같이
-        // 생겨서, 강화인 줄 알고 눌렀다가 무기가 딴 것이 된다.
         if (style === "transmute") {
             // 조사까지 같이 적는다 — 「갑옷로」가 화면에 뜨면 안 된다.
             const what = it.kind === "weapon" ? t("hint.toWeapon") : it.kind === "armor" ? t("hint.toArmor") : t("hint.toRing");
@@ -455,7 +389,6 @@ export default function Desk({
         );
     };
 
-    /** 이 물건으로 지금 할 수 있는 일 — **규칙이 아니라 목록**이다. 눌러도 규칙이 다시 본다. */
     const actionsFor = (it: Item): { label: string; on: () => void }[] => {
         const out: { label: string; on: () => void }[] = [];
         const worn =
@@ -500,9 +433,6 @@ export default function Desk({
             const { sure, risky } = meltYield(it);
             if (sure + risky <= 0) return;
             const odds = Math.round(MELT_RETURN * 100);
-            // **손질 정도를 모르는 물건은 장수도 모른다.** 나올 장수가 곧 `+N` 이라
-            // (`meltYield`), 여기 숫자를 적으면 **쥐어 보지도 않고 강화 수치를 읽는** 뒷문이
-            // 된다 — 「써 봐야 안다」가 모루 앞에서만 무너진다.
             const label = !it.plusKnown
                 ? t("act.meltUnknown")
                 : risky > 0
@@ -533,7 +463,6 @@ export default function Desk({
                 } else if (it.id === hero.weaponId || (!worn && canWieldWeapon(hero, it))) {
                     out.push({ label: it.id === hero.weaponId ? t("act.unwield") : t("act.wield"), on: go({ t: "wield", letter: it.letter! }) });
                 }
-                // 이도류 — **값 읽기지 규칙이 아니다**(`canOffHand`). 눌러도 엔진이 한 번 더 본다.
                 if (hero.offWeaponId === it.id) {
                     out.push({ label: t("act.offHandOff"), on: go({ t: "offHand", letter: it.letter! }) });
                 } else if (canOffHand(hero, it)) {
@@ -624,8 +553,6 @@ export default function Desk({
                 }
                 break;
             case "potion":
-                // 축복의 기름은 포션 칸을 빌려 들고 다니지만, 몸에 마시는 물약이 아니다.
-                // 장비를 고르게 하는 아래 `quaffPotion` 흐름으로 가되 동사는 쓰임을 그대로 적는다.
                 {
                     const corpseAtFeet = state.level.items.some((p) => p.corpseOf && !p.corpseTinned && p.x === hero.x && p.y === hero.y);
                     out.push({
@@ -703,7 +630,6 @@ export default function Desk({
                 break;
         }
         if (isThrowable(it)) {
-            // 쥔 활로 쏘는 화살만 「쏜다」 — 활 없이 든 화살은 손으로 던진다(`launcherFor`).
             const fire = !!launcherFor(hero, it);
             out.push({
                 label: fire ? t("act.fire") : t("act.throw"),
@@ -724,7 +650,6 @@ export default function Desk({
         if (mate && Math.max(Math.abs(mate.x - hero.x), Math.abs(mate.y - hero.y)) <= 1) {
             out.push({ label: t("act.give"), on: go({ t: "give", letter: it.letter! }) });
         }
-        // **맡기는 것은 종류를 안 가린다** — 그래서 갈래 문 뒤가 아니라 여기 선다.
         stashRow();
         // 가게 안이면 판다 — 사는 값의 절반. 걸친 것·안 사는 것은 안 세운다(엔진도 막는다).
         const level = state.level;
@@ -793,7 +718,6 @@ export default function Desk({
                 return true;
             }
             if (packOpen) {
-                // **배낭에서도 원작처럼 글자로 고른다** — 줄을 눌러야만 열리면 키보드 쪽이 반 토막이다.
                 const picked = hero.pack.find((p) => p.letter === key);
                 if (picked) {
                     setChosen(picked.id);
@@ -803,13 +727,11 @@ export default function Desk({
                 const row = hero.pack.find((p) => p.id === chosen);
                 if (row) {
                     const acts = actionsFor(row);
-                    // 짚은 줄의 할 일은 **숫자**로 — 그 자리에 번호가 적혀 있다.
                     const n = Number(key);
                     if (n >= 1 && n <= acts.length) acts[n - 1].on();
                     else if (key === "Enter") acts[actCursor]?.on();
                     else if (dir?.[0]) setActCursor((c) => clampTo(c + dir[0], acts.length));
                     else if (dir?.[1]) {
-                        // 위아래는 줄을 옮긴다 — 짚은 줄이 따라간다.
                         const at = clampTo(hero.pack.indexOf(row) + dir[1], hero.pack.length);
                         setChosen(hero.pack[at]?.id ?? null);
                         setActCursor(0);
@@ -824,7 +746,6 @@ export default function Desk({
         padKey({ dir, act, pack, cancel }) {
             if (pack) return handle.togglePack();
             if (cancel) {
-                // 한 단계만 물린다 — 배낭에서 짚은 줄이 있으면 그것부터 푼다.
                 if (aiming) setAiming(null);
                 else if (picker) closePicker();
                 else if (chosen !== null) setChosen(null);
@@ -895,8 +816,6 @@ export default function Desk({
                         setPicker(null);
                     }}
                     footer={
-                        // 안전 구간 숫자도 **엔진의 표에서** 읽는다 — 여기 적어 두면 표를 고친 날
-                        // 화면만 옛말을 하게 된다.
                         enchantStyle === "transmute"
                             ? t("foot.transmute")
                             : enchantStyle === "recharge"
@@ -981,7 +900,6 @@ export default function Desk({
                                         ? t("worn.weapon")
                                         : it.id === hero.ammoId
                                         ? t("act.quiver")
-                                        // **보조손도 적는다** — 안 적으면 배낭에서 그냥 놀고 있는 한 자루로 읽힌다.
                                         : it.id === hero.offWeaponId
                                         ? t("worn.offHand")
                                         : it.id === hero.armorId
@@ -1077,7 +995,6 @@ export default function Desk({
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    // 꺼내면 배낭 줄이 하나 늘어난다 — 짚고 있던 줄은 푼다.
                                                     setChosen(null);
                                                     run({ t: "unstash", slot: i });
                                                 }}

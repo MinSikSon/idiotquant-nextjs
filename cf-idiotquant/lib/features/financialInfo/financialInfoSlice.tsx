@@ -36,13 +36,10 @@ export const financialInfoSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`pending`);
                     state.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[getList] fulfilled`, action.payload, !!action.payload);
                     if (!!action.payload) {
-                        // console.log(`ready-financialInfoList`);
                         state.financialInfoList = action.payload;
 
                         const afinancialInfoList = String(action.payload).split(",");
@@ -80,17 +77,14 @@ export const financialInfoSlice = createAppSlice({
         initFinancialInfo: create.asyncThunk(
             async ({ year, quarter }: { year: string, quarter: string }) => {
                 const res: any = await getFinancialInfo(year, quarter);
-                // const res = "empty";
                 return res;
             },
             {
                 pending: (state) => {
-                    // console.log(`pending`);
                     state.state = "pending";
                     state.loaded = true;
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`ready-financialInfo`, action.payload);
                     state.value = action.payload;
                     state.loaded = true;
                     state.state = "ready-financialInfo";

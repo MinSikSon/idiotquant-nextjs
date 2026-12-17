@@ -55,7 +55,6 @@ export default function TradingOrderReviewBanner({ country, account, adminView }
     const result = await apiRequest(path, { signal });
     if (signal.aborted) return;
     if (result.success === true && Array.isArray(result.data)) {
-      // The registration market identifies the selected account. The order can be from the other market.
       const selected: Review[] = adminView ? (result.data as AdminReview[]).filter(review =>
         review.registrations.some(registration =>
           registration.user_id === account && registration.country === country)

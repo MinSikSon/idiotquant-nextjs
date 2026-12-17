@@ -21,8 +21,6 @@ export interface LikedStockItem {
     current_assets: number | null;
     total_liabilities: number | null;
     net_income: number | null;
-    // 아래는 stock_data_daily LEFT JOIN 결과 — 아직 스캔되지 않은 종목은 전부 null 이다.
-    // 워커 배포 전에는 필드 자체가 없으므로 옵셔널로 둔다.
     sector?: string | null;
     market?: string | null;
     acml_tr_pbmn?: number | null;
@@ -86,7 +84,6 @@ export const stockLikesSlice = createAppSlice({
                     if (!state.togglePending.includes(ticker)) {
                         state.togglePending.push(ticker);
                     }
-                    // optimistic update
                     if (state.likedTickers.includes(ticker)) {
                         state.likedTickers = state.likedTickers.filter((t) => t !== ticker);
                         state.likedList = state.likedList.filter((item) => item.ticker !== ticker);
@@ -97,7 +94,6 @@ export const stockLikesSlice = createAppSlice({
                 fulfilled: (state, action) => {
                     const { ticker, liked, name, isUs } = action.payload;
                     state.togglePending = state.togglePending.filter((t) => t !== ticker);
-                    // reconcile with server truth
                     if (liked) {
                         if (!state.likedTickers.includes(ticker)) {
                             state.likedTickers = [...state.likedTickers, ticker];

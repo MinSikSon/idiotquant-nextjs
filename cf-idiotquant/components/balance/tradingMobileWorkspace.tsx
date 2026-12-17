@@ -4,7 +4,6 @@ import { useId, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-/** Keep both views mounted so switching never resets selections or pending edits. */
 export default function TradingMobileWorkspace({ overview, children, desktop, showStocks }: {
   overview: ReactNode;
   children: ReactNode;

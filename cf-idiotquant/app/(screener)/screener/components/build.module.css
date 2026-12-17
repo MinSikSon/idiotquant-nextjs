@@ -1,4 +1,3 @@
-/* 밝은 화면은 연구 노트(종이·연필), 어두운 화면은 별자리로 그린다. 색은 공통 변수에서 고른다. */
 .build {
   --build-paper: var(--service-panel);
   --build-ink: var(--service-ink);
@@ -22,7 +21,6 @@
 .coins i { flex-shrink: 0; }
 .coins i { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--build-edge); background: var(--build-paper); }
 .coins i[data-on="true"] { background: var(--build-on); }
-/* 업적으로 받은 칸 */
 .coins i[data-earned] { outline: 1.5px solid var(--build-on); outline-offset: 1px; }
 .points small { color: var(--build-muted); font-size: .8125rem; font-weight: 600; }
 button.points { min-height: 44px; border: 0; background: none; box-shadow: none; color: inherit; font-family: inherit; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
@@ -31,7 +29,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .coins:has(i:nth-child(11)) { gap: 1px; }
   .coins:has(i:nth-child(11)) i { width: 8px; height: 8px; }
   .coins:has(i:nth-child(14)) i { width: 6px; height: 6px; }
-  /* 회원은 '남은 n / 가진' 숫자로 읽히므로 좁은 화면에서는 '남은' 글자를 접는다. */
   button.points { gap: 6px; padding: 2px 0; }
   button.points .pointsLabel { display: none; }
 }
@@ -61,13 +58,11 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .lines line[data-ready="true"] { stroke: var(--build-on); stroke-width: 2; stroke-dasharray: 5 4; opacity: 1; }
 .lines line[data-on="true"] { stroke: var(--build-ink); stroke-width: 2.4; stroke-dasharray: none; stroke-linecap: round; opacity: 1; }
 
-/* 좌우 칸의 스킬이 겹치지 않게 폭을 칸의 절반 아래로 묶는다. 가운데 칸은 옆이 비어 있어 그대로 둔다. */
 .node { position: absolute; display: flex; width: min(132px, 46%); flex-direction: column; align-items: center; translate: -50% 0; padding: 0; background: none; box-shadow: none; border-radius: 12px; color: inherit; }
 .icon { display: grid; width: 56px; height: 56px; place-items: center; border: 2px solid var(--build-edge); border-radius: 50% 46% 52% 48%; background: var(--build-paper); box-shadow: 2px 3px 0 var(--build-edge); font-size: .875rem; font-weight: 800; transition: translate 100ms ease-out, box-shadow 100ms ease-out; }
 .node[data-slot="center"] { width: 132px; }
 .node[data-state="on"] .icon { background: var(--build-on-face); color: var(--build-on-ink); }
 .node[data-state="locked"] .icon { border-style: dashed; border-color: var(--build-line); color: var(--build-muted); box-shadow: 2px 3px 0 var(--build-line); }
-/* 다음에 찍을 수 있는 스킬: 바깥 연필 고리가 숨 쉬듯 커졌다 사라진다. */
 .node[data-state="ready"] .icon { position: relative; }
 .node[data-state="ready"] .icon::after { content: ""; position: absolute; inset: -9px; border: 2px solid var(--build-on); border-radius: 48% 53% 46% 52%; rotate: -8deg; pointer-events: none; animation: buildReady 2s ease-out infinite; }
 @keyframes buildReady { 0% { scale: .9; opacity: 1; } 70%, 100% { scale: 1.25; opacity: 0; } }
@@ -94,7 +89,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .count small { font-size: .6875rem; font-weight: 500; }
 .count b { display: block; color: var(--build-ink); font-size: 1.375rem; }
 .counts { display: grid; flex-shrink: 0; grid-template-columns: repeat(2, 4.625rem); }
-/* 메일에 실리는 수. 큰 숫자(후보 수) 밑 봉투 알약 */
 .mailPill { display: flex; align-items: center; gap: 2px; width: max-content; height: 1.125rem; margin-top: 3px; padding: 0 5px; border-radius: 999px; background: var(--build-on-face); color: var(--build-on-ink); font-size: .6875rem; font-weight: 800; }
 .mailPill[data-empty="true"] { background: rgb(var(--service-muted-rgb) / 12%); color: var(--build-muted); }
 .countsButton { display: flex; flex-shrink: 0; align-items: center; gap: 0; min-height: 44px; margin: -4px 0; padding: 4px 0 4px 6px; border: 1.5px dashed var(--build-line); border-radius: 10px; color: var(--build-on-ink); text-align: left; }
@@ -116,7 +110,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .levels li[aria-current="true"] { color: var(--build-on-ink); font-weight: 700; }
 .levels li[aria-current="true"] > span { color: var(--build-on-ink); }
 .levels li[aria-current="true"] > span:first-child { background: linear-gradient(transparent 55%, var(--build-mark) 55%); }
-/* 메일·발굴 편집기: 찍은 레벨까지의 줄은 눌러서 적용 레벨로 고른다. 찍지 않은 위 레벨은 흐리게 둔다. */
 .levelChoice { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; gap: 10px; color: inherit; font: inherit; text-align: left; }
 .levelChoice::before { content: ""; flex-shrink: 0; width: 18px; height: 18px; border: 1.5px solid var(--build-edge); border-radius: 50%; }
 .levelChoice[aria-checked="true"]::before { background: radial-gradient(circle, var(--build-ink) 0 4px, transparent 4.5px); }
@@ -173,10 +166,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .coach { position: fixed; right: 16px; left: 16px; z-index: 62; max-width: 420px; margin: 0 auto; padding: 14px 16px 10px; border: 1.5px solid var(--build-edge); border-radius: 12px; background: var(--build-paper); box-shadow: 3px 4px 0 var(--build-edge); color: var(--build-ink); }
 .coach[data-place="bottom"] { bottom: calc(24px + var(--mobile-bottom-inset)); }
 .coach[data-place="top"] { top: calc(var(--navigation-h, 56px) + 16px); }
-/* 가이드 중 밝힌 곳은 보여 주기만 한다. 카드가 위로 옮겨 간 단계에서 손이 기억하는 자리를 눌러도 아래 버튼이 실행되지 않게. */
 .spot { pointer-events: none; }
 .coachNext { position: relative; }
-/* 눌러야 할 버튼은 고정 고리로 늘 보이고, 빛이 지나가며 살짝 떠오른다. 누르는 동안은 멈춰 입체 버튼의 눌림을 보인다. */
 .coachNext::before { content: ""; position: absolute; inset: -6px; border: 2.5px solid var(--build-on); border-radius: 12px; pointer-events: none; }
 .coachNext { background-image: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 75%) 50%, transparent 60%); background-repeat: no-repeat; background-size: 300% 100%; background-position: 120% 0; animation: coachShine 2.4s ease-in-out infinite; }
 .coachNext:active { animation: none; }
@@ -208,7 +199,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .sheet { right: auto; bottom: 24px; left: 50%; width: min(440px, calc(100vw - 48px)); translate: -50% 0; border: 1.5px solid var(--build-edge); border-radius: 14px; box-shadow: 3px 4px 0 var(--build-edge); padding-bottom: 20px; }
 }
 
-/* 어두운 화면: 남색 밤하늘의 별자리 */
 :global(.dark) .build {
   --build-paper: #1d2238;
   --build-ink: #e8e9f0;
@@ -286,7 +276,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
 .pointsReset:disabled { opacity: .45; }
 .resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
-/* 스크리너의 번호 단계. 메일 화면(1 시장 · 2 투자 빌드)과 같은 머리말과 입체 토글 카드를 쓴다. */
 .discoverySteps > * + * { margin-top: 10px; }
 .step { display: flex; align-items: baseline; gap: 8px; font-size: 1.0625rem; font-weight: 800; color: var(--service-ink); white-space: nowrap; }
 .step i { color: var(--service-accent-ink); font-style: normal; }
@@ -295,7 +284,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   position: relative; min-width: 0; margin: 0 0 16px; padding: 14px 16px 12px; border: 1.5px solid var(--service-ink); border-radius: 14px; color: var(--service-ink);
   background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel);
 }
-/* 모바일은 한 줄을 좌우로 넘기고, 오른쪽 끝을 흐려 더 있다는 것을 보인다. 넓으면 여러 줄로 펼친다. */
 .strategyCards {
   display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 3px 16px 8px; scroll-padding-inline: 16px; scrollbar-width: none;
   mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
@@ -314,7 +302,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .strategyCards button[aria-pressed="true"] small { color: inherit; }
 .strategyIcon { display: inline-grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; border: 1.5px solid currentColor; border-radius: 50%; font-size: .625rem; font-weight: 800; line-height: 1; }
 button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent-ink); background: var(--service-accent-ink); color: var(--service-accent); }
-/* 전략 설명은 눌렀을 때 아래 내용 위에 겹쳐 띄운다. 자리를 차지하지 않아 열고 닫아도 화면이 밀리지 않는다. */
 .strategyTip {
   position: absolute; inset-inline: 12px; top: calc(100% - 8px); z-index: 40; display: grid; gap: 4px; padding: 12px 40px 12px 14px;
   border: 1.5px solid var(--service-ink); border-radius: 12px; background: var(--service-panel); color: var(--service-muted);
@@ -325,7 +312,6 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
 .strategyTip strong b { color: var(--service-accent-ink); }
 .strategyTip p { color: var(--service-ink); font-weight: 600; }
 .strategyTip > button { position: absolute; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; color: var(--service-ink); box-shadow: none; }
-/* 다른 기본 전략을 누르면 트리 위에 미리보기 안내를 둔다. 누를 수 없는 카드라 두께는 주지 않는다. */
 .strategyCards button[data-preview] { outline: 2px dashed var(--service-action); outline-offset: 2px; }
 .strategyPreview {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 12px; padding: 12px 14px;
@@ -355,7 +341,6 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
   [data-discovery] .treeHead:has(small) { display: block; text-align: center; font-size: 0; }
   [data-discovery] .treeHead small { font-size: .75rem; color: var(--build-muted); }
   [data-discovery] .head { flex-wrap: wrap; gap: 4px 10px; }
-  /* 메일 화면처럼 빌드 카드가 보이는 동안 종목 수·공유·결과 보기를 화면 아래에 붙인다. */
   [data-discovery] .result { display: contents; }
   [data-discovery] .bar { position: sticky; bottom: var(--mobile-bottom-inset); z-index: 30; margin: 12px -16px 0; padding: 10px 16px 14px; border: 0; border-top: 1.5px solid var(--build-edge); border-radius: 0; }
   [data-discovery] .counts { grid-template-columns: auto; gap: 2px; }
@@ -369,7 +354,6 @@ button[aria-pressed="true"] > .strategyIcon { border-color: var(--service-accent
   [data-discovery] .result { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
   [data-discovery] .bar { margin: 0; }
   [data-discovery] .count b { display: inline; margin-inline-start: 7px; }
-  /* 국내·미국 수는 메일 화면처럼 라벨 아래에 숫자를 두고 칸을 넓혀, 네 자리 수가 옆 칸·공유 버튼을 덮지 않게 한다. */
   [data-discovery] .counts { grid-template-columns: repeat(2, 5.25rem); }
   [data-discovery] .counts .count b { display: block; margin-inline-start: 0; }
 }

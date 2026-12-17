@@ -1,7 +1,6 @@
 import { createTranslator } from 'next-intl';
 import ko from '../../messages/ko.json' with { type: 'json' };
 
-/** 문구 번역기(`shareFreshness`). 기본은 한국어이고, 공유 스냅샷은 공유하는 사람의 언어 번역기를 넘긴다. */
 export type FreshnessT = (key: string, values?: Record<string, string>) => string;
 const koText = createTranslator({ locale: 'ko', messages: ko, namespace: 'shareFreshness' }) as unknown as FreshnessT;
 
@@ -13,7 +12,6 @@ export type FinancialFreshness = {
   periods: string;
 };
 
-/** 결산 월만 제공되면 월말로 판단해, 날짜를 모르는 자료를 일찍 오래된 것으로 분류하지 않는다. */
 function financialDate(value: unknown): { end: string; label: string } | null {
   if (typeof value !== 'string') return null;
   const match = value
@@ -53,7 +51,6 @@ export function financialFreshness(
     ...period,
     parsed: financialDate(period.date),
   }));
-  // 월 단위 기준일은 당월 말일까지 허용하지만 미래 회계연도는 확인된 날짜로 보지 않는다.
   const usable = entries.filter(
     (entry) =>
       entry.parsed &&
@@ -101,12 +98,10 @@ export function scanFinancialPeriods(
   ];
 }
 
-/** 주간 보관 자료는 해당 종목의 마지막 수집일을 사용한다. 화면의 선택일로 대체하지 않는다. */
 export function scanCollectionDate(item: Record<string, any>): unknown {
   return item.period_end_date ?? item.scan_date;
 }
 
-/** 수집 당시 재무자료의 나이를 비교한다. 과거 결과를 오늘 기준으로 재판정하지 않는다. */
 export function collectionFinancialFreshness(
   periods: FinancialPeriod[],
   collectedAt: unknown,
@@ -154,7 +149,6 @@ export function collectionFinancialFreshness(
   };
 }
 
-/** 지표 계산이 사용하는 첫 응답 행의 회계 종료일을 확인한다. 수집일·공시 제출일로 대체하지 않는다. */
 export function analysisFinancialPeriods(
   data: any,
   market: 'KR' | 'US',
@@ -178,8 +172,6 @@ export function financialSourceLabel(source: unknown, t: FreshnessT = koText): s
   return '';
 }
 
-/** 일반 화면에는 재사용이 허용된 출처만 표시한다. 미확인 출처는 공개하지 않는다. */
 export function visibleFinancialSourceLabel(source: unknown, isAdmin: boolean): string {
-  // SEC 공개 공시 재사용 정책: https://www.sec.gov/about/webmaster-frequently-asked-questions
   return isAdmin || source === 'sec' ? financialSourceLabel(source) : '';
 }

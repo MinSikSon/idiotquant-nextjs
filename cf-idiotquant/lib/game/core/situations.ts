@@ -16,29 +16,18 @@
 import { localize } from "../i18n";
 import type { CardLane, TurnBuff } from "./types";
 
-/** 조건이 읽는 사실. 한 회차 동안 쌓인다. */
 export interface SituationFacts {
     /** 근거를 대고 권한 횟수. */
     thesisPlays: number;
-    /** 근거를 대고 권했다가 잃은 횟수. */
     thesisLosses: number;
-    /** 근거 없이 권해서 잃은 횟수. */
     blindLosses: number;
-    /** 근거 없이 권해서 번 횟수. */
     blindGains: number;
-    /** 손절이 발동한 횟수. */
     stopHits: number;
-    /** 한 챕터에서 「기다리시죠」를 고른 횟수(챕터마다 0 으로 돌아간다). */
     waitsThisChapter: number;
-    /** 한 턴에 맞은 최악의 등락(%). 음수다. */
     worstTurnPct: number;
-    /** 챕터를 끝냈을 때의 에너지 중 가장 높았던 값. */
     bestChapterEndEnergy: number;
-    /** 챕터를 끝냈을 때 들고 있던 종목 수 중 가장 많았던 값. */
     mostHoldingsAtChapterEnd: number;
-    /** 김 부장에게 근거를 대고 연속으로 벌어 준 횟수. */
     kimStreak: number;
-    /** 자본잠식으로 끝난 적이 있는가. **회차를 넘어 남는 사실이다.** */
     everRuined: boolean;
 }
 
@@ -53,30 +42,17 @@ export interface Situation {
     id: string;
     name: string;
     lane: CardLane;
-    /** 어떤 장면인가. 도감과 획득 알림이 이 한 줄을 쓴다. */
     scene: string;
-    /** 손패에 늘 붙는 한 줄. */
     short: string;
-    /** 눌러서 펼쳤을 때. */
     effect: string;
-    /** 언제 쓰는 카드인가. */
     when: string;
-    /** 처음부터 갖고 있는가. 증권맨이면 이미 겪었을 일들이다. */
     starter?: boolean;
-    /** 언제 얻는가. 도감에 그대로 나간다. */
     how: string;
-    /** 지금 몇 / 몇인가. 표시와 판정이 같은 사실에서 나오게 여기 함께 둔다. */
     progress(f: SituationFacts): [number, number];
-    /** 손패에서 냈을 때 이번 턴에 열어 주는 것. */
     apply(b: TurnBuff): TurnBuff;
-    /**
-     * 이 카드가 **근거가 되는가.** `info` 갈래는 기본으로 근거가 되지만,
-     * 「내부자 제보」만은 아니다 — 알아본 것이 아니라 얻어들은 것이라서다.
-     */
     countsAsThesis?: boolean;
 }
 
-/** 조건이 채워졌는가. `progress` 하나에서 나오므로 둘이 어긋날 수 없다. */
 export function isMet(s: Situation, f: SituationFacts): boolean {
     const [now, goal] = s.progress(f);
     return now >= goal;
@@ -86,8 +62,6 @@ const P = (now: number, goal: number): [number, number] => [Math.min(now, goal),
 
 export const SITUATIONS: readonly Situation[] = localize<Situation, "name" | "scene" | "short" | "effect" | "when" | "how">(
     "gameSituations", "", ["name", "scene", "short", "effect", "when", "how"], [
-    /* ── 처음부터 갖고 있는 셋 ─────────────────────────────
-       1997 이전에 그는 이 일을 잘하던 사람이었다. 갈래마다 하나씩. */
     {
         id: "report", lane: "info", starter: true,
         progress: () => P(1, 1),
@@ -104,7 +78,6 @@ export const SITUATIONS: readonly Situation[] = localize<Situation, "name" | "sc
         apply: b => ({ ...b, downshieldRatio: Math.max(b.downshieldRatio, 0.4) }),
     },
 
-    /* ── 겪어야 얻는 것들 ─────────────────────────────── */
     {
         id: "phone", lane: "info",
         progress: f => P(f.bestChapterEndEnergy, 60),
@@ -147,8 +120,6 @@ export const SITUATIONS: readonly Situation[] = localize<Situation, "name" | "sc
     },
     {
         id: "insider", lane: "info",
-        // **근거가 되지 않는 유일한 정보 카드다.** 알아본 것이 아니라 얻어들은 것이라서,
-        // 고객은 받아들여도 에너지는 오르지 않는다.
         progress: f => P(f.blindGains, 3),
         apply: b => ({ ...b, peekTurns: Math.max(b.peekTurns, 2) }),
         countsAsThesis: false,
@@ -163,19 +134,13 @@ export const SITUATIONS: readonly Situation[] = localize<Situation, "name" | "sc
 export const SITUATION_BY_ID: Record<string, Situation> =
     Object.fromEntries(SITUATIONS.map(s => [s.id, s]));
 
-/** 처음부터 갖고 시작하는 것들. */
 export const STARTER_IDS: readonly string[] =
     SITUATIONS.filter(s => s.starter).map(s => s.id);
 
-/**
- * 이 사실 위에서 **새로** 얻는 것들. 이미 가진 것은 다시 안 나온다 —
- * 겪은 장면은 하나뿐이라 같은 카드가 두 장이 될 수 없다.
- */
 export function newlyEarned(f: SituationFacts, owned: readonly string[]): Situation[] {
     return SITUATIONS.filter(s => !s.starter && !owned.includes(s.id) && isMet(s, f));
 }
 
-/** 아직 못 겪은 것들 중 **가장 가까운** 셋. 집 화면이 이걸 카운터와 함께 세운다. */
 export function nextUp(f: SituationFacts, owned: readonly string[], n = 3): Situation[] {
     return SITUATIONS
         .filter(s => !s.starter && !owned.includes(s.id))
@@ -185,7 +150,6 @@ export function nextUp(f: SituationFacts, owned: readonly string[], n = 3): Situ
         .map(x => x.s);
 }
 
-/** 이 카드가 이번 턴의 근거가 되는가. */
 export function countsAsThesis(s: Situation): boolean {
     return s.countsAsThesis ?? s.lane === "info";
 }

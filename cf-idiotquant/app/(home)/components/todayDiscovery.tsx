@@ -81,7 +81,6 @@ export function TodayDiscovery({
           </div>
 
           {isLoading && top.length === 0 ? (
-            // 행 높이를 유지한 스켈레톤 — 데이터가 도착해도 레이아웃이 튀지 않아야 한다
             <div>
               {Array.from({ length: TOP_N }).map((_, i) => (
                 <div key={i} className="px-[18px] py-[13px] border-b border-neutral-100 dark:border-[#18271f] last:border-0">

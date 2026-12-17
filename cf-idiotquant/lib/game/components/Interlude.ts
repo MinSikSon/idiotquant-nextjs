@@ -26,9 +26,7 @@ import { C, FS, MIN_FS, PAD, S, fontOf, mkText, setSize } from "@/lib/game/ui/th
 import { st } from "@/lib/game/i18n";
 import { TITLE_H, crt, winFrame } from "@/lib/game/ui/win95";
 
-/** 그림 칸이 세로에서 차지하는 몫. 나머지가 글자 자리다. */
 const ART_SHARE = 0.38;
-/** 그림 칸의 최소 한 변. 이보다 작아지면 아예 안 그린다 — 알아볼 수 없는 그림은 자리 낭비다. */
 const ART_MIN = 84;
 
 /**
@@ -43,13 +41,10 @@ export function drawInterlude(
     const font = fontOf(scene);
     const put = <T extends Phaser.GameObjects.GameObject>(o: T): T => { made.push(o); return o; };
 
-    // 바닥 — 불투명이어야 아래 장소가 안 비친다. 책상 색이라 대화상자가 그 위에 놓인다.
     const ground = scene.add.graphics();
     ground.fillStyle(C.bg, 1).fillRect(0, 0, w, h);
     put(ground);
 
-    // 대화상자의 크기를 **내용에서 거꾸로 잰다.** 화면을 통째로 덮으면 「무엇이 바뀌었다」가
-    // 아니라 새 장소처럼 보인다 — 전환은 잠깐 서는 것이라 그만한 크기여야 한다.
     const margin = Math.max(PAD, Math.round(w * 0.05));
     const dw = Math.min(w - margin * 2, 340);
     const dx = Math.round((w - dw) / 2);
@@ -69,8 +64,6 @@ export function drawInterlude(
     const dh = Math.min(h - margin * 2, chrome + (withArt ? side + 12 : 0) + bodyH + hintH);
     const dy = Math.max(margin, Math.round((h - dh) / 2));
 
-    // **제목 표시줄이 이 전환의 한마디다.** 예전에는 막 한가운데에 큰 금색 글씨로
-    // 있었는데, 창이 있는 화면에서는 그 자리가 곧 제목이다.
     const win = winFrame(scene, dx, dy, dw, dh, cut.head);
     for (const o of win.parts) put(o);
     const body = win.body;
@@ -78,7 +71,6 @@ export function drawInterlude(
     let y = body.y + 5;
     if (withArt) {
         const ax = body.x + Math.round((body.w - side) / 2);
-        // 그림은 **모니터 안**이다 — 회색 면에 직접 얹으면 스티커가 된다.
         put(crt(scene, ax, y, side, side));
         const art = drawArt(scene, cut.art, ax + 2, y + 2, side - 4, side - 4);
         if (art) {
@@ -93,13 +85,11 @@ export function drawInterlude(
         y += side + 12;
     }
 
-    // 본문은 **회색 면 위**라 검은 글자다.
     for (const line of cut.lines) {
         if (y + FS.sm > body.y + body.h - hintH) break;
         const t = mkText(scene, body.x + body.w / 2, y, line, {
             fontFamily: font, fontSize: `${FS.sm}px`, color: S.faceInk,
         }).setOrigin(0.5, 0);
-        // **`displayWidth` 다** — mkText 는 글자를 k 배로 굽고 1/k 로 줄여 붙인다.
         const room = body.w - 16;
         if (t.displayWidth > room) setSize(scene, t, Math.max(MIN_FS, Math.floor(FS.sm * (room / t.displayWidth))));
         put(t);
@@ -110,7 +100,6 @@ export function drawInterlude(
         fontFamily: font, fontSize: `${FS.xs}px`, color: S.faceDim,
     }).setOrigin(0.5, 0));
 
-    // 맨 위에 놓는 탭 영역. 아래 장소의 버튼을 삼킨다.
     const z = scene.add.zone(0, 0, w, h).setOrigin(0, 0).setInteractive();
     z.on("pointerup", onDismiss);
     put(z);

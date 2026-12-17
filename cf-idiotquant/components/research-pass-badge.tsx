@@ -5,7 +5,6 @@ import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useStockSearchModal } from "@/components/stock-search-provider";
 import { cn } from "@/lib/utils";
 
-/** 종목 리서치가 열렸는지와 이용권 만료일. `subject` 는 앞에 붙는 기능 이름(예: "종목 분석"). */
 export function ResearchPassBadge({ subject, className }: { subject?: string; className?: string }) {
     const locale = useLocale();
     const { researchGranted, researchExpiresAt } = useStockSearchModal();

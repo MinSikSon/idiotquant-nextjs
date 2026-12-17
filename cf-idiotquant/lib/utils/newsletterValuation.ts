@@ -7,7 +7,6 @@ export type ValuationSnapshot = {
     date: string; name: string; price: number; models: Model[];
     lossMaking?: boolean;
     source?: "kis"; filedDate?: string; sharesEndDate?: string;
-    // Why a filing with financials still produced no per-share targets: no share count filed, or none on the quote's price basis.
     sharesGap?: "missing" | "basis";
     financials?: { source: "SEC" | "OpenDART"; endDate: string; filedDate: string;
         equity: number | null; currentAssets: number | null; liabilities: number | null };
@@ -32,7 +31,6 @@ export function scanSnapshot(row: Record<string, unknown>, stock: Pick<Newslette
     const number = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : null;
     const price = number(row.last_price);
     if (price === null || price <= 0) return null;
-    // Daily and archive rows use the stored NCAV ratio so the strategies compare consistently.
     const eps = number(row.eps);
     const netIncome = number(row.net_income);
     const models = snapshotModels(price, stock.market, eps, number(row.bps), number(row.ncav_ratio), netIncome);
@@ -60,7 +58,6 @@ export function snapshotModels(price: number, market: Market, eps: number | null
         current_assets: null, total_liabilities: null,
         ncav_ratio: ncavRatio, net_income: netIncome,
     });
-    // Same residual income formula as Analyze, using the available EPS and BPS.
     const costOfEquity = 0.08;
     if (eligibleEps !== null && eligibleEps > 0 && bps !== null && bps > 0 && !(isUs && netIncome !== null && netIncome <= 0)) {
         const scale = isUs ? 100 : 1;

@@ -23,7 +23,6 @@ export function researchDestination(path: ResearchPath, searchParams: Record<str
     return query.size ? `${path}?${query}` : path;
 }
 
-/** 잠긴 리서치에서 권하는 다음 한 걸음. 결제를 받지 않는 동안 구독이 필요하면 null. */
 export async function researchOffer(access: Exclude<ResearchAccess, "granted" | "unavailable">, destination: string): Promise<ResearchOffer | null> {
     const t = await getTranslations("common.paywall");
     if (access === "early-access-required") return { href: earlyAccessStartPath(destination), label: t("earlyStart"), note: t("noAutoRenew") };
@@ -88,7 +87,6 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
         );
     }
 
-    // 종목 분석·검색 말고는 잠금 카드로 보여 줄 게 없으니, 로그인 전이면 바로 로그인으로 보낸다. 로그인 뒤 원래 화면으로 돌아온다.
     if (signedOut) redirect(href);
 
     return (

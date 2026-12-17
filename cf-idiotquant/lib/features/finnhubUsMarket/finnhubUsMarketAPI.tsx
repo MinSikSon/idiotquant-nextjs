@@ -1,4 +1,3 @@
-// fmp : financial modeling prep (https://site.financialmodelingprep.com/)
 
 import { getCookie } from "@/lib/utils/cookies";
 import { getKoreaInvestmentRequest, postKoreaInvestmentRequest } from "../koreaInvestment/koreaInvestmentAPI";
@@ -18,7 +17,7 @@ export const getSecShareHistory = async (PDNO: string) =>
 interface AdditionalHeaders {
     authorization?: string;
     kakaoId?: string;
-    PDNO?: string; // 종목 번호
+    PDNO?: string;
     buyOrSell?: string;
     FID_INPUT_DATE_1?: string;
     FID_INPUT_DATE_2?: string;

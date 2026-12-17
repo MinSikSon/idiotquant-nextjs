@@ -25,9 +25,7 @@ import {
  */
 export type Quadrant = "solid" | "trap" | "plain" | "weak";
 
-/** 회수 가능성 경계. 0.3·0.5·0.7 은 목록에서 빨간 배지가 붙는 종목과 정확히 같은 집합이다. */
 export const SAFETY_LINE = 75;
-/** 저평가 경계 — 점수 중간 */
 export const VALUE_LINE = 50;
 
 export function quadrantOf(value: number, safety: number): Quadrant {
@@ -38,39 +36,25 @@ export function quadrantOf(value: number, safety: number): Quadrant {
 export interface SolidityPoint {
     name: string;
     ticker: string;
-    /** X — 저평가 0~100 */
     value: number;
-    /** Y — 회수 가능성 0~100 */
     safety: number;
     quadrant: Quadrant;
 }
 
 export interface SolidityBreakdown {
-    score: number;              // 0~100 — 화면에 크게 찍히는 값
+    score: number;
     label: string;
     /** 위험 반영 전 평균 저평가 점수 — 좌표평면의 X. 얼마나 깎였는지도 이 값으로 보여준다 */
     base: number;
-    /** 평균 회수 가능성 0~100 — 좌표평면의 Y */
     safety: number;
-    /** 종목별 좌표 */
     points: SolidityPoint[];
-    /** 함정 사분면(싼데 회수 어려움)에 있는 종목 수 */
     trapCount: number;
-    /** 감점된 종목 수 */
     riskCount: number;
-    /** 업종 쏠림 감점 (0이면 없음) */
     concentrationPenalty: number;
-    /** 가장 비중이 큰 업종. 업종을 아는 종목이 4개 미만이면 null */
     topSector: { name: string; ratio: number } | null;
 }
 
-/**
- * 종목별 회수 가능성 계수 (0~1).
- * 배지와 같은 우선순위로 가장 심한 것 하나만 적용한다 — 겹쳐 곱하면 한 종목이
- * 지수를 통째로 끌어내린다.
- */
 export function riskFactor(item: any): number {
-    // 정리매매·거래정지: 지금 팔 수 없다. 장부상 가치는 탄탄함이 아니다.
     if (isDelisting(item) || isHalted(item)) return 0.3;
 
     const warn = marketWarn(item);
@@ -78,8 +62,6 @@ export function riskFactor(item: any): number {
     if (warn === "투자경고") return 0.7;
     if (isCautionAdvised(item) || isOverheated(item)) return 0.85;
 
-    // 유동성 — 지표가 좋아도 원하는 수량을 담거나 빼지 못하면 탄탄하다고 하기 어렵다.
-    // 값이 없으면(아직 미수집) 깎지 않는다. "모르는 것"은 "나쁜 것"이 아니다.
     const v = trAmtEok(item);
     if (v !== null && v < LOW_TR_AMT_EOK) return 0.9;
 
@@ -93,7 +75,6 @@ function labelOf(score: number): string {
     return "보강 필요";
 }
 
-/** 업종 쏠림을 판단하려면 표본이 있어야 한다. 2~3종목은 몰린 게 아니라 그냥 적은 것이다. */
 const MIN_FOR_CONCENTRATION = 4;
 
 export function computeSolidity(items: any[]): SolidityBreakdown {
@@ -112,8 +93,6 @@ export function computeSolidity(items: any[]): SolidityBreakdown {
     const riskCount = factors.filter(f => f < 1).length;
     const safety = Math.round((factors.reduce((a, f) => a + f, 0) / items.length) * 100);
 
-    // 종목별 좌표 — 평면의 값은 지수와 같은 재료에서 나와야 한다.
-    // 한 화면에서 점의 위치와 아래 숫자가 어긋나면 어느 쪽도 못 믿는다.
     const points: SolidityPoint[] = items.map((it, idx) => {
         const v = Math.round(scores[idx]);
         const s = Math.round(factors[idx] * 100);
@@ -127,7 +106,6 @@ export function computeSolidity(items: any[]): SolidityBreakdown {
     });
     const trapCount = points.filter(p => p.quadrant === "trap").length;
 
-    // 업종 쏠림 — 업종을 아는 종목들 안에서만 따진다
     const sectors = items.map(i => String(i?.sector ?? "").trim()).filter(Boolean);
     let topSector: SolidityBreakdown["topSector"] = null;
     let concentrationPenalty = 0;
@@ -138,7 +116,6 @@ export function computeSolidity(items: any[]): SolidityBreakdown {
         const [name, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
         const ratio = n / sectors.length;
         topSector = { name, ratio };
-        // 절반까지는 자연스럽다. 그 위로만 깎되 전량 한 업종이어도 20점까지만.
         if (ratio > 0.5) concentrationPenalty = Math.round((ratio - 0.5) * 40);
     }
 

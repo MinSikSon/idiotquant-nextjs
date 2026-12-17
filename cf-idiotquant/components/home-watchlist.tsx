@@ -113,7 +113,6 @@ function WatchlistItems({ items, grouping, expanded, onToggle }: { items: Watchl
   const t = useTranslations("home");
     const strategyText = useStrategyText();
     const groups = new Map<string, WatchlistDisplayItem[]>();
-    // 최신 스캔부터 확인하고, 스캔이 없는 종목은 각 그룹의 뒤에 둔다.
     const sorted = [...items].sort((a, b) => (b.scan_date ?? '').replaceAll('-', '').localeCompare((a.scan_date ?? '').replaceAll('-', '')));
     for (const item of sorted) {
         const keys = grouping === 'market' ? [item.is_us ? 'US' : 'KR'] : item.strategies.length ? [...new Set(item.strategies)] : ['unclassified'];

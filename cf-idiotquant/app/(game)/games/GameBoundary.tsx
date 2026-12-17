@@ -31,7 +31,6 @@ interface State {
     error: Error | null;
 }
 
-/** 클래스 컴포넌트는 훅을 못 쓴다 — 문구 한 줄만 함수 컴포넌트로 옮겨 읽는다. */
 function Say({ k }: { k: "boundary.title" | "boundary.body" | "boundary.reset" }) {
     return useTranslations("gameUi")(k);
 }
@@ -44,13 +43,11 @@ export default class GameBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error) {
-        // 콘솔에는 남긴다 — 고치는 사람이 무엇이 터졌는지 알아야 한다.
         console.error("[rogue] 판이 터졌다:", error);
     }
 
     private restart = () => {
         clear();
-        // 저장을 지운 채 통째로 다시 연다. 상태를 손으로 되돌리는 것보다 확실하다.
         window.location.reload();
     };
 

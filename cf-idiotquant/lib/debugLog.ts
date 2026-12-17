@@ -8,14 +8,11 @@ import { useSyncExternalStore } from "react";
 
 export interface ApiLogEntry {
     id: number;
-    /** 요청을 보낸 시각(epoch ms). */
     at: number;
     method: string;
     url: string;
-    /** 응답이 아예 없으면 0. */
     status: number;
     ms: number;
-    /** 실패했을 때만. 서버가 준 error 문구, JSON 이 아니면 본문 앞부분. */
     error?: string;
 }
 

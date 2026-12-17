@@ -1,11 +1,10 @@
-import { useState, useCallback, useRef } from "react"; // useCallback 추가
+import { useState, useCallback, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import corpCodeJson from "@/public/data/validCorpCode.json";
 import nasdaq_tickers from "@/public/data/usStockSymbols/nasdaq_tickers.json";
 import nyse_tickers from "@/public/data/usStockSymbols/nyse_tickers.json";
 import amex_tickers from "@/public/data/usStockSymbols/amex_tickers.json";
 
-// KR ticker-map override 캐시 (name → 6자리 코드)
 let _krOverrideMap: Map<string, string> | null = null;
 let _krOverridePromise: Promise<Map<string, string>> | null = null;
 function loadKrOverrides(): Promise<Map<string, string>> {
@@ -25,7 +24,6 @@ function loadKrOverrides(): Promise<Map<string, string>> {
     return _krOverridePromise;
 }
 
-// US ticker-map override 캐시 (ticker 집합 — 정적 JSON에 없는 종목 보완)
 let _usOverrideSet: Set<string> | null = null;
 let _usOverridePromise: Promise<Set<string>> | null = null;
 function loadUsOverrides(): Promise<Set<string>> {
@@ -45,7 +43,6 @@ function loadUsOverrides(): Promise<Set<string>> {
     return _usOverridePromise;
 }
 
-// Redux Actions
 import {
     reqGetInquirePrice,
     reqGetInquireDailyItemChartPrice,
@@ -82,7 +79,6 @@ export function useStockSearch() {
     const [name, setName] = useState("");
     const [waitResponse, setWaitResponse] = useState(false);
 
-    // Selectors
     const kiPrice = useAppSelector(getKoreaInvestmentInquirePrice);
     const kiBS = useAppSelector(getKoreaInvestmentBalanceSheet);
     const kiIS = useAppSelector(getKoreaInvestmentIncomeStatement);
@@ -94,7 +90,6 @@ export function useStockSearch() {
 
     const searchIdRef = useRef(0);
 
-    // [중요] useCallback으로 감싸서 함수 참조값을 고정합니다.
     const onSearch = useCallback(async (stockName: string) => {
         if (!stockName) return;
         const searchId = ++searchIdRef.current;
@@ -149,7 +144,6 @@ export function useStockSearch() {
                 ?? (/^[A-Z0-9]{6}$/i.test(stockName) ? stockName.toUpperCase() : undefined);
             if (localCode && /^[A-Z0-9]{6}$/.test(localCode)) { await searchKr(localCode); return; }
 
-            // 정적 목록에 없는 종목만 오버라이드를 조회한다. 두 목록은 동시에 받을 수 있다.
             const [usOverrides, krOverrides] = await Promise.all([loadUsOverrides(), loadKrOverrides()]);
             if (searchId !== searchIdRef.current) return;
             if (usOverrides.has(upper)) await searchUs();
@@ -159,7 +153,6 @@ export function useStockSearch() {
                 else await searchUs(); // 유효한 국내 코드가 없으면 미국 티커로 폴백
             }
         } finally {
-            // 이전 검색의 늦은 응답이 새 검색의 로딩을 해제하지 않도록 한다.
             if (searchId === searchIdRef.current) setWaitResponse(false);
         }
     }, [dispatch]);

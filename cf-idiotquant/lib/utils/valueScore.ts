@@ -1,30 +1,24 @@
-// 저평가 점수 (게임 스코어 + 데이터 정제)
-// NCAV·PBR·PER·ROE 기준을 각각 0~1 서브점수로 환산해 가중 평균한 뒤 0~100 점수로.
-// 데이터가 없는 지표는 제외하고 남은 지표의 가중치로 정규화한다.
 
 export type ValueTone = "legend" | "treasure" | "diamond" | "gold" | "silver" | "bronze" | "iron" | "raw" | "clay" | "explore";
 
-// 점수 계산 내역 (지표별 서브점수·가중치) — 게임 종료 시 계산 과정 표시용
 export interface ValuePart {
   key: "ncav" | "pbr" | "per" | "roe";
-  label: string;          // "NCAV" 등
-  weight: number;         // 명목 가중치 (0~1)
-  available: boolean;     // 데이터 유무
-  valueStr: string;       // 원시값 표기 ("0.85x" / "—")
-  sub: number;            // 0~1 서브점수 (없으면 0) — 등급 산정용. 정규화 구간 밖(예: NCAV 0~0.3, PBR>1.5)은
-                           // 전부 0(또는 1)으로 뭉개져서 그 안에서는 값 차이가 사라짐 — 카드 등급용으로는
-                           // 문제없지만 배틀 승패 비교에는 부적합(아래 raw/higherBetter 참고).
-  raw: number;            // 정규화 전 원시값(NaN 가능) — 배틀 승패는 이 값을 그대로 비교(뭉개짐 없음)
-  higherBetter: boolean;  // 이 지표는 raw가 클수록 유리한지(NCAV·ROE=true, PBR·PER=false)
+  label: string;
+  weight: number;
+  available: boolean;
+  valueStr: string;
+  sub: number;
+  raw: number;
+  higherBetter: boolean;
 }
 
 export interface ValueScore {
-  score: number;          // 0~100
+  score: number;
   grade: "SS" | "S" | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
-  medal: string;          // 이모지
-  label: string;          // 등급 한글
+  medal: string;
+  label: string;
   tone: ValueTone;
-  parts: ValuePart[];     // 계산 내역 (ncav·pbr·per·roe 순)
+  parts: ValuePart[];
 }
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);

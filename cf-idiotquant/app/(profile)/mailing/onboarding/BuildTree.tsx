@@ -1,7 +1,6 @@
 import type { buildTreeView } from "@/app/(screener)/screener/build";
 import styles from "./mailing.module.css";
 
-/** 메일과 같은 모양의 줄인 스킬 트리. 찍은 스킬은 채우고, 잠긴 스킬은 점선으로 흐리게 그린다. */
 export function BuildTree({ trees }: { trees: ReturnType<typeof buildTreeView> }) {
     return <div className={styles.mailTrees}>
         {trees.map(tree => <div key={tree.label}>

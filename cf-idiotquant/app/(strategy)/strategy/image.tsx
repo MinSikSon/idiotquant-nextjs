@@ -30,11 +30,8 @@ export function getRandomMainImage(idx: any = undefined) {
 }
 
 export function getRandomUserImage(idx: any = undefined) {
-    // console.log(`getRandomUserImage`, idx);
     const imageList: string[] = [
-        // 'https://louispoulsen-bwgkd4hcfaf0grd6.a01.azurefd.net/images/catalog-images/7642_7642_PH-5-Classic-White-11-2-5-90293.png?height=800&width=800&mode=crop&format=webp&quality=90&lossless=false',
         'https://louispoulsen-bwgkd4hcfaf0grd6.a01.azurefd.net/images/catalog-images/30610_30610_PH-5-All-Black-BWire-23-2-5-90293.png?height=1200&width=1200&mode=crop&format=webp&quality=90&lossless=false',
-        // 'https://louispoulsen-bwgkd4hcfaf0grd6.a01.azurefd.net/images/catalog-images/9800_14436_PH-Artichoke-White-480-01A-2-5-90145.png?height=800&width=800&mode=crop&format=webp&quality=90&lossless=false',
         'https://louispoulsen-bwgkd4hcfaf0grd6.a01.azurefd.net/images/catalog-images/60065_60065_PH-Artichoke-480-Pendant-White-Pale-Rose-Brass.png?height=800&width=800&mode=crop&format=webp&quality=90&lossless=false',
         'https://louispoulsen-bwgkd4hcfaf0grd6.a01.azurefd.net/images/catalog-images/62860_62860_LP-Fendi-EU-PH%202-1-Table-ON-12970.png?height=800&width=800&mode=crop&format=webp&quality=90&lossless=false',
 
@@ -68,7 +65,6 @@ export function getRandomUserImage(idx: any = undefined) {
     if (undefined == idx) {
         const random = Math.random();
         idx = Math.floor(random * imageList.length);
-        // console.log(`random`, random, `imageList.length`, imageList.length, `idx`, idx,);
     }
     else {
         idx = idx % imageList.length;

@@ -9,10 +9,6 @@ const median = (values: number[]) => {
   return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
 };
 
-/**
- * 분기마다 주가와 모형 적정가의 가운데값을 잇는다. 마지막(진행 중인) 분기는 결론 카드와 같은
- * 지금의 주가·적정가로 바꿔, 차트 끝과 결론 카드의 숫자가 어긋나지 않게 한다.
- */
 export function priceFairTrend(quarters: { end: string; snapshot?: ValuationSnapshot }[], now: { price: number; fair: number }) {
   const points: TrendPoint[] = quarters.map(({ end, snapshot }) => {
     const targets = snapshot?.models.flatMap(model =>

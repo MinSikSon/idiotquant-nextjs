@@ -3,10 +3,8 @@ import { PayloadAction } from "@reduxjs/toolkit";
 import { createAppSlice } from "@/lib/createAppSlice";
 import { getKrCapital, getUsCapital, postKrCapitalTokenMinusAll, postKrCapitalTokenMinusOne, postKrCapitalTokenPlusAll, postKrCapitalTokenPlusOne, postUsCapitalTokenMinusAll, postUsCapitalTokenMinusOne, postUsCapitalTokenPlusAll, postUsCapitalTokenPlusOne, postKrCapitalGroupCreate, postKrCapitalGroupUpdate, postKrCapitalGroupDelete, postKrCapitalStockGroup, postKrCapitalStocksGroup, postKrCapitalLikesCopy, postUsCapitalGroupCreate, postUsCapitalGroupUpdate, postUsCapitalGroupDelete, postUsCapitalStockGroup, postUsCapitalStocksGroup, postUsCapitalLikesCopy, getKrQuantRule, postKrQuantRule, getUsQuantRule, postUsQuantRule, getKrCapitalBudget, postKrCapitalBudget, postKrCapitalTokenResetAll, postKrCapitalTokenResetOne, postUsCapitalTokenResetAll, postUsCapitalTokenResetOne, postKrCapitalStockRemove, postUsCapitalStockRemove, postKrCapitalStocksRemove, postUsCapitalStocksRemove, getKrCapitalActivity, getUsCapitalActivity } from "./capitalAPI";
 
-/** 예약(가상) 그룹 id — 좋아요(찜) 종목 그룹 */
 export const LIKES_GROUP_ID = "__likes__";
 
-/** 트레이딩 조건 (quant_rule) */
 export interface QuantRule {
     ncav_ratio?: number;
     max_pbr?: number;
@@ -38,18 +36,17 @@ export interface QuantRuleState {
     desc: Record<string, QuantRuleFieldMeta>;
 }
 
-/** 자동매매 월 예산(= 총 리필량) + 리필 계산값 */
 export interface BudgetState {
     state: "init" | "pending" | "fulfilled" | "rejected";
     saveState: "init" | "pending" | "fulfilled" | "rejected";
     has_account: boolean;
-    monthly_budget_krw: number;   // 월 예산 = 총 리필량
-    period_minutes: number;       // 리필 주기(분, 고정 5)
-    market_hours: string;         // 리필 시간대
-    active_count: number;         // 활성 종목 수
-    per_tick_total: number;       // 5분당 전체 리필액
-    per_tick_per_stock: number;   // 5분당 종목당 리필액
-    monthly_per_stock: number;    // 월 종목당 리필액(평균)
+    monthly_budget_krw: number;
+    period_minutes: number;
+    market_hours: string;
+    active_count: number;
+    per_tick_total: number;
+    per_tick_per_stock: number;
+    monthly_per_stock: number;
 }
 
 const initialBudgetState: BudgetState = {
@@ -94,9 +91,9 @@ export interface StockGroup {
     name: string;
     is_trading_active: boolean;
     quant_rule?: QuantRule;
-    budget_krw?: number;   // 그룹별 월 예산(DCA 리필). 미설정 시 계좌예산 fallback.
-    side?: "buy" | "sell"; // 그룹별 매수/매도 방향. 미설정 시 buy.
-    dca?: boolean;         // DCA(정액매매) 모드. 매수/매도 방향에 따라 적립 예산으로 수량 계산. 미설정 시 false.
+    budget_krw?: number;
+    side?: "buy" | "sell";
+    dca?: boolean;
 }
 
 export interface UsCapitalStockItem {
@@ -110,7 +107,6 @@ export interface UsCapitalStockItem {
     name?: string;
 }
 
-/** 실제 포인트 증가와 함께 저장되는 자동 충전 관측값 */
 export interface RefillTick {
     at: number;
     buy_krw: number;
@@ -143,7 +139,7 @@ export interface KrUsCapitalType {
     token_info: { token_per_stock: number; refill_stock_index: number };
     charge_info: { capital_charge_per_year: string; capital_charge_per_month: number; capital_charge_rate: number };
     stock_list: UsCapitalStockItem[];
-    candidate_pool?: UsCapitalStockItem[];  // 미지정 NCAV 후보 (매매 제외) — 워커가 stock_list 와 분리 보관
+    candidate_pool?: UsCapitalStockItem[];
     groups?: StockGroup[];
     corp_scan_index: number;
     action: string;
@@ -157,15 +153,14 @@ interface CapitalTokenRefillType {
     error?: string;
 }
 
-/** 자동매매 체결 로그 1건 (스케줄러가 IQ_PURCHASE_LOG 에 기록) */
 export interface TradingLog {
-    ts: number;                 // 체결 시각 (epoch ms)
+    ts: number;
     stock_name?: string;
     stock_code?: string;
     symbol?: string;
     buyOrSell?: "buy" | "sell" | string;
-    stck_prpr?: string | number;   // 체결가
-    ORD_QTY?: string | number;     // 수량
+    stck_prpr?: string | number;
+    ORD_QTY?: string | number;
     remaining_token?: string | number;
 }
 
@@ -298,7 +293,6 @@ export const capitalSlice = createAppSlice({
     name: "capital",
     initialState,
     reducers: (create) => ({
-        // KR
         reqGetKrCapital: create.asyncThunk(
             async (key?: string) => {
                 return await getKrCapital(key);
@@ -310,18 +304,15 @@ export const capitalSlice = createAppSlice({
                         state.krCapital = { ...initialState.krCapital };
                     }
                     state.accountRequests.reqGetKrCapitalKey = action.meta.arg ?? "";
-                    // console.log(`[reqGetKrCapital] pending`);
                     state.krCapital.state = "pending"
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetKrCapital !== action.meta.requestId) return;
-                    // console.log(`[reqGetKrCapital] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
                     const json = action.payload;
                     state.krCapital = { ...initialState.krCapital, ...json, stock_list: json?.stock_list ?? [], state: "fulfilled" };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetKrCapital !== action.meta.requestId) return;
-                    // console.log(`[reqGetKrCapital] rejected`);
                     state.krCapital.state = "rejected"
                 }
             }
@@ -369,7 +360,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostKrCapitalTokenPlusAll] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.krCapitalTokenPlusAll.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -389,7 +379,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostKrCapitalTokenPlusOne] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.krCapitalTokenPlusOne.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -409,7 +398,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostKrCapitalTokenMinusAll] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.krCapitalTokenMinusAll.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -429,7 +417,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostKrCapitalTokenMinusOne] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.krCapitalTokenMinusOne.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -459,7 +446,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // US
         reqGetUsCapital: create.asyncThunk(
             async (key?: string) => {
                 return await getUsCapital(key);
@@ -471,18 +457,15 @@ export const capitalSlice = createAppSlice({
                         state.usCapital = { ...initialState.usCapital };
                     }
                     state.accountRequests.reqGetUsCapitalKey = action.meta.arg ?? "";
-                    // console.log(`[reqGetUsCapital] pending`);
                     state.usCapital.state = "pending"
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetUsCapital !== action.meta.requestId) return;
-                    // console.log(`[reqGetUsCapital] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
                     const json = action.payload;
                     state.usCapital = { ...initialState.usCapital, ...json, stock_list: json?.stock_list ?? [], state: "fulfilled" };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetUsCapital !== action.meta.requestId) return;
-                    // console.log(`[reqGetUsCapital] rejected`);
                     state.usCapital.state = "rejected"
                 }
             }
@@ -498,7 +481,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostUsCapitalTokenPlusAll] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.usCapitalTokenPlusAll.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -518,7 +500,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostUsCapitalTokenPlusOne] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.usCapitalTokenPlusOne.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -538,7 +519,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostUsCapitalTokenMinusAll] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.usCapitalTokenMinusAll.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -558,7 +538,6 @@ export const capitalSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     console.log(`[reqPostUsCapitalTokenMinusOne] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // const json = action.payload;
                     state.usCapitalTokenMinusOne.state = "fulfilled";
                 },
                 rejected: (state) => {
@@ -588,7 +567,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // ── 종목 그룹 관리 (KR) ──
         reqPostKrCapitalGroupCreate: create.asyncThunk(
             async ({ key, name, tickers }: { key?: string, name: string, tickers?: string[] }) => postKrCapitalGroupCreate(key, name, tickers),
             {
@@ -642,7 +620,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // ── 종목 그룹 관리 (US) ──
         reqPostUsCapitalGroupCreate: create.asyncThunk(
             async ({ key, name, tickers }: { key?: string, name: string, tickers?: string[] }) => postUsCapitalGroupCreate(key, name, tickers),
             {
@@ -696,7 +673,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // ── 계좌별 트레이딩 조건 (quant_rule) ──
         reqGetKrQuantRule: create.asyncThunk(
             async (key?: string) => getKrQuantRule(key),
             {
@@ -768,7 +744,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // ── 자동매매 월 예산(= 총 리필량) ──
         reqGetKrCapitalBudget: create.asyncThunk(
             async (key?: string) => getKrCapitalBudget(key),
             {
@@ -818,7 +793,6 @@ export const capitalSlice = createAppSlice({
             }
         ),
 
-        // ── 미지정 종목 제거 ──
         reqPostKrCapitalStockRemove: create.asyncThunk(
             async ({ key, ticker }: { key?: string, ticker: string }) => {
                 const result = await postKrCapitalStockRemove(key, ticker);
@@ -835,7 +809,6 @@ export const capitalSlice = createAppSlice({
                     state.krGroupOp.state = "fulfilled";
                     if (state.accountRequests.reqGetKrCapitalKey !== (action.meta.arg.key ?? "")) return;
                     state.krCapital = { ...action.payload, state: "fulfilled" };
-                    // 제거 전에 시작된 조회가 늦게 도착해 종목을 복원하지 않도록 무효화한다.
                     state.accountRequests.reqGetKrCapital = "";
                 },
                 rejected: (state, action) => { state.krGroupOp.state = "rejected"; state.krGroupOp.error = action.error?.message; },
@@ -857,13 +830,11 @@ export const capitalSlice = createAppSlice({
                     state.usGroupOp.state = "fulfilled";
                     if (state.accountRequests.reqGetUsCapitalKey !== (action.meta.arg.key ?? "")) return;
                     state.usCapital = { ...action.payload, state: "fulfilled" };
-                    // 제거 전에 시작된 조회가 늦게 도착해 종목을 복원하지 않도록 무효화한다.
                     state.accountRequests.reqGetUsCapital = "";
                 },
                 rejected: (state, action) => { state.usGroupOp.state = "rejected"; state.usGroupOp.error = action.error?.message; },
             }
         ),
-        // ── 종목 일괄 제거 ──
         reqPostKrCapitalStocksRemove: create.asyncThunk(
             async ({ key, tickers }: { key?: string, tickers: string[] }) => {
                 const result = await postKrCapitalStocksRemove(key, tickers);
@@ -880,7 +851,6 @@ export const capitalSlice = createAppSlice({
                     state.krGroupOp.state = "fulfilled";
                     if (state.accountRequests.reqGetKrCapitalKey !== (action.meta.arg.key ?? "")) return;
                     state.krCapital = { ...action.payload, state: "fulfilled" };
-                    // 제거 전에 시작된 조회가 늦게 도착해 종목을 복원하지 않도록 무효화한다.
                     state.accountRequests.reqGetKrCapital = "";
                 },
                 rejected: (state, action) => { state.krGroupOp.state = "rejected"; state.krGroupOp.error = action.error?.message; },
@@ -902,7 +872,6 @@ export const capitalSlice = createAppSlice({
                     state.usGroupOp.state = "fulfilled";
                     if (state.accountRequests.reqGetUsCapitalKey !== (action.meta.arg.key ?? "")) return;
                     state.usCapital = { ...action.payload, state: "fulfilled" };
-                    // 제거 전에 시작된 조회가 늦게 도착해 종목을 복원하지 않도록 무효화한다.
                     state.accountRequests.reqGetUsCapital = "";
                 },
                 rejected: (state, action) => { state.usGroupOp.state = "rejected"; state.usGroupOp.error = action.error?.message; },

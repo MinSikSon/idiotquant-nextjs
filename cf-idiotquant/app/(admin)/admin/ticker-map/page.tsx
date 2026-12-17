@@ -55,7 +55,6 @@ export default function TickerMapPage() {
 
   const [deletingTicker, setDeletingTicker] = useState<string | null>(null);
 
-  // US base list cached in ref (ticker → name map, loaded once)
   const usBaseRef = useRef<Map<string, string> | null>(null);
   const [usBaseLoading, setUsBaseLoading] = useState(false);
 
@@ -86,7 +85,6 @@ export default function TickerMapPage() {
 
   const load = useCallback(async () => {
     if (country === "US") {
-      // Client-side: merge JSON base list + D1 overrides
       const [baseMap, overridesRes] = await Promise.all([
         getUsBase(),
         fetchTickerMap({ country: "US", source: "overrides", limit: 500, page: 1 }),

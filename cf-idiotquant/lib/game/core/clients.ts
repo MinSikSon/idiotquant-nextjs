@@ -1,43 +1,14 @@
-// 돈을 맡긴 사람들. **1997 을 나와 함께 겪은 사람들이다.**
-//
-// 고객마다 반응 계수가 달라 같은 성적에도 다르게 반응한다.
-//
-// 고객은 저장하지 않는다 — 회차와 턴에서 파생한다. 컬럼을 늘리지 않아도 되고, 같은 판이
-// 같은 사람을 준다.
 
 import { localize } from "../i18n";
 
 export interface Client {
     id: string;
     name: string;
-    /** 화면에 그대로 나가는 한 줄. */
     blurb: string;
-    /** 근거를 대고 벌었을 때 에너지가 오르는 배수. */
     gain: number;
-    /** 잃었을 때 에너지가 깎이는 배수. */
     loss: number;
-    /**
-     * 근거를 대고 권했을 때 넘어야 할 **2d6 문턱.** 이 값 이상이 나오면 받아들인다.
-     *
-     * 「근거 없이 받아들일 확률」을 재던 `acceptsBlind`(0~1)를 대체한 값이다. 판정이
-     * 주사위로 바뀌면서 같은 것을 정하는 값이 둘이 됐는데, 둘이면 어느 날 한쪽만
-     * 바뀐다(`core/check.ts`).
-     */
     need: number;
-    /**
-     * 근거를 못 댔을 때의 문턱. **`need` 와의 차이가 그 사람의 성격이다.**
-     *
-     * 어머니는 안 움직이고(5+/5+) 박 대리는 통째로 움직인다(6+/12). 근거를 대는
-     * 일이 누구에게 먹히는지가 이 한 칸에 들어 있다.
-     */
     needBlind: number;
-    /**
-     * 이 사람이 굴려 달라고 내놓을 수 있는 돈의 크기(배수). **`gain`/`loss` 와 다른 값이다.**
-     *
-     * 둘을 한 값으로 쓰려다 말았다. 김 부장은 퇴직금을 쥐고 있어 **큰 돈**인데 잘 안 믿고,
-     * 어머니는 무조건 받아 주지만 **내놓을 돈이 적다.** 한 값으로는 이 둘이 뒤집힌다.
-     * 그래서 「얼마나 움직이나」(gain/loss)와 「얼마를 맡기나」(purse)를 갈라 둔다.
-     */
     purse: number;
 }
 
@@ -60,20 +31,13 @@ export const CLIENTS: readonly Client[] = localize<Client, "name" | "blurb">("ga
     },
 ]);
 
-/** 지금 이 사람을 설득하려면 몇 이상이 나와야 하는가. */
 export function needOf(client: Client, hadThesis: boolean): number {
     return hadThesis ? client.need : client.needBlind;
 }
 
-/* ── 맡긴다 ─────────────────────────────────────────────────── */
 
-/**
- * 에너지가 0 이어도 이만큼은 맡긴다. 사람이 앞에 앉아 권하는 것을 들었으니까.
- * 계좌가 0 에서 시작하는 게임이라, **첫 턴에 굴릴 돈이 생기는 크기가 이 값이다.**
- */
 export const ENTRUST_BASE = 6_000_000;
 
-/** 에너지가 가득 찼을 때 여기까지 더 붙는다. */
 export const ENTRUST_BY_ENERGY = 8_400_000;
 
 /**
@@ -104,7 +68,6 @@ export function entrustAmount(client: Client, energy: number, hadThesis: boolean
     return Math.floor(raw * (hadThesis ? 1 : BLIND_ENTRUST));
 }
 
-/** 문자열 하나를 32비트로. FNV-1a — 짧고 어디서 돌려도 같은 값이 나온다. */
 function hash32(s: string): number {
     let h = 0x811c9dc5;
     for (let i = 0; i < s.length; i++) {
@@ -114,12 +77,6 @@ function hash32(s: string): number {
     return h >>> 0;
 }
 
-/**
- * 이번 턴에 앞에 앉는 사람.
- *
- * `gone` 에 든 사람은 건너뛴다 — **떠난 고객은 안 돌아온다.** 아무도 안 남으면 null 이고,
- * 그때가 곧 아무도 나에게 맡기지 않는 순간이다.
- */
 export function clientAt(cycle: number, chapterId: string, turn: number, gone: readonly string[] = []): Client | null {
     const left = CLIENTS.filter(c => !gone.includes(c.id));
     if (left.length === 0) return null;

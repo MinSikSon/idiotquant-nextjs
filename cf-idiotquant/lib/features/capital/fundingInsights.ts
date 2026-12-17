@@ -17,7 +17,6 @@ export function fundingMetrics(capital: KrUsCapitalType, cashKrw: number | null)
     const buyMonthly = buyGroups.reduce((sum, group) => sum + group.monthly_budget_krw, 0);
     const buyPerTick = buyGroups.reduce((sum, group) => sum + group.per_tick_krw, 0);
     const sellPerTick = groups.filter(group => group.side === "sell").reduce((sum, group) => sum + group.per_tick_krw, 0);
-    // 적립된 예산은 선정 상태나 풀 ON/OFF와 무관하게 남는다. 관심목록·미지정 종목은 제외한다.
     const budgetGroups = new Map((capital.groups ?? []).filter(group => group.id !== "__likes__").map(group => [group.id, group]));
     let budgetBuy = 0, budgetSell = 0, budgetStocks = 0;
     const budgetPools = new Set<string>();
@@ -41,7 +40,6 @@ export function fundingMetrics(capital: KrUsCapitalType, cashKrw: number | null)
     };
 }
 
-/** 실제 기록만 합산하며 누락 구간을 예상 충전금으로 채우지 않는다. */
 export function refillBuckets(history: RefillTick[], now: number, minutes: 60 | 1440) {
     const count = minutes === 60 ? 12 : 24;
     const width = minutes * 60000 / count;

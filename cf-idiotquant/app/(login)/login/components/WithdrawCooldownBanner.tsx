@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
-// 재가입 쿨다운으로 가입이 거부되면 로그인 페이지에 안내 (signIn 콜백이 ?error=withdraw_cooldown 으로 리다이렉트)
 export function WithdrawCooldownBanner() {
   const t = useTranslations("login");
     const sp = useSearchParams();

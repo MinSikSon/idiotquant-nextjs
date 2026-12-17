@@ -9,7 +9,6 @@ const MAX_HTML_BYTES = 512 * 1024;
 type LogoErrorKey = keyof typeof ko.admin.logo.errors;
 const koText = createTranslator({ locale: 'ko', messages: ko, namespace: 'admin.logo.errors' });
 
-/** key 는 admin.logo.errors 사전 키. message 는 로그·테스트용 한국어 원문이고, 응답은 요청 언어로 옮긴다. */
 export class LogoError extends Error {
     status: number;
     key: LogoErrorKey;
@@ -49,12 +48,10 @@ export function isPublicIpv4(ip: string): boolean {
 export function isPublicIpv6(ip: string): boolean {
     let host: string;
     try { host = new URL(`https://[${ip}]/`).hostname.slice(1, -1); } catch { return false; }
-    // 현재 공개 유니캐스트 범위만 허용한다. 매핑 주소·로컬·전환·문서용 범위는 제외한다.
     if (!/^[23][\da-f]{3}:/.test(host) || /^(?:2002|3fff):/.test(host) || /^2001:db8:/.test(host)) return false;
     return !host.startsWith('2001:') || parseInt(host.split(':')[1] || '0', 16) >= 0x200;
 }
 
-// Edge 환경에서도 사설 주소로 연결되는 도메인을 거절한다. 요청마다 확인하고 리디렉션에도 적용한다.
 async function checkPublicDns(host: string, signal: AbortSignal) {
     const answers = await Promise.all(['A', 'AAAA'].map(async type => {
         const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`, {
@@ -125,7 +122,6 @@ function decodeAttribute(value: string): string {
 
 export function logoCandidates(html: string, pageUrl: string): URL[] {
     const candidates: { url: URL; priority: number }[] = [];
-    // 스크립트·주석 안의 가짜 태그는 후보에서 제외한다.
     const markup = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
     for (const tag of markup.matchAll(/<(img|link|meta)\b[^>]*>/gi)) {
         const attrs: Record<string, string> = {};
@@ -156,7 +152,6 @@ export function imageMime(bytes: Uint8Array): string | null {
     if (starts(71, 73, 70, 56)) return 'image/gif';
     if (starts(0, 0, 1, 0)) return 'image/x-icon';
     if (starts(82, 73, 70, 70) && new TextDecoder().decode(bytes.slice(8, 12)) === 'WEBP') return 'image/webp';
-    // SVG는 브라우저의 이미지 모드에서 미리보기만 하고, 저장 시 PNG로 변환한다.
     if (/^(?:\s|<\?xml[^>]*\?>|<!--[\s\S]*?-->)*<svg[\s>]/i.test(new TextDecoder().decode(bytes))) return 'image/svg+xml';
     return null;
 }
@@ -214,7 +209,6 @@ export async function saveLogo(ticker: string, name: string, imageBase64: unknow
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bizNo: ticker, corpName: name, format: 'png', imageBase64, adminPw: password }),
     });
-    // 인증 실패 응답에 비밀번호 등 서버 내부 정보가 포함되더라도 브라우저에 전달하지 않는다.
     await response.body?.cancel();
     if (!response.ok) throw new LogoError('saveFailed', 502);
 }
@@ -224,7 +218,6 @@ export async function handleLogoRequest(req: Request, user: { role?: string } | 
     const t = createTranslator({ locale, messages: serverMessages(locale), namespace: 'admin.logo.errors' });
     const json = (body: object, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
     if (user?.role !== 'admin') return json({ error: t('adminOnly') }, 403);
-    // 로그인 쿠키를 이용한 외부 사이트의 등록 요청은 거절한다.
     if (req.method !== 'GET' && req.headers.get('origin') !== new URL(req.url).origin) return json({ error: t('badRequest') }, 403);
     try {
         if (req.method === 'GET') {

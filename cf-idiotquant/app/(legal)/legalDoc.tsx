@@ -13,7 +13,6 @@ export async function legalT(namespace: "legal.terms" | "legal.privacy" | "legal
     return (await getTranslations(namespace)) as unknown as Translator;
 }
 
-/** 사전의 `${key}.0`, `${key}.1` … 배열 항목을 값 치환해서 문자열 목록으로 읽는다. */
 export function listItems(t: Translator, key: string, values: Record<string, string> = {}): string[] {
     const count = (t.raw(key) as unknown[]).length;
     return Array.from({ length: count }, (_, i) => t(`${key}.${i}`, values));
@@ -40,7 +39,6 @@ export function List({ items }: { items: ReactNode[] }) {
     );
 }
 
-/** 제목·시행일과 (한국어가 아닐 때) 한국어 원문 우선 안내를 그린다. */
 export async function LegalHeader({ title }: { title: string }) {
     const [locale, doc] = await Promise.all([getLocale(), getTranslations("legal.doc")]);
     return (

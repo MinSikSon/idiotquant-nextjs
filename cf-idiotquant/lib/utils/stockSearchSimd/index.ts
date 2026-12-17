@@ -55,7 +55,6 @@ export function createSimdStockSearch(
 ): SimdStockSearch {
     const signatures = records + count * 8;
     const output = packed.byteLength;
-    // Keep padding for the last 16-byte result load and align the result buckets.
     const resultPtr = (output + titles.length + 19) & ~3;
     const queryPtr = resultPtr + 228;
     const reserve = (bytes: number) => {

@@ -15,110 +15,62 @@
 import { localize } from "../i18n";
 import type { Regime } from "./types";
 
-/* ── 전 구간의 시간 ──────────────────────────────────────────── */
 
-/** 첫 턴 앞에 놓이는 봉. 판을 열자마자 읽을 거리가 있어야 한다. */
 export const CONTEXT_BARS = 6;
-/** 한 챕터의 턴 수(프롤로그만 예외). */
 export const CHAPTER_TURNS = 12;
-/** 반기 = 6턴. 상장이 여기 맞춰 일어난다. */
 export const HALF_TURNS = 6;
 
-/* ── 종목 ────────────────────────────────────────────────────── */
 
 export interface StockDef {
     id: string;
     name: string;
     ticker: string;
-    /** 상장 시점의 가격. */
     price: number;
-    /** 한 턴 개별 변동폭의 기준(0.02 = 2%). 시장과 무관한 저 혼자의 흔들림이다. */
     vol: number;
-    /**
-     * 시장 국면에 대한 민감도. 1 이 시장과 같이 가는 것.
-     *
-     * **국면은 시장에 하나뿐이다.** 종목마다 국면을 따로 두면 2000년에 어떤 것은 오르고
-     * 어떤 것은 내려 "붕괴" 가 안 느껴진다. 대신 베타로 갈린다 — 같은 하락에서
-     * 무진홀딩스(0.4)와 거인닷컴(2.0)이 다섯 배로 벌어진다.
-     */
     beta: number;
-    /** 몇 번째 턴에 상장하는가(전 구간 기준). 그 전에는 목록에도 안 나온다. */
     listedAt: number;
-    /** 어떤 회사인가. 시세판에서 한 줄로 나간다. */
     blurb: string;
 }
 
-/**
- * 이름은 지어낸 것이다 — 실제 회사의 성적을 흉내 내는 게임이 아니다.
- * 티커도 장식이다.
- */
 export const UNIVERSE: readonly StockDef[] = localize<StockDef, "name" | "blurb">("gameChapters", "stocks.", ["name", "blurb"], [
-    // 시작 셋 — 내가 이미 담당하던 것들
     { id: "daesung", ticker: "004150", price: 18_500, vol: 0.028, beta: 1.1, listedAt: 1 },
     { id: "dongbang", ticker: "001680", price: 9_400, vol: 0.041, beta: 1.3, listedAt: 1 },
     { id: "cheongwoo", ticker: "005180", price: 31_200, vol: 0.019, beta: 0.5, listedAt: 1 },
-    // 1998 상 — 수출로 살아나는 쪽
     { id: "hanbit", ticker: "011000", price: 24_000, vol: 0.035, beta: 1.2, listedAt: 5 },
-    // 1998 하 — 구조조정 끝에 남은 자산주
     { id: "taepyeong", ticker: "003030", price: 12_700, vol: 0.030, beta: 0.9, listedAt: 11 },
-    // 1999 상 — 코스닥 인터넷 1세대
     { id: "nuri", ticker: "078340", price: 16_800, vol: 0.046, beta: 1.6, listedAt: 17 },
-    // 1999 하 — 광풍의 얼굴. 이 표의 핵심이다
     { id: "geoin", ticker: "038290", price: 21_500, vol: 0.062, beta: 2.0, listedAt: 23 },
-    // 2000 상 — 마지막 벤처 상장
     { id: "mirae", ticker: "092300", price: 44_000, vol: 0.052, beta: 1.8, listedAt: 29 },
-    // 2000 하 — 무너진 뒤에 상장한 배당주
     { id: "mujin", ticker: "001440", price: 8_900, vol: 0.016, beta: 0.4, listedAt: 35 },
 ]);
 
-/** 이 턴에 이미 상장한 종목들. */
 export function listedAt(turn: number): readonly StockDef[] {
     return UNIVERSE.filter(s => s.listedAt <= turn);
 }
 
-/** 이 턴에 **새로** 상장한 종목. 없으면 null — 로그가 그 사실을 말한다. */
 export function newlyListedAt(turn: number): StockDef | null {
     return UNIVERSE.find(s => s.listedAt === turn) ?? null;
 }
 
-/* ── 국면 스크립트 ───────────────────────────────────────────── */
 
 export interface RegimeSpan {
     kind: Regime;
     turns: number;
-    /** 이 구간의 기울기 배수. 1999 의 광기와 2000 의 붕괴가 여기서 나온다. */
     driftMult?: number;
-    /** 이 구간의 흔들림 배수. */
     volMult?: number;
 }
 
 export interface Chapter {
     id: string;
-    /** 챕터 띠에 나가는 것 — "1998" */
     year: string;
-    /** 챕터 이름 — "바닥에서" */
     title: string;
-    /** 집에서 읽는 1인칭 내레이션. */
     narration: readonly string[];
     turns: number;
-    /** 이 챕터가 전 구간의 몇 번째 턴에서 시작하는가(1부터). */
     startTurn: number;
     regimes: readonly RegimeSpan[];
     news: { good: readonly string[]; bad: readonly string[] };
-    /** 챕터가 끝날 때 남은 빚에 붙는 이자(비율). */
     interest: number;
-    /** 이 챕터가 끝나면 생기는 빚(원). 프롤로그에만 있다. */
     debtOnEnd?: number;
-    /**
-     * 이 챕터가 끝나면 **계좌가 없어진다.** 프롤로그에만 있다.
-     *
-     * 1998 의 내레이션은 처음부터 이렇게 적혀 있었다 — 「회사는 없어졌다. 내 말을 믿고
-     * 맡긴 사람들은 그 돈을 잃었다.」 그런데 게임은 그 다음 줄에서 **2,500만원짜리 계좌를
-     * 그대로 손에 쥐여 줬다.** 글과 규칙이 정면으로 어긋나 있었다.
-     *
-     * 이 값이 그 어긋남을 없앤다. 1998 은 현금도 보유도 0 으로 열리고, 굴릴 돈은
-     * 고객이 새로 맡겨야 생긴다(`core/clients.ts` 의 `entrustAmount`).
-     */
     accountLost?: boolean;
 }
 
@@ -129,7 +81,6 @@ export const CHAPTERS: readonly Chapter[] = localize<Chapter, "title" | "narrati
         year: "1997",
         turns: 4,
         startTurn: 1,
-        // 무엇을 해도 진다. 국면이 처음부터 끝까지 아래를 본다.
         regimes: [
             { kind: "bear", turns: 2, driftMult: 1.6, volMult: 1.2 },
             { kind: "bear", turns: 2, driftMult: 3.0, volMult: 1.6 },
@@ -155,7 +106,6 @@ export const CHAPTERS: readonly Chapter[] = localize<Chapter, "title" | "narrati
         year: "1999",
         turns: CHAPTER_TURNS,
         startTurn: 17,
-        // 안 타면 뒤처지고 타면 죽는다. 기울기도 흔들림도 극단이다.
         regimes: [
             { kind: "bull", turns: 5, driftMult: 1.6, volMult: 1.4 },
             { kind: "chop", turns: 2, volMult: 1.8 },
@@ -177,18 +127,12 @@ export const CHAPTERS: readonly Chapter[] = localize<Chapter, "title" | "narrati
     },
 ]);
 
-/** 전 구간의 총 턴 수. 프롤로그 4 + 12 × 3 = 40. */
 export const TOTAL_TURNS = CHAPTERS.reduce((n, c) => n + c.turns, 0);
 
-/** 전 구간 기준 턴이 어느 챕터에 속하는가. 범위를 벗어나면 null. */
 export function chapterAtTurn(turn: number): Chapter | null {
     return CHAPTERS.find(c => turn >= c.startTurn && turn < c.startTurn + c.turns) ?? null;
 }
 
-/**
- * 이 챕터의 국면을 턴마다 펼친다. `regimes` 의 `turns` 합이 챕터 길이와 다르면
- * 마지막 것이 이어진다 — 표를 고칠 때 길이를 매번 세지 않아도 되게.
- */
 export function regimeTimeline(ch: Chapter): RegimeSpan[] {
     const out: RegimeSpan[] = [];
     for (const span of ch.regimes) {

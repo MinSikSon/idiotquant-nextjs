@@ -6,10 +6,8 @@ export type VerdictCheck = 'ncav' | 'pbr' | 'per' | 'roe';
 export type EvidenceKey = 'currentAssets' | 'totalLiabilities' | 'listedShares' | 'ncavPerShare' | 'price' | 'eps' | 'bps' | 'result';
 export type EvidenceUnit = 'eok' | 'won' | 'usd' | 'shares';
 
-// 공개해도 되는 공시 원문. 재배포 조건이 없는 OpenDART와 SEC EDGAR만 만든다.
 export type Filing = { url: string; endDate: string } & ({ source: 'opendart'; consolidated: boolean } | { source: 'sec'; form: string; reportingCurrency?: string });
 
-// 계산식 한 줄. op 는 앞 줄까지의 값에 이 값을 적용하는 연산, total 은 그 연산의 결과 줄이다.
 export interface EvidenceRow { key: EvidenceKey; value: number; unit?: EvidenceUnit; op?: '−' | '÷'; total?: boolean; filing?: Filing }
 export type VerdictEvidence = Record<VerdictCheck, EvidenceRow[] | null>;
 
@@ -33,7 +31,6 @@ export function dartFiling(row: BalanceRow | undefined): Filing | undefined {
 
 export function secFiling(source: string | undefined, report: { endDate?: string; form?: string; sourceUrl?: string; reportingCurrency?: string } | undefined): Filing | undefined {
   if (source !== 'sec' || !report?.endDate || !report.form || !report.sourceUrl?.startsWith('https://www.sec.gov/')) return undefined;
-  // 위안화 등으로 공시한 회사는 회사가 함께 적은 달러 환산값을 쓴다. 원래 통화를 근거에 밝힌다.
   const currency = /^[A-Z]{3}$/.test(report.reportingCurrency ?? '') && report.reportingCurrency !== 'USD' ? report.reportingCurrency : undefined;
   return { source: 'sec', url: report.sourceUrl, endDate: report.endDate.slice(0, 10), form: report.form, ...currency ? { reportingCurrency: currency } : {} };
 }
@@ -63,7 +60,6 @@ function ratioRows(price: number | null, eps: number | null, bps: number | null,
   };
 }
 
-// 국내 종목 저평가 기준의 값과, 그 값을 만든 입력값을 함께 만든다. 화면은 이 결과의 마지막 줄을 판정 값으로 쓴다.
 export function krVerdictEvidence({ kiBS, kiChart, kiPrice }: KrSource): VerdictEvidence {
   const balance = latestFirst(kiBS.output)[0];
   const currentAssets = Number(balance?.cras);

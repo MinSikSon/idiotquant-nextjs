@@ -32,16 +32,12 @@ export function NumberField({
     id, value, onCommit, allowNegative = false, className, ariaLabel,
 }: {
     id?: string;
-    /** 확정된 값. 칸을 안 치고 있을 때 이 값이 그대로 보인다. */
     value: number;
-    /** 글자가 숫자로 읽힐 때만 불린다. **빈 칸에서는 안 불린다.** */
     onCommit: (v: number) => void;
-    /** 음수를 칠 수 있는가. 수익률만 그렇다. */
     allowNegative?: boolean;
     className?: string;
     ariaLabel?: string;
 }) {
-    /** 치는 중인 글자. `null` 이면 치고 있지 않다는 뜻이라 `value` 를 그린다. */
     const [draft, setDraft] = useState<string | null>(null);
 
     return (
@@ -51,23 +47,14 @@ export function NumberField({
             inputMode="decimal"
             value={draft ?? String(value)}
             aria-label={ariaLabel}
-            // **칸을 누르면 통째로 잡힌다.** 숫자 하나를 통째로 바꾸는 칸이라 이어 치는
-            // 일보다 갈아 치우는 일이 훨씬 잦다. 0 이 든 칸을 누르고 1 을 치면
-            // 「01」이 아니라 「1」이 되는 것이 이 한 줄이다.
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => {
-                // 못 쓰는 글자는 **아예 안 받는다.** 받아 두고 나중에 거르면 칸에
-                // 한 번 보였다가 사라져서 눌린 것인지 아닌지를 알 수 없다.
                 if (!acceptsDraft(e.target.value, allowNegative)) return;
-                // 0 이 든 칸의 끝을 짚고 이어 치면 「01」이 된다. 값으로는 1 인데 칸에는
-                // 「01」이 적혀 있으면 **적힌 것과 계산되는 것이 다른 칸**이 된다.
                 const raw = trimLeadingZero(e.target.value);
                 setDraft(raw);
                 const n = draftValue(raw);
                 if (n !== null) onCommit(n);
             }}
-            // 치기를 끝내면 글자를 버린다 — 그러면 다듬어진 숫자가 다시 보인다.
-            // 비운 채로 떠나면 마지막으로 확정된 값이 그대로 남는다.
             onBlur={() => setDraft(null)}
             className={className}
         />

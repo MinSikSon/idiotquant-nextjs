@@ -7,37 +7,26 @@ import { cn } from "@/lib/utils";
 import { STRATEGY_HEX, STRATEGY_PRESETS_CLIENT } from "@/lib/constants/strategies";
 import { scanRoePercent } from "@/lib/utils/scanFinancials";
 
-/* 표 위 요약 — 147행을 스크롤하기 전에 "이 결과가 대체로 어떤 모양인지"를 먼저 준다. */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Item = Record<string, any>;
 const num = (v: unknown) => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const roeOf = scanRoePercent;
-// 95분위 — 축 상한용. 최댓값을 쓰면 이상치 하나가 나머지를 전부 원점으로 밀어붙인다.
 const p95 = (xs: number[]) => {
   const v = xs.filter(x => x > 0).sort((a, b) => a - b);
   return v.length ? v[Math.min(v.length - 1, Math.floor(v.length * 0.95))] : 0;
 };
 
 const CARD = "border-b border-neutral-200 dark:border-border-subtle-dark py-4";
-// 축 눈금 — 예전에는 neutral-300 이라 배경과 거의 구분되지 않았다. 축을 읽으라고 둔 글자다.
 const AXIS = "text-xs font-mono tabular-nums text-neutral-500 dark:text-neutral-400";
 
 export function ResultSummary({ list }: { list: Item[] }) {
   const t = useTranslations("screener.summary");
   if (list.length === 0) return null;
 
-  // 분포(업종·전략)는 묶기 버튼 위 '결과 분포' 카드가 맡는다 — 같은 목록을 두 군데서
-  // 세면 어느 쪽을 읽어야 할지 알 수 없다. 여기 남는 건 산점도 하나뿐이고,
-  // 점 색의 범례는 그 카드의 전략 띠가 겸한다(같은 STRATEGY_HEX 를 쓴다).
-  // 산점도 — 축 상한을 데이터에서 뽑는다. 고정 범위(PBR 1.0 / ROE 20%)를 쓰면 저평가
-  //    모집단이 전부 좌하단 구석에 뭉쳐 아무것도 구분되지 않는다. 이상치 하나가 축을 잡아먹지
-  //    않게 상한은 95분위로 잡고, 그보다 큰 값은 가장자리로 클램프한다.
   const scatter = list.filter(i => num(i.pbr) > 0);
   const xMax = Math.max(p95(scatter.map(i => num(i.pbr))), 0.1);
   const yMax = Math.max(p95(scatter.map(i => roeOf(i))), 1);
-  // 점 크기는 일정하게 둔다. 예전에는 저평가 점수로 키웠는데, 등급 기준이 모호해 화면에서
-  // 감춘 이상 "왜 이 점이 큰가"를 설명할 수 없는 채로 눈길만 끄는 셈이었다.
   const dots = scatter.map(i => {
     const strategy = STRATEGY_PRESETS_CLIENT.find(p => p.clientFilter?.(i))?.id ?? i.strategies?.[0];
     return {
@@ -110,7 +99,6 @@ export function ResultSummary({ list }: { list: Item[] }) {
   );
 }
 
-/* 지표 설명 스트립 — 첫 방문자는 펼친 채로 시작하고, 한 번 닫으면 기억한다. */
 const TERMS = [
   { term: "ncavTerm", rule: "≥ 1.0", desc: "ncavDesc" },
   { term: "PBR", rule: "< 0.5", desc: "pbrDesc" },

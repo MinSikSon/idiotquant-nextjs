@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { RESET_LIMITS, guestResetsUsed, kstDay } from '../resets';
 
-/** 오늘 남은 초기화 횟수. left 가 null 이면 아직 모르거나 불러오지 못했다. consume 은 한 번을 쓰고 성공 여부를 돌려준다. */
 export type BuildResets = { left: number | null; consume: () => Promise<boolean> };
 
 const GUEST_KEY = 'screener-build-resets';
@@ -20,7 +19,6 @@ function subscribeGuest(onChange: () => void) {
     };
 }
 
-/** 비로그인은 브라우저에, 회원은 서버(D1)에 센다. signedIn 이 null 이면 로그인 여부를 아직 모르는 때라 세지 않는다. */
 export function useBuildResets(signedIn: boolean | null): BuildResets {
     const guestUsed = useSyncExternalStore(subscribeGuest, readGuestUsed, () => null);
     const [member, setMember] = useState<Count | null>(null);

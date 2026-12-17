@@ -3,7 +3,6 @@ import ko from '../../messages/ko.json' with { type: 'json' };
 import { safeNum } from '@/lib/utils/numbers';
 import { profitableScanStock, scanRoePercent } from '@/lib/utils/scanFinancials';
 
-// 한국어 원문은 사전(strategies.<id>.*)에서 꺼낸다. 화면의 언어별 문구는 useStrategyText 가 같은 사전에서 읽는다.
 const koStrategy = createTranslator({ locale: 'ko', messages: ko, namespace: 'strategies' });
 const koCommon = createTranslator({ locale: 'ko', messages: ko, namespace: 'common.mktcapPresets' });
 type StrategyId = keyof typeof ko.strategies;
@@ -27,7 +26,6 @@ export const STRATEGY_BADGE: Record<string, string> = {
     balanced_value: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-400',
 };
 
-// 활성 전략 칩 = 전략별 단색. 요약 그래프의 막대 색도 여기서 가져온다(새 색 도입 없이).
 export const STRATEGY_ACTIVE_CLS: Record<string, string> = {
     all:            "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-sm",
     ncav:           "bg-emerald-600 border-emerald-600 text-white shadow-sm",
@@ -41,7 +39,6 @@ export const STRATEGY_ACTIVE_CLS: Record<string, string> = {
     balanced_value: "bg-cyan-600 border-cyan-600 text-white shadow-sm",
 };
 
-// 위 Tailwind 클래스와 같은 색을 hex로 — canvas(SectorSprite)는 클래스를 못 읽는다
 export const STRATEGY_HEX: Record<string, string> = {
     ncav: '#059669', low_pbr: '#0284c7', low_per: '#f97316', s_rim: '#7c3aed',
     graham_number: '#0d9488', magic_formula: '#e11d48', quality_value: '#f59e0b',

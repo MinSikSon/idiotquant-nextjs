@@ -1,4 +1,3 @@
-/** 관심 종목 토글. Worker /user/likes POST 경유. */
 export async function toggleStockLike(
     ticker: string,
     isUs: boolean,
@@ -17,7 +16,6 @@ export async function toggleStockLike(
     }
 }
 
-/** 로그인한 유저의 관심 종목 ticker 목록 반환. */
 export async function getMyStockLikes(): Promise<string[]> {
     try {
         const res = await fetch("/api/proxy/user/likes", { credentials: "include" });

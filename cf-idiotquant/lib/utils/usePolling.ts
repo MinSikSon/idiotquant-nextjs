@@ -46,7 +46,6 @@ function subscribeToPolling({ load, interval, event, repeat }: PollingScope) {
     }
     function refresh() {
         if (interval === null) {
-            // A new focus supersedes an outstanding focus-driven read.
             controller.abort();
             controller = new AbortController();
         }
@@ -74,7 +73,6 @@ function subscribeToPolling({ load, interval, event, repeat }: PollingScope) {
     };
 }
 
-/** Periodic reads run while visible. Timer-only polling waits for the first tick on mount. */
 export function usePolling(
     load: PollingScope["load"],
     interval: PollingScope["interval"],

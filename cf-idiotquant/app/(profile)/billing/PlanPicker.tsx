@@ -31,7 +31,6 @@ const closedOnServer = () => false;
 
 const loginUrl = (callbackUrl: string) => `/login?${new URLSearchParams({ callbackUrl })}`;
 
-/** 요금제 선택창. 열림 상태를 주소의 ?plans 로 남겨 뒤로·앞으로 쓸기가 창을 닫고 연다. */
 export function usePlanPicker() {
     const open = useSyncExternalStore(subscribeToPlanLocation, plansInLocation, closedOnServer);
     const show = useCallback(() => {
@@ -53,7 +52,6 @@ export function usePlanPicker() {
     return { open, show, close };
 }
 
-/** mailing 을 주면 /mailing 에서 찍은 빌드를 들고 온 것이다. 어느 요금제를 골라도 로그인 뒤 가입한 메일로 그 빌드를 신청하고, 유료는 이어서 결제한다. */
 export default function PlanPicker({ onClose, mailing }: { onClose: () => void; mailing?: { preference: string; name: string } }) {
     const t = useTranslations("planPicker");
     const research = EARLY_ACCESS ? t("research") : passCheckout ? t("researchPass") : t("researchSub");

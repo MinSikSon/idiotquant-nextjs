@@ -20,12 +20,10 @@ export function buildStockDirectory(
   corpCodeJson: StaticStockData['corpCodeJson'],
   overrides: StockOverride[] = [],
 ): StaticStockData {
-  // override 항목: KR은 코드+이름 모두, US는 코드만 추가 (검색 유효성 검사 + 자동완성 확장)
   const overrideEntries: string[] = overrides.flatMap((o) =>
     o.country === 'KR' ? [o.ticker, o.name].filter((value): value is string => !!value) : [o.ticker].filter((value): value is string => !!value)
   );
   const usStocks = [...usNames];
-  // 같은 티커의 관리자 이름도 검색 별칭으로 남긴다.
   for (const entry of overrides) {
     if (entry.country === 'US' && entry.ticker && entry.name) {
       usStocks.push({ symbol: entry.ticker.toUpperCase(), name: entry.name });

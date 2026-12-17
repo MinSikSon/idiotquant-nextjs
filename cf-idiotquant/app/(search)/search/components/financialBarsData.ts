@@ -12,16 +12,11 @@ export type Tone = "green" | "rose" | "emerald" | "indigo" | "violet" | "teal" |
 
 export interface BarItem {
     label: string;
-    /** 합계 행 — 이름 앞에 색 막대를 붙이고 굵게 */
     isTotal?: boolean;
-    /** 최근 → 과거 순. 값이 없으면 null (0 과 구분해야 한다) */
     values: (number | null)[];
     tone: Tone;
-    /** 늘면 나쁜 항목(부채·비용) — 증감 배지 색을 뒤집는다 */
     costLike?: boolean;
-    /** 좋고 나쁨을 단정할 수 없는 항목(현금흐름) — 배지를 중립으로 */
     neutral?: boolean;
-    /** 세금 차액처럼 증감 방향의 해석이 어려운 항목은 배지 생략 */
     hideDelta?: boolean;
 }
 
@@ -34,7 +29,6 @@ export interface StackRow { title: string; note?: StackNote; segs: StackSeg[]; l
 
 export interface BarModel {
     title: string;
-    /** 최근 → 과거 순 라벨 (예: "2025.12", "FY2025") */
     periods: string[];
     groups: BarGroup[];
     stacks: StackRow[];
@@ -46,18 +40,11 @@ const num = (v: unknown): number | null => {
     return Number.isFinite(n) ? n : null;
 };
 
-// ── 막대 기하 ────────────────────────────────────────────────────────────
 export interface BarGeometry {
-    /** 0 선의 가로 위치(%) — 음수가 없으면 0 */
     zeroPct: number;
     bars: { pct: number; negative: boolean; empty: boolean }[];
 }
 
-/**
- * 0 선 위치를 데이터가 정한다: 음수최대 ÷ (음수최대 + 양수최대).
- * 손실이 클수록 0 선이 오른쪽으로 밀려 손실 폭이 길이로 드러나고,
- * 값이 전부 음수면 0 선이 오른쪽 끝에 서서 막대가 왼쪽으로만 자란다.
- */
 export function barGeometry(values: (number | null)[]): BarGeometry {
     const nums = values.filter((v): v is number => v !== null);
     const maxPos = nums.reduce((m, v) => (v > m ? v : m), 0);
@@ -76,10 +63,8 @@ export function barGeometry(values: (number | null)[]): BarGeometry {
     };
 }
 
-// ── 기간 증감 ────────────────────────────────────────────────────────────
 export interface PeriodDelta { pct: number | null; turnedLoss: boolean; spanCount: number }
 
-/** values 는 최근 → 과거 순. 가장 오래된 값 대비 최근 값의 변화. */
 export function periodDelta(values: (number | null)[]): PeriodDelta {
     const idxLatest = values.findIndex(v => v !== null);
     let idxOldest = -1;
@@ -94,12 +79,9 @@ export function periodDelta(values: (number | null)[]): PeriodDelta {
     return { pct: ((latest - oldest) / Math.abs(oldest)) * 100, turnedLoss: false, spanCount };
 }
 
-// ── 값 표기 ──────────────────────────────────────────────────────────────
-/** 국내: 원본이 억 원 단위 */
 export const fmtEok = (v: number | null): string =>
     v === null ? "—" : `${Math.round(v).toLocaleString()}`;
 
-/** 미국: 원본이 USD */
 export function fmtUsd(v: number | null): string {
     if (v === null) return "—";
     const abs = Math.abs(v);
@@ -110,10 +92,6 @@ export function fmtUsd(v: number | null): string {
     return `${sign}${Math.round(abs).toLocaleString()}`;
 }
 
-/**
- * 한 블록 안에서는 단위를 하나로 고정한다. 값마다 B/M 을 갈아 쓰면
- * (−1.85B 옆에 −900M) 길이는 비슷한데 숫자는 두 배 넘게 차이 나 보인다.
- */
 export function usdBlockFormatter(values: (number | null)[]): (v: number | null) => string {
     const max = values.reduce<number>((m, v) => (v === null ? m : Math.max(m, Math.abs(v))), 0);
     const [div, suffix] = max >= 1e12 ? [1e12, "T"] : max >= 1e9 ? [1e9, "B"] : max >= 1e6 ? [1e6, "M"] : [1, ""];
@@ -124,8 +102,6 @@ export function usdBlockFormatter(values: (number | null)[]): (v: number | null)
     };
 }
 
-// ── 구성 스택 ────────────────────────────────────────────────────────────
-/** 합계가 0 이하이거나 조각이 비면 스택을 만들지 않는다(빈 막대는 오해를 부른다) */
 function makeStack(
     title: string,
     total: number | null,
@@ -148,7 +124,6 @@ function makeStack(
     return { title, note, segs, legend };
 }
 
-// ── 국내 (KIS) ───────────────────────────────────────────────────────────
 const KR_BS_GROUPS: { labelEn: string; tone: Tone; rows: [string, string, boolean?][] }[] = [
     { labelEn: "자산", tone: "green", rows: [["유동자산", "cras"], ["고정자산", "fxas"], ["자산총계", "total_aset", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
     { labelEn: "부채", tone: "rose", rows: [["유동부채", "flow_lblt"], ["고정부채", "fix_lblt"], ["부채총계", "total_lblt", true]] }, // i18n-ignore financial-labels 원문 키, 화면은 useFinancialLabels 로 번역
@@ -228,7 +203,6 @@ export function buildKrBars(kiBS: any, kiIS: any): { bs: BarModel | null; is: Ba
     return { bs, is };
 }
 
-// ── 미국 (Finnhub) ───────────────────────────────────────────────────────
 const US_CONCEPTS = {
     cash: ["us-gaap_CashAndCashEquivalentsAtCarryingValue", "CashAndCashEquivalentsAtCarryingValue"],
     ar: ["us-gaap_AccountsReceivableNetCurrent", "AccountsReceivableNetCurrent", "us-gaap_ReceivablesNetCurrent", "ReceivablesNetCurrent"],
@@ -236,7 +210,6 @@ const US_CONCEPTS = {
     currentAssets: ["us-gaap_AssetsCurrent", "AssetsCurrent"],
     assets: ["us-gaap_Assets", "Assets"],
     liabilities: ["us-gaap_Liabilities", "Liabilities"],
-    // 부채와 합쳐 총자산을 설명할 때는 비지배지분을 포함한 연결 자본을 써야 한다.
     equity: ["us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "us-gaap_StockholdersEquity", "StockholdersEquity"],
     revenue: [
         "us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax",

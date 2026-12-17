@@ -7,12 +7,10 @@ import type { ResultSnapshot, SnapshotTable } from './snapshot';
 
 const LOCALES: Locale[] = ['ko', 'en', 'ja'];
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// 배수·주식 수의 단위는 언어마다 다르다. 스냅샷을 만든 언어를 몰라도 읽을 수 있게 세 언어를 모두 받는다.
 const UNIT = LOCALES.flatMap((locale) => [shareText(locale)('unitTimes'), shareText(locale)('unitShares')]).map(escapeRegex).join('|');
 const NUMBER = new RegExp(`^[₩$]?[+-]?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:%|${UNIT})?$`);
 const NUMBER_SUFFIX = new RegExp(`^[₩$]|(?:%|${UNIT})$`, 'g');
 
-// 화면용으로 저장한 숫자만 읽는다. 결측값·설명 문장을 숫자 0으로 바꾸지 않는다.
 export function snapshotNumber(value: string): number | null {
   const normalized = value.trim().replaceAll('−', '-');
   if (!NUMBER.test(normalized)) return null;
@@ -22,7 +20,6 @@ export function snapshotNumber(value: string): number | null {
 
 const COMPACT = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 } as const;
 
-/** 계산기 금액 표기(ko 억·만원, en ₩262.62M, ja 2億6,262万ウォン)를 같은 단위인 만원으로 복원한다. */
 export function snapshotMoney(value: string): number | null {
   const plain = value.replaceAll(',', '');
   const korean = plain.match(/^([−-]?)(?:(\d+)억(?:\s*(\d+)만)?|(\d+)만)원$/); // i18n-ignore 한국어 금액 표기를 읽는 정규식
@@ -70,7 +67,6 @@ export function snapshotGrowthRows(snapshot: ResultSnapshot): YearRow[] {
   return rows;
 }
 
-/** `labelKey` 는 `share` 사전의 키 — 화면이 자기 언어로 읽는다. */
 export const ANALYSIS_TABS = [
   { key: 'valuation', labelKey: 'tabValuation' },
   { key: 'metrics', labelKey: 'tabMetrics' },
@@ -114,7 +110,6 @@ export function snapshotPriceSeries(
 }
 
 export function snapshotFinancialModel(table: SnapshotTable, locale: Locale = 'ko'): BarModel {
-  // 계정과목은 만든 사람의 언어로 적혀 있다. 증감 색을 정하는 규칙은 한국어 원문 기준이라 원문으로 되돌려 판단한다.
   const label = financialText(locale);
   const original = new Map(Object.keys(financialLabelKeys).map((key) => [label(key), key]));
   return {

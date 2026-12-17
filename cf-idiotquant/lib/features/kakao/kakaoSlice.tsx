@@ -10,7 +10,6 @@ interface KakaoAccountProfile {
     thumbnail_image_url: string;
 }
 
-// NOTE: kakao 에서 받아오는 정보다 달라질 경우, redux 정상동작하지 않을 수 있습니다.
 export interface KakaoAccount {
 
     email: string;
@@ -32,7 +31,7 @@ interface KakaoProperties {
 export interface KakaoTotal {
     access_token: string;
     access_date: string;
-    connected_at: string; // 최초 연동일
+    connected_at: string;
     expires_in: number;
     id: number;
     kakao_account: KakaoAccount;
@@ -99,11 +98,9 @@ export const kakaoSlice = createAppSlice({
     initialState,
     reducers: (create) => ({
         setKakaoStatePending: create.reducer((state) => {
-            // console.log(`[setKakaoStatePending]`);
             state.state = "pending";
         }),
         setKakaoTotal: create.reducer((state, action: PayloadAction<KakaoTotal>) => {
-            // console.log(`[setKakaoAccount] typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
             state.kakaoTotal = action.payload;
             state.state = "fulfilled";
         }),
@@ -113,17 +110,13 @@ export const kakaoSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[getKakaoMemberList] pending`);
                     state.kakaoMemberList.state = "pending"
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[getKakaoMemberList] fulfilled`, `, typeof action.payload:`, typeof action.payload, `, action.payload:`, action.payload);
-                    // NOTE: get cookie (cf_token)
                     state.kakaoMemberList.list = action.payload;
                     state.kakaoMemberList.state = "fulfilled";
                 },
                 rejected: (state) => {
-                    // console.log(`[getKakaoMemberList] rejected`);
                     state.state = "rejected"
                 }
             }

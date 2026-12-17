@@ -34,7 +34,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
-    /** 국내·미국을 함께 볼 때 시장별 종목 수. 하단 바와 스킬 시트의 레벨별 수에 쓴다. */
     marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
     onApply: () => void;
     applyLabel?: string;
@@ -45,8 +44,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
     const words = buildWords(t, country);
-    // 다른 기본 전략을 누르면 바로 바꾸지 않고, 그 전략의 기본 조건만 찍힌 트리를 미리 보인다.
-    // 적용하면 직접 찍은 스킬이 초기화되므로 초기화 버튼과 같은 횟수를 쓴다.
     const [preview, setPreview] = useState<DiscoveryRecipe | null>(null);
     const [switching, setSwitching] = useState<'busy' | 'failed' | null>(null);
     const shown = preview ?? recipe;
@@ -54,7 +51,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const floor = startingConditions(shown.strategy);
     const presetChecks = shown.strategy ? STRATEGY_SKILL_CHECKS[shown.strategy] : {};
     const refund = discoveryPoints(recipe.build) - discoveryPoints(startingConditions(recipe.strategy));
-    // 더 찍은 게 없거나 포인트 한도를 넘은 공유 빌드는 초기화 버튼처럼 횟수를 쓰지 않는다.
     const free = refund <= 0 || discoveryPoints(recipe.build) > points;
     const outOfResets = !free && resets.left === 0;
     const revealStrategy = useCallback((button: HTMLButtonElement | null) => {
@@ -100,7 +96,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         <span className={styles.strategyIcon} aria-hidden="true">{id ? STRATEGY_ICONS[id] : <Plus size={13} />}</span>;
     const cost = (id: DiscoveryStrategy | null) => t('treePoints', { points: discoveryPoints(startingConditions(id)) });
 
-    // 전략을 누르면 고르면서 설명을 띄운다. 닫기·Esc·바깥을 누르면 닫는다.
     const picker = useRef<HTMLFieldSetElement>(null);
     const [tipOpen, setTipOpen] = useState(false);
     useEffect(() => {
@@ -115,7 +110,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         };
     }, [tipOpen]);
 
-    // 메일 화면처럼 ‘1 기본 전략 → 2 투자 빌드’ 번호 단계로 나눈다.
     return <div className={styles.discoverySteps}>
         <fieldset ref={picker} className={styles.strategyPicker}>
             <legend className="sr-only">{t('strategy')}</legend>

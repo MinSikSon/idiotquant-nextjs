@@ -9,7 +9,6 @@ import { sampleSnapshots, sampleStocks } from "./historySample";
 import { BuildTree, Pips } from "./BuildTree";
 import styles from "./mailing.module.css";
 
-// 실제 메일과 같은 모양을 보여 주려고 고정한 예시 빌드와 종목별 순위·점수.
 const build = { ...EMPTY_BUILD, pbr: 2, per: 2, ncav: 2, profit: 1 };
 const trees = buildTreeView(build);
 const nodes = new Map(trees.flatMap(tree => tree.tiers.flat()).map(node => [node.id, node]));
@@ -33,7 +32,6 @@ const quarterOf = (date: string) => Math.ceil(Number(date.slice(5, 7)) / 3);
 
 type Quarter = (typeof stocks)[number]["quarters"][number];
 
-/** 메일 PNG 와 같은 규칙: 굵은 주가 선, 적정가 최저~최고 띠, 세로 끝은 주가 최고값과 적정가 중간값의 중앙값 중 큰 값의 1.25배. */
 function BandChart({ quarters, label }: { quarters: Quarter[]; label: string }) {
     const width = 720, height = 200;
     const bands = quarters.map(({ models }) => {

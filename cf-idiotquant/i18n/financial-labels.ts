@@ -137,7 +137,6 @@ const keys = {
     "차입·상환·배당·자사주 매입 등 — 적극적 주주환원 시 음수(-)": "usAccount14",
 } as const;
 
-/** 한국어 원문 → 사전 키. 훅을 쓸 수 없는 곳(공유 스냅샷 만들기)이 같은 표를 쓴다. */
 export const financialLabelKeys = keys;
 
 export function useFinancialLabels() {

@@ -23,21 +23,17 @@ const displayName = (symbol: string, name?: string | null) => {
   return KR_CODE_TO_NAME[symbol] || symbol;
 };
 
-// 자동매매 스케줄 창 (워커 isWithinTimeRange 와 동일): KR 08~18 / US 21~06 KST
 function isWindowOpen(country: "KR" | "US"): boolean {
   const kst = new Date(Date.now() + 9 * 3600_000);
-  const h = kst.getUTCHours(); // Date+9h 이므로 UTC 시각이 KST 시각
+  const h = kst.getUTCHours();
   return country === "KR" ? (h >= 8 && h < 18) : (h >= 21 || h < 6);
 }
 
 type T = ReturnType<typeof useTranslations<"balanceActivity">>;
 const LOCALE_TAG: Record<Locale, string> = { ko: "ko-KR", en: "en-US", ja: "ja-JP" };
-/** 원화 금액. 한국어는 `₩1,234` 그대로, 영어·일본어는 그 언어 관습으로 쓴다. */
 const krwText = (n: number, locale: Locale) => locale === "ko" ? `₩${Math.round(Number(n) || 0).toLocaleString("ko-KR")}` : formatKrw(Number(n) || 0, locale);
-/** lib 의 formatTradingTime 이 돌려주는 한글 안내문('기록 없음' 등)은 화면 언어로 바꿔 쓴다. */
 const fmtTime = (t: T, value?: string, legacyKst = false) => !value ? t("noRecord") : Number.isFinite(new Date(value).getTime()) ? formatTradingTime(value, legacyKst) : t("timeUnknown");
 
-// 워커가 종목별로 기록한 마지막 매매 결과(last_result.code) → 표시 라벨/색상.
 type LastResult = { at?: string; code?: string; msg?: string };
 const RESULT_META: Record<string, { tone: "green" | "amber" | "red" | "neutral" }> = {
   bought: { tone: "green" },
@@ -123,8 +119,6 @@ export default function TradingActivityPanel({
   const windowLabel = country === "KR" ? "08:00~18:00 KST" : "21:00~06:00 KST";
 
   const stockList = capital?.stock_list ?? [];
-  // 현재 매매 대상 = 활성 그룹(is_trading_active) 소속 + action==="active".
-  // stockListTable 의 '매매중' 정의 및 워커 makeStockList 활성화 기준과 일치.
   const gmap = new Map((capital?.groups ?? []).filter(g => g.id !== LIKES_GROUP_ID).map(g => [g.id, g]));
   const isActiveGroupStock = (s: UsCapitalStockItem) => {
     const g = s.group_id ? gmap.get(s.group_id) : undefined;

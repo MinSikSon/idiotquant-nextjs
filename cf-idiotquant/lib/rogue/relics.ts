@@ -1,18 +1,3 @@
-/**
- * 전설 유물(Artifacts) & 모루 보석 소켓(Gem Socketing) 시스템.
- *
- * 1. 4대 전설 유물:
- *    - daedalus_compass (다이달로스의 나침반): 비밀문과 미로의 위치를 항상 감지.
- *    - midas_gauntlet (미다스의 건틀릿): 소지 금화 100G당 공격 피해 +1 (최대 +10), 몬스터 처치 시 추가 금화.
- *    - time_hourglass (시간의 모래시계): 50턴 쿨다운 액티브. 사용 시 3턴 동안 모든 몬스터 시간 정지.
- *    - phoenix_feather (불사조의 깃털): 치명적인 피해로 사망 시 최대 체력으로 1회 부활 후 소멸.
- *
- * 2. 4대 보석 소켓 (모루에서 무기/갑옷에 장착):
- *    - ruby (루비): [무기] 공격 시 대상에게 3턴간 화상(턴당 2 피해).
- *    - sapphire (사파이어): [무기] 공격 시 25% 확률로 1턴간 빙결.
- *    - emerald (에메랄드): [무기] 몬스터 처치 시 영웅 체력 +2 즉시 회복.
- *    - topaz (토파즈): [갑옷] 방어 등급 -1 (방어력 +1) 및 회피 보정 +2.
- */
 
 import { tr } from "@/lib/rogue/i18n";
 import { type Rng } from "./rng";
@@ -110,18 +95,15 @@ export const RELICS: RelicType[] = [
     "phoenix_feather",
 ];
 
-/** 영웅이 특정 유물을 소지하고 있는지 확인 */
 export function hasRelic(hero: Hero, relic: RelicType): boolean {
     return hero.pack.some((it) => it.kind === "relic" && it.type === relic);
 }
 
-/** 미다스의 건틀릿 공격 보너스 계산 (100G당 +1, 최대 +10) */
 export function midasBonus(hero: Hero): number {
     if (!hasRelic(hero, "midas_gauntlet")) return 0;
     return Math.min(10, Math.floor(hero.gold / 100));
 }
 
-/** 모루에서 장비에 보석을 소켓에 세공 */
 export function socketGemIntoItem(
     hero: Hero,
     gearItem: Item,
@@ -149,7 +131,6 @@ export function socketGemIntoItem(
     };
 }
 
-/** 조합은 소지한 유물만 읽는다. 보너스는 heroDamTerms 한 자리에서 적용한다. */
 export const RELIC_COMBOS = [
     { get name() { return tr("rogueRelics.RELIC_COMBOS.0.name"); }, pair: ["daedalus_compass", "midas_gauntlet"], damage: 1 },
     { get name() { return tr("rogueRelics.RELIC_COMBOS.1.name"); }, pair: ["time_hourglass", "phoenix_feather"], damage: 1 },

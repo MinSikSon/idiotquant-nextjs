@@ -41,16 +41,11 @@ import nyse_tickers from '@/public/data/usStockSymbols/nyse_tickers.json';
 import amex_tickers from '@/public/data/usStockSymbols/amex_tickers.json';
 import validCorpCode from '@/public/data/validCorpCode.json';
 
-// const MARKET_STOCK_MASTER = [
-//     ...KR_TICKER_MASTER,
-//     ...US_TICKER_MASTER
-// ];
 
 const getFieldValue = (item: any, key: string) => {
     const map: any = {
         name: item.prdt_name || item.ovrs_item_name || item.itms_nm,
         price: item.prpr || item.ovrs_now_pric1 || 0,
-        // US presentBalance: avg_unpr3 / KR balance: pchs_avg_pric
         avg_price: item.pchs_avg_pric || item.pchs_avg_pric1 || item.avg_unpr3 || 0,
         qty: balanceHoldingQuantity(item),
         evlu_amt: item.evlu_amt || item.frcr_evlu_amt2 || 0,
@@ -116,7 +111,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
         </span>
     ) : null;
 
-    // 운용 종목(capital stock_list)의 ticker → 그룹 매핑 (잔고 종목에 그룹 배지 표시용)
     const groupByTicker = useMemo(() => {
         const map = new Map<string, BalanceTradingGroup>();
         const groups: StockGroup[] = props.capital?.groups ?? [];
@@ -144,7 +138,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
     const [orderInitialMode, setOrderInitialMode] = useState<"buy" | "sell">("buy");
     const [orderInitialQty, setOrderInitialQty] = useState<string>("1");
 
-    // 시장에 맞는 종목 마스터만 구성 (국내/미국 분리)
     const MARKET_STOCK_MASTER = useMemo(() => buildBalanceStockMaster(isUs ? 'US' : 'KR',
         validCorpCode, [nasdaq_tickers, nyse_tickers, amex_tickers]), [isUs]);
 
@@ -175,7 +168,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
     return (
         <div data-holdings-body className="space-y-2 md:space-y-6">
             <ToastContainer toasts={toasts} onRemove={removeToast} />
-            {/* 헤더 섹션 */}
             <div data-holdings-heading className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4">
                 <div className="flex items-center gap-3">
                     <div data-holdings-icon className="p-2.5 bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 rounded-xl text-white">
@@ -259,7 +251,6 @@ export default function InquireBalanceResult(props: InquireBalanceResultProps) {
             )}
             {!props.compactDesktop && balanceSuccess && <div>{balanceSuccess}</div>}
 
-            {/* 테이블 섹션 */}
             <div data-holdings-table className="overflow-hidden bg-surface-card dark:bg-surface-dark-card rounded-xl md:rounded-[2rem] border border-neutral-200 dark:border-border-subtle-dark shadow-none">
                 <SortableBalanceTable
                     inventoryData={props.kiBalance.output1 || []}
@@ -315,7 +306,7 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
     const renderGroupBadge = (item: any) => {
         const ticker = balanceTickerKey(item.pdno || item.ovrs_pdno, isUs);
         const g = groupByTicker?.get(ticker);
-        if (!g) return null; // 운용 풀에 없는(자동매매 비대상) 보유 종목
+        if (!g) return null;
         const label = !g.active || !g.assigned ? t("excluded") : countryTradingActive === false ? t("tradingOff") : t("trading");
         const isSell = g.side === "sell";
         const description = g.assigned ? t("badgeAssigned", { label, side: isSell ? t("sellWord") : t("buyWord"), group: g.name }) : t("badgeUnassigned", { label, group: g.name });
@@ -329,7 +320,6 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
         );
     };
     const goAnalyze = (item: any) => {
-        // 종목명 변경과 무관하게 조회할 수 있도록 보유 종목코드를 우선한다.
         const ticker = isUs
             ? (item.pdno || item.ovrs_pdno)
             : (item.pdno || item.prdt_name || item.ovrs_item_name);
@@ -350,7 +340,6 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
         setSortConfig({ key, direction: sortConfig.key === key && sortConfig.direction === "desc" ? "asc" : "desc" });
     };
 
-    // 모바일 카드 뷰
     const MobileCardList = () => (
         <div data-mobile-row-list className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
             {sortedItems.length > 0 && (
@@ -430,7 +419,6 @@ function SortableBalanceTable({ inventoryData, isUs, onOpenOrder, groupByTicker,
                                 <span className="min-w-0 text-right tabular-nums font-semibold dark:text-white">{formatValue(evalAmount, "MONEY", locale)}</span>
                             </div>
                         </div>
-                        {/* 액션 */}
                         <div className="flex gap-1.5 flex-wrap [&>button]:min-h-11">
                             <button
                                 onClick={() => goAnalyze(item)}
@@ -588,7 +576,6 @@ function TableHeader({ label, icon, sortKey, align = "left", currentConfig, onSo
     );
 }
 
-// --- 수동 주문 모달 서브 컴포넌트 ---
 interface OrderModalProps {
     isUs: boolean;
     stock: any;
@@ -611,7 +598,6 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
     const excgCd = stock.ovrs_excg_cd || (isUs ? "NASD" : "");
 
     const rawPrice = Number(getFieldValue(stock, "price")) || 0;
-    // isUs인 경우 원화 기준 가격을 환율로 나눠 달러로 변환
     const initialPrice = isUs && exRate > 0 && rawPrice > 0
         ? parseFloat((rawPrice / exRate).toFixed(2))
         : rawPrice;
@@ -627,7 +613,6 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
     const heldQty = getFieldValue(stock, "qty");
     const [priceError, setPriceError] = useState("");
     const [qtyError, setQtyError] = useState("");
-    // 이 주문창에서 시작한 조회의 결과만 가격에 반영한다.
     const loadQuote = useCallback(async () => {
         const input = { PDNO: pdno };
         if (isUs) {
@@ -671,7 +656,6 @@ function OrderModal({ isUs, stock, balanceKey, kiOrderCash, reqPostOrderCash, ex
             price: String(price),
             qty: String(qty),
         }));
-        // A completed order may refresh the account that submitted it while its view is still selected.
         const activeParams = new URLSearchParams(window.location.search);
         const activeAccount = activeParams.get("key");
         const activeIsUs = activeParams.get("country") === "us";

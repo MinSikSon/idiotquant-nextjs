@@ -24,7 +24,6 @@ export const isDiscoveryStrategy = (value: string): value is DiscoveryStrategy =
 export const DISCOVERY_SKILLS: readonly Skill<ConditionId>[] = [
     ...SKILLS.map((skill): Skill<ConditionId> => {
         switch (skill.id) {
-            // 안전 트리는 두 줄기다. 왼쪽 관리→극단값, 오른쪽 시총→거래대금→52주.
             case 'clean': return { ...skill, slot: 'left' };
             case 'mktcap': return { ...skill, tier: 1, slot: 'right', requires: undefined };
             case 'liquid': return {
@@ -76,7 +75,6 @@ export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): D
     return country === 'US' ? recipe : withDiscoveryBuild(recipe, { ...recipe.build, adr: 0, china: 0 });
 }
 
-/** applied 는 찍은 레벨보다 낮게 적용한 조건이다. 0이면 꺼 둔 것이다. */
 export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; applied?: AppliedLevels };
 export const EMPTY_RECIPE: DiscoveryRecipe = { strategy: null, build: EMPTY_BUILD };
 export const conditionLevel = (build: Partial<Build>, id: ConditionId) => build[id] ?? 0;
@@ -104,11 +102,9 @@ export function withDiscoveryBuild({ strategy, build: previous, applied }: Disco
     return withApplied(strategy, build, keptAppliedLevels(previous, build, applied ?? {}));
 }
 
-/** full 조건만 찍은 레벨 그대로 적용한 레시피. 스킬 창의 레벨 줄이 그 레벨로 적용했을 때의 수를 센다. */
 export const withoutApplied = (recipe: DiscoveryRecipe, full?: ConditionId): DiscoveryRecipe =>
     full ? applyDiscoveryLevel(recipe, full, conditionLevel(recipe.build, full)) : recipe;
 
-/** 찍은 레벨 안에서 조건 하나의 적용 레벨을 고른다. 0이면 끈다. */
 export function applyDiscoveryLevel({ strategy, build, applied }: DiscoveryRecipe, id: ConditionId, level: number): DiscoveryRecipe {
     return withApplied(strategy, build, withAppliedLevel(build, applied ?? {}, id, level));
 }
@@ -200,7 +196,6 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
 export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], recipe: DiscoveryRecipe, words?: ReasonWords) {
     const ranking = { ...recipe.build };
     for (const skill of DISCOVERY_SKILLS) ranking[skill.id] = activeLevel(recipe, skill);
-    // 퀄리티의 첫 PBR 단계는 기존 전략 기준이고, 추가로 투자한 단계만 기존 발굴 점수에 반영한다.
     if (recipe.strategy === 'quality_value') ranking.pbr = Math.max(0, ranking.pbr - 1);
     return scoreByBuild(rows, ranking, words);
 }
@@ -208,7 +203,6 @@ export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], reci
 /** 리서치 권한 없이 체험할 때 빌드마다 보여 주는 상위 종목 수. 공유 빌드 화면·메일과 같다. */
 export const TRIAL_PICKS = 5;
 
-/** 빌드에 맞는 종목을 빌드 점수 순으로. 점수를 매길 조건이 없으면 기본 정렬을 따른다. */
 export function topDiscovery<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe, words?: ReasonWords) {
     const matching = sortList([...applyDiscovery(rows, country, recipe)], DEFAULT_SORT, 'desc') as T[];
     const ranked = rankDiscovery(matching, recipe, words) ?? matching.map(row => ({ row, score: null, reasons: [] }));
@@ -232,7 +226,6 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
     return steps;
 }
 
-/** 레벨 숫자 뒤의 꼬리는 조건마다 한 자리다. 0은 찍은 레벨 그대로, 1은 끔, 2·3은 1·2레벨로 적용. */
 export function discoveryCode(country: Country, { strategy, build, applied }: DiscoveryRecipe) {
     const digits = DISCOVERY_SKILLS.map(skill => conditionLevel(build, skill.id)).join('');
     const flags = DISCOVERY_SKILLS.map(skill => {

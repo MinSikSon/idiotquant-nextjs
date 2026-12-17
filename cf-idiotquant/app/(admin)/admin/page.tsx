@@ -10,7 +10,6 @@ import { Shield, ArrowRight, BookOpen, Clock, CreditCard, Mail } from "lucide-re
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
 
-// 가입자 목록은 /admin/billing 의 회원 목록 한 곳에서 본다. 여기는 숫자만 센다.
 interface UserRow {
   id: string;
   plan: string;

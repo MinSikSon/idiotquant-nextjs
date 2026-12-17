@@ -1,4 +1,3 @@
-/** 퀀트 레터의 종목 링크가 주소에 실어 오는 값. 잠금 화면은 이 값으로 그 종목의 결론 카드를 그린다. */
 export type LetterPick = { ticker: string; name: string; price: number; fair: number; date: string | null; us: boolean };
 
 type Params = Record<string, string | string[] | undefined>;

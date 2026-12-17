@@ -13,7 +13,6 @@ const examples = [
 ];
 const models = ["NCAV", "PBR", "SRIM", "DCF", "PER", "PEG"] as const;
 
-/** examples 는 인기 종목을 불러오지 못했을 때만 켠다. 둘 다 보이면 같은 종목이 두 번 나온다. */
 export default function AnalysisIntro({ examples: showExamples }: { examples: boolean }) {
   const t = useTranslations("analysisIntro");
   const valuation = useTranslations("valuation");

@@ -31,7 +31,6 @@ interface SearchAutocompleteProps {
 
 const subscribeWithoutSimd = () => () => {};
 
-// 선택된 항목이 목록에 연결되면 목록 안에서만 스크롤한다.
 function revealSuggestion(element: HTMLLIElement | null) {
     const list = element?.parentElement;
     if (!element || !list) return;
@@ -41,13 +40,9 @@ function revealSuggestion(element: HTMLLIElement | null) {
     else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
 }
 
-/**
- * 쿼리와 매칭되는 텍스트 영역을 하이라이팅 처리하는 유틸리티 컴포넌트
- */
 const HighlightText = ({ text, query }: { text: string; query: string }) => {
     if (!query.trim()) return <span>{text}</span>;
 
-    // 대소문자 구분 없이 매칭하기 위해 정규식 사용
     const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
     const regex = new RegExp(`(${escapedQuery})`, "gi");
     const parts = text.split(regex);

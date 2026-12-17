@@ -14,7 +14,6 @@ import {
 } from "recharts";
 import { useTheme } from "next-themes";
 
-// IdiotQuant 테마와 싱크를 맞춘 프리미엄 컬러 팔레트
 const tailwindPalette = {
     light: {
         primary: "#3b82f6",     // [#f0fdf4]0
@@ -36,7 +35,6 @@ const tailwindPalette = {
     },
 };
 
-// 커스텀 고해상도 툴팁 컴포넌트
 const CustomTooltip = ({ active, payload, label, mode }: any) => {
     if (active && payload && payload.length) {
         return (
@@ -72,7 +70,6 @@ export default function LineChart(props: any) {
 
     const textColor = tailwindPalette[mode].text;
 
-    // 인덱스별 매핑 시리즈 컬러 팔레트
     const colorPalette = useMemo(() => [
         tailwindPalette[mode].primary,
         tailwindPalette[mode].secondary,
@@ -81,7 +78,6 @@ export default function LineChart(props: any) {
         tailwindPalette[mode].violet,
     ], [mode]);
 
-    // Recharts용 데이터 구조 결합 및 포맷팅
     const data = useMemo(() => {
         const categories = props.category_array || [];
         const series = props.data_array || [];
@@ -94,7 +90,6 @@ export default function LineChart(props: any) {
         });
     }, [props.data_array, props.category_array]);
 
-    // 상단 미니바 혹은 인라인 배치를 판단하는 플래그
     const isMiniMode = props.height <= 36 || props.show_yaxis_label === false;
     const interactive = !!props.interactive;
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -110,7 +105,6 @@ export default function LineChart(props: any) {
         return Number.isInteger(index) && index >= 0 && index < data.length ? index : null;
     };
 
-    // 차트 외곽 마진 설정 (미니모드일 때는 패딩 공백 없이 영역을 꽉 채우도록 수치 극소화)
     const chartMargin = isMiniMode
         ? { top: 2, right: 2, left: 2, bottom: 2 }
         : { top: 10, right: 10, left: 0, bottom: 5 };
@@ -147,7 +141,6 @@ export default function LineChart(props: any) {
             >
                 <defs>
                     {props.data_array?.map((s: any, index: number) => {
-                        // 만약 개별 데이터 배열에 커스텀 컬러가 명시되어 있다면 최우선 적용
                         const strokeColor = s.color || colorPalette[index % colorPalette.length];
                         return (
                             <linearGradient

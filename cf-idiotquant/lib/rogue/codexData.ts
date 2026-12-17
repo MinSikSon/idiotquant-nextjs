@@ -1,23 +1,3 @@
-/**
- * 아이템 도감 — 아이템 목록과 플레이버 텍스트, 그리고 통달 조건.
- *
- * `DROP-CODEX.md` §4 기획안의 정의를 따른다.
- *
- * ── 5단계 해금 모델 ──────────────────────────────────────────────────────────
- *   0 미발견 (`·`) — 아직 보지도 못함. 줄은 있고 이름/스탯은 숨김.
- *   1 목격   (`◌`) — 시야에 들어옴 (이번 판 한정). 겉모습 이름만 노출. 스탯/층 숨김.
- *   2 획득   (`○`) — 배낭에 들어옴 (이번 판 한정). 겉모습 이름 + 수량. 스탯/층 숨김.
- *   3 식별   (`●`) — 정체 식별 완료 (판을 넘어 영구 보존). 참 이름, 스탯, 나오는 층 띠.
- *   4 통달   (`★`) — 사용 숙련 달성 (판을 넘어 영구 보존). 플레이버 둘째 문단(통달) 해금.
- *
- * ── 통달 조건 ───────────────────────────────────────────────────────────────
- *   무기: 그것으로 20킬
- *   방어구: 입고 1,000걸음
- *   물약·주문서: 5회 마시거나 읽음
- *   지팡이: 15회 쏨
- *   반지: 끼고 1,000걸음
- *   식량·증표: 식별과 동시 (1회)
- */
 
 import { tr } from "@/lib/rogue/i18n";
 import {
@@ -57,9 +37,7 @@ export interface CodexEntry {
     categoryLabel: string;
     masteryType: "kills" | "steps" | "uses" | "instant";
     masteryGoal: number;
-    /** 플레이버 텍스트 1문단 — 식별(3단계) 시 상세에서 보인다. */
     flavor: string;
-    /** 플레이버 텍스트 2문단 — 통달(4단계) 시 추가로 열린다. */
     masteryFlavor: string;
 }
 
@@ -70,7 +48,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get flavor() { return tr("rogueCodex.CODEX_ENTRIES.weapon_sting.flavor", { v: RARE_START_CHANCE * 100 }); },
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.weapon_sting.masteryFlavor"); },
     },
-    // ── 무기 (19종) ───────────────────────────────────────────────────────────
     {
         kind: "weapon",
         type: "dagger",
@@ -336,7 +313,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.weapon_baphomet_sword.masteryFlavor"); },
     },
 
-    // ── 방어구 (9종) ──────────────────────────────────────────────────────────
     {
         kind: "armor",
         type: "leather",
@@ -446,7 +422,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.armor_baphomet_mail.masteryFlavor"); },
     },
 
-    // ── 주문서 (8종) ─────────────────────────────────────────────────────────
     {
         kind: "scroll",
         type: "magic mapping",
@@ -569,7 +544,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.scroll_sleep.masteryFlavor"); },
     },
 
-    // ── 물약 (8종) ───────────────────────────────────────────────────────────
     {
         kind: "potion",
         type: "healing",
@@ -674,13 +648,11 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         category: "potion",
         get categoryLabel() { return tr("rogueCodex.CODEX_ENTRIES.potion_healing.categoryLabel"); },
         masteryType: "uses",
-        // 주문서·물약은 다 `5` 다 — 한 종만 다르면 「통달」의 뜻이 종마다 갈린다.
         masteryGoal: 5,
         get flavor() { return tr("rogueCodex.CODEX_ENTRIES.potion_revival.flavor"); },
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.potion_revival.masteryFlavor"); },
     },
 
-    // ── 반지 (14종) ──────────────────────────────────────────────────────────
     {
         kind: "ring",
         type: "protection",
@@ -850,7 +822,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.ring_maintain_armor.masteryFlavor"); },
     },
 
-    // ── 지팡이 (8종) ─────────────────────────────────────────────────────────
     {
         kind: "wand",
         type: "magic missile",
@@ -984,7 +955,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
         get masteryFlavor() { return tr("rogueCodex.CODEX_ENTRIES.wand_cancel.masteryFlavor"); },
     },
 
-    // ── 그 밖 (3종) ──────────────────────────────────────────────────────────
     {
         kind: "food",
         type: "food ration",
@@ -1047,10 +1017,8 @@ export const CODEX_ENTRIES: CodexEntry[] = [
     })),
 ];
 
-// 표에 새 장신구가 추가되면 도감에도 빠지지 않도록 효과표에서 기본 항목을 채운다.
-// 희귀 시작 장비도 일반 장비와 같은 식별·통달 규칙을 쓴다.
 for (const [origin, rare] of Object.entries(RARE_STARTS)) {
-    if (rare.type === "sting") continue; // 오크 감지 설명을 가진 기존 항목.
+    if (rare.type === "sting") continue;
     CODEX_ENTRIES.push({
         kind: rare.kind, type: rare.type, key: `${rare.kind}:${rare.type}`,
         get name() { return rare.kind === "weapon" ? WEAPONS[rare.type].name : tr("rogueCodex.top.wandName", { name: WANDS[rare.type].name }); },
@@ -1061,7 +1029,6 @@ for (const [origin, rare] of Object.entries(RARE_STARTS)) {
     });
 }
 
-/** 드롭 층 대신 보여 주는 희귀 시작 장비의 획득 경로. */
 export function rareStartSource(kind: ItemKind, type: string): string | null {
     const found = Object.entries(RARE_STARTS).find(([, rare]) => rare.kind === kind && rare.type === type);
     if (!found) return null;
@@ -1088,15 +1055,6 @@ export const CODEX_BY_KEY: Record<string, CodexEntry> = Object.fromEntries(
     CODEX_ENTRIES.map((e) => [e.key, e]),
 );
 
-/**
- * 5단계 해금 판정.
- *
- * 0: 미발견 (`·`)
- * 1: 목격   (`◌`) — 시야 진입 (이번 판 한정)
- * 2: 획득   (`○`) — 배낭 소지 (이번 판 한정)
- * 3: 식별   (`●`) — 정체 식별 (판을 넘어 영구 보존)
- * 4: 통달   (`★`) — 사용 숙련 달성 (판을 넘어 영구 보존)
- */
 export function itemCodexStage(
     entry: CodexEntry,
     state: GameState,
@@ -1110,7 +1068,6 @@ export function itemCodexStage(
         return 3;
     }
 
-    // 협동전 도감은 파티가 함께 보므로 어느 영웅의 배낭에 있든 획득으로 보인다.
     const inPack = state.heroes.some((hero) => hero.pack.some(
         (it) => it.kind === entry.kind && it.type === entry.type,
     ));
@@ -1176,9 +1133,6 @@ export function itemCodexProgress(
     };
 }
 
-/**
- * 아이템의 통계 요약 (식별된 경우만 출력할 문자열).
- */
 export function weaponCodexSource(type: string): string {
     if (type === "sting") return tr("rogueCodex.weaponCodexSource.m1", { v: RARE_START_CHANCE * 100 });
     const rare = rareStartSource("weapon", type);
@@ -1196,7 +1150,6 @@ export function itemCodexStats(entry: CodexEntry): string {
     switch (entry.kind) {
         case "weapon": {
             const def = WEAPONS[entry.type];
-            // 바닥에 안 떨어지는 것은 층 띠가 없다 — 「1–26층」으로 적으면 거짓말이 된다.
             return `Dmg:${def?.damage ?? "1d2"} · ${weaponCodexSource(entry.type)}`;
         }
         case "armor": {

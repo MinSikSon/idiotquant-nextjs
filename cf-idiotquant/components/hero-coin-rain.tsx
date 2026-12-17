@@ -58,7 +58,6 @@ function makeCoinGeometry(): THREE.BufferGeometry {
   return merged;
 }
 
-// 동전은 선택지 가운데와 좌우 가장자리에서 서로 다른 속도로 떨어진다.
 const COINS = [
   { lane: 0.13, size: 1, phase: 0.40, duration: 7.5, spin: 0.72 },
   { lane: 0.50, size: 0.78, phase: 0.64, duration: 8.8, spin: -0.58 },

@@ -16,9 +16,6 @@ import { ratioMetrics, barPct } from "./ratioMetrics";
 type Item = Record<string, any>;
 
 
-// 세 막대를 같은 축(scale)에 그려 길이 자체가 비율이 되게 한다. 숫자만 나열하면
-// "유동자산 3000억 / 부채 1000억 / 시총 1500억" 을 머릿속에서 비교해야 하지만,
-// 같은 축에 눕히면 어느 쪽이 큰지 한눈에 읽힌다.
 function Bar({ label, value, scale, color, hint, amount }: {
     label: string; value: number; scale: number; color: string; hint: string; amount: string;
 }) {

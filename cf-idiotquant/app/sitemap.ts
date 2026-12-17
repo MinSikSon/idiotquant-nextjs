@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
 
-// 공개 대표 URL만 포함한다. 변경 시점을 알 수 없는 페이지에 lastModified를 임의로 넣지 않는다.
 
 const BASE = 'https://idiotquant.com';
 

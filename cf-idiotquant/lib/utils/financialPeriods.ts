@@ -1,4 +1,3 @@
-// 재무상태표는 최신 공시, 연간 이익 기반 평가는 별도의 연간 자료를 사용한다.
 export function latestFirst<T extends { endDate?: string; stac_yymm?: string; filedDate?: string }>(rows: T[] = []): T[] {
     return [...rows].sort((a, b) =>
         String(b.endDate ?? b.stac_yymm ?? '').localeCompare(String(a.endDate ?? a.stac_yymm ?? '')) ||

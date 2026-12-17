@@ -2,18 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
 
-// 금융 화면의 안전 영역 확장이 게임의 기존 뷰포트에 영향을 주지 않게 한다.
 export const viewport: Viewport = { viewportFit: "auto" };
 
-/**
- * 한글 픽셀 폰트 — 게임 라우트에만.
- *
- * 이 레이아웃이 감싸는 것은 /game 하나뿐이라, 폰트도 그 화면에 들어올 때만 받는다.
- * 다른 화면에서 이 파일이 로드되지 않으므로 번들에도 들어가지 않는다.
- *
- * 굵기를 브라우저에 맡기면(합성 볼드) 픽셀 격자가 옆으로 번져 글자가 뭉갠 것처럼 보인다.
- * 그래서 400·700 을 각각 실제 파일로 준다.
- */
 const galmuri = localFont({
     src: [
         { path: "./fonts/Galmuri11.woff2", weight: "400", style: "normal" },
@@ -21,7 +11,6 @@ const galmuri = localFont({
     ],
     variable: "--font-pixel",
     display: "swap",
-    // 픽셀 폰트가 오기 전에 보이는 글자와 온 뒤의 글자가 크게 어긋나지 않게 잡아 둔다.
     adjustFontFallback: false,
     fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
@@ -51,7 +40,6 @@ const plexKr = IBM_Plex_Sans_KR({
     display: "swap",
 });
 
-// 제목은 게임 라우트의 `layout.tsx` 가 설정한다.
 
 export default function GameLayout({ children }: { children: React.ReactNode }) {
     // id 는 표시용이 아니라 표식이다. global.css 의 html:has(#game-canvas) 규칙이 이걸 보고

@@ -23,7 +23,6 @@ function cn(...inputs: (string | boolean | undefined | null)[]) {
 
 type Translate = ReturnType<typeof useTranslations<"calculator">>;
 
-/** epoch 초 → '8월 21일 14:03'. 워커는 UTC 로 도니 보는 사람 기준으로 당겨 읽는다. */
 function stampKst(sec: number, t: Translate) {
     const d = new Date((sec + 9 * 60 * 60) * 1000);
     const hh = String(d.getUTCHours()).padStart(2, "0");
@@ -31,7 +30,6 @@ function stampKst(sec: number, t: Translate) {
     return t("stamp", { month: d.getUTCMonth() + 1, day: d.getUTCDate(), time: `${hh}:${mm}` });
 }
 
-/** 만원 단위 → '12억 3,400만원'. 계산기 본문의 표기와 같은 규칙이다. 영어·일본어는 formatKrw. */
 function formatMan(valueInMan: number, locale: Locale) {
     if (locale !== "ko") return formatKrw((valueInMan || 0) * 10_000, locale);
     if (!valueInMan || isNaN(valueInMan)) return "0원"; // i18n-ignore 한국어 표기
@@ -45,23 +43,15 @@ function formatMan(valueInMan: number, locale: Locale) {
 
 interface Props {
     detail: Detail;
-    /** 지금 화면의 입력값과 결과 — 저장 버튼이 그대로 실어 보낸다. */
     snapshot: () => {
         inputs: Record<string, unknown>;
         finalValue: number;
         finalRate: number;
         totalInvestment: number;
     };
-    /** 불러오기 — 저장해둔 입력값과 단계를 화면에 되돌린다. */
     onLoad: (inputs: Record<string, unknown>, detail: Detail) => void;
 }
 
-/**
- * 저장해둔 계산.
- *
- * 계산기 자체는 로그인 없이 쓰는 화면이라, 이 칸만 로그인한 사람에게 열린다.
- * 안 열린 사람에게도 무엇이 있는지는 보여준다 — 없는 척하면 기능이 있는 줄도 모른다.
- */
 export default function CalculatorHistory({ detail, snapshot, onLoad }: Props) {
     const { status } = useSession();
     const dispatch = useAppDispatch();

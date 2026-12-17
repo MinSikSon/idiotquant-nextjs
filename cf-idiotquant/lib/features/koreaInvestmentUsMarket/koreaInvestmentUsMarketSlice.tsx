@@ -208,46 +208,46 @@ export interface KoreaInvestmentOverseasCcnl {
 }
 
 export interface KoreaInvestmentOverseasNccsOutput {
-    ord_dt: string; // #주문일자
-    ord_gno_brno: string; // #주문채번지점번호
-    odno: string; // #주문번호
-    orgn_odno: string; // #원주문번호
-    pdno: string; // #상품번호
-    prdt_name: string; // #상품명
-    sll_buy_dvsn_cd: string; // #매도매수구분코드
-    sll_buy_dvsn_cd_name: string; // #매도매수구분코드명
-    rvse_cncl_dvsn_cd: string; // #정정취소구분코드
-    rvse_cncl_dvsn_cd_name: string; // #정정취소구분코드명
-    rjct_rson: string; // #거부사유
-    rjct_rson_name: string; // #거부사유명
-    ord_tmd: string; // #주문시각
-    tr_mket_name: string; // #거래시장명
-    tr_crcy_cd: string; // #거래통화코드
-    natn_cd: string; // #국가코드
-    natn_kor_name: string; // #국가한글명
-    ft_ord_qty: string; // #FT주문수량
-    ft_ccld_qty: string; // #FT체결수량
-    nccs_qty: string; // #미체결수량
-    ft_ord_unpr3: string; // #FT주문단가3
-    ft_ccld_unpr3: string; // #FT체결단가3
-    ft_ccld_amt3: string; // #FT체결금액3
-    ovrs_excg_cd: string; // #해외거래소코드
-    prcs_stat_name: string; // #처리상태명
-    loan_type_cd: string; // #대출유형코드
-    loan_dt: string; // #대출일자
-    usa_amk_exts_rqst_yn: string; // #미국애프터마켓연장신청여부
-    splt_buy_attr_name: string; // #분할매수속성명
+    ord_dt: string;
+    ord_gno_brno: string;
+    odno: string;
+    orgn_odno: string;
+    pdno: string;
+    prdt_name: string;
+    sll_buy_dvsn_cd: string;
+    sll_buy_dvsn_cd_name: string;
+    rvse_cncl_dvsn_cd: string;
+    rvse_cncl_dvsn_cd_name: string;
+    rjct_rson: string;
+    rjct_rson_name: string;
+    ord_tmd: string;
+    tr_mket_name: string;
+    tr_crcy_cd: string;
+    natn_cd: string;
+    natn_kor_name: string;
+    ft_ord_qty: string;
+    ft_ccld_qty: string;
+    nccs_qty: string;
+    ft_ord_unpr3: string;
+    ft_ccld_unpr3: string;
+    ft_ccld_amt3: string;
+    ovrs_excg_cd: string;
+    prcs_stat_name: string;
+    loan_type_cd: string;
+    loan_dt: string;
+    usa_amk_exts_rqst_yn: string;
+    splt_buy_attr_name: string;
 }
 
 export interface KoreaInvestmentOverseasNccs {
     orderQuery?: OrderQuery;
     state: "init" | "req" | "pending" | "fulfilled" | "rejected";
-    rt_cd: string; // #성공 실패 여부
-    msg_cd: string; // #응답코드
-    msg1: string; // #응답메세지
-    ctx_area_fk200: string; // #연속조회검색조건200
-    ctx_area_nk200: string; // #연속조회키200
-    output: KoreaInvestmentOverseasNccsOutput[]; // #응답상세
+    rt_cd: string;
+    msg_cd: string;
+    msg1: string;
+    ctx_area_fk200: string;
+    ctx_area_nk200: string;
+    output: KoreaInvestmentOverseasNccsOutput[];
 }
 
 interface KoreaInvestmentOverseasPresentBalanceOutput1 {
@@ -408,39 +408,39 @@ export interface KoreaInvestmentOverseasPriceQuotationsDailyPrice {
 
 export interface KiOverseasInquirePeriodProfitResponseBody {
     state: "init" | "pending" | "fulfilled" | "rejected";
-    rt_cd: string;   // 성공 실패 여부
-    msg_cd: string;  // 응답코드
-    msg1: string;    // 응답메세지
-    Output1: KiOverseasInquirePeriodProfitResponseBodyOutput1[]; // 응답상세
-    Output2: KiOverseasInquirePeriodProfitResponseBodyOutput2;   // 응답상세2
+    rt_cd: string;
+    msg_cd: string;
+    msg1: string;
+    Output1: KiOverseasInquirePeriodProfitResponseBodyOutput1[];
+    Output2: KiOverseasInquirePeriodProfitResponseBodyOutput2;
 }
 
 export interface KiOverseasInquirePeriodProfitResponseBodyOutput1 {
-    trad_day: string;               // 매매일
-    ovrs_pdno: string;              // 해외상품번호
-    ovrs_item_name: string;         // 해외종목명
-    slcl_qty: string;               // 매도청산수량
-    pchs_avg_pric: string;          // 매입평균가격
-    frcr_pchs_amt1: string;         // 외화매입금액1
-    avg_sll_unpr: string;           // 평균매도단가
-    frcr_sll_amt_smtl1: string;     // 외화매도금액합계1
-    stck_sll_tlex: string;          // 주식매도제비용
-    ovrs_rlzt_pfls_amt: string;     // 해외실현손익금액
-    pftrt: string;                  // 수익률
-    exrt: string;                   // 환율
-    ovrs_excg_cd: string;           // 해외거래소코드
-    frst_bltn_exrt: string;         // 최초고시환율
+    trad_day: string;
+    ovrs_pdno: string;
+    ovrs_item_name: string;
+    slcl_qty: string;
+    pchs_avg_pric: string;
+    frcr_pchs_amt1: string;
+    avg_sll_unpr: string;
+    frcr_sll_amt_smtl1: string;
+    stck_sll_tlex: string;
+    ovrs_rlzt_pfls_amt: string;
+    pftrt: string;
+    exrt: string;
+    ovrs_excg_cd: string;
+    frst_bltn_exrt: string;
 }
 
 export interface KiOverseasInquirePeriodProfitResponseBodyOutput2 {
-    stck_sll_amt_smtl: string;      // 주식매도금액합계
-    stck_buy_amt_smtl: string;      // 주식매수금액합계
-    smtl_fee1: string;              // 합계수수료1
-    excc_dfrm_amt: string;          // 정산지급금액
-    ovrs_rlzt_pfls_tot_amt: string; // 해외실현손익총금액
-    tot_pftrt: string;              // 총수익률
-    bass_dt: string;                // 기준일자
-    exrt: string;                   // 환율
+    stck_sll_amt_smtl: string;
+    stck_buy_amt_smtl: string;
+    smtl_fee1: string;
+    excc_dfrm_amt: string;
+    ovrs_rlzt_pfls_tot_amt: string;
+    tot_pftrt: string;
+    bass_dt: string;
+    exrt: string;
 }
 
 interface KoreaInvestmentUsMaretType {
@@ -457,7 +457,7 @@ interface KoreaInvestmentUsMaretType {
     presentBalance: KoreaInvestmentOverseasPresentBalance;
     usOrder: KoreaInvestmentUsOrder;
 
-    dailyChartPrice: KoreaInvestmentOverseasPriceQuotationsInquireDailyChartPrice; // not used
+    dailyChartPrice: KoreaInvestmentOverseasPriceQuotationsInquireDailyChartPrice;
 
     dailyPrice: KoreaInvestmentOverseasPriceQuotationsDailyPrice;
     kiOverseasInquirePeriodProfitResponseBody: KiOverseasInquirePeriodProfitResponseBody;
@@ -709,46 +709,22 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[reqGetOverseasPriceQuotationsDailyPrice] pending`);
                     state.dailyPrice.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[reqGetOverseasPriceQuotationsDailyPrice] fulfilled`, `action.payload`, action.payload);
                     const json = action.payload;
                     state.dailyPrice = { ...json, state: "fulfilled" };
                 },
                 rejected: (state) => {
-                    // console.log(`[reqGetOverseasPriceQuotationsDailyPrice] rejected`);
                     state.dailyPrice.state = "rejected";
                 },
             }
         ),
-        // reqGetOverseasPriceQuotationsInquireDailyChartPrice: create.asyncThunk(
-        //     async ({ koreaInvestmentToken, PDNO, FID_INPUT_DATE_1, FID_INPUT_DATE_2 }: { koreaInvestmentToken: KoreaInvestmentToken, PDNO: string, FID_INPUT_DATE_1: string, FID_INPUT_DATE_2: string }) => {
-        //         return await getOverseasPriceQuotationsInquireDailyChartPrice(koreaInvestmentToken, PDNO, FID_INPUT_DATE_1, FID_INPUT_DATE_2);
-        //     },
-        //     {
-        //         pending: (state) => {
-        //             // console.log(`[reqGetOverseasPriceQuotationsInquireDailyChartPrice] pending`);
-        //             state.dailyChartPrice.state = "pending";
-        //         },
-        //         fulfilled: (state, action) => {
-        //             console.log(`[reqGetOverseasPriceQuotationsInquireDailyChartPrice] fulfilled`, `action.payload`, action.payload);
-        //             const json = action.payload;
-        //             state.dailyChartPrice = { ...json, state: "fulfilled" };
-        //         },
-        //         rejected: (state) => {
-        //             console.log(`[reqGetOverseasPriceQuotationsInquireDailyChartPrice] rejected`);
-        //             state.dailyChartPrice.state = "rejected";
-        //         },
-        //     }
-        // ),
         reqPostOrderUs: create.asyncThunk(
             async ({ PDNO, buyOrSell, excg_cd, price, kakaoId, qty }: { PDNO: string, buyOrSell: string, excg_cd: string, price: string, kakaoId: string, qty: string }, { rejectWithValue }) => {
                 try {
                     const response = await postOrderUs(PDNO, buyOrSell, excg_cd, price, kakaoId, qty);
 
-                    // 한투 서버가 비즈니스 에러(시간오류, 잔액부족 등)를 반환한 경우
                     if (response && response.rt_cd !== "0") {
                         return rejectWithValue(response);
                     }
@@ -760,16 +736,12 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[reqPostOrderUs] pending`);
                     state.usOrder.state = "pending";
                 },
                 fulfilled: (state, action: any) => {
-                    // console.log(`[reqPostOrderUs] fulfilled`, `action.payload`, typeof action.payload, action.payload);
 
-                    // 1. Thunk 외부/내부 구조 처리를 대비해 한 번 더 rt_cd 검사
                     if (action.payload?.rt_cd !== "0") {
                         state.state = "rejected";
-                        // 기존 구조(rt_cd, msg1 등)를 파괴하지 않고 유지하면서 state와 error를 세팅합니다.
                         state.usOrder = {
                             ...state.usOrder,
                             ...action.payload,
@@ -779,13 +751,12 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                         return;
                     }
 
-                    // 2. 정상 성공 시 매핑
                     state.state = "order-cash";
                     state.usOrder = {
                         ...state.usOrder,
                         ...action.payload,
                         state: "fulfilled",
-                        error: undefined // 이전 에러 초기화
+                        error: undefined
                     };
                 },
                 rejected: (state, action: any) => {
@@ -795,7 +766,6 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                     // 🔥 [핵심 교정] 필수 프로퍼티 유실을 막기 위해 기존 state.usOrder 구조를 스프레드(... ) 합니다.
                     state.usOrder = {
                         ...state.usOrder,
-                        // 만약 action.payload에 한투 응답 객체(rt_cd, msg1 등)가 들어있다면 함께 머지
                         ...(action.payload || {}),
                         state: "rejected",
                         error: action.payload?.rt_msg || action.payload?.msg1 || action.error?.message || "주문 요청 실패"
@@ -868,12 +838,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             {
                 pending: (state, action) => {
                     state.accountRequests.reqGetOverseasStockTradingInquireBalance = action.meta.requestId;
-                    // console.log(`[reqGetOverseasStockTradingInquireBalance] pending`);
                     state.balance.state = "pending";
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireBalance !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquireBalance] fulfilled`, `action.payload`, action.payload);
                     state.balance = { ...action.payload, state: "fulfilled" };
                 },
                 rejected: (state, action) => {
@@ -905,12 +873,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireCcnl !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquireCcnl] fulfilled`, `action.payload`, action.payload);
                     state.ccnl = { ...action.payload, state: "fulfilled", orderQuery: action.meta.orderQuery };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireCcnl !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquireCcnl] rejected`);
                     state.ccnl.state = "rejected";
                 },
             }
@@ -937,12 +903,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
                 },
                 fulfilled: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireNccs !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquireNccs] fulfilled`, `action.payload`, action.payload);
                     state.nccs = { ...action.payload, state: "fulfilled", orderQuery: action.meta.orderQuery };
                 },
                 rejected: (state, action) => {
                     if (state.accountRequests.reqGetOverseasStockTradingInquireNccs !== action.meta.requestId) return;
-                    // console.log(`[reqGetOverseasStockTradingInquireNccs] rejected`);
                     state.nccs.state = "rejected";
                 },
             }
@@ -953,12 +917,9 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[reqGetQuotationsSearchInfo] pending`);
                     state.searchInfo = { ...initialState.searchInfo, state: "pending" };
-                    // state.koreaInvestmentApproval.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[reqGetQuotationsSearchInfo] fulfilled`, `action.payload`, action.payload);
                     const json = action.payload;
                     state.searchInfo = { ...json, state: "fulfilled" };
                 },
@@ -974,13 +935,10 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
             },
             {
                 pending: (state) => {
-                    // console.log(`[reqGetQuotationsPriceDetail] pending`);
                     state.priceDetail = initialState.priceDetail;
                     state.state = "pending";
-                    // state.koreaInvestmentApproval.state = "pending";
                 },
                 fulfilled: (state, action) => {
-                    // console.log(`[reqGetQuotationsPriceDetail] fulfilled`, `action.payload`, action.payload);
                     const json = action.payload;
                     state.priceDetail = json;
                     state.state = "fulfilled";
@@ -994,7 +952,6 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
     }),
 
     selectors: {
-        // getKoreaInvestmentBalanceSheet: (state) => state.koreaInvestmentBalanceSheet,
         getKoreaInvestmentUsMaretSearchInfo: (state) => state.searchInfo,
         getKoreaInvestmentUsMaretPriceDetail: (state) => state.priceDetail,
         getKoreaInvestmentUsMaretBalance: (state) => state.balance,
@@ -1008,15 +965,12 @@ export const koreaInvestmentUsMarketSlice = createAppSlice({
 
         getKoreaInvestmentUsOrder: (state) => state.usOrder,
 
-        // getKoreaInvestmentUsMarketDailyChartPrice: (state) => state.dailyChartPrice,
         getKoreaInvestmentUsMarketDailyPrice: (state) => state.dailyPrice,
     }
 });
 export const { reqGetOverseasPriceQuotationsDailyPrice } = koreaInvestmentUsMarketSlice.actions;
 export const { getKoreaInvestmentUsMarketDailyPrice } = koreaInvestmentUsMarketSlice.selectors;
 
-// export const { reqGetOverseasPriceQuotationsInquireDailyChartPrice } = koreaInvestmentUsMarketSlice.actions;
-// export const { getKoreaInvestmentUsMarketDailyChartPrice } = koreaInvestmentUsMarketSlice.selectors;
 
 export const { reqPostOrderUs } = koreaInvestmentUsMarketSlice.actions;
 export const { getKoreaInvestmentUsOrder } = koreaInvestmentUsMarketSlice.selectors;

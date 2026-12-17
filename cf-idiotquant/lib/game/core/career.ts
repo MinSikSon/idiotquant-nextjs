@@ -22,39 +22,21 @@
 import type { ChapterSummary, EndReason } from "./types";
 import type { SituationFacts } from "./situations";
 
-/** 회차를 넘어 남는 이력. */
 export interface Career {
-    /** 끝까지 간 판 수. */
     runs: number;
-    /** 끝낸 챕터 수. 판을 넘어 더해진다. */
     chapters: number;
-    /** 어떻게 끝났는가 — 넷을 각각 몇 번. */
     endings: Record<EndReason, number>;
-    /**
-     * 받은 보수의 합. **여태 「번」 돈이지 「갚은」 돈이 아니다.**
-     *
-     * 보수가 빚에서 자동으로 깎이던 동안에는 둘이 같은 값이었다. 이제 보수는 지갑으로
-     * 들어오고 갚는 것은 내가 누를 때만 일어나므로(`core/wallet.ts`), 번 것과 갚은 것이
-     * 갈린다 — 갚은 쪽은 `repaid` 다.
-     */
     feePaid: number;
-    /** 지갑에서 빚으로 실제로 넣은 돈의 합. **이쪽이 「여태 갚은 빚」이다.** */
     repaid: number;
-    /** 알바로 번 돈의 합. 버티는 데 쓴 하루가 몇 번이었는지가 여기 남는다. */
     wageEarned: number;
-    /** 판이 끝났을 때 남아 있던 빚 중 가장 적었던 값. 아직 한 판도 안 끝냈으면 null. */
     leastDebt: number | null;
-    /** 챕터를 끝냈을 때의 에너지 중 가장 높았던 값. */
     bestEnergy: number;
-    /** 챕터를 끝냈을 때의 자산 중 가장 컸던 값. */
     bestEquity: number;
     /** 근거를 대고 권한 횟수, 그중 잃은 횟수. */
     thesisPlays: number;
     thesisLosses: number;
-    /** 근거 없이 권해서 번 횟수, 잃은 횟수. */
     blindGains: number;
     blindLosses: number;
-    /** 손절이 발동한 횟수. */
     stopHits: number;
 }
 
@@ -93,8 +75,6 @@ export function normalizeCareer(raw: unknown): Career {
         chapters: int(o.chapters),
         endings: {
             debtCleared: int(e.debtCleared), debtRemains: int(e.debtRemains),
-            // 옛 저장은 이 끝을 `trustLost` 로 적었다. 이름만 바뀌었을 뿐 같은 끝이라
-            // 세어 둔 횟수를 버리지 않는다.
             burnout: int(e.burnout ?? e.trustLost), ruined: int(e.ruined),
         },
         feePaid: int(o.feePaid),
@@ -111,17 +91,14 @@ export function normalizeCareer(raw: unknown): Career {
     };
 }
 
-/** 빚을 갚았다. 챕터 끝이 아니라 **누를 때마다** 쌓인다. */
 export function recordRepay(c: Career, amount: number): Career {
     return { ...c, repaid: c.repaid + Math.max(0, Math.floor(amount)) };
 }
 
-/** 알바를 했다. 이것도 누를 때마다 쌓인다. */
 export function recordWage(c: Career, amount: number): Career {
     return { ...c, wageEarned: c.wageEarned + Math.max(0, Math.floor(amount)) };
 }
 
-/** 한 챕터가 끝났다. **판이 이어지는 중에도 쌓인다** — 도중에 그만둬도 남는다. */
 export function recordChapter(c: Career, sum: ChapterSummary): Career {
     return {
         ...c,
@@ -132,12 +109,6 @@ export function recordChapter(c: Career, sum: ChapterSummary): Career {
     };
 }
 
-/**
- * 한 판이 끝났다. **`facts` 가 비워지기 직전에 접는 자리다.**
- *
- * 한 판 동안 쌓인 사실을 이력에 더한다. 이 함수를 부른 뒤에 `regress()` 가 돌면
- * `facts` 는 사라지지만 합은 남는다.
- */
 export function recordRun(c: Career, reason: EndReason, f: SituationFacts, debt: number): Career {
     const left = Math.max(0, Math.round(debt));
     return {
@@ -153,12 +124,6 @@ export function recordRun(c: Career, reason: EndReason, f: SituationFacts, debt:
     };
 }
 
-/**
- * 근거를 댄 쪽과 감으로 지른 쪽 중 어느 쪽이 더 맞았는가. 표본이 없으면 null.
- *
- * 이 게임이 하는 말이 「근거가 값어치가 있다」인데, 그것이 사실인지는 여태 아무도 셀 수
- * 없었다. 이력이 쌓이면 사람이 직접 센다.
- */
 export function hitRate(wins: number, losses: number): number | null {
     const n = wins + losses;
     return n > 0 ? wins / n : null;

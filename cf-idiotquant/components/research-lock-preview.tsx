@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { LetterPick } from "@/lib/letterPick";
 import type { SearchedPick } from "@/lib/server/searchedPick";
 
-/** 메일 링크 없이 들어오면 그리는 가상 종목. */
 const SAMPLE: LetterPick = { ticker: "", name: "", price: 25_000, fair: 30_000, date: null, us: false };
 
 function LockedCard({ title, label, children }: { title: string; label: string; children: ReactNode }) {
@@ -47,7 +46,6 @@ function FairGap({ price, fair, money, t, day }: {
     </>;
 }
 
-/** 결론 카드만 열고 나머지 장은 가린 종목 분석 화면. 버튼은 화면 아래에 고정한다. */
 export default async function ResearchLockPreview({ pick, action }: { pick: LetterPick | SearchedPick | null; action: ReactNode }) {
     const t = await getTranslations("common.lockPreview");
     const searched = pick && "scan" in pick ? pick : null;

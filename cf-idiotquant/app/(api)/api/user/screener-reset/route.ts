@@ -30,7 +30,6 @@ async function context(req: Request) {
     return { error: null, userId, db: database, day: kstDay(Date.now()), limit: resetLimit(await getResearchAccess(userId)) };
 }
 
-/** 오늘 쓴 초기화 횟수와 하루 한도. */
 export async function GET(req: Request) {
     const c = await context(req);
     if (c.error) return c.error;
@@ -38,7 +37,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ used: row?.used ?? 0, limit: c.limit }, { headers: NO_STORE });
 }
 
-/** 초기화 한 번을 쓴다. 한도 안에서만 올라가고, 다 썼으면 429. */
 export async function POST(req: Request) {
     const c = await context(req);
     if (c.error) return c.error;

@@ -26,13 +26,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     return { title, description, robots: { index: false }, openGraph: { title, description }, twitter: { title, description } };
 }
 
-/** 공유받은 투자 빌드. 로그인 없이 메일 구독자와 같은 조건(상위 5종목)으로 보여 주고, 빌드를 바꾸거나 더 보려면 가입하게 한다. */
 export default async function SharedBuildPage(props: Props) {
     const shared = await readShared(props);
     if (!shared) notFound();
     const { country, build } = shared;
     const { share } = await props.searchParams;
-    // 메일 발송과 같은 계정으로 읽는다. 받는 사람이 보는 종목은 구독자가 메일로 받는 종목과 같다.
     const picks = await loadMailingScan(country, "member-mailing").then(rows => mailingPicks(rows, country, build)).catch(() => null);
     const signup = `/mailing?${new URLSearchParams({ preference: `${country}:${buildDigits(build)}` })}`;
     const rest = picks ? picks.count - picks.stocks.length : 0;
