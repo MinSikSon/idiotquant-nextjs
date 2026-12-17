@@ -2407,6 +2407,7 @@
     "distributed": "Split the group's accrued budget evenly.",
     "ruleSaved": "Trading rules saved.",
     "ruleSaveFailed": "Failed to save the rules.",
+    "tradingLoadFailed": "Couldn't load automated trading information.",
     "nav": {
       "assets": "Assets",
       "trading": "Auto-trading",

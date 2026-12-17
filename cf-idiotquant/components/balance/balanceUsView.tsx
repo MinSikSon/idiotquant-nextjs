@@ -88,7 +88,7 @@ import { MobileOrderList } from "./mobileOrderList";
 import { BalanceShell } from "@/components/balance/balanceShell";
 import {
   useToast,
-  SectionHeader, SectionPanel, EmptyRow, AccountSelector,
+  SectionHeader, SectionPanel, EmptyRow, AccountSelector, TradingLoadError,
   UsdKpiCard, MetricChip, TableHeader, OrderTabAction, OrderSectionIcon,
   PnlIcon, pnlValueColor,
   fmtUsd, fmtKrw, formatTime,
@@ -354,8 +354,6 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   // "보여줄 데이터가 아직 없는가" 하나여야 한다. 응답이 오면 tot_asst_amt 는 "0" 이라도
   // 문자열이라 truthy 다 — 잔고가 정말 0인 계좌도 스켈레톤에 갇히지 않는다.
   const isFirstLoad = !out3?.tot_asst_amt;
-  // "init"(요청 전)을 빼면 진입 1초쯤 뒤 자동매매 탭이 뒤늦게 끼어들면서 탭 바가 밀린다.
-  // 조회에 실패했을 때만 감춘다 — 그 전까지는 자리를 지켜 탭 바가 흔들리지 않게.
   const hasCapital = usCapital.state !== "rejected";
 
   // 추가 지표
@@ -383,7 +381,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const activeOrderQuery = viewerTab === "ccnl" ? kiCcnl : kiNccs;
   const navSections: NavSection[] = [
     { id: "section-kpi", label: t("nav.assets"), icon: <Wallet size={14} /> },
-    ...(hasCapital ? [{ id: "section-stocks", label: t("nav.trading"), icon: <Bot size={14} /> }] : []),
+    { id: "section-stocks", label: t("nav.trading"), icon: <Bot size={14} /> },
     { id: "section-orders", label: compactDesktop ? t("nav.orders") : t("nav.overseasOrders"), icon: <ClipboardList size={14} /> },
     { id: "section-account", label: t("nav.account"), icon: <KeyRound size={14} /> },
   ];
@@ -733,7 +731,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
                 {(tradingView === "receipts" || tradingView === "targets") && activity(tradingView)}
               </>}
             </SectionPanel>
-          ) : null,
+          ) : <TradingLoadError onRetry={reloadCapital} />,
         },
         {
           id: "section-conditions",

@@ -9,7 +9,7 @@ import { listTradingAccounts } from "@/lib/features/algorithmTrade/tradingAccoun
 import { defaultPortfolioKey, saveRepresentativePortfolio, useRepresentativePortfolio } from "@/lib/features/algorithmTrade/representativePortfolio";
 import {
   Loader2, CheckCircle2, Clock, ArrowUpRight, ArrowDownRight,
-  RefreshCw, Activity, InboxIcon, Check, ChevronDown, Key, Star,
+  RefreshCw, Activity, AlertCircle, InboxIcon, Check, ChevronDown, Key, Star,
 } from "lucide-react";
 import { DetailHelp } from "./detailHelp";
 import { cn } from "@/lib/utils";
@@ -530,6 +530,23 @@ export function SectionPanel({ id, children, className, summary, hasError }: { i
     >
       {summary ? <details className="group/section" open={hasError || undefined}><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-neutral-900 dark:text-neutral-100 [&::-webkit-details-marker]:hidden">{summary}<ChevronDown size={16} className="shrink-0 text-neutral-400 transition-transform group-open/section:rotate-180" /></summary><div className="pt-3">{children}</div></details> : children}
     </section>
+  );
+}
+
+export function TradingLoadError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("balanceView");
+  return (
+    <SectionPanel id="section-stocks">
+      <div className="flex flex-wrap items-center gap-3 p-3">
+        <p role="status" className="flex flex-1 items-start gap-2 text-sm font-semibold">
+          <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />
+          {t("tradingLoadFailed")}
+        </p>
+        <button type="button" onClick={onRetry} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold">
+          {t("retry")}
+        </button>
+      </div>
+    </SectionPanel>
   );
 }
 

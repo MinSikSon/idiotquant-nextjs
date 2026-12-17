@@ -2407,6 +2407,7 @@
     "distributed": "그룹의 적립 예산을 균등 분배했습니다.",
     "ruleSaved": "트레이딩 조건이 저장되었습니다.",
     "ruleSaveFailed": "조건 저장에 실패했습니다.",
+    "tradingLoadFailed": "자동매매 정보를 불러오지 못했습니다.",
     "nav": {
       "assets": "자산",
       "trading": "자동매매",
