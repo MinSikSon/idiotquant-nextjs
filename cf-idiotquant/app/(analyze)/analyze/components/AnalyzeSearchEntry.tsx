@@ -66,6 +66,7 @@ export default function AnalyzeSearchEntry() {
         <div data-analyze-search role="search" aria-label={search('title')} className={cn(ANALYZE_WIDTH, styles.entry, styles.searchRow, styles.searchField, styles.entrySearch)}>
           <h2 className={styles.entryHeading}>{t('entryHeading')}</h2>
           <SearchAutocomplete validCorpNameArray={data?.allTickers ?? EMPTY_TICKERS} stockNames={stockNames}
+            useFullStockIndex={!!data && !data.hasSearchOverrides}
             onSearchButton={select} onQueryChange={() => setInvalid(false)} loading={catalog === undefined}
             placeHolder={search('analyzePlaceholder')} />
           {invalid && <p role="alert" className="mt-2 text-sm">{t('invalidStock')}</p>}

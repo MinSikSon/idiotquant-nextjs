@@ -13,7 +13,7 @@ const getChosung = (str: string) => {
     return result;
 };
 
-const disassembleHangul = (str: string) => {
+export const disassembleHangul = (str: string) => {
     const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
     const JOONG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
     const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -51,6 +51,7 @@ type SearchEntry = SearchTerm & { text: string; aliases: SearchTerm[] };
 
 function searchTerm(text: string): SearchTerm {
     const lower = text.toLowerCase();
+    if (!/[가-힣]/.test(lower)) return { lower, chosung: lower, disassembled: lower };
     return { lower, chosung: getChosung(lower), disassembled: disassembleHangul(lower) };
 }
 

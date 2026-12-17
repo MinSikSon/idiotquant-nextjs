@@ -5,12 +5,14 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 import { buildStockSearchIndex, findStockSuggestions } from '../lib/utils/stockSuggestions.ts';
+import type { SimdStockSearch } from '../lib/utils/stockSearchSimd/index.ts';
 
 function harness(extra: Record<string, unknown> = {}) {
   const slots: any[] = [];
   let cursor = 0;
   let rendering = false;
   let renderAgain = false;
+  let simdSearch: SimdStockSearch | undefined;
   const selected: string[] = [];
   const jsx = (type: unknown, props: unknown) => ({ type, props });
   const output = { exports: {} as any };
@@ -41,6 +43,7 @@ function harness(extra: Record<string, unknown> = {}) {
           return slots[index].value;
         },
         useEffect() {},
+        useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
         useRef: () => ({ current: null }),
         useId: () => 'search-test',
       };
@@ -49,6 +52,10 @@ function harness(extra: Record<string, unknown> = {}) {
       if (name === '@/lib/ui-controls') return { CONTROL_ICON_BUTTON_CLS: '' };
       if (name === '@/components/pageHeader') return { PAGE_PRIMARY_ACTION_CLS: '' };
       if (name === '@/lib/utils/stockSuggestions') return { buildStockSearchIndex, findStockSuggestions };
+      if (name === '@/lib/utils/stockSearchSimd/client') return {
+        getNoSimdStockSearch: () => undefined,
+        getSimdStockSearch: () => simdSearch,
+      };
       if (name === '@/lib/utils') return { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') };
       if (name === 'lucide-react') return { Search: 'Search', CornerDownLeft: 'Enter', X: 'X' };
       throw new Error(`Unexpected import: ${name}`);
@@ -89,6 +96,7 @@ function harness(extra: Record<string, unknown> = {}) {
     search: () => nodes(tree).find(node => node.type === 'button' && node.props.children === '검색').props,
     setOptions(value: string[]) { props.validCorpNameArray = value; render(); },
     setValue(value: string) { props.value = value; render(); },
+    loadSimd(search: SimdStockSearch) { simdSearch = search; render(); },
   };
 }
 
@@ -126,6 +134,16 @@ test('한글 조합 Enter는 검색하지 않고 Escape는 후보만 닫고 검�
   assert.equal(app.input()['aria-expanded'], false);
   assert.equal(app.input().value, '삼성');
   assert.equal(app.input()['aria-activedescendant'], undefined);
+});
+
+test('SIMD 로드로 검색 결과가 그대로 교체되면 방향키 선택을 유지한다', () => {
+  const app = harness({ useFullStockIndex: true });
+  app.type('삼성');
+  app.key('ArrowDown');
+  app.loadSimd(() => ({ suggestions: ['삼성전자', '삼성전기'] }));
+  assert.equal(app.input()['aria-activedescendant'], 'search-test-suggestion-0');
+  app.key('Enter');
+  assert.deepEqual(app.selected, ['삼성전자']);
 });
 
 test('부모가 검색어 또는 후보 목록을 바꾸면 이전 키보드 선택으로 검색하지 않는다', () => {

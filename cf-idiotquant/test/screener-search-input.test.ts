@@ -20,6 +20,7 @@ function render(value: string, inModal = false) {
             useState: (initial: unknown) => [hook++ === 1 ? true : initial, () => {}],
             useMemo: (factory: () => unknown) => factory(),
             useEffect: () => {},
+            useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
             useId: () => 'screener-search',
             useRef: () => ({ current: { blur() {}, focus() {} } }),
         },
@@ -30,6 +31,7 @@ function render(value: string, inModal = false) {
         '@/lib/ui-controls': { CONTROL_ICON_BUTTON_CLS: '' },
         '@/components/pageHeader': { PAGE_PRIMARY_ACTION_CLS: '' },
         '@/lib/utils/stockSuggestions': { buildStockSearchIndex, findStockSuggestions },
+        '@/lib/utils/stockSearchSimd/client': { getNoSimdStockSearch: () => undefined },
         'lucide-react': {},
     };
     const source = readFileSync(new URL('../components/searchAutoComplete.tsx', import.meta.url), 'utf8');
