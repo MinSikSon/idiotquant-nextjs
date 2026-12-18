@@ -260,6 +260,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
+.pointsBonus { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1.5px dashed var(--build-on-ink); border-radius: 999px; color: var(--build-on-ink); font-size: .75rem; font-weight: 750; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
 [data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }

@@ -7698,7 +7698,11 @@
     "previewMarketAll": "{market}をすべて見る",
     "chooseMarket": "どの市場の結果を見ますか？",
     "marketResults": "{market}の結果を見る",
-    "trialNoticeGuest": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。ログインするとポイントが{next}個に増えます。",
-    "trialNoticeMember": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。"
+    "signupBonus": "登録で +{points}",
+    "rewardSignup": "会員登録",
+    "rewardSignupHint": "ログインするだけですぐもらえます",
+    "rewardSignupAction": "登録して +{points}P",
+    "rewardRemaining": "あと{count}",
+    "rewardDone": "達成"
   }
 }

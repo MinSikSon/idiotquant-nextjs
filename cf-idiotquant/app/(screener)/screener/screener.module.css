@@ -740,6 +740,12 @@
 .discoveryRewards li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; }
 .discoveryRewards li small { display: block; font-size: .75rem; color: var(--service-muted); font-weight: 500; }
 .discoveryRewards li b { white-space: nowrap; color: var(--service-accent-ink); }
+.discoveryRewards li:has(.rewardBar) { flex-wrap: wrap; row-gap: 6px; }
+.rewardBar { flex-basis: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--service-line) 70%, transparent); overflow: hidden; }
+.rewardBar::before { content: ""; display: block; width: var(--progress); height: 100%; border-radius: inherit; background: var(--service-action); }
+.rewardSignup { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--service-action); border-radius: 10px; background: color-mix(in srgb, var(--service-action) 14%, transparent); color: var(--service-ink); font-size: .9375rem; font-weight: 800; text-decoration: none; }
+.rewardSignup small { display: block; font-size: .75rem; font-weight: 500; color: var(--service-muted); }
+.rewardSignup b { flex-shrink: 0; padding: 8px 12px; border-radius: 8px; background: var(--service-action); color: var(--service-action-ink); font-size: .8125rem; box-shadow: 0 3px 0 var(--service-ink); }
 .ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
 .ticketIcon { display: grid; width: 52px; height: 44px; place-items: center; background: var(--service-action); color: var(--service-action-ink); mask: radial-gradient(circle at left center, transparent 0 4px, #000 4.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, transparent 0 4px, #000 4.5px) right / 51% 100% no-repeat; border-radius: 7px; }
 .ticketToggle b { padding: 2px 6px; border-radius: 999px; background: var(--service-panel); color: var(--service-ink); font-size: .75rem; font-variant-numeric: tabular-nums; }

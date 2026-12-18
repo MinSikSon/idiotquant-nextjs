@@ -7698,7 +7698,11 @@
     "previewMarketAll": "{market} 전체 보기",
     "chooseMarket": "어느 시장 결과를 볼까요?",
     "marketResults": "{market} 결과 보기",
-    "trialNoticeGuest": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요. 로그인하면 포인트가 {next}개로 늘어요.",
-    "trialNoticeMember": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요."
+    "signupBonus": "가입하면 +{points}",
+    "rewardSignup": "회원 가입",
+    "rewardSignupHint": "로그인 한 번이면 바로 받아요",
+    "rewardSignupAction": "가입하고 +{points}P",
+    "rewardRemaining": "{count}개 남음",
+    "rewardDone": "달성"
   }
 }

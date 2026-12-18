@@ -7698,7 +7698,11 @@
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
     "marketResults": "{market} results",
-    "trialNoticeGuest": "You're trying it out with {points} points. Each build shows its top {count} stocks. Sign in to get {next} points.",
-    "trialNoticeMember": "Try a build with {points} points and see its top {count} stocks."
+    "signupBonus": "+{points} when you sign up",
+    "rewardSignup": "Sign up",
+    "rewardSignupHint": "One sign-in and it’s yours",
+    "rewardSignupAction": "Sign up · +{points}P",
+    "rewardRemaining": "{count} to go",
+    "rewardDone": "Done"
   }
 }
