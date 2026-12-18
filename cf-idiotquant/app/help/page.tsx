@@ -35,7 +35,7 @@ export default async function HelpPage() {
   const [session, locale, t] = await Promise.all([auth(), getLocale(), getTranslations('faq')]);
   const language = locale as Locale;
   const questions = questionsByTopic(serverMessages(language));
-  const publicTopics = topics.filter(topic => topic !== 'compare');
+  const publicTopics = topics.filter(topic => topic !== 'compare' && topic !== 'screener-legacy');
   const role = (session?.user as { role?: string } | undefined)?.role;
   const visibleTopics = role === 'admin' ? topics : publicTopics;
   const publicQuestions = new Map(publicTopics.flatMap(topic => questions[topic]).map(item => [item.q, item]));

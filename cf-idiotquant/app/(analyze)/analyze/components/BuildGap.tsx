@@ -86,7 +86,7 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
             </span>
             {preview.length > 0 && <span className={widgetStyles.buildPreview}>
                 {preview.map(check => <span key={check.skill} data-pass={check.pass}>
-                    <b>{words.icon(check.skill)}</b>
+                    <b data-long={words.icon(check.skill).length > 3 || undefined}>{words.icon(check.skill)}</b>
                     <span className="sr-only">{words.skillName(check.skill)} · {t(check.pass ? 'nowPass' : 'nowFail')}</span>
                 </span>)}
             </span>}

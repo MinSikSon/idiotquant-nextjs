@@ -25,7 +25,8 @@ export default auth((req: any) => {
     const isAdminOnly =
         path.startsWith("/admin") ||
         path.startsWith("/balance") ||
-        path === "/compare";
+        path === "/compare" ||
+        path === "/screener/legacy";
     if (isAdminOnly) {
         if (!isLoggedIn) return Response.redirect(new URL("/login", req.nextUrl));
         if (!isAdmin) return Response.redirect(new URL("/", req.nextUrl));
@@ -65,7 +66,6 @@ export default auth((req: any) => {
         path === "/analyze" ||
         path === "/share" ||
         path === "/screener" ||
-        path === "/screener/legacy" ||
         path === "/build" ||
         path === "/etfs" ||
         path === "/etfs/draft" ||

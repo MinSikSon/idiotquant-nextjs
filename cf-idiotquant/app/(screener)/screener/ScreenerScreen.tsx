@@ -1483,7 +1483,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
                         <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                     </div>
-                    {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
+                    {!trial && isAdmin && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
                 {!draftRecipe.progression && <div className={styles.progressionNotice}>
                     <span>{discoveryText('legacyProgressionNotice')}</span>

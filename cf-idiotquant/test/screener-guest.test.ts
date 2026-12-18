@@ -12,8 +12,11 @@ import * as worldcup from '@/app/(screener)/screener/worldcup';
 import * as discovery from '@/app/(screener)/screener/discovery';
 import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
+import * as buildWords from '@/app/(screener)/screener/buildWords';
+import * as savedBuild from '@/app/(screener)/screener/savedBuild';
+import * as trial from '@/app/(screener)/screener/trial';
 
-function screen(query = '', loggedIn = false, savedFilters = {}) {
+function screen(query = '', loggedIn = false, savedFilters = {}, { role, discoveryScreen }: { role?: string; discoveryScreen?: boolean } = {}) {
   const states: any[] = [];
   let cursor = 0;
   const pushes: string[] = [];
@@ -62,7 +65,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     '@/lib/utils/usStockNames': { useUsStockDirectory: () => null },
     'react/jsx-runtime': { jsx: element, jsxs: element, Fragment: 'Fragment' },
     'next/navigation': { useRouter: () => ({ push: (url: string) => pushes.push(url) }), useSearchParams: () => new URLSearchParams(query) },
-    'next-auth/react': { useSession: () => ({ data: loggedIn ? { user: { id: 'user' } } : null, status: loggedIn ? 'authenticated' : 'unauthenticated' }) },
+    'next-auth/react': { useSession: () => ({ data: loggedIn ? { user: { id: 'user', role } } : null, status: loggedIn ? 'authenticated' : 'unauthenticated' }) },
     '@/lib/investmentFlow': investmentFlow,
     '@/lib/viewAsUser': { useViewAsUser: () => false },
     '@/components/attendance': { useAttendance: () => null },
@@ -83,6 +86,9 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     './worldcup': worldcup,
     './build': build,
     './discovery': discovery,
+    './buildWords': buildWords,
+    './savedBuild': savedBuild,
+    './trial': trial,
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
     './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild', BuildUsageGuide: 'BuildUsageGuide' },
     './components/useBuildResets': { useBuildResets: () => ({ left: null, consume: async () => false }) },
@@ -99,7 +105,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
   const script = ts.transpileModule(`${source}\nexport { ScreenerContent };`, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText;
-  const output = { exports: {} as { ScreenerContent: () => any } };
+  const output = { exports: {} as { ScreenerContent: (props?: { discovery?: boolean }) => any } };
   runInNewContext(script, {
     module: output, exports: output.exports, URLSearchParams, console,
     window: { location: { search: query }, history: { replaceState() {} }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
@@ -121,7 +127,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
       nodes.push(node);
       visit(node.props?.children);
     }
-    visit(output.exports.ScreenerContent());
+    visit(output.exports.ScreenerContent({ discovery: discoveryScreen }));
   }
   render();
   return { render, pushes, requests, effects, nodes: () => nodes, find: (type: string) => nodes.find(node => node.type === type) };
@@ -205,6 +211,13 @@ test('관리자가 아니면 종목 비교를 고를 수 없다', () => {
   assert.equal(page.nodes().find(node => node.props?.['aria-label'] === '선택한 종목 비교'), undefined);
 });
 
+
+test('기존 스크리너 링크는 관리자에게만 보인다', () => {
+  const legacyLink = (role?: string) => screen('', true, {}, { role, discoveryScreen: true }).nodes()
+    .find(node => typeof node.props?.href === 'string' && node.props.href.startsWith('/screener/legacy'));
+  assert.equal(legacyLink('user'), undefined);
+  assert.ok(legacyLink('admin'));
+});
 
 test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원하고 복귀 주소도 짧게 유지한다', () => {
   const page = screen('w=kaabu', false, { maxper: 5, sectors: ['없는 업종'], filter: 'liked', country: 'US' });
