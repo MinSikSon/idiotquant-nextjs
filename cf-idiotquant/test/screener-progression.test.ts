@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, applyDiscovery, applyDiscoveryLevel, canReachProgression, changeCondition,
-    discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, progressionRecords,
+    PROGRESSION_RECIPE, applyDiscovery, applyDiscoveryLevel, canReachProgression, canReachRecipe, changeCondition,
+    discoveryCode, discoveryPoints, recipePoints, migrateDiscoveryRecipe, discoveryRecipeFor, discoverySkillsFor, progressionRecords, switchStrategy, EMPTY_RECIPE,
     progressionRewards, readDiscoveryCode, withDiscoveryBuild, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD, type ConditionId } from '@/app/(screener)/screener/build';
@@ -75,4 +75,57 @@ test('아직 도달할 수 없는 목표 보상으로 초기 체험 한도를 �
     assert.equal(canReachProgression(recipe.build, 5), false);
     assert.equal(withinTrialPoints(recipe, false), false);
     assert.equal(canReachProgression(recipe.build, 7), true);
+});
+
+
+test('기존 투자 포인트를 보존하면서 세밀한 단계로 변환한다', () => {
+    const legacy: DiscoveryRecipe = { strategy: null, build: { ...EMPTY_BUILD, pbr: 2, ncav: 2, profit: 1, roe: 2 } };
+    const migrated = migrateDiscoveryRecipe('KR', legacy, 7);
+    assert.ok(migrated?.progression);
+    assert.deepEqual([migrated.build.pbr, migrated.build.ncav, migrated.build.roe], [4, 4, 6]);
+    assert.equal(recipePoints(migrated), 7);
+    assert.equal(recipePoints(migrated, 'value'), 4);
+    const rows = [
+        { ticker: 'A', pbr: .6, ncav_ratio: 1.1, eps: 1, roe: 12 },
+        { ticker: 'B', pbr: .8, ncav_ratio: 1.1, eps: 1, roe: 12 },
+        { ticker: 'C', pbr: .6, ncav_ratio: .9, eps: 1, roe: 12 },
+    ];
+    for (const country of ['KR', 'US'] as const) {
+        assert.deepEqual(applyDiscovery(rows, country, migrated), applyDiscovery(rows, country, legacy));
+    }
+    const upgraded = withDiscoveryBuild(migrated, { ...migrated.build, pbr: 5 });
+    assert.equal(recipePoints(upgraded), 8);
+    assert.ok(canReachRecipe(upgraded, 7));
+    assert.ok(withinTrialPoints(upgraded, true));
+    assert.equal(withinTrialPoints(upgraded, false), false);
+    assert.ok(discoveryCode('US', upgraded).startsWith('4.u.'));
+    const restored = readDiscoveryCode(discoveryCode('US', upgraded));
+    assert.equal(restored?.recipe.migration?.source, discoveryCode('KR', legacy));
+    assert.deepEqual(restored?.recipe, upgraded);
+    assert.equal(readDiscoveryCode(discoveryCode('KR', withDiscoveryBuild(upgraded, { ...upgraded.build, pbr: 3 }))), null);
+});
+
+test('시가총액 기존 Lv.3과 낮추거나 끈 조건을 양 시장에 보존한다', () => {
+    const legacy = applyDiscoveryLevel(applyDiscoveryLevel({
+        ...EMPTY_RECIPE,
+        build: { ...EMPTY_BUILD, mktcap: 3, pbr: 3 },
+    }, 'mktcap', 2), 'pbr', 0);
+    const migrated = migrateDiscoveryRecipe('US', legacy, 7);
+    assert.ok(migrated);
+    assert.equal(migrated.build.mktcap, 19);
+    assert.equal(migrated.build.pbr, 6);
+    assert.equal(migrated.applied?.mktcap, 3);
+    assert.equal(migrated.applied?.pbr, 0);
+    assert.equal(recipePoints(migrated), 6);
+    assert.equal(withinTrialPoints(migrated, false), false);
+    assert.equal(withinTrialPoints(migrated, true), true);
+    assert.deepEqual(readDiscoveryCode(discoveryCode('KR', migrated))?.recipe.applied, migrated.applied);
+});
+
+test('일치하는 새 단계가 없는 거래대금 조건과 기본 전략은 변환하지 않는다', () => {
+    const legacy = { ...EMPTY_RECIPE, build: { ...EMPTY_BUILD, mktcap: 1, liquid: 2 } };
+    assert.equal(migrateDiscoveryRecipe('KR', legacy, 7), null);
+    assert.equal(migrateDiscoveryRecipe('US', legacy, 7), null);
+    assert.equal(migrateDiscoveryRecipe('KR', applyDiscoveryLevel({ ...legacy, build: { ...legacy.build, liquid: 3 } }, 'liquid', 2), 7), null);
+    assert.equal(migrateDiscoveryRecipe('KR', switchStrategy(EMPTY_RECIPE, 's_rim'), 7), null);
 });
