@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
-import { readSavedScreenerBuild } from "@/app/(screener)/screener/savedBuild";
+import { readScreenerBuildSubmission, readStoredScreenerBuild, storedScreenerBuildCode } from "@/app/(screener)/screener/savedBuild";
 
 export const runtime = "edge";
 type D1DatabaseLike = {
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     if (!db) return NextResponse.json({ error: t("storageUnavailable") }, { status: 503 });
     await ensureTable(db);
     const row = await db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>();
-    return NextResponse.json({ build: readSavedScreenerBuild(row) }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ build: readStoredScreenerBuild(row) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(req: Request) {
@@ -44,11 +44,11 @@ export async function PUT(req: Request) {
     const { userId, db } = await getUserAndDb(req);
     if (!userId) return NextResponse.json({ error: t("signInRequired") }, { status: 401 });
     if (!db) return NextResponse.json({ error: t("storageUnavailable") }, { status: 503 });
-    const saved = readSavedScreenerBuild(await req.json().catch(() => null));
+    const saved = readScreenerBuildSubmission(await req.json().catch(() => null));
     if (!saved) return NextResponse.json({ error: t("invalidBuild") }, { status: 400 });
     await ensureTable(db);
     await db.prepare(`INSERT INTO user_screener_builds (user_id, code, view, updated_at) VALUES (?, ?, ?, strftime('%s', 'now'))
         ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, view = excluded.view, updated_at = excluded.updated_at`)
-        .bind(userId, saved.code, saved.view).run();
+        .bind(userId, storedScreenerBuildCode(saved), saved.view).run();
     return NextResponse.json({ build: saved });
 }
