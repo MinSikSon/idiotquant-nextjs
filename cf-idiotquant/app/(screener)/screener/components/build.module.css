@@ -260,9 +260,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsUsed { display: block; }
-.pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
-.pointsReset:disabled { opacity: .45; }
-.resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
 [data-activation] .node[data-inactive] .icon { background: var(--build-paper); color: var(--build-muted); box-shadow: 2px 3px var(--build-line); }
@@ -353,3 +350,20 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 @media (prefers-reduced-motion: reduce) {
   [data-activation] .node[data-switch-open] .nodeControl .icon, .switchTrack { animation: none; transition: none; }
 }
+
+.nodeLevel { margin-top: 6px; color: var(--build-muted); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.conditionControl { display: grid; gap: 8px; }
+.unlockGauge { display: flex; gap: 3px; }
+.unlockGauge i { flex: 1; min-width: 0; height: 6px; border-radius: 2px; background: var(--build-line); }
+.unlockGauge i[data-unlocked="true"] { background: var(--build-on); }
+.conditionHead, .nextUnlock { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.conditionHead label, .nextUnlock span { color: var(--build-muted); font-size: .8125rem; font-weight: 600; }
+.conditionHead strong { font-size: 1.125rem; font-weight: 800; text-align: right; }
+.conditionSlider { display: flex; align-items: center; gap: 10px; }
+.conditionSlider button { width: 44px; height: 44px; flex: none; border-radius: 8px; background: rgb(var(--service-muted-rgb) / 12%); color: var(--build-ink); font-size: 1.5rem; font-weight: 700; }
+.conditionSlider button:disabled { opacity: .35; }
+.conditionSlider input { min-width: 0; flex: 1; accent-color: var(--build-on); }
+.conditionBounds { display: flex; justify-content: space-between; margin-inline: 54px; font-size: .75rem; color: var(--build-muted); }
+.nextUnlock { border-top: 1px solid var(--build-line); padding-top: 8px; }
+.nextUnlock strong { color: var(--build-on-ink); font-size: .875rem; text-align: right; }
+.lastPointWarning { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: var(--build-on-face); color: var(--build-on-ink); font-size: .8125rem; font-weight: 650; }

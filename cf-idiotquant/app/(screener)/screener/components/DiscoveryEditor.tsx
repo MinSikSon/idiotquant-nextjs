@@ -6,11 +6,10 @@ import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
-    DISCOVERY_BASE_POINTS, DISCOVERY_TREES, EMPTY_RECIPE, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
+    discoveryCode, discoveryPoints, discoverySteps, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
 } from '../discovery';
 import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
-import type { BuildResets } from './useBuildResets';
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -18,7 +17,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, resets }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -28,7 +27,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     applyLabel?: string;
     guideRequest: number;
     points?: number;
-    resets: BuildResets;
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -53,19 +51,17 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         }}
         editor={{
             build: recipe.build,
-            basePoints: DISCOVERY_BASE_POINTS,
             translate: t,
             trees: DISCOVERY_TREES,
-            skills: discoverySkillsFor(country, recipe.strategy),
+            skills: discoverySkillsFor(country, recipe.strategy, recipe.progression),
             floor: id => conditionLevel(floor, id),
             usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
-            unlocked: conditionUnlocked,
-            changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level),
+            unlocked: (build, skill) => conditionUnlocked(build, skill, recipe.progression),
+            changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level, recipe.progression),
             pointsSpent: discoveryPoints,
+            earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title,
             sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
-            onReset: () => onChange(EMPTY_RECIPE),
-            resets,
             funnel: build => discoverySteps({ ...recipe, build }).map((step, index) => ({
                 label: step.tree ? t('funnelTree', { tree: words.tree(step.tree).label }) : index ? t('funnelStrategy') : t('funnelAll'),
                 count: countFor(step.recipe),

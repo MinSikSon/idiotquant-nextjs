@@ -729,24 +729,63 @@
     background: var(--service-panel);
     color: var(--service-ink);
 }
+.progressionNotice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; font-size: .8125rem; color: var(--service-muted); }
 .discoveryResults { scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); }
 
 .discoverySide { min-width: 0; display: grid; gap: 14px; margin-top: 14px; }
-.discoveryRecords { padding: 14px 16px; border: 1.5px solid var(--service-ink); border-radius: 14px; background: var(--service-panel); color: var(--service-ink); }
-.discoveryRecords h2 { margin-bottom: 10px; font-size: 1.0625rem; font-weight: 800; }
-.discoveryRecords ul { display: grid; gap: 8px; }
-.discoveryRecord {
-    display: grid; gap: 2px; padding: 8px 10px; border: 1px dashed var(--service-muted); border-radius: 6px;
-    background: linear-gradient(rgb(var(--service-line-rgb) / 40%) 1px, transparent 1px) 0 0 / 100% 20px;
+.discoveryRewards { padding: 14px 16px; border: 1px solid var(--service-line); border-radius: 12px; background: var(--service-panel); color: var(--service-ink); }
+.discoveryRewards h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; font-size: 1.0625rem; font-weight: 800; }
+.discoveryRewards h2 strong { color: var(--service-accent-ink); font-size: 1rem; }
+.discoveryRewards ul { display: grid; gap: 10px; }
+.discoveryRewards li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; }
+.discoveryRewards li small { display: block; font-size: .75rem; color: var(--service-muted); font-weight: 500; }
+.discoveryRewards li b { white-space: nowrap; color: var(--service-accent-ink); }
+.ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
+.ticketIcon { display: grid; width: 52px; height: 44px; place-items: center; background: var(--service-action); color: var(--service-action-ink); mask: radial-gradient(circle at left center, transparent 0 4px, #000 4.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, transparent 0 4px, #000 4.5px) right / 51% 100% no-repeat; border-radius: 7px; }
+.ticketToggle b { padding: 2px 6px; border-radius: 999px; background: var(--service-panel); color: var(--service-ink); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.ticketDialog { border: 0; background: transparent; color: var(--service-ink); padding: 0; max-width: min(100vw, 440px); max-height: 90dvh; width: 100%; margin: auto; }
+.ticketDialog::backdrop { background: rgb(0 0 0 / 50%); backdrop-filter: blur(3px); }
+.ticketDialogInner { background: var(--service-panel); border-radius: 14px; padding: 16px; overflow: auto; max-height: 90dvh; }
+.ticketDialogHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ticketDialogHead h2 { font-size: 1.125rem; font-weight: 800; }
+.ticketDialogHead h2:focus { outline: none; }
+.ticketDialogHead button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--service-ink); border: 0; box-shadow: none; background: none; }
+.ticketTotal { text-align: right; margin: 4px 0 10px; font-size: .875rem; font-weight: 750; color: var(--service-accent-ink); }
+.ticketGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ticketItem { display: grid; place-items: center; min-height: 54px; background: rgb(var(--service-muted-rgb) / 12%); color: var(--service-muted); border-radius: 5px; font-weight: 800; font-size: 1.125rem; }
+.ticketItem[data-found="true"] { background: #334749; color: #f1dfb8; }
+.ticketItem button { width: 100%; min-height: 54px; display: flex; align-items: stretch; text-align: left; overflow: hidden; border-radius: inherit; border: 0; box-shadow: none; background: transparent; }
+.ticketItem button strong { flex: 1; align-self: center; padding: 8px 9px; font-size: .875rem; line-height: 1.3; word-break: keep-all; }
+.ticketItem button span { display: grid; width: 28px; flex-shrink: 0; place-items: center; color: #263638; background: #e7ad5e; }
+.ticketHint { margin-top: 16px; padding: 4px 0; color: var(--service-muted); font-size: .875rem; font-weight: 600; }
+.collectionCard { margin: 8px auto 0; max-width: 310px; background: #f4ebda; color: #263638; border-radius: 12px; overflow: hidden; border: 2px solid #263638; box-shadow: 0 3px 0 #172125; }
+.collectionPortrait { position: relative; height: 218px; overflow: hidden; background: #bba889; }
+.collectionPortrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 8%; filter: sepia(.24); }
+.collectionPortrait strong { position: absolute; inset: auto 0 0; padding: 8px 12px; background: #263638ef; color: #f1dfb8; font-size: 1rem; }
+.collectionStub { display: grid; gap: 9px; padding: 14px; }
+.collectionPortrait + .collectionStub { border-top: 2px dashed #a08254; }
+.collectionTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.collectionTitle h3 { font-size: 1.5rem; font-weight: 850; line-height: 1.2; }
+.collectionTitle b { background: #263638; color: #e7ad5e; padding: 7px; border-radius: 4px; font-size: 1rem; white-space: nowrap; }
+.collectionTitle b small { font-size: .7rem; }
+.collectionRecipeLabel { font-size: .75rem; color: #785a35; font-weight: 750; }
+.collectionRecipe { display: flex; flex-wrap: wrap; gap: 5px; }
+.collectionRecipe li { padding: 5px 8px; background: #e7ad5e; border-radius: 4px; font-size: .75rem; font-weight: 750; }
+.collectionStub blockquote { border-top: 1px solid #b8a17e; padding-top: 10px; font-weight: 700; font-size: .9375rem; }
+.collectionStub cite { font-size: .7rem; color: #766347; font-style: normal; }
+.collectionStub cite a { text-decoration: underline; }
+:global(.dark) .collectionCard { background: #293331; color: #f1dfb8; }
+:global(.dark) .collectionRecipe li { color: #263638; }
+:global(.dark) .collectionStub cite, :global(.dark) .collectionRecipeLabel { color: #e7ad5e; }
+@media (max-width: 1279px) {
+    .ticketToggle { position: fixed; right: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; min-height: 44px; }
+    .ticketToggleLabel { display: none; }
+    .ticketToggle b { position: absolute; top: -7px; right: -3px; border: 1px solid var(--service-line); }
 }
-.discoveryRecord[data-state="clue"] { border-style: solid; }
-.discoveryRecord[data-state="open"] { border-style: solid; background: var(--service-accent); color: var(--service-accent-ink); }
-.discoveryRecord small { color: var(--service-muted); font-size: .75rem; font-weight: 750; }
-.discoveryRecord[data-state="open"] small { color: inherit; }
-.discoveryRecord strong { font-size: 1rem; font-weight: 800; }
-.discoveryRecord[data-state="open"] strong { font-size: 1.125rem; }
-.discoveryRecord p { font-size: .8125rem; }
-
+@media (max-width: 767px) {
+    .ticketDialog { margin: auto 0 0; max-width: 100vw; max-height: 85dvh; }
+    .ticketDialogInner { max-height: 85dvh; border-radius: 16px 16px 0 0; padding: 14px 14px max(20px, env(safe-area-inset-bottom)); }
+}
 .discoveryPreview { display: none; }
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
