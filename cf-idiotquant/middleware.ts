@@ -60,7 +60,6 @@ export default auth((req: any) => {
         path === "/search" ||
         path === "/mailing/onboarding" ||
         path === "/mailing" ||
-        path === "/api/mailing-preview" ||
         path === "/api/screener-trial" ||
         path === "/quant" ||
         path === "/analyze" ||

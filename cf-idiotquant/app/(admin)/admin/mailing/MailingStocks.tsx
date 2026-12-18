@@ -7,8 +7,7 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/pageHeader";
 import { apiRequest } from "@/lib/features/apiRequest";
-import { mailingMarkets, parseMailingPreference } from "@/lib/mailingPreferences";
-import { activeBuild, buildName } from "@/app/(screener)/screener/build";
+import { mailingMarkets } from "@/lib/mailingPreferences";
 
 type DestinationUsage = {
     registered: number;
@@ -17,16 +16,15 @@ type DestinationUsage = {
     addresses: { email: string; verified: boolean }[];
 };
 type SubscriberSummary = {
-    subscribers: { recipient: string; preference: string; verified: boolean | null; matched: number }[];
+    subscribers: { recipient: string; preference: string | null; verified: boolean | null; matched: number }[];
 };
 
 type Translate = ReturnType<typeof useTranslations<"admin.mailing">>;
 
-function preferenceLabel(preference: string, t: Translate) {
-    const parsed = parseMailingPreference(preference);
-    if (!parsed) return t("unknownCondition", { preference });
-    return [...mailingMarkets.filter(({ id }) => parsed.markets.includes(id)).map(({ id }) => t(`market.${id}`)),
-        buildName(activeBuild(parsed.build, parsed.applied), parsed.markets[0])].join(" · ");
+function preferenceLabel(preference: string | null, t: Translate) {
+    if (!preference) return t("buildPending");
+    const [markets, code] = preference.split(":");
+    return [...mailingMarkets.filter(({ id }) => markets.split(",").includes(id)).map(({ id }) => t(`market.${id}`)), code].join(" · ");
 }
 
 function subscriberFilter(preference: string | null, t: Translate) {

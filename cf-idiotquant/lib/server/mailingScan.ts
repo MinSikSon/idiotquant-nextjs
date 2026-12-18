@@ -2,8 +2,10 @@ import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(scr
 import { createTranslator } from "next-intl";
 import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
+import { DISCOVERY_TREES, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, discoveryTitle, applyDiscovery, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
+import ko from "../../messages/ko.json" with { type: "json" };
 import en from "../../messages/en.json" with { type: "json" };
 import ja from "../../messages/ja.json" with { type: "json" };
 import nasdaq from "../../public/data/usStockSymbols/nasdaq_full_tickers.json" with { type: "json" };
@@ -93,6 +95,48 @@ export function mailingPicks(rows: ScanRow[], country: Market, build: Build, loc
         funnel: funnelSteps(build).map(step => ({
             label: !t || !words ? step.label : step.tree ? `+ ${words.tree(step.tree).label}` : t("funnelAll"),
             count: filterMailingScan(rows, country, activeBuild(step.build, applied)).length,
+        })),
+    };
+}
+
+const SLOT_ORDER = { left: 0, center: 1, right: 2 } as const;
+
+function discoveryTranslator(locale: MailingLocale): BuildTranslate {
+    const messages = { ko, en, ja }[locale];
+    const discovery = createTranslator({ locale, messages, namespace: "discovery" });
+    const fallback = createTranslator({ locale, messages, namespace: "investmentBuild" }) as unknown as BuildTranslate;
+    return (key, values) => discovery.has(key as never) ? (discovery as unknown as BuildTranslate)(key, values) : fallback(key, values);
+}
+
+export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: DiscoveryRecipe, locale: MailingLocale = "ko") {
+    const recipe = discoveryRecipeFor(country, saved);
+    const t = discoveryTranslator(locale);
+    const words = buildWords(t, country);
+    const { total, ranked } = topDiscovery(rows, country, recipe, words.reasons);
+    const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
+    const unlocked = (skill: (typeof skills)[number]) => conditionUnlocked(recipe.build, skill, recipe.progression);
+    const active = (skill: (typeof skills)[number]) => unlocked(skill)
+        ? Math.min(conditionLevel(recipe.build, skill.id), recipe.applied?.[skill.id] ?? Infinity) : 0;
+    const strategy = recipe.strategy && (({ ko, en, ja }[locale].strategies as Record<string, { label: string }>)[recipe.strategy]?.label ?? recipe.strategy);
+    return {
+        count: total,
+        stocks: ranked.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
+            ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
+        screener: `/screener?r=${discoveryCode(country, recipe)}`,
+        name: discoveryTitle(recipe.build, strategy, tree => words.tree(tree).label, t("unnamed")),
+        points: discoveryPoints(recipe.build),
+        conditions: skills.flatMap(skill => active(skill) > 0 ? [words.levelLabel(skill, active(skill) - 1)] : []),
+        trees: DISCOVERY_TREES.map(tree => ({
+            ...words.tree(tree), points: discoveryPoints(recipe.build, tree),
+            tiers: ([1, 2, 3] as const).map(tier => skills.filter(skill => skill.tree === tree && skill.tier === tier)
+                .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
+                .map(skill => ({ icon: words.icon(skill.id), level: conditionLevel(recipe.build, skill.id),
+                    max: skill.levels(country).length, locked: !unlocked(skill) })))
+                .filter(tier => tier.length),
+        })),
+        funnel: discoverySteps(recipe).map((step, index) => ({
+            label: step.tree ? t("funnelTree", { tree: words.tree(step.tree).label }) : index ? t("funnelStrategy") : t("funnelAll"),
+            count: applyDiscovery(rows, country, step.recipe).length,
         })),
     };
 }

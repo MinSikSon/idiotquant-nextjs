@@ -9,7 +9,6 @@ import {
     EMPTY_BUILD, SKILLS, TRIAL_POINTS, buildFilters, canRaise, isUnlocked, lower, maxLevel, raise, spentPoints,
 } from "@/app/(screener)/screener/build";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
-import { mailingPreference } from "@/lib/mailingPreferences";
 import styles from "./MorningPreview.module.css";
 import mailing from "./mailing.module.css";
 
@@ -45,8 +44,7 @@ export default function MorningPreview({ signedIn, focusHeading }: {
     const preview = matches.slice(0, 2);
     const metric = level && (selected.id === "per" || selected.id === "ncav") ? selected.id : "pbr";
     const Seal = { pbr: Tags, per: Coins, ncav: Scale }[metric];
-    const settings = signedIn && build === initialBuild;
-    const href = settings ? "/mailing" : { pathname: "/mailing", query: { preference: mailingPreference(["KR", "US"], build) } };
+    const href = "/screener?mailing=1";
 
     return (
         <div className={styles.layout}>
@@ -116,7 +114,7 @@ export default function MorningPreview({ signedIn, focusHeading }: {
             </article>
             <div className={styles.action}>
                 <Link href={href} className={`service-button ${mailing.control} ${mailing.primary}`}>
-                    {t(settings ? "mailSettings" : "morning.subscribe")} <ArrowRight aria-hidden />
+                    {t(signedIn ? "mailSettings" : "morning.subscribe")} <ArrowRight aria-hidden />
                 </Link>
                 {!signedIn && <p>{t("morning.delivery")}</p>}
             </div>

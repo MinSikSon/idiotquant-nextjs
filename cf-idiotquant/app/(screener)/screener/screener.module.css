@@ -786,6 +786,25 @@
     .ticketDialog { margin: auto 0 0; max-width: 100vw; max-height: 85dvh; }
     .ticketDialogInner { max-height: 85dvh; border-radius: 16px 16px 0 0; padding: 14px 14px max(20px, env(safe-area-inset-bottom)); }
 }
+.mailToggle { position: fixed; left: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
+.mailIcon { display: grid; width: 52px; height: 44px; place-items: center; border-radius: 7px; background: var(--service-action); color: var(--service-action-ink); }
+.mailToggle[data-on="true"]::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--service-canvas); border-radius: 50%; background: #16a34a; }
+.mailRows { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 4px; }
+.mailRows dt, .mailRows dd { padding: 11px 0; border-bottom: 1px solid var(--service-line); font-size: .875rem; }
+.mailRows dt { padding-right: 16px; color: var(--service-muted); white-space: nowrap; }
+.mailRows dd { min-width: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.mailRows input { width: 100%; min-height: 40px; padding: 0 10px; border: 1.5px solid var(--service-ink); border-radius: 8px; background: var(--service-panel); color: var(--service-ink); font-weight: 600; text-align: right; }
+.mailState { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+.mailState[data-state="verified"] { background: rgb(22 163 74 / 14%); color: #15803d; }
+.mailState[data-state="pending"] { border: 1px dashed var(--service-ink); color: var(--service-ink); }
+:global(.dark) .mailState[data-state="verified"] { color: #4ade80; }
+.mailNote { margin: 12px 0; color: var(--service-muted); font-size: .8125rem; line-height: 1.5; }
+.mailActions { display: flex; align-items: center; gap: 8px; }
+.mailActions > :first-child { flex: 1; }
+.mailStatus { margin-top: 10px; font-size: .875rem; overflow-wrap: anywhere; }
+@media (min-width: 1280px) {
+    .mailToggle { left: 24px; bottom: 24px; }
+}
 .discoveryPreview { display: none; }
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }

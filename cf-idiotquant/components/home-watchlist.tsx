@@ -54,7 +54,7 @@ export function HomeWatchlist() {
 
     const alertBenefits = (
         <div className="flex flex-wrap gap-x-3">
-            <Link href="/mailing" className="service-button-quiet inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-ink">
+            <Link href="/screener?mailing=1" className="service-button-quiet inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-ink">
                 {t("memberMailing")}<ArrowRight size={16} aria-hidden="true" />
             </Link>
         </div>
