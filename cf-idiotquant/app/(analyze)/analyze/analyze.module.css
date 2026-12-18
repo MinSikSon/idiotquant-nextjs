@@ -688,9 +688,10 @@
   border-radius: 50%;
   background: var(--service-panel);
   font-size: .68rem;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   text-align: center;
 }
+.buildPreview b[data-long] { font-size: .56rem; letter-spacing: -.02em; }
 .buildPreview [data-pass="true"] b {
   border-style: solid;
   background: var(--service-action);
