@@ -1625,14 +1625,20 @@
     "testAccepted": "送信リクエストを受け付けました。送信先 {recipient}",
     "testFailed": "テストメールを送信できませんでした。しばらくしてからお試しください。",
     "testUnknown": "リクエストは受け付けましたが、送信完了を確認できませんでした。",
-    "signIn": "ログインして購読",
-    "signInHint": "ログインすると、保存した投資ビルドの銘柄を毎朝メールで受け取れます。",
     "loadError": "メール設定を読み込めませんでした。",
     "reload": "再読み込み",
     "subscribed": "購読しました。",
     "unsubscribed": "購読を解除しました。",
     "verifySent": "認証メールを送りました。リンクを開いてアドレスを確認してください。",
-    "confirmed": "受信アドレスを認証しました。"
+    "confirmed": "受信アドレスを認証しました。",
+    "guestNote": "確認メールのリンクを開くと、翌日の午前9時(韓国時間)から届きます。同じリンクでビルドの変更や解除ができます。",
+    "guestSubscribe": "メールで購読する",
+    "guestSent": "確認メールを送りました。リンクを開くと購読が始まります。",
+    "guestChange": "このビルドに変更",
+    "guestChangeSent": "確認メールを送りました。リンクを開くとビルドが変わります。",
+    "guestPending": "確認待ち",
+    "signupBonus": "会員登録でポイント +{points}",
+    "signupAction": "登録する"
   },
   "investmentBuild": {
     "title": "自分の投資ビルド",
@@ -7698,7 +7704,11 @@
     "previewMarketAll": "{market}をすべて見る",
     "chooseMarket": "どの市場の結果を見ますか？",
     "marketResults": "{market}の結果を見る",
-    "trialNoticeGuest": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。ログインするとポイントが{next}個に増えます。",
-    "trialNoticeMember": "お試し中です。ポイント{points}個でビルドを組めて、銘柄はビルドごとに上位{count}件まで見られます。"
+    "signupBonus": "登録で +{points}",
+    "rewardSignup": "会員登録",
+    "rewardSignupHint": "ログインするだけですぐもらえます",
+    "rewardSignupAction": "登録して +{points}P",
+    "rewardRemaining": "あと{count}",
+    "rewardDone": "達成"
   }
 }

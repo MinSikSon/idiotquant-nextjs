@@ -25,6 +25,7 @@ export type BuildEditorOptions = {
     skills: readonly Skill<ConditionId>[];
     pointsSpent: (build: Build, tree?: TreeId) => number;
     earnedPoints?: (build: Build) => number;
+    signupBonus?: number;
     blocked?: boolean;
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
@@ -198,6 +199,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
+            {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
     </>;
     const marketCounts = marketCountFor?.(build);

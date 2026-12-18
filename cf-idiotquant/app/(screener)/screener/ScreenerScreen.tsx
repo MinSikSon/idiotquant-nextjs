@@ -477,6 +477,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points));
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
     const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
+    const [guestMailingToken] = useState(() => discovery ? rawSearchParams.get('guest') : null);
+    const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
     const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
     const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
     const viewAsUser = useViewAsUser();
@@ -1492,23 +1494,23 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         {discoveryText('resumeProgression')}
                     </button>}
                 </div>}
-                {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
-                    {discoveryText(isLoggedIn ? 'trialNoticeMember' : 'trialNoticeGuest',
-                        { points: basePoints, count: TRIAL_PICKS, next: trialPoints(true) })}
-                </p>}
                 {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
                     <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} blocked={progressionIneligible} marketCountFor={marketCountFor}
+                        signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
-                        <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />
+                        <DiscoveryRecords country={country} recipe={draftRecipe} points={points}
+                            signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
+                            current={{ code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country }}
+                            guestToken={guestMailingToken} signupBonus={signupBonus}
                             onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
                             initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
                             onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />

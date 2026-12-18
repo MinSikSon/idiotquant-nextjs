@@ -1625,14 +1625,20 @@
     "testAccepted": "Request received. Sending to {recipient}",
     "testFailed": "Could not send the test mail. Please try again later.",
     "testUnknown": "The request was received, but we could not confirm delivery.",
-    "signIn": "Sign in to subscribe",
-    "signInHint": "Sign in to get stocks from your saved investment build every morning.",
     "loadError": "Could not load your mail settings.",
     "reload": "Reload",
     "subscribed": "You're subscribed.",
     "unsubscribed": "You've unsubscribed.",
     "verifySent": "Verification email sent. Open its link to confirm your address.",
-    "confirmed": "Your address is verified."
+    "confirmed": "Your address is verified.",
+    "guestNote": "Open the link in the confirmation email and mail starts the next day at 9 AM (KST). The same link lets you change your build or unsubscribe.",
+    "guestSubscribe": "Subscribe by email",
+    "guestSent": "We sent a confirmation email. Open its link to start.",
+    "guestChange": "Use this build",
+    "guestChangeSent": "We sent a confirmation email. Open its link to switch builds.",
+    "guestPending": "Awaiting confirmation",
+    "signupBonus": "Sign up for +{points} points",
+    "signupAction": "Sign up"
   },
   "investmentBuild": {
     "title": "My build",
@@ -7698,7 +7704,11 @@
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
     "marketResults": "{market} results",
-    "trialNoticeGuest": "You're trying it out with {points} points. Each build shows its top {count} stocks. Sign in to get {next} points.",
-    "trialNoticeMember": "Try a build with {points} points and see its top {count} stocks."
+    "signupBonus": "+{points} when you sign up",
+    "rewardSignup": "Sign up",
+    "rewardSignupHint": "One sign-in and it’s yours",
+    "rewardSignupAction": "Sign up · +{points}P",
+    "rewardRemaining": "{count} to go",
+    "rewardDone": "Done"
   }
 }

@@ -89,7 +89,7 @@ export const SKILLS: readonly Skill[] = [
 ];
 
 export const BUILD_POINTS = 10;
-export const TRIAL_POINTS = { guest: 5, member: 7 } as const;
+export const TRIAL_POINTS = { guest: 5, member: 8 } as const;
 export const MAILING_PICKS_PER_MARKET = 5;
 export const BUILD_MAX_POINTS = 15;
 export type Build = Record<SkillId, number> & Partial<Record<Exclude<ConditionId, SkillId>, number>>;

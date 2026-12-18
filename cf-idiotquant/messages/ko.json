@@ -1625,14 +1625,20 @@
     "testAccepted": "발송 요청을 접수했어요. 수신 주소 {recipient}",
     "testFailed": "테스트 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.",
     "testUnknown": "발송 요청은 접수됐지만 완료 여부를 확인하지 못했습니다.",
-    "signIn": "로그인하고 구독하기",
-    "signInHint": "로그인하면 저장한 투자 빌드의 종목을 매일 아침 메일로 받아요.",
     "loadError": "메일 수신 설정을 불러오지 못했습니다.",
     "reload": "다시 불러오기",
     "subscribed": "메일을 구독했어요.",
     "unsubscribed": "구독을 해지했어요.",
     "verifySent": "인증 메일을 보냈어요. 메일의 링크를 열어 주소를 확인해 주세요.",
-    "confirmed": "수신 주소를 인증했어요."
+    "confirmed": "수신 주소를 인증했어요.",
+    "guestNote": "인증 메일의 링크를 열면 다음 날 오전 9시부터 보내요. 그 링크에서 빌드를 바꾸거나 해지할 수 있어요.",
+    "guestSubscribe": "이메일로 구독하기",
+    "guestSent": "인증 메일을 보냈어요. 메일의 링크를 열면 구독이 시작돼요.",
+    "guestChange": "지금 빌드로 바꾸기",
+    "guestChangeSent": "인증 메일을 보냈어요. 메일의 링크를 열면 빌드가 바뀌어요.",
+    "guestPending": "인증 대기",
+    "signupBonus": "회원 가입하면 포인트 +{points}",
+    "signupAction": "가입하기"
   },
   "investmentBuild": {
     "title": "내 투자 빌드",
@@ -7698,7 +7704,11 @@
     "previewMarketAll": "{market} 전체 보기",
     "chooseMarket": "어느 시장 결과를 볼까요?",
     "marketResults": "{market} 결과 보기",
-    "trialNoticeGuest": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요. 로그인하면 포인트가 {next}개로 늘어요.",
-    "trialNoticeMember": "체험 중이에요. 포인트 {points}개로 빌드를 찍어 보고, 종목은 빌드마다 상위 {count}개까지 볼 수 있어요."
+    "signupBonus": "가입하면 +{points}",
+    "rewardSignup": "회원 가입",
+    "rewardSignupHint": "로그인 한 번이면 바로 받아요",
+    "rewardSignupAction": "가입하고 +{points}P",
+    "rewardRemaining": "{count}개 남음",
+    "rewardDone": "달성"
   }
 }

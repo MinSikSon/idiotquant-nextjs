@@ -20,11 +20,12 @@ test("체험 결과는 맞는 종목을 모두 세고 상위 종목만 싣는다
     assert.equal(result.counts[discoveryCode("KR", EMPTY_RECIPE)], rows.length, "하단 바는 빌드 코드로 종목 수를 찾는다");
 });
 
-test("비로그인은 5포인트, 무료 회원은 7포인트까지 쓴다", () => {
+test("비로그인은 5포인트, 무료 회원은 가입 보상 3포인트를 더해 8포인트까지 쓴다", () => {
     assert.equal(trialPoints(false), 5);
-    assert.equal(trialPoints(true), 7);
+    assert.equal(trialPoints(true), 8);
     assert.equal(withinTrialPoints(ncavWith({ profit: 1 }), false), true, "NCAV 4 + 1 = 5");
     assert.equal(withinTrialPoints(ncavWith({ profit: 2 }), false), false, "NCAV 4 + 2 = 6");
     assert.equal(withinTrialPoints(ncavWith({ profit: 3 }), true), true, "NCAV 4 + 3 = 7");
-    assert.equal(withinTrialPoints(ncavWith({ profit: 2, clean: 2 }), true), false, "NCAV 4 + 4 = 8");
+    assert.equal(withinTrialPoints(ncavWith({ profit: 2, clean: 2 }), true), true, "NCAV 4 + 4 = 8");
+    assert.equal(withinTrialPoints(ncavWith({ profit: 3, clean: 2 }), true), false, "NCAV 4 + 5 = 9");
 });

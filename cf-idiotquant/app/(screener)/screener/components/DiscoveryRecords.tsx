@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
+import Link from 'next/link';
 import { Check, Ticket, X } from 'lucide-react';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { buildWords } from '../buildWords';
@@ -10,10 +11,11 @@ import styles from '../screener.module.css';
 
 const GRAHAM = new Set<DiscoveryStrategy>(['near_ncav', 'ncav', 'graham_number']);
 
-export function DiscoveryRecords({ country, recipe, points }: {
+export function DiscoveryRecords({ country, recipe, points, signup }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     points: number;
+    signup?: { bonus: number; done: boolean };
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -31,12 +33,17 @@ export function DiscoveryRecords({ country, recipe, points }: {
 
     return <>
         {recipe.progression && <section className={styles.discoveryRewards} aria-labelledby="discovery-rewards-title">
-            <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{rewards.earned} P</strong></h2>
+            <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{rewards.earned + (signup?.done ? signup.bonus : 0)} P</strong></h2>
+            {signup && !signup.done && <Link className={styles.rewardSignup} href={`/login?${new URLSearchParams({ callbackUrl: '/screener' })}`}>
+                <span>{t('rewardSignup')}<small>{t('rewardSignupHint')}</small></span>
+                <b>{t('rewardSignupAction', { points: signup.bonus })}</b>
+            </Link>}
             <ul>
+                {signup?.done && <RewardGoal label={t('rewardSignup')} points={signup.bonus} have={1} need={1} />}
                 <li><span>{t('rewardDiscover')}<small>{t('rewardDiscovered', { count: rewards.discovered })}</small></span><b>+2 P</b></li>
-                <li><span>{t('rewardSkills')}<small>{Math.min(3, rewards.skilled)} / 3</small></span><b>{rewards.skilled >= 3 && '✓ '}+1 P</b></li>
-                <li><span>{t('rewardCollection')}<small>{Math.min(3, rewards.discovered)} / 3</small></span><b>{rewards.discovered >= 3 && '✓ '}+2 P</b></li>
-                <li><span>{t('rewardCollectionSix')}<small>{Math.min(6, rewards.discovered)} / 6</small></span><b>{rewards.discovered >= 6 && '✓ '}+4 P</b></li>
+                <RewardGoal label={t('rewardSkills')} points={1} have={rewards.skilled} need={3} />
+                <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
+                <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
             </ul>
         </section>}
         <button type="button" className={styles.ticketToggle} aria-label={t('ticketOpen', { count: rewards.discovered, total: records.length })}
@@ -92,4 +99,15 @@ export function DiscoveryRecords({ country, recipe, points }: {
             </div>
         </dialog>
     </>;
+}
+
+function RewardGoal({ label, points, have, need }: { label: string; points: number; have: number; need: number }) {
+    const t = useDiscoveryText();
+    const reached = Math.min(have, need);
+    const done = reached === need;
+    return <li data-done={done}>
+        <span>{label}<small>{need > 1 && `${reached} / ${need} · `}{done ? t('rewardDone') : t('rewardRemaining', { count: need - reached })}</small></span>
+        <b>{done && '✓ '}+{points} P</b>
+        <i className={styles.rewardBar} style={{ '--progress': `${reached / need * 100}%` } as CSSProperties} aria-hidden="true" />
+    </li>;
 }
