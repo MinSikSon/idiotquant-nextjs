@@ -218,3 +218,14 @@ test('전략 기록은 빈 빌드에서 숨기고, 남은 한 포인트로 완�
     assert.equal(record(legacy)?.revealed, true);
     assert.equal(discoveryRecords(legacy, points).find(item => item.id === 'ncav'), undefined);
 });
+
+test('출석 레벨 포인트까지 쓴 빌드도 저장 코드로 다시 열린다', async () => {
+    const { PROGRESSION_RECIPE, PROGRESSION_SKILLS, discoveryCode, readDiscoveryCode, withDiscoveryBuild } = await import('@/app/(screener)/screener/discovery');
+    const build = { ...EMPTY_BUILD };
+    for (const skill of PROGRESSION_SKILLS) build[skill.id] = skill.levels('US').length;
+    const recipe = withDiscoveryBuild(PROGRESSION_RECIPE, build);
+    const started = performance.now();
+    const read = readDiscoveryCode(discoveryCode('US', recipe));
+    assert.ok(performance.now() - started < 200);
+    assert.deepEqual(read?.recipe.build, recipe.build);
+});

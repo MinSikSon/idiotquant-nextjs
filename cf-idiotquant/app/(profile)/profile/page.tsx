@@ -16,6 +16,8 @@ import { useStockSearchModal } from "@/components/stock-search-provider";
 import { passDaysLeft } from "@/lib/researchAccess";
 
 import { useClientQuery } from "@/lib/utils/clientQuery";
+import { AttendanceBar, useAttendance } from "@/components/attendance";
+import { ATTENDANCE_XP, BONUS_POINTS, daysToNextLevel } from "@/lib/attendance";
 
 type Nickname = { nickname?: string; canChange?: boolean; unlimited?: boolean; nextChangeAt?: number | null };
 
@@ -175,6 +177,7 @@ export default function ProfilePage() {
                             )}
                         </div>
                     </section>
+                    <AttendanceCard />
                     <section aria-labelledby="account-settings" className="divide-y divide-neutral-200 dark:divide-border-subtle-dark">
                         <h2 id="account-settings" className="border-t border-neutral-200 px-5 py-3 text-sm font-semibold dark:border-border-subtle-dark">{t("accountSettings")}</h2>
                         <div className="overflow-hidden">
@@ -428,5 +431,29 @@ export default function ProfilePage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+function AttendanceCard() {
+    const t = useTranslations("attendance");
+    const level = useAttendance();
+    if (!level) return null;
+    return (
+        <section aria-labelledby="attendance-level" className="mx-5 mb-5 rounded-xl border-[1.5px] border-[var(--service-ink)] bg-[var(--service-panel)] px-4 py-3.5 text-[var(--service-ink)]">
+            <div className="flex items-center justify-between gap-3">
+                <h2 id="attendance-level" className="text-sm font-extrabold">{t("level", { level: level.level })}</h2>
+                {level.nextBonus && <span className="rounded-full border border-dashed border-[var(--service-accent-ink)] bg-[var(--service-accent)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--service-accent-ink)]">
+                    {t("bonus", { level: level.nextBonus, points: BONUS_POINTS })}
+                </span>}
+            </div>
+            <AttendanceBar level={level} className="mt-2.5" />
+            <div className="mt-1.5 flex justify-between gap-3 text-xs tabular-nums text-[var(--service-muted)]">
+                {level.need ? <>
+                    <span>{level.xp} / {level.need} XP</span>
+                    <span>{t("daysToNext", { days: daysToNextLevel(level) })}</span>
+                </> : <span>{t("maxLevel")}</span>}
+            </div>
+            <p className="mt-2 text-xs text-[var(--service-muted)]">{t("howItWorks", { xp: ATTENDANCE_XP })}</p>
+        </section>
     );
 }

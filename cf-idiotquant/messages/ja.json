@@ -7703,6 +7703,21 @@
     "rewardSignupHint": "ログインするだけですぐもらえます",
     "rewardSignupAction": "登録して +{points}P",
     "rewardRemaining": "あと{count}",
-    "rewardDone": "達成"
+    "rewardDone": "達成",
+    "rewardAttendance": "出席レベル Lv.{level}",
+    "rewardAttendanceNext": "次のレベルまで{days}日 · Lv.{level} +{points}",
+    "rewardAttendanceDays": "次のレベルまで{days}日",
+    "rewardAttendanceMax": "最大レベル · 達成"
+  },
+  "attendance": {
+    "level": "出席レベル Lv.{level}",
+    "bonus": "Lv.{level} +{points} P",
+    "daysToNext": "次のレベルまで{days}日",
+    "maxLevel": "最大レベルに到達しました",
+    "howItWorks": "1日の最初のアクセスごとに +{xp} XP · レベルごとにビルドポイント +1、10レベルごとに +5",
+    "gained": "出席 +{xp} XP",
+    "toNext": "Lv.{level} · 次のレベルまで {xp} XP",
+    "levelUp": "Lv.{level} 達成!ビルドポイント +{points}",
+    "useInScreener": "スクリーナーですぐ使えます ›"
   }
 }

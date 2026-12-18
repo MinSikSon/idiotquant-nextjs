@@ -5,9 +5,9 @@ type Country = 'KR' | 'US';
 
 export const trialPoints = (signedIn: boolean) => TRIAL_POINTS[signedIn ? 'member' : 'guest'];
 
-export const withinTrialPoints = (recipe: DiscoveryRecipe, signedIn: boolean) => recipe.progression
-    ? canReachProgression(recipe.build, trialPoints(signedIn))
-    : discoveryPoints(recipe.build) <= trialPoints(signedIn);
+export const withinTrialPoints = (recipe: DiscoveryRecipe, signedIn: boolean, bonus = 0) => recipe.progression
+    ? canReachProgression(recipe.build, trialPoints(signedIn) + bonus)
+    : discoveryPoints(recipe.build) <= trialPoints(signedIn) + bonus;
 
 export function trialScan<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe) {
     const { total, ranked } = topDiscovery(rows, country, recipe);

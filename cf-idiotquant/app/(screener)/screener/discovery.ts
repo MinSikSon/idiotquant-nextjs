@@ -1,5 +1,6 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanTradingAmount } from '@/lib/utils/scanFinancials';
+import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
@@ -299,7 +300,7 @@ export function readDiscoveryCode(code: string | null) {
             if (flag) applied[skill.id] = flag - 1;
         }
         if (PROGRESSION_SKILLS.some(skill => conditionLevel(build, skill.id) > 0 && !conditionUnlocked(build, skill, true))
-            || !canReachProgression(build, discoveryBudget(BUILD_MAX_POINTS))) return null;
+            || !canReachProgression(build, discoveryBudget(BUILD_MAX_POINTS) + MAX_ATTENDANCE_POINTS)) return null;
         return { country: market === 'u' ? 'US' as const : 'KR' as const, recipe: withApplied(PROGRESSION_RECIPE, build, applied) };
     }
     const match = /^(1|2)\.([ku])\.([a-z_]+)\.(\d+)(?:\.([0-3]+))?$/.exec(code ?? '');
