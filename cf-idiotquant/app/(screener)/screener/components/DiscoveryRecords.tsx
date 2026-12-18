@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Check, Ticket, X } from 'lucide-react';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { buildWords } from '../buildWords';
-import { discoveryPoints, discoverySkillsFor, progressionRecords, progressionRewards, type DiscoveryRecipe, type DiscoveryStrategy } from '../discovery';
+import { recipePoints, discoverySkillsFor, progressionRecords, progressionRewards, type DiscoveryRecipe, type DiscoveryStrategy } from '../discovery';
 import { useDiscoveryText } from './DiscoveryEditor';
 import styles from '../screener.module.css';
 
@@ -86,7 +86,7 @@ export function DiscoveryRecords({ country, recipe, points }: {
                         </li>)}
                     </ul>
                     {Number.isFinite(next) && <p className={styles.ticketHint}>
-                        {t(points - discoveryPoints(recipe.build) >= next ? 'ticketHint' : 'ticketHintShort', { points: next })}
+                        {t(points - recipePoints(recipe) >= next ? 'ticketHint' : 'ticketHintShort', { points: next })}
                     </p>}
                 </>}
             </div>

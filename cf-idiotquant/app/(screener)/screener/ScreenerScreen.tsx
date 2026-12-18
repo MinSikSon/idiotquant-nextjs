@@ -44,9 +44,9 @@ import { trialPoints, withinTrialPoints } from "./trial";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { BuildPreview } from "./components/BuildPreview";
-import { readSavedScreenerBuild, type SavedScreenerBuild } from "./savedBuild";
+import { readSavedScreenerBuild, shouldRestoreSavedBuild, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, canReachProgression, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, canReachRecipe, discoveryBudget, discoveryCode, discoveryPoints, recipePoints, migrateDiscoveryRecipe, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -472,8 +472,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const accountId = session?.user?.id;
     const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
     const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
-    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
-    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
+    const progressionIneligible = !!draftRecipe.progression && !canReachRecipe(draftRecipe, basePoints);
+    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachRecipe(appliedRecipe, basePoints);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -985,6 +985,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
+    const [migrationConflict, setMigrationConflict] = useState<"resumable" | "blocked" | null>(null);
     useEffect(() => {
         if (!draftStorageKey || restoredDraftKey === draftStorageKey) return;
         const accountChanged = restoredDraftKey !== null;
@@ -993,12 +994,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             setAppliedRecipe(null);
             setBothMarkets(false);
             setRestoredBuild(false);
+            setMigrationConflict(null);
         }
         if (accountChanged || draftRecipe === PROGRESSION_RECIPE) {
             try {
                 const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
                 const restored = saved && readDiscoveryCode(saved.code);
-                if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
+                if (saved && restored?.recipe.progression) {
                     setDraftRecipe(restored.recipe);
                     setCountry(restored.country);
                     setBothMarkets(saved.view === 'both');
@@ -1019,26 +1021,41 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     if (!restoredBuild && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
         setRestoredBuild(true);
         const restored = readDiscoveryCode(savedBuild.data.build.code);
-        if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
+        if (restored && (draftRecipe === PROGRESSION_RECIPE || shouldRestoreSavedBuild(draftRecipe, restored.recipe)) && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
             setCountry(restored.country);
             setDraftRecipe(restored.recipe);
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
-    const startProgression = () => {
-        let next = PROGRESSION_RECIPE;
+    const migratedDraft = !draftRecipe.progression ? migrateDiscoveryRecipe(country, draftRecipe, basePoints) : null;
+    const startProgression = (resume = false) => {
+        if (!draftRecipe.progression && !migratedDraft && !resume) return;
+        let next = resume ? PROGRESSION_RECIPE : migratedDraft ?? PROGRESSION_RECIPE;
         let nextCountry = country;
         let nextView = bothMarkets;
         try {
             const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
             const restored = saved && readDiscoveryCode(saved.code);
-            if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
+            if (saved && restored?.recipe.progression && discoveryPoints(restored.recipe.build) > 0) {
+                if (trial && !withinTrialPoints(restored.recipe, isLoggedIn)) {
+                    setMigrationConflict("blocked");
+                    return;
+                }
+                if (migratedDraft && !resume) {
+                    setMigrationConflict("resumable");
+                    return;
+                }
                 next = restored.recipe;
                 nextCountry = restored.country;
                 nextView = saved.view === 'both';
+            } else if (migrationConflict && resume) {
+                return;
             }
             localStorage.setItem(progressStorageKey, JSON.stringify({ code: discoveryCode(nextCountry, next), view: nextView ? 'both' : nextCountry }));
-        } catch {}
+        } catch {
+            if (migrationConflict && resume) return;
+        }
+        setMigrationConflict(null);
         setDraftRecipe(next === PROGRESSION_RECIPE ? { ...next } : next);
         setAppliedRecipe(null);
         setCountry(nextCountry);
@@ -1069,7 +1086,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
     const points = basePoints + (draftRecipe.progression ? progressionRewards(draftRecipe).earned : 0);
-    const discoveryOverBudget = discovery && (progressionIneligible || discoveryPoints(draftRecipe.build) > points);
+    const discoveryOverBudget = discovery && (progressionIneligible || recipePoints(draftRecipe) > points);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1475,14 +1492,14 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
                 {!draftRecipe.progression && <div className={styles.progressionNotice}>
-                    <span>{discoveryText('legacyProgressionNotice')}</span>
-                    <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
-                        {discoveryText('startProgression')}
-                    </button>
+                    <span>{discoveryText(migrationConflict === 'blocked' ? 'legacyProgressionConflictBlocked' : migrationConflict ? 'legacyProgressionConflict' : migratedDraft ? 'legacyProgressionNotice' : 'legacyProgressionUnavailable')}</span>
+                    {(migrationConflict === 'resumable' || (!migrationConflict && migratedDraft)) && <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={() => startProgression(migrationConflict === 'resumable')}>
+                        {discoveryText(migrationConflict ? 'resumeProgression' : 'startProgression')}
+                    </button>}
                 </div>}
                 {progressionIneligible && <div className={styles.progressionNotice} role="status">
-                    <span>{discoveryText('progressionIneligible')}</span>
-                    {sharedDiscovery && !startedProgression && <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
+                    <span>{discoveryText(migrationConflict === 'blocked' ? 'legacyProgressionConflictBlocked' : 'progressionIneligible')}</span>
+                    {sharedDiscovery && !startedProgression && migrationConflict !== 'blocked' && <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={() => startProgression(true)}>
                         {discoveryText('resumeProgression')}
                     </button>}
                 </div>}

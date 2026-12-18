@@ -7570,8 +7570,11 @@
   },
   "discovery": {
     "lastPointWarning": "このレベルにポイントを使うと、ポイントがなくなり、新しい報酬も得られません。",
-    "startProgression": "新しい投資ビルドを開始",
-    "legacyProgressionNotice": "以前のビルドは共有リンクから再度開けます。",
+    "startProgression": "既存ビルドを引き続き強化",
+    "legacyProgressionNotice": "既存の投資段階と適用条件を維持したまま、細かい段階を解放できます。",
+    "legacyProgressionUnavailable": "既存の条件を維持するため、このビルドでは以前の段階を引き続き使用します。",
+    "legacyProgressionConflict": "細かい段階のビルドがすでにあります。このビルドを使い続けるか、ご自身の投資ビルドに戻れます。",
+    "legacyProgressionConflictBlocked": "現在のポイントでは進行中の細かい段階のビルドを開けないため、このビルドを維持します。",
     "progressionIneligible": "現在のポイントでは、このビルドの解放条件に到達できません。",
     "resumeProgression": "自分の投資ビルドに戻る",
     "rewardCollectionSix": "戦略6種類を収集",

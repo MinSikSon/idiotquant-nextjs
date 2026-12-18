@@ -7,7 +7,7 @@ import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    discoveryCode, recipePoints, discoverySteps, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
 } from '../discovery';
 import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
 
@@ -35,7 +35,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const floor = startingConditions(recipe.strategy);
     const presetChecks = recipe.strategy ? STRATEGY_SKILL_CHECKS[recipe.strategy] : {};
     const title = (build: DiscoveryRecipe['build']) => {
-        const groups = DISCOVERY_TREES.filter(tree => discoveryPoints(build, tree)).map(tree => words.tree(tree).label);
+        const groups = DISCOVERY_TREES.filter(tree => recipePoints({ ...recipe, build }, tree)).map(tree => words.tree(tree).label);
         return recipe.strategy ? [strategyText(recipe.strategy), ...groups].join(' · ') : groups.join(' · ') || t('unnamed');
     };
 
@@ -59,7 +59,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
             unlocked: (build, skill) => conditionUnlocked(build, skill, recipe.progression),
             changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level, recipe.progression),
-            pointsSpent: discoveryPoints,
+            pointsSpent: (build, tree) => recipePoints({ ...recipe, build }, tree),
             blocked,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title,

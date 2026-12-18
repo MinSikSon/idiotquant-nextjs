@@ -7570,8 +7570,11 @@
   },
   "discovery": {
     "lastPointWarning": "Spending this point leaves no points remaining and earns no new reward.",
-    "startProgression": "Start new investment build",
-    "legacyProgressionNotice": "You can reopen your old build from its shared link.",
+    "startProgression": "Upgrade existing build",
+    "legacyProgressionNotice": "Unlock finer levels while keeping your existing investments and active conditions.",
+    "legacyProgressionUnavailable": "This build continues to use the previous levels to preserve its existing conditions.",
+    "legacyProgressionConflict": "You already have a build with finer levels. Keep using this build or return to your investment build.",
+    "legacyProgressionConflictBlocked": "Your current points cannot open your ongoing finer-level build, so this build is preserved.",
     "progressionIneligible": "Your current points cannot reach this build's unlock requirements.",
     "resumeProgression": "Return to my investment build",
     "rewardCollectionSix": "Collect 6 strategies",

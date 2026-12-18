@@ -7570,8 +7570,11 @@
   },
   "discovery": {
     "lastPointWarning": "이 단계에 투자하면 남은 포인트가 없고 새 보상을 받지 못합니다.",
-    "startProgression": "새 투자 빌드 시작",
-    "legacyProgressionNotice": "기존 빌드는 공유 링크로 다시 열 수 있어요.",
+    "startProgression": "기존 빌드 이어서 강화",
+    "legacyProgressionNotice": "기존 투자 단계와 적용 조건을 유지한 채 세부 단계를 해금할 수 있어요.",
+    "legacyProgressionUnavailable": "이 빌드의 기존 조건을 유지하기 위해 이전 단계 체계를 계속 사용합니다.",
+    "legacyProgressionConflict": "이미 진행 중인 세부 단계 빌드가 있어요. 현재 빌드를 그대로 이용하거나 내 투자 빌드로 돌아갈 수 있습니다.",
+    "legacyProgressionConflictBlocked": "현재 포인트로 진행 중인 세부 단계 빌드를 열 수 없어 기존 빌드를 유지합니다.",
     "progressionIneligible": "현재 포인트로는 이 빌드의 해금 조건에 도달할 수 없어요.",
     "resumeProgression": "내 투자 빌드로 돌아가기",
     "rewardCollectionSix": "전략 6종 수집",

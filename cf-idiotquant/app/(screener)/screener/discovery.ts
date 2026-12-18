@@ -102,7 +102,7 @@ export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): D
     return country === 'US' || recipe.progression ? recipe : withDiscoveryBuild(recipe, { ...recipe.build, adr: 0, china: 0 });
 }
 
-export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; applied?: AppliedLevels; progression?: true };
+export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; applied?: AppliedLevels; progression?: true; migration?: { source: string; floor: Build; legacyBuild: Build } };
 export const EMPTY_RECIPE: DiscoveryRecipe = { strategy: null, build: EMPTY_BUILD };
 export const PROGRESSION_RECIPE: DiscoveryRecipe = { ...EMPTY_RECIPE, progression: true };
 export const conditionLevel = (build: Partial<Build>, id: ConditionId) => build[id] ?? 0;
@@ -124,8 +124,8 @@ export function startingConditions(strategy: DiscoveryRecipe['strategy']): Build
     return build;
 }
 
-const withApplied = ({ strategy, progression }: DiscoveryRecipe, build: Build, applied: AppliedLevels): DiscoveryRecipe => {
-    const recipe = { strategy, build, ...(progression ? { progression } : {}) };
+const withApplied = ({ strategy, progression, migration }: DiscoveryRecipe, build: Build, applied: AppliedLevels): DiscoveryRecipe => {
+    const recipe = { strategy, build, ...(progression ? { progression } : {}), ...(migration ? { migration } : {}) };
     return Object.keys(applied).length ? { ...recipe, applied } : recipe;
 };
 
@@ -153,6 +153,46 @@ export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {
 
 export function discoveryPoints(build: Build, tree?: TreeId) {
     return purchasedPoints(build, EMPTY_BUILD, tree);
+}
+
+export function recipePoints(recipe: DiscoveryRecipe, tree?: TreeId) {
+    const { migration } = recipe;
+    return migration
+        ? discoveryPoints(migration.legacyBuild, tree) + purchasedPoints(recipe.build, migration.floor, tree)
+        : discoveryPoints(recipe.build, tree);
+}
+
+function migrateLevel(skill: Skill<ConditionId>, level: number) {
+    if (level === 0) return 0;
+    const nextSkill = progressionSkillsById.get(skill.id)!;
+    const matches = (country: Country, index: number) =>
+        JSON.stringify(skill.levels(country)[level - 1]?.patch) === JSON.stringify(nextSkill.levels(country)[index].patch);
+    const index = nextSkill.levels('KR').findIndex((_, index) => matches('KR', index) && matches('US', index));
+    return index < 0 ? null : index + 1;
+}
+
+function migratedRecipe(source: string, recipe: DiscoveryRecipe): DiscoveryRecipe | null {
+    if (recipe.progression || recipe.strategy) return null;
+    const build = { ...EMPTY_BUILD };
+    const applied: AppliedLevels = {};
+    for (const skill of DISCOVERY_SKILLS) {
+        const level = conditionLevel(recipe.build, skill.id);
+        const floor = migrateLevel(skill, level);
+        const selected = migrateLevel(skill, recipe.applied?.[skill.id] ?? level);
+        if (floor === null || selected === null) return null;
+        build[skill.id] = floor;
+        if (selected < floor) applied[skill.id] = selected;
+    }
+    if (PROGRESSION_SKILLS.some(skill => conditionLevel(build, skill.id) > 0 && !conditionUnlocked(build, skill, true))) return null;
+    return withApplied({ ...PROGRESSION_RECIPE, migration: { source, floor: build, legacyBuild: recipe.build } }, build, applied);
+}
+
+export function migrateDiscoveryRecipe(country: Country, recipe: DiscoveryRecipe, base: number): DiscoveryRecipe | null {
+    if (!discoveryPoints(recipe.build) && !recipe.strategy) return PROGRESSION_RECIPE;
+    const source = discoveryCode(country, recipe);
+    const legacy = readDiscoveryCode(source);
+    const migrated = legacy && migratedRecipe(source, legacy.recipe);
+    return migrated && canReachRecipe(migrated, base) ? migrated : null;
 }
 
 export function conditionUnlocked(build: Build, { requires }: Skill<ConditionId>, progression = false): boolean {
@@ -249,6 +289,7 @@ export function topDiscovery<T extends Record<string, unknown>>(rows: T[], count
 export function discoverySteps(recipe: DiscoveryRecipe) {
     const { strategy, build } = recipe;
     const floor = startingConditions(strategy);
+    const previewRecipe = recipe.migration ? { ...recipe, migration: undefined } : recipe;
     const steps: { recipe: DiscoveryRecipe; tree?: TreeId }[] = [{ recipe: recipe.progression ? PROGRESSION_RECIPE : EMPTY_RECIPE }];
     if (strategy) steps.push({ recipe: withDiscoveryBuild(recipe, floor) });
     let partial = { ...floor };
@@ -258,19 +299,21 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
         for (const skill of DISCOVERY_SKILLS) {
             if (skill.tree === tree) partial[skill.id] = conditionLevel(build, skill.id);
         }
-        steps.push({ recipe: withDiscoveryBuild(recipe, partial), tree });
+        steps.push({ recipe: withDiscoveryBuild(previewRecipe, partial), tree });
     }
     return steps;
 }
 
-export function discoveryCode(country: Country, { strategy, build, applied, progression }: DiscoveryRecipe) {
+export function discoveryCode(country: Country, { strategy, build, applied, progression, migration }: DiscoveryRecipe) {
     if (progression) {
         const digits = PROGRESSION_SKILLS.map(skill => conditionLevel(build, skill.id).toString(36)).join('');
         const flags = PROGRESSION_SKILLS.map(skill => {
             const level = applied?.[skill.id];
             return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
         }).join('');
-        return `3.${country === 'US' ? 'u' : 'k'}.direct.${digits}.${flags}`;
+        return migration
+            ? `4.${country === 'US' ? 'u' : 'k'}.direct.${digits}.${flags}.${migration.source}`
+            : `3.${country === 'US' ? 'u' : 'k'}.direct.${digits}.${flags}`;
     }
     const digits = DISCOVERY_SKILLS.map(skill => conditionLevel(build, skill.id)).join('');
     const flags = DISCOVERY_SKILLS.map(skill => {
@@ -281,9 +324,13 @@ export function discoveryCode(country: Country, { strategy, build, applied, prog
 }
 
 export function readDiscoveryCode(code: string | null) {
-    const progress = /^3\.([ku])\.direct\.([0-9a-z]+)\.([0-9a-z]+)$/.exec(code ?? '');
+    const progress = /^(3|4)\.([ku])\.direct\.([0-9a-z]+)\.([0-9a-z]+)(?:\.((?:1|2)\.[ku]\.direct\.\d+(?:\.[0-3]+)?))?$/.exec(code ?? '');
     if (progress) {
-        const [, market, digits, flags] = progress;
+        const [, version, market, digits, flags, source] = progress;
+        if ((version === '4') !== !!source) return null;
+        const legacy = source ? readDiscoveryCode(source) : null;
+        const migrated = legacy && migratedRecipe(source, legacy.recipe);
+        if (source && !migrated) return null;
         if (digits.length !== PROGRESSION_SKILLS.length || flags.length !== PROGRESSION_SKILLS.length) return null;
         const build = { ...EMPTY_BUILD };
         const applied: AppliedLevels = {};
@@ -293,9 +340,10 @@ export function readDiscoveryCode(code: string | null) {
             if (build[skill.id]! > maxLevel(skill) || flag > build[skill.id]!) return null;
             if (flag) applied[skill.id] = flag - 1;
         }
+        const recipe = withApplied(migrated ?? PROGRESSION_RECIPE, build, applied);
         if (PROGRESSION_SKILLS.some(skill => conditionLevel(build, skill.id) > 0 && !conditionUnlocked(build, skill, true))
-            || !canReachProgression(build, discoveryBudget(BUILD_MAX_POINTS))) return null;
-        return { country: market === 'u' ? 'US' as const : 'KR' as const, recipe: withApplied(PROGRESSION_RECIPE, build, applied) };
+            || !canReachRecipe(recipe, discoveryBudget(BUILD_MAX_POINTS))) return null;
+        return { country: market === 'u' ? 'US' as const : 'KR' as const, recipe };
     }
     const match = /^(1|2)\.([ku])\.([a-z_]+)\.(\d+)(?:\.([0-3]+))?$/.exec(code ?? '');
     if (!match) return null;
@@ -372,7 +420,16 @@ export function progressionRewards(recipe: DiscoveryRecipe) {
 }
 
 export function canReachProgression(target: Build, base: number) {
-    const targetPoints = discoveryPoints(target);
+    return canReachRecipe({ ...PROGRESSION_RECIPE, build: target }, base);
+}
+
+export function canReachRecipe(recipe: DiscoveryRecipe, base: number) {
+    const target = recipe.build;
+    const floor = recipe.migration?.floor ?? EMPTY_BUILD;
+    if (recipe.migration && (discoveryPoints(recipe.migration.legacyBuild) > base
+        || DISCOVERY_SKILLS.some(skill => conditionLevel(target, skill.id) < conditionLevel(floor, skill.id)))) return false;
+    const spent = (build: Build) => recipePoints({ ...recipe, build });
+    const targetPoints = spent(target);
     const pointsFor = (build: Build) => base + progressionRewards({ ...PROGRESSION_RECIPE, build }).earned;
     if (targetPoints > pointsFor(target)) return false;
     const goals = Object.values(PROGRESSION_REQUIREMENTS).filter(required => hasRequirements(target, required));
@@ -400,13 +457,13 @@ export function canReachProgression(target: Build, base: number) {
         const next = goals.filter(goal => !hasRequirements(build, goal)).map(goal => merge(build, goal));
         const count = trained.filter(skill => conditionLevel(build, skill.id) > 0).length;
         if (count < 3) next.push(...diversity.filter(goal => !hasRequirements(build, goal)).map(goal => merge(build, goal)));
-        return next.some(candidate => discoveryPoints(candidate) <= budget && search(candidate));
+        return next.some(candidate => spent(candidate) <= budget && search(candidate));
     };
-    return search(EMPTY_BUILD);
+    return search(floor);
 }
 
 export function discoveryRecords(recipe: DiscoveryRecipe, points: number) {
-    if (recipe.progression) return progressionRecords(recipe).filter(record => record.revealed || (record.missing === 1 && discoveryPoints(recipe.build) < points));
+    if (recipe.progression) return progressionRecords(recipe).filter(record => record.revealed || (record.missing === 1 && recipePoints(recipe) < points));
 
     const build = recipe.strategy === 'quality_value'
         ? { ...recipe.build, pbr: Math.max(0, recipe.build.pbr - 1) }
