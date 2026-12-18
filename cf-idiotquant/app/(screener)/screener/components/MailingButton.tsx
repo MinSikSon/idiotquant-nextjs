@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Mail, X } from 'lucide-react';
@@ -9,7 +9,7 @@ import { apiRequest } from '@/lib/features/apiRequest';
 import { MAILING_PICKS_PER_MARKET } from '../build';
 import { buildWords } from '../buildWords';
 import { discoveryTitle, readDiscoveryCode } from '../discovery';
-import type { MarketView, SavedScreenerBuild } from '../savedBuild';
+import type { SavedScreenerBuild } from '../savedBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
 import styles from '../screener.module.css';
 
@@ -24,29 +24,13 @@ export type MailingSettings = {
 
 type Action = 'subscribe' | 'unsubscribe' | 'confirm' | 'check-verification' | 'send-now';
 type Status = { message: string; error: boolean };
-type GuestSubscription = { email: string; code: string | null; view: MarketView | null; pending: boolean };
 
 const TEST_POLL_LIMIT = 600_000;
-const GUEST_TOKEN_KEY = 'guest-mailing-token';
 
-function storedGuestToken() {
-    try { return localStorage.getItem(GUEST_TOKEN_KEY); } catch { return null; }
-}
-
-function storeGuestToken(token: string | null) {
-    try {
-        if (token) localStorage.setItem(GUEST_TOKEN_KEY, token);
-        else localStorage.removeItem(GUEST_TOKEN_KEY);
-    } catch {}
-}
-
-export function MailingButton({ signedIn, settings, saved, current, guestToken, signupBonus, onSettings, onReload, initialOpen, confirmToken, onSettled }: {
+export function MailingButton({ signedIn, settings, saved, onSettings, onReload, initialOpen, confirmToken, onSettled }: {
     signedIn: boolean;
     settings: MailingSettings | null | undefined;
     saved: SavedScreenerBuild | null;
-    current: SavedScreenerBuild;
-    guestToken: string | null;
-    signupBonus: number;
     onSettings: (settings: MailingSettings) => void;
     onReload: () => void;
     initialOpen: boolean;
@@ -64,37 +48,13 @@ export function MailingButton({ signedIn, settings, saved, current, guestToken, 
     const [token, setToken] = useState(confirmToken);
     const stopPolling = useRef<() => void>(() => {});
 
-    const [guestKey, setGuestKey] = useState<string | null>(null);
-    const [guest, setGuest] = useState<GuestSubscription | null>(null);
-
-    useEffect(() => {
-        if (signedIn) return;
-        const token = guestToken ?? storedGuestToken();
-        if (!token) return;
-        let active = true;
-        void apiRequest('/billing/guest-mailing', { method: 'POST', body: { action: guestToken ? 'confirm' : 'status', token, locale } })
-            .then(result => {
-                if (!active) return;
-                if (result.success) {
-                    storeGuestToken(token);
-                    setGuestKey(token);
-                    setGuest(result.data);
-                    if (guestToken) setStatus({ message: t('confirmed'), error: false });
-                } else if ([400, 404].includes(result.status)) storeGuestToken(null);
-            });
-        return () => { active = false; };
-    }, [signedIn, guestToken, locale, t]);
-
-    const guestSubscribed = Boolean(guest?.code);
-    const subscribed = signedIn ? Boolean(settings?.recipient && !settings.recipientNeedsVerification) : guestSubscribed;
-    const address = email ?? (signedIn ? settings?.pendingRecipient ?? settings?.recipient ?? settings?.accountEmail : guest?.email) ?? '';
-    const shown = signedIn ? saved : guest?.code && guest.view ? { code: guest.code, view: guest.view } : current;
-    const shownBuild = shown && readDiscoveryCode(shown.code);
-    const buildName = shownBuild && discoveryTitle(shownBuild.recipe.build,
-        shownBuild.recipe.strategy && strategyText(shownBuild.recipe.strategy),
-        tree => buildWords(discoveryText, shownBuild.country).tree(tree).label, discoveryText('unnamed'));
-    const markets = shown && (shown.view === 'both' ? ['KR', 'US'] as const : [shown.view]);
-    const buildChanged = guestSubscribed && (current.code !== guest?.code || current.view !== guest?.view);
+    const subscribed = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
+    const address = email ?? settings?.pendingRecipient ?? settings?.recipient ?? settings?.accountEmail ?? '';
+    const savedBuild = saved && readDiscoveryCode(saved.code);
+    const buildName = savedBuild && discoveryTitle(savedBuild.recipe.build,
+        savedBuild.recipe.strategy && strategyText(savedBuild.recipe.strategy),
+        tree => buildWords(discoveryText, savedBuild.country).tree(tree).label, discoveryText('unnamed'));
+    const markets = saved && (saved.view === 'both' ? ['KR', 'US'] as const : [saved.view]);
 
     const attach = useCallback((element: HTMLDialogElement | null) => {
         dialog.current = element;
@@ -156,32 +116,9 @@ export function MailingButton({ signedIn, settings, saved, current, guestToken, 
         if (message) setStatus({ message, error: false });
     };
 
-    const runGuest = async (action: 'subscribe' | 'unsubscribe') => {
-        if (pending) return;
-        setPending(action);
-        setStatus(null);
-        const body = action === 'subscribe'
-            ? { action, email: address.trim(), code: current.code, view: current.view, locale }
-            : { action, token: guestKey, locale };
-        const result = await apiRequest('/billing/guest-mailing', { method: 'POST', body });
-        setPending(null);
-        if (!result.success) {
-            setStatus({ message: result.error, error: true });
-            return;
-        }
-        if (action === 'unsubscribe') {
-            storeGuestToken(null);
-            setGuestKey(null);
-            setGuest(null);
-            setStatus({ message: t('unsubscribed'), error: false });
-            return;
-        }
-        setStatus({ message: result.data.status === 'cloudflare' ? t('pendingCloudflare') : t(guestSubscribed ? 'guestChangeSent' : 'guestSent'), error: false });
-    };
-
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        void (signedIn ? run('subscribe') : runGuest('subscribe'));
+        void run('subscribe');
     };
 
     const state = settings?.pendingRecipient ? 'pending' : subscribed ? 'verified' : settings?.recipientNeedsVerification ? 'pending' : null;
@@ -201,37 +138,9 @@ export function MailingButton({ signedIn, settings, saved, current, guestToken, 
                     <button type="button" aria-label={t('close')} onClick={close}><X size={22} /></button>
                 </header>
                 {!signedIn ? <>
-                    <dl className={styles.mailRows}>
-                        <dt>{t('recipient')}</dt>
-                        <dd>{guest ? guest.email
-                            : <input aria-label={t('emailLabel')} name="email" type="email" required maxLength={254} autoComplete="email"
-                                value={address} disabled={busy} onChange={event => setEmail(event.target.value)} />}
-                            {guest && <span className={styles.mailState} data-state={guestSubscribed ? 'verified' : 'pending'}>
-                                {guestSubscribed ? t('verified') : t('guestPending')}</span>}
-                        </dd>
-                        <dt>{t('build')}</dt>
-                        <dd>{buildName ?? t('noBuild')}</dd>
-                        <dt>{t('market')}</dt>
-                        <dd>{markets ? markets.map(market => t(`market${market}`)).join(' · ') : '—'}</dd>
-                        <dt>{t('schedule')}</dt>
-                        <dd>{t('scheduleValue', { count: MAILING_PICKS_PER_MARKET })}</dd>
-                    </dl>
-                    <p className={styles.mailNote}>{t('guestNote')}</p>
-                    <div className={styles.mailActions}>
-                        {!guestSubscribed ? <button type="submit" disabled={busy}
-                            className="service-button min-h-11 bg-brand px-4 text-sm font-bold text-brand-on disabled:opacity-50">{t('guestSubscribe')}</button>
-                        : buildChanged && <button type="button" disabled={busy} onClick={() => void runGuest('subscribe')}
-                            className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">{t('guestChange')}</button>}
-                        {guestKey && <button type="button" disabled={busy} onClick={() => void runGuest('unsubscribe')}
-                            className={styles.actionQuiet}>{t('unsubscribe')}</button>}
-                    </div>
-                    <div role="status" aria-live="polite" className={styles.mailStatus}>
-                        {status && !status.error && status.message}
-                    </div>
-                    {status?.error && <p role="alert" className={styles.mailStatus}>{status.message}</p>}
-                    {signupBonus > 0 && <Link className={styles.mailSignup} href={`/login?${new URLSearchParams({ callbackUrl: '/screener' })}`}>
-                        {t('signupBonus', { points: signupBonus })}<b>{t('signupAction')} ›</b>
-                    </Link>}
+                    <p className={styles.mailNote}>{t('signInHint')}</p>
+                    <Link href={`/login?${new URLSearchParams({ callbackUrl: '/screener?mailing=1' })}`}
+                        className="service-button flex min-h-11 items-center justify-center bg-brand px-4 text-sm font-bold text-brand-on">{t('signIn')}</Link>
                 </> : settings === null ? <div className={styles.mailStatus}>
                     <p role="alert">{t('loadError')}</p>
                     <button type="button" className={styles.actionQuiet} onClick={onReload}>{t('reload')}</button>

@@ -477,7 +477,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points));
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
     const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
-    const [guestMailingToken] = useState(() => discovery ? rawSearchParams.get('guest') : null);
     const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
     const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
     const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
@@ -1509,8 +1508,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <DiscoveryRecords country={country} recipe={draftRecipe} points={points}
                             signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
-                            current={{ code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country }}
-                            guestToken={guestMailingToken} signupBonus={signupBonus}
                             onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
                             initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
                             onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />

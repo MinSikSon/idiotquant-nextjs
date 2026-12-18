@@ -743,8 +743,6 @@
 .discoveryRewards li:has(.rewardBar) { flex-wrap: wrap; row-gap: 6px; }
 .rewardBar { flex-basis: 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--service-line) 70%, transparent); overflow: hidden; }
 .rewardBar::before { content: ""; display: block; width: var(--progress); height: 100%; border-radius: inherit; background: var(--service-action); }
-.mailSignup { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--service-canvas); color: var(--service-muted); font-size: .8125rem; text-decoration: none; }
-.mailSignup b { color: var(--service-accent-ink); font-weight: 800; white-space: nowrap; }
 .rewardSignup { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--service-action); border-radius: 10px; background: color-mix(in srgb, var(--service-action) 14%, transparent); color: var(--service-ink); font-size: .9375rem; font-weight: 800; text-decoration: none; }
 .rewardSignup small { display: block; font-size: .75rem; font-weight: 500; color: var(--service-muted); }
 .rewardSignup b { flex-shrink: 0; padding: 8px 12px; border-radius: 8px; background: var(--service-action); color: var(--service-action-ink); font-size: .8125rem; box-shadow: 0 3px 0 var(--service-ink); }

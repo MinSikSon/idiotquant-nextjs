@@ -1625,20 +1625,14 @@
     "testAccepted": "Request received. Sending to {recipient}",
     "testFailed": "Could not send the test mail. Please try again later.",
     "testUnknown": "The request was received, but we could not confirm delivery.",
+    "signIn": "Sign in to subscribe",
+    "signInHint": "Sign in to get stocks from your saved investment build every morning.",
     "loadError": "Could not load your mail settings.",
     "reload": "Reload",
     "subscribed": "You're subscribed.",
     "unsubscribed": "You've unsubscribed.",
     "verifySent": "Verification email sent. Open its link to confirm your address.",
-    "confirmed": "Your address is verified.",
-    "guestNote": "Open the link in the confirmation email and mail starts the next day at 9 AM (KST). The same link lets you change your build or unsubscribe.",
-    "guestSubscribe": "Subscribe by email",
-    "guestSent": "We sent a confirmation email. Open its link to start.",
-    "guestChange": "Use this build",
-    "guestChangeSent": "We sent a confirmation email. Open its link to switch builds.",
-    "guestPending": "Awaiting confirmation",
-    "signupBonus": "Sign up for +{points} points",
-    "signupAction": "Sign up"
+    "confirmed": "Your address is verified."
   },
   "investmentBuild": {
     "title": "My build",

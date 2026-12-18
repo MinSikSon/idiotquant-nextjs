@@ -26,13 +26,13 @@ async function handleProxy(req: Request, { params }: { params: Promise<{ path: s
         if (isBilling && ![
             'billing', 'billing/checkout', 'billing/confirm', 'billing/cancellation', 'billing/portal',
             'billing/admin', 'billing/admin/members', 'billing/admin/subscriptions', 'billing/admin/cancellation',
-            'billing/mailing', 'billing/guest-mailing', 'billing/mailing/stocks', 'billing/payapp/refund', 'billing/admin/payapp-refunds', 'billing/admin/payapp-refunds/complete',
+            'billing/mailing', 'billing/mailing/stocks', 'billing/payapp/refund', 'billing/admin/payapp-refunds', 'billing/admin/payapp-refunds/complete',
             'billing/sandbox', 'billing/sandbox/checkout', 'billing/sandbox/portal',
             'billing/test', 'billing/test/checkout', 'billing/test/portal',
         ].includes(path)) {
             return NextResponse.json({ success: false, error: t("billingPathMissing") }, { status: 404 });
         }
-        if (isBilling && path !== 'billing/guest-mailing' && !session?.user?.id) {
+        if (isBilling && !session?.user?.id) {
             return NextResponse.json({ success: false, error: t("signInRequired") }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
         }
         if (isBillingAdmin && (session?.user as { role?: string } | undefined)?.role !== 'admin') {
