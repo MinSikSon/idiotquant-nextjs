@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
-import { ChevronRight, Lock, Mail, X } from 'lucide-react';
+import {
+    ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
+    ShieldCheck, TrendingUp, Vault, X, type LucideIcon,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
@@ -12,11 +15,48 @@ import styles from './build.module.css';
 
 const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
 const SLOT_X = { left: 25, center: 50, right: 75 } as const;
-const TIER_TOP = { 1: 0, 2: 148, 3: 296 } as const;
-const NODE_HEIGHT = 118;
+const TIER_TOP = { 1: 0, 2: 128, 3: 256 } as const;
+const CANVAS_HEIGHT = 324;
+const ICON_SIZE = 56;
+const BRANCH_GAP = 12;
+const SEGMENTED_MAX = 5;
+const SKILL_ICONS: Record<ConditionId, LucideIcon> = {
+    pbr: Scale, per: Coins, graham: BookOpen, ncav: Vault,
+    profit: TrendingUp, roe: Gauge, cash: Banknote, tax: Receipt,
+    clean: ShieldCheck, mktcap: Building2, liquid: ArrowLeftRight, w52: ArrowDownToLine, outlier: Scissors,
+    preferred: Crown, holding: Network, adr: Globe, china: Flag,
+};
 const SKILL_PANEL_ID = 'build-skill-panel';
 
 const BUILD_GUIDE = [0, 1, 2] as const;
+
+type Point = readonly [number, number];
+const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const toPath = ([p0, p1, p2, p3]: readonly Point[]) => `M${p0.join(' ')}C${p1.join(' ')} ${p2.join(' ')} ${p3.join(' ')}`;
+
+function branchCurve(from: Point, to: Point): Point[] {
+    const middle = (from[1] + to[1]) / 2;
+    return [from, [from[0], middle], [to[0], middle], to];
+}
+
+function splitCurve([p0, p1, p2, p3]: readonly Point[], t: number): Point[] {
+    const a = lerp(p0, p1, t), b = lerp(p1, p2, t), c = lerp(p2, p3, t);
+    const ab = lerp(a, b, t), bc = lerp(b, c, t);
+    return [p0, a, ab, lerp(ab, bc, t)];
+}
+
+function LevelRing({ level, applied, max }: { level: number; applied: number; max: number }) {
+    const segment = 100 / max;
+    const gap = max > 1 ? 4 : 0;
+    const arc = (from: number, to: number, state: 'on' | 'unapplied', key: number) =>
+        <circle key={key} r="44" pathLength="100" data-ring={state} strokeDasharray={`${to - from} 100`} strokeDashoffset={-from} />;
+    const arcs = max <= SEGMENTED_MAX
+        ? Array.from({ length: level }, (_, index) => arc(index * segment + gap / 2, (index + 1) * segment - gap / 2, index < applied ? 'on' : 'unapplied', index))
+        : [applied < level && arc(applied * segment, level * segment, 'unapplied', 0), applied > 0 && arc(0, applied * segment, 'on', 1)];
+    return <svg className={styles.ring} viewBox="-50 -50 100 100" aria-hidden="true">
+        <g transform="rotate(-90)"><circle r="44" data-ring="track" />{arcs}</g>
+    </svg>;
+}
 
 export type BuildEditorOptions = {
     build: Build;
@@ -231,18 +271,28 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {trees.map(id => {
                 const label = text.tree(id).label;
                 const skills = allSkills.filter(entry => entry.tree === id);
+                const branches = skills.flatMap(entry => {
+                    const parent = skills.find(other => other.id === entry.requires?.id);
+                    if (!parent || !entry.requires) return [];
+                    const need = entry.requires.level;
+                    const have = Math.min(levelOf(parent.id), need);
+                    const curve = branchCurve([SLOT_X[parent.slot], TIER_TOP[parent.tier] + ICON_SIZE + BRANCH_GAP], [SLOT_X[entry.slot], TIER_TOP[entry.tier] - BRANCH_GAP]);
+                    const fill = have / need;
+                    return [{ id: entry.id, have, need, fill, path: toPath(curve), filled: toPath(splitCurve(curve, fill)), chip: splitCurve(curve, .55)[3] }];
+                });
                 return <div key={id} id={`build-tree-${id}`} role="tabpanel" data-tree={id} data-active={tree === id}
                     aria-label={t('treePanel', { tree: label })} className={styles.tree}>
                     <h3 className={styles.treeHead}>{label}<small>{text.tree(id).desc} · {t('treePoints', { points: pointsIn(id) })}</small></h3>
                     <div className={styles.canvas}>
-                        <svg aria-hidden="true" className={styles.lines} viewBox="0 0 100 420" preserveAspectRatio="none">
-                            {skills.filter(entry => entry.requires).map(entry => {
-                                const parent = skills.find(other => other.id === entry.requires?.id);
-                                if (!parent) return null;
-                                return <line key={entry.id} x1={SLOT_X[parent.slot]} y1={TIER_TOP[parent.tier] + NODE_HEIGHT} x2={SLOT_X[entry.slot]} y2={TIER_TOP[entry.tier] + 4}
-                                    data-on={levelOf(entry.id) > 0} data-ready={isReady(entry)} vectorEffect="non-scaling-stroke" />;
-                            })}
+                        <svg aria-hidden="true" className={styles.lines} viewBox={`0 0 100 ${CANVAS_HEIGHT}`} preserveAspectRatio="none">
+                            {branches.map(branch => <g key={branch.id} data-lit={branch.fill > 0}>
+                                <path d={branch.path} data-tube="edge" vectorEffect="non-scaling-stroke" />
+                                <path d={branch.path} data-tube="core" vectorEffect="non-scaling-stroke" />
+                                {branch.fill > 0 && <path d={branch.filled} data-tube="fill" vectorEffect="non-scaling-stroke" />}
+                            </g>)}
                         </svg>
+                        {branches.filter(branch => branch.fill < 1).map(branch => <span key={branch.id} aria-hidden="true" className={styles.branchChip}
+                            data-lit={branch.fill > 0} style={{ left: `${branch.chip[0]}%`, top: branch.chip[1] }}>{branch.have}/{branch.need}</span>)}
                         {skills.map(entry => {
                             const level = levelOf(entry.id);
                             const base = floor(entry.id);
@@ -265,9 +315,11 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 'data-base': (bonus && !inactive) || undefined,
                                 'data-inactive': inactive || undefined,
                             };
-                            const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
-                            const pips = editor ? <span className={styles.nodeLevel}>Lv.{level}/{maxLevel(entry)}</span> : <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} data-unapplied={(index < level && index >= applied) || undefined} />)}</span>;
-                            const caption = <span className={styles.name}>{name}</span>;
+                            const SkillIcon = SKILL_ICONS[entry.id];
+                            const icon = <span className={styles.icon} aria-hidden="true">
+                                <SkillIcon size={24} strokeWidth={2} />
+                                {!open && <LevelRing level={level} applied={applied} max={maxLevel(entry)} />}
+                            </span>;
                             if (!editor && activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
                                     ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
@@ -278,9 +330,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                         onClick={() => open ? activation.apply(entry.id, inactive ? level : 0) : setSelected(entry.id)}>
                                         {open && <span className={styles.switchTrack} aria-hidden="true" />}
                                         {icon}
-                                        {!open && <>{pips}{caption}</>}
                                     </button>
-                                    {open && <>{pips}{caption}</>}
                                 </div>;
                             }
                             return <button key={entry.id} type="button" {...nodeProps} aria-haspopup="dialog"
@@ -288,7 +338,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 aria-controls={activation && chosen ? SKILL_PANEL_ID : undefined}
                                 aria-expanded={activation ? chosen : undefined}
                                 ref={activation && chosen ? selectedControl : guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
-                                {icon}{pips}{caption}
+                                {icon}
                             </button>;
                         })}
                     </div>
