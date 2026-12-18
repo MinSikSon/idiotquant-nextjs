@@ -44,7 +44,7 @@ import { trialPoints, withinTrialPoints } from "./trial";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { BuildPreview } from "./components/BuildPreview";
-import { readSavedScreenerBuild, type SavedScreenerBuild } from "./savedBuild";
+import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
 import { applyDiscovery, canReachProgression, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
@@ -980,7 +980,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     ].sort((a, b) => a.country.localeCompare(b.country));
 
     const [startedProgression, setStartedProgression] = useState(false);
-    const progressStorageKey = `screener-progress-v3:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
+    const progressStorageKey = `screener-progress-${SCREENER_BUILD_GENERATION}:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
     const draftStorageKey = discovery && (!sharedDiscovery || startedProgression) && sessionStatus !== 'loading'
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
@@ -1338,7 +1338,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
         }
         const response = await fetch('/api/user/screener-build', {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(build),
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...build, generation: SCREENER_BUILD_GENERATION }),
         }).catch(() => null);
         addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
     };

@@ -2,12 +2,29 @@ import { readDiscoveryCode } from './discovery';
 
 export type MarketView = 'KR' | 'US' | 'both';
 export type SavedScreenerBuild = { code: string; view: MarketView };
+export const SCREENER_BUILD_GENERATION = 'v4';
 
 const VIEWS: readonly MarketView[] = ['KR', 'US', 'both'];
+const STORAGE_PREFIX = `${SCREENER_BUILD_GENERATION}:`;
 
 export function readSavedScreenerBuild(value: unknown): SavedScreenerBuild | null {
     const input = value as { code?: unknown; view?: unknown } | null;
     if (typeof input?.code !== 'string' || !readDiscoveryCode(input.code)) return null;
     if (!VIEWS.includes(input.view as MarketView)) return null;
     return { code: input.code, view: input.view as MarketView };
+}
+
+export function storedScreenerBuildCode(build: SavedScreenerBuild) {
+    return `${STORAGE_PREFIX}${build.code}`;
+}
+
+export function readStoredScreenerBuild(value: unknown): SavedScreenerBuild | null {
+    const input = value as { code?: unknown; view?: unknown } | null;
+    if (typeof input?.code !== 'string' || !input.code.startsWith(STORAGE_PREFIX)) return null;
+    return readSavedScreenerBuild({ code: input.code.slice(STORAGE_PREFIX.length), view: input.view });
+}
+
+export function readScreenerBuildSubmission(value: unknown): SavedScreenerBuild | null {
+    const input = value as { generation?: unknown } | null;
+    return input?.generation === SCREENER_BUILD_GENERATION ? readSavedScreenerBuild(value) : null;
 }
