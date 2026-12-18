@@ -25,6 +25,7 @@ export type BuildEditorOptions = {
     skills: readonly Skill<ConditionId>[];
     pointsSpent: (build: Build, tree?: TreeId) => number;
     earnedPoints?: (build: Build) => number;
+    blocked?: boolean;
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
@@ -140,7 +141,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const levelOf = (id: ConditionId) => build[id] ?? 0;
     const unlocked = (skill: Skill<ConditionId>) => editor ? editor.unlocked(build, skill) : isUnlocked(build, skill as Skill);
     const canAdd = (skill: Skill<ConditionId>) => editor
-        ? unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
+        ? !editor.blocked && unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
         : canRaise(build, skill.id as SkillId, points);
     const withNewLevel = (skill: Skill<ConditionId>, level: number) => editor
         ? editor.changeLevel(build, skill, level)
@@ -293,7 +294,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             })}
         </div>
 
-        {overBudget && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
+        {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
                 <span className={styles.label}>{t('buildName')}</span>
@@ -310,8 +311,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || editor?.blocked} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
                     onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
@@ -385,7 +386,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>}
                 {lastPointWithoutReward && <p role="status" className={styles.lastPointWarning}>{t('lastPointWarning')}</p>}
                 <div className={styles.sheetActions}>
-                    {!editor && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
+                    {(!editor || (overBudget && !editor.earnedPoints)) && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId))}>{t('remove')}</button>}
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>

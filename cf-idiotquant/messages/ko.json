@@ -7572,6 +7572,8 @@
     "lastPointWarning": "이 단계에 투자하면 남은 포인트가 없고 새 보상을 받지 못합니다.",
     "startProgression": "새 투자 빌드 시작",
     "legacyProgressionNotice": "기존 빌드는 공유 링크로 다시 열 수 있어요.",
+    "progressionIneligible": "현재 포인트로는 이 빌드의 해금 조건에 도달할 수 없어요.",
+    "resumeProgression": "내 투자 빌드로 돌아가기",
     "rewardCollectionSix": "전략 6종 수집",
     "rewardCollection": "전략 3종 수집",
     "rewardSkills": "스킬 3종 투자",

@@ -7572,6 +7572,8 @@
     "lastPointWarning": "このレベルにポイントを使うと、ポイントがなくなり、新しい報酬も得られません。",
     "startProgression": "新しい投資ビルドを開始",
     "legacyProgressionNotice": "以前のビルドは共有リンクから再度開けます。",
+    "progressionIneligible": "現在のポイントでは、このビルドの解放条件に到達できません。",
+    "resumeProgression": "自分の投資ビルドに戻る",
     "rewardCollectionSix": "戦略6種類を収集",
     "rewardCollection": "戦略3種類を収集",
     "rewardSkills": "スキル3種類を解放",

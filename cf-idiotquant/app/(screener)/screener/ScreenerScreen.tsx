@@ -46,7 +46,7 @@ import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { BuildPreview } from "./components/BuildPreview";
 import { readSavedScreenerBuild, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, canReachProgression, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -471,6 +471,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const isLoggedIn = !!session;
     const accountId = session?.user?.id;
     const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
+    const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
+    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
+    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -629,10 +632,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const draftCode = discoveryCode(country, draftRecipe);
     const otherDraftCode = discoveryCode(otherCountry, discoveryRecipeFor(otherCountry, draftRecipe));
     const appliedCode = appliedRecipe && discoveryCode(country, appliedRecipe);
-    const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trial ? loadTrialScan(draftCode) : null, [trial, draftCode]));
-    const { result: trialOther } = useClientQuery(useMemo(() => trial && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trial, bothMarkets, otherDraftCode]));
+    const trialDraftEligible = !!trial && sessionStatus !== 'loading' && withinTrialPoints(draftRecipe, isLoggedIn);
+    const trialAppliedEligible = !!trial && sessionStatus !== 'loading' && !!appliedRecipe && withinTrialPoints(appliedRecipe, isLoggedIn);
+    const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trialDraftEligible ? loadTrialScan(draftCode) : null, [trialDraftEligible, draftCode]));
+    const { result: trialOther } = useClientQuery(useMemo(() => trialDraftEligible && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trialDraftEligible, bothMarkets, otherDraftCode]));
     const { result: trialAppliedOwn, retry: retryTrialApplied } = useClientQuery(
-        useMemo(() => trial && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trial, appliedCode, draftCode]));
+        useMemo(() => trialAppliedEligible && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trialAppliedEligible, appliedCode, draftCode]));
     const trialApplied = appliedCode === draftCode ? trialDraft : trialAppliedOwn;
 
     useLoadWatchlist(isLoggedIn);
@@ -931,7 +936,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const waitingForScope = sessionStatus !== 'loading' && !scan && ncavDailyList.requestKey != null
         && ncavDailyList.requestKey !== scanRequestKey(scanRequest);
-    const scanLoading = trial ? !!appliedRecipe && !trialApplied : waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
+    const scanLoading = trial ? trialAppliedEligible && !trialApplied : waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
     const isLoading = scanLoading;
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = trial ? !!trialApplied?.error : ncavDailyList.state === 'rejected';
@@ -1063,9 +1068,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
-    const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
     const points = basePoints + (draftRecipe.progression ? progressionRewards(draftRecipe).earned : 0);
-    const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > points;
+    const discoveryOverBudget = discovery && (progressionIneligible || discoveryPoints(draftRecipe.build) > points);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1330,12 +1334,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const saveBuild = async () => {
         const build: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
+        if (sharedDiscovery && !startedProgression && accountId && draftRecipe.progression) {
+            try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
+        }
         const response = await fetch('/api/user/screener-build', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(build),
         }).catch(() => null);
-        if (response?.ok && accountId && draftRecipe.progression) {
-            try { localStorage.setItem(`screener-progress-v3:${accountId}`, JSON.stringify(build)); } catch {}
-        }
         addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
     };
     const applyFromBar = () => {
@@ -1476,6 +1480,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         {discoveryText('startProgression')}
                     </button>
                 </div>}
+                {progressionIneligible && <div className={styles.progressionNotice} role="status">
+                    <span>{discoveryText('progressionIneligible')}</span>
+                    {sharedDiscovery && !startedProgression && <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
+                        {discoveryText('resumeProgression')}
+                    </button>}
+                </div>}
                 {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
                     {discoveryText(isLoggedIn ? 'trialNoticeMember' : 'trialNoticeGuest',
                         { points: basePoints, count: TRIAL_PICKS, next: trialPoints(true) })}
@@ -1485,7 +1495,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} marketCountFor={marketCountFor}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} blocked={progressionIneligible} marketCountFor={marketCountFor}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
@@ -2133,7 +2143,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             <div ref={resultsRef} tabIndex={discovery ? -1 : undefined}
                 aria-label={discovery ? discoveryText('results') : undefined} role={discovery ? 'region' : undefined}
                 className={cn('service-container pt-2 sm:pt-4 pb-20', styles.discoveryResults)}
-                hidden={discovery ? !appliedRecipe : filterMethod !== 'manual'}>
+                hidden={discovery ? !appliedRecipe || appliedProgressionIneligible : filterMethod !== 'manual'}>
 
 
                 {isLoading && (

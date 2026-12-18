@@ -17,7 +17,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -27,6 +27,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     applyLabel?: string;
     guideRequest: number;
     points?: number;
+    blocked?: boolean;
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -59,6 +60,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             unlocked: (build, skill) => conditionUnlocked(build, skill, recipe.progression),
             changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level, recipe.progression),
             pointsSpent: discoveryPoints,
+            blocked,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title,
             sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,

@@ -7572,6 +7572,8 @@
     "lastPointWarning": "Spending this point leaves no points remaining and earns no new reward.",
     "startProgression": "Start new investment build",
     "legacyProgressionNotice": "You can reopen your old build from its shared link.",
+    "progressionIneligible": "Your current points cannot reach this build's unlock requirements.",
+    "resumeProgression": "Return to my investment build",
     "rewardCollectionSix": "Collect 6 strategies",
     "rewardCollection": "Collect 3 strategies",
     "rewardSkills": "Unlock 3 skills",
