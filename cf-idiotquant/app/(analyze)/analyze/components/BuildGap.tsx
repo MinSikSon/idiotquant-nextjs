@@ -126,7 +126,7 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
     </section>;
 
     const { gap, recipe, code } = loaded;
-    const skills = discoverySkillsFor(country, recipe.strategy);
+    const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
     const checkOf = new Map(gap.checks.map(check => [check.skill, check]));
     const judged = gap.checks.filter(check => !check.off);
     const passed = judged.filter(check => check.pass).length;

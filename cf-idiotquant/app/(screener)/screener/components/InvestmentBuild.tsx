@@ -4,11 +4,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { ChevronRight, Lock, Mail, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-    BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
+    BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
-import type { BuildResets } from './useBuildResets';
 import styles from './build.module.css';
 
 const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
@@ -21,11 +20,12 @@ const BUILD_GUIDE = [0, 1, 2] as const;
 
 export type BuildEditorOptions = {
     build: Build;
-    basePoints: number;
     translate: BuildTranslate;
     trees: readonly TreeId[];
     skills: readonly Skill<ConditionId>[];
     pointsSpent: (build: Build, tree?: TreeId) => number;
+    earnedPoints?: (build: Build) => number;
+    blocked?: boolean;
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
@@ -33,8 +33,6 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
-    onReset: () => void;
-    resets: BuildResets;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -79,7 +77,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
-    const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -144,7 +141,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const levelOf = (id: ConditionId) => build[id] ?? 0;
     const unlocked = (skill: Skill<ConditionId>) => editor ? editor.unlocked(build, skill) : isUnlocked(build, skill as Skill);
     const canAdd = (skill: Skill<ConditionId>) => editor
-        ? unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
+        ? !editor.blocked && unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
         : canRaise(build, skill.id as SkillId, points);
     const withNewLevel = (skill: Skill<ConditionId>, level: number) => editor
         ? editor.changeLevel(build, skill, level)
@@ -152,15 +149,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const budget = editor ? points : Math.max(points, spent);
     const left = Math.max(0, budget - spent);
     const overBudget = !!editor && spent > points;
-    const refund = editor ? spent : 0;
-    const confirmReset = async () => {
-        if (!editor) return;
-        setReset('busy');
-        if (!overBudget && !await editor.resets.consume()) { setReset('failed'); return; }
-        setSelected(null);
-        editor.onReset();
-        setReset(null);
-    };
     const isReady = (skill: Skill<ConditionId>) => levelOf(skill.id) === 0 && canAdd(skill);
     const count = countFor(build);
     const funnel = editor?.funnel(build) ?? funnelSteps(build).map(step => ({ label: step.tree ? t('funnelTree', { tree: text.tree(step.tree).label }) : t('funnelAll'), count: countFor(step.build) }));
@@ -175,6 +163,8 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const skill = allSkills.find(item => item.id === selected);
     const appliedOf = (id: ConditionId) => activation ? Math.min(levelOf(id), activation.appliedLevel(id)) : levelOf(id);
     const inactive = !!(skill && levelOf(skill.id) > 0 && appliedOf(skill.id) === 0);
+    const lastPointWithoutReward = skill && left === 1 && canAdd(skill) && editor?.earnedPoints
+        && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
@@ -203,14 +193,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const pointsClass = `${styles.points} ${spot(0) ?? ''}`;
     const pointsInner = <>
         <span className={styles.pointsLabel}>{t('left')}</span>
-        <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
-            <i key={index} data-on={index < left} data-earned={index >= (editor?.basePoints ?? BUILD_POINTS) || undefined} />)}</span>
+        {!editor && <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
+            <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>}
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
-            {editor && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-                disabled={refund <= 0 || (!overBudget && !editor.resets.left)}
-                aria-label={editor.resets.left === null ? t('reset') : t('resetLabel', { count: editor.resets.left })} title={t('resetHint')}
-                onClick={() => setReset('confirm')}>{t('reset')}{editor.resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: editor.resets.left })}</span>}</button>}
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
         </span>
     </>;
@@ -264,7 +250,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                             const applied = appliedOf(entry.id);
                             const inactive = level > 0 && applied === 0;
                             const chosen = selected === entry.id;
-                            const open = !!activation && level > 0 && !locked && chosen;
+                            const open = !editor && !!activation && level > 0 && !locked && chosen;
                             const name = text.skillName(entry.id);
                             const label = locked
                                 ? t('nodeLocked', { name, level, max: maxLevel(entry), requirement: requirementText(entry) })
@@ -278,9 +264,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 'data-inactive': inactive || undefined,
                             };
                             const icon = <span className={styles.icon} aria-hidden="true">{locked ? <Lock size={16} /> : text.icon(entry.id)}</span>;
-                            const pips = <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} data-unapplied={(index < level && index >= applied) || undefined} />)}</span>;
+                            const pips = editor ? <span className={styles.nodeLevel}>Lv.{level}/{maxLevel(entry)}</span> : <span className={styles.pips} aria-hidden="true">{Array.from({ length: maxLevel(entry) }, (_, index) => <i key={index} data-on={index < level} data-unapplied={(index < level && index >= applied) || undefined} />)}</span>;
                             const caption = <span className={styles.name}>{name}</span>;
-                            if (activation && level > 0 && !locked) {
+                            if (!editor && activation && level > 0 && !locked) {
                                 return <div key={entry.id} {...nodeProps} data-switch-open={open || undefined}
                                     ref={guideStep === 1 && entry.id === 'ncav' ? scrollToSpot : undefined}>
                                     <button type="button" ref={chosen ? selectedControl : undefined} className={styles.nodeControl} role={open ? 'switch' : undefined}
@@ -308,7 +294,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             })}
         </div>
 
-        {overBudget && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
+        {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
                 <span className={styles.label}>{t('buildName')}</span>
@@ -325,9 +311,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget}
-                    onClick={() => onApply(build, buildFilters(build, country))}>{applyLabel ?? t('apply')}</button>
+                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || editor?.blocked} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
+                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{applyLabel ?? t('apply')}</button>
             </div>
         </div>
 
@@ -349,7 +335,30 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                         </span>)}</span>
                         : <b className="tabular-nums">{shown(count)}</b>}
                 </div>}
-                <ol className={styles.levels}>
+                {editor && activation ? <div className={styles.conditionControl}>
+                    <div className={styles.unlockGauge} aria-hidden="true">
+                        {Array.from({ length: maxLevel(skill) }, (_, index) =>
+                            <i key={index} data-unlocked={index < levelOf(skill.id)} />)}
+                    </div>
+                    <div className={styles.conditionHead}>
+                        <label htmlFor="build-applied-level">{t('appliedCondition')}</label>
+                        <strong>{appliedOf(skill.id) === 0 ? t('conditionOff') : text.levelLabel(skill, appliedOf(skill.id) - 1)}</strong>
+                    </div>
+                    <div className={styles.conditionSlider}>
+                        <button type="button" aria-label={t('conditionDecrease')} disabled={appliedOf(skill.id) === 0}
+                            onClick={() => activation.apply(skill.id, appliedOf(skill.id) - 1)}>−</button>
+                        <input id="build-applied-level" aria-label={t('appliedCondition')} type="range" min={0} max={levelOf(skill.id)}
+                            value={appliedOf(skill.id)} disabled={levelOf(skill.id) === 0}
+                            aria-valuetext={appliedOf(skill.id) === 0 ? t('conditionOff') : text.levelLabel(skill, appliedOf(skill.id) - 1)}
+                            onChange={event => activation.apply(skill.id, Number(event.target.value))} />
+                        <button type="button" aria-label={t('conditionIncrease')} disabled={appliedOf(skill.id) >= levelOf(skill.id)}
+                            onClick={() => activation.apply(skill.id, appliedOf(skill.id) + 1)}>+</button>
+                    </div>
+                    <div className={styles.conditionBounds}><span>{t('conditionOff')}</span><span>{t('unlockedLevel', { level: levelOf(skill.id) })}</span></div>
+                    {unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && <div className={styles.nextUnlock}>
+                        <span>{t('nextUnlock')}</span><strong>{text.levelLabel(skill, levelOf(skill.id))}</strong>
+                    </div>}
+                </div> : <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
                         const rowLevel = index + 1;
                         const hidden = inactive || (editor && (!unlocked(skill) || rowLevel < floor(skill.id)));
@@ -374,32 +383,15 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                                 : <span className="tabular-nums">{at === null ? '—' : t('stocks', { count: at })}</span>}
                         </li>;
                     })}
-                </ol>
+                </ol>}
+                {lastPointWithoutReward && <p role="status" className={styles.lastPointWarning}>{t('lastPointWarning')}</p>}
                 <div className={styles.sheetActions}>
-                    {(!editor || overBudget) && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
+                    {(!editor || (overBudget && !editor.earnedPoints)) && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId))}>{t('remove')}</button>}
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>
-                        {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor && levelOf(skill.id) === 0 ? 'add' : 'raise')}
+                        {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor ? 'unlockStep' : 'raise')}
                     </button>
-                </div>
-            </div>
-        </>}
-
-        {editor && reset && <>
-            <div className={styles.dim} onClick={() => setReset(null)} aria-hidden="true" />
-            <div role="dialog" aria-modal="true" aria-labelledby="build-reset-title" className={styles.sheet}>
-                <div className={styles.sheetHead}>
-                    <h3 id="build-reset-title">{t('resetTitle')}</h3>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setReset(null)}><X size={18} aria-hidden="true" /></button>
-                </div>
-                <p className={styles.desc}>{t('resetBody', { points: refund })}<br />
-                    {overBudget ? t('resetFree') : t('resetUses', { left: editor.resets.left ?? 0, next: Math.max(0, (editor.resets.left ?? 0) - 1) })}</p>
-                {reset === 'failed' && <p className={styles.desc} role="alert">{t('resetFailed')}</p>}
-                <div className={styles.sheetActions}>
-                    <button type="button" className="service-button min-h-12 flex-1 px-5 text-base font-semibold" onClick={() => setReset(null)}>{t('cancel')}</button>
-                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
-                        disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t('reset')}</button>
                 </div>
             </div>
         </>}

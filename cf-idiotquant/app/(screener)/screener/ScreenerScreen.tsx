@@ -14,7 +14,7 @@ import { ToastContainer, useToast } from "@/components/ui/toast";
 import { ComparisonCheckbox, type ComparisonChoice } from "@/components/comparison-checkbox";
 import { addEtfHoldings, ETF_HOLDING_LIMIT } from "@/lib/features/communityEtfs/draft";
 import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection, WATCHLIST_HREF } from "@/lib/investmentFlow";
-import { useMemo, useState, useCallback, useRef, Suspense, memo, useSyncExternalStore } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef, Suspense, memo, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useViewAsUser } from "@/lib/viewAsUser";
@@ -40,14 +40,13 @@ import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
-import { trialPoints } from "./trial";
+import { trialPoints, withinTrialPoints } from "./trial";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
-import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { BuildPreview } from "./components/BuildPreview";
-import type { SavedScreenerBuild } from "./savedBuild";
+import { readSavedScreenerBuild, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, EMPTY_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, canReachProgression, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -454,7 +453,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return params;
     }, [rawSearchParams]);
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
-    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? EMPTY_RECIPE);
+    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery?.recipe ?? null);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [bothMarkets, setBothMarkets] = useState(false);
@@ -470,9 +469,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
-    const buildResets = useBuildResets(sessionStatus === 'loading' ? null : isLoggedIn);
     const accountId = session?.user?.id;
     const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
+    const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
+    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
+    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -631,10 +632,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const draftCode = discoveryCode(country, draftRecipe);
     const otherDraftCode = discoveryCode(otherCountry, discoveryRecipeFor(otherCountry, draftRecipe));
     const appliedCode = appliedRecipe && discoveryCode(country, appliedRecipe);
-    const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trial ? loadTrialScan(draftCode) : null, [trial, draftCode]));
-    const { result: trialOther } = useClientQuery(useMemo(() => trial && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trial, bothMarkets, otherDraftCode]));
+    const trialDraftEligible = !!trial && sessionStatus !== 'loading' && withinTrialPoints(draftRecipe, isLoggedIn);
+    const trialAppliedEligible = !!trial && sessionStatus !== 'loading' && !!appliedRecipe && withinTrialPoints(appliedRecipe, isLoggedIn);
+    const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trialDraftEligible ? loadTrialScan(draftCode) : null, [trialDraftEligible, draftCode]));
+    const { result: trialOther } = useClientQuery(useMemo(() => trialDraftEligible && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trialDraftEligible, bothMarkets, otherDraftCode]));
     const { result: trialAppliedOwn, retry: retryTrialApplied } = useClientQuery(
-        useMemo(() => trial && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trial, appliedCode, draftCode]));
+        useMemo(() => trialAppliedEligible && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trialAppliedEligible, appliedCode, draftCode]));
     const trialApplied = appliedCode === draftCode ? trialDraft : trialAppliedOwn;
 
     useLoadWatchlist(isLoggedIn);
@@ -933,7 +936,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const waitingForScope = sessionStatus !== 'loading' && !scan && ncavDailyList.requestKey != null
         && ncavDailyList.requestKey !== scanRequestKey(scanRequest);
-    const scanLoading = trial ? !!appliedRecipe && !trialApplied : waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
+    const scanLoading = trial ? trialAppliedEligible && !trialApplied : waitingForScope || ncavDailyList.state === 'pending' || ncavDailyList.state === 'init' || ncavDailyList.country !== country;
     const isLoading = scanLoading;
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = trial ? !!trialApplied?.error : ncavDailyList.state === 'rejected';
@@ -976,17 +979,74 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
     ].sort((a, b) => a.country.localeCompare(b.country));
 
-    const { result: savedBuild } = useClientQuery(discovery && !sharedDiscovery && sessionStatus === "authenticated" ? loadSavedBuild : null, "saved-build");
+    const [startedProgression, setStartedProgression] = useState(false);
+    const progressStorageKey = `screener-progress-v3:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
+    const draftStorageKey = discovery && (!sharedDiscovery || startedProgression) && sessionStatus !== 'loading'
+        ? progressStorageKey : null;
+    const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
-    if (!restoredBuild && savedBuild?.data?.build) {
+    useEffect(() => {
+        if (!draftStorageKey || restoredDraftKey === draftStorageKey) return;
+        const accountChanged = restoredDraftKey !== null;
+        if (accountChanged) {
+            setDraftRecipe(PROGRESSION_RECIPE);
+            setAppliedRecipe(null);
+            setBothMarkets(false);
+            setRestoredBuild(false);
+        }
+        if (accountChanged || draftRecipe === PROGRESSION_RECIPE) {
+            try {
+                const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
+                const restored = saved && readDiscoveryCode(saved.code);
+                if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
+                    setDraftRecipe(restored.recipe);
+                    setCountry(restored.country);
+                    setBothMarkets(saved.view === 'both');
+                }
+            } catch {}
+        }
+        setRestoredDraftKey(draftStorageKey);
+    }, [draftStorageKey, restoredDraftKey, draftRecipe, trial, isLoggedIn]);
+
+    useEffect(() => {
+        if (!draftStorageKey || restoredDraftKey !== draftStorageKey || !draftRecipe.progression || draftRecipe === PROGRESSION_RECIPE) return;
+        try {
+            localStorage.setItem(draftStorageKey, JSON.stringify({ code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country }));
+        } catch {}
+    }, [draftStorageKey, restoredDraftKey, draftRecipe, country, bothMarkets]);
+
+    const { result: savedBuild } = useClientQuery(discovery && !sharedDiscovery && sessionStatus === "authenticated" ? loadSavedBuild : null, accountId ?? "saved-build");
+    if (!restoredBuild && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
         setRestoredBuild(true);
         const restored = readDiscoveryCode(savedBuild.data.build.code);
-        if (restored && draftRecipe === EMPTY_RECIPE) {
+        if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
             setCountry(restored.country);
             setDraftRecipe(restored.recipe);
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
+    const startProgression = () => {
+        let next = PROGRESSION_RECIPE;
+        let nextCountry = country;
+        let nextView = bothMarkets;
+        try {
+            const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
+            const restored = saved && readDiscoveryCode(saved.code);
+            if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
+                next = restored.recipe;
+                nextCountry = restored.country;
+                nextView = saved.view === 'both';
+            }
+            localStorage.setItem(progressStorageKey, JSON.stringify({ code: discoveryCode(nextCountry, next), view: nextView ? 'both' : nextCountry }));
+        } catch {}
+        setDraftRecipe(next === PROGRESSION_RECIPE ? { ...next } : next);
+        setAppliedRecipe(null);
+        setCountry(nextCountry);
+        setBothMarkets(nextView);
+        setStartedProgression(true);
+        setRestoredBuild(true);
+        setRestoredDraftKey(progressStorageKey);
+    };
     const resultName = t("scanData");
 
     const bindDiscoveryLocation = useCallback((element: HTMLDivElement | null) => {
@@ -1008,8 +1068,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
-    const points = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
-    const discoveryOverBudget = discovery && discoveryPoints(draftRecipe.build) > points;
+    const points = basePoints + (draftRecipe.progression ? progressionRewards(draftRecipe).earned : 0);
+    const discoveryOverBudget = discovery && (progressionIneligible || discoveryPoints(draftRecipe.build) > points);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1274,6 +1334,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const saveBuild = async () => {
         const build: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
+        if (sharedDiscovery && !startedProgression && accountId && draftRecipe.progression) {
+            try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
+        }
         const response = await fetch('/api/user/screener-build', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(build),
         }).catch(() => null);
@@ -1411,20 +1474,32 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </div>
                     {!trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                 </div>
+                {!draftRecipe.progression && <div className={styles.progressionNotice}>
+                    <span>{discoveryText('legacyProgressionNotice')}</span>
+                    <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
+                        {discoveryText('startProgression')}
+                    </button>
+                </div>}
+                {progressionIneligible && <div className={styles.progressionNotice} role="status">
+                    <span>{discoveryText('progressionIneligible')}</span>
+                    {sharedDiscovery && !startedProgression && <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
+                        {discoveryText('resumeProgression')}
+                    </button>}
+                </div>}
                 {trial && <p className="mb-3 break-keep rounded-lg border border-dashed border-[var(--service-ink)] bg-[var(--service-panel)] px-3 py-2 text-sm">
                     {discoveryText(isLoggedIn ? 'trialNoticeMember' : 'trialNoticeGuest',
-                        { points, count: TRIAL_PICKS, next: trialPoints(true) })}
+                        { points: basePoints, count: TRIAL_PICKS, next: trialPoints(true) })}
                 </p>}
                 {resultsFailed && !scanLoading && <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
                     <span>{discoveryText('failed')}</span>
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} marketCountFor={marketCountFor}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} blocked={progressionIneligible} marketCountFor={marketCountFor}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
-                        guideRequest={buildGuideRequest} onApply={applyFromBar} resets={buildResets} />
+                        guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
@@ -2068,7 +2143,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             <div ref={resultsRef} tabIndex={discovery ? -1 : undefined}
                 aria-label={discovery ? discoveryText('results') : undefined} role={discovery ? 'region' : undefined}
                 className={cn('service-container pt-2 sm:pt-4 pb-20', styles.discoveryResults)}
-                hidden={discovery ? !appliedRecipe : filterMethod !== 'manual'}>
+                hidden={discovery ? !appliedRecipe || appliedProgressionIneligible : filterMethod !== 'manual'}>
 
 
                 {isLoading && (

@@ -146,7 +146,7 @@ export function MetricComparison({ market, ticker, loaded, selected, onSelect, s
     const latestDate = fromBuild ? valuationDate(loaded.gap.scanDate) : archivedObservation?.date;
     const dateLabel = latestDate && new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(latestDate));
     const recipe = loaded?.state === 'gap' ? loaded.recipe : null;
-    const skill = recipe ? discoverySkillsFor(market, recipe.strategy).find(skill => skill.id === metric) : undefined;
+    const skill = recipe ? discoverySkillsFor(market, recipe.strategy, recipe.progression).find(skill => skill.id === metric) : undefined;
     const selectedLevel = check && !check.off ? check.level : 0;
     const level = selectedLevel ? skill?.levels(market)[selectedLevel - 1] : undefined;
     const filter = METRICS[metric];
