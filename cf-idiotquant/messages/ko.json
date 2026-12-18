@@ -7703,6 +7703,21 @@
     "rewardSignupHint": "로그인 한 번이면 바로 받아요",
     "rewardSignupAction": "가입하고 +{points}P",
     "rewardRemaining": "{count}개 남음",
-    "rewardDone": "달성"
+    "rewardDone": "달성",
+    "rewardAttendance": "출석 레벨 Lv.{level}",
+    "rewardAttendanceNext": "다음 레벨까지 {days}일 · Lv.{level} +{points}",
+    "rewardAttendanceDays": "다음 레벨까지 {days}일",
+    "rewardAttendanceMax": "최대 레벨 · 달성"
+  },
+  "attendance": {
+    "level": "출석 레벨 Lv.{level}",
+    "bonus": "Lv.{level} +{points} P",
+    "daysToNext": "다음 레벨까지 {days}일",
+    "maxLevel": "최대 레벨에 도달했어요",
+    "howItWorks": "하루 첫 접속마다 +{xp} XP · 레벨마다 빌드 포인트 +1, 10레벨마다 +5",
+    "gained": "출석 +{xp} XP",
+    "toNext": "Lv.{level} · 다음 레벨까지 {xp} XP",
+    "levelUp": "Lv.{level} 달성! 빌드 포인트 +{points}",
+    "useInScreener": "스크리너에서 바로 쓸 수 있어요 ›"
   }
 }

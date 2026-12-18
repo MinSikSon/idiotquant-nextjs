@@ -65,6 +65,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}) {
     'next-auth/react': { useSession: () => ({ data: loggedIn ? { user: { id: 'user' } } : null, status: loggedIn ? 'authenticated' : 'unauthenticated' }) },
     '@/lib/investmentFlow': investmentFlow,
     '@/lib/viewAsUser': { useViewAsUser: () => false },
+    '@/components/attendance': { useAttendance: () => null },
     '@/lib/hooks': {
       useAppDispatch: () => dispatch,
       useAppSelector: (selector: string) => ({

@@ -7703,6 +7703,21 @@
     "rewardSignupHint": "One sign-in and it’s yours",
     "rewardSignupAction": "Sign up · +{points}P",
     "rewardRemaining": "{count} to go",
-    "rewardDone": "Done"
+    "rewardDone": "Done",
+    "rewardAttendance": "Attendance Lv.{level}",
+    "rewardAttendanceNext": "{days} days to next level · Lv.{level} +{points}",
+    "rewardAttendanceDays": "{days} days to next level",
+    "rewardAttendanceMax": "Max level · Done"
+  },
+  "attendance": {
+    "level": "Attendance Lv.{level}",
+    "bonus": "Lv.{level} +{points} P",
+    "daysToNext": "{days} days to next level",
+    "maxLevel": "You reached the max level",
+    "howItWorks": "+{xp} XP on your first visit each day · +1 build point per level, +5 every 10 levels",
+    "gained": "Attendance +{xp} XP",
+    "toNext": "Lv.{level} · {xp} XP to next level",
+    "levelUp": "Reached Lv.{level}! Build points +{points}",
+    "useInScreener": "Use them in the screener now ›"
   }
 }

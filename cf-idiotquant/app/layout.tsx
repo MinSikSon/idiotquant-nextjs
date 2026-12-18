@@ -23,6 +23,7 @@ import PageInputShortcuts from "@/components/page-input-shortcuts";
 import NavbarWithSimpleLinks from "@/components/navigation";
 import { ThemeProviderClient } from "./ThemeProviderClient";
 import { AuthProvider } from "@/components/auth-provider";
+import { AttendanceCheckIn } from "@/components/attendance";
 import { MobilePageHeaderProvider } from "@/components/mobile-page-header";
 import { cn } from "@/lib/utils";
 
@@ -177,6 +178,7 @@ export default async function RootLayout({
               <StockSearchProvider>
               <MobilePageHeaderProvider>
               <NavbarWithSimpleLinks />
+              <AttendanceCheckIn />
               <PageInputShortcuts className={cn(
                 "pt-[var(--navigation-h,48px)] md:pt-0",
                 "pb-[var(--mobile-bottom-inset)] md:pb-0",
