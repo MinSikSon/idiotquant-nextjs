@@ -146,6 +146,11 @@ export function applyDiscoveryLevel(recipe: DiscoveryRecipe, id: ConditionId, le
     return withApplied(recipe, build, withAppliedLevel(build, applied ?? {}, id, bounded));
 }
 
+export function discoveryTitle(build: Build, strategy: string | null, treeLabel: (tree: TreeId) => string, unnamed: string) {
+    const groups = DISCOVERY_TREES.filter(tree => discoveryPoints(build, tree)).map(treeLabel);
+    return (strategy ? [strategy, ...groups] : groups).join(' · ') || unnamed;
+}
+
 export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {
     return DISCOVERY_SKILLS.reduce((points, skill) => tree && skill.tree !== tree ? points
         : points + Math.max(0, conditionLevel(build, skill.id) - conditionLevel(floor, skill.id)), 0);

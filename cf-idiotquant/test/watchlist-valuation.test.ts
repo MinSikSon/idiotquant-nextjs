@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SignJWT } from "jose";
 import { GET } from "../app/(api)/api/internal/watchlist-valuation/route.ts";
+import { discoveryCode, PROGRESSION_RECIPE } from "../app/(screener)/screener/discovery.ts";
 
 test("watchlist valuation checks the billing signature and uses Analyze prices and model inputs", async t => {
     const secret = "watchlist-test-secret";
@@ -106,7 +107,7 @@ test("billing can request 12 completed quarters and missing periods stay empty",
     assert.deepEqual(quarters.at(-1), { end: "2026-09-30", price: 125, srim: null, per: null, ncav: null, lossMaking: false, sharesGap: null });
 });
 
-test("member mail picks answer only the builds the worker asked for, from one scan", async t => {
+test("member mail picks answer only the screener builds the worker asked for, from one scan", async t => {
     const secret = "watchlist-test-secret";
     const previous = { BILLING_INTERNAL_JWT_SECRET: process.env.BILLING_INTERNAL_JWT_SECRET, NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL };
     t.after(() => {
@@ -128,23 +129,21 @@ test("member mail picks answer only the builds the worker asked for, from one sc
         assert.match(String(input), /^https:\/\/market\.example\/scan\/daily\?/);
         return Response.json({ data: rows });
     });
-    const request = (query: string) => GET(new Request(`https://frontend.example/api/internal/watchlist-valuation?mode=mailing-picks&${query}`,
+    const request = (query: string) => GET(new Request(`https://frontend.example/api/internal/watchlist-valuation?mode=screener-picks&${query}`,
         { headers: { Authorization: `Bearer ${bearer}` } }));
+    const empty = discoveryCode("KR", PROGRESSION_RECIPE);
+    const cheap = discoveryCode("KR", { ...PROGRESSION_RECIPE, build: { ...PROGRESSION_RECIPE.build, pbr: 5, profit: 1 } });
 
-    const response = await request("market=KR&builds=00000000000,10010000000,01000000000");
+    const response = await request(`market=KR&builds=${empty},${cheap},3.k.direct.broken.0`);
     assert.equal(response.status, 200);
     const picks = await response.json();
-    assert.deepEqual(Object.keys(picks), ["00000000000", "10010000000"], "규칙에 어긋난 빌드(PBR 없이 PER)는 답에서 빠진다");
-    assert.deepEqual(picks["00000000000"].stocks.map(({ ticker }: { ticker: string }) => ticker), ["B", "C", "A"]);
-    assert.deepEqual(picks["10010000000"], {
-        count: 1, screener: "/screener?b=k100100000000000", name: "저PBR 흑자", points: 2,
-        stocks: [{ ticker: "A", name: "가", score: 100, reasons: [{ label: "PBR", text: "1위" }] }],
-        conditions: ["PBR 1배 이하", "적자 기업 제외"],
-        trees: picks["10010000000"].trees,
-        funnel: [{ label: "전체", count: 3 }, { label: "+ 가치", count: 2 }, { label: "+ 수익", count: 1 }],
-    });
-    assert.deepEqual(picks["10010000000"].trees.map((tree: { label: string; points: number }) => [tree.label, tree.points]), [["가치", 1], ["수익", 1], ["안전", 0], ["특수", 0]]);
+    assert.deepEqual(Object.keys(picks), [empty, cheap], "읽을 수 없는 빌드 코드는 답에서 빠진다");
+    assert.deepEqual(picks[empty].stocks.map(({ ticker }: { ticker: string }) => ticker), ["B", "C", "A"]);
+    assert.equal(picks[cheap].count, 1);
+    assert.equal(picks[cheap].screener, `/screener?r=${cheap}`);
+    assert.deepEqual(picks[cheap].stocks.map(({ ticker }: { ticker: string }) => ticker), ["A"]);
+    assert.deepEqual(picks[cheap].funnel, [{ label: "전체", count: 3 }, { label: "+ 가치", count: 2 }, { label: "+ 수익", count: 1 }]);
     assert.equal(fetch.mock.callCount(), 1, "빌드가 여러 개여도 스캔은 한 번만 불러온다");
     assert.equal((await request("market=KR")).status, 400);
-    assert.equal((await request(`market=KR&builds=${Array.from({ length: 101 }, (_, index) => String(index).padStart(11, "0")).join(",")}`)).status, 400);
+    assert.equal((await request(`market=KR&builds=${Array.from({ length: 101 }, (_, index) => `${empty}${index}`).join(",")}`)).status, 400);
 });

@@ -19,7 +19,6 @@ import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import { AdminDebugPanel } from "@/components/admin-debug-panel";
 import {
-  Mail,
   Filter,
   ChartLine,
   Calculator,
@@ -58,7 +57,6 @@ type NavItem = {
 type NavEntry = Omit<NavItem, "label">;
 
 const MAIN_NAV: NavEntry[] = [
-  { message: "mailing", href: "/", icon: Mail, exact: true },
   { message: "discover", href: "/screener", icon: Filter },
   { message: "analyze", href: "/analyze", icon: ChartLine, paidOnly: true },
 ];
@@ -86,7 +84,6 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "exact" | "message">[] = [
   { href: "/screener", message: "discoverStocks" },
   { href: "/analyze", message: "analyzeStocks" },
   ...MAIN_NAV,
-  { href: "/mailing", message: "mailing", exact: true },
   ...RESEARCH_NAV,
   ...OTHER_SERVICES_NAV,
   ...PORTFOLIO_NAV,
@@ -255,11 +252,7 @@ export function NavbarWithSimpleLinks() {
   const labelFor = (item: Pick<NavItem, "message">) => t(item.message);
   const canShow = (item: NavEntry) => (!item.authOnly || status === "authenticated") && (!item.adminOnly || isAdmin)
     && (!item.paidOnly || isAdmin || researchGranted);
-  const mainNav = MAIN_NAV.filter(canShow).map(item => ({
-    ...item,
-    href: item.href === "/" && status === "authenticated" ? "/mailing" : item.href,
-    label: labelFor(item),
-  }));
+  const mainNav = MAIN_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const researchNav = RESEARCH_NAV.filter(canShow).map(item => ({ ...item, label: labelFor(item) }));
   const otherServicesNav = status === "authenticated" && isAdmin ? OTHER_SERVICES_NAV.map(item => ({ ...item, label: labelFor(item) })) : [];
   const moreNav = [...researchNav, ...otherServicesNav];

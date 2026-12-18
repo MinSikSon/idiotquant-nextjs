@@ -5,7 +5,6 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 
 import { EARLY_ACCESS, earlyAccessStartPath } from "@/lib/researchAccess";
-import { mailingSignupPath } from "@/lib/mailingPreferences";
 import { livePaddleOffers, PaddleCyclePicker, PaddlePlanPrice, type PaddleCycle } from "./PaddlePlanPricing";
 import { PassPlanPicker, PassPlanPrice, passPlans, type PassPlan } from "./PassPlanPricing";
 
@@ -52,7 +51,7 @@ export function usePlanPicker() {
     return { open, show, close };
 }
 
-export default function PlanPicker({ onClose, mailing }: { onClose: () => void; mailing?: { preference: string; name: string } }) {
+export default function PlanPicker({ onClose }: { onClose: () => void }) {
     const t = useTranslations("planPicker");
     const research = EARLY_ACCESS ? t("research") : passCheckout ? t("researchPass") : t("researchSub");
     const comparison = [
@@ -66,8 +65,8 @@ export default function PlanPicker({ onClose, mailing }: { onClose: () => void; 
     const [cycle, setCycle] = useState<PaddleCycle>("monthly");
     const [plan, setPlan] = useState<PassPlan>("3m");
     const paidPath = EARLY_ACCESS ? earlyAccessStartPath() : passCheckout ? `/billing?plan=${plan}` : liveCheckout ? `/billing?cycle=${cycle}` : "/billing";
-    const freeHref = loginUrl(mailing ? mailingSignupPath(mailing.preference) : "/mailing");
-    const paidHref = loginUrl(mailing ? mailingSignupPath(mailing.preference, paidPath) : paidPath);
+    const freeHref = loginUrl("/screener?mailing=1");
+    const paidHref = loginUrl(paidPath);
     const attach = useCallback((element: HTMLDialogElement | null) => {
         if (!element) dialog.current?.close();
         dialog.current = element;
@@ -83,10 +82,7 @@ export default function PlanPicker({ onClose, mailing }: { onClose: () => void; 
                 className="service-button-quiet absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full">
                 <X aria-hidden size={22} />
             </button>
-            <h2 id="plan-picker-title" className={`${mailing ? "mb-3" : "mb-6"} pr-10 text-3xl font-semibold tracking-tight sm:text-5xl`}>{passCheckout ? t("titlePass") : t("titleSub")}</h2>
-            {mailing && <p className="mb-5 rounded-xl border border-dashed border-[var(--service-line)] bg-[var(--service-panel)] px-3 py-2 text-sm text-[var(--service-muted)]">
-                {t.rich("carryBuild", { name: mailing.name, strong: chunks => <strong className="text-[var(--service-ink)]">{chunks}</strong> })}
-            </p>}
+            <h2 id="plan-picker-title" className="mb-6 pr-10 text-3xl font-semibold tracking-tight sm:text-5xl">{passCheckout ? t("titlePass") : t("titleSub")}</h2>
             <div className="grid items-start gap-4 md:grid-cols-[1fr_1.18fr]">
                 <section aria-labelledby="plan-free" className="min-w-0 rounded-2xl border border-[var(--service-line)] bg-[var(--service-panel)] p-4 sm:p-6">
                     <h3 id="plan-free" className="text-2xl font-semibold tracking-tight">{t("free")}</h3>
@@ -94,7 +90,7 @@ export default function PlanPicker({ onClose, mailing }: { onClose: () => void; 
                     <p className="mt-5 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{passCheckout ? "₩0" : "$0"}</p>
                     <p className="mt-1 text-sm font-semibold">{t("freeForAll")}</p>
                     <a href={freeHref} className="service-button mt-5 flex min-h-11 items-center justify-center px-4 font-semibold">
-                        {mailing ? t("startFreeMail") : t("startFree")}
+                        {t("startFree")}
                     </a>
                     <div className="mt-6 border-t border-[var(--service-line)] pt-4 text-sm">
                         <p className="font-semibold">{t("letter")}</p>

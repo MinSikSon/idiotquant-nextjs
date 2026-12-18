@@ -217,7 +217,7 @@ export default function ProfilePage() {
                             </div>
                         </div>
 
-                        <Link href="/mailing" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
+                        <Link href="/screener?mailing=1" className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-ink dark:text-neutral-300 dark:hover:bg-surface-dark-hover">
                             {t("mailingLink")}
                             <ChevronRight size={16} aria-hidden="true" />
                         </Link>

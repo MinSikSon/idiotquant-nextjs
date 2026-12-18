@@ -1,6 +1,6 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
-import { isMailingLocale, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
-import { readBuildSetting } from "@/app/(screener)/screener/build";
+import { isMailingLocale, loadMailingScan, screenerMailingPicks } from "@/lib/server/mailingScan";
+import { readDiscoveryCode } from "@/app/(screener)/screener/discovery";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
-    if (searchParams.get("mode") === "mailing-picks") {
+    if (searchParams.get("mode") === "screener-picks") {
         const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
         const locale = searchParams.get("locale") ?? "ko";
         if ((market !== "KR" && market !== "US") || builds.length === 0 || builds.length > 100 || !isMailingLocale(locale)) {
@@ -38,9 +38,9 @@ export async function GET(request: Request) {
         }
         try {
             const rows = await loadMailingScan(market, "member-mailing");
-            return Response.json(Object.fromEntries(builds.flatMap(digits => {
-                const setting = readBuildSetting(digits);
-                return setting ? [[digits, mailingPicks(rows, market, setting.build, locale, setting.applied)]] : [];
+            return Response.json(Object.fromEntries(builds.flatMap(code => {
+                const saved = readDiscoveryCode(code);
+                return saved ? [[code, screenerMailingPicks(rows, market, saved.recipe, locale)]] : [];
             })), { headers });
         } catch {
             return new Response(null, { status: 502, headers });

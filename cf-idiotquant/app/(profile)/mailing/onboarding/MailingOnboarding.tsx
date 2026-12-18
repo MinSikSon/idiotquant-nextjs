@@ -114,7 +114,7 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                             {email ? <p className={`${styles.field} break-all rounded-lg p-3 font-medium`}>{email}</p>
                                 : <p className="break-keep">{t("noEmail")}</p>}
                         </div>
-                    ) : <div className={styles.providers}><AuthButton callbackUrl="/mailing" /></div>)}
+                    ) : <div className={styles.providers}><AuthButton callbackUrl="/screener?mailing=1" /></div>)}
 
                     {step === 2 && (
                         <div className="space-y-4 lg:space-y-6">
@@ -168,7 +168,7 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                         </div>
                     )}
                     {signedIn && step === 1 && (
-                        <Link href="/mailing" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t("existingSettings")}</Link>
+                        <Link href="/screener?mailing=1" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t("existingSettings")}</Link>
                     )}
                 </section>
             </div>
@@ -177,7 +177,7 @@ export default function MailingOnboarding({ signedIn, email, marketIndicators }:
                 <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
                     <button type="button" className={button} onClick={goBack}>{t("back")}</button>
                     {step === 3 ? (
-                        <Link href={{ pathname: "/mailing", query: { preference: `${[...selectedMarkets].sort().join(",")}:${selectedCriteria.map(Number).join("")}` } }} className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
+                        <Link href="/screener?mailing=1" className={`${button} ${styles.primary} flex items-center justify-center break-keep text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ink)]`}>
                             {t("subscribeFree")}
                         </Link>
                     ) : (

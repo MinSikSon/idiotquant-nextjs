@@ -359,7 +359,7 @@ export default function BillingCheckout({ adminSandbox = false, memberSandbox = 
                                                 {!pendingRecipient && (mailingFailed ? (
                                                     <button type="button" onClick={retryMailingSettings} className="font-medium text-brand-ink underline underline-offset-4">{t("reload")}</button>
                                                 ) : mailingSettings && (
-                                                    <Link href="/mailing" className="font-medium text-brand-ink underline underline-offset-4">{savedRecipient ? t("change") : t("registerEmail")}</Link>
+                                                    <Link href="/screener?mailing=1" className="font-medium text-brand-ink underline underline-offset-4">{savedRecipient ? t("change") : t("registerEmail")}</Link>
                                                 ))}
                                             </p>
                                         </div>

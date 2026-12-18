@@ -43,6 +43,7 @@ import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
+import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview } from "./components/BuildPreview";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
@@ -72,11 +73,11 @@ import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, Cale
 import * as Tooltip from "@radix-ui/react-tooltip";
 
 const DAILY_PAGE_SIZE = 30;
-const loadMailingPoints = async (signal: AbortSignal): Promise<number | undefined> => {
+const loadMailingSettings = async (signal: AbortSignal): Promise<MailingSettings | null> => {
     const result = await apiRequest("/billing/mailing", { signal });
-    const points = result?.success ? result.data?.points : undefined;
-    return typeof points === "number" && Number.isSafeInteger(points) && points >= 0 ? points : undefined;
+    return result?.success ? result.data : null;
 };
+const validPoints = (points: unknown) => typeof points === "number" && Number.isSafeInteger(points) && points >= 0 ? points : undefined;
 const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] min-[360px]:grid-cols-[minmax(0,1fr)_3.75rem_3.5rem_3.25rem_44px] sm:grid-cols-[minmax(0,1fr)_4.25rem_3.25rem_3.25rem_44px] lg:grid-cols-[minmax(160px,2fr)_minmax(110px,1.25fr)_minmax(88px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_minmax(68px,1fr)_9.5rem]";
 
 const PREVIEW_SIZE = 10;
@@ -470,8 +471,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
     const accountId = session?.user?.id;
-    const { result: mailingPoints } = useClientQuery(discovery && accountId && !trial ? loadMailingPoints : null, accountId);
-    const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(mailingPoints?.data);
+    const { result: mailingResult, retry: retryMailing } = useClientQuery(discovery && accountId ? loadMailingSettings : null, accountId);
+    const [mailingUpdate, setMailingUpdate] = useState<MailingSettings>();
+    const mailing = mailingUpdate ?? (mailingResult && (mailingResult.data ?? null));
+    const basePoints = trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points));
+    const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
+    const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
     const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
     const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
     const viewAsUser = useViewAsUser();
@@ -1015,8 +1020,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         } catch {}
     }, [draftStorageKey, restoredDraftKey, draftRecipe, country, bothMarkets]);
 
-    const { result: savedBuild } = useClientQuery(discovery && !sharedDiscovery && sessionStatus === "authenticated" ? loadSavedBuild : null, accountId ?? "saved-build");
-    if (!restoredBuild && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
+    const { result: savedBuild } = useClientQuery(discovery && sessionStatus === "authenticated" ? loadSavedBuild : null, accountId ?? "saved-build");
+    const [savedNow, setSavedNow] = useState<SavedScreenerBuild>();
+    const accountBuild = savedNow ?? savedBuild?.data?.build ?? null;
+    if (!restoredBuild && !sharedDiscovery && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
         setRestoredBuild(true);
         const restored = readDiscoveryCode(savedBuild.data.build.code);
         if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn))) {
@@ -1340,14 +1347,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const response = await fetch('/api/user/screener-build', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...build, generation: SCREENER_BUILD_GENERATION }),
         }).catch(() => null);
+        if (response?.ok) setSavedNow(build);
         addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
     };
     const applyFromBar = () => {
         if (discoveryOverBudget) return;
-        if (!trial) {
-            void saveBuild();
-            if (previewVisible) return;
-        }
+        if (accountId) void saveBuild();
+        if (!trial && previewVisible) return;
         if (bothMarkets) setChoosingMarket(true);
         else applyRecipe();
     };
@@ -1502,6 +1508,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />
+                        <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
+                            onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
+                            initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
+                            onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget}
                             markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
                             onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}

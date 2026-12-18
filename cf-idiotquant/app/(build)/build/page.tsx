@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildCode, buildConditions, buildDigits, buildName, buildTreeView, readBuildCode, spentPoints } from "@/app/(screener)/screener/build";
+import { buildCode, buildConditions, buildName, buildTreeView, readBuildCode, spentPoints } from "@/app/(screener)/screener/build";
 import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { BuildTree } from "@/app/(profile)/mailing/onboarding/BuildTree";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
@@ -32,7 +32,7 @@ export default async function SharedBuildPage(props: Props) {
     const { country, build } = shared;
     const { share } = await props.searchParams;
     const picks = await loadMailingScan(country, "member-mailing").then(rows => mailingPicks(rows, country, build)).catch(() => null);
-    const signup = `/mailing?${new URLSearchParams({ preference: `${country}:${buildDigits(build)}` })}`;
+    const signup = "/screener?mailing=1";
     const rest = picks ? picks.count - picks.stocks.length : 0;
     return (
         <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-6">
