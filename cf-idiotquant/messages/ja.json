@@ -1185,6 +1185,7 @@
     "capitalHigh": "資本毀損率が50%以上の場合は管理銘柄指定、2年連続の場合は上場廃止の対象です。",
     "capitalModerate": "50%未満ですが資本毀損が生じています。",
     "capitalMissing": "資本金データがありません。",
+    "capitalNone": "資本毀損なし",
     "operatingLossRule": "KOSPIでは4年連続で営業損失がある場合、管理銘柄指定の対象です。",
     "netLossWarning": "資本毀損を加速させる要因です。",
     "revenueRisk": "KOSPI管理銘柄指定の売上高基準は50億ウォン未満です。",

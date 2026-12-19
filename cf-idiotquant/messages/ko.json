@@ -1185,6 +1185,7 @@
     "capitalHigh": "50% 이상 시 관리종목, 2년 연속 유지 시 상장폐지",
     "capitalModerate": "50% 미만이나 잠식 진행 중",
     "capitalMissing": "자본금 데이터 없음",
+    "capitalNone": "잠식 없음",
     "operatingLossRule": "KOSPI: 영업손실 4년 연속 시 관리종목 지정",
     "netLossWarning": "자본잠식 가속 요인",
     "revenueRisk": "KOSPI 50억 미만 관리종목 기준",

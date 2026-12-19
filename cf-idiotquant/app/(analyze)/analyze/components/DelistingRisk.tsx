@@ -124,7 +124,7 @@ export function DelistingRisk({ kiBS, kiIS, showHistory, notice, summary, compac
         status = "양호";
         note = "";
       }
-      criteria.push({ label: t("capitalImpairment"), value: `${rate.toFixed(1)}%`, status, note, law: t("bothMarkets") });
+      criteria.push({ label: t("capitalImpairment"), value: rate > 0 ? `${rate.toFixed(1)}%` : t("capitalNone"), status, note, law: t("bothMarkets") });
     } else {
       criteria.push({ label: t("capitalImpairment"), value: "—", status: "—", note: t("capitalMissing"), law: t("bothMarkets") });
     }
