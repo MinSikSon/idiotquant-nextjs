@@ -77,9 +77,13 @@ export type BuildEditorOptions = {
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
+export type DroppedStocks = { count: number; top: Record<string, any>[] };
+type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | null };
+
+const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCountFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
+    applyLabel, countLabel, marketCountFor, droppedFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -90,6 +94,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     applyLabel?: string;
     countLabel?: string;
     marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
+    droppedFor?: (from: Build, to: Build, full: ConditionId) => DroppedStocks;
     onCountsClick?: () => void;
     countsLabel?: string;
     countCap?: number;
@@ -118,6 +123,12 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
+    const [drop, setDrop] = useState<Drop | null>(null);
+    useEffect(() => {
+        if (!drop) return;
+        const timer = setTimeout(() => setDrop(null), DROP_SHOWN_MS);
+        return () => clearTimeout(timer);
+    }, [drop]);
     if (guideRequest !== seenRequest) {
         setSeenRequest(guideRequest);
         setGuideStep(0);
@@ -204,6 +215,14 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const skill = allSkills.find(item => item.id === selected);
     const appliedOf = (id: ConditionId) => activation ? Math.min(levelOf(id), activation.appliedLevel(id)) : levelOf(id);
     const inactive = !!(skill && levelOf(skill.id) > 0 && appliedOf(skill.id) === 0);
+    const nextDrop = skill && droppedFor && unlocked(skill) && levelOf(skill.id) < maxLevel(skill)
+        ? droppedFor(build, withNewLevel(skill, levelOf(skill.id) + 1), skill.id) : null;
+    const raiseSkill = (target: Skill<ConditionId>) => {
+        const next = editor ? withNewLevel(target, levelOf(target.id) + 1) : raise(build, target.id as SkillId, points);
+        const dropped = droppedFor?.(build, next, target.id);
+        setDrop(dropped && dropped.count > 0 ? { ...dropped, id: target.id, level: levelOf(target.id) + 1, left: countFor(next, target.id) } : null);
+        setBuild(next);
+    };
     const lastPointWithoutReward = skill && left === 1 && canAdd(skill) && editor?.earnedPoints
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
@@ -409,6 +428,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     <div className={styles.conditionBounds}><span>{t('conditionOff')}</span><span>{t('unlockedLevel', { level: levelOf(skill.id) })}</span></div>
                     {unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && <div className={styles.nextUnlock}>
                         <span>{t('nextUnlock')}</span><strong>{text.levelLabel(skill, levelOf(skill.id))}</strong>
+                        {nextDrop && nextDrop.count > 0 && <p className={styles.nextDrops}>
+                            {t('nextDrops')} {nextDrop.top.map(row => <s key={row.ticker}>{row.name}</s>)}
+                            {nextDrop.count > nextDrop.top.length && t('droppedMore', { count: nextDrop.count - nextDrop.top.length })}
+                        </p>}
                     </div>}
                 </div> : <ol className={styles.levels}>
                     {skill.levels(country).map((level, index) => {
@@ -437,11 +460,22 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     })}
                 </ol>}
                 {lastPointWithoutReward && <p role="status" className={styles.lastPointWarning}>{t('lastPointWarning')}</p>}
+                {drop?.id === skill.id && <div role="status" className={styles.dropCard}>
+                    <p>{t('levelRow', { level: drop.level, label: text.levelLabel(skill, drop.level - 1) })}</p>
+                    <strong className="tabular-nums">{t('dropped', { count: drop.count })}{drop.left !== null && <em>{t('droppedLeft', { count: drop.left })}</em>}</strong>
+                    <p>
+                        {drop.top.map(row => {
+                            const value = skill.rank?.value(row);
+                            return <span key={row.ticker}><s>{row.name}</s>{value != null && <small className="tabular-nums">{value.toLocaleString(locale, { maximumFractionDigits: 1 })}</small>}</span>;
+                        })}
+                        {drop.count > drop.top.length && t('droppedMore', { count: drop.count - drop.top.length })}
+                    </p>
+                </div>}
                 <div className={styles.sheetActions}>
                     {(!editor || (overBudget && !editor.earnedPoints)) && <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" disabled={levelOf(skill.id) <= floor(skill.id)}
                         onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) - 1) : lower(build, skill.id as SkillId))}>{t('remove')}</button>}
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={!canAdd(skill)}
-                        onClick={() => setBuild(editor ? withNewLevel(skill, levelOf(skill.id) + 1) : raise(build, skill.id as SkillId, points))}>
+                        onClick={() => raiseSkill(skill)}>
                         {levelOf(skill.id) === maxLevel(skill) ? t('maxLevel') : spent >= points && unlocked(skill) ? t('noPoints') : t(editor ? 'unlockStep' : 'raise')}
                     </button>
                 </div>

@@ -1635,6 +1635,10 @@
     "confirmed": "수신 주소를 인증했어요."
   },
   "investmentBuild": {
+    "dropped": "−{count} 탈락",
+    "droppedLeft": "남은 {count}",
+    "droppedMore": "외 {count}개",
+    "nextDrops": "더 빠짐",
     "title": "내 투자 빌드",
     "pointsLeft": "남은 포인트 {left} / {total}",
     "left": "남은",

@@ -1,5 +1,5 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
-import { scanTradingAmount } from '@/lib/utils/scanFinancials';
+import { scanMarketCap, scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
@@ -235,6 +235,12 @@ export function applyDiscovery<T extends Record<string, unknown>>(rows: T[], cou
     const matched = applyFilters(rows, filters) as T[];
     return matched.filter(row => checks.every(check => check(row))
         && (filters.minTrAmt === 0 || scanTradingAmount(row, country) !== null));
+}
+
+export function droppedByDiscovery<T extends Record<string, unknown>>(rows: T[], country: Country, from: DiscoveryRecipe, to: DiscoveryRecipe, size: number) {
+    const kept = new Set(applyDiscovery(rows, country, to));
+    const dropped = applyDiscovery(rows, country, from).filter(row => !kept.has(row));
+    return { count: dropped.length, top: dropped.sort((a, b) => scanMarketCap(b, country) - scanMarketCap(a, country)).slice(0, size) };
 }
 
 export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], recipe: DiscoveryRecipe, words?: ReasonWords) {

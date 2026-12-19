@@ -9,7 +9,7 @@ import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
 } from '../discovery';
-import { InvestmentBuild, type MarketCount } from './InvestmentBuild';
+import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -17,12 +17,13 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
     marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
+    droppedFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => DroppedStocks;
     onApply: () => void;
     applyLabel?: string;
     guideRequest: number;
@@ -45,6 +46,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onApply={onApply}
         applyLabel={applyLabel}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
+        droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
         activation={{
             appliedLevel: id => recipe.applied?.[id] ?? conditionLevel(recipe.build, id),
             apply: (id, level) => onChange(applyDiscoveryLevel(recipe, id, level)),

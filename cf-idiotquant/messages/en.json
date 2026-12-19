@@ -1635,6 +1635,10 @@
     "confirmed": "Your address is verified."
   },
   "investmentBuild": {
+    "dropped": "−{count} dropped",
+    "droppedLeft": "{count} left",
+    "droppedMore": "+{count} more",
+    "nextDrops": "Drops next",
     "title": "My build",
     "pointsLeft": "{left} of {total} points left",
     "left": "Left",

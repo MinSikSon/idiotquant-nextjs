@@ -1635,6 +1635,10 @@
     "confirmed": "受信アドレスを認証しました。"
   },
   "investmentBuild": {
+    "dropped": "−{count} 脱落",
+    "droppedLeft": "残り {count}",
+    "droppedMore": "ほか {count}件",
+    "nextDrops": "次に外れる",
     "title": "自分の投資ビルド",
     "pointsLeft": "残りポイント {left} / {total}",
     "left": "残り",
