@@ -566,7 +566,6 @@
       "legendPass": "Passing price",
       "legendGap": "Shortfall",
       "legendNow": "Now {price}",
-      "source": "Build saved in the screener · {market}",
       "edit": "Edit in screener →",
       "treeTabs": "Build trees",
       "marketKR": "Korea",

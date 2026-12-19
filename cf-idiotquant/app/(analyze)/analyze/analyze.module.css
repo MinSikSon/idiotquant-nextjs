@@ -386,7 +386,7 @@
   color: var(--service-ink);
 }
 :global(.dark) .assumptions { border-color: var(--service-card-border); box-shadow: 0 3px 0 var(--service-card-edge); }
-.assumptionsHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.assumptionsHead { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .assumptionsReset { min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--service-panel); color: var(--service-ink); font-size: 0.8125rem; font-weight: 700; }
 .assumptionsReset:disabled { opacity: .45; cursor: default; }
 .assumption { padding-top: 4px; }
@@ -406,7 +406,6 @@
 .assumptionInput:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
 .assumptionInput:focus-visible::-moz-range-thumb { outline: 2px solid var(--service-accent-ink); outline-offset: 2px; }
 .assumptionsResult { display: grid; grid-template-columns: 1fr auto; align-items: end; row-gap: 4px; margin-top: 4px; padding-top: 12px; border-top: 1.5px dashed var(--service-line); }
-.assumptionsResultLabel { font-size: 0.875rem; color: var(--service-muted); }
 .assumptionsResultValue { font-size: 1.75rem; font-weight: 800; letter-spacing: -.04em; text-align: right; font-variant-numeric: tabular-nums; }
 .assumptionsResultValue em { margin-left: 6px; font-size: 1rem; font-style: normal; color: var(--service-accent-ink); }
 .assumptionsDetail { grid-column: 1 / -1; font-size: 0.8125rem; line-height: 1.6; color: var(--service-muted); font-variant-numeric: tabular-nums; }

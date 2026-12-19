@@ -566,7 +566,6 @@
       "legendPass": "통과하는 주가",
       "legendGap": "모자란 만큼",
       "legendNow": "지금 {price}",
-      "source": "스크리너에 저장한 빌드 · {market}",
       "edit": "스크리너에서 고치기 →",
       "treeTabs": "빌드 트리",
       "marketKR": "국내",
