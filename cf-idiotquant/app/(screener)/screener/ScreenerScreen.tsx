@@ -48,7 +48,7 @@ import { MailingButton, type MailingSettings } from "./components/MailingButton"
 import { BuildPreview } from "./components/BuildPreview";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, canReachProgression, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, canReachProgression, droppedByDiscovery, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -74,6 +74,7 @@ import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, Cale
 import * as Tooltip from "@radix-ui/react-tooltip";
 
 const DAILY_PAGE_SIZE = 30;
+const DROPPED_SHOWN = 3;
 const loadMailingSettings = async (signal: AbortSignal): Promise<MailingSettings | null> => {
     const result = await apiRequest("/billing/mailing", { signal });
     return result?.success ? result.data : null;
@@ -1507,6 +1508,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
+                        droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         <DiscoveryRecords country={country} recipe={draftRecipe} points={points} attendance={isLoggedIn ? attendance : null}
