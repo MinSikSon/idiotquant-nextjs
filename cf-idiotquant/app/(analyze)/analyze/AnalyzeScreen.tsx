@@ -872,7 +872,7 @@ function AnalyzeContent() {
                     summary: <IndustryComparisonBars {...industryProps} />,
                     details: <><IndustryComparison {...industryProps} />{metricsContent}</>,
                   },
-                  risk: { summary: chapterSummary.risk, details: riskContent },
+                  risk: { summary: null, details: riskContent },
                   financials: { summary: <><p className={styles.tileValue}>{chapterSummary.revenue}</p><p>{chapterSummary.revenueCaption}</p><Sparkline series={chapterSummary.revenueSeries} /></>, details: financialsContent },
                 }}
               />

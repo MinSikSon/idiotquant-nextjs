@@ -43,7 +43,7 @@ export function AssumptionSliders({ data, isUs, price }: { data: any; isUs: bool
   return (
     <section className={styles.assumptions} aria-labelledby={`${id}-title`}>
       <div className={styles.assumptionsHead}>
-        <h2 id={`${id}-title`} className={styles.conclusionEyebrow}>{t('title')}</h2>
+        <h2 id={`${id}-title`} className="sr-only">{t('title')}</h2>
         <button type="button" className={`service-button ${styles.assumptionsReset}`} onClick={() => setAssumptions(defaults)} disabled={!changed}>{t('reset')}</button>
       </div>
       {sliders.map(key => {
@@ -65,7 +65,7 @@ export function AssumptionSliders({ data, isUs, price }: { data: any; isUs: bool
         );
       })}
       <div className={styles.assumptionsResult} aria-live="polite">
-        <span className={styles.assumptionsResultLabel}>{t('result')}</span>
+        <span className="sr-only">{t('result')}</span>
         <span className={styles.assumptionsResultValue}>
           {money(mine.conclusion.median)}<em>{signed(Math.round(mine.conclusion.upside), value => `${value}%`)}</em>
         </span>

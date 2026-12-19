@@ -9,7 +9,6 @@ import { DISCOVERY_TREES, discoverySkillsFor, readDiscoveryCode, type DiscoveryR
 import { useDiscoveryText } from '@/app/(screener)/screener/components/DiscoveryEditor';
 import buildStyles from '@/app/(screener)/screener/components/build.module.css';
 import { readSavedScreenerBuild } from '@/app/(screener)/screener/savedBuild';
-import { useStrategyText } from '@/i18n/strategy-labels';
 import { shortScanDate } from '@/lib/mailingPreferences';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { BuildGap as Gap, GapCheck, PriceRange } from '@/lib/research/buildGap';
@@ -103,16 +102,14 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
 }) {
     const t = useTranslations('analysis.buildGap');
     const locale = useLocale();
-    const strategyText = useStrategyText();
     const discoveryText = useDiscoveryText();
     const words = buildWords(discoveryText, country);
     const [picked, setPicked] = useState<{ tree?: TreeId; skill?: ConditionId }>({});
     if (!loaded) return null;
 
     const marketName = (market: Country) => t(market === 'US' ? 'marketUS' : 'marketKR');
-    const head = (recipe?: DiscoveryRecipe) => <div className={buildStyles.head}>
+    const head = () => <div className={buildStyles.head}>
         {!inPane && <h2 className={buildStyles.title}>{t('title')}</h2>}
-        {recipe && <span className={styles.name}>{recipe.strategy ? strategyText(recipe.strategy) : discoveryText('direct')}</span>}
     </div>;
     if (loaded.state === 'none') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
         {head()}
@@ -120,7 +117,7 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
         <Link href="/screener" className={styles.cta}>{t('emptyCta')}</Link>
     </section>;
     if (loaded.state === 'market') return <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
-        {head(loaded.recipe)}
+        {head()}
         <p className={styles.lead}>{t('marketText', { market: marketName(loaded.market), here: marketName(country) })}</p>
         <Link href="/screener" className={styles.cta}>{t('marketCta', { here: marketName(country) })}</Link>
     </section>;
@@ -228,11 +225,7 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
     return (
         <section className={`${buildStyles.build} ${styles.card}`} data-pane={inPane || undefined} data-desktop={!!desktop || undefined} aria-label={t('title')}>
             {!desktop && <>
-                {head(recipe)}
-                <p className={styles.src}>
-                    <span>{t('source', { market: marketName(country) })}</span>
-                    <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
-                </p>
+                {head()}
                 <p className={styles.lead}><b>{t('count', { passed, total: judged.length })}</b> · {headline}</p>
             </>}
 
@@ -290,7 +283,10 @@ export function BuildGap({ country, loaded, inPane, desktop }: {
                 <b>{t('count', { passed, total: judged.length })}</b>
                 {scanDate && <span>{t('scanClose', { date: scanDate })}</span>}
                 <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
-            </p> : scanDate && <p className={styles.source}>{t('scanSource', { date: scanDate })}</p>}
+            </p> : <p className={styles.src}>
+                <span>{scanDate && t('scanSource', { date: scanDate })}</span>
+                <Link href={`/screener?r=${encodeURIComponent(code)}`}>{t('edit')}</Link>
+            </p>}
         </section>
     );
 }

@@ -1,6 +1,5 @@
 .card { padding: 16px; margin-bottom: 16px; }
 .card[data-pane] { padding-inline: 0; border: 0; border-radius: 0; background: none; }
-.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 700; color: var(--build-muted); }
 .src { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 0; font-size: .8125rem; color: var(--build-muted); }
 .src a, .cta { font-weight: 800; color: var(--build-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .cta { display: inline-block; margin: 2px 0 4px; font-size: .9375rem; }
@@ -57,7 +56,6 @@
 .lgOk { background: rgb(var(--service-action-rgb) / 45%); }
 .lgGap { background: repeating-linear-gradient(-45deg, var(--build-on) 0 3px, var(--build-paper) 3px 6px); }
 .lgNow { width: 3px; height: 14px; background: var(--build-ink); }
-.source { margin: 4px 0 0; font-size: .8125rem; color: var(--build-muted); }
 
 .card[data-desktop] {
     margin: 0;

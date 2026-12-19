@@ -566,7 +566,6 @@
       "legendPass": "通過する株価",
       "legendGap": "不足分",
       "legendNow": "今 {price}",
-      "source": "スクリーナーに保存したビルド · {market}",
       "edit": "スクリーナーで直す →",
       "treeTabs": "ビルドツリー",
       "marketKR": "国内",
