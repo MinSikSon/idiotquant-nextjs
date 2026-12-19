@@ -1446,7 +1446,7 @@
     "toDark": "ダークモードに切り替え"
   },
   "marketTicker": {
-    "label": "為替レートと金価格",
+    "label": "為替・金・通貨量",
     "loading": "取得中",
     "unavailable": "取得不可",
     "usdKrw": "ウォン・ドル",
@@ -1460,7 +1460,30 @@
     "fxDetail": "{date} {saved, select, true {保存済みの観測値} other {観測値}}、平均 {start} ~ {date}",
     "fed": "米連邦準備制度 H.10",
     "goldSource": "金価格 Gold API",
-    "goldTime": "{time} 韓国時間"
+    "goldTime": "{time} 韓国時間",
+    "m2": "M2 前年比",
+    "kr": "韓",
+    "us": "米",
+    "month": "{month}月",
+    "m2Source": "M2 韓国銀行 ECOS · FRED M2SL",
+    "openChart": "通貨量チャートを開く",
+    "dialogTitle": "M2 通貨量",
+    "close": "閉じる",
+    "korea": "韓国",
+    "usa": "米国",
+    "yoyTitle": "{country} M2 前年比 · {year}年{month}月",
+    "amountKrw": "通貨量 {amount}兆ウォン",
+    "amountUsd": "通貨量 {amount}兆ドル",
+    "periodAverage": "期間平均 {value}",
+    "y1": "1年",
+    "y3": "3年",
+    "y10": "10年",
+    "all": "全期間",
+    "yoy": "前年比",
+    "high": "最高",
+    "low": "最低",
+    "krSource": "月次 · 平残 · 原系列 · 出典 韓国銀行 ECOS (161Y006)",
+    "usSource": "月次 · 季節調整 · 出典 FRED M2SL (米連邦準備制度 H.6)"
   },
   "mailingOnboarding": {
     "morning": {

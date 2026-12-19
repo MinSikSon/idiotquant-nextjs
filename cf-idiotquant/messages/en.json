@@ -1446,7 +1446,7 @@
     "toDark": "Switch to dark mode"
   },
   "marketTicker": {
-    "label": "Exchange rate and gold",
+    "label": "FX, gold and money supply",
     "loading": "Loading",
     "unavailable": "Unavailable",
     "usdKrw": "USD/KRW",
@@ -1460,7 +1460,30 @@
     "fxDetail": "{date} {saved, select, true {saved observation} other {observation}}, average {start} ~ {date}",
     "fed": "Federal Reserve H.10",
     "goldSource": "Gold price Gold API",
-    "goldTime": "{time} Korea time"
+    "goldTime": "{time} Korea time",
+    "m2": "M2 YoY",
+    "kr": "KR",
+    "us": "US",
+    "month": "M{month}",
+    "m2Source": "M2 Bank of Korea ECOS · FRED M2SL",
+    "openChart": "Open money supply chart",
+    "dialogTitle": "M2 money supply",
+    "close": "Close",
+    "korea": "Korea",
+    "usa": "US",
+    "yoyTitle": "{country} M2 year-over-year · {year}-{month}",
+    "amountKrw": "Stock ₩{amount}tn",
+    "amountUsd": "Stock ${amount}tn",
+    "periodAverage": "Period avg {value}",
+    "y1": "1Y",
+    "y3": "3Y",
+    "y10": "10Y",
+    "all": "All",
+    "yoy": "YoY",
+    "high": "High",
+    "low": "Low",
+    "krSource": "Monthly · average · not seasonally adjusted · Bank of Korea ECOS (161Y006)",
+    "usSource": "Monthly · seasonally adjusted · FRED M2SL (Fed H.6)"
   },
   "mailingOnboarding": {
     "morning": {

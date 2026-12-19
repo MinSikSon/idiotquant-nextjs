@@ -30,9 +30,9 @@ function threeYearsBefore(date: Date): Date {
     return start;
 }
 
-function parseFredRates(csv: string): DollarObservation[] {
+function parseFredSeries(csv: string, id: string): DollarObservation[] {
     const [header, ...rows] = csv.trim().split(/\r?\n/);
-    if (header !== "observation_date,DEXKOUS") return [];
+    if (header !== `observation_date,${id}`) return [];
 
     const observations: DollarObservation[] = [];
     for (const row of rows) {
@@ -95,7 +95,7 @@ export async function getDollarRates(): Promise<DollarRates> {
     url.searchParams.set("id", "DEXKOUS");
     url.searchParams.set("cosd", start.toISOString().slice(0, 10));
 
-    return await fetchDollarRates(url, parseFredRates, "fred")
+    return await fetchDollarRates(url, (csv) => parseFredSeries(csv, "DEXKOUS"), "fred")
         ?? await fetchDollarRates(dollarSources.fed.url, parseFedRates, "fed")
         ?? savedDollarRates;
 }
@@ -116,4 +116,58 @@ export async function getGoldPrice(): Promise<GoldPrice | null> {
     } catch {
         return null;
     }
+}
+
+type MoneyLevel = { month: string; amount: number };
+export type MoneyGrowth = MoneyLevel & { yoy: number };
+export type MoneySupply = { kr: MoneyGrowth[]; us: MoneyGrowth[] };
+
+const growth = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
+
+export function formatGrowth(yoy: number) {
+    return `${growth.format(yoy)}%`;
+}
+
+function yearOnYear(levels: MoneyLevel[]): MoneyGrowth[] {
+    const amounts = new Map(levels.map(({ month, amount }) => [month, amount]));
+    return levels.flatMap(({ month, amount }) => {
+        const before = amounts.get(`${Number(month.slice(0, 4)) - 1}${month.slice(4)}`);
+        return before ? [{ month, amount, yoy: (amount / before - 1) * 100 }] : [];
+    });
+}
+
+async function fetchMoneyLevels(url: string, parse: (text: string) => MoneyLevel[]): Promise<MoneyGrowth[]> {
+    try {
+        const response = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) });
+        return response.ok ? yearOnYear(parse(await response.text())) : [];
+    } catch {
+        return [];
+    }
+}
+
+function parseEcosMoney(text: string): MoneyLevel[] {
+    const rows: unknown = JSON.parse(text)?.StatisticSearch?.row;
+    if (!Array.isArray(rows)) return [];
+    return rows.flatMap(({ TIME, DATA_VALUE }) => {
+        const amount = Number(DATA_VALUE);
+        return /^\d{6}$/.test(TIME) && Number.isFinite(amount) && amount > 0
+            ? [{ month: `${TIME.slice(0, 4)}-${TIME.slice(4)}`, amount }]
+            : [];
+    });
+}
+
+function parseFredMoney(csv: string): MoneyLevel[] {
+    return parseFredSeries(csv, "M2SL").map(({ date, rate }) => ({ month: date.slice(0, 7), amount: rate }));
+}
+
+export async function getMoneySupply(): Promise<MoneySupply> {
+    const key = process.env.ECOS_API_KEY;
+    const end = new Date().toISOString().slice(0, 7).replace("-", "");
+    const [kr, us] = await Promise.all([
+        key
+            ? fetchMoneyLevels(`https://ecos.bok.or.kr/api/StatisticSearch/${encodeURIComponent(key)}/json/kr/1/1000/161Y006/M/200310/${end}/BBHA00`, parseEcosMoney)
+            : [],
+        fetchMoneyLevels("https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2002-10-01", parseFredMoney),
+    ]);
+    return { kr, us };
 }
