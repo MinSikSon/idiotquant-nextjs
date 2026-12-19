@@ -1447,7 +1447,7 @@
     "toDark": "다크 모드로 변경"
   },
   "marketTicker": {
-    "label": "환율과 금값",
+    "label": "환율·금값·통화량",
     "loading": "조회 중",
     "unavailable": "조회 불가",
     "usdKrw": "원·달러",
@@ -1461,7 +1461,30 @@
     "fxDetail": "{date} {saved, select, true {저장된 관측값} other {관측값}}, 평균 {start} ~ {date}",
     "fed": "미 연준 H.10",
     "goldSource": "금값 Gold API",
-    "goldTime": "{time} 한국 시간"
+    "goldTime": "{time} 한국 시간",
+    "m2": "M2 전년비",
+    "kr": "한",
+    "us": "미",
+    "month": "{month}월",
+    "m2Source": "M2 한국은행 ECOS · FRED M2SL",
+    "openChart": "통화량 차트 열기",
+    "dialogTitle": "M2 통화량",
+    "close": "닫기",
+    "korea": "한국",
+    "usa": "미국",
+    "yoyTitle": "{country} M2 전년 대비 증가율 · {year}년 {month}월",
+    "amountKrw": "통화량 {amount}조 원",
+    "amountUsd": "통화량 {amount}조 달러",
+    "periodAverage": "기간 평균 {value}",
+    "y1": "1년",
+    "y3": "3년",
+    "y10": "10년",
+    "all": "전체",
+    "yoy": "전년비",
+    "high": "최고",
+    "low": "최저",
+    "krSource": "월별 · 평잔 · 원계열 · 출처 한국은행 ECOS (161Y006)",
+    "usSource": "월별 · 계절조정 · 출처 FRED M2SL (미 연준 H.6)"
   },
   "mailingOnboarding": {
     "morning": {

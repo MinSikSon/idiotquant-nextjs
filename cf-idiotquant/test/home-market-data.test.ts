@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dollarSources, getDollarRates } from "../app/(home)/marketData";
+import { dollarSources, getDollarRates, getMoneySupply } from "../app/(home)/marketData";
 
 test("home exchange rates and average use the Fed when FRED is unavailable", async (t) => {
     const fetchRates = t.mock.method(globalThis, "fetch", async (url: URL | string) => {
@@ -34,4 +34,32 @@ test("home still shows dated exchange rates when both sources are unavailable", 
     assert.equal(rates.date, "2026-11-27");
     assert.equal(rates.rate, 1332.74);
     assert.equal(rates.average.toFixed(2), "1404.02");
+});
+
+test("home money supply turns Korean and US M2 levels into year-over-year growth", async (t) => {
+    process.env.ECOS_API_KEY = "test-key";
+    t.after(() => { delete process.env.ECOS_API_KEY; });
+    t.mock.method(globalThis, "fetch", async (url: URL | string) => {
+        if (String(url).startsWith("https://ecos.bok.or.kr/api/StatisticSearch/test-key/json/kr/1/1000/161Y006/M/200310/")) {
+            return Response.json({ StatisticSearch: { row: [
+                { TIME: "202509", DATA_VALUE: "4000000" },
+                { TIME: "202510", DATA_VALUE: "4056854.5" },
+                { TIME: "202609", DATA_VALUE: "4200000" },
+                { TIME: "202610", DATA_VALUE: "4286535.7" },
+            ] } });
+        }
+        return new Response("observation_date,M2SL\n2025-10-01,20000.0\n2026-10-01,21000.0\n");
+    });
+
+    const { kr, us } = await getMoneySupply();
+    assert.deepEqual(kr.map(({ month, yoy }) => [month, yoy.toFixed(2)]), [["2026-09", "5.00"], ["2026-10", "5.66"]]);
+    assert.deepEqual(us.map(({ month, amount, yoy }) => [month, amount, yoy.toFixed(2)]), [["2026-10", 21000, "5.00"]]);
+});
+
+test("home money supply skips Korea without an ECOS key and survives failed sources", async (t) => {
+    delete process.env.ECOS_API_KEY;
+    const fetchMoney = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+
+    assert.deepEqual(await getMoneySupply(), { kr: [], us: [] });
+    assert.equal(fetchMoney.mock.callCount(), 1);
 });

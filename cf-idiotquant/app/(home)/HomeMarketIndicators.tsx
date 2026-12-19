@@ -1,5 +1,7 @@
-import { dollarSources, getDollarRates, getGoldPrice } from "./marketData";
+import { Fragment } from "react";
+import { dollarSources, formatGrowth, getDollarRates, getGoldPrice, getMoneySupply, type MoneySupply } from "./marketData";
 import HeaderSlot from "./HeaderSlot";
+import MoneySupplyDialog from "./MoneySupplyDialog";
 import styles from "./marketIndicators.module.css";
 import { useTranslations } from "next-intl";
 
@@ -43,9 +45,10 @@ function AverageGauge({ rate, average }: { rate: number; average: number }) {
     );
 }
 
-export function MarketTicker({ dollars, gold, pending = false }: {
+export function MarketTicker({ dollars, gold, supply, pending = false }: {
     dollars?: Awaited<ReturnType<typeof getDollarRates>>;
     gold?: Awaited<ReturnType<typeof getGoldPrice>>;
+    supply?: MoneySupply;
     pending?: boolean;
 }) {
     const t = useTranslations("marketTicker");
@@ -64,38 +67,49 @@ export function MarketTicker({ dollars, gold, pending = false }: {
             {t(dollars.rate < dollars.average ? "belowAverage" : "aboveAverage", { percent: percent(dollars.average, dollars.rate) })}
         </span>
     );
+    const price = (value?: number) => <span className={styles.price}>{value === undefined ? missing : format.format(value)}</span>;
+    const growth = (["kr", "us"] as const).map((code) => {
+        const latest = supply?.[code].at(-1);
+        return <Fragment key={code}>
+            <span className={styles.label}>{t(code)}</span>
+            <span className={styles.price}>{latest ? formatGrowth(latest.yoy) : missing}</span>
+            {latest && <span className={styles.note}>{t("month", { month: Number(latest.month.slice(5)) })}</span>}
+        </Fragment>;
+    });
     const items = [
-        { label: t("usdKrw"), value: dollars?.rate, extra: dollarChange },
-        { label: t("average"), value: dollars?.average, extra: averageGap },
-        { label: t("gold"), value: gold?.price },
+        { label: t("usdKrw"), content: <>{price(dollars?.rate)}{dollarChange}</> },
+        { label: t("average"), content: <>{price(dollars?.average)}{averageGap}</> },
+        { label: t("gold"), content: price(gold?.price) },
+        { label: t("m2"), content: growth },
     ];
     const source = dollars?.source ?? "fred";
     const sources = [
         `${t("fxSource", { name: source === "fed" ? t("fed") : dollarSources[source].name })}${dollars ? ` ${t("fxDetail", { date: dollars.date, saved: String(Boolean(dollars.saved)), start: dollars.startDate })}` : ""}`,
         `${t("goldSource")}${gold ? ` ${t("goldTime", { time: goldTime.format(new Date(gold.date)) })}` : ""}`,
+        t("m2Source"),
     ].join("\n");
 
-    const list = items.map(({ label, value, extra }) => (
+    const list = items.map(({ label, content }) => (
         <span className={styles.item} key={label}>
             <span className={styles.label}>{label}</span>
-            <span className={styles.price}>{value === undefined ? missing : format.format(value)}</span>
-            {extra}
+            {content}
         </span>
     ));
+    const track = <div className={styles.track}>
+        <div className={styles.run}>{list}</div>
+        <div className={styles.run} aria-hidden="true">{list}</div>
+    </div>;
 
     return (
         <HeaderSlot>
             <section className={styles.ticker} aria-label={t("label")} aria-busy={pending} title={sources}>
-                <div className={styles.track}>
-                    <div className={styles.run}>{list}</div>
-                    <div className={styles.run} aria-hidden="true">{list}</div>
-                </div>
+                {supply ? <MoneySupplyDialog supply={supply}>{track}</MoneySupplyDialog> : track}
             </section>
         </HeaderSlot>
     );
 }
 
 export default async function HomeMarketIndicators() {
-    const [dollars, gold] = await Promise.all([getDollarRates(), getGoldPrice()]);
-    return <MarketTicker dollars={dollars} gold={gold} />;
+    const [dollars, gold, supply] = await Promise.all([getDollarRates(), getGoldPrice(), getMoneySupply()]);
+    return <MarketTicker dollars={dollars} gold={gold} supply={supply} />;
 }
