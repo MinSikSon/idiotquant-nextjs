@@ -4,7 +4,7 @@ export const dollarSources = {
     fed: { name: "미 연준 H.10", url: "https://www.federalreserve.gov/releases/h10/hist/dat00_ko.htm" },
 } as const;
 
-type DollarRates = DollarObservation & {
+export type DollarRates = DollarObservation & {
     previousRate?: number;
     average: number;
     startDate: string;
@@ -100,6 +100,40 @@ export async function getDollarRates(): Promise<DollarRates> {
         ?? savedDollarRates;
 }
 
+export type DollarHistory = { daily: DollarObservation[]; monthly: DollarObservation[] };
+
+function summarizeDollarHistory(observations: DollarObservation[]): DollarHistory | null {
+    const latest = observations.at(-1);
+    if (!latest) return null;
+    const startDate = threeYearsBefore(new Date(latest.date)).toISOString().slice(0, 10);
+    const months = new Map<string, number[]>();
+    for (const { date, rate } of observations) {
+        const month = date.slice(0, 7);
+        const rates = months.get(month);
+        if (rates) rates.push(rate);
+        else months.set(month, [rate]);
+    }
+    return {
+        daily: observations.filter(({ date }) => date >= startDate),
+        monthly: [...months].map(([date, rates]) => ({ date, rate: rates.reduce((sum, rate) => sum + rate, 0) / rates.length })),
+    };
+}
+
+async function fetchDollarHistory(url: string, parse: (text: string) => DollarObservation[]): Promise<DollarHistory | null> {
+    try {
+        const response = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
+        return response.ok ? summarizeDollarHistory(parse(await response.text()).filter(({ date }) => date >= "2003-01-01")) : null;
+    } catch {
+        return null;
+    }
+}
+
+export async function getDollarHistory(): Promise<DollarHistory> {
+    return await fetchDollarHistory(dollarSources.fed.url, parseFedRates)
+        ?? await fetchDollarHistory("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS&cosd=2003-01-01", (csv) => parseFredSeries(csv, "DEXKOUS"))
+        ?? { daily: [], monthly: [] };
+}
+
 export async function getGoldPrice(): Promise<GoldPrice | null> {
     try {
         const response = await fetch("https://api.gold-api.com/price/XAU", {
@@ -156,8 +190,18 @@ function parseEcosMoney(text: string): MoneyLevel[] {
     });
 }
 
-function parseFredMoney(csv: string): MoneyLevel[] {
-    return parseFredSeries(csv, "M2SL").map(({ date, rate }) => ({ month: date.slice(0, 7), amount: rate }));
+export const fedMoneyUrl = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H6&series=798e2796917702a5f8423426ba7e6b42&lastobs=300&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package";
+
+function parseFedMoney(csv: string): MoneyLevel[] {
+    const rows = csv.trim().split(/\r?\n/).map((row) => row.split(",").map((cell) => cell.replaceAll('"', "").trim()));
+    const column = rows.find(([first]) => first === "Time Period")?.indexOf("M2.M") ?? -1;
+    if (column < 1) return [];
+    return rows.flatMap((row) => {
+        const amount = Number(row[column]);
+        return /^\d{4}-\d{2}$/.test(row[0]) && row[column] && Number.isFinite(amount) && amount > 0
+            ? [{ month: row[0], amount }]
+            : [];
+    });
 }
 
 export async function getMoneySupply(): Promise<MoneySupply> {
@@ -167,7 +211,7 @@ export async function getMoneySupply(): Promise<MoneySupply> {
         key
             ? fetchMoneyLevels(`https://ecos.bok.or.kr/api/StatisticSearch/${encodeURIComponent(key)}/json/kr/1/1000/161Y006/M/200310/${end}/BBHA00`, parseEcosMoney)
             : [],
-        fetchMoneyLevels("https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2002-10-01", parseFredMoney),
+        fetchMoneyLevels(fedMoneyUrl, parseFedMoney),
     ]);
     return { kr, us };
 }

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import { dollarSources, formatGrowth, getDollarRates, getGoldPrice, getMoneySupply, type MoneySupply } from "./marketData";
+import { dollarSources, formatGrowth, getDollarHistory, getDollarRates, getGoldPrice, getMoneySupply, type DollarHistory, type MoneySupply } from "./marketData";
 import HeaderSlot from "./HeaderSlot";
-import MoneySupplyDialog from "./MoneySupplyDialog";
+import MarketChartDialog from "./MarketChartDialog";
 import styles from "./marketIndicators.module.css";
 import { useTranslations } from "next-intl";
 
@@ -45,9 +45,10 @@ function AverageGauge({ rate, average }: { rate: number; average: number }) {
     );
 }
 
-export function MarketTicker({ dollars, gold, supply, pending = false }: {
+export function MarketTicker({ dollars, gold, history, supply, pending = false }: {
     dollars?: Awaited<ReturnType<typeof getDollarRates>>;
     gold?: Awaited<ReturnType<typeof getGoldPrice>>;
+    history?: DollarHistory;
     supply?: MoneySupply;
     pending?: boolean;
 }) {
@@ -103,13 +104,15 @@ export function MarketTicker({ dollars, gold, supply, pending = false }: {
     return (
         <HeaderSlot>
             <section className={styles.ticker} aria-label={t("label")} aria-busy={pending} title={sources}>
-                {supply ? <MoneySupplyDialog supply={supply}>{track}</MoneySupplyDialog> : track}
+                {dollars && history && supply
+                    ? <MarketChartDialog dollars={dollars} history={history} supply={supply}>{track}</MarketChartDialog>
+                    : track}
             </section>
         </HeaderSlot>
     );
 }
 
 export default async function HomeMarketIndicators() {
-    const [dollars, gold, supply] = await Promise.all([getDollarRates(), getGoldPrice(), getMoneySupply()]);
-    return <MarketTicker dollars={dollars} gold={gold} supply={supply} />;
+    const [dollars, gold, history, supply] = await Promise.all([getDollarRates(), getGoldPrice(), getDollarHistory(), getMoneySupply()]);
+    return <MarketTicker dollars={dollars} gold={gold} history={history} supply={supply} />;
 }

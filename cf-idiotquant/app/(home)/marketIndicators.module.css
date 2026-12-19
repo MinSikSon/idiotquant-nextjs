@@ -260,6 +260,21 @@
   fill: var(--service-muted);
 }
 
+.chart :global(:focus:not(:focus-visible)) {
+  outline: none;
+}
+
+.chart :global(.recharts-default-tooltip) {
+  border-color: var(--service-line) !important;
+  border-radius: 8px;
+  background: var(--service-panel) !important;
+  color: var(--service-ink);
+}
+
+.chart :global(.recharts-tooltip-item) {
+  color: var(--service-ink) !important;
+}
+
 .stats {
   display: flex;
   flex-wrap: wrap;
@@ -276,6 +291,53 @@
 
 .stats b + * {
   color: var(--service-muted);
+}
+
+.dilution {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--service-line);
+  border-radius: 12px;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.dilution .caption {
+  margin-top: 0;
+}
+
+.dilutionValue {
+  margin: 2px 0 8px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dilutionValue small {
+  margin-left: 6px;
+  color: var(--service-muted);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.shareBar {
+  height: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--service-line);
+}
+
+.shareBar i {
+  display: block;
+  height: 100%;
+  background: var(--service-ink);
+}
+
+.dilutionHint {
+  margin-top: 6px;
+  color: var(--service-muted);
+  font-size: .75rem;
 }
 
 .source {
