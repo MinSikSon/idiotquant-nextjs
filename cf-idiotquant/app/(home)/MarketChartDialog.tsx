@@ -2,11 +2,11 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Line, LineChart, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatGrowth, type DollarHistory, type DollarRates, type MoneyGrowth, type MoneySupply } from "./marketData";
 import styles from "./marketIndicators.module.css";
 
-type Point = { time: string; value: number };
+type Point = { time: string; value: number; amount?: number };
 type Period = "y1" | "y3" | "y10" | "all";
 type Chart = {
     caption: string;
@@ -17,6 +17,7 @@ type Chart = {
     format: (value: number) => string;
     tick: (value: number) => string;
     reference: { y: number; dashed: boolean };
+    currency?: "krw" | "usd";
 };
 
 const tabs = ["fx", "kr", "us"] as const;
@@ -59,12 +60,13 @@ export default function MarketChartDialog({ dollars, history, supply, children }
     const dialog = useRef<HTMLDialogElement>(null);
     const [tab, setTab] = useState<typeof tabs[number]>("fx");
     const [period, setPeriod] = useState<Period>("y3");
+    const [base, setBase] = useState<string | null>(null);
     const close = () => dialog.current?.close();
 
     const growthChart = (code: "kr" | "us", series: MoneyGrowth[]): Chart | null => {
         const latest = series.at(-1);
         if (!latest) return null;
-        const points = series.map(({ month, yoy }) => ({ time: month, value: yoy }));
+        const points = series.map(({ month, yoy, amount }) => ({ time: month, value: yoy, amount }));
         return {
             caption: t("yoyTitle", { country: t(code === "kr" ? "korea" : "usa"), year: latest.month.slice(0, 4), month: Number(latest.month.slice(5)) }),
             big: formatGrowth(latest.yoy),
@@ -74,6 +76,7 @@ export default function MarketChartDialog({ dollars, history, supply, children }
             format: formatGrowth,
             tick: (value) => `${value}%`,
             reference: { y: 0, dashed: false },
+            currency: code === "kr" ? "krw" : "usd",
         };
     };
     const charts: Record<typeof tabs[number], Chart | null> = {
@@ -100,6 +103,9 @@ export default function MarketChartDialog({ dollars, history, supply, children }
     const chart = charts[tab];
     const points = chart?.points(periods.find(({ key }) => key === period)!.years) ?? [];
     const { high, low } = extremes(points);
+    const latest = points.at(-1);
+    const baseline = chart?.currency && points.length > 1 ? points.find(({ time }) => time === base) ?? points[0] : undefined;
+    const share = baseline?.amount && latest?.amount ? baseline.amount / latest.amount * 100 : undefined;
 
     return <>
         <button type="button" className={styles.open} aria-haspopup="dialog" aria-label={t("openChart")}
@@ -117,7 +123,7 @@ export default function MarketChartDialog({ dollars, history, supply, children }
                 </div>
                 <div className={styles.tabs} role="tablist">
                     {tabs.map((key) => (
-                        <button key={key} type="button" role="tab" aria-selected={key === tab} onClick={() => setTab(key)}>
+                        <button key={key} type="button" role="tab" aria-selected={key === tab} onClick={() => { setTab(key); setBase(null); }}>
                             {t(key === "fx" ? "usdKrw" : key === "kr" ? "krM2" : "usM2")}
                         </button>
                     ))}
@@ -128,18 +134,25 @@ export default function MarketChartDialog({ dollars, history, supply, children }
                     <p className={styles.caption}>{chart.detail(points)}</p>
                     <div className={styles.periods}>
                         {periods.map(({ key }) => (
-                            <button key={key} type="button" aria-pressed={key === period} onClick={() => setPeriod(key)}>{t(key)}</button>
+                            <button key={key} type="button" aria-pressed={key === period} onClick={() => { setPeriod(key); setBase(null); }}>{t(key)}</button>
                         ))}
                     </div>
                     {points.length ? <>
                         <div className={styles.chart}>
                             <ResponsiveContainer width="100%" height={200}>
-                                <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                                <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+                                    style={baseline ? { cursor: "pointer" } : undefined}
+                                    onClick={baseline ? ({ activeLabel }) => { if (activeLabel) setBase(activeLabel); } : undefined}>
                                     <XAxis dataKey="time" tickFormatter={(time: string) => shortTime(time.slice(0, 7))} minTickGap={28} tickLine={false} axisLine={false} />
                                     <YAxis width={44} domain={["auto", "auto"]} tickFormatter={chart.tick} tickLine={false} axisLine={false} />
                                     <ReferenceLine y={chart.reference.y} {...chart.reference.dashed
                                         ? { stroke: "var(--service-action)", strokeDasharray: "3 3" }
                                         : { stroke: "currentColor", strokeOpacity: 0.45 }} />
+                                    {baseline && latest && <>
+                                        <ReferenceArea x1={baseline.time} x2={latest.time} fill="var(--service-action)" fillOpacity={0.1} stroke="none" />
+                                        <ReferenceLine x={baseline.time} stroke="var(--service-action)" strokeDasharray="3 3" />
+                                        <ReferenceDot x={baseline.time} y={baseline.value} r={4} fill="var(--service-action)" stroke="none" />
+                                    </>}
                                     <Tooltip formatter={(value) => [chart.format(Number(value)), t(tab === "fx" ? "usdKrw" : "yoy")]} />
                                     <Line type="monotone" dataKey="value" stroke="currentColor" strokeWidth={1.6} dot={false} isAnimationActive={false} />
                                 </LineChart>
@@ -149,6 +162,21 @@ export default function MarketChartDialog({ dollars, history, supply, children }
                             <span className={styles.label}>{t("high")}</span> <b>{chart.format(high.value)}</b> {shortTime(high.time)}
                             <span className={styles.label}>{t("low")}</span> <b>{chart.format(low.value)}</b> {shortTime(low.time)}
                         </p>
+                        {baseline?.amount && latest?.amount && share !== undefined && <div className={styles.dilution}>
+                            <p className={styles.caption}>{t("dilutionTitle", { year: baseline.time.slice(0, 4), month: Number(baseline.time.slice(5)) })}</p>
+                            <p className={styles.dilutionValue}>
+                                {formatGrowth(share - 100)}
+                                <small>{t("dilutionRatio", { ratio: trillions.format(latest.amount / baseline.amount) })}</small>
+                            </p>
+                            <div className={styles.shareBar}><i style={{ width: `${Math.min(share, 100)}%` }} /></div>
+                            <p>{t(chart.currency === "krw" ? "dilutionDetailKrw" : "dilutionDetailUsd", {
+                                from: trillions.format(baseline.amount / 1000),
+                                to: trillions.format(latest.amount / 1000),
+                                share: trillions.format(share),
+                                direction: latest.amount >= baseline.amount ? "up" : "down",
+                            })}</p>
+                            <p className={styles.dilutionHint}>{t("dilutionHint")}</p>
+                        </div>}
                     </> : <p className={styles.caption}>{t("unavailable")}</p>}
                     <p className={styles.source}>{chart.source}</p>
                 </div> : <p className={styles.caption}>{t("unavailable")}</p>}

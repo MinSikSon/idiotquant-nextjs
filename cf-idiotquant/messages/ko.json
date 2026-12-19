@@ -1466,7 +1466,7 @@
     "kr": "한",
     "us": "미",
     "month": "{month}월",
-    "m2Source": "M2 한국은행 ECOS · FRED M2SL",
+    "m2Source": "M2 한국은행 ECOS · 미 연준 H.6",
     "openChart": "환율·통화량 차트 열기",
     "dialogTitle": "환율·통화량",
     "close": "닫기",
@@ -1484,12 +1484,17 @@
     "high": "최고",
     "low": "최저",
     "krSource": "월별 · 평잔 · 원계열 · 출처 한국은행 ECOS (161Y006)",
-    "usSource": "월별 · 계절조정 · 출처 FRED M2SL (미 연준 H.6)",
+    "usSource": "월별 · 계절조정 · 출처 미 연준 H.6",
     "krM2": "한국 M2",
     "usM2": "미국 M2",
     "fxTitle": "원·달러 환율 · {date}",
     "fxVersusAverage": "3년 평균 {average}보다 {percent} {direction, select, below {낮음} other {높음}}",
-    "fxChartSource": "1년·3년은 일별, 10년·전체는 월평균 · 출처 FRED DEXKOUS · 점선은 3년 평균"
+    "fxChartSource": "1년·3년은 일별, 10년·전체는 월평균 · 출처 미 연준 H.10 · 점선은 3년 평균",
+    "dilutionTitle": "{year}년 {month}월 대비 통화 가치 희석",
+    "dilutionRatio": "통화량 {ratio}배",
+    "dilutionDetailKrw": "통화량이 {from}조 원에서 {to}조 원으로 {direction, select, up {늘어} other {줄어}}, 그때 100만 원이 차지하던 몫은 지금 {share}만 원어치입니다.",
+    "dilutionDetailUsd": "통화량이 {from}조 달러에서 {to}조 달러로 {direction, select, up {늘어} other {줄어}}, 그때 100달러가 차지하던 몫은 지금 {share}달러어치입니다.",
+    "dilutionHint": "차트에서 다른 시점을 누르면 기준이 바뀝니다 · 물가 상승률과는 다른 통화량 기준 계산입니다"
   },
   "mailingOnboarding": {
     "morning": {

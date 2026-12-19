@@ -1466,7 +1466,7 @@
     "kr": "KR",
     "us": "US",
     "month": "M{month}",
-    "m2Source": "M2 Bank of Korea ECOS · FRED M2SL",
+    "m2Source": "M2 Bank of Korea ECOS · Federal Reserve H.6",
     "openChart": "Open FX and money supply charts",
     "dialogTitle": "FX and money supply",
     "close": "Close",
@@ -1484,12 +1484,17 @@
     "high": "High",
     "low": "Low",
     "krSource": "Monthly · average · not seasonally adjusted · Bank of Korea ECOS (161Y006)",
-    "usSource": "Monthly · seasonally adjusted · FRED M2SL (Fed H.6)",
+    "usSource": "Monthly · seasonally adjusted · Federal Reserve H.6",
     "krM2": "Korea M2",
     "usM2": "US M2",
     "fxTitle": "USD/KRW · {date}",
     "fxVersusAverage": "{percent} {direction, select, below {below} other {above}} the 3-year average of {average}",
-    "fxChartSource": "Daily for 1Y and 3Y, monthly average for 10Y and All · FRED DEXKOUS · dashed line is the 3-year average"
+    "fxChartSource": "Daily for 1Y and 3Y, monthly average for 10Y and All · Federal Reserve H.10 · dashed line is the 3-year average",
+    "dilutionTitle": "Currency dilution since {year}-{month}",
+    "dilutionRatio": "Money stock ×{ratio}",
+    "dilutionDetailKrw": "M2 {direction, select, up {grew} other {shrank}} from ₩{from}tn to ₩{to}tn, so ₩1,000,000 then is a {share}% share of today's money stock.",
+    "dilutionDetailUsd": "M2 {direction, select, up {grew} other {shrank}} from ${from}tn to ${to}tn, so $100 then holds the share of ${share} today.",
+    "dilutionHint": "Tap another point on the chart to change the base · based on money stock, not inflation"
   },
   "mailingOnboarding": {
     "morning": {

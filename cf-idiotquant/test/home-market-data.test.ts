@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dollarSources, getDollarHistory, getDollarRates, getMoneySupply } from "../app/(home)/marketData";
+import { dollarSources, fedMoneyUrl, getDollarHistory, getDollarRates, getMoneySupply } from "../app/(home)/marketData";
 
 test("home exchange rates and average use the Fed when FRED is unavailable", async (t) => {
     const fetchRates = t.mock.method(globalThis, "fetch", async (url: URL | string) => {
@@ -48,7 +48,15 @@ test("home money supply turns Korean and US M2 levels into year-over-year growth
                 { TIME: "202610", DATA_VALUE: "4286535.7" },
             ] } });
         }
-        return new Response("observation_date,M2SL\n2025-10-01,20000.0\n2026-10-01,21000.0\n");
+        if (String(url) !== fedMoneyUrl) return new Response(null, { status: 404 });
+        return new Response([
+            '"Series Description","M2; Not seasonally adjusted","M2; Seasonally adjusted"',
+            '"Unit:","Currency","Currency"',
+            '"Time Period","M2_N.M","M2.M"',
+            "2025-10,19900.0,20000.0",
+            "2026-09,20900.0,",
+            "2026-10,20950.0,21000.0",
+        ].join("\n"));
     });
 
     const { kr, us } = await getMoneySupply();
@@ -65,7 +73,7 @@ test("home money supply skips Korea without an ECOS key and survives failed sour
 });
 
 test("home exchange rate history keeps three years of daily rates and averages every month", async (t) => {
-    t.mock.method(globalThis, "fetch", async () => new Response([
+    t.mock.method(globalThis, "fetch", async (url: URL | string) => String(url) === dollarSources.fed.url ? new Response(null, { status: 503 }) : new Response([
         "observation_date,DEXKOUS",
         "2002-12-31,1200.00",
         "2003-01-02,1000.00",
@@ -82,13 +90,13 @@ test("home exchange rate history keeps three years of daily rates and averages e
     });
 });
 
-test("home exchange rate history falls back to the Fed and then to an empty chart", async (t) => {
+test("home exchange rate history asks the Fed first and shows an empty chart when every source fails", async (t) => {
     const fetchHistory = t.mock.method(globalThis, "fetch", async (url: URL | string) => {
         if (String(url) !== dollarSources.fed.url) return new Response(null, { status: 503 });
         return new Response("<tr><th>27-NOV-26</th><td>1400.00</td></tr>");
     });
     assert.deepEqual(await getDollarHistory(), { daily: [{ date: "2026-11-27", rate: 1400 }], monthly: [{ date: "2026-11", rate: 1400 }] });
-    assert.equal(fetchHistory.mock.callCount(), 2);
+    assert.equal(fetchHistory.mock.callCount(), 1);
 
     t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
     assert.deepEqual(await getDollarHistory(), { daily: [], monthly: [] });

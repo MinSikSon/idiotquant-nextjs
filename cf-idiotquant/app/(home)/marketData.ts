@@ -129,8 +129,8 @@ async function fetchDollarHistory(url: string, parse: (text: string) => DollarOb
 }
 
 export async function getDollarHistory(): Promise<DollarHistory> {
-    return await fetchDollarHistory("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS&cosd=2003-01-01", (csv) => parseFredSeries(csv, "DEXKOUS"))
-        ?? await fetchDollarHistory(dollarSources.fed.url, parseFedRates)
+    return await fetchDollarHistory(dollarSources.fed.url, parseFedRates)
+        ?? await fetchDollarHistory("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS&cosd=2003-01-01", (csv) => parseFredSeries(csv, "DEXKOUS"))
         ?? { daily: [], monthly: [] };
 }
 
@@ -190,8 +190,18 @@ function parseEcosMoney(text: string): MoneyLevel[] {
     });
 }
 
-function parseFredMoney(csv: string): MoneyLevel[] {
-    return parseFredSeries(csv, "M2SL").map(({ date, rate }) => ({ month: date.slice(0, 7), amount: rate }));
+export const fedMoneyUrl = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H6&series=798e2796917702a5f8423426ba7e6b42&lastobs=300&from=&to=&filetype=csv&label=include&layout=seriescolumn&type=package";
+
+function parseFedMoney(csv: string): MoneyLevel[] {
+    const rows = csv.trim().split(/\r?\n/).map((row) => row.split(",").map((cell) => cell.replaceAll('"', "").trim()));
+    const column = rows.find(([first]) => first === "Time Period")?.indexOf("M2.M") ?? -1;
+    if (column < 1) return [];
+    return rows.flatMap((row) => {
+        const amount = Number(row[column]);
+        return /^\d{4}-\d{2}$/.test(row[0]) && row[column] && Number.isFinite(amount) && amount > 0
+            ? [{ month: row[0], amount }]
+            : [];
+    });
 }
 
 export async function getMoneySupply(): Promise<MoneySupply> {
@@ -201,7 +211,7 @@ export async function getMoneySupply(): Promise<MoneySupply> {
         key
             ? fetchMoneyLevels(`https://ecos.bok.or.kr/api/StatisticSearch/${encodeURIComponent(key)}/json/kr/1/1000/161Y006/M/200310/${end}/BBHA00`, parseEcosMoney)
             : [],
-        fetchMoneyLevels("https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2002-10-01", parseFredMoney),
+        fetchMoneyLevels(fedMoneyUrl, parseFedMoney),
     ]);
     return { kr, us };
 }
