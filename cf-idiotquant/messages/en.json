@@ -1185,6 +1185,7 @@
     "capitalHigh": "Impairment of 50% or more can trigger a watch designation, and persistence for two years can lead to delisting.",
     "capitalModerate": "Capital is impaired, though the ratio is below 50%.",
     "capitalMissing": "Share-capital data unavailable.",
+    "capitalNone": "No impairment",
     "operatingLossRule": "KOSPI can designate a stock for monitoring after four consecutive years of operating losses.",
     "netLossWarning": "Net losses can accelerate capital impairment.",
     "revenueRisk": "KOSPI watch threshold: revenue below ₩5 billion.",
