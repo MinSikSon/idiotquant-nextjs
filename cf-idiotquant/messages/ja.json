@@ -1467,8 +1467,8 @@
     "us": "米",
     "month": "{month}月",
     "m2Source": "M2 韓国銀行 ECOS · FRED M2SL",
-    "openChart": "通貨量チャートを開く",
-    "dialogTitle": "M2 通貨量",
+    "openChart": "為替・通貨量チャートを開く",
+    "dialogTitle": "為替・通貨量",
     "close": "閉じる",
     "korea": "韓国",
     "usa": "米国",
@@ -1484,7 +1484,12 @@
     "high": "最高",
     "low": "最低",
     "krSource": "月次 · 平残 · 原系列 · 出典 韓国銀行 ECOS (161Y006)",
-    "usSource": "月次 · 季節調整 · 出典 FRED M2SL (米連邦準備制度 H.6)"
+    "usSource": "月次 · 季節調整 · 出典 FRED M2SL (米連邦準備制度 H.6)",
+    "krM2": "韓国 M2",
+    "usM2": "米国 M2",
+    "fxTitle": "ウォン・ドル為替 · {date}",
+    "fxVersusAverage": "3年平均 {average} より {percent} {direction, select, below {低い} other {高い}}",
+    "fxChartSource": "1年・3年は日次、10年・全期間は月平均 · 出典 FRED DEXKOUS · 点線は3年平均"
   },
   "mailingOnboarding": {
     "morning": {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dollarSources, getDollarRates, getMoneySupply } from "../app/(home)/marketData";
+import { dollarSources, getDollarHistory, getDollarRates, getMoneySupply } from "../app/(home)/marketData";
 
 test("home exchange rates and average use the Fed when FRED is unavailable", async (t) => {
     const fetchRates = t.mock.method(globalThis, "fetch", async (url: URL | string) => {
@@ -62,4 +62,34 @@ test("home money supply skips Korea without an ECOS key and survives failed sour
 
     assert.deepEqual(await getMoneySupply(), { kr: [], us: [] });
     assert.equal(fetchMoney.mock.callCount(), 1);
+});
+
+test("home exchange rate history keeps three years of daily rates and averages every month", async (t) => {
+    t.mock.method(globalThis, "fetch", async () => new Response([
+        "observation_date,DEXKOUS",
+        "2002-12-31,1200.00",
+        "2003-01-02,1000.00",
+        "2003-01-03,1100.00",
+        "2023-11-24,1300.00",
+        "2023-11-28,1310.00",
+        "2026-11-26,",
+        "2026-11-27,1400.00",
+    ].join("\n")));
+
+    assert.deepEqual(await getDollarHistory(), {
+        daily: [{ date: "2023-11-28", rate: 1310 }, { date: "2026-11-27", rate: 1400 }],
+        monthly: [{ date: "2003-01", rate: 1050 }, { date: "2023-11", rate: 1305 }, { date: "2026-11", rate: 1400 }],
+    });
+});
+
+test("home exchange rate history falls back to the Fed and then to an empty chart", async (t) => {
+    const fetchHistory = t.mock.method(globalThis, "fetch", async (url: URL | string) => {
+        if (String(url) !== dollarSources.fed.url) return new Response(null, { status: 503 });
+        return new Response("<tr><th>27-NOV-26</th><td>1400.00</td></tr>");
+    });
+    assert.deepEqual(await getDollarHistory(), { daily: [{ date: "2026-11-27", rate: 1400 }], monthly: [{ date: "2026-11", rate: 1400 }] });
+    assert.equal(fetchHistory.mock.callCount(), 2);
+
+    t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+    assert.deepEqual(await getDollarHistory(), { daily: [], monthly: [] });
 });

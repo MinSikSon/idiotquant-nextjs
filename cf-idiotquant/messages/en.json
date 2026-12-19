@@ -1467,8 +1467,8 @@
     "us": "US",
     "month": "M{month}",
     "m2Source": "M2 Bank of Korea ECOS · FRED M2SL",
-    "openChart": "Open money supply chart",
-    "dialogTitle": "M2 money supply",
+    "openChart": "Open FX and money supply charts",
+    "dialogTitle": "FX and money supply",
     "close": "Close",
     "korea": "Korea",
     "usa": "US",
@@ -1484,7 +1484,12 @@
     "high": "High",
     "low": "Low",
     "krSource": "Monthly · average · not seasonally adjusted · Bank of Korea ECOS (161Y006)",
-    "usSource": "Monthly · seasonally adjusted · FRED M2SL (Fed H.6)"
+    "usSource": "Monthly · seasonally adjusted · FRED M2SL (Fed H.6)",
+    "krM2": "Korea M2",
+    "usM2": "US M2",
+    "fxTitle": "USD/KRW · {date}",
+    "fxVersusAverage": "{percent} {direction, select, below {below} other {above}} the 3-year average of {average}",
+    "fxChartSource": "Daily for 1Y and 3Y, monthly average for 10Y and All · FRED DEXKOUS · dashed line is the 3-year average"
   },
   "mailingOnboarding": {
     "morning": {

@@ -1467,8 +1467,8 @@
     "us": "미",
     "month": "{month}월",
     "m2Source": "M2 한국은행 ECOS · FRED M2SL",
-    "openChart": "통화량 차트 열기",
-    "dialogTitle": "M2 통화량",
+    "openChart": "환율·통화량 차트 열기",
+    "dialogTitle": "환율·통화량",
     "close": "닫기",
     "korea": "한국",
     "usa": "미국",
@@ -1484,7 +1484,12 @@
     "high": "최고",
     "low": "최저",
     "krSource": "월별 · 평잔 · 원계열 · 출처 한국은행 ECOS (161Y006)",
-    "usSource": "월별 · 계절조정 · 출처 FRED M2SL (미 연준 H.6)"
+    "usSource": "월별 · 계절조정 · 출처 FRED M2SL (미 연준 H.6)",
+    "krM2": "한국 M2",
+    "usM2": "미국 M2",
+    "fxTitle": "원·달러 환율 · {date}",
+    "fxVersusAverage": "3년 평균 {average}보다 {percent} {direction, select, below {낮음} other {높음}}",
+    "fxChartSource": "1년·3년은 일별, 10년·전체는 월평균 · 출처 FRED DEXKOUS · 점선은 3년 평균"
   },
   "mailingOnboarding": {
     "morning": {
