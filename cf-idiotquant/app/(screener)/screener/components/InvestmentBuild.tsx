@@ -70,6 +70,7 @@ export type BuildEditorOptions = {
     floor: (id: ConditionId) => number;
     usesStandardPresetLevels: (id: ConditionId) => boolean;
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
+    lockReason?: (skill: Skill<ConditionId>) => string | undefined;
     changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
@@ -83,7 +84,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCountFor, droppedFor, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
+    applyLabel, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -95,6 +96,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     countLabel?: string;
     marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
     droppedFor?: (from: Build, to: Build, full: ConditionId) => DroppedStocks;
+    keystone?: ReactNode;
     onCountsClick?: () => void;
     countsLabel?: string;
     countCap?: number;
@@ -277,6 +279,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
                 : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
         </header>
+        {keystone}
 
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
@@ -397,7 +400,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                     <span className="tabular-nums">{t('levelOf', { level: levelOf(skill.id), max: maxLevel(skill) })}</span>
                     <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}><X size={18} aria-hidden="true" /></button>
                 </div>
-                <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : t('lockedDesc', { requirement: requirementText(skill) })}</p>
+                <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : editor?.lockReason?.(skill) ?? t('lockedDesc', { requirement: requirementText(skill) })}</p>
                 {countCap !== undefined && <div className={styles.skillCurrentCounts} aria-live="polite" aria-atomic="true">
                     <span>{defaults('currentStockCount')}</span>
                     {marketCounts
