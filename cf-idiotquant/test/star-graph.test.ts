@@ -38,6 +38,20 @@ test('엣지끼리 교차하지 않는다', () => {
     }
 });
 
+test('별자리 장식 선은 같은 별자리 별끼리만 잇고 엣지와 서로를 건너지 않는다', () => {
+    const points = new Map<string, Point>([...STAR_GRAPH.nodes, ...STAR_GRAPH.figureStars].map(star => [star.id, star]));
+    const lines = [...edges, ...STAR_GRAPH.figureLines.map(([a, b]) => [a, b] as const)];
+    for (const [a, b] of STAR_GRAPH.figureLines) {
+        assert.ok(points.has(a) && points.has(b), `${a}-${b}`);
+        assert.equal(a.split('.')[0], b.split('.')[0], `${a}-${b}`);
+    }
+    for (const [i, [a, b]] of lines.entries()) for (const [c, d] of lines.slice(i + 1)) {
+        if (new Set([a, b, c, d]).size < 4) continue;
+        const [p, q, r, s] = [a, b, c, d].map(id => points.get(id)!);
+        assert.ok(turn(p, q, r) === turn(p, q, s) || turn(r, s, p) === turn(r, s, q), `${a}-${b} × ${c}-${d}`);
+    }
+});
+
 test('모든 별이 시작점에 닿고 엣지는 있는 별끼리만 잇는다', () => {
     assert.ok(edges.every(([a, b]) => nodes.has(a) && nodes.has(b)));
     const seen = new Set(['root']);

@@ -27,6 +27,8 @@
 
 .svg line { stroke-linecap: round; }
 .svg [data-edge="off"] { stroke: var(--star-edge); stroke-width: 1.2; }
+.svg [data-edge="figure"] { stroke: var(--star-edge); stroke-width: .9; opacity: .75; }
+.figureStar { fill: var(--star-off); }
 .svg [data-edge="near"] { stroke: var(--star-near); stroke-width: 1.2; stroke-dasharray: 3 3; }
 .svg [data-edge="on"] { stroke: var(--star-on); stroke-width: 2.4; filter: drop-shadow(0 0 2px var(--star-glow)) drop-shadow(0 0 2px var(--star-glow)); }
 :global(.dark) .svg [data-edge="on"] { filter: drop-shadow(0 0 2.5px var(--star-on)); }
