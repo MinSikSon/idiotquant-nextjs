@@ -10,6 +10,7 @@ import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
+import type { BuildResets } from './useBuildResets';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
 
@@ -76,6 +77,8 @@ export type BuildEditorOptions = {
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
+    onReset?: () => void;
+    resets?: BuildResets;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -128,6 +131,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [drop, setDrop] = useState<Drop | null>(null);
+    const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
     useEffect(() => {
         if (!drop) return;
         const timer = setTimeout(() => setDrop(null), DROP_SHOWN_MS);
@@ -230,6 +234,15 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const lastPointWithoutReward = skill && left === 1 && canAdd(skill) && editor?.earnedPoints
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
+    const resets = editor?.onReset && editor.resets;
+    const confirmReset = async () => {
+        if (!editor?.onReset || !resets) return;
+        setReset('busy');
+        if (!overBudget && !await resets.consume()) { setReset('failed'); return; }
+        setSelected(null);
+        editor.onReset();
+        setReset(null);
+    };
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
     const scrollToSpot = useCallback((node: HTMLElement | null) => {
@@ -264,6 +277,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
             {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
+        {resets && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
+            disabled={spent <= 0 || (!overBudget && !resets.left)}
+            aria-label={resets.left === null ? t('reset') : t('resetLabel', { count: resets.left })} title={t('resetHint')}
+            onClick={() => setReset('confirm')}>{t('reset')}{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
     </>;
     const marketCounts = marketCountFor?.(build);
     const counts = marketCounts
@@ -283,7 +300,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </header>
         {keystone}
 
-        {map ? map(setSelected) : <>
+        {map ? <div ref={guideStep === 1 ? scrollToSpot : undefined} className={`${styles.map} ${spot(1) ?? ''}`}>{map(setSelected)}</div> : <>
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
@@ -501,6 +518,24 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {pointsDetail}
                 <div className={styles.sheetActions}>
                     <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" onClick={() => setPointsOpen(false)}>{t('close')}</button>
+                </div>
+            </div>
+        </>}
+
+        {resets && reset && <>
+            <div className={styles.dim} onClick={() => setReset(null)} aria-hidden="true" />
+            <div role="dialog" aria-modal="true" aria-labelledby="build-reset-title" className={styles.sheet}>
+                <div className={styles.sheetHead}>
+                    <h3 id="build-reset-title">{t('resetTitle')}</h3>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setReset(null)}><X size={18} aria-hidden="true" /></button>
+                </div>
+                <p className={styles.desc}>{t('resetBody', { points: spent })}<br />
+                    {overBudget ? t('resetFree') : t('resetUses', { left: resets.left ?? 0, next: Math.max(0, (resets.left ?? 0) - 1) })}</p>
+                {reset === 'failed' && <p className={styles.desc} role="alert">{t('resetFailed')}</p>}
+                <div className={styles.sheetActions}>
+                    <button type="button" className="service-button min-h-12 flex-1 px-5 text-base font-semibold" onClick={() => setReset(null)}>{t('cancel')}</button>
+                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
+                        disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t('reset')}</button>
                 </div>
             </div>
         </>}

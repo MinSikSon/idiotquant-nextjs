@@ -43,6 +43,7 @@ import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
 import { useAttendance } from "@/components/attendance";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview } from "./components/BuildPreview";
@@ -473,6 +474,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
+    const buildResets = useBuildResets(sessionStatus === 'loading' ? null : isLoggedIn);
     const accountId = session?.user?.id;
     const { result: mailingResult, retry: retryMailing } = useClientQuery(discovery && accountId ? loadMailingSettings : null, accountId);
     const [mailingUpdate, setMailingUpdate] = useState<MailingSettings>();
@@ -1504,7 +1506,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} blocked={progressionIneligible} marketCountFor={marketCountFor}
+                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={setDraftRecipe} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null

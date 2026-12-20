@@ -164,6 +164,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .guideDim { background: rgb(var(--service-ink-rgb) / 55%); }
 .spot { position: relative; z-index: 61; outline: 2.5px dashed var(--build-on); outline-offset: 4px; background-color: var(--build-paper); }
 .result.spot { border-radius: 12px; }
+.map.spot { border-radius: 12px; }
 .coach { position: fixed; right: 16px; left: 16px; z-index: 62; max-width: 420px; margin: 0 auto; padding: 14px 16px 10px; border: 1.5px solid var(--build-edge); border-radius: 12px; background: var(--build-paper); box-shadow: 3px 4px 0 var(--build-edge); color: var(--build-ink); }
 .coach[data-place="bottom"] { bottom: calc(24px + var(--mobile-bottom-inset)); }
 .coach[data-place="top"] { top: calc(var(--navigation-h, 56px) + 16px); }
@@ -261,6 +262,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .build[data-discovery] { max-width: 1280px; padding-bottom: 16px; }
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
+.pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.pointsReset:disabled { opacity: .45; }
+.resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
 .pointsUsed { display: block; }
 .pointsBonus { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1.5px dashed var(--build-on-ink); border-radius: 999px; color: var(--build-on-ink); font-size: .75rem; font-weight: 750; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
