@@ -8,12 +8,13 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    PROGRESSION_SKILLS, recipeNodes, recipePoints, starBlocked, starCost, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, recipeNodes, recipePoints, starBlocked, starCost, takeStar,
 } from '../discovery';
 import { starNode, starNodeId } from '../starBuild';
 import { StarMap } from './StarMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot, type RankShift } from './KeystoneSlot';
+import type { BuildResets } from './useBuildResets';
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -21,7 +22,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, rankShiftFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, rankShiftFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -35,6 +36,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     points?: number;
     blocked?: boolean;
     signupBonus?: number;
+    resets?: BuildResets;
 }) {
     const t = useDiscoveryText();
     const strategyText = useStrategyText();
@@ -108,6 +110,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             pointsSpent: star?.pointsSpent ?? discoveryPoints,
             blocked,
             signupBonus,
+            onReset: recipe.progression ? () => onChange({ ...PROGRESSION_RECIPE }) : undefined,
+            resets,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title,
             sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
