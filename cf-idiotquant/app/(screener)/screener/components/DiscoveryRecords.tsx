@@ -2,11 +2,12 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { Check, Ticket, X } from 'lucide-react';
+import { Ticket, X } from 'lucide-react';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { buildWords } from '../buildWords';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type DiscoveryStrategy } from '../discovery';
 import { useDiscoveryText } from './DiscoveryEditor';
+import { CONSTELLATION_CONDITIONS, StrategySky } from './StrategySky';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
 import styles from '../screener.module.css';
 
@@ -63,36 +64,53 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                     <h2 id="ticket-dialog-title" tabIndex={-1} autoFocus>{record ? t('collectionCard') : t('ticketTitle')}</h2>
                     <button type="button" aria-label={t('close')} onClick={record ? () => setSelected(null) : close}><X size={22} /></button>
                 </header>
-                {record ? <article className={styles.collectionCard}>
-                    {isGraham && <div className={styles.collectionPortrait}>
-                        <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
-                        <strong>{t('grahamAuthor')}</strong>
-                    </div>}
-                    <div className={styles.collectionStub}>
-                        <div className={styles.collectionTitle}>
-                            <h3>{strategyText(record.id)}</h3>
-                            <b>{String(records.indexOf(record) + 1).padStart(2, '0')}<small>/{String(records.length).padStart(2, '0')}</small></b>
+                {record ? <article className={styles.admitCard}>
+                    <div className={styles.admitBanner} data-portrait={Boolean(isGraham)}>
+                        {isGraham ? <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
+                            : <StrategySky requirements={record.requirements} width={340} height={170} dot={3.4} />}
+                        <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
+                    </div>
+                    <div className={styles.admitBody}>
+                        <p className={styles.admitKicker}>{['STRATEGY TICKET', record.requirements
+                            .filter(({ id }) => CONSTELLATION_CONDITIONS.has(id))
+                            .map(({ id }) => t(`constellations.${id}`)).join(' → ')].filter(Boolean).join(' · ')}</p>
+                        <h3>{strategyText(record.id)}</h3>
+                        <div className={styles.admitRoute}>
+                            {isGraham && <div className={styles.admitSky}><StrategySky requirements={record.requirements} width={118} height={120} dot={2.6} /></div>}
+                            <ol aria-label={t('collectionRecipe')}>
+                                <li><small>{t('ticketStart')}</small><b>{t('ticketMyBuild')}</b></li>
+                                {record.requirements.map(({ id, level }) => {
+                                    const skill = skills.find(item => item.id === id);
+                                    return <li key={id}><b>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</b></li>;
+                                })}
+                            </ol>
                         </div>
-                        <span className={styles.collectionRecipeLabel}>{t('collectionRecipe')}</span>
-                        <ul className={styles.collectionRecipe}>
-                            {record.requirements.map(({ id, level }) => {
-                                const skill = skills.find(item => item.id === id);
-                                return <li key={id}>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</li>;
-                            })}
-                        </ul>
                         {isGraham && <>
                             <blockquote>{t('grahamQuote')}</blockquote>
                             <cite>{t('grahamBook')} · <a href="https://commons.wikimedia.org/wiki/File:Benjamin_Graham_(1894-1976)_portrait_on_23_March_1950.jpg" target="_blank" rel="noreferrer">{t('portraitSource')}</a></cite>
                         </>}
                         {record.id === 'magic_formula' && <cite>{t('magicAuthor')} · {t('magicBook')}</cite>}
                     </div>
+                    <footer className={styles.admitStub}>
+                        <span><small>No.</small><b>{String(records.indexOf(record) + 1).padStart(2, '0')}<small>/{String(records.length).padStart(2, '0')}</small></b></span>
+                        <i aria-hidden="true" />
+                    </footer>
                 </article> : <>
                     <p className={styles.ticketTotal}>{t('ticketCount', { count: rewards.discovered, total: records.length })}</p>
+                    <ol className={styles.ticketProgress} aria-hidden="true">
+                        {records.map(({ id, revealed }) => <li key={id} data-found={revealed} />)}
+                    </ol>
                     <ul className={styles.ticketGrid} aria-live="polite">
-                        {records.map(({ id, revealed }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
+                        {records.map(({ id, revealed, requirements, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
                             {revealed ? <button type="button" onClick={() => setSelected(id)}>
-                                <strong>{strategyText(id)}</strong><span><Check size={18} aria-hidden="true" /></span>
-                            </button> : <span aria-label={t('ticketUnknown', { number: index + 1 })}>?</span>}
+                                <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}<b aria-hidden="true">★</b></span>
+                                <StrategySky requirements={requirements} width={100} height={64} dot={2.4} />
+                                <strong>{strategyText(id)}</strong>
+                            </button> : <span aria-label={t('ticketUnknown', { number: index + 1 })}>
+                                <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}</span>
+                                <b aria-hidden="true">?</b>
+                                <small>{t('ticketMissing', { points: missing })}</small>
+                            </span>}
                         </li>)}
                     </ul>
                     {Number.isFinite(next) && <p className={styles.ticketHint}>

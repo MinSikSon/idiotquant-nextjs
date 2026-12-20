@@ -757,32 +757,56 @@
 .ticketDialogHead h2:focus { outline: none; }
 .ticketDialogHead button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--service-ink); border: 0; box-shadow: none; background: none; }
 .ticketTotal { text-align: right; margin: 4px 0 10px; font-size: .875rem; font-weight: 750; color: var(--service-accent-ink); }
-.ticketGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ticketItem { display: grid; place-items: center; min-height: 54px; background: rgb(var(--service-muted-rgb) / 12%); color: var(--service-muted); border-radius: 5px; font-weight: 800; font-size: 1.125rem; }
-.ticketItem[data-found="true"] { background: #334749; color: #f1dfb8; }
-.ticketItem button { width: 100%; min-height: 54px; display: flex; align-items: stretch; text-align: left; overflow: hidden; border-radius: inherit; border: 0; box-shadow: none; background: transparent; }
-.ticketItem button strong { flex: 1; align-self: center; padding: 8px 9px; font-size: .875rem; line-height: 1.3; word-break: keep-all; }
-.ticketItem button span { display: grid; width: 28px; flex-shrink: 0; place-items: center; color: #263638; background: #e7ad5e; }
+.ticketDialog { --sky-on: #151515; --sky-off: #b9bbb1; --sky-figure: #cfd1c6; --sky-glow: transparent; --sky-mark: #c25b00; --sky-highlight: #ffe79a; --sky-tile: #fffef6; --sky-night: #101830; }
+:global(.dark) .ticketDialog { --sky-on: #f5c84b; --sky-off: #4a5270; --sky-figure: #3a4258; --sky-glow: #f5c84b; --sky-mark: #f5c84b; --sky-highlight: transparent; --sky-tile: #101830; }
+.strategySky { display: block; width: 100%; height: 100%; }
+.strategySky line { stroke: var(--sky-figure); stroke-linecap: round; }
+.strategySky line[data-on="true"] { stroke: var(--sky-on); filter: drop-shadow(0 0 2px var(--sky-glow)); }
+.strategySky circle { fill: var(--sky-off); }
+.strategySky circle[data-on="true"] { fill: var(--sky-on); filter: drop-shadow(0 0 3px var(--sky-glow)); }
+.strategySky circle[data-star="root"] { fill: none; stroke: var(--sky-on); }
+.ticketProgress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin: -4px 0 12px; }
+.ticketProgress li { height: 6px; border-radius: 3px; background: var(--service-line); }
+.ticketProgress li[data-found="true"] { background: var(--sky-mark); }
+.ticketGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ticketItem > * { display: grid; grid-template-rows: auto 64px auto; gap: 2px; width: 100%; min-height: 112px; padding: 6px 6px 8px; border-radius: 12px; border: 1.5px dashed var(--service-line); color: var(--service-muted); text-align: center; }
+.ticketItem > span > b { display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; }
+.ticketItem small { font-size: .72rem; font-weight: 700; }
+.ticketItem button { border: 1.5px solid var(--service-ink); background: var(--sky-tile); color: var(--service-ink); box-shadow: 2px 2px 0 var(--service-ink); }
+:global(.dark) .ticketItem button { border-color: #2e3a63; box-shadow: 0 0 12px rgb(245 200 75 / 12%); }
+.ticketItem button strong { justify-self: center; padding: 0 4px; font-size: .8125rem; font-weight: 800; line-height: 1.3; word-break: keep-all; background: linear-gradient(transparent 55%, var(--sky-highlight) 55%); }
+.ticketNumber { display: flex; justify-content: space-between; font-size: .625rem; font-weight: 800; color: var(--service-muted); }
+.ticketNumber b { color: var(--sky-mark); }
 .ticketHint { margin-top: 16px; padding: 4px 0; color: var(--service-muted); font-size: .875rem; font-weight: 600; }
-.collectionCard { margin: 8px auto 0; max-width: 310px; background: #f4ebda; color: #263638; border-radius: 12px; overflow: hidden; border: 2px solid #263638; box-shadow: 0 3px 0 #172125; }
-.collectionPortrait { position: relative; height: 218px; overflow: hidden; background: #bba889; }
-.collectionPortrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 8%; filter: sepia(.24); }
-.collectionPortrait strong { position: absolute; inset: auto 0 0; padding: 8px 12px; background: #263638ef; color: #f1dfb8; font-size: 1rem; }
-.collectionStub { display: grid; gap: 9px; padding: 14px; }
-.collectionPortrait + .collectionStub { border-top: 2px dashed #a08254; }
-.collectionTitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.collectionTitle h3 { font-size: 1.5rem; font-weight: 850; line-height: 1.2; }
-.collectionTitle b { background: #263638; color: #e7ad5e; padding: 7px; border-radius: 4px; font-size: 1rem; white-space: nowrap; }
-.collectionTitle b small { font-size: .7rem; }
-.collectionRecipeLabel { font-size: .75rem; color: #785a35; font-weight: 750; }
-.collectionRecipe { display: flex; flex-wrap: wrap; gap: 5px; }
-.collectionRecipe li { padding: 5px 8px; background: #e7ad5e; border-radius: 4px; font-size: .75rem; font-weight: 750; }
-.collectionStub blockquote { border-top: 1px solid #b8a17e; padding-top: 10px; font-weight: 700; font-size: .9375rem; }
-.collectionStub cite { font-size: .7rem; color: #766347; font-style: normal; }
-.collectionStub cite a { text-decoration: underline; }
-:global(.dark) .collectionCard { background: #293331; color: #f1dfb8; }
-:global(.dark) .collectionRecipe li { color: #263638; }
-:global(.dark) .collectionStub cite, :global(.dark) .collectionRecipeLabel { color: #e7ad5e; }
+.admitCard { margin: 8px auto 0; max-width: 340px; color: var(--service-ink); filter: drop-shadow(3px 3px 0 var(--service-ink)); }
+:global(.dark) .admitCard { filter: drop-shadow(0 0 14px rgb(245 200 75 / 18%)); }
+.admitBanner { position: relative; height: 170px; overflow: hidden; border-radius: 14px 14px 0 0; background: radial-gradient(circle at 50% 40%, #1e2a52, #0b1020 75%); --sky-on: #f5c84b; --sky-off: #4a5270; --sky-figure: #55608a; --sky-glow: #f5c84b; }
+.admitBanner[data-portrait="true"] { height: 150px; background: #bba889; }
+.admitBanner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; filter: sepia(.3); }
+.admitBanner p { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; padding: 28px 14px 10px; background: linear-gradient(transparent, rgb(21 21 21 / 85%)); color: #f1dfb8; }
+.admitBanner strong { font-size: .8125rem; font-weight: 700; }
+.admitBanner span { margin-left: auto; font-size: .6875rem; font-weight: 800; letter-spacing: .12em; }
+.admitBody { display: grid; gap: 10px; padding: 14px 16px 16px; background: var(--sky-tile); }
+.admitKicker { font-size: .6875rem; font-weight: 800; letter-spacing: .08em; color: var(--sky-mark); }
+.admitBody h3 { margin-top: -6px; font-size: 1.625rem; font-weight: 850; line-height: 1.2; }
+.admitRoute { display: flex; gap: 12px; align-items: stretch; }
+.admitSky { width: 118px; height: 120px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--service-line); background: var(--service-panel); }
+:global(.dark) .admitSky { border: 0; background: #0b1020; }
+.admitRoute ol { flex: 1; display: grid; align-content: center; gap: 12px; margin-left: 5px; padding-left: 16px; background: linear-gradient(var(--sky-mark), var(--sky-mark)) 0 0 / 2px 100% no-repeat; }
+.admitRoute li { position: relative; }
+.admitRoute li::before { content: ""; position: absolute; left: -21px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-mark); border: 2px solid var(--sky-mark); }
+.admitRoute li:first-child::before { background: var(--sky-tile); }
+.admitRoute small { display: block; font-size: .6875rem; font-weight: 700; color: var(--service-muted); }
+.admitRoute b { font-size: .875rem; }
+.admitBody blockquote { font-weight: 700; font-size: .9375rem; }
+.admitBody cite { margin-top: -6px; font-size: .75rem; color: var(--service-muted); font-style: normal; }
+.admitBody cite a { text-decoration: underline; }
+.admitStub { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 2px dashed var(--sky-tile); border-radius: 0 0 14px 14px; background: #151515; color: #f1dfb8; mask: radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) right / 51% 100% no-repeat; }
+:global(.dark) .admitStub { background: #18224a; }
+.admitStub small { display: block; font-size: .625rem; opacity: .7; }
+.admitStub b { font-size: 1.25rem; color: #f5c84b; font-variant-numeric: tabular-nums; }
+.admitStub b small { display: inline; font-size: .6875rem; color: #f1dfb8; opacity: 1; }
+.admitStub i { width: 120px; height: 26px; opacity: .8; background: repeating-linear-gradient(90deg, #f1dfb8 0 2px, transparent 2px 5px, #f1dfb8 5px 6px, transparent 6px 9px, #f1dfb8 9px 12px, transparent 12px 14px); }
 @media (max-width: 1279px) {
     .ticketToggle { position: fixed; right: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; min-height: 44px; }
     .ticketToggleLabel { display: none; }
