@@ -48,7 +48,7 @@ import { MailingButton, type MailingSettings } from "./components/MailingButton"
 import { BuildPreview } from "./components/BuildPreview";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, canReachProgression, droppedByDiscovery, rankShift, discoveryBudget, discoveryCode, discoveryPoints, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, canReachProgression, droppedByDiscovery, rankShift, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -484,8 +484,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
     const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
     const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
-    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints);
-    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints);
+    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints, recipePoints(draftRecipe));
+    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints, recipePoints(appliedRecipe));
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -1083,7 +1083,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
     const points = basePoints + (draftRecipe.progression ? progressionRewards(draftRecipe).earned : 0);
-    const discoveryOverBudget = discovery && (progressionIneligible || discoveryPoints(draftRecipe.build) > points);
+    const discoveryOverBudget = discovery && (progressionIneligible || recipePoints(draftRecipe) > points);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];

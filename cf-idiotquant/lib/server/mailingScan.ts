@@ -2,7 +2,7 @@ import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(scr
 import { createTranslator } from "next-intl";
 import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
-import { DISCOVERY_TREES, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, discoveryTitle, applyDiscovery, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
+import { DISCOVERY_TREES, conditionActive, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, discoveryTitle, applyDiscovery, recipePoints, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import ko from "../../messages/ko.json" with { type: "json" };
@@ -114,8 +114,7 @@ export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: Di
     const words = buildWords(t, country);
     const { total, ranked } = topDiscovery(rows, country, recipe, words.reasons);
     const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
-    const unlocked = (skill: (typeof skills)[number]) => conditionUnlocked(recipe.build, skill, recipe.progression);
-    const active = (skill: (typeof skills)[number]) => unlocked(skill)
+    const active = (skill: (typeof skills)[number]) => conditionActive(recipe, skill)
         ? Math.min(conditionLevel(recipe.build, skill.id), recipe.applied?.[skill.id] ?? Infinity) : 0;
     const strategy = recipe.strategy && (({ ko, en, ja }[locale].strategies as Record<string, { label: string }>)[recipe.strategy]?.label ?? recipe.strategy);
     return {
@@ -124,14 +123,14 @@ export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: Di
             ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
         screener: `/screener?r=${discoveryCode(country, recipe)}`,
         name: discoveryTitle(recipe.build, strategy, tree => words.tree(tree).label, t("unnamed")),
-        points: discoveryPoints(recipe.build),
+        points: recipePoints(recipe),
         conditions: skills.flatMap(skill => active(skill) > 0 ? [words.levelLabel(skill, active(skill) - 1)] : []),
         trees: DISCOVERY_TREES.map(tree => ({
             ...words.tree(tree), points: discoveryPoints(recipe.build, tree),
             tiers: ([1, 2, 3] as const).map(tier => skills.filter(skill => skill.tree === tree && skill.tier === tier)
                 .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot])
                 .map(skill => ({ icon: words.icon(skill.id), level: conditionLevel(recipe.build, skill.id),
-                    max: skill.levels(country).length, locked: !unlocked(skill) })))
+                    max: skill.levels(country).length, locked: !conditionActive(recipe, skill) && !conditionUnlocked(recipe.build, skill, recipe.progression) })))
                 .filter(tier => tier.length),
         })),
         funnel: discoverySteps(recipe).map((step, index) => ({

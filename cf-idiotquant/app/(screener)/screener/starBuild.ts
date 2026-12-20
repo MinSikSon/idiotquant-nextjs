@@ -76,6 +76,7 @@ export function isConnectedStar(star: StarBuild, blocked = NONE) {
 
 export function buildFromStar(star: StarBuild): Build {
     const build: Build = { ...EMPTY_BUILD };
+    for (const { condition } of STAR_NODES) build[condition] = 0;
     for (const id of star) {
         const { condition, level } = starNode(id);
         build[condition] = Math.max(build[condition] ?? 0, level);
@@ -84,12 +85,13 @@ export function buildFromStar(star: StarBuild): Build {
 }
 
 export function starFromBuild(build: Partial<Build>): StarBuild {
-    let star: StarBuild = EMPTY_STAR;
-    for (const node of STAR_NODES) {
-        if (node.level === (build[node.condition] ?? 0)) star = allocateStar(star, node.id, Infinity);
-    }
-    return star;
+    return new Set(STAR_NODES.filter(node => node.level <= (build[node.condition] ?? 0)).map(node => node.id));
 }
+
+export const sameStarLevels = (star: StarBuild, build: Partial<Build>) => {
+    const levels = buildFromStar(star);
+    return STAR_NODES.every(({ condition }) => (levels[condition] ?? 0) === (build[condition] ?? 0));
+};
 
 export function encodeStar(star: StarBuild): string {
     let code = '';
