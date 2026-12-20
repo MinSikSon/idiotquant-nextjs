@@ -247,6 +247,33 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     assert.equal(new URL(location.href).searchParams.get('key'), 'self');
 });
 
+test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하고 완료 후 시장 화면을 표시한다', () => {
+    const LoadingState = () => null;
+    const BalanceKrView = () => null;
+    const BalanceUsView = () => null;
+    for (const country of ['kr', 'us']) {
+        for (const mobile of [null, true, false]) {
+            const { default: Page } = load('../app/(balance)/balance/page.tsx', {
+                react: {
+                    useCallback: (fn: unknown) => fn,
+                    useSyncExternalStore: (_subscribe: unknown, _getSnapshot: unknown, getServerSnapshot: () => unknown) =>
+                        mobile === null ? getServerSnapshot() : mobile,
+                },
+                'next/navigation': { useSearchParams: () => new URLSearchParams({ country }) },
+                'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
+                '@/components/balance/shared': { LoadingState },
+                '@/components/balance/balanceKrView': { BalanceKrView },
+                '@/components/balance/balanceUsView': { BalanceUsView },
+                '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
+                URLSearchParams,
+            });
+            const view = Page().props.children.type();
+            assert.equal(view.type, mobile === null ? LoadingState : country === 'kr' ? BalanceKrView : BalanceUsView);
+            if (mobile !== null) assert.equal(view.props.mobile, mobile);
+        }
+    }
+});
+
 test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계좌와 해시가 유지된다', () => {
     const location = { href: 'https://example.com/balance?country=kr&key=A#assets' };
     const window = {

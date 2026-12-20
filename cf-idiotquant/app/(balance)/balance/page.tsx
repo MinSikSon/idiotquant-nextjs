@@ -49,7 +49,7 @@ function subscribeMobile(onChange: () => void) {
 
 function BalancePage() {
   const mobile = useSyncExternalStore(
-    subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false,
+    subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => null,
   );
   const tabs = useBalanceTabs();
   const searchParams = useSearchParams();
@@ -62,6 +62,8 @@ function BalancePage() {
     url.searchParams.set("country", next);
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }, []);
+
+  if (mobile === null) return <LoadingState />;
 
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 
