@@ -198,4 +198,10 @@ export const STAR_GRAPH = {
     ['liquid.6', 'mktcap.8'],
     ['ncav.3', 'pbr.7'],
     ],
+    keystones: [
+    { id: 'contrarian', anchor: 'w52.3', x: 166.1, y: 218.9 },
+    { id: 'deepValue', anchor: 'ncav.3', x: -312.9, y: -65.2 },
+    { id: 'quality', anchor: 'roe.3', x: 38.8, y: -202.5 },
+    { id: 'smallCap', anchor: 'clean.1', x: 25.2, y: 122.3 },
+    ],
 } as const;

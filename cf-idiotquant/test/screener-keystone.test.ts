@@ -1,21 +1,82 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    DISCOVERY_SKILLS, PROGRESSION_RECIPE, canTakeKeystone, discoveryCode, keystoneLocks, rankDiscovery, rankShift, readDiscoveryCode, withDiscoveryBuild, withKeystone,
+    KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, discoveryCode, keystoneCost, keystoneState, rankDiscovery, rankShift, readDiscoveryCode, recipePoints,
+    starCost, takeKeystone, takeStar, withStar,
 } from '@/app/(screener)/screener/discovery';
+import { EMPTY_STAR, allocateStar, encodeStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
 
+const id = (value: string) => value as StarNodeId;
 const rows = [
     { ticker: 'top', name: '천장', w52_hgpr: 100, w52_lwpr: 50, last_price: 98, pbr: 0.5, market_cap: 900 },
     { ticker: 'mid', name: '중간', w52_hgpr: 100, w52_lwpr: 50, last_price: 75, pbr: 0.8, market_cap: 800 },
     { ticker: 'low', name: '바닥', w52_hgpr: 100, w52_lwpr: 50, last_price: 51, pbr: 0.9, market_cap: 700 },
 ];
-const pbr = withDiscoveryBuild(PROGRESSION_RECIPE, { ...PROGRESSION_RECIPE.build, pbr: 1 });
-const contrarian = withKeystone(pbr, 'contrarian');
-const skill = (id: string) => DISCOVERY_SKILLS.find(entry => entry.id === id)!;
+const pbr = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('pbr.1'), 99));
+const contrarian = takeKeystone(pbr, 'contrarian', 99, 'KR');
+const zeros = '0'.repeat(17);
 
-test('역발상 키스톤은 공유 코드에 실리고 예전 코드는 키스톤 없이 읽힌다', () => {
-    assert.equal(readDiscoveryCode(discoveryCode('KR', contrarian))?.recipe.keystone, 'contrarian');
+test('키스톤은 자기 기준 별을 잠그지 않는다', () => {
+    for (const keystone of KEYSTONE_IDS) {
+        const { anchor, locks } = KEYSTONES[keystone];
+        assert.ok(!locks.some(condition => anchor.startsWith(`${condition}.`)), keystone);
+    }
+});
+
+test('키스톤 비용은 기준 별까지의 길에 1포인트를 더한 값이고, 찍으면 길과 키스톤을 한꺼번에 찍는다', () => {
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'contrarian', 'KR'), 6);
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'quality', 'KR'), 5);
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'KR'), 8);
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'US'), 7);
+    const taken = takeKeystone(PROGRESSION_RECIPE, 'contrarian', 6, 'KR');
+    assert.equal(taken.keystone, 'contrarian');
+    assert.ok(taken.nodes!.has(id('w52.3')));
+    assert.equal(recipePoints(taken), 6);
+    assert.equal(keystoneState(PROGRESSION_RECIPE, 'contrarian', 5, 'KR'), 'points');
+    assert.equal(takeKeystone(PROGRESSION_RECIPE, 'contrarian', 5, 'KR'), PROGRESSION_RECIPE, '포인트가 모자라면 그대로 둔다');
+});
+
+test('키스톤을 찍으면 잠긴 계열 별과 다른 키스톤을 막고, 별 비용에 키스톤 1포인트가 들어간다', () => {
+    assert.equal(starCost(contrarian, id('roe.1'), 'KR'), null);
+    assert.equal(takeStar(contrarian, id('profit.1'), 99, 'KR'), contrarian);
+    assert.equal(keystoneState(contrarian, 'contrarian', 99, 'KR'), 'taken');
+    assert.equal(keystoneState(contrarian, 'quality', 99, 'KR'), 'other');
+    assert.equal(keystoneCost(contrarian, 'quality', 'KR'), null);
+    assert.equal(takeKeystone(contrarian, 'quality', 99, 'KR'), contrarian);
+    assert.equal(takeStar(contrarian, id('pbr.2'), recipePoints(contrarian), 'KR'), contrarian);
+});
+
+test('잠기는 조건에 별이 있으면 그 키스톤은 찍을 수 없다', () => {
+    const profit = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('profit.1'), 99));
+    assert.equal(keystoneState(profit, 'contrarian', 99, 'KR'), 'locked');
+    assert.equal(keystoneCost(profit, 'contrarian', 'KR'), null);
+    assert.equal(takeKeystone(profit, 'contrarian', 99, 'KR'), profit);
+    assert.equal(keystoneState(pbr, 'quality', 99, 'KR'), 'locked');
+});
+
+test('소형주 사냥은 관리·정지 제외 별에 붙어 시총 별 없이 찍을 수 있다', () => {
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'smallCap', 'KR'), 2);
+    const taken = takeKeystone(PROGRESSION_RECIPE, 'smallCap', 2, 'KR');
+    assert.equal(taken.keystone, 'smallCap');
+    assert.equal(readDiscoveryCode(discoveryCode('KR', taken))?.recipe.keystone, 'smallCap');
+    assert.equal(keystoneState(withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('mktcap.1'), 99)), 'smallCap', 99, 'KR'), 'locked');
+});
+
+test('찍은 키스톤은 공유 코드로 그대로 돌아온다', () => {
+    for (const [keystone, country] of [['contrarian', 'KR'], ['deepValue', 'KR'], ['deepValue', 'US'], ['quality', 'US']] as const) {
+        const recipe = takeKeystone(PROGRESSION_RECIPE, keystone, 99, country);
+        assert.equal(recipe.keystone, keystone);
+        assert.deepEqual(readDiscoveryCode(discoveryCode(country, recipe)), { country, recipe });
+    }
     assert.equal(readDiscoveryCode(discoveryCode('KR', pbr))?.recipe.keystone, undefined);
+    assert.equal(readDiscoveryCode(`${discoveryCode('KR', pbr)}.unknown`), null);
+});
+
+test('기준 별이 없는 예전 역발상 코드는 기준 별까지의 길을 덧붙여 연다', () => {
+    const read = readDiscoveryCode(`${discoveryCode('KR', pbr)}.contrarian`)!;
+    assert.equal(read.recipe.keystone, 'contrarian');
+    assert.deepEqual([...read.recipe.nodes!].sort(), ['liquid.1', 'mktcap.1', 'pbr.1', 'w52.1', 'w52.2', 'w52.3']);
+    assert.equal(recipePoints(read.recipe), 7);
 });
 
 test('역발상은 52주 바닥에 가까운 종목을 위로 올린다', () => {
@@ -23,21 +84,13 @@ test('역발상은 52주 바닥에 가까운 종목을 위로 올린다', () => 
     assert.deepEqual(rankDiscovery(rows, contrarian)!.map(entry => entry.row.ticker), ['low', 'mid', 'top']);
 });
 
-test('역발상은 수익 트리를 잠그고, 수익 트리에 포인트가 있으면 고를 수 없다', () => {
-    assert.equal(keystoneLocks(contrarian, skill('profit')), true);
-    assert.equal(keystoneLocks(contrarian, skill('pbr')), false);
-    assert.equal(canTakeKeystone(pbr), true);
-    const profit = withDiscoveryBuild(pbr, { ...pbr.build, profit: 1 });
-    assert.equal(canTakeKeystone(profit), false);
-    assert.equal(readDiscoveryCode(discoveryCode('KR', { ...profit, keystone: 'contrarian' })), null);
-});
-
-test('빌드를 바꿔도 키스톤은 유지되고, 빼면 사라진다', () => {
-    assert.equal(withDiscoveryBuild(contrarian, { ...contrarian.build, pbr: 2 }).keystone, 'contrarian');
-    assert.equal(withKeystone(contrarian, undefined).keystone, undefined);
+test('소형주 사냥은 시가총액이 작은 종목을 위로 올린다', () => {
+    const smallCap = { ...pbr, keystone: 'smallCap' as const };
+    const ranked = rankDiscovery([...rows, { ticker: 'none', name: '모름', pbr: 0.95, market_cap: Number.NaN }], smallCap)!;
+    assert.deepEqual(ranked.map(entry => entry.row.ticker), ['low', 'mid', 'top', 'none']);
 });
 
 test('순위 변화는 새 순위마다 이전 순위를 알려 준다', () => {
-    const shift = rankShift(rows, 'KR', pbr, contrarian, 2);
+    const shift = rankShift(rows, 'KR', pbr, { ...pbr, keystone: 'contrarian' }, 2);
     assert.deepEqual(shift.map(entry => [entry.row.ticker, entry.was]), [['low', 3], ['mid', 2]]);
 });

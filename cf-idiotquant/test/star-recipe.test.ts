@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeKeystone, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -64,7 +64,7 @@ test('찍지 않은 별을 고르면 그 별까지 가는 길을 한꺼번에 �
 test('국내에서는 미국 전용 별을, 역발상 키스톤은 수익 계열 별을 지나지 못한다', () => {
     assert.equal(starCost(PROGRESSION_RECIPE, id('china.1'), 'KR'), null);
     assert.equal(starCost(PROGRESSION_RECIPE, id('china.1'), 'US'), 3);
-    const contrarian = { ...PROGRESSION_RECIPE, keystone: 'contrarian' as const };
+    const contrarian = takeKeystone(PROGRESSION_RECIPE, 'contrarian', 99, 'KR');
     assert.equal(starCost(contrarian, id('roe.1'), 'KR'), null);
     assert.equal(takeStar(contrarian, id('profit.1'), 10, 'KR'), contrarian);
 });
@@ -73,4 +73,12 @@ test('레벨을 올린 빌드는 이어진 길을 따라 별을 덧붙인다', (
     const shortcut = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('mktcap.5'), 99));
     const raised = withDiscoveryBuild(shortcut, { ...shortcut.build, mktcap: 6 });
     assert.deepEqual([...raised.nodes!].sort(), ['liquid.1', 'liquid.2', 'mktcap.1', 'mktcap.5', 'mktcap.6']);
+});
+
+test('예전 3. 역발상 링크는 기준 별까지의 길을 덧붙이고, 잠긴 계열에 레벨이 있으면 거부한다', () => {
+    const read = readDiscoveryCode(v3({ pbr: 2 }, '.contrarian'))!;
+    assert.equal(read.recipe.keystone, 'contrarian');
+    assert.deepEqual([read.recipe.build.pbr, read.recipe.build.w52, read.recipe.build.liquid], [2, 3, 1]);
+    assert.equal(recipePoints(read.recipe), 8);
+    assert.equal(readDiscoveryCode(v3({ pbr: 1, profit: 1 }, '.contrarian')), null);
 });
