@@ -1,8 +1,8 @@
 import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { scanMarketCap, scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
-import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
-import { allocateStar, buildFromStar, decodeStar, encodeStar, sameStarLevels, starFromBuild, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
+import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type SkillId, type TreeId } from './build';
+import { allocateStar, buildFromStar, decodeStar, encodeStar, sameStarLevels, starFromBuild, starNode, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -104,10 +104,22 @@ export function discoveryRecipeFor(country: Country, recipe: DiscoveryRecipe): D
     return country === 'US' || recipe.progression ? recipe : withDiscoveryBuild(recipe, { ...recipe.build, adr: 0, china: 0 });
 }
 
-export type KeystoneId = 'contrarian';
-export const KEYSTONES: readonly KeystoneId[] = ['contrarian'];
-const KEYSTONE_LOCKED_TREE: Record<KeystoneId, TreeId> = { contrarian: 'quality' };
-const CONTRARIAN_W52_WEIGHT = 2;
+const SMALL_CAP_SKILLS: readonly Skill[] = SKILLS.map(skill => skill.id === 'mktcap' ? {
+    ...skill, rank: { value: row => typeof row.market_cap === 'number' && Number.isFinite(row.market_cap) ? row.market_cap : null, better: 'low' },
+} : skill);
+
+export type KeystoneId = 'contrarian' | 'deepValue' | 'quality' | 'smallCap';
+type Keystone = { anchor: StarNodeId; boost: SkillId; locks: readonly ConditionId[]; rankSkills?: readonly Skill[] };
+export const KEYSTONES: Readonly<Record<KeystoneId, Keystone>> = {
+    contrarian: { anchor: 'w52.3', boost: 'w52', locks: ['profit', 'roe', 'cash', 'tax'] },
+    deepValue: { anchor: 'ncav.3', boost: 'ncav', locks: ['mktcap', 'liquid'] },
+    quality: { anchor: 'roe.3', boost: 'roe', locks: ['pbr', 'per', 'ncav', 'graham'] },
+    smallCap: { anchor: 'clean.1', boost: 'mktcap', locks: ['mktcap'], rankSkills: SMALL_CAP_SKILLS },
+};
+export const KEYSTONE_IDS = Object.keys(KEYSTONES) as KeystoneId[];
+const readKeystone = (value: string | undefined): { keystone?: KeystoneId } | null =>
+    value === undefined ? {} : Object.hasOwn(KEYSTONES, value) ? { keystone: value as KeystoneId } : null;
+const KEYSTONE_WEIGHT = 2;
 export type DiscoveryRecipe = { strategy: DiscoveryStrategy | null; build: Build; applied?: AppliedLevels; progression?: true; keystone?: KeystoneId; nodes?: StarBuild };
 export const EMPTY_RECIPE: DiscoveryRecipe = { strategy: null, build: EMPTY_BUILD };
 export const PROGRESSION_RECIPE: DiscoveryRecipe = { ...EMPTY_RECIPE, progression: true };
@@ -160,16 +172,16 @@ export const withStar = (recipe: DiscoveryRecipe, nodes: StarBuild): DiscoveryRe
 const recipeStar = (recipe: DiscoveryRecipe) =>
     recipe.nodes && sameStarLevels(recipe.nodes, recipe.build) ? recipe.nodes : undefined;
 
-export const recipePoints = (recipe: DiscoveryRecipe) => recipeStar(recipe)?.size ?? discoveryPoints(recipe.build);
+export const recipePoints = (recipe: DiscoveryRecipe) => (recipeStar(recipe)?.size ?? discoveryPoints(recipe.build)) + (recipe.keystone ? 1 : 0);
 
 export const conditionActive = (recipe: DiscoveryRecipe, skill: Skill<ConditionId>) => conditionLevel(recipe.build, skill.id) > 0
     && (recipe.progression && recipeStar(recipe) ? true : conditionUnlocked(recipe.build, skill, recipe.progression));
 
-const keystoneBlocked = (keystone: KeystoneId | undefined) =>
-    new Set(keystone ? PROGRESSION_SKILLS.filter(skill => skill.tree === KEYSTONE_LOCKED_TREE[keystone]).map(skill => skill.id) : []);
+const countryBlocked = (locks: readonly ConditionId[], country: Country): ReadonlySet<ConditionId> =>
+    new Set([...locks, ...(country === 'KR' ? US_ONLY_CONDITIONS : [])]);
 
-export const starBlocked = (recipe: DiscoveryRecipe, country: Country): ReadonlySet<ConditionId> =>
-    new Set([...keystoneBlocked(recipe.keystone), ...(country === 'KR' ? US_ONLY_CONDITIONS : [])]);
+export const starBlocked = (recipe: DiscoveryRecipe, country: Country) =>
+    countryBlocked(recipe.keystone ? KEYSTONES[recipe.keystone].locks : [], country);
 
 export const recipeNodes = (recipe: DiscoveryRecipe) => recipeStar(recipe) ?? starFromBuild(recipe.build);
 
@@ -179,7 +191,43 @@ export const starCost = (recipe: DiscoveryRecipe, target: StarNodeId, country: C
 export function takeStar(recipe: DiscoveryRecipe, target: StarNodeId, budget: number, country: Country) {
     const nodes = recipeNodes(recipe);
     const path = starPath(nodes, target, starBlocked(recipe, country));
-    return !path?.length || nodes.size + path.length > budget ? recipe : withStar(recipe, new Set([...nodes, ...path]));
+    return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(recipe, new Set([...nodes, ...path]));
+}
+
+const keystonePath = (nodes: StarBuild, id: KeystoneId, country: Country) =>
+    starPath(nodes, KEYSTONES[id].anchor, countryBlocked(KEYSTONES[id].locks, country));
+
+const hasLockedStar = (nodes: StarBuild, id: KeystoneId) => [...nodes].some(node => KEYSTONES[id].locks.includes(starNode(node).condition));
+
+export function keystoneCost(recipe: DiscoveryRecipe, id: KeystoneId, country: Country) {
+    const nodes = recipeNodes(recipe);
+    if (!recipe.progression || recipe.keystone || hasLockedStar(nodes, id)) return null;
+    const path = keystonePath(nodes, id, country);
+    return path ? path.length + 1 : null;
+}
+
+export type KeystoneState = 'taken' | 'other' | 'locked' | 'unreachable' | 'points' | 'ready';
+
+export function keystoneState(recipe: DiscoveryRecipe, id: KeystoneId, budget: number, country: Country): KeystoneState {
+    if (recipe.keystone === id) return 'taken';
+    if (recipe.keystone) return 'other';
+    if (hasLockedStar(recipeNodes(recipe), id)) return 'locked';
+    const cost = keystoneCost(recipe, id, country);
+    if (cost === null) return 'unreachable';
+    return recipePoints(recipe) + cost > budget ? 'points' : 'ready';
+}
+
+export function takeKeystone(recipe: DiscoveryRecipe, id: KeystoneId, budget: number, country: Country) {
+    if (keystoneState(recipe, id, budget, country) !== 'ready') return recipe;
+    const nodes = recipeNodes(recipe);
+    return withStar({ ...recipe, keystone: id }, new Set([...nodes, ...keystonePath(nodes, id, country)!]));
+}
+
+function anchoredKeystone(recipe: DiscoveryRecipe, country: Country) {
+    if (!recipe.keystone) return recipe;
+    const nodes = recipeNodes(recipe);
+    const path = hasLockedStar(nodes, recipe.keystone) ? null : keystonePath(nodes, recipe.keystone, country);
+    return !path ? null : path.length ? withStar(recipe, new Set([...nodes, ...path])) : recipe;
 }
 
 export const withoutApplied = (recipe: DiscoveryRecipe, full?: ConditionId): DiscoveryRecipe =>
@@ -192,15 +240,7 @@ export function applyDiscoveryLevel(recipe: DiscoveryRecipe, id: ConditionId, le
 }
 
 export const keystoneLocks = (recipe: DiscoveryRecipe, skill: Skill<ConditionId>) =>
-    !!recipe.keystone && KEYSTONE_LOCKED_TREE[recipe.keystone] === skill.tree;
-
-export const canTakeKeystone = (recipe: DiscoveryRecipe) =>
-    !!recipe.progression && KEYSTONES.every(keystone => discoveryPoints(recipe.build, KEYSTONE_LOCKED_TREE[keystone]) === 0);
-
-export function withKeystone(recipe: DiscoveryRecipe, keystone: KeystoneId | undefined): DiscoveryRecipe {
-    const { keystone: _previous, ...rest } = recipe;
-    return keystone ? { ...rest, keystone } : rest;
-}
+    !!recipe.keystone && KEYSTONES[recipe.keystone].locks.includes(skill.id);
 
 export function discoveryTitle(build: Build, strategy: string | null, treeLabel: (tree: TreeId) => string, unnamed: string) {
     const groups = DISCOVERY_TREES.filter(tree => discoveryPoints(build, tree)).map(treeLabel);
@@ -302,8 +342,9 @@ export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], reci
     const ranking = { ...recipe.build };
     for (const skill of recipe.progression ? PROGRESSION_SKILLS : DISCOVERY_SKILLS) ranking[skill.id] = activeLevel(recipe, skill);
     if (recipe.strategy === 'quality_value') ranking.pbr = Math.max(0, ranking.pbr - 1);
-    if (recipe.keystone === 'contrarian') ranking.w52 = Math.max(1, ranking.w52) * CONTRARIAN_W52_WEIGHT;
-    return scoreByBuild(rows, ranking, words);
+    const keystone = recipe.keystone && KEYSTONES[recipe.keystone];
+    if (keystone) ranking[keystone.boost] = Math.max(1, ranking[keystone.boost]) * KEYSTONE_WEIGHT;
+    return scoreByBuild(rows, ranking, words, keystone ? keystone.rankSkills : undefined);
 }
 
 export const TRIAL_PICKS = 5;
@@ -368,22 +409,24 @@ const readAppliedFlags = (build: Build, flags: string) => {
 const PROGRESSION_BUDGET = discoveryBudget(BUILD_MAX_POINTS) + MAX_ATTENDANCE_POINTS;
 
 export function readDiscoveryCode(code: string | null) {
-    const star = /^4\.([ku])\.([0-9a-v]+)\.([0-9a-z]+)(?:\.(contrarian))?$/.exec(code ?? '');
+    const star = /^4\.([ku])\.([0-9a-v]+)\.([0-9a-z]+)(?:\.([a-zA-Z]+))?$/.exec(code ?? '');
     if (star) {
-        const [, market, digits, flags] = star;
-        const keystone = star[4] as KeystoneId | undefined;
-        const nodes = decodeStar(digits, keystoneBlocked(keystone));
-        if (!nodes) return null;
+        const [, market, digits, flags, keystoneCode] = star;
+        const nodes = decodeStar(digits);
+        const keystone = readKeystone(keystoneCode);
+        if (!nodes || !keystone) return null;
         const build = buildFromStar(nodes);
         const applied = readAppliedFlags(build, flags);
         if (!applied || !canReachProgression(build, PROGRESSION_BUDGET, nodes.size)) return null;
-        const recipe = withApplied(withKeystone({ ...PROGRESSION_RECIPE, nodes }, keystone), build, applied);
-        return { country: market === 'u' ? 'US' as const : 'KR' as const, recipe };
+        const country = market === 'u' ? 'US' as const : 'KR' as const;
+        const recipe = anchoredKeystone(withApplied({ ...PROGRESSION_RECIPE, nodes, ...keystone }, build, applied), country);
+        return recipe && { country, recipe };
     }
-    const progress = /^3\.([ku])\.direct\.([0-9a-z]+)\.([0-9a-z]+)(?:\.(contrarian))?$/.exec(code ?? '');
+    const progress = /^3\.([ku])\.direct\.([0-9a-z]+)\.([0-9a-z]+)(?:\.([a-zA-Z]+))?$/.exec(code ?? '');
     if (progress) {
-        const [, market, digits, flags] = progress;
-        const keystone = progress[4] as KeystoneId | undefined;
+        const [, market, digits, flags, keystoneCode] = progress;
+        const keystone = readKeystone(keystoneCode);
+        if (!keystone) return null;
         if (digits.length !== PROGRESSION_SKILLS.length || flags.length !== PROGRESSION_SKILLS.length) return null;
         const build = { ...EMPTY_BUILD };
         const applied: AppliedLevels = {};
@@ -395,9 +438,9 @@ export function readDiscoveryCode(code: string | null) {
         }
         if (PROGRESSION_SKILLS.some(skill => conditionLevel(build, skill.id) > 0 && !conditionUnlocked(build, skill, true))
             || !canReachProgression(build, PROGRESSION_BUDGET)) return null;
-        const recipe = withApplied(withKeystone(PROGRESSION_RECIPE, keystone), build, applied);
-        if (keystone && !canTakeKeystone(withKeystone(recipe, undefined))) return null;
-        return { country: market === 'u' ? 'US' as const : 'KR' as const, recipe };
+        const country = market === 'u' ? 'US' as const : 'KR' as const;
+        const recipe = anchoredKeystone(withApplied({ ...PROGRESSION_RECIPE, ...keystone }, build, applied), country);
+        return recipe && { country, recipe };
     }
     const match = /^(1|2)\.([ku])\.([a-z_]+)\.(\d+)(?:\.([0-3]+))?$/.exec(code ?? '');
     if (!match) return null;

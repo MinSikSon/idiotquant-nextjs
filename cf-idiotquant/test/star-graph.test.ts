@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PROGRESSION_SKILLS } from '@/app/(screener)/screener/discovery';
+import { KEYSTONES, KEYSTONE_IDS, PROGRESSION_SKILLS } from '@/app/(screener)/screener/discovery';
 import { STAR_GRAPH } from '@/app/(screener)/screener/starGraph';
 
 type Point = { x: number; y: number };
@@ -28,11 +28,26 @@ test('같은 조건의 다음 레벨과 선행 조건이 줄로 이어진다', (
     }
 });
 
+const turn = (p: Point, q: Point, r: Point) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+
 test('엣지끼리 교차하지 않는다', () => {
-    const turn = (p: Point, q: Point, r: Point) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
     for (const [i, [a, b]] of edges.entries()) for (const [c, d] of edges.slice(i + 1)) {
         if (new Set([a, b, c, d]).size < 4) continue;
         const [p, q, r, s] = [a, b, c, d].map(id => nodes.get(id)!);
+        assert.ok(turn(p, q, r) === turn(p, q, s) || turn(r, s, p) === turn(r, s, q), `${a}-${b} × ${c}-${d}`);
+    }
+});
+
+test('별자리 장식 선은 같은 별자리 별끼리만 잇고 엣지와 서로를 건너지 않는다', () => {
+    const points = new Map<string, Point>([...STAR_GRAPH.nodes, ...STAR_GRAPH.figureStars].map(star => [star.id, star]));
+    const lines = [...edges, ...STAR_GRAPH.figureLines.map(([a, b]) => [a, b] as const)];
+    for (const [a, b] of STAR_GRAPH.figureLines) {
+        assert.ok(points.has(a) && points.has(b), `${a}-${b}`);
+        assert.equal(a.split('.')[0], b.split('.')[0], `${a}-${b}`);
+    }
+    for (const [i, [a, b]] of lines.entries()) for (const [c, d] of lines.slice(i + 1)) {
+        if (new Set([a, b, c, d]).size < 4) continue;
+        const [p, q, r, s] = [a, b, c, d].map(id => points.get(id)!);
         assert.ok(turn(p, q, r) === turn(p, q, s) || turn(r, s, p) === turn(r, s, q), `${a}-${b} × ${c}-${d}`);
     }
 });
@@ -52,4 +67,18 @@ test('계열을 건너는 연결은 짧고 드물다', () => {
     assert.ok(links.every(edge => length(edge) <= 112), links.map(edge => `${edge.join('-')}:${Math.round(length(edge))}`).join(' '));
     const loops = edges.length - nodes.size + 1;
     assert.ok(loops >= 2 && loops <= 10, `loops ${loops}`);
+});
+
+test('키스톤은 기준 별에 매달리고, 잇는 줄은 엣지를 건너지 않으며 다른 별과 떨어져 있다', () => {
+    assert.deepEqual(STAR_GRAPH.keystones.map(keystone => [keystone.id, keystone.anchor]), KEYSTONE_IDS.map(id => [id, KEYSTONES[id].anchor]));
+    for (const keystone of STAR_GRAPH.keystones) {
+        const anchor = nodes.get(keystone.anchor)!;
+        for (const [a, b] of edges) {
+            if (a === keystone.anchor || b === keystone.anchor) continue;
+            const [r, s] = [nodes.get(a)!, nodes.get(b)!];
+            assert.ok(turn(anchor, keystone, r) === turn(anchor, keystone, s) || turn(r, s, anchor) === turn(r, s, keystone), `${keystone.id} × ${a}-${b}`);
+        }
+        const others = [...[...nodes].filter(([id]) => id !== keystone.anchor).map(([, node]) => node), ...STAR_GRAPH.keystones.filter(other => other !== keystone)];
+        assert.ok(others.every(other => Math.hypot(other.x - keystone.x, other.y - keystone.y) >= 24), keystone.id);
+    }
 });

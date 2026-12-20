@@ -7557,20 +7557,47 @@
     "collOtherMessage": "{detail}. The gap between the collection date and some financial dates cannot be determined."
   },
   "discovery": {
-    "keystoneChoose": "Choose a keystone",
-    "keystoneHint": "One per build",
     "keystoneTitle": "Keystone",
-    "contrarianName": "Contrarian",
-    "contrarianQuote": "Look where everyone else gave up.",
-    "contrarianGain": "Rank score ×2 the closer a stock is to its 52-week low",
-    "contrarianCost": "Locks the earnings tree (profit, ROE, cash, tax)",
-    "contrarianShort": "Low score ×2 · earnings tree locked",
-    "keystoneBlocked": "You can't pick this while the earnings tree has points. Reset first.",
+    "keystoneCost": "{points} points · includes the path to its anchor star",
     "keystoneRanks": "Top 5 after taking the keystone",
     "keystoneNew": "New",
-    "keystoneTake": "Take Contrarian",
-    "keystoneRemove": "Remove keystone",
-    "keystoneLockReason": "Locked by the Contrarian keystone. Remove the keystone to invest again.",
+    "keystoneTake": "Take for {points} points",
+    "keystoneTaken": "Keystone taken · only a reset removes it",
+    "keystoneOther": "You already took {name}. A build holds only one keystone.",
+    "keystoneLocked": "You have stars in a branch this keystone locks. Reset first to take it.",
+    "keystonePoints": "Not enough points. You need {points} points.",
+    "keystoneUnreachable": "This keystone can't be reached without passing through the stars it locks.",
+    "keystoneLockReason": "Locked by the {name} keystone. Only a reset unlocks it.",
+    "keystones": {
+      "contrarian": {
+        "name": "Contrarian",
+        "quote": "Look where everyone else gave up.",
+        "gain": "Rank score ×2 the closer a stock is to its 52-week low",
+        "cost": "Locks the earnings stars (profit, ROE, cash, tax)",
+        "short": "Low score ×2 · earnings locked"
+      },
+      "deepValue": {
+        "name": "Deep Value",
+        "quote": "Pick up companies selling below their books.",
+        "gain": "Rank score ×2 the higher the NCAV ratio",
+        "cost": "Locks the market cap and trading value stars",
+        "short": "NCAV score ×2 · cap and trading locked"
+      },
+      "quality": {
+        "name": "Quality Focus",
+        "quote": "Pay a fair price for a great company.",
+        "gain": "Rank score ×2 the higher the ROE",
+        "cost": "Locks the value stars (PBR, PER, NCAV, Graham)",
+        "short": "ROE score ×2 · value locked"
+      },
+      "smallCap": {
+        "name": "Small-Cap Hunt",
+        "quote": "Watch the small companies nobody else is watching.",
+        "gain": "Rank score ↑ the smaller the market cap",
+        "cost": "Locks market cap stars, so trading value, 52-week and outlier stars beyond them are out of reach",
+        "short": "Small cap score ↑ · cap floor locked"
+      }
+    },
     "starMap": "Investment build star map",
     "starRoot": "My build",
     "starMine": "My build",
@@ -7579,6 +7606,9 @@
     "starNodeTaken": "{name} {label} · taken",
     "starNodeCost": "{name} {label} · take for {cost} points",
     "starNodeBlocked": "{name} {label} · locked",
+    "keystoneNodeTaken": "{name} keystone · taken",
+    "keystoneNodeCost": "{name} keystone · take for {cost} points",
+    "keystoneNodeBlocked": "{name} keystone · locked",
     "lastPointWarning": "Spending this point leaves no points remaining and earns no new reward.",
     "startProgression": "Start new investment build",
     "legacyProgressionNotice": "You can reopen your old build from its shared link.",

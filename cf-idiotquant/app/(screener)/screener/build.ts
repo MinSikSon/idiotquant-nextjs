@@ -234,8 +234,8 @@ const KOREAN_REASONS: ReasonWords = {
 
 const topPercent = (index: number, total: number) => total < 10 ? null : Math.max(1, Math.ceil((index + 1) / total * 100));
 
-export function scoreByBuild<T extends Row>(rows: T[], build: Build, words: ReasonWords = KOREAN_REASONS) {
-    const ranked = SKILLS.filter(skill => skill.rank && build[skill.id] > 0);
+export function scoreByBuild<T extends Row>(rows: T[], build: Build, words: ReasonWords = KOREAN_REASONS, skills: readonly Skill[] = SKILLS) {
+    const ranked = skills.filter(skill => skill.rank && build[skill.id] > 0);
     if (ranked.length === 0) return null;
     const weight = ranked.reduce((sum, skill) => sum + build[skill.id], 0);
     const scored = new Map(rows.map(row => [row, { row, score: 0, reasons: [] as { label: string; text: string }[] }]));

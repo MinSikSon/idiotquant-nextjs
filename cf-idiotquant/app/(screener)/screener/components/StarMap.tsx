@@ -2,8 +2,9 @@
 
 import { useRef, useState, type PointerEvent } from 'react';
 import type { ConditionId } from '../build';
+import type { KeystoneId } from '../discovery';
 import { STAR_GRAPH } from '../starGraph';
-import { STAR_NODES, starFrontier, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
+import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
 import styles from './starMap.module.css';
 
 type View = { x: number; y: number; w: number; h: number };
@@ -12,7 +13,11 @@ type Point = { x: number; y: number };
 const ROOT_RADIUS = 30;
 const BIG_RADIUS = 7;
 const SMALL_RADIUS = 4;
+const FIGURE_RADIUS = 1.8;
 const HIT_RADIUS = 14;
+const KEYSTONE_SIZE = 11;
+const KEYSTONE_READY = 15;
+const KEYSTONE_LABEL = 26;
 const TAP_SLOP = 6;
 const MARGIN = 70;
 const MIN_WIDTH = 160;
@@ -20,10 +25,17 @@ const MAX_WIDTH = 1600;
 const NARROW = '(max-width: 767px)';
 const DEFAULT_ASPECT = 1.4;
 
-const position = new Map<string, Point>(STAR_GRAPH.nodes.map(node => [node.id, node]));
+const position = new Map<string, Point>([...STAR_GRAPH.nodes, ...STAR_GRAPH.figureStars].map(star => [star.id, star]));
+const conditionOf = (id: string) => id.split('.')[0] as ConditionId;
 const lastLevel = new Map<ConditionId, number>();
 for (const node of STAR_NODES) lastLevel.set(node.condition, Math.max(lastLevel.get(node.condition) ?? 0, node.level));
 const single = (node: StarNode) => lastLevel.get(node.condition) === 1;
+const parents = new Map<string, Point>();
+for (const [a, b] of STAR_GRAPH.edges) if (!parents.has(b)) parents.set(b, position.get(a)!);
+const centers = new Map<ConditionId, Point>([...lastLevel.keys()].map(condition => {
+    const stars = STAR_NODES.filter(node => node.condition === condition);
+    return [condition, { x: stars.reduce((sum, node) => sum + node.x, 0) / stars.length, y: stars.reduce((sum, node) => sum + node.y, 0) / stars.length }];
+}));
 
 function fit(points: Point[], aspect: number, margin = MARGIN): View {
     const xs = points.map(point => point.x), ys = points.map(point => point.y);
@@ -40,32 +52,44 @@ export type StarMapLabels = {
     name: (condition: ConditionId) => string;
     level: (node: StarNode) => string;
     node: (node: StarNode, state: 'on' | 'blocked' | { cost: number }) => string;
+    keystoneName: (id: KeystoneId) => string;
+    keystone: (id: KeystoneId, state: 'on' | 'blocked' | { cost: number }) => string;
 };
 
-export function StarMap({ nodes, blocked, hidden, cost, onTap, labels }: {
+export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: number | null };
+
+const diamond = (x: number, y: number, size: number) => `${x},${y - size * Math.SQRT2} ${x + size * Math.SQRT2},${y} ${x},${y + size * Math.SQRT2} ${x - size * Math.SQRT2},${y}`;
+
+export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, labels }: {
     nodes: StarBuild;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
     cost: (id: StarNodeId) => number | null;
     onTap: (node: StarNode) => void;
+    keystone: (id: KeystoneId) => KeystoneMark;
+    onKeystoneTap: (id: KeystoneId) => void;
     labels: StarMapLabels;
 }) {
     const shown = STAR_NODES.filter(node => !hidden.has(node.condition));
+    const keystones = STAR_GRAPH.keystones.filter(mark => !hidden.has(starNode(mark.anchor).condition))
+        .map(mark => ({ ...mark, id: mark.id as KeystoneId, ...keystone(mark.id) }));
     const shownIds = new Set<string>(['root', ...shown.map(node => node.id)]);
     const edges = STAR_GRAPH.edges.filter(([a, b]) => shownIds.has(a) && shownIds.has(b));
+    const figureStars = STAR_GRAPH.figureStars.filter(star => !hidden.has(conditionOf(star.id)));
+    const figureLines = STAR_GRAPH.figureLines.filter(([a, b]) => !hidden.has(conditionOf(a)) && !hidden.has(conditionOf(b)));
     const frontier = starFrontier(nodes, blocked);
     const taken = (id: string) => id === 'root' || nodes.has(id as StarNodeId);
 
     const box = useRef<HTMLDivElement | null>(null);
     const [view, setView] = useState<View | null>(null);
     const aspectOf = () => box.current ? box.current.clientWidth / Math.max(1, box.current.clientHeight) : DEFAULT_ASPECT;
-    const allView = () => fit(shown, aspectOf(), 110);
+    const allView = () => fit([...shown, ...figureStars], aspectOf(), 110);
     const mineView = () => fit([{ x: 0, y: 0 }, ...[...nodes].map(id => position.get(id)!)], aspectOf(), 110);
     const bindBox = (node: HTMLDivElement | null) => {
         box.current = node;
         if (node && !view) setView(window.matchMedia(NARROW).matches ? mineView() : allView());
     };
-    const current = view ?? fit(shown, DEFAULT_ASPECT, 110);
+    const current = view ?? fit([...shown, ...figureStars], DEFAULT_ASPECT, 110);
 
     const pointers = useRef(new Map<number, Point>());
     const gesture = useRef<{ start: Point; moved: boolean; distance: number } | null>(null);
@@ -103,16 +127,27 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, labels }: {
         if (!pointers.current.size) setTimeout(() => { if (!pointers.current.size) gesture.current = null; });
     };
     const tap = (node: StarNode) => { if (!gesture.current?.moved) onTap(node); };
+    const tapKeystone = (id: KeystoneId) => { if (!gesture.current?.moved) onKeystoneTap(id); };
 
     return <div className={styles.map}>
         <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <svg role="group" aria-label={labels.map} viewBox={`${current.x} ${current.y} ${current.w} ${current.h}`} className={styles.svg}>
                 <g aria-hidden="true">
+                    {figureLines.map(([a, b]) => {
+                        const from = position.get(a)!, to = position.get(b)!;
+                        return <line key={`${a}-${b}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} data-edge="figure" />;
+                    })}
+                    {figureStars.map(star => <circle key={star.id} cx={star.x} cy={star.y} r={FIGURE_RADIUS} className={styles.figureStar} />)}
                     {edges.map(([a, b]) => {
                         const from = position.get(a)!, to = position.get(b)!;
                         const state = taken(a) && taken(b) ? 'on' : taken(a) || taken(b) ? 'near' : 'off';
                         return <line key={`${a}-${b}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} data-edge={state} />;
+                    })}
+                    {keystones.map(mark => {
+                        const from = position.get(mark.anchor)!;
+                        const state = mark.state === 'on' ? 'on' : taken(mark.anchor) ? 'near' : 'off';
+                        return <line key={mark.id} x1={from.x} y1={from.y} x2={mark.x} y2={mark.y} data-edge={state} />;
                     })}
                     <circle r={ROOT_RADIUS} className={styles.root} />
                     <circle r={ROOT_RADIUS - 5} className={styles.rootInner} />
@@ -127,10 +162,14 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, labels }: {
                     const state = isOn ? 'on' : isBlocked ? 'blocked' : frontier.has(node.id) ? 'ready' : 'off';
                     const outward = Math.atan2(node.y, node.x);
                     const side = Math.cos(outward + Math.PI / 2) >= 0 ? 1 : -1;
-                    const label = big ? { x: node.x + Math.sign(node.x || 1) * (radius + 4), y: node.y + 4, anchor: node.x < 0 ? 'end' : 'start' }
+                    const parent = parents.get(node.id)!;
+                    const facing = Math.sign(node.x - parent.x || node.x || 1);
+                    const label = big ? { x: node.x + facing * (radius + 4), y: node.y + 4, anchor: facing < 0 ? 'end' : 'start' }
                         : { x: node.x + side * -Math.sin(outward) * 9, y: node.y + side * Math.cos(outward) * 9 + 3, anchor: side * -Math.sin(outward) >= 0 ? 'start' : 'end' };
                     const showLevel = !big && (node.level % 2 === 1 || state !== 'off');
                     const end = !big && node.level === lastLevel.get(node.condition);
+                    const center = centers.get(node.condition)!;
+                    const away = Math.atan2(node.y - center.y, node.x - center.x);
                     return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'}
                         aria-label={labels.node(node, isOn ? 'on' : isBlocked || price === null ? 'blocked' : { cost: price })}
                         aria-disabled={isBlocked || undefined} className={styles.node}
@@ -140,8 +179,23 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, labels }: {
                         <circle cx={node.x} cy={node.y} r={radius} className={styles.star} />
                         {big && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{labels.name(node.condition)}</text>}
                         {showLevel && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.level}>{labels.level(node)}</text>}
-                        {end && <text x={node.x + Math.cos(outward) * 14} y={node.y + Math.sin(outward) * 14 + 4}
-                            textAnchor={Math.cos(outward) > 0.3 ? 'start' : Math.cos(outward) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.name(node.condition)}</text>}
+                        {end && <text x={node.x + Math.cos(away) * 14} y={node.y + Math.sin(away) * 14 + 4}
+                            textAnchor={Math.cos(away) > 0.3 ? 'start' : Math.cos(away) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.name(node.condition)}</text>}
+                    </g>;
+                })}
+                {keystones.map(mark => {
+                    const anchor = position.get(mark.anchor)!;
+                    const angle = Math.atan2(mark.y - anchor.y, mark.x - anchor.x);
+                    const isBlocked = mark.state === 'blocked';
+                    return <g key={mark.id} role="button" tabIndex={isBlocked ? -1 : 0} data-keystone={mark.state}
+                        aria-label={labels.keystone(mark.id, mark.state === 'on' ? 'on' : isBlocked || mark.cost === null ? 'blocked' : { cost: mark.cost })}
+                        aria-disabled={isBlocked || undefined} aria-haspopup="dialog" className={styles.node}
+                        onClick={() => tapKeystone(mark.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onKeystoneTap(mark.id); } }}>
+                        <circle cx={mark.x} cy={mark.y} r={HIT_RADIUS + 4} className={styles.hit} />
+                        {mark.state === 'ready' && <polygon points={diamond(mark.x, mark.y, KEYSTONE_READY)} className={styles.ready} />}
+                        <polygon points={diamond(mark.x, mark.y, KEYSTONE_SIZE)} className={styles.keystone} />
+                        <text x={mark.x + Math.cos(angle) * KEYSTONE_LABEL} y={mark.y + Math.sin(angle) * KEYSTONE_LABEL + 4}
+                            textAnchor={Math.cos(angle) > 0.3 ? 'start' : Math.cos(angle) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.keystoneName(mark.id)}</text>
                     </g>;
                 })}
             </svg>

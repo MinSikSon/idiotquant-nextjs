@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
@@ -8,13 +8,15 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, recipeNodes, recipePoints, starBlocked, starCost, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, type KeystoneId,
 } from '../discovery';
 import { starNode, starNodeId } from '../starBuild';
 import { StarMap } from './StarMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot, type RankShift } from './KeystoneSlot';
 import type { BuildResets } from './useBuildResets';
+
+const KEYSTONE_MARKS = { taken: 'on', ready: 'ready', points: 'off', other: 'blocked', locked: 'blocked', unreachable: 'blocked' } as const;
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -39,6 +41,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     resets?: BuildResets;
 }) {
     const t = useDiscoveryText();
+    const [keystoneOpen, setKeystoneOpen] = useState<KeystoneId | null>(null);
+    const keystoneName = (id: KeystoneId) => t(`keystones.${id}.name`);
     const strategyText = useStrategyText();
     const words = buildWords(t, country);
     const floor = startingConditions(recipe.strategy);
@@ -63,7 +67,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             tree ? [...nodes].filter(id => skillById.get(starNode(id).condition)?.tree === tree).length : recipePoints(recipe),
     } : null;
     const title = (build: DiscoveryRecipe['build']) =>
-        discoveryTitle(build, recipe.keystone ? t('contrarianName') : recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
+        discoveryTitle(build, recipe.keystone ? keystoneName(recipe.keystone) : recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
@@ -71,7 +75,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
-        keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
+        keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
+            open={keystoneOpen} onOpen={setKeystoneOpen} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
         map={star ? select => <StarMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars}
@@ -80,6 +85,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 if (!blocked && !nodes.has(node.id)) onChange(takeStar(recipe, node.id, points, country));
                 select(node.condition);
             }}
+            keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
+            onKeystoneTap={setKeystoneOpen}
             labels={{
                 map: t('starMap'), root: t('starRoot'), mine: t('starMine'), all: t('starAll'),
                 name: id => words.skillName(id),
@@ -90,6 +97,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 node: (node, state) => {
                     const values = { name: words.skillName(node.condition), label: words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1) };
                     return state === 'on' ? t('starNodeTaken', values) : state === 'blocked' ? t('starNodeBlocked', values) : t('starNodeCost', { ...values, cost: state.cost });
+                },
+                keystoneName,
+                keystone: (id, state) => {
+                    const values = { name: keystoneName(id) };
+                    return state === 'on' ? t('keystoneNodeTaken', values) : state === 'blocked' ? t('keystoneNodeBlocked', values) : t('keystoneNodeCost', { ...values, cost: state.cost });
                 },
             }} /> : undefined}
         activation={{
@@ -104,7 +116,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             floor: id => conditionLevel(floor, id),
             usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
             unlocked: (build, skill) => star ? star.unlocked(skill) : !keystoneLocks(recipe, skill) && conditionUnlocked(build, skill, recipe.progression),
-            lockReason: skill => keystoneLocks(recipe, skill) ? t('keystoneLockReason') : undefined,
+            lockReason: skill => keystoneLocks(recipe, skill) ? t('keystoneLockReason', { name: keystoneName(recipe.keystone!) }) : undefined,
             changeLevel: (build, skill, level) => star ? star.changeLevel(build, skill, level) : changeCondition(build, floor, skill, level, recipe.progression),
             raiseCost: star?.raiseCost,
             pointsSpent: star?.pointsSpent ?? discoveryPoints,

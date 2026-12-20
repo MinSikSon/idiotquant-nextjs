@@ -1,45 +1,51 @@
 'use client';
 
-import { useState } from 'react';
 import { X } from 'lucide-react';
-import { canTakeKeystone, withKeystone, type DiscoveryRecipe } from '../discovery';
+import { keystoneCost, keystoneState, takeKeystone, type DiscoveryRecipe, type KeystoneId } from '../discovery';
 import type { BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
 
 export type RankShift = { row: Record<string, any>; was: number | null }[];
 
-export function KeystoneSlot({ t, recipe, onChange, rankShiftFor }: {
+const STATUS_KEYS = { taken: 'keystoneTaken', other: 'keystoneOther', locked: 'keystoneLocked', unreachable: 'keystoneUnreachable', points: 'keystonePoints' } as const;
+
+export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpen, onChange, rankShiftFor }: {
     t: BuildTranslate;
     recipe: DiscoveryRecipe;
+    country: 'KR' | 'US';
+    points: number;
+    disabled: boolean;
+    open: KeystoneId | null;
+    onOpen: (id: KeystoneId | null) => void;
     onChange: (recipe: DiscoveryRecipe) => void;
     rankShiftFor?: (to: DiscoveryRecipe) => RankShift;
 }) {
-    const [open, setOpen] = useState(false);
-    const taken = recipe.keystone === 'contrarian';
-    const blocked = !taken && !canTakeKeystone(recipe);
-    const shift = open && !taken && !blocked ? rankShiftFor?.(withKeystone(recipe, 'contrarian')) : undefined;
-    const choose = (next: DiscoveryRecipe) => { onChange(next); setOpen(false); };
+    const name = (id: KeystoneId) => t(`keystones.${id}.name`);
+    const state = open && keystoneState(recipe, open, points, country);
+    const cost = open && keystoneCost(recipe, open, country);
+    const shift = open && (state === 'ready' || state === 'points') ? rankShiftFor?.(takeKeystone(recipe, open, Infinity, country)) : undefined;
+    const close = () => onOpen(null);
 
     return <>
-        <button type="button" className={styles.keystoneSlot} data-on={taken || undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {recipe.keystone && <button type="button" className={styles.keystoneSlot} data-on aria-haspopup="dialog" onClick={() => onOpen(recipe.keystone!)}>
             <i aria-hidden="true" />
-            <span>{taken ? t('contrarianName') : t('keystoneChoose')}</span>
-            <small>{taken ? t('contrarianShort') : t('keystoneHint')}</small>
-        </button>
+            <span>{name(recipe.keystone)}</span>
+            <small>{t(`keystones.${recipe.keystone}.short`)}</small>
+        </button>}
         {open && <>
-            <div className={styles.dim} onClick={() => setOpen(false)} aria-hidden="true" />
+            <div className={styles.dim} onClick={close} aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-labelledby="keystone-title" className={styles.sheet}>
                 <div className={styles.sheetHead}>
-                    <h3 id="keystone-title">{t('contrarianName')}</h3>
+                    <h3 id="keystone-title">{name(open)}</h3>
                     <span>{t('keystoneTitle')}</span>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setOpen(false)}><X size={18} aria-hidden="true" /></button>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={close}><X size={18} aria-hidden="true" /></button>
                 </div>
-                <p className={styles.desc}>{t('contrarianQuote')}</p>
+                <p className={styles.desc}>{t(`keystones.${open}.quote`)}</p>
                 <ul className={styles.keystoneTrade}>
-                    <li data-gain>{t('contrarianGain')}</li>
-                    <li data-cost>{t('contrarianCost')}</li>
+                    <li data-gain>{t(`keystones.${open}.gain`)}</li>
+                    <li data-cost>{t(`keystones.${open}.cost`)}</li>
                 </ul>
-                {blocked && <p role="status" className={styles.lastPointWarning}>{t('keystoneBlocked')}</p>}
+                {cost ? <p className={styles.keystonePrice}>{t('keystoneCost', { points: cost })}</p> : null}
                 {shift && shift.length > 0 && <ol className={styles.keystoneRanks} aria-label={t('keystoneRanks')}>
                     {shift.map(({ row, was }, index) => <li key={row.ticker}>
                         <span>{index + 1} {row.name}</span>
@@ -48,12 +54,14 @@ export function KeystoneSlot({ t, recipe, onChange, rankShiftFor }: {
                         </b>
                     </li>)}
                 </ol>}
-                <div className={styles.sheetActions}>
-                    {taken
-                        ? <button type="button" className="service-button min-h-12 flex-1 px-5 text-base font-semibold" onClick={() => choose(withKeystone(recipe, undefined))}>{t('keystoneRemove')}</button>
-                        : <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={blocked}
-                            onClick={() => choose(withKeystone(recipe, 'contrarian'))}>{t('keystoneTake')}</button>}
-                </div>
+                {state === 'ready'
+                    ? <div className={styles.sheetActions}>
+                        <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on" disabled={disabled}
+                            onClick={() => { onChange(takeKeystone(recipe, open, points, country)); close(); }}>{t('keystoneTake', { points: cost ?? 0 })}</button>
+                    </div>
+                    : state && <p role="status" className={styles.lastPointWarning}>
+                        {t(STATUS_KEYS[state], { name: recipe.keystone ? name(recipe.keystone) : '', points: cost ?? 0 })}
+                    </p>}
             </div>
         </>}
     </>;

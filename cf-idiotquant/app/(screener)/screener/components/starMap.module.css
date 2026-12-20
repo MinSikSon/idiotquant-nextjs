@@ -27,6 +27,8 @@
 
 .svg line { stroke-linecap: round; }
 .svg [data-edge="off"] { stroke: var(--star-edge); stroke-width: 1.2; }
+.svg [data-edge="figure"] { stroke: var(--star-edge); stroke-width: .9; opacity: .75; }
+.figureStar { fill: var(--star-off); }
 .svg [data-edge="near"] { stroke: var(--star-near); stroke-width: 1.2; stroke-dasharray: 3 3; }
 .svg [data-edge="on"] { stroke: var(--star-on); stroke-width: 2.4; filter: drop-shadow(0 0 2px var(--star-glow)) drop-shadow(0 0 2px var(--star-glow)); }
 :global(.dark) .svg [data-edge="on"] { filter: drop-shadow(0 0 2.5px var(--star-on)); }
@@ -45,6 +47,14 @@
 :global(.dark) .node[data-node="on"] .star { filter: drop-shadow(0 0 3px var(--star-on)); }
 .node[data-node="blocked"] .star { stroke-dasharray: 2 2; }
 .ready { fill: none; stroke: var(--star-ready); stroke-width: 1.4; }
+.keystone { fill: var(--star-fill); stroke: var(--star-on); stroke-width: 1.8; }
+[data-keystone="on"] .keystone { fill: var(--star-on); }
+:global(.dark) [data-keystone="on"] .keystone { filter: drop-shadow(0 0 3px var(--star-on)); }
+[data-keystone="off"] .keystone { stroke: var(--star-off); }
+.node[data-keystone="blocked"] { opacity: .45; }
+[data-keystone="blocked"] .keystone { stroke: var(--star-off); stroke-dasharray: 3 2; }
+.node:hover .keystone, .node:focus-visible .keystone { stroke: var(--star-ready); stroke-width: 2.4; }
+[data-keystone="off"] .name, [data-keystone="blocked"] .name { fill: var(--star-dim); font-weight: 400; }
 .node:hover .star, .node:focus-visible .star { stroke: var(--star-ready); stroke-width: 2.2; }
 
 .name, .level { fill: var(--star-ink); pointer-events: none; }
