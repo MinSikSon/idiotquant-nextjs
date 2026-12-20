@@ -7632,8 +7632,8 @@
     "ticketHint": "{points} points to the next strategy",
     "ticketUnknown": "Undiscovered strategy {number}",
     "ticketCount": "{count} / {total} collected",
-    "ticketOpen": "Open strategy tickets {count}/{total}",
-    "ticketTitle": "Strategy tickets",
+    "ticketOpen": "Open strategy guide {count}/{total}",
+    "ticketTitle": "Strategy guide",
     "unlockStep": "Unlock next level · 1P",
     "nextUnlock": "Next unlock",
     "unlockedLevel": "Unlocked Lv.{level}",
@@ -7797,7 +7797,20 @@
     "rewardAttendance": "Attendance Lv.{level}",
     "rewardAttendanceNext": "{days} days to next level · Lv.{level} +{points}",
     "rewardAttendanceDays": "{days} days to next level",
-    "rewardAttendanceMax": "Max level · Done"
+    "rewardAttendanceMax": "Max level · Done",
+    "ticketMissing": "{points} more pts",
+    "ticketStart": "Start",
+    "ticketMyBuild": "My build",
+    "constellations": {
+      "mktcap": "Hydra",
+      "roe": "Draco",
+      "per": "Ursa Major",
+      "pbr": "Perseus",
+      "liquid": "Gemini",
+      "ncav": "Scorpius",
+      "w52": "Orion",
+      "china": "Canis Minor"
+    }
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

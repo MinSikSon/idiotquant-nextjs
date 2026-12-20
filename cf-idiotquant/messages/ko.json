@@ -7632,8 +7632,8 @@
     "ticketHint": "다음 전략까지 {points}포인트",
     "ticketUnknown": "미발견 전략 {number}",
     "ticketCount": "{count} / {total} 수집",
-    "ticketOpen": "전략 티켓첩 {count}/{total} 열기",
-    "ticketTitle": "전략 티켓첩",
+    "ticketOpen": "전략 도감 {count}/{total} 열기",
+    "ticketTitle": "전략 도감",
     "unlockStep": "1P 투자 · 단계 해금",
     "nextUnlock": "다음 해금 조건",
     "unlockedLevel": "해금 Lv.{level}",
@@ -7797,7 +7797,20 @@
     "rewardAttendance": "출석 레벨 Lv.{level}",
     "rewardAttendanceNext": "다음 레벨까지 {days}일 · Lv.{level} +{points}",
     "rewardAttendanceDays": "다음 레벨까지 {days}일",
-    "rewardAttendanceMax": "최대 레벨 · 달성"
+    "rewardAttendanceMax": "최대 레벨 · 달성",
+    "ticketMissing": "{points}포인트 더",
+    "ticketStart": "출발",
+    "ticketMyBuild": "내 빌드",
+    "constellations": {
+      "mktcap": "바다뱀",
+      "roe": "용",
+      "per": "큰곰",
+      "pbr": "페르세우스",
+      "liquid": "쌍둥이",
+      "ncav": "전갈",
+      "w52": "오리온",
+      "china": "작은개"
+    }
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",
