@@ -216,13 +216,49 @@ for (const [market, sliceName, apiNames, orderFields] of [
     }
 }
 
-test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되돌리지 않는다', () => {
-    const location = { href: 'https://example.com/balance?country=us&key=A#assets' };
+function createBalanceLocationFixture(href: string) {
+    const events = new EventTarget();
+    const location = {
+        href,
+        get search() { return new URL(this.href).search; },
+        get pathname() { return new URL(this.href).pathname; },
+    };
+    const routerSearch = new URL(href).searchParams;
     let writes = 0;
+    const snapshots: string[] = [];
+    const subscriptions = new Set<() => void>();
+    const window = {
+        location,
+        history: { replaceState(_state: unknown, _title: string, url: string) { location.href = new URL(url, location.href).href; writes++; } },
+        addEventListener: events.addEventListener.bind(events),
+        removeEventListener: events.removeEventListener.bind(events),
+        dispatchEvent: events.dispatchEvent.bind(events),
+    };
+    const react = {
+        useCallback: (fn: unknown) => fn,
+        useSyncExternalStore: (subscribe: (notify: () => void) => () => void, getSnapshot: () => string) => {
+            const unsubscribe = subscribe(() => snapshots.push(getSnapshot()));
+            subscriptions.add(unsubscribe);
+            return getSnapshot();
+        },
+    };
+    const locationModule = load('../components/balance/useBalanceLocation.ts', {
+        react, window, URLSearchParams, Event,
+        'next/navigation': { useSearchParams: () => routerSearch },
+    });
+    return {
+        location, window, snapshots, get writes() { return writes; },
+        locationModule, routerSearch,
+        cleanup() { for (const unsubscribe of subscriptions) unsubscribe(); },
+    };
+}
+
+test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되돌리지 않는다', () => {
+    const fixture = createBalanceLocationFixture('https://example.com/balance?country=us&key=A#assets');
+    const { location, window, locationModule } = fixture;
     const { useBalanceAccount } = load('../components/balance/useBalanceAccount.ts', {
         react: { useCallback: (fn: unknown) => fn },
-        'next/navigation': { useSearchParams: () => new URL(location.href).searchParams },
-        window: { location, history: { replaceState(_state: unknown, _title: string, url: string) { location.href = new URL(url, location.href).href; writes++; } } },
+        './useBalanceLocation': locationModule, window,
     });
     const [initial, select, syncDefault] = useBalanceAccount('self');
     assert.equal(initial, 'A');
@@ -231,11 +267,11 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     select('A');
     syncDefault();
     assert.equal(useBalanceAccount('self')[0], 'A');
-    assert.equal(writes, 3);
+    assert.equal(fixture.writes, 3);
     assert.equal(location.href, 'https://example.com/balance?country=us&key=A#assets');
     select('A');
     select('');
-    assert.equal(writes, 3);
+    assert.equal(fixture.writes, 3);
     location.href = 'https://example.com/balance?country=kr';
     const [defaultKey, choose, syncEmptyUrl] = useBalanceAccount('self');
     assert.equal(defaultKey, 'self');
@@ -245,6 +281,12 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     location.href = 'https://example.com/balance?country=kr';
     useBalanceAccount('self')[2]();
     assert.equal(new URL(location.href).searchParams.get('key'), 'self');
+    location.href = 'https://example.com/balance?country=kr';
+    const [, , syncLeavingPage] = useBalanceAccount('self');
+    location.href = 'https://example.com/screener?view=build';
+    syncLeavingPage();
+    assert.equal(location.href, 'https://example.com/screener?view=build');
+    fixture.cleanup();
 });
 
 test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하고 완료 후 시장 화면을 표시한다', () => {
@@ -259,7 +301,7 @@ test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하�
                     useSyncExternalStore: (_subscribe: unknown, _getSnapshot: unknown, getServerSnapshot: () => unknown) =>
                         mobile === null ? getServerSnapshot() : mobile,
                 },
-                'next/navigation': { useSearchParams: () => new URLSearchParams({ country }) },
+                '@/components/balance/useBalanceLocation': { useBalanceLocation: () => new URLSearchParams({ country }) },
                 'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
                 '@/components/balance/shared': { LoadingState },
                 '@/components/balance/balanceKrView': { BalanceKrView },
@@ -275,19 +317,22 @@ test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하�
 });
 
 test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계좌와 해시가 유지된다', () => {
-    const location = { href: 'https://example.com/balance?country=kr&key=A#assets' };
-    const window = {
-        location,
-        history: { replaceState(_state: unknown, _title: string, url: string) { location.href = new URL(url, location.href).href; } },
-    };
+    const fixture = createBalanceLocationFixture('https://example.com/balance?country=kr&key=A#assets');
+    const { location, window, locationModule, routerSearch, snapshots } = fixture;
     const react = { useCallback: (fn: unknown) => fn, useSyncExternalStore: () => false };
-    const searchParams = new URL(location.href).searchParams;
-    const dependencies = { react, window, 'next/navigation': { useSearchParams: () => searchParams } };
-    const { useBalanceAccount } = load('../components/balance/useBalanceAccount.ts', dependencies);
+    const dependencies = { react, window };
+    const { useBalanceAccount } = load('../components/balance/useBalanceAccount.ts', {
+        ...dependencies, './useBalanceLocation': locationModule,
+    });
+    const BalanceKrView = () => null;
+    const BalanceUsView = () => null;
     const { default: Page } = load('../app/(balance)/balance/page.tsx', {
         ...dependencies,
         'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
         '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
+        '@/components/balance/useBalanceLocation': locationModule,
+        '@/components/balance/balanceKrView': { BalanceKrView },
+        '@/components/balance/balanceUsView': { BalanceUsView },
     });
     const [, select] = useBalanceAccount('self');
     const view = Page().props.children.type();
@@ -296,8 +341,29 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     select('B');
     changeCountry('us');
     assert.equal(location.href, 'https://example.com/balance?country=us&key=B#assets');
+    assert.equal(routerSearch.get('country'), 'kr');
+    assert.equal(routerSearch.get('key'), 'A');
+    assert.equal(snapshots.at(-1), 'country=us&key=B');
+    assert.equal(Page().props.children.type().type, BalanceUsView);
+    assert.equal(useBalanceAccount('self')[0], 'B');
     changeCountry('kr');
     assert.equal(location.href, 'https://example.com/balance?country=kr&key=B#assets');
+    assert.equal(Page().props.children.type().type, BalanceKrView);
+    location.href = 'https://example.com/balance?country=us&key=C#assets';
+    window.dispatchEvent(new Event('popstate'));
+    assert.equal(snapshots.at(-1), 'country=us&key=C');
+    assert.equal(Page().props.children.type().type, BalanceUsView);
+    assert.equal(useBalanceAccount('self')[0], 'C');
+    location.href = 'https://example.com/screener?view=build';
+    window.dispatchEvent(new Event('popstate'));
+    assert.equal(snapshots.at(-1), routerSearch.toString());
+    changeCountry('us');
+    select('D');
+    assert.equal(location.href, 'https://example.com/screener?view=build');
+    fixture.cleanup();
+    const count = snapshots.length;
+    window.dispatchEvent(new Event('popstate'));
+    assert.equal(snapshots.length, count);
 });
 
 for (const country of ['KR', 'US']) {
