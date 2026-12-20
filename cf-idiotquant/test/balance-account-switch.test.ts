@@ -221,6 +221,7 @@ function createBalanceLocationFixture(href: string) {
     const location = {
         href,
         get search() { return new URL(this.href).search; },
+        get pathname() { return new URL(this.href).pathname; },
     };
     const routerSearch = new URL(href).searchParams;
     let writes = 0;
@@ -280,6 +281,11 @@ test('계좌 연속 선택은 URL만 갱신하고 이전 렌더가 선택을 되
     location.href = 'https://example.com/balance?country=kr';
     useBalanceAccount('self')[2]();
     assert.equal(new URL(location.href).searchParams.get('key'), 'self');
+    location.href = 'https://example.com/balance?country=kr';
+    const [, , syncLeavingPage] = useBalanceAccount('self');
+    location.href = 'https://example.com/screener?view=build';
+    syncLeavingPage();
+    assert.equal(location.href, 'https://example.com/screener?view=build');
     fixture.cleanup();
 });
 
@@ -348,6 +354,12 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     assert.equal(snapshots.at(-1), 'country=us&key=C');
     assert.equal(Page().props.children.type().type, BalanceUsView);
     assert.equal(useBalanceAccount('self')[0], 'C');
+    location.href = 'https://example.com/screener?view=build';
+    window.dispatchEvent(new Event('popstate'));
+    assert.equal(snapshots.at(-1), routerSearch.toString());
+    changeCountry('us');
+    select('D');
+    assert.equal(location.href, 'https://example.com/screener?view=build');
     fixture.cleanup();
     const count = snapshots.length;
     window.dispatchEvent(new Event('popstate'));
