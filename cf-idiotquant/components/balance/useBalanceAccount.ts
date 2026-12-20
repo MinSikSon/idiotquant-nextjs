@@ -1,18 +1,15 @@
 "use client";
 
 import { useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useBalanceLocation, replaceBalanceLocation } from "./useBalanceLocation";
 
 export function useBalanceAccount(userId?: string | number): [string, (key: string) => void, () => void] {
-  const searchParams = useSearchParams();
+  const searchParams = useBalanceLocation();
   const urlKey = searchParams.get("key");
   const balanceKey = urlKey || String(userId ?? "");
   const setBalanceKey = useCallback((key: string) => {
     if (!key || key === "undefined") return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("key") === key) return;
-    url.searchParams.set("key", key);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    replaceBalanceLocation("key", key);
   }, []);
 
   const syncDefaultKey = useCallback(() => {

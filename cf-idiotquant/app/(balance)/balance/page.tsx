@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { useBalanceLocation, replaceBalanceLocation } from "@/components/balance/useBalanceLocation";
 import { useTranslations } from "next-intl";
 import { LoadingState } from "@/components/balance/shared";
 import { BalanceKrView } from "@/components/balance/balanceKrView";
@@ -52,15 +52,14 @@ function BalancePage() {
     subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => null,
   );
   const tabs = useBalanceTabs();
-  const searchParams = useSearchParams();
+  const searchParams = useBalanceLocation();
   const country: Country = searchParams.get("country") === "us" ? "us" : "kr";
 
   const handleChange = useCallback((next: Country) => {
     const url = new URL(window.location.href);
     const current = url.searchParams.get("country") === "us" ? "us" : "kr";
     if (next === current) return;
-    url.searchParams.set("country", next);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    replaceBalanceLocation("country", next);
   }, []);
 
   if (mobile === null) return <LoadingState />;
