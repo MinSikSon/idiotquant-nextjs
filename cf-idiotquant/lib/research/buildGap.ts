@@ -1,5 +1,5 @@
 import { roeOf } from "@/app/(screener)/screener/filters";
-import { discoverySkillsFor, applyDiscovery, conditionLevel, conditionUnlocked, discoveryRecipeFor, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
+import { discoverySkillsFor, applyDiscovery, conditionActive, conditionLevel, discoveryRecipeFor, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import type { ConditionId } from "@/app/(screener)/screener/build";
 import { scanMarketCap, scanTradingAmount } from "@/lib/utils/scanFinancials";
 import { w52Position } from "@/lib/utils/stockRisk";
@@ -76,7 +76,7 @@ export function buildGap(row: ScanRow, country: Country, saved: DiscoveryRecipe)
     if (!price) return null;
     const recipe = discoveryRecipeFor(country, saved);
     const passesWith = (only: DiscoveryRecipe) => (candidate: ScanRow) => applyDiscovery([candidate], country, only).length === 1;
-    const active = discoverySkillsFor(country, recipe.strategy, recipe.progression).filter(skill => conditionLevel(recipe.build, skill.id) > 0 && conditionUnlocked(recipe.build, skill, recipe.progression));
+    const active = discoverySkillsFor(country, recipe.strategy, recipe.progression).filter(skill => conditionActive(recipe, skill));
     const checks = active.map((skill): GapCheck => {
         const invested = conditionLevel(recipe.build, skill.id);
         const applied = Math.min(invested, recipe.applied?.[skill.id] ?? invested);

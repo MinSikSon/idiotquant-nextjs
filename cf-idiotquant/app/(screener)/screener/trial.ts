@@ -1,12 +1,12 @@
 import { TRIAL_POINTS } from './build';
-import { applyDiscovery, canReachProgression, discoveryCode, discoveryPoints, discoverySteps, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from './discovery';
+import { applyDiscovery, canReachProgression, discoveryCode, discoveryPoints, discoverySteps, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from './discovery';
 
 type Country = 'KR' | 'US';
 
 export const trialPoints = (signedIn: boolean) => TRIAL_POINTS[signedIn ? 'member' : 'guest'];
 
 export const withinTrialPoints = (recipe: DiscoveryRecipe, signedIn: boolean, bonus = 0) => recipe.progression
-    ? canReachProgression(recipe.build, trialPoints(signedIn) + bonus)
+    ? canReachProgression(recipe.build, trialPoints(signedIn) + bonus, recipePoints(recipe))
     : discoveryPoints(recipe.build) <= trialPoints(signedIn) + bonus;
 
 export function trialScan<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe) {

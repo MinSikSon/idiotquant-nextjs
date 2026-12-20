@@ -47,9 +47,9 @@ test('공유 코드는 찍은 별을 그대로 되살리고 끊긴 별은 받지
 });
 
 test('예전 레벨 빌드는 같은 조건을 내는 별 집합으로 바뀐다', () => {
-    const star = starFromBuild({ pbr: 4, ncav: 2, roe: 6, cash: 1, mktcap: 1, liquid: 1 });
+    const star = starFromBuild({ pbr: 4, ncav: 2, profit: 1, roe: 6, cash: 1, mktcap: 1, liquid: 1 });
     assert.ok(isConnectedStar(star));
     const build = buildFromStar(star);
     assert.deepEqual([build.pbr, build.ncav, build.roe, build.cash, build.mktcap, build.liquid], [4, 2, 6, 1, 1, 1]);
-    assert.equal(star.size, 4 + 2 + 1 + 6 + 1 + 1 + 1);
+    assert.equal(star.size, 4 + 2 + 1 + 6 + 1 + 1 + 1, '예전 빌드는 지름길 없이 레벨 수만큼 별을 찍는다');
 });

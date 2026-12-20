@@ -72,6 +72,7 @@ export type BuildEditorOptions = {
     unlocked: (build: Build, skill: Skill<ConditionId>) => boolean;
     lockReason?: (skill: Skill<ConditionId>) => string | undefined;
     changeLevel: (build: Build, skill: Skill<ConditionId>, level: number) => Build;
+    raiseCost?: (skill: Skill<ConditionId>) => number | null;
     sharePath: (build: Build) => string;
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
@@ -84,7 +85,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor }: {
+    applyLabel, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -106,6 +107,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     guideEveryVisit?: boolean;
     activation?: { appliedLevel: (id: ConditionId) => number; apply: (id: ConditionId, level: number) => void };
     editor?: BuildEditorOptions;
+    map?: (select: (id: ConditionId) => void) => ReactNode;
 }) {
     const defaults = useTranslations('investmentBuild');
     const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
@@ -195,7 +197,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const levelOf = (id: ConditionId) => build[id] ?? 0;
     const unlocked = (skill: Skill<ConditionId>) => editor ? editor.unlocked(build, skill) : isUnlocked(build, skill as Skill);
     const canAdd = (skill: Skill<ConditionId>) => editor
-        ? !editor.blocked && unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent < points
+        ? !editor.blocked && unlocked(skill) && levelOf(skill.id) < maxLevel(skill) && spent + (editor.raiseCost ? editor.raiseCost(skill) ?? Infinity : 1) <= points
         : canRaise(build, skill.id as SkillId, points);
     const withNewLevel = (skill: Skill<ConditionId>, level: number) => editor
         ? editor.changeLevel(build, skill, level)
@@ -281,6 +283,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </header>
         {keystone}
 
+        {map ? map(setSelected) : <>
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
@@ -367,6 +370,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </div>;
             })}
         </div>
+        </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
