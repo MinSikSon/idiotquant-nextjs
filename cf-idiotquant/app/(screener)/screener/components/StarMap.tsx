@@ -1,0 +1,154 @@
+'use client';
+
+import { useRef, useState, type PointerEvent } from 'react';
+import type { ConditionId } from '../build';
+import { STAR_GRAPH } from '../starGraph';
+import { STAR_NODES, starFrontier, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
+import styles from './starMap.module.css';
+
+type View = { x: number; y: number; w: number; h: number };
+type Point = { x: number; y: number };
+
+const ROOT_RADIUS = 30;
+const BIG_RADIUS = 7;
+const SMALL_RADIUS = 4;
+const HIT_RADIUS = 14;
+const TAP_SLOP = 6;
+const MARGIN = 70;
+const MIN_WIDTH = 160;
+const MAX_WIDTH = 1600;
+const NARROW = '(max-width: 767px)';
+const DEFAULT_ASPECT = 1.4;
+
+const position = new Map<string, Point>(STAR_GRAPH.nodes.map(node => [node.id, node]));
+const lastLevel = new Map<ConditionId, number>();
+for (const node of STAR_NODES) lastLevel.set(node.condition, Math.max(lastLevel.get(node.condition) ?? 0, node.level));
+const single = (node: StarNode) => lastLevel.get(node.condition) === 1;
+
+function fit(points: Point[], aspect: number, margin = MARGIN): View {
+    const xs = points.map(point => point.x), ys = points.map(point => point.y);
+    let w = Math.max(...xs) - Math.min(...xs) + margin * 2, h = Math.max(...ys) - Math.min(...ys) + margin * 2;
+    if (w / h < aspect) w = h * aspect; else h = w / aspect;
+    return { x: (Math.max(...xs) + Math.min(...xs)) / 2 - w / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - h / 2, w, h };
+}
+
+export type StarMapLabels = {
+    map: string;
+    root: string;
+    mine: string;
+    all: string;
+    name: (condition: ConditionId) => string;
+    level: (node: StarNode) => string;
+    node: (node: StarNode, state: 'on' | 'blocked' | { cost: number }) => string;
+};
+
+export function StarMap({ nodes, blocked, hidden, cost, onTap, labels }: {
+    nodes: StarBuild;
+    blocked: ReadonlySet<ConditionId>;
+    hidden: ReadonlySet<ConditionId>;
+    cost: (id: StarNodeId) => number | null;
+    onTap: (node: StarNode) => void;
+    labels: StarMapLabels;
+}) {
+    const shown = STAR_NODES.filter(node => !hidden.has(node.condition));
+    const shownIds = new Set<string>(['root', ...shown.map(node => node.id)]);
+    const edges = STAR_GRAPH.edges.filter(([a, b]) => shownIds.has(a) && shownIds.has(b));
+    const frontier = starFrontier(nodes, blocked);
+    const taken = (id: string) => id === 'root' || nodes.has(id as StarNodeId);
+
+    const box = useRef<HTMLDivElement | null>(null);
+    const [view, setView] = useState<View | null>(null);
+    const aspectOf = () => box.current ? box.current.clientWidth / Math.max(1, box.current.clientHeight) : DEFAULT_ASPECT;
+    const allView = () => fit(shown, aspectOf(), 110);
+    const mineView = () => fit([{ x: 0, y: 0 }, ...[...nodes].map(id => position.get(id)!)], aspectOf(), 110);
+    const bindBox = (node: HTMLDivElement | null) => {
+        box.current = node;
+        if (node && !view) setView(window.matchMedia(NARROW).matches ? mineView() : allView());
+    };
+    const current = view ?? fit(shown, DEFAULT_ASPECT, 110);
+
+    const pointers = useRef(new Map<number, Point>());
+    const gesture = useRef<{ start: Point; moved: boolean; distance: number } | null>(null);
+    const toUnits = (pixels: number) => pixels * current.w / Math.max(1, box.current?.clientWidth ?? 1);
+    const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+        const start = { x: event.clientX, y: event.clientY };
+        pointers.current.set(event.pointerId, start);
+        const [a, b] = [...pointers.current.values()];
+        gesture.current = { start, moved: pointers.current.size > 1, distance: b ? Math.hypot(a.x - b.x, a.y - b.y) : 0 };
+    };
+    const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const previous = pointers.current.get(event.pointerId);
+        if (!previous || !gesture.current) return;
+        const next = { x: event.clientX, y: event.clientY };
+        if (pointers.current.size > 1) {
+            pointers.current.set(event.pointerId, next);
+            const [a, b] = [...pointers.current.values()];
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+            if (!gesture.current.distance || !distance) return;
+            const w = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, current.w * gesture.current.distance / distance));
+            const h = w * current.h / current.w;
+            gesture.current = { ...gesture.current, moved: true, distance };
+            setView({ x: current.x + (current.w - w) / 2, y: current.y + (current.h - h) / 2, w, h });
+            return;
+        }
+        const { start } = gesture.current;
+        if (!gesture.current.moved && Math.hypot(next.x - start.x, next.y - start.y) < TAP_SLOP) return;
+        if (!gesture.current.moved) event.currentTarget.setPointerCapture(event.pointerId);
+        gesture.current.moved = true;
+        pointers.current.set(event.pointerId, next);
+        setView({ ...current, x: current.x - toUnits(next.x - previous.x), y: current.y - toUnits(next.y - previous.y) });
+    };
+    const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+        pointers.current.delete(event.pointerId);
+        if (!pointers.current.size) setTimeout(() => { if (!pointers.current.size) gesture.current = null; });
+    };
+    const tap = (node: StarNode) => { if (!gesture.current?.moved) onTap(node); };
+
+    return <div className={styles.map}>
+        <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+            <svg role="group" aria-label={labels.map} viewBox={`${current.x} ${current.y} ${current.w} ${current.h}`} className={styles.svg}>
+                <g aria-hidden="true">
+                    {edges.map(([a, b]) => {
+                        const from = position.get(a)!, to = position.get(b)!;
+                        const state = taken(a) && taken(b) ? 'on' : taken(a) || taken(b) ? 'near' : 'off';
+                        return <line key={`${a}-${b}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} data-edge={state} />;
+                    })}
+                    <circle r={ROOT_RADIUS} className={styles.root} />
+                    <circle r={ROOT_RADIUS - 5} className={styles.rootInner} />
+                    <text y={4} textAnchor="middle" className={styles.rootLabel}>{labels.root}</text>
+                </g>
+                {shown.map(node => {
+                    const big = single(node);
+                    const radius = big ? BIG_RADIUS : SMALL_RADIUS;
+                    const isOn = nodes.has(node.id);
+                    const isBlocked = blocked.has(node.condition);
+                    const price = isOn || isBlocked ? null : cost(node.id);
+                    const state = isOn ? 'on' : isBlocked ? 'blocked' : frontier.has(node.id) ? 'ready' : 'off';
+                    const outward = Math.atan2(node.y, node.x);
+                    const side = Math.cos(outward + Math.PI / 2) >= 0 ? 1 : -1;
+                    const label = big ? { x: node.x + Math.sign(node.x || 1) * (radius + 4), y: node.y + 4, anchor: node.x < 0 ? 'end' : 'start' }
+                        : { x: node.x + side * -Math.sin(outward) * 9, y: node.y + side * Math.cos(outward) * 9 + 3, anchor: side * -Math.sin(outward) >= 0 ? 'start' : 'end' };
+                    const showLevel = !big && (node.level % 2 === 1 || state !== 'off');
+                    const end = !big && node.level === lastLevel.get(node.condition);
+                    return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'}
+                        aria-label={labels.node(node, isOn ? 'on' : isBlocked || price === null ? 'blocked' : { cost: price })}
+                        aria-disabled={isBlocked || undefined} className={styles.node}
+                        onClick={() => tap(node)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onTap(node); } }}>
+                        <circle cx={node.x} cy={node.y} r={HIT_RADIUS} className={styles.hit} />
+                        {state === 'ready' && <circle cx={node.x} cy={node.y} r={radius + 3.5} className={styles.ready} />}
+                        <circle cx={node.x} cy={node.y} r={radius} className={styles.star} />
+                        {big && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{labels.name(node.condition)}</text>}
+                        {showLevel && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.level}>{labels.level(node)}</text>}
+                        {end && <text x={node.x + Math.cos(outward) * 14} y={node.y + Math.sin(outward) * 14 + 4}
+                            textAnchor={Math.cos(outward) > 0.3 ? 'start' : Math.cos(outward) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.name(node.condition)}</text>}
+                    </g>;
+                })}
+            </svg>
+        </div>
+        <div className={styles.actions}>
+            <button type="button" className="service-button min-h-11 px-4 text-sm font-semibold" onClick={() => setView(mineView())}>{labels.mine}</button>
+            <button type="button" className="service-button min-h-11 px-4 text-sm font-semibold" onClick={() => setView(allView())}>{labels.all}</button>
+        </div>
+    </div>;
+}

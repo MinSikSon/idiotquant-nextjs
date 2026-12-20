@@ -2,7 +2,7 @@ import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from 
 import { scanMarketCap, scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type TreeId } from './build';
-import { buildFromStar, decodeStar, encodeStar, sameStarLevels, starFromBuild, type StarBuild } from './starBuild';
+import { allocateStar, buildFromStar, decodeStar, encodeStar, sameStarLevels, starFromBuild, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -130,8 +130,18 @@ export function startingConditions(strategy: DiscoveryRecipe['strategy']): Build
     return build;
 }
 
+function extendedStar(nodes: StarBuild | undefined, build: Build) {
+    if (!nodes) return null;
+    let star = nodes;
+    for (const skill of PROGRESSION_SKILLS) {
+        const target = starNodeId(skill.id, conditionLevel(build, skill.id));
+        if (target && !star.has(target)) star = allocateStar(star, target, Infinity);
+    }
+    return sameStarLevels(star, build) ? star : null;
+}
+
 const withApplied = ({ strategy, progression, keystone, nodes }: DiscoveryRecipe, build: Build, applied: AppliedLevels): DiscoveryRecipe => {
-    const star = progression ? (nodes && sameStarLevels(nodes, build) ? nodes : starFromBuild(build)) : undefined;
+    const star = progression ? (nodes && sameStarLevels(nodes, build) ? nodes : extendedStar(nodes, build) ?? starFromBuild(build)) : undefined;
     const recipe = { strategy, build, ...(progression ? { progression } : {}), ...(keystone ? { keystone } : {}), ...(star ? { nodes: star } : {}) };
     return Object.keys(applied).length ? { ...recipe, applied } : recipe;
 };
@@ -157,6 +167,20 @@ export const conditionActive = (recipe: DiscoveryRecipe, skill: Skill<ConditionI
 
 const keystoneBlocked = (keystone: KeystoneId | undefined) =>
     new Set(keystone ? PROGRESSION_SKILLS.filter(skill => skill.tree === KEYSTONE_LOCKED_TREE[keystone]).map(skill => skill.id) : []);
+
+export const starBlocked = (recipe: DiscoveryRecipe, country: Country): ReadonlySet<ConditionId> =>
+    new Set([...keystoneBlocked(recipe.keystone), ...(country === 'KR' ? US_ONLY_CONDITIONS : [])]);
+
+export const recipeNodes = (recipe: DiscoveryRecipe) => recipeStar(recipe) ?? starFromBuild(recipe.build);
+
+export const starCost = (recipe: DiscoveryRecipe, target: StarNodeId, country: Country) =>
+    starPath(recipeNodes(recipe), target, starBlocked(recipe, country))?.length ?? null;
+
+export function takeStar(recipe: DiscoveryRecipe, target: StarNodeId, budget: number, country: Country) {
+    const nodes = recipeNodes(recipe);
+    const path = starPath(nodes, target, starBlocked(recipe, country));
+    return !path?.length || nodes.size + path.length > budget ? recipe : withStar(recipe, new Set([...nodes, ...path]));
+}
 
 export const withoutApplied = (recipe: DiscoveryRecipe, full?: ConditionId): DiscoveryRecipe =>
     full ? applyDiscoveryLevel(recipe, full, conditionLevel(recipe.build, full)) : recipe;

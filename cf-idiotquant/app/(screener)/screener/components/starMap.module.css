@@ -1,0 +1,61 @@
+.map {
+  --star-on: #151515;
+  --star-glow: #ffe79a;
+  --star-ink: #151515;
+  --star-dim: #8d8f86;
+  --star-off: #bfc1b7;
+  --star-edge: #cfd1c6;
+  --star-near: #8d8f86;
+  --star-fill: var(--build-paper);
+  --star-ready: #f7a501;
+  margin-top: 12px;
+}
+:global(.dark) .map {
+  --star-on: #f5c84b;
+  --star-glow: transparent;
+  --star-ink: #e8e4d4;
+  --star-dim: #7d8498;
+  --star-off: #4a5270;
+  --star-edge: #3a4258;
+  --star-near: #8a7a4a;
+  --star-fill: #0e1424;
+}
+
+.viewport { height: 440px; overflow: hidden; border: 1.5px solid var(--build-line); border-radius: 14px; touch-action: none; user-select: none; cursor: grab; }
+:global(.dark) .viewport { border-color: rgb(255 255 255 / 12%); }
+.svg { display: block; width: 100%; height: 100%; font-family: inherit; }
+
+.svg line { stroke-linecap: round; }
+.svg [data-edge="off"] { stroke: var(--star-edge); stroke-width: 1.2; }
+.svg [data-edge="near"] { stroke: var(--star-near); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.svg [data-edge="on"] { stroke: var(--star-on); stroke-width: 2.4; filter: drop-shadow(0 0 2px var(--star-glow)) drop-shadow(0 0 2px var(--star-glow)); }
+:global(.dark) .svg [data-edge="on"] { filter: drop-shadow(0 0 2.5px var(--star-on)); }
+
+.root { fill: var(--star-fill); stroke: var(--star-on); stroke-width: 2.4; }
+.rootInner { fill: none; stroke: var(--star-on); stroke-width: 1; }
+.rootLabel { fill: var(--star-ink); font-size: 11px; font-weight: 700; }
+
+.node { cursor: pointer; outline: none; }
+.node[aria-disabled] { cursor: not-allowed; }
+.hit { fill: transparent; }
+.star { fill: var(--star-fill); stroke: var(--star-off); stroke-width: 1.3; }
+.node[data-size="big"] .star { stroke-width: 1.8; }
+.node[data-node="on"] .star, .node[data-node="ready"] .star { stroke: var(--star-on); }
+.node[data-node="on"] .star { fill: var(--star-on); }
+:global(.dark) .node[data-node="on"] .star { filter: drop-shadow(0 0 3px var(--star-on)); }
+.node[data-node="blocked"] .star { stroke-dasharray: 2 2; }
+.ready { fill: none; stroke: var(--star-ready); stroke-width: 1.4; }
+.node:hover .star, .node:focus-visible .star { stroke: var(--star-ready); stroke-width: 2.2; }
+
+.name, .level { fill: var(--star-ink); pointer-events: none; }
+.name { font-size: 12.5px; font-weight: 700; }
+.level { font-size: 9.5px; }
+.node[data-node="off"] .level, .node[data-node="blocked"] .level, .node[data-node="off"][data-size="big"] .name { fill: var(--star-dim); font-weight: 400; }
+.node[data-node="on"] .level { font-weight: 700; }
+
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+@media (min-width: 768px) {
+  .viewport { height: 760px; cursor: default; touch-action: auto; }
+  .actions { display: none; }
+}

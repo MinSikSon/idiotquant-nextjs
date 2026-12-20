@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -51,4 +51,26 @@ test('끊긴 별, 키스톤이 막은 별, 깨진 별 코드는 거부한다', (
     const quality = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('profit.1'), 99));
     assert.equal(readDiscoveryCode(`${discoveryCode('KR', quality)}.contrarian`), null);
     assert.equal(readDiscoveryCode('4.k.zz.00000000000000000'), null);
+});
+
+test('찍지 않은 별을 고르면 그 별까지 가는 길을 한꺼번에 찍는다', () => {
+    const recipe = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('pbr.1'), 99));
+    assert.equal(starCost(recipe, id('per.3'), 'KR'), 3);
+    const next = takeStar(recipe, id('per.3'), 10, 'KR');
+    assert.deepEqual([...next.nodes!].sort(), ['pbr.1', 'per.1', 'per.2', 'per.3']);
+    assert.equal(takeStar(recipe, id('per.3'), 3, 'KR'), recipe, '포인트가 모자라면 그대로 둔다');
+});
+
+test('국내에서는 미국 전용 별을, 역발상 키스톤은 수익 계열 별을 지나지 못한다', () => {
+    assert.equal(starCost(PROGRESSION_RECIPE, id('china.1'), 'KR'), null);
+    assert.equal(starCost(PROGRESSION_RECIPE, id('china.1'), 'US'), 3);
+    const contrarian = { ...PROGRESSION_RECIPE, keystone: 'contrarian' as const };
+    assert.equal(starCost(contrarian, id('roe.1'), 'KR'), null);
+    assert.equal(takeStar(contrarian, id('profit.1'), 10, 'KR'), contrarian);
+});
+
+test('레벨을 올린 빌드는 이어진 길을 따라 별을 덧붙인다', () => {
+    const shortcut = withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('mktcap.5'), 99));
+    const raised = withDiscoveryBuild(shortcut, { ...shortcut.build, mktcap: 6 });
+    assert.deepEqual([...raised.nodes!].sort(), ['liquid.1', 'liquid.2', 'mktcap.1', 'mktcap.5', 'mktcap.6']);
 });
