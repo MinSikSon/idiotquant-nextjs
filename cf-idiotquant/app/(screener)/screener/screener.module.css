@@ -792,9 +792,9 @@
 .admitRoute { display: flex; gap: 12px; align-items: stretch; }
 .admitSky { width: 118px; height: 120px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--service-line); background: var(--service-panel); }
 :global(.dark) .admitSky { border: 0; background: #0b1020; }
-.admitRoute ol { flex: 1; display: grid; align-content: center; gap: 12px; margin-left: 5px; padding-left: 16px; border-left: 2px solid var(--sky-mark); }
+.admitRoute ol { flex: 1; display: grid; align-content: center; gap: 12px; margin-left: 5px; padding-left: 16px; background: linear-gradient(var(--sky-mark), var(--sky-mark)) 0 0 / 2px 100% no-repeat; }
 .admitRoute li { position: relative; }
-.admitRoute li::before { content: ""; position: absolute; left: -23px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-mark); border: 2px solid var(--sky-mark); }
+.admitRoute li::before { content: ""; position: absolute; left: -21px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--sky-mark); border: 2px solid var(--sky-mark); }
 .admitRoute li:first-child::before { background: var(--sky-tile); }
 .admitRoute small { display: block; font-size: .6875rem; font-weight: 700; color: var(--service-muted); }
 .admitRoute b { font-size: .875rem; }
