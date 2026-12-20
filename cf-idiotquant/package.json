@@ -6,6 +6,7 @@
     "symbols:refresh": "python3 scripts/refresh-us-symbols.py",
     "symbols:refresh:kr": "python3 scripts/refresh-kr-stock-names.py",
     "art": "node scripts/build-game-sheet.mjs",
+    "star-graph": "node --experimental-strip-types --import ./test/register.mjs scripts/build-star-graph.ts",
     "search:generate": "node scripts/generate-stock-search.mjs",
     "predev": "npm run search:generate",
     "prebuild": "npm run search:generate",

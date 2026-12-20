@@ -7,9 +7,10 @@ import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
 } from '../discovery';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
+import { KeystoneSlot, type RankShift } from './KeystoneSlot';
 
 export function useDiscoveryText(): BuildTranslate {
     const t = useTranslations('discovery') as unknown as BuildTranslate & { has: (key: string) => boolean };
@@ -17,13 +18,14 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, rankShiftFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
     marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
     droppedFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => DroppedStocks;
+    rankShiftFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => RankShift;
     onApply: () => void;
     applyLabel?: string;
     guideRequest: number;
@@ -37,7 +39,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const floor = startingConditions(recipe.strategy);
     const presetChecks = recipe.strategy ? STRATEGY_SKILL_CHECKS[recipe.strategy] : {};
     const title = (build: DiscoveryRecipe['build']) =>
-        discoveryTitle(build, recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
+        discoveryTitle(build, recipe.keystone ? t('contrarianName') : recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
@@ -45,6 +47,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
+        keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
         activation={{
@@ -58,7 +61,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             skills: discoverySkillsFor(country, recipe.strategy, recipe.progression),
             floor: id => conditionLevel(floor, id),
             usesStandardPresetLevels: id => !Object.hasOwn(presetChecks, id) || (recipe.strategy === 'ncav' && id === 'ncav'),
-            unlocked: (build, skill) => conditionUnlocked(build, skill, recipe.progression),
+            unlocked: (build, skill) => !keystoneLocks(recipe, skill) && conditionUnlocked(build, skill, recipe.progression),
+            lockReason: skill => keystoneLocks(recipe, skill) ? t('keystoneLockReason') : undefined,
             changeLevel: (build, skill, level) => changeCondition(build, floor, skill, level, recipe.progression),
             pointsSpent: discoveryPoints,
             blocked,

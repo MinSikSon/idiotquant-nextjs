@@ -1,0 +1,121 @@
+import { EMPTY_BUILD, type Build, type ConditionId } from './build';
+import { STAR_GRAPH } from './starGraph';
+
+type GraphNodeId = (typeof STAR_GRAPH.nodes)[number]['id'];
+export type StarNodeId = Exclude<GraphNodeId, 'root'>;
+export type StarNode = { id: StarNodeId; condition: ConditionId; level: number; x: number; y: number };
+export type StarBuild = ReadonlySet<StarNodeId>;
+type Blocked = ReadonlySet<ConditionId>;
+
+const ROOT = 'root';
+const NONE: Blocked = new Set();
+const CODE_DIGITS = '0123456789abcdefghijklmnopqrstuv';
+const BITS_PER_DIGIT = 5;
+
+export const EMPTY_STAR: StarBuild = new Set();
+export const STAR_NODES = STAR_GRAPH.nodes.filter(node => node.id !== ROOT) as readonly StarNode[];
+const nodeById = new Map(STAR_NODES.map(node => [node.id, node]));
+const neighbors = new Map<GraphNodeId, GraphNodeId[]>(STAR_GRAPH.nodes.map(node => [node.id, []]));
+for (const [a, b] of STAR_GRAPH.edges) {
+    neighbors.get(a)!.push(b);
+    neighbors.get(b)!.push(a);
+}
+
+export const starNode = (id: StarNodeId) => nodeById.get(id)!;
+export const starNodeId = (condition: ConditionId, level: number) =>
+    nodeById.has(`${condition}.${level}` as StarNodeId) ? `${condition}.${level}` as StarNodeId : null;
+const open = (id: GraphNodeId, blocked: Blocked): id is StarNodeId => id !== ROOT && !blocked.has(starNode(id as StarNodeId).condition);
+
+export function starFrontier(star: StarBuild, blocked = NONE): Set<StarNodeId> {
+    const frontier = new Set<StarNodeId>();
+    for (const from of [ROOT, ...star] as GraphNodeId[]) {
+        for (const next of neighbors.get(from)!) if (open(next, blocked) && !star.has(next)) frontier.add(next);
+    }
+    return frontier;
+}
+
+export function starPath(star: StarBuild, target: StarNodeId, blocked = NONE): StarNodeId[] | null {
+    if (star.has(target)) return [];
+    if (!open(target, blocked)) return null;
+    const previous = new Map<GraphNodeId, GraphNodeId | null>([ROOT, ...star].map(id => [id as GraphNodeId, null]));
+    const queue: GraphNodeId[] = [ROOT, ...star];
+    while (queue.length) {
+        const current = queue.shift()!;
+        if (current === target) break;
+        for (const next of neighbors.get(current)!) {
+            if (previous.has(next) || !open(next, blocked)) continue;
+            previous.set(next, current);
+            queue.push(next);
+        }
+    }
+    if (!previous.has(target)) return null;
+    const path: StarNodeId[] = [];
+    for (let current: GraphNodeId | null = target; current && previous.get(current) !== null; current = previous.get(current)!) path.unshift(current as StarNodeId);
+    return path;
+}
+
+export function allocateStar(star: StarBuild, target: StarNodeId, budget: number, blocked = NONE): StarBuild {
+    const path = starPath(star, target, blocked);
+    if (!path || star.size + path.length > budget) return star;
+    return new Set([...star, ...path]);
+}
+
+export function isConnectedStar(star: StarBuild, blocked = NONE) {
+    if ([...star].some(id => !nodeById.has(id) || !open(id, blocked))) return false;
+    const seen = new Set<GraphNodeId>([ROOT]);
+    const queue: GraphNodeId[] = [ROOT];
+    while (queue.length) {
+        for (const next of neighbors.get(queue.shift()!)!) {
+            if (seen.has(next) || !star.has(next as StarNodeId)) continue;
+            seen.add(next);
+            queue.push(next);
+        }
+    }
+    return seen.size === star.size + 1;
+}
+
+export function buildFromStar(star: StarBuild): Build {
+    const build: Build = { ...EMPTY_BUILD };
+    for (const id of star) {
+        const { condition, level } = starNode(id);
+        build[condition] = Math.max(build[condition] ?? 0, level);
+    }
+    return build;
+}
+
+export function starFromBuild(build: Partial<Build>): StarBuild {
+    let star: StarBuild = EMPTY_STAR;
+    for (const node of STAR_NODES) {
+        if (node.level === (build[node.condition] ?? 0)) star = allocateStar(star, node.id, Infinity);
+    }
+    return star;
+}
+
+export function encodeStar(star: StarBuild): string {
+    let code = '';
+    for (let start = 0; start < STAR_NODES.length; start += BITS_PER_DIGIT) {
+        let digit = 0;
+        for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
+            const node = STAR_NODES[start + bit];
+            if (node && star.has(node.id)) digit |= 1 << bit;
+        }
+        code += CODE_DIGITS[digit];
+    }
+    return code;
+}
+
+export function decodeStar(code: string, blocked = NONE): StarBuild | null {
+    if (code.length !== Math.ceil(STAR_NODES.length / BITS_PER_DIGIT)) return null;
+    const star = new Set<StarNodeId>();
+    for (const [index, char] of [...code].entries()) {
+        const digit = CODE_DIGITS.indexOf(char);
+        if (digit < 0) return null;
+        for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
+            if (!(digit & (1 << bit))) continue;
+            const node = STAR_NODES[index * BITS_PER_DIGIT + bit];
+            if (!node) return null;
+            star.add(node.id);
+        }
+    }
+    return isConnectedStar(star, blocked) ? star : null;
+}
