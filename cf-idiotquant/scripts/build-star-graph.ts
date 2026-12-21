@@ -248,12 +248,16 @@ const tsEdges = edges.map(([a, b]) => `    ['${a}', '${b}'],`).join('\n');
 const tsFigureStars = figureStars.map(({ id, condition, x, y }) => `    { id: '${id}', condition: '${condition}', x: ${x}, y: ${y} },`).join('\n');
 const tsFigureLines = figureLines.map(([a, b]) => `    ['${a}', '${b}'],`).join('\n');
 const tsKeystones = keystones.map(({ id, anchor, x, y }) => `    { id: '${id}', anchor: '${anchor}', x: ${x}, y: ${y} },`).join('\n');
-writeFileSync(new URL('../app/(screener)/screener/starGraph.ts', import.meta.url), `export const STAR_GRAPH = {
+writeFileSync(new URL('../app/(screener)/screener/starGraph.ts', import.meta.url), `import { ROUTE_STARS, ROUTE_EDGES } from './starRoutes';
+
+export const STAR_GRAPH = {
     nodes: [
 ${tsNodes}
+    ...ROUTE_STARS,
     ],
     edges: [
 ${tsEdges}
+    ...ROUTE_EDGES,
     ],
     keystones: [
 ${tsKeystones}

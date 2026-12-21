@@ -7653,7 +7653,7 @@
     "resetBody": "찍은 별을 모두 지우고 {points}포인트를 돌려받아요. 적용 조건도 처음으로 돌아가요.",
     "resetHint": "찍은 별을 모두 지우고 처음부터 다시 찍어요.",
     "faqBuildQuestion": "투자 빌드로 종목을 어떻게 찾나요?",
-    "faqBuildAnswer": "스킬에 포인트를 투자해 조건을 해금하고, 해금한 범위 안에서 적용 조건을 조절해 종목을 좁힐 수 있어요. 정해진 조합을 완성하면 전략 티켓과 포인트를 얻습니다.",
+    "faqBuildAnswer": "별을 선택하면 해금 조건과 포인트를 확인할 수 있어요. 투자를 확정하면 조건이 항상 적용되고 정해진 경로를 완성하면 전략 티켓을 얻습니다.",
     "recordsTitle": "발굴 기록",
     "recordSealed": "봉인됨",
     "recordUnknown": "제목 미상",
@@ -7662,15 +7662,31 @@
     "recordOpen": "기록 공개",
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "기록을 열려면 1포인트가 더 필요합니다.",
+    "starAlwaysActive": "투자 완료 · 항상 적용",
+    "starAfterInvestment": "투자 후 적용 조건",
+    "starNoFilterChange": "현재 조건은 그대로 유지되고 경로만 해금됩니다.",
+    "starInvestmentCost": "필요 {cost}P",
+    "starInvestmentRemaining": "잔여 {before}P → {after}P",
+    "starInvestmentReward": "전략 발견 보상 +{points}P 포함",
+    "starConfirmInvestment": "{cost}P 투자하기",
+    "starRouteBlocked": "이 별까지 투자할 수 있는 경로가 없습니다.",
     "collectionSource": {
+      "book": "대표 저서",
+      "imageSource": "이미지 출처",
       "sourceHeading": "출처와 적용 방식",
       "adapted": "원전 변형",
       "research": "연구 참고",
       "custom": "자체 조합",
       "reference": "참고 자료 읽기",
-      "rewardSplit": "기존 9종 2P · 신규 9종 1P"
+      "rewardSplit": "기존 9종 2P · 신규 10종 1P"
     },
     "collectionStrategies": {
+      "profitable_value": {
+        "name": "수익성 가치주",
+        "source": "idiotquant · 가치와 수익성 조합",
+        "description": "흑자와 높은 자기자본수익률을 갖춘 저PER 기업을 찾습니다.",
+        "detail": "수익 경로에서 ROE 10% 이상과 PER 10 이하를 완성하는 자체 조합입니다."
+      },
       "near_ncav": {
         "name": "NCAV 근접",
         "source": "그레이엄·도드 · 증권분석 (1934)",
@@ -7681,7 +7697,7 @@
         "name": "NCAV",
         "source": "그레이엄·도드 · 증권분석 (1934)",
         "description": "유동자산에서 총부채를 뺀 금액이 시가총액 이상인 기업을 찾습니다.",
-        "detail": "고전적 넷넷은 NCAV/시총 1.5 이상을 요구합니다. 여기서는 1.0 이상과 PBR 0.7 이하를 사용합니다."
+        "detail": "고전적 넷넷은 NCAV/시총 1.5 이상을 요구합니다. 이 카드는 1.0 이상이며 기존 경로는 PBR 0.7 이하 조건도 포함합니다."
       },
       "low_pbr": {
         "name": "저PBR",
@@ -7693,7 +7709,7 @@
         "name": "저PER",
         "source": "산조이 바수 · PER과 주식 투자성과 (1977)",
         "description": "이익 대비 주가가 낮은 흑자 기업을 찾습니다.",
-        "detail": "저PER 연구를 참고했습니다. PER 10 이하와 PBR 1 이하 기준은 서비스에서 정했습니다."
+        "detail": "저PER 연구를 참고했습니다. PER 10 이하라는 기준은 서비스에서 정했으며 기존 경로는 PBR과 흑자 조건도 포함합니다."
       },
       "s_rim": {
         "name": "S-RIM",
@@ -7817,9 +7833,9 @@
     "maxLevel": "최고 레벨",
     "guide": "투자 빌드 사용법",
     "guide0Title": "별을 찍어 빌드 만들기",
-    "guide0Body": "별 하나가 1포인트예요. 떨어진 별을 누르면 그 별까지 가는 길을 한꺼번에 찍어요. 찍은 범위 안에서 적용 조건은 자유롭게 조절할 수 있어요.",
+    "guide0Body": "별 하나는 1포인트예요. 별을 누르면 필요한 경로와 포인트가 표시되고 투자 버튼을 누르면 해금돼요. 투자한 조건은 항상 적용됩니다.",
     "guide1Title": "여러 길로 가 보기",
-    "guide1Body": "주황 고리 별은 바로 찍을 수 있어요. 다른 계열을 지나는 지름길도 있어서 같은 조건을 여러 길로 얻을 수 있어요. 전략을 발견하면 포인트를 얻습니다.",
+    "guide1Body": "하나의 지표를 여러 경로에서 얻을 수 있어요. 같은 지표는 가장 엄격한 조건을 적용합니다.",
     "guide2Title": "빌드 결과 보기",
     "guide2Body": "줄어드는 종목 수를 확인한 뒤 ‘빌드 결과 보기’를 누르세요.",
     "legacy": "기존 스크리너",

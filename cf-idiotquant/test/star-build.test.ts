@@ -8,7 +8,7 @@ const id = (value: string) => value as StarNodeId;
 const QUALITY = new Set(['profit', 'roe', 'cash', 'tax'] as const);
 
 test('처음에는 시작점과 이웃한 별만 찍을 수 있다', () => {
-    assert.deepEqual([...starFrontier(EMPTY_STAR)].sort(), ['clean.1', 'mktcap.1', 'pbr.1', 'preferred.1', 'profit.1']);
+    assert.deepEqual([...starFrontier(EMPTY_STAR)].sort(), ['clean.1', 'mktcap.1', 'ncav.direct_start', 'pbr.1', 'per.direct_start', 'preferred.1', 'profit.1']);
 });
 
 test('먼 별을 고르면 가장 짧은 길을 한꺼번에 찍고 그 계열의 가장 센 별이 조건이 된다', () => {

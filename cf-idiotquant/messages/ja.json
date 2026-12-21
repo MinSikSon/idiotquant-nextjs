@@ -7653,7 +7653,7 @@
     "resetBody": "すべての星を消して{points}ポイントを戻します。適用条件も最初に戻ります。",
     "resetHint": "すべての星を消して、最初から取り直します。",
     "faqBuildQuestion": "投資ビルドで銘柄をどう探しますか？",
-    "faqBuildAnswer": "ポイントを投入してスキル条件を解放し、解放した範囲で条件を調整して銘柄を絞り込めます。組み合わせを完成させると戦略チケットとポイントを獲得します。",
+    "faqBuildAnswer": "星を選ぶと条件と費用を確認できます。投資を確定すると条件が常に適用され、経路を完成するとチケットを獲得します。",
     "recordsTitle": "発掘記録",
     "recordSealed": "封印中",
     "recordUnknown": "題名不明",
@@ -7662,15 +7662,31 @@
     "recordOpen": "記録公開",
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "あと1ポイントで記録が開きます。",
+    "starAlwaysActive": "投資済み · 常に適用",
+    "starAfterInvestment": "投資後の適用条件",
+    "starNoFilterChange": "現在の条件を維持し、経路を解放します。",
+    "starInvestmentCost": "必要 {cost}P",
+    "starInvestmentRemaining": "残り {before}P → {after}P",
+    "starInvestmentReward": "発見報酬 +{points}P を含む",
+    "starConfirmInvestment": "{cost}Pで投資",
+    "starRouteBlocked": "この星に到達できる経路がありません。",
     "collectionSource": {
+      "book": "代表的な著書",
+      "imageSource": "画像の出典",
       "sourceHeading": "出典と適用方法",
       "adapted": "原典の応用",
       "research": "研究を参考",
       "custom": "独自の組み合わせ",
       "reference": "参考資料を読む",
-      "rewardSplit": "既存9種 2P · 新規9種 1P"
+      "rewardSplit": "既存9種 2P · 新規10種 1P"
     },
     "collectionStrategies": {
+      "profitable_value": {
+        "name": "収益性バリュー",
+        "source": "idiotquant · 価値と収益性の組み合わせ",
+        "description": "黒字でROEが高くPERが低い企業を探します。",
+        "detail": "収益経路でROE10%以上、PER10以下、黒字を組み合わせます。"
+      },
       "near_ncav": {
         "name": "NCAV近接",
         "source": "グレアム・ドッド · 証券分析 (1934)",
@@ -7681,7 +7697,7 @@
         "name": "NCAV",
         "source": "グレアム・ドッド · 証券分析 (1934)",
         "description": "流動資産から総負債を引いた額が時価総額以上の企業を探します。",
-        "detail": "古典的な基準は1.5以上です。このビルドは1.0以上とPBR0.7以下を使います。"
+        "detail": "古典的なネットネット基準は1.5以上です。このカードは1.0以上で、従来の経路にはPBR0.7以下も含まれます。"
       },
       "low_pbr": {
         "name": "低PBR",
@@ -7693,7 +7709,7 @@
         "name": "低PER",
         "source": "S. バスー · PERと株式投資成績 (1977)",
         "description": "利益に対して株価が低い黒字企業を探します。",
-        "detail": "低PER研究を参考にしています。PER10以下、PBR1以下は独自の基準です。"
+        "detail": "低PER研究を参考にしています。PER10以下は独自の基準で、従来の経路にはPBRと黒字の条件も含まれます。"
       },
       "s_rim": {
         "name": "S-RIM",
@@ -7816,9 +7832,9 @@
     "maxLevel": "最高レベル",
     "guide": "抽出条件の使い方",
     "guide0Title": "星を取ってビルドを作る",
-    "guide0Body": "星1つで1ポイントです。離れた星を押すと、その星までの道をまとめて取ります。取った範囲なら適用条件を自由に調整できます。",
+    "guide0Body": "星1つに1ポイント必要です。星を選んで経路と費用を確認し、投資ボタンを押すと解放されます。投資済み条件は常に適用されます。",
     "guide1Title": "いろいろな道を試す",
-    "guide1Body": "オレンジの輪の星はすぐに取れます。別の系統を通る近道もあり、同じ条件を違う道で得られます。戦略の発見でポイントを獲得できます。",
+    "guide1Body": "同じ指標を複数の経路で獲得できます。最も厳しい投資済み条件を適用します。",
     "guide2Title": "条件に合う銘柄を確認",
     "guide2Body": "各条件で残る銘柄数を確認し、「銘柄を見る」を選びます。",
     "legacy": "旧スクリーナー",

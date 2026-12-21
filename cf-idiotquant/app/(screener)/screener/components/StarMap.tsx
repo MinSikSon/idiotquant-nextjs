@@ -89,8 +89,11 @@ export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: nu
 
 const diamond = (x: number, y: number, size: number) => `${x},${y - size * Math.SQRT2} ${x + size * Math.SQRT2},${y} ${x},${y + size * Math.SQRT2} ${x - size * Math.SQRT2},${y}`;
 
-export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, effect, labels }: {
+export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, effect, labels, selected, preview = [], strategyLabel }: {
     nodes: StarBuild;
+    selected?: StarNodeId | null;
+    preview?: readonly StarNodeId[];
+    strategyLabel?: (id: StarNodeId) => string | undefined;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
     cost: (id: StarNodeId) => number | null;
@@ -108,6 +111,7 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const figureStars = STAR_GRAPH.figureStars.filter(star => !hidden.has(conditionOf(star.id)));
     const figureLines = STAR_GRAPH.figureLines.filter(([a, b]) => !hidden.has(conditionOf(a)) && !hidden.has(conditionOf(b)));
     const frontier = starFrontier(nodes, blocked);
+    const previewSet = new Set<string>(preview);
     const taken = (id: string) => id === 'root' || nodes.has(id as StarNodeId);
     const hatch = useId();
     const takenMark = keystones.find(mark => mark.state === 'on');
@@ -189,7 +193,8 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     {figureStars.map(star => <circle key={star.id} cx={star.x} cy={star.y} r={FIGURE_RADIUS} className={styles.figureStar} />)}
                     {edges.map(([a, b]) => {
                         const from = position.get(a)!, to = position.get(b)!;
-                        const state = taken(a) && taken(b) ? 'on' : taken(a) || taken(b) ? 'near' : 'off';
+                        const planned = (previewSet.has(a) && (previewSet.has(b) || taken(b))) || (previewSet.has(b) && taken(a));
+                        const state = taken(a) && taken(b) ? 'on' : planned ? 'preview' : taken(a) || taken(b) ? 'near' : 'off';
                         return <line key={`${a}-${b}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} data-edge={state} />;
                     })}
                     {keystones.map(mark => {
@@ -202,7 +207,8 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     <text y={4} textAnchor="middle" className={styles.rootLabel}>{labels.root}</text>
                 </g>
                 {shown.map(node => {
-                    const big = single(node);
+                    const strategy = strategyLabel?.(node.id);
+                    const big = single(node) || Boolean(strategy);
                     const radius = big ? BIG_RADIUS : SMALL_RADIUS;
                     const isOn = nodes.has(node.id);
                     const isBlocked = blocked.has(node.condition);
@@ -218,14 +224,14 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     const end = !big && node.level === lastLevel.get(node.condition);
                     const center = centers.get(node.condition)!;
                     const away = Math.atan2(node.y - center.y, node.x - center.x);
-                    return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'}
+                    return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'} data-preview={previewSet.has(node.id) || undefined} data-selected={selected === node.id || undefined}
                         aria-label={labels.node(node, isOn ? 'on' : isBlocked || price === null ? 'blocked' : { cost: price })}
                         aria-disabled={isBlocked || undefined} className={styles.node}
                         onClick={() => tap(node)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onTap(node); } }}>
                         <circle cx={node.x} cy={node.y} r={HIT_RADIUS} className={styles.hit} />
-                        {state === 'ready' && <circle cx={node.x} cy={node.y} r={radius + 3.5} className={styles.ready} />}
+                        {(state === 'ready' || selected === node.id || strategy) && <circle cx={node.x} cy={node.y} r={radius + 3.5} className={styles.ready} />}
                         <circle cx={node.x} cy={node.y} r={radius} className={styles.star} />
-                        {big && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{labels.name(node.condition)}</text>}
+                        {big && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{strategy ? `${strategy} · ${labels.level(node)}` : labels.name(node.condition)}</text>}
                         {showLevel && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.level}>{labels.level(node)}</text>}
                         {end && <text x={node.x + Math.cos(away) * 14} y={node.y + Math.sin(away) * 14 + 4}
                             textAnchor={Math.cos(away) > 0.3 ? 'start' : Math.cos(away) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.name(node.condition)}</text>}

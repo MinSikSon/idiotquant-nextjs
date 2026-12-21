@@ -7653,7 +7653,7 @@
     "resetBody": "Clear every star and get back {points} points. Applied conditions return to the start too.",
     "resetHint": "Clear every star and start over.",
     "faqBuildQuestion": "How do I find stocks with an investment build?",
-    "faqBuildAnswer": "Invest points to unlock skill conditions and choose any unlocked level to narrow down stocks. Complete combinations to collect strategy tickets and earn points.",
+    "faqBuildAnswer": "Select a star to see its conditions and cost. Confirming investment applies the conditions permanently until reset, and completing a route earns a ticket.",
     "recordsTitle": "Discovery log",
     "recordSealed": "Sealed",
     "recordUnknown": "Title unknown",
@@ -7662,15 +7662,31 @@
     "recordOpen": "Record opened",
     "recordLevel": "{name} Lv. {level}",
     "recordOnePoint": "One more point opens this record.",
+    "starAlwaysActive": "Invested · always applied",
+    "starAfterInvestment": "Conditions after investment",
+    "starNoFilterChange": "Current filters stay the same and the route is unlocked.",
+    "starInvestmentCost": "Cost {cost}P",
+    "starInvestmentRemaining": "Remaining {before}P → {after}P",
+    "starInvestmentReward": "Includes +{points}P discovery reward",
+    "starConfirmInvestment": "Invest {cost}P",
+    "starRouteBlocked": "There is no available path to this star.",
     "collectionSource": {
+      "book": "Representative book",
+      "imageSource": "Image source",
       "sourceHeading": "Source and adaptation",
       "adapted": "Adapted",
       "research": "Research-based",
       "custom": "Original",
       "reference": "Read reference",
-      "rewardSplit": "Original 9: 2P · New 9: 1P"
+      "rewardSplit": "Original 9: 2P · New 10: 1P"
     },
     "collectionStrategies": {
+      "profitable_value": {
+        "name": "Profitable Value",
+        "source": "idiotquant · Value and profitability",
+        "description": "Find profitable low-P/E companies with strong return on equity.",
+        "detail": "Our own profitability route combines ROE ≥ 10%, P/E ≤ 10 and positive earnings."
+      },
       "near_ncav": {
         "name": "Near NCAV",
         "source": "Graham & Dodd · Security Analysis (1934)",
@@ -7681,7 +7697,7 @@
         "name": "NCAV",
         "source": "Graham & Dodd · Security Analysis (1934)",
         "description": "Find companies whose current assets minus total liabilities cover their market cap.",
-        "detail": "Classic net-net uses NCAV/market cap ≥ 1.5. This build uses ≥ 1.0 and P/B ≤ 0.7."
+        "detail": "Classic net-net uses NCAV/market cap ≥ 1.5. This card uses ≥ 1.0, and the original route also includes P/B ≤ 0.7."
       },
       "low_pbr": {
         "name": "Low P/B",
@@ -7693,7 +7709,7 @@
         "name": "Low P/E",
         "source": "S. Basu · Investment Performance and Price-Earnings Ratios (1977)",
         "description": "Find profitable firms priced cheaply relative to earnings.",
-        "detail": "Basu studied earnings multiples. P/E ≤ 10 and P/B ≤ 1 are our thresholds."
+        "detail": "Basu studied earnings multiples. P/E ≤ 10 is our threshold. The original route also includes P/B and profitability conditions."
       },
       "s_rim": {
         "name": "S-RIM",
@@ -7816,9 +7832,9 @@
     "maxLevel": "Highest level",
     "guide": "Explore the criteria",
     "guide0Title": "Build by taking stars",
-    "guide0Body": "Each star costs 1 point. Tap a distant star to take the whole path to it at once. You can freely adjust applied conditions within what you have taken.",
+    "guide0Body": "Each star costs one point. Select a star to preview its route and cost, then press Invest to unlock it. Invested conditions always apply.",
     "guide1Title": "Try different paths",
-    "guide1Body": "Stars with an orange ring can be taken right away. Shortcuts through other branches let you reach the same condition by different paths. Discover strategies to earn points.",
+    "guide1Body": "You can obtain the same metric through different paths. The strictest invested condition applies.",
     "guide2Title": "View matching stocks",
     "guide2Body": "Check how many stocks pass each group, then select View stocks.",
     "legacy": "Legacy screener",

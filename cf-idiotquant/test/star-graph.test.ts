@@ -14,9 +14,13 @@ const chainEdge = ([a, b]: readonly [string, string]) => {
         || PROGRESSION_SKILLS.some(skill => skill.requires && [`${skill.id}.1`, `${skill.requires.id}.${skill.requires.level}`].every(id => id === a || id === b));
 };
 
-test('진행형 스킬의 모든 레벨이 별 하나씩 있다', () => {
+test('진행형 스킬의 모든 기존 레벨에 별이 있고 대체 경로도 유효하다', () => {
     const expected = PROGRESSION_SKILLS.flatMap(skill => skill.levels('KR').map((_, index) => `${skill.id}.${index + 1}`));
-    assert.deepEqual([...nodes.keys()].filter(id => id !== 'root').sort(), expected.sort());
+    assert.deepEqual([...nodes.keys()].filter(id => /^\w+\.\d+$/.test(id)).sort(), expected.sort());
+    for (const node of STAR_GRAPH.nodes) if (node.id !== 'root') {
+        const skill = PROGRESSION_SKILLS.find(skill => skill.id === node.condition);
+        assert.ok(skill && node.level >= 1 && node.level <= skill.levels('KR').length, node.id);
+    }
     assert.ok(PROGRESSION_SKILLS.every(skill => skill.levels('KR').length === skill.levels('US').length));
 });
 

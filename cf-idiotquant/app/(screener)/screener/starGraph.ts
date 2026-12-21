@@ -1,3 +1,5 @@
+import { ROUTE_STARS, ROUTE_EDGES } from './starRoutes';
+
 export const STAR_GRAPH = {
     nodes: [
     { id: 'root', condition: 'root', level: 0, x: 0, y: 0 },
@@ -96,6 +98,7 @@ export const STAR_GRAPH = {
     { id: 'china.2', condition: 'china', level: 2, x: -73.5, y: 125.2 },
     { id: 'graham.1', condition: 'graham', level: 1, x: -103.5, y: -97.7 },
     { id: 'tax.1', condition: 'tax', level: 1, x: -49.8, y: -464.8 },
+    ...ROUTE_STARS,
     ],
     edges: [
     ['root', 'pbr.1'],
@@ -196,6 +199,7 @@ export const STAR_GRAPH = {
     ['ncav.1', 'pbr.9'],
     ['china.1', 'ncav.1'],
     ['liquid.8', 'mktcap.5'],
+    ...ROUTE_EDGES,
     ],
     keystones: [
     { id: 'contrarian', anchor: 'w52.3', x: 136.4, y: 370.1 },

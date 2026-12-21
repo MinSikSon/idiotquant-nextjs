@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeKeystone, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, alwaysActiveRecipe, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeKeystone, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -81,4 +81,60 @@ test('예전 3. 역발상 링크는 기준 별까지의 길을 덧붙이고, 잠
     assert.deepEqual([read.recipe.build.pbr, read.recipe.build.w52, read.recipe.build.liquid], [2, 3, 1]);
     assert.equal(recipePoints(read.recipe), 8);
     assert.equal(readDiscoveryCode(v3({ pbr: 1, profit: 1 }, '.contrarian')), null);
+});
+
+test('분기된 NCAV 경로는 별 선택 후 각각 정확한 필터와 티켓을 활성화한다', () => {
+    for (const market of ['KR', 'US'] as const) {
+        const first = takeStar(PROGRESSION_RECIPE, 'ncav.direct_end', 7, market);
+        assert.equal(recipePoints(first), 2);
+        assert.equal(first.build.ncav, 4);
+        assert.equal(first.build.pbr, 0);
+        assert.ok(progressionRecords(first).find(record => record.id === 'ncav')?.revealed);
+        assert.ok(!progressionRecords(first).find(record => record.id === 'graham_net_net')?.revealed);
+        const deep = takeStar(PROGRESSION_RECIPE, 'ncav.net_net_end', 7, market);
+        assert.equal(recipePoints(deep), 4);
+        assert.equal(deep.build.ncav, 9);
+        assert.equal(deep.build.pbr, 4);
+        assert.ok(!progressionRecords(deep).find(record => record.id === 'ncav')?.revealed);
+        assert.ok(progressionRecords(deep).find(record => record.id === 'graham_net_net')?.revealed);
+        const both = takeStar(deep, 'ncav.direct_end', 7, market);
+        assert.equal(both.build.ncav, 9);
+        assert.ok(progressionRecords(both).find(record => record.id === 'ncav')?.revealed);
+        assert.ok(canReachRecipe(both, 7));
+        assert.match(discoveryCode(market, both), /^5\./);
+        assert.deepEqual(readDiscoveryCode(discoveryCode(market, both))?.recipe.nodes, both.nodes);
+        const rows = [{ code: 'A', ncav_ratio: 1.1, pbr: 0.5 }, { code: 'B', ncav_ratio: 1.6, pbr: 0.5 }];
+        assert.deepEqual(applyDiscovery(rows, market, first), rows);
+        assert.deepEqual(applyDiscovery(rows, market, both), [rows[1]]);
+    }
+});
+
+test('동일한 PER 상한도 경로에 따라 별개 티켓을 수집한다', () => {
+    const value = takeStar(PROGRESSION_RECIPE, 'per.direct_end', 7, 'KR');
+    assert.ok(progressionRecords(value).find(record => record.id === 'low_per')?.revealed);
+    let quality = PROGRESSION_RECIPE;
+    for (const node of ['pbr.1', 'profit.1', 'graham.1', 'roe.1', 'per.quality_end'] as const) {
+        quality = takeStar(quality, node, 7 + progressionRewards(quality).earned, 'KR');
+    }
+    assert.equal(quality.build.per, 6);
+    assert.equal(quality.build.roe, 6);
+    assert.ok(progressionRecords(quality).find(record => record.id === 'profitable_value')?.revealed);
+    assert.ok(!progressionRecords(quality).find(record => record.id === 'low_per')?.revealed);
+    const both = takeStar(quality, 'per.direct_end', 7 + progressionRewards(quality).earned, 'KR');
+    assert.equal(both.build.per, 6);
+    assert.ok(progressionRecords(both).find(record => record.id === 'low_per')?.revealed);
+    assert.ok(canReachRecipe(both, 7));
+    assert.ok(!canReachRecipe(both, 1));
+});
+
+test('기존 공유 코드는 유지하고 편집 시 찍은 조건을 모두 활성화한다', () => {
+    const original = takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR');
+    const lowered = applyDiscoveryLevel(original, 'pbr', 0);
+    const stored = readDiscoveryCode(discoveryCode('KR', lowered))!;
+    assert.equal(stored.recipe.applied?.pbr, 0);
+    const active = alwaysActiveRecipe(stored.recipe);
+    assert.equal(active.applied, undefined);
+    assert.equal(active.build.pbr, original.build.pbr);
+    assert.deepEqual(active.nodes, original.nodes);
+    assert.equal(takeStar(original, 'ncav.net_net_end', 1, 'KR'), original);
 });

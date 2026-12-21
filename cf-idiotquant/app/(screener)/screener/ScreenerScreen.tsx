@@ -49,7 +49,7 @@ import { MailingButton, type MailingSettings } from "./components/MailingButton"
 import { BuildPreview } from "./components/BuildPreview";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, canReachProgression, droppedByDiscovery, rankShift, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankShift, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -458,8 +458,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return params;
     }, [rawSearchParams]);
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
-    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery?.recipe ?? PROGRESSION_RECIPE);
-    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery?.recipe ?? null);
+    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
+    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : null);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [bothMarkets, setBothMarkets] = useState(false);
     const [choosingMarket, setChoosingMarket] = useState(false);
@@ -486,8 +486,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
     const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
     const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
-    const progressionIneligible = !!draftRecipe.progression && !canReachProgression(draftRecipe.build, basePoints, recipePoints(draftRecipe));
-    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachProgression(appliedRecipe.build, basePoints, recipePoints(appliedRecipe));
+    const progressionIneligible = !!draftRecipe.progression && !canReachRecipe(draftRecipe, basePoints);
+    const appliedProgressionIneligible = !!appliedRecipe?.progression && !canReachRecipe(appliedRecipe, basePoints);
     const viewAsUser = useViewAsUser();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin" && !viewAsUser;
     const [selectedDate, setSelectedDate] = useState("latest");
@@ -1013,7 +1013,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
                 const restored = saved && readDiscoveryCode(saved.code);
                 if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                    setDraftRecipe(restored.recipe);
+                    setDraftRecipe(alwaysActiveRecipe(restored.recipe));
                     setCountry(restored.country);
                     setBothMarkets(saved.view === 'both');
                 }
@@ -1037,7 +1037,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const restored = readDiscoveryCode(savedBuild.data.build.code);
         if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
             setCountry(restored.country);
-            setDraftRecipe(restored.recipe);
+            setDraftRecipe(alwaysActiveRecipe(restored.recipe));
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
@@ -1049,7 +1049,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
             const restored = saved && readDiscoveryCode(saved.code);
             if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                next = restored.recipe;
+                next = alwaysActiveRecipe(restored.recipe);
                 nextCountry = restored.country;
                 nextView = saved.view === 'both';
             }

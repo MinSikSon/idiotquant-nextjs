@@ -24,7 +24,7 @@ const buy = (recipe: DiscoveryRecipe, id: ConditionId, target: number) => {
 };
 
 test('7포인트에서 기존 9종과 새 조합의 보상을 함께 해금할 수 있다', () => {
-    assert.equal(progressionRecords(PROGRESSION_RECIPE).length, 18);
+    assert.equal(progressionRecords(PROGRESSION_RECIPE).length, 19);
     let recipe = PROGRESSION_RECIPE;
     for (const [id, target] of [
         ['pbr', 4], ['ncav', 1], ['pbr', 6], ['ncav', 4], ['profit', 1], ['per', 1],
@@ -90,8 +90,8 @@ test('새 전략은 국내와 미국 별자리에서 기본 포인트로 각각 
             for (const node of route) {
                 recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
             }
-            for (const { id, level } of record.requirements) {
-                const node = starNodeId(id, level);
+            for (const { id, level, node: routeNode } of record.requirements) {
+                const node = routeNode ?? starNodeId(id, level);
                 assert.ok(node);
                 recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
             }
