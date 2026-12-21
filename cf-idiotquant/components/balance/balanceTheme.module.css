@@ -84,12 +84,37 @@
 .portfolioControls :global([data-account-picker]) { width: clamp(120px, 13vw, 200px); max-width: none; }
 .portfolioControls :global([data-header-market-switch]) { padding: 1px; }
 .portfolioControls :global([data-header-market-switch]) button { min-height: 25px; }
+@media (min-width: 1024px) {
+  .portfolioControls :global([data-balance-header-actions]) {
+    display: grid;
+    grid-template-columns: 9rem 8.5rem 6.5rem;
+    grid-template-rows: 36px;
+    align-items: center;
+  }
+  .portfolioControls :global([data-balance-header-actions]) > :global([data-balance-trading-toggle]) { grid-column: 1; }
+  .portfolioControls :global([data-balance-header-actions]) > :global([data-balance-auto-refresh]) { grid-column: 2; }
+  .portfolioControls :global([data-balance-header-actions]) > :global([data-balance-refresh]) { grid-column: 3; }
+  .portfolioControls :global([data-balance-header-actions]) > * { grid-row: 1; }
+  .portfolioControls :global([data-balance-header-actions]) > button { white-space: nowrap; }
+  .desktop :global([data-holdings-table]) table { table-layout: fixed; min-width: 1050px; }
+  .desktop :global([data-holdings-table]) th:nth-child(1) { width: 3rem; }
+  .desktop :global([data-holdings-table]) th:nth-child(3) { width: 9%; }
+  .desktop :global([data-holdings-table]) th:nth-child(4),
+  .desktop :global([data-holdings-table]) th:nth-child(5),
+  .desktop :global([data-holdings-table]) th:nth-child(6) { width: 10%; }
+  .desktop :global([data-holdings-table]) th:nth-child(7),
+  .desktop :global([data-holdings-table]) th:nth-child(8) { width: 12%; }
+  .desktop :global([data-holdings-table]) th:nth-child(9) { width: 8rem; }
+  .desktop :global([data-holding-name]) > span:first-child { overflow-wrap: anywhere; }
+}
+
 .desktop .content { gap: 6px; padding-block-start: 0; }
 .desktop [data-balance-panel="section-portfolio"] { order: 1; }
 .desktop [data-asset-summary] {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  min-height: 36px;
   align-items: center;
   border: 1px solid var(--service-line);
   border-radius: var(--radius-panel);
@@ -114,7 +139,7 @@
 .desktop [data-kpi-value] > div { font-size: .875rem; line-height: 1.35; }
 .desktop [data-kpi-skeleton] [data-kpi-label] > div:first-child { width: 4em; }
 .desktop [data-kpi-skeleton] [data-kpi-value] > div:first-child { width: 5em; height: 1em; margin: 0; }
-.desktop [data-asset-summary] > details { margin: 0 6px 0 0; }
+.desktop [data-asset-summary] > details { margin: 0 6px 0 0; justify-self: end; }
 .desktop [data-asset-summary] summary {
   min-height: 26px;
   padding: 2px 6px;

@@ -15,6 +15,7 @@ function elements(node: any, type: string): Element[] {
 function setup() {
     let savedKey: string | null = null;
     let saveFailed = false;
+    const navigationTarget = {};
     const effects: (() => (() => void) | undefined)[] = [];
     const requests: { country: string; resolve: (accounts: any[]) => void }[] = [];
     const output = { exports: {} as any };
@@ -51,6 +52,8 @@ function setup() {
         React: { createElement: (type: string, props: any, ...children: any[]) => ({ type, props, children }) },
         require(name: string) {
             if (name === 'react') return react;
+            if (name === 'react-dom') return { createPortal: (child: any, target: unknown) => ({ type: 'portal', props: { target }, children: [child] }) };
+            if (name === '@/components/mobile-page-header') return { useMobilePageHeader: () => ({ actionsTarget: navigationTarget }) };
             if (name === 'next-intl') return koreanIntl;
             if (name.endsWith('/clientQuery')) return query.exports;
             if (name.endsWith('/tradingAccountAPI')) return { listTradingAccounts: (country: string) => new Promise(resolve => requests.push({ country, resolve })) };
@@ -72,7 +75,7 @@ function setup() {
             { key: 'unregistered', value: { nickname: '미등록 회원' } },
         ] },
     };
-    return { render: (overrides = {}) => output.exports.AccountSelector({ ...props, ...overrides }), effects, requests };
+    return { render: (overrides = {}) => output.exports.AccountSelector({ ...props, ...overrides }), effects, requests, navigationTarget };
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -226,4 +229,24 @@ test('대표 포트폴리오는 손가을이 기본이며 조회 계좌를 바�
     action.props.onClick();
     assert.equal(representativeButton().children[0], '대표 포트폴리오');
     assert.equal(representativeButton().props.disabled, true);
+});
+
+
+test('데스크톱에서 계좌 조회 후 나타나는 대표 지정 버튼은 상단바에 표시한다', async () => {
+    const h = setup();
+    const props = { userId: 'owner', compactDesktop: true };
+    assert.equal(elements(h.render(props), 'portal').length, 0);
+    h.effects.shift()!();
+    await flush();
+    h.requests[0].resolve([{ user_id: 'inactive' }]);
+    await flush();
+
+    const desktop = h.render(props);
+    const portal = elements(desktop, 'portal')[0];
+    assert.equal(portal.props.target, h.navigationTarget);
+    assert.equal(elements(portal, 'div')[0].props['data-balance-representative'], true);
+    assert.equal(desktop.children.some((node: any) => typeof node?.type === 'function'), false);
+    const mobile = h.render({ ...props, mobile: true });
+    assert.equal(elements(mobile, 'portal').length, 0);
+    assert.equal(mobile.children.some((node: any) => typeof node?.type === 'function'), true);
 });

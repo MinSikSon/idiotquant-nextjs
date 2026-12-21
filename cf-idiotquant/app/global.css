@@ -732,6 +732,8 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   }
 }
 [data-navigation-actions] { min-width: 0; }
+[data-navigation-actions]:has(> [data-balance-representative]) { display: flex; align-items: center; gap: 8px; }
+[data-balance-representative] button { min-height: var(--navigation-button-height, 34px); }
 [data-page-header][data-integrated]:empty { display: none; }
 [data-primary-action] { display: flex; }
 [data-primary-action] :is(button, a) { min-width: 44px; min-height: 44px; max-height: 44px; white-space: nowrap; }
