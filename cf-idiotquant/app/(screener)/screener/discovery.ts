@@ -353,9 +353,13 @@ export function rankDiscovery<T extends Record<string, unknown>>(rows: T[], reci
 
 export const TRIAL_PICKS = 5;
 
-export function rankShift<T extends Record<string, unknown>>(rows: T[], country: Country, from: DiscoveryRecipe, to: DiscoveryRecipe, size: number) {
-    const before = new Map(topDiscovery(rows, country, from).ranked.map((entry, index) => [entry.row, index + 1]));
-    return topDiscovery(rows, country, to).ranked.slice(0, size).map(entry => ({ row: entry.row, was: before.get(entry.row) ?? null }));
+export type RankStep = { label: string; stocks: { ticker: string; name: string }[] };
+
+export function rankSteps<T extends Record<string, unknown>>(rows: T[], country: Country, steps: { label: string; recipe: DiscoveryRecipe }[], size: number, nameOf: (row: T) => string = row => String(row.name)): RankStep[] {
+    return steps.map(({ label, recipe }) => ({
+        label,
+        stocks: topDiscovery(rows, country, recipe).ranked.slice(0, size).map(({ row }) => ({ ticker: String(row.ticker), name: nameOf(row) })),
+    }));
 }
 
 export function topDiscovery<T extends Record<string, unknown>>(rows: T[], country: Country, recipe: DiscoveryRecipe, words?: ReasonWords) {

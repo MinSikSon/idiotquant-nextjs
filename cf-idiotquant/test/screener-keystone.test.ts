@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, discoveryCode, keystoneCost, keystoneState, rankDiscovery, rankShift, readDiscoveryCode, recipePoints,
+    KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, discoveryCode, keystoneCost, keystoneState, rankDiscovery, rankSteps, readDiscoveryCode, recipePoints,
     starCost, takeKeystone, takeStar, withStar,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_STAR, allocateStar, encodeStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
+import { raceLines } from '@/app/(screener)/screener/rankRace';
 
 const id = (value: string) => value as StarNodeId;
 const rows = [
@@ -90,7 +91,15 @@ test('소형주 사냥은 시가총액이 작은 종목을 위로 올린다', ()
     assert.deepEqual(ranked.map(entry => entry.row.ticker), ['low', 'mid', 'top', 'none']);
 });
 
-test('순위 변화는 새 순위마다 이전 순위를 알려 준다', () => {
-    const shift = rankShift(rows, 'KR', pbr, { ...pbr, keystone: 'contrarian' }, 2);
-    assert.deepEqual(shift.map(entry => [entry.row.ticker, entry.was]), [['low', 3], ['mid', 2]]);
+test('순위 단계는 빌드마다 상위 종목을 순서대로 담는다', () => {
+    const steps = rankSteps(rows, 'KR', [{ label: '지금', recipe: pbr }, { label: '찍은 뒤', recipe: { ...pbr, keystone: 'contrarian' } }], 2);
+    assert.deepEqual(steps.map(step => [step.label, step.stocks.map(stock => stock.ticker)]), [['지금', ['top', 'mid']], ['찍은 뒤', ['low', 'mid']]]);
+});
+
+test('순위 선은 마지막 변화로 새로 들어옴·크게 오름·밀려남을 가른다', () => {
+    const step = (label: string, tickers: string[]) => ({ label, stocks: tickers.map(ticker => ({ ticker, name: ticker })) });
+    const lines = raceLines([step('직전', ['a', 'b', 'c', 'd']), step('지금', ['d', 'a', 'b', 'e'])]);
+    assert.deepEqual(lines.map(line => [line.ticker, line.ranks, line.move, line.shift]), [
+        ['a', [1, 2], 'rest', -1], ['b', [2, 3], 'rest', -1], ['c', [3, null], 'drop', null], ['d', [4, 1], 'up', 3], ['e', [null, 4], 'new', null],
+    ]);
 });

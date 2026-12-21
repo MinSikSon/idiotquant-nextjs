@@ -860,6 +860,10 @@
 .previewCount { display: flex; align-items: baseline; justify-content: space-between; color: var(--service-muted); font-size: .8125rem; }
 .previewCount b { color: var(--service-ink); font-size: 1.5rem; }
 .previewEmpty { margin-top: 8px; color: var(--service-muted); font-size: .875rem; }
+.previewTabs { display: flex; gap: 14px; margin-top: 6px; border-bottom: 1px solid var(--service-line); }
+.previewTabs button { min-height: 40px; padding: 0; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--service-muted); font-size: .8125rem; font-weight: 600; }
+.previewTabs button[aria-selected="true"] { border-bottom-color: var(--service-ink); color: var(--service-ink); font-weight: 800; }
+.previewRace { margin-top: 10px; }
 .previewList { margin-top: 4px; }
 .previewList li + li { border-top: 1px solid var(--service-line); }
 .previewList button {
