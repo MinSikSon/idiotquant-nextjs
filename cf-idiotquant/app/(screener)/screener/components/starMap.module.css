@@ -25,8 +25,8 @@
   --star-fill: #0e1424;
   --star-gain: #f5c84b;
   --star-lock: #ff8a65;
-  --star-hatch: rgb(20 24 40 / 55%);
-  --star-hatch-line: #4a5270;
+  --star-hatch: rgb(150 160 190 / 14%);
+  --star-hatch-line: #8a93b0;
 }
 
 .viewport { height: 440px; overflow: hidden; border: 1.5px solid var(--build-line); border-radius: 14px; touch-action: none; user-select: none; cursor: grab; }
@@ -88,3 +88,6 @@
 .badge[data-kind="gain"] text { fill: #151515; }
 .badge[data-kind="lock"] rect { fill: var(--star-fill); stroke: var(--star-lock); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .badge[data-kind="lock"] text { fill: var(--star-lock); }
+:global(.dark) .gainArea { opacity: .3; mix-blend-mode: screen; filter: drop-shadow(0 0 12px rgb(245 200 75 / 70%)); }
+:global(.dark) .hatchLine { stroke-width: 2; }
+:global(.dark) .badge[data-kind="lock"] rect { stroke-width: 2; }
