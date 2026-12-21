@@ -2,6 +2,8 @@
 
 import { BalanceScrollControls } from "./balanceScrollControls";
 import styles from "./balanceTheme.module.css";
+import { createPortal } from "react-dom";
+import { useMobilePageHeader } from "@/components/mobile-page-header";
 
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
 import { Clock, Ellipsis } from "lucide-react";
@@ -23,10 +25,10 @@ export interface BalanceSection {
 export function BalanceShell({
   toasts, onRemoveToast,
   breadcrumb, title, lastUpdated,
-  countryToggle, autoRefresh, onToggleAutoRefresh, isLoading, onRefresh, headerExtra, footerBadge,
+  countryToggle, autoRefresh, onToggleAutoRefresh, isLoading, onRefresh, headerExtra, navigationInfo, footerBadge,
   accountSelector, scrollLabel, orderNotice,
   navSections, mobileTab, onMobileTabChange,
-  sections, compactDesktop = false,
+  sections, compactDesktop = false, mobile = false,
 }: {
   toasts: ToastItem[];
   onRemoveToast: (id: string) => void;
@@ -39,6 +41,7 @@ export function BalanceShell({
   isLoading: boolean;
   onRefresh: () => void;
   headerExtra?: React.ReactNode;
+  navigationInfo?: React.ReactNode;
   footerBadge?: React.ReactNode;
   accountSelector?: React.ReactNode;
   orderNotice?: React.ReactNode;
@@ -48,9 +51,11 @@ export function BalanceShell({
   onMobileTabChange: (id: string) => void;
   sections: BalanceSection[];
   compactDesktop?: boolean;
+  mobile?: boolean;
 }) {
   const t = useTranslations("balance");
   const locale = useLocale();
+  const navigationTarget = useMobilePageHeader()?.actionsTarget;
   const activeTab = navSections.some(s => s.id === mobileTab) ? mobileTab : navSections[0].id;
   const tabs = <SectionNav sections={navSections} mobileTab={activeTab} onMobileTabChange={onMobileTabChange} />;
   const actions = <BalanceHeaderActions
@@ -58,12 +63,13 @@ export function BalanceShell({
     onToggleAutoRefresh={onToggleAutoRefresh}
     isLoading={isLoading}
     onRefresh={onRefresh}
-    extra={headerExtra}
+    extra={compactDesktop ? headerExtra : <>{headerExtra}{navigationInfo}</>}
   />;
   return (
     <div className={cn(styles.page, compactDesktop && styles.desktop)}>
 
       <ToastContainer toasts={toasts} onRemove={onRemoveToast} />
+      {compactDesktop && !mobile && navigationInfo && navigationTarget && createPortal(navigationInfo, navigationTarget)}
 
       {compactDesktop ? (
         <header className={cn(PAGE_WIDTH.data, styles.portfolioBar)}>
@@ -81,6 +87,7 @@ export function BalanceShell({
                   <Ellipsis size={19} aria-hidden="true" />
                 </button>
               }>
+                {navigationInfo}
                 {actions}
               </NavigationPopover>
             </div>

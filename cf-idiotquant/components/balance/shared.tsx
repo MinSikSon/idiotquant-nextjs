@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useMobilePageHeader } from "@/components/mobile-page-header";
 import { useTranslations } from "next-intl";
 import { formatKrw } from "@/i18n/money";
 import type { Locale } from "@/i18n/locales";
@@ -95,6 +97,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
 }) {
   const t = useTranslations("balance");
   const accountDialog = useRef<HTMLDialogElement>(null);
+  const navigationTarget = useMobilePageHeader()?.actionsTarget;
   const load = useCallback(() => listTradingAccounts(country), [country]);
   const { result } = useClientQuery(isMaster ? load : null);
 
@@ -120,13 +123,17 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
   const selectedName = typeof selectedNickname === "string" ? selectedNickname.trim() : "";
   const mobileLabel = selectedName || (selectedSuffix ? t("lastFour", { suffix: selectedSuffix }) : selected ? t("manageId", { id: balanceKey }) : placeholder);
   const mobileText = selectedName || (selectedSuffix ? `•••• ${selectedSuffix}` : selected ? `ID ${balanceKey}` : list.length ? t("selectAccount") : loading ? t("loadingShort") : t("noAccountShort"));
+  const representativeButton = selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />;
+  const representativeInNavigation = compactDesktop && !mobile;
   return (
     <div data-account-selector className="flex items-center gap-2 md:gap-3 bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-2 md:px-4 md:py-3 shadow-none">
       <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1 md:px-2.5 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 rounded-lg text-xs font-semibold uppercase">
         <Key size={12} aria-hidden="true" /> <span className="hidden min-[360px]:inline">MASTER MODE</span>
       </div>
       <span className="hidden shrink-0 text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:inline">{label}</span>
-      {selected && userId && <RepresentativePortfolioButton key={balanceKey} userId={userId} balanceKey={balanceKey} members={members} mobile={mobile} />}
+      {representativeInNavigation
+        ? representativeButton && navigationTarget && createPortal(<div data-balance-representative>{representativeButton}</div>, navigationTarget)
+        : representativeButton}
       <div data-account-picker className="relative min-w-0 flex-1 sm:w-80 sm:max-w-[50%] sm:flex-none">
         {mobile ? <>
           <button
@@ -392,6 +399,7 @@ export function BalanceHeaderActions({
       {extra}
       <button
         type="button"
+        data-balance-auto-refresh
         aria-label={t("autoRefresh")}
         aria-pressed={autoRefresh}
         onClick={onToggleAutoRefresh}
@@ -410,6 +418,7 @@ export function BalanceHeaderActions({
         type="button"
         onClick={onRefresh}
         disabled={isLoading}
+        data-balance-refresh
         aria-label={t("refreshBalance")}
         className={PAGE_ACTION_CLS}
       >

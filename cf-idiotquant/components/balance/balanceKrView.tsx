@@ -475,6 +475,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   return (
     <BalanceShell
       compactDesktop={compactDesktop}
+      mobile={mobile}
       toasts={toasts}
       onRemoveToast={removeToast}
       lastUpdated={lastUpdated}
@@ -537,6 +538,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
       title={t("krPortfolio")}
       headerExtra={(
         <button
+          data-balance-trading-toggle
           onClick={handleToggleTrading}
           disabled={tradingStatus.state === "pending" || tradingStatus.KR === null}
           title={tradingStatus.KR === null ? t("tradingChecking") : tradingStatus.KR ? t("tradingDisable") : t("tradingEnable")}

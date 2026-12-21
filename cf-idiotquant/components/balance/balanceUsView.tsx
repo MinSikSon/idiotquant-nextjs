@@ -478,6 +478,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   return (
     <BalanceShell
       compactDesktop={compactDesktop}
+      mobile={mobile}
       toasts={toasts}
       onRemoveToast={removeToast}
       lastUpdated={lastUpdated}
@@ -529,33 +530,32 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
         </span>
       }
       title={t("usPortfolio")}
-      headerExtra={
-        <>
-          <button
-            onClick={handleToggleTrading}
-            disabled={tradingStatus.state === "pending" || tradingStatus.US === null}
-            title={tradingStatus.US === null ? t("tradingChecking") : tradingStatus.US ? t("tradingDisable") : t("tradingEnable")}
-            className={cn(
-              "flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-[var(--radius-control)] text-sm font-semibold border transition-colors",
-              tradingStatus.US
-                ? "bg-neutral-100 dark:bg-neutral-800/30 text-neutral-900 dark:text-neutral-100 border-neutral-300 dark:border-neutral-600/40"
-                : "bg-surface-card dark:bg-surface-dark-card text-neutral-400 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400",
-              (tradingStatus.state === "pending" || tradingStatus.US === null) && "opacity-60 cursor-not-allowed"
-            )}
-          >
-            <Power size={13} className={tradingStatus.US ? "text-neutral-900 dark:text-neutral-100" : ""} />
-            {tradingStatus.US === null ? t("tradingLabel") : tradingStatus.US ? t("tradingOn") : t("tradingOff")}
-          </button>
-          {exRate > 0 && (
-            <div className="flex shrink-0 items-center gap-2 py-1 sm:bg-white sm:dark:bg-surface-dark-card sm:px-3 sm:py-2 sm:rounded-xl sm:border sm:border-neutral-200 sm:dark:border-border-subtle-dark">
-              <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5"><ArrowLeftRight size={12} aria-hidden="true" />{t("fxRate")}</span>
-              <span className="text-sm tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
-                {t("rateWon", { rate: exRate.toLocaleString() })}
-              </span>
-            </div>
+      navigationInfo={exRate > 0 && (
+        <div data-balance-fx-rate className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-3 py-1.5 dark:border-border-subtle-dark dark:bg-surface-dark-card">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500 dark:text-neutral-400"><ArrowLeftRight size={12} aria-hidden="true" />{t("fxRate")}</span>
+          <span className="text-sm tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">
+            {t("rateWon", { rate: exRate.toLocaleString() })}
+          </span>
+        </div>
+      )}
+      headerExtra={(
+        <button
+          data-balance-trading-toggle
+          onClick={handleToggleTrading}
+          disabled={tradingStatus.state === "pending" || tradingStatus.US === null}
+          title={tradingStatus.US === null ? t("tradingChecking") : tradingStatus.US ? t("tradingDisable") : t("tradingEnable")}
+          className={cn(
+            "flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-[var(--radius-control)] text-sm font-semibold border transition-colors",
+            tradingStatus.US
+              ? "bg-neutral-100 dark:bg-neutral-800/30 text-neutral-900 dark:text-neutral-100 border-neutral-300 dark:border-neutral-600/40"
+              : "bg-surface-card dark:bg-surface-dark-card text-neutral-400 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400",
+            (tradingStatus.state === "pending" || tradingStatus.US === null) && "opacity-60 cursor-not-allowed"
           )}
-        </>
-      }
+        >
+          <Power size={13} className={tradingStatus.US ? "text-neutral-900 dark:text-neutral-100" : ""} />
+          {tradingStatus.US === null ? t("tradingLabel") : tradingStatus.US ? t("tradingOn") : t("tradingOff")}
+        </button>
+      )}
       sections={[
         {
           id: "section-kpi",
