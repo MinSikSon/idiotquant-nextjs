@@ -41,6 +41,8 @@ import {
   SlidersHorizontal,
   Equal,
 } from "lucide-react";
+import { actualGroupRefill, latestObservedRefill } from "@/lib/features/capital/fundingInsights";
+import { useClientClock } from "@/lib/utils/clientClock";
 import { UsCapitalStockItem, KrUsCapitalType, StockGroup, LIKES_GROUP_ID, QuantRule } from "@/lib/features/capital/capitalSlice";
 import { LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
 import { clsx, type ClassValue } from "clsx";
@@ -174,6 +176,8 @@ interface Props {
   doTokenResetOne?: (sym: string) => void;
   className?: string;
   compactDesktop?: boolean;
+  mobileWorkspace?: boolean;
+  renderGroupPlan?: (id: string) => React.ReactNode;
   requestedGroup?: string | null;
   onSelectGroup?: (id: string) => void;
   session: any;
@@ -276,11 +280,21 @@ function StockListTable({
   quantRule,
   metricsOverride,
   monthlyPerStock = 0,
-  compactDesktop = false, requestedGroup, onSelectGroup,
+  compactDesktop = false, mobileWorkspace = false, renderGroupPlan, requestedGroup, onSelectGroup,
 }: Props) {
   const t = useTranslations("balanceStockList");
   const locale = useLocale() as Locale;
   const stockList = data?.stock_list ?? [];
+  const now = useClientClock(30000);
+  const latestRefill = latestObservedRefill(data?.refill_history, now || data?.refill_plan?.at || 0);
+  const refillLabel = (groupId: string) => {
+    const actual = actualGroupRefill(latestRefill, groupId);
+    return {
+      total: actual ? t("pointsAmount", { amount: actual.total.toLocaleString(locale) }) : t("noActualRefill"),
+      perStock: actual?.perStock != null ? t("actualPerStock", { amount: actual.perStock.toLocaleString(locale) }) : undefined,
+      at: latestRefill ? new Date(latestRefill.at).toLocaleString(locale, { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : undefined,
+    };
+  };
   const cursorIndex = tradingCursorIndex(data?.token_info?.refill_stock_index, stockList.length);
   const cursorStock = cursorIndex === null ? undefined : stockList[cursorIndex];
   const candidatePool = data?.candidate_pool ?? [];
@@ -498,17 +512,17 @@ function StockListTable({
   ));
   const groupTools = isMaster && (
     <section className="overflow-hidden rounded-none border-0 border-b border-neutral-200 bg-neutral-50 p-0 dark:border-neutral-800 dark:bg-surface-dark-card">
-          <div className="hidden items-center justify-between px-2.5 py-2 md:flex md:px-4 md:py-3 border-b border-red-100 dark:border-red-900/20">
+          <div className={cn("hidden items-center justify-between px-2.5 py-2 md:px-4 md:py-3 border-b border-red-100 dark:border-red-900/20", !mobileWorkspace && "md:flex")}>
             <div className="flex items-center gap-2">
               <Key className="w-4 h-4 text-red-600" />
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="02" />{t("manualTitle")}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-200">{!mobileWorkspace && <ComponentNumber value="02" />}{t("manualTitle")}</h3>
             </div>
             <span className="px-2 py-0.5 text-xs tabular-nums font-bold bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300 rounded uppercase tracking-wider">
               Master Only
             </span>
           </div>
           <div className="px-2.5 py-0.5 md:p-4 flex flex-wrap items-center gap-2 md:gap-4">
-            <details className="group/manual min-w-0"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 [&::-webkit-details-marker]:hidden"><span className="md:hidden"><ComponentNumber value="02" /></span>{t("manualSummary")}<ChevronDown size={13} className="transition-transform group-open/manual:rotate-180" /></summary>
+            <details className="group/manual min-w-0"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 [&::-webkit-details-marker]:hidden">{!mobileWorkspace && <span className="md:hidden"><ComponentNumber value="02" /></span>}{t("manualSummary")}<ChevronDown size={13} className="transition-transform group-open/manual:rotate-180" /></summary>
             <div className="flex flex-wrap gap-2 pb-2">
               {[50000, 100000, 500000, 1000000].map(amt => (
                 <div key={`batch-${amt}`} className="inline-flex rounded-lg shadow-none border border-red-200 dark:border-red-800 overflow-hidden">
@@ -568,13 +582,16 @@ function StockListTable({
         </section>
   );
 
-  const groupDirectory = <>
-    <div className={balanceStyles.groupFilters}>
+  const groupFilters = (
+    <div className={cn(balanceStyles.groupFilters, mobileWorkspace && balanceStyles.mobileGroupFilters)}>
       <input type="search" aria-label={t("groupSearch")} placeholder={t("groupSearch")} value={groupSearch} onChange={event => setGroupSearch(event.target.value)} />
       <select aria-label={t("groupStatusLabel")} value={groupStatus} onChange={event => setGroupStatus(event.target.value)}>
         <option value="all">{t("allStatus")}</option><option value="on">ON</option><option value="off">OFF</option>
       </select>
     </div>
+  );
+  const groupDirectory = <>
+    {groupFilters}
     <div className={balanceStyles.groupOptions}>
       {visibleGroups.map(group => (
         <button key={group.id} type="button" aria-pressed={group.id === selectedGroup} onClick={() => {
@@ -582,7 +599,7 @@ function StockListTable({
           groupPicker.current?.close();
         }}>
           <strong>{group.name}</strong><span>{group.count}</span>
-          {group.active !== null && <span data-group-active={group.active}>{group.active ? "ON" : "OFF"}</span>}
+          {group.active !== null && <><span data-group-active={group.active}>{group.active ? "ON" : "OFF"}</span><span className={balanceStyles.groupDirectoryRefill}>{t("actualRefill")} · {refillLabel(group.id).total}</span></>}
         </button>
       ))}
       {visibleGroups.length === 0 && <p className="px-2 py-1 text-xs">{t("noResults")}</p>}
@@ -592,7 +609,7 @@ function StockListTable({
 
   return (
     <div className={cn("w-full space-y-1.5 md:space-y-5", compactDesktop && balanceStyles.groupWorkspace, className)}>
-      {!compactDesktop && <>
+      {!compactDesktop && !mobileWorkspace && <>
       <section className="rounded-none border-0 border-b border-neutral-200 bg-neutral-50 px-2 py-2 md:bg-white md:px-2 md:py-3 shadow-none dark:bg-neutral-900/40 md:dark:border-border-subtle-dark md:dark:bg-surface-dark-canvas">
         <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200"><ComponentNumber value="01" />{t("overviewTitle")}</h3>
         <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
@@ -671,6 +688,11 @@ function StockListTable({
 
       </>}
 
+      {mobileWorkspace && <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1 text-xs text-neutral-500 dark:text-neutral-400">
+        <span>{t("status.idle.label")} {summary.idle} · {t("status.excluded.label")} {summary.excluded}</span>
+        <DetailHelp label={t("conditionHelp")}>{Object.values(STOCK_STATUS).map(status => <p key={status.tone}><b>{t(`status.${status.tone}.label`)}</b> · {t(`status.${status.tone}.description`)}</p>)}</DetailHelp>
+        {cursorStock && cursorIndex !== null && <span className="flex w-full items-center gap-2"><TradingCursorBadge index={cursorIndex} />{cursorGroupName} › {resolveDisplayName(cursorStock.symbol, cursorStock.name) ?? cursorStock.symbol}<DetailHelp label={t("cursorHelpLabel")}>{t("cursorHelp")}</DetailHelp></span>}
+      </div>}
       {!compactDesktop && groupTools}
 
       {isMaster && picked.size > 0 && (
@@ -745,11 +767,14 @@ function StockListTable({
             </div>
           </>
         ) : (
-          <h2 className="flex items-center gap-2 px-2 py-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100"><ComponentNumber value={groupsSectionNumber} />{t("groupsTitle")}</h2>
+          <h2 className="flex items-center gap-2 px-2 py-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100">{!mobileWorkspace && <ComponentNumber value={groupsSectionNumber} />}{t("groupsTitle")}{mobileWorkspace && latestRefill && <span className="ml-auto text-xs font-normal text-neutral-500 dark:text-neutral-400">{t("actualRefillAt", { date: new Date(latestRefill.at).toLocaleString(locale, { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) })}</span>}</h2>
         )}
+        {mobileWorkspace && groupFilters}
+        {mobileWorkspace && visibleGroups.length === 0 && <p className="px-3 py-2 text-xs text-neutral-500">{t("noResults")}</p>}
         <div className={compactDesktop ? balanceStyles.groupContent : "contents"}>
-      {(!compactDesktop || selectedGroup === LIKES_GROUP_ID) && <GroupSection
+      {(!compactDesktop || selectedGroup === LIKES_GROUP_ID) && (!mobileWorkspace || visibleGroups.some(group => group.id === LIKES_GROUP_ID)) && <GroupSection
         compactDesktop={compactDesktop}
+        mobileWorkspace={mobileWorkspace}
         numberLabel={`${groupsSectionNumber}.1`}
         sectionKey={LIKES_GROUP_ID}
         title={t("likesName")}
@@ -774,9 +799,12 @@ function StockListTable({
         monthlyPerStock={monthlyPerStock}
       />}
 
-      {realGroups.map((g, index) => (!compactDesktop || selectedGroup === g.id) && (
+      {realGroups.map((g, index) => (!compactDesktop || selectedGroup === g.id) && (!mobileWorkspace || visibleGroups.some(group => group.id === g.id)) && (
         <GroupSection
           compactDesktop={compactDesktop}
+        mobileWorkspace={mobileWorkspace}
+          actualRefill={refillLabel(g.id)}
+          groupPlan={mobileWorkspace && expandedGroups.has(g.id) ? renderGroupPlan?.(g.id) : undefined}
           key={g.id}
           numberLabel={`${groupsSectionNumber}.${index + 2}`}
           sectionKey={g.id}
@@ -823,8 +851,9 @@ function StockListTable({
         />
       ))}
 
-      {(!compactDesktop || selectedGroup === "__unassigned__") && <GroupSection
+      {(!compactDesktop || selectedGroup === "__unassigned__") && (!mobileWorkspace || visibleGroups.some(group => group.id === "__unassigned__")) && <GroupSection
         compactDesktop={compactDesktop}
+        mobileWorkspace={mobileWorkspace}
         numberLabel={`${groupsSectionNumber}.${realGroups.length + 2}`}
         sectionKey="__unassigned__"
         title={t("unassigned")}
@@ -901,6 +930,9 @@ function StockListTable({
 
 interface GroupSectionProps {
   compactDesktop?: boolean;
+  mobileWorkspace?: boolean;
+  actualRefill?: { total: string; perStock?: string; at?: string };
+  groupPlan?: React.ReactNode;
   numberLabel: string;
   sectionKey: string;
   title: string;
@@ -946,7 +978,7 @@ interface GroupSectionProps {
 }
 
 function GroupSection({
-  compactDesktop, numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
+  compactDesktop, mobileWorkspace, actualRefill, groupPlan, numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
   conditionChips, editing, editingName, onEditNameChange, onStartRename, onCommitRename, onDelete,
   emptyText, collapsed, onToggleCollapse, picked, onTogglePick, onPickMany,
   doTokenPlusOne, doTokenMinusOne, doTokenResetOne, openDetail, monthlyPerStock = 0, onDeleteStock,
@@ -983,13 +1015,14 @@ function GroupSection({
           {groupRebalancing && <span>{t("targetWeight")}</span>}
           {containsCursor && <TradingCursorBadge />}
           {tokenTotal > 0 && <span>{t("accrued", { amount: krwText(tokenTotal, locale) })}</span>}
+          {actualRefill != null && <span>{t("actualRefill")} · {actualRefill.total}{actualRefill.perStock && ` · ${actualRefill.perStock}`}{actualRefill.at && ` · ${actualRefill.at}`}</span>}
         </header>
       ) : <button type="button" onClick={onToggleCollapse} aria-expanded={!collapsed} aria-controls={`pool-content-${sectionKey}`} aria-label={`${title}${direction ? ` · ${direction}` : ""}${containsCursor ? ` · ${t("nextCursor")}` : ""} ${collapsed ? t("expand") : t("collapse")}`}
         className={cn("flex min-h-14 w-full items-center gap-2 px-2 py-3 text-left",
           containsCursor ? "bg-blue-50 shadow-[inset_3px_0_0_0] shadow-blue-600 hover:bg-blue-100 dark:bg-blue-950/50 dark:shadow-blue-400 dark:hover:bg-blue-950"
             : highlightTrading ? "bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
             : "bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-800/50 dark:hover:bg-neutral-800")}>
-        <ComponentNumber value={numberLabel} />
+        {!mobileWorkspace && <ComponentNumber value={numberLabel} />}
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 break-words text-sm font-semibold text-neutral-900 dark:text-neutral-100">{title}</span>
@@ -1006,17 +1039,18 @@ function GroupSection({
             <span>{t("stocks", { count })}</span>
             {!hideTrading && <span className={cn("inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-bold", highlightTrading ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" : "text-neutral-500 dark:text-neutral-400")}><Power size={12} />{t("autoTrading", { state: tradingActive ? "ON" : "OFF" })}</span>}
             {accent === "green" && <span>{groupRebalancing ? t("targetWeight") : groupDca ? t("modeDcaFixed") : t("modeQuant")}</span>}
-            {tokenTotal > 0 && <span className="font-medium tabular-nums">{t("accrued", { amount: krwText(tokenTotal, locale) })}</span>}
+            {(!mobileWorkspace || !actualRefill) && tokenTotal > 0 && <span className="font-medium tabular-nums">{t("accrued", { amount: krwText(tokenTotal, locale) })}</span>}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">{collapsed ? t("expand") : t("collapse")}<ChevronDown size={16} className={cn("transition-transform", !collapsed && "rotate-180")} /></span>
+        {actualRefill != null && <span className="shrink-0 text-right tabular-nums"><span className="block text-xs text-neutral-500 dark:text-neutral-400">{t("actualRefill")}</span><strong className="text-sm text-neutral-900 dark:text-neutral-100">{actualRefill.total}</strong>{actualRefill.perStock && <span className="block text-xs text-neutral-500 dark:text-neutral-400">{actualRefill.perStock}</span>}</span>}
+        <span className="flex shrink-0 items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">{!mobileWorkspace && (collapsed ? t("expand") : t("collapse"))}<ChevronDown size={16} className={cn("transition-transform", !collapsed && "rotate-180")} /></span>
       </button>}
       <div id={`pool-content-${sectionKey}`} hidden={collapsed}>
-      <p data-group-caption className="flex items-center gap-2 px-2 pt-3 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.1`} />{t("toolsCaption")}</p>
+      {!mobileWorkspace && <p data-group-caption className="flex items-center gap-2 px-2 pt-3 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.1`} />{t("toolsCaption")}</p>}
       {compactDesktop && <button type="button" className={balanceStyles.groupMobileToolsToggle} aria-label={t("toolsCaption")} title={t("toolsCaption")} aria-expanded={mobileToolsOpen} onClick={() => setMobileToolsOpen(open => !open)}>
         <SlidersHorizontal size={16} aria-hidden="true" />
       </button>}
-      <div data-group-tools data-mobile-tools-open={mobileToolsOpen} className={cn("flex items-center gap-2 border-b border-neutral-100 bg-white px-2 py-2 dark:border-border-subtle-dark dark:bg-surface-dark-canvas sm:gap-3 sm:py-3", hideTrading ? "flex-nowrap overflow-x-auto whitespace-nowrap [&>*]:shrink-0" : "flex-wrap")}>
+      <div data-group-tools data-mobile-tools-open={mobileWorkspace || mobileToolsOpen} className={cn("flex items-center gap-2 border-b border-neutral-100 bg-white px-2 py-2 dark:border-border-subtle-dark dark:bg-surface-dark-canvas sm:gap-3 sm:py-3", hideTrading ? "flex-nowrap overflow-x-auto whitespace-nowrap [&>*]:shrink-0" : "flex-wrap")}>
         <div className={hideTrading ? "contents" : "grid w-full grid-cols-2 gap-2"}>
           {onSaveGroupSettings && (
             <button
@@ -1122,6 +1156,8 @@ function GroupSection({
       {distributionError && <p role="alert" className="px-3 py-2 text-xs text-red-600 dark:text-red-400">{distributionError}</p>}
       {showRuleEditor && onSaveGroupSettings && (
         <GroupStrategyEditor
+          mobile={mobileWorkspace}
+          title={title}
           accountQuantRule={accountQuantRule}
           groupQuantRule={groupQuantRule}
           groupBudget={groupBudget}
@@ -1138,10 +1174,11 @@ function GroupSection({
         />
       )}
 
+      {groupPlan && <details className="px-2"><summary className="min-h-11 cursor-pointer py-3 text-xs font-semibold">{t("groupPlanDetails")}</summary>{groupPlan}</details>}
       {!collapsed && (
         <>
-        <p data-group-caption className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.${showRuleEditor && onSaveGroupSettings ? 3 : 2}`} />{t("listCaption")}</p>
-        <div className={cn("hidden relative overflow-x-auto", compactDesktop ? "lg:block" : "md:block")}>
+        <p data-group-caption className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">{!mobileWorkspace && <ComponentNumber value={`${numberLabel}.${showRuleEditor && onSaveGroupSettings ? 3 : 2}`} />}{t("listCaption")}</p>
+        <div className={cn("hidden relative overflow-x-auto", compactDesktop || mobileWorkspace ? "lg:block" : "md:block")}>
           <table data-group-stock-table className="w-full text-left text-[12px] border-collapse">
             <thead className="bg-neutral-50/80 text-neutral-500 dark:bg-surface-dark-card/50 dark:text-neutral-400">
               <tr>
@@ -1309,7 +1346,7 @@ function GroupSection({
           </table>
         </div>
 
-        <div data-mobile-row-list data-mobile-selection-open={compactDesktop ? mobileToolsOpen : undefined} className={cn("divide-y divide-neutral-100/70 dark:divide-neutral-800/60", compactDesktop ? "lg:hidden" : "md:hidden")}>
+        <div data-mobile-row-list data-mobile-selection-open={compactDesktop ? mobileToolsOpen : undefined} className={cn("divide-y divide-neutral-100/70 dark:divide-neutral-800/60", compactDesktop || mobileWorkspace ? "lg:hidden" : "md:hidden")}>
           {compactDesktop && rows.length > 0 && <div className={cn(balanceStyles.mobileStockColumns, balanceStyles.mobileColumns)}>
             {showCheck && <span data-mobile-select aria-hidden="true" className="w-11" />}
             <span>{t("mobileColStock")}</span><span>NCAV</span><span>{t("colPoints")}</span><span aria-hidden="true" />

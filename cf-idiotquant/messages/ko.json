@@ -2003,6 +2003,9 @@
     "monthlyBudget": "월 {amount}원",
     "registerAccount": "조회 계좌 등록",
     "nav": {
+      "mobileFunding": "예산·현황",
+      "mobileActivity": "실행 기록",
+      "mobileConditions": "기본 설정",
       "label": "자동매매 화면",
       "stocks": "종목 관리",
       "receipts": "주문 접수 기록",
@@ -2139,7 +2142,7 @@
       "points": "적립 포인트",
       "groupMonthly": "월 예산 {amount}",
       "accountSplit": "계좌 예산 분배",
-      "lastRefill": "마지막 실행 기준 {minutes}분마다 <b>+{tick}</b> · 종목당 +{perStock}",
+      "lastRefill": "예상 리필 · {minutes}분마다 <b>+{tick}</b> · 종목당 +{perStock}",
       "fullSellNote": "퀀트 매도 · 포인트·선정 조건과 무관하게 그룹의 모든 종목을 보유 전량 매도합니다.",
       "oneShareBudget": "{name} · 1주 예산",
       "needMore": "{amount} 더 필요",
@@ -7008,6 +7011,12 @@
     }
   },
   "balanceStockList": {
+    "groupPlanDetails": "그룹 예산·운용 현황",
+    "actualRefill": "최근 실제 리필",
+    "noActualRefill": "기록 없음",
+    "pointsAmount": "{amount} P",
+    "actualPerStock": "종목당 {amount} P",
+    "actualRefillAt": "최근 실제 리필 {date}",
     "nextCursor": "다음 순회",
     "stocks": "{count}종목",
     "stockUnit": "종목",

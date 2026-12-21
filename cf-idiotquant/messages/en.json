@@ -2003,6 +2003,9 @@
     "monthlyBudget": "{amount}/mo",
     "registerAccount": "Register this account",
     "nav": {
+      "mobileFunding": "Budget & status",
+      "mobileActivity": "Activity",
+      "mobileConditions": "Default settings",
       "label": "Auto-trading views",
       "stocks": "Stocks",
       "receipts": "Order receipts",
@@ -2139,7 +2142,7 @@
       "points": "Saved points",
       "groupMonthly": "Monthly budget {amount}",
       "accountSplit": "Split of account budget",
-      "lastRefill": "As of last run, every {minutes} min <b>+{tick}</b> · +{perStock} per stock",
+      "lastRefill": "Planned refill · every {minutes} min <b>+{tick}</b> · +{perStock} per stock",
       "fullSellNote": "Quant sell · sells the full holding of every stock in the group, regardless of points or selection rules.",
       "oneShareBudget": "{name} · 1-share budget",
       "needMore": "{amount} more needed",
@@ -7008,6 +7011,12 @@
     }
   },
   "balanceStockList": {
+    "groupPlanDetails": "Group budget & status",
+    "actualRefill": "Last actual refill",
+    "noActualRefill": "No record",
+    "pointsAmount": "{amount} P",
+    "actualPerStock": "{amount} P per stock",
+    "actualRefillAt": "Last actual refill {date}",
     "nextCursor": "Next cycle",
     "stocks": "{count, plural, one {# stock} other {# stocks}}",
     "stockUnit": "stocks",

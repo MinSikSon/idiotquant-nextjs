@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { tradingCash, fundingMetrics, refillBuckets, refillWindowOpen } from "../lib/features/capital/fundingInsights.ts";
+import { tradingCash, fundingMetrics, refillBuckets, refillWindowOpen, actualGroupRefill, latestObservedRefill } from "../lib/features/capital/fundingInsights.ts";
 import type { KrUsCapitalType } from "../lib/features/capital/capitalSlice";
 
 test("예수금 0과 미조회 값을 구분하고 실패 응답을 잔고로 표시하지 않는다", () => {
@@ -133,4 +133,17 @@ test("선정 대기·OFF 풀에도 남은 매도 예산을 누락하지 않는�
     assert.equal(result.budgetSellRatio, 60);
     assert.equal(result.budgetStocks, 4);
     assert.equal(result.budgetPools, 3);
+});
+
+test("실제 그룹 리필은 최신 실행의 그룹별 금액을 계산하고 기록 없음 및 0을 구분한다", () => {
+    const tick = latestObservedRefill([
+        { at: 100, buy_krw: 12, sell_krw: 0, groups: [{ group_id: "old", side: "buy", stock_count: 1, per_stock_krw: 12 }] },
+        { at: 200, buy_krw: 30, sell_krw: 0, groups: [{ group_id: "a", side: "buy", stock_count: 3, per_stock_krw: 10 }, { group_id: "b", side: "sell", stock_count: 1, per_stock_krw: 0 }] },
+        { at: 300, buy_krw: 999, sell_krw: 0 },
+    ], 250);
+    assert.equal(tick?.at, 200);
+    assert.deepEqual(actualGroupRefill(tick, "a"), { total: 30, perStock: 10 });
+    assert.deepEqual(actualGroupRefill(tick, "b"), { total: 0, perStock: 0 });
+    assert.equal(actualGroupRefill(tick, "old"), null);
+    assert.equal(actualGroupRefill(undefined, "a"), null);
 });

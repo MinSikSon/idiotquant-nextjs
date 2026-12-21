@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { actualGroupRefill, latestObservedRefill } from "../lib/features/capital/fundingInsights.ts";
 import { koreanIntl } from "./intl-mock.ts";
 
 const require = createRequire(import.meta.url);
@@ -26,6 +27,8 @@ function table(overrides: Record<string, unknown>) {
     if (name === "react") return { memo: (fn: unknown) => fn, useMemo: (fn: () => unknown) => fn(),
       useRef(initial: unknown) { return states[cursor++] ??= { current: initial }; },
       useState(initial: unknown) { const i = cursor++; if (!(i in states)) states[i] = initial; return [states[i], (next: any) => { states[i] = typeof next === "function" ? next(states[i]) : next; }]; } };
+    if (name === "@/lib/utils/clientClock") return { useClientClock: () => Date.now() };
+    if (name === "@/lib/features/capital/fundingInsights") return { actualGroupRefill, latestObservedRefill };
     if (name === "next-intl") return koreanIntl;
     if (name === "@/lib/features/capital/tradingSummary") return summaryExports;
     if (name === "@/lib/features/capital/capitalSlice") return { LIKES_GROUP_ID: "__likes__" };

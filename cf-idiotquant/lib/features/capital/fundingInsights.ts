@@ -11,6 +11,23 @@ export function tradingCash(country: "KR" | "US", balance: { state: string; outp
 }
 export type TradingCash = ReturnType<typeof tradingCash>;
 
+export function observedRefills(history: RefillTick[] | undefined, observedAt: number) {
+    return (history ?? []).filter(tick => Number.isFinite(tick.at) && tick.at <= observedAt && Number.isFinite(tick.buy_krw) && Number.isFinite(tick.sell_krw) && tick.buy_krw >= 0 && tick.sell_krw >= 0);
+}
+
+export function latestObservedRefill(history: RefillTick[] | undefined, observedAt: number) {
+    return observedRefills(history, observedAt).reduce<RefillTick | undefined>((latest, tick) => !latest || tick.at > latest.at ? tick : latest, undefined);
+}
+
+export function actualGroupRefill(tick: RefillTick | undefined, groupId: string) {
+    const entries = tick?.groups?.filter(group => group.group_id === groupId) ?? [];
+    if (!entries.length || entries.some(group => !Number.isFinite(group.stock_count) || !Number.isFinite(group.per_stock_krw) || group.stock_count < 0 || group.per_stock_krw < 0)) return null;
+    return {
+        total: entries.reduce((sum, group) => sum + group.stock_count * group.per_stock_krw, 0),
+        perStock: entries.length === 1 ? entries[0].per_stock_krw : null,
+    };
+}
+
 export function fundingMetrics(capital: KrUsCapitalType, cashKrw: number | null) {
     const groups = capital.refill_plan?.groups ?? [];
     const buyGroups = groups.filter(group => group.side !== "sell");

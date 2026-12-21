@@ -2003,6 +2003,9 @@
     "monthlyBudget": "月{amount}",
     "registerAccount": "照会口座を登録",
     "nav": {
+      "mobileFunding": "予算・状況",
+      "mobileActivity": "実行履歴",
+      "mobileConditions": "基本設定",
       "label": "自動売買画面",
       "stocks": "銘柄管理",
       "receipts": "注文受付記録",
@@ -2139,7 +2142,7 @@
       "points": "積立ポイント",
       "groupMonthly": "月予算 {amount}",
       "accountSplit": "口座予算を配分",
-      "lastRefill": "最終実行基準 {minutes}分ごとに <b>+{tick}</b>・1銘柄あたり +{perStock}",
+      "lastRefill": "予定補充・{minutes}分ごとに <b>+{tick}</b>・1銘柄あたり +{perStock}",
       "fullSellNote": "クオンツ売却・ポイントや選定条件に関係なく、グループの全銘柄を保有全量売却します。",
       "oneShareBudget": "{name}・1株分の予算",
       "needMore": "あと{amount}必要",
@@ -7008,6 +7011,12 @@
     }
   },
   "balanceStockList": {
+    "groupPlanDetails": "グループ予算・運用状況",
+    "actualRefill": "直近の実績補充",
+    "noActualRefill": "記録なし",
+    "pointsAmount": "{amount} P",
+    "actualPerStock": "銘柄あたり {amount} P",
+    "actualRefillAt": "直近の実績補充 {date}",
     "nextCursor": "次の巡回",
     "stocks": "{count}銘柄",
     "stockUnit": "銘柄",
