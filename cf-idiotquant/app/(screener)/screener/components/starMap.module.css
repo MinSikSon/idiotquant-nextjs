@@ -91,3 +91,6 @@
 :global(.dark) .gainArea { opacity: .3; mix-blend-mode: screen; filter: drop-shadow(0 0 12px rgb(245 200 75 / 70%)); }
 :global(.dark) .hatchLine { stroke-width: 2; }
 :global(.dark) .badge[data-kind="lock"] rect { stroke-width: 2; }
+
+.svg [data-edge="preview"] { stroke: var(--star-ready); stroke-width: 2.4; stroke-dasharray: 5 4; }
+.node[data-preview="true"] .star, .node[data-selected="true"] .star { stroke: var(--star-ready); stroke-width: 2.4; }

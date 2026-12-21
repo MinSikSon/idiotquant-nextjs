@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
@@ -8,9 +9,11 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, type KeystoneId,
+    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, withStar, type KeystoneId,
 } from '../discovery';
-import { starNode, starNodeId } from '../starBuild';
+import { starNode, starNodeId, starPath, type StarNodeId } from '../starBuild';
+import { ROUTE_TERMINALS } from '../starRoutes';
+import styles from './build.module.css';
 import { StarMap } from './StarMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot, type RankShift } from './KeystoneSlot';
@@ -42,6 +45,15 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
 }) {
     const t = useDiscoveryText();
     const [keystoneOpen, setKeystoneOpen] = useState<KeystoneId | null>(null);
+    const [selectedStar, setSelectedStar] = useState<StarNodeId | null>(null);
+    useEffect(() => {
+        if (!selectedStar) return;
+        const close = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setSelectedStar(null);
+        };
+        document.addEventListener('keydown', close);
+        return () => document.removeEventListener('keydown', close);
+    }, [selectedStar]);
     const keystoneName = (id: KeystoneId) => t(`keystones.${id}.name`);
     const strategyText = useStrategyText();
     const words = buildWords(t, country);
@@ -66,6 +78,16 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         pointsSpent: (_build: DiscoveryRecipe['build'], tree?: string) =>
             tree ? [...nodes].filter(id => skillById.get(starNode(id).condition)?.tree === tree).length : recipePoints(recipe),
     } : null;
+    const selected = selectedStar ? starNode(selectedStar) : null;
+    const selectedSkill = selected && skillById.get(selected.condition);
+    const pendingPath = selectedStar ? starPath(nodes, selectedStar, blockedStars) : null;
+    const pendingRecipe = pendingPath?.length ? withStar(recipe, new Set([...nodes, ...pendingPath])) : null;
+    const cost = pendingPath?.length ?? 0;
+    const available = points - recipePoints(recipe);
+    const reward = pendingRecipe ? progressionRewards(pendingRecipe).earned - progressionRewards(recipe).earned : 0;
+    const changes = pendingRecipe ? skills.filter(skill => conditionLevel(pendingRecipe.build, skill.id) > conditionLevel(recipe.build, skill.id)) : [];
+    const previewDropped = pendingRecipe && droppedFor?.(recipe, pendingRecipe);
+    const routeId = selectedStar && ROUTE_TERMINALS[selectedStar as keyof typeof ROUTE_TERMINALS];
     const title = (build: DiscoveryRecipe['build']) =>
         discoveryTitle(build, recipe.keystone ? keystoneName(recipe.keystone) : recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
 
@@ -76,17 +98,20 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onApply={onApply}
         applyLabel={applyLabel}
         keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
-            open={keystoneOpen} onOpen={setKeystoneOpen} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
+            open={keystoneOpen} onOpen={id => { setSelectedStar(null); setKeystoneOpen(id); }} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
-        map={star ? select => <StarMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars}
+        map={star ? () => <><StarMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars}
             cost={id => starCost(recipe, id, country)}
-            onTap={node => {
-                if (!blocked && !nodes.has(node.id)) onChange(takeStar(recipe, node.id, points, country));
-                select(node.condition);
+            selected={selectedStar}
+            preview={pendingPath ?? []}
+            onTap={node => { setKeystoneOpen(null); setSelectedStar(node.id); }}
+            strategyLabel={id => {
+                const route = ROUTE_TERMINALS[id as keyof typeof ROUTE_TERMINALS];
+                return route ? t(`collectionStrategies.${route}.name`) : undefined;
             }}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
-            onKeystoneTap={setKeystoneOpen}
+            onKeystoneTap={id => { setSelectedStar(null); setKeystoneOpen(id); }}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: t('keystoneLockedBy', { name: keystoneName(recipe.keystone) }),
@@ -107,8 +132,46 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                     const values = { name: keystoneName(id) };
                     return state === 'on' ? t('keystoneNodeTaken', values) : state === 'blocked' ? t('keystoneNodeBlocked', values) : t('keystoneNodeCost', { ...values, cost: state.cost });
                 },
-            }} /> : undefined}
-        activation={{
+            }} />
+            {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">
+                <div className={styles.sheetHead}>
+                    <h3 id="star-investment-title">{routeId ? t(`collectionStrategies.${routeId}.name`) : words.skillName(selected.condition)}</h3>
+                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setSelectedStar(null)}><X size={18} /></button>
+                </div>
+                <strong>{words.levelLabel(selectedSkill, selected.level - 1)}</strong>
+                <p className={styles.desc}>{words.skillDesc(selected.condition)}</p>
+                {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('starAlwaysActive')}</p>
+                    : pendingRecipe ? <>
+                        <div className={styles.starInvestmentChanges}>
+                            <span>{t('starAfterInvestment')}</span>
+                            {changes.length ? changes.map(skill => <div key={skill.id}>
+                                <span>{words.skillName(skill.id)}</span>
+                                <strong>{words.levelLabel(skill, conditionLevel(pendingRecipe.build, skill.id) - 1)}</strong>
+                            </div>) : <p>{t('starNoFilterChange')}</p>}
+                        </div>
+                        <div className={styles.starInvestmentBalance}>
+                            <strong>{t('starInvestmentCost', { cost })}</strong>
+                            <span>{t('starInvestmentRemaining', { before: available, after: available - cost + reward })}</span>
+                        </div>
+                        {reward > 0 && <p className={styles.desc}>{t('starInvestmentReward', { points: reward })}</p>}
+                        {previewDropped && previewDropped.count > 0 && <p className={styles.nextDrops}>
+                            {t('nextDrops')} {previewDropped.top.map(row => <s key={row.ticker}>{row.name}</s>)}
+                            {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
+                        </p>}
+                        <div className={styles.sheetActions}>
+                            <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" onClick={() => setSelectedStar(null)}>{t('cancel')}</button>
+                            <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
+                                disabled={blocked || cost > available} onClick={() => {
+                                    if (!blocked && selectedStar) {
+                                        const next = takeStar(recipe, selectedStar, points, country);
+                                        if (next !== recipe) onChange(next);
+                                    }
+                                }}>{t('starConfirmInvestment', { cost })}</button>
+                        </div>
+                    </> : <p className={styles.desc}>{t('starRouteBlocked')}</p>}
+            </div>}
+        </> : undefined}
+        activation={recipe.progression ? undefined : {
             appliedLevel: id => recipe.applied?.[id] ?? conditionLevel(recipe.build, id),
             apply: (id, level) => onChange(applyDiscoveryLevel(recipe, id, level)),
         }}
@@ -126,7 +189,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             pointsSpent: star?.pointsSpent ?? discoveryPoints,
             blocked,
             signupBonus,
-            onReset: recipe.progression ? () => onChange({ ...PROGRESSION_RECIPE }) : undefined,
+            onReset: recipe.progression ? () => { setSelectedStar(null); onChange({ ...PROGRESSION_RECIPE }); } : undefined,
             resets,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title,

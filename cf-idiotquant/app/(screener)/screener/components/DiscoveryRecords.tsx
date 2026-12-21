@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { Ticket, X } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type CollectionStrategy } from '../discovery';
-import { collectionSources } from '../collectionSources';
+import { collectionSources, collectionBookImages } from '../collectionSources';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { CONSTELLATION_CONDITIONS, StrategySky } from './StrategySky';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
 import styles from '../screener.module.css';
 
-const GRAHAM = new Set<CollectionStrategy>(['near_ncav', 'ncav', 'graham_number', 'graham_net_net']);
+const GRAHAM = new Set<CollectionStrategy>(['near_ncav', 'ncav', 'graham_number']);
 
 export function DiscoveryRecords({ country, recipe, points, signup, attendance }: {
     country: 'KR' | 'US';
@@ -31,6 +31,8 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
     const record = selected && records.find(entry => entry.id === selected && entry.revealed);
     const next = Math.min(...records.filter(entry => !entry.revealed).map(entry => entry.missing));
     const isGraham = record && GRAHAM.has(record.id);
+    const book = record && collectionBookImages[record.id];
+    const isDocument = record && !isGraham && collectionSources[record.id].kind !== 'custom';
     const open = () => { setSelected(null); dialog.current?.showModal(); };
     const close = () => { dialog.current?.close(); setSelected(null); };
 
@@ -67,8 +69,16 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                 {record ? <article key={record.id} className={styles.admitCard}>
                     <div className={styles.admitBanner} data-portrait={Boolean(isGraham)}>
                         {isGraham ? <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
-                            : <StrategySky requirements={record.requirements} width={340} height={170} dot={3.4} />}
-                        <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}{record.id === 'magic_formula' && <strong>{t('magicAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
+                            : isDocument ? <div className={styles.admitDocument}>
+                                <div className={styles.admitDocumentCover}>
+                                    <small>{t(book ? 'collectionSource.book' : 'collectionSource.research')}</small>
+                                    <strong>{t(`collectionStrategies.${record.id}.source`)}</strong>
+                                    {book && <img src={book.image} alt={t(`collectionStrategies.${record.id}.source`)}
+                                        onError={event => { event.currentTarget.hidden = true; }} referrerPolicy="no-referrer" />}
+                                </div>
+                                <div><strong>{t(`collectionStrategies.${record.id}.source`)}</strong><small>{t('collectionSource.sourceHeading')}</small></div>
+                            </div> : <StrategySky requirements={record.requirements} width={340} height={170} dot={3.4} />}
+                        <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
                     </div>
                     <div className={styles.admitBody}>
                         <p className={styles.admitKicker}>{['STRATEGY TICKET', record.requirements
@@ -80,12 +90,12 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                         </div>
                         <p className={styles.admitDescription}>{t(`collectionStrategies.${record.id}.description`)}</p>
                         <div className={styles.admitRoute}>
-                            {isGraham && <div className={styles.admitSky}><StrategySky requirements={record.requirements} width={118} height={120} dot={2.6} /></div>}
+                            <div className={styles.admitSky}><StrategySky requirements={record.requirements} width={118} height={120} dot={2.6} /></div>
                             <ol aria-label={t('collectionRecipe')}>
                                 <li><small>{t('ticketStart')}</small><b>{t('ticketMyBuild')}</b></li>
-                                {record.requirements.map(({ id, level }) => {
+                                {record.requirements.map(({ id, level, node }) => {
                                     const skill = skills.find(item => item.id === id);
-                                    return <li key={id}><b>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</b></li>;
+                                    return <li key={node ?? id}><b>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</b></li>;
                                 })}
                             </ol>
                         </div>
@@ -99,6 +109,7 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                             <p>{t(`collectionStrategies.${record.id}.detail`)}</p>
                             <div className={styles.admitSourceLinks}>
                                 {collectionSources[record.id].url && <a href={collectionSources[record.id].url!} target="_blank" rel="noreferrer">{t('collectionSource.reference')} ↗</a>}
+                                {book && <a href={book.source} target="_blank" rel="noreferrer">{t('collectionSource.imageSource')} ↗</a>}
                                 {isGraham && <a href="https://commons.wikimedia.org/wiki/File:Benjamin_Graham_(1894-1976)_portrait_on_23_March_1950.jpg" target="_blank" rel="noreferrer">{t('portraitSource')} ↗</a>}
                             </div>
                         </details>
@@ -121,7 +132,7 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                             </button> : <span aria-label={t('ticketUnknown', { number: index + 1 })}>
                                 <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}</span>
                                 <b aria-hidden="true">?</b>
-                                <small>{t('ticketMissing', { points: missing })}</small>
+                                <small>{Number.isFinite(missing) ? t('ticketMissing', { points: missing }) : t('starRouteBlocked')}</small>
                             </span>}
                         </li>)}
                     </ul>

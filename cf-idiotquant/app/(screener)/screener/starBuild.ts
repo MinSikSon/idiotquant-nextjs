@@ -1,5 +1,6 @@
 import { EMPTY_BUILD, type Build, type ConditionId } from './build';
 import { STAR_GRAPH } from './starGraph';
+import { ROUTE_STARS } from './starRoutes';
 
 type GraphNodeId = (typeof STAR_GRAPH.nodes)[number]['id'];
 export type StarNodeId = Exclude<GraphNodeId, 'root'>;
@@ -14,6 +15,10 @@ const BITS_PER_DIGIT = 5;
 
 export const EMPTY_STAR: StarBuild = new Set();
 export const STAR_NODES = STAR_GRAPH.nodes.filter(node => node.id !== ROOT) as readonly StarNode[];
+const legacyNodes = STAR_NODES.filter(node => /^\w+\.\d+$/.test(node.id));
+const routeIds = new Set<string>(ROUTE_STARS.map(node => node.id));
+export const isRouteStar = (id: StarNodeId) => routeIds.has(id);
+export const hasRouteStars = (star: StarBuild) => [...star].some(isRouteStar);
 const nodeById = new Map(STAR_NODES.map(node => [node.id, node]));
 const neighbors = new Map<GraphNodeId, GraphNodeId[]>(STAR_GRAPH.nodes.map(node => [node.id, []]));
 for (const [a, b] of STAR_GRAPH.edges) {
@@ -34,16 +39,16 @@ export function starFrontier(star: StarBuild, blocked = NONE): Set<StarNodeId> {
     return frontier;
 }
 
-export function starPath(star: StarBuild, target: StarNodeId, blocked = NONE): StarNodeId[] | null {
+export function starPath(star: StarBuild, target: StarNodeId, blocked = NONE, allowed?: StarBuild): StarNodeId[] | null {
     if (star.has(target)) return [];
-    if (!open(target, blocked)) return null;
+    if (!open(target, blocked) || (allowed && !allowed.has(target))) return null;
     const previous = new Map<GraphNodeId, GraphNodeId | null>([ROOT, ...star].map(id => [id as GraphNodeId, null]));
     const queue: GraphNodeId[] = [ROOT, ...star];
     while (queue.length) {
         const current = queue.shift()!;
         if (current === target) break;
         for (const next of neighbors.get(current)!) {
-            if (previous.has(next) || !open(next, blocked)) continue;
+            if (previous.has(next) || !open(next, blocked) || (allowed && !allowed.has(next))) continue;
             previous.set(next, current);
             queue.push(next);
         }
@@ -85,7 +90,7 @@ export function buildFromStar(star: StarBuild): Build {
 }
 
 export function starFromBuild(build: Partial<Build>): StarBuild {
-    return new Set(STAR_NODES.filter(node => node.level <= (build[node.condition] ?? 0)).map(node => node.id));
+    return new Set(legacyNodes.filter(node => node.level <= (build[node.condition] ?? 0)).map(node => node.id));
 }
 
 export const sameStarLevels = (star: StarBuild, build: Partial<Build>) => {
@@ -93,12 +98,13 @@ export const sameStarLevels = (star: StarBuild, build: Partial<Build>) => {
     return STAR_NODES.every(({ condition }) => (levels[condition] ?? 0) === (build[condition] ?? 0));
 };
 
-export function encodeStar(star: StarBuild): string {
+export function encodeStar(star: StarBuild, legacy = false): string {
+    const nodes = legacy ? legacyNodes : STAR_NODES;
     let code = '';
-    for (let start = 0; start < STAR_NODES.length; start += BITS_PER_DIGIT) {
+    for (let start = 0; start < nodes.length; start += BITS_PER_DIGIT) {
         let digit = 0;
         for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
-            const node = STAR_NODES[start + bit];
+            const node = nodes[start + bit];
             if (node && star.has(node.id)) digit |= 1 << bit;
         }
         code += CODE_DIGITS[digit];
@@ -106,15 +112,16 @@ export function encodeStar(star: StarBuild): string {
     return code;
 }
 
-export function decodeStar(code: string, blocked = NONE): StarBuild | null {
-    if (code.length !== Math.ceil(STAR_NODES.length / BITS_PER_DIGIT)) return null;
+export function decodeStar(code: string, blocked = NONE, legacy = false): StarBuild | null {
+    const nodes = legacy ? legacyNodes : STAR_NODES;
+    if (code.length !== Math.ceil(nodes.length / BITS_PER_DIGIT)) return null;
     const star = new Set<StarNodeId>();
     for (const [index, char] of [...code].entries()) {
         const digit = CODE_DIGITS.indexOf(char);
         if (digit < 0) return null;
         for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
             if (!(digit & (1 << bit))) continue;
-            const node = STAR_NODES[index * BITS_PER_DIGIT + bit];
+            const node = nodes[index * BITS_PER_DIGIT + bit];
             if (!node) return null;
             star.add(node.id);
         }

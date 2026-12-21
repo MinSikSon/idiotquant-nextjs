@@ -2,7 +2,8 @@ import { grahamValuation, STRATEGY_PRESETS_CLIENT, STRATEGY_SKILL_CHECKS } from 
 import { scanMarketCap, scanTradingAmount } from '@/lib/utils/scanFinancials';
 import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type SkillId, type TreeId } from './build';
-import { allocateStar, buildFromStar, decodeStar, encodeStar, sameStarLevels, starFromBuild, starNode, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
+import { allocateStar, buildFromStar, decodeStar, encodeStar, hasRouteStars, sameStarLevels, starFromBuild, starNode, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
+import { STRATEGY_ROUTES } from './starRoutes';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -169,6 +170,9 @@ export function withDiscoveryBuild(recipe: DiscoveryRecipe, build: Build): Disco
 export const withStar = (recipe: DiscoveryRecipe, nodes: StarBuild): DiscoveryRecipe =>
     withDiscoveryBuild({ ...recipe, nodes }, buildFromStar(nodes));
 
+export const alwaysActiveRecipe = (recipe: DiscoveryRecipe): DiscoveryRecipe =>
+    recipe.progression && recipe.applied ? { ...recipe, applied: undefined } : recipe;
+
 const recipeStar = (recipe: DiscoveryRecipe) =>
     recipe.nodes && sameStarLevels(recipe.nodes, recipe.build) ? recipe.nodes : undefined;
 
@@ -191,7 +195,7 @@ export const starCost = (recipe: DiscoveryRecipe, target: StarNodeId, country: C
 export function takeStar(recipe: DiscoveryRecipe, target: StarNodeId, budget: number, country: Country) {
     const nodes = recipeNodes(recipe);
     const path = starPath(nodes, target, starBlocked(recipe, country));
-    return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(recipe, new Set([...nodes, ...path]));
+    return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(alwaysActiveRecipe(recipe), new Set([...nodes, ...path]));
 }
 
 const keystonePath = (nodes: StarBuild, id: KeystoneId, country: Country) =>
@@ -380,12 +384,14 @@ export function discoverySteps(recipe: DiscoveryRecipe) {
 export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
     const { strategy, build, applied, progression, keystone } = recipe;
     if (progression) {
-        const digits = encodeStar(recipeStar(recipe) ?? starFromBuild(build));
+        const nodes = recipeStar(recipe) ?? starFromBuild(build);
+        const branched = hasRouteStars(nodes);
+        const digits = encodeStar(nodes, !branched);
         const flags = PROGRESSION_SKILLS.map(skill => {
             const level = applied?.[skill.id];
-            return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
+            return branched || level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
         }).join('');
-        return `4.${country === 'US' ? 'u' : 'k'}.${digits}.${flags}${keystone ? `.${keystone}` : ''}`;
+        return `${branched ? 5 : 4}.${country === 'US' ? 'u' : 'k'}.${digits}.${flags}${keystone ? `.${keystone}` : ''}`;
     }
     const digits = DISCOVERY_SKILLS.map(skill => conditionLevel(build, skill.id)).join('');
     const flags = DISCOVERY_SKILLS.map(skill => {
@@ -409,15 +415,15 @@ const readAppliedFlags = (build: Build, flags: string) => {
 const PROGRESSION_BUDGET = discoveryBudget(BUILD_MAX_POINTS) + MAX_ATTENDANCE_POINTS;
 
 export function readDiscoveryCode(code: string | null) {
-    const star = /^4\.([ku])\.([0-9a-v]+)\.([0-9a-z]+)(?:\.([a-zA-Z]+))?$/.exec(code ?? '');
+    const star = /^(4|5)\.([ku])\.([0-9a-v]+)\.([0-9a-z]+)(?:\.([a-zA-Z]+))?$/.exec(code ?? '');
     if (star) {
-        const [, market, digits, flags, keystoneCode] = star;
-        const nodes = decodeStar(digits);
+        const [, version, market, digits, flags, keystoneCode] = star;
+        const nodes = decodeStar(digits, undefined, version === '4');
         const keystone = readKeystone(keystoneCode);
-        if (!nodes || !keystone) return null;
+        if (!nodes || !keystone || (version === '5' && /[^0]/.test(flags))) return null;
         const build = buildFromStar(nodes);
         const applied = readAppliedFlags(build, flags);
-        if (!applied || !canReachProgression(build, PROGRESSION_BUDGET, nodes.size)) return null;
+        if (!applied || !canReachRecipe({ ...PROGRESSION_RECIPE, nodes, build, ...keystone }, PROGRESSION_BUDGET)) return null;
         const country = market === 'u' ? 'US' as const : 'KR' as const;
         const recipe = anchoredKeystone(withApplied({ ...PROGRESSION_RECIPE, nodes, ...keystone }, build, applied), country);
         return recipe && { country, recipe };
@@ -505,6 +511,7 @@ const NEW_PROGRESSION_REQUIREMENTS = {
     asset_quality: { pbr: 4, profit: 1, roe: 6 },
     defensive_value: { clean: 1, outlier: 1, per: 4, pbr: 1 },
     margin_of_safety: { pbr: 4, graham: 1, ncav: 4, profit: 1 },
+    profitable_value: { profit: 1, roe: 6, per: 6 },
 } satisfies Record<string, Partial<Build>>;
 
 const PROGRESSION_REQUIREMENTS = { ...LEGACY_PROGRESSION_REQUIREMENTS, ...NEW_PROGRESSION_REQUIREMENTS };
@@ -515,15 +522,39 @@ export const strategyDiscoveryReward = (id: CollectionStrategy) => Object.hasOwn
 const hasRequirements = (build: Build, required: Partial<Build>) =>
     Object.entries(required).every(([id, level]) => conditionLevel(build, id as ConditionId) >= level!);
 
+export type CollectionRequirement = { id: ConditionId; level: number; node?: StarNodeId };
+
+const canonicalTerminal: Partial<Record<CollectionStrategy, StarNodeId>> = {
+    ncav: 'ncav.4', graham_net_net: 'ncav.9', low_per: 'per.6',
+};
+
 export function progressionRecords(recipe: DiscoveryRecipe) {
     const ids = recipe.progression ? Object.keys(PROGRESSION_REQUIREMENTS) : Object.keys(LEGACY_PROGRESSION_REQUIREMENTS);
+    const nodes = recipe.progression ? recipeNodes(recipe) : undefined;
     return (ids as CollectionStrategy[]).map(id => {
         const required = recipe.progression ? PROGRESSION_REQUIREMENTS[id] : startingConditions(id as DiscoveryStrategy);
-        const requirements = DISCOVERY_SKILLS.flatMap(skill => {
+        const requirements: CollectionRequirement[] = DISCOVERY_SKILLS.flatMap(skill => {
             const level = conditionLevel(required, skill.id);
             return level > 0 ? [{ id: skill.id, level }] : [];
         });
-        const missing = requirements.reduce((sum, entry) => sum + Math.max(0, entry.level - conditionLevel(recipe.build, entry.id)), 0);
+        const terminal = recipe.progression ? canonicalTerminal[id] : undefined;
+        if (terminal) {
+            const requirement = requirements.find(entry => entry.id === starNode(terminal).condition);
+            if (requirement) requirement.node = terminal;
+        }
+        const missing = requirements.reduce((sum, entry) => sum + (entry.node && nodes
+            ? (nodes.has(entry.node) ? 0 : Math.max(1, entry.level - conditionLevel(recipe.build, entry.id)))
+            : Math.max(0, entry.level - conditionLevel(recipe.build, entry.id))), 0);
+        const route = recipe.progression && STRATEGY_ROUTES[id as keyof typeof STRATEGY_ROUTES];
+        if (route && nodes) {
+            const routeRequirements = route.map(node => ({ id: starNode(node).condition, level: starNode(node).level, node }));
+            let preview = nodes;
+            for (const node of route) preview = allocateStar(preview, node, Infinity, starBlocked(recipe, 'US'));
+            const routeMissing = route.every(node => preview.has(node)) ? preview.size - nodes.size : Infinity;
+            if (id === 'profitable_value' || routeMissing < missing || routeMissing === 0) {
+                return { id, requirements: routeRequirements, revealed: routeMissing === 0, missing: routeMissing };
+            }
+        }
         return { id, requirements, revealed: missing === 0, missing };
     });
 }
@@ -539,7 +570,7 @@ export function progressionRewards(recipe: DiscoveryRecipe) {
 export function canReachProgression(target: Build, base: number, targetPoints = discoveryPoints(target)) {
     const pointsFor = (build: Build) => base + progressionRewards({ ...PROGRESSION_RECIPE, build }).earned;
     if (targetPoints > pointsFor(target)) return false;
-    const goals = Object.values(PROGRESSION_REQUIREMENTS).filter(required => hasRequirements(target, required));
+    const goals = Object.entries(PROGRESSION_REQUIREMENTS).filter(([id, required]) => id !== 'profitable_value' && hasRequirements(target, required)).map(([, required]) => required);
     const trained = PROGRESSION_SKILLS.filter(skill => conditionLevel(target, skill.id) > 0);
     const prerequisiteBuild = (skill: Skill<ConditionId>) => {
         const required: Partial<Build> = { [skill.id]: 1 };
@@ -567,6 +598,59 @@ export function canReachProgression(target: Build, base: number, targetPoints = 
         return next.some(candidate => discoveryPoints(candidate) <= budget && search(candidate));
     };
     return search(EMPTY_BUILD);
+}
+
+export function canReachRecipe(recipe: DiscoveryRecipe, base: number) {
+    const target = recipeNodes(recipe);
+    if (!hasRouteStars(target)) return canReachProgression(recipe.build, base, recipePoints(recipe));
+    const cost = recipePoints(recipe);
+    if (cost > base + progressionRewards(recipe).earned) return false;
+    const records = progressionRecords(recipe).filter(record => record.revealed);
+    const goals: CollectionRequirement[][] = records.map(record => record.requirements);
+    for (const { id } of records) {
+        const terminal = canonicalTerminal[id];
+        const required = PROGRESSION_REQUIREMENTS[id];
+        if (terminal && target.has(terminal) && hasRequirements(recipe.build, required)) {
+            goals.push(DISCOVERY_SKILLS.flatMap(skill => {
+                const level = conditionLevel(required, skill.id);
+                return level ? [{ id: skill.id, level, ...(skill.id === starNode(terminal).condition ? { node: terminal } : {}) }] : [];
+            }));
+        }
+    }
+    const reachable = (current: StarBuild, requirements: CollectionRequirement[]) => {
+        let next = current;
+        for (const requirement of requirements) {
+            const candidates = requirement.node ? [requirement.node] : [...target].filter(id => {
+                const node = starNode(id);
+                return node.condition === requirement.id && node.level >= requirement.level;
+            });
+            const path = candidates.map(id => starPath(next, id, undefined, target))
+                .filter((path): path is StarNodeId[] => path !== null).sort((a, b) => a.length - b.length)[0];
+            if (!path) return null;
+            next = new Set([...next, ...path]);
+        }
+        return next;
+    };
+    const seen = new Set<string>();
+    const search = (nodes: StarBuild): boolean => {
+        const current = withStar(PROGRESSION_RECIPE, nodes);
+        const budget = base + progressionRewards(current).earned;
+        if (cost <= budget) return true;
+        const key = encodeStar(nodes);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        const candidates = [...goals];
+        if (progressionRewards(current).skilled < 3) {
+            for (const id of target) if (!conditionLevel(current.build, starNode(id).condition)) {
+                candidates.push([{ id: starNode(id).condition, level: starNode(id).level, node: id }]);
+            }
+        }
+        return candidates.some(requirements => {
+            const next = reachable(nodes, requirements);
+            return next && next.size > nodes.size && next.size <= budget && search(next);
+        });
+    };
+    return search(new Set());
 }
 
 export function discoveryRecords(recipe: DiscoveryRecipe, points: number) {

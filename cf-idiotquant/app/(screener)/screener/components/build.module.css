@@ -393,3 +393,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .keystoneRanks li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--build-line); }
 .keystoneRanks b { color: var(--build-muted); font-weight: 700; }
 .keystoneRanks b[data-move="new"], .keystoneRanks b[data-move="up"] { color: var(--build-on-ink); }
+
+.starInvestmentPanel { z-index: 61; }
+.starInvestmentChanges { display: grid; gap: 6px; margin-top: 12px; font-size: .875rem; }
+.starInvestmentChanges > span { color: var(--build-muted); font-weight: 700; }
+.starInvestmentChanges > div { display: flex; justify-content: space-between; gap: 8px; }
+.starInvestmentBalance { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 9px 12px; background: var(--build-mark); border: 1px solid var(--build-edge); border-radius: 7px; font-size: .875rem; }
