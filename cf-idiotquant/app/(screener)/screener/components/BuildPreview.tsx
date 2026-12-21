@@ -1,21 +1,26 @@
 'use client';
 
+import { useState } from 'react';
 import { useLocale } from 'next-intl';
 import type { BuildTranslate } from '../buildWords';
+import type { RankStep } from '../discovery';
+import { RankRace } from './RankRace';
 import styles from '../screener.module.css';
 
 export type PreviewStock = { ticker: string; name: string; score: number | null; reasons: { label: string; text: string }[] };
 
 export type PreviewMarket = { country: 'KR' | 'US'; label: string; stocks: PreviewStock[]; total: number | null };
 
-export function BuildPreview({ t, markets, onOpen, onShowAll, disabled }: {
+export function BuildPreview({ t, markets, race, onOpen, onShowAll, disabled }: {
     t: BuildTranslate;
     markets: PreviewMarket[];
+    race: RankStep[] | null;
     onOpen: (country: PreviewMarket['country'], stock: PreviewStock) => void;
     onShowAll: (country: PreviewMarket['country']) => void;
     disabled: boolean;
 }) {
     const locale = useLocale();
+    const [tab, setTab] = useState<'race' | 'list'>('race');
     const shown = (total: number | null) => total === null ? '—' : total.toLocaleString(locale);
     const list = (market: PreviewMarket) => market.stocks.length > 0 && <ol className={styles.previewList}>
         {market.stocks.map((stock, index) => <li key={stock.ticker}>
@@ -34,7 +39,12 @@ export function BuildPreview({ t, markets, onOpen, onShowAll, disabled }: {
             {markets.length === 1 ? <>
                 <p className={styles.previewCount}>{t('count')}<b className="tabular-nums">{shown(single.total)}</b></p>
                 {single.total === 0 && <p className={styles.previewEmpty}>{t('previewEmpty')}</p>}
-                {list(single)}
+                {race && <div role="tablist" className={styles.previewTabs}>
+                    {(['race', 'list'] as const).map(id => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+                        {t(id === 'race' ? 'raceTab' : 'listTab')}
+                    </button>)}
+                </div>}
+                {race && tab === 'race' ? <div className={styles.previewRace}><RankRace t={t} steps={race} size={single.stocks.length} /></div> : list(single)}
                 {!!single.total && <button type="button" className="service-button mt-3 min-h-11 w-full px-4 text-sm font-semibold" disabled={disabled} onClick={() => onShowAll(single.country)}>
                     {t('previewAll', { count: shown(single.total) })}
                 </button>}

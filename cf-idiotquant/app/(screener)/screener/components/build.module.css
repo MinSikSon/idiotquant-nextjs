@@ -388,11 +388,11 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .keystoneTrade li[data-gain]::before { content: '+ '; font-weight: 800; }
 .keystoneTrade li[data-cost] { border-style: dashed; }
 .keystoneTrade li[data-cost]::before { content: '− '; font-weight: 800; }
-.keystonePrice { margin-top: 10px; color: var(--build-ink); font-size: .8125rem; font-weight: 700; }
-.keystoneRanks { margin: 12px 0 0; padding: 0; list-style: none; font-size: .8125rem; }
-.keystoneRanks li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--build-line); }
-.keystoneRanks b { color: var(--build-muted); font-weight: 700; }
-.keystoneRanks b[data-move="new"], .keystoneRanks b[data-move="up"] { color: var(--build-on-ink); }
+.keystoneRace { margin-top: 12px; }
+.barRace { position: absolute; right: 0; bottom: 100%; left: 0; padding: 10px 16px 4px; border-top: 1.5px solid var(--build-edge); border-radius: 16px 16px 0 0; background: var(--build-paper); pointer-events: none; animation: barRaceIn 3s ease-in-out both; }
+@keyframes barRaceIn { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .barRace { animation: none; } }
+@media (min-width: 768px) { .barRace { display: none; } }
 
 .starInvestmentPanel { z-index: 61; }
 .starInvestmentChanges { display: grid; gap: 6px; margin-top: 12px; font-size: .875rem; }

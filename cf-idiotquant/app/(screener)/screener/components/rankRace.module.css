@@ -1,0 +1,24 @@
+.race { --race-rest: var(--service-line); --race-up: var(--service-ink); --race-new: var(--service-action); --race-drop: rgb(var(--service-muted-rgb) / 55%); margin: 0; }
+.race svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 11.5px; }
+.column line { stroke: var(--service-line); stroke-width: 1; }
+.column[data-preview] line { stroke-dasharray: 3 3; }
+.column text { fill: var(--service-muted); font-size: 10.5px; font-weight: 500; }
+.column text[data-current] { fill: var(--service-ink); font-weight: 800; }
+.outLine { stroke: var(--service-line); stroke-dasharray: 2 3; }
+.outLabel { fill: var(--service-muted); font-size: 10.5px; }
+.line path { fill: none; stroke: var(--race-color); stroke-width: 2; stroke-linecap: round; }
+.line path[data-dashed] { stroke-dasharray: 5 4; }
+.line circle { fill: var(--race-color); stroke: var(--service-panel); stroke-width: 2; }
+.line[data-move="rest"] { --race-color: var(--race-rest); }
+.line[data-move="up"] { --race-color: var(--race-up); }
+.line[data-move="new"] { --race-color: var(--race-new); }
+.line[data-move="drop"] { --race-color: var(--race-drop); }
+.line:not([data-move="rest"]) path { stroke-width: 3; }
+.startName { fill: var(--service-muted); font-size: 10.5px; }
+.endName { fill: var(--service-ink); }
+.line:not([data-move="rest"]) .endName { font-weight: 800; }
+.move { fill: var(--service-muted); font-size: 10.5px; font-weight: 800; }
+.move[data-rise] { fill: var(--service-accent-ink); }
+.line [data-last] { animation: raceIn .5s ease-out both; }
+@keyframes raceIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .line [data-last] { animation: none; } }

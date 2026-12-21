@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
@@ -9,14 +9,14 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, withStar, type KeystoneId,
+    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { starNode, starNodeId, starPath, type StarNodeId } from '../starBuild';
 import { ROUTE_TERMINALS } from '../starRoutes';
 import styles from './build.module.css';
 import { StarMap } from './StarMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
-import { KeystoneSlot, type RankShift } from './KeystoneSlot';
+import { KeystoneSlot } from './KeystoneSlot';
 import type { BuildResets } from './useBuildResets';
 
 const KEYSTONE_MARKS = { taken: 'on', ready: 'ready', points: 'off', other: 'blocked', locked: 'blocked', unreachable: 'blocked' } as const;
@@ -27,14 +27,15 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, rankShiftFor, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, raceFlash, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
     countFor: (recipe: DiscoveryRecipe) => number | null;
     marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
     droppedFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => DroppedStocks;
-    rankShiftFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => RankShift;
+    raceFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => RankStep[];
+    raceFlash?: ReactNode;
     onApply: () => void;
     applyLabel?: string;
     guideRequest: number;
@@ -97,8 +98,9 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
+        barExtra={raceFlash}
         keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
-            open={keystoneOpen} onOpen={id => { setSelectedStar(null); setKeystoneOpen(id); }} onChange={onChange} rankShiftFor={rankShiftFor && (to => rankShiftFor(recipe, to))} />}
+            open={keystoneOpen} onOpen={id => { setSelectedStar(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
         map={star ? () => <><StarMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars}

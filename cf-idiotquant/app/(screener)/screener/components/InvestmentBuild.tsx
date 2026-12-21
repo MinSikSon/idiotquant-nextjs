@@ -88,7 +88,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map }: {
+    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -100,6 +100,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     countLabel?: string;
     marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
     droppedFor?: (from: Build, to: Build, full: ConditionId) => DroppedStocks;
+    barExtra?: ReactNode;
     keystone?: ReactNode;
     onCountsClick?: () => void;
     countsLabel?: string;
@@ -403,6 +404,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
+                {barExtra && <div className={styles.barRace} aria-hidden="true">{barExtra}</div>}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
