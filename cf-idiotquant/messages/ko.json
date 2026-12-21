@@ -2003,9 +2003,6 @@
     "monthlyBudget": "월 {amount}원",
     "registerAccount": "조회 계좌 등록",
     "nav": {
-      "mobileFunding": "예산·현황",
-      "mobileActivity": "실행 기록",
-      "mobileConditions": "기본 설정",
       "label": "자동매매 화면",
       "stocks": "종목 관리",
       "receipts": "주문 접수 기록",
@@ -7011,12 +7008,10 @@
     }
   },
   "balanceStockList": {
-    "groupPlanDetails": "그룹 예산·운용 현황",
     "actualRefill": "최근 실제 리필",
     "noActualRefill": "기록 없음",
     "pointsAmount": "{amount} P",
     "actualPerStock": "종목당 {amount} P",
-    "actualRefillAt": "최근 실제 리필 {date}",
     "nextCursor": "다음 순회",
     "stocks": "{count}종목",
     "stockUnit": "종목",

@@ -85,10 +85,6 @@ export default function TradingFundingPanel({ country, capital, cash, tradingAct
 
                 <div className="min-w-0 space-y-2 sm:space-y-3">
                     <p className={cn("flex items-center gap-1.5 text-xs font-bold", enabled ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-500 dark:text-neutral-400")}><Clock3 size={13} />{status}</p>
-                    <div className="rounded-xl border border-neutral-300/20 dark:border-neutral-600/20 bg-neutral-900/5 dark:bg-neutral-100/5 p-4">
-                        <p className="text-xs font-bold text-neutral-800 dark:text-neutral-100">{t("lastActual")}</p>
-                        {latest ? <><p className="mt-2 break-all text-xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">+{won(latest.buy_krw + latest.sell_krw)}</p><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t("lastDetail", { date: new Date(latest.at).toLocaleDateString(dateLocale, { timeZone: "Asia/Seoul" }), time: time(latest.at), ago: ageMinutes === 0 ? t("justNow") : t("minAgo", { minutes: ageMinutes! }), buy: won(latest.buy_krw), sell: won(latest.sell_krw) })}</p></> : <p className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("noObserved")}</p>}
-                    </div>
                     <details><summary className="min-h-11 cursor-pointer py-3 text-xs font-bold text-neutral-500 dark:text-neutral-400">{t("speedSummary")}</summary><div className="space-y-3">
                     <div className="rounded-xl border border-neutral-200 p-4 dark:border-border-subtle-dark">
                         <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t("cycleLine", { hours: country === "KR" ? "08:00–18:00" : "21:00–06:00", period: metrics.period, live: live ? t("live") : t("notLive") })}</p>
@@ -99,6 +95,10 @@ export default function TradingFundingPanel({ country, capital, cash, tradingAct
                         <p className="mt-3 text-xs font-bold text-neutral-900 dark:text-neutral-100">{t("tickRatio", { tick: pct(metrics.tickRatio), period: metrics.period, hour: pct(metrics.hourlyRatio) })}</p>
                         <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">{t("lastRate")}</p>
                         <p className="mt-2 text-xs text-rose-500 dark:text-rose-400">{t("sellRefill", { value: metrics.hasPlan ? t("perPeriod", { amount: `+${won(metrics.sellPerTick)}`, period: metrics.period }) : t("recordWait") })}</p>
+                    </div>
+                    <div className="rounded-xl border border-neutral-300/20 dark:border-neutral-600/20 bg-neutral-900/5 dark:bg-neutral-100/5 p-4">
+                        <p className="text-xs font-bold text-neutral-800 dark:text-neutral-100">{t("lastActual")}</p>
+                        {latest ? <><p className="mt-2 break-all text-xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">+{won(latest.buy_krw + latest.sell_krw)}</p><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t("lastDetail", { date: new Date(latest.at).toLocaleDateString(dateLocale, { timeZone: "Asia/Seoul" }), time: time(latest.at), ago: ageMinutes === 0 ? t("justNow") : t("minAgo", { minutes: ageMinutes! }), buy: won(latest.buy_krw), sell: won(latest.sell_krw) })}</p></> : <p className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("noObserved")}</p>}
                     </div>
                     </div></details>
                 </div>

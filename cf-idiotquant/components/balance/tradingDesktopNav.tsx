@@ -10,33 +10,14 @@ const settings = ["funding", "plan", "conditions"] as const;
 
 export type TradingDesktopView = (typeof tabs | typeof settings)[number];
 
-export default function TradingDesktopNav({ view, onChange, status, mobile }: {
+export default function TradingDesktopNav({ view, onChange, status }: {
   view: TradingDesktopView;
   onChange: (view: TradingDesktopView) => void;
   status: React.ReactNode;
-  mobile?: boolean;
 }) {
   const t = useTranslations("balanceTrading.nav");
   const setting = settings.find(id => id === view);
   const settingLabel = setting ? t(setting) : t("settings");
-  if (mobile) {
-    const active = view === "plan" ? "funding" : view === "targets" ? "receipts" : view;
-    return (
-      <nav className={styles.mobileTradingNav} aria-label={t("label")}>
-        <div className={styles.mobileTradingStatus}>{status}</div>
-        <div className={styles.mobileTradingTabs}>
-          {(["stocks", "funding", "receipts", "conditions"] as const).map(id => (
-            <button key={id} type="button" aria-pressed={active === id} onClick={() => onChange(id)}>
-              {t(id === "stocks" ? "stocks" : id === "funding" ? "mobileFunding" : id === "receipts" ? "mobileActivity" : "mobileConditions")}
-            </button>
-          ))}
-        </div>
-        {active === "receipts" && <div className={styles.mobileActivityTabs}>
-          {(["receipts", "targets"] as const).map(id => <button key={id} type="button" aria-pressed={view === id} onClick={() => onChange(id)}>{t(id === "targets" ? "targetsShort" : id)}</button>)}
-        </div>}
-      </nav>
-    );
-  }
   return (
     <nav className={styles.tradingNav} aria-label={t("label")}>
       {tabs.map(id => (

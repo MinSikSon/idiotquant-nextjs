@@ -1,12 +1,11 @@
 "use client";
 
-import styles from "./balanceTheme.module.css";
 import { DetailHelp } from "./detailHelp";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import WeightStrategyEditor from "./weightStrategyEditor";
 import type { RebalancingPolicy, RebalancingPreview, RebalancingActionHandler } from "@/lib/features/capital/rebalancing";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { QuantRule } from "@/lib/features/capital/capitalSlice";
 
 export interface GroupStrategySettings {
@@ -18,8 +17,6 @@ export interface GroupStrategySettings {
 }
 
 interface Props {
-  mobile?: boolean;
-  title?: string;
   groupRebalancing?: RebalancingPolicy | null;
   stocks?: { symbol: string; name?: string }[];
   currency?: "KRW" | "USD";
@@ -60,7 +57,7 @@ function SettingHelp({ label, help, children, className = "" }: { label: string;
   </div>;
 }
 
-export default function GroupStrategyEditor({ mobile, title, groupRebalancing, stocks = [], currency = "KRW", onPreview, onAction, groupQuantRule, accountQuantRule, groupBudget, groupSide, groupDca, tradingActive, onApply, onClose }: Props) {
+export default function GroupStrategyEditor({ groupRebalancing, stocks = [], currency = "KRW", onPreview, onAction, groupQuantRule, accountQuantRule, groupBudget, groupSide, groupDca, tradingActive, onApply, onClose }: Props) {
   const t = useTranslations("balanceGroupStrategy");
   const initial = {
     mode: groupRebalancing ? "weight" as const : groupDca ? "dca" as const : "quant" as const,
@@ -80,12 +77,6 @@ export default function GroupStrategyEditor({ mobile, title, groupRebalancing, s
   const [resetRule, setResetRule] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (mobile && element && !element.open) element.showModal();
-    return () => { if (element?.open) element.close(); };
-  }, [mobile]);
   const dca = draft.mode === "dca";
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline) || (resetRule && !!groupQuantRule && Object.keys(groupQuantRule).length > 0);
   const [accountBaseline] = useState(JSON.stringify(accountQuantRule));
@@ -128,22 +119,22 @@ export default function GroupStrategyEditor({ mobile, title, groupRebalancing, s
     }
   }
 
-  const content = (
+  return (
     <section aria-label={t("aria.edit")} className="space-y-4 border-b border-neutral-100 bg-neutral-50 p-3 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4">
       <fieldset disabled={saving} className="min-w-0 space-y-4">
-        <legend className="mb-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">{mobile ? title : t("legend")}</legend>
+        <legend className="mb-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">{t("legend")}</legend>
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label={t("aria.mode")}>
-          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)} className={`flex h-full ${mobile ? "min-h-11" : "min-h-20"} min-w-0 flex-col items-start rounded-xl border p-2 text-left sm:p-3 ${draft.mode === mode.id ? "border-brand bg-brand/10 text-brand-ink" : "border-neutral-200 bg-white text-neutral-500 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-400"}`}>
-            <span className="flex flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold sm:gap-2 sm:text-sm">{t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <span className="text-xs text-brand-ink sm:text-xs">{t("applied")}</span>}</span>
-            {!mobile && <span className="mt-1 block break-keep text-xs leading-relaxed sm:text-xs">{t(`mode.${mode.id}.desc`)}</span>}
+          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)} className={`flex h-full min-h-20 min-w-0 flex-col items-start rounded-xl border p-2 text-left sm:p-3 ${draft.mode === mode.id ? "border-brand bg-brand/10 text-brand-ink" : "border-neutral-200 bg-white text-neutral-500 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-400"}`}>
+            <span className="flex min-h-10 flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold sm:min-h-0 sm:gap-2 sm:text-sm">{t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <span className="text-xs text-brand-ink sm:text-xs">{t("applied")}</span>}</span>
+            <span className="mt-1 block break-keep text-xs leading-relaxed sm:text-xs">{t(`mode.${mode.id}.desc`)}</span>
           </button>)}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-xs dark:border-border-subtle-dark dark:bg-surface-dark-canvas" aria-live="polite">
           <span>{t("current", { mode: t(`mode.${baseline.mode}.label`), state: tradingActive ? "ON" : "OFF" })}</span>
           <span className="font-bold text-brand-ink">{dirty ? t("dirty") : t("saved")}</span>
-          <p className="w-full text-neutral-500 dark:text-neutral-400">{mobile ? t(`mode.${draft.mode}.desc`) : t("tabNote")}</p>
+          <p className="w-full text-neutral-500 dark:text-neutral-400">{t("tabNote")}</p>
         </div>
-        {draft.mode === "weight" ? <WeightStrategyEditor footerClassName={mobile ? styles.mobileSettingsFooter : undefined} onAction={onAction} onBusyChange={setSaving} policy={groupRebalancing} stocks={stocks} currency={currency} stale={stale} onPreview={onPreview} onClose={onClose} onApply={async rebalancing => { await onApply({ quant_rule: groupQuantRule ?? null, budget_krw: groupBudget ?? null, side: groupSide, dca: groupDca, rebalancing }); onClose(); }} /> : <>
+        {draft.mode === "weight" ? <WeightStrategyEditor onAction={onAction} onBusyChange={setSaving} policy={groupRebalancing} stocks={stocks} currency={currency} stale={stale} onPreview={onPreview} onClose={onClose} onApply={async rebalancing => { await onApply({ quant_rule: groupQuantRule ?? null, budget_krw: groupBudget ?? null, side: groupSide, dca: groupDca, rebalancing }); onClose(); }} /> : <>
           <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
             <span>{dca ? t("dcaIntro") : t("quantIntro")}</span>
             <DetailHelp label={dca ? t("helpDca") : t("helpQuant")}>
@@ -162,7 +153,7 @@ export default function GroupStrategyEditor({ mobile, title, groupRebalancing, s
             {draft.side === "buy" && <SettingHelp label={t("count")} help={t("countHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("count")}</span><input className={inputClass} type="number" min={1} max={200} step={1} value={draft.count} placeholder={t("accountDefault", { value: accountQuantRule?.active_count ?? 20 })} onChange={event => setField("count", event.target.value)} /></label></SettingHelp>}
             {!dca && draft.side === "buy" && <SettingHelp label={t("ncav")} help={t("ncavHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("ncav")}</span><input className={inputClass} type="number" min={0} step="any" value={draft.ncav} placeholder={t("accountDefault", { value: accountQuantRule?.ncav_ratio ?? 1 })} onChange={event => setField("ncav", event.target.value)} /></label></SettingHelp>}
           </div>
-          {draft.side === "buy" && <details open={!mobile} className="rounded-xl border border-neutral-200 p-3 dark:border-border-subtle-dark">
+          {draft.side === "buy" && <details open className="rounded-xl border border-neutral-200 p-3 dark:border-border-subtle-dark">
             <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("details")}</summary>
             <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">{t("detailsNote")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -181,7 +172,7 @@ export default function GroupStrategyEditor({ mobile, title, groupRebalancing, s
             <p>{error}</p>
             {error.includes("계좌 주문 처리 중")  && <p>{t("lockedHelp")}</p>}
           </div>}
-        {draft.mode !== "weight" && <div className={mobile ? styles.mobileSettingsFooter : "flex flex-wrap justify-end gap-2"}>
+        {draft.mode !== "weight" && <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className={buttonClass} onClick={() => { setDraft(previous => ({ ...previous, budget: "", count: "", ncav: "", details: Object.fromEntries(selectionFields.map(({ key }) => [key, ""])), warrants: "", keywordMode: "inherit", keywords: "" })); setResetRule(true); setError(""); }}>{t("resetBtn")}</button>
           <button type="button" className={buttonClass} onClick={() => { setDraft(baseline); setResetRule(false); setError(""); }} disabled={!dirty}>{t("cancelChanges")}</button>
           <button type="button" className={buttonClass} onClick={onClose}>{t("close")}</button>
@@ -192,5 +183,4 @@ export default function GroupStrategyEditor({ mobile, title, groupRebalancing, s
       </fieldset>
     </section>
   );
-  return mobile ? <dialog ref={dialog} aria-label={t("aria.edit")} className={styles.mobileSettingsDialog} onCancel={event => { event.preventDefault(); if (!saving) onClose(); }}>{content}</dialog> : content;
 }
