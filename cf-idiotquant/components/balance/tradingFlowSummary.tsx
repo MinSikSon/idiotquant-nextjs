@@ -23,11 +23,12 @@ interface Props {
   onToggleTrading?: () => void;
   togglePending?: boolean;
   className?: string;
+  compact?: boolean;
 }
 
 export default function TradingFlowSummary({
   country, tradingActive, groups, stockList, budget,
-  onToggleTrading, togglePending, className,
+  onToggleTrading, togglePending, className, compact,
 }: Props) {
   const t = useTranslations("balanceTrading.flow");
   const won = useWon();
@@ -62,6 +63,13 @@ export default function TradingFlowSummary({
   if (quantGroups) condBits.push(t("quantGroups", { count: quantGroups }));
   if (dcaGroups) condBits.push(t("dcaGroups", { count: dcaGroups }));
 
+  if (compact) {
+    return <details className={cn("rounded-lg border border-neutral-200 px-2 dark:border-border-subtle-dark", className)}>
+      <summary className="min-h-11 cursor-pointer py-3 text-xs font-semibold">{t("steps")}{!ready && <span className="ml-2 text-amber-700 dark:text-amber-400">{t("idle")}</span>}</summary>
+      {!ready && <p className="pb-2 text-xs text-amber-700 dark:text-amber-400">{t("needs", { items: missing.join(", ") })}</p>}
+      <dl className="space-y-1 pb-3 text-xs">{steps.map(step => <div key={step.key} className="flex items-center justify-between gap-2"><dt>{step.label}</dt><dd className="text-right tabular-nums">{step.detail}</dd></div>)}</dl>
+    </details>;
+  }
   return (
     <div className={cn(
       "rounded-2xl border p-2 md:p-5",
