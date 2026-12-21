@@ -483,7 +483,7 @@ export function readDiscoveryCode(code: string | null) {
 
 export const DISCOVERY_PRESETS = STRATEGY_PRESETS_CLIENT.filter(preset => isDiscoveryStrategy(preset.id));
 
-const PROGRESSION_REQUIREMENTS: Record<DiscoveryStrategy, Partial<Build>> = {
+const LEGACY_PROGRESSION_REQUIREMENTS: Record<DiscoveryStrategy, Partial<Build>> = {
     near_ncav: { pbr: 4, ncav: 1 },
     ncav: { pbr: 4, ncav: 4 },
     low_pbr: { pbr: 6 },
@@ -495,12 +495,30 @@ const PROGRESSION_REQUIREMENTS: Record<DiscoveryStrategy, Partial<Build>> = {
     balanced_value: { pbr: 1, per: 1, profit: 1 },
 };
 
+const NEW_PROGRESSION_REQUIREMENTS = {
+    graham_net_net: { pbr: 4, ncav: 9 },
+    extreme_value: { per: 11, pbr: 6 },
+    contrarian_value: { mktcap: 1, liquid: 1, w52: 5, pbr: 1 },
+    profitable_bottom: { mktcap: 1, liquid: 1, w52: 7, profit: 1 },
+    cash_quality: { profit: 1, roe: 6, cash: 1 },
+    high_return_value: { profit: 1, roe: 11, per: 6 },
+    asset_quality: { pbr: 4, profit: 1, roe: 6 },
+    defensive_value: { clean: 1, outlier: 1, per: 4, pbr: 1 },
+    margin_of_safety: { pbr: 4, graham: 1, ncav: 4, profit: 1 },
+} satisfies Record<string, Partial<Build>>;
+
+const PROGRESSION_REQUIREMENTS = { ...LEGACY_PROGRESSION_REQUIREMENTS, ...NEW_PROGRESSION_REQUIREMENTS };
+export type CollectionStrategy = keyof typeof PROGRESSION_REQUIREMENTS;
+
+export const strategyDiscoveryReward = (id: CollectionStrategy) => Object.hasOwn(LEGACY_PROGRESSION_REQUIREMENTS, id) ? 2 : 1;
+
 const hasRequirements = (build: Build, required: Partial<Build>) =>
     Object.entries(required).every(([id, level]) => conditionLevel(build, id as ConditionId) >= level!);
 
 export function progressionRecords(recipe: DiscoveryRecipe) {
-    return (Object.keys(PROGRESSION_REQUIREMENTS) as DiscoveryStrategy[]).map(id => {
-        const required = recipe.progression ? PROGRESSION_REQUIREMENTS[id] : startingConditions(id);
+    const ids = recipe.progression ? Object.keys(PROGRESSION_REQUIREMENTS) : Object.keys(LEGACY_PROGRESSION_REQUIREMENTS);
+    return (ids as CollectionStrategy[]).map(id => {
+        const required = recipe.progression ? PROGRESSION_REQUIREMENTS[id] : startingConditions(id as DiscoveryStrategy);
         const requirements = DISCOVERY_SKILLS.flatMap(skill => {
             const level = conditionLevel(required, skill.id);
             return level > 0 ? [{ id: skill.id, level }] : [];
@@ -511,9 +529,11 @@ export function progressionRecords(recipe: DiscoveryRecipe) {
 }
 
 export function progressionRewards(recipe: DiscoveryRecipe) {
-    const discovered = progressionRecords(recipe).filter(record => record.revealed).length;
+    const revealed = progressionRecords(recipe).filter(record => record.revealed);
+    const discovered = revealed.length;
+    const discoveryPoints = revealed.reduce((sum, record) => sum + strategyDiscoveryReward(record.id), 0);
     const skilled = DISCOVERY_SKILLS.filter(skill => conditionLevel(recipe.build, skill.id) > 0).length;
-    return { discovered, skilled, earned: 2 * discovered + (skilled >= 3 ? 1 : 0) + (discovered >= 3 ? 2 : 0) + (discovered >= 6 ? 4 : 0) };
+    return { discovered, skilled, earned: discoveryPoints + (skilled >= 3 ? 1 : 0) + (discovered >= 3 ? 2 : 0) + (discovered >= 6 ? 4 : 0) };
 }
 
 export function canReachProgression(target: Build, base: number, targetPoints = discoveryPoints(target)) {

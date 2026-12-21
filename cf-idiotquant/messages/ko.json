@@ -7662,6 +7662,124 @@
     "recordOpen": "기록 공개",
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "기록을 열려면 1포인트가 더 필요합니다.",
+    "collectionSource": {
+      "sourceHeading": "출처와 적용 방식",
+      "adapted": "원전 변형",
+      "research": "연구 참고",
+      "custom": "자체 조합",
+      "reference": "참고 자료 읽기",
+      "rewardSplit": "기존 9종 2P · 신규 9종 1P"
+    },
+    "collectionStrategies": {
+      "near_ncav": {
+        "name": "NCAV 근접",
+        "source": "그레이엄·도드 · 증권분석 (1934)",
+        "description": "순유동자산가치에 가까운 가격의 기업을 찾습니다.",
+        "detail": "그레이엄의 고전적 기준은 NCAV/시총 1.5 이상입니다. 0.7 이상과 PBR 0.7 이하는 자체 응용입니다."
+      },
+      "ncav": {
+        "name": "NCAV",
+        "source": "그레이엄·도드 · 증권분석 (1934)",
+        "description": "유동자산에서 총부채를 뺀 금액이 시가총액 이상인 기업을 찾습니다.",
+        "detail": "고전적 넷넷은 NCAV/시총 1.5 이상을 요구합니다. 여기서는 1.0 이상과 PBR 0.7 이하를 사용합니다."
+      },
+      "low_pbr": {
+        "name": "저PBR",
+        "source": "파마·프렌치 · 기대 주식 수익률의 횡단면 (1992)",
+        "description": "순자산에 비해 주가가 낮은 기업을 찾습니다.",
+        "detail": "장부가치 대비 가격의 연구를 참고했습니다. PBR 0.5 이하라는 문턱은 서비스 자체 기준입니다."
+      },
+      "low_per": {
+        "name": "저PER",
+        "source": "산조이 바수 · PER과 주식 투자성과 (1977)",
+        "description": "이익 대비 주가가 낮은 흑자 기업을 찾습니다.",
+        "detail": "저PER 연구를 참고했습니다. PER 10 이하와 PBR 1 이하 기준은 서비스에서 정했습니다."
+      },
+      "s_rim": {
+        "name": "S-RIM",
+        "source": "사경인 · 재무제표 모르면 주식투자 절대로 하지마라 (2020 개정판)",
+        "description": "장부가와 자기자본수익률을 함께 봅니다.",
+        "detail": "원전의 S-RIM은 자기자본에 초과이익의 현재가치를 더합니다. 이 카드는 ROE 5% 이상과 저PBR을 이용한 간소화 조합입니다."
+      },
+      "graham_number": {
+        "name": "그레이엄",
+        "source": "벤저민 그레이엄 · 현명한 투자자, 14장 (1973 개정판)",
+        "description": "이익과 순자산을 함께 고려해 저평가 기업을 찾습니다.",
+        "detail": "원전의 방어적 투자자 기준 중 PER×PBR 22.5 기준을 참고했습니다. 전체 재무 안전성 조건을 모두 적용한 것은 아닙니다."
+      },
+      "magic_formula": {
+        "name": "마법공식",
+        "source": "조엘 그린블라트 · 주식시장을 이기는 작은 책 (2005)",
+        "description": "이익을 잘 내면서 이익 대비 주가가 낮은 기업을 찾습니다.",
+        "detail": "원전은 EBIT/EV와 EBIT/(순운전자본+순유형자산)의 순위를 결합합니다. 여기서는 PER과 ROE로 간소화하고 PBR 조건을 더했습니다."
+      },
+      "quality_value": {
+        "name": "퀄리티",
+        "source": "MSCI · Quality Indexes Methodology (2014)",
+        "description": "자기자본으로 높은 이익을 내는 흑자 기업을 찾습니다.",
+        "detail": "MSCI는 ROE, 부채비율, 이익 변동성을 함께 고려합니다. 이 별자리는 ROE 15% 이상과 흑자를 사용합니다."
+      },
+      "balanced_value": {
+        "name": "균형가치",
+        "source": "idiotquant · 그레이엄의 가치 기준 참고",
+        "description": "순자산과 이익에 비해 주가가 낮은 기업을 찾습니다.",
+        "detail": "PER 15 이하와 PBR 1 이하를 결합한 자체 조합입니다."
+      },
+      "graham_net_net": {
+        "name": "그레이엄 넷넷",
+        "source": "그레이엄·도드 · 증권분석 (1934)",
+        "description": "순유동자산가치가 시가총액의 1.5배 이상인 기업을 찾습니다.",
+        "detail": "그레이엄은 순유동자산가치의 3분의 2 이하에 매수했습니다. PBR 0.7 이하는 자체 추가 조건입니다."
+      },
+      "extreme_value": {
+        "name": "극단적 저평가",
+        "source": "idiotquant · 가치투자 응용",
+        "description": "이익과 순자산 대비 가격이 매우 낮은 기업을 찾습니다.",
+        "detail": "PER 5 이하와 PBR 0.5 이하를 결합했습니다. 낮은 배수의 원인도 확인해야 합니다."
+      },
+      "contrarian_value": {
+        "name": "역발상 가치주",
+        "source": "idiotquant · 자체 조합",
+        "description": "52주 가격 범위 하단에 있고 PBR이 낮은 기업을 찾습니다.",
+        "detail": "52주 위치 30% 이하, 저PBR, 시총과 거래대금 하한을 결합한 자체 기준입니다."
+      },
+      "profitable_bottom": {
+        "name": "바닥의 흑자기업",
+        "source": "idiotquant · 자체 조합",
+        "description": "52주 가격 범위 하단에서 흑자 기업을 찾습니다.",
+        "detail": "52주 위치 20% 이하, 흑자, 시총과 거래대금 하한을 결합합니다."
+      },
+      "cash_quality": {
+        "name": "현금흐름 우량주",
+        "source": "idiotquant · 퀄리티 투자 응용",
+        "description": "수익성이 높고 현금 소진 위험을 피하는 기업을 찾습니다.",
+        "detail": "ROE 10% 이상과 흑자, 현금 소진 제외를 결합합니다. 현금흐름 자체의 수익률을 계산하는 전략은 아닙니다."
+      },
+      "high_return_value": {
+        "name": "고수익 저평가",
+        "source": "idiotquant · 가치와 수익성 조합",
+        "description": "ROE가 높으면서 이익 대비 주가가 낮은 기업을 찾습니다.",
+        "detail": "ROE 15% 이상과 PER 10 이하, 흑자를 결합한 자체 기준입니다."
+      },
+      "asset_quality": {
+        "name": "자산가치 우량주",
+        "source": "idiotquant · 가치와 수익성 조합",
+        "description": "자산 대비 주가가 낮고 자본 효율이 높은 기업을 찾습니다.",
+        "detail": "PBR 0.7 이하, ROE 10% 이상, 흑자를 결합합니다."
+      },
+      "defensive_value": {
+        "name": "방어적 가치주",
+        "source": "idiotquant · 방어적 투자 응용",
+        "description": "낮은 가격 배수와 거래 상태를 함께 확인합니다.",
+        "detail": "관리·정지 및 극단값 제외와 PER 12 이하, PBR 1 이하를 결합한 자체 기준입니다."
+      },
+      "margin_of_safety": {
+        "name": "안전마진",
+        "source": "idiotquant · 그레이엄의 안전마진 응용",
+        "description": "이익과 순자산, 순유동자산을 함께 고려합니다.",
+        "detail": "그레이엄 수와 NCAV 1 이상, PBR 0.7 이하, 흑자를 결합한 자체 조합입니다."
+      }
+    },
     "recordClues": {
       "ncav": "청산가치보다 싼 기업",
       "low_pbr": "장부 순자산에 비해 주가가 낮은 기업",

@@ -7662,6 +7662,124 @@
     "recordOpen": "Record opened",
     "recordLevel": "{name} Lv. {level}",
     "recordOnePoint": "One more point opens this record.",
+    "collectionSource": {
+      "sourceHeading": "Source and adaptation",
+      "adapted": "Adapted",
+      "research": "Research-based",
+      "custom": "Original",
+      "reference": "Read reference",
+      "rewardSplit": "Original 9: 2P · New 9: 1P"
+    },
+    "collectionStrategies": {
+      "near_ncav": {
+        "name": "Near NCAV",
+        "source": "Graham & Dodd · Security Analysis (1934)",
+        "description": "Find companies priced near net current asset value.",
+        "detail": "The classic net-net threshold is NCAV/market cap ≥ 1.5. The 0.7 minimum and P/B cap are adaptations."
+      },
+      "ncav": {
+        "name": "NCAV",
+        "source": "Graham & Dodd · Security Analysis (1934)",
+        "description": "Find companies whose current assets minus total liabilities cover their market cap.",
+        "detail": "Classic net-net uses NCAV/market cap ≥ 1.5. This build uses ≥ 1.0 and P/B ≤ 0.7."
+      },
+      "low_pbr": {
+        "name": "Low P/B",
+        "source": "Fama & French · The Cross-Section of Expected Stock Returns (1992)",
+        "description": "Find companies with low prices relative to book equity.",
+        "detail": "The study examines book-to-market equity. P/B ≤ 0.5 is our own threshold."
+      },
+      "low_per": {
+        "name": "Low P/E",
+        "source": "S. Basu · Investment Performance and Price-Earnings Ratios (1977)",
+        "description": "Find profitable firms priced cheaply relative to earnings.",
+        "detail": "Basu studied earnings multiples. P/E ≤ 10 and P/B ≤ 1 are our thresholds."
+      },
+      "s_rim": {
+        "name": "S-RIM",
+        "source": "Sa Gyeong-in · Never Invest Without Understanding Financial Statements (2020 ed.)",
+        "description": "Consider book value alongside return on equity.",
+        "detail": "S-RIM adds the present value of residual income to equity. The card simplifies this to ROE ≥ 5% and low P/B."
+      },
+      "graham_number": {
+        "name": "Graham",
+        "source": "Benjamin Graham · The Intelligent Investor, ch. 14 (1973 ed.)",
+        "description": "Consider earnings and book equity together.",
+        "detail": "This uses the 22.5 P/E × P/B guideline from the defensive investor criteria. The full financial-strength screen is broader."
+      },
+      "magic_formula": {
+        "name": "Magic Formula",
+        "source": "Joel Greenblatt · The Little Book That Beats the Market (2005)",
+        "description": "Find profitable companies priced cheaply relative to earnings.",
+        "detail": "The original ranks EBIT/EV and EBIT/(net working capital + net fixed assets). This build uses P/E, ROE and a P/B cap."
+      },
+      "quality_value": {
+        "name": "Quality",
+        "source": "MSCI · Quality Indexes Methodology (2014)",
+        "description": "Find profitable firms with high returns on equity.",
+        "detail": "MSCI combines ROE, leverage and earnings variability. This build uses ROE ≥ 15% and positive earnings."
+      },
+      "balanced_value": {
+        "name": "Balanced Value",
+        "source": "idiotquant · Inspired by Graham",
+        "description": "Find companies priced modestly relative to equity and earnings.",
+        "detail": "Our own combination of P/E ≤ 15 and P/B ≤ 1."
+      },
+      "graham_net_net": {
+        "name": "Graham Net-Net",
+        "source": "Graham & Dodd · Security Analysis (1934)",
+        "description": "Find companies with NCAV at least 1.5 times market cap.",
+        "detail": "Graham bought at two-thirds of NCAV or less. Our P/B ≤ 0.7 cap is an additional condition."
+      },
+      "extreme_value": {
+        "name": "Extreme Value",
+        "source": "idiotquant · Value investing",
+        "description": "Find companies at deep discounts to earnings and book equity.",
+        "detail": "Combines P/E ≤ 5 and P/B ≤ 0.5. Investigate why a multiple is so low."
+      },
+      "contrarian_value": {
+        "name": "Contrarian Value",
+        "source": "idiotquant · Original combination",
+        "description": "Find low-P/B companies near the bottom of their 52-week range.",
+        "detail": "Combines 52-week range position ≤ 30%, low P/B and size and turnover floors."
+      },
+      "profitable_bottom": {
+        "name": "Profitable Bottom",
+        "source": "idiotquant · Original combination",
+        "description": "Find profitable firms near the bottom of their 52-week range.",
+        "detail": "Combines 52-week position ≤ 20%, profitability and size and turnover floors."
+      },
+      "cash_quality": {
+        "name": "Cash Quality",
+        "source": "idiotquant · Quality investing",
+        "description": "Find profitable firms while filtering known cash-burn risks.",
+        "detail": "Combines ROE ≥ 10%, positive earnings and cash-burn exclusion. It does not calculate a cash-flow yield."
+      },
+      "high_return_value": {
+        "name": "High Return Value",
+        "source": "idiotquant · Value and profitability",
+        "description": "Find high-ROE companies priced modestly relative to earnings.",
+        "detail": "Our own combination of ROE ≥ 15%, P/E ≤ 10 and positive earnings."
+      },
+      "asset_quality": {
+        "name": "Asset Quality",
+        "source": "idiotquant · Value and profitability",
+        "description": "Find low-P/B companies with strong capital efficiency.",
+        "detail": "Combines P/B ≤ 0.7, ROE ≥ 10% and positive earnings."
+      },
+      "defensive_value": {
+        "name": "Defensive Value",
+        "source": "idiotquant · Defensive investing",
+        "description": "Combine low valuation multiples with listing-status checks.",
+        "detail": "Combines listing and outlier exclusions with P/E ≤ 12 and P/B ≤ 1."
+      },
+      "margin_of_safety": {
+        "name": "Margin of Safety",
+        "source": "idiotquant · Inspired by Graham",
+        "description": "Consider earnings, book equity and net current assets together.",
+        "detail": "Our own combination of Graham valuation, NCAV ≥ 1, P/B ≤ 0.7 and positive earnings."
+      }
+    },
     "recordClues": {
       "ncav": "A company priced below its liquidation value",
       "low_pbr": "A low price relative to book value",

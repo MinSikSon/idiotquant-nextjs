@@ -7662,6 +7662,124 @@
     "recordOpen": "記録公開",
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "あと1ポイントで記録が開きます。",
+    "collectionSource": {
+      "sourceHeading": "出典と適用方法",
+      "adapted": "原典の応用",
+      "research": "研究を参考",
+      "custom": "独自の組み合わせ",
+      "reference": "参考資料を読む",
+      "rewardSplit": "既存9種 2P · 新規9種 1P"
+    },
+    "collectionStrategies": {
+      "near_ncav": {
+        "name": "NCAV近接",
+        "source": "グレアム・ドッド · 証券分析 (1934)",
+        "description": "純流動資産価値に近い価格の企業を探します。",
+        "detail": "古典的な基準はNCAV/時価総額1.5以上です。0.7以上とPBR上限は独自の応用です。"
+      },
+      "ncav": {
+        "name": "NCAV",
+        "source": "グレアム・ドッド · 証券分析 (1934)",
+        "description": "流動資産から総負債を引いた額が時価総額以上の企業を探します。",
+        "detail": "古典的な基準は1.5以上です。このビルドは1.0以上とPBR0.7以下を使います。"
+      },
+      "low_pbr": {
+        "name": "低PBR",
+        "source": "ファーマ・フレンチ · The Cross-Section of Expected Stock Returns (1992)",
+        "description": "純資産に対して株価が低い企業を探します。",
+        "detail": "簿価時価比率の研究を参考にしています。PBR0.5以下は独自の基準です。"
+      },
+      "low_per": {
+        "name": "低PER",
+        "source": "S. バスー · PERと株式投資成績 (1977)",
+        "description": "利益に対して株価が低い黒字企業を探します。",
+        "detail": "低PER研究を参考にしています。PER10以下、PBR1以下は独自の基準です。"
+      },
+      "s_rim": {
+        "name": "S-RIM",
+        "source": "サ・ギョンイン · 財務諸表を知らずに株式投資をするな (2020年改訂版)",
+        "description": "簿価と自己資本利益率を合わせて見ます。",
+        "detail": "原典は自己資本に超過利益の現在価値を加えます。ここではROE5%以上と低PBRで簡略化しています。"
+      },
+      "graham_number": {
+        "name": "グレアム",
+        "source": "ベンジャミン・グレアム · 賢明なる投資家 第14章 (1973年版)",
+        "description": "利益と純資産を合わせて割安企業を探します。",
+        "detail": "防衛的投資家のPER×PBR22.5基準を参考にしています。原典には他の財務健全性条件もあります。"
+      },
+      "magic_formula": {
+        "name": "マジック・フォーミュラ",
+        "source": "ジョエル・グリーンブラット · 株式市場を打ち負かす小さな本 (2005)",
+        "description": "利益を稼ぎ、利益に対して株価が低い企業を探します。",
+        "detail": "原典はEBIT/EVとEBIT/(純運転資本＋純固定資産)の順位を組み合わせます。ここではPER・ROE・PBRを使います。"
+      },
+      "quality_value": {
+        "name": "クオリティ",
+        "source": "MSCI · Quality Indexes Methodology (2014)",
+        "description": "自己資本で高い利益を生む黒字企業を探します。",
+        "detail": "MSCIはROE、負債比率、利益変動性を考慮します。ここではROE15%以上と黒字を使います。"
+      },
+      "balanced_value": {
+        "name": "バランス価値",
+        "source": "idiotquant · グレアムの価値基準を参考",
+        "description": "純資産と利益に対して株価が低い企業を探します。",
+        "detail": "PER15以下とPBR1以下の独自の組み合わせです。"
+      },
+      "graham_net_net": {
+        "name": "グレアム・ネットネット",
+        "source": "グレアム・ドッド · 証券分析 (1934)",
+        "description": "NCAVが時価総額の1.5倍以上の企業を探します。",
+        "detail": "グレアムはNCAVの3分の2以下で購入しました。PBR0.7以下は独自の追加条件です。"
+      },
+      "extreme_value": {
+        "name": "極端な割安",
+        "source": "idiotquant · バリュー投資の応用",
+        "description": "利益と純資産に対して非常に低い価格の企業を探します。",
+        "detail": "PER5以下とPBR0.5以下の組み合わせです。低い倍率の理由も確認します。"
+      },
+      "contrarian_value": {
+        "name": "逆張りバリュー",
+        "source": "idiotquant · 独自の組み合わせ",
+        "description": "52週の価格範囲の下部にありPBRが低い企業を探します。",
+        "detail": "52週位置30%以下、低PBR、時価総額と売買代金の下限を組み合わせます。"
+      },
+      "profitable_bottom": {
+        "name": "底値の黒字企業",
+        "source": "idiotquant · 独自の組み合わせ",
+        "description": "52週の価格範囲の下部にある黒字企業を探します。",
+        "detail": "52週位置20%以下、黒字、時価総額と売買代金の下限を組み合わせます。"
+      },
+      "cash_quality": {
+        "name": "キャッシュフロー優良株",
+        "source": "idiotquant · クオリティ投資の応用",
+        "description": "収益性が高く現金消耗リスクを避ける企業を探します。",
+        "detail": "ROE10%以上、黒字、現金消耗企業の除外を組み合わせます。"
+      },
+      "high_return_value": {
+        "name": "高収益割安",
+        "source": "idiotquant · 価値と収益性の組み合わせ",
+        "description": "ROEが高く利益に対して株価が低い企業を探します。",
+        "detail": "ROE15%以上、PER10以下、黒字の独自の組み合わせです。"
+      },
+      "asset_quality": {
+        "name": "資産価値優良株",
+        "source": "idiotquant · 価値と収益性の組み合わせ",
+        "description": "資産に対して株価が低く資本効率が高い企業を探します。",
+        "detail": "PBR0.7以下、ROE10%以上、黒字を組み合わせます。"
+      },
+      "defensive_value": {
+        "name": "防衛的バリュー",
+        "source": "idiotquant · 防衛的投資の応用",
+        "description": "低い価格倍率と取引状態を合わせて確認します。",
+        "detail": "管理・停止銘柄と外れ値の除外、PER12以下、PBR1以下を組み合わせます。"
+      },
+      "margin_of_safety": {
+        "name": "安全域",
+        "source": "idiotquant · グレアムの安全域を応用",
+        "description": "利益、純資産、純流動資産を合わせて考慮します。",
+        "detail": "グレアム数、NCAV1以上、PBR0.7以下、黒字の独自の組み合わせです。"
+      }
+    },
     "recordClues": {
       "ncav": "清算価値より安い企業",
       "low_pbr": "純資産に比べて株価が安い企業",
