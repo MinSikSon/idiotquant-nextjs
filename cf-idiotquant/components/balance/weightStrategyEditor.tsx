@@ -14,14 +14,13 @@ interface Props {
   onPreview?: (policy: RebalancingPolicy) => Promise<RebalancingPreview>;
   onAction?: RebalancingActionHandler;
   onClose: () => void;
-  footerClassName?: string;
   onBusyChange?: (busy: boolean) => void;
 }
 const inputClass = "min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base dark:border-border-subtle-dark dark:bg-surface-dark-canvas";
 const buttonClass = "service-button min-h-11 border border-neutral-200 px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 dark:border-border-subtle-dark";
 const reasonKeys = ["planned", "within_tolerance", "buy_only", "below_one_share", "insufficient_cash", "not_sellable", "below_minimum"];
 
-export default function WeightStrategyEditor({ policy, stocks, currency, stale, onApply, onPreview, onAction, onClose, onBusyChange, footerClassName }: Props) {
+export default function WeightStrategyEditor({ policy, stocks, currency, stale, onApply, onPreview, onAction, onClose, onBusyChange }: Props) {
   const t = useTranslations("balanceWeight");
   const locale = useLocale();
   const dateLocale = locale === "ko" ? "ko-KR" : locale;
@@ -93,7 +92,7 @@ export default function WeightStrategyEditor({ policy, stocks, currency, stale, 
     <p className="text-xs text-neutral-500">{t("cashNote")}</p>
     <p className="text-xs text-neutral-500">{t("buyOnlyNote")}</p>
     {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
-    <div className={footerClassName ?? "flex flex-wrap justify-end gap-2"}>
+    <div className="flex flex-wrap justify-end gap-2">
       <button type="button" className={buttonClass} onClick={onClose}>{t("close")}</button>
       <button type="button" className={buttonClass} disabled={!valid || stale || busy !== null || !onPreview} onClick={() => run("preview")}>{busy === "preview" ? t("previewing") : t("preview")}</button>
       <button type="button" className={`${buttonClass} bg-brand text-brand-on`} disabled={!valid || stale || !changed || busy !== null} onClick={() => run("save")}>{busy === "save" ? t("saving") : t("apply")}</button>

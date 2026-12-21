@@ -2003,9 +2003,6 @@
     "monthlyBudget": "月{amount}",
     "registerAccount": "照会口座を登録",
     "nav": {
-      "mobileFunding": "予算・状況",
-      "mobileActivity": "実行履歴",
-      "mobileConditions": "基本設定",
       "label": "自動売買画面",
       "stocks": "銘柄管理",
       "receipts": "注文受付記録",
@@ -7011,12 +7008,10 @@
     }
   },
   "balanceStockList": {
-    "groupPlanDetails": "グループ予算・運用状況",
     "actualRefill": "直近の実績補充",
     "noActualRefill": "記録なし",
     "pointsAmount": "{amount} P",
     "actualPerStock": "銘柄あたり {amount} P",
-    "actualRefillAt": "直近の実績補充 {date}",
     "nextCursor": "次の巡回",
     "stocks": "{count}銘柄",
     "stockUnit": "銘柄",

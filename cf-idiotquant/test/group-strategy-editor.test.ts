@@ -23,13 +23,11 @@ function editor(overrides: Record<string, unknown> = {}) {
   const output = { exports: {} as any };
   runInNewContext(editorScript, { exports: output.exports, require(name: string) {
     if (name === "next-intl") return koreanIntl;
-    if (name === "./balanceTheme.module.css") return { default: {} };
     if (name === "./detailHelp") return { DetailHelp: () => null };
     if (name === "./weightStrategyEditor") return { default: () => null };
     if (name !== "react") return require(name);
     return {
       useState(initial: unknown) { const index = cursor++; if (!(index in states)) states[index] = initial; return [states[index], (next: any) => { states[index] = typeof next === "function" ? next(states[index]) : next; }]; },
-      useEffect() {},
       useRef(initial: unknown) { const index = cursor++; return states[index] ??= { current: initial }; },
     };
   } });

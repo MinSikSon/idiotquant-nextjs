@@ -364,15 +364,15 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
 
   const tradingStatusHeader = <TradingProgressHeader compact={compactDesktop} country="US" capital={usCapital} tradingActive={tradingStatus.US} />;
   const funding = <TradingFundingPanel country="US" capital={usCapital} cash={tradingCash("US", kiBalance)} tradingActive={tradingStatus.US} live={autoRefresh} />;
-  const flow = <TradingFlowSummary compact={mobile && compactDesktop}
+  const plan = <>
+              <TradingFlowSummary
                 country="US"
                 tradingActive={tradingStatus.US}
                 groups={usCapital.groups ?? []}
                 stockList={usCapital.stock_list ?? []}
                 quantRule={usQuantRule?.rule}
                 className="mb-2 md:mb-5"
-              />;
-  const plan = <>{flow}
+              />
               <TradingCyclePanel country="US" tradingActive={tradingStatus.US} capital={usCapital} activity={usActivity} />
   </>;
   const conditions = <>
@@ -658,14 +658,14 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
           node: hasCapital ? (
             <SectionPanel id="section-stocks" className="rounded-none border-x-0 px-0 sm:px-0 md:px-0">
               {compactDesktop ? (
-                <TradingDesktopNav view={tradingView} onChange={setTradingView} status={tradingStatusHeader} mobile={mobile} />
+                <TradingDesktopNav view={tradingView} onChange={setTradingView} status={tradingStatusHeader} />
               ) : tradingStatusHeader}
               <TradingMobileWorkspace
                 desktop={compactDesktop}
                 showStocks={tradingView === "stocks"}
                 overview={<>{funding}{plan}</>}
               >
-              <StockListTable key={balanceKey} compactDesktop={compactDesktop && !mobile} mobileWorkspace={compactDesktop && mobile} renderGroupPlan={id => <TradingCyclePanel country="US" tradingActive={tradingStatus.US} capital={usCapital} activity={usActivity} groupId={id} />} requestedGroup={requestedGroup} onSelectGroup={setRequestedGroup} currency="USD" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
+              <StockListTable key={balanceKey} compactDesktop={compactDesktop} requestedGroup={requestedGroup} onSelectGroup={setRequestedGroup} currency="USD" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
                 data={usCapital}
                 kakaoTotal={kakaoTotal}
                 doTokenPlusAll={doTokenPlusAll}
@@ -693,8 +693,8 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
               />
               </TradingMobileWorkspace>
               {compactDesktop && <>
-                <div hidden={tradingView !== "funding" && !(mobile && tradingView === "plan")} className="p-2">{funding}{mobile && <>{flow}<TradingCyclePanel country="US" tradingActive={tradingStatus.US} capital={usCapital} activity={usActivity} summaryOnly /></>}</div>
-                <div hidden={mobile || tradingView !== "plan"} className="p-2" onClick={event => {
+                <div hidden={tradingView !== "funding"} className="p-2">{funding}</div>
+                <div hidden={tradingView !== "plan"} className="p-2" onClick={event => {
                   const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#trading-pool-"]');
                   if (!link) return;
                   event.preventDefault();
