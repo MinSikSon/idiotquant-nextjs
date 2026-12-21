@@ -7959,7 +7959,7 @@
       "w52": "오리온",
       "china": "작은개"
     },
-    "keystoneLockedBy": "{name}으로 잠김"
+    "keystoneLockChip": "{count}계열 잠김"
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",

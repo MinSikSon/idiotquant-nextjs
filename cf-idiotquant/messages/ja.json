@@ -7959,7 +7959,7 @@
       "w52": "オリオン座",
       "china": "こいぬ座"
     },
-    "keystoneLockedBy": "{name}でロック"
+    "keystoneLockChip": "{count}系統ロック"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
