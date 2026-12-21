@@ -7574,28 +7574,28 @@
         "quote": "Look where everyone else gave up.",
         "gain": "Rank score ×2 the closer a stock is to its 52-week low",
         "cost": "Locks the earnings stars (profit, ROE, cash, tax)",
-        "short": "Low score ×2 · earnings locked"
+        "badge": "◆ Low score ×2"
       },
       "deepValue": {
         "name": "Deep Value",
         "quote": "Pick up companies selling below their books.",
         "gain": "Rank score ×2 the higher the NCAV ratio",
         "cost": "Locks the market cap and trading value stars",
-        "short": "NCAV score ×2 · cap and trading locked"
+        "badge": "◆ NCAV score ×2"
       },
       "quality": {
         "name": "Quality Focus",
         "quote": "Pay a fair price for a great company.",
         "gain": "Rank score ×2 the higher the ROE",
         "cost": "Locks the value stars (PBR, PER, NCAV, Graham)",
-        "short": "ROE score ×2 · value locked"
+        "badge": "◆ ROE score ×2"
       },
       "smallCap": {
         "name": "Small-Cap Hunt",
         "quote": "Watch the small companies nobody else is watching.",
         "gain": "Rank score ↑ the smaller the market cap",
         "cost": "Locks market cap stars, so trading value, 52-week and outlier stars beyond them are out of reach",
-        "short": "Small cap score ↑ · cap floor locked"
+        "badge": "◆ Small cap score ↑ · floor locked"
       }
     },
     "starMap": "Investment build star map",
@@ -7810,7 +7810,8 @@
       "ncav": "Scorpius",
       "w52": "Orion",
       "china": "Canis Minor"
-    }
+    },
+    "keystoneLockedBy": "Locked by {name}"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

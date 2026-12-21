@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type PointerEvent } from 'react';
+import { useId, useRef, useState, type PointerEvent } from 'react';
 import type { ConditionId } from '../build';
 import type { KeystoneId } from '../discovery';
 import { STAR_GRAPH } from '../starGraph';
@@ -18,6 +18,8 @@ const HIT_RADIUS = 14;
 const KEYSTONE_SIZE = 11;
 const KEYSTONE_READY = 15;
 const KEYSTONE_LABEL = 26;
+const BADGE_FONT = 15;
+const BADGE_GAP = 34;
 const TAP_SLOP = 6;
 const MARGIN = 70;
 const MIN_WIDTH = 160;
@@ -36,6 +38,33 @@ const centers = new Map<ConditionId, Point>([...lastLevel.keys()].map(condition 
     const stars = STAR_NODES.filter(node => node.condition === condition);
     return [condition, { x: stars.reduce((sum, node) => sum + node.x, 0) / stars.length, y: stars.reduce((sum, node) => sum + node.y, 0) / stars.length }];
 }));
+
+const starsOf = (condition: ConditionId): Point[] => [...STAR_NODES.filter(node => node.condition === condition),
+    ...STAR_GRAPH.figureStars.filter(star => star.condition === condition)];
+
+function hull(points: Point[]) {
+    const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+    const turn = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const half = (list: Point[]) => list.reduce<Point[]>((chain, point) => {
+        while (chain.length >= 2 && turn(chain[chain.length - 2], chain[chain.length - 1], point) <= 0) chain.pop();
+        return [...chain, point];
+    }, []);
+    const lower = half(sorted), upper = half([...sorted].reverse());
+    const outline = sorted.length < 3 ? sorted : [...lower.slice(0, -1), ...upper.slice(0, -1)];
+    return `M${outline.map(point => `${point.x} ${point.y}`).join('L')}Z`;
+}
+
+const textWidth = (text: string) => [...text].reduce((sum, char) => sum + (char.charCodeAt(0) < 0x2000 ? .6 : 1), 0) * BADGE_FONT;
+
+function Badge({ x, y, text, kind }: Point & { text: string; kind: 'gain' | 'lock' }) {
+    const width = textWidth(text) + 24;
+    return <g className={styles.badge} data-kind={kind}>
+        <rect x={x - width / 2} y={y - 13} width={width} height={26} rx={13} />
+        <text x={x} y={y + 5} textAnchor="middle">{text}</text>
+    </g>;
+}
+
+export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: string };
 
 function fit(points: Point[], aspect: number, margin = MARGIN): View {
     const xs = points.map(point => point.x), ys = points.map(point => point.y);
@@ -60,7 +89,7 @@ export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: nu
 
 const diamond = (x: number, y: number, size: number) => `${x},${y - size * Math.SQRT2} ${x + size * Math.SQRT2},${y} ${x},${y + size * Math.SQRT2} ${x - size * Math.SQRT2},${y}`;
 
-export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, labels }: {
+export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, effect, labels }: {
     nodes: StarBuild;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -68,6 +97,7 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     onTap: (node: StarNode) => void;
     keystone: (id: KeystoneId) => KeystoneMark;
     onKeystoneTap: (id: KeystoneId) => void;
+    effect?: KeystoneEffect;
     labels: StarMapLabels;
 }) {
     const shown = STAR_NODES.filter(node => !hidden.has(node.condition));
@@ -79,6 +109,13 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const figureLines = STAR_GRAPH.figureLines.filter(([a, b]) => !hidden.has(conditionOf(a)) && !hidden.has(conditionOf(b)));
     const frontier = starFrontier(nodes, blocked);
     const taken = (id: string) => id === 'root' || nodes.has(id as StarNodeId);
+    const hatch = useId();
+    const takenMark = keystones.find(mark => mark.state === 'on');
+    const gainStars = effect && !hidden.has(effect.boost) ? starsOf(effect.boost) : [];
+    const lockAreas = (effect?.locks ?? []).filter(id => id !== effect?.boost && !hidden.has(id)).map(id => ({ id, stars: starsOf(id) }));
+    const widest = lockAreas.reduce<Point[]>((most, { stars }) => stars.length > most.length ? stars : most, []);
+    const top = (stars: Point[]) => ({ x: stars.reduce((sum, star) => sum + star.x, 0) / stars.length, y: Math.min(...stars.map(star => star.y)) - BADGE_GAP });
+    const middle = (stars: Point[]) => ({ x: stars.reduce((sum, star) => sum + star.x, 0) / stars.length, y: stars.reduce((sum, star) => sum + star.y, 0) / stars.length });
 
     const box = useRef<HTMLDivElement | null>(null);
     const [view, setView] = useState<View | null>(null);
@@ -133,6 +170,17 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <svg role="group" aria-label={labels.map} viewBox={`${current.x} ${current.y} ${current.w} ${current.h}`} className={styles.svg}>
+                {effect && <g aria-hidden="true">
+                    <defs>
+                        <pattern id={hatch} width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <rect width={7} height={7} className={styles.hatchFill} />
+                            <line x1={0} y1={0} x2={0} y2={7} className={styles.hatchLine} />
+                        </pattern>
+                    </defs>
+                    {lockAreas.map(({ id, stars }) => <path key={id} d={hull(stars)} className={styles.lockArea} fill={`url(#${hatch})`} stroke={`url(#${hatch})`} />)}
+                    {gainStars.length > 0 && <path d={hull(gainStars)} className={styles.gainArea} />}
+                    {takenMark && gainStars.length > 0 && <line x1={takenMark.x} y1={takenMark.y} x2={middle(gainStars).x} y2={middle(gainStars).y} className={styles.gainLink} />}
+                </g>}
                 <g aria-hidden="true">
                     {figureLines.map(([a, b]) => {
                         const from = position.get(a)!, to = position.get(b)!;
@@ -198,6 +246,10 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                             textAnchor={Math.cos(angle) > 0.3 ? 'start' : Math.cos(angle) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.keystoneName(mark.id)}</text>
                     </g>;
                 })}
+                {effect && <g aria-hidden="true">
+                    {gainStars.length > 0 && <Badge {...top(gainStars)} text={effect.gain} kind="gain" />}
+                    {widest.length > 0 && <Badge {...top(widest)} text={effect.locked} kind="lock" />}
+                </g>}
             </svg>
         </div>
         <div className={styles.actions}>

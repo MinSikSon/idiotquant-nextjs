@@ -8,6 +8,10 @@
   --star-near: #8d8f86;
   --star-fill: var(--build-paper);
   --star-ready: #f7a501;
+  --star-gain: #f7a501;
+  --star-lock: #c2410c;
+  --star-hatch: rgb(225 226 220 / 70%);
+  --star-hatch-line: #b9bbb1;
   margin-top: 12px;
 }
 :global(.dark) .map {
@@ -19,6 +23,10 @@
   --star-edge: #3a4258;
   --star-near: #8a7a4a;
   --star-fill: #0e1424;
+  --star-gain: #f5c84b;
+  --star-lock: #ff8a65;
+  --star-hatch: rgb(20 24 40 / 55%);
+  --star-hatch-line: #4a5270;
 }
 
 .viewport { height: 440px; overflow: hidden; border: 1.5px solid var(--build-line); border-radius: 14px; touch-action: none; user-select: none; cursor: grab; }
@@ -69,3 +77,14 @@
   .viewport { height: 760px; cursor: default; touch-action: auto; }
   .actions { display: none; }
 }
+
+.gainArea { fill: var(--star-gain); stroke: var(--star-gain); stroke-width: 34; stroke-linejoin: round; stroke-linecap: round; opacity: .2; }
+.lockArea { stroke-width: 34; stroke-linejoin: round; stroke-linecap: round; }
+.hatchFill { fill: var(--star-hatch); }
+.hatchLine { stroke: var(--star-hatch-line); stroke-width: 1.6; }
+.gainLink { stroke: var(--star-gain); stroke-width: 2; opacity: .8; }
+.badge { pointer-events: none; font-size: 15px; font-weight: 800; }
+.badge[data-kind="gain"] rect { fill: var(--star-gain); }
+.badge[data-kind="gain"] text { fill: #151515; }
+.badge[data-kind="lock"] rect { fill: var(--star-fill); stroke: var(--star-lock); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.badge[data-kind="lock"] text { fill: var(--star-lock); }
