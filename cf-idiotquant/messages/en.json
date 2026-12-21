@@ -7959,7 +7959,7 @@
       "w52": "Orion",
       "china": "Canis Minor"
     },
-    "keystoneLockedBy": "Locked by {name}"
+    "keystoneLockChip": "{count} locked"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

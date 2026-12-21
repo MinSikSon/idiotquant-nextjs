@@ -116,7 +116,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             onKeystoneTap={id => { setSelectedStar(null); setKeystoneOpen(id); }}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
-                gain: t(`keystones.${recipe.keystone}.badge`), locked: t('keystoneLockedBy', { name: keystoneName(recipe.keystone) }),
+                gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
             }}
             labels={{
                 map: t('starMap'), root: t('starRoot'), mine: t('starMine'), all: t('starAll'),

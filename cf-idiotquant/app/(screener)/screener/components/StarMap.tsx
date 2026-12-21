@@ -64,7 +64,20 @@ function Badge({ x, y, text, kind }: Point & { text: string; kind: 'gain' | 'loc
     </g>;
 }
 
-export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: string };
+const BADGE_HEIGHT = 30;
+
+function spread(badges: (Point & { id: ConditionId; text: string })[]) {
+    const placed: (Point & { id: ConditionId; text: string; width: number })[] = [];
+    for (const badge of [...badges].sort((a, b) => b.y - a.y)) {
+        const width = textWidth(badge.text) + 24;
+        let y = badge.y;
+        while (placed.some(other => Math.abs(other.x - badge.x) < (other.width + width) / 2 && Math.abs(other.y - y) < BADGE_HEIGHT)) y -= BADGE_HEIGHT;
+        placed.push({ ...badge, y, width });
+    }
+    return placed;
+}
+
+export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: (count: number) => string };
 
 function fit(points: Point[], aspect: number, margin = MARGIN): View {
     const xs = points.map(point => point.x), ys = points.map(point => point.y);
@@ -117,7 +130,7 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const takenMark = keystones.find(mark => mark.state === 'on');
     const gainStars = effect && !hidden.has(effect.boost) ? starsOf(effect.boost) : [];
     const lockAreas = (effect?.locks ?? []).filter(id => id !== effect?.boost && !hidden.has(id)).map(id => ({ id, stars: starsOf(id) }));
-    const widest = lockAreas.reduce<Point[]>((most, { stars }) => stars.length > most.length ? stars : most, []);
+    const lockedConditions = new Set(lockAreas.map(area => area.id));
     const top = (stars: Point[]) => ({ x: stars.reduce((sum, star) => sum + star.x, 0) / stars.length, y: Math.min(...stars.map(star => star.y)) - BADGE_GAP });
     const middle = (stars: Point[]) => ({ x: stars.reduce((sum, star) => sum + star.x, 0) / stars.length, y: stars.reduce((sum, star) => sum + star.y, 0) / stars.length });
 
@@ -125,6 +138,7 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const [view, setView] = useState<View | null>(null);
     const aspectOf = () => box.current ? box.current.clientWidth / Math.max(1, box.current.clientHeight) : DEFAULT_ASPECT;
     const allView = () => fit([...shown, ...figureStars], aspectOf(), 110);
+    const lockView = () => fit(lockAreas.flatMap(area => area.stars), aspectOf(), 110);
     const mineView = () => fit([{ x: 0, y: 0 }, ...[...nodes].map(id => position.get(id)!)], aspectOf(), 110);
     const bindBox = (node: HTMLDivElement | null) => {
         box.current = node;
@@ -223,17 +237,19 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     const showLevel = !big && (node.level % 2 === 1 || state !== 'off');
                     const end = !big && node.level === lastLevel.get(node.condition);
                     const center = centers.get(node.condition)!;
+                    const locked = lockedConditions.has(node.condition);
                     const away = Math.atan2(node.y - center.y, node.x - center.x);
-                    return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'} data-preview={previewSet.has(node.id) || undefined} data-selected={selected === node.id || undefined}
+                    return <g key={node.id} role="button" tabIndex={isBlocked ? -1 : 0} data-node={state} data-size={big ? 'big' : 'small'} data-preview={previewSet.has(node.id) || undefined} data-locked={locked || undefined} data-selected={selected === node.id || undefined}
                         aria-label={labels.node(node, isOn ? 'on' : isBlocked || price === null ? 'blocked' : { cost: price })}
                         aria-disabled={isBlocked || undefined} className={styles.node}
                         onClick={() => tap(node)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onTap(node); } }}>
                         <circle cx={node.x} cy={node.y} r={HIT_RADIUS} className={styles.hit} />
                         {(state === 'ready' || selected === node.id || strategy) && <circle cx={node.x} cy={node.y} r={radius + 3.5} className={styles.ready} />}
                         <circle cx={node.x} cy={node.y} r={radius} className={styles.star} />
-                        {big && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{strategy ? `${strategy} · ${labels.level(node)}` : labels.name(node.condition)}</text>}
+                        {locked && <path d={`M${node.x - radius * .6} ${node.y - radius * .6}L${node.x + radius * .6} ${node.y + radius * .6}M${node.x + radius * .6} ${node.y - radius * .6}L${node.x - radius * .6} ${node.y + radius * .6}`} className={styles.lockMark} />}
+                        {big && !locked && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.name}>{strategy ? `${strategy} · ${labels.level(node)}` : labels.name(node.condition)}</text>}
                         {showLevel && <text x={label.x} y={label.y} textAnchor={label.anchor} className={styles.level}>{labels.level(node)}</text>}
-                        {end && <text x={node.x + Math.cos(away) * 14} y={node.y + Math.sin(away) * 14 + 4}
+                        {end && !locked && <text x={node.x + Math.cos(away) * 14} y={node.y + Math.sin(away) * 14 + 4}
                             textAnchor={Math.cos(away) > 0.3 ? 'start' : Math.cos(away) < -0.3 ? 'end' : 'middle'} className={styles.name}>{labels.name(node.condition)}</text>}
                     </g>;
                 })}
@@ -254,11 +270,14 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                 })}
                 {effect && <g aria-hidden="true">
                     {gainStars.length > 0 && <Badge {...top(gainStars)} text={effect.gain} kind="gain" />}
-                    {widest.length > 0 && <Badge {...top(widest)} text={effect.locked} kind="lock" />}
+                    {spread(lockAreas.map(({ id, stars }) => ({ id, ...top(stars), text: `🔒 ${labels.name(id)}` }))).map(badge => <Badge key={badge.id} x={badge.x} y={badge.y} text={badge.text} kind="lock" />)}
                 </g>}
             </svg>
         </div>
         <div className={styles.actions}>
+            {effect && lockAreas.length > 0 && <button type="button" className={`service-button min-h-11 px-3 text-sm font-semibold ${styles.lockChip}`} onClick={() => setView(lockView())}>
+                🔒 {effect.locked(lockAreas.length)}
+            </button>}
             <button type="button" className="service-button min-h-11 px-4 text-sm font-semibold" onClick={() => setView(mineView())}>{labels.mine}</button>
             <button type="button" className="service-button min-h-11 px-4 text-sm font-semibold" onClick={() => setView(allView())}>{labels.all}</button>
         </div>
