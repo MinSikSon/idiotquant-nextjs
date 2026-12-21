@@ -27,11 +27,6 @@ export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpe
     const close = () => onOpen(null);
 
     return <>
-        {recipe.keystone && <button type="button" className={styles.keystoneSlot} data-on aria-haspopup="dialog" onClick={() => onOpen(recipe.keystone!)}>
-            <i aria-hidden="true" />
-            <span>{name(recipe.keystone)}</span>
-            <small>{t(`keystones.${recipe.keystone}.short`)}</small>
-        </button>}
         {open && <>
             <div className={styles.dim} onClick={close} aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-labelledby="keystone-title" className={styles.sheet}>

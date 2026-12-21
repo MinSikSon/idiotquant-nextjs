@@ -8,7 +8,7 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, type KeystoneId,
+    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, type KeystoneId,
 } from '../discovery';
 import { starNode, starNodeId } from '../starBuild';
 import { StarMap } from './StarMap';
@@ -87,6 +87,10 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             }}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
             onKeystoneTap={setKeystoneOpen}
+            effect={recipe.keystone && {
+                boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
+                gain: t(`keystones.${recipe.keystone}.badge`), locked: t('keystoneLockedBy', { name: keystoneName(recipe.keystone) }),
+            }}
             labels={{
                 map: t('starMap'), root: t('starRoot'), mine: t('starMine'), all: t('starAll'),
                 name: id => words.skillName(id),
