@@ -3,15 +3,15 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { Ticket, X } from 'lucide-react';
-import { useStrategyText } from '@/i18n/strategy-labels';
 import { buildWords } from '../buildWords';
-import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type DiscoveryStrategy } from '../discovery';
+import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type CollectionStrategy } from '../discovery';
+import { collectionSources } from '../collectionSources';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { CONSTELLATION_CONDITIONS, StrategySky } from './StrategySky';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
 import styles from '../screener.module.css';
 
-const GRAHAM = new Set<DiscoveryStrategy>(['near_ncav', 'ncav', 'graham_number']);
+const GRAHAM = new Set<CollectionStrategy>(['near_ncav', 'ncav', 'graham_number', 'graham_net_net']);
 
 export function DiscoveryRecords({ country, recipe, points, signup, attendance }: {
     country: 'KR' | 'US';
@@ -21,12 +21,12 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
     attendance: AttendanceLevel | null;
 }) {
     const t = useDiscoveryText();
-    const strategyText = useStrategyText();
+    const strategyText = (id: CollectionStrategy) => t(`collectionStrategies.${id}.name`);
     const words = buildWords(t, country);
     const records = progressionRecords(recipe);
     const rewards = progressionRewards(recipe);
     const skills = discoverySkillsFor(country, null, recipe.progression);
-    const [selected, setSelected] = useState<DiscoveryStrategy | null>(null);
+    const [selected, setSelected] = useState<CollectionStrategy | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const record = selected && records.find(entry => entry.id === selected && entry.revealed);
     const next = Math.min(...records.filter(entry => !entry.revealed).map(entry => entry.missing));
@@ -44,7 +44,7 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
             <ul>
                 {signup?.done && <RewardGoal label={t('rewardSignup')} points={signup.bonus} have={1} need={1} />}
                 {attendance && <AttendanceReward level={attendance} />}
-                <li><span>{t('rewardDiscover')}<small>{t('rewardDiscovered', { count: rewards.discovered })}</small></span><b>+2 P</b></li>
+                <li><span>{t('rewardDiscover')}<small>{t('rewardDiscovered', { count: rewards.discovered })}</small><small>{t('collectionSource.rewardSplit')}</small></span></li>
                 <RewardGoal label={t('rewardSkills')} points={1} have={rewards.skilled} need={3} />
                 <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
                 <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
@@ -64,17 +64,21 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                     <h2 id="ticket-dialog-title" tabIndex={-1} autoFocus>{record ? t('collectionCard') : t('ticketTitle')}</h2>
                     <button type="button" aria-label={t('close')} onClick={record ? () => setSelected(null) : close}><X size={22} /></button>
                 </header>
-                {record ? <article className={styles.admitCard}>
+                {record ? <article key={record.id} className={styles.admitCard}>
                     <div className={styles.admitBanner} data-portrait={Boolean(isGraham)}>
                         {isGraham ? <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
                             : <StrategySky requirements={record.requirements} width={340} height={170} dot={3.4} />}
-                        <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
+                        <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}{record.id === 'magic_formula' && <strong>{t('magicAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
                     </div>
                     <div className={styles.admitBody}>
                         <p className={styles.admitKicker}>{['STRATEGY TICKET', record.requirements
                             .filter(({ id }) => CONSTELLATION_CONDITIONS.has(id))
                             .map(({ id }) => t(`constellations.${id}`)).join(' → ')].filter(Boolean).join(' · ')}</p>
-                        <h3>{strategyText(record.id)}</h3>
+                        <div className={styles.admitTitle}>
+                            <h3>{strategyText(record.id)}</h3>
+                            <span>{t(`collectionSource.${collectionSources[record.id].kind}`)}</span>
+                        </div>
+                        <p className={styles.admitDescription}>{t(`collectionStrategies.${record.id}.description`)}</p>
                         <div className={styles.admitRoute}>
                             {isGraham && <div className={styles.admitSky}><StrategySky requirements={record.requirements} width={118} height={120} dot={2.6} /></div>}
                             <ol aria-label={t('collectionRecipe')}>
@@ -85,11 +89,19 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                                 })}
                             </ol>
                         </div>
-                        {isGraham && <>
-                            <blockquote>{t('grahamQuote')}</blockquote>
-                            <cite>{t('grahamBook')} · <a href="https://commons.wikimedia.org/wiki/File:Benjamin_Graham_(1894-1976)_portrait_on_23_March_1950.jpg" target="_blank" rel="noreferrer">{t('portraitSource')}</a></cite>
-                        </>}
-                        {record.id === 'magic_formula' && <cite>{t('magicAuthor')} · {t('magicBook')}</cite>}
+                        <details className={styles.admitSource}>
+                            <summary>
+                                <span>
+                                    <strong>{t('collectionSource.sourceHeading')}</strong>
+                                    <small>{t(`collectionStrategies.${record.id}.source`)}</small>
+                                </span>
+                            </summary>
+                            <p>{t(`collectionStrategies.${record.id}.detail`)}</p>
+                            <div className={styles.admitSourceLinks}>
+                                {collectionSources[record.id].url && <a href={collectionSources[record.id].url!} target="_blank" rel="noreferrer">{t('collectionSource.reference')} ↗</a>}
+                                {isGraham && <a href="https://commons.wikimedia.org/wiki/File:Benjamin_Graham_(1894-1976)_portrait_on_23_March_1950.jpg" target="_blank" rel="noreferrer">{t('portraitSource')} ↗</a>}
+                            </div>
+                        </details>
                     </div>
                     <footer className={styles.admitStub}>
                         <span><small>No.</small><b>{String(records.indexOf(record) + 1).padStart(2, '0')}<small>/{String(records.length).padStart(2, '0')}</small></b></span>

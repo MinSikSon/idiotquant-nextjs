@@ -3,9 +3,11 @@ import test from 'node:test';
 import {
     PROGRESSION_RECIPE, applyDiscovery, applyDiscoveryLevel, canReachProgression, changeCondition,
     discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, progressionRecords,
-    progressionRewards, readDiscoveryCode, withDiscoveryBuild, type DiscoveryRecipe,
+    progressionRewards, readDiscoveryCode, withDiscoveryBuild, recipePoints, takeStar, strategyDiscoveryReward, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD, type ConditionId } from '@/app/(screener)/screener/build';
+import { starNodeId, type StarNodeId } from '@/app/(screener)/screener/starBuild';
+import { collectionSources } from '@/app/(screener)/screener/collectionSources';
 import { withinTrialPoints } from '@/app/(screener)/screener/trial';
 
 const skills = discoverySkillsFor('US', null, true);
@@ -21,15 +23,15 @@ const buy = (recipe: DiscoveryRecipe, id: ConditionId, target: number) => {
     return result;
 };
 
-test('7포인트에서 목표 보상으로 모든 전략 티켓을 해금할 수 있다', () => {
-    assert.equal(progressionRecords(PROGRESSION_RECIPE).length, 9);
+test('7포인트에서 기존 9종과 새 조합의 보상을 함께 해금할 수 있다', () => {
+    assert.equal(progressionRecords(PROGRESSION_RECIPE).length, 18);
     let recipe = PROGRESSION_RECIPE;
     for (const [id, target] of [
         ['pbr', 4], ['ncav', 1], ['pbr', 6], ['ncav', 4], ['profit', 1], ['per', 1],
         ['roe', 1], ['graham', 1], ['per', 6], ['roe', 6], ['roe', 11],
     ] as const) recipe = buy(recipe, id, target);
-    assert.equal(progressionRewards(recipe).discovered, 9);
-    assert.equal(progressionRewards(recipe).earned, 25);
+    assert.equal(progressionRewards(recipe).discovered, 12);
+    assert.equal(progressionRewards(recipe).earned, 28);
     assert.ok(canReachProgression(recipe.build, 7));
     assert.ok(withinTrialPoints(recipe, true));
     const restored = readDiscoveryCode(discoveryCode('US', recipe));
@@ -75,4 +77,35 @@ test('아직 도달할 수 없는 목표 보상으로 초기 체험 한도를 �
     assert.equal(canReachProgression(recipe.build, 5), false);
     assert.equal(withinTrialPoints(recipe, false), false);
     assert.equal(canReachProgression(recipe.build, 7), true);
+});
+
+test('새 전략은 국내와 미국 별자리에서 기본 포인트로 각각 발견 가능하며 공유 코드로 복원된다', () => {
+    const early = ['pbr.1', 'profit.1', 'graham.1', 'per.1', 'roe.1'] as const;
+    const value = [...early, 'pbr.6', 'ncav.1', 'ncav.4', 'per.6', 'roe.6', 'roe.11'] as const;
+    for (const country of ['KR', 'US'] as const) {
+        for (const record of progressionRecords(PROGRESSION_RECIPE).slice(9)) {
+            let recipe = PROGRESSION_RECIPE;
+            const safety = record.id === 'contrarian_value' || record.id === 'profitable_bottom';
+            const route: readonly StarNodeId[] = safety ? early : value;
+            for (const node of route) {
+                recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
+            }
+            for (const { id, level } of record.requirements) {
+                const node = starNodeId(id, level);
+                assert.ok(node);
+                recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
+            }
+            assert.ok(progressionRecords(recipe).find(entry => entry.id === record.id)?.revealed, record.id);
+            assert.ok(recipePoints(recipe) <= 7 + progressionRewards(recipe).earned);
+            assert.equal(strategyDiscoveryReward(record.id), 1);
+            assert.ok(readDiscoveryCode(discoveryCode(country, recipe)));
+            assert.ok(collectionSources[record.id]);
+        }
+    }
+});
+
+test('기존 전략의 발견 보상과 레거시 전략 목록을 유지한다', () => {
+    const legacy = progressionRecords({ strategy: null, build: EMPTY_BUILD });
+    assert.equal(legacy.length, 9);
+    for (const { id } of legacy) assert.equal(strategyDiscoveryReward(id), 2);
 });

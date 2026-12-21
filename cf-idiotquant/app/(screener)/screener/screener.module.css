@@ -798,9 +798,18 @@
 .admitRoute li:first-child::before { background: var(--sky-tile); }
 .admitRoute small { display: block; font-size: .6875rem; font-weight: 700; color: var(--service-muted); }
 .admitRoute b { font-size: .875rem; }
-.admitBody blockquote { font-weight: 700; font-size: .9375rem; }
-.admitBody cite { margin-top: -6px; font-size: .75rem; color: var(--service-muted); font-style: normal; }
-.admitBody cite a { text-decoration: underline; }
+.admitTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.admitTitle span { flex-shrink: 0; padding: 4px 6px; border: 1px solid var(--sky-mark); border-radius: 5px; font-size: .75rem; font-weight: 700; color: var(--service-ink); }
+.admitDescription { font-size: .875rem; line-height: 1.55; }
+.admitSource { padding-top: 10px; border-top: 1px dashed var(--service-line); font-size: .875rem; }
+.admitSource summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; min-height: 44px; }
+.admitSource summary::-webkit-details-marker { display: none; }
+.admitSource summary::after { content: "+"; font-size: 1.2rem; font-weight: 800; }
+.admitSource[open] summary::after { content: "−"; }
+.admitSource summary small { display: block; font-size: .75rem; color: var(--service-muted); margin-top: 4px; line-height: 1.45; }
+.admitSource p { margin: 10px 0; line-height: 1.55; }
+.admitSourceLinks { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.admitSourceLinks a { color: var(--service-ink); font-size: .75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .admitStub { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 2px dashed var(--sky-tile); border-radius: 0 0 14px 14px; background: #151515; color: #f1dfb8; mask: radial-gradient(circle at 0 0, transparent 9px, #000 9.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, #000 9.5px) right / 51% 100% no-repeat; }
 :global(.dark) .admitStub { background: #18224a; }
 .admitStub small { display: block; font-size: .625rem; opacity: .7; }
