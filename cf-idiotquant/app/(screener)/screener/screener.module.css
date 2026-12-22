@@ -829,6 +829,9 @@
 .mailToggle { position: fixed; left: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
 .mailIcon { display: grid; width: 52px; height: 44px; place-items: center; border-radius: 7px; background: var(--service-action); color: var(--service-action-ink); }
 .mailToggle[data-on="true"]::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--service-canvas); border-radius: 50%; background: #16a34a; }
+@media (max-width: 767px) {
+    .discoveryLayout:has([data-race-ticker]) :is(.mailToggle, .ticketToggle) { bottom: calc(var(--mobile-bottom-inset, 0px) + 124px); }
+}
 .mailRows { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 4px; }
 .mailRows dt, .mailRows dd { padding: 11px 0; border-bottom: 1px solid var(--service-line); font-size: .875rem; }
 .mailRows dt { padding-right: 16px; color: var(--service-muted); white-space: nowrap; }

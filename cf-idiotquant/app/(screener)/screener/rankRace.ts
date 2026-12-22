@@ -21,3 +21,15 @@ export function raceLines(steps: RankStep[]): RaceLine[] {
         return { ticker, name, ranks, move: moveOf(before, after), shift: before !== null && after !== null ? before - after : null };
     });
 }
+
+export function raceHeadline(steps: RankStep[]) {
+    const lines = raceLines(steps);
+    const last = steps.length - 1;
+    const risers = lines.flatMap(({ ticker, name, ranks, shift }) =>
+        shift !== null && shift > 0 ? [{ ticker, name, shift, from: ranks[last - 1]!, to: ranks[last]! }] : []);
+    const entrants = lines.filter(line => line.move === 'new');
+    return {
+        riser: risers.sort((a, b) => b.shift - a.shift || a.to - b.to)[0],
+        fresh: entrants.sort((a, b) => a.ranks[last]! - b.ranks[last]!)[0],
+    };
+}

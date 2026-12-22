@@ -46,9 +46,8 @@ import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor"
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
-import { BuildPreview } from "./components/BuildPreview";
+import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
-import { RankRace } from "./components/RankRace";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
@@ -80,7 +79,6 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 const DAILY_PAGE_SIZE = 30;
 const DROPPED_SHOWN = 3;
 const RACE_STEPS = 5;
-const RACE_FLASH_SIZE = 5;
 const loadMailingSettings = async (signal: AbortSignal): Promise<MailingSettings | null> => {
     const result = await apiRequest("/billing/mailing", { signal });
     return result?.success ? result.data : null;
@@ -464,7 +462,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : null);
-    const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; edits: number; recipes: DiscoveryRecipe[] }>({ country: null, edits: 0, recipes: [] });
+    const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; recipes: DiscoveryRecipe[] }>({ country: null, recipes: [] });
     const resultsRef = useRef<HTMLDivElement>(null);
     const [bothMarkets, setBothMarkets] = useState(false);
     const [choosingMarket, setChoosingMarket] = useState(false);
@@ -1157,17 +1155,18 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 : index === raceRecipes.length - 2 ? discoveryText('raceBefore')
                 : discoveryText('raceAgo', { count: raceRecipes.length - 1 - index }),
             recipe,
-        })), BUILD_PREVIEW_SIZE, raceName)
+        })), bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE, raceName)
         : null,
-    [raceReady, raceRecipes, country, baseList, discoveryText, raceName]);
-    const raceFlash = buildRace && !previewVisible
-        ? <RankRace key={raceTrail.edits} t={discoveryText} size={RACE_FLASH_SIZE}
-            steps={buildRace.slice(-2).map(step => ({ ...step, stocks: step.stocks.slice(0, RACE_FLASH_SIZE) }))} />
-        : undefined;
+    [raceReady, raceRecipes, country, bothMarkets, baseList, discoveryText, raceName]);
+    const shownMarkets = previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }));
+    const openPreviewStock = (market: 'KR' | 'US', stock: PreviewStock) =>
+        openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market);
+    const rankedMarket = shownMarkets.find(market => market.country === country)!;
+    const ranking = raceReady && !previewVisible && rankedMarket.stocks.length > 0
+        ? { market: rankedMarket, race: buildRace, onOpen: openPreviewStock } : undefined;
     const editDraft = (recipe: DiscoveryRecipe) => {
         setRaceTrail(trail => ({
             country,
-            edits: trail.edits + 1,
             recipes: [...trail.country === country && trail.recipes.length ? trail.recipes : [draftRecipe], recipe].slice(-RACE_STEPS),
         }));
         setDraftRecipe(recipe);
@@ -1542,7 +1541,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        raceFlash={raceFlash}
+                        ranking={ranking}
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         <DiscoveryRecords country={country} recipe={draftRecipe} points={points} attendance={isLoggedIn ? attendance : null}
@@ -1552,8 +1551,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
                             onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} race={bothMarkets ? null : buildRace}
-                            markets={previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }))}
-                            onOpen={(market, stock) => openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market)}
+                            markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
                     {choosingMarket && <>
