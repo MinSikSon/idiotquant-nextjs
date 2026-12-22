@@ -784,18 +784,14 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
 
 .navigation-header [data-share-controls] { gap: 4px; }
 
-.navigation-service-popover {
-  width: 18.5rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--service-panel);
+.navigation-popover.navigation-service-popover {
+  width: 25rem;
+  border: 1px solid var(--service-line);
+  border-radius: 16px;
+  background: var(--service-canvas);
   color: var(--service-ink);
   box-shadow: 0 10px 28px rgb(0 0 0 / 20%), 0 2px 7px rgb(0 0 0 / 12%);
 }
-
-.navigation-menu-group + .navigation-menu-group,
-.navigation-service-menu > .navigation-menu-group:not(:first-child),
-.navigation-service-menu > .navigation-menu-group + nav { border-top: 1px solid var(--service-line); }
 
 .navigation-menu-link {
   --menu-edge: var(--service-edge);
@@ -810,7 +806,6 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   transition: translate 100ms ease-out, box-shadow 100ms ease-out, background-color 120ms ease-out;
 }
 .navigation-menu-link + .navigation-menu-link { margin-top: 8px; }
-.navigation-menu-group > .navigation-menu-link:last-child { margin-bottom: 3px; }
 
 @media (hover: hover) {
   .navigation-menu-link:hover { --menu-depth: 4.5px; }
@@ -838,24 +833,24 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   color: inherit;
 }
 
-.navigation-mobile-menu [data-page-secondary-actions] {
+:is(.navigation-mobile-menu, .navigation-service-popover) [data-page-secondary-actions] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.navigation-mobile-menu [data-page-secondary-actions] > :is(button, a) {
+:is(.navigation-mobile-menu, .navigation-service-popover) [data-page-secondary-actions] > :is(button, a) {
   justify-content: flex-start;
   border: 0;
   background: var(--service-panel);
   color: var(--service-ink);
   font-weight: 600;
 }
-.navigation-mobile-menu [data-page-secondary-actions] > details {
+:is(.navigation-mobile-menu, .navigation-service-popover) [data-page-secondary-actions] > details {
   border: 1.5px solid var(--service-edge-border);
   border-radius: 8px;
   background: var(--service-panel);
 }
-.navigation-mobile-menu [data-page-secondary-actions] > :is(div, details[open], :last-child:nth-child(odd)) { grid-column: 1 / -1; }
+:is(.navigation-mobile-menu, .navigation-service-popover) [data-page-secondary-actions] > :is(div, details[open], :last-child:nth-child(odd)) { grid-column: 1 / -1; }
 .navigation-menu-tools:has(> div:empty) { display: none; }
 .navigation-service-popover .navigation-menu-tools:not(:has(:is(button, a, select, input):not(.sm\:hidden, .md\:hidden))) { display: none; }
 

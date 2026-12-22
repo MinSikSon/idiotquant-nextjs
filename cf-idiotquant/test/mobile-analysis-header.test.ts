@@ -68,7 +68,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       return {};
     },
   });
-  const nodes = (node: any): any[] => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
+  const nodes = (node: any): any[] => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(typeof node.props?.children === 'function' ? node.props.children(true) : node.props?.children)];
   function render() {
     cursor = 0;
     effects = [];
@@ -84,8 +84,8 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       bottomNav: tree.find(node => 'data-bottom-navigation' in (node.props ?? {})),
       mobileMenu: tree.find(node => node.type === 'dialog' && node.props.id === 'mobile-service-menu'),
       mobileTrigger: nodes(header).find(node => node.props?.['aria-controls'] === 'mobile-service-menu'),
+      board: tree.find(node => Array.isArray(node.props?.links))?.props,
       boardLinks: tree.find(node => Array.isArray(node.props?.links))?.props.links.map((link: any) => ({ href: link.href, locked: link.locked?.props['aria-label'] })),
-      serviceMenus: tree.filter(node => node.type === 'nav' && node.props?.['aria-label'] === '전체 서비스'),
       fixedLogo: nodes(header).find(node => node.props?.['aria-label'] === 'idiotquant 홈'),
       logoCount: tree.filter(node => node.props?.['aria-label'] === 'idiotquant 홈' && !nodes(tree.find(node => node.type === 'dialog')).includes(node)).length,
       title: tree.find(node => 'data-navigation-scroll-title' in (node.props ?? {})),
@@ -96,80 +96,49 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
   return { render, scroll(y: number) { window.scrollY = y; listeners.get('scroll')!(); return render(); } };
 }
 
-test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
+test('사용자 아이콘 메뉴는 모바일과 데스크톱에서 같은 현황판을 연다', () => {
   for (const pathname of ['/', '/screener', '/analyze']) {
-    const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, boardLinks } = header(0, pathname).render();
-    const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, false).render();
-    assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
-    assert.equal(desktopMenus.length, 1);
-    assert.equal(boardLinks.length, 0);
+    const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, board, desktopMenu: hiddenMenu } = header(0, pathname).render();
+    const desktop = header(0, pathname, undefined, false, undefined, false).render();
+    assert.equal(desktop.desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
+    assert.equal(hiddenMenu, undefined);
     assert.equal(mobileTrigger.props['aria-label'], '사용자 및 서비스 메뉴');
     assert.equal(mobileTrigger.props['aria-haspopup'], 'dialog');
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
     assert.equal(bottomNav, undefined);
     assert.equal(headerNav.length, 0);
     assert.equal(Boolean(analysisButton), pathname === '/analyze');
-    for (const menu of desktopMenus) {
-      const links = menu.props.children[0].props.children[2];
-      assert.deepEqual(Array.from(links, (node: any) => node.props.href), ['/screener']);
-      assert.deepEqual(Array.from(links, (node: any) => node.props.children[1].props.children), ['투자 빌드']);
-      assert.equal(links.find((node: any) => node.props['aria-current'] === 'page')?.props.href, pathname === '/screener' ? pathname : undefined);
+    for (const menu of [board, desktop.board]) {
+      assert.equal(menu.pathname, pathname);
+      assert.equal(menu.links.length, 0);
     }
   }
 });
 
-test('비로그인 메뉴에서 리서치 항목이 없어도 종목 검색은 남긴다', () => {
-  const { serviceMenus } = header(0, '/', undefined, false, undefined, false).render();
-  assert.equal(serviceMenus.length, 1);
-  for (const menu of serviceMenus) {
-    const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-    assert.equal(research.props.children[2].length, 0);
-    assert.equal(research.props.children[1].props.variant, 'menu');
+test('데스크톱 현황판은 메뉴를 연 동안에만 상태를 불러온다', () => {
+  const { desktopMenu } = header(0, '/', 'user', false, undefined, false).render();
+  const boardIn = (open: boolean) => desktopMenu.props.children(open).props.children[0].props;
+  assert.equal(boardIn(false).open, false);
+  assert.equal(boardIn(true).open, true);
+});
+
+test('구독 상태는 현황판의 리서치 링크 잠금에 반영된다', () => {
+  for (const mobile of [true, false]) for (const access of ['granted', 'subscription-required'] as const) {
+    const { boardLinks } = header(0, '/', 'admin', false, access, mobile).render();
+    assert.equal(boardLinks.find((link: any) => link.href === '/compare').locked, access === 'subscription-required' ? '유료 구독 필요' : undefined);
   }
 });
 
-test('구독 상태는 리서치 메뉴 잠금에 반영되고 관심종목은 로그인으로 열 수 있다', () => {
-  for (const access of ['granted', 'subscription-required'] as const) {
-    const { serviceMenus, boardLinks } = header(0, '/', 'admin', false, access, false).render();
-    const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
-    assert.equal(serviceMenus.length, 1);
-    assert.equal(boardLinks.find((link: any) => link.href === '/compare').locked, locked);
-    for (const menu of serviceMenus) {
-      const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
-      const watchlist = research.props.children[2].find((link: any) => link.props.href === '/watchlist');
-      assert.equal(watchlist.props.children[2], null);
-      const compare = research.props.children[2].find((link: any) => link.props.href === '/compare');
-      assert.equal(compare.props.children[2]?.props['aria-label'], locked);
-    }
-  }
-});
-
-test('일반 사용자 메뉴에는 투자 빌드·종목 검색·내 관심종목·내 계정만 남고 나머지는 관리자에게만 표시한다', () => {
+test('카드에 없는 서비스 링크는 관리자에게만 표시한다', () => {
   const sessions = [
     { role: undefined, viewAsUser: false },
     { role: 'user', viewAsUser: false },
     { role: 'admin', viewAsUser: false },
     { role: 'admin', viewAsUser: true },
   ] as const;
-  for (const { role, viewAsUser } of sessions) {
-    const { serviceMenus, boardLinks } = header(0, '/screener', role, viewAsUser, undefined, false).render();
-    assert.equal(serviceMenus.length, 1);
+  for (const mobile of [true, false]) for (const { role, viewAsUser } of sessions) {
+    const { boardLinks } = header(0, '/screener', role, viewAsUser, undefined, mobile).render();
     assert.deepEqual(Array.from(boardLinks, (link: any) => link.href), role === 'admin' && !viewAsUser ? ['/compare', '/calculator', '/etfs', '/ledger', '/games', '/balance', '/admin'] : []);
-    for (const menu of serviceMenus) {
-      const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);
-      const linksIn = (item: any) => Array.from(item.props.children[2], (link: any) => link.props.href);
-      const admin = role === 'admin' && !viewAsUser;
-      const primary = section('주요 서비스');
-      assert.deepEqual(linksIn(primary), ['/screener']);
-      assert.equal(primary.props.children[2][0].props['aria-current'], 'page');
-      assert.deepEqual(linksIn(section('종목 리서치')), admin ? ['/compare', '/watchlist'] : role ? ['/watchlist'] : []);
-      const otherServices = section('기타 서비스');
-      if (admin) {
-        assert.deepEqual(linksIn(otherServices), ['/calculator', '/etfs', '/ledger', '/games']);
-      } else {
-        assert.equal(otherServices, undefined);
-      }
-    }
   }
 });
 
