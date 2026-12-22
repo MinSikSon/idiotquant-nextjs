@@ -9,7 +9,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     const { data: session } = useSession();
     const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
     return (
-        <div className="min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas px-4 py-10 md:py-16">
+        <div className="min-h-[calc(100dvh-var(--navigation-h,48px))] bg-surface-canvas dark:bg-surface-dark-canvas px-4 pt-10 md:pt-16">
             <div className="mx-auto max-w-2xl lg:max-w-none">
 
                 <div className="flex justify-center mb-8">
@@ -27,16 +27,17 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                     {children}
                 </article>
 
-                <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
-                    {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("dataSources")}</Link>}
-                    <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>
-                    <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("privacy")}</Link>
-                    <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("refund")}</Link>
-                    <span className="text-neutral-200 dark:text-neutral-700">·</span>
-                    <Link href="/login" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("login")}</Link>
-                </div>
+            </div>
+
+            <div className="sticky top-[100vh] flex flex-wrap justify-center py-4 gap-x-5 gap-y-2 whitespace-nowrap text-[12px] text-neutral-400 dark:text-neutral-500">
+                {isAdmin && <Link href="/data-sources" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("dataSources")}</Link>}
+                <Link href="/terms" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("terms")}</Link>
+                <span className="text-neutral-200 dark:text-neutral-700">·</span>
+                <Link href="/privacy" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("privacy")}</Link>
+                <span className="text-neutral-200 dark:text-neutral-700">·</span>
+                <Link href="/refund" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("refund")}</Link>
+                <span className="text-neutral-200 dark:text-neutral-700">·</span>
+                <Link href="/login" className="hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors">{t("login")}</Link>
             </div>
         </div>
     );

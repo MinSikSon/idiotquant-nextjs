@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHelpFooter } from '@/components/pageHelpLink';
 
 export const metadata: Metadata = {
   title: { absolute: '퀀트 투자란? 퀀트 주식 전략 9가지와 스크리너 | IdiotQuant' },
@@ -57,6 +58,7 @@ export default function QuantLayout({ children }: { children: React.ReactNode })
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }} />
       {children}
+      <PageHelpFooter topic="quant" />
     </>
   );
 }

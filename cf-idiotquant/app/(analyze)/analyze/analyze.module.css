@@ -183,20 +183,7 @@
   height: calc(100dvh - var(--navigation-h, 32px) - 36px);
   min-height: 0;
 }
-.page:has(.desktopResults) ~ .layoutFooter {
-  height: 36px;
-  padding-block: 0;
-}
-@media (min-width: 1024px) {
-  .page[data-analysis-result] ~ .layoutFooter {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    font-size: .75rem;
-  }
-  .page[data-analysis-result] ~ .layoutFooter .helpLink { order: 1; min-height: 32px; flex-shrink: 0; }
-  .page[data-analysis-result] ~ .layoutFooter a:last-child { order: 2; flex-shrink: 0; }
-}
+.page:has(.desktopResults) ~ footer { height: 36px; }
 .page .content:has(.desktopResults) {
   display: flex;
   flex: 1;

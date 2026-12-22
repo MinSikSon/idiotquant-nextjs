@@ -398,7 +398,6 @@
     "period": "분기·연간 기준",
     "periodBalances": "자산과 부채는 공시 기준일의 잔액입니다. 매출·이익·현금흐름을 비교할 때는 분기·누적·연간 중 같은 기간의 값을 보세요.",
     "periodModels": "NCAV는 최신 재무상태표를, 연간 이익 기반 가치평가와 연속 적자 점검은 연간 자료를 사용합니다.",
-    "disclaimer": "분석 결과는 투자 참고용입니다. 투자 결정은 이용자 본인의 책임입니다.",
     "opening": "종목 분석 화면을 여는 중…",
     "addWatchlistButton": "관심 종목 담기",
     "ncavMultiple": "NCAV 배수",
@@ -430,7 +429,6 @@
       "bps": "주당순자산(BPS)"
     },
     "krSource": "국내 재무정보 출처: <source>금융감독원 OpenDART</source> · 공시자료를 가공하여 제공합니다.",
-    "sources": "데이터 출처",
     "locked": "로그인 후 확인",
     "fullStockName": "전체 종목명 보기",
     "fullStockNameDialog": "전체 종목명",
@@ -909,6 +907,8 @@
   },
   "faq": {
     "link": "도움말",
+    "notice": "투자 참고용이며 결정은 본인 책임입니다",
+    "sources": "데이터 출처",
     "title": "자주 묻는 질문",
     "description": "IdiotQuant의 종목 분석, 종목 발굴, 복리 계산기와 퀀트 투자에 대한 답변을 확인하세요.",
     "contents": "도움말 목차",
