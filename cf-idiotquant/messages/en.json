@@ -44,7 +44,18 @@
     "admin": "Admin",
     "viewAsUser": "Regular user view",
     "turnOff": "Off",
-    "paidRequired": "Paid subscription required"
+    "paidRequired": "Paid subscription required",
+    "board": {
+      "search": "Analyze by name or ticker",
+      "buildHint": "Pick conditions to find stocks",
+      "points": "<n>{count}</n> points used",
+      "watchlist": "Watchlist",
+      "watchlistCaption": "{count} saved · scan price",
+      "watchlistEmpty": "Tap the heart on a stock to add it",
+      "watchlistFailed": "Could not load your watchlist",
+      "daysLeft": "<n>{days}</n> days left",
+      "theme": "Theme"
+    }
   },
   "researchPreview": {
     "analyze": "Stock analysis",

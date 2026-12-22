@@ -50,7 +50,7 @@ import { MailingButton, type MailingSettings } from "./components/MailingButton"
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
+import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
 import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
@@ -102,9 +102,6 @@ const loadTrialScan = (code: string) => (signal: AbortSignal): Promise<TrialScan
         if (!response.ok) throw new Error(`Trial scan failed: ${response.status}`);
         return response.json();
     });
-const loadSavedBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
-    .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
-
 const PBR_MAX_PRESETS = [0.5, 0.7, 1.0];
 const PER_MAX_PRESETS = [5, 10, 15];
 const ROE_MIN_PRESETS = [5, 10, 15];
@@ -1033,7 +1030,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         } catch {}
     }, [draftStorageKey, restoredDraftKey, draftRecipe, country, bothMarkets]);
 
-    const { result: savedBuild } = useClientQuery(discovery && sessionStatus === "authenticated" ? loadSavedBuild : null, accountId ?? "saved-build");
+    const { result: savedBuild } = useClientQuery(discovery && sessionStatus === "authenticated" ? fetchSavedScreenerBuild : null, accountId ?? "saved-build");
     const [savedNow, setSavedNow] = useState<SavedScreenerBuild>();
     const accountBuild = savedNow ?? savedBuild?.data?.build ?? null;
     if (!restoredBuild && !sharedDiscovery && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {

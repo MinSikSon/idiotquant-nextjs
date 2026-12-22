@@ -756,7 +756,7 @@ html:has(.navigation-mobile-menu:modal) body { overflow: hidden; }
   margin: 0;
   overflow-y: auto;
   overscroll-behavior: none;
-  background: var(--service-panel);
+  background: var(--service-canvas);
   color: var(--service-ink);
 }
 .navigation-mobile-menu-content {
@@ -838,6 +838,24 @@ html:has(.navigation-header [data-page-tabs]) { --navigation-h: calc(var(--topba
   color: inherit;
 }
 
+.navigation-mobile-menu [data-page-secondary-actions] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.navigation-mobile-menu [data-page-secondary-actions] > :is(button, a) {
+  justify-content: flex-start;
+  border: 0;
+  background: var(--service-panel);
+  color: var(--service-ink);
+  font-weight: 600;
+}
+.navigation-mobile-menu [data-page-secondary-actions] > details {
+  border: 1.5px solid var(--service-edge-border);
+  border-radius: 8px;
+  background: var(--service-panel);
+}
+.navigation-mobile-menu [data-page-secondary-actions] > :is(div, details[open], :last-child:nth-child(odd)) { grid-column: 1 / -1; }
 .navigation-menu-tools:has(> div:empty) { display: none; }
 .navigation-service-popover .navigation-menu-tools:not(:has(:is(button, a, select, input):not(.sm\:hidden, .md\:hidden))) { display: none; }
 

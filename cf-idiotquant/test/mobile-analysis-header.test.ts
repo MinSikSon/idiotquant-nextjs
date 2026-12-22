@@ -84,6 +84,7 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
       bottomNav: tree.find(node => 'data-bottom-navigation' in (node.props ?? {})),
       mobileMenu: tree.find(node => node.type === 'dialog' && node.props.id === 'mobile-service-menu'),
       mobileTrigger: nodes(header).find(node => node.props?.['aria-controls'] === 'mobile-service-menu'),
+      boardLinks: tree.find(node => Array.isArray(node.props?.links))?.props.links.map((link: any) => ({ href: link.href, locked: link.locked?.props['aria-label'] })),
       serviceMenus: tree.filter(node => node.type === 'nav' && node.props?.['aria-label'] === '전체 서비스'),
       fixedLogo: nodes(header).find(node => node.props?.['aria-label'] === 'idiotquant 홈'),
       logoCount: tree.filter(node => node.props?.['aria-label'] === 'idiotquant 홈' && !nodes(tree.find(node => node.type === 'dialog')).includes(node)).length,
@@ -97,11 +98,11 @@ function header(initialY = 0, pathname = '/analyze', role?: 'user' | 'admin', vi
 
 test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하고 현재 경로를 선택한다', () => {
   for (const pathname of ['/', '/screener', '/analyze']) {
-    const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, serviceMenus } = header(0, pathname).render();
+    const { analysisButton, headerNav, bottomNav, mobileMenu, mobileTrigger, boardLinks } = header(0, pathname).render();
     const { desktopMenu, serviceMenus: desktopMenus } = header(0, pathname, undefined, false, undefined, false).render();
     assert.equal(desktopMenu.props.trigger.props['aria-label'], '사용자 및 서비스 메뉴');
-    assert.equal(desktopMenus.length, 2);
-    assert.equal(serviceMenus.length, 1);
+    assert.equal(desktopMenus.length, 1);
+    assert.equal(boardLinks.length, 0);
     assert.equal(mobileTrigger.props['aria-label'], '사용자 및 서비스 메뉴');
     assert.equal(mobileTrigger.props['aria-haspopup'], 'dialog');
     assert.equal(mobileTrigger.props['aria-controls'], mobileMenu.props.id);
@@ -118,19 +119,21 @@ test('사용자 아이콘 메뉴에 주요 서비스를 순서대로 표시하�
 });
 
 test('비로그인 메뉴에서 리서치 항목이 없어도 종목 검색은 남긴다', () => {
-  const { serviceMenus } = header(0, '/').render();
+  const { serviceMenus } = header(0, '/', undefined, false, undefined, false).render();
+  assert.equal(serviceMenus.length, 1);
   for (const menu of serviceMenus) {
     const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
     assert.equal(research.props.children[2].length, 0);
-    assert.equal(research.props.children[1].props.inMenu, true);
+    assert.equal(research.props.children[1].props.variant, 'menu');
   }
 });
 
 test('구독 상태는 리서치 메뉴 잠금에 반영되고 관심종목은 로그인으로 열 수 있다', () => {
   for (const access of ['granted', 'subscription-required'] as const) {
-    const app = header(0, '/', 'admin', false, access);
-    const { serviceMenus } = app.render();
+    const { serviceMenus, boardLinks } = header(0, '/', 'admin', false, access, false).render();
     const locked = access === 'subscription-required' ? '유료 구독 필요' : undefined;
+    assert.equal(serviceMenus.length, 1);
+    assert.equal(boardLinks.find((link: any) => link.href === '/compare').locked, locked);
     for (const menu of serviceMenus) {
       const research = menu.props.children.find((item: any) => item.props?.['aria-label'] === '종목 리서치');
       const watchlist = research.props.children[2].find((link: any) => link.props.href === '/watchlist');
@@ -149,8 +152,9 @@ test('일반 사용자 메뉴에는 투자 빌드·종목 검색·내 관심종�
     { role: 'admin', viewAsUser: true },
   ] as const;
   for (const { role, viewAsUser } of sessions) {
-    const { serviceMenus } = header(0, '/screener', role, viewAsUser, undefined, false).render();
-    assert.equal(serviceMenus.length, 2);
+    const { serviceMenus, boardLinks } = header(0, '/screener', role, viewAsUser, undefined, false).render();
+    assert.equal(serviceMenus.length, 1);
+    assert.deepEqual(Array.from(boardLinks, (link: any) => link.href), role === 'admin' && !viewAsUser ? ['/compare', '/calculator', '/etfs', '/ledger', '/games', '/balance', '/admin'] : []);
     for (const menu of serviceMenus) {
       const section = (label: string) => menu.props.children.find((item: any) => item.props['aria-label'] === label);
       const linksIn = (item: any) => Array.from(item.props.children[2], (link: any) => link.props.href);

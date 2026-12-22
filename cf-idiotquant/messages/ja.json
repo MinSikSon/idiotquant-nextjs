@@ -44,7 +44,18 @@
     "admin": "管理",
     "viewAsUser": "一般ユーザー表示",
     "turnOff": "オフ",
-    "paidRequired": "有料プランが必要です"
+    "paidRequired": "有料プランが必要です",
+    "board": {
+      "search": "銘柄名やティッカーで分析",
+      "buildHint": "条件を選んで銘柄を探す",
+      "points": "<n>{count}</n> ポイント使用",
+      "watchlist": "ウォッチリスト",
+      "watchlistCaption": "{count}件 · スキャン基準価格",
+      "watchlistEmpty": "銘柄画面のハートで追加できます",
+      "watchlistFailed": "ウォッチリストを読み込めませんでした",
+      "daysLeft": "残り <n>{days}</n>日",
+      "theme": "画面モード"
+    }
   },
   "researchPreview": {
     "analyze": "銘柄分析",

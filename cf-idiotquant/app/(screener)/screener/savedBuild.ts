@@ -14,6 +14,9 @@ export function readSavedScreenerBuild(value: unknown): SavedScreenerBuild | nul
     return { code: input.code, view: input.view as MarketView };
 }
 
+export const fetchSavedScreenerBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
+    .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
+
 export function storedScreenerBuildCode(build: SavedScreenerBuild) {
     return `${STORAGE_PREFIX}${build.code}`;
 }

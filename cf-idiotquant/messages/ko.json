@@ -44,7 +44,18 @@
     "admin": "관리",
     "viewAsUser": "일반 사용자 화면",
     "turnOff": "끄기",
-    "paidRequired": "유료 구독 필요"
+    "paidRequired": "유료 구독 필요",
+    "board": {
+      "search": "종목 이름이나 티커로 분석",
+      "buildHint": "조건을 골라 종목 찾기",
+      "points": "<n>{count}</n> 포인트 사용",
+      "watchlist": "관심종목",
+      "watchlistCaption": "{count}개 · 스캔 기준가",
+      "watchlistEmpty": "종목 화면에서 하트를 눌러 추가하세요",
+      "watchlistFailed": "관심종목을 불러오지 못했습니다",
+      "daysLeft": "<n>{days}</n>일 남음",
+      "theme": "화면 모드"
+    }
   },
   "researchPreview": {
     "analyze": "종목 분석",
