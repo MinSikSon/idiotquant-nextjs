@@ -133,7 +133,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
       <span className="hidden shrink-0 text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:inline">{label}</span>
       {representativeInNavigation
         ? representativeButton && navigationTarget && createPortal(<div data-balance-representative>{representativeButton}</div>, navigationTarget)
-        : representativeButton}
+        : !mobile && representativeButton}
       <div data-account-picker className="relative min-w-0 flex-1 sm:w-80 sm:max-w-[50%] sm:flex-none">
         {mobile ? <>
           <button
@@ -188,6 +188,7 @@ export function AccountSelector({ country, balanceKey, setBalanceKey, kakaoMembe
                 );
               })}
             </ul>
+            {representativeButton && <div className="pt-2">{representativeButton}</div>}
           </dialog>
         </> : <div className="relative">
           <select
@@ -238,10 +239,10 @@ function RepresentativePortfolioButton({ userId, balanceKey, members, mobile }: 
       aria-label={actionLabel}
       title={mobile ? actionLabel : t("representativeHint")}
       onClick={() => setSaveFailed(!saveRepresentativePortfolio(userId, balanceKey))}
-      className={cn("service-button-quiet min-h-11 shrink-0 rounded px-2 text-xs font-semibold", CONTROL_FOCUS_CLS,
+      className={cn("service-button-quiet inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-2 text-xs font-semibold", CONTROL_FOCUS_CLS,
         representative && "text-brand-ink")}
     >
-      {mobile && !saveFailed ? <Star size={16} fill={representative ? "currentColor" : "none"} aria-hidden="true" /> : actionLabel}
+      {mobile && <Star size={16} fill={representative ? "currentColor" : "none"} aria-hidden="true" />}{actionLabel}
     </button>
   );
 }
@@ -297,133 +298,32 @@ export function MetricChip({ icon, label, value, valueClass = "text-neutral-900 
   );
 }
 
-export function KpiCard({ label, value, sub, icon, valueColor = "text-neutral-900 dark:text-white" }: {
-  label: string; value: string | null; sub: string;
-  icon: React.ReactNode; valueColor?: string;
-}) {
-  if (value === null) return <KpiCardSkeleton />;
-
-  return (
-    <div className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
-
-      <div data-kpi-label className="flex items-center justify-between gap-1">
-        <span className="text-xs md:text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wide leading-tight">{label}<DetailHelp label={label}>{sub}</DetailHelp></span>
-        <div data-kpi-icon aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
-      </div>
-      <div data-kpi-value className="min-w-0 text-left">
-        <div className={cn("text-[clamp(0.8rem,3.6vw,1.125rem)] md:text-2xl font-semibold tracking-tight tabular-nums break-words", valueColor)}>{value}</div>
-      </div>
-    </div>
-  );
-}
-
-export function UsdKpiCard({
-  label, mainValue, mainColor = "text-neutral-900 dark:text-white",
-  subLabel, subValue, subColor = "text-neutral-800 dark:text-neutral-200",
-  icon, loading,
-}: {
-  label: string; mainValue: string | null; mainColor?: string;
-  subLabel: string; subValue: string | null; subColor?: string;
-  icon: React.ReactNode; loading: boolean;
-}) {
-  if (loading || mainValue === null) return <UsdKpiCardSkeleton />;
-
-  return (
-    <div className="relative bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl p-2.5 md:p-5 shadow-none overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 md:gap-3">
-
-      <div data-kpi-label className="flex items-center justify-between gap-1">
-        <span className="text-xs md:text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wide leading-tight">{label}<DetailHelp label={label}>{subLabel}: <b className={subColor}>{subValue}</b></DetailHelp></span>
-        <div data-kpi-icon aria-hidden="true" className="hidden md:block shrink-0 text-neutral-600 dark:text-neutral-400">{icon}</div>
-      </div>
-      <div data-kpi-value className="min-w-0 text-left">
-        <div className={cn("text-[clamp(0.8rem,3.6vw,1.125rem)] md:text-2xl font-semibold tracking-tight tabular-nums break-words", mainColor)}>{mainValue}</div>
-
-      </div>
-    </div>
-  );
-}
-
-export function OrderTabAction({
-  viewerTab, setViewerTab,
-  ccnlCount, nccsCount,
-  isPending,
-  onRefresh,
-}: {
-  viewerTab: "ccnl" | "nccs";
-  setViewerTab: (tab: "ccnl" | "nccs") => void;
-  ccnlCount: number; nccsCount: number;
-  isPending: boolean;
-  onRefresh: () => void;
-}) {
-  const t = useTranslations("balance");
-  return (
-    <div className="flex items-center gap-1 bg-surface-canvas dark:bg-surface-dark-muted p-1 rounded-xl">
-      <TabButton active={viewerTab === "ccnl"} onClick={() => setViewerTab("ccnl")}>
-        {t("filledCount", { count: ccnlCount })}
-      </TabButton>
-      <TabButton active={viewerTab === "nccs"} onClick={() => setViewerTab("nccs")}>
-        {t("pendingCount", { count: nccsCount })}
-      </TabButton>
-      <button
-        onClick={onRefresh}
-        disabled={isPending}
-        className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors disabled:opacity-40 rounded-lg hover:bg-white dark:hover:bg-surface-dark-elevated"
-        title={t("refresh")}
-      >
-        <RefreshCw size={13} className={cn(isPending && "animate-spin")} />
-      </button>
-    </div>
-  );
-}
-
-export function OrderSectionIcon({ viewerTab }: { viewerTab: "ccnl" | "nccs" }) {
-  return viewerTab === "ccnl"
-    ? <CheckCircle2 size={16} className="text-emerald-500" />
-    : <Clock size={16} className="text-amber-500" />;
-}
-
 export function BalanceHeaderActions({
-  autoRefresh, onToggleAutoRefresh,
-  isLoading, onRefresh,
-  extra,
+  trading, autoRefresh, onToggleAutoRefresh, isLoading, onRefresh,
 }: {
+  trading: { active: boolean | null; pending: boolean; onToggle: () => void };
   autoRefresh: boolean;
   onToggleAutoRefresh: () => void;
   isLoading: boolean;
   onRefresh: () => void;
-  extra?: React.ReactNode;
 }) {
   const t = useTranslations("balance");
+  const view = useTranslations("balanceView");
+  const portfolio = useTranslations("portfolio");
   return (
-    <div data-balance-header-actions className="flex min-w-0 flex-wrap items-center gap-1 md:gap-2 [&>button]:min-h-11 [&>button]:justify-center [&>button]:px-2 md:[&>button]:px-3">
-      {extra}
-      <button
-        type="button"
-        data-balance-auto-refresh
-        aria-label={t("autoRefresh")}
-        aria-pressed={autoRefresh}
-        onClick={onToggleAutoRefresh}
-        className={cn(
-          "flex min-h-11 min-w-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-lg text-xs md:text-xs font-semibold border transition-colors",
-          CONTROL_FOCUS_CLS,
-          autoRefresh
-            ? "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
-            : "bg-surface-card dark:bg-surface-dark-card text-neutral-500 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400"
-        )}
-      >
-        <Activity size={13} className={autoRefresh ? "animate-pulse text-emerald-500" : ""} />
-        {autoRefresh ? t("autoRefreshOn") : t("autoRefresh")}
+    <div data-balance-header-actions>
+      <button type="button" data-balance-trading-toggle data-active={trading.active === true} onClick={trading.onToggle}
+        disabled={trading.pending || trading.active === null}
+        title={trading.active === null ? view("tradingChecking") : trading.active ? view("tradingDisable") : view("tradingEnable")}>
+        <i aria-hidden="true" />
+        {trading.active === null ? view("tradingLabel") : portfolio(trading.active ? "tradingShortOn" : "tradingShortOff")}
       </button>
-      <button
-        type="button"
-        onClick={onRefresh}
-        disabled={isLoading}
-        data-balance-refresh
-        aria-label={t("refreshBalance")}
-        className={PAGE_ACTION_CLS}
-      >
-        <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
-        <span className="hidden md:inline">{t("refresh")}</span>
+      <button type="button" data-balance-auto-refresh aria-pressed={autoRefresh} onClick={onToggleAutoRefresh}>
+        <Activity size={13} aria-hidden="true" />{autoRefresh ? t("autoRefreshOn") : t("autoRefresh")}
+      </button>
+      <button type="button" data-balance-refresh onClick={onRefresh} disabled={isLoading} aria-label={t("refreshBalance")}>
+        <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} aria-hidden="true" />
+        <span className="hidden lg:inline">{t("refresh")}</span>
       </button>
     </div>
   );
@@ -431,44 +331,6 @@ export function BalanceHeaderActions({
 
 export function PnlIcon({ positive, size = 15 }: { positive: boolean; size?: number }) {
   return positive ? <ArrowUpRight size={size} /> : <ArrowDownRight size={size} />;
-}
-
-export function pnlValueColor(positive: boolean) {
-  return positive ? "text-red-500" : "text-emerald-600 dark:text-emerald-400";
-}
-
-export function KpiCardSkeleton() {
-  return (
-    <div data-kpi-skeleton className="relative bg-surface-card dark:bg-surface-dark-card rounded-2xl border border-neutral-200 dark:border-border-subtle-dark overflow-hidden flex min-w-0 flex-col justify-between gap-1.5 p-2.5 md:gap-3 md:p-5">
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-surface-dark-elevated animate-pulse" />
-      <div data-kpi-label className="flex items-center justify-between">
-        <div className="h-3 w-20 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-        <div data-kpi-icon className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
-      </div>
-      <div data-kpi-value>
-        <div className="h-5 w-3/4 md:h-7 md:w-32 bg-neutral-200 dark:bg-surface-dark-elevated rounded-lg animate-pulse mb-2" />
-        <div className="h-3 w-24 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-      </div>
-    </div>
-  );
-}
-
-export function UsdKpiCardSkeleton() {
-  return (
-    <div data-kpi-skeleton className="relative bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-2xl p-4 sm:p-5 shadow-none overflow-hidden flex flex-col justify-between gap-3">
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-neutral-200 dark:bg-surface-dark-elevated animate-pulse" />
-      <div data-kpi-label className="flex items-center justify-between">
-        <div className="h-3 w-20 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-        <div data-kpi-icon className="hidden md:block h-8 w-8 bg-neutral-200 dark:bg-surface-dark-elevated rounded-xl animate-pulse" />
-      </div>
-      <div data-kpi-value>
-        <div className="h-5 w-3/4 md:h-7 md:w-32 bg-neutral-200 dark:bg-surface-dark-elevated rounded-lg animate-pulse mb-2" />
-        <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-border-subtle-dark">
-          <div className="h-3 w-24 bg-neutral-200 dark:bg-surface-dark-elevated rounded animate-pulse" />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export function ChartSectionSkeleton() {

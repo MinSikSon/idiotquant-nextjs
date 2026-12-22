@@ -20,3 +20,8 @@ export function useWonUnit() {
   const locale = useLocale() as Locale;
   return (value: number) => wonUnitText(value, locale);
 }
+
+export function useRoundedWon() {
+  const format = useWonUnit();
+  return (value: number) => format(Math.round(Number(value) || 0));
+}

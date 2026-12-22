@@ -7,14 +7,12 @@ import type { RebalancingPolicy, RebalancingAction } from "@/lib/features/capita
 import type { BalanceTabs } from "./balanceTabs";
 import { useState, useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { useWonUnit } from "./money";
+import { useRoundedWon, useWonUnit } from "./money";
+import validCorpCode from "@/public/data/validCorpCode.json";
 import {
-  LayoutDashboard, ChevronRight, MapPin,
-  Wallet, Coins, Percent,
-  User, ClipboardList, Power, Bot, KeyRound,
-  ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Landmark,
+  ChevronRight, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Landmark,
 } from "lucide-react";
-import BrokerOrdersTable, { brokerOrderSide } from "@/components/balance/brokerOrdersTable";
+import BrokerOrdersTable, { brokerOrderSide, type BrokerOrder } from "@/components/balance/brokerOrdersTable";
 import TradingAccountManager from "@/components/balance/tradingAccountManager";
 import { useSession } from "next-auth/react";
 import { useBalanceAccount } from "@/components/balance/useBalanceAccount";
@@ -57,17 +55,15 @@ import {
 import { selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
 import { getInquirePrice } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 
+import { accruedPoints, buildPortfolioRows } from "@/lib/features/capital/portfolioRows";
 import InquireBalanceResult from "@/components/inquireBalanceResult";
+import PortfolioStocks, { PortfolioKpis, type GroupEdit, type Kpi } from "@/components/balance/portfolioStocks";
+import PortfolioSettings, { FoldPanel } from "@/components/balance/portfolioSettings";
 import StockListTable, { type GroupSelection } from "@/components/balance/stockListTable";
 import { postCapitalGroupDistributeBudget } from "@/lib/features/capital/capitalAPI";
-import QuantRuleEditor from "@/components/balance/quantRuleEditor";
-import RefillSettings from "@/components/balance/refillSettings";
 import TradingFundingPanel from "@/components/balance/tradingFundingPanel";
 import { tradingCash } from "@/lib/features/capital/fundingInsights";
-import TradingDesktopNav from "@/components/balance/tradingDesktopNav";
-import TradingMobileWorkspace from "@/components/balance/tradingMobileWorkspace";
 import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
-import TradingProgressHeader from "@/components/balance/tradingProgressHeader";
 import TradingCyclePanel from "@/components/balance/tradingCyclePanel";
 import TradingFlowSummary from "@/components/balance/tradingFlowSummary";
 import TradingActivityPanel from "@/components/balance/tradingActivityPanel";
@@ -77,17 +73,15 @@ const PortfolioChartSection = dynamic(
   () => import("@/components/balance/portfolioChart").then(m => ({ default: m.PortfolioChartSection })),
   { ssr: false, loading: () => <ChartSectionSkeleton /> }
 );
-import { type NavSection } from "@/components/balance/sectionNav";
-import { MobileOrderList } from "./mobileOrderList";
 import { BalanceShell } from "@/components/balance/balanceShell";
 import {
   useToast,
-  SectionHeader, SectionPanel, EmptyRow, AccountSelector, TradingLoadError,
-  KpiCard, MetricChip, TableHeader, OrderTabAction, OrderSectionIcon,
-  PnlIcon, pnlValueColor,
+  SectionPanel, AccountSelector, TradingLoadError,
+  MetricChip, PnlIcon,
   formatTime,
 } from "@/components/balance/shared";
-import { cn } from "@/lib/utils";
+
+const KR_NAMES = new Map(Object.entries(validCorpCode).map(([name, data]) => [data.stock_code, name]));
 
 type ApiState = "init" | "req" | "pending" | "fulfilled" | "rejected";
 
@@ -124,74 +118,13 @@ export interface KoreaInvestmentBalance {
   rt_cd: string;
 }
 
-function OrderRow({ item, isNccs }: { item: any; isNccs: boolean }) {
+export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTabs; countryToggle: React.ReactNode; mobile: boolean }) {
   const t = useTranslations("balanceView");
-  const tb = useTranslations("balance");
-  const won = useWonUnit();
-  const isBuy = item.ord_dvsn_name?.includes("매수") ||
-     item.sll_buy_dvsn_cd === "02";
-  return (
-    <tr className="hover:bg-surface-muted-hover dark:hover:bg-surface-dark-card/40 transition-colors group">
-      <td className="py-3.5 px-4">
-        <span className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-          {isNccs ? t("orderWaiting") : formatTime(item.ccld_time, tb("originalOrder"))}
-        </span>
-        <span className="text-xs tabular-nums text-neutral-400 block mt-0.5">No. {item.odno}</span>
-      </td>
-      <td className="py-3.5 px-4">
-        <span className={cn(
-          "px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide",
-          isBuy
-            ? "bg-red-50 text-red-500 dark:bg-red-950/40"
-            : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
-        )}>
-          {item.ord_dvsn_name || (isNccs ? t("orderWaitShort") : t("cash"))}
-        </span>
-      </td>
-      <td className="py-3.5 px-4">
-        <span className="font-bold text-neutral-900 dark:text-white text-xs block">{item.prdt_name}</span>
-        <span className="text-xs tabular-nums text-neutral-400">{item.pdno}</span>
-      </td>
-      <td className="py-3.5 px-4 text-right">
-        <span className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
-          {won(Number(item.ord_unpr))}
-        </span>
-        <span className="text-xs text-neutral-400">{t("qtyShares", { qty: item.ord_qty })}</span>
-      </td>
-      <td className="py-3.5 px-4 text-right">
-        {isNccs ? (
-          <>
-            <span className="block text-xs text-neutral-400">-</span>
-            <span className="text-xs text-neutral-400">{t("qtyDone", { qty: item.tot_ccld_qty })}</span>
-          </>
-        ) : (
-          <>
-            <span className="block text-xs font-semibold text-neutral-900 dark:text-white">
-              {Number(item.ccld_unpr) > 0 ? won(Number(item.ccld_unpr)) : "-"}
-            </span>
-            <span className="text-xs font-bold text-emerald-500">{t("qtyShares", { qty: item.tot_ccld_qty })}</span>
-          </>
-        )}
-      </td>
-      <td className="py-3.5 px-4 text-right">
-        <span className={cn(
-          "text-xs tabular-nums font-semibold px-2 py-0.5 rounded-full",
-          isNccs
-            ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30"
-            : "text-neutral-400"
-        )}>
-          {t("qtyShares", { qty: item.ccld_nyqty || item.not_ccld_qty || 0 })}
-        </span>
-      </td>
-    </tr>
-  );
-}
-
-export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mobile = false }: { tabs: BalanceTabs; countryToggle?: React.ReactNode; compactDesktop?: boolean; mobile?: boolean }) {
-  const t = useTranslations("balanceView");
+  const tp = useTranslations("portfolio");
   const tb = useTranslations("balance");
   const won = useWonUnit();
   const { data: session, status } = useSession();
+  const wonAmount = useRoundedWon();
   const dispatch = useAppDispatch();
 
   const kiBalance = useAppSelector(getKoreaInvestmentBalance) as unknown as KoreaInvestmentBalance;
@@ -219,10 +152,12 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const tradingStatus = useAppSelector(selectTradingStatus);
 
   const [balanceKey, setBalanceKey, syncDefaultKey] = useBalanceAccount(session?.user?.id);
-  const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
+  const [groupEdit, setGroupEdit] = useState<GroupEdit | null>(null);
+  const [managing, setManaging] = useState(false);
+  const [receiptsOpen, setReceiptsOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
   const [requestedGroup, setRequestedGroup] = useState<GroupSelection>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const { toasts, addToast, removeToast } = useToast();
 
   const likedTickers = useMemo(() => {
@@ -255,7 +190,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const handleOrderResult = useCallback((status: "success" | "error", message: string) => {
     addToast(status, message);
     if (status === "success") {
-      setLastUpdated(new Date());
       dispatch(reqGetInquireBalance(balanceKey));
       fetchOrderHistory(balanceKey);
     }
@@ -292,10 +226,9 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   useBalanceResources("KR", session, status, balanceKey, loadAccount, syncDefaultKey);
 
   const reloadCapital = useCallback(() => { dispatch(reqGetKrCapital(balanceKey)); }, [balanceKey, dispatch]);
-  const markUpdated = useCallback(() => setLastUpdated(new Date()), []);
   useBalanceCapitalResults(
     [krCapitalPlusAll?.state, krCapitalPlusOne?.state, krCapitalMinusAll?.state, krCapitalMinusOne?.state, krCapitalResetAll?.state, krCapitalResetOne?.state],
-    krGroupOp, kiBalance.state, reloadCapital, addToast, markUpdated,
+    krGroupOp, reloadCapital, addToast,
   );
 
   const refreshBalance = useCallback(async () => {
@@ -332,15 +265,21 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
   const doRebalancingAction = useCallback((groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => requestRebalancingAction("KR", balanceKey, groupId, action, body), [balanceKey]);
   const doPreviewRebalancing = useCallback((groupId: string, policy: RebalancingPolicy) => postRebalancingPreview("KR", balanceKey, groupId, policy), [balanceKey]);
   const doSaveGroupSettings = useCallback((groupId: string, settings: { quant_rule: QuantRule | null; budget_krw: number | null; side?: "buy" | "sell"; dca?: boolean; rebalancing?: RebalancingPolicy | null }) => dispatch(reqPostKrCapitalGroupUpdate({ key: balanceKey, groupId, updates: settings })).unwrap(), [dispatch, balanceKey]);
+  const doSaveGroupBudget = (groupId: string, budget_krw: number | null) => dispatch(reqPostKrCapitalGroupUpdate({ key: balanceKey, groupId, updates: { budget_krw } })).unwrap();
   const doSaveQuantRule = async (rule: QuantRule) => {
-    const result = await dispatch(reqPostKrQuantRule({ key: balanceKey, rule }));
-    if (reqPostKrQuantRule.fulfilled.match(result) && result.payload?.success !== false) {
-      addToast("success", t("ruleSaved"));
-    } else {
-      addToast("error", t("ruleSaveFailed"));
-    }
+    const result = await dispatch(reqPostKrQuantRule({ key: balanceKey, rule })).unwrap();
+    if (result?.success === false) throw new Error(t("ruleSaveFailed"));
   };
-  const doSaveBudget = (monthly_budget_krw: number) => dispatch(reqPostKrCapitalBudget({ key: balanceKey, monthly_budget_krw }));
+  const manageGroup = (groupId: string) => {
+    setRequestedGroup(groupId);
+    setManaging(true);
+    tabs.setTab("settings");
+  };
+  const doSaveBudget = async (monthly_budget_krw: number) => {
+    const result = await dispatch(reqPostKrCapitalBudget({ key: balanceKey, monthly_budget_krw })).unwrap();
+    if (result?.success === false) throw new Error(result.error);
+    reloadCapital();
+  };
 
   const summary = kiBalance.output2?.[0] || {};
   const totalEvalAmt = Number(summary.tot_evlu_amt || 0);
@@ -374,15 +313,6 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
 
   const filledOrders = krCcnl.orderQuery?.accountKey === balanceKey ? krCcnl.output ?? [] : [];
   const pendingOrders = krNccs.orderQuery?.accountKey === balanceKey ? krNccs.output ?? [] : [];
-  const activeOrderQuery = viewerTab === "ccnl" ? krCcnl : krNccs;
-  const navSections: NavSection[] = [
-    { id: "section-kpi", label: t("nav.assets"), icon: <Wallet size={14} /> },
-    { id: "section-stocks", label: t("nav.trading"), icon: <Bot size={14} /> },
-    { id: "section-orders", label: t("nav.orders"), icon: <ClipboardList size={14} /> },
-    { id: "section-account", label: t("nav.account"), icon: <KeyRound size={14} /> },
-  ];
-
-  const tradingStatusHeader = <TradingProgressHeader compact={compactDesktop} country="KR" capital={krCapital} tradingActive={tradingStatus.KR} />;
   const funding = <TradingFundingPanel country="KR" capital={krCapital} cash={tradingCash("KR", kiBalance)} tradingActive={tradingStatus.KR} live={autoRefresh} />;
   const plan = <>
               <TradingFlowSummary
@@ -396,40 +326,10 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
               />
               <TradingCyclePanel country="KR" tradingActive={tradingStatus.KR} capital={krCapital} activity={krActivity} budget={krBudget} />
   </>;
-  const conditions = <>
-              <RefillSettings
-                data={krBudget}
-                isMaster={isMaster}
-                onSave={doSaveBudget}
-              />
-              <div className="h-px bg-neutral-100 dark:bg-surface-dark-muted my-4" />
-              <QuantRuleEditor
-                data={krQuantRule}
-                isMaster={isMaster}
-                onSave={doSaveQuantRule}
-              />
-  </>;
-  const activity = (view?: "receipts" | "targets") => (
-    <TradingActivityPanel
-      country="KR"
-      capital={krCapital}
-      activity={krActivity}
-      onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); dispatch(reqGetKrCapital(balanceKey)); }}
-      key={view}
-      view={view}
-      mobile={mobile}
-      onSettings={isMaster ? (id, field) => {
-        setRequestedGroup({ id, field });
-        setTradingView("stocks");
-      } : undefined}
-      onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
-    />
-  );
-
   const assetMetrics = !isFirstLoad && (
     <details className="group/metrics mt-2">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs font-bold text-neutral-500 dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
-        {compactDesktop ? t("assetDetail") : t("extraMetrics")}
+        {t("assetDetail")}
         <ChevronRight size={14} aria-hidden="true" className="transition-transform group-open/metrics:rotate-90" />
       </summary>
       <div className="flex flex-wrap gap-2 pb-0.5">
@@ -465,6 +365,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
             valueClass="text-orange-500"
           />
         )}
+        <p className="w-full text-xs text-[var(--service-muted)]">{t("kr.stockCma", { stock: won(sctsEvluAmt), cma: won(cmaEvluAmt) })} · {t("kr.netAssets", { amount: won(nassAmt) })} · {t("kr.cost", { amount: won(pchs) })}</p>
       </div>
     </details>
   );
@@ -476,17 +377,47 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
     />
   );
 
+  const refreshOrders = () => fetchOrderHistory(balanceKey);
+  const toOrder = (item: any, pending: boolean): BrokerOrder => ({
+    id: item.odno, code: item.pdno, name: item.prdt_name,
+    side: brokerOrderSide(item.sll_buy_dvsn_cd, item.ord_dvsn_name), sideLabel: item.ord_dvsn_name,
+    time: !pending ? formatTime(item.ccld_time, tb("originalOrder")) : Number(item.tot_ccld_qty) > 0 ? t("partialFill") : t("orderWaiting"),
+    orderPrice: Number(item.ord_unpr) > 0 ? Number(item.ord_unpr).toLocaleString("ko-KR") : "—",
+    orderQuantity: item.ord_qty, fillQuantity: item.tot_ccld_qty,
+    fillPrice: Number(item.ccld_unpr) > 0 ? Number(item.ccld_unpr).toLocaleString("ko-KR") : "—",
+    remaining: String(item.ccld_nyqty || item.not_ccld_qty || "0"),
+  });
+  const balanceFailed = kiBalance.state === "rejected";
+  const balanceReady = !balanceFailed && !isFirstLoad;
+  const capitalReady = krCapital.state === "fulfilled" || (krCapital.state === "pending" && !!krCapital.groups);
+  const pending = pendingOrders.map(item => toOrder(item, true));
+  const rows = buildPortfolioRows({
+    holdings: balanceReady ? kiBalance.output1 ?? [] : [],
+    capital: capitalReady ? krCapital : { stock_list: [] },
+    pending, tradingActive: tradingStatus.KR, isUs: false, exchangeRate: 0,
+    nameOf: ticker => KR_NAMES.get(ticker),
+  });
+  const kpiValue = (value: string) => balanceFailed ? "—" : isFirstLoad ? null : value;
+  const monthlyBudget = krCapital.refill_plan?.account_monthly_krw ?? (krBudget.has_account ? krBudget.monthly_budget_krw : undefined);
+  const kpis: Kpi[] = [
+    { label: t("kr.totalEval"), value: kpiValue(won(totalEvalAmt)), note: tp("today", { amount: `${isDailyPositive ? "+" : ""}${won(asstIcdcAmt)}` }) },
+    { label: tp("pnl"), value: kpiValue(`${isPnlPositive ? "+" : ""}${won(totalPnl)}`), note: `${pnlRate > 0 ? "+" : ""}${pnlRate.toFixed(2)}%`, tone: isPnlPositive ? "up" : "down" },
+    { label: t("kr.deposit"), value: kpiValue(won(d2Deposit)) },
+    { label: tp("budgetAccrued"), value: capitalReady ? wonAmount(accruedPoints(krCapital.stock_list ?? [])) : hasCapital ? null : "—", note: monthlyBudget == null ? undefined : tp("monthly", { amount: wonAmount(monthlyBudget) }) },
+  ];
+
   return (
     <BalanceShell
-      compactDesktop={compactDesktop}
+      tabs={tabs}
       mobile={mobile}
+      pendingCount={pending.length}
       toasts={toasts}
       onRemoveToast={removeToast}
-      lastUpdated={lastUpdated}
       countryToggle={countryToggle}
       scrollLabel={isMaster ? t("scrollKrWith", { name: (Array.isArray(kakaoMemberList?.list)
         ? kakaoMemberList.list.find((item: { key: string | number; value?: { nickname?: string } }) => String(item.key) === balanceKey)?.value?.nickname
         : undefined) || balanceKey }) : t("scrollKr")}
+      trading={{ active: tradingStatus.KR, pending: tradingStatus.state === "pending", onToggle: handleToggleTrading }}
       autoRefresh={autoRefresh}
       onToggleAutoRefresh={() => setAutoRefresh(v => !v)}
       isLoading={isLoading}
@@ -498,13 +429,13 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           setBalanceKey={key => {
             setBalanceKey(key);
             setRequestedGroup(null);
-            setTradingView("stocks");
+            setGroupEdit(null);
           }}
           kakaoMemberList={kakaoMemberList}
           isMaster={isMaster}
           userId={portfolioUserId}
           mobile={mobile}
-          compactDesktop={compactDesktop}
+          compactDesktop
         />
       }
       orderNotice={session?.user?.id && balanceKey && (
@@ -515,139 +446,93 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
           adminView={isMaster && balanceKey !== String(session.user.id)}
         />
       )}
-      navSections={navSections}
-      mobileTab={mobileTab}
-      onMobileTabChange={setMobileTab}
-      breadcrumb={
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 flex-wrap">
-          <span className="flex items-center gap-1">
-            <LayoutDashboard size={12} />
-            {t("investStatus")}
-          </span>
-          <ChevronRight size={11} className="text-neutral-300 dark:text-neutral-600" />
-          <span className="flex items-center gap-1 text-neutral-900 dark:text-neutral-100 bg-neutral-100 dark:bg-neutral-800/20 px-2 py-0.5 rounded-md">
-            <MapPin size={11} />{t("krTag")}
-          </span>
-          {currentKakaoUser && (
-            <>
-              <ChevronRight size={11} className="text-neutral-300 dark:text-neutral-600" />
-              <span className="flex items-center gap-1 text-neutral-600 dark:text-neutral-300 bg-neutral-200/60 dark:bg-surface-dark-card px-2 py-0.5 rounded-md">
-                <User size={10} />
-                {currentKakaoUser.value?.nickname || balanceKey}
-              </span>
-            </>
-          )}
-        </span>
-      }
-      title={t("krPortfolio")}
-      headerExtra={(
-        <button
-          data-balance-trading-toggle
-          onClick={handleToggleTrading}
-          disabled={tradingStatus.state === "pending" || tradingStatus.KR === null}
-          title={tradingStatus.KR === null ? t("tradingChecking") : tradingStatus.KR ? t("tradingDisable") : t("tradingEnable")}
-          className={cn(
-            "flex min-h-11 shrink-0 items-center gap-1 px-2 py-2 md:gap-1.5 md:px-3 rounded-[var(--radius-control)] text-sm font-semibold border transition-colors",
-            tradingStatus.KR
-              ? "bg-neutral-100 dark:bg-neutral-800/30 text-neutral-900 dark:text-neutral-100 border-neutral-300 dark:border-neutral-600/40"
-              : "bg-surface-card dark:bg-surface-dark-card text-neutral-400 border-neutral-200 dark:border-border-subtle-dark hover:border-neutral-400",
-            (tradingStatus.state === "pending" || tradingStatus.KR === null) && "opacity-60 cursor-not-allowed"
-          )}
-        >
-          <Power size={13} className={tradingStatus.KR ? "text-neutral-900 dark:text-neutral-100" : ""} />
-          {tradingStatus.KR === null ? t("tradingLabel") : tradingStatus.KR ? t("tradingOn") : t("tradingOff")}
-        </button>
-      )}
-      footerBadge={
-        <span className="text-xs tabular-nums text-neutral-400 bg-surface-canvas dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark px-2.5 py-1 rounded-lg">
-          ID: {String(balanceKey).slice(0, 8) || "N/A"}
-        </span>
-      }
-      sections={[
-        {
-          id: "section-kpi",
-          node: (
-            <div data-asset-summary>
-              <section id="section-kpi" className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 md:gap-3 animate-in fade-in slide-in-from-bottom-2 duration-400">
-                <KpiCard
-                  label={t("kr.totalEval")}
-                  value={isFirstLoad ? null : won(totalEvalAmt)}
-                  sub={isFirstLoad ? "" : t("kr.stockCma", { stock: won(sctsEvluAmt), cma: won(cmaEvluAmt) })}
-                  icon={<Wallet size={15} />}
-                />
-                <KpiCard
-                  label={t("kr.deposit")}
-                  value={isFirstLoad ? null : won(d2Deposit)}
-                  sub={isFirstLoad ? "" : t("kr.netAssets", { amount: won(nassAmt) })}
-                  icon={<Coins size={15} />}
-                />
-                <KpiCard
-                  label={t("kr.pnlTotal")}
-                  value={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${won(totalPnl)}`}
-                  sub={isFirstLoad ? "" : t("kr.cost", { amount: won(pchs) })}
-                  icon={<PnlIcon positive={isPnlPositive} />}
-
-                  valueColor={pnlValueColor(isPnlPositive)}
-
-                />
-                <KpiCard
-                  label={t("kr.returnRate")}
-                  value={isFirstLoad ? null : `${isPnlPositive ? "▲ +" : "▼ "}${pnlRate.toFixed(2)}%`}
-                  sub={isFirstLoad ? "" : t("kr.dailyDelta", { value: `${isDailyPositive ? "+" : ""}${asstIcdcErngRt.toFixed(2)}` })}
-                  icon={<Percent size={15} />}
-
-                  valueColor={pnlValueColor(isPnlPositive)}
-
-                />
-              </section>
-
-              {!mobile && assetMetrics}
-            </div>
-          ),
-        },
-        {
-          id: "section-portfolio",
-          tab: "section-kpi",
-          node: !mobile && (
-            <SectionPanel id="section-portfolio" summary={t("portfolioSummary")}>
-              {portfolioChart}
-            </SectionPanel>
-          ),
-        },
-        {
-          id: "section-balance",
-          tab: "section-kpi",
-          node: (
-            <SectionPanel id="section-balance">
-              <InquireBalanceResult
-                mobileAssetDetails={mobile ? <>{assetMetrics}{portfolioChart}</> : undefined}
-                compactDesktop={compactDesktop}
-                balanceKey={balanceKey}
-                kiBalance={kiBalance as any}
-                reqGetInquireBalance={reqGetInquireBalance}
-                kakaoMemberList={kakaoMemberList}
-                reqPostOrderCash={reqPostOrderCash}
-                kiOrderCash={orderCashState}
-                capital={krCapital}
-                countryTradingActive={tradingStatus.KR}
-                onOrderResult={handleOrderResult}
-              />
-            </SectionPanel>
-          ),
-        },
-        {
-          id: "section-stocks",
-          node: hasCapital ? (
-            <SectionPanel id="section-stocks" className="rounded-none border-x-0 px-0 sm:px-0 md:px-0">
-              {compactDesktop ? (
-                <TradingDesktopNav view={tradingView} onChange={setTradingView} status={tradingStatusHeader} />
-              ) : tradingStatusHeader}
-              <TradingMobileWorkspace
-                desktop={compactDesktop}
-                showStocks={tradingView === "stocks"}
-                overview={<>{funding}{plan}</>}
-              >
-              <StockListTable key={balanceKey} compactDesktop={compactDesktop} requestedGroup={requestedGroup} onSelectGroup={setRequestedGroup} currency="KRW" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
+      panels={{
+        stocks: <>
+          <PortfolioKpis items={kpis} label={t("investStatus")} />
+          {!hasCapital && <TradingLoadError onRetry={reloadCapital} />}
+          <InquireBalanceResult
+            balanceKey={balanceKey}
+            kiBalance={kiBalance as any}
+            isUs={false}
+            reqPostOrderCash={reqPostOrderCash}
+            kiOrderCash={orderCashState}
+            onOrderResult={handleOrderResult}
+          >
+            {openOrder => <PortfolioStocks
+              key={balanceKey}
+              country="KR"
+              capital={krCapital}
+              capitalReady={capitalReady}
+              balanceReady={balanceReady}
+              rows={rows}
+              exchangeRate={0}
+              tradingActive={tradingStatus.KR}
+              autoRefresh={autoRefresh}
+              onToggleAutoRefresh={() => setAutoRefresh(v => !v)}
+              onToggleGroup={isMaster ? doToggleGroupTrading : undefined}
+              onMoveStock={isMaster ? doMoveStock : undefined}
+              onOpenOrder={openOrder}
+              edit={groupEdit}
+              onEdit={isMaster ? setGroupEdit : undefined}
+              onManage={manageGroup}
+              quantRule={krQuantRule.rule}
+              onSaveGroup={doSaveGroupSettings}
+              onPreviewRebalancing={doPreviewRebalancing}
+              onRebalancingAction={doRebalancingAction}
+            />}
+          </InquireBalanceResult>
+          {balanceReady && <SectionPanel id="section-portfolio" summary={t("portfolioSummary")}>
+            {assetMetrics}
+            {portfolioChart}
+          </SectionPanel>}
+        </>,
+        orders: (
+          <SectionPanel id="section-orders">
+            <BrokerOrdersTable
+              key={balanceKey}
+              pending={pending}
+              filled={filledOrders.map(item => toOrder(item, false))}
+              loading={krCcnl.state === "pending" || krNccs.state === "pending"}
+              failed={krCcnl.state === "rejected" || krNccs.state === "rejected"}
+              orderQuery={krNccs.orderQuery?.accountKey === balanceKey ? krNccs.orderQuery : undefined}
+              onRefresh={refreshOrders}
+            />
+            {hasCapital && <FoldPanel label={tp("receipts")} note={tp("receiptCount", { count: krActivity.logs?.length ?? 0 })} open={receiptsOpen} onToggle={setReceiptsOpen}>
+              <TradingActivityPanel country="KR" capital={krCapital} activity={krActivity} mobile={mobile}
+                onRefresh={() => { dispatch(reqGetKrTradingActivity(balanceKey)); reloadCapital(); }} />
+            </FoldPanel>}
+          </SectionPanel>
+        ),
+        settings: <>
+          <PortfolioSettings
+            key={balanceKey}
+            country="KR"
+            capital={krCapital}
+            capitalReady={capitalReady}
+            quantRule={krQuantRule}
+            budget={krBudget}
+            onSaveBudget={doSaveBudget}
+            isMaster={isMaster}
+            onToggleGroup={doToggleGroupTrading}
+            onCreateGroup={doCreateGroup}
+            onSaveGroupBudget={doSaveGroupBudget}
+            onSaveRule={doSaveQuantRule}
+          />
+          <SectionPanel id="section-account">
+            <h2 className="mb-1 text-[.9375rem] font-bold">{tp("broker")}</h2>
+            <TradingAccountManager
+              compactDesktop
+              country="KR"
+              balanceKey={balanceKey}
+              onChanged={() => {
+                handleRefresh();
+                dispatch(reqFetchTradingStatus({ country: "KR", key: balanceKey }));
+              }}
+            />
+          </SectionPanel>
+          {hasCapital && <>
+            <FoldPanel id="section-stocks" label={tp("manage")} note={tp("manageNote")} open={managing} onToggle={setManaging}>
+              <StockListTable key={balanceKey} compactDesktop requestedGroup={requestedGroup} onSelectGroup={setRequestedGroup} currency="KRW" onPreviewRebalancing={doPreviewRebalancing} onRebalancingAction={doRebalancingAction}
                 data={krCapital}
                 kakaoTotal={kakaoTotal}
                 doTokenPlusAll={doTokenPlusAll}
@@ -674,162 +559,21 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
                 metricsOverride={krLikeMetrics}
                 monthlyPerStock={krBudget?.monthly_per_stock}
               />
-              </TradingMobileWorkspace>
-              {compactDesktop && <>
-                <div hidden={tradingView !== "funding"} className="p-2">{funding}</div>
-                <div hidden={tradingView !== "plan"} className="p-2" onClick={event => {
-                  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#trading-pool-"]');
-                  if (!link) return;
-                  event.preventDefault();
-                  setRequestedGroup(decodeURIComponent(link.hash.slice("#trading-pool-".length)));
-                  setTradingView("stocks");
-                }}>{plan}</div>
-                <div hidden={tradingView !== "conditions"} className="p-2">{conditions}</div>
-                {(tradingView === "receipts" || tradingView === "targets") && activity(tradingView)}
-              </>}
-            </SectionPanel>
-          ) : <TradingLoadError onRetry={reloadCapital} />,
-        },
-        {
-          id: "section-conditions",
-          tab: "section-stocks",
-          node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-conditions" summary={t("conditionsSummary")} hasError={krQuantRule.state === "rejected" || krQuantRule.saveState === "rejected" || krBudget.state === "rejected" || krBudget.saveState === "rejected"}>
-              {conditions}
-            </SectionPanel>
-          ) : null,
-        },
-        {
-          id: "section-activity",
-          tab: "section-stocks",
-          node: hasCapital && !compactDesktop ? (
-            <SectionPanel id="section-activity" summary={t("activitySummary")} hasError={krActivity.state === "rejected"}>
-              {activity()}
-            </SectionPanel>
-          ) : null,
-        },
-        {
-          id: "section-orders",
-          node: (
-            <SectionPanel id="section-orders">
-              {compactDesktop ? <BrokerOrdersTable
-                view={viewerTab}
-                onChange={setViewerTab}
-                filledCount={filledOrders.length}
-                pendingCount={pendingOrders.length}
-                loading={krCcnl.state === "pending" || krNccs.state === "pending"}
-                failed={activeOrderQuery.state === "rejected"}
-                orderQuery={activeOrderQuery.orderQuery?.accountKey === balanceKey ? activeOrderQuery.orderQuery : undefined}
-                onRefresh={() => fetchOrderHistory(balanceKey)}
-                onViewReceipts={hasCapital ? () => {
-                  setTradingView("receipts");
-                  setMobileTab("section-stocks");
-                } : undefined}
-                orders={(viewerTab === "ccnl" ? filledOrders : pendingOrders).map(item => {
-                  const sideCode = "sll_buy_dvsn_cd" in item ? item.sll_buy_dvsn_cd : undefined;
-                  const filled = Number(item.tot_ccld_qty ?? 0);
-                  return {
-                    id: item.odno, code: item.pdno, name: item.prdt_name,
-                    side: brokerOrderSide(sideCode, item.ord_dvsn_name), sideLabel: item.ord_dvsn_name,
-                    time: viewerTab === "ccnl" ? formatTime(item.ccld_time, tb("originalOrder")) : filled > 0 ? t("partialFill") : t("orderWaiting"),
-                    orderPrice: Number(item.ord_unpr) > 0 ? Number(item.ord_unpr).toLocaleString("ko-KR") : "—",
-                    orderQuantity: item.ord_qty, fillQuantity: item.tot_ccld_qty,
-                    fillPrice: Number(item.ccld_unpr) > 0 ? Number(item.ccld_unpr).toLocaleString("ko-KR") : "—",
-                    remaining: (item.ccld_nyqty || ("not_ccld_qty" in item ? String(item.not_ccld_qty ?? "") : "")) || "0",
-                  };
-                })}
-              /> : <>
-              <SectionHeader
-                icon={<OrderSectionIcon viewerTab={viewerTab} />}
-                title={t("brokerOrders")}
-                subtitle={t("kr.brokerSubtitle")}
-                action={
-                  <OrderTabAction
-                    viewerTab={viewerTab}
-                    setViewerTab={setViewerTab}
-                    ccnlCount={krCcnl.output?.length || 0}
-                    nccsCount={krNccs.output?.length || 0}
-                    isPending={krCcnl.state === "pending" || krNccs.state === "pending"}
-                    onRefresh={() => fetchOrderHistory(balanceKey)}
-                  />
-                }
-              />
-
-              <p className="mb-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("orderNote")}<span className="block md:hidden">{t("tapDetail")}</span><span className="hidden md:inline">{t("scrollDetail")}</span></p>
-              <MobileOrderList
-                orders={(viewerTab === "ccnl" ? krCcnl.output ?? [] : krNccs.output ?? []).map(item => {
-                    const buy = item.ord_dvsn_name?.includes("매수") ||
-                       ("sll_buy_dvsn_cd" in item && item.sll_buy_dvsn_cd === "02");
-                    return {
-                      id: item.odno, name: item.prdt_name, buy,
-                      side: item.ord_dvsn_name || t("order"),
-                      time: viewerTab === "nccs" ? t("orderWaiting") : formatTime(item.ccld_time, tb("originalOrder")),
-                      price: Number(item.ord_unpr) > 0 ? won(Number(item.ord_unpr)) : "—",
-                      quantity: t("orderQty", { order: item.ord_qty || 0, filled: item.tot_ccld_qty || 0 }),
-                      details: [
-                        { label: t("detail.orderNo"), value: item.odno || "—" },
-                        { label: t("detail.code"), value: item.pdno || "—" },
-                        { label: t("detail.orderType"), value: item.ord_dvsn_name || "—" },
-                        { label: t("detail.fillPrice"), value: Number(item.ccld_unpr) > 0 ? won(Number(item.ccld_unpr)) : "—" },
-                        { label: t("detail.unfilled"), value: t("qtyShares", { qty: item.ccld_nyqty || item.not_ccld_qty || 0 }) },
-                      ],
-                    };
-                })}
-                emptyMessage={viewerTab === "ccnl" ? t("emptyFilled") : t("emptyOpen")}
-              />
-              <div tabIndex={0} role="region" aria-label={t("tableAria")} className="hidden md:block overflow-x-auto rounded-xl border border-neutral-100 dark:border-border-subtle-dark">
-                <table className="w-full text-sm text-left min-w-[600px]">
-                  <TableHeader headers={[
-                    { label: t("th.timeNo") },
-                    { label: t("th.side") },
-                    { label: t("th.stock") },
-                    { label: t("th.orderPriceQty"), align: "text-right" },
-                    { label: t("th.fillPriceQty"), align: "text-right" },
-                    { label: t("th.unfilled"), align: "text-right" },
-                  ]} />
-                  <tbody className="divide-y divide-neutral-50 dark:divide-border-subtle-dark/40">
-                    {viewerTab === "ccnl" ? (
-                      krCcnl.output?.length > 0
-                        ? krCcnl.output.map((item, i) => (
-                            <OrderRow key={i} item={item} isNccs={false} />
-                          ))
-                        : <EmptyRow colSpan={6} message={t("emptyFilled")} />
-                    ) : (
-                      krNccs.output?.length > 0
-                        ? krNccs.output.map((item, i) => (
-                            <OrderRow key={i} item={item} isNccs={true} />
-                          ))
-                        : <EmptyRow colSpan={6} message={t("emptyOpenToday")} />
-                    )}
-                  </tbody>
-                </table>
+            </FoldPanel>
+            <FoldPanel label={tp("plans")} open={plansOpen} onToggle={setPlansOpen}>
+              <div className="p-2" onClick={event => {
+                const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#trading-pool-"]');
+                if (!link) return;
+                event.preventDefault();
+                manageGroup(decodeURIComponent(link.hash.slice("#trading-pool-".length)));
+              }}>
+                {funding}
+                {plan}
               </div>
-              </>}
-            </SectionPanel>
-          ),
-        },
-        {
-          id: "section-account",
-          node: (
-            <SectionPanel id="section-account">
-              {!compactDesktop && <SectionHeader
-                icon={<KeyRound size={16} />}
-                title={t("accountTitle")}
-                subtitle={t("accountSubtitle")}
-              />}
-              <TradingAccountManager
-                compactDesktop={compactDesktop}
-                country="KR"
-                balanceKey={balanceKey}
-                onChanged={() => {
-                  handleRefresh();
-                  dispatch(reqFetchTradingStatus({ country: "KR", key: balanceKey }));
-                }}
-              />
-            </SectionPanel>
-          ),
-        },
-      ]}
+            </FoldPanel>
+          </>}
+        </>,
+      }}
     />
   );
 }

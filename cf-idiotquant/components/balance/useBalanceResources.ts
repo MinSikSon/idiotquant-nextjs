@@ -52,23 +52,20 @@ type GroupResult = { state?: string; error?: string | null };
 export function useBalanceCapitalResults(
   tokenStates: (string | undefined)[],
   group: GroupResult | undefined,
-  balanceState: string,
   reload: () => void,
   notify: (type: "success" | "error", message: string) => void,
-  markUpdated: () => void,
 ) {
   const t = useTranslations("balance");
   const token = tokenStates.join("|");
   const tokenFulfilled = tokenStates.includes("fulfilled");
   const groupState = group?.state;
   const groupError = group?.error;
-  const previous = useRef<{ token: string; group?: string; balanceState: string }>();
+  const previous = useRef<{ token: string; group?: string }>();
 
   const handleResults = useCallback(async (signal: AbortSignal) => {
     if (signal.aborted) return;
     const last = previous.current;
-    previous.current = { token, group: groupState, balanceState };
-    if (balanceState === "fulfilled" && last?.balanceState !== balanceState) markUpdated();
+    previous.current = { token, group: groupState };
     const tokenUpdated = last?.token !== token && tokenFulfilled;
     const groupUpdated = last?.group !== groupState && groupState === "fulfilled";
     if (tokenUpdated || groupUpdated) reload();
@@ -76,7 +73,7 @@ export function useBalanceCapitalResults(
     if (last?.group !== groupState && groupState === "rejected") {
       notify("error", groupError || t("groupActionFailed"));
     }
-  }, [balanceState, groupError, groupState, markUpdated, notify, reload, t, token, tokenFulfilled]);
+  }, [groupError, groupState, notify, reload, t, token, tokenFulfilled]);
   useClientQuery(handleResults);
 }
 
