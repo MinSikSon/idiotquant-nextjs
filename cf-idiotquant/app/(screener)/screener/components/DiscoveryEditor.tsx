@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
@@ -14,6 +13,7 @@ import {
 import { starNode, starNodeId, starPath, type StarNodeId } from '../starBuild';
 import { ROUTE_TERMINALS } from '../starRoutes';
 import styles from './build.module.css';
+import { SheetHead } from './SheetHead';
 import { StarMap } from './StarMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot } from './KeystoneSlot';
@@ -136,10 +136,9 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 },
             }} />
             {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">
-                <div className={styles.sheetHead}>
+                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setSelectedStar(null)}>
                     <h3 id="star-investment-title">{routeId ? t(`collectionStrategies.${routeId}.name`) : words.skillName(selected.condition)}</h3>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setSelectedStar(null)}><X size={18} /></button>
-                </div>
+                </SheetHead>
                 <strong>{words.levelLabel(selectedSkill, selected.level - 1)}</strong>
                 <p className={styles.desc}>{words.skillDesc(selected.condition)}</p>
                 {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('starAlwaysActive')}</p>

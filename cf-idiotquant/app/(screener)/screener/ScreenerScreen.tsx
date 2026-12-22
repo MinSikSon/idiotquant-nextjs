@@ -47,6 +47,7 @@ import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview } from "./components/BuildPreview";
+import { SheetHead } from "./components/SheetHead";
 import { RankRace } from "./components/RankRace";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
@@ -1559,7 +1560,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
                         <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}
                             onKeyDown={event => { if (event.key === 'Escape') setChoosingMarket(false); }}>
-                            <h3 id="market-choice-title">{discoveryText('chooseMarket')}</h3>
+                            <SheetHead className={styles.marketChoiceHead} closeLabel={discoveryText('close')} onClose={() => setChoosingMarket(false)}>
+                                <h3 id="market-choice-title">{discoveryText('chooseMarket')}</h3>
+                            </SheetHead>
                             {(['KR', 'US'] as const).map((market, index) => <button key={market} type="button" autoFocus={index === 0}
                                 className="service-button min-h-12 px-4 text-base font-semibold" onClick={() => { setChoosingMarket(false); applyRecipe(market); }}>
                                 {discoveryText('marketResults', { market: marketLabel(market) })}

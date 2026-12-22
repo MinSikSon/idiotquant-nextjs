@@ -2,11 +2,12 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { Ticket, X } from 'lucide-react';
+import { ChevronLeft, Ticket } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type CollectionStrategy } from '../discovery';
 import { collectionSources, collectionBookImages } from '../collectionSources';
 import { useDiscoveryText } from './DiscoveryEditor';
+import { SheetHead } from './SheetHead';
 import { CONSTELLATION_CONDITIONS, StrategySky } from './StrategySky';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
 import styles from '../screener.module.css';
@@ -62,10 +63,16 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
             onClick={event => { if (event.target === event.currentTarget) close(); }}
             onClose={() => setSelected(null)}>
             <div className={styles.ticketDialogInner}>
-                <header className={styles.ticketDialogHead}>
+                <SheetHead className={styles.ticketDialogHead} closeLabel={t('close')} onClose={close}
+                    below={!record && <ol className={styles.ticketProgress} aria-hidden="true">
+                        {records.map(({ id, revealed }) => <li key={id} data-found={revealed} />)}
+                    </ol>}>
+                    {record && <button type="button" className={styles.ticketBack} onClick={() => setSelected(null)}>
+                        <ChevronLeft size={20} aria-hidden="true" />{t('ticketTitle')}
+                    </button>}
                     <h2 id="ticket-dialog-title" tabIndex={-1} autoFocus>{record ? t('collectionCard') : t('ticketTitle')}</h2>
-                    <button type="button" aria-label={t('close')} onClick={record ? () => setSelected(null) : close}><X size={22} /></button>
-                </header>
+                    {!record && <p className={styles.ticketTotal}>{t('ticketCount', { count: rewards.discovered, total: records.length })}</p>}
+                </SheetHead>
                 {record ? <article key={record.id} className={styles.admitCard}>
                     <div className={styles.admitBanner} data-portrait={Boolean(isGraham)}>
                         {isGraham ? <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
@@ -119,10 +126,6 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                         <i aria-hidden="true" />
                     </footer>
                 </article> : <>
-                    <p className={styles.ticketTotal}>{t('ticketCount', { count: rewards.discovered, total: records.length })}</p>
-                    <ol className={styles.ticketProgress} aria-hidden="true">
-                        {records.map(({ id, revealed }) => <li key={id} data-found={revealed} />)}
-                    </ol>
                     <ul className={styles.ticketGrid} aria-live="polite">
                         {records.map(({ id, revealed, requirements, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
                             {revealed ? <button type="button" onClick={() => setSelected(id)}>

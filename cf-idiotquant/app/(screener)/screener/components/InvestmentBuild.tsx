@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import {
     ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
-    ShieldCheck, TrendingUp, Vault, X, type LucideIcon,
+    ShieldCheck, TrendingUp, Vault, type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
+import { SheetHead } from './SheetHead';
 import type { BuildResets } from './useBuildResets';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
@@ -418,11 +419,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             {!activation && <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />}
             <div id={SKILL_PANEL_ID} ref={skillPanel} role="dialog" aria-modal={activation ? undefined : true}
                 aria-labelledby="build-skill-title" className={activation ? `${styles.sheet} ${styles.skillPanel}` : styles.sheet}>
-                <div className={styles.sheetHead}>
+                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={closeSkill}>
                     <h3 id="build-skill-title">{text.skillName(skill.id)}</h3>
                     <span className="tabular-nums">{t('levelOf', { level: levelOf(skill.id), max: maxLevel(skill) })}</span>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={closeSkill}><X size={18} aria-hidden="true" /></button>
-                </div>
+                </SheetHead>
                 <p className={styles.desc}>{unlocked(skill) ? text.skillDesc(skill.id) : editor?.lockReason?.(skill) ?? t('lockedDesc', { requirement: requirementText(skill) })}</p>
                 {countCap !== undefined && <div className={styles.skillCurrentCounts} aria-live="polite" aria-atomic="true">
                     <span>{defaults('currentStockCount')}</span>
@@ -511,11 +511,10 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         {pointsOpen && pointsDetail && <>
             <div className={styles.dim} onClick={() => setPointsOpen(false)} aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-labelledby="build-points-title" className={styles.sheet}>
-                <div className={styles.sheetHead}>
+                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setPointsOpen(false)}>
                     <h3 id="build-points-title">{t('pointsTitle')}</h3>
                     <span className="tabular-nums">{points} / {BUILD_MAX_POINTS}</span>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setPointsOpen(false)}><X size={18} aria-hidden="true" /></button>
-                </div>
+                </SheetHead>
                 <p className={styles.desc}>{t('pointsRule')}</p>
                 {pointsDetail}
                 <div className={styles.sheetActions}>
@@ -527,10 +526,9 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         {resets && reset && <>
             <div className={styles.dim} onClick={() => setReset(null)} aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-labelledby="build-reset-title" className={styles.sheet}>
-                <div className={styles.sheetHead}>
+                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setReset(null)}>
                     <h3 id="build-reset-title">{t('resetTitle')}</h3>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={() => setReset(null)}><X size={18} aria-hidden="true" /></button>
-                </div>
+                </SheetHead>
                 <p className={styles.desc}>{t('resetBody', { points: spent })}<br />
                     {overBudget ? t('resetFree') : t('resetUses', { left: resets.left ?? 0, next: Math.max(0, (resets.left ?? 0) - 1) })}</p>
                 {reset === 'failed' && <p className={styles.desc} role="alert">{t('resetFailed')}</p>}

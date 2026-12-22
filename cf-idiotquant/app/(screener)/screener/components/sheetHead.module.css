@@ -1,0 +1,11 @@
+.grip { display: none; }
+.close { display: grid; flex-shrink: 0; width: 44px; height: 44px; margin-left: auto; place-items: center; border: 0; background: none; box-shadow: none; color: inherit; }
+
+@media (max-width: 767px) {
+  .head { position: sticky; top: 0; z-index: 1; margin-inline: -12px; padding: 0 12px 8px; border-radius: inherit; background: inherit; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .grip { position: relative; display: grid; width: 96px; height: 28px; margin: 0 auto; place-items: center; border: 0; background: none; box-shadow: none; }
+  .grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--service-muted); opacity: .5; transition: width .15s, opacity .15s; }
+  .grip::after { content: ""; position: absolute; inset: 0 0 -16px; }
+  .head[data-ready] .grip::before { width: 52px; opacity: 1; }
+  .close { display: none; }
+}
