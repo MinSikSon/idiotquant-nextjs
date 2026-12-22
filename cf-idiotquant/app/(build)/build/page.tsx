@@ -1,69 +1,79 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildCode, buildConditions, buildName, buildTreeView, readBuildCode, spentPoints } from "@/app/(screener)/screener/build";
-import { loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
+import { getLocale, getTranslations } from "next-intl/server";
+import { buildWords } from "@/app/(screener)/screener/buildWords";
+import { BuildSky } from "@/app/(screener)/screener/components/BuildSky";
+import { discoveryTranslator, loadMailingScan, type MailingLocale } from "@/lib/server/mailingScan";
 import { BuildTree } from "@/app/(profile)/mailing/onboarding/BuildTree";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
 import styles from "./build.module.css";
+import { readSharedBuild } from "./sharedBuild";
 import { ShareLink } from "./ShareLink";
 
 export const runtime = "edge";
 
-type Props = { searchParams: Promise<{ b?: string | string[]; share?: string | string[] }> };
-const marketNames = { KR: "국내", US: "미국" } as const;
-
-const readShared = async ({ searchParams }: Props) => {
-    const { b } = await searchParams;
-    return readBuildCode(typeof b === "string" ? b : null);
-};
+type Props = { searchParams: Promise<{ r?: string | string[]; b?: string | string[]; share?: string | string[] }> };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-    const shared = await readShared(props);
-    if (!shared) return { title: "투자 빌드" };
-    const title = `${buildName(shared.build, shared.country)} · 투자 빌드`;
-    const description = buildConditions(shared.build, shared.country).join(" · ") || "조건을 찍지 않은 빌드";
+    const t = await getTranslations("sharedBuild");
+    const shared = readSharedBuild(await props.searchParams);
+    if (!shared) return { title: t("title") };
+    const { name, conditions } = shared.picks([], await getLocale() as MailingLocale);
+    const title = `${name} · ${t("title")}`;
+    const description = conditions.join(" · ") || t("noConditions");
     return { title, description, robots: { index: false }, openGraph: { title, description }, twitter: { title, description } };
 }
 
 export default async function SharedBuildPage(props: Props) {
-    const shared = await readShared(props);
+    const params = await props.searchParams;
+    const shared = readSharedBuild(params);
     if (!shared) notFound();
-    const { country, build } = shared;
-    const { share } = await props.searchParams;
-    const picks = await loadMailingScan(country, "member-mailing").then(rows => mailingPicks(rows, country, build)).catch(() => null);
-    const signup = "/screener?mailing=1";
-    const rest = picks ? picks.count - picks.stocks.length : 0;
+    const { country, recipe, trees } = shared;
+    const t = await getTranslations("sharedBuild");
+    const locale = await getLocale() as MailingLocale;
+    const rows = await loadMailingScan(country, "member-mailing").catch(() => null);
+    const { name, points, conditions, count, stocks } = shared.picks(rows ?? [], locale);
+    const shown = (value: number) => value.toLocaleString(locale);
+    const { icon } = buildWords(discoveryTranslator(locale), country);
+    const rest = count - stocks.length;
     return (
-        <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-6">
-            {share === "1" && <ShareLink path={`/build?b=${buildCode(country, build)}`} />}
-            <div>
-                <p className={styles.kicker}>친구가 공유한 투자 빌드</p>
-                <h1 className={styles.name}><mark>{buildName(build, country)}</mark></h1>
-                <p className={styles.kicker}>찍은 포인트 {spentPoints(build)} · {marketNames[country]}{picks && ` · 오늘 후보 ${picks.count.toLocaleString("ko-KR")}종목`}</p>
+        <div className={styles.layout}>
+            <section aria-label={t("title")} className={styles.sky}>
+                {recipe ? <>
+                    <BuildSky className={styles.skyNarrow} recipe={recipe} width={366} height={260} label={icon} />
+                    <BuildSky className={styles.skyWide} recipe={recipe} width={900} height={640} dot={7} label={icon} />
+                </> : <div className={mail.chartMail}><BuildTree trees={trees!} /></div>}
+            </section>
+            <div className={styles.info}>
+                {params.share === "1" && <ShareLink path={shared.path} />}
+                <div className={styles.about}>
+                    <p className={styles.kicker}>{t("kicker")}</p>
+                    <h1 className={styles.name}><mark>{name}</mark></h1>
+                    <p className={styles.kicker}>{t(`market${country}`)} · {t("points", { points })}{rows && ` · ${t("count", { count: shown(count) })}`}</p>
+                </div>
+                {conditions.length > 0 && <ul className={styles.conditions}>
+                    {conditions.map(condition => <li key={condition}>{condition}</li>)}
+                </ul>}
+                <section aria-labelledby="shared-picks" className={styles.picks}>
+                    <div className={styles.picksHead}><h2 id="shared-picks">{t("picks")}</h2><span>{t("byScore")}</span></div>
+                    {!rows && <p className={styles.note}>{t("failed")}</p>}
+                    {rows && stocks.length === 0 && <p className={styles.note}>{t("empty")}</p>}
+                    {stocks.length > 0 && <ol>
+                        {stocks.map((stock, index) => <li key={stock.ticker}>
+                            <b>{index + 1}</b>
+                            <span>{stock.name} <small>{stock.ticker}</small></span>
+                            {stock.score !== null && <em>{t("score", { score: stock.score })}</em>}
+                        </li>)}
+                    </ol>}
+                    {rest > 0 && <p className={styles.note}>{t("rest", { count: shown(rest) })}</p>}
+                </section>
+                <div className={styles.actions}>
+                    <Link href={shared.start} className="service-button flex min-h-12 items-center justify-center bg-brand text-base font-extrabold text-brand-on">{t(recipe ? "start" : "mail")}</Link>
+                    {recipe && <Link href="/screener?mailing=1" className="service-button flex min-h-11 items-center justify-center text-sm font-semibold">{t("mail")}</Link>}
+                    <p className={styles.foot}>{t("foot")}</p>
+                </div>
             </div>
-            <section aria-label="투자 빌드" className={`${mail.chartMail} ${styles.card}`}>
-                <BuildTree trees={buildTreeView(build)} />
-                <ul className={styles.conditions}>
-                    {buildConditions(build, country).map(condition => <li key={condition}>{condition}</li>)}
-                </ul>
-            </section>
-            <section aria-labelledby="shared-picks" className={`${mail.chartMail} ${styles.card}`}>
-                <div className={styles.picksHead}><h2 id="shared-picks">오늘 이 빌드의 상위 종목</h2><span>빌드 점수 순</span></div>
-                {!picks && <p className={styles.note}>종목을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p>}
-                {picks && picks.stocks.length === 0 && <p className={styles.note}>오늘은 이 빌드에 맞는 종목이 없습니다.</p>}
-                {picks && picks.stocks.length > 0 && <ol className={styles.picks}>
-                    {picks.stocks.map((stock, index) => <li key={stock.ticker}>
-                        <b data-first={index === 0}>{index + 1}</b>
-                        <span>{stock.name} <small>{stock.ticker}</small></span>
-                        {stock.score !== null && <em>빌드 점수 <strong>{stock.score}</strong></em>}
-                    </li>)}
-                </ol>}
-                {rest > 0 && <p className={styles.note}>나머지 {rest.toLocaleString("ko-KR")}종목은 가입하면 볼 수 있어요.</p>}
-            </section>
-            <Link href={signup} className="service-button flex min-h-12 items-center justify-center bg-brand text-base font-extrabold text-brand-on">이 빌드로 무료 메일 받기</Link>
-            <Link href={signup} className="service-button flex min-h-11 items-center justify-center text-sm font-semibold">빌드를 고쳐서 받기</Link>
-            <p className={styles.foot}>매일 오전 9시(한국 시간), 빌드 점수 상위 5종목을 차트와 함께 보내 드려요. 빌드를 바꾸거나 종목을 더 보려면 가입이 필요해요.</p>
         </div>
     );
 }

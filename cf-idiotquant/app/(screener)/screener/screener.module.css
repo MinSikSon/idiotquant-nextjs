@@ -708,11 +708,11 @@
 
 .discoveryToolbar {
     display: flex;
-    max-width: 1080px;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin: 0 auto 10px;
+    margin-bottom: 10px;
 }
 .discoveryMarkets { display: flex; gap: 6px; }
 .discoveryMarkets button {
@@ -770,12 +770,15 @@
 .ticketProgress li { height: 6px; border-radius: 3px; background: var(--service-line); }
 .ticketProgress li[data-found="true"] { background: var(--sky-mark); }
 .ticketGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ticketItem { display: grid; }
 .ticketItem > * { display: grid; grid-template-rows: auto 64px auto; gap: 2px; width: 100%; min-height: 112px; padding: 6px 6px 8px; border-radius: 12px; border: 1.5px dashed var(--service-line); color: var(--service-muted); text-align: center; }
 .ticketItem > span > b { display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; }
 .ticketItem small { font-size: .72rem; font-weight: 700; }
 .ticketItem button { border: 1.5px solid var(--service-ink); background: var(--sky-tile); color: var(--service-ink); box-shadow: 2px 2px 0 var(--service-ink); }
 :global(.dark) .ticketItem button { border-color: #2e3a63; box-shadow: 0 0 12px rgb(245 200 75 / 12%); }
-.ticketItem button strong { justify-self: center; padding: 0 4px; font-size: .8125rem; font-weight: 800; line-height: 1.3; word-break: keep-all; background: linear-gradient(transparent 55%, var(--sky-highlight) 55%); }
+.ticketItem button { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.ticketName { min-width: 0; font-size: .8125rem; line-height: 1.3; }
+.ticketItem button strong { padding: 0 2px; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(transparent 55%, var(--sky-highlight) 55%); }
 .ticketNumber { display: flex; justify-content: space-between; font-size: .625rem; font-weight: 800; color: var(--service-muted); }
 .ticketNumber b { color: var(--sky-mark); }
 .ticketHint { margin-top: 16px; padding: 4px 0; color: var(--service-muted); font-size: .875rem; font-weight: 600; }
@@ -801,7 +804,8 @@
 .admitRoute b { font-size: .875rem; }
 .admitTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .admitTitle span { flex-shrink: 0; padding: 4px 6px; border: 1px solid var(--sky-mark); border-radius: 5px; font-size: .75rem; font-weight: 700; color: var(--service-ink); }
-.admitDescription { font-size: .875rem; line-height: 1.55; }
+.admitDescription { font-size: .875rem; line-height: 1.55; word-break: keep-all; }
+.admitDocumentCover strong { font-size: .875rem; line-height: 1.3; word-break: keep-all; }
 .admitSource { padding-top: 10px; border-top: 1px dashed var(--service-line); font-size: .875rem; }
 .admitSource summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; min-height: 44px; }
 .admitSource summary::-webkit-details-marker { display: none; }
@@ -818,20 +822,34 @@
 .admitStub b small { display: inline; font-size: .6875rem; color: #f1dfb8; opacity: 1; }
 .admitStub i { width: 120px; height: 26px; opacity: .8; background: repeating-linear-gradient(90deg, #f1dfb8 0 2px, transparent 2px 5px, #f1dfb8 5px 6px, transparent 6px 9px, #f1dfb8 9px 12px, transparent 12px 14px); }
 @media (max-width: 1279px) {
-    .ticketToggle { position: fixed; right: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; min-height: 44px; }
+    .discoveryLayout { position: relative; }
+    .discoveryToolbar { min-height: 44px; padding-right: 118px; }
+    .ticketToggle, .mailToggle { position: absolute; top: 0; z-index: 5; }
+    .ticketToggle { right: 0; min-height: 44px; }
+    .mailToggle { right: 58px; }
     .ticketToggleLabel { display: none; }
-    .ticketToggle b { position: absolute; top: -7px; right: -3px; border: 1px solid var(--service-line); }
+    .ticketIcon { padding-bottom: 14px; }
+    .ticketIcon svg { width: 20px; height: 20px; }
+    .ticketToggle b { position: absolute; inset: auto 0 3px; padding: 0; background: none; color: var(--service-action-ink); font-size: .6875rem; line-height: 1.2; text-align: center; }
+}
+@media (max-width: 767px) {
+    .page .discoveryPage { padding-inline: 0; }
+    .discoveryPage > .progressionNotice, .discoveryPage > [role="alert"], .discoverySide { padding-inline: 12px; }
+    .discoveryToolbar { margin-bottom: 8px; padding: 0 130px 0 12px; }
+    .ticketToggle { right: 12px; }
+    .mailToggle { right: 70px; }
+}
+@media (max-width: 359px) {
+    .discoveryMarkets { gap: 4px; }
+    .discoveryMarkets button { padding-inline: 11px; }
 }
 @media (max-width: 767px) {
     .ticketDialog { margin: auto 0 0; max-width: 100vw; max-height: 85dvh; overflow: hidden; touch-action: none; }
     .ticketDialogInner { max-height: 85dvh; overscroll-behavior: contain; touch-action: pan-y; border-radius: 16px 16px 0 0; padding: 0 14px max(20px, env(safe-area-inset-bottom)); }
 }
-.mailToggle { position: fixed; left: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
+.mailToggle { display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
 .mailIcon { display: grid; width: 52px; height: 44px; place-items: center; border-radius: 7px; background: var(--service-action); color: var(--service-action-ink); }
 .mailToggle[data-on="true"]::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--service-canvas); border-radius: 50%; background: #16a34a; }
-@media (max-width: 767px) {
-    .discoveryLayout:has([data-race-ticker]) :is(.mailToggle, .ticketToggle) { bottom: calc(var(--mobile-bottom-inset, 0px) + 124px); }
-}
 .mailRows { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 4px; }
 .mailRows dt, .mailRows dd { padding: 11px 0; border-bottom: 1px solid var(--service-line); font-size: .875rem; }
 .mailRows dt { padding-right: 16px; color: var(--service-muted); white-space: nowrap; }
@@ -845,9 +863,7 @@
 .mailActions { display: flex; align-items: center; gap: 8px; }
 .mailActions > :first-child { flex: 1; }
 .mailStatus { margin-top: 10px; font-size: .875rem; overflow-wrap: anywhere; }
-@media (min-width: 1280px) {
-    .mailToggle { left: 24px; bottom: 24px; }
-}
+@media (min-width: 1280px) { .mailToggle { position: relative; justify-self: start; } }
 .discoveryPreview { display: none; }
 @media (min-width: 1280px) {
     .discoveryLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
@@ -855,7 +871,27 @@
     .discoverySide { position: sticky; top: calc(var(--navigation-h, 56px) + 12px); margin-top: 0; }
     .discoveryPreview { display: block; }
 }
-.discoveryPreview h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; }
+@media (min-width: 1280px) {
+    .page .discoveryPage[data-map] { max-width: none; padding: 12px 16px; }
+    .discoveryPage[data-map] .discoveryLayout {
+        --build-side: clamp(248px, 17vw, 320px);
+        position: relative; grid-template: auto auto auto minmax(0, 1fr) auto / var(--build-side) minmax(0, 1fr) clamp(320px, 22vw, 420px);
+        gap: 12px 16px; height: calc(100dvh - var(--navigation-h, 48px) - 24px); min-height: 600px;
+    }
+    .discoveryPage[data-map] .discoverySide { display: contents; }
+    .discoveryPage[data-map] .discoveryToolbar { grid-area: 1 / 1; margin: 0; }
+    .discoveryPage[data-map] .discoveryRewards { grid-area: 4 / 1; max-height: 100%; overflow: auto; }
+    .discoveryPage[data-map] .ticketToggle { display: grid; grid-area: 5 / 1; grid-template-columns: auto auto; gap: 0 8px; place-self: center start; justify-items: start; line-height: 1.3; }
+    .discoveryPage[data-map] .ticketIcon { grid-row: 1 / 3; }
+    .discoveryPage[data-map] .ticketToggle b { padding: 0; background: none; color: var(--service-muted); }
+    .discoveryPage[data-map] .mailToggle { grid-area: 5 / 1; place-self: center end; }
+    .discoveryPage[data-map] .discoveryPreview { grid-area: 1 / 3 / 5 / 4; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    .discoveryPage[data-map] .previewCard { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
+    .discoveryPage[data-map] .previewCard > * { flex-shrink: 0; }
+    .discoveryPage[data-map] .previewRace { display: flex; flex: 1 0 auto; flex-direction: column; }
+    .discoveryPage:not([data-map]) .discoveryToolbar { grid-column: 1 / -1; }
+}
+.discoveryPreview h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 1.0625rem; font-weight: 800; }
 .discoveryPreview h2 small { margin-left: auto; color: var(--service-muted); font-size: .75rem; font-weight: 600; }
 .previewCard {
     padding: 14px 16px; border: 1.5px solid var(--service-ink); border-radius: 14px; color: var(--service-ink);
@@ -896,7 +932,7 @@
 @media (max-width: 767px) { .marketChoice { padding-top: 0; } }
 
 .admitDocument { display: grid; grid-template-columns: 105px 1fr; align-items: center; gap: 12px; height: 100%; padding: 12px 14px 27px; color: #f1dfb8; }
-.admitDocumentCover { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 116px; text-align: center; padding: 8px; border: 1px solid #f1dfb8; border-radius: 5px; background: #efe6cf; color: #29251f; font-size: .7rem; overflow: hidden; }
+.admitDocumentCover { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; text-align: center; padding: 8px; border: 1px solid #f1dfb8; border-radius: 5px; background: #efe6cf; color: #29251f; font-size: .7rem; overflow: hidden; }
 .admitDocumentCover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #efe6cf; filter: none; }
 .admitDocumentCover img[hidden] { display: none; }
 .admitDocument > div:last-child { min-width: 0; font-size: .875rem; line-height: 1.4; }

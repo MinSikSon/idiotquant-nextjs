@@ -267,7 +267,6 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
 .pointsReset:disabled { opacity: .45; }
 .resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
-.pointsUsed { display: block; }
 .pointsBonus { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1.5px dashed var(--build-on-ink); border-radius: 999px; color: var(--build-on-ink); font-size: .75rem; font-weight: 750; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
 [data-discovery] .node { cursor: pointer; }
@@ -406,7 +405,36 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 @keyframes raceTickerIn { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .raceTickerText { animation: none; } }
 
-.starInvestmentPanel { z-index: 61; }
+.starInvestmentPanel { z-index: 61; overflow-wrap: anywhere; }
+.starInvestmentPanel .sheetActions button { padding-inline: 8px; white-space: nowrap; }
+@media (max-width: 767px) {
+  .build[data-discovery] { padding: 12px 12px 0; border-inline: 0; border-radius: 0; }
+  .build[data-map] .map { margin-inline: -12px; }
+  .build[data-map] .head { flex-wrap: nowrap; }
+  .build[data-discovery] .tabs { margin-inline: -12px; padding-inline: 12px; }
+  .build[data-discovery] .trees { margin-inline: -12px; }
+  .build[data-discovery] .bar { margin-inline: -12px; padding-inline: 12px; }
+  .build[data-map] .summary { margin: 0 -12px; padding: 12px; border: 0; border-radius: 0; background: none; }
+  .build[data-map] .bar { margin-top: 0; }
+}
+@media (max-width: 359px) {
+  .build[data-map] .head { gap: 6px; }
+  .build[data-map] .title { font-size: 1.125rem; }
+  .build[data-map] .resetsLeft { display: none; }
+  .build[data-map] .bar :global(.service-button) { padding-inline: 7px; white-space: nowrap; font-size: .8125rem; }
+}
+@media (min-width: 1280px) {
+  .build[data-map], .build[data-map] .result { display: contents; }
+  .build[data-map] .head { grid-area: 2 / 1; flex-wrap: wrap; gap: 6px 10px; }
+  .build[data-map] .points { width: 100%; padding: 0; }
+  .build[data-map] .pointsReset { margin-inline-start: auto; }
+  .build[data-map] .map { grid-area: 1 / 2 / 6 / 3; align-self: stretch; min-height: 0; margin: 0; overflow: hidden; border: 1.5px solid var(--build-edge); border-radius: 14px; background: var(--build-paper); }
+  .build[data-map] .summary { grid-area: 3 / 1; }
+  .build[data-map] .bar { grid-area: 5 / 3; }
+  .build[data-map] .bar :is(.count, .counts) { display: none; }
+  .build[data-map] .starInvestmentPanel { position: absolute; right: auto; bottom: 60px; left: 0; width: var(--build-side); max-height: calc(100% - 60px); translate: none; }
+  :global(.dark) .build[data-map] .map { background: radial-gradient(ellipse at 30% 0%, #2b3558 0%, #171b2c 55%, #11131d 100%); }
+}
 .starInvestmentChanges { display: grid; gap: 6px; margin-top: 12px; font-size: .875rem; }
 .starInvestmentChanges > span { color: var(--build-muted); font-weight: 700; }
 .starInvestmentChanges > div { display: flex; justify-content: space-between; gap: 8px; }

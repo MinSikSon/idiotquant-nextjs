@@ -276,7 +276,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>}
         <span className={editor ? styles.pointBalance : undefined}>
             <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
-            {editor && <small className={styles.pointsUsed}>{t('pointsUsed', { points: spent })}</small>}
             {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
         {resets && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
@@ -291,7 +290,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-activation={activation ? true : undefined}>
+    return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-map={map ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>

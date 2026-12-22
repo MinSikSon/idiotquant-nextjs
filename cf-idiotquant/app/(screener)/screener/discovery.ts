@@ -4,6 +4,7 @@ import { MAX_ATTENDANCE_POINTS } from '@/lib/attendance';
 import { BUILD_MAX_POINTS, BUILD_POINTS, EMPTY_BUILD, SKILLS, keptAppliedLevels, maxLevel, withAppliedLevel, scoreByBuild, type AppliedLevels, type Build, type ConditionId, type ReasonWords, type Skill, type SkillId, type TreeId } from './build';
 import { allocateStar, buildFromStar, decodeStar, encodeStar, hasRouteStars, sameStarLevels, starFromBuild, starNode, starNodeId, starPath, type StarBuild, type StarNodeId } from './starBuild';
 import { STRATEGY_ROUTES } from './starRoutes';
+import type { BuildTranslate } from './buildWords';
 import { applyFilters, DEFAULT_SORT, safeNum, sortList, type ScreenerFilters } from './filters';
 
 type Country = 'KR' | 'US';
@@ -249,6 +250,18 @@ export const keystoneLocks = (recipe: DiscoveryRecipe, skill: Skill<ConditionId>
 export function discoveryTitle(build: Build, strategy: string | null, treeLabel: (tree: TreeId) => string, unnamed: string) {
     const groups = DISCOVERY_TREES.filter(tree => discoveryPoints(build, tree)).map(treeLabel);
     return (strategy ? [strategy, ...groups] : groups).join(' · ') || unnamed;
+}
+
+export const recipeTitle = (recipe: DiscoveryRecipe, t: BuildTranslate, strategyLabel: (id: DiscoveryStrategy) => string) =>
+    discoveryTitle(recipe.build, recipe.keystone ? t(`keystones.${recipe.keystone}.name`) : recipe.strategy && strategyLabel(recipe.strategy),
+        tree => t(`trees.${tree}.label`), t('unnamed'));
+
+export function recipeConditions(country: Country, recipe: DiscoveryRecipe) {
+    return discoverySkillsFor(country, recipe.strategy, recipe.progression).flatMap(skill => {
+        const invested = conditionLevel(recipe.build, skill.id);
+        const level = conditionActive(recipe, skill) ? Math.min(invested, recipe.applied?.[skill.id] ?? invested) : 0;
+        return level > 0 ? [{ skill, level }] : [];
+    });
 }
 
 export function purchasedPoints(build: Build, floor: Build, tree?: TreeId) {

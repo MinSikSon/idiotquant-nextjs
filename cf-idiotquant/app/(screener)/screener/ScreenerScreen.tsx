@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { buildGroups, defaultOpenGroups, GroupedResults, type Group, type GroupMode } from "./components/GroupedResults";
+import { BuildCard } from "./components/BuildCard";
 import { ResultSummary, TermStrip } from "./components/ResultSummary";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import { useUsStockDirectory } from "@/lib/utils/usStockNames";
@@ -1081,9 +1082,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const returnPath = `${path}${queryString ? `?${queryString}` : ''}`;
     const shareParams = new URLSearchParams(queryString);
-    if (discovery) shareParams.set('r', discoveryCode(country, draftRecipe));
-    else if (filterMethod === 'manual' || !shareParams.has('w')) shareParams.set('from', 'share');
-    const sharePath = discovery ? `${path}?${shareParams}`
+    if (filterMethod === 'manual' || !shareParams.has('w')) shareParams.set('from', 'share');
+    const sharePath = discovery ? `/build?r=${discoveryCode(country, draftRecipe)}`
         : filterMethod === 'worldcup' && worldcupSharePath
         ? worldcupSharePath.replace(/^\/screener(?=\?)/, path)
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
@@ -1508,15 +1508,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>
             </div>}
 
-            {discovery && <div ref={bindDiscoveryLocation} className="service-container pt-2 md:pt-5">
-                <div className={styles.discoveryToolbar}>
-                    <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
-                        {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
-                            onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
-                        <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
-                    </div>
-                    {!trial && isAdmin && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
-                </div>
+            {discovery && <div ref={bindDiscoveryLocation} className={cn("service-container pt-2 md:pt-5", styles.discoveryPage)} data-map={draftRecipe.progression || undefined}>
                 {!draftRecipe.progression && <div className={styles.progressionNotice}>
                     <span>{discoveryText('legacyProgressionNotice')}</span>
                     <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
@@ -1534,6 +1526,14 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
+                    <div className={styles.discoveryToolbar}>
+                        <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
+                            {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
+                                onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
+                            <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
+                        </div>
+                        {!trial && isAdmin && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
+                    </div>
                     <DiscoveryEditor country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
                         applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
@@ -2245,6 +2245,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </div>
                 )}
 
+                {!isLoading && appliedRecipe?.progression && <div className="mb-3">
+                    <BuildCard country={country} recipe={appliedRecipe}
+                        meta={[marketLabel(country), discoveryText('buildPoints', { points: recipePoints(appliedRecipe) }), formattedDate].filter(Boolean).join(' · ')}
+                        action={<button type="button" onClick={() => window.scrollTo({ top: 0 })}>{discoveryText('edit')}</button>} />
+                </div>}
                 {resultsOutdated && <p className="mb-2 text-sm text-[var(--service-muted)]">{discoveryText('reapply')}</p>}
                 {!isLoading && filteredList.length > 0 && (
                     <>

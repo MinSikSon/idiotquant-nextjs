@@ -2,7 +2,7 @@ import { applyFilters, DEFAULT_SORT, sortList, withUsEngNames } from "@/app/(scr
 import { createTranslator } from "next-intl";
 import { MAILING_PICKS_PER_MARKET, SKILLS, activeBuild, buildCode, buildConditions, buildFilters, buildName, buildTreeView, funnelSteps, scoreByBuild, spentPoints, type AppliedLevels, type Build } from "@/app/(screener)/screener/build";
 import { buildWords, type BuildTranslate } from "@/app/(screener)/screener/buildWords";
-import { DISCOVERY_TREES, conditionActive, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, discoveryTitle, applyDiscovery, recipePoints, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
+import { DISCOVERY_TREES, conditionActive, conditionLevel, conditionUnlocked, discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, discoverySteps, applyDiscovery, recipeConditions, recipePoints, recipeTitle, topDiscovery, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import ko from "../../messages/ko.json" with { type: "json" };
@@ -101,7 +101,7 @@ export function mailingPicks(rows: ScanRow[], country: Market, build: Build, loc
 
 const SLOT_ORDER = { left: 0, center: 1, right: 2 } as const;
 
-function discoveryTranslator(locale: MailingLocale): BuildTranslate {
+export function discoveryTranslator(locale: MailingLocale): BuildTranslate {
     const messages = { ko, en, ja }[locale];
     const discovery = createTranslator({ locale, messages, namespace: "discovery" });
     const fallback = createTranslator({ locale, messages, namespace: "investmentBuild" }) as unknown as BuildTranslate;
@@ -114,17 +114,15 @@ export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: Di
     const words = buildWords(t, country);
     const { total, ranked } = topDiscovery(rows, country, recipe, words.reasons);
     const skills = discoverySkillsFor(country, recipe.strategy, recipe.progression);
-    const active = (skill: (typeof skills)[number]) => conditionActive(recipe, skill)
-        ? Math.min(conditionLevel(recipe.build, skill.id), recipe.applied?.[skill.id] ?? Infinity) : 0;
-    const strategy = recipe.strategy && (({ ko, en, ja }[locale].strategies as Record<string, { label: string }>)[recipe.strategy]?.label ?? recipe.strategy);
+    const strategies: Record<string, { label: string }> = { ko, en, ja }[locale].strategies;
     return {
         count: total,
         stocks: ranked.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
             ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
         screener: `/screener?r=${discoveryCode(country, recipe)}`,
-        name: discoveryTitle(recipe.build, strategy, tree => words.tree(tree).label, t("unnamed")),
+        name: recipeTitle(recipe, t, id => strategies[id]?.label ?? id),
         points: recipePoints(recipe),
-        conditions: skills.flatMap(skill => active(skill) > 0 ? [words.levelLabel(skill, active(skill) - 1)] : []),
+        conditions: recipeConditions(country, recipe).map(({ skill, level }) => words.levelLabel(skill, level - 1)),
         trees: DISCOVERY_TREES.map(tree => ({
             ...words.tree(tree), points: discoveryPoints(recipe.build, tree),
             tiers: ([1, 2, 3] as const).map(tier => skills.filter(skill => skill.tree === tree && skill.tier === tier)

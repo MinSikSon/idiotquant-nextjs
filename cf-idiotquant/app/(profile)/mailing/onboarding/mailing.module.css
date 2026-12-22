@@ -116,19 +116,6 @@
 .mailHeading h2 { margin: .375rem 0 .25rem; font-size: 1.5rem; font-weight: 800; line-height: 1.3; }
 .mailHeading mark { padding: 0 .25rem; background: var(--mail-mark); color: var(--mail-ink); }
 
-.mailBuild {
-  margin-top: 1rem;
-  padding: .875rem;
-  border: 1.5px solid var(--mail-ink);
-  border-radius: 14px;
-}
-
-.mailBuildHead { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.mailBuildHead h3 { font-size: .9375rem; font-weight: 700; white-space: nowrap; }
-.mailBuildHead p { display: flex; align-items: center; gap: .25rem; color: var(--mail-muted); font-size: .75rem; white-space: nowrap; }
-.mailBuildHead p span { display: flex; gap: 2px; }
-.mailBuildHead p i { width: 8px; height: 8px; border: 1.5px solid var(--mail-ink); border-radius: 50%; }
-.mailBuildHead p i[data-on="true"] { background: var(--mail-accent); }
 
 .mailTrees { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .625rem; text-align: center; }
 .mailTrees > div { display: flex; flex-direction: column; align-items: center; }
@@ -268,10 +255,8 @@
   --mail-glow: 0 0 0 3px rgb(255 210 122 / 15%), 0 0 14px rgb(255 210 122 / 50%);
 }
 :global(.dark) .mailHeading mark { padding: 0; background: transparent; color: var(--mail-accent); }
-:global(.dark) .mailBuild { border: 1px solid rgb(255 255 255 / 10%); background: var(--mail-sky); }
-:global(.dark) .mailBuildHead h3 { color: var(--mail-accent); }
-:global(.dark) .mailBuildHead p i, :global(.dark) .mailPips i, :global(.dark) .mailSkills .mailPips i { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #2c3148; }
-:global(.dark) .mailBuildHead p i[data-on="true"], :global(.dark) .mailPips i[data-on="true"], :global(.dark) .mailSkills .mailPips i[data-on="true"] { background: var(--mail-accent); box-shadow: 0 0 4px var(--mail-accent); }
+:global(.dark) .mailPips i, :global(.dark) .mailSkills .mailPips i { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #2c3148; }
+:global(.dark) .mailPips i[data-on="true"], :global(.dark) .mailSkills .mailPips i[data-on="true"] { background: var(--mail-accent); box-shadow: 0 0 4px var(--mail-accent); }
 :global(.dark) .mailTrees b small { background: #2c3148; color: var(--mail-accent); }
 :global(.dark) .mailTier[data-link]::before { border-left: 1px dashed rgb(255 255 255 / 22%); }
 :global(.dark) .mailTier[data-link="on"]::before { border-left: 1.6px solid var(--mail-accent); filter: drop-shadow(0 0 3px var(--mail-accent)); }

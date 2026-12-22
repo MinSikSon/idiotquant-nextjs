@@ -862,7 +862,7 @@ function AnalyzeContent() {
                   },
                   build: {
                     summary: isLoggedIn
-                      ? <BuildGap country={krOrUs} loaded={buildGap} inPane desktop={isDesktop ? { selected: selectedSkill, onSelect: setSelectedSkill } : undefined} />
+                      ? <BuildGap country={krOrUs} loaded={buildGap} desktop={isDesktop ? { selected: selectedSkill, onSelect: setSelectedSkill } : undefined} />
                       : <AnalysisLoginPrompt href={loginHref}>{t('buildGap.widgetLogin')}</AnalysisLoginPrompt>,
                     details: isLoggedIn && <MetricComparison market={krOrUs} ticker={buildGapTicker} loaded={buildGap}
                       selected={selectedSkill} onSelect={setSelectedSkill} showHistory={isLoggedIn} />,

@@ -543,7 +543,7 @@
       "widgetNever": "株価だけではすべて通過できません",
       "widgetMax": "{price}以下ですべて通過 · {change}",
       "widgetMin": "{price}以上ですべて通過 · {change}",
-      "title": "マイビルドと比較",
+      "title": "投資ビルドと比較",
       "won": "{value}ウォン",
       "count": "{total}件中{passed}件通過",
       "headAll": "スクリーナーの結果に入っている銘柄です。",
@@ -563,11 +563,7 @@
       "notePassMin": "{price}まで下がっても通過 · 余裕 {room}",
       "noteFailMax": "株価{price}以下なら通過 · 今より{change}",
       "noteFailMin": "株価{price}以上なら通過 · 今より{change}",
-      "legendPass": "通過する株価",
-      "legendGap": "不足分",
-      "legendNow": "今 {price}",
-      "edit": "スクリーナーで直す →",
-      "treeTabs": "ビルドツリー",
+      "edit": "直す",
       "marketKR": "国内",
       "marketUS": "米国",
       "emptyText": "スクリーナーでビルドを保存すると、この銘柄が条件を満たすか、株価がいくらなら満たすかをここに表示します。",
@@ -1613,7 +1609,6 @@
     "kicker": "無料銘柄メール",
     "intro": "自分の投資ビルドで選んだ今日の{count}銘柄",
     "myBuild": "自分の投資ビルド",
-    "points": "使ったポイント",
     "today": "今日の{count}銘柄",
     "byScore": "ビルドスコアの高い順",
     "chartNote": "3年間の株価と適正株価 · 太い線は株価、オレンジの帯は適正株価の範囲(S-RIM·PER·NCAV)",
@@ -1623,7 +1618,8 @@
     "gap": "適正株価の中央値まで",
     "top": "上位{percent}%",
     "pass": "通過",
-    "quarter": "{year}年第{quarter}四半期"
+    "quarter": "{year}年第{quarter}四半期",
+    "buildMeta": "国内 · {points}ポイント"
   },
   "pageTitle": {
     "home": "朝の銘柄メール"
@@ -7825,16 +7821,15 @@
     "defaultOrder": "標準の並び順",
     "scoreOrder": "抽出スコア順",
     "ncavOrder": "NCAVの降順",
-    "treeTabs": "銘柄発掘のスキルツリー",
+    "treeTabs": "投資ビルドのツリー",
     "treePanel": "{tree}の条件",
     "nodeReady": "{name}、追加可能",
     "nodeInactive": "{name}、レベル {level}/{max}、適用停止中",
     "nodeSwitch": "{name}の条件を適用",
     "treeReady": "追加できる条件があります",
     "funnel": "条件ごとの該当銘柄数",
-    "title": "銘柄発掘スキル",
+    "title": "投資ビルド",
     "basePoints": "基本戦略 · {points}ポイント",
-    "pointsUsed": "使用 {points}ポイント",
     "overBudget": "アカウントの上限を{points}ポイント超えています。スキルレベルを下げると適用できます。",
     "funnelStrategy": "＋ 基本戦略",
     "buildName": "適用条件",
@@ -7968,7 +7963,9 @@
       "w52": "オリオン座",
       "china": "こいぬ座"
     },
-    "keystoneLockChip": "{count}系統ロック"
+    "keystoneLockChip": "{count}系統ロック",
+    "edit": "直す",
+    "buildPoints": "{points}ポイント"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
@@ -7980,5 +7977,26 @@
     "toNext": "Lv.{level} · 次のレベルまで {xp} XP",
     "levelUp": "Lv.{level} 達成!ビルドポイント +{points}",
     "useInScreener": "スクリーナーですぐ使えます ›"
+  },
+  "sharedBuild": {
+    "title": "投資ビルド",
+    "noConditions": "条件のないビルド",
+    "kicker": "友だちが共有した投資ビルド",
+    "marketKR": "国内",
+    "marketUS": "米国",
+    "points": "{points}ポイント",
+    "count": "今日 {count}銘柄",
+    "picks": "今日のこのビルドの上位銘柄",
+    "byScore": "ビルドスコア順",
+    "score": "{score}点",
+    "failed": "銘柄を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "empty": "今日はこのビルドに合う銘柄がありません。",
+    "rest": "残り{count}銘柄は登録すると見られます。",
+    "start": "このビルドで始める",
+    "mail": "無料の銘柄メールを受け取る",
+    "foot": "毎日午前9時(韓国時間)、保存した投資ビルドのスコア上位5銘柄をチャート付きでお届けします。",
+    "shareTitle": "投資ビルドを共有",
+    "copied": "✓ リンクをコピーしました。メッセージに貼り付けてください。",
+    "copy": "リンクをコピー"
   }
 }

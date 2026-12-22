@@ -18,7 +18,7 @@ const LEADERS_SHOWN = 3;
 export function RaceTicker({ t, ranking: { market, race }, onOpen }: { t: BuildTranslate; ranking: Ranking; onOpen: () => void }) {
     const { riser, fresh } = race ? raceHeadline(race) : {};
     const leaders = market.stocks.slice(0, LEADERS_SHOWN);
-    return <button type="button" aria-haspopup="dialog" className={styles.raceTicker} data-race-ticker onClick={onOpen}>
+    return <button type="button" aria-haspopup="dialog" className={styles.raceTicker} onClick={onOpen}>
         <span key={[riser?.ticker, riser?.shift, fresh?.ticker].join()} className={styles.raceTickerText}>
             {riser && <span><b>{riser.name}</b><small>{t('raceShift', { from: riser.from, to: riser.to })}</small><i>▲{riser.shift}</i></span>}
             {fresh && <span><i>{t('raceNew')}</i><span>{fresh.name}</span></span>}
