@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
@@ -46,6 +46,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     resets?: BuildResets;
 }) {
     const t = useDiscoveryText();
+    const locale = useLocale();
     const [keystoneOpen, setKeystoneOpen] = useState<KeystoneId | null>(null);
     const [raceOpen, setRaceOpen] = useState(false);
     const [selectedStar, setSelectedStar] = useState<StarNodeId | null>(null);
@@ -88,7 +89,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const cost = pendingPath?.length ?? 0;
     const available = points - recipePoints(recipe);
     const reward = pendingRecipe ? progressionRewards(pendingRecipe).earned - progressionRewards(recipe).earned : 0;
-    const changes = pendingRecipe ? skills.filter(skill => conditionLevel(pendingRecipe.build, skill.id) > conditionLevel(recipe.build, skill.id)) : [];
+    const affordable = cost <= available;
+    const changes = pendingRecipe ? skills.filter(skill => skill.id !== selected?.condition && conditionLevel(pendingRecipe.build, skill.id) > conditionLevel(recipe.build, skill.id)) : [];
+    const countChanges = pendingRecipe ? (marketCountFor
+        ? marketCountFor(recipe).map((market, index) => ({ label: market.label, before: market.count, after: marketCountFor(pendingRecipe)[index].count }))
+        : [{ label: '', before: countFor(recipe), after: countFor(pendingRecipe) }]).filter(change => change.before !== null && change.after !== null) : [];
     const previewDropped = pendingRecipe && droppedFor?.(recipe, pendingRecipe);
     const routeId = selectedStar && ROUTE_TERMINALS[selectedStar as keyof typeof ROUTE_TERMINALS];
 
@@ -98,6 +103,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
+        pendingLeft={pendingRecipe && affordable ? available - cost + reward : undefined}
         barExtra={ranking && <RaceTicker t={t} ranking={ranking} onOpen={() => { setSelectedStar(null); setRaceOpen(true); }} />}
         keystone={<>{ranking && raceOpen && <RaceSheet t={t} ranking={ranking} onClose={() => setRaceOpen(false)} />}{recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
             open={keystoneOpen} onOpen={id => { setSelectedStar(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))} />}</>}
@@ -137,23 +143,23 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             }} />
             {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">
                 <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setSelectedStar(null)}>
-                    <h3 id="star-investment-title">{routeId ? t(`collectionStrategies.${routeId}.name`) : words.skillName(selected.condition)}</h3>
+                    <h3 id="star-investment-title">{routeId ? t(`collectionStrategies.${routeId}.name`) : words.levelLabel(selectedSkill, selected.level - 1)}</h3>
                 </SheetHead>
-                <strong>{words.levelLabel(selectedSkill, selected.level - 1)}</strong>
+                {routeId && <strong>{words.levelLabel(selectedSkill, selected.level - 1)}</strong>}
                 <p className={styles.desc}>{words.skillDesc(selected.condition)}</p>
                 {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('starAlwaysActive')}</p>
                     : pendingRecipe ? <>
-                        <div className={styles.starInvestmentChanges}>
+                        {countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`}>{countChanges.map(change => <span key={change.label}>
+                            {change.label} {change.before!.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after! })}</b>
+                        </span>)}</p>}
+                        {changes.length > 0 && <div className={styles.starInvestmentChanges}>
                             <span>{t('starAfterInvestment')}</span>
-                            {changes.length ? changes.map(skill => <div key={skill.id}>
+                            {changes.map(skill => <div key={skill.id}>
                                 <span>{words.skillName(skill.id)}</span>
                                 <strong>{words.levelLabel(skill, conditionLevel(pendingRecipe.build, skill.id) - 1)}</strong>
-                            </div>) : <p>{t('starNoFilterChange')}</p>}
-                        </div>
-                        <div className={styles.starInvestmentBalance}>
-                            <strong>{t('starInvestmentCost', { cost })}</strong>
-                            <span>{t('starInvestmentRemaining', { before: available, after: available - cost + reward })}</span>
-                        </div>
+                            </div>)}
+                        </div>}
+                        {!affordable && <p className={styles.desc}>{t('starShort', { points: cost - available })}</p>}
                         {reward > 0 && <p className={styles.desc}>{t('starInvestmentReward', { points: reward })}</p>}
                         {previewDropped && previewDropped.count > 0 && <p className={styles.nextDrops}>
                             {t('nextDrops')} {previewDropped.top.map(row => <s key={row.ticker}>{row.name}</s>)}
@@ -162,7 +168,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                         <div className={styles.sheetActions}>
                             <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" onClick={() => setSelectedStar(null)}>{t('cancel')}</button>
                             <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
-                                disabled={blocked || cost > available} onClick={() => {
+                                disabled={blocked || !affordable} onClick={() => {
                                     if (!blocked && selectedStar) {
                                         const next = takeStar(recipe, selectedStar, points, country);
                                         if (next !== recipe) onChange(next);

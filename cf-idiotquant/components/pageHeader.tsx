@@ -41,6 +41,7 @@ export function PageHeader({
   compactMetaOnScrollOnly = false,
   actions,
   share,
+  mobileShareButton,
   primaryAction,
   primaryActionInMenu = false,
   tabs,
@@ -61,6 +62,7 @@ export function PageHeader({
   compactMetaOnScrollOnly?: boolean;
   actions?: React.ReactNode;
   share?: ScreenShare;
+  mobileShareButton?: boolean;
   primaryAction?: React.ReactNode;
   primaryActionInMenu?: boolean;
   tabs?: React.ReactNode;
@@ -109,7 +111,7 @@ export function PageHeader({
     {integrated && !mobilePrimaryActionTarget && inlinePrimaryAction && createPortal(inlinePrimaryAction, actionsTarget!)}
     {integrated && (toolsTarget
       ? pageTools && createPortal(<div>{pageTools}</div>, toolsTarget)
-      : createPortal(<PageShareTools share={share}>
+      : createPortal(<PageShareTools share={share} mobileButton={mobileShareButton}>
         {pageTools && <div className="mt-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">{pageTools}</div>}
       </PageShareTools>, actionsTarget!))}
     {slots?.tabsTarget && tabs && createPortal(<div data-page-tabs>{tabs}</div>, slots.tabsTarget)}

@@ -714,6 +714,13 @@
     gap: 8px;
     margin-bottom: 10px;
 }
+.ticketToggle em { position: absolute; top: -8px; right: -4px; display: none; padding: 0 6px; border-radius: 999px; background: var(--service-ink); color: var(--service-panel); font-size: .6875rem; font-style: normal; line-height: 1.125rem; }
+.ticketRewards { display: none; margin-bottom: 12px; padding: 0 14px; border: 1px solid var(--service-line); border-radius: 12px; }
+.ticketRewards summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.ticketRewards summary::before { content: "+"; width: 1.25rem; }
+.ticketRewards[open] summary::before { content: "−"; }
+.ticketRewards summary strong { margin-left: auto; color: var(--service-accent-ink); }
+.marketSelect { display: none; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--service-ink); border-radius: 22px; background: var(--service-panel); color: var(--service-ink); font-size: 1rem; font-weight: 700; }
 .discoveryMarkets { display: flex; gap: 6px; }
 .discoveryMarkets button {
     min-height: 44px;
@@ -834,10 +841,22 @@
 }
 @media (max-width: 767px) {
     .page .discoveryPage { padding-inline: 0; }
+    .page .discoveryPage[data-map] { padding-block: 0; }
+    .discoveryPage[data-map] .discoverySide { display: contents; }
+    .discoveryPage[data-map] :is(.discoveryRewards, .discoveryMarkets) { display: none; }
+    .discoveryPage[data-map] .marketSelect { display: block; }
     .discoveryPage > .progressionNotice, .discoveryPage > [role="alert"], .discoverySide { padding-inline: 12px; }
     .discoveryToolbar { margin-bottom: 8px; padding: 0 130px 0 12px; }
     .ticketToggle { right: 12px; }
     .mailToggle { right: 70px; }
+    .discoveryPage[data-map] .discoveryToolbar .actionQuiet { background: var(--service-panel); }
+    .discoveryPage[data-map] .discoveryToolbar { position: absolute; top: 10px; left: 0; z-index: 5; flex-direction: column; align-items: flex-start; margin: 0; padding: 0 0 0 12px; }
+    .discoveryPage[data-map] .ticketToggle { top: 66px; }
+    .discoveryPage[data-map] .mailToggle { top: 120px; right: 12px; }
+    .discoveryPage[data-map] .ticketIcon { padding-bottom: 0; }
+    .discoveryPage[data-map] .ticketToggle b { display: none; }
+    .discoveryPage[data-map] .ticketToggle em { display: block; }
+    .ticketRewards { display: block; }
 }
 @media (max-width: 359px) {
     .discoveryMarkets { gap: 4px; }

@@ -7673,10 +7673,7 @@
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "あと1ポイントで記録が開きます。",
     "starAlwaysActive": "投資済み · 常に適用",
-    "starAfterInvestment": "投資後の適用条件",
-    "starNoFilterChange": "現在の条件を維持し、経路を解放します。",
-    "starInvestmentCost": "必要 {cost}P",
-    "starInvestmentRemaining": "残り {before}P → {after}P",
+    "starAfterInvestment": "一緒に追加される条件",
     "starInvestmentReward": "発見報酬 +{points}P を含む",
     "starConfirmInvestment": "{cost}Pで投資",
     "starRouteBlocked": "この星に到達できる経路がありません。",
@@ -7965,7 +7962,10 @@
     },
     "keystoneLockChip": "{count}系統ロック",
     "edit": "直す",
-    "buildPoints": "{points}ポイント"
+    "buildPoints": "{points}ポイント",
+    "applyCount": "{count}銘柄を見る",
+    "starCountAfter": "{count, number}銘柄",
+    "starShort": "{points}ポイント足りません。"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",

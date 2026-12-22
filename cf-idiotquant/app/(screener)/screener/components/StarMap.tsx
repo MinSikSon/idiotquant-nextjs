@@ -14,7 +14,7 @@ const ROOT_RADIUS = 30;
 const BIG_RADIUS = 7;
 const SMALL_RADIUS = 4;
 const FIGURE_RADIUS = 1.8;
-const HIT_RADIUS = 14;
+const HIT_RADIUS = 19;
 const KEYSTONE_SIZE = 11;
 const KEYSTONE_READY = 15;
 const KEYSTONE_LABEL = 26;
@@ -24,6 +24,10 @@ const TAP_SLOP = 6;
 const MARGIN = 70;
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 1600;
+const READABLE_SCALE = 1.18;
+const TAPPED_OFFSET = .2;
+const MINI_WIDTH = 96;
+const MINI_HEIGHT = 76;
 const NARROW = '(max-width: 767px)';
 const DEFAULT_ASPECT = 1.4;
 
@@ -140,9 +144,14 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const allView = () => fit([...shown, ...figureStars], aspectOf(), 110);
     const lockView = () => fit(lockAreas.flatMap(area => area.stars), aspectOf(), 110);
     const mineView = () => fit([{ x: 0, y: 0 }, ...[...nodes].map(id => position.get(id)!)], aspectOf(), 110);
+    const narrow = () => window.matchMedia(NARROW).matches;
+    const readableView = (center: Point = { x: 0, y: 0 }): View => {
+        const w = (box.current?.clientWidth ?? MAX_WIDTH) / READABLE_SCALE, h = w / aspectOf();
+        return { x: center.x - w / 2, y: center.y - h / 2, w, h };
+    };
     const bindBox = (node: HTMLDivElement | null) => {
         box.current = node;
-        if (node && !view) setView(window.matchMedia(NARROW).matches ? mineView() : allView());
+        if (node && !view) setView(narrow() ? readableView() : allView());
     };
     const current = view ?? fit([...shown, ...figureStars], DEFAULT_ASPECT, 110);
 
@@ -181,8 +190,16 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         pointers.current.delete(event.pointerId);
         if (!pointers.current.size) setTimeout(() => { if (!pointers.current.size) gesture.current = null; });
     };
-    const tap = (node: StarNode) => { if (!gesture.current?.moved) onTap(node); };
-    const tapKeystone = (id: KeystoneId) => { if (!gesture.current?.moved) onKeystoneTap(id); };
+    const showAboveSheet = ({ x, y }: Point) => {
+        if (!narrow()) return;
+        const readable = readableView();
+        const { w, h } = current.w > readable.w ? readable : current;
+        setView({ x: x - w / 2, y: y - h / 2 + h * TAPPED_OFFSET, w, h });
+    };
+    const tap = (node: StarNode) => { if (!gesture.current?.moved) { showAboveSheet(node); onTap(node); } };
+    const tapKeystone = (mark: Point & { id: KeystoneId }) => { if (!gesture.current?.moved) { showAboveSheet(mark); onKeystoneTap(mark.id); } };
+    const whole = fit([...shown, ...figureStars], MINI_WIDTH / MINI_HEIGHT, 40);
+    const zoomedOut = current.w > whole.w / 2;
 
     return <div className={styles.map}>
         <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
@@ -260,7 +277,7 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     return <g key={mark.id} role="button" tabIndex={isBlocked ? -1 : 0} data-keystone={mark.state}
                         aria-label={labels.keystone(mark.id, mark.state === 'on' ? 'on' : isBlocked || mark.cost === null ? 'blocked' : { cost: mark.cost })}
                         aria-disabled={isBlocked || undefined} aria-haspopup="dialog" className={styles.node}
-                        onClick={() => tapKeystone(mark.id)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onKeystoneTap(mark.id); } }}>
+                        onClick={() => tapKeystone(mark)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onKeystoneTap(mark.id); } }}>
                         <circle cx={mark.x} cy={mark.y} r={HIT_RADIUS + 4} className={styles.hit} />
                         {mark.state === 'ready' && <polygon points={diamond(mark.x, mark.y, KEYSTONE_READY)} className={styles.ready} />}
                         <polygon points={diamond(mark.x, mark.y, KEYSTONE_SIZE)} className={styles.keystone} />
@@ -274,6 +291,13 @@ export function StarMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                 </g>}
             </svg>
         </div>
+        <button type="button" className={styles.mini} aria-label={zoomedOut ? labels.mine : labels.all} onClick={() => setView(zoomedOut ? readableView() : allView())}>
+            <svg aria-hidden="true" viewBox={`${whole.x} ${whole.y} ${whole.w} ${whole.h}`}>
+                {figureLines.map(([a, b]) => <line key={`${a}-${b}`} x1={position.get(a)!.x} y1={position.get(a)!.y} x2={position.get(b)!.x} y2={position.get(b)!.y} />)}
+                {edges.map(([a, b]) => <line key={`${a}-${b}`} data-on={taken(a) && taken(b)} x1={position.get(a)!.x} y1={position.get(a)!.y} x2={position.get(b)!.x} y2={position.get(b)!.y} />)}
+                <rect x={current.x} y={current.y} width={current.w} height={current.h} rx={24} />
+            </svg>
+        </button>
         <div className={styles.actions}>
             {effect && lockAreas.length > 0 && <button type="button" className={`service-button min-h-11 px-3 text-sm font-semibold ${styles.lockChip}`} onClick={() => setView(lockView())}>
                 🔒 {effect.locked(lockAreas.length)}

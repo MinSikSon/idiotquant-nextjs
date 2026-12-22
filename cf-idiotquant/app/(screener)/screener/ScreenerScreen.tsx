@@ -1433,6 +1433,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     )
                 )}
                 share={discoveryOverBudget ? undefined : { path: sharePath }}
+                mobileShareButton={!!(discovery && draftRecipe.progression)}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
@@ -1527,6 +1528,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>}
                 <div className={styles.discoveryLayout}>
                     <div className={styles.discoveryToolbar}>
+                        <select aria-label={t("selectMarket")} className={styles.marketSelect} value={bothMarkets ? 'both' : country} onChange={({ target: { value } }) => {
+                            setBothMarkets(value === 'both');
+                            if (value !== 'both') changeMarket(value as 'KR' | 'US');
+                        }}>
+                            {(['KR', 'US'] as const).map(market => <option key={market} value={market}>{marketLabel(market)}</option>)}
+                            <option value="both">{discoveryText('marketBoth')}</option>
+                        </select>
                         <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
                             {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
                                 onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}

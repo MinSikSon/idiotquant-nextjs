@@ -48,27 +48,33 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
     };
     const close = () => { dialog.current?.close(); setSelected(null); };
 
+    const earned = rewards.earned + (signup?.done ? signup.bonus : 0) + (attendance?.points ?? 0);
+    const rewardGoals = <>
+        {signup && !signup.done && <Link className={styles.rewardSignup} href={`/login?${new URLSearchParams({ callbackUrl: '/screener' })}`}>
+            <span>{t('rewardSignup')}<small>{t('rewardSignupHint')}</small></span>
+            <b>{t('rewardSignupAction', { points: signup.bonus })}</b>
+        </Link>}
+        <ul>
+            {signup?.done && <RewardGoal label={t('rewardSignup')} points={signup.bonus} have={1} need={1} />}
+            {attendance && <AttendanceReward level={attendance} />}
+            <li><span>{t('rewardDiscover')}<small>{t('rewardDiscovered', { count: rewards.discovered })}</small><small>{t('collectionSource.rewardSplit')}</small></span></li>
+            <RewardGoal label={t('rewardSkills')} points={1} have={rewards.skilled} need={3} />
+            <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
+            <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
+        </ul>
+    </>;
+
     return <>
         {recipe.progression && <section className={styles.discoveryRewards} aria-labelledby="discovery-rewards-title">
-            <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{rewards.earned + (signup?.done ? signup.bonus : 0) + (attendance?.points ?? 0)} P</strong></h2>
-            {signup && !signup.done && <Link className={styles.rewardSignup} href={`/login?${new URLSearchParams({ callbackUrl: '/screener' })}`}>
-                <span>{t('rewardSignup')}<small>{t('rewardSignupHint')}</small></span>
-                <b>{t('rewardSignupAction', { points: signup.bonus })}</b>
-            </Link>}
-            <ul>
-                {signup?.done && <RewardGoal label={t('rewardSignup')} points={signup.bonus} have={1} need={1} />}
-                {attendance && <AttendanceReward level={attendance} />}
-                <li><span>{t('rewardDiscover')}<small>{t('rewardDiscovered', { count: rewards.discovered })}</small><small>{t('collectionSource.rewardSplit')}</small></span></li>
-                <RewardGoal label={t('rewardSkills')} points={1} have={rewards.skilled} need={3} />
-                <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
-                <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
-            </ul>
+            <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>
+            {rewardGoals}
         </section>}
         <button type="button" className={styles.ticketToggle} aria-label={t('ticketOpen', { count: rewards.discovered, total: records.length })}
             aria-haspopup="dialog" onClick={open}>
             <span className={styles.ticketIcon}><Ticket size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={styles.ticketToggleLabel}>{t('ticketTitle')}</span>
             <b>{rewards.discovered}/{records.length}</b>
+            {recipe.progression && <em aria-hidden="true">+{earned}P</em>}
         </button>
         <dialog ref={dialog} className={styles.ticketDialog} aria-labelledby="ticket-dialog-title"
             onClick={event => { if (event.target === event.currentTarget) close(); }}
@@ -135,6 +141,10 @@ export function DiscoveryRecords({ country, recipe, points, signup, attendance }
                         <i aria-hidden="true" />
                     </footer>
                 </article> : <>
+                    {recipe.progression && <details className={styles.ticketRewards} open={signup && !signup.done}>
+                        <summary>{t('rewardsTitle')}<strong>+{earned} P</strong></summary>
+                        {rewardGoals}
+                    </details>}
                     <ul className={styles.ticketGrid} aria-live="polite">
                         {records.map(({ id, revealed, requirements, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
                             {revealed ? <button type="button" onClick={() => openCard(id)}>
