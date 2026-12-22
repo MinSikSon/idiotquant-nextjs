@@ -28,6 +28,7 @@ function load(file: string, reactModule: object) {
     if (name.endsWith("/tradingResult")) return tradingResult;
     if (name.endsWith("/tradingSummary")) return tradingSummary;
     if (name.endsWith("/tradingTime")) return tradingTime;
+    if (name.endsWith("/clientClock")) return { useClientClock: () => 0 };
     if (name === "./money") return { useRoundedWon: () => (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원` };
     if (name === "./shared") return { fmtUsd: (value: number) => `$${value.toFixed(2)}` };
     if (name === "@/lib/utils") return { cn: (...values: unknown[]) => values.filter(Boolean).join(" ") };
@@ -98,7 +99,7 @@ for (const [label, isUs, holding, expected] of [
 for (const isUs of [false, true]) test(`${isUs ? "US" : "KR"}: 자동매매 오류의 시각과 사유가 title 밖 본문에 표시된다`, () => {
   const row = rowFor(isUs, { group: {}, stock: { last_result: { at: "2026-11-18T14:51:23Z", code: "order_error", msg: "주문가능금액 부족" } } });
   const body = plain(html(isUs, row));
-  assert.match(body, /결과 시각 · 2026-11-18 23:51:23 KST/);
+  assert.match(body, /주문 오류11-18 23:51/);
   assert.equal(body.match(/주문가능금액 부족/g)?.length, 2);
 });
 
@@ -123,6 +124,43 @@ test("예전 메시지에 두 값이 있는 경우만 NCAV 차이를 표시한�
 test("NCAV 판정값이 없으면 계산하지 못한 이유를 남긴다", () => {
   assert.match(conditionResult({ code: "condition_fail", msg: "NCAV 계산용 시가총액 없음",
     failures: [{ key: "ncav_ratio", actual: null, threshold: 1.5 }] }), /NCAV 계산용 시가총액 없음/);
+});
+
+function listFor({ index = 1, tradingActive = true, folded = false }: { index?: number | null; tradingActive?: boolean | null; folded?: boolean }) {
+  const capital = {
+    groups: [{ id: "g", name: "운용" }], token_info: { refill_stock_index: index },
+    stock_list: ["A", "B", "C"].map(symbol => ({ symbol, key: symbol, name: `종목${symbol}`, action: "active", group_id: "g", token: 0 })),
+  } as any;
+  const rows = portfolioRows.buildPortfolioRows({ holdings: [], capital, pending: [], tradingActive, isUs: true, exchangeRate: 1000, nameOf: () => undefined });
+  const react = { ...React, useState: (initial: any) => [initial instanceof Function ? initial() : folded && Object.prototype.toString.call(initial) === "[object Set]" ? new Set(["g"]) : initial, () => {}] };
+  const { default: PortfolioStocks } = load("../components/balance/portfolioStocks.tsx", react);
+  return renderToStaticMarkup(React.createElement(PortfolioStocks, {
+    country: "US", capital, rows, capitalReady: true, balanceReady: true, exchangeRate: 1000, tradingActive, edit: null, onOpenOrder: () => {},
+  }));
+}
+const cursorRows = (markup: string) => [...markup.matchAll(/data-portfolio-stock="([^"]*)" data-cursor="true"/g)].map(([, ticker]) => ticker);
+
+test("다음 순회 종목의 이름과 행을 종목 탭에 표시한다", () => {
+  for (const [index, ticker] of [[0, "A"], [1, "B"], [4, "B"]] as const) {
+    const markup = listFor({ index });
+    assert.deepEqual(cursorRows(markup), [ticker]);
+    assert.match(plain(markup), new RegExp(`다음 순회 종목${ticker}`));
+  }
+});
+
+test("자동매매가 꺼졌거나 위치를 모르면 다음 순회를 표시하지 않는다", () => {
+  for (const setup of [{ tradingActive: false }, { tradingActive: null }, { index: null }]) assert.doesNotMatch(listFor(setup), /data-cursor|다음 순회/);
+});
+
+test("그룹을 접어도 다음 순회 종목이 있는 그룹을 알 수 있다", () => {
+  const markup = listFor({ folded: true });
+  assert.deepEqual(cursorRows(markup), []);
+  assert.match(markup, /role="img" aria-label="다음 순회"/);
+});
+
+for (const [value, cost, expected] of [["4488.80", "3822.74", "+$666.06"], ["90", "100", "−$10.00"]] as const) test(`펼친 상세에 평가손익 ${expected}를 표시한다`, () => {
+  const row = { ...rowFor(true, { holding: { ccld_qty_smtl1: "1" } }), value: Number(value), cost: Number(cost) };
+  assert.ok(plain(html(true, row)).includes(`평가손익${expected}`));
 });
 
 test("탭은 종목·주문·설정 세 개이고 미체결 건수를 주문에 붙인다", () => {

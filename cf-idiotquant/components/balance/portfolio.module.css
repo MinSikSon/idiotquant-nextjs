@@ -81,6 +81,13 @@ ul.card > .item:first-child { border-top: 0; }
 .name small { margin-inline-start: 6px; color: var(--service-muted); font-size: .75rem; }
 .robot { display: inline-flex; margin-inline-start: 6px; vertical-align: -2px; color: var(--service-muted); }
 .robot[data-active="false"] { opacity: .65; }
+.item[data-cursor] { position: relative; background: var(--portfolio-soft); }
+.item[data-cursor]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: var(--service-action); }
+.cursorMark { display: inline-flex; margin-inline-start: 6px; vertical-align: -1px; color: var(--service-accent-ink); }
+.cursorLine { color: var(--service-muted); font-size: .8125rem; overflow-wrap: anywhere; }
+.cursorLine svg { display: inline; vertical-align: -1px; color: var(--service-accent-ink); }
+.cursorLine b { color: var(--service-ink); font-weight: 600; }
+.compact { display: none; }
 .rate b { font-weight: 700; }
 .none { color: var(--service-muted); }
 .status { min-width: 0; color: var(--service-muted); font-size: .8125rem; overflow-wrap: anywhere; }
@@ -95,13 +102,25 @@ ul.card > .item:first-child { border-top: 0; }
 .rowActions button, .actions button { min-height: 30px; padding-inline: 9px; border: 1.5px solid var(--portfolio-line); background: var(--service-panel); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
 
 .detail { padding: 8px 14px 10px; background: color-mix(in srgb, var(--service-soft) 45%, var(--service-panel)); font-size: .8125rem; }
-.detail dl { display: flex; flex-wrap: wrap; gap: 3px 18px; }
-.detail dl > div { display: flex; gap: 6px; }
+.detail > :not(.actions, .hint) { max-width: 560px; }
+.detail dl > div { min-width: 0; }
 .detail dt { color: var(--service-muted); }
-.detail dd { font-weight: 600; }
-.result { margin-block-start: 5px; overflow-wrap: anywhere; }
+.detail dd { font-weight: 600; overflow-wrap: anywhere; }
+.headline { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; padding-block-end: 8px; }
+.headline dd { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.headline > :first-child dd { font-size: 1.5rem; line-height: 1.2; }
+.headline > :last-child:not(:first-child) { text-align: end; }
+.facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 14px; padding-block: 7px; }
+.facts > div { display: flex; gap: 6px; }
+.headline ~ .facts, .result, .result ~ .facts { border-top: 1px solid var(--portfolio-hair); }
+.result { padding-block: 7px; overflow-wrap: anywhere; }
+.result > :first-child { display: flex; justify-content: space-between; gap: 10px; }
+.result b[data-tone="bad"] { color: var(--portfolio-up); }
+.result b[data-tone="ok"] { color: var(--portfolio-down); }
+.result time { flex-shrink: 0; color: var(--service-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { margin-block-start: 8px; }
+.actions .sellAll { color: var(--portfolio-up); }
 .narrow { display: none; }
 
 .empty { padding: 12px 14px; color: var(--service-muted); font-size: .875rem; }
@@ -139,6 +158,7 @@ ul.card > .item:first-child { border-top: 0; }
 }
 @media (max-width: 1023px) {
   .wide, .wideInline, .rowActions { display: none; }
+  .compact { display: inline; margin-inline-start: 6px; }
   .card { margin-block-end: 5px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpis > div { padding: 3px 9px 4px; }
@@ -163,7 +183,8 @@ ul.card > .item:first-child { border-top: 0; }
   .row > .wide { display: none; }
   .detail { padding-inline: 10px; }
   .narrow { display: contents; }
-  .actions button { min-height: 44px; padding-inline: 12px; }
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
+  .actions button { min-height: 44px; padding-inline: 4px; }
   .settings { grid-template-columns: minmax(0, 1fr); }
   .field, .cardHead, .hint, .alert, .empty, .more summary, .fold > summary { padding-inline: 10px; }
   .field { padding-block: 0; }
@@ -171,3 +192,9 @@ ul.card > .item:first-child { border-top: 0; }
   .field > button[type]:not([role]) { min-height: 40px; }
   .saveBar button { min-height: 44px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .cursorMark, .item[data-cursor]::before { animation: cursor-blink 1.4s ease-in-out infinite; }
+  .item[data-cursor] { animation: cursor-glow 1.4s ease-in-out infinite; }
+}
+@keyframes cursor-blink { 50% { opacity: .15; } }
+@keyframes cursor-glow { 50% { background: var(--service-panel); } }
