@@ -7568,6 +7568,8 @@
     "raceBefore": "Before",
     "raceAgo": "{count} ago",
     "raceAfter": "After",
+    "raceShift": "{from}→{to}",
+    "raceSame": "No rank changes",
     "raceTab": "Rank changes",
     "listTab": "List",
     "keystoneTake": "Take for {points} points",

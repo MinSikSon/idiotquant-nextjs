@@ -7568,6 +7568,8 @@
     "raceBefore": "직전",
     "raceAgo": "{count}번 전",
     "raceAfter": "찍은 뒤",
+    "raceShift": "{from}→{to}위",
+    "raceSame": "순위 변화 없음",
     "raceTab": "순위 변화",
     "listTab": "목록",
     "keystoneTake": "{points}포인트로 찍기",

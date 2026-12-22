@@ -5,7 +5,7 @@ import {
     starCost, takeKeystone, takeStar, withStar,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_STAR, allocateStar, encodeStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
-import { raceLines } from '@/app/(screener)/screener/rankRace';
+import { raceHeadline, raceLines } from '@/app/(screener)/screener/rankRace';
 
 const id = (value: string) => value as StarNodeId;
 const rows = [
@@ -102,4 +102,12 @@ test('순위 선은 마지막 변화로 새로 들어옴·크게 오름·밀려�
     assert.deepEqual(lines.map(line => [line.ticker, line.ranks, line.move, line.shift]), [
         ['a', [1, 2], 'rest', -1], ['b', [2, 3], 'rest', -1], ['c', [3, null], 'drop', null], ['d', [4, 1], 'up', 3], ['e', [null, 4], 'new', null],
     ]);
+});
+
+test('순위 한 줄은 가장 많이 오른 종목과 가장 높이 들어온 새 종목을 고른다', () => {
+    const step = (label: string, tickers: string[]) => ({ label, stocks: tickers.map(ticker => ({ ticker, name: ticker })) });
+    const moved = raceHeadline([step('2번 전', ['x', 'y']), step('직전', ['a', 'b', 'c', 'd']), step('지금', ['b', 'd', 'e', 'f'])]);
+    assert.deepEqual(moved.riser, { ticker: 'd', name: 'd', shift: 2, from: 4, to: 2 });
+    assert.equal(moved.fresh?.name, 'e');
+    assert.deepEqual(raceHeadline([step('직전', ['a', 'b']), step('지금', ['a', 'b'])]), { riser: undefined, fresh: undefined });
 });

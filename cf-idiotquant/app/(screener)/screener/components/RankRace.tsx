@@ -10,10 +10,15 @@ const ROW = 24;
 const TOP = 22;
 const LEFT = 64;
 const RIGHT = 118;
-const NAME_CHARS = 7;
+const NAME_WIDTH = 6;
+const LATIN_WIDTH = .75;
 const DRAW_ORDER = ['rest', 'drop', 'new', 'up'] as const;
 
-const short = (name: string) => name.length > NAME_CHARS ? `${name.slice(0, NAME_CHARS - 1)}…` : name;
+const short = (name: string) => {
+    let room = NAME_WIDTH;
+    const cut = [...name].findIndex(char => (room -= char > '\u00ff' ? 1 : LATIN_WIDTH) < -.01);
+    return cut < 0 ? name : `${name.slice(0, cut - 1).trimEnd()}…`;
+};
 
 export function RankRace({ t, steps, size, preview = false }: { t: BuildTranslate; steps: RankStep[]; size: number; preview?: boolean }) {
     const lines = raceLines(steps);
