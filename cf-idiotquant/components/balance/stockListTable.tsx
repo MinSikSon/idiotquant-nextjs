@@ -1152,6 +1152,7 @@ function GroupSection({
       {distributionError && <p role="alert" className="px-3 py-2 text-xs text-red-600 dark:text-red-400">{distributionError}</p>}
       {showRuleEditor && onSaveGroupSettings && (
         <GroupStrategyEditor
+          title={title}
           editRequest={editRequest}
           accountQuantRule={accountQuantRule}
           groupQuantRule={groupQuantRule}
@@ -1171,7 +1172,7 @@ function GroupSection({
 
       {!collapsed && (
         <>
-        <p data-group-caption className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.${showRuleEditor && onSaveGroupSettings ? 3 : 2}`} />{t("listCaption")}</p>
+        <p data-group-caption className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-neutral-600 dark:text-neutral-300"><ComponentNumber value={`${numberLabel}.2`} />{t("listCaption")}</p>
         <div className={cn("hidden relative overflow-x-auto", compactDesktop ? "lg:block" : "md:block")}>
           <table data-group-stock-table className="w-full text-left text-[12px] border-collapse">
             <thead className="bg-neutral-50/80 text-neutral-500 dark:bg-surface-dark-card/50 dark:text-neutral-400">

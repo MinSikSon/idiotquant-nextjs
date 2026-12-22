@@ -1,12 +1,16 @@
 "use client";
 
+import { SheetHead } from "@/app/(screener)/screener/components/SheetHead";
+import { ChevronDown } from "lucide-react";
 import { DetailHelp } from "./detailHelp";
-import type { ReactNode } from "react";
+import StrategyRow from "./strategyRow";
+import styles from "./groupStrategy.module.css";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import WeightStrategyEditor from "./weightStrategyEditor";
 import type { RebalancingPolicy, RebalancingPreview, RebalancingActionHandler } from "@/lib/features/capital/rebalancing";
 import type { RuleKey } from "@/lib/features/capital/tradingResult";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { QuantRule } from "@/lib/features/capital/capitalSlice";
 
 export interface GroupStrategySettings {
@@ -18,6 +22,10 @@ export interface GroupStrategySettings {
 }
 
 interface Props {
+  title: string;
+  meta?: string;
+  headAction?: ReactNode;
+  onManage?: () => void;
   editRequest?: { field?: RuleKey } | null;
   groupRebalancing?: RebalancingPolicy | null;
   stocks?: { symbol: string; name?: string }[];
@@ -41,33 +49,50 @@ const modes = [
 ] as const;
 
 const selectionFields = [
-  { key: "max_pbr", min: 0 },
-  { key: "min_pbr", min: 0 },
-  { key: "min_per" },
-  { key: "min_eps" },
-  { key: "min_bps" },
+  { key: "max_pbr", min: 0, unit: "atMost" },
+  { key: "min_pbr", min: 0, unit: "above" },
+  { key: "min_per", unit: "above" },
+  { key: "min_eps", unit: "above" },
+  { key: "min_bps", unit: "above" },
 ] as const;
 
-const inputClass = "min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base dark:border-border-subtle-dark dark:bg-surface-dark-canvas";
-const buttonClass = "service-button min-h-11 border border-neutral-200 px-3 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40 dark:border-border-subtle-dark";
+const conditionKeys: string[] = [...selectionFields.map(field => field.key), "exclude_call_warrants"];
 
-
-function SettingHelp({ label, help, children, className = "" }: { label: string; help: ReactNode; children: ReactNode; className?: string }) {
-  return <div className={`relative min-w-0 [&>label]:block [&>label]:pt-1 [&>label]:leading-7 ${className}`}>
-    {children}
-    <div className="absolute right-0 top-0"><DetailHelp label={label}>{help}</DetailHelp></div>
-  </div>;
+function keepCaret(input: HTMLInputElement) {
+  const digitsAfter = input.value.slice(input.selectionStart ?? input.value.length).replace(/\D/g, "").length;
+  requestAnimationFrame(() => {
+    let caret = input.value.length;
+    for (let left = digitsAfter; left > 0 && caret > 0; left -= Number(/\d/.test(input.value[caret]))) caret--;
+    if (input.value[caret - 1] === ",") caret--;
+    input.setSelectionRange(caret, caret);
+  });
 }
 
-export default function GroupStrategyEditor({ editRequest, groupRebalancing, stocks = [], currency = "KRW", onPreview, onAction, groupQuantRule, accountQuantRule, groupBudget, groupSide, groupDca, tradingActive, onApply, onClose }: Props) {
+export default function GroupStrategyEditor({ title, meta, headAction, onManage, editRequest, groupRebalancing, stocks = [], currency = "KRW", onPreview, onAction, groupQuantRule, accountQuantRule, groupBudget, groupSide, groupDca, tradingActive, onApply, onClose }: Props) {
   const t = useTranslations("balanceGroupStrategy");
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [conditionsOpen, setConditionsOpen] = useState(!!editRequest?.field && conditionKeys.includes(editRequest.field));
+  const [leaving, setLeaving] = useState(false);
+  const [weightDirty, setWeightDirty] = useState(false);
+  useEffect(() => { if (!panel.current?.open) panel.current?.showModal(); }, []);
   useEffect(() => {
     if (!editRequest || !panel.current) return;
-    const target = panel.current.querySelector<HTMLElement>(`[name="${editRequest.field}"]`) ?? panel.current;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "center" });
+    const target = panel.current.querySelector<HTMLElement>(`[name="${editRequest.field}"]`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
   }, [editRequest]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const liftAboveKeyboard = () => panel.current?.style.setProperty("--keyboard", `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+    viewport.addEventListener("resize", liftAboveKeyboard);
+    viewport.addEventListener("scroll", liftAboveKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", liftAboveKeyboard);
+      viewport.removeEventListener("scroll", liftAboveKeyboard);
+    };
+  }, []);
   const initial = {
     mode: groupRebalancing ? "weight" as const : groupDca ? "dca" as const : "quant" as const,
     side: groupSide === "sell" ? "sell" as const : "buy" as const,
@@ -95,7 +120,34 @@ export default function GroupStrategyEditor({ editRequest, groupRebalancing, sto
   const effectiveMaxPbr = draft.details.max_pbr.trim() ? Number(draft.details.max_pbr) : Number(accountQuantRule?.max_pbr ?? 0);
   const effectiveMinPbr = draft.details.min_pbr.trim() ? Number(draft.details.min_pbr) : Number(accountQuantRule?.min_pbr ?? 0);
   const valid = validNumber(draft.budget, 0, 1_000_000_000, true) && validNumber(draft.count, 1, 200, true) && (dca || draft.side === "sell" || (validNumber(draft.ncav, 0) && (currency !== "USD" || validNumber(draft.weight, 0, 100)))) && selectionFields.every(field => validNumber(draft.details[field.key], "min" in field ? field.min : -Infinity)) && (!effectiveMaxPbr || effectiveMaxPbr > effectiveMinPbr);
-  const setField = (field: keyof typeof draft, value: string) => { setDraft(previous => ({ ...previous, [field]: value })); setError(""); };
+  const setField = (field: keyof typeof draft, value: string) => { setDraft(previous => ({ ...previous, [field]: value })); setError(""); setLeaving(false); };
+  const setDetail = (key: string, value: string) => { setDraft(previous => ({ ...previous, details: { ...previous.details, [key]: value } })); setError(""); setLeaving(false); };
+  const buying = draft.side === "buy";
+  const valuesDirty = resetRule || JSON.stringify({ ...draft, mode: baseline.mode }) !== JSON.stringify(baseline);
+  const unsaved = draft.mode === "weight" ? weightDirty || valuesDirty : dirty;
+  const sellsEverything = draft.mode === "quant" && !buying && (baseline.mode !== "quant" || baseline.side === "buy");
+  const ownConditions = Object.values(draft.details).filter(value => value.trim()).length + Number(draft.warrants !== "") + Number(draft.keywordMode === "custom");
+  const changes = [
+    draft.mode !== baseline.mode && t(`mode.${draft.mode}.label`),
+    draft.side !== baseline.side && t("side"),
+    draft.budget !== baseline.budget && t("budget"),
+    draft.count !== baseline.count && t("count"),
+    draft.ncav !== baseline.ncav && t("ncav"),
+    draft.weight !== baseline.weight && t("weight"),
+    ...selectionFields.map(({ key }) => draft.details[key] !== baseline.details[key] && t(`field.${key}`)),
+    draft.warrants !== baseline.warrants && t("warrants"),
+    (draft.keywordMode !== baseline.keywordMode || draft.keywords !== baseline.keywords) && t("kwMode"),
+  ].filter((name): name is string => !!name);
+  const changeSummary = !changes.length ? t("resetBtn") : changes.length > 2
+    ? t("changedMore", { names: changes.slice(0, 2).join(", "), count: changes.length - 2 }) : t("changed", { names: changes.join(", ") });
+  const canClose = () => {
+    if (saving) return false;
+    setLeaving(unsaved);
+    return !unsaved;
+  };
+  const requestClose = () => { if (canClose()) onClose(); };
+  const warrantsAccount = accountQuantRule?.exclude_call_warrants == null ? t("accountPlain") : t("accountShort", { value: t(accountQuantRule.exclude_call_warrants ? "exclude" : "include") });
+  const accountHint = (value: number) => ({ title: t("accountDefault", { value }), placeholder: String(value) });
 
   async function apply() {
     if (inFlight.current || !dirty || !valid || stale || draft.mode === "weight") return;
@@ -133,69 +185,103 @@ export default function GroupStrategyEditor({ editRequest, groupRebalancing, sto
     }
   }
 
+  const guide = <>
+    <ol>
+      <li>{buying ? t("li1buy") : t("li1sell")} {t("li1tail")}</li>
+      {dca || buying ? <><li>{t("li2")}</li><li>{dca ? t("li3dca") : t("li3quant")}</li></> : <li>{t("li4")}</li>}
+    </ol>
+    <p>{t("helpTail")}</p>
+  </>;
+
   return (
-    <section ref={panel} tabIndex={-1} aria-label={t("aria.edit")} className="space-y-2 border-b border-neutral-100 bg-neutral-50 p-2.5 sm:space-y-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4">
-      <fieldset disabled={saving} className="min-w-0 space-y-2 sm:space-y-4">
-        <legend className="mb-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">{t("legend")}</legend>
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label={t("aria.mode")}>
-          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)} className={`flex h-full min-h-11 min-w-0 sm:min-h-20 flex-col items-start rounded-xl border p-2 text-left sm:p-3 ${draft.mode === mode.id ? "border-brand bg-brand/10 text-brand-ink" : "border-neutral-200 bg-white text-neutral-500 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-400"}`}>
-            <span className="flex flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold sm:min-h-0 sm:gap-2 sm:text-sm">{t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <span className="text-xs text-brand-ink sm:text-xs">{t("applied")}</span>}</span>
-            <span className="mt-1 hidden break-keep sm:block text-xs leading-relaxed sm:text-xs">{t(`mode.${mode.id}.desc`)}</span>
+    <dialog ref={panel} aria-label={`${title} ${t("legend")}`} className={styles.dialog} onClose={onClose}
+      onCancel={event => { event.preventDefault(); requestClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) requestClose(); }}>
+      <SheetHead className={styles.head} closeLabel={t("close")} onClose={requestClose} canClose={canClose}>
+        <h2>{title}{meta && <small>{meta}</small>}</h2>
+        {headAction}
+      </SheetHead>
+      <div className={styles.body}><fieldset disabled={saving} className="min-w-0">
+        <div className={styles.modes} role="group" aria-label={t("aria.mode")}>
+          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)}>
+            {t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <small>{t("applied")}</small>}
           </button>)}
+          {draft.mode !== "weight" && <div className={styles.modeHelp}><DetailHelp label={dca ? t("helpDca") : t("helpQuant")}><div className={styles.guideText}>{guide}</div></DetailHelp></div>}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-xs dark:border-border-subtle-dark dark:bg-surface-dark-canvas" aria-live="polite">
-          <span>{t("current", { mode: t(`mode.${baseline.mode}.label`), state: tradingActive ? "ON" : "OFF" })}</span>
-          <span className="font-bold text-brand-ink">{dirty ? t("dirty") : t("saved")}</span>
-          <p className="hidden w-full text-neutral-500 dark:text-neutral-400 sm:block">{t("tabNote")}</p>
-        </div>
-        {draft.mode === "weight" ? <WeightStrategyEditor onAction={onAction} onBusyChange={setSaving} policy={groupRebalancing} stocks={stocks} currency={currency} stale={stale} onPreview={onPreview} onClose={onClose} onApply={async rebalancing => { await onApply({ quant_rule: groupQuantRule ?? null, budget_krw: groupBudget ?? null, side: groupSide, dca: groupDca, rebalancing }); onClose(); }} /> : <>
-          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-            <span>{dca ? t("dcaIntro") : t("quantIntro")}</span>
-            <DetailHelp label={dca ? t("helpDca") : t("helpQuant")}>
-              <ol className="list-decimal space-y-2 pl-4">
-                <li>{draft.side === "sell" ? t("li1sell") : t("li1buy")} {t("li1tail")}</li>
-                <li>{t("li2")}</li>
-                <li>{dca ? t("li3dca") : t("li3quant")}</li>
-                {!dca && <li>{t("li4")}</li>}
-              </ol>
-              <p className="mt-2">{t("helpTail")}</p>
-            </DetailHelp>
+        {draft.mode === "weight" ? <WeightStrategyEditor onAction={onAction} onBusyChange={setSaving} onDirtyChange={setWeightDirty} policy={groupRebalancing} stocks={stocks} currency={currency} stale={stale} onPreview={onPreview} onApply={async rebalancing => { await onApply({ quant_rule: groupQuantRule ?? null, budget_krw: groupBudget ?? null, side: groupSide, dca: groupDca, rebalancing }); onClose(); }} /> : <div className={styles.columns}>
+          <div className={styles.basics}>
+            <StrategyRow label={t("side")} help={t("sideHelp")}>
+              <div role="group" aria-label={t("side")} className={styles.segment}>
+                {(["buy", "sell"] as const).map(side => <button key={side} type="button" aria-pressed={draft.side === side} onClick={() => setField("side", side)}>{t(side)}</button>)}
+              </div>
+            </StrategyRow>
+            <StrategyRow id={`${id}budget`} label={t("budget")} help={t("budgetHelp")} unit={t("unit.won")}>
+              <input id={`${id}budget`} inputMode="numeric" autoComplete="off" placeholder={t("budgetPh")}
+                value={/^\d+$/.test(draft.budget) ? Number(draft.budget).toLocaleString("en-US") : draft.budget}
+                onInput={event => keepCaret(event.currentTarget)} onChange={event => setField("budget", event.target.value.replace(/[,\s]/g, ""))} />
+            </StrategyRow>
+            {buying && <StrategyRow id={`${id}count`} label={t("count")} help={t("countHelp")} unit={t("unit.count")} own={!!draft.count.trim()}>
+              <input id={`${id}count`} type="number" inputMode="numeric" min={1} max={200} step={1} value={draft.count} {...accountHint(accountQuantRule?.active_count ?? 20)} onChange={event => setField("count", event.target.value)} />
+            </StrategyRow>}
+            {!dca && buying && <StrategyRow id={`${id}ncav`} label={t("ncav")} help={t("ncavHelp")} unit={t("unit.above")} own={!!draft.ncav.trim()}>
+              <input id={`${id}ncav`} name="ncav_ratio" type="number" inputMode="decimal" min={0} step="any" value={draft.ncav} {...accountHint(accountQuantRule?.ncav_ratio ?? 1)} onChange={event => setField("ncav", event.target.value)} />
+            </StrategyRow>}
+            {currency === "USD" && !dca && buying && <StrategyRow id={`${id}weight`} label={t("weight")} help={t("weightHelp")} unit="%" own={!!draft.weight.trim()}>
+              <input id={`${id}weight`} name="portfolio_weight" type="number" inputMode="decimal" min={0} max={100} step="any" value={draft.weight} {...accountHint(accountQuantRule?.portfolio_weight ?? 10)} onChange={event => setField("weight", event.target.value)} />
+            </StrategyRow>}
+            {!buying && <p className={styles.danger}>{dca ? t("sellNoteDca") : t("sellNoteQuant")}</p>}
           </div>
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3">
-            <SettingHelp label={t("side")} help={t("sideHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("side")}</span><select className={inputClass} value={draft.side} onChange={event => setField("side", event.target.value)}><option value="buy">{t("buy")}</option><option value="sell">{t("sell")}</option></select></label></SettingHelp>
-            <SettingHelp label={t("budget")} help={t("budgetHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("budget")}</span><input className={inputClass} type="number" min={0} max={1_000_000_000} step={1} value={draft.budget} placeholder={t("budgetPh")} onChange={event => setField("budget", event.target.value)} /></label></SettingHelp>
-            {draft.side === "buy" && <SettingHelp label={t("count")} help={t("countHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("count")}</span><input className={inputClass} type="number" min={1} max={200} step={1} value={draft.count} placeholder={t("accountDefault", { value: accountQuantRule?.active_count ?? 20 })} onChange={event => setField("count", event.target.value)} /></label></SettingHelp>}
-            {!dca && draft.side === "buy" && <SettingHelp label={t("ncav")} help={t("ncavHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("ncav")}</span><input name="ncav_ratio" className={inputClass} type="number" min={0} step="any" value={draft.ncav} placeholder={t("accountDefault", { value: accountQuantRule?.ncav_ratio ?? 1 })} onChange={event => setField("ncav", event.target.value)} /></label></SettingHelp>}
-            {currency === "USD" && !dca && draft.side === "buy" && <SettingHelp label={t("weight")} help={t("weightHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("weight")}</span><input name="portfolio_weight" className={inputClass} type="number" min={0} max={100} step="any" value={draft.weight} placeholder={t("accountDefault", { value: accountQuantRule?.portfolio_weight ?? 10 })} onChange={event => setField("weight", event.target.value)} /></label></SettingHelp>}
-          </div>
-          {draft.side === "buy" && <details open className="rounded-xl border border-neutral-200 p-3 dark:border-border-subtle-dark">
-            <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("details")}</summary>
-            <p className="hidden mb-3 text-xs text-neutral-500 dark:text-neutral-400 sm:block">{t("detailsNote")}</p>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3">
-              {selectionFields.map(field => <SettingHelp key={field.key} label={t(`field.${field.key}` as never)} help={<><p>{t(`help.${field.key}` as never)}</p><p className="mt-2">{t("fieldTail")}</p></>}><label className="space-y-1 text-xs"><span className="pr-8">{t(`field.${field.key}` as never)}</span><input name={field.key} className={inputClass} type="number" min={"min" in field ? field.min : undefined} step="any" value={draft.details[field.key]} placeholder={t("accountDefault", { value: accountQuantRule?.[field.key] ?? 0 })} onChange={event => { setDraft(previous => ({ ...previous, details: { ...previous.details, [field.key]: event.target.value } })); setError(""); }} /></label></SettingHelp>)}
-              <SettingHelp label={t("warrants")} help={t("warrantsHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("warrants")}</span><select name="exclude_call_warrants" className={inputClass} value={draft.warrants} onChange={event => setField("warrants", event.target.value)}><option value="">{t("warrantsDefault", { suffix: accountQuantRule?.exclude_call_warrants == null ? "" : accountQuantRule.exclude_call_warrants ? ` (${t("exclude")})` : ` (${t("include")})` })}</option><option value="true">{t("exclude")}</option><option value="false">{t("include")}</option></select></label></SettingHelp>
-              <SettingHelp className="col-span-2" label={t("kwMode")} help={t("kwModeHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kwMode")}</span><select className={inputClass} value={draft.keywordMode} onChange={event => setField("keywordMode", event.target.value)}><option value="inherit">{t("kwInherit")}</option><option value="custom">{t("kwCustom")}</option></select></label></SettingHelp>
-              {draft.keywordMode === "custom" ? <SettingHelp className="col-span-2" label={t("kw")} help={t("kwHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kw")}</span><input className={inputClass} value={draft.keywords} placeholder={t("kwPh")} onChange={event => setField("keywords", event.target.value)} /></label></SettingHelp> : <p className="text-xs text-neutral-500 sm:col-span-2">{t("accountKw", { value: accountQuantRule?.exclude_key_word?.join(", ") || t("none") })}</p>}
+          {buying && <section className={styles.conditions} data-open={conditionsOpen} aria-label={t("details")}>
+            <h3>{t("details")}<small>{t("accountHint")}</small></h3>
+            <button type="button" aria-expanded={conditionsOpen} className={styles.fold} onClick={() => setConditionsOpen(value => !value)}>
+              <b>{t("details")}</b><small>{ownConditions ? t("ownCount", { count: ownConditions }) : t("allAccount")}</small><ChevronDown size={16} aria-hidden="true" />
+            </button>
+            <div>
+              {selectionFields.map(field => {
+                const account = accountQuantRule?.[field.key] ?? 0;
+                const hint = accountHint(account);
+                return <StrategyRow key={field.key} id={`${id}${field.key}`} label={t(`field.${field.key}`)} help={<><p>{t(`help.${field.key}`)}</p><p className="mt-2">{t("fieldTail")}</p></>} unit={t(`unit.${field.unit}`)} own={!!draft.details[field.key].trim()}>
+                  <input id={`${id}${field.key}`} name={field.key} type="number" inputMode={"min" in field ? "decimal" : undefined} min={"min" in field ? field.min : undefined} step="any" value={draft.details[field.key]}
+                    {...hint} placeholder={account ? hint.placeholder : t("noLimit")} onChange={event => setDetail(field.key, event.target.value)} />
+                </StrategyRow>;
+              })}
+              <StrategyRow id={`${id}warrants`} label={t("warrants")} help={t("warrantsHelp")} own={draft.warrants !== ""}>
+                <select id={`${id}warrants`} name="exclude_call_warrants" value={draft.warrants} data-account={draft.warrants === ""} onChange={event => setField("warrants", event.target.value)}><option value="">{warrantsAccount}</option><option value="true">{t("exclude")}</option><option value="false">{t("include")}</option></select>
+              </StrategyRow>
+              <StrategyRow id={`${id}keywordMode`} label={t("kwMode")} help={t("kwModeHelp")} own={draft.keywordMode === "custom"}>
+                <select id={`${id}keywordMode`} value={draft.keywordMode} data-account={draft.keywordMode === "inherit"} onChange={event => setField("keywordMode", event.target.value)}><option value="inherit">{t("accountShort", { value: accountQuantRule?.exclude_key_word?.join(", ") || t("none") })}</option><option value="custom">{t("kwCustom")}</option></select>
+              </StrategyRow>
+              {draft.keywordMode === "custom" && <StrategyRow wide id={`${id}keywords`} label={t("kw")} help={t("kwHelp")} own>
+                <input id={`${id}keywords`} value={draft.keywords} placeholder={t("kwPh")} onChange={event => setField("keywords", event.target.value)} />
+              </StrategyRow>}
             </div>
-          </details>}
-          {draft.side === "sell" && <p className="text-xs text-rose-600 dark:text-rose-400">{dca ? t("sellNoteDca") : t("sellNoteQuant")}</p>}
-          <p className="hidden text-xs text-neutral-500 dark:text-neutral-400 sm:block">{t("fillNote")}</p>
-        </>}
-        {stale && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{t("stale")}</p>}
-        {!valid && draft.mode !== "weight" && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{t("invalid")}</p>}
-        {error && <div role="alert" className="space-y-2 text-xs text-rose-600 dark:text-rose-400">
-            <p>{error}</p>
-            {error.includes("계좌 주문 처리 중")  && <p>{t("lockedHelp")}</p>}
-          </div>}
-        {draft.mode !== "weight" && <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" className={buttonClass} onClick={() => { setDraft(previous => ({ ...previous, budget: "", count: "", ncav: "", weight: "", details: Object.fromEntries(selectionFields.map(({ key }) => [key, ""])), warrants: "", keywordMode: "inherit", keywords: "" })); setResetRule(true); setError(""); }}>{t("resetBtn")}</button>
-          <button type="button" className={buttonClass} onClick={() => { setDraft(baseline); setResetRule(false); setError(""); }} disabled={!dirty}>{t("cancelChanges")}</button>
-          <button type="button" className={buttonClass} onClick={onClose}>{t("close")}</button>
-          <button type="button" onClick={apply} disabled={!dirty || !valid || stale || saving} className={`${buttonClass} border-transparent bg-brand text-brand-on hover:bg-brand-hover`}>{saving ? t("applying") : draft.mode !== baseline.mode ? t("applyNew") : t("applyChanges")}</button>
+          </section>}
+          <aside className={cn(styles.guide, styles.guideText)}><h3>{dca ? t("helpDca") : t("helpQuant")}</h3>{guide}</aside>
         </div>}
-        {tradingActive && dirty && draft.mode !== "weight" && <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("nextDecision")}</p>}
-        {resetRule && <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("resetNote")}</p>}
-      </fieldset>
-    </section>
+        {(draft.mode !== "weight" || onManage) && <div className={styles.links}>
+          {draft.mode !== "weight" && <button type="button" className="service-button-quiet" onClick={() => { setDraft(previous => ({ ...previous, budget: "", count: "", ncav: "", weight: "", details: Object.fromEntries(selectionFields.map(({ key }) => [key, ""])), warrants: "", keywordMode: "inherit", keywords: "" })); setResetRule(true); setError(""); setLeaving(false); }}>{t("resetBtn")}</button>}
+          {onManage && <button type="button" className="service-button-quiet" onClick={() => { if (canClose()) onManage(); }}>{t("manage")}</button>}
+        </div>}
+      </fieldset></div>
+      {(stale || leaving || (draft.mode !== "weight" && dirty)) && <footer className={styles.footer}>
+        {stale && <p role="alert">{t("stale")}</p>}
+        {!valid && draft.mode !== "weight" && <p role="alert">{t("invalid")}</p>}
+        {error && <div role="alert">
+          <p>{error}</p>
+          {error.includes("계좌 주문 처리 중") && <p>{t("lockedHelp")}</p>}
+        </div>}
+        {leaving ? <div className={styles.bar}>
+          <p role="alert">{t("leaving")}</p>
+          <button type="button" onClick={onClose}>{t("discard")}</button>
+          <button type="button" className={styles.primary} onClick={() => setLeaving(false)}>{t("keepEditing")}</button>
+        </div> : draft.mode !== "weight" && dirty && <div className={styles.bar}>
+          <p aria-live="polite">{changeSummary}
+            {sellsEverything ? <small data-danger>{t("sellAllWarning")}</small> : resetRule ? <small>{t("resetNote")}</small> : tradingActive && <small>{t("nextDecision")}</small>}
+          </p>
+          <button type="button" disabled={saving} onClick={() => { setDraft(baseline); setResetRule(false); setError(""); }}>{t("cancelChanges")}</button>
+          <button type="button" onClick={apply} disabled={!valid || stale || saving} className={styles.primary}>{saving ? t("applying") : sellsEverything ? t("applySell") : t("apply")}</button>
+        </div>}
+      </footer>}
+    </dialog>
   );
 }

@@ -82,8 +82,8 @@ export default function RebalancingExecutionPanel({ policy, currency, canExecute
       {current.preview && <details><summary className="cursor-pointer">{t("recentWeights")}</summary>{current.preview.rows.map(row => <p key={row.symbol} className="mt-1">{t("weightLine", { symbol: row.symbol, current: (row.current_bp/100).toFixed(2), target: (row.target_bp/100).toFixed(2) })}</p>)}</details>}
       {unknown && <div className="space-y-2">
         <p>{t("unknownHelp")}</p>
-        <label className="block">{t("brokerOrderNo")}<input className="mt-1 min-h-11 w-full rounded border bg-transparent px-2" inputMode="numeric" value={brokerId} onChange={e => setBrokerId(e.target.value)} /></label>
-        <label className="block">{t("brokerOrderDate")}<input className="mt-1 min-h-11 w-full rounded border bg-transparent px-2" inputMode="numeric" value={brokerDate} onChange={e => setBrokerDate(e.target.value)} /></label>
+        <label className="block">{t("brokerOrderNo")}<input className="mt-1 min-h-11 w-full rounded border bg-transparent px-2 text-base" inputMode="numeric" value={brokerId} onChange={e => setBrokerId(e.target.value)} /></label>
+        <label className="block">{t("brokerOrderDate")}<input className="mt-1 min-h-11 w-full rounded border bg-transparent px-2 text-base" inputMode="numeric" value={brokerDate} onChange={e => setBrokerDate(e.target.value)} /></label>
         <button type="button" className={buttonClass} disabled={busy || !/^\d{1,20}$/.test(brokerId) || !/^\d{8}$/.test(brokerDate)} onClick={() => act("attach")}>{t("attach")}</button>
       </div>}
     </div>}

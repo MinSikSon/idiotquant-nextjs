@@ -31,10 +31,11 @@ function dragIntent(target: Element, head: Element, sheet: Element, x: number, y
     return y > 0 ? 'drag' : 'block';
 }
 
-export function SheetHead({ className, closeLabel, onClose, below, children }: {
+export function SheetHead({ className, closeLabel, onClose, canClose, below, children }: {
     className?: string;
     closeLabel: string;
     onClose: () => void;
+    canClose?: () => boolean;
     below?: ReactNode;
     children: ReactNode;
 }) {
@@ -46,7 +47,8 @@ export function SheetHead({ className, closeLabel, onClose, below, children }: {
         sheet.style.transform = offset ? `translateY(${offset}px)` : '';
         sheet.parentElement!.style.setProperty('--sheet-open', String(1 - offset / sheet.offsetHeight));
     };
-    const slide = (closing: boolean) => {
+    const slide = (requested: boolean) => {
+        const closing = requested && (canClose?.() ?? true);
         const sheet = head.current!.parentElement!;
         const container = sheet.parentElement!;
         container.style.setProperty('--sheet-open', closing ? '0' : '1');
