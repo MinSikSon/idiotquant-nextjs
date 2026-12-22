@@ -97,7 +97,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .counts .count + .count { padding-left: 10px; border-left: 1px solid var(--build-line); }
 
 .dim, .guideDim { position: fixed; inset: 0; z-index: 60; background: rgb(var(--service-ink-rgb) / 40%); }
-.dim { opacity: var(--sheet-open, 1); transition: opacity .2s; }
+.dim { touch-action: none; opacity: var(--sheet-open, 1); transition: opacity .2s; }
 .sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: 61; padding: 14px 16px calc(20px + var(--mobile-bottom-inset)); border-top: 1.5px solid var(--build-edge); border-radius: 16px 16px 0 0; background: var(--build-paper); color: var(--build-ink); }
 .sheet.skillPanel { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; }
 .sheetHead { display: flex; align-items: center; gap: 10px; min-height: 36px; }

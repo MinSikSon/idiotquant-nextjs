@@ -823,8 +823,8 @@
     .ticketToggle b { position: absolute; top: -7px; right: -3px; border: 1px solid var(--service-line); }
 }
 @media (max-width: 767px) {
-    .ticketDialog { margin: auto 0 0; max-width: 100vw; max-height: 85dvh; overflow: hidden; }
-    .ticketDialogInner { max-height: 85dvh; border-radius: 16px 16px 0 0; padding: 0 14px max(20px, env(safe-area-inset-bottom)); }
+    .ticketDialog { margin: auto 0 0; max-width: 100vw; max-height: 85dvh; overflow: hidden; touch-action: none; }
+    .ticketDialogInner { max-height: 85dvh; overscroll-behavior: contain; touch-action: pan-y; border-radius: 16px 16px 0 0; padding: 0 14px max(20px, env(safe-area-inset-bottom)); }
 }
 .mailToggle { position: fixed; left: 14px; bottom: calc(var(--mobile-bottom-inset, 0px) + 82px); z-index: 35; display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
 .mailIcon { display: grid; width: 52px; height: 44px; place-items: center; border-radius: 7px; background: var(--service-action); color: var(--service-action-ink); }
@@ -885,7 +885,7 @@
 .previewMarket h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .8125rem; font-weight: 800; }
 .previewMarket h3 span { color: var(--service-muted); font-weight: 600; }
 .previewMarketActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.marketChoiceDim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 35%); opacity: var(--sheet-open, 1); transition: opacity .2s; }
+.marketChoiceDim { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 35%); touch-action: none; opacity: var(--sheet-open, 1); transition: opacity .2s; }
 .marketChoice {
     position: fixed; inset: auto 0 0; z-index: 61; display: grid; gap: 8px;
     padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--service-ink);
