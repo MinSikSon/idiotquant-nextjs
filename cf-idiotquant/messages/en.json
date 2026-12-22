@@ -398,7 +398,6 @@
     "period": "Quarterly and annual figures",
     "periodBalances": "Assets and liabilities are balances as of the reporting date. Compare revenue, earnings, and cash flows across the same period type: quarterly, year-to-date, or annual.",
     "periodModels": "NCAV uses the latest balance sheet. Annual earnings valuations and consecutive-loss checks use annual data.",
-    "disclaimer": "Analysis is for investment reference. You are responsible for your investment decisions.",
     "opening": "Opening stock analysis…",
     "addWatchlistButton": "Add to watchlist",
     "ncavMultiple": "NCAV multiple",
@@ -430,7 +429,6 @@
       "bps": "BPS"
     },
     "krSource": "Korean financial data is processed from disclosures published by the <source>Financial Supervisory Service’s OpenDART</source>.",
-    "sources": "Data sources",
     "locked": "Sign in to view",
     "fullStockName": "Show full stock name",
     "fullStockNameDialog": "Full stock name",
@@ -909,6 +907,8 @@
   },
   "faq": {
     "link": "Help",
+    "notice": "Reference only. Invest at your own risk",
+    "sources": "Data sources",
     "title": "Frequently asked questions",
     "description": "Find answers about stock analysis, stock screening, the compound interest calculator, and quant investing on IdiotQuant.",
     "contents": "Help topics",

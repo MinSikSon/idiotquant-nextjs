@@ -113,10 +113,6 @@ export default function AnalyzeSearchEntry() {
         </div>
         <AnalysisIntro examples={popularList.length === 0} />
       </div>
-
-      <footer className={cn(ANALYZE_WIDTH, styles.footer, 'border-t py-5')}>
-        <p className="mx-auto max-w-md text-center text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{t('disclaimer')}</p>
-      </footer>
     </div>
   );
 }

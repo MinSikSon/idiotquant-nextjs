@@ -1,4 +1,3 @@
-import PageHelpLink from '@/components/pageHelpLink';
 import Link from 'next/link';
 import { ArrowRight, Filter, Search, Calculator } from 'lucide-react';
 import { STRATEGY_PRESETS_CLIENT } from '@/lib/constants/strategies';
@@ -169,13 +168,6 @@ export default function QuantPage() {
             })}
           </div>
         </section>
-
-        <footer className="mt-12 text-neutral-500 dark:text-neutral-400">
-          <PageHelpLink topic="quant" className="text-[0.8125rem]" />
-          <p className="text-[11.5px] leading-relaxed break-keep">
-            이 글은 투자 참고용입니다. 투자 결정은 이용자 본인의 책임입니다.
-          </p>
-        </footer>
       </article>
     </div>
   );

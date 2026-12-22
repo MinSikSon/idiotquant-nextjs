@@ -124,8 +124,7 @@ async function loadStock(ticker: string, market: 'KR' | 'US', nameHint: string, 
 function ComparePageContent() {
   const t = useTranslations("compare");
   const searchParams = useSearchParams();
-  const { data: session, status: sessionStatus } = useSession();
-  const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
+  const { status: sessionStatus } = useSession();
   const limits = sessionStatus === 'authenticated' ? MEMBER_LIMITS : GUEST_LIMITS;
   const sessionLoading = sessionStatus === 'loading';
   const limitsRef = useRef(limits);
@@ -568,7 +567,6 @@ function ComparePageContent() {
           </div>)}
         </div>
       </SecondarySection>}
-      {isAdmin && <p className="mt-5 text-xs leading-5 text-neutral-500">출처: 한국투자증권(시세·지표), 금융위원회 · 공공데이터포털(과거 시가총액 보완). <Link href="/data-sources" className="underline">데이터별 출처 및 이용 조건</Link></p>}
       <p className="mt-5 max-w-prose text-xs leading-5 text-neutral-600 dark:text-neutral-400">{t("returnNotice")}</p>
       <SecondarySection title={t("method")} className="mt-3">
         <p className="mt-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300">{t("methodKr")}</p>
