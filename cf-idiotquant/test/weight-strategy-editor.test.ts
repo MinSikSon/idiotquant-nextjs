@@ -19,17 +19,20 @@ function editor(overrides: Record<string, unknown> = {}) {
   const output = { exports: {} as any };
   runInNewContext(source, { exports: output.exports, require(name: string) {
     if (name === "next-intl") return koreanIntl;
+    if (name === "./detailHelp") return { DetailHelp: () => null };
+    if (name.endsWith(".module.css")) return { default: {} };
+    if (name === "./strategyRow") return { default: ({ id, label, children }: any) => [{ type: "label", props: { htmlFor: id, children: label } }, children] };
     if (name === "./rebalancingExecutionPanel") return { default: () => null };
     if (name === "@/lib/features/capital/rebalancing") return { parseScaled };
     if (name !== "react") return require(name);
-    return { useEffect(fn: () => void) { fn(); }, useState(initial: any) { const index = cursor++; if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial; return [states[index], (next: any) => states[index] = typeof next === "function" ? next(states[index]) : next]; }, useRef(initial: unknown) { return states[cursor++] ??= { current: initial }; } };
+    return { useId: () => "id-", useEffect(fn: () => void) { fn(); }, useState(initial: any) { const index = cursor++; if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial; return [states[index], (next: any) => states[index] = typeof next === "function" ? next(states[index]) : next]; }, useRef(initial: unknown) { return states[cursor++] ??= { current: initial }; } };
   } });
   const render = () => { cursor = 0; return output.exports.default(props); };
-  const nodes = (node: any): any[] => !node || typeof node !== "object" ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
-  const text = (node: any): string => typeof node === "string" || typeof node === "number" ? String(node) : Array.isArray(node) ? node.map(text).join("") : node?.props ? text(node.props.children) : "";
+  const nodes = (node: any): any[] => !node || typeof node !== "object" ? [] : Array.isArray(node) ? node.flatMap(nodes) : typeof node.type === "function" ? nodes(node.type(node.props)) : [node, ...nodes(node.props?.children)];
+  const text = (node: any): string => typeof node === "string" || typeof node === "number" ? String(node) : Array.isArray(node) ? node.map(text).join("") : typeof node?.type === "function" ? text(node.type(node.props)) : node?.props ? text(node.props.children) : "";
   const button = (label: string) => { const node = nodes(render()).find(n => n.type === "button" && text(n) === label); assert.ok(node, label); return node; };
   const click = (label: string) => { const b = button(label); if (!b.props.disabled) return b.props.onClick(); };
-  const change = (label: string, value: string) => { const wrapper = nodes(render()).find(n => n.type === "label" && text(n).startsWith(label)); assert.ok(wrapper, label); nodes(wrapper).find(n => n.type === "input" || n.type === "select").props.onChange({ target: { value } }); };
+  const change = (label: string, value: string) => { const all = nodes(render()), name = all.find(n => n.type === "label" && text(n).startsWith(label)); assert.ok(name, label); all.find(n => n.props?.id === name.props.htmlFor).props.onChange({ target: { value } }); };
   return { props, saves, previews, render, text, button, click, change };
 }
 
@@ -41,9 +44,9 @@ test("비중은 정수 bp로 파싱하고 반올림·지수·무효 입력을 �
 
 test("KR 목표 합계와 통화 단위 검증 후 정책만 저장", async () => {
   const h = editor();
-  h.change("삼성 목표", "50.001");
+  h.change("삼성", "50.001");
   assert.equal(h.button("목표 비중 적용").props.disabled, true);
-  h.change("삼성 목표", "50");
+  h.change("삼성", "50");
   h.change("그룹 배정 현금", "500000.1");
   assert.equal(h.button("목표 비중 적용").props.disabled, true);
   h.change("그룹 배정 현금", "500000");

@@ -296,14 +296,12 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
     if (!next.delete(id)) next.add(id);
     return next;
   });
-  const openRule = (next: GroupEdit) => {
-    setView("groups");
-    onEdit?.(next);
-  };
+  const editing = groups.find(group => group.id === edit?.id);
+  const editingStocks = (capital.stock_list ?? []).filter(stock => stock.group_id === editing?.id);
   const renderRow = (row: PortfolioRow, showGroup = false) => (
     <StockRow key={row.key} row={row} country={country} exchangeRate={exchangeRate} tradingActive={tradingActive}
       balanceReady={balanceReady} capitalReady={capitalReady} groupName={showGroup ? row.group?.name : undefined}
-      onOpenOrder={onOpenOrder} onMove={onMoveStock ? setMoving : undefined} onEditRule={onEdit ? openRule : undefined} />
+      onOpenOrder={onOpenOrder} onMove={onMoveStock ? setMoving : undefined} onEditRule={onEdit} />
   );
   return (
     <section aria-label={t("tabs.stocks")}>
@@ -344,7 +342,6 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
           monthly && t("monthly", { amount: won(monthly) }),
           t("accruedAmount", { amount: won(accruedPoints(stocks)) }),
         ].filter(Boolean).join(" · ");
-        const editing = edit?.id === id;
         return (
           <section key={id} className={styles.card} aria-label={name} data-portfolio-group={id}>
             <div className={styles.groupHead}>
@@ -354,21 +351,20 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
                 <ChevronDown size={14} aria-hidden="true" className={styles.chevron} />
               </button>
               {group && <GroupSwitch group={group} onToggle={onToggleGroup} />}
-              {group && onEdit && <button type="button" aria-expanded={editing} aria-label={t("groupSettings", { name })} className={cn("service-button-quiet", styles.link)}
-                onClick={() => onEdit(editing ? null : { id })}>{t("tabs.settings")}</button>}
+              {group && onEdit && <button type="button" aria-haspopup="dialog" aria-label={t("groupSettings", { name })} className={cn("service-button-quiet", styles.link)}
+                onClick={() => onEdit({ id })}>{t("tabs.settings")}</button>}
             </div>
-            {group && editing && <div className={styles.editor}>
-              <GroupStrategyEditor editRequest={edit.field ? edit : null} accountQuantRule={quantRule} groupQuantRule={group.quant_rule}
-                groupBudget={group.budget_krw} groupSide={group.side} groupDca={group.dca} groupRebalancing={group.rebalancing}
-                stocks={stocks.map(stock => ({ symbol: stock.symbol, name: stock.name }))} currency={country === "US" ? "USD" : "KRW"}
-                tradingActive={tradingActive === true} onPreview={policy => onPreviewRebalancing(id, policy)} onAction={(action, body) => onRebalancingAction(id, action, body)}
-                onApply={settings => onSaveGroup(id, settings)} onClose={() => onEdit?.(null)} />
-              <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => onManage(id)}>{t("manageGroup")}</button>
-            </div>}
             {!closed && (groupRows.length ? <ul>{groupRows.map(row => renderRow(row))}</ul> : <p className={styles.empty}>{t("emptyGroup")}</p>)}
           </section>
         );
       })}
+      {editing && edit && <GroupStrategyEditor key={editing.id} title={editing.name} meta={editing.rebalancing ? undefined : t("accruedAmount", { amount: won(accruedPoints(editingStocks)) })}
+        headAction={<GroupSwitch group={editing} onToggle={onToggleGroup} />} onManage={() => { onEdit?.(null); onManage(editing.id); }}
+        editRequest={edit.field ? edit : null} accountQuantRule={quantRule} groupQuantRule={editing.quant_rule}
+        groupBudget={editing.budget_krw} groupSide={editing.side} groupDca={editing.dca} groupRebalancing={editing.rebalancing}
+        stocks={editingStocks.map(stock => ({ symbol: stock.symbol, name: stock.name }))} currency={country === "US" ? "USD" : "KRW"}
+        tradingActive={tradingActive === true} onPreview={policy => onPreviewRebalancing(editing.id, policy)} onAction={(action, body) => onRebalancingAction(editing.id, action, body)}
+        onApply={settings => onSaveGroup(editing.id, settings)} onClose={() => onEdit?.(null)} />}
       {moving && onMoveStock && <MoveDialog row={moving} groups={groups} onMove={onMoveStock} onClose={() => setMoving(null)} />}
     </section>
   );
