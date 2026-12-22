@@ -272,7 +272,7 @@ export default function TradingActivityPanel({
                       return <p key={failure.key}>{item.metric} <b>{item.actual}</b> / {item.operator} {item.threshold} · {t("gap")} {item.gap}</p>;
                     })}
                     {lr?.code && <StatusBadge lr={lr} />}
-                    {!main && lr?.msg && <p>{lr.msg}</p>}
+                    {lr?.msg && (!main || failures.some(failure => failure.actual == null && failure.key !== "exclude_call_warrants")) && <p>{lr.msg}</p>}
                     {lr?.code === "condition_fail" && !main && <p>{t("missingValues")}</p>}
                     <p>{lr?.code === "condition_fail"
                       ? `${t("currentPoints")} ${won(stock.token ?? 0)}`

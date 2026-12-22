@@ -85,3 +85,9 @@ test("예전 메시지에 두 값이 있는 경우만 NCAV 차이를 표시한�
     assert.match(targetResult({ code: "condition_fail", msg: "NCAV 1.23456 ≤ 기준 1.5" }), /−0.26544/);
     assert.match(targetResult({ code: "condition_fail", msg: "매수 조건(NCAV) 미달" }), /판정 수치 기록 없음/);
 });
+
+test("NCAV 판정값이 없으면 상세 본문에 계산하지 못한 이유를 남긴다", () => {
+    const html = targetResult({ code: "condition_fail", msg: "NCAV 계산용 시가총액 없음",
+        failures: [{ key: "ncav_ratio", actual: null, threshold: 1.5 }] });
+    assert.match(html, /<p>NCAV 계산용 시가총액 없음<\/p>/);
+});
