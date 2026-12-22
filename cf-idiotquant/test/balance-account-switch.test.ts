@@ -5,7 +5,6 @@ import { runInNewContext } from 'node:vm';
 import { asyncThunkCreator, buildCreateSlice, configureStore } from '@reduxjs/toolkit';
 import ts from 'typescript';
 import * as jsxRuntime from 'react/jsx-runtime';
-import { renderToStaticMarkup } from 'react-dom/server';
 
 function load(path: string, dependencies: Record<string, unknown> = {}) {
     const output = { exports: {} as any };
@@ -318,29 +317,6 @@ test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하�
     }
 });
 
-test('첫 화면의 시장 버튼은 자바스크립트가 실행되기 전에도 계좌와 검색 조건을 담아 전환한다', () => {
-    const searchParams = new URLSearchParams('country=kr&key=A&filter=a&filter=b');
-    const { default: Page } = load('../app/(balance)/balance/page.tsx', {
-        react: { useCallback: (fn: unknown) => fn, useSyncExternalStore: () => false },
-        'react/jsx-runtime': jsxRuntime,
-        'next/navigation': { useSearchParams: () => searchParams },
-        'next-intl': { useTranslations: () => (key: string) => key },
-        '@/lib/utils': { cn: () => '' },
-        '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
-    });
-    const view = Page().props.children.type();
-    const html = renderToStaticMarkup(view.props.countryToggle);
-    assert.match(html, /<form\b[^>]*>/);
-    assert.doesNotMatch(html, /method="post"/i);
-    assert.match(html, /<input[^>]*name="key"[^>]*value="A"/);
-    assert.match(html, /<input[^>]*name="filter"[^>]*value="a"/);
-    assert.match(html, /<input[^>]*name="filter"[^>]*value="b"/);
-    assert.doesNotMatch(html, /<input[^>]*name="country"/);
-    for (const country of ['kr', 'us']) {
-        assert.match(html, new RegExp(`<button(?=[^>]*name="country")(?=[^>]*type="submit")[^>]*value="${country}"`));
-    }
-});
-
 test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계좌와 해시가 유지된다', () => {
     const fixture = createBalanceLocationFixture('https://example.com/balance?country=kr&key=A#assets');
     const { location, window, locationModule, routerSearch, snapshots } = fixture;
@@ -353,7 +329,9 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     const BalanceUsView = () => null;
     const { default: Page } = load('../app/(balance)/balance/page.tsx', {
         ...dependencies,
-        'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
+        'react/jsx-runtime': jsxRuntime,
+        'next-intl': { useTranslations: () => (key: string) => key },
+        '@/lib/utils': { cn: () => '' },
         '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
         '@/components/balance/useBalanceLocation': locationModule,
         '@/components/balance/balanceKrView': { BalanceKrView },
@@ -361,17 +339,24 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     });
     const [, select] = useBalanceAccount('self');
     const view = Page().props.children.type();
-    const changeCountry = view.props.countryToggle.props.onChange;
+    const toggle = view.props.countryToggle;
+    const [kr, us] = toggle.type(toggle.props).props.children;
+    assert.equal(kr.props['aria-pressed'], true);
+    assert.equal(us.props['aria-pressed'], false);
+    assert.ok(!us.props.disabled);
 
     select('B');
-    changeCountry('us');
+    us.props.onClick();
     assert.equal(location.href, 'https://example.com/balance?country=us&key=B#assets');
     assert.equal(routerSearch.get('country'), 'kr');
     assert.equal(routerSearch.get('key'), 'A');
     assert.equal(snapshots.at(-1), 'country=us&key=B');
-    assert.equal(Page().props.children.type().type, BalanceUsView);
+    const usView = Page().props.children.type();
+    assert.equal(usView.type, BalanceUsView);
+    const usToggle = usView.props.countryToggle;
+    assert.equal(usToggle.type(usToggle.props).props.children[1].props['aria-pressed'], true);
     assert.equal(useBalanceAccount('self')[0], 'B');
-    changeCountry('kr');
+    kr.props.onClick();
     assert.equal(location.href, 'https://example.com/balance?country=kr&key=B#assets');
     assert.equal(Page().props.children.type().type, BalanceKrView);
     location.href = 'https://example.com/balance?country=us&key=C#assets';
@@ -382,7 +367,7 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     location.href = 'https://example.com/screener?view=build';
     window.dispatchEvent(new Event('popstate'));
     assert.equal(snapshots.at(-1), routerSearch.toString());
-    changeCountry('us');
+    us.props.onClick();
     select('D');
     assert.equal(location.href, 'https://example.com/screener?view=build');
     fixture.cleanup();
