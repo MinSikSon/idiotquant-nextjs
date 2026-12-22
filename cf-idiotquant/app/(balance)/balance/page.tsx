@@ -67,8 +67,8 @@ function BalancePage() {
   const toggle = <CountryToggle country={country} onChange={handleChange} />;
 
   return country === "us"
-    ? <BalanceUsView tabs={tabs} countryToggle={toggle} compactDesktop mobile={mobile} />
-    : <BalanceKrView tabs={tabs} countryToggle={toggle} compactDesktop mobile={mobile} />;
+    ? <BalanceUsView tabs={tabs} countryToggle={toggle} mobile={mobile} />
+    : <BalanceKrView tabs={tabs} countryToggle={toggle} mobile={mobile} />;
 }
 
 export default function Page() {

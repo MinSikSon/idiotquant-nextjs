@@ -134,19 +134,19 @@ export default function GroupStrategyEditor({ editRequest, groupRebalancing, sto
   }
 
   return (
-    <section ref={panel} tabIndex={-1} aria-label={t("aria.edit")} className="space-y-4 border-b border-neutral-100 bg-neutral-50 p-3 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4">
-      <fieldset disabled={saving} className="min-w-0 space-y-4">
+    <section ref={panel} tabIndex={-1} aria-label={t("aria.edit")} className="space-y-2 border-b border-neutral-100 bg-neutral-50 p-2.5 sm:space-y-4 dark:border-border-subtle-dark dark:bg-surface-dark-card sm:p-4">
+      <fieldset disabled={saving} className="min-w-0 space-y-2 sm:space-y-4">
         <legend className="mb-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">{t("legend")}</legend>
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label={t("aria.mode")}>
-          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)} className={`flex h-full min-h-20 min-w-0 flex-col items-start rounded-xl border p-2 text-left sm:p-3 ${draft.mode === mode.id ? "border-brand bg-brand/10 text-brand-ink" : "border-neutral-200 bg-white text-neutral-500 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-400"}`}>
-            <span className="flex min-h-10 flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold sm:min-h-0 sm:gap-2 sm:text-sm">{t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <span className="text-xs text-brand-ink sm:text-xs">{t("applied")}</span>}</span>
-            <span className="mt-1 block break-keep text-xs leading-relaxed sm:text-xs">{t(`mode.${mode.id}.desc`)}</span>
+          {modes.map(mode => <button key={mode.id} type="button" aria-pressed={draft.mode === mode.id} onClick={() => setField("mode", mode.id)} className={`flex h-full min-h-11 min-w-0 sm:min-h-20 flex-col items-start rounded-xl border p-2 text-left sm:p-3 ${draft.mode === mode.id ? "border-brand bg-brand/10 text-brand-ink" : "border-neutral-200 bg-white text-neutral-500 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-400"}`}>
+            <span className="flex flex-wrap content-start items-center gap-x-1 gap-y-0.5 text-xs font-bold sm:min-h-0 sm:gap-2 sm:text-sm">{t(`mode.${mode.id}.label`)}{mode.id === baseline.mode && <span className="text-xs text-brand-ink sm:text-xs">{t("applied")}</span>}</span>
+            <span className="mt-1 hidden break-keep sm:block text-xs leading-relaxed sm:text-xs">{t(`mode.${mode.id}.desc`)}</span>
           </button>)}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-xs dark:border-border-subtle-dark dark:bg-surface-dark-canvas" aria-live="polite">
           <span>{t("current", { mode: t(`mode.${baseline.mode}.label`), state: tradingActive ? "ON" : "OFF" })}</span>
           <span className="font-bold text-brand-ink">{dirty ? t("dirty") : t("saved")}</span>
-          <p className="w-full text-neutral-500 dark:text-neutral-400">{t("tabNote")}</p>
+          <p className="hidden w-full text-neutral-500 dark:text-neutral-400 sm:block">{t("tabNote")}</p>
         </div>
         {draft.mode === "weight" ? <WeightStrategyEditor onAction={onAction} onBusyChange={setSaving} policy={groupRebalancing} stocks={stocks} currency={currency} stale={stale} onPreview={onPreview} onClose={onClose} onApply={async rebalancing => { await onApply({ quant_rule: groupQuantRule ?? null, budget_krw: groupBudget ?? null, side: groupSide, dca: groupDca, rebalancing }); onClose(); }} /> : <>
           <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -161,7 +161,7 @@ export default function GroupStrategyEditor({ editRequest, groupRebalancing, sto
               <p className="mt-2">{t("helpTail")}</p>
             </DetailHelp>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3">
             <SettingHelp label={t("side")} help={t("sideHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("side")}</span><select className={inputClass} value={draft.side} onChange={event => setField("side", event.target.value)}><option value="buy">{t("buy")}</option><option value="sell">{t("sell")}</option></select></label></SettingHelp>
             <SettingHelp label={t("budget")} help={t("budgetHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("budget")}</span><input className={inputClass} type="number" min={0} max={1_000_000_000} step={1} value={draft.budget} placeholder={t("budgetPh")} onChange={event => setField("budget", event.target.value)} /></label></SettingHelp>
             {draft.side === "buy" && <SettingHelp label={t("count")} help={t("countHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("count")}</span><input className={inputClass} type="number" min={1} max={200} step={1} value={draft.count} placeholder={t("accountDefault", { value: accountQuantRule?.active_count ?? 20 })} onChange={event => setField("count", event.target.value)} /></label></SettingHelp>}
@@ -170,16 +170,16 @@ export default function GroupStrategyEditor({ editRequest, groupRebalancing, sto
           </div>
           {draft.side === "buy" && <details open className="rounded-xl border border-neutral-200 p-3 dark:border-border-subtle-dark">
             <summary className="min-h-11 cursor-pointer text-sm font-bold">{t("details")}</summary>
-            <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">{t("detailsNote")}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <p className="hidden mb-3 text-xs text-neutral-500 dark:text-neutral-400 sm:block">{t("detailsNote")}</p>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3">
               {selectionFields.map(field => <SettingHelp key={field.key} label={t(`field.${field.key}` as never)} help={<><p>{t(`help.${field.key}` as never)}</p><p className="mt-2">{t("fieldTail")}</p></>}><label className="space-y-1 text-xs"><span className="pr-8">{t(`field.${field.key}` as never)}</span><input name={field.key} className={inputClass} type="number" min={"min" in field ? field.min : undefined} step="any" value={draft.details[field.key]} placeholder={t("accountDefault", { value: accountQuantRule?.[field.key] ?? 0 })} onChange={event => { setDraft(previous => ({ ...previous, details: { ...previous.details, [field.key]: event.target.value } })); setError(""); }} /></label></SettingHelp>)}
               <SettingHelp label={t("warrants")} help={t("warrantsHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("warrants")}</span><select name="exclude_call_warrants" className={inputClass} value={draft.warrants} onChange={event => setField("warrants", event.target.value)}><option value="">{t("warrantsDefault", { suffix: accountQuantRule?.exclude_call_warrants == null ? "" : accountQuantRule.exclude_call_warrants ? ` (${t("exclude")})` : ` (${t("include")})` })}</option><option value="true">{t("exclude")}</option><option value="false">{t("include")}</option></select></label></SettingHelp>
-              <SettingHelp className="sm:col-span-2" label={t("kwMode")} help={t("kwModeHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kwMode")}</span><select className={inputClass} value={draft.keywordMode} onChange={event => setField("keywordMode", event.target.value)}><option value="inherit">{t("kwInherit")}</option><option value="custom">{t("kwCustom")}</option></select></label></SettingHelp>
-              {draft.keywordMode === "custom" ? <SettingHelp className="sm:col-span-2" label={t("kw")} help={t("kwHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kw")}</span><input className={inputClass} value={draft.keywords} placeholder={t("kwPh")} onChange={event => setField("keywords", event.target.value)} /></label></SettingHelp> : <p className="text-xs text-neutral-500 sm:col-span-2">{t("accountKw", { value: accountQuantRule?.exclude_key_word?.join(", ") || t("none") })}</p>}
+              <SettingHelp className="col-span-2" label={t("kwMode")} help={t("kwModeHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kwMode")}</span><select className={inputClass} value={draft.keywordMode} onChange={event => setField("keywordMode", event.target.value)}><option value="inherit">{t("kwInherit")}</option><option value="custom">{t("kwCustom")}</option></select></label></SettingHelp>
+              {draft.keywordMode === "custom" ? <SettingHelp className="col-span-2" label={t("kw")} help={t("kwHelp")}><label className="space-y-1 text-xs"><span className="pr-8">{t("kw")}</span><input className={inputClass} value={draft.keywords} placeholder={t("kwPh")} onChange={event => setField("keywords", event.target.value)} /></label></SettingHelp> : <p className="text-xs text-neutral-500 sm:col-span-2">{t("accountKw", { value: accountQuantRule?.exclude_key_word?.join(", ") || t("none") })}</p>}
             </div>
           </details>}
           {draft.side === "sell" && <p className="text-xs text-rose-600 dark:text-rose-400">{dca ? t("sellNoteDca") : t("sellNoteQuant")}</p>}
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("fillNote")}</p>
+          <p className="hidden text-xs text-neutral-500 dark:text-neutral-400 sm:block">{t("fillNote")}</p>
         </>}
         {stale && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{t("stale")}</p>}
         {!valid && draft.mode !== "weight" && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{t("invalid")}</p>}

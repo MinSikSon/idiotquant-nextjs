@@ -563,7 +563,7 @@ function StockListTable({
                     onChange={(e) => setNewGroupName(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") commitCreate(); if (e.key === "Escape") { setCreating(false); setNewGroupName(""); } }}
                     placeholder={t("groupName")}
-                    className="w-28 rounded-md border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-2 py-1 text-xs"
+                    className="w-28 rounded-md border border-neutral-300 dark:border-surface-dark-elevated bg-white dark:bg-surface-dark-canvas px-2 py-1 text-base sm:text-xs"
                   />
                   <button onClick={commitCreate} className="rounded-md bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 p-1.5 text-white hover:bg-neutral-900 dark:hover:bg-neutral-100">
                     <Check className="w-3.5 h-3.5" />
@@ -699,7 +699,7 @@ function StockListTable({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <label className="min-w-0 space-y-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300">
               <span className="block">{t("step1")}</span>
-              <select value={selectionAction} onChange={e => setBulkAction(e.target.value)} className="min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-100">
+              <select value={selectionAction} onChange={e => setBulkAction(e.target.value)} className="min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base sm:text-sm text-neutral-900 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-100">
                 {pickedOperatingSymbols.length > 0 && <option value="move">{t("opMove")}</option>}
                 {onCopyLikes && pickedInterestSymbols.length > 0 && <option value="copy">{t("opCopy")}</option>}
                 {onCreateGroup && pickedOperatingSymbols.length > 0 && <option value="create">{t("opCreate")}</option>}
@@ -709,7 +709,7 @@ function StockListTable({
             {selectionAction === "move" || selectionAction === "copy" ? (
               <label className="min-w-0 space-y-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300">
                 <span className="block">{t("step2")}</span>
-                <select value={bulkTarget} onChange={e => setBulkTarget(e.target.value)} className="min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-100">
+                <select value={bulkTarget} onChange={e => setBulkTarget(e.target.value)} className="min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base sm:text-sm text-neutral-900 dark:border-border-subtle-dark dark:bg-surface-dark-canvas dark:text-neutral-100">
                   <option value="__select__" disabled>{t("selectTarget")}</option>
                   <option value="">{t("unassignedExcluded")}</option>
                   {realGroups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}

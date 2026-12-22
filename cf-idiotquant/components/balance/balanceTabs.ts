@@ -1,11 +1,10 @@
 import { useState } from "react";
-import type { TradingDesktopView } from "./tradingDesktopNav";
+
+export type BalanceTab = "stocks" | "orders" | "settings";
 
 export function useBalanceTabs() {
-  const [mobileTab, setMobileTab] = useState("section-kpi");
-  const [tradingView, setTradingView] = useState<TradingDesktopView>("stocks");
-  const [viewerTab, setViewerTab] = useState<"ccnl" | "nccs">("ccnl");
-  return { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab };
+  const [tab, setTab] = useState<BalanceTab>("stocks");
+  return { tab, setTab };
 }
 
 export type BalanceTabs = ReturnType<typeof useBalanceTabs>;

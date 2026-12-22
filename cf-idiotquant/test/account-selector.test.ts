@@ -222,12 +222,12 @@ test('대표 포트폴리오는 손가을이 기본이며 조회 계좌를 바�
         const child = h.render(props).children.find((node: any) => typeof node?.type === 'function');
         return child.type(child.props);
     };
-    assert.equal(representativeButton().children[0], '대표 포트폴리오');
+    assert.equal(representativeButton().children.at(-1), '대표 포트폴리오');
     elements(h.render(props), 'select')[0].props.onChange({ target: { value: 'other' } });
     const action = representativeButton();
-    assert.equal(action.children[0], '대표로 지정');
+    assert.equal(action.children.at(-1), '대표로 지정');
     action.props.onClick();
-    assert.equal(representativeButton().children[0], '대표 포트폴리오');
+    assert.equal(representativeButton().children.at(-1), '대표 포트폴리오');
     assert.equal(representativeButton().props.disabled, true);
 });
 
@@ -248,5 +248,8 @@ test('데스크톱에서 계좌 조회 후 나타나는 대표 지정 버튼은 
     assert.equal(desktop.children.some((node: any) => typeof node?.type === 'function'), false);
     const mobile = h.render({ ...props, mobile: true });
     assert.equal(elements(mobile, 'portal').length, 0);
-    assert.equal(mobile.children.some((node: any) => typeof node?.type === 'function'), true);
+    assert.equal(mobile.children.some((node: any) => typeof node?.type === 'function'), false);
+    const [dialog] = elements(mobile, 'dialog');
+    const hasButton = (node: any): boolean => Array.isArray(node) ? node.some(hasButton) : typeof node?.type === 'function' || !!node?.children && hasButton(node.children);
+    assert.equal(hasButton(dialog.children), true);
 });
