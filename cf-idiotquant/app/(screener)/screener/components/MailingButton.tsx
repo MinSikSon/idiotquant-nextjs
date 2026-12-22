@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Mail, X } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { apiRequest } from '@/lib/features/apiRequest';
 import { MAILING_PICKS_PER_MARKET } from '../build';
@@ -11,6 +11,7 @@ import { buildWords } from '../buildWords';
 import { discoveryTitle, readDiscoveryCode } from '../discovery';
 import type { SavedScreenerBuild } from '../savedBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
+import { SheetHead } from './SheetHead';
 import styles from '../screener.module.css';
 
 export type MailingSettings = {
@@ -133,10 +134,9 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
         <dialog ref={attach} className={styles.ticketDialog} aria-labelledby="mailing-dialog-title"
             onClick={event => { if (event.target === event.currentTarget) close(); }} onClose={onSettled}>
             <form className={styles.ticketDialogInner} onSubmit={submit}>
-                <header className={styles.ticketDialogHead}>
+                <SheetHead className={styles.ticketDialogHead} closeLabel={t('close')} onClose={close}>
                     <h2 id="mailing-dialog-title">{t('title')}</h2>
-                    <button type="button" aria-label={t('close')} onClick={close}><X size={22} /></button>
-                </header>
+                </SheetHead>
                 {!signedIn ? <>
                     <p className={styles.mailNote}>{t('signInHint')}</p>
                     <Link href={`/login?${new URLSearchParams({ callbackUrl: '/screener?mailing=1' })}`}

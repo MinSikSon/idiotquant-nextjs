@@ -1,9 +1,9 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { keystoneCost, keystoneState, takeKeystone, type DiscoveryRecipe, type KeystoneId, type RankStep } from '../discovery';
 import type { BuildTranslate } from '../buildWords';
 import { RankRace } from './RankRace';
+import { SheetHead } from './SheetHead';
 import styles from './build.module.css';
 
 export const KEYSTONE_RACE_SIZE = 5;
@@ -31,10 +31,9 @@ export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpe
         {open && <>
             <div className={styles.dim} onClick={close} aria-hidden="true" />
             <div role="dialog" aria-modal="true" aria-labelledby="keystone-title" className={styles.sheet}>
-                <div className={styles.sheetHead}>
+                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={close}>
                     <h3 id="keystone-title">{name(open)}</h3>
-                    <button type="button" aria-label={t('close')} className={styles.close} onClick={close}><X size={18} aria-hidden="true" /></button>
-                </div>
+                </SheetHead>
                 <p className={styles.desc}>{t(`keystones.${open}.quote`)}</p>
                 <ul className={styles.keystoneTrade}>
                     <li data-gain>{t(`keystones.${open}.gain`)}</li>

@@ -1,10 +1,10 @@
 'use client';
 
-import { X } from 'lucide-react';
 import type { BuildTranslate } from '../buildWords';
 import type { RankStep } from '../discovery';
 import { raceHeadline } from '../rankRace';
 import { BuildRanking, type PreviewMarket, type PreviewStock } from './BuildPreview';
+import { SheetHead } from './SheetHead';
 import styles from './build.module.css';
 
 export type Ranking = {
@@ -34,11 +34,10 @@ export function RaceSheet({ t, ranking: { market, race, onOpen }, onClose }: { t
         <div className={styles.dim} onClick={onClose} aria-hidden="true" />
         <div role="dialog" aria-modal="true" aria-labelledby="race-sheet-title" className={`${styles.sheet} ${styles.raceSheet}`}
             onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
-            <div className={styles.sheetHead}>
-                <h3 id="race-sheet-title">{t('previewTitle')}</h3>
+            <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={onClose}>
+                <h3 id="race-sheet-title" tabIndex={-1} autoFocus>{t('previewTitle')}</h3>
                 <span>{market.label}</span>
-                <button type="button" autoFocus aria-label={t('close')} className={styles.close} onClick={onClose}><X size={18} aria-hidden="true" /></button>
-            </div>
+            </SheetHead>
             <BuildRanking t={t} market={market} race={race} onOpen={onOpen} />
         </div>
     </>;
