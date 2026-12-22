@@ -389,10 +389,20 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .keystoneTrade li[data-cost] { border-style: dashed; }
 .keystoneTrade li[data-cost]::before { content: '− '; font-weight: 800; }
 .keystoneRace { margin-top: 12px; }
-.barRace { position: absolute; right: 0; bottom: 100%; left: 0; padding: 10px 16px 4px; border-top: 1.5px solid var(--build-edge); border-radius: 16px 16px 0 0; background: var(--build-paper); pointer-events: none; animation: barRaceIn 3s ease-in-out both; }
-@keyframes barRaceIn { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .barRace { animation: none; } }
-@media (min-width: 768px) { .barRace { display: none; } }
+.raceTicker { display: none; }
+.raceSheet { max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  .build .bar:has(.raceTicker) { flex-wrap: wrap; padding-top: 0; }
+  .raceTicker { display: flex; flex: 0 0 100%; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--build-line); border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: .8125rem; text-align: start; }
+  .raceTickerText { display: flex; flex: 1; flex-wrap: wrap; gap: 0 12px; min-width: 0; height: 1.5em; overflow: hidden; line-height: 1.5; animation: raceTickerIn .4s ease-out; }
+  .raceTickerText > span { display: flex; gap: 4px; max-width: 100%; white-space: nowrap; }
+  .raceTickerText :is(b, span span) { overflow: hidden; text-overflow: ellipsis; }
+  .raceTickerText small { flex-shrink: 0; font-size: inherit; }
+  .raceTicker i { color: var(--build-on-ink); font-style: normal; font-weight: 800; }
+  .raceTicker em { flex-shrink: 0; font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+}
+@keyframes raceTickerIn { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .raceTickerText { animation: none; } }
 
 .starInvestmentPanel { z-index: 61; }
 .starInvestmentChanges { display: grid; gap: 6px; margin-top: 12px; font-size: .875rem; }

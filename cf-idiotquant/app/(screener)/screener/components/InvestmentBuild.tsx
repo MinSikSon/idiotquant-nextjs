@@ -404,7 +404,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
-                {barExtra && <div className={styles.barRace} aria-hidden="true">{barExtra}</div>}
+                {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}

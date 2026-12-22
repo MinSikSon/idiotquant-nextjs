@@ -7568,6 +7568,8 @@
     "raceBefore": "直前",
     "raceAgo": "{count}回前",
     "raceAfter": "取得後",
+    "raceShift": "{from}→{to}位",
+    "raceSame": "順位の変化なし",
     "raceTab": "順位の変化",
     "listTab": "一覧",
     "keystoneTake": "{points}ポイントで取得",
