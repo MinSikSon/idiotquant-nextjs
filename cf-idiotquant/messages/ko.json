@@ -7673,10 +7673,7 @@
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "기록을 열려면 1포인트가 더 필요합니다.",
     "starAlwaysActive": "투자 완료 · 항상 적용",
-    "starAfterInvestment": "투자 후 적용 조건",
-    "starNoFilterChange": "현재 조건은 그대로 유지되고 경로만 해금됩니다.",
-    "starInvestmentCost": "필요 {cost}P",
-    "starInvestmentRemaining": "잔여 {before}P → {after}P",
+    "starAfterInvestment": "함께 추가되는 조건",
     "starInvestmentReward": "전략 발견 보상 +{points}P 포함",
     "starConfirmInvestment": "{cost}P 투자하기",
     "starRouteBlocked": "이 별까지 투자할 수 있는 경로가 없습니다.",
@@ -7965,7 +7962,10 @@
     },
     "keystoneLockChip": "{count}계열 잠김",
     "edit": "고치기",
-    "buildPoints": "{points}포인트"
+    "buildPoints": "{points}포인트",
+    "applyCount": "{count}종목 보기",
+    "starCountAfter": "{count, number}종목",
+    "starShort": "{points}포인트가 부족해요."
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",

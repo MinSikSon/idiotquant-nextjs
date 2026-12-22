@@ -7673,10 +7673,7 @@
     "recordLevel": "{name} Lv. {level}",
     "recordOnePoint": "One more point opens this record.",
     "starAlwaysActive": "Invested · always applied",
-    "starAfterInvestment": "Conditions after investment",
-    "starNoFilterChange": "Current filters stay the same and the route is unlocked.",
-    "starInvestmentCost": "Cost {cost}P",
-    "starInvestmentRemaining": "Remaining {before}P → {after}P",
+    "starAfterInvestment": "Also added",
     "starInvestmentReward": "Includes +{points}P discovery reward",
     "starConfirmInvestment": "Invest {cost}P",
     "starRouteBlocked": "There is no available path to this star.",
@@ -7965,7 +7962,10 @@
     },
     "keystoneLockChip": "{count} locked",
     "edit": "Edit",
-    "buildPoints": "{points} points"
+    "buildPoints": "{points} points",
+    "applyCount": "View stocks · {count}",
+    "starCountAfter": "{count, plural, one {# stock} other {# stocks}}",
+    "starShort": "You need {points} more {points, plural, one {point} other {points}}."
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

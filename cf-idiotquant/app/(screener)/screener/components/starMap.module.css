@@ -75,12 +75,23 @@
 .actions { position: absolute; inset: auto 8px 8px; display: flex; justify-content: flex-end; gap: 6px; pointer-events: none; }
 .actions > * { pointer-events: auto; }
 
+.mini { position: absolute; bottom: 12px; left: 12px; display: none; width: 96px; height: 76px; padding: 0; border: 1.5px solid var(--star-ink); border-radius: 10px; background: var(--star-fill); overflow: hidden; }
+.mini svg { display: block; width: 100%; height: 100%; }
+.mini line { stroke: var(--star-off); stroke-width: 8; }
+.mini line[data-on="true"] { stroke: var(--star-on); stroke-width: 20; }
+.mini rect { fill: rgb(var(--service-action-rgb) / 16%); stroke: var(--star-ready); stroke-width: 16; }
+
 @media (min-width: 768px) {
   .viewport { height: 760px; touch-action: auto; }
 }
 @media (max-width: 767px) {
-  .viewport { height: max(320px, calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px) - 268px)); border-inline: 0; border-radius: 0; }
-  .svg { height: calc(100% - 56px); }
+  .map, .viewport { height: 100%; }
+  .map { margin-top: 0; }
+  .viewport { border: 0; border-radius: 0; }
+  .actions { inset: auto 12px 12px; }
+  .actions > :not(.lockChip) { display: none; }
+  .lockChip { margin-right: 0; margin-left: auto; }
+  .mini { display: block; }
 }
 @media (min-width: 1280px) {
   .map { height: 100%; margin-top: 0; }

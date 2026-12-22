@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import {
     ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
     ShieldCheck, TrendingUp, Vault, type LucideIcon,
+    RotateCcw,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -89,7 +90,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map }: {
+    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     guideRequest: number;
@@ -113,6 +114,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     activation?: { appliedLevel: (id: ConditionId) => number; apply: (id: ConditionId, level: number) => void };
     editor?: BuildEditorOptions;
     map?: (select: (id: ConditionId) => void) => ReactNode;
+    pendingLeft?: number;
 }) {
     const defaults = useTranslations('investmentBuild');
     const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
@@ -275,15 +277,17 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         {!editor && <span aria-hidden="true" className={styles.coins}>{Array.from({ length: budget }, (_, index) =>
             <i key={index} data-on={index < left} data-earned={index >= BUILD_POINTS || undefined} />)}</span>}
         <span className={editor ? styles.pointBalance : undefined}>
-            <b className="tabular-nums">{left}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
+            <b className="tabular-nums">{left}{pendingLeft !== undefined && ` → ${pendingLeft}`}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
         {resets && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
             disabled={spent <= 0 || (!overBudget && !resets.left)}
             aria-label={resets.left === null ? t('reset') : t('resetLabel', { count: resets.left })} title={t('resetHint')}
-            onClick={() => setReset('confirm')}>{t('reset')}{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
+            onClick={() => setReset('confirm')}><RotateCcw size={20} aria-hidden="true" className={styles.resetIcon} /><span className={styles.resetLabel}>{t('reset')}</span>{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
     </>;
     const marketCounts = marketCountFor?.(build);
+    const applyCount = count === null || marketCounts?.some(market => market.count === null) ? t('apply')
+        : t('applyCount', { count: marketCounts?.map(market => `${market.label} ${shown(market.count)}`).join(' · ') ?? shown(count) });
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
             {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shownCount(market.count)}</b></p>)}
@@ -404,13 +408,14 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 </ol>
             </div>
             <div className={styles.bar}>
+                {map && <strong className={styles.barName}>{buildName}</strong>}
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || editor?.blocked} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
                 <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
-                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{applyLabel ?? t('apply')}</button>
+                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyCount}</span></> : applyLabel ?? t('apply')}</button>
             </div>
         </div>
 
