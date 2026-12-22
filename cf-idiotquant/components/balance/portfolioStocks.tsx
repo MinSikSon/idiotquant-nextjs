@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Activity, Bot, ChevronDown } from "lucide-react";
+import { Activity, Bot, ChevronDown, Play } from "lucide-react";
 import type { Locale } from "@/i18n/locales";
 import type { KrUsCapitalType, QuantRule, StockGroup } from "@/lib/features/capital/capitalSlice";
 import { LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
@@ -13,7 +13,7 @@ import {
   type PortfolioRow, type PortfolioSort,
 } from "@/lib/features/capital/portfolioRows";
 import { comparison, failedRules, type RuleKey } from "@/lib/features/capital/tradingResult";
-import { numericValue } from "@/lib/features/capital/tradingSummary";
+import { numericValue, tradingCursorIndex } from "@/lib/features/capital/tradingSummary";
 import type { RebalancingAction, RebalancingPolicy, RebalancingPreview } from "@/lib/features/capital/rebalancing";
 import { formatTradingTime } from "@/lib/features/capital/tradingTime";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,21 @@ export function PortfolioKpis({ items, label }: { items: Kpi[]; label: string })
       ))}
     </dl>
   );
+}
+
+function CursorMark() {
+  const t = useTranslations("balanceStockList");
+  return <span role="img" aria-label={t("nextCursor")} title={t("nextCursor")} className={styles.cursorMark}><Play size={12} fill="currentColor" aria-hidden="true" /></span>;
+}
+
+function CursorLine({ name, className }: { name: string; className: string }) {
+  const t = useTranslations("balanceStockList");
+  return <span className={cn(styles.cursorLine, className)}><Play size={12} fill="currentColor" aria-hidden="true" /> {t("nextCursor")} <b>{name}</b></span>;
+}
+
+function resultTime(at?: string) {
+  const time = formatTradingTime(at);
+  return /^\d{4}-/.test(time) ? time.slice(5, 16) : time;
 }
 
 export function GroupSwitch({ group, onToggle }: { group: StockGroup; onToggle?: (id: string, active: boolean) => void }) {
@@ -97,7 +112,7 @@ function useStatusText(country: "KR" | "US", exchangeRate: number) {
   return { describe, failureText };
 }
 
-export function StockRow({ row, country, exchangeRate, tradingActive, balanceReady, capitalReady, groupName, onOpenOrder, onMove, onEditRule }: {
+export function StockRow({ row, country, exchangeRate, tradingActive, balanceReady, capitalReady, groupName, isCursor = false, onOpenOrder, onMove, onEditRule }: {
   row: PortfolioRow;
   country: "KR" | "US";
   exchangeRate: number;
@@ -105,6 +120,7 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
   balanceReady: boolean;
   capitalReady: boolean;
   groupName?: string;
+  isCursor?: boolean;
   onOpenOrder: OpenOrder;
   onMove?: (row: PortfolioRow) => void;
   onEditRule?: (edit: GroupEdit) => void;
@@ -123,7 +139,9 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
   const held = row.quantity > 0;
   const status = capitalReady ? describe(row) : { label: t("status.unknown") };
   const budget = rowBudget(row, country, exchangeRate);
+  const pnl = row.value === null || row.cost === null ? null : row.value - row.cost;
   const result = row.stock?.last_result;
+  const resultLabel = result && (row.status.code === result.code ? status.label : activity.has(`result.${result.code}` as "result.bought") ? activity(`result.${result.code}` as "result.bought") : result.code);
   const failures = failedRules(result);
   const ncav = numericValue(row.stock?.ncavRatio);
   const groupActive = !!row.group && row.group.is_trading_active !== false;
@@ -139,7 +157,7 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
     {onMove && row.stock && <button type="button" onClick={() => onMove(row)}>{t("move")}</button>}
   </>;
   return (
-    <li className={styles.item} data-portfolio-stock={row.ticker}>
+    <li className={styles.item} data-portfolio-stock={row.ticker} data-cursor={isCursor || undefined}>
       <div className={styles.line}>
         <button type="button" className={cn(styles.row, "service-button-quiet")} aria-expanded={open} onClick={() => setOpen(value => !value)}>
           <span className={styles.name}>
@@ -147,6 +165,7 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
             {row.stock && <span role="img" title={badge} aria-label={badge} data-active={groupActive && tradingActive === true} className={styles.robot}>
               <Bot size={14} aria-hidden="true" />
             </span>}
+            {isCursor && <CursorMark />}
             {groupName && <small>{groupName}</small>}
           </span>
           <span className={styles.wide}>{held ? quantity : "—"}</span>
@@ -166,26 +185,31 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
         <div className={styles.rowActions}>{actions}</div>
       </div>
       {open && <div className={styles.detail}>
-        <dl>
-          <div><dt>{t("code")}</dt><dd>{row.ticker}</dd></div>
-          {held && <>
+        {held && <dl className={styles.headline}>
+          <div><dt>{t("pnl")}</dt><dd className={pnl === null ? undefined : returnTone(pnl)}>{pnl === null ? "—" : `${pnl >= 0 ? "+" : "−"}${amount(Math.abs(pnl))}`}</dd></div>
+          <div><dt>{holdings("avgPrice")} → {holdings("price")}</dt><dd>{amount(row.avgPrice)} → {amount(row.price)}</dd></div>
+        </dl>}
+        <dl className={styles.facts}>
+          {held ? <>
             <div><dt>{holdings("qty")}</dt><dd>{t("shares", { count: quantity })}</dd></div>
-            <div><dt>{holdings("avgPrice")}</dt><dd>{amount(row.avgPrice)}</dd></div>
             <div><dt>{holdings("cost")}</dt><dd>{amount(row.cost)}</dd></div>
-          </>}
-          <div><dt>{holdings("price")}</dt><dd>{amount(row.price)}</dd></div>
-          {usesAccruedBudget(row) && <div><dt>{t("accrued")}</dt><dd>{won(Number(row.stock?.token) || 0)}</dd></div>}
-          {ncav !== null && <div><dt>NCAV</dt><dd>{ncav.toFixed(2)}×</dd></div>}
+          </> : <div><dt>{holdings("price")}</dt><dd>{amount(row.price)}</dd></div>}
         </dl>
         {result?.code && <div className={styles.result}>
-          <p>{activity("resultAt", { time: formatTradingTime(result.at) })}</p>
+          <p><b data-tone={row.status.code === result.code ? row.status.tone : undefined}>{resultLabel}</b>
+            <time dateTime={result.at} title={activity("resultAt", { time: formatTradingTime(result.at) })}>{resultTime(result.at)}</time></p>
           {failures.map(failure => <p key={failure.key}>{failureText(failure, false)}</p>)}
           {result.code === "condition_fail" && !failures.length && <p>{activity("missingValues")}</p>}
-          {result.msg && (!failures.length || failures.some(failure => failure.actual == null && failure.key !== "exclude_call_warrants")) && <p>{result.msg}</p>}
+          {result.msg && result.msg !== resultLabel && (!failures.length || failures.some(failure => failure.actual == null && failure.key !== "exclude_call_warrants")) && <p>{result.msg}</p>}
         </div>}
+        <dl className={styles.facts}>
+          {usesAccruedBudget(row) && <div><dt>{t("accrued")}</dt><dd>{won(Number(row.stock?.token) || 0)}</dd></div>}
+          {ncav !== null && <div><dt>NCAV</dt><dd>{ncav.toFixed(2)}×</dd></div>}
+          <div><dt>{t("code")}</dt><dd>{row.ticker}</dd></div>
+        </dl>
         <div className={styles.actions}>
           <span className={styles.narrow}>{actions}</span>
-          {held && <button type="button" onClick={() => onOpenOrder(row.holding, "sell", String(holdingField(row.holding, "quantity")))}>{holdings("sellAll")}</button>}
+          {held && <button type="button" className={styles.sellAll} onClick={() => onOpenOrder(row.holding, "sell", String(holdingField(row.holding, "quantity")))}>{holdings("sellAll")}</button>}
           {row.group && onEditRule && result?.code === "condition_fail" && <button type="button"
             onClick={() => onEditRule({ id: row.group!.id, field: failures[0]?.key ?? "ncav_ratio" })}>{t("editRule")}</button>}
         </div>
@@ -285,6 +309,10 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const [moving, setMoving] = useState<PortfolioRow | null>(null);
   const runText = useRunText(country, capital, tradingActive);
+  const cursorIndex = tradingActive === true && capitalReady ? tradingCursorIndex(capital.token_info?.refill_stock_index, capital.stock_list?.length ?? 0) : null;
+  const cursorStock = cursorIndex === null ? undefined : capital.stock_list[cursorIndex];
+  const isCursorRow = (row: PortfolioRow) => !!cursorStock && row.stock === cursorStock;
+  const cursorName = cursorStock && (rows.find(isCursorRow)?.name ?? (cursorStock.name || cursorStock.symbol));
   const groups = capitalReady ? (capital.groups ?? []).filter(group => group.id !== LIKES_GROUP_ID) : [];
   const sections = [
     ...groups.map(group => ({ id: group.id, group: group as StockGroup | undefined, rows: rows.filter(row => row.group?.id === group.id) })),
@@ -300,7 +328,7 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
   const editingStocks = (capital.stock_list ?? []).filter(stock => stock.group_id === editing?.id);
   const renderRow = (row: PortfolioRow, showGroup = false) => (
     <StockRow key={row.key} row={row} country={country} exchangeRate={exchangeRate} tradingActive={tradingActive}
-      balanceReady={balanceReady} capitalReady={capitalReady} groupName={showGroup ? row.group?.name : undefined}
+      balanceReady={balanceReady} capitalReady={capitalReady} groupName={showGroup ? row.group?.name : undefined} isCursor={isCursorRow(row)}
       onOpenOrder={onOpenOrder} onMove={onMoveStock ? setMoving : undefined} onEditRule={onEdit} />
   );
   return (
@@ -311,6 +339,7 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
             <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{t(`view.${id}`)}</button>
           ))}
         </div>
+        {cursorName && <CursorLine name={cursorName} className={styles.wide} />}
         <button type="button" aria-pressed={autoRefresh} onClick={onToggleAutoRefresh} className={styles.auto}>
           <Activity size={13} aria-hidden="true" />{common("autoRefresh")}
         </button>
@@ -321,7 +350,7 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
           </select>}
       </div>
       <div className={styles.columns}>
-        <span><b>{holdings("colStock")}</b> {runText}</span>
+        <span><b>{holdings("colStock")}</b> {runText}{cursorName && <CursorLine name={cursorName} className={styles.compact} />}</span>
         <span className={styles.wide}>{t("quantity")}</span>
         <span className={styles.wide}>{holdings("price")}</span>
         <span className={styles.wide}>{holdings("value")}</span>
@@ -346,7 +375,7 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
           <section key={id} className={styles.card} aria-label={name} data-portfolio-group={id}>
             <div className={styles.groupHead}>
               <button type="button" className={cn(styles.groupName, "service-button-quiet")} aria-expanded={!closed} onClick={() => toggleFold(id)}>
-                <span><b>{name}</b> <b>{groupRows.length}</b> {urgent > 0 && <em>{t("attention", { count: urgent })}</em>}</span>
+                <span><b>{name}</b> <b>{groupRows.length}</b> {urgent > 0 && <em>{t("attention", { count: urgent })}</em>}{closed && groupRows.some(isCursorRow) && <CursorMark />}</span>
                 {meta && <small>{meta}</small>}
                 <ChevronDown size={14} aria-hidden="true" className={styles.chevron} />
               </button>
