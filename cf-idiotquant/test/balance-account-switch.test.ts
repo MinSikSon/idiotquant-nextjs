@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { asyncThunkCreator, buildCreateSlice, configureStore } from '@reduxjs/toolkit';
 import ts from 'typescript';
+import * as jsxRuntime from 'react/jsx-runtime';
 
 function load(path: string, dependencies: Record<string, unknown> = {}) {
     const output = { exports: {} as any };
@@ -328,7 +329,9 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     const BalanceUsView = () => null;
     const { default: Page } = load('../app/(balance)/balance/page.tsx', {
         ...dependencies,
-        'react/jsx-runtime': { jsx: (type: unknown, props: unknown) => ({ type, props }) },
+        'react/jsx-runtime': jsxRuntime,
+        'next-intl': { useTranslations: () => (key: string) => key },
+        '@/lib/utils': { cn: () => '' },
         '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
         '@/components/balance/useBalanceLocation': locationModule,
         '@/components/balance/balanceKrView': { BalanceKrView },
@@ -336,17 +339,24 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     });
     const [, select] = useBalanceAccount('self');
     const view = Page().props.children.type();
-    const changeCountry = view.props.countryToggle.props.onChange;
+    const toggle = view.props.countryToggle;
+    const [kr, us] = toggle.type(toggle.props).props.children;
+    assert.equal(kr.props['aria-pressed'], true);
+    assert.equal(us.props['aria-pressed'], false);
+    assert.ok(!us.props.disabled);
 
     select('B');
-    changeCountry('us');
+    us.props.onClick();
     assert.equal(location.href, 'https://example.com/balance?country=us&key=B#assets');
     assert.equal(routerSearch.get('country'), 'kr');
     assert.equal(routerSearch.get('key'), 'A');
     assert.equal(snapshots.at(-1), 'country=us&key=B');
-    assert.equal(Page().props.children.type().type, BalanceUsView);
+    const usView = Page().props.children.type();
+    assert.equal(usView.type, BalanceUsView);
+    const usToggle = usView.props.countryToggle;
+    assert.equal(usToggle.type(usToggle.props).props.children[1].props['aria-pressed'], true);
     assert.equal(useBalanceAccount('self')[0], 'B');
-    changeCountry('kr');
+    kr.props.onClick();
     assert.equal(location.href, 'https://example.com/balance?country=kr&key=B#assets');
     assert.equal(Page().props.children.type().type, BalanceKrView);
     location.href = 'https://example.com/balance?country=us&key=C#assets';
@@ -357,7 +367,7 @@ test('같은 렌더에서 계좌와 시장을 연속 전환해도 선택한 계�
     location.href = 'https://example.com/screener?view=build';
     window.dispatchEvent(new Event('popstate'));
     assert.equal(snapshots.at(-1), routerSearch.toString());
-    changeCountry('us');
+    us.props.onClick();
     select('D');
     assert.equal(location.href, 'https://example.com/screener?view=build');
     fixture.cleanup();
