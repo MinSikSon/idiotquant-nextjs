@@ -13,17 +13,27 @@ type Country = "kr" | "us";
 
 function CountryToggle({ country, onChange }: { country: Country; onChange: (c: Country) => void }) {
   const t = useTranslations("balance");
+  const searchParams = useSearchParams();
   const items: { id: Country; label: string; code: string }[] = [
     { id: "kr", label: t("korea"), code: "KR" },
     { id: "us", label: t("usa"), code: "US" },
   ];
   return (
-    <div data-header-market-switch className="flex shrink-0 items-center gap-0.5 md:gap-1 bg-surface-canvas dark:bg-surface-dark-muted p-1 rounded-[var(--radius-input)]">
+    <form method="get" data-header-market-switch className="flex shrink-0 items-center gap-0.5 md:gap-1 bg-surface-canvas dark:bg-surface-dark-muted p-1 rounded-[var(--radius-input)]">
+      {Array.from(searchParams, ([name, value], index) => name !== "country" && (
+        <input key={index} type="hidden" name={name} value={value} />
+      ))}
       {items.map(it => (
         <button
           key={it.id}
+          type="submit"
+          name="country"
+          value={it.id}
           aria-pressed={country === it.id}
-          onClick={() => onChange(it.id)}
+          onClick={event => {
+            event.preventDefault();
+            onChange(it.id);
+          }}
           className={cn(
             "flex items-center gap-1.5 min-h-11 px-2 md:px-3 py-1.5 rounded-[var(--radius-control)] text-sm font-semibold transition-colors whitespace-nowrap",
             country === it.id
@@ -35,7 +45,7 @@ function CountryToggle({ country, onChange }: { country: Country; onChange: (c: 
           {it.label}
         </button>
       ))}
-    </div>
+    </form>
   );
 }
 

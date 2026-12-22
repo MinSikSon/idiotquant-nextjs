@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { asyncThunkCreator, buildCreateSlice, configureStore } from '@reduxjs/toolkit';
 import ts from 'typescript';
+import * as jsxRuntime from 'react/jsx-runtime';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 function load(path: string, dependencies: Record<string, unknown> = {}) {
     const output = { exports: {} as any };
@@ -313,6 +315,29 @@ test('잔고 페이지는 브라우저 초기화 전 로딩 화면을 표시하�
             assert.equal(view.type, mobile === null ? LoadingState : country === 'kr' ? BalanceKrView : BalanceUsView);
             if (mobile !== null) assert.equal(view.props.mobile, mobile);
         }
+    }
+});
+
+test('첫 화면의 시장 버튼은 자바스크립트가 실행되기 전에도 계좌와 검색 조건을 담아 전환한다', () => {
+    const searchParams = new URLSearchParams('country=kr&key=A&filter=a&filter=b');
+    const { default: Page } = load('../app/(balance)/balance/page.tsx', {
+        react: { useCallback: (fn: unknown) => fn, useSyncExternalStore: () => false },
+        'react/jsx-runtime': jsxRuntime,
+        'next/navigation': { useSearchParams: () => searchParams },
+        'next-intl': { useTranslations: () => (key: string) => key },
+        '@/lib/utils': { cn: () => '' },
+        '@/components/balance/balanceTabs': { useBalanceTabs: () => ({}) },
+    });
+    const view = Page().props.children.type();
+    const html = renderToStaticMarkup(view.props.countryToggle);
+    assert.match(html, /<form\b[^>]*>/);
+    assert.doesNotMatch(html, /method="post"/i);
+    assert.match(html, /<input[^>]*name="key"[^>]*value="A"/);
+    assert.match(html, /<input[^>]*name="filter"[^>]*value="a"/);
+    assert.match(html, /<input[^>]*name="filter"[^>]*value="b"/);
+    assert.doesNotMatch(html, /<input[^>]*name="country"/);
+    for (const country of ['kr', 'us']) {
+        assert.match(html, new RegExp(`<button(?=[^>]*name="country")(?=[^>]*type="submit")[^>]*value="${country}"`));
     }
 });
 
