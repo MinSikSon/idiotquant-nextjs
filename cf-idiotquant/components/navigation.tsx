@@ -8,7 +8,6 @@ import { useSession, signOut } from "next-auth/react";
 import ThemeChanger from "@/components/theme_changer";
 import { useMobilePageHeader, useMobileViewport } from "@/components/mobile-page-header";
 import { StockSearchTrigger, useStockSearchModal } from "@/components/stock-search-provider";
-import { ResearchPassBadge } from "@/components/research-pass-badge";
 import { PageShareTools } from "@/components/page-share";
 import { NavigationPopover } from "@/components/navigation-popover";
 import QuickNavigation from "@/components/quick-navigation";
@@ -29,7 +28,6 @@ import {
   MoreHorizontal,
   X,
   ChevronDown,
-  Check,
   UserRound,
   NotebookText,
   Heart,
@@ -41,7 +39,6 @@ import {
   Plus,
 } from "lucide-react";
 
-import { LanguageSelect } from "@/components/language-select";
 import { MenuBoard } from "@/components/menu-board";
 import type { NavMessage } from "@/i18n/messages";
 
@@ -296,73 +293,12 @@ export function NavbarWithSimpleLinks() {
   const mobilePageTitle = mobilePage && labelFor(mobilePage);
   const showMore = moreOpen || moreActive;
 
-  const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
-  const pageTools = (attached: boolean) => !inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
+  const pageTools = (attached: boolean) => !inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-tools py-1.5">
     <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
     <div ref={attached ? pageHeader?.setToolsTarget : undefined} />
   </section>;
-  const userMenu = () => {
-    const groups = [
-      { label: t("mainMenu"), items: mainNav.filter(item => item.href !== "/analyze").map(item => ({
-        ...item,
-        label: item.href === "/screener" ? t("discoverStocks") : item.label,
-      })) },
-      { label: t("research"), items: researchNav },
-      { label: t("other"), items: otherServicesNav },
-      { label: t("admin"), items: adminNav },
-    ];
-
-    return <div className="navigation-service-menu text-base md:text-sm">
-      <div className="navigation-menu-group flex items-center gap-2 px-2.5 py-2">
-        <div className="[&>button]:size-11"><ThemeChanger compact /></div>
-        <div className="min-w-0 flex-1"><LanguageSelect /></div>
-      </div>
-      {(status !== "unauthenticated" || pathname !== "/login") && <div className="navigation-menu-group py-1.5">
-        {status === "authenticated" ?
-          <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={menuRow}>
-            <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><UserRound size={17} strokeWidth={1.8} aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 break-words">
-              {session?.user?.name || t("account")}
-              <ProBadge session={session} />
-              {session?.user?.name && <span className="ml-2 text-xs font-medium text-[var(--service-muted)]">{t("account")}</span>}
-            </span>
-          </Link> : status === "unauthenticated" ?
-          <Link href="/login" className={menuRow}>
-            <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogIn size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signIn")}
-          </Link> :
-          <p role="status" className="px-2.5 py-3 text-[var(--service-muted)]">{t("checkingAccount")}</p>}
-      </div>}
-      <nav aria-label={t("allServices")}>
-        {groups.filter(group => group.items.length || group.items === researchNav).map(group => <section key={group.label} aria-label={group.label} className="navigation-menu-group py-1.5">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">
-            {group.label}
-            {group.items === researchNav && status === "authenticated" && <ResearchPassBadge />}
-          </p>
-          {group.items === researchNav && <StockSearchTrigger variant="menu" />}
-          {group.items.map(({ icon: Icon, ...item }) => {
-            const isActive = active(pathname, item.href, item.exact);
-            return <Link key={item.href} href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={menuRow}>
-              <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">
-                <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">{item.label}</span>
-              {lockFor(item.href)}
-              {isActive && <Check size={16} aria-hidden="true" className="shrink-0" />}
-            </Link>;
-          })}
-        </section>)}
-      </nav>
-      <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>
-      {status === "authenticated" && <div className="navigation-menu-group pt-1.5">
-        <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={cn(menuRow, "w-full text-left")}>
-          <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signOut")}
-        </button>
-      </div>}
-      {pageTools(!mobile)}
-    </div>;
-  };
+  const menuBoard = (open: boolean) => <MenuBoard open={open} status={status} userName={session?.user?.name} badge={<ProBadge session={session} />} pathname={pathname}
+    links={utilityNav.filter(item => item.href !== WATCHLIST_HREF).map(item => ({ ...item, locked: lockFor(item.href) }))} />;
 
   const logoClass = "min-h-11 shrink-0 items-center whitespace-nowrap text-xl font-bold tracking-tight text-[color:var(--service-ink)]";
   const logoText = <span>idiot<span className="text-brand-ink">quant</span></span>;
@@ -503,7 +439,11 @@ export function NavbarWithSimpleLinks() {
                   <UserRound size={18} aria-hidden="true" />
                 </button>
               }>
-                {userMenu()}
+                {open => <div className="px-2 pb-2">
+                  {menuBoard(open)}
+                  <div className="mt-4"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>
+                  {pageTools(!mobile)}
+                </div>}
               </NavigationPopover>
             </div>}
             <button type="button" aria-label={t("userMenu")} aria-haspopup="dialog"
@@ -567,8 +507,7 @@ export function NavbarWithSimpleLinks() {
           </button>
         </div>
         <div className="navigation-mobile-menu-content mx-auto max-w-lg px-4">
-          <MenuBoard open={menuOpen} status={status} userName={session?.user?.name} badge={<ProBadge session={session} />} pathname={pathname}
-            links={utilityNav.filter(item => item.href !== WATCHLIST_HREF).map(item => ({ ...item, locked: lockFor(item.href) }))} />
+          {menuBoard(menuOpen)}
           {pageTools(mobile)}
         </div>
       </dialog>}

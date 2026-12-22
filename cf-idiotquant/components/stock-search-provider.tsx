@@ -106,27 +106,26 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-export function StockSearchTrigger({ variant = "header", showLock = true }: { variant?: "header" | "menu" | "board"; showLock?: boolean }) {
-  const inMenu = variant !== "header";
+export function StockSearchTrigger({ variant = "header", showLock = true }: { variant?: "header" | "board"; showLock?: boolean }) {
   const board = variant === "board";
   const pathname = usePathname();
-  const isCurrent = inMenu && pathname === "/analyze";
+  const isCurrent = board && pathname === "/analyze";
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const defaultLabel = useTranslations("search")("title");
   const nav = useTranslations("nav");
-  const menuLabel = nav(board ? "board.search" : "analyzeStocks");
+  const menuLabel = nav("board.search");
   const lockedLabel = nav("paidRequired");
-  const text = inMenu && label === defaultLabel ? menuLabel : label;
-  const className = inMenu
-    ? `navigation-menu-link flex w-full items-center gap-2.5 text-left leading-6 ${board ? "min-h-[54px] px-3.5 py-2" : "min-h-11 px-2.5 py-1.5"}`
+  const text = board && label === defaultLabel ? menuLabel : label;
+  const className = board
+    ? "navigation-menu-link flex min-h-[54px] w-full items-center gap-2.5 px-3.5 py-2 text-left leading-6"
     : "service-button navigation-action navigation-stock-search relative";
   const content = <>
-    {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
+    {!board && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
       className="navigation-search-guide pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2 text-[var(--newsletter-teal,currentColor)]" />}
-    {inMenu
+    {board
       ? <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md">{locked ? <LockKeyhole size={17} strokeWidth={1.8} aria-hidden="true" /> : <Search size={17} strokeWidth={1.8} aria-hidden="true" />}</span>
       : locked && showLock ? <LockKeyhole size={17} aria-hidden="true" /> : <Search size={17} aria-hidden="true" />}
-    {inMenu && <span className="min-w-0 flex-1">{text}</span>}
+    {board && <span className="min-w-0 flex-1">{text}</span>}
     {isCurrent && <Check size={16} aria-hidden="true" className="shrink-0" />}
   </>;
   if (!locked && !hasPageSearch) return <Link data-page-search-trigger aria-label={text} aria-current={isCurrent ? "page" : undefined} href="/analyze?search=1" className={className}>

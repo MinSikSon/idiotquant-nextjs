@@ -76,7 +76,7 @@ export function MenuBoard({ open, status, userName, badge, pathname, links }: {
       <button type="button" aria-label={theme === "dark" ? themeText("toLight") : themeText("toDark")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
         <ThemeIcon size={20} aria-hidden="true" />{t("board.theme")}
       </button>
-      <LanguageSelect compact />
+      <LanguageSelect />
       {signedIn && <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>
         <LogOut size={20} aria-hidden="true" />{t("signOut")}
       </button>}

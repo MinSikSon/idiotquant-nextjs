@@ -87,9 +87,11 @@ export default function QuickNavigation({ items, compact = false }: { items: Qui
   return (
     <>
       <button type="button" onClick={open} aria-label={t("title")} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-neutral-200 px-2.5 text-xs text-neutral-600 transition-colors duration-100 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800">
-        <Search size={14} aria-hidden="true" />
-        {!compact && <><span className="hidden xl:inline">{t("title")}</span><kbd className="text-[10px]">{modifier} K</kbd></>}
+        className={compact
+          ? "inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-neutral-200 px-2.5 text-xs text-neutral-600 transition-colors duration-100 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
+          : "navigation-menu-link flex min-h-11 w-full items-center gap-2 px-3 text-left"}>
+        <Search size={compact ? 14 : 17} aria-hidden="true" />
+        {!compact && <><span className="flex-1">{t("title")}</span><kbd className="text-xs text-[var(--service-muted)]">{modifier} K</kbd></>}
       </button>
       {modifier && createPortal(<dialog key={pathname} ref={attachDialog} aria-label={t("title")} onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}
         className="fixed inset-0 m-auto w-[calc(100%_-_32px)] max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-surface-card p-0 text-neutral-900 shadow-2xl backdrop:bg-black/50 dark:border-neutral-700 dark:bg-surface-dark-card dark:text-neutral-100">
