@@ -74,7 +74,7 @@ import TradingProgressHeader from "@/components/balance/tradingProgressHeader";
 import TradingCyclePanel from "@/components/balance/tradingCyclePanel";
 import TradingFlowSummary from "@/components/balance/tradingFlowSummary";
 import TradingActivityPanel from "@/components/balance/tradingActivityPanel";
-import StockListTable from "@/components/balance/stockListTable";
+import StockListTable, { type GroupSelection } from "@/components/balance/stockListTable";
 import { postCapitalGroupDistributeBudget } from "@/lib/features/capital/capitalAPI";
 import dynamic from "next/dynamic";
 import { ChartSectionSkeleton } from "@/components/balance/shared";
@@ -223,7 +223,7 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
   const tradingStatus = useAppSelector(selectTradingStatus);
 
   const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
-  const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
+  const [requestedGroup, setRequestedGroup] = useState<GroupSelection>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const { toasts, addToast, removeToast } = useToast();
@@ -391,6 +391,10 @@ export function BalanceUsView({ tabs, countryToggle, compactDesktop = false, mob
       key={view}
       view={view}
       mobile={mobile}
+      onSettings={isMaster ? (id, field) => {
+        setRequestedGroup({ id, field });
+        setTradingView("stocks");
+      } : undefined}
       onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
     />
   );

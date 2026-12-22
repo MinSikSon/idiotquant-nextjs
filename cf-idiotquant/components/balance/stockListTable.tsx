@@ -1,5 +1,6 @@
 "use client";
 
+import type { RuleKey } from "@/lib/features/capital/tradingResult";
 import balanceStyles from "./balanceTheme.module.css";
 import type { RebalancingPolicy, RebalancingPreview, RebalancingActionHandler, RebalancingAction } from "@/lib/features/capital/rebalancing";
 
@@ -136,16 +137,18 @@ function StatusBadge({ status, compact = false }: { status?: EffStatus; compact?
 function formatConditions(t: T, r?: QuantRule): string[] {
   if (!r) return [];
   const out: string[] = [];
-  if (r.ncav_ratio != null) out.push(`NCAV ≥ ${r.ncav_ratio}`);
+  if (r.ncav_ratio != null) out.push(`NCAV > ${r.ncav_ratio}`);
   if (r.active_count != null) out.push(t("cond.topN", { count: r.active_count }));
   if (r.max_pbr != null && Number(r.max_pbr) < 100) out.push(`PBR ≤ ${r.max_pbr}`);
-  if (Number(r.min_pbr) > 0) out.push(`PBR ≥ ${r.min_pbr}`);
-  if (Number(r.min_per) > 0) out.push(`PER ≥ ${r.min_per}`);
-  if (Number(r.min_eps) > 0) out.push(`EPS ≥ ${r.min_eps}`);
-  if (Number(r.min_bps) > 0) out.push(`BPS ≥ ${r.min_bps}`);
+  if (Number(r.min_pbr) > 0) out.push(`PBR > ${r.min_pbr}`);
+  if (Number(r.min_per) > 0) out.push(`PER > ${r.min_per}`);
+  if (Number(r.min_eps) > 0) out.push(`EPS > ${r.min_eps}`);
+  if (Number(r.min_bps) > 0) out.push(`BPS > ${r.min_bps}`);
   if (Array.isArray(r.exclude_key_word) && r.exclude_key_word.length) out.push(t("cond.exclude", { words: r.exclude_key_word.join(", ") }));
   return out;
 }
+
+export type GroupSelection = string | null | { id: string; field?: RuleKey };
 
 interface DisplayRow {
   isLiked?: boolean;
@@ -176,7 +179,7 @@ interface Props {
   doTokenResetOne?: (sym: string) => void;
   className?: string;
   compactDesktop?: boolean;
-  requestedGroup?: string | null;
+  requestedGroup?: GroupSelection;
   onSelectGroup?: (id: string) => void;
   session: any;
   onCreateGroup?: (name: string, tickers?: string[]) => Promise<unknown> | void;
@@ -502,7 +505,8 @@ function StockListTable({
     { id: "__unassigned__", name: t("unassigned"), count: unassigned.length, active: null },
   ];
   const groupPicker = useRef<HTMLDialogElement>(null);
-  const currentGroup = groupOptions.find(group => group.id === requestedGroup) ?? groupOptions[0];
+  const editRequest = typeof requestedGroup === "object" ? requestedGroup : null;
+  const currentGroup = groupOptions.find(group => group.id === (editRequest?.id ?? requestedGroup)) ?? groupOptions[0];
   const selectedGroup = currentGroup.id;
   const selectedRefill = currentGroup.active !== null ? refillLabel(currentGroup.id) : null;
   const visibleGroups = groupOptions.filter(group => (
@@ -798,6 +802,8 @@ function StockListTable({
           key={g.id}
           numberLabel={`${groupsSectionNumber}.${index + 2}`}
           sectionKey={g.id}
+          editRequest={editRequest?.id === g.id ? editRequest : null}
+          onDismissRequest={() => onSelectGroup?.(g.id)}
           title={g.name}
           icon={<FolderOpen className="w-4 h-4 text-neutral-900 dark:text-neutral-100" />}
           accent="green"
@@ -918,6 +924,8 @@ function StockListTable({
 }
 
 interface GroupSectionProps {
+  editRequest?: { id: string; field?: RuleKey } | null;
+  onDismissRequest?: () => void;
   compactDesktop?: boolean;
   actualRefill?: { total: string; perStock?: string; at?: string };
   numberLabel: string;
@@ -965,7 +973,7 @@ interface GroupSectionProps {
 }
 
 function GroupSection({
-  compactDesktop, actualRefill, numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
+  editRequest, onDismissRequest, compactDesktop, actualRefill, numberLabel, sectionKey, title, subtitle, accent, count, rows, isMaster, tradingActive, onToggleTrading, hideTrading,
   conditionChips, editing, editingName, onEditNameChange, onStartRename, onCommitRename, onDelete,
   emptyText, collapsed, onToggleCollapse, picked, onTogglePick, onPickMany,
   doTokenPlusOne, doTokenMinusOne, doTokenResetOne, openDetail, monthlyPerStock = 0, onDeleteStock,
@@ -975,7 +983,8 @@ function GroupSection({
   const locale = useLocale() as Locale;
   const [distributing, setDistributing] = useState(false);
   const [distributionError, setDistributionError] = useState("");
-  const [showRuleEditor, setShowRuleEditor] = useState(false);
+  const [editingRule, setShowRuleEditor] = useState(false);
+  const showRuleEditor = editingRule || !!editRequest;
   const showRefill = isMaster && rows.some(r => r.movable);
   const showCheck = isMaster && rows.length > 0;
   const selectableTickers = useMemo(() => rows.map(r => r.symbol), [rows]);
@@ -1143,6 +1152,7 @@ function GroupSection({
       {distributionError && <p role="alert" className="px-3 py-2 text-xs text-red-600 dark:text-red-400">{distributionError}</p>}
       {showRuleEditor && onSaveGroupSettings && (
         <GroupStrategyEditor
+          editRequest={editRequest}
           accountQuantRule={accountQuantRule}
           groupQuantRule={groupQuantRule}
           groupBudget={groupBudget}
@@ -1155,7 +1165,7 @@ function GroupSection({
           onAction={onAction}
           tradingActive={tradingActive}
           onApply={onSaveGroupSettings}
-          onClose={() => setShowRuleEditor(false)}
+          onClose={() => { setShowRuleEditor(false); if (editRequest) onDismissRequest?.(); }}
         />
       )}
 

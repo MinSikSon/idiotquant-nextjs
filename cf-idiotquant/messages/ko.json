@@ -2647,6 +2647,8 @@
     "tableAria": "증권사 주문 상세 표"
   },
   "balanceGroupStrategy": {
+    "weight": "종목당 최대 비중(%)",
+    "weightHelp": "미국 퀀트 매수 시 보유 비중이 이 값 미만이어야 합니다. 0~100 사이로 입력하고, 계좌 기본값을 쓰려면 비워 두세요.",
     "mode": {
       "quant": {
         "label": "퀀트",
@@ -7163,6 +7165,16 @@
     "budget": "예산"
   },
   "balanceActivity": {
+    "status": "결과",
+    "miss": "미달",
+    "comparison": "판정값 / 기준",
+    "gap": "차이",
+    "settings": "설정",
+    "groupSettings": "그룹 설정",
+    "equal": "같음",
+    "weight": "비중",
+    "warrantFailure": "PER·PBR·EPS·BPS가 모두 0이라 제외됨",
+    "missingValues": "판정 수치 기록 없음",
     "result": {
       "bought": "매수 접수",
       "sold": "매도 접수",
