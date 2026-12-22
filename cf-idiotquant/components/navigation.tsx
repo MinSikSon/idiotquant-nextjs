@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 
 import { LanguageSelect } from "@/components/language-select";
+import { MenuBoard } from "@/components/menu-board";
 import type { NavMessage } from "@/i18n/messages";
 
 type NavItem = {
@@ -296,7 +297,11 @@ export function NavbarWithSimpleLinks() {
   const showMore = moreOpen || moreActive;
 
   const menuRow = "navigation-menu-link flex min-h-11 items-center gap-2.5 px-2.5 py-1.5 leading-6";
-  const userMenu = (compact: boolean) => {
+  const pageTools = (attached: boolean) => !inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
+    <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
+    <div ref={attached ? pageHeader?.setToolsTarget : undefined} />
+  </section>;
+  const userMenu = () => {
     const groups = [
       { label: t("mainMenu"), items: mainNav.filter(item => item.href !== "/analyze").map(item => ({
         ...item,
@@ -333,7 +338,7 @@ export function NavbarWithSimpleLinks() {
             {group.label}
             {group.items === researchNav && status === "authenticated" && <ResearchPassBadge />}
           </p>
-          {group.items === researchNav && <StockSearchTrigger inMenu />}
+          {group.items === researchNav && <StockSearchTrigger variant="menu" />}
           {group.items.map(({ icon: Icon, ...item }) => {
             const isActive = active(pathname, item.href, item.exact);
             return <Link key={item.href} href={item.href}
@@ -349,16 +354,13 @@ export function NavbarWithSimpleLinks() {
           })}
         </section>)}
       </nav>
-      {!compact && <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>}
+      <div className="navigation-menu-group px-2.5 py-1.5"><QuickNavigation items={[...mainNav, ...utilityNav]} /></div>
       {status === "authenticated" && <div className="navigation-menu-group pt-1.5">
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={cn(menuRow, "w-full text-left")}>
           <span className="navigation-menu-icon grid size-7 shrink-0 place-items-center rounded-md"><LogOut size={17} strokeWidth={1.8} aria-hidden="true" /></span>{t("signOut")}
         </button>
       </div>}
-      {!inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-group navigation-menu-tools py-1.5">
-        <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
-        <div ref={mobile === compact ? pageHeader?.setToolsTarget : undefined} />
-      </section>}
+      {pageTools(!mobile)}
     </div>;
   };
 
@@ -501,7 +503,7 @@ export function NavbarWithSimpleLinks() {
                   <UserRound size={18} aria-hidden="true" />
                 </button>
               }>
-                {userMenu(false)}
+                {userMenu()}
               </NavigationPopover>
             </div>}
             <button type="button" aria-label={t("userMenu")} aria-haspopup="dialog"
@@ -557,7 +559,7 @@ export function NavbarWithSimpleLinks() {
           if ((event.target as Element).closest("a[href]")) mobileMenu.current?.close();
         }}
         className="navigation-mobile-menu outline-none">
-        <div className="navigation-main sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--service-panel)] px-3">
+        <div className="navigation-main sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--service-canvas)] px-3">
           <Link href="/" aria-label={t("homeLink")} className={cn(logoClass, "inline-flex")}>{logoText}</Link>
           <button type="button" aria-label={t("closeMenu")} onClick={() => mobileMenu.current?.close()}
             className={cn("navigation-action service-button", CONTROL_FOCUS_CLS)}>
@@ -565,7 +567,9 @@ export function NavbarWithSimpleLinks() {
           </button>
         </div>
         <div className="navigation-mobile-menu-content mx-auto max-w-lg px-4">
-          {userMenu(true)}
+          <MenuBoard open={menuOpen} status={status} userName={session?.user?.name} badge={<ProBadge session={session} />} pathname={pathname}
+            links={utilityNav.filter(item => item.href !== WATCHLIST_HREF).map(item => ({ ...item, locked: lockFor(item.href) }))} />
+          {pageTools(mobile)}
         </div>
       </dialog>}
 

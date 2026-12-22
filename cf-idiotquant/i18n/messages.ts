@@ -1,6 +1,6 @@
 import type messages from '../messages/ko.json';
 
-export type NavMessage = keyof typeof messages.nav;
+export type NavMessage = Exclude<keyof typeof messages.nav, 'board'>;
 
 declare module 'next-intl' {
     interface AppConfig {
