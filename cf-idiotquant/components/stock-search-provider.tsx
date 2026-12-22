@@ -106,16 +106,19 @@ export function StockSearchProvider({ children }: { children: ReactNode }) {
   </Context.Provider>;
 }
 
-export function StockSearchTrigger({ inMenu = false, showLock = true }: { inMenu?: boolean; showLock?: boolean }) {
-  const lockedLabel = useTranslations("nav")("paidRequired");
+export function StockSearchTrigger({ variant = "header", showLock = true }: { variant?: "header" | "menu" | "board"; showLock?: boolean }) {
+  const inMenu = variant !== "header";
+  const board = variant === "board";
   const pathname = usePathname();
   const isCurrent = inMenu && pathname === "/analyze";
   const { openSearch, label, open, hasPageSearch, guideTrigger, locked } = useStockSearchModal();
   const defaultLabel = useTranslations("search")("title");
-  const menuLabel = useTranslations("nav")("analyzeStocks");
+  const nav = useTranslations("nav");
+  const menuLabel = nav(board ? "board.search" : "analyzeStocks");
+  const lockedLabel = nav("paidRequired");
   const text = inMenu && label === defaultLabel ? menuLabel : label;
   const className = inMenu
-    ? "navigation-menu-link flex min-h-11 w-full items-center gap-2.5 px-2.5 py-1.5 text-left leading-6"
+    ? `navigation-menu-link flex w-full items-center gap-2.5 text-left leading-6 ${board ? "min-h-[54px] px-3.5 py-2" : "min-h-11 px-2.5 py-1.5"}`
     : "service-button navigation-action navigation-stock-search relative";
   const content = <>
     {!inMenu && guideTrigger && <ArrowRight size={22} strokeWidth={2.5} aria-hidden="true"
