@@ -2647,6 +2647,8 @@
     "tableAria": "Broker order details table"
   },
   "balanceGroupStrategy": {
+    "weight": "Max. weight (%)",
+    "weightHelp": "US quant buys require a position weight below this limit. Enter 0–100 or leave blank for the account default.",
     "mode": {
       "quant": {
         "label": "Quant",
@@ -7163,6 +7165,16 @@
     "budget": "Budget"
   },
   "balanceActivity": {
+    "status": "Result",
+    "miss": "Miss",
+    "comparison": "Value / rule",
+    "gap": "Gap",
+    "settings": "Edit",
+    "groupSettings": "Group settings",
+    "equal": "Equal",
+    "weight": "Weight",
+    "warrantFailure": "Excluded because PER, PBR, EPS and BPS are all zero",
+    "missingValues": "No decision values recorded",
     "result": {
       "bought": "Buy submitted",
       "sold": "Sell submitted",

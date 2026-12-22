@@ -97,6 +97,7 @@ export interface StockGroup {
 }
 
 export interface UsCapitalStockItem {
+    last_result?: import("./tradingResult").LastResult;
     symbol: string;
     key: string;
     condition?: StockCondition;

@@ -2647,6 +2647,8 @@
     "tableAria": "証券会社注文詳細テーブル"
   },
   "balanceGroupStrategy": {
+    "weight": "銘柄別の最大比率（%）",
+    "weightHelp": "米国株のクオンツ買付には保有比率がこの値未満である必要があります。0～100 で入力し、口座の既定値を使う場合は空欄にします。",
     "mode": {
       "quant": {
         "label": "クオンツ",
@@ -7163,6 +7165,16 @@
     "budget": "予算"
   },
   "balanceActivity": {
+    "status": "結果",
+    "miss": "未達",
+    "comparison": "判定値 / 基準",
+    "gap": "差",
+    "settings": "設定",
+    "groupSettings": "グループ設定",
+    "equal": "同値",
+    "weight": "比率",
+    "warrantFailure": "PER・PBR・EPS・BPS がすべて 0 のため除外",
+    "missingValues": "判定値の記録なし",
     "result": {
       "bought": "買い注文受付",
       "sold": "売り注文受付",

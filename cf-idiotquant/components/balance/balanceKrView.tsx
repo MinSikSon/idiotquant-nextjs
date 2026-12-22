@@ -58,7 +58,7 @@ import { selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
 import { getInquirePrice } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 
 import InquireBalanceResult from "@/components/inquireBalanceResult";
-import StockListTable from "@/components/balance/stockListTable";
+import StockListTable, { type GroupSelection } from "@/components/balance/stockListTable";
 import { postCapitalGroupDistributeBudget } from "@/lib/features/capital/capitalAPI";
 import QuantRuleEditor from "@/components/balance/quantRuleEditor";
 import RefillSettings from "@/components/balance/refillSettings";
@@ -220,7 +220,7 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
 
   const [balanceKey, setBalanceKey, syncDefaultKey] = useBalanceAccount(session?.user?.id);
   const { mobileTab, setMobileTab, tradingView, setTradingView, viewerTab, setViewerTab } = tabs;
-  const [requestedGroup, setRequestedGroup] = useState<string | null>(null);
+  const [requestedGroup, setRequestedGroup] = useState<GroupSelection>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const { toasts, addToast, removeToast } = useToast();
@@ -418,6 +418,10 @@ export function BalanceKrView({ tabs, countryToggle, compactDesktop = false, mob
       key={view}
       view={view}
       mobile={mobile}
+      onSettings={isMaster ? (id, field) => {
+        setRequestedGroup({ id, field });
+        setTradingView("stocks");
+      } : undefined}
       onViewOrders={() => { setViewerTab("ccnl"); setMobileTab("section-orders"); }}
     />
   );

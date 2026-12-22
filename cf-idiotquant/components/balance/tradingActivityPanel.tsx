@@ -7,11 +7,12 @@ import type { Locale } from "@/i18n/locales";
 import styles from "./balanceTheme.module.css";
 import { MobileOrderList } from "./mobileOrderList";
 import { DetailHelp } from "./detailHelp";
-import { Activity, Clock, RefreshCw, Gauge, Layers, ArrowDownCircle, ArrowUpCircle, ChevronDown, ListFilter } from "lucide-react";
+import { Activity, Clock, RefreshCw, Gauge, Layers, ArrowDownCircle, ArrowUpCircle, ChevronDown, ListFilter, SlidersHorizontal } from "lucide-react";
 import { currentLogGroup, executionAmount, executionTotals, numericValue, stockBudgetProgress } from "@/lib/features/capital/tradingSummary";
 import { cn } from "@/lib/utils";
 import { formatTradingTime } from "@/lib/features/capital/tradingTime";
 import { KrUsCapitalType, TradingActivityState, TradingLog, UsCapitalStockItem, LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
+import { comparison, failedRules, type LastResult, type RuleFailure, type RuleKey } from "@/lib/features/capital/tradingResult";
 import validCorpCode from "@/public/data/validCorpCode.json";
 
 const KR_CODE_TO_NAME: Record<string, string> = Object.fromEntries(
@@ -34,7 +35,6 @@ const LOCALE_TAG: Record<Locale, string> = { ko: "ko-KR", en: "en-US", ja: "ja-J
 const krwText = (n: number, locale: Locale) => locale === "ko" ? `₩${Math.round(Number(n) || 0).toLocaleString("ko-KR")}` : formatKrw(Number(n) || 0, locale);
 const fmtTime = (t: T, value?: string, legacyKst = false) => !value ? t("noRecord") : Number.isFinite(new Date(value).getTime()) ? formatTradingTime(value, legacyKst) : t("timeUnknown");
 
-type LastResult = { at?: string; code?: string; msg?: string };
 const RESULT_META: Record<string, { tone: "green" | "amber" | "red" | "neutral" }> = {
   bought: { tone: "green" },
   sold: { tone: "green" },
@@ -95,7 +95,7 @@ const dayFormatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", 
 const timeFormatterFor = (locale: Locale) => new Intl.DateTimeFormat(LOCALE_TAG[locale], { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 
 export default function TradingActivityPanel({
-  country, capital, activity, onRefresh, view, onViewOrders, mobile,
+  country, capital, activity, onRefresh, view, onViewOrders, mobile, onSettings,
 }: {
   country: "KR" | "US";
   capital: KrUsCapitalType;
@@ -104,6 +104,7 @@ export default function TradingActivityPanel({
   view?: "receipts" | "targets";
   onViewOrders?: () => void;
   mobile?: boolean;
+  onSettings?: (id: string, field?: RuleKey) => void;
 }) {
   const t = useTranslations("balanceActivity");
   const locale = useLocale() as Locale;
@@ -147,11 +148,10 @@ export default function TradingActivityPanel({
     const logDay = (log: TradingLog) => Number.isFinite(log.ts)
       ? dayFormatter.format(log.ts) : "";
     const dates = Array.from(new Set(logs.map(logDay).filter(Boolean))).sort().reverse();
-    const getResult = (stock: UsCapitalStockItem) => (stock as UsCapitalStockItem & { last_result?: LastResult }).last_result;
     const shownStocks = activeStocks.filter(stock => (
       matchesStock(displayName(stock.symbol, stock.name), stock.symbol) &&
       (!groupFilter || stock.group_id === groupFilter) &&
-      (!resultFilter || (getResult(stock)?.code || "waiting") === resultFilter)
+      (!resultFilter || (stock.last_result?.code || "waiting") === resultFilter)
     ));
     const shownLogs = receipts ? logs.map(log => {
       const code = (country === "KR" ? log.stock_code || log.symbol : log.symbol) || "";
@@ -166,7 +166,7 @@ export default function TradingActivityPanel({
       (!dateFilter || day === dateFilter)
     )).sort((a, b) => (b.log.ts || 0) - (a.log.ts || 0)) : [];
     const totals = executionTotals(shownLogs.map(({ log }) => log));
-    const errors = shownStocks.filter(stock => RESULT_META[getResult(stock)?.code ?? ""]?.tone === "red").length;
+    const errors = shownStocks.filter(stock => RESULT_META[stock.last_result?.code ?? ""]?.tone === "red").length;
     const empty = !loading && (receipts ? shownLogs.length === 0 : shownStocks.length === 0);
     const groupSelect = (
       <select aria-label={t("currentGroup")} value={groupFilter} onChange={event => setGroupFilter(event.target.value)}>
@@ -221,7 +221,73 @@ export default function TradingActivityPanel({
           </div>
         </div>
         {receipts && activity.state === "rejected" && <p role="alert" className="px-2 py-1 text-xs text-rose-600 dark:text-rose-400">{t("fetchFailed")}</p>}
-        {receipts ? (
+        {!receipts ? (
+          <div className={styles.results} data-editable={!!onSettings}>
+            <div className={cn(styles.resultRow, styles.mobileColumns)}>
+              <span>{t("colStock")}</span>
+              <span className="hidden lg:block">{t("colGroup")}</span>
+              <span>{t("status")}</span>
+              <span>{t("comparison")}</span>
+              <span>{t("gap")}</span>
+              <span className="hidden lg:block">{t("resultTimeKst")}</span>
+              <span className="hidden lg:block">{t("colPointsWon")}</span>
+              {onSettings && <span>{t("settings")}</span>}
+            </div>
+            {empty && <p className="p-3 text-sm">{t("noTargetsShown")}</p>}
+            {shownStocks.map(stock => {
+              const lr = stock.last_result;
+              const name = displayName(stock.symbol, stock.name);
+              const group = gmap.get(stock.group_id ?? "");
+              const failures = failedRules(lr);
+              const first = failures[0];
+              const ncav = numericValue(stock.ncavRatio);
+              const describe = (failure: RuleFailure, compact = false) => {
+                const item = comparison(failure, compact);
+                return { ...item, metric: failure.key === "portfolio_weight" ? t("weight") : item.metric,
+                  gap: item.gap === "=" ? t("equal") : item.gap };
+              };
+              const main = first && describe(first, true);
+              const summary = first?.key === "exclude_call_warrants" ? t("warrantFailure")
+                : main ? <>{main.metric} <b>{main.actual}</b> / {main.operator}{main.threshold}</>
+                : lr?.code === "condition_fail" ? lr.msg || t("missingValues")
+                : ncav === null ? "—" : `NCAV ${ncav.toFixed(2)}×`;
+              return <div key={stock.symbol} className="relative">
+                <details>
+                  <summary className={styles.resultRow}>
+                    <b title={name}>{name}</b>
+                    <span className="hidden lg:block">{group?.name}</span>
+                    <span>{mobile && (lr?.code === "condition_fail" || lr?.code === "bought" || lr?.code === "sold")
+                      ? <b className={lr.code === "condition_fail" ? styles.miss : styles.order}>{t(lr.code === "condition_fail" ? "miss" : lr.code === "bought" ? "buy" : "sell")}</b>
+                      : <StatusBadge lr={lr} />}</span>
+                    <span>{summary}</span>
+                    <strong className={main ? "text-brand-ink" : undefined}>{main?.gap ?? "—"}{failures.length > 1 && <sup> +{failures.length - 1}</sup>}</strong>
+                    <span className="hidden lg:block">{lr?.at ? fmtTime(t, lr.at).replace(/ KST$/, "") : "—"}</span>
+                    <span className="hidden lg:block">{won(stock.token ?? 0)}</span>
+                  </summary>
+                  <div className="space-y-1 break-words bg-[var(--service-panel-alt)] px-2 py-2 text-xs">
+                    <p><b>{name}</b> · {stock.symbol} · {group?.name} · {fmtTime(t, lr?.at)}</p>
+                    {failures.map(failure => {
+                      const item = describe(failure);
+                      if (failure.key === "exclude_call_warrants") return <p key={failure.key}>{t("warrantFailure")}</p>;
+                      return <p key={failure.key}>{item.metric} <b>{item.actual}</b> / {item.operator} {item.threshold} · {t("gap")} {item.gap}</p>;
+                    })}
+                    {lr?.code && <StatusBadge lr={lr} />}
+                    {lr?.msg && (!main || failures.some(failure => failure.actual == null && failure.key !== "exclude_call_warrants")) && <p>{lr.msg}</p>}
+                    {lr?.code === "condition_fail" && !main && <p>{t("missingValues")}</p>}
+                    <p>{lr?.code === "condition_fail"
+                      ? `${t("currentPoints")} ${won(stock.token ?? 0)}`
+                      : t("pointsLine", { ncav: ncav === null ? "—" : `${ncav.toFixed(2)}×`, amount: won(stock.token ?? 0) })}</p>
+                  </div>
+                </details>
+                {group && onSettings && <button type="button" className={cn(styles.resultSettings, "service-button-quiet")}
+                  aria-label={`${name} · ${group.name} · ${t("groupSettings")}`}
+                  onClick={() => onSettings(group.id, first?.key ?? (lr?.code === "condition_fail" && country === "KR" ? "ncav_ratio" : undefined))}>
+                  <span><SlidersHorizontal size={15} /><b className="hidden lg:inline">{t("groupSettings")}</b></span>
+                </button>}
+              </div>;
+            })}
+          </div>
+        ) : <>
           <MobileOrderList className="lg:hidden"
             emptyMessage={loading ? t("loadingRecords") : t("noRecords")}
             columns={[t("mobileColReceipt1"), t("mobileColReceipt2")]}
@@ -245,39 +311,13 @@ export default function TradingActivityPanel({
               };
             })}
           />
-        ) : (
-          <div className="divide-y divide-[var(--service-line)] lg:hidden" data-mobile-row-list>
-            <div className={cn(styles.mobileResultsColumns, styles.mobileColumns)}><span>{t("mobileColResult1")}</span><span>{t("resultTimeKst")}</span><span /></div>
-            {empty && <p className="p-3 text-sm">{t("noTargetsShown")}</p>}
-            {shownStocks.map((stock, index) => {
-              const lr = getResult(stock);
-              const name = displayName(stock.symbol, stock.name);
-              const ncav = Number(stock.ncavRatio);
-              return <details key={`${stock.symbol}-${index}`} className="group/result">
-                <summary className={cn(styles.mobileResultsColumns, "min-h-11 cursor-pointer list-none leading-tight [&::-webkit-details-marker]:hidden")}>
-                  <span className="min-w-0 break-words"><b className="block text-sm">{name}</b><StatusBadge lr={lr} /></span>
-                  <span className="text-right text-xs font-semibold">{lr?.at ? fmtTime(t, lr.at).replace(/ KST$/, "") : "—"}</span>
-                  <ChevronDown size={14} aria-hidden="true" className="text-neutral-400 transition-transform group-open/result:rotate-180" />
-                </summary>
-                <div className="border-t border-[var(--service-line)] bg-[var(--service-panel-alt)] px-2 py-2 text-xs">
-                  <p>{stock.symbol} · {gmap.get(stock.group_id ?? "")?.name ?? "—"}</p>
-                  <p>{t("pointsLine", { ncav: Number.isFinite(ncav) ? `${ncav.toFixed(2)}×` : "—", amount: won(stock.token ?? 0) })}</p>
-                  {lr?.msg && <p className="break-words">{lr.msg}</p>}
-                </div>
-              </details>;
-            })}
-          </div>
-        )}
-        <div className="hidden overflow-x-auto lg:block" role="region" aria-label={receipts ? t("tableReceipts") : t("tableTargets")} tabIndex={0}>
+        <div className="hidden overflow-x-auto lg:block" role="region" aria-label={t("tableReceipts")} tabIndex={0}>
           <table className="w-full min-w-[680px] text-left">
-            <thead><tr>{(receipts
-              ? [t("colTimeKst"), t("colStock"), t("colGroupCurrent"), t("colSide"), t("colQty"), t("basePrice"), t("orderAmount"), t("pointsBeforeWon")]
-              : [t("colStock"), t("colGroup"), t("colLatestResult"), t("resultTimeKst"), "NCAV", t("colPointsWon")]
-            ).map((label, index) => <th key={label} scope="col" className={index >= 4 ? "text-right" : undefined}>{label}</th>)}</tr></thead>
+            <thead><tr>{[t("colTimeKst"), t("colStock"), t("colGroupCurrent"), t("colSide"), t("colQty"), t("basePrice"), t("orderAmount"), t("pointsBeforeWon")].map((label, index) => <th key={label} scope="col" className={index >= 4 ? "text-right" : undefined}>{label}</th>)}</tr></thead>
             <tbody className="divide-y divide-[var(--service-line)]">
-              {empty && <tr><td colSpan={receipts ? 8 : 6} className="p-3 text-center text-sm">{receipts ? t("noRecords") : t("noTargetsShown")}</td></tr>}
-              {loading && receipts && shownLogs.length === 0 && <tr><td colSpan={8} className="p-3 text-center text-sm">{t("loading")}</td></tr>}
-              {receipts ? shownLogs.map(({ log, code, day, name, group }, index) => {
+              {empty && <tr><td colSpan={8} className="p-3 text-center text-sm">{t("noRecords")}</td></tr>}
+              {loading && shownLogs.length === 0 && <tr><td colSpan={8} className="p-3 text-center text-sm">{t("loading")}</td></tr>}
+              {shownLogs.map(({ log, code, day, name, group }, index) => {
                 const timestamp = Number.isFinite(log.ts) ? timeFormatter.format(log.ts) : "—";
                 const amount = executionAmount(log);
                 const points = numericValue(log.remaining_token);
@@ -295,22 +335,11 @@ export default function TradingActivityPanel({
                     <td className="text-right">{points === null ? t("noRecord") : won(points)}</td>
                   </tr>
                 </Fragment>;
-              }) : shownStocks.map((stock, index) => {
-                const lr = getResult(stock);
-                const name = displayName(stock.symbol, stock.name);
-                const ncav = Number(stock.ncavRatio);
-                return <tr key={`${stock.symbol}-${index}`}>
-                  <td><b>{name}</b> {name !== stock.symbol && <span className="text-xs text-neutral-400">{stock.symbol}</span>}</td>
-                  <td>{gmap.get(stock.group_id ?? "")?.name ?? "—"}</td>
-                  <td>{lr?.msg ? <details><summary className="cursor-pointer"><StatusBadge lr={lr} /></summary><p className="max-w-sm break-words py-1 text-xs">{lr.msg}</p></details> : <StatusBadge lr={lr} />}</td>
-                  <td className="whitespace-nowrap">{lr?.at ? fmtTime(t, lr.at).replace(/ KST$/, "") : "—"}</td>
-                  <td className="text-right">{Number.isFinite(ncav) ? `${ncav.toFixed(2)}×` : "—"}</td>
-                  <td className="text-right font-semibold">{won(stock.token ?? 0)}</td>
-                </tr>;
               })}
             </tbody>
           </table>
         </div>
+        </>}
       </section>
     );
   }
@@ -366,16 +395,16 @@ export default function TradingActivityPanel({
           return <details key={`${stock.symbol}-${index}`} className="group/stock min-w-0 rounded-xl border border-neutral-200 px-3 dark:border-border-subtle-dark">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 dark:focus-visible:ring-neutral-400 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1 truncate text-sm font-bold">{displayName(stock.symbol, stock.name)}</span>
-              <span className="shrink-0"><StatusBadge lr={(stock as unknown as { last_result?: LastResult }).last_result} compact /></span>
+              <span className="shrink-0"><StatusBadge lr={stock.last_result} compact /></span>
               <span className="shrink-0 whitespace-nowrap text-xs font-bold tabular-nums text-neutral-900 dark:text-neutral-100">{won(stock.token ?? 0)}</span>
               <ChevronDown className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform group-open/stock:rotate-180" aria-hidden="true" />
             </summary>
             <div className="pb-3 pt-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="break-words text-sm font-bold">{displayName(stock.symbol, stock.name)}</p><p className="mt-0.5 break-words text-xs text-neutral-500 dark:text-neutral-400">{group?.name ?? "—"} · {t(group?.dca ? (group?.side === "sell" ? "kind.fixedSell" : "kind.fixedBuy") : (group?.side === "sell" ? "kind.normalSell" : "kind.normalBuy"))}</p></div>
-              <StatusBadge lr={(stock as unknown as { last_result?: LastResult }).last_result} />
+              <StatusBadge lr={stock.last_result} />
             </div>
-            <StatusDetail lr={(stock as unknown as { last_result?: LastResult }).last_result} />
+            <StatusDetail lr={stock.last_result} />
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs"><span className="text-neutral-500 dark:text-neutral-400">{t("currentPoints")}</span><strong className="break-all text-base tabular-nums text-neutral-900 dark:text-neutral-100">{won(stock.token ?? 0)}</strong></div>
             {group?.dca && unitKrw !== null && <div className="mt-2">
               <div className="flex flex-wrap justify-between gap-1 text-xs text-neutral-500 dark:text-neutral-400"><span>{t("oneShare")}</span><span>{points >= unitKrw ? t("shareBudget", { count: Math.floor(points / unitKrw) }) : t("moreNeeded", { amount: won(unitKrw - points) })}</span></div>
@@ -415,7 +444,7 @@ export default function TradingActivityPanel({
                         {grp?.name ?? "-"}
                       </span>
                     </td>
-                    <td className="px-3 py-2"><StatusBadge lr={(s as unknown as { last_result?: LastResult }).last_result} /><StatusDetail lr={(s as unknown as { last_result?: LastResult }).last_result} /></td>
+                    <td className="px-3 py-2"><StatusBadge lr={s.last_result} /><StatusDetail lr={s.last_result} /></td>
                     <td className="px-3 py-2 text-right text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">{Number.isFinite(ncav) ? `${ncav.toFixed(2)}x` : "-"}</td>
                     <td className="px-3 py-2 text-right text-xs font-bold text-neutral-800 dark:text-neutral-100 tabular-nums">{won(s.token ?? 0)}</td>
                   </tr>

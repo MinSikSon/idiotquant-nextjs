@@ -27,6 +27,7 @@ function editor(overrides: Record<string, unknown> = {}) {
     if (name === "./weightStrategyEditor") return { default: () => null };
     if (name !== "react") return require(name);
     return {
+      useEffect() {},
       useState(initial: unknown) { const index = cursor++; if (!(index in states)) states[index] = initial; return [states[index], (next: any) => { states[index] = typeof next === "function" ? next(states[index]) : next; }]; },
       useRef(initial: unknown) { const index = cursor++; return states[index] ??= { current: initial }; },
     };
@@ -237,4 +238,21 @@ test("POST 오류는 error·message·증권사 msg1과 평문 응답을 호환�
     });
     await assert.rejects(output.exports.postKoreaInvestmentRequest("/kr/capital/groups/group/update"), { message });
   }
+});
+
+test("미국 그룹의 보유 비중 변경은 직접 적용할 때만 저장한다", async () => {
+  const h = editor({ currency: "USD" });
+  h.change("종목당 최대 비중", "101");
+  assert.equal(h.button("변경사항 적용").props.disabled, true);
+  h.change("종목당 최대 비중", "12");
+  assert.equal(h.calls.length, 0);
+  await h.click("변경사항 적용");
+  assert.equal(h.calls[0].quant_rule.portfolio_weight, 12);
+});
+
+test("미국 그룹 기본값 복원은 종목당 최대 비중도 계좌값으로 되돌린다", async () => {
+  const h = editor({ currency: "USD", groupQuantRule: { portfolio_weight: 15 } });
+  h.click("조건·예산 기본값");
+  await h.click("변경사항 적용");
+  assert.equal(h.calls[0].quant_rule, null);
 });
