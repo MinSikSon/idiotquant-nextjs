@@ -563,11 +563,7 @@
       "notePassMin": "Passes down to {price} · {room} headroom",
       "noteFailMax": "Passes at {price} or below · {change} from now",
       "noteFailMin": "Passes at {price} or above · {change} from now",
-      "legendPass": "Passing price",
-      "legendGap": "Shortfall",
-      "legendNow": "Now {price}",
-      "edit": "Edit in screener →",
-      "treeTabs": "Build trees",
+      "edit": "Edit",
       "marketKR": "Korea",
       "marketUS": "US",
       "emptyText": "Save a build in the screener to see here whether this stock meets it, and at what price it would.",
@@ -1613,7 +1609,6 @@
     "kicker": "Free stock email",
     "intro": "Today's {count} stocks picked by my investment build",
     "myBuild": "My investment build",
-    "points": "Points spent",
     "today": "Today's {count} stocks",
     "byScore": "Highest build score first",
     "chartNote": "3 years of prices and fair values · Thick line is price, orange band is the fair value range (S-RIM·PER·NCAV)",
@@ -1623,7 +1618,8 @@
     "gap": "To fair value median",
     "top": "Top {percent}%",
     "pass": "Passed",
-    "quarter": "Q{quarter} ''{year}"
+    "quarter": "Q{quarter} ''{year}",
+    "buildMeta": "Korea · {points} points"
   },
   "pageTitle": {
     "home": "Morning Stock Email"
@@ -7820,9 +7816,8 @@
     "nodeSwitch": "Apply {name} filter",
     "treeReady": "Criteria available to add",
     "funnel": "Matching stocks by criteria",
-    "title": "Discovery Skills",
+    "title": "My build",
     "basePoints": "Preset · {points} pt",
-    "pointsUsed": "{points} points used",
     "overBudget": "This build is {points} points over your account limit. Lower skill levels to apply it.",
     "funnelStrategy": "+ Starting strategy",
     "buildName": "Criteria in use",
@@ -7956,7 +7951,9 @@
       "w52": "Orion",
       "china": "Canis Minor"
     },
-    "keystoneLockChip": "{count} locked"
+    "keystoneLockChip": "{count} locked",
+    "edit": "Edit",
+    "buildPoints": "{points} points"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",
@@ -7968,5 +7965,26 @@
     "toNext": "Lv.{level} · {xp} XP to next level",
     "levelUp": "Reached Lv.{level}! Build points +{points}",
     "useInScreener": "Use them in the screener now ›"
+  },
+  "sharedBuild": {
+    "title": "Investment build",
+    "noConditions": "A build with no conditions",
+    "kicker": "Investment build shared by a friend",
+    "marketKR": "Korea",
+    "marketUS": "US",
+    "points": "{points} points",
+    "count": "{count} stocks today",
+    "picks": "Today's top stocks in this build",
+    "byScore": "By build score",
+    "score": "{score} pts",
+    "failed": "Could not load stocks. Please try again shortly.",
+    "empty": "No stocks match this build today.",
+    "rest": "Sign up to see the other {count} stocks.",
+    "start": "Start with this build",
+    "mail": "Get free stock emails",
+    "foot": "Every day at 9 AM (Korea time), we email the top 5 stocks of your saved build with charts.",
+    "shareTitle": "Share this build",
+    "copied": "✓ Link copied. Paste it into any message.",
+    "copy": "Copy link"
   }
 }

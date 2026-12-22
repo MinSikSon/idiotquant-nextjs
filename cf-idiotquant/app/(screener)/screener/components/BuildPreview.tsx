@@ -11,10 +11,11 @@ export type PreviewStock = { ticker: string; name: string; score: number | null;
 
 export type PreviewMarket = { country: 'KR' | 'US'; label: string; stocks: PreviewStock[]; total: number | null };
 
-export function BuildRanking({ t, market, race, onOpen }: {
+export function BuildRanking({ t, market, race, fill, onOpen }: {
     t: BuildTranslate;
     market: PreviewMarket;
     race: RankStep[] | null;
+    fill?: boolean;
     onOpen: (country: PreviewMarket['country'], stock: PreviewStock) => void;
 }) {
     const [tab, setTab] = useState<'race' | 'list'>('race');
@@ -25,7 +26,7 @@ export function BuildRanking({ t, market, race, onOpen }: {
             </button>)}
         </div>}
         {race && tab === 'race'
-            ? <div className={styles.previewRace}><RankRace t={t} steps={race} size={Math.max(...race.map(step => step.stocks.length))} /></div>
+            ? <div className={styles.previewRace}><RankRace t={t} steps={race} fill={fill} size={Math.max(...race.map(step => step.stocks.length))} /></div>
             : market.stocks.length > 0 && <ol className={styles.previewList}>
                 {market.stocks.map((stock, index) => <li key={stock.ticker}>
                     <button type="button" onClick={() => onOpen(market.country, stock)}>
@@ -56,7 +57,7 @@ export function BuildPreview({ t, markets, race, onOpen, onShowAll, disabled }: 
             {markets.length === 1 ? <>
                 <p className={styles.previewCount}>{t('count')}<b className="tabular-nums">{shown(single.total)}</b></p>
                 {single.total === 0 && <p className={styles.previewEmpty}>{t('previewEmpty')}</p>}
-                <BuildRanking t={t} market={single} race={race} onOpen={onOpen} />
+                <BuildRanking t={t} market={single} race={race} fill onOpen={onOpen} />
                 {!!single.total && <button type="button" className="service-button mt-3 min-h-11 w-full px-4 text-sm font-semibold" disabled={disabled} onClick={() => onShowAll(single.country)}>
                     {t('previewAll', { count: shown(single.total) })}
                 </button>}

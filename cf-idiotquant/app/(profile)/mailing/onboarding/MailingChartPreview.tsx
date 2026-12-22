@@ -2,16 +2,20 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { buildTreeView, EMPTY_BUILD, spentPoints, BUILD_POINTS } from "@/app/(screener)/screener/build";
+import { buildTreeView, EMPTY_BUILD } from "@/app/(screener)/screener/build";
+import { BuildCard } from "@/app/(screener)/screener/components/BuildCard";
+import { useRecipeText } from "@/app/(screener)/screener/components/useRecipeText";
+import { PROGRESSION_RECIPE, recipePoints, takeStar } from "@/app/(screener)/screener/discovery";
 import { useBuildText } from "@/app/(screener)/screener/buildText";
 import { latestCompletedQuarter, seoulDate } from "@/lib/utils/newsletterValuation";
 import { sampleSnapshots, sampleStocks } from "./historySample";
-import { BuildTree, Pips } from "./BuildTree";
+import { Pips } from "./BuildTree";
 import styles from "./mailing.module.css";
 
 const build = { ...EMPTY_BUILD, pbr: 2, per: 2, ncav: 2, profit: 1 };
-const trees = buildTreeView(build);
-const nodes = new Map(trees.flatMap(tree => tree.tiers.flat()).map(node => [node.id, node]));
+const recipe = (["pbr.2", "per.2", "ncav.2", "profit.1"] as const)
+    .reduce((taken, star) => takeStar(taken, star, Infinity, "KR"), PROGRESSION_RECIPE);
+const nodes = new Map(buildTreeView(build).flatMap(tree => tree.tiers.flat()).map(node => [node.id, node]));
 const picks = [
     { stock: sampleStocks[0], score: 96, tops: [4, 12, 21] },
     { stock: sampleStocks[1], score: 91, tops: [9, 15, 33] },
@@ -58,7 +62,7 @@ export default function MailingChartPreview() {
     const buildText = useBuildText("KR");
     const first = stocks[0].quarters[0].date;
     const quarter = (date: string) => t("quarter", { year: date.slice(2, 4), quarter: quarterOf(date) });
-    const spent = spentPoints(build);
+    const { name: buildName } = useRecipeText("KR", recipe);
     return (
         <article className={styles.chartMail} aria-label={t("label")}>
             <p className={styles.mailSubject}>{t("subject", { count: stocks.length })}</p>
@@ -66,20 +70,14 @@ export default function MailingChartPreview() {
                 <header className={styles.mailHeading}>
                     <div>
                         <p>{t("kicker")} · {t("period", { startYear: first.slice(0, 4), startQuarter: quarterOf(first), endYear: end.slice(0, 4), endQuarter: quarterOf(end) })}</p>
-                        <h2><mark>{buildText.buildName(build)}</mark></h2>
+                        <h2><mark>{buildName}</mark></h2>
                         <p>{t("intro", { count: stocks.length })}</p>
                     </div>
                     <Image src="/images/onboarding/newsletter-coyote.webp" width={50} height={55} alt="" />
                 </header>
 
-                <section className={styles.mailBuild} aria-label={t("myBuild")}>
-                    <div className={styles.mailBuildHead}>
-                        <h3>{t("myBuild")}</h3>
-                        <p>{t("points")} <span aria-label={`${spent}/${BUILD_POINTS}`}>{Array.from({ length: BUILD_POINTS }, (_, i) =>
-                            <i key={i} aria-hidden="true" data-on={i < spent} />)}</span></p>
-                    </div>
-                    <BuildTree trees={trees.map(tree => ({ ...tree, ...buildText.tree(tree.id),
-                        tiers: tree.tiers.map(tier => tier.map(node => ({ ...node, icon: buildText.icon(node.id) }))) }))} />
+                <section aria-label={t("myBuild")}>
+                    <BuildCard country="KR" recipe={recipe} meta={t("buildMeta", { points: recipePoints(recipe) })} nameless />
                 </section>
 
                 <h3 className={styles.mailToday}>{t("today", { count: stocks.length })} <small>{t("byScore")}</small></h3>

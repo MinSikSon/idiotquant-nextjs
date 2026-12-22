@@ -12,6 +12,7 @@
   --star-lock: #c2410c;
   --star-hatch: rgb(225 226 220 / 70%);
   --star-hatch-line: #b9bbb1;
+  position: relative;
   margin-top: 12px;
 }
 :global(.dark) .map {
@@ -71,11 +72,19 @@
 .node[data-node="off"] .level, .node[data-node="blocked"] .level, .node[data-node="off"][data-size="big"] .name { fill: var(--star-dim); font-weight: 400; }
 .node[data-node="on"] .level { font-weight: 700; }
 
-.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.actions { position: absolute; inset: auto 8px 8px; display: flex; justify-content: flex-end; gap: 6px; pointer-events: none; }
+.actions > * { pointer-events: auto; }
 
 @media (min-width: 768px) {
-  .viewport { height: 760px; cursor: default; touch-action: auto; }
-  .actions { display: none; }
+  .viewport { height: 760px; touch-action: auto; }
+}
+@media (max-width: 767px) {
+  .viewport { height: max(320px, calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px) - 268px)); border-inline: 0; border-radius: 0; }
+  .svg { height: calc(100% - 56px); }
+}
+@media (min-width: 1280px) {
+  .map { height: 100%; margin-top: 0; }
+  .viewport { height: 100%; border: 0; border-radius: 0; }
 }
 
 .gainArea { fill: var(--star-gain); stroke: var(--star-gain); stroke-width: 34; stroke-linejoin: round; stroke-linecap: round; opacity: .2; }

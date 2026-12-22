@@ -7,8 +7,8 @@ import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, discoveryTitle, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
+    discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { starNode, starNodeId, starPath, type StarNodeId } from '../starBuild';
 import { ROUTE_TERMINALS } from '../starRoutes';
@@ -91,8 +91,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const changes = pendingRecipe ? skills.filter(skill => conditionLevel(pendingRecipe.build, skill.id) > conditionLevel(recipe.build, skill.id)) : [];
     const previewDropped = pendingRecipe && droppedFor?.(recipe, pendingRecipe);
     const routeId = selectedStar && ROUTE_TERMINALS[selectedStar as keyof typeof ROUTE_TERMINALS];
-    const title = (build: DiscoveryRecipe['build']) =>
-        discoveryTitle(build, recipe.keystone ? keystoneName(recipe.keystone) : recipe.strategy && strategyText(recipe.strategy), tree => words.tree(tree).label, t('unnamed'));
 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
@@ -195,8 +193,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             onReset: recipe.progression ? () => { setSelectedStar(null); onChange({ ...PROGRESSION_RECIPE }); } : undefined,
             resets,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
-            title,
-            sharePath: build => `/screener?r=${discoveryCode(country, { ...recipe, build })}`,
+            title: build => recipeTitle({ ...recipe, build }, t, strategyText),
+            sharePath: build => `/build?r=${discoveryCode(country, { ...recipe, build })}`,
             funnel: build => discoverySteps({ ...recipe, build }).map((step, index) => ({
                 label: step.tree ? t('funnelTree', { tree: words.tree(step.tree).label }) : index ? t('funnelStrategy') : t('funnelAll'),
                 count: countFor(step.recipe),
