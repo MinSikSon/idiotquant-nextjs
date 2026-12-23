@@ -684,9 +684,6 @@
     "\"회사의 순자산을 한 주 가격과 비교합니다.\"",
     "\"회사의 자기자본에 자기자본이익률(ROE)을 투자자가 기대하는 수익률로 나눈 비율을 적용합니다. 기대 수익률 7.5·8.0·8.5%를 각각 비교합니다.\""
   ],
-  "app/(watchlist)/watchlist/WatchlistScreen.tsx": [
-    "\"스캔 기준가\""
-  ],
   "components/balance/balanceKrView.tsx": [
     "\"매수\"",
     "\"매수\""
