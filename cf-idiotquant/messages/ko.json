@@ -7958,8 +7958,8 @@
     "tradingOff": "자동매매 꺼짐",
     "tradingChecking": "자동매매 상태 확인 중",
     "noRun": "아직 판정 전",
-    "checkedAt": "{time} 판정",
-    "nextAt": "다음 {time}",
+    "checkedAt": "판정 <clock>{time}</clock>",
+    "nextAt": "다음 <clock>{time}</clock>",
     "status": {
       "pending": "미체결",
       "off": "꺼짐",

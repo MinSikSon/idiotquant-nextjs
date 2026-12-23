@@ -7958,8 +7958,8 @@
     "tradingOff": "自動売買オフ",
     "tradingChecking": "自動売買の状態を確認中",
     "noRun": "未判定",
-    "checkedAt": "{time} 判定",
-    "nextAt": "次回 {time}",
+    "checkedAt": "<clock>{time}</clock> 判定",
+    "nextAt": "次回 <clock>{time}</clock>",
     "status": {
       "pending": "未約定",
       "off": "オフ",

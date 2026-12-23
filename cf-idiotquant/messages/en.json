@@ -7958,8 +7958,8 @@
     "tradingOff": "Auto-trading off",
     "tradingChecking": "Checking auto-trading",
     "noRun": "Not checked yet",
-    "checkedAt": "Checked {time}",
-    "nextAt": "next {time}",
+    "checkedAt": "Checked <clock>{time}</clock>",
+    "nextAt": "next <clock>{time}</clock>",
     "status": {
       "pending": "Open order",
       "off": "Off",
