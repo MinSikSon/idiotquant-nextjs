@@ -7899,17 +7899,16 @@
         "china": "중국 기업 제외",
         "graham": "PER×PBR 22.5",
         "tax": "법인세 납부"
-      }
+      },
+      "off": "꺼 둔 조건이에요. 내 성에서 다시 켤 수 있어요."
     },
     "hero": {
       "gearLands": "{name} 땅",
       "showLand": "{name} 땅 보기",
-      "swordNext": "다음 검까지 {count}곳",
+      "swordNext": "레벨 {level}에 다음 검",
       "swordDone": "마지막 검이에요",
       "swordGrowth": "검의 성장",
-      "grow": "땅 넓히러 가기",
-      "swordFound": "검을 얻었어요",
-      "swordRaised": "검이 변했어요",
+      "swordHint": "로그인하고 하루 한 번 접속하면 레벨이 올라요.",
       "gear": {
         "pbr": {
           "name": "헐값 투구",
@@ -8001,10 +8000,12 @@
       "strategy": "전략"
     },
     "castle": {
-      "conditions": "적용된 조건 {count}개",
-      "back": "빼면 돌아오는 종목",
-      "empty": "아직 적용된 조건이 없어요.\n옆 땅을 점령하면 여기에 건물이 서요.",
-      "building": "{name} 건물"
+      "conditions": "점령한 조건 {count}개",
+      "empty": "아직 점령한 조건이 없어요.\n옆 땅을 점령하면 여기에 건물이 서요.",
+      "building": "{name} 건물",
+      "lands": "점령한 땅 {count}곳",
+      "used": "{count}개 사용",
+      "use": "{name} 조건 사용"
     },
     "relics": {
       "ncav": {

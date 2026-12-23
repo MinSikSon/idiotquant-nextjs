@@ -117,7 +117,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     }
     const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
-    const title = recipeTitle(recipe, t, strategyText);
     const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); setSelectedStar(land as StarNodeId); };
     const [seenLand, setSeenLand] = useState(landRequest);
     if (landRequest !== seenLand) {
@@ -164,17 +163,16 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 keystoneName,
                 keystone: (id, state) => landLabel(keystoneName(id), state),
             }} />
-            {castleOpen && <CastleSheet t={t} title={title} count={total === null ? null : t('starCountAfter', { count: total })}
-                rows={castleBuildings(country, recipe).map(({ land, skill, level, without }) => {
-                    const back = total === null ? null : totalFor(without);
-                    return { land, name: words.levelLabel(skill, level - 1), back: back === null ? null : back - total! };
-                })}
+            {castleOpen && <CastleSheet t={t} title={t('castle.lands', { count: recipePoints(recipe) })} count={total === null ? null : t('starCountAfter', { count: total })}
+                rows={castleBuildings(country, recipe).map(({ land, skill, level, on }) => ({ land, condition: skill.id, name: words.levelLabel(skill, level - 1), on }))}
+                onSwitch={(id, on) => onChange(applyDiscoveryLevel(recipe, id, on ? conditionLevel(recipe.build, id) : 0))}
                 onPick={pickLand} onClose={() => setCastleOpen(false)} />}
             {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">
                 <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setSelectedStar(null)}>
                     <h3 id="star-investment-title">{words.levelLabel(selectedSkill, selected.level - 1)}</h3>
                 </SheetHead>
                 <p className={styles.desc}>{words.skillDesc(selected.condition)}</p>
+                {recipe.applied?.[selected.condition] === 0 && <p className={styles.desc}>{t('land.off')}</p>}
                 {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('land.owned')}</p>
                     : pendingRecipe ? <>
                         {countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`}>{countChanges.map(change => <span key={change.label}>

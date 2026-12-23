@@ -47,7 +47,7 @@ import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { HeroPanel } from "./components/HeroPanel";
 import type { StarNodeId } from './starBuild';
-import { HeroTransform, RelicFound, SkillToast, SwordToast } from "./components/RelicFound";
+import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
@@ -56,7 +56,7 @@ import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -462,8 +462,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return params;
     }, [rawSearchParams]);
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
-    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
-    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : null);
+    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
+    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
     const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; recipes: DiscoveryRecipe[] }>({ country: null, recipes: [] });
     const resultsRef = useRef<HTMLDivElement>(null);
     const [resultsOpen, setResultsOpen] = useState(false);
@@ -1022,7 +1022,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
                 const restored = saved && readDiscoveryCode(saved.code);
                 if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                    setDraftRecipe(alwaysActiveRecipe(restored.recipe));
+                    setDraftRecipe(switchedRecipe(restored.recipe));
                     setCountry(restored.country);
                     setBothMarkets(saved.view === 'both');
                 }
@@ -1046,7 +1046,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const restored = readDiscoveryCode(savedBuild.data.build.code);
         if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
             setCountry(restored.country);
-            setDraftRecipe(alwaysActiveRecipe(restored.recipe));
+            setDraftRecipe(switchedRecipe(restored.recipe));
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
@@ -1058,7 +1058,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
             const restored = saved && readDiscoveryCode(saved.code);
             if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                next = alwaysActiveRecipe(restored.recipe);
+                next = switchedRecipe(restored.recipe);
                 nextCountry = restored.country;
                 nextView = saved.view === 'both';
             }
@@ -1580,7 +1580,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             onShowAll={applyRecipe} />
                     </div>
                     {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(current => ({ ...current, skill: undefined }))} />}
-                    {!spoils.skill && spoils.sword && <SwordToast t={discoveryText} level={spoils.sword} onEnd={() => setSpoils(current => ({ ...current, sword: undefined }))} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
                     {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}

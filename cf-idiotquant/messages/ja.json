@@ -7899,17 +7899,16 @@
         "china": "中国企業を除外",
         "graham": "PER×PBR 22.5",
         "tax": "法人税あり"
-      }
+      },
+      "off": "オフにした条件です。自分の城でまたオンにできます。"
     },
     "hero": {
       "gearLands": "{name}の土地",
       "showLand": "{name}の土地を見る",
-      "swordNext": "次の剣まであと{count}か所",
+      "swordNext": "レベル{level}で次の剣",
       "swordDone": "最後の剣です",
       "swordGrowth": "剣の成長",
-      "grow": "土地を広げに行く",
-      "swordFound": "剣を手に入れました",
-      "swordRaised": "剣が変わりました",
+      "swordHint": "ログインして1日1回アクセスするとレベルが上がります。",
       "gear": {
         "pbr": {
           "name": "割安の兜",
@@ -8001,10 +8000,12 @@
       "strategy": "戦略"
     },
     "castle": {
-      "conditions": "適用中の条件 {count}個",
-      "back": "外すと戻る銘柄",
-      "empty": "まだ適用された条件がありません。\n隣の土地を占領すると、ここに建物が建ちます。",
-      "building": "{name}の建物"
+      "conditions": "占領した条件 {count}個",
+      "empty": "まだ占領した条件がありません。\n隣の土地を占領すると、ここに建物が建ちます。",
+      "building": "{name}の建物",
+      "lands": "占領した土地 {count}か所",
+      "used": "{count}個使用",
+      "use": "{name}の条件を使う"
     },
     "relics": {
       "ncav": {

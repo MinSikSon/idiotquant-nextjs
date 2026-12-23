@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { ConditionId } from '../build';
 import type { BuildTranslate } from '../buildWords';
 import { landImage } from '../land/images';
 import { SCENE_HEIGHT, SCENE_SLOTS, SCENE_WIDTH, drawTown, townGround } from '../land/town';
@@ -12,14 +13,15 @@ const RISE_DELAY_MS = 260;
 const RISE_STEP_MS = 90;
 const RISE_MS = 260;
 
-export type CastleRow = { land: LandId; name: string; back: number | null };
+export type CastleRow = { land: LandId; condition: ConditionId; name: string; on: boolean };
 
-export function CastleSheet({ t, title, count, rows, onPick, onClose }: {
+export function CastleSheet({ t, title, count, rows, onPick, onSwitch, onClose }: {
     t: BuildTranslate;
     title: string;
     count: string | null;
     rows: CastleRow[];
     onPick: (land: LandId) => void;
+    onSwitch: (condition: ConditionId, on: boolean) => void;
     onClose: () => void;
 }) {
     const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,7 +44,6 @@ export function CastleSheet({ t, title, count, rows, onPick, onClose }: {
         return () => cancelAnimationFrame(frame);
     }, [lands]);
 
-    const showsBack = rows.some(row => row.back !== null);
     return <WoodSheet label={t('land.castle')} closeLabel={t('close')} onClose={onClose}>
         <p className={styles.townName}><strong>{title}</strong>{count}</p>
         <div className={styles.town}>
@@ -51,9 +52,10 @@ export function CastleSheet({ t, title, count, rows, onPick, onClose }: {
                 style={{ left: `${(SCENE_SLOTS[index].x - 16) / SCENE_WIDTH * 100}%`, top: `${(SCENE_SLOTS[index].y - 28) / SCENE_HEIGHT * 100}%` }} />)}
         </div>
         {rows.length ? <>
-            <p className={styles.townHead}>{t('castle.conditions', { count: rows.length })}{showsBack && <span>{t('castle.back')}</span>}</p>
-            <ul className={styles.townRows}>{rows.map(({ land, name, back }) => <li key={land}>
-                <button type="button" onClick={() => onPick(land)}><img alt="" src={landImage(land)} />{name}{back !== null && <b>{back.toLocaleString()}</b>}</button>
+            <p className={styles.townHead}>{t('castle.conditions', { count: rows.length })}<span>{t('castle.used', { count: rows.filter(row => row.on).length })}</span></p>
+            <ul className={styles.townRows}>{rows.map(({ land, condition, name, on }) => <li key={land} data-off={!on || undefined}>
+                <button type="button" onClick={() => onPick(land)}><img alt="" src={landImage(land)} />{name}</button>
+                <button type="button" role="switch" aria-checked={on} aria-label={t('castle.use', { name })} onClick={() => onSwitch(condition, !on)} />
             </li>)}</ul>
         </> : <p className={styles.townEmpty}>{t('castle.empty')}</p>}
     </WoodSheet>;
