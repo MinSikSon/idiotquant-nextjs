@@ -1,3 +1,4 @@
+import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
 import { bagPicture, heroPicture, relicPicture, woodPicture, type Picture } from './relics';
@@ -38,6 +39,10 @@ function landPicture(id: LandId): Picture {
     }) };
 }
 
+export const seaImage = () => cached('sea', () => ({ width: SEA_WIDTH, height: SEA_HEIGHT, pixels: Array.from({ length: SEA_WIDTH * SEA_HEIGHT }, (_, index) => {
+    const x = index % SEA_WIDTH, y = Math.floor(index / SEA_WIDTH);
+    return { x, y, color: seaColor(x, y) };
+}) }));
 export const landImage = (id: LandId) => cached(`land:${id}`, () => landPicture(id));
 export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () => relicPicture(id));
 export const heroImage = () => cached('hero', heroPicture);

@@ -3,7 +3,9 @@ import test from "node:test";
 import { applyDiscovery, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { drawLand } from "../app/(screener)/screener/land/scene.ts";
+import { landArt } from "../app/(screener)/screener/land/terrain.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
 import { heroSkills, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
@@ -93,4 +95,16 @@ test("메뉴 지도는 고른 땅과 키스톤만 점령한 땅으로 그리고 
 test("메뉴 지도는 국내 빌드에서 미국 전용 땅을 숨긴다", () => {
     assert.ok(previewScene("KR", recipeWith("pbr.1")).hidden.has("adr.1"));
     assert.equal(previewScene("US", recipeWith("pbr.1")).hidden.size, 0);
+});
+
+test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 회색이다", () => {
+    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4), none = new Set<LandId>();
+    const owned = new Set<LandId>(["root", "pbr.1"]), failed = new Set<LandId>(["per.1"]);
+    drawLand({ data }, landArt(), { owned, reachable: failed, hidden: none, locked: none, path: none, selected: null, hero: null });
+    const colored = (id: LandId) => {
+        const { x, y } = landCenter(id);
+        return Array.from({ length: 100 }, (_, index) => ((y - 5 + Math.floor(index / 10)) * LAND_WIDTH + x - 5 + index % 10) * 4)
+            .some(at => Math.max(data[at], data[at + 1], data[at + 2]) - Math.min(data[at], data[at + 1], data[at + 2]) > 20);
+    };
+    assert.deepEqual(LAND_IDS.filter(colored).sort(), ["pbr.1", "root"]);
 });

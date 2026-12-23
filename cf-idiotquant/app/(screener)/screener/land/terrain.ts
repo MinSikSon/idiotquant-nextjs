@@ -28,7 +28,6 @@ const TERRAIN: Partial<Record<LandFamily, Terrain>> = {
 const terrainOf = (id: LandId): Terrain => TERRAIN[landFamily(id)] ?? 'beach';
 
 const SEA: Color = [13, 14, 18];
-const FOAM: Color = [120, 120, 130];
 const TRUNK: Color = [70, 42, 20];
 const ROAD = hex('#b98250');
 const SNOW: Color = [240, 246, 255];
@@ -82,7 +81,7 @@ function paintLand(): LandArt {
         const land = nearestLand(
             x + (noise(x / 9, y / 9, 1) - .5) * 13 + (hash(x, y, 5) - .5) * 4,
             y + (noise(x / 9, y / 9, 2) - .5) * 13 + (hash(x, y, 6) - .5) * 4);
-        if (land < 0) { put(x, y, hash(x, y, 9) > .996 ? FOAM : SEA, land); continue; }
+        if (land < 0) { put(x, y, SEA, land); continue; }
         const terrain = terrainOf(LAND_IDS[land]), ground = GROUND[terrain], grain = hash(x, y, 3);
         const crack = terrain === 'lava' && Math.abs(noise(x / 6, y / 6, 8) - .5) < .035;
         put(x, y, crack ? shade(ground[3], grain * .3 - .1)

@@ -1,7 +1,6 @@
 .layout { color: var(--service-ink); }
-.sky { border-block: 1.5px solid var(--service-ink); background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel); overflow: hidden; }
-.sky > :not(svg) { padding-block: 12px; }
-.skyWide { display: none !important; }
+.land { border-block: 1.5px solid var(--service-ink); background: var(--service-panel); overflow: hidden; }
+.landWide { display: none !important; }
 .info { display: grid; gap: 14px; padding: 14px 12px 24px; }
 .kicker { color: var(--service-muted); font-size: .8125rem; }
 .name { margin: .25rem 0; font-size: 1.75rem; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
@@ -28,20 +27,22 @@
 .shareUrl { min-height: 2.5rem; margin-top: .5rem; padding: .5rem .75rem; border: 1px solid var(--service-line); border-radius: 10px; font-family: ui-monospace, monospace; font-size: .8125rem; word-break: break-all; user-select: all; }
 .shareDone { margin-top: .5rem; color: var(--service-accent-ink); font-size: .8125rem; font-weight: 700; }
 
-:global(.dark) .sky { border-color: rgb(255 255 255 / 14%); background: #161b2f; }
+:global(.dark) .land { border-color: rgb(255 255 255 / 14%); }
 :global(.dark) .name mark { padding: 0; background: transparent; color: #ffd27a; }
 
 @media (min-width: 768px) {
   .layout { max-width: 720px; margin: 0 auto; padding: 16px 24px; }
-  .sky { border: 1.5px solid var(--service-ink); border-radius: 14px; }
+  .land { border: 1.5px solid var(--service-ink); border-radius: 14px; }
   .info { padding: 16px 0; }
 }
+:global(.desktop-workspace):has(.layout) { --desktop-workspace-width: 100%; }
+:global(.desktop-workspace):has(.layout) :global(.navigation-header) :global(.navigation-main) { max-width: none; }
 @media (min-width: 1280px) {
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; max-width: none; min-height: 600px; height: calc(100dvh - var(--navigation-h, 48px)); padding: 16px 20px; }
-  .sky { display: grid; min-height: 0; place-items: center; }
-  .sky > :not(svg) { width: min(720px, 100%); padding: 24px; }
-  .skyNarrow { display: none !important; }
-  .skyWide { display: block !important; height: 100%; min-height: 0; }
+  .land { display: grid; min-height: 0; place-items: center; }
+  .landNarrow { display: none !important; }
+  .landWide { display: block !important; width: 100%; height: 100%; }
+  .landWide > * { width: 100%; height: 100% !important; object-fit: cover; }
   .info { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow-y: auto; }
   .info > * { flex-shrink: 0; }
   .actions { position: sticky; bottom: 0; margin-top: auto; padding-top: 8px; background: var(--service-canvas); }

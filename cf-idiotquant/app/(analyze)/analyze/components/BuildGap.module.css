@@ -1,5 +1,5 @@
 section.card { margin: 0 0 16px; padding: 0; border: 0; border-radius: 0; background: none; }
-.sky { margin: 0 auto; max-width: 560px; }
+.land { margin: 0 auto; max-width: 560px; }
 .lead { display: grid; gap: 2px; margin: 4px 0 10px; font-size: 1.0625rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .lead mark { background: linear-gradient(transparent 60%, var(--build-mark) 60%); color: inherit; }
 .cta, .src a { font-weight: 800; color: var(--build-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -27,7 +27,7 @@ section.card { margin: 0 0 16px; padding: 0; border: 0; border-radius: 0; backgr
 
 section.card[data-desktop] { margin: 0; padding: 8px 12px; }
 section.card[data-desktop]:has(.verdict) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 20px; }
-.card[data-desktop] .sky { align-self: center; max-height: 250px; }
+.card[data-desktop] .land { align-self: center; max-height: 250px; }
 .card[data-desktop] .verdict { display: flex; flex-direction: column; min-height: 0; max-height: 250px; }
 .card[data-desktop] .lead { margin: 0 0 6px; font-size: .9375rem; line-height: 1.4; }
 .card[data-desktop] .checks { overflow-y: auto; }

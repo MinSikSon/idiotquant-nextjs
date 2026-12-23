@@ -7649,7 +7649,7 @@
         "name": "퀄리티",
         "source": "MSCI · Quality Indexes Methodology (2014)",
         "description": "자기자본으로 높은 이익을 내는 흑자 기업을 찾습니다.",
-        "detail": "MSCI는 ROE, 부채비율, 이익 변동성을 함께 고려합니다. 이 별자리는 ROE 15% 이상과 흑자를 사용합니다."
+        "detail": "MSCI는 ROE, 부채비율, 이익 변동성을 함께 고려합니다. 이 전략은 ROE 15% 이상과 흑자를 사용합니다."
       },
       "balanced_value": {
         "name": "균형가치",
@@ -7859,16 +7859,6 @@
     "ticketMissing": "{points}포인트 더",
     "ticketStart": "출발",
     "ticketMyBuild": "내 빌드",
-    "constellations": {
-      "mktcap": "바다뱀",
-      "roe": "용",
-      "per": "큰곰",
-      "pbr": "페르세우스",
-      "liquid": "쌍둥이",
-      "ncav": "전갈",
-      "w52": "오리온",
-      "china": "작은개"
-    },
     "keystoneLockChip": "{count}계열 잠김",
     "edit": "고치기",
     "buildPoints": "{points}포인트",

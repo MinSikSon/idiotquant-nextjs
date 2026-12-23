@@ -1,18 +1,15 @@
-.sky { --sky-ink: var(--service-ink); --sky-dim: var(--service-line); --sky-paper: var(--service-panel); --sky-fail: var(--service-action); display: block; width: 100%; height: auto; font-family: inherit; }
-:global(.dark) .sky { --sky-ink: #f5c84b; --sky-dim: #3a4258; --sky-paper: #161b2f; --sky-fail: #ff8a65; }
-.sky line { stroke: var(--sky-dim); stroke-linecap: round; }
-.sky line[data-on="true"] { stroke: var(--sky-ink); }
-.sky circle { fill: var(--sky-ink); stroke: var(--sky-ink); }
-.sky [data-star="off"] { fill: var(--sky-paper); stroke: var(--sky-dim); }
-.sky [data-star="root"] { fill: var(--sky-paper); }
-.sky [data-star="fail"] { fill: var(--sky-fail); }
-.sky text { fill: var(--service-ink); stroke: var(--sky-paper); paint-order: stroke; font-weight: 800; }
-
+@font-face { font-family: "Galmuri11"; src: url("../land/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.snapshot { position: relative; overflow: hidden; background: #18191e; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
+.snapshot canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.snapshot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.snapshot text { fill: #ffdc5e; stroke: #0c0c10; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font-size: 12px; text-anchor: middle; }
+.snapshot text[data-failed] { fill: #ff9a6b; }
 .card { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border: 1.5px solid var(--service-ink); border-radius: 14px; background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel); color: var(--service-ink); }
+.card > .snapshot { border: 2px solid var(--service-ink); }
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cardHead mark { background: linear-gradient(transparent 60%, rgb(var(--service-action-rgb) / 45%) 60%); color: inherit; }
 .cardHead :is(a, button) { min-height: 44px; margin-block: -8px; flex-shrink: 0; padding: 0 2px; border: 0; background: none; box-shadow: none; color: inherit; font-size: .875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .cardMeta { color: var(--service-muted); font-size: .8125rem; }
 .cardConditions { margin-top: 2px; font-size: .875rem; font-weight: 600; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-:global(.dark) .card { border-color: rgb(255 255 255 / 14%); background: #161b2f; }
+:global(.dark) .card, :global(.dark) .card > .snapshot { border-color: rgb(255 255 255 / 14%); }
 :global(.dark) .cardHead mark { background: none; color: #ffd27a; }

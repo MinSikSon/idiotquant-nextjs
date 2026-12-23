@@ -6,6 +6,8 @@ import type { KeystoneId } from '../discovery';
 import { STAR_GRAPH } from '../starGraph';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
 import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, keystoneLand, landCenter, type LandId, type Point } from '../land/grid';
+import { seaImage } from '../land/images';
+import { SEA_WIDTH } from '../land/sea';
 import { drawLand, type LandScene } from '../land/scene';
 import { landArt } from '../land/terrain';
 import styles from './land.module.css';
@@ -49,6 +51,9 @@ export type LandMapLabels = {
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const held = ({ x, y, zoom }: View): View => ({ x: clamp(x, 0, LAND_WIDTH), y: clamp(y, 0, LAND_HEIGHT), zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) });
+const within = (at: number, whole: number, shown: number) => shown >= whole ? whole / 2 : clamp(at, shown / 2, whole - shown / 2);
+const inFrame = (view: View, { width, height }: Size): View => width < 768 ? view
+    : { ...view, x: within(view.x, LAND_WIDTH, width / PIXEL / view.zoom), y: within(view.y, LAND_HEIGHT, height / PIXEL / view.zoom) };
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
 const familyTop = (condition: ConditionId) => STAR_NODES.filter(node => node.condition === condition).map(node => landCenter(node.id))
     .reduce((best, point) => point.y < best.y ? point : best);
@@ -111,7 +116,8 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         const zoom = clamp(Math.min(width / PIXEL / (area.width + HOME_MARGIN), height / PIXEL / (area.height + HOME_MARGIN)), READABLE_ZOOM, 1);
         return held({ x: area.x + (width < 768 ? TOOL_COLUMN / 4 / zoom / PIXEL : 0), y: area.y, zoom });
     };
-    const view = moved ?? (size && home(size));
+    const wanted = moved ?? (size && home(size));
+    const view = wanted && size && inFrame(wanted, size);
     if (seen.ownedKey !== ownedKey || seen.selected !== selected) {
         setSeen({ owned, ownedKey, selected });
         if (selected && selected !== seen.selected && size && view) {
@@ -228,7 +234,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const corner = toScreen({ x: 0, y: 0 });
 
     return <div className={styles.map}>
-        <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+        <div ref={bindBox} className={styles.viewport} style={view && size ? { backgroundImage: `url(${seaImage()})`, backgroundSize: `${SEA_WIDTH * scale}px`, backgroundPosition: `${Math.round(corner.x)}px ${Math.round(corner.y)}px` } : undefined} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <canvas ref={canvas} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={styles.land}
                 style={{ transform: `translate(${Math.round(corner.x)}px, ${Math.round(corner.y)}px) scale(${scale})` }} />

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ConditionId } from '@/app/(screener)/screener/build';
 import { buildWords } from '@/app/(screener)/screener/buildWords';
 import { discoverySkillsFor, readDiscoveryCode, type DiscoveryRecipe } from '@/app/(screener)/screener/discovery';
-import { BuildSky } from '@/app/(screener)/screener/components/BuildSky';
+import { LandSnapshot } from '@/app/(screener)/screener/components/LandSnapshot';
 import { useDiscoveryText } from '@/app/(screener)/screener/components/DiscoveryEditor';
 import { useRecipeText } from '@/app/(screener)/screener/components/useRecipeText';
 import buildStyles from '@/app/(screener)/screener/components/build.module.css';
@@ -90,8 +90,8 @@ export function BuildGapSummary({ country, loaded, loggedIn }: { country: Countr
     );
 }
 
-const SKY = { width: 366, height: 240 };
-const DESKTOP_SKY = { width: 560, height: 250 };
+const LAND = { width: 366, height: 240 };
+const DESKTOP_LAND = { width: 560, height: 250 };
 
 export function BuildGap({ country, loaded, desktop }: {
     country: Country;
@@ -186,8 +186,8 @@ function GapResult({ country, loaded, desktop, className }: {
 
     return (
         <section className={className} data-desktop={!!desktop || undefined} aria-label={t('title')}>
-            <BuildSky className={styles.sky} recipe={recipe} {...(desktop ? DESKTOP_SKY : SKY)} label={words.icon}
-                state={new Map(judged.map(check => [check.skill, check.pass ? 'pass' : 'fail']))} />
+            <LandSnapshot className={styles.land} country={country} recipe={recipe} {...(desktop ? DESKTOP_LAND : LAND)} labels
+                failed={new Set(judged.filter(check => !check.pass).map(check => check.skill))} />
             <div className={styles.verdict}>
                 <p className={styles.lead}>
                     <b><mark>{name}</mark> {t('count', { passed: passed.length, total: judged.length })}</b>
