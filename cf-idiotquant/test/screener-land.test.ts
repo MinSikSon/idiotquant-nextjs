@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { applyDiscovery, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
+import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { landArt, terrainOf } from "../app/(screener)/screener/land/terrain.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
+import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { heroGear, heroSkills, heroStance, heroSword, raisedSkill, skillLands, SWORD_LANDS } from "../app/(screener)/screener/land/skills.ts";
+import { heroGear, heroSkills, heroStance, heroSword, raisedSkill, skillLands, SWORD_LEVELS } from "../app/(screener)/screener/land/skills.ts";
 import { gearPicture, gearedPicture, heroPicture, swordPicture } from "../app/(screener)/screener/land/heroes.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
@@ -72,30 +73,22 @@ test("모든 땅은 장비 하나에만 속한다", () => {
     assert.deepEqual([...lands].sort(), STAR_NODES.map(node => node.id).sort());
 });
 
-test("검은 점령한 땅의 합으로 여덟 번 변하고 다음 검까지 필요한 땅을 안다", () => {
-    assert.deepEqual(heroSword(0), { level: 0, next: 1 });
-    SWORD_LANDS.forEach((lands, index) => {
-        assert.equal(heroSword(lands).level, index + 1);
-        assert.equal(heroSword(lands - 1).level, index);
+test("검은 계정 레벨에 따라 스무 가지로 바뀌고 다음 검의 레벨을 안다", () => {
+    assert.deepEqual(heroSword(1), { level: 1, next: 3 });
+    SWORD_LEVELS.forEach((accountLevel, index) => {
+        assert.equal(heroSword(accountLevel).level, index + 1);
+        assert.equal(heroSword(accountLevel - 1).level, index);
     });
-    assert.deepEqual(heroSword(99), { level: SWORD_LANDS.length, next: null });
-});
-
-test("검은 변한 점령에서만 알리고 초기화에서는 알리지 않는다", () => {
-    const one = recipeWith("pbr.1"), two = recipeWith("pbr.1", "pbr.2"), three = recipeWith("pbr.1", "pbr.2", "per.1");
-    assert.equal(spoilsOf(PROGRESSION_RECIPE, one).sword, 1);
-    assert.equal(spoilsOf(one, two).sword, undefined);
-    assert.equal(spoilsOf(two, three).sword, 2);
-    assert.equal(spoilsOf(three, PROGRESSION_RECIPE).sword, undefined);
+    assert.deepEqual(heroSword(MAX_LEVEL), { level: SWORD_LEVELS.length, next: null });
 });
 
 test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며 입으면 모습이 달라진다", () => {
     const skills = heroSkills(new Set()), bare = heroGear(skills);
-    const icons = [...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => gearPicture(id, tier))), ...SWORD_LANDS.map((_, index) => swordPicture(index + 1))];
+    const icons = [...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => gearPicture(id, tier))), ...SWORD_LEVELS.map((_, index) => swordPicture(index + 1))];
     assert.equal(new Set(icons.map(icon => JSON.stringify(icon.pixels))).size, icons.length);
     for (const { hero } of [ko, en, ja].map(messages => messages.discovery)) {
         assert.deepEqual(Object.keys(hero.gear).sort(), skills.map(skill => skill.id).sort());
-        assert.equal(new Set(Object.values(hero.swords)).size, SWORD_LANDS.length);
+        assert.equal(new Set(Object.values(hero.swords)).size, SWORD_LEVELS.length);
     }
     for (const form of ["rookie", "warrior", "mage", "guardian"] as const) {
         const looks = [bare, ...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => ({ ...bare, [id]: tier })))].map(gear => gearedPicture(form, gear));
@@ -154,21 +147,17 @@ test("점령으로 찾은 유물의 보너스 합은 늘어난 보상 포인트�
         if (!relics.length) continue;
         found += relics.length;
         assert.equal(relics.reduce((sum, relic) => sum + relic.bonus, 0), progressionRewards(after).earned - progressionRewards(before).earned);
-        assert.deepEqual(spoilsOf(after, after), { relics: [], skill: undefined, sword: undefined, transform: undefined });
+        assert.deepEqual(spoilsOf(after, after), { relics: [], skill: undefined, transform: undefined });
     }
     assert.ok(found > 0);
     assert.deepEqual(spoilsOf(recipeWith(...owned), PROGRESSION_RECIPE).relics, []);
 });
 
-test("내 성은 조건마다 건물 하나를 세우고 그 조건을 뺐을 때를 보여 준다", () => {
+test("내 성은 점령한 조건마다 건물 하나를 세우고 끈 조건도 남겨 둔다", () => {
     const recipe = recipeWith("pbr.1", "pbr.2", "per.1");
-    const rows = [{ ticker: "A", pbr: .5, per: 5 }, { ticker: "B", pbr: .5, per: 40 }, { ticker: "C", pbr: 3, per: 5 }];
-    const buildings = castleBuildings("KR", recipe);
-    assert.deepEqual(buildings.map(({ land }) => land).sort(), ["pbr.2", "per.1"]);
-    for (const { skill, without } of buildings) {
-        assert.ok([...recipeNodes(without)].every(id => starNode(id).condition !== skill.id));
-        assert.ok(applyDiscovery(rows, "KR", without).length >= applyDiscovery(rows, "KR", recipe).length);
-    }
+    const states = (target: DiscoveryRecipe) => castleBuildings("KR", target).map(({ land, level, on }) => [land, level, on]).sort();
+    assert.deepEqual(states(recipe), [["pbr.2", 2, true], ["per.1", 1, true]]);
+    assert.deepEqual(states(applyDiscoveryLevel(recipe, "pbr", 0)), [["pbr.2", 2, false], ["per.1", 1, true]]);
     assert.deepEqual(castleBuildings("KR", PROGRESSION_RECIPE), []);
 });
 

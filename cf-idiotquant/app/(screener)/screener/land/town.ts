@@ -9,7 +9,7 @@ const CASTLE_Y = 64;
 const RISE = 34;
 const HORIZON = 48;
 
-export const SCENE_SLOTS: readonly Point[] = [[-28, 92], [28, 92], [-60, 90], [60, 90], [-20, 121], [20, 121], [-47, 119], [47, 119], [-70, 121], [70, 121], [-46, 63], [46, 63], [-69, 61], [69, 61]]
+export const SCENE_SLOTS: readonly Point[] = [[-28, 92], [28, 92], [-60, 90], [60, 90], [-19, 121], [19, 121], [-46, 119], [46, 119], [-71, 121], [71, 121], [-45, 65], [45, 65], [-71, 60], [71, 60]]
     .map(([x, y]) => ({ x: MIDDLE + x, y }));
 
 export function townGround() {

@@ -1,7 +1,7 @@
 'use client';
 
 import type { BuildTranslate } from '../buildWords';
-import { gearImage, heroImage, relicImage, swordImage } from '../land/images';
+import { gearImage, heroImage, relicImage } from '../land/images';
 import type { HeroSkill } from '../land/skills';
 import type { FoundRelic, Transform } from '../land/spoils';
 import { WoodDialog } from './WoodSheet';
@@ -40,8 +40,4 @@ function ItemToast({ image, name, text, onEnd }: { image: string; name: string; 
 export function SkillToast({ t, skill: { id, tier }, onEnd }: { t: BuildTranslate; skill: HeroSkill; onEnd: () => void }) {
     if (tier === 0) return null;
     return <ItemToast image={gearImage(id, tier)} name={t(`hero.gear.${id}.name`)} text={t(tier === 1 ? 'hero.learned' : 'hero.raised', { tier: t(`hero.tier${tier}`) })} onEnd={onEnd} />;
-}
-
-export function SwordToast({ t, level, onEnd }: { t: BuildTranslate; level: number; onEnd: () => void }) {
-    return <ItemToast image={swordImage(level)} name={t(`hero.swords.${level}`)} text={t(level === 1 ? 'hero.swordFound' : 'hero.swordRaised')} onEnd={onEnd} />;
 }

@@ -18,7 +18,7 @@ const GROUPS: readonly HeroSkillGroup[] = [
     { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china'], steps: [1, 2, 4] },
 ];
 const TIER_LANDS: TierSteps = [1, 3, 6];
-export const SWORD_LANDS = [1, 3, 6, 10, 15, 21, 28, 36] as const;
+export const SWORD_LEVELS = [1, 3, 5, 7, 10, 13, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 99] as const;
 const FORMED_LANDS = 3;
 export const LEANING_SHARE = .75;
 
@@ -38,9 +38,9 @@ export const skillLands = (id: HeroSkillId): StarNodeId[] => {
     return STAR_NODES.filter(node => conditions.includes(node.condition)).map(node => node.id);
 };
 
-export function heroSword(lands: number): HeroSword {
-    const level = SWORD_LANDS.filter(step => lands >= step).length;
-    return { level, next: SWORD_LANDS[level] ?? null };
+export function heroSword(accountLevel: number): HeroSword {
+    const level = SWORD_LEVELS.filter(step => accountLevel >= step).length;
+    return { level, next: SWORD_LEVELS[level] ?? null };
 }
 
 export function heroStance(lands: ReadonlySet<LandId>): HeroStance {

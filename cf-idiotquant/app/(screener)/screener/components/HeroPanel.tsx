@@ -7,7 +7,7 @@ import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, starCost, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
-import { LEANING_SHARE, SWORD_LANDS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { LEANING_SHARE, SWORD_LEVELS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { terrainOf } from '../land/terrain';
 import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
@@ -39,10 +39,10 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     const missing = records.filter(record => !record.revealed).map(record => record.missing).sort((a, b) => a - b);
     const skills = heroSkills(recipeNodes(recipe));
     const { form, attack, defence } = heroStance(recipeNodes(recipe));
-    const lands = recipePoints(recipe), sword = heroSword(lands);
+    const lands = recipePoints(recipe), accountLevel = sources.attendance?.level ?? 1, sword = heroSword(accountLevel);
     const record = selected?.kind === 'relic' && found.find(entry => entry.id === selected.id);
     const gear = selected?.kind === 'gear' && skills.find(skill => skill.id === selected.id && skill.tier > 0);
-    const swordName = sword.level > 0 && `${t(`hero.swords.${sword.level}`)} +${lands}`;
+    const swordName = `${t(`hero.swords.${sword.level}`)} · Lv.${accountLevel}`;
     const goal = rewards.discovered < 3 ? { need: 3, points: 2 } : rewards.discovered < 6 ? { need: 6, points: 4 } : null;
     const earned = earnedPoints(rewards.earned, sources);
     const close = () => { setOpen(false); setSelected(null); };
@@ -66,7 +66,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
                 <strong>{t(`hero.forms.${form}`)}</strong>
                 <div className={styles.figure} data-terrain={terrainOf(land)}>
                     <img alt="" src={gearedImage(form, heroGear(skills))} />
-                    {sword.level > 0 && <img alt="" className={styles.sword} src={swordImage(sword.level)} />}
+                    <img alt="" className={styles.sword} src={swordImage(sword.level)} />
                 </div>
                 <dl>
                     <dt className="sr-only">{t('hero.lands')}</dt><dd>{t('hero.landCount', { count: lands })}</dd>
@@ -85,11 +85,11 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             <span data-side="defence">{t('hero.defence', { count: defence })}</span>
         </div>
         {form === 'rookie' && <p className={styles.formHint}>{t('hero.formHint')}</p>}
-        {swordName && <button type="button" className={styles.swordRow} aria-label={swordName} onClick={() => show({ kind: 'sword' })}>
+        <button type="button" className={styles.swordRow} aria-label={swordName} onClick={() => show({ kind: 'sword' })}>
             <span className={styles.itemSlot}><img alt="" src={swordImage(sword.level)} /></span>
-            <span><strong>{swordName}</strong><small>{sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { count: sword.next - lands })}</small><NextSword lands={lands} /></span>
+            <span><strong>{swordName}</strong><small>{sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { level: sword.next })}</small><NextSword accountLevel={accountLevel} /></span>
             <ChevronRight size={20} aria-hidden="true" />
-        </button>}
+        </button>
         <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
         <ul className={styles.relics}>
             {found.map(({ id }) => <li key={id}><button type="button" className={styles.itemSlot} aria-label={t(`relics.${id}.name`)} onClick={() => show({ kind: 'relic', id })}><img alt="" src={relicImage(id)} /></button></li>)}
@@ -113,10 +113,10 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
         <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.title')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
-        {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' && swordName || t('hero.title')} closeLabel={t('close')} onClose={close}>
+        {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? swordName : t('hero.title')} closeLabel={t('close')} onClose={close}>
             {record ? <RelicDetail country={country} record={record} onBack={() => setSelected(null)} />
                 : gear ? <GearDetail gear={gear} onBack={() => setSelected(null)} onLand={() => showLand(gear.id)} />
-                : selected?.kind === 'sword' && swordName ? <SwordDetail lands={lands} onBack={() => setSelected(null)} onGrow={close} />
+                : selected?.kind === 'sword' ? <SwordDetail accountLevel={accountLevel} onBack={() => setSelected(null)} />
                 : inventory}
         </WoodSheet>}
     </>;
@@ -132,9 +132,9 @@ function BackToHero({ onBack }: { onBack: () => void }) {
     return <button type="button" className={styles.back} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" />{t('hero.title')}</button>;
 }
 
-function NextSword({ lands }: { lands: number }) {
-    const { level, next } = heroSword(lands), from = SWORD_LANDS[level - 1];
-    return next !== null && <div className={styles.growth} aria-hidden="true"><i style={{ width: `${(lands - from) / (next - from) * 100}%` }} /></div>;
+function NextSword({ accountLevel }: { accountLevel: number }) {
+    const { level, next } = heroSword(accountLevel), from = SWORD_LEVELS[level - 1];
+    return next !== null && <div className={styles.growth} aria-hidden="true"><i style={{ width: `${(accountLevel - from) / (next - from) * 100}%` }} /></div>;
 }
 
 function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear: HeroSkill; onBack: () => void; onLand: () => void }) {
@@ -153,20 +153,20 @@ function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear
     </div>;
 }
 
-function SwordDetail({ lands, onBack, onGrow }: { lands: number; onBack: () => void; onGrow: () => void }) {
+function SwordDetail({ accountLevel, onBack }: { accountLevel: number; onBack: () => void }) {
     const t = useDiscoveryText();
-    const { level, next } = heroSword(lands);
+    const { level, next } = heroSword(accountLevel);
     return <div className={styles.relic}>
         <BackToHero onBack={onBack} />
         <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={swordImage(level)} /></div>
-        <p>{next === null ? t('hero.swordDone') : t('hero.swordNext', { count: next - lands })}</p>
-        <NextSword lands={lands} />
-        <h3>{t('hero.swordGrowth')}<span>{level} / {SWORD_LANDS.length}</span></h3>
-        <ol className={styles.ladder} data-swords="">{SWORD_LANDS.map((step, index) => <li key={step} aria-current={index + 1 === level ? 'step' : undefined}>
+        <p>{next === null ? t('hero.swordDone') : t('hero.swordNext', { level: next })}</p>
+        <NextSword accountLevel={accountLevel} />
+        <h3>{t('hero.swordGrowth')}<span>{level} / {SWORD_LEVELS.length}</span></h3>
+        <ol className={styles.ladder} data-swords="">{SWORD_LEVELS.map((step, index) => <li key={step} aria-current={index + 1 === level ? 'step' : undefined}>
             <span className={index < level ? styles.itemSlot : styles.lockedSlot}><img alt="" src={swordImage(index + 1)} /></span>
-            {index < level && <strong>{t(`hero.swords.${index + 1}`)}</strong>}{t('hero.landCount', { count: step })}
+            {index < level && <strong>{t(`hero.swords.${index + 1}`)}</strong>}Lv.{step}
         </li>)}</ol>
-        {next !== null && <button type="button" className={`${styles.pixelButton} ${styles.primary}`} onClick={onGrow}>{t('hero.grow')}</button>}
+        {next !== null && <p className={styles.hint}>{t('hero.swordHint')}</p>}
     </div>;
 }
 

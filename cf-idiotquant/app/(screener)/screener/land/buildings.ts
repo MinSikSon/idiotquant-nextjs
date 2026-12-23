@@ -1,270 +1,464 @@
 import type { ConditionId } from '../build';
 import { STAR_NODES, starNode, type StarNodeId } from '../starBuild';
-import { buildingBrush, type BuildingBrush, type Paint } from './buildingBrush';
+import { buildingBrush, type BuildingBrush, type Material } from './buildingBrush';
 import type { KeystoneLand, LandId } from './grid';
 import type { Sprite } from './pixels';
 
-type Drawing = (b: BuildingBrush, stage: number) => void;
+type Drawing = (b: BuildingBrush) => void;
 type BuildingKind = ConditionId | 'root' | KeystoneLand;
 export type LandFamily = ConditionId | 'root' | 'key';
 
-const LAND_BUILDING_SIZE = .86;
 const GROWTH_STAGES = 3;
 
 function lighthouse(b: BuildingBrush, height: number, radius: number) {
-    b.rocks([[-9, -2, 4], [9, -2, 4]], '#8d929e');
-    b.turned(0, -height - 1, height, j => radius - 2 * (1 - j / height), (_, j) => Math.floor(j / 4) % 2 ? '#2c5f9e' : '#f7f4ec', [0, .2, 0, -.3], () => 1.4);
-    b.box(-6, -height - 2, 13, 2, '#4a4f5c'); b.box(-3, -height - 7, 7, 5, '#ffd24a'); b.box(-1, -height - 6, 3, 4, '#fffbe0');
-    b.dot(-3, -height - 5, '#4a4f5c'); b.dot(3, -height - 5, '#4a4f5c');
-    b.cone(0, -height - 7, 5, 5, '#c0392b'); b.dot(0, -height - 13, 'gold'); b.arch(0, 0, 4, 6, '#4a2a16');
+    b.ball(-radius - 2, -1, 2.5, 2, 'stone');
+    b.ball(radius + 2, -1, 2.5, 2, 'stone');
+    b.drum(0, 0, radius, height, 'white', 'plain', 1.6, 1.5, j => (Math.floor(j / 4) % 2 ? 'red' : 'white'));
+    b.box(-radius, -height - 2, radius * 2 + 1, 2, 'stone', 2);
+    b.box(-2, -height - 7, 5, 5, 'fire', 3);
+    b.dots([[0, -height - 6], [0, -height - 5], [0, -height - 4]], 'fire', 4);
+    b.cone(0, -height - 6, 4, 5, 'red');
+    b.dots([[0, -height - 13]], 'gold', 3, true);
+    b.door(0, 0, 3, 6, 'dark', 'stone');
+}
+
+function windmill(b: BuildingBrush, stage: number, height: number, radius: number, walls: Material, surface: 'plank' | 'stone') {
+    b.drum(0, 0, radius, height, walls, surface, -1.5);
+    b.cone(0, -height + 2, radius, [6, 8, 9][stage], 'teal');
+    b.door(0, 0, 3, stage ? 6 : 5, 'red', 'dark');
+    if (stage === 2) b.box(-radius - 2, -8, radius * 2 + 5, 1, 'wood', 3);
+    const hub = -height + 1, start = [4, 5, 6][stage], reach = [10, 13, 15][stage], width = [2, 2, 3][stage];
+    for (const [dx, dy] of [[0.71, 0.71], [-0.71, 0.71], [-0.71, -0.71], [0.71, -0.71]]) {
+        b.shape(() => {
+            for (let along = start; along <= reach; along += 0.4) for (let across = 0; across <= width; across += 0.4) {
+                b.dot(dx * along - dy * across, hub + dy * along + dx * across, 'white', along > reach - 0.8 ? 4 : Math.round(along) % 4 === 0 ? 2 : 3);
+            }
+        });
+        b.line(dx, hub + dy, dx * reach, hub + dy * reach, 'dark', 2, false);
+    }
+    b.ball(0, hub, 1.2, 1.2, 'gold');
 }
 
 function pagodaFloor(b: BuildingBrush, base: number, half: number, height: number) {
-    const eaves = base - height - 3;
-    b.box(-half + 1, base - height, half * 2 - 1, height, '#d8402f');
-    for (let x = -half + 1; x < half; x += 4) b.box(x, base - height, 1, height, '#8a2418');
-    b.box(-2, base - height + 2, 4, height - 2, base ? '#ffd24a' : '#3a1a14');
-    for (let j = 0; j < 4; j++) {
-        const reach = half + 3 - Math.max(0, 2 - j);
-        for (let x = -reach; x <= reach; x++) b.dot(x, eaves + j - (Math.abs(x) > half + 1 ? 1 : 0), '#2f7a5c', j === 0 ? .35 : j === 3 ? -.35 : x % 3 === 0 ? -.18 : .05);
-    }
-    b.dot(-half - 4, eaves + 1, 'gold'); b.dot(half + 4, eaves + 1, 'gold');
+    b.wall(-half + 1, half * 2 - 1, height, 'red', 'board', base);
+    if (base === 0) b.door(0, 0, 3, 5, 'dark', 'gold');
+    else b.box(-1, base - height + 2, 3, 2, 'gold', 3);
+    b.shape(() => {
+        for (let j = 0; j < 4; j++) {
+            const reach = half + j;
+            for (let i = -reach; i <= reach; i++)
+                b.dot(i, base - height - 3 + j - (Math.abs(i) > half ? 1 : 0), 'teal', j === 0 ? 4 : j === 3 ? 1 : (i + 40) % 3 === 0 ? 1 : i < 0 ? 3 : 2);
+        }
+    });
+    b.dots([[-half - 4, base - height - 2], [half + 4, base - height - 2]], 'gold', 3);
 }
 
-function pagodaTop(b: BuildingBrush, base: number) {
-    b.cone(0, base, 4, 4, '#2f7a5c'); b.dot(0, base - 5, 'gold'); b.dot(0, base - 6, 'gold');
+function mound(b: BuildingBrush, rx: number, ry: number, x: number) {
+    b.ball(x, -1, rx, ry, 'earth', 0);
+    b.dots([[x - rx + 4, -ry + 3], [x + rx - 6, -ry + 4], [x + rx - 4, -3], [x - rx + 2, -4]], 'earth', 4);
+}
+
+function glassWall(b: BuildingBrush, left: number, base: number, width: number, height: number) {
+    b.shape(() => {
+        for (let i = 0; i < width; i++) for (let j = 0; j < height; j++) {
+            const frame = i % 4 === 0 || j === 0 || j === height - 1 || j === height >> 1;
+            b.dot(left + i, base - 1 - j, frame ? 'cream' : 'teal', frame ? (i === width - 1 ? 1 : 3) : (i + j) % 7 < 2 ? 4 : 3);
+        }
+    });
+}
+
+function glassRoof(b: BuildingBrush, base: number, half: number, height: number) {
+    b.shape(() => {
+        for (let j = 0; j < height; j++) {
+            const reach = Math.round(half - ((height - 1 - j) * half * 0.55) / height);
+            for (let i = -reach; i <= reach; i++) {
+                const frame = Math.abs(i) === reach || j === 0 || j === height - 1 || Math.round((i * half) / reach) % 4 === 0;
+                b.dot(i, base - height + j, frame ? 'cream' : 'teal', frame ? (i > 0 ? 2 : 4) : (i - j + 60) % 8 < 2 ? 4 : i < 0 ? 3 : 2);
+            }
+        }
+    });
 }
 
 const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
     root: b => {
-        for (const [x, y, width, height] of [[-19, -34, 9, 24], [10, -34, 9, 24], [-10, -40, 8, 26], [3, -40, 8, 26]]) {
-            b.box(x, y, width, height, 'wall', true); b.box(x - 1, y - 2, width + 2, 3, 'wall'); b.roof(x - 1, y - 11, width + 2, 9, 'blue');
-            b.dot(x + width / 2, y + 7, 'dark'); b.dot(x + width / 2, y + 8, 'dark');
+        for (const x of [-14, 14]) {
+            b.drum(x, -8, 5, 26, 'white', 'stone');
+            b.cone(x, -32, 7, 14, 'blue');
+            b.window(x + (x < 0 ? -3 : 1), -26, 2, 3, 'wood');
         }
-        b.box(-9, -30, 18, 22, '#d8dae0', true); b.door(-4, -25, 8, 10, '#3b57c4'); b.box(-27, -14, 54, 13, 'wall', true);
-        for (let i = 0; i < 14; i++) b.box(-27 + i * 4, -16, 2, 2, 'wall');
-        for (const x of [-30, 22, -10, 4]) {
-            b.box(x, -20, 7, 20, 'wall', true); b.box(x - 1, -22, 9, 3, 'wall');
-            if (x === -10 || x === 4) b.roof(x - 1, -28, 9, 6, 'blue');
+        for (const x of [-7, 7]) {
+            b.drum(x, -8, 4, 32, 'white', 'stone');
+            b.cone(x, -37, 6, 12, 'blue');
+            b.flag(x, -47, 'red', 4);
         }
-        b.door(-3, -11, 6, 11, '#5b3a1e');
+        b.wall(-9, 19, 27, 'white', 'stone', -6);
+        b.gable(0, -25, 11, 0.7, 9, 'blue');
+        b.window(-2, -25, 5, 5, 'gold', 'night');
+        b.wall(-25, 51, 14, 'white', 'stone');
+        for (let x = -24; x < 24; x += 5) b.box(x, -17, 3, 3, 'white', 3);
+        for (const x of [-25, 25]) {
+            b.drum(x, 0, 4, 19, 'white', 'stone');
+            b.cone(x, -17, 5, 10, 'blue');
+        }
+        for (const x of [-9, 9]) {
+            b.drum(x, 0, 3, 15, 'white', 'stone');
+            b.cone(x, -13, 5, 7, 'blue');
+        }
+        b.door(0, 0, 8, 11, 'dark', 'gold');
+        b.window(-18, -9, 3, 4, 'wood');
+        b.window(16, -9, 3, 4, 'wood');
     },
     pbr: [
         b => {
-            b.house(-10, 0, 12, 8, 7, 6, '#b9b4b4', '#56618c'); b.box(-7, -17, 4, 8, '#8d8890', true); b.arch(-4, 0, 6, 7, '#ff7a1c');
-            b.box(-6, -3, 4, 3, '#ffe066'); b.anvil(8, 0);
+            b.chimney(5, -20, 3, 8);
+            b.house(0, 17, 6, 0.8, 8, 'blue', 'sand', 'stone');
+            b.furnace(-3, 0, 5, 6);
+            b.box(4, -3, 5, 1, 'stone', 3);
+            b.box(5, -2, 3, 2, 'stone', 1);
         },
         b => {
-            b.box(5, -25, 5, 14, '#8d8890', true); b.box(4, -26, 7, 2, '#5d5862'); b.smoke(8, -27);
-            b.house(-12, 0, 15, 10, 9, 8, '#b9b4b4', '#56618c'); b.arch(-5, 0, 8, 9, '#ff5a14'); b.box(-8, -5, 6, 5, '#ffb02e');
-            b.box(-7, -2, 4, 2, '#fff2a0'); b.litWindow(7, -9); b.anvil(10, 0);
+            b.chimney(6, -26, 4, 12);
+            b.smoke(8, -27);
+            b.house(0, 21, 7, 0.85, 9, 'blue', 'sand', 'stone');
+            b.furnace(-5, 0, 6, 7);
+            b.door(5, 0, 4, 6, 'dark', 'stone');
+            b.window(-1, -15, 3, 2, 'stone');
         },
         b => {
-            b.drum(8, 0, 7, 25, '#a49fa4', 'brick', 1.5); b.crown(8, -24, 7, '#c9c4c8'); b.flame(8, -27, .7);
-            b.house(-14, 0, 16, 12, 7, 9, '#b9b4b4', '#56618c'); b.arch(-6, 0, 10, 11, '#ff5a14'); b.box(-10, -7, 8, 7, '#ffa02a');
-            b.box(-8, -3, 5, 3, '#fff2a0'); b.box(-14, -26, 5, 12, '#8d8890', true); b.box(-15, -27, 7, 2, '#5d5862'); b.smoke(-11, -28);
-            b.litWindow(8, -15, 2, 4); b.box(4, -6, 9, 1, '#ff7a1c'); b.box(5, -4, 7, 1, '#ffb02e');
+            b.chimney(-11, -27, 4, 14);
+            b.smoke(-9, -28);
+            b.chimney(8, -29, 4, 16);
+            b.house(0, 25, 9, 0.8, 10, 'blue', 'sand', 'stone');
+            b.furnace(-5, 0, 8, 8);
+            b.door(7, 0, 4, 7, 'dark', 'stone');
+            b.window(-1, -17, 3, 3, 'stone', 'fire');
+            b.box(-11, -2, 3, 2, 'gold', 2);
         },
     ],
     per: [
         b => {
-            b.house(-10, 0, 11, 7, 7, 6, '#b57a42', '#c4552f', 'log'); b.arch(-5, 0, 4, 6); b.logEnd(9, -4); b.box(9, -8, 5, 1, 'wood');
-            b.line(12, -10, 10, -6, 1, '#d8dde6');
+            b.house(-1, 17, 6, 0.8, 8, 'orange', 'wood', 'plank');
+            b.door(-1, 0, 4, 6, 'red');
+            b.ball(9, -2, 2, 2, 'wood');
+            b.dots([[9, -2]], 'wood', 1);
         },
         b => {
-            b.box(4, -22, 4, 9, '#a9a4a0', true); b.smoke(6, -23); b.house(-13, 0, 15, 10, 9, 8, '#ead9b2', '#c4552f', 'frame');
-            b.arch(-6, 0, 4, 7, '#4a2a16'); b.litWindow(-4, -8, 3, 3); b.litWindow(7, -9, 2, 3); b.logEnd(9, -3); b.logEnd(12, -3); b.logEnd(11, -6);
+            b.chimney(5, -26, 3, 11);
+            b.house(-2, 21, 7, 0.85, 9, 'orange', 'wood', 'plank', { posts: 'dark' });
+            b.door(-2, 0, 4, 6, 'red');
+            b.window(-10, -7, 2, 3);
+            b.window(5, -7, 2, 3);
+            b.window(-3, -15, 3, 2);
+            b.ball(11, -2, 2, 2, 'wood');
+            b.dots([[11, -2]], 'wood', 1);
         },
         b => {
-            b.box(3, -29, 4, 9, '#a9a4a0', true); b.smoke(5, -30); b.house(-14, 0, 16, 16, 8, 9, '#ead9b2', '#c4552f', 'frame');
-            b.face(-14, 0, 16, 6, '#b9b4ac', 'brick', .05); b.arch(-8, 0, 5, 7, '#4a2a16'); b.litWindow(-12, -13, 3, 3); b.litWindow(-4, -13, 3, 3);
-            b.litWindow(4, -14, 2, 3); b.disc(9, -6, 7, 7, '#5a3a20'); b.disc(9, -6, 5, 5, '#2a1c14', 0);
-            for (let a = 0; a < 3.1; a += .52) b.line(9 - Math.cos(a) * 6, -6 - Math.sin(a) * 6, 9 + Math.cos(a) * 6, -6 + Math.sin(a) * 6, 1, '#c08a50');
-            b.disc(9, -6, 1.4, 1.4, 'gold'); b.box(1, -1, 16, 2, '#4fb4ff');
-            for (let i = 2; i < 16; i += 3) b.dot(1 + i, -1, 'white');
+            b.chimney(-10, -29, 4, 14);
+            b.smoke(-8, -30);
+            b.house(-3, 23, 9, 0.85, 10, 'orange', 'wood', 'plank', { posts: 'dark' });
+            b.door(-8, 0, 4, 7, 'red');
+            b.window(-3, -8, 3, 3);
+            b.window(-5, -18, 4, 3);
+            b.ball(8, -7, 6.5, 6.5, 'dark');
+            b.ball(8, -7, 4, 4, 'night');
+            for (const [dx, dy] of [[1, 0], [0, 1], [0.7, 0.7], [0.7, -0.7]]) b.line(8 - dx * 6, -7 - dy * 6, 8 + dx * 6, -7 + dy * 6, 'wood', 3, false);
+            b.dots([[8, -7]], 'gold', 3);
+            b.shape(() => {
+                for (let i = 2; i < 16; i++) b.dot(i, -1, 'water', i % 3 ? 2 : 4);
+            });
         },
     ],
     ncav: [
         b => {
-            b.rocks([[-7, -2, 4], [6, -2, 5], [0, -2, 5]], '#8c7a74'); b.crystal(-5, -3, 5, 9); b.crystal(5, -3, 4, 7); b.crystal(0, -2, 7, 15);
+            glassWall(b, -8, 0, 17, 7);
+            glassRoof(b, -6, 10, 6);
+            b.door(0, 0, 3, 5, 'green', 'cream');
         },
         b => {
-            b.crystal(-9, -4, 6, 17); b.crystal(8, -4, 6, 20); b.crystal(0, -8, 8, 22); b.disc(0, -6, 13, 7, '#8c7a74');
-            for (let i = 0; i < 9; i++) b.dot(-10 + i * 2.4, -9 + ((i * 7) % 5), '#6b5a55');
-            b.box(-6, -10, 12, 2, 'wood'); b.box(-6, -9, 2, 9, 'wood'); b.box(4, -9, 2, 9, 'wood'); b.door(-4, -8, 8, 8); b.dot(-1, -3, 'water');
-            b.dot(2, -2, 'water', .4); b.box(-13, 0, 26, 1, '#5a4a44');
+            b.wall(-11, 23, 3, 'stone', 'stone');
+            glassWall(b, -10, -3, 21, 8);
+            glassRoof(b, -10, 13, 9);
+            b.door(0, 0, 4, 7, 'green', 'cream');
+            b.bush(-9, 0);
+            b.bush(9, 0);
         },
         b => {
-            b.crystal(-11, -3, 6, 21); b.crystal(11, -3, 6, 18); b.crystal(0, -9, 11, 30); b.drum(0, 0, 10, 13, '#d8d3e6');
-            b.crown(0, -12, 10, '#ece8f6'); b.arch(0, 0, 7, 9, '#2b63b8'); b.box(-2, -6, 4, 5, '#8fe0ff'); b.crystal(-7, 0, 5, 8);
-            b.crystal(7, 0, 5, 9);
+            b.wall(-14, 29, 3, 'stone', 'stone');
+            glassWall(b, -14, -3, 29, 8);
+            glassRoof(b, -10, 16, 7);
+            glassWall(b, -6, -16, 13, 6);
+            glassRoof(b, -21, 9, 8);
+            b.ball(0, -30, 1.4, 1.4, 'gold');
+            b.door(0, 0, 5, 8, 'green', 'gold');
+            b.bush(-11, 0);
+            b.bush(11, 0);
+            b.ball(-11, -4, 1, 1, 'red');
+            b.ball(11, -4, 1, 1, 'pink');
         },
     ],
     roe: [
         b => {
-            b.disc(-1, -5, 12, 8, '#7d5238'); b.box(-7, -9, 11, 2, '#c98a4a'); b.box(-7, -8, 2, 8, '#c98a4a'); b.box(2, -8, 2, 8, '#c98a4a');
-            b.door(-5, -7, 7, 7); b.pile(9, -5, 9, 5, 'gold'); b.dot(8, -5, 'white');
+            mound(b, 11, 10, -1);
+            b.hole(-3, 0, 7, 7, 'wood');
+            b.pile(8, 0, 9, 5);
         },
         b => {
-            b.disc(-2, -6, 13, 9, '#7d5238'); b.line(-9, -13, -3, -28, 2, '#c98a4a'); b.line(5, -13, -1, -28, 2, '#c98a4a');
-            b.line(-7, -19, 3, -19, 1, '#c98a4a'); b.disc(-2, -27, 3.4, 3.4, '#4a4f5c'); b.disc(-2, -27, 1.2, 1.2, 'gold');
-            b.box(-8, -11, 12, 2, '#c98a4a'); b.box(-8, -10, 2, 10, '#c98a4a'); b.box(2, -10, 2, 10, '#c98a4a'); b.door(-6, -9, 8, 9);
-            b.pile(10, -10, 10, 5, 'gold'); b.polygon([[5, -6], [15, -6], [14, -1], [6, -1]], '#5d6472', .3); b.dot(7, 0, 'ink'); b.dot(12, 0, 'ink');
-            b.dot(9, -10, 'white');
+            b.line(-8, -10, -2, -28, 'wood', 3);
+            b.line(6, -10, 0, -28, 'wood', 2);
+            b.line(-5, -19, 3, -19, 'wood', 3);
+            b.ball(-1, -28, 2.4, 2.4, 'stone');
+            mound(b, 13, 13, -1);
+            b.hole(-3, 0, 8, 8, 'wood');
+            b.pile(9, -5, 9, 5);
+            b.polygon([[4, -5], [15, -5], [13, -1], [6, -1]], 'stone', 2);
+            b.ball(7, 0, 1, 1, 'dark');
+            b.ball(12, 0, 1, 1, 'dark');
         },
         b => {
-            for (const [base, half] of [[0, 15], [-7, 11.5], [-14, 8]]) for (let j = 0; j < 7; j++) for (let i = -half; i < half; i++) {
-                const slab = i < -half + 2 ? .25 : i > half * .45 ? -.36 : -.06, joint = (i + 30) % 5 === 0 ? .14 : 0;
-                b.dot(i, base - 7 + j, j === 0 ? '#fff0a8' : j === 6 ? '#8a5a10' : 'gold', j === 0 ? 0 : slab - joint);
-            }
-            for (let j = 0; j < 21; j++) for (let i = -2; i < 3; i++) b.dot(i, -21 + j, j % 2 ? '#f7e2a0' : '#b98420');
-            b.box(-5, -28, 11, 7, '#2f63b8'); b.box(-6, -29, 13, 2, 'gold'); b.door(-1, -27, 3, 6);
-            b.polygon([[-6, -29], [0, -34], [7, -29]], 'gold', .4); b.box(-15, -3, 4, 3, '#2f63b8'); b.box(11, -3, 4, 3, '#2f63b8');
+            b.flag(0, -29, 'red', 5);
+            b.wall(-13, 27, 11, 'gold', 'stone');
+            b.wall(-8, 17, 9, 'gold', 'stone', -11);
+            b.gable(0, -18, 11, 0.6, 7, 'blue');
+            b.hip(-15, 8, -15, 5, 'blue', 2);
+            b.hip(8, 8, -15, 5, 'blue', 2);
+            b.door(0, 0, 6, 9, 'red', 'cream');
+            b.window(-10, -7, 2, 3, 'cream');
+            b.window(9, -7, 2, 3, 'cream');
+            b.ball(0, -16, 2, 2, 'gold');
         },
     ],
     mktcap: [
         b => {
-            b.drum(0, 0, 7, 12, '#c9b596'); b.crown(0, -11, 8, '#dccbb0'); b.arch(0, 0, 4, 7, '#4a2a16'); b.dot(-4, -8, 'ink'); b.dot(4, -8, 'ink');
+            b.drum(0, 0, 6, 13, 'sand', 'stone');
+            for (const x of [-6, -1, 4]) b.box(x, -17, 3, 3, 'sand', 3);
+            b.box(-7, -14, 15, 2, 'sand', 3);
+            b.door(0, 0, 3, 6, 'dark', 'stone');
         },
         b => {
-            b.drum(0, 0, 6, 20, '#c9b596'); b.drum(0, -18, 8, 5, '#dccbb0', 'plain'); b.cone(0, -23, 9, 11, '#3d55a8'); b.arch(0, 0, 4, 7, '#4a2a16');
-            b.litWindow(-1, -15, 2, 3); b.flag(0, -34, 'red', 5); b.disc(8, -3, 4, 3, '#e8eef8');
+            b.drum(0, 0, 6, 20, 'sand', 'stone');
+            b.box(-8, -22, 17, 4, 'sand', 2);
+            b.cone(0, -20, 9, 13, 'blue');
+            b.door(0, 0, 4, 7, 'red', 'stone');
+            b.window(-1, -14, 2, 3, 'wood');
+            b.flag(0, -32, 'red', 4);
         },
         b => {
-            b.drum(0, -4, 6, 20, '#c9b596'); b.cone(0, -24, 7, 9, '#3d55a8'); b.drum(-10, 0, 4, 17, '#c9b596'); b.drum(10, 0, 4, 17, '#c9b596');
-            b.cone(-10, -17, 5.6, 8, '#3d55a8'); b.cone(10, -17, 5.6, 8, '#3d55a8'); b.box(-7, -12, 14, 12, '#c9b596', true);
-            for (let i = 0; i < 4; i++) b.box(-7 + i * 4, -14, 2, 2, '#dccbb0');
-            b.arch(0, 0, 6, 9, '#4a2a16');
-            for (let i = -2; i < 3; i += 2) for (let j = 0; j < 7; j++) b.dot(i, -7 + j, '#8a8f9c');
-            b.litWindow(-1, -20, 2, 3); b.box(-10, -12, 2, 3, '#ffd24a'); b.box(9, -12, 2, 3, '#ffd24a'); b.flag(0, -33, 'red', 4);
+            b.drum(0, 0, 5, 24, 'sand', 'stone');
+            b.cone(0, -22, 7, 10, 'blue');
+            b.window(-1, -20, 2, 3, 'wood');
+            b.drum(-10, 0, 4, 17, 'sand', 'stone');
+            b.drum(10, 0, 4, 17, 'sand', 'stone');
+            b.cone(-10, -15, 5, 9, 'blue');
+            b.cone(10, -15, 5, 9, 'blue');
+            b.wall(-7, 15, 11, 'sand', 'stone');
+            for (const x of [-7, -3, 1, 5]) b.box(x, -14, 2, 3, 'sand', 3);
+            b.door(0, 0, 5, 8, 'red', 'stone');
+            b.window(-11, -11, 1, 3, 'wood');
+            b.window(10, -11, 1, 3, 'wood');
+            b.flag(0, -31, 'red', 3);
         },
     ],
-    liquid: (b, stage) => {
-        const height = [11, 16, 20][stage], radius = [5, 6.4, 8][stage], base = stage ? 0 : -3, hub = -height - [2, 3, 4][stage];
-        if (stage) b.rocks([[-radius - 2, -1, 2.4], [radius + 2, -1, 2.4]], '#9aa0a4');
-        else { b.box(-4, -4, 2, 4, 'wood'); b.box(3, -4, 2, 4, 'wood'); b.line(-4, 0, 4, -4, 1, 'wood'); }
-        b.drum(0, base, radius, height + base, stage === 2 ? '#f3ede0' : '#ead9b2', stage ? 'brick' : 'log', stage ? 1.8 : 0);
-        if (stage === 2) {
-            b.box(-10, -9, 21, 1, '#c98a4a');
-            for (let x = -10; x < 11; x += 3) b.box(x, -12, 1, 3, '#8a5a30');
-            b.box(-10, -12, 21, 1, '#c98a4a');
-        }
-        b.cone(0, -height, radius + 1, [6, 8, 9][stage], '#c0392b');
-        b.arch(0, base, stage ? 4 : 3, stage ? 7 : 5, '#4a2a16');
-        if (stage) b.litWindow(-1, -height + (stage === 2 ? 7 : 6), 2, 2);
-        for (const [dx, dy] of [[1, .45], [-.45, 1], [-1, -.45], [.45, -1]]) b.sail(0, hub, dx, dy, [11, 13, 16][stage], [3, 4, 5][stage], stage === 2 ? '#e0a82a' : '#8a5a30');
-        b.disc(0, hub, 1.4, 1.4, stage === 2 ? 'gold' : '#4a3020');
-    },
+    liquid: [
+        b => windmill(b, 0, 11, 4, 'wood', 'plank'),
+        b => windmill(b, 1, 17, 5, 'cream', 'stone'),
+        b => {
+            windmill(b, 2, 21, 6, 'cream', 'stone');
+            b.pile(-9, 0, 6, 4);
+            b.bush(10, 0);
+        },
+    ],
     w52: [
         b => {
-            b.rocks([[-7, -2, 4], [7, -2, 4], [0, -2, 6]], '#8d929e'); b.drum(0, -3, 4, 9, '#f4f1ea');
-            b.box(-6, -13, 13, 2, '#4a4f5c'); b.flame(0, -13, .75);
+            b.ball(-6, -2, 4, 3, 'stone');
+            b.ball(7, -2, 4, 3, 'stone');
+            b.drum(0, 0, 5, 9, 'white', 'stone');
+            b.box(-6, -11, 13, 2, 'stone', 2);
+            b.polygon([[-4, -12], [-3, -16], [-1, -15], [0, -21], [2, -16], [4, -17], [4, -12]], 'fire', (x, y) => (y > -15 && Math.abs(x) < 3 ? 4 : y > -18 ? 3 : 2));
         },
-        b => lighthouse(b, 15, 5.4),
+        b => lighthouse(b, 15, 5),
         b => {
-            lighthouse(b, 22, 6.4);
-            b.house(5, 0, 6, 5, 4, 4, '#f4f1ea', '#c0392b', 'plain');
-            for (let far = 0; far < 11; far++) for (let j = -Math.floor(far * .3); j <= far * .3; j++) for (const side of [-1, 1]) b.dot(side * (4 + far), j - 27, '#fff0a0', .2 - far * .02);
+            b.house(8, 11, 5, 0.8, 6, 'red', 'wood', 'plank');
+            b.window(8, -6, 2, 2);
+            lighthouse(b, 21, 6);
         },
     ],
     graham: b => {
-        for (let q = 0; q < 3; q++) b.box(-14 + q, -2 - q * 2, 28 - q * 2, 2, '#e9e4d6');
-        for (let i = 0; i < 5; i++) b.drum(-10 + i * 5, -6, 1.4, 12, '#f7f3e8', 'plain');
-        for (let i = 0; i < 4; i++) b.box(-8 + i * 5, -16, 2, 10, '#3a3f5c');
-        b.box(-13, -20, 26, 3, '#e9e4d6'); b.box(-13, -18, 26, 1, 'gold'); b.roof(-14, -28, 28, 8, '#4a68b0');
-        b.polygon([[-7, -21], [0, -25], [7, -21]], '#f7f3e8', .1); b.disc(0, -23, 1.3, 1.3, 'gold');
+        b.wall(-11, 23, 13, 'cream', 'plain');
+        for (const x of [-11, -5, 3, 9])
+            b.shape(() => {
+                for (let j = 0; j < 13; j++) for (let i = 0; i < 3; i++) b.dot(x + i, -1 - j, 'white', i === 0 ? 4 : i === 1 ? 3 : 1);
+            });
+        b.box(-13, -2, 27, 2, 'white', 2);
+        b.door(0, -2, 4, 8, 'blue', 'gold');
+        b.gable(0, -12, 14, 0.55, 8, 'blue');
+        b.ball(0, -14, 1.6, 1.6, 'gold');
     },
     profit: b => {
-        b.box(-12, -14, 2, 14, 'wood'); b.box(11, -14, 2, 14, 'wood'); b.box(-10, -13, 21, 8, '#4a2f20');
-        for (let i = 0; i < 29; i++) {
-            const c = Math.floor(i / 4) % 2;
-            for (let j = 0; j < 9; j++) b.dot(-14 + i, -22 + j - (i > 3 && i < 25 ? 1 : 0), c ? '#d8402f' : '#fbf7ee', .12 - j * .05);
-            b.dot(-14 + i, -13, c ? '#d8402f' : '#fbf7ee', -.3);
-        }
-        b.box(-12, -6, 25, 6, '#b57a42');
-        for (let i = 0; i < 25; i += 4) b.box(-12 + i, -6, 1, 6, '#7a4a22');
-        b.pile(-7, -10, 8, 4, 'gold'); b.disc(1, -8, 2, 2, '#e0452f'); b.disc(4, -8, 2, 2, '#e0452f'); b.disc(9, -8, 2.4, 2, '#58b03f');
-        b.disc(-14, -3, 2.6, 3, '#a5621f'); b.dot(-8, -10, 'white');
+        b.box(-11, -14, 2, 14, 'wood', 2);
+        b.box(10, -14, 2, 14, 'wood', 2);
+        b.box(-9, -12, 19, 8, 'dark', 1, false);
+        b.pile(-6, -6, 7, 4);
+        b.ball(1, -8, 1.8, 1.8, 'red');
+        b.ball(5, -8, 1.8, 1.8, 'orange');
+        b.ball(8, -8, 1.5, 1.5, 'leaf');
+        b.wall(-12, 25, 6, 'wood', 'board');
+        b.box(-13, -7, 27, 1, 'wood', 3);
+        b.shape(() => {
+            for (let i = -14; i <= 14; i++) {
+                const stripe = Math.floor((i + 14) / 4) % 2 ? 'white' : 'red', column = (i + 14) % 4, length = column === 0 || column === 3 ? 10 : 11;
+                for (let j = 0; j < length; j++) if (Math.abs(i) <= 11 + j * 0.45) b.dot(i, -23 + j, stripe, j < 2 ? 4 : j > 7 ? 2 : 3);
+            }
+        });
     },
     cash: b => {
-        b.drum(0, 0, 10, 8, '#c9cbd2');
-        for (let y = -2; y <= 2; y++)
-            for (let x = -9; x <= 9; x++) if ((x / 9.4) ** 2 + (y / 2.5) ** 2 < 1) b.dot(x, -8 + y, y < -1 ? '#1d4f86' : '#4fb4ff', (x + y * 3) % 7 === 0 ? .5 : 0);
-        b.box(-10, -22, 2, 15, '#a86d3a'); b.box(8, -22, 2, 15, '#a86d3a'); b.box(-8, -20, 16, 2, '#7a4a22'); b.line(0, -18, 0, -13, 1, '#e8d8a8');
-        b.box(-3, -13, 6, 4, '#b57a42'); b.box(-3, -12, 6, 1, '#5d6472'); b.cone(0, -22, 13, 9, '#2f8f7a'); b.coin(-11, -1); b.coin(12, -1);
+        b.drum(0, 0, 9, 8, 'stone', 'stone', 0, 2);
+        b.shape(() => {
+            for (let y = -2; y <= 1; y++)
+                for (let x = -7; x <= 7; x++) if ((x / 7.6) ** 2 + (y / 2.2) ** 2 < 1) b.dot(x, -9 + y, 'water', (x + y * 3 + 30) % 7 === 0 ? 4 : y < -1 ? 1 : 2);
+        });
+        b.box(-9, -20, 2, 13, 'wood', 2);
+        b.box(8, -20, 2, 13, 'wood', 2);
+        b.box(-7, -18, 15, 2, 'dark', 2);
+        b.line(0, -16, 0, -13, 'cream', 3, false);
+        b.box(-2, -13, 5, 4, 'wood', 2);
+        b.gable(0, -18, 12, 0.6, 7, 'teal');
     },
     tax: b => {
-        b.house(-14, 0, 20, 12, 7, 8, '#e8dcc0', '#7a3f8f'); b.box(-9, -31, 10, 16, '#f1e8d2', true); b.cone(-4, -31, 7, 6, '#7a3f8f');
-        b.disc(-4, -24, 3.4, 3.4, 'white'); b.dot(-4, -24, 'ink'); b.dot(-4, -25, 'ink'); b.dot(-4, -26, 'ink'); b.dot(-3, -24, 'ink');
-        b.arch(-4, 0, 6, 8, '#4a2a16'); b.litWindow(-12, -8, 2, 4); b.litWindow(2, -8, 2, 4); b.litWindow(9, -10, 2, 3);
+        b.house(0, 27, 9, 0.4, 9, 'purple', 'cream', 'plank');
+        b.wall(-5, 11, 24, 'cream', 'plain');
+        b.cone(0, -22, 7, 9, 'purple');
+        b.ball(0, -17, 3.6, 3.6, 'gold');
+        b.ball(0, -17, 2.4, 2.4, 'white');
+        b.dots([[0, -17], [0, -18], [0, -19], [1, -17]], 'night', 0);
+        b.door(0, 0, 5, 8, 'purple');
+        b.window(-11, -7, 3, 3);
+        b.window(9, -7, 3, 3);
     },
     clean: b => {
-        b.drum(0, 0, 6, 15, '#b9bcc6'); b.box(-9, -24, 18, 8, '#a86d3a');
-        for (let i = 0; i < 18; i += 3) b.box(-9 + i, -24, 1, 8, '#6b4022');
-        b.box(-9, -17, 18, 1, '#6b4022'); b.box(-9, -24, 18, 1, '#6b4022'); b.litWindow(-5, -22, 3, 3); b.litWindow(3, -22, 3, 3);
-        b.cone(0, -24, 11, 9, '#3f8f4f'); b.arch(0, 0, 4, 7, '#4a2a16'); b.dot(8, -14, 'gold'); b.dot(8, -13, '#ffe066');
+        b.drum(0, 0, 5, 14, 'stone', 'stone');
+        b.wall(-8, 17, 9, 'wood', 'board', -14);
+        b.box(-9, -15, 19, 1, 'wood', 3);
+        b.window(-5, -21, 3, 3);
+        b.window(3, -21, 3, 3);
+        b.cone(0, -21, 11, 11, 'green');
+        b.door(0, 0, 4, 7, 'green', 'stone');
+        b.ball(8, -11, 1.4, 1.8, 'fire');
     },
     outlier: b => {
-        b.drum(0, 0, 10, 10, '#e8dcc0'); b.disc(0, -12, 10, 10, '#4f86c6', 1.2); b.drum(0, 0, 10, 10, '#e8dcc0'); b.box(-10, -11, 21, 2, 'gold');
-        b.polygon([[-2, -22], [3, -22], [5, -12], [0, -12]], '#1c2440', 0); b.line(2, -15, 11, -25, 4, '#d8a12a');
-        b.line(10, -24, 12, -26, 4, '#8a5a10'); b.dot(13, -27, '#8fe0ff'); b.arch(0, 0, 4, 7, '#4a2a16'); b.litWindow(-7, -6, 2, 3);
-        b.litWindow(6, -6, 2, 3);
+        b.ball(0, -12, 10, 10, 'blue', -10);
+        b.drum(0, 0, 10, 10, 'cream', 'stone');
+        b.box(-11, -12, 23, 2, 'gold', 2);
+        b.polygon([[-2, -22], [4, -22], [5, -12], [-1, -12]], 'night', 1);
+        b.shape(() => {
+            for (let along = 0; along < 12; along++) for (const side of [-1, 0, 1]) {
+                b.dot(2 + along * 0.75 + side * 0.7, -15 - along * 0.85 + side * 0.7, 'gold', side < 0 ? 4 : side > 0 ? 1 : 3);
+            }
+        });
+        b.ball(11, -26, 1.6, 1.6, 'ice');
+        b.door(0, 0, 4, 7, 'blue');
+        b.window(-7, -6, 2, 3);
+        b.window(6, -6, 2, 3);
     },
     preferred: b => {
-        const stripe = (across: number): Paint => Math.floor((Math.asin(across) + 1.6) * 2.7) % 2 ? '#8a3fa8' : '#fbf5ea';
-        b.turned(0, -12, 11, j => 11 + j * .25, stripe, [.1, .1, -.05, -.28], () => 1.6);
-        b.turned(0, -24, 14, j => j < 4 ? j * .9 : j * 1.05 - .15, stripe, [.18, .18, 0, -.28], j => 1.5 * j / 13);
-        for (let x = -13; x < 14; x += 2) b.dot(x, -10 + Math.round(Math.sqrt(1 - (x / 13.5) ** 2) * 1.6), 'gold');
-        b.polygon([[-4, 1], [0, -9], [4, 1]], '#2a1830', 0); b.flag(0, -25, 'gold', 7);
+        const stripe = (across: number) => (Math.floor((Math.asin(across) + 1.6) * 2.6) % 2 ? 'purple' : 'white');
+        b.drum(0, 0, 11, 10, 'purple', 'plain', 0, 1.5, (_, across) => stripe(across));
+        b.cone(0, -7, 14, 15, 'purple', stripe);
+        b.shape(() => {
+            for (let i = -13; i <= 13; i += 3) b.dot(i, -7 + Math.round(Math.sqrt(1 - (i / 14) ** 2) * 1.5), 'gold', 3);
+        });
+        b.polygon([[-4, 0], [0, -8], [4, 0]], 'night', 0);
+        b.flag(0, -23, 'gold', 5);
     },
     holding: b => {
-        b.house(1, -6, 9, 12, 5, 6, '#e8dcc0', '#2f7a86'); b.house(-13, 0, 10, 8, 5, 6, '#f3ead6', '#c4552f', 'frame');
-        b.house(2, 0, 9, 7, 4, 5, '#f3ead6', '#c4552f', 'frame'); b.arch(-8, 0, 3, 5, '#4a2a16'); b.arch(6, 0, 3, 5, '#4a2a16');
-        b.litWindow(4, -16, 2, 3); b.box(-3, -1, 5, 1, '#d8c08a'); b.bush(-1, 1);
+        b.house(1, 17, 14, 0.8, 7, 'teal', 'cream', 'plank');
+        b.window(0, -17, 3, 3);
+        b.house(-8, 13, 5, 0.8, 6, 'red', 'wood', 'plank', { over: 1 });
+        b.house(8, 13, 5, 0.8, 6, 'orange', 'wood', 'plank', { over: 1 });
+        b.door(-8, 0, 3, 5, 'red');
+        b.door(8, 0, 3, 5, 'green');
     },
     adr: b => {
-        for (let x = -15; x < 16; x++) for (let j = 0; j < 3; j++) b.dot(x, -2 + j, '#3f9fe8', (x + j * 2) % 5 === 0 ? .55 : -.05 * j);
-        b.polygon([[-14, -10], [-9, -8], [9, -8], [15, -13], [11, -2], [-10, -2]], '#a5621f', .45);
-        b.line(-13, -9, 13, -9, 1, 'gold'); b.box(9, -15, 5, 4, '#8a4a1c');
-        b.line(-4, -29, -4, -9, 1, '#5a3a20'); b.line(5, -26, 5, -9, 1, '#5a3a20');
-        for (const [mast, top, half, height] of [[-4, -27, 6, 7], [-4, -19, 7, 8], [5, -24, 5, 6], [5, -17, 5, 6]]) for (let j = 0; j < height; j++) {
-            const reach = half - Math.abs(j - height / 2) * .35;
-            for (let i = -reach; i < reach; i++) b.dot(mast + i, top + j, '#fbf7ee', .05 - i * .03 - (j === height - 1 ? .2 : 0));
-        }
-        b.flag(-4, -28, '#3558c9', 5);
-        for (let x = -8; x < 8; x += 4) b.dot(x, -5, 'ink');
+        b.line(-4, -8, -4, -29, 'dark', 2);
+        b.line(6, -8, 6, -25, 'dark', 2);
+        const sail = (x: number, y: number, width: number, height: number) =>
+            b.shape(() => {
+                for (let j = 0; j < height; j++) {
+                    const half = width - Math.abs(j - height * 0.6) * 0.35;
+                    for (let i = -half; i < half; i++) b.dot(x + i, y + j, 'cream', j === height - 1 ? 1 : i < 0 ? 4 : 3);
+                }
+            });
+        sail(-4, -28, 5, 8);
+        sail(-4, -19, 6, 8);
+        sail(6, -24, 4, 7);
+        sail(6, -16, 5, 6);
+        b.polygon([[-15, -11], [-10, -8], [9, -8], [15, -12], [11, 0], [-10, 0]], 'wood', (x, y) => (y % 3 === 0 ? 1 : y < -7 ? 4 : 2));
+        b.shape(() => {
+            for (let i = -14; i < 15; i++) for (let j = 0; j < 2; j++) b.dot(i, -2 + j, 'water', (i + j * 2 + 30) % 5 === 0 ? 4 : 2);
+        });
+        b.flag(-4, -28, 'red', 4);
     },
     china: [
-        b => { pagodaFloor(b, 0, 8, 8); pagodaFloor(b, -10, 6, 6); pagodaTop(b, -19); },
-        b => { pagodaFloor(b, 0, 9, 8); pagodaFloor(b, -10, 7, 7); pagodaFloor(b, -19, 5, 6); pagodaTop(b, -28); },
+        b => {
+            pagodaFloor(b, 0, 8, 7);
+            pagodaFloor(b, -10, 6, 5);
+            b.cone(0, -17, 4, 4, 'teal');
+            b.dots([[0, -23], [0, -24]], 'gold', 3, true);
+        },
+        b => {
+            pagodaFloor(b, 0, 9, 7);
+            pagodaFloor(b, -10, 7, 6);
+            pagodaFloor(b, -19, 5, 5);
+            b.cone(0, -26, 4, 4, 'teal');
+            b.dots([[0, -32], [0, -33]], 'gold', 3, true);
+        },
     ],
     'key.contrarian': b => {
-        for (let up = 0; up < 24; up++) for (let i = -6; i <= 6; i++) {
-            const step = up % 6, across = i / 6.5;
-            b.dot(i - 3 + up * .3, -1 - up, step === 0 ? '#a89a80' : step < 4 && (i + 7) % 3 === 1 ? '#4a4458' : '#f4eddc', across < -.6 ? 0 : across < -.1 ? .2 : across < .4 ? 0 : -.28);
-        }
-        b.box(0, -27, 9, 3, '#f4eddc'); b.box(-11, -1, 18, 2, '#a89a80'); b.flag(5, -28, '#59c36a', 4);
+        b.box(-9, -2, 17, 2, 'white', 2);
+        b.shape(() => {
+            for (let up = 0; up < 25; up++) for (let i = -6; i <= 6; i++) {
+                const step = up % 6, across = i / 6.5, arch = step > 1 && step < 5 && (i + 7) % 3 === 1;
+                b.dot(i - 2 + up * 0.28, -3 - up, 'white', step === 0 ? 1 : arch ? 0 : across < -0.6 ? 3 : across < 0.1 ? 4 : across < 0.55 ? 3 : 2);
+            }
+        });
+        b.box(1, -31, 9, 4, 'white', 3);
+        b.flag(5, -32, 'leaf', 4);
     },
     'key.deepValue': b => {
-        b.disc(0, -12, 13, 11.4, '#8d8890'); b.disc(-5, -14, 3, 3.4, 'ink', 0); b.disc(5, -14, 3, 3.4, 'ink', 0); b.dot(-5, -14, '#ff5a14');
-        b.dot(5, -14, '#ff5a14'); b.polygon([[-2, -8], [0, -11], [2, -8]], 'ink', 0); b.box(-8, -6, 17, 7, 'ink');
-        for (let i = -7; i < 8; i += 3) b.box(i, -6, 2, 2, '#e2dfe4');
-        b.pile(0, -4, 15, 4, 'gold'); b.dot(-2, -3, 'white'); b.gem(5, -2, 1, '#46b8ff'); b.gem(-5, -1, 1, '#e0302b');
+        b.ball(0, -11, 12.5, 11, 'bone');
+        b.box(-7, -14, 5, 4, 'night', 0);
+        b.box(3, -14, 5, 4, 'night', 0);
+        b.dots([[-5, -12], [5, -12]], 'fire', 2);
+        b.polygon([[-1, -6], [0, -9], [2, -6]], 'night', 0, false);
+        b.box(-7, -5, 15, 5, 'night', 0);
+        b.shape(() => {
+            for (let i = -6; i < 8; i += 3) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) b.dot(i + k, -5 + j, 'bone', 4);
+        }, false);
+        b.pile(0, 0, 14, 3);
+        b.crystal(5, 0, 3, 4);
     },
     'key.quality': b => {
-        b.box(-14, -11, 28, 11, '#fbf5ea');
-        for (const x of [-13, -8, 6, 11]) b.box(x, -11, 2, 11, 'gold');
-        b.disc(0, -17, 8, 8, 'gold', 1.3); b.box(-9, -13, 18, 3, '#fbf5ea'); b.box(-9, -13, 18, 1, 'gold');
-        for (const x of [-11, 11]) {
-            b.drum(x, -10, 2.4, 8, '#fbf5ea', 'plain'); b.disc(x, -20, 3, 3, 'gold', 1.2); b.dot(x, -24, 'gold');
+        b.wall(-14, 29, 11, 'white', 'plain');
+        for (const x of [-14, -8, 6, 12]) b.box(x, -11, 3, 11, 'gold', 2);
+        b.ball(0, -14, 8.5, 9, 'gold', -10);
+        b.box(-10, -13, 21, 2, 'white', 3);
+        for (const x of [-12, 12]) {
+            b.drum(x, -11, 2, 7, 'white', 'plain', 0, 0);
+            b.ball(x, -19, 3, 3, 'gold');
+            b.dots([[x, -23]], 'gold', 3, true);
         }
-        b.line(0, -29, 0, -26, 1, 'gold'); b.gem(0, -29, 1, '#e0302b'); b.arch(0, 0, 6, 9, '#7a1f3a'); b.dot(-1, -4, 'gold');
+        b.door(0, 0, 6, 8, 'pink', 'gold');
+        b.dots([[0, -25], [0, -26]], 'gold', 3, true);
+        b.ball(0, -28, 1.2, 1.2, 'red');
     },
     'key.smallCap': b => {
-        b.drum(0, 0, 6, 11, '#f7ecd2', 'plain', 1);
-        b.turned(0, -21, 11, j => Math.sqrt(1 - ((10 - j) / 10.6) ** 2) * 13, () => '#e0402f', [.05, .24, 0, -.28], j => .14 * j);
-        for (const [x, y, radius] of [[-6, -15, 2], [1, -18, 2], [7, -14, 1.6], [-1, -12, 1.2]]) b.disc(x, y, radius, radius * .8, 'white', .3);
-        b.arch(0, 0, 4, 6, '#4a2a16'); b.litWindow(3, -7, 2, 2); b.bush(-9, 0); b.bush(10, 0); b.disc(12, -3, 2, 1.4, '#e0402f');
+        b.drum(0, 0, 6, 11, 'cream', 'plain', 0, 1);
+        b.ball(0, -11, 13, 11, 'red', -8);
+        for (const [x, y, r] of [[-7, -13, 2], [1, -18, 2.3], [8, -14, 1.8], [-1, -11, 1.2]])
+            b.ball(x, y, r, r * 0.8, 'white');
+        b.door(0, 0, 4, 6, 'dark');
+        b.window(4, -6, 1, 2);
+        b.bush(-9, 0);
+        b.bush(10, 0);
     },
 };
 
@@ -278,15 +472,18 @@ export function buildingStage(id: StarNodeId) {
     return Math.floor((level - 1) / top * Math.min(GROWTH_STAGES, top));
 }
 
+function drawn(drawing: Drawing | readonly Drawing[], stage: number) {
+    const b = buildingBrush();
+    (typeof drawing === 'function' ? drawing : drawing[stage])(b);
+    return b.done();
+}
+
 const sprites = new Map<string, Sprite>();
 export function buildingSprite(id: LandId): Sprite {
     const kind = buildingKind(id), stage = id === 'root' || landFamily(id) === 'key' ? 0 : buildingStage(id as StarNodeId), key = `${kind}:${stage}`;
     const known = sprites.get(key);
     if (known) return known;
-    const b = buildingBrush(), drawing = BUILDINGS[kind];
-    if (typeof drawing === 'function') drawing(b, stage);
-    else drawing[stage](b, stage);
-    const sprite = b.done(id === 'root' ? 1 : LAND_BUILDING_SIZE);
+    const sprite = drawn(BUILDINGS[kind], stage);
     sprites.set(key, sprite);
     return sprite;
 }

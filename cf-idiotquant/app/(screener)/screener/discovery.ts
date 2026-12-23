@@ -171,8 +171,11 @@ export function withDiscoveryBuild(recipe: DiscoveryRecipe, build: Build): Disco
 export const withStar = (recipe: DiscoveryRecipe, nodes: StarBuild): DiscoveryRecipe =>
     withDiscoveryBuild({ ...recipe, nodes }, buildFromStar(nodes));
 
-export const alwaysActiveRecipe = (recipe: DiscoveryRecipe): DiscoveryRecipe =>
-    recipe.progression && recipe.applied ? { ...recipe, applied: undefined } : recipe;
+export function switchedRecipe(recipe: DiscoveryRecipe): DiscoveryRecipe {
+    if (!recipe.progression || !recipe.applied) return recipe;
+    const off = Object.entries(recipe.applied).filter(([, level]) => level === 0);
+    return { ...recipe, applied: off.length ? Object.fromEntries(off) : undefined };
+}
 
 const recipeStar = (recipe: DiscoveryRecipe) =>
     recipe.nodes && sameStarLevels(recipe.nodes, recipe.build) ? recipe.nodes : undefined;
@@ -196,7 +199,7 @@ export const starCost = (recipe: DiscoveryRecipe, target: StarNodeId, country: C
 export function takeStar(recipe: DiscoveryRecipe, target: StarNodeId, budget: number, country: Country) {
     const nodes = recipeNodes(recipe);
     const path = starPath(nodes, target, starBlocked(recipe, country));
-    return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(alwaysActiveRecipe(recipe), new Set([...nodes, ...path]));
+    return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(recipe, new Set([...nodes, ...path]));
 }
 
 export const keystonePath = (nodes: StarBuild, id: KeystoneId, country: Country) =>
@@ -406,7 +409,7 @@ export function discoveryCode(country: Country, recipe: DiscoveryRecipe) {
         const digits = encodeStar(nodes, !branched);
         const flags = PROGRESSION_SKILLS.map(skill => {
             const level = applied?.[skill.id];
-            return branched || level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
+            return level === undefined || level >= conditionLevel(build, skill.id) ? '0' : (level + 1).toString(36);
         }).join('');
         return `${branched ? 5 : 4}.${country === 'US' ? 'u' : 'k'}.${digits}.${flags}${keystone ? `.${keystone}` : ''}`;
     }
@@ -437,7 +440,7 @@ export function readDiscoveryCode(code: string | null) {
         const [, version, market, digits, flags, keystoneCode] = star;
         const nodes = decodeStar(digits, undefined, version === '4');
         const keystone = readKeystone(keystoneCode);
-        if (!nodes || !keystone || (version === '5' && /[^0]/.test(flags))) return null;
+        if (!nodes || !keystone) return null;
         const build = buildFromStar(nodes);
         const applied = readAppliedFlags(build, flags);
         if (!applied || !canReachRecipe({ ...PROGRESSION_RECIPE, nodes, build, ...keystone }, PROGRESSION_BUDGET)) return null;

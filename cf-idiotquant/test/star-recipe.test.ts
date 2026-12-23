@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, alwaysActiveRecipe, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeKeystone, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, switchedRecipe, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipePoints, starCost, takeKeystone, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -127,14 +127,29 @@ test('동일한 PER 상한도 경로에 따라 별개 티켓을 수집한다', (
     assert.ok(!canReachRecipe(both, 1));
 });
 
-test('기존 공유 코드는 유지하고 편집 시 찍은 조건을 모두 활성화한다', () => {
-    const original = takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR');
-    const lowered = applyDiscoveryLevel(original, 'pbr', 0);
-    const stored = readDiscoveryCode(discoveryCode('KR', lowered))!;
-    assert.equal(stored.recipe.applied?.pbr, 0);
-    const active = alwaysActiveRecipe(stored.recipe);
-    assert.equal(active.applied, undefined);
-    assert.equal(active.build.pbr, original.build.pbr);
-    assert.deepEqual(active.nodes, original.nodes);
-    assert.equal(takeStar(original, 'ncav.net_net_end', 1, 'KR'), original);
+test('끈 조건은 갈림길 땅이 있는 공유 코드에도 남고 땅을 더 점령해도 꺼져 있다', () => {
+    const rows = [{ ticker: 'A', pbr: 0.5, per: 5 }, { ticker: 'B', pbr: 9, per: 5 }];
+    for (const target of ['pbr.3', 'per.quality_end'] as const) {
+        const original = takeStar(takeStar(PROGRESSION_RECIPE, 'pbr.1', 40, 'KR'), target, 40, 'KR');
+        const off = applyDiscoveryLevel(original, 'pbr', 0);
+        const code = discoveryCode('KR', off);
+        assert.equal(code[0], target === 'pbr.3' ? '4' : '5');
+        const stored = switchedRecipe(readDiscoveryCode(code)!.recipe);
+        assert.deepEqual(stored.applied, { pbr: 0 }, target);
+        assert.deepEqual(stored.nodes, original.nodes, target);
+        const grown = takeStar(stored, 'pbr.4', 40, 'KR');
+        assert.equal(grown.build.pbr, 4);
+        assert.deepEqual(grown.applied, { pbr: 0 });
+        assert.equal(recipePoints(applyDiscoveryLevel(grown, 'pbr', 4)), recipePoints(grown));
+        assert.equal(applyDiscoveryLevel(grown, 'pbr', 4).applied, undefined);
+    }
+    const pbr = takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR');
+    assert.equal(applyDiscovery(rows, 'KR', pbr).length, 1);
+    assert.equal(applyDiscovery(rows, 'KR', applyDiscoveryLevel(pbr, 'pbr', 0)).length, 2);
+});
+
+test('예전에 레벨만 낮춰 둔 조건은 편집할 때 점령한 레벨로 켠다', () => {
+    const lowered = applyDiscoveryLevel(takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR'), 'pbr', 1);
+    assert.equal(switchedRecipe(lowered).applied, undefined);
+    assert.equal(takeStar(lowered, 'ncav.net_net_end', 1, 'KR'), lowered);
 });

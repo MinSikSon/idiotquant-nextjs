@@ -7900,17 +7900,16 @@
         "china": "No China",
         "graham": "P/E×P/B 22.5",
         "tax": "Pays tax"
-      }
+      },
+      "off": "This condition is off. Turn it back on in My castle."
     },
     "hero": {
       "gearLands": "{name} lands",
       "showLand": "Show {name} lands",
-      "swordNext": "{count, plural, one {# land} other {# lands}} to the next sword",
+      "swordNext": "Next sword at level {level}",
       "swordDone": "This is the final sword",
       "swordGrowth": "Sword growth",
-      "grow": "Capture more lands",
-      "swordFound": "You got a sword",
-      "swordRaised": "Your sword changed",
+      "swordHint": "Sign in and visit once a day to level up.",
       "gear": {
         "pbr": {
           "name": "Bargain Helm",
@@ -7948,12 +7947,24 @@
       "swords": {
         "1": "Rookie’s Wooden Sword",
         "2": "Small Investor’s Stone Blade",
-        "3": "Seed-money Bronze Sword",
-        "4": "Steadfast Iron Sword",
-        "5": "Dividend Silver Sword",
-        "6": "Compound Crystal Sword",
-        "7": "Big Player’s Golden Sword",
-        "8": "Legendary Dragon Sword"
+        "3": "Pocket-money Dagger",
+        "4": "Seed-money Bronze Sword",
+        "5": "Payday Scimitar",
+        "6": "Steadfast Iron Sword",
+        "7": "Split-buying Sawblade",
+        "8": "Dividend Silver Sword",
+        "9": "Stop-loss Rapier",
+        "10": "Long-haul Greatsword",
+        "11": "Compound Crystal Sword",
+        "12": "Hidden Pearl Sword",
+        "13": "Rebound Flame Sword",
+        "14": "Big Player’s Golden Sword",
+        "15": "Bear-market Ice Sword",
+        "16": "Rally Lightning Sword",
+        "17": "Blue-chip Sapphire Sword",
+        "18": "In-the-black Obsidian Sword",
+        "19": "Tenbagger Starlight Sword",
+        "20": "Legendary Dragon Sword"
       },
       "attack": "Attack {count}",
       "defence": "Defense {count}",
@@ -8002,10 +8013,12 @@
       "strategy": "Strategy"
     },
     "castle": {
-      "conditions": "{count, plural, one {# condition} other {# conditions}} applied",
-      "back": "Stocks back if removed",
-      "empty": "No conditions applied yet.\nCapture a nearby land and a building rises here.",
-      "building": "{name} building"
+      "conditions": "{count, plural, one {# condition} other {# conditions}} captured",
+      "empty": "No conditions captured yet.\nCapture a nearby land and a building rises here.",
+      "building": "{name} building",
+      "lands": "{count, plural, one {# land} other {# lands}} captured",
+      "used": "{count} in use",
+      "use": "Use {name}"
     },
     "relics": {
       "ncav": {
