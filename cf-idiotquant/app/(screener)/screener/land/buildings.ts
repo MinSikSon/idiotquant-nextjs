@@ -58,6 +58,27 @@ function mound(b: BuildingBrush, rx: number, ry: number, x: number) {
     b.dots([[x - rx + 4, -ry + 3], [x + rx - 6, -ry + 4], [x + rx - 4, -3], [x - rx + 2, -4]], 'earth', 4);
 }
 
+function glassWall(b: BuildingBrush, left: number, base: number, width: number, height: number) {
+    b.shape(() => {
+        for (let i = 0; i < width; i++) for (let j = 0; j < height; j++) {
+            const frame = i % 4 === 0 || j === 0 || j === height - 1 || j === height >> 1;
+            b.dot(left + i, base - 1 - j, frame ? 'cream' : 'teal', frame ? (i === width - 1 ? 1 : 3) : (i + j) % 7 < 2 ? 4 : 3);
+        }
+    });
+}
+
+function glassRoof(b: BuildingBrush, base: number, half: number, height: number) {
+    b.shape(() => {
+        for (let j = 0; j < height; j++) {
+            const reach = Math.round(half - ((height - 1 - j) * half * 0.55) / height);
+            for (let i = -reach; i <= reach; i++) {
+                const frame = Math.abs(i) === reach || j === 0 || j === height - 1 || Math.round((i * half) / reach) % 4 === 0;
+                b.dot(i, base - height + j, frame ? 'cream' : 'teal', frame ? (i > 0 ? 2 : 4) : (i - j + 60) % 8 < 2 ? 4 : i < 0 ? 3 : 2);
+            }
+        }
+    });
+}
+
 const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
     root: b => {
         for (const x of [-14, 14]) {
@@ -149,37 +170,30 @@ const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
     ],
     ncav: [
         b => {
-            b.house(0, 17, 7, 0.6, 7, 'white', 'stone', 'stone');
-            b.door(0, 0, 7, 7, 'dark', 'stone');
-            b.box(-1, -4, 2, 2, 'gold', 3);
+            glassWall(b, -8, 0, 17, 7);
+            glassRoof(b, -6, 10, 6);
+            b.door(0, 0, 3, 5, 'green', 'cream');
         },
         b => {
-            b.house(0, 23, 10, 0.6, 8, 'white', 'stone', 'stone');
-            b.ball(0, -6, 5.5, 5.5, 'stone');
-            b.ball(0, -6, 4, 4, 'gold');
-            b.line(-2, -6, 2, -6, 'dark', 3, false);
-            b.line(0, -8, 0, -4, 'dark', 3, false);
-            b.window(-10, -7, 2, 3, 'stone');
-            b.window(8, -7, 2, 3, 'stone');
-            b.pile(9, 0, 7, 4);
+            b.wall(-11, 23, 3, 'stone', 'stone');
+            glassWall(b, -10, -3, 21, 8);
+            glassRoof(b, -10, 13, 9);
+            b.door(0, 0, 4, 7, 'green', 'cream');
+            b.bush(-9, 0);
+            b.bush(9, 0);
         },
         b => {
-            b.wall(-14, 29, 12, 'stone', 'stone');
-            for (const x of [-14, 12]) b.box(x, -12, 3, 12, 'stone', 3);
-            b.wall(-9, 19, 18, 'stone', 'stone', -6);
-            b.hip(-16, 8, -17, 6, 'white', 2);
-            b.hip(8, 8, -17, 6, 'white', 2);
-            b.gable(0, -20, 12, 0.6, 9, 'white');
-            b.ball(0, -7, 7, 7, 'gold');
-            b.ball(0, -7, 5, 5, 'stone');
-            b.line(-3, -7, 3, -7, 'gold', 3, false);
-            b.line(0, -10, 0, -4, 'gold', 3, false);
-            b.ball(0, -7, 1.2, 1.2, 'gold');
-            b.window(-11, -7, 2, 3, 'cream');
-            b.window(9, -7, 2, 3, 'cream');
-            b.ball(0, -21, 2, 2, 'gold');
-            b.pile(-12, 0, 8, 4);
-            b.pile(12, 0, 8, 4);
+            b.wall(-14, 29, 3, 'stone', 'stone');
+            glassWall(b, -14, -3, 29, 8);
+            glassRoof(b, -10, 16, 7);
+            glassWall(b, -6, -16, 13, 6);
+            glassRoof(b, -21, 9, 8);
+            b.ball(0, -30, 1.4, 1.4, 'gold');
+            b.door(0, 0, 5, 8, 'green', 'gold');
+            b.bush(-11, 0);
+            b.bush(11, 0);
+            b.ball(-11, -4, 1, 1, 'red');
+            b.ball(11, -4, 1, 1, 'pink');
         },
     ],
     roe: [
