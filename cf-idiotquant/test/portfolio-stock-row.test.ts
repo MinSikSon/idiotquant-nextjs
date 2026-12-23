@@ -7,6 +7,7 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { koreanIntl } from "./intl-mock.ts";
+import * as fundingInsights from "../lib/features/capital/fundingInsights.ts";
 import * as portfolioRows from "../lib/features/capital/portfolioRows.ts";
 import * as tradingResult from "../lib/features/capital/tradingResult.ts";
 import * as tradingSummary from "../lib/features/capital/tradingSummary.ts";
@@ -28,7 +29,8 @@ function load(file: string, reactModule: object) {
     if (name.endsWith("/tradingResult")) return tradingResult;
     if (name.endsWith("/tradingSummary")) return tradingSummary;
     if (name.endsWith("/tradingTime")) return tradingTime;
-    if (name.endsWith("/clientClock")) return { useClientClock: () => 0 };
+    if (name.endsWith("/fundingInsights")) return fundingInsights;
+    if (name.endsWith("/clientClock")) return { useClientClock: () => Date.parse("2026-12-23T22:07:00+09:00") };
     if (name === "./money") return { useRoundedWon: () => (value: number) => `${Math.round(value).toLocaleString("ko-KR")}원` };
     if (name === "./shared") return { fmtUsd: (value: number) => `$${value.toFixed(2)}` };
     if (name === "@/lib/utils") return { cn: (...values: unknown[]) => values.filter(Boolean).join(" ") };
@@ -128,6 +130,7 @@ test("NCAV 판정값이 없으면 계산하지 못한 이유를 남긴다", () =
 
 function listFor({ index = 1, tradingActive = true, folded = false }: { index?: number | null; tradingActive?: boolean | null; folded?: boolean }) {
   const capital = {
+    time_stamp: { current: "2026-12-23T22:05:00+09:00" },
     groups: [{ id: "g", name: "운용" }], token_info: { refill_stock_index: index },
     stock_list: ["A", "B", "C"].map(symbol => ({ symbol, key: symbol, name: `종목${symbol}`, action: "active", group_id: "g", token: 0 })),
   } as any;
@@ -146,6 +149,12 @@ test("다음 순회 종목의 이름과 행을 종목 탭에 표시한다", () =
     assert.deepEqual(cursorRows(markup), [ticker]);
     assert.match(plain(markup), new RegExp(`다음 순회 종목${ticker}`));
   }
+});
+
+test("모바일 순회 정보에 판정 시각과 다음 시각, 다음 종목을 함께 표시한다", () => {
+  const summary = listFor({ folded: true }).match(/<div class="runSummary">(.*?)<\/div>/)?.[1];
+  assert.ok(summary);
+  assert.match(plain(summary), /판정 22:05 · 다음 22:10.*다음 순회 종목B/);
 });
 
 test("자동매매가 꺼졌거나 위치를 모르면 다음 순회를 표시하지 않는다", () => {

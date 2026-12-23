@@ -49,7 +49,7 @@ function CursorMark() {
   return <span role="img" aria-label={t("nextCursor")} title={t("nextCursor")} className={styles.cursorMark}><Play size={12} fill="currentColor" aria-hidden="true" /></span>;
 }
 
-function CursorLine({ name, className }: { name: string; className: string }) {
+function CursorLine({ name, className }: { name: string; className?: string }) {
   const t = useTranslations("balanceStockList");
   return <span className={cn(styles.cursorLine, className)}><Play size={12} fill="currentColor" aria-hidden="true" /> {t("nextCursor")} <b>{name}</b></span>;
 }
@@ -274,9 +274,11 @@ function useRunText(country: "KR" | "US", capital: KrUsCapitalType, tradingActiv
   const lastAt = Date.parse(`${last.slice(0, 10)}T${last.slice(11, 19)}+09:00`);
   const kst = (at: number) => new Date(at + 9 * 3600_000).toISOString();
   const today = !now || kst(now).slice(0, 10) === last.slice(0, 10);
-  const checked = t("checkedAt", { time: today ? last.slice(11, 16) : last.slice(5, 16) });
+  const clock = (value: React.ReactNode) => <time>{value}</time>;
+  const checked = t.rich("checkedAt", { clock, time: today ? last.slice(11, 16) : last.slice(5, 16) });
   const next = lastAt + (capital.refill_plan?.period_minutes ?? 5) * 60_000;
-  return now && next > now && refillWindowOpen(country, now) ? `${checked} · ${t("nextAt", { time: kst(next).slice(11, 16) })}` : checked;
+  if (!now || next <= now || !refillWindowOpen(country, now)) return checked;
+  return <>{checked} · {t.rich("nextAt", { clock, time: kst(next).slice(11, 16) })}</>;
 }
 
 export default function PortfolioStocks({ country, capital, capitalReady, balanceReady, rows, exchangeRate, tradingActive, autoRefresh, onToggleAutoRefresh, onToggleGroup, onMoveStock, onOpenOrder, edit, onEdit, onManage, quantRule, onSaveGroup, onPreviewRebalancing, onRebalancingAction }: {
@@ -333,24 +335,30 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
   );
   return (
     <section aria-label={t("tabs.stocks")}>
-      <div className={cn(styles.card, styles.toolbar)}>
-        <div role="group" aria-label={t("viewLabel")} className={styles.underline}>
-          {(["groups", "all"] as const).map(id => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{t(`view.${id}`)}</button>
-          ))}
+      <div className={styles.card}>
+        <div className={styles.toolbar}>
+          <div role="group" aria-label={t("viewLabel")} className={styles.underline}>
+            {(["groups", "all"] as const).map(id => (
+              <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{t(`view.${id}`)}</button>
+            ))}
+          </div>
+          {cursorName && <CursorLine name={cursorName} className={styles.wide} />}
+          <button type="button" aria-pressed={autoRefresh} onClick={onToggleAutoRefresh} className={styles.auto}>
+            <Activity size={13} aria-hidden="true" />{common("autoRefresh")}
+          </button>
+          {view === "groups"
+            ? <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => setFolded(new Set(allFolded ? [] : sections.map(section => section.id)))}>{t(allFolded ? "unfoldAll" : "foldAll")}</button>
+            : <select aria-label={t("sortLabel")} value={sort} onChange={event => setSort(event.target.value as PortfolioSort)}>
+              {(["value", "returnRate", "attention"] as const).map(id => <option key={id} value={id}>{t(`sort.${id}`)}</option>)}
+            </select>}
         </div>
-        {cursorName && <CursorLine name={cursorName} className={styles.wide} />}
-        <button type="button" aria-pressed={autoRefresh} onClick={onToggleAutoRefresh} className={styles.auto}>
-          <Activity size={13} aria-hidden="true" />{common("autoRefresh")}
-        </button>
-        {view === "groups"
-          ? <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => setFolded(new Set(allFolded ? [] : sections.map(section => section.id)))}>{t(allFolded ? "unfoldAll" : "foldAll")}</button>
-          : <select aria-label={t("sortLabel")} value={sort} onChange={event => setSort(event.target.value as PortfolioSort)}>
-            {(["value", "returnRate", "attention"] as const).map(id => <option key={id} value={id}>{t(`sort.${id}`)}</option>)}
-          </select>}
+        <div className={styles.runSummary}>
+          <span>{runText}</span>
+          {cursorName && <CursorLine name={cursorName} />}
+        </div>
       </div>
       <div className={styles.columns}>
-        <span><b>{holdings("colStock")}</b> {runText}{cursorName && <CursorLine name={cursorName} className={styles.compact} />}</span>
+        <span><b>{holdings("colStock")}</b> <span className={styles.wide}>{runText}</span></span>
         <span className={styles.wide}>{t("quantity")}</span>
         <span className={styles.wide}>{holdings("price")}</span>
         <span className={styles.wide}>{holdings("value")}</span>
