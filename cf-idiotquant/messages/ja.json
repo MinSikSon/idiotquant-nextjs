@@ -21,7 +21,6 @@
     "share": "共有結果",
     "terms": "利用規約",
     "privacy": "プライバシーポリシー",
-    "research": "銘柄リサーチ",
     "tools": "ページツール",
     "allServices": "すべてのサービス",
     "extraServices": "その他のサービス",
@@ -50,7 +49,9 @@
       "watchlistCaption": "{count}件 · スキャン基準価格",
       "watchlistEmpty": "銘柄画面のハートで追加できます",
       "watchlistFailed": "ウォッチリストを読み込めませんでした",
-      "daysLeft": "残り <n>{days}</n>日",
+      "level": "Lv.<n>{level}</n>",
+      "passDaysLeft": "パス 残り<n>{days}日</n>",
+      "passActive": "パス 利用中",
       "theme": "画面モード"
     }
   },

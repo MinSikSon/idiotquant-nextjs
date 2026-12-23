@@ -21,7 +21,6 @@
     "share": "공유 결과",
     "terms": "이용약관",
     "privacy": "개인정보 처리방침",
-    "research": "종목 리서치",
     "tools": "페이지 도구",
     "allServices": "전체 서비스",
     "extraServices": "추가 서비스",
@@ -50,7 +49,9 @@
       "watchlistCaption": "{count}개 · 스캔 기준가",
       "watchlistEmpty": "종목 화면에서 하트를 눌러 추가하세요",
       "watchlistFailed": "관심종목을 불러오지 못했습니다",
-      "daysLeft": "<n>{days}</n>일 남음",
+      "level": "Lv.<n>{level}</n>",
+      "passDaysLeft": "이용권 <n>{days}일</n> 남음",
+      "passActive": "이용권 이용 중",
       "theme": "화면 모드"
     }
   },
