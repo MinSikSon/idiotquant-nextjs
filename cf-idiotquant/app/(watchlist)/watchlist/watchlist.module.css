@@ -1,10 +1,14 @@
-.select { min-height: 44px; font-size: 1rem; font-weight: 700; color: var(--service-ink); background: var(--service-panel); }
-.marketSelect { padding-inline: .3rem; border: 1px solid var(--service-card-border); border-radius: 6px; }
+.marketSelect { min-height: 44px; padding-inline: .3rem; border: 1px solid var(--service-card-border); border-radius: 6px; background: var(--service-panel); color: var(--service-ink); font-size: 1rem; font-weight: 700; }
+.bases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--service-line); }
+.bases button { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center; gap: 0 .25rem; min-height: 44px; border-radius: 0; font-size: .9375rem; font-weight: 600; line-height: 1.2; color: var(--service-muted); }
+.bases button + button { border-left: 1px solid var(--service-line); }
+.bases button[aria-pressed="true"] { background: var(--service-accent); color: var(--service-accent-ink); }
+.bases button:focus-visible { outline-offset: -3px; }
+.bases small { font-size: .75rem; font-weight: 400; }
 
 .map { overflow: hidden; border: 1.5px solid var(--service-card-border); border-radius: var(--radius-panel); background: var(--service-panel); font-variant-numeric: tabular-nums; }
 .axis, .row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.75rem; align-items: center; gap: .5rem; padding-inline: .75rem; }
-.axis { font-size: .75rem; color: var(--service-muted); }
-.axis .select { margin-right: -.5rem; padding-inline: 0; }
+.axis { height: 1.4rem; font-size: .75rem; color: var(--service-muted); }
 .ticks { position: relative; grid-column: 2; height: 1.2rem; line-height: 1.2rem; }
 .ticks span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .ticks span:first-child { transform: none; }

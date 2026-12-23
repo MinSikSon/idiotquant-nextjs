@@ -88,7 +88,7 @@ export default function WatchlistScreen() {
         <div className="landing-style-page bg-surface-canvas dark:bg-surface-dark-canvas">
             <PageHeader title={nav("watchlist")} icon={!mobile && <Heart size={18} aria-hidden="true" />} mobileTitleInNavigation mobileTitleOnScroll
                 primaryAction={likedList.length > 0 && (
-                    <select aria-label={w("marketFilterAria")} className={cn(styles.select, styles.marketSelect)} value={market} onChange={event => setMarket(event.target.value as WatchlistMarket)}>
+                    <select aria-label={w("marketFilterAria")} className={styles.marketSelect} value={market} onChange={event => setMarket(event.target.value as WatchlistMarket)}>
                         {WATCHLIST_MARKETS.map(value => (
                             <option key={value} value={value}>{w(`markets.${value}`)} {likedList.filter(item => matchesWatchlistMarket(item, value)).length}</option>
                         ))}

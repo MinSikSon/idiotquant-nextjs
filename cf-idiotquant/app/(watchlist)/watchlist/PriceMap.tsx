@@ -26,21 +26,22 @@ export function PriceMap({ map, basis, asOf, onBasisChange, selected, nameOf, on
         { key: "expensive", stocks: map.expensive },
         { key: "unvalued", stocks: map.unvalued },
     ] as const;
-    const basisLabel = (value: PriceBasis) => value === "median" ? t("medianBasis") : `${t(`models.${value}`)} ${value}`;
     const hasAxis = map.cheap.length + map.expensive.length > 0;
 
     return <div>
         <div role="region" aria-label={t("mapAria")} className={styles.map}>
-            <div className={styles.axis}>
-                <select aria-label={t("basisAria")} className={styles.select} value={basis} onChange={event => onBasisChange(event.target.value as PriceBasis)}>
-                    {PRICE_BASES.map(value => <option key={value} value={value}>{basisLabel(value)}</option>)}
-                </select>
-                {hasAxis && <div aria-hidden="true" className={styles.ticks}>
+            <div role="group" aria-label={t("basisAria")} className={styles.bases}>
+                {PRICE_BASES.map(value => <button key={value} type="button" aria-pressed={basis === value} onClick={() => onBasisChange(value)} className="service-button-quiet">
+                    {value === "median" ? t("medianBasis") : <>{t(`models.${value}`)} <small>{value}</small></>}
+                </button>)}
+            </div>
+            {hasAxis && <div aria-hidden="true" className={styles.axis}>
+                <div className={styles.ticks}>
                     <span style={{ left: `${axisPosition(-100)}%` }}>−100%</span>
                     <span className={styles.tickPrice} style={{ left: `${axisPosition(0)}%` }}>{t("priceLine")}</span>
                     <span style={{ left: `${axisPosition(100)}%` }}>+100%</span>
-                </div>}
-            </div>
+                </div>
+            </div>}
             {groups.map(({ key, stocks }) => stocks.length > 0 && <section key={key}>
                 <h2 className={styles.groupTitle}><span>{t(key)}</span><span>{stocks.length}</span></h2>
                 <ul>
@@ -53,7 +54,7 @@ export function PriceMap({ map, basis, asOf, onBasisChange, selected, nameOf, on
         <p className={styles.legend}>
             {hasAxis && <>
                 <span aria-hidden="true"><i className={styles.legendLine} />{t("priceLine")}</span>
-                <span aria-hidden="true"><i className={styles.legendMedian} />{basis === "median" ? t("median") : t("modelTarget", { model: basisLabel(basis) })}</span>
+                <span aria-hidden="true"><i className={styles.legendMedian} />{basis === "median" ? t("median") : t("modelTarget", { model: `${t(`models.${basis}`)} ${basis}` })}</span>
                 <span aria-hidden="true"><i className={styles.legendRange} />{t("range")}</span>
             </>}
             {asOf && <span>{asOf}</span>}
