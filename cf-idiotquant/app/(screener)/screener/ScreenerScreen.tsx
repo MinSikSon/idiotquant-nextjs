@@ -41,7 +41,7 @@ import { FilterWorldcup } from "./components/FilterWorldcup";
 import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
 import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
-import { useAttendance } from "@/components/attendance";
+import { useAttendance, useAttendanceSettled } from "@/components/attendance";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
@@ -489,7 +489,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [mailingUpdate, setMailingUpdate] = useState<MailingSettings>();
     const mailing = mailingUpdate ?? (mailingResult && (mailingResult.data ?? null));
     const attendance = useAttendance();
-    const attendanceLoaded = attendance !== null;
+    const attendanceSettled = useAttendanceSettled();
     const attendancePoints = isLoggedIn ? attendance?.points ?? 0 : 0;
     const basePoints = (trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points))) + attendancePoints;
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
@@ -1009,7 +1009,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
     useEffect(() => {
-        if (!draftStorageKey || restoredDraftKey === draftStorageKey || (trial && isLoggedIn && !attendanceLoaded)) return;
+        if (!draftStorageKey || restoredDraftKey === draftStorageKey || (trial && isLoggedIn && !attendanceSettled)) return;
         const accountChanged = restoredDraftKey !== null;
         if (accountChanged) {
             setDraftRecipe(PROGRESSION_RECIPE);
@@ -1029,7 +1029,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             } catch {}
         }
         setRestoredDraftKey(draftStorageKey);
-    }, [draftStorageKey, restoredDraftKey, draftRecipe, trial, isLoggedIn, attendanceLoaded, attendancePoints]);
+    }, [draftStorageKey, restoredDraftKey, draftRecipe, trial, isLoggedIn, attendanceSettled, attendancePoints]);
 
     useEffect(() => {
         if (!draftStorageKey || restoredDraftKey !== draftStorageKey || !draftRecipe.progression || draftRecipe === PROGRESSION_RECIPE) return;

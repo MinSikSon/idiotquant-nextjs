@@ -68,7 +68,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     'next-auth/react': { useSession: () => ({ data: loggedIn ? { user: { id: 'user', role } } : null, status: loggedIn ? 'authenticated' : 'unauthenticated' }) },
     '@/lib/investmentFlow': investmentFlow,
     '@/lib/viewAsUser': { useViewAsUser: () => false },
-    '@/components/attendance': { useAttendance: () => null },
+    '@/components/attendance': { useAttendance: () => null, useAttendanceSettled: () => false },
     '@/lib/hooks': {
       useAppDispatch: () => dispatch,
       useAppSelector: (selector: string) => ({
