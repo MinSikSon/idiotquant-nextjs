@@ -1,4 +1,4 @@
-import { buildingSprite, landFamily } from './buildings';
+import { buildingSprite } from './buildings';
 import type { LandId, Point } from './grid';
 import { hash, scale, type Color } from './pixels';
 
@@ -43,6 +43,6 @@ export function drawTown(image: { data: Uint8ClampedArray }, ground: Uint8Clampe
         if (height === 0) continue;
         if (id !== 'root') for (let i = -15; i < 16; i++) for (let j = -2; j < 3; j++) if ((i / 15) ** 2 + (j / 2.6) ** 2 < 1) dot(x + i, y + j, [24, 84, 30]);
         const sunk = Math.round((1 - height) * RISE);
-        for (const pixel of buildingSprite(landFamily(id))) if (pixel.y + sunk <= 0) dot(x + pixel.x, y + pixel.y + sunk, pixel.color);
+        for (const pixel of buildingSprite(id)) if (pixel.y + sunk <= 0) dot(x + pixel.x, y + pixel.y + sunk, pixel.color);
     }
 }

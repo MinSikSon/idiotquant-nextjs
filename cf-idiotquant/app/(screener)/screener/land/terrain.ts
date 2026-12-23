@@ -183,7 +183,7 @@ function paintLand(): LandArt {
     }
     LAND_IDS.forEach((id, index) => {
         const { x, y } = landCenter(id), base = y + (id === 'root' ? CASTLE_BASE : BUILDING_BASE);
-        standing.push({ base, draw: () => { for (const pixel of buildingSprite(landFamily(id))) put(x + pixel.x, base + pixel.y, pixel.color, index); } });
+        standing.push({ base, draw: () => { for (const pixel of buildingSprite(id)) put(x + pixel.x, base + pixel.y, pixel.color, index); } });
     });
     standing.sort((a, b) => a.base - b.base).forEach(item => item.draw());
 
