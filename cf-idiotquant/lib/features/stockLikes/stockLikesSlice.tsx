@@ -35,6 +35,14 @@ export interface LikedStockItem {
     mrkt_warn_cls_code?: string | null;
 }
 
+const EMPTY_SCAN = {
+    ncav_ratio: null, per: null, pbr: null,
+    eps: null, bps: null, roe: null,
+    last_price: null, market_cap: null,
+    scan_date: null, current_assets: null,
+    total_liabilities: null, net_income: null,
+};
+
 interface StockLikesState {
     state: "init" | "pending" | "fulfilled" | "rejected";
     likedTickers: string[];
@@ -62,7 +70,7 @@ export const stockLikesSlice = createAppSlice({
             {
                 pending: (state) => { state.state = "pending"; },
                 fulfilled: (state, action) => {
-                    const data: LikedStockItem[] = action.payload?.data ?? [];
+                    const data: LikedStockItem[] = (action.payload?.data ?? []).map((item: LikedStockItem) => ({ ...EMPTY_SCAN, ...item }));
                     state.likedList = data;
                     state.likedTickers = data.map((item) => item.ticker);
                     state.state = "fulfilled";
@@ -105,11 +113,7 @@ export const stockLikesSlice = createAppSlice({
                                     is_us: isUs ? 1 : 0,
                                     added_at: Math.floor(Date.now() / 1000),
                                     strategies: [],
-                                    ncav_ratio: null, per: null, pbr: null,
-                                    eps: null, bps: null, roe: null,
-                                    last_price: null, market_cap: null,
-                                    scan_date: null, current_assets: null,
-                                    total_liabilities: null, net_income: null,
+                                    ...EMPTY_SCAN,
                                 },
                                 ...state.likedList,
                             ];
