@@ -21,9 +21,8 @@ type ShareContent =
   | { kind: "link"; url?: string }
   | { kind: "image"; capture?: Awaited<ReturnType<typeof captureScreen>>; preview?: string };
 
-export function PageShareTools({ share, mobileButton, children }: {
+export function PageShareTools({ share, children }: {
   share?: ScreenShare;
-  mobileButton?: boolean;
   children?: ReactNode;
 }) {
   const t = useTranslations("sharing");
@@ -139,9 +138,6 @@ export function PageShareTools({ share, mobileButton, children }: {
       </button>
       {!children && <button type="button" onClick={() => void open("link")} className={TOOL + " service-button hidden justify-center md:inline-flex"} aria-label={t("shareLink")} aria-haspopup="dialog">
         <Link2 size={17} aria-hidden="true" /> {t("share")}
-      </button>}
-      {mobileButton && <button type="button" onClick={() => void open("link")} className={cn(TOOL, "justify-center md:hidden")} aria-label={t("shareLink")} aria-haspopup="dialog">
-        <Share2 size={19} aria-hidden="true" />
       </button>}
       <NavigationPopover label={t("pageTools")} className="page-share-menu" trigger={
         <button type="button" aria-label={t("pageTools")} className={cn(TOOL, "justify-center", !hasMenu && "md:hidden")}>
