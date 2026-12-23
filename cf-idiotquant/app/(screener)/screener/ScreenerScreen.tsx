@@ -30,7 +30,6 @@ import {
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
 import { buildGroups, defaultOpenGroups, GroupedResults, type Group, type GroupMode } from "./components/GroupedResults";
-import { BuildCard } from "./components/BuildCard";
 import { ResultSummary, TermStrip } from "./components/ResultSummary";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
 import { useUsStockDirectory } from "@/lib/utils/usStockNames";
@@ -1413,6 +1412,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     );
     const draftCounts = previewMarkets.map(market => market.total);
     const draftCount = draftCounts.some(total => total === null) ? null : discoveryText('starCountAfter', { count: draftCounts.reduce<number>((sum, total) => sum + total!, 0) });
+    const editBuild = () => { setResultsOpen(false); window.scrollTo({ top: 0 }); };
     const resultsSheet = !!(discovery && draftRecipe.progression && appliedRecipe && !appliedProgressionIneligible);
 
     return (
@@ -2223,6 +2223,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
                 {resultsSheet && <SheetHead className={styles.resultsHead} closeLabel={discoveryText('close')} onClose={() => setResultsOpen(false)}>
                     <h2>{discoveryText('results')}</h2>
+                    <button type="button" className={styles.resultsEdit} onClick={editBuild}>{discoveryText('edit')}</button>
                 </SheetHead>}
 
                 {isLoading && (
@@ -2275,11 +2276,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </div>
                 )}
 
-                {!isLoading && appliedRecipe?.progression && <div className="mb-3">
-                    <BuildCard country={country} recipe={appliedRecipe}
-                        meta={[marketLabel(country), discoveryText('buildPoints', { points: recipePoints(appliedRecipe) }), formattedDate].filter(Boolean).join(' · ')}
-                        action={<button type="button" onClick={() => { setResultsOpen(false); window.scrollTo({ top: 0 }); }}>{discoveryText('edit')}</button>} />
-                </div>}
                 {resultsOutdated && <p className="mb-2 text-sm text-[var(--service-muted)]">{discoveryText('reapply')}</p>}
                 {!isLoading && filteredList.length > 0 && (
                     <>
@@ -2313,10 +2309,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                 }}>{discoveryText('defaultOrder')}</button>
                             ) : <span className="text-xs text-[var(--service-muted)]">{discoveryText(orderedResults.ranked ? 'scoreOrder' : 'ncavOrder')}</span>)}
                             {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>{t("view.cancelSelection")}</button>}
+                            {resultsSheet && <div className="ml-auto max-md:hidden"><button type="button" onClick={editBuild} className={styles.actionQuiet}>{discoveryText('edit')}</button></div>}
                             <button
                                 onClick={() => setShowInsights(v => !v)}
                                 aria-expanded={showInsights}
-                                className={cn(styles.actionQuiet, "ml-auto")}
+                                className={cn(styles.actionQuiet, resultsSheet ? "max-md:ml-auto" : "ml-auto")}
                             >
                                 {showInsights ? t("hideInsights") : t("insights")}
                             </button>

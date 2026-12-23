@@ -149,7 +149,6 @@
     "discoverRest": "残り{count}銘柄を見る →"
   },
   "watchlist": {
-    "reference": "比較基準株価",
     "targets": "戦略別の適正株価",
     "currentPrice": "現在値",
     "scanPrice": "スキャン時の株価",
@@ -7861,7 +7860,6 @@
     "ticketMyBuild": "自分のビルド",
     "keystoneLockChip": "{count}系統ロック",
     "edit": "直す",
-    "buildPoints": "{points}ポイント",
     "applyCount": "{count}銘柄を見る",
     "starCountAfter": "{count, number}銘柄",
     "land": {

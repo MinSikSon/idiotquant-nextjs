@@ -149,7 +149,6 @@
     "discoverRest": "See the other {count} stocks →"
   },
   "watchlist": {
-    "reference": "Reference price",
     "targets": "Fair value by strategy",
     "currentPrice": "Current price",
     "scanPrice": "Price at scan",
@@ -7861,7 +7860,6 @@
     "ticketMyBuild": "My build",
     "keystoneLockChip": "{count} locked",
     "edit": "Edit",
-    "buildPoints": "{points} points",
     "applyCount": "View stocks · {count}",
     "starCountAfter": "{count, plural, one {# stock} other {# stocks}}",
     "land": {

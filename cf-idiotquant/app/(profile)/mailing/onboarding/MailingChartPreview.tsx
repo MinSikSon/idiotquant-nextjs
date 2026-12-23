@@ -77,7 +77,7 @@ export default function MailingChartPreview() {
                 </header>
 
                 <section aria-label={t("myBuild")}>
-                    <BuildCard country="KR" recipe={recipe} meta={t("buildMeta", { points: recipePoints(recipe) })} nameless />
+                    <BuildCard country="KR" recipe={recipe} meta={t("buildMeta", { points: recipePoints(recipe) })} />
                 </section>
 
                 <h3 className={styles.mailToday}>{t("today", { count: stocks.length })} <small>{t("byScore")}</small></h3>

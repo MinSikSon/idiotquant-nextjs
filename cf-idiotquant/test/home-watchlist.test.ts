@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import { signedPercent } from '../lib/features/stockLikes/priceMap.ts';
 import * as changes from '../lib/features/stockLikes/changes.ts';
 import { scanValuationSummary, valuationComparisonAxis } from '../lib/utils/valuationSummary.ts';
 
@@ -97,6 +98,7 @@ function harness(initialBaseline = baseline, sampleRoot = false, locale = "ko") 
             }
             if (name.endsWith('/sample')) return { getWatchlistSample: () => sample() };
             if (name.endsWith('/changes')) return changes;
+            if (name.endsWith('/priceMap')) return { signedPercent };
             if (name.endsWith('/investmentFlow')) return { analysisHref: (ticker: string) => `/analyze?ticker=${ticker}`, WATCHLIST_HREF: '/watchlist' };
             if (name.endsWith('/strategy-labels')) return { useStrategyText: () => (id: string) => id };
             if (name.endsWith('/stock-search-provider')) return { useStockSearchModal: () => ({ openSearch() {} }) };
@@ -218,7 +220,7 @@ test('실제 예시는 API의 종목·날짜·기준가와 세 전략의 적정�
     assert.match(h.text(), /NCAV 1배₩10,000/);
     assert.match(h.text(), /PER 10배₩10,000/);
     assert.match(h.text(), /PBR 1배₩5,000/);
-    assert.match(h.text(), /-84.8%/);
+    assert.match(h.text(), /−85%/);
     assert.ok(h.nodes().some(node => node.type === 'a' && node.props.href === '/analyze?ticker=005930'));
     assert.equal(h.posts.length, 0);
 });
