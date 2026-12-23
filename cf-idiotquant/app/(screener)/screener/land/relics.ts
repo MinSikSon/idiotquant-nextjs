@@ -140,20 +140,6 @@ export function relicPicture(id: CollectionStrategy): Picture {
     return b.done();
 }
 
-export function heroPicture(): Picture {
-    const b = brush(40, 44);
-    b.fill([[1, 1], [39, 1], [39, 43], [1, 43]], '#4b6fae', .25); b.fill([[1, 30], [14, 22], [22, 27], [39, 20], [39, 43], [1, 43]], '#2e7a34', .2);
-    b.fill([[4, 43], [9, 32], [31, 32], [37, 43]], BLUE, .4); b.disc(20, 21, 9, 11, '#e2a878', .8);
-    b.fill([[11, 22], [14, 27], [20, 29], [26, 27], [29, 22], [28, 33], [20, 39], [12, 33]], '#e8e4da', .35); b.line(16, 28, 24, 28, 1, '#9a4a3a');
-    b.disc(20, 12, 11, 8, STEEL); b.fill([[9, 13], [31, 13], [31, 17], [9, 17]], GOLD, .4); b.fill([[18, 13], [22, 13], [21, 25], [19, 25]], STEEL, .3);
-    for (const x of [14, 24]) {
-        b.dot(x, 20, WHITE); b.dot(x + 1, 20, '#1b2a5a'); b.dot(x + 2, 20, WHITE);
-        for (let i = 0; i < 3; i++) b.dot(x + i, 18, '#6a4a30');
-    }
-    b.fill([[18, 1], [24, 1], [30, 6], [22, 6]], RED); b.line(17, 36, 23, 36, 3, GOLD);
-    return b.done();
-}
-
 export function bagPicture(): Picture {
     const b = brush(22);
     b.ring(11, 5, 4, 2, WOOD); b.fill([[4, 6], [18, 6], [20, 11], [20, 20], [2, 20], [2, 11]], '#b06c30', .5);

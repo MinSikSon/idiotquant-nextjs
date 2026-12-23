@@ -7902,6 +7902,30 @@
       }
     },
     "hero": {
+      "attack": "공격 {count}",
+      "defence": "방어 {count}",
+      "formHint": "땅을 3곳 점령하면 모습이 정해져요",
+      "ok": "좋아요",
+      "forms": {
+        "rookie": "새내기",
+        "warrior": "무사",
+        "mage": "술사",
+        "guardian": "파수꾼"
+      },
+      "transformed": {
+        "warrior": {
+          "reason": "공격 땅 {attack}곳을 점령했어요",
+          "result": "무사로 변했어요"
+        },
+        "mage": {
+          "reason": "공격 땅 {attack}곳, 방어 땅 {defence}곳을 점령했어요",
+          "result": "술사로 변했어요"
+        },
+        "guardian": {
+          "reason": "방어 땅 {defence}곳을 점령했어요",
+          "result": "파수꾼으로 변했어요"
+        }
+      },
       "open": "내 영웅, 유물 {count}개",
       "title": "내 영웅",
       "lands": "점령한 땅",

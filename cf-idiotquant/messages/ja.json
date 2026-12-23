@@ -7902,6 +7902,30 @@
       }
     },
     "hero": {
+      "attack": "攻撃 {count}",
+      "defence": "防御 {count}",
+      "formHint": "土地を3か所占領すると姿が決まります",
+      "ok": "わかりました",
+      "forms": {
+        "rookie": "見習い",
+        "warrior": "武者",
+        "mage": "術師",
+        "guardian": "守り人"
+      },
+      "transformed": {
+        "warrior": {
+          "reason": "攻撃の土地を{attack}か所占領しました",
+          "result": "武者に変わりました"
+        },
+        "mage": {
+          "reason": "攻撃の土地{attack}か所、防御の土地{defence}か所を占領しました",
+          "result": "術師に変わりました"
+        },
+        "guardian": {
+          "reason": "防御の土地を{defence}か所占領しました",
+          "result": "守り人に変わりました"
+        }
+      },
       "open": "自分の英雄、遺物{count}個",
       "title": "自分の英雄",
       "lands": "占領した土地",

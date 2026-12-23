@@ -1,6 +1,7 @@
 import { LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, landCenter, type LandId } from './grid';
 import type { Color } from './pixels';
 import { seaColor } from './sea';
+import { heroStance, type HeroForm } from './skills';
 import { roadKey, type LandArt } from './terrain';
 
 export type LandScene = {
@@ -27,7 +28,13 @@ const INK: Color = [10, 9, 12];
 const WHITE: Color = [255, 255, 255];
 
 const HERO = ['.......kkk..........', '......kpppk...k.....', '......kpffk..kwk....', '.....kkpppk..kwwkk..', '....kbbkkbbkkhwwwwk.', '....kbbbbbbkhhwwkwwk', '...kbbbbbgbkhwwwwkkk', '...kbbbbgggkhwwwk...', '..kkbbbgggwhwwwk....', '.kwkbbbgwwwwwwwk....', 'kwwkkbbwwwwwwwwk....', 'kwkwwwwwwwwwwwsk....', 'k.kwwwwwwwwwwsk.....', '..kwwsssswwwsk......', '..kwwk..kkwwk.......', '..kwsk...kwsk.......', '..kwk....kwk........', '..kkk....kkk........'];
-const HERO_COLORS: Record<string, Color> = { k: [14, 12, 16], p: [58, 74, 200], f: [240, 200, 160], b: [44, 60, 178], h: [150, 150, 165], w: [244, 244, 248], s: [176, 178, 192], g: [255, 201, 40] };
+const HERO_COLORS: Record<string, Color> = { k: [14, 12, 16], f: [240, 200, 160], h: [150, 150, 165], w: [244, 244, 248], s: [176, 178, 192], g: [255, 201, 40] };
+const HERO_FORM_COLORS: Record<HeroForm, Record<'p' | 'b', Color>> = {
+    rookie: { p: [184, 76, 16], b: [214, 188, 142] },
+    warrior: { p: [44, 72, 168], b: [200, 48, 40] },
+    mage: { p: [196, 204, 228], b: [132, 80, 184] },
+    guardian: { p: [120, 64, 32], b: [76, 152, 64] },
+};
 const GUARD = ['..kkk...k', '.kwwwk..k', '.kwgwk..k', '..kwk...k', '.kwwwkkkk', 'kwkwwwwgk', 'kwkwwwk.k', 'kkkwswk.k', '..kwkwk.k', '..kwkwk..', '..kk.kk..'];
 const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk', 'kwwwwwwwk', 'kwwwkwwwk', 'kwwwkwwwk', 'kwwwwwwwk', 'kkkkkkkkk'];
 const GREY_COLORS: Record<string, Color> = { k: [12, 12, 14], w: [214, 214, 218], s: [130, 130, 136], g: [90, 90, 96] };
@@ -99,5 +106,5 @@ export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene
     }
     if (!scene.hero) return;
     const hero = landCenter(scene.hero);
-    stamp(HERO, hero.x - (scene.hero === 'root' ? 30 : 24), hero.y + (scene.hero === 'root' ? 8 : -13), HERO_COLORS);
+    stamp(HERO, hero.x - (scene.hero === 'root' ? 30 : 24), hero.y + (scene.hero === 'root' ? 8 : -13), { ...HERO_COLORS, ...HERO_FORM_COLORS[heroStance(scene.owned).form] });
 }
