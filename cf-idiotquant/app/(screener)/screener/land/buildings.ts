@@ -1,7 +1,6 @@
 import type { ConditionId } from '../build';
 import { STAR_NODES, starNode, type StarNodeId } from '../starBuild';
 import { buildingBrush, type BuildingBrush, type Material } from './buildingBrush';
-import { crystalMine } from './crystalMine';
 import type { KeystoneLand, LandId } from './grid';
 import type { Sprite } from './pixels';
 
@@ -59,7 +58,7 @@ function mound(b: BuildingBrush, rx: number, ry: number, x: number) {
     b.dots([[x - rx + 4, -ry + 3], [x + rx - 6, -ry + 4], [x + rx - 4, -3], [x - rx + 2, -4]], 'earth', 4);
 }
 
-const BUILDINGS: Record<Exclude<BuildingKind, 'ncav'>, Drawing | readonly Drawing[]> = {
+const BUILDINGS: Record<BuildingKind, Drawing | readonly Drawing[]> = {
     root: b => {
         for (const x of [-14, 14]) {
             b.drum(x, -8, 5, 26, 'white', 'stone');
@@ -146,6 +145,41 @@ const BUILDINGS: Record<Exclude<BuildingKind, 'ncav'>, Drawing | readonly Drawin
             b.shape(() => {
                 for (let i = 2; i < 16; i++) b.dot(i, -1, 'water', i % 3 ? 2 : 4);
             });
+        },
+    ],
+    ncav: [
+        b => {
+            b.house(0, 17, 7, 0.6, 7, 'white', 'stone', 'stone');
+            b.door(0, 0, 7, 7, 'dark', 'stone');
+            b.box(-1, -4, 2, 2, 'gold', 3);
+        },
+        b => {
+            b.house(0, 23, 10, 0.6, 8, 'white', 'stone', 'stone');
+            b.ball(0, -6, 5.5, 5.5, 'stone');
+            b.ball(0, -6, 4, 4, 'gold');
+            b.line(-2, -6, 2, -6, 'dark', 3, false);
+            b.line(0, -8, 0, -4, 'dark', 3, false);
+            b.window(-10, -7, 2, 3, 'stone');
+            b.window(8, -7, 2, 3, 'stone');
+            b.pile(9, 0, 7, 4);
+        },
+        b => {
+            b.wall(-14, 29, 12, 'stone', 'stone');
+            for (const x of [-14, 12]) b.box(x, -12, 3, 12, 'stone', 3);
+            b.wall(-9, 19, 18, 'stone', 'stone', -6);
+            b.hip(-16, 8, -17, 6, 'white', 2);
+            b.hip(8, 8, -17, 6, 'white', 2);
+            b.gable(0, -20, 12, 0.6, 9, 'white');
+            b.ball(0, -7, 7, 7, 'gold');
+            b.ball(0, -7, 5, 5, 'stone');
+            b.line(-3, -7, 3, -7, 'gold', 3, false);
+            b.line(0, -10, 0, -4, 'gold', 3, false);
+            b.ball(0, -7, 1.2, 1.2, 'gold');
+            b.window(-11, -7, 2, 3, 'cream');
+            b.window(9, -7, 2, 3, 'cream');
+            b.ball(0, -21, 2, 2, 'gold');
+            b.pile(-12, 0, 8, 4);
+            b.pile(12, 0, 8, 4);
         },
     ],
     roe: [
@@ -435,7 +469,7 @@ export function buildingSprite(id: LandId): Sprite {
     const kind = buildingKind(id), stage = id === 'root' || landFamily(id) === 'key' ? 0 : buildingStage(id as StarNodeId), key = `${kind}:${stage}`;
     const known = sprites.get(key);
     if (known) return known;
-    const sprite = kind === 'ncav' ? crystalMine(stage) : drawn(BUILDINGS[kind], stage);
+    const sprite = drawn(BUILDINGS[kind], stage);
     sprites.set(key, sprite);
     return sprite;
 }
