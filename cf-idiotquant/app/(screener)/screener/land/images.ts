@@ -2,7 +2,8 @@ import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
 import { gearPicture, gearedPicture, heroPicture, swordPicture, type HeroGear } from './heroes';
-import { bagPicture, relicPicture, woodPicture, type Picture } from './relics';
+import type { Picture } from './drawing';
+import { bagPicture, relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId, SkillTier } from './skills';
 import { landArt } from './terrain';
@@ -52,5 +53,4 @@ export const gearedImage = (form: HeroForm, gear: HeroGear) => cached(`geared:${
 export const gearImage = (id: HeroSkillId, tier: Exclude<SkillTier, 0>) => cached(`gear:${id}:${tier}`, () => gearPicture(id, tier));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const bagImage = () => cached('bag', bagPicture);
-export const woodImage = () => cached('wood', woodPicture);
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

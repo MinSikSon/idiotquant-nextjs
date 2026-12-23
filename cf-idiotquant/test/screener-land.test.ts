@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscovery, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { landArt } from "../app/(screener)/screener/land/terrain.ts";
+import { landArt, terrainOf } from "../app/(screener)/screener/land/terrain.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
@@ -133,9 +134,11 @@ test("네 캐릭터는 크기가 같고 그림이 서로 다르다", () => {
 test("전략마다 유물 그림과 세 언어 이름이 있다", () => {
     const names = [ko, en, ja].map(messages => messages.discovery.relics as Record<string, { name: string; reason: string }>);
     for (const { id } of progressionRecords(PROGRESSION_RECIPE)) {
-        assert.ok(relicPicture(id).pixels.length > 0, id);
         for (const relics of names) assert.ok(relics[id]?.name && relics[id]?.reason, id);
     }
+    const pictures = progressionRecords(PROGRESSION_RECIPE).map(({ id }) => relicPicture(id));
+    assert.equal(new Set(pictures.map(({ pixels }) => JSON.stringify(pixels))).size, pictures.length);
+    for (const { width, height, pixels } of pictures) assert.ok(pixels.length > 0 && pixels.every(({ x, y, color }) => x >= 0 && y >= 0 && x < width && y < height && color.every(Number.isFinite)));
     for (const relics of names) assert.equal(new Set(Object.values(relics).map(relic => relic.name)).size, progressionRecords(PROGRESSION_RECIPE).length);
 });
 
@@ -221,5 +224,13 @@ test("넓은 화면에서 옮긴 지도는 땅 끝을 넘지 않는다", () => {
     for (const id of LAND_IDS) {
         const next = reveal(inFrame({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: 1 }, size), landCenter(id), size, 0);
         assert.deepEqual(inFrame(next, size), next, id);
+    }
+});
+
+test("영웅이 설 수 있는 모든 땅에 캐릭터창 배경 그림이 있다", () => {
+    const folder = new URL("../app/(screener)/screener/", import.meta.url), css = readFileSync(new URL("components/land.module.css", folder), "utf8");
+    for (const terrain of new Set(LAND_IDS.map(terrainOf))) {
+        assert.ok(css.includes(`[data-terrain="${terrain}"]::after { background-image: url("../land/scenes/${terrain}.png")`), terrain);
+        assert.ok(existsSync(new URL(`land/scenes/${terrain}.png`, folder)), terrain);
     }
 });

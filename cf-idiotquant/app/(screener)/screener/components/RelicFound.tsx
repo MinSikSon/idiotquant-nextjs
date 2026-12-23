@@ -4,7 +4,7 @@ import type { BuildTranslate } from '../buildWords';
 import { gearImage, heroImage, relicImage, swordImage } from '../land/images';
 import type { HeroSkill } from '../land/skills';
 import type { FoundRelic, Transform } from '../land/spoils';
-import { WoodDialog, woodStyle } from './WoodSheet';
+import { WoodDialog } from './WoodSheet';
 import styles from './land.module.css';
 
 export function RelicFound({ t, relic: { id, bonus }, onKeep }: { t: BuildTranslate; relic: FoundRelic; onKeep: () => void }) {
@@ -31,7 +31,7 @@ export function HeroTransform({ t, transform: { from, form, attack, defence }, o
 }
 
 function ItemToast({ image, name, text, onEnd }: { image: string; name: string; text: string; onEnd: () => void }) {
-    return <div role="status" className={`${styles.wood} ${styles.itemToast}`} style={woodStyle()} onAnimationEnd={event => { if (event.target === event.currentTarget) onEnd(); }}>
+    return <div role="status" className={`${styles.wood} ${styles.itemToast}`} onAnimationEnd={event => { if (event.target === event.currentTarget) onEnd(); }}>
         <span className={styles.itemSlot}><img alt="" src={image} /></span>
         <p><strong>{name}</strong>{text}</p>
     </div>;

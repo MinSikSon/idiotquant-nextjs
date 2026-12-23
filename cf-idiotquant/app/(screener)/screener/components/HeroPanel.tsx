@@ -6,12 +6,14 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, starCost, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
+import type { LandId } from '../land/grid';
 import { LEANING_SHARE, SWORD_LANDS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { terrainOf } from '../land/terrain';
 import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useWideScreen } from './useWideScreen';
-import { WoodSheet, woodStyle } from './WoodSheet';
+import { WoodSheet } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import styles from './land.module.css';
 
@@ -19,11 +21,12 @@ type Selected = { kind: 'relic'; id: CollectionStrategy } | { kind: 'gear'; id: 
 
 const skillName = (t: BuildTranslate, id: HeroSkillId) => id === 'clean' ? t('hero.exclude') : buildWords(t, 'KR').icon(id);
 
-export function HeroPanel({ country, recipe, points, count, onLand, ...sources }: {
+export function HeroPanel({ country, recipe, points, count, land, onLand, ...sources }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     points: number;
     count: string | null;
+    land: LandId;
     onLand: (land: StarNodeId) => void;
 } & RewardSources) {
     const t = useDiscoveryText();
@@ -61,7 +64,7 @@ export function HeroPanel({ country, recipe, points, count, onLand, ...sources }
         <div className={styles.doll}>
             <div className={styles.stage}>
                 <strong>{t(`hero.forms.${form}`)}</strong>
-                <div className={styles.figure}>
+                <div className={styles.figure} data-terrain={terrainOf(land)}>
                     <img alt="" src={gearedImage(form, heroGear(skills))} />
                     {sword.level > 0 && <img alt="" className={styles.sword} src={swordImage(sword.level)} />}
                 </div>
@@ -100,7 +103,7 @@ export function HeroPanel({ country, recipe, points, count, onLand, ...sources }
     </>;
 
     return <>
-        {wide && <section className={`${styles.wood} ${styles.dock} ${screenerStyles.heroDock}`} style={woodStyle()} aria-label={t('hero.title')}>
+        {wide && <section className={`${styles.wood} ${styles.dock} ${screenerStyles.heroDock}`} aria-label={t('hero.title')}>
             <div className={styles.sheetBody}>{inventory}</div>
         </section>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">

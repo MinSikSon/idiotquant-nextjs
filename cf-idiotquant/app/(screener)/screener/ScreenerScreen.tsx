@@ -52,6 +52,7 @@ import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
+import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
@@ -476,6 +477,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [buildSharePath, setBuildSharePath] = useState<string>();
     const [buildGuideRequest, setBuildGuideRequest] = useState(0);
     const [landRequest, setLandRequest] = useState<{ land: StarNodeId } | null>(null);
+    const [heroLand, setHeroLand] = useState<LandId>('root');
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
     const [worldcupAnswers, setWorldcupAnswers] = useState<WorldcupAnswer[]>(sharedWorldcup?.answers ?? []);
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
@@ -1563,10 +1565,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         ranking={ranking} market={marketSelect}
-                        guideRequest={buildGuideRequest} landRequest={landRequest} onApply={applyFromBar} />
+                        guideRequest={buildGuideRequest} landRequest={landRequest} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
-                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} onLand={land => setLandRequest({ land })}
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={land => setLandRequest({ land })}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}

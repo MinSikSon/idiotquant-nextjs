@@ -69,7 +69,7 @@ function placeLabels(labels: Label[], { width }: Size) {
     return placed;
 }
 
-export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, effect, labels, selected, path, drops }: {
+export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, drops }: {
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
@@ -81,6 +81,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     keystone: (id: KeystoneId) => KeystoneMark;
     onKeystoneTap: (id: KeystoneId) => void;
     onCastle: () => void;
+    onHero?: (land: LandId) => void;
     effect?: KeystoneEffect;
     labels: LandMapLabels;
 }) {
@@ -154,6 +155,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         const context = canvas.current!.getContext('2d')!, image = context.createImageData(LAND_WIDTH, LAND_HEIGHT);
         const current = { key: sceneKey, owned, hero, frame: 0 };
         painted.current = current;
+        onHero?.(hero);
         let started = 0;
         const draw = (now: number) => {
             started ||= now;
