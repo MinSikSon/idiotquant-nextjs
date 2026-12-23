@@ -464,7 +464,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
-    const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; recipes: DiscoveryRecipe[] }>({ country: null, recipes: [] });
+    const [raceTrail, setRaceTrail] = useState<DiscoveryRecipe[]>([]);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [resultsOpen, setResultsOpen] = useState(false);
     const [spoils, setSpoils] = useState<Spoils>({ relics: [] });
@@ -1155,7 +1155,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             : locale === 'ko' ? item.name : item.eng_name || item.name, [country, locale]);
     const raceName = useCallback((row: Record<string, unknown>) => stockName(row as { ticker: string; name: string; eng_name?: string }), [stockName]);
     const raceReady = discovery && !trial && !scanLoading && !resultsFailed;
-    const raceRecipes = useMemo(() => raceTrail.country === country ? raceTrail.recipes : [], [raceTrail, country]);
+    const raceRecipes = useMemo(() => raceTrail.map(recipe => discoveryRecipeFor(country, recipe)), [raceTrail, country]);
     const buildRace = useMemo(() => raceReady && raceRecipes.length > 1
         ? rankSteps(baseList, country, raceRecipes.map((recipe, index) => ({
             label: index === raceRecipes.length - 1 ? discoveryText('raceNow')
@@ -1172,10 +1172,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const ranking = raceReady && !previewVisible && rankedMarket.stocks.length > 0
         ? { market: rankedMarket, race: buildRace, onOpen: openPreviewStock } : undefined;
     const editDraft = (recipe: DiscoveryRecipe) => {
-        setRaceTrail(trail => ({
-            country,
-            recipes: [...trail.country === country && trail.recipes.length ? trail.recipes : [draftRecipe], recipe].slice(-RACE_STEPS),
-        }));
+        setRaceTrail(trail => [...trail.length ? trail : [draftRecipe], recipe].slice(-RACE_STEPS));
         setDraftRecipe(recipe);
         if (recipe.progression) setSpoils(spoilsOf(draftRecipe, recipe));
     };
