@@ -25,6 +25,33 @@ for (const [input, code] of [["전방", "000950"], [950, "000950"], ["A000950", 
   });
 }
 
+test("이름으로 등록한 국내 ETF는 잔고 코드로 한 번만 표시하고 매매 설정을 유지한다", () => {
+  const entry = stock("ACE KRX금현물", { last_result: { code: "insufficient_token" } });
+  const holding = { pdno: "411060", prdt_name: " ACE KRX금현물 ", hldg_qty: "10", evlu_amt: "259380", evlu_pfls_rt: "-20.24" };
+  const input = { holdings: [holding], capital: { stock_list: [entry], groups: [group] } };
+  const rows = build(input);
+  assert.equal(rows.length, 1);
+  const [row] = rows;
+  assert.deepEqual([row.ticker, row.quantity, row.value, row.returnRate, row.group?.id, row.status.code],
+    ["411060", 10, 259380, -20.24, "g", "collecting"]);
+  assert.equal(row.stock, entry);
+  assert.equal(row.stock?.symbol, "ACE KRX금현물");
+  assert.equal(build({ ...input, pending: [{ code: "411060" }] })[0].status.code, "pending");
+});
+
+test("동일한 국내 ETF 이름에 코드가 여럿이면 잔고를 임의로 연결하지 않는다", () => {
+  const holdings = ["111111", "222222", "111111"].map(pdno => ({ pdno, prdt_name: "동명 ETF", hldg_qty: "1" }));
+  const rows = build({ holdings, capital: { stock_list: [stock("동명 ETF")], groups: [group] } });
+  assert.equal(rows[0].quantity, 0);
+  assert.equal(rows.filter(row => !row.group).length, 3);
+});
+
+test("미국 종목은 보유 상품명이 티커와 같아도 연결하지 않는다", () => {
+  const rows = build({ isUs: true, holdings: [{ pdno: "ABC", prdt_name: "XYZ", hldg_qty: "1" }],
+    capital: { stock_list: [stock("XYZ")], groups: [group] } });
+  assert.deepEqual(rows.map(row => row.quantity), [0, 1]);
+});
+
 test("수량이 없는 잔고는 빼고 그룹 밖 보유 종목은 그룹 없이 남긴다", () => {
   const rows = build({
     holdings: [{ pdno: "005930", hldg_qty: "0" }, { pdno: "000270", hldg_qty: "2" }, { pdno: "003550", hldg_qty: "1" }],

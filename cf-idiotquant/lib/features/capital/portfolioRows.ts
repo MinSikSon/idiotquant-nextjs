@@ -69,11 +69,22 @@ export function buildPortfolioRows({ holdings, capital, pending, tradingActive, 
 }): PortfolioRow[] {
     const groups = new Map((capital.groups ?? []).filter(group => group.id !== LIKES_GROUP_ID).map(group => [group.id, group]));
     const held = new Map<string, any[]>();
+    const krCodesByName = new Map<string, string | null>();
     for (const holding of holdings) {
         if (!(Number(holdingField(holding, "quantity")) > 0)) continue;
         const ticker = balanceTickerKey(holding.pdno || holding.ovrs_pdno, isUs);
         held.set(ticker, [...(held.get(ticker) ?? []), holding]);
+        if (!isUs && ticker) {
+            const name = String(holdingField(holding, "name") ?? "").trim();
+            const previous = krCodesByName.get(name);
+            if (name) krCodesByName.set(name, previous === undefined || previous === ticker ? ticker : null);
+        }
     }
+    const stockTicker = (stock: UsCapitalStockItem) => {
+        const ticker = balanceTickerKey(stock.symbol, isUs);
+        if (isUs || held.has(ticker) || /^\d{6}$/.test(ticker)) return ticker;
+        return krCodesByName.get(ticker) ?? ticker;
+    };
     const local = (won: unknown) => isUs ? (exchangeRate > 0 ? Number(won) / exchangeRate : null) : Number(won);
     const rows: PortfolioRow[] = [];
     const add = (ticker: string, stock: UsCapitalStockItem | undefined, holding: any) => {
@@ -98,14 +109,14 @@ export function buildPortfolioRows({ holdings, capital, pending, tradingActive, 
     const placed = new Set<string>();
     for (const stock of capital.stock_list ?? []) {
         if (!groups.has(stock.group_id ?? "")) continue;
-        const ticker = balanceTickerKey(stock.symbol, isUs);
+        const ticker = stockTicker(stock);
         placed.add(ticker);
         for (const holding of held.get(ticker) ?? [undefined]) add(ticker, stock, holding);
     }
     const ungrouped = [...(capital.stock_list ?? []), ...(capital.candidate_pool ?? [])].filter(stock => stock.group_id !== LIKES_GROUP_ID);
     for (const [ticker, items] of held) {
         if (placed.has(ticker)) continue;
-        const stock = ungrouped.find(item => balanceTickerKey(item.symbol, isUs) === ticker);
+        const stock = ungrouped.find(item => stockTicker(item) === ticker);
         for (const holding of items) add(ticker, stock, holding);
     }
     return rows;
