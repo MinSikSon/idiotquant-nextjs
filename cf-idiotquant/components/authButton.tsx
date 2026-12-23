@@ -28,33 +28,33 @@ function GoogleIcon({ size = 18 }: { size?: number }) {
 
 type Pending = null | "kakao" | "google"
 
-function ProviderAuthButton({ provider, pending, onClick, label }: {
+function ProviderAuthButton({ provider, pending, onClick }: {
     provider: Exclude<Pending, null>
     pending: Pending
     onClick: () => void
-    label: string
 }) {
   const t = useTranslations("login");
     const google = provider === "google"
     const loading = pending === provider
+    const message = loading ? (google ? "connectingGoogle" : "connectingKakao") : provider
     return (
         <button
             type="button"
             onClick={onClick}
             disabled={pending !== null}
+            aria-busy={loading}
             className={`service-button inline-flex min-h-11 w-full items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${google
                 ? "border border-neutral-300 bg-white text-[#1f1f1f] hover:bg-neutral-50"
                 : "bg-[#FEE500] text-[#191919] hover:bg-[#F6DC00]"}`}
         >
             {loading ? <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 : google ? <GoogleIcon size={18} /> : <KakaoIcon size={18} />}
-            {loading ? t(google ? "connectingGoogle" : "connectingKakao") : label}
+            <span>{t.rich(message, { action: chunks => <span data-auth-action>{chunks}</span> })}</span>
         </button>
     )
 }
 
 export default function AuthButton({ callbackUrl = "/" }: { callbackUrl?: string }) {
-  const t = useTranslations("login");
     const { status } = useSession()
     const [pending, setPending] = useState<Pending>(null)
     if (status === "authenticated") redirect(callbackUrl);
@@ -73,8 +73,8 @@ export default function AuthButton({ callbackUrl = "/" }: { callbackUrl?: string
 
     return (
         <div className="flex flex-col gap-2">
-            <ProviderAuthButton provider="kakao" pending={pending} onClick={() => handleLogin("kakao")} label={t("kakao")} />
-            <ProviderAuthButton provider="google" pending={pending} onClick={() => handleLogin("google")} label={t("google")} />
+            <ProviderAuthButton provider="kakao" pending={pending} onClick={() => handleLogin("kakao")} />
+            <ProviderAuthButton provider="google" pending={pending} onClick={() => handleLogin("google")} />
         </div>
     )
 }
