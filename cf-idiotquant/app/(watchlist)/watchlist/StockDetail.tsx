@@ -82,13 +82,12 @@ function StockFigures({ stock, onRemove }: StockDetailProps) {
     ].filter(fact => fact.value);
 
     return <>
-        {isValued(stock) ? <>
-            <p className={styles.headline}>
-                <strong data-cheap={stock.valuation.gap > 0 || undefined}>{signedPercent(stock.valuation.gap)}</strong>
-                <span>{price(stock.valuation.price)} → {price(stock.valuation.median)}</span>
-            </p>
-            <ModelComparison models={models} current={stock.valuation.price} price={price} />
-        </> : <p className={`${styles.meta} mt-2`}>{home(item.scan_date ? "valuationMissing" : "scanMissing")}</p>}
+        {isValued(stock) ? <p className={styles.headline}>
+            <strong data-cheap={stock.valuation.gap > 0 || undefined}>{signedPercent(stock.valuation.gap)}</strong>
+            <span>{price(stock.valuation.price)} → {price(stock.valuation.target)}</span>
+        </p> : <p className={`${styles.meta} mt-2`}>{home(item.scan_date ? "valuationMissing" : "scanMissing")}</p>}
+        {item.last_price !== null && item.last_price > 0 && models.some(model => model.targetPrice !== null)
+            && <ModelComparison models={models} current={item.last_price} price={price} />}
         <dl className={styles.facts}>
             {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>

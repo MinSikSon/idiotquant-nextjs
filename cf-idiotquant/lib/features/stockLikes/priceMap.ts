@@ -4,13 +4,16 @@ import type { LikedStockItem } from "./stockLikesSlice";
 const AXIS_LOW = -100;
 const AXIS_HIGH = 150;
 
+export const PRICE_BASES = ["median", "NCAV", "PER", "PBR"] as const;
+
+export type PriceBasis = typeof PRICE_BASES[number];
 type ValuationModels = ReturnType<typeof scanValuationSummary>;
 
 export type UnvaluedStock = { item: LikedStockItem; models: ValuationModels; valuation: null };
 export type ValuedStock = {
     item: LikedStockItem;
     models: ValuationModels;
-    valuation: { price: number; median: number; gap: number; low: number; high: number };
+    valuation: { price: number; target: number; gap: number; low: number; high: number };
 };
 export type MappedStock = ValuedStock | UnvaluedStock;
 
@@ -21,18 +24,19 @@ function median(sorted: number[]) {
     return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function mapStock(item: LikedStockItem): MappedStock {
+function mapStock(item: LikedStockItem, basis: PriceBasis): MappedStock {
     const models = item.scan_date ? scanValuationSummary(item) : [];
     const targets = models.flatMap(model => model.targetPrice ?? []).sort((a, b) => a - b);
     const price = item.last_price;
-    if (!targets.length || price === null || !(price > 0)) return { item, models, valuation: null };
-    const gapTo = (target: number) => (target / price - 1) * 100;
-    const middle = median(targets);
-    return { item, models, valuation: { price, median: middle, gap: gapTo(middle), low: gapTo(targets[0]), high: gapTo(targets[targets.length - 1]) } };
+    const target = basis === "median" ? targets.length ? median(targets) : null
+        : models.find(model => model.label === basis)?.targetPrice ?? null;
+    if (target === null || price === null || !(price > 0)) return { item, models, valuation: null };
+    const gapTo = (value: number) => (value / price - 1) * 100;
+    return { item, models, valuation: { price, target, gap: gapTo(target), low: gapTo(targets[0]), high: gapTo(targets[targets.length - 1]) } };
 }
 
-export function watchPriceMap(items: readonly LikedStockItem[]) {
-    const stocks = items.map(mapStock);
+export function watchPriceMap(items: readonly LikedStockItem[], basis: PriceBasis = "median") {
+    const stocks = items.map(item => mapStock(item, basis));
     const valued = stocks.filter(isValued).sort((a, b) => b.valuation.gap - a.valuation.gap);
     return {
         cheap: valued.filter(stock => stock.valuation.gap > 0),

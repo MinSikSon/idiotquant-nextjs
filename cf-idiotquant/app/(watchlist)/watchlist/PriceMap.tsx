@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { LiquidityBadge } from "@/app/(screener)/screener/components/LiquidityBadge";
-import { axisPosition, exceedsAxis, isValued, signedPercent, type MappedStock, type watchPriceMap } from "@/lib/features/stockLikes/priceMap";
+import { PRICE_BASES, axisPosition, exceedsAxis, isValued, signedPercent, type MappedStock, type PriceBasis, type watchPriceMap } from "@/lib/features/stockLikes/priceMap";
 import { isCautionAdvised, isDelisting, isHalted, isManaged, isOverheated, marketWarn } from "@/lib/utils/stockRisk";
 import { formatStockPrice } from "./format";
 import styles from "./watchlist.module.css";
@@ -11,29 +11,36 @@ const TRADING_ALERTS = [isDelisting, isHalted, isManaged, isCautionAdvised, isOv
 
 type PriceMapProps = {
     map: ReturnType<typeof watchPriceMap>;
+    basis: PriceBasis;
+    asOf: string | null;
+    onBasisChange: (basis: PriceBasis) => void;
     selected: string | undefined;
     nameOf: (stock: MappedStock) => string;
     onSelect: (ticker: string) => void;
 };
 
-export function PriceMap({ map, selected, nameOf, onSelect }: PriceMapProps) {
+export function PriceMap({ map, basis, asOf, onBasisChange, selected, nameOf, onSelect }: PriceMapProps) {
     const t = useTranslations("watchlist");
     const groups = [
         { key: "cheap", stocks: map.cheap },
         { key: "expensive", stocks: map.expensive },
         { key: "unvalued", stocks: map.unvalued },
     ] as const;
+    const basisLabel = (value: PriceBasis) => value === "median" ? t("medianBasis") : `${t(`models.${value}`)} ${value}`;
     const hasAxis = map.cheap.length + map.expensive.length > 0;
 
     return <div>
         <div role="region" aria-label={t("mapAria")} className={styles.map}>
-            {hasAxis && <div aria-hidden="true" className={styles.axis}>
-                <div className={styles.ticks}>
+            <div className={styles.axis}>
+                <select aria-label={t("basisAria")} className={styles.select} value={basis} onChange={event => onBasisChange(event.target.value as PriceBasis)}>
+                    {PRICE_BASES.map(value => <option key={value} value={value}>{basisLabel(value)}</option>)}
+                </select>
+                {hasAxis && <div aria-hidden="true" className={styles.ticks}>
                     <span style={{ left: `${axisPosition(-100)}%` }}>−100%</span>
                     <span className={styles.tickPrice} style={{ left: `${axisPosition(0)}%` }}>{t("priceLine")}</span>
                     <span style={{ left: `${axisPosition(100)}%` }}>+100%</span>
-                </div>
-            </div>}
+                </div>}
+            </div>
             {groups.map(({ key, stocks }) => stocks.length > 0 && <section key={key}>
                 <h2 className={styles.groupTitle}><span>{t(key)}</span><span>{stocks.length}</span></h2>
                 <ul>
@@ -43,11 +50,14 @@ export function PriceMap({ map, selected, nameOf, onSelect }: PriceMapProps) {
                 </ul>
             </section>)}
         </div>
-        {hasAxis && <p aria-hidden="true" className={styles.legend}>
-            <span><i className={styles.legendLine} />{t("priceLine")}</span>
-            <span><i className={styles.legendMedian} />{t("median")}</span>
-            <span><i className={styles.legendRange} />{t("range")}</span>
-        </p>}
+        <p className={styles.legend}>
+            {hasAxis && <>
+                <span aria-hidden="true"><i className={styles.legendLine} />{t("priceLine")}</span>
+                <span aria-hidden="true"><i className={styles.legendMedian} />{basis === "median" ? t("median") : t("modelTarget", { model: basisLabel(basis) })}</span>
+                <span aria-hidden="true"><i className={styles.legendRange} />{t("range")}</span>
+            </>}
+            {asOf && <span>{asOf}</span>}
+        </p>
     </div>;
 }
 

@@ -15,12 +15,22 @@ test('적정가 중간값이 기준가보다 높은 종목부터 차이가 큰 �
     ]);
     assert.deepEqual(names(map.cheap), ['많이 쌈', '조금 쌈']);
     assert.deepEqual(names(map.expensive), ['비쌈', '더 비쌈']);
-    assert.deepEqual(map.cheap[1].valuation, { price: 100, median: 120, gap: (120 / 100 - 1) * 100, low: -50, high: 50 });
+    assert.deepEqual(map.cheap[1].valuation, { price: 100, target: 120, gap: (120 / 100 - 1) * 100, low: -50, high: 50 });
 });
 
 test('계산할 수 있는 모형이 둘이면 두 적정가의 가운데를 쓴다', () => {
     const [mapped] = watchPriceMap([stock('적자', { eps: -3, bps: 70 })]).expensive;
-    assert.equal(mapped.valuation.median, 60);
+    assert.equal(mapped.valuation.target, 60);
+});
+
+test('전략을 고르면 그 전략의 적정가로 나누고 순서를 매기며 범위는 모든 전략을 담는다', () => {
+    const stocks = [stock('이익이 쌈', { eps: 20, bps: 40 }), stock('장부가 쌈', { eps: 5, bps: 200 }), stock('적자', { eps: -3, bps: 110 })];
+    const earnings = watchPriceMap(stocks, 'PER');
+    assert.deepEqual([earnings.cheap, earnings.expensive, earnings.unvalued].map(names), [['이익이 쌈'], ['장부가 쌈'], ['적자']]);
+    assert.deepEqual(earnings.cheap[0].valuation, { price: 100, target: 200, gap: 100, low: -60, high: 100 });
+    const book = watchPriceMap(stocks, 'PBR');
+    assert.deepEqual([book.cheap, book.expensive, book.unvalued].map(names), [['장부가 쌈', '적자'], ['이익이 쌈'], []]);
+    assert.deepEqual(names(watchPriceMap(stocks, 'NCAV').expensive), ['이익이 쌈', '장부가 쌈', '적자']);
 });
 
 test('기준가와 적정가 중간값이 같으면 싼 종목으로 보지 않는다', () => {

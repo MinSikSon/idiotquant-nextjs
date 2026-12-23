@@ -4,10 +4,11 @@ import { useState } from "react";
 import { Heart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
+import { useMobileViewport } from "@/components/mobile-page-header";
 import { ToastContainer, useToast } from "@/components/ui/toast";
 import { scanDateLabel } from "@/lib/features/stockLikes/changes";
 import { WATCHLIST_MARKETS, matchesWatchlistMarket, type WatchlistMarket } from "@/lib/features/stockLikes/markets";
-import { scanDateRange, watchPriceMap, type MappedStock } from "@/lib/features/stockLikes/priceMap";
+import { scanDateRange, watchPriceMap, type MappedStock, type PriceBasis } from "@/lib/features/stockLikes/priceMap";
 import { reqGetMyLikes, reqToggleLike, selectLikedList, selectLikesState, type LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
 import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
@@ -38,10 +39,12 @@ export default function WatchlistScreen() {
     const w = useTranslations("watchlist");
     const nav = useTranslations("nav");
     const analysis = useTranslations("analysis");
+    const mobile = useMobileViewport();
     const dispatch = useAppDispatch();
     const likedList = useAppSelector(selectLikedList);
     const likesState = useAppSelector(selectLikesState);
     const [market, setMarket] = useState<WatchlistMarket>("all");
+    const [basis, setBasis] = useState<PriceBasis>("median");
     const [selected, setSelected] = useState<string | null>(null);
     const [sheetOpen, setSheetOpen] = useState(false);
     const [removed, setRemoved] = useState<LikedStockItem | null>(null);
@@ -51,10 +54,11 @@ export default function WatchlistScreen() {
 
     const loading = likesState === "init" || (likesState === "pending" && likedList.length === 0);
     const filtered = likedList.filter(item => matchesWatchlistMarket(item, market));
-    const map = watchPriceMap(filtered);
+    const map = watchPriceMap(filtered, basis);
     const stocks = [...map.cheap, ...map.expensive, ...map.unvalued];
     const active = stocks.find(stock => stock.item.ticker === selected) ?? stocks[0];
     const scanned = scanDateRange(filtered);
+    const asOf = scanned && w("asOf", { date: [...new Set([scanned.from, scanned.to])].map(date => scanDateLabel(date).slice(5)).join("~") });
 
     function selectStock(ticker: string) {
         setSelected(ticker);
@@ -82,9 +86,16 @@ export default function WatchlistScreen() {
 
     return (
         <div className="landing-style-page bg-surface-canvas dark:bg-surface-dark-canvas">
-            <PageHeader title={nav("watchlist")} icon={<Heart size={18} aria-hidden="true" />} mobileTitleInNavigation mobileTitleOnScroll />
+            <PageHeader title={nav("watchlist")} icon={!mobile && <Heart size={18} aria-hidden="true" />} mobileTitleInNavigation mobileTitleOnScroll
+                primaryAction={likedList.length > 0 && (
+                    <select aria-label={w("marketFilterAria")} className={cn(styles.select, styles.marketSelect)} value={market} onChange={event => setMarket(event.target.value as WatchlistMarket)}>
+                        {WATCHLIST_MARKETS.map(value => (
+                            <option key={value} value={value}>{w(`markets.${value}`)} {likedList.filter(item => matchesWatchlistMarket(item, value)).length}</option>
+                        ))}
+                    </select>
+                )} />
             <ToastContainer toasts={toasts} onRemove={removeToast} />
-            <div className={cn(PAGE_WIDTH.data, "pt-3 pb-10 sm:pt-5")}>
+            <div className={cn(PAGE_WIDTH.data, "pt-2 pb-10 sm:pt-5")}>
                 {loading ? (
                     <div role="status" className="flex items-center gap-3 py-5 text-sm text-neutral-600 dark:text-neutral-300">
                         <div aria-hidden="true" className="size-5 rounded-full border-2 border-neutral-300 border-t-brand motion-safe:animate-spin" />
@@ -101,21 +112,9 @@ export default function WatchlistScreen() {
                         <p className="text-sm text-neutral-600 dark:text-neutral-300">{w("emptyHint")}</p>
                     </section>
                 ) : <>
-                    <div className={styles.toolbar}>
-                        <div role="group" aria-label={w("marketFilterAria")} className={cn("border", styles.markets)}>
-                            {WATCHLIST_MARKETS.map(value => (
-                                <button key={value} type="button" aria-pressed={market === value} onClick={() => setMarket(value)}>
-                                    {w(`markets.${value}`)} {likedList.filter(item => matchesWatchlistMarket(item, value)).length}
-                                </button>
-                            ))}
-                        </div>
-                        {scanned && <span className={styles.asOf}>
-                            {w("asOf", { date: [...new Set([scanned.from, scanned.to])].map(date => scanDateLabel(date).slice(5)).join("~") })}
-                        </span>}
-                    </div>
                     {active ? (
                         <div className={styles.layout}>
-                            <PriceMap map={map} selected={active.item.ticker} nameOf={nameOf} onSelect={selectStock} />
+                            <PriceMap map={map} basis={basis} onBasisChange={setBasis} asOf={asOf} selected={active.item.ticker} nameOf={nameOf} onSelect={selectStock} />
                             <StockDetailPanel stock={active} name={nameOf(active)} onRemove={() => void removeStock(active.item)} />
                         </div>
                     ) : (
