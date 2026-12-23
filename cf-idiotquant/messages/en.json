@@ -7505,54 +7505,43 @@
     "raceSame": "No rank changes",
     "raceTab": "Rank changes",
     "listTab": "List",
-    "keystoneTake": "Take for {points} points",
-    "keystoneTaken": "Keystone taken · only a reset removes it",
-    "keystoneOther": "You already took {name}. A build holds only one keystone.",
-    "keystoneLocked": "You have stars in a branch this keystone locks. Reset first to take it.",
+    "keystoneTake": "Capture for {points}P",
+    "keystoneTaken": "Keystone captured · only a reset removes it",
+    "keystoneOther": "You already captured {name}. A build holds only one keystone.",
+    "keystoneLocked": "You hold lands in a branch this keystone locks. Reset first to capture it.",
     "keystonePoints": "Not enough points. You need {points} points.",
-    "keystoneUnreachable": "This keystone can't be reached without passing through the stars it locks.",
+    "keystoneUnreachable": "This keystone can't be reached without crossing the lands it locks.",
     "keystoneLockReason": "Locked by the {name} keystone. Only a reset unlocks it.",
     "keystones": {
       "contrarian": {
         "name": "Contrarian",
         "quote": "Look where everyone else gave up.",
         "gain": "Rank score ×2 the closer a stock is to its 52-week low",
-        "cost": "Locks the earnings stars (profit, ROE, cash, tax)",
+        "cost": "Locks the earnings lands (profit, ROE, cash, tax)",
         "badge": "◆ Low score ×2"
       },
       "deepValue": {
         "name": "Deep Value",
         "quote": "Pick up companies selling below their books.",
         "gain": "Rank score ×2 the higher the NCAV ratio",
-        "cost": "Locks the market cap and trading value stars",
+        "cost": "Locks the market cap and trading value lands",
         "badge": "◆ NCAV score ×2"
       },
       "quality": {
         "name": "Quality Focus",
         "quote": "Pay a fair price for a great company.",
         "gain": "Rank score ×2 the higher the ROE",
-        "cost": "Locks the value stars (PBR, PER, NCAV, Graham)",
+        "cost": "Locks the value lands (PBR, PER, NCAV, Graham)",
         "badge": "◆ ROE score ×2"
       },
       "smallCap": {
         "name": "Small-Cap Hunt",
         "quote": "Watch the small companies nobody else is watching.",
         "gain": "Rank score ↑ the smaller the market cap",
-        "cost": "Locks market cap stars, so trading value, 52-week and outlier stars beyond them are out of reach",
+        "cost": "Locks market cap lands, so trading value, 52-week and outlier lands beyond them are out of reach",
         "badge": "◆ Small cap score ↑ · floor locked"
       }
     },
-    "starMap": "Investment build star map",
-    "starRoot": "My build",
-    "starMine": "My build",
-    "starAll": "Show all",
-    "starNode": "{name} {label}",
-    "starNodeTaken": "{name} {label} · taken",
-    "starNodeCost": "{name} {label} · take for {cost} points",
-    "starNodeBlocked": "{name} {label} · locked",
-    "keystoneNodeTaken": "{name} keystone · taken",
-    "keystoneNodeCost": "{name} keystone · take for {cost} points",
-    "keystoneNodeBlocked": "{name} keystone · locked",
     "lastPointWarning": "Spending this point leaves no points remaining and earns no new reward.",
     "startProgression": "Start new investment build",
     "legacyProgressionNotice": "You can reopen your old build from its shared link.",
@@ -7585,10 +7574,10 @@
     "conditionDecrease": "Decrease applied level",
     "conditionOff": "Off",
     "appliedCondition": "Applied condition",
-    "resetBody": "Clear every star and get back {points} points. Applied conditions return to the start too.",
-    "resetHint": "Clear every star and start over.",
+    "resetBody": "Give up every land and get back {points} points. Applied conditions return to the start too.",
+    "resetHint": "Give up every land and start over.",
     "faqBuildQuestion": "How do I find stocks with an investment build?",
-    "faqBuildAnswer": "Select a star to see its conditions and cost. Confirming investment applies the conditions permanently until reset, and completing a route earns a ticket.",
+    "faqBuildAnswer": "Select a land to see its condition and cost. The conditions of captured lands always apply, and meeting every condition of a strategy earns a relic.",
     "recordsTitle": "Discovery log",
     "recordSealed": "Sealed",
     "recordUnknown": "Title unknown",
@@ -7597,11 +7586,6 @@
     "recordOpen": "Record opened",
     "recordLevel": "{name} Lv. {level}",
     "recordOnePoint": "One more point opens this record.",
-    "starAlwaysActive": "Invested · always applied",
-    "starAfterInvestment": "Also added",
-    "starInvestmentReward": "Includes +{points}P discovery reward",
-    "starConfirmInvestment": "Invest {cost}P",
-    "starRouteBlocked": "There is no available path to this star.",
     "collectionSource": {
       "book": "Representative book",
       "imageSource": "Image source",
@@ -7762,8 +7746,8 @@
     "remove": "Relax criterion",
     "maxLevel": "Highest level",
     "guide": "Explore the criteria",
-    "guide0Title": "Build by taking stars",
-    "guide0Body": "Each star costs one point. Select a star to preview its route and cost, then press Invest to unlock it. Invested conditions always apply.",
+    "guide0Title": "Build by capturing lands",
+    "guide0Body": "Each land costs one point. Select a land to preview its path and cost, then press Capture to make it yours. The conditions of captured lands always apply.",
     "guide1Title": "Try different paths",
     "guide1Body": "You can obtain the same metric through different paths. The strictest invested condition applies.",
     "guide2Title": "View matching stocks",
@@ -7890,7 +7874,151 @@
     "buildPoints": "{points} points",
     "applyCount": "View stocks · {count}",
     "starCountAfter": "{count, plural, one {# stock} other {# stocks}}",
-    "starShort": "You need {points} more {points, plural, one {point} other {points}}."
+    "land": {
+      "map": "Investment build map",
+      "castle": "My castle",
+      "mini": "Small map, drag to move",
+      "mine": "My land",
+      "all": "Show all",
+      "taken": "{name}, captured",
+      "cost": "{name}, capture for {cost}P",
+      "blocked": "{name}, locked",
+      "start": "Tap a nearby land to expand",
+      "owned": "You already hold this land",
+      "along": "Also captured: {names}",
+      "take": "Capture for {cost}P",
+      "short": "{points}P short",
+      "reward": "Capturing gives a +{points}P bonus",
+      "unreachable": "No open path leads to this land.",
+      "labels": {
+        "pbr": "PBR {value}",
+        "per": "PER {value}",
+        "ncav": "NCAV {value}",
+        "profit": "Profitable",
+        "roe": "ROE {value}",
+        "cash": "No cash burn",
+        "clean": "No flagged",
+        "mktcap": "Cap {value}",
+        "liquid": "Turnover {value}",
+        "w52": "52W {value}",
+        "outlier": "No outliers",
+        "preferred": "No preferred",
+        "holding": "No holdings",
+        "adr": "No ADRs",
+        "china": "No China",
+        "graham": "P/E×P/B 22.5",
+        "tax": "Pays tax"
+      }
+    },
+    "hero": {
+      "open": "My hero, {count, plural, one {# relic} other {# relics}}",
+      "title": "My hero",
+      "lands": "Lands held",
+      "landCount": "{count}",
+      "left": "Points left",
+      "stocks": "Stocks left",
+      "skills": "Skills",
+      "exclude": "Exclusions",
+      "tier0": "None",
+      "tier1": "Basic",
+      "tier2": "Advanced",
+      "tier3": "Expert",
+      "learned": "You learned a skill",
+      "raised": "Your skill went up",
+      "relics": "Relics",
+      "missing": "A relic found after {points}P more",
+      "unknown": "A relic out of reach for now",
+      "hint": "Capture as many more lands as the number in a slot to find its relic.",
+      "next": "Collect {count, plural, one {# more relic} other {# more relics}} for +{points}P.",
+      "found": "You found the {name} strategy",
+      "bonus": "Bonus +{points}P",
+      "keep": "Take the relic",
+      "strategy": "Strategy"
+    },
+    "castle": {
+      "conditions": "{count, plural, one {# condition} other {# conditions}} applied",
+      "back": "Stocks back if removed",
+      "empty": "No conditions applied yet.\nCapture a nearby land and a building rises here.",
+      "building": "{name} building"
+    },
+    "relics": {
+      "ncav": {
+        "name": "Endless Sack of Gold",
+        "reason": "Cash is left even if the firm closes"
+      },
+      "near_ncav": {
+        "name": "Purse of Gold",
+        "reason": "Priced close to liquidation value"
+      },
+      "graham_net_net": {
+        "name": "Ancient Key",
+        "reason": "Graham’s oldest method"
+      },
+      "low_pbr": {
+        "name": "Steel Helmet",
+        "reason": "Buys assets for less"
+      },
+      "low_per": {
+        "name": "Magic Hourglass",
+        "reason": "Earnings pay back the price soon"
+      },
+      "s_rim": {
+        "name": "Crystal Ball",
+        "reason": "Looks ahead to future earnings"
+      },
+      "balanced_value": {
+        "name": "Twin Swords of Balance",
+        "reason": "Weighs assets and earnings together"
+      },
+      "graham_number": {
+        "name": "Book of Wisdom",
+        "reason": "Keeps to the price Graham set"
+      },
+      "magic_formula": {
+        "name": "Wizard’s Staff",
+        "reason": "A formula for good firms at low prices"
+      },
+      "quality_value": {
+        "name": "Royal Crown",
+        "reason": "Keeps only firms that earn well"
+      },
+      "extreme_value": {
+        "name": "Miner’s Pickaxe",
+        "reason": "Digs down to the cheapest prices"
+      },
+      "contrarian_value": {
+        "name": "Reversed Compass",
+        "reason": "Heads where everyone has left"
+      },
+      "profitable_bottom": {
+        "name": "Four-Leaf Clover",
+        "reason": "Profitable even at the bottom"
+      },
+      "cash_quality": {
+        "name": "Bottomless Flask",
+        "reason": "Its cash does not run down"
+      },
+      "high_return_value": {
+        "name": "Golden Horseshoe",
+        "reason": "Grows its capital fast"
+      },
+      "asset_quality": {
+        "name": "Jeweled Ring",
+        "reason": "Holds solid assets"
+      },
+      "defensive_value": {
+        "name": "Guardian Shield",
+        "reason": "Keeps out small, risky firms"
+      },
+      "margin_of_safety": {
+        "name": "Armor of Safety",
+        "reason": "Hurts less when you are wrong"
+      },
+      "profitable_value": {
+        "name": "Medal of Courage",
+        "reason": "Firms that keep earning"
+      }
+    }
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

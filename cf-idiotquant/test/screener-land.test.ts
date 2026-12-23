@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { applyDiscovery, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
+import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
+import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
+import { CASTLE_CELLS, LAND_CELLS, keystoneLand, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
+import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
+import { heroSkills, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
+import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
+import ko from "../messages/ko.json" with { type: "json" };
+import en from "../messages/en.json" with { type: "json" };
+import ja from "../messages/ja.json" with { type: "json" };
+
+const cellsOf = (id: LandId) => id === "root" ? CASTLE_CELLS : [LAND_CELLS[id]];
+const recipeWith = (...ids: string[]): DiscoveryRecipe => withStar(PROGRESSION_RECIPE, new Set(ids as StarNodeId[]));
+
+test("모든 조건과 키스톤이 지도에서 서로 다른 땅을 하나씩 차지한다", () => {
+    const ids: LandId[] = [...STAR_NODES.map(node => node.id), ...KEYSTONE_IDS.map(keystoneLand)];
+    const cells = [...ids.map(id => LAND_CELLS[id as Exclude<LandId, "root">]), ...CASTLE_CELLS];
+    assert.equal(new Set(cells).size, cells.length);
+    assert.equal(Object.keys(LAND_CELLS).length, ids.length);
+});
+
+test("빌드에서 이어진 조건은 지도에서도 맞닿아 있다", () => {
+    const links = [...STAR_GRAPH.edges as readonly (readonly [string, string])[], ...STAR_GRAPH.keystones.map(mark => [mark.anchor, keystoneLand(mark.id)] as const)];
+    for (const [from, to] of links) {
+        const targets = new Set(cellsOf(to as LandId));
+        assert.ok(cellsOf(from as LandId).some(cell => neighborCells(cell).some(next => targets.has(next))), `${from} - ${to}`);
+    }
+});
+
+test("같은 종류의 땅을 1곳, 3곳, 6곳 점령하면 기술 단계가 오른다", () => {
+    const pbr = STAR_NODES.filter(node => node.condition === "pbr").map(node => node.id);
+    const tier = (count: number) => heroSkills(new Set(pbr.slice(0, count))).find(skill => skill.id === "pbr")!.tier;
+    assert.deepEqual([0, 1, 2, 3, 5, 6].map(tier), [0, 1, 1, 2, 2, 3]);
+    assert.equal(raisedSkill(new Set(pbr.slice(0, 2)), new Set(pbr.slice(0, 3)))?.tier, 2);
+    assert.equal(raisedSkill(new Set(pbr.slice(0, 1)), new Set(pbr.slice(0, 2))), undefined);
+});
+
+test("전략마다 유물 그림과 세 언어 이름이 있다", () => {
+    const names = [ko, en, ja].map(messages => messages.discovery.relics as Record<string, { name: string; reason: string }>);
+    for (const { id } of progressionRecords(PROGRESSION_RECIPE)) {
+        assert.ok(relicPicture(id).pixels.length > 0, id);
+        for (const relics of names) assert.ok(relics[id]?.name && relics[id]?.reason, id);
+    }
+    for (const relics of names) assert.equal(new Set(Object.values(relics).map(relic => relic.name)).size, progressionRecords(PROGRESSION_RECIPE).length);
+});
+
+test("점령으로 찾은 유물의 보너스 합은 늘어난 보상 포인트와 같다", () => {
+    let owned: string[] = [];
+    let found = 0;
+    for (const { requirements } of progressionRecords(PROGRESSION_RECIPE)) {
+        const before = recipeWith(...owned);
+        owned = [...new Set([...owned, ...requirements.flatMap(({ id, level, node }) => node ? [node]
+            : STAR_NODES.filter(item => item.condition === id && item.level <= level).map(item => item.id))])];
+        const after = recipeWith(...owned);
+        const { relics } = spoilsOf(before, after);
+        if (!relics.length) continue;
+        found += relics.length;
+        assert.equal(relics.reduce((sum, relic) => sum + relic.bonus, 0), progressionRewards(after).earned - progressionRewards(before).earned);
+        assert.deepEqual(spoilsOf(after, after), { relics: [], skill: undefined });
+    }
+    assert.ok(found > 0);
+    assert.deepEqual(spoilsOf(recipeWith(...owned), PROGRESSION_RECIPE).relics, []);
+});
+
+test("내 성은 조건마다 건물 하나를 세우고 그 조건을 뺐을 때를 보여 준다", () => {
+    const recipe = recipeWith("pbr.1", "pbr.2", "per.1");
+    const rows = [{ ticker: "A", pbr: .5, per: 5 }, { ticker: "B", pbr: .5, per: 40 }, { ticker: "C", pbr: 3, per: 5 }];
+    const buildings = castleBuildings("KR", recipe);
+    assert.deepEqual(buildings.map(({ land }) => land).sort(), ["pbr.2", "per.1"]);
+    for (const { skill, without } of buildings) {
+        assert.ok([...recipeNodes(without)].every(id => starNode(id).condition !== skill.id));
+        assert.ok(applyDiscovery(rows, "KR", without).length >= applyDiscovery(rows, "KR", recipe).length);
+    }
+    assert.deepEqual(castleBuildings("KR", PROGRESSION_RECIPE), []);
+});
