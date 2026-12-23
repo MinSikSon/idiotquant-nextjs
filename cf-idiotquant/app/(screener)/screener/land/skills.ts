@@ -18,7 +18,7 @@ const GROUPS: readonly HeroSkillGroup[] = [
     { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china'], steps: [1, 2, 4] },
 ];
 const TIER_LANDS: TierSteps = [1, 3, 6];
-export const SWORD_LEVELS = [1, 3, 7, 15, 30, 50, 70, 99] as const;
+export const SWORD_LEVELS = [1, 3, 5, 7, 10, 13, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 99] as const;
 const FORMED_LANDS = 3;
 export const LEANING_SHARE = .75;
 

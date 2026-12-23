@@ -98,7 +98,7 @@
 .ladder [aria-current] { border-color: var(--wood-edge); background: var(--wood-card); }
 .ladder span { width: 64px; height: 64px; margin: 0 auto 6px; }
 .ladder img { width: 48px; }
-.ladder strong { display: block; }
+.ladder strong { display: block; overflow-wrap: anywhere; }
 .relics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
 .relics :is(.slot, .itemSlot) { aspect-ratio: 1; font-size: .8125rem; }
 .relics img { width: min(56px, 86%); }

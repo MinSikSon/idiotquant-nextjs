@@ -73,7 +73,7 @@ test("모든 땅은 장비 하나에만 속한다", () => {
     assert.deepEqual([...lands].sort(), STAR_NODES.map(node => node.id).sort());
 });
 
-test("검은 계정 레벨로 여덟 번 변하고 다음 검의 레벨을 안다", () => {
+test("검은 계정 레벨에 따라 스무 가지로 바뀌고 다음 검의 레벨을 안다", () => {
     assert.deepEqual(heroSword(1), { level: 1, next: 3 });
     SWORD_LEVELS.forEach((accountLevel, index) => {
         assert.equal(heroSword(accountLevel).level, index + 1);
