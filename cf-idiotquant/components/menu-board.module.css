@@ -88,12 +88,42 @@
 
 .stock b { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.board .cards .signIn {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  min-height: 54px;
+.signIn > div { flex-direction: row; }
+
+.board .signIn button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 0;
+  font-size: clamp(12px, 3.9vw, 15px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
+
+.signIn button svg { flex-shrink: 0; }
+
+.signIn button[aria-busy="true"] [data-auth-action]:lang(en) { display: none; }
+
+@media (max-width: 374px) {
+  .signIn [data-auth-action]:lang(en) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.signIn p {
+  margin-top: 14px;
+  color: var(--service-muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.signIn a { text-decoration: underline; text-underline-offset: 3px; }
 
 .links {
   display: grid;

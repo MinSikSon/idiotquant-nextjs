@@ -24,6 +24,7 @@ function render(props: object, pass: { researchGranted: boolean; researchExpires
     'next/link': { __esModule: true, default: (link: object) => createElement('a', link) },
     'next/dynamic': { __esModule: true, default: () => { const label = loaders.shift(); return () => label; } },
     'next-auth/react': { signOut() {} },
+    '@/components/authButton': { __esModule: true, default: ({ callbackUrl }: { callbackUrl: string }) => `로그인 버튼 ${callbackUrl}` },
     'lucide-react': icons,
     '@/components/language-select': { LanguageSelect: () => '한국어' },
     '@/components/stock-search-provider': { StockSearchTrigger: () => '종목 검색창', useStockSearchModal: () => pass },
@@ -33,7 +34,7 @@ function render(props: object, pass: { researchGranted: boolean; researchExpires
     '@/lib/utils': { cn: (...values: unknown[]) => values.filter(Boolean).join(' ') },
     './menu-board.module.css': { __esModule: true, default: {} },
   };
-  runInNewContext(script, { exports: output.exports, module: output, require: (name: string) => modules[name] });
+  runInNewContext(script, { exports: output.exports, module: output, require: (name: string) => modules[name], window: { location: { search: '?ticker=005930' } } });
   const board = createElement(output.exports.MenuBoard, { open: true, status: 'authenticated', badge: null, pathname: '/', links: [], ...props });
   return renderToStaticMarkup(createElement(NextIntlClientProvider as any, { locale: 'ko', messages, timeZone: 'Asia/Seoul' }, board));
 }
@@ -50,11 +51,14 @@ test('로그인한 현황판은 빌드·관심종목·계정 카드와 로그아
   assert.equal(html.match(/aria-current="page"/g)?.length, 1);
 });
 
-test('비로그인 현황판은 개인 카드 대신 로그인을 보여주고 로그인 화면에서는 숨긴다', () => {
-  const html = render({ status: 'unauthenticated' });
-  assert.deepEqual(hrefs(html), ['/screener', '/login']);
+test('비로그인 현황판은 개인 카드 대신 보던 화면으로 돌아오는 로그인 버튼과 약관을 보여주고 로그인 화면에서는 숨긴다', () => {
+  const html = render({ status: 'unauthenticated', pathname: '/analyze' });
+  assert.deepEqual(hrefs(html), ['/screener', '/terms', '/privacy']);
+  assert.match(html, /로그인 버튼 \/analyze\?ticker=005930/);
   assert.doesNotMatch(html, /저장한 빌드 상태|관심종목 상태|로그아웃/);
-  assert.deepEqual(hrefs(render({ status: 'unauthenticated', pathname: '/login' })), ['/screener']);
+  const loginPage = render({ status: 'unauthenticated', pathname: '/login' });
+  assert.deepEqual(hrefs(loginPage), ['/screener']);
+  assert.doesNotMatch(loginPage, /로그인 버튼/);
 });
 
 test('메뉴가 닫혀 있으면 빌드와 관심종목을 불러오지 않는다', () => {

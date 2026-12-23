@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
-import { Filter, Heart, LockKeyhole, LogIn, LogOut, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { Filter, Heart, LockKeyhole, LogOut, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import AuthButton from "@/components/authButton";
 import { LanguageSelect } from "@/components/language-select";
 import { StockSearchTrigger, useStockSearchModal } from "@/components/stock-search-provider";
 import { WATCHLIST_HREF } from "@/lib/investmentFlow";
@@ -32,6 +33,7 @@ export function MenuBoard({ open, status, userName, badge, pathname, links }: {
   const t = useTranslations("nav");
   const pass = useTranslations("common.passBadge");
   const themeText = useTranslations("theme");
+  const login = useTranslations("login");
   const theme = useTheme();
   const { researchGranted, researchExpiresAt } = useStockSearchModal();
   const signedIn = status === "authenticated";
@@ -59,9 +61,10 @@ export function MenuBoard({ open, status, userName, badge, pathname, links }: {
               : researchGranted ? pass("active") : <><LockKeyhole size={14} aria-hidden="true" className="mr-1 inline" />{pass("locked")}</>}
           </span>
         </Link>}
-        {status === "unauthenticated" && pathname !== "/login" && <Link href="/login" className={cn(card, styles.wide, styles.signIn)}>
-          <LogIn size={18} aria-hidden="true" />{t("signIn")}
-        </Link>}
+        {status === "unauthenticated" && pathname !== "/login" && <div className={cn(styles.wide, styles.signIn)}>
+          <AuthButton callbackUrl={open ? `${pathname}${window.location.search}` : pathname} />
+          <p>{login.rich("consent", { terms: text => <Link href="/terms">{text}</Link>, privacy: text => <Link href="/privacy">{text}</Link> })}</p>
+        </div>}
         {status === "loading" && <p role="status" className={cn(styles.wide, "px-1 py-3 text-sm text-[var(--service-muted)]")}>{t("checkingAccount")}</p>}
       </div>
       {links.length > 0 && <div className={styles.links}>
