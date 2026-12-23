@@ -1,19 +1,8 @@
 import type { LikedStockItem } from "./stockLikesSlice";
 
-export const WATCHLIST_MARKETS = [
-    { value: "all", label: "전체보기" },
-    { value: "KR", label: "국내" },
-    { value: "US", label: "미국" },
-    { value: "KOSPI", label: "코스피" },
-    { value: "KOSDAQ", label: "코스닥" },
-    { value: "KONEX", label: "코넥스" },
-    { value: "NASDAQ", label: "나스닥" },
-    { value: "NYSE", label: "NYSE" },
-    { value: "AMEX", label: "AMEX" },
-    { value: "unknown", label: "거래소 미분류" },
-] as const;
+export const WATCHLIST_MARKETS = ["all", "KR", "US"] as const;
 
-export type WatchlistMarket = typeof WATCHLIST_MARKETS[number]["value"];
+export type WatchlistMarket = typeof WATCHLIST_MARKETS[number];
 type MarketStock = Pick<LikedStockItem, "is_us" | "market">;
 
 export function watchlistExchange(item: MarketStock): string {
@@ -31,8 +20,5 @@ export function watchlistExchange(item: MarketStock): string {
 }
 
 export function matchesWatchlistMarket(item: MarketStock, market: WatchlistMarket): boolean {
-    if (market === "all") return true;
-    if (market === "KR") return !item.is_us;
-    if (market === "US") return !!item.is_us;
-    return watchlistExchange(item) === market;
+    return market === "all" || (market === "US") === !!item.is_us;
 }

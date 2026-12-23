@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageHelpFooter } from "@/components/pageHelpLink";
 import WatchlistScreen from "./WatchlistScreen";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,5 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function WatchlistPage() {
-    return <WatchlistScreen />;
+    return <>
+        <WatchlistScreen />
+        <PageHelpFooter topic="analyze" />
+    </>;
 }
