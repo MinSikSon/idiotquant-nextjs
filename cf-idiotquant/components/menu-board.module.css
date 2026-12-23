@@ -43,18 +43,32 @@
 
 .head svg { flex-shrink: 0; margin-top: 3px; }
 
-.figure {
-  margin-top: auto;
+.figure,
+.level {
   font-size: 0.875rem;
   line-height: 1;
 }
 
-.figure b {
-  margin-right: 3px;
+.figure { margin-top: auto; }
+
+.figure b,
+.level b {
   font-size: 2.375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.figure b { margin-right: 3px; }
+.level b { margin-left: 2px; }
+
+.pass {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.pass b { font-weight: 600; }
 
 .board .cards .build { position: relative; }
 .board .cards .build:has(.hint) { min-height: 84px; }

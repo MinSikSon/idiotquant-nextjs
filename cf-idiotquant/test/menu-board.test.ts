@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import ts from 'typescript';
+import { attendanceLevel, daysToNextLevel } from '@/lib/attendance';
 import { passDaysLeft } from '@/lib/researchAccess';
 
 const messages = JSON.parse(readFileSync(new URL('../messages/ko.json', import.meta.url), 'utf8'));
@@ -14,7 +15,7 @@ const script = ts.transpileModule(readFileSync(new URL('../components/menu-board
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
 
-function render(props: object, pass: { researchGranted: boolean; researchExpiresAt: string | null } = { researchGranted: false, researchExpiresAt: null }) {
+function render(props: object, pass: { researchGranted: boolean; researchExpiresAt: string | null } = { researchGranted: false, researchExpiresAt: null }, xp: number | null = 250) {
   const output = { exports: {} as any };
   const loaders = ['저장한 빌드 상태', '관심종목 상태'];
   const icons = new Proxy({}, { get: () => () => null });
@@ -24,6 +25,8 @@ function render(props: object, pass: { researchGranted: boolean; researchExpires
     'next/link': { __esModule: true, default: (link: object) => createElement('a', link) },
     'next/dynamic': { __esModule: true, default: () => { const label = loaders.shift(); return () => label; } },
     'next-auth/react': { signOut() {} },
+    '@/components/attendance': { useAttendance: () => xp === null ? null : attendanceLevel(xp), AttendanceBar: () => '경험치 막대' },
+    '@/lib/attendance': { daysToNextLevel },
     '@/components/authButton': { __esModule: true, default: ({ callbackUrl }: { callbackUrl: string }) => `로그인 버튼 ${callbackUrl}` },
     'lucide-react': icons,
     '@/components/language-select': { LanguageSelect: () => '한국어' },
@@ -67,7 +70,15 @@ test('메뉴가 닫혀 있으면 빌드와 관심종목을 불러오지 않는�
 
 test('이용권 카드는 남은 날·기간 없는 이용·잠김을 구분한다', () => {
   const expiresAt = new Date(Date.now() + 2.5 * 86_400_000).toISOString();
-  assert.match(render({}, { researchGranted: true, researchExpiresAt: expiresAt }), /<b>3<\/b>일 남음/);
-  assert.match(render({}, { researchGranted: true, researchExpiresAt: null }), /이용 중/);
+  assert.match(render({}, { researchGranted: true, researchExpiresAt: expiresAt }), /이용권 <b>3일<\/b> 남음/);
+  assert.match(render({}, { researchGranted: true, researchExpiresAt: null }), /이용권 이용 중/);
   assert.match(render({}), /이용권 필요/);
+});
+
+test('계정 카드는 출석 레벨과 다음 레벨까지 남은 날을 보여주고 최대 레벨과 불러오기 전을 구분한다', () => {
+  assert.match(render({}), /Lv\.<b>12<\/b>.*경험치 막대.*다음 레벨까지 2일/);
+  const max = render({}, undefined, Number.MAX_SAFE_INTEGER);
+  assert.match(max, /Lv\.<b>99<\/b>.*최대 레벨/);
+  assert.doesNotMatch(max, /다음 레벨까지/);
+  assert.doesNotMatch(render({}, undefined, null), /Lv\.|경험치 막대/);
 });

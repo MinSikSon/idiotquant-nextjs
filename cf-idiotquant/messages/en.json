@@ -21,7 +21,6 @@
     "share": "Shared results",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
-    "research": "Stock research",
     "tools": "Page tools",
     "allServices": "All services",
     "extraServices": "More services",
@@ -50,7 +49,9 @@
       "watchlistCaption": "{count} saved · scan price",
       "watchlistEmpty": "Tap the heart on a stock to add it",
       "watchlistFailed": "Could not load your watchlist",
-      "daysLeft": "<n>{days}</n> days left",
+      "level": "Lv.<n>{level}</n>",
+      "passDaysLeft": "Pass: <n>{days, plural, one {# day} other {# days}}</n> left",
+      "passActive": "Pass active",
       "theme": "Theme"
     }
   },

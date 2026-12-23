@@ -6,9 +6,11 @@ import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
 import { Filter, Heart, LockKeyhole, LogOut, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { AttendanceBar, useAttendance } from "@/components/attendance";
 import AuthButton from "@/components/authButton";
 import { LanguageSelect } from "@/components/language-select";
 import { StockSearchTrigger, useStockSearchModal } from "@/components/stock-search-provider";
+import { daysToNextLevel } from "@/lib/attendance";
 import { WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { passDaysLeft } from "@/lib/researchAccess";
 import { setTheme, useTheme } from "@/lib/themePreference";
@@ -34,6 +36,8 @@ export function MenuBoard({ open, status, userName, badge, pathname, links }: {
   const pass = useTranslations("common.passBadge");
   const themeText = useTranslations("theme");
   const login = useTranslations("login");
+  const attendance = useTranslations("attendance");
+  const level = useAttendance();
   const theme = useTheme();
   const { researchGranted, researchExpiresAt } = useStockSearchModal();
   const signedIn = status === "authenticated";
@@ -54,11 +58,15 @@ export function MenuBoard({ open, status, userName, badge, pathname, links }: {
         </Link>}
         {signedIn && <Link href="/profile" aria-current={current("/profile")} className={card}>
           <span className={styles.head}><b className="min-w-0">{userName || t("account")}{badge}</b><UserRound size={18} aria-hidden="true" /></span>
-          <small>{t("research")}</small>
-          <span className={styles.figure}>
+          {level && <>
+            <span className={styles.level}>{t.rich("board.level", { level: level.level, n: chunks => <b>{chunks}</b> })}</span>
+            <AttendanceBar level={level} className="mb-1.5 mt-2.5 shrink-0" />
+            <small>{level.need ? attendance("daysToNext", { days: daysToNextLevel(level) }) : attendance("maxLevel")}</small>
+          </>}
+          <span className={styles.pass}>
             {researchExpiresAt
-              ? t.rich("board.daysLeft", { days: passDaysLeft(researchExpiresAt), n: chunks => <b>{chunks}</b> })
-              : researchGranted ? pass("active") : <><LockKeyhole size={14} aria-hidden="true" className="mr-1 inline" />{pass("locked")}</>}
+              ? t.rich("board.passDaysLeft", { days: passDaysLeft(researchExpiresAt), n: chunks => <b>{chunks}</b> })
+              : researchGranted ? t("board.passActive") : <><LockKeyhole size={14} aria-hidden="true" className="mr-1 inline" />{pass("locked")}</>}
           </span>
         </Link>}
         {status === "unauthenticated" && pathname !== "/login" && <div className={cn(styles.wide, styles.signIn)}>
