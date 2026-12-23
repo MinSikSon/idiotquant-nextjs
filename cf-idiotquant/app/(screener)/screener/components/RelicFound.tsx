@@ -1,18 +1,17 @@
 'use client';
 
 import type { BuildTranslate } from '../buildWords';
-import { heroImage, landImage, relicImage } from '../land/images';
+import { gearImage, heroImage, relicImage, swordImage } from '../land/images';
 import type { HeroSkill } from '../land/skills';
 import type { FoundRelic, Transform } from '../land/spoils';
 import { WoodDialog, woodStyle } from './WoodSheet';
-import { skillName } from './HeroPanel';
 import styles from './land.module.css';
 
 export function RelicFound({ t, relic: { id, bonus }, onKeep }: { t: BuildTranslate; relic: FoundRelic; onKeep: () => void }) {
     const name = t(`relics.${id}.name`);
     return <WoodDialog label={name} onClose={onKeep}>
         <p>{t('hero.found', { name: t(`collectionStrategies.${id}.name`) })}</p>
-        <div className={styles.foundSlot}><img alt="" src={relicImage(id)} /></div>
+        <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={relicImage(id)} /></div>
         <h2>{name}</h2>
         <p>{t(`relics.${id}.reason`)}</p>
         {bonus > 0 && <p className={styles.foundBonus}>{t('hero.bonus', { points: bonus })}</p>}
@@ -31,9 +30,18 @@ export function HeroTransform({ t, transform: { from, form, attack, defence }, o
     </WoodDialog>;
 }
 
-export function SkillToast({ t, skill, onEnd }: { t: BuildTranslate; skill: HeroSkill; onEnd: () => void }) {
-    return <div role="status" className={`${styles.wood} ${styles.skillToast}`} style={woodStyle()} onAnimationEnd={event => { if (event.target === event.currentTarget) onEnd(); }}>
-        <img alt="" src={landImage(skill.land)} />
-        <p><strong>{t(`hero.tier${skill.tier}`)} {skillName(t, skill.id)}</strong>{t(skill.tier === 1 ? 'hero.learned' : 'hero.raised')}</p>
+function ItemToast({ image, name, text, onEnd }: { image: string; name: string; text: string; onEnd: () => void }) {
+    return <div role="status" className={`${styles.wood} ${styles.itemToast}`} style={woodStyle()} onAnimationEnd={event => { if (event.target === event.currentTarget) onEnd(); }}>
+        <span className={styles.itemSlot}><img alt="" src={image} /></span>
+        <p><strong>{name}</strong>{text}</p>
     </div>;
+}
+
+export function SkillToast({ t, skill: { id, tier }, onEnd }: { t: BuildTranslate; skill: HeroSkill; onEnd: () => void }) {
+    if (tier === 0) return null;
+    return <ItemToast image={gearImage(id, tier)} name={t(`hero.gear.${id}.name`)} text={t(tier === 1 ? 'hero.learned' : 'hero.raised', { tier: t(`hero.tier${tier}`) })} onEnd={onEnd} />;
+}
+
+export function SwordToast({ t, level, onEnd }: { t: BuildTranslate; level: number; onEnd: () => void }) {
+    return <ItemToast image={swordImage(level)} name={t(`hero.swords.${level}`)} text={t(level === 1 ? 'hero.swordFound' : 'hero.swordRaised')} onEnd={onEnd} />;
 }

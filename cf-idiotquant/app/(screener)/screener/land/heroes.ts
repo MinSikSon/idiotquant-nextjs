@@ -1,157 +1,40 @@
-import { hex } from './pixels';
+import { FORM_DRAWINGS, GEAR_ICONS, HELMET_PLUMES, SWORD_ICONS, WORN_GEAR, type Drawing } from './heroDrawings';
+import { hex, type SpritePixel } from './pixels';
 import type { Picture } from './relics';
-import type { HeroForm } from './skills';
+import type { HeroForm, HeroSkillId, SkillTier } from './skills';
 
-type Drawing = { colors: readonly string[]; rows: readonly string[] };
+export type HeroGear = Readonly<Record<HeroSkillId, SkillTier>>;
 
 const KEYS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const DRAWINGS: Record<HeroForm, Drawing> = {
-    rookie: {
-        colors: ['#30100a', '#b84c10', '#e07828', '#7c2a08', '#f4bc98', '#2a0e0c', '#ffffff', '#2468b8', '#d98c78', '#5c3a2c', '#6e2f38', '#e6d4ac', '#fffaf0', '#fff4dc', '#b89c78', '#8c4c20', '#e8a830', '#1c2450', '#5878bc', '#3c5a9c', '#4a1a08', '#bc6c1c', '#94500c'],
-        rows: [
-            '........................',
-            '........................',
-            '...........aaa..........',
-            '........aaabcbaa........',
-            '.......adbbccbbda.......',
-            '.......adbccbbcbda......',
-            '......adbbcbbcbbbd......',
-            '......adbcbdbcbbda......',
-            '......abbbdbbbdbba......',
-            '......abbdbdefdbda......',
-            '......abdgheehgdda......',
-            '......abdgheehgdda......',
-            '......addeeeeeedda......',
-            '.......aaaieeiaaa.......',
-            '.........jkiikj.........',
-            '.......jjlmeemljj.......',
-            '......jnlllmmllloj......',
-            '......jmmjlllljmmj......',
-            '......keknlllllkek......',
-            '......keknlllllkek......',
-            '.....keeknllllokeek.....',
-            '.....kiekppqqppkeik.....',
-            '......kkjnllllojkk......',
-            '........jnlllloj........',
-            '........jmmmmmmj........',
-            '........rrrrrrrr........',
-            '........rstrrtsr........',
-            '........uvwuuwvu........',
-            '.......uvwwuuwwvu.......',
-            '.......uuuu..uuuu.......',
-        ],
-    },
-    warrior: {
-        colors: ['#0c1034', '#2c48a8', '#5078e0', '#1a2a70', '#8c5010', '#ffe070', '#f4bc98', '#2a0e0c', '#ffffff', '#9c5410', '#6e2f38', '#d98c78', '#480c1c', '#c83028', '#fce8c0', '#f06848', '#8c1a28', '#e09c28', '#e8a830', '#1c2450', '#5878bc', '#3c5a9c', '#4a1a08', '#bc6c1c', '#94500c'],
-        rows: [
-            '.......aaa..............',
-            '......abcba.............',
-            '......abbdaaaa..........',
-            '........aabbbbaa........',
-            '..aaa..abbccbbbda.......',
-            '.abcbaaabccbbbbda.......',
-            'abcbbbaeffffffffea......',
-            'abcbbbadbdbbbdbbda......',
-            'abbbbdabbdbdggdbba......',
-            'abbbdaabdhhgghhdba......',
-            'abbbdaaddijggjidda......',
-            'abbbda.adijggjida.......',
-            'abbda...agggggga........',
-            '.abda....klgglk.........',
-            '.ada.....mkllkm.........',
-            'aa.....mmnoggonmm.......',
-            '......mpnnnoonnnqm......',
-            '......moomnnnnmoom......',
-            '......kgkpnnnnnkgk......',
-            '......kgkpnnnnnkgk......',
-            '.....kggkpnnnnqkggk.....',
-            '.....klgkrrssrrkglk.....',
-            '......kkmpnnnnqmkk......',
-            '........mpnnnnqm........',
-            '........moooooom........',
-            '........tttttttt........',
-            '........tuvttvut........',
-            '........wxywwyxw........',
-            '.......wxyywwyyxw.......',
-            '.......wwww..wwww.......',
-        ],
-    },
-    mage: {
-        colors: ['#343660', '#c4cce4', '#ffffff', '#8ae4ff', '#ffe070', '#e8a830', '#8890b8', '#d98c78', '#f4bc98', '#2a0e0c', '#7434b0', '#8450b8', '#fce0a0', '#2a1450', '#6e2f38', '#2c9c8c', '#b884e0', '#5c3490', '#4a1a08'],
-        rows: [
-            '..........aaaa..........',
-            '.........abccba.........',
-            '........deeeeeef........',
-            '........aabccbaa........',
-            '.......abbccbbbba.......',
-            '.......abccbgbbbga......',
-            '......abbcbghgbbbg......',
-            '......abcbgiiigbba......',
-            '......abcgiiiiigba......',
-            '......abgjjiijjgba......',
-            '......abgckiikcgba......',
-            '......abgckiikcgba......',
-            '......abgiiiiiigba......',
-            '......abgahiihagba......',
-            '......abbgahhagbba......',
-            '......abbgaiiagbba......',
-            '......abbglmmlgbba......',
-            '......abbgllllgbba......',
-            '......abgallllagba......',
-            '......aganllllnaga......',
-            '......oainllllniao......',
-            '......ohinpffpniho......',
-            '.......onqllllrno.......',
-            '........nqllllrn........',
-            '........nqllllrn........',
-            '.......nqllllllrn.......',
-            '.......nqllllllrn.......',
-            '.......nmmmmmmmmn.......',
-            '.......nnnnnnnnnn.......',
-            '........sss..sss........',
-        ],
-    },
-    guardian: {
-        colors: ['#200c08', '#784020', '#a86434', '#4c2414', '#f4bc98', '#2a0e0c', '#ffffff', '#148038', '#d98c78', '#6e2f38', '#10341c', '#fff0d0', '#8ccc58', '#4c9840', '#e8a830', '#2c6834', '#8c4c20', '#1c2450', '#5878bc', '#3c5a9c', '#4a1a08', '#bc6c1c', '#94500c'],
-        rows: [
-            '........................',
-            '........................',
-            '.........aaaaa..........',
-            '.......aabbbbbaa........',
-            '.......abbccbbbba.......',
-            '......abbcccbbbbda......',
-            '......abbcbbbbbbda......',
-            '......abbbbbdbbbda......',
-            '......abbbbdbbdbda......',
-            '......abbbdedfdbda......',
-            '......abdgheehgdda......',
-            '......abdgheehgdda......',
-            '......abdeeeeeedda......',
-            '......abdaieeiadaa......',
-            '.......aaajiijaabba.....',
-            '.......kllllllladda.....',
-            '......kmkllllllabba.....',
-            '......kllknnnnkadda.....',
-            '......jejmnnnnnaooa.....',
-            '......jejmnnnnnjad......',
-            '.....jeejmnnnnpjeaj.....',
-            '.....jiejqqooqqjeij.....',
-            '......jjkmnnnnpkjj......',
-            '........kmnnnnpk........',
-            '........kllllllk........',
-            '........rrrrrrrr........',
-            '........rstrrtsr........',
-            '........uvwuuwvu........',
-            '.......uvwwuuwwvu.......',
-            '.......uuuu..uuuu.......',
-        ],
-    },
-};
+const PORTRAIT = { width: 24, height: 30, top: 9 };
+const FIGURE = { width: 34, height: 40 };
+const ICON = 16;
+const CROWN_DROP = [2, 1, -1];
+
+function pixelsOf({ x: left, y: top, colors, rows }: Drawing, down = 0): SpritePixel[] {
+    const shades = colors.split(' ').map(hex);
+    return rows.split(' ').flatMap((row, y) => [...row].flatMap((key, x) => key === '.' ? [] : [{ x: left + x, y: top + y + down, color: shades[KEYS.indexOf(key)] }]));
+}
+
+const stacked = (layers: readonly (Drawing | false | undefined)[], down = 0) => layers.flatMap(layer => layer ? pixelsOf(layer, down) : []);
 
 export function heroPicture(form: HeroForm): Picture {
-    const { colors, rows } = DRAWINGS[form];
-    return {
-        width: rows[0].length, height: rows.length,
-        pixels: rows.flatMap((row, y) => [...row].flatMap((key, x) => key === '.' ? [] : [{ x, y, color: hex(colors[KEYS.indexOf(key)]) }])),
-    };
+    const { back, body, collar, hair, knot } = FORM_DRAWINGS[form];
+    return { width: PORTRAIT.width, height: PORTRAIT.height, pixels: stacked([back, body, collar, hair, knot], -PORTRAIT.top) };
 }
+
+export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
+    const { back, body, collar, hair, knot } = FORM_DRAWINGS[form];
+    const worn = (id: HeroSkillId) => gear[id] > 0 && WORN_GEAR[id][gear[id] - 1];
+    const crown = worn('roe');
+    return { ...FIGURE, pixels: [
+        ...stacked([worn('liquid'), worn('w52'), back, body, worn('per'), collar, worn('mktcap'), worn('ncav'), hair,
+            !gear.pbr && knot, worn('pbr'), !crown && gear.pbr > 1 && HELMET_PLUMES[gear.pbr - 2]]),
+        ...crown ? pixelsOf(crown, gear.pbr ? CROWN_DROP[gear.roe - 1] : 0) : [],
+        ...stacked([worn('clean')]),
+    ] };
+}
+
+const iconPicture = (drawing: Drawing): Picture => ({ width: ICON, height: ICON, pixels: pixelsOf(drawing) });
+export const gearPicture = (id: HeroSkillId, tier: Exclude<SkillTier, 0>) => iconPicture(GEAR_ICONS[id][tier - 1]);
+export const swordPicture = (level: number) => iconPicture(SWORD_ICONS[level - 1]);

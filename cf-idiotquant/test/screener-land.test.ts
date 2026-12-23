@@ -9,8 +9,8 @@ import { landArt } from "../app/(screener)/screener/land/terrain.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { heroSkills, heroStance, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
-import { heroPicture } from "../app/(screener)/screener/land/heroes.ts";
+import { heroGear, heroSkills, heroStance, heroSword, raisedSkill, skillLands, SWORD_LANDS } from "../app/(screener)/screener/land/skills.ts";
+import { gearPicture, gearedPicture, heroPicture, swordPicture } from "../app/(screener)/screener/land/heroes.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
 import { inFrame, PIXEL, reveal } from "../app/(screener)/screener/land/view.ts";
@@ -52,12 +52,55 @@ test("어떤 건물도 내 성보다 크지 않다", () => {
     for (const id of LAND_IDS) assert.ok(size(id).width <= castle.width && size(id).height <= castle.height, id);
 });
 
-test("같은 종류의 땅을 1곳, 3곳, 6곳 점령하면 기술 단계가 오른다", () => {
+test("같은 종류의 땅을 1곳, 3곳, 6곳 점령하면 장비가 가죽, 은, 황금으로 오른다", () => {
     const pbr = STAR_NODES.filter(node => node.condition === "pbr").map(node => node.id);
     const tier = (count: number) => heroSkills(new Set(pbr.slice(0, count))).find(skill => skill.id === "pbr")!.tier;
     assert.deepEqual([0, 1, 2, 3, 5, 6].map(tier), [0, 1, 1, 2, 2, 3]);
     assert.equal(raisedSkill(new Set(pbr.slice(0, 2)), new Set(pbr.slice(0, 3)))?.tier, 2);
     assert.equal(raisedSkill(new Set(pbr.slice(0, 1)), new Set(pbr.slice(0, 2))), undefined);
+});
+
+test("제외 방패는 국내에 있는 땅 4곳으로도 황금이 된다", () => {
+    const korean = skillLands("clean").filter(id => !["adr", "china"].includes(starNode(id).condition));
+    const tier = (count: number) => heroSkills(new Set(korean.slice(0, count))).find(skill => skill.id === "clean")!.tier;
+    assert.deepEqual([0, 1, 2, 3, 4].map(tier), [0, 1, 2, 2, 3]);
+});
+
+test("모든 땅은 장비 하나에만 속한다", () => {
+    const lands = heroSkills(new Set()).flatMap(({ id }) => skillLands(id));
+    assert.deepEqual([...lands].sort(), STAR_NODES.map(node => node.id).sort());
+});
+
+test("검은 점령한 땅의 합으로 여덟 번 변하고 다음 검까지 필요한 땅을 안다", () => {
+    assert.deepEqual(heroSword(0), { level: 0, next: 1 });
+    SWORD_LANDS.forEach((lands, index) => {
+        assert.equal(heroSword(lands).level, index + 1);
+        assert.equal(heroSword(lands - 1).level, index);
+    });
+    assert.deepEqual(heroSword(99), { level: SWORD_LANDS.length, next: null });
+});
+
+test("검은 변한 점령에서만 알리고 초기화에서는 알리지 않는다", () => {
+    const one = recipeWith("pbr.1"), two = recipeWith("pbr.1", "pbr.2"), three = recipeWith("pbr.1", "pbr.2", "per.1");
+    assert.equal(spoilsOf(PROGRESSION_RECIPE, one).sword, 1);
+    assert.equal(spoilsOf(one, two).sword, undefined);
+    assert.equal(spoilsOf(two, three).sword, 2);
+    assert.equal(spoilsOf(three, PROGRESSION_RECIPE).sword, undefined);
+});
+
+test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며 입으면 모습이 달라진다", () => {
+    const skills = heroSkills(new Set()), bare = heroGear(skills);
+    const icons = [...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => gearPicture(id, tier))), ...SWORD_LANDS.map((_, index) => swordPicture(index + 1))];
+    assert.equal(new Set(icons.map(icon => JSON.stringify(icon.pixels))).size, icons.length);
+    for (const { hero } of [ko, en, ja].map(messages => messages.discovery)) {
+        assert.deepEqual(Object.keys(hero.gear).sort(), skills.map(skill => skill.id).sort());
+        assert.equal(new Set(Object.values(hero.swords)).size, SWORD_LANDS.length);
+    }
+    for (const form of ["rookie", "warrior", "mage", "guardian"] as const) {
+        const looks = [bare, ...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => ({ ...bare, [id]: tier })))].map(gear => gearedPicture(form, gear));
+        assert.equal(new Set(looks.map(look => JSON.stringify(look.pixels))).size, looks.length, form);
+        for (const { width, height, pixels } of looks) assert.ok(pixels.every(({ x, y, color }) => x >= 0 && y >= 0 && x < width && y < height && color.every(Number.isFinite)), form);
+    }
 });
 
 test("땅 3곳부터 공격·방어 한쪽이 4분의 3 이상이면 무사나 파수꾼, 아니면 술사가 된다", () => {
@@ -108,7 +151,7 @@ test("점령으로 찾은 유물의 보너스 합은 늘어난 보상 포인트�
         if (!relics.length) continue;
         found += relics.length;
         assert.equal(relics.reduce((sum, relic) => sum + relic.bonus, 0), progressionRewards(after).earned - progressionRewards(before).earned);
-        assert.deepEqual(spoilsOf(after, after), { relics: [], skill: undefined, transform: undefined });
+        assert.deepEqual(spoilsOf(after, after), { relics: [], skill: undefined, sword: undefined, transform: undefined });
     }
     assert.ok(found > 0);
     assert.deepEqual(spoilsOf(recipeWith(...owned), PROGRESSION_RECIPE).relics, []);
