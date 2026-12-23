@@ -38,6 +38,7 @@
 .sheetHead h2 { font-size: 1.25rem; }
 .sheetHead h2:focus { outline: none; }
 .sheetBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 10px 14px; }
+.sheetFooter { flex-shrink: 0; padding: 8px 10px 10px; }
 .sheetBody :is(button, summary, a):focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
 
 .slot { display: grid; place-items: center; overflow: hidden; border: 2px solid; border-color: var(--wood-dent); border-radius: 0; background: var(--wood-well); box-shadow: none; }
@@ -153,6 +154,7 @@
 .townRows li { display: flex; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
 .townRows button { border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
 .townRows button:first-child { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 52px; padding: 5px 0 5px 6px; text-align: left; }
+.townRows small { display: block; margin-top: 2px; color: var(--wood-quiet); font-size: .75rem; }
 .townRows [data-off] button:first-child { color: var(--wood-quiet); }
 .townRows [data-off] img { filter: grayscale(1); }
 .townRows [role="switch"] { display: grid; flex: none; place-items: center; width: 70px; padding: 0; }
@@ -170,6 +172,8 @@
   .sheet { max-width: 100vw; margin: auto 0 0; }
   .sheet[open] > .wood { animation: sheetRise .24s steps(6); }
   .sheetBody { padding-bottom: max(14px, var(--mobile-bottom-inset)); }
+  .sheetBody:not(:last-child) { padding-bottom: 14px; }
+  .sheetFooter { padding-bottom: max(10px, var(--mobile-bottom-inset)); }
 }
 @keyframes sheetRise { from { transform: translateY(100%); } }
 @media (min-width: 1280px) {

@@ -54,7 +54,7 @@ import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
+import { fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
 import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
@@ -464,6 +464,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
+    const [startedProgression, setStartedProgression] = useState(false);
     const [raceTrail, setRaceTrail] = useState<DiscoveryRecipe[]>([]);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [resultsOpen, setResultsOpen] = useState(false);
@@ -668,7 +669,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const queryString = useMemo(() => {
         const params = new URLSearchParams();
         if (discovery) {
-            if (!appliedRecipe) return country === 'US' ? 'country=US' : '';
+            const editedOwnBuild = (!sharedDiscovery || startedProgression) && appliedCode !== draftCode;
+            if (!appliedRecipe || editedOwnBuild) return country === 'US' ? 'country=US' : '';
             params.set('r', discoveryCode(country, appliedRecipe));
             if (customOrder) {
                 params.set('sort', sortKey);
@@ -720,7 +722,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [discovery, appliedRecipe, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -1002,12 +1004,23 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
     ].sort((a, b) => a.country.localeCompare(b.country));
 
-    const [startedProgression, setStartedProgression] = useState(false);
     const progressStorageKey = `screener-progress-${SCREENER_BUILD_GENERATION}:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
     const draftStorageKey = discovery && (!sharedDiscovery || startedProgression) && sessionStatus !== 'loading'
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
+    useEffect(() => {
+        if (!sharedDiscovery || startedProgression || sessionStatus === 'loading') return;
+        try {
+            const own = readOwnScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'), discoveryCode(sharedDiscovery.country, sharedDiscovery.recipe));
+            if (!own) return;
+            setBothMarkets(own.view === 'both');
+            setStartedProgression(true);
+            setRestoredBuild(true);
+            setRestoredDraftKey(progressStorageKey);
+        } catch {}
+    }, [sharedDiscovery, startedProgression, sessionStatus, progressStorageKey]);
+
     useEffect(() => {
         if (!draftStorageKey || restoredDraftKey === draftStorageKey || (trial && isLoggedIn && !attendanceLoaded)) return;
         const accountChanged = restoredDraftKey !== null;
