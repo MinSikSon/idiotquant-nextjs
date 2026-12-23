@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { ConditionId } from '../build';
 import type { BuildTranslate } from '../buildWords';
 import { landImage } from '../land/images';
-import { SCENE_HEIGHT, SCENE_SLOTS, SCENE_WIDTH, drawTown, townGround } from '../land/town';
+import { SCENE_HEIGHT, SCENE_SLOTS, SCENE_WIDTH, drawTown } from '../land/town';
 import type { LandId } from '../land/grid';
 import { WoodSheet } from './WoodSheet';
 import styles from './land.module.css';
@@ -32,14 +32,14 @@ export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, 
     const lands = standing.map(row => row.land).join();
     useEffect(() => {
         const buildings = lands ? lands.split(',') as LandId[] : [];
-        const context = canvas.current!.getContext('2d')!, image = context.createImageData(SCENE_WIDTH, SCENE_HEIGHT), ground = townGround();
+        const context = canvas.current!.getContext('2d')!, image = context.createImageData(SCENE_WIDTH, SCENE_HEIGHT);
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let started = 0;
         const draw = (now: number) => {
             started ||= now;
             const passed = still ? Infinity : now - started;
             const risen = (index: number) => Math.min(1, Math.max(0, (passed - RISE_DELAY_MS - index * RISE_STEP_MS) / RISE_MS));
-            drawTown(image, ground, buildings, risen);
+            drawTown(image, buildings, risen);
             context.putImageData(image, 0, 0);
             if (buildings.length && risen(buildings.length - 1) < 1) frame = requestAnimationFrame(draw);
         };
