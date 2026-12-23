@@ -6,10 +6,6 @@
 .snapshot text[data-failed] { fill: #ff9a6b; }
 .card { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border: 1.5px solid var(--service-ink); border-radius: 14px; background: linear-gradient(rgb(var(--service-line-rgb) / 35%) 1px, transparent 1px) 0 0 / 100% 26px, var(--service-panel); color: var(--service-ink); }
 .card > .snapshot { border: 2px solid var(--service-ink); }
-.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cardHead mark { background: linear-gradient(transparent 60%, rgb(var(--service-action-rgb) / 45%) 60%); color: inherit; }
-.cardHead :is(a, button) { min-height: 44px; margin-block: -8px; flex-shrink: 0; padding: 0 2px; border: 0; background: none; box-shadow: none; color: inherit; font-size: .875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .cardMeta { color: var(--service-muted); font-size: .8125rem; }
 .cardConditions { margin-top: 2px; font-size: .875rem; font-weight: 600; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 :global(.dark) .card, :global(.dark) .card > .snapshot { border-color: rgb(255 255 255 / 14%); }
-:global(.dark) .cardHead mark { background: none; color: #ffd27a; }

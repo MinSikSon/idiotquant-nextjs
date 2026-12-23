@@ -149,7 +149,6 @@
     "discoverRest": "나머지 {count}개 종목 보기 →"
   },
   "watchlist": {
-    "reference": "비교 기준가",
     "targets": "전략별 적정주가",
     "currentPrice": "현재가",
     "scanPrice": "스캔 기준가",
@@ -7861,7 +7860,6 @@
     "ticketMyBuild": "내 빌드",
     "keystoneLockChip": "{count}계열 잠김",
     "edit": "고치기",
-    "buildPoints": "{points}포인트",
     "applyCount": "{count}종목 보기",
     "starCountAfter": "{count, number}종목",
     "land": {

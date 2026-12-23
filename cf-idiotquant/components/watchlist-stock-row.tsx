@@ -4,18 +4,21 @@ import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { StockLogo } from '@/components/stockLogo';
 import { scanDateLabel } from '@/lib/features/stockLikes/changes';
+import { signedPercent } from '@/lib/features/stockLikes/priceMap';
 import { analysisHref } from '@/lib/investmentFlow';
 import { krStockCode, krStockDisplayName } from '@/lib/utils/krStockNames';
 import { useUsStockDirectory, usStockDisplayName } from '@/lib/utils/usStockNames';
 import { valuationComparisonAxis } from '@/lib/utils/valuationSummary';
 
 const secondary = 'text-neutral-600 dark:text-neutral-300';
+const priceMark = 'size-2.5 rotate-45 bg-[var(--service-ink)]';
+const targetMark = 'size-2.5 rounded-full border-[2.5px] border-[var(--service-ink)] bg-[var(--service-panel)]';
 
 export function WatchlistPriceLegend() {
     const t = useTranslations("watchlist");
     return <p className={`flex flex-wrap gap-x-3 gap-y-1 text-xs ${secondary}`}>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3 w-px bg-brand-ink" />{t("reference")}</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="size-1.5 rounded-full bg-brand-ink" />{t("targets")}</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={priceMark} />{t("priceLine")}</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={targetMark} />{t("targets")}</span>
     </p>;
 }
 
@@ -82,29 +85,23 @@ export function StockValuationContent({ ticker, name, isUs, scanDate, reference,
             </div>
             {trailing}
         </div>
-        {models.length > 0 ? <dl aria-label={t("targets")} className="mt-1.5 grid grid-cols-[auto_minmax(1.25rem,1fr)_minmax(0,max-content)] gap-x-2 text-sm leading-5">
+        {models.length > 0 ? <dl aria-label={t("targets")} className="mt-1.5 grid grid-cols-[auto_minmax(1.25rem,1fr)_minmax(0,max-content)_auto] gap-x-2.5 text-[.9375rem] tabular-nums">
             {models.map(({ label, basis, targetPrice }) => {
                 const targetPosition = targetPrice === null ? null : axis.position(targetPrice);
                 const difference = axis.difference(targetPrice);
-                return <div key={label} className="col-span-3 grid grid-cols-subgrid items-center">
-                    <dt className="font-medium">{label} <span className={`text-xs font-normal ${secondary}`}>{locale === "en" ? basis.replace(/배$/, "×") : locale === "ja" ? basis.replace(/배$/, "倍") : basis}</span></dt>
-                    <dd className="col-span-2 grid grid-cols-subgrid items-center self-stretch">
-                        <span aria-hidden="true" className="relative self-stretch">
-                            <span className="absolute inset-x-0 top-1/2 h-px bg-neutral-200 dark:bg-neutral-700" />
-                            {referencePosition !== null && <span className="absolute inset-y-0 z-10 w-px bg-brand-ink" style={{ left: `${referencePosition}%` }} />}
-                            {targetPosition !== null && <>
-                                {referencePosition !== null && <span className="absolute top-1/2 h-[3px] -translate-y-1/2 bg-brand-ink/30" style={{
-                                    left: `${Math.min(referencePosition, targetPosition)}%`,
-                                    width: `${Math.abs(referencePosition - targetPosition)}%`,
-                                }} />}
-                                <span className="absolute top-1/2 z-20 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-ink" style={{ left: `${targetPosition}%` }} />
-                            </>}
-                        </span>
-                        <span className="flex min-w-0 flex-wrap items-baseline justify-end gap-x-2 text-right tabular-nums [overflow-wrap:anywhere]">
-                            <span>{targetPrice === null ? t("cannotCalculate") : formatPrice(targetPrice)}</span>
-                            {difference !== null && <span className={`text-xs ${secondary}`}>{difference > 0 ? '+' : ''}{difference.toFixed(1)}%</span>}
-                        </span>
+                return <div key={label} className="col-span-4 grid min-h-[1.9rem] grid-cols-subgrid items-center">
+                    <dt className="font-semibold">{label} <span className={`text-[.8125rem] font-normal ${secondary}`}>{locale === "en" ? basis.replace(/배$/, "×") : locale === "ja" ? basis.replace(/배$/, "倍") : basis}</span></dt>
+                    <dd aria-hidden="true" className="relative h-[1.4rem]">
+                        <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[var(--service-line)]" />
+                        {referencePosition !== null && targetPosition !== null && <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[rgb(var(--service-ink-rgb)/30%)]" style={{
+                            left: `${Math.min(referencePosition, targetPosition)}%`,
+                            width: `${Math.abs(referencePosition - targetPosition)}%`,
+                        }} />}
+                        {referencePosition !== null && <span className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${priceMark}`} style={{ left: `${referencePosition}%` }} />}
+                        {targetPosition !== null && <span className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${targetMark}`} style={{ left: `${targetPosition}%` }} />}
                     </dd>
+                    <dd className="text-right [overflow-wrap:anywhere]">{targetPrice === null ? t("cannotCalculate") : formatPrice(targetPrice)}</dd>
+                    <dd className={`text-right ${difference !== null && difference > 0 ? "font-bold text-[var(--service-accent-ink)]" : ""}`}>{difference !== null && signedPercent(difference)}</dd>
                 </div>;
             })}
         </dl> : emptyMessage && <p className={`mt-1 text-xs ${secondary}`}>{emptyMessage}</p>}
