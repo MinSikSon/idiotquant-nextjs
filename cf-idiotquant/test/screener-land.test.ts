@@ -3,10 +3,11 @@ import test from "node:test";
 import { applyDiscovery, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, keystoneLand, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
 import { heroSkills, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
+import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
 import ko from "../messages/ko.json" with { type: "json" };
 import en from "../messages/en.json" with { type: "json" };
@@ -75,4 +76,21 @@ test("내 성은 조건마다 건물 하나를 세우고 그 조건을 뺐을 �
         assert.ok(applyDiscovery(rows, "KR", without).length >= applyDiscovery(rows, "KR", recipe).length);
     }
     assert.deepEqual(castleBuildings("KR", PROGRESSION_RECIPE), []);
+});
+
+test("메뉴 지도는 고른 땅과 키스톤만 점령한 땅으로 그리고 모두 화면 안에 담는다", () => {
+    const recipe = { ...recipeWith("pbr.1", "mktcap.1", "mktcap.2"), keystone: "smallCap" as const };
+    const { owned, reachable } = previewScene("KR", recipe);
+    assert.deepEqual([...owned].sort(), ["key.smallCap", "mktcap.1", "mktcap.2", "pbr.1"]);
+    assert.equal(reachable.size, 0);
+    const area = previewArea(owned);
+    for (const id of ["root" as const, ...owned]) {
+        const { x, y } = landCenter(id);
+        assert.ok(x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height, id);
+    }
+});
+
+test("메뉴 지도는 국내 빌드에서 미국 전용 땅을 숨긴다", () => {
+    assert.ok(previewScene("KR", recipeWith("pbr.1")).hidden.has("adr.1"));
+    assert.equal(previewScene("US", recipeWith("pbr.1")).hidden.size, 0);
 });

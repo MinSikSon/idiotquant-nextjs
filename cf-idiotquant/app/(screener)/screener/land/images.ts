@@ -1,24 +1,31 @@
 import type { CollectionStrategy } from '../discovery';
-import { LAND_WIDTH, landCenter, type LandId } from './grid';
+import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
 import { bagPicture, heroPicture, relicPicture, woodPicture, type Picture } from './relics';
+import { drawLand, type LandScene } from './scene';
 import { landArt } from './terrain';
 
 const ICON_SIZE = 30;
 const cache = new Map<string, string>();
 
+function paintedUrl(width: number, height: number, paint: (image: ImageData) => void) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const context = canvas.getContext('2d')!, image = context.createImageData(width, height);
+    paint(image);
+    context.putImageData(image, 0, 0);
+    return canvas.toDataURL();
+}
+
 function cached(key: string, picture: () => Picture) {
     const known = cache.get(key);
     if (known) return known;
     const { width, height, pixels } = picture();
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    const context = canvas.getContext('2d')!, image = context.createImageData(width, height);
-    for (const { x, y, color } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
-        image.data.set(color, (y * width + x) * 4);
-        image.data[(y * width + x) * 4 + 3] = 255;
-    }
-    context.putImageData(image, 0, 0);
-    const url = canvas.toDataURL();
+    const url = paintedUrl(width, height, image => {
+        for (const { x, y, color } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
+            image.data.set(color, (y * width + x) * 4);
+            image.data[(y * width + x) * 4 + 3] = 255;
+        }
+    });
     cache.set(key, url);
     return url;
 }
@@ -36,3 +43,4 @@ export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () =
 export const heroImage = () => cached('hero', heroPicture);
 export const bagImage = () => cached('bag', bagPicture);
 export const woodImage = () => cached('wood', woodPicture);
+export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

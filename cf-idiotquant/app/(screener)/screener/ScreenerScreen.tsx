@@ -2460,7 +2460,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </div>
                 )}
             </div>
-            {country === 'KR' && <p className="mt-6 text-xs leading-relaxed text-neutral-500">{analysis.rich("krSource", { source: text => <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{text}</a> })}</p>}
             {!discovery && isLoggedIn && filterMethod === 'manual' && <div className="service-container"><FactorWorkbench appearance={{ panel: cn(styles.panelSurface, styles.factorPanel), action: styles.action, primary: styles.actionPrimary, input: styles.factorInput }} items={ncavDailyList.country === country ? filteredList : []} scanDate={ncavDailyList.country === country ? ncavDailyList.scanDate : null} country={country} isAdmin={isAdmin} availableDates={availableDates} /></div>}
         </div>
         </Tooltip.Provider>

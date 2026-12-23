@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { BuildSky } from "@/app/(screener)/screener/components/BuildSky";
+import { BuildLand } from "@/app/(screener)/screener/components/BuildLand";
 import { useRecipeText } from "@/app/(screener)/screener/components/useRecipeText";
 import { readDiscoveryCode, recipePoints } from "@/app/(screener)/screener/discovery";
 import { fetchSavedScreenerBuild } from "@/app/(screener)/screener/savedBuild";
@@ -30,7 +30,7 @@ function RecipeSummary({ country, recipe }: SavedRecipe) {
       <small className="line-clamp-2">{name}</small>
       <span className={styles.figure}>{t.rich("points", { count: recipePoints(recipe), n: chunks => <b>{chunks}</b> })}</span>
     </span>
-    <BuildSky className={styles.sky} recipe={recipe} width={140} height={104} dot={5} />
+    <BuildLand className={styles.land} country={country} recipe={recipe} />
   </>;
 }
 
