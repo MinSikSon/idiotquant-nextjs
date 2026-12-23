@@ -25,7 +25,7 @@ const TERRAIN: Partial<Record<LandFamily, Terrain>> = {
     root: 'grass', per: 'grass', pbr: 'lava', graham: 'lava', roe: 'desert', profit: 'desert', cash: 'desert', tax: 'desert',
     mktcap: 'snow', liquid: 'swamp', w52: 'waste', ncav: 'dirt', key: 'dirt',
 };
-const terrainOf = (id: LandId): Terrain => TERRAIN[landFamily(id)] ?? 'beach';
+export const terrainOf = (id: LandId): Terrain => TERRAIN[landFamily(id)] ?? 'beach';
 
 const SEA: Color = [13, 14, 18];
 const TRUNK: Color = [70, 42, 20];

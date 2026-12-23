@@ -7902,6 +7902,58 @@
       }
     },
     "hero": {
+      "gearLands": "{name} 땅",
+      "showLand": "{name} 땅 보기",
+      "swordNext": "다음 검까지 {count}곳",
+      "swordDone": "마지막 검이에요",
+      "swordGrowth": "검의 성장",
+      "grow": "땅 넓히러 가기",
+      "swordFound": "검을 얻었어요",
+      "swordRaised": "검이 변했어요",
+      "gear": {
+        "pbr": {
+          "name": "헐값 투구",
+          "reason": "장부 가치보다 싸게 사는 눈"
+        },
+        "per": {
+          "name": "본전 갑옷",
+          "reason": "버는 돈에 비해 싼 값"
+        },
+        "roe": {
+          "name": "알짜 왕관",
+          "reason": "같은 돈으로 더 버는 회사"
+        },
+        "ncav": {
+          "name": "비상금 목걸이",
+          "reason": "다 팔아도 남는 돈"
+        },
+        "mktcap": {
+          "name": "덩치 견갑",
+          "reason": "작은 회사를 걸러 내는 덩치"
+        },
+        "liquid": {
+          "name": "장날 망토",
+          "reason": "사고파는 사람이 많은 곳"
+        },
+        "w52": {
+          "name": "기지개 날개",
+          "reason": "바닥 근처에서 펴는 몸"
+        },
+        "clean": {
+          "name": "액막이 방패",
+          "reason": "위험한 종목을 막는 방패"
+        }
+      },
+      "swords": {
+        "1": "새내기 나무칼",
+        "2": "개미 돌칼",
+        "3": "종잣돈 청동검",
+        "4": "뚝심 무쇠검",
+        "5": "배당 은검",
+        "6": "복리 수정검",
+        "7": "큰손 황금검",
+        "8": "전설의 용검"
+      },
       "attack": "공격 {count}",
       "defence": "방어 {count}",
       "formHint": "땅을 3곳 점령하면 모습이 정해져요",
@@ -7932,14 +7984,12 @@
       "landCount": "{count}곳",
       "left": "남은 포인트",
       "stocks": "남는 종목",
-      "skills": "기술",
       "exclude": "제외",
-      "tier0": "없음",
-      "tier1": "기본",
-      "tier2": "고급",
-      "tier3": "전문",
-      "learned": "기술을 배웠어요",
-      "raised": "기술이 올랐어요",
+      "tier1": "가죽",
+      "tier2": "은",
+      "tier3": "황금",
+      "learned": "{tier} 장비를 얻었어요",
+      "raised": "{tier} 장비로 강해졌어요",
       "relics": "유물",
       "missing": "{points}P 더 점령하면 찾는 유물",
       "unknown": "아직 찾을 수 없는 유물",

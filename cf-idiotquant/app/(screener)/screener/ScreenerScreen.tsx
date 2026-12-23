@@ -46,11 +46,13 @@ import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor"
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { HeroPanel } from "./components/HeroPanel";
-import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
+import type { StarNodeId } from './starBuild';
+import { HeroTransform, RelicFound, SkillToast, SwordToast } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
+import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
@@ -474,6 +476,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
     const [buildSharePath, setBuildSharePath] = useState<string>();
     const [buildGuideRequest, setBuildGuideRequest] = useState(0);
+    const [landRequest, setLandRequest] = useState<{ land: StarNodeId } | null>(null);
+    const [heroLand, setHeroLand] = useState<LandId>('root');
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
     const [worldcupAnswers, setWorldcupAnswers] = useState<WorldcupAnswer[]>(sharedWorldcup?.answers ?? []);
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
@@ -1561,10 +1565,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         ranking={ranking} market={marketSelect}
-                        guideRequest={buildGuideRequest} onApply={applyFromBar} />
+                        guideRequest={buildGuideRequest} landRequest={landRequest} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
-                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount}
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={land => setLandRequest({ land })}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
@@ -1576,6 +1580,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             onShowAll={applyRecipe} />
                     </div>
                     {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(current => ({ ...current, skill: undefined }))} />}
+                    {!spoils.skill && spoils.sword && <SwordToast t={discoveryText} level={spoils.sword} onEnd={() => setSpoils(current => ({ ...current, sword: undefined }))} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
                     {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}

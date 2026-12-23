@@ -32,7 +32,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, guideRequest, landRequest = null, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -44,6 +44,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     onApply: () => void;
     applyLabel?: string;
     guideRequest: number;
+    landRequest?: { land: StarNodeId } | null;
+    onHero?: (land: LandId) => void;
     points?: number;
     blocked?: boolean;
     signupBonus?: number;
@@ -117,6 +119,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
     const title = recipeTitle(recipe, t, strategyText);
     const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); setSelectedStar(land as StarNodeId); };
+    const [seenLand, setSeenLand] = useState(landRequest);
+    if (landRequest !== seenLand) {
+        setSeenLand(landRequest);
+        if (landRequest) pickLand(landRequest.land);
+    }
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
 
     return <InvestmentBuild
@@ -142,7 +149,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             selected={selectedStar ?? (keystoneOpen && keystoneLand(keystoneOpen))}
             path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
             onTap={node => { setKeystoneOpen(null); setSelectedStar(node.id); }}
-            onCastle={() => { setSelectedStar(null); setCastleOpen(true); }}
+            onCastle={() => { setSelectedStar(null); setCastleOpen(true); }} onHero={onHero}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
             onKeystoneTap={id => { setSelectedStar(null); setKeystoneOpen(id); }}
             effect={recipe.keystone && {

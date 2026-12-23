@@ -2,34 +2,45 @@ import type { ConditionId } from '../build';
 import { STAR_NODES, starNode, type StarBuild, type StarNodeId } from '../starBuild';
 import type { LandId } from './grid';
 
-type HeroSkillGroup = { id: 'pbr' | 'per' | 'roe' | 'ncav' | 'mktcap' | 'liquid' | 'w52' | 'clean'; side: 'attack' | 'defence'; conditions: readonly ConditionId[] };
+type TierSteps = readonly [number, number, number];
+type HeroSkillGroup = { id: 'pbr' | 'per' | 'roe' | 'ncav' | 'mktcap' | 'liquid' | 'w52' | 'clean'; side: 'attack' | 'defence'; conditions: readonly ConditionId[]; steps?: TierSteps };
 export type HeroSkillId = HeroSkillGroup['id'];
 export type SkillTier = 0 | 1 | 2 | 3;
 export type HeroForm = 'rookie' | 'warrior' | 'mage' | 'guardian';
 export type HeroStance = { form: HeroForm; attack: number; defence: number };
-export type HeroSkill = { id: HeroSkillId; land: StarNodeId; tier: SkillTier };
+export type HeroSkill = { id: HeroSkillId; side: HeroSkillGroup['side']; steps: TierSteps; lands: number; tier: SkillTier };
+export type HeroSword = { level: number; next: number | null };
 
 const GROUPS: readonly HeroSkillGroup[] = [
     { id: 'pbr', side: 'attack', conditions: ['pbr', 'graham'] }, { id: 'per', side: 'attack', conditions: ['per'] },
     { id: 'roe', side: 'defence', conditions: ['roe', 'profit', 'cash', 'tax'] }, { id: 'ncav', side: 'attack', conditions: ['ncav'] },
     { id: 'mktcap', side: 'defence', conditions: ['mktcap'] }, { id: 'liquid', side: 'defence', conditions: ['liquid'] }, { id: 'w52', side: 'attack', conditions: ['w52'] },
-    { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china'] },
+    { id: 'clean', side: 'defence', conditions: ['clean', 'outlier', 'preferred', 'holding', 'adr', 'china'], steps: [1, 2, 4] },
 ];
-const ADVANCED_LANDS = 3;
-const EXPERT_LANDS = 6;
+const TIER_LANDS: TierSteps = [1, 3, 6];
+export const SWORD_LANDS = [1, 3, 6, 10, 15, 21, 28, 36] as const;
 const FORMED_LANDS = 3;
 export const LEANING_SHARE = .75;
 
 export const skilledConditions = GROUPS.flatMap(group => group.conditions);
 
 export function heroSkills(lands: StarBuild): HeroSkill[] {
-    return GROUPS.map(({ id, conditions }) => {
+    return GROUPS.map(({ id, side, conditions, steps = TIER_LANDS }) => {
         const owned = [...lands].filter(land => conditions.includes(starNode(land).condition)).length;
-        return {
-            id, land: STAR_NODES.find(node => node.condition === id)!.id,
-            tier: owned === 0 ? 0 : owned < ADVANCED_LANDS ? 1 : owned < EXPERT_LANDS ? 2 : 3,
-        };
+        return { id, side, steps, lands: owned, tier: steps.filter(step => owned >= step).length as SkillTier };
     });
+}
+
+export const heroGear = (skills: readonly HeroSkill[]) => Object.fromEntries(skills.map(({ id, tier }) => [id, tier])) as Record<HeroSkillId, SkillTier>;
+
+export const skillLands = (id: HeroSkillId): StarNodeId[] => {
+    const { conditions } = GROUPS.find(group => group.id === id)!;
+    return STAR_NODES.filter(node => conditions.includes(node.condition)).map(node => node.id);
+};
+
+export function heroSword(lands: number): HeroSword {
+    const level = SWORD_LANDS.filter(step => lands >= step).length;
+    return { level, next: SWORD_LANDS[level] ?? null };
 }
 
 export function heroStance(lands: ReadonlySet<LandId>): HeroStance {

@@ -7902,6 +7902,58 @@
       }
     },
     "hero": {
+      "gearLands": "{name} lands",
+      "showLand": "Show {name} lands",
+      "swordNext": "{count, plural, one {# land} other {# lands}} to the next sword",
+      "swordDone": "This is the final sword",
+      "swordGrowth": "Sword growth",
+      "grow": "Capture more lands",
+      "swordFound": "You got a sword",
+      "swordRaised": "Your sword changed",
+      "gear": {
+        "pbr": {
+          "name": "Bargain Helm",
+          "reason": "An eye for prices below book value"
+        },
+        "per": {
+          "name": "Payback Armor",
+          "reason": "A low price for the earnings"
+        },
+        "roe": {
+          "name": "Prime Crown",
+          "reason": "More profit from the same money"
+        },
+        "ncav": {
+          "name": "Rainy-day Necklace",
+          "reason": "Cash left after selling everything"
+        },
+        "mktcap": {
+          "name": "Big-cap Pauldron",
+          "reason": "Size that filters out tiny firms"
+        },
+        "liquid": {
+          "name": "Market-day Cape",
+          "reason": "Where many people buy and sell"
+        },
+        "w52": {
+          "name": "Stretch Wings",
+          "reason": "A stretch from near the bottom"
+        },
+        "clean": {
+          "name": "Warding Shield",
+          "reason": "A guard against risky stocks"
+        }
+      },
+      "swords": {
+        "1": "Rookie’s Wooden Sword",
+        "2": "Small Investor’s Stone Blade",
+        "3": "Seed-money Bronze Sword",
+        "4": "Steadfast Iron Sword",
+        "5": "Dividend Silver Sword",
+        "6": "Compound Crystal Sword",
+        "7": "Big Player’s Golden Sword",
+        "8": "Legendary Dragon Sword"
+      },
       "attack": "Attack {count}",
       "defence": "Defense {count}",
       "formHint": "Capture 3 lands to shape your hero",
@@ -7932,14 +7984,12 @@
       "landCount": "{count}",
       "left": "Points left",
       "stocks": "Stocks left",
-      "skills": "Skills",
-      "exclude": "Exclusions",
-      "tier0": "None",
-      "tier1": "Basic",
-      "tier2": "Advanced",
-      "tier3": "Expert",
-      "learned": "You learned a skill",
-      "raised": "Your skill went up",
+      "exclude": "Filter",
+      "tier1": "Leather",
+      "tier2": "Silver",
+      "tier3": "Gold",
+      "learned": "You got {tier} gear",
+      "raised": "Upgraded to {tier}",
       "relics": "Relics",
       "missing": "A relic found after {points}P more",
       "unknown": "A relic out of reach for now",
