@@ -6,6 +6,7 @@ import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screene
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { landArt } from "../app/(screener)/screener/land/terrain.ts";
+import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
 import { heroSkills, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
@@ -31,6 +32,22 @@ test("빌드에서 이어진 조건은 지도에서도 맞닿아 있다", () => 
         const targets = new Set(cellsOf(to as LandId));
         assert.ok(cellsOf(from as LandId).some(cell => neighborCells(cell).some(next => targets.has(next))), `${from} - ${to}`);
     }
+});
+
+test("같은 조건의 건물은 레벨이 오르면 세 단계로 자라고 키스톤마다 건물이 다르다", () => {
+    const pictures = (condition: string) => new Set(STAR_NODES.filter(node => node.condition === condition).map(node => buildingSprite(node.id)));
+    for (const condition of ["pbr", "per", "ncav", "roe", "mktcap", "liquid", "w52"]) assert.equal(pictures(condition).size, 3, condition);
+    assert.equal(pictures("china").size, 2);
+    assert.equal(new Set(KEYSTONE_IDS.map(id => buildingSprite(keystoneLand(id)))).size, KEYSTONE_IDS.length);
+});
+
+test("어떤 건물도 내 성보다 크지 않다", () => {
+    const size = (id: LandId) => {
+        const xs = buildingSprite(id).map(pixel => pixel.x), ys = buildingSprite(id).map(pixel => pixel.y);
+        return { width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+    };
+    const castle = size("root");
+    for (const id of LAND_IDS) assert.ok(size(id).width <= castle.width && size(id).height <= castle.height, id);
 });
 
 test("같은 종류의 땅을 1곳, 3곳, 6곳 점령하면 기술 단계가 오른다", () => {
