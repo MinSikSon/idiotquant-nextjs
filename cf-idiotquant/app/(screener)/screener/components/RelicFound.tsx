@@ -1,9 +1,9 @@
 'use client';
 
 import type { BuildTranslate } from '../buildWords';
-import { landImage, relicImage } from '../land/images';
+import { heroImage, landImage, relicImage } from '../land/images';
 import type { HeroSkill } from '../land/skills';
-import type { FoundRelic } from '../land/spoils';
+import type { FoundRelic, Transform } from '../land/spoils';
 import { WoodDialog, woodStyle } from './WoodSheet';
 import { skillName } from './HeroPanel';
 import styles from './land.module.css';
@@ -17,6 +17,17 @@ export function RelicFound({ t, relic: { id, bonus }, onKeep }: { t: BuildTransl
         <p>{t(`relics.${id}.reason`)}</p>
         {bonus > 0 && <p className={styles.foundBonus}>{t('hero.bonus', { points: bonus })}</p>}
         <button type="button" data-primary className={`${styles.pixelButton} ${styles.primary}`} onClick={onKeep}>{t('hero.keep')}</button>
+    </WoodDialog>;
+}
+
+export function HeroTransform({ t, transform: { from, form, attack, defence }, onClose }: { t: BuildTranslate; transform: Transform; onClose: () => void }) {
+    const name = t(`hero.forms.${form}`);
+    return <WoodDialog label={name} onClose={onClose}>
+        <p>{t(`hero.transformed.${form}.reason`, { attack, defence })}</p>
+        <div className={styles.transform}><img alt="" src={heroImage(from)} /><span aria-hidden="true">▶</span><img alt="" src={heroImage(form)} /></div>
+        <h2>{name}</h2>
+        <p>{t(`hero.transformed.${form}.result`)}</p>
+        <button type="button" data-primary className={`${styles.pixelButton} ${styles.primary}`} onClick={onClose}>{t('hero.ok')}</button>
     </WoodDialog>;
 }
 

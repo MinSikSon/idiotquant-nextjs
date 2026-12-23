@@ -7902,6 +7902,30 @@
       }
     },
     "hero": {
+      "attack": "Attack {count}",
+      "defence": "Defense {count}",
+      "formHint": "Capture 3 lands to shape your hero",
+      "ok": "Got it",
+      "forms": {
+        "rookie": "Rookie",
+        "warrior": "Warrior",
+        "mage": "Mage",
+        "guardian": "Guardian"
+      },
+      "transformed": {
+        "warrior": {
+          "reason": "You hold {attack} attack lands",
+          "result": "Your hero became a Warrior"
+        },
+        "mage": {
+          "reason": "You hold {attack} attack and {defence} defense lands",
+          "result": "Your hero became a Mage"
+        },
+        "guardian": {
+          "reason": "You hold {defence} defense lands",
+          "result": "Your hero became a Guardian"
+        }
+      },
       "open": "My hero, {count, plural, one {# relic} other {# relics}}",
       "title": "My hero",
       "lands": "Lands held",

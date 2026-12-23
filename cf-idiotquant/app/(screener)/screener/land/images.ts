@@ -1,8 +1,10 @@
 import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
-import { bagPicture, heroPicture, relicPicture, woodPicture, type Picture } from './relics';
+import { heroPicture } from './heroes';
+import { bagPicture, relicPicture, woodPicture, type Picture } from './relics';
 import { drawLand, type LandScene } from './scene';
+import type { HeroForm } from './skills';
 import { landArt } from './terrain';
 
 const ICON_SIZE = 30;
@@ -45,7 +47,7 @@ export const seaImage = () => cached('sea', () => ({ width: SEA_WIDTH, height: S
 }) }));
 export const landImage = (id: LandId) => cached(`land:${id}`, () => landPicture(id));
 export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () => relicPicture(id));
-export const heroImage = () => cached('hero', heroPicture);
+export const heroImage = (form: HeroForm) => cached(`hero:${form}`, () => heroPicture(form));
 export const bagImage = () => cached('bag', bagPicture);
 export const woodImage = () => cached('wood', woodPicture);
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

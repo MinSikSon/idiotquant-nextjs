@@ -1,8 +1,9 @@
 import { progressionRecords, progressionRewards, recipeNodes, strategyDiscoveryReward, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
-import { raisedSkill, type HeroSkill } from './skills';
+import { heroStance, raisedSkill, type HeroSkill, type HeroStance } from './skills';
 
 export type FoundRelic = { id: CollectionStrategy; bonus: number };
-export type Spoils = { relics: FoundRelic[]; skill?: HeroSkill };
+export type Transform = HeroStance & { from: HeroStance['form'] };
+export type Spoils = { relics: FoundRelic[]; skill?: HeroSkill; transform?: Transform };
 
 export function spoilsOf(before: DiscoveryRecipe, after: DiscoveryRecipe): Spoils {
     const known = new Set(progressionRecords(before).filter(record => record.revealed).map(record => record.id));
@@ -10,5 +11,7 @@ export function spoilsOf(before: DiscoveryRecipe, after: DiscoveryRecipe): Spoil
         .map(({ id }) => ({ id, bonus: strategyDiscoveryReward(id) as number }));
     const last = relics.at(-1);
     if (last) last.bonus += progressionRewards(after).earned - progressionRewards(before).earned - relics.reduce((sum, relic) => sum + relic.bonus, 0);
-    return { relics, skill: raisedSkill(recipeNodes(before), recipeNodes(after)) };
+    const { form: from } = heroStance(recipeNodes(before)), stance = heroStance(recipeNodes(after));
+    const transform = stance.form !== from && stance.form !== 'rookie' ? { ...stance, from } : undefined;
+    return { relics, skill: raisedSkill(recipeNodes(before), recipeNodes(after)), transform };
 }

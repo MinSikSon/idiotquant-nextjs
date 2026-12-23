@@ -46,7 +46,7 @@ import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor"
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { HeroPanel } from "./components/HeroPanel";
-import { RelicFound, SkillToast } from "./components/RelicFound";
+import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
@@ -54,7 +54,7 @@ import { SheetHead } from "./components/SheetHead";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, recipeTitle, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -1564,7 +1564,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
-                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} title={recipeTitle(draftRecipe, discoveryText, strategyText)} count={draftCount}
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
@@ -1575,9 +1575,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
-                    {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(({ relics }) => ({ relics }))} />}
+                    {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(current => ({ ...current, skill: undefined }))} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
-                        onKeep={() => setSpoils(({ relics, skill }) => ({ relics: relics.slice(1), skill }))} />}
+                        onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
+                    {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}
+                        onClose={() => setSpoils(current => ({ ...current, transform: undefined }))} />}
                     {choosingMarket && <>
                         <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
                         <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}
