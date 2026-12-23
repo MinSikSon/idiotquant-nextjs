@@ -10,20 +10,17 @@ import { seaImage } from '../land/images';
 import { SEA_WIDTH } from '../land/sea';
 import { drawLand, type LandScene } from '../land/scene';
 import { landArt } from '../land/terrain';
+import { PIXEL, clamp, held, inFrame, reveal, type Size, type View } from '../land/view';
 import styles from './land.module.css';
 
-type View = Point & { zoom: number };
-type Size = { width: number; height: number };
+type Glide = { from: View; aim: () => View };
 type Label = Point & { id: LandId; text: string; state: 'owned' | 'near'; drop?: number };
 
-const PIXEL = 2;
 const READABLE_ZOOM = .92;
 const LABEL_ZOOM = .7;
-const MIN_ZOOM = .3;
-const MAX_ZOOM = 2;
 const HOME_MARGIN = 90;
 const TOOL_COLUMN = 64;
-const SHEET_SHIFT = .14;
+const GLIDE_MS = 360;
 const TAP_SLOP = 6;
 const SPREAD_MS = 520;
 const LABEL_BELOW = 15;
@@ -31,7 +28,6 @@ const LABEL_LINE = 14;
 const LABEL_GAP = 4;
 const BADGE_ABOVE = 26;
 const ARROW_STEP = 44;
-const NARROW = '(max-width: 767px)';
 
 export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: number | null };
 export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: (count: number) => string };
@@ -49,11 +45,10 @@ export type LandMapLabels = {
     keystone: (id: KeystoneId, state: LandState) => string;
 };
 
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-const held = ({ x, y, zoom }: View): View => ({ x: clamp(x, 0, LAND_WIDTH), y: clamp(y, 0, LAND_HEIGHT), zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) });
-const within = (at: number, whole: number, shown: number) => shown >= whole ? whole / 2 : clamp(at, shown / 2, whole - shown / 2);
-const inFrame = (view: View, { width, height }: Size): View => width < 768 ? view
-    : { ...view, x: within(view.x, LAND_WIDTH, width / PIXEL / view.zoom), y: within(view.y, LAND_HEIGHT, height / PIXEL / view.zoom) };
+const sheetCover = (map: HTMLElement) => {
+    const sheet = map.closest('[data-map]')?.querySelector('[role="dialog"]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
+    return sheet && sheet.left < box.right && sheet.right > box.left ? Math.max(0, box.bottom - sheet.top) : 0;
+};
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
 const familyTop = (condition: ConditionId) => STAR_NODES.filter(node => node.condition === condition).map(node => landCenter(node.id))
     .reduce((best, point) => point.y < best.y ? point : best);
@@ -102,6 +97,8 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
 
     const [size, setSize] = useState<Size | null>(null);
     const [moved, setMoved] = useState<View | null>(null);
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const [glide, setGlide] = useState<Glide | null>(null);
     const ownedKey = [...owned].sort().join();
     const [seen, setSeen] = useState({ owned, ownedKey, selected });
     const bindBox = useCallback((box: HTMLDivElement | null) => {
@@ -121,14 +118,28 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     if (seen.ownedKey !== ownedKey || seen.selected !== selected) {
         setSeen({ owned, ownedKey, selected });
         if (selected && selected !== seen.selected && size && view) {
-            const area = middleOf([selected, ...path]);
-            const zoom = clamp(view.zoom, READABLE_ZOOM, MAX_ZOOM);
-            const near = size.width / PIXEL / zoom > area.width + HOME_MARGIN ? area : landCenter(selected);
-            setMoved(held({ x: near.x, y: landCenter(selected).y + (window.matchMedia(NARROW).matches ? size.height * SHEET_SHIFT / PIXEL / zoom : 0), zoom }));
+            setMoved(view);
+            setGlide({ from: view, aim: () => reveal(view, landCenter(selected), size, sheetCover(canvas.current!.parentElement!)) });
         } else if (!seen.owned.every(id => ownedSet.has(id))) setMoved(null);
     }
 
-    const canvas = useRef<HTMLCanvasElement>(null);
+    useEffect(() => {
+        if (!glide) return;
+        const { from } = glide, to = glide.aim();
+        if (to.x === from.x && to.y === from.y) return;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let started = 0;
+        const step = (now: number) => {
+            started ||= now;
+            const left = still ? 0 : (1 - Math.min(1, (now - started) / GLIDE_MS)) ** 3;
+            setMoved({ ...to, x: to.x + (from.x - to.x) * left, y: to.y + (from.y - to.y) * left });
+            if (left) frame = requestAnimationFrame(step);
+            else setGlide(null);
+        };
+        let frame = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(frame);
+    }, [glide]);
+
     const mini = useRef<HTMLCanvasElement>(null);
     const painted = useRef<{ key: string; owned: LandId[]; hero: LandId; frame: number } | null>(null);
     const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected].join('|');
@@ -188,9 +199,11 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const jump = (event: PointerEvent<HTMLButtonElement>) => {
         event.stopPropagation();
         if (event.type === 'pointerdown') event.currentTarget.setPointerCapture(event.pointerId);
-        if (!view || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        if (!view || !size || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
         const box = event.currentTarget.getBoundingClientRect();
-        setMoved(held({ ...view, x: (event.clientX - box.x) / box.width * LAND_WIDTH, y: (event.clientY - box.y) / box.height * LAND_HEIGHT }));
+        const to = inFrame(held({ ...view, x: (event.clientX - box.x) / box.width * LAND_WIDTH, y: (event.clientY - box.y) / box.height * LAND_HEIGHT }), size);
+        if (event.type === 'pointerdown' || glide) setGlide({ from: view, aim: () => to });
+        else setMoved(to);
     };
     const steer = (event: KeyboardEvent<HTMLButtonElement>) => {
         const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -233,7 +246,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     };
     const corner = toScreen({ x: 0, y: 0 });
 
-    return <div className={styles.map}>
+    return <div className={styles.map} onPointerDownCapture={() => setGlide(null)}>
         <div ref={bindBox} className={styles.viewport} style={view && size ? { backgroundImage: `url(${seaImage()})`, backgroundSize: `${SEA_WIDTH * scale}px`, backgroundPosition: `${Math.round(corner.x)}px ${Math.round(corner.y)}px` } : undefined} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <canvas ref={canvas} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={styles.land}

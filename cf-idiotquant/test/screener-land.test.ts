@@ -12,6 +12,7 @@ import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
 import { heroSkills, raisedSkill } from "../app/(screener)/screener/land/skills.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
+import { inFrame, PIXEL, reveal } from "../app/(screener)/screener/land/view.ts";
 import ko from "../messages/ko.json" with { type: "json" };
 import en from "../messages/en.json" with { type: "json" };
 import ja from "../messages/ja.json" with { type: "json" };
@@ -124,4 +125,30 @@ test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 
             .some(at => Math.max(data[at], data[at + 1], data[at + 2]) - Math.min(data[at], data[at + 1], data[at + 2]) > 20);
     };
     assert.deepEqual(LAND_IDS.filter(colored).sort(), ["pbr.1", "root"]);
+});
+
+test("누른 땅이 이미 보이면 지도는 움직이지 않는다", () => {
+    const size = { width: 390, height: 724 };
+    const castle = landCenter("root");
+    const view = { x: castle.x + 20, y: castle.y + 40, zoom: 1 };
+    assert.deepEqual(reveal(view, castle, size, 280), view);
+});
+
+test("창에 가려질 땅을 누르면 배율은 두고 창 위로 보일 만큼만 옮긴다", () => {
+    const size = { width: 390, height: 724 };
+    const castle = landCenter("root");
+    const view = { x: castle.x, y: castle.y - 140, zoom: 1 };
+    const next = reveal(view, castle, size, 280);
+    const onScreen = (castle.y - next.y) * next.zoom * PIXEL + size.height / 2;
+    assert.equal(next.x, view.x);
+    assert.equal(next.zoom, view.zoom);
+    assert.ok(onScreen < size.height - 280 && onScreen > size.height / 2, String(onScreen));
+});
+
+test("넓은 화면에서 옮긴 지도는 땅 끝을 넘지 않는다", () => {
+    const size = { width: 798, height: 736 };
+    for (const id of LAND_IDS) {
+        const next = reveal(inFrame({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: 1 }, size), landCenter(id), size, 0);
+        assert.deepEqual(inFrame(next, size), next, id);
+    }
 });
