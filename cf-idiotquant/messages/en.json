@@ -7859,16 +7859,6 @@
     "ticketMissing": "{points} more pts",
     "ticketStart": "Start",
     "ticketMyBuild": "My build",
-    "constellations": {
-      "mktcap": "Hydra",
-      "roe": "Draco",
-      "per": "Ursa Major",
-      "pbr": "Perseus",
-      "liquid": "Gemini",
-      "ncav": "Scorpius",
-      "w52": "Orion",
-      "china": "Canis Minor"
-    },
     "keystoneLockChip": "{count} locked",
     "edit": "Edit",
     "buildPoints": "{points} points",

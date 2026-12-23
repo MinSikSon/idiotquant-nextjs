@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { buildWords } from "@/app/(screener)/screener/buildWords";
-import { BuildSky } from "@/app/(screener)/screener/components/BuildSky";
-import { discoveryTranslator, loadMailingScan, type MailingLocale } from "@/lib/server/mailingScan";
+import { LandSnapshot } from "@/app/(screener)/screener/components/LandSnapshot";
+import { loadMailingScan, type MailingLocale } from "@/lib/server/mailingScan";
 import { BuildTree } from "@/app/(profile)/mailing/onboarding/BuildTree";
 import mail from "@/app/(profile)/mailing/onboarding/mailing.module.css";
 import styles from "./build.module.css";
@@ -35,14 +34,13 @@ export default async function SharedBuildPage(props: Props) {
     const rows = await loadMailingScan(country, "member-mailing").catch(() => null);
     const { name, points, conditions, count, stocks } = shared.picks(rows ?? [], locale);
     const shown = (value: number) => value.toLocaleString(locale);
-    const { icon } = buildWords(discoveryTranslator(locale), country);
     const rest = count - stocks.length;
     return (
         <div className={styles.layout}>
-            <section aria-label={t("title")} className={styles.sky}>
+            <section aria-label={t("title")} className={styles.land}>
                 {recipe ? <>
-                    <BuildSky className={styles.skyNarrow} recipe={recipe} width={366} height={260} label={icon} />
-                    <BuildSky className={styles.skyWide} recipe={recipe} width={900} height={640} dot={7} label={icon} />
+                    <LandSnapshot className={styles.landNarrow} country={country} recipe={recipe} width={366} height={260} labels />
+                    <LandSnapshot className={styles.landWide} country={country} recipe={recipe} width={1100} height={720} labels />
                 </> : <div className={mail.chartMail}><BuildTree trees={trees!} /></div>}
             </section>
             <div className={styles.info}>

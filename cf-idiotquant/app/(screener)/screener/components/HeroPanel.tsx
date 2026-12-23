@@ -9,7 +9,8 @@ import { bagImage, heroImage, landImage, relicImage } from '../land/images';
 import { heroSkills, type HeroSkillId } from '../land/skills';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
-import { WoodSheet } from './WoodSheet';
+import { useWideScreen } from './useWideScreen';
+import { WoodSheet, woodStyle } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import styles from './land.module.css';
 
@@ -23,6 +24,7 @@ export function HeroPanel({ country, recipe, points, title, count, ...sources }:
     count: string | null;
 } & RewardSources) {
     const t = useDiscoveryText();
+    const wide = useWideScreen();
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<CollectionStrategy | null>(null);
     const records = progressionRecords(recipe);
@@ -35,7 +37,28 @@ export function HeroPanel({ country, recipe, points, title, count, ...sources }:
     const earned = earnedPoints(rewards.earned, sources);
     const close = () => { setOpen(false); setSelected(null); };
 
+    const inventory = <>
+        <h3>{t('hero.skills')}<span>{skills.filter(skill => skill.tier > 0).length} / {skills.length}</span></h3>
+        <ul className={styles.skills}>{skills.map(({ id, land, tier }) => <li key={id} data-tier={tier}>
+            <span className={styles.slot}>{tier > 0 && <img alt="" src={landImage(land)} />}</span>
+            <strong>{skillName(t, id)}</strong>{t(`hero.tier${tier}`)}
+        </li>)}</ul>
+        <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
+        <ul className={styles.relics}>
+            {found.map(({ id }) => <li key={id}><button type="button" className={styles.slot} aria-label={t(`relics.${id}.name`)} onClick={() => { setSelected(id); setOpen(true); }}><img alt="" src={relicImage(id)} /></button></li>)}
+            {missing.map((need, index) => <li key={index}><span className={styles.slot} role="img" aria-label={Number.isFinite(need) ? t('hero.missing', { points: need }) : t('hero.unknown')}>{Number.isFinite(need) && `${need}P`}</span></li>)}
+        </ul>
+        {missing.length > 0 && <p className={styles.hint}>{t('hero.hint')} {goal && t('hero.next', { count: goal.need - rewards.discovered, points: goal.points })}</p>}
+        <details className={styles.goals} open={sources.signup && !sources.signup.done}>
+            <summary>{t('rewardsTitle')}<strong>+{earned} P</strong></summary>
+            <RewardGoals rewards={rewards} {...sources} />
+        </details>
+    </>;
+
     return <>
+        {wide && <section className={`${styles.wood} ${styles.dock} ${screenerStyles.heroDock}`} style={woodStyle()} aria-label={t('hero.title')}>
+            <div className={styles.sheetBody}>{inventory}</div>
+        </section>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">
             <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>
             <RewardGoals rewards={rewards} {...sources} />
@@ -56,21 +79,7 @@ export function HeroPanel({ country, recipe, points, title, count, ...sources }:
                         </dl>
                     </div>
                 </div>
-                <h3>{t('hero.skills')}<span>{skills.filter(skill => skill.tier > 0).length} / {skills.length}</span></h3>
-                <ul className={styles.skills}>{skills.map(({ id, land, tier }) => <li key={id} data-tier={tier}>
-                    <span className={styles.slot}>{tier > 0 && <img alt="" src={landImage(land)} />}</span>
-                    <strong>{skillName(t, id)}</strong>{t(`hero.tier${tier}`)}
-                </li>)}</ul>
-                <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
-                <ul className={styles.relics}>
-                    {found.map(({ id }) => <li key={id}><button type="button" className={styles.slot} aria-label={t(`relics.${id}.name`)} onClick={() => setSelected(id)}><img alt="" src={relicImage(id)} /></button></li>)}
-                    {missing.map((need, index) => <li key={index}><span className={styles.slot} role="img" aria-label={Number.isFinite(need) ? t('hero.missing', { points: need }) : t('hero.unknown')}>{Number.isFinite(need) && `${need}P`}</span></li>)}
-                </ul>
-                {missing.length > 0 && <p className={styles.hint}>{t('hero.hint')} {goal && t('hero.next', { count: goal.need - rewards.discovered, points: goal.points })}</p>}
-                <details className={styles.goals} open={sources.signup && !sources.signup.done}>
-                    <summary>{t('rewardsTitle')}<strong>+{earned} P</strong></summary>
-                    <RewardGoals rewards={rewards} {...sources} />
-                </details>
+                {inventory}
             </>}
         </WoodSheet>}
     </>;

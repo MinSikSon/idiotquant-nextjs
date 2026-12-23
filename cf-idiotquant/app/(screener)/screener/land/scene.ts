@@ -1,5 +1,6 @@
 import { LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, landCenter, type LandId } from './grid';
 import type { Color } from './pixels';
+import { seaColor } from './sea';
 import { roadKey, type LandArt } from './terrain';
 
 export type LandScene = {
@@ -9,7 +10,7 @@ export type LandScene = {
     locked: ReadonlySet<LandId>;
     path: ReadonlySet<LandId>;
     selected: LandId | null;
-    hero: LandId;
+    hero: LandId | null;
     spreading?: { lands: ReadonlySet<LandId>; progress: number };
 };
 
@@ -53,10 +54,10 @@ export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene
         surface[index] = state;
         data[at + 3] = 255;
         if (state === Ground.Owned) { data[at] = red; data[at + 1] = green; data[at + 2] = blue; continue; }
+        if (state === Ground.Sea) { data.set(seaColor(index % LAND_WIDTH, Math.floor(index / LAND_WIDTH)), at); continue; }
         const light = red * .32 + green * .56 + blue * .12;
         const striped = state === Ground.Locked && (index % LAND_WIDTH + Math.floor(index / LAND_WIDTH)) % HATCH < 2;
-        data[at] = data[at + 1] = data[at + 2] = state === Ground.Sea ? (land < 0 ? light : 14)
-            : state === Ground.Near ? light * .86 + 34 : striped ? 8 : light * .4 + 16;
+        data[at] = data[at + 1] = data[at + 2] = state === Ground.Near ? light * .86 + 34 : striped ? 8 : light * .4 + 16;
     }
     for (let y = 1; y < LAND_HEIGHT - 1; y++) for (let x = 1; x < LAND_WIDTH - 1; x++) {
         const index = y * LAND_WIDTH + x, state = surface[index];
@@ -96,6 +97,7 @@ export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene
             dot(x + 15 + i + p, y + 2 + i * slant + q, width === 2 ? INK : WHITE);
         }
     }
+    if (!scene.hero) return;
     const hero = landCenter(scene.hero);
     stamp(HERO, hero.x - (scene.hero === 'root' ? 30 : 24), hero.y + (scene.hero === 'root' ? 8 : -13), HERO_COLORS);
 }

@@ -7859,16 +7859,6 @@
     "ticketMissing": "あと{points}ポイント",
     "ticketStart": "出発",
     "ticketMyBuild": "自分のビルド",
-    "constellations": {
-      "mktcap": "うみへび座",
-      "roe": "りゅう座",
-      "per": "おおぐま座",
-      "pbr": "ペルセウス座",
-      "liquid": "ふたご座",
-      "ncav": "さそり座",
-      "w52": "オリオン座",
-      "china": "こいぬ座"
-    },
     "keystoneLockChip": "{count}系統ロック",
     "edit": "直す",
     "buildPoints": "{points}ポイント",

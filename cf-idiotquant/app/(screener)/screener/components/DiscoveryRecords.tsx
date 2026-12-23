@@ -7,10 +7,12 @@ import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoint
 import { collectionSources, collectionBookImages } from '../collectionSources';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { SheetHead } from './SheetHead';
-import { CONSTELLATION_CONDITIONS, StrategySky } from './StrategySky';
+import { relicImage } from '../land/images';
 import styles from '../screener.module.css';
 
 const GRAHAM = new Set<CollectionStrategy>(['near_ncav', 'ncav', 'graham_number']);
+
+const TicketRelic = ({ id }: { id: CollectionStrategy }) => <span className={styles.ticketRelic}><img alt="" src={relicImage(id)} /></span>;
 
 export function DiscoveryRecords({ country, recipe, points }: {
     country: 'KR' | 'US';
@@ -34,7 +36,6 @@ export function DiscoveryRecords({ country, recipe, points }: {
     const isGraham = record && GRAHAM.has(record.id);
     const cover = record && collectionBookImages[record.id];
     const source = record ? t(`collectionStrategies.${record.id}.source`) : '';
-    const constellations = (record ? record.requirements : []).filter(({ id }) => CONSTELLATION_CONDITIONS.has(id)).map(({ id }) => t(`constellations.${id}`));
     const isDocument = record && !isGraham && collectionSources[record.id].kind !== 'custom';
     const open = () => {
         bookScroll.current = 0;
@@ -76,18 +77,18 @@ export function DiscoveryRecords({ country, recipe, points }: {
                                         onError={event => { event.currentTarget.hidden = true; }} referrerPolicy="no-referrer" />}
                                 </div>
                                 <div><strong>{source}</strong><small>{t('collectionSource.sourceHeading')}</small></div>
-                            </div> : <StrategySky requirements={record.requirements} width={340} height={170} dot={3.4} />}
+                            </div> : <TicketRelic id={record.id} />}
                         <p>{isGraham && <strong>{t('grahamAuthor')}</strong>}<span aria-hidden="true">ADMIT ONE</span></p>
                     </div>
                     <div className={styles.admitBody}>
-                        <p className={styles.admitKicker}>{['STRATEGY TICKET', constellations.filter((name, index) => name !== constellations[index - 1]).join(' → ')].filter(Boolean).join(' · ')}</p>
+                        <p className={styles.admitKicker}>STRATEGY TICKET</p>
                         <div className={styles.admitTitle}>
                             <h3>{strategyText(record.id)}</h3>
                             <span>{t(`collectionSource.${collectionSources[record.id].kind}`)}</span>
                         </div>
                         <p className={styles.admitDescription}>{t(`collectionStrategies.${record.id}.description`)}</p>
                         <div className={styles.admitRoute}>
-                            <div className={styles.admitSky}><StrategySky requirements={record.requirements} width={118} height={120} dot={2.6} /></div>
+                            <div className={styles.admitRelic}><TicketRelic id={record.id} /></div>
                             <ol aria-label={t('collectionRecipe')}>
                                 <li><small>{t('ticketStart')}</small><b>{t('ticketMyBuild')}</b></li>
                                 {record.requirements.map(({ id, level, node }) => {
@@ -117,10 +118,10 @@ export function DiscoveryRecords({ country, recipe, points }: {
                     </footer>
                 </article> : <>
                     <ul className={styles.ticketGrid} aria-live="polite">
-                        {records.map(({ id, revealed, requirements, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
+                        {records.map(({ id, revealed, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
                             {revealed ? <button type="button" onClick={() => openCard(id)}>
-                                <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}<b aria-hidden="true">★</b></span>
-                                <StrategySky requirements={requirements} width={100} height={64} dot={2.4} />
+                                <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}<b aria-hidden="true">✓</b></span>
+                                <TicketRelic id={id} />
                                 <span className={styles.ticketName}><strong>{strategyText(id)}</strong></span>
                             </button> : <span aria-label={t('ticketUnknown', { number: index + 1 })}>
                                 <span className={styles.ticketNumber}>{String(index + 1).padStart(2, '0')}</span>

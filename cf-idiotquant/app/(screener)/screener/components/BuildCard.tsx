@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react';
 import type { DiscoveryRecipe } from '../discovery';
-import { BuildSky } from './BuildSky';
+import { LandSnapshot } from './LandSnapshot';
 import { useRecipeText } from './useRecipeText';
-import styles from './buildSky.module.css';
+import styles from './landSnapshot.module.css';
 
 export function BuildCard({ country, recipe, meta, action, nameless = false }: {
     country: 'KR' | 'US';
@@ -15,7 +15,7 @@ export function BuildCard({ country, recipe, meta, action, nameless = false }: {
 }) {
     const { name, conditions } = useRecipeText(country, recipe);
     return <div className={styles.card}>
-        <BuildSky recipe={recipe} width={92} height={92} dot={4} />
+        <LandSnapshot country={country} recipe={recipe} width={92} height={92} />
         <div>
             {!nameless && <p className={styles.cardHead}><strong><mark>{name}</mark></strong>{action}</p>}
             <p className={styles.cardMeta}>{meta}</p>
