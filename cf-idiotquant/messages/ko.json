@@ -8018,7 +8018,9 @@
       "building": "{name} 건물",
       "lands": "점령한 땅 {count}곳",
       "used": "{count}개 사용",
-      "use": "{name} 조건 사용"
+      "use": "{name} 조건 사용",
+      "limits": "{count, plural, =0 {꺼도 종목 수는 같아요} other {#종목을 걸러요}}",
+      "wouldLimit": "{count, plural, =0 {켜도 종목 수는 같아요} other {켜면 #종목 빠져요}}"
     },
     "relics": {
       "ncav": {

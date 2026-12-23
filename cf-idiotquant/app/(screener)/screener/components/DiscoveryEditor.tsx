@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
 import { useMobilePageHeader, useMobileViewport } from '@/components/mobile-page-header';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
+import type { ConditionId } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
@@ -20,7 +21,7 @@ import { RaceSheet, RaceTicker, type Ranking } from './RaceTicker';
 import { SheetHead } from './SheetHead';
 import { CastleSheet } from './CastleSheet';
 import { LandMap, type LandState } from './LandMap';
-import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
+import { applyCountText, InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot } from './KeystoneSlot';
 import type { BuildResets } from './useBuildResets';
 
@@ -109,6 +110,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         return counts.reduce<number | null>((sum, count) => sum === null || count === null ? null : sum + count, 0);
     };
     const total = star ? totalFor(recipe) : null;
+    const conditionLimit = (id: ConditionId) => {
+        const on = recipe.applied?.[id] !== 0;
+        const switched = totalFor(applyDiscoveryLevel(recipe, id, on ? 0 : conditionLevel(recipe.build, id)));
+        return total === null || switched === null ? null : Math.abs(switched - total);
+    };
     const drops = new Map<LandId, number>();
     if (star && total !== null) for (const id of starFrontier(nodes, blockedStars)) {
         if (hiddenStars.has(starNode(id).condition)) continue;
@@ -163,8 +169,11 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 keystoneName,
                 keystone: (id, state) => landLabel(keystoneName(id), state),
             }} />
-            {castleOpen && <CastleSheet t={t} title={t('castle.lands', { count: recipePoints(recipe) })} count={total === null ? null : t('starCountAfter', { count: total })}
-                rows={castleBuildings(country, recipe).map(({ land, skill, level, on }) => ({ land, condition: skill.id, name: words.levelLabel(skill, level - 1), on }))}
+            {castleOpen && <CastleSheet t={t} title={t('castle.lands', { count: recipePoints(recipe) })} count={total === null || !applyLabel ? null : t('starCountAfter', { count: total })}
+                rows={castleBuildings(country, recipe).map(({ land, skill, level, on }) => ({ land, condition: skill.id, name: words.levelLabel(skill, level - 1), on, limit: conditionLimit(skill.id) }))}
+                applyLabel={applyLabel ?? applyCountText(t, locale, countFor(recipe), marketCountFor?.(recipe))}
+                applyDisabled={blocked || available < 0 || total === null}
+                onApply={() => { setCastleOpen(false); onApply(); }}
                 onSwitch={(id, on) => onChange(applyDiscoveryLevel(recipe, id, on ? conditionLevel(recipe.build, id) : 0))}
                 onPick={pickLand} onClose={() => setCastleOpen(false)} />}
             {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">

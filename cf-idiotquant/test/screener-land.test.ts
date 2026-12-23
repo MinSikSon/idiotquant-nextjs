@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { SCENE_HEIGHT, SCENE_WIDTH, drawTown } from '@/app/(screener)/screener/land/town';
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
@@ -222,4 +223,17 @@ test("영웅이 설 수 있는 모든 땅에 캐릭터창 배경 그림이 있�
         assert.ok(css.includes(`[data-terrain="${terrain}"]::after { background-image: url("../land/scenes/${terrain}.png")`), terrain);
         assert.ok(existsSync(new URL(`land/scenes/${terrain}.png`, folder)), terrain);
     }
+});
+
+test('성 마을은 배경 그림 위에 건물만 그려 빈 자리는 비워 둔다', () => {
+    const folder = new URL("../app/(screener)/screener/", import.meta.url), css = readFileSync(new URL("components/land.module.css", folder), "utf8");
+    const image = { data: new Uint8ClampedArray(SCENE_WIDTH * SCENE_HEIGHT * 4) };
+    const alpha = (x: number, y: number) => image.data[(y * SCENE_WIDTH + x) * 4 + 3];
+    drawTown(image, ['pbr.1'], () => 1);
+    assert.equal(alpha(0, 0), 0);
+    assert.equal(alpha(59, 85), 255);
+    drawTown(image, [], () => 1);
+    assert.equal(alpha(59, 85), 0);
+    assert.ok(css.includes('url("../land/scenes/town.png")'));
+    assert.ok(existsSync(new URL('land/scenes/town.png', folder)));
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { discoveryCode, EMPTY_RECIPE, PROGRESSION_RECIPE, readDiscoveryCode, switchStrategy } from '@/app/(screener)/screener/discovery';
-import { readSavedScreenerBuild, readScreenerBuildSubmission, readStoredScreenerBuild, SCREENER_BUILD_GENERATION, storedScreenerBuildCode } from '@/app/(screener)/screener/savedBuild';
+import { discoveryCode, EMPTY_RECIPE, PROGRESSION_RECIPE, applyDiscoveryLevel, readDiscoveryCode, switchStrategy, takeStar } from '@/app/(screener)/screener/discovery';
+import { readOwnScreenerBuild, readSavedScreenerBuild, readScreenerBuildSubmission, readStoredScreenerBuild, SCREENER_BUILD_GENERATION, storedScreenerBuildCode } from '@/app/(screener)/screener/savedBuild';
 
 test('계정에 저장한 빌드는 공유 링크와 같은 코드와 보던 시장으로 되돌아온다', () => {
     const recipe = switchStrategy(EMPTY_RECIPE, 'low_pbr');
@@ -29,4 +29,15 @@ test('기존 계정 빌드는 초기화하고 새로 저장한 진행 내역만 
     assert.deepEqual(readStoredScreenerBuild({ ...current, code: storedScreenerBuildCode(current) }), current);
     assert.equal(readStoredScreenerBuild({ ...current, code: `${SCREENER_BUILD_GENERATION}:invalid` }), null);
     assert.ok(readDiscoveryCode(old.code));
+});
+
+test('주소의 빌드가 이 기기에 저장한 내 빌드와 같을 때만 내 빌드로 본다', () => {
+    const recipe = takeStar(PROGRESSION_RECIPE, 'pbr.4', 60, 'KR');
+    const code = discoveryCode('KR', recipe);
+    const switchedOff = discoveryCode('KR', applyDiscoveryLevel(recipe, 'pbr', 0));
+    assert.deepEqual(readOwnScreenerBuild({ code, view: 'both' }, code), { code, view: 'both' });
+    assert.deepEqual(readOwnScreenerBuild({ code: switchedOff, view: 'KR' }, switchedOff), { code: switchedOff, view: 'KR' });
+    assert.equal(readOwnScreenerBuild({ code: switchedOff, view: 'KR' }, code), null);
+    assert.equal(readOwnScreenerBuild(null, code), null);
+    assert.equal(readOwnScreenerBuild({ code, view: 'KR' }, null), null);
 });
