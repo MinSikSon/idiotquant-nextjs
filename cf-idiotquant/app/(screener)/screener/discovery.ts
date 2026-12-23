@@ -199,7 +199,7 @@ export function takeStar(recipe: DiscoveryRecipe, target: StarNodeId, budget: nu
     return !path?.length || recipePoints(recipe) + path.length > budget ? recipe : withStar(alwaysActiveRecipe(recipe), new Set([...nodes, ...path]));
 }
 
-const keystonePath = (nodes: StarBuild, id: KeystoneId, country: Country) =>
+export const keystonePath = (nodes: StarBuild, id: KeystoneId, country: Country) =>
     starPath(nodes, KEYSTONES[id].anchor, countryBlocked(KEYSTONES[id].locks, country));
 
 const hasLockedStar = (nodes: StarBuild, id: KeystoneId) => [...nodes].some(node => KEYSTONES[id].locks.includes(starNode(node).condition));

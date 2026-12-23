@@ -1,21 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { useStrategyText } from '@/i18n/strategy-labels';
+import { useMobilePageHeader, useMobileViewport } from '@/components/mobile-page-header';
 import { STRATEGY_SKILL_CHECKS } from '@/lib/constants/strategies';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
+    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
-import { starNode, starNodeId, starPath, type StarNodeId } from '../starBuild';
-import { ROUTE_TERMINALS } from '../starRoutes';
+import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
+import { castleBuildings } from '../land/castle';
+import { keystoneLand, type LandId } from '../land/grid';
 import styles from './build.module.css';
 import { RaceSheet, RaceTicker, type Ranking } from './RaceTicker';
 import { SheetHead } from './SheetHead';
-import { StarMap } from './StarMap';
+import { CastleSheet } from './CastleSheet';
+import { LandMap, type LandState } from './LandMap';
 import { InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot } from './KeystoneSlot';
 import type { BuildResets } from './useBuildResets';
@@ -28,7 +32,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, guideRequest, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -44,10 +48,14 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     blocked?: boolean;
     signupBonus?: number;
     resets?: BuildResets;
+    market?: ReactNode;
 }) {
     const t = useDiscoveryText();
     const locale = useLocale();
     const [keystoneOpen, setKeystoneOpen] = useState<KeystoneId | null>(null);
+    const [castleOpen, setCastleOpen] = useState(false);
+    const header = useMobilePageHeader();
+    const mobile = useMobileViewport();
     const [raceOpen, setRaceOpen] = useState(false);
     const [selectedStar, setSelectedStar] = useState<StarNodeId | null>(null);
     useEffect(() => {
@@ -90,12 +98,26 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const available = points - recipePoints(recipe);
     const reward = pendingRecipe ? progressionRewards(pendingRecipe).earned - progressionRewards(recipe).earned : 0;
     const affordable = cost <= available;
-    const changes = pendingRecipe ? skills.filter(skill => skill.id !== selected?.condition && conditionLevel(pendingRecipe.build, skill.id) > conditionLevel(recipe.build, skill.id)) : [];
     const countChanges = pendingRecipe ? (marketCountFor
         ? marketCountFor(recipe).map((market, index) => ({ label: market.label, before: market.count, after: marketCountFor(pendingRecipe)[index].count }))
         : [{ label: '', before: countFor(recipe), after: countFor(pendingRecipe) }]).filter(change => change.before !== null && change.after !== null) : [];
     const previewDropped = pendingRecipe && droppedFor?.(recipe, pendingRecipe);
-    const routeId = selectedStar && ROUTE_TERMINALS[selectedStar as keyof typeof ROUTE_TERMINALS];
+    const totalFor = (target: DiscoveryRecipe) => {
+        const counts = marketCountFor ? marketCountFor(target).map(entry => entry.count) : [countFor(target)];
+        return counts.reduce<number | null>((sum, count) => sum === null || count === null ? null : sum + count, 0);
+    };
+    const total = star ? totalFor(recipe) : null;
+    const drops = new Map<LandId, number>();
+    if (star && total !== null) for (const id of starFrontier(nodes, blockedStars)) {
+        if (hiddenStars.has(starNode(id).condition)) continue;
+        const left = totalFor(withStar(recipe, new Set([...nodes, id])));
+        if (left !== null) drops.set(id, total - left);
+    }
+    const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
+    const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
+    const title = recipeTitle(recipe, t, strategyText);
+    const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); setSelectedStar(land as StarNodeId); };
+    const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
@@ -103,21 +125,24 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
-        pendingLeft={pendingRecipe && affordable ? available - cost + reward : undefined}
-        barExtra={ranking && <RaceTicker t={t} ranking={ranking} onOpen={() => { setSelectedStar(null); setRaceOpen(true); }} />}
+        pendingLeft={nextLeft}
+        barExtra={star && recipePoints(recipe) === 0 ? <p className={styles.barHint}>{t('land.start')}</p>
+            : ranking && <RaceTicker t={t} ranking={ranking} onOpen={() => { setSelectedStar(null); setRaceOpen(true); }} />}
         keystone={<>{ranking && raceOpen && <RaceSheet t={t} ranking={ranking} onClose={() => setRaceOpen(false)} />}{recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
             open={keystoneOpen} onOpen={id => { setSelectedStar(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))} />}</>}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
-        map={star ? () => <><StarMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars}
+        map={star ? () => <>
+            {mobile && header?.infoTarget && createPortal(<div data-land-header className={styles.landHeader}>
+                {market}
+                <p aria-live="polite"><small>{t('left')}</small> <b className="tabular-nums">{Math.max(0, available)}{nextLeft !== undefined && ` → ${nextLeft}`}</b> <small>/ {points}</small></p>
+            </div>, header.infoTarget)}
+            <LandMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars} drops={drops}
             cost={id => starCost(recipe, id, country)}
-            selected={selectedStar}
-            preview={pendingPath ?? []}
+            selected={selectedStar ?? (keystoneOpen && keystoneLand(keystoneOpen))}
+            path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
             onTap={node => { setKeystoneOpen(null); setSelectedStar(node.id); }}
-            strategyLabel={id => {
-                const route = ROUTE_TERMINALS[id as keyof typeof ROUTE_TERMINALS];
-                return route ? t(`collectionStrategies.${route}.name`) : undefined;
-            }}
+            onCastle={() => { setSelectedStar(null); setCastleOpen(true); }}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
             onKeystoneTap={id => { setSelectedStar(null); setKeystoneOpen(id); }}
             effect={recipe.keystone && {
@@ -125,57 +150,46 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
             }}
             labels={{
-                map: t('starMap'), root: t('starRoot'), mine: t('starMine'), all: t('starAll'),
-                name: id => words.skillName(id),
-                level: node => {
-                    const label = words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
-                    return label.match(/\d[\d.,]*[^\s\d]*/g)?.at(-1) ?? label;
-                },
-                node: (node, state) => {
-                    const values = { name: words.skillName(node.condition), label: words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1) };
-                    return state === 'on' ? t('starNodeTaken', values) : state === 'blocked' ? t('starNodeBlocked', values) : t('starNodeCost', { ...values, cost: state.cost });
-                },
+                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'),
+                condition: id => words.icon(id),
+                short: node => t(`land.labels.${node.condition}`, { value: levelLabel(node).match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '' }),
+                node: (node, state) => landLabel(levelLabel(node), state),
                 keystoneName,
-                keystone: (id, state) => {
-                    const values = { name: keystoneName(id) };
-                    return state === 'on' ? t('keystoneNodeTaken', values) : state === 'blocked' ? t('keystoneNodeBlocked', values) : t('keystoneNodeCost', { ...values, cost: state.cost });
-                },
+                keystone: (id, state) => landLabel(keystoneName(id), state),
             }} />
+            {castleOpen && <CastleSheet t={t} title={title} count={total === null ? null : t('starCountAfter', { count: total })}
+                rows={castleBuildings(country, recipe).map(({ land, skill, level, without }) => {
+                    const back = total === null ? null : totalFor(without);
+                    return { land, name: words.levelLabel(skill, level - 1), back: back === null ? null : back - total! };
+                })}
+                onPick={pickLand} onClose={() => setCastleOpen(false)} />}
             {selected && selectedSkill && <div className={`${styles.sheet} ${styles.skillPanel} ${styles.starInvestmentPanel}`} role="dialog" aria-labelledby="star-investment-title">
                 <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setSelectedStar(null)}>
-                    <h3 id="star-investment-title">{routeId ? t(`collectionStrategies.${routeId}.name`) : words.levelLabel(selectedSkill, selected.level - 1)}</h3>
+                    <h3 id="star-investment-title">{words.levelLabel(selectedSkill, selected.level - 1)}</h3>
                 </SheetHead>
-                {routeId && <strong>{words.levelLabel(selectedSkill, selected.level - 1)}</strong>}
                 <p className={styles.desc}>{words.skillDesc(selected.condition)}</p>
-                {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('starAlwaysActive')}</p>
+                {nodes.has(selected.id) ? <p className={styles.starInvestmentBalance}>{t('land.owned')}</p>
                     : pendingRecipe ? <>
                         {countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`}>{countChanges.map(change => <span key={change.label}>
                             {change.label} {change.before!.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after! })}</b>
                         </span>)}</p>}
-                        {changes.length > 0 && <div className={styles.starInvestmentChanges}>
-                            <span>{t('starAfterInvestment')}</span>
-                            {changes.map(skill => <div key={skill.id}>
-                                <span>{words.skillName(skill.id)}</span>
-                                <strong>{words.levelLabel(skill, conditionLevel(pendingRecipe.build, skill.id) - 1)}</strong>
-                            </div>)}
-                        </div>}
-                        {!affordable && <p className={styles.desc}>{t('starShort', { points: cost - available })}</p>}
-                        {reward > 0 && <p className={styles.desc}>{t('starInvestmentReward', { points: reward })}</p>}
+                        {pendingPath!.length > 1 && <p>{t('land.along', { names: pendingPath!.slice(0, -1).map(id => levelLabel(starNode(id))).join(', ') })}</p>}
+                        {reward > 0 && <p className={styles.desc}>{t('land.reward', { points: reward })}</p>}
                         {previewDropped && previewDropped.count > 0 && <p className={styles.nextDrops}>
                             {t('nextDrops')} {previewDropped.top.map(row => <s key={row.ticker}>{row.name}</s>)}
                             {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
                         </p>}
                         <div className={styles.sheetActions}>
-                            <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" onClick={() => setSelectedStar(null)}>{t('cancel')}</button>
+                            <button type="button" className="service-button min-h-12 px-5 text-base font-semibold" onClick={() => setSelectedStar(null)}>{t('close')}</button>
                             <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
                                 disabled={blocked || !affordable} onClick={() => {
                                     if (!blocked && selectedStar) {
                                         const next = takeStar(recipe, selectedStar, points, country);
-                                        if (next !== recipe) onChange(next);
+                                        if (next !== recipe) { onChange(next); setSelectedStar(null); }
                                     }
-                                }}>{t('starConfirmInvestment', { cost })}</button>
+                                }}>{affordable ? t('land.take', { cost }) : t('land.short', { points: cost - available })}</button>
                         </div>
-                    </> : <p className={styles.desc}>{t('starRouteBlocked')}</p>}
+                    </> : <p className={styles.desc}>{t('land.unreachable')}</p>}
             </div>}
         </> : undefined}
         activation={recipe.progression ? undefined : {

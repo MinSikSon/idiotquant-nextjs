@@ -1011,6 +1011,10 @@ body:has([data-analyze-search]) [data-navigation-header] .navigation-stock-searc
 @media (max-width: 767px) {
   html:has(.navigation-analysis-identity) { --navigation-h: 104px; }
   html:has(.navigation-analysis-identity):has(.navigation-header [data-page-tabs]) { --navigation-h: 148px; }
+  html:has(.navigation-analysis-identity):has([data-land-header]) { --navigation-h: 48px; }
+  .navigation-header:has([data-land-header]) .navigation-analysis-identity { position: absolute; width: 1px; height: 1px !important; clip-path: inset(50%); }
+  .navigation-header:has([data-land-header]) .navigation-brand { display: inline-flex; }
+  .navigation-header:has([data-land-header]) [data-navigation-scroll-title] { display: none; }
 }
 
 @media (max-width: 767px) {

@@ -7500,59 +7500,48 @@
     "raceNow": "現在",
     "raceBefore": "直前",
     "raceAgo": "{count}回前",
-    "raceAfter": "取得後",
+    "raceAfter": "占領後",
     "raceShift": "{from}→{to}位",
     "raceSame": "順位の変化なし",
     "raceTab": "順位の変化",
     "listTab": "一覧",
-    "keystoneTake": "{points}ポイントで取得",
-    "keystoneTaken": "取得済みのキーストーン · リセットでのみ外せます",
-    "keystoneOther": "すでに{name}を取得しています。キーストーンはビルドに1つだけです。",
-    "keystoneLocked": "ロックされる系統に取得済みの星があるため選べません。リセット後に選べます。",
+    "keystoneTake": "{points}Pで占領",
+    "keystoneTaken": "占領済みのキーストーン · リセットでのみ外せます",
+    "keystoneOther": "すでに{name}を占領しています。キーストーンはビルドに1つだけです。",
+    "keystoneLocked": "ロックされる系統の土地を占領しているため選べません。リセット後に選べます。",
     "keystonePoints": "ポイントが足りません。{points}ポイント必要です。",
-    "keystoneUnreachable": "ロックされる星を通らずにはこのキーストーンに届きません。",
+    "keystoneUnreachable": "ロックされる土地を通らずにはこのキーストーンに届きません。",
     "keystoneLockReason": "{name}キーストーンでロック中です。リセットでのみ解除できます。",
     "keystones": {
       "contrarian": {
         "name": "逆張り",
         "quote": "皆が見捨てた銘柄から探す。",
         "gain": "52週安値に近いほど順位スコア ×2",
-        "cost": "収益系統(黒字・ROE・現金・法人税)の星をロック",
+        "cost": "収益系統(黒字・ROE・現金・法人税)の土地をロック",
         "badge": "◆ 安値スコア ×2"
       },
       "deepValue": {
         "name": "清算価値ハント",
         "quote": "帳簿より安く売られている会社を拾う。",
         "gain": "NCAV比率が高いほど順位スコア ×2",
-        "cost": "時価総額・売買代金の星をロック",
+        "cost": "時価総額・売買代金の土地をロック",
         "badge": "◆ NCAVスコア ×2"
       },
       "quality": {
         "name": "優良集中",
         "quote": "良い会社に正当な値段を払う。",
         "gain": "ROEが高いほど順位スコア ×2",
-        "cost": "割安系統(PBR・PER・NCAV・グレアム)の星をロック",
+        "cost": "割安系統(PBR・PER・NCAV・グレアム)の土地をロック",
         "badge": "◆ ROEスコア ×2"
       },
       "smallCap": {
         "name": "小型株ハント",
         "quote": "誰も見ていない小さな会社を見る。",
         "gain": "時価総額が小さいほど順位スコア ↑",
-        "cost": "時価総額の星をロック。その先の売買代金・52週・極端値の星にも届きません",
+        "cost": "時価総額の土地をロック。その先の売買代金・52週・極端値の土地にも届きません",
         "badge": "◆ 小型スコア ↑ · 下限ロック"
       }
     },
-    "starMap": "投資ビルドの星図",
-    "starRoot": "マイビルド",
-    "starMine": "マイビルドへ",
-    "starAll": "全体を見る",
-    "starNode": "{name} {label}",
-    "starNodeTaken": "{name} {label} · 取得済み",
-    "starNodeCost": "{name} {label} · {cost}ポイントで取得",
-    "starNodeBlocked": "{name} {label} · ロック中",
-    "keystoneNodeTaken": "{name}キーストーン · 取得済み",
-    "keystoneNodeCost": "{name}キーストーン · {cost}ポイントで取得",
-    "keystoneNodeBlocked": "{name}キーストーン · ロック中",
     "lastPointWarning": "このレベルにポイントを使うと、ポイントがなくなり、新しい報酬も得られません。",
     "startProgression": "新しい投資ビルドを開始",
     "legacyProgressionNotice": "以前のビルドは共有リンクから再度開けます。",
@@ -7585,10 +7574,10 @@
     "conditionDecrease": "適用レベルを下げる",
     "conditionOff": "未適用",
     "appliedCondition": "適用条件",
-    "resetBody": "すべての星を消して{points}ポイントを戻します。適用条件も最初に戻ります。",
-    "resetHint": "すべての星を消して、最初から取り直します。",
+    "resetBody": "占領した土地をすべて手放して{points}ポイントを戻します。適用条件も最初に戻ります。",
+    "resetHint": "占領した土地をすべて手放して、最初からやり直します。",
     "faqBuildQuestion": "投資ビルドで銘柄をどう探しますか？",
-    "faqBuildAnswer": "星を選ぶと条件と費用を確認できます。投資を確定すると条件が常に適用され、経路を完成するとチケットを獲得します。",
+    "faqBuildAnswer": "土地を選ぶと条件と費用を確認できます。占領した土地の条件は常に適用され、戦略の条件をすべて満たすと遺物を獲得します。",
     "recordsTitle": "発掘記録",
     "recordSealed": "封印中",
     "recordUnknown": "題名不明",
@@ -7597,11 +7586,6 @@
     "recordOpen": "記録公開",
     "recordLevel": "{name} Lv.{level}",
     "recordOnePoint": "あと1ポイントで記録が開きます。",
-    "starAlwaysActive": "投資済み · 常に適用",
-    "starAfterInvestment": "一緒に追加される条件",
-    "starInvestmentReward": "発見報酬 +{points}P を含む",
-    "starConfirmInvestment": "{cost}Pで投資",
-    "starRouteBlocked": "この星に到達できる経路がありません。",
     "collectionSource": {
       "book": "代表的な著書",
       "imageSource": "画像の出典",
@@ -7762,8 +7746,8 @@
     "remove": "条件を緩和",
     "maxLevel": "最高レベル",
     "guide": "抽出条件の使い方",
-    "guide0Title": "星を取ってビルドを作る",
-    "guide0Body": "星1つに1ポイント必要です。星を選んで経路と費用を確認し、投資ボタンを押すと解放されます。投資済み条件は常に適用されます。",
+    "guide0Title": "土地を占領してビルドを作る",
+    "guide0Body": "土地1つに1ポイント必要です。土地を選ぶと道と費用が表示され、占領ボタンを押すと自分の土地になります。占領した土地の条件は常に適用されます。",
     "guide1Title": "いろいろな道を試す",
     "guide1Body": "同じ指標を複数の経路で獲得できます。最も厳しい投資済み条件を適用します。",
     "guide2Title": "条件に合う銘柄を確認",
@@ -7890,7 +7874,151 @@
     "buildPoints": "{points}ポイント",
     "applyCount": "{count}銘柄を見る",
     "starCountAfter": "{count, number}銘柄",
-    "starShort": "{points}ポイント足りません。"
+    "land": {
+      "map": "投資ビルドの地図",
+      "castle": "自分の城",
+      "mini": "小さな地図、ドラッグで移動",
+      "mine": "自分の土地へ",
+      "all": "全体を見る",
+      "taken": "{name}、占領済み",
+      "cost": "{name}、{cost}Pで占領",
+      "blocked": "{name}、ロック中",
+      "start": "隣の土地を押して広げましょう",
+      "owned": "すでに占領した土地です",
+      "along": "一緒に占領する土地: {names}",
+      "take": "{cost}Pで占領",
+      "short": "{points}P不足",
+      "reward": "占領するとボーナス +{points}P",
+      "unreachable": "この土地への道がふさがっています。",
+      "labels": {
+        "pbr": "PBR {value}",
+        "per": "PER {value}",
+        "ncav": "NCAV {value}",
+        "profit": "赤字を除外",
+        "roe": "ROE {value}",
+        "cash": "現金流出を除外",
+        "clean": "管理・停止を除外",
+        "mktcap": "時価 {value}",
+        "liquid": "売買 {value}",
+        "w52": "52週 {value}",
+        "outlier": "異常値を除外",
+        "preferred": "優先株を除外",
+        "holding": "持株会社を除外",
+        "adr": "ADRを除外",
+        "china": "中国企業を除外",
+        "graham": "PER×PBR 22.5",
+        "tax": "法人税あり"
+      }
+    },
+    "hero": {
+      "open": "自分の英雄、遺物{count}個",
+      "title": "自分の英雄",
+      "lands": "占領した土地",
+      "landCount": "{count}か所",
+      "left": "残りポイント",
+      "stocks": "残る銘柄",
+      "skills": "技術",
+      "exclude": "除外",
+      "tier0": "なし",
+      "tier1": "基本",
+      "tier2": "上級",
+      "tier3": "専門",
+      "learned": "技術を覚えました",
+      "raised": "技術が上がりました",
+      "relics": "遺物",
+      "missing": "あと{points}P占領すると見つかる遺物",
+      "unknown": "今は見つからない遺物",
+      "hint": "空欄の数だけさらに占領すると遺物が見つかります。",
+      "next": "遺物をあと{count}個集めると+{points}Pもらえます。",
+      "found": "{name}戦略を見つけました",
+      "bonus": "ボーナス +{points}P",
+      "keep": "遺物を受け取る",
+      "strategy": "戦略"
+    },
+    "castle": {
+      "conditions": "適用中の条件 {count}個",
+      "back": "外すと戻る銘柄",
+      "empty": "まだ適用された条件がありません。\n隣の土地を占領すると、ここに建物が建ちます。",
+      "building": "{name}の建物"
+    },
+    "relics": {
+      "ncav": {
+        "name": "尽きない金貨の袋",
+        "reason": "会社を清算してもお金が残ります"
+      },
+      "near_ncav": {
+        "name": "金貨の小袋",
+        "reason": "清算価値にほぼ届く値段です"
+      },
+      "graham_net_net": {
+        "name": "古代の鍵",
+        "reason": "グレアムの古い方法です"
+      },
+      "low_pbr": {
+        "name": "鋼の兜",
+        "reason": "資産より安く買います"
+      },
+      "low_per": {
+        "name": "魔法の砂時計",
+        "reason": "利益で早く元が取れます"
+      },
+      "s_rim": {
+        "name": "水晶玉",
+        "reason": "これからの利益を見通します"
+      },
+      "balanced_value": {
+        "name": "均衡の双剣",
+        "reason": "資産と利益を一緒に見ます"
+      },
+      "graham_number": {
+        "name": "知恵の書",
+        "reason": "グレアムが決めた値段を守ります"
+      },
+      "magic_formula": {
+        "name": "魔法使いの杖",
+        "reason": "良い会社を安く選ぶ公式です"
+      },
+      "quality_value": {
+        "name": "王の冠",
+        "reason": "よく稼ぐ会社だけを残します"
+      },
+      "extreme_value": {
+        "name": "鉱夫のつるはし",
+        "reason": "一番安い所まで掘り下げます"
+      },
+      "contrarian_value": {
+        "name": "逆さの羅針盤",
+        "reason": "みんなが去った方へ進みます"
+      },
+      "profitable_bottom": {
+        "name": "四つ葉のクローバー",
+        "reason": "底値でも利益を出します"
+      },
+      "cash_quality": {
+        "name": "枯れない水筒",
+        "reason": "現金が減りません"
+      },
+      "high_return_value": {
+        "name": "黄金の蹄鉄",
+        "reason": "資本を速く増やします"
+      },
+      "asset_quality": {
+        "name": "宝石の指輪",
+        "reason": "しっかりした資産があります"
+      },
+      "defensive_value": {
+        "name": "守護の盾",
+        "reason": "小さく危ない会社を防ぎます"
+      },
+      "margin_of_safety": {
+        "name": "安全の鎧",
+        "reason": "外れても傷が浅いです"
+      },
+      "profitable_value": {
+        "name": "勇気の勲章",
+        "reason": "着実に利益を出す会社です"
+      }
+    }
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",

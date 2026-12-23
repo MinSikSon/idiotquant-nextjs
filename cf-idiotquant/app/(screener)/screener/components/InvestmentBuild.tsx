@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import {
-    ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
+    ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, Check, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
     ShieldCheck, TrendingUp, Vault, type LucideIcon,
-    RotateCcw,
+    RotateCcw, Share2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -413,7 +413,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{copied ? t('copied') : t('share')}</button>
+                <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{map && (copied ? <Check size={20} aria-hidden="true" className={styles.shareIcon} /> : <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />)}<span>{copied ? t('copied') : t('share')}</span></button>
                 <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
                     onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyCount}</span></> : applyLabel ?? t('apply')}</button>
             </div>

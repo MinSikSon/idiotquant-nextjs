@@ -46,13 +46,16 @@ import { useAttendance } from "@/components/attendance";
 import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
+import { HeroPanel } from "./components/HeroPanel";
+import { RelicFound, SkillToast } from "./components/RelicFound";
+import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
-import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, alwaysActiveRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, recipeTitle, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -462,6 +465,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? alwaysActiveRecipe(sharedDiscovery.recipe) : null);
     const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; recipes: DiscoveryRecipe[] }>({ country: null, recipes: [] });
     const resultsRef = useRef<HTMLDivElement>(null);
+    const [resultsOpen, setResultsOpen] = useState(false);
+    const [spoils, setSpoils] = useState<Spoils>({ relics: [] });
     const [bothMarkets, setBothMarkets] = useState(false);
     const [choosingMarket, setChoosingMarket] = useState(false);
     const previewVisible = useSyncExternalStore(subscribePreviewWidth, () => window.matchMedia(PREVIEW_QUERY).matches, () => false);
@@ -1126,16 +1131,18 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
             if (saved?.path !== returnPath) return;
             if (Number.isFinite(saved.count)) setDisplayCount(Math.max(DAILY_PAGE_SIZE, saved.count));
+            if (Number.isFinite(saved.sheet)) setResultsOpen(true);
             const frame = requestAnimationFrame(() => {
                 try { sessionStorage.removeItem(key); } catch {  }
                 window.scrollTo(0, Number(saved.y) || 0);
+                if (resultsRef.current) resultsRef.current.scrollTop = Number(saved.sheet) || 0;
             });
             return () => cancelAnimationFrame(frame);
         } catch {  }
     }, [isLoading, returnPath]);
 
     const openStockDetails = (ticker: string, name: string, market: 'KR' | 'US' = country) => {
-        try { sessionStorage.setItem('screener:return-position', JSON.stringify({ path: returnPath, y: window.scrollY, count: displayCount })); }
+        try { sessionStorage.setItem('screener:return-position', JSON.stringify({ path: returnPath, y: window.scrollY, count: displayCount, ...resultsOpen && { sheet: resultsRef.current?.scrollTop } })); }
         catch {  }
         router.push(analysisHref(market === 'US' ? ticker : name, returnPath));
     };
@@ -1167,6 +1174,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             recipes: [...trail.country === country && trail.recipes.length ? trail.recipes : [draftRecipe], recipe].slice(-RACE_STEPS),
         }));
         setDraftRecipe(recipe);
+        if (recipe.progression) setSpoils(spoilsOf(draftRecipe, recipe));
     };
     const stockActions: StockResultActions = { openDetails: openStockDetails, toggleComparison: isAdmin ? toggleComparison : undefined };
     const ChartRow = viewMode === 'valuation' ? StockValuationRow : StockRatioRow;
@@ -1365,11 +1373,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             setAppliedRecipe(discoveryRecipeFor(market, draftRecipe));
         }
         setDisplayCount(DAILY_PAGE_SIZE);
+        setResultsOpen(true);
         requestAnimationFrame(() => {
             const result = resultsRef.current;
             if (!result) return;
             result.focus({ preventScroll: true });
-            result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            if (getComputedStyle(result).position === 'fixed') result.scrollTop = 0;
+            else result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
     };
 
@@ -1392,6 +1402,18 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         else applyRecipe();
     };
     const marketLabel = (market: 'KR' | 'US') => t(market === 'KR' ? "kr" : "us");
+    const marketSelect = (
+        <select aria-label={t("selectMarket")} className={styles.marketSelect} value={bothMarkets ? 'both' : country} onChange={({ target: { value } }) => {
+            setBothMarkets(value === 'both');
+            if (value !== 'both') changeMarket(value as 'KR' | 'US');
+        }}>
+            {(['KR', 'US'] as const).map(market => <option key={market} value={market}>{marketLabel(market)}</option>)}
+            <option value="both">{discoveryText('marketBoth')}</option>
+        </select>
+    );
+    const draftCounts = previewMarkets.map(market => market.total);
+    const draftCount = draftCounts.some(total => total === null) ? null : discoveryText('starCountAfter', { count: draftCounts.reduce<number>((sum, total) => sum + total!, 0) });
+    const resultsSheet = !!(discovery && draftRecipe.progression && appliedRecipe && !appliedProgressionIneligible);
 
     return (
         <Tooltip.Provider delayDuration={300}>
@@ -1430,7 +1452,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     )
                 )}
                 share={discoveryOverBudget ? undefined : { path: sharePath }}
-                mobileShareButton={!!(discovery && draftRecipe.progression)}
                 actions={<>
                     <button type="button" onClick={handleRefresh} disabled={isLoading || isRefreshing} className={PAGE_ACTION_CLS}>
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
@@ -1525,13 +1546,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>}
                 <div className={styles.discoveryLayout}>
                     <div className={styles.discoveryToolbar}>
-                        <select aria-label={t("selectMarket")} className={styles.marketSelect} value={bothMarkets ? 'both' : country} onChange={({ target: { value } }) => {
-                            setBothMarkets(value === 'both');
-                            if (value !== 'both') changeMarket(value as 'KR' | 'US');
-                        }}>
-                            {(['KR', 'US'] as const).map(market => <option key={market} value={market}>{marketLabel(market)}</option>)}
-                            <option value="both">{discoveryText('marketBoth')}</option>
-                        </select>
                         <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
                             {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
                                 onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
@@ -1546,11 +1560,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        ranking={ranking}
+                        ranking={ranking} market={marketSelect}
                         guideRequest={buildGuideRequest} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
-                        <DiscoveryRecords country={country} recipe={draftRecipe} points={points} attendance={isLoggedIn ? attendance : null}
-                            signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
+                        {draftRecipe.progression
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} title={recipeTitle(draftRecipe, discoveryText, strategyText)} count={draftCount}
+                                attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
+                            : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
                         <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
                             onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
                             initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
@@ -1559,6 +1575,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
+                    {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(({ relics }) => ({ relics }))} />}
+                    {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
+                        onKeep={() => setSpoils(({ relics, skill }) => ({ relics: relics.slice(1), skill }))} />}
                     {choosingMarket && <>
                         <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
                         <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}
@@ -2194,11 +2213,17 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             )}
 
 
+            {resultsSheet && resultsOpen && <div className={styles.resultsDim} onClick={() => setResultsOpen(false)} aria-hidden="true" />}
             <div ref={resultsRef} tabIndex={discovery ? -1 : undefined}
                 aria-label={discovery ? discoveryText('results') : undefined} role={discovery ? 'region' : undefined}
                 className={cn('service-container pt-2 sm:pt-4 pb-20', styles.discoveryResults)}
+                data-sheet={resultsSheet ? (resultsOpen ? 'open' : 'closed') : undefined}
+                onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) setResultsOpen(false); }}
                 hidden={discovery ? !appliedRecipe || appliedProgressionIneligible : filterMethod !== 'manual'}>
 
+                {resultsSheet && <SheetHead className={styles.resultsHead} closeLabel={discoveryText('close')} onClose={() => setResultsOpen(false)}>
+                    <h2>{discoveryText('results')}</h2>
+                </SheetHead>}
 
                 {isLoading && (
                     <div role="status" className="flex flex-col items-center justify-center py-24 gap-4">
@@ -2253,7 +2278,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 {!isLoading && appliedRecipe?.progression && <div className="mb-3">
                     <BuildCard country={country} recipe={appliedRecipe}
                         meta={[marketLabel(country), discoveryText('buildPoints', { points: recipePoints(appliedRecipe) }), formattedDate].filter(Boolean).join(' · ')}
-                        action={<button type="button" onClick={() => window.scrollTo({ top: 0 })}>{discoveryText('edit')}</button>} />
+                        action={<button type="button" onClick={() => { setResultsOpen(false); window.scrollTo({ top: 0 }); }}>{discoveryText('edit')}</button>} />
                 </div>}
                 {resultsOutdated && <p className="mb-2 text-sm text-[var(--service-muted)]">{discoveryText('reapply')}</p>}
                 {!isLoading && filteredList.length > 0 && (
