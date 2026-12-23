@@ -64,16 +64,17 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  max-width: 50%;
+  max-width: calc(50% - 6px);
 }
 
-.board .cards .sky {
+.board .cards .land {
   position: absolute;
-  right: 44px;
-  bottom: 12px;
-  width: 140px;
-  height: 104px;
-  overflow: hidden;
+  inset: 0 0 0 auto;
+  width: 50%;
+  height: 100%;
+  border-left: 1.5px solid var(--service-edge-border);
+  border-radius: 0 12.5px 12.5px 0;
+  background: #0d0e12;
 }
 
 .stock {
@@ -135,11 +136,3 @@
 
 .strip > * + * { border-left: 1px solid var(--service-line); }
 .strip > *:active { background: var(--service-soft); }
-
-.board .cards .build .sky { --sky-paper: var(--service-panel); }
-
-.board .cards .build[aria-current="page"] .sky {
-  --sky-ink: var(--service-action-ink);
-  --sky-dim: rgb(0 0 0 / 24%);
-  --sky-paper: var(--service-action);
-}
