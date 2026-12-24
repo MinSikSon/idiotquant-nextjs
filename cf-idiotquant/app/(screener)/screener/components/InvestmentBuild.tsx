@@ -11,7 +11,11 @@ import {
     BUILD_MAX_POINTS, BUILD_POINTS, BUILD_TREES, EMPTY_BUILD, SKILLS, buildCode, buildFilters, canRaise, funnelSteps, isUnlocked, lower, maxLevel, raise,
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
+import type { SaveState } from '../savedBuild';
+import { ShareSheet } from './ShareSheet';
 import { SheetHead } from './SheetHead';
+import { ToolSheet } from './ToolSheet';
+import sheet from './toolSheet.module.css';
 import type { BuildResets } from './useBuildResets';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
@@ -85,6 +89,8 @@ export type BuildEditorOptions = {
     funnel: (build: Build) => { label: string; count: number | null }[];
     onReset?: () => void;
     resets?: BuildResets;
+    resetPreview?: ReactNode;
+    sharePreview?: ReactNode;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -94,7 +100,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingBar }: {
+    applyLabel, applyState, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingBar }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     countFor: (build: Build, full?: ConditionId) => number | null;
@@ -102,11 +108,12 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     onBuildChange?: (build: Build) => void;
     onSharePathChange?: (path?: string) => void;
     applyLabel?: string;
+    applyState?: SaveState;
     countLabel?: string;
     marketCountFor?: (build: Build, full?: ConditionId) => MarketCount[];
     droppedFor?: (from: Build, to: Build, full: ConditionId) => DroppedStocks;
     barExtra?: ReactNode;
-    keystone?: ReactNode;
+    keystone?: (askReset?: () => void) => ReactNode;
     onCountsClick?: () => void;
     countsLabel?: string;
     countCap?: number;
@@ -138,6 +145,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     const skillPanel = useRef<HTMLDivElement>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [copied, setCopied] = useState(false);
+    const [sharing, setSharing] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [drop, setDrop] = useState<Drop | null>(null);
     const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
@@ -238,6 +246,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
     const resets = editor?.onReset && editor.resets;
+    const resetBlocked = !resets || spent <= 0 || (!overBudget && !resets.left);
     const confirmReset = async () => {
         if (!editor?.onReset || !resets) return;
         setReset('busy');
@@ -280,7 +289,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
         {resets && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-            disabled={spent <= 0 || (!overBudget && !resets.left)}
+            data-tool="reset" aria-haspopup="dialog" aria-expanded={reset !== null} disabled={resetBlocked}
             aria-label={resets.left === null ? t('reset') : t('resetLabel', { count: resets.left })} title={t('resetHint')}
             onClick={() => setReset('confirm')}><RotateCcw size={20} aria-hidden="true" className={styles.resetIcon} /><span className={styles.resetLabel}>{t('reset')}</span>{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
     </>;
@@ -292,7 +301,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    const shareButton = <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{map && (copied ? <Check size={20} aria-hidden="true" className={styles.shareIcon} /> : <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />)}<span>{copied ? t('copied') : t('share')}</span></button>;
+    const shareButton = <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} data-tool="share" aria-haspopup={map && 'dialog'} aria-expanded={map && sharing} onClick={() => map ? setSharing(true) : void share()}>{map && <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />}<span>{copied ? t('copied') : t('share')}</span></button>;
 
     return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-map={map ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
@@ -303,7 +312,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
                 : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
         </header>
-        {keystone}
+        {keystone?.(resets && !resetBlocked ? () => setReset('confirm') : undefined)}
 
         {map ? <div ref={guideStep === 1 ? scrollToSpot : undefined} className={`${styles.map} ${spot(1) ?? ''}`}>{map(setSelected)}</div> : <>
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
@@ -415,8 +424,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
                 {shareButton}
-                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
-                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></> : applyLabel ?? t('apply')}</button>
+                <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked} aria-disabled={!!applyState || undefined} data-state={applyState}
+                    onClick={() => !applyState && onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <span aria-live="polite"><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></span> : applyLabel ?? t('apply')}</button>
             </div>}
         </div>
 
@@ -528,22 +537,18 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             </div>
         </>}
 
-        {resets && reset && <>
-            <div className={styles.dim} onClick={() => setReset(null)} aria-hidden="true" />
-            <div role="dialog" aria-modal="true" aria-labelledby="build-reset-title" className={styles.sheet}>
-                <SheetHead className={styles.sheetHead} closeLabel={t('close')} onClose={() => setReset(null)}>
-                    <h3 id="build-reset-title">{t('resetTitle')}</h3>
-                </SheetHead>
-                <p className={styles.desc}>{t('resetBody', { points: spent })}<br />
-                    {overBudget ? t('resetFree') : t('resetUses', { left: resets.left ?? 0, next: Math.max(0, (resets.left ?? 0) - 1) })}</p>
-                {reset === 'failed' && <p className={styles.desc} role="alert">{t('resetFailed')}</p>}
-                <div className={styles.sheetActions}>
-                    <button type="button" className="service-button min-h-12 flex-1 px-5 text-base font-semibold" onClick={() => setReset(null)}>{t('cancel')}</button>
-                    <button type="button" className="service-button min-h-12 flex-1 bg-brand px-5 text-base font-semibold text-brand-on"
-                        disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t('reset')}</button>
-                </div>
+        {sharing && <ShareSheet t={t} path={sharePath} title={buildName} preview={editor?.sharePreview} onClose={() => setSharing(false)} />}
+        {resets && reset && <ToolSheet title={t('resetTitle')} closeLabel={t('close')} anchor='[data-tool="reset"]' onClose={() => setReset(null)}>
+            <p className={sheet.quiet}>{t('resetBody', { points: spent })}</p>
+            {editor?.resetPreview}
+            <p className={sheet.quiet}>{overBudget ? t('resetFree') : t('resetUses', { left: resets.left ?? 0, next: Math.max(0, (resets.left ?? 0) - 1) })}</p>
+            {reset === 'failed' && <p role="alert">{t('resetFailed')}</p>}
+            <div className={sheet.actions}>
+                <button type="button" className="service-button" onClick={() => setReset(null)}>{t('keepBuild')}</button>
+                <button type="button" className={`service-button ${sheet.danger}`} data-busy={reset === 'busy' || undefined}
+                    disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t(reset === 'busy' ? 'resetting' : 'reset')}</button>
             </div>
-        </>}
+        </ToolSheet>}
 
         {guideStep !== null && <>
             <div className={styles.guideDim} aria-hidden="true" />

@@ -48,8 +48,8 @@ export type LandMapLabels = {
 };
 
 const sheetCover = (map: HTMLElement) => {
-    const sheet = map.closest('[data-map]')?.querySelector('[aria-modal="true"]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
-    return sheet && sheet.left < box.right && sheet.right > box.left ? Math.max(0, box.bottom - sheet.top) : 0;
+    const sheet = map.closest('[data-map]')?.querySelector('dialog[open]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
+    return sheet && sheet.bottom >= window.innerHeight ? Math.max(0, box.bottom - sheet.top) : 0;
 };
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
 const familyTop = (condition: ConditionId) => STAR_NODES.filter(node => node.condition === condition).map(node => landCenter(node.id))

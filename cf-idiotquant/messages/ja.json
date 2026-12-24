@@ -1658,13 +1658,8 @@
     "verified": "認証済み",
     "pending": "認証待ち",
     "reverify": "再認証が必要",
-    "build": "投資ビルド",
-    "noBuild": "保存したビルドなし",
-    "market": "市場",
     "marketKR": "国内",
     "marketUS": "米国",
-    "schedule": "配信",
-    "scheduleValue": "毎日午前9時（韓国時間）· 上位{count}銘柄",
     "note": "投資ビルドを保存すると、次のメールから変更した条件が適用されます。",
     "buildMissing": "投資ビルドを保存するまで銘柄メールの配信を休みます。",
     "subscribe": "購読する",
@@ -1687,7 +1682,9 @@
     "unsubscribed": "購読を解除しました。",
     "verifySent": "認証メールを送りました。リンクを開いてアドレスを確認してください。",
     "confirmed": "受信アドレスを認証しました。",
-    "short": "メール"
+    "short": "メール",
+    "summary": "毎日午前9時（韓国時間）に、保存したビルド「{build}」（{market}）の上位{count}銘柄を送ります。",
+    "picksNow": "今送るとこの銘柄です"
   },
   "investmentBuild": {
     "dropped": "−{count} 脱落",
@@ -1898,7 +1895,14 @@
     "resetBody": "基本戦略だけ残して、追加した{points}ポイントを戻します。",
     "resetUses": "今日のリセット残り回数が{left}回から{next}回になります。",
     "resetFree": "ポイント上限を超えたビルドなので、今回のリセットは回数を使いません。",
-    "resetFailed": "リセットできませんでした。今日の回数を使い切ったか、接続が切れました。"
+    "resetFailed": "リセットできませんでした。今日の回数を使い切ったか、接続が切れました。",
+    "shareTitle": "ビルドを共有",
+    "copyLink": "リンクをコピー",
+    "copyDone": "コピーしました",
+    "copyFailed": "リンクをコピーできませんでした。もう一度お試しください。",
+    "send": "送る",
+    "keepBuild": "そのままにする",
+    "resetting": "リセット中…"
   },
   "planPicker": {
     "startFreeMail": "無料でメールを受け取る",
@@ -7505,7 +7509,7 @@
     "keystoneTake": "{points}Pで占領",
     "keystoneTaken": "占領済みのキーストーン · リセットでのみ外せます",
     "keystoneOther": "すでに{name}を占領しています。キーストーンはビルドに1つだけです。",
-    "keystoneLocked": "ロックされる系統の土地を占領しているため選べません。リセット後に選べます。",
+    "keystoneLocked": "リセットしてこの土地を手放すと選べます。",
     "keystonePoints": "ポイントが足りません。{points}ポイント必要です。",
     "keystoneUnreachable": "ロックされる土地を通らずにはこのキーストーンに届きません。",
     "keystoneLockReason": "{name}キーストーンでロック中です。リセットでのみ解除できます。",
@@ -7571,7 +7575,7 @@
     "conditionDecrease": "適用レベルを下げる",
     "conditionOff": "未適用",
     "appliedCondition": "適用条件",
-    "resetBody": "占領した土地をすべて手放して{points}ポイントを戻します。適用条件も最初に戻ります。",
+    "resetBody": "この土地をすべて手放し、使った{points}ポイントを戻します。",
     "resetHint": "占領した土地をすべて手放して、最初からやり直します。",
     "faqBuildQuestion": "投資ビルドで銘柄をどう探しますか？",
     "faqBuildAnswer": "土地を選ぶと条件と費用を確認できます。占領した土地の条件は常に適用され、戦略の条件をすべて満たすと遺物を獲得します。",
@@ -7834,7 +7838,6 @@
     "faqResultsQuestion": "スクリーニング結果のどこを確認すべきですか？",
     "marketBoth": "両方",
     "saveBuild": "ビルドを保存",
-    "buildSaved": "ビルドをアカウントに保存しました。",
     "saveFailed": "ビルドを保存できませんでした。もう一度お試しください。",
     "previewMarketTotal": "{count}銘柄",
     "previewMarketAll": "{market}をすべて見る",
@@ -8099,7 +8102,13 @@
     "liveTop": "現在の上位{count}銘柄",
     "liveLeaving": "{leaving, plural, =0 {上位{count}銘柄はそのままです} other {上位{count}銘柄のうち#銘柄が外れます}}",
     "liveAll": "すべて {count} ›",
-    "myConditions": "自分の条件"
+    "myConditions": "自分の条件",
+    "savingBuild": "保存中…",
+    "savedBuild": "✓ 保存しました",
+    "unchangedBuild": "保存済み",
+    "savedHint": "次回はこの土地から続けられます",
+    "keystoneBlocking": "妨げている土地 {count}か所",
+    "keystoneReset": "リセットを確認"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Mail } from 'lucide-react';
@@ -11,7 +11,9 @@ import { buildWords } from '../buildWords';
 import { discoveryTitle, readDiscoveryCode } from '../discovery';
 import type { SavedScreenerBuild } from '../savedBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
-import { SheetHead } from './SheetHead';
+import { StockTable, type PreviewMarket, type PreviewStock } from './StockTable';
+import { ToolSheet } from './ToolSheet';
+import sheet from './toolSheet.module.css';
 import styles from '../screener.module.css';
 
 export type MailingSettings = {
@@ -28,10 +30,13 @@ type Status = { message: string; error: boolean };
 
 const TEST_POLL_LIMIT = 600_000;
 
-export function MailingButton({ signedIn, settings, saved, onSettings, onReload, initialOpen, confirmToken, onSettled }: {
+export function MailingButton({ signedIn, settings, saved, unsaved, picks, onOpenStock, onSettings, onReload, initialOpen, confirmToken, onSettled }: {
     signedIn: boolean;
     settings: MailingSettings | null | undefined;
     saved: SavedScreenerBuild | null;
+    unsaved: boolean;
+    picks: PreviewMarket[];
+    onOpenStock: (country: PreviewMarket['country'], stock: PreviewStock) => void;
     onSettings: (settings: MailingSettings) => void;
     onReload: () => void;
     initialOpen: boolean;
@@ -42,7 +47,7 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
     const locale = useLocale();
     const discoveryText = useDiscoveryText();
     const strategyText = useStrategyText();
-    const dialog = useRef<HTMLDialogElement | null>(null);
+    const [open, setOpen] = useState(initialOpen);
     const [email, setEmail] = useState<string | null>(null);
     const [pending, setPending] = useState<Action | null>(null);
     const [status, setStatus] = useState<Status | null>(null);
@@ -50,6 +55,7 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
     const stopPolling = useRef<() => void>(() => {});
 
     const subscribed = Boolean(settings?.recipient && !settings.recipientNeedsVerification);
+    const settled = subscribed || !!settings?.pendingRecipient;
     const address = email ?? settings?.pendingRecipient ?? settings?.recipient ?? settings?.accountEmail ?? '';
     const savedBuild = saved && readDiscoveryCode(saved.code);
     const buildName = savedBuild && discoveryTitle(savedBuild.recipe.build,
@@ -57,13 +63,9 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
         tree => buildWords(discoveryText, savedBuild.country).tree(tree).label, discoveryText('unnamed'));
     const markets = saved && (saved.view === 'both' ? ['KR', 'US'] as const : [saved.view]);
 
-    const attach = useCallback((element: HTMLDialogElement | null) => {
-        dialog.current = element;
-        if (element && initialOpen && !element.open) element.showModal();
-        if (!element) stopPolling.current();
-    }, [initialOpen]);
+    useEffect(() => () => stopPolling.current(), []);
     const close = () => {
-        dialog.current?.close();
+        setOpen(false);
         onSettled();
     };
 
@@ -127,62 +129,55 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
     const busy = pending !== null;
 
     return <>
-        <button type="button" className={styles.mailToggle} data-on={subscribed} aria-haspopup="dialog"
-            aria-label={subscribed ? `${t('open')} · ${t('verified')}` : t('open')} onClick={() => dialog.current?.showModal()}>
+        <button type="button" className={styles.mailToggle} data-on={subscribed} data-tool="mail" aria-haspopup="dialog" aria-expanded={open}
+            aria-label={subscribed ? `${t('open')} · ${t('verified')}` : t('open')} onClick={() => setOpen(true)}>
             <span className={styles.mailIcon}><Mail size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={styles.toolLabel}>{t('short')}</span>
         </button>
-        <dialog ref={attach} className={styles.ticketDialog} aria-labelledby="mailing-dialog-title"
-            onClick={event => { if (event.target === event.currentTarget) close(); }} onClose={onSettled}>
-            <form className={styles.ticketDialogInner} onSubmit={submit}>
-                <SheetHead className={styles.ticketDialogHead} closeLabel={t('close')} onClose={close}>
-                    <h2 id="mailing-dialog-title">{t('title')}</h2>
-                </SheetHead>
-                {!signedIn ? <>
-                    <p className={styles.mailNote}>{t('signInHint')}</p>
-                    <Link href={`/login?${new URLSearchParams({ callbackUrl: '/screener?mailing=1' })}`}
-                        className="service-button flex min-h-11 items-center justify-center bg-brand px-4 text-sm font-bold text-brand-on">{t('signIn')}</Link>
-                </> : settings === null ? <div className={styles.mailStatus}>
-                    <p role="alert">{t('loadError')}</p>
-                    <button type="button" className={styles.actionQuiet} onClick={onReload}>{t('reload')}</button>
-                </div> : <>
-                    <dl className={styles.mailRows}>
-                        <dt>{t('recipient')}</dt>
-                        <dd>{subscribed || settings?.pendingRecipient
-                            ? settings?.pendingRecipient ?? settings?.recipient
-                            : <input aria-label={t('emailLabel')} name="email" type="email" required maxLength={254} autoComplete="email"
-                                value={address} disabled={busy || !settings} onChange={event => setEmail(event.target.value)} />}
-                            {stateLabel && <span className={styles.mailState} data-state={state}>{stateLabel}</span>}
-                        </dd>
-                        <dt>{t('build')}</dt>
-                        <dd>{buildName ?? t('noBuild')}</dd>
-                        <dt>{t('market')}</dt>
-                        <dd>{markets ? markets.map(market => t(`market${market}`)).join(' · ') : '—'}</dd>
-                        <dt>{t('schedule')}</dt>
-                        <dd>{t('scheduleValue', { count: MAILING_PICKS_PER_MARKET })}</dd>
-                    </dl>
-                    <p className={styles.mailNote}>{saved ? t('note') : t('buildMissing')}</p>
-                    {settings?.pendingRecipient && <p className={styles.mailNote}>{settings.cloudflarePending ? t('pendingCloudflare') : t('pendingLink')}</p>}
-                    <div className={styles.mailActions}>
-                        {token ? <button type="button" disabled={busy} onClick={() => void run('confirm')}
-                            className="service-button min-h-11 bg-brand px-4 text-sm font-bold text-brand-on disabled:opacity-50">{t('confirm')}</button>
-                        : settings?.pendingRecipient && settings.cloudflarePending ? <button type="button" disabled={busy} onClick={() => void run('check-verification')}
-                            className="service-button min-h-11 px-4 text-sm font-semibold disabled:opacity-50">{t('checkVerification')}</button>
-                        : subscribed ? <button type="button" disabled={busy} onClick={() => void run('send-now')}
-                            className="service-button inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-semibold disabled:opacity-50">
-                            <Mail size={16} aria-hidden="true" />{pending === 'send-now' ? t('requesting') : t('sendTest')}
-                        </button>
-                        : <button type="submit" disabled={busy || !settings}
-                            className="service-button min-h-11 bg-brand px-4 text-sm font-bold text-brand-on disabled:opacity-50">{t('subscribe')}</button>}
-                        {(subscribed || settings?.pendingRecipient || settings?.recipientNeedsVerification) && <button type="button" disabled={busy}
-                            onClick={() => void run('unsubscribe')} className={styles.actionQuiet}>{t('unsubscribe')}</button>}
+        {open && <ToolSheet title={t('title')} closeLabel={t('close')} anchor='[data-tool="mail"]' onClose={close} onSubmit={submit}>
+            {!signedIn ? <>
+                <p className={sheet.quiet}>{t('signInHint')}</p>
+                <Link href={`/login?${new URLSearchParams({ callbackUrl: '/screener?mailing=1' })}`}
+                    className="service-button flex min-h-12 items-center justify-center bg-brand px-4 text-brand-on">{t('signIn')}</Link>
+            </> : settings === null ? <>
+                <p role="alert">{t('loadError')}</p>
+                <div className={sheet.actions}><button type="button" className="service-button" onClick={onReload}>{t('reload')}</button></div>
+            </> : <>
+                <p className={sheet.quiet}>{markets ? t('summary', { build: buildName ?? '', market: markets.map(market => t(`market${market}`)).join(' · '), count: MAILING_PICKS_PER_MARKET }) : t('buildMissing')}</p>
+                {picks.length > 0 && <div>
+                    <p className={sheet.quiet}>{t('picksNow')}</p>
+                    {picks.map(market => <div key={market.country}>
+                        {picks.length > 1 && <h3 className={sheet.market}>{market.label}</h3>}
+                        <StockTable t={discoveryText} market={market} onOpen={(country, stock) => { close(); onOpenStock(country, stock); }} />
+                    </div>)}
+                </div>}
+                {unsaved && <p className={sheet.quiet}>{t('note')}</p>}
+                {settled ? <p className={sheet.recipient}>
+                    <span className={sheet.quiet}>{t('recipient')}</span> {settings?.pendingRecipient ?? settings?.recipient}
+                    {stateLabel && <span className={styles.mailState} data-state={state}>{stateLabel}</span>}
+                </p> : <div>
+                    <p className={sheet.quiet}>{t('recipient')}{stateLabel && <span className={styles.mailState} data-state={state}>{stateLabel}</span>}</p>
+                    <div className={sheet.field}>
+                        <input aria-label={t('emailLabel')} name="email" type="email" required maxLength={254} autoComplete="email"
+                            value={address} disabled={busy || !settings} onChange={event => setEmail(event.target.value)} />
+                        {!token && <button type="submit" disabled={busy || !settings} data-busy={pending === 'subscribe' || undefined}
+                            className="service-button min-h-12 bg-brand px-3 text-brand-on">{t(pending === 'subscribe' ? 'requesting' : 'subscribe')}</button>}
                     </div>
-                    <div role="status" aria-live="polite" className={styles.mailStatus}>
-                        {status && !status.error && status.message}
-                    </div>
-                    {status?.error && <p role="alert" className={styles.mailStatus}>{status.message}</p>}
-                </>}
-            </form>
-        </dialog>
+                </div>}
+                {settings?.pendingRecipient && <p className={sheet.quiet}>{settings.cloudflarePending ? t('pendingCloudflare') : t('pendingLink')}</p>}
+                {(token || settled || settings?.recipientNeedsVerification) && <div className={sheet.actions}>
+                    {token ? <button type="button" disabled={busy} data-busy={pending === 'confirm' || undefined} onClick={() => void run('confirm')}
+                        className="service-button bg-brand text-brand-on">{t('confirm')}</button>
+                    : settings?.pendingRecipient && settings.cloudflarePending ? <button type="button" disabled={busy} data-busy={pending === 'check-verification' || undefined}
+                        onClick={() => void run('check-verification')} className="service-button">{t('checkVerification')}</button>
+                    : subscribed && <button type="button" disabled={busy} data-busy={pending === 'send-now' || undefined} onClick={() => void run('send-now')}
+                        className="service-button">{t(pending === 'send-now' ? 'requesting' : 'sendTest')}</button>}
+                    {(settled || settings?.recipientNeedsVerification) && <button type="button" disabled={busy} data-busy={pending === 'unsubscribe' || undefined}
+                        onClick={() => void run('unsubscribe')} className="service-button">{t('unsubscribe')}</button>}
+                </div>}
+                <p role="status" aria-live="polite">{status && !status.error && status.message}</p>
+                {status?.error && <p role="alert">{status.message}</p>}
+            </>}
+        </ToolSheet>}
     </>;
 }

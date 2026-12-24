@@ -15,15 +15,19 @@ import {
     KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
+import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
-import { ConditionRows } from './ConditionRows';
+import { ConditionRows, type ConditionRow } from './ConditionRows';
+import { LandCards } from './LandCards';
 import { LandMap, type LandState } from './LandMap';
 import { applyCountText, InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot } from './KeystoneSlot';
+import { LandSnapshot } from './LandSnapshot';
 import type { BuildResets } from './useBuildResets';
+import sheet from './toolSheet.module.css';
 
 const KEYSTONE_MARKS = { taken: 'on', ready: 'ready', points: 'off', other: 'blocked', locked: 'blocked', unreachable: 'blocked' } as const;
 
@@ -33,7 +37,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -44,6 +48,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     stocks?: ReactNode;
     onApply: () => void;
     applyLabel?: string;
+    applyState?: SaveState;
     onShowAll: () => void;
     selectedLand: StarNodeId | null;
     onSelectLand: (land: StarNodeId | null) => void;
@@ -122,10 +127,14 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     }
     const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
+    const shortName = (node: StarNode) => t(`land.labels.${node.condition}`, { value: levelLabel(node).match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '' });
     const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); onSelectLand(land as StarNodeId); };
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
     const switchCondition = (id: ConditionId, on: boolean) => onChange(applyDiscoveryLevel(recipe, id, on ? conditionLevel(recipe.build, id) : 0));
     const conditions = star ? castleBuildings(country, recipe).map(({ land, skill, level, on }) => ({ land, condition: skill.id, name: words.levelLabel(skill, level - 1), on, limit: conditionLimit(skill.id) })) : [];
+    const cardsOf = (rows: ConditionRow[]) => rows.map(row => ({ land: row.land, name: shortName(starNode(row.land as StarNodeId)) }));
+    const lostCards = [...cardsOf(conditions), ...recipe.keystone ? [{ land: keystoneLand(recipe.keystone), name: keystoneName(recipe.keystone) }] : []];
+    const totalAfterReset = star ? totalFor(PROGRESSION_RECIPE) : null;
     const savesInCastle = !!applyLabel && !mobile;
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
         <h3 id="land-title">{words.levelLabel(selectedSkill, selected.level - 1)}</h3>
@@ -154,8 +163,9 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
         applyLabel={applyLabel}
+        applyState={applyState}
         pendingLeft={nextLeft}
-        barExtra={star && <p className={styles.barHint}>{t('land.start')}</p>}
+        barExtra={star && <p className={styles.barHint}>{t(applyState === 'saved' ? 'savedHint' : 'land.start')}</p>}
         stocks={mobile && stocks}
         conditions={star && (conditions.length > 0
             ? <ConditionRows t={t} rows={conditions} onPick={pickLand} onSwitch={switchCondition} />
@@ -164,8 +174,9 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             {landInfo}
             <div className={styles.takeActions}>{closeLand}{takeLand}</div>
         </div>}
-        keystone={recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
-            open={keystoneOpen} onOpen={id => { onSelectLand(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))} />}
+        keystone={askReset => recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
+            open={keystoneOpen} onOpen={id => { onSelectLand(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))}
+            blocking={id => cardsOf(conditions.filter(row => KEYSTONES[id].locks.includes(row.condition)))} onReset={askReset} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
         map={star ? () => <>
@@ -189,7 +200,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             labels={{
                 map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'),
                 condition: id => words.icon(id),
-                short: node => t(`land.labels.${node.condition}`, { value: levelLabel(node).match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '' }),
+                short: shortName,
                 node: (node, state) => landLabel(levelLabel(node), state),
                 keystoneName,
                 keystone: (id, state) => landLabel(keystoneName(id), state),
@@ -197,7 +208,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             {castleOpen && <CastleSheet t={t} title={t('castle.lands', { count: recipePoints(recipe) })} count={total === null || !savesInCastle ? null : t('starCountAfter', { count: total })}
                 rows={conditions}
                 applyLabel={savesInCastle ? applyLabel : applyCountText(t, locale, countFor(recipe), marketCountFor?.(recipe))}
-                applyDisabled={blocked || available < 0 || total === null}
+                applyDisabled={(savesInCastle && !!applyState) || blocked || available < 0 || total === null}
                 onApply={() => { setCastleOpen(false); if (savesInCastle) onApply(); else onShowAll(); }}
                 onSwitch={switchCondition}
                 onPick={pickLand} onClose={() => setCastleOpen(false)} />}
@@ -222,6 +233,17 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             signupBonus,
             onReset: recipe.progression ? () => { onSelectLand(null); onChange({ ...PROGRESSION_RECIPE }); } : undefined,
             resets,
+            resetPreview: star && <>
+                <LandCards lands={lostCards} lost />
+                {total !== null && totalAfterReset !== null && <p className={`tabular-nums ${styles.starCountChange}`}><span>{total.toLocaleString(locale)} → <b>{t('starCountAfter', { count: totalAfterReset })}</b></span></p>}
+            </>,
+            sharePreview: star && <>
+                <LandSnapshot country={country} recipe={recipe} width={340} height={170} labels className={sheet.picture} />
+                <div>
+                    <strong>{recipeTitle(recipe, t, strategyText)}</strong>
+                    <p className={sheet.quiet}>{[...conditions.map(row => row.name), ...total === null ? [] : [t('starCountAfter', { count: total })]].join(' · ')}</p>
+                </div>
+            </>,
             earnedPoints: recipe.progression ? build => progressionRewards({ ...recipe, build }).earned : undefined,
             title: build => recipeTitle({ ...recipe, build }, t, strategyText),
             sharePath: build => `/build?r=${discoveryCode(country, { ...recipe, build })}`,

@@ -1658,13 +1658,8 @@
     "verified": "Verified",
     "pending": "Awaiting verification",
     "reverify": "Needs re-verification",
-    "build": "Investment build",
-    "noBuild": "No saved build",
-    "market": "Markets",
     "marketKR": "Korea",
     "marketUS": "US",
-    "schedule": "Delivery",
-    "scheduleValue": "Daily at 9 AM KST · top {count} stocks",
     "note": "Changes apply from the next mail once you save your investment build.",
     "buildMissing": "Stock mail is paused until you save an investment build.",
     "subscribe": "Subscribe",
@@ -1687,7 +1682,9 @@
     "unsubscribed": "You've unsubscribed.",
     "verifySent": "Verification email sent. Open its link to confirm your address.",
     "confirmed": "Your address is verified.",
-    "short": "Mail"
+    "short": "Mail",
+    "summary": "Every day at 9 a.m. KST we send the top {count} stocks from your saved build “{build}” ({market}).",
+    "picksNow": "If we sent it now"
   },
   "investmentBuild": {
     "dropped": "−{count} dropped",
@@ -1898,7 +1895,14 @@
     "resetBody": "Keep only the base strategy and get back the {points} points you added.",
     "resetUses": "Resets left today go from {left} to {next}.",
     "resetFree": "This build is over the point limit, so this reset is free.",
-    "resetFailed": "Couldn't reset. You may be out of resets for today, or the connection dropped."
+    "resetFailed": "Couldn't reset. You may be out of resets for today, or the connection dropped.",
+    "shareTitle": "Share this build",
+    "copyLink": "Copy link",
+    "copyDone": "Copied",
+    "copyFailed": "Couldn't copy the link. Try again.",
+    "send": "Send",
+    "keepBuild": "Keep it",
+    "resetting": "Resetting…"
   },
   "planPicker": {
     "startFreeMail": "Get the free email",
@@ -7505,7 +7509,7 @@
     "keystoneTake": "Capture for {points}P",
     "keystoneTaken": "Keystone captured · only a reset removes it",
     "keystoneOther": "You already captured {name}. A build holds only one keystone.",
-    "keystoneLocked": "You hold lands in a branch this keystone locks. Reset first to capture it.",
+    "keystoneLocked": "Reset to give these lands up before you capture it.",
     "keystonePoints": "Not enough points. You need {points} points.",
     "keystoneUnreachable": "This keystone can't be reached without crossing the lands it locks.",
     "keystoneLockReason": "Locked by the {name} keystone. Only a reset unlocks it.",
@@ -7571,7 +7575,7 @@
     "conditionDecrease": "Decrease applied level",
     "conditionOff": "Off",
     "appliedCondition": "Applied condition",
-    "resetBody": "Give up every land and get back {points} points. Applied conditions return to the start too.",
+    "resetBody": "You give up all these lands and get back the {points} points you spent.",
     "resetHint": "Give up every land and start over.",
     "faqBuildQuestion": "How do I find stocks with an investment build?",
     "faqBuildAnswer": "Select a land to see its condition and cost. The conditions of captured lands always apply, and meeting every condition of a strategy earns a relic.",
@@ -7834,7 +7838,6 @@
     "faqResultsQuestion": "What should I check in the screening results?",
     "marketBoth": "Both",
     "saveBuild": "Save build",
-    "buildSaved": "Build saved to your account.",
     "saveFailed": "Couldn't save the build. Please try again.",
     "previewMarketTotal": "{count} stocks",
     "previewMarketAll": "All {market}",
@@ -8099,7 +8102,13 @@
     "liveTop": "Top {count} now",
     "liveLeaving": "{leaving, plural, =0 {Top {count} stays the same} other {# of the top {count} drop out}}",
     "liveAll": "All {count} ›",
-    "myConditions": "My conditions"
+    "myConditions": "My conditions",
+    "savingBuild": "Saving…",
+    "savedBuild": "✓ Saved",
+    "unchangedBuild": "Saved",
+    "savedHint": "You pick up from here next time",
+    "keystoneBlocking": "{count, plural, one {# land is} other {# lands are}} in the way",
+    "keystoneReset": "Review a reset"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

@@ -37,3 +37,10 @@ export function readScreenerBuildSubmission(value: unknown): SavedScreenerBuild 
     const input = value as { generation?: unknown } | null;
     return input?.generation === SCREENER_BUILD_GENERATION ? readSavedScreenerBuild(value) : null;
 }
+
+export type SaveState = 'saving' | 'saved' | 'unchanged';
+
+export function saveStateOf(progress: 'saving' | 'saved' | undefined, saved: SavedScreenerBuild | null, draft: SavedScreenerBuild): SaveState | undefined {
+    if (progress === 'saving') return progress;
+    return saved?.code === draft.code && saved.view === draft.view ? progress ?? 'unchanged' : undefined;
+}

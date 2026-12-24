@@ -764,6 +764,7 @@
 .ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
 .heroToggle { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--service-ink); font-weight: 750; }
 .heroBag, .discoveryPage[data-map] .mailIcon { display: grid; width: 48px; height: 44px; place-items: center; border: 2px solid #151515; border-radius: 0; background: var(--service-action); color: var(--service-action-ink); box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
+.discoveryPage[data-map] .mailToggle[aria-expanded="true"] .mailIcon { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
 .heroBag img { width: 30px; image-rendering: pixelated; }
 .ticketIcon { display: grid; width: 52px; height: 44px; place-items: center; background: var(--service-action); color: var(--service-action-ink); mask: radial-gradient(circle at left center, transparent 0 4px, #000 4.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, transparent 0 4px, #000 4.5px) right / 51% 100% no-repeat; border-radius: 7px; }
 .ticketToggle b { padding: 2px 6px; border-radius: 999px; background: var(--service-panel); color: var(--service-ink); font-size: .75rem; font-variant-numeric: tabular-nums; }
@@ -859,10 +860,12 @@
     .discoveryPage[data-map] .discoveryToolbar .actionQuiet { background: var(--service-panel); }
     .discoveryPage[data-map] .discoveryToolbar { position: absolute; top: 10px; left: 0; z-index: 5; flex-direction: column; align-items: flex-start; margin: 0; padding: 0 0 0 12px; }
     .discoveryPage[data-map] :is(.heroToggle, .mailToggle) { right: 10px; display: grid; align-content: center; justify-items: center; gap: 1px; width: 50px; min-width: 0; min-height: 50px; padding: 3px 0 0; border: 2px solid #151515; border-radius: 0; background: var(--service-panel); box-shadow: inset -2px -3px 0 rgb(0 0 0 / 14%), 0 2px 0 #151515; color: var(--service-ink); font-family: "Galmuri11", var(--font-sans); font-size: .6875rem; line-height: 1.3; }
-    .discoveryPage[data-map] :is(.heroToggle, .mailToggle):active { translate: 0 2px; box-shadow: none; }
+    .discoveryPage[data-map] :is(.heroToggle, .mailToggle):is(:active, [aria-expanded="true"]) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
+    .discoveryPage[data-map] .mailToggle[aria-expanded="true"] { background: var(--service-action); color: var(--service-action-ink); }
     .discoveryPage[data-map] .heroToggle { top: 10px; }
     .discoveryPage[data-map] .mailToggle { top: 68px; }
     .discoveryPage[data-map] :is(.heroBag, .mailIcon) { width: 24px; height: 22px; border: 0; background: none; box-shadow: none; color: inherit; }
+    .discoveryPage[data-map] .mailToggle[aria-expanded="true"] .mailIcon { translate: none; box-shadow: none; }
     .discoveryPage[data-map] .mailIcon svg { width: 20px; height: 20px; }
     .discoveryPage[data-map] .heroToggleLabel, .toolLabel { display: block; }
 }
@@ -877,19 +880,11 @@
 .mailToggle { display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; box-shadow: none; background: none; }
 .mailIcon { display: grid; width: 52px; height: 44px; place-items: center; border-radius: 7px; background: var(--service-action); color: var(--service-action-ink); }
 .mailToggle[data-on="true"]::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--service-canvas); border-radius: 50%; background: #16a34a; }
-.mailRows { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-top: 4px; }
-.mailRows dt, .mailRows dd { padding: 11px 0; border-bottom: 1px solid var(--service-line); font-size: .875rem; }
-.mailRows dt { padding-right: 16px; color: var(--service-muted); white-space: nowrap; }
-.mailRows dd { min-width: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
-.mailRows input { width: 100%; min-height: 40px; padding: 0 10px; border: 1.5px solid var(--service-ink); border-radius: 8px; background: var(--service-panel); color: var(--service-ink); font-weight: 600; text-align: right; }
 .mailState { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
 .mailState[data-state="verified"] { background: rgb(22 163 74 / 14%); color: #15803d; }
 .mailState[data-state="pending"] { border: 1px dashed var(--service-ink); color: var(--service-ink); }
 :global(.dark) .mailState[data-state="verified"] { color: #4ade80; }
 .mailNote { margin: 12px 0; color: var(--service-muted); font-size: .8125rem; line-height: 1.5; }
-.mailActions { display: flex; align-items: center; gap: 8px; }
-.mailActions > :first-child { flex: 1; }
-.mailStatus { margin-top: 10px; font-size: .875rem; overflow-wrap: anywhere; }
 @media (min-width: 1280px) { .mailToggle { position: relative; justify-self: start; } }
 .discoveryPreview { display: none; }
 :global(.desktop-workspace):has(.discoveryPage[data-map]) { --desktop-workspace-width: 100%; }
