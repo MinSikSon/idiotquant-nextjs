@@ -15,6 +15,7 @@ import type { SaveState } from '../savedBuild';
 import { ShareSheet } from './ShareSheet';
 import { SheetHead } from './SheetHead';
 import { ToolSheet } from './ToolSheet';
+import land from './land.module.css';
 import sheet from './toolSheet.module.css';
 import type { BuildResets } from './useBuildResets';
 import { buildWords, type BuildTranslate } from '../buildWords';
@@ -404,8 +405,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingBar || undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
-            <div className={styles.summary}>
+        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingBar || undefined} className={`${styles.result} ${pendingBar ? land.panel : ''} ${spot(2) ?? ''}`}>
+            <div className={map ? `${styles.summary} ${land.panel}` : styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
                 {conditions || <ol className={styles.funnel} aria-label={t('funnel')}>
@@ -417,7 +418,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                 </ol>}
             </div>
             {stocks}
-            {pendingBar ? <>{pendingBar}{shareButton}</> : <div className={styles.bar}>
+            {pendingBar ? <>{pendingBar}{shareButton}</> : <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
