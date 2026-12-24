@@ -394,7 +394,7 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const rows = buildPortfolioRows({
     holdings: balanceReady ? kiBalance.output1 ?? [] : [],
     capital: capitalReady ? krCapital : { stock_list: [] },
-    pending, tradingActive: tradingStatus.KR, isUs: false, exchangeRate: 0,
+    pending, tradingActive: tradingStatus.KR, isUs: false, exchangeRate: 0, totalAssetWon: totalEvalAmt,
     nameOf: ticker => KR_NAMES.get(ticker),
   });
   const kpiValue = (value: string) => balanceFailed ? "—" : isFirstLoad ? null : value;

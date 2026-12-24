@@ -40,6 +40,7 @@ export interface PortfolioRow {
     avgPrice: number | null;
     cost: number | null;
     value: number | null;
+    weight: number | null;
     returnRate: number | null;
     pending: PendingOrder[];
     status: { code: StatusCode; tone: StatusTone };
@@ -58,13 +59,14 @@ function rowStatus(stock: UsCapitalStockItem | undefined, group: StockGroup | un
     return { code: result in RESULT_TONE ? result as StatusCode : "other", tone: RESULT_TONE[result] ?? "plain" };
 }
 
-export function buildPortfolioRows({ holdings, capital, pending, tradingActive, isUs, exchangeRate, nameOf }: {
+export function buildPortfolioRows({ holdings, capital, pending, tradingActive, isUs, exchangeRate, totalAssetWon, nameOf }: {
     holdings: any[];
     capital: Pick<KrUsCapitalType, "stock_list" | "candidate_pool" | "groups">;
     pending: PendingOrder[];
     tradingActive: boolean | null;
     isUs: boolean;
     exchangeRate: number;
+    totalAssetWon: number;
     nameOf: (ticker: string) => string | undefined;
 }): PortfolioRow[] {
     const groups = new Map((capital.groups ?? []).filter(group => group.id !== LIKES_GROUP_ID).map(group => [group.id, group]));
@@ -102,6 +104,7 @@ export function buildPortfolioRows({ holdings, capital, pending, tradingActive, 
             avgPrice: holding ? local(holdingField(holding, "avgPrice")) : null,
             cost: holding ? local(holdingField(holding, "cost")) : null,
             value: holding ? local(holdingField(holding, "value")) : null,
+            weight: holding && totalAssetWon > 0 ? Number(holdingField(holding, "value")) / totalAssetWon * 100 : null,
             returnRate: holding ? Number(holdingField(holding, "returnRate")) : null,
             status: rowStatus(stock, group, orders, tradingActive),
         });

@@ -8164,6 +8164,7 @@
     "monthly": "月 {amount}",
     "accrued": "積立予算",
     "accruedAmount": "積立 {amount}",
+    "weight": "比率",
     "targetWeight": "目標比率",
     "viewLabel": "銘柄の表示方法",
     "view": {
