@@ -142,13 +142,13 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
 
     useEffect(() => {
         if (!glide) return;
-        const { from } = glide, to = glide.aim();
-        if (to.x === from.x && to.y === from.y) return;
+        const { from } = glide, first = glide.aim();
+        if (first.x === from.x && first.y === from.y) return;
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let started = 0;
         const step = (now: number) => {
             started ||= now;
-            const left = still ? 0 : (1 - Math.min(1, (now - started) / GLIDE_MS)) ** 3;
+            const left = still ? 0 : (1 - Math.min(1, (now - started) / GLIDE_MS)) ** 3, to = glide.aim();
             setMoved({ ...to, x: to.x + (from.x - to.x) * left, y: to.y + (from.y - to.y) * left });
             if (left) frame = requestAnimationFrame(step);
             else setGlide(null);
@@ -214,14 +214,16 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         pointers.current.delete(event.pointerId);
         setTimeout(() => { if (!pointers.current.size) dragged.current = false; });
     };
+    const miniAim = useRef<View | null>(null);
     const jump = (event: PointerEvent<HTMLButtonElement>) => {
         event.stopPropagation();
         if (event.type === 'pointerdown') event.currentTarget.setPointerCapture(event.pointerId);
         if (!view || !size || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
         const box = event.currentTarget.getBoundingClientRect();
         const to = inFrame(held({ ...view, x: (event.clientX - box.x) / box.width * LAND_WIDTH, y: (event.clientY - box.y) / box.height * LAND_HEIGHT }), size);
-        if (event.type === 'pointerdown' || glide) setGlide({ from: view, aim: () => to });
-        else setMoved(to);
+        miniAim.current = to;
+        if (event.type === 'pointerdown') setGlide({ from: view, aim: () => miniAim.current ?? to });
+        else if (!glide) setMoved(to);
     };
     const steer = (event: KeyboardEvent<HTMLButtonElement>) => {
         const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
