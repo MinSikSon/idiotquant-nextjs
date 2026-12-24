@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronRight, Tent } from 'lucide-react';
+import { ChevronDown, ChevronUp, Tent } from 'lucide-react';
 import { updateAttendance } from '@/components/attendance';
 import { attendanceLevel, type AttendanceLevel } from '@/lib/attendance';
 import { EXPEDITION_DAYS } from '@/lib/expedition';
@@ -15,12 +15,12 @@ import { heroGear, heroSkills, heroStance, heroSword, type HeroForm } from '../l
 import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
 import { MailingPage, type MailingSettings } from './MailingPage';
-import { WoodSheet } from './WoodSheet';
+import { WoodSheet, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
-type View = { kind: 'now' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number; fresh?: boolean } | { kind: 'grown'; xp: number; gained: number };
+type View = { kind: 'now' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number } | { kind: 'grown'; xp: number; gained: number };
 type Tab = 'now' | 'album' | 'mail';
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
@@ -81,7 +81,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const receive = () => ask({ action: 'receive' }, ({ state: next, attendance: grown }) => {
         if (!grown || !next) return;
         updateAttendance(userId!, grown.xp);
-        setView({ kind: 'journal', id: next.journals[0].id, fresh: true });
+        setView({ kind: 'journal', id: next.journals[0].id });
         setGrown(grown);
     });
     const wear = async (item: SavedScreenerBuild) => {
@@ -116,16 +116,9 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             title: t('grown'), body: <Grown portrait={geared(recipe)} sword={swordImageFor(attendanceLevel(view.xp))} {...view} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={close}>{t('done')}</button>,
         };
-        if (view.kind === 'journal' && journal) return {
-            title: t('journalTitle', { number: journal.number }),
-            body: <Journal journal={journal} kept={!view.fresh} cost={journal.build && wearing.needsReset(journal.build) ? wearing.resetsLeft ?? 0 : null} />,
-            footer: view.fresh && grown
-                ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>
-                : <div className={land.choices}>
-                    <button type="button" className={land.pixelButton} onClick={() => show({ kind: 'album' })}>{t('showAlbum')}</button>
-                    {journal.build && <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => void wear(journal.build!)}
-                        disabled={pending || (wearing.needsReset(journal.build) && !wearing.resetsLeft)}>{t('wear')}</button>}
-                </div>,
+        if (journal && grown) return {
+            title: t('journalTitle', { number: journal.number }), body: <Journal journal={journal} />,
+            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>,
         };
         const current = now();
         if (view.kind === 'mail') return {
@@ -133,7 +126,8 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             body: <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
                 confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />,
         };
-        if (view.kind === 'album') return { title: current.title, tab: 'album', body: <Album journals={journals} onOpen={id => show({ kind: 'journal', id })} /> };
+        if (view.kind === 'album') return { title: current.title, tab: 'album', body: <Album journals={journals} pending={pending} onWear={item => void wear(item)}
+                resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} /> };
         return { ...current, tab: 'now' };
     };
     const shown = open ? page() : null;
@@ -195,7 +189,7 @@ function Changes({ rows }: { rows: { market: string; ticker: string; name: strin
     </li>)}</ul>;
 }
 
-function Journal({ journal, kept, cost }: { journal: ExpeditionJournalView; kept: boolean; cost: number | null }) {
+function Journal({ journal }: { journal: ExpeditionJournalView }) {
     const t = useTranslations('expedition');
     const mixed = journal.rows.some(row => row.market !== journal.market);
     return <>
@@ -206,10 +200,6 @@ function Journal({ journal, kept, cost }: { journal: ExpeditionJournalView; kept
             {journal.index && <><dt>{journal.index.name}</dt><dd>{percent(journal.index.change)}</dd></>}
         </dl>
         <p className={styles.quiet}>{t('caution')}</p>
-        {kept && <>
-            {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
-            {!journal.build ? <p>{t('cannotWear')}</p> : cost !== null && <p>{t('wearCost', { left: cost })}</p>}
-        </>}
     </>;
 }
 
@@ -225,12 +215,30 @@ function Grown({ portrait, sword, xp, gained }: { portrait: string; sword: () =>
     </>;
 }
 
-function Album({ journals, onOpen }: { journals: ExpeditionJournalView[]; onOpen: (id: number) => void }) {
+function Album({ journals, pending, resetsFor, onWear }: {
+    journals: ExpeditionJournalView[];
+    pending: boolean;
+    resetsFor: (build: SavedScreenerBuild) => number | null;
+    onWear: (build: SavedScreenerBuild) => void;
+}) {
     const t = useTranslations('expedition');
+    const [read, setRead] = useState<number | null>(null);
     if (!journals.length) return <p>{t('noJournals')}</p>;
-    return <ul className={styles.album}>{journals.map(journal => <li key={journal.id}><button type="button" className={styles.row} onClick={() => onOpen(journal.id)}>
-            <img alt="" src={portraitOf(journal)} />
-            <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
-            <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><ChevronRight size={18} aria-hidden="true" />
-        </button></li>)}</ul>;
+    return <ul className={styles.album}>{journals.map(journal => {
+        const reading = journal.id === read, Chevron = reading ? ChevronUp : ChevronDown;
+        const left = journal.build && resetsFor(journal.build);
+        return <li key={journal.id}>
+            <button type="button" className={styles.row} aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
+                <img alt="" src={portraitOf(journal)} />
+                <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
+                <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><Chevron size={18} aria-hidden="true" />
+            </button>
+            {reading && <div ref={showFromRow} className={styles.journal}>
+                <Journal journal={journal} />
+                {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
+                {!journal.build ? <p>{t('cannotWear')}</p> : left !== null && <p>{t('wearCost', { left })}</p>}
+                {journal.build && <button type="button" className={land.pixelButton} disabled={pending || left === 0} onClick={() => onWear(journal.build!)}>{t('wear')}</button>}
+            </div>}
+        </li>;
+    })}</ul>;
 }

@@ -7866,7 +7866,7 @@
       "along": "Also captured: {names}",
       "take": "Capture for {cost}P",
       "short": "{points}P short",
-      "reward": "Capturing gives a +{points}P bonus",
+      "reward": "+{points}P bonus",
       "unreachable": "No open path leads to this land.",
       "labels": {
         "pbr": "PBR {value}",
@@ -7894,7 +7894,6 @@
       "showLand": "Show {name} lands",
       "swordNext": "Next sword at level {level}",
       "swordDone": "This is the final sword",
-      "swordTitle": "My swords",
       "swordPower": "Power",
       "swordFromLast": "vs last",
       "swordFromHeld": "vs current",
@@ -8004,8 +8003,7 @@
       "bonus": "Bonus +{points}P",
       "keep": "Take the relic",
       "strategy": "Strategy",
-      "short": "Hero",
-      "show": "See my hero"
+      "short": "Hero"
     },
     "castle": {
       "conditions": "{count, plural, one {# condition} other {# conditions}} captured",
@@ -8119,7 +8117,6 @@
     "marketBothHint": "Shows the top 5 stocks in each market",
     "previewAfter": "After you take this land",
     "livePeek": "{count} stocks",
-    "liveChange": "{changed, plural, =0 {All top {count} stay} other {# of the top {count} change}}",
     "ticketShow": "See strategy guide"
   },
   "attendance": {
@@ -8312,7 +8309,6 @@
       "album": "Journals",
       "mail": "Email"
     },
-    "showAlbum": "See journals",
     "noJournals": "Journals gather here after each expedition."
   }
 }

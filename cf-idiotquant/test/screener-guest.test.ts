@@ -227,7 +227,7 @@ test('땅을 고르면 종목 표는 점령한 뒤의 목록과 순위 변화를
   const page = screen('', true, {}, { discoveryScreen: true });
   page.effects.forEach(effect => effect());
   await new Promise(resolve => setImmediate(resolve));
-  const market = () => { page.render(); return page.find('DiscoveryEditor').props.stocks.props.markets[0]; };
+  const market = () => { page.render(); return page.find('DiscoveryEditor').props.stocks(null).props.markets[0]; };
   const before = market();
   assert.equal(before.replacing, null);
   page.find('DiscoveryEditor').props.onSelectLand('pbr.1');

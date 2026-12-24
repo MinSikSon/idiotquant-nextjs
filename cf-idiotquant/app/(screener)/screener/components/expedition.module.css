@@ -21,6 +21,8 @@
 .row span :is(strong, small) { display: block; }
 .row small { color: var(--wood-quiet); font-size: .75rem; }
 .album { display: grid; gap: 8px; }
+.row[aria-expanded="true"] { border-color: var(--wood-ink); }
+.journal { display: grid; gap: 12px; padding: 12px; border: 2px solid var(--wood-ink); border-top: 0; }
 .letters { display: grid; gap: 8px; }
 .letters li { display: grid; gap: 2px; padding: 10px 12px; border: 2px solid var(--wood-line); background: var(--wood-card); }
 .letters small { color: var(--wood-quiet); font-size: .75rem; }
