@@ -71,8 +71,6 @@
 .sheet > .wood { display: flex; flex-direction: column; max-height: 92dvh; padding: 6px; }
 .sheet > .wood > header { flex-shrink: 0; margin-inline: 0; padding-inline: 10px; }
 .sheetHead { display: flex; align-items: center; min-height: 40px; padding-inline: 0; }
-.headBack { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-left: -14px; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
-.headBack:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: -4px; }
 .sheetHead h2 { font-size: 1.25rem; }
 .sheetHead h2:focus { outline: none; }
 .sheetBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 10px 14px; }
@@ -130,6 +128,7 @@
 .swordRow strong { font-size: 1rem; }
 .swordRow small { margin-block: 2px 6px; font-size: .875rem; }
 .swordRow small b { color: #a82420; }
+.detail > .swordCard { padding: 0 0 12px; border: 0; border-bottom: 2px solid var(--wood-line); background: var(--wood-card); }
 .swordCard { position: sticky; top: -2px; z-index: 1; display: grid; grid-template-columns: clamp(92px, 32vw, 124px) minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
 .swordCard .itemSlot { aspect-ratio: 1; }
 .swordCard .itemSlot img { width: 78%; }
@@ -173,14 +172,18 @@
 .goals p { margin-bottom: 8px; line-height: 1.5; }
 .goals > a:not([class]) { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .back { display: flex; align-items: center; min-height: 44px; padding-right: 12px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: .9375rem; }
-.relic { text-align: center; }
-.relic > ul { margin-top: 14px; text-align: left; }
-.relic > ul li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 2px solid var(--wood-line); }
-.relic small { color: var(--wood-quiet); font-size: .875rem; }
-.relic :is(.hint, .goals) { text-align: left; }
+.detail { margin-top: 12px; padding: 12px; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); scroll-margin-block: 8px; }
+.detail > h3:first-child { margin-top: 0; }
+.detail > ul { margin-top: 10px; }
+.detail > ul li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 2px solid var(--wood-line); }
+.detail > ul small { color: var(--wood-quiet); font-size: .875rem; }
+.detail > .ladder { margin-top: 10px; text-align: center; }
+.relicDetail { grid-column: 1 / -1; }
+.relicDetail > .detail { margin-top: 0; }
+.sheetBody :is(.itemSlot, .swordRow)[aria-expanded="true"] { outline: 3px solid var(--wood-ink); outline-offset: 1px; }
 .foundSlot { width: 148px; height: 148px; margin: 14px auto; }
 .foundSlot img { width: 128px; }
-.relic > .primary { margin-top: 16px; }
+.detail > .primary { margin-top: 16px; }
 
 .found { width: calc(100% - 32px); max-width: 340px; margin: auto; text-align: center; }
 .found[open] > .wood { padding: 22px 20px 20px; animation: foundOpen .22s steps(4); }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, starCost, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
@@ -19,6 +19,11 @@ import styles from './land.module.css';
 
 type Selected = { kind: 'relic'; id: CollectionStrategy } | { kind: 'gear'; id: HeroSkillId } | { kind: 'sword' };
 
+const RELICS_PER_ROW = 5;
+const rowOf = (index: number) => Math.floor(index / RELICS_PER_ROW);
+const showDetail = (detail: HTMLElement | null) => detail?.scrollIntoView({ block: 'nearest' });
+const showFromRow = (detail: HTMLElement | null) => detail?.previousElementSibling?.scrollIntoView({ block: 'start' });
+
 const skillName = (t: BuildTranslate, id: HeroSkillId) => id === 'clean' ? t('hero.exclude') : buildWords(t, 'KR').icon(id);
 
 export function HeroPanel({ country, recipe, points, count, land, onLand, ...sources }: {
@@ -33,6 +38,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     const wide = useWideScreen();
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Selected | null>(null);
+    const swordOpen = selected?.kind === 'sword';
     const records = progressionRecords(recipe);
     const rewards = progressionRewards(recipe);
     const found = records.filter(record => record.revealed);
@@ -46,7 +52,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     const goal = rewards.discovered < 3 ? { need: 3, points: 2 } : rewards.discovered < 6 ? { need: 6, points: 4 } : null;
     const earned = earnedPoints(rewards.earned, sources);
     const close = () => { setOpen(false); setSelected(null); };
-    const show = (item: Selected) => { setSelected(item); setOpen(true); };
+    const toggle = (item: Selected, opened: boolean) => setSelected(opened ? null : item);
     const showLand = (id: HeroSkillId) => {
         const known = recipeNodes(recipe), owned = skillLands(id).filter(land => known.has(land));
         const [nearest] = skillLands(id).filter(land => !known.has(land)).map(land => ({ land, cost: starCost(recipe, land, country) ?? Infinity }))
@@ -56,7 +62,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     };
     const slots = (side: HeroSkill['side']) => <ul data-side={side}>{skills.filter(skill => skill.side === side).map(({ id, lands: owned, tier }) => <li key={id}>
         {tier !== 0
-            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${owned}`} onClick={() => show({ kind: 'gear', id })}><img alt="" src={gearImage(id, tier)} /><b>+{owned}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
+            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${owned}`} aria-expanded={!!gear && gear.id === id} onClick={() => toggle({ kind: 'gear', id }, !!gear && gear.id === id)}><img alt="" src={gearImage(id, tier)} /><b>+{owned}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
             : <><span className={styles.slot}><img alt="" src={gearImage(id, 2)} /></span>{skillName(t, id)} {t('hero.landCount', { count: 0 })}</>}
     </li>)}</ul>;
 
@@ -76,6 +82,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             </div>
             {slots('attack')}{slots('defence')}
         </div>
+        {gear && <GearDetail key={gear.id} gear={gear} onLand={() => showLand(gear.id)} />}
         <div className={styles.stance}>
             <span data-side="attack">{t('hero.attack', { count: attack })}</span>
             <div aria-hidden="true">
@@ -85,15 +92,17 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             <span data-side="defence">{t('hero.defence', { count: defence })}</span>
         </div>
         {form === 'rookie' && <p className={styles.formHint}>{t('hero.formHint')}</p>}
-        <button type="button" className={styles.swordRow} aria-label={`${swordName}, ${t('hero.swordPower')} ${SWORD_POWERS[sword.level - 1]}`} onClick={() => show({ kind: 'sword' })}>
+        <button type="button" className={styles.swordRow} aria-label={`${swordName}, ${t('hero.swordPower')} ${SWORD_POWERS[sword.level - 1]}`} aria-expanded={swordOpen} onClick={() => toggle({ kind: 'sword' }, swordOpen)}>
             <span className={styles.itemSlot}><img alt="" src={swordImage(sword.level)} /></span>
             <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { level: sword.next })}</small><NextSword accountLevel={accountLevel} /></span>
-            <ChevronRight size={20} aria-hidden="true" />
+            {swordOpen ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
         </button>
+        {swordOpen && <SwordDetail accountLevel={accountLevel} />}
         <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
         <ul className={styles.relics}>
-            {found.map(({ id }) => <li key={id}><button type="button" className={styles.itemSlot} aria-label={t(`relics.${id}.name`)} onClick={() => show({ kind: 'relic', id })}><img alt="" src={relicImage(id)} /></button></li>)}
-            {missing.map((need, index) => <li key={index}><span className={styles.slot} role="img" aria-label={Number.isFinite(need) ? t('hero.missing', { points: need }) : t('hero.unknown')}>{Number.isFinite(need) && `${need}P`}</span></li>)}
+            {found.map(({ id }, index) => <li key={id} style={{ order: rowOf(index) }}><button type="button" className={styles.itemSlot} aria-label={t(`relics.${id}.name`)} aria-expanded={!!record && record.id === id} onClick={() => toggle({ kind: 'relic', id }, !!record && record.id === id)}><img alt="" src={relicImage(id)} /></button></li>)}
+            {missing.map((need, index) => <li key={index} style={{ order: rowOf(found.length + index) }}><span className={styles.slot} role="img" aria-label={Number.isFinite(need) ? t('hero.missing', { points: need }) : t('hero.unknown')}>{Number.isFinite(need) && `${need}P`}</span></li>)}
+            {record && <li className={styles.relicDetail} style={{ order: rowOf(found.indexOf(record)) }}><RelicDetail key={record.id} country={country} record={record} /></li>}
         </ul>
         {missing.length > 0 && <p className={styles.hint}>{t('hero.hint')} {goal && t('hero.next', { count: goal.need - rewards.discovered, points: goal.points })}</p>}
         <details className={styles.goals} open={sources.signup && !sources.signup.done}>
@@ -115,13 +124,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
         <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
-        {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? t('hero.swordTitle') : t('hero.title')} closeLabel={t('close')} onClose={close}
-            back={selected?.kind === 'sword' ? { label: t('hero.title'), onClick: () => setSelected(null) } : undefined}>
-            {record ? <RelicDetail country={country} record={record} onBack={() => setSelected(null)} />
-                : gear ? <GearDetail gear={gear} onBack={() => setSelected(null)} onLand={() => showLand(gear.id)} />
-                : selected?.kind === 'sword' ? <SwordDetail accountLevel={accountLevel} />
-                : inventory}
-        </WoodSheet>}
+        {open && <WoodSheet label={t('hero.title')} closeLabel={t('close')} onClose={close}>{inventory}</WoodSheet>}
     </>;
 }
 
@@ -130,24 +133,17 @@ function HeroBag() {
     return <span className={screenerStyles.heroBag} ref={node => { if (node && !bag) setBag(bagImage()); }}>{bag && <img alt="" src={bag} />}</span>;
 }
 
-function BackToHero({ onBack }: { onBack: () => void }) {
-    const t = useDiscoveryText();
-    return <button type="button" className={styles.back} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" />{t('hero.title')}</button>;
-}
-
 function NextSword({ accountLevel }: { accountLevel: number }) {
     const { level, next } = heroSword(accountLevel), from = SWORD_LEVELS[level - 1];
     return next !== null && <div className={styles.growth} aria-hidden="true"><i style={{ width: `${(accountLevel - from) / (next - from) * 100}%` }} /></div>;
 }
 
-function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear: HeroSkill; onBack: () => void; onLand: () => void }) {
+function GearDetail({ gear: { id, lands, steps, tier }, onLand }: { gear: HeroSkill; onLand: () => void }) {
     const t = useDiscoveryText();
     const name = skillName(t, id);
-    return <div className={styles.relic}>
-        <BackToHero onBack={onBack} />
-        <div className={`${styles.itemSlot} ${styles.foundSlot}`}>{tier !== 0 && <img alt="" src={gearImage(id, tier)} />}</div>
+    return <div ref={showDetail} className={styles.detail}>
+        <h3>{t(`hero.gear.${id}.name`)}<span>{t('hero.gearLands', { name })} {t('hero.landCount', { count: lands })}</span></h3>
         <p>{t(`hero.gear.${id}.reason`)}</p>
-        <h3>{t('hero.gearLands', { name })}<span>{t('hero.landCount', { count: lands })}</span></h3>
         <ol className={styles.ladder}>{([1, 2, 3] as const).map(step => <li key={step} aria-current={step === tier ? 'step' : undefined}>
             <span className={step <= tier ? styles.itemSlot : styles.lockedSlot}><img alt="" src={gearImage(id, step)} /></span>
             <strong>{t(`hero.tier${step}`)}</strong>{t('hero.landCount', { count: steps[step - 1] })}
@@ -162,7 +158,7 @@ function SwordDetail({ accountLevel }: { accountLevel: number }) {
     const [shown, setShown] = useState(held);
     const power = SWORD_POWERS[shown - 1], compared = shown === held ? held - 1 : held;
     const gap = compared > 0 && power - SWORD_POWERS[compared - 1];
-    return <>
+    return <div ref={showFromRow} className={styles.detail}>
         <div className={styles.swordCard} aria-live="polite">
             <div className={styles.itemSlot}><img alt="" src={swordImage(shown)} /></div>
             <div>
@@ -185,17 +181,16 @@ function SwordDetail({ accountLevel }: { accountLevel: number }) {
             </button>
         </li>)}</ol>
         {next !== null && <p className={styles.hint}>{t('hero.swordHint')}</p>}
-    </>;
+    </div>;
 }
 
-function RelicDetail({ country, record: { id, requirements }, onBack }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number]; onBack: () => void }) {
+function RelicDetail({ country, record: { id, requirements } }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number] }) {
     const t = useDiscoveryText();
     const words = buildWords(t, country);
     const skills = discoverySkillsFor(country, null, true);
     const source = collectionSources[id], cover = collectionBookImages[id];
-    return <div className={styles.relic}>
-        <BackToHero onBack={onBack} />
-        <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={relicImage(id)} /></div>
+    return <div ref={showDetail} className={styles.detail}>
+        <h3>{t(`relics.${id}.name`)}</h3>
         <p>{t(`relics.${id}.reason`)}</p>
         <ul>
             <li><strong>{t(`collectionStrategies.${id}.name`)}</strong><small>{t('hero.strategy')}</small></li>

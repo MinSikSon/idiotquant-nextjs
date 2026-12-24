@@ -1667,7 +1667,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} docked={!!selectedLand} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
+                        stocks={changes => <LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} changes={changes} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
                         market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
