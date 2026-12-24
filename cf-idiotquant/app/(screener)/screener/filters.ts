@@ -9,7 +9,7 @@ export const safeNum = (v: any): number => { const n = Number(v); return isNaN(n
 
 export const isPreferredStock = (name: string, ticker = "", country: "KR" | "US" = "KR"): boolean =>
     country === "US"
-        ? /\b(preferred|depositary shares)\b/i.test(name) || /[.-]P[A-Z]?$/.test(ticker.toUpperCase())
+        ? /\b(preferred|depositary shares)\b/i.test(name) || /[.-]P[A-Z]?$|\^[A-Z]*$/.test(ticker.toUpperCase())
         : /^[0-9A-Z]{6}$/i.test(ticker.trim()) ? !ticker.trim().endsWith("0") : /\d*우[A-C]?$/.test((name ?? "").trim());
 
 export function marketOf(i: any): string {
