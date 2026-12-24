@@ -392,6 +392,10 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .landPopover { display: grid; gap: 10px; padding: 14px 16px 16px; }
 .landPopover .landClose { position: absolute; top: 2px; right: 2px; z-index: 1; }
 .landPopover h3 { padding-right: 32px; }
+.popoverActions { position: sticky; bottom: 0; display: flex; gap: 8px; }
+.popoverActions > :last-child { flex: 1; }
+.planLands { min-height: 48px; padding-inline: 12px; font-size: .9375rem; }
+.planLands[aria-pressed="true"] { background: var(--build-ink); color: var(--build-paper); }
 .noConditions { margin: auto; padding: 16px 0; color: var(--build-muted); font-size: .875rem; line-height: 1.7; text-align: center; white-space: pre-line; }
 @media (max-width: 767px) {
   .build[data-discovery] { padding: 12px 12px 0; border-inline: 0; border-radius: 0; }

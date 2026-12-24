@@ -73,16 +73,19 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const locale = useLocale();
     const [keystoneOpen, setKeystoneOpen] = useState<KeystoneId | null>(null);
     const [castleOpen, setCastleOpen] = useState(false);
+    const [pins, setPins] = useState<StarNodeId[]>([]);
+    const [planning, setPlanning] = useState(false);
+    const closePlan = useCallback(() => { setPins([]); setPlanning(false); onSelectLand(null); }, [onSelectLand]);
     const header = useMobilePageHeader();
     const mobile = useMobileViewport();
     useEffect(() => {
         if (!selectedLand) return;
         const close = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onSelectLand(null);
+            if (event.key === 'Escape') closePlan();
         };
         document.addEventListener('keydown', close);
         return () => document.removeEventListener('keydown', close);
-    }, [selectedLand, onSelectLand]);
+    }, [selectedLand, closePlan]);
     const keystoneName = (id: KeystoneId) => t(`keystones.${id}.name`);
     const strategyText = useStrategyText();
     const words = buildWords(t, country);
@@ -109,7 +112,10 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     } : null;
     const selected = selectedLand ? starNode(selectedLand) : null;
     const selectedSkill = selected && skillById.get(selected.condition);
-    const pendingPath = selectedLand ? starPath(nodes, selectedLand, blockedStars) : null;
+    const pendingPath = selectedLand && [...pins, selectedLand].reduce<StarNodeId[] | null>((path, land) => {
+        const more = path && starPath(new Set([...nodes, ...path]), land, blockedStars);
+        return path && more && [...path, ...more];
+    }, []);
     const pendingRecipe = pendingPath?.length ? withStar(recipe, new Set([...nodes, ...pendingPath])) : null;
     const cost = pendingPath?.length ?? 0;
     const available = points - recipePoints(recipe);
@@ -138,7 +144,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
     const shortName = (node: StarNode) => landName(t, levelLabel(node), node.condition);
-    const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); onSelectLand(land as StarNodeId); };
+    const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); closePlan(); onSelectLand(land as StarNodeId); };
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
     const switchCondition = (id: ConditionId, on: boolean) => onChange(applyDiscoveryLevel(recipe, id, on ? conditionLevel(recipe.build, id) : 0));
     const conditions = star ? castleBuildings(country, recipe).map(({ land, skill, level, on }) => ({ land, condition: skill.id, name: words.levelLabel(skill, level - 1), on, limit: conditionLimit(skill.id) })) : [];
@@ -147,8 +153,8 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const totalAfterReset = star ? totalFor(PROGRESSION_RECIPE) : null;
     const savesInCastle = !!applyLabel && !mobile;
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
-        <h3 id="land-title">{words.levelLabel(selectedSkill, selected.level - 1)}</h3>
-        <p className={styles.landDesc}>{words.skillDesc(selected.condition)}</p>
+        <h3 id="land-title">{pins.length ? t('land.planned', { count: cost }) : words.levelLabel(selectedSkill, selected.level - 1)}</h3>
+        {!pins.length && <p className={styles.landDesc}>{words.skillDesc(selected.condition)}</p>}
         {nodes.has(selected.id) ? <p>{t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned')}</p>
             : pendingRecipe ? <>
                 {countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`} aria-live="polite">{countChanges.map(change => <span key={change.label}>
@@ -157,15 +163,26 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 {previewDropped && previewDropped.count > 0 && <p className={styles.landDropped}>
                     {t('nextDrops')} {previewDropped.top.map(row => row.name).join(', ')} {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
                 </p>}
-                {pendingPath!.length > 1 && <p>{t('land.along', { names: pendingPath!.slice(0, -1).map(id => levelLabel(starNode(id))).join(', ') })}</p>}
+                {pendingPath!.length > 1 && <p>{pins.length ? pendingPath!.map(id => shortName(starNode(id))).join(' · ')
+                    : t('land.along', { names: pendingPath!.slice(0, -1).map(id => levelLabel(starNode(id))).join(', ') })}</p>}
                 {reward > 0 && <p>{t('land.reward', { points: reward })}</p>}
             </> : <p>{t('land.unreachable')}</p>}
     </div>;
-    const closeLand = <button type="button" className={styles.landClose} aria-label={t('close')} onClick={() => onSelectLand(null)}><X size={20} aria-hidden="true" /></button>;
+    const closeLand = <button type="button" className={styles.landClose} aria-label={t('close')} onClick={closePlan}><X size={20} aria-hidden="true" /></button>;
     const takeLand = selectedLand && pendingRecipe && <button type="button" className="service-button min-h-12 bg-brand px-4 text-base font-semibold text-brand-on" disabled={blocked || !affordable}
-        onClick={() => { onChange(takeStar(recipe, selectedLand, points, country)); onSelectLand(null); }}>
-        {affordable ? t('land.take', { cost }) : t('land.short', { points: cost - available })}
+        onClick={() => { onChange(pendingRecipe); closePlan(); }}>
+        {affordable ? t(pins.length ? 'land.takeAll' : 'land.take', { cost }) : t('land.short', { points: cost - available })}
     </button>;
+    const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
+    const tapLand = (land: StarNodeId) => {
+        setKeystoneOpen(null);
+        if (!planning || !selectedLand) { closePlan(); onSelectLand(land === selectedLand ? null : land); return; }
+        if (!starCost(recipe, land, country)) return;
+        const kept = [...pins, selectedLand].filter(id => id !== land);
+        const picked = pins.includes(land) || land === selectedLand ? kept : [...kept, land];
+        setPins(picked.slice(0, -1));
+        onSelectLand(picked.at(-1) ?? null);
+    };
 
     return <InvestmentBuild
         country={country} initialBuild={recipe.build} points={points}
@@ -181,10 +198,10 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             : <p className={styles.noConditions}>{t('castle.empty')}</p>)}
         pendingBar={mobile && landInfo && <div role="group" aria-labelledby="land-title" className={styles.bar} data-pending>
             {landInfo}
-            <div className={styles.takeActions}>{closeLand}{takeLand}</div>
+            <div className={styles.takeActions}>{closeLand}{planLands}{takeLand}</div>
         </div>}
         keystone={askReset => recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
-            open={keystoneOpen} onOpen={id => { onSelectLand(null); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))}
+            open={keystoneOpen} onOpen={id => { closePlan(); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))}
             blocking={id => cardsOf(conditions.filter(row => KEYSTONES[id].locks.includes(row.condition)))} onReset={askReset} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
         droppedFor={droppedFor && ((from, to, full) => droppedFor(withoutApplied({ ...recipe, build: from }, full), withoutApplied({ ...recipe, build: to }, full)))}
@@ -196,12 +213,13 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             <LandMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars} drops={drops}
             cost={id => starCost(recipe, id, country)}
             selected={selectedLand ?? (keystoneOpen && keystoneLand(keystoneOpen))}
+            pins={pins}
             path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
-            onTap={node => { setKeystoneOpen(null); onSelectLand(node.id === selectedLand ? null : node.id); }}
-            onCastle={() => { onSelectLand(null); setCastleOpen(true); }} onHero={onHero}
+            onTap={node => tapLand(node.id)}
+            onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
-            onKeystoneTap={id => { onSelectLand(null); setKeystoneOpen(id); }}
-            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}{takeLand}</div>}
+            onKeystoneTap={id => { closePlan(); setKeystoneOpen(id); }}
+            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{planLands}{takeLand}</div></div>}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
@@ -240,7 +258,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
             pointsSpent: star?.pointsSpent ?? discoveryPoints,
             blocked,
             signupBonus,
-            onReset: recipe.progression ? () => { onSelectLand(null); onChange({ ...PROGRESSION_RECIPE }); } : undefined,
+            onReset: recipe.progression ? () => { closePlan(); onChange({ ...PROGRESSION_RECIPE }); } : undefined,
             resets,
             resetPreview: star && <>
                 <LandCards lands={lostCards} lost />

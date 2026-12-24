@@ -7,7 +7,7 @@ import { discoveryCode, readDiscoveryCode, recipeConditions, recipeTitle } from 
 import { readSharedBuild } from "@/app/(build)/build/sharedBuild";
 import { discoveryTranslator, screenerMailingPicks } from "@/lib/server/mailingScan";
 
-const code = "4.k.703000000g00080o100.00000000000000000.contrarian";
+const code = "6.k.503000000g00080o100.00000000000000000.contrarian";
 const star = readDiscoveryCode(code)!.recipe;
 
 test("별자리 빌드 공유 링크는 같은 빌드로 열리고 같은 빌드로 시작한다", () => {

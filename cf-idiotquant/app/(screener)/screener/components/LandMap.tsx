@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { ConditionId } from '../build';
-import type { KeystoneId } from '../discovery';
-import { STAR_GRAPH } from '../starGraph';
+import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
 import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, keystoneLand, landCenter, type LandId, type Point } from '../land/grid';
 import { seaImage } from '../land/images';
@@ -31,7 +30,7 @@ const LABEL_LINE = 14;
 const LABEL_GAP = 4;
 const BADGE_ABOVE = 26;
 const ARROW_STEP = 44;
-const POPOVER = { width: 300, height: 250, edge: 12, above: 14, below: 34 };
+const POPOVER = { width: 300, height: 380, edge: 12, above: 14, below: 34 };
 
 export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: number | null };
 export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: (count: number) => string };
@@ -78,10 +77,11 @@ function placeLabels(labels: Label[], { width }: Size) {
     return placed;
 }
 
-export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, drops, popover }: {
+export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
+    pins: readonly LandId[];
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -96,14 +96,12 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     popover?: ReactNode;
 }) {
     const shown = STAR_NODES.filter(node => !hidden.has(node.condition));
-    const keystones = STAR_GRAPH.keystones.filter(mark => !hidden.has(starNode(mark.anchor).condition))
-        .map(mark => ({ id: mark.id as KeystoneId, land: keystoneLand(mark.id as KeystoneId), ...keystone(mark.id) }));
+    const keystones = KEYSTONE_IDS.map(id => ({ id, land: keystoneLand(id), ...keystone(id) }));
     const locks = (effect?.locks ?? []).filter(id => id !== effect?.boost && !hidden.has(id));
     const owned: LandId[] = [...nodes, ...keystones.filter(mark => mark.state === 'on').map(mark => mark.land)];
     const reachable: LandId[] = [...starFrontier(nodes, blocked), ...keystones.filter(mark => mark.state !== 'on' && mark.cost === 1).map(mark => mark.land)];
     const locked: LandId[] = effect ? [...shown.filter(node => locks.includes(node.condition)).map(node => node.id), ...keystones.filter(mark => mark.state === 'blocked').map(mark => mark.land)] : [];
-    const hiddenLands: LandId[] = [...STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id),
-        ...STAR_GRAPH.keystones.filter(mark => hidden.has(starNode(mark.anchor).condition)).map(mark => keystoneLand(mark.id as KeystoneId))];
+    const hiddenLands: LandId[] = STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id);
     const ownedSet = new Set(owned), nearSet = new Set([...reachable, ...path]);
 
     const [size, setSize] = useState<Size | null>(null);
@@ -159,14 +157,14 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
 
     const mini = useRef<HTMLCanvasElement>(null);
     const painted = useRef<{ key: string; owned: LandId[]; hero: LandId; frame: number } | null>(null);
-    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected].join('|');
+    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins].join('|');
     useEffect(() => {
         const last = painted.current;
         if (last?.key === sceneKey) return;
         if (last) cancelAnimationFrame(last.frame);
         const fresh = last ? owned.filter(id => !last.owned.includes(id)) : [];
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
-        const scene: LandScene = { owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, hero };
+        const scene: LandScene = { owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero };
         const still = !fresh.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const context = canvas.current!.getContext('2d')!, image = context.createImageData(LAND_WIDTH, LAND_HEIGHT);
         const current = { key: sceneKey, owned, hero, frame: 0 };
@@ -243,7 +241,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     };
     const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.short(node) })),
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
-    const rank = (id: LandId) => id === selected ? 0 : path.includes(id) ? 1 : ownedSet.has(id) ? 3 : 2;
+    const rank = (id: LandId) => id === selected || pins.includes(id) ? 0 : path.includes(id) ? 1 : ownedSet.has(id) ? 3 : 2;
     const named = !size || !view || view.zoom < LABEL_ZOOM ? [] : placeLabels([
         { id: 'root', text: labels.castle, state: 'owned', ...toScreen({ x: landCenter('root').x, y: landCenter('root').y + 23 }) },
         ...lands.filter(({ id }) => (ownedSet.has(id) || nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id))))

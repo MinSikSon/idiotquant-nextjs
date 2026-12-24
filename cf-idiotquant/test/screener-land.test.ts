@@ -3,11 +3,10 @@ import { SCENE_HEIGHT, SCENE_WIDTH, drawTown } from '@/app/(screener)/screener/l
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
-import { STAR_GRAPH } from "../app/(screener)/screener/starGraph.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { landArt, terrainOf } from "../app/(screener)/screener/land/terrain.ts";
+import { landArt, roadKey, terrainOf } from "../app/(screener)/screener/land/terrain.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
@@ -32,10 +31,9 @@ test("모든 조건과 키스톤이 지도에서 서로 다른 땅을 하나씩 
 });
 
 test("빌드에서 이어진 조건은 지도에서도 맞닿아 있다", () => {
-    const links = [...STAR_GRAPH.edges as readonly (readonly [string, string])[], ...STAR_GRAPH.keystones.map(mark => [mark.anchor, keystoneLand(mark.id)] as const)];
-    for (const [from, to] of links) {
-        const targets = new Set(cellsOf(to as LandId));
-        assert.ok(cellsOf(from as LandId).some(cell => neighborCells(cell).some(next => targets.has(next))), `${from} - ${to}`);
+    for (const [from, to] of LAND_LINKS) {
+        const targets = new Set(cellsOf(to));
+        assert.ok(cellsOf(from).some(cell => neighborCells(cell).some(next => targets.has(next))), `${from} - ${to}`);
     }
 });
 
@@ -146,8 +144,7 @@ test("점령으로 찾은 유물의 보너스 합은 늘어난 보상 포인트�
     let found = 0;
     for (const { requirements } of progressionRecords(PROGRESSION_RECIPE)) {
         const before = recipeWith(...owned);
-        owned = [...new Set([...owned, ...requirements.flatMap(({ id, level, node }) => node ? [node]
-            : STAR_NODES.filter(item => item.condition === id && item.level <= level).map(item => item.id))])];
+        owned = [...new Set([...owned, ...requirements.flatMap(({ id, level }) => STAR_NODES.filter(item => item.condition === id && item.level <= level).map(item => item.id))])];
         const after = recipeWith(...owned);
         const { relics } = spoilsOf(before, after);
         if (!relics.length) continue;
@@ -194,6 +191,25 @@ test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 
             .some(at => Math.max(data[at], data[at + 1], data[at + 2]) - Math.min(data[at], data[at + 1], data[at + 2]) > 20);
     };
     assert.deepEqual(LAND_IDS.filter(colored).sort(), ["pbr.1", "root"]);
+});
+
+test("길은 점령한 땅끼리만 놓이고, 고른 땅까지는 점선으로 미리 보인다", () => {
+    const none = new Set<LandId>(), art = landArt();
+    const draw = (owned: LandId[], path: LandId[]) => {
+        const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
+        drawLand({ data }, art, { owned: new Set(owned), reachable: none, hidden: none, locked: none, path: new Set(path), selected: path.at(-1) ?? null, hero: null });
+        return data;
+    };
+    const paved = (data: Uint8ClampedArray, from: LandId, to: LandId) => [...art.roads.get(roadKey(from, to))!.paving]
+        .filter(([index, color]) => color.every((value, channel) => data[index * 4 + channel] === new Uint8ClampedArray([value])[0])).length;
+    const bare = draw([], []);
+    for (const [from, to] of LAND_LINKS) assert.ok(paved(bare, from, to) < 5, `${from} - ${to}`);
+    assert.ok(paved(draw(["pbr.1"], []), "root", "pbr.1") > 40);
+    const { x, y } = art.roads.get(roadKey("root", "pbr.1"))!.line[13];
+    const at = (Math.floor(y) * LAND_WIDTH + Math.floor(x)) * 4;
+    const planned = draw([], ["pbr.1"]);
+    assert.ok(paved(planned, "root", "pbr.1") < 5);
+    assert.deepEqual([...planned.slice(at, at + 3)], [255, 255, 255]);
 });
 
 test("누른 땅이 이미 보이면 지도는 움직이지 않는다", () => {
