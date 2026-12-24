@@ -181,7 +181,7 @@
 
 .stockGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
 }
 .ratioCard {
   min-width: 0;
@@ -740,9 +740,6 @@
     .discoveryResults[data-sheet="closed"] { display: none; }
     .discoveryResults:focus { outline: none; }
     .discoveryResults > header { display: block; z-index: 40; }
-    .resultsHead { display: flex; align-items: center; min-height: 36px; }
-    .resultsHead h2 { font-size: 1.0625rem; font-weight: 800; }
-    .resultsEdit { min-width: 44px; min-height: 44px; margin-left: auto; padding: 0 2px; border: 0; background: none; box-shadow: none; color: inherit; font-size: .875rem; font-weight: 700; text-align: right; text-decoration: underline; text-underline-offset: 4px; }
     .resultsDim { position: fixed; inset: 0; z-index: 60; display: block; background: rgb(0 0 0 / 50%); opacity: var(--sheet-open, 1); transition: opacity .2s; }
     :global(html):has(.discoveryResults[data-sheet="open"]) { overflow: hidden; }
 }

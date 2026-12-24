@@ -90,7 +90,7 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     './savedBuild': savedBuild,
     './trial': trial,
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
-    './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild', BuildUsageGuide: 'BuildUsageGuide' },
+    './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild' },
     './components/useBuildResets': { useBuildResets: () => ({ left: null, consume: async () => false }) },
     './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
@@ -246,8 +246,6 @@ test('투자 빌드 링크로 들어오면 빌드를 열고, 적용하면 같은
   opened.props.onSharePathChange('/screener?b=k21011012000');
   page.render();
   assert.equal(page.find('PageHeader').props.share.path, '/screener?b=k21011012000');
-  const tools = [page.find('PageHeader').props.actions.props.children].flat(2);
-  assert.ok(tools.some((node: any) => node?.type === 'BuildUsageGuide'), '더 보기에 사용법을 둔다');
   opened.props.onApply(opened.props.initialBuild, build.buildFilters(opened.props.initialBuild, 'KR'));
   page.render();
   assert.equal(page.nodes().some(node => node.type === 'InvestmentBuild'), false);

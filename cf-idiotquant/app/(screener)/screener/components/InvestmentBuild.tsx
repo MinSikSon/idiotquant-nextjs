@@ -93,11 +93,10 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 
 const DROP_SHOWN_MS = 3000;
 
-export function InvestmentBuild({ country, initialBuild, guideRequest, countFor, onApply, onBuildChange, onSharePathChange,
+export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBuildChange, onSharePathChange,
     applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft }: {
     country: 'KR' | 'US';
     initialBuild: Build;
-    guideRequest: number;
     countFor: (build: Build, full?: ConditionId) => number | null;
     onApply: (build: Build, filters: Required<BuildFilters>) => void;
     onBuildChange?: (build: Build) => void;
@@ -135,7 +134,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
     const selectedControl = useRef<HTMLButtonElement>(null);
     const skillPanel = useRef<HTMLDivElement>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
-    const [seenRequest, setSeenRequest] = useState(guideRequest);
     const [copied, setCopied] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [drop, setDrop] = useState<Drop | null>(null);
@@ -145,12 +143,6 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
         const timer = setTimeout(() => setDrop(null), DROP_SHOWN_MS);
         return () => clearTimeout(timer);
     }, [drop]);
-    if (guideRequest !== seenRequest) {
-        setSeenRequest(guideRequest);
-        setGuideStep(0);
-        setTree('value');
-        setSelected(null);
-    }
 
     const hasActivation = !!activation;
     const closeSkill = useCallback(() => {
@@ -564,25 +556,4 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             </div>
         </>}
     </section>;
-}
-
-export function BuildUsageGuide({ onReplay, translate }: { onReplay: () => void; translate?: BuildTranslate }) {
-    const defaults = useTranslations('investmentBuild');
-    const t = translate ?? (defaults as unknown as BuildTranslate);
-    return <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:outline-brand-ink dark:text-neutral-200 dark:hover:bg-surface-dark-hover [&::-webkit-details-marker]:hidden">
-            {t('guide')}
-            <span aria-hidden="true" className="text-neutral-400 group-open:hidden">＋</span>
-            <span aria-hidden="true" className="hidden text-neutral-400 group-open:inline">−</span>
-        </summary>
-        <ol className="grid gap-3 px-3 py-3">
-            {BUILD_GUIDE.map(step => <li key={step}>
-                <h2 className="text-sm font-semibold">{step + 1}. {t(`guide${step}Title`)}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{t(`guide${step}Body`)}</p>
-            </li>)}
-        </ol>
-        <div className="px-3 pb-3">
-            <button type="button" onClick={onReplay} className="service-button min-h-11 w-full bg-brand px-4 text-sm font-semibold text-brand-on">{t('replay')}</button>
-        </div>
-    </details>;
 }

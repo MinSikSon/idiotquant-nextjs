@@ -33,7 +33,7 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, guideRequest, landRequest = null, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
+export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, ranking, onApply, applyLabel, landRequest = null, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -44,7 +44,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     ranking?: Ranking;
     onApply: () => void;
     applyLabel?: string;
-    guideRequest: number;
     landRequest?: { land: StarNodeId } | null;
     onHero?: (land: LandId) => void;
     points?: number;
@@ -132,7 +131,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
 
     return <InvestmentBuild
-        country={country} initialBuild={recipe.build} guideRequest={guideRequest} points={points}
+        country={country} initialBuild={recipe.build} points={points}
         countFor={(build, full) => countFor(withoutApplied({ ...recipe, build }, full))}
         onBuildChange={build => onChange(withDiscoveryBuild(recipe, build))}
         onApply={onApply}
