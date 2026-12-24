@@ -1,0 +1,111 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { changeIn, isCompared, pastCurve, pastVerdict, type PastPick, type PastStop } from '@/lib/pastTrip';
+import { useClientQuery } from '@/lib/utils/clientQuery';
+import { Changes, percent } from './Changes';
+import { dateOf, PastCurve, PastTable } from './PastCurve';
+import { ClockTravel, prefersStill, SeasonCalendar } from './TimeScene';
+import { WoodSheet } from './WoodSheet';
+import land from './land.module.css';
+import styles from './expedition.module.css';
+
+const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) => {
+    const response = await fetch(`/api/user/expedition/past?${new URLSearchParams(query)}`, { signal, cache: 'no-store' });
+    if (!response.ok) throw new Error('past_trip_unavailable');
+    return await response.json() as T;
+};
+const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
+
+export function PastTrip({ code, buildName, conditions, hero, sword, onClose, onFuture }: {
+    code: string;
+    buildName: string;
+    conditions: string[];
+    hero: string;
+    sword: string;
+    onClose: () => void;
+    onFuture: (() => void) | null;
+}) {
+    const t = useTranslations('expedition.past'), shared = useTranslations('expedition'), format = useFormatter();
+    const months = useClientQuery(loadMonths), known = months.result?.data;
+    const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: PastStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
+    const trip = useClientQuery(known?.length ? loadStops : null), stops = trip.result?.data;
+    const [still] = useState(prefersStill);
+    const [arrived, setArrived] = useState(false);
+    const [skipping, setSkipping] = useState(false);
+    const [seen, setSeen] = useState(1);
+    const [at, setAt] = useState(0);
+    const [tab, setTab] = useState<'month' | 'all'>('month');
+    const [home, setHome] = useState(false);
+    const page = useRef<HTMLDivElement>(null);
+    useEffect(() => { page.current?.parentElement?.scrollTo(0, 0); }, [at, tab, home]);
+
+    const monthName = (month: string) => format.dateTime(dateOf(month.replace('-', '')), { month: 'short', timeZone: 'UTC' });
+    const dayName = (day: string) => format.dateTime(dateOf(day), { month: 'long', day: 'numeric', timeZone: 'UTC' });
+    const visit = (index: number) => { if (stops && index >= 0 && index < seen) { setAt(index); setTab('month'); } };
+
+    const shown = (): { title: string; tabbed?: boolean; body: ReactNode; action?: { label: string; primary: boolean; run: () => void } } => {
+        const failed = months.result?.error || trip.result?.error, first = known?.[0];
+        if (failed) return { title: t('past'), body: <p role="alert">{t('loadFailed')}</p>, action: { label: shared('reload'), primary: true, run: () => { months.retry(); trip.retry(); } } };
+        if (known?.length === 0 || stops?.length === 0) return { title: t('past'), body: <p>{t('noRecords')}</p>, action: { label: shared('done'), primary: true, run: onClose } };
+        if (!stops || !(arrived || still || skipping)) return {
+            title: first ? t('rewinding', { month: monthName(first) }) : t('past'),
+            body: <>
+                {still ? <p role="status">{t('loading')}</p> : <ClockTravel label={t('clock')} hero={hero} sword={sword} first={first} ready={!!stops} onArrive={() => setArrived(true)} />}
+                <div className={styles.build}><span>{shared('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
+            </>,
+            action: still ? undefined : { label: t(skipping ? 'opening' : 'skip'), primary: false, run: () => setSkipping(true) },
+        };
+        const stop = stops[at], compared = stops.slice(0, seen).filter(isCompared), next = stops[seen];
+        const together = pastCurve(stops.slice(0, seen)).at(-1)?.at(-1);
+        return {
+            title: home ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
+            body: tab === 'month' ? <>
+                <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} disabled={index >= seen} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>
+                <SeasonCalendar label={t('calendar', { month: monthName(stop.month) })} hero={hero} sword={sword} month={stop.month} onSwipe={step => visit(at + step)} />
+                <div className={styles.build}>
+                    <span>{t('between', { from: dayName(stop.from), to: dayName(stop.to) })}</span>
+                    <strong>{isCompared(stop) ? t(`verdict.${pastVerdict(stop)}`) : t(stop.kind === 'skipped' ? 'skipped' : stop.found ? 'incomparable' : 'nothing')}</strong>
+                    {isCompared(stop) ? <p>{t('summary', { picks: percent(stop.average), everyone: percent(stop.everyone) })}</p>
+                        : <p>{stop.kind === 'skipped' ? t('missing', { conditions: stop.missing.join(' · ') }) : stop.everyone !== null && t('onlyEveryone', { everyone: percent(stop.everyone) })}</p>}
+                </div>
+                {stop.kind === 'visited' && <PastPicks picks={stop.picks} />}
+            </> : <>
+                <p className={styles.headline}>{!compared.length ? t('nothingCompared')
+                    : home ? t.rich('wins', { total: compared.length, wins: compared.filter(item => item.average > item.everyone).length, b: words => <b>{words}</b> })
+                        : t.rich('soFar', { count: compared.length, change: percent(together!.picks), b: words => <b>{words}</b> })}</p>
+                <PastCurve stops={stops.slice(0, seen)} all={stops} />
+                <PastTable stops={stops} seen={seen} onMonth={visit} />
+                <p className={styles.quiet}>{t('caution')}</p>
+            </>,
+            action: home ? { label: onFuture ? t('toFuture') : shared('done'), primary: true, run: onFuture ?? onClose }
+                : next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
+                    : { label: t('comeHome'), primary: true, run: () => { setHome(true); setTab('all'); } },
+        };
+    };
+    const { title, tabbed, body, action } = shown();
+
+    return <WoodSheet tall label={title} closeLabel={shared('close')} onClose={onClose}
+        tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all'] as const).map(item =>
+            <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => setTab(item)}>{t(`tabs.${item}`)}</button>)}</div>}
+        footer={action && <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>}>
+        <div ref={page} className={styles.trip}>{body}</div>
+    </WoodSheet>;
+}
+
+export function Conditions({ conditions }: { conditions: string[] }) {
+    return conditions.length > 0 && <ul className={styles.conditions}>{conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>;
+}
+
+function PastPicks({ picks }: { picks: PastPick[] }) {
+    const t = useTranslations('expedition.past'), format = useFormatter();
+    const left = picks.filter(pick => changeIn(pick) === null).length;
+    return <>
+        <Changes rows={picks.map(pick => ({
+            market: 'KR', ticker: pick.ticker, name: pick.name, change: changeIn(pick), blank: t(pick.kind === 'unclear' ? 'unclear' : 'gone'),
+            note: pick.kind === 'restated' ? t('restated', { was: format.number(pick.was), now: format.number(pick.now) }) : pick.kind === 'unclear' ? t('unclearWhy') : pick.kind === 'gone' ? t('goneWhy') : undefined,
+        }))} />
+        {left > 0 && left < picks.length && <p className={styles.quiet}>{t('averageFrom', { count: picks.length - left })}</p>}
+    </>;
+}

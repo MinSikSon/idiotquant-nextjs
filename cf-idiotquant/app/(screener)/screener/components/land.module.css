@@ -69,6 +69,8 @@
 .sheet::backdrop, .found::backdrop { background: rgb(0 0 0 / 60%); opacity: var(--sheet-open, 1); }
 .sheet { width: 100%; max-width: 440px; max-height: 92dvh; margin: auto; overflow: visible; }
 .sheet > .wood { display: flex; flex-direction: column; max-height: 92dvh; padding: 6px; }
+.sheet[data-tall] > .wood { height: 780px; }
+.sheet[data-tall] .sheetBody { flex: 1; }
 .sheet > .wood > header { flex-shrink: 0; margin-inline: 0; padding-inline: 10px; }
 .sheetHead { display: flex; align-items: center; min-height: 40px; padding-inline: 0; }
 .sheetHead h2 { font-size: 1.25rem; }
