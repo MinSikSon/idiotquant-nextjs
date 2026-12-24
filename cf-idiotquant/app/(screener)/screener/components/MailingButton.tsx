@@ -144,6 +144,7 @@ export function MailingButton({ signedIn, settings, saved, unsaved, picks, onOpe
                 <div className={sheet.actions}><button type="button" className="service-button" onClick={onReload}>{t('reload')}</button></div>
             </> : <>
                 <p className={sheet.quiet}>{markets ? t('summary', { build: buildName ?? '', market: markets.map(market => t(`market${market}`)).join(' · '), count: MAILING_PICKS_PER_MARKET }) : t('buildMissing')}</p>
+                <p className={sheet.quiet}>{t('letters')}</p>
                 {picks.length > 0 && <div>
                     <p className={sheet.quiet}>{t('picksNow')}</p>
                     {picks.map(market => <div key={market.country}>

@@ -118,6 +118,23 @@
 
 새 스킬의 필터는 `ScreenerFilters`에 먼저 있어야 한다. `BuildFilters`, `BUILD_OFF`, 상세 필터 화면에도 같은 필터를 넣는다. `excludeOutliers`를 넣은 커밋이 예시다.
 
+## 원정과 빌드 지도의 경계
+
+원정은 떠날 때 종목·빌드 이름·조건 문장·영웅 모습을 `screener_expeditions.trip`에 그대로 적어 둔다. 날짜 계산, 편지, 일지(`lib/expedition.ts`, `lib/server/expedition.ts`)는 이 기록과 일별 종가만 읽고 땅·스킬·코드 모양을 모른다.
+
+빌드 지도를 아는 파일은 `lib/server/expeditionBuild.ts` 하나다. 지도를 바꾸거나 NCAV와 시총을 묶는 조건을 넣을 때는 이 파일의 네 가지만 새 지도에 맞춘다.
+
+| 이름 | 하는 일 |
+| --- | --- |
+| `openExpeditionBuild` | 저장한 코드를 연다. 못 읽는 세대면 `null` |
+| `pick` | 스캔에서 함께 떠날 종목과 이름·조건 문장을 고른다 |
+| `brokenRules` | 새 가격에서 벗어난 조건의 문장. 모두 맞으면 `null` |
+| `form` | 영웅 모습 |
+
+세대(`SCREENER_BUILD_GENERATION`)를 올려도 이미 떠난 원정은 끝까지 간다. 그때는 ‘조건 밖으로 나갔어요’ 편지만 빠지고, 예전 일지는 ‘다시 입기’ 없이 기록으로 남는다. `test/expedition.test.ts`가 이를 확인한다.
+
+`brokenRules`는 떠난 날 스캔 값에 새 가격을 반영해 시총·PBR·PER·NCAV 비율을 다시 계산한다. 새 조건이 가격에 따라 변하는 다른 값을 쓰면 `repriced`에 더한다.
+
 ## 정해 두었지만 만들지 않은 것
 
 아래는 사용자와 정한 다음 단계다. 아직 코드가 없다.

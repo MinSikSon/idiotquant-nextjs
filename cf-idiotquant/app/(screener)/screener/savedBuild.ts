@@ -33,6 +33,9 @@ export function readStoredScreenerBuild(value: unknown): SavedScreenerBuild | nu
     return readSavedScreenerBuild({ code: input.code.slice(STORAGE_PREFIX.length), view: input.view });
 }
 
+export const readMailedBuildCode = (code: string) =>
+    readDiscoveryCode(code.startsWith(STORAGE_PREFIX) ? code.slice(STORAGE_PREFIX.length) : code);
+
 export function readScreenerBuildSubmission(value: unknown): SavedScreenerBuild | null {
     const input = value as { generation?: unknown } | null;
     return input?.generation === SCREENER_BUILD_GENERATION ? readSavedScreenerBuild(value) : null;

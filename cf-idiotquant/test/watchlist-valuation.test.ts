@@ -144,6 +144,9 @@ test("member mail picks answer only the screener builds the worker asked for, fr
     assert.deepEqual(picks[cheap].stocks.map(({ ticker }: { ticker: string }) => ticker), ["A"]);
     assert.deepEqual(picks[cheap].funnel, [{ label: "전체", count: 3 }, { label: "+ 가치", count: 2 }, { label: "+ 수익", count: 1 }]);
     assert.equal(fetch.mock.callCount(), 1, "빌드가 여러 개여도 스캔은 한 번만 불러온다");
+    const saved = await (await request(`market=KR&builds=v4:${cheap},v3:${cheap}`)).json();
+    assert.deepEqual(Object.entries(saved).map(([code, result]) => [code, (result as { count: number }).count]), [[`v4:${cheap}`, 1]],
+        "계정에 저장한 모양 그대로 물어도 고르고, 지난 세대 코드는 빼놓는다");
     assert.equal((await request("market=KR")).status, 400);
     assert.equal((await request(`market=KR&builds=${Array.from({ length: 101 }, (_, index) => `${empty}${index}`).join(",")}`)).status, 400);
 });

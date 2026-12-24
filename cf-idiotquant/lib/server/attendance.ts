@@ -34,3 +34,8 @@ export async function attendanceXp(userId: string): Promise<number> {
     const row = await db.prepare("SELECT xp FROM user_attendance WHERE user_id = ?").bind(userId).first<{ xp: number }>();
     return row?.xp ?? 0;
 }
+
+export async function ensureAttendance() {
+    const db = database();
+    if (db) await ensureTable(db);
+}

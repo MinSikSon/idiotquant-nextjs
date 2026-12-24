@@ -45,6 +45,7 @@ import { useAttendance, useAttendanceSettled } from "@/components/attendance";
 import { DiscoveryEditor, RecipeLands, useDiscoveryText } from "./components/DiscoveryEditor";
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
+import { ExpeditionButton } from "./components/ExpeditionButton";
 import { HeroPanel } from "./components/HeroPanel";
 import type { StarNodeId } from './starBuild';
 import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
@@ -60,7 +61,7 @@ import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
-import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -502,6 +503,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const attendancePoints = isLoggedIn ? attendance?.points ?? 0 : 0;
     const basePoints = (trial ? trialPoints(isLoggedIn) : discoveryBudget(validPoints(mailing?.points))) + attendancePoints;
     const [mailingOpen] = useState(() => discovery && rawSearchParams.get('mailing') === '1');
+    const [expeditionOpen] = useState(() => discovery && rawSearchParams.get('expedition') === '1');
+    const [mailingAsked, setMailingAsked] = useState(0);
     const [mailingConfirm] = useState(() => discovery ? rawSearchParams.get('confirm') : null);
     const signupBonus = trial ? trialPoints(true) - trialPoints(false) : 0;
     const progressionIneligible = !!draftRecipe.progression && !canReachRecipe(draftRecipe, basePoints);
@@ -1422,12 +1425,28 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     const draftToSave: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
     const saveState = saveStateOf(saving, accountBuild, draftToSave);
-    const saveBuild = async () => {
-        const build = draftToSave;
-        setSaving('saving');
+    const keepAsOwn = (build: SavedScreenerBuild) => {
         if (sharedDiscovery && !startedProgression && accountId && draftRecipe.progression) {
             try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
         }
+    };
+    const dropsLands = (build: SavedScreenerBuild) => {
+        const worn = recipeNodes(readDiscoveryCode(build.code)!.recipe);
+        return [...recipeNodes(draftRecipe)].some(land => !worn.has(land));
+    };
+    const wearBuild = async (build: SavedScreenerBuild) => {
+        const { country: market, recipe } = readDiscoveryCode(build.code)!;
+        if (dropsLands(build) && !await buildResets.consume()) return false;
+        setSelectedLand(null);
+        setBothMarkets(build.view === 'both');
+        changeMarket(build.view === 'both' ? market : build.view);
+        editDraft(recipe);
+        return true;
+    };
+    const saveBuild = async () => {
+        const build = draftToSave;
+        setSaving('saving');
+        keepAsOwn(build);
         const response = await fetch('/api/user/screener-build', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...build, generation: SCREENER_BUILD_GENERATION }),
         }).catch(() => null);
@@ -1654,9 +1673,14 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={setSelectedLand}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
-                        <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} unsaved={!!accountBuild && !saveState} picks={mailingPicks} onOpenStock={openPreviewStock} onSettings={setMailingUpdate}
+                        {draftRecipe.progression && sessionStatus !== 'loading' && <ExpeditionButton userId={accountId} attendance={attendance} country={country} recipe={draftRecipe} build={draftToSave}
+                            blocked={discoveryOverBudget} mailed={!!mailing?.recipient && !mailing.recipientNeedsVerification} onMail={() => setMailingAsked(count => count + 1)}
+                            onDeparted={build => { keepAsOwn(build); setSavedNow(build); setSaving('saved'); }}
+                            wearing={{ resetsLeft: buildResets.left, needsReset: dropsLands, wear: wearBuild }}
+                            initialOpen={expeditionOpen} onSettled={() => { if (expeditionOpen) router.replace(path, { scroll: false }); }} />}
+                        <MailingButton key={mailingAsked} signedIn={isLoggedIn} settings={mailing} saved={accountBuild} unsaved={!!accountBuild && !saveState} picks={mailingPicks} onOpenStock={openPreviewStock} onSettings={setMailingUpdate}
                             onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
-                            initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
+                            initialOpen={mailingOpen || mailingAsked > 0} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
                             onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
