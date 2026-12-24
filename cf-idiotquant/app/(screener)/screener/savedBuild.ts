@@ -9,9 +9,10 @@ const STORAGE_PREFIX = `${SCREENER_BUILD_GENERATION}:`;
 
 export function readSavedScreenerBuild(value: unknown): SavedScreenerBuild | null {
     const input = value as { code?: unknown; view?: unknown } | null;
-    if (typeof input?.code !== 'string' || !readDiscoveryCode(input.code)) return null;
-    if (!VIEWS.includes(input.view as MarketView)) return null;
-    return { code: input.code, view: input.view as MarketView };
+    if (typeof input?.code !== 'string') return null;
+    const read = readDiscoveryCode(input.code);
+    if (!read || !VIEWS.includes(input.view as MarketView)) return null;
+    return { code: discoveryCode(read.country, read.recipe), view: input.view as MarketView };
 }
 
 export function readOwnScreenerBuild(value: unknown, sharedCode: string | null): SavedScreenerBuild | null {
