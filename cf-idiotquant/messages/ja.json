@@ -7902,7 +7902,14 @@
       "showLand": "{name}の土地を見る",
       "swordNext": "レベル{level}で次の剣",
       "swordDone": "最後の剣です",
-      "swordGrowth": "剣の成長",
+      "swordTitle": "自分の剣",
+      "swordPower": "攻撃力",
+      "swordFromLast": "前の剣より",
+      "swordFromHeld": "今の剣より",
+      "swordHeld": "今の剣",
+      "swordGot": "Lv.{level}で獲得",
+      "swordNextTitle": "次の剣",
+      "swordOwned": "手に入れた剣",
       "swordHint": "ログインして1日1回アクセスするとレベルが上がります。",
       "gear": {
         "pbr": {
@@ -7960,8 +7967,8 @@
         "19": "テンバガーの星明かり剣",
         "20": "伝説の竜剣"
       },
-      "attack": "攻撃 {count}",
-      "defence": "防御 {count}",
+      "attack": "攻撃の土地 {count}",
+      "defence": "防御の土地 {count}",
       "formHint": "土地を3か所占領すると姿が決まります",
       "ok": "わかりました",
       "forms": {

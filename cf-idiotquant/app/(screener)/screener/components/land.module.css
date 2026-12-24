@@ -56,6 +56,8 @@
 .sheet > .wood { display: flex; flex-direction: column; max-height: 92dvh; padding: 6px; }
 .sheet > .wood > header { flex-shrink: 0; margin-inline: 0; padding-inline: 10px; }
 .sheetHead { display: flex; align-items: center; min-height: 40px; padding-inline: 0; }
+.headBack { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-left: -14px; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
+.headBack:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: -4px; }
 .sheetHead h2 { font-size: 1.25rem; }
 .sheetHead h2:focus { outline: none; }
 .sheetBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 10px 14px; }
@@ -112,10 +114,30 @@
 .swordRow strong, .swordRow small { display: block; }
 .swordRow strong { font-size: 1rem; }
 .swordRow small { margin-block: 2px 6px; font-size: .875rem; }
+.swordRow small b { color: #a82420; }
+.swordCard { position: sticky; top: -2px; z-index: 1; display: grid; grid-template-columns: clamp(92px, 32vw, 124px) minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
+.swordCard .itemSlot { aspect-ratio: 1; }
+.swordCard .itemSlot img { width: 78%; }
+.swordCard strong { font-size: 1.25rem; line-height: 1.2; }
+.swordCard p { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; font-size: .9375rem; }
+.swordCard p b { color: #a82420; font-size: 2.25rem; line-height: 1; }
+.swordCard small { display: inline-block; padding: 3px 7px 4px; border: 2px solid var(--wood-line); background: #ffeec4; font-size: .8125rem; }
+.swordCard [data-up] { color: #246028; }
+.nextSword { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; }
+.nextSword .lockedSlot { height: 52px; }
+.nextSword img { width: 32px; }
+.nextSword p { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .875rem; }
+.nextSword p span { color: var(--wood-quiet); }
+.swordList { display: grid; gap: 6px; }
+.swordList button { display: grid; grid-template-columns: 48px minmax(0, 1fr) clamp(40px, 36vw - 72px, 72px) 36px; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 3px 10px 3px 6px; border: 2px solid; border-color: var(--wood-edge); border-radius: 0; background: #ffd79c; box-shadow: none; color: inherit; font: inherit; font-size: .9375rem; text-align: left; }
+.swordList [aria-pressed="true"] { outline: 3px solid #a82420; outline-offset: -1px; background: #fff0c0; }
+.swordList button:focus-visible { outline: 3px solid var(--wood-ink); outline-offset: -1px; }
+.swordList img { width: 48px; }
+.swordList small { display: block; margin-top: 2px; color: var(--wood-quiet); font-size: .8125rem; }
+.swordList b { text-align: right; font-size: 1.0625rem; }
 .growth { height: 12px; border: 2px solid var(--wood-ink); background: var(--wood-well); }
 .growth i { display: block; height: 100%; background: linear-gradient(#f0701c 50%, #c04c10 50%); }
 .ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: .8125rem; line-height: 1.4; }
-.ladder[data-swords] { grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: .75rem; }
 .ladder li { padding: 8px 2px; border: 2px solid transparent; color: var(--wood-quiet); }
 .ladder [aria-current] { border-color: var(--wood-edge); background: var(--wood-card); }
 .ladder span { width: 64px; height: 64px; margin: 0 auto 6px; }

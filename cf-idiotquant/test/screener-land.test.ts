@@ -12,7 +12,7 @@ import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { heroGear, heroSkills, heroStance, heroSword, raisedSkill, skillLands, SWORD_LEVELS } from "../app/(screener)/screener/land/skills.ts";
+import { heroGear, heroSkills, heroStance, heroSword, raisedSkill, skillLands, SWORD_LEVELS, SWORD_POWERS } from "../app/(screener)/screener/land/skills.ts";
 import { gearPicture, gearedPicture, heroPicture, swordPicture } from "../app/(screener)/screener/land/heroes.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
@@ -81,6 +81,11 @@ test("검은 계정 레벨에 따라 스무 가지로 바뀌고 다음 검의 �
         assert.equal(heroSword(accountLevel - 1).level, index);
     });
     assert.deepEqual(heroSword(MAX_LEVEL), { level: SWORD_LEVELS.length, next: null });
+});
+
+test("검마다 공격력이 있고 다음 검이 늘 더 강하다", () => {
+    assert.equal(SWORD_POWERS.length, SWORD_LEVELS.length);
+    SWORD_POWERS.slice(1).forEach((power, index) => assert.ok(power > SWORD_POWERS[index]));
 });
 
 test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며 입으면 모습이 달라진다", () => {

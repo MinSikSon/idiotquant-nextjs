@@ -7902,7 +7902,14 @@
       "showLand": "Show {name} lands",
       "swordNext": "Next sword at level {level}",
       "swordDone": "This is the final sword",
-      "swordGrowth": "Sword growth",
+      "swordTitle": "My swords",
+      "swordPower": "Power",
+      "swordFromLast": "vs last",
+      "swordFromHeld": "vs current",
+      "swordHeld": "In hand",
+      "swordGot": "Earned at Lv.{level}",
+      "swordNextTitle": "Next sword",
+      "swordOwned": "Earned swords",
       "swordHint": "Sign in and visit once a day to level up.",
       "gear": {
         "pbr": {
@@ -7960,8 +7967,8 @@
         "19": "Tenbagger Starlight Sword",
         "20": "Legendary Dragon Sword"
       },
-      "attack": "Attack {count}",
-      "defence": "Defense {count}",
+      "attack": "Attack lands {count}",
+      "defence": "Defense lands {count}",
       "formHint": "Capture 3 lands to shape your hero",
       "ok": "Got it",
       "forms": {
