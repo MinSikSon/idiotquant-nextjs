@@ -35,7 +35,7 @@ test("저장한 빌드 코드를 그대로 읽어 메일 빌드를 그린다", (
     const saved = readDiscoveryCode(code)!;
     const mail = screenerMailingPicks(rows("KR"), "US", saved.recipe);
     assert.equal(mail.screener, `/screener?r=${discoveryCode("US", recipe)}`, "함께 보기는 시장마다 그 시장 코드로 연다");
-    assert.equal(mail.points, 7);
+    assert.equal(mail.points, 5);
     assert.deepEqual(mail.funnel.map(step => step.label), ["전체", "+ 가치", "+ 수익"]);
     assert.equal(mail.trees.length, 4);
     for (const tree of mail.trees) {

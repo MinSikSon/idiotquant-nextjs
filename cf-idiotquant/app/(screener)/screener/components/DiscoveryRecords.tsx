@@ -22,7 +22,7 @@ export function DiscoveryRecords({ country, recipe, points }: {
     const t = useDiscoveryText();
     const strategyText = (id: CollectionStrategy) => t(`collectionStrategies.${id}.name`);
     const words = buildWords(t, country);
-    const records = progressionRecords(recipe);
+    const records = progressionRecords(recipe, country);
     const rewards = progressionRewards(recipe);
     const skills = discoverySkillsFor(country, null);
     const [selected, setSelected] = useState<CollectionStrategy | null>(null);
@@ -91,9 +91,9 @@ export function DiscoveryRecords({ country, recipe, points }: {
                             <div className={styles.admitRelic}><TicketRelic id={record.id} /></div>
                             <ol aria-label={t('collectionRecipe')}>
                                 <li><small>{t('ticketStart')}</small><b>{t('ticketMyBuild')}</b></li>
-                                {record.requirements.map(({ id, level, node }) => {
+                                {record.requirements.map(({ id, level }) => {
                                     const skill = skills.find(item => item.id === id);
-                                    return <li key={node ?? id}><b>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</b></li>;
+                                    return <li key={id}><b>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(id), level })}</b></li>;
                                 })}
                             </ol>
                         </div>

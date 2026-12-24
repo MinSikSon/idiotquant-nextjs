@@ -387,11 +387,15 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 
 .landInfo { display: grid; gap: 4px; color: var(--build-muted); font-size: .8125rem; line-height: 1.4; }
 .landInfo h3 { color: var(--build-ink); font-size: 1rem; font-weight: 800; }
-.takeActions { display: flex; }
+.takeActions { display: flex; gap: 8px; }
 .landClose { display: grid; flex: none; width: 44px; height: 44px; padding: 0; place-items: center; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
 .landPopover { display: grid; gap: 10px; padding: 14px 16px 16px; }
 .landPopover .landClose { position: absolute; top: 2px; right: 2px; z-index: 1; }
 .landPopover h3 { padding-right: 32px; }
+.popoverActions { position: sticky; bottom: 0; display: flex; gap: 8px; }
+.popoverActions > :last-child { flex: 1; }
+.planLands { min-height: 48px; padding-inline: 12px; font-size: .9375rem; }
+.build[data-map] .result :global(.service-button).planLands[aria-pressed="true"], .landPopover .planLands[aria-pressed="true"] { background: var(--build-ink); color: var(--build-paper); }
 .noConditions { margin: auto; padding: 16px 0; color: var(--build-muted); font-size: .875rem; line-height: 1.7; text-align: center; white-space: pre-line; }
 .build[data-map] .head { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .build[data-map] .summary { padding: 12px; }
@@ -428,7 +432,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .result[data-docked] .landInfo .landReward { grid-area: 1 / 2; align-self: center; }
   .result[data-docked] :is(.landDesc, .landDropped) { display: none; }
   .result[data-docked] .takeActions { padding: 4px 12px 12px; }
-  .takeActions > button { flex: 1; }
+  .takeActions > :last-child { flex: 1; }
   .applyCount { display: inline; }
 }
 @media (min-width: 768px) { .build[data-map] { padding: 0; border: 0; background: none; } }

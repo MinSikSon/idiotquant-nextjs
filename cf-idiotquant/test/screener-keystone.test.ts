@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, discoveryCode, keystoneCost, keystoneState, rankDiscovery, rankSteps, readDiscoveryCode, recipePoints,
-    starCost, takeKeystone, takeStar, withStar,
+    starBlocked, starCost, takeKeystone, takeStar, withStar,
 } from '@/app/(screener)/screener/discovery';
-import { EMPTY_STAR, allocateStar, encodeStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
+import { EMPTY_STAR, STAR_NODES, allocateStar, encodeStar, type StarNodeId } from '@/app/(screener)/screener/starBuild';
 import { raceLines, rankMoves } from '@/app/(screener)/screener/rankRace';
 
 const id = (value: string) => value as StarNodeId;
@@ -24,17 +24,24 @@ test('키스톤은 자기 기준 별을 잠그지 않는다', () => {
     }
 });
 
+test('어느 키스톤을 점령해도 잠기지 않은 땅은 모두 갈 수 있다', () => {
+    for (const country of ['KR', 'US'] as const) for (const keystone of KEYSTONE_IDS) {
+        const taken = takeKeystone(PROGRESSION_RECIPE, keystone, 99, country), blocked = starBlocked(taken, country);
+        for (const node of STAR_NODES) assert.equal(starCost(taken, node.id, country) === null, blocked.has(node.condition), `${country} ${keystone} ${node.id}`);
+    }
+});
+
 test('키스톤 비용은 기준 별까지의 길에 1포인트를 더한 값이고, 찍으면 길과 키스톤을 한꺼번에 찍는다', () => {
-    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'contrarian', 'KR'), 6);
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'contrarian', 'KR'), 4);
     assert.equal(keystoneCost(PROGRESSION_RECIPE, 'quality', 'KR'), 5);
-    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'KR'), 8);
-    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'US'), 7);
-    const taken = takeKeystone(PROGRESSION_RECIPE, 'contrarian', 6, 'KR');
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'KR'), 4);
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'deepValue', 'US'), 4);
+    const taken = takeKeystone(PROGRESSION_RECIPE, 'contrarian', 4, 'KR');
     assert.equal(taken.keystone, 'contrarian');
     assert.ok(taken.nodes!.has(id('w52.3')));
-    assert.equal(recipePoints(taken), 6);
-    assert.equal(keystoneState(PROGRESSION_RECIPE, 'contrarian', 5, 'KR'), 'points');
-    assert.equal(takeKeystone(PROGRESSION_RECIPE, 'contrarian', 5, 'KR'), PROGRESSION_RECIPE, '포인트가 모자라면 그대로 둔다');
+    assert.equal(recipePoints(taken), 4);
+    assert.equal(keystoneState(PROGRESSION_RECIPE, 'contrarian', 3, 'KR'), 'points');
+    assert.equal(takeKeystone(PROGRESSION_RECIPE, 'contrarian', 3, 'KR'), PROGRESSION_RECIPE, '포인트가 모자라면 그대로 둔다');
 });
 
 test('키스톤을 찍으면 잠긴 계열 별과 다른 키스톤을 막고, 별 비용에 키스톤 1포인트가 들어간다', () => {
@@ -55,9 +62,9 @@ test('잠기는 조건에 별이 있으면 그 키스톤은 찍을 수 없다', 
     assert.equal(keystoneState(pbr, 'quality', 99, 'KR'), 'locked');
 });
 
-test('소형주 사냥은 관리·정지 제외 별에 붙어 시총 별 없이 찍을 수 있다', () => {
-    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'smallCap', 'KR'), 2);
-    const taken = takeKeystone(PROGRESSION_RECIPE, 'smallCap', 2, 'KR');
+test('소형주 사냥은 비정상값 제외 땅에 붙어 시총 별 없이 찍을 수 있다', () => {
+    assert.equal(keystoneCost(PROGRESSION_RECIPE, 'smallCap', 'KR'), 3);
+    const taken = takeKeystone(PROGRESSION_RECIPE, 'smallCap', 3, 'KR');
     assert.equal(taken.keystone, 'smallCap');
     assert.equal(readDiscoveryCode(discoveryCode('KR', taken))?.recipe.keystone, 'smallCap');
     assert.equal(keystoneState(withStar(PROGRESSION_RECIPE, allocateStar(EMPTY_STAR, id('mktcap.1'), 99)), 'smallCap', 99, 'KR'), 'locked');
@@ -74,10 +81,10 @@ test('찍은 키스톤은 공유 코드로 그대로 돌아온다', () => {
 });
 
 test('기준 별이 없는 예전 역발상 코드는 기준 별까지의 길을 덧붙여 연다', () => {
-    const read = readDiscoveryCode(`${discoveryCode('KR', pbr)}.contrarian`)!;
+    const read = readDiscoveryCode(`4.k.1000000000000000000.${zeros}.contrarian`)!;
     assert.equal(read.recipe.keystone, 'contrarian');
-    assert.deepEqual([...read.recipe.nodes!].sort(), ['liquid.1', 'mktcap.1', 'pbr.1', 'w52.1', 'w52.2', 'w52.3']);
-    assert.equal(recipePoints(read.recipe), 7);
+    assert.deepEqual([...read.recipe.nodes!].sort(), ['clean.1', 'pbr.1', 'w52.2', 'w52.3']);
+    assert.equal(recipePoints(read.recipe), 5);
 });
 
 test('역발상은 52주 바닥에 가까운 종목을 위로 올린다', () => {

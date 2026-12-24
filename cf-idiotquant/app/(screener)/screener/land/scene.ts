@@ -11,6 +11,7 @@ export type LandScene = {
     locked: ReadonlySet<LandId>;
     path: ReadonlySet<LandId>;
     selected: LandId | null;
+    pins?: readonly LandId[];
     hero: LandId | null;
     spreading?: { lands: ReadonlySet<LandId>; progress: number };
 };
@@ -40,7 +41,7 @@ const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk'
 const GREY_COLORS: Record<string, Color> = { k: [12, 12, 14], w: [214, 214, 218], s: [130, 130, 136], g: [90, 90, 96] };
 
 export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene: LandScene) {
-    const { data } = image, { owner, color, distance, roads } = art;
+    const { data } = image, { owner, color, distance, roads, standingOn } = art;
     const ground = LAND_IDS.map((id): Ground => scene.hidden.has(id) ? Ground.Sea : id === 'root' || scene.owned.has(id) ? Ground.Owned
         : scene.locked.has(id) ? Ground.Locked : scene.reachable.has(id) || scene.path.has(id) ? Ground.Near : Ground.Far);
     const spreading = LAND_IDS.map(id => !!scene.spreading?.lands.has(id));
@@ -66,6 +67,13 @@ export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene
         const striped = state === Ground.Locked && (index % LAND_WIDTH + Math.floor(index / LAND_WIDTH)) % HATCH < 2;
         data[at] = data[at + 1] = data[at + 2] = state === Ground.Near ? light * .86 + 34 : striped ? 8 : light * .4 + 16;
     }
+    const isMine = (id: LandId) => id === 'root' || scene.owned.has(id);
+    for (const [from, to] of LAND_LINKS) {
+        if (!isMine(from) || !isMine(to)) continue;
+        for (const [index, value] of roads.get(roadKey(from, to))!.paving) {
+            if (surface[index] === Ground.Owned && !standingOn[index]) data.set(value, index * 4);
+        }
+    }
     for (let y = 1; y < LAND_HEIGHT - 1; y++) for (let x = 1; x < LAND_WIDTH - 1; x++) {
         const index = y * LAND_WIDTH + x, state = surface[index];
         if (state === Ground.Sea) continue;
@@ -90,16 +98,16 @@ export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene
         }
     });
 
-    const onRoute = (id: LandId) => id === 'root' || scene.owned.has(id) || scene.path.has(id);
-    for (const [from, to] of LAND_LINKS) {
-        if (!(scene.path.has(from) || scene.path.has(to)) || !onRoute(from) || !onRoute(to)) continue;
-        const road = roads.get(roadKey(from, to))!;
+    const joined: LandId[] = ['root', ...scene.owned];
+    for (const land of scene.path) {
+        const road = roads.get(roadKey(joined.findLast(from => roads.has(roadKey(from, land)))!, land))!.line;
+        joined.push(land);
         for (let step = 5; step < road.length - 5; step += 8) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
             dot(road[step].x + i, road[step].y + j, Math.abs(i) === 2 || Math.abs(j) === 2 ? INK : WHITE);
         }
     }
-    if (scene.selected && scene.path.has(scene.selected)) {
-        const { x, y } = landCenter(scene.selected);
+    for (const mark of new Set([...scene.pins ?? [], scene.selected])) if (mark && scene.path.has(mark)) {
+        const { x, y } = landCenter(mark);
         for (const width of [2, 1]) for (let i = -5; i <= 5; i++) for (const slant of [1, -1]) for (let p = -width; p <= width; p++) for (let q = -width; q <= width; q++) {
             dot(x + 15 + i + p, y + 2 + i * slant + q, width === 2 ? INK : WHITE);
         }

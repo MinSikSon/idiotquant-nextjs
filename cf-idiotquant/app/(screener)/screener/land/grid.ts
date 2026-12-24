@@ -1,9 +1,5 @@
 import type { KeystoneId } from '../discovery';
-import type { StarNodeId } from '../starBuild';
-import { STAR_GRAPH } from '../starGraph';
 
-export type KeystoneLand = `key.${KeystoneId}`;
-export type LandId = 'root' | StarNodeId | KeystoneLand;
 export type Point = { x: number; y: number };
 
 export const COLUMNS = 11;
@@ -15,38 +11,35 @@ export const OFFSET_Y = 40;
 export const LAND_WIDTH = OFFSET_X + CELL_WIDTH * COLUMNS + 12;
 export const LAND_HEIGHT = OFFSET_Y + CELL_HEIGHT * ROWS + 8;
 
-export const CASTLE_CELLS: readonly number[] = [60, 61, 72];
-export const LAND_CELLS: Readonly<Record<Exclude<LandId, 'root'>, number>> = {
-    'pbr.1': 49, 'pbr.2': 37, 'pbr.3': 27, 'pbr.4': 26, 'pbr.5': 15, 'pbr.6': 5, 'pbr.7': 4, 'pbr.8': 3, 'pbr.9': 13, 'pbr.10': 14, 'pbr.net_net': 84,
-    'per.1': 50, 'per.2': 39, 'per.3': 28, 'per.4': 16, 'per.5': 17, 'per.6': 6, 'per.7': 7, 'per.8': 8, 'per.9': 9, 'per.10': 20, 'per.11': 21, 'per.direct_start': 62, 'per.direct_end': 52, 'per.quality_end': 53,
-    'ncav.1': 25, 'ncav.2': 35, 'ncav.3': 46, 'ncav.4': 56, 'ncav.5': 45, 'ncav.6': 44, 'ncav.7': 55, 'ncav.8': 67, 'ncav.9': 66, 'ncav.direct_start': 73, 'ncav.direct_end': 74, 'ncav.net_net_mid': 96, 'ncav.net_net_end': 107,
-    'profit.1': 51,
-    'roe.1': 40, 'roe.2': 41, 'roe.3': 30, 'roe.4': 19, 'roe.5': 31, 'roe.6': 42, 'roe.7': 54, 'roe.8': 65, 'roe.9': 64, 'roe.10': 63, 'roe.11': 75, 'roe.12': 86, 'roe.13': 97, 'roe.14': 98, 'roe.15': 87, 'roe.16': 76,
-    'cash.1': 43,
-    'clean.1': 71,
-    'mktcap.1': 83, 'mktcap.2': 94, 'mktcap.3': 93, 'mktcap.4': 81, 'mktcap.5': 92, 'mktcap.6': 91, 'mktcap.7': 80, 'mktcap.8': 79, 'mktcap.9': 69, 'mktcap.10': 68, 'mktcap.11': 78, 'mktcap.12': 89, 'mktcap.13': 99, 'mktcap.14': 111, 'mktcap.15': 100, 'mktcap.16': 90, 'mktcap.17': 101, 'mktcap.18': 112, 'mktcap.19': 122,
-    'liquid.1': 95, 'liquid.2': 105, 'liquid.3': 117, 'liquid.4': 127, 'liquid.5': 126, 'liquid.6': 125, 'liquid.7': 115, 'liquid.8': 103, 'liquid.9': 114, 'liquid.10': 102,
-    'w52.1': 106, 'w52.2': 118, 'w52.3': 129, 'w52.4': 130, 'w52.5': 131, 'w52.6': 120, 'w52.7': 109, 'w52.8': 108, 'w52.9': 119,
-    'outlier.1': 82,
-    'preferred.1': 59,
-    'holding.1': 58,
-    'adr.1': 48,
-    'china.1': 36, 'china.2': 47,
-    'graham.1': 38,
-    'tax.1': 32,
-    'key.contrarian': 128, 'key.deepValue': 34, 'key.quality': 29, 'key.smallCap': 70,
-};
+export const CASTLE_CELLS: readonly number[] = [59, 60, 71];
+export const LAND_CELLS = {
+    'pbr.1': 49, 'pbr.2': 37, 'pbr.3': 38, 'pbr.4': 26, 'pbr.5': 27, 'pbr.6': 14, 'pbr.7': 15, 'pbr.8': 16, 'pbr.9': 3, 'pbr.10': 4,
+    'per.1': 50, 'per.2': 51, 'per.3': 62, 'per.4': 40, 'per.5': 29, 'per.6': 28, 'per.7': 17, 'per.8': 18, 'per.9': 30, 'per.10': 6, 'per.11': 7,
+    'ncav.1': 48, 'ncav.2': 47, 'ncav.3': 35, 'ncav.4': 36, 'ncav.5': 25, 'ncav.6': 24, 'ncav.7': 13, 'ncav.8': 23, 'ncav.9': 12,
+    'profit.1': 61,
+    'roe.1': 73, 'roe.2': 74, 'roe.3': 63, 'roe.4': 84, 'roe.5': 52, 'roe.6': 53, 'roe.7': 41, 'roe.8': 42, 'roe.9': 31, 'roe.10': 19, 'roe.11': 54, 'roe.12': 96, 'roe.13': 97, 'roe.14': 86, 'roe.15': 76, 'roe.16': 65,
+    'cash.1': 75,
+    'clean.1': 70,
+    'mktcap.1': 72, 'mktcap.2': 83, 'mktcap.3': 94, 'mktcap.4': 95, 'mktcap.5': 105, 'mktcap.6': 104, 'mktcap.7': 103, 'mktcap.8': 106, 'mktcap.9': 117, 'mktcap.10': 116, 'mktcap.11': 115, 'mktcap.12': 114, 'mktcap.13': 107, 'mktcap.14': 118, 'mktcap.15': 128, 'mktcap.16': 127, 'mktcap.17': 126, 'mktcap.18': 125, 'mktcap.19': 124,
+    'liquid.1': 82, 'liquid.2': 93, 'liquid.3': 92, 'liquid.4': 102, 'liquid.5': 101, 'liquid.6': 113, 'liquid.7': 112, 'liquid.8': 123, 'liquid.9': 100, 'liquid.10': 89,
+    'w52.1': 81, 'w52.2': 80, 'w52.3': 91, 'w52.4': 79, 'w52.5': 78, 'w52.6': 67, 'w52.7': 77, 'w52.8': 66, 'w52.9': 55,
+    'outlier.1': 69,
+    'preferred.1': 58,
+    'holding.1': 57,
+    'adr.1': 56,
+    'china.1': 46, 'china.2': 45,
+    'graham.1': 39,
+    'tax.1': 85,
+    'key.contrarian': 90, 'key.deepValue': 34, 'key.quality': 64, 'key.smallCap': 68,
+} as const;
 
-export const LAND_IDS = ['root', ...Object.keys(LAND_CELLS)] as readonly LandId[];
-export const LAND_LINKS: readonly (readonly [LandId, LandId])[] = [
-    ...STAR_GRAPH.edges, ...STAR_GRAPH.keystones.map(({ id, anchor }) => [anchor, `key.${id}`] as const),
-];
-export const keystoneLand = (id: KeystoneId): KeystoneLand => `key.${id}`;
+export type KeystoneLand = `key.${KeystoneId}`;
+export type LandId = 'root' | keyof typeof LAND_CELLS;
+export type StarNodeId = Exclude<LandId, 'root' | KeystoneLand>;
 
-export const cellCenter = (cell: number): Point => {
-    const row = Math.floor(cell / COLUMNS);
-    return { x: OFFSET_X + (cell % COLUMNS) * CELL_WIDTH + (row & 1) * CELL_WIDTH / 2, y: OFFSET_Y + row * CELL_HEIGHT };
-};
+export const KEYSTONE_ANCHORS = {
+    contrarian: 'w52.3', deepValue: 'ncav.3', quality: 'roe.3', smallCap: 'outlier.1',
+} as const satisfies Record<KeystoneId, StarNodeId>;
 
 export function neighborCells(cell: number) {
     const row = Math.floor(cell / COLUMNS), column = cell % COLUMNS, shift = row & 1;
@@ -55,6 +48,25 @@ export function neighborCells(cell: number) {
         .filter(next => next.column >= 0 && next.column < COLUMNS && next.row >= 0 && next.row < ROWS)
         .map(next => next.row * COLUMNS + next.column);
 }
+
+const isKeystoneLand = (id: LandId): id is KeystoneLand => id.startsWith('key.');
+export const LAND_IDS = ['root', ...Object.keys(LAND_CELLS)] as readonly LandId[];
+export const STAR_IDS = LAND_IDS.filter((id): id is StarNodeId => id !== 'root' && !isKeystoneLand(id));
+const cellsOf = (id: LandId) => id === 'root' ? CASTLE_CELLS : [LAND_CELLS[id]];
+const starLands: readonly ('root' | StarNodeId)[] = ['root', ...STAR_IDS];
+export const STAR_LINKS = starLands.flatMap((from, index) => {
+    const near = new Set(cellsOf(from).flatMap(neighborCells));
+    return starLands.slice(index + 1).filter(to => cellsOf(to).some(cell => near.has(cell))).map(to => [from, to] as const);
+});
+export const LAND_LINKS: readonly (readonly [LandId, LandId])[] = [
+    ...STAR_LINKS, ...Object.entries(KEYSTONE_ANCHORS).map(([id, anchor]) => [anchor, `key.${id as KeystoneId}`] as const),
+];
+export const keystoneLand = (id: KeystoneId): KeystoneLand => `key.${id}`;
+
+export const cellCenter = (cell: number): Point => {
+    const row = Math.floor(cell / COLUMNS);
+    return { x: OFFSET_X + (cell % COLUMNS) * CELL_WIDTH + (row & 1) * CELL_WIDTH / 2, y: OFFSET_Y + row * CELL_HEIGHT };
+};
 
 const average = (values: number[]) => Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
 const castleCenters = CASTLE_CELLS.map(cellCenter);

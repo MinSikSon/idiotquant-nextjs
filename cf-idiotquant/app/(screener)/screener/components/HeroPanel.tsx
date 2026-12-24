@@ -37,7 +37,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Selected | null>(null);
     const swordOpen = selected?.kind === 'sword';
-    const records = progressionRecords(recipe);
+    const records = progressionRecords(recipe, country);
     const rewards = progressionRewards(recipe);
     const found = records.filter(record => record.revealed);
     const missing = records.filter(record => !record.revealed).map(record => record.missing).sort((a, b) => a - b);
@@ -192,9 +192,9 @@ function RelicDetail({ country, record: { id, requirements } }: { country: 'KR' 
         <p>{t(`relics.${id}.reason`)}</p>
         <ul>
             <li><strong>{t(`collectionStrategies.${id}.name`)}</strong><small>{t('hero.strategy')}</small></li>
-            {requirements.map(({ id: condition, level, node }) => {
+            {requirements.map(({ id: condition, level }) => {
                 const skill = skills.find(item => item.id === condition);
-                return <li key={node ?? condition}>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(condition), level })}</li>;
+                return <li key={condition}>{skill ? words.levelLabel(skill, level - 1) : t('recordLevel', { name: words.icon(condition), level })}</li>;
             })}
         </ul>
         <p className={styles.hint}>{t(`collectionStrategies.${id}.description`)}</p>

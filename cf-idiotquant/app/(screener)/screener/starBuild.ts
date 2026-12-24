@@ -1,11 +1,10 @@
 import { EMPTY_BUILD, type Build, type ConditionId } from './build';
-import { STAR_GRAPH } from './starGraph';
-import { ROUTE_STARS } from './starRoutes';
+import { STAR_IDS, STAR_LINKS, type StarNodeId } from './land/grid';
 
-type GraphNodeId = (typeof STAR_GRAPH.nodes)[number]['id'];
-export type StarNodeId = Exclude<GraphNodeId, 'root'>;
-export type StarNode = { id: StarNodeId; condition: ConditionId; level: number; x: number; y: number };
+export type { StarNodeId };
+export type StarNode = { id: StarNodeId; condition: ConditionId; level: number };
 export type StarBuild = ReadonlySet<StarNodeId>;
+type GraphNodeId = 'root' | StarNodeId;
 type Blocked = ReadonlySet<ConditionId>;
 
 const ROOT = 'root';
@@ -14,14 +13,13 @@ const CODE_DIGITS = '0123456789abcdefghijklmnopqrstuv';
 const BITS_PER_DIGIT = 5;
 
 export const EMPTY_STAR: StarBuild = new Set();
-export const STAR_NODES = STAR_GRAPH.nodes.filter(node => node.id !== ROOT) as readonly StarNode[];
-const legacyNodes = STAR_NODES.filter(node => /^\w+\.\d+$/.test(node.id));
-const routeIds = new Set<string>(ROUTE_STARS.map(node => node.id));
-export const isRouteStar = (id: StarNodeId) => routeIds.has(id);
-export const hasRouteStars = (star: StarBuild) => [...star].some(isRouteStar);
+export const STAR_NODES: readonly StarNode[] = STAR_IDS.map(id => {
+    const [condition, level] = id.split('.');
+    return { id, condition: condition as ConditionId, level: Number(level) };
+});
 const nodeById = new Map(STAR_NODES.map(node => [node.id, node]));
-const neighbors = new Map<GraphNodeId, GraphNodeId[]>(STAR_GRAPH.nodes.map(node => [node.id, []]));
-for (const [a, b] of STAR_GRAPH.edges) {
+const neighbors = new Map<GraphNodeId, GraphNodeId[]>([ROOT, ...STAR_IDS].map(id => [id as GraphNodeId, []]));
+for (const [a, b] of STAR_LINKS) {
     neighbors.get(a)!.push(b);
     neighbors.get(b)!.push(a);
 }
@@ -39,25 +37,27 @@ export function starFrontier(star: StarBuild, blocked = NONE): Set<StarNodeId> {
     return frontier;
 }
 
-export function starPath(star: StarBuild, target: StarNodeId, blocked = NONE, allowed?: StarBuild): StarNodeId[] | null {
-    if (star.has(target)) return [];
-    if (!open(target, blocked) || (allowed && !allowed.has(target))) return null;
+export function nearestStarPath(star: StarBuild, targets: StarBuild, blocked = NONE, allowed?: StarBuild): StarNodeId[] | null {
+    if ([...targets].some(id => star.has(id))) return [];
     const previous = new Map<GraphNodeId, GraphNodeId | null>([ROOT, ...star].map(id => [id as GraphNodeId, null]));
-    const queue: GraphNodeId[] = [ROOT, ...star];
-    while (queue.length) {
-        const current = queue.shift()!;
-        if (current === target) break;
+    const queue = [...previous.keys()];
+    for (const current of queue) {
+        if (targets.has(current as StarNodeId)) {
+            const path: StarNodeId[] = [];
+            for (let step = current; previous.get(step); step = previous.get(step)!) path.unshift(step as StarNodeId);
+            return path;
+        }
         for (const next of neighbors.get(current)!) {
             if (previous.has(next) || !open(next, blocked) || (allowed && !allowed.has(next))) continue;
             previous.set(next, current);
             queue.push(next);
         }
     }
-    if (!previous.has(target)) return null;
-    const path: StarNodeId[] = [];
-    for (let current: GraphNodeId | null = target; current && previous.get(current) !== null; current = previous.get(current)!) path.unshift(current as StarNodeId);
-    return path;
+    return null;
 }
+
+export const starPath = (star: StarBuild, target: StarNodeId, blocked = NONE, allowed?: StarBuild) =>
+    nearestStarPath(star, new Set([target]), blocked, allowed);
 
 export function allocateStar(star: StarBuild, target: StarNodeId, budget: number, blocked = NONE): StarBuild {
     const path = starPath(star, target, blocked);
@@ -89,8 +89,20 @@ export function buildFromStar(star: StarBuild): Build {
     return build;
 }
 
-export function starFromBuild(build: Partial<Build>): StarBuild {
-    return new Set(legacyNodes.filter(node => node.level <= (build[node.condition] ?? 0)).map(node => node.id));
+function joinStars(star: StarBuild, targets: readonly StarNodeId[], blocked: Blocked, allowed: StarBuild): StarBuild {
+    const left = targets.filter(id => !star.has(id));
+    const path = left.length ? nearestStarPath(star, new Set(left), blocked, allowed) : null;
+    return path ? joinStars(new Set([...star, ...path]), left, blocked, allowed) : star;
+}
+
+export function starFromBuild(build: Partial<Build>, { owned = EMPTY_STAR, anchor, detourBlocked = NONE }: { owned?: StarBuild; anchor?: StarNodeId; detourBlocked?: Blocked } = {}): StarBuild {
+    const levelOf = ({ condition }: StarNode) => build[condition] ?? 0;
+    const targets = [...STAR_NODES.filter(node => node.level === levelOf(node)).map(node => node.id), ...anchor ? [anchor] : []];
+    const blocked = new Set([...detourBlocked].filter(condition => !build[condition]));
+    const within = STAR_NODES.filter(node => node.level <= levelOf(node));
+    const detours = STAR_NODES.filter(node => !levelOf(node));
+    return [within, [...within, ...detours], STAR_NODES].reduce<StarBuild>((star, allowed) =>
+        joinStars(star, targets, blocked, new Set(allowed.map(node => node.id))), owned);
 }
 
 export const sameStarLevels = (star: StarBuild, build: Partial<Build>) => {
@@ -98,33 +110,40 @@ export const sameStarLevels = (star: StarBuild, build: Partial<Build>) => {
     return STAR_NODES.every(({ condition }) => (levels[condition] ?? 0) === (build[condition] ?? 0));
 };
 
-export function encodeStar(star: StarBuild, legacy = false): string {
-    const nodes = legacy ? legacyNodes : STAR_NODES;
+export function encodeStar(star: StarBuild): string {
     let code = '';
-    for (let start = 0; start < nodes.length; start += BITS_PER_DIGIT) {
+    for (let start = 0; start < STAR_IDS.length; start += BITS_PER_DIGIT) {
         let digit = 0;
-        for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
-            const node = nodes[start + bit];
-            if (node && star.has(node.id)) digit |= 1 << bit;
-        }
+        for (let bit = 0; bit < BITS_PER_DIGIT; bit++) if (star.has(STAR_IDS[start + bit])) digit |= 1 << bit;
         code += CODE_DIGITS[digit];
     }
     return code;
 }
 
-export function decodeStar(code: string, blocked = NONE, legacy = false): StarBuild | null {
-    const nodes = legacy ? legacyNodes : STAR_NODES;
-    if (code.length !== Math.ceil(nodes.length / BITS_PER_DIGIT)) return null;
+function readStars(code: string, ids: readonly StarNodeId[]): StarBuild | null {
+    if (code.length !== Math.ceil(ids.length / BITS_PER_DIGIT)) return null;
     const star = new Set<StarNodeId>();
     for (const [index, char] of [...code].entries()) {
         const digit = CODE_DIGITS.indexOf(char);
         if (digit < 0) return null;
         for (let bit = 0; bit < BITS_PER_DIGIT; bit++) {
             if (!(digit & (1 << bit))) continue;
-            const node = nodes[index * BITS_PER_DIGIT + bit];
-            if (!node) return null;
-            star.add(node.id);
+            const id = ids[index * BITS_PER_DIGIT + bit];
+            if (!id) return null;
+            star.add(id);
         }
     }
-    return isConnectedStar(star, blocked) ? star : null;
+    return star;
+}
+
+export function decodeStar(code: string, blocked = NONE): StarBuild | null {
+    const star = readStars(code, STAR_IDS);
+    return star && isConnectedStar(star, blocked) ? star : null;
+}
+
+const BRANCHED_MAP_IDS: readonly StarNodeId[] = [...STAR_IDS, 'ncav.1', 'ncav.4', 'pbr.4', 'ncav.6', 'ncav.9', 'per.1', 'per.6', 'per.6'];
+
+export function readOldMapBuild(code: string, branched: boolean): Build | null {
+    const star = readStars(code, branched ? BRANCHED_MAP_IDS : STAR_IDS);
+    return star && buildFromStar(star);
 }

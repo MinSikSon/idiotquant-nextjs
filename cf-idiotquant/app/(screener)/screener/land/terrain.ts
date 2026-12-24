@@ -34,11 +34,13 @@ const SNOW: Color = [240, 246, 255];
 const BUILDING_BASE = 7;
 const CASTLE_BASE = 14;
 
+export type Road = { line: readonly Point[]; paving: ReadonlyMap<number, Color> };
 export type LandArt = {
     owner: Int16Array;
     color: Uint8ClampedArray;
     distance: Float32Array;
-    roads: ReadonlyMap<string, readonly Point[]>;
+    standingOn: Uint8Array;
+    roads: ReadonlyMap<string, Road>;
 };
 export const roadKey = (from: LandId, to: LandId) => `${from}>${to}`;
 
@@ -46,7 +48,9 @@ function paintLand(): LandArt {
     const owner = new Int16Array(LAND_WIDTH * LAND_HEIGHT).fill(-1);
     const color = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 3);
     const distance = new Float32Array(LAND_WIDTH * LAND_HEIGHT);
-    const roads = new Map<string, readonly Point[]>();
+    const roads = new Map<string, Road>();
+    const standingOn = new Uint8Array(LAND_WIDTH * LAND_HEIGHT);
+    let building = false;
     const random = randomFrom(7);
 
     const put = (px: number, py: number, value: Color, land?: number) => {
@@ -54,6 +58,7 @@ function paintLand(): LandArt {
         if (x < 0 || y < 0 || x >= LAND_WIDTH || y >= LAND_HEIGHT) return;
         const index = y * LAND_WIDTH + x;
         color.set(value, index * 3);
+        if (building) standingOn[index] = 1;
         if (land !== undefined) owner[index] = land;
     };
     const plant = (px: number, py: number, value: Color) => {
@@ -93,18 +98,17 @@ function paintLand(): LandArt {
     for (const [from, to] of LAND_LINKS) {
         const a = landCenter(from), b = landCenter(to), steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
         const bend = from.length * 7 + to.length * 13 + b.x, nx = -(b.y - a.y) / steps, ny = (b.x - a.x) / steps;
-        const road = Array.from({ length: steps + 1 }, (_, step) => {
+        const line = Array.from({ length: steps + 1 }, (_, step) => {
             const t = step / steps, sway = Math.sin(t * Math.PI * 2 + bend) * 3.4 * Math.sin(t * Math.PI);
             return { x: a.x + (b.x - a.x) * t + nx * sway, y: a.y + (b.y - a.y) * t + ny * sway + 5 };
         });
-        roads.set(roadKey(from, to), road);
-        roads.set(roadKey(to, from), [...road].reverse());
-    }
-    for (const verge of [true, false]) for (const [from, to] of LAND_LINKS) for (const { x, y } of roads.get(roadKey(from, to))!) {
-        for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
-            const reach = Math.hypot(i, j * 1.15), grain = hash((x + i) | 0, (y + j) | 0, 12);
-            if (verge ? reach < 3.2 && grain > .25 : reach < 2.1) plant(x + i, y + j, verge ? shade(ROAD, -.45) : shade(ROAD, (grain - .5) * .3 - (j > 1 ? .12 : 0)));
+        const paving = new Map<number, Color>();
+        for (const verge of [true, false]) for (const { x, y } of line) for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+            const reach = Math.hypot(i, j * 1.15), px = (x + i) | 0, py = (y + j) | 0, grain = hash(px, py, 12);
+            if (verge ? reach < 3.2 && grain > .25 : reach < 2.1) paving.set(py * LAND_WIDTH + px, verge ? shade(ROAD, -.45) : shade(ROAD, (grain - .5) * .3 - (j > 1 ? .12 : 0)));
         }
+        roads.set(roadKey(from, to), { line, paving });
+        roads.set(roadKey(to, from), { line: [...line].reverse(), paving });
     }
 
     const hill = (cx: number, base: number, width: number, height: number, terrain: Terrain) => {
@@ -185,9 +189,10 @@ function paintLand(): LandArt {
         const { x, y } = landCenter(id), base = y + (id === 'root' ? CASTLE_BASE : BUILDING_BASE);
         standing.push({ base, draw: () => { for (const pixel of buildingSprite(id)) put(x + pixel.x, base + pixel.y, pixel.color, index); } });
     });
+    building = true;
     standing.sort((a, b) => a.base - b.base).forEach(item => item.draw());
 
-    return { owner, color, distance, roads };
+    return { owner, color, distance, roads, standingOn };
 }
 
 let painted: LandArt | undefined;

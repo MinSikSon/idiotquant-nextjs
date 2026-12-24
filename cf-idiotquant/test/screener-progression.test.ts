@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, applyDiscovery, applyDiscoveryLevel, canReachProgression, changeCondition,
+    PROGRESSION_RECIPE, applyDiscovery, applyDiscoveryLevel, canReachRecipe, changeCondition,
     discoveryCode, discoveryPoints, discoveryRecipeFor, discoverySkillsFor, progressionRecords,
     progressionRewards, readDiscoveryCode, withDiscoveryBuild, recipePoints, takeStar, strategyDiscoveryReward, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
@@ -30,9 +30,9 @@ test('7포인트에서 기존 9종과 새 조합의 보상을 함께 해금할 �
         ['pbr', 4], ['ncav', 1], ['pbr', 6], ['ncav', 4], ['profit', 1], ['per', 1],
         ['roe', 1], ['graham', 1], ['per', 6], ['roe', 6], ['roe', 11],
     ] as const) recipe = buy(recipe, id, target);
-    assert.equal(progressionRewards(recipe).discovered, 12);
-    assert.equal(progressionRewards(recipe).earned, 28);
-    assert.ok(canReachProgression(recipe.build, 7));
+    assert.equal(progressionRewards(recipe).discovered, 13);
+    assert.equal(progressionRewards(recipe).earned, 29);
+    assert.ok(canReachRecipe(recipe, 7));
     assert.ok(withinTrialPoints(recipe, true));
     const restored = readDiscoveryCode(discoveryCode('US', recipe));
     assert.ok(restored?.recipe.progression);
@@ -74,9 +74,8 @@ test('10단계 이상, 적용값, 시장 전환을 새 공유 코드에 보존�
 test('아직 도달할 수 없는 목표 보상으로 초기 체험 한도를 넘을 수 없다', () => {
     const recipe = { ...PROGRESSION_RECIPE, build: { ...EMPTY_BUILD, pbr: 6 } };
     assert.equal(progressionRewards(recipe).earned, 2);
-    assert.equal(canReachProgression(recipe.build, 5), false);
-    assert.equal(withinTrialPoints(recipe, false), false);
-    assert.equal(canReachProgression(recipe.build, 7), true);
+    assert.equal(canReachRecipe(recipe, 3), false);
+    assert.equal(canReachRecipe(recipe, 4), true);
 });
 
 test('새 전략은 국내와 미국 별자리에서 기본 포인트로 각각 발견 가능하며 공유 코드로 복원된다', () => {
@@ -90,8 +89,8 @@ test('새 전략은 국내와 미국 별자리에서 기본 포인트로 각각 
             for (const node of route) {
                 recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
             }
-            for (const { id, level, node: routeNode } of record.requirements) {
-                const node = routeNode ?? starNodeId(id, level);
+            for (const { id, level } of record.requirements) {
+                const node = starNodeId(id, level);
                 assert.ok(node);
                 recipe = takeStar(recipe, node, 7 + progressionRewards(recipe).earned, country);
             }
