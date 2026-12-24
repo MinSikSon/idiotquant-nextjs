@@ -171,7 +171,6 @@
 .goals li small { display: block; color: var(--wood-quiet); font-size: .75rem; }
 .goals p { margin-bottom: 8px; line-height: 1.5; }
 .goals > a:not([class]) { display: inline-flex; align-items: center; min-height: 44px; margin-right: 14px; text-decoration: underline; text-underline-offset: 3px; }
-.back { display: flex; align-items: center; min-height: 44px; padding-right: 12px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: .9375rem; }
 .detail { margin-top: 12px; padding: 12px; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); scroll-margin-block: 8px; }
 .detail > h3:first-child { margin-top: 0; }
 .detail > ul { margin-top: 10px; }

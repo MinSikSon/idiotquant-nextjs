@@ -13,7 +13,7 @@ import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useWideScreen } from './useWideScreen';
-import { WoodSheet } from './WoodSheet';
+import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import styles from './land.module.css';
 
@@ -21,8 +21,6 @@ type Selected = { kind: 'relic'; id: CollectionStrategy } | { kind: 'gear'; id: 
 
 const RELICS_PER_ROW = 5;
 const rowOf = (index: number) => Math.floor(index / RELICS_PER_ROW);
-const showDetail = (detail: HTMLElement | null) => detail?.scrollIntoView({ block: 'nearest' });
-const showFromRow = (detail: HTMLElement | null) => detail?.previousElementSibling?.scrollIntoView({ block: 'start' });
 
 const skillName = (t: BuildTranslate, id: HeroSkillId) => id === 'clean' ? t('hero.exclude') : buildWords(t, 'KR').icon(id);
 

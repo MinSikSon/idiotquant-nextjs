@@ -10,6 +10,9 @@ const openModal = (dialog: HTMLDialogElement | null) => {
     dialog.querySelector<HTMLElement>('h2[tabindex], [data-primary]')?.focus();
 };
 
+export const showDetail = (detail: HTMLElement | null) => detail?.scrollIntoView({ block: 'nearest' });
+export const showFromRow = (detail: HTMLElement | null) => detail?.previousElementSibling?.scrollIntoView({ block: 'start' });
+
 export function WoodSheet({ label, closeLabel, onClose, footer, children }: { label: string; closeLabel: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
     return <dialog ref={openModal} aria-label={label} className={styles.sheet} onClose={onClose}
         onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
