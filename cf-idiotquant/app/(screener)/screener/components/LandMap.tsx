@@ -21,6 +21,8 @@ const READABLE_ZOOM = .92;
 const LABEL_ZOOM = .7;
 const HOME_MARGIN = 90;
 const TOOL_COLUMN = 64;
+const FLOATING_BAR = 72;
+const MINI_ROOM = 360;
 const GLIDE_MS = 360;
 const TAP_SLOP = 6;
 const SPREAD_MS = 520;
@@ -47,9 +49,14 @@ export type LandMapLabels = {
     keystone: (id: KeystoneId, state: LandState) => string;
 };
 
+const floating = (map: HTMLElement) => map.closest('[data-map]')?.querySelector('[data-map-cover]');
+const coverOf = (map: HTMLElement, over?: Element | null) => {
+    const top = over?.getBoundingClientRect();
+    return top?.height ? Math.max(0, map.getBoundingClientRect().bottom - top.top) : 0;
+};
 const sheetCover = (map: HTMLElement) => {
-    const sheet = map.closest('[data-map]')?.querySelector('dialog[open]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
-    return sheet && sheet.bottom >= window.innerHeight ? Math.max(0, box.bottom - sheet.top) : 0;
+    const sheet = map.closest('[data-map]')?.querySelector('dialog[open]');
+    return Math.max(coverOf(map, floating(map)), sheet && sheet.getBoundingClientRect().bottom >= window.innerHeight ? coverOf(map, sheet) : 0);
 };
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
 const familyTop = (condition: ConditionId) => STAR_NODES.filter(node => node.condition === condition).map(node => landCenter(node.id))
@@ -100,28 +107,34 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const ownedSet = new Set(owned), nearSet = new Set([...reachable, ...path]);
 
     const [size, setSize] = useState<Size | null>(null);
+    const [cover, setCover] = useState(0);
     const [moved, setMoved] = useState<View | null>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const [glide, setGlide] = useState<Glide | null>(null);
     const ownedKey = [...owned].sort().join();
-    const [seen, setSeen] = useState({ owned, ownedKey, selected });
+    const [seen, setSeen] = useState({ owned, ownedKey, selected, cover });
     const bindBox = useCallback((box: HTMLDivElement | null) => {
         if (!box) return;
-        const observer = new ResizeObserver(() => setSize({ width: box.clientWidth, height: box.clientHeight }));
+        const over = floating(box);
+        const observer = new ResizeObserver(() => {
+            setSize({ width: box.clientWidth, height: box.clientHeight });
+            setCover(coverOf(box, over));
+        });
         observer.observe(box);
+        if (over) observer.observe(over);
         return () => observer.disconnect();
     }, []);
 
     const home = ({ width, height }: Size): View => {
-        const area = middleOf(['root', ...owned]);
-        const zoom = clamp(Math.min(width / PIXEL / (area.width + HOME_MARGIN), height / PIXEL / (area.height + HOME_MARGIN)), READABLE_ZOOM, 1);
-        return held({ x: area.x + (width < 768 ? TOOL_COLUMN / 4 / zoom / PIXEL : 0), y: area.y, zoom });
+        const area = middleOf(['root', ...owned]), bar = width < 768 ? FLOATING_BAR : 0;
+        const zoom = clamp(Math.min(width / PIXEL / (area.width + HOME_MARGIN), (height - bar) / PIXEL / (area.height + HOME_MARGIN)), READABLE_ZOOM, 1);
+        return held({ x: area.x + (width < 768 ? TOOL_COLUMN / 4 / zoom / PIXEL : 0), y: area.y + bar / 2 / zoom / PIXEL, zoom });
     };
     const wanted = moved ?? (size && home(size));
     const view = wanted && size && inFrame(wanted, size);
-    if (seen.ownedKey !== ownedKey || seen.selected !== selected) {
-        setSeen({ owned, ownedKey, selected });
-        if (selected && selected !== seen.selected && size && view) {
+    if (seen.ownedKey !== ownedKey || seen.selected !== selected || seen.cover !== cover) {
+        setSeen({ owned, ownedKey, selected, cover });
+        if (selected && (selected !== seen.selected || cover > seen.cover) && size && view) {
             setMoved(view);
             setGlide({ from: view, aim: () => reveal(view, landCenter(selected), size, sheetCover(canvas.current!.parentElement!)) });
         } else if (!seen.owned.every(id => ownedSet.has(id))) setMoved(null);
@@ -264,7 +277,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const place = popoverPlace();
     const corner = toScreen({ x: 0, y: 0 });
 
-    return <div className={styles.map} onPointerDownCapture={() => setGlide(null)}>
+    return <div className={styles.map} style={{ '--cover': `${cover}px` } as CSSProperties} onPointerDownCapture={() => setGlide(null)}>
         <div ref={bindBox} className={styles.viewport} style={view && size ? { backgroundImage: `url(${seaImage()})`, backgroundSize: `${SEA_WIDTH * scale}px`, backgroundPosition: `${Math.round(corner.x)}px ${Math.round(corner.y)}px` } : undefined} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <canvas ref={canvas} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={styles.land}
@@ -294,7 +307,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                 </g>
             </svg>}
         </div>
-        <button type="button" className={styles.mini} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
+        <button type="button" className={styles.mini} hidden={!!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
             <canvas ref={mini} width={LAND_WIDTH} height={LAND_HEIGHT} />
             {view && size && <i style={{
                 left: `${(view.x - size.width / scale / 2) / LAND_WIDTH * 100}%`, top: `${(view.y - size.height / scale / 2) / LAND_HEIGHT * 100}%`,

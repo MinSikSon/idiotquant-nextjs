@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { BuildTranslate } from '../buildWords';
 import type { RankMove } from '../rankRace';
 import styles from './stockTable.module.css';
@@ -14,25 +15,23 @@ export type PreviewMarket = {
     stocks: PreviewStock[];
     total: number | null;
     moves: ReadonlyMap<string, RankMove>;
-    leaving: ReadonlySet<string> | null;
+    replacing: readonly string[] | null;
 };
 
 type OpenStock = (country: PreviewMarket['country'], stock: PreviewStock) => void;
 
 const figure = (value: number | null, digits: number, unit = '') => value === null ? '—' : `${value.toFixed(digits)}${unit}`;
 
-export function StockTable({ t, market: { country, stocks, moves, leaving }, onOpen }: { t: BuildTranslate; market: PreviewMarket; onOpen: OpenStock }) {
+export function StockTable({ t, market: { country, stocks, moves }, onOpen }: { t: BuildTranslate; market: PreviewMarket; onOpen: OpenStock }) {
     return <div className={styles.table}>
         <p aria-hidden="true" className={styles.head}><span>{t('stockRank')}</span><span>{t('stockName')}</span><span>PBR</span><span>ROE</span></p>
         <ol>{stocks.map((stock, index) => {
-            const out = leaving?.has(stock.ticker);
-            const move = leaving ? undefined : moves.get(stock.ticker);
-            return <li key={stock.ticker} data-out={out || undefined}>
+            const move = moves.get(stock.ticker);
+            return <li key={stock.ticker}>
                 <button type="button" onClick={() => onOpen(country, stock)}>
                     <span>{index + 1}</span>
                     <span className={styles.name}>
                         <strong>{stock.name}</strong>
-                        {out && <em data-leaving>{t('stockLeaving')}</em>}
                         {move !== undefined && <em data-rise={move === 'new' || move > 0 || undefined}>{move === 'new' ? t('raceNew') : move > 0 ? `▲${move}` : `▼${-move}`}</em>}
                     </span>
                     <span><span className="sr-only">PBR </span>{figure(stock.pbr, 2)}</span>
@@ -43,33 +42,42 @@ export function StockTable({ t, market: { country, stocks, moves, leaving }, onO
     </div>;
 }
 
-export function LiveStocks({ t, markets, size, disabled, onOpen, onShowAll }: {
+export function LiveStocks({ t, markets, size, disabled, docked, onOpen, onShowAll }: {
     t: BuildTranslate;
     markets: PreviewMarket[];
     size: number;
     disabled: boolean;
+    docked: boolean;
     onOpen: OpenStock;
     onShowAll: (country: PreviewMarket['country']) => void;
 }) {
     const locale = useLocale();
     const [chosen, setChosen] = useState(markets[0].country);
+    const [open, setOpen] = useState(false);
     const market = markets.find(item => item.country === chosen) ?? markets[0];
     const top = { ...market, stocks: market.stocks.slice(0, size) };
     const count = top.stocks.length;
-    const leaving = top.stocks.filter(stock => market.leaving?.has(stock.ticker)).length;
-    return <section className={styles.live} aria-labelledby="live-stocks-title">
+    const totalOf = ({ total }: PreviewMarket) => total === null ? '—' : total.toLocaleString(locale);
+    if (!docked && !open) return <button type="button" aria-expanded={false} className={`service-button tabular-nums ${styles.peek}`} onClick={() => setOpen(true)}>
+        {markets.length > 1 ? markets.map(item => `${item.label} ${totalOf(item)}`).join(' · ') : t('livePeek', { count: totalOf(market) })}
+        <ChevronUp size={18} aria-hidden="true" />
+    </button>;
+    const before = market.replacing?.slice(0, size);
+    const title = !before ? t('liveTop', { count: count || size })
+        : open ? t('previewAfter')
+        : t('liveChange', { count: before.length, changed: before.filter(ticker => !top.stocks.some(stock => stock.ticker === ticker)).length });
+    const Chevron = open ? ChevronDown : ChevronUp;
+    return <section className={styles.live} aria-label={t('previewTitle')}>
         <header>
             {markets.length > 1 && <div role="group" aria-label={t('stockMarket')} className={styles.markets}>
                 {markets.map(item => <button key={item.country} type="button" aria-pressed={item === market} onClick={() => setChosen(item.country)}>{item.label}</button>)}
             </div>}
-            <h3 id="live-stocks-title" aria-live="polite">{!market.leaving || !count ? t('liveTop', { count: count || size }) : t('liveLeaving', { count, leaving })}</h3>
-            <button type="button" disabled={disabled || !market.total} onClick={() => onShowAll(market.country)}>
-                {t('liveAll', { count: market.total === null ? '—' : market.total.toLocaleString(locale) })}
-            </button>
+            <button type="button" aria-expanded={open} className={styles.toggle} onClick={() => setOpen(!open)}><span aria-live="polite">{title}</span><Chevron size={20} aria-hidden="true" /></button>
         </header>
-        <div className={styles.liveBody}>
+        {open && <>
             {count > 0 ? <StockTable t={t} market={top} onOpen={onOpen} />
-                : market.total === 0 && <p className={styles.empty}>{t('previewEmpty')}</p>}
-        </div>
+                : (before || market.total === 0) && <p className={styles.empty}>{t('previewEmpty')}</p>}
+            {!before && <button type="button" className={styles.all} disabled={disabled || !market.total} onClick={() => onShowAll(market.country)}>{t('liveAll', { count: totalOf(market) })}</button>}
+        </>}
     </section>;
 }
