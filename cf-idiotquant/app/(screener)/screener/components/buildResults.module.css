@@ -19,7 +19,7 @@
 @media (max-width: 767px) {
   .dim { position: fixed; inset: 0; z-index: 60; display: block; background: rgb(0 0 0 / 50%); opacity: var(--sheet-open, 1); transition: opacity .2s; }
   .results { padding-inline: 12px; }
-  .results[data-sheet] { position: fixed; inset: auto 0 0; z-index: 61; height: 92dvh; margin: 0; padding: 0 12px calc(20px + var(--mobile-bottom-inset)); overflow-y: auto; overscroll-behavior: contain; border-top: 3px solid var(--service-ink); background: var(--service-canvas); animation: rise .24s ease-out; }
+  .results[data-sheet] { position: fixed; inset: auto 0 0; z-index: 61; height: 92dvh; margin: 0; padding: 0 12px calc(20px + var(--mobile-bottom-inset)); overflow-y: auto; overscroll-behavior: contain; border-top: 1.5px solid var(--service-ink); background: var(--service-canvas); animation: rise .24s ease-out; }
   .results[data-sheet="closed"] { display: none; }
   .toMap { display: none; }
   :global(html):has(.results[data-sheet="open"]) { overflow: hidden; }
