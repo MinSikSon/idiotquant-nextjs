@@ -42,7 +42,7 @@ import { InvestmentBuild } from "./components/InvestmentBuild";
 import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
 import { useAttendance, useAttendanceSettled } from "@/components/attendance";
-import { DiscoveryEditor, useDiscoveryText } from "./components/DiscoveryEditor";
+import { DiscoveryEditor, RecipeLands, useDiscoveryText } from "./components/DiscoveryEditor";
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { HeroPanel } from "./components/HeroPanel";
@@ -51,13 +51,15 @@ import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
 import { BuildPreview } from "./components/BuildPreview";
+import { BuildResults } from "./components/BuildResults";
+import { MarketSheet, type MarketOption } from "./components/MarketSheet";
 import { LiveStocks, type PreviewMarket, type PreviewStock } from "./components/StockTable";
 import { rankMoves } from "./rankRace";
 import { useMobileViewport } from "@/components/mobile-page-header";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
+import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
 import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
@@ -96,6 +98,7 @@ const PREVIEW_SIZE = 10;
 const BUILD_PREVIEW_SIZE = 10;
 const MARKET_PREVIEW_SIZE = 5;
 const LIVE_SIZE = 5;
+const MARKET_HINT_SIZE = 3;
 const SAVED_SHOWN_MS = 2500;
 const SAVE_LABELS = { saving: 'savingBuild', saved: 'savedBuild', unchanged: 'unchangedBuild' } as const;
 const PREVIEW_QUERY = '(min-width: 1280px)';
@@ -475,6 +478,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [spoils, setSpoils] = useState<Spoils>({ relics: [] });
     const [bothMarkets, setBothMarkets] = useState(false);
     const [choosingMarket, setChoosingMarket] = useState(false);
+    const [pickingMarket, setPickingMarket] = useState(false);
     const previewVisible = useSyncExternalStore(subscribePreviewWidth, () => window.matchMedia(PREVIEW_QUERY).matches, () => false);
     const [sharedWorldcup] = useState(() => readWorldcupCode(rawSearchParams.get('w')));
     const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
@@ -554,7 +558,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const s = (searchParams.get('sort') ?? saved.sort) as DiscoverySortKey;
         return VALID_SORT_KEYS.includes(s) ? s : DEFAULT_SORT;
     });
-    const [customOrder, setCustomOrder] = useState(() => searchParams.has('sort') || searchParams.has('order'));
     const [sortOrder, setSortOrder] = useState<SortOrder>(() =>
         (searchParams.get('order') ?? saved.order) === 'asc' ? 'asc' : 'desc'
     );
@@ -663,7 +666,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const trialDraftEligible = !!trial && sessionStatus !== 'loading' && withinTrialPoints(draftRecipe, isLoggedIn, attendancePoints);
     const trialAppliedEligible = !!trial && sessionStatus !== 'loading' && !!appliedRecipe && withinTrialPoints(appliedRecipe, isLoggedIn, attendancePoints);
     const { result: trialDraft, retry: retryTrialDraft } = useClientQuery(useMemo(() => trialDraftEligible ? loadTrialScan(draftCode) : null, [trialDraftEligible, draftCode]));
-    const { result: trialOther } = useClientQuery(useMemo(() => trialDraftEligible && bothMarkets ? loadTrialScan(otherDraftCode) : null, [trialDraftEligible, bothMarkets, otherDraftCode]));
+    const { result: trialOther } = useClientQuery(useMemo(() => trialDraftEligible && (bothMarkets || pickingMarket) ? loadTrialScan(otherDraftCode) : null, [trialDraftEligible, bothMarkets, pickingMarket, otherDraftCode]));
     const { result: trialAppliedOwn, retry: retryTrialApplied } = useClientQuery(
         useMemo(() => trialAppliedEligible && appliedCode && appliedCode !== draftCode ? loadTrialScan(appliedCode) : null, [trialAppliedEligible, appliedCode, draftCode]));
     const trialApplied = appliedCode === draftCode ? trialDraft : trialAppliedOwn;
@@ -676,12 +679,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const editedOwnBuild = (!sharedDiscovery || startedProgression) && appliedCode !== draftCode;
             if (!appliedRecipe || editedOwnBuild) return country === 'US' ? 'country=US' : '';
             params.set('r', discoveryCode(country, appliedRecipe));
-            if (customOrder) {
-                params.set('sort', sortKey);
-                if (sortOrder !== 'desc') params.set('order', sortOrder);
-            }
-            if (viewMode !== DEFAULT_VIEW) params.set('view', viewMode);
-            if (groupMode !== 'none') params.set('group', groupMode);
             return params.toString();
         }
         const proposal = worldcupFilters(worldcupAnswers, country);
@@ -726,7 +723,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -793,14 +790,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     }, [trial, retryTrialDraft, retryTrialApplied, dispatch, country, requestedDate, weeklyPeriod]);
 
     const toggleSort = useCallback((key: DiscoverySortKey) => {
-        setCustomOrder(true);
         setSortKey(prev => {
-            if (prev === key && (!discovery || customOrder)) { setSortOrder(o => o === "asc" ? "desc" : "asc"); return key; }
+            if (prev === key) { setSortOrder(o => o === "asc" ? "desc" : "asc"); return key; }
             setSortOrder("desc");
             return key;
         });
         setDisplayCount(DAILY_PAGE_SIZE);
-    }, [discovery, customOrder]);
+    }, []);
 
     const toggleStrategy = useCallback((id: string) => {
         setActiveStrategyIds(prev => {
@@ -870,15 +866,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return country === 'US' ? withUsEngNames(list, ticker => usDirectory?.get(ticker)?.name) : list;
     }, [trial, trialApplied, ncavDailyList.list, country, usDirectory]);
 
-    const orderedResults = useMemo(() => {
-        if (discovery && !appliedRecipe) return { items: [], ranked: false };
-        const matching = appliedRecipe ? applyDiscovery(baseList, country, appliedRecipe) : applyFilters(baseList, filters);
-        const items = sortList([...matching], discovery && !customOrder ? DEFAULT_SORT : sortKey,
-            discovery && !customOrder ? 'desc' : sortOrder);
-        const scores = appliedRecipe && !customOrder ? rankDiscovery(items, appliedRecipe) : null;
-        return scores ? { items: scores.map(entry => entry.row), ranked: true } : { items, ranked: false };
-    }, [discovery, appliedRecipe, baseList, country, filters, customOrder, sortKey, sortOrder]);
-    const filteredList = orderedResults.items;
+    const filteredList = useMemo(() => {
+        if (discovery && !appliedRecipe) return [];
+        if (!appliedRecipe) return sortList([...applyFilters(baseList, filters)], sortKey, sortOrder);
+        const items = sortList([...applyDiscovery(baseList, country, appliedRecipe)], DEFAULT_SORT, 'desc');
+        return rankDiscovery(items, appliedRecipe)?.map(entry => entry.row) ?? items;
+    }, [discovery, appliedRecipe, baseList, country, filters, sortKey, sortOrder]);
     const resultScanDates = useMemo(() => {
         const dates = [...new Set(filteredList.flatMap(item => item.scan_date ? [String(item.scan_date)] : []))].sort();
         return dates.length > 1 ? [dates[0], dates.at(-1)!] : dates;
@@ -1169,9 +1162,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         } catch {  }
     }, [isLoading, returnPath]);
 
-    const openStockDetails = (ticker: string, name: string, market: 'KR' | 'US' = country) => {
+    const rememberPosition = () => {
         try { sessionStorage.setItem('screener:return-position', JSON.stringify({ path: returnPath, y: window.scrollY, count: displayCount, ...resultsOpen && { sheet: resultsRef.current?.scrollTop } })); }
         catch {  }
+    };
+    const openStockDetails = (ticker: string, name: string, market: 'KR' | 'US' = country) => {
+        rememberPosition();
         router.push(analysisHref(market === 'US' ? ticker : name, returnPath));
     };
 
@@ -1209,6 +1205,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const editDraft = (recipe: DiscoveryRecipe) => {
         setPreviousRecipe(draftRecipe);
         setDraftRecipe(recipe);
+        if (resultsOpen) setAppliedRecipe(recipe);
         if (recipe.progression) setSpoils(spoilsOf(draftRecipe, recipe));
     };
     const stockActions: StockResultActions = { openDetails: openStockDetails, toggleComparison: isAdmin ? toggleComparison : undefined };
@@ -1217,6 +1214,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const watchTickerFor = (ticker: string, name: string) =>
         likedList.find(item => matchesWatchStock(item, { ticker, name, isUs: country === 'US' }))?.ticker
             ?? (country === 'US' ? ticker : name);
+
+    const isWatched = (ticker: string, name: string) => likedTickers.has(watchTickerFor(ticker, name));
 
     const handleToggleLike = async (ticker: string, name: string) => {
         if (!isLoggedIn) {
@@ -1383,8 +1382,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (country === value) return;
         setCountry(value);
         if (discovery) {
-            setDraftRecipe(recipe => discoveryRecipeFor(value, recipe));
-            setAppliedRecipe(null);
+            const recipe = discoveryRecipeFor(value, draftRecipe);
+            setDraftRecipe(recipe);
+            setAppliedRecipe(resultsOpen ? recipe : null);
         }
         setEtfSelectionError('');
         setWorldcupAnswers([]);
@@ -1413,8 +1413,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const result = resultsRef.current;
             if (!result) return;
             result.focus({ preventScroll: true });
-            if (getComputedStyle(result).position === 'fixed') result.scrollTop = 0;
-            else result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            result.scrollTop = 0;
+            if (getComputedStyle(result).position !== 'fixed') result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
     };
 
@@ -1449,19 +1449,63 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (!savesFromBar) showResults();
     };
     const marketLabel = (market: 'KR' | 'US') => t(market === 'KR' ? "kr" : "us");
+    const marketView = bothMarkets ? 'both' : country;
+    const viewLabel = (view: MarketView) => view === 'both' ? discoveryText('marketBoth') : marketLabel(view);
+    const pickMarket = (view: MarketView) => {
+        setBothMarkets(view === 'both');
+        if (view !== 'both') changeMarket(view);
+    };
     const marketSelect = (
-        <select aria-label={t("selectMarket")} className={styles.marketSelect} value={bothMarkets ? 'both' : country} onChange={({ target: { value } }) => {
-            setBothMarkets(value === 'both');
-            if (value !== 'both') changeMarket(value as 'KR' | 'US');
-        }}>
-            {(['KR', 'US'] as const).map(market => <option key={market} value={market}>{marketLabel(market)}</option>)}
-            <option value="both">{discoveryText('marketBoth')}</option>
-        </select>
+        <button type="button" data-tool="market" aria-haspopup="dialog" aria-expanded={pickingMarket} className={styles.marketSelect} onClick={() => setPickingMarket(true)}>
+            <span className="sr-only">{t("selectMarket")} </span>{viewLabel(marketView)}<ChevronDown size={16} aria-hidden="true" />
+        </button>
     );
+    const marketChoices = (): MarketOption[] => {
+        const markets = (['KR', 'US'] as const).map(market => {
+            const rows = market === country ? baseList : otherRows;
+            const scan = market === country ? trialDraft : trialOther;
+            const { total, stocks } = trial ? trialPreview(scan?.data, market, MARKET_HINT_SIZE)
+                : !rows || scanLoading || resultsFailed ? { total: null, stocks: [] } : previewOf(rows, market, MARKET_HINT_SIZE);
+            return { view: market, label: marketLabel(market), total, hint: stocks.map(stock => stockName(stock, market)).join(' · ') };
+        });
+        const total = markets.reduce<number | null>((sum, market) => sum === null || market.total === null ? null : sum + market.total, 0);
+        return [...markets, { view: 'both', label: viewLabel('both'), total, hint: discoveryText('marketBothHint') }];
+    };
     const draftCounts = previewMarkets.map(market => market.total);
     const draftCount = draftCounts.some(total => total === null) ? null : discoveryText('starCountAfter', { count: draftCounts.reduce<number>((sum, total) => sum + total!, 0) });
-    const editBuild = () => { setResultsOpen(false); window.scrollTo({ top: 0 }); };
+    const closeResults = () => {
+        setResultsOpen(false);
+        if (!mobile) window.scrollTo({ top: 0 });
+    };
     const resultsSheet = !!(discovery && draftRecipe.progression && appliedRecipe && !appliedProgressionIneligible);
+
+    const showMore = () => setDisplayCount(count => count + DAILY_PAGE_SIZE);
+    const lockedMore = previewCapped ? (
+            <div className={cn(styles.panelSurface, "m-3 p-5 text-center")}>
+                <Lock size={18} className="mx-auto mb-3 text-neutral-400" />
+                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    {t("moreStocks", { count: matchedTotal - PREVIEW_SIZE })}
+                </p>
+                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    {t("signInHint")}
+                </p>
+                <button
+                    onClick={requireLogin}
+                    className={cn(styles.actionPrimary, "mt-4")}
+                >
+                    {t("signInMore")}
+                </button>
+            </div>
+    ) : trial && matchedTotal > filteredList.length && (
+            <div className={cn(styles.panelSurface, "m-3 p-5 text-center")}>
+                <Lock size={18} className="mx-auto mb-3 text-neutral-400" />
+                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    {t("moreStocks", { count: matchedTotal - filteredList.length })}
+                </p>
+                <a href={trial.href} className={cn(styles.actionPrimary, "mt-4")}>{trial.label}</a>
+                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">{trial.note}</p>
+            </div>
+    );
 
     return (
         <Tooltip.Provider delayDuration={300}>
@@ -1567,7 +1611,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>
             </div>}
 
-            {discovery && <div ref={bindDiscoveryLocation} className={cn("service-container pt-2 md:pt-5", styles.discoveryPage)} data-map={draftRecipe.progression || undefined}>
+            {discovery && <div ref={bindDiscoveryLocation} className={cn("service-container pt-2 md:pt-5", styles.discoveryPage)} data-map={draftRecipe.progression || undefined} data-results={(resultsSheet && resultsOpen) || undefined}>
                 {!draftRecipe.progression && <div className={styles.progressionNotice}>
                     <span>{discoveryText('legacyProgressionNotice')}</span>
                     <button type="button" className={styles.actionQuiet} disabled={sessionStatus === 'loading'} onClick={startProgression}>
@@ -1588,7 +1632,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <div className={styles.discoveryToolbar}>
                         <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
                             {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
-                                onClick={() => { setBothMarkets(false); changeMarket(market); }}>{marketLabel(market)}</button>)}
+                                onClick={() => pickMarket(market)}>{marketLabel(market)}</button>)}
                             <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                         </div>
                         {!trial && isAdmin && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
@@ -1620,6 +1664,22 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
                     {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}
                         onClose={() => setSpoils(current => ({ ...current, transform: undefined }))} />}
+                    {appliedRecipe && !appliedProgressionIneligible && <BuildResults t={discoveryText} ref={resultsRef} country={country} rows={accessibleList} total={matchedTotal} scanDate={scanDate}
+                        open={resultsSheet ? resultsOpen : undefined} onClose={closeResults}
+                        markets={bothMarkets ? previewMarkets.map(market => ({ country: market.country, label: market.label })) : undefined} onMarket={applyRecipe}
+                        limit={displayCount} onMore={hasMore ? showMore : undefined} lands={resultsSheet && <RecipeLands country={country} recipe={appliedRecipe} />} notice={resultsOutdated ? discoveryText('reapply') : undefined}
+                        status={isLoading ? 'loading' : filteredList.length > 0 ? 'ready'
+                            : resultsFailed ? { message: t("view.scanLoadFailed"), retry: { label: t("retry"), run: handleRefresh } }
+                            : { message: `${t("noMatch")}. ${discoveryText('editNotice')}` }}
+                        footer={lockedMore}
+                        actions={{
+                            nameOf: row => stockName(row as { ticker: string; name: string; eng_name?: string }),
+                            isWatched: row => isWatched(row.ticker, row.name),
+                            onToggleWatch: row => void handleToggleLike(row.ticker, row.name),
+                            analysisHref: row => analysisHref(country === 'US' ? row.ticker : row.name, returnPath),
+                            onOpenAnalysis: rememberPosition,
+                        }} />}
+                    {pickingMarket && <MarketSheet t={discoveryText} value={marketView} options={marketChoices()} onPick={pickMarket} onClose={() => setPickingMarket(false)} />}
                     {choosingMarket && <>
                         <div className={styles.marketChoiceDim} onClick={() => setChoosingMarket(false)} aria-hidden="true" />
                         <div role="dialog" aria-modal="true" aria-labelledby="market-choice-title" className={styles.marketChoice}
@@ -2255,16 +2315,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             )}
 
 
-            {resultsSheet && resultsOpen && <div className={styles.resultsDim} onClick={() => setResultsOpen(false)} aria-hidden="true" />}
-            <div ref={resultsRef} tabIndex={discovery ? -1 : undefined}
-                aria-label={discovery ? discoveryText('results') : undefined} role={discovery ? 'region' : undefined}
-                className={cn('service-container pt-2 sm:pt-4 pb-20', styles.discoveryResults)}
-                data-sheet={resultsSheet ? (resultsOpen ? 'open' : 'closed') : undefined}
-                onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) setResultsOpen(false); }}
-                hidden={discovery ? !appliedRecipe || appliedProgressionIneligible : filterMethod !== 'manual'}>
-
-                {resultsSheet && <SheetHead closeLabel={discoveryText('close')} onClose={() => setResultsOpen(false)} />}
-
+            {!discovery && <div ref={resultsRef} className="service-container pt-2 sm:pt-4 pb-20" hidden={filterMethod !== 'manual'}>
                 {isLoading && (
                     <div role="status" className="flex flex-col items-center justify-center py-24 gap-4">
                         <Loader2 size={32} aria-hidden="true" className="animate-spin text-brand-ink/50" />
@@ -2297,7 +2348,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                     <p className="text-sm font-bold text-neutral-700 dark:text-neutral-300">
                                         {t("noMatch")}
                                     </p>
-                                    {discovery ? <p className="mt-2 text-sm">{discoveryText('editNotice')}</p> : <div className="mt-2 flex flex-wrap justify-center gap-2">
+                                    <div className="mt-2 flex flex-wrap justify-center gap-2">
                                         {emptySuggestion ? (
                                             <button type="button" onClick={() => { emptySuggestion.clear(); setDisplayCount(DAILY_PAGE_SIZE); }} className={styles.action}>
                                                 {t("view.emptySuggestion", { label: emptySuggestion.label, count: String(emptySuggestion.count) })}
@@ -2308,14 +2359,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                         {activeStrategyIds.size > 0 && (
                                             <button type="button" onClick={clearStrategies} className={styles.action}>{t("view.clearStrategies")}</button>
                                         )}
-                                    </div>}
+                                    </div>
                                 </>
                             )}
                         </div>
                     </div>
                 )}
 
-                {resultsOutdated && <p className="mb-2 text-sm text-[var(--service-muted)]">{discoveryText('reapply')}</p>}
                 {!isLoading && filteredList.length > 0 && (
                     <>
                     <Tabs.Root value={viewMode} onValueChange={value => setViewMode(parseViewMode(value))} className={styles.resultsWorkbench}>
@@ -2339,20 +2389,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
                         <div className={styles.resultsHeading}>
                             <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
-                                {discovery ? discoveryText('results') : t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
-                                {appliedRecipe?.strategy && <span className="ml-2 text-xs text-[var(--service-muted)]">{strategyText(appliedRecipe.strategy)}</span>}
+                                {t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
                             </h2>
-                            {discovery && (customOrder ? (
-                                <button type="button" className={styles.actionQuiet} onClick={() => {
-                                    setCustomOrder(false); setDisplayCount(DAILY_PAGE_SIZE);
-                                }}>{discoveryText('defaultOrder')}</button>
-                            ) : <span className="text-xs text-[var(--service-muted)]">{discoveryText(orderedResults.ranked ? 'scoreOrder' : 'ncavOrder')}</span>)}
                             {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>{t("view.cancelSelection")}</button>}
-                            {resultsSheet && <div className="ml-auto max-md:hidden"><button type="button" onClick={editBuild} className={styles.actionQuiet}>{discoveryText('edit')}</button></div>}
                             <button
                                 onClick={() => setShowInsights(v => !v)}
                                 aria-expanded={showInsights}
-                                className={cn(styles.actionQuiet, resultsSheet ? "max-md:ml-auto" : "ml-auto")}
+                                className={cn(styles.actionQuiet, "ml-auto")}
                             >
                                 {showInsights ? t("hideInsights") : t("insights")}
                             </button>
@@ -2400,13 +2443,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                     <div className="bg-surface-card dark:bg-surface-dark-card rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                                         <GroupedResults {...groupedProps} bodyClassName={styles.stockGrid}
                                             renderRow={(item: any) => (
-                                                <ChartRow isUs={country === "US"} key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={likedTickers.has(watchTickerFor(item.ticker, item.name))} onToggleLike={handleToggleLike} comparison={comparisonFor(item.ticker)} />
+                                                <ChartRow isUs={country === "US"} key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={isWatched(item.ticker, item.name)} onToggleLike={handleToggleLike} comparison={comparisonFor(item.ticker)} />
                                             )} />
                                     </div>
                                 ) : (
                                     <div className={styles.stockGrid}>
                                         {visibleList.map((item: any) => (
-                                            <ChartRow isUs={country === "US"} key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={likedTickers.has(watchTickerFor(item.ticker, item.name))} onToggleLike={handleToggleLike} comparison={comparisonFor(item.ticker)} />
+                                            <ChartRow isUs={country === "US"} key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={isWatched(item.ticker, item.name)} onToggleLike={handleToggleLike} comparison={comparisonFor(item.ticker)} />
                                         ))}
                                     </div>
                                 )}
@@ -2415,24 +2458,24 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <div className="bg-surface-card dark:bg-surface-dark-card overflow-x-auto">
                             <div className="min-w-[17rem]">
                                 <div className={cn("grid gap-0.5 min-[360px]:gap-1 lg:gap-4 items-center px-2 sm:px-4 sm:py-2.5 lg:px-6 lg:py-1 bg-surface-canvas dark:bg-surface-dark border-b border-neutral-200 dark:border-border-subtle-dark", TABLE_COLUMNS)}>
-                                    <SortableHeader label={t("stockName")} sortKey="ticker" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} />
+                                    <SortableHeader label={t("stockName")} sortKey="ticker" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} />
                                     <div className="hidden lg:block text-xs font-bold text-neutral-400 uppercase tracking-wider">{t("strategy")}</div>
-                                    <SortableHeader label="NCAV" sortKey="ncav_ratio" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "ncav_ratio" in metricHighlight} />
-                                    <SortableHeader label="PBR" sortKey="pbr" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "pbr" in metricHighlight} />
-                                    <SortableHeader label="PER" sortKey="per" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "per" in metricHighlight} />
-                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={orderedResults.ranked ? null : discovery && !customOrder ? DEFAULT_SORT : sortKey} order={discovery && !customOrder ? 'desc' : sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={t("view.roeBasisHint")} /></div>
+                                    <SortableHeader label="NCAV" sortKey="ncav_ratio" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "ncav_ratio" in metricHighlight} />
+                                    <SortableHeader label="PBR" sortKey="pbr" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "pbr" in metricHighlight} />
+                                    <SortableHeader label="PER" sortKey="per" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "per" in metricHighlight} />
+                                    <div className="hidden lg:block"><SortableHeader label="ROE" sortKey="roe" currentKey={sortKey} order={sortOrder} onToggle={toggleSort} relevant={!!metricHighlight && "roe" in metricHighlight} title={t("view.roeBasisHint")} /></div>
                                     <div />
                                 </div>
                                 {groups ? (
                                     <GroupedResults {...groupedProps} bodyClassName=""
                                         renderRow={(item: any) => (
-                                            <TableRow key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={likedTickers.has(watchTickerFor(item.ticker, item.name))} onToggleLike={handleToggleLike} highlight={metricHighlight} comparison={comparisonFor(item.ticker)} />
+                                            <TableRow key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={isWatched(item.ticker, item.name)} onToggleLike={handleToggleLike} highlight={metricHighlight} comparison={comparisonFor(item.ticker)} />
                                         )}
                                     />
                                 ) : (
                                     <div>
                                         {visibleList.map((item: any) => (
-                                            <TableRow key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={likedTickers.has(watchTickerFor(item.ticker, item.name))} onToggleLike={handleToggleLike} highlight={metricHighlight} comparison={comparisonFor(item.ticker)} />
+                                            <TableRow key={item.ticker} item={item} displayName={stockName(item)} actions={stockActions} isLiked={isWatched(item.ticker, item.name)} onToggleLike={handleToggleLike} highlight={metricHighlight} comparison={comparisonFor(item.ticker)} />
                                         ))}
                                     </div>
                                 )}
@@ -2442,39 +2485,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
                         </Tabs.Content>
 
-                        {previewCapped && (
-                            <div className={cn(styles.panelSurface, "m-3 p-5 text-center")}>
-                                <Lock size={18} className="mx-auto mb-3 text-neutral-400" />
-                                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                                    {t("moreStocks", { count: matchedTotal - PREVIEW_SIZE })}
-                                </p>
-                                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                                    {t("signInHint")}
-                                </p>
-                                <button
-                                    onClick={requireLogin}
-                                    className={cn(styles.actionPrimary, "mt-4")}
-                                >
-                                    {t("signInMore")}
-                                </button>
-                            </div>
-                        )}
-
-                        {trial && matchedTotal > filteredList.length && (
-                            <div className={cn(styles.panelSurface, "m-3 p-5 text-center")}>
-                                <Lock size={18} className="mx-auto mb-3 text-neutral-400" />
-                                <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                                    {t("moreStocks", { count: matchedTotal - filteredList.length })}
-                                </p>
-                                <a href={trial.href} className={cn(styles.actionPrimary, "mt-4")}>{trial.label}</a>
-                                <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">{trial.note}</p>
-                            </div>
-                        )}
+                        {lockedMore}
 
                         {hasMore && (
                             <div className="flex justify-center p-3">
                                 <button
-                                    onClick={() => setDisplayCount(c => c + DAILY_PAGE_SIZE)}
+                                    onClick={showMore}
                                     className={styles.action}
                                 >
                                     {t("view.moreRemaining", { count: String(filteredList.length - displayCount) })}
@@ -2495,7 +2511,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         </button>
                     </div>
                 )}
-            </div>
+            </div>}
             {!discovery && isLoggedIn && filterMethod === 'manual' && <div className="service-container"><FactorWorkbench appearance={{ panel: cn(styles.panelSurface, styles.factorPanel), action: styles.action, primary: styles.actionPrimary, input: styles.factorInput }} items={ncavDailyList.country === country ? filteredList : []} scanDate={ncavDailyList.country === country ? ncavDailyList.scanDate : null} country={country} isAdmin={isAdmin} availableDates={availableDates} /></div>}
         </div>
         </Tooltip.Provider>

@@ -10,14 +10,18 @@ import { PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeade
 import { scanDateLabel } from "@/lib/features/stockLikes/changes";
 import { watchlistExchange } from "@/lib/features/stockLikes/markets";
 import { isValued, signedPercent, type MappedStock } from "@/lib/features/stockLikes/priceMap";
-import { analysisHref } from "@/lib/investmentFlow";
 import { valuationComparisonAxis } from "@/lib/utils/valuationSummary";
 import { formatStockPrice } from "./format";
 import styles from "./watchlist.module.css";
 
 export const WIDE_VIEWPORT_QUERY = "(min-width: 1024px)";
 
-type StockDetailProps = { stock: MappedStock; name: string; onRemove: () => void };
+type StockDetailProps = {
+    stock: MappedStock;
+    name: string;
+    action: { label: string; onClick: () => void };
+    analysis: { href: string; onClick?: () => void };
+};
 
 export function StockDetailSheet({ onClose, ...detail }: StockDetailProps & { onClose: () => void }) {
     const t = useTranslations("watchlist");
@@ -66,7 +70,7 @@ function StockIdentity({ stock: { item }, name }: StockDetailProps) {
     </div>;
 }
 
-function StockFigures({ stock, onRemove }: StockDetailProps) {
+function StockFigures({ stock, action, analysis }: StockDetailProps) {
     const t = useTranslations("watchlist");
     const home = useTranslations("home");
     const locale = useLocale();
@@ -93,8 +97,8 @@ function StockFigures({ stock, onRemove }: StockDetailProps) {
         </dl>
         {item.scan_date && <div className="mt-1"><LiquidityBadge item={item} /></div>}
         <div className={styles.actions}>
-            <button type="button" className={PAGE_ACTION_CLS} onClick={onRemove}>{t("unwatch")}</button>
-            <Link href={analysisHref(item.ticker)} className={PAGE_PRIMARY_ACTION_CLS}>{t("openAnalysis")}</Link>
+            <button type="button" className={PAGE_ACTION_CLS} onClick={action.onClick}>{action.label}</button>
+            <Link href={analysis.href} onClick={analysis.onClick} className={PAGE_PRIMARY_ACTION_CLS}>{t("openAnalysis")}</Link>
         </div>
     </>;
 }

@@ -170,10 +170,11 @@
 .town button { position: absolute; width: 18.5%; height: 25%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .townHead span { text-align: right; }
 .townHead { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 0 2px 6px; color: var(--wood-quiet); font-size: .8125rem; }
-.townRows { display: grid; gap: 6px; }
+.townRows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .townRows li { display: flex; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
-.townRows button { border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
+.townRows button { white-space: normal; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
 .townRows button:first-child { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 52px; padding: 5px 0 5px 6px; text-align: left; }
+.townRows button > span { min-width: 0; overflow-wrap: anywhere; }
 .townRows small { display: block; margin-top: 2px; color: var(--wood-quiet); font-size: .75rem; }
 .townRows [data-off] button:first-child { color: var(--wood-quiet); }
 .townRows [data-off] img { filter: grayscale(1); }

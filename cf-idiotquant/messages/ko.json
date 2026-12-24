@@ -7725,9 +7725,6 @@
       "balanced_value": "자산과 이익에 비해 값이 낮은 기업"
     },
     "reapply": "수정한 빌드 조건을 적용하려면 ‘빌드 결과 보기’를 다시 누르세요.",
-    "defaultOrder": "기본 정렬",
-    "scoreOrder": "빌드 점수순",
-    "ncavOrder": "NCAV 내림차순",
     "treeTabs": "빌드 스킬 분류",
     "treePanel": "{tree} 스킬 트리",
     "nodeReady": "{name}, 투자할 수 있음",
@@ -7857,7 +7854,6 @@
     "ticketStart": "출발",
     "ticketMyBuild": "내 빌드",
     "keystoneLockChip": "{count}계열 잠김",
-    "edit": "고치기",
     "applyCount": "{count}종목 보기",
     "starCountAfter": "{count, number}종목",
     "land": {
@@ -8108,7 +8104,18 @@
     "unchangedBuild": "저장됨",
     "savedHint": "다음에 열면 이 땅에서 이어가요",
     "keystoneBlocking": "지금 막고 있는 땅 {count}곳",
-    "keystoneReset": "초기화 살펴보기"
+    "keystoneReset": "초기화 살펴보기",
+    "toMap": "지도로",
+    "orderAria": "종목 순서",
+    "order": {
+      "rank": "순위순",
+      "cheap": "싼 순"
+    },
+    "resultMapAria": "이 빌드의 종목 가격 지도",
+    "resultsLoading": "종목을 불러오는 중",
+    "pickMarket": "어느 시장을 볼까요?",
+    "marketTotal": "{count}종목",
+    "marketBothHint": "시장마다 상위 5종목씩 보여요"
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",

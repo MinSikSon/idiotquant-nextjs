@@ -7725,9 +7725,6 @@
       "balanced_value": "A modest price relative to assets and earnings"
     },
     "reapply": "Select View stocks again to apply your changes.",
-    "defaultOrder": "Default sort",
-    "scoreOrder": "Discovery score",
-    "ncavOrder": "NCAV descending",
     "treeTabs": "Discovery skill trees",
     "treePanel": "{tree} criteria",
     "nodeReady": "{name}, available to add",
@@ -7857,7 +7854,6 @@
     "ticketStart": "Start",
     "ticketMyBuild": "My build",
     "keystoneLockChip": "{count} locked",
-    "edit": "Edit",
     "applyCount": "View stocks · {count}",
     "starCountAfter": "{count, plural, one {# stock} other {# stocks}}",
     "land": {
@@ -8108,7 +8104,18 @@
     "unchangedBuild": "Saved",
     "savedHint": "You pick up from here next time",
     "keystoneBlocking": "{count, plural, one {# land is} other {# lands are}} in the way",
-    "keystoneReset": "Review a reset"
+    "keystoneReset": "Review a reset",
+    "toMap": "Back to map",
+    "orderAria": "Stock order",
+    "order": {
+      "rank": "By rank",
+      "cheap": "Cheapest first"
+    },
+    "resultMapAria": "Price map of stocks in this build",
+    "resultsLoading": "Loading stocks",
+    "pickMarket": "Which market?",
+    "marketTotal": "{count} stocks",
+    "marketBothHint": "Shows the top 5 stocks in each market"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

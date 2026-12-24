@@ -37,6 +37,16 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
+const landName = (t: BuildTranslate, levelLabel: string, condition: ConditionId) => t(`land.labels.${condition}`, { value: levelLabel.match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '' });
+
+export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe: DiscoveryRecipe }) {
+    const t = useDiscoveryText();
+    const words = buildWords(t, country);
+    const lands = castleBuildings(country, recipe).filter(building => building.on)
+        .map(({ land, skill, level }) => ({ land, name: landName(t, words.levelLabel(skill, level - 1), skill.id) }));
+    return lands.length > 0 && <LandCards lands={lands} small />;
+}
+
 export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
@@ -127,7 +137,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
     }
     const landLabel = (name: string, state: LandState) => state === 'on' ? t('land.taken', { name }) : state === 'blocked' ? t('land.blocked', { name }) : t('land.cost', { name, cost: state.cost });
     const levelLabel = (node: StarNode) => words.levelLabel(PROGRESSION_SKILLS.find(skill => skill.id === node.condition)!, node.level - 1);
-    const shortName = (node: StarNode) => t(`land.labels.${node.condition}`, { value: levelLabel(node).match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '' });
+    const shortName = (node: StarNode) => landName(t, levelLabel(node), node.condition);
     const pickLand = (land: LandId) => { setCastleOpen(false); setKeystoneOpen(null); onSelectLand(land as StarNodeId); };
     const nextLeft = pendingRecipe && affordable ? available - cost + reward : undefined;
     const switchCondition = (id: ConditionId, on: boolean) => onChange(applyDiscoveryLevel(recipe, id, on ? conditionLevel(recipe.build, id) : 0));

@@ -24,7 +24,7 @@ function median(sorted: number[]) {
     return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-function mapStock(item: LikedStockItem, basis: PriceBasis): MappedStock {
+export function mapStock(item: LikedStockItem, basis: PriceBasis): MappedStock {
     const models = item.scan_date ? scanValuationSummary(item) : [];
     const targets = models.flatMap(model => model.targetPrice ?? []).sort((a, b) => a - b);
     const price = item.last_price;
@@ -43,6 +43,20 @@ export function watchPriceMap(items: readonly LikedStockItem[], basis: PriceBasi
         expensive: valued.filter(stock => stock.valuation.gap <= 0),
         unvalued: stocks.filter(stock => !isValued(stock)),
     };
+}
+
+export type PriceGroup = { key: "ranked" | "cheap" | "expensive" | "unvalued"; total: number; stocks: MappedStock[] };
+
+export const priceGroups = (map: ReturnType<typeof watchPriceMap>): PriceGroup[] =>
+    (["cheap", "expensive", "unvalued"] as const).map(key => ({ key, total: map[key].length, stocks: map[key] }));
+
+export function firstStocks(groups: readonly PriceGroup[], limit: number): PriceGroup[] {
+    let left = limit;
+    return groups.map(group => {
+        const stocks = group.stocks.slice(0, left);
+        left -= stocks.length;
+        return { ...group, stocks };
+    });
 }
 
 export const exceedsAxis = (gap: number) => gap > AXIS_HIGH;

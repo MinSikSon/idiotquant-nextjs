@@ -8,9 +8,10 @@ import { useMobileViewport } from "@/components/mobile-page-header";
 import { ToastContainer, useToast } from "@/components/ui/toast";
 import { scanDateLabel } from "@/lib/features/stockLikes/changes";
 import { WATCHLIST_MARKETS, matchesWatchlistMarket, type WatchlistMarket } from "@/lib/features/stockLikes/markets";
-import { scanDateRange, watchPriceMap, type MappedStock, type PriceBasis } from "@/lib/features/stockLikes/priceMap";
+import { priceGroups, scanDateRange, watchPriceMap, type MappedStock, type PriceBasis } from "@/lib/features/stockLikes/priceMap";
 import { reqGetMyLikes, reqToggleLike, selectLikedList, selectLikesState, type LikedStockItem } from "@/lib/features/stockLikes/stockLikesSlice";
 import { useLoadWatchlist } from "@/lib/features/stockLikes/useLoadWatchlist";
+import { analysisHref } from "@/lib/investmentFlow";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { krStockCode, krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -76,6 +77,12 @@ export default function WatchlistScreen() {
         } else setRemoved(item);
     }
 
+    const detail = (stock: MappedStock) => ({
+        stock, name: nameOf(stock),
+        action: { label: w("unwatch"), onClick: () => void removeStock(stock.item) },
+        analysis: { href: analysisHref(stock.item.ticker) },
+    });
+
     async function restoreStock(item: LikedStockItem) {
         setRemoved(null);
         const result = await dispatch(reqToggleLike(toggleRequest(item)));
@@ -114,8 +121,8 @@ export default function WatchlistScreen() {
                 ) : <>
                     {active ? (
                         <div className={styles.layout}>
-                            <PriceMap map={map} basis={basis} onBasisChange={setBasis} asOf={asOf} selected={active.item.ticker} nameOf={nameOf} onSelect={selectStock} />
-                            <StockDetailPanel stock={active} name={nameOf(active)} onRemove={() => void removeStock(active.item)} />
+                            <PriceMap label={w("mapAria")} groups={priceGroups(map)} basis={basis} onBasisChange={setBasis} asOf={asOf} selected={active.item.ticker} nameOf={nameOf} onSelect={selectStock} />
+                            <StockDetailPanel {...detail(active)} />
                         </div>
                     ) : (
                         <div className="py-5 text-sm text-neutral-600 dark:text-neutral-300">
@@ -124,7 +131,7 @@ export default function WatchlistScreen() {
                         </div>
                     )}
                     {active && sheetOpen && (
-                        <StockDetailSheet stock={active} name={nameOf(active)} onRemove={() => void removeStock(active.item)} onClose={() => setSheetOpen(false)} />
+                        <StockDetailSheet {...detail(active)} onClose={() => setSheetOpen(false)} />
                     )}
                 </>}
             </div>
