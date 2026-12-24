@@ -14,6 +14,8 @@ const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 const publish = (next: Checked) => { checked = next; listeners.forEach(listener => listener()); };
 
+export const updateAttendance = (userId: string, xp: number) => publish({ userId, xp });
+
 export function useAttendance(): AttendanceLevel | null {
     const userId = useSession().data?.user?.id;
     const xp = useSyncExternalStore(subscribe, () => checked && checked.userId === userId ? checked.xp : null, () => null);

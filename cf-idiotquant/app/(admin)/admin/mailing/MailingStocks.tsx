@@ -23,8 +23,8 @@ type Translate = ReturnType<typeof useTranslations<"admin.mailing">>;
 
 function preferenceLabel(preference: string | null, t: Translate) {
     if (!preference) return t("buildPending");
-    const [markets, code] = preference.split(":");
-    return [...mailingMarkets.filter(({ id }) => markets.split(",").includes(id)).map(({ id }) => t(`market.${id}`)), code].join(" · ");
+    const [markets, ...code] = preference.split(":");
+    return [...mailingMarkets.filter(({ id }) => markets.split(",").includes(id)).map(({ id }) => t(`market.${id}`)), code.at(-1)].join(" · ");
 }
 
 function subscriberFilter(preference: string | null, t: Translate) {

@@ -1,6 +1,7 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
 import { isMailingLocale, loadMailingScan, screenerMailingPicks } from "@/lib/server/mailingScan";
-import { readDiscoveryCode } from "@/app/(screener)/screener/discovery";
+import { readMailedBuildCode } from "@/app/(screener)/screener/savedBuild";
+import { expeditionDatabase, expeditionMail } from "@/lib/server/expedition";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -10,6 +11,7 @@ import { valuationSummary } from "@/lib/utils/valuationSummary";
 
 export const runtime = "edge";
 
+const EXPEDITIONS_PER_REQUEST = 4;
 const headers = { "Cache-Control": "no-store" };
 
 export async function GET(request: Request) {
@@ -30,6 +32,14 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const market = searchParams.get("market");
+    if (searchParams.get("mode") === "expeditions") {
+        const accounts = (searchParams.get("accounts") ?? "").split(",").filter(Boolean);
+        const locale = searchParams.get("locale") ?? "ko", db = expeditionDatabase();
+        if (!accounts.length || accounts.length > EXPEDITIONS_PER_REQUEST || !isMailingLocale(locale)) return new Response(null, { status: 400, headers });
+        if (!db) return new Response(null, { status: 503, headers });
+        const mails = await Promise.allSettled(accounts.map(async account => [account, await expeditionMail(db, account, locale)] as const));
+        return Response.json(Object.fromEntries(mails.flatMap(result => result.status === "fulfilled" && result.value[1] ? [result.value] : [])), { headers });
+    }
     if (searchParams.get("mode") === "screener-picks") {
         const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
         const locale = searchParams.get("locale") ?? "ko";
@@ -39,7 +49,7 @@ export async function GET(request: Request) {
         try {
             const rows = await loadMailingScan(market, "member-mailing");
             return Response.json(Object.fromEntries(builds.flatMap(code => {
-                const saved = readDiscoveryCode(code);
+                const saved = readMailedBuildCode(code);
                 return saved ? [[code, screenerMailingPicks(rows, market, saved.recipe, locale)]] : [];
             })), { headers });
         } catch {
