@@ -103,15 +103,17 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
     </>;
 
     return <>
-        {wide && <section className={`${styles.wood} ${styles.dock} ${screenerStyles.heroDock}`} aria-label={t('hero.title')}>
-            <div className={styles.sheetBody}>{inventory}</div>
-        </section>}
+        {wide && <button type="button" className={`${styles.heroCard} ${screenerStyles.heroDock}`} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <span className={styles.heroFace}><img alt="" src={gearedImage(form, heroGear(skills))} /></span>
+            <span className={styles.heroText}><strong>{t(`hero.forms.${form}`)}</strong><span>{t('hero.title')}<ChevronRight size={16} aria-hidden="true" /></span></span>
+            <span className={styles.heroGear}>{skills.map(({ id, tier }) => <span key={id} data-worn={tier > 0 || undefined}><img alt="" src={gearImage(id, tier || 2)} /></span>)}</span>
+        </button>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">
             <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>
             <RewardGoals rewards={rewards} {...sources} />
         </section>
         <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.title')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
+            <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
         {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? swordName : t('hero.title')} closeLabel={t('close')} onClose={close}>
             {record ? <RelicDetail country={country} record={record} onBack={() => setSelected(null)} />

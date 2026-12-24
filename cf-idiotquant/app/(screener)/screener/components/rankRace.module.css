@@ -1,7 +1,5 @@
 .race { --race-rest: var(--service-line); --race-up: var(--service-ink); --race-new: var(--service-action); --race-drop: rgb(var(--service-muted-rgb) / 55%); margin: 0; }
 .race svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 11.5px; }
-.race[data-fill] { position: relative; flex: 1 0 auto; }
-.race[data-fill] svg { position: absolute; inset: 0; height: 100%; }
 .column line { stroke: var(--service-line); stroke-width: 1; }
 .column[data-preview] line { stroke-dasharray: 3 3; }
 .column text { fill: var(--service-muted); font-size: 10.5px; font-weight: 500; }

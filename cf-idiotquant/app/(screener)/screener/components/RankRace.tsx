@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback, useState } from 'react';
 import type { RankStep } from '../discovery';
 import type { BuildTranslate } from '../buildWords';
 import { raceLines, type RaceLine } from '../rankRace';
@@ -8,7 +7,6 @@ import styles from './rankRace.module.css';
 
 const WIDTH = 340;
 const ROW = 24;
-const MAX_ROW = 56;
 const TOP = 22;
 const BOTTOM = 8;
 const LEFT = 64;
@@ -23,20 +21,11 @@ const short = (name: string) => {
     return cut < 0 ? name : `${name.slice(0, cut - 1).trimEnd()}…`;
 };
 
-export function RankRace({ t, steps, size, preview = false, fill = false }: { t: BuildTranslate; steps: RankStep[]; size: number; preview?: boolean; fill?: boolean }) {
-    const [row, setRow] = useState(ROW);
-    const bindFigure = useCallback((node: HTMLElement | null) => {
-        if (!node || !fill) return;
-        const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => {
-            if (width) setRow(Math.min(MAX_ROW, Math.max(ROW, (height / width * WIDTH - TOP - BOTTOM) / size)));
-        });
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, [fill, size]);
+export function RankRace({ t, steps, size, preview = false }: { t: BuildTranslate; steps: RankStep[]; size: number; preview?: boolean }) {
     const lines = raceLines(steps);
-    const height = TOP + size * row + BOTTOM;
+    const height = TOP + size * ROW + BOTTOM;
     const x = (index: number) => LEFT + index * (WIDTH - LEFT - RIGHT) / (steps.length - 1);
-    const y = (rank: number | null) => TOP + ((rank ?? size + 1) - 1) * row + row / 2 - (rank === null ? row / 2 - 4 : 0);
+    const y = (rank: number | null) => TOP + ((rank ?? size + 1) - 1) * ROW + ROW / 2 - (rank === null ? ROW / 2 - 4 : 0);
     const last = steps.length - 1;
     const moveText = (line: RaceLine) => line.move === 'new' ? t('raceNew') : line.shift === null ? '' : line.shift > 0 ? `▲${line.shift}` : line.shift < 0 ? `▼${-line.shift}` : '—';
     const segment = (line: RaceLine, index: number) => {
@@ -48,8 +37,7 @@ export function RankRace({ t, steps, size, preview = false, fill = false }: { t:
     };
     const after = steps[last].stocks;
 
-    return <figure ref={bindFigure} className={styles.race} data-fill={fill || undefined}
-        style={fill ? { aspectRatio: `${WIDTH} / ${TOP + size * ROW + BOTTOM}` } : undefined}>
+    return <figure className={styles.race}>
         <svg key={steps.map(step => step.stocks.map(stock => stock.ticker).join()).join('|')} viewBox={`0 0 ${WIDTH} ${height}`} preserveAspectRatio="xMidYMin meet" role="img" aria-label={t('raceTitle')}>
             {steps.map((step, index) => <g key={index} className={styles.column} data-preview={(preview && index === last) || undefined}>
                 <line x1={x(index)} y1={TOP - 6} x2={x(index)} y2={height - 6} />

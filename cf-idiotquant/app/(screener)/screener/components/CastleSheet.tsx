@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react';
 import type { ConditionId } from '../build';
 import type { BuildTranslate } from '../buildWords';
-import { landImage } from '../land/images';
 import { SCENE_HEIGHT, SCENE_SLOTS, SCENE_WIDTH, drawTown } from '../land/town';
 import type { LandId } from '../land/grid';
+import { ConditionRows, type ConditionRow } from './ConditionRows';
 import { WoodSheet } from './WoodSheet';
 import styles from './land.module.css';
 
@@ -13,13 +13,11 @@ const RISE_DELAY_MS = 260;
 const RISE_STEP_MS = 90;
 const RISE_MS = 260;
 
-export type CastleRow = { land: LandId; condition: ConditionId; name: string; on: boolean; limit: number | null };
-
 export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, onApply, onPick, onSwitch, onClose }: {
     t: BuildTranslate;
     title: string;
     count: string | null;
-    rows: CastleRow[];
+    rows: ConditionRow[];
     applyLabel: string;
     applyDisabled: boolean;
     onApply: () => void;
@@ -57,11 +55,7 @@ export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, 
         </div>
         {rows.length ? <>
             <p className={styles.townHead}>{t('castle.conditions', { count: rows.length })}<span>{t('castle.used', { count: rows.filter(row => row.on).length })}</span></p>
-            <ul className={styles.townRows}>{rows.map(({ land, condition, name, on, limit }) => <li key={land} data-off={!on || undefined}>
-                <button type="button" onClick={() => onPick(land)}><img alt="" src={landImage(land)} /><span>{name}
-                    {limit !== null && <small className="tabular-nums">{t(on ? 'castle.limits' : 'castle.wouldLimit', { count: limit })}</small>}</span></button>
-                <button type="button" role="switch" aria-checked={on} aria-label={t('castle.use', { name })} onClick={() => onSwitch(condition, !on)} />
-            </li>)}</ul>
+            <ConditionRows t={t} rows={rows} onPick={onPick} onSwitch={onSwitch} />
         </> : <p className={styles.townEmpty}>{t('castle.empty')}</p>}
     </WoodSheet>;
 }

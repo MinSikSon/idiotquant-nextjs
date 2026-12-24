@@ -1,6 +1,6 @@
 @font-face { font-family: "Galmuri11"; src: url("../land/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
-.map, .sheet, .found, .itemToast, .dock { --land-ink: #0c0c10; --land-gold: #ffdc5e; font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
+.map, .sheet, .found, .itemToast, .heroCard { --land-ink: #0c0c10; --land-gold: #ffdc5e; font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .map { position: relative; margin-top: 12px; color: #fff; }
 .viewport { position: relative; height: 760px; overflow: clip; background-color: #18191e; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .land { position: absolute; top: 0; left: 0; transform-origin: 0 0; image-rendering: pixelated; }
@@ -21,6 +21,26 @@
 .mini canvas { display: block; width: 100%; height: 100%; }
 .mini i { position: absolute; border: 2px solid var(--land-gold); }
 .actions { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+
+.popover { position: absolute; z-index: 5; border: 3px solid var(--service-ink); background: var(--service-panel); color: var(--service-ink); }
+.popover > div { max-height: var(--room); overflow-y: auto; overscroll-behavior: contain; }
+.popover::after { content: ""; position: absolute; left: calc(var(--arrow) - 10px); width: 16px; height: 16px; border: solid var(--service-ink); border-width: 0 3px 3px 0; background: inherit; }
+.popover[data-side="above"]::after { bottom: -11px; rotate: 45deg; }
+.popover[data-side="below"]::after { top: -11px; rotate: 225deg; }
+
+.heroCard { --wood-ink: #5c2a24; display: grid; grid-template: "face text" auto "face gear" 1fr / 92px minmax(0, 1fr); gap: 8px 12px; width: 100%; padding: 8px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: var(--wood-ink); box-shadow: 0 3px 0 #8a3c0c; font: inherit; font-weight: 700; text-align: left; }
+.heroCard:active { translate: 0 3px; box-shadow: none; }
+.heroCard img { display: block; image-rendering: pixelated; }
+.heroFace { grid-area: face; height: 112px; overflow: hidden; border: 2px solid #8a3c0c; background: #8cc8f0; }
+.heroFace img { width: 122px; max-width: none; margin: -14px 0 0 -8px; }
+.heroText { grid-area: text; display: flex; align-items: center; justify-content: space-between; }
+.heroText strong { font-size: 1rem; }
+.heroText span { display: flex; align-items: center; font-size: .8125rem; }
+.heroGear { grid-area: gear; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.heroGear span { display: grid; height: 38px; place-items: center; border: 2px solid #c8844c; background: #e4ac78; }
+.heroGear img { width: 32px; }
+.heroGear span:not([data-worn]) img { filter: grayscale(1) brightness(.55); opacity: .4; }
+.heroGear [data-worn] { border-color: #8a3c0c; background: #fed284; }
 
 .pixelButton { min-height: 44px; padding: 0 14px; border: 2px solid #151515; border-radius: 0; background: #fffef6; color: #151515; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 55%), 0 2px 0 #151515; font: inherit; font-size: .875rem; }
 .pixelButton:active { translate: 0 2px; box-shadow: inset 2px 2px 0 rgb(0 0 0 / 22%); }
@@ -179,9 +199,6 @@
 @media (min-width: 1280px) {
   .map { height: 100%; margin-top: 0; }
   .viewport { height: 100%; }
-  .dock .doll { grid-template: "stage" "attack" "defence" / minmax(0, 1fr); }
-  .dock .doll ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .dock h3 { margin-block: 12px 6px; }
   .itemToast { grid-area: 1 / 2; }
 }
 @media (prefers-reduced-motion: reduce) {

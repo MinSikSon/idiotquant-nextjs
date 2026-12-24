@@ -50,13 +50,15 @@ import type { StarNodeId } from './starBuild';
 import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import { MailingButton, type MailingSettings } from "./components/MailingButton";
-import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
+import { BuildPreview } from "./components/BuildPreview";
+import { LiveStocks, type PreviewMarket, type PreviewStock } from "./components/StockTable";
+import { rankMoves } from "./rankRace";
+import { useMobileViewport } from "@/components/mobile-page-header";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
-import { buildWords } from "./buildWords";
-import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
+import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
+import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -83,7 +85,6 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 
 const DAILY_PAGE_SIZE = 30;
 const DROPPED_SHOWN = 3;
-const RACE_STEPS = 5;
 const loadMailingSettings = async (signal: AbortSignal): Promise<MailingSettings | null> => {
     const result = await apiRequest("/billing/mailing", { signal });
     return result?.success ? result.data : null;
@@ -94,6 +95,9 @@ const TABLE_COLUMNS = "grid-cols-[minmax(0,1fr)_3.375rem_3.5rem_3.25rem_44px] mi
 const PREVIEW_SIZE = 10;
 const BUILD_PREVIEW_SIZE = 10;
 const MARKET_PREVIEW_SIZE = 5;
+const LIVE_SIZE = 5;
+const SAVED_SHOWN_MS = 2500;
+const SAVE_LABELS = { saving: 'savingBuild', saved: 'savedBuild', unchanged: 'unchangedBuild' } as const;
 const PREVIEW_QUERY = '(min-width: 1280px)';
 const subscribePreviewWidth = (onChange: () => void) => {
     const query = window.matchMedia(PREVIEW_QUERY);
@@ -465,7 +469,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
     const [startedProgression, setStartedProgression] = useState(false);
-    const [raceTrail, setRaceTrail] = useState<DiscoveryRecipe[]>([]);
+    const [previousRecipe, setPreviousRecipe] = useState<DiscoveryRecipe | null>(null);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [resultsOpen, setResultsOpen] = useState(false);
     const [spoils, setSpoils] = useState<Spoils>({ relics: [] });
@@ -476,7 +480,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
     const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
     const [buildSharePath, setBuildSharePath] = useState<string>();
-    const [landRequest, setLandRequest] = useState<{ land: StarNodeId } | null>(null);
+    const [selectedLand, setSelectedLand] = useState<StarNodeId | null>(null);
+    const mobile = useMobileViewport();
     const [heroLand, setHeroLand] = useState<LandId>('root');
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
     const [worldcupAnswers, setWorldcupAnswers] = useState<WorldcupAnswer[]>(sharedWorldcup?.answers ?? []);
@@ -969,13 +974,16 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const isRefreshing = ncavDailyList.refreshing;
     const resultsFailed = trial ? !!trialApplied?.error : ncavDailyList.state === 'rejected';
 
-    const previewOf = useCallback((rows: Record<string, any>[], market: 'KR' | 'US', size: number) => {
-        const { total, ranked } = topDiscovery(rows, market, draftRecipe, buildWords(discoveryText, market).reasons);
+    const previewOf = useCallback((rows: Record<string, any>[], market: 'KR' | 'US', size: number, recipe = draftRecipe) => {
+        const { total, ranked } = topDiscovery(rows, market, recipe);
         return {
             total: total as number | null,
-            stocks: ranked.slice(0, size).map(({ row, score, reasons }) => ({ ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined, score, reasons })),
+            stocks: ranked.slice(0, size).map(({ row }) => ({
+                ticker: String(row.ticker), name: String(row.name), eng_name: row.eng_name as string | undefined,
+                pbr: safeNum(row.pbr) || null, roe: safeNum(row.bps) > 0 || row.roe != null ? roeOf(row) : null,
+            })),
         };
-    }, [draftRecipe, discoveryText]);
+    }, [draftRecipe]);
     const trialPreview = useCallback((scan: TrialScan | undefined, market: 'KR' | 'US', size: number) => scan
         ? { ...previewOf(scan.rows, market, size), total: scan.total }
         : { stocks: [], total: null }, [previewOf]);
@@ -1057,6 +1065,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const { result: savedBuild } = useClientQuery(discovery && sessionStatus === "authenticated" ? fetchSavedScreenerBuild : null, accountId ?? "saved-build");
     const [savedNow, setSavedNow] = useState<SavedScreenerBuild>();
     const accountBuild = savedNow ?? savedBuild?.data?.build ?? null;
+    const [saving, setSaving] = useState<'saving' | 'saved'>();
     if (!restoredBuild && !sharedDiscovery && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
         setRestoredBuild(true);
         const restored = readDiscoveryCode(savedBuild.data.build.code);
@@ -1171,24 +1180,34 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             : locale === 'ko' ? item.name : item.eng_name || item.name, [country, locale]);
     const raceName = useCallback((row: Record<string, unknown>) => stockName(row as { ticker: string; name: string; eng_name?: string }), [stockName]);
     const raceReady = discovery && !trial && !scanLoading && !resultsFailed;
-    const raceRecipes = useMemo(() => raceTrail.map(recipe => discoveryRecipeFor(country, recipe)), [raceTrail, country]);
-    const buildRace = useMemo(() => raceReady && raceRecipes.length > 1
-        ? rankSteps(baseList, country, raceRecipes.map((recipe, index) => ({
-            label: index === raceRecipes.length - 1 ? discoveryText('raceNow')
-                : index === raceRecipes.length - 2 ? discoveryText('raceBefore')
-                : discoveryText('raceAgo', { count: raceRecipes.length - 1 - index }),
-            recipe,
-        })), bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE, raceName)
-        : null,
-    [raceReady, raceRecipes, country, bothMarkets, baseList, discoveryText, raceName]);
-    const shownMarkets = previewMarkets.map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }));
+    const pendingRecipe = useMemo(() => selectedLand ? takeStar(draftRecipe, selectedLand, Infinity, country) : draftRecipe, [draftRecipe, selectedLand, country]);
+    const rankChange = useMemo(() => {
+        const rows = { [country]: baseList, [otherCountry]: otherRows ?? [] };
+        const size = bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE;
+        const change = (market: 'KR' | 'US'): Pick<PreviewMarket, 'moves' | 'leaving'> => {
+            const now = discoveryRecipeFor(market, draftRecipe), next = discoveryRecipeFor(market, pendingRecipe);
+            const steps = rankSteps(rows[market], market, [...previousRecipe ? [{ label: '', recipe: discoveryRecipeFor(market, previousRecipe) }] : [], { label: '', recipe: now }], size);
+            if (pendingRecipe === draftRecipe) return { moves: previousRecipe ? rankMoves(steps) : new Map(), leaving: null };
+            const kept = new Set(applyDiscovery(rows[market], market, next).map(row => String(row.ticker)));
+            return { moves: new Map(), leaving: new Set(steps.at(-1)!.stocks.map(stock => stock.ticker).filter(ticker => !kept.has(ticker))) };
+        };
+        return raceReady ? change : () => ({ moves: new Map(), leaving: null });
+    }, [raceReady, country, otherCountry, bothMarkets, baseList, otherRows, previousRecipe, draftRecipe, pendingRecipe]);
+    const shownMarkets: PreviewMarket[] = previewMarkets.map(market => ({ ...market, ...rankChange(market.country), stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }));
+    const mailingPicks = useMemo<PreviewMarket[]>(() => {
+        const recipe = accountBuild && readDiscoveryCode(accountBuild.code)?.recipe;
+        if (!recipe || trial || scanLoading || resultsFailed) return [];
+        return (['KR', 'US'] as const).filter(market => accountBuild.view === 'both' || accountBuild.view === market).flatMap(market => {
+            const rows = market === country ? baseList : otherRows;
+            if (!rows) return [];
+            const { total, stocks } = previewOf(rows, market, MARKET_PREVIEW_SIZE, recipe);
+            return stocks.length ? [{ country: market, label: t(market === 'KR' ? 'kr' : 'us'), total, moves: new Map(), leaving: null, stocks: stocks.map(stock => ({ ...stock, name: stockName(stock, market) })) }] : [];
+        });
+    }, [accountBuild, trial, scanLoading, resultsFailed, country, baseList, otherRows, previewOf, stockName, t]);
     const openPreviewStock = (market: 'KR' | 'US', stock: PreviewStock) =>
         openStockDetails(stock.ticker, previewMarkets.find(item => item.country === market)?.stocks.find(item => item.ticker === stock.ticker)?.name ?? stock.name, market);
-    const rankedMarket = shownMarkets.find(market => market.country === country)!;
-    const ranking = raceReady && !previewVisible && rankedMarket.stocks.length > 0
-        ? { market: rankedMarket, race: buildRace, onOpen: openPreviewStock } : undefined;
     const editDraft = (recipe: DiscoveryRecipe) => {
-        setRaceTrail(trail => [...trail.length ? trail : [draftRecipe], recipe].slice(-RACE_STEPS));
+        setPreviousRecipe(draftRecipe);
         setDraftRecipe(recipe);
         if (recipe.progression) setSpoils(spoilsOf(draftRecipe, recipe));
     };
@@ -1399,23 +1418,35 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         });
     };
 
+    const draftToSave: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
+    const saveState = saveStateOf(saving, accountBuild, draftToSave);
     const saveBuild = async () => {
-        const build: SavedScreenerBuild = { code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country };
+        const build = draftToSave;
+        setSaving('saving');
         if (sharedDiscovery && !startedProgression && accountId && draftRecipe.progression) {
             try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
         }
         const response = await fetch('/api/user/screener-build', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...build, generation: SCREENER_BUILD_GENERATION }),
         }).catch(() => null);
-        if (response?.ok) setSavedNow(build);
-        addToast(response?.ok ? 'success' : 'error', discoveryText(response?.ok ? 'buildSaved' : 'saveFailed'));
+        if (!response?.ok) {
+            setSaving(undefined);
+            addToast('error', discoveryText('saveFailed'));
+            return;
+        }
+        setSavedNow(build);
+        setSaving('saved');
+        setTimeout(() => setSaving(undefined), SAVED_SHOWN_MS);
+    };
+    const savesFromBar = !trial && (previewVisible || (mobile && !!draftRecipe.progression));
+    const showResults = () => {
+        if (bothMarkets) setChoosingMarket(true);
+        else applyRecipe();
     };
     const applyFromBar = () => {
         if (discoveryOverBudget) return;
         if (accountId) void saveBuild();
-        if (!trial && previewVisible) return;
-        if (bothMarkets) setChoosingMarket(true);
-        else applyRecipe();
+        if (!savesFromBar) showResults();
     };
     const marketLabel = (market: 'KR' | 'US') => t(market === 'KR' ? "kr" : "us");
     const marketSelect = (
@@ -1434,7 +1465,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     return (
         <Tooltip.Provider delayDuration={300}>
-        <div ref={restoreScroll} id="screener-page" className={cn(styles.page, "landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
+        <div ref={restoreScroll} id="screener-page" className={cn(styles.page, "landing-style-page min-h-[calc(100dvh-var(--navigation-h,48px))] bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
             <ToastContainer toasts={toasts} onRemove={removeToast} />
 
             <PageHeader
@@ -1564,24 +1595,24 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </div>
                     <DiscoveryEditor country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
-                        applyLabel={previewVisible && !trial ? discoveryText('saveBuild') : undefined}
+                        applyLabel={savesFromBar ? discoveryText(saveState ? SAVE_LABELS[saveState] : 'saveBuild') : undefined}
+                        applyState={savesFromBar ? saveState : undefined}
                         countFor={recipe => trial ? trialDraft?.data?.counts[discoveryCode(country, recipe)] ?? null
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        ranking={ranking} market={marketSelect}
-                        landRequest={landRequest} onHero={setHeroLand} onApply={applyFromBar} />
+                        stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
+                        market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
-                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={land => setLandRequest({ land })}
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={setSelectedLand}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
-                        <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} onSettings={setMailingUpdate}
+                        <MailingButton signedIn={isLoggedIn} settings={mailing} saved={accountBuild} unsaved={!!accountBuild && !saveState} picks={mailingPicks} onOpenStock={openPreviewStock} onSettings={setMailingUpdate}
                             onReload={() => { setMailingUpdate(undefined); retryMailing(); }}
                             initialOpen={mailingOpen} confirmToken={mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null}
                             onSettled={() => { if (mailingOpen) router.replace(path, { scroll: false }); }} />
-                        <BuildPreview t={discoveryText} disabled={discoveryOverBudget} race={bothMarkets ? null : buildRace}
-                            markets={shownMarkets} onOpen={openPreviewStock}
+                        <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
                     {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(current => ({ ...current, skill: undefined }))} />}
