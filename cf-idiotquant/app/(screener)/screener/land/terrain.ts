@@ -2,37 +2,25 @@ import {
     CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, COLUMNS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, OFFSET_X, OFFSET_Y, ROWS,
     cellCenter, landCenter, type LandId, type Point,
 } from './grid';
-import { buildingSprite, landFamily, type LandFamily } from './buildings';
+import { biomeOf, groundColor } from './biomes';
+import { buildingSprite } from './buildings';
 import { hash, hex, noise, randomFrom, shade, type Color } from './pixels';
-
-type Terrain = 'grass' | 'lava' | 'desert' | 'snow' | 'swamp' | 'waste' | 'dirt' | 'beach';
-
-const GROUND: Record<Terrain, readonly Color[]> = {
-    grass: ['#1f7a24', '#2a8c2c', '#37a035', '#176420'].map(hex),
-    lava: ['#4a2c26', '#5a342b', '#3a221f', '#d8551c'].map(hex),
-    desert: ['#d3a95f', '#dfb970', '#c79a50', '#ecca85'].map(hex),
-    snow: ['#cfdcec', '#e2ebf6', '#b9cae0', '#f5f9ff'].map(hex),
-    swamp: ['#3f5f58', '#4b7065', '#34504c', '#5d8a72'].map(hex),
-    waste: ['#b2502c', '#c25f36', '#9d4325', '#d5774a'].map(hex),
-    dirt: ['#7c4a22', '#8d572b', '#6b3e1b', '#9d6636'].map(hex),
-    beach: ['#cdbb93', '#dccca6', '#bba67c', '#eadcb9'].map(hex),
-};
-const HILL: Record<Terrain, Color> = {
-    grass: hex('#2f9133'), lava: hex('#6b4a42'), desert: hex('#c08f4e'), snow: hex('#dfe8f4'),
-    swamp: hex('#4f7a5e'), waste: hex('#a9512f'), dirt: hex('#8f6136'), beach: hex('#a98f63'),
-};
-const TERRAIN: Partial<Record<LandFamily, Terrain>> = {
-    root: 'grass', per: 'grass', pbr: 'lava', graham: 'lava', roe: 'desert', profit: 'desert', cash: 'desert', tax: 'desert',
-    mktcap: 'snow', liquid: 'swamp', w52: 'waste', ncav: 'dirt', key: 'dirt',
-};
-export const terrainOf = (id: LandId): Terrain => TERRAIN[landFamily(id)] ?? 'beach';
+import { sceneryBrush } from './scenery';
 
 const SEA: Color = [13, 14, 18];
-const TRUNK: Color = [70, 42, 20];
 const ROAD = hex('#b98250');
-const SNOW: Color = [240, 246, 255];
 const BUILDING_BASE = 7;
 const CASTLE_BASE = 14;
+const LANDMARK_SPREAD = 40;
+const CORNER = { above: -23, below: 30 };
+const CORNER_GROWTH = .6;
+
+type Scenery = ReturnType<typeof sceneryBrush>;
+type Landmark = { land: LandId; cells: readonly number[]; base: number; draw: (scenery: Scenery) => void };
+export const LANDMARKS: readonly Landmark[] = [
+    { land: 'pbr.9', cells: [1, 2], base: 64, draw: scenery => scenery.volcano(98, 64, 92, 54) },
+    { land: 'liquid.7', cells: [110, 111, 121, 122], base: 0, draw: scenery => scenery.lotusLake(66, 440, 31, 27) },
+];
 
 export type Road = { line: readonly Point[]; paving: ReadonlyMap<number, Color> };
 export type LandArt = {
@@ -69,6 +57,9 @@ function paintLand(): LandArt {
     const landAt = new Map<number, number>(CASTLE_CELLS.map(cell => [cell, 0]));
     LAND_IDS.forEach((id, index) => { if (id !== 'root') landAt.set(LAND_CELLS[id], index); });
 
+    for (const { land, cells } of LANDMARKS) for (const cell of cells) landAt.set(cell, LAND_IDS.indexOf(land));
+    const landmarkCells = new Set(LANDMARKS.flatMap(({ cells }) => cells));
+
     const nearestLand = (x: number, y: number) => {
         let best = Infinity, land = -1;
         const middle = Math.round((y - OFFSET_Y) / CELL_HEIGHT), column = Math.round((x - OFFSET_X) / CELL_WIDTH);
@@ -87,12 +78,9 @@ function paintLand(): LandArt {
             x + (noise(x / 9, y / 9, 1) - .5) * 13 + (hash(x, y, 5) - .5) * 4,
             y + (noise(x / 9, y / 9, 2) - .5) * 13 + (hash(x, y, 6) - .5) * 4);
         if (land < 0) { put(x, y, SEA, land); continue; }
-        const terrain = terrainOf(LAND_IDS[land]), ground = GROUND[terrain], grain = hash(x, y, 3);
-        const crack = terrain === 'lava' && Math.abs(noise(x / 6, y / 6, 8) - .5) < .035;
-        put(x, y, crack ? shade(ground[3], grain * .3 - .1)
-            : shade(ground[grain < .5 ? 0 : grain < .78 ? 1 : 2], (noise(x / 7, y / 7, 4) - .5) * .34 + (grain > .93 && terrain !== 'lava' ? .14 : 0)), land);
-        const center = landCenter(LAND_IDS[land]);
-        distance[y * LAND_WIDTH + x] = Math.hypot(x - center.x, y - center.y) + hash(x, y, 11) * 7;
+        const center = landCenter(LAND_IDS[land]), fromCenter = Math.hypot(x - center.x, y - center.y);
+        put(x, y, groundColor(biomeOf(LAND_IDS[land]), x, y, fromCenter - (land === 0 ? CASTLE_BASE : 0)), land);
+        distance[y * LAND_WIDTH + x] = Math.min(fromCenter, LANDMARK_SPREAD) + hash(x, y, 11) * (fromCenter > LANDMARK_SPREAD ? 5 : 7);
     }
 
     for (const [from, to] of LAND_LINKS) {
@@ -111,80 +99,36 @@ function paintLand(): LandArt {
         roads.set(roadKey(to, from), { line: [...line].reverse(), paving });
     }
 
-    const hill = (cx: number, base: number, width: number, height: number, terrain: Terrain) => {
-        const seed = (cx * 31 + base) | 0, depth = width * .5;
-        const rise = (u: number, v: number) => {
-            const slope = 1 - Math.sqrt((2 * u / width) ** 2 + (2 * v / depth) ** 2);
-            return slope <= 0 ? 0 : height * slope ** .75 * (.55 + .7 * Math.abs(noise(u / 4.2 + 9, v / 5 + u / 9, seed) * 2 - 1));
-        };
-        for (let v = -depth / 2; v <= depth / 2; v++) for (let u = -width / 2; u <= width / 2; u++) {
-            const top = rise(u, v);
-            if (top <= .4) continue;
-            const slant = (rise(u + 1, v) - rise(u - 1, v)) * .17 + (rise(u, v + 1) - rise(u, v - 1)) * .07;
-            const light = Math.max(-.62, Math.min(.5, slant)) + (hash(u | 0, v | 0, seed) - .5) * .16;
-            for (let y = base + v - top; y <= base + v; y++) plant(cx + u, y, shade(terrain === 'snow' && top > height * .55 ? SNOW : HILL[terrain], light - .05));
-        }
-    };
-    const pine = (x: number, y: number, leaf: Color, tip?: Color) => {
-        for (let i = 0; i < 11; i++) {
-            const width = Math.round(i < 1 ? 0 : 1 + ((i % 4) + i / 3.2) * .62);
-            for (let u = -width; u <= width; u++) plant(x + u, y - 13 + i, Math.abs(u) === width && i > 1 ? shade(leaf, u < 0 ? -.3 : -.65)
-                : tip && hash(x + u, y + i, 4) > .55 && i < 9 ? tip : shade(leaf, (u < 0 ? .25 : -.2) + (hash(x + u, y + i, 3) - .5) * .4));
-        }
-        plant(x, y - 2, TRUNK); plant(x, y - 1, TRUNK);
-    };
-    const oak = (x: number, y: number, leaf: Color) => {
-        for (let j = -4; j <= 4; j++) for (let u = -4; u <= 4; u++) {
-            const reach = u * u + j * j * .95;
-            if (reach <= 17) plant(x + u, y - 8 + j, reach > 12.5 ? shade(leaf, u + j < 0 ? -.35 : -.68) : shade(leaf, -(u + j) * .055 + (hash(x + u, y + j, 3) - .5) * .55));
-        }
-        for (let i = 0; i < 4; i++) { plant(x, y - i, [92, 58, 28]); plant(x + 1, y - i, [58, 36, 18]); }
-    };
-    const deadTree = (x: number, y: number, bark: Color) => {
-        for (let i = 0; i < 9; i++) plant(x + (i > 5 ? i & 1 : 0), y - i, bark);
-        for (const [dx, dy] of [[-1, -4], [-2, -5], [-3, -6], [1, -5], [2, -6], [3, -7], [-1, -8], [-2, -9]]) plant(x + dx, y + dy, bark);
-    };
-    const cactus = (x: number, y: number) => {
-        const green: Color = [58, 128, 62];
-        for (let i = 0; i < 10; i++) { plant(x, y - i, shade(green, .25)); plant(x + 1, y - i, shade(green, -.3)); }
-        for (const [dx, dy] of [[-1, 4], [-2, 4], [-2, 5], [-2, 6], [2, 5], [3, 5], [3, 6], [3, 7]]) plant(x + dx, y - dy, shade(green, dx < 0 ? .15 : -.25));
-    };
-    const tree = (px: number, py: number, terrain: Terrain) => {
-        const pick = random(), x = Math.round(px), y = Math.round(py);
-        switch (terrain) {
-            case 'grass': return pick < .3 ? pine(x, y, [38, 92, 110]) : oak(x, y, pick < .55 ? [236, 122, 34] : pick < .75 ? [226, 178, 48] : [58, 146, 52]);
-            case 'snow': return pine(x, y, [48, 96, 104], [238, 246, 255]);
-            case 'swamp': return pick < .5 ? oak(x, y, [76, 118, 66]) : deadTree(x, y, [44, 40, 34]);
-            case 'lava': return deadTree(x, y, [26, 20, 20]);
-            case 'desert': return cactus(x, y);
-            case 'waste': return pick < .5 ? cactus(x, y) : deadTree(x, y, [84, 40, 24]);
-            case 'dirt': return pine(x, y, pick < .6 ? [36, 104, 56] : [38, 92, 110]);
-            case 'beach': return oak(x, y, pick < .5 ? [118, 160, 62] : [84, 142, 60]);
-        }
-    };
-
+    const scenery = sceneryBrush(plant);
     const standing: { base: number; draw: () => void }[] = [];
     for (let cell = 0; cell < COLUMNS * ROWS; cell++) {
         const here = landAt.get(cell);
-        if (here === undefined) continue;
+        if (here === undefined || landmarkCells.has(cell)) continue;
         const row = Math.floor(cell / COLUMNS), column = cell % COLUMNS, shift = row & 1, from = cellCenter(cell);
         for (const [dx, dy] of [[1, 0], [shift, 1], [shift - 1, 1]]) {
             const nextColumn = column + dx, nextRow = row + dy;
             if (nextColumn < 0 || nextColumn >= COLUMNS || nextRow >= ROWS) continue;
             const there = landAt.get(nextRow * COLUMNS + nextColumn);
-            if (there === undefined || there === here || roads.has(roadKey(LAND_IDS[here], LAND_IDS[there]))) continue;
+            if (there === undefined || landmarkCells.has(nextRow * COLUMNS + nextColumn) || there === here || roads.has(roadKey(LAND_IDS[here], LAND_IDS[there]))) continue;
             const to = cellCenter(nextRow * COLUMNS + nextColumn), length = Math.hypot(to.x - from.x, to.y - from.y);
             const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, ux = -(to.y - from.y) / length, uy = (to.x - from.x) / length;
-            const terrain = terrainOf(LAND_IDS[random() < .5 ? here : there]);
+            const biome = biomeOf(LAND_IDS[random() < .5 ? here : there]);
             if (random() < .5) for (const offset of [-6, 6]) {
                 const x = middle.x + ux * offset, y = middle.y + uy * offset + 6;
-                standing.push({ base: y, draw: () => hill(Math.round(x), Math.round(y), 21 + hash(x, y, 1) * 5, 11 + hash(x, y, 2) * 6, terrain) });
+                standing.push({ base: y, draw: () => scenery.hill(Math.round(x), Math.round(y), 21 + hash(x, y, 1) * 5, 11 + hash(x, y, 2) * 6, biome) });
             } else for (let i = 0; i < 6; i++) {
                 const offset = (i - 2.5) * 4.2, x = middle.x + ux * offset + (random() - .5) * 6, y = middle.y + uy * offset + 6 + (random() - .5) * 5;
-                standing.push({ base: y, draw: () => tree(x, y, terrain) });
+                const pick = random();
+                standing.push({ base: y, draw: () => scenery.grow(biome, x, y, pick) });
             }
         }
     }
+    for (const id of LAND_IDS) for (const corner of [CORNER.above, CORNER.below]) {
+        if (id === 'root' || random() > CORNER_GROWTH) continue;
+        const { x, y } = landCenter(id), base = y + corner, left = x + (random() - .5) * 8, pick = random(), land = owner[base * LAND_WIDTH + Math.round(left)] ?? -1;
+        if (land >= 0) standing.push({ base, draw: () => scenery.grow(biomeOf(LAND_IDS[land]), left, base, pick) });
+    }
+    for (const { land, base, draw } of LANDMARKS) standing.push({ base, draw: () => draw(sceneryBrush((x, y, value) => put(x, y, value, LAND_IDS.indexOf(land)))) });
     LAND_IDS.forEach((id, index) => {
         const { x, y } = landCenter(id), base = y + (id === 'root' ? CASTLE_BASE : BUILDING_BASE);
         standing.push({ base, draw: () => { for (const pixel of buildingSprite(id)) put(x + pixel.x, base + pixel.y, pixel.color, index); } });
