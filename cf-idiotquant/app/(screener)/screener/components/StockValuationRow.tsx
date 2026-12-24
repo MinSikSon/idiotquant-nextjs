@@ -33,16 +33,18 @@ export function StockValuationRow({ item, displayName, isUs, actions, comparison
 
     return <StockResult ticker={ticker} name={name} displayName={displayName}
         actions={actions} comparison={comparison} className={styles.ratioCard}>
-        <StockValuationContent ticker={ticker} name={name} displayName={displayName}
+        <StockValuationContent singleLine ticker={ticker} name={name} displayName={displayName}
             code={ticker !== displayName ? ticker : undefined} isUs={isUs} scanDate={item.scan_date ?? null}
             reference={{ price, label: '스캔 기준가' }}
             models={models.some(model => model.targetPrice !== null) ? models : []}
             emptyMessage={home("valuationMissing")}
             leading={<ComparisonCheckbox choice={comparison} name={displayName} />}
-            details={<div className="flex flex-wrap items-center gap-x-1.5 empty:hidden">
+            details={<>
                 <LiquidityBadge item={item} />
-                <FinancialFreshnessNotice compact periods={scanFinancialPeriods(item)} source={item.financial_source} collectionDate={scanCollectionDate(item)} />
-            </div>}
+                <span className="flex shrink-0 empty:hidden [&_.truncate]:sr-only">
+                    <FinancialFreshnessNotice compact periods={scanFinancialPeriods(item)} source={item.financial_source} collectionDate={scanCollectionDate(item)} />
+                </span>
+            </>}
             trailing={<div className="flex shrink-0 items-center">
                 <button type="button" aria-pressed={isLiked}
                     aria-label={`${displayName} ${isLiked ? t("removeWatch") : t("addWatch")}`}

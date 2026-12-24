@@ -38,7 +38,7 @@ import { StockValuationRow } from "./components/StockValuationRow";
 import { StockRatioRow } from "./components/StockRatioRow";
 import { StockResult, type StockResultActions } from "./components/StockResult";
 import { FilterWorldcup } from "./components/FilterWorldcup";
-import { BuildUsageGuide, InvestmentBuild } from "./components/InvestmentBuild";
+import { InvestmentBuild } from "./components/InvestmentBuild";
 import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
 import { useAttendance, useAttendanceSettled } from "@/components/attendance";
@@ -78,7 +78,7 @@ import { scanFinancialPeriods, scanCollectionDate } from "@/lib/utils/financialF
 import FactorWorkbench from "@/components/research/FactorWorkbench";
 import styles from "./screener.module.css";
 
-import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, CalendarDays, Loader2, Search, SlidersHorizontal, Info, X, Heart, Clock, Check, Lock, Plus } from "lucide-react";
+import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, CalendarDays, Loader2, Search, SlidersHorizontal, Info, X, Heart, Check, Lock, Plus } from "lucide-react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 
 const DAILY_PAGE_SIZE = 30;
@@ -476,7 +476,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedBuild] = useState(() => readBuildCode(rawSearchParams.get('b')));
     const [investmentBuild, setInvestmentBuild] = useState<Build>(sharedBuild?.build ?? EMPTY_BUILD);
     const [buildSharePath, setBuildSharePath] = useState<string>();
-    const [buildGuideRequest, setBuildGuideRequest] = useState(0);
     const [landRequest, setLandRequest] = useState<{ land: StarNodeId } | null>(null);
     const [heroLand, setHeroLand] = useState<LandId>('root');
     const fromSharedScreen = rawSearchParams.get('from') === 'share';
@@ -875,6 +874,10 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return scores ? { items: scores.map(entry => entry.row), ranked: true } : { items, ranked: false };
     }, [discovery, appliedRecipe, baseList, country, filters, customOrder, sortKey, sortOrder]);
     const filteredList = orderedResults.items;
+    const resultScanDates = useMemo(() => {
+        const dates = [...new Set(filteredList.flatMap(item => item.scan_date ? [String(item.scan_date)] : []))].sort();
+        return dates.length > 1 ? [dates[0], dates.at(-1)!] : dates;
+    }, [filteredList]);
 
     const accessibleList = useMemo(() => isLoggedIn ? filteredList : filteredList.slice(0, PREVIEW_SIZE), [isLoggedIn, filteredList]);
 
@@ -1457,9 +1460,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <span>{t("failedResult", { result: resultName })}</span>
                     ) : (
                         <>
-                            {formattedDate && <><span className="font-mono">{formattedDate}</span><span>·</span></>}
-                            {(!discovery || appliedRecipe) && <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>}
-                            {!trial && (!discovery || appliedRecipe) && ncavDailyList.list.length !== filteredList.length && (
+                            {formattedDate && <span className="font-mono">{formattedDate}</span>}
+                            {scanningInProgress && filterMethod === 'manual' && <span> · {formattedPrevDate ? t("scanningDate", { date: formattedPrevDate }) : t("scanning")}</span>}
+                            {formattedDate && !discovery && <span> · </span>}
+                            {!discovery && <span>{t.rich("matchCount", { count: matchedTotal, strong: value => <span className={cn("font-extrabold", isFiltered ? "text-brand-ink-hover dark:text-brand-ink" : "text-neutral-700 dark:text-neutral-300")}>{value}</span> })}</span>}
+                            {!trial && !discovery && ncavDailyList.list.length !== filteredList.length && (
                                 <span className="text-neutral-300 dark:text-neutral-600">{t("totalCount", { count: ncavDailyList.list.length })}</span>
                             )}
                         </>
@@ -1471,17 +1476,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <RefreshCw size={16} aria-hidden="true" className={isLoading || isRefreshing ? "motion-safe:animate-spin" : undefined} />
                         {t("refresh")}
                     </button>
-                    {discovery || filterMethod === 'build'
-                        ? <BuildUsageGuide onReplay={() => setBuildGuideRequest(count => count + 1)} translate={discovery ? discoveryText : undefined} />
-                        : <ScreenerUsageGuide isAdmin={isAdmin} />}
-                    {scanningInProgress && filterMethod === 'manual' && (
-                        <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400">
-                            <Clock size={13} className="mt-1 shrink-0" />
-                            <p>
-                                {formattedPrevDate ? t("scanningDate", { date: formattedPrevDate }) : t("scanning")}
-                            </p>
-                        </div>
-                    )}
+                    {!discovery && filterMethod !== 'build' && <ScreenerUsageGuide isAdmin={isAdmin} />}
                 </>}
                 primaryAction={etfCreationMode
                     ? <button type="button" disabled={!canAddEtfHoldings} onClick={addSelectionToEtf} className={`${PAGE_PRIMARY_ACTION_CLS} dark:text-neutral-950 max-[479px]:px-0`}>
@@ -1575,7 +1570,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         ranking={ranking} market={marketSelect}
-                        guideRequest={buildGuideRequest} landRequest={landRequest} onHero={setHeroLand} onApply={applyFromBar} />
+                        landRequest={landRequest} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={land => setLandRequest({ land })}
@@ -1686,7 +1681,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <button type="button" ref={focusFilterControl} className={styles.actionQuiet} onClick={() => setFilterMethod('manual')}>
                         {t("filter.backToManual")}
                     </button>
-                    <InvestmentBuild key={country} country={country} initialBuild={investmentBuild} guideRequest={buildGuideRequest}
+                    <InvestmentBuild key={country} country={country} initialBuild={investmentBuild}
                         countFor={build => scanLoading ? null : applyFilters(baseList, { ...filters, ...buildFilters(build, country) }).length}
                         onSharePathChange={setBuildSharePath}
                         onApply={(build, next) => {
@@ -2237,10 +2232,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) setResultsOpen(false); }}
                 hidden={discovery ? !appliedRecipe || appliedProgressionIneligible : filterMethod !== 'manual'}>
 
-                {resultsSheet && <SheetHead className={styles.resultsHead} closeLabel={discoveryText('close')} onClose={() => setResultsOpen(false)}>
-                    <h2>{discoveryText('results')}</h2>
-                    <button type="button" className={styles.resultsEdit} onClick={editBuild}>{discoveryText('edit')}</button>
-                </SheetHead>}
+                {resultsSheet && <SheetHead closeLabel={discoveryText('close')} onClose={() => setResultsOpen(false)} />}
 
                 {isLoading && (
                     <div role="status" className="flex flex-col items-center justify-center py-24 gap-4">
@@ -2372,7 +2364,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <Tabs.Content value={viewMode} className={styles.resultPanel}>
                         {viewMode !== 'table' ? (
                             <>
-                                {viewMode === 'valuation' && <div className="px-3 pb-1"><WatchlistPriceLegend /></div>}
+                                {viewMode === 'valuation' && <div className="px-3 pb-1"><WatchlistPriceLegend scanDates={resultScanDates} /></div>}
                                 {groups ? (
                                     <div className="bg-surface-card dark:bg-surface-dark-card rounded-lg border border-neutral-200 dark:border-border-subtle-dark overflow-hidden">
                                         <GroupedResults {...groupedProps} bodyClassName={styles.stockGrid}

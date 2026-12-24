@@ -37,7 +37,7 @@ export function SheetHead({ className, closeLabel, onClose, canClose, below, chi
     onClose: () => void;
     canClose?: () => boolean;
     below?: ReactNode;
-    children: ReactNode;
+    children?: ReactNode;
 }) {
     const head = useRef<HTMLElement>(null);
     const drag = useRef<Drag | null>(null);
@@ -113,10 +113,10 @@ export function SheetHead({ className, closeLabel, onClose, canClose, below, chi
 
     return <header ref={head} className={styles.head}>
         <button type="button" aria-label={closeLabel} className={styles.grip} onClick={() => slide(true)} />
-        <div className={className}>
+        {children && <div className={className}>
             {children}
             <button type="button" aria-label={closeLabel} className={styles.close} onClick={onClose}><X size={20} aria-hidden="true" /></button>
-        </div>
+        </div>}
         {below}
     </header>;
 }

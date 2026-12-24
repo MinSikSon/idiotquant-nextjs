@@ -14,11 +14,12 @@ const secondary = 'text-neutral-600 dark:text-neutral-300';
 const priceMark = 'size-2.5 rotate-45 bg-[var(--service-ink)]';
 const targetMark = 'size-2.5 rounded-full border-[2.5px] border-[var(--service-ink)] bg-[var(--service-panel)]';
 
-export function WatchlistPriceLegend() {
+export function WatchlistPriceLegend({ scanDates = [] }: { scanDates?: string[] }) {
     const t = useTranslations("watchlist");
     return <p className={`flex flex-wrap gap-x-3 gap-y-1 text-xs ${secondary}`}>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={priceMark} />{t("priceLine")}</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={targetMark} />{t("targets")}</span>
+        {scanDates.length > 0 && <span className="ml-auto tabular-nums">{t("scanDate", { date: scanDates.map(scanDateLabel).join(" ~ ") })}</span>}
     </p>;
 }
 
@@ -49,12 +50,13 @@ export function WatchlistStockRow({ ticker, name, isUs, scanDate, reference, mod
     </Link>;
 }
 
-export function StockValuationContent({ ticker, name, isUs, scanDate, reference, models, emptyMessage, displayName, code, leading, details, trailing }: WatchlistStockRowProps & {
+export function StockValuationContent({ ticker, name, isUs, scanDate, reference, models, emptyMessage, displayName, code, leading, details, trailing, singleLine = false }: WatchlistStockRowProps & {
     displayName: string;
     code?: string;
     leading?: ReactNode;
     details?: ReactNode;
     trailing?: ReactNode;
+    singleLine?: boolean;
 }) {
     const t = useTranslations("watchlist");
     const locale = useLocale();
@@ -65,14 +67,24 @@ export function StockValuationContent({ ticker, name, isUs, scanDate, reference,
     const price = reference?.price ?? null;
     const axis = valuationComparisonAxis(price ?? 0, models.map(model => model.targetPrice));
     const referencePosition = price === null ? null : axis.position(price);
+    const priceText = price !== null ? formatPrice(price) : reference?.pending ? t("loading") : t("unavailable");
 
     return <>
         <div className="flex min-h-8 items-center gap-2">
             {leading}
-            <span className="shrink-0 rounded-lg bg-white ring-1 ring-neutral-200 dark:ring-transparent">
+            <span className={`shrink-0 rounded-lg bg-white ring-1 ring-neutral-200 dark:ring-transparent ${singleLine ? "max-[359px]:hidden" : ""}`}>
                 <StockLogo ticker={ticker} name={name} isUs={isUs} decorative />
             </span>
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2">
+            {singleLine ? <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <p className="flex h-5 min-w-0 flex-wrap items-baseline gap-x-1 overflow-hidden leading-5">
+                    <span className="max-w-full truncate font-semibold" title={displayName}>{displayName}</span>
+                    {code && <span className={`text-xs ${secondary}`}>{code}</span>}
+                </p>
+                {details}
+                {reference && <p className="ml-auto shrink-0 font-semibold tabular-nums">
+                    <span className="sr-only">{t(reference.label === "현재가" ? "currentPrice" : "scanPrice")} </span>{priceText}
+                </p>}
+            </div> : <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2">
                 <div className="min-w-0 flex-1 basis-24 [overflow-wrap:anywhere]">
                     <p className="font-semibold leading-5">{displayName}{code && <span className={`ml-1 text-xs font-normal ${secondary}`}>{code}</span>}</p>
                     {details}
@@ -80,9 +92,9 @@ export function StockValuationContent({ ticker, name, isUs, scanDate, reference,
                 </div>
                 {reference && <div className="ml-auto min-w-0 max-w-full text-right tabular-nums [overflow-wrap:anywhere]">
                     <p className={`text-xs ${secondary}`}>{t(reference.label === "현재가" ? "currentPrice" : "scanPrice")}</p>
-                    <p className="font-semibold leading-5">{price !== null ? formatPrice(price) : reference.pending ? t("loading") : t("unavailable")}</p>
+                    <p className="font-semibold leading-5">{priceText}</p>
                 </div>}
-            </div>
+            </div>}
             {trailing}
         </div>
         {models.length > 0 ? <dl aria-label={t("targets")} className="mt-1.5 grid grid-cols-[auto_minmax(1.25rem,1fr)_minmax(0,max-content)_auto] gap-x-2.5 text-[.9375rem] tabular-nums">
