@@ -101,7 +101,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, applyState, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingBar }: {
+    applyLabel, applyState, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingHead, pendingBar }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     countFor: (build: Build, full?: ConditionId) => number | null;
@@ -128,6 +128,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     pendingLeft?: number;
     conditions?: ReactNode;
     stocks?: ReactNode;
+    pendingHead?: ReactNode;
     pendingBar?: ReactNode;
 }) {
     const defaults = useTranslations('investmentBuild');
@@ -405,7 +406,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingBar || undefined} className={`${styles.result} ${pendingBar ? land.panel : ''} ${spot(2) ?? ''}`}>
+        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingHead || undefined} role={pendingHead ? 'group' : undefined} aria-labelledby={pendingHead ? 'land-title' : undefined} className={`${styles.result} ${pendingHead ? land.panel : ''} ${spot(2) ?? ''}`}>
+            {pendingHead}
             <div className={map ? `${styles.summary} ${land.panel}` : styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
@@ -418,7 +420,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                 </ol>}
             </div>
             {stocks}
-            {pendingBar ? <>{pendingBar}{shareButton}</> : <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
+            {pendingHead ? pendingBar : <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
@@ -428,6 +430,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     onClick={() => !applyState && onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <span aria-live="polite"><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></span> : applyLabel ?? t('apply')}</button>
             </div>}
         </div>
+        {pendingHead && shareButton}
 
         {skill && <>
             {!activation && <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />}

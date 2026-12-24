@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, ChevronRight, Tent } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Tent } from 'lucide-react';
 import { updateAttendance } from '@/components/attendance';
 import { attendanceLevel, type AttendanceLevel } from '@/lib/attendance';
 import { EXPEDITION_DAYS } from '@/lib/expedition';
@@ -14,12 +14,12 @@ import { gearedImage, heroImage, swordImage } from '../land/images';
 import { heroGear, heroSkills, heroStance, heroSword, type HeroForm } from '../land/skills';
 import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
-import { WoodSheet } from './WoodSheet';
+import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
-type View = { kind: 'now' } | { kind: 'album' } | { kind: 'journal'; id: number; fresh?: boolean } | { kind: 'grown'; xp: number; gained: number };
+type View = { kind: 'now' } | { kind: 'journal'; id: number } | { kind: 'grown'; xp: number; gained: number };
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
 const loadExpedition = async (signal: AbortSignal) => {
@@ -79,7 +79,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const receive = () => ask({ action: 'receive' }, ({ state: next, attendance: grown }) => {
         if (!grown || !next) return;
         updateAttendance(userId!, grown.xp);
-        setView({ kind: 'journal', id: next.journals[0].id, fresh: true });
+        setView({ kind: 'journal', id: next.journals[0].id });
         setGrown(grown);
     });
     const wear = async (item: SavedScreenerBuild) => {
@@ -98,21 +98,16 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             title: t('grown'), body: <Grown portrait={geared(recipe)} sword={swordImageFor(attendanceLevel(view.xp))} {...view} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={close}>{t('done')}</button>,
         };
-        if (journal) return {
-            title: t('journalTitle', { number: journal.number }),
-            body: <Journal journal={journal} back={view.kind === 'journal' && !view.fresh ? () => show({ kind: 'album' }) : undefined}
-                cost={journal.build && wearing.needsReset(journal.build) ? wearing.resetsLeft ?? 0 : null} />,
-            footer: view.kind === 'journal' && view.fresh && grown
-                ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>
-                : journal.build && <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => void wear(journal.build!)}
-                    disabled={pending || (wearing.needsReset(journal.build) && !wearing.resetsLeft)}>{t('wear')}</button>,
+        if (journal && grown) return {
+            title: t('journalTitle', { number: journal.number }), body: <Journal journal={journal} />,
+            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>,
         };
-        if (view.kind === 'album') return { title: t('album'), body: <Album journals={journals} onBack={() => show({ kind: 'now' })} onOpen={id => show({ kind: 'journal', id })} /> };
         if (!state) return {
             title: t('short'), body: result?.error ? <p role="alert">{t('loadFailed')}</p> : <p role="status">{t('loading')}</p>,
             footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
         };
-        const album = journals.length > 0 && <button type="button" className={styles.row} onClick={() => show({ kind: 'album' })}>{t('album')}<b>{journals[0].number}</b><ChevronRight size={18} aria-hidden="true" /></button>;
+        const album = journals.length > 0 && <Album journals={journals} pending={pending} onWear={item => void wear(item)}
+            resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} />;
         const mail = mailed ? <p className={styles.quiet}>{t('mailOn')}</p>
             : <button type="button" className={styles.row} onClick={() => { close(); onMail(); }}>{t('mailOff')}<ChevronRight size={18} aria-hidden="true" /></button>;
         if (trip?.home) return {
@@ -182,11 +177,10 @@ function Changes({ rows }: { rows: { market: string; ticker: string; name: strin
     </li>)}</ul>;
 }
 
-function Journal({ journal, back, cost }: { journal: ExpeditionJournalView; back?: () => void; cost: number | null }) {
+function Journal({ journal }: { journal: ExpeditionJournalView }) {
     const t = useTranslations('expedition');
     const mixed = journal.rows.some(row => row.market !== journal.market);
     return <>
-        {back && <button type="button" className={land.back} onClick={back}><ChevronLeft size={20} aria-hidden="true" />{t('album')}</button>}
         <p className={styles.build}><span>{t('wore')}</span><strong>{journal.name}</strong></p>
         <Changes rows={journal.rows} />
         <dl className={styles.summary}>
@@ -194,10 +188,6 @@ function Journal({ journal, back, cost }: { journal: ExpeditionJournalView; back
             {journal.index && <><dt>{journal.index.name}</dt><dd>{percent(journal.index.change)}</dd></>}
         </dl>
         <p className={styles.quiet}>{t('caution')}</p>
-        {back && <>
-            {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
-            {!journal.build ? <p>{t('cannotWear')}</p> : cost !== null && <p>{t('wearCost', { left: cost })}</p>}
-        </>}
     </>;
 }
 
@@ -213,14 +203,34 @@ function Grown({ portrait, sword, xp, gained }: { portrait: string; sword: () =>
     </>;
 }
 
-function Album({ journals, onBack, onOpen }: { journals: ExpeditionJournalView[]; onBack: () => void; onOpen: (id: number) => void }) {
+function Album({ journals, pending, resetsFor, onWear }: {
+    journals: ExpeditionJournalView[];
+    pending: boolean;
+    resetsFor: (build: SavedScreenerBuild) => number | null;
+    onWear: (build: SavedScreenerBuild) => void;
+}) {
     const t = useTranslations('expedition');
-    return <>
-        <button type="button" className={land.back} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" />{t('back')}</button>
-        <ul className={styles.album}>{journals.map(journal => <li key={journal.id}><button type="button" className={styles.row} onClick={() => onOpen(journal.id)}>
-            <img alt="" src={portraitOf(journal)} />
-            <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
-            <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><ChevronRight size={18} aria-hidden="true" />
-        </button></li>)}</ul>
-    </>;
+    const [open, setOpen] = useState(false);
+    const [read, setRead] = useState<number | null>(null);
+    const Chevron = open ? ChevronUp : ChevronDown;
+    return <div>
+        <button type="button" className={styles.row} aria-expanded={open} onClick={() => setOpen(!open)}>{t('album')}<b>{journals[0].number}</b><Chevron size={18} aria-hidden="true" /></button>
+        {open && <ul ref={showDetail} className={styles.album}>{journals.map(journal => {
+            const reading = journal.id === read, JournalChevron = reading ? ChevronUp : ChevronDown;
+            const left = journal.build && resetsFor(journal.build);
+            return <li key={journal.id}>
+                <button type="button" className={styles.row} aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
+                    <img alt="" src={portraitOf(journal)} />
+                    <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
+                    <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><JournalChevron size={18} aria-hidden="true" />
+                </button>
+                {reading && <div ref={showFromRow} className={styles.journal}>
+                    <Journal journal={journal} />
+                    {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
+                    {!journal.build ? <p>{t('cannotWear')}</p> : left !== null && <p>{t('wearCost', { left })}</p>}
+                    {journal.build && <button type="button" className={land.pixelButton} disabled={pending || left === 0} onClick={() => onWear(journal.build!)}>{t('wear')}</button>}
+                </div>}
+            </li>;
+        })}</ul>}
+    </div>;
 }

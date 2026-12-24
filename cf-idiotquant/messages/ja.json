@@ -7871,10 +7871,10 @@
       "cost": "{name}、{cost}Pで占領",
       "blocked": "{name}、ロック中",
       "owned": "すでに占領した土地です",
-      "along": "一緒に占領する土地: {names}",
+      "along": "{names}も一緒に占領",
       "take": "{cost}Pで占領",
       "short": "{points}P不足",
-      "reward": "占領するとボーナス +{points}P",
+      "reward": "ボーナス +{points}P",
       "unreachable": "この土地への道がふさがっています。",
       "labels": {
         "pbr": "PBR {value}",
@@ -7902,7 +7902,6 @@
       "showLand": "{name}の土地を見る",
       "swordNext": "レベル{level}で次の剣",
       "swordDone": "最後の剣です",
-      "swordTitle": "自分の剣",
       "swordPower": "攻撃力",
       "swordFromLast": "前の剣より",
       "swordFromHeld": "今の剣より",
@@ -8125,8 +8124,7 @@
     "marketTotal": "{count}銘柄",
     "marketBothHint": "市場ごとに上位5銘柄を表示します",
     "previewAfter": "占領するとこう変わります",
-    "livePeek": "{count}銘柄",
-    "liveChange": "{changed, plural, =0 {上位{count}銘柄はすべて残ります} other {上位{count}銘柄のうち#銘柄が変わります}}"
+    "livePeek": "{count}銘柄"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
@@ -8287,7 +8285,6 @@
     "grownText": "株価が上がっても下がっても、日誌を読めば同じだけ成長します。",
     "done": "よし",
     "album": "遠征日誌帳",
-    "back": "戻る",
     "letter": {
       "quiet": "今日は静かでした",
       "quietText": "目立って動いた銘柄はありません",
