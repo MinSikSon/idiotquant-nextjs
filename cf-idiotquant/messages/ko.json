@@ -1650,42 +1650,34 @@
     "home": "아침 종목 메일"
   },
   "mailingSettings": {
-    "title": "아침 종목 메일",
-    "open": "아침 종목 메일 설정",
-    "close": "닫기",
     "recipient": "받는 곳",
     "emailLabel": "수신 이메일",
     "verified": "인증됨",
     "pending": "인증 대기",
     "reverify": "재인증 필요",
-    "marketKR": "국내",
-    "marketUS": "미국",
-    "note": "투자 빌드를 저장하면 다음 메일부터 변경한 조건이 적용됩니다.",
     "buildMissing": "투자 빌드를 저장할 때까지 종목 메일 발송을 쉬어요.",
-    "subscribe": "구독하기",
-    "unsubscribe": "구독 해지",
+    "subscribe": "메일로 받기",
+    "unsubscribe": "메일 그만 받기",
     "confirm": "수신 주소 인증하기",
     "checkVerification": "인증 상태 확인",
     "pendingLink": "인증 메일의 링크를 열어 주소를 확인해 주세요.",
     "pendingCloudflare": "Cloudflare 인증 메일의 링크를 열고 인증 상태를 확인해 주세요.",
-    "sendTest": "테스트 메일 보내기",
+    "sendTest": "테스트 메일",
     "requesting": "요청 중…",
     "testSent": "테스트 메일을 보냈습니다. 수신 주소 {recipient}",
     "testAccepted": "발송 요청을 접수했어요. 수신 주소 {recipient}",
     "testFailed": "테스트 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.",
     "testUnknown": "발송 요청은 접수됐지만 완료 여부를 확인하지 못했습니다.",
-    "signIn": "로그인하고 구독하기",
-    "signInHint": "로그인하면 저장한 투자 빌드의 종목을 매일 아침 메일로 받아요.",
+    "signIn": "로그인하고 메일로 받기",
+    "signInHint": "로그인하면 영웅의 편지와 저장한 투자 빌드의 종목을 매일 아침 메일로 받아요.",
     "loadError": "메일 수신 설정을 불러오지 못했습니다.",
     "reload": "다시 불러오기",
-    "subscribed": "메일을 구독했어요.",
-    "unsubscribed": "구독을 해지했어요.",
+    "subscribed": "이제 편지를 메일로도 받아요.",
+    "unsubscribed": "이제 메일을 보내지 않아요.",
     "verifySent": "인증 메일을 보냈어요. 메일의 링크를 열어 주소를 확인해 주세요.",
     "confirmed": "수신 주소를 인증했어요.",
-    "short": "메일",
-    "summary": "매일 오전 9시에 저장한 빌드 ‘{build}’({market})의 상위 {count}종목을 보내요.",
-    "picksNow": "지금 보낸다면 이 종목",
-    "letters": "영웅이 원정 중이면 편지를 맨 위에 싣고, 입고 떠난 빌드의 종목을 보내요."
+    "summary": "매일 오전 9시에 영웅의 편지와 상위 {count}종목을 메일로 보내요.",
+    "whichBuild": "원정 중에는 입고 떠난 빌드, 쉬는 날에는 저장한 빌드의 종목이에요."
   },
   "investmentBuild": {
     "dropped": "−{count} 탈락",
@@ -8127,7 +8119,8 @@
     "marketTotal": "{count}종목",
     "marketBothHint": "시장마다 상위 5종목씩 보여요",
     "previewAfter": "점령하면 이렇게 바뀌어요",
-    "livePeek": "종목 {count}"
+    "livePeek": "종목 {count}",
+    "ticketShow": "전략 도감 보기"
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",
@@ -8258,8 +8251,6 @@
     "send": "원정 보내기",
     "sending": "보내는 중…",
     "signIn": "로그인하고 원정 보내기",
-    "mailOn": "편지를 메일로도 받아요",
-    "mailOff": "편지를 메일로도 받기",
     "dayTitle": "원정 {day}일째",
     "justLeft": "이제 막 떠났어요",
     "noLetters": "첫 거래일이 끝나면 첫 편지가 와요.",
@@ -8287,7 +8278,6 @@
     "levelUp": "Lv.{from} → Lv.{to} · 포인트 +{points}P",
     "grownText": "주가가 오르든 내리든, 일지를 읽으면 똑같이 자라요.",
     "done": "좋아요",
-    "album": "원정 일지장",
     "letter": {
       "quiet": "오늘은 조용했어요",
       "quietText": "눈에 띄게 움직인 종목이 없어요",
@@ -8316,6 +8306,12 @@
     "wearCost": "지금 땅 중 이 빌드에 없는 곳이 있어 초기화 1회를 써요. 오늘 {left}회 남았어요.",
     "wearFailed": "초기화 횟수가 남지 않아 입지 못했어요.",
     "loading": "원정 소식을 불러오는 중…",
-    "wore": "입고 간 빌드"
+    "wore": "입고 간 빌드",
+    "tabs": {
+      "now": "원정",
+      "album": "일지장",
+      "mail": "메일"
+    },
+    "noJournals": "원정을 다녀오면 일지가 여기에 모여요."
   }
 }

@@ -1650,42 +1650,34 @@
     "home": "朝の銘柄メール"
   },
   "mailingSettings": {
-    "title": "朝の銘柄メール",
-    "open": "朝の銘柄メール設定",
-    "close": "閉じる",
     "recipient": "送信先",
     "emailLabel": "メールアドレス",
     "verified": "認証済み",
     "pending": "認証待ち",
     "reverify": "再認証が必要",
-    "marketKR": "国内",
-    "marketUS": "米国",
-    "note": "投資ビルドを保存すると、次のメールから変更した条件が適用されます。",
     "buildMissing": "投資ビルドを保存するまで銘柄メールの配信を休みます。",
-    "subscribe": "購読する",
-    "unsubscribe": "購読を解除",
+    "subscribe": "メールで受け取る",
+    "unsubscribe": "メールを止める",
     "confirm": "受信アドレスを認証",
     "checkVerification": "認証状態を確認",
     "pendingLink": "認証メールのリンクを開いてアドレスを確認してください。",
     "pendingCloudflare": "Cloudflareの認証メールのリンクを開き、認証状態を確認してください。",
-    "sendTest": "テストメールを送る",
+    "sendTest": "テストメール",
     "requesting": "リクエスト中…",
     "testSent": "テストメールを送信しました。送信先 {recipient}",
     "testAccepted": "送信リクエストを受け付けました。送信先 {recipient}",
     "testFailed": "テストメールを送信できませんでした。しばらくしてからお試しください。",
     "testUnknown": "リクエストは受け付けましたが、送信完了を確認できませんでした。",
-    "signIn": "ログインして購読",
-    "signInHint": "ログインすると、保存した投資ビルドの銘柄を毎朝メールで受け取れます。",
+    "signIn": "ログインしてメールで受け取る",
+    "signInHint": "ログインすると、英雄の手紙と保存した投資ビルドの銘柄を毎朝メールで受け取れます。",
     "loadError": "メール設定を読み込めませんでした。",
     "reload": "再読み込み",
-    "subscribed": "購読しました。",
-    "unsubscribed": "購読を解除しました。",
+    "subscribed": "これから手紙をメールでも受け取れます。",
+    "unsubscribed": "メールの配信を止めました。",
     "verifySent": "認証メールを送りました。リンクを開いてアドレスを確認してください。",
     "confirmed": "受信アドレスを認証しました。",
-    "short": "メール",
-    "summary": "毎日午前9時（韓国時間）に、保存したビルド「{build}」（{market}）の上位{count}銘柄を送ります。",
-    "picksNow": "今送るとこの銘柄です",
-    "letters": "英雄が遠征中のときは手紙を一番上に載せ、着ていったビルドの銘柄を送ります。"
+    "summary": "毎日午前9時（韓国時間）に、英雄の手紙と上位{count}銘柄をメールで送ります。",
+    "whichBuild": "遠征中は着ていったビルド、休みの日は保存したビルドの銘柄です。"
   },
   "investmentBuild": {
     "dropped": "−{count} 脱落",
@@ -8127,7 +8119,8 @@
     "marketTotal": "{count}銘柄",
     "marketBothHint": "市場ごとに上位5銘柄を表示します",
     "previewAfter": "占領するとこう変わります",
-    "livePeek": "{count}銘柄"
+    "livePeek": "{count}銘柄",
+    "ticketShow": "戦略図鑑を見る"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
@@ -8258,8 +8251,6 @@
     "send": "遠征に出す",
     "sending": "送り出し中…",
     "signIn": "ログインして遠征に出す",
-    "mailOn": "手紙はメールでも届きます",
-    "mailOff": "手紙をメールでも受け取る",
     "dayTitle": "遠征{day}日目",
     "justLeft": "出発したばかりです",
     "noLetters": "最初の取引日が終わると最初の手紙が届きます。",
@@ -8287,7 +8278,6 @@
     "levelUp": "Lv.{from} → Lv.{to} · ポイント +{points}P",
     "grownText": "株価が上がっても下がっても、日誌を読めば同じだけ成長します。",
     "done": "よし",
-    "album": "遠征日誌帳",
     "letter": {
       "quiet": "今日は静かでした",
       "quietText": "目立って動いた銘柄はありません",
@@ -8316,6 +8306,12 @@
     "wearCost": "今の土地にこのビルドにない場所があるため、初期化を1回使います。今日は残り{left}回です。",
     "wearFailed": "初期化の回数が残っていないため、着られませんでした。",
     "loading": "遠征の便りを読み込み中…",
-    "wore": "着ていったビルド"
+    "wore": "着ていったビルド",
+    "tabs": {
+      "now": "遠征",
+      "album": "日誌帳",
+      "mail": "メール"
+    },
+    "noJournals": "遠征から戻ると日誌がここに集まります。"
   }
 }

@@ -1650,42 +1650,34 @@
     "home": "Morning Stock Email"
   },
   "mailingSettings": {
-    "title": "Morning stock mail",
-    "open": "Morning stock mail settings",
-    "close": "Close",
     "recipient": "Send to",
     "emailLabel": "Email address",
     "verified": "Verified",
     "pending": "Awaiting verification",
     "reverify": "Needs re-verification",
-    "marketKR": "Korea",
-    "marketUS": "US",
-    "note": "Changes apply from the next mail once you save your investment build.",
     "buildMissing": "Stock mail is paused until you save an investment build.",
-    "subscribe": "Subscribe",
-    "unsubscribe": "Unsubscribe",
+    "subscribe": "Get letters by email",
+    "unsubscribe": "Stop emails",
     "confirm": "Verify this address",
     "checkVerification": "Check verification",
     "pendingLink": "Open the link in the verification email to confirm your address.",
     "pendingCloudflare": "Open the link in the Cloudflare verification email, then check verification.",
-    "sendTest": "Send a test mail",
+    "sendTest": "Test email",
     "requesting": "Requesting…",
     "testSent": "Test mail sent to {recipient}",
     "testAccepted": "Request received. Sending to {recipient}",
     "testFailed": "Could not send the test mail. Please try again later.",
     "testUnknown": "The request was received, but we could not confirm delivery.",
-    "signIn": "Sign in to subscribe",
-    "signInHint": "Sign in to get stocks from your saved investment build every morning.",
+    "signIn": "Sign in to get emails",
+    "signInHint": "Sign in to get your hero's letter and the stocks from your saved build every morning.",
     "loadError": "Could not load your mail settings.",
     "reload": "Reload",
-    "subscribed": "You're subscribed.",
-    "unsubscribed": "You've unsubscribed.",
+    "subscribed": "Letters will now arrive by email.",
+    "unsubscribed": "We will no longer email you.",
     "verifySent": "Verification email sent. Open its link to confirm your address.",
     "confirmed": "Your address is verified.",
-    "short": "Mail",
-    "summary": "Every day at 9 a.m. KST we send the top {count} stocks from your saved build “{build}” ({market}).",
-    "picksNow": "If we sent it now",
-    "letters": "While your hero is on an expedition, their letter comes first and the stocks follow the build they left with."
+    "summary": "Every day at 9 a.m. KST we email your hero's letter and the top {count} stocks.",
+    "whichBuild": "During an expedition the stocks follow the build your hero left with. On rest days they follow your saved build."
   },
   "investmentBuild": {
     "dropped": "−{count} dropped",
@@ -8127,7 +8119,8 @@
     "marketTotal": "{count} stocks",
     "marketBothHint": "Shows the top 5 stocks in each market",
     "previewAfter": "After you take this land",
-    "livePeek": "{count} stocks"
+    "livePeek": "{count} stocks",
+    "ticketShow": "See strategy guide"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",
@@ -8258,8 +8251,6 @@
     "send": "Send expedition",
     "sending": "Sending…",
     "signIn": "Sign in to send an expedition",
-    "mailOn": "Letters also arrive by email",
-    "mailOff": "Get letters by email too",
     "dayTitle": "Expedition day {day}",
     "justLeft": "Just set off",
     "noLetters": "The first letter arrives after the first trading day.",
@@ -8287,7 +8278,6 @@
     "levelUp": "Lv.{from} → Lv.{to} · +{points}P",
     "grownText": "Reading the journal gives the same XP whether prices rose or fell.",
     "done": "Great",
-    "album": "Expedition journals",
     "letter": {
       "quiet": "A quiet day",
       "quietText": "No stock moved noticeably",
@@ -8316,6 +8306,12 @@
     "wearCost": "Some of your lands are not in this build, so wearing it uses 1 reset. {left} left today.",
     "wearFailed": "No resets left, so the build could not be worn.",
     "loading": "Loading expedition news…",
-    "wore": "Build worn"
+    "wore": "Build worn",
+    "tabs": {
+      "now": "Expedition",
+      "album": "Journals",
+      "mail": "Email"
+    },
+    "noJournals": "Journals gather here after each expedition."
   }
 }

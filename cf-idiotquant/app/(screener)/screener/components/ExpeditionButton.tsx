@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronRight, ChevronUp, Tent } from 'lucide-react';
+import { ChevronDown, ChevronUp, Tent } from 'lucide-react';
 import { updateAttendance } from '@/components/attendance';
 import { attendanceLevel, type AttendanceLevel } from '@/lib/attendance';
 import { EXPEDITION_DAYS } from '@/lib/expedition';
@@ -14,12 +14,14 @@ import { gearedImage, heroImage, swordImage } from '../land/images';
 import { heroGear, heroSkills, heroStance, heroSword, type HeroForm } from '../land/skills';
 import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
-import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
+import { MailingPage, type MailingSettings } from './MailingPage';
+import { WoodSheet, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
-type View = { kind: 'now' } | { kind: 'journal'; id: number } | { kind: 'grown'; xp: number; gained: number };
+type View = { kind: 'now' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number } | { kind: 'grown'; xp: number; gained: number };
+type Tab = 'now' | 'album' | 'mail';
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
 const loadExpedition = async (signal: AbortSignal) => {
@@ -34,26 +36,26 @@ const portraitOf = ({ form, build }: { form: string; build: SavedScreenerBuild |
     return recipe ? geared(recipe) : heroImage(form as HeroForm);
 };
 
-export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailed, onMail, onDeparted, wearing, initialOpen, onSettled }: {
+export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailing, onDeparted, wearing, initialOpen, onSettled }: {
     userId: string | undefined;
     attendance: AttendanceLevel | null;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     build: SavedScreenerBuild;
     blocked: boolean;
-    mailed: boolean;
-    onMail: () => void;
+    mailing: { settings: MailingSettings | null | undefined; buildSaved: boolean; confirmToken: string | null; onSettings: (settings: MailingSettings) => void; onReload: () => void };
     onDeparted: (build: SavedScreenerBuild) => void;
     wearing: { resetsLeft: number | null; needsReset: (build: SavedScreenerBuild) => boolean; wear: (build: SavedScreenerBuild) => Promise<boolean> };
-    initialOpen: boolean;
+    initialOpen: 'now' | 'mail' | null;
     onSettled: () => void;
 }) {
     const t = useTranslations('expedition');
     const { name: buildName } = useRecipeText(country, recipe);
     const { result, retry } = useClientQuery(userId ? loadExpedition : null, userId ?? '');
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
-    const [open, setOpen] = useState(initialOpen);
-    const [view, setView] = useState<View>({ kind: 'now' });
+    const [open, setOpen] = useState(!!initialOpen);
+    const [view, setView] = useState<View>({ kind: initialOpen ?? 'now' });
+    const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();
     const [error, setError] = useState<string | null>(null);
@@ -89,11 +91,27 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         if (worn) close(); else setError(t('wearFailed'));
     };
 
-    const page = (): { title: string; body: ReactNode; footer?: ReactNode } => {
+    const now = (): { title: string; body: ReactNode; footer?: ReactNode } => {
         if (!userId) return {
             title: t('prepare'), body: <Prepare portrait={geared(recipe)} sword={sword} buildName={buildName} />,
             footer: <Link className={`${land.pixelButton} ${land.primary} ${styles.link}`} href={`/login?${new URLSearchParams({ callbackUrl: '/screener?expedition=1' })}`}>{t('signIn')}</Link>,
         };
+        if (!state) return {
+            title: t('short'), body: result?.error ? <p role="alert">{t('loadFailed')}</p> : <p role="status">{t('loading')}</p>,
+            footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
+        };
+        if (trip?.home) return {
+            title: t('homeTitle'), body: <><Portrait src={portraitOf(trip)} sword={sword} /><p>{t('homeText', { count: trip.picks.length })}</p></>,
+            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
+        };
+        if (trip) return { title: trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'), body: <Away trip={trip} sword={sword} /> };
+        const empty = recipePoints(recipe) === 0;
+        return {
+            title: t('prepare'), body: <><Prepare portrait={geared(recipe)} sword={sword} buildName={buildName} />{empty && <p>{t('empty')}</p>}</>,
+            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => void depart()}>{t(pending ? 'sending' : 'send')}</button>,
+        };
+    };
+    const page = (): { title: string; tab?: Tab; body: ReactNode; footer?: ReactNode } => {
         if (view.kind === 'grown') return {
             title: t('grown'), body: <Grown portrait={geared(recipe)} sword={swordImageFor(attendanceLevel(view.xp))} {...view} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={close}>{t('done')}</button>,
@@ -102,24 +120,15 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             title: t('journalTitle', { number: journal.number }), body: <Journal journal={journal} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>,
         };
-        if (!state) return {
-            title: t('short'), body: result?.error ? <p role="alert">{t('loadFailed')}</p> : <p role="status">{t('loading')}</p>,
-            footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
+        const current = now();
+        if (view.kind === 'mail') return {
+            title: current.title, tab: 'mail',
+            body: <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
+                confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />,
         };
-        const album = journals.length > 0 && <Album journals={journals} pending={pending} onWear={item => void wear(item)}
-            resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} />;
-        const mail = mailed ? <p className={styles.quiet}>{t('mailOn')}</p>
-            : <button type="button" className={styles.row} onClick={() => { close(); onMail(); }}>{t('mailOff')}<ChevronRight size={18} aria-hidden="true" /></button>;
-        if (trip?.home) return {
-            title: t('homeTitle'), body: <><Portrait src={portraitOf(trip)} sword={sword} /><p>{t('homeText', { count: trip.picks.length })}</p>{album}</>,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
-        };
-        if (trip) return { title: trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'), body: <><Away trip={trip} sword={sword} />{mail}{album}</> };
-        const empty = recipePoints(recipe) === 0;
-        return {
-            title: t('prepare'), body: <><Prepare portrait={geared(recipe)} sword={sword} buildName={buildName} />{empty && <p>{t('empty')}</p>}{mail}{album}</>,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => void depart()}>{t(pending ? 'sending' : 'send')}</button>,
-        };
+        if (view.kind === 'album') return { title: current.title, tab: 'album', body: <Album journals={journals} pending={pending} onWear={item => void wear(item)}
+                resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} /> };
+        return { ...current, tab: 'now' };
     };
     const shown = open ? page() : null;
     const badge = trip && (trip.home ? '!' : `${trip.day}/${trip.days}`);
@@ -127,11 +136,14 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
             aria-label={`${t('open')}${trip ? ` · ${trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft')}` : ''}`} onClick={() => setOpen(true)}>
-            <span className={screenerStyles.mailIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
+            <span className={screenerStyles.toolIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={screenerStyles.toolLabel}>{t('short')}</span>
             {badge && <em aria-hidden="true">{badge}</em>}
         </button>
-        {shown && <WoodSheet label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}>
+        {shown && <WoodSheet label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
+            tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
+                {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}
+            </div>}>
             <div className={styles.page}>{shown.body}{error && <p role="alert">{error}</p>}</div>
         </WoodSheet>}
     </>;
@@ -210,27 +222,23 @@ function Album({ journals, pending, resetsFor, onWear }: {
     onWear: (build: SavedScreenerBuild) => void;
 }) {
     const t = useTranslations('expedition');
-    const [open, setOpen] = useState(false);
     const [read, setRead] = useState<number | null>(null);
-    const Chevron = open ? ChevronUp : ChevronDown;
-    return <div>
-        <button type="button" className={styles.row} aria-expanded={open} onClick={() => setOpen(!open)}>{t('album')}<b>{journals[0].number}</b><Chevron size={18} aria-hidden="true" /></button>
-        {open && <ul ref={showDetail} className={styles.album}>{journals.map(journal => {
-            const reading = journal.id === read, JournalChevron = reading ? ChevronUp : ChevronDown;
-            const left = journal.build && resetsFor(journal.build);
-            return <li key={journal.id}>
-                <button type="button" className={styles.row} aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
-                    <img alt="" src={portraitOf(journal)} />
-                    <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
-                    <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><JournalChevron size={18} aria-hidden="true" />
-                </button>
-                {reading && <div ref={showFromRow} className={styles.journal}>
-                    <Journal journal={journal} />
-                    {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
-                    {!journal.build ? <p>{t('cannotWear')}</p> : left !== null && <p>{t('wearCost', { left })}</p>}
-                    {journal.build && <button type="button" className={land.pixelButton} disabled={pending || left === 0} onClick={() => onWear(journal.build!)}>{t('wear')}</button>}
-                </div>}
-            </li>;
-        })}</ul>}
-    </div>;
+    if (!journals.length) return <p>{t('noJournals')}</p>;
+    return <ul className={styles.album}>{journals.map(journal => {
+        const reading = journal.id === read, Chevron = reading ? ChevronUp : ChevronDown;
+        const left = journal.build && resetsFor(journal.build);
+        return <li key={journal.id}>
+            <button type="button" className={styles.row} aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
+                <img alt="" src={portraitOf(journal)} />
+                <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
+                <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><Chevron size={18} aria-hidden="true" />
+            </button>
+            {reading && <div ref={showFromRow} className={styles.journal}>
+                <Journal journal={journal} />
+                {journal.conditions.length > 0 && <ul className={styles.conditions}>{journal.conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>}
+                {!journal.build ? <p>{t('cannotWear')}</p> : left !== null && <p>{t('wearCost', { left })}</p>}
+                {journal.build && <button type="button" className={land.pixelButton} disabled={pending || left === 0} onClick={() => onWear(journal.build!)}>{t('wear')}</button>}
+            </div>}
+        </li>;
+    })}</ul>;
 }
