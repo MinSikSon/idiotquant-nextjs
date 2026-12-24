@@ -1180,16 +1180,18 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const rankChange = useMemo(() => {
         const rows = { [country]: baseList, [otherCountry]: otherRows ?? [] };
         const size = bothMarkets ? MARKET_PREVIEW_SIZE : BUILD_PREVIEW_SIZE;
-        const change = (market: 'KR' | 'US'): Pick<PreviewMarket, 'moves' | 'leaving'> => {
+        const change = (market: 'KR' | 'US'): Pick<PreviewMarket, 'moves' | 'replacing'> & Partial<Pick<PreviewMarket, 'stocks'>> => {
             const now = discoveryRecipeFor(market, draftRecipe), next = discoveryRecipeFor(market, pendingRecipe);
-            const steps = rankSteps(rows[market], market, [...previousRecipe ? [{ label: '', recipe: discoveryRecipeFor(market, previousRecipe) }] : [], { label: '', recipe: now }], size);
-            if (pendingRecipe === draftRecipe) return { moves: previousRecipe ? rankMoves(steps) : new Map(), leaving: null };
-            const kept = new Set(applyDiscovery(rows[market], market, next).map(row => String(row.ticker)));
-            return { moves: new Map(), leaving: new Set(steps.at(-1)!.stocks.map(stock => stock.ticker).filter(ticker => !kept.has(ticker))) };
+            const movesBetween = (from: DiscoveryRecipe, to: DiscoveryRecipe) => rankMoves(rankSteps(rows[market], market, [{ label: '', recipe: from }, { label: '', recipe: to }], size));
+            if (pendingRecipe === draftRecipe) return { moves: previousRecipe ? movesBetween(discoveryRecipeFor(market, previousRecipe), now) : new Map(), replacing: null };
+            return {
+                moves: movesBetween(now, next), stocks: previewOf(rows[market], market, size, next).stocks,
+                replacing: previewOf(rows[market], market, size, now).stocks.map(stock => stock.ticker),
+            };
         };
-        return raceReady ? change : () => ({ moves: new Map(), leaving: null });
-    }, [raceReady, country, otherCountry, bothMarkets, baseList, otherRows, previousRecipe, draftRecipe, pendingRecipe]);
-    const shownMarkets: PreviewMarket[] = previewMarkets.map(market => ({ ...market, ...rankChange(market.country), stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }));
+        return raceReady ? change : () => ({ moves: new Map(), replacing: null });
+    }, [raceReady, country, otherCountry, bothMarkets, baseList, otherRows, previousRecipe, draftRecipe, pendingRecipe, previewOf]);
+    const shownMarkets: PreviewMarket[] = previewMarkets.map(market => ({ ...market, ...rankChange(market.country) })).map(market => ({ ...market, stocks: market.stocks.map(stock => ({ ...stock, name: stockName(stock, market.country) })) }));
     const mailingPicks = useMemo<PreviewMarket[]>(() => {
         const recipe = accountBuild && readDiscoveryCode(accountBuild.code)?.recipe;
         if (!recipe || trial || scanLoading || resultsFailed) return [];
@@ -1197,7 +1199,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const rows = market === country ? baseList : otherRows;
             if (!rows) return [];
             const { total, stocks } = previewOf(rows, market, MARKET_PREVIEW_SIZE, recipe);
-            return stocks.length ? [{ country: market, label: t(market === 'KR' ? 'kr' : 'us'), total, moves: new Map(), leaving: null, stocks: stocks.map(stock => ({ ...stock, name: stockName(stock, market) })) }] : [];
+            return stocks.length ? [{ country: market, label: t(market === 'KR' ? 'kr' : 'us'), total, moves: new Map(), replacing: null, stocks: stocks.map(stock => ({ ...stock, name: stockName(stock, market) })) }] : [];
         });
     }, [accountBuild, trial, scanLoading, resultsFailed, country, baseList, otherRows, previewOf, stockName, t]);
     const openPreviewStock = (market: 'KR' | 'US', stock: PreviewStock) =>
@@ -1574,8 +1576,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>
             )}
 
-            {isAdmin && <div className="border-b border-neutral-200 bg-surface-card dark:border-surface-dark-border dark:bg-surface-dark-card">
+            {isAdmin && <div data-admin-row className="border-b border-neutral-200 bg-surface-card dark:border-surface-dark-border dark:bg-surface-dark-card">
                 <div className="service-container flex items-center gap-2">
+                        {discovery && !trial && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className="inline-flex min-h-11 items-center text-xs font-semibold">{discoveryText('legacy')}</Link>}
                         <div className="relative ml-auto min-w-0 max-w-[168px] rounded-full py-1.5 focus-within:ring-2 focus-within:ring-brand-ink focus-within:ring-offset-2 dark:focus-within:ring-offset-surface-dark-card">
                             <div className={cn(
                                 "pointer-events-none flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold",
@@ -1635,7 +1638,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                 onClick={() => pickMarket(market)}>{marketLabel(market)}</button>)}
                             <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                         </div>
-                        {!trial && isAdmin && <Link href={`/screener/legacy${country === 'US' ? '?country=US' : ''}`} className={styles.actionQuiet}>{discoveryText('legacy')}</Link>}
                     </div>
                     <DiscoveryEditor country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
@@ -1645,7 +1647,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
+                        stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} docked={!!selectedLand} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
                         market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression

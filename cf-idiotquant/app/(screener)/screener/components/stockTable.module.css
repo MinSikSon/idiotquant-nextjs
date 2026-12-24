@@ -10,18 +10,18 @@
 .name strong { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .name em { flex-shrink: 0; color: var(--service-muted); font-size: .75rem; font-style: normal; font-weight: 600; }
 .name em[data-rise] { color: var(--service-accent-ink); }
-.name em[data-leaving] { padding: 0 4px; border: 1.5px dashed var(--service-muted); color: var(--service-ink); }
-.table li[data-out] { background: var(--service-soft); color: var(--service-muted); }
-.table li[data-out] strong { text-decoration: line-through; }
-@media (hover: hover) { .table li button:hover strong { text-decoration: underline; text-underline-offset: 3px; } .table li[data-out] button:hover strong { text-decoration: line-through underline; } }
-
-.live { --stock-row: 34px; flex: none; padding: 0 12px 4px; border-top: 3px solid var(--service-ink); }
-.live header { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.live h3 { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.3; }
-.live header button { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: .8125rem; white-space: nowrap; }
-.live header button:disabled { color: var(--service-muted); }
+@media (hover: hover) { .table li button:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+.peek { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; background: var(--service-panel); font-size: .9375rem; }
+.live { --stock-row: 36px; flex: 1 0 100%; padding: 0 12px; border: 3px solid var(--service-ink); background: var(--service-panel); color: var(--service-ink); }
+[data-docked] > .live { border: 0; }
+.live header { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.live :is(.markets button, .toggle, .all) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: .875rem; white-space: nowrap; }
 .live .markets { display: flex; gap: 10px; }
-.live .markets button { border-bottom: 3px solid transparent; color: var(--service-muted); }
-.live .markets button[aria-pressed="true"] { border-color: var(--service-ink); color: var(--service-ink); }
-.liveBody { min-height: calc(25px + 5 * (var(--stock-row) + 1px)); }
+.live .markets button { color: var(--service-muted); text-decoration: none; }
+.live .markets button[aria-pressed="true"] { color: var(--service-ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.live .toggle { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; white-space: normal; }
+.live .table li:last-child { border-bottom: 0; }
+.toggle svg { flex: none; }
+.live .all { display: block; margin-left: auto; }
+.live .all:disabled { color: var(--service-muted); }
 .empty { padding: 20px 0; color: var(--service-muted); font-size: .875rem; }

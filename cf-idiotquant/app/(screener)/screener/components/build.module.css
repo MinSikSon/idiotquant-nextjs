@@ -380,7 +380,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .nextUnlock strong { color: var(--build-on-ink); font-size: .875rem; text-align: right; }
 .lastPointWarning { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: var(--build-on-face); color: var(--build-on-ink); font-size: .8125rem; font-weight: 650; }
 
-.barName, .applyCount, .resetIcon, .shareIcon, .barHint { display: none; }
+.applyCount, .resetIcon, .shareIcon { display: none; }
 .landHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .landHeader p { color: var(--service-muted); font-size: .8125rem; white-space: nowrap; }
 .landHeader b { color: var(--service-accent-ink); font-size: 1.25rem; }
@@ -398,26 +398,28 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-discovery] .tabs { margin-inline: -12px; padding-inline: 12px; }
   .build[data-discovery] .trees { margin-inline: -12px; }
   .build[data-discovery] .bar { margin-inline: -12px; padding-inline: 12px; }
-  .build[data-map] { display: flex; flex-direction: column; height: max(560px, calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px))); padding: 0; border: 0; }
+  .build[data-map] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: max(480px, calc(100dvh - var(--navigation-h, 48px) - var(--admin-row, 0px) - var(--mobile-bottom-inset, 0px))); padding: 0; border: 0; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .build[data-map] { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
   .build[data-map] .head { position: absolute; inset: 184px 10px auto auto; z-index: 4; }
   .build[data-map] .points { padding: 0; }
   .build[data-map] :is(.pointsReset, .barShare) { display: grid; align-content: center; gap: 1px; width: 50px; min-width: 0; min-height: 50px; padding: 3px 0 0; place-items: center; background: var(--build-paper); font-size: .6875rem; line-height: 1.3; }
-  .build[data-map] .barShare { position: absolute; top: 126px; right: 10px; z-index: 4; }
+  .build[data-map] .barShare { position: absolute; top: 126px; right: 10px; z-index: -1; }
   .build[data-map] :is(.pointsReset, .barShare):disabled { opacity: 1; color: var(--build-muted); }
   .build[data-map] :is(.resetIcon, .shareIcon) { display: block; }
   .build[data-map] :is(.pointsLabel, .pointBalance, .resetsLeft, .summary, .applyWide) { display: none; }
-  .build[data-map] .result { position: static; }
-  .build[data-map] .map { flex: 1; min-height: 0; }
-  .build[data-map] .bar { position: static; border-top-width: 3px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 12px; min-height: 96px; margin: 0; padding: 6px 12px 10px; }
-  .build[data-map] .bar > :last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; min-height: 48px; padding-inline: 16px; }
+  .build[data-map] .map { grid-area: 1 / 1; min-height: 0; }
+  .build[data-map] .result { position: static; z-index: 6; grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; align-self: end; gap: 10px; margin: 0 10px 14px; pointer-events: none; }
+  .build[data-map] .result > * { pointer-events: auto; }
+  .build[data-map] .result[data-docked] { display: block; border: 3px solid var(--build-ink); background: var(--build-paper); }
+  .build[data-map] .bar { position: static; margin: 0 0 0 auto; padding: 0; border: 0; background: none; }
+  .build[data-map] .bar > :last-child { min-height: 48px; padding-inline: 16px; }
   .build[data-map] .bar :is(.count, .counts) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .barName { display: block; justify-self: start; max-width: 100%; overflow: hidden; background: linear-gradient(transparent 60%, var(--build-mark) 60%); font-size: 1.0625rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-  .build[data-map] .barHint { display: block; grid-column: 1; margin-top: 4px; font-size: .75rem; }
-  .build[data-map] .bar[data-pending] { display: flex; align-items: center; }
-  .build[data-map] .bar > .takeActions { padding: 0; }
-  .bar[data-pending] .landInfo { flex: 1; gap: 1px; min-width: 0; }
+  .build[data-map] .bar[data-pending] { display: flex; flex-wrap: wrap; align-items: center; min-height: 80px; margin: 0; padding: 8px 12px 10px; border-top: 1px solid var(--service-line); }
+  .build[data-map] .bar > .takeActions { padding: 0; margin-left: auto; }
+  .bar[data-pending] .landInfo { flex: 1; gap: 1px; min-width: min-content; }
+  .bar[data-pending] .starCountChange { font-size: .875rem; }
+  .bar[data-pending] .starCountChange b { font-size: 1.0625rem; }
   .bar[data-pending] :is(.landDesc, .landDropped) { display: none; }
   .applyCount { display: inline; }
 }
@@ -428,8 +430,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] .points { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 0 6px; padding: 0; }
   .build[data-map] .pointsReset { grid-column: 1 / 3; justify-self: end; }
   .build[data-map] .map { grid-area: 1 / 2 / 6 / 3; align-self: stretch; min-height: 0; margin: 0; overflow: hidden; border: 1.5px solid var(--build-edge); border-radius: 14px; background: var(--build-paper); }
-  .build[data-map] .summary { grid-area: 2 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 14px 12px; overflow-y: auto; border: 1.5px solid var(--service-card-border); }
-  .build[data-map] .buildName { align-self: flex-start; max-width: 11rem; margin-bottom: 34px; }
+  .build[data-map] .summary { grid-area: 2 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; max-height: 100%; margin: 0; padding: 14px 12px; border: 1.5px solid var(--service-card-border); }
+  .build[data-map] .summary > ul { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .build[data-map] .buildName { align-self: flex-start; max-width: calc(100% - 6.75rem); margin-bottom: 34px; }
   .build[data-map] .bar { grid-area: 5 / 3; }
   [data-results] .build[data-map] :is(.map, .bar) { visibility: hidden; }
   .build[data-map] .bar :is(.count, .counts) { display: none; }
@@ -442,8 +445,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .landHeader b { font-size: .9375rem; }
   .landHeader [data-tool="market"] { padding-inline: 2px; }
 }
-.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .build[data-map] > .result > .barShare, .landHeader [data-tool="market"] { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
-:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .build[data-map] > .result > .barShare, :global(.dark) .landHeader [data-tool="market"] { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
+.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .build[data-map] > .result > :global(.service-button), .landHeader [data-tool="market"] { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
+:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .build[data-map] > .result > :global(.service-button), :global(.dark) .landHeader [data-tool="market"] { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
 .build[data-map] :is(.pointsReset, .barShare, .bar :global(.service-button)):is(:active, [aria-expanded="true"], [data-state="saving"], [data-state="saved"]):not(:disabled) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
 .build[data-map] :is(.pointsReset, .barShare)[aria-expanded="true"] { background: var(--service-action); color: var(--service-action-ink); }
 .build[data-map] .bar [data-state="saved"] { background: #23752e; color: #fff; }

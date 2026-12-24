@@ -16,11 +16,12 @@
 .overlay [data-badge="gain"] rect { fill: var(--land-gold); }
 .overlay [data-badge="gain"] text { fill: #151515; }
 .overlay [data-badge="lock"] rect { fill: #2a2a30; }
-.mini { position: absolute; bottom: 10px; left: 10px; width: 104px; height: 96px; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 0; outline: 2px solid var(--land-ink); background: #0d0e12; box-shadow: none; touch-action: none; }
+.mini { position: absolute; bottom: calc(10px + var(--cover, 0px)); left: 10px; width: 104px; height: 96px; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 0; outline: 2px solid var(--land-ink); background: #0d0e12; box-shadow: none; touch-action: none; }
+.mini[hidden] { display: none; }
 .mini:focus-visible { outline: 3px solid var(--land-gold); }
 .mini canvas { display: block; width: 100%; height: 100%; }
 .mini i { position: absolute; border: 2px solid var(--land-gold); }
-.actions { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+.actions { position: absolute; right: 12px; bottom: calc(12px + var(--cover, 0px)); display: flex; gap: 8px; }
 
 .popover { position: absolute; z-index: 5; border: 3px solid var(--service-ink); background: var(--service-panel); color: var(--service-ink); }
 .popover > div { max-height: var(--room); overflow-y: auto; overscroll-behavior: contain; }

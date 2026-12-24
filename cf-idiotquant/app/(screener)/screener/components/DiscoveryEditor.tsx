@@ -175,7 +175,6 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
         applyLabel={applyLabel}
         applyState={applyState}
         pendingLeft={nextLeft}
-        barExtra={star && <p className={styles.barHint}>{t(applyState === 'saved' ? 'savedHint' : 'land.start')}</p>}
         stocks={mobile && stocks}
         conditions={star && (conditions.length > 0
             ? <ConditionRows t={t} rows={conditions} onPick={pickLand} onSwitch={switchCondition} />

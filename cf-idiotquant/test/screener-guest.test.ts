@@ -223,6 +223,22 @@ test('기존 스크리너 링크는 관리자에게만 보인다', () => {
   assert.ok(legacyLink('admin'));
 });
 
+test('땅을 고르면 종목 표는 점령한 뒤의 목록과 순위 변화를 보여 준다', async () => {
+  const page = screen('', true, {}, { discoveryScreen: true });
+  page.effects.forEach(effect => effect());
+  await new Promise(resolve => setImmediate(resolve));
+  const market = () => { page.render(); return page.find('DiscoveryEditor').props.stocks.props.markets[0]; };
+  const before = market();
+  assert.equal(before.replacing, null);
+  page.find('DiscoveryEditor').props.onSelectLand('pbr.1');
+  const after = market();
+  assert.deepEqual(Array.from(after.replacing), Array.from(before.stocks, (stock: any) => stock.ticker));
+  assert.ok(after.stocks.length > 0);
+  assert.ok(after.stocks.every((stock: any) => stock.pbr <= 1));
+  page.find('DiscoveryEditor').props.onSelectLand(null);
+  assert.equal(market().replacing, null);
+});
+
 test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원하고 복귀 주소도 짧게 유지한다', () => {
   const page = screen('w=kaabu', false, { maxper: 5, sectors: ['없는 업종'], filter: 'liked', country: 'US' });
   assert.deepEqual(Array.from(page.find('FilterWorldcup').props.initialAnswers), ['a', 'a', 'b']);

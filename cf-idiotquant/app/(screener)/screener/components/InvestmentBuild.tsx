@@ -404,7 +404,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
+        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingBar || undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
@@ -418,7 +418,6 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             </div>
             {stocks}
             {pendingBar ? <>{pendingBar}{shareButton}</> : <div className={styles.bar}>
-                {map && <strong className={styles.barName}>{buildName}</strong>}
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>

@@ -14,13 +14,13 @@ export function BuildPreview({ t, markets, onOpen, onShowAll, disabled }: {
 }) {
     const locale = useLocale();
     const shown = (total: number | null) => total === null ? '—' : total.toLocaleString(locale);
-    const single = markets.length === 1;
+    const single = markets.length === 1, pending = markets.some(market => market.replacing);
     return <aside aria-labelledby="build-preview-title" className={styles.discoveryPreview}>
         <div className={styles.previewCard}>
-            <h2 id="build-preview-title">{t('previewTitle')}{single && <b className="tabular-nums" aria-live="polite">{shown(markets[0].total)}</b>}</h2>
+            <h2 id="build-preview-title">{t(pending ? 'previewAfter' : 'previewTitle')}{single && !pending && <b className="tabular-nums" aria-live="polite">{shown(markets[0].total)}</b>}</h2>
             {markets.map(market => <section key={market.country} className={styles.previewMarket}>
-                {!single && <h3>{market.label}<span className="tabular-nums">{t('previewMarketTotal', { count: shown(market.total) })}</span></h3>}
-                {market.total === 0 && <p className={styles.previewEmpty}>{t('previewEmpty')}</p>}
+                {!single && <h3>{market.label}{!pending && <span className="tabular-nums">{t('previewMarketTotal', { count: shown(market.total) })}</span>}</h3>}
+                {(market.replacing ? !market.stocks.length : market.total === 0) && <p className={styles.previewEmpty}>{t('previewEmpty')}</p>}
                 {market.stocks.length > 0 && <StockTable t={t} market={market} onOpen={onOpen} />}
             </section>)}
             <div className={styles.previewActions}>
