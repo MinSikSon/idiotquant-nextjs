@@ -7902,7 +7902,14 @@
       "showLand": "{name} 땅 보기",
       "swordNext": "레벨 {level}에 다음 검",
       "swordDone": "마지막 검이에요",
-      "swordGrowth": "검의 성장",
+      "swordTitle": "내 검",
+      "swordPower": "공격력",
+      "swordFromLast": "이전 검보다",
+      "swordFromHeld": "지금 검보다",
+      "swordHeld": "지금 든 검",
+      "swordGot": "Lv.{level}에 얻음",
+      "swordNextTitle": "다음 검",
+      "swordOwned": "얻은 검",
       "swordHint": "로그인하고 하루 한 번 접속하면 레벨이 올라요.",
       "gear": {
         "pbr": {
@@ -7960,8 +7967,8 @@
         "19": "텐배거 별빛검",
         "20": "전설의 용검"
       },
-      "attack": "공격 {count}",
-      "defence": "방어 {count}",
+      "attack": "공격 땅 {count}",
+      "defence": "방어 땅 {count}",
       "formHint": "땅을 3곳 점령하면 모습이 정해져요",
       "ok": "좋아요",
       "forms": {

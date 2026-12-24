@@ -7,7 +7,7 @@ import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, starCost, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
-import { LEANING_SHARE, SWORD_LEVELS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { terrainOf } from '../land/terrain';
 import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
@@ -85,9 +85,9 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             <span data-side="defence">{t('hero.defence', { count: defence })}</span>
         </div>
         {form === 'rookie' && <p className={styles.formHint}>{t('hero.formHint')}</p>}
-        <button type="button" className={styles.swordRow} aria-label={swordName} onClick={() => show({ kind: 'sword' })}>
+        <button type="button" className={styles.swordRow} aria-label={`${swordName}, ${t('hero.swordPower')} ${SWORD_POWERS[sword.level - 1]}`} onClick={() => show({ kind: 'sword' })}>
             <span className={styles.itemSlot}><img alt="" src={swordImage(sword.level)} /></span>
-            <span><strong>{swordName}</strong><small>{sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { level: sword.next })}</small><NextSword accountLevel={accountLevel} /></span>
+            <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { level: sword.next })}</small><NextSword accountLevel={accountLevel} /></span>
             <ChevronRight size={20} aria-hidden="true" />
         </button>
         <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
@@ -115,10 +115,11 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
         <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
-        {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? swordName : t('hero.title')} closeLabel={t('close')} onClose={close}>
+        {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? t('hero.swordTitle') : t('hero.title')} closeLabel={t('close')} onClose={close}
+            back={selected?.kind === 'sword' ? { label: t('hero.title'), onClick: () => setSelected(null) } : undefined}>
             {record ? <RelicDetail country={country} record={record} onBack={() => setSelected(null)} />
                 : gear ? <GearDetail gear={gear} onBack={() => setSelected(null)} onLand={() => showLand(gear.id)} />
-                : selected?.kind === 'sword' ? <SwordDetail accountLevel={accountLevel} onBack={() => setSelected(null)} />
+                : selected?.kind === 'sword' ? <SwordDetail accountLevel={accountLevel} />
                 : inventory}
         </WoodSheet>}
     </>;
@@ -155,21 +156,36 @@ function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear
     </div>;
 }
 
-function SwordDetail({ accountLevel, onBack }: { accountLevel: number; onBack: () => void }) {
+function SwordDetail({ accountLevel }: { accountLevel: number }) {
     const t = useDiscoveryText();
-    const { level, next } = heroSword(accountLevel);
-    return <div className={styles.relic}>
-        <BackToHero onBack={onBack} />
-        <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={swordImage(level)} /></div>
-        <p>{next === null ? t('hero.swordDone') : t('hero.swordNext', { level: next })}</p>
-        <NextSword accountLevel={accountLevel} />
-        <h3>{t('hero.swordGrowth')}<span>{level} / {SWORD_LEVELS.length}</span></h3>
-        <ol className={styles.ladder} data-swords="">{SWORD_LEVELS.map((step, index) => <li key={step} aria-current={index + 1 === level ? 'step' : undefined}>
-            <span className={index < level ? styles.itemSlot : styles.lockedSlot}><img alt="" src={swordImage(index + 1)} /></span>
-            {index < level && <strong>{t(`hero.swords.${index + 1}`)}</strong>}Lv.{step}
+    const { level: held, next } = heroSword(accountLevel);
+    const [shown, setShown] = useState(held);
+    const power = SWORD_POWERS[shown - 1], compared = shown === held ? held - 1 : held;
+    const gap = compared > 0 && power - SWORD_POWERS[compared - 1];
+    return <>
+        <div className={styles.swordCard} aria-live="polite">
+            <div className={styles.itemSlot}><img alt="" src={swordImage(shown)} /></div>
+            <div>
+                <strong>{t(`hero.swords.${shown}`)}</strong>
+                <p>{t('hero.swordPower')}<b>{power}</b></p>
+                {gap !== false && <small>{t(shown === held ? 'hero.swordFromLast' : 'hero.swordFromHeld')} <b data-up={gap > 0 || undefined}>{gap > 0 ? '▲' : '▼'}{Math.abs(gap)}</b></small>}
+            </div>
+        </div>
+        {next === null ? <p className={styles.hint}>{t('hero.swordDone')}</p> : <div className={styles.nextSword}>
+            <span className={styles.lockedSlot}><img alt="" src={swordImage(held + 1)} /></span>
+            <div><p>{t('hero.swordNextTitle')}<span>Lv.{accountLevel} → Lv.{next}</span></p><NextSword accountLevel={accountLevel} /></div>
+        </div>}
+        <h3>{t('hero.swordOwned')}<span>{held} / {SWORD_LEVELS.length}</span></h3>
+        <ol className={styles.swordList}>{SWORD_LEVELS.slice(0, held).map((step, index) => ({ step, level: index + 1, power: SWORD_POWERS[index] })).reverse().map(({ step, level, power }) => <li key={level}>
+            <button type="button" aria-pressed={level === shown} onClick={() => setShown(level)}>
+                <img alt="" src={swordImage(level)} />
+                <span><strong>{t(`hero.swords.${level}`)}</strong><small>{level === held ? t('hero.swordHeld') : t('hero.swordGot', { level: step })}</small></span>
+                <span className={styles.growth} aria-hidden="true"><i style={{ width: `${power / SWORD_POWERS[held - 1] * 100}%` }} /></span>
+                <b><span className="sr-only">{t('hero.swordPower')} </span>{power}</b>
+            </button>
         </li>)}</ol>
         {next !== null && <p className={styles.hint}>{t('hero.swordHint')}</p>}
-    </div>;
+    </>;
 }
 
 function RelicDetail({ country, record: { id, requirements }, onBack }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number]; onBack: () => void }) {
