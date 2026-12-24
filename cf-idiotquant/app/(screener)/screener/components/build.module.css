@@ -405,7 +405,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: max(480px, calc(100dvh - var(--navigation-h, 48px) - var(--admin-row, 0px) - var(--mobile-bottom-inset, 0px))); padding: 0; border: 0; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .build[data-map] { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
-  .build[data-map]::after { content: ""; position: absolute; inset: auto 0 0; z-index: 4; height: var(--tool-row); border-top: 3px solid #8a3c0c; background: #fee0a8; }
+  .build[data-map]::after { content: ""; position: absolute; inset: auto 0 0; z-index: 4; height: var(--tool-row); border: 2px solid #8a3c0c; background: #fee0a8; }
   .build[data-map] .head { position: absolute; inset: auto 0 0 80%; z-index: 5; }
   .build[data-map] .points { flex: 1; display: block; padding: 0; }
   .build[data-map] button:is(.pointsReset, .barShare) { display: grid; align-content: center; gap: 1px; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; margin: 0; padding: 0; place-items: center; border: 0; border-left: 2px solid #8a3c0c; border-radius: 0; background: none; box-shadow: none; color: #5c2a24; font-size: .6875rem; line-height: 1.3; }
