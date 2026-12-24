@@ -245,7 +245,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
     const rank = (id: LandId) => id === selected ? 0 : path.includes(id) ? 1 : ownedSet.has(id) ? 3 : 2;
     const named = !size || !view || view.zoom < LABEL_ZOOM ? [] : placeLabels([
-        { id: 'root', text: labels.castle, state: 'owned', ...toScreen({ x: landCenter('root').x, y: landCenter('root').y + 23 }) },
+        ...onScreen(toScreen(landCenter('root'))) ? [{ id: 'root', text: labels.castle, state: 'owned', ...toScreen({ x: landCenter('root').x, y: landCenter('root').y + 23 }) } satisfies Label] : [],
         ...lands.filter(({ id }) => (ownedSet.has(id) || nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id))))
             .sort((a, b) => rank(a.id) - rank(b.id))
             .map(({ id, text }): Label => {
