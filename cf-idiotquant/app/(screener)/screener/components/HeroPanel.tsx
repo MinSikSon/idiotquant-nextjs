@@ -8,7 +8,7 @@ import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
 import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, heroGear, heroSkills, heroStance, heroSword, skillLands, type HeroSkill, type HeroSkillId } from '../land/skills';
-import { terrainOf } from '../land/terrain';
+import { terrainOf } from '../land/biomes';
 import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';

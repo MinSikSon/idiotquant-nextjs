@@ -4,9 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { landArt, roadKey, terrainOf } from "../app/(screener)/screener/land/terrain.ts";
+import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
+import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
@@ -210,6 +211,31 @@ test("길은 점령한 땅끼리만 놓이고, 고른 땅까지는 점선으로 
     const planned = draw([], ["pbr.1"]);
     assert.ok(paved(planned, "root", "pbr.1") < 5);
     assert.deepEqual([...planned.slice(at, at + 3)], [255, 255, 255]);
+});
+
+test("같은 조건의 땅은 레벨이 오르면 바닥이 세 번 바뀌고 다른 조건과 겹치지 않는다", () => {
+    const grounds = ["pbr", "per", "ncav", "roe", "mktcap", "liquid", "w52"].map(condition => STAR_NODES.filter(node => node.condition === condition)
+        .sort((a, b) => a.level - b.level).map(node => biomeOf(node.id)).filter((biome, index, all) => biome !== all[index - 1]));
+    for (const biomes of grounds) assert.equal(biomes.length, 3);
+    assert.equal(new Set(grounds.flat()).size, 21);
+});
+
+test("화산과 호수는 빈 칸에 있고 옆 땅을 점령해야만 색이 켜진다", () => {
+    const used = new Set<number>([...CASTLE_CELLS, ...Object.values(LAND_CELLS)]), none = new Set<LandId>();
+    for (const { land, cells } of LANDMARKS) {
+        const beside = new Set(cellsOf(land).flatMap(neighborCells));
+        assert.ok(cells.every(cell => !used.has(cell)) && cells.some(cell => beside.has(cell)), land);
+        const colored = (owned: LandId[]) => {
+            const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
+            drawLand({ data }, landArt(), { owned: new Set(owned), reachable: none, hidden: none, locked: none, path: none, selected: null, hero: null });
+            return cells.map(cellCenter).some(({ x, y }) => {
+                const [red, green, blue] = data.subarray((y * LAND_WIDTH + x) * 4);
+                return Math.max(red, green, blue) - Math.min(red, green, blue) > 12;
+            });
+        };
+        assert.equal(colored(LAND_IDS.filter(id => id !== land)), false, land);
+        assert.equal(colored([land]), true, land);
+    }
 });
 
 test("누른 땅이 이미 보이면 지도는 움직이지 않는다", () => {
