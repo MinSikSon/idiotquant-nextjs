@@ -137,6 +137,7 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
   const amount = (value: number | null) => value === null ? "—" : isUs ? fmtUsd(value) : Math.floor(value).toLocaleString("ko-KR");
   const quantity = row.quantity.toLocaleString(undefined, { maximumFractionDigits: 20 });
   const held = row.quantity > 0;
+  const weight = row.weight === null ? null : `${row.weight.toFixed(1)}%`;
   const status = capitalReady ? describe(row) : { label: t("status.unknown") };
   const budget = rowBudget(row, country, exchangeRate);
   const pnl = row.value === null || row.cost === null ? null : row.value - row.cost;
@@ -170,7 +171,8 @@ export function StockRow({ row, country, exchangeRate, tradingActive, balanceRea
           </span>
           <span className={styles.wide}>{held ? quantity : "—"}</span>
           <span className={styles.wide}>{amount(row.price)}</span>
-          <span className={styles.value}>{!balanceReady ? "—" : held ? amount(row.value) : <span className={styles.wideInline}>{t("notHeld")}</span>}</span>
+          <span className={styles.value}>{!balanceReady ? "—" : held ? <>{amount(row.value)}{weight && <span className={styles.narrowInline}> · {t("weight")} {weight}</span>}</> : <span className={styles.wideInline}>{t("notHeld")}</span>}</span>
+          <span className={styles.wide}>{weight ?? "—"}</span>
           <span className={styles.rate}>
             {!balanceReady ? "—" : row.returnRate === null ? <span className={styles.none}>{t("notHeld")}</span>
               : <b className={returnTone(row.returnRate)}>{row.returnRate >= 0 ? "+" : "−"}{Math.abs(row.returnRate).toFixed(2)}%</b>}
@@ -362,6 +364,7 @@ export default function PortfolioStocks({ country, capital, capitalReady, balanc
         <span className={styles.wide}>{t("quantity")}</span>
         <span className={styles.wide}>{holdings("price")}</span>
         <span className={styles.wide}>{holdings("value")}</span>
+        <span className={styles.wide}>{t("weight")}</span>
         <span>{holdings("colReturn")}</span>
         <span className={cn(styles.wide, styles.start)}>{t("resultColumn")}</span>
         <span className={styles.wide}>{t("accrued")}</span>

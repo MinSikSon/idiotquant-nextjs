@@ -8164,6 +8164,7 @@
     "monthly": "{amount}/mo",
     "accrued": "Accrued budget",
     "accruedAmount": "Accrued {amount}",
+    "weight": "Weight",
     "targetWeight": "Target weights",
     "viewLabel": "Stock view",
     "view": {

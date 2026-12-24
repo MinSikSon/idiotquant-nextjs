@@ -150,3 +150,13 @@ test("자동매매 목록도 종목 마스터의 코드에 맞는 이름을 표�
   assert.equal(tableExports.displayName("009770"), "삼정펄프");
   assert.equal(tableExports.displayName("079960"), "동양이엔피");
 });
+
+for (const [market, isUs, holding] of [
+  ["국내", false, { pdno: "005930", hldg_qty: "2", evlu_amt: "250000" }],
+  ["미국", true, { pdno: "AAPL", ccld_qty_smtl1: "2", frcr_evlu_amt2: "250000" }],
+] as const) test(`${market} 종목 비중은 예수금을 포함한 총 평가금액으로 나눈다`, () => {
+  const weights = (totalAssetWon: number) => build({ isUs, exchangeRate: isUs ? 1000 : 0, totalAssetWon, holdings: [holding],
+    capital: { stock_list: [stock(isUs ? "MSFT" : "000270")], groups: [group] } }).map(row => row.weight);
+  assert.deepEqual(weights(1_000_000), [null, 25]);
+  assert.deepEqual(weights(0), [null, null]);
+});

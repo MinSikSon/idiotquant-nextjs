@@ -54,7 +54,7 @@ function rowFor(isUs: boolean, { stock, group, holding, tradingActive = true }: 
       stock_list: stock ? [{ symbol, key: symbol, action: "active", group_id: group ? "g" : undefined, token: 100, ...stock }] : [],
       groups: group ? [{ id: "g", name: "운용", is_trading_active: true, ...group }] : [],
     } as any,
-    pending: [], tradingActive, isUs, exchangeRate: 1000, nameOf: () => undefined,
+    pending: [], tradingActive, isUs, exchangeRate: 1000, totalAssetWon: 0, nameOf: () => undefined,
   });
   return row;
 }
@@ -134,7 +134,7 @@ function listFor({ index = 1, tradingActive = true, folded = false }: { index?: 
     groups: [{ id: "g", name: "운용" }], token_info: { refill_stock_index: index },
     stock_list: ["A", "B", "C"].map(symbol => ({ symbol, key: symbol, name: `종목${symbol}`, action: "active", group_id: "g", token: 0 })),
   } as any;
-  const rows = portfolioRows.buildPortfolioRows({ holdings: [], capital, pending: [], tradingActive, isUs: true, exchangeRate: 1000, nameOf: () => undefined });
+  const rows = portfolioRows.buildPortfolioRows({ holdings: [], capital, pending: [], tradingActive, isUs: true, exchangeRate: 1000, totalAssetWon: 0, nameOf: () => undefined });
   const react = { ...React, useState: (initial: any) => [initial instanceof Function ? initial() : folded && Object.prototype.toString.call(initial) === "[object Set]" ? new Set(["g"]) : initial, () => {}] };
   const { default: PortfolioStocks } = load("../components/balance/portfolioStocks.tsx", react);
   return renderToStaticMarkup(React.createElement(PortfolioStocks, {
@@ -180,4 +180,11 @@ test("탭은 종목·주문·설정 세 개이고 미체결 건수를 주문에 
   assert.deepEqual(buttons.map(button => button.props["aria-pressed"]), [false, true, false]);
   buttons[2].props.onClick();
   assert.deepEqual(selected, ["settings"]);
+});
+
+test("보유 종목 행에 총 평가금액 대비 비중을 표시하고 모르면 비운다", () => {
+  const row = rowFor(false, { holding: { hldg_qty: "1", evlu_amt: "1290100" } });
+  const body = plain(html(false, { ...row, weight: 10.7508 }));
+  assert.ok(body.includes("1,290,100 · 비중 10.8%10.8%"));
+  assert.doesNotMatch(plain(html(false, { ...row, weight: null })), /비중/);
 });

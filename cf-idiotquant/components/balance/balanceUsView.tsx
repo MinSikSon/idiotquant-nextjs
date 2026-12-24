@@ -382,7 +382,7 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const rows = buildPortfolioRows({
     holdings: balanceReady ? kiBalance.output1 ?? [] : [],
     capital: capitalReady ? usCapital : { stock_list: [] },
-    pending, tradingActive: tradingStatus.US, isUs: true, exchangeRate: exRate,
+    pending, tradingActive: tradingStatus.US, isUs: true, exchangeRate: exRate, totalAssetWon: totalAssetKrw,
     nameOf: () => undefined,
   });
   const kpiValue = (value: string) => balanceFailed ? "—" : isFirstLoad ? null : value;

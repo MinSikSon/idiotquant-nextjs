@@ -8164,6 +8164,7 @@
     "monthly": "월 {amount}",
     "accrued": "적립 예산",
     "accruedAmount": "적립 {amount}",
+    "weight": "비중",
     "targetWeight": "목표 비중",
     "viewLabel": "종목 보기 방식",
     "view": {

@@ -33,7 +33,7 @@
 
 .columns, .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, .45fr) minmax(0, .75fr) minmax(0, .95fr) minmax(0, .7fr) minmax(0, 1.7fr) minmax(0, 1fr) 14px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .45fr) minmax(0, .75fr) minmax(0, .95fr) minmax(0, .55fr) minmax(0, .7fr) minmax(0, 1.6fr) minmax(0, 1fr) 14px;
   align-items: center;
   gap: 0 10px;
 }
@@ -123,7 +123,7 @@ ul.card > .item:first-child { border-top: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions button { margin-block-start: 8px; }
 .actions .sellAll { color: var(--portfolio-up); }
-.narrow { display: none; }
+.narrow, .narrowInline { display: none; }
 
 .empty { padding: 12px 14px; color: var(--service-muted); font-size: .875rem; }
 .groupHead ~ .empty { border-top: 1px solid var(--portfolio-hair); }
@@ -200,6 +200,7 @@ ul.card > .item:first-child { border-top: 0; }
   .row > .wide { display: none; }
   .detail { padding-inline: 10px; }
   .narrow { display: contents; }
+  .narrowInline { display: inline; }
   .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
   .actions button { min-height: 44px; padding-inline: 4px; }
   .settings { grid-template-columns: minmax(0, 1fr); }
