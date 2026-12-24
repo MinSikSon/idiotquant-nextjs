@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import test, { type TestContext } from 'node:test';
+import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
+import { pastChange, pastCurve, pastVerdict, type ComparedStop, type PastStop } from '../lib/pastTrip.ts';
+import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
+
+const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
+    ({ ticker: 'A', name: 'A전자', period_end_date: day, last_price: price, market_cap: price * (count ?? 1e7) / 1e8, lstn_stcn: count, ...extra });
+const stop = (month: string, from: string, to: string, average: number | null, everyone = 0): PastStop =>
+    ({ month, from, to, kind: 'visited', found: 5, picks: [], average, everyone });
+const near = (actual: number | null | undefined, expected: number) => assert.ok(actual !== null && actual !== undefined && Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
+const CHEAP = takeStar(PROGRESSION_RECIPE, 'pbr.1', 60, 'KR');
+
+test('주식 수가 그대로면 주가로 비교하고, 나뉘거나 합쳐지면 지금 주식 수로 옛 주가를 고친다', () => {
+    const before = stock('20260831', 10000, 1e7);
+    near((pastChange(before, stock('20260930', 11000, 1e7)) as { change: number }).change, .1);
+    const split = pastChange(before, stock('20260930', 2200, 5e7));
+    assert.deepEqual([split.kind, 'now' in split && split.now], ['restated', 2000]);
+    near((split as { change: number }).change, .1);
+    const merged = pastChange(before, stock('20260930', 90000, 1e6));
+    assert.deepEqual([merged.kind, 'now' in merged && merged.now], ['restated', 100000]);
+    near((merged as { change: number }).change, -.1);
+});
+
+test('주식을 새로 팔아 늘어난 것은 주가로 비교하고, 나뉜 것인지 알 수 없으면 비교하지 않는다', () => {
+    const before = stock('20260831', 10000, 1e7);
+    near((pastChange(before, stock('20260930', 9800, 2e7)) as { change: number }).change, -.02);
+    assert.equal(pastChange(before, stock('20260930', 7000, 2e7)).kind, 'unclear');
+    assert.equal(pastChange(before, stock('20260930', 8000, 1.3e7)).kind, 'price');
+});
+
+test('주식 수가 없던 달은 시가총액에서 구하고, 다음 기록이 없거나 새롭지 않으면 비교하지 않는다', () => {
+    const before = stock('20260628', 10900, null);
+    assert.equal(pastChange(before, stock('20260731', 12000, null)).kind, 'price');
+    assert.equal(pastChange(before, { ...stock('20260731', 2000, 5e7) }).kind, 'restated');
+    assert.equal(pastChange(before, undefined).kind, 'gone');
+    assert.equal(pastChange(before, stock('20260628', 10900, 1e7)).kind, 'gone');
+});
+
+test('이어서 볼 때 비교하지 못한 달에서 선을 끊고 그 뒤는 앞의 수익에서 잇는다', () => {
+    const runs = pastCurve([stop('2026-06', 'a', 'b', .1), stop('2026-07', 'b', 'c', .1), { month: '2026-08', from: 'c', to: 'd', kind: 'skipped', missing: ['세금'] }, stop('2026-09', 'd', 'e', -.5, .2)]);
+    assert.deepEqual(runs.map(run => run.map(point => point.date)), [['a', 'b', 'c'], ['d', 'e']]);
+    near(runs[1][0].picks, .21);
+    near(runs[1][1].picks, -.395);
+    near(runs[1][1].everyone, .2);
+    assert.deepEqual(pastCurve([stop('2026-06', 'a', 'b', null)]), []);
+});
+
+test('전체 평균과 견준 말은 오르내림에 맞춘다', () => {
+    const verdicts = [[.05, .03], [.05, -.03], [-.03, -.09], [.03, .05], [-.09, -.03], [-.02, .03], [.0101, .0102]].map(([average, everyone]) => pastVerdict(stop('2026-06', 'a', 'b', average, everyone) as ComparedStop));
+    assert.deepEqual(verdicts, ['upMore', 'upAgainst', 'downLess', 'upLess', 'downMore', 'downAgainst', 'same']);
+});
+
+const rows = (day: string, prices: number[], extra: object = {}) => prices.map((price, index) =>
+    stock(day, price, 1e7, { ticker: `00000${index}`, name: `${index}전자`, pbr: .3 + index, per: 5, eps: 10, bps: 100, ncav_ratio: .5, net_income: 1, strategies: [], ...extra }));
+
+test('그 달의 기록으로 고른 종목과 전체 종목을 다음 기록까지 비교한다', () => {
+    const visited = visitMonth('2026-08', rows('20260831', [100, 200, 400]), rows('20260930', [110, 200, 380]), CHEAP, 'ko');
+    assert.ok(visited?.kind === 'visited');
+    assert.deepEqual([visited.from, visited.to, visited.found, visited.picks.map(pick => pick.name)], ['20260831', '20260930', 1, ['0전자']]);
+    near(visited.average, .1);
+    near(visited.everyone, (.1 + 0 - .05) / 3);
+    assert.equal(visitMonth('2026-08', rows('20260831', [100]), rows('20260831', [110]), CHEAP, 'ko'), null);
+});
+
+test('기록하지 않던 조건을 쓰는 빌드는 그 달을 지나치고 어떤 조건인지 알린다', () => {
+    const clean = takeStar(PROGRESSION_RECIPE, 'clean.1', 60, 'KR');
+    const old = visitMonth('2026-06', rows('20260628', [100]), rows('20260731', [110]), clean, 'ko');
+    assert.ok(old?.kind === 'skipped' && old.missing.length === 1);
+    assert.equal(visitMonth('2026-08', rows('20260831', [100], { stat_cls_code: '55' }), rows('20260930', [110]), clean, 'ko')?.kind, 'visited');
+    const contrarian = takeKeystone(PROGRESSION_RECIPE, 'contrarian', 99, 'KR');
+    const byLow = visitMonth('2026-06', rows('20260628', [100]), rows('20260731', [110]), contrarian, 'en');
+    assert.ok(contrarian.keystone && byLow?.kind === 'skipped' && !/[가-힣]/.test(byLow.missing.join()));
+});
+
+function serve(t: TestContext) {
+    const previous = process.env.NEXT_PUBLIC_API_URL, asked: string[] = [];
+    process.env.NEXT_PUBLIC_API_URL = 'https://market.example';
+    t.after(() => { if (previous === undefined) delete process.env.NEXT_PUBLIC_API_URL; else process.env.NEXT_PUBLIC_API_URL = previous; });
+    t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
+        const { pathname } = new URL(String(input));
+        asked.push(pathname);
+        if (pathname === '/scan/months') return Response.json({ data: ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05'] });
+        if (pathname === '/scan/daily') return Response.json({ data: rows('', [130]).map(({ period_end_date: _, ...row }) => ({ ...row, scan_date: '20261211' })) });
+        return Response.json({ data: rows(`${pathname.slice(-7).replace('-', '')}28`, [100]) });
+    });
+    return asked;
+}
+
+test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한다', async t => {
+    const asked = serve(t), code = discoveryCode('KR', CHEAP);
+    assert.deepEqual(await pastMonths(), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
+    asked.length = 0;
+    const last = await pastStop('2026-11', code, 'ko');
+    assert.ok(last?.kind === 'visited' && last.to === '20261211');
+    near(last.average, .3);
+    assert.deepEqual(asked.toSorted(), ['/scan/daily', '/scan/months', '/scan/months/2026-11']);
+    assert.equal(await pastStop('2026-05', code, 'ko'), undefined);
+    assert.equal(await pastStop('2026-11', 'nope', 'ko'), undefined);
+});
