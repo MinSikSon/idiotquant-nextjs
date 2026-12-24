@@ -2,13 +2,14 @@
 
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import OpenDartUsage from "./OpenDartUsage";
-import { Shield, ArrowRight, BookOpen, Clock, CreditCard, Mail } from "lucide-react";
+import { Shield, ChevronRight, BookOpen, ChartCandlestick, CreditCard, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
+import styles from "./dashboard.module.css";
 
 interface UserRow {
   id: string;
@@ -23,6 +24,7 @@ const loadCooldown = (signal: AbortSignal) => fetch("/api/proxy/user/withdraw-co
 
 export default function AdminPage() {
   const t = useTranslations("admin.dashboard");
+  const locale = useLocale();
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const { result: usersResult } = useClientQuery(isAdmin ? loadUsers : null);
@@ -75,93 +77,77 @@ export default function AdminPage() {
     );
   }
 
+  const stats = [
+    { label: t("totalMembers"), value: users.length },
+    { label: t("proPlan"), value: users.filter(u => u.plan === "pro").length },
+    { label: t("business"), value: users.filter(u => u.plan === "business").length },
+    { label: t("admins"), value: users.filter(u => u.role === "admin").length },
+  ];
+  const links = [
+    { href: "/admin/billing", label: t("billing"), icon: CreditCard },
+    { href: "/admin/mailing", label: t("mailing"), icon: Mail },
+    { href: "/admin/ticker-map", label: t("tickerMap"), icon: BookOpen },
+    { href: "/admin/trading", label: t("trading"), icon: ChartCandlestick },
+  ];
+
   return (
     <>
-      <PageHeader
-        width="content"
-        icon={<Shield size={18} />}
-        title={t("title")}
-        mobileTitleInNavigation
-        meta={t("meta")}
-      />
-      <main className={cn(PAGE_WIDTH.data, "service-content flex flex-col gap-5")}>
+      <PageHeader icon={<Shield size={18} />} title={t("title")} mobileTitleInNavigation />
+      <main className={cn(PAGE_WIDTH.data, styles.dashboard)}>
+        <dl className={cn(styles.panel, styles.grid)} aria-busy={loading}>
+          {stats.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{loading || error ? "—" : t.rich("memberCount", {
+                count: value.toLocaleString(locale),
+                number: content => <strong>{content}</strong>,
+              })}</dd>
+            </div>
+          ))}
+        </dl>
+        {error && <p role="alert" className="text-sm text-red-500">{t("countFailed")} {error}</p>}
 
-      <div className="flex flex-wrap gap-2">
-        <Link
-          href="/admin/ticker-map"
-          className="flex min-h-11 items-center gap-2 px-4 py-2 bg-surface-card dark:bg-surface-dark-card border border-neutral-200 dark:border-border-subtle-dark rounded-[var(--radius-control)] text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-brand hover:text-brand-ink transition-colors group"
-        >
-          <BookOpen size={13} className="text-neutral-600 dark:text-neutral-300 group-hover:text-brand-ink transition-colors" />
-          {t("tickerMap")}
-          <ArrowRight size={11} className="text-neutral-300 group-hover:text-brand-ink transition-colors" />
-        </Link>
-        <Link
-          href="/admin/billing"
-          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
-        >
-          <CreditCard size={14} aria-hidden="true" />
-          {t("billing")}
-          <ArrowRight size={11} aria-hidden="true" />
-        </Link>
-        <Link
-          href="/admin/mailing"
-          className="flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] border border-neutral-200 bg-surface-card px-4 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand hover:text-brand-ink dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-300"
-        >
-          <Mail size={14} aria-hidden="true" />
-          {t("mailing")}
-          <ArrowRight size={11} aria-hidden="true" />
-        </Link>
-      </div>
+        <nav className={cn(styles.panel, styles.grid)} aria-label={t("title")}>
+          {links.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href}>
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
 
-      <Link href="/admin/trading" className="flex min-h-11 items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-neutral-200 bg-surface-card p-4 text-sm font-semibold text-neutral-800 hover:border-brand dark:border-border-subtle-dark dark:bg-surface-dark-card dark:text-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink">
-        {t("trading")} <ArrowRight size={14} />
-      </Link>
+        <OpenDartUsage />
 
-      <OpenDartUsage />
-
-      <div className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <Clock size={14} className="text-neutral-600 dark:text-neutral-300" />
-          <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">{t("cooldown")}</span>
-        </div>
-        <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-3">{t("cooldownHint")}</p>
-        <div className="flex items-center gap-2 flex-wrap">
-          <input
-            type="number"
-            min={0}
-            max={3650}
-            value={cooldownDays}
-            onChange={(e) => setCooldownDays(e.target.value)}
-            className="min-h-11 w-28 px-3 py-2 rounded-[var(--radius-control)] border border-neutral-200 dark:border-border-subtle-dark bg-surface-card dark:bg-surface-dark-card text-base text-neutral-800 dark:text-neutral-200 outline-none focus:border-brand-ink focus-visible:ring-2 focus-visible:ring-brand-ink"
-          />
-          <span className="text-sm text-neutral-500 dark:text-neutral-400">{t("days")}</span>
-          <button
-            onClick={saveCooldown}
-            disabled={cooldownSaving || cooldownDays === ""}
-            className="ml-1 min-h-11 px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold text-brand-on bg-brand hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
-          >
-            {cooldownSaving ? t("saving") : t("save")}
-          </button>
-          {cooldownMsg && <span className="text-xs text-neutral-500 dark:text-neutral-400">{cooldownMsg}</span>}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: t("totalMembers"),  value: users.length },
-          { label: t("proPlan"),   value: users.filter(u => u.plan === "pro").length },
-          { label: t("business"),   value: users.filter(u => u.plan === "business").length },
-          { label: t("admins"),     value: users.filter(u => u.role === "admin").length },
-        ].map(stat => (
-          <div key={stat.label} className="bg-surface-card dark:bg-surface-dark border border-neutral-200/70 dark:border-surface-dark-border rounded-[var(--radius-panel)] p-4">
-            <p className="text-xs text-neutral-600 dark:text-neutral-300 mb-1">{stat.label}</p>
-            <p className="text-2xl font-black text-neutral-900 dark:text-white">
-              {loading ? "—" : stat.value}
-            </p>
+        <section className={cn(styles.panel, styles.row, styles.setting)}>
+          <div>
+            <h2><label htmlFor="cooldown-days">{t("cooldown")}</label></h2>
+            <p id="cooldown-hint">{t("cooldownHint")}</p>
           </div>
-        ))}
-      </div>
-      {error && <p role="alert" className="text-sm text-red-500">{t("countFailed")} {error}</p>}
+          <div>
+            <div className={styles.controls}>
+              <input
+                id="cooldown-days"
+                aria-describedby="cooldown-hint"
+                type="number"
+                min={0}
+                max={3650}
+                value={cooldownDays}
+                onChange={e => setCooldownDays(e.target.value)}
+              />
+              <span>{t("days")}</span>
+              <button
+                type="button"
+                onClick={saveCooldown}
+                disabled={cooldownSaving || cooldownDays === ""}
+                className="bg-brand text-brand-on hover:bg-brand-hover"
+              >
+                {cooldownSaving ? t("saving") : t("save")}
+              </button>
+            </div>
+            {cooldownMsg && <p role="status">{cooldownMsg}</p>}
+          </div>
+        </section>
       </main>
     </>
   );

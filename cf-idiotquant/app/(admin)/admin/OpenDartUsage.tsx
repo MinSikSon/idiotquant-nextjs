@@ -1,6 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown, RefreshCw } from "lucide-react";
+import styles from "./dashboard.module.css";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 
 interface Usage {
@@ -33,32 +35,65 @@ export default function OpenDartUsage() {
     ? result.error instanceof Error ? result.error.message || failedMessage : failedMessage
     : null;
 
+  const share = data && data.limit > 0 ? data.used / data.limit : null;
+
   return (
-    <section aria-label={t("title")} className="mb-6 rounded-xl border border-neutral-200/70 bg-surface-card p-5 dark:border-surface-dark-border dark:bg-surface-dark">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold">{t("title")}</h2>
-        <button type="button" onClick={retry} disabled={loading} className="min-h-11 rounded-lg border border-neutral-200 px-3 text-xs disabled:opacity-50 dark:border-border-subtle-dark">
+    <section aria-label={t("title")} className={styles.panel}>
+      <div className={styles.row}>
+        <div>
+          <h2>{t("title")}</h2>
+          {data && <p>{t("keyStatus", {
+            status: data.apiKeyConfigured ? t("registered") : t("unregistered"),
+            time: new Date(data.checkedAt).toLocaleTimeString(locale, { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }),
+          })}</p>}
+        </div>
+        <button type="button" onClick={retry} disabled={loading} className="service-button-quiet">
+          <RefreshCw size={15} aria-hidden="true" />
           {loading ? t("loading") : t("refresh")}
         </button>
       </div>
-      {error && <p role="alert" className="mt-3 text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className={styles.body}>{error}</p>}
       {data && <>
-        <p className="mt-2 text-xs text-neutral-500">{t("keyStatus", { status: data.apiKeyConfigured ? t("registered") : t("unregistered"), time: time(data.checkedAt) })}</p>
-        <dl className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[[t("today"), data.today], [t("used"), data.used], [t("limit"), data.limit], [t("remaining"), data.remaining]].map(([label, value]) => (
-            <div key={label} className="rounded-lg bg-neutral-50 p-3 dark:bg-surface-dark-card">
-              <dt className="text-xs text-neutral-500">{label}</dt>
-              <dd className="mt-1 text-xl font-bold tabular-nums">{t("calls", { count: Number(value).toLocaleString(locale) })}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-xs leading-relaxed text-neutral-500">{t("note1")}</p>
-        <p className="mt-1 text-xs leading-relaxed text-neutral-500">{t("note2", { time: time(data.windowStart) })}</p>
-        <details className="mt-3 text-xs">
-          <summary className="cursor-pointer py-2">{t("hourly")}</summary>
-          {data.hourly.length ? <div className="max-h-60 overflow-auto"><table className="w-full text-left"><thead><tr><th className="py-2 font-normal">{t("hourStart")}</th><th className="py-2 text-right font-normal">{t("callCount")}</th></tr></thead><tbody>
-            {data.hourly.map(row => <tr key={row.start} className="border-t border-neutral-100 dark:border-border-subtle-dark"><td className="py-2">{time(row.start)}</td><td className="py-2 text-right tabular-nums">{t("calls", { count: row.calls.toLocaleString(locale) })}</td></tr>)}
-          </tbody></table></div> : <p className="py-2 text-neutral-500">{t("none")}</p>}
+        <div className={styles.body}>
+          <div className={styles.metrics}>
+            <span>{t.rich("remaining", {
+              count: data.remaining.toLocaleString(locale),
+              number: content => <strong>{content}</strong>,
+            })}</span>
+            <span>{t("limit", { count: data.limit.toLocaleString(locale) })}</span>
+          </div>
+          {share !== null && <progress aria-label={t("title")} value={share} max={1} />}
+          <div className={styles.metrics}>
+            <span>{t("used", { count: data.used.toLocaleString(locale) })}
+              {share !== null && ` (${share.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })})`}
+            </span>
+            <span>{t("today", { count: data.today.toLocaleString(locale) })}</span>
+          </div>
+        </div>
+        <details>
+          <summary>{t("hourly")}<ChevronDown size={17} aria-hidden="true" /></summary>
+          <div className={styles.body}>
+            {data.hourly.length ? <div className="max-h-60 overflow-auto">
+              <table className="w-full text-left">
+                <thead><tr><th className="py-2 font-normal">{t("hourStart")}</th><th className="py-2 text-right font-normal">{t("callCount")}</th></tr></thead>
+                <tbody>
+                  {data.hourly.map(row => (
+                    <tr key={row.start} className="border-t border-neutral-100 dark:border-border-subtle-dark">
+                      <td className="py-2">{time(row.start)}</td>
+                      <td className="py-2 text-right tabular-nums">{row.calls.toLocaleString(locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div> : <p>{t("none")}</p>}
+          </div>
+        </details>
+        <details>
+          <summary>{t("criteria")}<ChevronDown size={17} aria-hidden="true" /></summary>
+          <div className={styles.body}>
+            <p>{t("note1")}</p>
+            <p className="mt-1">{t("note2", { time: time(data.windowStart) })}</p>
+          </div>
         </details>
       </>}
     </section>
