@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, starCost, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
@@ -60,6 +60,7 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             : <><span className={styles.slot}><img alt="" src={gearImage(id, 2)} /></span>{skillName(t, id)} {t('hero.landCount', { count: 0 })}</>}
     </li>)}</ul>;
 
+    const toHero = <button type="button" className={styles.pixelButton} onClick={() => setSelected(null)}>{t('hero.show')}</button>;
     const inventory = <>
         <div className={styles.doll}>
             <div className={styles.stage}>
@@ -116,9 +117,12 @@ export function HeroPanel({ country, recipe, points, count, land, onLand, ...sou
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
         {open && <WoodSheet label={record ? t(`relics.${record.id}.name`) : gear ? `${t(`hero.gear.${gear.id}.name`)} +${gear.lands}` : selected?.kind === 'sword' ? t('hero.swordTitle') : t('hero.title')} closeLabel={t('close')} onClose={close}
-            back={selected?.kind === 'sword' ? { label: t('hero.title'), onClick: () => setSelected(null) } : undefined}>
-            {record ? <RelicDetail country={country} record={record} onBack={() => setSelected(null)} />
-                : gear ? <GearDetail gear={gear} onBack={() => setSelected(null)} onLand={() => showLand(gear.id)} />
+            footer={selected && <div className={styles.choices}>
+                {toHero}
+                {gear && <button type="button" className={`${styles.pixelButton} ${styles.primary}`} onClick={() => showLand(gear.id)}>{t('hero.showLand', { name: skillName(t, gear.id) })}</button>}
+            </div>}>
+            {record ? <RelicDetail country={country} record={record} />
+                : gear ? <GearDetail gear={gear} />
                 : selected?.kind === 'sword' ? <SwordDetail accountLevel={accountLevel} />
                 : inventory}
         </WoodSheet>}
@@ -130,21 +134,15 @@ function HeroBag() {
     return <span className={screenerStyles.heroBag} ref={node => { if (node && !bag) setBag(bagImage()); }}>{bag && <img alt="" src={bag} />}</span>;
 }
 
-function BackToHero({ onBack }: { onBack: () => void }) {
-    const t = useDiscoveryText();
-    return <button type="button" className={styles.back} onClick={onBack}><ChevronLeft size={20} aria-hidden="true" />{t('hero.title')}</button>;
-}
-
 function NextSword({ accountLevel }: { accountLevel: number }) {
     const { level, next } = heroSword(accountLevel), from = SWORD_LEVELS[level - 1];
     return next !== null && <div className={styles.growth} aria-hidden="true"><i style={{ width: `${(accountLevel - from) / (next - from) * 100}%` }} /></div>;
 }
 
-function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear: HeroSkill; onBack: () => void; onLand: () => void }) {
+function GearDetail({ gear: { id, lands, steps, tier } }: { gear: HeroSkill }) {
     const t = useDiscoveryText();
     const name = skillName(t, id);
     return <div className={styles.relic}>
-        <BackToHero onBack={onBack} />
         <div className={`${styles.itemSlot} ${styles.foundSlot}`}>{tier !== 0 && <img alt="" src={gearImage(id, tier)} />}</div>
         <p>{t(`hero.gear.${id}.reason`)}</p>
         <h3>{t('hero.gearLands', { name })}<span>{t('hero.landCount', { count: lands })}</span></h3>
@@ -152,7 +150,6 @@ function GearDetail({ gear: { id, lands, steps, tier }, onBack, onLand }: { gear
             <span className={step <= tier ? styles.itemSlot : styles.lockedSlot}><img alt="" src={gearImage(id, step)} /></span>
             <strong>{t(`hero.tier${step}`)}</strong>{t('hero.landCount', { count: steps[step - 1] })}
         </li>)}</ol>
-        <button type="button" className={`${styles.pixelButton} ${styles.primary}`} onClick={onLand}>{t('hero.showLand', { name })}</button>
     </div>;
 }
 
@@ -188,13 +185,12 @@ function SwordDetail({ accountLevel }: { accountLevel: number }) {
     </>;
 }
 
-function RelicDetail({ country, record: { id, requirements }, onBack }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number]; onBack: () => void }) {
+function RelicDetail({ country, record: { id, requirements } }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number] }) {
     const t = useDiscoveryText();
     const words = buildWords(t, country);
     const skills = discoverySkillsFor(country, null, true);
     const source = collectionSources[id], cover = collectionBookImages[id];
     return <div className={styles.relic}>
-        <BackToHero onBack={onBack} />
         <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={relicImage(id)} /></div>
         <p>{t(`relics.${id}.reason`)}</p>
         <ul>

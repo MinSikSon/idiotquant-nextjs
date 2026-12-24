@@ -764,7 +764,7 @@
 .ticketDialogHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .ticketDialogHead h2 { font-size: 1.125rem; font-weight: 800; }
 .ticketDialogHead h2:focus { outline: none; }
-.ticketBack { display: flex; align-items: center; min-height: 44px; margin-left: -6px; padding-right: 8px; border: 0; background: none; box-shadow: none; color: var(--service-ink); font-size: .875rem; font-weight: 750; }
+.ticketAll { width: 100%; min-height: 48px; margin-top: 14px; }
 .ticketTotal { margin-left: auto; font-size: .875rem; font-weight: 750; color: var(--service-accent-ink); }
 .ticketTotal + button { margin-left: 0; }
 .ticketDialog { --ticket-mark: #c25b00; --ticket-highlight: #ffe79a; --ticket-tile: #fffef6; }

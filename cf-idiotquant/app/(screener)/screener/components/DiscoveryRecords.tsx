@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ChevronLeft, Ticket } from 'lucide-react';
+import { Ticket } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipePoints, type DiscoveryRecipe, type CollectionStrategy } from '../discovery';
 import { collectionSources, collectionBookImages } from '../collectionSources';
@@ -60,13 +60,10 @@ export function DiscoveryRecords({ country, recipe, points }: {
                     below={!record && <ol className={styles.ticketProgress} aria-hidden="true">
                         {records.map(({ id, revealed }) => <li key={id} data-found={revealed} />)}
                     </ol>}>
-                    {record && <button type="button" className={styles.ticketBack} onClick={() => setSelected(null)}>
-                        <ChevronLeft size={20} aria-hidden="true" />{t('ticketTitle')}
-                    </button>}
                     <h2 id="ticket-dialog-title" tabIndex={-1} autoFocus>{record ? t('collectionCard') : t('ticketTitle')}</h2>
                     {!record && <p className={styles.ticketTotal}>{t('ticketCount', { count: rewards.discovered, total: records.length })}</p>}
                 </SheetHead>
-                {record ? <article key={record.id} className={styles.admitCard}>
+                {record ? <><article key={record.id} className={styles.admitCard}>
                     <div className={styles.admitBanner} data-portrait={Boolean(isGraham)}>
                         {isGraham ? <img src="/images/strategy-graham.jpg" alt={t('grahamAuthor')} />
                             : isDocument ? <div className={styles.admitDocument}>
@@ -116,7 +113,9 @@ export function DiscoveryRecords({ country, recipe, points }: {
                         <span><small>No.</small><b>{String(records.indexOf(record) + 1).padStart(2, '0')}<small>/{String(records.length).padStart(2, '0')}</small></b></span>
                         <i aria-hidden="true" />
                     </footer>
-                </article> : <>
+                </article>
+                    <button type="button" className={`service-button ${styles.ticketAll}`} onClick={() => setSelected(null)}>{t('ticketShow')}</button>
+                </> : <>
                     <ul className={styles.ticketGrid} aria-live="polite">
                         {records.map(({ id, revealed, missing }, index) => <li key={id} className={styles.ticketItem} data-found={revealed}>
                             {revealed ? <button type="button" onClick={() => openCard(id)}>

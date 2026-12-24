@@ -1650,7 +1650,6 @@
     "home": "Morning Stock Email"
   },
   "mailingSettings": {
-    "title": "Get letters by email",
     "recipient": "Send to",
     "emailLabel": "Email address",
     "verified": "Verified",
@@ -8005,7 +8004,8 @@
       "bonus": "Bonus +{points}P",
       "keep": "Take the relic",
       "strategy": "Strategy",
-      "short": "Hero"
+      "short": "Hero",
+      "show": "See my hero"
     },
     "castle": {
       "conditions": "{count, plural, one {# condition} other {# conditions}} captured",
@@ -8119,7 +8119,8 @@
     "marketBothHint": "Shows the top 5 stocks in each market",
     "previewAfter": "After you take this land",
     "livePeek": "{count} stocks",
-    "liveChange": "{changed, plural, =0 {All top {count} stay} other {# of the top {count} change}}"
+    "liveChange": "{changed, plural, =0 {All top {count} stay} other {# of the top {count} change}}",
+    "ticketShow": "See strategy guide"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",
@@ -8250,8 +8251,6 @@
     "send": "Send expedition",
     "sending": "Sending…",
     "signIn": "Sign in to send an expedition",
-    "mailOn": "Letters also arrive by email",
-    "mailOff": "Get letters by email too",
     "dayTitle": "Expedition day {day}",
     "justLeft": "Just set off",
     "noLetters": "The first letter arrives after the first trading day.",
@@ -8279,8 +8278,6 @@
     "levelUp": "Lv.{from} → Lv.{to} · +{points}P",
     "grownText": "Reading the journal gives the same XP whether prices rose or fell.",
     "done": "Great",
-    "album": "Expedition journals",
-    "back": "Back",
     "letter": {
       "quiet": "A quiet day",
       "quietText": "No stock moved noticeably",
@@ -8309,6 +8306,13 @@
     "wearCost": "Some of your lands are not in this build, so wearing it uses 1 reset. {left} left today.",
     "wearFailed": "No resets left, so the build could not be worn.",
     "loading": "Loading expedition news…",
-    "wore": "Build worn"
+    "wore": "Build worn",
+    "tabs": {
+      "now": "Expedition",
+      "album": "Journals",
+      "mail": "Email"
+    },
+    "showAlbum": "See journals",
+    "noJournals": "Journals gather here after each expedition."
   }
 }
