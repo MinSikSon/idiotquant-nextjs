@@ -7877,7 +7877,7 @@
       "plan": "Keep picking",
       "planned": "{count} lands picked",
       "short": "{points}P short",
-      "reward": "Capturing gives a +{points}P bonus",
+      "reward": "+{points}P bonus",
       "unreachable": "No open path leads to this land.",
       "labels": {
         "pbr": "PBR {value}",
@@ -7905,7 +7905,6 @@
       "showLand": "Show {name} lands",
       "swordNext": "Next sword at level {level}",
       "swordDone": "This is the final sword",
-      "swordTitle": "My swords",
       "swordPower": "Power",
       "swordFromLast": "vs last",
       "swordFromHeld": "vs current",
@@ -8128,8 +8127,7 @@
     "marketTotal": "{count} stocks",
     "marketBothHint": "Shows the top 5 stocks in each market",
     "previewAfter": "After you take this land",
-    "livePeek": "{count} stocks",
-    "liveChange": "{changed, plural, =0 {All top {count} stay} other {# of the top {count} change}}"
+    "livePeek": "{count} stocks"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",
@@ -8290,7 +8288,6 @@
     "grownText": "Reading the journal gives the same XP whether prices rose or fell.",
     "done": "Great",
     "album": "Expedition journals",
-    "back": "Back",
     "letter": {
       "quiet": "A quiet day",
       "quietText": "No stock moved noticeably",

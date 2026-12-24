@@ -12,6 +12,7 @@ import { scanDateRange, type MappedStock, type PriceBasis } from '@/lib/features
 import type { BuildTranslate } from '../buildWords';
 import { RESULT_ORDERS, resultGroups, resultStock, type ResultOrder } from '../resultStocks';
 import { SheetHead } from './SheetHead';
+import land from './land.module.css';
 import styles from './buildResults.module.css';
 
 type Country = 'KR' | 'US';
@@ -47,7 +48,7 @@ export function BuildResults({ t, ref, country, rows, total, scanDate, open, onC
     const [order, setOrder] = useState<ResultOrder>('rank');
     return <>
         {open && <div className={styles.dim} onClick={onClose} aria-hidden="true" />}
-        <section ref={ref} tabIndex={-1} aria-label={t('results')} className={styles.results} data-sheet={open === undefined ? undefined : open ? 'open' : 'closed'}
+        <section ref={ref} tabIndex={-1} aria-label={t('results')} className={open === undefined ? styles.results : `${styles.results} ${land.panel}`} data-sheet={open === undefined ? undefined : open ? 'open' : 'closed'}
             onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) onClose(); }}>
             {open !== undefined && <SheetHead closeLabel={t('close')} onClose={onClose} />}
             <div className={styles.head}>

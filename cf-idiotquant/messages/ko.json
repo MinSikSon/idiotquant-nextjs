@@ -7871,13 +7871,13 @@
       "cost": "{name}, {cost}P로 점령",
       "blocked": "{name}, 잠김",
       "owned": "이미 점령한 땅이에요",
-      "along": "함께 점령하는 땅: {names}",
+      "along": "{names}도 함께 점령",
       "take": "{cost}P로 점령",
       "takeAll": "{cost}P로 모두 점령",
       "plan": "이어 찍기",
       "planned": "땅 {count}곳 찍는 중",
       "short": "{points}P 부족",
-      "reward": "점령하면 보너스 +{points}P",
+      "reward": "보너스 +{points}P",
       "unreachable": "이 땅까지 가는 길이 막혔어요.",
       "labels": {
         "pbr": "PBR {value}",
@@ -7905,7 +7905,6 @@
       "showLand": "{name} 땅 보기",
       "swordNext": "레벨 {level}에 다음 검",
       "swordDone": "마지막 검이에요",
-      "swordTitle": "내 검",
       "swordPower": "공격력",
       "swordFromLast": "이전 검보다",
       "swordFromHeld": "지금 검보다",
@@ -8128,8 +8127,7 @@
     "marketTotal": "{count}종목",
     "marketBothHint": "시장마다 상위 5종목씩 보여요",
     "previewAfter": "점령하면 이렇게 바뀌어요",
-    "livePeek": "종목 {count}",
-    "liveChange": "{changed, plural, =0 {상위 {count}종목은 모두 남아요} other {상위 {count}종목 중 #종목이 바뀌어요}}"
+    "livePeek": "종목 {count}"
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",
@@ -8290,7 +8288,6 @@
     "grownText": "주가가 오르든 내리든, 일지를 읽으면 똑같이 자라요.",
     "done": "좋아요",
     "album": "원정 일지장",
-    "back": "뒤로",
     "letter": {
       "quiet": "오늘은 조용했어요",
       "quietText": "눈에 띄게 움직인 종목이 없어요",

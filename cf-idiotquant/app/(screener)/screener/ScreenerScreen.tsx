@@ -81,6 +81,7 @@ import {
 import FinancialFreshnessNotice from "@/components/financial-freshness";
 import { scanFinancialPeriods, scanCollectionDate } from "@/lib/utils/financialFreshness";
 import FactorWorkbench from "@/components/research/FactorWorkbench";
+import land from "./components/land.module.css";
 import styles from "./screener.module.css";
 
 import { ArrowDown, ArrowDownUp, ArrowUp, RefreshCw, Ellipsis, ChevronDown, CalendarDays, Loader2, Search, SlidersHorizontal, Info, X, Heart, Check, Lock, Plus } from "lucide-react";
@@ -1477,7 +1478,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (view !== 'both') changeMarket(view);
     };
     const marketSelect = (
-        <button type="button" data-tool="market" aria-haspopup="dialog" aria-expanded={pickingMarket} className={styles.marketSelect} onClick={() => setPickingMarket(true)}>
+        <button type="button" data-tool="market" aria-haspopup="dialog" aria-expanded={pickingMarket} className={cn(styles.marketSelect, land.woodKey)} onClick={() => setPickingMarket(true)}>
             <span className="sr-only">{t("selectMarket")} </span>{viewLabel(marketView)}<ChevronDown size={16} aria-hidden="true" />
         </button>
     );
@@ -1652,7 +1653,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 </div>}
                 <div className={styles.discoveryLayout}>
                     <div className={styles.discoveryToolbar}>
-                        <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
+                        <div role="group" aria-label={t("selectMarket")} className={cn(styles.discoveryMarkets, draftRecipe.progression && land.panel)}>
                             {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
                                 onClick={() => pickMarket(market)}>{marketLabel(market)}</button>)}
                             <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
@@ -1666,7 +1667,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : scanLoading || resultsFailed ? null : applyDiscovery(baseList, country, recipe).length}
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
-                        stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} docked={!!selectedLand} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
+                        stocks={changes => <LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} changes={changes} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
                         market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression

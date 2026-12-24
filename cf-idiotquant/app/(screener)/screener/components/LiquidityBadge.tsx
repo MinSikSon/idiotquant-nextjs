@@ -47,7 +47,7 @@ export function LiquidityBadge({ item }: { item: any }) {
         t("description"),
     ].filter(Boolean).join(" · ");
     if (!labels.length && !unknown.length) return null;
-    return <span className={labels.length ? AMBER : "min-w-0 shrink-[99] truncate px-1.5 py-0.5 rounded text-xs text-neutral-500 dark:text-neutral-400"} title={title} aria-label={title}>
+    return <span className={labels.length ? AMBER : "min-w-0 shrink-[99] truncate px-1.5 py-0.5 rounded text-xs text-[var(--service-muted)]"} title={title} aria-label={title}>
         {labels.length ? `${labels[0]}${labels.length > 1 ? ` +${labels.length - 1}` : ""}` : t("unverified")}
     </span>;
 }
