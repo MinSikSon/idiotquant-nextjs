@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { attendanceLevel, levelReward, type AttendanceLevel } from "@/lib/attendance";
 
-type Checked = { userId: string; xp: number };
+type Checked = { userId: string; xp: number | null };
 type Notice = { gained: number; before: AttendanceLevel; after: AttendanceLevel };
 
 let checked: Checked | null = null;
@@ -18,6 +18,11 @@ export function useAttendance(): AttendanceLevel | null {
     const userId = useSession().data?.user?.id;
     const xp = useSyncExternalStore(subscribe, () => checked && checked.userId === userId ? checked.xp : null, () => null);
     return xp === null ? null : attendanceLevel(xp);
+}
+
+export function useAttendanceSettled(): boolean {
+    const userId = useSession().data?.user?.id;
+    return useSyncExternalStore(subscribe, () => !!checked && checked.userId === userId, () => false);
 }
 
 const levelPointsBetween = (from: number, to: number) => {
@@ -41,7 +46,7 @@ export function AttendanceCheckIn() {
                 publish({ userId, xp });
                 if (gained > 0) setNotice({ gained, before: attendanceLevel(xp - gained), after: attendanceLevel(xp) });
             })
-            .catch(() => { if (!cancelled) publish({ userId, xp: 0 }); });
+            .catch(() => { if (!cancelled) publish({ userId, xp: null }); });
         return () => { cancelled = true; };
     }, [userId]);
 

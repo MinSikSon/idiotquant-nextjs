@@ -73,6 +73,9 @@
 .board .cards .build { position: relative; }
 .board .cards .build:has(.hint) { min-height: 84px; }
 .build .head b { font-size: 1.375rem; line-height: 1.3; }
+.build .head b:lang(en) { font-size: clamp(1rem, 5.6vw, 1.375rem); }
+.build:has(.land) .head { max-width: calc(50% - 6px); }
+.build:has(.land) .head svg { display: none; }
 
 .buildText {
   display: flex;
