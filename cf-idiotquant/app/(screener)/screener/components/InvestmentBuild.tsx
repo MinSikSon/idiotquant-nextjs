@@ -48,6 +48,10 @@ function splitCurve([p0, p1, p2, p3]: readonly Point[], t: number): Point[] {
     return [p0, a, ab, lerp(ab, bc, t)];
 }
 
+export const applyCountText = (t: BuildTranslate, locale: string, count: number | null, markets?: MarketCount[]) =>
+    count === null || markets?.some(market => market.count === null) ? t('apply')
+        : t('applyCount', { count: markets?.map(market => `${market.label} ${market.count!.toLocaleString(locale)}`).join(' · ') ?? count.toLocaleString(locale) });
+
 function LevelRing({ level, applied, max }: { level: number; applied: number; max: number }) {
     const segment = 100 / max;
     const gap = max > 1 ? 4 : 0;
@@ -286,8 +290,7 @@ export function InvestmentBuild({ country, initialBuild, guideRequest, countFor,
             onClick={() => setReset('confirm')}><RotateCcw size={20} aria-hidden="true" className={styles.resetIcon} /><span className={styles.resetLabel}>{t('reset')}</span>{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
     </>;
     const marketCounts = marketCountFor?.(build);
-    const applyCount = count === null || marketCounts?.some(market => market.count === null) ? t('apply')
-        : t('applyCount', { count: marketCounts?.map(market => `${market.label} ${shown(market.count)}`).join(' · ') ?? shown(count) });
+    const applyCount = applyCountText(t, locale, count, marketCounts);
     const counts = marketCounts
         ? <div className={styles.counts} aria-live="polite">
             {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shownCount(market.count)}</b></p>)}

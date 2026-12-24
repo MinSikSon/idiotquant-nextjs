@@ -8018,7 +8018,9 @@
       "building": "{name} building",
       "lands": "{count, plural, one {# land} other {# lands}} captured",
       "used": "{count} in use",
-      "use": "Use {name}"
+      "use": "Use {name}",
+      "limits": "{count, plural, =0 {Off or on, same stock count} one {Filters out # stock} other {Filters out # stocks}}",
+      "wouldLimit": "{count, plural, =0 {On or off, same stock count} one {Would filter out # stock} other {Would filter out # stocks}}"
     },
     "relics": {
       "ncav": {

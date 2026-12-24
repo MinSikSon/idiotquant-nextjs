@@ -1,4 +1,4 @@
-import { readDiscoveryCode } from './discovery';
+import { discoveryCode, readDiscoveryCode, switchedRecipe } from './discovery';
 
 export type MarketView = 'KR' | 'US' | 'both';
 export type SavedScreenerBuild = { code: string; view: MarketView };
@@ -12,6 +12,12 @@ export function readSavedScreenerBuild(value: unknown): SavedScreenerBuild | nul
     if (typeof input?.code !== 'string' || !readDiscoveryCode(input.code)) return null;
     if (!VIEWS.includes(input.view as MarketView)) return null;
     return { code: input.code, view: input.view as MarketView };
+}
+
+export function readOwnScreenerBuild(value: unknown, sharedCode: string | null): SavedScreenerBuild | null {
+    const saved = readSavedScreenerBuild(value);
+    const shared = readDiscoveryCode(sharedCode);
+    return saved && shared?.recipe.progression && saved.code === discoveryCode(shared.country, switchedRecipe(shared.recipe)) ? saved : null;
 }
 
 export const fetchSavedScreenerBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })

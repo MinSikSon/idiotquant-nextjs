@@ -54,7 +54,7 @@ import { BuildPreview, type PreviewStock } from "./components/BuildPreview";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { fetchSavedScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
+import { fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from "./savedBuild";
 import { buildWords } from "./buildWords";
 import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
@@ -464,7 +464,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
     const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
     const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
-    const [raceTrail, setRaceTrail] = useState<{ country: 'KR' | 'US' | null; recipes: DiscoveryRecipe[] }>({ country: null, recipes: [] });
+    const [startedProgression, setStartedProgression] = useState(false);
+    const [raceTrail, setRaceTrail] = useState<DiscoveryRecipe[]>([]);
     const resultsRef = useRef<HTMLDivElement>(null);
     const [resultsOpen, setResultsOpen] = useState(false);
     const [spoils, setSpoils] = useState<Spoils>({ relics: [] });
@@ -668,7 +669,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const queryString = useMemo(() => {
         const params = new URLSearchParams();
         if (discovery) {
-            if (!appliedRecipe) return country === 'US' ? 'country=US' : '';
+            const editedOwnBuild = (!sharedDiscovery || startedProgression) && appliedCode !== draftCode;
+            if (!appliedRecipe || editedOwnBuild) return country === 'US' ? 'country=US' : '';
             params.set('r', discoveryCode(country, appliedRecipe));
             if (customOrder) {
                 params.set('sort', sortKey);
@@ -720,7 +722,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (fromSharedScreen) params.set('from', 'share');
         if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [discovery, appliedRecipe, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, customOrder, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -1002,12 +1004,23 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
     ].sort((a, b) => a.country.localeCompare(b.country));
 
-    const [startedProgression, setStartedProgression] = useState(false);
     const progressStorageKey = `screener-progress-${SCREENER_BUILD_GENERATION}:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
     const draftStorageKey = discovery && (!sharedDiscovery || startedProgression) && sessionStatus !== 'loading'
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
+    useEffect(() => {
+        if (!sharedDiscovery || startedProgression || sessionStatus === 'loading') return;
+        try {
+            const own = readOwnScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'), discoveryCode(sharedDiscovery.country, sharedDiscovery.recipe));
+            if (!own) return;
+            setBothMarkets(own.view === 'both');
+            setStartedProgression(true);
+            setRestoredBuild(true);
+            setRestoredDraftKey(progressStorageKey);
+        } catch {}
+    }, [sharedDiscovery, startedProgression, sessionStatus, progressStorageKey]);
+
     useEffect(() => {
         if (!draftStorageKey || restoredDraftKey === draftStorageKey || (trial && isLoggedIn && !attendanceSettled)) return;
         const accountChanged = restoredDraftKey !== null;
@@ -1155,7 +1168,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             : locale === 'ko' ? item.name : item.eng_name || item.name, [country, locale]);
     const raceName = useCallback((row: Record<string, unknown>) => stockName(row as { ticker: string; name: string; eng_name?: string }), [stockName]);
     const raceReady = discovery && !trial && !scanLoading && !resultsFailed;
-    const raceRecipes = useMemo(() => raceTrail.country === country ? raceTrail.recipes : [], [raceTrail, country]);
+    const raceRecipes = useMemo(() => raceTrail.map(recipe => discoveryRecipeFor(country, recipe)), [raceTrail, country]);
     const buildRace = useMemo(() => raceReady && raceRecipes.length > 1
         ? rankSteps(baseList, country, raceRecipes.map((recipe, index) => ({
             label: index === raceRecipes.length - 1 ? discoveryText('raceNow')
@@ -1172,10 +1185,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const ranking = raceReady && !previewVisible && rankedMarket.stocks.length > 0
         ? { market: rankedMarket, race: buildRace, onOpen: openPreviewStock } : undefined;
     const editDraft = (recipe: DiscoveryRecipe) => {
-        setRaceTrail(trail => ({
-            country,
-            recipes: [...trail.country === country && trail.recipes.length ? trail.recipes : [draftRecipe], recipe].slice(-RACE_STEPS),
-        }));
+        setRaceTrail(trail => [...trail.length ? trail : [draftRecipe], recipe].slice(-RACE_STEPS));
         setDraftRecipe(recipe);
         if (recipe.progression) setSpoils(spoilsOf(draftRecipe, recipe));
     };
