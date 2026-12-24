@@ -2,6 +2,9 @@
 .results { margin-top: 16px; scroll-margin-top: calc(var(--navigation-h, 56px) + 12px); color: var(--service-ink); }
 .results:focus { outline: none; }
 .results[data-sheet="closed"] { display: none; }
+.results[data-sheet] { font-family: var(--font-sans); font-weight: 400; }
+.results[data-sheet] > .head { font-family: "Galmuri11", var(--font-sans); }
+.results[data-sheet] .switch { border: 2px solid var(--service-card-border); border-radius: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; margin-bottom: 10px; }
 .head h2 { margin-right: auto; font-size: 1.0625rem; font-weight: 700; }
 .head h2 b { margin-left: 4px; font-size: 1.375rem; }
@@ -19,7 +22,7 @@
 @media (max-width: 767px) {
   .dim { position: fixed; inset: 0; z-index: 60; display: block; background: rgb(0 0 0 / 50%); opacity: var(--sheet-open, 1); transition: opacity .2s; }
   .results { padding-inline: 12px; }
-  .results[data-sheet] { position: fixed; inset: auto 0 0; z-index: 61; height: 92dvh; margin: 0; padding: 0 12px calc(20px + var(--mobile-bottom-inset)); overflow-y: auto; overscroll-behavior: contain; border-top: 1.5px solid var(--service-ink); background: var(--service-canvas); animation: rise .24s ease-out; }
+  .results[data-sheet] { position: fixed; inset: auto 0 0; z-index: 61; height: 92dvh; margin: 0; padding: 0 12px calc(20px + var(--mobile-bottom-inset)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-top: 3px solid var(--service-card-border); background: var(--service-canvas); box-shadow: none; animation: rise .24s ease-out; }
   .results[data-sheet="closed"] { display: none; }
   .toMap { display: none; }
   :global(html):has(.results[data-sheet="open"]) { overflow: hidden; }
@@ -31,6 +34,6 @@
 }
 
 @media (min-width: 1280px) {
-  .results[data-sheet] { z-index: 2; grid-area: 1 / 2 / 6 / 4; height: 100%; min-height: 0; margin: 0; padding: 14px 20px 20px; overflow-y: auto; overscroll-behavior: contain; border: 1.5px solid var(--service-ink); border-radius: 14px; background: var(--service-canvas); }
+  .results[data-sheet] { z-index: 2; grid-area: 1 / 2 / 6 / 4; height: 100%; min-height: 0; margin: 0; padding: 14px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
 }
 @media (prefers-reduced-motion: reduce) { .results[data-sheet] { animation: none; } }

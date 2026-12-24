@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { BuildTranslate } from '../buildWords';
 import type { RankMove } from '../rankRace';
+import land from './land.module.css';
 import styles from './stockTable.module.css';
 
 export type PreviewStock = { ticker: string; name: string; pbr: number | null; roe: number | null };
@@ -58,7 +59,7 @@ export function LiveStocks({ t, markets, size, disabled, docked, onOpen, onShowA
     const top = { ...market, stocks: market.stocks.slice(0, size) };
     const count = top.stocks.length;
     const totalOf = ({ total }: PreviewMarket) => total === null ? '—' : total.toLocaleString(locale);
-    if (!docked && !open) return <button type="button" aria-expanded={false} className={`service-button tabular-nums ${styles.peek}`} onClick={() => setOpen(true)}>
+    if (!docked && !open) return <button type="button" aria-expanded={false} className={`tabular-nums ${land.woodKey} ${styles.peek}`} onClick={() => setOpen(true)}>
         {markets.length > 1 ? markets.map(item => `${item.label} ${totalOf(item)}`).join(' · ') : t('livePeek', { count: totalOf(market) })}
         <ChevronUp size={18} aria-hidden="true" />
     </button>;
@@ -67,7 +68,7 @@ export function LiveStocks({ t, markets, size, disabled, docked, onOpen, onShowA
         : open ? t('previewAfter')
         : t('liveChange', { count: before.length, changed: before.filter(ticker => !top.stocks.some(stock => stock.ticker === ticker)).length });
     const Chevron = open ? ChevronDown : ChevronUp;
-    return <section className={styles.live} aria-label={t('previewTitle')}>
+    return <section className={`${styles.live} ${land.panel}`} aria-label={t('previewTitle')}>
         <header>
             {markets.length > 1 && <div role="group" aria-label={t('stockMarket')} className={styles.markets}>
                 {markets.map(item => <button key={item.country} type="button" aria-pressed={item === market} onClick={() => setChosen(item.country)}>{item.label}</button>)}
