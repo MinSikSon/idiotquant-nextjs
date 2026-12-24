@@ -431,6 +431,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] .summary { grid-area: 2 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 14px 12px; overflow-y: auto; border: 1.5px solid var(--service-card-border); }
   .build[data-map] .buildName { align-self: flex-start; max-width: 11rem; margin-bottom: 34px; }
   .build[data-map] .bar { grid-area: 5 / 3; }
+  [data-results] .build[data-map] :is(.map, .bar) { visibility: hidden; }
   .build[data-map] .bar :is(.count, .counts) { display: none; }
 }
 .build[data-map] .sheet { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
@@ -439,10 +440,10 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 @media (max-width: 359px) {
   .landHeader small { display: none; }
   .landHeader b { font-size: .9375rem; }
-  .landHeader select { padding-inline: 2px; }
+  .landHeader [data-tool="market"] { padding-inline: 2px; }
 }
-.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .build[data-map] > .result > .barShare, .landHeader select { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
-:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .build[data-map] > .result > .barShare, :global(.dark) .landHeader select { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
+.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .build[data-map] > .result > .barShare, .landHeader [data-tool="market"] { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
+:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .build[data-map] > .result > .barShare, :global(.dark) .landHeader [data-tool="market"] { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
 .build[data-map] :is(.pointsReset, .barShare, .bar :global(.service-button)):is(:active, [aria-expanded="true"], [data-state="saving"], [data-state="saved"]):not(:disabled) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
 .build[data-map] :is(.pointsReset, .barShare)[aria-expanded="true"] { background: var(--service-action); color: var(--service-action-ink); }
 .build[data-map] .bar [data-state="saved"] { background: #23752e; color: #fff; }

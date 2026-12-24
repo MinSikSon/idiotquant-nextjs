@@ -9,13 +9,16 @@
 .map { overflow: hidden; border: 1.5px solid var(--service-card-border); border-radius: var(--radius-panel); background: var(--service-panel); font-variant-numeric: tabular-nums; }
 .axis, .row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.75rem; align-items: center; gap: .5rem; padding-inline: .75rem; }
 .axis { height: 1.4rem; font-size: .75rem; color: var(--service-muted); }
-.ticks { position: relative; grid-column: 2; height: 1.2rem; line-height: 1.2rem; }
+.map[data-ranked] :is(.axis, .row) { grid-template-columns: 1.6rem 6rem minmax(0, 1fr) 3.75rem; }
+.map[data-ranked] :is(.ticks, .reason) { grid-column-start: 3; }
+.ticks { container-type: inline-size; position: relative; grid-column: 2; height: 1.2rem; line-height: 1.2rem; }
 .ticks span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .ticks span:first-child { transform: none; }
 .groupTitle { display: flex; justify-content: space-between; padding: .1rem .75rem; border-top: 1px solid var(--service-line); background: var(--service-soft); font-size: .9375rem; font-weight: 700; }
 .map .groupTitle { letter-spacing: normal; }
 .row { width: 100%; min-height: 44px; border-top: 1px solid var(--service-line); border-radius: 0; text-align: left; }
-.row > :first-child { padding-block: .4rem; font-size: .9375rem; }
+.stock { min-width: 0; padding-block: .4rem; font-size: .9375rem; }
+.rank { color: var(--service-muted); font-size: .8125rem; }
 .row:focus-visible { outline-offset: -3px; }
 .name { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .rowPrice { display: none; font-size: .8125rem; line-height: 1.35; color: var(--service-muted); }
@@ -81,12 +84,17 @@
   .ticks span:not(.tickPrice) { display: none; }
 }
 
+@container (max-width: 17rem) {
+  .map[data-ranked] .ticks span:first-child { display: none; }
+}
+
 @media (min-width: 768px) {
   .axis, .row { grid-template-columns: 12.5rem minmax(0, 1fr) 4.5rem; gap: 1rem; padding-inline: 1.25rem; }
+  .map[data-ranked] :is(.axis, .row) { grid-template-columns: 2.25rem 10rem minmax(0, 1fr) 4.5rem; }
   .groupTitle { padding: .4rem 1.25rem; }
   .marketSelect { min-height: 34px; font-size: .9375rem; }
   .row { min-height: 56px; }
-  .row > :first-child { font-size: 1rem; }
+  .stock { font-size: 1rem; }
   .rowPrice { display: block; }
   .gap { font-size: 1.15rem; }
   .sheet { width: min(30rem, calc(100vw - 48px)); margin: auto; padding: 12px 1.25rem 1.25rem; border: 1.5px solid var(--service-edge-border); border-radius: 12px; }

@@ -16,6 +16,9 @@
 .lands li { padding: 8px 4px; border: 2px solid var(--service-ink); font-size: .75rem; line-height: 1.35; text-align: center; }
 .lands img { display: block; width: 40px; height: 40px; margin: 0 auto 4px; image-rendering: pixelated; }
 .lands[data-lost] img { filter: grayscale(1); }
+.lands[data-small] { display: flex; flex-wrap: wrap; gap: 6px; }
+.lands[data-small] li { display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; }
+.lands[data-small] img { width: 24px; height: 24px; margin: 0; }
 .effects { display: grid; gap: 6px; }
 .effects li { padding: 8px 10px; border: 2px solid var(--service-ink); }
 .effects li[data-gain]::before { content: "+ "; }
@@ -25,6 +28,11 @@
 .field input { flex: 1; min-width: 0; min-height: 48px; padding: 0 10px; border: 2px solid var(--service-ink); border-radius: 0; background: var(--service-panel); color: inherit; font: inherit; font-size: 1rem; }
 .recipient { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
 .market { margin-bottom: 2px; font-size: .8125rem; }
+.markets { display: grid; gap: 8px; }
+.markets button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; padding: 10px 12px; border: 2px solid var(--service-ink); border-radius: 0; font-size: 1rem; text-align: left; }
+.markets button[aria-pressed="true"] { background: var(--service-accent); color: var(--service-accent-ink); }
+.markets small { grid-column: 1 / -1; min-height: 1.4em; color: var(--service-muted); font-size: .8125rem; }
+.markets button[aria-pressed="true"] small { color: inherit; }
 
 .panel :global(.service-button) { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
 .panel :global(.service-button):not(:disabled):is(:active, [data-busy]) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }

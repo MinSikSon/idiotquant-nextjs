@@ -7725,9 +7725,6 @@
       "balanced_value": "資産と利益に対して株価が低い企業"
     },
     "reapply": "変更した条件を適用するには「銘柄を見る」をもう一度選びます。",
-    "defaultOrder": "標準の並び順",
-    "scoreOrder": "抽出スコア順",
-    "ncavOrder": "NCAVの降順",
     "treeTabs": "投資ビルドのツリー",
     "treePanel": "{tree}の条件",
     "nodeReady": "{name}、追加可能",
@@ -7857,7 +7854,6 @@
     "ticketStart": "出発",
     "ticketMyBuild": "自分のビルド",
     "keystoneLockChip": "{count}系統ロック",
-    "edit": "直す",
     "applyCount": "{count}銘柄を見る",
     "starCountAfter": "{count, number}銘柄",
     "land": {
@@ -8108,7 +8104,18 @@
     "unchangedBuild": "保存済み",
     "savedHint": "次回はこの土地から続けられます",
     "keystoneBlocking": "妨げている土地 {count}か所",
-    "keystoneReset": "リセットを確認"
+    "keystoneReset": "リセットを確認",
+    "toMap": "マップへ",
+    "orderAria": "銘柄の並び順",
+    "order": {
+      "rank": "順位順",
+      "cheap": "割安順"
+    },
+    "resultMapAria": "このビルドの銘柄の価格マップ",
+    "resultsLoading": "銘柄を読み込み中",
+    "pickMarket": "どの市場を見ますか？",
+    "marketTotal": "{count}銘柄",
+    "marketBothHint": "市場ごとに上位5銘柄を表示します"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
