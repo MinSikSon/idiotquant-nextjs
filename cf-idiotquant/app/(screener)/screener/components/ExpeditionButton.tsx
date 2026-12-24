@@ -14,12 +14,13 @@ import { gearedImage, heroImage, swordImage } from '../land/images';
 import { heroGear, heroSkills, heroStance, heroSword, type HeroForm } from '../land/skills';
 import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
+import { MailingPage, subscribedTo, type MailingSettings } from './MailingPage';
 import { WoodSheet } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
-type View = { kind: 'now' } | { kind: 'album' } | { kind: 'journal'; id: number; fresh?: boolean } | { kind: 'grown'; xp: number; gained: number };
+type View = { kind: 'now' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number; fresh?: boolean } | { kind: 'grown'; xp: number; gained: number };
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
 const loadExpedition = async (signal: AbortSignal) => {
@@ -34,26 +35,27 @@ const portraitOf = ({ form, build }: { form: string; build: SavedScreenerBuild |
     return recipe ? geared(recipe) : heroImage(form as HeroForm);
 };
 
-export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailed, onMail, onDeparted, wearing, initialOpen, onSettled }: {
+export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailing, onDeparted, wearing, initialOpen, onSettled }: {
     userId: string | undefined;
     attendance: AttendanceLevel | null;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     build: SavedScreenerBuild;
     blocked: boolean;
-    mailed: boolean;
-    onMail: () => void;
+    mailing: { settings: MailingSettings | null | undefined; buildSaved: boolean; confirmToken: string | null; onSettings: (settings: MailingSettings) => void; onReload: () => void };
     onDeparted: (build: SavedScreenerBuild) => void;
     wearing: { resetsLeft: number | null; needsReset: (build: SavedScreenerBuild) => boolean; wear: (build: SavedScreenerBuild) => Promise<boolean> };
-    initialOpen: boolean;
+    initialOpen: 'now' | 'mail' | null;
     onSettled: () => void;
 }) {
     const t = useTranslations('expedition');
+    const mailText = useTranslations('mailingSettings');
     const { name: buildName } = useRecipeText(country, recipe);
     const { result, retry } = useClientQuery(userId ? loadExpedition : null, userId ?? '');
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
-    const [open, setOpen] = useState(initialOpen);
-    const [view, setView] = useState<View>({ kind: 'now' });
+    const [open, setOpen] = useState(!!initialOpen);
+    const [view, setView] = useState<View>({ kind: initialOpen ?? 'now' });
+    const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();
     const [error, setError] = useState<string | null>(null);
@@ -90,6 +92,13 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     };
 
     const page = (): { title: string; body: ReactNode; footer?: ReactNode } => {
+        if (view.kind === 'mail') return {
+            title: mailText('title'), body: <>
+                <button type="button" className={land.back} onClick={() => show({ kind: 'now' })}><ChevronLeft size={20} aria-hidden="true" />{t('back')}</button>
+                <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
+                    confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />
+            </>,
+        };
         if (!userId) return {
             title: t('prepare'), body: <Prepare portrait={geared(recipe)} sword={sword} buildName={buildName} />,
             footer: <Link className={`${land.pixelButton} ${land.primary} ${styles.link}`} href={`/login?${new URLSearchParams({ callbackUrl: '/screener?expedition=1' })}`}>{t('signIn')}</Link>,
@@ -108,15 +117,18 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                     disabled={pending || (wearing.needsReset(journal.build) && !wearing.resetsLeft)}>{t('wear')}</button>,
         };
         if (view.kind === 'album') return { title: t('album'), body: <Album journals={journals} onBack={() => show({ kind: 'now' })} onOpen={id => show({ kind: 'journal', id })} /> };
+        const { settings } = mailing, subscribed = subscribedTo(settings);
+        const mail = <button type="button" className={styles.row} onClick={() => show({ kind: 'mail' })}>
+            <span><strong>{t(subscribed ? 'mailOn' : 'mailOff')}</strong>{subscribed ? <small>{settings!.recipient}</small> : settings?.pendingRecipient && <small>{mailText('pending')}</small>}</span>
+            <ChevronRight size={18} aria-hidden="true" />
+        </button>;
         if (!state) return {
-            title: t('short'), body: result?.error ? <p role="alert">{t('loadFailed')}</p> : <p role="status">{t('loading')}</p>,
+            title: t('short'), body: result?.error ? <><p role="alert">{t('loadFailed')}</p>{mail}</> : <p role="status">{t('loading')}</p>,
             footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
         };
         const album = journals.length > 0 && <button type="button" className={styles.row} onClick={() => show({ kind: 'album' })}>{t('album')}<b>{journals[0].number}</b><ChevronRight size={18} aria-hidden="true" /></button>;
-        const mail = mailed ? <p className={styles.quiet}>{t('mailOn')}</p>
-            : <button type="button" className={styles.row} onClick={() => { close(); onMail(); }}>{t('mailOff')}<ChevronRight size={18} aria-hidden="true" /></button>;
         if (trip?.home) return {
-            title: t('homeTitle'), body: <><Portrait src={portraitOf(trip)} sword={sword} /><p>{t('homeText', { count: trip.picks.length })}</p>{album}</>,
+            title: t('homeTitle'), body: <><Portrait src={portraitOf(trip)} sword={sword} /><p>{t('homeText', { count: trip.picks.length })}</p>{mail}{album}</>,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
         };
         if (trip) return { title: trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'), body: <><Away trip={trip} sword={sword} />{mail}{album}</> };
@@ -132,7 +144,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
             aria-label={`${t('open')}${trip ? ` · ${trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft')}` : ''}`} onClick={() => setOpen(true)}>
-            <span className={screenerStyles.mailIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
+            <span className={screenerStyles.toolIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={screenerStyles.toolLabel}>{t('short')}</span>
             {badge && <em aria-hidden="true">{badge}</em>}
         </button>

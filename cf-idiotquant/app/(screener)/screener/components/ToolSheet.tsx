@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { SheetHead } from './SheetHead';
 import styles from './toolSheet.module.css';
 
@@ -33,12 +33,11 @@ function placeBeside(dialog: HTMLDialogElement, anchor: Element | null) {
     dialog.style.setProperty('--tail', `${beside ? clamp(middle.y - top, TAIL_INSET, shown - TAIL_INSET) : clamp(middle.x - left, TAIL_INSET, width - TAIL_INSET)}px`);
 }
 
-export function ToolSheet({ title, closeLabel, anchor, onClose, onSubmit, children }: {
+export function ToolSheet({ title, closeLabel, anchor, onClose, children }: {
     title: string;
     closeLabel: string;
     anchor: string;
     onClose: () => void;
-    onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
     children: ReactNode;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
@@ -59,12 +58,11 @@ export function ToolSheet({ title, closeLabel, anchor, onClose, onSubmit, childr
             opener()?.focus({ preventScroll: true });
         };
     }, [anchor]);
-    const Panel = onSubmit ? 'form' : 'div';
     return <dialog ref={dialog} aria-labelledby={titleId} className={styles.sheet} onClose={onClose}
         onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-        <Panel className={styles.panel} onSubmit={onSubmit as undefined}>
+        <div className={styles.panel}>
             <SheetHead className={styles.head} closeLabel={closeLabel} onClose={onClose}><h2 id={titleId} tabIndex={-1}>{title}</h2></SheetHead>
             <div className={styles.body}>{children}</div>
-        </Panel>
+        </div>
     </dialog>;
 }

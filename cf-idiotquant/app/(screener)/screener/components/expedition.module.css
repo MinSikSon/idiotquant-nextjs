@@ -5,6 +5,12 @@
 .build { display: grid; gap: 2px; padding: 8px 12px; border: 2px solid var(--wood-ink); background: var(--wood-card); }
 .build span { color: var(--wood-quiet); font-size: .8125rem; }
 .build strong { font-size: 1rem; }
+.build em { padding: 1px 7px; background: #d8f0c8; color: #1d5c26; font-size: .75rem; font-style: normal; white-space: nowrap; }
+.build em[data-state="pending"] { border: 1px dashed var(--wood-ink); background: none; color: var(--wood-ink); }
+.build strong { overflow-wrap: anywhere; }
+.address { width: 100%; min-height: 48px; padding: 0 10px; border: 2px solid var(--wood-ink); border-radius: 0; background: #fffef6; color: #151515; font: inherit; font-size: 1rem; }
+.pair { display: flex; gap: 8px; }
+.pair > * { flex: 1; }
 .link { display: grid; place-items: center; }
 .row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border: 2px solid var(--wood-line); background: var(--wood-card); color: inherit; font: inherit; text-align: left; }
 .row > :first-child:not(svg):not(img), .row > span { flex: 1; min-width: 0; }
