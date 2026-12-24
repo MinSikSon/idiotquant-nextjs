@@ -108,6 +108,8 @@ test("업종은 sector 를 먼저 보고 옛 응답의 industry 로 폴백한다
         assert.equal(isPreferredStock("이오플로우", "294090"), false);
         assert.equal(isPreferredStock("삼성전자우", "005935"), true);
         assert.equal(isPreferredStock("미래에셋증권2우B", "00680K"), true);
+        for (const ticker of ["ABR^D", "ADC^A"]) assert.equal(isPreferredStock(ticker, ticker, "US"), true, ticker);
+        for (const ticker of ["ABR", "BRK/B"]) assert.equal(isPreferredStock(ticker, ticker, "US"), false, ticker);
     }
 });
 
