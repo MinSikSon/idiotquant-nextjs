@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { ConditionId } from '../build';
 import type { KeystoneId } from '../discovery';
 import { STAR_GRAPH } from '../starGraph';
@@ -13,6 +13,7 @@ import { landArt } from '../land/terrain';
 import { PIXEL, clamp, held, inFrame, reveal, type Size, type View } from '../land/view';
 import styles from './land.module.css';
 
+type PopoverStyle = CSSProperties & Record<'--arrow' | '--room', string>;
 type Glide = { from: View; aim: () => View };
 type Label = Point & { id: LandId; text: string; state: 'owned' | 'near'; drop?: number };
 
@@ -28,6 +29,7 @@ const LABEL_LINE = 14;
 const LABEL_GAP = 4;
 const BADGE_ABOVE = 26;
 const ARROW_STEP = 44;
+const POPOVER = { width: 300, height: 250, edge: 12, above: 14, below: 34 };
 
 export type KeystoneMark = { state: 'on' | 'ready' | 'off' | 'blocked'; cost: number | null };
 export type KeystoneEffect = { boost: ConditionId; locks: readonly ConditionId[]; gain: string; locked: (count: number) => string };
@@ -46,7 +48,7 @@ export type LandMapLabels = {
 };
 
 const sheetCover = (map: HTMLElement) => {
-    const sheet = map.closest('[data-map]')?.querySelector('[role="dialog"]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
+    const sheet = map.closest('[data-map]')?.querySelector('[aria-modal="true"]')?.getBoundingClientRect(), box = map.getBoundingClientRect();
     return sheet && sheet.left < box.right && sheet.right > box.left ? Math.max(0, box.bottom - sheet.top) : 0;
 };
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
@@ -69,7 +71,7 @@ function placeLabels(labels: Label[], { width }: Size) {
     return placed;
 }
 
-export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, drops }: {
+export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, drops, popover }: {
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
@@ -84,6 +86,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     onHero?: (land: LandId) => void;
     effect?: KeystoneEffect;
     labels: LandMapLabels;
+    popover?: ReactNode;
 }) {
     const shown = STAR_NODES.filter(node => !hidden.has(node.condition));
     const keystones = STAR_GRAPH.keystones.filter(mark => !hidden.has(starNode(mark.anchor).condition))
@@ -246,6 +249,19 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
         const area = middleOf(shown.filter(node => locks.includes(node.condition)).map(node => node.id));
         setMoved(held({ x: area.x, y: area.y, zoom: Math.min(1, size.width / PIXEL / (area.width + HOME_MARGIN), size.height / PIXEL / (area.height + HOME_MARGIN)) }));
     };
+    const popoverPlace = () => {
+        if (!popover || !selected || !view || !size) return;
+        const at = toScreen(landCenter(selected)), half = CELL_HEIGHT * scale / 2;
+        if (!onScreen(at)) return;
+        const above = at.y - half - POPOVER.above, below = size.height - at.y - half - POPOVER.below;
+        const up = above >= POPOVER.height ? below < POPOVER.height || at.y < toScreen(landCenter('root')).y : above > below;
+        const left = clamp(at.x - POPOVER.width / 2, POPOVER.edge, size.width - POPOVER.width - POPOVER.edge);
+        return {
+            side: up ? 'above' : 'below',
+            style: { left, width: POPOVER.width, '--arrow': `${at.x - left}px`, '--room': `${(up ? above : below) - POPOVER.edge}px`, ...up ? { bottom: size.height - above } : { top: size.height - below } } satisfies PopoverStyle,
+        };
+    };
+    const place = popoverPlace();
     const corner = toScreen({ x: 0, y: 0 });
 
     return <div className={styles.map} onPointerDownCapture={() => setGlide(null)}>
@@ -292,6 +308,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                 if (size) setMoved(held({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: Math.min(size.width / LAND_WIDTH, size.height / LAND_HEIGHT) / PIXEL }));
             }}>{labels.all}</button>
         </div>
+        {place && <div className={styles.popover} data-side={place.side} style={place.style}>{popover}</div>}
     </div>;
 }
 

@@ -14,6 +14,7 @@ import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
 import * as buildWords from '@/app/(screener)/screener/buildWords';
 import * as savedBuild from '@/app/(screener)/screener/savedBuild';
+import * as rankRace from '@/app/(screener)/screener/rankRace';
 import * as trial from '@/app/(screener)/screener/trial';
 
 function screen(query = '', loggedIn = false, savedFilters = {}, { role, discoveryScreen }: { role?: string; discoveryScreen?: boolean } = {}) {
@@ -89,6 +90,9 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     './buildWords': buildWords,
     './savedBuild': savedBuild,
     './trial': trial,
+    './rankRace': rankRace,
+    '@/components/mobile-page-header': { useMobileViewport: () => false },
+    './components/StockTable': { LiveStocks: 'LiveStocks' },
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
     './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild' },
     './components/useBuildResets': { useBuildResets: () => ({ left: null, consume: async () => false }) },

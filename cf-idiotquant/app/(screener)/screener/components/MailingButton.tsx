@@ -130,6 +130,7 @@ export function MailingButton({ signedIn, settings, saved, onSettings, onReload,
         <button type="button" className={styles.mailToggle} data-on={subscribed} aria-haspopup="dialog"
             aria-label={subscribed ? `${t('open')} · ${t('verified')}` : t('open')} onClick={() => dialog.current?.showModal()}>
             <span className={styles.mailIcon}><Mail size={24} strokeWidth={2} aria-hidden="true" /></span>
+            <span className={styles.toolLabel}>{t('short')}</span>
         </button>
         <dialog ref={attach} className={styles.ticketDialog} aria-labelledby="mailing-dialog-title"
             onClick={event => { if (event.target === event.currentTarget) close(); }} onClose={onSettled}>

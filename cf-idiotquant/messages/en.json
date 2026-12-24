@@ -1686,7 +1686,8 @@
     "subscribed": "You're subscribed.",
     "unsubscribed": "You've unsubscribed.",
     "verifySent": "Verification email sent. Open its link to confirm your address.",
-    "confirmed": "Your address is verified."
+    "confirmed": "Your address is verified.",
+    "short": "Mail"
   },
   "investmentBuild": {
     "dropped": "−{count} dropped",
@@ -7500,13 +7501,7 @@
     "raceNew": "NEW",
     "raceOut": "Below {size}",
     "raceNow": "Now",
-    "raceBefore": "Before",
-    "raceAgo": "{count} ago",
     "raceAfter": "After",
-    "raceShift": "{from}→{to}",
-    "raceSame": "No rank changes",
-    "raceTab": "Rank changes",
-    "listTab": "List",
     "keystoneTake": "Capture for {points}P",
     "keystoneTaken": "Keystone captured · only a reset removes it",
     "keystoneOther": "You already captured {name}. A build holds only one keystone.",
@@ -7827,10 +7822,8 @@
     },
     "failed": "Screening failed. Please try again.",
     "previewTitle": "Stocks in this build",
-    "previewHint": "By build score · updates as you build",
     "previewAll": "See all {count} stocks",
     "previewEmpty": "No stocks match this build.",
-    "previewScore": "{score} pts",
     "nodeLabel": "{name}, level {level}/{max}",
     "nodeLocked": "{name}, level {level}/{max}, requires: {requirement}",
     "requirement": "Requires {name} level {level}",
@@ -7843,7 +7836,6 @@
     "saveBuild": "Save build",
     "buildSaved": "Build saved to your account.",
     "saveFailed": "Couldn't save the build. Please try again.",
-    "previewTop": "{market} top {count}",
     "previewMarketTotal": "{count} stocks",
     "previewMarketAll": "All {market}",
     "chooseMarket": "Which market do you want to see?",
@@ -8009,7 +8001,8 @@
       "found": "You found the {name} strategy",
       "bonus": "Bonus +{points}P",
       "keep": "Take the relic",
-      "strategy": "Strategy"
+      "strategy": "Strategy",
+      "short": "Hero"
     },
     "castle": {
       "conditions": "{count, plural, one {# condition} other {# conditions}} captured",
@@ -8098,7 +8091,15 @@
         "name": "Medal of Courage",
         "reason": "Firms that keep earning"
       }
-    }
+    },
+    "stockRank": "Rank",
+    "stockName": "Stock",
+    "stockLeaving": "Out",
+    "stockMarket": "Market",
+    "liveTop": "Top {count} now",
+    "liveLeaving": "{leaving, plural, =0 {Top {count} stays the same} other {# of the top {count} drop out}}",
+    "liveAll": "All {count} ›",
+    "myConditions": "My conditions"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",

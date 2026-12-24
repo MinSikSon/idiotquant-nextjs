@@ -386,67 +386,58 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 .keystoneTrade li[data-cost] { border-style: dashed; }
 .keystoneTrade li[data-cost]::before { content: '− '; font-weight: 800; }
 .keystoneRace { margin-top: 12px; }
-.raceTicker { display: none; }
-.raceSheet { max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; }
-@media (max-width: 767px) {
-  .build .bar:has(.raceTicker) { flex-wrap: wrap; padding-top: 0; }
-  .raceTicker { display: flex; flex: 0 0 100%; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--build-line); border-radius: 0; background: none; box-shadow: none; color: inherit; font-size: .8125rem; text-align: start; }
-  .raceTickerText { display: flex; flex: 1; flex-wrap: wrap; gap: 0 12px; min-width: 0; height: 1.5em; overflow: hidden; line-height: 1.5; animation: raceTickerIn .4s ease-out; }
-  .raceTickerText > span { display: flex; gap: 4px; max-width: 100%; white-space: nowrap; }
-  .raceTickerText :is(b, span span) { overflow: hidden; text-overflow: ellipsis; }
-  .raceTickerText small { flex-shrink: 0; font-size: inherit; }
-  .raceTicker i { color: var(--build-on-ink); font-style: normal; font-weight: 800; }
-  .raceTicker em { flex-shrink: 0; font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-}
-@keyframes raceTickerIn { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .raceTickerText { animation: none; } }
-
 .barName, .applyCount, .resetIcon, .shareIcon, .barHint { display: none; }
 .landHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .landHeader p { color: var(--service-muted); font-size: .8125rem; white-space: nowrap; }
 .landHeader b { color: var(--service-accent-ink); font-size: 1.25rem; }
-.starInvestmentPanel { z-index: 61; overflow-wrap: anywhere; }
-.starInvestmentPanel .sheetActions button { padding-inline: 8px; white-space: nowrap; }
+
+.landInfo { display: grid; gap: 4px; color: var(--build-muted); font-size: .8125rem; line-height: 1.4; }
+.landInfo h3 { color: var(--build-ink); font-size: 1rem; font-weight: 800; }
+.takeActions { display: flex; align-items: center; gap: 4px; }
+.landClose { display: grid; flex: none; width: 44px; height: 44px; padding: 0; place-items: center; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+.landPopover { display: grid; gap: 10px; padding: 14px 16px 16px; }
+.landPopover .landClose { position: absolute; top: 2px; right: 2px; z-index: 1; }
+.landPopover h3 { padding-right: 32px; }
+.noConditions { margin: auto; padding: 16px 0; color: var(--build-muted); font-size: .875rem; line-height: 1.7; text-align: center; white-space: pre-line; }
 @media (max-width: 767px) {
   .build[data-discovery] { padding: 12px 12px 0; border-inline: 0; border-radius: 0; }
   .build[data-discovery] .tabs { margin-inline: -12px; padding-inline: 12px; }
   .build[data-discovery] .trees { margin-inline: -12px; }
   .build[data-discovery] .bar { margin-inline: -12px; padding-inline: 12px; }
-  .build[data-map] { display: flex; flex-direction: column; height: max(440px, calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px))); padding: 0; border: 0; }
+  .build[data-map] { display: flex; flex-direction: column; height: max(560px, calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px))); padding: 0; border: 0; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .build[data-map] { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
-  .build[data-map] .head { position: absolute; inset: 180px 12px auto auto; z-index: 4; }
+  .build[data-map] .head { position: absolute; inset: 184px 10px auto auto; z-index: 4; }
   .build[data-map] .points { padding: 0; }
-  .build[data-map] :is(.pointsReset, .barShare) { display: grid; width: 48px; min-width: 0; min-height: 44px; padding: 0; place-items: center; background: var(--build-paper); }
-  .build[data-map] .barShare { position: absolute; top: 124px; right: 12px; z-index: 4; }
+  .build[data-map] :is(.pointsReset, .barShare) { display: grid; align-content: center; gap: 1px; width: 50px; min-width: 0; min-height: 50px; padding: 3px 0 0; place-items: center; background: var(--build-paper); font-size: .6875rem; line-height: 1.3; }
+  .build[data-map] .barShare { position: absolute; top: 126px; right: 10px; z-index: 4; }
   .build[data-map] :is(.pointsReset, .barShare):disabled { opacity: 1; color: var(--build-muted); }
   .build[data-map] :is(.resetIcon, .shareIcon) { display: block; }
-  .build[data-map] :is(.pointsLabel, .pointBalance, .resetLabel, .resetsLeft, .summary, .barShare > span, .applyWide) { display: none; }
+  .build[data-map] :is(.pointsLabel, .pointBalance, .resetsLeft, .summary, .applyWide) { display: none; }
   .build[data-map] .result { position: static; }
   .build[data-map] .map { flex: 1; min-height: 0; }
-  .build[data-map] .bar { position: static; border-top-width: 3px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0; padding: 8px 12px 12px; }
+  .build[data-map] .bar { position: static; border-top-width: 3px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 12px; min-height: 96px; margin: 0; padding: 6px 12px 10px; }
   .build[data-map] .bar > :last-child { grid-area: 1 / 2 / 3 / 3; align-self: center; min-height: 48px; padding-inline: 16px; }
-  .build[data-map] .bar:has(.counts) > :last-child { grid-area: 3 / 1 / 4 / 3; margin-top: 6px; }
-  .build[data-map] .bar:has(.counts) .barName, .build[data-map] .bar:has(.counts) :is(.raceTicker, .barHint) { grid-column: 1 / 3; }
   .build[data-map] .bar :is(.count, .counts) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .barName { display: block; justify-self: start; max-width: 100%; overflow: hidden; background: linear-gradient(transparent 60%, var(--build-mark) 60%); font-size: 1.0625rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
   .build[data-map] .barHint { display: block; grid-column: 1; margin-top: 4px; font-size: .75rem; }
-  .barName:not(:has(+ :is(.raceTicker, .barHint))) { grid-row: 1 / 3; align-self: center; }
+  .build[data-map] .bar[data-pending] { display: flex; align-items: center; }
+  .build[data-map] .bar > .takeActions { padding: 0; }
+  .bar[data-pending] .landInfo { flex: 1; gap: 1px; min-width: 0; }
+  .bar[data-pending] :is(.landDesc, .landDropped) { display: none; }
   .applyCount { display: inline; }
-  .build[data-map] .raceTicker { grid-column: 1; flex: none; min-height: 44px; margin-block: -6px -8px; border: 0; }
-  .build[data-map] .raceTicker em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1280px) {
   .build[data-map], .build[data-map] .result { display: contents; }
-  .build[data-map] .head { grid-area: 2 / 1; flex-wrap: wrap; gap: 6px 10px; }
+  .build[data-map] .head { grid-area: 2 / 1; z-index: 1; align-self: start; justify-self: end; margin: 12px; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .build[data-map] .points { width: 100%; padding: 0; }
-  .build[data-map] .pointsReset { margin-inline-start: auto; }
+  .build[data-map] .points { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 0 6px; padding: 0; }
+  .build[data-map] .pointsReset { grid-column: 1 / 3; justify-self: end; }
   .build[data-map] .map { grid-area: 1 / 2 / 6 / 3; align-self: stretch; min-height: 0; margin: 0; overflow: hidden; border: 1.5px solid var(--build-edge); border-radius: 14px; background: var(--build-paper); }
-  .build[data-map] .summary { grid-area: 3 / 1; }
+  .build[data-map] .summary { grid-area: 2 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 14px 12px; overflow-y: auto; border: 1.5px solid var(--service-card-border); }
+  .build[data-map] .buildName { align-self: flex-start; max-width: 11rem; margin-bottom: 34px; }
   .build[data-map] .bar { grid-area: 5 / 3; }
   .build[data-map] .bar :is(.count, .counts) { display: none; }
-  .build[data-map] .starInvestmentPanel { position: absolute; right: auto; bottom: 60px; left: 0; width: var(--build-side); max-height: calc(100% - 60px); translate: none; }
 }
 .build[data-map] .sheet { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .build[data-map] .sheet { border-width: 3px; border-radius: 0; }
@@ -456,8 +447,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .landHeader b { font-size: .9375rem; }
   .landHeader select { padding-inline: 2px; }
 }
-.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .landHeader select { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
-:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .landHeader select { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
-.starCountChange { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 8px; color: var(--build-muted); font-size: .9375rem; }
+.build[data-map] :is(.bar, .head, .sheet) :global(.service-button), .build[data-map] > .result > .barShare, .landHeader select { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
+:global(.dark) .build[data-map] :is(.bar, .head, .sheet) :global(.service-button), :global(.dark) .build[data-map] > .result > .barShare, :global(.dark) .landHeader select { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
+.starCountChange { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--build-muted); font-size: .9375rem; }
+.starCountChange span { white-space: nowrap; }
 .starCountChange b { color: var(--build-ink); font-size: 1.25rem; }
-.starInvestmentBalance { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 9px 12px; background: var(--build-mark); border: 1px solid var(--build-edge); border-radius: 7px; font-size: .875rem; }

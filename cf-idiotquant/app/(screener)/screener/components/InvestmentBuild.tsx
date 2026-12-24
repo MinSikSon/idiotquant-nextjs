@@ -94,7 +94,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft }: {
+    applyLabel, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingBar }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     countFor: (build: Build, full?: ConditionId) => number | null;
@@ -118,6 +118,9 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     editor?: BuildEditorOptions;
     map?: (select: (id: ConditionId) => void) => ReactNode;
     pendingLeft?: number;
+    conditions?: ReactNode;
+    stocks?: ReactNode;
+    pendingBar?: ReactNode;
 }) {
     const defaults = useTranslations('investmentBuild');
     const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
@@ -289,6 +292,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
+    const shareButton = <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{map && (copied ? <Check size={20} aria-hidden="true" className={styles.shareIcon} /> : <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />)}<span>{copied ? t('copied') : t('share')}</span></button>;
+
     return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-map={map ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
@@ -392,26 +397,27 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
         <div ref={guideStep === 2 ? scrollToSpot : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
             <div className={styles.summary}>
-                <span className={styles.label}>{t('buildName')}</span>
+                <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
-                <ol className={styles.funnel} aria-label={t('funnel')}>
+                {conditions || <ol className={styles.funnel} aria-label={t('funnel')}>
                     {funnel.map(step => <li key={step.label}>
                         <span>{step.label}</span>
                         <i aria-hidden="true"><b style={{ width: `${total && step.count !== null ? (step.count / total) * 100 : 0}%` }} /></i>
                         <span className="tabular-nums">{shown(step.count)}</span>
                     </li>)}
-                </ol>
+                </ol>}
             </div>
-            <div className={styles.bar}>
+            {stocks}
+            {pendingBar ? <>{pendingBar}{shareButton}</> : <div className={styles.bar}>
                 {map && <strong className={styles.barName}>{buildName}</strong>}
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} onClick={() => void share()}>{map && (copied ? <Check size={20} aria-hidden="true" className={styles.shareIcon} /> : <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />)}<span>{copied ? t('copied') : t('share')}</span></button>
+                {shareButton}
                 <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked}
-                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyCount}</span></> : applyLabel ?? t('apply')}</button>
-            </div>
+                    onClick={() => onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></> : applyLabel ?? t('apply')}</button>
+            </div>}
         </div>
 
         {skill && <>
