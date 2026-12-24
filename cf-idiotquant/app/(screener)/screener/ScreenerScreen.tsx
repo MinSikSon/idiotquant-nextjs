@@ -1443,7 +1443,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
 
     return (
         <Tooltip.Provider delayDuration={300}>
-        <div ref={restoreScroll} id="screener-page" className={cn(styles.page, "landing-style-page min-h-screen bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
+        <div ref={restoreScroll} id="screener-page" className={cn(styles.page, "landing-style-page min-h-[calc(100dvh-var(--navigation-h,48px))] bg-surface-canvas dark:bg-surface-dark-canvas text-neutral-900 dark:text-neutral-100")}>
             <ToastContainer toasts={toasts} onRemove={removeToast} />
 
             <PageHeader
