@@ -40,7 +40,7 @@ export default async function ResearchPaywall({ path, access, searchParams }: {
     searchParams: Record<string, string | string[] | undefined>;
 }) {
     const t = await getTranslations("common.paywall");
-    const featureKey = (path === "/screener/legacy" ? "screener" : path.slice(1)) as "search" | "screener" | "analyze" | "compare" | "backtest";
+    const featureKey = (path === "/screener/legacy" ? "screener" : path.slice(1)) as "search" | "screener" | "analyze" | "compare";
     const stockAnalysis = path === "/search" || path === "/analyze";
     const feature = { title: t(`features.${featureKey}.title`), description: t(`features.${featureKey}.description`) };
     const title = stockAnalysis ? t("stockAnalysis") : feature.title;

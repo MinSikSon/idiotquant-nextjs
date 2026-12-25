@@ -93,12 +93,6 @@ export const checkScanDailyDate: any = async (date: string) => {
 export const getScanDailyByTicker = async (ticker: string, limit = 30) =>
     getAlgorithmTradeRequest(`/scan/daily/ticker/${encodeURIComponent(ticker)}?limit=${limit}`);
 
-export const getScanDailyAll = async (date: string) =>
-    getAlgorithmTradeRequest(`/scan/daily?date=${encodeURIComponent(date)}&strategy=all&limit=2500`);
-
-export const getPortfolioSimulation = async (startDate: string, strategy: string) =>
-    getAlgorithmTradeRequest(`/scan/portfolio?start_date=${encodeURIComponent(startDate)}&strategy=${encodeURIComponent(strategy)}`);
-
 export const getPortfolioOverview = async (strategy: string) =>
     getAlgorithmTradeRequest(`/scan/portfolio/overview?strategy=${encodeURIComponent(strategy)}`);
 

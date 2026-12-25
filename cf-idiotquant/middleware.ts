@@ -59,7 +59,6 @@ export default auth((req: any) => {
         path === "/ads.txt" ||
         path === "/" ||
         path === "/search" ||
-        path === "/mailing/onboarding" ||
         path === "/mailing" ||
         path === "/api/screener-trial" ||
         path === "/quant" ||

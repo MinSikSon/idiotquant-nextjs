@@ -89,7 +89,6 @@ const MOBILE_PAGE_TITLES: Pick<NavItem, "href" | "exact" | "message">[] = [
   { href: "/profile", message: "account" },
   { href: "/login", message: "signIn" },
   { href: "/search", message: "search" },
-  { href: "/backtest", message: "backtest" },
   { href: "/algorithm-trade", message: "algorithmTrade" },
   { href: "/quant", message: "quant" },
   { href: "/share", message: "share" },

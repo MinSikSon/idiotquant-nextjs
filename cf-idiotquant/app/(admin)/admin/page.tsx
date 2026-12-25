@@ -80,7 +80,6 @@ export default function AdminPage() {
   const stats = [
     { label: t("totalMembers"), value: users.length },
     { label: t("proPlan"), value: users.filter(u => u.plan === "pro").length },
-    { label: t("business"), value: users.filter(u => u.plan === "business").length },
     { label: t("admins"), value: users.filter(u => u.role === "admin").length },
   ];
   const links = [
