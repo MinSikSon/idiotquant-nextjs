@@ -4,13 +4,17 @@ export type PastChange =
     | { kind: 'unclear' | 'gone' };
 export type PastPrices = { was: number; now: number | null; converted: boolean };
 export type PastPick = { ticker: string; name: string } & PastPrices & PastChange;
-export type PastStop = { month: string; from: string; to: string } & (
-    | { kind: 'visited'; found: number; picks: PastPick[]; average: number | null; everyone: number | null }
-    | { kind: 'skipped'; missing: string[] });
+type Visit = { kind: 'visited'; found: number; picks: PastPick[]; everyone: number | null };
+type Skip = { kind: 'skipped'; missing: string[] };
+export type RecordedStop = { month: string; from: string; to: string } & (Visit | Skip);
+export type PastStop = { month: string; from: string; to: string } & ((Visit & { average: number | null }) | Skip);
 export type ComparedStop = Extract<PastStop, { kind: 'visited' }> & { average: number; everyone: number };
 export type CurvePoint = { date: string; picks: number; everyone: number };
 
 export const PAST_MONTHS = 6;
+export const PICK_SIZES = [3, 5, 10, 20, 30] as const;
+export type PickSize = typeof PICK_SIZES[number];
+export const MOST_PICKS = Math.max(...PICK_SIZES);
 const WON_PER_CAP = 1e8;
 const DERIVED_SHARE_ERROR = .03, RECORDED_SHARE_ERROR = .001;
 const MERGED_BELOW = .9, SPLIT_FROM = 1.5;
@@ -49,6 +53,12 @@ export function meanChange(results: PastChange[]) {
     return changes.length ? changes.reduce((sum, change) => sum + change, 0) / changes.length : null;
 }
 
+export function holding(stop: RecordedStop, size: PickSize): PastStop {
+    if (stop.kind === 'skipped') return stop;
+    const picks = stop.picks.slice(0, size);
+    return { ...stop, picks, average: meanChange(picks) };
+}
+
 export const isCompared = (stop: PastStop): stop is ComparedStop => stop.kind === 'visited' && stop.average !== null && stop.everyone !== null;
 
 export function pastCurve(stops: PastStop[]): CurvePoint[][] {
@@ -65,9 +75,11 @@ export function pastCurve(stops: PastStop[]): CurvePoint[][] {
     return runs;
 }
 
+const shown = (change: number) => Math.round(change * 1000);
+export const beatEveryone = ({ average, everyone }: ComparedStop) => shown(average) > shown(everyone);
+
 export type PastVerdict = 'upMore' | 'upAgainst' | 'downLess' | 'upLess' | 'downMore' | 'downAgainst' | 'same';
 export function pastVerdict({ average, everyone }: ComparedStop): PastVerdict {
-    const shown = (change: number) => Math.round(change * 1000);
     if (shown(average) === shown(everyone)) return 'same';
     if (average > everyone) return average < 0 ? 'downLess' : everyone < 0 ? 'upAgainst' : 'upMore';
     return average >= 0 ? 'upLess' : everyone > 0 ? 'downAgainst' : 'downMore';

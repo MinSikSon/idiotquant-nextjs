@@ -108,7 +108,7 @@ export function discoveryTranslator(locale: MailingLocale): BuildTranslate {
     return (key, values) => discovery.has(key as never) ? (discovery as unknown as BuildTranslate)(key, values) : fallback(key, values);
 }
 
-export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: DiscoveryRecipe, locale: MailingLocale = "ko") {
+export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: DiscoveryRecipe, locale: MailingLocale = "ko", size = MAILING_PICKS_PER_MARKET) {
     const recipe = discoveryRecipeFor(country, saved);
     const t = discoveryTranslator(locale);
     const words = buildWords(t, country);
@@ -117,7 +117,7 @@ export function screenerMailingPicks(rows: ScanRow[], country: Market, saved: Di
     const strategies: Record<string, { label: string }> = { ko, en, ja }[locale].strategies;
     return {
         count: total,
-        stocks: ranked.slice(0, MAILING_PICKS_PER_MARKET).map(({ row, score, reasons }) =>
+        stocks: ranked.slice(0, size).map(({ row, score, reasons }) =>
             ({ ticker: String(row.ticker), name: stockName(row, country, locale), score, reasons })),
         screener: `/screener?r=${discoveryCode(country, recipe)}`,
         name: recipeTitle(recipe, t, id => strategies[id]?.label ?? id),

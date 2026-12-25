@@ -1,7 +1,7 @@
 import { discoveryRecipeFor, KEYSTONES, readDiscoveryCode, recipeConditions, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import type { ConditionId } from "@/app/(screener)/screener/build";
 import { buildWords } from "@/app/(screener)/screener/buildWords";
-import { lastScanDay, meanChange, PAST_MONTHS, pastChange, pastPrices, type PastStop, type ScanStock } from "@/lib/pastTrip";
+import { lastScanDay, meanChange, MOST_PICKS, PAST_MONTHS, pastChange, pastPrices, type RecordedStop, type ScanStock } from "@/lib/pastTrip";
 import { discoveryTranslator, loadMailingScan, screenerMailingPicks, type MailingLocale } from "@/lib/server/mailingScan";
 
 const RECORDED_IN: Partial<Record<ConditionId, string>> = {
@@ -32,24 +32,24 @@ export function unrecordedConditions(rows: ScanStock[], recipe: DiscoveryRecipe,
     return recipe.keystone && !recorded(KEYSTONES[recipe.keystone].boost) ? [t(`keystones.${recipe.keystone}.name`), ...missing] : missing;
 }
 
-export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], latest: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale): PastStop | null {
+export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], latest: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale): RecordedStop | null {
     const recipe = discoveryRecipeFor("KR", saved), from = lastScanDay(before), to = lastScanDay(after);
     if (!from || to <= from) return null;
     const missing = unrecordedConditions(before, recipe, locale);
     if (missing.length) return { month, from, to, kind: "skipped", missing };
     const now = new Map(before.map(row => [String(row.ticker), row])), later = new Map(after.map(row => [String(row.ticker), row]));
     const latestOf = new Map(latest.map(row => [String(row.ticker), row]));
-    const { count, stocks } = screenerMailingPicks(before, "KR", recipe, locale);
+    const { count, stocks } = screenerMailingPicks(before, "KR", recipe, locale, MOST_PICKS);
     const picks = stocks.map(({ ticker, name }) => ({
         ticker, name, ...pastPrices(now.get(ticker)!, later.get(ticker), latestOf.get(ticker)), ...pastChange(now.get(ticker)!, later.get(ticker)),
     }));
     return {
-        month, from, to, kind: "visited", found: count, picks, average: meanChange(picks),
+        month, from, to, kind: "visited", found: count, picks,
         everyone: meanChange(before.map(row => pastChange(row, later.get(String(row.ticker))))),
     };
 }
 
-export async function pastStop(month: string, code: string, locale: MailingLocale): Promise<PastStop | null | undefined> {
+export async function pastStop(month: string, code: string, locale: MailingLocale): Promise<RecordedStop | null | undefined> {
     const recipe = readDiscoveryCode(code)?.recipe;
     const months = recipe ? await pastMonths() : [];
     const index = months.indexOf(month);
