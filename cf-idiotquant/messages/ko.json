@@ -3647,7 +3647,6 @@
       "unregistered": "미등록",
       "keyStatus": "API 키 {status} · {time} KST 기준",
       "today": "오늘 {count}회",
-      "used": "제한 집계 {count}회 사용",
       "limit": "한도 {count}회",
       "remaining": "<number>{count}</number>회 남음",
       "criteria": "호출 집계 기준",
@@ -3656,7 +3655,17 @@
       "hourly": "시간별 호출 내역 (KST)",
       "hourStart": "시간대 시작",
       "callCount": "호출 수",
-      "none": "집계 기간 내 호출 기록이 없습니다."
+      "none": "집계 기간 내 호출 기록이 없습니다.",
+      "rebuild": {
+        "title": "1~5월 기록 만들기",
+        "done": "<number>{done}</number>/ {total}종목",
+        "collecting": "만드는 중",
+        "resting": "OpenDART 호출을 스캔·분석에 양보하고 쉬는 중",
+        "checking": "다 만들고 확인 대기 · 앱에는 아직 안 보임",
+        "published": "앱에 실림",
+        "updated": "마지막 처리 {time}",
+        "earliestEnd": "빨라도 {time}에 끝남"
+      }
     },
     "billing": {
       "management": {

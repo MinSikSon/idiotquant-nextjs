@@ -16,7 +16,7 @@
 
 .panel { overflow: hidden; border: 1.5px solid var(--service-edge); border-radius: 6px; background: var(--service-panel); }
 .panel h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.025em; }
-.panel p, .panel dt, .body { color: var(--service-muted); font-size: .8125rem; }
+.panel p, .panel dt, .body, .part { color: var(--service-muted); font-size: .8125rem; }
 .panel [role="alert"] { color: var(--service-error); }
 .panel svg { flex-shrink: 0; }
 .panel :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
@@ -46,6 +46,8 @@
 .panel progress::-webkit-progress-value { background: var(--service-action); }
 .panel progress::-moz-progress-bar { background: var(--service-action); }
 .panel details { border-top: 1px solid var(--hairline); }
+.part { padding: 12px var(--inset); border-top: 1px solid var(--hairline); }
+.part h3 { margin-bottom: 6px; color: var(--service-ink); font-size: .875rem; font-weight: 700; }
 .panel summary { min-height: 44px; font-size: .8125rem; font-weight: 600; cursor: pointer; list-style: none; }
 .panel summary::-webkit-details-marker { display: none; }
 .panel details[open] svg { rotate: 180deg; }
