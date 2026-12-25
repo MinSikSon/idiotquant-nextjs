@@ -18,7 +18,6 @@ import { Changes, percent } from './Changes';
 import { Ground, Road, type Traveler } from './ExpeditionRoad';
 import { MailingPage, type MailingSettings } from './MailingPage';
 import { Conditions, PastTrip } from './PastTrip';
-import { Camp } from './TimeScene';
 import { WoodSheet, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
@@ -71,7 +70,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const sword = swordImage(heroSword(attendance?.level ?? 1).level);
     const traveler = (portrait: string): Traveler => ({ portrait, sword });
     const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US', destination = pastOpen ? chosen : 'future';
-    const awake = empty ? t('past.dream.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.dream.blocked') : null;
+    const awake = empty ? t('past.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.blocked') : null;
 
     const show = (next: View) => { setError(null); setView(next); };
     const close = () => { setOpen(false); show({ kind: 'now' }); onSettled(); };
@@ -116,8 +115,8 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         };
         if (trip) return {
             title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip))} />,
-            footer: <button type="button" className={`${land.pixelButton} ${styles.dream}`} disabled={!!awake} onClick={goPast}>
-                <Camp /><span>{t('past.dream.go')}{awake && <small>{awake}</small>}</span>{!awake && <em>{t('past.practice')}</em>}
+            footer: <button type="button" className={`${land.pixelButton} ${styles.traveler}`} disabled={!!awake} onClick={goPast}>
+                <i aria-hidden="true"><img alt="" src={geared(recipe)} /></i><span>{t('past.past')}<small>{awake ?? t('past.atCastle')}</small></span>{!awake && <em>{t('past.practice')}</em>}
             </button>,
         };
         return {
@@ -163,7 +162,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             <span><strong>{headline}</strong><small>{trip.home ? t('receive') : t('remaining', { days: trip.days - trip.day })}</small></span>
             <Road day={trip.day} traveler={traveler(portraitOf(trip))} />
         </button>}
-        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword} sleeper={trip && portraitOf(trip)} onClose={close}
+        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword} away={!!trip} onClose={close}
             onFinish={() => { show({ kind: 'now' }); if (!trip) void depart(); }} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>

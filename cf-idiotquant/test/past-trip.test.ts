@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { pastChange, pastCurve, pastPrices, pastVerdict, type ComparedStop, type PastStop } from '../lib/pastTrip.ts';
+import { beatEveryone, holding, pastChange, pastCurve, pastPrices, pastVerdict, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -9,6 +9,11 @@ const stock = (day: string, price: number, count: number | null, extra: object =
 const stop = (month: string, from: string, to: string, average: number | null, everyone = 0): PastStop =>
     ({ month, from, to, kind: 'visited', found: 5, picks: [], average, everyone });
 const near = (actual: number | null | undefined, expected: number) => assert.ok(actual !== null && actual !== undefined && Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
+const held = (visited: RecordedStop, size: PickSize) => {
+    const result = holding(visited, size);
+    assert.ok(result.kind === 'visited');
+    return result;
+};
 const CHEAP = takeStar(PROGRESSION_RECIPE, 'pbr.1', 60, 'KR');
 
 test('주식 수가 그대로면 주가로 비교하고, 나뉘거나 합쳐지면 시가총액으로 비교한다', () => {
@@ -69,9 +74,28 @@ test('그 달의 기록으로 고른 종목과 전체 종목을 다음 기록까
     const visited = visitMonth('2026-08', rows('20260831', [100, 200, 400]), rows('20260930', [110, 200, 380]), [], CHEAP, 'ko');
     assert.ok(visited?.kind === 'visited');
     assert.deepEqual([visited.from, visited.to, visited.found, visited.picks.map(pick => pick.name)], ['20260831', '20260930', 1, ['0전자']]);
-    near(visited.average, .1);
+    near(held(visited, 5).average, .1);
     near(visited.everyone, (.1 + 0 - .05) / 3);
     assert.equal(visitMonth('2026-08', rows('20260831', [100]), rows('20260831', [110]), [], CHEAP, 'ko'), null);
+});
+
+test('담을 종목 수를 바꾸면 순위 앞에서부터 그만큼만 평균을 내고, 모자라면 있는 만큼 담는다', () => {
+    const many = (day: string, change: (index: number) => number) => rows(day, Array.from({ length: 40 }, (_, index) => 100 * (1 + change(index))), { pbr: .3 });
+    const visited = visitMonth('2026-08', many('20260831', () => 0), many('20260930', index => index / 100), [], CHEAP, 'ko');
+    assert.ok(visited?.kind === 'visited');
+    assert.deepEqual([visited.found, visited.picks.length], [40, 30]);
+    const changes = visited.picks.map(pick => 'change' in pick ? pick.change : NaN), mean = (count: number) => changes.slice(0, count).reduce((sum, change) => sum + change, 0) / count;
+    for (const size of [3, 5, 10, 20, 30] as const) {
+        assert.equal(held(visited, size).picks.length, size);
+        near(held(visited, size).average, mean(size));
+    }
+    const few = { ...visited, picks: visited.picks.slice(0, 4) };
+    near(held(few, 30).average, mean(4));
+});
+
+test('적힌 수익률이 같으면 전체보다 나은 달로 세지 않는다', () => {
+    const compared = (average: number, everyone: number) => beatEveryone(stop('2026-06', 'a', 'b', average, everyone) as ComparedStop);
+    assert.deepEqual([compared(.0124, .0121), compared(.013, .012), compared(.011, .012)], [false, true, false]);
 });
 
 test('기록하지 않던 조건을 쓰는 빌드는 그 달을 지나치고 어떤 조건인지 알린다', () => {
@@ -104,7 +128,7 @@ test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한
     asked.length = 0;
     const last = await pastStop('2026-11', code, 'ko');
     assert.ok(last?.kind === 'visited' && last.to === '20261211');
-    near(last.average, .3);
+    near(held(last, 5).average, .3);
     assert.deepEqual(asked.toSorted(), ['/scan/daily', '/scan/months', '/scan/months/2026-11']);
     asked.length = 0;
     await pastStop('2026-10', code, 'ko');

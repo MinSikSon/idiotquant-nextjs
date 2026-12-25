@@ -4,7 +4,7 @@ import type { HeroForm, HeroSkillId, SkillTier } from './skills';
 
 export type HeroGear = Readonly<Record<HeroSkillId, SkillTier>>;
 
-export const PORTRAIT = { width: 24, height: 30, top: 9 };
+const PORTRAIT = { width: 24, height: 30, top: 9 };
 const FIGURE = { width: 34, height: 40 };
 const CROWN_DROP = [2, 1, -1];
 
