@@ -1,7 +1,7 @@
 import { discoveryRecipeFor, KEYSTONES, readDiscoveryCode, recipeConditions, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import type { ConditionId } from "@/app/(screener)/screener/build";
 import { buildWords } from "@/app/(screener)/screener/buildWords";
-import { lastScanDay, meanChange, PAST_MONTHS, pastChange, type PastStop, type ScanStock } from "@/lib/pastTrip";
+import { lastScanDay, meanChange, PAST_MONTHS, pastChange, pastPrices, type PastStop, type ScanStock } from "@/lib/pastTrip";
 import { discoveryTranslator, loadMailingScan, screenerMailingPicks, type MailingLocale } from "@/lib/server/mailingScan";
 
 const RECORDED_IN: Partial<Record<ConditionId, string>> = {
@@ -32,14 +32,17 @@ export function unrecordedConditions(rows: ScanStock[], recipe: DiscoveryRecipe,
     return recipe.keystone && !recorded(KEYSTONES[recipe.keystone].boost) ? [t(`keystones.${recipe.keystone}.name`), ...missing] : missing;
 }
 
-export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale): PastStop | null {
+export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], latest: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale): PastStop | null {
     const recipe = discoveryRecipeFor("KR", saved), from = lastScanDay(before), to = lastScanDay(after);
     if (!from || to <= from) return null;
     const missing = unrecordedConditions(before, recipe, locale);
     if (missing.length) return { month, from, to, kind: "skipped", missing };
     const now = new Map(before.map(row => [String(row.ticker), row])), later = new Map(after.map(row => [String(row.ticker), row]));
+    const latestOf = new Map(latest.map(row => [String(row.ticker), row]));
     const { count, stocks } = screenerMailingPicks(before, "KR", recipe, locale);
-    const picks = stocks.map(({ ticker, name }) => ({ ticker, name, ...pastChange(now.get(ticker)!, later.get(ticker)) }));
+    const picks = stocks.map(({ ticker, name }) => ({
+        ticker, name, ...pastPrices(now.get(ticker)!, later.get(ticker), latestOf.get(ticker)), ...pastChange(now.get(ticker)!, later.get(ticker)),
+    }));
     return {
         month, from, to, kind: "visited", found: count, picks, average: meanChange(picks),
         everyone: meanChange(before.map(row => pastChange(row, later.get(String(row.ticker))))),
@@ -52,6 +55,8 @@ export async function pastStop(month: string, code: string, locale: MailingLocal
     const index = months.indexOf(month);
     if (!recipe || index < 0) return undefined;
     const next = months[index + 1];
-    const [before, after] = await Promise.all([monthlyScans<ScanStock>(`/${month}`), next ? monthlyScans<ScanStock>(`/${next}`) : loadMailingScan("KR", "member-mailing")]);
-    return visitMonth(month, before, after, recipe, locale);
+    const [before, latest, after = latest] = await Promise.all([
+        monthlyScans<ScanStock>(`/${month}`), loadMailingScan("KR", "member-mailing"), next ? monthlyScans<ScanStock>(`/${next}`) : undefined,
+    ]);
+    return visitMonth(month, before, after, latest, recipe, locale);
 }

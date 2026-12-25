@@ -1,9 +1,9 @@
 export type ScanStock = Record<string, unknown>;
 export type PastChange =
-    | { kind: 'price'; change: number }
-    | { kind: 'restated'; change: number; was: number; now: number }
+    | { kind: 'price' | 'restated'; change: number }
     | { kind: 'unclear' | 'gone' };
-export type PastPick = { ticker: string; name: string } & PastChange;
+export type PastPrices = { was: number; now: number | null; converted: boolean };
+export type PastPick = { ticker: string; name: string } & PastPrices & PastChange;
 export type PastStop = { month: string; from: string; to: string } & (
     | { kind: 'visited'; found: number; picks: PastPick[]; average: number | null; everyone: number | null }
     | { kind: 'skipped'; missing: string[] });
@@ -14,6 +14,7 @@ export const PAST_MONTHS = 6;
 const WON_PER_CAP = 1e8;
 const DERIVED_SHARE_ERROR = .03, RECORDED_SHARE_ERROR = .001;
 const MERGED_BELOW = .9, SPLIT_FROM = 1.5;
+const ROUNDING = .01;
 
 export const scanDay = (row: ScanStock) => String(row.period_end_date ?? row.scan_date ?? '').replaceAll('-', '');
 export const lastScanDay = (rows: ScanStock[]) => rows.reduce((last, row) => scanDay(row) > last ? scanDay(row) : last, '');
@@ -24,12 +25,21 @@ export function pastChange(before: ScanStock, after: ScanStock | undefined): Pas
     const price = Number(after.last_price) / Number(before.last_price), cap = Number(after.market_cap) / Number(before.market_cap), share = shares(after) / shares(before);
     if (![price, cap, share].every(ratio => Number.isFinite(ratio) && ratio > 0)) return { kind: 'gone' };
     const byPrice = { kind: 'price', change: price - 1 } as const;
-    const restated = { kind: 'restated', change: cap - 1, was: Number(before.last_price), now: Math.round(Number(before.market_cap) * WON_PER_CAP / shares(after)) } as const;
+    const restated = { kind: 'restated', change: cap - 1 } as const;
     const error = before.lstn_stcn && after.lstn_stcn ? RECORDED_SHARE_ERROR : DERIVED_SHARE_ERROR;
     if (Math.abs(share - 1) <= error || (share > MERGED_BELOW && share < SPLIT_FROM)) return byPrice;
     if (share <= MERGED_BELOW) return restated;
     const splitFit = -Math.log(price) / Math.log(share);
     return splitFit > .6 ? restated : splitFit < .4 ? byPrice : { kind: 'unclear' };
+}
+
+const atLatestShares = (row: ScanStock, latest: ScanStock | undefined) =>
+    Number(row.last_price) * (latest && pastChange(row, latest).kind === 'restated' ? shares(row) / shares(latest) : 1);
+
+export function pastPrices(before: ScanStock, after: ScanStock | undefined, latest: ScanStock | undefined): PastPrices {
+    const result = pastChange(before, after), later = result.kind === 'gone' ? null : atLatestShares(after!, latest);
+    const was = later !== null && 'change' in result ? later / (1 + result.change) : atLatestShares(before, latest);
+    return { was: Math.round(was), now: later === null ? null : Math.round(later), converted: Math.abs(was / Number(before.last_price) - 1) > ROUNDING };
 }
 
 export const changeIn = (result: PastChange) => 'change' in result ? result.change : null;

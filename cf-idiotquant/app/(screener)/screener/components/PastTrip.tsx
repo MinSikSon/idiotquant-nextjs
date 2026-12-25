@@ -62,12 +62,12 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
         return {
             title: home ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
             body: tab === 'month' ? <>
-                <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} disabled={index >= seen} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>
+                {home && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
                 <SeasonCalendar label={t('calendar', { month: monthName(stop.month) })} hero={hero} sword={sword} month={stop.month} onSwipe={step => visit(at + step)} />
                 <div className={styles.build}>
                     <span>{t('between', { from: dayName(stop.from), to: dayName(stop.to) })}</span>
                     <strong>{isCompared(stop) ? t(`verdict.${pastVerdict(stop)}`) : t(stop.kind === 'skipped' ? 'skipped' : stop.found ? 'incomparable' : 'nothing')}</strong>
-                    {isCompared(stop) ? <p>{t('summary', { picks: percent(stop.average), everyone: percent(stop.everyone) })}</p>
+                    {isCompared(stop) ? <dl className={styles.result}><div><dt>{t('picks')}</dt><dd>{percent(stop.average)}</dd></div><div><dt>{t('everyone')}</dt><dd>{percent(stop.everyone)}</dd></div></dl>
                         : <p>{stop.kind === 'skipped' ? t('missing', { conditions: stop.missing.join(' · ') }) : stop.everyone !== null && t('onlyEveryone', { everyone: percent(stop.everyone) })}</p>}
                 </div>
                 {stop.kind === 'visited' && <PastPicks picks={stop.picks} />}
@@ -86,11 +86,11 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
     };
     const { title, tabbed, body, action } = shown();
 
-    return <WoodSheet tall label={title} closeLabel={shared('close')} onClose={onClose}
+    return <WoodSheet tall tabsBeside={tabbed} label={title} closeLabel={shared('close')} onClose={onClose}
         tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all'] as const).map(item =>
             <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => setTab(item)}>{t(`tabs.${item}`)}</button>)}</div>}
         footer={action && <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>}>
-        <div ref={page} className={styles.trip}>{body}</div>
+        <div ref={page} className={styles.trip} data-view={tabbed && tab}>{body}</div>
     </WoodSheet>;
 }
 
@@ -100,12 +100,14 @@ export function Conditions({ conditions }: { conditions: string[] }) {
 
 function PastPicks({ picks }: { picks: PastPick[] }) {
     const t = useTranslations('expedition.past'), format = useFormatter();
+    const won = (price: number) => format.number(price);
     const left = picks.filter(pick => changeIn(pick) === null).length;
     return <>
         <Changes rows={picks.map(pick => ({
             market: 'KR', ticker: pick.ticker, name: pick.name, change: changeIn(pick), blank: t(pick.kind === 'unclear' ? 'unclear' : 'gone'),
-            note: pick.kind === 'restated' ? t('restated', { was: format.number(pick.was), now: format.number(pick.now) }) : pick.kind === 'unclear' ? t('unclearWhy') : pick.kind === 'gone' ? t('goneWhy') : undefined,
+            note: pick.kind === 'unclear' ? t('unclearWhy') : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) }),
         }))} />
         {left > 0 && left < picks.length && <p className={styles.quiet}>{t('averageFrom', { count: picks.length - left })}</p>}
+        {picks.some(pick => pick.converted) && <p className={styles.quiet}>{t('convertedWhy')}</p>}
     </>;
 }

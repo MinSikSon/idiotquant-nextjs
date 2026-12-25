@@ -10,9 +10,8 @@ export function Changes({ rows }: { rows: { market: string; ticker: string; name
     const t = useTranslations('expedition');
     const widest = Math.max(.01, ...rows.map(row => Math.abs(row.change ?? 0)));
     return <ul className={styles.changes}>{rows.map(row => <li key={`${row.market}:${row.ticker}`}>
-        <span>{row.name}{row.out && <small>{t('outNow')}</small>}</span>
+        <span>{row.name}{row.out && <small>{t('outNow')}</small>}{row.note && <small className={styles.note}>{row.note}</small>}</span>
         <i aria-hidden="true">{row.change !== null && <u data-down={row.change < 0 || undefined} style={{ width: `${Math.abs(row.change) / widest * 50}%` }} />}</i>
         <b>{row.change === null ? row.blank ?? t('noPrice') : percent(row.change)}</b>
-        {row.note && <p className={styles.note}>{row.note}</p>}
     </li>)}</ul>;
 }
