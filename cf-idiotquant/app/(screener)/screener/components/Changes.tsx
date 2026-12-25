@@ -6,9 +6,9 @@ export const percent = (change: number) => {
     return `${shown > 0 ? '+' : shown < 0 ? '−' : ''}${Math.abs(shown).toFixed(1)}%`;
 };
 
-export function Changes({ rows }: { rows: { market: string; ticker: string; name: string; change: number | null; out?: boolean; note?: string; blank?: string }[] }) {
+export function Changes({ rows, widest: shared }: { widest?: number; rows: { market: string; ticker: string; name: string; change: number | null; out?: boolean; note?: string; blank?: string }[] }) {
     const t = useTranslations('expedition');
-    const widest = Math.max(.01, ...rows.map(row => Math.abs(row.change ?? 0)));
+    const widest = shared || Math.max(.01, ...rows.map(row => Math.abs(row.change ?? 0)));
     return <ul className={styles.changes}>{rows.map(row => <li key={`${row.market}:${row.ticker}`}>
         <span>{row.name}{row.out && <small>{t('outNow')}</small>}{row.note && <small className={styles.note}>{row.note}</small>}</span>
         <i aria-hidden="true">{row.change !== null && <u data-down={row.change < 0 || undefined} style={{ width: `${Math.abs(row.change) / widest * 50}%` }} />}</i>

@@ -112,3 +112,21 @@ test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한
     assert.equal(await pastStop('2026-05', code, 'ko'), undefined);
     assert.equal(await pastStop('2026-11', 'nope', 'ko'), undefined);
 });
+
+test('최신 스캔에서 빠진 종목도 마지막 월별 기록의 주식수로 옛 주가를 고친다', async t => {
+    const previous = process.env.NEXT_PUBLIC_API_URL;
+    process.env.NEXT_PUBLIC_API_URL = 'https://market.example';
+    t.after(() => { if (previous === undefined) delete process.env.NEXT_PUBLIC_API_URL; else process.env.NEXT_PUBLIC_API_URL = previous; });
+    const row = (day: string, price: number, count: number) => ({ ...rows(day, [100])[0], last_price: price, lstn_stcn: count, market_cap: price * count / 1e8 });
+    const scans: Record<string, object[]> = {
+        '/scan/months/2026-08': [row('20260831', 100, 3e7)], '/scan/months/2026-09': [row('20260930', 100, 3e7)], '/scan/months/2026-11': [row('20261111', 300, 1e7)],
+        '/scan/daily': rows('', [1, 1]).slice(1).map(item => ({ ...item, scan_date: '20261211' })),
+    };
+    t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
+        const { pathname } = new URL(String(input));
+        return Response.json({ data: pathname === '/scan/months' ? ['2026-08', '2026-09', '2026-11'] : scans[pathname] });
+    });
+    const stop = await pastStop('2026-08', discoveryCode('KR', CHEAP), 'ko');
+    assert.ok(stop?.kind === 'visited');
+    assert.deepEqual(stop.picks.map(({ was, now, converted }) => ({ was, now, converted })), [{ was: 300, now: 300, converted: true }]);
+});

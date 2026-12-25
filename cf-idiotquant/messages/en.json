@@ -8255,8 +8255,6 @@
     "noLetters": "The first letter arrives after the first trading day.",
     "letterDay": "Day {day}",
     "watching": "Stocks on this trip",
-    "since": "Since departure",
-    "left": "Back in {days} trading days · Changes to your lands apply to the next trip",
     "homeTitle": "I'm back!",
     "homeText": "I wrote down how our {count} stocks did in the journal.",
     "receive": "Get the journal",
@@ -8268,11 +8266,9 @@
     "US": "US",
     "caution": "One week can't tell you whether a build is good.",
     "outNow": "No longer matches",
-    "read": "Done reading",
     "wear": "Wear this build again",
     "cannotWear": "The map has changed, so this build stays as a record only.",
     "noPrice": "Unavailable",
-    "grown": "Your hero has grown",
     "xp": "+{xp} XP",
     "levelUp": "Lv.{from} → Lv.{to} · +{points}P",
     "grownText": "Reading the journal gives the same XP whether prices rose or fell.",
@@ -8307,13 +8303,13 @@
     "loading": "Loading expedition news…",
     "wore": "Build worn",
     "tabs": {
-      "now": "Expedition",
+      "now": "Trip",
       "album": "Journals",
       "mail": "Email"
     },
     "noJournals": "Journals gather here after each expedition.",
     "past": {
-      "choose": "Choose where to go",
+      "choose": "Where to?",
       "past": "Travel to the past",
       "pastText": "Visit the last six months and see right away how the picks of the time did.",
       "onlyKr": "Only Korean-market builds can make this trip.",
@@ -8324,8 +8320,6 @@
         "past": "Leave for the past",
         "future": "Leave for the future"
       },
-      "waiting": "Visit the past while you wait",
-      "waitingText": "Visit the last six months with the build on your map.",
       "rewinding": "Rewinding to {month}",
       "skip": "Skip",
       "opening": "Opening the records…",
@@ -8380,6 +8374,14 @@
       "convertedPrices": "₩{was} → ₩{now} · adjusted",
       "price": "₩{was}",
       "convertedWhy": "“Adjusted” prices use the latest share count, because shares were merged or split."
-    }
+    },
+    "remaining": "{days} trading days left",
+    "letterOf": "Letter from day {day}",
+    "awayAverage": "Average so far",
+    "albumBetter": "Beat the index {better} of {total} times",
+    "albumSame": "Compared over the same {days} trading days.",
+    "mailTitle": "Morning email",
+    "readXp": "+{xp} XP for reading",
+    "gotXp": "You earned +{xp} XP"
   }
 }
