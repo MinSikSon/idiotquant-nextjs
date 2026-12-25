@@ -871,6 +871,8 @@
 .expeditionToggle em { position: absolute; top: -8px; right: -6px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--service-ink); color: var(--service-panel); font-size: .6875rem; font-style: normal; line-height: 18px; text-align: center; }
 .expeditionToggle[data-home] em { background: #c22f1c; color: #fff; }
 @media (min-width: 1280px) { .expeditionToggle { position: relative; justify-self: start; } }
+.discoveryPage .expeditionStatus { display: none; }
+@media (max-width: 767px) { .discoveryPage[data-map] .expeditionStatus { position: absolute; z-index: 4; top: 10px; left: 124px; right: 10px; display: grid; } }
 .discoveryPreview { display: none; }
 :global(.desktop-workspace):has(.discoveryPage[data-map]) { --desktop-workspace-width: 100%; }
 :global(.desktop-workspace):has(.discoveryPage[data-map]) :global(.navigation-header) :global(.navigation-main) { max-width: none; }

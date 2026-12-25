@@ -25,7 +25,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
     hero: string;
     sword: string;
     onClose: () => void;
-    onFuture: (() => void) | null;
+    onFuture: () => void;
 }) {
     const t = useTranslations('expedition.past'), shared = useTranslations('expedition'), format = useFormatter();
     const months = useClientQuery(loadMonths), known = months.result?.data;
@@ -79,7 +79,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
                 <PastTable stops={stops} seen={seen} onMonth={visit} />
                 <p className={styles.quiet}>{t('caution')}</p>
             </>,
-            action: home ? { label: onFuture ? t('toFuture') : shared('done'), primary: true, run: onFuture ?? onClose }
+            action: home ? { label: t('toFuture'), primary: true, run: onFuture }
                 : next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
                     : { label: t('comeHome'), primary: true, run: () => { setHome(true); setTab('all'); } },
         };

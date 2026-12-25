@@ -8255,8 +8255,6 @@
     "noLetters": "첫 거래일이 끝나면 첫 편지가 와요.",
     "letterDay": "{day}일째",
     "watching": "함께 떠난 종목",
-    "since": "떠난 뒤",
-    "left": "돌아올 때까지 {days}거래일 · 지금 땅을 바꾸면 다음 원정에 입어요",
     "homeTitle": "다녀왔어요!",
     "homeText": "함께 떠난 {count}종목이 어떻게 됐는지 일지에 적어 왔어요.",
     "receive": "일지 받기",
@@ -8268,11 +8266,9 @@
     "US": "미국",
     "caution": "한 주 결과만으로 좋은 빌드인지 알 수는 없어요.",
     "outNow": "지금은 조건 밖",
-    "read": "다 읽었어요",
     "wear": "이 빌드 다시 입기",
     "cannotWear": "지도가 바뀌어 이 빌드는 기록으로만 남아요.",
     "noPrice": "확인 불가",
-    "grown": "영웅이 자랐어요",
     "xp": "경험 +{xp}",
     "levelUp": "Lv.{from} → Lv.{to} · 포인트 +{points}P",
     "grownText": "주가가 오르든 내리든, 일지를 읽으면 똑같이 자라요.",
@@ -8313,7 +8309,7 @@
     },
     "noJournals": "원정을 다녀오면 일지가 여기에 모여요.",
     "past": {
-      "choose": "어디로 갈지 고르기",
+      "choose": "어디로 갈까요?",
       "past": "과거로 여행",
       "pastText": "지난 여섯 달에 들러 그때 고른 종목이 어떻게 됐는지 바로 봐요.",
       "onlyKr": "국내 빌드로만 다녀올 수 있어요.",
@@ -8324,8 +8320,6 @@
         "past": "과거로 떠나기",
         "future": "미래로 떠나기"
       },
-      "waiting": "기다리는 동안 과거로 여행",
-      "waitingText": "지금 지도의 빌드로 지난 여섯 달에 들러요.",
       "rewinding": "{month}로 되감는 중",
       "skip": "건너뛰기",
       "opening": "기록을 펼치는 중…",
@@ -8380,6 +8374,14 @@
       "convertedPrices": "{was} → {now}원 · 환산",
       "price": "{was}원",
       "convertedWhy": "‘환산’은 주식이 합쳐지거나 나뉘어 최근 상장주식수로 고친 주가예요."
-    }
+    },
+    "remaining": "{days}거래일 남음",
+    "letterOf": "{day}일째 편지",
+    "awayAverage": "떠난 뒤 평균",
+    "albumBetter": "{total}번 중 {better}번 지수보다 나았어요",
+    "albumSame": "같은 {days}거래일을 비교했어요.",
+    "mailTitle": "아침 메일",
+    "readXp": "읽으면 경험 +{xp}",
+    "gotXp": "경험 +{xp} 받았어요"
   }
 }

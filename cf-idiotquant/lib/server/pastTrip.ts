@@ -54,9 +54,10 @@ export async function pastStop(month: string, code: string, locale: MailingLocal
     const months = recipe ? await pastMonths() : [];
     const index = months.indexOf(month);
     if (!recipe || index < 0) return undefined;
-    const next = months[index + 1];
-    const [before, latest, after = latest] = await Promise.all([
-        monthlyScans<ScanStock>(`/${month}`), loadMailingScan("KR", "member-mailing"), next ? monthlyScans<ScanStock>(`/${next}`) : undefined,
-    ]);
-    return visitMonth(month, before, after, latest, recipe, locale);
+    const next = months[index + 1], newest = months[months.length - 1];
+    const before = monthlyScans<ScanStock>(`/${month}`), latest = loadMailingScan("KR", "member-mailing");
+    const after = next ? monthlyScans<ScanStock>(`/${next}`) : latest;
+    const recorded = newest === month ? before : newest === next ? after : monthlyScans<ScanStock>(`/${newest}`);
+    const scans = await Promise.all([before, after, recorded, latest]);
+    return visitMonth(month, scans[0], scans[1], [...scans[2], ...scans[3]], recipe, locale);
 }

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronUp, Tent } from 'lucide-react';
 import { updateAttendance } from '@/components/attendance';
 import { attendanceLevel, type AttendanceLevel } from '@/lib/attendance';
-import { EXPEDITION_DAYS, EXPEDITION_XP } from '@/lib/expedition';
+import { averageChange, EXPEDITION_DAYS, EXPEDITION_XP } from '@/lib/expedition';
 import type { ExpeditionJournalView, ExpeditionState, ExpeditionTripView } from '@/lib/expeditionView';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { readDiscoveryCode, recipeNodes, recipePoints, type DiscoveryRecipe } from '../discovery';
@@ -15,6 +15,7 @@ import { heroGear, heroSkills, heroStance, heroSword, type HeroForm } from '../l
 import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
 import { Changes, percent } from './Changes';
+import { Ground, Road, type Traveler } from './ExpeditionRoad';
 import { MailingPage, type MailingSettings } from './MailingPage';
 import { Conditions, PastTrip } from './PastTrip';
 import { WoodSheet, showFromRow } from './WoodSheet';
@@ -22,7 +23,7 @@ import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
-type View = { kind: 'now' } | { kind: 'past' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number } | { kind: 'grown'; xp: number; gained: number };
+type View = { kind: 'now' } | { kind: 'past' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number };
 type Tab = 'now' | 'album' | 'mail';
 type Destination = 'past' | 'future';
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
@@ -64,8 +65,10 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const [error, setError] = useState<string | null>(null);
     const state = updated && updated.userId === userId ? updated.state : result?.data;
     const trip = state?.trip ?? null, journals = state?.journals ?? [];
+    const headline = trip && (trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'));
     const journal = view.kind === 'journal' ? journals.find(item => item.id === view.id) : undefined;
-    const sword = swordImageFor(attendance);
+    const sword = swordImage(heroSword(attendance?.level ?? 1).level);
+    const traveler = (portrait: string): Traveler => ({ portrait, sword });
     const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US', destination = pastOpen ? chosen : 'future';
 
     const show = (next: View) => { setError(null); setView(next); };
@@ -98,7 +101,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
 
     const now = (): { title: string; body: ReactNode; footer?: ReactNode } => {
         if (!userId) return {
-            title: t('prepare'), body: <Prepare portrait={geared(recipe)} sword={sword} buildName={buildName} />,
+            title: t('prepare'), body: <Prepare traveler={traveler(geared(recipe))} buildName={buildName} />,
             footer: <Link className={`${land.pixelButton} ${land.primary} ${styles.link}`} href={`/login?${new URLSearchParams({ callbackUrl: '/screener?expedition=1' })}`}>{t('signIn')}</Link>,
         };
         if (!state) return {
@@ -106,49 +109,56 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
         };
         if (trip?.home) return {
-            title: t('homeTitle'), body: <><Portrait src={portraitOf(trip)} sword={sword} /><p>{t('homeText', { count: trip.picks.length })}</p></>,
+            title: t('homeTitle'), body: <Returned trip={trip} traveler={traveler(portraitOf(trip))} attendance={attendance} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
         };
-        if (trip) return { title: trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'), body: <Away trip={trip} sword={sword} onPast={pastOpen && !empty && !blocked ? goPast : null} /> };
+        if (trip) return { title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip))} /> };
         return {
-            title: t('prepare'), body: <><Portrait src={geared(recipe)} sword={sword} />
+            title: t(empty ? 'prepare' : 'past.choose'), body: <>
+                {empty ? <p>{t('empty')}</p> : <Destinations chosen={destination} pastOpen={pastOpen} traveler={traveler(geared(recipe))} onChoose={setChosen} />}
                 <div className={styles.build}><span>{t('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
-                {empty ? <p>{t('empty')}</p> : <Destinations chosen={destination} pastOpen={pastOpen} onChoose={setChosen} />}</>,
+            </>,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => destination === 'past' ? goPast() : void depart()}>{t(pending ? 'sending' : `past.leave.${destination}`)}</button>,
         };
     };
     const page = (): { title: string; tab?: Tab; body: ReactNode; footer?: ReactNode } => {
-        if (view.kind === 'grown') return {
-            title: t('grown'), body: <Grown portrait={geared(recipe)} sword={swordImageFor(attendanceLevel(view.xp))} {...view} />,
+        if (journal && grown) return {
+            title: t('journalTitle', { number: journal.number }),
+            body: <>
+                <Road day={EXPEDITION_DAYS} traveler={traveler(portraitOf(journal))} />
+                <Changes rows={journal.rows} />
+                <Summary journal={journal} />
+                <Growth attendance={attendanceLevel(grown.xp)} before={attendanceLevel(grown.xp - grown.gained)}>{t('gotXp', { xp: grown.gained })}</Growth>
+                <p className={styles.quiet}>{t('caution')}</p>
+            </>,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={close}>{t('done')}</button>,
         };
-        if (journal && grown) return {
-            title: t('journalTitle', { number: journal.number }), body: <Journal journal={journal} />,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => show({ kind: 'grown', ...grown })}>{t('read')}</button>,
-        };
-        const current = now();
         if (view.kind === 'mail') return {
-            title: current.title, tab: 'mail',
+            title: t('mailTitle'), tab: 'mail',
             body: <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
                 confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />,
         };
-        if (view.kind === 'album') return { title: current.title, tab: 'album', body: <Album journals={journals} pending={pending} onWear={item => void wear(item)}
+        if (view.kind === 'album') return { title: t('tabs.album'), tab: 'album', body: <Album journals={journals} pending={pending} onWear={item => void wear(item)}
                 resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} /> };
-        return { ...current, tab: 'now' };
+        return { ...now(), tab: 'now' };
     };
     const past = open && view.kind === 'past', shown = open && !past ? page() : null;
     const badge = trip && (trip.home ? '!' : `${trip.day}/${trip.days}`);
 
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
-            aria-label={`${t('open')}${trip ? ` · ${trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft')}` : ''}`} onClick={() => setOpen(true)}>
+            aria-label={`${t('open')}${headline ? ` · ${headline}` : ''}`} onClick={() => setOpen(true)}>
             <span className={screenerStyles.toolIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={screenerStyles.toolLabel}>{t('short')}</span>
             {badge && <em aria-hidden="true">{badge}</em>}
         </button>
-        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword()} onClose={close}
-            onFuture={trip || !state ? null : () => { show({ kind: 'now' }); void depart(); }} />}
-        {shown && <WoodSheet tall={view.kind === 'now' && !!state && !trip} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
+        {trip && <button type="button" className={`${screenerStyles.expeditionStatus} ${land.panel} ${styles.status}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <span><strong>{headline}</strong><small>{trip.home ? t('receive') : t('remaining', { days: trip.days - trip.day })}</small></span>
+            <Road day={trip.day} traveler={traveler(portraitOf(trip))} />
+        </button>}
+        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword} onClose={close}
+            onFuture={() => { show({ kind: 'now' }); void depart(); }} />}
+        {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
                 {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}
             </div>}>
@@ -157,75 +167,70 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     </>;
 }
 
-const swordImageFor = (attendance: AttendanceLevel | null) => () => swordImage(heroSword(attendance?.level ?? 1).level);
-
-function Portrait({ src, sword }: { src: string; sword: () => string }) {
-    return <div className={styles.portrait}><div className={land.figure} data-terrain="grass">
-        <img alt="" src={src} /><img alt="" className={land.sword} src={sword()} />
-    </div></div>;
-}
-
-function Prepare({ portrait, sword, buildName }: { portrait: string; sword: () => string; buildName: string }) {
+function Prepare({ traveler, buildName }: { traveler: Traveler; buildName: string }) {
     const t = useTranslations('expedition');
     return <>
-        <Portrait src={portrait} sword={sword} />
+        <div className={styles.town}><Ground terrain="town" lit traveler={traveler} /></div>
         <p className={styles.build}><span>{t('wearing')}</span><strong>{buildName}</strong></p>
         <p>{t('explain')} <strong>{t('returns', { days: EXPEDITION_DAYS })}</strong></p>
     </>;
 }
 
-function Destinations({ chosen, pastOpen, onChoose }: { chosen: Destination; pastOpen: boolean; onChoose: (destination: Destination) => void }) {
+function Destinations({ chosen, pastOpen, traveler, onChoose }: { chosen: Destination; pastOpen: boolean; traveler: Traveler; onChoose: (destination: Destination) => void }) {
     const t = useTranslations('expedition');
-    return <div role="group" aria-label={t('past.choose')} className={styles.places}>
-        <button type="button" className={styles.place} data-to="past" aria-pressed={chosen === 'past'} disabled={!pastOpen} onClick={() => onChoose('past')}>
-            <i aria-hidden="true" /><span><strong>{t('past.past')}</strong><small>{t(pastOpen ? 'past.pastText' : 'past.onlyKr')}</small></span><em>{t('past.practice')}</em>
-        </button>
-        <button type="button" className={styles.place} data-to="future" aria-pressed={chosen === 'future'} onClick={() => onChoose('future')}>
-            <i aria-hidden="true" /><span><strong>{t('past.future')}</strong><small>{t('past.futureText', { days: EXPEDITION_DAYS })}</small></span><em>{t('xp', { xp: EXPEDITION_XP })}</em>
-        </button>
+    const places = [
+        { to: 'past', terrain: 'desert', text: t(pastOpen ? 'past.pastText' : 'past.onlyKr'), reward: t('past.practice') },
+        { to: 'future', terrain: 'grass', text: t('past.futureText', { days: EXPEDITION_DAYS }), reward: t('xp', { xp: EXPEDITION_XP }) },
+    ] as const;
+    return <div role="group" aria-label={t('past.choose')} className={styles.places}>{places.map(({ to, terrain, text, reward }) =>
+        <button key={to} type="button" className={styles.place} aria-pressed={chosen === to} disabled={to === 'past' && !pastOpen} onClick={() => onChoose(to)}>
+            <Ground terrain={terrain} lit={chosen === to} traveler={chosen === to ? traveler : undefined} />
+            <strong>{t(`past.${to}`)}</strong><small>{text}</small><em>{reward}</em>
+        </button>)}</div>;
+}
+
+function Away({ trip, traveler }: { trip: ExpeditionTripView; traveler: Traveler }) {
+    const t = useTranslations('expedition');
+    const [day, setDay] = useState(trip.day);
+    const letter = trip.letters.find(item => item.day === day);
+    const market = trip.picks[0].market, average = averageChange(trip.picks.filter(pick => pick.market === market).map(pick => pick.change));
+    const mixed = trip.picks.some(pick => pick.market !== market);
+    return <>
+        <Road day={trip.day} traveler={traveler} cell={(at, ground) =>
+            <button key={at} type="button" aria-pressed={at === day} disabled={at > trip.day} onClick={() => setDay(at)}>{ground}{t('letterDay', { day: at })}</button>} />
+        {letter ? <div className={styles.build} aria-live="polite"><span>{t('letterOf', { day })}</span><strong>{letter.title}</strong><span>{letter.text}</span></div> : <p className={styles.build}>{t('noLetters')}</p>}
+        <h3 className={styles.heading}>{t('watching')}{average !== null && <small>{mixed ? t('averageOf', { market: t(market) }) : t('awayAverage')} <b>{percent(average)}</b></small>}</h3>
+        <Changes rows={trip.picks} />
+        <div className={styles.worn}><p><span>{t('wore')}</span><strong>{trip.name}</strong></p><Conditions conditions={trip.conditions} /></div>
+    </>;
+}
+
+function Returned({ trip, traveler, attendance }: { trip: ExpeditionTripView; traveler: Traveler; attendance: AttendanceLevel | null }) {
+    const t = useTranslations('expedition');
+    return <>
+        <div className={styles.town}><Ground terrain="town" lit traveler={traveler} /></div>
+        <Road day={trip.day} />
+        <p className={styles.build}><strong>{t('homeText', { count: trip.picks.length })}</strong><span>{t('grownText')}</span></p>
+        {attendance && <Growth attendance={attendance}>{t('readXp', { xp: EXPEDITION_XP })}</Growth>}
+    </>;
+}
+
+function Growth({ attendance: { level, xp, need, points }, before, children }: { attendance: AttendanceLevel; before?: AttendanceLevel; children: ReactNode }) {
+    const t = useTranslations('expedition');
+    return <div className={styles.build}>
+        <p className={styles.level}><strong>Lv.{level}</strong><span className={land.growth} aria-hidden="true"><i style={{ width: `${need ? xp / need * 100 : 100}%` }} /></span><span>{need ? `${xp} / ${need}` : 'MAX'}</span></p>
+        <p className={styles.gained}><b>{children}</b>{before && level > before.level && <span>{t('levelUp', { from: before.level, to: level, points: points - before.points })}</span>}</p>
     </div>;
 }
 
-function Away({ trip, sword, onPast }: { trip: ExpeditionTripView; sword: () => string; onPast: (() => void) | null }) {
-    const t = useTranslations('expedition');
-    return <>
-        <Portrait src={portraitOf(trip)} sword={sword} />
-        <p className={styles.quiet}>{t('left', { days: trip.days - trip.day })}</p>
-        {trip.letters.length ? <ol className={styles.letters}>{trip.letters.toReversed().map(letter => <li key={letter.day}>
-            <small>{t('letterDay', { day: letter.day })}</small><strong>{letter.title}</strong><span>{letter.text}</span>
-        </li>)}</ol> : <p>{t('noLetters')}</p>}
-        <h3 className={styles.heading}>{t('watching')}<small>{t('since')}</small></h3>
-        <Changes rows={trip.picks} />
-        {onPast && <button type="button" className={styles.place} data-to="past" onClick={onPast}>
-            <i aria-hidden="true" /><span><strong>{t('past.waiting')}</strong><small>{t('past.waitingText')}</small></span><em>{t('past.practice')}</em>
-        </button>}
-    </>;
-}
+const isMixed = (journal: ExpeditionJournalView) => journal.rows.some(row => row.market !== journal.market);
 
-function Journal({ journal }: { journal: ExpeditionJournalView }) {
+function Summary({ journal }: { journal: ExpeditionJournalView }) {
     const t = useTranslations('expedition');
-    const mixed = journal.rows.some(row => row.market !== journal.market);
-    return <>
-        <p className={styles.build}><span>{t('wore')}</span><strong>{journal.name}</strong></p>
-        <Changes rows={journal.rows} />
-        <dl className={styles.summary}>
-            <dt>{mixed ? t('averageOf', { market: t(journal.market) }) : t('average')}</dt><dd>{journal.average === null ? t('noPrice') : percent(journal.average)}</dd>
-            {journal.index && <><dt>{journal.index.name}</dt><dd>{percent(journal.index.change)}</dd></>}
-        </dl>
-        <p className={styles.quiet}>{t('caution')}</p>
-    </>;
-}
-
-function Grown({ portrait, sword, xp, gained }: { portrait: string; sword: () => string; xp: number; gained: number }) {
-    const t = useTranslations('expedition');
-    const before = attendanceLevel(xp - gained), after = attendanceLevel(xp);
-    return <>
-        <Portrait src={portrait} sword={sword} />
-        <p className={styles.gain}>{t('xp', { xp: gained })}</p>
-        <p className={styles.level}><span>Lv.{after.level}</span><span className={land.growth} aria-hidden="true"><i style={{ width: `${after.need ? after.xp / after.need * 100 : 100}%` }} /></span><span>{after.need ? `${after.xp} / ${after.need}` : 'MAX'}</span></p>
-        {after.level > before.level && <p><strong>{t('levelUp', { from: before.level, to: after.level, points: after.points - before.points })}</strong></p>}
-        <p className={styles.quiet}>{t('grownText')}</p>
-    </>;
+    return <dl className={styles.summary}>
+        <dt>{isMixed(journal) ? t('averageOf', { market: t(journal.market) }) : t('average')}</dt><dd>{journal.average === null ? t('noPrice') : percent(journal.average)}</dd>
+        {journal.index && <><dt>{journal.index.name}</dt><dd>{percent(journal.index.change)}</dd></>}
+    </dl>;
 }
 
 function Album({ journals, pending, resetsFor, onWear }: {
@@ -237,21 +242,31 @@ function Album({ journals, pending, resetsFor, onWear }: {
     const t = useTranslations('expedition');
     const [read, setRead] = useState<number | null>(null);
     if (!journals.length) return <p>{t('noJournals')}</p>;
-    return <ul className={styles.album}>{journals.map(journal => {
+    const compared = journals.flatMap(({ average, index }) => average === null || !index ? [] : [{ average, index: index.change }]);
+    const widest = Math.max(...compared.flatMap(({ average, index }) => [Math.abs(average), Math.abs(index)]));
+    return <>
+    {compared.length > 0 && <p className={styles.build}><strong>{t('albumBetter', { total: compared.length, better: compared.filter(({ average, index }) => average > index).length })}</strong><span>{t('albumSame', { days: EXPEDITION_DAYS })}</span></p>}
+    <ul className={styles.album}>{journals.map(journal => {
         const reading = journal.id === read, Chevron = reading ? ChevronUp : ChevronDown;
         const left = journal.build && resetsFor(journal.build);
         return <li key={journal.id}>
-            <button type="button" className={styles.row} aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
-                <img alt="" src={portraitOf(journal)} />
-                <span><strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small></span>
-                <b>{journal.average === null ? t('noPrice') : percent(journal.average)}</b><Chevron size={18} aria-hidden="true" />
-            </button>
+            <div className={styles.entry}>
+                <button type="button" aria-expanded={reading} onClick={() => setRead(reading ? null : journal.id)}>
+                    <strong>{t('journalTitle', { number: journal.number })}</strong><small>{journal.name}</small><Chevron size={18} aria-hidden="true" />
+                </button>
+                <Changes widest={widest} rows={[
+                    { market: journal.market, ticker: 'expedition', name: isMixed(journal) ? t(journal.market) : t('short'), change: journal.average },
+                    ...journal.index ? [{ market: journal.market, ticker: 'index', name: journal.index.name, change: journal.index.change }] : [],
+                ]} />
+            </div>
             {reading && <div ref={showFromRow} className={styles.journal}>
-                <Journal journal={journal} />
+                <Changes rows={journal.rows} />
                 <Conditions conditions={journal.conditions} />
                 {!journal.build ? <p>{t('cannotWear')}</p> : left !== null && <p>{t('wearCost', { left })}</p>}
                 {journal.build && <button type="button" className={land.pixelButton} disabled={pending || left === 0} onClick={() => onWear(journal.build!)}>{t('wear')}</button>}
             </div>}
         </li>;
-    })}</ul>;
+    })}</ul>
+    <p className={styles.quiet}>{t('caution')}</p>
+    </>;
 }
