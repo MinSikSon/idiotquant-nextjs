@@ -6,7 +6,7 @@ import { changeIn, isCompared, pastCurve, pastVerdict, type PastPick, type PastS
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { Changes, percent } from './Changes';
 import { dateOf, PastCurve, PastTable } from './PastCurve';
-import { ClockTravel, prefersStill, SeasonCalendar } from './TimeScene';
+import { ClockTravel, FallAsleep, prefersStill, SeasonCalendar } from './TimeScene';
 import { WoodSheet } from './WoodSheet';
 import land from './land.module.css';
 import styles from './expedition.module.css';
@@ -18,20 +18,22 @@ const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) =
 };
 const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
 
-export function PastTrip({ code, buildName, conditions, hero, sword, onClose, onFuture }: {
+export function PastTrip({ code, buildName, conditions, hero, sword, sleeper, onClose, onFinish }: {
     code: string;
     buildName: string;
     conditions: string[];
     hero: string;
     sword: string;
+    sleeper: string | null;
     onClose: () => void;
-    onFuture: () => void;
+    onFinish: () => void;
 }) {
     const t = useTranslations('expedition.past'), shared = useTranslations('expedition'), format = useFormatter();
     const months = useClientQuery(loadMonths), known = months.result?.data;
     const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: PastStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
     const trip = useClientQuery(known?.length ? loadStops : null), stops = trip.result?.data;
     const [still] = useState(prefersStill);
+    const [asleep, setAsleep] = useState(false);
     const [arrived, setArrived] = useState(false);
     const [skipping, setSkipping] = useState(false);
     const [seen, setSeen] = useState(1);
@@ -49,18 +51,19 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
         const failed = months.result?.error || trip.result?.error, first = known?.[0];
         if (failed) return { title: t('past'), body: <p role="alert">{t('loadFailed')}</p>, action: { label: shared('reload'), primary: true, run: () => { months.retry(); trip.retry(); } } };
         if (known?.length === 0 || stops?.length === 0) return { title: t('past'), body: <p>{t('noRecords')}</p>, action: { label: shared('done'), primary: true, run: onClose } };
+        const sleeping = sleeper !== null && !still && !skipping && !asleep;
         if (!stops || !(arrived || still || skipping)) return {
-            title: first ? t('rewinding', { month: monthName(first) }) : t('past'),
+            title: sleeping ? t('dream.sleeping') : first ? t(sleeper ? 'dream.rewinding' : 'rewinding', { month: monthName(first) }) : t('past'),
             body: <>
-                {still ? <p role="status">{t('loading')}</p> : <ClockTravel label={t('clock')} hero={hero} sword={sword} first={first} ready={!!stops} onArrive={() => setArrived(true)} />}
-                <div className={styles.build}><span>{shared('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
+                {sleeping ? <FallAsleep key="sleep" label={t('dream.camp')} hero={sleeper} sword={sword} onAsleep={() => setAsleep(true)} /> : still ? <p role="status">{t('loading')}</p> : <ClockTravel label={t('clock')} hero={hero} sword={sword} first={first} ready={!!stops} onArrive={() => setArrived(true)} />}
+                <div className={styles.build}><span>{sleeper ? t('dream.wearing') : shared('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
             </>,
             action: still ? undefined : { label: t(skipping ? 'opening' : 'skip'), primary: false, run: () => setSkipping(true) },
         };
         const stop = stops[at], compared = stops.slice(0, seen).filter(isCompared), next = stops[seen];
         const together = pastCurve(stops.slice(0, seen)).at(-1)?.at(-1);
         return {
-            title: home ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
+            title: home ? t(sleeper ? 'dream.journal' : 'journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
             body: tab === 'month' ? <>
                 {home && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
                 <SeasonCalendar label={t('calendar', { month: monthName(stop.month) })} hero={hero} sword={sword} month={stop.month} onSwipe={step => visit(at + step)} />
@@ -79,9 +82,9 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onClose, on
                 <PastTable stops={stops} seen={seen} onMonth={visit} />
                 <p className={styles.quiet}>{t('caution')}</p>
             </>,
-            action: home ? { label: t('toFuture'), primary: true, run: onFuture }
+            action: home ? { label: t(sleeper ? 'dream.wake' : 'toFuture'), primary: true, run: onFinish }
                 : next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
-                    : { label: t('comeHome'), primary: true, run: () => { setHome(true); setTab('all'); } },
+                    : { label: t(sleeper ? 'dream.gather' : 'comeHome'), primary: true, run: () => { setHome(true); setTab('all'); } },
         };
     };
     const { title, tabbed, body, action } = shown();

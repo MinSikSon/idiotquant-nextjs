@@ -1,7 +1,7 @@
 import { drawing, drawLandscape, drawWeather, fill, scatter, type Pixels } from './seasons';
 
 export const SCENE_WIDTH = 114, CLOCK_HEIGHT = 146, CALENDAR_HEIGHT = 86;
-export type Traveler = { hero: CanvasImageSource; sword: CanvasImageSource };
+export type Traveler = { hero: HTMLImageElement; sword: HTMLImageElement };
 
 const INK = '#5a2a22', CREAM = '#fff0c8', RED = '#a82420', BRASS = '#f0a850', BRASS_DARK = '#c87838';
 const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001010010', '111101111101111', '111101111001111'];

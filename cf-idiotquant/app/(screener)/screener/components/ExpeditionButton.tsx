@@ -18,6 +18,7 @@ import { Changes, percent } from './Changes';
 import { Ground, Road, type Traveler } from './ExpeditionRoad';
 import { MailingPage, type MailingSettings } from './MailingPage';
 import { Conditions, PastTrip } from './PastTrip';
+import { Camp } from './TimeScene';
 import { WoodSheet, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
@@ -70,6 +71,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const sword = swordImage(heroSword(attendance?.level ?? 1).level);
     const traveler = (portrait: string): Traveler => ({ portrait, sword });
     const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US', destination = pastOpen ? chosen : 'future';
+    const awake = empty ? t('past.dream.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.dream.blocked') : null;
 
     const show = (next: View) => { setError(null); setView(next); };
     const close = () => { setOpen(false); show({ kind: 'now' }); onSettled(); };
@@ -112,7 +114,12 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             title: t('homeTitle'), body: <Returned trip={trip} traveler={traveler(portraitOf(trip))} attendance={attendance} />,
             footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
         };
-        if (trip) return { title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip))} /> };
+        if (trip) return {
+            title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip))} />,
+            footer: <button type="button" className={`${land.pixelButton} ${styles.dream}`} disabled={!!awake} onClick={goPast}>
+                <Camp /><span>{t('past.dream.go')}{awake && <small>{awake}</small>}</span>{!awake && <em>{t('past.practice')}</em>}
+            </button>,
+        };
         return {
             title: t(empty ? 'prepare' : 'past.choose'), body: <>
                 {empty ? <p>{t('empty')}</p> : <Destinations chosen={destination} pastOpen={pastOpen} traveler={traveler(geared(recipe))} onChoose={setChosen} />}
@@ -156,8 +163,8 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             <span><strong>{headline}</strong><small>{trip.home ? t('receive') : t('remaining', { days: trip.days - trip.day })}</small></span>
             <Road day={trip.day} traveler={traveler(portraitOf(trip))} />
         </button>}
-        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword} onClose={close}
-            onFuture={() => { show({ kind: 'now' }); void depart(); }} />}
+        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe)} sword={sword} sleeper={trip && portraitOf(trip)} onClose={close}
+            onFinish={() => { show({ kind: 'now' }); if (!trip) void depart(); }} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
                 {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}

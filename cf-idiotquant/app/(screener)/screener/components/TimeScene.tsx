@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { CAMP_HEIGHT, CAMP_WIDTH, drawCamp, drawSleep } from '../land/camp';
 import type { Pixels } from '../land/seasons';
 import { CALENDAR_HEIGHT, CLOCK_HEIGHT, drawCalendar, drawTravel, SCENE_WIDTH, type Traveler } from '../land/timeTravel';
 import styles from './expedition.module.css';
 
-const FRAME = 1 / 24;
+const FRAME = 1 / 24, ASLEEP = 2.2;
+const seoulMonth = () => Number(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }).slice(5, 7));
 const pictureOf = (src: string) => Object.assign(new Image(), { src });
 export const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -32,9 +34,27 @@ function TimeScene({ height, label, hero, sword, className, paint, onSwipe }: { 
         }} />;
 }
 
+export function FallAsleep({ onAsleep, ...look }: { onAsleep: () => void; label: string; hero: string; sword: string }) {
+    const start = useRef<number | null>(null), asleep = useRef(false);
+    return <TimeScene {...look} height={CLOCK_HEIGHT} paint={(pixels, { hero }, now) => {
+        start.current ??= now;
+        const elapsed = now - start.current;
+        drawSleep(pixels, hero, seoulMonth(), elapsed);
+        if (elapsed < ASLEEP || asleep.current) return;
+        asleep.current = true;
+        onAsleep();
+    }} />;
+}
+
+export function Camp() {
+    const canvas = useRef<HTMLCanvasElement>(null);
+    useEffect(() => drawCamp(canvas.current!.getContext('2d')!, seoulMonth()), []);
+    return <canvas ref={canvas} aria-hidden="true" width={CAMP_WIDTH} height={CAMP_HEIGHT} />;
+}
+
 export function ClockTravel({ first, ready, onArrive, ...look }: { first: string | undefined; ready: boolean; onArrive: () => void; label: string; hero: string; sword: string }) {
     const clock = useRef<{ start: number | null; readyAt: number | null; arrived: boolean }>({ start: null, readyAt: null, arrived: false });
-    const today = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }).slice(5, 7));
+    const today = seoulMonth();
     const back = first ? (today - Number(first.slice(5)) + 12) % 12 || 12 : 0;
     return <TimeScene {...look} height={CLOCK_HEIGHT} paint={(pixels, traveler, now) => {
         const time = clock.current;

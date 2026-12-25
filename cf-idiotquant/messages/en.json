@@ -8325,6 +8325,18 @@
       "practice": "Practice",
       "future": "Travel to the future",
       "futureText": "Take today's picks along and come back in {days} trading days.",
+      "dream": {
+        "go": "Visit the past in a dream",
+        "empty": "Take a land first.",
+        "blocked": "This build is over its points.",
+        "sleeping": "Falling asleep…",
+        "camp": "The hero asleep at camp",
+        "rewinding": "Dreaming back to {month}",
+        "wearing": "Build in the dream · current map",
+        "journal": "The past in the dream",
+        "gather": "See all six months",
+        "wake": "Wake up"
+      },
       "leave": {
         "past": "Leave for the past",
         "future": "Leave for the future"

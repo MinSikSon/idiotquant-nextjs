@@ -33,6 +33,11 @@
 .trip .conditions { margin-top: 6px; }
 .scene { display: block; width: 100%; border: 2px solid #8a3c0c; image-rendering: pixelated; touch-action: pan-y; }
 .action { width: 100%; min-height: 50px; font-size: 1rem; }
+.dream { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 12px 2px 6px; font-size: 1rem; line-height: 1.3; text-align: left; }
+.dream canvas { flex-shrink: 0; width: 69px; image-rendering: pixelated; }
+.dream small { display: block; font-size: .75rem; }
+.dream em { margin-left: auto; font-size: .75rem; font-style: normal; }
+.dream:disabled canvas { filter: grayscale(1); }
 .monthTabs { display: flex; gap: 4px; }
 .monthTabs button { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 2px solid var(--wood-line); border-radius: 0; background: var(--wood-card); color: inherit; font: inherit; font-size: .8125rem; }
 .monthTabs button[aria-pressed="true"] { border-color: var(--wood-ink); background: var(--wood-ink); color: #fee0a8; }
@@ -96,6 +101,10 @@
 @media (max-height: 740px) {
   .page { gap: 9px; }
   .page > .changes li { min-height: 33px; }
+  .page:has(> .road[data-labeled]) { gap: 7px; }
+  .page > .road[data-labeled] ~ .changes li { min-height: 30px; }
+  .road[data-labeled] .ground { height: 86px; }
+  .dream { min-height: 46px; }
   .page > :is(.summary, .build) { padding-block: 5px; }
   .town .ground { aspect-ratio: 173 / 78; }
   .trip[data-view="month"] { grid-template-columns: 148px minmax(0, 1fr); gap: 8px; }
@@ -113,6 +122,7 @@
 }
 @media (max-height: 650px) {
   .page { gap: 7px; }
+  .road[data-labeled] .ground { --drop: -128px; --hero: 1px; height: 60px; }
   .page > .changes li { min-height: 31px; }
   .place .ground { --drop: -136px; --tile: 156px auto; --hero: 3px; height: 124px; }
 }
