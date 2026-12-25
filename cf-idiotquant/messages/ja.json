@@ -34,8 +34,7 @@
     "tickerMap": "銘柄マッピング",
     "ledgerInvite": "家計簿招待",
     "craftingGame": "クラフトゲーム",
-    "members": "会員管理",
-    "backtest": "バックテスト",
+    "members": "管理者",
     "algorithmTrade": "自動売買",
     "dataSources": "データ出典",
     "viewAsUser": "一般ユーザー表示",
@@ -3189,9 +3188,7 @@
     "daysLeft": "残り{days}日",
     "inUse": "利用中",
     "buyPass": "利用権を購入",
-    "krPortfolio": "KRポートフォリオ",
-    "usPortfolio": "USポートフォリオ",
-    "members": "会員管理",
+    "adminDashboard": "管理者ダッシュボード",
     "viewAsUser": "一般ユーザー画面で見る",
     "viewAsUserOn": "一般ユーザー画面を表示中 · 銘柄発掘は最新データのみ照会します",
     "viewAsUserOff": "管理者専用メニューと過去日・週間の照会を隠して確認します",
@@ -3312,10 +3309,6 @@
       "compare": {
         "title": "銘柄比較",
         "description": "複数銘柄の財務指標と日付別の株価変化を一緒に見られます。"
-      },
-      "backtest": {
-        "title": "バックテスト",
-        "description": "過去の銘柄発掘データで、投資戦略とポートフォリオの成績を確認できます。"
       }
     },
     "inUseDays": "利用中 · 残り{days}日",
@@ -3616,27 +3609,17 @@
       }
     },
     "dashboard": {
-      "loadFailed": "読み込みに失敗しました",
       "saved": "保存しました",
       "saveFailed": "保存に失敗しました",
-      "checking": "権限を確認中…",
-      "noAccess": "アクセス権限がありません。",
-      "title": "管理ダッシュボード",
-      "memberCount": "<number>{count}</number>名",
-      "tickerMap": "銘柄名マッピング管理",
-      "billing": "会員・購読管理",
-      "mailing": "会員メール管理",
-      "trading": "自動売買の運用状況",
       "cooldown": "再登録の制限期間",
       "cooldownHint": "退会後、同じカカオアカウントで再登録できるまでの日数です。0日ならすぐに登録できます。",
       "days": "日",
       "saving": "保存中…",
       "save": "保存",
-      "totalMembers": "全会員",
-      "proPlan": "Proプラン",
-      "business": "Business",
-      "admins": "管理者",
-      "countFailed": "会員数を読み込めませんでした。"
+      "viewAsUser": "一般ユーザー画面で見る",
+      "viewAsUserHint": "メニューを一般会員と同じように畳みます。権限はそのままです。",
+      "on": "オン",
+      "off": "オフ"
     },
     "openDart": {
       "failed": "使用量の取得に失敗しました。",
@@ -3669,13 +3652,6 @@
     },
     "billing": {
       "management": {
-        "title": "会員・購読管理",
-        "paddleTest": "Paddle購読テスト",
-        "menu": "会員・購読管理メニュー",
-        "members": "会員一覧",
-        "requests": "利用券・キャンセル申請",
-        "payappRefunds": "PayApp返金申請",
-        "dashboard": "管理ダッシュボード",
         "backToMembers": "会員一覧へ",
         "memberRequests": "この会員のキャンセル申請",
         "history": "決済・送信履歴"
@@ -3829,7 +3805,9 @@
     "meta": {
       "billing": "会員・購読管理 | Admin",
       "mailing": "会員メール管理 | Admin",
-      "paddle": "Paddle購読テスト | Admin"
+      "paddle": "Paddle購読テスト | Admin",
+      "requests": "購読リクエスト | Admin",
+      "refunds": "PayApp返金 | Admin"
     },
     "mailing": {
       "market": {
@@ -3844,8 +3822,6 @@
       "subscribersResult": "購読者テストメール送信 成功{sent}件 · 失敗{failed}件",
       "nothingSent": "今回のリクエストで新たに送信されたメールはありません。",
       "formatSaved": "メール形式を保存しました。",
-      "title": "会員メール管理",
-      "dashboard": "管理ダッシュボード",
       "destinations": "Cloudflare受信アドレス",
       "registered": "アカウント全体の登録",
       "registeredCount": "{registered} / {limit}件",
@@ -3948,8 +3924,6 @@
       "account": "口座 {id}",
       "queryFailed": "照会失敗",
       "detailFailed": "実行詳細の照会に失敗",
-      "title": "自動売買の運用状況",
-      "adminHome": "管理者ホーム",
       "refresh": "更新",
       "staleData": "最後に取得したデータが表示されている可能性があります。",
       "scheduler": "スケジューラー",
@@ -4041,7 +4015,6 @@
       "loadFailed": "ティッカー一覧を取得できませんでした。",
       "addRequired": "ティッカーと銘柄名の両方を入力してください。",
       "checkingAccess": "権限を確認中…",
-      "title": "銘柄名マッピング管理",
       "meta": "ティッカー ↔ 銘柄名の上書きの表示と管理",
       "addOverride": "上書きを追加",
       "add": "追加",
@@ -4097,6 +4070,78 @@
       "clear": "記録を消去",
       "empty": "まだリクエストがありません。",
       "emptyFailed": "失敗したリクエストはありません。"
+    },
+    "shell": {
+      "title": "管理者",
+      "menu": "管理者メニュー",
+      "subMenu": "詳細画面",
+      "shortcuts": "管理者専用画面",
+      "groups": {
+        "home": "ホーム",
+        "billing": "会員・決済",
+        "operations": "運用",
+        "data": "データ",
+        "settings": "設定"
+      },
+      "pages": {
+        "home": "ホーム",
+        "members": "会員",
+        "requests": "購読リクエスト",
+        "refunds": "PayApp返金",
+        "trading": "自動売買運用",
+        "mailing": "会員メール",
+        "tickerMap": "銘柄名マッピング",
+        "usage": "API使用量",
+        "settings": "設定"
+      },
+      "links": {
+        "portfolio": "ポートフォリオ",
+        "compare": "銘柄比較",
+        "legacyScreener": "旧スクリーナー",
+        "paddleTest": "Paddle決済テスト"
+      }
+    },
+    "home": {
+      "todos": "対応すること",
+      "todoCount": "{count}件",
+      "loading": "対応することを読み込んでいます。",
+      "none": "いま対応することはありません。",
+      "sourceFailed": "{sources}を読み込めませんでした。",
+      "loadFailed": "読み込めませんでした",
+      "overview": "エリア別の状況",
+      "cancellation": "解約リクエスト · {email}",
+      "refund": "PayApp返金 · {amount}",
+      "orderReview": "注文の確認が必要 · {order}",
+      "mailing": "メール送信除外 · {email}",
+      "mailingDetail": "Cloudflare受信アドレスの認証待ち",
+      "requestedAt": "リクエスト {date}",
+      "paidAt": "決済 {date}",
+      "approve": "承認",
+      "reject": "却下",
+      "complete": "返金完了にする",
+      "review": "確認する",
+      "cancel": "キャンセル",
+      "confirmApprove": "承認を確定",
+      "confirmReject": "却下を確定",
+      "confirmComplete": "完了を確定",
+      "working": "処理中…",
+      "done": "処理しました。",
+      "failed": "処理できませんでした。{error}",
+      "cards": {
+        "members": "会員・購読",
+        "membersValue": "{count}人",
+        "membersNote": "Pro {pro}人 · 管理者 {admins}人",
+        "mailing": "会員メール",
+        "mailingValue": "認証待ち {count}件",
+        "mailingNote": "受信アドレス {registered} / {limit}件",
+        "trading": "自動売買運用",
+        "tradingValue": "注文ロック {count}件",
+        "tradingNote": "証券会社の注文確認待ち",
+        "cloudflare": "Cloudflare 今日",
+        "cloudflareNote": "D1・KVの上限のうち最も高い使用率",
+        "openDart": "OpenDART 24時間",
+        "openDartNote": "残り{count}回"
+      }
     }
   },
   "legal": {
@@ -4533,10 +4578,6 @@
         "compare": {
           "title": "銘柄比較",
           "description": "複数銘柄の財務指標と日付別の株価変化を並べて確認できます。"
-        },
-        "backtest": {
-          "title": "バックテスト",
-          "description": "過去の銘柄発掘データで投資戦略とポートフォリオの成果を確認できます。"
         }
       },
       "earlyHeading": "アーリーアクセス",
@@ -4700,114 +4741,6 @@
     "goHome": "ホームに戻る"
   },
   "x": {},
-  "backtest": {
-    "help": {
-      "history": {
-        "title": "履歴 — 日別候補数の推移",
-        "desc": "日付ごとに上のフィルターバー条件を通過した銘柄数を棒で表示します。棒をクリックするとその日を基準日にし、下の要約カード(候補数・平均NCAV・平均PBR・平均収益率)も更新されます。各日付のデータはタブを開いたときに個別に読み込まれ、読み込み中の日付は暫定集計で表示されます。"
-      },
-      "portfolio": {
-        "title": "ポートフォリオ — 均等買いシミュレーション + 銘柄別スナップショット",
-        "desc": "選択した基準日に候補銘柄を同額ずつ買ったと仮定した累積収益率の推移です。その後のスキャンデータが蓄積すると時系列チャートに、データが不足すると現在値基準のスナップショットに自動で切り替わります。チャートの下にはエントリー価格に対する銘柄別収益率のスナップショットも表示します。"
-      },
-      "stocks": {
-        "title": "銘柄リスト — 候補の詳細テーブル",
-        "desc": "基準日の候補銘柄を表で表示します。ヘッダーをクリックして並べ替え、行をクリックすると30日間の株価・収益率チャートが開きます。フィルターバーの条件はすぐにテーブルへ反映されます。"
-      }
-    },
-    "all": "全体",
-    "detail": "詳細分析",
-    "noHistory": "履歴データがありません。",
-    "price30d": "株価推移(30日)",
-    "price": "株価",
-    "returnTrend": "収益率推移",
-    "vsBaseDate": "(基準日 {date} 比)",
-    "noDataAfterBase": "基準日以降のデータがありません。",
-    "return": "収益率",
-    "periodReturns": "期間別収益率",
-    "periodReturnsHint": "選択基準日 → 各時点の累積収益率",
-    "estimated": " (推定)",
-    "portfolioCumulative": "ポートフォリオ累積収益率",
-    "coveredWinRate": "({covered}銘柄、勝率 {winRate}%)",
-    "noPortfolio": "ポートフォリオのシミュレーションデータがありません。",
-    "syntheticNote": "現在値基準の補間データを含む",
-    "portfolioTrend": "ポートフォリオ収益率の推移",
-    "perStock": "銘柄別",
-    "currentReturn": "現在の収益率",
-    "stockCount": "銘柄数",
-    "portfolio": "ポートフォリオ",
-    "period": "期間",
-    "days": "{count}日",
-    "winRate": "勝率",
-    "best": "最高収益",
-    "worst": "最低収益",
-    "noCandidates": "表示する候補銘柄がありません",
-    "noCandidatesHint": "選択した基準日に条件を満たす銘柄がないか、フィルターがすべての銘柄を除外しました。フィルターを緩めるか、別の基準日を選んでください。",
-    "loadingPrices": "{count}件の候補 — 最新スキャン価格を読み込み中",
-    "returnsLater": "次のスキャンサイクル完了後に収益率が表示されます",
-    "snapshot": "銘柄別収益率スナップショット",
-    "portfolioAvg": "ポートフォリオ平均",
-    "coverage": "カバー",
-    "snapshotBasis": "基準日 {date} のエントリー価格に対する最新スキャン価格基準 · {wins}/{total} 上昇",
-    "candidateCount": "候補数",
-    "countUnit": "{count}件",
-    "coverageValue": "{count}件({percent}%)",
-    "scanListFailed": "スキャンリストを読み込めませんでした。",
-    "title": "戦略ヒストリー",
-    "meta": "基準日別の候補数推移 · 基準日比の現在株価収益率 · 個別銘柄30日チャート",
-    "latestDate": "最新 {date}",
-    "loadFailed": "データを読み込めませんでした。しばらくしてから再度お試しください。",
-    "noScanHistory": "スキャン履歴データがありません。",
-    "strategy": "戦略",
-    "reset": "リセット",
-    "searchPlaceholder": "銘柄名・ティッカー",
-    "returnAll": "収益率",
-    "returnWin": "上昇",
-    "returnLoss": "下落",
-    "advanced": "詳細",
-    "resetAll": "すべてリセット",
-    "countSuffix": "件",
-    "searchChip": "検索「{query}」",
-    "capChip": "時価総額 {amount}",
-    "excludeHoldings": "持株会社除外",
-    "excludeDeficit": "赤字除外",
-    "applied": "適用中:",
-    "remove": "削除",
-    "marketCap": "時価総額",
-    "exclude": "除外",
-    "holdings": "持株会社",
-    "deficitCompanies": "赤字企業",
-    "tab": {
-      "history": "履歴",
-      "portfolio": "ポートフォリオ",
-      "stocks": "銘柄リスト"
-    },
-    "splitAdjusted": "併合調整 {state}",
-    "dailyCandidates": "日別候補数の推移(フィルター反映)",
-    "aggregated": "フィルター反映集計 {loaded}/{total}",
-    "aggregating": "フィルター反映集計中 {loaded}/{total}",
-    "selectedBaseDate": "選択した基準日:",
-    "latest": "最新",
-    "avgNcav": "平均NCAV",
-    "avgPbr": "平均PBR",
-    "avgReturnAdjusted": "平均収益率(調整)",
-    "avgReturn": "平均収益率",
-    "avgPer": "平均PER",
-    "interpolationNote": "後続のスキャンデータが不足しているため、<b>現在値基準の補間</b>シミュレーションを表示します。基準日({date})のエントリー価格(0%)→最新スキャン価格を線形補間した推定値で、実際のスキャンデータが蓄積すると自動で実測の時系列に切り替わります。",
-    "noData": "表示するデータがありません",
-    "noDataHint": "選択した日付の候補銘柄がないか、価格データを読み込めませんでした。別の日付を選ぶか、フィルターをリセットしてください。",
-    "candidatesOn": "{date} の候補銘柄",
-    "candidates": "候補銘柄",
-    "returnVsCurrent": "現在値基準の収益率",
-    "noCandidateData": "この日付の候補データがありません。",
-    "noFilterMatch": "フィルター条件に合う銘柄がありません。",
-    "colName": "銘柄名",
-    "colNcav": "NCAV比率",
-    "colBasePrice": "基準日株価",
-    "basePrice": "基準価格",
-    "comingSoon": "準備中の機能です。",
-    "eokPlus": "{value}億ウォン+"
-  },
   "gameSituations": {
     "report": {
       "name": "レポートを読んだ夜",

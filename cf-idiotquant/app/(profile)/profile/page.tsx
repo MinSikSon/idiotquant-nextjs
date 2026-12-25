@@ -5,10 +5,9 @@ import { redirect } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { LogOut, Eye, DollarSign, ChevronRight, ShieldCheck, Trash2, EyeOff, Star, UserRound } from "lucide-react";
+import { LogOut, ChevronRight, ShieldCheck, Trash2, EyeOff, Star, UserRound } from "lucide-react";
 import { PAGE_WIDTH, PageHeader } from "@/components/pageHeader";
 import TradingOrderReviewBanner from "@/components/balance/tradingOrderReviewBanner";
-import UsageCard from "@/components/profile/usageCard";
 import { useViewAsUser, setViewAsUser } from "@/lib/viewAsUser";
 import { cn } from "@/lib/utils";
 import { ResearchPassBadge } from "@/components/research-pass-badge";
@@ -234,44 +233,6 @@ export default function ProfilePage() {
                             </Link>
                         )}
 
-                        {isMasterUser && (
-                            <div className="overflow-hidden">
-                                <div className="px-5 pt-4 pb-1">
-                                    <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 tracking-tight leading-tight">
-                                        Portfolio
-                                    </span>
-                                </div>
-                                <div className="divide-y divide-neutral-100 dark:divide-border-subtle-dark">
-                                    <Link
-                                        href="/balance-kr"
-                                        className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
-                                    >
-                                        <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
-                                            <Eye size={15} className="text-neutral-500 dark:text-neutral-400" />
-                                        </div>
-                                        <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                            {t("krPortfolio")}
-                                        </span>
-                                        <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
-                                    </Link>
-                                    <Link
-                                        href="/balance-us"
-                                        className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-100 dark:hover:bg-surface-dark-hover motion-safe:transition-colors group"
-                                    >
-                                        <div className="w-8 h-8 rounded-xl bg-surface-canvas dark:bg-surface-dark-muted flex items-center justify-center shrink-0">
-                                            <DollarSign size={15} className="text-neutral-500 dark:text-neutral-400" />
-                                        </div>
-                                        <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                            {t("usPortfolio")}
-                                        </span>
-                                        <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
-                                    </Link>
-                                </div>
-                            </div>
-                        )}
-
-                        {isAdmin && <UsageCard />}
-
                         {realAdmin && (
                             <div className="overflow-hidden">
                                 <div className="px-5 pt-4 pb-1">
@@ -289,7 +250,7 @@ export default function ProfilePage() {
                                                 <ShieldCheck size={15} className="text-brand-ink" />
                                             </div>
                                             <span className="flex-1 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                                                {t("members")}
+                                                {t("adminDashboard")}
                                             </span>
                                             <ChevronRight size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 motion-safe:transition-colors" />
                                         </Link>

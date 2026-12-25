@@ -18,7 +18,7 @@ type RefundRequest = {
 };
 type RefundPage = { refunds: RefundRequest[]; nextOffset: number | null };
 
-export default function PayAppRefundRequests() {
+export default function PayAppRefundRequests({ onComplete }: { onComplete: () => void }) {
     const t = useTranslations("admin.billing.payapp");
     const { date: billingDate, amount: formatBillingAmount } = useBillingFormat();
     const [offsets, setOffsets] = useState([0]);
@@ -43,6 +43,7 @@ export default function PayAppRefundRequests() {
         setCompleting(false);
         setConfirmingId(null);
         setRevision(value => value + 1);
+        onComplete();
     }
 
     return (

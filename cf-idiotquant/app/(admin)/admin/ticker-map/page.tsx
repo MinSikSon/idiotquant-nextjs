@@ -32,6 +32,7 @@ const PAGE_LIMIT = 50;
 
 export default function TickerMapPage() {
   const t = useTranslations("admin.tickerMap");
+  const pageTitle = useTranslations("admin.shell.pages");
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as any)?.role === "admin";
 
@@ -211,7 +212,7 @@ export default function TickerMapPage() {
       <PageHeader
         width="content"
         icon={<BookOpen size={18} />}
-        title={t("title")}
+        title={pageTitle("tickerMap")}
         mobileTitleInNavigation
         meta={t("meta")}
         primaryAction={isAdmin && (

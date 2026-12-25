@@ -4,8 +4,7 @@ import { useClientClock } from "@/lib/utils/clientClock";
 import { useCallback, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePolling } from "@/lib/utils/usePolling";
-import Link from 'next/link';
-import { Activity, ArrowLeft, Check, ChevronRight, Clock, Database, RefreshCw, X } from 'lucide-react';
+import { Activity, Check, ChevronRight, Clock, Database, RefreshCw, X } from 'lucide-react';
 import { PageHeader, PAGE_WIDTH } from '@/components/pageHeader';
 import { cn } from '@/lib/utils';
 import { fetchOperations, operationStatus, stepStatus,
@@ -35,6 +34,7 @@ function Connection({ label, values }: { label: string; values?: string[] }) {
 
 export default function TradingOperationsDashboard() {
     const t = useTranslations('admin.trading');
+    const pageTitle = useTranslations('admin.shell.pages');
     const locale = useLocale();
     const contextLabel = (key: string) => (CONTEXT_KEYS as readonly string[]).includes(key) ? t(`context.${key as ContextKey}`) : key;
     const time = (value: number | null, full = false) => value ? new Date(value).toLocaleString(locale, {
@@ -126,9 +126,9 @@ export default function TradingOperationsDashboard() {
     const hasOldData = !!error || !!detailError;
 
     return <>
-        <PageHeader width="content" icon={<Activity size={18} />} title={t("title")} />
+        <PageHeader width="content" icon={<Activity size={18} />} title={pageTitle("trading")} mobileTitleInNavigation />
         <main className={cn(PAGE_WIDTH.content, styles.dashboard)}>
-            <div className={styles.toolbar}><Link href="/admin" className={styles.back}><ArrowLeft size={14} />{t('adminHome')}</Link><div className={styles.refresh}><button onClick={() => setRefresh(value => value + 1)} disabled={loading} className={styles.button}><RefreshCw size={13} className={loading ? 'animate-spin' : ''} />{t('refresh')}</button></div></div>
+            <div className={styles.toolbar}><div className={styles.refresh}><button onClick={() => setRefresh(value => value + 1)} disabled={loading} className={styles.button}><RefreshCw size={13} className={loading ? 'animate-spin' : ''} />{t('refresh')}</button></div></div>
             {(error || detailError) && <div role="alert" className={styles.error}>{error || detailError} {(meta || run) && `· ${t('staleData')}`}</div>}
             <AdminOrderReviews refresh={refresh} />
             <div className={styles.stats}>

@@ -113,7 +113,7 @@ export default function BillingSubscriptions({ accountId, onDecision }: { accoun
                         <button type="button" className={PAGE_ACTION_CLS} onClick={refreshList}>{t("reload")}</button>
                     </div>
                 ) : page?.subscriptions.length ? (
-                    <div className="overflow-x-auto border-t border-neutral-200 dark:border-border-subtle-dark">
+                    <div className="relative overflow-x-auto border-t border-neutral-200 dark:border-border-subtle-dark">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-surface-canvas dark:bg-surface-dark-hover">
                                 <tr>

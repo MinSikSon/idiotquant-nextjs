@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useClientQuery } from "@/lib/utils/clientQuery";
 import { Mail } from "lucide-react";
 import { useRef, useState } from "react";
@@ -39,6 +38,7 @@ const loadSubscribers = (signal: AbortSignal) => apiRequest("/billing/mailing/st
 
 export default function MailingStocks() {
     const t = useTranslations("admin.mailing");
+    const pageTitle = useTranslations("admin.shell.pages");
     const { result: formatResult } = useClientQuery(loadFormat);
     const { result: destinationResult } = useClientQuery(loadDestinations);
     const { result: subscriberResult } = useClientQuery(loadSubscribers);
@@ -84,9 +84,8 @@ export default function MailingStocks() {
     }
 
     return <>
-        <PageHeader icon={<Mail size={18} />} title={t("title")} mobileTitleInNavigation />
+        <PageHeader icon={<Mail size={18} />} title={pageTitle("mailing")} mobileTitleInNavigation />
         <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 text-neutral-900 dark:text-neutral-100 sm:px-6">
-            <Link href="/admin" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-ink hover:underline">{t("dashboard")}</Link>
             <section aria-labelledby="mailing-destinations" className="space-y-2 rounded-lg border border-neutral-300 bg-surface-card p-4 dark:border-border-subtle-dark dark:bg-surface-dark-card">
                 <h2 id="mailing-destinations" className="text-lg font-semibold">{t("destinations")}</h2>
                 <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm tabular-nums" aria-live="polite">

@@ -8,7 +8,6 @@ import {
     getUsCapitalToken,
     getUsPurchaseLogLatest,
     getScanDailyList,
-    getScanDailyDates,
     getScanWeeklyList,
     checkScanDailyDate,
 } from "./algorithmTradeAPI";
@@ -394,37 +393,6 @@ export const algorithmTradeSlice = createAppSlice({
                 rejected: (state) => { state.state = "rejected"; },
             }
         ),
-        reqGetNcavDailyDates: create.asyncThunk(
-            async () => {
-                const result = await getScanDailyDates();
-                if (result?.success === false) throw new Error(result?.error ?? "API error");
-                return result;
-            },
-            {
-                pending: (state) => { state.ncavDailyDates.state = "pending"; state.ncavDailyDates.error = null; },
-                fulfilled: (state, action) => {
-                    const raw: any[] = action.payload?.data ?? [];
-                    const seen = new Set<string>();
-                    state.ncavDailyDates.dates = raw
-                        .map(d => ({
-                            scan_date: normalizeDate(d.scan_date),
-                            cnt: d.total_cnt ?? d.cnt ?? 0,
-                            total_cnt: d.total_cnt ?? d.cnt ?? 0,
-                            ncav_cnt: d.ncav_cnt ?? 0,
-                            low_pbr_cnt: d.low_pbr_cnt ?? 0,
-                            low_per_cnt: d.low_per_cnt ?? 0,
-                            s_rim_cnt: d.s_rim_cnt ?? 0,
-                        }))
-                        .filter(d => { if (seen.has(d.scan_date)) return false; seen.add(d.scan_date); return true; })
-                        .sort((a, b) => b.scan_date.localeCompare(a.scan_date));
-                    state.ncavDailyDates.state = "fulfilled";
-                },
-                rejected: (state, action) => {
-                    state.ncavDailyDates.state = "rejected";
-                    state.ncavDailyDates.error = action.error?.message ?? null;
-                },
-            }
-        ),
         reqGetNcavDailyList: create.asyncThunk(
             async (arg: ScanDailyRequest) => {
                 const date = typeof arg === "string" ? arg : arg?.date;
@@ -603,7 +571,6 @@ export const algorithmTradeSlice = createAppSlice({
         selectStrategyLists: (state) => state.strategyLists,
         selectTickersByStrategyId: (state, strategyId: string) => state.strategyLists[strategyId]?.tickers || [],
 
-        selectNcavDailyDates: (state) => state.ncavDailyDates,
         selectNcavDailyList: (state) => state.ncavDailyList,
         selectTradingStatus: (state) => state.tradingStatus,
     }
@@ -620,7 +587,6 @@ export const {
     setStockState,
     registerStrategyList,
     setNcavDailySelectedDate,
-    reqGetNcavDailyDates,
     reqGetNcavDailyList,
     reqDiscoverNcavDates,
     reqFetchTradingStatus,
@@ -639,7 +605,6 @@ export const {
     selectStockByTicker,
     selectStrategyLists,
     selectTickersByStrategyId,
-    selectNcavDailyDates,
     selectNcavDailyList,
     selectTradingStatus,
 } = algorithmTradeSlice.selectors;

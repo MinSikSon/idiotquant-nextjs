@@ -21,4 +21,4 @@ export function amountFor(locale: Locale, money: { amount: number; currency: str
 export const wonFor = (locale: Locale, amount: number) =>
     locale === "ko" ? `${amount.toLocaleString("ko-KR")}원` : formatKrw(amount, locale);
 
-export const researchKey = (path: ResearchPath) => path.slice(1) as "search" | "screener" | "analyze" | "compare" | "backtest";
+export const researchKey = (path: ResearchPath) => path.slice(1) as "search" | "screener" | "analyze" | "compare";
