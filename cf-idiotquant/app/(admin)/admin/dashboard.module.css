@@ -20,17 +20,11 @@
 .panel [role="alert"] { color: var(--service-error); }
 .panel svg { flex-shrink: 0; }
 .panel :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-.panel :is(a, summary):hover, .grid > div:first-child { background: var(--highlight); }
+.panel summary:hover { background: var(--highlight); }
 
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.grid > * { padding: 10px var(--inset); }
-.grid > * + * { border-inline-start: 1px solid var(--hairline); }
-.grid dd, .metrics > :first-child { color: var(--service-ink); font-size: .8125rem; font-weight: 500; }
+.metrics > :first-child { color: var(--service-ink); font-size: .8125rem; font-weight: 500; }
 .panel strong { margin-inline-end: 3px; font-size: 1.125rem; line-height: 1.35; font-weight: 700; }
-.grid > div:first-child strong { font-size: 1.3125rem; }
-.grid a, .row, .controls, .panel button, .panel summary { display: flex; align-items: center; gap: 8px; }
-.grid a { min-height: 50px; font-size: .875rem; font-weight: 600; }
-.grid a svg:last-child { margin-inline-start: auto; color: var(--service-muted); }
+.row, .controls, .panel button, .panel summary, .actions { display: flex; align-items: center; gap: 8px; }
 
 .row, .panel summary { justify-content: space-between; padding: 12px var(--inset); }
 .panel button, .controls input { min-height: 44px; padding-inline: 12px; border-radius: 6px; }
@@ -53,24 +47,38 @@
 .panel details[open] svg { rotate: 180deg; }
 
 .setting p { margin-top: 3px; }
+.divided { border-top: 1px solid var(--hairline); }
+.row > span { color: var(--service-muted); font-size: .8125rem; font-weight: 600; }
+.error { color: var(--service-error); }
+
+.todos { list-style: none; margin: 0; padding: 0; }
+.todo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px var(--inset); border-top: 1px solid var(--hairline); }
+.todo > div:first-child { min-width: 0; }
+.todo strong { display: block; margin: 0; font-size: .875rem; font-weight: 650; }
+.todo p { margin-top: 2px; overflow-wrap: anywhere; }
+.actions { margin-inline-start: auto; }
+.actions > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 14px; font-size: .8125rem; font-weight: 650; }
+.primary { background: var(--service-action); color: var(--service-action-ink); }
+.secondary { text-decoration: none; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 34px 12px var(--inset); text-decoration: none; color: var(--service-ink); }
+.card span { color: var(--service-muted); font-size: .8125rem; }
+.card strong { font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+.card svg { position: absolute; top: 14px; right: 12px; color: var(--service-muted); }
 .controls input { min-width: 0; width: 92px; font-size: max(16px, 1rem); border: 1.5px solid var(--service-edge-border); text-align: end; background: var(--service-panel); }
 .controls button { min-width: 74px; margin-inline-start: 6px; }
 
 @media (max-width: 767px) {
   .dashboard { --inset: 10px; padding: 10px 10px 64px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid > * { padding-block: 6px; }
-  .grid > :nth-child(3) { border-inline-start: 0; }
-  .grid > :nth-child(n+3) { border-top: 1px solid var(--hairline); }
-  .grid a { min-height: 48px; gap: 6px; font-size: .8125rem; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card strong { font-size: 1.125rem; }
   .panel h2 { font-size: .9375rem; }
   .row, .panel summary { padding-block: 10px; }
   .panel button { padding-inline: 9px; }
   .metrics strong { font-size: 1.25rem; }
   .setting { flex-direction: column; align-items: stretch; }
+  .setting > button { align-self: flex-start; }
   .controls input { flex: 1; }
 }
 
-@media (max-width: 360px) {
-  .grid a { padding-inline: 5px; gap: 3px; }
-}

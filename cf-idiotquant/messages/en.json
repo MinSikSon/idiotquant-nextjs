@@ -3609,26 +3609,17 @@
       }
     },
     "dashboard": {
-      "loadFailed": "Failed to load",
       "saved": "Saved",
       "saveFailed": "Save failed",
-      "checking": "Checking permissions…",
-      "noAccess": "You do not have access.",
-      "title": "Admin dashboard",
-      "memberCount": "<number>{count}</number>",
-      "tickerMap": "Manage stock name mapping",
-      "billing": "Members and subscriptions",
-      "mailing": "Member mail management",
-      "trading": "Auto-trading operations",
       "cooldown": "Re-registration waiting period",
       "cooldownHint": "Set how long a closed Kakao account must wait before signing up again. Set 0 to allow immediate registration.",
       "days": "days",
       "saving": "Saving…",
       "save": "Save",
-      "totalMembers": "All members",
-      "proPlan": "Pro plan",
-      "admins": "Admins",
-      "countFailed": "Couldn’t load member counts."
+      "viewAsUser": "View as a regular user",
+      "viewAsUserHint": "Folds the menu like a regular member's. Permissions stay the same.",
+      "on": "On",
+      "off": "Off"
     },
     "openDart": {
       "failed": "Failed to load usage.",
@@ -3661,13 +3652,6 @@
     },
     "billing": {
       "management": {
-        "title": "Members and subscriptions",
-        "paddleTest": "Paddle subscription test",
-        "menu": "Members and subscriptions menu",
-        "members": "Members",
-        "requests": "Pass and cancellation requests",
-        "payappRefunds": "PayApp refund requests",
-        "dashboard": "Admin dashboard",
         "backToMembers": "Back to members",
         "memberRequests": "This member’s cancellation requests",
         "history": "Payment and mail history"
@@ -3821,7 +3805,9 @@
     "meta": {
       "billing": "Members and subscriptions | Admin",
       "mailing": "Member mail management | Admin",
-      "paddle": "Paddle subscription test | Admin"
+      "paddle": "Paddle subscription test | Admin",
+      "requests": "Subscription requests | Admin",
+      "refunds": "PayApp refunds | Admin"
     },
     "mailing": {
       "market": {
@@ -3836,8 +3822,6 @@
       "subscribersResult": "Subscriber test mail: {sent} sent · {failed} failed",
       "nothingSent": "No new mail was sent in this request.",
       "formatSaved": "Mail format saved.",
-      "title": "Member mail management",
-      "dashboard": "Admin dashboard",
       "destinations": "Cloudflare destination addresses",
       "registered": "Registered on account",
       "registeredCount": "{registered} / {limit}",
@@ -3940,8 +3924,6 @@
       "account": "Account {id}",
       "queryFailed": "Query failed",
       "detailFailed": "Failed to load run details",
-      "title": "Auto-trading operations",
-      "adminHome": "Admin home",
       "refresh": "Refresh",
       "staleData": "Data from the last successful load may be shown.",
       "scheduler": "Scheduler",
@@ -4033,7 +4015,6 @@
       "loadFailed": "Could not load the ticker list.",
       "addRequired": "Enter both a ticker and a stock name.",
       "checkingAccess": "Checking access…",
-      "title": "Stock name mapping",
       "meta": "View and manage ticker ↔ stock name overrides",
       "addOverride": "Add override",
       "add": "Add",
@@ -4089,6 +4070,78 @@
       "clear": "Clear log",
       "empty": "No requests yet.",
       "emptyFailed": "No failed requests."
+    },
+    "shell": {
+      "title": "Admin",
+      "menu": "Admin menu",
+      "subMenu": "Sections",
+      "shortcuts": "Admin-only screens",
+      "groups": {
+        "home": "Home",
+        "billing": "Members & billing",
+        "operations": "Operations",
+        "data": "Data",
+        "settings": "Settings"
+      },
+      "pages": {
+        "home": "Home",
+        "members": "Members",
+        "requests": "Subscription requests",
+        "refunds": "PayApp refunds",
+        "trading": "Auto-trading",
+        "mailing": "Member mail",
+        "tickerMap": "Ticker names",
+        "usage": "API usage",
+        "settings": "Settings"
+      },
+      "links": {
+        "portfolio": "Portfolio",
+        "compare": "Compare stocks",
+        "legacyScreener": "Legacy screener",
+        "paddleTest": "Paddle checkout test"
+      }
+    },
+    "home": {
+      "todos": "To do",
+      "todoCount": "{count}",
+      "loading": "Loading to-dos.",
+      "none": "Nothing to do right now.",
+      "sourceFailed": "Couldn't load: {sources}.",
+      "loadFailed": "Couldn't load",
+      "overview": "Overview",
+      "cancellation": "Cancellation · {email}",
+      "refund": "PayApp refund · {amount}",
+      "orderReview": "Order check needed · {order}",
+      "mailing": "Mail paused · {email}",
+      "mailingDetail": "Cloudflare destination not verified",
+      "requestedAt": "Requested {date}",
+      "paidAt": "Paid {date}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "complete": "Mark refunded",
+      "review": "Review",
+      "cancel": "Cancel",
+      "confirmApprove": "Confirm approval",
+      "confirmReject": "Confirm rejection",
+      "confirmComplete": "Confirm refund",
+      "working": "Working…",
+      "done": "Done.",
+      "failed": "Couldn't complete it. {error}",
+      "cards": {
+        "members": "Members & billing",
+        "membersValue": "{count}",
+        "membersNote": "Pro {pro} · admins {admins}",
+        "mailing": "Member mail",
+        "mailingValue": "{count} unverified",
+        "mailingNote": "Destinations {registered} / {limit}",
+        "trading": "Auto-trading",
+        "tradingValue": "{count} order locks",
+        "tradingNote": "Waiting for broker check",
+        "cloudflare": "Cloudflare today",
+        "cloudflareNote": "Highest of the D1 and KV limits",
+        "openDart": "OpenDART 24h",
+        "openDartNote": "{count} left"
+      }
     }
   },
   "legal": {

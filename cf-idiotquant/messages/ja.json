@@ -3609,26 +3609,17 @@
       }
     },
     "dashboard": {
-      "loadFailed": "読み込みに失敗しました",
       "saved": "保存しました",
       "saveFailed": "保存に失敗しました",
-      "checking": "権限を確認中…",
-      "noAccess": "アクセス権限がありません。",
-      "title": "管理ダッシュボード",
-      "memberCount": "<number>{count}</number>名",
-      "tickerMap": "銘柄名マッピング管理",
-      "billing": "会員・購読管理",
-      "mailing": "会員メール管理",
-      "trading": "自動売買の運用状況",
       "cooldown": "再登録の制限期間",
       "cooldownHint": "退会後、同じカカオアカウントで再登録できるまでの日数です。0日ならすぐに登録できます。",
       "days": "日",
       "saving": "保存中…",
       "save": "保存",
-      "totalMembers": "全会員",
-      "proPlan": "Proプラン",
-      "admins": "管理者",
-      "countFailed": "会員数を読み込めませんでした。"
+      "viewAsUser": "一般ユーザー画面で見る",
+      "viewAsUserHint": "メニューを一般会員と同じように畳みます。権限はそのままです。",
+      "on": "オン",
+      "off": "オフ"
     },
     "openDart": {
       "failed": "使用量の取得に失敗しました。",
@@ -3661,13 +3652,6 @@
     },
     "billing": {
       "management": {
-        "title": "会員・購読管理",
-        "paddleTest": "Paddle購読テスト",
-        "menu": "会員・購読管理メニュー",
-        "members": "会員一覧",
-        "requests": "利用券・キャンセル申請",
-        "payappRefunds": "PayApp返金申請",
-        "dashboard": "管理ダッシュボード",
         "backToMembers": "会員一覧へ",
         "memberRequests": "この会員のキャンセル申請",
         "history": "決済・送信履歴"
@@ -3821,7 +3805,9 @@
     "meta": {
       "billing": "会員・購読管理 | Admin",
       "mailing": "会員メール管理 | Admin",
-      "paddle": "Paddle購読テスト | Admin"
+      "paddle": "Paddle購読テスト | Admin",
+      "requests": "購読リクエスト | Admin",
+      "refunds": "PayApp返金 | Admin"
     },
     "mailing": {
       "market": {
@@ -3836,8 +3822,6 @@
       "subscribersResult": "購読者テストメール送信 成功{sent}件 · 失敗{failed}件",
       "nothingSent": "今回のリクエストで新たに送信されたメールはありません。",
       "formatSaved": "メール形式を保存しました。",
-      "title": "会員メール管理",
-      "dashboard": "管理ダッシュボード",
       "destinations": "Cloudflare受信アドレス",
       "registered": "アカウント全体の登録",
       "registeredCount": "{registered} / {limit}件",
@@ -3940,8 +3924,6 @@
       "account": "口座 {id}",
       "queryFailed": "照会失敗",
       "detailFailed": "実行詳細の照会に失敗",
-      "title": "自動売買の運用状況",
-      "adminHome": "管理者ホーム",
       "refresh": "更新",
       "staleData": "最後に取得したデータが表示されている可能性があります。",
       "scheduler": "スケジューラー",
@@ -4033,7 +4015,6 @@
       "loadFailed": "ティッカー一覧を取得できませんでした。",
       "addRequired": "ティッカーと銘柄名の両方を入力してください。",
       "checkingAccess": "権限を確認中…",
-      "title": "銘柄名マッピング管理",
       "meta": "ティッカー ↔ 銘柄名の上書きの表示と管理",
       "addOverride": "上書きを追加",
       "add": "追加",
@@ -4089,6 +4070,78 @@
       "clear": "記録を消去",
       "empty": "まだリクエストがありません。",
       "emptyFailed": "失敗したリクエストはありません。"
+    },
+    "shell": {
+      "title": "管理者",
+      "menu": "管理者メニュー",
+      "subMenu": "詳細画面",
+      "shortcuts": "管理者専用画面",
+      "groups": {
+        "home": "ホーム",
+        "billing": "会員・決済",
+        "operations": "運用",
+        "data": "データ",
+        "settings": "設定"
+      },
+      "pages": {
+        "home": "ホーム",
+        "members": "会員",
+        "requests": "購読リクエスト",
+        "refunds": "PayApp返金",
+        "trading": "自動売買運用",
+        "mailing": "会員メール",
+        "tickerMap": "銘柄名マッピング",
+        "usage": "API使用量",
+        "settings": "設定"
+      },
+      "links": {
+        "portfolio": "ポートフォリオ",
+        "compare": "銘柄比較",
+        "legacyScreener": "旧スクリーナー",
+        "paddleTest": "Paddle決済テスト"
+      }
+    },
+    "home": {
+      "todos": "対応すること",
+      "todoCount": "{count}件",
+      "loading": "対応することを読み込んでいます。",
+      "none": "いま対応することはありません。",
+      "sourceFailed": "{sources}を読み込めませんでした。",
+      "loadFailed": "読み込めませんでした",
+      "overview": "エリア別の状況",
+      "cancellation": "解約リクエスト · {email}",
+      "refund": "PayApp返金 · {amount}",
+      "orderReview": "注文の確認が必要 · {order}",
+      "mailing": "メール送信除外 · {email}",
+      "mailingDetail": "Cloudflare受信アドレスの認証待ち",
+      "requestedAt": "リクエスト {date}",
+      "paidAt": "決済 {date}",
+      "approve": "承認",
+      "reject": "却下",
+      "complete": "返金完了にする",
+      "review": "確認する",
+      "cancel": "キャンセル",
+      "confirmApprove": "承認を確定",
+      "confirmReject": "却下を確定",
+      "confirmComplete": "完了を確定",
+      "working": "処理中…",
+      "done": "処理しました。",
+      "failed": "処理できませんでした。{error}",
+      "cards": {
+        "members": "会員・購読",
+        "membersValue": "{count}人",
+        "membersNote": "Pro {pro}人 · 管理者 {admins}人",
+        "mailing": "会員メール",
+        "mailingValue": "認証待ち {count}件",
+        "mailingNote": "受信アドレス {registered} / {limit}件",
+        "trading": "自動売買運用",
+        "tradingValue": "注文ロック {count}件",
+        "tradingNote": "証券会社の注文確認待ち",
+        "cloudflare": "Cloudflare 今日",
+        "cloudflareNote": "D1・KVの上限のうち最も高い使用率",
+        "openDart": "OpenDART 24時間",
+        "openDartNote": "残り{count}回"
+      }
     }
   },
   "legal": {

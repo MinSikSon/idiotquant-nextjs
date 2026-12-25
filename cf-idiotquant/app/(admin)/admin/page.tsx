@@ -1,152 +1,197 @@
 "use client";
 
-import { useClientQuery } from "@/lib/utils/clientQuery";
-import { useSession } from "next-auth/react";
-import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
-import OpenDartUsage from "./OpenDartUsage";
-import { Shield, ChevronRight, BookOpen, ChartCandlestick, CreditCard, Mail } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronRight, Shield } from "lucide-react";
 import { PageHeader, PAGE_WIDTH } from "@/components/pageHeader";
+import { apiRequest } from "@/lib/features/apiRequest";
+import { useClientQuery } from "@/lib/utils/clientQuery";
+import { cn } from "@/lib/utils";
+import { AdminShortcutList } from "../AdminShell";
+import { useAdminTodos, type AdminTodo } from "../AdminTodos";
+import { useBillingFormat } from "./billing/BillingMembers";
 import styles from "./dashboard.module.css";
 
-interface UserRow {
-  id: string;
-  plan: string;
-  role: string;
+type UserRow = { id: string; plan: string; role: string };
+type CloudflareUsage = { available: boolean; limits: Record<string, number>; used?: Record<string, number> };
+type OpenDart = { limit: number; used: number; remaining: number };
+
+const loadUsers = (signal: AbortSignal) => apiRequest("/admin/users", { signal })
+  .then(result => result.success ? result.users as UserRow[] : Promise.reject());
+const loadCloudflare = (signal: AbortSignal) => apiRequest("/admin/usage", { signal })
+  .then(result => result.success ? result.data as CloudflareUsage : Promise.reject());
+const loadOpenDart = (signal: AbortSignal) => fetch("/api/proxy/admin/opendart/usage", { cache: "no-store", signal })
+  .then(response => response.json())
+  .then(body => body.success ? body.data as OpenDart : Promise.reject());
+
+type Confirming = { key: string; action: "approved" | "rejected" | "complete" };
+
+function TodoRow({ todo, confirming, busy, onConfirm, onCancel, onRun }: {
+  todo: AdminTodo;
+  confirming: Confirming["action"] | null;
+  busy: boolean;
+  onConfirm: (action: Confirming["action"]) => void;
+  onCancel: () => void;
+  onRun: () => void;
+}) {
+  const t = useTranslations("admin.home");
+  const order = useTranslations("admin.trading.orderReviews");
+  const { date, amount } = useBillingFormat();
+  const when = (value: string) => date.format(new Date(value));
+
+  const text = (() => {
+    switch (todo.kind) {
+      case "cancellation": return {
+        title: t("cancellation", { email: todo.email ?? todo.sessionId }),
+        detail: [t("requestedAt", { date: when(todo.cancellation.requestedAt) }), todo.cancellation.reason].filter(Boolean).join(" · "),
+      };
+      case "refund": return {
+        title: t("refund", { amount: amount({ amount: todo.refundAmount, currency: "krw" }) }),
+        detail: [t("paidAt", { date: when(todo.paidAt) }), t("requestedAt", { date: when(todo.requestedAt) })].join(" · "),
+      };
+      case "orderReview": return {
+        title: t("orderReview", { order: [todo.ticker, todo.side && order(todo.side), todo.quantity != null && order("shares", { count: todo.quantity })].filter(Boolean).join(" ") || order("noDetail") }),
+        detail: todo.account ? order("account", { label: todo.account }) : order("accountUnknown"),
+      };
+      case "mailing": return { title: t("mailing", { email: todo.email }), detail: t("mailingDetail") };
+    }
+  })();
+
+  const actions = (() => {
+    if (todo.kind === "orderReview" || todo.kind === "mailing") {
+      return <Link href={todo.kind === "mailing" ? "/admin/mailing" : "/admin/trading"} className={cn("service-button", styles.secondary)}>{t("review")}</Link>;
+    }
+    if (confirming) {
+      return <>
+        <button type="button" onClick={onCancel} disabled={busy}>{t("cancel")}</button>
+        <button type="button" onClick={onRun} disabled={busy} className={styles.primary}>
+          {busy ? t("working") : t(confirming === "complete" ? "confirmComplete" : confirming === "approved" ? "confirmApprove" : "confirmReject")}
+        </button>
+      </>;
+    }
+    if (todo.kind === "refund") return <button type="button" className={styles.primary} onClick={() => onConfirm("complete")}>{t("complete")}</button>;
+    return <>
+      <button type="button" onClick={() => onConfirm("rejected")}>{t("reject")}</button>
+      <button type="button" className={styles.primary} onClick={() => onConfirm("approved")}>{t("approve")}</button>
+    </>;
+  })();
+
+  return <li className={styles.todo}>
+    <div><strong>{text.title}</strong><p>{text.detail}</p></div>
+    <div className={styles.actions}>{actions}</div>
+  </li>;
 }
 
-const loadUsers = (signal: AbortSignal) => fetch("/api/proxy/admin/users", { signal })
-  .then(response => response.json() as Promise<{ success: true; users: UserRow[] } | { success: false; error?: string }>);
-const loadCooldown = (signal: AbortSignal) => fetch("/api/proxy/user/withdraw-cooldown", { signal })
-  .then(response => response.json() as Promise<{ days?: number }>);
-
 export default function AdminPage() {
-  const t = useTranslations("admin.dashboard");
+  const t = useTranslations("admin.home");
+  const shell = useTranslations("admin.shell");
   const locale = useLocale();
-  const { data: session, status } = useSession();
-  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
-  const { result: usersResult } = useClientQuery(isAdmin ? loadUsers : null);
-  const { result: cooldownResult } = useClientQuery(isAdmin ? loadCooldown : null);
-  const users = usersResult?.data?.success ? usersResult.data.users : [];
-  const loading = !usersResult;
-  const error = usersResult?.error ? String(usersResult.error)
-    : usersResult?.data && !usersResult.data.success ? usersResult.data.error ?? t("loadFailed") : null;
-  const [editedCooldown, setCooldownDays] = useState<string>();
-  const cooldownDays = editedCooldown ?? (cooldownResult?.data?.days == null ? "" : String(cooldownResult.data.days));
-  const [cooldownSaving, setCooldownSaving] = useState(false);
-  const [cooldownMsg, setCooldownMsg] = useState<string | null>(null);
+  const { loading, todos, failed, destinations, countFor, refresh } = useAdminTodos();
+  const { result: users } = useClientQuery(loadUsers);
+  const { result: cloudflare } = useClientQuery(loadCloudflare);
+  const { result: openDart } = useClientQuery(loadOpenDart);
+  const [confirming, setConfirming] = useState<Confirming | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
+  const number = (value: number) => value.toLocaleString(locale);
 
-  const saveCooldown = async () => {
-    setCooldownSaving(true);
-    setCooldownMsg(null);
-    try {
-      const res = await fetch("/api/proxy/user/withdraw-cooldown", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ days: Number(cooldownDays) }),
-      });
-      const d = await res.json();
-      if (res.ok && d?.success) {
-        setCooldownDays(String(d.days));
-        setCooldownMsg(t("saved"));
-      } else {
-        setCooldownMsg(d?.error ?? t("saveFailed"));
-      }
-    } catch (e) {
-      setCooldownMsg(t("saveFailed"));
-    } finally {
-      setCooldownSaving(false);
+  async function run(todo: AdminTodo) {
+    if (!confirming || busy) return;
+    setBusy(true);
+    setMessage(null);
+    const result = todo.kind === "refund"
+      ? await apiRequest("/billing/admin/payapp-refunds/complete", { method: "POST", body: { orderId: todo.orderId } })
+      : todo.kind === "cancellation"
+        ? await apiRequest("/billing/admin/cancellation", { method: "POST", body: { sessionId: todo.sessionId, decision: confirming.action } })
+        : null;
+    setBusy(false);
+    setConfirming(null);
+    if (result?.success || result?.status === 409) {
+      setMessage({ tone: "status", text: t("done") });
+      refresh();
+    } else {
+      setMessage({ tone: "alert", text: t("failed", { error: result?.error ?? "" }) });
     }
-  };
-
-  if (status === "loading") {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh] text-sm text-neutral-600 dark:text-neutral-300">
-        {t("checking")}
-      </div>
-    );
   }
 
-  if (!isAdmin) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh] text-sm text-red-500">
-        {t("noAccess")}
-      </div>
-    );
-  }
-
-  const stats = [
-    { label: t("totalMembers"), value: users.length },
-    { label: t("proPlan"), value: users.filter(u => u.plan === "pro").length },
-    { label: t("admins"), value: users.filter(u => u.role === "admin").length },
-  ];
-  const links = [
-    { href: "/admin/billing", label: t("billing"), icon: CreditCard },
-    { href: "/admin/mailing", label: t("mailing"), icon: Mail },
-    { href: "/admin/ticker-map", label: t("tickerMap"), icon: BookOpen },
-    { href: "/admin/trading", label: t("trading"), icon: ChartCandlestick },
+  const userList = users?.data;
+  const cloudflareShare = (() => {
+    const usage = cloudflare?.data;
+    if (!usage?.available || !usage.used) return null;
+    const shares = Object.keys(usage.limits).map(key => (usage.used![key] ?? 0) / usage.limits[key]).filter(Number.isFinite);
+    return shares.length ? Math.max(...shares) : null;
+  })();
+  const dart = openDart?.data;
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  const dash = "—";
+  const cards = [
+    {
+      href: "/admin/billing", label: t("cards.members"),
+      value: userList ? t("cards.membersValue", { count: number(userList.length) }) : dash,
+      note: userList ? t("cards.membersNote", { pro: number(userList.filter(user => user.plan === "pro").length), admins: number(userList.filter(user => user.role === "admin").length) }) : users?.error ? t("loadFailed") : "",
+    },
+    {
+      href: "/admin/mailing", label: t("cards.mailing"),
+      value: destinations ? t("cards.mailingValue", { count: number(destinations.registered - destinations.verified) }) : dash,
+      note: destinations ? t("cards.mailingNote", { registered: number(destinations.registered), limit: number(destinations.limit) }) : failed.includes("mailing") ? t("loadFailed") : "",
+    },
+    {
+      href: "/admin/trading", label: t("cards.trading"),
+      value: failed.includes("trading") || loading ? dash : t("cards.tradingValue", { count: number(countFor("trading")) }),
+      note: failed.includes("trading") ? t("loadFailed") : t("cards.tradingNote"),
+    },
+    {
+      href: "/admin/usage", label: t("cards.cloudflare"),
+      value: cloudflareShare == null ? dash : percent(cloudflareShare),
+      note: cloudflare?.error || (cloudflare && cloudflareShare == null) ? t("loadFailed") : t("cards.cloudflareNote"),
+    },
+    {
+      href: "/admin/usage", label: t("cards.openDart"),
+      value: dart && dart.limit > 0 ? percent(dart.used / dart.limit) : dash,
+      note: dart ? t("cards.openDartNote", { count: number(dart.remaining) }) : openDart?.error ? t("loadFailed") : "",
+    },
   ];
 
   return (
     <>
-      <PageHeader icon={<Shield size={18} />} title={t("title")} mobileTitleInNavigation />
+      <PageHeader icon={<Shield size={18} />} title={shell("pages.home")} mobileTitle={shell("title")} mobileTitleInNavigation />
       <main className={cn(PAGE_WIDTH.data, styles.dashboard)}>
-        <dl className={cn(styles.panel, styles.grid)} aria-busy={loading}>
-          {stats.map(({ label, value }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{loading || error ? "—" : t.rich("memberCount", {
-                count: value.toLocaleString(locale),
-                number: content => <strong>{content}</strong>,
-              })}</dd>
-            </div>
-          ))}
-        </dl>
-        {error && <p role="alert" className="text-sm text-red-500">{t("countFailed")} {error}</p>}
+        <section aria-labelledby="admin-todos" aria-busy={loading} className={styles.panel}>
+          <div className={styles.row}>
+            <h2 id="admin-todos">{t("todos")}</h2>
+            {!loading && <span>{t("todoCount", { count: todos.length })}</span>}
+          </div>
+          {message && <p role={message.tone} className={cn(styles.body, message.tone === "alert" && styles.error)}>{message.text}</p>}
+          {loading && <p role="status" className={styles.body}>{t("loading")}</p>}
+          {!loading && todos.length > 0 && <ul className={styles.todos}>
+            {todos.map(todo => (
+              <TodoRow key={todo.key} todo={todo}
+                confirming={confirming?.key === todo.key ? confirming.action : null}
+                busy={busy && confirming?.key === todo.key}
+                onConfirm={action => { setMessage(null); setConfirming({ key: todo.key, action }); }}
+                onCancel={() => setConfirming(null)}
+                onRun={() => run(todo)} />
+            ))}
+          </ul>}
+          {!loading && todos.length === 0 && failed.length === 0 && <p className={styles.body}>{t("none")}</p>}
+          {failed.length > 0 && <p role="alert" className={cn(styles.body, styles.error)}>
+            {t("sourceFailed", { sources: failed.map(source => shell(`pages.${source}`)).join(", ") })}
+          </p>}
+        </section>
 
-        <nav className={cn(styles.panel, styles.grid)} aria-label={t("title")}>
-          {links.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href}>
-              <Icon size={17} aria-hidden="true" />
-              <span>{label}</span>
+        <nav aria-label={t("overview")} className={styles.cards}>
+          {cards.map(card => (
+            <Link key={card.label} href={card.href} className={cn("service-button", styles.card)}>
+              <span>{card.label}</span>
+              <strong>{card.value}</strong>
+              <span>{card.note}</span>
               <ChevronRight size={14} aria-hidden="true" />
             </Link>
           ))}
         </nav>
 
-        <OpenDartUsage />
-
-        <section className={cn(styles.panel, styles.row, styles.setting)}>
-          <div>
-            <h2><label htmlFor="cooldown-days">{t("cooldown")}</label></h2>
-            <p id="cooldown-hint">{t("cooldownHint")}</p>
-          </div>
-          <div>
-            <div className={styles.controls}>
-              <input
-                id="cooldown-days"
-                aria-describedby="cooldown-hint"
-                type="number"
-                min={0}
-                max={3650}
-                value={cooldownDays}
-                onChange={e => setCooldownDays(e.target.value)}
-              />
-              <span>{t("days")}</span>
-              <button
-                type="button"
-                onClick={saveCooldown}
-                disabled={cooldownSaving || cooldownDays === ""}
-                className="bg-brand text-brand-on hover:bg-brand-hover"
-              >
-                {cooldownSaving ? t("saving") : t("save")}
-              </button>
-            </div>
-            {cooldownMsg && <p role="status">{cooldownMsg}</p>}
-          </div>
-        </section>
+        <AdminShortcutList />
       </main>
     </>
   );
