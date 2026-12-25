@@ -3647,7 +3647,6 @@
       "unregistered": "not registered",
       "keyStatus": "API key {status} · as of {time} KST",
       "today": "Today {count}",
-      "used": "{count} calls used",
       "limit": "Limit {count}",
       "remaining": "<number>{count}</number> calls left",
       "criteria": "How calls are counted",
@@ -3656,7 +3655,17 @@
       "hourly": "Hourly calls (KST)",
       "hourStart": "Hour start",
       "callCount": "Calls",
-      "none": "No calls were recorded in the counting period."
+      "none": "No calls were recorded in the counting period.",
+      "rebuild": {
+        "title": "Building January–May records",
+        "done": "<number>{done}</number>/ {total} stocks",
+        "collecting": "In progress",
+        "resting": "Paused to leave OpenDART calls for scans and analysis",
+        "checking": "Built and awaiting review · not in the app yet",
+        "published": "Live in the app",
+        "updated": "Last run {time}",
+        "earliestEnd": "Done {time} at the earliest"
+      }
     },
     "billing": {
       "management": {

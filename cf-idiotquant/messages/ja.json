@@ -3647,7 +3647,6 @@
       "unregistered": "未登録",
       "keyStatus": "APIキー {status} · {time} KST 時点",
       "today": "本日 {count}回",
-      "used": "集計対象 {count}回",
       "limit": "上限 {count}回",
       "remaining": "残り <number>{count}</number>回",
       "criteria": "呼び出しの集計基準",
@@ -3656,7 +3655,17 @@
       "hourly": "時間別の呼び出し履歴 (KST)",
       "hourStart": "時間帯の開始",
       "callCount": "呼び出し数",
-      "none": "集計期間内の呼び出し記録はありません。"
+      "none": "集計期間内の呼び出し記録はありません。",
+      "rebuild": {
+        "title": "1~5月の記録作成",
+        "done": "<number>{done}</number>/ {total}銘柄",
+        "collecting": "作成中",
+        "resting": "OpenDARTの呼び出しをスキャン・分析に譲って休止中",
+        "checking": "作成完了・確認待ち · アプリには未表示",
+        "published": "アプリに掲載済み",
+        "updated": "最終処理 {time}",
+        "earliestEnd": "早くても{time}に完了"
+      }
     },
     "billing": {
       "management": {

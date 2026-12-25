@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import styles from "./dashboard.module.css";
@@ -14,6 +15,15 @@ interface Usage {
   windowStart: number;
   today: number;
   hourly: { start: number; calls: number }[];
+  rebuild?: Rebuild | null;
+}
+
+interface Rebuild {
+  stage: "collecting" | "resting" | "checking" | "published";
+  done: number;
+  total: number;
+  updatedAt: number | null;
+  earliestEnd: number | null;
 }
 
 async function loadUsage(signal: AbortSignal): Promise<Usage> {
@@ -23,10 +33,29 @@ async function loadUsage(signal: AbortSignal): Promise<Usage> {
   return body.data;
 }
 
+interface MeterProps {
+  label: string;
+  value: number;
+  max: number;
+  left: ReactNode;
+  right: string;
+}
+
+function Meter({ label, value, max, left, right }: MeterProps) {
+  return <>
+    <div className={styles.metrics}><span>{left}</span><span>{right}</span></div>
+    {max > 0 && <progress aria-label={label} value={value} max={max} />}
+  </>;
+}
+
 export default function OpenDartUsage() {
   const t = useTranslations("admin.openDart");
   const locale = useLocale();
   const time = (value: number) => new Date(value).toLocaleString(locale, { timeZone: "Asia/Seoul" });
+  const shortTime = (value: number) => new Date(value).toLocaleString(locale, {
+    timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+  });
+  const bold = (content: ReactNode) => <strong>{content}</strong>;
   const failedMessage = t("failed");
   const { result, retry } = useClientQuery(loadUsage);
   const data = result?.data;
@@ -35,7 +64,7 @@ export default function OpenDartUsage() {
     ? result.error instanceof Error ? result.error.message || failedMessage : failedMessage
     : null;
 
-  const share = data && data.limit > 0 ? data.used / data.limit : null;
+  const rebuild = data?.rebuild;
 
   return (
     <section aria-label={t("title")} className={styles.panel}>
@@ -55,20 +84,14 @@ export default function OpenDartUsage() {
       {error && <p role="alert" className={styles.body}>{error}</p>}
       {data && <>
         <div className={styles.body}>
-          <div className={styles.metrics}>
-            <span>{t.rich("remaining", {
-              count: data.remaining.toLocaleString(locale),
-              number: content => <strong>{content}</strong>,
-            })}</span>
-            <span>{t("limit", { count: data.limit.toLocaleString(locale) })}</span>
-          </div>
-          {share !== null && <progress aria-label={t("title")} value={share} max={1} />}
-          <div className={styles.metrics}>
-            <span>{t("used", { count: data.used.toLocaleString(locale) })}
-              {share !== null && ` (${share.toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })})`}
-            </span>
-            <span>{t("today", { count: data.today.toLocaleString(locale) })}</span>
-          </div>
+          <Meter
+            label={t("title")}
+            value={data.used}
+            max={data.limit}
+            left={t.rich("remaining", { count: data.remaining.toLocaleString(locale), number: bold })}
+            right={t("limit", { count: data.limit.toLocaleString(locale) })}
+          />
+          <p>{t("today", { count: data.today.toLocaleString(locale) })}</p>
         </div>
         <details>
           <summary>{t("hourly")}<ChevronDown size={17} aria-hidden="true" /></summary>
@@ -95,6 +118,21 @@ export default function OpenDartUsage() {
             <p className="mt-1">{t("note2", { time: time(data.windowStart) })}</p>
           </div>
         </details>
+        {rebuild && <div className={styles.part}>
+          <h3>{t("rebuild.title")}</h3>
+          <Meter
+            label={t("rebuild.title")}
+            value={rebuild.done}
+            max={rebuild.total}
+            left={t.rich("rebuild.done", {
+              done: rebuild.done.toLocaleString(locale), total: rebuild.total.toLocaleString(locale), number: bold,
+            })}
+            right={(rebuild.done / rebuild.total).toLocaleString(locale, { style: "percent" })}
+          />
+          <p>{t(`rebuild.${rebuild.stage}`)}</p>
+          {rebuild.updatedAt && <p>{t("rebuild.updated", { time: shortTime(rebuild.updatedAt) })}</p>}
+          {rebuild.earliestEnd && <p>{t("rebuild.earliestEnd", { time: shortTime(rebuild.earliestEnd) })}</p>}
+        </div>}
       </>}
     </section>
   );
