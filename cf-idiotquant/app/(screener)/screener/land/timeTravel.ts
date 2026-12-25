@@ -1,14 +1,14 @@
 import { drawing, drawLandscape, drawWeather, fill, scatter, type Pixels } from './seasons';
 
-export const SCENE_WIDTH = 114, CLOCK_HEIGHT = 146, CALENDAR_HEIGHT = 86;
+export const SCENE_WIDTH = 114, CLOCK_HEIGHT = 146, CALENDAR_HEIGHT = 90;
 export type Traveler = { hero: CanvasImageSource; sword: CanvasImageSource };
 
 const INK = '#5a2a22', CREAM = '#fff0c8', RED = '#a82420', BRASS = '#f0a850', BRASS_DARK = '#c87838';
 const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001010010', '111101111101111', '111101111001111'];
 const CENTER = { x: SCENE_WIDTH / 2, y: CLOCK_HEIGHT / 2 }, RIM = 54, FACE = 41;
 const REWIND = 1.25, SPIN = 2.5, OPEN = .6, REST = .35, FLIP = .75;
-const PAGE = { x: 7, y: 9, width: SCENE_WIDTH - 14, height: CALENDAR_HEIGHT - 17 }, HEADER = 17;
-const PICTURE = { width: PAGE.width - 6, height: PAGE.height - HEADER - 3 };
+const PAGE = { x: 7, y: 9, height: CALENDAR_HEIGHT - 17 }, HEADER = 17;
+const pageWidth = (scene: number) => scene - 14;
 const SPIRAL = ['#8a3c0c', '#b05a20', '#d88838', CREAM].map(color => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)));
 const NUMBER_EDGES = [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 2]];
 
@@ -136,47 +136,71 @@ export function drawTravel(pixels: Pixels, traveler: Traveler, { today, back, el
     return since > OPEN + REST;
 }
 
-const calendarPage = (month: string, time: number) => drawing(PAGE.width, PAGE.height, pixels => {
+export type CalendarPage = { month: string; from: string; to: string };
+function drawDay(pixels: Pixels, day: string, right: number, top: number, sign = '') {
+    const text = `${sign}${Number(day.slice(4, 6))}.${Number(day.slice(6, 8))}`;
+    let x = right;
+    for (const letter of [...text].reverse()) {
+        x -= letter === '.' ? 2 : 4;
+        if (letter === '.') fill(pixels, CREAM, x, top + 4, 1, 1);
+        else if (letter === '-') fill(pixels, CREAM, x, top + 2, 3, 1);
+        else drawNumber(pixels, Number(letter), x + 1.5, top + 2.5, CREAM);
+    }
+    return x;
+}
+
+const calendarPage = (width: number, { month, from, to }: CalendarPage, time: number, tabbed: boolean) => drawing(width, PAGE.height, pixels => {
+    const picture = { width: width - 6, height: PAGE.height - HEADER - 3 };
     const number = monthNumber(month);
-    drawBoxed(pixels, CREAM, 0, 0, PAGE.width, PAGE.height);
-    fill(pixels, RED, 1, 1, PAGE.width - 2, 14);
-    fill(pixels, '#c84838', 1, 1, PAGE.width - 2, 2);
-    drawNumber(pixels, Number(month.slice(0, 4)), 13, 8.5, CREAM);
-    drawNumber(pixels, number, PAGE.width / 2, 8, CREAM, 2);
-    pixels.drawImage(landscape(number, PICTURE.width, PICTURE.height), 3, HEADER);
-    drawWeather(pixels, number, { x: 3, y: HEADER, ...PICTURE }, time);
+    drawBoxed(pixels, CREAM, 0, 0, width, PAGE.height);
+    fill(pixels, RED, 1, 1, width - 2, 14);
+    fill(pixels, '#c84838', 1, 1, width - 2, 2);
+    if (!tabbed) {
+        drawNumber(pixels, Number(month.slice(0, 4)), 13, 8.5, CREAM);
+        drawNumber(pixels, number, width / 2, 8, CREAM, 2);
+        drawDay(pixels, from, drawDay(pixels, to, width - 4, 6, '-'), 6);
+    }
+    pixels.drawImage(landscape(number, picture.width, picture.height), 3, HEADER);
+    drawWeather(pixels, number, { x: 3, y: HEADER, ...picture }, time);
+    if (tabbed) {
+        fill(pixels, INK, 5, PAGE.height - 22, 26, 17);
+        drawDay(pixels, from, 30, PAGE.height - 20);
+        drawDay(pixels, to, 30, PAGE.height - 12, '-');
+    }
 });
 
-const calendarWall = () => drawing(SCENE_WIDTH, CALENDAR_HEIGHT, pixels => {
-    fill(pixels, '#c8783c', 0, 0, SCENE_WIDTH, CALENDAR_HEIGHT);
+const calendarWall = (scene: number) => drawing(scene, CALENDAR_HEIGHT, pixels => {
+    fill(pixels, '#c8783c', 0, 0, scene, CALENDAR_HEIGHT);
     for (let y = 0; y < CALENDAR_HEIGHT; y += 13) {
-        fill(pixels, '#a85a28', 0, y, SCENE_WIDTH, 1);
-        fill(pixels, '#dc9050', 0, y + 1, SCENE_WIDTH, 1);
-        for (let grain = 0; grain < 8; grain++) fill(pixels, '#b86830', scatter(grain + y) * SCENE_WIDTH, y + 3 + scatter(grain * 3 + y) * 8, 8, 1);
+        fill(pixels, '#a85a28', 0, y, scene, 1);
+        fill(pixels, '#dc9050', 0, y + 1, scene, 1);
+        for (let grain = 0; grain < 8; grain++) fill(pixels, '#b86830', scatter(grain + y) * scene, y + 3 + scatter(grain * 3 + y) * 8, 8, 1);
     }
-    for (let depth = 3; depth; depth--) drawBoxed(pixels, '#e8d0a0', PAGE.x + depth, PAGE.y + depth, PAGE.width, PAGE.height);
+    for (let depth = 3; depth; depth--) drawBoxed(pixels, '#e8d0a0', PAGE.x + depth, PAGE.y + depth, pageWidth(scene), PAGE.height);
 });
-let wall: HTMLCanvasElement | undefined;
+const walls = new Map<number, HTMLCanvasElement>();
 
 function drawTornPage(pixels: Pixels, page: HTMLCanvasElement, torn: number) {
     pixels.save();
-    pixels.translate(PAGE.x + PAGE.width / 2 - torn * 52, PAGE.y + PAGE.height / 2 - torn * torn * CALENDAR_HEIGHT * 1.35 + Math.sin(torn * Math.PI) * 8);
+    pixels.translate(PAGE.x + page.width / 2 - torn * 52, PAGE.y + PAGE.height / 2 - torn * torn * CALENDAR_HEIGHT * 1.35 + Math.sin(torn * Math.PI) * 8);
     pixels.rotate(-torn * .95);
     pixels.scale(1 - torn * .2, 1 - Math.sin(torn * Math.PI) * .35);
-    pixels.drawImage(page, -PAGE.width / 2, -PAGE.height / 2);
+    pixels.drawImage(page, -page.width / 2, -PAGE.height / 2);
     pixels.restore();
 }
 
-export function drawCalendar(pixels: Pixels, traveler: Traveler, { from, month, elapsed }: { from: string; month: string; elapsed: number }) {
+export function drawCalendar(pixels: Pixels, traveler: Traveler, { from, page, elapsed, tabbed }: { from: CalendarPage; page: CalendarPage; elapsed: number; tabbed: boolean }) {
+    const scene = pixels.canvas.width, width = pageWidth(scene), wall = walls.get(scene) ?? calendarWall(scene);
+    walls.set(scene, wall);
     pixels.imageSmoothingEnabled = false;
-    const turned = from === month ? 1 : clamp(elapsed / FLIP), forward = month > from;
-    pixels.drawImage(wall ??= calendarWall(), 0, 0);
-    pixels.drawImage(calendarPage(turned < 1 && !forward ? from : month, elapsed), PAGE.x, PAGE.y);
-    if (turned < 1) drawTornPage(pixels, calendarPage(forward ? from : month, elapsed), forward ? ease(turned) : 1 - ease(turned));
+    const turned = from.month === page.month ? 1 : clamp(elapsed / FLIP), forward = page.month > from.month;
+    pixels.drawImage(wall, 0, 0);
+    pixels.drawImage(calendarPage(width, turned < 1 && !forward ? from : page, elapsed, tabbed), PAGE.x, PAGE.y);
+    if (turned < 1) drawTornPage(pixels, calendarPage(width, forward ? from : page, elapsed, tabbed), forward ? ease(turned) : 1 - ease(turned));
     for (const side of [.31, .69]) {
-        fill(pixels, INK, PAGE.x + PAGE.width * side - 1, PAGE.y - 3, 4, 7);
-        fill(pixels, '#d8d0c0', PAGE.x + PAGE.width * side, PAGE.y - 2, 2, 5);
+        fill(pixels, INK, PAGE.x + width * side - 1, PAGE.y - 3, 4, 7);
+        fill(pixels, '#d8d0c0', PAGE.x + width * side, PAGE.y - 2, 2, 5);
     }
     const lift = turned < 1 ? Math.abs(Math.sin(turned * Math.PI)) * 9 : Math.floor(elapsed * 1.6) % 2;
-    drawTraveler(pixels, traveler, SCENE_WIDTH / 2, PAGE.y + PAGE.height - 6 - lift);
+    drawTraveler(pixels, traveler, scene / 2, PAGE.y + PAGE.height - 6 - lift);
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { beatEveryone, holding, pastChange, pastCurve, pastPrices, pastVerdict, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { aheadOf, beatEveryone, holding, pastChange, pastCurve, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -62,11 +62,6 @@ test('이어서 볼 때 비교하지 못한 달에서 선을 끊고 그 뒤는 �
     assert.deepEqual(pastCurve([stop('2026-06', 'a', 'b', null)]), []);
 });
 
-test('전체 평균과 견준 말은 오르내림에 맞춘다', () => {
-    const verdicts = [[.05, .03], [.05, -.03], [-.03, -.09], [.03, .05], [-.09, -.03], [-.02, .03], [.0101, .0102]].map(([average, everyone]) => pastVerdict(stop('2026-06', 'a', 'b', average, everyone) as ComparedStop));
-    assert.deepEqual(verdicts, ['upMore', 'upAgainst', 'downLess', 'upLess', 'downMore', 'downAgainst', 'same']);
-});
-
 const rows = (day: string, prices: number[], extra: object = {}) => prices.map((price, index) =>
     stock(day, price, 1e7, { ticker: `00000${index}`, name: `${index}전자`, pbr: .3 + index, per: 5, eps: 10, bps: 100, ncav_ratio: .5, net_income: 1, strategies: [], ...extra }));
 
@@ -96,6 +91,7 @@ test('담을 종목 수를 바꾸면 순위 앞에서부터 그만큼만 평균�
 test('적힌 수익률이 같으면 전체보다 나은 달로 세지 않는다', () => {
     const compared = (average: number, everyone: number) => beatEveryone(stop('2026-06', 'a', 'b', average, everyone) as ComparedStop);
     assert.deepEqual([compared(.0124, .0121), compared(.013, .012), compared(.011, .012)], [false, true, false]);
+    assert.deepEqual([aheadOf(.0124, .0121), aheadOf(.01, -.016), aheadOf(-.02, .03)], [0, .026, -.05]);
 });
 
 test('기록하지 않던 조건을 쓰는 빌드는 그 달을 지나치고 어떤 조건인지 알린다', () => {

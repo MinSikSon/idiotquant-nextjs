@@ -76,11 +76,5 @@ export function pastCurve(stops: PastStop[]): CurvePoint[][] {
 }
 
 const shown = (change: number) => Math.round(change * 1000);
-export const beatEveryone = ({ average, everyone }: ComparedStop) => shown(average) > shown(everyone);
-
-export type PastVerdict = 'upMore' | 'upAgainst' | 'downLess' | 'upLess' | 'downMore' | 'downAgainst' | 'same';
-export function pastVerdict({ average, everyone }: ComparedStop): PastVerdict {
-    if (shown(average) === shown(everyone)) return 'same';
-    if (average > everyone) return average < 0 ? 'downLess' : everyone < 0 ? 'upAgainst' : 'upMore';
-    return average >= 0 ? 'upLess' : everyone > 0 ? 'downAgainst' : 'downMore';
-}
+export const aheadOf = (change: number, everyone: number) => (shown(change) - shown(everyone)) / 1000;
+export const beatEveryone = ({ average, everyone }: ComparedStop) => aheadOf(average, everyone) > 0;

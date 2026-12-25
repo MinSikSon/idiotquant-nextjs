@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { beatEveryone, changeIn, holding, isCompared, pastCurve, pastVerdict, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
+import { aheadOf, beatEveryone, changeIn, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { Changes, percent } from './Changes';
 import { CompareCurve, CompareTable, dateOf, PastCurve, PastTable } from './PastCurve';
@@ -72,15 +72,18 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
         return {
             title: home ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
             body: tab === 'month' ? <>
-                {home && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
-                <SeasonCalendar label={t('calendar', { month: monthName(stop.month) })} hero={hero} sword={sword} month={stop.month} onSwipe={step => visit(at + step)} />
-                <div className={styles.build}>
-                    <span>{t('between', { from: dayName(stop.from), to: dayName(stop.to) })}</span>
-                    <strong>{isCompared(stop) ? t(`verdict.${pastVerdict(stop)}`) : t(stop.kind === 'skipped' ? 'skipped' : stop.found ? 'incomparable' : 'nothing')}</strong>
-                    {isCompared(stop) ? <dl className={styles.result}><div><dt>{t('picks')}</dt><dd>{percent(stop.average)}</dd></div><div><dt>{t('everyone')}</dt><dd>{percent(stop.everyone)}</dd></div></dl>
-                        : <p>{stop.kind === 'skipped' ? t('missing', { conditions: stop.missing.join(' · ') }) : stop.everyone !== null && t('onlyEveryone', { everyone: percent(stop.everyone) })}</p>}
+                <div className={styles.wall}>
+                    <SeasonCalendar label={`${t('calendar', { month: monthName(stop.month) })}, ${t('between', { from: dayName(stop.from), to: dayName(stop.to) })}`} hero={hero} sword={sword} page={stop} tabbed={home} onSwipe={step => visit(at + step)} />
+                    {home && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
                 </div>
-                {stop.kind === 'visited' && stop.found > 0 && <>{sizes}{stop.found < size && <p className={styles.quiet}>{t('onlyFound', { count: stop.found })}</p>}<PastPicks picks={stop.picks} /></>}
+                <div className={styles.board}>
+                    <Against size={size} everyone={stop.kind === 'visited' ? stop.everyone : null} changeWith={changeWith} onSize={choose} />
+                    <div key={`${stop.month}:${size}`} tabIndex={0} role="group" aria-label={t('picks')}>
+                        {stop.kind === 'skipped' ? <><p>{t('skipped')}</p><p className={styles.quiet}>{t('missing', { conditions: stop.missing.join(' · ') })}</p></>
+                            : stop.found === 0 ? <p>{t('nothing')}</p>
+                                : <><PastPicks picks={stop.picks} everyone={stop.everyone ?? 0} />{stop.found < size && <p className={styles.quiet}>{t('onlyFound', { count: stop.found })}</p>}</>}
+                    </div>
+                </div>
             </> : comparing ? <>
                 <p className={styles.headline}>{t('compareTitle')}</p>
                 {sizes}
@@ -103,7 +106,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
     };
     const { title, tabbed, body, action } = shown();
 
-    return <WoodSheet tall tabsBeside={tabbed} label={title} closeLabel={shared('close')} onClose={onClose}
+    return <WoodSheet tall tabsBeside={tabbed && 'always'} label={title} closeLabel={shared('close')} onClose={onClose}
         tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all'] as const).map(item =>
             <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => setTab(item)}>{t(`tabs.${item}`)}</button>)}</div>}
         footer={action && <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>}>
@@ -123,12 +126,30 @@ function Sizes({ size, changeWith, onSize, onAll }: { size: PickSize | null; onA
     })}{onAll && <button type="button" aria-pressed={size === null} onClick={onAll}><span>{t('together')}</span><b>{t('togetherShort')}</b></button>}</div>;
 }
 
-function PastPicks({ picks }: { picks: PastPick[] }) {
+const HALF_PLOT = 18;
+
+function Against({ size, everyone, changeWith, onSize }: { size: PickSize; everyone: number | null; changeWith: (size: PickSize) => number | null; onSize: (size: PickSize) => void }) {
+    const t = useTranslations('expedition.past');
+    const columns = PICK_SIZES.map(count => {
+        const change = changeWith(count);
+        return { count, change, ahead: change === null || everyone === null ? 0 : aheadOf(change, everyone) };
+    });
+    const widest = Math.max(.01, ...columns.map(({ ahead }) => Math.abs(ahead)));
+    return <div role="group" aria-label={t('sizes')} className={styles.against} style={{ '--half': `${HALF_PLOT}px` } as CSSProperties}>
+        <p><em>{t('base')}</em><span>{t('everyoneShort')}</span><b>{everyone === null ? '–' : percent(everyone)}</b></p>
+        {columns.map(({ count, change, ahead }) => <button key={count} type="button" aria-pressed={count === size} onClick={() => onSize(count)}>
+            {ahead !== 0 && <i aria-hidden="true" data-down={ahead < 0 || undefined} style={{ height: Math.max(2, Math.round(Math.abs(ahead) / widest * HALF_PLOT)) }} />}
+            <span>{t('top', { count })}</span><b>{change === null ? '–' : percent(change)}</b>
+        </button>)}
+    </div>;
+}
+
+function PastPicks({ picks, everyone }: { picks: PastPick[]; everyone: number }) {
     const t = useTranslations('expedition.past'), format = useFormatter();
     const won = (price: number) => format.number(price);
     const left = picks.filter(pick => changeIn(pick) === null).length;
     return <>
-        <Changes rows={picks.map(pick => ({
+        <Changes against={everyone} rows={picks.map(pick => ({
             market: 'KR', ticker: pick.ticker, name: pick.name, change: changeIn(pick), blank: t(pick.kind === 'unclear' ? 'unclear' : 'gone'),
             note: pick.kind === 'unclear' ? t('unclearWhy') : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) }),
         }))} />
