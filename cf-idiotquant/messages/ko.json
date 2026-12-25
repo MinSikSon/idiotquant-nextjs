@@ -8329,6 +8329,7 @@
       "blocked": "포인트를 넘긴 빌드로는 갈 수 없어요.",
       "atCastle": "성에 있는 영웅이 지금 빌드로",
       "toLetters": "원정 소식 보기",
+      "base": "기준",
       "sizes": "종목 수",
       "together": "모두",
       "togetherShort": "보기",
@@ -8357,20 +8358,9 @@
         "all": "이어서 보기"
       },
       "between": "{from}부터 {to}까지",
-      "verdict": {
-        "upMore": "전체 평균보다 더 올랐어요",
-        "upAgainst": "전체는 내렸는데 고른 종목은 올랐어요",
-        "downLess": "전체 평균보다 덜 내렸어요",
-        "upLess": "전체 평균보다 덜 올랐어요",
-        "downMore": "전체 평균보다 더 내렸어요",
-        "same": "전체 평균과 같았어요",
-        "downAgainst": "전체는 올랐는데 고른 종목은 내렸어요"
-      },
-      "onlyEveryone": "전체 종목 {everyone}",
       "skipped": "이 달은 지나쳤어요",
       "missing": "그때는 기록하지 않아서 확인할 수 없는 조건이 있어요. {conditions}",
       "nothing": "조건에 맞는 종목이 없었어요",
-      "incomparable": "고른 종목을 비교할 수 없어요",
       "unclear": "비교 불가",
       "unclearWhy": "주식 수가 크게 바뀌었어요",
       "gone": "기록 없음",

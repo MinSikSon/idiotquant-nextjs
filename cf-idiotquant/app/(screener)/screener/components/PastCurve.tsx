@@ -2,7 +2,7 @@
 
 import { useState, type PointerEvent, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { beatEveryone, holding, isCompared, pastCurve, pastVerdict, PICK_SIZES, type CurvePoint, type PastStop, type PickSize, type RecordedStop } from '@/lib/pastTrip';
+import { aheadOf, beatEveryone, holding, isCompared, pastCurve, PICK_SIZES, type CurvePoint, type PastStop, type PickSize, type RecordedStop } from '@/lib/pastTrip';
 import { percent } from './Changes';
 import styles from './expedition.module.css';
 
@@ -136,7 +136,7 @@ export function PastTable({ stops, seen, onMonth }: { stops: PastStop[]; seen: n
             if (index >= seen) return <tr key={stop.month}><th scope="row">{month}</th><td colSpan={3}>{t('notYet')}</td></tr>;
             return <tr key={stop.month}>
                 <th scope="row"><button type="button" onClick={() => onMonth(index)}>{month}</button></th>
-                {isCompared(stop) ? <><td><b>{percent(stop.average)}</b></td><td><b>{percent(stop.everyone)}</b></td><td>{t(pastVerdict(stop) === 'same' ? 'even' : beatEveryone(stop) ? 'better' : 'worse')}</td></>
+                {isCompared(stop) ? <><td><b>{percent(stop.average)}</b></td><td><b>{percent(stop.everyone)}</b></td><td>{t(aheadOf(stop.average, stop.everyone) === 0 ? 'even' : beatEveryone(stop) ? 'better' : 'worse')}</td></>
                     : <td colSpan={3}>{t(stop.kind === 'skipped' ? 'passedBy' : 'nothingToCompare')}</td>}
             </tr>;
         })}</tbody>

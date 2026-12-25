@@ -71,6 +71,15 @@
 .sheet > .wood { display: flex; flex-direction: column; max-height: 92dvh; padding: 6px; }
 .sheet[data-tall] > .wood { height: 780px; }
 .sheet[data-tall] .sheetBody { flex: 1; }
+.sheet[data-tabs-beside="always"] > .wood { position: relative; }
+.sheet[data-tabs-beside="always"] h2 { max-width: calc(100% - 194px); font-size: 1.125rem; line-height: 1.15; }
+.sheet[data-tabs-beside="always"] .sheetTabs { position: absolute; z-index: 2; top: 6px; right: 60px; width: 186px; margin: 0; }
+.sheet[data-tabs-beside="always"] .sheetTabs button { min-height: 40px; padding: 0 4px; font-size: .8125rem; }
+.sheet[data-tabs-beside="always"] .sheetBody { padding-block: 8px; }
+@media (max-width: 767px) {
+  .sheet[data-tabs-beside="always"] > .wood > header > button { height: 20px; }
+  .sheet[data-tabs-beside="always"] .sheetTabs { top: 25px; right: 16px; }
+}
 @media (max-width: 767px) and (max-height: 740px) {
   .sheet[data-tabs-beside] > .wood { position: relative; }
   .sheet[data-tabs-beside] > .wood > header > button { height: 20px; }

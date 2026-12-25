@@ -43,13 +43,32 @@
 .sizes button { display: grid; flex: 1; place-content: center; min-width: 0; min-height: 44px; padding: 0; border: 2px solid var(--wood-line); border-radius: 0; background: var(--wood-card); color: inherit; font: inherit; font-size: .75rem; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 .sizes button[aria-pressed="true"] { border-color: var(--wood-ink); background: var(--wood-ink); color: #fee0a8; }
 .sizes button:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
-.monthTabs { display: flex; gap: 4px; }
-.monthTabs button { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 2px solid var(--wood-line); border-radius: 0; background: var(--wood-card); color: inherit; font: inherit; font-size: .8125rem; }
-.monthTabs button[aria-pressed="true"] { border-color: var(--wood-ink); background: var(--wood-ink); color: #fee0a8; }
-.result { display: flex; gap: 2px 16px; }
-.result div { display: flex; gap: 6px; }
-.result dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trip[data-view="month"] { grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.wall { position: relative; container-type: size; }
+.wall canvas { position: absolute; height: 100%; }
+.monthTabs { position: absolute; top: calc(10cqh + 1px); right: calc(7.8cqh + 1px); left: calc(7.8cqh + 1px); display: flex; height: max(40px, 17.5cqh); border: 2px solid var(--wood-ink); background: #a82420; }
+.monthTabs button { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff0c8; font: inherit; }
+.monthTabs button + button { border-left: 1px solid #c84838; }
+.monthTabs button[aria-pressed="true"] { background: #fff0c8; color: #a82420; }
 .monthTabs button:focus-visible, .months button:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
+.board { border: 2px solid var(--wood-ink); background: #fff0cc; }
+.board > :last-child { overflow-y: auto; height: 190px; padding: 0 8px; background: linear-gradient(transparent, #fff0cc 75%) 0 100% / 100% 32px no-repeat local, linear-gradient(transparent, #c8844c) 0 100% / 100% 12px no-repeat; scrollbar-width: thin; }
+.board > :last-child:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
+.board > :last-child > p { padding-block: 6px 2px; }
+.board .changes li { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) 3.5rem; }
+.board .changes i { height: 100%; background: repeating-linear-gradient(var(--wood-ink) 0 5px, transparent 5px 8px) center / 2px 100% no-repeat; }
+.board .changes u { inset-block: calc(50% - 6px); }
+.board .changes li:last-child { border: 0; }
+.against { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #f3c78c; font-size: .75rem; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.against::after { content: ""; position: absolute; top: calc(4px + var(--half)); right: 0; left: 0; border-top: 2px dashed var(--wood-ink); pointer-events: none; }
+.against :is(p, button) { position: relative; display: grid; align-content: end; min-width: 0; height: 78px; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--wood-ink); border-radius: 0; background: none; color: inherit; font: inherit; }
+.against p { background: #e4ac78; }
+.against button { border-left: 1px solid var(--wood-line); }
+.against button[aria-pressed="true"] { border-bottom-color: #fff0cc; background: #fff0cc; box-shadow: -2px 0 0 var(--wood-ink), 2px 0 0 var(--wood-ink); }
+.against button:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: -4px; }
+.against em { position: absolute; z-index: 1; top: calc(5px + var(--half)); left: 50%; padding: 0 5px; background: var(--wood-ink); color: #fee0a8; font-style: normal; white-space: nowrap; translate: -50% -50%; }
+.against i { position: absolute; bottom: calc(100% - 5px - var(--half)); left: 50%; width: 22px; background: #c8321e; translate: -50%; }
+.against i[data-down] { top: calc(5px + var(--half)); bottom: auto; background: #2c5aa0; }
 .headline { font-size: 1rem; text-align: center; }
 .headline b { color: #a82420; font-size: 1.5rem; }
 .curve { display: block; width: 100%; border: 2px solid var(--wood-ink); background: #ffe0a8; touch-action: pan-y; }
@@ -104,15 +123,6 @@
 .status { display: grid; gap: 4px; padding: 5px 8px; color: var(--wood-ink); font-size: .8125rem; line-height: 1.4; text-align: left; }
 .status > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; white-space: nowrap; }
 .status .road .ground { height: 30px; --drop: -146px; }
-.trip[data-view="month"] { grid-template-columns: 148px minmax(0, 1fr); gap: 8px; }
-.trip[data-view="month"] > :not(.calendar, .build) { grid-column: 1 / -1; }
-.trip[data-view="month"] > .calendar { align-self: start; }
-.trip[data-view="month"] > .build { align-content: center; padding-inline: 10px; line-height: 1.4; }
-.trip[data-view="month"] > .build :is(span, dl, p) { font-size: .75rem; }
-.trip[data-view="month"] > .build strong { font-size: .9375rem; word-break: keep-all; }
-.trip[data-view="month"] .result { flex-direction: column; }
-.trip[data-view="month"] .result div { justify-content: space-between; align-items: baseline; }
-.trip[data-view="month"] .result dd { font-size: 1rem; }
 .trip .quiet { font-size: .75rem; line-height: 1.4; }
 .trip .months :is(th, td), .trip .months button { height: 31px; min-height: 31px; }
 .trip .months thead th { height: 24px; }

@@ -8329,6 +8329,7 @@
       "blocked": "This build is over its points.",
       "atCastle": "The castle hero, current build",
       "toLetters": "Back to the expedition",
+      "base": "Base",
       "sizes": "Stocks",
       "together": "View",
       "togetherShort": "all",
@@ -8357,20 +8358,9 @@
         "all": "All together"
       },
       "between": "{from} to {to}",
-      "verdict": {
-        "upMore": "Rose more than the average stock",
-        "upAgainst": "The market fell, but your picks rose",
-        "downLess": "Fell less than the average stock",
-        "upLess": "Rose less than the average stock",
-        "downMore": "Fell more than the average stock",
-        "same": "Matched the average stock",
-        "downAgainst": "The market rose, but your picks fell"
-      },
-      "onlyEveryone": "All stocks {everyone}",
       "skipped": "Passed this month by",
       "missing": "Some conditions were not recorded back then. {conditions}",
       "nothing": "No stock met the conditions",
-      "incomparable": "Your picks can't be compared",
       "unclear": "Not comparable",
       "unclearWhy": "The share count changed a lot",
       "gone": "No record",

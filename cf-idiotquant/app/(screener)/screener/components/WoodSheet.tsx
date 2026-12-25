@@ -13,7 +13,7 @@ const openModal = (dialog: HTMLDialogElement | null) => {
 export const showDetail = (detail: HTMLElement | null) => detail?.scrollIntoView({ block: 'nearest' });
 export const showFromRow = (detail: HTMLElement | null) => detail?.previousElementSibling?.scrollIntoView({ block: 'start' });
 
-export function WoodSheet({ label, closeLabel, onClose, tabs, footer, tall, tabsBeside, children }: { label: string; closeLabel: string; onClose: () => void; tall?: boolean; tabsBeside?: boolean; tabs?: ReactNode; footer?: ReactNode; children: ReactNode }) {
+export function WoodSheet({ label, closeLabel, onClose, tabs, footer, tall, tabsBeside, children }: { label: string; closeLabel: string; onClose: () => void; tall?: boolean; tabsBeside?: boolean | 'always'; tabs?: ReactNode; footer?: ReactNode; children: ReactNode }) {
     return <dialog ref={openModal} aria-label={label} className={styles.sheet} data-tall={tall || undefined} data-tabs-beside={tabsBeside || undefined} onClose={onClose}
         onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
         <div className={styles.wood}>

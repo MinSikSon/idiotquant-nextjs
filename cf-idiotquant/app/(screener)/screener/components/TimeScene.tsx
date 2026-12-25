@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Pixels } from '../land/seasons';
-import { CALENDAR_HEIGHT, CLOCK_HEIGHT, drawCalendar, drawTravel, SCENE_WIDTH, type Traveler } from '../land/timeTravel';
+import { CALENDAR_HEIGHT, CLOCK_HEIGHT, drawCalendar, drawTravel, SCENE_WIDTH, type CalendarPage, type Traveler } from '../land/timeTravel';
 import styles from './expedition.module.css';
 
 const FRAME = 1 / 24;
@@ -48,12 +48,14 @@ export function ClockTravel({ first, ready, onArrive, ...look }: { first: string
     }} />;
 }
 
-export function SeasonCalendar({ month, onSwipe, ...look }: { month: string; onSwipe: (step: 1 | -1) => void; label: string; hero: string; sword: string }) {
-    const turn = useRef<{ from: string; month: string; start: number | null }>({ from: month, month, start: null });
+export function SeasonCalendar({ page, tabbed, onSwipe, ...look }: { page: CalendarPage; tabbed: boolean; onSwipe: (step: 1 | -1) => void; label: string; hero: string; sword: string }) {
+    const turn = useRef<{ from: CalendarPage; page: CalendarPage; start: number | null }>({ from: page, page, start: null });
     return <TimeScene {...look} className={styles.calendar} height={CALENDAR_HEIGHT} onSwipe={onSwipe} paint={(pixels, traveler, now) => {
-        if (turn.current.month !== month) turn.current = { from: turn.current.month, month, start: now };
+        const { canvas } = pixels, wide = Math.round(CALENDAR_HEIGHT * canvas.clientWidth / canvas.clientHeight);
+        if (wide > 0 && canvas.width !== wide) canvas.width = wide;
+        if (turn.current.page.month !== page.month) turn.current = { from: turn.current.page, page, start: now };
         turn.current.start ??= now;
         const still = prefersStill();
-        drawCalendar(pixels, traveler, { month, from: still ? month : turn.current.from, elapsed: still ? 1 : now - turn.current.start });
+        drawCalendar(pixels, traveler, { page, tabbed, from: still ? page : turn.current.from, elapsed: still ? 1 : now - turn.current.start });
     }} />;
 }
