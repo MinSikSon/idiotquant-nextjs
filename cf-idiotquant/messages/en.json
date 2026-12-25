@@ -8347,17 +8347,14 @@
         "same": "Matched the average stock",
         "downAgainst": "The market rose, but your picks fell"
       },
-      "summary": "Your picks {picks} · All stocks {everyone}",
       "onlyEveryone": "All stocks {everyone}",
       "skipped": "Passed this month by",
       "missing": "Some conditions were not recorded back then. {conditions}",
       "nothing": "No stock met the conditions",
       "incomparable": "Your picks can't be compared",
-      "restated": "₩{was} back then equals ₩{now} after the share count changed",
       "unclear": "Not comparable",
       "unclearWhy": "The share count changed a lot",
       "gone": "No record",
-      "goneWhy": "There is no later record",
       "averageFrom": "{count, plural, one {The average uses the # stock that can be compared.} other {The average uses the # stocks that can be compared.}}",
       "soFar": "{count, plural, one {# month so far} other {# months so far}}: <b>{change}</b>",
       "wins": "Beat the average stock <b>{wins}</b> of {total} times",
@@ -8378,7 +8375,11 @@
       "toFuture": "Take this build to the future",
       "noRecords": "Past records are being prepared. Please come back a little later.",
       "loadFailed": "Couldn't load the past records.",
-      "loading": "Loading the past records…"
+      "loading": "Loading the past records…",
+      "prices": "₩{was} → ₩{now}",
+      "convertedPrices": "₩{was} → ₩{now} · adjusted",
+      "price": "₩{was}",
+      "convertedWhy": "“Adjusted” prices use the latest share count, because shares were merged or split."
     }
   }
 }

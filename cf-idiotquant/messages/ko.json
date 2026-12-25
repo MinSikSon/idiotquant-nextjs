@@ -8347,17 +8347,14 @@
         "same": "전체 평균과 같았어요",
         "downAgainst": "전체는 올랐는데 고른 종목은 내렸어요"
       },
-      "summary": "고른 종목 {picks} · 전체 종목 {everyone}",
       "onlyEveryone": "전체 종목 {everyone}",
       "skipped": "이 달은 지나쳤어요",
       "missing": "그때는 기록하지 않아서 확인할 수 없는 조건이 있어요. {conditions}",
       "nothing": "조건에 맞는 종목이 없었어요",
       "incomparable": "고른 종목을 비교할 수 없어요",
-      "restated": "그때 {was}원은 바뀐 주식 수로 {now}원이에요",
       "unclear": "비교 불가",
       "unclearWhy": "주식 수가 크게 바뀌었어요",
       "gone": "기록 없음",
-      "goneWhy": "다음 기록이 없어요",
       "averageFrom": "비교할 수 있는 {count}종목으로 평균을 냈어요.",
       "soFar": "지나온 {count}달을 이어 보면 <b>{change}</b>",
       "wins": "{total}번 중 <b>{wins}번</b>은 전체 평균보다 나았어요",
@@ -8378,7 +8375,11 @@
       "toFuture": "이 빌드로 미래 여행 떠나기",
       "noRecords": "지난 기록을 준비하고 있어요. 조금 뒤에 다시 와 주세요.",
       "loadFailed": "지난 기록을 불러오지 못했어요.",
-      "loading": "지난 기록을 불러오는 중…"
+      "loading": "지난 기록을 불러오는 중…",
+      "prices": "{was} → {now}원",
+      "convertedPrices": "{was} → {now}원 · 환산",
+      "price": "{was}원",
+      "convertedWhy": "‘환산’은 주식이 합쳐지거나 나뉘어 최근 상장주식수로 고친 주가예요."
     }
   }
 }
