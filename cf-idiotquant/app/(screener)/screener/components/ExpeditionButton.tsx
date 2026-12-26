@@ -168,8 +168,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             <span><strong>{headline}</strong><small>{trip.home ? t('receive') : t('remaining', { days: trip.days - trip.day })}</small></span>
             <Road day={trip.day} traveler={traveler(portraitOf(trip, gear))} />
         </button>}
-        {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword} away={!!trip} onLeave={leavePast} onClose={close}
-            onFinish={() => { show({ kind: 'now' }); if (!trip) void depart(); }} />}
+        {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword} onLeave={leavePast} onClose={close} onFinish={() => show({ kind: 'now' })} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
                 {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}
