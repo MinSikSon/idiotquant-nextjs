@@ -3562,7 +3562,14 @@
     "expeditionUnavailable": "Couldn't load stock prices. Please try again shortly.",
     "expeditionNotHome": "Your hero is not back yet.",
     "expeditionAway": "Your hero is already on an expedition.",
-    "expeditionEmpty": "No stock matches this build, so there is nothing to take on an expedition."
+    "expeditionEmpty": "No stock matches this build, so there is nothing to take on an expedition.",
+    "forgeNotReady": "That land is still resting.",
+    "forgeNotOwned": "You can only send your hero to lands in your saved build.",
+    "forgeShort": "Not enough materials.",
+    "forgeCrafted": "You already made this gear.",
+    "forgeMissing": "Make the gear first.",
+    "forgeMaxed": "This gear is already +9.",
+    "forgeBusy": "Another screen got there first. Please check again."
   },
   "admin": {
     "logo": {

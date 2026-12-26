@@ -3562,7 +3562,14 @@
     "expeditionUnavailable": "株価を読み込めませんでした。しばらくしてからもう一度お試しください。",
     "expeditionNotHome": "まだ戻っていません。",
     "expeditionAway": "すでに遠征中です。",
-    "expeditionEmpty": "このビルドに合う銘柄がないため、遠征に出せません。"
+    "expeditionEmpty": "このビルドに合う銘柄がないため、遠征に出せません。",
+    "forgeNotReady": "その土地はまだ休んでいます。",
+    "forgeNotOwned": "保存したビルドで占領した土地にだけ送れます。",
+    "forgeShort": "素材が足りません。",
+    "forgeCrafted": "この装備はもう作りました。",
+    "forgeMissing": "先に装備を作ってください。",
+    "forgeMaxed": "この装備はすでに+9です。",
+    "forgeBusy": "別の画面で先に処理されました。もう一度確認してください。"
   },
   "admin": {
     "logo": {

@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
-import { craftable, emptyMaterials, enhanceResult, GEARS, gearTier, LAND_MATERIALS, MATERIALS, MAX_PLUS, RECIPE, successRate, tripCooldown, tripReadyAt, type Plus } from '../app/(screener)/screener/land/forge.ts';
+import { createRequire } from 'node:module';
+import test, { type TestContext } from 'node:test';
+import { discoveryCode, PROGRESSION_RECIPE, takeStar } from '../app/(screener)/screener/discovery.ts';
+import { craftable, emptyMaterials, enhanceResult, GEARS, gearTier, LAND_MATERIALS, MATERIALS, MAX_PLUS, RECIPE, successRate, tripCooldown, tripReadyAt, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
 import { landSkill } from '../app/(screener)/screener/land/skills.ts';
-import { STAR_NODES } from '../app/(screener)/screener/starBuild.ts';
+import { STAR_NODES, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
+import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
+import { craftGear, enhanceGear, forgeState, sendTrips, type Haul } from '../lib/server/forge.ts';
+
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
 const HOUR = 3_600_000;
 
@@ -51,4 +57,67 @@ test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 �
 
 test('장비 그림은 +3과 +6에서 바뀐다', () => {
     assert.deepEqual(([0, 2, 3, 5, 6, 9] as Plus[]).map(gearTier), [1, 1, 2, 2, 3, 3]);
+});
+
+function forgeDb(t: TestContext, lands: StarNodeId[]) {
+    const sqlite = new DatabaseSync(':memory:');
+    sqlite.exec("CREATE TABLE users (id TEXT PRIMARY KEY); INSERT INTO users VALUES ('me')");
+    const prepare = (query: string) => {
+        const statement = sqlite.prepare(query);
+        let values: (string | number)[] = [];
+        const self = {
+            bind(...next: unknown[]) { values = next as (string | number)[]; return self; },
+            async run() { return statement.run(...values); },
+            async first() { return statement.get(...values) ?? null; },
+            async all() { return { results: statement.all(...values) }; },
+        };
+        return self;
+    };
+    const db = { prepare, async batch(statements: ReturnType<typeof prepare>[]) {
+        sqlite.exec('BEGIN');
+        const results = [];
+        for (const statement of statements) results.push(await statement.all());
+        sqlite.exec('COMMIT');
+        return results;
+    } } as unknown as ExpeditionDatabase;
+    const recipe = lands.reduce((recipe, land) => takeStar(recipe, land, 99, 'KR'), PROGRESSION_RECIPE);
+    sqlite.exec('CREATE TABLE user_screener_builds (user_id TEXT PRIMARY KEY, code TEXT NOT NULL, view TEXT NOT NULL, updated_at INTEGER)');
+    sqlite.prepare("INSERT INTO user_screener_builds (user_id, code, view) VALUES ('me', ?, 'KR')").run(`v4:${discoveryCode('KR', recipe)}`);
+    t.after(() => sqlite.close());
+    return db;
+}
+
+const always = (roll: number) => () => roll;
+
+test('저장한 빌드의 땅만 보내고 쿨타임 전에는 다시 못 보낸다', async t => {
+    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    const state = await forgeState(db, 'me', now);
+    assert.ok(state.lands.includes('roe.1'));
+    assert.equal(await sendTrips(db, 'me', ['pbr.3'], always(0), now), 'notOwned');
+    assert.deepEqual(await sendTrips(db, 'me', ['roe.1'], always(.9), now), [{ land: 'roe.1', material: 'gold', count: 3 }, { land: 'roe.1', material: 'log', count: 1 }]);
+    assert.equal(await sendTrips(db, 'me', ['roe.1'], always(0), now + 23 * HOUR), 'notReady');
+    assert.equal((await sendTrips(db, 'me', ['roe.1'], always(0), now + 24 * HOUR) as Haul[])[0].count, 2);
+    const after = await forgeState(db, 'me', now + 24 * HOUR);
+    assert.equal(after.materials.gold, 5);
+    assert.equal(after.materials.log, 2);
+});
+
+test('제작은 재료를 한 번만 쓰고 강화 결과는 서버 주사위로 정한다', async t => {
+    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    await sendTrips(db, 'me', ['roe.1'], always(.9), now);
+    assert.equal(await craftGear(db, 'me', 'roe', now), 'short');
+    await sendTrips(db, 'me', ['roe.1'], always(.9), now + 24 * HOUR);
+    const made = await craftGear(db, 'me', 'roe', now) as ForgeState;
+    assert.deepEqual([made.gear.roe, made.materials.gold, made.materials.log], [0, 3, 0]);
+    assert.equal(await craftGear(db, 'me', 'roe', now), 'crafted');
+    const first = await enhanceGear(db, 'me', 'roe', always(.99), now);
+    assert.ok(typeof first !== 'string');
+    assert.deepEqual(first.result, { kind: 'success', plus: 1 });
+    assert.equal(first.state.materials.gold, 2);
+    const second = await enhanceGear(db, 'me', 'roe', always(.99), now);
+    assert.ok(typeof second !== 'string');
+    assert.deepEqual(second.result, { kind: 'kept', plus: 1 });
+    assert.equal(second.state.materials.gold, 0);
+    assert.equal(await enhanceGear(db, 'me', 'roe', always(0), now), 'short');
+    assert.equal(await enhanceGear(db, 'me', 'pbr', always(0), now), 'missing');
 });

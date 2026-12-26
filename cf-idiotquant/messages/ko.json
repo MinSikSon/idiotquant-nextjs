@@ -3562,7 +3562,14 @@
     "expeditionUnavailable": "종목 가격을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
     "expeditionNotHome": "아직 돌아오지 않았어요.",
     "expeditionAway": "이미 원정 중이에요.",
-    "expeditionEmpty": "이 빌드에 맞는 종목이 없어 원정을 보낼 수 없어요."
+    "expeditionEmpty": "이 빌드에 맞는 종목이 없어 원정을 보낼 수 없어요.",
+    "forgeNotReady": "아직 쉬는 중인 땅이에요.",
+    "forgeNotOwned": "저장한 빌드에서 점령한 땅만 보낼 수 있어요.",
+    "forgeShort": "재료가 모자라요.",
+    "forgeCrafted": "이미 만든 장비예요.",
+    "forgeMissing": "먼저 장비를 만들어 주세요.",
+    "forgeMaxed": "이미 +9까지 강화했어요.",
+    "forgeBusy": "다른 화면에서 먼저 처리됐어요. 다시 확인해 주세요."
   },
   "admin": {
     "logo": {
