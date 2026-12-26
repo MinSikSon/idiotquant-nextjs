@@ -1,5 +1,5 @@
 import type { StarNodeId } from '../starBuild';
-import type { HeroSkillId, SkillTier } from './skills';
+import { landSkill, type HeroSkillId, type SkillTier } from './skills';
 
 export const LAND_MATERIALS = {
     pbr: 'iron', per: 'hide', ncav: 'coin', w52: 'feather', roe: 'gold', mktcap: 'fur', liquid: 'reed', clean: 'shell',
@@ -34,7 +34,6 @@ export const successRate = (target: number) => SUCCESS_RATES[target - 1];
 export const enhanceCost = (target: number) => target;
 export const losesLevel = (target: number) => target > SAFE_PLUS;
 export const tripCooldown = (plus: Plus | undefined) => (BASE_HOURS - HOURS_PER_PLUS * (plus ?? 0)) * HOUR;
-export const tripMain = (roll: number) => roll < .5 ? 2 : 3;
 export const gearTier = (plus: Plus): Exclude<SkillTier, 0> => plus >= 6 ? 3 : plus >= 3 ? 2 : 1;
 
 export function enhanceResult(plus: Plus, roll: number): Enhanced {
@@ -47,6 +46,34 @@ export function tripReadyAt(state: Pick<ForgeState, 'gear' | 'trips'>, land: Sta
     const sent = state.trips[land];
     return sent === undefined ? 0 : sent + tripCooldown(state.gear[gear]);
 }
+
+export function tripMain(land: StarNodeId, readyFrom: number) {
+    const hash = [...`${land}:${readyFrom}`].reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    return 2 + (hash >>> 16 & 1);
+}
+
+export function pickLands<State extends ForgeState>(state: State, lands: readonly StarNodeId[], now: number): State {
+    const next = { ...state, materials: { ...state.materials }, trips: { ...state.trips } };
+    for (const land of lands) {
+        const gear = landSkill(land);
+        if (!gear || tripReadyAt(next, land, gear) > now) continue;
+        next.materials[LAND_MATERIALS[gear]] += tripMain(land, next.trips[land] ?? 0);
+        next.materials[LOG] += TRIP_LOG;
+        next.trips[land] = now;
+    }
+    return next;
+}
+
+export function makeGear<State extends ForgeState>(state: State, gear: HeroSkillId): State {
+    if (!craftable(state, gear)) return state;
+    const main = LAND_MATERIALS[gear];
+    return { ...state, gear: { ...state.gear, [gear]: 0 }, materials: { ...state.materials, [main]: state.materials[main] - RECIPE.main, [LOG]: state.materials[LOG] - RECIPE.log } };
+}
+
+export const enhanceable = (state: Pick<ForgeState, 'gear' | 'materials'>, gear: HeroSkillId) => {
+    const plus = state.gear[gear];
+    return plus !== undefined && plus < MAX_PLUS && state.materials[LAND_MATERIALS[gear]] >= enhanceCost(plus + 1);
+};
 
 export const craftable = (state: Pick<ForgeState, 'gear' | 'materials'>, gear: HeroSkillId) =>
     !(gear in state.gear) && state.materials[LAND_MATERIALS[gear]] >= RECIPE.main && state.materials[LOG] >= RECIPE.log;

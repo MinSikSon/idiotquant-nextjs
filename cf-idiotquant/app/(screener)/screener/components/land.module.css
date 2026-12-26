@@ -4,6 +4,8 @@
 .map { position: relative; margin-top: 12px; color: #fff; }
 .viewport { position: relative; height: 760px; overflow: clip; background-color: #18191e; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .land { position: absolute; top: 0; left: 0; transform-origin: 0 0; image-rendering: pixelated; }
+.ring { animation: ringBlink .8s steps(2) infinite; }
+@keyframes ringBlink { 50% { opacity: .35; } }
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .overlay > rect { fill: transparent; cursor: pointer; outline: none; }
 .overlay > rect:focus-visible { stroke: #fff; stroke-width: 3; }
@@ -77,6 +79,7 @@
 .wood img { display: block; image-rendering: pixelated; }
 .sheet, .found { padding: 0; border: 0; background: none; color: inherit; }
 .sheet::backdrop, .found::backdrop { background: rgb(0 0 0 / 60%); opacity: var(--sheet-open, 1); }
+.sheet[data-beside]::backdrop { background: none; }
 .sheet { width: 100%; max-width: 440px; max-height: 92dvh; margin: auto; overflow: visible; }
 .sheet > .wood { display: flex; flex-direction: column; max-height: 92dvh; padding: 6px; }
 .sheet[data-tall] > .wood { height: 780px; }
@@ -282,7 +285,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .found[open] > .wood, .found img, .sheet[open] > .wood { animation: none; }
-  .figure .sword, .pixelButton.hold { animation: none; }
+  .figure .sword, .pixelButton.hold, .ring { animation: none; }
   .itemToast { animation: skillStay 2.4s both; }
 }
 @keyframes skillStay { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 767px) {
+  .sheet[data-beside] .sheetHead { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .sheet[data-beside] .sheetBody { padding-block: 0 4px; }
+}
+@media (min-width: 768px) { .sheet[data-beside] { margin: auto 24px 24px auto; } }

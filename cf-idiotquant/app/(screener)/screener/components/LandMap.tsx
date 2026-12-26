@@ -7,9 +7,12 @@ import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type
 import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, keystoneLand, landCenter, type LandId, type Point } from '../land/grid';
 import { seaImage } from '../land/images';
 import { SEA_WIDTH } from '../land/sea';
-import { drawLand, type LandScene } from '../land/scene';
+import { drawLand, drawRing, type LandScene } from '../land/scene';
 import { landArt } from '../land/terrain';
-import { PIXEL, clamp, held, inFrame, reveal, type Size, type View } from '../land/view';
+import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
+import { landSkill } from '../land/skills';
+import { LandFinds } from './LandFinds';
+import { useForge, useForging } from './useForge';
 import styles from './land.module.css';
 
 type PopoverStyle = CSSProperties & Record<'--arrow' | '--room', string>;
@@ -54,7 +57,7 @@ const coverOf = (map: HTMLElement, over?: Element | null) => {
     return top?.height ? Math.max(0, map.getBoundingClientRect().bottom - top.top) : 0;
 };
 const sheetCover = (map: HTMLElement) => {
-    const sheet = map.closest('[data-map]')?.querySelector('dialog[open]');
+    const sheet = document.querySelector('dialog[open]');
     return Math.max(coverOf(map, floating(map)), sheet && sheet.getBoundingClientRect().bottom >= window.innerHeight ? coverOf(map, sheet) : 0);
 };
 const labelWidth = (text: string) => [...text].reduce((sum, char) => sum + (char > '~' ? 12 : 7.5), 0) + 6;
@@ -77,7 +80,8 @@ function placeLabels(labels: Label[], { width }: Size) {
     return placed;
 }
 
-export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
+export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
+    userId: string | undefined;
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
@@ -104,13 +108,20 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const hiddenLands: LandId[] = STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id);
     const ownedSet = new Set(owned), nearSet = new Set([...reachable, ...path]);
 
+    const forging = useForging(), { forge } = useForge(userId), gear = forging?.gear;
+    const sources = gear && forge ? forge.lands.filter(id => nodes.has(id) && landSkill(id) === gear) : [];
+    const ghosts = gear && !sources.length ? shown.filter(node => landSkill(node.id) === gear && reachable.includes(node.id)).map(node => node.id) : [];
+    const focus: LandId[] = gear ? [...forge?.gear[gear] !== undefined && sources.length ? [] : ['root' as const], ...sources, ...ghosts] : [];
+    const focusKey = focus.join();
+
     const [size, setSize] = useState<Size | null>(null);
     const [cover, setCover] = useState(0);
     const [moved, setMoved] = useState<View | null>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const [glide, setGlide] = useState<Glide | null>(null);
     const ownedKey = [...owned].sort().join();
-    const [seen, setSeen] = useState({ owned, ownedKey, selected, cover });
+    const [seen, setSeen] = useState({ owned, ownedKey, selected, cover, focusKey });
+    const [rest, setRest] = useState<View | null>(null);
     const bindBox = useCallback((box: HTMLDivElement | null) => {
         if (!box) return;
         const over = floating(box);
@@ -130,9 +141,14 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     };
     const wanted = moved ?? (size && home(size));
     const view = wanted && size && inFrame(wanted, size);
-    if (seen.ownedKey !== ownedKey || seen.selected !== selected || seen.cover !== cover) {
-        setSeen({ owned, ownedKey, selected, cover });
-        if (selected && (selected !== seen.selected || cover > seen.cover) && size && view) {
+    if (seen.ownedKey !== ownedKey || seen.selected !== selected || seen.cover !== cover || seen.focusKey !== focusKey) {
+        setSeen({ owned, ownedKey, selected, cover, focusKey });
+        if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {
+            const back = rest ?? view;
+            setMoved(view);
+            setRest(focusKey ? back : null);
+            setGlide({ from: view, aim: () => focusKey ? fit(focus.map(landCenter), size, sheetCover(canvas.current!.parentElement!)) : back });
+        } else if (selected && (selected !== seen.selected || cover > seen.cover) && size && view) {
             setMoved(view);
             setGlide({ from: view, aim: () => reveal(view, landCenter(selected), size, sheetCover(canvas.current!.parentElement!)) });
         } else if (!seen.owned.every(id => ownedSet.has(id))) setMoved(null);
@@ -141,19 +157,28 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     useEffect(() => {
         if (!glide) return;
         const { from } = glide, first = glide.aim();
-        if (first.x === from.x && first.y === from.y) return;
+        if (first.x === from.x && first.y === from.y && first.zoom === from.zoom) return;
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let started = 0;
         const step = (now: number) => {
             started ||= now;
             const left = still ? 0 : (1 - Math.min(1, (now - started) / GLIDE_MS)) ** 3, to = glide.aim();
-            setMoved({ ...to, x: to.x + (from.x - to.x) * left, y: to.y + (from.y - to.y) * left });
+            setMoved({ x: to.x + (from.x - to.x) * left, y: to.y + (from.y - to.y) * left, zoom: to.zoom + (from.zoom - to.zoom) * left });
             if (left) frame = requestAnimationFrame(step);
             else setGlide(null);
         };
         let frame = requestAnimationFrame(step);
         return () => cancelAnimationFrame(frame);
     }, [glide]);
+
+    const ring = useRef<HTMLCanvasElement>(null);
+    const ringKey = sources.join();
+    useEffect(() => {
+        if (!ringKey) return;
+        const context = ring.current!.getContext('2d')!, image = context.createImageData(LAND_WIDTH, LAND_HEIGHT);
+        drawRing(image, landArt(), new Set(ringKey.split(',') as LandId[]));
+        context.putImageData(image, 0, 0);
+    }, [ringKey]);
 
     const mini = useRef<HTMLCanvasElement>(null);
     const painted = useRef<{ key: string; owned: LandId[]; hero: LandId; frame: number } | null>(null);
@@ -244,7 +269,7 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
     const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.short(node) })),
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
     const rank = (id: LandId) => id === selected || pins.includes(id) ? 0 : path.includes(id) ? 1 : ownedSet.has(id) ? 3 : 2;
-    const named = !size || !view || view.zoom < LABEL_ZOOM ? [] : placeLabels([
+    const named = !size || !view || focusKey || view.zoom < LABEL_ZOOM ? [] : placeLabels([
         ...onScreen(toScreen(landCenter('root'))) ? [{ id: 'root', text: labels.castle, state: 'owned', ...toScreen({ x: landCenter('root').x, y: landCenter('root').y + 23 }) } satisfies Label] : [],
         ...lands.filter(({ id }) => (ownedSet.has(id) || nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id))))
             .sort((a, b) => rank(a.id) - rank(b.id))
@@ -282,6 +307,8 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <canvas ref={canvas} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={styles.land}
                 style={{ transform: `translate(${Math.round(corner.x)}px, ${Math.round(corner.y)}px) scale(${scale})` }} />
+            {ringKey && <canvas ref={ring} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={`${styles.land} ${styles.ring}`}
+                style={{ transform: `translate(${Math.round(corner.x)}px, ${Math.round(corner.y)}px) scale(${scale})` }} />}
             {view && size && <svg role="group" aria-label={labels.map} className={styles.overlay} onFocus={event => {
                 const id = (event.target as Element).getAttribute('data-land') as LandId | null;
                 if (id && event.target.matches(':focus-visible') && !onScreen(toScreen(landCenter(id)))) setMoved(held({ ...view, ...landCenter(id) }));
@@ -306,8 +333,11 @@ export function LandMap({ nodes, blocked, hidden, cost, onTap, keystone, onKeyst
                     </g>)}
                 </g>
             </svg>}
+            {view && size && <LandFinds userId={userId} owned={nodes} ghosts={ghosts} focus={gear} size={clamp(view.zoom / LABEL_ZOOM, .55, 1)}
+                nameOf={id => labels.short(starNode(id))} press={action => () => { if (!dragged.current) action(); }}
+                place={id => { const at = toScreen(landCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
         </div>
-        <button type="button" className={styles.mini} hidden={!!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
+        <button type="button" className={styles.mini} hidden={!!focusKey || !!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
             <canvas ref={mini} width={LAND_WIDTH} height={LAND_HEIGHT} />
             {view && size && <i style={{
                 left: `${(view.x - size.width / scale / 2) / LAND_WIDTH * 100}%`, top: `${(view.y - size.height / scale / 2) / LAND_HEIGHT * 100}%`,

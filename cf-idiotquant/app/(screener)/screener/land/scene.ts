@@ -40,6 +40,14 @@ const GUARD = ['..kkk...k', '.kwwwk..k', '.kwgwk..k', '..kwk...k', '.kwwwkkkk', 
 const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk', 'kwwwwwwwk', 'kwwwkwwwk', 'kwwwkwwwk', 'kwwwwwwwk', 'kkkkkkkkk'];
 const GREY_COLORS: Record<string, Color> = { k: [12, 12, 14], w: [214, 214, 218], s: [130, 130, 136], g: [90, 90, 96] };
 
+export function drawRing(image: { data: Uint8ClampedArray }, { owner }: LandArt, lands: ReadonlySet<LandId>) {
+    const inside = new Set([...lands].map(id => LAND_IDS.indexOf(id)));
+    for (let y = 2; y < LAND_HEIGHT - 2; y++) for (let x = 2; x < LAND_WIDTH - 2; x++) {
+        const index = y * LAND_WIDTH + x;
+        if (inside.has(owner[index]) && [1, 2, LAND_WIDTH, LAND_WIDTH * 2].some(step => !inside.has(owner[index - step]) || !inside.has(owner[index + step]))) image.data.set([...WHITE, 255], index * 4);
+    }
+}
+
 export function drawLand(image: { data: Uint8ClampedArray }, art: LandArt, scene: LandScene) {
     const { data } = image, { owner, color, distance, roads, standingOn } = art;
     const ground = LAND_IDS.map((id): Ground => scene.hidden.has(id) ? Ground.Sea : id === 'root' || scene.owned.has(id) ? Ground.Owned

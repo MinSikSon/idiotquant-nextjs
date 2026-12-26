@@ -22,6 +22,7 @@ import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
 import { ConditionRows, type ConditionRow } from './ConditionRows';
 import { LandCards } from './LandCards';
+import { LandYield } from './LandFinds';
 import { LandMap, type LandState } from './LandMap';
 import { SheetHead } from './SheetHead';
 import { applyCountText, InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
@@ -51,7 +52,8 @@ export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe:
     return lands.length > 0 && <LandCards lands={lands} small />;
 }
 
-export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
+export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, resets, market }: {
+    userId?: string;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
     onChange: (recipe: DiscoveryRecipe) => void;
@@ -175,6 +177,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 {alongNames.length > 0 && <p>{pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') })}</p>}
                 {reward > 0 && <p className={styles.landReward}>{t('land.reward', { points: reward })}</p>}
             </> : <p>{t('land.unreachable')}</p>}
+        {!pins.length && <LandYield userId={userId} land={selected.id} owned={nodes.has(selected.id)} />}
     </div>;
     const closeLand = <button type="button" className={styles.landClose} aria-label={t('close')} onClick={closePlan}><X size={20} aria-hidden="true" /></button>;
     const takeLand = selectedLand && pendingRecipe && <button type="button" className="service-button min-h-12 bg-brand px-4 text-base font-semibold text-brand-on" disabled={blocked || !affordable}
@@ -216,7 +219,7 @@ export function DiscoveryEditor({ country, recipe, onChange, countFor, marketCou
                 {market}
                 <p aria-live="polite"><small>{t('left')}</small> <b className="tabular-nums">{Math.max(0, available)}{nextLeft !== undefined && ` → ${nextLeft}`}</b> <small>/ {points}</small></p>
             </div>, header.infoTarget)}
-            <LandMap nodes={nodes} blocked={blockedStars} hidden={hiddenStars} drops={drops}
+            <LandMap userId={userId} nodes={nodes} blocked={blockedStars} hidden={hiddenStars} drops={drops}
             cost={id => starCost(recipe, id, country)}
             selected={selectedLand ?? (keystoneOpen && keystoneLand(keystoneOpen))}
             pins={pins}
