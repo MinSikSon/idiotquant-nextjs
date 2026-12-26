@@ -19,10 +19,9 @@ export const TRIP_LOG = 1;
 const SUCCESS_RATES = [100, 95, 90, 85, 80, 60, 50, 40, 30] as const;
 const BASE_HOURS = 24;
 const HOURS_PER_PLUS = 2;
-const PAST_BASE_HOURS = 6;
-const PAST_MINUTES_PER_PLUS = 5;
+const PAST_BASE = 10 * 60_000;
+const PAST_PER_PLUS = 10_000;
 const HOUR = 3_600_000;
-const MINUTE = 60_000;
 
 export type Enhanced = { kind: 'success' | 'kept' | 'dropped'; plus: Plus };
 export type ForgeState = {
@@ -41,7 +40,7 @@ export const tripCooldown = (plus: Plus | undefined) => (BASE_HOURS - HOURS_PER_
 
 export function pastCooldown(gear: ForgeState['gear']) {
     const enhanced = Object.values(gear).reduce<number>((sum, plus) => sum + plus, 0);
-    return Math.max(0, PAST_BASE_HOURS * HOUR - enhanced * PAST_MINUTES_PER_PLUS * MINUTE);
+    return Math.max(0, PAST_BASE - enhanced * PAST_PER_PLUS);
 }
 
 export const pastReadyAt = ({ gear, past }: Pick<ForgeState, 'gear' | 'past'>) => past && past + pastCooldown(gear);

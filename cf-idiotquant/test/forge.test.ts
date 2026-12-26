@@ -10,7 +10,7 @@ import { craftGear, enhanceGear, forgeState, leavePast, sendTrips, type ForgeVie
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
-const HOUR = 3_600_000;
+const HOUR = 3_600_000, MINUTE = 60_000;
 
 test('땅마다 그 땅 재료 하나가 있고 장비 하나로 이어진다', () => {
     assert.equal(new Set(Object.values(LAND_MATERIALS)).size, GEARS.length);
@@ -55,14 +55,15 @@ test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 �
     assert.equal(craftable({ gear: {}, materials }, 'pbr'), false);
 });
 
-test('과거 여행은 6시간을 쉬고 강화 +1마다 5분씩 줄어 모두 +9면 바로 간다', () => {
+test('과거 여행은 10분을 쉬고 강화 +1마다 10초씩 줄어 합계 +60이면 바로 간다', () => {
     const all = (plus: Plus) => Object.fromEntries(GEARS.map(gear => [gear, plus]));
-    assert.equal(pastCooldown({}), 6 * HOUR);
-    assert.equal(pastCooldown({ pbr: 2, roe: 1 }), 6 * HOUR - 15 * 60_000);
-    assert.equal(pastCooldown(all(3)), 4 * HOUR);
+    assert.equal(pastCooldown({}), 10 * MINUTE);
+    assert.equal(pastCooldown({ pbr: 2, roe: 1 }), 9.5 * MINUTE);
+    assert.equal(pastCooldown(all(3)), 6 * MINUTE);
+    assert.equal(pastCooldown({ ...all(7), pbr: 9, roe: 9 }), 0);
     assert.equal(pastCooldown(all(9)), 0);
     assert.equal(pastReadyAt({ gear: {}, past: 0 }), 0);
-    assert.equal(pastReadyAt({ gear: all(6), past: HOUR }), 3 * HOUR);
+    assert.equal(pastReadyAt({ gear: all(6), past: HOUR }), HOUR + 2 * MINUTE);
 });
 
 function forgeDb(t: TestContext, lands: StarNodeId[]) {
@@ -171,6 +172,6 @@ test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표�
     await db.prepare('DROP TABLE screener_past_trips').run();
     assert.equal((await forgeState(db, 'me', now)).past, 0);
     assert.equal((await leavePast(db, 'me', now) as ForgeView).past, now);
-    assert.equal(await leavePast(db, 'me', now + 6 * HOUR - 1), 'pastNotReady');
-    assert.equal((await leavePast(db, 'me', now + 6 * HOUR) as ForgeView).past, now + 6 * HOUR);
+    assert.equal(await leavePast(db, 'me', now + 10 * MINUTE - 1), 'pastNotReady');
+    assert.equal((await leavePast(db, 'me', now + 10 * MINUTE) as ForgeView).past, now + 10 * MINUTE);
 });

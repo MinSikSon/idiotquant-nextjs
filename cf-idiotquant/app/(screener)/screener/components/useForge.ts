@@ -15,7 +15,8 @@ export type Outcome = { gear: HeroSkillId; kind: Enhanced['kind'] | 'made' | 'st
 type Shown = { forge?: Forge; failed: boolean; error?: string | true; outcome?: Outcome };
 type Store = { shown: Shown; confirmed?: Forge; pending: Change[]; loading?: Promise<void>; queue: Promise<unknown>; listeners: Set<() => void> };
 
-const TICK = 30_000;
+const SECOND = 1_000;
+const LAND_TICK = 30 * SECOND;
 const STRIKE_MS = 350;
 const HOUR = 3_600_000;
 const NOTHING: Shown = { failed: false };
@@ -109,16 +110,17 @@ export const useForging = () => useSyncExternalStore(listener => {
     return () => { forging.listeners.delete(listener); };
 }, () => forging.value, () => null);
 
-const clock = { now: 0, timer: undefined as ReturnType<typeof setInterval> | undefined, listeners: new Set<() => void>() };
+const clock = { now: 0, landNow: 0, timer: undefined as ReturnType<typeof setInterval> | undefined, listeners: new Set<() => void>() };
 
 function watchClock(listener: () => void) {
     clock.listeners.add(listener);
     if (!clock.timer) {
-        clock.now = Date.now();
+        clock.now = clock.landNow = Date.now();
         clock.timer = setInterval(() => {
             clock.now = Date.now();
+            if (clock.now - clock.landNow >= LAND_TICK) clock.landNow = clock.now;
             for (const each of clock.listeners) each();
-        }, TICK);
+        }, SECOND);
     }
     return () => {
         clock.listeners.delete(listener);
@@ -128,10 +130,8 @@ function watchClock(listener: () => void) {
     };
 }
 
-const useForgeNow = (forge: Forge | undefined) => useSyncExternalStore(watchClock, () => clock.now, () => 0) + (forge?.offset ?? 0);
-
 export function useLandWait(forge: Forge | undefined) {
-    const now = useForgeNow(forge);
+    const now = useSyncExternalStore(watchClock, () => clock.landNow, () => 0) + (forge?.offset ?? 0);
     return (land: StarNodeId) => {
         const gear = landSkill(land);
         return forge && gear ? Math.min(Math.max(0, tripReadyAt(forge, land, gear) - now), tripCooldown(forge.gear[gear])) : 0;
@@ -141,15 +141,15 @@ export function useLandWait(forge: Forge | undefined) {
 export const landShare = (forge: Forge, land: StarNodeId, wait: number) => 1 - wait / tripCooldown(forge.gear[landSkill(land)!]);
 
 export function usePastWait(forge: Forge | undefined) {
-    const now = useForgeNow(forge);
-    if (!forge) return { wait: 0, share: 1 };
-    const whole = pastCooldown(forge.gear), wait = Math.min(Math.max(0, pastReadyAt(forge) - now), whole);
+    const whole = forge ? pastCooldown(forge.gear) : 0;
+    const left = () => forge ? Math.min(Math.max(0, Math.ceil((pastReadyAt(forge) - clock.now - forge.offset) / SECOND) * SECOND), whole) : 0;
+    const wait = useSyncExternalStore(watchClock, left, () => 0);
     return { wait, share: whole ? 1 - wait / whole : 1 };
 }
 
 export function durationText(t: (key: string, values: Record<string, number>) => string, duration: number) {
-    const total = Math.ceil(duration / 60_000), hours = Math.floor(total / 60), minutes = total % 60;
-    return [hours > 0 && t('forge.hours', { hours }), minutes > 0 && t('forge.minutes', { minutes })].filter(Boolean).join(' ');
+    const total = Math.ceil(duration / SECOND), minutes = Math.floor(total / 60), seconds = total % 60;
+    return [minutes > 0 && t('forge.minutes', { minutes }), seconds > 0 && t('forge.seconds', { seconds })].filter(Boolean).join(' ');
 }
 
 export const waitText = (t: (key: string, values: Record<string, number>) => string, wait: number) => wait < HOUR

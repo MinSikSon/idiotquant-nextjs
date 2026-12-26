@@ -133,6 +133,22 @@ test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한
     assert.equal(await pastStop('2026-11', 'nope', 'ko'), undefined);
 });
 
+test('같은 기록은 백엔드에 다시 묻지 않는다', async t => {
+    const kept = new Map<string, Response>(), previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+    Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: {
+        match: async (key: string) => kept.get(key)?.clone(),
+        put: async (key: string, response: Response) => { kept.set(key, response); },
+    } } });
+    t.after(() => { if (previous) Object.defineProperty(globalThis, 'caches', previous); else Reflect.deleteProperty(globalThis, 'caches'); });
+    const asked = serve(t), code = discoveryCode('KR', CHEAP);
+    const first = await pastStop('2026-10', code, 'ko');
+    assert.equal(asked.length, 4);
+    assert.deepEqual(await pastStop('2026-10', code, 'ko'), first);
+    await pastStop('2026-11', code, 'ko');
+    assert.equal(asked.length, 4);
+    assert.equal(kept.get('https://shared-rows.internal/scan-months/2026-10')?.headers.get('cache-control'), 'max-age=3600');
+});
+
 test('최신 스캔에서 빠진 종목도 마지막 월별 기록의 주식수로 옛 주가를 고친다', async t => {
     const previous = process.env.NEXT_PUBLIC_API_URL;
     process.env.NEXT_PUBLIC_API_URL = 'https://market.example';

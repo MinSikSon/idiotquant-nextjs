@@ -12,10 +12,17 @@ import { WoodSheet } from './WoodSheet';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
+const KEEP_ANSWERS = 60 * 60_000;
+const answers = new Map<string, { answer: unknown; until: number }>();
+
 const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) => {
-    const response = await fetch(`/api/user/expedition/past?${new URLSearchParams(query)}`, { signal, cache: 'no-store' });
+    const asked = `${new URLSearchParams(query)}`, key = `${document.documentElement.lang}?${asked}`, kept = answers.get(key);
+    if (kept && Date.now() < kept.until) return kept.answer as T;
+    const response = await fetch(`/api/user/expedition/past?${asked}`, { signal, cache: 'no-store' });
     if (!response.ok) throw new Error('past_trip_unavailable');
-    return await response.json() as T;
+    const answer = await response.json() as T;
+    answers.set(key, { answer, until: Date.now() + KEEP_ANSWERS });
+    return answer;
 };
 const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
 
