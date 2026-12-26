@@ -1,13 +1,12 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { craftable, enhanceable, GEARS, gearTier, makeGear, pickLands, tripCooldown, tripReadyAt, type Enhanced } from '../land/forge';
-import type { HeroGear } from '../land/heroes';
+import { craftable, enhanceable, makeGear, pastCooldown, pastReadyAt, pickLands, tripCooldown, tripReadyAt, type Enhanced } from '../land/forge';
 import { landSkill, type HeroSkillId } from '../land/skills';
 import type { StarNodeId } from '../starBuild';
 import type { ForgeView } from '@/lib/server/forge';
 
-type Action = { action: 'pick'; lands: StarNodeId[] } | { action: 'craft' | 'enhance'; gear: HeroSkillId };
+type Action = { action: 'pick'; lands: StarNodeId[] } | { action: 'past' } | { action: 'craft' | 'enhance'; gear: HeroSkillId };
 type Answer = { state?: ForgeView; result?: Enhanced; error?: string };
 type Change = (forge: Forge) => Forge;
 export type Forge = ForgeView & { offset: number };
@@ -88,6 +87,11 @@ export function useForge(userId: string | undefined) {
             const at = Date.now() + store.shown.forge.offset;
             act(store, { action: 'pick', lands }, { change: forge => pickLands(forge, lands, at), outcome: store.shown.outcome?.kind === 'striking' ? store.shown.outcome : undefined });
         },
+        leavePast: () => {
+            if (!store?.shown.forge) return;
+            const past = Date.now() + store.shown.forge.offset;
+            act(store, { action: 'past' }, { change: forge => ({ ...forge, past }) });
+        },
         craft: (gear: HeroSkillId) => { if (store) act(store, { action: 'craft', gear }, { change: forge => makeGear(forge, gear), outcome: { gear, kind: 'made' } }); },
         enhance: (gear: HeroSkillId) => { if (store && store.shown.outcome?.kind !== 'striking') act(store, { action: 'enhance', gear }, { outcome: { gear, kind: 'striking' }, least: STRIKE_MS }); },
     };
@@ -124,21 +128,31 @@ function watchClock(listener: () => void) {
     };
 }
 
+const useForgeNow = (forge: Forge | undefined) => useSyncExternalStore(watchClock, () => clock.now, () => 0) + (forge?.offset ?? 0);
+
 export function useLandWait(forge: Forge | undefined) {
-    const now = useSyncExternalStore(watchClock, () => clock.now, () => 0) + (forge?.offset ?? 0);
+    const now = useForgeNow(forge);
     return (land: StarNodeId) => {
         const gear = landSkill(land);
         return forge && gear ? Math.min(Math.max(0, tripReadyAt(forge, land, gear) - now), tripCooldown(forge.gear[gear])) : 0;
     };
 }
 
+export const landShare = (forge: Forge, land: StarNodeId, wait: number) => 1 - wait / tripCooldown(forge.gear[landSkill(land)!]);
+
+export function usePastWait(forge: Forge | undefined) {
+    const now = useForgeNow(forge);
+    if (!forge) return { wait: 0, share: 1 };
+    const whole = pastCooldown(forge.gear), wait = Math.min(Math.max(0, pastReadyAt(forge) - now), whole);
+    return { wait, share: whole ? 1 - wait / whole : 1 };
+}
+
+export function durationText(t: (key: string, values: Record<string, number>) => string, duration: number) {
+    const total = Math.ceil(duration / 60_000), hours = Math.floor(total / 60), minutes = total % 60;
+    return [hours > 0 && t('forge.hours', { hours }), minutes > 0 && t('forge.minutes', { minutes })].filter(Boolean).join(' ');
+}
+
 export const waitText = (t: (key: string, values: Record<string, number>) => string, wait: number) => wait < HOUR
     ? t('forge.minutes', { minutes: Math.max(1, Math.ceil(wait / 60_000)) }) : t('forge.hours', { hours: Math.ceil(wait / HOUR) });
 
 export const canWork = (forge: Forge, gear: HeroSkillId) => craftable(forge, gear) || enhanceable(forge, gear);
-
-export const forgeGear = (forge: Pick<ForgeView, 'gear'> | undefined): HeroGear =>
-    Object.fromEntries(GEARS.map(gear => {
-        const plus = forge?.gear[gear];
-        return [gear, plus === undefined ? 0 : gearTier(plus)];
-    })) as HeroGear;

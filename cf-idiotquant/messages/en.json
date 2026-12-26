@@ -3564,6 +3564,7 @@
     "expeditionAway": "Your hero is already on an expedition.",
     "expeditionEmpty": "No stock matches this build, so there is nothing to take on an expedition.",
     "forgeNotReady": "This land has no material yet.",
+    "forgePastNotReady": "You can't leave for the past again yet.",
     "forgeNotOwned": "You can only pick up from lands captured in your saved build.",
     "forgeShort": "Not enough materials.",
     "forgeCrafted": "You already made this gear.",
@@ -8078,7 +8079,7 @@
         "shell": "Turtle shell",
         "log": "Log"
       },
-      "signIn": "Sign in to gather materials from your lands and craft gear.",
+      "signIn": "Sign in to pick up materials from your lands and craft gear.",
       "signInAction": "Sign in",
       "loadFailed": "Couldn't load.",
       "retry": "Try again",
@@ -8097,7 +8098,7 @@
       "seek": "Show {land} land on the map",
       "make": "Craft {name}",
       "enhance": "Enhance to +{plus}",
-      "short": "{count} more {material} · in {time}",
+      "next": "New {material} in {time}",
       "maxed": "Highest level",
       "maxedInfo": "Fully enhanced. {land} land gives material every {hours} hours.",
       "outcome": {
@@ -8111,7 +8112,7 @@
       "kept": "Material only",
       "drop": "Down one level",
       "every": "Material every",
-      "everyChange": "{from} → {to}h",
+      "everyChange": "{from} → {to}h", "past": "Trip to the past", "noWait": "No wait",
       "rates": "Enhancement rates",
       "rateHead": {
         "step": "Level",
@@ -8124,7 +8125,7 @@
         "take": "Appears once captured",
         "save": "Appears once you save",
         "ready": "{count} ready to pick up",
-        "wait": "Back in {time}"
+        "again": "Back in"
       }
     }
   },
@@ -8320,6 +8321,7 @@
       "pastText": "Visit the last six months and see right away how the picks of the time did.",
       "onlyKr": "Only Korean-market builds can make this trip.",
       "practice": "Practice",
+      "again": "Leave again in {time}",
       "future": "Travel to the future",
       "futureText": "Take today's picks along and come back in {days} trading days.",
       "empty": "Take a land first.",

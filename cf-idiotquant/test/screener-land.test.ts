@@ -12,8 +12,9 @@ import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS, type HeroSkillId, type SkillTier } from "../app/(screener)/screener/land/skills.ts";
-import { gearPicture, gearedPicture, heroPicture, swordPicture } from "../app/(screener)/screener/land/heroes.ts";
+import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS } from "../app/(screener)/screener/land/skills.ts";
+import { gearPicture, gearedPicture, heroPicture, swordPicture, type HeroGear } from "../app/(screener)/screener/land/heroes.ts";
+import { MAX_PLUS, type Plus } from "../app/(screener)/screener/land/forge.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
 import { inFrame, PIXEL, reveal } from "../app/(screener)/screener/land/view.ts";
@@ -72,16 +73,18 @@ test("검마다 공격력이 있고 다음 검이 늘 더 강하다", () => {
     SWORD_POWERS.slice(1).forEach((power, index) => assert.ok(power > SWORD_POWERS[index]));
 });
 
+const PLUSES = Array.from({ length: MAX_PLUS + 1 }, (_, plus) => plus as Plus);
+
 test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며 입으면 모습이 달라진다", () => {
-    const skills = HERO_SKILLS, bare = Object.fromEntries(skills.map(({ id }) => [id, 0])) as Record<HeroSkillId, SkillTier>;
-    const icons = [...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => gearPicture(id, tier))), ...SWORD_LEVELS.map((_, index) => swordPicture(index + 1))];
+    const skills = HERO_SKILLS;
+    const icons = [...skills.flatMap(({ id }) => PLUSES.map(plus => gearPicture(id, plus))), ...SWORD_LEVELS.map((_, index) => swordPicture(index + 1))];
     assert.equal(new Set(icons.map(icon => JSON.stringify(icon.pixels))).size, icons.length);
     for (const { hero } of [ko, en, ja].map(messages => messages.discovery)) {
         assert.deepEqual(Object.keys(hero.gear).sort(), skills.map(skill => skill.id).sort());
         assert.equal(new Set(Object.values(hero.swords)).size, SWORD_LEVELS.length);
     }
     for (const form of ["rookie", "warrior", "mage", "guardian"] as const) {
-        const looks = [bare, ...skills.flatMap(({ id }) => ([1, 2, 3] as const).map(tier => ({ ...bare, [id]: tier })))].map(gear => gearedPicture(form, gear));
+        const looks = [{}, ...skills.flatMap(({ id }) => PLUSES.map((plus): HeroGear => ({ [id]: plus }))), ...PLUSES.map(plus => Object.fromEntries(skills.map(({ id }) => [id, plus])) as HeroGear)].map(gear => gearedPicture(form, gear));
         assert.equal(new Set(looks.map(look => JSON.stringify(look.pixels))).size, looks.length, form);
         for (const { width, height, pixels } of looks) assert.ok(pixels.every(({ x, y, color }) => x >= 0 && y >= 0 && x < width && y < height && color.every(Number.isFinite)), form);
     }

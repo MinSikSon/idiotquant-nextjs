@@ -20,7 +20,9 @@ import { Ground, Road, type Traveler } from './ExpeditionRoad';
 import { MailingPage, type MailingSettings } from './MailingPage';
 import { Conditions, PastTrip } from './PastTrip';
 import { WoodSheet, showFromRow } from './WoodSheet';
-import { forgeGear, useForge } from './useForge';
+import { useDiscoveryText } from './DiscoveryEditor';
+import { filling, TimeBar } from './TimeBar';
+import { durationText, useForge, usePastWait } from './useForge';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
@@ -57,7 +59,8 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const t = useTranslations('expedition');
     const { name: buildName, conditions } = useRecipeText(country, recipe);
     const { result, retry } = useClientQuery(userId ? loadExpedition : null, userId ?? '');
-    const gear = forgeGear(useForge(userId).forge);
+    const { forge, leavePast } = useForge(userId), gear = forge?.gear ?? {}, past = usePastWait(forge);
+    const words = useDiscoveryText(), pastAgain = past.wait > 0 ? t('past.again', { time: durationText(words, past.wait) }) : null, filled = filling(past.share);
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
     const [open, setOpen] = useState(!!initialOpen);
     const [view, setView] = useState<View>({ kind: initialOpen ?? 'now' });
@@ -118,16 +121,17 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         };
         if (trip) return {
             title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip, gear))} />,
-            footer: <button type="button" className={`${land.pixelButton} ${styles.traveler}`} disabled={!!awake} onClick={goPast}>
-                <i aria-hidden="true"><img alt="" src={geared(recipe, gear)} /></i><span>{t('past.past')}<small>{awake ?? t('past.atCastle')}</small></span>{!awake && <em>{t('past.practice')}</em>}
+            footer: <button type="button" className={`${land.pixelButton} ${styles.traveler} ${pastAgain ? filled.className : ''}`} style={filled.style} disabled={!!awake || !!pastAgain} onClick={goPast}>
+                <i aria-hidden="true"><img alt="" src={geared(recipe, gear)} /></i><span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.atCastle')}</small></span>{!awake && !pastAgain && <em>{t('past.practice')}</em>}
             </button>,
         };
         return {
             title: t(empty ? 'prepare' : 'past.choose'), body: <>
-                {empty ? <p>{t('empty')}</p> : <Destinations chosen={destination} pastOpen={pastOpen} traveler={traveler(geared(recipe, gear))} onChoose={setChosen} />}
+                {empty ? <p>{t('empty')}</p> : <Destinations chosen={destination} pastOpen={pastOpen} pastWait={pastAgain && <TimeBar share={past.share} />} traveler={traveler(geared(recipe, gear))} onChoose={setChosen} />}
                 <div className={styles.build}><span>{t('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
             </>,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => destination === 'past' ? goPast() : void depart()}>{t(pending ? 'sending' : `past.leave.${destination}`)}</button>,
+            footer: destination === 'past' && pastAgain && !empty ? <button type="button" className={`${land.pixelButton} ${land.primary} ${filled.className}`} style={filled.style} disabled>{pastAgain}</button>
+                : <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => destination === 'past' ? goPast() : void depart()}>{t(pending ? 'sending' : `past.leave.${destination}`)}</button>,
         };
     };
     const page = (): { title: string; tab?: Tab; body: ReactNode; footer?: ReactNode } => {
@@ -151,21 +155,20 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                 resetsFor={item => wearing.needsReset(item) ? wearing.resetsLeft ?? 0 : null} /> };
         return { ...now(), tab: 'now' };
     };
-    const past = open && view.kind === 'past', shown = open && !past ? page() : null;
-    const badge = trip && (trip.home ? '!' : `${trip.day}/${trip.days}`);
+    const travelling = open && view.kind === 'past', shown = open && !travelling ? page() : null;
 
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
             aria-label={`${t('open')}${headline ? ` · ${headline}` : ''}`} onClick={() => setOpen(true)}>
             <span className={screenerStyles.toolIcon}><Tent size={24} strokeWidth={2} aria-hidden="true" /></span>
             <span className={screenerStyles.toolLabel}>{t('short')}</span>
-            {badge && <em aria-hidden="true">{badge}</em>}
+            {trip && (trip.home ? <em aria-hidden="true">!</em> : <i className={screenerStyles.tripDays} aria-hidden="true">{Array.from({ length: trip.days }, (_, day) => <i key={day} data-gone={day < trip.day || undefined} />)}</i>)}
         </button>
         {trip && <button type="button" className={`${screenerStyles.expeditionStatus} ${land.panel} ${styles.status}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <span><strong>{headline}</strong><small>{trip.home ? t('receive') : t('remaining', { days: trip.days - trip.day })}</small></span>
             <Road day={trip.day} traveler={traveler(portraitOf(trip, gear))} />
         </button>}
-        {past && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword} away={!!trip} onClose={close}
+        {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword} away={!!trip} onLeave={leavePast} onClose={close}
             onFinish={() => { show({ kind: 'now' }); if (!trip) void depart(); }} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
@@ -185,16 +188,16 @@ function Prepare({ traveler, buildName }: { traveler: Traveler; buildName: strin
     </>;
 }
 
-function Destinations({ chosen, pastOpen, traveler, onChoose }: { chosen: Destination; pastOpen: boolean; traveler: Traveler; onChoose: (destination: Destination) => void }) {
+function Destinations({ chosen, pastOpen, pastWait, traveler, onChoose }: { chosen: Destination; pastOpen: boolean; pastWait: ReactNode; traveler: Traveler; onChoose: (destination: Destination) => void }) {
     const t = useTranslations('expedition');
     const places = [
-        { to: 'past', terrain: 'desert', text: t(pastOpen ? 'past.pastText' : 'past.onlyKr'), reward: t('past.practice') },
-        { to: 'future', terrain: 'grass', text: t('past.futureText', { days: EXPEDITION_DAYS }), reward: t('xp', { xp: EXPEDITION_XP }) },
+        { to: 'past', terrain: 'desert', text: t(pastOpen ? 'past.pastText' : 'past.onlyKr'), reward: t('past.practice'), wait: pastOpen && pastWait },
+        { to: 'future', terrain: 'grass', text: t('past.futureText', { days: EXPEDITION_DAYS }), reward: t('xp', { xp: EXPEDITION_XP }), wait: null },
     ] as const;
-    return <div role="group" aria-label={t('past.choose')} className={styles.places}>{places.map(({ to, terrain, text, reward }) =>
+    return <div role="group" aria-label={t('past.choose')} className={styles.places}>{places.map(({ to, terrain, text, reward, wait }) =>
         <button key={to} type="button" className={styles.place} aria-pressed={chosen === to} disabled={to === 'past' && !pastOpen} onClick={() => onChoose(to)}>
             <Ground terrain={terrain} lit={chosen === to} traveler={chosen === to ? traveler : undefined} />
-            <strong>{t(`past.${to}`)}</strong><small>{text}</small><em>{reward}</em>
+            <strong>{t(`past.${to}`)}</strong><small>{text}</small>{wait ? <span className={styles.again}>{wait}</span> : <em>{reward}</em>}
         </button>)}</div>;
 }
 

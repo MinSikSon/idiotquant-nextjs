@@ -7,12 +7,11 @@ import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
-import { gearTier } from '../land/forge';
 import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, HERO_SKILLS, heroStance, heroSword, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { terrainOf } from '../land/biomes';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { forgeSkillName } from './LandFinds';
-import { forgeGear, openForge, useForge } from './useForge';
+import { openForge, useForge } from './useForge';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useWideScreen } from './useWideScreen';
 import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
@@ -55,8 +54,8 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     const slots = (side: HeroSkill['side']) => <ul data-side={side}>{skills.filter(skill => skill.side === side).map(({ id }) => {
         const plus = forge?.gear[id];
         return <li key={id}>{plus !== undefined
-            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, gearTier(plus))} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
-            : <><button type="button" className={styles.slot} aria-label={`${t(`hero.gear.${id}.name`)} ${t('hero.unmade')}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, 1)} /></button>{forgeSkillName(t, id)} {t('hero.unmade')}</>}
+            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, plus)} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
+            : <><button type="button" className={styles.slot} aria-label={`${t(`hero.gear.${id}.name`)} ${t('hero.unmade')}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, 0)} /></button>{forgeSkillName(t, id)} {t('hero.unmade')}</>}
         </li>;
     })}</ul>;
 
@@ -65,7 +64,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
             <div className={styles.stage}>
                 <strong>{t(`hero.forms.${form}`)}</strong>
                 <div className={styles.figure} data-terrain={terrainOf(land)}>
-                    <img alt="" src={gearedImage(form, forgeGear(forge))} />
+                    <img alt="" src={gearedImage(form, forge?.gear ?? {})} />
                     <img alt="" className={styles.sword} src={swordImage(sword.level)} />
                 </div>
                 <dl>
@@ -106,9 +105,9 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
 
     return <>
         {wide && <button type="button" className={`${styles.heroCard} ${screenerStyles.heroDock}`} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <span className={styles.heroFace}><img alt="" src={gearedImage(form, forgeGear(forge))} /></span>
+            <span className={styles.heroFace}><img alt="" src={gearedImage(form, forge?.gear ?? {})} /></span>
             <span className={styles.heroText}><strong>{t(`hero.forms.${form}`)}</strong><span>{t('hero.title')}<ChevronRight size={16} aria-hidden="true" /></span></span>
-            <span className={styles.heroGear}>{skills.map(({ id }) => <span key={id} data-worn={forge?.gear[id] !== undefined || undefined}><img alt="" src={gearImage(id, gearTier(forge?.gear[id] ?? 0))} /></span>)}</span>
+            <span className={styles.heroGear}>{skills.map(({ id }) => <span key={id} data-worn={forge?.gear[id] !== undefined || undefined}><img alt="" src={gearImage(id, forge?.gear[id] ?? 0)} /></span>)}</span>
         </button>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">
             <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>

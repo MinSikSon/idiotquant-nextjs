@@ -1,13 +1,14 @@
 'use client';
 
 import { buildWords, type BuildTranslate } from '../buildWords';
-import { gearTier, LAND_MATERIALS, tripMain } from '../land/forge';
+import { LAND_MATERIALS, tripMain } from '../land/forge';
 import type { LandId, Point } from '../land/grid';
 import { gearImage, materialImage } from '../land/images';
 import { landSkill, type HeroSkillId } from '../land/skills';
 import type { StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
-import { useForge, useLandWait, waitText } from './useForge';
+import { TimeBar } from './TimeBar';
+import { landShare, useForge, useLandWait, waitText } from './useForge';
 import styles from './forge.module.css';
 import land from './land.module.css';
 
@@ -53,7 +54,7 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, nameOf, p
             {forge && lands.filter(id => !focus || landSkill(id) === focus).map(id => {
                 const style = at(id), material = LAND_MATERIALS[landSkill(id)!], wait = waitOf(id), count = tripMain(id, forge.trips[id] ?? 0);
                 if (!style) return null;
-                if (wait) return focus && <span key={id} className={styles.wait} style={style}>{waitText(t, wait)}</span>;
+                if (wait) return <span key={id} className={styles.wait} style={style}><img alt="" src={materialImage(material)} /><TimeBar share={landShare(forge, id, wait)} />{waitText(t, wait)}</span>;
                 return <button key={id} type="button" data-find={id} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: nameOf(id), material: t(`forge.materials.${material}`), count })} onClick={press(() => collect([id]))}>
                     <span><img alt="" src={materialImage(material)} /><b>{count}</b></span>
                 </button>;
@@ -73,9 +74,10 @@ export function LandYield({ userId, land: id, owned }: { userId: string | undefi
     if (!gear) return null;
     const material = LAND_MATERIALS[gear];
     const state = !owned ? t('forge.yield.take') : !forge ? null : !forge.lands.includes(id) ? t('forge.yield.save')
-        : wait ? t('forge.yield.wait', { time: waitText(t, wait) }) : t('forge.yield.ready', { count: tripMain(id, forge.trips[id] ?? 0) });
-    return <p className={styles.yield}>
-        <img alt="" src={materialImage(material)} />{t(`forge.materials.${material}`)}<span aria-hidden="true">→</span><img alt="" src={gearImage(gear, gearTier(forge?.gear[gear] ?? 0))} />{t(`hero.gear.${gear}.name`)}
+        : wait ? null : t('forge.yield.ready', { count: tripMain(id, forge.trips[id] ?? 0) });
+    return <><p className={styles.yield}>
+        <img alt="" src={materialImage(material)} />{t(`forge.materials.${material}`)}<span aria-hidden="true">→</span><img alt="" src={gearImage(gear, forge?.gear[gear] ?? 0)} />{t(`hero.gear.${gear}.name`)}
         {state && <small>{state}</small>}
-    </p>;
+    </p>
+    {owned && forge && wait > 0 && <p className={styles.again}>{t('forge.yield.again')}<TimeBar share={landShare(forge, id, wait)} /><b>{waitText(t, wait)}</b></p>}</>;
 }

@@ -4,7 +4,6 @@ import type { LandId } from './grid';
 
 type HeroSkillGroup = { id: 'pbr' | 'per' | 'roe' | 'ncav' | 'mktcap' | 'liquid' | 'w52' | 'clean'; side: 'attack' | 'defence'; conditions: readonly ConditionId[] };
 export type HeroSkillId = HeroSkillGroup['id'];
-export type SkillTier = 0 | 1 | 2 | 3;
 export type HeroForm = 'rookie' | 'warrior' | 'mage' | 'guardian';
 export type HeroStance = { form: HeroForm; attack: number; defence: number };
 export type HeroSkill = { id: HeroSkillId; side: HeroSkillGroup['side'] };

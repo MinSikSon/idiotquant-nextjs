@@ -1,12 +1,12 @@
 import { readDiscoveryCode, recipeNodes } from "@/app/(screener)/screener/discovery";
-import { craftable, emptyMaterials, enhanceCost, enhanceResult, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, RECIPE, TRIP_LOG, tripMain, tripReadyAt, type Enhanced, type ForgeState, type Material } from "@/app/(screener)/screener/land/forge";
+import { craftable, emptyMaterials, enhanceCost, enhanceResult, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, RECIPE, TRIP_LOG, tripMain, tripReadyAt, type Enhanced, type ForgeState, type Material } from "@/app/(screener)/screener/land/forge";
 import { landSkill, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import { readStoredScreenerBuild } from "@/app/(screener)/screener/savedBuild";
 import type { StarNodeId } from "@/app/(screener)/screener/starBuild";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
 export type ForgeView = ForgeState & { lands: StarNodeId[] };
-export type ForgeFailure = "notReady" | "notOwned" | "short" | "crafted" | "missing" | "maxed" | "busy";
+export type ForgeFailure = "notReady" | "pastNotReady" | "notOwned" | "short" | "crafted" | "missing" | "maxed" | "busy";
 type Rolls = () => number;
 
 const TABLES = [
@@ -30,6 +30,10 @@ const TABLES = [
     stamp TEXT NOT NULL,
     PRIMARY KEY (user_id, land)
 )`,
+    `CREATE TABLE IF NOT EXISTS screener_past_trips (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    left_at INTEGER NOT NULL
+)`,
 ];
 
 async function ownLands(db: ExpeditionDatabase, userId: string): Promise<StarNodeId[]> {
@@ -43,13 +47,15 @@ const selects = (db: ExpeditionDatabase, userId: string) => [
     db.prepare("SELECT material, count FROM screener_forge_materials WHERE user_id = ?").bind(userId),
     db.prepare("SELECT gear, plus FROM screener_forge_gear WHERE user_id = ?").bind(userId),
     db.prepare("SELECT land, sent_at FROM screener_forge_trips WHERE user_id = ?").bind(userId),
+    db.prepare("SELECT left_at FROM screener_past_trips WHERE user_id = ?").bind(userId),
 ];
 
-function readState([materials, gear, trips]: { results?: unknown[] }[], now: number): ForgeState {
-    const state: ForgeState = { materials: emptyMaterials(), gear: {}, trips: {}, now };
+function readState([materials, gear, trips, past]: { results?: unknown[] }[], now: number): ForgeState {
+    const state: ForgeState = { materials: emptyMaterials(), gear: {}, trips: {}, past: 0, now };
     for (const row of (materials.results ?? []) as { material: Material; count: number }[]) if (MATERIALS.includes(row.material)) state.materials[row.material] = row.count;
     for (const row of (gear.results ?? []) as { gear: HeroSkillId; plus: number }[]) if (GEARS.includes(row.gear) && isPlus(row.plus)) state.gear[row.gear] = row.plus;
     for (const row of (trips.results ?? []) as { land: StarNodeId; sent_at: number }[]) state.trips[row.land] = row.sent_at;
+    for (const row of (past.results ?? []) as { left_at: number }[]) state.past = row.left_at;
     return state;
 }
 
@@ -101,6 +107,16 @@ export async function sendTrips(db: ExpeditionDatabase, userId: string, wanted: 
     });
     const after = await writeForge(db, userId, state, statements);
     return lands.some(land => after.trips[land] === now) ? after : "busy";
+}
+
+export async function leavePast(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<ForgeView | ForgeFailure> {
+    const state = await forgeState(db, userId, now);
+    if (pastReadyAt(state) > now) return "pastNotReady";
+    const after = await writeForge(db, userId, state, [
+        db.prepare(`INSERT INTO screener_past_trips (user_id, left_at) VALUES (?, ?)
+            ON CONFLICT (user_id) DO UPDATE SET left_at = excluded.left_at WHERE left_at = ?`).bind(userId, now, state.past),
+    ]);
+    return after.past === now ? after : "busy";
 }
 
 export async function craftGear(db: ExpeditionDatabase, userId: string, gear: HeroSkillId, now = Date.now()): Promise<ForgeView | ForgeFailure> {

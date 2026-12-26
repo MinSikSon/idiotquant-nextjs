@@ -19,13 +19,14 @@ const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) =
 };
 const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
 
-export function PastTrip({ code, buildName, conditions, hero, sword, away, onClose, onFinish }: {
+export function PastTrip({ code, buildName, conditions, hero, sword, away, onLeave, onClose, onFinish }: {
     code: string;
     buildName: string;
     conditions: string[];
     hero: string;
     sword: string;
     away: boolean;
+    onLeave: () => void;
     onClose: () => void;
     onFinish: () => void;
 }) {
@@ -33,6 +34,12 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
     const months = useClientQuery(loadMonths), known = months.result?.data;
     const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: RecordedStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
     const trip = useClientQuery(known?.length ? loadStops : null), found = trip.result?.data;
+    const left = useRef(false);
+    useEffect(() => {
+        if (!found?.length || left.current) return;
+        left.current = true;
+        onLeave();
+    }, [found, onLeave]);
     const [size, setSize] = useState<PickSize>(5);
     const [comparing, setComparing] = useState(false);
     const stops = found?.map(stop => holding(stop, size));
