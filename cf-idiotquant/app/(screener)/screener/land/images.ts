@@ -1,11 +1,13 @@
 import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
-import { gearPicture, gearedPicture, heroPicture, swordPicture, type HeroGear } from './heroes';
+import { gearPicture, gearedPicture, heroPicture, type HeroGear } from './heroes';
 import type { Picture } from './drawing';
 import { bagPicture, relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId } from './skills';
+import { gearGlowPicture } from './gears';
+import { swordPicture } from './swords';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
 import { materialPicture } from './materials';
@@ -27,9 +29,9 @@ function cached(key: string, picture: () => Picture) {
     if (known) return known;
     const { width, height, pixels } = picture();
     const url = paintedUrl(width, height, image => {
-        for (const { x, y, color } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
+        for (const { x, y, color, alpha = 255 } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
             image.data.set(color, (y * width + x) * 4);
-            image.data[(y * width + x) * 4 + 3] = 255;
+            image.data[(y * width + x) * 4 + 3] = alpha;
         }
     });
     cache.set(key, url);
@@ -53,6 +55,7 @@ export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () =
 export const heroImage = (form: HeroForm) => cached(`hero:${form}`, () => heroPicture(form));
 export const gearedImage = (form: HeroForm, gear: HeroGear) => cached(`geared:${form}:${JSON.stringify(gear)}`, () => gearedPicture(form, gear));
 export const gearImage = (id: HeroSkillId, plus: Plus) => cached(`gear:${id}:${plus}`, () => gearPicture(id, plus));
+export const gearGlowImage = (id: HeroSkillId, plus: Plus) => cached(`gearGlow:${id}:${plus}`, () => gearGlowPicture(id, plus));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
 export const bagImage = () => cached('bag', bagPicture);

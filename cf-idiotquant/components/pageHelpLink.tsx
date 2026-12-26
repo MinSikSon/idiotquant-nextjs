@@ -7,7 +7,7 @@ const LINK_CLS = 'inline-flex min-h-11 items-center font-semibold underline unde
 export async function PageHelpFooter({ topic }: { topic: HelpTopic }) {
   const t = await getTranslations('faq');
   return (
-    <footer className="sticky top-[100vh] flex items-center justify-center gap-1.5 whitespace-nowrap border-t border-[var(--service-line)] px-2 text-[min(0.75rem,3.2vw)] text-neutral-500 dark:text-neutral-400">
+    <footer className="sticky top-[100vh] flex items-center justify-center gap-1.5 whitespace-nowrap border-t border-[var(--service-line)] px-2 text-[min(0.75rem,3.2vw)] text-neutral-600 dark:text-neutral-400">
       <a href={`/help#${topic}`} aria-label={t('help', { title: t(helpTopics[topic].label) })} className={LINK_CLS}>{t('link')}</a>
       <span aria-hidden="true">·</span>
       <p>{t('notice')}</p>

@@ -55,15 +55,17 @@ test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 �
     assert.equal(craftable({ gear: {}, materials }, 'pbr'), false);
 });
 
-test('과거 여행은 10분을 쉬고 강화 +1마다 10초씩 줄어 합계 +60이면 바로 간다', () => {
+test('과거 여행은 10분을 쉬고 강화 +1마다 10초씩 줄어 합계 +60이면 바로 간다. 검도 한 자루마다 10초를 줄인다', () => {
     const all = (plus: Plus) => Object.fromEntries(GEARS.map(gear => [gear, plus]));
-    assert.equal(pastCooldown({}), 10 * MINUTE);
-    assert.equal(pastCooldown({ pbr: 2, roe: 1 }), 9.5 * MINUTE);
-    assert.equal(pastCooldown(all(3)), 6 * MINUTE);
-    assert.equal(pastCooldown({ ...all(7), pbr: 9, roe: 9 }), 0);
-    assert.equal(pastCooldown(all(9)), 0);
-    assert.equal(pastReadyAt({ gear: {}, past: 0 }), 0);
-    assert.equal(pastReadyAt({ gear: all(6), past: HOUR }), HOUR + 2 * MINUTE);
+    assert.equal(pastCooldown({ gear: {}, sword: 1 }), 10 * MINUTE);
+    assert.equal(pastCooldown({ gear: { pbr: 2, roe: 1 }, sword: 1 }), 9.5 * MINUTE);
+    assert.equal(pastCooldown({ gear: all(3), sword: 1 }), 6 * MINUTE);
+    assert.equal(pastCooldown({ gear: { ...all(7), pbr: 9, roe: 9 }, sword: 1 }), 0);
+    assert.equal(pastCooldown({ gear: all(9), sword: 20 }), 0);
+    assert.equal(pastCooldown({ gear: {}, sword: 5 }), 10 * MINUTE - 40_000);
+    assert.equal(pastCooldown({ gear: { ...all(5), pbr: 6 }, sword: 20 }), 0);
+    assert.equal(pastReadyAt({ gear: {}, past: 0, sword: 1 }), 0);
+    assert.equal(pastReadyAt({ gear: all(6), past: HOUR, sword: 1 }), HOUR + 2 * MINUTE);
 });
 
 function forgeDb(t: TestContext, lands: StarNodeId[]) {
@@ -90,6 +92,7 @@ function forgeDb(t: TestContext, lands: StarNodeId[]) {
     const recipe = lands.reduce((recipe, land) => takeStar(recipe, land, 99, 'KR'), PROGRESSION_RECIPE);
     sqlite.exec('CREATE TABLE user_screener_builds (user_id TEXT PRIMARY KEY, code TEXT NOT NULL, view TEXT NOT NULL, updated_at INTEGER)');
     sqlite.prepare("INSERT INTO user_screener_builds (user_id, code, view) VALUES ('me', ?, 'KR')").run(`v4:${discoveryCode('KR', recipe)}`);
+    sqlite.exec('CREATE TABLE user_attendance (user_id TEXT PRIMARY KEY, xp INTEGER NOT NULL DEFAULT 0)');
     t.after(() => sqlite.close());
     return db;
 }
@@ -174,4 +177,13 @@ test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표�
     assert.equal((await leavePast(db, 'me', now) as ForgeView).past, now);
     assert.equal(await leavePast(db, 'me', now + 10 * MINUTE - 1), 'pastNotReady');
     assert.equal((await leavePast(db, 'me', now + 10 * MINUTE) as ForgeView).past, now + 10 * MINUTE);
+});
+
+test('서버는 출석 레벨의 검만큼 과거 여행을 앞당기고 그만큼 기다리지 않으면 막는다', async t => {
+    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    assert.equal((await forgeState(db, 'me', now)).sword, 1);
+    await db.prepare("INSERT INTO user_attendance (user_id, xp) VALUES ('me', 240)").run();
+    assert.equal((await leavePast(db, 'me', now) as ForgeView).sword, 5);
+    assert.equal(await leavePast(db, 'me', now + 10 * MINUTE - 40_001), 'pastNotReady');
+    assert.equal((await leavePast(db, 'me', now + 10 * MINUTE - 40_000) as ForgeView).past, now + 10 * MINUTE - 40_000);
 });

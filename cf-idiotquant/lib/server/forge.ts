@@ -1,8 +1,9 @@
 import { readDiscoveryCode, recipeNodes } from "@/app/(screener)/screener/discovery";
 import { craftable, emptyMaterials, enhanceCost, enhanceResult, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, RECIPE, TRIP_LOG, tripMain, tripReadyAt, type Enhanced, type ForgeState, type Material } from "@/app/(screener)/screener/land/forge";
-import { landSkill, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
+import { heroSword, landSkill, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import { readStoredScreenerBuild } from "@/app/(screener)/screener/savedBuild";
 import type { StarNodeId } from "@/app/(screener)/screener/starBuild";
+import { attendanceLevel } from "@/lib/attendance";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
 export type ForgeView = ForgeState & { lands: StarNodeId[] };
@@ -43,6 +44,11 @@ async function ownLands(db: ExpeditionDatabase, userId: string): Promise<StarNod
     return recipe ? [...recipeNodes(recipe)].filter(land => landSkill(land)) : [];
 }
 
+async function ownSword(db: ExpeditionDatabase, userId: string): Promise<number> {
+    const row = await db.prepare("SELECT xp FROM user_attendance WHERE user_id = ?").bind(userId).first<{ xp: number }>().catch(() => null);
+    return heroSword(attendanceLevel(row?.xp ?? 0).level).level;
+}
+
 const selects = (db: ExpeditionDatabase, userId: string) => [
     db.prepare("SELECT material, count FROM screener_forge_materials WHERE user_id = ?").bind(userId),
     db.prepare("SELECT gear, plus FROM screener_forge_gear WHERE user_id = ?").bind(userId),
@@ -50,8 +56,8 @@ const selects = (db: ExpeditionDatabase, userId: string) => [
     db.prepare("SELECT left_at FROM screener_past_trips WHERE user_id = ?").bind(userId),
 ];
 
-function readState([materials, gear, trips, past]: { results?: unknown[] }[], now: number): ForgeState {
-    const state: ForgeState = { materials: emptyMaterials(), gear: {}, trips: {}, past: 0, now };
+function readState([materials, gear, trips, past]: { results?: unknown[] }[], sword: number, now: number): ForgeState {
+    const state: ForgeState = { materials: emptyMaterials(), gear: {}, trips: {}, past: 0, sword, now };
     for (const row of (materials.results ?? []) as { material: Material; count: number }[]) if (MATERIALS.includes(row.material)) state.materials[row.material] = row.count;
     for (const row of (gear.results ?? []) as { gear: HeroSkillId; plus: number }[]) if (GEARS.includes(row.gear) && isPlus(row.plus)) state.gear[row.gear] = row.plus;
     for (const row of (trips.results ?? []) as { land: StarNodeId; sent_at: number }[]) state.trips[row.land] = row.sent_at;
@@ -70,13 +76,13 @@ async function readTables(db: ExpeditionDatabase, userId: string) {
 }
 
 export async function forgeState(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<ForgeView> {
-    const [tables, lands] = await Promise.all([readTables(db, userId), ownLands(db, userId)]);
-    return { ...readState(tables, now), lands };
+    const [tables, lands, sword] = await Promise.all([readTables(db, userId), ownLands(db, userId), ownSword(db, userId)]);
+    return { ...readState(tables, sword, now), lands };
 }
 
 async function writeForge(db: ExpeditionDatabase, userId: string, before: ForgeView, statements: Parameters<ExpeditionDatabase["batch"]>[0]): Promise<ForgeView> {
     const results = await db.batch([...statements, ...selects(db, userId)]);
-    return { ...readState(results.slice(statements.length), before.now), lands: before.lands };
+    return { ...readState(results.slice(statements.length), before.sword, before.now), lands: before.lands };
 }
 
 const addMaterial = (db: ExpeditionDatabase, userId: string, material: Material, count: number, guard: string, ...guardValues: unknown[]) => db.prepare(
