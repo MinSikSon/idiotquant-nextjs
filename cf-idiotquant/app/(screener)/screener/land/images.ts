@@ -6,6 +6,7 @@ import type { Picture } from './drawing';
 import { bagPicture, relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId } from './skills';
+import { gearGlowPicture } from './gears';
 import { swordPicture } from './swords';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
@@ -54,6 +55,7 @@ export const relicImage = (id: CollectionStrategy) => cached(`relic:${id}`, () =
 export const heroImage = (form: HeroForm) => cached(`hero:${form}`, () => heroPicture(form));
 export const gearedImage = (form: HeroForm, gear: HeroGear) => cached(`geared:${form}:${JSON.stringify(gear)}`, () => gearedPicture(form, gear));
 export const gearImage = (id: HeroSkillId, plus: Plus) => cached(`gear:${id}:${plus}`, () => gearPicture(id, plus));
+export const gearGlowImage = (id: HeroSkillId, plus: Plus) => cached(`gearGlow:${id}:${plus}`, () => gearGlowPicture(id, plus));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
 export const bagImage = () => cached('bag', bagPicture);

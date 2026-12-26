@@ -8114,6 +8114,7 @@
       "drop": "한 단계 내려가요",
       "every": "재료 간격",
       "everyChange": "{from} → {to}시간", "past": "과거 여행", "noWait": "기다림 없음",
+      "looks": "단계별 모습",
       "rates": "강화 확률표",
       "rateHead": {
         "step": "단계",

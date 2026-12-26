@@ -179,6 +179,8 @@
 .swordSlot[data-rank="2"] { --mix: 34%; }
 .swordSlot[data-rank="3"] { background: radial-gradient(circle, #fffbe8 12%, color-mix(in srgb, var(--tier) 48%, #fff4dc) 75%); }
 .swordSlot[data-rank="4"] { background: repeating-conic-gradient(rgb(255 255 255 / 50%) 0 12deg, transparent 12deg 30deg), radial-gradient(circle, #fffbe8 12%, color-mix(in srgb, var(--tier) 65%, #fff4dc) 75%); }
+.gearSlot { position: relative; padding: 0; border-radius: 0; box-shadow: none; color: inherit; font: inherit; overflow: visible; }
+.doll li .gearSlot img { width: 64px; clip-path: inset(6px 2px); }
 .swordCard .swordSlot { aspect-ratio: 1; }
 .swordCard .swordSlot img { width: 90px; }
 .swordCard strong { display: block; font-size: 1.25rem; line-height: 1.2; }

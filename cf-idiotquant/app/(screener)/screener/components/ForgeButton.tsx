@@ -1,16 +1,20 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { BuildTranslate } from '../buildWords';
 import { recipeNodes, starCost, type DiscoveryRecipe } from '../discovery';
 import { craftable, enhanceable, enhanceCost, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
-import { gearImage, materialImage } from '../land/images';
-import { landSkill, type HeroSkillId } from '../land/skills';
+import { drawGear } from '../land/gears';
+import type { Moment } from '../land/glow';
+import { gearGlowImage, gearImage, materialImage } from '../land/images';
+import type { Pixels } from '../land/seasons';
+import { gearRank, GEAR_STEPS, landSkill, TIERS, type HeroSkillId } from '../land/skills';
 import { STAR_NODES, type StarNodeId } from '../starBuild';
 import screenerStyles from '../screener.module.css';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { flyFinds, forgeSkillName } from './LandFinds';
+import { ItemStage } from './ItemStage';
 import { filling } from './TimeBar';
 import { canWork, durationText, landShare, openForge, useForge, useForging, useLandWait, waitText, type Forge, type Forging } from './useForge';
 import { WoodSheet } from './WoodSheet';
@@ -19,6 +23,8 @@ import land from './land.module.css';
 
 const HOUR = 3_600_000;
 const STEPS = Array.from({ length: MAX_PLUS }, (_, index) => index + 1);
+const STEPS_IN_TIER = Array.from({ length: GEAR_STEPS }, (_, step) => step);
+const tierStyle = (plus: number) => ({ '--tier': gearRank(plus).color }) as CSSProperties;
 const restHours = (plus: number) => tripCooldown(plus as Plus) / HOUR;
 const nextGear = (forge: Forge) => GEARS.find(gear => canWork(forge, gear)) ?? GEARS.find(gear => gear in forge.gear) ?? GEARS.find(gear => forge.lands.some(id => landSkill(id) === gear)) ?? GEARS[0];
 
@@ -69,6 +75,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
         if (near) onSelectLand(near.id);
     };
     const pastAfter = pastCooldown({ ...forge, gear: { ...forge.gear, [gear]: target as Plus } }), pastSaved = pastCooldown(forge) - pastAfter;
+    const tierName = (plus: number) => t(`hero.tiers.${gearRank(plus).id}`);
     const primary = `${land.pixelButton} ${land.primary}`;
     const lacking = (id: Material) => {
         const lands = id === LOG ? forge.lands : sources, ready = lands.filter(id => !waitOf(id));
@@ -91,17 +98,17 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
         <ul className={styles.gears}>{GEARS.map(id => {
             const level = forge.gear[id], own = level !== undefined, label = t(`hero.gear.${id}.name`);
             const progress = own ? `+${level}` : forge.lands.some(each => landSkill(each) === id) || forge.materials[LAND_MATERIALS[id]] ? `${Math.min(RECIPE.main, forge.materials[LAND_MATERIALS[id]])}/${RECIPE.main}` : t('forge.locked');
-            return <li key={id}><button type="button" data-gear={id} className={styles.gear} data-off={!own || undefined} data-can={canWork(forge, id) || undefined} aria-pressed={id === gear} aria-label={`${label} ${progress}`}
-                onClick={() => { forget(); openForge({ gear: id }); }}><img alt="" src={gearImage(id, level ?? 0)} />{progress}</button></li>;
+            return <li key={id}><button type="button" data-gear={id} className={styles.gear} data-off={!own || undefined} data-can={canWork(forge, id) || undefined} style={own ? tierStyle(level) : undefined} aria-pressed={id === gear} aria-label={`${label} ${progress}`}
+                onClick={() => { forget(); openForge({ gear: id }); }}><img alt="" src={own ? gearGlowImage(id, level) : gearImage(id, 0)} />{progress}</button></li>;
         })}</ul>
         <section className={styles.bench} aria-live="polite">
-            <div className={styles.show} data-outcome={shown}>
-                {made && <strong>+{plus}</strong>}
-                <img key={shown === 'striking' ? 'striking' : `${gear}${plus}${shown}`} alt="" src={gearImage(gear, plus ?? 0)} data-gray={!made || undefined} />
-                {shown && shown !== 'striking' && <p>{t(`forge.outcome.${shown}`)}</p>}
+            <div className={styles.show} data-outcome={shown} data-rank={made ? gearRank(plus).rank : undefined} style={made ? tierStyle(plus) : undefined}>
+                {made && <span className={land.tier} style={{ background: gearRank(plus).color }}>{t('hero.swordStep', { tier: tierName(plus), step: gearRank(plus).step })}</span>}
+                {made ? <GearStage key={shown === 'striking' ? 'striking' : `${gear}${plus}${shown}`} gear={gear} plus={plus} flashes={shown === 'success' || shown === 'made'} /> : <img alt="" src={gearImage(gear, 0)} data-gray />}
+                {shown && shown !== 'striking' && <p>{shown === 'success' && gearRank(plus!).step === 1 ? t('hero.promoted', { tier: tierName(plus!) }) : t(`forge.outcome.${shown}`)}</p>}
             </div>
             <div className={styles.info}>
-                <h3>{name}</h3>
+                <h3>{name}{made && ` +${plus}`}</h3>
                 {maxed ? <p>{t('forge.maxedInfo', { land: landKind, hours: restHours(MAX_PLUS) })}</p>
                     : made ? <>
                         <Need material={material} have={forge.materials[material]} need={enhanceCost(target)} />
@@ -116,7 +123,12 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                     : <p>{t(unsaved ? 'forge.needSave' : 'forge.needLand', { land: landKind, material: materialName(material) })}</p>}
             </div>
         </section>
-        {made && <details className={styles.rates}>
+        {made && <div className={styles.folds}>
+        <details><summary>{t('forge.looks')}</summary><div className={styles.looks}>{TIERS.map(({ id, color }, rank) => <ul key={id} aria-label={t(`hero.tiers.${id}`)} data-off={rank > gearRank(plus).rank || undefined} style={{ '--tier': color } as CSSProperties}>
+            <li aria-hidden="true">{t(`hero.tiers.${id}`)}</li>
+            {STEPS_IN_TIER.map(step => rank * GEAR_STEPS + step as Plus).map(look => <li key={look} aria-current={look === plus || undefined} data-off={look > plus || undefined}><img alt="" src={look > plus ? gearImage(gear, look) : gearGlowImage(gear, look)} />+{look}</li>)}
+        </ul>)}</div></details>
+        <details className={styles.rates}>
             <summary>{t('forge.rates')}</summary>
             <table>
                 <thead><tr>{(['step', 'rate', 'cost', 'fail'] as const).map(key => <th key={key} scope="col">{t(`forge.rateHead.${key}`)}</th>)}</tr></thead>
@@ -124,7 +136,8 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                     <td>+{step}</td><td>{successRate(step)}%</td><td>{t('forge.count', { count: enhanceCost(step) })}</td><td data-tone={losesLevel(step) ? 'bad' : undefined}>{t(losesLevel(step) ? 'forge.drop' : 'forge.kept')}</td>
                 </tr>)}</tbody>
             </table>
-        </details>}
+        </details>
+        </div>}
     </>, <>{error && <p role="status" className={styles.notice}>{error === true ? t('forge.failed') : error}</p>}{button}</>);
 }
 
@@ -134,4 +147,9 @@ function Need({ material, have, need }: { material: Material; have: number; need
         <img alt="" src={materialImage(material)} /><span>{t(`forge.materials.${material}`)}</span><span>{have} / {need}</span>
         <i aria-hidden="true"><i style={{ width: `${Math.min(1, have / need) * 100}%` }} /></i>
     </div>;
+}
+
+function GearStage({ gear, plus, flashes }: { gear: HeroSkillId; plus: Plus; flashes: boolean }) {
+    const paint = useCallback((pixels: Pixels, moment: Moment) => drawGear(pixels, gear, plus, moment), [gear, plus]);
+    return <ItemStage paint={paint} flashes={flashes} className={styles.stage} />;
 }

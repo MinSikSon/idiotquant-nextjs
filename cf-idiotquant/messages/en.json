@@ -8114,6 +8114,7 @@
       "drop": "Down one level",
       "every": "Material every",
       "everyChange": "{from} → {to}h", "past": "Trip to the past", "noWait": "No wait",
+      "looks": "All looks",
       "rates": "Enhancement rates",
       "rateHead": {
         "step": "Level",

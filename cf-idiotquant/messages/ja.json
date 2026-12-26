@@ -8114,6 +8114,7 @@
       "drop": "1段階下がる",
       "every": "素材の間隔",
       "everyChange": "{from} → {to}時間", "past": "過去への旅", "noWait": "待ち時間なし",
+      "looks": "段階ごとの姿",
       "rates": "強化の確率表",
       "rateHead": {
         "step": "段階",

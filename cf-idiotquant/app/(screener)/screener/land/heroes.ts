@@ -10,8 +10,8 @@ const PORTRAIT = { width: 24, height: 30, top: 9 };
 const FIGURE = { width: 34, height: 40 };
 const GEAR_ICON = 24;
 const CROWN_RISE = -2;
-const PLUMED_FROM = 4;
-const FURRED_FROM = 6;
+const PLUMED_FROM = 3;
+const FURRED_FROM = 5;
 
 const stacked = (layers: readonly (Drawing | false | undefined)[], down = 0) => layers.flatMap(layer => layer ? pixelsOf(layer, down) : []);
 

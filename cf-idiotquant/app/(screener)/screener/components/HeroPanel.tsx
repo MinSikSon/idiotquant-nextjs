@@ -5,9 +5,9 @@ import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
-import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
+import { bagImage, gearGlowImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
-import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, SWORD_TIERS, HERO_SKILLS, heroStance, heroSword, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, TIERS, HERO_SKILLS, heroStance, heroSword, gearRank, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { swordSaving } from '../land/forge';
 import { terrainOf } from '../land/biomes';
 import { useDiscoveryText } from './DiscoveryEditor';
@@ -56,7 +56,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     const slots = (side: HeroSkill['side']) => <ul data-side={side}>{skills.filter(skill => skill.side === side).map(({ id }) => {
         const plus = forge?.gear[id];
         return <li key={id}>{plus !== undefined
-            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, plus)} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
+            ? <><button type="button" className={`${styles.swordSlot} ${styles.gearSlot}`} data-rank={gearRank(plus).rank} style={{ '--tier': gearRank(plus).color } as CSSProperties} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => toForge(id)}><img alt="" src={gearGlowImage(id, plus)} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
             : <><button type="button" className={styles.slot} aria-label={`${t(`hero.gear.${id}.name`)} ${t('hero.unmade')}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, 0)} /></button>{forgeSkillName(t, id)} {t('hero.unmade')}</>}
         </li>;
     })}</ul>;
@@ -161,7 +161,7 @@ function SwordDetail({ accountLevel }: { accountLevel: number }) {
             <div><p>{t('hero.swordNextTitle')}<span>Lv.{accountLevel} → Lv.{next}</span></p><NextSword accountLevel={accountLevel} /><p>{t('hero.swordWait')}<b>{held > 1 && `${saved(held)} → `}{saved(held + 1)}</b></p></div>
         </div>}
         <h3>{t('hero.swordOwned')}<span>{held} / {SWORD_LEVELS.length}</span></h3>
-        <div className={styles.armory}>{SWORD_TIERS.slice(0, swordRank(held).rank + 1).map(({ id, color }, tier) => <section key={id} style={{ '--tier': color } as CSSProperties}>
+        <div className={styles.armory}>{TIERS.slice(0, swordRank(held).rank + 1).map(({ id, color }, tier) => <section key={id} style={{ '--tier': color } as CSSProperties}>
             <h4>{t(`hero.tiers.${id}`)}</h4>
             {SWORD_LEVELS.slice(tier * SWORD_STEPS, Math.min(held, (tier + 1) * SWORD_STEPS)).map((step, index) => {
                 const level = tier * SWORD_STEPS + index + 1;
