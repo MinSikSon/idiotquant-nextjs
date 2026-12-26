@@ -10,7 +10,7 @@
 .gear[aria-pressed="true"] { outline: 3px solid #c2410c; }
 
 .bench { display: grid; grid-template-columns: 112px minmax(0, 1fr); margin-top: 12px; border: 2px solid #8a3c0c; background: var(--wood-card); box-shadow: 0 3px 0 #8a3c0c; }
-.show { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 138px; overflow: hidden; border-right: 2px solid #8a3c0c; background: #3a221a; color: #fff4dc; }
+.show { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 138px; overflow: hidden; background: #3a221a; color: #fff4dc; }
 .show::before { content: ""; position: absolute; z-index: -1; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgb(255 190 80 / .5), transparent 68%); }
 .show img { width: 72px; image-rendering: pixelated; }
 .show :is(strong, p) { position: absolute; right: 0; left: 0; margin: 0; text-align: center; }
