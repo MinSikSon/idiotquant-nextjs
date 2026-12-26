@@ -29,6 +29,7 @@ export type ForgeState = {
     gear: Partial<Record<HeroSkillId, Plus>>;
     trips: Partial<Record<StarNodeId, number>>;
     past: number;
+    sword: number;
     now: number;
 };
 
@@ -38,12 +39,14 @@ export const enhanceCost = (target: number) => target;
 export const losesLevel = (target: number) => target > SAFE_PLUS;
 export const tripCooldown = (plus: Plus | undefined) => (BASE_HOURS - HOURS_PER_PLUS * (plus ?? 0)) * HOUR;
 
-export function pastCooldown(gear: ForgeState['gear']) {
+export const swordSaving = (sword: number) => (sword - 1) * PAST_PER_PLUS;
+
+export function pastCooldown({ gear, sword }: Pick<ForgeState, 'gear' | 'sword'>) {
     const enhanced = Object.values(gear).reduce<number>((sum, plus) => sum + plus, 0);
-    return Math.max(0, PAST_BASE - enhanced * PAST_PER_PLUS);
+    return Math.max(0, PAST_BASE - enhanced * PAST_PER_PLUS - swordSaving(sword));
 }
 
-export const pastReadyAt = ({ gear, past }: Pick<ForgeState, 'gear' | 'past'>) => past && past + pastCooldown(gear);
+export const pastReadyAt = (state: Pick<ForgeState, 'gear' | 'past' | 'sword'>) => state.past && state.past + pastCooldown(state);
 
 export function enhanceResult(plus: Plus, roll: number): Enhanced {
     const target = plus + 1;

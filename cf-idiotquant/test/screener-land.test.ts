@@ -12,8 +12,9 @@ import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS } from "../app/(screener)/screener/land/skills.ts";
-import { gearPicture, gearedPicture, heroPicture, swordPicture, type HeroGear } from "../app/(screener)/screener/land/heroes.ts";
+import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS, SWORD_TIERS, swordRank } from "../app/(screener)/screener/land/skills.ts";
+import { gearPicture, gearedPicture, heroPicture, type HeroGear } from "../app/(screener)/screener/land/heroes.ts";
+import { swordPicture } from "../app/(screener)/screener/land/swords.ts";
 import { MAX_PLUS, type Plus } from "../app/(screener)/screener/land/forge.ts";
 import { previewArea, previewScene } from "../app/(screener)/screener/land/preview.ts";
 import { spoilsOf } from "../app/(screener)/screener/land/spoils.ts";
@@ -71,6 +72,15 @@ test("검은 계정 레벨에 따라 스무 가지로 바뀌고 다음 검의 �
 test("검마다 공격력이 있고 다음 검이 늘 더 강하다", () => {
     assert.equal(SWORD_POWERS.length, SWORD_LEVELS.length);
     SWORD_POWERS.slice(1).forEach((power, index) => assert.ok(power > SWORD_POWERS[index]));
+});
+
+test("검은 네 자루마다 등급이 오르고 등급이 오를수록 빛이 넓어진다", () => {
+    assert.deepEqual([1, 4, 5, 20].map(level => [swordRank(level).id, swordRank(level).step]), [["common", 1], ["common", 4], ["fine", 1], ["legend", 4]]);
+    const glow = SWORD_LEVELS.map((_, index) => swordPicture(index + 1).pixels.filter(pixel => pixel.alpha !== undefined).length);
+    assert.deepEqual(glow.slice(0, 4), [0, 0, 0, 0]);
+    const ranks = [4, 8, 12, 16, 20].map(level => glow[level - 1]);
+    ranks.slice(1).forEach((count, index) => assert.ok(count > ranks[index]));
+    for (const { hero } of [ko, en, ja].map(messages => messages.discovery)) assert.deepEqual(Object.keys(hero.tiers), SWORD_TIERS.map(tier => tier.id));
 });
 
 const PLUSES = Array.from({ length: MAX_PLUS + 1 }, (_, plus) => plus as Plus);

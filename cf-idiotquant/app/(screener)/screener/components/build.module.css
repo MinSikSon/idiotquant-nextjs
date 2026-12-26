@@ -261,7 +261,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 [data-discovery] .title { white-space: normal; }
 .pointBalance { text-align: right; }
 .pointsReset { display: inline-flex; align-items: center; gap: 6px; min-height: 2rem; margin-inline-start: 8px; padding: 0 8px 0 10px; font-size: .8125rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
-.pointsReset:disabled { opacity: .45; }
+.pointsReset:disabled { background: #e4ac78; color: #5c2a24; }
 .resetsLeft { padding: 1px 7px; border-radius: 999px; background: rgb(var(--service-muted-rgb) / 18%); font-size: .75rem; }
 .pointsBonus { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1.5px dashed var(--build-on-ink); border-radius: 999px; color: var(--build-on-ink); font-size: .75rem; font-weight: 750; }
 [data-discovery] .node[data-base] .icon { background: var(--build-on); color: var(--service-action-ink); }
@@ -415,7 +415,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] button:is(.pointsReset, .barShare) { display: grid; align-content: center; gap: 1px; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; margin: 0; padding: 0; place-items: center; border: 0; border-left: 2px solid #8a3c0c; border-radius: 0; background: none; box-shadow: none; color: #5c2a24; font-size: .6875rem; line-height: 1.3; }
   .build[data-map] .pointsReset { width: 100%; }
   .build[data-map] .barShare { position: absolute; z-index: 5; bottom: 0; left: 60%; width: 20%; }
-  .build[data-map] button:is(.pointsReset, .barShare):disabled { opacity: 1; color: #a8764c; }
+  .build[data-map] button:is(.pointsReset, .barShare):disabled { background: #e4ac78; color: #5c2a24; }
   .build[data-map] :is(.resetIcon, .shareIcon) { display: block; }
   .build[data-map] :is(.pointsLabel, .pointBalance, .resetsLeft, .summary, .applyWide) { display: none; }
   .build[data-map] .map { grid-area: 1 / 1; min-height: 0; }
@@ -439,7 +439,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 @media (min-width: 1280px) {
   .build[data-map], .build[data-map] .result { display: contents; }
   .build[data-map] .points { --build-muted: #7c4a2c; --build-on-ink: #9a2f06; }
-  .build[data-map] .pointsReset { background: #fffef6; color: #151515; }
+  .build[data-map] .pointsReset:not(:disabled) { background: #fffef6; color: #151515; }
   .build[data-map] .head { grid-area: 2 / 1; z-index: 1; align-self: start; justify-self: end; margin: 12px; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .build[data-map] .points { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 0 6px; padding: 0; }
@@ -470,7 +470,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] button:is(.pointsReset, .barShare):is(:active, [aria-expanded="true"]):not(:disabled) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
 }
 .build[data-map] .bar [data-state="saved"] { background: #23752e; color: #fff; }
-.build[data-map] .bar :is([data-state="unchanged"], button:not(.barShare):disabled) { border-color: var(--service-muted); background: var(--service-soft); box-shadow: none; color: var(--service-muted); }
+.build[data-map] .bar :is([data-state="unchanged"], button:not(.barShare):disabled) { border: 2px dashed #a8643c; background: #e4ac78; box-shadow: none; color: #5c2a24; }
 .starCountChange { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--build-muted); font-size: .9375rem; }
 .starCountChange span { white-space: nowrap; }
 .starCountChange b { color: var(--build-ink); font-size: 1.25rem; }

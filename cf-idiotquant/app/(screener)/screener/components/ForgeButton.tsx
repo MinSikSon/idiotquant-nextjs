@@ -68,7 +68,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
         close();
         if (near) onSelectLand(near.id);
     };
-    const pastAfter = pastCooldown({ ...forge.gear, [gear]: target as Plus });
+    const pastAfter = pastCooldown({ ...forge, gear: { ...forge.gear, [gear]: target as Plus } }), pastSaved = pastCooldown(forge) - pastAfter;
     const primary = `${land.pixelButton} ${land.primary}`;
     const lacking = (id: Material) => {
         const lands = id === LOG ? forge.lands : sources, ready = lands.filter(id => !waitOf(id));
@@ -109,7 +109,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                             <div><dt>{t('forge.rate')}</dt><dd data-tone={successRate(target) >= 80 ? 'good' : successRate(target) >= 50 ? 'mid' : 'bad'}>{successRate(target)}%</dd></div>
                             <div><dt>{t('forge.onFail')}</dt><dd data-tone={losesLevel(target) ? 'bad' : undefined}>{t(losesLevel(target) ? 'forge.drop' : 'forge.kept')}</dd></div>
                             <div><dt>{t('forge.every')}</dt><dd>{t('forge.everyChange', { from: restHours(target - 1), to: restHours(target) })}</dd></div>
-                            <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')} (−{durationText(t, pastCooldown(forge.gear) - pastAfter)})</dd></div>
+                            <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')}{pastSaved > 0 && ` (−${durationText(t, pastSaved)})`}</dd></div>
                         </dl>
                     </>
                     : sources.length || craftable(forge, gear) ? <><Need material={material} have={forge.materials[material]} need={RECIPE.main} /><Need material={LOG} have={forge.materials[LOG]} need={RECIPE.log} /></>

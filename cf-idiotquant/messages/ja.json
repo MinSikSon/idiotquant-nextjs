@@ -7852,6 +7852,7 @@
       "swordGot": "Lv.{level}で獲得",
       "swordNextTitle": "次の剣",
       "swordOwned": "手に入れた剣",
+      "promoted": "{tier}等級になりました！", "swordStep": "{tier} {step}段階", "swordTrip": "過去への旅 −{time}", "swordWait": "過去への旅の待ち時間", "tiers": {"common": "一般", "fine": "高級", "rare": "希少", "epic": "英雄", "legend": "伝説"},
       "swordHint": "ログインして1日1回アクセスするとレベルが上がります。",
       "gear": {
         "pbr": {

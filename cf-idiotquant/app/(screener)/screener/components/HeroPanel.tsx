@@ -1,17 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
-import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, HERO_SKILLS, heroStance, heroSword, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, SWORD_TIERS, HERO_SKILLS, heroStance, heroSword, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
+import { swordSaving } from '../land/forge';
 import { terrainOf } from '../land/biomes';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { forgeSkillName } from './LandFinds';
-import { openForge, useForge } from './useForge';
+import { SwordStage } from './SwordStage';
+import { durationText, openForge, useForge } from './useForge';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useWideScreen } from './useWideScreen';
 import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
@@ -63,9 +65,9 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         <div className={styles.doll}>
             <div className={styles.stage}>
                 <strong>{t(`hero.forms.${form}`)}</strong>
-                <div className={styles.figure} data-terrain={terrainOf(land)}>
+                <div className={styles.figure} data-terrain={terrainOf(land)} data-tier={swordRank(sword.level).id}>
                     <img alt="" src={gearedImage(form, forge?.gear ?? {})} />
-                    <img alt="" className={styles.sword} src={swordImage(sword.level)} />
+                    <SwordStage key={sword.level} userId={userId} level={sword.level} />
                 </div>
                 <dl>
                     <dt className="sr-only">{t('hero.lands')}</dt><dd>{t('hero.landCount', { count: lands })}</dd>
@@ -85,8 +87,8 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         </div>
         {form === 'rookie' && <p className={styles.formHint}>{t('hero.formHint')}</p>}
         <button type="button" className={styles.swordRow} aria-label={`${swordName}, ${t('hero.swordPower')} ${SWORD_POWERS[sword.level - 1]}`} aria-expanded={swordOpen} onClick={() => toggle({ kind: 'sword' }, swordOpen)}>
-            <span className={styles.itemSlot}><img alt="" src={swordImage(sword.level)} /></span>
-            <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.next === null ? t('hero.swordDone') : t('hero.swordNext', { level: sword.next })}</small><NextSword accountLevel={accountLevel} /></span>
+            <SwordSlot level={sword.level} />
+            <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.level > 1 ? <b data-up>{t('hero.swordTrip', { time: durationText(t, swordSaving(sword.level)) })}</b> : t('hero.swordNext', { level: SWORD_LEVELS[1] })}</small><NextSword accountLevel={accountLevel} /></span>
             {swordOpen ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
         </button>
         {swordOpen && <SwordDetail accountLevel={accountLevel} />}
@@ -132,34 +134,42 @@ function NextSword({ accountLevel }: { accountLevel: number }) {
     return next !== null && <div className={styles.growth} aria-hidden="true"><i style={{ width: `${(accountLevel - from) / (next - from) * 100}%` }} /></div>;
 }
 
+function SwordSlot({ level }: { level: number }) {
+    const { color, rank } = swordRank(level);
+    return <span className={styles.swordSlot} data-rank={rank} style={{ '--tier': color } as CSSProperties}><img alt="" src={swordImage(level)} /></span>;
+}
+
 function SwordDetail({ accountLevel }: { accountLevel: number }) {
     const t = useDiscoveryText();
     const { level: held, next } = heroSword(accountLevel);
     const [shown, setShown] = useState(held);
+    const rank = swordRank(shown), saved = (level: number) => `−${durationText(t, swordSaving(level))}`;
     const power = SWORD_POWERS[shown - 1], compared = shown === held ? held - 1 : held;
     const gap = compared > 0 && power - SWORD_POWERS[compared - 1];
     return <div ref={showFromRow} className={styles.detail}>
         <div className={styles.swordCard} aria-live="polite">
-            <div className={styles.itemSlot}><img alt="" src={swordImage(shown)} /></div>
+            <SwordSlot level={shown} />
             <div>
+                <span className={styles.tier} style={{ background: rank.color }}>{t('hero.swordStep', { tier: t(`hero.tiers.${rank.id}`), step: rank.step })}</span>
                 <strong>{t(`hero.swords.${shown}`)}</strong>
-                <p>{t('hero.swordPower')}<b>{power}</b></p>
-                {gap !== false && <small>{t(shown === held ? 'hero.swordFromLast' : 'hero.swordFromHeld')} <b data-up={gap > 0 || undefined}>{gap > 0 ? '▲' : '▼'}{Math.abs(gap)}</b></small>}
+                <p>{t('hero.swordPower')}<b>{power}</b>{gap !== false && <span data-up={gap > 0 || undefined}><span className="sr-only">{t(shown === held ? 'hero.swordFromLast' : 'hero.swordFromHeld')} </span>{gap > 0 ? '▲' : '▼'}{Math.abs(gap)}</span>}</p>
+                {shown > 1 && <small>{t('hero.swordWait')} <b data-up>{saved(shown)}</b></small>}
             </div>
         </div>
         {next === null ? <p className={styles.hint}>{t('hero.swordDone')}</p> : <div className={styles.nextSword}>
             <span className={styles.lockedSlot}><img alt="" src={swordImage(held + 1)} /></span>
-            <div><p>{t('hero.swordNextTitle')}<span>Lv.{accountLevel} → Lv.{next}</span></p><NextSword accountLevel={accountLevel} /></div>
+            <div><p>{t('hero.swordNextTitle')}<span>Lv.{accountLevel} → Lv.{next}</span></p><NextSword accountLevel={accountLevel} /><p>{t('hero.swordWait')}<b>{held > 1 && `${saved(held)} → `}{saved(held + 1)}</b></p></div>
         </div>}
         <h3>{t('hero.swordOwned')}<span>{held} / {SWORD_LEVELS.length}</span></h3>
-        <ol className={styles.swordList}>{SWORD_LEVELS.slice(0, held).map((step, index) => ({ step, level: index + 1, power: SWORD_POWERS[index] })).reverse().map(({ step, level, power }) => <li key={level}>
-            <button type="button" aria-pressed={level === shown} onClick={() => setShown(level)}>
-                <img alt="" src={swordImage(level)} />
-                <span><strong>{t(`hero.swords.${level}`)}</strong><small>{level === held ? t('hero.swordHeld') : t('hero.swordGot', { level: step })}</small></span>
-                <span className={styles.growth} aria-hidden="true"><i style={{ width: `${power / SWORD_POWERS[held - 1] * 100}%` }} /></span>
-                <b><span className="sr-only">{t('hero.swordPower')} </span>{power}</b>
-            </button>
-        </li>)}</ol>
+        <div className={styles.armory}>{SWORD_TIERS.slice(0, swordRank(held).rank + 1).map(({ id, color }, tier) => <section key={id} style={{ '--tier': color } as CSSProperties}>
+            <h4>{t(`hero.tiers.${id}`)}</h4>
+            {SWORD_LEVELS.slice(tier * SWORD_STEPS, Math.min(held, (tier + 1) * SWORD_STEPS)).map((step, index) => {
+                const level = tier * SWORD_STEPS + index + 1;
+                return <button key={level} type="button" aria-label={`${t(`hero.swords.${level}`)}, ${level === held ? t('hero.swordHeld') : t('hero.swordGot', { level: step })}, ${t('hero.swordPower')} ${SWORD_POWERS[level - 1]}`} aria-pressed={level === shown} onClick={() => setShown(level)}>
+                    <SwordSlot level={level} />Lv.{step}
+                </button>;
+            })}
+        </section>)}</div>
         {next !== null && <p className={styles.hint}>{t('hero.swordHint')}</p>}
     </div>;
 }

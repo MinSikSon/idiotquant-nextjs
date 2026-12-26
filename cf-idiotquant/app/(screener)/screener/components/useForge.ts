@@ -141,7 +141,7 @@ export function useLandWait(forge: Forge | undefined) {
 export const landShare = (forge: Forge, land: StarNodeId, wait: number) => 1 - wait / tripCooldown(forge.gear[landSkill(land)!]);
 
 export function usePastWait(forge: Forge | undefined) {
-    const whole = forge ? pastCooldown(forge.gear) : 0;
+    const whole = forge ? pastCooldown(forge) : 0;
     const left = () => forge ? Math.min(Math.max(0, Math.ceil((pastReadyAt(forge) - clock.now - forge.offset) / SECOND) * SECOND), whole) : 0;
     const wait = useSyncExternalStore(watchClock, left, () => 0);
     return { wait, share: whole ? 1 - wait / whole : 1 };

@@ -1,6 +1,6 @@
-import { hex, type Sprite, type SpritePixel } from './pixels';
+import { hex, type SpritePixel } from './pixels';
 
-export type Picture = { width: number; height: number; pixels: Sprite };
+export type Picture = { width: number; height: number; pixels: readonly (SpritePixel & { alpha?: number })[] };
 export type Drawing = { x: number; y: number; colors: string; rows: string };
 
 const KEYS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
