@@ -41,7 +41,7 @@ export function useDiscoveryText(): BuildTranslate {
 export type CountChange = { label: string; before: number; after: number };
 
 const levelValue = (levelLabel: string) => levelLabel.match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '';
-const landName = (t: BuildTranslate, levelLabel: string, condition: ConditionId) => t(`land.labels.${condition}`, { value: levelValue(levelLabel) });
+export const landName = (t: BuildTranslate, levelLabel: string, condition: ConditionId) => t(`land.labels.${condition}`, { value: levelValue(levelLabel) });
 
 export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe: DiscoveryRecipe }) {
     const t = useDiscoveryText();

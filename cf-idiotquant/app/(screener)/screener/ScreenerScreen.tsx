@@ -48,7 +48,7 @@ import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { ExpeditionButton } from "./components/ExpeditionButton";
 import { HeroPanel } from "./components/HeroPanel";
 import type { StarNodeId } from './starBuild';
-import { HeroTransform, RelicFound, SkillToast } from "./components/RelicFound";
+import { HeroTransform, RelicFound } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import type { MailingSettings } from "./components/MailingPage";
 import { BuildPreview } from "./components/BuildPreview";
@@ -1659,7 +1659,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
-                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} onLand={setSelectedLand}
+                            ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
                         {draftRecipe.progression && sessionStatus !== 'loading' && <ExpeditionButton userId={accountId} attendance={attendance} country={country} recipe={draftRecipe} build={draftToSave}
@@ -1671,7 +1671,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
-                    {spoils.skill && <SkillToast key={`${spoils.skill.id}${spoils.skill.tier}`} t={discoveryText} skill={spoils.skill} onEnd={() => setSpoils(current => ({ ...current, skill: undefined }))} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
                     {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}
