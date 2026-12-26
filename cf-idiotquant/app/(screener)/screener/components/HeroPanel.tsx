@@ -8,11 +8,11 @@ import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes
 import { bagImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
 import { gearTier } from '../land/forge';
-import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, HERO_SKILLS, heroStance, heroSword, type HeroSkill } from '../land/skills';
+import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, HERO_SKILLS, heroStance, heroSword, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { terrainOf } from '../land/biomes';
 import { useDiscoveryText } from './DiscoveryEditor';
-import { forgeSkillName, useForgePage, type ForgeTab } from './ForgePage';
-import { forgeGear, useForge } from './useForge';
+import { forgeSkillName } from './LandFinds';
+import { forgeGear, openForge, useForge } from './useForge';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useWideScreen } from './useWideScreen';
 import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
@@ -20,9 +20,6 @@ import screenerStyles from '../screener.module.css';
 import styles from './land.module.css';
 
 type Selected = { kind: 'relic'; id: CollectionStrategy } | { kind: 'sword' };
-type HeroTab = 'hero' | ForgeTab;
-
-const HERO_TABS: readonly HeroTab[] = ['hero', 'gather', 'craft', 'enhance'];
 
 const RELICS_PER_ROW = 5;
 const rowOf = (index: number) => Math.floor(index / RELICS_PER_ROW);
@@ -39,10 +36,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     const wide = useWideScreen();
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Selected | null>(null);
-    const [tab, setTab] = useState<HeroTab>('hero');
-    const [forgeTab, setForgeTab] = useState<ForgeTab>('gather');
     const { forge } = useForge(userId);
-    const forgePage = useForgePage({ userId, country, tab: forgeTab, onTab: next => { setForgeTab(next); setTab(next); } });
     const swordOpen = selected?.kind === 'sword';
     const records = progressionRecords(recipe, country);
     const rewards = progressionRewards(recipe);
@@ -55,14 +49,14 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     const swordName = `${t(`hero.swords.${sword.level}`)} · Lv.${accountLevel}`;
     const goal = rewards.discovered < 3 ? { need: 3, points: 2 } : rewards.discovered < 6 ? { need: 6, points: 4 } : null;
     const earned = earnedPoints(rewards.earned, sources);
-    const close = () => { setOpen(false); setSelected(null); setTab('hero'); };
-    const showTab = (next: HeroTab) => { setTab(next); setSelected(null); if (next !== 'hero') setForgeTab(next); };
+    const close = () => { setOpen(false); setSelected(null); };
+    const toForge = (gear: HeroSkillId) => { close(); openForge({ gear }); };
     const toggle = (item: Selected, opened: boolean) => setSelected(opened ? null : item);
     const slots = (side: HeroSkill['side']) => <ul data-side={side}>{skills.filter(skill => skill.side === side).map(({ id }) => {
         const plus = forge?.gear[id];
         return <li key={id}>{plus !== undefined
-            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => showTab('enhance')}><img alt="" src={gearImage(id, gearTier(plus))} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
-            : <><button type="button" className={styles.slot} aria-label={`${t(`hero.gear.${id}.name`)} ${t('hero.unmade')}`} onClick={() => showTab('craft')}><img alt="" src={gearImage(id, 1)} /></button>{forgeSkillName(t, id)} {t('hero.unmade')}</>}
+            ? <><button type="button" className={styles.itemSlot} aria-label={`${t(`hero.gear.${id}.name`)} +${plus}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, gearTier(plus))} /><b>+{plus}</b></button><strong>{t(`hero.gear.${id}.name`)}</strong></>
+            : <><button type="button" className={styles.slot} aria-label={`${t(`hero.gear.${id}.name`)} ${t('hero.unmade')}`} onClick={() => toForge(id)}><img alt="" src={gearImage(id, 1)} /></button>{forgeSkillName(t, id)} {t('hero.unmade')}</>}
         </li>;
     })}</ul>;
 
@@ -123,9 +117,8 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
-        {open && <WoodSheet label={t('hero.title')} closeLabel={t('close')} onClose={close} footer={tab === 'hero' ? undefined : forgePage.footer}
-            tabs={<div role="tablist" className={styles.sheetTabs}>{HERO_TABS.map(item => <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => showTab(item)}>{t(`forge.tabs.${item}`)}</button>)}</div>}>
-            {tab === 'hero' ? inventory : forgePage.body}
+        {open && <WoodSheet label={t('hero.title')} closeLabel={t('close')} onClose={close}>
+            {inventory}
         </WoodSheet>}
     </>;
 }

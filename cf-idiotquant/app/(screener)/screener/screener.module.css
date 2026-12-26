@@ -751,6 +751,8 @@
 .rewardSignup small { display: block; font-size: .75rem; font-weight: 500; color: var(--service-muted); }
 .rewardSignup b { flex-shrink: 0; padding: 8px 12px; border-radius: 8px; background: var(--service-action); color: var(--service-action-ink); font-size: .8125rem; box-shadow: 0 3px 0 var(--service-ink); }
 .toolLabel { display: none; }
+.forgeToggle { display: grid; place-items: center; min-width: 52px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
+.forgeToggle em { position: absolute; top: -8px; right: -6px; min-width: 20px; padding: 0 5px; background: #dc2626; color: #fff; font-size: .75rem; font-style: normal; line-height: 18px; text-align: center; }
 .ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
 .heroToggle { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--service-ink); font-weight: 750; }
 .heroBag, .discoveryPage[data-map] .toolIcon { display: grid; width: 48px; height: 44px; place-items: center; border: 2px solid #151515; border-radius: 0; background: var(--service-action); color: var(--service-action-ink); box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
@@ -828,11 +830,12 @@
 .admitStub i { width: 120px; height: 26px; opacity: .8; background: repeating-linear-gradient(90deg, #f1dfb8 0 2px, transparent 2px 5px, #f1dfb8 5px 6px, transparent 6px 9px, #f1dfb8 9px 12px, transparent 12px 14px); }
 @media (max-width: 1279px) {
     .discoveryLayout { position: relative; }
-    .discoveryToolbar { min-height: 44px; padding-right: 118px; }
-    .ticketToggle, .heroToggle, .expeditionToggle { position: absolute; top: 0; z-index: 5; }
+    .discoveryToolbar { min-height: 44px; padding-right: 176px; }
+    .ticketToggle, .heroToggle, .expeditionToggle, .forgeToggle { position: absolute; top: 0; z-index: 5; }
     .ticketToggle { right: 0; min-height: 44px; }
     .expeditionToggle { right: 58px; }
-    .ticketToggleLabel, .heroToggleLabel { display: none; }
+    .forgeToggle { right: 116px; }
+    .ticketToggleLabel, .heroToggleLabel, .forgeLabel { display: none; }
     .heroToggle { right: 0; }
     .ticketIcon { padding-bottom: 14px; }
     .ticketIcon svg { width: 20px; height: 20px; }
@@ -847,16 +850,17 @@
     .discoveryToolbar { margin-bottom: 8px; padding: 0 72px 0 12px; }
     .ticketToggle { right: 12px; }
     .discoveryPage[data-map] { --tool-row: 58px; }
-    .discoveryPage[data-map] :is(.heroToggle, .expeditionToggle) { inset: auto auto 0 0; display: grid; align-content: center; justify-items: center; gap: 1px; width: 25%; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; border-left: 2px solid #8a3c0c; border-radius: 0; color: #5c2a24; font-family: "Galmuri11", var(--font-sans); font-size: .6875rem; line-height: 1.3; }
-    .discoveryPage[data-map] :is(.heroToggle, .expeditionToggle):active { background: #e4ac78; }
+    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle) { inset: auto auto 0 0; display: grid; align-content: center; justify-items: center; gap: 1px; width: 20%; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; border-left: 2px solid #8a3c0c; border-radius: 0; color: #5c2a24; font-family: "Galmuri11", var(--font-sans); font-size: .6875rem; line-height: 1.3; }
+    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle):active { background: #e4ac78; }
     .discoveryPage[data-map] .expeditionToggle[aria-expanded="true"] { background: var(--service-action); color: var(--service-action-ink); }
     .discoveryPage[data-map] .heroToggle { border-left: 0; }
-    .discoveryPage[data-map] .expeditionToggle { left: 25%; }
-    .discoveryPage[data-map] :is(.heroToggle, .expeditionToggle) em { top: 4px; right: auto; left: calc(50% + 6px); }
+    .discoveryPage[data-map] .expeditionToggle { left: 40%; }
+    .discoveryPage[data-map] .forgeToggle { left: 20%; }
+    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle) em { top: 4px; right: auto; left: calc(50% + 6px); }
     .discoveryPage[data-map] :is(.heroBag, .toolIcon) { width: 24px; height: 22px; border: 0; background: none; box-shadow: none; color: inherit; }
     .discoveryPage[data-map] .expeditionToggle[aria-expanded="true"] .toolIcon { translate: none; box-shadow: none; }
     .discoveryPage[data-map] .toolIcon svg { width: 20px; height: 20px; }
-    .discoveryPage[data-map] .heroToggleLabel, .toolLabel { display: block; }
+    .discoveryPage[data-map] :is(.heroToggleLabel, .forgeLabel), .toolLabel { display: block; }
 }
 @media (max-width: 359px) {
     .discoveryMarkets { gap: 4px; }
@@ -893,7 +897,10 @@
     }
     .discoveryPage[data-map] .discoverySide { display: contents; }
     .discoveryPage[data-map] .discoveryToolbar { grid-area: 1 / 1; margin: 0; }
-    .discoveryPage[data-map] .heroDock { grid-area: 4 / 1 / 6 / 2; align-self: end; }
+    .discoveryPage[data-map] .heroDock { grid-area: 4 / 1 / 6 / 2; align-self: end; margin-bottom: 56px; }
+    .discoveryPage[data-map] .forgeToggle { position: relative; grid-area: 4 / 1 / 6 / 2; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
+    .discoveryPage[data-map] .forgeToggle:active { translate: 0 3px; box-shadow: none; }
+    .discoveryPage[data-map] .forgeToggle .toolIcon { width: 30px; height: 24px; background: none; }
     .discoveryPage[data-map] :is(.discoveryRewards, .heroToggle) { display: none; }
     .discoveryPage[data-map] .expeditionToggle { grid-area: 1 / 1; place-self: center end; }
     .discoveryPage[data-map] .expeditionToggle, .discoveryPage[data-map] .expeditionToggle .toolIcon { width: 44px; min-width: 0; }

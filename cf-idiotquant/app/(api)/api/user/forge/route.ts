@@ -22,10 +22,10 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
     return handle(req, async (db, userId, fail) => {
-        const body = await req.json().catch(() => null) as { action?: unknown; land?: unknown; gear?: unknown } | null;
-        if (body?.action === "trip" && (body.land === "all" || (typeof body.land === "string" && LANDS.has(body.land)))) {
-            const hauls = await sendTrips(db, userId, body.land === "all" ? "all" : [body.land as StarNodeId]);
-            return typeof hauls === "string" ? fail(hauls) : NextResponse.json({ state: await forgeState(db, userId), hauls }, { headers: NO_STORE });
+        const body = await req.json().catch(() => null) as { action?: unknown; lands?: unknown; gear?: unknown } | null;
+        if (body?.action === "pick" && Array.isArray(body.lands) && body.lands.length > 0 && body.lands.every(land => LANDS.has(land))) {
+            const state = await sendTrips(db, userId, body.lands as StarNodeId[]);
+            return typeof state === "string" ? fail(state) : NextResponse.json({ state }, { headers: NO_STORE });
         }
         if (body?.action === "craft" && isGear(body.gear)) {
             const state = await craftGear(db, userId, body.gear);

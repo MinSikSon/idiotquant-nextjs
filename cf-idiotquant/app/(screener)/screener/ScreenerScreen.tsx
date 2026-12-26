@@ -46,7 +46,9 @@ import { DiscoveryEditor, RecipeLands, useDiscoveryText } from "./components/Dis
 import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { ExpeditionButton } from "./components/ExpeditionButton";
+import { ForgeButton } from "./components/ForgeButton";
 import { HeroPanel } from "./components/HeroPanel";
+import { refreshForge } from "./components/useForge";
 import type { StarNodeId } from './starBuild';
 import { HeroTransform, RelicFound } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
@@ -1445,6 +1447,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             return;
         }
         setSavedNow(build);
+        if (accountId) refreshForge(accountId);
         setSaving('saved');
         setTimeout(() => setSaving(undefined), SAVED_SHOWN_MS);
     };
@@ -1647,7 +1650,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
                         </div>
                     </div>
-                    <DiscoveryEditor country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
+                    <DiscoveryEditor userId={accountId} country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
                         applyLabel={savesFromBar ? discoveryText(saveState ? SAVE_LABELS[saveState] : 'saveBuild') : undefined}
                         applyState={savesFromBar ? saveState : undefined}
@@ -1662,10 +1665,11 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
                                 attendance={isLoggedIn ? attendance : null} signup={trial && sessionStatus !== 'loading' ? { bonus: signupBonus, done: isLoggedIn } : undefined} />
                             : <DiscoveryRecords country={country} recipe={draftRecipe} points={points} />}
+                        {draftRecipe.progression && sessionStatus !== 'loading' && <ForgeButton userId={accountId} country={country} recipe={draftRecipe} onSelectLand={setSelectedLand} />}
                         {draftRecipe.progression && sessionStatus !== 'loading' && <ExpeditionButton userId={accountId} attendance={attendance} country={country} recipe={draftRecipe} build={draftToSave}
                             blocked={discoveryOverBudget} mailing={{ settings: mailing, buildSaved: !!accountBuild, confirmToken: mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null,
                                 onSettings: setMailingUpdate, onReload: () => { setMailingUpdate(undefined); retryMailing(); } }}
-                            onDeparted={build => { keepAsOwn(build); setSavedNow(build); setSaving('saved'); }}
+                            onDeparted={build => { keepAsOwn(build); setSavedNow(build); if (accountId) refreshForge(accountId); setSaving('saved'); }}
                             wearing={{ resetsLeft: buildResets.left, needsReset: dropsLands, wear: wearBuild }}
                             initialOpen={expeditionOpen} onSettled={() => { if (expeditionOpen) router.replace(path, { scroll: false }); }} />}
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
