@@ -7852,6 +7852,7 @@
       "swordGot": "Lv.{level}에 얻음",
       "swordNextTitle": "다음 검",
       "swordOwned": "얻은 검",
+      "promoted": "{tier} 등급이 됐어요!", "swordStep": "{tier} {step}단계", "swordTrip": "과거 여행 −{time}", "swordWait": "과거 여행 쿨타임", "tiers": {"common": "일반", "fine": "고급", "rare": "희귀", "epic": "영웅", "legend": "전설"},
       "swordHint": "로그인하고 하루 한 번 접속하면 레벨이 올라요.",
       "gear": {
         "pbr": {

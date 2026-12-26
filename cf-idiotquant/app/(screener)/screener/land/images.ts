@@ -1,11 +1,12 @@
 import { SEA_HEIGHT, SEA_WIDTH, seaColor } from './sea';
 import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
-import { gearPicture, gearedPicture, heroPicture, swordPicture, type HeroGear } from './heroes';
+import { gearPicture, gearedPicture, heroPicture, type HeroGear } from './heroes';
 import type { Picture } from './drawing';
 import { bagPicture, relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId } from './skills';
+import { swordPicture } from './swords';
 import { landArt } from './terrain';
 import type { Material, Plus } from './forge';
 import { materialPicture } from './materials';
@@ -27,9 +28,9 @@ function cached(key: string, picture: () => Picture) {
     if (known) return known;
     const { width, height, pixels } = picture();
     const url = paintedUrl(width, height, image => {
-        for (const { x, y, color } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
+        for (const { x, y, color, alpha = 255 } of pixels) if (x >= 0 && y >= 0 && x < width && y < height) {
             image.data.set(color, (y * width + x) * 4);
-            image.data[(y * width + x) * 4 + 3] = 255;
+            image.data[(y * width + x) * 4 + 3] = alpha;
         }
     });
     cache.set(key, url);

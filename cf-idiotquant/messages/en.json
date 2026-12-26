@@ -7852,6 +7852,7 @@
       "swordGot": "Earned at Lv.{level}",
       "swordNextTitle": "Next sword",
       "swordOwned": "Earned swords",
+      "promoted": "Now {tier} grade!", "swordStep": "{tier} {step}", "swordTrip": "Past trip −{time}", "swordWait": "Past trip cooldown", "tiers": {"common": "Common", "fine": "Fine", "rare": "Rare", "epic": "Epic", "legend": "Legend"},
       "swordHint": "Sign in and visit once a day to level up.",
       "gear": {
         "pbr": {

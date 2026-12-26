@@ -41,7 +41,7 @@ function drawTraveler(pixels: Pixels, { hero, sword }: Traveler, x: number, feet
     pixels.fillStyle = 'rgb(32 16 16 / 30%)';
     pixels.fillRect(Math.round(x) - 13, Math.round(feet) - 3, 26, 3);
     pixels.drawImage(hero, Math.round(x) - 12, Math.round(feet) - 40);
-    pixels.drawImage(sword, Math.round(x) + 5, Math.round(feet) - 23);
+    pixels.drawImage(sword, Math.round(x) + 2, Math.round(feet) - 34);
 }
 
 function drawTumbling(pixels: Pixels, { hero, sword }: Traveler, time: number) {
@@ -49,7 +49,7 @@ function drawTumbling(pixels: Pixels, { hero, sword }: Traveler, time: number) {
     pixels.translate(CENTER.x, CENTER.y + Math.sin(time * 5) * 3);
     pixels.rotate(-.15 + Math.sin(time * 3.4) * .22);
     pixels.drawImage(hero, -12, -20);
-    pixels.drawImage(sword, 5, -3);
+    pixels.drawImage(sword, 2, -14);
     pixels.restore();
 }
 

@@ -97,7 +97,7 @@
 .ground[data-land="beach"] { --scene: url("../land/scenes/beach.png"); }
 .ground[data-land="snow"] { --scene: url("../land/scenes/snow.png"); }
 .ground[data-land="town"] { --scene: url("../land/scenes/town.png"); }
-.ground > div { --cell: var(--hero, 1px) !important; }
+.ground > div { --cell: var(--hero, 1px) !important; margin-left: calc(-8 * var(--cell)); }
 .road { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; border: 2px solid #8a3c0c; background: #8a3c0c; }
 .road .ground { --drop: -128px; height: 48px; }
 .road[data-labeled] .ground { --drop: -112px; --hero: 2px; height: 90px; }

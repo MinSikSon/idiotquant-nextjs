@@ -1,10 +1,10 @@
 .empty { display: grid; gap: 12px; justify-items: center; padding: 28px 8px; color: var(--wood-quiet); font-size: .875rem; text-align: center; }
-.notice { margin: 0 0 8px; color: #b91c1c; font-size: .8125rem; text-align: center; }
+.notice { margin: 0 0 8px; color: #a82420; font-size: .8125rem; text-align: center; }
 
 .gears { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .gear { position: relative; display: grid; align-content: center; justify-items: center; gap: 0; width: 100%; height: 56px; padding: 0; border: 2px solid #8a3c0c; border-radius: 0; background: #fff4dc; box-shadow: none; color: inherit; font: inherit; font-size: .8125rem; line-height: 1.2; }
 .gear img { width: 36px; image-rendering: pixelated; }
-.gear[data-off] { border-style: dashed; border-color: #a8643c; background: var(--wood-well); color: var(--wood-quiet); }
+.gear[data-off] { border-style: dashed; border-color: #a8643c; background: var(--wood-well); color: var(--wood-ink); }
 .gear[data-off] img, .show img[data-gray] { filter: grayscale(1) contrast(.7) brightness(1.15); }
 .gear[data-can]::after { content: "!"; position: absolute; top: -6px; right: -4px; width: 20px; height: 20px; background: #dc2626; color: #fff; line-height: 20px; text-align: center; }
 .gear[aria-pressed="true"] { outline: 3px solid #c2410c; }
@@ -35,7 +35,7 @@
 .need[data-ok] > i > i { background: #2f9e55; }
 :is(.info, .rates) [data-tone="good"] { color: #15803d; }
 :is(.info, .rates) [data-tone="mid"] { color: #c2410c; }
-:is(.info, .rates) [data-tone="bad"] { color: #b91c1c; }
+:is(.info, .rates) [data-tone="bad"] { color: #a82420; }
 .rates { font-size: .8125rem; }
 .rates summary { display: grid; min-height: 36px; place-items: center; color: var(--wood-quiet); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
 .rates summary::-webkit-details-marker { display: none; }
@@ -67,7 +67,7 @@
 .again { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .pickAll { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; justify-items: end; gap: 6px; }
 .pickAll button { width: auto; min-height: 46px; font-size: .9375rem; }
-.pickAll p { max-width: 220px; margin: 0; padding: 6px 8px; background: #fee0a8; color: #b91c1c; font-size: .8125rem; }
+.pickAll p { max-width: 220px; margin: 0; padding: 6px 8px; background: #fee0a8; color: #a82420; font-size: .8125rem; }
 .flying { position: fixed; z-index: 100; width: 24px; margin: 0; image-rendering: pixelated; pointer-events: none; }
 .yield { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .yield img { width: 24px; image-rendering: pixelated; }

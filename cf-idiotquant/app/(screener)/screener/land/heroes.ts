@@ -1,7 +1,7 @@
-import { iconPicture, pixelsOf, type Drawing, type Picture } from './drawing';
+import { pixelsOf, type Drawing, type Picture } from './drawing';
 import type { Plus } from './forge';
 import { GEAR_ICONS, HELMET_PLUMES, WORN_GEAR } from './gearDrawings';
-import { CAPE_FUR, FORM_DRAWINGS, SWORD_ICONS } from './heroDrawings';
+import { CAPE_FUR, FORM_DRAWINGS } from './heroDrawings';
 import type { HeroForm, HeroSkillId } from './skills';
 
 export type HeroGear = Readonly<Partial<Record<HeroSkillId, Plus>>>;
@@ -36,4 +36,3 @@ export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
 }
 
 export const gearPicture = (id: HeroSkillId, plus: Plus): Picture => ({ width: GEAR_ICON, height: GEAR_ICON, pixels: pixelsOf(GEAR_ICONS[id][plus]) });
-export const swordPicture = (level: number) => iconPicture(SWORD_ICONS[level - 1]);
