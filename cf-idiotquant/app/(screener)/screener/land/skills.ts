@@ -32,6 +32,9 @@ export function heroSkills(lands: StarBuild): HeroSkill[] {
     });
 }
 
+export const landSkill = (land: StarNodeId): HeroSkillId | null =>
+    GROUPS.find(group => group.conditions.includes(starNode(land).condition))?.id ?? null;
+
 export const heroGear = (skills: readonly HeroSkill[]) => Object.fromEntries(skills.map(({ id, tier }) => [id, tier])) as Record<HeroSkillId, SkillTier>;
 
 export const skillLands = (id: HeroSkillId): StarNodeId[] => {
