@@ -26,13 +26,12 @@ const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) =
 };
 const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
 
-export function PastTrip({ code, buildName, conditions, hero, sword, away, onLeave, onClose, onFinish }: {
+export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, onClose, onFinish }: {
     code: string;
     buildName: string;
     conditions: string[];
     hero: string;
     sword: string;
-    away: boolean;
     onLeave: () => void;
     onClose: () => void;
     onFinish: () => void;
@@ -56,9 +55,8 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onLea
     const [seen, setSeen] = useState(1);
     const [at, setAt] = useState(0);
     const [tab, setTab] = useState<'month' | 'all'>('month');
-    const [home, setHome] = useState(false);
     const page = useRef<HTMLDivElement>(null);
-    useEffect(() => { page.current?.parentElement?.scrollTo(0, 0); }, [at, tab, home]);
+    useEffect(() => { page.current?.parentElement?.scrollTo(0, 0); }, [at, tab]);
 
     const monthName = (month: string) => format.dateTime(dateOf(month.replace('-', '')), { month: 'short', timeZone: 'UTC' });
     const dayName = (day: string) => format.dateTime(dateOf(day), { month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -76,7 +74,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onLea
             </>,
             action: still ? undefined : { label: t(skipping ? 'opening' : 'skip'), primary: false, run: () => setSkipping(true) },
         };
-        const stop = stops[at], compared = stops.slice(0, seen).filter(isCompared), next = stops[seen];
+        const stop = stops[at], compared = stops.slice(0, seen).filter(isCompared), next = stops[seen], done = !next;
         const changeWith = (count: PickSize) => {
             const held = found!.slice(0, seen).map(item => holding(item, count)), month = held[at];
             return tab === 'all' ? pastCurve(held).at(-1)?.at(-1)?.picks ?? null : month.kind === 'visited' ? month.average : null;
@@ -85,11 +83,11 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onLea
         const sizes = <Sizes size={tab === 'all' && comparing ? null : size} changeWith={changeWith} onSize={choose} onAll={tab === 'all' ? () => setComparing(true) : undefined} />;
         const together = pastCurve(stops.slice(0, seen)).at(-1)?.at(-1);
         return {
-            title: home ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
+            title: done && tab === 'all' ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
             body: tab === 'month' ? <>
                 <div className={styles.wall}>
-                    <SeasonCalendar label={`${t('calendar', { month: monthName(stop.month) })}, ${t('between', { from: dayName(stop.from), to: dayName(stop.to) })}`} hero={hero} sword={sword} page={stop} tabbed={home} onSwipe={step => visit(at + step)} />
-                    {home && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
+                    <SeasonCalendar label={`${t('calendar', { month: monthName(stop.month) })}, ${t('between', { from: dayName(stop.from), to: dayName(stop.to) })}`} hero={hero} sword={sword} page={stop} tabbed={done} onSwipe={step => visit(at + step)} />
+                    {done && <div className={styles.monthTabs}>{stops.map((item, index) => <button key={item.month} type="button" aria-pressed={index === at} onClick={() => visit(index)}>{monthName(item.month)}</button>)}</div>}
                 </div>
                 <div className={styles.board}>
                     <Against size={size} everyone={stop.kind === 'visited' ? stop.everyone : null} changeWith={changeWith} onSize={choose} />
@@ -107,16 +105,15 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onLea
                 <p className={styles.quiet}>{t('caution')}</p>
             </> : <>
                 <p className={styles.headline}>{!compared.length ? t('nothingCompared')
-                    : home ? t.rich('wins', { total: compared.length, wins: compared.filter(beatEveryone).length, b: words => <b>{words}</b> })
+                    : done ? t.rich('wins', { total: compared.length, wins: compared.filter(beatEveryone).length, b: words => <b>{words}</b> })
                         : t.rich('soFar', { count: compared.length, change: percent(together!.picks), b: words => <b>{words}</b> })}</p>
                 {sizes}
                 <PastCurve stops={stops.slice(0, seen)} all={stops} size={size} />
                 <PastTable stops={stops} seen={seen} onMonth={visit} />
                 <p className={styles.quiet}>{t('caution')}</p>
             </>,
-            action: home ? { label: t(away ? 'toLetters' : 'leave.future'), primary: true, hold: true, run: onFinish }
-                : next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
-                    : { label: t('comeHome'), primary: true, hold: true, run: () => { setHome(true); setTab('all'); } },
+            action: next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
+                : { label: t('comeHome'), primary: true, hold: true, run: onFinish },
         };
     };
     const { title, tabbed, body, action } = shown();
