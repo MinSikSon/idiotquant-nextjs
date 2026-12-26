@@ -3564,6 +3564,7 @@
     "expeditionAway": "이미 원정 중이에요.",
     "expeditionEmpty": "이 빌드에 맞는 종목이 없어 원정을 보낼 수 없어요.",
     "forgeNotReady": "아직 재료가 나오지 않았어요.",
+    "forgePastNotReady": "아직 과거로 다시 떠날 수 없어요.",
     "forgeNotOwned": "저장한 빌드에서 점령한 땅에서만 주울 수 있어요.",
     "forgeShort": "재료가 모자라요.",
     "forgeCrafted": "이미 만든 장비예요.",
@@ -8078,7 +8079,7 @@
         "shell": "거북 등껍질",
         "log": "통나무"
       },
-      "signIn": "로그인하면 점령한 땅에서 재료를 모아 장비를 만들 수 있어요.",
+      "signIn": "로그인하면 점령한 땅에서 재료를 주워 장비를 만들 수 있어요.",
       "signInAction": "로그인",
       "loadFailed": "불러오지 못했어요.",
       "retry": "다시 시도",
@@ -8097,7 +8098,7 @@
       "seek": "지도에서 {land} 땅 보기",
       "make": "{name} 만들기",
       "enhance": "+{plus} 강화하기",
-      "short": "{material} {count}개 더 필요해요 · {time} 뒤",
+      "next": "새 {material}까지 {time}",
       "maxed": "최고 단계예요",
       "maxedInfo": "끝까지 강화했어요. {land} 땅에서 {hours}시간마다 재료가 나와요.",
       "outcome": {
@@ -8111,7 +8112,7 @@
       "kept": "재료만 써요",
       "drop": "한 단계 내려가요",
       "every": "재료 간격",
-      "everyChange": "{from} → {to}시간",
+      "everyChange": "{from} → {to}시간", "past": "과거 여행", "noWait": "기다림 없음",
       "rates": "강화 확률표",
       "rateHead": {
         "step": "단계",
@@ -8124,7 +8125,7 @@
         "take": "점령하면 나와요",
         "save": "빌드를 저장하면 나와요",
         "ready": "{count}개 나와 있어요",
-        "wait": "{time} 뒤에 나와요"
+        "again": "다시 나오기까지"
       }
     }
   },
@@ -8320,6 +8321,7 @@
       "pastText": "지난 여섯 달에 들러 그때 고른 종목이 어떻게 됐는지 바로 봐요.",
       "onlyKr": "국내 빌드로만 다녀올 수 있어요.",
       "practice": "연습",
+      "again": "{time} 뒤 다시 출발",
       "future": "미래로 여행",
       "futureText": "오늘 고른 종목을 들고 나가 {days}거래일 뒤에 돌아와요.",
       "empty": "땅을 먼저 점령해야 갈 수 있어요.",

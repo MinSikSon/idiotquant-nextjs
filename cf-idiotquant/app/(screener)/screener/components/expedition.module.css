@@ -113,6 +113,7 @@
 .place > :not(.ground) { margin-inline: 8px; }
 .place strong { font-size: 1rem; }
 .place small { font-size: .8125rem; line-height: 1.45; word-break: keep-all; }
+.place .again { align-self: stretch; margin-top: auto; padding-bottom: 6px; }
 .place em { margin-top: auto; padding: 1px 6px; border: 2px solid var(--wood-line); font-size: .75rem; font-style: normal; }
 .gained { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .worn { display: grid; gap: 6px; }

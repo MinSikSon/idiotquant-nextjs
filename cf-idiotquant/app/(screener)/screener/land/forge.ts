@@ -1,5 +1,5 @@
 import type { StarNodeId } from '../starBuild';
-import { landSkill, type HeroSkillId, type SkillTier } from './skills';
+import { landSkill, type HeroSkillId } from './skills';
 
 export const LAND_MATERIALS = {
     pbr: 'iron', per: 'hide', ncav: 'coin', w52: 'feather', roe: 'gold', mktcap: 'fur', liquid: 'reed', clean: 'shell',
@@ -19,13 +19,17 @@ export const TRIP_LOG = 1;
 const SUCCESS_RATES = [100, 95, 90, 85, 80, 60, 50, 40, 30] as const;
 const BASE_HOURS = 24;
 const HOURS_PER_PLUS = 2;
+const PAST_BASE_HOURS = 6;
+const PAST_MINUTES_PER_PLUS = 5;
 const HOUR = 3_600_000;
+const MINUTE = 60_000;
 
 export type Enhanced = { kind: 'success' | 'kept' | 'dropped'; plus: Plus };
 export type ForgeState = {
     materials: Record<Material, number>;
     gear: Partial<Record<HeroSkillId, Plus>>;
     trips: Partial<Record<StarNodeId, number>>;
+    past: number;
     now: number;
 };
 
@@ -34,7 +38,13 @@ export const successRate = (target: number) => SUCCESS_RATES[target - 1];
 export const enhanceCost = (target: number) => target;
 export const losesLevel = (target: number) => target > SAFE_PLUS;
 export const tripCooldown = (plus: Plus | undefined) => (BASE_HOURS - HOURS_PER_PLUS * (plus ?? 0)) * HOUR;
-export const gearTier = (plus: Plus): Exclude<SkillTier, 0> => plus >= 6 ? 3 : plus >= 3 ? 2 : 1;
+
+export function pastCooldown(gear: ForgeState['gear']) {
+    const enhanced = Object.values(gear).reduce<number>((sum, plus) => sum + plus, 0);
+    return Math.max(0, PAST_BASE_HOURS * HOUR - enhanced * PAST_MINUTES_PER_PLUS * MINUTE);
+}
+
+export const pastReadyAt = ({ gear, past }: Pick<ForgeState, 'gear' | 'past'>) => past && past + pastCooldown(gear);
 
 export function enhanceResult(plus: Plus, roll: number): Enhanced {
     const target = plus + 1;

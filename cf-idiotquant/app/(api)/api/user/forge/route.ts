@@ -4,14 +4,14 @@ import { GEARS } from "@/app/(screener)/screener/land/forge";
 import type { HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import { STAR_NODES, type StarNodeId } from "@/app/(screener)/screener/starBuild";
 import { expeditionDatabase } from "@/lib/server/expedition";
-import { craftGear, enhanceGear, forgeState, sendTrips, type ForgeFailure } from "@/lib/server/forge";
+import { craftGear, enhanceGear, forgeState, leavePast, sendTrips, type ForgeFailure } from "@/lib/server/forge";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
 
 export const runtime = "edge";
 const NO_STORE = { "Cache-Control": "private, no-store" };
 const LANDS = new Set<string>(STAR_NODES.map(node => node.id));
 const FAILURES = {
-    notReady: "forgeNotReady", notOwned: "forgeNotOwned", short: "forgeShort", crafted: "forgeCrafted", missing: "forgeMissing", maxed: "forgeMaxed", busy: "forgeBusy",
+    notReady: "forgeNotReady", pastNotReady: "forgePastNotReady", notOwned: "forgeNotOwned", short: "forgeShort", crafted: "forgeCrafted", missing: "forgeMissing", maxed: "forgeMaxed", busy: "forgeBusy",
 } as const satisfies Record<ForgeFailure, string>;
 
 const isGear = (value: unknown): value is HeroSkillId => GEARS.includes(value as HeroSkillId);
@@ -25,6 +25,10 @@ export async function POST(req: Request) {
         const body = await req.json().catch(() => null) as { action?: unknown; lands?: unknown; gear?: unknown } | null;
         if (body?.action === "pick" && Array.isArray(body.lands) && body.lands.length > 0 && body.lands.every(land => LANDS.has(land))) {
             const state = await sendTrips(db, userId, body.lands as StarNodeId[]);
+            return typeof state === "string" ? fail(state) : NextResponse.json({ state }, { headers: NO_STORE });
+        }
+        if (body?.action === "past") {
+            const state = await leavePast(db, userId);
             return typeof state === "string" ? fail(state) : NextResponse.json({ state }, { headers: NO_STORE });
         }
         if (body?.action === "craft" && isGear(body.gear)) {

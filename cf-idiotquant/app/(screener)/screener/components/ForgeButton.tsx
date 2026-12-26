@@ -4,14 +4,15 @@ import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { BuildTranslate } from '../buildWords';
 import { recipeNodes, starCost, type DiscoveryRecipe } from '../discovery';
-import { craftable, enhanceable, enhanceCost, GEARS, gearTier, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
+import { craftable, enhanceable, enhanceCost, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
 import { gearImage, materialImage } from '../land/images';
 import { landSkill, type HeroSkillId } from '../land/skills';
 import { STAR_NODES, type StarNodeId } from '../starBuild';
 import screenerStyles from '../screener.module.css';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { flyFinds, forgeSkillName } from './LandFinds';
-import { canWork, openForge, useForge, useForging, useLandWait, waitText, type Forge, type Forging } from './useForge';
+import { filling } from './TimeBar';
+import { canWork, durationText, landShare, openForge, useForge, useForging, useLandWait, waitText, type Forge, type Forging } from './useForge';
 import { WoodSheet } from './WoodSheet';
 import styles from './forge.module.css';
 import land from './land.module.css';
@@ -67,34 +68,36 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
         close();
         if (near) onSelectLand(near.id);
     };
+    const pastAfter = pastCooldown({ ...forge.gear, [gear]: target as Plus });
     const primary = `${land.pixelButton} ${land.primary}`;
-    const lacking = (id: Material, need: number) => {
+    const lacking = (id: Material) => {
         const lands = id === LOG ? forge.lands : sources, ready = lands.filter(id => !waitOf(id));
         if (unsaved) return <button type="button" className={primary} disabled>{t('forge.saveFirst')}</button>;
         if (!lands.length) return <button type="button" className={primary} onClick={seek}>{t('forge.seek', { land: landKind })}</button>;
         if (ready.length) return <button type="button" className={`${primary} ${styles.go}`} onClick={() => collect(ready)}><img alt="" src={materialImage(id)} />
             {ready.length > 1 ? t('forge.pickMany', { count: ready.length, material: materialName(id) }) : t('forge.pick', { material: materialName(id) })}</button>;
-        return <button type="button" className={primary} disabled>{t('forge.short', { material: materialName(id), count: need - forge.materials[id], time: waitText(t, Math.min(...lands.map(waitOf))) })}</button>;
+        const soonest = lands.reduce((soon, land) => waitOf(land) < waitOf(soon) ? land : soon), wait = waitOf(soonest), { className, style } = filling(landShare(forge, soonest, wait));
+        return <button type="button" className={`${primary} ${className}`} style={style} disabled>{t('forge.next', { material: materialName(id), time: waitText(t, wait) })}</button>;
     };
     const button = maxed ? <button type="button" className={primary} disabled>{t('forge.maxed')}</button>
         : made ? shown === 'striking' || enhanceable(forge, gear)
             ? <button type="button" className={`${primary} ${styles.go}`} data-down={shown === 'striking' || undefined} aria-disabled={striking || undefined} onClick={() => enhance(gear)}>
                 {t('forge.enhance', { plus: target })}<span><img alt={materialName(material)} src={materialImage(material)} />{enhanceCost(target)}</span></button>
-            : lacking(material, enhanceCost(target))
+            : lacking(material)
         : craftable(forge, gear) ? <button type="button" className={primary} onClick={() => craft(gear)}>{t('forge.make', { name })}</button>
-        : lacking(forge.materials[material] < RECIPE.main ? material : LOG, forge.materials[material] < RECIPE.main ? RECIPE.main : RECIPE.log);
+        : lacking(forge.materials[material] < RECIPE.main ? material : LOG);
 
     return shell(<>
         <ul className={styles.gears}>{GEARS.map(id => {
             const level = forge.gear[id], own = level !== undefined, label = t(`hero.gear.${id}.name`);
             const progress = own ? `+${level}` : forge.lands.some(each => landSkill(each) === id) || forge.materials[LAND_MATERIALS[id]] ? `${Math.min(RECIPE.main, forge.materials[LAND_MATERIALS[id]])}/${RECIPE.main}` : t('forge.locked');
             return <li key={id}><button type="button" data-gear={id} className={styles.gear} data-off={!own || undefined} data-can={canWork(forge, id) || undefined} aria-pressed={id === gear} aria-label={`${label} ${progress}`}
-                onClick={() => { forget(); openForge({ gear: id }); }}><img alt="" src={gearImage(id, gearTier(level ?? 0))} />{progress}</button></li>;
+                onClick={() => { forget(); openForge({ gear: id }); }}><img alt="" src={gearImage(id, level ?? 0)} />{progress}</button></li>;
         })}</ul>
         <section className={styles.bench} aria-live="polite">
             <div className={styles.show} data-outcome={shown}>
                 {made && <strong>+{plus}</strong>}
-                <img key={shown === 'striking' ? 'striking' : `${gear}${plus}${shown}`} alt="" src={gearImage(gear, gearTier(plus ?? 0))} data-gray={!made || undefined} />
+                <img key={shown === 'striking' ? 'striking' : `${gear}${plus}${shown}`} alt="" src={gearImage(gear, plus ?? 0)} data-gray={!made || undefined} />
                 {shown && shown !== 'striking' && <p>{t(`forge.outcome.${shown}`)}</p>}
             </div>
             <div className={styles.info}>
@@ -106,6 +109,7 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
                             <div><dt>{t('forge.rate')}</dt><dd data-tone={successRate(target) >= 80 ? 'good' : successRate(target) >= 50 ? 'mid' : 'bad'}>{successRate(target)}%</dd></div>
                             <div><dt>{t('forge.onFail')}</dt><dd data-tone={losesLevel(target) ? 'bad' : undefined}>{t(losesLevel(target) ? 'forge.drop' : 'forge.kept')}</dd></div>
                             <div><dt>{t('forge.every')}</dt><dd>{t('forge.everyChange', { from: restHours(target - 1), to: restHours(target) })}</dd></div>
+                            <div><dt>{t('forge.past')}</dt><dd>{durationText(t, pastAfter) || t('forge.noWait')} (−{durationText(t, pastCooldown(forge.gear) - pastAfter)})</dd></div>
                         </dl>
                     </>
                     : sources.length || craftable(forge, gear) ? <><Need material={material} have={forge.materials[material]} need={RECIPE.main} /><Need material={LOG} have={forge.materials[LOG]} need={RECIPE.log} /></>

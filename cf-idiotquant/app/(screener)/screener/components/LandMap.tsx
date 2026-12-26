@@ -351,7 +351,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 if (size) setMoved(held({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: Math.min(size.width / LAND_WIDTH, size.height / LAND_HEIGHT) / PIXEL }));
             }}>{labels.all}</button>
         </div>
-        {place && <div className={styles.popover} data-side={place.side} style={place.style}>{popover}</div>}
+        {place && !forging && <div className={styles.popover} data-side={place.side} style={place.style}>{popover}</div>}
     </div>;
 }
 

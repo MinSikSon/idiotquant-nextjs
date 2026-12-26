@@ -3564,6 +3564,7 @@
     "expeditionAway": "すでに遠征中です。",
     "expeditionEmpty": "このビルドに合う銘柄がないため、遠征に出せません。",
     "forgeNotReady": "まだ素材が出ていません。",
+    "forgePastNotReady": "まだ過去へもう一度出発できません。",
     "forgeNotOwned": "保存したビルドで占領した土地でだけ拾えます。",
     "forgeShort": "素材が足りません。",
     "forgeCrafted": "この装備はもう作りました。",
@@ -8078,7 +8079,7 @@
         "shell": "亀の甲羅",
         "log": "丸太"
       },
-      "signIn": "ログインすると、占領した土地で素材を集めて装備を作れます。",
+      "signIn": "ログインすると、占領した土地で素材を拾って装備を作れます。",
       "signInAction": "ログイン",
       "loadFailed": "読み込めませんでした。",
       "retry": "もう一度",
@@ -8097,7 +8098,7 @@
       "seek": "地図で{land}の土地を見る",
       "make": "{name}を作る",
       "enhance": "+{plus}に強化する",
-      "short": "{material}があと{count}個必要 · {time}後",
+      "next": "次の{material}まで{time}",
       "maxed": "最高段階です",
       "maxedInfo": "最後まで強化しました。{land}の土地から{hours}時間ごとに素材が出ます。",
       "outcome": {
@@ -8111,7 +8112,7 @@
       "kept": "素材だけ減る",
       "drop": "1段階下がる",
       "every": "素材の間隔",
-      "everyChange": "{from} → {to}時間",
+      "everyChange": "{from} → {to}時間", "past": "過去への旅", "noWait": "待ち時間なし",
       "rates": "強化の確率表",
       "rateHead": {
         "step": "段階",
@@ -8124,7 +8125,7 @@
         "take": "占領すると出ます",
         "save": "ビルドを保存すると出ます",
         "ready": "{count}個出ています",
-        "wait": "{time}後に出ます"
+        "again": "次に出るまで"
       }
     }
   },
@@ -8320,6 +8321,7 @@
       "pastText": "この6か月に立ち寄り、当時選んだ銘柄がどうなったかすぐに見ます。",
       "onlyKr": "韓国市場のビルドだけが行けます。",
       "practice": "練習",
+      "again": "{time}後にまた出発",
       "future": "未来への旅",
       "futureText": "今日選んだ銘柄を持って出かけ、{days}取引日後に戻ります。",
       "empty": "先に土地を占領してください。",

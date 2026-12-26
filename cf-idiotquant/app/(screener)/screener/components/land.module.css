@@ -291,6 +291,8 @@
 @keyframes skillStay { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 767px) {
   .sheet[data-beside] .sheetHead { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+  .sheet[data-beside] > .wood > header > button { height: 20px; }
+  .sheet[data-beside] > .wood > header > button::after { bottom: 0; }
   .sheet[data-beside] .sheetBody { padding-block: 0 4px; }
 }
 @media (min-width: 768px) { .sheet[data-beside] { margin: auto 24px 24px auto; } }

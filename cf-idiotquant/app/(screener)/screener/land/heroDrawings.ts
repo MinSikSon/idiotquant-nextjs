@@ -1,7 +1,5 @@
 import type { Drawing } from './drawing';
-import type { HeroForm, HeroSkillId } from './skills';
-
-type Steps = readonly [Drawing, Drawing, Drawing];
+import type { HeroForm } from './skills';
 
 export const FORM_DRAWINGS: Record<HeroForm, { back?: Drawing; body: Drawing; collar?: Drawing; hair: Drawing; knot?: Drawing }> = {
     rookie: {
@@ -26,98 +24,7 @@ export const FORM_DRAWINGS: Record<HeroForm, { back?: Drawing; body: Drawing; co
     },
 };
 
-export const WORN_GEAR: Record<HeroSkillId, Steps> = {
-    pbr: [
-        { x: 5, y: 9, colors: '#40141c #fcc078 #dc8844 #ac5428 #74301c #e03828 #ff8464 #a01c30 #540c28', rows: '.....aaaa..... ...aabbccaa... ..abbbcccdda.. .abbbccccddda. .abbcccccddde. abbccccccdddea affgggffffffha aiiiiiiiiiiiia aca........aea aca........aea acda......adea .aa........aa.' },
-        { x: 5, y: 9, colors: '#302844 #ffffff #d8d8ec #a09cbc #665e84', rows: '.....aaaa..... ...aabbccaa... ..abbbcccdda.. .abbbccccddda. .abbcccccddde. abbccccccdddea abccccccddddea aeeeeeeeeeeeea aca........aea aca........aea acda......adea .aa........aa.' },
-        { x: 5, y: 9, colors: '#581c14 #fff8a4 #fccc30 #e48c18 #a45010', rows: '.....aaaa..... ...aabbccaa... ..abbbcccdda.. .abbbccccddda. .abbcccccddde. abbccccccdddea abccccccddddea aeeeeeeeeeeeea aca........aea aca........aea acda......adea .aa........aa.' },
-    ],
-    per: [
-        { x: 8, y: 25, colors: '#40141c #fcc078 #74301c #dc8844 #ac5428 #fccc30', rows: 'abbccdec abbbddec abbbbdec abbbddec eeffeeee' },
-        { x: 8, y: 25, colors: '#302844 #ffffff #d8d8ec #a09cbc #665e84 #1c5440 #a0e458 #48a848', rows: 'abbcccde abbcccde aeeeeeee abbcccde fgghhhhf abccecde accdecde' },
-        { x: 8, y: 25, colors: '#581c14 #fff8a4 #fccc30 #e48c18 #a45010 #1c5440 #a0e458 #48a848', rows: 'abbcccde abbcccde aeeeeeee abbcccde fgghhhhf abccecde accdecde' },
-    ],
-    roe: [
-        { x: 6, y: 9, colors: '#340c50 #e898ff #a040c8 #40141c #6c208c #fcc078 #dc8844 #ac5428 #74301c', rows: '.....aa..... ....abca.... .dd.acea.dd. dffgddddgghd dffgggggghhd diiiiiiiiiid' },
-        { x: 6, y: 10, colors: '#302844 #ffffff #d8d8ec #a09cbc #e898ff #a040c8 #665e84', rows: '.....aa..... .a..abca..a. abaabccdaada abbcccccddda abbccefcddda agggggggggga' },
-        { x: 6, y: 9, colors: '#581c14 #340c50 #fff8a4 #fccc30 #e898ff #a040c8 #6c208c #e48c18 #ff8464 #e03828 #a45010 #504470 #ffffff #b8b0d0', rows: '.....aa..... ..bbacdabb.. .befbddbfgb. acafaddafaha accdacdahhha accddijdhhha akkkkkkkkkka lmnmmmnmmnml' },
-    ],
-    ncav: [
-        { x: 9, y: 24, colors: '#dc8844 #581c14 #fccc30 #40141c #fcc078', rows: 'a....a .a..a. ..bc.. .deed. .daad. ..dd..' },
-        { x: 9, y: 24, colors: '#d8d8ec #a09cbc #142c70 #d0f8ff #40b8f0 #2878d0', rows: 'a....b .a..b. .cdec. .cefc. ..cc..' },
-        { x: 9, y: 24, colors: '#fff8a4 #fccc30 #142c70 #d0f8ff #40b8f0 #e48c18 #2878d0', rows: 'a....b .abbb. bcdecf bcegcf .fbbf.' },
-    ],
-    mktcap: [
-        { x: 4, y: 25, colors: '#504470 #ffffff #40141c #b8b0d0 #fcc078 #dc8844 #ac5428', rows: '.abbba..abbba. cdbbda..adbbdc ceefg....efggc .cccc....cccc.' },
-        { x: 4, y: 25, colors: '#504470 #ffffff #302844 #b8b0d0 #d8d8ec #a09cbc #665e84', rows: '.abbba..abbba. cdbbda..adbbdc cbbef....beffc cgggg....ggggc .ceff....efgc. ..ccc....ccc..' },
-        { x: 4, y: 25, colors: '#581c14 #504470 #ffffff #fff8a4 #b8b0d0 #fccc30 #e48c18 #a45010', rows: 'a.bccb..bccb.a daecceb.becead adddfg...dfgga ahhhh....hhhha addfg....dfgga ahhhh....hhhha .affg....fgha. ..aaa....aaa..' },
-    ],
-    liquid: [
-        { x: 4, y: 24, colors: '#4c2820 #a87c50 #d8b078 #fce0a8', rows: '..abccbccbccba.. ..abccbccbccba.. .adbccbccbccbca. .adbccbccbccbca. .adbccbccbccbca. .adbccbccbccbca. .adbccbccbccbca. adcbccbccbccbcca aaaaaaaaaaaaaaaa' },
-        { x: 3, y: 24, colors: '#540c28 #a01c30 #e03828 #ff8464', rows: '...abccbccbccba... ...abccbccbccba... ..adbccbccbccbca.. ..adbccbccbccbca.. ..adbccbccbccbca.. ..adbccbccbccbca.. .adcbccbccbccbcca. .adcbccbccbccbcca. .adcbccbccbccbcca. .adcbccbccbccbcca. abccbccbccbccbccba aaaaaaaaaaaaaaaaaa' },
-        { x: 2, y: 24, colors: '#540c28 #a01c30 #e03828 #ff8464 #fccc30 #e48c18', rows: '....abccbccbccba.... ....abccbccbccba.... ...adbccbccbccbca... ...adbccbccbccbca... ...adbccbccbccbca... ...adbccbccbccbca... ..adcbccbccbccbcca.. ..adcbccbccbccbcca.. ..adcbccbccbccbcca.. .abccbccbccbccbccba. .abccbccbccbccbccba. .abccbccbccbccbccba. .abccbccbccbccbccba. aeeeeeeeeefffffffffa aaaaaaaaaaaaaaaaaaaa' },
-    ],
-    w52: [
-        { x: 1, y: 25, colors: '#40141c #fcc078 #dc8844 #ac5428', rows: '..aaa............aaa.. .abbcca........accbba. abbbccca......acccbbba .accbbcc......ccbbcca. ..aaccda......adccaa.. ....aaa........aaa....' },
-        { x: 1, y: 23, colors: '#302844 #ffffff #d8d8ec #a09cbc', rows: 'aaa................aaa abbcaa..........aacbba .abbccca......acccbba. abbdbbcc......ccbbdbba .aaccccc......cccccaa. .abbccdd......ddccbba. ..aaaaaa......aaaaaa..' },
-        { x: 0, y: 20, colors: '#581c14 #fff8a4 #fccc30 #e48c18', rows: 'a......................aa bbaaa..............aaabba abbbccaa........aaccbbba. abbccccc........cccccbbaa bbbdbbccc......cccbbdbbba aabbccccc......cccccbbaa. abbccdccd......dccdccbba. .aaaccdda......addccaaa.. ..abbccda......adccbba... ...aaaaa........aaaaa....' },
-    ],
-    clean: [
-        { x: 1, y: 28, colors: '#40141c #fcc078 #dc8844 #ac5428 #ffffff #88c8ff #3c80e8 #141c60 #74301c', rows: '.aaaa. abcdca acefca acghda addida .aaaa.' },
-        { x: 1, y: 28, colors: '#302844 #ffffff #141c60 #a09cbc #88c8ff #3c80e8', rows: 'aaaaaaaa abccccda acebbfca acbbbbca acfbbfca .acffca. ..acca.. ...aa...' },
-        { x: 1, y: 28, colors: '#581c14 #540c28 #fff8a4 #ff8464 #a01c30 #e48c18 #141c60 #3c80e8 #fccc30 #e03828', rows: 'aa.bb.aa acadeafa agggggga aghiihga agidjiga aghiihga .aiggia. ..agga.. ...aa...' },
-    ],
-};
-
-export const HELMET_PLUMES: readonly Drawing[] = [
-    { x: 10, y: 6, colors: '#540c28 #ff8464 #e03828 #a01c30', rows: '.aaa. abbca abcda .acd.' },
-    { x: 7, y: 6, colors: '#540c28 #ff8464 #e03828 #a01c30 #581c14', rows: '...aaaa... .aabbbcaa. abbbaabcca abca..acda .aa..abcda ....eabda. .....aaa..' },
-];
-
 export const CAPE_FUR: Drawing = { x: 5, y: 25, colors: '#504470 #ffffff #b8b0d0', rows: '.abbba..abba. abcbbbaabbcba .aaaaaaaaaaa.' };
-
-export const GEAR_ICONS: Record<HeroSkillId, Steps> = {
-    pbr: [
-        { x: 1, y: 1, colors: '#40141c #fcc078 #dc8844 #ac5428 #74301c #e03828 #ff8464 #a01c30 #540c28', rows: '.....aaaa..... ...aabbccaa... ..abbbcdccca.. .abbbccddccca. .abbcccdddcca. abbccccddddcca abccccdeddddca abcccddeedddca affggffhhffhha aiiiiiiiiiiiia acca......adda acca......adda acdda....aeeda .aaa......aaa.' },
-        { x: 1, y: 1, colors: '#540c28 #ff8464 #e03828 #a01c30 #302844 #ffffff #d8d8ec #a09cbc #665e84', rows: '....aaaaaa.... ...abbcdcca... ...abccddca... ..eeacdddaee.. .effeeeeeegge. efffggghhhggge effgggghhhhgge efgggghihhhhge egheeeeeeeeihe eghe......eihe egge......ehhe eggheeeeeeihhe .ehhggghhhiie. ..eeeeeeeeee..' },
-        { x: 1, y: 0, colors: '#540c28 #ff8464 #e03828 #581c14 #a01c30 #fff8a4 #fccc30 #e48c18 #a45010', rows: '...aaaa....... .aabbbcaa..... abbbaabcca.... abca.dabcea... .aaddaabcea... ..dffabceadd.. .dfffgaeagghd. dfffgggaggghhd dffggggggghhid dfgggcbbcghhid dghddddddddhid dghd......dhid dggd......dhhd dgghd....dhhid .dgggddddhhid. ..dddddddddd..' },
-    ],
-    per: [
-        { x: 1, y: 1, colors: '#40141c #1c5440 #fcc078 #dc8844 #ac5428 #a0e458 #74301c #48a848 #581c14 #fccc30 #e48c18', rows: '...aa....aa... .bbcda..aedbb. bffccdggeddhhb bfhccddeeddhhb bhhaccccddahhb .bbaccdeddabb. ..accdccedda.. ..accddeedda.. ..aeeeeeeeea.. ..icccjkccci.. ..accddeedda.. .accdddeeedda. .acdddegeeeda. .aaaaaaaaaaaa.' },
-        { x: 1, y: 1, colors: '#302844 #ffffff #d8d8ec #a09cbc #665e84 #1c5440 #a0e458 #48a848', rows: '..aaa....aaa.. .abbba..accca. abbbccaaddccca abbcabbccadcca acdabbcdccaeda .aaabbcdccaaa. ..abbccddcca.. ..accccdddda.. ..aeeeeeeeea.. ..abbccddcca.. ..fgghhhhhhf.. ..ffffffffff.. .abbcebcedcca. .abccecdeddca. .aaaaaaaaaaaa.' },
-        { x: 0, y: 0, colors: '#581c14 #fff8a4 #fccc30 #e48c18 #1c5440 #a45010 #a0e458 #48a848', rows: 'aa............aa aba..aa..aa..aca abcaabcaadcaadca abbbcabcdcadccca abbccabbccaddcca accdabbeeccafdda .aaaabeghecaaaa. ...abcehhedca... ...acceeeedda... ...affffffffa... ...abbccddcca... ...egghhhhhhe... ...eeeeeeeeee... ..abbcfbcfdcca.. ..abccfcdfddca.. ..aaaaaaaaaaaa..' },
-    ],
-    roe: [
-        { x: 0, y: 4, colors: '#340c50 #e898ff #a040c8 #6c208c #40141c #fcc078 #dc8844 #ac5428 #74301c', rows: '......aaaa...... .....abcdca..... .....accdda..... .ee..eaaaae..ee. efgeeffghggeehge efffgggghhhhggge efggggghihhhhhge eiiiiiiiiiiiiiie .eeeeeeeeeeeeee.' },
-        { x: 0, y: 2, colors: '#302844 #ffffff #d8d8ec #a09cbc #340c50 #e898ff #a040c8 #6c208c #665e84', rows: '.......aa....... ......abca...... ......abca...... .aa..abcdca..aa. abbcabbcdccadcca abbbcbbcdccdccca abbccceeeedddcca abcccefghgedddca abccdegghheiddca aiiiiieeeeiiiiia acccccccddddddda .aaaaaaaaaaaaaa.' },
-        { x: 0, y: 0, colors: '#581c14 #fff8a4 #fccc30 #340c50 #e48c18 #e898ff #a040c8 #6c208c #ff8464 #e03828 #a01c30 #a45010 #504470 #ffffff #b8b0d0', rows: '.......aa....... ......abca...... ...dd.acea.dd... ..dffdaceadggd.. .dffggaceahhggd. .dfgggaceahhhgd. adggghaceahhhhda abaghabbccahhaca abbcabbceccaecca abbbccijkjeeccca abccccjjkkeeeeca alllllllllllllla mnnonnnoonnnonnm mnnnnnonnonnnnnm monnonnnnnnonnom .mmmmmmmmmmmmmm.' },
-    ],
-    ncav: [
-        { x: 1, y: 0, colors: '#40141c #fcc078 #dc8844 #ac5428 #74301c #581c14 #fccc30 #e48c18', rows: '...aaaaaaaa... .aabbccddccaa. abbaaaaaaaacca aca........ada aca........ada abca......adca .abca....adca. ..abcaaaadca.. ...aaeeeeaa... ....fgghhf.... ...abbcdcca... ..abbccddcca.. ..abchghhdca.. ..abchghhdca.. ..accccdddda.. ...aaaaaaaa...' },
-        { x: 1, y: 0, colors: '#302844 #ffffff #d8d8ec #a09cbc #142c70 #d0f8ff #40b8f0 #2878d0', rows: '...aaaaaaaa... .aabbccddccaa. abbaaaaaaaacca aca........ada aca........ada abca......adca .abca....adca. ..abcaaaadca.. ...abbcdcca... ...eeeeeeee... ..efffghggge.. ..efggghhhge.. ..efgghhhhge.. ...egghhhhe... ....eghhhe.... .....eeee.....' },
-        { x: 1, y: 0, colors: '#581c14 #fff8a4 #fccc30 #e48c18 #142c70 #d0f8ff #40b8f0 #2878d0', rows: '...aaaaaaaa... .aabcbcdcdcaa. abcaaaaaaaadca aba........aca aca........ada abba......acca .acca....adda. ..abbaaaacca.. ...abbcdcca... ..abbccddcca.. .abceeeeeedca. .abeffghggeca. .abefgghhgeca. .acceghhhedda. ..accceeddda.. ...aaaaaaaa...' },
-    ],
-    mktcap: [
-        { x: 0, y: 3, colors: '#40141c #504470 #fcc078 #ffffff #dc8844 #ac5428 #b8b0d0 #74301c', rows: '......aaaaaa.... ..bb.acccccca... .bddbcccccceea.. bddddbccceeeefa. bdgdddbceeeefffa bdddgddbeeeffffa .bddddgbeeffffha .bdgdddbefffhhha ..bddgbecfchchha ..abbbefffhhhhha ...aaaaaaaaaaaa.' },
-        { x: 0, y: 3, colors: '#302844 #504470 #ffffff #d8d8ec #a09cbc #b8b0d0 #665e84', rows: '......aaaaaa.... ..bb.acccccda... .bccbccccdddda.. bccccbccddddeea. bcfcccbddddeeeea bcccfccbddeeeega .bccccfbdeeeggga .bcfcccbeeegggga ..bccfbaaaaaaaaa ...bbbacccddeeea .......aaddeeega .........aaaaaa.' },
-        { x: 0, y: 1, colors: '#581c14 #fff8a4 #fccc30 #504470 #e48c18 #ffffff #540c28 #b8b0d0 #ff8464 #e03828 #a01c30 #a45010', rows: '..........a..... .........aba.... ......aaaaca.... ..dd.abbbbcea... .dffdbbbbcccca.. dffffdbbcggceea. dfhfffdcgijgeeea dfffhffdgjkgeela .dffffhdcggellla .dfhfffdeeelllla ..dffhdaaaaaaaaa ...dddaaaaaaaaaa .......aacceeela .........aaaaaa.' },
-    ],
-    liquid: [
-        { x: 0, y: 1, colors: '#4c2820 #fce0a8 #d8b078 #a87c50 #2c0818 #fcc078 #ac5428 #345ca4 #5c94d8', rows: '....aaaaaaaa.... ...abbccddcca... ..abccddddddca.. ..abcdeeeeddca.. ..abcdeeeeddca.. ...aafgfgggaa... ..abbcacdadcca.. .abbccacdaddcca. .abccdccddhhhha. .abccdccddhiiha. abbcdcccddhiihca abccdcccddhhhhca abccdccdddddddca abcdcccdddddddca .aaa.aaaaaa.aaa.' },
-        { x: 0, y: 1, colors: '#540c28 #ff8464 #e03828 #a01c30 #2c0818 #fccc30 #e48c18', rows: '....aaaaaaaa.... ...abbccddcca... ..abccddddddca.. ..abcdeeeeddca.. ..abcdeeeeddca.. ...aafgfgggaa... ..abbcacdadcca.. .abbccacdaddcca. .abccdccdddddca. .abccdccdddddca. abbcdcccdddddcca abccdcccddddddca abccdccdddddddca abcdcccdddddddca .aaaaaaaaaaaaaa.' },
-        { x: 0, y: 0, colors: '#504470 #ffffff #b8b0d0 #2c0818 #fccc30 #e48c18 #540c28 #ff8464 #e03828 #a01c30', rows: '....aaaaaaaa.... ..aabbbccbbbaa.. .abbcbbbbbbcbba. .abbbbaddabbbba. .acbbcaddacbbca. ..aabbeeffbbaa.. .ghhaaefffaaiig. .ghhiigijgjjiig. .ghiijiijjjjjig. ghhijiiijjjjjiig ghhijiiijjjjjiig ghiijiijjjjjjjig ghijiiijjjjjjjig geeefeeefffffffg gfeffefffffffffg .gggggggggggggg.' },
-    ],
-    w52: [
-        { x: 0, y: 3, colors: '#40141c #fcc078 #dc8844 #ac5428 #74301c', rows: '..aa........aa.. .abbaa....aacca. abbbcca..addccca .accbbccddccdda. abbdccccddddecca .acccdccddeddda. ..aaccdcdeddaa.. ..abcccdedddca.. ...aacccdddaa... .....aaaaaa.....' },
-        { x: 0, y: 2, colors: '#302844 #ffffff #d8d8ec #a09cbc #665e84', rows: '.aa..........aa. abbaa......aacca abbbca....adccca .abbcccaadddcca. abbdbbccddccecca abbcccccdddddcca .aacdcccdddedaa. .abbcdccddedcca. ..acccdcdeddda.. ..aaaccdeddaaa.. ..abccddeeddca.. ...aaaaaaaaaa...' },
-        { x: 0, y: 1, colors: '#581c14 #fff8a4 #fccc30 #e48c18 #a45010 #40b8f0 #d0f8ff #2878d0', rows: 'aa............aa abaa........aaca abbcaa....aadcca .abbccaaaaddcca. aabbcccaadddccaa abbdbbccddccecca abbbccccddddccca .aacdcfgfhdedaa. .abbcdffhhedcca. .accccdcdedddda. ..aacccdedddaa.. ..abbcccdddcca.. ...accddeedda... ....aaaaaaaa....' },
-    ],
-    clean: [
-        { x: 0, y: 0, colors: '#40141c #d8d8ec #a09cbc #fcc078 #74301c #dc8844 #141c60 #88c8ff #3c80e8 #ac5428 #665e84 #ffffff #2850b0', rows: '.......aa....... ....aaabbaaa.... ...abbbbbbbca... ..abbddeddfcca.. .abbeddedffecca. .abdedggggfefca. .abdeghhiigejka. abbdeghlligejkka abbdegillmgejkka .abdegiimmgejka. .abfefggggjeeka. .accefjejjeekka. ..accjjejeekka.. ...acckkkkkka... ....aaakkaaa.... .......aa.......' },
-        { x: 0, y: 0, colors: '#302844 #ffffff #d8d8ec #a09cbc #141c60 #88c8ff #3c80e8 #2850b0', rows: '.aaaaaaaaaaaaaa. abbbbcccdddcccca abeeeeeeeeeeeeca abefffgghhgggeca abefgggbbhhhgeca acefgggbbhhhgeda acegbbbbbbbbheda aceggbbbbbbhheda aceggbbbbbbhheda acegbbgghhbbheda .acegggghhhheda. .acegghhhhhheda. ..aceghhhhheda.. ...acehhhheda... ....aceeeeda.... .....aaaaaa.....' },
-        { x: 0, y: 0, colors: '#581c14 #fff8a4 #540c28 #ff8464 #e03828 #fccc30 #a01c30 #141c60 #88c8ff #3c80e8 #e48c18 #2850b0', rows: '.aa...aaaa...aa. abaaaacdecaaaafa abbbbceeggcffffa abhhhhcccchhhhfa abhiijjfklljjhfa abhijjffkklljhfa afhfffffkkkkkhka afhjfffcckkklhka afhjjfcdeckllhka afhjjfcegckllhka .afhfffcckkkhka. .afhfkhhhhkkhka. ..afhjlllllhka.. ...afhllllhka... ....afhhhhka.... .....aaaaaa.....' },
-    ],
-};
 
 export const SWORD_ICONS: readonly Drawing[] = [
     { x: 0, y: 1, colors: '#5c3020 #b07434 #8c5428 #cc9450 #3c2018 #98603c #704028', rows: '............aa. ...........abca ..........abcda .........abcda. ........abcda.. .......abcda... ......abcda.... ....eabcda..... ...efbcda...... ...abcda....... ...egdge....... .eefeae........ effe........... efge........... .ee............' },

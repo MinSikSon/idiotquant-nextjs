@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { craftable, emptyMaterials, enhanceable, enhanceResult, makeGear, pickLands, tripMain, GEARS, gearTier, LAND_MATERIALS, MATERIALS, MAX_PLUS, RECIPE, successRate, tripCooldown, tripReadyAt, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
+import { craftable, emptyMaterials, enhanceable, enhanceResult, makeGear, pickLands, tripMain, GEARS, LAND_MATERIALS, MATERIALS, MAX_PLUS, pastCooldown, pastReadyAt, RECIPE, successRate, tripCooldown, tripReadyAt, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
 import { landSkill } from '../app/(screener)/screener/land/skills.ts';
 import { STAR_NODES, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
-import { craftGear, enhanceGear, forgeState, sendTrips, type ForgeView } from '../lib/server/forge.ts';
+import { craftGear, enhanceGear, forgeState, leavePast, sendTrips, type ForgeView } from '../lib/server/forge.ts';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
@@ -55,8 +55,14 @@ test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 �
     assert.equal(craftable({ gear: {}, materials }, 'pbr'), false);
 });
 
-test('장비 그림은 +3과 +6에서 바뀐다', () => {
-    assert.deepEqual(([0, 2, 3, 5, 6, 9] as Plus[]).map(gearTier), [1, 1, 2, 2, 3, 3]);
+test('과거 여행은 6시간을 쉬고 강화 +1마다 5분씩 줄어 모두 +9면 바로 간다', () => {
+    const all = (plus: Plus) => Object.fromEntries(GEARS.map(gear => [gear, plus]));
+    assert.equal(pastCooldown({}), 6 * HOUR);
+    assert.equal(pastCooldown({ pbr: 2, roe: 1 }), 6 * HOUR - 15 * 60_000);
+    assert.equal(pastCooldown(all(3)), 4 * HOUR);
+    assert.equal(pastCooldown(all(9)), 0);
+    assert.equal(pastReadyAt({ gear: {}, past: 0 }), 0);
+    assert.equal(pastReadyAt({ gear: all(6), past: HOUR }), 3 * HOUR);
 });
 
 function forgeDb(t: TestContext, lands: StarNodeId[]) {
@@ -157,4 +163,14 @@ test('제작은 재료를 한 번만 쓰고 강화 결과는 서버 주사위로
     assert.equal(twice.state.materials.gold, gold - 6);
     assert.equal(enhanceable(twice.state, 'roe'), gold - 6 >= 2);
     assert.equal(await enhanceGear(db, 'me', 'pbr', always(0), third), 'missing');
+});
+
+test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표만 있어도 새 표를 만든다', async t => {
+    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    await forgeState(db, 'me', now);
+    await db.prepare('DROP TABLE screener_past_trips').run();
+    assert.equal((await forgeState(db, 'me', now)).past, 0);
+    assert.equal((await leavePast(db, 'me', now) as ForgeView).past, now);
+    assert.equal(await leavePast(db, 'me', now + 6 * HOUR - 1), 'pastNotReady');
+    assert.equal((await leavePast(db, 'me', now + 6 * HOUR) as ForgeView).past, now + 6 * HOUR);
 });
