@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronUp, Tent } from 'lucide-react';
+import { ChevronDown, ChevronUp, Tent, Undo2 } from 'lucide-react';
 import { updateAttendance } from '@/components/attendance';
 import { attendanceLevel, type AttendanceLevel } from '@/lib/attendance';
 import { averageChange, EXPEDITION_DAYS, EXPEDITION_XP } from '@/lib/expedition';
@@ -137,7 +137,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
                 <Growth attendance={attendanceLevel(grown.xp)} before={attendanceLevel(grown.xp - grown.gained)}>{t('gotXp', { xp: grown.gained })}</Growth>
                 <p className={styles.quiet}>{t('caution')}</p>
             </>,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={close}>{t('done')}</button>,
+            footer: <button type="button" className={`${land.pixelButton} ${land.primary} ${land.withIcon} ${land.back}`} onClick={close}><Undo2 size={20} strokeWidth={2.5} aria-hidden="true" />{t('done')}</button>,
         };
         if (view.kind === 'mail') return {
             title: t('mailTitle'), tab: 'mail',

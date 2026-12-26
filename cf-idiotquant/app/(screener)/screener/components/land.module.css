@@ -46,6 +46,16 @@
 .pixelButton { min-height: 44px; padding: 0 14px; border: 2px solid #151515; border-radius: 0; background: #fffef6; color: #151515; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 55%), 0 2px 0 #151515; font: inherit; font-size: .875rem; }
 .pixelButton:active { translate: 0 2px; box-shadow: inset 2px 2px 0 rgb(0 0 0 / 22%); }
 .primary { width: 100%; min-height: 50px; background: var(--service-action); color: var(--service-action-ink); font-size: 1rem; }
+.withIcon { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pixelButton.back { background: #e4ac78; color: #151515; }
+.pixelButton.hold { position: relative; isolation: isolate; overflow: hidden; background: #5c2a24; color: #fffbeb; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 20%), 0 2px 0 #151515; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hold > i { position: absolute; z-index: -1; inset: 0 auto 0 0; width: 0; background: #b25100; }
+.hold:is([data-phase="filling"], [data-phase="full"], [data-phase="held"]) > i { width: 100%; animation: holdFill 1s steps(20); }
+.hold[data-phase="full"] { animation: holdReady .5s steps(2) infinite; }
+.hold[data-phase="early"] { animation: holdEarly .3s steps(6); }
+@keyframes holdFill { from { width: 0; } }
+@keyframes holdReady { 50% { box-shadow: inset 0 0 0 4px #ffdc5e, 0 2px 0 #151515; } }
+@keyframes holdEarly { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 
 .wood, .panel { --wood-ink: #5c2a24; --wood-quiet: #7c4a2c; --wood-line: #c8844c; --wood-well: #e4ac78; --wood-card: #fee0a8; --wood-edge: #da7914 #8a3c0c #8a3c0c #da7914; --wood-dent: #a8643c #f8d8a8 #f8d8a8 #a8643c; --service-muted: var(--wood-quiet); --service-line: var(--wood-line); }
 .panel {
@@ -272,7 +282,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .found[open] > .wood, .found img, .sheet[open] > .wood { animation: none; }
-  .figure .sword { animation: none; }
+  .figure .sword, .pixelButton.hold { animation: none; }
   .itemToast { animation: skillStay 2.4s both; }
 }
 @keyframes skillStay { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }

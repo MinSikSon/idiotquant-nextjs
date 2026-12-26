@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { aheadOf, beatEveryone, changeIn, fullBar, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { percent } from './Changes';
+import { HoldButton } from './HoldButton';
 import { CompareCurve, CompareTable, dateOf, PastCurve, PastTable } from './PastCurve';
 import { ClockTravel, prefersStill, SeasonCalendar } from './TimeScene';
 import { WoodSheet } from './WoodSheet';
@@ -49,7 +50,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
     const dayName = (day: string) => format.dateTime(dateOf(day), { month: 'long', day: 'numeric', timeZone: 'UTC' });
     const visit = (index: number) => { if (stops && index >= 0 && index < seen) { setAt(index); setTab('month'); } };
 
-    const shown = (): { title: string; tabbed?: boolean; body: ReactNode; action?: { label: string; primary: boolean; run: () => void } } => {
+    const shown = (): { title: string; tabbed?: boolean; body: ReactNode; action?: { label: string; primary: boolean; hold?: boolean; run: () => void } } => {
         const failed = months.result?.error || trip.result?.error, first = known?.[0];
         if (failed) return { title: t('past'), body: <p role="alert">{t('loadFailed')}</p>, action: { label: shared('reload'), primary: true, run: () => { months.retry(); trip.retry(); } } };
         if (known?.length === 0 || stops?.length === 0) return { title: t('past'), body: <p>{t('noRecords')}</p>, action: { label: shared('done'), primary: true, run: onClose } };
@@ -99,9 +100,9 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
                 <PastTable stops={stops} seen={seen} onMonth={visit} />
                 <p className={styles.quiet}>{t('caution')}</p>
             </>,
-            action: home ? { label: t(away ? 'toLetters' : 'toFuture'), primary: true, run: onFinish }
+            action: home ? { label: t(away ? 'toLetters' : 'leave.future'), primary: true, hold: true, run: onFinish }
                 : next ? { label: t('turnTo', { month: monthName(next.month) }), primary: true, run: () => { setSeen(seen + 1); setAt(seen); setTab('month'); } }
-                    : { label: t('comeHome'), primary: true, run: () => { setHome(true); setTab('all'); } },
+                    : { label: t('comeHome'), primary: true, hold: true, run: () => { setHome(true); setTab('all'); } },
         };
     };
     const { title, tabbed, body, action } = shown();
@@ -109,7 +110,8 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
     return <WoodSheet tall tabsBeside={tabbed && 'always'} label={title} closeLabel={shared('close')} onClose={onClose}
         tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all'] as const).map(item =>
             <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => setTab(item)}>{t(`tabs.${item}`)}</button>)}</div>}
-        footer={action && <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>}>
+        footer={action && (action.hold ? <HoldButton key={action.label} label={action.label} className={styles.action} onHeld={action.run} />
+            : <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>)}>
         <div ref={page} className={styles.trip} data-view={tabbed && tab}>{body}</div>
     </WoodSheet>;
 }
