@@ -52,13 +52,20 @@
 .monthTabs button[aria-pressed="true"] { background: #fff0c8; color: #a82420; }
 .monthTabs button:focus-visible, .months button:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
 .board { border: 2px solid var(--wood-ink); background: #fff0cc; }
-.board > :last-child { overflow-y: auto; height: 190px; padding: 0 8px; background: linear-gradient(transparent, #fff0cc 75%) 0 100% / 100% 32px no-repeat local, linear-gradient(transparent, #c8844c) 0 100% / 100% 12px no-repeat; scrollbar-width: thin; }
+.board > :last-child { overflow: hidden auto; height: 190px; padding: 0 8px; background: linear-gradient(transparent, #fff0cc 75%) 0 100% / 100% 32px no-repeat local, linear-gradient(transparent, #c8844c) 0 100% / 100% 12px no-repeat; scrollbar-width: thin; }
 .board > :last-child:focus-visible { outline: 2px solid var(--wood-ink); outline-offset: 2px; }
 .board > :last-child > p { padding-block: 6px 2px; }
-.board .changes li { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) 3.5rem; }
-.board .changes i { height: 100%; background: repeating-linear-gradient(var(--wood-ink) 0 5px, transparent 5px 8px) center / 2px 100% no-repeat; }
-.board .changes u { inset-block: calc(50% - 6px); }
-.board .changes li:last-child { border: 0; }
+.rises { margin: 0 -8px; padding: 0; list-style: none; }
+.rises li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 0 8px; border-bottom: 1px solid var(--wood-line); line-height: 1.3; }
+.rises li:last-child { border: 0; }
+.rises :is(span, b) { position: relative; min-width: 0; }
+.rises small { display: block; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.rises b { flex-shrink: 0; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.rises i { position: absolute; inset: 0 auto 0 0; background: #f3b09a; }
+.rises [data-way="down"] i { background: #b3c8e6; }
+.rises [data-way="up"] b { color: #a82420; }
+.rises [data-way="down"] b { color: #234a88; }
+.rises i[data-cut]::after { content: ""; position: absolute; inset-block: 0; right: 36%; width: 5px; background: #fff0cc; transform: skewX(-20deg); }
 .against { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: #f3c78c; font-size: .75rem; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
 .against::after { content: ""; position: absolute; top: calc(4px + var(--half)); right: 0; left: 0; border-top: 2px dashed var(--wood-ink); pointer-events: none; }
 .against :is(p, button) { position: relative; display: grid; align-content: end; min-width: 0; height: 78px; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--wood-ink); border-radius: 0; background: none; color: inherit; font: inherit; }

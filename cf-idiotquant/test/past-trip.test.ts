@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { aheadOf, beatEveryone, holding, pastChange, pastCurve, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -149,4 +149,10 @@ test('최신 스캔에서 빠진 종목도 마지막 월별 기록의 주식수�
     const stop = await pastStop('2026-08', discoveryCode('KR', CHEAP), 'ko');
     assert.ok(stop?.kind === 'visited');
     assert.deepEqual(stop.picks.map(({ was, now, converted }) => ({ was, now, converted })), [{ was: 300, now: 300, converted: true }]);
+});
+
+test('막대는 가장 큰 변화에 맞추고, 혼자 세 배 넘게 튄 종목은 빼고 잰다', () => {
+    assert.equal(fullBar([.06, .02, -.023]), .06);
+    assert.equal(Math.round(fullBar([.082, 1.633, .08, .294, -.085]) * 1000), 470);
+    assert.deepEqual([fullBar([.05]), fullBar([null, 0]), fullBar([])], [.05, .01, .01]);
 });

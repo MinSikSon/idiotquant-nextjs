@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { aheadOf, beatEveryone, changeIn, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
+import { aheadOf, beatEveryone, changeIn, fullBar, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
 import { useClientQuery } from '@/lib/utils/clientQuery';
-import { Changes, percent } from './Changes';
+import { percent } from './Changes';
 import { CompareCurve, CompareTable, dateOf, PastCurve, PastTable } from './PastCurve';
 import { ClockTravel, prefersStill, SeasonCalendar } from './TimeScene';
 import { WoodSheet } from './WoodSheet';
@@ -81,7 +81,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, away, onClo
                     <div key={`${stop.month}:${size}`} tabIndex={0} role="group" aria-label={t('picks')}>
                         {stop.kind === 'skipped' ? <><p>{t('skipped')}</p><p className={styles.quiet}>{t('missing', { conditions: stop.missing.join(' · ') })}</p></>
                             : stop.found === 0 ? <p>{t('nothing')}</p>
-                                : <><PastPicks picks={stop.picks} everyone={stop.everyone ?? 0} />{stop.found < size && <p className={styles.quiet}>{t('onlyFound', { count: stop.found })}</p>}</>}
+                                : <><PastPicks picks={stop.picks} />{stop.found < size && <p className={styles.quiet}>{t('onlyFound', { count: stop.found })}</p>}</>}
                     </div>
                 </div>
             </> : comparing ? <>
@@ -144,15 +144,19 @@ function Against({ size, everyone, changeWith, onSize }: { size: PickSize; every
     </div>;
 }
 
-function PastPicks({ picks, everyone }: { picks: PastPick[]; everyone: number }) {
+function PastPicks({ picks }: { picks: PastPick[] }) {
     const t = useTranslations('expedition.past'), format = useFormatter();
     const won = (price: number) => format.number(price);
-    const left = picks.filter(pick => changeIn(pick) === null).length;
+    const left = picks.filter(pick => changeIn(pick) === null).length, full = fullBar(picks.map(changeIn));
     return <>
-        <Changes against={everyone} rows={picks.map(pick => ({
-            market: 'KR', ticker: pick.ticker, name: pick.name, change: changeIn(pick), blank: t(pick.kind === 'unclear' ? 'unclear' : 'gone'),
-            note: pick.kind === 'unclear' ? t('unclearWhy') : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) }),
-        }))} />
+        <ul className={styles.rises}>{picks.map(pick => {
+            const change = changeIn(pick), width = Math.abs(change ?? 0) / full;
+            return <li key={pick.ticker} data-way={change ? change < 0 ? 'down' : 'up' : undefined}>
+                <i aria-hidden="true" data-cut={width > 1 || undefined} style={{ width: `${Math.min(1, width) * 100}%` }} />
+                <span>{pick.name}<small>{pick.kind === 'unclear' ? t('unclearWhy') : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) })}</small></span>
+                <b>{change === null ? t(pick.kind === 'unclear' ? 'unclear' : 'gone') : percent(change)}</b>
+            </li>;
+        })}</ul>
         {left > 0 && left < picks.length && <p className={styles.quiet}>{t('averageFrom', { count: picks.length - left })}</p>}
         {picks.some(pick => pick.converted) && <p className={styles.quiet}>{t('convertedWhy')}</p>}
     </>;

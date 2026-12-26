@@ -146,7 +146,6 @@ function drawDay(pixels: Pixels, day: string, right: number, top: number, sign =
         else if (letter === '-') fill(pixels, CREAM, x, top + 2, 3, 1);
         else drawNumber(pixels, Number(letter), x + 1.5, top + 2.5, CREAM);
     }
-    return x;
 }
 
 const calendarPage = (width: number, { month, from, to }: CalendarPage, time: number, tabbed: boolean) => drawing(width, PAGE.height, pixels => {
@@ -158,15 +157,12 @@ const calendarPage = (width: number, { month, from, to }: CalendarPage, time: nu
     if (!tabbed) {
         drawNumber(pixels, Number(month.slice(0, 4)), 13, 8.5, CREAM);
         drawNumber(pixels, number, width / 2, 8, CREAM, 2);
-        drawDay(pixels, from, drawDay(pixels, to, width - 4, 6, '-'), 6);
     }
     pixels.drawImage(landscape(number, picture.width, picture.height), 3, HEADER);
     drawWeather(pixels, number, { x: 3, y: HEADER, ...picture }, time);
-    if (tabbed) {
-        fill(pixels, INK, 5, PAGE.height - 22, 26, 17);
-        drawDay(pixels, from, 30, PAGE.height - 20);
-        drawDay(pixels, to, 30, PAGE.height - 12, '-');
-    }
+    fill(pixels, INK, 5, HEADER + 2, 26, 17);
+    drawDay(pixels, from, 30, HEADER + 4);
+    drawDay(pixels, to, 30, HEADER + 12, '-');
 });
 
 const calendarWall = (scene: number) => drawing(scene, CALENDAR_HEIGHT, pixels => {
