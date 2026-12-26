@@ -7,6 +7,8 @@ import { bagPicture, relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId, SkillTier } from './skills';
 import { landArt } from './terrain';
+import type { Material } from './forge';
+import { materialPicture } from './materials';
 
 const ICON_SIZE = 30;
 const cache = new Map<string, string>();
@@ -52,5 +54,6 @@ export const heroImage = (form: HeroForm) => cached(`hero:${form}`, () => heroPi
 export const gearedImage = (form: HeroForm, gear: HeroGear) => cached(`geared:${form}:${Object.values(gear).join('')}`, () => gearedPicture(form, gear));
 export const gearImage = (id: HeroSkillId, tier: Exclude<SkillTier, 0>) => cached(`gear:${id}:${tier}`, () => gearPicture(id, tier));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
+export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
 export const bagImage = () => cached('bag', bagPicture);
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));
