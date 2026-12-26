@@ -258,6 +258,7 @@
   .mini { top: 10px; bottom: auto; }
   .actions > :not(.lockChip) { display: none; }
   .sheet { max-width: 100vw; margin: auto 0 0; }
+  .sheet[data-tall], .sheet[data-tall] > .wood { height: calc(100dvh - env(safe-area-inset-top, 0px)); max-height: none; }
   .sheet[open] > .wood { animation: sheetRise .24s steps(6); }
   .sheetBody { padding-bottom: max(14px, var(--mobile-bottom-inset)); }
   .sheetBody:not(:last-child) { padding-bottom: 14px; }

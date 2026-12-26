@@ -47,6 +47,10 @@ export function pastPrices(before: ScanStock, after: ScanStock | undefined, late
 }
 
 export const changeIn = (result: PastChange) => 'change' in result ? result.change : null;
+export function fullBar(changes: (number | null)[]) {
+    const [widest = 0, next = 0] = changes.map(change => Math.abs(change ?? 0)).sort((a, b) => b - a);
+    return Math.max(.01, next && widest > next * 3 ? next * 1.6 : widest);
+}
 
 export function meanChange(results: PastChange[]) {
     const changes = results.map(changeIn).filter(change => change !== null);
