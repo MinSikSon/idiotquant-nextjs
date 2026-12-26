@@ -3,13 +3,19 @@ import type { ConditionId } from "@/app/(screener)/screener/build";
 import { buildWords } from "@/app/(screener)/screener/buildWords";
 import { lastScanDay, meanChange, MOST_PICKS, PAST_MONTHS, pastChange, pastPrices, type RecordedStop, type ScanStock } from "@/lib/pastTrip";
 import { discoveryTranslator, loadMailingScan, screenerMailingPicks, type MailingLocale } from "@/lib/server/mailingScan";
+import { sharedRows } from "@/lib/server/sharedRows";
 
 const RECORDED_IN: Partial<Record<ConditionId, string>> = {
     clean: "stat_cls_code", liquid: "acml_tr_pbmn", w52: "w52_hgpr", tax: "income_tax", cash: "operating_cash_flow_history",
 };
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-async function monthlyScans<T>(path: string): Promise<T[]> {
+const MONTH_SECONDS = 60 * 60;
+const LATEST_SECONDS = 10 * 60;
+
+const monthlyScans = <T,>(path: string) => sharedRows(`scan-months${path}`, path ? MONTH_SECONDS : LATEST_SECONDS, () => fetchMonthly<T>(path));
+
+async function fetchMonthly<T>(path: string): Promise<T[]> {
     const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
     if (!base) throw new Error("past_scan_not_configured");
     const response = await fetch(`${base}/scan/months${path}?country=KR`, { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(8000) });
@@ -55,7 +61,7 @@ export async function pastStop(month: string, code: string, locale: MailingLocal
     const index = months.indexOf(month);
     if (!recipe || index < 0) return undefined;
     const next = months[index + 1], newest = months[months.length - 1];
-    const before = monthlyScans<ScanStock>(`/${month}`), latest = loadMailingScan("KR", "member-mailing");
+    const before = monthlyScans<ScanStock>(`/${month}`), latest = sharedRows("scan-latest-kr", LATEST_SECONDS, () => loadMailingScan("KR", "member-mailing"));
     const after = next ? monthlyScans<ScanStock>(`/${next}`) : latest;
     const recorded = newest === month ? before : newest === next ? after : monthlyScans<ScanStock>(`/${newest}`);
     const scans = await Promise.all([before, after, recorded, latest]);

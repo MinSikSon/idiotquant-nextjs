@@ -8090,7 +8090,7 @@
       "pick": "{material} 줍기",
       "pickMany": "땅 {count}곳에서 {material} 줍기",
       "hours": "{hours}시간",
-      "minutes": "{minutes}분",
+      "minutes": "{minutes}분", "seconds": "{seconds}초",
       "locked": "잠김",
       "needLand": "{material} 재료는 {land} 땅에서 나와요. 지도의 점선 땅을 점령해 보세요.",
       "needSave": "빌드를 저장하면 {land} 땅에서 {material} 재료가 나와요.",

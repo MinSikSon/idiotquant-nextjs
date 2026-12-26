@@ -8090,7 +8090,7 @@
       "pick": "{material}を拾う",
       "pickMany": "{count}か所で{material}を拾う",
       "hours": "{hours}時間",
-      "minutes": "{minutes}分",
+      "minutes": "{minutes}分", "seconds": "{seconds}秒",
       "locked": "未開放",
       "needLand": "{material}は{land}の土地で出ます。地図の点線の土地を占領しましょう。",
       "needSave": "ビルドを保存すると{land}の土地で{material}が出ます。",

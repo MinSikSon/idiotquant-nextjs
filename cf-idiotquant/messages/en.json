@@ -8090,7 +8090,7 @@
       "pick": "Pick up {material}",
       "pickMany": "Pick up {material} from {count} lands",
       "hours": "{hours}h",
-      "minutes": "{minutes}m",
+      "minutes": "{minutes}m", "seconds": "{seconds}s",
       "locked": "Locked",
       "needLand": "{material} comes from {land} land. Capture a dashed land on the map.",
       "needSave": "Save your build and {material} will appear on your {land} land.",
