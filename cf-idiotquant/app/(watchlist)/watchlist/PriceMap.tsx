@@ -38,6 +38,7 @@ export function PriceMap({ label, groups, basis, asOf, onBasisChange, selected, 
                     <span className={styles.tickPrice} style={{ left: `${axisPosition(0)}%` }}>{t("priceLine")}</span>
                     <span style={{ left: `${axisPosition(100)}%` }}>+100%</span>
                 </div>
+                <span className={styles.axisGap}>{t("gapLabel")}</span>
             </div>}
             {groups.map(({ key, total, stocks }) => stocks.length > 0 && <section key={key}>
                 {key !== "ranked" && <h2 className={styles.groupTitle}><span>{t(key)}</span><span>{total}</span></h2>}

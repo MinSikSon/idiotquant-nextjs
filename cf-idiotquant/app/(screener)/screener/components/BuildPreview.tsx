@@ -25,7 +25,7 @@ export function BuildPreview({ t, markets, onOpen, onShowAll, disabled }: {
                 {market.stocks.length > 0 && <StockTable t={t} market={market} onOpen={onOpen} />}
             </section>)}
             <div className={styles.previewActions}>
-                {markets.map(market => <button key={market.country} type="button" className="service-button min-h-11 px-3 text-sm font-semibold"
+                {markets.map(market => <button key={market.country} type="button" data-guide-result className="service-button min-h-11 px-3 text-sm font-semibold"
                     disabled={disabled || !market.total} onClick={() => onShowAll(market.country)}>
                     {single ? t('previewAll', { count: shown(market.total) }) : t('previewMarketAll', { market: market.label })}
                 </button>)}
