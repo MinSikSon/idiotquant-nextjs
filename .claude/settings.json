@@ -1,6 +1,15 @@
 {
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": false,
-    "frontend-design@claude-code-plugins": false
+    "frontend-design@claude-code-plugins": false,
+    "impeccable@impeccable": true
+  },
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    }
   }
 }
