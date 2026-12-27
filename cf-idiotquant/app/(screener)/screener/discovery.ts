@@ -175,12 +175,6 @@ export function withDiscoveryBuild(recipe: DiscoveryRecipe, build: Build): Disco
 export const withStar = (recipe: DiscoveryRecipe, nodes: StarBuild): DiscoveryRecipe =>
     withDiscoveryBuild({ ...recipe, nodes }, buildFromStar(nodes));
 
-export function switchedRecipe(recipe: DiscoveryRecipe): DiscoveryRecipe {
-    if (!recipe.progression || !recipe.applied) return recipe;
-    const off = Object.entries(recipe.applied).filter(([, level]) => level === 0);
-    return { ...recipe, applied: off.length ? Object.fromEntries(off) : undefined };
-}
-
 const recipeStar = (recipe: DiscoveryRecipe) =>
     recipe.nodes && sameStarLevels(recipe.nodes, recipe.build) ? recipe.nodes : undefined;
 

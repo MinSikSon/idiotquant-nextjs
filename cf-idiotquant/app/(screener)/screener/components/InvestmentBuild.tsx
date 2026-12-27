@@ -4,7 +4,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import {
     ArrowDownToLine, ArrowLeftRight, Banknote, BookOpen, Building2, Check, ChevronRight, Coins, Crown, Flag, Gauge, Globe, Mail, Network, Receipt, Scale, Scissors,
     ShieldCheck, TrendingUp, Vault, type LucideIcon,
-    RotateCcw, Share2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -12,12 +11,10 @@ import {
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
 import type { SaveState } from '../savedBuild';
-import { ShareSheet } from './ShareSheet';
 import { SheetHead } from './SheetHead';
 import { ToolSheet } from './ToolSheet';
 import land from './land.module.css';
 import sheet from './toolSheet.module.css';
-import type { BuildResets } from './useBuildResets';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
 
@@ -89,9 +86,7 @@ export type BuildEditorOptions = {
     title: (build: Build) => string;
     funnel: (build: Build) => { label: string; count: number | null }[];
     onReset?: () => void;
-    resets?: BuildResets;
     resetPreview?: ReactNode;
-    sharePreview?: ReactNode;
 };
 
 export type MarketCount = { label: string; date?: string; count: number | null };
@@ -124,7 +119,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     guideEveryVisit?: boolean;
     activation?: { appliedLevel: (id: ConditionId) => number; apply: (id: ConditionId, level: number) => void };
     editor?: BuildEditorOptions;
-    map?: (select: (id: ConditionId) => void) => ReactNode;
+    map?: (askReset?: () => void) => ReactNode;
     pendingLeft?: number;
     conditions?: ReactNode;
     stocks?: ReactNode;
@@ -147,10 +142,9 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     const skillPanel = useRef<HTMLDivElement>(null);
     const [guideStep, setGuideStep] = useState<number | null>(null);
     const [copied, setCopied] = useState(false);
-    const [sharing, setSharing] = useState(false);
     const [pointsOpen, setPointsOpen] = useState(false);
     const [drop, setDrop] = useState<Drop | null>(null);
-    const [reset, setReset] = useState<'confirm' | 'busy' | 'failed' | null>(null);
+    const [resetting, setResetting] = useState(false);
     useEffect(() => {
         if (!drop) return;
         const timer = setTimeout(() => setDrop(null), DROP_SHOWN_MS);
@@ -247,16 +241,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     const lastPointWithoutReward = skill && left === 1 && canAdd(skill) && editor?.earnedPoints
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
-    const resets = editor?.onReset && editor.resets;
-    const resetBlocked = !resets || spent <= 0 || (!overBudget && !resets.left);
-    const confirmReset = async () => {
-        if (!editor?.onReset || !resets) return;
-        setReset('busy');
-        if (!overBudget && !await resets.consume()) { setReset('failed'); return; }
-        setSelected(null);
-        editor.onReset();
-        setReset(null);
-    };
+    const askReset = editor?.onReset && spent > 0 ? () => setResetting(true) : undefined;
     const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
     const spot = (step: number) => guideStep === step ? styles.spot : undefined;
     const scrollToSpot = useCallback((node: HTMLElement | null) => {
@@ -290,10 +275,6 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             <b className="tabular-nums">{left}{pendingLeft !== undefined && ` → ${pendingLeft}`}{(pointsDetail || editor) && <small> / {budget}</small>}</b>
             {editor?.signupBonus ? <small className={styles.pointsBonus}>{t('signupBonus', { points: editor.signupBonus })}</small> : null}
         </span>
-        {resets && !pointsDetail && <button type="button" className={`service-button ${styles.pointsReset}`}
-            data-tool="reset" aria-haspopup="dialog" aria-expanded={reset !== null} disabled={resetBlocked}
-            aria-label={resets.left === null ? t('reset') : t('resetLabel', { count: resets.left })} title={t('resetHint')}
-            onClick={() => setReset('confirm')}><RotateCcw size={20} aria-hidden="true" className={styles.resetIcon} /><span className={styles.resetLabel}>{t('reset')}</span>{resets.left !== null && <span aria-hidden="true" className={`tabular-nums ${styles.resetsLeft}`}>{t('resetsLeft', { count: resets.left })}</span>}</button>}
     </>;
     const marketCounts = marketCountFor?.(build);
     const applyCount = applyCountText(t, locale, count, marketCounts);
@@ -303,20 +284,20 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </div>
         : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
-    const shareButton = <button type="button" className={`service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold ${styles.barShare}`} disabled={overBudget || editor?.blocked} data-tool="share" aria-haspopup={map && 'dialog'} aria-expanded={map && sharing} onClick={() => map ? setSharing(true) : void share()}>{map && <Share2 size={20} aria-hidden="true" className={styles.shareIcon} />}<span>{copied ? t('copied') : t('share')}</span></button>;
+    const shareButton = <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || editor?.blocked} onClick={() => void share()}><span>{copied ? t('copied') : t('share')}</span></button>;
 
     return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-map={map ? true : undefined} data-activation={activation ? true : undefined}>
         {!editor && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
-            {pointsDetail
+            {!map && (pointsDetail
                 ? <button type="button" ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass}
                     aria-label={`${pointsLabel} · ${t('pointsOpen')}`} onClick={() => setPointsOpen(true)}>{pointsInner}<span aria-hidden="true" className={styles.pointsMore}>›</span></button>
-                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>}
+                : <p ref={guideStep === 0 ? scrollToSpot : undefined} className={pointsClass} aria-label={editor ? undefined : pointsLabel} aria-live={editor ? "polite" : undefined}>{pointsInner}</p>)}
         </header>
-        {keystone?.(resets && !resetBlocked ? () => setReset('confirm') : undefined)}
+        {keystone?.(askReset)}
 
-        {map ? <div ref={guideStep === 1 ? scrollToSpot : undefined} className={`${styles.map} ${spot(1) ?? ''}`}>{map(setSelected)}</div> : <>
+        {map ? <div ref={guideStep === 1 ? scrollToSpot : undefined} className={`${styles.map} ${spot(1) ?? ''}`}>{map(askReset)}</div> : <>
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
@@ -425,12 +406,11 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>
                     : counts}
-                {shareButton}
+                {!map && shareButton}
                 <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked} aria-disabled={!!applyState || undefined} data-state={applyState}
                     onClick={() => !applyState && onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <span aria-live="polite"><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></span> : applyLabel ?? t('apply')}</button>
             </div>}
         </div>
-        {pendingHead && shareButton}
 
         {skill && <>
             {!activation && <div className={styles.dim} onClick={closeSkill} aria-hidden="true" />}
@@ -540,16 +520,12 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             </div>
         </>}
 
-        {sharing && <ShareSheet t={t} path={sharePath} title={buildName} preview={editor?.sharePreview} onClose={() => setSharing(false)} />}
-        {resets && reset && <ToolSheet title={t('resetTitle')} closeLabel={t('close')} anchor='[data-tool="reset"]' onClose={() => setReset(null)}>
+        {resetting && <ToolSheet title={t('resetTitle')} closeLabel={t('close')} anchor='[data-land="root"]' onClose={() => setResetting(false)}>
             <p className={sheet.quiet}>{t('resetBody', { points: spent })}</p>
             {editor?.resetPreview}
-            <p className={sheet.quiet}>{overBudget ? t('resetFree') : t('resetUses', { left: resets.left ?? 0, next: Math.max(0, (resets.left ?? 0) - 1) })}</p>
-            {reset === 'failed' && <p role="alert">{t('resetFailed')}</p>}
             <div className={sheet.actions}>
-                <button type="button" className="service-button" onClick={() => setReset(null)}>{t('keepBuild')}</button>
-                <button type="button" className={`service-button ${sheet.danger}`} data-busy={reset === 'busy' || undefined}
-                    disabled={reset !== 'confirm'} onClick={() => void confirmReset()}>{t(reset === 'busy' ? 'resetting' : 'reset')}</button>
+                <button type="button" className="service-button" onClick={() => setResetting(false)}>{t('keepBuild')}</button>
+                <button type="button" className={`service-button ${sheet.danger}`} onClick={() => { setSelected(null); setResetting(false); editor!.onReset!(); }}>{t('reset')}</button>
             </div>
         </ToolSheet>}
 

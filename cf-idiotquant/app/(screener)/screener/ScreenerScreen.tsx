@@ -43,7 +43,6 @@ import { EMPTY_BUILD, buildFilters, readBuildCode, type Build } from "./build";
 import { trialPoints, withinTrialPoints } from "./trial";
 import { useAttendance, useAttendanceSettled } from "@/components/attendance";
 import { DiscoveryEditor, RecipeLands, useDiscoveryText } from "./components/DiscoveryEditor";
-import { useBuildResets } from "./components/useBuildResets";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
 import { ExpeditionButton } from "./components/ExpeditionButton";
 import { ForgeButton } from "./components/ForgeButton";
@@ -63,7 +62,7 @@ import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
-import { applyDiscovery, switchedRecipe, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes } from "./discovery";
+import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -473,8 +472,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         return params;
     }, [rawSearchParams]);
     const [sharedDiscovery] = useState(() => discovery ? readDiscoveryCode(rawSearchParams.get('r')) : null);
-    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : PROGRESSION_RECIPE);
-    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? switchedRecipe(sharedDiscovery.recipe) : null);
+    const [draftRecipe, setDraftRecipe] = useState(sharedDiscovery ? sharedDiscovery.recipe : PROGRESSION_RECIPE);
+    const [appliedRecipe, setAppliedRecipe] = useState<DiscoveryRecipe | null>(sharedDiscovery ? sharedDiscovery.recipe : null);
     const [startedProgression, setStartedProgression] = useState(false);
     const [previousRecipe, setPreviousRecipe] = useState<DiscoveryRecipe | null>(null);
     const resultsRef = useRef<HTMLDivElement>(null);
@@ -496,7 +495,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const [worldcupSharePath, setWorldcupSharePath] = useState<string>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
-    const buildResets = useBuildResets(sessionStatus === 'loading' ? null : isLoggedIn);
     const accountId = session?.user?.id;
     const { result: mailingResult, retry: retryMailing } = useClientQuery(discovery && accountId ? loadMailingSettings : null, accountId);
     const [mailingUpdate, setMailingUpdate] = useState<MailingSettings>();
@@ -1043,7 +1041,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                 const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
                 const restored = saved && readDiscoveryCode(saved.code);
                 if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                    setDraftRecipe(switchedRecipe(restored.recipe));
+                    setDraftRecipe(restored.recipe);
                     setCountry(restored.country);
                     setBothMarkets(saved.view === 'both');
                 }
@@ -1068,7 +1066,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const restored = readDiscoveryCode(savedBuild.data.build.code);
         if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
             setCountry(restored.country);
-            setDraftRecipe(switchedRecipe(restored.recipe));
+            setDraftRecipe(restored.recipe);
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
@@ -1080,7 +1078,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
             const restored = saved && readDiscoveryCode(saved.code);
             if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
-                next = switchedRecipe(restored.recipe);
+                next = restored.recipe;
                 nextCountry = restored.country;
                 nextView = saved.view === 'both';
             }
@@ -1425,14 +1423,12 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         const worn = recipeNodes(readDiscoveryCode(build.code)!.recipe);
         return [...recipeNodes(draftRecipe)].some(land => !worn.has(land));
     };
-    const wearBuild = async (build: SavedScreenerBuild) => {
+    const wearBuild = (build: SavedScreenerBuild) => {
         const { country: market, recipe } = readDiscoveryCode(build.code)!;
-        if (dropsLands(build) && !await buildResets.consume()) return false;
         setSelectedLand(null);
         setBothMarkets(build.view === 'both');
         changeMarket(build.view === 'both' ? market : build.view);
         editDraft(recipe);
-        return true;
     };
     const saveBuild = async () => {
         const build = draftToSave;
@@ -1468,8 +1464,13 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         setBothMarkets(view === 'both');
         if (view !== 'both') changeMarket(view);
     };
+    const marketGroup = <div role="group" aria-label={t("selectMarket")} className={styles.discoveryMarkets}>
+        {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
+            onClick={() => pickMarket(market)}><span>{marketLabel(market)}</span></button>)}
+        <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}><span>{discoveryText('marketBoth')}</span></button>
+    </div>;
     const marketSelect = (
-        <button type="button" data-tool="market" aria-haspopup="dialog" aria-expanded={pickingMarket} className={cn(styles.marketSelect, land.woodKey)} onClick={() => setPickingMarket(true)}>
+        <button type="button" data-tool="market" aria-haspopup="dialog" aria-expanded={pickingMarket} className={styles.marketSelect} onClick={() => setPickingMarket(true)}>
             <span className="sr-only">{t("selectMarket")} </span>{viewLabel(marketView)}<ChevronDown size={16} aria-hidden="true" />
         </button>
     );
@@ -1643,14 +1644,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     <button type="button" onClick={handleRefresh} className={styles.action}>{t("retry")}</button>
                 </div>}
                 <div className={styles.discoveryLayout}>
-                    <div className={styles.discoveryToolbar}>
-                        <div role="group" aria-label={t("selectMarket")} className={cn(styles.discoveryMarkets, draftRecipe.progression && land.panel)}>
-                            {(['KR', 'US'] as const).map(market => <button key={market} type="button" aria-pressed={!bothMarkets && country === market}
-                                onClick={() => pickMarket(market)}>{marketLabel(market)}</button>)}
-                            <button type="button" aria-pressed={bothMarkets} onClick={() => setBothMarkets(true)}>{discoveryText('marketBoth')}</button>
-                        </div>
-                    </div>
-                    <DiscoveryEditor userId={accountId} country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} resets={buildResets} marketCountFor={marketCountFor}
+                    {!draftRecipe.progression && <div className={styles.discoveryToolbar}>{marketGroup}</div>}
+                    <DiscoveryEditor userId={accountId} country={country} recipe={draftRecipe} onChange={editDraft} points={points} blocked={progressionIneligible} canReset={isAdmin} marketCountFor={marketCountFor}
                         signupBonus={trial && sessionStatus === 'unauthenticated' ? signupBonus : undefined}
                         applyLabel={savesFromBar ? discoveryText(saveState ? SAVE_LABELS[saveState] : 'saveBuild') : undefined}
                         applyState={savesFromBar ? saveState : undefined}
@@ -1659,7 +1654,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         stocks={changes => <LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} changes={changes} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
-                        market={marketSelect} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
+                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
@@ -1670,7 +1665,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             blocked={discoveryOverBudget} mailing={{ settings: mailing, buildSaved: !!accountBuild, confirmToken: mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null,
                                 onSettings: setMailingUpdate, onReload: () => { setMailingUpdate(undefined); retryMailing(); } }}
                             onDeparted={build => { keepAsOwn(build); setSavedNow(build); if (accountId) refreshForge(accountId); setSaving('saved'); }}
-                            wearing={{ resetsLeft: buildResets.left, needsReset: dropsLands, wear: wearBuild }}
+                            wearing={{ blocked: build => !isAdmin && dropsLands(build), wear: wearBuild }}
                             initialOpen={expeditionOpen} onSettled={() => { if (expeditionOpen) router.replace(path, { scroll: false }); }} />}
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />

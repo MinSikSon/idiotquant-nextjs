@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    PROGRESSION_RECIPE, PROGRESSION_SKILLS, switchedRecipe, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipeConditions, recipePoints, starCost, takeKeystone, takeStar,
+    PROGRESSION_RECIPE, PROGRESSION_SKILLS, applyDiscoveryLevel, canReachRecipe, progressionRecords, progressionRewards, applyDiscovery, conditionActive, discoveryCode, discoveryPoints, readDiscoveryCode, recipeConditions, recipePoints, starCost, takeKeystone, takeStar,
     withDiscoveryBuild, withStar, type DiscoveryRecipe,
 } from '@/app/(screener)/screener/discovery';
 import { EMPTY_BUILD } from '@/app/(screener)/screener/build';
@@ -111,7 +111,7 @@ test('조건 레벨을 갖추면 어느 길로 왔든 전략을 발견하고, �
 test('끈 조건은 공유 코드에도 남고 땅을 더 점령해도 꺼져 있다', () => {
     const rows = [{ ticker: 'A', pbr: 0.5, per: 5 }, { ticker: 'B', pbr: 9, per: 5 }];
     const pbr = takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR'), off = applyDiscoveryLevel(pbr, 'pbr', 0);
-    const stored = switchedRecipe(readDiscoveryCode(discoveryCode('KR', off))!.recipe);
+    const stored = readDiscoveryCode(discoveryCode('KR', off))!.recipe;
     assert.deepEqual(stored.applied, { pbr: 0 });
     assert.deepEqual(stored.nodes, pbr.nodes);
     const grown = takeStar(stored, 'pbr.4', 40, 'KR');
@@ -122,8 +122,14 @@ test('끈 조건은 공유 코드에도 남고 땅을 더 점령해도 꺼져 �
     assert.equal(applyDiscovery(rows, 'KR', off).length, 2);
 });
 
-test('예전에 레벨만 낮춰 둔 조건은 편집할 때 점령한 레벨로 켠다', () => {
-    const lowered = applyDiscoveryLevel(takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR'), 'pbr', 1);
-    assert.equal(switchedRecipe(lowered).applied, undefined);
-    assert.equal(takeStar(lowered, 'ncav.9', 1, 'KR'), lowered);
+test('점령한 값 중 하나를 골라도 땅과 포인트는 그대로이고 공유 코드에 남는다', () => {
+    const rows = [{ ticker: 'A', pbr: 0.75, per: 5 }, { ticker: 'B', pbr: 0.95, per: 5 }];
+    const pbr = takeStar(PROGRESSION_RECIPE, 'pbr.3', 7, 'KR'), lowered = applyDiscoveryLevel(pbr, 'pbr', 1);
+    assert.deepEqual(lowered.applied, { pbr: 1 });
+    assert.equal(recipePoints(lowered), recipePoints(pbr));
+    assert.deepEqual(readDiscoveryCode(discoveryCode('KR', lowered))!.recipe, lowered);
+    assert.equal(applyDiscovery(rows, 'KR', pbr).length, 1);
+    assert.equal(applyDiscovery(rows, 'KR', lowered).length, 2);
+    assert.deepEqual(takeStar(lowered, 'per.1', 40, 'KR').applied, { pbr: 1 });
+    assert.deepEqual(takeStar(lowered, 'pbr.4', 40, 'KR').applied, { pbr: 1 });
 });

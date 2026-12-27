@@ -6,17 +6,20 @@ import type { LandId } from '../land/grid';
 import { landImage } from '../land/images';
 import styles from './land.module.css';
 
-export type ConditionRow = { land: LandId; condition: ConditionId; name: string; on: boolean; limit: number | null };
+export type ConditionRow = { land: LandId; condition: ConditionId; name: string; applied: number; values: string[]; limit: number | null };
 
-export function ConditionRows({ t, rows, onPick, onSwitch }: {
+export function ConditionRows({ t, rows, onPick, onApply }: {
     t: BuildTranslate;
     rows: ConditionRow[];
     onPick: (land: LandId) => void;
-    onSwitch: (condition: ConditionId, on: boolean) => void;
+    onApply: (condition: ConditionId, level: number) => void;
 }) {
-    return <ul className={styles.townRows}>{rows.map(({ land, condition, name, on, limit }) => <li key={land} data-off={!on || undefined}>
+    return <ul className={styles.townRows}>{rows.map(({ land, condition, name, applied, values, limit }) => <li key={land} data-off={!applied || undefined}>
         <button type="button" onClick={() => onPick(land)}><img alt="" src={landImage(land)} /><span>{name}
-            {limit !== null && <small className="tabular-nums">{t(on ? 'castle.limits' : 'castle.wouldLimit', { count: limit })}</small>}</span></button>
-        <button type="button" role="switch" aria-checked={on} aria-label={t('castle.use', { name })} onClick={() => onSwitch(condition, !on)} />
+            {limit !== null && <small className="tabular-nums">{t(applied ? 'castle.limits' : 'castle.wouldLimit', { count: limit })}</small>}</span></button>
+        <button type="button" role="switch" aria-checked={applied > 0} aria-label={t('castle.use', { name })} onClick={() => onApply(condition, applied ? 0 : values.length)} />
+        {values.length > 1 && <div role="group" aria-label={t('castle.value', { name })} className={styles.values}>
+            {values.map((value, index) => <button key={value} type="button" aria-pressed={applied === index + 1} onClick={() => onApply(condition, index + 1)}>{value}</button>)}
+        </div>}
     </li>)}</ul>;
 }

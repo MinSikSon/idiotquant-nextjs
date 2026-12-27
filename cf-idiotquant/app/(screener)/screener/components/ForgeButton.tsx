@@ -4,7 +4,7 @@ import { useCallback, useEffect, type CSSProperties, type ReactNode } from 'reac
 import Link from 'next/link';
 import type { BuildTranslate } from '../buildWords';
 import { recipeNodes, starCost, type DiscoveryRecipe } from '../discovery';
-import { craftable, enhanceable, enhanceCost, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
+import { craftable, enhanceable, enhanceCost, gearLands, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
 import { drawGear } from '../land/gears';
 import type { Moment } from '../land/glow';
 import { gearGlowImage, gearImage, materialImage } from '../land/images';
@@ -16,7 +16,7 @@ import { useDiscoveryText } from './DiscoveryEditor';
 import { flyFinds, forgeSkillName } from './LandFinds';
 import { ItemStage } from './ItemStage';
 import { filling } from './TimeBar';
-import { canWork, durationText, landShare, openForge, useForge, useForging, useLandWait, waitText, type Forge, type Forging } from './useForge';
+import { canWork, durationText, gearShare, openForge, useForge, useForging, useGearWait, waitText, type Forge, type Forging } from './useForge';
 import { WoodSheet } from './WoodSheet';
 import styles from './forge.module.css';
 import land from './land.module.css';
@@ -52,7 +52,7 @@ const Anvil = () => <svg width="30" height="24" viewBox="0 0 15 12" shapeRenderi
 function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId: string | undefined; forging: Forging; country: 'KR' | 'US'; recipe: DiscoveryRecipe; onSelectLand: (land: StarNodeId) => void }) {
     const t = useDiscoveryText();
     const { forge, failed, error, outcome, retry, forget, pick, craft, enhance } = useForge(userId);
-    const waitOf = useLandWait(forge);
+    const waitOf = useGearWait(forge);
     const close = () => { forget(); openForge(null); };
     const shell = (body: ReactNode, footer?: ReactNode) => <WoodSheet label={t('forge.title')} closeLabel={t('close')} beside onClose={close} footer={footer}>{body}</WoodSheet>;
     if (!userId) return shell(<div className={styles.empty}><p>{t('forge.signIn')}</p>
@@ -64,10 +64,10 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
     const gear = forging.gear ?? nextGear(forge), material = LAND_MATERIALS[gear], plus = forge.gear[gear];
     const target = (plus ?? 0) + 1, made = plus !== undefined, maxed = plus === MAX_PLUS;
     const name = t(`hero.gear.${gear}.name`), landKind = forgeSkillName(t, gear), materialName = (id: Material) => t(`forge.materials.${id}`);
-    const sources = forge.lands.filter(id => landSkill(id) === gear);
+    const sources = gearLands(forge.lands, gear);
     const unsaved = !sources.length && [...recipeNodes(recipe)].some(id => landSkill(id) === gear);
     const striking = outcome?.kind === 'striking', shown = outcome?.gear === gear ? outcome.kind : undefined;
-    const collect = (lands: StarNodeId[]) => { flyFinds(lands); pick(lands); };
+    const collect = (gears: HeroSkillId[]) => { flyFinds(gears); pick(gears); };
     const seek = () => {
         const near = STAR_NODES.filter(node => landSkill(node.id) === gear).map(node => ({ id: node.id, cost: starCost(recipe, node.id, country) }))
             .filter((entry): entry is { id: StarNodeId; cost: number } => !!entry.cost).sort((a, b) => a.cost - b.cost)[0];
@@ -78,12 +78,13 @@ function ForgeSheet({ userId, forging, country, recipe, onSelectLand }: { userId
     const tierName = (plus: number) => t(`hero.tiers.${gearRank(plus).id}`);
     const primary = `${land.pixelButton} ${land.primary}`;
     const lacking = (id: Material) => {
-        const lands = id === LOG ? forge.lands : sources, ready = lands.filter(id => !waitOf(id));
+        const gears = id === LOG ? GEARS.filter(each => gearLands(forge.lands, each).length) : sources.length ? [gear] : [], ready = gears.filter(each => !waitOf(each));
+        const lands = ready.reduce((sum, each) => sum + gearLands(forge.lands, each).length, 0);
         if (unsaved) return <button type="button" className={primary} disabled>{t('forge.saveFirst')}</button>;
-        if (!lands.length) return <button type="button" className={primary} onClick={seek}>{t('forge.seek', { land: landKind })}</button>;
+        if (!gears.length) return <button type="button" className={primary} onClick={seek}>{t('forge.seek', { land: landKind })}</button>;
         if (ready.length) return <button type="button" className={`${primary} ${styles.go}`} onClick={() => collect(ready)}><img alt="" src={materialImage(id)} />
-            {ready.length > 1 ? t('forge.pickMany', { count: ready.length, material: materialName(id) }) : t('forge.pick', { material: materialName(id) })}</button>;
-        const soonest = lands.reduce((soon, land) => waitOf(land) < waitOf(soon) ? land : soon), wait = waitOf(soonest), { className, style } = filling(landShare(forge, soonest, wait));
+            {lands > 1 ? t('forge.pickMany', { count: lands, material: materialName(id) }) : t('forge.pick', { material: materialName(id) })}</button>;
+        const soonest = gears.reduce((soon, each) => waitOf(each) < waitOf(soon) ? each : soon), wait = waitOf(soonest), { className, style } = filling(gearShare(forge, soonest, wait));
         return <button type="button" className={`${primary} ${className}`} style={style} disabled>{t('forge.next', { material: materialName(id), time: waitText(t, wait) })}</button>;
     };
     const button = maxed ? <button type="button" className={primary} disabled>{t('forge.maxed')}</button>

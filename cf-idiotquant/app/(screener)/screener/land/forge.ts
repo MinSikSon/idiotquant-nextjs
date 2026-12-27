@@ -15,6 +15,7 @@ export const MAX_PLUS = 9;
 export const SAFE_PLUS = 5;
 export const RECIPE = { main: 3, log: 2 } as const;
 export const TRIP_LOG = 1;
+export const MAIN_RANGE = [2, 3] as const;
 
 const SUCCESS_RATES = [100, 95, 90, 85, 80, 60, 50, 40, 30] as const;
 const BASE_HOURS = 24;
@@ -32,6 +33,8 @@ export type ForgeState = {
     sword: number;
     now: number;
 };
+
+export type OwnedForge = ForgeState & { lands: StarNodeId[] };
 
 export const isPlus = (value: unknown): value is Plus => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= MAX_PLUS;
 export const successRate = (target: number) => SUCCESS_RATES[target - 1];
@@ -54,22 +57,28 @@ export function enhanceResult(plus: Plus, roll: number): Enhanced {
     return losesLevel(target) ? { kind: 'dropped', plus: plus - 1 as Plus } : { kind: 'kept', plus };
 }
 
-export function tripReadyAt(state: Pick<ForgeState, 'gear' | 'trips'>, land: StarNodeId, gear: HeroSkillId) {
-    const sent = state.trips[land];
-    return sent === undefined ? 0 : sent + tripCooldown(state.gear[gear]);
+export const gearLands = (lands: readonly StarNodeId[], gear: HeroSkillId) => lands.filter(land => landSkill(land) === gear);
+
+export function gearReadyAt(state: Pick<OwnedForge, 'gear' | 'trips' | 'lands'>, gear: HeroSkillId) {
+    const picked = Math.max(0, ...gearLands(state.lands, gear).map(land => state.trips[land] ?? 0));
+    return picked && picked + tripCooldown(state.gear[gear]);
 }
+
+export const gearMain = (trips: ForgeState['trips'], lands: readonly StarNodeId[], gear: HeroSkillId) =>
+    gearLands(lands, gear).reduce((sum, land) => sum + tripMain(land, trips[land] ?? 0), 0);
+
+export const readyLands = (state: OwnedForge, gears: readonly HeroSkillId[], now: number) =>
+    [...new Set(gears)].filter(gear => gearReadyAt(state, gear) <= now).flatMap(gear => gearLands(state.lands, gear));
 
 export function tripMain(land: StarNodeId, readyFrom: number) {
     const hash = [...`${land}:${readyFrom}`].reduce((sum, char) => Math.imul(sum ^ char.charCodeAt(0), 16777619) >>> 0, 2166136261);
-    return 2 + (hash >>> 16 & 1);
+    return MAIN_RANGE[hash >>> 16 & 1];
 }
 
-export function pickLands<State extends ForgeState>(state: State, lands: readonly StarNodeId[], now: number): State {
+export function pickGears<State extends OwnedForge>(state: State, gears: readonly HeroSkillId[], now: number): State {
     const next = { ...state, materials: { ...state.materials }, trips: { ...state.trips } };
-    for (const land of lands) {
-        const gear = landSkill(land);
-        if (!gear || tripReadyAt(next, land, gear) > now) continue;
-        next.materials[LAND_MATERIALS[gear]] += tripMain(land, next.trips[land] ?? 0);
+    for (const land of readyLands(state, gears, now)) {
+        next.materials[LAND_MATERIALS[landSkill(land)!]] += tripMain(land, next.trips[land] ?? 0);
         next.materials[LOG] += TRIP_LOG;
         next.trips[land] = now;
     }

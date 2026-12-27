@@ -2,14 +2,12 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { GEARS } from "@/app/(screener)/screener/land/forge";
 import type { HeroSkillId } from "@/app/(screener)/screener/land/skills";
-import { STAR_NODES, type StarNodeId } from "@/app/(screener)/screener/starBuild";
 import { expeditionDatabase } from "@/lib/server/expedition";
-import { craftGear, enhanceGear, forgeState, leavePast, sendTrips, type ForgeFailure } from "@/lib/server/forge";
+import { craftGear, enhanceGear, forgeState, leavePast, pickMaterials, type ForgeFailure } from "@/lib/server/forge";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
 
 export const runtime = "edge";
 const NO_STORE = { "Cache-Control": "private, no-store" };
-const LANDS = new Set<string>(STAR_NODES.map(node => node.id));
 const FAILURES = {
     notReady: "forgeNotReady", pastNotReady: "forgePastNotReady", notOwned: "forgeNotOwned", short: "forgeShort", crafted: "forgeCrafted", missing: "forgeMissing", maxed: "forgeMaxed", busy: "forgeBusy",
 } as const satisfies Record<ForgeFailure, string>;
@@ -22,9 +20,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
     return handle(req, async (db, userId, fail) => {
-        const body = await req.json().catch(() => null) as { action?: unknown; lands?: unknown; gear?: unknown } | null;
-        if (body?.action === "pick" && Array.isArray(body.lands) && body.lands.length > 0 && body.lands.every(land => LANDS.has(land))) {
-            const state = await sendTrips(db, userId, body.lands as StarNodeId[]);
+        const body = await req.json().catch(() => null) as { action?: unknown; gears?: unknown; gear?: unknown } | null;
+        if (body?.action === "pick" && Array.isArray(body.gears) && body.gears.length > 0 && body.gears.every(isGear)) {
+            const state = await pickMaterials(db, userId, body.gears);
             return typeof state === "string" ? fail(state) : NextResponse.json({ state }, { headers: NO_STORE });
         }
         if (body?.action === "past") {

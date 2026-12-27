@@ -95,7 +95,6 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     './components/StockTable': { LiveStocks: 'LiveStocks' },
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
     './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild' },
-    './components/useBuildResets': { useBuildResets: () => ({ left: null, consume: async () => false }) },
     './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
     '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
     './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },

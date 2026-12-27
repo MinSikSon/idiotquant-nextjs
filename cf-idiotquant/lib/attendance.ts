@@ -31,3 +31,7 @@ export function attendanceLevel(totalXp: number): AttendanceLevel {
 export const daysToNextLevel = ({ xp, need }: AttendanceLevel) => Math.ceil((need - xp) / ATTENDANCE_XP);
 
 export const MAX_ATTENDANCE_POINTS = attendanceLevel(Number.MAX_SAFE_INTEGER).points;
+
+const KST_OFFSET = 9 * 60 * 60 * 1000;
+
+export const kstDay = (now: number) => new Date(now + KST_OFFSET).toISOString().slice(0, 10);

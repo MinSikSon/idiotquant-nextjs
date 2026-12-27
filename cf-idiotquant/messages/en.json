@@ -1878,23 +1878,11 @@
         "how": "After 8 weeks of emails"
       }
     },
-    "reset": "Reset",
-    "resetHint": "Keep the base strategy and get back the points you added.",
+    "reset": "Give back all",
     "cancel": "Cancel",
-    "resetsLeft": "{count} left",
-    "resetLabel": "Reset, {count} left today",
-    "resetTitle": "Reset this build?",
+    "resetTitle": "Give back all lands?",
     "resetBody": "Keep only the base strategy and get back the {points} points you added.",
-    "resetUses": "Resets left today go from {left} to {next}.",
-    "resetFree": "This build is over the point limit, so this reset is free.",
-    "resetFailed": "Couldn't reset. You may be out of resets for today, or the connection dropped.",
-    "shareTitle": "Share this build",
-    "copyLink": "Copy link",
-    "copyDone": "Copied",
-    "copyFailed": "Couldn't copy the link. Try again.",
-    "send": "Send",
-    "keepBuild": "Keep it",
-    "resetting": "Resetting…"
+    "keepBuild": "Keep it"
   },
   "planPicker": {
     "startFreeMail": "Get the free email",
@@ -7454,12 +7442,12 @@
     "raceNow": "Now",
     "raceAfter": "After",
     "keystoneTake": "Capture for {points}P",
-    "keystoneTaken": "Keystone captured · only a reset removes it",
+    "keystoneTaken": "Keystone taken",
     "keystoneOther": "You already captured {name}. A build holds only one keystone.",
-    "keystoneLocked": "Reset to give these lands up before you capture it.",
+    "keystoneLocked": "It cannot be combined with this land you already own.",
     "keystonePoints": "Not enough points. You need {points} points.",
     "keystoneUnreachable": "This keystone can't be reached without crossing the lands it locks.",
-    "keystoneLockReason": "Locked by the {name} keystone. Only a reset unlocks it.",
+    "keystoneLockReason": "Blocked by the {name} keystone you chose.",
     "keystones": {
       "contrarian": {
         "name": "Contrarian",
@@ -7523,7 +7511,6 @@
     "conditionOff": "Off",
     "appliedCondition": "Applied condition",
     "resetBody": "You give up all these lands and get back the {points} points you spent.",
-    "resetHint": "Give up every land and start over.",
     "faqBuildQuestion": "How do I find stocks with an investment build?",
     "faqBuildAnswer": "Select a land to see its condition and cost. The conditions of captured lands always apply, and meeting every condition of a strategy earns a relic.",
     "recordsTitle": "Discovery log",
@@ -7852,7 +7839,17 @@
       "swordGot": "Earned at Lv.{level}",
       "swordNextTitle": "Next sword",
       "swordOwned": "Earned swords",
-      "promoted": "Now {tier} grade!", "swordStep": "{tier} {step}", "swordTrip": "Past trip −{time}", "swordWait": "Past trip cooldown", "tiers": {"common": "Common", "fine": "Fine", "rare": "Rare", "epic": "Epic", "legend": "Legend"},
+      "promoted": "Now {tier} grade!",
+      "swordStep": "{tier} {step}",
+      "swordTrip": "Past trip −{time}",
+      "swordWait": "Past trip cooldown",
+      "tiers": {
+        "common": "Common",
+        "fine": "Fine",
+        "rare": "Rare",
+        "epic": "Epic",
+        "legend": "Legend"
+      },
       "swordHint": "Sign in and visit once a day to level up.",
       "gear": {
         "pbr": {
@@ -7961,7 +7958,9 @@
       "used": "{count} in use",
       "use": "Use {name}",
       "limits": "{count, plural, =0 {Off or on, same stock count} one {Filters out # stock} other {Filters out # stocks}}",
-      "wouldLimit": "{count, plural, =0 {On or off, same stock count} one {Would filter out # stock} other {Would filter out # stocks}}"
+      "wouldLimit": "{count, plural, =0 {On or off, same stock count} one {Would filter out # stock} other {Would filter out # stocks}}",
+      "value": "Choose a value for {name}",
+      "reset": "Give back all lands"
     },
     "relics": {
       "ncav": {
@@ -8051,7 +8050,7 @@
     "savedBuild": "✓ Saved",
     "unchangedBuild": "Saved",
     "keystoneBlocking": "{count, plural, one {# land is} other {# lands are}} in the way",
-    "keystoneReset": "Review a reset",
+    "keystoneReset": "Review giving back lands",
     "toMap": "Back to map",
     "orderAria": "Stock order",
     "order": {
@@ -8091,7 +8090,8 @@
       "pick": "Pick up {material}",
       "pickMany": "Pick up {material} from {count} lands",
       "hours": "{hours}h",
-      "minutes": "{minutes}m", "seconds": "{seconds}s",
+      "minutes": "{minutes}m",
+      "seconds": "{seconds}s",
       "locked": "Locked",
       "needLand": "{material} comes from {land} land. Capture a dashed land on the map.",
       "needSave": "Save your build and {material} will appear on your {land} land.",
@@ -8113,7 +8113,9 @@
       "kept": "Material only",
       "drop": "Down one level",
       "every": "Material every",
-      "everyChange": "{from} → {to}h", "past": "Trip to the past", "noWait": "No wait",
+      "everyChange": "{from} → {to}h",
+      "past": "Trip to the past",
+      "noWait": "No wait",
       "looks": "All looks",
       "rates": "Enhancement rates",
       "rateHead": {
@@ -8124,12 +8126,15 @@
       },
       "count": "{count}",
       "yield": {
-        "take": "Appears once captured",
         "save": "Appears once you save",
-        "ready": "{count} ready to pick up",
-        "again": "Back in"
+        "again": "Back in",
+        "range": "{from}–{to}",
+        "more": "{land} lands {from} → {to}",
+        "lands": "{land} lands: {count}"
       }
-    }
+    },
+    "keystoneFinal": "This choice is permanent. Lands that conflict with this keystone can no longer be taken.",
+    "leftPoints": "Points left"
   },
   "attendance": {
     "level": "Attendance Lv.{level}",
@@ -8307,8 +8312,6 @@
       "awaySubject": "Expedition day {day} · {title}",
       "away": "Day {day} of the expedition."
     },
-    "wearCost": "Some of your lands are not in this build, so wearing it uses 1 reset. {left} left today.",
-    "wearFailed": "No resets left, so the build could not be worn.",
     "loading": "Loading expedition news…",
     "wore": "Build worn",
     "tabs": {
@@ -8398,6 +8401,7 @@
     "albumSame": "Compared over the same {days} trading days.",
     "mailTitle": "Morning email",
     "readXp": "+{xp} XP for reading",
-    "gotXp": "You earned +{xp} XP"
+    "gotXp": "You earned +{xp} XP",
+    "wearDrops": "You own lands this build does not have, so it cannot be worn."
   }
 }

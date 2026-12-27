@@ -82,6 +82,7 @@
 .flying { position: fixed; z-index: 100; width: 24px; margin: 0; image-rendering: pixelated; pointer-events: none; }
 .yield { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .yield img { width: 24px; image-rendering: pixelated; }
+.yield b { color: #15803d; }
 .yield small { margin-left: 4px; font-size: .8125rem; }
 
 @keyframes bob { to { translate: 0 -4px; } }
