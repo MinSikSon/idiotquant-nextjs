@@ -11,7 +11,7 @@ export type PastStop = { month: string; from: string; to: string } & ((Visit & {
 export type ComparedStop = Extract<PastStop, { kind: 'visited' }> & { average: number; everyone: number };
 export type CurvePoint = { date: string; picks: number; everyone: number };
 
-export const PAST_MONTHS = 6;
+export const PAST_MONTHS = 12;
 export const PICK_SIZES = [3, 5, 10, 20, 30] as const;
 export type PickSize = typeof PICK_SIZES[number];
 export const MOST_PICKS = Math.max(...PICK_SIZES);

@@ -111,16 +111,16 @@ function serve(t: TestContext) {
     t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
         const { pathname } = new URL(String(input));
         asked.push(pathname);
-        if (pathname === '/scan/months') return Response.json({ data: ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05'] });
+        if (pathname === '/scan/months') return Response.json({ data: ['2026-11', '2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05', '2026-04', '2026-03', '2026-02', '2026-01', '2025-12', '2025-11'] });
         if (pathname === '/scan/daily') return Response.json({ data: rows('', [130]).map(({ period_end_date: _, ...row }) => ({ ...row, scan_date: '20261211' })) });
         return Response.json({ data: rows(`${pathname.slice(-7).replace('-', '')}28`, [100]) });
     });
     return asked;
 }
 
-test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한다', async t => {
+test('최근 열두 달만 들르고 마지막 달은 오늘 기록과 비교한다', async t => {
     const asked = serve(t), code = discoveryCode('KR', CHEAP);
-    assert.deepEqual(await pastMonths(), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
+    assert.deepEqual(await pastMonths(), ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
     asked.length = 0;
     const last = await pastStop('2026-11', code, 'ko');
     assert.ok(last?.kind === 'visited' && last.to === '20261211');
@@ -129,7 +129,7 @@ test('최근 여섯 달만 들르고 마지막 달은 오늘 기록과 비교한
     asked.length = 0;
     await pastStop('2026-10', code, 'ko');
     assert.deepEqual(asked.toSorted(), ['/scan/daily', '/scan/months', '/scan/months/2026-10', '/scan/months/2026-11']);
-    assert.equal(await pastStop('2026-05', code, 'ko'), undefined);
+    assert.equal(await pastStop('2025-11', code, 'ko'), undefined);
     assert.equal(await pastStop('2026-11', 'nope', 'ko'), undefined);
 });
 

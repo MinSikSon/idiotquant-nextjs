@@ -8320,7 +8320,7 @@
     "past": {
       "choose": "Where to?",
       "past": "Travel to the past",
-      "pastText": "Visit the last six months and see right away how the picks of the time did.",
+      "pastText": "Visit the past year month by month and see right away how the picks of the time did.",
       "onlyKr": "Only Korean-market builds can make this trip.",
       "practice": "Practice",
       "again": "Leave again in {time}",
@@ -8378,7 +8378,7 @@
       "notYet": "Not visited yet",
       "passedBy": "Passed by",
       "nothingToCompare": "Nothing to compare",
-      "caution": "Assumes you switch to the new picks each month. Fees and taxes are left out, and six visits can't tell you whether a build is good.",
+      "caution": "Assumes you switch to the new picks each month. Fees and taxes are left out, and a few visits can't tell you whether a build is good.",
       "turnTo": "Turn to {month}",
       "comeHome": "Return to today",
       "hold": "Hold: {action}",
