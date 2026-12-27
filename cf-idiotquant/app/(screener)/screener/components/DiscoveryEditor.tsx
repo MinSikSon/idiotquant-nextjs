@@ -163,14 +163,16 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const lostCards = [...cardsOf(conditions), ...recipe.keystone ? [{ land: keystoneLand(recipe.keystone), name: keystoneName(recipe.keystone) }] : []];
     const totalAfterReset = star ? totalFor(PROGRESSION_RECIPE) : null;
     const savesInCastle = !!applyLabel && !mobile;
+    const countChange = countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`} aria-live="polite">{countChanges.map(change => <span key={change.label}>
+        {change.label} {change.before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after })}</b>
+    </span>)}</p>;
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
         <h3 id="land-title">{pins.length ? t('land.planned', { count: cost }) : words.levelLabel(selectedSkill, selected.level - 1)}</h3>
-        {!pins.length && <p className={styles.landDesc}>{words.skillDesc(selected.condition)}</p>}
+        {mobile && countChanges.length === 1 && countChange}
+        {!pins.length && <p className={styles.landDesc}>{words.levelDesc(selectedSkill, selected.level - 1)}</p>}
         {nodes.has(selected.id) ? <p>{t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned')}</p>
             : pendingRecipe ? <>
-                {!mobile && countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`} aria-live="polite">{countChanges.map(change => <span key={change.label}>
-                    {change.label} {change.before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after })}</b>
-                </span>)}</p>}
+                {!mobile && countChange}
                 {previewDropped && previewDropped.count > 0 && <p className={styles.landDropped}>
                     {t('nextDrops')} {previewDropped.top.map(row => row.name).join(', ')} {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
                 </p>}
