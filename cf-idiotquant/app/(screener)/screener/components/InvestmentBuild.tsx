@@ -11,6 +11,7 @@ import {
     spentPoints, treePoints, withLevel, type Build, type BuildFilters, type ConditionId, type Skill, type SkillId, type TreeId,
 } from '../build';
 import type { SaveState } from '../savedBuild';
+import { GuideSpot } from './GuideSpot';
 import { SheetHead } from './SheetHead';
 import { ToolSheet } from './ToolSheet';
 import land from './land.module.css';
@@ -19,6 +20,7 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import styles from './build.module.css';
 
 const GUIDE_SEEN_KEY = 'screener-build-guide-seen';
+const MAP_GUIDE_SEEN_KEY = 'screener-land-guide-seen';
 const SLOT_X = { left: 25, center: 50, right: 75 } as const;
 const TIER_TOP = { 1: 0, 2: 128, 3: 256 } as const;
 const CANVAS_HEIGHT = 324;
@@ -185,9 +187,10 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         onSharePathChange(sharePath);
         return () => onSharePathChange(undefined);
     }, [onSharePathChange, sharePath]);
+    const guideSeenKey = map ? MAP_GUIDE_SEEN_KEY : GUIDE_SEEN_KEY;
     const showGuideOnce = useCallback((node: HTMLElement | null) => {
-        if (node && (guideEveryVisit || !localStorage.getItem(GUIDE_SEEN_KEY))) setGuideStep(0);
-    }, [guideEveryVisit, setGuideStep]);
+        if (node && (guideEveryVisit || !localStorage.getItem(guideSeenKey))) setGuideStep(0);
+    }, [guideEveryVisit, guideSeenKey, setGuideStep]);
     const scrollTarget = useRef<number | null>(null);
     const treeFromScroll = useRef(false);
     const bindTrees = useCallback((node: HTMLDivElement | null) => {
@@ -242,8 +245,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
     const askReset = editor?.onReset && spent > 0 ? () => setResetting(true) : undefined;
-    const closeGuide = () => { localStorage.setItem(GUIDE_SEEN_KEY, '1'); setGuideStep(null); };
-    const spot = (step: number) => guideStep === step ? styles.spot : undefined;
+    const closeGuide = () => { localStorage.setItem(guideSeenKey, '1'); setGuideStep(null); };
+    const spot = (step: number) => !map && guideStep === step ? styles.spot : undefined;
     const scrollToSpot = useCallback((node: HTMLElement | null) => {
         node?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }, []);
@@ -277,17 +280,19 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </span>
     </>;
     const marketCounts = marketCountFor?.(build);
+    const counted = marketCounts ? marketCounts.every(market => market.count !== null) : count !== null;
+    const guideReady = map ? counted && spent === 0 && !editor?.blocked : !editor;
     const applyCount = applyCountText(t, locale, count, marketCounts);
     const counts = marketCounts
-        ? <div className={styles.counts} aria-live="polite">
+        ? <div data-guide-result className={styles.counts} aria-live="polite">
             {marketCounts.map(market => <p key={market.label} className={styles.count}>{market.label}{market.date && <small> · {market.date}</small>}<b className="tabular-nums">{shownCount(market.count)}</b></p>)}
         </div>
-        : <p className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
+        : <p data-guide-result className={styles.count} aria-live="polite">{countLabel ?? t('count')}<b className="tabular-nums">{shownCount(count)}</b></p>;
 
     const shareButton = <button type="button" className="service-button min-h-11 shrink-0 whitespace-nowrap px-3 text-sm font-semibold" disabled={overBudget || editor?.blocked} onClick={() => void share()}><span>{copied ? t('copied') : t('share')}</span></button>;
 
     return <section ref={bindSection} aria-label={t('title')} className={styles.build} data-discovery={editor ? true : undefined} data-map={map ? true : undefined} data-activation={activation ? true : undefined}>
-        {!editor && <span ref={showGuideOnce} hidden />}
+        {guideReady && <span ref={showGuideOnce} hidden />}
         <header className={styles.head}>
             <h2 className={styles.title}>{t('title')}</h2>
             {!map && (pointsDetail
@@ -297,7 +302,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </header>
         {keystone?.(askReset)}
 
-        {map ? <div ref={guideStep === 1 ? scrollToSpot : undefined} className={`${styles.map} ${spot(1) ?? ''}`}>{map(askReset)}</div> : <>
+        {map ? <div className={styles.map}>{map(askReset)}</div> : <>
         <div role="tablist" aria-label={t('treeTabs')} className={styles.tabs}>
             {trees.map(id => <button key={id} type="button" role="tab" aria-selected={tree === id}
                 aria-controls={`build-tree-${id}`} onClick={() => { if (activation && id !== tree) setSelected(null); setTree(id); }} className={styles.tab}>
@@ -387,7 +392,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingHead || undefined} role={pendingHead ? 'group' : undefined} aria-labelledby={pendingHead ? 'land-title' : undefined} className={`${styles.result} ${pendingHead ? land.panel : ''} ${spot(2) ?? ''}`}>
+        <div ref={!map && guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingHead || undefined} role={pendingHead ? 'group' : undefined} aria-labelledby={pendingHead ? 'land-title' : undefined} className={`${styles.result} ${pendingHead ? land.panel : ''} ${spot(2) ?? ''}`}>
             {pendingHead}
             <div className={map ? `${styles.summary} ${land.panel}` : styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
@@ -408,7 +413,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     : counts}
                 {!map && shareButton}
                 <button type="button" className="service-button min-h-11 min-w-0 flex-1 break-keep bg-brand px-3 text-sm font-semibold leading-tight text-brand-on" disabled={count === null || overBudget || editor?.blocked} aria-disabled={!!applyState || undefined} data-state={applyState}
-                    onClick={() => !applyState && onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <span aria-live="polite"><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span className={styles.applyCount}>{applyLabel ?? applyCount}</span></span> : applyLabel ?? t('apply')}</button>
+                    onClick={() => !applyState && onApply(build, buildFilters(editor ? EMPTY_BUILD : build, country))}>{map ? <span aria-live="polite"><span className={styles.applyWide}>{applyLabel ?? t('apply')}</span><span data-guide-result={applyLabel ? undefined : ''} className={styles.applyCount}>{applyLabel ?? applyCount}</span></span> : applyLabel ?? t('apply')}</button>
             </div>}
         </div>
 
@@ -529,8 +534,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
             </div>
         </ToolSheet>}
 
-        {guideStep !== null && <>
-            <div className={styles.guideDim} aria-hidden="true" />
+        {guideStep !== null && (!map || guideReady) && <>
+            {map ? <GuideSpot step={guideStep} /> : <div className={styles.guideDim} aria-hidden="true" />}
             <div role="dialog" aria-modal="true" aria-labelledby="build-guide-title" className={styles.coach} data-place={guideStep === 2 ? 'top' : 'bottom'}>
                 <p className={styles.coachStep}>{guideStep + 1} / {BUILD_GUIDE.length}<span>{t('guide')}</span></p>
                 <h3 id="build-guide-title">{t(`guide${BUILD_GUIDE[guideStep]}Title`)}</h3>

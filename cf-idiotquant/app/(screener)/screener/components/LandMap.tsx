@@ -324,7 +324,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 <g aria-hidden="true">
-                    {named.map(label => <text key={label.id} x={label.x} y={label.y} data-state={label.state}>
+                    {named.map(label => <text key={label.id} x={label.x} y={label.y} data-name={label.id} data-state={label.state}>
                         {label.text}{!!label.drop && <tspan x={label.x} dy={LABEL_LINE}>−{label.drop.toLocaleString()}</tspan>}
                     </text>)}
                     {badges.map(badge => <g key={badge.id} data-badge={badge.kind}>

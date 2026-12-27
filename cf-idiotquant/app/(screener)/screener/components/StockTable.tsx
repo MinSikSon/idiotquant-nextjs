@@ -60,17 +60,17 @@ export function LiveStocks({ t, markets, size, disabled, changes, onOpen, onShow
     const top = { ...market, stocks: market.stocks.slice(0, size) };
     const count = top.stocks.length;
     const totalOf = ({ total }: PreviewMarket) => total === null ? '—' : total.toLocaleString(locale);
-    if (changes) return changes.length > 0 && <section className={styles.live} aria-label={t('previewAfter')}>
-        <div role={changes.length > 1 ? 'group' : undefined} aria-label={changes.length > 1 ? t('stockMarket') : undefined} className={styles.changes}>{changes.map(({ label, before, after }) => {
+    if (changes) return (changes.length > 1 || changes.length > 0 && market.replacing) && <section className={styles.live} aria-label={t('previewAfter')}>
+        {changes.length > 1 && <div role="group" aria-label={t('stockMarket')} className={styles.changes}>{changes.map(({ label, before, after }) => {
             const words = <>{label} {before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: after })}</b></>;
             const target = markets.find(item => item.label === label);
-            return changes.length > 1 && target
+            return target
                 ? <button key={label} type="button" aria-pressed={target === market} onClick={() => setChosen(target.country)}>{words}</button>
                 : <p key={label} aria-live="polite">{words}</p>;
-        })}</div>
+        })}</div>}
         {market.replacing && (count > 0 ? <StockTable t={t} market={top} onOpen={onOpen} /> : <p className={styles.empty}>{t('previewEmpty')}</p>)}
     </section>;
-    if (!open) return <button type="button" aria-expanded={false} className={`tabular-nums ${land.woodKey} ${styles.peek}`} onClick={() => setOpen(true)}>
+    if (!open) return <button type="button" aria-expanded={false} data-guide-result className={`tabular-nums ${land.woodKey} ${styles.peek}`} onClick={() => setOpen(true)}>
         {markets.length > 1 ? markets.map(item => `${item.label} ${totalOf(item)}`).join(' · ') : t('livePeek', { count: totalOf(market) })}
         <ChevronUp size={18} aria-hidden="true" />
     </button>;

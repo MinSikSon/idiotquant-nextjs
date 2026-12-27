@@ -4,12 +4,15 @@ type Country = 'KR' | 'US';
 export type BuildTranslate = (key: string, values?: Record<string, string | number>) => string;
 
 const COUNTRY_LEVELS = new Set<ConditionId>(['mktcap', 'liquid']);
+const PERCENT_DESCRIPTIONS = new Set<ConditionId>(['ncav']);
 
 export function buildWords(t: BuildTranslate, country: Country) {
     const skillName = (id: ConditionId) => t(`skills.${id}.name`);
     const icon = (id: ConditionId) => t(`skills.${id}.icon`);
+    const skillDesc = (id: ConditionId) => t(`skills.${id}.desc`);
+    const levelValue = (skill: Skill<ConditionId>, index: number) => Object.values(skill.levels(country)[index].patch).find(item => typeof item === 'number');
     const levelLabel = (skill: Skill<ConditionId>, index: number) => {
-        const value = Object.values(skill.levels(country)[index].patch).find(item => typeof item === 'number');
+        const value = levelValue(skill, index);
         const key = COUNTRY_LEVELS.has(skill.id) ? `skills.${skill.id}.level${country}`
             : value === undefined && skill.levels(country).length > 1 ? `skills.${skill.id}.level${index + 1}` : `skills.${skill.id}.level`;
         return t(key, value === undefined ? undefined : { value, billions: value / 10 });
@@ -25,7 +28,9 @@ export function buildWords(t: BuildTranslate, country: Country) {
         tree: (id: TreeId) => ({ label: t(`trees.${id}.label`), desc: t(`trees.${id}.desc`) }),
         icon,
         skillName,
-        skillDesc: (id: ConditionId) => t(`skills.${id}.desc`),
+        skillDesc,
+        levelDesc: (skill: Skill<ConditionId>, index: number) => PERCENT_DESCRIPTIONS.has(skill.id)
+            ? t(`skills.${skill.id}.levelDesc`, { percent: Math.round(levelValue(skill, index)! * 100) }) : skillDesc(skill.id),
         levelLabel,
         requirement,
         reasons,

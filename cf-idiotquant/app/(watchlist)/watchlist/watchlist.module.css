@@ -11,7 +11,8 @@
 .axis { height: 1.4rem; font-size: .75rem; color: var(--service-muted); }
 .map[data-ranked] :is(.axis, .row) { grid-template-columns: 1.6rem 6rem minmax(0, 1fr) 3.75rem; }
 .map[data-ranked] :is(.ticks, .reason) { grid-column-start: 3; }
-.ticks { container-type: inline-size; position: relative; grid-column: 2; height: 1.2rem; line-height: 1.2rem; }
+.axisGap { grid-row: 1; grid-column: -2; justify-self: end; color: var(--service-ink); font-weight: 700; white-space: nowrap; }
+.ticks { grid-row: 1; container-type: inline-size; position: relative; grid-column: 2; height: 1.2rem; line-height: 1.2rem; }
 .ticks span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
 .ticks span:first-child { transform: none; }
 .groupTitle { display: flex; justify-content: space-between; padding: .1rem .75rem; border-top: 1px solid var(--service-line); background: var(--service-soft); font-size: .9375rem; font-weight: 700; }

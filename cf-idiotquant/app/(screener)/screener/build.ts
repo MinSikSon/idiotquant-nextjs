@@ -51,7 +51,7 @@ export const SKILLS: readonly Skill[] = [
     { id: 'per', tree: 'value', tier: 2, slot: 'left', icon: 'PER', name: '이익 대비 싼 값', desc: '버는 돈에 비해 주가가 낮은 회사만 남깁니다.', requires: { id: 'pbr', level: 1 },
         levels: fixed([15, 10, 5].map(v => ({ label: `PER ${v}배 이하`, patch: { maxPer: v }, tag: '저PER' }))),
         rank: { value: row => positive(safeNum(row.per)), better: 'low' } },
-    { id: 'ncav', tree: 'value', tier: 3, slot: 'center', icon: 'NCAV', name: '청산가치 이하', desc: '유동자산에서 부채를 뺀 값보다 시가총액이 작은 회사를 찾습니다.', requires: { id: 'pbr', level: 2 },
+    { id: 'ncav', tree: 'value', tier: 3, slot: 'center', icon: 'NCAV', name: '청산가치 이하', desc: '유동자산에서 부채를 뺀 값이 시가총액에 비해 큰 회사를 찾습니다.', requires: { id: 'pbr', level: 2 },
         levels: fixed([0.7, 1.0, 1.5].map(v => ({ label: `NCAV 비율 ${v} 이상`, patch: { minNcav: v }, tag: '청산가치' }))),
         rank: { value: row => safeNum(row.ncav_ratio), better: 'high' } },
     { id: 'profit', tree: 'quality', tier: 1, slot: 'center', icon: '흑자', name: '흑자 기업만', desc: '주당순이익이 0보다 큰 회사만 남깁니다.',

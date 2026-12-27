@@ -164,6 +164,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 
 .guideDim { background: rgb(var(--service-ink-rgb) / 55%); }
+.build[data-map] .guideDim { overflow: hidden; background: rgb(8 9 12 / 70%); }
+.build[data-map] .guideDim[data-spot] { background: none; }
+.guideDim i { position: absolute; outline: 2px solid #f2c45e; box-shadow: 0 0 0 200vmax rgb(8 9 12 / 70%); }
 .spot { position: relative; z-index: 61; outline: 2.5px dashed var(--build-on); outline-offset: 4px; background-color: var(--build-paper); }
 .result.spot { border-radius: 12px; }
 .map.spot { border-radius: 12px; }
@@ -424,7 +427,8 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .result[data-docked] .landInfo > * { grid-column: 1 / -1; }
   .result[data-docked] .landInfo h3 { grid-area: 1 / 1; }
   .result[data-docked] .landInfo .landReward { grid-area: 1 / 2; align-self: center; }
-  .result[data-docked] :is(.landDesc, .landDropped) { display: none; }
+  .result[data-docked] .landDropped { display: none; }
+  .result[data-docked] .landDesc { font-size: .875rem; line-height: 1.5; }
   .result[data-docked] .takeActions { padding: 4px 12px 12px; }
   .takeActions > :last-child { flex: 1; }
   .applyCount { display: inline; }
@@ -455,6 +459,16 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 }
 .build[data-map] .sheet { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .build[data-map] .sheet { border-width: 3px; border-radius: 0; }
+.build[data-map] .coach { --build-ink: #5c2a24; --build-muted: #7c4a2c; --build-on: #f2c45e; --build-on-ink: #5c2a24; --build-line: #c8844c; border: 2px solid #8a3c0c; border-radius: 0; background: #ffcf9c; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; word-break: keep-all; }
+.build[data-map] .coachDots i[data-on="true"] { background: var(--build-ink); }
+.build[data-map] .coachNext { border: 2px solid #151515; border-radius: 0; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; animation-name: coachShinePixel; }
+.build[data-map] .coachNext::before { border-radius: 0; }
+@keyframes coachShinePixel {
+  0%, 30% { background-position: 120% 0; }
+  55% { translate: 0 -2.5px; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 4.5px 0 #151515; }
+  75%, 100% { background-position: -20% 0; }
+}
+@media (max-width: 767px) { .build[data-map] .coach[data-place="bottom"] { bottom: calc(var(--tool-row) + 12px + var(--mobile-bottom-inset, 0px)); } }
 @media (max-width: 767px) { .build[data-map] .sheet { border-width: 3px 0 0; } }
 @media (max-width: 359px) {
   .landHeader small { display: none; }
