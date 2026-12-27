@@ -25,6 +25,7 @@ import { WoodSheet, showFromRow } from './WoodSheet';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { filling, TimeBar } from './TimeBar';
 import { durationText, useForge, usePastWait } from './useForge';
+import { useHydrated } from './useHydrated';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
@@ -59,7 +60,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     onSettled: () => void;
 }) {
     const t = useTranslations('expedition');
-    const header = useMobilePageHeader(), mobile = useMobileViewport();
+    const hydrated = useHydrated(), header = useMobilePageHeader(), mobile = useMobileViewport();
     const { name: buildName, conditions } = useRecipeText(country, recipe);
     const { result, retry } = useClientQuery(userId ? loadExpedition : null, userId ?? '');
     const { forge, leavePast } = useForge(userId), gear = forge?.gear ?? {}, past = usePastWait(forge);
@@ -76,8 +77,8 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const trip = state?.trip ?? null, journals = state?.journals ?? [];
     const headline = trip && (trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'));
     const journal = view.kind === 'journal' ? journals.find(item => item.id === view.id) : undefined;
-    const sword = swordImage(heroSword(attendance?.level ?? 1).level);
-    const traveler = (portrait: string): Traveler => ({ portrait, sword });
+    const sword = () => swordImage(heroSword(attendance?.level ?? 1).level);
+    const traveler = (portrait: string): Traveler => ({ portrait, sword: sword() });
     const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US', destination = pastOpen ? chosen : 'future';
     const awake = empty ? t('past.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.blocked') : null;
 
@@ -152,7 +153,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         if (view.kind === 'album') return { title: t('tabs.album'), tab: 'album', body: <Album journals={journals} blocked={wearing.blocked} onWear={wear} /> };
         return { ...now(), tab: 'now' };
     };
-    const travelling = open && view.kind === 'past', shown = open && !travelling ? page() : null;
+    const travelling = open && view.kind === 'past', shown = hydrated && open && !travelling ? page() : null;
 
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
@@ -166,7 +167,7 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             {trip && !trip.home ? <span className={screenerStyles.tripDays} role="img" aria-label={t('remaining', { days: trip.days - trip.day })}>{Array.from({ length: trip.days }, (_, day) => <i key={day} data-gone={day < trip.day || undefined} />)}</span>
                 : <span>{t(trip ? 'receive' : 'prepare')}</span>}
         </button>, header.infoTarget)}
-        {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword} onLeave={leavePast} onClose={close} onFinish={() => show({ kind: 'now' })} />}
+        {travelling && <PastTrip code={build.code} buildName={buildName} conditions={conditions} hero={geared(recipe, gear)} sword={sword()} onLeave={leavePast} onClose={close} onFinish={() => show({ kind: 'now' })} />}
         {shown && <WoodSheet tall={!!userId} tabsBeside={!!shown.tab} label={shown.title} closeLabel={t('close')} onClose={close} footer={shown.footer}
             tabs={shown.tab && <div role="tablist" className={land.sheetTabs}>
                 {(userId ? ['now', 'album', 'mail'] as const : ['now', 'mail'] as const).map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === shown.tab} onClick={() => show({ kind: tab })}>{t(`tabs.${tab}`)}</button>)}

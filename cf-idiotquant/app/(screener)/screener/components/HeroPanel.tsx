@@ -61,7 +61,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         </li>;
     })}</ul>;
 
-    const inventory = <>
+    const inventory = () => <>
         <div className={styles.doll}>
             <div className={styles.stage}>
                 <strong>{t(`hero.forms.${form}`)}</strong>
@@ -119,7 +119,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
             <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
         </button>
         {open && <WoodSheet label={t('hero.title')} closeLabel={t('close')} onClose={close}>
-            {inventory}
+            {inventory()}
         </WoodSheet>}
     </>;
 }
