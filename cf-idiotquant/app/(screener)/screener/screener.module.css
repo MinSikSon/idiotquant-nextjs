@@ -714,7 +714,6 @@
     gap: 8px;
     margin-bottom: 10px;
 }
-.heroToggle em { position: absolute; top: -8px; left: 34px; padding: 0 6px; border-radius: 999px; background: var(--service-ink); color: var(--service-panel); font-size: .6875rem; font-style: normal; line-height: 1.125rem; }
 .marketSelect, .tripCell { border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
 .marketSelect { display: flex; align-items: flex-end; gap: 4px; height: 100%; padding: 0 10px 6px 0; font-size: 1.0625rem; line-height: 20px; }
 .marketSelect svg { margin-bottom: 1px; }
@@ -767,9 +766,15 @@
 .forgeToggle em { position: absolute; top: -8px; right: -6px; min-width: 20px; padding: 0 5px; background: #dc2626; color: #fff; font-size: .75rem; font-style: normal; line-height: 18px; text-align: center; }
 .ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
 .heroToggle { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--service-ink); font-weight: 750; }
-.heroBag, .discoveryPage[data-map] .toolIcon { display: grid; width: 48px; height: 44px; place-items: center; border: 2px solid #151515; border-radius: 0; background: var(--service-action); color: var(--service-action-ink); box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
+.toggleFace { flex: none; width: 46px; height: 46px; overflow: hidden; border: 2px solid #8a3c0c; background: #8cc8f0; }
+.toggleFace img { display: block; width: 56px; max-width: none; margin: -5px 0 0 -7px; image-rendering: pixelated; }
+.toggleGear { display: grid; grid-template-columns: repeat(4, clamp(22px, 6.2vw, 25px)); gap: 2px; }
+.toggleGear span { display: grid; height: 22px; place-items: center; border: 2px solid #c8844c; background: #e4ac78; }
+.toggleGear img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
+.toggleGear [data-worn] { border-color: #e8842c; background: #fff4dc; }
+.toggleGear span:not([data-worn]) img { filter: grayscale(1); opacity: .45; }
+.discoveryPage[data-map] .toolIcon { display: grid; width: 48px; height: 44px; place-items: center; border: 2px solid #151515; border-radius: 0; background: var(--service-action); color: var(--service-action-ink); box-shadow: inset -2px -3px 0 rgb(0 0 0 / 22%), inset 2px 2px 0 rgb(255 255 255 / 45%), 0 2px 0 #151515; }
 .discoveryPage[data-map] .expeditionToggle[aria-expanded="true"] .toolIcon { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
-.heroBag img { width: 30px; image-rendering: pixelated; }
 .ticketIcon { display: grid; width: 52px; height: 44px; place-items: center; background: var(--service-action); color: var(--service-action-ink); mask: radial-gradient(circle at left center, transparent 0 4px, #000 4.5px) left / 51% 100% no-repeat, radial-gradient(circle at right center, transparent 0 4px, #000 4.5px) right / 51% 100% no-repeat; border-radius: 7px; }
 .ticketToggle b { padding: 2px 6px; border-radius: 999px; background: var(--service-panel); color: var(--service-ink); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .ticketDialog { border: 0; background: transparent; color: var(--service-ink); padding: 0; max-width: min(100vw, 440px); max-height: 90dvh; width: 100%; margin: auto; }
@@ -847,7 +852,7 @@
     .ticketToggle { right: 0; min-height: 44px; }
     .expeditionToggle { right: 58px; }
     .forgeToggle { right: 116px; }
-    .ticketToggleLabel, .heroToggleLabel, .forgeLabel { display: none; }
+    .ticketToggleLabel, .forgeLabel { display: none; }
     .heroToggle { right: 0; }
     .ticketIcon { padding-bottom: 14px; }
     .ticketIcon svg { width: 20px; height: 20px; }
@@ -862,16 +867,16 @@
     .discoveryToolbar { margin-bottom: 8px; padding: 0 72px 0 12px; }
     .ticketToggle { right: 12px; }
     .discoveryPage[data-map] { --tool-row: 58px; }
-    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle) { inset: auto auto 0 0; display: grid; align-content: center; justify-items: center; gap: 3px; width: 33.334%; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; border-left: 2px solid #8a3c0c; border-radius: 0; color: #5c2a24; font-family: "Galmuri11", var(--font-sans); font-size: .8125rem; line-height: 1.3; }
+    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle) { inset: auto auto 0 0; display: grid; align-content: center; justify-items: center; gap: 3px; width: 27%; min-width: 0; height: calc(var(--tool-row) - 3px); min-height: 0; border-left: 2px solid #8a3c0c; border-radius: 0; color: #5c2a24; font-family: "Galmuri11", var(--font-sans); font-size: .8125rem; line-height: 1.3; }
     .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle):active { background: #e4ac78; }
     .discoveryPage[data-map] .expeditionToggle[aria-expanded="true"] { background: var(--service-action); color: var(--service-action-ink); }
-    .discoveryPage[data-map] .heroToggle { border-left: 0; }
-    .discoveryPage[data-map] .forgeToggle { left: 33.333%; }
-    .discoveryPage[data-map] .expeditionToggle { left: 66.667%; }
-    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle, .expeditionToggle) em { top: 4px; right: 6px; left: auto; border-radius: 0; }
-    .discoveryPage[data-map] :is(.heroBag, .toolIcon) { width: 26px; height: 24px; border: 0; background: none; box-shadow: none; color: inherit; }
+    .discoveryPage[data-map] .heroToggle { display: flex; justify-content: center; gap: 7px; width: 46%; border-left: 0; }
+    .discoveryPage[data-map] .forgeToggle { left: 46%; }
+    .discoveryPage[data-map] .expeditionToggle { left: 73%; }
+    .discoveryPage[data-map] :is(.forgeToggle, .expeditionToggle) em { top: 4px; right: 6px; left: auto; border-radius: 0; }
+    .discoveryPage[data-map] .toolIcon { width: 26px; height: 24px; border: 0; background: none; box-shadow: none; color: inherit; }
     .discoveryPage[data-map] .expeditionToggle[aria-expanded="true"] .toolIcon { translate: none; box-shadow: none; }
-    .discoveryPage[data-map] :is(.heroToggleLabel, .forgeLabel), .toolLabel { display: block; }
+    .discoveryPage[data-map] .forgeLabel, .toolLabel { display: block; }
 }
 @media (max-width: 359px) {
     .discoveryMarkets { gap: 4px; }
@@ -913,7 +918,7 @@
     .discoveryPage[data-map] :is(.discoveryRewards, .heroToggle, .expeditionToggle) { display: none; }
     .tripCell { padding-inline: 20px; }
     .tripDays i { width: 20px; }
-    .discoveryPage[data-map] :is(.forgeLabel, .heroToggleLabel) { display: block; }
+    .discoveryPage[data-map] .forgeLabel { display: block; }
     .discoveryPage[data-map] .discoveryPreview { grid-area: 1 / 3 / 5 / 4; display: flex; flex-direction: column; height: 100%; min-height: 0; }
     .discoveryPage[data-map] .previewCard { --stock-row: clamp(34px, 5.2dvh, 44px); display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
     .discoveryPage[data-map] .previewCard > * { flex-shrink: 0; }
@@ -930,9 +935,9 @@
     .discoveryPage[data-map] .previewActions { position: sticky; bottom: -14px; margin-bottom: -14px; padding-bottom: 14px; background: inherit; }
     .discoveryPage[data-results] :is(.heroToggle, .forgeToggle) { visibility: hidden; }
     .discoveryPage[data-map] :is(.heroToggle, .forgeToggle) { position: relative; inset: auto; z-index: auto; grid-area: 3 / 1; align-self: stretch; justify-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(50% - 6px); min-height: 48px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
-    .discoveryPage[data-map] .heroToggle { justify-self: start; }
+    .discoveryPage[data-map] .heroToggle { justify-self: start; width: calc(56% - 6px); min-height: 58px; padding: 0 6px; }
+    .discoveryPage[data-map] .forgeToggle { width: calc(44% - 6px); }
     .discoveryPage[data-map] .heroToggle:active { translate: 0 3px; box-shadow: none; }
-    .discoveryPage[data-map] .heroBag { width: 30px; height: 24px; border: 0; background: none; box-shadow: none; color: inherit; }
 }
 .discoveryPreview h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: .9375rem; font-weight: 700; }
 .discoveryPreview h2 b { font-size: 1.625rem; line-height: 1; }

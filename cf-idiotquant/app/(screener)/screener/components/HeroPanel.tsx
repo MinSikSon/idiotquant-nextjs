@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
-import { bagImage, gearGlowImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
+import { gearGlowImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
 import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, TIERS, HERO_SKILLS, heroStance, heroSword, gearRank, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { swordSaving } from '../land/forge';
@@ -15,6 +15,7 @@ import { forgeSkillName } from './LandFinds';
 import { SwordStage } from './SwordStage';
 import { durationText, openForge, useForge } from './useForge';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
+import { useHydrated } from './useHydrated';
 import { useWideScreen } from './useWideScreen';
 import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
@@ -34,7 +35,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     land: LandId;
 } & RewardSources) {
     const t = useDiscoveryText();
-    const wide = useWideScreen();
+    const wide = useWideScreen(), hydrated = useHydrated();
     const [open, setOpen] = useState(false);
     const [selected, setSelected] = useState<Selected | null>(null);
     const { forge } = useForge(userId);
@@ -105,28 +106,25 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         </details>
     </>;
 
+    const face = hydrated && <img alt="" src={gearedImage(form, forge?.gear ?? {})} />;
+    const gear = skills.map(({ id }) => <span key={id} data-worn={forge?.gear[id] !== undefined || undefined}>{hydrated && <img alt="" src={gearImage(id, forge?.gear[id] ?? 0)} />}</span>);
+
     return <>
-        {wide && <button type="button" className={`${styles.heroCard} ${screenerStyles.heroDock}`} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <span className={styles.heroFace}><img alt="" src={gearedImage(form, forge?.gear ?? {})} /></span>
+        {wide ? <button type="button" className={`${styles.heroCard} ${screenerStyles.heroDock}`} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <span className={styles.heroFace}>{face}</span>
             <span className={styles.heroText}><strong>{t(`hero.forms.${form}`)}</strong><span>{t('hero.title')}<ChevronRight size={16} aria-hidden="true" /></span></span>
-            <span className={styles.heroGear}>{skills.map(({ id }) => <span key={id} data-worn={forge?.gear[id] !== undefined || undefined}><img alt="" src={gearImage(id, forge?.gear[id] ?? 0)} /></span>)}</span>
+            <span className={styles.heroGear}>{gear}</span>
+        </button> : <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <span className={screenerStyles.toggleFace}>{face}</span><span className={screenerStyles.toggleGear}>{gear}</span>
         </button>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">
             <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>
             <RewardGoals rewards={rewards} {...sources} />
         </section>
-        <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <HeroBag /><span className={screenerStyles.heroToggleLabel}>{t('hero.short')}</span>{found.length > 0 && <em aria-hidden="true">{found.length}</em>}
-        </button>
         {open && <WoodSheet label={t('hero.title')} closeLabel={t('close')} onClose={close}>
             {inventory()}
         </WoodSheet>}
     </>;
-}
-
-function HeroBag() {
-    const [bag, setBag] = useState<string>();
-    return <span className={screenerStyles.heroBag} ref={node => { if (node && !bag) setBag(bagImage()); }}>{bag && <img alt="" src={bag} />}</span>;
 }
 
 function NextSword({ accountLevel }: { accountLevel: number }) {
