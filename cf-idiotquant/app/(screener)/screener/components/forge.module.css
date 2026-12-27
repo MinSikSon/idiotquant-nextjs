@@ -89,3 +89,9 @@
 @keyframes pop { 0% { scale: .6; } 60% { scale: 1.25; } 100% { scale: 1; } }
 @keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -4px 0; } }
 @media (prefers-reduced-motion: reduce) { .find > span, .show canvas { animation: none !important; } }
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
+  .gears { float: left; width: 47%; margin: 0; }
+  .gear { height: 92px; }
+  .bench { margin: 0 0 0 calc(47% + 16px); }
+  .folds { clear: both; padding-top: 6px; }
+}

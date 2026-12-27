@@ -891,28 +891,45 @@
     .discoverySide { position: sticky; top: calc(var(--navigation-h, 56px) + 12px); margin-top: 0; }
     .discoveryPreview { display: block; }
 }
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
     .page .discoveryPage[data-map] { max-width: none; padding: 12px 16px; }
     .discoveryPage[data-map] .discoveryLayout {
         --build-side: clamp(280px, 20vw, 380px);
-        position: relative; grid-template: auto auto minmax(0, 1fr) auto auto / var(--build-side) minmax(0, 1fr) clamp(320px, 22vw, 420px);
+        position: relative; display: grid; align-items: start; grid-template: auto auto minmax(0, 1fr) auto auto / var(--build-side) minmax(0, 1fr) clamp(320px, 22vw, 420px);
         gap: 12px 16px; height: calc(100dvh - var(--navigation-h, 48px) - var(--admin-row, 0px) - 24px); min-height: 600px;
     }
+    .discoveryPage[data-map] .discoveryLayout > * { width: 100%; min-width: 0; }
     .discoveryPage[data-map] .discoverySide { display: contents; }
-    .discoveryPage[data-map] .discoveryToolbar { grid-area: 1 / 1; margin: 0; }
+    .discoveryPage[data-map] .discoveryToolbar { grid-area: 1 / 1; margin: 0; padding: 0; }
     .discoveryPage[data-map] .heroDock { grid-area: 4 / 1 / 6 / 2; align-self: end; margin-bottom: 56px; }
-    .discoveryPage[data-map] .forgeToggle { position: relative; grid-area: 4 / 1 / 6 / 2; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
+    .discoveryPage[data-map] .forgeToggle { position: relative; inset: auto; z-index: auto; grid-area: 4 / 1 / 6 / 2; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
     .discoveryPage[data-map] .forgeToggle:active { translate: 0 3px; box-shadow: none; }
     .discoveryPage[data-map] .forgeToggle .toolIcon { width: 30px; height: 24px; background: none; }
     .discoveryPage[data-map] :is(.discoveryRewards, .heroToggle) { display: none; }
-    .discoveryPage[data-map] .expeditionToggle { grid-area: 1 / 1; place-self: center end; }
+    .discoveryPage[data-map] :is(.forgeLabel, .heroToggleLabel) { display: block; }
+    .discoveryPage[data-map] .expeditionToggle { position: relative; inset: auto; z-index: auto; grid-area: 1 / 1; place-self: center end; }
     .discoveryPage[data-map] .expeditionToggle, .discoveryPage[data-map] .expeditionToggle .toolIcon { width: 44px; min-width: 0; }
     .discoveryPage[data-map] .discoveryMarkets button { padding-inline: 10px; }
     .discoveryPage[data-map] .discoveryPreview { grid-area: 1 / 3 / 5 / 4; display: flex; flex-direction: column; height: 100%; min-height: 0; }
     .discoveryPage[data-map] .previewCard { --stock-row: clamp(34px, 5.2dvh, 44px); display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
     .discoveryPage[data-map] .previewCard > * { flex-shrink: 0; }
     .discoveryPage[data-results] .discoveryPreview { visibility: hidden; }
-    .discoveryPage:not([data-map]) .discoveryToolbar { grid-column: 1 / -1; }
+}
+@media (min-width: 1280px) { .discoveryPage:not([data-map]) .discoveryToolbar { grid-column: 1 / -1; } }
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .discoveryPage[data-map] .discoveryLayout { grid-template-columns: 248px minmax(0, 1fr) 300px; gap: 10px 12px; min-height: 540px; }
+    .discoveryPage[data-results] :is(.heroDock, .forgeToggle) { visibility: hidden; }
+}
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
+    .discoveryPage[data-map] .discoveryLayout { grid-template: 44px minmax(0, 1fr) minmax(0, 340px) auto / repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 780px; }
+    .discoveryPage[data-map] :is(.discoveryToolbar, .expeditionToggle) { grid-area: 1 / 1 / 2 / 3; }
+    .discoveryPage[data-map] .discoveryPreview { grid-area: 3 / 2; }
+    .discoveryPage[data-map] .previewActions { position: sticky; bottom: -14px; margin-bottom: -14px; padding-bottom: 14px; background: inherit; }
+    .discoveryPage[data-results] :is(.heroToggle, .forgeToggle) { visibility: hidden; }
+    .discoveryPage[data-map] :is(.heroToggle, .forgeToggle) { position: relative; inset: auto; z-index: auto; grid-area: 4 / 1; align-self: stretch; justify-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(50% - 6px); min-height: 48px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
+    .discoveryPage[data-map] .heroToggle { justify-self: start; }
+    .discoveryPage[data-map] .heroToggle:active { translate: 0 3px; box-shadow: none; }
+    .discoveryPage[data-map] .heroBag { width: 30px; height: 24px; border: 0; background: none; box-shadow: none; color: inherit; }
 }
 .discoveryPreview h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: .9375rem; font-weight: 700; }
 .discoveryPreview h2 b { font-size: 1.625rem; line-height: 1; }

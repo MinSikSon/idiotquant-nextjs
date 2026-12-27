@@ -436,7 +436,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .applyCount { display: inline; }
 }
 @media (min-width: 768px) { .build[data-map] { padding: 0; border: 0; background: none; } }
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
   .build[data-map], .build[data-map] .result { display: contents; }
   .build[data-map] .points { --build-muted: #7c4a2c; --build-on-ink: #9a2f06; }
   .build[data-map] .pointsReset:not(:disabled) { background: #fffef6; color: #151515; }
@@ -452,6 +452,22 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map] .bar { grid-area: 5 / 3; }
   [data-results] .build[data-map] :is(.map, .bar) { visibility: hidden; }
   .build[data-map] .bar :is(.count, .counts) { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .build[data-map] .summary li { font-size: .8125rem; }
+  .build[data-map] .summary li button:first-child { gap: 6px; }
+  .build[data-map] .summary li img { width: 26px; }
+  .build[data-map] .summary li [role="switch"] { width: 56px; }
+  .build[data-map] .summary .buildName { margin-bottom: 12px; }
+  [data-results] .build[data-map] :is(.summary, .head) { visibility: hidden; }
+}
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
+  .build[data-map] .map { grid-area: 2 / 1 / 3 / 3; }
+  .build[data-map] .summary { grid-area: 3 / 1; height: 100%; }
+  .build[data-map] .buildName { margin-bottom: 14px; }
+  .build[data-map] .head { grid-area: 3 / 1; }
+  .build[data-map] .bar { grid-area: 4 / 2; }
+  [data-results] .build[data-map] :is(.summary, .head) { visibility: hidden; }
 }
 .build[data-map] .sheet { font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .build[data-map] .sheet { border-width: 3px; border-radius: 0; }

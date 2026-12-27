@@ -1451,7 +1451,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         setSaving('saved');
         setTimeout(() => setSaving(undefined), SAVED_SHOWN_MS);
     };
-    const savesFromBar = !trial && (previewVisible || (mobile && !!draftRecipe.progression));
+    const savesFromBar = !trial && (previewVisible || !!draftRecipe.progression);
     const showResults = () => {
         if (bothMarkets) setChoosingMarket(true);
         else applyRecipe();
