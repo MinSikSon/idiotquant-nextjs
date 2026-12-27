@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const WIDE = '(min-width: 1280px)';
+const WIDE = '(min-width: 1280px), (min-width: 1024px) and (orientation: landscape)';
 
 const subscribe = (onChange: () => void) => {
     const query = window.matchMedia(WIDE);

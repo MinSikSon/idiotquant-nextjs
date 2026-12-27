@@ -18,7 +18,7 @@
 .overlay [data-badge="gain"] rect { fill: var(--land-gold); }
 .overlay [data-badge="gain"] text { fill: #151515; }
 .overlay [data-badge="lock"] rect { fill: #2a2a30; }
-.mini { position: absolute; bottom: calc(10px + var(--cover, 0px)); left: 10px; width: 104px; height: 96px; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 0; outline: 2px solid var(--land-ink); background: #0d0e12; box-shadow: none; touch-action: none; }
+.mini { position: absolute; z-index: 2; bottom: calc(10px + var(--cover, 0px)); left: 10px; width: 104px; height: 96px; padding: 0; overflow: hidden; border: 2px solid #fff; border-radius: 0; outline: 2px solid var(--land-ink); background: #0d0e12; box-shadow: none; touch-action: none; }
 .mini[hidden] { display: none; }
 .mini:focus-visible { outline: 3px solid var(--land-gold); }
 .mini canvas { display: block; width: 100%; height: 100%; }
@@ -271,7 +271,7 @@
 .townHead span { text-align: right; }
 .townHead { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 0 2px 6px; color: var(--wood-quiet); font-size: .8125rem; }
 .townRows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.townRows li { display: flex; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
+.townRows li { display: flex; flex-wrap: wrap; border: 2px solid; border-color: var(--wood-edge); background: var(--wood-card); }
 .townRows button { white-space: normal; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
 .townRows button:first-child { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 52px; padding: 5px 0 5px 6px; text-align: left; }
 .townRows button > span { min-width: 0; overflow-wrap: anywhere; }
@@ -284,6 +284,11 @@
 .townRows [aria-checked="true"]::before { background: #48a848; }
 .townRows [aria-checked="true"]::after { translate: 11px 0; }
 .townRows img { flex: none; width: 40px; }
+.values { display: grid; flex-basis: 100%; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 4px; padding: 2px 6px 6px; }
+.townRows .values button { display: block; min-width: 0; min-height: 40px; padding: 0 2px; border: 2px solid #8a3c0c; background: #e4ac78; color: #5c2a24; font-size: .875rem; text-align: center; white-space: nowrap; }
+.townRows .values button:active { background: #fed284; }
+.townRows .values button[aria-pressed="true"] { background: #23752e; color: #fff; }
+.townReset { display: block; min-height: 44px; margin: 14px auto 0; padding: 0 12px; border: 0; background: none; box-shadow: none; color: var(--wood-quiet); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
 .townEmpty { padding: 16px 0 8px; font-size: .9375rem; line-height: 1.6; text-align: center; white-space: pre-line; }
 
 @media (max-width: 767px) {
@@ -299,7 +304,7 @@
   .sheetFooter { padding-bottom: max(10px, var(--mobile-bottom-inset)); }
 }
 @keyframes sheetRise { from { transform: translateY(100%); } }
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
   .map { height: 100%; margin-top: 0; }
   .viewport { height: 100%; }
   .itemToast { grid-area: 1 / 2; }
@@ -317,3 +322,7 @@
   .sheet[data-beside] .sheetBody { padding-block: 0 4px; }
 }
 @media (min-width: 768px) { .sheet[data-beside] { margin: auto 24px 24px auto; } }
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
+  .itemToast { grid-area: 1 / 1 / 2 / 3; }
+  .sheet[data-beside] { width: calc(100vw - 32px); max-width: none; margin: auto 16px 8px; }
+}

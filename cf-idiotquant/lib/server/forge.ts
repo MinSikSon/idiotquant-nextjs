@@ -1,12 +1,12 @@
 import { readDiscoveryCode, recipeNodes } from "@/app/(screener)/screener/discovery";
-import { craftable, emptyMaterials, enhanceCost, enhanceResult, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, RECIPE, TRIP_LOG, tripMain, tripReadyAt, type Enhanced, type ForgeState, type Material } from "@/app/(screener)/screener/land/forge";
+import { craftable, emptyMaterials, enhanceCost, enhanceResult, gearLands, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, readyLands, RECIPE, TRIP_LOG, tripMain, type Enhanced, type ForgeState, type Material, type OwnedForge } from "@/app/(screener)/screener/land/forge";
 import { heroSword, landSkill, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import { readStoredScreenerBuild } from "@/app/(screener)/screener/savedBuild";
 import type { StarNodeId } from "@/app/(screener)/screener/starBuild";
 import { attendanceLevel } from "@/lib/attendance";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
-export type ForgeView = ForgeState & { lands: StarNodeId[] };
+export type ForgeView = OwnedForge;
 export type ForgeFailure = "notReady" | "pastNotReady" | "notOwned" | "short" | "crafted" | "missing" | "maxed" | "busy";
 type Rolls = () => number;
 
@@ -96,10 +96,10 @@ const spendMaterial = (db: ExpeditionDatabase, userId: string, material: Materia
 
 const HAVE = "(SELECT count FROM screener_forge_materials WHERE user_id = ? AND material = ?)";
 
-export async function sendTrips(db: ExpeditionDatabase, userId: string, wanted: StarNodeId[], now = Date.now()): Promise<ForgeView | ForgeFailure> {
+export async function pickMaterials(db: ExpeditionDatabase, userId: string, gears: HeroSkillId[], now = Date.now()): Promise<ForgeView | ForgeFailure> {
     const state = await forgeState(db, userId, now);
-    if (wanted.some(land => !state.lands.includes(land))) return "notOwned";
-    const lands = [...new Set(wanted)].filter(land => tripReadyAt(state, land, landSkill(land)!) <= now);
+    if (gears.some(gear => gearLands(state.lands, gear).length === 0)) return "notOwned";
+    const lands = readyLands(state, gears, now);
     if (lands.length === 0) return "notReady";
     const statements = lands.flatMap(land => {
         const stamp = crypto.randomUUID(), readyFrom = state.trips[land] ?? 0;

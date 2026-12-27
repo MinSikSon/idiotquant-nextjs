@@ -1880,23 +1880,11 @@
         "how": "メールを8週受け取ると"
       }
     },
-    "reset": "リセット",
-    "resetHint": "基本戦略だけ残して、追加したポイントを戻します。",
+    "reset": "すべて戻す",
     "cancel": "キャンセル",
-    "resetsLeft": "{count}回",
-    "resetLabel": "リセット、今日あと{count}回",
-    "resetTitle": "ビルドをリセットしますか？",
+    "resetTitle": "土地をすべて戻しますか？",
     "resetBody": "基本戦略だけ残して、追加した{points}ポイントを戻します。",
-    "resetUses": "今日のリセット残り回数が{left}回から{next}回になります。",
-    "resetFree": "ポイント上限を超えたビルドなので、今回のリセットは回数を使いません。",
-    "resetFailed": "リセットできませんでした。今日の回数を使い切ったか、接続が切れました。",
-    "shareTitle": "ビルドを共有",
-    "copyLink": "リンクをコピー",
-    "copyDone": "コピーしました",
-    "copyFailed": "リンクをコピーできませんでした。もう一度お試しください。",
-    "send": "送る",
-    "keepBuild": "そのままにする",
-    "resetting": "リセット中…"
+    "keepBuild": "そのままにする"
   },
   "planPicker": {
     "startFreeMail": "無料でメールを受け取る",
@@ -7456,12 +7444,12 @@
     "raceNow": "現在",
     "raceAfter": "占領後",
     "keystoneTake": "{points}Pで占領",
-    "keystoneTaken": "占領済みのキーストーン · リセットでのみ外せます",
+    "keystoneTaken": "占領したキーストーン",
     "keystoneOther": "すでに{name}を占領しています。キーストーンはビルドに1つだけです。",
-    "keystoneLocked": "リセットしてこの土地を手放すと選べます。",
+    "keystoneLocked": "すでに占領したこの土地とは一緒に選べません。",
     "keystonePoints": "ポイントが足りません。{points}ポイント必要です。",
     "keystoneUnreachable": "ロックされる土地を通らずにはこのキーストーンに届きません。",
-    "keystoneLockReason": "{name}キーストーンでロック中です。リセットでのみ解除できます。",
+    "keystoneLockReason": "{name}キーストーンを選んだため占領できません。",
     "keystones": {
       "contrarian": {
         "name": "逆張り",
@@ -7525,7 +7513,6 @@
     "conditionOff": "未適用",
     "appliedCondition": "適用条件",
     "resetBody": "この土地をすべて手放し、使った{points}ポイントを戻します。",
-    "resetHint": "占領した土地をすべて手放して、最初からやり直します。",
     "faqBuildQuestion": "投資ビルドで銘柄をどう探しますか？",
     "faqBuildAnswer": "土地を選ぶと条件と費用を確認できます。占領した土地の条件は常に適用され、戦略の条件をすべて満たすと遺物を獲得します。",
     "recordsTitle": "発掘記録",
@@ -7854,7 +7841,17 @@
       "swordGot": "Lv.{level}で獲得",
       "swordNextTitle": "次の剣",
       "swordOwned": "手に入れた剣",
-      "promoted": "{tier}等級になりました！", "swordStep": "{tier} {step}段階", "swordTrip": "過去への旅 −{time}", "swordWait": "過去への旅の待ち時間", "tiers": {"common": "一般", "fine": "高級", "rare": "希少", "epic": "英雄", "legend": "伝説"},
+      "promoted": "{tier}等級になりました！",
+      "swordStep": "{tier} {step}段階",
+      "swordTrip": "過去への旅 −{time}",
+      "swordWait": "過去への旅の待ち時間",
+      "tiers": {
+        "common": "一般",
+        "fine": "高級",
+        "rare": "希少",
+        "epic": "英雄",
+        "legend": "伝説"
+      },
       "swordHint": "ログインして1日1回アクセスするとレベルが上がります。",
       "gear": {
         "pbr": {
@@ -7952,7 +7949,6 @@
       "bonus": "ボーナス +{points}P",
       "keep": "遺物を受け取る",
       "strategy": "戦略",
-      "short": "英雄",
       "unmade": "未製作"
     },
     "castle": {
@@ -7963,7 +7959,9 @@
       "used": "{count}個使用",
       "use": "{name}の条件を使う",
       "limits": "{count, plural, =0 {オフにしても銘柄数は同じです} other {#銘柄を除いています}}",
-      "wouldLimit": "{count, plural, =0 {オンにしても銘柄数は同じです} other {オンにすると#銘柄減ります}}"
+      "wouldLimit": "{count, plural, =0 {オンにしても銘柄数は同じです} other {オンにすると#銘柄減ります}}",
+      "value": "{name}の値を選ぶ",
+      "reset": "土地をすべて戻す"
     },
     "relics": {
       "ncav": {
@@ -8053,7 +8051,7 @@
     "savedBuild": "✓ 保存しました",
     "unchangedBuild": "保存済み",
     "keystoneBlocking": "妨げている土地 {count}か所",
-    "keystoneReset": "リセットを確認",
+    "keystoneReset": "土地を戻す内容を見る",
     "toMap": "マップへ",
     "orderAria": "銘柄の並び順",
     "order": {
@@ -8093,7 +8091,8 @@
       "pick": "{material}を拾う",
       "pickMany": "{count}か所で{material}を拾う",
       "hours": "{hours}時間",
-      "minutes": "{minutes}分", "seconds": "{seconds}秒",
+      "minutes": "{minutes}分",
+      "seconds": "{seconds}秒",
       "locked": "未開放",
       "needLand": "{material}は{land}の土地で出ます。地図の点線の土地を占領しましょう。",
       "needSave": "ビルドを保存すると{land}の土地で{material}が出ます。",
@@ -8115,7 +8114,9 @@
       "kept": "素材だけ減る",
       "drop": "1段階下がる",
       "every": "素材の間隔",
-      "everyChange": "{from} → {to}時間", "past": "過去への旅", "noWait": "待ち時間なし",
+      "everyChange": "{from} → {to}時間",
+      "past": "過去への旅",
+      "noWait": "待ち時間なし",
       "looks": "段階ごとの姿",
       "rates": "強化の確率表",
       "rateHead": {
@@ -8126,12 +8127,15 @@
       },
       "count": "{count}個",
       "yield": {
-        "take": "占領すると出ます",
         "save": "ビルドを保存すると出ます",
-        "ready": "{count}個出ています",
-        "again": "次に出るまで"
+        "again": "次に出るまで",
+        "range": "{from}~{to}個",
+        "more": "{land}の土地 {from}か所 → {to}か所",
+        "lands": "{land}の土地 {count}か所"
       }
-    }
+    },
+    "keystoneFinal": "一度選ぶと元に戻せません。このキーストーンと合わない土地は占領できなくなります。",
+    "leftPoints": "残りポイント"
   },
   "attendance": {
     "level": "出席レベル Lv.{level}",
@@ -8309,8 +8313,6 @@
       "awaySubject": "遠征{day}日目 · {title}",
       "away": "遠征{day}日目です。"
     },
-    "wearCost": "今の土地にこのビルドにない場所があるため、初期化を1回使います。今日は残り{left}回です。",
-    "wearFailed": "初期化の回数が残っていないため、着られませんでした。",
     "loading": "遠征の便りを読み込み中…",
     "wore": "着ていったビルド",
     "tabs": {
@@ -8400,6 +8402,7 @@
     "albumSame": "同じ{days}取引日で比べました。",
     "mailTitle": "朝のメール",
     "readXp": "読むと経験 +{xp}",
-    "gotXp": "経験 +{xp} をもらいました"
+    "gotXp": "経験 +{xp} をもらいました",
+    "wearDrops": "占領中の土地にこのビルドにない場所があるため、着られません。"
   }
 }

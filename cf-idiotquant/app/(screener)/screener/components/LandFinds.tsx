@@ -1,14 +1,14 @@
 'use client';
 
 import { buildWords, type BuildTranslate } from '../buildWords';
-import { LAND_MATERIALS, tripMain } from '../land/forge';
+import { gearLands, gearMain, GEARS, LAND_MATERIALS, MAIN_RANGE } from '../land/forge';
 import type { LandId, Point } from '../land/grid';
-import { gearImage, materialImage } from '../land/images';
+import { materialImage } from '../land/images';
 import { landSkill, type HeroSkillId } from '../land/skills';
-import type { StarNodeId } from '../starBuild';
+import { starNode, type StarBuild, type StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { TimeBar } from './TimeBar';
-import { landShare, useForge, useLandWait, waitText } from './useForge';
+import { gearShare, useForge, useGearWait, waitText } from './useForge';
 import styles from './forge.module.css';
 import land from './land.module.css';
 
@@ -16,11 +16,11 @@ const FLY_MS = 380;
 
 export const forgeSkillName = (t: BuildTranslate, id: HeroSkillId) => id === 'clean' ? t('hero.exclude') : buildWords(t, 'KR').icon(id);
 
-export function flyFinds(lands: readonly StarNodeId[]) {
+export function flyFinds(gears: readonly HeroSkillId[]) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const sheet = document.querySelector('dialog[open]');
-    for (const id of lands) {
-        const from = document.querySelector(`[data-find="${id}"] img`), to = sheet?.querySelector(`[data-gear="${landSkill(id)}"]`) ?? document.querySelector('[data-forge]');
+    for (const id of gears) {
+        const from = document.querySelector(`[data-find="${id}"] img`), to = sheet?.querySelector(`[data-gear="${id}"]`) ?? document.querySelector('[data-forge]');
         if (!from || !to) continue;
         const start = from.getBoundingClientRect(), end = to.getBoundingClientRect(), flying = from.cloneNode() as HTMLElement;
         flying.className = styles.flying;
@@ -32,30 +32,32 @@ export function flyFinds(lands: readonly StarNodeId[]) {
     }
 }
 
-export function LandFinds({ userId, owned, ghosts, focus, place, size, nameOf, press }: {
+const nearest = (lands: readonly StarNodeId[]) => lands.reduce((near, land) => starNode(land).level < starNode(near).level ? land : near);
+
+export function LandFinds({ userId, owned, ghosts, focus, place, size, press }: {
     userId: string | undefined;
     owned: ReadonlySet<LandId>;
     ghosts: readonly StarNodeId[];
     focus: HeroSkillId | undefined;
     place: (land: LandId) => Point | null;
     size: number;
-    nameOf: (land: StarNodeId) => string;
     press: (action: () => void) => () => void;
 }) {
     const t = useDiscoveryText();
     const { forge, error, pick } = useForge(userId);
-    const waitOf = useLandWait(forge);
-    const lands = forge?.lands.filter(id => owned.has(id)) ?? [], ready = lands.filter(id => !waitOf(id));
-    const collect = (picked: StarNodeId[]) => { flyFinds(picked); pick(picked); };
+    const waitOf = useGearWait(forge);
+    const lands = forge?.lands.filter(id => owned.has(id)) ?? [];
+    const gears = GEARS.filter(gear => gearLands(lands, gear).length > 0), ready = gears.filter(gear => !waitOf(gear));
+    const collect = (picked: HeroSkillId[]) => { flyFinds(picked); pick(picked); };
     const at = (id: LandId) => { const point = place(id); return point && { left: point.x, top: point.y, scale: size }; };
     return <>
         <div className={styles.finds}>
             {ghosts.map(id => at(id) && <span key={id} className={styles.ghost} style={at(id)!}><img alt="" src={materialImage(LAND_MATERIALS[landSkill(id)!])} /></span>)}
-            {forge && lands.filter(id => !focus || landSkill(id) === focus).map(id => {
-                const style = at(id), material = LAND_MATERIALS[landSkill(id)!], wait = waitOf(id), count = tripMain(id, forge.trips[id] ?? 0);
+            {forge && gears.filter(gear => !focus || gear === focus).map(gear => {
+                const style = at(nearest(gearLands(lands, gear))), material = LAND_MATERIALS[gear], wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear);
                 if (!style) return null;
-                if (wait) return <span key={id} className={styles.wait} style={style}><img alt="" src={materialImage(material)} /><TimeBar share={landShare(forge, id, wait)} />{waitText(t, wait)}</span>;
-                return <button key={id} type="button" data-find={id} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: nameOf(id), material: t(`forge.materials.${material}`), count })} onClick={press(() => collect([id]))}>
+                if (wait) return <span key={gear} className={styles.wait} style={style}><img alt="" src={materialImage(material)} /><TimeBar share={gearShare(forge, gear, wait)} />{waitText(t, wait)}</span>;
+                return <button key={gear} type="button" data-find={gear} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: forgeSkillName(t, gear), material: t(`forge.materials.${material}`), count })} onClick={press(() => collect([gear]))}>
                     <span><img alt="" src={materialImage(material)} /><b>{count}</b></span>
                 </button>;
             })}
@@ -67,17 +69,18 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, nameOf, p
     </>;
 }
 
-export function LandYield({ userId, land: id, owned }: { userId: string | undefined; land: StarNodeId; owned: boolean }) {
+export function LandYield({ userId, land: id, nodes, taking }: { userId: string | undefined; land: StarNodeId; nodes: StarBuild; taking: readonly StarNodeId[] }) {
     const t = useDiscoveryText();
     const { forge } = useForge(userId);
-    const wait = useLandWait(forge)(id), gear = landSkill(id);
+    const waitOf = useGearWait(forge), gear = landSkill(id);
     if (!gear) return null;
-    const material = LAND_MATERIALS[gear];
-    const state = !owned ? t('forge.yield.take') : !forge ? null : !forge.lands.includes(id) ? t('forge.yield.save')
-        : wait ? null : t('forge.yield.ready', { count: tripMain(id, forge.trips[id] ?? 0) });
+    const lands = gearLands([...nodes], gear), count = gearMain(forge?.trips ?? {}, lands, gear), more = gearLands(taking, gear).length;
+    const owned = nodes.has(id), wait = owned && forge ? waitOf(gear) : 0, name = forgeSkillName(t, gear);
     return <><p className={styles.yield}>
-        <img alt="" src={materialImage(material)} />{t(`forge.materials.${material}`)}<span aria-hidden="true">→</span><img alt="" src={gearImage(gear, forge?.gear[gear] ?? 0)} />{t(`hero.gear.${gear}.name`)}
-        {state && <small>{state}</small>}
+        <img alt="" src={materialImage(LAND_MATERIALS[gear])} />{t(`forge.materials.${LAND_MATERIALS[gear]}`)} {t('forge.count', { count })}
+        {more > 0 && <><span aria-hidden="true">→</span><b>{t('forge.yield.range', { from: count + more * MAIN_RANGE[0], to: count + more * MAIN_RANGE[1] })}</b></>}
+        <small>{more > 0 ? t('forge.yield.more', { land: name, from: lands.length, to: lands.length + more })
+            : owned && forge && !forge.lands.includes(id) ? t('forge.yield.save') : t('forge.yield.lands', { land: name, count: lands.length })}</small>
     </p>
-    {owned && forge && wait > 0 && <p className={styles.again}>{t('forge.yield.again')}<TimeBar share={landShare(forge, id, wait)} /><b>{waitText(t, wait)}</b></p>}</>;
+    {forge && wait > 0 && <p className={styles.again}>{t('forge.yield.again')}<TimeBar share={gearShare(forge, gear, wait)} /><b>{waitText(t, wait)}</b></p>}</>;
 }

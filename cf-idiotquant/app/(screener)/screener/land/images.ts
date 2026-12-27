@@ -3,7 +3,7 @@ import type { CollectionStrategy } from '../discovery';
 import { LAND_HEIGHT, LAND_WIDTH, landCenter, type LandId } from './grid';
 import { gearPicture, gearedPicture, heroPicture, type HeroGear } from './heroes';
 import type { Picture } from './drawing';
-import { bagPicture, relicPicture } from './relics';
+import { relicPicture } from './relics';
 import { drawLand, type LandScene } from './scene';
 import type { HeroForm, HeroSkillId } from './skills';
 import { gearGlowPicture } from './gears';
@@ -58,5 +58,4 @@ export const gearImage = (id: HeroSkillId, plus: Plus) => cached(`gear:${id}:${p
 export const gearGlowImage = (id: HeroSkillId, plus: Plus) => cached(`gearGlow:${id}:${plus}`, () => gearGlowPicture(id, plus));
 export const swordImage = (level: number) => cached(`sword:${level}`, () => swordPicture(level));
 export const materialImage = (material: Material) => cached(`material:${material}`, () => materialPicture(material));
-export const bagImage = () => cached('bag', bagPicture);
 export const landMapImage = (scene: LandScene) => paintedUrl(LAND_WIDTH, LAND_HEIGHT, image => drawLand(image, landArt(), scene));

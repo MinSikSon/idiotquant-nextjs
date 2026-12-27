@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
 import { checkIn } from "@/lib/server/attendance";
-import { kstDay } from "@/app/(screener)/screener/resets";
+import { kstDay } from "@/lib/attendance";
 
 export const runtime = "edge";
 const NO_STORE = { "Cache-Control": "private, no-store" };

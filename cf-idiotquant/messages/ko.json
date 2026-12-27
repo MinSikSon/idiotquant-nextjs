@@ -1880,23 +1880,11 @@
         "how": "메일을 8주 받으면"
       }
     },
-    "reset": "초기화",
-    "resetHint": "기본 전략만 남기고 더 찍은 포인트를 돌려받아요.",
+    "reset": "모두 되돌리기",
     "cancel": "취소",
-    "resetsLeft": "{count}회",
-    "resetLabel": "초기화, 오늘 {count}회 남음",
-    "resetTitle": "빌드를 초기화할까요?",
+    "resetTitle": "땅을 모두 되돌릴까요?",
     "resetBody": "기본 전략만 남기고 더 찍은 {points}포인트를 돌려받아요.",
-    "resetUses": "오늘 남은 초기화가 {left}회에서 {next}회로 줄어요.",
-    "resetFree": "포인트 한도를 넘은 빌드라 이번 초기화는 횟수를 쓰지 않아요.",
-    "resetFailed": "초기화하지 못했어요. 오늘 횟수를 다 썼거나 연결이 끊겼어요.",
-    "shareTitle": "빌드 공유",
-    "copyLink": "링크 복사",
-    "copyDone": "복사했어요",
-    "copyFailed": "링크를 복사하지 못했어요. 다시 시도해 주세요.",
-    "send": "보내기",
-    "keepBuild": "그대로 두기",
-    "resetting": "초기화 중…"
+    "keepBuild": "그대로 두기"
   },
   "planPicker": {
     "startFreeMail": "무료로 메일 받기",
@@ -7456,12 +7444,12 @@
     "raceNow": "지금",
     "raceAfter": "점령 뒤",
     "keystoneTake": "{points}P로 점령",
-    "keystoneTaken": "점령한 키스톤 · 초기화로만 뺄 수 있어요",
+    "keystoneTaken": "점령한 키스톤",
     "keystoneOther": "이미 {name} 키스톤을 점령했어요. 키스톤은 빌드에 하나뿐이에요.",
-    "keystoneLocked": "초기화해서 이 땅을 내놓아야 고를 수 있어요.",
+    "keystoneLocked": "이미 점령한 이 땅과는 함께 고를 수 없어요.",
     "keystonePoints": "포인트가 모자라요. {points}포인트가 필요해요.",
     "keystoneUnreachable": "잠기는 땅을 지나지 않고는 이 키스톤에 닿을 수 없어요.",
-    "keystoneLockReason": "{name} 키스톤으로 잠겼어요. 초기화로만 풀 수 있어요.",
+    "keystoneLockReason": "{name} 키스톤을 골라서 점령할 수 없어요.",
     "keystones": {
       "contrarian": {
         "name": "역발상",
@@ -7525,7 +7513,6 @@
     "conditionOff": "미적용",
     "appliedCondition": "적용 조건",
     "resetBody": "이 땅들을 모두 내놓아요. 쓴 {points}포인트는 돌려받아요.",
-    "resetHint": "점령한 땅을 모두 내놓고 처음부터 다시 시작해요.",
     "faqBuildQuestion": "투자 빌드로 종목을 어떻게 찾나요?",
     "faqBuildAnswer": "땅을 선택하면 조건과 필요한 포인트를 확인할 수 있어요. 점령한 땅의 조건은 항상 적용되고, 전략의 조건을 모두 갖추면 유물을 얻습니다.",
     "recordsTitle": "발굴 기록",
@@ -7854,7 +7841,17 @@
       "swordGot": "Lv.{level}에 얻음",
       "swordNextTitle": "다음 검",
       "swordOwned": "얻은 검",
-      "promoted": "{tier} 등급이 됐어요!", "swordStep": "{tier} {step}단계", "swordTrip": "과거 여행 −{time}", "swordWait": "과거 여행 쿨타임", "tiers": {"common": "일반", "fine": "고급", "rare": "희귀", "epic": "영웅", "legend": "전설"},
+      "promoted": "{tier} 등급이 됐어요!",
+      "swordStep": "{tier} {step}단계",
+      "swordTrip": "과거 여행 −{time}",
+      "swordWait": "과거 여행 쿨타임",
+      "tiers": {
+        "common": "일반",
+        "fine": "고급",
+        "rare": "희귀",
+        "epic": "영웅",
+        "legend": "전설"
+      },
       "swordHint": "로그인하고 하루 한 번 접속하면 레벨이 올라요.",
       "gear": {
         "pbr": {
@@ -7952,7 +7949,6 @@
       "bonus": "보너스 +{points}P",
       "keep": "유물 챙기기",
       "strategy": "전략",
-      "short": "영웅",
       "unmade": "미제작"
     },
     "castle": {
@@ -7963,7 +7959,9 @@
       "used": "{count}개 사용",
       "use": "{name} 조건 사용",
       "limits": "{count, plural, =0 {꺼도 종목 수는 같아요} other {#종목을 걸러요}}",
-      "wouldLimit": "{count, plural, =0 {켜도 종목 수는 같아요} other {켜면 #종목 빠져요}}"
+      "wouldLimit": "{count, plural, =0 {켜도 종목 수는 같아요} other {켜면 #종목 빠져요}}",
+      "value": "{name} 값 고르기",
+      "reset": "땅 모두 되돌리기"
     },
     "relics": {
       "ncav": {
@@ -8053,7 +8051,7 @@
     "savedBuild": "✓ 저장했어요",
     "unchangedBuild": "저장됨",
     "keystoneBlocking": "지금 막고 있는 땅 {count}곳",
-    "keystoneReset": "초기화 살펴보기",
+    "keystoneReset": "땅 되돌리기 살펴보기",
     "toMap": "지도로",
     "orderAria": "종목 순서",
     "order": {
@@ -8093,7 +8091,8 @@
       "pick": "{material} 줍기",
       "pickMany": "땅 {count}곳에서 {material} 줍기",
       "hours": "{hours}시간",
-      "minutes": "{minutes}분", "seconds": "{seconds}초",
+      "minutes": "{minutes}분",
+      "seconds": "{seconds}초",
       "locked": "잠김",
       "needLand": "{material} 재료는 {land} 땅에서 나와요. 지도의 점선 땅을 점령해 보세요.",
       "needSave": "빌드를 저장하면 {land} 땅에서 {material} 재료가 나와요.",
@@ -8115,7 +8114,9 @@
       "kept": "재료만 써요",
       "drop": "한 단계 내려가요",
       "every": "재료 간격",
-      "everyChange": "{from} → {to}시간", "past": "과거 여행", "noWait": "기다림 없음",
+      "everyChange": "{from} → {to}시간",
+      "past": "과거 여행",
+      "noWait": "기다림 없음",
       "looks": "단계별 모습",
       "rates": "강화 확률표",
       "rateHead": {
@@ -8126,12 +8127,15 @@
       },
       "count": "{count}개",
       "yield": {
-        "take": "점령하면 나와요",
         "save": "빌드를 저장하면 나와요",
-        "ready": "{count}개 나와 있어요",
-        "again": "다시 나오기까지"
+        "again": "다시 나오기까지",
+        "range": "{from}~{to}개",
+        "more": "{land} 땅 {from}곳 → {to}곳",
+        "lands": "{land} 땅 {count}곳"
       }
-    }
+    },
+    "keystoneFinal": "한 번 고르면 되돌릴 수 없어요. 이 키스톤과 맞지 않는 땅은 점령할 수 없게 돼요.",
+    "leftPoints": "남은 포인트"
   },
   "attendance": {
     "level": "출석 레벨 Lv.{level}",
@@ -8309,8 +8313,6 @@
       "awaySubject": "원정 {day}일째 · {title}",
       "away": "원정 {day}일째예요."
     },
-    "wearCost": "지금 땅 중 이 빌드에 없는 곳이 있어 초기화 1회를 써요. 오늘 {left}회 남았어요.",
-    "wearFailed": "초기화 횟수가 남지 않아 입지 못했어요.",
     "loading": "원정 소식을 불러오는 중…",
     "wore": "입고 간 빌드",
     "tabs": {
@@ -8400,6 +8402,7 @@
     "albumSame": "같은 {days}거래일을 비교했어요.",
     "mailTitle": "아침 메일",
     "readXp": "읽으면 경험 +{xp}",
-    "gotXp": "경험 +{xp} 받았어요"
+    "gotXp": "경험 +{xp} 받았어요",
+    "wearDrops": "지금 점령한 땅 중 이 빌드에 없는 곳이 있어 입을 수 없어요."
   }
 }

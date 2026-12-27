@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { craftable, emptyMaterials, enhanceable, enhanceResult, makeGear, pickLands, tripMain, GEARS, LAND_MATERIALS, MATERIALS, MAX_PLUS, pastCooldown, pastReadyAt, RECIPE, successRate, tripCooldown, tripReadyAt, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
+import { craftable, emptyMaterials, enhanceable, enhanceResult, gearMain, gearReadyAt, makeGear, pickGears, tripMain, GEARS, LAND_MATERIALS, MATERIALS, MAX_PLUS, pastCooldown, pastReadyAt, RECIPE, successRate, tripCooldown, type ForgeState, type Plus } from '../app/(screener)/screener/land/forge.ts';
 import { landSkill } from '../app/(screener)/screener/land/skills.ts';
 import { STAR_NODES, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
-import { craftGear, enhanceGear, forgeState, leavePast, sendTrips, type ForgeView } from '../lib/server/forge.ts';
+import { craftGear, enhanceGear, forgeState, leavePast, pickMaterials, type ForgeView } from '../lib/server/forge.ts';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
@@ -42,9 +42,10 @@ test('강화가 오를수록 성공 확률은 낮아지고 쿨타임은 2시간�
 
 test('보낸 적 없는 땅은 바로 갈 수 있고 강화한 장비가 그 땅 쿨타임을 줄인다', () => {
     const sent = Date.UTC(2026, 11, 26);
-    assert.equal(tripReadyAt({ gear: {}, trips: {} }, 'pbr.1', 'pbr'), 0);
-    assert.equal(tripReadyAt({ gear: {}, trips: { 'pbr.1': sent } }, 'pbr.1', 'pbr'), sent + 24 * HOUR);
-    assert.equal(tripReadyAt({ gear: { pbr: 5 }, trips: { 'pbr.1': sent } }, 'pbr.1', 'pbr'), sent + 14 * HOUR);
+    const lands: StarNodeId[] = ['pbr.1'];
+    assert.equal(gearReadyAt({ gear: {}, trips: {}, lands }, 'pbr'), 0);
+    assert.equal(gearReadyAt({ gear: {}, trips: { 'pbr.1': sent }, lands }, 'pbr'), sent + 24 * HOUR);
+    assert.equal(gearReadyAt({ gear: { pbr: 5 }, trips: { 'pbr.1': sent }, lands }, 'pbr'), sent + 14 * HOUR);
 });
 
 test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 만들 수 있다', () => {
@@ -99,7 +100,7 @@ function forgeDb(t: TestContext, lands: StarNodeId[]) {
 
 const always = (roll: number) => () => roll;
 
-const golden = (from: number, count: number) => Array.from({ length: 200 }, (_, index) => from + index * HOUR).find(at => tripMain('roe.1', at) === count)!;
+const golden = (from: number, count: number) => Array.from({ length: 200 }, (_, index) => from + index * HOUR).find(at => tripMain('mktcap.1', at) === count)!;
 
 test('땅에서 나오는 재료는 2개나 3개이고 줍기 전에 이미 정해져 있다', () => {
     const counts = Array.from({ length: 400 }, (_, index) => tripMain('pbr.1', index * HOUR));
@@ -110,15 +111,15 @@ test('땅에서 나오는 재료는 2개나 3개이고 줍기 전에 이미 정�
 });
 
 test('저장한 빌드의 땅만 줍고 쿨타임 전에는 다시 못 줍는다', async t => {
-    const db = forgeDb(t, ['roe.1']), now = golden(Date.UTC(2026, 11, 26), 2);
+    const db = forgeDb(t, ['mktcap.1']), now = golden(Date.UTC(2026, 11, 26), 2);
     const state = await forgeState(db, 'me', now);
-    assert.ok(state.lands.includes('roe.1'));
-    assert.equal(await sendTrips(db, 'me', ['pbr.3'], now), 'notOwned');
-    const first = await sendTrips(db, 'me', ['roe.1', 'roe.1'], now) as ForgeView;
-    assert.deepEqual([first.materials.gold, first.materials.log, first.trips['roe.1']], [tripMain('roe.1', 0), 1, now]);
-    assert.equal(await sendTrips(db, 'me', ['roe.1'], now + 23 * HOUR), 'notReady');
-    const second = await sendTrips(db, 'me', ['roe.1'], now + 24 * HOUR) as ForgeView;
-    assert.deepEqual([second.materials.gold, second.materials.log], [first.materials.gold + 2, 2]);
+    assert.ok(state.lands.includes('mktcap.1'));
+    assert.equal(await pickMaterials(db, 'me', ['pbr'], now), 'notOwned');
+    const first = await pickMaterials(db, 'me', ['mktcap', 'mktcap'], now) as ForgeView;
+    assert.deepEqual([first.materials.fur, first.materials.log, first.trips['mktcap.1']], [tripMain('mktcap.1', 0), 1, now]);
+    assert.equal(await pickMaterials(db, 'me', ['mktcap'], now + 23 * HOUR), 'notReady');
+    const second = await pickMaterials(db, 'me', ['mktcap'], now + 24 * HOUR) as ForgeView;
+    assert.deepEqual([second.materials.fur, second.materials.log], [first.materials.fur + 2, 2]);
     assert.deepEqual(await forgeState(db, 'me', now + 24 * HOUR), second);
 });
 
@@ -126,51 +127,66 @@ test('화면이 먼저 그린 줍기와 제작은 서버 결과와 같다', asyn
     const db = forgeDb(t, ['roe.1', 'pbr.1']), start = Date.UTC(2026, 11, 26);
     let shown = await forgeState(db, 'me', start);
     for (const now of [start, start + 24 * HOUR]) {
-        shown = pickLands({ ...shown, now }, ['roe.1', 'pbr.1'], now);
-        assert.deepEqual(await sendTrips(db, 'me', ['roe.1', 'pbr.1'], now), shown);
+        shown = pickGears({ ...shown, now }, ['roe', 'pbr'], now);
+        assert.deepEqual(await pickMaterials(db, 'me', ['roe', 'pbr'], now), shown);
     }
-    assert.deepEqual(pickLands(shown, ['roe.1'], start + 25 * HOUR), shown);
+    assert.deepEqual(pickGears(shown, ['roe'], start + 25 * HOUR), shown);
     assert.deepEqual(await craftGear(db, 'me', 'roe', shown.now), makeGear(shown, 'roe'));
 });
 
+test('같은 종류의 땅은 한 번에 주워 땅 수만큼 더 받고 새로 점령한 땅은 다음 차례부터 합쳐진다', async t => {
+    const now = Date.UTC(2026, 11, 26), one = await forgeState(forgeDb(t, ['mktcap.1']), 'me', now);
+    const db = forgeDb(t, ['mktcap.1', 'mktcap.2']), before = await forgeState(db, 'me', now);
+    assert.ok(gearMain({}, before.lands, 'mktcap') >= gearMain({}, one.lands, 'mktcap') + 2);
+    const picked = await pickMaterials(db, 'me', ['mktcap'], now) as ForgeView;
+    const lands = before.lands.filter(land => landSkill(land) === 'mktcap');
+    assert.equal(picked.materials[LAND_MATERIALS.mktcap], gearMain({}, before.lands, 'mktcap'));
+    assert.equal(picked.materials.log, lands.length);
+    assert.deepEqual(lands.map(land => picked.trips[land]), lands.map(() => now));
+    const grown = { ...one, trips: { 'mktcap.1': now }, lands: ['mktcap.1', 'mktcap.2'] as StarNodeId[] };
+    assert.deepEqual(pickGears(grown, ['mktcap'], now + HOUR), grown);
+    assert.equal(gearReadyAt(grown, 'mktcap'), now + 24 * HOUR);
+    assert.equal(pickGears(grown, ['mktcap'], now + 24 * HOUR).materials.log, 2);
+});
+
 test('줍기·제작·강화는 두 번만 DB를 오간다', async t => {
-    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    const db = forgeDb(t, ['mktcap.1']), now = Date.UTC(2026, 11, 26);
     await forgeState(db, 'me', now);
     let trips = 0;
     const counted = { ...db, batch: (statements: Parameters<typeof db.batch>[0]) => { trips++; return db.batch(statements); } } as ExpeditionDatabase;
     const spent = async (run: () => Promise<unknown>) => { trips = 0; assert.notEqual(typeof await run(), 'string'); return trips; };
-    assert.equal(await spent(() => sendTrips(counted, 'me', ['roe.1'], now)), 2);
-    await sendTrips(db, 'me', ['roe.1'], now + 24 * HOUR);
-    assert.equal(await spent(() => craftGear(counted, 'me', 'roe', now)), 2);
-    assert.equal(await spent(() => enhanceGear(counted, 'me', 'roe', always(0), now)), 2);
+    assert.equal(await spent(() => pickMaterials(counted, 'me', ['mktcap'], now)), 2);
+    await pickMaterials(db, 'me', ['mktcap'], now + 24 * HOUR);
+    assert.equal(await spent(() => craftGear(counted, 'me', 'mktcap', now)), 2);
+    assert.equal(await spent(() => enhanceGear(counted, 'me', 'mktcap', always(0), now)), 2);
 });
 
 test('제작은 재료를 한 번만 쓰고 강화 결과는 서버 주사위로 정한다', async t => {
-    const db = forgeDb(t, ['roe.1']);
+    const db = forgeDb(t, ['mktcap.1']);
     const first = golden(Date.UTC(2026, 11, 26), 3), second = golden(first + 24 * HOUR, 3), third = second + 24 * HOUR;
-    await sendTrips(db, 'me', ['roe.1'], first);
-    assert.equal(await craftGear(db, 'me', 'roe', first), 'short');
-    await sendTrips(db, 'me', ['roe.1'], second);
-    const picked = await sendTrips(db, 'me', ['roe.1'], third) as ForgeView;
-    const gold = tripMain('roe.1', 0) + 6;
-    assert.equal(picked.materials.gold, gold);
-    const made = await craftGear(db, 'me', 'roe', third) as ForgeState;
-    assert.deepEqual([made.gear.roe, made.materials.gold, made.materials.log], [0, gold - 3, 1]);
-    assert.equal(await craftGear(db, 'me', 'roe', third), 'crafted');
-    const once = await enhanceGear(db, 'me', 'roe', always(.99), third);
+    await pickMaterials(db, 'me', ['mktcap'], first);
+    assert.equal(await craftGear(db, 'me', 'mktcap', first), 'short');
+    await pickMaterials(db, 'me', ['mktcap'], second);
+    const picked = await pickMaterials(db, 'me', ['mktcap'], third) as ForgeView;
+    const gold = tripMain('mktcap.1', 0) + 6;
+    assert.equal(picked.materials.fur, gold);
+    const made = await craftGear(db, 'me', 'mktcap', third) as ForgeState;
+    assert.deepEqual([made.gear.mktcap, made.materials.fur, made.materials.log], [0, gold - 3, 1]);
+    assert.equal(await craftGear(db, 'me', 'mktcap', third), 'crafted');
+    const once = await enhanceGear(db, 'me', 'mktcap', always(.99), third);
     assert.ok(typeof once !== 'string');
     assert.deepEqual(once.result, { kind: 'success', plus: 1 });
-    assert.equal(once.state.materials.gold, gold - 4);
-    const twice = await enhanceGear(db, 'me', 'roe', always(.99), third);
+    assert.equal(once.state.materials.fur, gold - 4);
+    const twice = await enhanceGear(db, 'me', 'mktcap', always(.99), third);
     assert.ok(typeof twice !== 'string');
     assert.deepEqual(twice.result, { kind: 'kept', plus: 1 });
-    assert.equal(twice.state.materials.gold, gold - 6);
-    assert.equal(enhanceable(twice.state, 'roe'), gold - 6 >= 2);
+    assert.equal(twice.state.materials.fur, gold - 6);
+    assert.equal(enhanceable(twice.state, 'mktcap'), gold - 6 >= 2);
     assert.equal(await enhanceGear(db, 'me', 'pbr', always(0), third), 'missing');
 });
 
 test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표만 있어도 새 표를 만든다', async t => {
-    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    const db = forgeDb(t, ['mktcap.1']), now = Date.UTC(2026, 11, 26);
     await forgeState(db, 'me', now);
     await db.prepare('DROP TABLE screener_past_trips').run();
     assert.equal((await forgeState(db, 'me', now)).past, 0);
@@ -180,7 +196,7 @@ test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표�
 });
 
 test('서버는 출석 레벨의 검만큼 과거 여행을 앞당기고 그만큼 기다리지 않으면 막는다', async t => {
-    const db = forgeDb(t, ['roe.1']), now = Date.UTC(2026, 11, 26);
+    const db = forgeDb(t, ['mktcap.1']), now = Date.UTC(2026, 11, 26);
     assert.equal((await forgeState(db, 'me', now)).sword, 1);
     await db.prepare("INSERT INTO user_attendance (user_id, xp) VALUES ('me', 240)").run();
     assert.equal((await leavePast(db, 'me', now) as ForgeView).sword, 5);

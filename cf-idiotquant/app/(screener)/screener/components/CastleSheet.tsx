@@ -13,7 +13,7 @@ const RISE_DELAY_MS = 260;
 const RISE_STEP_MS = 90;
 const RISE_MS = 260;
 
-export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, onApply, onPick, onSwitch, onClose }: {
+export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, onApply, onPick, onLevel, onReset, onClose }: {
     t: BuildTranslate;
     title: string;
     count: string | null;
@@ -22,7 +22,8 @@ export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, 
     applyDisabled: boolean;
     onApply: () => void;
     onPick: (land: LandId) => void;
-    onSwitch: (condition: ConditionId, on: boolean) => void;
+    onLevel: (condition: ConditionId, level: number) => void;
+    onReset?: () => void;
     onClose: () => void;
 }) {
     const canvas = useRef<HTMLCanvasElement>(null);
@@ -54,8 +55,9 @@ export function CastleSheet({ t, title, count, rows, applyLabel, applyDisabled, 
                 style={{ left: `${(SCENE_SLOTS[index].x - 16) / SCENE_WIDTH * 100}%`, top: `${(SCENE_SLOTS[index].y - 28) / SCENE_HEIGHT * 100}%` }} />)}
         </div>
         {rows.length ? <>
-            <p className={styles.townHead}>{t('castle.conditions', { count: rows.length })}<span>{t('castle.used', { count: rows.filter(row => row.on).length })}</span></p>
-            <ConditionRows t={t} rows={rows} onPick={onPick} onSwitch={onSwitch} />
+            <p className={styles.townHead}>{t('castle.conditions', { count: rows.length })}<span>{t('castle.used', { count: rows.filter(row => row.applied > 0).length })}</span></p>
+            <ConditionRows t={t} rows={rows} onPick={onPick} onApply={onLevel} />
         </> : <p className={styles.townEmpty}>{t('castle.empty')}</p>}
+        {onReset && <button type="button" className={styles.townReset} onClick={onReset}>{t('castle.reset')}</button>}
     </WoodSheet>;
 }

@@ -168,9 +168,10 @@ test("점령으로 찾은 유물의 보너스 합은 늘어난 보상 포인트�
 
 test("내 성은 점령한 조건마다 건물 하나를 세우고 끈 조건도 남겨 둔다", () => {
     const recipe = recipeWith("pbr.1", "pbr.2", "per.1");
-    const states = (target: DiscoveryRecipe) => castleBuildings("KR", target).map(({ land, level, on }) => [land, level, on]).sort();
-    assert.deepEqual(states(recipe), [["pbr.2", 2, true], ["per.1", 1, true]]);
-    assert.deepEqual(states(applyDiscoveryLevel(recipe, "pbr", 0)), [["pbr.2", 2, false], ["per.1", 1, true]]);
+    const states = (target: DiscoveryRecipe) => castleBuildings("KR", target).map(({ land, level, applied }) => [land, level, applied]).sort();
+    assert.deepEqual(states(recipe), [["pbr.2", 2, 2], ["per.1", 1, 1]]);
+    assert.deepEqual(states(applyDiscoveryLevel(recipe, "pbr", 1)), [["pbr.2", 2, 1], ["per.1", 1, 1]]);
+    assert.deepEqual(states(applyDiscoveryLevel(recipe, "pbr", 0)), [["pbr.2", 2, 0], ["per.1", 1, 1]]);
     assert.deepEqual(castleBuildings("KR", PROGRESSION_RECIPE), []);
 });
 

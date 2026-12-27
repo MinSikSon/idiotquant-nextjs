@@ -44,6 +44,7 @@ export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpe
             <p className={styles.caption}>{t('keystoneBlocking', { count: lands.length })}</p>
             <LandCards lands={lands} />
         </>}
+        {state === 'ready' && !onReset && <p className={styles.quiet}>{t('keystoneFinal')}</p>}
         {state === 'ready'
             ? <div className={styles.actions}>
                 <button type="button" className="service-button bg-brand text-brand-on" disabled={disabled}

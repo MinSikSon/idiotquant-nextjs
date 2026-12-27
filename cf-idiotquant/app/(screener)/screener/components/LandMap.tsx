@@ -334,7 +334,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 </g>
             </svg>}
             {view && size && <LandFinds userId={userId} owned={nodes} ghosts={ghosts} focus={gear} size={clamp(view.zoom / LABEL_ZOOM, .55, 1)}
-                nameOf={id => labels.short(starNode(id))} press={action => () => { if (!dragged.current) action(); }}
+                press={action => () => { if (!dragged.current) action(); }}
                 place={id => { const at = toScreen(landCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
         </div>
         <button type="button" className={styles.mini} hidden={!!focusKey || !!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
