@@ -3,12 +3,13 @@
 import { useMemo, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Loader2 } from 'lucide-react';
+import { Check, Copy, Loader2 } from 'lucide-react';
 import { PriceMap } from '@/app/(watchlist)/watchlist/PriceMap';
 import { StockDetailPanel, StockDetailSheet, WIDE_VIEWPORT_QUERY } from '@/app/(watchlist)/watchlist/StockDetail';
 import watchlist from '@/app/(watchlist)/watchlist/watchlist.module.css';
 import { scanDateLabel } from '@/lib/features/stockLikes/changes';
-import { scanDateRange, type MappedStock, type PriceBasis } from '@/lib/features/stockLikes/priceMap';
+import { scanDateRange, type MappedStock, type PriceBasis, type PriceGroup } from '@/lib/features/stockLikes/priceMap';
+import { stockListText } from '@/lib/features/capital/stockList';
 import type { BuildTranslate } from '../buildWords';
 import { RESULT_ORDERS, resultGroups, resultStock, type ResultOrder } from '../resultStocks';
 import { SheetHead } from './SheetHead';
@@ -26,7 +27,7 @@ export type ResultStockActions = {
     onOpenAnalysis: () => void;
 };
 
-export function BuildResults({ t, ref, country, rows, total, scanDate, open, onClose, markets, onMarket, limit, onMore, status, notice, lands, footer, actions }: {
+export function BuildResults({ t, ref, country, rows, total, scanDate, open, onClose, markets, onMarket, limit, onMore, status, notice, lands, footer, share, actions }: {
     t: BuildTranslate;
     ref: Ref<HTMLElement>;
     country: Country;
@@ -43,9 +44,15 @@ export function BuildResults({ t, ref, country, rows, total, scanDate, open, onC
     notice?: string;
     lands?: ReactNode;
     footer?: ReactNode;
+    share: { strategy: string; path: string };
     actions: ResultStockActions;
 }) {
     const [order, setOrder] = useState<ResultOrder>('rank');
+    const [basis, setBasis] = useState<PriceBasis>('median');
+    const stocks = useMemo(() => rows.map(row => resultStock(row, country === 'US', scanDate)), [rows, country, scanDate]);
+    const places = useMemo(() => new Map(rows.map((row, index) => [String(row.ticker), { row, rank: index + 1 }])), [rows]);
+    const groups = useMemo(() => resultGroups(stocks, order, basis, limit), [stocks, order, basis, limit]);
+    const listed = groups.flatMap(group => group.stocks).map(({ item }) => ({ ticker: item.ticker, name: actions.nameOf(places.get(item.ticker)!.row) }));
     return <>
         {open && <div className={styles.dim} onClick={onClose} aria-hidden="true" />}
         <section ref={ref} tabIndex={-1} aria-label={t('results')} className={open === undefined ? styles.results : `${styles.results} ${land.panel}`} data-sheet={open === undefined ? undefined : open ? 'open' : 'closed'}
@@ -55,6 +62,9 @@ export function BuildResults({ t, ref, country, rows, total, scanDate, open, onC
                 <h2>{t('previewTitle')} {status === 'ready' && <b className="tabular-nums" aria-live="polite">{total.toLocaleString()}</b>}</h2>
                 {markets && <Switch label={t('chooseMarket')} value={country} options={markets.map(market => ({ value: market.country, label: market.label }))} onChange={onMarket} />}
                 {status === 'ready' && <Switch label={t('orderAria')} value={order} options={RESULT_ORDERS.map(value => ({ value, label: t(`order.${value}`) }))} onChange={setOrder} />}
+                {status === 'ready' && <CopyList t={t} count={listed.length} text={() => stockListText(
+                    t(scanDate ? 'copyHeading' : 'copyHeadingUndated', { strategy: share.strategy, market: t(`copyMarket.${country}`), count: listed.length, date: scanDate ? scanDateLabel(scanDate).replaceAll('.', '-') : '' }),
+                    listed, t('copyFooter', { url: `${location.origin}${share.path}` }))} />}
                 {open && <button type="button" className={`service-button ${styles.toMap}`} onClick={onClose}>{t('toMap')}</button>}
             </div>
             {lands && <div className={styles.lands}>{lands}</div>}
@@ -64,30 +74,43 @@ export function BuildResults({ t, ref, country, rows, total, scanDate, open, onC
                     <p role="status">{status.message}</p>
                     {status.retry && <button type="button" className="service-button min-h-11 px-4" onClick={status.retry.run}>{status.retry.label}</button>}
                 </div>
-                : <ResultMap key={country} {...{ t, country, rows, order, scanDate, limit, onMore, actions }} />}
+                : <ResultMap key={country} {...{ t, country, rows, stocks, groups, places, basis, limit, onMore, actions }} onBasis={setBasis} />}
             {footer}
         </section>
     </>;
 }
 
-function ResultMap({ t, country, rows, order, scanDate, limit, onMore, actions }: {
+function CopyList({ t, count, text }: { t: BuildTranslate; count: number; text: () => string }) {
+    const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
+    const copy = async () => {
+        const value = text();
+        const ok = await navigator.clipboard.writeText(value).then(() => true, () => false);
+        setResult({ text: value, ok });
+    };
+    const state = result?.text !== undefined && result.text === text() ? result.ok ? 'copied' : 'failed' : undefined;
+    return <button type="button" className={`service-button ${styles.copy}`} data-state={state} onClick={() => void copy()}>
+        {state === 'copied' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
+        <span aria-live="polite">{t(state === 'copied' ? 'copyDone' : state === 'failed' ? 'copyFailed' : 'copyStocks', { count })}</span>
+    </button>;
+}
+
+function ResultMap({ t, country, rows, stocks, groups, places, basis, onBasis, limit, onMore, actions }: {
     t: BuildTranslate;
     country: Country;
     rows: Row[];
-    order: ResultOrder;
-    scanDate: string | null;
+    stocks: ReturnType<typeof resultStock>[];
+    groups: PriceGroup[];
+    places: ReadonlyMap<string, { row: Row; rank: number }>;
+    basis: PriceBasis;
+    onBasis: (basis: PriceBasis) => void;
     limit: number;
     onMore?: () => void;
     actions: ResultStockActions;
 }) {
     const w = useTranslations('watchlist');
     const s = useTranslations('screener');
-    const [basis, setBasis] = useState<PriceBasis>('median');
     const [selected, setSelected] = useState<string | null>(null);
     const [sheetOpen, setSheetOpen] = useState(false);
-    const stocks = useMemo(() => rows.map(row => resultStock(row, country === 'US', scanDate)), [rows, country, scanDate]);
-    const places = useMemo(() => new Map(rows.map((row, index) => [String(row.ticker), { row, rank: index + 1 }])), [rows]);
-    const groups = useMemo(() => resultGroups(stocks, order, basis, limit), [stocks, order, basis, limit]);
     const shown = groups.flatMap(group => group.stocks);
     const active = shown.find(stock => stock.item.ticker === selected) ?? shown[0];
     const placeOf = (stock: MappedStock) => places.get(stock.item.ticker)!;
@@ -104,7 +127,7 @@ function ResultMap({ t, country, rows, order, scanDate, limit, onMore, actions }
     return <>
         <div className={watchlist.layout}>
             <div>
-                <PriceMap label={t('resultMapAria')} groups={groups} basis={basis} onBasisChange={setBasis} asOf={asOf} selected={active.item.ticker}
+                <PriceMap label={t('resultMapAria')} groups={groups} basis={basis} onBasisChange={onBasis} asOf={asOf} selected={active.item.ticker}
                     nameOf={nameOf} rankOf={stock => placeOf(stock).rank}
                     onSelect={ticker => { setSelected(ticker); setSheetOpen(!window.matchMedia(WIDE_VIEWPORT_QUERY).matches); }} />
                 {onMore && <button type="button" className={`service-button ${styles.more}`} onClick={onMore}>{s('view.moreRemaining', { count: String(rows.length - limit) })}</button>}

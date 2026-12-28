@@ -8053,6 +8053,16 @@
     "keystoneBlocking": "{count, plural, one {# land is} other {# lands are}} in the way",
     "keystoneReset": "Review giving back lands",
     "toMap": "Back to map",
+    "copyStocks": "Copy {count, plural, one {# stock} other {# stocks}}",
+    "copyDone": "Copied {count, plural, one {# stock} other {# stocks}}",
+    "copyFailed": "Couldn’t copy",
+    "copyMarket": {
+      "KR": "Korean",
+      "US": "US"
+    },
+    "copyHeading": "[{strategy}] {count} {market} stocks (as of {date})",
+    "copyHeadingUndated": "[{strategy}] {count} {market} stocks",
+    "copyFooter": "See the conditions: {url}",
     "orderAria": "Stock order",
     "order": {
       "rank": "By rank",
@@ -8249,6 +8259,22 @@
     "add": "Add",
     "broker": "Broker connection",
     "manage": "Groups and stocks",
+    "paste": {
+      "label": "Paste a stock list",
+      "placeholder": "Paste a list copied from the screener (optional)\nLeave blank to create an empty group",
+      "unnamed": "Pasted",
+      "autoName": "Leave the name blank to use “{name}”.",
+      "noneKr": "No Korean stocks found. Paste US stocks on the US screen.",
+      "noneUs": "No US stocks found. Paste Korean stocks on the Korea screen.",
+      "found": "Found {count, plural, one {# stock} other {# stocks}}",
+      "again": "Paste again",
+      "grouped": "{count} already in another group and left out. Check one to move it to the new group.",
+      "blocked": "{count} can’t be added because they aren’t auto-trading candidates. Add them to your watchlist first.",
+      "inGroup": "In {name}",
+      "notCandidate": "Not a candidate",
+      "paused": "The group is created with trading off. Check the stocks, then turn it on.",
+      "failed": "Couldn’t add the stocks. An empty group may remain, so please check. {message}"
+    },
     "manageNote": "names, points, bulk move",
     "plans": "Funding and trading flow"
   },

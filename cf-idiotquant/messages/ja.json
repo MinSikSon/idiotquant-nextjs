@@ -8053,6 +8053,16 @@
     "keystoneBlocking": "妨げている土地 {count}か所",
     "keystoneReset": "土地を戻す内容を見る",
     "toMap": "マップへ",
+    "copyStocks": "{count}銘柄をコピー",
+    "copyDone": "{count}銘柄をコピーしました",
+    "copyFailed": "コピーできませんでした",
+    "copyMarket": {
+      "KR": "韓国",
+      "US": "米国"
+    },
+    "copyHeading": "[{strategy}] {market}銘柄 {count}件 ({date} 時点)",
+    "copyHeadingUndated": "[{strategy}] {market}銘柄 {count}件",
+    "copyFooter": "条件を見る: {url}",
     "orderAria": "銘柄の並び順",
     "order": {
       "rank": "順位順",
@@ -8249,6 +8259,22 @@
     "add": "追加",
     "broker": "証券会社連携",
     "manage": "グループ・銘柄管理",
+    "paste": {
+      "label": "銘柄リストを貼り付け",
+      "placeholder": "スクリーナーでコピーしたリストを貼り付けてください(任意)\n空欄なら空のグループを作ります",
+      "unnamed": "貼り付け",
+      "autoName": "名前を空欄にすると「{name}」で作ります。",
+      "noneKr": "韓国銘柄が見つかりません。米国銘柄は米国画面で貼り付けてください。",
+      "noneUs": "米国銘柄が見つかりません。韓国銘柄は韓国画面で貼り付けてください。",
+      "found": "{count}銘柄が見つかりました",
+      "again": "貼り付け直す",
+      "grouped": "{count}銘柄は別のグループにあるため外しました。チェックすると新しいグループへ移します。",
+      "blocked": "{count}銘柄は自動売買の候補ではないため追加できません。ウォッチリストに入れると追加できます。",
+      "inGroup": "{name}にあり",
+      "notCandidate": "候補外",
+      "paused": "売買オフのグループを作ります。銘柄を確認してからオンにしてください。",
+      "failed": "銘柄を追加できませんでした。空のグループが残っている場合があるので確認してください。{message}"
+    },
     "manageNote": "名前・ポイント・一括移動",
     "plans": "入金・売買の流れ"
   },

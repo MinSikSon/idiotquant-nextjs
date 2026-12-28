@@ -62,7 +62,7 @@ import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
-import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes } from "./discovery";
+import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes, recipeTitle, strongestStrategy } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
 import ScreenerUsageGuide from "./components/ScreenerUsageGuide";
@@ -1114,6 +1114,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         : filterMethod === 'build' && buildSharePath ? buildSharePath : `${path}?${shareParams}`;
     const points = basePoints + (draftRecipe.progression ? progressionRewards(draftRecipe).earned : 0);
     const discoveryOverBudget = discovery && (progressionIneligible || recipePoints(draftRecipe) > points);
+    const appliedStrategy = appliedRecipe && strongestStrategy(appliedRecipe, country);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
     const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
     const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
@@ -1682,6 +1683,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             : resultsFailed ? { message: t("view.scanLoadFailed"), retry: { label: t("retry"), run: handleRefresh } }
                             : { message: `${t("noMatch")}. ${discoveryText('editNotice')}` }}
                         footer={lockedMore}
+                        share={{ strategy: appliedStrategy ? discoveryText(`collectionStrategies.${appliedStrategy}.name`) : recipeTitle(appliedRecipe, discoveryText, strategyText), path: `/build?r=${discoveryCode(country, appliedRecipe)}` }}
                         actions={{
                             nameOf: row => stockName(row as { ticker: string; name: string; eng_name?: string }),
                             isWatched: row => isWatched(row.ticker, row.name),

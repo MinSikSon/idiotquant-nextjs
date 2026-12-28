@@ -8053,6 +8053,16 @@
     "keystoneBlocking": "지금 막고 있는 땅 {count}곳",
     "keystoneReset": "땅 되돌리기 살펴보기",
     "toMap": "지도로",
+    "copyStocks": "{count}종목 복사",
+    "copyDone": "{count}종목 복사했어요",
+    "copyFailed": "복사하지 못했어요",
+    "copyMarket": {
+      "KR": "국내",
+      "US": "미국"
+    },
+    "copyHeading": "[{strategy}] {market} 종목 {count}개 ({date} 기준)",
+    "copyHeadingUndated": "[{strategy}] {market} 종목 {count}개",
+    "copyFooter": "조건 보기: {url}",
     "orderAria": "종목 순서",
     "order": {
       "rank": "순위순",
@@ -8249,6 +8259,22 @@
     "add": "추가",
     "broker": "증권사 연결",
     "manage": "그룹·종목 관리",
+    "paste": {
+      "label": "종목 목록 붙여넣기",
+      "placeholder": "스크리너에서 복사한 목록을 붙여 넣으세요 (선택)\n비워 두면 빈 그룹을 만들어요",
+      "unnamed": "붙여넣기",
+      "autoName": "이름을 비워 두면 ‘{name}’로 만들어요.",
+      "noneKr": "국내 종목을 찾지 못했어요. 미국 종목은 미국 화면에서 붙여 넣으세요.",
+      "noneUs": "미국 종목을 찾지 못했어요. 국내 종목은 국내 화면에서 붙여 넣으세요.",
+      "found": "종목 {count}개를 찾았어요",
+      "again": "다시 붙여넣기",
+      "grouped": "{count}개는 이미 다른 그룹에 있어 빼 두었어요. 체크하면 새 그룹으로 옮겨요.",
+      "blocked": "{count}개는 자동매매 후보가 아니라 넣을 수 없어요. 관심종목에 담으면 넣을 수 있어요.",
+      "inGroup": "{name}에 있음",
+      "notCandidate": "후보 아님",
+      "paused": "매매가 꺼진 그룹으로 만들어요. 종목을 확인한 뒤 켜세요.",
+      "failed": "종목을 넣지 못했어요. 빈 그룹이 남았을 수 있으니 확인해 주세요. {message}"
+    },
     "manageNote": "이름·포인트·일괄 이동",
     "plans": "충전·매매 흐름"
   },
