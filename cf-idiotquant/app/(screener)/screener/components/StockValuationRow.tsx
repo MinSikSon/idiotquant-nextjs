@@ -53,7 +53,7 @@ export function StockValuationRow({ item, displayName, isUs, actions, comparison
                         isLiked ? "text-rose-500" : "text-neutral-500 dark:text-neutral-400 hover:text-rose-500")}>
                     <Heart size={16} fill={isLiked ? "currentColor" : "none"} />
                 </button>
-                {comparison?.purpose !== "etf" && <Ellipsis size={16} aria-hidden="true" className="text-brand-ink" />}
+                <Ellipsis size={16} aria-hidden="true" className="text-brand-ink" />
             </div>} />
     </StockResult>;
 }

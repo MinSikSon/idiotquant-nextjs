@@ -33,9 +33,7 @@ import {
   EyeOff,
   Swords,
   GitCompareArrows,
-  Layers,
   LockKeyhole,
-  Plus,
 } from "lucide-react";
 
 import { HeroPortrait } from "@/components/hero";
@@ -66,7 +64,6 @@ const RESEARCH_NAV: NavEntry[] = [
 
 const OTHER_SERVICES_NAV: NavEntry[] = [
   { message: "calculator", href: "/calculator", icon: Calculator },
-  { message: "etf", href: "/etfs", icon: Layers },
   { message: "ledger", href: "/ledger", icon: NotebookText },
   { message: "games", href: "/games", icon: Swords },
 ];
@@ -259,7 +256,6 @@ export function NavbarWithSimpleLinks() {
     (isMasterUser && (active(pathname, "/balance") || active(pathname, "/admin")));
 
   const inGame = pathname.startsWith("/games");
-  const inEtfFeed = pathname === "/etfs";
   const inScreener = pathname === "/screener" || pathname === "/screener/legacy";
   const inAnalysis = pathname === "/analyze";
   const fixedPageIdentity = inAnalysis || inScreener;
@@ -292,7 +288,7 @@ export function NavbarWithSimpleLinks() {
   const mobilePageTitle = mobilePage && labelFor(mobilePage);
   const showMore = moreOpen || moreActive;
 
-  const pageTools = (attached: boolean) => !inEtfFeed && <section aria-label={t("tools")} className="navigation-menu-tools py-1.5">
+  const pageTools = (attached: boolean) => <section aria-label={t("tools")} className="navigation-menu-tools py-1.5">
     <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--service-muted)]">{t("tools")}</p>
     <div ref={attached ? pageHeader?.setToolsTarget : undefined} />
   </section>;
@@ -305,7 +301,7 @@ export function NavbarWithSimpleLinks() {
   const brandHidden = fixedPageIdentity ? identityScrolled : scrolledFromTop;
   const mobileTitle = <>
     <div ref={mobile ? pageHeader?.setTitleTarget : undefined} className={cn("min-w-0", !pageHeader?.active && "hidden")} />
-    {!pageHeader?.active && pathname !== "/" && !inEtfFeed && mobilePageTitle &&
+    {!pageHeader?.active && pathname !== "/" && mobilePageTitle &&
       <span className="block truncate text-base font-semibold">{mobilePageTitle}</span>}
   </>;
 
@@ -418,7 +414,7 @@ export function NavbarWithSimpleLinks() {
           </Link>
           {pathname === "/" && <div ref={pageHeader?.setTickerTarget} data-navigation-ticker className="min-w-0 flex-1" />}
           <div ref={!mobile ? pageHeader?.setTitleTarget : undefined} data-navigation-desktop-context className={cn("hidden min-w-0 flex-1 md:block lg:flex-[0_1_16rem]", !pageHeader?.active && "md:hidden")} />
-          {!pageHeader?.active && !inScreener && pathname !== "/" && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{inEtfFeed ? null : mobilePageTitle}</span>}
+          {!pageHeader?.active && !inScreener && pathname !== "/" && <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold md:block lg:flex-[0_1_16rem] lg:empty:hidden">{mobilePageTitle}</span>}
           <div className={cn("min-w-0 flex-1 md:hidden", pathname === "/" && "hidden")}>
             <div ref={pageHeader?.setInfoTarget} data-navigation-info />
             {fixedPageIdentity
@@ -428,9 +424,6 @@ export function NavbarWithSimpleLinks() {
           <div className="flex shrink-0 items-center gap-2 md:ml-auto md:gap-1.5">
             <div ref={pageHeader?.setPrimaryActionTarget} className="shrink-0 empty:hidden md:hidden" />
             <div ref={pageHeader?.setActionsTarget} data-navigation-actions className="shrink-0 empty:hidden" />
-            {inEtfFeed && <Link href="/etfs/draft" className={cn("service-button-quiet order-first inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-sm font-semibold text-brand-ink sm:px-2 md:min-h-7", CONTROL_FOCUS_CLS)}>
-              <Plus size={16} aria-hidden="true" />{t("createEtf")}
-            </Link>}
             {inAnalysis && <StockSearchTrigger showLock={false} />}
             {!mobile && <div className="hidden md:block">
               <NavigationPopover label={t("userMenu")} className="navigation-service-popover" trigger={

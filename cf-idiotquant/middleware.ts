@@ -18,7 +18,7 @@ export default auth((req: any) => {
     const isAdmin = session?.user?.role === "admin";
     const path: string = req.nextUrl.pathname;
 
-    if (path.startsWith("/backtest")) {
+    if (path.startsWith("/backtest") || path === "/etfs" || path.startsWith("/etfs/")) {
         return NextResponse.redirect(new URL("/screener", req.nextUrl));
     }
 
@@ -66,9 +66,6 @@ export default auth((req: any) => {
         path === "/share" ||
         path === "/screener" ||
         path === "/build" ||
-        path === "/etfs" ||
-        path === "/etfs/draft" ||
-        path === "/etfs/new" ||
         path === "/games" ||
         path.startsWith("/games/") ||
         path === "/game" ||

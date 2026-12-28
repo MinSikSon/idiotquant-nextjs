@@ -12,7 +12,6 @@ import Link from "next/link";
 import { ToastContainer, useToast } from "@/components/ui/toast";
 
 import { ComparisonCheckbox, type ComparisonChoice } from "@/components/comparison-checkbox";
-import { addEtfHoldings, ETF_HOLDING_LIMIT } from "@/lib/features/communityEtfs/draft";
 import { analysisHref, comparisonHref, matchesWatchStock, PENDING_WATCH_KEY, toggleComparisonSelection, WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { useMemo, useState, useCallback, useEffect, useRef, Suspense, memo, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -28,7 +27,7 @@ import {
     reqGetMyLikes, reqToggleLike, WATCHLIST_MARKET_LIMIT,
 } from "@/lib/features/stockLikes/stockLikesSlice";
 import { cn } from "@/lib/utils";
-import { PageHeader, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from "@/components/pageHeader";
+import { PageHeader, PAGE_ACTION_CLS } from "@/components/pageHeader";
 import { buildGroups, defaultOpenGroups, GroupedResults, type Group, type GroupMode } from "./components/GroupedResults";
 import { ResultSummary, TermStrip } from "./components/ResultSummary";
 import { krStockDisplayName } from "@/lib/utils/krStockNames";
@@ -383,12 +382,10 @@ const TableRow = memo(function TableRow({ item, displayName, actions, isLiked, o
                 >
                     <Heart size={14} fill={isLiked ? "currentColor" : "none"} />
                 </button>
-                {comparison?.purpose !== "etf" && (
-                    <span aria-hidden="true" className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-canvas dark:bg-surface-dark-card group-hover:bg-neutral-200 dark:group-hover:bg-surface-dark-hover text-neutral-600 dark:text-neutral-400 text-xs font-bold whitespace-nowrap">
-                        {t("stockMenu")}
-                        <Ellipsis size={14} />
-                    </span>
-                )}
+                <span aria-hidden="true" className="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-canvas dark:bg-surface-dark-card group-hover:bg-neutral-200 dark:group-hover:bg-surface-dark-hover text-neutral-600 dark:text-neutral-400 text-xs font-bold whitespace-nowrap">
+                    {t("stockMenu")}
+                    <Ellipsis size={14} />
+                </span>
             </div>
         </StockResult>
     );
@@ -552,8 +549,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     });
     const [strategiesOpen, setStrategiesOpen] = useState(false);
     const [showGuide, setShowGuide] = useState(false);
-    const [etfCreationMode, setEtfCreationMode] = useState(() => rawSearchParams.get('createEtf') === '1');
-    const [etfSelectionError, setEtfSelectionError] = useState('');
     const [comparisonSelection, setComparisonSelection] = useState<{ country: string; tickers: string[] }>({ country: "KR", tickers: [] });
     const [showInsights, setShowInsights] = useState(false);
     const [sortKey, setSortKey] = useState<DiscoverySortKey>(() => {
@@ -723,9 +718,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         if (groupMode !== 'none') params.set('group', groupMode);
         if (viewMode !== DEFAULT_VIEW) params.set('view', viewMode);
         if (fromSharedScreen) params.set('from', 'share');
-        if (etfCreationMode) params.set('createEtf', '1');
         return params.toString();
-    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen, etfCreationMode]);
+    }, [discovery, appliedRecipe, sharedDiscovery, startedProgression, appliedCode, draftCode, worldcupAnswers, country, activeStrategyIds, sortKey, sortOrder, excludeHoldings, excludeDeficit, excludePreferred, excludeAdr, excludeChinaSmall, excludeChina, excludeLowLiquidity, excludeCashBurn, excludeOutliers, excludeHalted, excludeManaged, excludeDelisting, sectors, markets, maxW52Pos, minMarketCap, maxPbr, maxPer, minRoe, minNcav, minIncomeTax, maxIncomeTax, groupMode, viewMode, fromSharedScreen]);
 
     const savedFilters = useMemo(() => {
         const snapshot: Record<string, string | number | string[]> = {};
@@ -1126,36 +1120,19 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const discoveryOverBudget = discovery && (progressionIneligible || recipePoints(draftRecipe) > points);
     const appliedStrategy = appliedRecipe && strongestStrategy(appliedRecipe, country);
     const resultsOutdated = appliedRecipe && discoveryCode(country, appliedRecipe) !== discoveryCode(country, draftRecipe);
-    const compareLimit = etfCreationMode ? ETF_HOLDING_LIMIT : isLoggedIn ? 20 : 4;
-    const compareTickers = (etfCreationMode || isAdmin) && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
-    const compareMode = etfCreationMode || compareTickers.length > 0;
-    const etfSourceList = (ncavDailyList.country === country ? ncavDailyList.list : []) as Record<string, any>[];
-    const selectedEtfHoldings = compareTickers.flatMap(ticker => {
-        const item = etfSourceList.find(value => value.ticker === ticker);
-        return item ? [{ ticker: String(item.ticker), name: String(item.name || item.ticker) }] : [];
-    });
-    const canAddEtfHoldings = selectedEtfHoldings.length >= (etfCreationMode ? 1 : 2);
+    const compareLimit = isLoggedIn ? 20 : 4;
+    const compareTickers = isAdmin && comparisonSelection.country === country ? comparisonSelection.tickers.slice(0, compareLimit) : [];
+    const compareMode = compareTickers.length > 0;
     const toggleComparison = (ticker: string) => {
-        setEtfSelectionError('');
         setComparisonSelection(current => ({
             country,
             tickers: toggleComparisonSelection(current.country === country ? current.tickers : [], ticker, compareLimit),
         }));
     };
-    const addSelectionToEtf = () => {
-        if (!canAddEtfHoldings) return;
-        try {
-            addEtfHoldings({ market: country, holdings: selectedEtfHoldings });
-            router.push("/etfs/draft");
-        } catch (error) {
-            setEtfSelectionError(error instanceof Error && !(error instanceof DOMException) ? error.message : t("view.etfSaveFailed"));
-        }
-    };
     const comparisonFor = (ticker: string): ComparisonChoice | undefined => compareMode ? {
         selected: compareTickers.includes(ticker),
         disabled: !compareTickers.includes(ticker) && compareTickers.length >= compareLimit,
         toggle: () => toggleComparison(ticker),
-        purpose: etfCreationMode ? "etf" : undefined,
     } : undefined;
 
     const restoreScroll = useCallback((page: HTMLDivElement | null) => {
@@ -1378,8 +1355,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     }, []);
 
     const clearStockSelection = () => {
-        setEtfCreationMode(false);
-        setEtfSelectionError('');
         setComparisonSelection({ country, tickers: [] });
     };
 
@@ -1391,7 +1366,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             setDraftRecipe(recipe);
             setAppliedRecipe(resultsOpen ? recipe : null);
         }
-        setEtfSelectionError('');
         setWorldcupAnswers([]);
         setSelectedDate("latest");
         setMarkets(new Set());
@@ -1538,7 +1512,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             <ToastContainer toasts={toasts} onRemove={removeToast} />
 
             <PageHeader
-                title={etfCreationMode ? t("etfTitle") : discovery ? nav("discoverStocks") : t("title")}
+                title={discovery ? nav("discoverStocks") : t("title")}
                 mobileTitleInNavigation
                 mobileCompact
                 mobileTitleOnScroll
@@ -1578,20 +1552,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </button>
                     {!discovery && filterMethod !== 'build' && <ScreenerUsageGuide isAdmin={isAdmin} />}
                 </>}
-                primaryAction={etfCreationMode
-                    ? <button type="button" disabled={!canAddEtfHoldings} onClick={addSelectionToEtf} className={`${PAGE_PRIMARY_ACTION_CLS} dark:text-neutral-950 max-[479px]:px-0`}>
-                        <Plus size={16} aria-hidden="true" className="min-[480px]:hidden" />
-                        <span className="max-[479px]:sr-only">{t("view.addToDraft")}{compareTickers.length > 0 && ` (${compareTickers.length})`}</span>
-                    </button>
-                    : undefined}
-
             />
-
-            {etfCreationMode && <div className="service-container flex flex-wrap items-center justify-between gap-x-3">
-                <p className="py-2 text-sm text-neutral-600 dark:text-neutral-300">{t("view.draftHint")}</p>
-                <Link href="/etfs/draft" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">{t("view.viewDraft")}</Link>
-                {etfSelectionError && <p role="alert" className="w-full pb-2 text-sm text-rose-700 dark:text-rose-300">{etfSelectionError}</p>}
-            </div>}
 
             {ncavDailyList.country === country && (ncavDailyList.refreshing || (ncavDailyList.receivedAt !== null && ncavDailyList.error)) && (
                 <div className="service-container">
@@ -1724,7 +1685,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             {!discovery && <div className="service-container pt-2 md:pt-5">
                 <section aria-label={t("overview")} className={styles.overview}>
                     <div className={styles.overviewIntro}>
-                        <h2>{etfCreationMode ? t("etfTitle") : t("title")}</h2>
+                        <h2>{t("title")}</h2>
                         <p>{t.rich("intro", { br: () => <br /> })}</p>
                         <div className={styles.overviewArt} aria-hidden="true">
                             <ScreenerHeroCoins className={styles.overviewCoins} />
@@ -2413,7 +2374,6 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                             <h2 className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
                                 {t("results")} <span className="font-mono tabular-nums text-brand-ink">{t("count", { count: filteredList.length })}</span>
                             </h2>
-                            {etfCreationMode && <button type="button" onClick={clearStockSelection} className={styles.actionQuiet}>{t("view.cancelSelection")}</button>}
                             <button
                                 onClick={() => setShowInsights(v => !v)}
                                 aria-expanded={showInsights}
@@ -2422,9 +2382,8 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                                 {showInsights ? t("hideInsights") : t("insights")}
                             </button>
                         </div>
-                        {compareMode && <div aria-label={t(etfCreationMode ? "view.etfSelectionAria" : "view.compareSelectionAria")} className={cn(styles.panelSurface, "m-3 p-3 text-sm")}>
-                            <p role="status">{t(etfCreationMode ? "view.selectedEtf" : "view.selectedCompare", { count: String(compareTickers.length), limit: String(compareLimit) })}</p>
-                            {!etfCreationMode && etfSelectionError && <p role="alert" className="text-rose-700 dark:text-rose-300">{etfSelectionError}</p>}
+                        {compareMode && <div aria-label={t("view.compareSelectionAria")} className={cn(styles.panelSurface, "m-3 p-3 text-sm")}>
+                            <p role="status">{t("view.selectedCompare", { count: String(compareTickers.length), limit: String(compareLimit) })}</p>
                             <div className="mt-2 flex flex-wrap gap-2">{compareTickers.map(ticker => <button key={ticker} type="button" onClick={() => toggleComparison(ticker)} className={styles.action} aria-label={t("view.deselect", { ticker })}>
                                 {stockName({ ticker, name: filteredList.find((item: any) => item.ticker === ticker)?.name ?? ticker })} ×
                             </button>)}</div>
@@ -2522,10 +2481,9 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
                     </Tabs.Root>
                     </>
                 )}
-                {!etfCreationMode && compareTickers.length > 0 && (
+                {compareTickers.length > 0 && (
                     <div aria-label={t("view.compareGroupAria")} role="group" className={cn(styles.panelSurface, "sticky bottom-[var(--mobile-bottom-inset)] z-30 mt-3 flex flex-wrap items-center justify-end gap-2 p-2 md:bottom-4")}>
                         <button type="button" onClick={clearStockSelection} className={styles.action}>{t("view.cancelSelection")}</button>
-                        {canAddEtfHoldings && <button type="button" onClick={addSelectionToEtf} className={styles.action}>{t("view.addToEtf")}</button>}
                         <button type="button" className={styles.actionPrimary} onClick={() => {
                             router.push(comparisonHref(country, compareTickers, scanDate || new Date().toLocaleDateString('sv-SE'), crypto.randomUUID()));
                         }}>
