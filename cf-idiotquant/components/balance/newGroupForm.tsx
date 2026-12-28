@@ -9,11 +9,10 @@ import { cn } from "@/lib/utils";
 import { seoulDate } from "@/lib/utils/newsletterValuation";
 import styles from "./portfolio.module.css";
 
-export function NewGroupForm({ country, groups, candidates, liked, creating, onCreate, onCancel }: {
+export function NewGroupForm({ country, groups, candidates, creating, onCreate, onCancel }: {
   country: "KR" | "US";
   groups: StockGroup[];
   candidates: UsCapitalStockItem[];
-  liked: ReadonlySet<string>;
   creating: boolean;
   onCreate: (name: string, tickers: string[]) => void;
   onCancel: () => void;
@@ -26,12 +25,11 @@ export function NewGroupForm({ country, groups, candidates, liked, creating, onC
 
   const list = readStockList(text, country);
   const stocks = list.stocks.map(stock => {
-    const placement = stockPlacement(stock.ticker, country, groups, candidates, liked);
-    return { ...stock, ...placement, picked: placement.allowed && (placement.group === null) !== flipped.has(stock.ticker) };
-  }).sort((a, b) => Number(b.group !== null) - Number(a.group !== null) || Number(b.allowed) - Number(a.allowed));
+    const placement = stockPlacement(stock.ticker, country, groups, candidates);
+    return { ...stock, ...placement, picked: (placement.group === null) !== flipped.has(stock.ticker) };
+  }).sort((a, b) => Number(b.group !== null) - Number(a.group !== null));
   const picked = stocks.filter(stock => stock.picked).map(stock => stock.symbol);
   const grouped = stocks.filter(stock => stock.group !== null).length;
-  const blocked = stocks.filter(stock => !stock.allowed).length;
   const autoName = defaultGroupName(list.date ?? seoulDate(), list.strategy ?? t("paste.unnamed"), groups.map(group => group.name));
   const finalName = name.trim() || (picked.length ? autoName : "");
   const flip = (ticker: string) => setFlipped(current => {
@@ -52,13 +50,12 @@ export function NewGroupForm({ country, groups, candidates, liked, creating, onC
         <button type="button" className={cn("service-button-quiet", styles.link)} disabled={creating} onClick={() => { setText(""); setFlipped(new Set()); }}>{t("paste.again")}</button>
       </div>
       {grouped > 0 && <p>{t("paste.grouped", { count: grouped })}</p>}
-      {blocked > 0 && <p>{t("paste.blocked", { count: blocked })}</p>}
       <ul>
         {stocks.map(stock => <li key={stock.ticker}>
           <label>
-            <input type="checkbox" checked={stock.picked} disabled={!stock.allowed || creating} onChange={() => flip(stock.ticker)} />
+            <input type="checkbox" checked={stock.picked} disabled={creating} onChange={() => flip(stock.ticker)} />
             <span>{stock.name}</span>
-            {stock.group !== null ? <small>{t("paste.inGroup", { name: stock.group })}</small> : !stock.allowed && <small>{t("paste.notCandidate")}</small>}
+            {stock.group !== null && <small>{t("paste.inGroup", { name: stock.group })}</small>}
           </label>
         </li>)}
       </ul>
