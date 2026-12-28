@@ -2,7 +2,7 @@ import { createTranslator } from 'next-intl';
 import ko from '../../messages/ko.json' with { type: 'json' };
 
 export type FreshnessT = (key: string, values?: Record<string, string>) => string;
-const koText = createTranslator({ locale: 'ko', messages: ko, namespace: 'shareFreshness' }) as unknown as FreshnessT;
+const koText = createTranslator({ locale: 'ko', messages: { shareFreshness: ko.shareFreshness }, namespace: 'shareFreshness' }) as unknown as FreshnessT;
 
 export type FinancialPeriod = { label: string; date: unknown };
 export type FinancialFreshness = {

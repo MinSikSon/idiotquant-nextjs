@@ -1,16 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { ChevronLeft } from "lucide-react";
 import SearchAutocomplete from "@/components/searchAutoComplete";
-import { SearchGuide } from "@/app/(search)/search/components/SearchGuide";
 import { loadStaticStockData } from "@/lib/utils/stockSearchData";
 import { useStockDirectory } from "@/lib/utils/useStockDirectory";
 
 import { backSwipe, type SwipePoint } from "@/lib/back-swipe";
 import type { StockSearchPurpose } from "@/lib/stock-search-guidance";
 import type { StockSearchName } from "@/lib/utils/stockSuggestions";
+
+const SearchGuide = dynamic(() => import("@/app/(search)/search/components/SearchGuide").then(module => module.SearchGuide), { ssr: false });
 
 const EMPTY_OPTIONS: string[] = [];
 

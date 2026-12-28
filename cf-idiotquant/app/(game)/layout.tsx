@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export const viewport: Viewport = { viewportFit: "auto" };
 
@@ -36,7 +37,7 @@ export default function GameLayout({ children }: { children: React.ReactNode }) 
             id="game-canvas"
             className={`${galmuri.variable} ${plexMono.variable} ${plexKr.variable}`}
         >
-            {children}
+            <RouteMessages route="game">{children}</RouteMessages>
         </div>
     );
 }

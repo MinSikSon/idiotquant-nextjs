@@ -1,15 +1,27 @@
 import { createTranslator } from "next-intl";
 import ko from "../../messages/ko.json" with { type: "json" };
 
+const koRogue = {
+    rogueMonsters: ko.rogueMonsters,
+    rogueRelics: ko.rogueRelics,
+    rogueChampions: ko.rogueChampions,
+    rogueDungeon: ko.rogueDungeon,
+    rogueShop: ko.rogueShop,
+    rogueHero: ko.rogueHero,
+    rogueOrigins: ko.rogueOrigins,
+    rogueItems: ko.rogueItems,
+    rogueCodex: ko.rogueCodex,
+};
+
 type Values = Record<string, string | number | boolean | null | undefined>;
 type Translate = (key: string, values?: Record<string, string>) => string;
 
-const korean = createTranslator({ locale: "ko", messages: ko }) as unknown as Translate;
+const korean = createTranslator({ locale: "ko", messages: koRogue }) as unknown as Translate;
 
 function make(locale: string, messages: object): Translate {
     return createTranslator({
         locale,
-        messages: messages as typeof ko,
+        messages: messages as typeof koRogue,
         onError: () => {},
         getMessageFallback: ({ key, namespace }) => korean(namespace ? `${namespace}.${key}` : key),
     }) as unknown as Translate;
@@ -17,7 +29,7 @@ function make(locale: string, messages: object): Translate {
 
 let current: Translate = korean;
 let currentLocale = "ko";
-let currentMessages: object = ko;
+let currentMessages: object = koRogue;
 
 function stringify(values?: Values): Record<string, string> | undefined {
     if (!values) return undefined;
@@ -62,7 +74,7 @@ function koreanIndex(): Map<string, string> {
         }
         if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) visit(v, path ? `${path}.${k}` : k);
     };
-    for (const [ns, v] of Object.entries(ko)) if (ns.startsWith("rogue")) visit(v, ns);
+    visit(koRogue, "");
     return byKorean;
 }
 

@@ -3,8 +3,8 @@ import ko from '../../messages/ko.json' with { type: 'json' };
 import { safeNum } from '@/lib/utils/numbers';
 import { profitableScanStock, scanRoePercent } from '@/lib/utils/scanFinancials';
 
-const koStrategy = createTranslator({ locale: 'ko', messages: ko, namespace: 'strategies' });
-const koCommon = createTranslator({ locale: 'ko', messages: ko, namespace: 'common.mktcapPresets' });
+const koStrategy = createTranslator({ locale: 'ko', messages: { strategies: ko.strategies }, namespace: 'strategies' });
+const koCommon = createTranslator({ locale: 'ko', messages: { common: { mktcapPresets: ko.common.mktcapPresets } }, namespace: 'common.mktcapPresets' });
 type StrategyId = keyof typeof ko.strategies;
 const text = (id: StrategyId, field: 'label' | 'formula' | 'hint' | 'plain') => koStrategy(`${id}.${field}` as 'ncav.label');
 

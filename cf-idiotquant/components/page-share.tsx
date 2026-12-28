@@ -6,8 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { NavigationPopover } from "@/components/navigation-popover";
-import { captureScreen } from "@/lib/share/capture";
-import { createScreenLink, createSnapshotLink } from "@/lib/share/client";
+import type { captureScreen } from "@/lib/share/capture";
 import type { ResultSnapshot } from "@/lib/share/snapshot";
 import { CONTROL_FOCUS_CLS } from "@/lib/ui-controls";
 import { cn } from "@/lib/utils";
@@ -67,6 +66,7 @@ export function PageShareTools({ share, children }: {
 
     try {
       if (kind === "image") {
+        const { captureScreen } = await import("@/lib/share/capture");
         const capture = await captureScreen();
         if (controller.signal.aborted) return;
         preview.current = URL.createObjectURL(capture.file);
@@ -77,6 +77,7 @@ export function PageShareTools({ share, children }: {
         if (share && "path" in share) path = share.path;
         else if (pathname === "/share") path += search + hash;
         else if (pathname === "/balance" && new URLSearchParams(search).get("country") === "us") path += "?country=us";
+        const { createScreenLink, createSnapshotLink } = await import("@/lib/share/client");
         const url = share && "getSnapshot" in share
           ? await createSnapshotLink(share.getSnapshot(), origin, controller.signal)
           : await createScreenLink(path, origin, controller.signal);

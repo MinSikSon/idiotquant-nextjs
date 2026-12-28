@@ -1,6 +1,7 @@
 import { publicPageMetadata } from '@/lib/seo';
 import { PageHelpFooter } from '@/components/pageHelpLink';
 import { getTranslations } from 'next-intl/server';
+import { RouteMessages } from '@/i18n/RouteMessages';
 
 export async function generateMetadata() {
   const t = await getTranslations('calculator.meta');
@@ -20,7 +21,7 @@ export default async function CalculatorLayout({ children }: { children: React.R
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
-      {children}
+      <RouteMessages route="calculator">{children}</RouteMessages>
       <PageHelpFooter topic="calculator" />
     </>
   );

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { publicPageMetadata } from '@/lib/seo';
+import { RouteMessages } from '@/i18n/RouteMessages';
 
 export async function generateMetadata() {
   const t = await getTranslations('screener.meta');
@@ -19,7 +20,7 @@ export default async function ScreenerLayout({ children }: { children: React.Rea
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
-      {children}
+      <RouteMessages route="screener">{children}</RouteMessages>
     </>
   );
 }

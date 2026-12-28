@@ -1,6 +1,7 @@
 import { publicPageMetadata } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 import { PageHelpFooter } from '@/components/pageHelpLink';
+import { RouteMessages } from '@/i18n/RouteMessages';
 
 export async function generateMetadata() {
   const t = await getTranslations('analysis.meta');
@@ -20,7 +21,7 @@ export default async function AnalyzeLayout({ children }: { children: React.Reac
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
-      {children}
+      <RouteMessages route="analyze">{children}</RouteMessages>
       <PageHelpFooter topic="analyze" />
     </>
   );
