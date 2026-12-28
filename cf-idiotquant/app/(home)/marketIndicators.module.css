@@ -252,6 +252,7 @@
 }
 
 .chart {
+    min-height: 200px;
   color: var(--service-ink);
   font-size: 10px;
 }
