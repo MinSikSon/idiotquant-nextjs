@@ -8274,9 +8274,7 @@
       "found": "Found {count, plural, one {# stock} other {# stocks}}",
       "again": "Paste again",
       "grouped": "{count} already in another group and left out. Check one to move it to the new group.",
-      "blocked": "{count} can’t be added because they aren’t auto-trading candidates. Add them to your watchlist first.",
       "inGroup": "In {name}",
-      "notCandidate": "Not a candidate",
       "paused": "The group is created with trading off. Check the stocks, then turn it on.",
       "failed": "Couldn’t add the stocks. An empty group may remain, so please check. {message}"
     },

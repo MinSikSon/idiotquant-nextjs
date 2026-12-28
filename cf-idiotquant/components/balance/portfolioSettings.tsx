@@ -43,14 +43,13 @@ export function FoldPanel({ id, label, note, open, onToggle, children }: { id?: 
   );
 }
 
-export default function PortfolioSettings({ country, capital, capitalReady, quantRule, budget, isMaster, liked, onToggleGroup, onCreateGroup, onCreateStockGroup, onSaveBudget, onSaveGroupBudget, onSaveRule }: {
+export default function PortfolioSettings({ country, capital, capitalReady, quantRule, budget, isMaster, onToggleGroup, onCreateGroup, onCreateStockGroup, onSaveBudget, onSaveGroupBudget, onSaveRule }: {
   country: "KR" | "US";
   capital: KrUsCapitalType;
   capitalReady: boolean;
   quantRule: QuantRuleState;
   budget?: BudgetState;
   isMaster: boolean;
-  liked: ReadonlySet<string>;
   onToggleGroup: (id: string, active: boolean) => void;
   onCreateGroup: (name: string) => Promise<unknown>;
   onCreateStockGroup: (name: string, tickers: string[]) => Promise<unknown>;
@@ -162,7 +161,7 @@ export default function PortfolioSettings({ country, capital, capitalReady, quan
           <h2>{t("budget")}</h2>
           {isMaster && capitalReady && !addingGroup && <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => setAddingGroup(true)}>+ {stockList("newGroup")}</button>}
         </div>
-        {addingGroup && <NewGroupForm country={country} groups={groups} candidates={[...capital.stock_list, ...(capital.candidate_pool ?? [])]} liked={liked}
+        {addingGroup && <NewGroupForm country={country} groups={groups} candidates={[...capital.stock_list, ...(capital.candidate_pool ?? [])]}
           creating={creating} onCreate={createGroup} onCancel={() => setAddingGroup(false)} />}
         {budget
           ? <div className={styles.field} data-changed={budgetChanged}>

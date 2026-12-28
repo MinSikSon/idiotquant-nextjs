@@ -20,7 +20,7 @@ export function readStockList(text: string, country: "KR" | "US") {
 }
 
 export function defaultGroupName(date: string, strategy: string, taken: readonly string[]) {
-    const base = `${date}_${strategy}`;
+    const base = `${date}_${strategy}`.normalize("NFC").replace(/[^\p{L}\p{N}-]+/gu, "_").replace(/^_|_$/g, "");
     let name = base;
     for (let copy = 2; taken.includes(name); copy++) name = `${base}_${copy}`;
     return name;

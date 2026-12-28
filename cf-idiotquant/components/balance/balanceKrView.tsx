@@ -147,7 +147,6 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const krBudget = useAppSelector(selectKrBudget);
   const likedListAll = useAppSelector(selectLikedList);
   const krLikedList = useMemo(() => (likedListAll ?? []).filter((l: any) => !l.is_us), [likedListAll]);
-  const likedSet = useMemo(() => new Set<string>(krLikedList.map((item: any) => String(item.ticker))), [krLikedList]);
   const portfolioUserId = representativePortfolioUserId(session?.user);
   const isMaster = !!portfolioUserId;
 
@@ -523,7 +522,6 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
             onToggleGroup={doToggleGroupTrading}
             onCreateGroup={doCreateGroup}
             onCreateStockGroup={doCreateStockGroup}
-            liked={likedSet}
             onSaveGroupBudget={doSaveGroupBudget}
             onSaveRule={doSaveQuantRule}
           />

@@ -115,7 +115,6 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const usQuantRule = useAppSelector(selectUsQuantRule);
   const likedListAll = useAppSelector(selectLikedList);
   const usLikedList = useMemo(() => (likedListAll ?? []).filter((l: any) => !!l.is_us), [likedListAll]);
-  const likedSet = useMemo(() => new Set<string>(usLikedList.map((item: any) => String(item.ticker))), [usLikedList]);
   const portfolioUserId = representativePortfolioUserId(session?.user);
   const isMaster = !!portfolioUserId;
 
@@ -530,7 +529,6 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
             onToggleGroup={doToggleGroupTrading}
             onCreateGroup={doCreateGroup}
             onCreateStockGroup={doCreateStockGroup}
-            liked={likedSet}
             onSaveGroupBudget={doSaveGroupBudget}
             onSaveRule={doSaveQuantRule}
           />

@@ -33,14 +33,20 @@ test("같은 이름의 그룹이 있으면 번호를 붙인다", () => {
     assert.equal(defaultGroupName("2026-12-24", "마법공식", ["2026-12-24_마법공식", "2026-12-24_마법공식_2"]), "2026-12-24_마법공식_3");
 });
 
-test("회사 이름으로 저장된 후보도 찾고 후보도 관심종목도 아니면 막는다", () => {
+test("자동 이름에는 글자·숫자·하이픈·밑줄만 남는다", () => {
+    assert.equal(defaultGroupName("2026-12-26", "가치 · 수익 · 안전", []), "2026-12-26_가치_수익_안전");
+    assert.equal(defaultGroupName("2026-12-26", "Low P/B", []), "2026-12-26_Low_P_B");
+    assert.equal(defaultGroupName("2026-12-26", "マジック・フォーミュラ", []), "2026-12-26_マジック_フォーミュラ");
+    assert.equal(defaultGroupName("2026-12-26", "S-RIM", ["2026-12-26_S-RIM"]), "2026-12-26_S-RIM_2");
+});
+
+test("회사 이름으로 저장된 후보도 찾고 처음 보는 종목은 코드 그대로 넣는다", () => {
     const groups = [{ id: "a", name: "장기 보유", is_trading_active: true }];
     const candidates = [{ symbol: "신영증권", key: "", group_id: "a" }, { symbol: "001270", key: "", group_id: null }];
-    const place = (ticker: string) => stockPlacement(ticker, "KR", groups, candidates, new Set(["005930"]));
-    assert.deepEqual(place("001720"), { symbol: "신영증권", group: "장기 보유", allowed: true });
-    assert.deepEqual(place("001270"), { symbol: "001270", group: null, allowed: true });
-    assert.deepEqual(place("005930"), { symbol: "005930", group: null, allowed: true });
-    assert.equal(place("000660").allowed, false);
+    const place = (ticker: string) => stockPlacement(ticker, "KR", groups, candidates);
+    assert.deepEqual(place("001720"), { symbol: "신영증권", group: "장기 보유" });
+    assert.deepEqual(place("001270"), { symbol: "001270", group: null });
+    assert.deepEqual(place("005930"), { symbol: "005930", group: null });
 });
 
 function server({ pauseWorks = true } = {}) {
