@@ -569,7 +569,9 @@
     },
     "widgetModelsAbove": "모형이 현재가보다 높게 봄",
     "widgetCap": "시총",
-    "widgetRevenue": "매출 · {since} 대비 {change}",
+    "widgetRevenue": "{since} 대비 {change}",
+    "widgetRevenuePeriod": "매출 · {period}",
+    "widgetRevenueCumulative": "매출 · {date} · {from}~{to}월 누적",
     "widgetRevenueLatest": "최근 매출",
     "pullToClose": "놓으면 닫혀요 ↓",
     "closeChapter": "닫기"
