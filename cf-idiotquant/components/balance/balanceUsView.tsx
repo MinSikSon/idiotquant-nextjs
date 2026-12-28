@@ -63,6 +63,7 @@ import { getQuotationsPriceDetail } from "@/lib/features/koreaInvestmentUsMarket
 
 import { accruedPoints, buildPortfolioRows } from "@/lib/features/capital/portfolioRows";
 import InquireBalanceResult from "@/components/inquireBalanceResult";
+import AssetHistoryCard from "@/components/balance/assetHistoryCard";
 import PortfolioStocks, { PortfolioKpis, type GroupEdit, type Kpi } from "@/components/balance/portfolioStocks";
 import PortfolioSettings, { FoldPanel } from "@/components/balance/portfolioSettings";
 import TradingFundingPanel from "@/components/balance/tradingFundingPanel";
@@ -451,6 +452,7 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
       panels={{
         stocks: <>
           <PortfolioKpis items={kpis} label={t("investStatus")} />
+          <AssetHistoryCard key={balanceKey} country="US" account={balanceKey} total={balanceReady ? totalAssetKrw : null} mobile={mobile} />
             {balanceFailed && <div className="mb-2 flex flex-wrap items-center gap-3 rounded-md border border-[var(--service-line)] bg-[var(--service-panel)] p-3">
               <div role="status" className="flex flex-1 items-start gap-2">
                 <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />

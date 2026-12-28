@@ -58,6 +58,7 @@ import { getInquirePrice } from "@/lib/features/koreaInvestment/koreaInvestmentA
 
 import { accruedPoints, buildPortfolioRows } from "@/lib/features/capital/portfolioRows";
 import InquireBalanceResult from "@/components/inquireBalanceResult";
+import AssetHistoryCard from "@/components/balance/assetHistoryCard";
 import PortfolioStocks, { PortfolioKpis, type GroupEdit, type Kpi } from "@/components/balance/portfolioStocks";
 import PortfolioSettings, { FoldPanel } from "@/components/balance/portfolioSettings";
 import StockListTable, { type GroupSelection } from "@/components/balance/stockListTable";
@@ -455,6 +456,7 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
       panels={{
         stocks: <>
           <PortfolioKpis items={kpis} label={t("investStatus")} />
+          <AssetHistoryCard key={balanceKey} country="KR" account={balanceKey} total={balanceReady ? totalEvalAmt : null} mobile={mobile} />
           {!hasCapital && <TradingLoadError onRetry={reloadCapital} />}
           <InquireBalanceResult
             balanceKey={balanceKey}
