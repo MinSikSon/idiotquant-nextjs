@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assetChange, assetPoints, axisDates, coversThreeMonths, marketToday, usAssetTotal, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
+import { assetChange, assetPoints, axisDates, combineMarkets, coversRange, marketToday, usAssetTotal, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
 
 const record = (date: string, total_krw: number, estimated = false): AssetRecord => ({ date, total_krw, estimated });
 
@@ -47,8 +47,8 @@ test("미국 총액은 원화 예수금과 미결제 매수 대금을 세지 않
 });
 
 test("기록이 석 달보다 짧으면 석 달치라고 하지 않는다", () => {
-  assert.equal(coversThreeMonths(assetPoints([record("2026-12-01", 1), record("2026-12-28", 2)], "day")), false);
-  assert.equal(coversThreeMonths(assetPoints([record("2026-09-28", 1), record("2026-12-28", 2)], "day")), true);
+  assert.equal(coversRange(assetPoints([record("2026-12-01", 1), record("2026-12-28", 2)], "day"), "day"), false);
+  assert.equal(coversRange(assetPoints([record("2026-09-28", 1), record("2026-12-28", 2)], "day"), "day"), true);
 });
 
 test("한 달이 안 되는 기록도 날짜축에 처음과 끝을 보인다", () => {
@@ -56,4 +56,25 @@ test("한 달이 안 되는 기록도 날짜축에 처음과 끝을 보인다", 
   assert.deepEqual(axisDates(short), ["2026-12-01", "2026-12-28"]);
   const long = assetPoints([record("2026-10-30", 1), record("2026-11-02", 2), record("2026-12-01", 3), record("2026-12-28", 4)], "day");
   assert.deepEqual(axisDates(long), ["2026-11-02", "2026-12-01"]);
+});
+
+test("통합은 두 시장 기록이 모두 있는 날부터 더하고 쉬는 날은 직전 값을 쓴다", () => {
+  const kr = [record("2026-12-01", 100, true), record("2026-12-03", 110, true), record("2026-12-04", 120)];
+  const us = [record("2026-12-02", 50, true), record("2026-12-04", 60)];
+  assert.deepEqual(combineMarkets(kr, us), [
+    { date: "2026-12-02", total_krw: 150, estimated: true, parts: { KR: 100, US: 50 } },
+    { date: "2026-12-03", total_krw: 160, estimated: true, parts: { KR: 110, US: 50 } },
+    { date: "2026-12-04", total_krw: 180, estimated: false, parts: { KR: 120, US: 60 } },
+  ]);
+});
+
+test("한 시장 기록만 있으면 통합 총액을 만들지 않는다", () => {
+  assert.deepEqual(combineMarkets([record("2026-12-01", 100)], []), []);
+});
+
+test("3년 보기는 모든 날을 쓰고 날짜축에 해가 바뀐 날을 보인다", () => {
+  const points = assetPoints([record("2023-12-28", 1), record("2024-01-02", 2), record("2025-01-02", 3), record("2026-01-02", 4), record("2026-12-28", 5)], "all");
+  assert.equal(points.length, 5);
+  assert.equal(coversRange(points, "all"), true);
+  assert.deepEqual(axisDates(points, "all"), ["2024-01-02", "2025-01-02", "2026-01-02"]);
 });

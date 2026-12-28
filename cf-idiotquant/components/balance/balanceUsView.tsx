@@ -453,7 +453,7 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
       panels={{
         stocks: <>
           <PortfolioKpis items={kpis} label={t("investStatus")} />
-          <AssetHistoryCard key={balanceKey} country="US" account={balanceKey} total={balanceReady ? usAssetTotal(kiBalance?.output2, out3) : null} mobile={mobile} />
+          <AssetHistoryCard key={balanceKey} country="US" account={balanceKey} total={balanceReady ? usAssetTotal(kiBalance?.output2, out3) : null} mobile={mobile} members={Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : undefined} />
             {balanceFailed && <div className="mb-2 flex flex-wrap items-center gap-3 rounded-md border border-[var(--service-line)] bg-[var(--service-panel)] p-3">
               <div role="status" className="flex flex-1 items-start gap-2">
                 <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-500" aria-hidden="true" />

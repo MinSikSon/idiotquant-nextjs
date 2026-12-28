@@ -7646,12 +7646,24 @@
       "collecting": "Collecting records",
       "collectingNote": "Recorded once a day after the market closes. The trend appears after two days.",
       "estimateNote": "Dashed values are estimated from filled orders and closing prices. Deposits, withdrawals, dividends and fees in that period are not reflected.",
-      "fillNote": "The past three years can be estimated from filled orders and closing prices.",
-      "filling": "Filling past records {percent}%",
-      "fill": "Fill the past 3 years",
+      "fillNote": "Fills only the accounts and markets that do not have three years yet.",
+      "fill": "Fill all accounts",
       "fillAgain": "Continue filling",
       "rangeSince": "Since {date}",
-      "basisUs": "US stocks and USD cash · includes deposits and withdrawals"
+      "basisUs": "US stocks and USD cash · includes deposits and withdrawals",
+      "all": "3 years",
+      "scope": "Market scope",
+      "KR": "Korea",
+      "US": "US",
+      "both": "Korea + US",
+      "rangeAll": "Last 3 years",
+      "accounts": "Records by account",
+      "viewing": "Viewing",
+      "noRecord": "No records",
+      "noAccount": "No account",
+      "fillingCell": "Filling {percent}%",
+      "needBoth": "Records for both Korea and the US are needed for the combined view.",
+      "keepOpen": "Keep this page open while records are filled."
     }
   },
   "expedition": {
