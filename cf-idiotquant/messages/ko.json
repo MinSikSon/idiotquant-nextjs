@@ -8281,7 +8281,28 @@
       "failed": "종목을 넣지 못했어요. 빈 그룹이 남았을 수 있으니 확인해 주세요. {message}"
     },
     "manageNote": "이름·포인트·일괄 이동",
-    "plans": "충전·매매 흐름"
+    "plans": "충전·매매 흐름",
+    "history": {
+      "title": "자산 추이",
+      "unit": "표시 단위",
+      "day": "일별",
+      "month": "월별",
+      "rangeDay": "최근 3개월",
+      "rangeMonth": "최근 {count}개월",
+      "basis": "총 평가금액 · 입출금 포함",
+      "estimated": "추정",
+      "fromPreviousDay": "전일 대비 {rate}",
+      "fromPreviousMonth": "전월 대비 {rate}",
+      "loading": "불러오는 중…",
+      "loadError": "자산 기록을 불러오지 못했습니다.",
+      "collecting": "기록을 모으는 중",
+      "collectingNote": "장 마감 뒤 하루 한 번 기록합니다. 이틀치가 쌓이면 추이를 보여 드립니다.",
+      "estimateNote": "점선은 체결 내역과 종가로 추정한 값입니다. 추정 기간의 입출금·배당·수수료는 반영되지 않았습니다.",
+      "fillNote": "최근 1년을 체결 내역과 종가로 추정해 채울 수 있습니다.",
+      "filling": "과거 기록을 채우는 중 {percent}%",
+      "fill": "지난 1년 채우기",
+      "fillAgain": "이어서 채우기"
+    }
   },
   "expedition": {
     "short": "원정",

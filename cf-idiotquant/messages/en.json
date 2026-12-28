@@ -8281,7 +8281,28 @@
       "failed": "Couldn’t add the stocks. An empty group may remain, so please check. {message}"
     },
     "manageNote": "names, points, bulk move",
-    "plans": "Funding and trading flow"
+    "plans": "Funding and trading flow",
+    "history": {
+      "title": "Asset history",
+      "unit": "Interval",
+      "day": "Daily",
+      "month": "Monthly",
+      "rangeDay": "Last 3 months",
+      "rangeMonth": "Last {count} months",
+      "basis": "Total value · includes deposits and withdrawals",
+      "estimated": "Estimated",
+      "fromPreviousDay": "{rate} vs previous day",
+      "fromPreviousMonth": "{rate} vs previous month",
+      "loading": "Loading…",
+      "loadError": "Could not load asset history.",
+      "collecting": "Collecting records",
+      "collectingNote": "Recorded once a day after the market closes. The trend appears after two days.",
+      "estimateNote": "Dashed values are estimated from filled orders and closing prices. Deposits, withdrawals, dividends and fees in that period are not reflected.",
+      "fillNote": "The past year can be estimated from filled orders and closing prices.",
+      "filling": "Filling past records {percent}%",
+      "fill": "Fill the past year",
+      "fillAgain": "Continue filling"
+    }
   },
   "expedition": {
     "short": "Trip",

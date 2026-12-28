@@ -8281,7 +8281,28 @@
       "failed": "銘柄を追加できませんでした。空のグループが残っている場合があるので確認してください。{message}"
     },
     "manageNote": "名前・ポイント・一括移動",
-    "plans": "入金・売買の流れ"
+    "plans": "入金・売買の流れ",
+    "history": {
+      "title": "資産の推移",
+      "unit": "表示単位",
+      "day": "日別",
+      "month": "月別",
+      "rangeDay": "直近3か月",
+      "rangeMonth": "直近{count}か月",
+      "basis": "総評価額・入出金を含む",
+      "estimated": "推定",
+      "fromPreviousDay": "前日比 {rate}",
+      "fromPreviousMonth": "前月比 {rate}",
+      "loading": "読み込み中…",
+      "loadError": "資産の記録を読み込めませんでした。",
+      "collecting": "記録を収集中",
+      "collectingNote": "市場の終了後に1日1回記録します。2日分たまると推移を表示します。",
+      "estimateNote": "点線は約定履歴と終値から推定した値です。推定期間の入出金・配当・手数料は反映されていません。",
+      "fillNote": "直近1年を約定履歴と終値から推定して埋められます。",
+      "filling": "過去の記録を埋めています {percent}%",
+      "fill": "過去1年を埋める",
+      "fillAgain": "続きから埋める"
+    }
   },
   "expedition": {
     "short": "遠征",

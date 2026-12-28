@@ -133,6 +133,12 @@ ul.card > .item:first-child { border-top: 0; }
 .dialog h2 { font-weight: 700; }
 .dialog li button[aria-pressed="true"] { background: var(--portfolio-soft); }
 
+.historyBasis { color: var(--service-muted); font-size: .8125rem; }
+.historyChart { height: 240px; }
+.historyTip { display: grid; gap: 2px; padding: 6px 10px; border: 1.5px solid var(--portfolio-line); border-radius: 4px; background: var(--service-panel); font-size: .8125rem; }
+.historyTip span { color: var(--service-muted); }
+.historyFill > span { color: var(--service-muted); font-size: .8125rem; }
+
 .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 8px; }
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding-inline: 14px; background: var(--portfolio-soft); }
 .field { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 14px; border-top: 1px solid var(--portfolio-hair); font-size: .875rem; }
