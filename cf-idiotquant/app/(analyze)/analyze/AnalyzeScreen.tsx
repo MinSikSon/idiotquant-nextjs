@@ -26,7 +26,7 @@ import { useAppSelector, useAppDispatch } from '@/lib/hooks';
 import { useStockSearch } from '@/app/(search)/search/hooks/useStockSearch';
 import {
   AlertCircle, Loader2, CheckCircle,
-  Heart, ChevronDown, FileText, Plus, GitCompareArrows, X,
+  Heart, ChevronDown, GitCompareArrows, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageHeader, PAGE_WIDTH, PAGE_ACTION_CLS, PAGE_PRIMARY_ACTION_CLS } from '@/components/pageHeader';
@@ -51,7 +51,6 @@ import { resolveStockSearchInput } from '@/lib/utils/stockSearchInput';
 import { StockLogo } from '@/components/stockLogo';
 import { analysisHref, comparisonHref, completeWatchRequest, matchesWatchStock, PENDING_WATCH_KEY, readPendingWatch, screenerReturnPath } from '@/lib/investmentFlow';
 import { useToast, ToastContainer } from '@/components/ui/toast';
-import { addEtfHoldings, readEtfDraft, subscribeToEtfDraft } from '@/lib/features/communityEtfs/draft';
 import { buildKrBars, buildUsBars, fmtEok, fmtUsd } from '@/app/(search)/search/components/financialBarsData';
 import styles from './analyze.module.css';
 import { AnalysisLoginPrompt } from './components/AnalysisLoginPrompt';
@@ -302,7 +301,6 @@ function AnalyzeContent() {
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'admin';
   const viewAsUser = useViewAsUser();
   const { toasts, addToast, removeToast: dismissToast } = useToast();
-  const etfDraft = useSyncExternalStore(subscribeToEtfDraft, readEtfDraft, () => null);
 
   const returnTo = screenerReturnPath(searchParams.get('returnTo')) ?? (searchParams.get('from') === 'screener' ? '/screener' : null);
   const resumeStarted = useRef(false);
@@ -492,19 +490,6 @@ function AnalyzeContent() {
   const usDirectory = useUsStockDirectory(krOrUs === 'US');
   const localizedDisplayName = krOrUs === 'KR' ? krStockDisplayName(tickerLabel, displayName, locale)
     : usStockDisplayName(usDirectory?.get(tickerLabel.toUpperCase()), displayName, locale);
-  const etfMarket = krOrUs === 'US' ? 'US' : 'KR';
-  const isInEtfDraft = etfDraft?.market === etfMarket && etfDraft.holdings.some(holding => holding.ticker === tickerLabel);
-  const addToEtfDraft = () => {
-    if (!tickerLabel || !displayName) return;
-    try {
-      const next = addEtfHoldings({ market: etfMarket, holdings: [{ ticker: tickerLabel, name: displayName }] });
-      addToast('success', next.holdings.length === 1
-        ? t("draftFirst")
-        : t("draftSaved", { count: next.holdings.length }));
-    } catch (error) {
-      addToast('error', error instanceof Error && !(error instanceof DOMException) ? error.message : t("draftFailed"));
-    }
-  };
   const marketName = krOrUs === 'US'
     ? (data?.usSearchInfo?.output?.tr_mket_name || data?.usSearchInfo?.output?.ovrs_excg_name || '')
     : (data?.kiPrice?.output?.rprs_mrkt_kor_name ?? '');
@@ -794,13 +779,6 @@ function AnalyzeContent() {
         </> : undefined}
         primaryActionInMenu={!isDesktop}
         primaryAction={isPriceLoaded ? <div className="flex flex-col gap-2 lg:mr-1 lg:flex-row lg:items-center">
-          {isAdmin && !viewAsUser && (isInEtfDraft
-            ? <Link href="/etfs/draft" className={isDesktop ? DESKTOP_ANALYZE_ACTION_CLS : cn(PAGE_ACTION_CLS, ANALYZE_ACTION_CLS)}>
-                {isDesktop && <FileText size={17} aria-hidden="true" />}{t("viewDraft")}
-              </Link>
-            : <button type="button" onClick={addToEtfDraft} className={isDesktop ? DESKTOP_ANALYZE_ACTION_CLS : cn(PAGE_ACTION_CLS, ANALYZE_ACTION_CLS)}>
-                {isDesktop && <Plus size={17} aria-hidden="true" />}{t("addEtf")}
-              </button>)}
           {isAdmin && !viewAsUser && <Link href={comparisonHref(krOrUs, [tickerLabel], new Date().toLocaleDateString('sv-SE'))}
             className={isDesktop ? DESKTOP_ANALYZE_ACTION_CLS : cn(PAGE_PRIMARY_ACTION_CLS, ANALYZE_ACTION_CLS, "dark:text-neutral-950")}>
             {isDesktop && <GitCompareArrows size={17} aria-hidden="true" />}{t("addCompare")}

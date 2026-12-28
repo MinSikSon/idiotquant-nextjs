@@ -104,11 +104,9 @@ export function StockRatioRow({ item, displayName, actions, isLiked, onToggleLik
                 >
                     <Heart size={16} fill={isLiked ? "currentColor" : "none"} />
                 </button>
-                {comparison?.purpose !== "etf" && (
-                    <span className="flex min-h-11 shrink-0 items-center text-brand-ink" aria-hidden="true" title={t("stockMenu")}>
-                        <Ellipsis size={16} />
-                    </span>
-                )}
+                <span className="flex min-h-11 shrink-0 items-center text-brand-ink" aria-hidden="true" title={t("stockMenu")}>
+                    <Ellipsis size={16} />
+                </span>
             </div>
 
             <div className={styles.ratioRows}>

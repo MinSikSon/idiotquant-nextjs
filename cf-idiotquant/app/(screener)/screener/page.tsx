@@ -9,7 +9,7 @@ import { readDiscoveryCode } from "./discovery";
 import { readBuildCode } from "./build";
 
 const LEGACY_PARAMETERS = ["b", "w", "strategies", "markets", "sectors", "exclude", "w52", "mincap",
-    "maxpbr", "maxper", "minroe", "minncav", "mintax", "maxtax", "sort", "order", "view", "group", "createEtf"];
+    "maxpbr", "maxper", "minroe", "minncav", "mintax", "maxtax", "sort", "order", "view", "group"];
 
 export default async function Page({ searchParams }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;

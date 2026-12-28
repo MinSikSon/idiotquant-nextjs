@@ -8,7 +8,6 @@
     "compare": "Compare stocks",
     "watchlist": "My watchlist",
     "calculator": "Return calculator",
-    "etf": "Virtual ETFs",
     "ledger": "Ledger",
     "games": "Games",
     "portfolio": "Portfolio",
@@ -27,7 +26,6 @@
     "homeLink": "IdiotQuant home",
     "more": "More",
     "userMenu": "Account and services",
-    "createEtf": "Create ETF",
     "closeMenu": "Close menu",
     "serviceMenu": "Services menu",
     "language": "Language",
@@ -54,31 +52,6 @@
       "nextLevel": "Next in {days}d",
       "theme": "Theme"
     }
-  },
-  "researchPreview": {
-    "analyze": "Stock analysis",
-    "screener": "Stock discovery",
-    "compare": "Stock comparison",
-    "analyzeScope": "Choose a stock to see its price and key metrics.",
-    "screenerScope": "See up to {count} stocks by market cap for the market and strategy you choose.",
-    "compareScope": "Compare prices and key metrics for two stocks for free.",
-    "analyzeDetail": "View detailed analysis",
-    "screenerDetail": "View all results and advanced filters",
-    "compareDetail": "View detailed comparison",
-    "market": "Market",
-    "kr": "South Korea",
-    "us": "United States",
-    "strategy": "Strategy",
-    "findStock": "Find a stock",
-    "addStock": "Add a stock",
-    "remove": "Remove {stock}",
-    "results": "Basic results",
-    "stock": "Stock",
-    "price": "Price",
-    "loading": "Loading results…",
-    "failed": "Could not load results. Check the symbol or try again.",
-    "empty": "No stocks match these criteria.",
-    "home": "Home"
   },
   "home": {
     "loading": "Loading your watchlist…",
@@ -371,8 +344,6 @@
     "quote": "Current stock quote",
     "loadingQuote": "Loading quote…",
     "noQuote": "Quote unavailable",
-    "viewDraft": "View draft",
-    "addEtf": "Add to ETF",
     "addCompare": "Add to comparison",
     "removeFromWatchlist": "Remove from watchlist",
     "addWatchlist": "Add to watchlist",
@@ -455,9 +426,6 @@
     "removeFailed": "Could not remove the stock from your watchlist. Try again.",
     "watchlistMarketLimit": "You can save up to 30 stocks per market (Korea and the U.S.).",
     "saveFailed": "Could not save the stock. Select the heart again.",
-    "draftFirst": "Added to the draft. Add one more stock from the same market.",
-    "draftSaved": "The draft now contains {count} stocks. Open it to review the holdings.",
-    "draftFailed": "Could not save the draft.",
     "conclusion": {
       "eyebrow": "This quarter's verdict",
       "grade": "GRADE",
@@ -641,7 +609,6 @@
   },
   "screener": {
     "title": "Stock screener",
-    "etfTitle": "Choose ETF stocks",
     "watchlistTitle": "My watchlist",
     "watchlist": "Watchlist",
     "watchlistLabel": "Watchlist",
@@ -702,7 +669,6 @@
     "scanningDate": "Scanning, some data from {date}",
     "stockMenu": "Stock menu",
     "stockMenuFor": "Menu for {stock}",
-    "etfSelect": "Select {stock} for ETF",
     "openStock": "View stock details",
     "removeComparison": "Remove from comparison",
     "comparisonLimit": "Comparison limit reached",
@@ -815,11 +781,7 @@
       "backToManual": "Back to manual filters"
     },
     "view": {
-      "etfSaveFailed": "Couldn’t save the draft.",
       "weeklyDate": "{date} weekly",
-      "addToDraft": "Add to draft",
-      "draftHint": "Pick stocks from one market in the list and add them to the draft.",
-      "viewDraft": "View draft",
       "dateFailed": "Couldn’t load dates",
       "latestScan": "Latest scan",
       "weeklyLabel": "Weekly {date}",
@@ -833,14 +795,11 @@
       "emptySuggestion": "Remove ‘{label}’ · {count} match",
       "clearStrategies": "Clear strategies",
       "cancelSelection": "Cancel selection",
-      "etfSelectionAria": "ETF stock selection",
       "compareSelectionAria": "Comparison selection",
-      "selectedEtf": "Selected {count}/{limit}",
       "selectedCompare": "Select stocks to compare from the list. {count}/{limit}",
       "deselect": "Deselect {ticker}",
       "moreRemaining": "Show more ({count} left)",
       "compareGroupAria": "Compare selected stocks",
-      "addToEtf": "Add to ETF",
       "compareCount": "Compare {count} stocks",
       "sortingAsc": "{label}, sorted ascending",
       "sortingDesc": "{label}, sorted descending",
@@ -2154,38 +2113,6 @@
       "krw": "KRW"
     }
   },
-  "balanceOrders": {
-    "col": {
-      "ord_dt": "Order date",
-      "ord_tmd": "Order time",
-      "odno": "Order no.",
-      "orgn_odno": "Original order no.",
-      "prdt_name": "Product",
-      "sll_buy_dvsn_cd_name": "Sell/Buy",
-      "tr_mket_name": "Market",
-      "tr_crcy_cd": "Currency",
-      "tr_natn_name": "Country",
-      "natn_kor_name": "Country",
-      "ft_ord_qty": "Order qty",
-      "ft_ccld_qty": "Filled qty",
-      "nccs_qty": "Unfilled qty",
-      "ft_ord_unpr3": "Order price",
-      "ft_ccld_unpr3": "Fill price",
-      "ft_ccld_amt3": "Fill amount",
-      "prcs_stat_name": "Status",
-      "rjct_rson_name": "Reject reason",
-      "loan_dt": "Loan date",
-      "usa_amk_exts_rqst_yn": "US after-market ext.",
-      "splt_buy_attr_name": "Split attribute",
-      "actions": "Actions"
-    },
-    "ccnlTitle": "Order executions",
-    "nccsTitle": "Open orders",
-    "statusLabel": "Status:",
-    "noResult": "No results.",
-    "detail": "Details",
-    "cancel": "Cancel"
-  },
   "balanceRebalance": {
     "status": {
       "running": "In progress",
@@ -3377,144 +3304,6 @@
       "back": "Back to pass management"
     }
   },
-  "community": {
-    "meta": {
-      "title": "Public virtual ETF feed",
-      "description": "Pick stocks to build a virtual ETF, and browse the virtual ETFs other people have published along with their reasons."
-    },
-    "nav": {
-      "menuAria": "Virtual ETF menu",
-      "feed": "Public feed",
-      "mine": "My virtual ETFs"
-    },
-    "market": {
-      "KR": "Korea",
-      "US": "US"
-    },
-    "stockCount": "{count, plural, one {# stock} other {# stocks}}",
-    "shareTitle": "{name} · Virtual ETF",
-    "shareScope": "{market} {stocks} · equal weight",
-    "shareFeed": "Public feed {url}",
-    "shareCopied": "Copied the content to share.",
-    "shareFailed": "Couldn’t share. Please check your browser’s clipboard permission.",
-    "shareAria": "Share {name}",
-    "shareLabel": "Share",
-    "loadPublishedFailed": "Couldn’t load your published ETFs.",
-    "updated": "ETF updated.",
-    "updateFailed": "Couldn’t update the ETF.",
-    "deleted": "ETF deleted.",
-    "deleteFailed": "Couldn’t delete the ETF.",
-    "nonePublished": "You haven’t published any virtual ETFs yet.",
-    "marketStocks": "{market} · {stocks}",
-    "editAria": "Edit {name}",
-    "deleteAria": "Delete {name}",
-    "edit": "Edit",
-    "delete": "Delete",
-    "etfName": "Virtual ETF name",
-    "reason": "Why you picked these stocks",
-    "saving": "Saving…",
-    "save": "Save",
-    "cancel": "Cancel",
-    "deleteQuestion": "Delete this ETF from the public feed? A deleted ETF can’t be recovered.",
-    "deleting": "Deleting…",
-    "deleteConfirm": "Confirm ETF deletion",
-    "loadingPublished": "Loading your published ETFs…",
-    "reload": "Reload",
-    "morePublished": "Show more published ETFs",
-    "draft": {
-      "title": "Virtual ETF",
-      "removeFailed": "Couldn’t remove the stock. Please try again in a moment.",
-      "addStocks": "Add stocks",
-      "pickStocks": "Pick stocks",
-      "heading": "Draft in progress",
-      "loading": "Loading the draft…",
-      "empty": "Pick two or more stocks from the same market. Selected stocks are held at equal weight.",
-      "summary": "{market} · {stocks} · {weight}% each",
-      "removeAria": "Remove {name} from the draft",
-      "write": "Write public details",
-      "addOne": "Add one more stock from the same market.",
-      "note": "The draft is saved temporarily in this browser tab.",
-      "mine": "Virtual ETFs I published",
-      "loadingMine": "Loading your published virtual ETFs…",
-      "signIn": "Sign in to see your published ETFs"
-    },
-    "new": {
-      "needFields": "Enter a virtual ETF name and why you picked these stocks.",
-      "saveInputFailed": "Couldn’t save what you entered. Please check your browser’s storage settings.",
-      "publishFailed": "Couldn’t publish. Please try again in a moment.",
-      "publishedTitle": "Published",
-      "title": "Publish a virtual ETF",
-      "backToDraft": "Back to the draft",
-      "publishedNote": "It’s on the public feed. Share your stocks and investment idea.",
-      "viewFeed": "View public feed",
-      "pickOneMore": "Pick one more stock",
-      "noHoldings": "No stocks added yet",
-      "needTwo": "You can publish once you add two or more stocks from the same market.",
-      "holdings": "Holdings",
-      "namePlaceholder": "e.g. Dividend growth stocks",
-      "scope": "Once published, anyone can see the name, holdings and investment idea. A virtual ETF is a mock portfolio for looking at returns at equal weight.",
-      "signInNote": "After you sign in, you’ll come back to what you entered and can publish.",
-      "publishing": "Publishing…",
-      "signInContinue": "Sign in and continue",
-      "publish": "Publish to feed"
-    },
-    "feed": {
-      "error": "Couldn’t load the ETF feed.",
-      "likeFailed": "Couldn’t save the like.",
-      "copied": "{count, plural, one {Copied # stock.} other {Copied # stocks.}}",
-      "copyFailed": "Couldn’t copy the stocks. Please check your browser’s clipboard permission.",
-      "heading": "Public virtual ETF feed",
-      "listAria": "ETF list",
-      "loading": "Loading the feed…",
-      "noneTitle": "No virtual ETFs have been published yet",
-      "noneBody": "Pick stocks to build the first virtual ETF and share why you chose them.",
-      "loadingMore": "Loading…",
-      "loadMore": "Load more ETFs",
-      "navAria": "Feed card navigation",
-      "swipeHint": "Swipe up or down to browse ETFs",
-      "scrollHint": "Scroll to browse ETFs",
-      "prev": "Previous ETF",
-      "next": "Next ETF",
-      "etfAria": "{name} virtual ETF",
-      "anonymous": "Investor",
-      "likeAria": "{name}, {count, plural, one {# like} other {# likes}}",
-      "createdAria": "Created {date}",
-      "created": "Created {date}",
-      "noData": "No data",
-      "compareAria": "Returns and price comparison by stock",
-      "summary": "Summary",
-      "perStock": "Details by stock",
-      "copyListAria": "Copy the stock list of {name}",
-      "copyStocks": "Copy stocks",
-      "prevPage": "Previous detail page",
-      "nextPage": "Next detail page",
-      "pagesAria": "Virtual ETF summary and detail pages",
-      "summaryAria": "Virtual ETF summary",
-      "expected": "Expected return · PER",
-      "actual": "Actual return · since creation",
-      "querying": "Loading…",
-      "strategyAria": "Expected return by strategy",
-      "perBasis": "PER return is based on {count}/{total} stocks",
-      "each": " · {weight}% each",
-      "held": "Held",
-      "setPortfolio": "Set a main portfolio",
-      "retryPortfolio": "Check portfolio status again",
-      "detailPageAria": "Stock details, page {page}",
-      "basis": "How returns are calculated",
-      "basisBody": "Expected return is an estimate that compares the analysis model’s valuation with the current price. Actual return is the change from the closing price on the ETF’s creation date to the current price, and doesn’t include dividends, exchange rates or trading costs.",
-      "retryMissing": "Retry missing data",
-      "autoSell": "Auto-selling · {group}",
-      "autoBuy": "Auto-buying · {group}",
-      "pricesLoading": "Loading prices…",
-      "asOf": "As of {date}",
-      "priceCompare": "Price comparison by stock",
-      "thStock": "Stock · return",
-      "thBase": "Base close",
-      "thCurrent": "Current price",
-      "thPer": "PER valuation",
-      "reload": "Reload"
-    }
-  },
   "errors": {
     "billingPathMissing": "The requested billing path does not exist.",
     "signInRequired": "Please sign in.",
@@ -4508,7 +4297,6 @@
       "welcome": "Welcome, {name}!"
     },
     "comparison": {
-      "selectForEtf": "Select to add to ETF",
       "select": "Select to compare"
     },
     "valueMedal": {
@@ -4741,259 +4529,6 @@
     "goHome": "Back to home"
   },
   "x": {},
-  "gameSituations": {
-    "report": {
-      "name": "Nights with the Reports",
-      "scene": "There were days I stayed late and read every report to the last page.",
-      "short": "Regime + turns left",
-      "effect": "Shows the current regime, its average move per turn, and how many more turns it lasts. Counts as a thesis for this turn’s buy.",
-      "when": "Before deciding what to recommend.",
-      "how": "Owned from the start"
-    },
-    "split": {
-      "name": "Habit of Splitting Orders",
-      "scene": "Never putting it all in at once was the one thing that stuck.",
-      "short": "Half fees",
-      "effect": "Pay only half the commission and transaction tax this turn.",
-      "when": "When buying in several steps.",
-      "how": "Owned from the start"
-    },
-    "burned": {
-      "name": "Been Burned Before",
-      "scene": "Once before, too, I had taken a big hit.",
-      "short": "Blocks 40% of drops",
-      "effect": "Cuts only this turn’s downside by 40%. Gains are untouched.",
-      "when": "When the regime looks down.",
-      "how": "Owned from the start"
-    },
-    "phone": {
-      "name": "When the Phone Rang First",
-      "scene": "There was a time someone told me things before I even asked.",
-      "short": "Preview next turn",
-      "effect": "Draws the next turn’s move on the chart as a ghost candle. Counts as a thesis for this turn’s buy.",
-      "when": "When this turn looks risky.",
-      "how": "Finish a chapter with 60+ energy"
-    },
-    "stoploss": {
-      "name": "The Day I Learned Stop-Loss",
-      "scene": "That day I admitted for the first time it could go lower.",
-      "short": "Auto-sell at −8%",
-      "effect": "For the next 3 turns, sells everything on the spot if a day drops below −8%.",
-      "when": "When you must hold but you’re scared.",
-      "how": "Get stopped out three times"
-    },
-    "explained": {
-      "name": "A Loss I Can Explain",
-      "scene": "I lost, but I could say why. That made all the difference.",
-      "short": "Half thesis loss",
-      "effect": "If you recommend with a thesis and lose, the energy you lose is halved.",
-      "when": "When you have a thesis but the outcome feels shaky.",
-      "how": "Lose three times with a thesis"
-    },
-    "kimsmile": {
-      "name": "The Day Mr. Kim Smiled",
-      "scene": "He smiled. The first time since 1997.",
-      "short": "Keep energy this turn",
-      "effect": "Energy doesn’t decay on its own this turn. Counts as a thesis for this turn’s buy.",
-      "when": "When you’re down to your last bit of energy.",
-      "how": "Earn for Mr. Kim with a thesis three times in a row"
-    },
-    "patience": {
-      "name": "Learned to Wait",
-      "scene": "I learned that doing nothing is the hardest thing of all.",
-      "short": "Keep energy + defense",
-      "effect": "Energy doesn’t decay this turn, and drops shrink by 20%.",
-      "when": "While waiting for the regime to change.",
-      "how": "Wait five times in one chapter"
-    },
-    "margin": {
-      "name": "Bought on Margin Once",
-      "scene": "I bought with money I didn’t have. It worked. The next part was the problem.",
-      "short": "Up to 2× cash",
-      "effect": "Buy up to twice your cash this turn. In exchange, 5% of this turn’s cash goes to interest.",
-      "when": "When you’re sure. And that’s exactly when it’s most dangerous.",
-      "how": "Lose three times recommending without a thesis"
-    },
-    "bottom": {
-      "name": "Seen the Bottom",
-      "scene": "I lost everything once. After that the market looked a little different.",
-      "short": "Regime + next regime",
-      "effect": "Shows the current regime, turns left, and even what comes next. Counts as a thesis for this turn’s buy.",
-      "when": "Right as the round opens.",
-      "how": "Lose all the money in your care"
-    },
-    "spread": {
-      "name": "Not in One Basket",
-      "scene": "I split it three ways, and when one collapsed the office still stood.",
-      "short": "No fees",
-      "effect": "Pay no commission or transaction tax this turn.",
-      "when": "When closing several positions at once.",
-      "how": "End a chapter holding three stocks"
-    },
-    "insider": {
-      "name": "Insider Tip",
-      "scene": "Nobody asked where I heard it.",
-      "short": "Preview next 2 turns",
-      "effect": "Preview the next 2 turns’ moves. But this **does not count as a thesis** — you didn’t research it, you overheard it.",
-      "when": "When you want to know but can’t explain how.",
-      "how": "Win three times recommending without a thesis"
-    },
-    "everyone": {
-      "name": "Everyone Else Got Rich",
-      "scene": "From the day I heard the neighbor doubled his money, I couldn’t hear anything else.",
-      "short": "No thesis this turn",
-      "effect": "You can’t give a thesis this turn. Whatever you hold, it becomes “Just trust me.”",
-      "when": "Not a card you play because you want to.",
-      "how": "Lose once recommending without a thesis"
-    }
-  },
-  "gameChapters": {
-    "stocks": {
-      "daesung": {
-        "name": "Daesung Heavy",
-        "blurb": "The heavy industry I used to cover"
-      },
-      "dongbang": {
-        "name": "Dongbang Shipping",
-        "blurb": "First to get hit by the exchange rate"
-      },
-      "cheongwoo": {
-        "name": "Cheongwoo Foods",
-        "blurb": "Never goes up, never goes down"
-      },
-      "hanbit": {
-        "name": "Hanbit Semi",
-        "blurb": "Coming back on exports"
-      },
-      "taepyeong": {
-        "name": "Taepyeong Steel",
-        "blurb": "Survived the restructuring"
-      },
-      "nuri": {
-        "name": "Nuri Soft",
-        "blurb": "First-gen KOSDAQ internet"
-      },
-      "geoin": {
-        "name": "Giant.com",
-        "blurb": "The face of the mania"
-      },
-      "mirae": {
-        "name": "Mirae Bio",
-        "blurb": "The last venture IPO"
-      },
-      "mujin": {
-        "name": "Mujin Holdings",
-        "blurb": "Listed after the crash"
-      }
-    },
-    "chapters": {
-      "1997": {
-        "title": "Prologue",
-        "narration": [
-          "November 1997. Talk that the firm was shaky had been around since summer.",
-          "I said it was fine. Saying that was my job.",
-          "I still have ₩25M of client money. I haven’t put it anywhere."
-        ],
-        "news": {
-          "good": [
-            "Government announces market stabilization plan",
-            "Intervention to defend the won"
-          ],
-          "bad": [
-            "Kia declared in default",
-            "Merchant banks suspended",
-            "Won breaks 1,700 per dollar",
-            "Korea applies for IMF bailout",
-            "Two brokerages default"
-          ]
-        }
-      },
-      "1998": {
-        "title": "From the Bottom",
-        "narration": [
-          "January 1998. The firm is gone.",
-          "The people who trusted my word lost that money.",
-          "I rented an office on the third floor of a Myeongdong alley."
-        ],
-        "news": {
-          "good": [
-            "Exports boom on the weak won",
-            "Foreigners turn net buyers",
-            "Rate cut",
-            "Restructuring wraps up"
-          ],
-          "bad": [
-            "Unemployment hits record",
-            "Corporate bond issue fails",
-            "Major shareholder sells stake",
-            "Capital reduction decided"
-          ]
-        }
-      },
-      "1999": {
-        "title": "Fever",
-        "narration": [
-          "January 1999.",
-          "People started calling again.",
-          "Only this time they didn’t want to hear what I had to say."
-        ],
-        "news": {
-          "good": [
-            "Flood of new KOSDAQ listings",
-            "Stock hits limit-up 15 days straight",
-            "Filing: entering the internet business",
-            "Stock split announced",
-            "Bonus share issue announced"
-          ],
-          "bad": [
-            "Probe into price manipulation",
-            "Major shareholder sale filed",
-            "Critics: filings with no earnings"
-          ]
-        }
-      },
-      "2000": {
-        "title": "The Bill",
-        "narration": [
-          "January 2000.",
-          "Everyone knew how much they’d made last year.",
-          "Nobody asked how they’d made it."
-        ],
-        "news": {
-          "good": [
-            "Oversold bounce",
-            "Share buyback announced",
-            "Government stabilization fund"
-          ],
-          "bad": [
-            "KOSDAQ cut in half",
-            "Nasdaq plunges −8% overnight",
-            "Margin calls on major shareholders",
-            "Delisting review",
-            "Auditor disclaims opinion"
-          ]
-        }
-      }
-    }
-  },
-  "gameClients": {
-    "kim": {
-      "name": "Mr. Kim",
-      "blurb": "Lost his severance because of me. Slow to trust."
-    },
-    "mother": {
-      "name": "Mother",
-      "blurb": "Accepts even without a thesis. Which is why losing hurts most."
-    },
-    "park": {
-      "name": "Park",
-      "blurb": "My junior. Knows more than me. Turns down weak theses."
-    },
-    "choi": {
-      "name": "Boss Choi",
-      "blurb": "Loan shark. Moves on interest, not people."
-    }
-  },
   "game": {
     "orders": {
       "noClient": {
@@ -5118,195 +4653,6 @@
       "idle": "Never pitched once.",
       "settlement": "{year} results",
       "winter": "Winter {year}"
-    }
-  },
-  "gameScene": {
-    "log": {
-      "researched": "Researched {name}. (energy −{cost})",
-      "openedOffice": "{year}. I opened the office door.",
-      "repaid": "Repaid {paid} of debt. {debt} left.",
-      "gig": "Sold a day. {money}. Energy −{energy}",
-      "persuaded": "Persuaded. Energy +{n}",
-      "entrusted": "{name} entrusted {money}.",
-      "pitchedThesis": "Pitched {qty} sh to {name}. Thesis: “{thesis}”.",
-      "pitchedBlind": "Pitched {qty} sh to {name}. No thesis given.",
-      "fee": "Fee {money}.",
-      "cashedOut": "Cashed out {name}. {sign}{pct}%",
-      "listed": "{name} listed. {blurb}.",
-      "stopLoss": "Stop-loss hit. All of {name} sold.",
-      "shortfall": "Couldn’t pay living costs. Took a {money} emergency loan.",
-      "living": "Living cost {money}.",
-      "settle": "{name} — {why}. Energy {sign}{d}",
-      "withdrew": "{name} took back their money.",
-      "idle": "Did nothing today.",
-      "turnLine": "T{turn} {text}",
-      "all": "All ▸",
-      "undone": "Undid what I just did and went back to morning."
-    },
-    "debtNeg": "Debt −{money}",
-    "walletDot": "Wallet {money} ·",
-    "cycleN": "Loop {cycle}",
-    "title": {
-      "noted": "{noted} / {total} turns",
-      "banner": "Seoul, December 1997",
-      "newCycle": "New loop",
-      "furthest": "Furthest",
-      "cleared": "Debt cleared",
-      "doneBefore": "Done it before",
-      "first": "A month since I left the brokerage.",
-      "escaped": "I got out once. Going back in.",
-      "again": "1997 again. This time I’ll do it differently.",
-      "start": "Start",
-      "restart": "Start again"
-    },
-    "home": {
-      "banner": "Home · {year}   Loop {cycle}",
-      "yearTitle": "{year} · {title}",
-      "title": "Home",
-      "toOffice": "Go to the office"
-    },
-    "turnBanner": "{year} · turn {turn} of {max}",
-    "market": {
-      "thesis": "Thesis {thesis}",
-      "picked": "Picked — {name}",
-      "title": "Stocks — pick one"
-    },
-    "ledger": {
-      "flowFee": "↓ {rate}% of the gain is taken",
-      "feeRateVal": "{rate}% · energy {energy}",
-      "living": "Living cost {money}",
-      "turnsLeft": "{turns} turns’ worth left",
-      "interest": "Interest {rate}%",
-      "fromWallet": "{money} from wallet",
-      "yearTurn": "{year} · turn {turn}",
-      "known": "Turns lived {known}/{turns}",
-      "title": "Ledger",
-      "glance": "At a glance",
-      "glanceNote": "All three on one scale",
-      "owed": "Owed",
-      "clients": "The client’s",
-      "chapterStart": "Chapter start",
-      "thisChapter": "This chapter",
-      "cashStock": "Cash · Stock",
-      "peak": "Run peak",
-      "earned": "Earned",
-      "mine": "Mine",
-      "feeRate": "Fee rate",
-      "ifEndNow": "If it ended now",
-      "notGrown": "None — didn’t grow it",
-      "paidSoFar": "Received so far",
-      "flowWallet": "↓ Fees go into the wallet",
-      "cantPay": "Can’t pay this turn",
-      "atEnd": "At chapter end",
-      "flowRepay": "↓ I decide when to repay",
-      "myDebt": "My debt",
-      "now": "Now",
-      "newDebt": "New debt",
-      "repaidSoFar": "Repaid so far",
-      "paidOff": "Paid off",
-      "repay": "Repay debt",
-      "repayShort": "Repay",
-      "firstYear": "First time in this year"
-    },
-    "act": {
-      "gigSub": "+{money} · energy −{energy}",
-      "pitchedDecay": "Pitched · −{n}",
-      "decay": "Energy −{n}",
-      "pick": "Pick a stock",
-      "pickShort": "Pick",
-      "undo": "Undo",
-      "toMorning": "Back to morning",
-      "gig": "Sell a day",
-      "gigShort": "Gig",
-      "pass": "Pass the day",
-      "passShort": "Pass",
-      "title": "To do"
-    },
-    "park": {
-      "banner": "Park · {year}   Loop {cycle}",
-      "cardsKept": "{n} — kept",
-      "repaidIn": "Repaid in loop {cycle}",
-      "title": "Park",
-      "gone": "Who left",
-      "cards": "Cards collected",
-      "endHere": "End here",
-      "closeEyes": "Close my eyes",
-      "back": "Back to 1997"
-    },
-    "artPlaceholder": "Artwork",
-    "ledgerOpen": "Ledger ▸",
-    "noDebt": "No debt",
-    "energy": "Energy",
-    "how": {
-      "debt": "When 1997 ends, a ₩30M debt remains.",
-      "persuade": "Research and give a thesis to persuade — roll two dice.",
-      "fee": "Persuade a client and they hand you money. What you grow is your fee.",
-      "wallet": "Fees go to your wallet. Debt shrinks only when you repay it."
-    },
-    "cycle": "Loop",
-    "repaidTotal": "Debt repaid",
-    "chronicle": "Chronicle",
-    "ending": {
-      "banner": "Winter 2000 · The End",
-      "title": "The End",
-      "loops": "Loops taken",
-      "allRepaid": "All debt repaid",
-      "line1": "I got through the winter of 2000 debt-free.",
-      "line3": "This loop ends here.",
-      "fromStart": "From the top",
-      "memory": "Memories remain"
-    },
-    "debtLeft": "Debt left",
-    "end": {
-      "debtCleared": {
-        "title": "Repaid",
-        "l1": "Debt hit zero.",
-        "l3": "The loop is over."
-      },
-      "debtRemains": {
-        "title": "Not yet",
-        "l1": "2000 is over and the debt remains.",
-        "l2": "It isn’t over.",
-        "l3": "Sit on the bench, close your eyes — it’s 1997 again."
-      },
-      "burnout": {
-        "title": "Burnout",
-        "l1": "I had no strength left to sit at that desk.",
-        "l2": "The daytime park was full of people like me."
-      },
-      "eyesClosed": "Close your eyes and it’s 1997 again.",
-      "ruined": {
-        "title": "All of it",
-        "l1": "I lost all the money I was entrusted with.",
-        "l2": "There was nothing left to explain."
-      }
-    },
-    "anywhere": "I can cross the park and go anywhere.",
-    "entrusted": "Entrusted",
-    "wallet": "Wallet",
-    "news": "News",
-    "office": {
-      "nobody": "Nobody sat down today.",
-      "accepted": "accepted",
-      "refused": "shook their head",
-      "holdings": "Holdings",
-      "nobodyName": "nobody"
-    },
-    "backToOffice": "Back to the office",
-    "none": "None",
-    "stockFallback": "stock",
-    "tapToContinue": "Tap anywhere to continue",
-    "sharesPnl": "{shares} sh · {sign}{pct}%",
-    "list": {
-      "researched": "Researched",
-      "newListing": "New listing"
-    },
-    "sheet": {
-      "perTurn": "{sign}{pct}%/turn",
-      "toWho": "To {who} · {say}",
-      "pitchThesis": "Pitch with a thesis",
-      "pitchBlind": "Pitch blind",
-      "blindRisk": "Wrong costs a lot of energy"
     }
   },
   "gameDesk": {

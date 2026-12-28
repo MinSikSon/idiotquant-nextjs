@@ -1,5 +1,6 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTimeZone, getTranslations } from 'next-intl/server';
+import { pickMessages, shellNamespaces } from '@/i18n/client-messages';
+import { ShellMessages } from '@/i18n/ShellMessages';
 import "@/app/global.css";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -21,7 +22,6 @@ import { StoreProvider } from "./StoreProvider";
 import { StockSearchProvider } from "@/components/stock-search-provider";
 import PageInputShortcuts from "@/components/page-input-shortcuts";
 import NavbarWithSimpleLinks from "@/components/navigation";
-import { ThemeProviderClient } from "./ThemeProviderClient";
 import { AuthProvider } from "@/components/auth-provider";
 import { AttendanceCheckIn } from "@/components/attendance";
 import { MobilePageHeaderProvider } from "@/components/mobile-page-header";
@@ -171,27 +171,25 @@ export default async function RootLayout({
           crossOrigin="anonymous"
           strategy="afterInteractive"
         />
-        <NextIntlClientProvider>
+        <ShellMessages locale={locale} timeZone={await getTimeZone()} messages={pickMessages(await getMessages(), shellNamespaces)}>
         <StoreProvider>
-          <ThemeProviderClient>
-            <AuthProvider>
-              <StockSearchProvider>
-              <MobilePageHeaderProvider>
-              <NavbarWithSimpleLinks />
-              <AttendanceCheckIn />
-              <PageInputShortcuts className={cn(
-                "pt-[var(--navigation-h,48px)] md:pt-0",
-                "pb-[var(--mobile-bottom-inset)] md:pb-0",
-                "min-h-[100dvh] md:min-h-[calc(100dvh-var(--navigation-h,48px))] overflow-x-clip"
-              )}>
-                {children}
-              </PageInputShortcuts>
-              </MobilePageHeaderProvider>
-              </StockSearchProvider>
-            </AuthProvider>
-          </ThemeProviderClient>
+          <AuthProvider>
+            <StockSearchProvider>
+            <MobilePageHeaderProvider>
+            <NavbarWithSimpleLinks />
+            <AttendanceCheckIn />
+            <PageInputShortcuts className={cn(
+              "pt-[var(--navigation-h,48px)] md:pt-0",
+              "pb-[var(--mobile-bottom-inset)] md:pb-0",
+              "min-h-[100dvh] md:min-h-[calc(100dvh-var(--navigation-h,48px))] overflow-x-clip"
+            )}>
+              {children}
+            </PageInputShortcuts>
+            </MobilePageHeaderProvider>
+            </StockSearchProvider>
+          </AuthProvider>
         </StoreProvider>
-        </NextIntlClientProvider>
+        </ShellMessages>
       </body>
     </html>
   );

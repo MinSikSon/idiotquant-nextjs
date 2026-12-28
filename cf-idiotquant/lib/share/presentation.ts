@@ -1,6 +1,6 @@
 import type { BarModel } from '@/app/(search)/search/components/financialBarsData';
 import type { YearRow } from '@/app/(calculator)/calculator/calc';
-import { financialLabelKeys } from '@/i18n/financial-labels';
+import { financialLabelKeys } from '@/i18n/financial-label-keys';
 import type { Locale } from '@/i18n/locales';
 import { financialText, shareText } from './text';
 import type { ResultSnapshot, SnapshotTable } from './snapshot';

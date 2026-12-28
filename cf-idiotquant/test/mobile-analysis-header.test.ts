@@ -138,7 +138,7 @@ test('카드에 없는 서비스 링크는 관리자에게만 표시한다', () 
   ] as const;
   for (const mobile of [true, false]) for (const { role, viewAsUser } of sessions) {
     const { boardLinks } = header(0, '/screener', role, viewAsUser, undefined, mobile).render();
-    assert.deepEqual(Array.from(boardLinks, (link: any) => link.href), role === 'admin' && !viewAsUser ? ['/compare', '/calculator', '/etfs', '/ledger', '/games', '/balance', '/admin'] : []);
+    assert.deepEqual(Array.from(boardLinks, (link: any) => link.href), role === 'admin' && !viewAsUser ? ['/compare', '/calculator', '/ledger', '/games', '/balance', '/admin'] : []);
   }
 });
 
@@ -194,7 +194,7 @@ test('모바일 발굴: 스크롤을 복원해 돌아와도 고정 요약을 바
 });
 
 test('공통 모바일 헤더: 최상단에서만 맨 왼쪽에 홈 링크를 표시하고 데스크톱은 항상 표시한다', () => {
-  for (const pathname of ['/', '/compare', '/balance', '/analyze', '/screener', '/etfs']) {
+  for (const pathname of ['/', '/compare', '/balance', '/analyze', '/screener']) {
     const app = header(0, pathname);
     for (const view of [app.render(), app.scroll(100), app.scroll(0)]) {
       assert.equal(view.fixedLogo.props.href, '/');

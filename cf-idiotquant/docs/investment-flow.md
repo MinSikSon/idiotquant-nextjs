@@ -34,5 +34,4 @@
 3. 휴대폰과 PC에서 같은 계정의 확인 상태가 이어지는지 확인하고, 1주일 동안 본인의 확인 시간을 살펴본다. 목표는 상세 영역을 펼치지 않아도 1분 안팎으로 변화 유무를 판단하고 완료하는 것이다.
 
 프론트 `npm run check`, `npm run build`, Worker `npm test`, `wrangler deploy --dry-run`으로 검증한다.
-`test/home-watchlist.test.ts`는 자동 확인 방지·중복 완료·저장 실패·버전 충돌·지연 조회를 실행 검증한다.
 `test/worker-integration.test.ts`는 프록시 JWT와 실제 workerd·로컬 D1으로 새 API의 저장·재조회·계정 격리·동시 갱신을 검증한다. 실행 방법은 `service-improvements.md`를 참고한다.

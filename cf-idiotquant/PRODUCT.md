@@ -32,7 +32,7 @@ In the screener, investors can also capture lands on a map to choose screening c
 
 ## Evidence on Hand
 
-- The [home screen](app/(home)/HomeLanding.tsx) and [sample watchlist](components/home-watchlist.tsx) show how users compare reference prices and strategy estimates.
+- The [home screen](app/(home)/page.tsx) and [watchlist](app/(watchlist)/watchlist/WatchlistScreen.tsx) show how users compare reference prices and strategy estimates.
 - The [stock analysis screen](app/(analyze)/analyze/page.tsx) presents company data and model assumptions.
 
 ## Product Principles

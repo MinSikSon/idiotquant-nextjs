@@ -1,5 +1,6 @@
 import { publicPageMetadata } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
+import { RouteMessages } from '@/i18n/RouteMessages';
 
 export async function generateMetadata() {
   const t = await getTranslations('pageTitle');
@@ -9,8 +10,8 @@ export async function generateMetadata() {
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <RouteMessages route="home">
       {children}
-    </>
+    </RouteMessages>
   );
 }

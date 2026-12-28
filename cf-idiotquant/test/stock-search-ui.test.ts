@@ -34,7 +34,7 @@ function modal(purpose: StockSearchPurpose = 'analyze', reducedMotion = false) {
       };
       if (name === 'lucide-react') return { ChevronLeft: 'ChevronLeft' };
       if (name.endsWith('searchAutoComplete')) return { __esModule: true, default: 'Autocomplete' };
-      if (name.endsWith('SearchGuide')) return { SearchGuide: 'Guide' };
+      if (name === 'next/dynamic') return { __esModule: true, default: () => 'Guide' };
       if (name.endsWith('stockSearchData')) return { loadStaticStockData: async () => [] };
       if (name.endsWith('useStockDirectory')) return { useStockDirectory: () => undefined };
       if (name.endsWith('back-swipe')) return { backSwipe };
