@@ -10,15 +10,16 @@ const PORTRAIT = { width: 24, height: 30, top: 9 };
 const FIGURE = { width: 34, height: 40 };
 const GEAR_ICON = 24;
 const HELMET_FROM = 5;
-const HELMET_BOTTOM = 19;
-const CHIN = 22;
+const HELMET_RIM = 16;
+const RIM_SHADOW: Readonly<Record<number, readonly number[]>> = { 17: [.72, .62, .66], 18: [.92, .84, .84] };
 const FURRED_FROM = 5;
 
 const stacked = (layers: readonly (Drawing | false | undefined)[], down = 0) => layers.flatMap(layer => layer ? pixelsOf(layer, down) : []);
 
-function hairBelowHelmet(hair: Drawing) {
-    const strands = pixelsOf(hair);
-    return strands.some(({ y }) => y > CHIN) ? strands.filter(({ y }) => y > HELMET_BOTTOM) : [];
+function headBelowHelmet(body: Drawing, hair: Drawing, fringe?: Drawing) {
+    const head = [...pixelsOf(body).filter(({ y }) => y in RIM_SHADOW), ...pixelsOf(hair).filter(({ y }) => y > HELMET_RIM)];
+    const shadowed = head.map(pixel => ({ ...pixel, color: pixel.color.map((value, channel) => Math.round(value * (RIM_SHADOW[pixel.y]?.[channel] ?? 1))) }));
+    return [...shadowed, ...stacked([fringe])];
 }
 
 export function heroPicture(form: HeroForm): Picture {
@@ -27,7 +28,7 @@ export function heroPicture(form: HeroForm): Picture {
 }
 
 export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
-    const { back, body, collar, hair, knot } = FORM_DRAWINGS[form];
+    const { back, body, collar, fringe, hair, knot } = FORM_DRAWINGS[form];
     const worn = (id: HeroSkillId) => {
         const plus = gear[id];
         return plus !== undefined && WORN_GEAR[id][plus];
@@ -35,7 +36,7 @@ export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
     const headgear = worn('pbr'), helmeted = (gear.pbr ?? 0) >= HELMET_FROM;
     return { ...FIGURE, pixels: [
         ...stacked([worn('liquid'), worn('w52'), back, body, worn('per'), collar, worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('ncav')]),
-        ...helmeted ? hairBelowHelmet(hair) : pixelsOf(hair),
+        ...helmeted ? headBelowHelmet(body, hair, fringe) : pixelsOf(hair),
         ...stacked([!headgear && knot, headgear || worn('roe'), worn('clean')]),
     ] };
 }
