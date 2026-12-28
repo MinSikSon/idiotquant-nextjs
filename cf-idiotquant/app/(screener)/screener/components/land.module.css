@@ -34,8 +34,7 @@
 .heroCard { --wood-ink: #5c2a24; display: grid; grid-template: "face text" auto "face gear" 1fr / 92px minmax(0, 1fr); gap: 8px 12px; width: 100%; padding: 8px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: var(--wood-ink); box-shadow: 0 3px 0 #8a3c0c; font: inherit; font-weight: 700; text-align: left; }
 .heroCard:active { translate: 0 3px; box-shadow: none; }
 .heroCard img { display: block; image-rendering: pixelated; }
-.heroFace { grid-area: face; height: 112px; overflow: hidden; border: 2px solid #8a3c0c; background: #8cc8f0; }
-.heroFace img { width: 122px; max-width: none; margin: -14px 0 0 -8px; }
+.heroFace { --cell: 4.8px; grid-area: face; height: 112px; }
 .heroText { grid-area: text; display: flex; align-items: center; justify-content: space-between; }
 .heroText strong { font-size: 1rem; }
 .heroText span { display: flex; align-items: center; font-size: .8125rem; }
@@ -59,7 +58,7 @@
 @keyframes holdReady { 50% { box-shadow: inset 0 0 0 4px #ffdc5e, 0 2px 0 #151515; } }
 @keyframes holdEarly { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 
-.wood, .panel { --wood-ink: #5c2a24; --wood-quiet: #7c4a2c; --wood-line: #c8844c; --wood-well: #e4ac78; --wood-card: #fee0a8; --wood-edge: #da7914 #8a3c0c #8a3c0c #da7914; --wood-dent: #a8643c #f8d8a8 #f8d8a8 #a8643c; --service-muted: var(--wood-quiet); --service-line: var(--wood-line); }
+.wood, .panel, .woodTones { --wood-ink: #5c2a24; --wood-quiet: #7c4a2c; --wood-line: #c8844c; --wood-well: #e4ac78; --wood-card: #fee0a8; --wood-edge: #da7914 #8a3c0c #8a3c0c #da7914; --wood-dent: #a8643c #f8d8a8 #f8d8a8 #a8643c; --service-muted: var(--wood-quiet); --service-line: var(--wood-line); }
 .panel {
   --service-ink: var(--wood-ink); --service-ink-rgb: 92 42 36; --service-muted-rgb: 124 74 44; --service-line-rgb: 200 132 76;
   --service-canvas: #ffcf9c; --service-panel: var(--wood-card); --service-soft: var(--wood-well); --service-card-border: #8a3c0c; --service-edge-border: #8a3c0c;
@@ -130,7 +129,7 @@
 .doll li strong { display: block; }
 .stage { grid-area: stage; container-type: inline-size; display: grid; justify-items: center; grid-template-rows: auto 1fr auto; gap: 8px; padding: 12px 0; overflow: hidden; isolation: isolate; border: 2px solid #8a3c0c; background: var(--wood-well); }
 .stage > strong { padding: 3px 12px 5px; font-size: 1.125rem; }
-.stage > :is(strong, dl) { border: 2px solid var(--wood-ink); background: #fed284; box-shadow: inset 0 0 0 2px #ffeeb4; }
+.stage > :is(strong, dl), .woodSign { border: 2px solid var(--wood-ink); background: #fed284; box-shadow: inset 0 0 0 2px #ffeeb4; }
 .figure { --cell: 4px; position: relative; align-self: end; width: calc(34 * var(--cell)); margin-bottom: calc(3 * var(--cell)); }
 .figure::after { content: ""; position: absolute; z-index: -1; bottom: calc(-27 * var(--cell)); left: calc(-9 * var(--cell)); width: calc(52 * var(--cell)); height: calc(112 * var(--cell)); background-size: 100% 100%; image-rendering: pixelated; }
 .figure[data-terrain="grass"]::after { background-image: url("../land/scenes/grass.png"); }

@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { buildWords } from '../buildWords';
 import { collectionBookImages, collectionSources } from '../collectionSources';
 import { discoverySkillsFor, progressionRecords, progressionRewards, recipeNodes, recipePoints, type CollectionStrategy, type DiscoveryRecipe } from '../discovery';
+import { HeroPortrait } from '@/components/hero';
 import { gearGlowImage, gearImage, gearedImage, relicImage, swordImage } from '../land/images';
 import type { LandId } from '../land/grid';
 import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, TIERS, HERO_SKILLS, heroStance, heroSword, gearRank, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
@@ -106,16 +107,16 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         </details>
     </>;
 
-    const face = hydrated && <img alt="" src={gearedImage(form, forge?.gear ?? {})} />;
+    const face = (className: string) => <HeroPortrait framed look={{ form, gear: forge?.gear ?? {} }} className={className} />;
     const gear = skills.map(({ id }) => <span key={id} data-worn={forge?.gear[id] !== undefined || undefined}>{hydrated && <img alt="" src={gearImage(id, forge?.gear[id] ?? 0)} />}</span>);
 
     return <>
         {wide ? <button type="button" className={`${styles.heroCard} ${screenerStyles.heroDock}`} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <span className={styles.heroFace}>{face}</span>
+            {face(styles.heroFace)}
             <span className={styles.heroText}><strong>{t(`hero.forms.${form}`)}</strong><span>{t('hero.title')}<ChevronRight size={16} aria-hidden="true" /></span></span>
             <span className={styles.heroGear}>{gear}</span>
         </button> : <button type="button" className={screenerStyles.heroToggle} aria-label={t('hero.open', { count: found.length })} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            <span className={screenerStyles.toggleFace}>{face}</span><span className={screenerStyles.toggleGear}>{gear}</span>
+            {face(screenerStyles.toggleFace)}<span className={screenerStyles.toggleGear}>{gear}</span>
         </button>}
         <section className={screenerStyles.discoveryRewards} aria-labelledby="discovery-rewards-title">
             <h2 id="discovery-rewards-title">{t('rewardsTitle')}<strong>+{earned} P</strong></h2>

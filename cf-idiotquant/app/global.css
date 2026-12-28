@@ -685,6 +685,7 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
   background: var(--service-action-hover);
 }
 .navigation-action[aria-expanded="true"] { --button-rest-depth: 0px; }
+.navigation-account { overflow: hidden; padding: 0; border-color: #8a3c0c; }
 
 @media (prefers-reduced-motion: no-preference) {
   .navigation-search-guide {
@@ -726,6 +727,7 @@ html:has(#rogue-root) body { background-color: var(--rg-bg); }
     max-height: var(--navigation-button-height);
   }
   .navigation-header .navigation-main button.navigation-account {
+    --navigation-button-height: 40px;
     width: var(--navigation-button-height);
     min-width: 0;
     padding-inline: 0;

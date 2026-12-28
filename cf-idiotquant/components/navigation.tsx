@@ -28,7 +28,6 @@ import {
   MoreHorizontal,
   X,
   ChevronDown,
-  UserRound,
   NotebookText,
   Heart,
   EyeOff,
@@ -39,6 +38,7 @@ import {
   Plus,
 } from "lucide-react";
 
+import { HeroPortrait } from "@/components/hero";
 import { MenuBoard } from "@/components/menu-board";
 import type { NavMessage } from "@/i18n/messages";
 
@@ -435,7 +435,7 @@ export function NavbarWithSimpleLinks() {
             {!mobile && <div className="hidden md:block">
               <NavigationPopover label={t("userMenu")} className="navigation-service-popover" trigger={
                 <button type="button" aria-label={t("userMenu")} className={cn("service-button navigation-action navigation-account", CONTROL_FOCUS_CLS)}>
-                  <UserRound size={18} aria-hidden="true" />
+                  <HeroPortrait className="size-full" />
                 </button>
               }>
                 {open => <div className="px-2 pb-2">
@@ -452,8 +452,8 @@ export function NavbarWithSimpleLinks() {
                 mobileMenu.current?.focus();
                 setMenuPath(menuKey);
               }}
-              className={cn("navigation-action service-button md:!hidden", CONTROL_FOCUS_CLS)}>
-              <UserRound size={22} aria-hidden="true" />
+              className={cn("navigation-action service-button navigation-account md:!hidden", CONTROL_FOCUS_CLS)}>
+              <HeroPortrait className="size-full" />
             </button>
           </div>
         </div>

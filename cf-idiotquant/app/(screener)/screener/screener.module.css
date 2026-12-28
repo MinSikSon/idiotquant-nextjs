@@ -766,8 +766,7 @@
 .forgeToggle em { position: absolute; top: -8px; right: -6px; min-width: 20px; padding: 0 5px; background: #dc2626; color: #fff; font-size: .75rem; font-style: normal; line-height: 18px; text-align: center; }
 .ticketToggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 52px; background: none; color: var(--service-ink); font-weight: 750; border: 0; box-shadow: none; }
 .heroToggle { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--service-ink); font-weight: 750; }
-.toggleFace { flex: none; width: 46px; height: 46px; overflow: hidden; border: 2px solid #8a3c0c; background: #8cc8f0; }
-.toggleFace img { display: block; width: 56px; max-width: none; margin: -5px 0 0 -7px; image-rendering: pixelated; }
+.toggleFace { width: 46px; height: 46px; }
 .toggleGear { display: grid; grid-template-columns: repeat(4, clamp(22px, 6.2vw, 25px)); gap: 2px; }
 .toggleGear span { display: grid; height: 22px; place-items: center; border: 2px solid #c8844c; background: #e4ac78; }
 .toggleGear img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
