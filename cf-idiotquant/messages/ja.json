@@ -8097,6 +8097,8 @@
       "loading": "読み込み中…",
       "failed": "処理できませんでした。",
       "pickAll": "すべて拾う {count}",
+      "landCount": "土地 {count}",
+      "pickUp": "拾う",
       "pickFrom": "{land}の土地で{material}を{count}個拾う",
       "pick": "{material}を拾う",
       "pickMany": "{count}か所で{material}を拾う",
@@ -8138,10 +8140,13 @@
       "count": "{count}個",
       "yield": {
         "save": "ビルドを保存すると出ます",
-        "again": "次に出るまで",
+        "land": "{land}の土地",
+        "places": "{count}か所",
         "range": "{from}~{to}個",
-        "more": "{land}の土地 {from}か所 → {to}か所",
-        "lands": "{land}の土地 {count}か所"
+        "interval": "出る間隔",
+        "every": "{hours}時間ごと",
+        "after": "{time}後",
+        "now": "今拾える"
       }
     },
     "keystoneFinal": "一度選ぶと元に戻せません。このキーストーンと合わない土地は占領できなくなります。",

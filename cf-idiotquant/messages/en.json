@@ -8097,6 +8097,8 @@
       "loading": "Loading…",
       "failed": "Couldn't do that.",
       "pickAll": "Pick up all {count}",
+      "landCount": "Land {count}",
+      "pickUp": "Pick up",
       "pickFrom": "Pick up {count} {material} from {land}",
       "pick": "Pick up {material}",
       "pickMany": "Pick up {material} from {count} lands",
@@ -8138,10 +8140,13 @@
       "count": "{count}",
       "yield": {
         "save": "Appears once you save",
-        "again": "Back in",
+        "land": "{land} lands",
+        "places": "{count}",
         "range": "{from}–{to}",
-        "more": "{land} lands {from} → {to}",
-        "lands": "{land} lands: {count}"
+        "interval": "Interval",
+        "every": "Every {hours}h",
+        "after": "in {time}",
+        "now": "Ready now"
       }
     },
     "keystoneFinal": "This choice is permanent. Lands that conflict with this keystone can no longer be taken.",
