@@ -25,8 +25,6 @@ export const sectorOf = (i: any): string => String(i?.sector ?? i?.industry ?? "
 
 export const roeOf = scanRoePercent;
 
-export const grahamOk = (i: any) => safeNum(i.per) > 0 && safeNum(i.pbr) > 0 && safeNum(i.per) * safeNum(i.pbr) < 22.5;
-
 export function resolveStrategies(item: Record<string, any>): string[] {
     const base = new Set<string>((item.strategies ?? []).filter((id: string) => {
         const preset = STRATEGY_PRESETS.find(p => p.id === id);
@@ -37,9 +35,6 @@ export function resolveStrategies(item: Record<string, any>): string[] {
     }
     return Array.from(base);
 }
-
-export const primaryStrategyOf = (i: any): string =>
-    STRATEGY_PRESETS.find(p => p.clientFilter?.(i))?.id ?? resolveStrategies(i)[0] ?? "";
 
 const filterNameOf = (item: { eng_name?: string; name?: string }, country: "KR" | "US"): string =>
     (country === "US" ? item.eng_name?.trim() : "") || item.name || "";
@@ -77,21 +72,6 @@ export interface ScreenerFilters {
     minIncomeTax?: number | null;
     maxIncomeTax?: number | null;
 }
-
-export type FilterGroupKey = "mktcap" | "pbr" | "per" | "ncav" | "profit" | "market" | "sector" | "w52" | "liquidity" | "exclude";
-export const FILTER_GROUP_ORDER: FilterGroupKey[] = ["mktcap", "pbr", "per", "ncav", "profit", "market", "sector", "w52", "liquidity", "exclude"];
-export const GROUP_DEFAULTS: Record<FilterGroupKey, Partial<ScreenerFilters>> = {
-    mktcap:  { minMarketCap: 0 },
-    pbr:     { maxPbr: 0 },
-    per:     { maxPer: 0 },
-    ncav:    { minNcav: 0 },
-    profit:  { minRoe: 0, excludeDeficit: false, minIncomeTax: null, maxIncomeTax: null },
-    market:    { markets: new Set<string>() },
-    sector:    { sectors: new Set<string>() },
-    w52:       { maxW52Pos: 0 },
-    liquidity: { minTrAmt: 0 },
-    exclude:   { excludeHoldings: false, excludePreferred: false, excludeAdr: false, excludeChinaSmall: false, excludeChina: false, excludeLowLiquidity: false, excludeCashBurn: false, excludeOutliers: false, excludeHalted: false, excludeManaged: false, excludeDelisting: false },
-};
 
 export const hasOutlierValue = (item: Record<string, any>) => {
     const per = safeNum(item.per);
@@ -164,7 +144,6 @@ export type DiscoverySortKey = "ticker" | "ncav_ratio" | "per" | "pbr" | "roe" |
 export type SortOrder = "asc" | "desc";
 
 export const DEFAULT_SORT: DiscoverySortKey = "ncav_ratio";
-export const VALID_SORT_KEYS: DiscoverySortKey[] = ["ticker", "ncav_ratio", "per", "pbr", "roe", "market_cap", "last_price"];
 
 export function sortList(list: Record<string, any>[], sortKey: DiscoverySortKey, sortOrder: SortOrder) {
     list.sort((a, b) => {
@@ -183,10 +162,4 @@ export function sortList(list: Record<string, any>[], sortKey: DiscoverySortKey,
         return sortOrder === "asc" ? va - vb : vb - va;
     });
     return list;
-}
-
-export function parseIncomeTaxBound(raw: unknown): number | null {
-    if (raw == null || String(raw).trim() === "") return null;
-    const value = Number(raw);
-    return Number.isFinite(value) ? value : null;
 }

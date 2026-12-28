@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { WATCHLIST_HREF } from "@/lib/investmentFlow";
 import { ResearchPreviewGate } from "@/components/research-preview-gate";
 import type { ResearchOffer } from "@/components/research-paywall";
@@ -19,18 +18,10 @@ export default async function Page({ searchParams }: {
 
     const recipe = typeof params.r === "string" && readDiscoveryCode(params.r);
     if (!recipe && (params.from === "share" || params.from === "preview" || LEGACY_PARAMETERS.some(key => key in params))) {
-        if (((await auth())?.user as { role?: string } | undefined)?.role !== "admin") {
-            redirect(typeof params.b === "string" && readBuildCode(params.b) ? `/build?b=${encodeURIComponent(params.b)}` : "/screener");
-        }
-        const query = new URLSearchParams();
-        for (const [key, values] of Object.entries(params)) {
-            if (values === undefined) continue;
-            for (const value of [values].flat()) query.append(key, value);
-        }
-        redirect(`/screener/legacy?${query}`);
+        redirect(typeof params.b === "string" && readBuildCode(params.b) ? `/build?b=${encodeURIComponent(params.b)}` : "/screener");
     }
 
-    const screen = (trial?: ResearchOffer) => <ScreenerScreen key={recipe ? String(params.r) : "direct"} discovery trial={trial} />;
+    const screen = (trial?: ResearchOffer) => <ScreenerScreen key={recipe ? String(params.r) : "direct"} trial={trial} />;
     return <>
         <ResearchPreviewGate mode="screener" searchParams={searchParams} trial={screen}>{screen()}</ResearchPreviewGate>
         <PageHelpFooter topic="screener" />

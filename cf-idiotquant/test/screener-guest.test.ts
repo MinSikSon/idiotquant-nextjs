@@ -8,7 +8,6 @@ import ts from 'typescript';
 import { scanRequestKey } from '../lib/utils/scanRequest.ts';
 import * as filters from '@/app/(screener)/screener/filters';
 import * as strategies from '@/lib/constants/strategies';
-import * as worldcup from '@/app/(screener)/screener/worldcup';
 import * as discovery from '@/app/(screener)/screener/discovery';
 import * as build from '@/app/(screener)/screener/build';
 import * as investmentFlow from '@/lib/investmentFlow';
@@ -17,7 +16,7 @@ import * as savedBuild from '@/app/(screener)/screener/savedBuild';
 import * as rankRace from '@/app/(screener)/screener/rankRace';
 import * as trial from '@/app/(screener)/screener/trial';
 
-function screen(query = '', loggedIn = false, savedFilters = {}, { role, discoveryScreen }: { role?: string; discoveryScreen?: boolean } = {}) {
+function screen(query = '', loggedIn = false, role?: string) {
   const states: any[] = [];
   let cursor = 0;
   const pushes: string[] = [];
@@ -81,10 +80,8 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     '@/lib/utils/scanRequest': { scanRequestKey },
     '@/lib/features/stockLikes/useLoadWatchlist': { useLoadWatchlist: () => {} },
     '@/lib/utils': { cn: (...args: unknown[]) => args.filter(Boolean).join(' ') },
-    '@/lib/utils/scanFinancials': { scanTradingAmount: () => 0 },
     '@/lib/constants/strategies': strategies,
     './filters': filters,
-    './worldcup': worldcup,
     './build': build,
     './discovery': discovery,
     './buildWords': buildWords,
@@ -94,10 +91,6 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
     '@/components/mobile-page-header': { useMobileViewport: () => false },
     './components/StockTable': { LiveStocks: 'LiveStocks' },
     './components/DiscoveryEditor': { DiscoveryEditor: 'DiscoveryEditor', useDiscoveryText: () => (key: string) => key },
-    './components/InvestmentBuild': { InvestmentBuild: 'InvestmentBuild' },
-    './components/LiquidityBadge': { LiquidityBadge: 'LiquidityBadge', w52Position: () => null },
-    '@/components/research/FactorWorkbench': { __esModule: true, default: 'FactorWorkbench' },
-    './components/GroupedResults': { GroupedResults: 'GroupedResults', buildGroups: (rows: unknown[], mode: string) => mode === 'none' ? null : [{ key: 'group', items: rows }], defaultOpenGroups: () => new Set() },
   };
   const queryExports = {};
   runInNewContext(ts.transpileModule(readFileSync(new URL('../lib/utils/clientQuery.ts', import.meta.url), 'utf8'), {
@@ -108,12 +101,12 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
   const script = ts.transpileModule(`${source}\nexport { ScreenerContent };`, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText;
-  const output = { exports: {} as { ScreenerContent: (props?: { discovery?: boolean }) => any } };
+  const output = { exports: {} as { ScreenerContent: (props: object) => any } };
   runInNewContext(script, {
     module: output, exports: output.exports, URLSearchParams, console,
     window: { location: { search: query }, history: { replaceState() {} }, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
     localStorage: {
-      getItem: (key: string) => key === 'screener:filters' ? JSON.stringify(savedFilters) : null,
+      getItem: () => null,
       setItem() {},
       removeItem() {},
     },
@@ -130,100 +123,29 @@ function screen(query = '', loggedIn = false, savedFilters = {}, { role, discove
       nodes.push(node);
       visit(node.props?.children);
     }
-    visit(output.exports.ScreenerContent({ discovery: discoveryScreen }));
+    visit(output.exports.ScreenerContent({}));
   }
   render();
   return { render, pushes, requests, effects, nodes: () => nodes, find: (type: string) => nodes.find(node => node.type === type) };
 }
 
-test('비로그인도 전체 종목을 필터·정렬한 상위 10개를 보고 현재 조건을 공유한다', async () => {
-  const page = screen('maxpbr=1&sort=ncav_ratio&order=asc');
-  page.effects.forEach(effect => effect());
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(page.requests.length, 1);
-  assert.equal(page.requests[0].scan.limit, undefined);
-  const rows = page.nodes().filter(node => node.type === 'StockValuationRow');
-  assert.equal(rows.length, 10);
-  assert.equal(rows[0].props.item.ticker, '000044');
-  assert.equal(rows[9].props.item.ticker, '000035');
-  const shareUrl = new URL(page.find('PageHeader').props.share.path, 'https://idiotquant.com');
-  for (const [key, value] of Object.entries({ maxpbr: '1', order: 'asc', from: 'share' })) {
-    assert.equal(shareUrl.searchParams.get(key), value);
-  }
-  assert.equal(shareUrl.searchParams.get('view'), null);
-  assert.equal(shareUrl.searchParams.get('sort'), null, '기본 정렬은 짧은 주소에서 생략한다');
-  const reopened = screen(shareUrl.search.slice(1), false, { country: 'US', view: 'table', maxpbr: 0 });
-  assert.equal(reopened.nodes().filter(node => node.type === 'StockValuationRow')[0].props.item.ticker, '000044');
-  assert.equal(page.find('FactorWorkbench'), undefined);
-  const filterButton = page.nodes().find(node => node.type === 'button' && node.props.children?.some?.((child: any) => child === '상세 필터'));
-  filterButton.props.onClick();
-  page.render();
-  assert.ok(page.nodes().some(node => node.props?.['aria-label'] === '상세 필터'));
-  assert.equal(page.pushes.length, 0);
-  page.nodes().find(node => node.type === 'button' && node.props.children === '결과 해석').props.onClick();
-  page.render();
-  assert.equal(page.find('ResultSummary').props.list.length, 10);
+test('비로그인은 빌드 결과의 상위 10개만 보고, 로그인하면 전부 본다', () => {
+  const code = `r=${discovery.discoveryCode('KR', discovery.PROGRESSION_RECIPE)}`;
+  const guest = screen(code).find('BuildResults').props;
+  assert.equal(guest.rows.length, 10);
+  assert.equal(guest.total, 45);
+  assert.equal(guest.rows[0].ticker, '000000');
+  assert.equal(screen(code, true).find('BuildResults').props.rows.length, 45);
 });
 
-test('목록과 자산 비율은 기존 링크와 저장 설정에서 열 수 있다', () => {
-  assert.ok(screen('view=card', false, { view: 'ratio' }).nodes().some(node => node.type?.name === 'TableRow'));
-  assert.ok(screen('view=table').nodes().some(node => node.type?.name === 'TableRow'));
-  assert.ok(screen('', false, { view: 'ratio' }).find('StockRatioRow'));
-});
-
-test('예전 OR 공유 링크도 선택한 전략을 모두 충족하는 종목만 보여준다', () => {
-  const single = screen('strategies=ncav');
-  assert.ok(single.nodes().some(node => node.type === 'StockValuationRow'));
-  const combined = screen('strategies=ncav,low_pbr&mode=OR&from=share');
-  assert.ok(combined.nodes().some(node => node.props?.children === '조건에 맞는 종목이 없습니다'));
-  const shareUrl = new URL(combined.find('PageHeader').props.share.path, 'https://idiotquant.com');
-  assert.equal(shareUrl.searchParams.get('strategies'), 'ncav,low_pbr');
-  assert.equal(shareUrl.searchParams.has('mode'), false);
-});
-
-test('묶어 보기와 저장된 관심 필터로 비로그인 제한을 벗어나거나 빈 목록이 되지 않는다', () => {
-  const page = screen('group=sector&filter=liked');
-  assert.equal(page.find('PageHeader').props.title, '종목 발굴');
-  assert.equal(page.find('GroupedResults').props.groups[0].items.length, 10);
-  const shareUrl = new URL(page.find('PageHeader').props.share.path, 'https://idiotquant.com');
-  assert.equal(shareUrl.searchParams.get('filter'), null);
-  assert.equal(shareUrl.searchParams.get('group'), 'sector');
-});
-
-test('종목 발굴의 관심 버튼은 독립 관심종목 페이지에 연결된다', () => {
-  for (const loggedIn of [false, true]) {
-    const page = screen('', loggedIn, { filter: 'liked' });
-    const watchlist = page.nodes().find(node => node.props?.['aria-label'] === '내 관심종목');
-    assert.equal(watchlist.props.href, '/watchlist');
-    assert.equal(watchlist.props.onClick, undefined);
-    assert.equal(page.find('PageHeader').props.title, '종목 발굴');
-  }
-});
-
-test('로그인 사용자는 전체 목록의 묶기와 팩터 실험실을 유지한다', () => {
-  const page = screen('group=sector', true);
-  assert.equal(page.find('GroupedResults').props.groups[0].items.length, 45);
-  assert.equal(page.find('FactorWorkbench').props.items.length, 45);
-});
-
-test('관리자가 아니면 종목 비교를 고를 수 없다', () => {
-  const page = screen();
-  const row = page.nodes().find(node => node.type === 'StockValuationRow').props;
-  assert.equal(row.actions.toggleComparison, undefined);
-  assert.equal(row.comparison, undefined);
-  assert.equal(page.nodes().find(node => node.props?.['aria-label'] === '선택한 종목 비교'), undefined);
-});
-
-
-test('기존 스크리너 링크는 관리자에게만 보인다', () => {
-  const legacyLink = (role?: string) => screen('', true, {}, { role, discoveryScreen: true }).nodes()
-    .find(node => typeof node.props?.href === 'string' && node.props.href.startsWith('/screener/legacy'));
-  assert.equal(legacyLink('user'), undefined);
-  assert.ok(legacyLink('admin'));
+test('현재 빌드를 짧은 주소로 공유하고, 기존 스크리너로 가는 링크는 관리자에게도 없다', () => {
+  const page = screen('', true, 'admin');
+  assert.match(page.find('PageHeader').props.share.path, /^\/build\?r=/);
+  assert.equal(page.nodes().find(node => String(node.props?.href ?? '').includes('/screener/legacy')), undefined);
 });
 
 test('땅을 고르면 종목 표는 점령한 뒤의 목록과 순위 변화를 보여 준다', async () => {
-  const page = screen('', true, {}, { discoveryScreen: true });
+  const page = screen('', true);
   page.effects.forEach(effect => effect());
   await new Promise(resolve => setImmediate(resolve));
   const market = () => { page.render(); return page.find('DiscoveryEditor').props.stocks(null).props.markets[0]; };
@@ -236,41 +158,4 @@ test('땅을 고르면 종목 표는 점령한 뒤의 목록과 순위 변화를
   assert.ok(after.stocks.every((stock: any) => stock.pbr <= 1));
   page.find('DiscoveryEditor').props.onSelectLand(null);
   assert.equal(market().replacing, null);
-});
-
-test('짧은 월드컵 링크로 들어오면 선택 결과와 필터를 복원하고 복귀 주소도 짧게 유지한다', () => {
-  const page = screen('w=kaabu', false, { maxper: 5, sectors: ['없는 업종'], filter: 'liked', country: 'US' });
-  assert.deepEqual(Array.from(page.find('FilterWorldcup').props.initialAnswers), ['a', 'a', 'b']);
-  assert.equal(page.find('FilterWorldcup').props.country, 'KR');
-  assert.equal(page.find('FilterWorldcup').props.previewCount(worldcup.worldcupFilters(['a', 'a', 'b'], 'KR')), 45);
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kaab');
-  page.find('FilterWorldcup').props.onSharePathChange('/screener?w=kbbb');
-  page.render();
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?w=kbbb');
-  const applied = screen('w=kaab&from=share');
-  assert.equal(applied.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, true);
-  assert.equal(applied.find('PageHeader').props.share.path, '/screener?w=kaab&from=share');
-  assert.equal(page.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, false);
-  page.nodes().find(node => node.type === 'button' && node.props.children === '직접 필터로 돌아가기').props.onClick();
-  page.render();
-  assert.equal(page.nodes().find(node => node.props?.id === 'screener-worldcup').props.hidden, true);
-});
-
-test('투자 빌드 링크로 들어오면 빌드를 열고, 적용하면 같은 필터로 목록에 돌아온다', () => {
-  const page = screen('b=k21011012000');
-  const opened = page.find('InvestmentBuild');
-  assert.equal(opened.props.initialBuild.pbr, 2);
-  assert.equal(opened.props.initialBuild.mktcap, 2);
-  assert.equal(opened.props.countFor(build.EMPTY_BUILD), 45);
-  opened.props.onSharePathChange('/screener?b=k21011012000');
-  page.render();
-  assert.equal(page.find('PageHeader').props.share.path, '/screener?b=k21011012000');
-  opened.props.onApply(opened.props.initialBuild, build.buildFilters(opened.props.initialBuild, 'KR'));
-  page.render();
-  assert.equal(page.nodes().some(node => node.type === 'InvestmentBuild'), false);
-  const shared = new URLSearchParams(page.find('PageHeader').props.share.path.split('?')[1]);
-  assert.equal(shared.get('maxpbr'), '0.7');
-  assert.equal(shared.get('maxper'), '15');
-  assert.equal(shared.get('mincap'), '1000');
-  assert.match(shared.get('exclude') ?? '', /deficit/);
 });

@@ -256,7 +256,7 @@ export function NavbarWithSimpleLinks() {
     (isMasterUser && (active(pathname, "/balance") || active(pathname, "/admin")));
 
   const inGame = pathname.startsWith("/games");
-  const inScreener = pathname === "/screener" || pathname === "/screener/legacy";
+  const inScreener = pathname === "/screener";
   const inAnalysis = pathname === "/analyze";
   const fixedPageIdentity = inAnalysis || inScreener;
   const brandSuffix = inGame ? "GAMES" : "QUANT";

@@ -23,7 +23,6 @@
     "@auth/d1-adapter": "^1.11.1",
     "@radix-ui/react-popover": "^1.1.15",
     "@radix-ui/react-tabs": "^1.1.13",
-    "@radix-ui/react-tooltip": "^1.2.8",
     "clsx": "^2.1.1",
     "html2canvas": "^1.4.1",
     "jose": "^6.1.3",
@@ -37,8 +36,7 @@
     "react-dom": "^19.2.3",
     "react-is": "^19.2.3",
     "recharts": "^3.2.1",
-    "tailwind-merge": "^3.6.0",
-    "three": "^0.167.1"
+    "tailwind-merge": "^3.6.0"
   },
   "overrides": {
     "react": "$react",
@@ -57,7 +55,6 @@
     "@types/node": "^20",
     "@types/react": "^18.2.42",
     "@types/react-dom": "^18",
-    "@types/three": "^0.174.0",
     "autoprefixer": "^10.0.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.6",
