@@ -2,7 +2,7 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 
 const config = [
   ...nextVitals,
-  { ignores: ['.next/**', '.vercel/**', 'node_modules/**', 'public/**', 'game-art-src/**'] },
+  { ignores: ['.next/**', '.vercel/**', 'node_modules/**', 'public/**'] },
   { rules: {
     'react-hooks/set-state-in-effect': 'warn',
     'react-hooks/refs': 'warn',
