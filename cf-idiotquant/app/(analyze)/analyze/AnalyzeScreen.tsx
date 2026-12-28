@@ -523,8 +523,8 @@ function AnalyzeContent() {
     : Number(data?.kiChart?.output1?.stck_prpr ?? 0) * Number(data?.kiChart?.output1?.lstn_stcn ?? 0);
   const report = !isLoaded ? null : krOrUs === 'KR'
     ? buildKrBars(data.kiBS, data.kiIS) : buildUsBars(data.finnhubData?.data ?? []);
-  const revenue = revenueTrend(report?.is ?? null);
-  const periods = (report?.is?.periods.slice(0, isLoggedIn ? undefined : 1) ?? []).reverse();
+  const revenue = revenueTrend(report?.is ?? null, krOrUs === 'US' ? data?.finnhubData?.data : undefined);
+  const periods = report?.is?.periods.slice(0, isLoggedIn ? undefined : 1) ?? [];
   const formatFinancial = krOrUs === 'KR' ? fmtEok : fmtUsd;
   const revenueUnit = krOrUs === 'KR' ? 100_000_000 : 1;
   const money = (value: number) => krOrUs === 'US'
@@ -554,7 +554,11 @@ function AnalyzeContent() {
       : <UsDelistingRisk finnhubData={data.finnhubData} usDetail={data.usDetail} showHistory={false} summary />,
     metrics: <IndustryComparisonSummary {...industryProps} />,
     revenue: revenue ? compactMoney(revenue.latest * revenueUnit) : '—',
-    revenueCaption: revenue && (revenue.pct === null ? t("widgetRevenueLatest") : t("widgetRevenue", { since: revenue.since, change: signedPercent(revenue.pct) })),
+    revenueCaption: revenue && (revenue.cumulative ? t("widgetRevenueCumulative", revenue.cumulative)
+      : revenue.latestPeriod ? t("widgetRevenuePeriod", { period: revenue.latestPeriod }) : t("widgetRevenueLatest")),
+    revenueComparison: revenue?.pct != null && revenue.since
+      ? t("widgetRevenue", { since: revenue.since, change: signedPercent(revenue.pct) })
+      : null,
     revenueSeries: revenue?.series ?? [],
   };
 
@@ -723,7 +727,7 @@ function AnalyzeContent() {
                 .filter(item => FINANCIAL_SUMMARY_ROWS.has(item.label))
                 .map(item => <tr key={item.label}>
                   <th scope="row">{financialLabel(item.label)}</th>
-                  {periods.map((_, index) => <td key={index}>{formatFinancial(item.values[periods.length - index - 1])}</td>)}
+                  {periods.map((_, index) => <td key={index}>{formatFinancial(item.values[index])}</td>)}
                 </tr>)}</tbody>
             </table>
           ) : <p>{t('noData')}</p>) : financeView === 'bars' && report ? (
@@ -851,7 +855,7 @@ function AnalyzeContent() {
                     details: <><IndustryComparison {...industryProps} />{metricsContent}</>,
                   },
                   risk: { summary: null, details: riskContent },
-                  financials: { summary: <><p className={styles.tileValue}>{chapterSummary.revenue}</p><p>{chapterSummary.revenueCaption}</p><Sparkline series={chapterSummary.revenueSeries} /></>, details: financialsContent },
+                  financials: { summary: <><p className={styles.tileValue}>{chapterSummary.revenue}</p><Sparkline series={chapterSummary.revenueSeries} /><p>{chapterSummary.revenueCaption}</p>{chapterSummary.revenueComparison && <p>{chapterSummary.revenueComparison}</p>}</>, details: financialsContent },
                 }}
               />
             </div>

@@ -565,7 +565,9 @@
     },
     "widgetModelsAbove": "모형이 현재가보다 높게 봄",
     "widgetCap": "시총",
-    "widgetRevenue": "매출 · {since} 대비 {change}",
+    "widgetRevenue": "{since} 대비 {change}",
+    "widgetRevenuePeriod": "매출 · {period}",
+    "widgetRevenueCumulative": "매출 · {date} · {from}~{to}월 누적",
     "widgetRevenueLatest": "최근 매출",
     "pullToClose": "놓으면 닫혀요 ↓",
     "closeChapter": "닫기"
@@ -1120,8 +1122,8 @@
     },
     "graham_number": {
       "label": "그레이엄",
-      "hint": "PER × PBR '<' 22.5 · 흑자 · BPS 양수",
-      "formula": "PER × PBR '<' 22.5",
+      "hint": "0 '<' PER × PBR '<' 22.5 · 흑자 · BPS 양수",
+      "formula": "0 '<' PER × PBR '<' 22.5",
       "plain": "흑자이고 주당순자산이 양수이며, PER과 PBR을 곱한 값이 22.5 미만인 기업"
     },
     "magic_formula": {
@@ -4233,7 +4235,7 @@
         },
         "i2": {
           "q": "IdiotQuant에서는 어떤 퀀트 전략을 고를 수 있나요?",
-          "a": "자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다."
+          "a": "자산 기준으로는 NCAV(순유동자산가치 ≥ 시가총액)와 저PBR(PBR 0.5 미만), 이익 기준으로는 저PER(PER 10 미만, 흑자)과 마법공식(PER 15 미만 & ROE 10% 초과)이 대표적입니다. 둘을 합친 그레이엄 기준(0 < PER × PBR < 22.5)과 초과이익모델 S-RIM(ROE 8% 초과 & PBR 1.0 미만)도 선택할 수 있습니다."
         },
         "i3": {
           "q": "퀀트 투자는 무조건 수익이 나나요?",
@@ -6806,7 +6808,7 @@
         "icon": "G",
         "name": "그레이엄 수",
         "desc": "흑자이고 주당순자산이 양수이며 PER과 PBR의 곱이 22.5 미만인 종목을 남깁니다.",
-        "level": "PER × PBR < 22.5"
+        "level": "0 < PER × PBR < 22.5"
       },
       "tax": {
         "icon": "세금",
