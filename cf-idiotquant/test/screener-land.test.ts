@@ -12,7 +12,7 @@ import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
 import { MAX_LEVEL } from "../lib/attendance.ts";
 import { castleBuildings } from "../app/(screener)/screener/land/castle.ts";
 import { relicPicture } from "../app/(screener)/screener/land/relics.ts";
-import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS, TIERS, swordRank, gearRank } from "../app/(screener)/screener/land/skills.ts";
+import { HERO_SKILLS, heroStance, heroSword, landSkill, SWORD_LEVELS, SWORD_POWERS, TIERS, swordRank, gearRank, type HeroForm } from "../app/(screener)/screener/land/skills.ts";
 import { gearPicture, gearedPicture, heroPicture, type HeroGear } from "../app/(screener)/screener/land/heroes.ts";
 import { GEAR_MARKS, gearGlowPicture } from "../app/(screener)/screener/land/gears.ts";
 import { swordPicture } from "../app/(screener)/screener/land/swords.ts";
@@ -111,15 +111,17 @@ test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며
     }
 });
 
-test("모자나 투구를 쓰면 왕관이 숨고, 투구는 긴 머리만 아래로 남긴다", () => {
-    const seen = (form: "rookie" | "mage", gear: HeroGear) => new Map(gearedPicture(form, gear).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+test("모자나 투구를 쓰면 왕관이 숨고, 얼굴과 옆머리는 맨몸과 같은 자리에 그대로 보인다", () => {
+    const seen = (form: HeroForm, gear: HeroGear) => new Map(gearedPicture(form, gear).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
     for (const plus of PLUSES) assert.deepEqual(seen("rookie", { pbr: plus, roe: 9 }), seen("rookie", { pbr: plus }));
-    const lost = (form: "rookie" | "mage", from: number, to: number) => {
-        const bare = gearedPicture(form, {}).pixels, hat = seen(form, { pbr: 4 }), helmet = seen(form, { pbr: 5 });
-        return bare.some(({ x, y }) => y >= from && y <= to && hat.get(`${x},${y}`) !== helmet.get(`${x},${y}`));
-    };
-    assert.ok(lost("rookie", 22, 22));
-    assert.ok(!lost("mage", 22, 30));
+    const face = Array.from({ length: 6 * 8 }, (_, index) => `${8 + index % 8},${19 + Math.floor(index / 8)}`);
+    for (const form of ["rookie", "warrior", "mage", "guardian"] as const) {
+        const bare = seen(form, {});
+        for (const plus of PLUSES) {
+            const worn = seen(form, { pbr: plus });
+            for (const spot of face) assert.equal(worn.get(spot), bare.get(spot), `${form} +${plus} ${spot}`);
+        }
+    }
 });
 
 test("땅 3곳부터 공격·방어 한쪽이 4분의 3 이상이면 무사나 파수꾼, 아니면 술사가 된다", () => {
