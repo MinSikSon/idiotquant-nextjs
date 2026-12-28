@@ -48,7 +48,6 @@ import type { ResearchOffer } from "@/components/research-paywall";
 import ScanRefreshNotice from "@/components/scan-refresh-notice";
 import { useStrategyText } from "@/i18n/strategy-labels";
 import { safeNum, roeOf, withUsEngNames, sortList, DEFAULT_SORT } from "./filters";
-import land from "./components/land.module.css";
 import styles from "./screener.module.css";
 
 import { RefreshCw, ChevronDown, CalendarDays, Loader2, Lock } from "lucide-react";
