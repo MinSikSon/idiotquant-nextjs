@@ -7646,10 +7646,12 @@
       "collecting": "Collecting records",
       "collectingNote": "Recorded once a day after the market closes. The trend appears after two days.",
       "estimateNote": "Dashed values are estimated from filled orders and closing prices. Deposits, withdrawals, dividends and fees in that period are not reflected.",
-      "fillNote": "The past year can be estimated from filled orders and closing prices.",
+      "fillNote": "The past three years can be estimated from filled orders and closing prices.",
       "filling": "Filling past records {percent}%",
-      "fill": "Fill the past year",
-      "fillAgain": "Continue filling"
+      "fill": "Fill the past 3 years",
+      "fillAgain": "Continue filling",
+      "rangeSince": "Since {date}",
+      "basisUs": "US stocks and USD cash · includes deposits and withdrawals"
     }
   },
   "expedition": {

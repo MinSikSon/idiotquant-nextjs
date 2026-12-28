@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Locale } from "@/i18n/locales";
 import {
-  assetChange, assetPoints, getAssetHistory, marketToday, stepAssetBackfill, withCurrent,
+  assetChange, assetPoints, axisDates, coversThreeMonths, getAssetHistory, marketToday, stepAssetBackfill, withCurrent,
   type AssetMarket, type AssetMode, type AssetPoint, type AssetRecord,
 } from "@/lib/features/capital/assetHistory";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AssetMode>("day");
   const [records, setRecords] = useState<AssetRecord[] | null>(null);
+  const [filled, setFilled] = useState(false);
   const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [fillError, setFillError] = useState("");
@@ -35,7 +36,9 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
   const load = useCallback((signal: AbortSignal) => getAssetHistory(country, account, signal).then(history => {
     if (signal.aborted) return;
     setFailed(!history);
-    if (history) setRecords(history.rows);
+    if (!history) return;
+    setRecords(history.rows);
+    setFilled(history.filled === true);
   }), [country, account]);
 
   useEffect(() => {
@@ -73,7 +76,8 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
   const dateText = (date: string, options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(Date.parse(date));
   const monthText = (date: string) => dateText(date, { month: "short" });
-  const monthStarts = points.filter((point, i) => i > 0 && point.date.slice(0, 7) !== points[i - 1].date.slice(0, 7)).map(point => point.date);
+  const dayText = (date: string) => dateText(date, { month: "short", day: "numeric" });
+  const ticks = axisDates(points);
 
   const tooltip = <Tooltip
     cursor={mode === "day" ? { stroke: "var(--service-muted)", strokeDasharray: "3 3" } : { fill: "var(--service-soft)" }}
@@ -94,7 +98,7 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
         <button type="button" className={styles.groupName} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
           <b>{t("title")}</b>
           <small>
-            {change ? <>{t(mode === "day" ? "rangeDay" : "rangeMonth", { count: points.length })} <span className={change.amount >= 0 ? styles.up : styles.down}>
+            {change ? <>{mode === "month" ? t("rangeMonth", { count: points.length }) : coversThreeMonths(points) ? t("rangeDay") : t("rangeSince", { date: dayText(points[0].date) })} <span className={change.amount >= 0 ? styles.up : styles.down}>
               {change.amount > 0 && "+"}{won(change.amount)}{change.rate !== null && ` · ${signedRate(change.rate)}`}
             </span></> : t(failed ? "loadError" : records ? "collecting" : "loading")}
           </small>
@@ -106,14 +110,14 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
           <div className={styles.underline} role="group" aria-label={t("unit")}>
             {MODES.map(value => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{t(value)}</button>)}
           </div>
-          <small className={styles.historyBasis}>{t("basis")}</small>
+          <small className={styles.historyBasis}>{t(country === "US" ? "basisUs" : "basis")}</small>
         </div>
         {points.length > 1 ? <div className={styles.historyChart}>
           <ResponsiveContainer width="100%" height="100%">
             {mode === "day" ? (
-              <ComposedChart data={points} margin={{ top: 10, right: 14, bottom: 0, left: 4 }}>
+              <ComposedChart data={points} margin={{ top: 10, right: 34, bottom: 0, left: 4 }}>
                 <CartesianGrid vertical={false} stroke="var(--portfolio-hair)" />
-                <XAxis dataKey="date" {...axisStyle} ticks={monthStarts} tickFormatter={monthText} />
+                <XAxis dataKey="date" {...axisStyle} ticks={ticks} tickFormatter={ticks[0] === points[0]?.date ? dayText : monthText} />
                 <YAxis {...axisStyle} width={62} domain={["auto", "auto"]} tickCount={4} tickFormatter={compact} />
                 {tooltip}
                 <Area dataKey="total" stroke="none" fill="var(--service-action)" fillOpacity={.14} activeDot={false} isAnimationActive={false} />
@@ -143,7 +147,7 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
           </ResponsiveContainer>
         </div> : <p className={styles.empty}>{t(failed ? "loadError" : "collectingNote")}</p>}
         {hasEstimate && <p className={styles.hint}>{t("estimateNote")}</p>}
-        {records && !records.some(record => record.estimated) && <div className={cn(styles.field, styles.historyFill)}>
+        {records && !filled && <div className={cn(styles.field, styles.historyFill)}>
           <span role="status">{fillError || (progress === null ? t("fillNote") : t("filling", { percent: progress }))}</span>
           <button type="button" disabled={progress !== null} onClick={fillPast}>{t(fillError ? "fillAgain" : "fill")}</button>
         </div>}
