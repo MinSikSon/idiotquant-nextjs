@@ -51,6 +51,7 @@
       "level": "Lv.<n>{level}</n>",
       "passDaysLeft": "이용권 <n>{days}일</n> 남음",
       "passActive": "이용권 이용 중",
+      "nextLevel": "다음까지 {days}일",
       "theme": "화면 모드"
     }
   },
@@ -607,6 +608,7 @@
   },
   "login": {
     "title": "로그인",
+    "heroNote": "로그인하면 장비를 만들어 입을 수 있어요.",
     "accountNote": "처음 로그인하면 계정이 생성됩니다.",
     "consent": "로그인 시 <terms>이용약관</terms> 및 <privacy>개인정보 처리방침</privacy>에 동의합니다.",
     "discover": "종목 발굴",

@@ -51,6 +51,7 @@
       "level": "Lv.<n>{level}</n>",
       "passDaysLeft": "Pass: <n>{days, plural, one {# day} other {# days}}</n> left",
       "passActive": "Pass active",
+      "nextLevel": "Next in {days}d",
       "theme": "Theme"
     }
   },
@@ -607,6 +608,7 @@
   },
   "login": {
     "title": "Sign in",
+    "heroNote": "Sign in to craft gear and wear it.",
     "accountNote": "Your account is created when you first sign in.",
     "consent": "By signing in, you agree to the <terms>Terms of use</terms> and <privacy>Privacy policy</privacy>.",
     "discover": "Discover stocks",

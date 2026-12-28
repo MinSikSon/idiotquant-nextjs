@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { HeroPortrait } from "@/components/hero";
 import { attendanceLevel, levelReward, type AttendanceLevel } from "@/lib/attendance";
 
 type Checked = { userId: string; xp: number | null };
@@ -62,15 +63,16 @@ export function AttendanceCheckIn() {
     const { after } = notice;
     const leveledUp = after.level > notice.before.level;
     return <div role="status" className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--mobile-bottom-inset,0px)+12px)] z-[90] flex justify-center md:bottom-6">
-        <div className={`pointer-events-auto w-full max-w-sm rounded-xl border-[1.5px] border-[var(--service-ink)] px-4 py-3 text-[var(--service-ink)] shadow-[0_3px_0_var(--service-ink)] ${leveledUp ? "bg-[var(--service-accent)]" : "bg-[var(--service-panel)]"}`}>
-            {leveledUp ? <>
+        <div className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border-[1.5px] border-[var(--service-ink)] px-3 py-2.5 text-[var(--service-ink)] shadow-[0_3px_0_var(--service-ink)] ${leveledUp ? "bg-[var(--service-accent)]" : "bg-[var(--service-panel)]"}`}>
+            <HeroPortrait className="size-[52px] border-2 border-[#8a3c0c]" />
+            <div className="min-w-0 flex-1">{leveledUp ? <>
                 <p className="text-sm font-extrabold">{t("levelUp", { level: after.level, points: levelPointsBetween(notice.before.level, after.level) })}</p>
                 <Link href="/screener" className="mt-0.5 block text-xs text-[var(--service-muted)] underline-offset-2 hover:underline" onClick={() => setNotice(null)}>{t("useInScreener")}</Link>
             </> : <>
                 <p className="text-sm font-extrabold">{t("gained", { xp: notice.gained })}</p>
                 <p className="mt-0.5 text-xs text-[var(--service-muted)]">{after.need ? t("toNext", { level: after.level, xp: after.need - after.xp }) : t("maxLevel")}</p>
                 {after.need > 0 && <AttendanceBar level={after} className="mt-2" />}
-            </>}
+            </>}</div>
         </div>
     </div>;
 }

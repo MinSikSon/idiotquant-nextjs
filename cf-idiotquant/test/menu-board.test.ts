@@ -26,6 +26,7 @@ function render(props: object, pass: { researchGranted: boolean; researchExpires
     'next/dynamic': { __esModule: true, default: () => { const label = loaders.shift(); return () => label; } },
     'next-auth/react': { signOut() {} },
     '@/components/attendance': { useAttendance: () => xp === null ? null : attendanceLevel(xp), AttendanceBar: () => '경험치 막대' },
+    '@/components/hero': { HeroScene: () => '내 캐릭터' },
     '@/lib/attendance': { daysToNextLevel },
     '@/components/authButton': { __esModule: true, default: ({ callbackUrl }: { callbackUrl: string }) => `로그인 버튼 ${callbackUrl}` },
     'lucide-react': icons,
@@ -76,9 +77,9 @@ test('이용권 카드는 남은 날·기간 없는 이용·잠김을 구분한�
 });
 
 test('계정 카드는 출석 레벨과 다음 레벨까지 남은 날을 보여주고 최대 레벨과 불러오기 전을 구분한다', () => {
-  assert.match(render({}), /Lv\.<b>12<\/b>.*경험치 막대.*다음 레벨까지 2일/);
+  assert.match(render({}), /Lv\.<b>12<\/b>.*경험치 막대.*다음까지 2일/);
   const max = render({}, undefined, Number.MAX_SAFE_INTEGER);
   assert.match(max, /Lv\.<b>99<\/b>.*최대 레벨/);
-  assert.doesNotMatch(max, /다음 레벨까지/);
+  assert.doesNotMatch(max, /다음까지/);
   assert.doesNotMatch(render({}, undefined, null), /Lv\.|경험치 막대/);
 });

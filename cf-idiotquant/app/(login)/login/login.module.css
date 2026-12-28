@@ -6,9 +6,11 @@
   padding: 32px 24px;
 }
 .content { max-width: 400px; margin: 0 auto; padding: 24px 0; }
-.login { border: 1px solid var(--login-line); border-radius: 8px; background: var(--login-paper); }
+.login { position: relative; margin-top: 118px; border: 1px solid var(--login-line); border-radius: 8px; background: var(--login-paper); }
 .loginBody { padding: 32px 28px 24px; }
-.loginBody h1 { font-size: 24px; line-height: 1.35; }
+.hero { --cell: 4px; position: absolute; bottom: 100%; left: calc(50% - 13 * var(--cell)); }
+.loginBody h1 { font-size: 24px; line-height: 1.35; text-align: center; }
+.heroNote { margin-top: 4px; font-size: 14px; line-height: 1.5; text-align: center; word-break: keep-all; color: var(--login-muted); }
 .auth { margin-top: 24px; }
 .auth button { min-height: 48px; font-size: 16px; }
 .accountNote { text-align: center; margin-top: 12px; font-size: 12px; color: var(--login-muted); }

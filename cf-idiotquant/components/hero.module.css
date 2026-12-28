@@ -1,0 +1,40 @@
+.portrait, .standing, .scene { --cell: 2px; position: relative; display: block; flex: none; pointer-events: none; }
+.portrait, .scene { overflow: hidden; background: #8cc8f0; }
+
+.portrait img, .standing img, .scene img {
+  position: absolute;
+  left: calc(50% - 12 * var(--cell));
+  width: calc(34 * var(--cell));
+  max-width: none;
+  height: calc(40 * var(--cell));
+  image-rendering: pixelated;
+}
+
+.portrait img { top: calc(-8 * var(--cell)); }
+.portrait img[data-hat] { --cell: 1.5px; top: calc(-5 * var(--cell)); }
+
+.standing { width: calc(26 * var(--cell)); height: calc(33 * var(--cell)); }
+.standing img { bottom: calc(-1 * var(--cell)); }
+
+.scene img { z-index: 1; bottom: calc(2 * var(--cell)); }
+.scene i {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(1 * var(--cell));
+  left: calc(50% - 9 * var(--cell));
+  width: calc(18 * var(--cell));
+  height: calc(3 * var(--cell));
+  border-radius: 50%;
+  background: rgb(0 0 0 / 38%);
+}
+.scene::before, .scene::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-24 * var(--cell));
+  left: calc(50% - 26 * var(--cell));
+  width: calc(52 * var(--cell));
+  height: calc(112 * var(--cell));
+  background: url("../app/(screener)/screener/land/scenes/grass.png") 0 0 / calc(52 * var(--cell)) 100%;
+  image-rendering: pixelated;
+}
+.scene::before { left: calc(50% - 78 * var(--cell)); width: calc(156 * var(--cell)); transform: scaleX(-1); }
