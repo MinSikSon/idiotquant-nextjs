@@ -61,7 +61,7 @@ import { useMobileViewport } from "@/components/mobile-page-header";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { saveStateOf, fetchSavedScreenerBuild, readOwnScreenerBuild, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
+import { saveStateOf, fetchSavedScreenerBuild, readDraftBase, readOwnScreenerBuild, savedSinceDraft, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
 import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes, recipeTitle, strongestStrategy } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
@@ -1015,14 +1015,17 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);
     const [restoredBuild, setRestoredBuild] = useState(false);
+    const [draftOrigin, setDraftOrigin] = useState<{ recipe: DiscoveryRecipe; base: SavedScreenerBuild | null }>({ recipe: PROGRESSION_RECIPE, base: null });
+    const [savedNow, setSavedNow] = useState<SavedScreenerBuild>();
     useEffect(() => {
         if (!sharedDiscovery || startedProgression || sessionStatus === 'loading') return;
         try {
-            const own = readOwnScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'), discoveryCode(sharedDiscovery.country, sharedDiscovery.recipe));
+            const stored = JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null');
+            const own = readOwnScreenerBuild(stored, discoveryCode(sharedDiscovery.country, sharedDiscovery.recipe));
             if (!own) return;
+            setDraftOrigin({ recipe: sharedDiscovery.recipe, base: readDraftBase(stored) });
             setBothMarkets(own.view === 'both');
             setStartedProgression(true);
-            setRestoredBuild(true);
             setRestoredDraftKey(progressStorageKey);
         } catch {}
     }, [sharedDiscovery, startedProgression, sessionStatus, progressStorageKey]);
@@ -1035,12 +1038,15 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
             setAppliedRecipe(null);
             setBothMarkets(false);
             setRestoredBuild(false);
+            setDraftOrigin({ recipe: PROGRESSION_RECIPE, base: null });
         }
         if (accountChanged || draftRecipe === PROGRESSION_RECIPE) {
             try {
-                const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null'));
+                const stored = JSON.parse(localStorage.getItem(draftStorageKey) ?? 'null');
+                const saved = readSavedScreenerBuild(stored);
                 const restored = saved && readDiscoveryCode(saved.code);
                 if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
+                    setDraftOrigin({ recipe: restored.recipe, base: readDraftBase(stored) });
                     setDraftRecipe(restored.recipe);
                     setCountry(restored.country);
                     setBothMarkets(saved.view === 'both');
@@ -1053,20 +1059,20 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     useEffect(() => {
         if (!draftStorageKey || restoredDraftKey !== draftStorageKey || !draftRecipe.progression || draftRecipe === PROGRESSION_RECIPE) return;
         try {
-            localStorage.setItem(draftStorageKey, JSON.stringify({ code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country }));
+            localStorage.setItem(draftStorageKey, JSON.stringify({ code: discoveryCode(country, draftRecipe), view: bothMarkets ? 'both' : country, base: savedNow ?? draftOrigin.base }));
         } catch {}
-    }, [draftStorageKey, restoredDraftKey, draftRecipe, country, bothMarkets]);
+    }, [draftStorageKey, restoredDraftKey, draftRecipe, country, bothMarkets, savedNow, draftOrigin]);
 
     const { result: savedBuild } = useClientQuery(discovery && sessionStatus === "authenticated" ? fetchSavedScreenerBuild : null, accountId ?? "saved-build");
-    const [savedNow, setSavedNow] = useState<SavedScreenerBuild>();
     const accountBuild = savedNow ?? savedBuild?.data?.build ?? null;
     const [saving, setSaving] = useState<'saving' | 'saved'>();
-    if (!restoredBuild && !sharedDiscovery && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
+    if (!restoredBuild && (!sharedDiscovery || startedProgression) && savedBuild?.data?.build && draftStorageKey === restoredDraftKey) {
         setRestoredBuild(true);
         const restored = readDiscoveryCode(savedBuild.data.build.code);
-        if (restored && draftRecipe === PROGRESSION_RECIPE && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
+        if (restored && !savedNow && draftRecipe === draftOrigin.recipe && savedSinceDraft(draftOrigin.base, savedBuild.data.build) && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
             setCountry(restored.country);
             setDraftRecipe(restored.recipe);
+            setDraftOrigin({ recipe: restored.recipe, base: savedBuild.data.build });
             setBothMarkets(savedBuild.data.build.view === 'both');
         }
     }
@@ -1074,22 +1080,26 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         let next = PROGRESSION_RECIPE;
         let nextCountry = country;
         let nextView = bothMarkets;
+        let base: SavedScreenerBuild | null = null;
         try {
-            const saved = readSavedScreenerBuild(JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null'));
+            const stored = JSON.parse(localStorage.getItem(progressStorageKey) ?? 'null');
+            const saved = readSavedScreenerBuild(stored);
+            base = readDraftBase(stored);
             const restored = saved && readDiscoveryCode(saved.code);
             if (saved && restored?.recipe.progression && (!trial || withinTrialPoints(restored.recipe, isLoggedIn, attendancePoints))) {
                 next = restored.recipe;
                 nextCountry = restored.country;
                 nextView = saved.view === 'both';
             }
-            localStorage.setItem(progressStorageKey, JSON.stringify({ code: discoveryCode(nextCountry, next), view: nextView ? 'both' : nextCountry }));
+            localStorage.setItem(progressStorageKey, JSON.stringify({ code: discoveryCode(nextCountry, next), view: nextView ? 'both' : nextCountry, base }));
         } catch {}
-        setDraftRecipe(next === PROGRESSION_RECIPE ? { ...next } : next);
+        const started = next === PROGRESSION_RECIPE ? { ...next } : next;
+        setDraftRecipe(started);
+        setDraftOrigin({ recipe: started, base });
         setAppliedRecipe(null);
         setCountry(nextCountry);
         setBothMarkets(nextView);
         setStartedProgression(true);
-        setRestoredBuild(true);
         setRestoredDraftKey(progressStorageKey);
     };
     const resultName = t("scanData");
@@ -1417,7 +1427,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
     const saveState = saveStateOf(saving, accountBuild, draftToSave);
     const keepAsOwn = (build: SavedScreenerBuild) => {
         if (sharedDiscovery && !startedProgression && accountId && draftRecipe.progression) {
-            try { localStorage.setItem(progressStorageKey, JSON.stringify(build)); } catch {}
+            try { localStorage.setItem(progressStorageKey, JSON.stringify({ ...build, base: accountBuild })); } catch {}
         }
     };
     const dropsLands = (build: SavedScreenerBuild) => {
