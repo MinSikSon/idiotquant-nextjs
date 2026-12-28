@@ -52,7 +52,7 @@ export const DISCOVERY_SKILLS: readonly Skill<ConditionId>[] = [
     }),
     { id: 'graham', tree: 'value', tier: 2, slot: 'right', icon: 'G', name: '그레이엄 기준',
         desc: '그레이엄 기준을 충족하는 종목', requires: { id: 'pbr', level: 1 },
-        levels: () => [{ label: 'PER × PBR < 22.5', patch: {} }] },
+        levels: () => [{ label: '0 < PER × PBR < 22.5', patch: {} }] },
     { id: 'tax', tree: 'quality', tier: 3, slot: 'right', icon: '세금', name: '법인세',
         desc: '법인세 비용이 양수인 기업', requires: { id: 'roe', level: 2 },
         levels: () => [{ label: '법인세 > 0', patch: { minIncomeTax: Number.MIN_VALUE } }] },

@@ -1358,7 +1358,7 @@
     "graham_number": {
       "label": "Graham",
       "hint": "P/E × P/B below 22.5, with positive earnings and book value",
-      "formula": "P/E × P/B '<' 22.5",
+      "formula": "0 '<' P/E × P/B '<' 22.5",
       "plain": "Profitable companies with positive book value per share whose P/E times P/B is below 22.5"
     },
     "magic_formula": {
@@ -4495,7 +4495,7 @@
         },
         "i2": {
           "q": "Which quant strategies can I choose on IdiotQuant?",
-          "a": "Asset-based strategies include NCAV (net current asset value ≥ market cap) and low P/B (P/B below 0.5); earnings-based ones include low P/E (P/E below 10, profitable) and the Magic Formula (P/E below 15 and ROE above 10%). You can also choose the Graham criterion (P/E × P/B < 22.5), which combines the two, and the residual income model S-RIM (ROE above 8% and P/B below 1.0)."
+          "a": "Asset-based strategies include NCAV (net current asset value ≥ market cap) and low P/B (P/B below 0.5); earnings-based ones include low P/E (P/E below 10, profitable) and the Magic Formula (P/E below 15 and ROE above 10%). You can also choose the Graham criterion (0 < P/E × P/B < 22.5), which combines the two, and the residual income model S-RIM (ROE above 8% and P/B below 1.0)."
         },
         "i3": {
           "q": "Does quant investing always make money?",
@@ -7068,7 +7068,7 @@
         "icon": "G",
         "name": "Graham criterion",
         "desc": "Keep profitable companies with positive book value per share and a P/E × P/B below 22.5.",
-        "level": "P/E × P/B < 22.5"
+        "level": "0 < P/E × P/B < 22.5"
       },
       "tax": {
         "icon": "Tax",
