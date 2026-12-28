@@ -6,68 +6,90 @@ import { ChevronDown } from "lucide-react";
 import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Locale } from "@/i18n/locales";
 import {
-  assetChange, assetPoints, axisDates, coversThreeMonths, getAssetHistory, marketToday, stepAssetBackfill, withCurrent,
-  type AssetMarket, type AssetMode, type AssetPoint, type AssetRecord,
+  assetChange, assetPoints, axisDates, combineMarkets, coversRange, getAssetAccounts, getAssetHistory, marketToday, stepAssetBackfill, withCurrent,
+  type AssetAccount, type AssetMarket, type AssetMode, type AssetPoint, type AssetRecord,
 } from "@/lib/features/capital/assetHistory";
 import { cn } from "@/lib/utils";
 import { useRoundedWon } from "./money";
 import styles from "./portfolio.module.css";
 
-const MODES: AssetMode[] = ["day", "month"];
+const MODES: AssetMode[] = ["day", "month", "all"];
+const MARKETS: AssetMarket[] = ["KR", "US"];
 const signedRate = (rate: number) => `${rate > 0 ? "+" : ""}${rate.toFixed(1)}%`;
 const axisStyle = { stroke: "var(--service-muted)", fontSize: 12, tickLine: false, axisLine: false } as const;
+type Filling = { account: string; country: AssetMarket; percent: number };
 
-export default function AssetHistoryCard({ country, account, total, mobile }: {
+export default function AssetHistoryCard({ country, account, total, mobile, members }: {
   country: AssetMarket; account: string; total: number | null; mobile: boolean;
+  members?: { key: string | number; value?: { nickname?: string } }[];
 }) {
   const t = useTranslations("portfolio.history");
   const locale = useLocale() as Locale;
   const won = useRoundedWon();
   const panelId = useId();
   const [open, setOpen] = useState(false);
+  const [combined, setCombined] = useState(false);
   const [mode, setMode] = useState<AssetMode>("day");
-  const [records, setRecords] = useState<AssetRecord[] | null>(null);
-  const [filled, setFilled] = useState(false);
+  const [histories, setHistories] = useState<Partial<Record<AssetMarket, AssetRecord[]>>>({});
+  const [accounts, setAccounts] = useState<AssetAccount[]>([]);
   const [failed, setFailed] = useState(false);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [filling, setFilling] = useState<Filling | null>(null);
   const [fillError, setFillError] = useState("");
   const lifetime = useRef<AbortController | null>(null);
 
-  const load = useCallback((signal: AbortSignal) => getAssetHistory(country, account, signal).then(history => {
+  const load = useCallback((market: AssetMarket, signal: AbortSignal) => getAssetHistory(market, account, signal).then(history => {
     if (signal.aborted) return;
     setFailed(!history);
-    if (!history) return;
-    setRecords(history.rows);
-    setFilled(history.filled === true);
-  }), [country, account]);
+    if (history) setHistories(current => ({ ...current, [market]: history.rows }));
+  }), [account]);
+
+  const loadDetails = useCallback((signal: AbortSignal) => Promise.all([
+    ...MARKETS.map(market => load(market, signal)),
+    getAssetAccounts(signal).then(list => { if (list && !signal.aborted) setAccounts(list); }),
+  ]), [load]);
 
   useEffect(() => {
     if (!account) return;
     const controller = new AbortController();
     lifetime.current = controller;
-    void load(controller.signal);
+    void load(country, controller.signal);
     return () => controller.abort();
-  }, [account, load]);
+  }, [account, country, load]);
+
+  function toggle() {
+    setOpen(!open);
+    if (!open && lifetime.current && !filling) void loadDetails(lifetime.current.signal);
+  }
 
   async function fillPast() {
     const signal = lifetime.current?.signal;
-    if (!signal || progress !== null) return;
+    if (!signal || filling) return;
     setFillError("");
-    setProgress(0);
-    try {
-      for (let done = false; !done && !signal.aborted;) {
-        const step = await stepAssetBackfill(country, account, signal);
-        done = step.done;
-        if (!signal.aborted) setProgress(step.progress);
+    for (const target of accounts.filter(item => !item.filled)) {
+      try {
+        setFilling({ ...target, percent: 0 });
+        for (let done = false; !done;) {
+          const step = await stepAssetBackfill(target.country, target.account, signal);
+          if (signal.aborted) return;
+          done = step.done;
+          setFilling({ ...target, percent: step.progress });
+        }
+      } catch (error) {
+        if (signal.aborted) return;
+        setFillError(error instanceof Error ? error.message : t("loadError"));
       }
-      if (!signal.aborted) await load(signal);
-    } catch (error) {
-      if (!signal.aborted) setFillError(error instanceof Error ? error.message : t("loadError"));
+      await loadDetails(signal);
+      if (signal.aborted) return;
     }
-    if (!signal.aborted) setProgress(null);
+    setFilling(null);
   }
 
-  const points = records ? assetPoints(withCurrent(records, marketToday(country), total), mode, mobile ? 6 : 12) : [];
+  const own = histories[country];
+  const records = own && withCurrent(own, marketToday(country), total);
+  const shown = !combined ? records : records && combineMarkets(
+    country === "KR" ? records : histories.KR ?? [], country === "US" ? records : histories.US ?? [],
+  );
+  const points = shown ? assetPoints(shown, mode, mobile ? 6 : 12) : [];
   const change = assetChange(points);
   const hasEstimate = points.some(point => point.estimated);
   const compact = (value: number) => locale === "ko" && value >= 10_000 && value < 100_000_000
@@ -77,17 +99,29 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
     new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(Date.parse(date));
   const monthText = (date: string) => dateText(date, { month: "short" });
   const dayText = (date: string) => dateText(date, { month: "short", day: "numeric" });
-  const ticks = axisDates(points);
+  const sinceText = (date: string) => mode === "all" ? dateText(date, { year: "numeric", month: "short" }) : dayText(date);
+  const ticks = axisDates(points, mode);
+  const tickText = ticks[0] === points[0]?.date ? sinceText : mode === "all" ? (date: string) => date.slice(0, 4) : monthText;
+  const rangeText = mode === "month" ? t("rangeMonth", { count: points.length })
+    : coversRange(points, mode) ? t(mode === "all" ? "rangeAll" : "rangeDay") : points[0] && t("rangeSince", { date: sinceText(points[0].date) });
+  const accountIds = [...new Set(accounts.map(item => item.account))];
+  const accountName = (id: string) => members?.find(member => String(member.key) === id)?.value?.nickname?.trim() || `ID ${id}`;
+  const recordText = (id: string, market: AssetMarket) => {
+    if (filling?.account === id && filling.country === market) return t("fillingCell", { percent: filling.percent });
+    const item = accounts.find(entry => entry.account === id && entry.country === market);
+    return item?.since ? t("rangeSince", { date: dateText(item.since, { year: "numeric", month: "short" }) }) : t(item ? "noRecord" : "noAccount");
+  };
 
   const tooltip = <Tooltip
-    cursor={mode === "day" ? { stroke: "var(--service-muted)", strokeDasharray: "3 3" } : { fill: "var(--service-soft)" }}
+    cursor={mode !== "month" ? { stroke: "var(--service-muted)", strokeDasharray: "3 3" } : { fill: "var(--service-soft)" }}
     content={({ active, payload }) => {
       const point: AssetPoint | undefined = payload?.[0]?.payload;
       if (!active || !point) return null;
       return <div className={styles.historyTip}>
         <span>{dateText(point.date, { year: "numeric", month: "short", day: "numeric" })}{point.estimated && ` · ${t("estimated")}`}</span>
         <b>{won(point.total)}</b>
-        {point.change !== null && <span>{t(mode === "day" ? "fromPreviousDay" : "fromPreviousMonth", { rate: signedRate(point.change) })}</span>}
+        {point.parts && MARKETS.map(market => <span key={market}>{t(market)} {won(point.parts![market])}</span>)}
+        {point.change !== null && <span>{t(mode === "month" ? "fromPreviousMonth" : "fromPreviousDay", { rate: signedRate(point.change) })}</span>}
       </div>;
     }}
   />;
@@ -95,10 +129,10 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
   return (
     <section className={styles.card} data-asset-history>
       <div className={styles.groupHead}>
-        <button type="button" className={styles.groupName} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
+        <button type="button" className={styles.groupName} aria-expanded={open} aria-controls={panelId} onClick={toggle}>
           <b>{t("title")}</b>
           <small>
-            {change ? <>{mode === "month" ? t("rangeMonth", { count: points.length }) : coversThreeMonths(points) ? t("rangeDay") : t("rangeSince", { date: dayText(points[0].date) })} <span className={change.amount >= 0 ? styles.up : styles.down}>
+            {change ? <>{rangeText} <span className={change.amount >= 0 ? styles.up : styles.down}>
               {change.amount > 0 && "+"}{won(change.amount)}{change.rate !== null && ` · ${signedRate(change.rate)}`}
             </span></> : t(failed ? "loadError" : records ? "collecting" : "loading")}
           </small>
@@ -106,18 +140,23 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
         </button>
       </div>
       {open && <div id={panelId}>
+        <div className={cn(styles.toolbar, styles.historyScope)}>
+          <div className={styles.underline} role="group" aria-label={t("scope")}>
+            {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={combined === value} onClick={() => setCombined(value)}>{t(value ? "both" : country)}</button>)}
+          </div>
+          <small className={styles.historyBasis}>{t(country === "US" && !combined ? "basisUs" : "basis")}</small>
+        </div>
         <div className={styles.toolbar}>
           <div className={styles.underline} role="group" aria-label={t("unit")}>
             {MODES.map(value => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{t(value)}</button>)}
           </div>
-          <small className={styles.historyBasis}>{t(country === "US" ? "basisUs" : "basis")}</small>
         </div>
         {points.length > 1 ? <div className={styles.historyChart}>
           <ResponsiveContainer width="100%" height="100%">
-            {mode === "day" ? (
+            {mode !== "month" ? (
               <ComposedChart data={points} margin={{ top: 10, right: 34, bottom: 0, left: 4 }}>
                 <CartesianGrid vertical={false} stroke="var(--portfolio-hair)" />
-                <XAxis dataKey="date" {...axisStyle} ticks={ticks} tickFormatter={ticks[0] === points[0]?.date ? dayText : monthText} />
+                <XAxis dataKey="date" {...axisStyle} ticks={ticks} tickFormatter={tickText} />
                 <YAxis {...axisStyle} width={62} domain={["auto", "auto"]} tickCount={4} tickFormatter={compact} />
                 {tooltip}
                 <Area dataKey="total" stroke="none" fill="var(--service-action)" fillOpacity={.14} activeDot={false} isAnimationActive={false} />
@@ -145,11 +184,18 @@ export default function AssetHistoryCard({ country, account, total, mobile }: {
               </BarChart>
             )}
           </ResponsiveContainer>
-        </div> : <p className={styles.empty}>{t(failed ? "loadError" : "collectingNote")}</p>}
+        </div> : <p className={styles.empty}>{t(failed ? "loadError" : combined ? "needBoth" : "collectingNote")}</p>}
         {hasEstimate && <p className={styles.hint}>{t("estimateNote")}</p>}
-        {records && !filled && <div className={cn(styles.field, styles.historyFill)}>
-          <span role="status">{fillError || (progress === null ? t("fillNote") : t("filling", { percent: progress }))}</span>
-          <button type="button" disabled={progress !== null} onClick={fillPast}>{t(fillError ? "fillAgain" : "fill")}</button>
+        {accountIds.length > 0 && <table className={styles.historyAccounts}>
+          <thead><tr><th scope="col">{t("accounts")}</th>{MARKETS.map(market => <th key={market} scope="col">{t(market)}</th>)}</tr></thead>
+          <tbody>{accountIds.map(id => <tr key={id}>
+            <th scope="row">{accountName(id)}{id === account && <small>{t("viewing")}</small>}</th>
+            {MARKETS.map(market => <td key={market}>{recordText(id, market)}</td>)}
+          </tr>)}</tbody>
+        </table>}
+        {(filling || accounts.some(item => !item.filled)) && <div className={cn(styles.field, styles.historyFill)}>
+          <span role="status">{fillError || t(filling ? "keepOpen" : "fillNote")}</span>
+          <button type="button" disabled={!!filling} onClick={fillPast}>{t(fillError ? "fillAgain" : "fill")}</button>
         </div>}
       </div>}
     </section>

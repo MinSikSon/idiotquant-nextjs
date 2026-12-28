@@ -7646,12 +7646,24 @@
       "collecting": "기록을 모으는 중",
       "collectingNote": "장 마감 뒤 하루 한 번 기록합니다. 이틀치가 쌓이면 추이를 보여 드립니다.",
       "estimateNote": "점선은 체결 내역과 종가로 추정한 값입니다. 추정 기간의 입출금·배당·수수료는 반영되지 않았습니다.",
-      "fillNote": "최근 3년을 체결 내역과 종가로 추정해 채울 수 있습니다.",
-      "filling": "과거 기록을 채우는 중 {percent}%",
-      "fill": "지난 3년 채우기",
+      "fillNote": "아직 3년을 못 채운 계정과 시장만 채웁니다.",
+      "fill": "모든 계정 채우기",
       "fillAgain": "이어서 채우기",
       "rangeSince": "{date}부터",
-      "basisUs": "미국 주식과 달러 현금 · 입출금 포함"
+      "basisUs": "미국 주식과 달러 현금 · 입출금 포함",
+      "all": "3년",
+      "scope": "시장 범위",
+      "KR": "국내",
+      "US": "미국",
+      "both": "국내+미국",
+      "rangeAll": "최근 3년",
+      "accounts": "계정별 기록",
+      "viewing": "보고 있음",
+      "noRecord": "기록 없음",
+      "noAccount": "계좌 없음",
+      "fillingCell": "채우는 중 {percent}%",
+      "needBoth": "국내와 미국 기록이 모두 있어야 합쳐서 볼 수 있습니다.",
+      "keepOpen": "채우는 동안 이 화면을 열어 두세요."
     }
   },
   "expedition": {

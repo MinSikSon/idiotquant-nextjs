@@ -456,7 +456,7 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
       panels={{
         stocks: <>
           <PortfolioKpis items={kpis} label={t("investStatus")} />
-          <AssetHistoryCard key={balanceKey} country="KR" account={balanceKey} total={balanceReady ? totalEvalAmt : null} mobile={mobile} />
+          <AssetHistoryCard key={balanceKey} country="KR" account={balanceKey} total={balanceReady ? totalEvalAmt : null} mobile={mobile} members={Array.isArray(kakaoMemberList?.list) ? kakaoMemberList.list : undefined} />
           {!hasCapital && <TradingLoadError onRetry={reloadCapital} />}
           <InquireBalanceResult
             balanceKey={balanceKey}

@@ -137,6 +137,16 @@ ul.card > .item:first-child { border-top: 0; }
 .historyChart { height: 240px; }
 .historyTip { display: grid; gap: 2px; padding: 6px 10px; border: 1.5px solid var(--portfolio-line); border-radius: 4px; background: var(--service-panel); font-size: .8125rem; }
 .historyTip span { color: var(--service-muted); }
+.historyScope { border-bottom: 1px solid var(--portfolio-hair); }
+.historyScope + .toolbar > .underline { margin-inline-start: 0; }
+.historyAccounts { width: 100%; border-collapse: collapse; border-top: 1px solid var(--portfolio-hair); font-size: .8125rem; }
+.historyAccounts :is(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--portfolio-hair); text-align: end; font-weight: 400; }
+.historyAccounts tbody tr:last-child > * { border-bottom: 0; }
+.historyAccounts thead tr > * { color: var(--service-muted); }
+.historyAccounts td { padding-inline-start: 0; white-space: nowrap; }
+.historyAccounts th:first-child { text-align: start; overflow-wrap: anywhere; }
+.historyAccounts tbody th { font-weight: 700; }
+.historyAccounts small { display: inline-block; margin-inline-start: 8px; color: var(--service-muted); font-weight: 400; white-space: nowrap; }
 .field.historyFill { padding-block: 8px; }
 .historyFill > span { color: var(--service-muted); font-size: .8125rem; }
 
