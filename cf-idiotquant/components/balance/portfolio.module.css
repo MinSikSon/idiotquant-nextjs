@@ -137,6 +137,7 @@ ul.card > .item:first-child { border-top: 0; }
 .historyChart { height: 240px; }
 .historyTip { display: grid; gap: 2px; padding: 6px 10px; border: 1.5px solid var(--portfolio-line); border-radius: 4px; background: var(--service-panel); font-size: .8125rem; }
 .historyTip span { color: var(--service-muted); }
+.field.historyFill { padding-block: 8px; }
 .historyFill > span { color: var(--service-muted); font-size: .8125rem; }
 
 .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 8px; }

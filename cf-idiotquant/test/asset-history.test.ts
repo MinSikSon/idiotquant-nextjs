@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assetChange, assetPoints, marketToday, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
+import { assetChange, assetPoints, axisDates, coversThreeMonths, marketToday, usAssetTotal, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
 
 const record = (date: string, total_krw: number, estimated = false): AssetRecord => ({ date, total_krw, estimated });
 
@@ -37,4 +37,23 @@ test("시장마다 현지 날짜를 쓴다", () => {
   const at = Date.parse("2026-12-28T21:12:00Z");
   assert.equal(marketToday("KR", at), "2026-12-29");
   assert.equal(marketToday("US", at), "2026-12-28");
+});
+
+test("미국 총액은 원화 예수금과 미결제 매수 대금을 세지 않는다", () => {
+  const rows = [{ crcy_cd: "JPY", frst_bltn_exrt: "900", frcr_dncl_amt_2: "5000" }, { crcy_cd: "USD", frst_bltn_exrt: "1000", frcr_dncl_amt_2: "120", frcr_buy_amt_smtl: "30", frcr_sll_amt_smtl: "10" }];
+  assert.equal(usAssetTotal(rows, { evlu_amt_smtl_amt: "200000" }), 300000);
+  assert.equal(usAssetTotal([], { evlu_amt_smtl_amt: "200000" }), 200000);
+  assert.equal(usAssetTotal(undefined, undefined), null);
+});
+
+test("기록이 석 달보다 짧으면 석 달치라고 하지 않는다", () => {
+  assert.equal(coversThreeMonths(assetPoints([record("2026-12-01", 1), record("2026-12-28", 2)], "day")), false);
+  assert.equal(coversThreeMonths(assetPoints([record("2026-09-28", 1), record("2026-12-28", 2)], "day")), true);
+});
+
+test("한 달이 안 되는 기록도 날짜축에 처음과 끝을 보인다", () => {
+  const short = assetPoints([record("2026-12-01", 1), record("2026-12-14", 2), record("2026-12-28", 3)], "day");
+  assert.deepEqual(axisDates(short), ["2026-12-01", "2026-12-28"]);
+  const long = assetPoints([record("2026-10-30", 1), record("2026-11-02", 2), record("2026-12-01", 3), record("2026-12-28", 4)], "day");
+  assert.deepEqual(axisDates(long), ["2026-11-02", "2026-12-01"]);
 });
