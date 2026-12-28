@@ -111,6 +111,17 @@ test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며
     }
 });
 
+test("모자나 투구를 쓰면 왕관이 숨고, 투구는 긴 머리만 아래로 남긴다", () => {
+    const seen = (form: "rookie" | "mage", gear: HeroGear) => new Map(gearedPicture(form, gear).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
+    for (const plus of PLUSES) assert.deepEqual(seen("rookie", { pbr: plus, roe: 9 }), seen("rookie", { pbr: plus }));
+    const lost = (form: "rookie" | "mage", from: number, to: number) => {
+        const bare = gearedPicture(form, {}).pixels, hat = seen(form, { pbr: 4 }), helmet = seen(form, { pbr: 5 });
+        return bare.some(({ x, y }) => y >= from && y <= to && hat.get(`${x},${y}`) !== helmet.get(`${x},${y}`));
+    };
+    assert.ok(lost("rookie", 22, 22));
+    assert.ok(!lost("mage", 22, 30));
+});
+
 test("땅 3곳부터 공격·방어 한쪽이 4분의 3 이상이면 무사나 파수꾼, 아니면 술사가 된다", () => {
     const form = (...ids: string[]) => heroStance(new Set(ids as LandId[])).form;
     assert.equal(form(), "rookie");
