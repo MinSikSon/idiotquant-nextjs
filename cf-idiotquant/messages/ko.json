@@ -8097,6 +8097,8 @@
       "loading": "불러오는 중…",
       "failed": "요청을 처리하지 못했어요.",
       "pickAll": "모두 줍기 {count}",
+      "landCount": "땅 {count}",
+      "pickUp": "줍기",
       "pickFrom": "{land} 땅에서 {material} {count}개 줍기",
       "pick": "{material} 줍기",
       "pickMany": "땅 {count}곳에서 {material} 줍기",
@@ -8138,10 +8140,13 @@
       "count": "{count}개",
       "yield": {
         "save": "빌드를 저장하면 나와요",
-        "again": "다시 나오기까지",
+        "land": "{land} 땅",
+        "places": "{count}곳",
         "range": "{from}~{to}개",
-        "more": "{land} 땅 {from}곳 → {to}곳",
-        "lands": "{land} 땅 {count}곳"
+        "interval": "나오는 간격",
+        "every": "{hours}시간마다",
+        "after": "{time} 뒤",
+        "now": "지금 줍기"
       }
     },
     "keystoneFinal": "한 번 고르면 되돌릴 수 없어요. 이 키스톤과 맞지 않는 땅은 점령할 수 없게 돼요.",
