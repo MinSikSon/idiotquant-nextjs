@@ -23,7 +23,7 @@
     "@auth/d1-adapter": "^1.11.1",
     "@radix-ui/react-popover": "^1.1.15",
     "@radix-ui/react-tabs": "^1.1.13",
-    "@radix-ui/react-tooltip": "^1.5.3",
+    "@radix-ui/react-tooltip": "^1.2.8",
     "clsx": "^2.1.1",
     "html2canvas": "^1.4.1",
     "jose": "^6.1.3",
