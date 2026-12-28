@@ -163,11 +163,11 @@ export default function ProfilePage() {
                 mobileTitleOnScroll
             />
             <div className={cn(PROFILE_CONTAINER, "pb-8")}>
-                <div className={styles.board}>
+                <div className={cn(landStyles.woodTones, styles.board)}>
                     {session?.user?.id && <TradingOrderReviewBanner key={session.user.id} />}
                     <section aria-label={t("summaryAria")}>
                         <HeroScene className={styles.scene} />
-                        <div className={styles.sign}>
+                        <div className={cn(landStyles.woodSign, styles.sign)}>
                             <p className={styles.name}>{displayName}</p>
                             <ResearchPassBadge subject={t("passSubject")} className={styles.badge} />
                             {earlyAccessSince != null && <p className={styles.member}>
@@ -178,7 +178,7 @@ export default function ProfilePage() {
                     </section>
                     <AttendanceCard />
                     <section aria-labelledby="account-settings" className={PANEL}>
-                        <h2 id="account-settings">{t("accountSettings")}</h2>
+                        <h2 id="account-settings" className={landStyles.woodSign}>{t("accountSettings")}</h2>
                         {(session.user?.name || session.user?.email || isMasterUser) && <div className={styles.row}>
                             {session.user?.name && <p className="[overflow-wrap:anywhere]">{session.user.name}</p>}
                             {session.user?.email && <p className={cn(styles.quiet, "break-all")}>{session.user.email}</p>}
@@ -228,7 +228,7 @@ export default function ProfilePage() {
                     </section>
 
                     {realAdmin && <section aria-labelledby="admin-settings" className={PANEL}>
-                        <h2 id="admin-settings">Admin</h2>
+                        <h2 id="admin-settings" className={landStyles.woodSign}>Admin</h2>
                         {isAdmin && <Link href="/admin" className={KEY}>
                             {t("adminDashboard")}
                             <ChevronRight size={16} aria-hidden="true" />
@@ -243,7 +243,7 @@ export default function ProfilePage() {
                     </section>}
 
                     <section aria-labelledby="account-actions" className={PANEL}>
-                        <h2 id="account-actions">{t("account")}</h2>
+                        <h2 id="account-actions" className={landStyles.woodSign}>{t("account")}</h2>
                         <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={KEY}>
                             {t("signOut")}
                             <ChevronRight size={16} aria-hidden="true" />
@@ -316,7 +316,7 @@ function AttendanceCard() {
     if (!level) return null;
     return (
         <section aria-labelledby="attendance-level" className={PANEL}>
-            <h2 id="attendance-level">{t("level", { level: level.level })}</h2>
+            <h2 id="attendance-level" className={landStyles.woodSign}>{t("level", { level: level.level })}</h2>
             <div className={styles.row}>
                 <div className={styles.spread}>
                     {level.need ? <>

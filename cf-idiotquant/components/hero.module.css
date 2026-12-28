@@ -1,5 +1,7 @@
-.portrait, .standing, .scene { --cell: 2px; position: relative; display: block; flex: none; pointer-events: none; }
+.portrait, .standing, .scene { position: relative; display: block; flex: none; pointer-events: none; }
 .portrait, .scene { overflow: hidden; background: #8cc8f0; }
+:where(.portrait) { --cell: 2px; }
+.framed { border: 2px solid #8a3c0c; }
 
 .portrait img, .standing img, .scene img {
   position: absolute;
@@ -11,7 +13,7 @@
 }
 
 .portrait img { top: calc(-8 * var(--cell)); }
-.portrait img[data-hat] { --cell: 1.5px; top: calc(-5 * var(--cell)); }
+.portrait img[data-hat] { left: calc(50% - 9 * var(--cell)); top: calc(-3.75 * var(--cell)); width: calc(25.5 * var(--cell)); height: calc(30 * var(--cell)); }
 
 .standing { width: calc(26 * var(--cell)); height: calc(33 * var(--cell)); }
 .standing img { bottom: calc(-1 * var(--cell)); }

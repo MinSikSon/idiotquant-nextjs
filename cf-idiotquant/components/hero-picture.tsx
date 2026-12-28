@@ -7,7 +7,7 @@ import { gearedImage } from "@/app/(screener)/screener/land/heroImages";
 import type { HeroGear } from "@/app/(screener)/screener/land/heroes";
 import { heroStance, type HeroForm } from "@/app/(screener)/screener/land/skills";
 
-type HeroLook = { form: HeroForm; gear: HeroGear };
+export type HeroLook = { form: HeroForm; gear: HeroGear };
 
 const ROOKIE: HeroLook = { form: "rookie", gear: {} };
 const never = () => () => {};
@@ -42,8 +42,8 @@ function useHeroLook(): HeroLook | null {
   return known ? JSON.parse(known) : failed ? ROOKIE : null;
 }
 
-export default function HeroPicture() {
-  const look = useHeroLook();
+export default function HeroPicture({ look: given }: { look?: HeroLook }) {
+  const own = useHeroLook(), look = given ?? own;
   if (!look) return null;
   const hat = look.gear.pbr !== undefined || look.gear.roe !== undefined;
   return <img alt="" src={gearedImage(look.form, look.gear)} data-hat={hat || undefined} />;
