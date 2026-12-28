@@ -569,7 +569,9 @@
     },
     "widgetModelsAbove": "モデルが現在値より高く評価",
     "widgetCap": "時価総額",
-    "widgetRevenue": "売上 · {since}比 {change}",
+    "widgetRevenue": "{since}比 {change}",
+    "widgetRevenuePeriod": "売上 · {period}",
+    "widgetRevenueCumulative": "売上 · {date} · {from}〜{to}月累計",
     "widgetRevenueLatest": "直近の売上",
     "pullToClose": "離すと閉じます ↓",
     "closeChapter": "閉じる"

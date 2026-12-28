@@ -25,6 +25,7 @@ export interface ChapterSummary {
   metrics: ReactNode;
   revenue: string;
   revenueCaption: string | null;
+  revenueComparison: string | null;
   revenueSeries: number[];
 }
 
@@ -140,6 +141,7 @@ export function ChapterWidgets({ summary, onOpen }: { summary: ChapterSummary; o
             <span className={styles.tileTrend}>
               <Sparkline series={summary.revenueSeries} />
               {summary.revenueCaption && <span className={styles.tileSub}>{summary.revenueCaption}</span>}
+              {summary.revenueComparison && <span className={styles.tileSub}>{summary.revenueComparison}</span>}
             </span>
           </span>
         </button>

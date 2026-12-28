@@ -569,7 +569,9 @@
     },
     "widgetModelsAbove": "models value it above price",
     "widgetCap": "Mkt cap",
-    "widgetRevenue": "Revenue · {change} since {since}",
+    "widgetRevenue": "{change} vs. {since}",
+    "widgetRevenuePeriod": "Revenue · {period}",
+    "widgetRevenueCumulative": "Revenue · {date} · months {from}–{to} cumulative",
     "widgetRevenueLatest": "Latest revenue",
     "pullToClose": "Release to close ↓",
     "closeChapter": "Close"
