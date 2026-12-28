@@ -21,6 +21,14 @@ export function readOwnScreenerBuild(value: unknown, sharedCode: string | null):
     return saved && shared?.recipe.progression && saved.code === discoveryCode(shared.country, shared.recipe) ? saved : null;
 }
 
+export function readDraftBase(value: unknown): SavedScreenerBuild | null {
+    return readSavedScreenerBuild((value as { base?: unknown } | null)?.base);
+}
+
+export function savedSinceDraft(base: SavedScreenerBuild | null, account: SavedScreenerBuild) {
+    return base?.code !== account.code || base.view !== account.view;
+}
+
 export const fetchSavedScreenerBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
     .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
 
