@@ -53,6 +53,7 @@ import {
   reqGetKrTradingActivity, selectKrActivity,
 } from "@/lib/features/capital/capitalSlice";
 import { selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
+import { createPausedGroup } from "@/lib/features/capital/stockList";
 import { getInquirePrice } from "@/lib/features/koreaInvestment/koreaInvestmentAPI";
 
 import { accruedPoints, buildPortfolioRows } from "@/lib/features/capital/portfolioRows";
@@ -146,6 +147,7 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const krBudget = useAppSelector(selectKrBudget);
   const likedListAll = useAppSelector(selectLikedList);
   const krLikedList = useMemo(() => (likedListAll ?? []).filter((l: any) => !l.is_us), [likedListAll]);
+  const likedSet = useMemo(() => new Set<string>(krLikedList.map((item: any) => String(item.ticker))), [krLikedList]);
   const portfolioUserId = representativePortfolioUserId(session?.user);
   const isMaster = !!portfolioUserId;
 
@@ -260,6 +262,11 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const doMoveStock = useCallback((ticker: string, groupId: string | null) => dispatch(reqPostKrCapitalStockGroup({ key: balanceKey, ticker, groupId })).unwrap(), [dispatch, balanceKey]);
   const doBulkMove = useCallback((tickers: string[], groupId: string | null) => dispatch(reqPostKrCapitalStocksGroup({ key: balanceKey, tickers, groupId })).unwrap(), [dispatch, balanceKey]);
   const doCopyLikes = useCallback((tickers: string[], groupId: string | null) => dispatch(reqPostKrCapitalLikesCopy({ key: balanceKey, tickers, groupId })).unwrap(), [dispatch, balanceKey]);
+  const doCreateStockGroup = (name: string, tickers: string[]) => createPausedGroup({
+    create: () => doCreateGroup(name),
+    pause: groupId => dispatch(reqPostKrCapitalGroupUpdate({ key: balanceKey, groupId, updates: { is_trading_active: false } })).unwrap(),
+    fill: groupId => doCopyLikes(tickers, groupId),
+  }, krCapital.groups ?? []);
   const doDeleteStock = useCallback((ticker: string) => dispatch(reqPostKrCapitalStockRemove({ key: balanceKey, ticker })), [dispatch, balanceKey]);
   const doBulkRemove = useCallback((tickers: string[]) => dispatch(reqPostKrCapitalStocksRemove({ key: balanceKey, tickers })).unwrap(), [dispatch, balanceKey]);
   const doRebalancingAction = useCallback((groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => requestRebalancingAction("KR", balanceKey, groupId, action, body), [balanceKey]);
@@ -515,6 +522,8 @@ export function BalanceKrView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
             isMaster={isMaster}
             onToggleGroup={doToggleGroupTrading}
             onCreateGroup={doCreateGroup}
+            onCreateStockGroup={doCreateStockGroup}
+            liked={likedSet}
             onSaveGroupBudget={doSaveGroupBudget}
             onSaveRule={doSaveQuantRule}
           />

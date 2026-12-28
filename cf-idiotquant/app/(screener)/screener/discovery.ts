@@ -561,6 +561,14 @@ export function progressionRecords(recipe: DiscoveryRecipe, country: Country = '
     });
 }
 
+export function strongestStrategy(recipe: DiscoveryRecipe, country: Country): CollectionStrategy | null {
+    const active = new Map<ConditionId, number>(recipeConditions(country, recipe).map(({ skill, level }) => [skill.id, level]));
+    const weight = (requirements: { level: number }[]) => requirements.reduce((sum, { level }) => sum + level, 0);
+    return progressionRecords(recipe, country)
+        .filter(record => record.requirements.every(({ id, level }) => (active.get(id) ?? 0) >= level))
+        .sort((a, b) => weight(b.requirements) - weight(a.requirements))[0]?.id ?? null;
+}
+
 export function progressionRewards(recipe: DiscoveryRecipe) {
     const revealed = (Object.keys(PROGRESSION_REQUIREMENTS) as CollectionStrategy[]).filter(id => hasRequirements(recipe.build, PROGRESSION_REQUIREMENTS[id]));
     const discovered = revealed.length;

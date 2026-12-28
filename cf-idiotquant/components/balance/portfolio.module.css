@@ -141,6 +141,19 @@ ul.card > .item:first-child { border-top: 0; }
 .field input { width: 150px; min-width: 0; min-height: 34px; padding-inline: 10px; border: 1px solid var(--service-line); border-radius: var(--radius-control); background: var(--service-panel); text-align: end; }
 .field input:disabled { color: var(--service-muted); }
 .field input[data-text] { flex: 1; text-align: start; }
+.newGroup { display: grid; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--portfolio-hair); font-size: .875rem; }
+.newGroup > input, .newGroup > textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--service-line); border-radius: var(--radius-control); background: var(--service-panel); font-size: 1rem; }
+.newGroup > p { color: var(--service-muted); font-size: .8125rem; }
+.newGroup > .pasteError { color: var(--service-error); font-weight: 600; }
+.newGroup > ul { max-height: 308px; overflow-y: auto; border: 1px solid var(--service-line); border-radius: var(--radius-control); }
+.newGroup li + li { border-top: 1px solid var(--portfolio-hair); }
+.newGroup label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 10px; }
+.newGroup label > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.newGroup label > small { max-width: 50%; color: var(--service-muted); font-size: .8125rem; text-align: end; overflow-wrap: anywhere; }
+.newGroup input[type="checkbox"] { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--service-action); }
+.pasteHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.newGroupActions { display: flex; justify-content: flex-end; gap: 8px; }
+.newGroupActions button { min-height: 40px; padding-inline: 12px; font-weight: 600; }
 .field[data-wide="true"] { flex-wrap: wrap; }
 .field[data-wide="true"] > span { flex-basis: 100%; }
 .field[data-wide="true"] input { flex: 1; text-align: start; }

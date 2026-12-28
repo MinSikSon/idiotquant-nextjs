@@ -9,6 +9,8 @@
 .head h2 { margin-right: auto; font-size: 1.0625rem; font-weight: 700; }
 .head h2 b { margin-left: 4px; font-size: 1.375rem; }
 .toMap { min-height: 44px; padding-inline: 16px; font-size: .9375rem; font-weight: 700; }
+.copy { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 12px; font-size: .9375rem; font-weight: 700; }
+.results .head .copy[data-state="copied"] { background: #23752e; color: #fff; }
 .switch { display: flex; overflow: hidden; border: 1.5px solid var(--service-card-border); border-radius: 8px; background: var(--service-panel); }
 .switch button { min-height: 44px; padding-inline: 14px; border-radius: 0; color: var(--service-muted); font-size: .9375rem; font-weight: 600; }
 .switch button + button { border-left: 1px solid var(--service-line); }

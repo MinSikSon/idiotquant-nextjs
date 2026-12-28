@@ -7,6 +7,7 @@ import { LIKES_GROUP_ID } from "@/lib/features/capital/capitalSlice";
 import { cn } from "@/lib/utils";
 import { DetailHelp } from "./detailHelp";
 import { useRoundedWon } from "./money";
+import { NewGroupForm } from "./newGroupForm";
 import { GroupSwitch } from "./portfolioStocks";
 import styles from "./portfolio.module.css";
 
@@ -42,15 +43,17 @@ export function FoldPanel({ id, label, note, open, onToggle, children }: { id?: 
   );
 }
 
-export default function PortfolioSettings({ country, capital, capitalReady, quantRule, budget, isMaster, onToggleGroup, onCreateGroup, onSaveBudget, onSaveGroupBudget, onSaveRule }: {
+export default function PortfolioSettings({ country, capital, capitalReady, quantRule, budget, isMaster, liked, onToggleGroup, onCreateGroup, onCreateStockGroup, onSaveBudget, onSaveGroupBudget, onSaveRule }: {
   country: "KR" | "US";
   capital: KrUsCapitalType;
   capitalReady: boolean;
   quantRule: QuantRuleState;
   budget?: BudgetState;
   isMaster: boolean;
+  liked: ReadonlySet<string>;
   onToggleGroup: (id: string, active: boolean) => void;
   onCreateGroup: (name: string) => Promise<unknown>;
+  onCreateStockGroup: (name: string, tickers: string[]) => Promise<unknown>;
   onSaveBudget?: (amount: number) => Promise<unknown>;
   onSaveGroupBudget: (id: string, amount: number | null) => Promise<unknown>;
   onSaveRule: (rule: QuantRule) => Promise<unknown>;
@@ -63,7 +66,7 @@ export default function PortfolioSettings({ country, capital, capitalReady, quan
   const [budgetDraft, setBudgetDraft] = useState<string>();
   const [groupDrafts, setGroupDrafts] = useState<Record<string, string>>({});
   const [ruleDrafts, setRuleDrafts] = useState<Record<string, DraftValue>>({});
-  const [newGroup, setNewGroup] = useState<string>();
+  const [addingGroup, setAddingGroup] = useState(false);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ failed: boolean; text: string } | null>(null);
@@ -117,16 +120,15 @@ export default function PortfolioSettings({ country, capital, capitalReady, quan
     setSaving(false);
     setMessage(failures.length ? { failed: true, text: t("saveFailed", { names: failures.join(", ") }) } : { failed: false, text: rules("saved") });
   };
-  const createGroup = async () => {
-    const name = newGroup?.trim();
-    if (!name) return;
+  const createGroup = async (name: string, tickers: string[]) => {
     setCreating(true);
     setMessage(null);
     try {
-      await onCreateGroup(name);
-      setNewGroup(undefined);
+      await (tickers.length ? onCreateStockGroup(name, tickers) : onCreateGroup(name));
+      setAddingGroup(false);
     } catch (error) {
-      setMessage({ failed: true, text: (error as { message?: string })?.message || stockList("actionFailed") });
+      const text = (error as { message?: string })?.message || stockList("actionFailed");
+      setMessage({ failed: true, text: tickers.length ? t("paste.failed", { message: text }) : text });
     } finally {
       setCreating(false);
     }
@@ -158,13 +160,10 @@ export default function PortfolioSettings({ country, capital, capitalReady, quan
       <section className={styles.card} aria-label={t("budget")}>
         <div className={styles.cardHead}>
           <h2>{t("budget")}</h2>
-          {isMaster && capitalReady && newGroup === undefined && <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => setNewGroup("")}>+ {stockList("newGroup")}</button>}
+          {isMaster && capitalReady && !addingGroup && <button type="button" className={cn("service-button-quiet", styles.link)} onClick={() => setAddingGroup(true)}>+ {stockList("newGroup")}</button>}
         </div>
-        {newGroup !== undefined && <form className={styles.field} onSubmit={event => { event.preventDefault(); createGroup(); }}>
-          <input autoFocus aria-label={stockList("groupName")} placeholder={stockList("groupName")} value={newGroup} onChange={event => setNewGroup(event.target.value)} data-text />
-          <button type="submit" disabled={creating || !newGroup.trim()}>{t("add")}</button>
-          <button type="button" className="service-button-quiet" onClick={() => setNewGroup(undefined)}>{t("cancel")}</button>
-        </form>}
+        {addingGroup && <NewGroupForm country={country} groups={groups} candidates={[...capital.stock_list, ...(capital.candidate_pool ?? [])]} liked={liked}
+          creating={creating} onCreate={createGroup} onCancel={() => setAddingGroup(false)} />}
         {budget
           ? <div className={styles.field} data-changed={budgetChanged}>
             <label htmlFor="portfolio-budget">{t("accountBudget")}</label>

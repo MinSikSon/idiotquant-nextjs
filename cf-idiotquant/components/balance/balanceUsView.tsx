@@ -58,6 +58,7 @@ import {
   reqGetUsTradingActivity, selectUsActivity,
 } from "@/lib/features/capital/capitalSlice";
 import { selectLikedList } from "@/lib/features/stockLikes/stockLikesSlice";
+import { createPausedGroup } from "@/lib/features/capital/stockList";
 import { getQuotationsPriceDetail } from "@/lib/features/koreaInvestmentUsMarket/koreaInvestmentUsMarketAPI";
 
 import { accruedPoints, buildPortfolioRows } from "@/lib/features/capital/portfolioRows";
@@ -114,6 +115,7 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const usQuantRule = useAppSelector(selectUsQuantRule);
   const likedListAll = useAppSelector(selectLikedList);
   const usLikedList = useMemo(() => (likedListAll ?? []).filter((l: any) => !!l.is_us), [likedListAll]);
+  const likedSet = useMemo(() => new Set<string>(usLikedList.map((item: any) => String(item.ticker))), [usLikedList]);
   const portfolioUserId = representativePortfolioUserId(session?.user);
   const isMaster = !!portfolioUserId;
 
@@ -218,6 +220,11 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
   const doMoveStock = useCallback((ticker: string, groupId: string | null) => dispatch(reqPostUsCapitalStockGroup({ key: balanceKey, ticker, groupId })).unwrap(), [dispatch, balanceKey]);
   const doBulkMove = useCallback((tickers: string[], groupId: string | null) => dispatch(reqPostUsCapitalStocksGroup({ key: balanceKey, tickers, groupId })).unwrap(), [dispatch, balanceKey]);
   const doCopyLikes = useCallback((tickers: string[], groupId: string | null) => dispatch(reqPostUsCapitalLikesCopy({ key: balanceKey, tickers, groupId })).unwrap(), [dispatch, balanceKey]);
+  const doCreateStockGroup = (name: string, tickers: string[]) => createPausedGroup({
+    create: () => doCreateGroup(name),
+    pause: groupId => dispatch(reqPostUsCapitalGroupUpdate({ key: balanceKey, groupId, updates: { is_trading_active: false } })).unwrap(),
+    fill: groupId => doCopyLikes(tickers, groupId),
+  }, usCapital.groups ?? []);
   const doDeleteStock = useCallback((ticker: string) => dispatch(reqPostUsCapitalStockRemove({ key: balanceKey, ticker })), [dispatch, balanceKey]);
   const doBulkRemove = useCallback((tickers: string[]) => dispatch(reqPostUsCapitalStocksRemove({ key: balanceKey, tickers })).unwrap(), [dispatch, balanceKey]);
   const doRebalancingAction = useCallback((groupId: string, action: RebalancingAction, body?: Record<string, unknown>) => requestRebalancingAction("US", balanceKey, groupId, action, body), [balanceKey]);
@@ -522,6 +529,8 @@ export function BalanceUsView({ tabs, countryToggle, mobile }: { tabs: BalanceTa
             isMaster={isMaster}
             onToggleGroup={doToggleGroupTrading}
             onCreateGroup={doCreateGroup}
+            onCreateStockGroup={doCreateStockGroup}
+            liked={likedSet}
             onSaveGroupBudget={doSaveGroupBudget}
             onSaveRule={doSaveQuantRule}
           />
