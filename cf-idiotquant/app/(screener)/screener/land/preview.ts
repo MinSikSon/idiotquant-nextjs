@@ -11,7 +11,7 @@ export function previewScene(country: 'KR' | 'US', recipe: DiscoveryRecipe): Lan
     return {
         owned: new Set<LandId>([...recipeNodes(recipe), ...(recipe.keystone ? [keystoneLand(recipe.keystone)] : [])]),
         hidden: new Set<LandId>(STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id)),
-        reachable: new Set(), locked: new Set(), path: new Set(), selected: null, hero: 'root',
+        reachable: new Set(), hero: 'root',
     };
 }
 

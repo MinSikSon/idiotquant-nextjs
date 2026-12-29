@@ -68,6 +68,15 @@ export const cellCenter = (cell: number): Point => {
     return { x: OFFSET_X + (cell % COLUMNS) * CELL_WIDTH + (row & 1) * CELL_WIDTH / 2, y: OFFSET_Y + row * CELL_HEIGHT };
 };
 
+const HEX_RADIUS = CELL_WIDTH / Math.sqrt(3);
+export const hexCorners = (cell: number, inset: number): Point[] => {
+    const center = cellCenter(cell);
+    return Array.from({ length: 6 }, (_, corner) => {
+        const angle = Math.PI / 6 + corner * Math.PI / 3;
+        return { x: center.x + Math.cos(angle) * (HEX_RADIUS - inset), y: center.y + Math.sin(angle) * (HEX_RADIUS - inset) };
+    });
+};
+
 const average = (values: number[]) => Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
 const castleCenters = CASTLE_CELLS.map(cellCenter);
 const CASTLE: Point = { x: average(castleCenters.map(point => point.x)), y: average(castleCenters.map(point => point.y)) };
