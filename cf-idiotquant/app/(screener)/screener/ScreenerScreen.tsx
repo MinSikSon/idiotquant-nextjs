@@ -60,7 +60,7 @@ import { useMobileViewport } from "@/components/mobile-page-header";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
-import { saveStateOf, fetchSavedScreenerBuild, readDraftBase, readOwnScreenerBuild, savedSinceDraft, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
+import { progressKey, saveStateOf, fetchSavedScreenerBuild, readDraftBase, readOwnScreenerBuild, savedSinceDraft, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
 import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes, recipeTitle, strongestStrategy } from "./discovery";
 import type { ResearchOffer } from "@/components/research-paywall";
 import { expandWorldcupParams, readWorldcupCode, worldcupCode, worldcupFilters, type WorldcupAnswer } from "./worldcup";
@@ -1004,7 +1004,7 @@ function ScreenerContent({ discovery = false, path = "/screener", trial }: Scree
         ...bothMarkets ? [{ country: otherCountry, label: t(otherCountry === 'KR' ? "kr" : "us"), ...otherPreview }] : [],
     ].sort((a, b) => a.country.localeCompare(b.country));
 
-    const progressStorageKey = `screener-progress-${SCREENER_BUILD_GENERATION}:${trial ? 'trial:' : ''}${accountId ?? 'guest'}`;
+    const progressStorageKey = progressKey(accountId, !!trial);
     const draftStorageKey = discovery && (!sharedDiscovery || startedProgression) && sessionStatus !== 'loading'
         ? progressStorageKey : null;
     const [restoredDraftKey, setRestoredDraftKey] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { auth } from "@/auth";
-import MailingOnboarding from "../(profile)/mailing/onboarding/MailingOnboarding";
+import LandWelcome from "./LandWelcome";
 import HomeMarketIndicators, { MarketTicker } from "./HomeMarketIndicators";
 
 export const runtime = "edge";
@@ -8,9 +8,8 @@ export const runtime = "edge";
 export default async function HomePage() {
     const session = await auth();
     return (
-        <MailingOnboarding
-            signedIn={Boolean(session?.user)}
-            email={session?.user?.email ?? null}
+        <LandWelcome
+            accountId={session?.user?.id}
             marketIndicators={
                 <Suspense fallback={<MarketTicker pending />}>
                     <HomeMarketIndicators />
