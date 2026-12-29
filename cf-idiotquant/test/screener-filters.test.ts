@@ -190,6 +190,12 @@ test("미국 순이익이 적자면 양수 EPS·PER·백엔드 전략 태그가 
     assert.equal(resolveStrategies(loss).includes("s_rim"), false);
 });
 
+test("미국 순이익을 찾지 못한 종목은 양수로 오는 KIS EPS 만으로 흑자라고 보지 않는다", () => {
+    const unknown = stock({ country: "US", ticker: "UNKNOWN", name: "Unknown", net_income: null, eps: 5, bps: 10, per: 5, pbr: 0.4 });
+    assert.equal(applyFilters([unknown], none({ country: "US", excludeDeficit: true })).length, 0);
+    assert.equal(roeOf(unknown), 0);
+});
+
 test("미국 회사명과 티커로 지주사·우선주를 제외한다", () => {
     const list = [
         stock({ country: "US", ticker: "ABC", name: "ABC Corp" }),
