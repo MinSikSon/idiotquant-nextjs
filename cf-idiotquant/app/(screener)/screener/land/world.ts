@@ -1,4 +1,4 @@
-import { LAND_HEIGHT, LAND_IDS, LAND_WIDTH, cellCenter, hexCorners, landCenter, type LandId, type Point } from './grid';
+import { COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_DEPTH, TILE_LIFT, TILE_RISE, cellCenter, landCenter, tileCorners, type LandId, type Point } from './grid';
 import { heroImage } from './heroImages';
 import { heroStance } from './skills';
 import { boxAround, isSpecial, landCells, paintSoil, sproutDistance } from './soil';
@@ -15,14 +15,13 @@ export type WorldScene = {
     hero: LandId;
 };
 export type Eye = Point & { scale: number; width: number; height: number };
-type TileLook = 'far' | 'near' | 'special' | 'specialNear';
+type TileLook = typeof LOOKS[number];
 type Tile = { land: LandId; cell: number; look: TileLook };
-type Palette = Record<TileLook, { top: string; side: string }> & { sea: string; shade: string; edge: string; hatch: string };
+type Coat = { top: string; left: string; right: string; shine: string };
+type Palette = Record<TileLook, Coat> & { sea: string; shade: string; hatch: string };
 
-const TILE_INSET = 4;
-const TILE_TOP = -2.4;
-const TILE_SIDES = [3, 1.5, 0];
-const LIFT = 5;
+const TILE_GAP = 1.1;
+const LOOKS = ['far', 'near', 'special', 'specialNear'] as const;
 const LIFT_MS = 70;
 const SPROUT_MS = 900;
 const WALK_MS = { least: 700, most: 1500, perStep: 13 };
@@ -35,14 +34,14 @@ const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk'
 
 const PALETTES: Record<'light' | 'dark', Palette> = {
     light: {
-        sea: '#dfe9ea', shade: '#b9c4c7', edge: '#9ba7ab', hatch: '#8a979c',
-        far: { top: '#c8d0d2', side: '#9ba7ab' }, near: { top: '#ffffff', side: '#a9b5b9' },
-        special: { top: '#b9aee0', side: '#9086bb' }, specialNear: { top: '#d6ccf7', side: '#9086bb' },
+        sea: '#dfe9ea', shade: '#c3ced1', hatch: '#8a979c',
+        far: { top: '#cfd7d9', right: '#a3afb3', left: '#85939a', shine: '#e3e9ea' }, near: { top: '#ffffff', right: '#bac6ca', left: '#98a6ac', shine: '#ffffff' },
+        special: { top: '#bdb2e4', right: '#9488c2', left: '#776aa8', shine: '#d5cdf1' }, specialNear: { top: '#dacff9', right: '#a397d0', left: '#8577b6', shine: '#f0eaff' },
     },
     dark: {
-        sea: '#14161b', shade: '#0c0d10', edge: '#191b20', hatch: '#14161b',
-        far: { top: '#262930', side: '#191b20' }, near: { top: '#454a55', side: '#2f333c' },
-        special: { top: '#5a4f86', side: '#3a3259' }, specialNear: { top: '#7c6cc0', side: '#3a3259' },
+        sea: '#14161b', shade: '#0c0d10', hatch: '#14161b',
+        far: { top: '#2b2f37', right: '#1d2026', left: '#14161a', shine: '#3a3f49' }, near: { top: '#4b515d', right: '#343943', left: '#252931', shine: '#686f7d' },
+        special: { top: '#5f548d', right: '#40386a', left: '#2e284d', shine: '#7a6eac' }, specialNear: { top: '#8271c8', right: '#574a92', left: '#40366e', shine: '#a596e4' },
     },
 };
 
@@ -50,14 +49,36 @@ const standing = (id: LandId): Point => {
     const { x, y } = landCenter(id);
     return id === 'root' ? { x: x - 17, y: y + 30 } : { x: x - 14, y: y + 13 };
 };
-const addHex = (path: Path2D, cell: number, down: number, inset: number) => {
-    hexCorners(cell, inset).forEach(({ x, y }, corner) => corner ? path.lineTo(x, y + down) : path.moveTo(x, y + down));
-    path.closePath();
-};
-const hexes = (cells: readonly number[], inset: number, downs: readonly number[]) => {
-    const path = new Path2D();
-    for (const cell of cells) for (const down of downs) addHex(path, cell, down, inset);
-    return path;
+function blocks(cells: readonly number[], lift = 0) {
+    const top = new Path2D(), left = new Path2D(), right = new Path2D(), shine = new Path2D(), foot = new Path2D();
+    const height = TILE_DEPTH + lift;
+    const trace = (path: Path2D, points: readonly Point[], down = 0) => points.forEach(({ x, y }, index) => index ? path.lineTo(x, y + down) : path.moveTo(x, y + down));
+    const wall = (path: Path2D, from: Point, to: Point) => {
+        trace(path, [from, to, { x: to.x, y: to.y + height }, { x: from.x, y: from.y + height }]);
+        path.closePath();
+    };
+    for (const cell of cells) {
+        const corners = tileCorners(cell, TILE_GAP).map(({ x, y }) => ({ x, y: y - lift }));
+        trace(top, corners);
+        top.closePath();
+        wall(right, corners[0], corners[1]);
+        wall(left, corners[1], corners[2]);
+        trace(shine, corners.slice(2), .4);
+        trace(foot, corners, height + 1.5);
+        foot.closePath();
+    }
+    return { top, left, right, shine, foot };
+}
+const paintBlocks = (context: CanvasRenderingContext2D, { top, left, right, shine }: ReturnType<typeof blocks>, coat: Coat) => {
+    context.fillStyle = coat.left;
+    context.fill(left);
+    context.fillStyle = coat.right;
+    context.fill(right);
+    context.fillStyle = coat.top;
+    context.fill(top);
+    context.strokeStyle = coat.shine;
+    context.lineWidth = 1;
+    context.stroke(shine);
 };
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -85,8 +106,8 @@ function walkBetween(from: LandId, to: LandId, start: Point) {
     };
 }
 
-export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) {
-    const view = canvas.getContext('2d')!, small = mini.getContext('2d')!;
+export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement) {
+    const view = canvas.getContext('2d')!, small = mini?.getContext('2d');
     const soil = document.createElement('canvas');
     soil.width = LAND_WIDTH; soil.height = LAND_HEIGHT;
     const soilContext = soil.getContext('2d')!, image = soilContext.createImageData(LAND_WIDTH, LAND_HEIGHT);
@@ -112,20 +133,14 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
         const flat = tiles.filter(tile => !lifts.has(tile.land) && !isSoil(tile.land)), cells = tiles.map(tile => tile.cell);
         const isLocked = (tile: Tile) => scene!.locked.has(tile.land);
         return {
-            shade: hexes(cells, 1, [7]), edge: hexes(cells, .6, [4]),
-            looks: (['far', 'near', 'special', 'specialNear'] as const).map(look => {
-                const same = flat.filter(tile => tile.look === look).map(tile => tile.cell);
-                return { look, side: hexes(same, TILE_INSET, TILE_SIDES), top: hexes(same, TILE_INSET, [TILE_TOP]) };
-            }),
-            locked: flat.filter(isLocked).map(tile => cellCenter(tile.cell)), hatched: hexes(flat.filter(isLocked).map(tile => tile.cell), TILE_INSET - 2, [TILE_TOP]),
+            foot: blocks(cells).foot,
+            rows: Array.from({ length: ROWS }, (_, row) => row).flatMap(row => LOOKS.flatMap(look => {
+                const same = flat.filter(tile => tile.look === look && Math.floor(tile.cell / COLUMNS) === row).map(tile => tile.cell);
+                return same.length ? [{ look, shapes: blocks(same) }] : [];
+            })),
+            locked: flat.filter(isLocked).map(tile => cellCenter(tile.cell)), hatched: blocks(flat.filter(isLocked).map(tile => tile.cell)).top,
         };
     }
-    const block = (context: CanvasRenderingContext2D, path: Path2D, color: string, width: number) => {
-        context.fillStyle = context.strokeStyle = color;
-        context.lineWidth = width;
-        context.fill(path);
-        context.stroke(path);
-    };
     const lockTiles = (context: CanvasRenderingContext2D, { locked, hatched }: ReturnType<typeof groupTiles>) => {
         if (!locked.length) return;
         const lines = new Path2D();
@@ -139,7 +154,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
         for (const { x, y } of locked) PADLOCK.forEach((row, j) => [...row].forEach((key, i) => {
             if (key === '.') return;
             context.fillStyle = key === 'k' ? INK : '#ffffff';
-            context.fillRect(x - 4.5 + i, y - 8 + j, 1, 1);
+            context.fillRect(x - 4.5 + i, y - TILE_RISE - 5 + j, 1, 1);
         }));
     };
     const drawGround = (context: CanvasRenderingContext2D) => {
@@ -147,10 +162,11 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
         if (grouped?.key !== key) grouped = { key, ground: groupTiles() };
         const { ground } = grouped;
         context.lineJoin = 'round';
-        block(context, ground.shade, palette.shade, 6);
-        block(context, ground.edge, palette.edge, 2);
-        for (const { look, side } of ground.looks) block(context, side, palette[look].side, 4);
-        for (const { look, top } of ground.looks) block(context, top, palette[look].top, 4);
+        context.fillStyle = context.strokeStyle = palette.shade;
+        context.lineWidth = 3;
+        context.fill(ground.foot);
+        context.stroke(ground.foot);
+        for (const { look, shapes } of ground.rows) paintBlocks(context, shapes, palette[look]);
         lockTiles(context, ground);
         context.imageSmoothingEnabled = context.getTransform().a < 1;
         context.drawImage(soil, 0, 0);
@@ -158,13 +174,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
     const drawRaised = () => {
         for (const { land, cell, look } of tiles) {
             const lift = lifts.get(land);
-            if (lift === undefined) continue;
-            view.globalAlpha = .22;
-            view.fillStyle = '#000';
-            view.fill(hexes([cell], 1, [6]));
-            view.globalAlpha = 1;
-            block(view, hexes([cell], TILE_INSET, [3, ...[0, .25, .5, .75, 1].map(share => -lift * share)]), palette[look].side, 4);
-            block(view, hexes([cell], TILE_INSET, [TILE_TOP - lift]), palette[look].top, 4);
+            if (lift !== undefined) paintBlocks(view, blocks([cell], lift), palette[look]);
         }
     };
     const drawPlan = () => {
@@ -200,7 +210,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
     const settleLifts = (elapsed: number) => {
         let isMoving = false;
         for (const [id, lift] of lifts) {
-            const goal = id === scene!.selected ? LIFT : 0, next = prefersStill() ? goal : lift + (goal - lift) * (1 - Math.exp(-elapsed / LIFT_MS));
+            const goal = id === scene!.selected ? TILE_LIFT : 0, next = prefersStill() ? goal : lift + (goal - lift) * (1 - Math.exp(-elapsed / LIFT_MS));
             const isSettled = Math.abs(goal - next) < .05;
             if (isSettled && !goal) lifts.delete(id);
             else lifts.set(id, isSettled ? goal : next);
@@ -227,6 +237,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini: HTMLCanvasElement) 
         if (sprout || isMoving) wake();
     }
     const drawMini = () => {
+        if (!small) return;
         small.fillStyle = palette.sea;
         small.fillRect(0, 0, LAND_WIDTH, LAND_HEIGHT);
         drawGround(small);

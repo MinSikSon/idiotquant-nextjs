@@ -5,7 +5,7 @@ import type { ConditionId } from '../build';
 import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
-import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, hexCorners, keystoneLand, landCenter, type LandId, type Point } from '../land/grid';
+import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, TILE_RISE, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { landCells } from '../land/soil';
@@ -31,7 +31,6 @@ const CASTLE_LABEL_BELOW = 23;
 const LABEL_LINE = 14;
 const TILE_FONT = 12.5;
 const TILE_LINE = 15;
-const TILE_LIFT = 5;
 const TILE_ROOM = .84;
 const TILE_LONG = 7;
 const LABEL_GAP = 4;
@@ -274,7 +273,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     }), size);
     const tileTexts = !isReadable ? [] : lands.filter(({ id }) => !ownedSet.has(id) && (nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id)))).map(({ id, text }) => {
         const rows = tileLines(text), drop = drops.get(id), at = toScreen(landCenter(id)), room = CELL_WIDTH * scale * TILE_ROOM;
-        return { id, rows, drop, x: at.x, y: at.y + 4 - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
+        return { id, rows, drop, x: at.x, y: at.y + 4 - TILE_RISE * scale - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
     });
     const areas = focusKey ? [] : [...new Set(shown.map(node => node.condition))].flatMap(condition => {
         const far = shown.filter(node => node.condition === condition && !ownedSet.has(node.id) && !nearSet.has(node.id) && node.id !== selected && !locked.includes(node.id)).map(node => ({ id: node.id as LandId, ...landCenter(node.id) }));
@@ -322,7 +321,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 <g aria-hidden="true">
-                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={hexCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
+                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
                     {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area={view.zoom < LABEL_ZOOM ? 'small' : ''}>{labels.condition(area.condition)}</text>)}
                     {tileTexts.map(({ id, rows, drop, x, y, size: fontSize }) => <text key={id} data-name={id} data-state="near" style={{ fontSize }}>
                         {rows.map((row, index) => <tspan key={row} x={x} y={y + index * TILE_LINE}>{row}</tspan>)}

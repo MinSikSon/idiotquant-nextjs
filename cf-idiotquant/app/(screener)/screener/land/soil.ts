@@ -1,6 +1,6 @@
 import { BIOMES, biomeOf, groundColor } from './biomes';
 import { buildingSprite } from './buildings';
-import { CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, cellCenter, landCenter, type LandId } from './grid';
+import { CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, TILE_DEPTH, cellCenter, landCenter, type LandId } from './grid';
 import { hash, scale, type Color } from './pixels';
 import { LANDMARKS, buildingBase, landArt, roadKey } from './terrain';
 
@@ -8,7 +8,8 @@ type Box = { left: number; top: number; right: number; bottom: number };
 type Survey = { hexOf: Int16Array; building: Int16Array; height: Float32Array; clump: Int32Array; clumps: readonly ReadonlySet<number>[] };
 export type Sprouting = { lands: ReadonlySet<LandId>; distance: Float32Array; reach: number; progress: number };
 
-const DEPTH = 7;
+const DEPTH = TILE_DEPTH + 1;
+const SIDE_LIGHT = { rim: 1.05, left: .56, right: .84 };
 const HEX_SIDE = 23;
 const HEX_REACH = 27;
 const LANDMARK_HEIGHT = 6;
@@ -105,8 +106,8 @@ export function paintSoil({ data }: { data: Uint8ClampedArray }, owned: Readonly
     const mine = LAND_IDS.map(id => id === 'root' || owned.has(id)), fresh = LAND_IDS.map(id => !!sprouting?.lands.has(id));
     const progress = sprouting?.progress ?? 1, built = Math.max(0, (progress - BUILDING_FROM) / BUILDING_FOR) * TALLEST;
     const isShown = (index: number) => {
-        const land = hexOf[index];
-        return land >= 0 && mine[land] && !(sprouting && fresh[land] && sprouting.distance[index] > sprouting.reach);
+        const land = hexOf[index], ahead = hexOf[index + TILE_DEPTH * LAND_WIDTH] ?? -1;
+        return land >= 0 && mine[land] && ahead >= 0 && mine[ahead] && !(sprouting && fresh[land] && sprouting.distance[index] > sprouting.reach);
     };
     const whole = clumps.map(touched => [...touched].every(land => mine[land] && !(fresh[land] && progress < SCENERY_FROM)));
     const paved = new Map<number, Color>();
@@ -126,8 +127,10 @@ export function paintSoil({ data }: { data: Uint8ClampedArray }, owned: Readonly
         let depth = 1;
         while (depth <= DEPTH && !isShown(index - depth * LAND_WIDTH)) depth++;
         if (depth > DEPTH) return null;
-        const hill = BIOMES[biomeOf(LAND_IDS[hexOf[index - depth * LAND_WIDTH]])].hill;
-        return scale(hill, (depth < 2 ? .9 : .72 - depth * .03) + (hash(x >> 1, y >> 1, 3) - .5) * .12);
+        const land = LAND_IDS[hexOf[index - depth * LAND_WIDTH]], { hill } = BIOMES[biomeOf(land)];
+        const middle = landCells(land).map(cellCenter).reduce((a, b) => Math.hypot(a.x - x, a.y - y + depth) <= Math.hypot(b.x - x, b.y - y + depth) ? a : b);
+        const light = depth < 2 ? SIDE_LIGHT.rim : (x < middle.x ? SIDE_LIGHT.left : SIDE_LIGHT.right) - depth * .012;
+        return scale(hill, light + (hash(x >> 1, y >> 1, 3) - .5) * .12);
     };
     for (let y = box.top; y < box.bottom; y++) for (let x = box.left; x < box.right; x++) {
         const index = y * LAND_WIDTH + x, home = building[index];
