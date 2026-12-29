@@ -17,7 +17,8 @@ export const inFrame = (view: View, { width, height }: Size): View => width < 76
 export const reveal = (view: View, land: Point, { width, height }: Size, covered: number): View => {
     const shift = (from: number, at: number, shown: number, hidden: number) => {
         const screen = (at - from) * view.zoom * PIXEL + shown / 2;
-        return from + (screen - clamp(screen, REVEAL_MARGIN, shown - hidden - REVEAL_MARGIN)) / view.zoom / PIXEL;
+        const room = shown - hidden, margin = Math.min(REVEAL_MARGIN, room / 2);
+        return from + (screen - clamp(screen, margin, room - margin)) / view.zoom / PIXEL;
     };
     return inFrame(held({ ...view, x: shift(view.x, land.x, width, 0), y: shift(view.y, land.y, height, covered) }), { width, height });
 };

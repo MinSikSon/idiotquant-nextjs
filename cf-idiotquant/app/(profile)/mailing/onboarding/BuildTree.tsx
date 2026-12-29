@@ -17,7 +17,7 @@ export function BuildTree({ trees }: { trees: ReturnType<typeof buildTreeView> }
     </div>;
 }
 
-export function Pips({ level, max, locked = false }: { level: number; max: number; locked?: boolean }) {
+function Pips({ level, max, locked = false }: { level: number; max: number; locked?: boolean }) {
     return <span className={styles.mailPips} data-locked={locked} aria-hidden="true">
         {Array.from({ length: max }, (_, i) => <i key={i} data-on={i < level} />)}
     </span>;

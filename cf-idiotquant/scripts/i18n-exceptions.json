@@ -152,16 +152,6 @@
   "app/(profile)/billing/localeFormat.ts": [
     "}원`"
   ],
-  "app/(profile)/mailing/onboarding/historySample.ts": [
-    "\"10배\"",
-    "\"1배\"",
-    "\"SK하이닉스\"",
-    "\"구글\"",
-    "\"삼성전자\"",
-    "\"엔비디아\"",
-    "\"테슬라\"",
-    "\"현대차\""
-  ],
   "app/(screener)/screener/ScreenerScreen.tsx": [
     "\"그 외\"",
     "'그 외'"

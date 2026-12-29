@@ -4,6 +4,8 @@ export type MarketView = 'KR' | 'US' | 'both';
 export type SavedScreenerBuild = { code: string; view: MarketView };
 export const SCREENER_BUILD_GENERATION = 'v4';
 
+export const progressKey = (accountId: string | undefined, isTrial: boolean) => `screener-progress-${SCREENER_BUILD_GENERATION}:${isTrial ? 'trial:' : ''}${accountId ?? 'guest'}`;
+
 const VIEWS: readonly MarketView[] = ['KR', 'US', 'both'];
 const STORAGE_PREFIX = `${SCREENER_BUILD_GENERATION}:`;
 

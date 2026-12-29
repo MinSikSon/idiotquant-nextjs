@@ -11,7 +11,6 @@ const SEA: Color = [13, 14, 18];
 const ROAD = hex('#b98250');
 const BUILDING_BASE = 7;
 const CASTLE_BASE = 14;
-const LANDMARK_SPREAD = 40;
 const CORNER = { above: -23, below: 30 };
 const CORNER_GROWTH = .6;
 
@@ -26,16 +25,15 @@ export type Road = { line: readonly Point[]; paving: ReadonlyMap<number, Color> 
 export type LandArt = {
     owner: Int16Array;
     color: Uint8ClampedArray;
-    distance: Float32Array;
     standingOn: Uint8Array;
     roads: ReadonlyMap<string, Road>;
 };
+export const buildingBase = (id: LandId) => landCenter(id).y + (id === 'root' ? CASTLE_BASE : BUILDING_BASE);
 export const roadKey = (from: LandId, to: LandId) => `${from}>${to}`;
 
 function paintLand(): LandArt {
     const owner = new Int16Array(LAND_WIDTH * LAND_HEIGHT).fill(-1);
     const color = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 3);
-    const distance = new Float32Array(LAND_WIDTH * LAND_HEIGHT);
     const roads = new Map<string, Road>();
     const standingOn = new Uint8Array(LAND_WIDTH * LAND_HEIGHT);
     let building = false;
@@ -80,7 +78,6 @@ function paintLand(): LandArt {
         if (land < 0) { put(x, y, SEA, land); continue; }
         const center = landCenter(LAND_IDS[land]), fromCenter = Math.hypot(x - center.x, y - center.y);
         put(x, y, groundColor(biomeOf(LAND_IDS[land]), x, y, fromCenter - (land === 0 ? CASTLE_BASE : 0)), land);
-        distance[y * LAND_WIDTH + x] = Math.min(fromCenter, LANDMARK_SPREAD) + hash(x, y, 11) * (fromCenter > LANDMARK_SPREAD ? 5 : 7);
     }
 
     for (const [from, to] of LAND_LINKS) {
@@ -130,13 +127,13 @@ function paintLand(): LandArt {
     }
     for (const { land, base, draw } of LANDMARKS) standing.push({ base, draw: () => draw(sceneryBrush((x, y, value) => put(x, y, value, LAND_IDS.indexOf(land)))) });
     LAND_IDS.forEach((id, index) => {
-        const { x, y } = landCenter(id), base = y + (id === 'root' ? CASTLE_BASE : BUILDING_BASE);
+        const { x } = landCenter(id), base = buildingBase(id);
         standing.push({ base, draw: () => { for (const pixel of buildingSprite(id)) put(x + pixel.x, base + pixel.y, pixel.color, index); } });
     });
     building = true;
     standing.sort((a, b) => a.base - b.base).forEach(item => item.draw());
 
-    return { owner, color, distance, roads, standingOn };
+    return { owner, color, roads, standingOn };
 }
 
 let painted: LandArt | undefined;

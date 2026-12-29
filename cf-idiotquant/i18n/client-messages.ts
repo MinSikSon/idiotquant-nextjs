@@ -8,7 +8,7 @@ export const routeNamespaces = {
     calculator: ['calculator'],
     compare: ['compare'],
     game: ['gameDesk', 'gameUi'],
-    home: ['faq', 'mailingOnboarding', 'mailingPreview', 'marketTicker', 'planPicker'],
+    home: ['faq', 'landWelcome', 'marketTicker', 'planPicker'],
     ledger: ['ledger'],
     legal: ['legal.nav'],
     profile: ['balanceTrading.review', 'billing', 'planPicker', 'profile'],

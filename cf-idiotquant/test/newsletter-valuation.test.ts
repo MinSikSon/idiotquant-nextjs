@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { latestCompletedQuarter, mergeValuationSnapshots, parseStockKey, scanPath, scanSnapshot, seoulDate, valuationQuarters } from "../lib/utils/newsletterValuation.ts";
-import { sampleSnapshots, sampleStocks } from "../app/(profile)/mailing/onboarding/historySample.ts";
 import { loadCurrentValuation } from "../lib/server/newsletterCurrent.ts";
 
 const stock = { market: "KR", ticker: "005930" } as const;
@@ -60,19 +59,10 @@ test("missing fundamentals leave a gap instead of carrying a later value back in
     assert.ok(result.models.every(model => model.targetPrice === null));
 });
 
-test("the six public examples contain twenty quarters through the latest completed quarter in Seoul", () => {
+test("the latest completed quarter follows the date in Seoul", () => {
     assert.equal(latestCompletedQuarter(seoulDate(Date.parse("2026-09-30T14:59:59Z"))), "2026-06-30");
     assert.equal(latestCompletedQuarter(seoulDate(Date.parse("2026-09-30T15:00:00Z"))), "2026-09-30");
     assert.equal(latestCompletedQuarter(seoulDate(Date.parse("2026-12-31T15:00:00Z"))), "2026-12-31");
-    assert.deepEqual(sampleStocks.map(item => item.ticker), ["005930", "000660", "005380", "NVDA", "TSLA", "GOOGL"]);
-    for (const item of sampleStocks) {
-        const snapshots = sampleSnapshots(item, "2026-09-30");
-        assert.equal(snapshots.length, 20);
-        assert.equal(snapshots[0].date, "2021-12-31");
-        assert.equal(snapshots.at(-1)?.date, "2026-09-30");
-        assert.equal(new Set(snapshots.map(snapshot => snapshot.date)).size, 20);
-        assert.ok(snapshots.every(snapshot => snapshot.models.length === 3));
-    }
 });
 
 test("live history uses only the latest saved scan in each of 20 quarters, including the current quarter", () => {

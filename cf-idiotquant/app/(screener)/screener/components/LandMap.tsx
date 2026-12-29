@@ -1,23 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { ConditionId } from '../build';
+import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
-import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, keystoneLand, landCenter, type LandId, type Point } from '../land/grid';
-import { seaImage } from '../land/images';
-import { SEA_WIDTH } from '../land/sea';
-import { drawLand, drawRing, type LandScene } from '../land/scene';
-import { landArt } from '../land/terrain';
+import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, TILE_RISE, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
+import { landCells } from '../land/soil';
+import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
 import styles from './land.module.css';
 
 type PopoverStyle = CSSProperties & Record<'--arrow' | '--room', string>;
 type Glide = { from: View; aim: () => View };
-type Label = Point & { id: LandId; text: string; state: 'owned' | 'near'; drop?: number };
+type Label = Point & { id: LandId; text: string };
 
 const READABLE_ZOOM = .92;
 const LABEL_ZOOM = .7;
@@ -27,9 +26,13 @@ const FLOATING_BAR = 72;
 const MINI_ROOM = 360;
 const GLIDE_MS = 360;
 const TAP_SLOP = 6;
-const SPREAD_MS = 520;
 const LABEL_BELOW = 15;
+const CASTLE_LABEL_BELOW = 23;
 const LABEL_LINE = 14;
+const TILE_FONT = 12.5;
+const TILE_LINE = 15;
+const TILE_ROOM = .84;
+const TILE_LONG = 7;
 const LABEL_GAP = 4;
 const BADGE_ABOVE = 26;
 const ARROW_STEP = 44;
@@ -73,11 +76,23 @@ function middleOf(lands: readonly LandId[]) {
 function placeLabels(labels: Label[], { width }: Size) {
     const placed: (Label & { width: number; height: number })[] = [];
     for (const label of labels) {
-        const wide = labelWidth(label.text), tall = label.drop ? LABEL_LINE * 2 : LABEL_LINE;
-        const box = { ...label, x: Math.round(clamp(label.x, wide / 2 + LABEL_GAP, width - wide / 2 - LABEL_GAP)), y: Math.round(label.y), width: wide, height: tall };
+        const wide = labelWidth(label.text);
+        const box = { ...label, x: Math.round(clamp(label.x, wide / 2 + LABEL_GAP, width - wide / 2 - LABEL_GAP)), y: Math.round(label.y), width: wide, height: LABEL_LINE };
         if (placed.every(other => Math.abs(other.x - box.x) >= (other.width + box.width) / 2 || box.y >= other.y + other.height || other.y >= box.y + box.height)) placed.push(box);
     }
     return placed;
+}
+
+function tileLines(text: string) {
+    const words = text.split(' ');
+    if (text.length < TILE_LONG || words.length < 2) return [text];
+    const cut = Math.ceil(words.length / 2);
+    return [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+}
+
+function middlemost(points: readonly (Point & { id: LandId })[]) {
+    const x = points.reduce((sum, point) => sum + point.x, 0) / points.length, y = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+    return points.reduce((best, point) => Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y) ? point : best);
 }
 
 export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
@@ -117,7 +132,8 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     const [size, setSize] = useState<Size | null>(null);
     const [cover, setCover] = useState(0);
     const [moved, setMoved] = useState<View | null>(null);
-    const canvas = useRef<HTMLCanvasElement>(null);
+    const canvas = useRef<HTMLCanvasElement>(null), mini = useRef<HTMLCanvasElement>(null), world = useRef<{ map: ReturnType<typeof createWorld>; shown: { key: string; owned: LandId[]; hero: LandId } | null } | null>(null);
+    const theme = useTheme();
     const [glide, setGlide] = useState<Glide | null>(null);
     const ownedKey = [...owned].sort().join();
     const [seen, setSeen] = useState({ owned, ownedKey, selected, cover, focusKey });
@@ -171,45 +187,23 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         return () => cancelAnimationFrame(frame);
     }, [glide]);
 
-    const ring = useRef<HTMLCanvasElement>(null);
-    const ringKey = sources.join();
     useEffect(() => {
-        if (!ringKey) return;
-        const context = ring.current!.getContext('2d')!, image = context.createImageData(LAND_WIDTH, LAND_HEIGHT);
-        drawRing(image, landArt(), new Set(ringKey.split(',') as LandId[]));
-        context.putImageData(image, 0, 0);
-    }, [ringKey]);
+        const map = createWorld(canvas.current!, mini.current!);
+        world.current = { map, shown: null };
+        return () => { map.dispose(); world.current = null; };
+    }, []);
+    useEffect(() => world.current?.map.dress(theme), [theme]);
 
-    const mini = useRef<HTMLCanvasElement>(null);
-    const painted = useRef<{ key: string; owned: LandId[]; hero: LandId; frame: number } | null>(null);
     const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins].join('|');
     useEffect(() => {
-        const last = painted.current;
+        const { map, shown: last } = world.current!;
         if (last?.key === sceneKey) return;
-        if (last) cancelAnimationFrame(last.frame);
         const fresh = last ? owned.filter(id => !last.owned.includes(id)) : [];
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
-        const scene: LandScene = { owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero };
-        const still = !fresh.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const context = canvas.current!.getContext('2d')!, image = context.createImageData(LAND_WIDTH, LAND_HEIGHT);
-        const current = { key: sceneKey, owned, hero, frame: 0 };
-        painted.current = current;
+        world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        let started = 0;
-        const draw = (now: number) => {
-            started ||= now;
-            const progress = still ? 1 : Math.min(1, (now - started) / SPREAD_MS);
-            drawLand(image, landArt(), progress < 1 ? { ...scene, spreading: { lands: new Set(fresh), progress } } : scene);
-            context.putImageData(image, 0, 0);
-            if (progress < 1) current.frame = requestAnimationFrame(draw);
-            else mini.current?.getContext('2d')?.drawImage(canvas.current!, 0, 0);
-        };
-        current.frame = requestAnimationFrame(draw);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero }, fresh);
     });
-    useEffect(() => () => {
-        if (painted.current) cancelAnimationFrame(painted.current.frame);
-        painted.current = null;
-    }, []);
 
     const pointers = useRef(new Map<number, Point>());
     const dragged = useRef(false);
@@ -260,6 +254,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     });
 
     const scale = (view?.zoom ?? 1) * PIXEL;
+    useLayoutEffect(() => { if (view && size) world.current?.map.look({ x: view.x, y: view.y, scale, ...size }); });
     const toScreen = ({ x, y }: Point): Point => view && size ? { x: (x - view.x) * scale + size.width / 2, y: (y - view.y) * scale + size.height / 2 } : { x: 0, y: 0 };
     const onScreen = ({ x, y }: Point) => !!size && x > 0 && y > 0 && x < size.width && y < size.height;
     const hit = (id: LandId) => {
@@ -268,16 +263,22 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     };
     const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.short(node) })),
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
-    const rank = (id: LandId) => id === selected || pins.includes(id) ? 0 : path.includes(id) ? 1 : ownedSet.has(id) ? 3 : 2;
-    const named = !size || !view || focusKey || view.zoom < LABEL_ZOOM ? [] : placeLabels([
-        ...onScreen(toScreen(landCenter('root'))) ? [{ id: 'root', text: labels.castle, state: 'owned', ...toScreen({ x: landCenter('root').x, y: landCenter('root').y + 23 }) } satisfies Label] : [],
-        ...lands.filter(({ id }) => (ownedSet.has(id) || nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id))))
-            .sort((a, b) => rank(a.id) - rank(b.id))
-            .map(({ id, text }): Label => {
-                const center = landCenter(id);
-                return { id, text, state: ownedSet.has(id) ? 'owned' : 'near', drop: ownedSet.has(id) ? undefined : drops.get(id), ...toScreen({ x: center.x, y: center.y + LABEL_BELOW }) };
-            }),
-    ], size);
+    const isReadable = !!size && !!view && !focusKey && view.zoom >= LABEL_ZOOM;
+    const named = !isReadable ? [] : placeLabels([
+        { id: 'root' as LandId, text: labels.castle, below: CASTLE_LABEL_BELOW },
+        ...lands.filter(({ id }) => ownedSet.has(id)).map(land => ({ ...land, below: LABEL_BELOW })),
+    ].filter(({ id }) => onScreen(toScreen(landCenter(id)))).map(({ id, text, below }) => {
+        const center = landCenter(id);
+        return { id, text, ...toScreen({ x: center.x, y: center.y + below }) };
+    }), size);
+    const tileTexts = !isReadable ? [] : lands.filter(({ id }) => !ownedSet.has(id) && (nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id)))).map(({ id, text }) => {
+        const rows = tileLines(text), drop = drops.get(id), at = toScreen(landCenter(id)), room = CELL_WIDTH * scale * TILE_ROOM;
+        return { id, rows, drop, x: at.x, y: at.y + 4 - TILE_RISE * scale - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
+    });
+    const areas = focusKey ? [] : [...new Set(shown.map(node => node.condition))].flatMap(condition => {
+        const far = shown.filter(node => node.condition === condition && !ownedSet.has(node.id) && !nearSet.has(node.id) && node.id !== selected && !locked.includes(node.id)).map(node => ({ id: node.id as LandId, ...landCenter(node.id) }));
+        return far.length < 2 ? [] : [{ condition, ...toScreen(middlemost(far)) }];
+    });
     const badges = effect ? [
         ...hidden.has(effect.boost) ? [] : [{ id: effect.boost, text: effect.gain, kind: 'gain' }],
         ...locks.map(id => ({ id, text: `🔒 ${labels.condition(id)}`, kind: 'lock' })),
@@ -300,15 +301,11 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         };
     };
     const place = popoverPlace();
-    const corner = toScreen({ x: 0, y: 0 });
 
     return <div className={styles.map} style={{ '--cover': `${cover}px` } as CSSProperties} onPointerDownCapture={() => setGlide(null)}>
-        <div ref={bindBox} className={styles.viewport} style={view && size ? { backgroundImage: `url(${seaImage()})`, backgroundSize: `${SEA_WIDTH * scale}px`, backgroundPosition: `${Math.round(corner.x)}px ${Math.round(corner.y)}px` } : undefined} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+        <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
-            <canvas ref={canvas} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={styles.land}
-                style={{ transform: `translate(${Math.round(corner.x)}px, ${Math.round(corner.y)}px) scale(${scale})` }} />
-            {ringKey && <canvas ref={ring} aria-hidden="true" width={LAND_WIDTH} height={LAND_HEIGHT} className={`${styles.land} ${styles.ring}`}
-                style={{ transform: `translate(${Math.round(corner.x)}px, ${Math.round(corner.y)}px) scale(${scale})` }} />}
+            <canvas ref={canvas} aria-hidden="true" className={styles.world} />
             {view && size && <svg role="group" aria-label={labels.map} className={styles.overlay} onFocus={event => {
                 const id = (event.target as Element).getAttribute('data-land') as LandId | null;
                 if (id && event.target.matches(':focus-visible') && !onScreen(toScreen(landCenter(id)))) setMoved(held({ ...view, ...landCenter(id) }));
@@ -324,9 +321,13 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 <g aria-hidden="true">
-                    {named.map(label => <text key={label.id} x={label.x} y={label.y} data-name={label.id} data-state={label.state}>
-                        {label.text}{!!label.drop && <tspan x={label.x} dy={LABEL_LINE}>−{label.drop.toLocaleString()}</tspan>}
+                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
+                    {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area={view.zoom < LABEL_ZOOM ? 'small' : ''}>{labels.condition(area.condition)}</text>)}
+                    {tileTexts.map(({ id, rows, drop, x, y, size: fontSize }) => <text key={id} data-name={id} data-state="near" style={{ fontSize }}>
+                        {rows.map((row, index) => <tspan key={row} x={x} y={y + index * TILE_LINE}>{row}</tspan>)}
+                        {!!drop && <tspan x={x} y={y + rows.length * TILE_LINE} data-drop>−{drop.toLocaleString()}</tspan>}
                     </text>)}
+                    {named.map(label => <text key={label.id} x={label.x} y={label.y} data-name={label.id} data-state="owned">{label.text}</text>)}
                     {badges.map(badge => <g key={badge.id} data-badge={badge.kind}>
                         <rect x={badge.x - badge.width / 2} y={badge.y - 12} width={badge.width} height={24} />
                         <text x={badge.x} y={badge.y + 5}>{badge.text}</text>

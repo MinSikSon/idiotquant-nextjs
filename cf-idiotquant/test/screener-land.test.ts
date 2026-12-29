@@ -6,6 +6,8 @@ import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecor
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
+import { boxAround, isSpecial, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
+import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
 import { buildingSprite } from "../app/(screener)/screener/land/buildings.ts";
@@ -208,7 +210,7 @@ test("메뉴 지도는 국내 빌드에서 미국 전용 땅을 숨긴다", () =
 test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 회색이다", () => {
     const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4), none = new Set<LandId>();
     const owned = new Set<LandId>(["root", "pbr.1"]), failed = new Set<LandId>(["per.1"]);
-    drawLand({ data }, landArt(), { owned, reachable: failed, hidden: none, locked: none, path: none, selected: null, hero: null });
+    drawLand({ data }, landArt(), { owned, reachable: failed, hidden: none, hero: null });
     const colored = (id: LandId) => {
         const { x, y } = landCenter(id);
         return Array.from({ length: 100 }, (_, index) => ((y - 5 + Math.floor(index / 10)) * LAND_WIDTH + x - 5 + index % 10) * 4)
@@ -217,23 +219,52 @@ test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 
     assert.deepEqual(LAND_IDS.filter(colored).sort(), ["pbr.1", "root"]);
 });
 
+const soilOf = (owned: LandId[], sprouting?: Sprouting) => {
+    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
+    paintSoil({ data }, new Set(owned), sprouting);
+    return data;
+};
+const isPainted = (data: Uint8ClampedArray, { x, y }: { x: number; y: number }) => data[(Math.floor(y) * LAND_WIDTH + Math.floor(x)) * 4 + 3] === 255;
+
 test("길은 점령한 땅끼리만 놓이고, 고른 땅까지는 점선으로 미리 보인다", () => {
-    const none = new Set<LandId>(), art = landArt();
-    const draw = (owned: LandId[], path: LandId[]) => {
-        const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
-        drawLand({ data }, art, { owned: new Set(owned), reachable: none, hidden: none, locked: none, path: new Set(path), selected: path.at(-1) ?? null, hero: null });
-        return data;
-    };
+    const art = landArt();
     const paved = (data: Uint8ClampedArray, from: LandId, to: LandId) => [...art.roads.get(roadKey(from, to))!.paving]
         .filter(([index, color]) => color.every((value, channel) => data[index * 4 + channel] === new Uint8ClampedArray([value])[0])).length;
-    const bare = draw([], []);
+    const bare = soilOf([]);
     for (const [from, to] of LAND_LINKS) assert.ok(paved(bare, from, to) < 5, `${from} - ${to}`);
-    assert.ok(paved(draw(["pbr.1"], []), "root", "pbr.1") > 40);
-    const { x, y } = art.roads.get(roadKey("root", "pbr.1"))!.line[13];
-    const at = (Math.floor(y) * LAND_WIDTH + Math.floor(x)) * 4;
-    const planned = draw([], ["pbr.1"]);
-    assert.ok(paved(planned, "root", "pbr.1") < 5);
-    assert.deepEqual([...planned.slice(at, at + 3)], [255, 255, 255]);
+    assert.ok(paved(soilOf(["pbr.1"]), "root", "pbr.1") > 40);
+    assert.equal(trailTo({ owned: new Set(["pbr.1"]), path: new Set() }).length, 0);
+    const line = art.roads.get(roadKey("root", "pbr.1"))!.line, trail = trailTo({ owned: new Set(), path: new Set<LandId>(["pbr.1"]) });
+    assert.ok(trail.length > 0 && trail.every(point => line.includes(point)));
+});
+
+test("도트 땅은 점령한 칸과 그 옆면에만 칠해지고 맞닿은 칸 사이에는 테두리가 없다", () => {
+    const data = soilOf(["pbr.1", "pbr.2"]), rim = "255,196,40";
+    assert.deepEqual(LAND_IDS.filter(id => isPainted(data, landCenter(id))).sort(), ["pbr.1", "pbr.2", "root"]);
+    const [from, to] = [landCenter("pbr.1"), landCenter("pbr.2")];
+    for (let step = 0; step <= 20; step++) {
+        const x = Math.round(from.x + (to.x - from.x) * step / 20), y = Math.round(from.y + (to.y - from.y) * step / 20), at = (y * LAND_WIDTH + x) * 4;
+        assert.equal(data[at + 3], 255);
+        assert.notEqual(String(data.slice(at, at + 3)), rim);
+    }
+});
+
+test("새 땅은 내 땅과 맞닿은 쪽부터 번지고 끝나면 처음부터 칠한 것과 같다", () => {
+    const owned: LandId[] = ["pbr.1", "pbr.2"], lands = new Set<LandId>(["pbr.2"]);
+    const { distance, farthest } = sproutDistance(new Set(owned), lands);
+    const [from, to] = [landCenter("pbr.1"), landCenter("pbr.2")], along = (share: number) => ({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share });
+    const half = soilOf(owned, { lands, distance, reach: farthest / 2, progress: .3 });
+    assert.ok(isPainted(half, along(.6)));
+    assert.ok(!isPainted(half, along(1.35)));
+    assert.deepEqual(soilOf(owned, { lands, distance, reach: farthest + 2, progress: 1 }), soilOf(owned));
+    const patched = soilOf(owned, { lands, distance, reach: -Infinity, progress: 0 });
+    paintSoil({ data: patched }, new Set(owned), { lands, distance, reach: farthest + 2, progress: 1 }, boxAround(lands));
+    const { x, y } = landCenter("pbr.2"), at = (y * LAND_WIDTH + x) * 4;
+    assert.deepEqual(patched.slice(at, at + 4), soilOf(owned).slice(at, at + 4));
+});
+
+test("키스톤 네 곳과 화산·호수만 점령하기 전부터 특별한 색으로 보인다", () => {
+    assert.deepEqual(LAND_IDS.filter(isSpecial).sort(), [...KEYSTONE_IDS.map(keystoneLand), ...LANDMARKS.map(mark => mark.land)].sort());
 });
 
 test("같은 조건의 땅은 레벨이 오르면 바닥이 세 번 바뀌고 다른 조건과 겹치지 않는다", () => {
@@ -250,7 +281,7 @@ test("화산과 호수는 빈 칸에 있고 옆 땅을 점령해야만 색이 �
         assert.ok(cells.every(cell => !used.has(cell)) && cells.some(cell => beside.has(cell)), land);
         const colored = (owned: LandId[]) => {
             const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
-            drawLand({ data }, landArt(), { owned: new Set(owned), reachable: none, hidden: none, locked: none, path: none, selected: null, hero: null });
+            drawLand({ data }, landArt(), { owned: new Set(owned), reachable: none, hidden: none, hero: null });
             return cells.map(cellCenter).some(({ x, y }) => {
                 const [red, green, blue] = data.subarray((y * LAND_WIDTH + x) * 4);
                 return Math.max(red, green, blue) - Math.min(red, green, blue) > 12;
