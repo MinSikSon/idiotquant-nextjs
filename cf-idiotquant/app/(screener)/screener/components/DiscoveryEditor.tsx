@@ -26,6 +26,7 @@ import { LandCards } from './LandCards';
 import { LandYield } from './LandFinds';
 import { LandMap, type LandState } from './LandMap';
 import { applyCountText, InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
+import { KeystoneCard } from './KeystoneCard';
 import { KeystoneSlot } from './KeystoneSlot';
 
 const KEYSTONE_MARKS = { taken: 'on', ready: 'ready', points: 'off', other: 'blocked', locked: 'blocked', unreachable: 'blocked' } as const;
@@ -220,8 +221,9 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         conditions={star && (conditions.length > 0
             ? <ConditionRows t={t} rows={conditions} onPick={pickLand} onApply={applyCondition} />
             : <p className={styles.noConditions}>{t('castle.empty')}</p>)}
-        pendingCard={mobile && landCard}
-        keystone={askReset => recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
+        pendingCard={askReset => mobile && (landCard || recipe.progression && keystoneOpen && <KeystoneCard t={t} id={keystoneOpen} recipe={recipe} country={country} points={points} disabled={blocked}
+            ownedLand={id => conditions.find(row => row.condition === id)?.land} onChange={onChange} onClose={() => setKeystoneOpen(null)} onReset={askReset} />)}
+        keystone={askReset => recipe.progression && !mobile && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
             open={keystoneOpen} onOpen={id => { closePlan(); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))}
             blocking={id => cardsOf(conditions.filter(row => KEYSTONES[id].locks.includes(row.condition)))} onReset={askReset} />}
         marketCountFor={marketCountFor && ((build, full) => marketCountFor(withoutApplied({ ...recipe, build }, full)))}
@@ -239,7 +241,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             onTap={node => tapLand(node.id)}
             onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
-            onKeystoneTap={id => { closePlan(); setKeystoneOpen(id); }}
+            onKeystoneTap={id => { closePlan(); setKeystoneOpen(mobile && keystoneOpen === id ? null : id); }}
             popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{planLands}{takeLand}</div></div>}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,

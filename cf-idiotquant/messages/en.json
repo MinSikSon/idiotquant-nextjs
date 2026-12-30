@@ -6708,11 +6708,25 @@
     "keystonePoints": "Not enough points. You need {points} points.",
     "keystoneUnreachable": "This keystone can't be reached without crossing the lands it locks.",
     "keystoneLockReason": "Blocked by the {name} keystone you chose.",
+    "keystoneLands": {
+      "w52": "52w",
+      "mktcap": "Cap",
+      "liquid": "Vol",
+      "profit": "Profit",
+      "roe": "ROE",
+      "cash": "Cash",
+      "tax": "Tax",
+      "pbr": "PBR",
+      "per": "PER",
+      "ncav": "NCAV",
+      "graham": "P×P"
+    },
     "keystones": {
       "contrarian": {
         "name": "Contrarian",
         "quote": "Look where everyone else gave up.",
         "gain": "Rank score ×2 the closer a stock is to its 52-week low",
+        "boost": "×2",
         "cost": "Locks the earnings lands (profit, ROE, cash, tax)",
         "badge": "◆ Low score ×2"
       },
@@ -6720,6 +6734,7 @@
         "name": "Deep Value",
         "quote": "Pick up companies selling below their books.",
         "gain": "Rank score ×2 the higher the NCAV ratio",
+        "boost": "×2",
         "cost": "Locks the market cap and trading value lands",
         "badge": "◆ NCAV score ×2"
       },
@@ -6727,6 +6742,7 @@
         "name": "Quality Focus",
         "quote": "Pay a fair price for a great company.",
         "gain": "Rank score ×2 the higher the ROE",
+        "boost": "×2",
         "cost": "Locks the value lands (PBR, PER, NCAV, Graham)",
         "badge": "◆ ROE score ×2"
       },
@@ -6734,7 +6750,8 @@
         "name": "Small-Cap Hunt",
         "quote": "Watch the small companies nobody else is watching.",
         "gain": "Rank score ↑ the smaller the market cap",
-        "cost": "Locks market cap lands, so trading value, 52-week and outlier lands beyond them are out of reach",
+        "boost": "smaller ↑",
+        "cost": "Locks the market cap lands",
         "badge": "◆ Small cap score ↑ · floor locked"
       }
     },
