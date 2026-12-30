@@ -10,6 +10,10 @@ export type ForgeView = OwnedForge;
 export type ForgeFailure = "notReady" | "pastNotReady" | "notOwned" | "short" | "crafted" | "missing" | "maxed" | "busy";
 type Rolls = () => number;
 
+const STORED_MATERIALS: Record<Material, string> = {
+    yarn: "iron", ingot: "hide", gem: "coin", feather: "feather", coins: "gold", leather: "fur", cloth: "reed", shell: "shell", log: "log",
+};
+
 const TABLES = [
     `CREATE TABLE IF NOT EXISTS screener_forge_materials (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -58,7 +62,8 @@ const selects = (db: ExpeditionDatabase, userId: string) => [
 
 function readState([materials, gear, trips, past]: { results?: unknown[] }[], sword: number, now: number): ForgeState {
     const state: ForgeState = { materials: emptyMaterials(), gear: {}, trips: {}, past: 0, sword, now };
-    for (const row of (materials.results ?? []) as { material: Material; count: number }[]) if (MATERIALS.includes(row.material)) state.materials[row.material] = row.count;
+    const counts = new Map((materials.results as { material: string; count: number }[] ?? []).map(row => [row.material, row.count]));
+    for (const material of MATERIALS) state.materials[material] = counts.get(STORED_MATERIALS[material]) ?? 0;
     for (const row of (gear.results ?? []) as { gear: HeroSkillId; plus: number }[]) if (GEARS.includes(row.gear) && isPlus(row.plus)) state.gear[row.gear] = row.plus;
     for (const row of (trips.results ?? []) as { land: StarNodeId; sent_at: number }[]) state.trips[row.land] = row.sent_at;
     for (const row of (past.results ?? []) as { left_at: number }[]) state.past = row.left_at;
@@ -88,11 +93,11 @@ async function writeForge(db: ExpeditionDatabase, userId: string, before: ForgeV
 const addMaterial = (db: ExpeditionDatabase, userId: string, material: Material, count: number, guard: string, ...guardValues: unknown[]) => db.prepare(
     `INSERT INTO screener_forge_materials (user_id, material, count) SELECT ?, ?, ? WHERE ${guard}
      ON CONFLICT (user_id, material) DO UPDATE SET count = count + excluded.count`,
-).bind(userId, material, count, ...guardValues);
+).bind(userId, STORED_MATERIALS[material], count, ...guardValues);
 
 const spendMaterial = (db: ExpeditionDatabase, userId: string, material: Material, count: number, guard: string, ...guardValues: unknown[]) => db.prepare(
     `UPDATE screener_forge_materials SET count = count - ? WHERE user_id = ? AND material = ? AND ${guard}`,
-).bind(count, userId, material, ...guardValues);
+).bind(count, userId, STORED_MATERIALS[material], ...guardValues);
 
 const HAVE = "(SELECT count FROM screener_forge_materials WHERE user_id = ? AND material = ?)";
 
@@ -134,7 +139,7 @@ export async function craftGear(db: ExpeditionDatabase, userId: string, gear: He
     const after = await writeForge(db, userId, state, [
         db.prepare(`INSERT INTO screener_forge_gear (user_id, gear, plus, stamp) SELECT ?, ?, 0, ?
             WHERE ${HAVE} >= ? AND ${HAVE} >= ? ON CONFLICT (user_id, gear) DO NOTHING`)
-            .bind(userId, gear, stamp, userId, main, RECIPE.main, userId, LOG, RECIPE.log),
+            .bind(userId, gear, stamp, userId, STORED_MATERIALS[main], RECIPE.main, userId, STORED_MATERIALS[LOG], RECIPE.log),
         spendMaterial(db, userId, main, RECIPE.main, made, userId, gear, stamp),
         spendMaterial(db, userId, LOG, RECIPE.log, made, userId, gear, stamp),
     ]);
@@ -149,7 +154,7 @@ export async function enhanceGear(db: ExpeditionDatabase, userId: string, gear: 
     if (state.materials[main] < cost) return "short";
     const result = enhanceResult(plus, rolls()), stamp = crypto.randomUUID();
     const changed = db.prepare(`UPDATE screener_forge_gear SET plus = ?, stamp = ? WHERE user_id = ? AND gear = ? AND plus = ? AND ${HAVE} >= ?`)
-        .bind(result.plus, stamp, userId, gear, plus, userId, main, cost);
+        .bind(result.plus, stamp, userId, gear, plus, userId, STORED_MATERIALS[main], cost);
     const after = await writeForge(db, userId, state, [changed, spendMaterial(db, userId, main, cost, "EXISTS (SELECT 1 FROM screener_forge_gear WHERE user_id = ? AND gear = ? AND stamp = ?)", userId, gear, stamp)]);
     return after.materials[main] === state.materials[main] - cost ? { state: after, result } : "busy";
 }

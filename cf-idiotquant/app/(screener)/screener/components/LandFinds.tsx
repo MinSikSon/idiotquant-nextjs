@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import { gearLands, gearMain, GEARS, LAND_MATERIALS, MAIN_RANGE, tripCooldown } from '../land/forge';
 import type { LandId, Point } from '../land/grid';
@@ -15,6 +15,9 @@ import land from './land.module.css';
 
 const FLY_MS = 380;
 const HOUR = 3_600_000;
+const READY_SCALE = .9;
+const WAIT_SCALE = .66;
+const WAIT_SHRINK = .8;
 
 export const forgeSkillName = (t: BuildTranslate, id: HeroSkillId) => id === 'clean' ? t('hero.exclude') : buildWords(t, 'KR').icon(id);
 
@@ -48,21 +51,34 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, press }: 
     const t = useDiscoveryText();
     const { forge, error, pick } = useForge(userId);
     const waitOf = useGearWait(forge);
+    const [asked, setAsked] = useState<HeroSkillId | null>(null);
+    useEffect(() => {
+        if (!asked) return;
+        const close = (event: PointerEvent) => { if (!(event.target as Element).closest(`[data-find="${asked}"]`)) setAsked(null); };
+        document.addEventListener('pointerdown', close);
+        return () => document.removeEventListener('pointerdown', close);
+    }, [asked]);
     const lands = forge?.lands.filter(id => owned.has(id)) ?? [];
     const gears = GEARS.filter(gear => gearLands(lands, gear).length > 0), ready = gears.filter(gear => !waitOf(gear));
     const collect = (picked: HeroSkillId[]) => { flyFinds(picked); pick(picked); };
-    const at = (id: LandId) => { const point = place(id); return point && { left: point.x, top: point.y, scale: size }; };
+    const at = (id: LandId) => { const point = place(id); return point && { left: point.x, top: point.y }; };
     return <>
         <div className={styles.finds}>
-            {ghosts.map(id => at(id) && <span key={id} className={styles.ghost} style={at(id)!}><img alt="" src={materialImage(LAND_MATERIALS[landSkill(id)!])} /></span>)}
+            {ghosts.map(id => at(id) && <span key={id} className={styles.ghost} style={{ ...at(id)!, scale: size }}><img alt="" src={materialImage(LAND_MATERIALS[landSkill(id)!])} /></span>)}
             {forge && gears.filter(gear => !focus || gear === focus).map(gear => {
-                const style = at(nearest(gearLands(lands, gear))), material = LAND_MATERIALS[gear], name = t(`forge.materials.${material}`);
-                const wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear), image = materialImage(material);
-                const flow = <span className={styles.flow}><img alt={name} src={image} /><b>{count}</b></span>;
-                return style && (wait ? <span key={gear} className={styles.find} data-wait style={style}>{flow}<span className={styles.rest}><TimeBar share={gearShare(forge, gear, wait)} />{waitText(t, wait)}</span></span>
-                        : <button key={gear} type="button" data-find={gear} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: forgeSkillName(t, gear), material: name, count })} onClick={press(() => collect([gear]))}>
-                            {flow}<span className={styles.rest}>{t('forge.pickUp')}</span>
-                        </button>);
+                const spot = at(nearest(gearLands(lands, gear)));
+                if (!spot) return null;
+                const material = LAND_MATERIALS[gear], name = t(`forge.materials.${material}`), image = materialImage(material);
+                const wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear), isAsked = wait > 0 && asked === gear;
+                const after = t('forge.yield.after', { time: waitText(t, wait) });
+                const scale = !wait || isAsked ? Math.max(READY_SCALE, size) : Math.max(WAIT_SCALE, size * WAIT_SHRINK);
+                return <button key={gear} type="button" data-find={gear} data-wait={wait > 0 || undefined} className={styles.find} style={{ ...spot, scale }} aria-expanded={wait > 0 ? isAsked : undefined}
+                    aria-label={wait ? `${name} ${t('forge.count', { count })}, ${after}` : t('forge.pickFrom', { land: forgeSkillName(t, gear), material: name, count })}
+                    onClick={press(() => wait ? setAsked(isAsked ? null : gear) : collect([gear]))}>
+                    <img alt="" src={image} />
+                    {wait > 0 ? <img alt="" src={image} style={{ clipPath: `inset(${(1 - gearShare(forge, gear, wait)) * 100}% 0 0)` }} /> : <b>{count}</b>}
+                    {isAsked && <span role="status">{name} {t('forge.count', { count })}<br />{after}</span>}
+                </button>;
             })}
         </div>
         {!focus && <div className={styles.pickAll}>

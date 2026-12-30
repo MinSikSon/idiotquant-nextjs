@@ -2,7 +2,7 @@ import type { StarNodeId } from '../starBuild';
 import { landSkill, type HeroSkillId } from './skills';
 
 export const LAND_MATERIALS = {
-    pbr: 'iron', per: 'hide', ncav: 'coin', w52: 'feather', roe: 'gold', mktcap: 'fur', liquid: 'reed', clean: 'shell',
+    pbr: 'yarn', per: 'ingot', ncav: 'gem', w52: 'feather', roe: 'coins', mktcap: 'leather', liquid: 'cloth', clean: 'shell',
 } as const satisfies Record<HeroSkillId, string>;
 export const LOG = 'log';
 export type LandMaterial = typeof LAND_MATERIALS[HeroSkillId];
