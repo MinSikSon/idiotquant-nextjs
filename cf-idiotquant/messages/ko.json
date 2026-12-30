@@ -7691,6 +7691,8 @@
       "unclear": "비교 불가",
       "unclearWhy": "주식 수가 크게 바뀌었어요",
       "gone": "기록 없음",
+      "delisted": "{was}원 · 폭락 뒤 기록에서 사라짐",
+      "left": "{was}원 · 기록이 끊겨 마지막 주가로 계산",
       "averageFrom": "비교할 수 있는 {count}종목으로 평균을 냈어요.",
       "soFar": "지나온 {count}달을 이어 보면 <b>{change}</b>",
       "wins": "{total}번 중 <b>{wins}번</b>은 전체 평균보다 나았어요",

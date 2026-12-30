@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastOutcome, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -42,6 +42,27 @@ test('주식 수가 없던 달은 시가총액에서 구하고, 다음 기록이
     assert.equal(pastChange(before, stock('20260628', 10900, 1e7)).kind, 'gone');
 });
 
+test('자사주를 없애 주식 수가 줄면 주가로 비교하고, 병합에 다른 변화가 섞이면 비교하지 않는다', () => {
+    const cancelled = pastChange(stock('20260831', 50500, 1.107e7), stock('20260930', 51200, 8.62e6));
+    assert.equal(cancelled.kind, 'price');
+    near((cancelled as { change: number }).change, 51200 / 50500 - 1);
+    assert.equal(pastChange(stock('20260831', 1584, 1.94e7), stock('20260930', 2010, 9.7e6)).kind, 'restated');
+    assert.equal(pastChange(stock('20260831', 1201, 1.844e7), stock('20260930', 5460, 1.106e7)).kind, 'unclear');
+    assert.equal(pastChange(stock('20260831', 347, 2.2968e8), stock('20260930', 5820, 3.914e7)).kind, 'unclear');
+});
+
+test('사라진 종목은 다시 나온 주가, 전부 잃음, 마지막 주가 순서로 셈하고 알 수 없으면 비교하지 않는다', () => {
+    const before = stock('20260930', 40, 1e7), calm = stock('20260831', 42, 1e7), high = stock('20260831', 3660, 1e7), back = stock('20261130', 50, 1e7);
+    const outcome = (previous: object | undefined, laters: (object | undefined)[], now = before) => pastOutcome(now, undefined, previous as typeof before, laters as typeof before[]);
+    assert.equal(outcome(high, [undefined, back]).after, back);
+    near((outcome(high, [undefined, back]).result as { change: number }).change, .25);
+    assert.deepEqual(outcome(high, [undefined]).result, { kind: 'delisted', change: -1 });
+    assert.deepEqual(outcome(high, []).result, { kind: 'delisted', change: -1 });
+    assert.deepEqual(outcome(calm, [undefined]).result, { kind: 'left', change: 0 });
+    assert.equal(outcome(calm, []).result.kind, 'gone');
+    assert.equal(outcome(calm, [undefined], stock('20260930', 40, 1e7, { stat_cls_code: '58' })).result.kind, 'gone');
+});
+
 test('나뉘거나 합쳐진 종목의 옛 주가만 가장 최근 상장주식수로 고친다', () => {
     const june = stock('20260628', 1000, 1e7), july = stock('20260731', 1100, 1e7), merged = stock('20261211', 6000, 2e6);
     assert.deepEqual(pastPrices(june, july, merged), { was: 5000, now: 5500, converted: true });
@@ -72,6 +93,14 @@ test('그 달의 기록으로 고른 종목과 전체 종목을 다음 기록까
     near(held(visited, 5).average, .1);
     near(visited.everyone, (.1 + 0 - .05) / 3);
     assert.equal(visitMonth('2026-08', rows('20260831', [100]), rows('20260831', [110]), [], CHEAP, 'ko'), null);
+});
+
+test('폭락한 뒤 사라진 종목은 고른 종목과 전체 종목 평균에 모두 전부 잃은 것으로 넣는다', () => {
+    const visited = visitMonth('2026-08', rows('20260831', [100, 200]), rows('20260930', [100, 200]).slice(1), [], CHEAP, 'ko', { previous: rows('20260731', [900, 200]), laters: [rows('20261031', [100, 200]).slice(1)] });
+    assert.ok(visited?.kind === 'visited');
+    near(held(visited, 5).average, -1);
+    near(visited.everyone, -.5);
+    assert.deepEqual([visited.picks[0].was, visited.picks[0].now], [100, null]);
 });
 
 test('담을 종목 수를 바꾸면 순위 앞에서부터 그만큼만 평균을 내고, 모자라면 있는 만큼 담는다', () => {
@@ -165,6 +194,27 @@ test('최신 스캔에서 빠진 종목도 마지막 월별 기록의 주식수�
     const stop = await pastStop('2026-08', discoveryCode('KR', CHEAP), 'ko');
     assert.ok(stop?.kind === 'visited');
     assert.deepEqual(stop.picks.map(({ was, now, converted }) => ({ was, now, converted })), [{ was: 300, now: 300, converted: true }]);
+});
+
+test('사라진 종목이 있는 달만 앞뒤 달 기록을 더 읽는다', async t => {
+    const previous = process.env.NEXT_PUBLIC_API_URL, asked: string[] = [];
+    process.env.NEXT_PUBLIC_API_URL = 'https://market.example';
+    t.after(() => { if (previous === undefined) delete process.env.NEXT_PUBLIC_API_URL; else process.env.NEXT_PUBLIC_API_URL = previous; });
+    const months = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+    t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
+        const { pathname } = new URL(String(input)), month = pathname.slice(-7);
+        asked.push(pathname);
+        if (pathname === '/scan/months') return Response.json({ data: months });
+        if (pathname === '/scan/daily') return Response.json({ data: rows('20261211', [100, 200]).slice(1) });
+        const listed = rows(`${month.replace('-', '')}28`, [month < '2026-07' ? 900 : 100, 200]);
+        return Response.json({ data: month > '2026-07' ? listed.slice(1) : listed });
+    });
+    const code = discoveryCode('KR', CHEAP), stop = await pastStop('2026-07', code, 'ko');
+    assert.ok(stop?.kind === 'visited' && stop.picks[0].kind === 'delisted');
+    assert.deepEqual([...new Set(asked)].toSorted(), ['/scan/daily', '/scan/months', ...months.map(month => `/scan/months/${month}`)]);
+    asked.length = 0;
+    await pastStop('2026-08', code, 'ko');
+    assert.deepEqual([...new Set(asked)].toSorted(), ['/scan/daily', '/scan/months', '/scan/months/2026-08', '/scan/months/2026-09', '/scan/months/2026-11']);
 });
 
 test('막대는 가장 큰 변화에 맞추고, 혼자 세 배 넘게 튄 종목은 빼고 잰다', () => {

@@ -7691,6 +7691,8 @@
       "unclear": "比較不可",
       "unclearWhy": "株式数が大きく変わりました",
       "gone": "記録なし",
+      "delisted": "₩{was} · 急落後に記録なし",
+      "left": "₩{was} · 記録終了、最後の株価で計算",
       "averageFrom": "比べられる{count}銘柄で平均を出しました。",
       "soFar": "ここまでの{count}か月をつなげると <b>{change}</b>",
       "wins": "{total}回のうち<b>{wins}回</b>は全体平均を上回りました",

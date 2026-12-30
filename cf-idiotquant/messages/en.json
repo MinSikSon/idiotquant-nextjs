@@ -7691,6 +7691,8 @@
       "unclear": "Not comparable",
       "unclearWhy": "The share count changed a lot",
       "gone": "No record",
+      "delisted": "₩{was} · collapsed, then left the records",
+      "left": "₩{was} · records ended, last price used",
       "averageFrom": "{count, plural, one {The average uses the # stock that can be compared.} other {The average uses the # stocks that can be compared.}}",
       "soFar": "{count, plural, one {# month so far} other {# months so far}}: <b>{change}</b>",
       "wins": "Beat the average stock <b>{wins}</b> of {total} times",
