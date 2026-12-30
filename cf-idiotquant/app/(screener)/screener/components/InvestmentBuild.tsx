@@ -125,7 +125,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     pendingLeft?: number;
     conditions?: ReactNode;
     stocks?: ReactNode;
-    pendingCard?: ReactNode;
+    pendingCard?: (askReset?: () => void) => ReactNode;
 }) {
     const defaults = useTranslations('investmentBuild');
     const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
@@ -244,6 +244,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         && editor.earnedPoints(withNewLevel(skill, levelOf(skill.id) + 1)) === editor.earnedPoints(build);
 
     const askReset = editor?.onReset && spent > 0 ? () => setResetting(true) : undefined;
+    const card = pendingCard?.(askReset);
     const closeGuide = () => { localStorage.setItem(guideSeenKey, '1'); setGuideStep(null); };
     const spot = (step: number) => !map && guideStep === step ? styles.spot : undefined;
     const scrollToSpot = useCallback((node: HTMLElement | null) => {
@@ -391,8 +392,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={!map && guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingCard || undefined} role={pendingCard ? 'group' : undefined} aria-labelledby={pendingCard ? 'land-title' : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
-            {pendingCard}
+        <div ref={!map && guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!card || undefined} role={card ? 'group' : undefined} aria-labelledby={card ? 'land-title' : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
+            {card}
             <div className={map ? `${styles.summary} ${land.panel}` : styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
@@ -404,8 +405,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     </li>)}
                 </ol>}
             </div>
-            {!pendingCard && stocks}
-            {!pendingCard && <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
+            {!card && stocks}
+            {!card && <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>

@@ -10,7 +10,7 @@ import styles from './toolSheet.module.css';
 
 export const KEYSTONE_RACE_SIZE = 5;
 
-const STATUS_KEYS = { taken: 'keystoneTaken', other: 'keystoneOther', locked: 'keystoneLocked', unreachable: 'keystoneUnreachable', points: 'keystonePoints' } as const;
+export const KEYSTONE_STATUS = { taken: 'keystoneTaken', other: 'keystoneOther', locked: 'keystoneLocked', unreachable: 'keystoneUnreachable', points: 'keystonePoints' } as const;
 
 export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpen, onChange, raceFor, blocking, onReset }: {
     t: BuildTranslate;
@@ -50,7 +50,7 @@ export function KeystoneSlot({ t, recipe, country, points, disabled, open, onOpe
                 <button type="button" className="service-button bg-brand text-brand-on" disabled={disabled}
                     onClick={() => { onChange(takeKeystone(recipe, open, points, country)); close(); }}>{t('keystoneTake', { points: cost ?? 0 })}</button>
             </div>
-            : <p role="status">{t(STATUS_KEYS[state], { name: recipe.keystone ? name(recipe.keystone) : '', points: cost ?? 0 })}</p>}
+            : <p role="status">{t(KEYSTONE_STATUS[state], { name: recipe.keystone ? name(recipe.keystone) : '', points: cost ?? 0 })}</p>}
         {state === 'locked' && onReset && <div className={styles.actions}>
             <button type="button" className="service-button" onClick={() => { close(); onReset(); }}>{t('keystoneReset')}</button>
         </div>}

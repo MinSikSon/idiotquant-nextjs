@@ -6708,11 +6708,25 @@
     "keystonePoints": "포인트가 모자라요. {points}포인트가 필요해요.",
     "keystoneUnreachable": "잠기는 땅을 지나지 않고는 이 키스톤에 닿을 수 없어요.",
     "keystoneLockReason": "{name} 키스톤을 골라서 점령할 수 없어요.",
+    "keystoneLands": {
+      "w52": "52주",
+      "mktcap": "시총",
+      "liquid": "거래",
+      "profit": "흑자",
+      "roe": "ROE",
+      "cash": "현금",
+      "tax": "세금",
+      "pbr": "PBR",
+      "per": "PER",
+      "ncav": "NCAV",
+      "graham": "P×P"
+    },
     "keystones": {
       "contrarian": {
         "name": "역발상",
         "quote": "모두가 버린 종목에서 찾는다.",
         "gain": "52주 바닥에 가까울수록 순위 점수 ×2",
+        "boost": "×2",
         "cost": "수익 계열(흑자·ROE·현금·법인세) 땅 잠김",
         "badge": "◆ 바닥 점수 ×2"
       },
@@ -6720,6 +6734,7 @@
         "name": "청산가치 사냥",
         "quote": "장부보다 싸게 팔리는 회사를 줍는다.",
         "gain": "NCAV 비율이 높을수록 순위 점수 ×2",
+        "boost": "×2",
         "cost": "시총·거래대금 땅 잠김",
         "badge": "◆ NCAV 점수 ×2"
       },
@@ -6727,6 +6742,7 @@
         "name": "우량 집중",
         "quote": "좋은 회사에 제값을 낸다.",
         "gain": "ROE가 높을수록 순위 점수 ×2",
+        "boost": "×2",
         "cost": "가치 계열(PBR·PER·NCAV·그레이엄) 땅 잠김",
         "badge": "◆ ROE 점수 ×2"
       },
@@ -6734,7 +6750,8 @@
         "name": "소형주 사냥",
         "quote": "아무도 보지 않는 작은 회사를 본다.",
         "gain": "시가총액이 작을수록 순위 점수 ↑",
-        "cost": "시총 땅 잠김 · 그 너머 거래대금·52주·극단값 땅도 닿을 수 없어요",
+        "boost": "작을수록 ↑",
+        "cost": "시총 땅 잠김",
         "badge": "◆ 작은 시총 점수 ↑ · 하한 잠김"
       }
     },

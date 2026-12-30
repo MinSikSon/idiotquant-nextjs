@@ -6,18 +6,23 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import * as discovery from '../app/(screener)/screener/discovery.ts';
+import * as grid from '../app/(screener)/screener/land/grid.ts';
 import * as images from '../app/(screener)/screener/land/images.ts';
+import * as rankRace from '../app/(screener)/screener/rankRace.ts';
+import * as starBuild from '../app/(screener)/screener/starBuild.ts';
 
 const require = createRequire(import.meta.url);
+const modules: Record<string, unknown> = { '../discovery': discovery, '../land/grid': grid, '../rankRace': rankRace, '../starBuild': starBuild };
 
-function load(name: string): any {
+function load(name: string, pictures: object = images): any {
     const file = ['ts', 'tsx'].map(type => new URL(`../app/(screener)/screener/components/${name}.${type}`, import.meta.url)).find(url => {
         try { return readFileSync(url); } catch { return false; }
     })!;
     const exports = {};
     runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText, { exports, require: (path: string) => path === '../land/images' ? images : path.endsWith('.css') ? {} : path.startsWith('./') ? load(path.slice(2)) : require(path) });
+    }).outputText, { exports, require: (path: string) => path === '../land/images' ? pictures : modules[path] ?? (path.endsWith('.css') ? {} : path.startsWith('./') ? load(path.slice(2), pictures) : require(path)) });
     return exports;
 }
 
@@ -26,4 +31,28 @@ test('땅 그림이 있는 목록도 canvas가 없는 서버에서 그려진다'
     const rows = [{ land: 'pbr.1', condition: 'pbr', name: 'PBR 1배 이하', applied: 1, values: ['1배'], limit: null }];
     assert.match(renderToString(createElement(load('ConditionRows').ConditionRows, { t: (key: string) => key, rows, onPick() {}, onApply() {} })), /PBR 1배 이하/);
     assert.match(renderToString(createElement(load('LandCards').LandCards, { lands: [{ land: 'pbr.1', name: 'PBR 1배' }] })), /PBR 1배/);
+});
+
+test('모바일 특수 땅 카드는 펼치지 않아도 못 갖게 되는 땅과 점령 여부를 보인다', () => {
+    const { PROGRESSION_RECIPE, takeKeystone, takeStar } = discovery;
+    const owned = takeStar(PROGRESSION_RECIPE, 'pbr.1' as starBuild.StarNodeId, 99, 'KR');
+    const card = (recipe: discovery.DiscoveryRecipe, points: number, onReset?: () => void) => renderToString(createElement(load('KeystoneCard', { ...images, landImage: String, tileImage: String }).KeystoneCard, {
+        t: (key: string) => key, id: 'quality', recipe, country: 'KR', points, disabled: false, onChange() {}, onClose() {}, onReset,
+        ownedLand: (condition: string) => recipe === owned && condition === 'pbr' ? 'pbr.1' : undefined,
+    }));
+    const ready = card(PROGRESSION_RECIPE, 99);
+    for (const lost of discovery.KEYSTONES.quality.locks) assert.ok(ready.includes(`keystoneLands.${lost}`), lost);
+    assert.match(ready, /<button type="button"[^>]*>land\.grab/);
+    assert.doesNotMatch(ready, /data-owned|disabled/);
+    assert.match(card(PROGRESSION_RECIPE, 1), /disabled=""[^>]*>land\.grab/);
+
+    const locked = card(owned, 99, undefined);
+    assert.equal(locked.match(/data-owned/g)?.length, 1);
+    assert.match(locked, /keystoneLocked/);
+    assert.doesNotMatch(locked, /land\.grab|keystoneReset/);
+    assert.match(card(owned, 99, () => {}), /aria-label="keystoneReset"/);
+
+    const other = card(takeKeystone(PROGRESSION_RECIPE, 'smallCap', 99, 'KR'), 99);
+    assert.match(other, /keystoneOther/);
+    assert.match(other, /<span>keystones\.smallCap\.name<\/span>/);
 });

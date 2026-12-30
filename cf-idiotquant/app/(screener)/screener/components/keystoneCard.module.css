@@ -1,0 +1,24 @@
+.card.card { --edge: #3f2d74; --floor: #2a1c52; --inner: #cfc8ea; background: #efe9ff; color: #2e2058; }
+:global(.dark) .card.card { background: #e4dcfb; }
+.card.card > header { left: 82%; }
+.card.card > header > button::before { background: #7a64b8; }
+.name { position: absolute; top: -17px; left: 104px; z-index: 2; padding: 0 9px; background: #5b43a0; box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), 2px 0 0 var(--edge), -2px 0 0 var(--edge); color: #fff; font-size: .9375rem; line-height: 24px; white-space: nowrap; }
+.words { grid-column: 2; min-width: 0; }
+.gain { display: flex; align-items: center; gap: 5px; margin-top: 1px; font-size: .9375rem; line-height: 20px; white-space: nowrap; }
+.gain img { width: 20px; height: 20px; image-rendering: pixelated; }
+.gain b { color: #1d7a3a; }
+.losses { display: flex; gap: 6px; margin-top: 4px; }
+.losses li { position: relative; width: 30px; height: 30px; }
+.losses img { width: 30px; height: 30px; image-rendering: pixelated; filter: grayscale(1) brightness(1.15) opacity(.7); }
+.losses li[data-owned] { box-shadow: 0 0 0 2px #f7a501; }
+.losses li[data-owned] img { filter: none; }
+.losses svg { position: absolute; top: -5px; right: -6px; width: 18px; height: 18px; }
+.losses span { position: absolute; bottom: -4px; left: 50%; color: #fff; font-size: .6875rem; line-height: 12px; white-space: nowrap; transform: translateX(-50%); -webkit-text-stroke: 3px #2a1c52; paint-order: stroke fill; }
+.losses li:only-child span { left: 0; min-width: 100%; text-align: center; transform: none; }
+.card .mark { display: grid; grid-column: 3; width: 46px; height: 46px; min-height: 0; padding: 0; place-items: center; border: 0; border-radius: 0; background: #d5cbf0; box-shadow: none; color: #5b43a0; }
+.card button.mark { box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), 3px 0 0 var(--edge), -3px 0 0 var(--edge); }
+
+@media (max-width: 374px) {
+  .card.card > button { padding: 0 8px; font-size: .9375rem; }
+  .losses { gap: 4px; }
+}
