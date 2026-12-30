@@ -914,6 +914,7 @@
     .discoveryPage[data-map] .forgeToggle { position: relative; inset: auto; z-index: auto; grid-area: 4 / 1 / 6 / 2; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border: 2px solid #8a3c0c; border-radius: 0; background: #fee0a8; color: #5c2a24; box-shadow: 0 3px 0 #8a3c0c; font-family: "Galmuri11", var(--font-sans); font-weight: 700; }
     .discoveryPage[data-map] .forgeToggle:active { translate: 0 3px; box-shadow: none; }
     .discoveryPage[data-map] .forgeToggle .toolIcon { width: 30px; height: 24px; background: none; }
+    .discoveryPage[data-map] .forgeToggle em { top: 50%; right: 12px; translate: 0 -50%; }
     .discoveryPage[data-map] :is(.discoveryRewards, .heroToggle, .expeditionToggle) { display: none; }
     .tripCell { padding-inline: 20px; }
     .tripDays i { width: 20px; }

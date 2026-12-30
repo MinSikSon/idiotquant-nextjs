@@ -1,4 +1,4 @@
-import { COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_DEPTH, TILE_LIFT, TILE_RISE, cellCenter, landCenter, tileCorners, type LandId, type Point } from './grid';
+import { LAND_HEIGHT, LAND_IDS, LAND_RISE, LAND_WIDTH, TILE_LIFT, cellCenter, landCenter, tileCorners, type LandId, type Point } from './grid';
 import { heroImage } from './heroImages';
 import { heroStance } from './skills';
 import { boxAround, isSpecial, landCells, paintSoil, sproutDistance } from './soil';
@@ -17,10 +17,13 @@ export type WorldScene = {
 export type Eye = Point & { scale: number; width: number; height: number };
 type TileLook = typeof LOOKS[number];
 type Tile = { land: LandId; cell: number; look: TileLook };
-type Coat = { top: string; left: string; right: string; shine: string };
-type Palette = Record<TileLook, Coat> & { sea: string; shade: string; hatch: string };
+type Coat = { top: string; shine: string; left: string; right: string };
+type Palette = Record<TileLook, Coat> & { sea: string; shade: string; hatch: string; cast: string };
 
 const TILE_GAP = 1.1;
+const TILE_EDGE = 1.3;
+const CORNER = 2;
+const CAST = { x: 7, y: 4 };
 const LOOKS = ['far', 'near', 'special', 'specialNear'] as const;
 const LIFT_MS = 70;
 const SPROUT_MS = 900;
@@ -34,14 +37,14 @@ const PADLOCK = ['..kkkkk..', '.kwwwwwk.', '.kwkkkwk.', '.kwk.kwk.', 'kkkkkkkkk'
 
 const PALETTES: Record<'light' | 'dark', Palette> = {
     light: {
-        sea: '#dfe9ea', shade: '#c3ced1', hatch: '#8a979c',
-        far: { top: '#cfd7d9', right: '#a3afb3', left: '#85939a', shine: '#e3e9ea' }, near: { top: '#ffffff', right: '#bac6ca', left: '#98a6ac', shine: '#ffffff' },
-        special: { top: '#bdb2e4', right: '#9488c2', left: '#776aa8', shine: '#d5cdf1' }, specialNear: { top: '#dacff9', right: '#a397d0', left: '#8577b6', shine: '#f0eaff' },
+        sea: '#dbe5e6', shade: '#bccacd', hatch: '#8a979c', cast: 'rgb(38 58 70 / 20%)',
+        far: { top: '#d3dcde', shine: '#e6eced', left: '#bac6c9', right: '#a2b0b5' }, near: { top: '#ffffff', shine: '#f0f4f4', left: '#ccd7da', right: '#a5b4ba' },
+        special: { top: '#cbc3ea', shine: '#ddd7f3', left: '#b2a8d8', right: '#968bc0' }, specialNear: { top: '#e0d7fb', shine: '#eee9ff', left: '#bcb0e2', right: '#9b8fc8' },
     },
     dark: {
-        sea: '#14161b', shade: '#0c0d10', hatch: '#14161b',
-        far: { top: '#2b2f37', right: '#1d2026', left: '#14161a', shine: '#3a3f49' }, near: { top: '#4b515d', right: '#343943', left: '#252931', shine: '#686f7d' },
-        special: { top: '#5f548d', right: '#40386a', left: '#2e284d', shine: '#7a6eac' }, specialNear: { top: '#8271c8', right: '#574a92', left: '#40366e', shine: '#a596e4' },
+        sea: '#121419', shade: '#0a0b0e', hatch: '#14161b', cast: 'rgb(0 0 0 / 42%)',
+        far: { top: '#282c34', shine: '#343943', left: '#1f2329', right: '#181b20' }, near: { top: '#4d5360', shine: '#626978', left: '#383d48', right: '#282c34' },
+        special: { top: '#4a426f', shine: '#5b5285', left: '#393258', right: '#2c2645' }, specialNear: { top: '#7f6fc4', shine: '#9a8be0', left: '#5d5099', right: '#443a74' },
     },
 };
 
@@ -49,36 +52,38 @@ const standing = (id: LandId): Point => {
     const { x, y } = landCenter(id);
     return id === 'root' ? { x: x - 17, y: y + 30 } : { x: x - 14, y: y + 13 };
 };
-function blocks(cells: readonly number[], lift = 0) {
-    const top = new Path2D(), left = new Path2D(), right = new Path2D(), shine = new Path2D(), foot = new Path2D();
-    const height = TILE_DEPTH + lift;
-    const trace = (path: Path2D, points: readonly Point[], down = 0) => points.forEach(({ x, y }, index) => index ? path.lineTo(x, y + down) : path.moveTo(x, y + down));
-    const wall = (path: Path2D, from: Point, to: Point) => {
-        trace(path, [from, to, { x: to.x, y: to.y + height }, { x: from.x, y: from.y + height }]);
-        path.closePath();
-    };
+function hexes(cells: readonly number[], { inset = 0, x: right = 0, y: down = 0 } = {}) {
+    const path = new Path2D();
     for (const cell of cells) {
-        const corners = tileCorners(cell, TILE_GAP).map(({ x, y }) => ({ x, y: y - lift }));
-        trace(top, corners);
-        top.closePath();
-        wall(right, corners[0], corners[1]);
-        wall(left, corners[1], corners[2]);
-        trace(shine, corners.slice(2), .4);
-        trace(foot, corners, height + 1.5);
-        foot.closePath();
+        const corners = tileCorners(cell, TILE_GAP + inset).map(({ x, y }) => ({ x: x + right, y: y + down })), [first] = corners, last = corners[5];
+        path.moveTo((first.x + last.x) / 2, (first.y + last.y) / 2);
+        corners.forEach(({ x, y }, index) => { const next = corners[(index + 1) % 6]; path.arcTo(x, y, next.x, next.y, CORNER); });
+        path.closePath();
     }
-    return { top, left, right, shine, foot };
+    return path;
 }
-const paintBlocks = (context: CanvasRenderingContext2D, { top, left, right, shine }: ReturnType<typeof blocks>, coat: Coat) => {
+function flatTiles(cells: readonly number[]) {
+    const shine = new Path2D();
+    for (const cell of cells) tileCorners(cell, TILE_GAP + TILE_EDGE / 2).slice(2).forEach(({ x, y }, index) => index ? shine.lineTo(x, y) : shine.moveTo(x, y));
+    return { edge: hexes(cells), face: hexes(cells, { inset: TILE_EDGE }), shine };
+}
+const paintTiles = (context: CanvasRenderingContext2D, { edge, face, shine }: ReturnType<typeof flatTiles>, coat: Coat) => {
     context.fillStyle = coat.left;
-    context.fill(left);
-    context.fillStyle = coat.right;
-    context.fill(right);
-    context.fillStyle = coat.top;
-    context.fill(top);
+    context.fill(edge);
     context.strokeStyle = coat.shine;
-    context.lineWidth = 1;
+    context.lineWidth = TILE_EDGE;
     context.stroke(shine);
+    context.fillStyle = coat.top;
+    context.fill(face);
+};
+const paintWalls = (context: CanvasRenderingContext2D, cell: number, height: number, coat: Coat) => {
+    const [right, front, left] = tileCorners(cell, TILE_GAP);
+    for (const [from, to, color] of [[right, front, coat.right], [front, left, coat.left]] as const) {
+        context.fillStyle = color;
+        context.beginPath();
+        context.moveTo(from.x, from.y - height); context.lineTo(to.x, to.y - height); context.lineTo(to.x, to.y); context.lineTo(from.x, from.y);
+        context.fill();
+    }
 };
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -129,16 +134,13 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
     };
     const raised = () => [...lifts.keys()];
     function groupTiles() {
-        const isSoil = (id: LandId) => (id === 'root' || scene!.owned.has(id)) && !sprouting.has(id);
-        const flat = tiles.filter(tile => !lifts.has(tile.land) && !isSoil(tile.land)), cells = tiles.map(tile => tile.cell);
-        const isLocked = (tile: Tile) => scene!.locked.has(tile.land);
+        const isSoil = ({ land }: Tile) => (land === 'root' || scene!.owned.has(land)) && !sprouting.has(land);
+        const flat = tiles.filter(tile => !lifts.has(tile.land) && !isSoil(tile)), locked = flat.filter(tile => scene!.locked.has(tile.land)).map(tile => tile.cell);
         return {
-            foot: blocks(cells).foot,
-            rows: Array.from({ length: ROWS }, (_, row) => row).flatMap(row => LOOKS.flatMap(look => {
-                const same = flat.filter(tile => tile.look === look && Math.floor(tile.cell / COLUMNS) === row).map(tile => tile.cell);
-                return same.length ? [{ look, shapes: blocks(same) }] : [];
-            })),
-            locked: flat.filter(isLocked).map(tile => cellCenter(tile.cell)), hatched: blocks(flat.filter(isLocked).map(tile => tile.cell)).top,
+            foot: hexes(tiles.map(tile => tile.cell), { y: 1.5 }),
+            looks: LOOKS.map(look => ({ look, shapes: flatTiles(flat.filter(tile => tile.look === look).map(tile => tile.cell)) })),
+            cast: hexes(tiles.filter(isSoil).map(tile => tile.cell), CAST),
+            locked: locked.map(cellCenter), hatched: hexes(locked),
         };
     }
     const lockTiles = (context: CanvasRenderingContext2D, { locked, hatched }: ReturnType<typeof groupTiles>) => {
@@ -154,7 +156,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         for (const { x, y } of locked) PADLOCK.forEach((row, j) => [...row].forEach((key, i) => {
             if (key === '.') return;
             context.fillStyle = key === 'k' ? INK : '#ffffff';
-            context.fillRect(x - 4.5 + i, y - TILE_RISE - 5 + j, 1, 1);
+            context.fillRect(x - 4.5 + i, y - 5 + j, 1, 1);
         }));
     };
     const drawGround = (context: CanvasRenderingContext2D) => {
@@ -166,15 +168,24 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         context.lineWidth = 3;
         context.fill(ground.foot);
         context.stroke(ground.foot);
-        for (const { look, shapes } of ground.rows) paintBlocks(context, shapes, palette[look]);
+        for (const { look, shapes } of ground.looks) paintTiles(context, shapes, palette[look]);
         lockTiles(context, ground);
+        context.fillStyle = palette.cast;
+        context.fill(ground.cast);
         context.imageSmoothingEnabled = context.getTransform().a < 1;
-        context.drawImage(soil, 0, 0);
+        context.drawImage(soil, 0, -LAND_RISE);
     };
     const drawRaised = () => {
         for (const { land, cell, look } of tiles) {
             const lift = lifts.get(land);
-            if (lift !== undefined) paintBlocks(view, blocks([cell], lift), palette[look]);
+            if (lift === undefined) continue;
+            view.fillStyle = palette.cast;
+            view.fill(hexes([cell], { x: 2 + lift * .6, y: 2 + lift * .4 }));
+            paintWalls(view, cell, lift, palette[look]);
+            view.save();
+            view.translate(0, -lift);
+            paintTiles(view, flatTiles([cell]), palette[look]);
+            view.restore();
         }
     };
     const drawPlan = () => {
@@ -196,12 +207,12 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         view.globalAlpha = .26;
         view.fillStyle = '#000';
         view.beginPath();
-        view.ellipse(hero.x, hero.y, 7 - hero.hop * .25, 2.6, 0, 0, Math.PI * 2);
+        view.ellipse(hero.x, hero.y - LAND_RISE, 7 - hero.hop * .25, 2.6, 0, 0, Math.PI * 2);
         view.fill();
         view.globalAlpha = 1;
         if (!face.complete) return;
         view.save();
-        view.translate(hero.x, hero.y - hero.hop);
+        view.translate(hero.x, hero.y - LAND_RISE - hero.hop);
         view.rotate(Math.sin(hero.walked * 26) * HERO.lean);
         if (hero.isLeft) view.scale(-1, 1);
         view.drawImage(face, -HERO.width / 2, 1 - HERO.height, HERO.width, HERO.height);

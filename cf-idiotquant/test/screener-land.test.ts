@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_RISE, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { boxAround, isSpecial, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
+import { boxAround, isSpecial, landCells, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -247,6 +247,19 @@ test("도트 땅은 점령한 칸과 그 옆면에만 칠해지고 맞닿은 칸
         assert.equal(data[at + 3], 255);
         assert.notEqual(String(data.slice(at, at + 3)), rim);
     }
+});
+
+test("점령한 땅은 어디서나 같은 높이로 솟는다", () => {
+    const wallUnder = (id: LandId) => {
+        const data = soilOf([id]), { x, y } = landCenter(id);
+        let rows = 0;
+        while (isPainted(data, { x, y: y + rows })) rows++;
+        return rows;
+    };
+    const castle = landCenter("root"), isAboveCastle = (id: LandId) => landCenter(id).y < castle.y && Math.abs(landCenter(id).x - castle.x) < CELL_WIDTH * 1.5;
+    const heights = LAND_IDS.filter(id => landCells(id).length === 1 && !isAboveCastle(id)).map(wallUnder);
+    assert.ok(Math.min(...heights) >= CELL_HEIGHT / 2 + LAND_RISE);
+    assert.ok(Math.max(...heights) - Math.min(...heights) <= 1, String([...new Set(heights)]));
 });
 
 test("새 땅은 내 땅과 맞닿은 쪽부터 번지고 끝나면 처음부터 칠한 것과 같다", () => {

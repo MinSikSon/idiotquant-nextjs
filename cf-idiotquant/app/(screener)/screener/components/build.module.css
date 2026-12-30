@@ -438,7 +438,7 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
   .build[data-map], .build[data-map] .result { display: contents; }
   .build[data-map] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .build[data-map] .map { grid-area: 1 / 2 / 6 / 3; align-self: stretch; min-height: 0; margin: 0; overflow: hidden; border: 2px solid #8a3c0c; box-shadow: 0 3px 0 #8a3c0c; }
-  .build[data-map] .summary { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; max-height: 100%; margin: 0; padding: 14px 10px; }
+  .build[data-map] .summary { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; min-height: 0; height: 100%; margin: 0; padding: 14px 10px; }
   .build[data-map] .summary > ul { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .build[data-map] .bar { grid-area: 5 / 3; }
   [data-results] .build[data-map] :is(.map, .bar) { visibility: hidden; }
@@ -478,7 +478,9 @@ button.points { min-height: 44px; border: 0; background: none; box-shadow: none;
 :global(.dark) .build[data-map] .sheet :global(.service-button) { border-color: #08090c; box-shadow: inset -2px -3px 0 rgb(0 0 0 / 35%), inset 2px 2px 0 rgb(255 255 255 / 22%), 0 2px 0 #08090c; }
 .build[data-map] .bar :global(.service-button):is([data-state="saving"], [data-state="saved"]) { translate: 0 2px; box-shadow: inset 2px 3px 0 rgb(0 0 0 / 28%); }
 .build[data-map] .bar [data-state="saved"] { background: #23752e; color: #fff; }
-.build[data-map] .bar :is([data-state="unchanged"], button:disabled) { border: 2px dashed #a8643c; background: #e4ac78; box-shadow: none; color: #5c2a24; }
+.build[data-map] .bar button:disabled { border: 2px dashed #a8643c; background: #e4ac78; box-shadow: none; color: #5c2a24; }
+.build[data-map] .bar [data-state="unchanged"] { border: 2px solid #c8844c; background: #ffcf9c; box-shadow: none; color: #5c2a24; opacity: 1; }
+@media (min-width: 768px) { .build[data-map] .bar [data-state="unchanged"] { border-color: transparent; } }
 .starCountChange { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--build-muted); font-size: .9375rem; }
 .starCountChange span { white-space: nowrap; }
 .starCountChange b { color: var(--build-ink); font-size: 1.25rem; }

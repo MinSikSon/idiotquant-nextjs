@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { recipeNodes, starBlocked } from '@/app/(screener)/screener/discovery';
-import { CELL_WIDTH, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, TILE_RISE, keystoneLand, landCenter, type LandId } from '@/app/(screener)/screener/land/grid';
+import { CELL_WIDTH, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, TILE_TEXT_RISE, keystoneLand, landCenter, type LandId } from '@/app/(screener)/screener/land/grid';
 import { createWorld, type Eye } from '@/app/(screener)/screener/land/world';
 import { STAR_NODES } from '@/app/(screener)/screener/starBuild';
 import { useTheme } from '@/lib/themePreference';
@@ -94,7 +94,7 @@ export function WelcomeMap({ map, isOpen, isReady, onTake }: { map: OwnMap; isOp
     const tileStyle = (id: FirstLand): CSSProperties => {
         const { x, y, scale, width, height } = aim(size!, false), center = landCenter(id);
         return {
-            left: width / 2 + (center.x - x) * scale, top: height / 2 + (center.y - TILE_RISE - y) * scale,
+            left: width / 2 + (center.x - x) * scale, top: height / 2 + (center.y - TILE_TEXT_RISE - y) * scale,
             width: (CELL_WIDTH - 2) * scale, height: TILE_HEIGHT * scale, fontSize: Math.min(20, 5.4 * scale),
         };
     };

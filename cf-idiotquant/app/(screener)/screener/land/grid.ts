@@ -8,10 +8,9 @@ export const CELL_WIDTH = 44;
 export const CELL_HEIGHT = 38;
 export const OFFSET_X = 34;
 export const OFFSET_Y = 40;
-export const TILE_DEPTH = 12;
-export const TILE_RISE = 5.4;
-const TILE_TILT = .76;
+export const LAND_RISE = 12;
 export const TILE_LIFT = 7;
+export const TILE_TEXT_RISE = 5.6;
 export const LAND_WIDTH = OFFSET_X + CELL_WIDTH * COLUMNS + 12;
 export const LAND_HEIGHT = OFFSET_Y + CELL_HEIGHT * ROWS + 8;
 
@@ -73,17 +72,12 @@ export const cellCenter = (cell: number): Point => {
 };
 
 const HEX_RADIUS = CELL_WIDTH / Math.sqrt(3);
-const hexCorners = (cell: number, inset: number): Point[] => {
+export const tileCorners = (cell: number, inset: number): Point[] => {
     const center = cellCenter(cell);
     return Array.from({ length: 6 }, (_, corner) => {
         const angle = Math.PI / 6 + corner * Math.PI / 3;
         return { x: center.x + Math.cos(angle) * (HEX_RADIUS - inset), y: center.y + Math.sin(angle) * (HEX_RADIUS - inset) };
     });
-};
-
-export const tileCorners = (cell: number, inset: number): Point[] => {
-    const { y: middle } = cellCenter(cell);
-    return hexCorners(cell, inset).map(({ x, y }) => ({ x, y: middle + (y - middle) * TILE_TILT - TILE_RISE }));
 };
 
 const average = (values: number[]) => Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
