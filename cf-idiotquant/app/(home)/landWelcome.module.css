@@ -1,7 +1,7 @@
 @font-face { font-family: "Galmuri11"; src: url("../(screener)/screener/land/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
-.page { --sea: #dfe9ea; --ink: #1d1f27; --muted: #4e585d; --count: #a4520a; --step: #a9b5b9; display: flex; flex-direction: column; min-height: calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px)); background: var(--sea); color: var(--ink); word-break: keep-all; }
-:global(.dark) .page { --sea: #14161b; --ink: #f3f4f6; --muted: #b4bac4; --count: #ffc14d; --step: #3a3f49; }
+.page { --sea: #dbe5e6; --ink: #1d1f27; --muted: #4e585d; --count: #a4520a; --step: #a9b5b9; display: flex; flex-direction: column; min-height: calc(100dvh - var(--navigation-h, 48px) - var(--mobile-bottom-inset, 0px)); background: var(--sea); color: var(--ink); word-break: keep-all; }
+:global(.dark) .page { --sea: #121419; --ink: #f3f4f6; --muted: #b4bac4; --count: #ffc14d; --step: #3a3f49; }
 
 .stage { position: relative; flex: 1; min-height: 500px; overflow: clip; }
 .stage[data-checking="true"] .words { visibility: hidden; }

@@ -5,7 +5,7 @@ import type { ConditionId } from '../build';
 import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
-import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, TILE_RISE, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
+import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_RISE, LAND_WIDTH, TILE_LIFT, TILE_TEXT_RISE, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { landCells } from '../land/soil';
@@ -257,8 +257,12 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     useLayoutEffect(() => { if (view && size) world.current?.map.look({ x: view.x, y: view.y, scale, ...size }); });
     const toScreen = ({ x, y }: Point): Point => view && size ? { x: (x - view.x) * scale + size.width / 2, y: (y - view.y) * scale + size.height / 2 } : { x: 0, y: 0 };
     const onScreen = ({ x, y }: Point) => !!size && x > 0 && y > 0 && x < size.width && y < size.height;
+    const standCenter = (id: LandId): Point => {
+        const { x, y } = landCenter(id);
+        return { x, y: id === 'root' || ownedSet.has(id) ? y - LAND_RISE : y };
+    };
     const hit = (id: LandId) => {
-        const { x, y } = toScreen(landCenter(id));
+        const { x, y } = toScreen(standCenter(id));
         return { x: x - CELL_WIDTH * scale / 2, y: y - CELL_HEIGHT * scale / 2, width: CELL_WIDTH * scale, height: CELL_HEIGHT * scale };
     };
     const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.short(node) })),
@@ -268,12 +272,12 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         { id: 'root' as LandId, text: labels.castle, below: CASTLE_LABEL_BELOW },
         ...lands.filter(({ id }) => ownedSet.has(id)).map(land => ({ ...land, below: LABEL_BELOW })),
     ].filter(({ id }) => onScreen(toScreen(landCenter(id)))).map(({ id, text, below }) => {
-        const center = landCenter(id);
+        const center = standCenter(id);
         return { id, text, ...toScreen({ x: center.x, y: center.y + below }) };
     }), size);
     const tileTexts = !isReadable ? [] : lands.filter(({ id }) => !ownedSet.has(id) && (nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id)))).map(({ id, text }) => {
         const rows = tileLines(text), drop = drops.get(id), at = toScreen(landCenter(id)), room = CELL_WIDTH * scale * TILE_ROOM;
-        return { id, rows, drop, x: at.x, y: at.y + 4 - TILE_RISE * scale - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
+        return { id, rows, drop, x: at.x, y: at.y + 4 - TILE_TEXT_RISE * scale - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
     });
     const areas = focusKey ? [] : [...new Set(shown.map(node => node.condition))].flatMap(condition => {
         const far = shown.filter(node => node.condition === condition && !ownedSet.has(node.id) && !nearSet.has(node.id) && node.id !== selected && !locked.includes(node.id)).map(node => ({ id: node.id as LandId, ...landCenter(node.id) }));
@@ -290,7 +294,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     };
     const popoverPlace = () => {
         if (!popover || !selected || !view || !size) return;
-        const at = toScreen(landCenter(selected)), half = CELL_HEIGHT * scale / 2;
+        const at = toScreen(standCenter(selected)), half = CELL_HEIGHT * scale / 2;
         if (!onScreen(at)) return;
         const above = at.y - half - POPOVER.above, below = size.height - at.y - half - POPOVER.below;
         const up = above >= POPOVER.height ? below < POPOVER.height || at.y < toScreen(landCenter('root')).y : above > below;
@@ -319,9 +323,9 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 {keystones.map(mark => <rect key={mark.id} role="button" tabIndex={mark.state === 'blocked' ? -1 : 0} data-land={mark.land} aria-disabled={mark.state === 'blocked' || undefined}
                     aria-haspopup="dialog" aria-label={labels.keystone(mark.id, mark.state === 'on' ? 'on' : mark.cost === null ? 'blocked' : { cost: mark.cost })}
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
-                <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
+                <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(standCenter('root')), scale)} {...press(onCastle)} />
                 <g aria-hidden="true">
-                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
+                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(({ x, y }) => toScreen({ x, y: y - LAND_RISE })).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
                     {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area={view.zoom < LABEL_ZOOM ? 'small' : ''}>{labels.condition(area.condition)}</text>)}
                     {tileTexts.map(({ id, rows, drop, x, y, size: fontSize }) => <text key={id} data-name={id} data-state="near" style={{ fontSize }}>
                         {rows.map((row, index) => <tspan key={row} x={x} y={y + index * TILE_LINE}>{row}</tspan>)}
@@ -336,7 +340,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
             </svg>}
             {view && size && <LandFinds userId={userId} owned={nodes} ghosts={ghosts} focus={gear} size={clamp(view.zoom / LABEL_ZOOM, .55, 1)}
                 press={action => () => { if (!dragged.current) action(); }}
-                place={id => { const at = toScreen(landCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
+                place={id => { const at = toScreen(standCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
         </div>
         <button type="button" className={styles.mini} hidden={!!focusKey || !!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
             <canvas ref={mini} width={LAND_WIDTH} height={LAND_HEIGHT} />
@@ -347,12 +351,12 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         </button>
         <div className={styles.actions}>
             {effect && locks.length > 0 && <button type="button" className={`${styles.pixelButton} ${styles.lockChip}`} onClick={lockView}>🔒 {effect.locked(locks.length)}</button>}
-            <button type="button" className={styles.pixelButton} onClick={() => setMoved(null)}>{labels.mine}</button>
-            <button type="button" className={styles.pixelButton} onClick={() => {
+            <button type="button" className={`${styles.pixelButton} ${styles.woodKey}`} onClick={() => setMoved(null)}>{labels.mine}</button>
+            <button type="button" className={`${styles.pixelButton} ${styles.woodKey}`} onClick={() => {
                 if (size) setMoved(held({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: Math.min(size.width / LAND_WIDTH, size.height / LAND_HEIGHT) / PIXEL }));
             }}>{labels.all}</button>
         </div>
-        {place && !forging && <div className={styles.popover} data-side={place.side} style={place.style}>{popover}</div>}
+        {place && !forging && <div className={`${styles.popover} ${styles.panel}`} data-side={place.side} style={place.style}>{popover}</div>}
     </div>;
 }
 

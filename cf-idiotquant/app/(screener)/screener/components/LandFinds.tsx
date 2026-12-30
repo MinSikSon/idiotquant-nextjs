@@ -1,8 +1,8 @@
 'use client';
 
-import { Fragment, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { buildWords, type BuildTranslate } from '../buildWords';
-import { gearLands, gearMain, GEARS, LAND_MATERIALS, MAIN_RANGE, tripCooldown, tripMain } from '../land/forge';
+import { gearLands, gearMain, GEARS, LAND_MATERIALS, MAIN_RANGE, tripCooldown } from '../land/forge';
 import type { LandId, Point } from '../land/grid';
 import { materialImage } from '../land/images';
 import { landSkill, type HeroSkillId } from '../land/skills';
@@ -56,20 +56,17 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, press }: 
         <div className={styles.finds}>
             {ghosts.map(id => at(id) && <span key={id} className={styles.ghost} style={at(id)!}><img alt="" src={materialImage(LAND_MATERIALS[landSkill(id)!])} /></span>)}
             {forge && gears.filter(gear => !focus || gear === focus).map(gear => {
-                const mine = gearLands(lands, gear), first = nearest(mine), style = at(first), material = LAND_MATERIALS[gear], name = t(`forge.materials.${material}`);
+                const style = at(nearest(gearLands(lands, gear))), material = LAND_MATERIALS[gear], name = t(`forge.materials.${material}`);
                 const wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear), image = materialImage(material);
-                const flow = <span className={styles.flow}>{t('forge.landCount', { count: gearLands(forge.lands, gear).length })}<Arrow /><img alt={name} src={image} /><b>{count}</b></span>;
-                return <Fragment key={gear}>
-                    {mine.filter(id => id !== first && at(id)).map(id => <span key={id} className={styles.share} data-wait={wait > 0 || undefined} style={at(id)!}><img alt={name} src={image} />{tripMain(id, forge.trips[id] ?? 0)}</span>)}
-                    {style && (wait ? <span className={styles.find} data-wait style={style}>{flow}<span className={styles.rest}><TimeBar share={gearShare(forge, gear, wait)} />{waitText(t, wait)}</span></span>
-                        : <button type="button" data-find={gear} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: forgeSkillName(t, gear), material: name, count })} onClick={press(() => collect([gear]))}>
+                const flow = <span className={styles.flow}><img alt={name} src={image} /><b>{count}</b></span>;
+                return style && (wait ? <span key={gear} className={styles.find} data-wait style={style}>{flow}<span className={styles.rest}><TimeBar share={gearShare(forge, gear, wait)} />{waitText(t, wait)}</span></span>
+                        : <button key={gear} type="button" data-find={gear} className={styles.find} style={style} aria-label={t('forge.pickFrom', { land: forgeSkillName(t, gear), material: name, count })} onClick={press(() => collect([gear]))}>
                             {flow}<span className={styles.rest}>{t('forge.pickUp')}</span>
-                        </button>)}
-                </Fragment>;
+                        </button>);
             })}
         </div>
         {!focus && <div className={styles.pickAll}>
-            {ready.length > 1 && <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={() => collect(ready)}>{t('forge.pickAll', { count: ready.length })}</button>}
+            {ready.length > 1 && <button type="button" className={`${land.pixelButton} ${land.woodKey}`} onClick={() => collect(ready)}>{t('forge.pickAll', { count: ready.length })}</button>}
             {error && <p role="status">{error === true ? t('forge.failed') : error}</p>}
         </div>}
     </>;

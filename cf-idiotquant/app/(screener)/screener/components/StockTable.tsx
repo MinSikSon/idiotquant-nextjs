@@ -44,6 +44,8 @@ export function StockTable({ t, market: { country, stocks, moves }, onOpen }: { 
     </div>;
 }
 
+const CHANGES_SHOWN = 3;
+
 export function LiveStocks({ t, markets, size, disabled, changes, onOpen, onShowAll }: {
     t: BuildTranslate;
     markets: PreviewMarket[];
@@ -57,7 +59,7 @@ export function LiveStocks({ t, markets, size, disabled, changes, onOpen, onShow
     const [chosen, setChosen] = useState(markets[0].country);
     const [open, setOpen] = useState(false);
     const market = markets.find(item => item.country === chosen) ?? markets[0];
-    const top = { ...market, stocks: market.stocks.slice(0, size) };
+    const top = { ...market, stocks: market.stocks.slice(0, changes ? CHANGES_SHOWN : size) };
     const count = top.stocks.length;
     const totalOf = ({ total }: PreviewMarket) => total === null ? '—' : total.toLocaleString(locale);
     if (changes) return (changes.length > 1 || changes.length > 0 && market.replacing) && <section className={styles.live} aria-label={t('previewAfter')}>
