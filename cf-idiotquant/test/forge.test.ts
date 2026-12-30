@@ -49,7 +49,7 @@ test('보낸 적 없는 땅은 바로 갈 수 있고 강화한 장비가 그 땅
 });
 
 test('그 땅 재료 3개와 통나무 2개가 있고 아직 없는 장비만 만들 수 있다', () => {
-    const materials = { ...emptyMaterials(), gold: RECIPE.main, log: RECIPE.log };
+    const materials = { ...emptyMaterials(), coins: RECIPE.main, log: RECIPE.log };
     assert.equal(craftable({ gear: {}, materials }, 'roe'), true);
     assert.equal(craftable({ gear: { roe: 0 }, materials }, 'roe'), false);
     assert.equal(craftable({ gear: {}, materials: { ...materials, log: 1 } }, 'roe'), false);
@@ -116,11 +116,21 @@ test('저장한 빌드의 땅만 줍고 쿨타임 전에는 다시 못 줍는다
     assert.ok(state.lands.includes('mktcap.1'));
     assert.equal(await pickMaterials(db, 'me', ['pbr'], now), 'notOwned');
     const first = await pickMaterials(db, 'me', ['mktcap', 'mktcap'], now) as ForgeView;
-    assert.deepEqual([first.materials.fur, first.materials.log, first.trips['mktcap.1']], [tripMain('mktcap.1', 0), 1, now]);
+    assert.deepEqual([first.materials.leather, first.materials.log, first.trips['mktcap.1']], [tripMain('mktcap.1', 0), 1, now]);
     assert.equal(await pickMaterials(db, 'me', ['mktcap'], now + 23 * HOUR), 'notReady');
     const second = await pickMaterials(db, 'me', ['mktcap'], now + 24 * HOUR) as ForgeView;
-    assert.deepEqual([second.materials.fur, second.materials.log], [first.materials.fur + 2, 2]);
+    assert.deepEqual([second.materials.leather, second.materials.log], [first.materials.leather + 2, 2]);
     assert.deepEqual(await forgeState(db, 'me', now + 24 * HOUR), second);
+});
+
+test('재료 이름을 바꾸기 전에 모은 개수가 그 장비의 새 재료로 이어진다', async t => {
+    const db = forgeDb(t, ['mktcap.1']);
+    await forgeState(db, 'me');
+    const before = { iron: 1, hide: 2, coin: 3, feather: 4, gold: 5, fur: 6, reed: 7, shell: 8, log: 9 };
+    for (const [material, count] of Object.entries(before)) await db.prepare('INSERT INTO screener_forge_materials (user_id, material, count) VALUES (?, ?, ?)').bind('me', material, count).run();
+    assert.deepEqual((await forgeState(db, 'me')).materials, { yarn: 1, ingot: 2, gem: 3, feather: 4, coins: 5, leather: 6, cloth: 7, shell: 8, log: 9 });
+    const made = await craftGear(db, 'me', 'roe') as ForgeView;
+    assert.deepEqual([made.gear.roe, made.materials.coins, made.materials.log], [0, 5 - RECIPE.main, 9 - RECIPE.log]);
 });
 
 test('화면이 먼저 그린 줍기와 제작은 서버 결과와 같다', async t => {
@@ -169,18 +179,18 @@ test('제작은 재료를 한 번만 쓰고 강화 결과는 서버 주사위로
     await pickMaterials(db, 'me', ['mktcap'], second);
     const picked = await pickMaterials(db, 'me', ['mktcap'], third) as ForgeView;
     const gold = tripMain('mktcap.1', 0) + 6;
-    assert.equal(picked.materials.fur, gold);
+    assert.equal(picked.materials.leather, gold);
     const made = await craftGear(db, 'me', 'mktcap', third) as ForgeState;
-    assert.deepEqual([made.gear.mktcap, made.materials.fur, made.materials.log], [0, gold - 3, 1]);
+    assert.deepEqual([made.gear.mktcap, made.materials.leather, made.materials.log], [0, gold - 3, 1]);
     assert.equal(await craftGear(db, 'me', 'mktcap', third), 'crafted');
     const once = await enhanceGear(db, 'me', 'mktcap', always(.99), third);
     assert.ok(typeof once !== 'string');
     assert.deepEqual(once.result, { kind: 'success', plus: 1 });
-    assert.equal(once.state.materials.fur, gold - 4);
+    assert.equal(once.state.materials.leather, gold - 4);
     const twice = await enhanceGear(db, 'me', 'mktcap', always(.99), third);
     assert.ok(typeof twice !== 'string');
     assert.deepEqual(twice.result, { kind: 'kept', plus: 1 });
-    assert.equal(twice.state.materials.fur, gold - 6);
+    assert.equal(twice.state.materials.leather, gold - 6);
     assert.equal(enhanceable(twice.state, 'mktcap'), gold - 6 >= 2);
     assert.equal(await enhanceGear(db, 'me', 'pbr', always(0), third), 'missing');
 });

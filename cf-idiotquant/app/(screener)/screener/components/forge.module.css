@@ -61,19 +61,16 @@
 
 .finds { position: absolute; z-index: 1; inset: 0; overflow: clip; pointer-events: none; }
 .finds > * { position: absolute; margin: 0; }
-.find { display: flex; align-items: center; width: max-content; min-height: 0; height: 26px; padding: 0; border: 2px solid #5c2a24; border-radius: 0; background: #fee0a8; box-shadow: 0 2px 0 #5c2a24; color: #5c2a24; font: inherit; font-size: .8125rem; line-height: 18px; white-space: nowrap; transform: translate(-50%, -128%); }
-button.find { pointer-events: auto; touch-action: none; }
-button.find::after { content: ""; position: absolute; inset: -11px -4px; }
-.find:focus-visible { outline: 3px solid #fff; }
-.flow, .rest { display: flex; align-items: center; }
-.flow { gap: 1px; padding: 0 1px 0 4px; }
+.find { display: grid; width: 34px; height: 34px; min-height: 0; padding: 0; place-items: center; border: 0; border-radius: 0; background: #ffe27a; box-shadow: 0 -2px 0 #5c2a24, 0 2px 0 #5c2a24, 2px 0 0 #5c2a24, -2px 0 0 #5c2a24, 0 4px 0 #5c2a24; color: #5c2a24; font: inherit; transform: translate(-50%, -92%); pointer-events: auto; touch-action: none; animation: bob 1s steps(2) infinite; }
+.find::after { content: ""; position: absolute; inset: -8px; }
+.find:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.find img { grid-area: 1 / 1; width: 24px; height: 24px; image-rendering: pixelated; }
+.find b { position: absolute; right: -9px; bottom: -8px; min-width: 19px; padding: 0 3px; background: #5c2a24; color: #fff; font-size: .75rem; line-height: 17px; }
+.find[data-wait] { background: #ead2ac; box-shadow: 0 -2px 0 #8a6a50, 0 2px 0 #8a6a50, 2px 0 0 #8a6a50, -2px 0 0 #8a6a50; animation: none; }
+.find[data-wait] img:first-child { filter: saturate(.75) opacity(.45); }
+.find[aria-expanded="true"] { z-index: 1; }
+.find > span { position: absolute; bottom: 42px; left: 50%; padding: 5px 9px; background: #5c2a24; color: #fff4dc; font-size: .8125rem; line-height: 18px; white-space: nowrap; transform: translateX(-50%); }
 .yield > i { color: #a8541c; font-style: normal; }
-.flow img { width: 18px; image-rendering: pixelated; }
-.flow b { font-size: .875rem; }
-.rest { padding: 0 6px 0 3px; }
-.find[data-wait] { height: 28px; padding-bottom: 4px; background: #e4ac78; }
-.find[data-wait] img { opacity: .75; }
-.rest .timeBar { position: absolute; inset: auto 0 0; height: 5px; border-width: 1px 0 0; background: #a8643c; }
 .ghost { display: grid; width: 40px; height: 40px; margin: -24px 0 0 -20px !important; place-items: center; border: 2px dashed #55555c; background: #d8d8dc; }
 .ghost img { width: 24px; filter: grayscale(1); image-rendering: pixelated; }
 .timeBar { display: block; height: 10px; border: 1px solid #8a3c0c; background: var(--wood-well); }
@@ -91,10 +88,11 @@ button.find::after { content: ""; position: absolute; inset: -11px -4px; }
 .yield b[data-more] { color: #15803d; }
 .yield > :is(.timeBar, p) { grid-column: 1 / -1; }
 
+@keyframes bob { 50% { translate: 0 -3px; } }
 @keyframes strike { 50% { translate: 0 6px; rotate: -4deg; } }
 @keyframes pop { 0% { scale: .6; } 60% { scale: 1.25; } 100% { scale: 1; } }
 @keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -4px 0; } }
-@media (prefers-reduced-motion: reduce) { .show canvas { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .show canvas { animation: none !important; } .find { animation: none; } }
 @media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
   .gears { float: left; width: 47%; margin: 0; }
   .gear { height: 92px; }
