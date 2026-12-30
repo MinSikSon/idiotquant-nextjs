@@ -21,7 +21,7 @@ export function setTheme(theme: Theme) {
     sessionTheme = theme;
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
-    root.style.colorScheme = theme;
+    root.style.colorScheme = theme === "dark" ? "dark" : "only light";
     try { localStorage.setItem("theme", theme); } catch {  }
     for (const listener of listeners) listener();
 }

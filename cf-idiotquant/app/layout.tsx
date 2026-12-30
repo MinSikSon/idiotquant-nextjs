@@ -154,7 +154,7 @@ export default async function RootLayout({
         <meta name="google-adsense-account" content="ca-pub-6995198721227228" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{let theme='dark';try{if(localStorage.getItem('theme')==='light')theme='light'}catch{};const root=document.documentElement;root.classList.toggle('dark',theme==='dark');root.style.colorScheme=theme})()`,
+            __html: `(()=>{let theme='dark';try{if(localStorage.getItem('theme')==='light')theme='light'}catch{};const root=document.documentElement;root.classList.toggle('dark',theme==='dark');root.style.colorScheme=theme==='dark'?'dark':'only light'})()`,
           }}
         />
       </head>
