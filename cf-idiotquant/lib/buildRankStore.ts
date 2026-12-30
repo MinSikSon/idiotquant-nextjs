@@ -1,6 +1,6 @@
 import type { BuildRanks } from '@/lib/buildRanks';
 
-export type Statement = { sql: string; params?: string[] };
+export type Statement = { sql: string; params: string[] };
 
 export const CREATE_BUILD_RANKS = `CREATE TABLE IF NOT EXISTS build_ranks (
     country TEXT NOT NULL,

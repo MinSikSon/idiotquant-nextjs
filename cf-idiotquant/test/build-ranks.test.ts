@@ -68,15 +68,15 @@ test('한 달 기록만으로는 순위를 만들지 않는다', () => {
 
 test('새 기록의 순위를 저장하면 예전 순위를 지우고, 같은 날을 다시 저장해도 줄이 늘지 않는다', () => {
     const db = new DatabaseSync(':memory:');
-    const run = ({ sql, params = [] }: Statement) => db.prepare(sql).all(...params);
-    run({ sql: CREATE_BUILD_RANKS });
+    const run = ({ sql, params }: Statement) => db.prepare(sql).all(...params);
+    run({ sql: CREATE_BUILD_RANKS, params: [] });
     assert.deepEqual({ ...run(lastStoredDay('KR'))[0] }, { as_of: null });
     const ranks = PICK_SIZES.map(size => ({ size, builds: 7, periods: [{ from: '2026-08', to: '2026-09', everyone: -.0125, marks: [-500, 0, 700] }] }));
     for (const asOf of ['20260930', '20261030', '20261030']) storeBuildRanks('KR', asOf, ranks).forEach(run);
     storeBuildRanks('US', '20260930', ranks).forEach(run);
     assert.deepEqual({ ...run(lastStoredDay('KR'))[0] }, { as_of: '20261030' });
-    const rows = run({ sql: "SELECT * FROM build_ranks WHERE country = 'KR' ORDER BY size" });
+    const rows = run({ sql: "SELECT * FROM build_ranks WHERE country = 'KR' ORDER BY size", params: [] });
     assert.equal(rows.length, PICK_SIZES.length);
     assert.deepEqual({ ...rows[1] }, { country: 'KR', as_of: '20261030', size: 5, from_month: '2026-08', to_month: '2026-09', builds: 7, everyone: -.0125, marks: '[-500,0,700]' });
-    assert.equal(run({ sql: "SELECT * FROM build_ranks WHERE country = 'US'" }).length, PICK_SIZES.length);
+    assert.equal(run({ sql: "SELECT * FROM build_ranks WHERE country = 'US'", params: [] }).length, PICK_SIZES.length);
 });

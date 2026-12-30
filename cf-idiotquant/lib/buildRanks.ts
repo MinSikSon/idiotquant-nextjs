@@ -10,13 +10,12 @@ export const RANKED_CONDITIONS = ['profit', 'graham', 'outlier', 'preferred', 'h
 export const FEWEST_FOUND = 5;
 export const MARK_STEPS = 1000;
 export const MARK_SCALE = 1e4;
-const CHANGE_SCALE = 1e6, NO_CHANGE = -(2 ** 31);
+const CHANGE_SCALE = 1e6, NO_CHANGE = -(2 ** 31), RUNS_AT_ONCE = 2 ** 15;
 
 const conditions = RANKED_CONDITIONS.map(id => {
     const skill = PROGRESSION_SKILLS.find(entry => entry.id === id)!;
     return { id, most: skill.levels('KR').length, rank: skill.rank };
 });
-const COMBINATIONS = conditions.reduce((total, { most }) => total * (most + 1), 1);
 
 type Month = { count: number; reached: Uint8Array[]; byRank: (Uint16Array | null)[]; changes: (number | null)[]; everyone: number };
 
@@ -46,44 +45,52 @@ function readMonth(scans: ScanStock[][], index: number): Month {
     return { count: rows.length, reached, byRank, changes: rows.map(row => changeIn(changeOf(row))), everyone };
 }
 
-type Found = { build: number; count: number; stocks: Uint16Array; orders: (Uint16Array | null)[]; levels: number[] };
+type Order = Uint16Array | null;
+type View = { count: number; stocks: Uint16Array; orders: Order[] };
 
-function eachBuild({ count, reached, byRank }: Month, visit: (found: Found) => void) {
-    const buffers = conditions.map(() => [null, ...byRank].map((order, at) => at === 0 || order ? new Uint16Array(count) : null));
+function eachBuild(months: Month[], visit: (views: View[], levels: number[]) => void) {
+    const own = conditions.map((_, depth) => months.map(({ count, byRank }): View => ({
+        count: 0, stocks: new Uint16Array(count), orders: byRank.map(order => order && new Uint16Array(count)),
+    })));
     const levels = conditions.map(() => 0);
     const keep = (from: Uint16Array, length: number, to: Uint16Array, passed: Uint8Array, level: number) => {
         let kept = 0;
         for (let at = 0; at < length; at++) if (passed[from[at]] >= level) to[kept++] = from[at];
         return kept;
     };
-    const walk = (depth: number, build: number, stocks: Uint16Array, orders: (Uint16Array | null)[], length: number) => {
-        if (depth === conditions.length) { visit({ build, count: length, stocks, orders, levels }); return; }
-        const next = build * (conditions[depth].most + 1), [ownStocks, ...ownOrders] = buffers[depth];
-        levels[depth] = 0;
-        walk(depth + 1, next, stocks, orders.map((order, at) => at === depth ? null : order), length);
-        for (let level = 1; level <= conditions[depth].most; level++) {
-            const kept = keep(stocks, length, ownStocks!, reached[depth], level);
-            if (kept < FEWEST_FOUND) break;
-            levels[depth] = level;
-            const narrowed = orders.map((order, at) => {
-                if (!order) return null;
-                keep(order, length, ownOrders[at]!, reached[depth], level);
-                return ownOrders[at];
-            });
-            walk(depth + 1, next + level, ownStocks!, narrowed, kept);
-        }
+    const narrow = (from: View, to: View, passed: Uint8Array, level: number, active: Order[]) => {
+        to.count = keep(from.stocks, from.count, to.stocks, passed, level);
+        if (to.count < FEWEST_FOUND) return false;
+        for (let at = 0; at < active.length; at++) if (active[at]) keep(from.orders[at]!, from.count, to.orders[at]!, passed, level);
+        return true;
     };
-    if (count >= FEWEST_FOUND) walk(0, 0, Uint16Array.from({ length: count }, (_, at) => at), byRank, count);
+    const walk = (depth: number, views: View[]) => {
+        if (depth === conditions.length) { visit(views, levels); return; }
+        levels[depth] = 0;
+        walk(depth + 1, views);
+        for (let level = 1; level <= conditions[depth].most; level++) {
+            levels[depth] = level;
+            const narrowed = own[depth];
+            const lasting = views.every((view, month) => narrow(view, narrowed[month], months[month].reached[depth], level,
+                view.orders.map((order, at) => at < depth && !levels[at] ? null : order)));
+            if (!lasting) break;
+            walk(depth + 1, narrowed);
+        }
+        levels[depth] = 0;
+    };
+    const whole = months.map(({ count, byRank }): View => ({ count, stocks: Uint16Array.from({ length: count }, (_, at) => at), orders: byRank }));
+    if (whole.every(({ count }) => count >= FEWEST_FOUND)) walk(0, whole);
 }
 
-function topPicks({ count, stocks, orders, levels }: Found, scores: Float64Array, picks: Uint16Array) {
-    const weight = orders.reduce((sum, order, at) => order ? sum + levels[at] : sum, 0);
+function topPicks({ count, stocks, orders }: View, levels: number[], scores: Float64Array, picks: Uint16Array) {
+    let weight = 0;
+    for (let at = 0; at < orders.length; at++) if (orders[at]) weight += levels[at];
     if (!weight) { for (let at = 0; at < Math.min(count, MOST_PICKS); at++) picks[at] = stocks[at]; return; }
     for (let at = 0; at < count; at++) scores[stocks[at]] = 0;
-    orders.forEach((order, condition) => {
-        if (!order) return;
-        for (let at = 0; at < count; at++) scores[order[at]] += levels[condition] * (1 - at / (count - 1)) / weight;
-    });
+    for (let condition = 0; condition < orders.length; condition++) {
+        const order = orders[condition], level = levels[condition];
+        if (order && level) for (let at = 0; at < count; at++) scores[order[at]] += level * (1 - at / (count - 1)) / weight;
+    }
     let held = 0;
     for (let at = 0; at < count; at++) {
         const stock = stocks[at], score = scores[stock];
@@ -92,6 +99,43 @@ function topPicks({ count, stocks, orders, levels }: Found, scores: Float64Array
         for (; place > 0 && scores[picks[place - 1]] < score; place--) picks[place] = picks[place - 1];
         picks[place] = stock;
     }
+}
+
+function distinctRuns(width: number) {
+    let runs = new Int32Array(0), slots = new Int32Array(4096), size = 0;
+    const slotOf = (source: Int32Array, start: number) => {
+        let hash = 0;
+        for (let at = 0; at < width; at++) hash = Math.imul(hash ^ source[start + at], 0x9e3779b1) ^ (hash >>> 15);
+        hash ^= hash >>> 16;
+        for (let slot = hash & (slots.length - 1); ; slot = (slot + 1) & (slots.length - 1)) {
+            const kept = slots[slot] - 1;
+            if (kept < 0) return slot;
+            let same = 0;
+            while (same < width && runs[kept * width + same] === source[start + same]) same++;
+            if (same === width) return -1;
+        }
+    };
+    const makeRoom = () => {
+        if (size * width === runs.length) {
+            const longer = new Int32Array(runs.length + width * RUNS_AT_ONCE);
+            longer.set(runs);
+            runs = longer;
+        }
+        if (size * 2 < slots.length) return;
+        slots = new Int32Array(slots.length * 2);
+        for (let run = 0; run < size; run++) slots[slotOf(runs, run * width)] = run + 1;
+    };
+    return {
+        add(run: Int32Array) {
+            if (slotOf(run, 0) < 0) return;
+            makeRoom();
+            runs.set(run, size * width);
+            const slot = slotOf(run, 0);
+            slots[slot] = ++size;
+        },
+        size: () => size,
+        change: (run: number, month: number) => runs[run * width + month] / CHANGE_SCALE,
+    };
 }
 
 function marksOf(values: Float64Array) {
@@ -106,47 +150,37 @@ export function buildRanks(names: string[], scans: ScanStock[][]): BuildRanks[] 
     const last = scans.length - 1;
     if (last < 1) throw new Error('at least two monthly records are needed');
     const months = Array.from({ length: last }, (_, index) => readMonth(scans, index));
-    const filled = new Uint8Array(COMBINATIONS);
-    for (const month of months) eachBuild(month, ({ build }) => { filled[build]++; });
-    const lasting = filled.reduce((total, count) => count === last ? total + 1 : total, 0);
-    const changes = PICK_SIZES.map(() => new Int32Array(lasting * last));
-
-    months.forEach((month, index) => {
-        const scores = new Float64Array(month.count), picks = new Uint16Array(MOST_PICKS);
-        let position = 0;
-        eachBuild(month, found => {
-            if (filled[found.build] !== last) return;
-            topPicks(found, scores, picks);
+    const kept = PICK_SIZES.map(() => distinctRuns(last)), run = PICK_SIZES.map(() => new Int32Array(last));
+    const scores = months.map(({ count }) => new Float64Array(count)), picks = new Uint16Array(MOST_PICKS);
+    eachBuild(months, (views, levels) => {
+        for (let month = 0; month < last; month++) {
+            const view = views[month], { changes } = months[month];
+            topPicks(view, levels, scores[month], picks);
             let sum = 0, compared = 0, at = 0;
-            PICK_SIZES.forEach((size, slot) => {
-                for (; at < Math.min(size, found.count); at++) {
-                    const change = month.changes[picks[at]];
+            for (let slot = 0; slot < PICK_SIZES.length; slot++) {
+                for (; at < Math.min(PICK_SIZES[slot], view.count); at++) {
+                    const change = changes[picks[at]];
                     if (change !== null) { sum += change; compared++; }
                 }
-                changes[slot][position * last + index] = compared ? Math.round(sum / compared * CHANGE_SCALE) : NO_CHANGE;
-            });
-            position++;
-        });
+                run[slot][month] = compared ? Math.round(sum / compared * CHANGE_SCALE) : NO_CHANGE;
+            }
+        }
+        for (let slot = 0; slot < PICK_SIZES.length; slot++) if (!run[slot].includes(NO_CHANGE)) kept[slot].add(run[slot]);
     });
 
     const spans = months.flatMap((_, from) => [...new Set([from + 1, last])].map(to => ({ from, to })));
     return PICK_SIZES.map((size, slot) => {
-        const distinct = new Map<string, number>();
-        for (let position = 0; position < lasting; position++) {
-            const run = changes[slot].subarray(position * last, (position + 1) * last);
-            if (!run.includes(NO_CHANGE)) distinct.set(run.join(), position);
-        }
-        if (!distinct.size) throw new Error(`no builds to rank for ${size} picks`);
-        const positions = [...distinct.values()];
+        const builds = kept[slot].size();
+        if (!builds) throw new Error(`no builds to rank for ${size} picks`);
         const periods = spans.map(({ from, to }) => ({
             from: names[from], to: names[to],
             everyone: months.slice(from, to).reduce((total, month) => total * (1 + month.everyone), 1) - 1,
-            marks: marksOf(Float64Array.from(positions, position => {
+            marks: marksOf(Float64Array.from({ length: builds }, (_, build) => {
                 let total = 1;
-                for (let month = from; month < to; month++) total *= 1 + changes[slot][position * last + month] / CHANGE_SCALE;
+                for (let month = from; month < to; month++) total *= 1 + kept[slot].change(build, month);
                 return total - 1;
             })),
         }));
-        return { size, builds: distinct.size, periods };
+        return { size, builds, periods };
     });
 }
