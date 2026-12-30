@@ -21,10 +21,10 @@ import { keystoneLand, type LandId } from '../land/grid';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
 import { ConditionRows, type ConditionRow } from './ConditionRows';
+import { LandCard } from './LandCard';
 import { LandCards } from './LandCards';
 import { LandYield } from './LandFinds';
 import { LandMap, type LandState } from './LandMap';
-import { SheetHead } from './SheetHead';
 import { applyCountText, InvestmentBuild, type DroppedStocks, type MarketCount } from './InvestmentBuild';
 import { KeystoneSlot } from './KeystoneSlot';
 
@@ -58,7 +58,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     marketCountFor?: (recipe: DiscoveryRecipe) => MarketCount[];
     droppedFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => DroppedStocks;
     raceFor?: (from: DiscoveryRecipe, to: DiscoveryRecipe) => RankStep[];
-    stocks?: (changes: CountChange[] | null) => ReactNode;
+    stocks?: ReactNode;
     onApply: () => void;
     applyLabel?: string;
     applyState?: SaveState;
@@ -166,27 +166,38 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const countChange = countChanges.length > 0 && <p className={`tabular-nums ${styles.starCountChange}`} aria-live="polite">{countChanges.map(change => <span key={change.label}>
         {change.label} {change.before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after })}</b>
     </span>)}</p>;
+    const isOwned = !!selected && nodes.has(selected.id);
+    const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
+    const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
+    const planned = pins.length > 0 && t('land.planned', { count: cost });
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
-        <h3 id="land-title">{pins.length ? t('land.planned', { count: cost }) : words.levelLabel(selectedSkill, selected.level - 1)}</h3>
-        {mobile && countChanges.length === 1 && countChange}
+        <h3 id="land-title">{planned || levelLabel(selected)}</h3>
         {!pins.length && <p className={styles.landDesc}>{words.levelDesc(selectedSkill, selected.level - 1)}</p>}
-        {nodes.has(selected.id) ? <p>{t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned')}</p>
+        {isOwned ? <p>{ownedText}</p>
             : pendingRecipe ? <>
-                {!mobile && countChange}
+                {countChange}
                 {previewDropped && previewDropped.count > 0 && <p className={styles.landDropped}>
                     {t('nextDrops')} {previewDropped.top.map(row => row.name).join(', ')} {previewDropped.count > previewDropped.top.length && t('droppedMore', { count: previewDropped.count - previewDropped.top.length })}
                 </p>}
-                {alongNames.length > 0 && <p>{pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') })}</p>}
+                {alongText && <p>{alongText}</p>}
                 {reward > 0 && <p className={styles.landReward}>{t('land.reward', { points: reward })}</p>}
             </> : <p>{t('land.unreachable')}</p>}
         {!pins.length && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={pendingPath ?? []} />}
     </div>;
     const closeLand = <button type="button" className={styles.landClose} aria-label={t('close')} onClick={closePlan}><X size={20} aria-hidden="true" /></button>;
-    const takeLand = selectedLand && pendingRecipe && <button type="button" className="service-button min-h-12 bg-brand px-4 text-base font-semibold text-brand-on" disabled={blocked || !affordable}
-        onClick={() => { onChange(pendingRecipe); closePlan(); }}>
-        {affordable ? t(pins.length ? 'land.takeAll' : 'land.take', { cost }) : t('land.short', { points: cost - available })}
+    const cannotTake = blocked || !affordable, shortfall = !affordable && t('land.short', { points: cost - available });
+    const take = () => { if (pendingRecipe) onChange(pendingRecipe); closePlan(); };
+    const takeLand = pendingRecipe && <button type="button" className="service-button min-h-12 bg-brand px-4 text-base font-semibold text-brand-on" disabled={cannotTake} onClick={take}>
+        {shortfall || t(pins.length ? 'land.takeAll' : 'land.take', { cost })}
     </button>;
     const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
+    const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
+        notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
+        desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
+        plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
+        take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined}>
+        {isOwned && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={[]} />}
+    </LandCard>;
     const tapLand = (land: StarNodeId) => {
         setKeystoneOpen(null);
         if (!planning || !selectedLand) { closePlan(); onSelectLand(land === selectedLand ? null : land); return; }
@@ -205,12 +216,11 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         applyLabel={applyLabel}
         applyState={applyState}
         pendingLeft={nextLeft}
-        stocks={mobile && stocks?.(landInfo ? countChanges : null)}
+        stocks={mobile && stocks}
         conditions={star && (conditions.length > 0
             ? <ConditionRows t={t} rows={conditions} onPick={pickLand} onApply={applyCondition} />
             : <p className={styles.noConditions}>{t('castle.empty')}</p>)}
-        pendingHead={mobile && landInfo && <SheetHead closeLabel={t('close')} onClose={closePlan} below={landInfo} />}
-        pendingBar={takeLand && <div className={styles.takeActions}>{planLands}{takeLand}</div>}
+        pendingCard={mobile && landCard}
         keystone={askReset => recipe.progression && <KeystoneSlot t={t} recipe={recipe} country={country} points={points} disabled={blocked}
             open={keystoneOpen} onOpen={id => { closePlan(); setKeystoneOpen(id); }} onChange={onChange} raceFor={raceFor && (to => raceFor(recipe, to))}
             blocking={id => cardsOf(conditions.filter(row => KEYSTONES[id].locks.includes(row.condition)))} onReset={askReset} />}

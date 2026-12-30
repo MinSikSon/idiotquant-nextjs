@@ -104,9 +104,12 @@ export function boxAround(lands: Iterable<LandId>): Box {
     };
 }
 
-export function paintSoil({ data }: { data: Uint8ClampedArray }, owned: ReadonlySet<LandId>, sprouting?: Sprouting, box = WHOLE) {
+export const paintSoil = (image: { data: Uint8ClampedArray }, owned: ReadonlySet<LandId>, sprouting?: Sprouting, box = WHOLE) =>
+    paintLands(image, new Set<LandId>(['root', ...owned]), sprouting, box);
+
+export function paintLands({ data }: { data: Uint8ClampedArray }, lands: ReadonlySet<LandId>, sprouting?: Sprouting, box = WHOLE) {
     const { color, owner, roads, standingOn } = landArt(), { hexOf, building, height, clump, clumps } = landSurvey();
-    const mine = LAND_IDS.map(id => id === 'root' || owned.has(id)), fresh = LAND_IDS.map(id => !!sprouting?.lands.has(id));
+    const mine = LAND_IDS.map(id => lands.has(id)), fresh = LAND_IDS.map(id => !!sprouting?.lands.has(id));
     const progress = sprouting?.progress ?? 1, built = Math.max(0, (progress - BUILDING_FROM) / BUILDING_FOR) * TALLEST;
     const isShown = (index: number) => {
         const land = hexOf[index];

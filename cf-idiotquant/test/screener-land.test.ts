@@ -6,7 +6,7 @@ import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecor
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_RISE, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { boxAround, isSpecial, landCells, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
+import { boxAround, isSpecial, landCells, paintLands, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -260,6 +260,12 @@ test("점령한 땅은 어디서나 같은 높이로 솟는다", () => {
     const heights = LAND_IDS.filter(id => landCells(id).length === 1 && !isAboveCastle(id)).map(wallUnder);
     assert.ok(Math.min(...heights) >= CELL_HEIGHT / 2 + LAND_RISE);
     assert.ok(Math.max(...heights) - Math.min(...heights) <= 1, String([...new Set(heights)]));
+});
+
+test("땅 카드에 쓰는 그림에는 고른 땅만 담긴다", () => {
+    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
+    paintLands({ data }, new Set(["pbr.1"]), undefined, boxAround(["pbr.1"]));
+    assert.deepEqual(LAND_IDS.filter(id => isPainted(data, landCenter(id))), ["pbr.1"]);
 });
 
 test("새 땅은 내 땅과 맞닿은 쪽부터 번지고 끝나면 처음부터 칠한 것과 같다", () => {

@@ -7062,6 +7062,8 @@
       "owned": "이미 점령한 땅이에요",
       "along": "{names}도 함께 점령",
       "take": "{cost}P로 점령",
+      "grab": "{cost}P 점령",
+      "stocks": "종목",
       "takeAll": "{cost}P로 모두 점령",
       "plan": "이어 찍기",
       "planned": "땅 {count}곳 찍는 중",

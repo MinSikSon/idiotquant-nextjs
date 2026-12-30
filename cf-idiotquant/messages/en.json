@@ -7062,6 +7062,8 @@
       "owned": "You already hold this land",
       "along": "Also captured: {names}",
       "take": "Capture for {cost}P",
+      "grab": "Take {cost}P",
+      "stocks": "stocks",
       "takeAll": "Take all for {cost}P",
       "plan": "Keep picking",
       "planned": "{count} lands picked",
