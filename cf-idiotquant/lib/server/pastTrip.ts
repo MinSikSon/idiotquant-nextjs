@@ -60,10 +60,10 @@ export function visitMonth(month: string, before: ScanStock[], after: ScanStock[
     };
 }
 
-async function loadAround(months: string[], index: number, latest: ScanStock[]): Promise<Around> {
+async function loadAround(months: string[], index: number): Promise<Around> {
     const load = (month: string) => monthlyScans<ScanStock>(`/${month}`);
     const [previous, ...recorded] = await Promise.all([index > 0 ? load(months[index - 1]) : [], ...months.slice(index + 2, index + 2 + LATER_MONTHS).map(load)]);
-    return { previous, laters: index + 1 < months.length ? [...recorded, latest].slice(0, LATER_MONTHS) : [] };
+    return { previous, laters: recorded };
 }
 
 export async function pastStop(month: string, code: string, locale: MailingLocale): Promise<RecordedStop | null | undefined> {
@@ -77,6 +77,6 @@ export async function pastStop(month: string, code: string, locale: MailingLocal
     const recorded = newest === month ? before : newest === next ? after : monthlyScans<ScanStock>(`/${newest}`);
     const scans = await Promise.all([before, after, recorded, latest]);
     const later = byTicker(scans[1]);
-    const around = scans[0].some(row => pastChange(row, later.get(String(row.ticker))).kind === "gone") ? await loadAround(months, index, scans[3]) : undefined;
+    const around = scans[0].some(row => pastChange(row, later.get(String(row.ticker))).kind === "gone") ? await loadAround(months, index) : undefined;
     return visitMonth(month, scans[0], scans[1], [...scans[2], ...scans[3]], recipe, locale, around);
 }

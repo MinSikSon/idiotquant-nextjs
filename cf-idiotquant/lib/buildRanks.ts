@@ -1,15 +1,13 @@
 import { EMPTY_BUILD, type ConditionId } from '@/app/(screener)/screener/build';
 import { applyDiscovery, PROGRESSION_RECIPE, PROGRESSION_SKILLS } from '@/app/(screener)/screener/discovery';
 import { DEFAULT_SORT, sortList } from '@/app/(screener)/screener/filters';
+import { FEWEST_FOUND, MARK_SCALE, type RankPeriod } from '@/lib/buildRank';
 import { changeIn, LATER_MONTHS, meanChange, MOST_PICKS, pastOutcome, PICK_SIZES, type PickSize, type ScanStock } from '@/lib/pastTrip';
 
-export type RankPeriod = { from: string; to: string; everyone: number; marks: number[] };
 export type BuildRanks = { size: PickSize; builds: number; periods: RankPeriod[] };
 
 export const RANKED_CONDITIONS = ['profit', 'graham', 'outlier', 'preferred', 'holding', 'mktcap', 'pbr', 'per', 'ncav', 'roe'] as const satisfies readonly ConditionId[];
-export const FEWEST_FOUND = 5;
 export const MARK_STEPS = 1000;
-export const MARK_SCALE = 1e4;
 const CHANGE_SCALE = 1e6, NO_CHANGE = -(2 ** 31), RUNS_AT_ONCE = 2 ** 15;
 
 const conditions = RANKED_CONDITIONS.map(id => {

@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import { EMPTY_BUILD } from '../app/(screener)/screener/build.ts';
 import { PROGRESSION_RECIPE, PROGRESSION_SKILLS, topDiscovery } from '../app/(screener)/screener/discovery.ts';
-import { buildRanks, FEWEST_FOUND, MARK_SCALE, RANKED_CONDITIONS } from '../lib/buildRanks.ts';
+import { FEWEST_FOUND, MARK_SCALE } from '../lib/buildRank.ts';
+import { buildRanks, RANKED_CONDITIONS } from '../lib/buildRanks.ts';
 import { CREATE_BUILD_RANKS, lastStoredDay, storeBuildRanks, type Statement } from '../lib/buildRankStore.ts';
 import { changeIn, meanChange, pastOutcome, PICK_SIZES, type ScanStock } from '../lib/pastTrip.ts';
 

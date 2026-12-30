@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { buildRankAnswer, readPickSize } from "@/lib/server/buildRank";
 import { pastMonths, pastStop } from "@/lib/server/pastTrip";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
 
@@ -8,9 +9,12 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: Request) {
     const locale = requestLocale(req), t = errorText(locale);
-    if (!(await auth())?.user?.id) return NextResponse.json({ error: t("signInRequired") }, { status: 401, headers: NO_STORE });
+    const userId = (await auth())?.user?.id;
+    if (!userId) return NextResponse.json({ error: t("signInRequired") }, { status: 401, headers: NO_STORE });
     const query = new URL(req.url).searchParams, month = query.get("month");
     try {
+        const size = readPickSize(query.get("rank"));
+        if (size) return NextResponse.json(await buildRankAnswer(userId, size, query.get("code") ?? ""), { headers: NO_STORE });
         if (!month) return NextResponse.json({ months: await pastMonths() }, { headers: NO_STORE });
         const stop = await pastStop(month, query.get("code") ?? "", locale);
         if (stop === undefined) return NextResponse.json({ error: t("invalidBuild") }, { status: 400, headers: NO_STORE });

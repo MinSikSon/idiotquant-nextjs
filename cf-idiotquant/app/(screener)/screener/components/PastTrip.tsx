@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { useFormatter, useTranslations } from 'next-intl';
 import { aheadOf, beatEveryone, changeIn, fullBar, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
 import { useClientQuery } from '@/lib/utils/clientQuery';
+import type { RankAnswer } from '@/lib/buildRank';
+import { BuildRank } from './BuildRank';
 import { percent } from './Changes';
 import { HoldButton } from './HoldButton';
 import { CompareCurve, CompareTable, dateOf, PastCurve, PastTable } from './PastCurve';
@@ -40,6 +42,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
     const months = useClientQuery(loadMonths), known = months.result?.data;
     const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: RecordedStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
     const trip = useClientQuery(known?.length ? loadStops : null), found = trip.result?.data;
+    const loadRank = useCallback((size: PickSize, signal: AbortSignal) => askPast<RankAnswer>({ rank: String(size), code }, signal), [code]);
     const left = useRef(false);
     useEffect(() => {
         if (!found?.length || left.current) return;
@@ -54,7 +57,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
     const [skipping, setSkipping] = useState(false);
     const [seen, setSeen] = useState(1);
     const [at, setAt] = useState(0);
-    const [tab, setTab] = useState<'month' | 'all'>('month');
+    const [tab, setTab] = useState<'month' | 'all' | 'rank'>('month');
     const page = useRef<HTMLDivElement>(null);
     useEffect(() => { page.current?.parentElement?.scrollTo(0, 0); }, [at, tab]);
 
@@ -83,7 +86,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
         const sizes = <Sizes size={tab === 'all' && comparing ? null : size} changeWith={changeWith} onSize={choose} onAll={tab === 'all' ? () => setComparing(true) : undefined} />;
         const together = pastCurve(stops.slice(0, seen)).at(-1)?.at(-1);
         return {
-            title: done && tab === 'all' ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
+            title: done && tab !== 'month' ? t('journal') : t('arrived', { month: monthName(stop.month) }), tabbed: true,
             body: tab === 'month' ? <>
                 <div className={styles.wall}>
                     <SeasonCalendar label={`${t('calendar', { month: monthName(stop.month) })}, ${t('between', { from: dayName(stop.from), to: dayName(stop.to) })}`} hero={hero} sword={sword} page={stop} tabbed={done} onSwipe={step => visit(at + step)} />
@@ -97,7 +100,7 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
                                 : <><PastPicks picks={stop.picks} />{stop.found < size && <p className={styles.quiet}>{t('onlyFound', { count: stop.found })}</p>}</>}
                     </div>
                 </div>
-            </> : comparing ? <>
+            </> : tab === 'rank' ? <BuildRank stops={found!} size={size} buildName={buildName} load={loadRank} /> : comparing ? <>
                 <p className={styles.headline}>{t('compareTitle')}</p>
                 {sizes}
                 <CompareCurve stops={found!.slice(0, seen)} all={found!} />
@@ -116,10 +119,10 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
                 : { label: t('comeHome'), primary: true, hold: true, run: onFinish },
         };
     };
-    const { title, tabbed, body, action } = shown();
+    const { title, tabbed, body, action } = shown(), allSeen = !!stops && seen >= stops.length;
 
     return <WoodSheet tall tabsBeside={tabbed && 'always'} label={title} closeLabel={shared('close')} onClose={onClose}
-        tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all'] as const).map(item =>
+        tabs={tabbed && <div role="tablist" className={land.sheetTabs}>{(['month', 'all', ...allSeen ? ['rank' as const] : []] as const).map(item =>
             <button key={item} type="button" role="tab" aria-selected={item === tab} onClick={() => setTab(item)}>{t(`tabs.${item}`)}</button>)}</div>}
         footer={action && (action.hold ? <HoldButton key={action.label} label={action.label} className={styles.action} onHeld={action.run} />
             : <button type="button" className={`${land.pixelButton} ${styles.action} ${action.primary ? land.primary : ''}`} onClick={action.run}>{action.label}</button>)}>

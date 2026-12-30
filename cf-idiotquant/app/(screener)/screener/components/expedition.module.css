@@ -91,6 +91,20 @@
 .months td:last-child { color: var(--wood-quiet); font-size: .8125rem; }
 .months th i { display: inline-block; width: 12px; height: 4px; margin-right: 8px; vertical-align: middle; }
 .months button { min-height: 36px; padding: 0 8px 0 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.rankPlace { display: grid; justify-items: center; color: var(--wood-quiet); font-size: .8125rem; }
+.rankPlace b { color: #6a34a0; font-size: 1.875rem; line-height: 1.2; }
+.since { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; padding: 6px 10px; border: 2px solid var(--wood-ink); background: #fff0cc; }
+.since b { font-size: 1.125rem; }
+.since small { width: 100%; color: var(--wood-quiet); font-size: .75rem; }
+.trip .rankHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .875rem; }
+.trip .rankHead:has(button, small) { min-height: 44px; margin: 0; }
+.trip .rankHead h3 { margin: 0; font-size: inherit; }
+.rankHead small { color: var(--wood-quiet); font-size: .75rem; }
+.rankHead button, .rankAgain { min-height: 44px; padding: 0 12px; border: 2px solid var(--wood-ink); border-radius: 0; background: var(--wood-card); color: inherit; font: inherit; font-size: .75rem; }
+.journey { position: relative; }
+.journey button { position: absolute; inset-block: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.curve text[data-flag] { fill: #fff; }
+.warn { padding: 7px 10px; border: 2px solid var(--wood-line); background: #fff0cc; font-size: .8125rem; line-height: 1.5; }
 .ground { position: relative; isolation: isolate; display: grid; justify-items: center; align-items: end; overflow: hidden; }
 .ground::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--scene) center var(--drop, -112px) / var(--tile, 104px auto); filter: grayscale(1); image-rendering: pixelated; }
 .ground[data-lit]::before { filter: none; }

@@ -135,7 +135,7 @@ export async function departExpedition(db: ExpeditionDatabase, userId: string, s
     const trip: ExpeditionTrip = { departedAt: now, build: stored, name, form: build.form, conditions, picks };
     const [, added] = await db.batch([
         db.prepare(`INSERT INTO user_screener_builds (user_id, code, view, updated_at) VALUES (?, ?, ?, strftime('%s', 'now'))
-            ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, view = excluded.view, updated_at = excluded.updated_at`).bind(userId, stored.code, stored.view),
+            ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, view = excluded.view, updated_at = CASE WHEN code = excluded.code THEN updated_at ELSE excluded.updated_at END`).bind(userId, stored.code, stored.view),
         db.prepare("INSERT INTO screener_expeditions (user_id, departed_at, trip) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING id").bind(userId, now, JSON.stringify(trip)),
     ]);
     return added.results?.length ? "departed" : "away";
