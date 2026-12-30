@@ -4327,6 +4327,11 @@
       "d1RowsWritten": "D1 書き込み",
       "kvReads": "KV 読み取り",
       "kvWrites": "KV 書き込み",
+      "storageTitle": "保存容量",
+      "storageLimits": "無料プランの上限",
+      "d1Storage": "D1 合計",
+      "kvStorage": "KV 合計",
+      "storageReadFailed": "保存容量を読み取れませんでした。",
       "rows": "行",
       "times": "回"
     },

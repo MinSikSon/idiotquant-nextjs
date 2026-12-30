@@ -4327,6 +4327,11 @@
       "d1RowsWritten": "D1 쓰기",
       "kvReads": "KV 읽기",
       "kvWrites": "KV 쓰기",
+      "storageTitle": "저장 공간",
+      "storageLimits": "무료 플랜 한도",
+      "d1Storage": "D1 전체",
+      "kvStorage": "KV 전체",
+      "storageReadFailed": "저장 공간을 읽지 못했습니다.",
       "rows": "행",
       "times": "회"
     },
