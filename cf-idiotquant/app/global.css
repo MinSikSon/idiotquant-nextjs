@@ -412,7 +412,7 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
-  color-scheme: light;
+  color-scheme: only light;
   background-color: var(--service-canvas);
 }
 
