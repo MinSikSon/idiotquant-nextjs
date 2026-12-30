@@ -17,6 +17,9 @@ const conditions = RANKED_CONDITIONS.map(id => {
     return { id, most: skill.levels('KR').length, rank: skill.rank };
 });
 
+const BRANCH_DEPTH = conditions.findIndex(({ rank }) => rank);
+export const BRANCHES = conditions.slice(0, BRANCH_DEPTH).reduce((total, { most }) => total * (most + 1), 1);
+
 type Month = { count: number; reached: Uint8Array[]; byRank: (Uint16Array | null)[]; changes: (number | null)[]; everyone: number };
 
 function readMonth(scans: ScanStock[][], index: number): Month {
@@ -48,7 +51,7 @@ function readMonth(scans: ScanStock[][], index: number): Month {
 type Order = Uint16Array | null;
 type View = { count: number; stocks: Uint16Array; orders: Order[] };
 
-function eachBuild(months: Month[], visit: (views: View[], levels: number[]) => void) {
+function branchWalker(months: Month[], visit: (views: View[], levels: number[]) => void) {
     const own = conditions.map((_, depth) => months.map(({ count, byRank }): View => ({
         count: 0, stocks: new Uint16Array(count), orders: byRank.map(order => order && new Uint16Array(count)),
     })));
@@ -79,7 +82,20 @@ function eachBuild(months: Month[], visit: (views: View[], levels: number[]) => 
         levels[depth] = 0;
     };
     const whole = months.map(({ count, byRank }): View => ({ count, stocks: Uint16Array.from({ length: count }, (_, at) => at), orders: byRank }));
-    if (whole.every(({ count }) => count >= FEWEST_FOUND)) walk(0, whole);
+    return (branch: number) => {
+        let views = whole, rest = branch;
+        if (views.some(({ count }) => count < FEWEST_FOUND)) return;
+        for (let depth = 0; depth < BRANCH_DEPTH; depth++) {
+            const level = rest % (conditions[depth].most + 1);
+            rest = Math.floor(rest / (conditions[depth].most + 1));
+            levels[depth] = level;
+            if (!level) continue;
+            const narrowed = own[depth];
+            if (!views.every((view, month) => narrow(view, narrowed[month], months[month].reached[depth], level, view.orders))) return;
+            views = narrowed;
+        }
+        walk(BRANCH_DEPTH, views);
+    };
 }
 
 function topPicks({ count, stocks, orders }: View, levels: number[], scores: Float64Array, picks: Uint16Array) {
@@ -134,6 +150,7 @@ function distinctRuns(width: number) {
             slots[slot] = ++size;
         },
         size: () => size,
+        from: (start: number) => runs.slice(start * width, size * width),
         change: (run: number, month: number) => runs[run * width + month] / CHANGE_SCALE,
     };
 }
@@ -146,15 +163,17 @@ function marksOf(values: Float64Array) {
     });
 }
 
-export function buildRanks(names: string[], scans: ScanStock[][]): BuildRanks[] {
+export function rankWork(names: string[], scans: ScanStock[][]) {
     const last = scans.length - 1;
     if (last < 1) throw new Error('at least two monthly records are needed');
     const months = Array.from({ length: last }, (_, index) => readMonth(scans, index));
     const kept = PICK_SIZES.map(() => distinctRuns(last)), run = PICK_SIZES.map(() => new Int32Array(last));
     const scores = months.map(({ count }) => new Float64Array(count)), picks = new Uint16Array(MOST_PICKS);
-    eachBuild(months, (views, levels) => {
+    let cost = 0;
+    const walk = branchWalker(months, (views, levels) => {
         for (let month = 0; month < last; month++) {
             const view = views[month], { changes } = months[month];
+            cost += view.count;
             topPicks(view, levels, scores[month], picks);
             let sum = 0, compared = 0, at = 0;
             for (let slot = 0; slot < PICK_SIZES.length; slot++) {
@@ -169,7 +188,7 @@ export function buildRanks(names: string[], scans: ScanStock[][]): BuildRanks[] 
     });
 
     const spans = months.flatMap((_, from) => [...new Set([from + 1, last])].map(to => ({ from, to })));
-    return PICK_SIZES.map((size, slot) => {
+    const ranks = (): BuildRanks[] => PICK_SIZES.map((size, slot) => {
         const builds = kept[slot].size();
         if (!builds) throw new Error(`no builds to rank for ${size} picks`);
         const periods = spans.map(({ from, to }) => ({
@@ -183,4 +202,26 @@ export function buildRanks(names: string[], scans: ScanStock[][]): BuildRanks[] 
         }));
         return { size, builds, periods };
     });
+    return {
+        width: last,
+        visit(branch: number) {
+            const before = cost;
+            walk(branch);
+            return cost - before;
+        },
+        found: () => kept.map(({ size }) => size()),
+        runsFrom: (slot: number, start: number) => kept[slot].from(start),
+        restore(slot: number, runs: Int32Array) {
+            for (let at = 0; at < runs.length; at += last) kept[slot].add(runs.subarray(at, at + last));
+        },
+        ranks,
+    };
+}
+
+export type RankWork = ReturnType<typeof rankWork>;
+
+export function buildRanks(names: string[], scans: ScanStock[][]): BuildRanks[] {
+    const work = rankWork(names, scans);
+    for (let branch = 0; branch < BRANCHES; branch++) work.visit(branch);
+    return work.ranks();
 }
