@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { screenerRisks } from '@/app/(screener)/screener/risk';
-import { applyFilters, GROUP_DEFAULTS, type ScreenerFilters } from '@/app/(screener)/screener/filters';
+import { applyFilters } from '@/app/(screener)/screener/filters';
+import { emptyFilters } from './screener-empty-filters.ts';
 
 const annual = (values: unknown[], years = [2025, 2024, 2023]) => values.map((value, i) => ({ fiscal_year: years[i], value }));
 const us = (over = {}) => ({ country: 'US', scan_date: '20261117', market_cap: 100_000_000, ...over });
@@ -38,7 +39,7 @@ test('지속 소진: 최근 3개 연도 연속 음수만 판별하고 누락·�
 });
 
 test('위험 제외는 확인된 대상만 제거하고 미확인과 해제 상태를 보존한다', () => {
-    const filters = { ...Object.assign({}, ...Object.values(GROUP_DEFAULTS)), country: 'US', strategies: new Set(), q: '' } as ScreenerFilters;
+    const filters = emptyFilters('US');
     const unknown = us({ ticker: 'UNKNOWN' });
     const china = us({ ticker: 'CN', headquarters_country: 'CN' });
     const liquid = us({ ticker: 'LIQ', acml_tr_pbmn: 1_000_000 });

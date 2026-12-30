@@ -23,7 +23,7 @@ export function screenerReturnPath(value: string | null) {
     if (!value?.startsWith("/screener")) return null;
     try {
         const url = new URL(value, "https://idiotquant.local");
-        return (url.pathname === "/screener" || url.pathname === "/screener/legacy") ? `${url.pathname}${url.search}` : null;
+        return url.pathname === "/screener" ? `${url.pathname}${url.search}` : null;
     } catch { return null; }
 }
 
@@ -51,9 +51,4 @@ export function comparisonHref(country: "KR" | "US", tickers: string[], date: st
     const params = new URLSearchParams({ country, tickers: [...new Set(tickers)].join(","), date: comparisonDate });
     if (request) params.set('request', request);
     return `/compare?${params}`;
-}
-
-export function toggleComparisonSelection(current: string[], ticker: string, limit: number) {
-    return current.includes(ticker) ? current.filter(value => value !== ticker)
-        : current.length < limit ? [...current, ticker] : current;
 }

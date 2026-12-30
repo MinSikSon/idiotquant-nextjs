@@ -22,11 +22,14 @@ export default auth((req: any) => {
         return NextResponse.redirect(new URL("/screener", req.nextUrl));
     }
 
+    if (path === "/screener/legacy") {
+        return NextResponse.redirect(new URL(`/screener${req.nextUrl.search}`, req.nextUrl));
+    }
+
     const isAdminOnly =
         path.startsWith("/admin") ||
         path.startsWith("/balance") ||
-        path === "/compare" ||
-        path === "/screener/legacy";
+        path === "/compare";
     if (isAdminOnly) {
         if (!isLoggedIn) return Response.redirect(new URL("/login", req.nextUrl));
         if (!isAdmin) return Response.redirect(new URL("/", req.nextUrl));

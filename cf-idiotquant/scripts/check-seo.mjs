@@ -31,7 +31,7 @@ for (const agent of ['Googlebot', 'OAI-SearchBot']) {
         assert.ok(text.includes(item.name), `help: visible question ${item.name}`);
         assert.ok(text.includes(item.acceptedAnswer.text), `help: visible answer ${item.name}`);
       }
-      for (const href of [...Object.values(helpLinks).slice(1), '/help#screener-legacy']) {
+      for (const href of Object.values(helpLinks).slice(1)) {
         assert.ok(body.includes(`id="${href.split('#')[1]}"`), `help: target for ${href}`);
       }
       assert.ok(!body.includes('id="compare"'), 'help: compare requires admin access');
