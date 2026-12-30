@@ -69,3 +69,14 @@ CREATE TABLE IF NOT EXISTS watchlist_reviews (
     items_json TEXT NOT NULL,
     confirmed_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS build_ranks (
+    country TEXT NOT NULL,
+    as_of TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    from_month TEXT NOT NULL,
+    to_month TEXT NOT NULL,
+    builds INTEGER NOT NULL,
+    everyone REAL NOT NULL,
+    marks TEXT NOT NULL,
+    PRIMARY KEY (country, as_of, size, from_month, to_month)
+);
