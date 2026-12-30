@@ -6,8 +6,8 @@ import { ChevronDown } from "lucide-react";
 import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Locale } from "@/i18n/locales";
 import {
-  assetChange, assetPoints, axisDates, combineMarkets, coversRange, getAssetAccounts, getAssetHistory, marketToday, stepAssetBackfill, withCurrent,
-  type AssetAccount, type AssetMarket, type AssetMode, type AssetPoint, type AssetRecord,
+  assetChange, assetPoints, axisDates, combineMarkets, coversRange, getAssetAccounts, getAssetHistory, getCurrentAssetSnapshot, marketToday, stepAssetBackfill, withCurrent,
+  type AssetAccount, type AssetMarket, type AssetMode, type AssetPoint, type AssetRecord, type AssetSnapshot,
 } from "@/lib/features/capital/assetHistory";
 import { cn } from "@/lib/utils";
 import { useRoundedWon } from "./money";
@@ -31,6 +31,7 @@ export default function AssetHistoryCard({ country, account, total, mobile, memb
   const [combined, setCombined] = useState(false);
   const [mode, setMode] = useState<AssetMode>("day");
   const [histories, setHistories] = useState<Partial<Record<AssetMarket, AssetRecord[]>>>({});
+  const [current, setCurrent] = useState<AssetSnapshot | null>(null);
   const [accounts, setAccounts] = useState<AssetAccount[]>([]);
   const [failed, setFailed] = useState(false);
   const [filling, setFilling] = useState<Filling | null>(null);
@@ -56,9 +57,24 @@ export default function AssetHistoryCard({ country, account, total, mobile, memb
     return () => controller.abort();
   }, [account, country, load]);
 
+  useEffect(() => {
+    if (!account || !open || !combined) return;
+    const controller = new AbortController();
+    void getCurrentAssetSnapshot(account, controller.signal).then(snapshot => {
+      if (!controller.signal.aborted) setCurrent(snapshot);
+    });
+    return () => controller.abort();
+  }, [account, open, combined]);
+
   function toggle() {
     setOpen(!open);
+    if (!open) setCurrent(null);
     if (!open && lifetime.current && !filling) void loadDetails(lifetime.current.signal);
+  }
+
+  function selectScope(value: boolean) {
+    if (value !== combined) setCurrent(null);
+    setCombined(value);
   }
 
   async function fillPast() {
@@ -86,9 +102,7 @@ export default function AssetHistoryCard({ country, account, total, mobile, memb
 
   const own = histories[country];
   const records = own && withCurrent(own, marketToday(country), total);
-  const shown = !combined ? records : records && combineMarkets(
-    country === "KR" ? records : histories.KR ?? [], country === "US" ? records : histories.US ?? [],
-  );
+  const shown = combined ? combineMarkets(histories.KR ?? [], histories.US ?? [], current) : records;
   const points = shown ? assetPoints(shown, mode, mobile ? 6 : 12) : [];
   const change = assetChange(points);
   const hasEstimate = points.some(point => point.estimated);
@@ -142,7 +156,7 @@ export default function AssetHistoryCard({ country, account, total, mobile, memb
       {open && <div id={panelId}>
         <div className={cn(styles.toolbar, styles.historyScope)}>
           <div className={styles.underline} role="group" aria-label={t("scope")}>
-            {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={combined === value} onClick={() => setCombined(value)}>{t(value ? "both" : country)}</button>)}
+            {[false, true].map(value => <button key={String(value)} type="button" aria-pressed={combined === value} onClick={() => selectScope(value)}>{t(value ? "both" : country)}</button>)}
           </div>
           <small className={styles.historyBasis}>{t(country === "US" && !combined ? "basisUs" : "basis")}</small>
         </div>

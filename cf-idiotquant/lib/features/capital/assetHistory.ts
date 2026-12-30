@@ -3,6 +3,7 @@ import { numericValue } from "./tradingSummary";
 
 export type AssetMarket = "KR" | "US";
 export type AssetParts = Record<AssetMarket, number>;
+export type AssetSnapshot = { date: string; parts: AssetParts };
 export type AssetRecord = { date: string; total_krw: number; estimated: boolean; parts?: AssetParts };
 export type AssetMode = "day" | "month" | "all";
 export type AssetAccount = { account: string; country: AssetMarket; since: string | null; filled: boolean };
@@ -15,19 +16,23 @@ export function marketToday(country: AssetMarket, at = Date.now()) {
 }
 
 export function withCurrent(records: AssetRecord[], today: string, total: number | null): AssetRecord[] {
-  if (!total) return records;
+  if (total === null || !Number.isFinite(total)) return records;
   return [...records.filter(record => record.date < today), { date: today, total_krw: Math.round(total), estimated: false }];
 }
 
-export function combineMarkets(kr: AssetRecord[], us: AssetRecord[]): AssetRecord[] {
-  if (!kr.length || !us.length) return [];
+export function combineMarkets(kr: AssetRecord[], us: AssetRecord[], current: AssetSnapshot | null = null): AssetRecord[] {
   const byDate = { KR: new Map(kr.map(record => [record.date, record])), US: new Map(us.map(record => [record.date, record])) };
-  const start = kr[0].date > us[0].date ? kr[0].date : us[0].date;
   const latest: Partial<Record<AssetMarket, AssetRecord>> = {};
-  return [...new Set([...byDate.KR.keys(), ...byDate.US.keys()])].sort().flatMap(date => {
+  const dates = new Set([...byDate.KR.keys(), ...byDate.US.keys()]);
+  if (current) dates.add(current.date);
+  return [...dates].sort().flatMap(date => {
     latest.KR = byDate.KR.get(date) ?? latest.KR;
     latest.US = byDate.US.get(date) ?? latest.US;
-    if (date < start || !latest.KR || !latest.US) return [];
+    if (current?.date === date) {
+      const { parts } = current;
+      return [{ date, total_krw: parts.KR + parts.US, estimated: false, parts }];
+    }
+    if (!latest.KR || !latest.US) return [];
     return [{
       date,
       total_krw: latest.KR.total_krw + latest.US.total_krw,
@@ -98,6 +103,14 @@ export async function getAssetHistory(country: AssetMarket, account: string, sig
 export async function getAssetAccounts(signal: AbortSignal) {
   const result = await apiRequest("/trading/asset-history", { signal });
   return result.success === true && Array.isArray(result.data) ? result.data as AssetAccount[] : null;
+}
+
+export async function getCurrentAssetSnapshot(account: string, signal: AbortSignal): Promise<AssetSnapshot | null> {
+  const result = await apiRequest(`/trading/asset-history?${new URLSearchParams({ account, live: "1" })}`, { signal });
+  const { date, parts } = result.data ?? {};
+  if (result.success !== true || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(parts?.KR) || !Number.isFinite(parts?.US)) return null;
+  return { date, parts };
 }
 
 export async function stepAssetBackfill(country: AssetMarket, account: string, signal: AbortSignal) {

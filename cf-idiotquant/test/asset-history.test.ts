@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assetChange, assetPoints, axisDates, combineMarkets, coversRange, marketToday, usAssetTotal, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
+import { assetChange, assetPoints, axisDates, combineMarkets, coversRange, getCurrentAssetSnapshot, marketToday, usAssetTotal, withCurrent, type AssetRecord } from "@/lib/features/capital/assetHistory";
 
 const record = (date: string, total_krw: number, estimated = false): AssetRecord => ({ date, total_krw, estimated });
 
@@ -70,6 +70,33 @@ test("통합은 두 시장 기록이 모두 있는 날부터 더하고 쉬는 �
 
 test("한 시장 기록만 있으면 통합 총액을 만들지 않는다", () => {
   assert.deepEqual(combineMarkets([record("2026-12-01", 100)], []), []);
+});
+
+test("합산 최신값은 같은 시점에 조회한 두 잔고로 오늘 기록만 교체한다", () => {
+  const kr = [record("2026-12-29", 10_000_000), record("2026-12-30", 10_200_000)];
+  const us = [record("2026-12-29", 5_000_000)];
+  const current = { date: "2026-12-30", parts: { KR: 10_300_000, US: 5_100_000 } };
+  const points = assetPoints(combineMarkets(kr, us, current), "day");
+  assert.deepEqual(points.map(({ date, total }) => [date, total]), [
+    ["2026-12-29", 15_000_000], ["2026-12-30", 15_400_000],
+  ]);
+  assert.deepEqual(points.at(-1)?.parts, current.parts);
+});
+
+test("두 잔고를 함께 확인하지 못하면 저장된 합산 기록을 쓴다", async t => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ success: true, data: { date: "2026-12-30", parts: { KR: 10_300_000 } } }));
+  const current = await getCurrentAssetSnapshot("account-1", new AbortController().signal);
+  assert.equal(current, null);
+  const kr = [record("2026-12-29", 10_000_000), record("2026-12-30", 10_200_000)];
+  const us = [record("2026-12-29", 5_000_000)];
+  assert.equal(combineMarkets(kr, us, current).at(-1)?.total_krw, 15_200_000);
+});
+
+test("실제로 0원이 된 잔고는 오늘 기록에 반영한다", () => {
+  const records = [record("2026-12-29", 100)];
+  assert.deepEqual(withCurrent(records, "2026-12-30", 0).at(-1), record("2026-12-30", 0));
+  assert.equal(withCurrent(records, "2026-12-30", NaN), records);
 });
 
 test("3년 보기는 모든 날을 쓰고 날짜축에 해가 바뀐 날을 보인다", () => {
