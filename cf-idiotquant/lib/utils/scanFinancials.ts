@@ -9,7 +9,7 @@ export const isUsScanStock = (item: Record<string, any>): boolean =>
 
 export function profitableScanStock(item: Record<string, any>): boolean {
     const income = finiteNumber(item.net_income);
-    if (isUsScanStock(item) && income !== null) return income > 0;
+    if (isUsScanStock(item)) return income !== null && income > 0;
     return (finiteNumber(item.eps) ?? 0) > 0;
 }
 
