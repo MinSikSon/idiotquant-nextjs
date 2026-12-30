@@ -1,6 +1,6 @@
 # 투자 빌드
 
-투자 빌드는 스크리너 필터를 스킬 트리로 고르는 기능이다. 사용자는 포인트 10개를 스킬 11개에 나눠 찍는다. 찍은 레벨은 기존 스크리너 필터값으로 바뀐다. 같은 빌드를 스크리너와 무료 종목 메일(`/mailing`)이 함께 쓴다.
+투자 빌드는 스크리너 필터를 스킬 트리로 고르는 기능이다. 사용자는 포인트 10개를 스킬 11개에 나눠 찍는다. 찍은 레벨은 `ScreenerFilters` 값으로 바뀐다. 같은 빌드를 스크리너와 무료 종목 메일(`/mailing`)이 함께 쓴다.
 
 화면 규칙은 [반복 UI 수정 방지 규칙](ui-request-rules.md)의 투자 빌드 항목에 있다.
 
@@ -11,7 +11,7 @@
 - `Build`는 `Record<SkillId, number>`다. 값은 스킬마다 찍은 레벨이고, 0은 찍지 않았다는 뜻이다.
 - `SKILLS` 배열이 스킬의 정의이자 순서다. 이 순서가 저장 형식의 자리 순서다.
 - `BUILD_POINTS = 10`이 포인트 한도다.
-- 레벨의 `patch`는 `ScreenerFilters`의 일부다. 레벨 값은 상세 필터의 프리셋과 같다. 그래서 빌드를 적용한 뒤 상세 필터를 열어도 같은 칩이 켜져 있다.
+- 레벨의 `patch`는 `ScreenerFilters`의 일부다.
 
 ## 스킬
 
@@ -75,7 +75,6 @@
 
 | 쓰는 곳 | `countFor`가 세는 방법 | 적용 버튼 |
 | --- | --- | --- |
-| 스크리너 `ScreenerScreen.tsx` | 받아 둔 스캔 목록에 `applyFilters(baseList, { ...filters, ...buildFilters(build, country) })` | `이 빌드로 발굴`. 기존 필터 상태로 옮기고 목록으로 돌아간다. |
 | 메일 설정 `app/(profile)/mailing/MemberMailingSettings.tsx` | `/api/mailing-preview`가 `buildVariants` 전체를 세어 준 값 | `빌드 적용`. 설정 폼을 제출한다. 후보 수를 누르면 내일 받을 메일을 연다(모바일 시트, 데스크톱 옆 칸). |
 
 사용법 안내는 처음 한 번 자동으로 열린다. 본 적이 있는지는 `localStorage`에 둔다. 다시 보기 메뉴는 없다.
@@ -116,7 +115,7 @@
 
 자릿수가 바뀌면 이전에 공유한 스크리너 링크는 열리지 않는다. `readBuildDigits`가 길이가 다른 코드를 버린다.
 
-새 스킬의 필터는 `ScreenerFilters`에 먼저 있어야 한다. `BuildFilters`, `BUILD_OFF`, 상세 필터 화면에도 같은 필터를 넣는다. `excludeOutliers`를 넣은 커밋이 예시다.
+새 스킬의 필터는 `ScreenerFilters`에 먼저 있어야 한다. `BuildFilters`, `BUILD_OFF`에도 같은 필터를 넣는다. `excludeOutliers`를 넣은 커밋이 예시다.
 
 ## 원정과 빌드 지도의 경계
 

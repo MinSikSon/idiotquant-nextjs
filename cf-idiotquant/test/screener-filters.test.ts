@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { applyFilters, parseIncomeTaxBound, sortList, roeOf, grahamOk, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
+import { applyFilters, sortList, roeOf, marketOf, sectorOf, isPreferredStock, resolveStrategies, safeNum, type ScreenerFilters } from "@/app/(screener)/screener/filters";
 
 import { MAILING_PICKS_PER_MARKET, filterMailingScan, loadMailingScan, mailingPicks } from "@/lib/server/mailingScan";
 import { EMPTY_BUILD, readBuildDigits, type Build } from "@/app/(screener)/screener/build";
@@ -75,14 +75,7 @@ test("safeNum 은 숫자가 아닌 값을 0 으로 — 필터가 NaN 으로 무�
     }
 });
 
-test("그레이엄 수 — PER × PBR < 22.5, 음수는 통과시키지 않는다 · 시장 이름을 한 가지 표기로 모은다", () => {
-    {
-        assert.equal(grahamOk({ per: 10, pbr: 2 }), true);
-        assert.equal(grahamOk({ per: 10, pbr: 3 }), false);
-        assert.equal(grahamOk({ per: -5, pbr: 1 }), false);
-        assert.equal(grahamOk({ per: 10, pbr: 0 }), false);
-    }
-
+test("시장 이름을 한 가지 표기로 모은다", () => {
     {
         assert.equal(marketOf({ market: "코스닥" }), "KOSDAQ");
         assert.equal(marketOf({ market: "KOSDAQ GLOBAL" }), "KOSDAQ");
@@ -298,12 +291,6 @@ test('법인세 금액 범위는 0·음수를 포함하고 미수집 종목은 �
 test('미국 법인세 필터 단위는 백만 달러이다', () => {
     const list = [{ name: '경계', income_tax: 2_500_000 }, { name: '초과', income_tax: 3_000_000 }, { name: '누락' }];
     assert.deepEqual(names(applyFilters(list, none({ country: 'US', minIncomeTax: 2.5, maxIncomeTax: 2.5 }))), ['경계']);
-});
-
-test('법인세 입력·URL 복원은 0과 음수를 보존하고 빈 값은 해제한다', () => {
-    assert.equal(parseIncomeTaxBound('0'), 0);
-    assert.equal(parseIncomeTaxBound('-1.5'), -1.5);
-    for (const raw of [null, undefined, '', ' ', 'NaN', 'Infinity']) assert.equal(parseIncomeTaxBound(raw), null);
 });
 
 test("member mail picks are written in the subscriber's language", () => {

@@ -12,14 +12,9 @@ const relatedTools = ['quant', 'screener', 'analyze', 'calculator'] as const;
 
 function questionsByTopic(messages: ReturnType<typeof serverMessages>): Record<HelpTopic, FaqItem[]> {
   const { faq, discovery } = messages;
-  const screener = ([0, 1, 2, 3] as const).map(index => ({
-    q: faq[`screenerQ${index}`],
-    a: faq[`screenerA${index}`],
-  }));
   return {
     analyze: ([0, 1, 2, 3] as const).map(index => ({ q: faq[`q${index}`], a: faq[`a${index}`] })),
-    screener: [{ q: discovery.faqBuildQuestion, a: discovery.faqBuildAnswer }, screener[2], { q: discovery.faqResultsQuestion, a: screener[3].a }],
-    'screener-legacy': screener,
+    screener: [{ q: discovery.faqBuildQuestion, a: discovery.faqBuildAnswer }, { q: faq.screenerQ2, a: faq.screenerA2 }, { q: discovery.faqResultsQuestion, a: faq.screenerA3 }],
     compare: faqFromMessages(messages, 'compare'),
     calculator: faqFromMessages(messages, 'calculator'),
     quant: faqFromMessages(messages, 'quant'),
@@ -35,7 +30,7 @@ export default async function HelpPage() {
   const [session, locale, t] = await Promise.all([auth(), getLocale(), getTranslations('faq')]);
   const language = locale as Locale;
   const questions = questionsByTopic(serverMessages(language));
-  const publicTopics = topics.filter(topic => topic !== 'compare' && topic !== 'screener-legacy');
+  const publicTopics = topics.filter(topic => topic !== 'compare');
   const role = (session?.user as { role?: string } | undefined)?.role;
   const visibleTopics = role === 'admin' ? topics : publicTopics;
   const publicQuestions = new Map(publicTopics.flatMap(topic => questions[topic]).map(item => [item.q, item]));

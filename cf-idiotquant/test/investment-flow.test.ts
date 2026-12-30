@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analysisHref, comparisonHref, completeWatchRequest, matchesWatchStock, readPendingWatch, screenerReturnPath, toggleComparisonSelection } from '@/lib/investmentFlow';
+import { analysisHref, comparisonHref, completeWatchRequest, matchesWatchStock, readPendingWatch, screenerReturnPath } from '@/lib/investmentFlow';
 import { localToday } from '@/lib/features/compare/dates';
 
 test('비교 버튼의 새 요청을 링크에 보존하고 미래 수집일은 오늘로 보정한다', () => {
@@ -46,14 +46,8 @@ test('기존 관심종목은 코드·이름으로 확인하고 국가가 다른 
     assert.equal(matchesWatchStock({ ticker: 'aapl', is_us: 1 }, { ticker: 'AAPL', name: 'Apple', isUs: true }), true);
 });
 
-test('선택 비교는 한도를 지키고 해제 후 다른 종목을 추가할 수 있다', () => {
-    let selected = ['AAPL', 'MSFT'];
-    selected = toggleComparisonSelection(selected, 'NVDA', 2);
-    assert.deepEqual(selected, ['AAPL', 'MSFT']);
-    selected = toggleComparisonSelection(selected, 'AAPL', 2);
-    selected = toggleComparisonSelection(selected, 'NVDA', 2);
-    assert.deepEqual(selected, ['MSFT', 'NVDA']);
-    const url = new URL(comparisonHref('US', [...selected, 'MSFT'], '2026-11-08'), 'https://idiotquant.local');
+test('비교 주소는 겹친 종목을 한 번만 담고 날짜를 붙여 쓴다', () => {
+    const url = new URL(comparisonHref('US', ['MSFT', 'NVDA', 'MSFT'], '2026-11-08'), 'https://idiotquant.local');
     assert.equal(url.searchParams.get('date'), '20261108');
     assert.equal(url.searchParams.get('tickers'), 'MSFT,NVDA');
     assert.equal(url.searchParams.get('country'), 'US');

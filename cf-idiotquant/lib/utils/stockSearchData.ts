@@ -1,4 +1,4 @@
-import { buildStockDirectory, type StaticStockData } from './stockSearchDirectory';
+import type { StaticStockData } from './stockSearchDirectory';
 import type { StockSearchName } from './stockSuggestions';
 
 export type { StaticStockData } from './stockSearchDirectory';
@@ -37,6 +37,7 @@ export const loadStaticStockData = (): Promise<StaticStockData> => {
 
   loadFailed = false;
   staticDataPromise = Promise.all([
+    import('./stockSearchDirectory'),
     loadUsStockNames(),
     import('@/public/data/validCorpCodeArray.json'),
     import('@/public/data/validCorpNameArray.json'),
@@ -44,7 +45,7 @@ export const loadStaticStockData = (): Promise<StaticStockData> => {
     fetch('/api/proxy/ticker-map?source=overrides&country=all&limit=500')
       .then(r => r.json())
       .catch(() => ({ success: false, data: [] })),
-  ]).then(([usNames, corpCode, corpName, corpCodeData, overrides]) => {
+  ]).then(([{ buildStockDirectory }, usNames, corpCode, corpName, corpCodeData, overrides]) => {
     cachedStaticData = buildStockDirectory(usNames, corpCode.default, corpName.default, corpCodeData.default, overrides.data ?? []);
     for (const listener of listeners) listener();
     return cachedStaticData;

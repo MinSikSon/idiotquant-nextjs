@@ -1,12 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Line, LineChart, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatGrowth, type DollarHistory, type DollarRates, type MoneyGrowth, type MoneySupply } from "./marketData";
+import { shortTime, type Point } from "./chartPoint";
 import styles from "./marketIndicators.module.css";
 
-type Point = { time: string; value: number; amount?: number };
+const MarketChart = dynamic(() => import("./MarketChart"), { ssr: false });
+
 type Period = "y1" | "y3" | "y10" | "all";
 type Chart = {
     caption: string;
@@ -39,10 +41,6 @@ function since(points: Point[], years: number) {
     return points.filter(({ time }) => time > start);
 }
 
-function shortTime(time: string) {
-    return time.slice(2).replaceAll("-", ".");
-}
-
 function extremes(points: Point[]) {
     return points.reduce(({ high, low }, point) => ({
         high: point.value > high.value ? point : high,
@@ -61,6 +59,7 @@ export default function MarketChartDialog({ dollars, history, supply, children }
     const [tab, setTab] = useState<typeof tabs[number]>("fx");
     const [period, setPeriod] = useState<Period>("y3");
     const [base, setBase] = useState<string | null>(null);
+    const [opened, setOpened] = useState(false);
     const close = () => dialog.current?.close();
 
     const growthChart = (code: "kr" | "us", series: MoneyGrowth[]): Chart | null => {
@@ -109,7 +108,7 @@ export default function MarketChartDialog({ dollars, history, supply, children }
 
     return <>
         <button type="button" className={styles.open} aria-haspopup="dialog" aria-label={t("openChart")}
-            onClick={() => dialog.current?.showModal()}>
+            onClick={() => { setOpened(true); dialog.current?.showModal(); }}>
             {children}
         </button>
         <dialog ref={dialog} className={styles.dialog} aria-labelledby="market-chart-title"
@@ -139,24 +138,8 @@ export default function MarketChartDialog({ dollars, history, supply, children }
                     </div>
                     {points.length ? <>
                         <div className={styles.chart}>
-                            <ResponsiveContainer width="100%" height={200}>
-                                <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-                                    style={baseline ? { cursor: "pointer" } : undefined}
-                                    onClick={baseline ? ({ activeLabel }) => { if (activeLabel) setBase(activeLabel); } : undefined}>
-                                    <XAxis dataKey="time" tickFormatter={(time: string) => shortTime(time.slice(0, 7))} minTickGap={28} tickLine={false} axisLine={false} />
-                                    <YAxis width={44} domain={["auto", "auto"]} tickFormatter={chart.tick} tickLine={false} axisLine={false} />
-                                    <ReferenceLine y={chart.reference.y} {...chart.reference.dashed
-                                        ? { stroke: "var(--service-action)", strokeDasharray: "3 3" }
-                                        : { stroke: "currentColor", strokeOpacity: 0.45 }} />
-                                    {baseline && latest && <>
-                                        <ReferenceArea x1={baseline.time} x2={latest.time} fill="var(--service-action)" fillOpacity={0.1} stroke="none" />
-                                        <ReferenceLine x={baseline.time} stroke="var(--service-action)" strokeDasharray="3 3" />
-                                        <ReferenceDot x={baseline.time} y={baseline.value} r={4} fill="var(--service-action)" stroke="none" />
-                                    </>}
-                                    <Tooltip formatter={(value) => [chart.format(Number(value)), t(tab === "fx" ? "usdKrw" : "yoy")]} />
-                                    <Line type="monotone" dataKey="value" stroke="currentColor" strokeWidth={1.6} dot={false} isAnimationActive={false} />
-                                </LineChart>
-                            </ResponsiveContainer>
+                            {opened && <MarketChart points={points} baseline={baseline} latest={latest} reference={chart.reference}
+                                tick={chart.tick} format={chart.format} label={t(tab === "fx" ? "usdKrw" : "yoy")} onSelect={setBase} />}
                         </div>
                         <p className={styles.stats}>
                             <span className={styles.label}>{t("high")}</span> <b>{chart.format(high.value)}</b> {shortTime(high.time)}

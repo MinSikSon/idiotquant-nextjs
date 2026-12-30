@@ -23,7 +23,6 @@ export const ADMIN_GROUPS: readonly { id: AdminGroupId; pages: readonly AdminPag
 export const ADMIN_SHORTCUTS = [
     { id: "portfolio", href: "/balance" },
     { id: "compare", href: "/compare" },
-    { id: "legacyScreener", href: "/screener/legacy" },
     { id: "paddleTest", href: "/admin/billing/paddle" },
 ] as const;
 
