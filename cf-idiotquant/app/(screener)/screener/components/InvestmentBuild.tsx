@@ -98,7 +98,7 @@ type Drop = DroppedStocks & { id: ConditionId; level: number; left: number | nul
 const DROP_SHOWN_MS = 3000;
 
 export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBuildChange, onSharePathChange,
-    applyLabel, applyState, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingHead, pendingBar }: {
+    applyLabel, applyState, barExtra, countLabel, marketCountFor, droppedFor, keystone, onCountsClick, countsLabel, countCap, points = BUILD_POINTS, pointsDetail, onShare, guideEveryVisit = false, activation, editor, map, pendingLeft, conditions, stocks, pendingCard }: {
     country: 'KR' | 'US';
     initialBuild: Build;
     countFor: (build: Build, full?: ConditionId) => number | null;
@@ -125,8 +125,7 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
     pendingLeft?: number;
     conditions?: ReactNode;
     stocks?: ReactNode;
-    pendingHead?: ReactNode;
-    pendingBar?: ReactNode;
+    pendingCard?: ReactNode;
 }) {
     const defaults = useTranslations('investmentBuild');
     const t = editor?.translate ?? (defaults as unknown as BuildTranslate);
@@ -392,8 +391,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
         </>}
 
         {overBudget && !editor?.earnedPoints && <p className={styles.overBudget} role="status">{t('overBudget', { points: spent - points })}</p>}
-        <div ref={!map && guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingHead || undefined} role={pendingHead ? 'group' : undefined} aria-labelledby={pendingHead ? 'land-title' : undefined} className={`${styles.result} ${pendingHead ? land.panel : ''} ${spot(2) ?? ''}`}>
-            {pendingHead}
+        <div ref={!map && guideStep === 2 ? scrollToSpot : undefined} data-map-cover={!!map || undefined} data-docked={!!pendingCard || undefined} role={pendingCard ? 'group' : undefined} aria-labelledby={pendingCard ? 'land-title' : undefined} className={`${styles.result} ${spot(2) ?? ''}`}>
+            {pendingCard}
             <div className={map ? `${styles.summary} ${land.panel}` : styles.summary}>
                 <span className={styles.label}>{t(map ? 'myConditions' : 'buildName')}</span>
                 <strong className={styles.buildName}>{buildName}</strong>
@@ -405,8 +404,8 @@ export function InvestmentBuild({ country, initialBuild, countFor, onApply, onBu
                     </li>)}
                 </ol>}
             </div>
-            {stocks}
-            {pendingHead ? pendingBar : <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
+            {!pendingCard && stocks}
+            {!pendingCard && <div className={map ? `${styles.bar} ${land.panel}` : styles.bar}>
                 {barExtra}
                 {onCountsClick
                     ? <button type="button" aria-label={countsLabel} className={styles.countsButton} onClick={onCountsClick}>{counts}<ChevronRight aria-hidden="true" size={16} /></button>

@@ -5,7 +5,6 @@ import { useLocale } from 'next-intl';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { BuildTranslate } from '../buildWords';
 import type { RankMove } from '../rankRace';
-import type { CountChange } from './DiscoveryEditor';
 import land from './land.module.css';
 import styles from './stockTable.module.css';
 
@@ -44,14 +43,11 @@ export function StockTable({ t, market: { country, stocks, moves }, onOpen }: { 
     </div>;
 }
 
-const CHANGES_SHOWN = 3;
-
-export function LiveStocks({ t, markets, size, disabled, changes, onOpen, onShowAll }: {
+export function LiveStocks({ t, markets, size, disabled, onOpen, onShowAll }: {
     t: BuildTranslate;
     markets: PreviewMarket[];
     size: number;
     disabled: boolean;
-    changes: CountChange[] | null;
     onOpen: OpenStock;
     onShowAll: (country: PreviewMarket['country']) => void;
 }) {
@@ -59,19 +55,9 @@ export function LiveStocks({ t, markets, size, disabled, changes, onOpen, onShow
     const [chosen, setChosen] = useState(markets[0].country);
     const [open, setOpen] = useState(false);
     const market = markets.find(item => item.country === chosen) ?? markets[0];
-    const top = { ...market, stocks: market.stocks.slice(0, changes ? CHANGES_SHOWN : size) };
+    const top = { ...market, stocks: market.stocks.slice(0, size) };
     const count = top.stocks.length;
     const totalOf = ({ total }: PreviewMarket) => total === null ? '—' : total.toLocaleString(locale);
-    if (changes) return (changes.length > 1 || changes.length > 0 && market.replacing) && <section className={styles.live} aria-label={t('previewAfter')}>
-        {changes.length > 1 && <div role="group" aria-label={t('stockMarket')} className={styles.changes}>{changes.map(({ label, before, after }) => {
-            const words = <>{label} {before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: after })}</b></>;
-            const target = markets.find(item => item.label === label);
-            return target
-                ? <button key={label} type="button" aria-pressed={target === market} onClick={() => setChosen(target.country)}>{words}</button>
-                : <p key={label} aria-live="polite">{words}</p>;
-        })}</div>}
-        {market.replacing && (count > 0 ? <StockTable t={t} market={top} onOpen={onOpen} /> : <p className={styles.empty}>{t('previewEmpty')}</p>)}
-    </section>;
     if (!open) return <button type="button" aria-expanded={false} data-guide-result className={`tabular-nums ${land.woodKey} ${styles.peek}`} onClick={() => setOpen(true)}>
         {markets.length > 1 ? markets.map(item => `${item.label} ${totalOf(item)}`).join(' · ') : t('livePeek', { count: totalOf(market) })}
         <ChevronUp size={18} aria-hidden="true" />
