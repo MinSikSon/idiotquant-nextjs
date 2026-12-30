@@ -1,7 +1,7 @@
 import { discoveryRecipeFor, KEYSTONES, readDiscoveryCode, recipeConditions, type DiscoveryRecipe } from "@/app/(screener)/screener/discovery";
 import type { ConditionId } from "@/app/(screener)/screener/build";
 import { buildWords } from "@/app/(screener)/screener/buildWords";
-import { lastScanDay, meanChange, MOST_PICKS, PAST_MONTHS, pastChange, pastPrices, type RecordedStop, type ScanStock } from "@/lib/pastTrip";
+import { LATER_MONTHS, lastScanDay, meanChange, MOST_PICKS, PAST_MONTHS, pastChange, pastOutcome, pastPrices, type RecordedStop, type ScanStock } from "@/lib/pastTrip";
 import { discoveryTranslator, loadMailingScan, screenerMailingPicks, type MailingLocale } from "@/lib/server/mailingScan";
 import { sharedRows } from "@/lib/server/sharedRows";
 
@@ -38,21 +38,32 @@ export function unrecordedConditions(rows: ScanStock[], recipe: DiscoveryRecipe,
     return recipe.keystone && !recorded(KEYSTONES[recipe.keystone].boost) ? [t(`keystones.${recipe.keystone}.name`), ...missing] : missing;
 }
 
-export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], latest: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale): RecordedStop | null {
+const byTicker = (rows: ScanStock[]) => new Map(rows.map(row => [String(row.ticker), row]));
+type Around = { previous: ScanStock[]; laters: ScanStock[][] };
+
+export function visitMonth(month: string, before: ScanStock[], after: ScanStock[], latest: ScanStock[], saved: DiscoveryRecipe, locale: MailingLocale, around: Around = { previous: [], laters: [] }): RecordedStop | null {
     const recipe = discoveryRecipeFor("KR", saved), from = lastScanDay(before), to = lastScanDay(after);
     if (!from || to <= from) return null;
     const missing = unrecordedConditions(before, recipe, locale);
     if (missing.length) return { month, from, to, kind: "skipped", missing };
-    const now = new Map(before.map(row => [String(row.ticker), row])), later = new Map(after.map(row => [String(row.ticker), row]));
-    const latestOf = new Map(latest.map(row => [String(row.ticker), row]));
+    const now = byTicker(before), later = byTicker(after), latestOf = byTicker(latest);
+    const previous = byTicker(around.previous), laters = around.laters.map(byTicker);
+    const outcomeOf = (ticker: string) => pastOutcome(now.get(ticker)!, later.get(ticker), previous.get(ticker), laters.map(rows => rows.get(ticker)));
     const { count, stocks } = screenerMailingPicks(before, "KR", recipe, locale, MOST_PICKS);
-    const picks = stocks.map(({ ticker, name }) => ({
-        ticker, name, ...pastPrices(now.get(ticker)!, later.get(ticker), latestOf.get(ticker)), ...pastChange(now.get(ticker)!, later.get(ticker)),
-    }));
+    const picks = stocks.map(({ ticker, name }) => {
+        const outcome = outcomeOf(ticker);
+        return { ticker, name, ...pastPrices(now.get(ticker)!, outcome.after, latestOf.get(ticker)), ...outcome.result };
+    });
     return {
         month, from, to, kind: "visited", found: count, picks,
-        everyone: meanChange(before.map(row => pastChange(row, later.get(String(row.ticker))))),
+        everyone: meanChange(before.map(row => outcomeOf(String(row.ticker)).result)),
     };
+}
+
+async function loadAround(months: string[], index: number, latest: ScanStock[]): Promise<Around> {
+    const load = (month: string) => monthlyScans<ScanStock>(`/${month}`);
+    const [previous, ...recorded] = await Promise.all([index > 0 ? load(months[index - 1]) : [], ...months.slice(index + 2, index + 2 + LATER_MONTHS).map(load)]);
+    return { previous, laters: index + 1 < months.length ? [...recorded, latest].slice(0, LATER_MONTHS) : [] };
 }
 
 export async function pastStop(month: string, code: string, locale: MailingLocale): Promise<RecordedStop | null | undefined> {
@@ -65,5 +76,7 @@ export async function pastStop(month: string, code: string, locale: MailingLocal
     const after = next ? monthlyScans<ScanStock>(`/${next}`) : latest;
     const recorded = newest === month ? before : newest === next ? after : monthlyScans<ScanStock>(`/${newest}`);
     const scans = await Promise.all([before, after, recorded, latest]);
-    return visitMonth(month, scans[0], scans[1], [...scans[2], ...scans[3]], recipe, locale);
+    const later = byTicker(scans[1]);
+    const around = scans[0].some(row => pastChange(row, later.get(String(row.ticker))).kind === "gone") ? await loadAround(months, index, scans[3]) : undefined;
+    return visitMonth(month, scans[0], scans[1], [...scans[2], ...scans[3]], recipe, locale, around);
 }

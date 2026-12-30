@@ -1,6 +1,8 @@
 export type ScanStock = Record<string, unknown>;
 export type PastChange =
     | { kind: 'price' | 'restated'; change: number }
+    | { kind: 'delisted'; change: -1 }
+    | { kind: 'left'; change: 0 }
     | { kind: 'unclear' | 'gone' };
 export type PastPrices = { was: number; now: number | null; converted: boolean };
 export type PastPick = { ticker: string; name: string } & PastPrices & PastChange;
@@ -18,6 +20,9 @@ export const MOST_PICKS = Math.max(...PICK_SIZES);
 const WON_PER_CAP = 1e8;
 const DERIVED_SHARE_ERROR = .03, RECORDED_SHARE_ERROR = .001;
 const MERGED_BELOW = .9, SPLIT_FROM = 1.5;
+const EVEN_MERGE_ERROR = .01, CANCELLED_ABOVE = .55, CANCELLED_PRICE_BELOW = 1.5;
+const COLLAPSED_TO = .5, HALTED = '58';
+export const LATER_MONTHS = 3;
 const ROUNDING = .01;
 
 export const scanDay = (row: ScanStock) => String(row.period_end_date ?? row.scan_date ?? '').replaceAll('-', '');
@@ -32,9 +37,25 @@ export function pastChange(before: ScanStock, after: ScanStock | undefined): Pas
     const restated = { kind: 'restated', change: cap - 1 } as const;
     const error = before.lstn_stcn && after.lstn_stcn ? RECORDED_SHARE_ERROR : DERIVED_SHARE_ERROR;
     if (Math.abs(share - 1) <= error || (share > MERGED_BELOW && share < SPLIT_FROM)) return byPrice;
-    if (share <= MERGED_BELOW) return restated;
+    if (share <= MERGED_BELOW) {
+        const joined = Math.round(1 / share);
+        if (joined >= 2 && Math.abs(share * joined - 1) <= EVEN_MERGE_ERROR) return restated;
+        if (share > CANCELLED_ABOVE) return price < CANCELLED_PRICE_BELOW ? byPrice : { kind: 'unclear' };
+        const mergeFit = -Math.log(price) / Math.log(share);
+        return mergeFit < .4 ? byPrice : mergeFit >= .7 && mergeFit <= 1.4 ? restated : { kind: 'unclear' };
+    }
     const splitFit = -Math.log(price) / Math.log(share);
     return splitFit > .6 ? restated : splitFit < .4 ? byPrice : { kind: 'unclear' };
+}
+
+export function pastOutcome(before: ScanStock, after: ScanStock | undefined, previous: ScanStock | undefined, laters: (ScanStock | undefined)[]): { after: ScanStock | undefined; result: PastChange } {
+    const result = pastChange(before, after);
+    if (result.kind !== 'gone') return { after, result };
+    const returned = laters.find(row => row && scanDay(row) > scanDay(before));
+    if (returned) return { after: returned, result: pastChange(before, returned) };
+    if (previous && Number(before.last_price) / Number(previous.last_price) <= COLLAPSED_TO) return { after: undefined, result: { kind: 'delisted', change: -1 } };
+    if (!laters.length || before.stat_cls_code === HALTED) return { after: undefined, result };
+    return { after: undefined, result: { kind: 'left', change: 0 } };
 }
 
 const atLatestShares = (row: ScanStock, latest: ScanStock | undefined) =>

@@ -166,7 +166,7 @@ function PastPicks({ picks }: { picks: PastPick[] }) {
             const change = changeIn(pick), width = Math.abs(change ?? 0) / full;
             return <li key={pick.ticker} data-way={change ? change < 0 ? 'down' : 'up' : undefined}>
                 <i aria-hidden="true" data-cut={width > 1 || undefined} style={{ width: `${Math.min(1, width) * 100}%` }} />
-                <span>{pick.name}<small>{pick.kind === 'unclear' ? t('unclearWhy') : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) })}</small></span>
+                <span>{pick.name}<small>{pick.kind === 'unclear' ? t('unclearWhy') : pick.kind === 'delisted' || pick.kind === 'left' ? t(pick.kind, { was: won(pick.was) }) : pick.now === null ? t('price', { was: won(pick.was) }) : t(pick.converted ? 'convertedPrices' : 'prices', { was: won(pick.was), now: won(pick.now) })}</small></span>
                 <b>{change === null ? t(pick.kind === 'unclear' ? 'unclear' : 'gone') : percent(change)}</b>
             </li>;
         })}</ul>
