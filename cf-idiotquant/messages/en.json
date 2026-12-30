@@ -4327,6 +4327,11 @@
       "d1RowsWritten": "D1 writes",
       "kvReads": "KV reads",
       "kvWrites": "KV writes",
+      "storageTitle": "Storage",
+      "storageLimits": "Free plan limits",
+      "d1Storage": "D1 total",
+      "kvStorage": "KV total",
+      "storageReadFailed": "Couldn’t read storage.",
       "rows": " rows",
       "times": " times"
     },
