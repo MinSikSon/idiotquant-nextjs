@@ -87,7 +87,6 @@ export default function LandWelcome({ accountId, marketIndicators }: { accountId
         {marketIndicators}
         {planPicker.open && <PlanPicker onClose={planPicker.close} />}
         <footer className={styles.foot}>
-            <Link href="/screener?mailing=1">{t('mail')}</Link>
             <button type="button" aria-haspopup="dialog" onClick={planPicker.show}>{t('pricing')}</button>
             <Link href="/help">{help('link')}</Link>
             <Link href="/terms">{t('terms')}</Link>
