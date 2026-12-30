@@ -1,0 +1,11 @@
+{
+  "name": "idiotquant-build-ranks",
+  "main": "index.ts",
+  "compatibility_date": "2026-06-02",
+  "workers_dev": false,
+  "triggers": { "crons": ["23 20 * * *"] },
+  "limits": { "cpu_ms": 300000 },
+  "observability": { "enabled": true },
+  "services": [{ "binding": "BACKEND", "service": "idiotquant-backend" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "idiotquant_main", "database_id": "a0df705c-5c37-4176-a4c8-9c54b02da812" }]
+}
