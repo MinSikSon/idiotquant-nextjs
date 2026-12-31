@@ -7,7 +7,7 @@ import { percent } from './Changes';
 import styles from './expedition.module.css';
 
 const WIDTH = 342, LEFT = 46, TOP = 26, BOTTOM = 24;
-const ALONE = { height: 148, right: 76 }, TOGETHER = { height: 168, right: 88 };
+const ALONE = { height: 148, right: 76 }, TOGETHER = { height: 168, right: 88 }, PAIR = { height: 176, right: 16 };
 const STEPS = [.02, .05, .1, .2, .5, 1, 2, 5], LABEL_GAP = 30, END_GAP = 29, LABEL_STEP = 14;
 const EVERYONE = { color: '#80664f', dash: '5 3' };
 const SIZE_COLORS: Record<PickSize, string> = { 3: '#1257f5', 5: '#6a34a0', 10: '#a5451a', 20: '#0b9b7f', 30: '#f655b8' };
@@ -20,7 +20,7 @@ function scaleOf(points: CurvePoint[]) {
     return { ticks: Array.from({ length: top - bottom + 1 }, (_, index) => (bottom + index) * step), low: bottom * step, high: top * step };
 }
 
-function plotOf(points: CurvePoint[], all: RecordedStop[], { height, right }: typeof ALONE) {
+function plotOf(points: CurvePoint[], all: { from: string; to: string }[], { height, right }: typeof ALONE) {
     const { ticks, low, high } = scaleOf(points);
     const start = dateOf(all[0].from).getTime(), span = dateOf(all.at(-1)!.to).getTime() - start;
     const x = (day: string) => LEFT + (dateOf(day).getTime() - start) / span * (WIDTH - LEFT - right);
@@ -71,6 +71,31 @@ export function PastCurve({ stops, all, size }: { stops: PastStop[]; all: PastSt
         {touched && <g>
             <Guide plot={plot} day={touched.date} />
             <text data-strong x={WIDTH / 2} y="14" textAnchor="middle">{`${format.dateTime(dateOf(touched.date), { month: 'long', day: 'numeric', timeZone: 'UTC' })} · ${t('picks')} ${percent(touched.picks)} · ${t('everyoneShort')} ${percent(touched.everyone)}`}</text>
+        </g>}
+    </Chart>;
+}
+
+const BUILD_COLORS = { now: '#6a34a0', after: '#b8430a' };
+
+export function BuildCurves({ now, after, all }: { now: CurvePoint[][]; after: CurvePoint[][]; all: PastStop[] }) {
+    const t = useTranslations('expedition.past'), format = useFormatter();
+    const [day, setDay] = useState<string | null>(null);
+    const points = now.flat(), taken = after.flat();
+    const plot = plotOf([...points, ...taken], all, PAIR), { x, y } = plot;
+    const lines = [
+        { name: t('everyoneShort'), ...EVERYONE, width: 2, runs: now, value: (point: CurvePoint) => point.everyone },
+        { name: t('compare.now'), color: BUILD_COLORS.now, dash: undefined, width: 3, runs: now, value: (point: CurvePoint) => point.picks },
+        { name: t('compare.after'), color: BUILD_COLORS.after, dash: undefined, width: 3, runs: after, value: (point: CurvePoint) => point.picks },
+    ];
+    const valuesOn = (date: string) => lines.map(({ name, runs, value }) => `${name} ${percent(value(runs.flat().findLast(point => point.date === date)!))}`);
+    return <Chart plot={plot} days={points.map(({ date }) => date)} onTouch={setDay} label={valuesOn(points.at(-1)!.date).join(', ')}>
+        {lines.map(({ name, color, dash, width, runs, value }) => <g key={name}>
+            {runs.map(run => <polyline key={run[0].date} points={run.map(point => `${x(point.date)},${y(value(point))}`).join(' ')} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />)}
+            {!dash && <Marker x={x(runs.at(-1)!.at(-1)!.date)} y={y(value(runs.at(-1)!.at(-1)!))} color={color} />}
+        </g>)}
+        {day && <g>
+            <Guide plot={plot} day={day} />
+            <text data-strong x={WIDTH / 2} y="14" textAnchor="middle">{[format.dateTime(dateOf(day), { month: 'short', day: 'numeric', timeZone: 'UTC' }), ...valuesOn(day)].join(' · ')}</text>
         </g>}
     </Chart>;
 }

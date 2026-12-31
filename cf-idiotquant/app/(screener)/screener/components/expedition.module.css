@@ -169,3 +169,18 @@
   .page > .changes li { min-height: 31px; }
   .place .ground { --drop: -136px; --tile: 156px auto; --hero: 3px; height: 124px; }
 }
+.ends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ends div { padding: 6px 8px; border: 2px solid var(--line); background: var(--wood-card); }
+.ends [data-build="now"] { --line: #6a34a0; }
+.ends [data-build="after"] { --line: #b8430a; }
+.ends [data-build="everyone"] { --line: #80664f; border-style: dashed; }
+.ends dt { font-size: .8125rem; }
+.ends dd { font-variant-numeric: tabular-nums; }
+.ends b { display: block; color: var(--line); font-size: 1.25rem; line-height: 1.4; }
+.ends [data-build="everyone"] b { color: var(--wood-quiet); }
+.ends small { color: var(--wood-quiet); font-size: .75rem; }
+.months.pairs td { color: var(--wood-ink); font-size: inherit; }
+.months.pairs td[colspan] { color: var(--wood-quiet); font-size: .8125rem; }
+.months.pairs [data-better] { background: #fff0cc; }
+.months.pairs [data-way="up"] { color: #a82420; }
+.months.pairs [data-way="down"] { color: #234a88; }

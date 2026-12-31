@@ -37,6 +37,15 @@ export function useDiscoveryText(): BuildTranslate {
     return useCallback<BuildTranslate>((key, values) => t.has(key) ? t(key, values) : fallback(key, values), [t, fallback]);
 }
 
+export type LandComparison = {
+    now: string;
+    after: string;
+    lands: number;
+    name: string;
+    counts?: CountChange;
+    take: { label: string; isDisabled: boolean; run: () => void };
+    onClose: () => void;
+};
 export type CountChange = { label: string; before: number; after: number };
 
 const levelValue = (levelLabel: string) => levelLabel.match(/\d[\d.,]*[^\s\d以]*/g)?.at(-1) ?? '';
@@ -50,7 +59,7 @@ export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe:
     return lands.length > 0 && <LandCards lands={lands} small />;
 }
 
-export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market }: {
+export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market, compareLands }: {
     userId?: string;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
@@ -72,6 +81,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     signupBonus?: number;
     canReset?: boolean;
     market?: ReactNode;
+    compareLands?: (comparison: LandComparison) => ReactNode;
 }) {
     const t = useDiscoveryText();
     const locale = useLocale();
@@ -79,17 +89,18 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const [castleOpen, setCastleOpen] = useState(false);
     const [pins, setPins] = useState<StarNodeId[]>([]);
     const [planning, setPlanning] = useState(false);
-    const closePlan = useCallback(() => { setPins([]); setPlanning(false); onSelectLand(null); }, [onSelectLand]);
+    const [comparing, setComparing] = useState(false);
+    const closePlan = useCallback(() => { setPins([]); setPlanning(false); setComparing(false); onSelectLand(null); }, [onSelectLand]);
     const header = useMobilePageHeader();
     const mobile = useMobileViewport();
     useEffect(() => {
-        if (!selectedLand) return;
+        if (!selectedLand || comparing) return;
         const close = (event: KeyboardEvent) => {
             if (event.key === 'Escape') closePlan();
         };
         document.addEventListener('keydown', close);
         return () => document.removeEventListener('keydown', close);
-    }, [selectedLand, closePlan]);
+    }, [selectedLand, comparing, closePlan]);
     const keystoneName = (id: KeystoneId) => t(`keystones.${id}.name`);
     const strategyText = useStrategyText();
     const words = buildWords(t, country);
@@ -192,11 +203,13 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         {shortfall || t(pins.length ? 'land.takeAll' : 'land.take', { cost })}
     </button>;
     const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
+    const grab = pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined;
+    const openCompare = compareLands && pendingRecipe && nodes.size > 0 ? () => setComparing(true) : undefined;
     const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
         notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
         desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
         plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
-        take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined}>
+        compare={openCompare} take={grab}>
         {isOwned && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={[]} />}
     </LandCard>;
     const tapLand = (land: StarNodeId) => {
@@ -242,7 +255,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
             onKeystoneTap={id => { closePlan(); setKeystoneOpen(mobile && keystoneOpen === id ? null : id); }}
-            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{planLands}{takeLand}</div></div>}
+            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{openCompare && <button type="button" aria-haspopup="dialog" className={`service-button ${styles.planLands} ${styles.compareLands}`} onClick={openCompare}>{t('land.compare')}</button>}{planLands}{takeLand}</div></div>}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
@@ -255,6 +268,10 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                 keystoneName,
                 keystone: (id, state) => landLabel(keystoneName(id), state),
             }} />
+            {comparing && openCompare && selected && compareLands!({
+                now: discoveryCode(country, recipe), after: discoveryCode(country, pendingRecipe!), lands: cost, name: levelLabel(selected),
+                counts: marketCountFor && countChanges.length < 2 ? undefined : countChanges[0], take: grab!, onClose: () => setComparing(false),
+            })}
             {castleOpen && <CastleSheet t={t} title={t('castle.lands', { count: recipePoints(recipe) })} count={total === null || !savesInCastle ? null : t('starCountAfter', { count: total })}
                 rows={conditions}
                 applyLabel={savesInCastle ? applyLabel : applyCountText(t, locale, countFor(recipe), marketCountFor?.(recipe))}

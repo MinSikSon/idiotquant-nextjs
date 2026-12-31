@@ -10,7 +10,7 @@ import type { CountChange } from './DiscoveryEditor';
 import { SheetHead } from './SheetHead';
 import styles from './landCard.module.css';
 
-export function LandCard({ t, land, name, shortName, changes, notes, desc, children, plan, take, onClose }: {
+export function LandCard({ t, land, name, shortName, changes, notes, desc, children, plan, compare, take, onClose }: {
     t: BuildTranslate;
     land: LandId;
     name: string;
@@ -20,11 +20,13 @@ export function LandCard({ t, land, name, shortName, changes, notes, desc, child
     desc?: string;
     children?: ReactNode;
     plan?: { isOn: boolean; toggle: () => void };
+    compare?: () => void;
     take?: { label: string; isDisabled: boolean; run: () => void };
     onClose: () => void;
 }) {
     const locale = useLocale();
     const [isOpen, setOpen] = useState(false);
+    const planButton = plan && <button type="button" aria-pressed={plan.isOn} className={styles.plan} onClick={plan.toggle}>{t('land.plan')}</button>;
     return <div className={styles.card} data-open={isOpen}>
         <SheetHead closeLabel={t('close')} onClose={onClose} />
         <img alt="" src={tileImage(land)} className={styles.tile} />
@@ -37,7 +39,11 @@ export function LandCard({ t, land, name, shortName, changes, notes, desc, child
             {notes.length > 0 && <p className={styles.notes}>{notes.join(' · ')}</p>}
         </div>
         {isOpen && children && <div className={styles.more}>{children}</div>}
-        {plan && <button type="button" aria-pressed={plan.isOn} className={styles.plan} onClick={plan.toggle}>{t('land.plan')}</button>}
+        <div className={styles.tools}>
+            {compare && <button type="button" aria-haspopup="dialog" className={styles.compare} onClick={compare}>{t('land.compare')}</button>}
+            {!isOpen && planButton}
+        </div>
+        {isOpen && planButton}
         {take && <button type="button" disabled={take.isDisabled} className={styles.take} onClick={take.run}>{take.label}</button>}
     </div>;
 }

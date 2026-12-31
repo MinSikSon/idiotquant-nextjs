@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastOutcome, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { aheadOf, beatEveryone, comparedTogether, fullBar, holding, pastChange, pastCurve, pastOutcome, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -221,4 +221,22 @@ test('막대는 가장 큰 변화에 맞추고, 혼자 세 배 넘게 튄 종목
     assert.equal(fullBar([.06, .02, -.023]), .06);
     assert.equal(Math.round(fullBar([.082, 1.633, .08, .294, -.085]) * 1000), 470);
     assert.deepEqual([fullBar([.05]), fullBar([null, 0]), fullBar([])], [.05, .01, .01]);
+});
+
+test('점령 전후는 두 빌드를 모두 비교할 수 있는 달만 이어 셈한다', () => {
+    const months = [['2026-08', '20260831', '20260930'], ['2026-09', '20260930', '20261031'], ['2026-10', '20261031', '20261130']] as const;
+    const now = months.map(([month, from, to]) => stop(month, from, to, .1, .02));
+    const after: PastStop[] = [
+        stop(...months[0], .2, .02),
+        { month: '2026-09', from: '20260930', to: '20261031', kind: 'skipped', missing: ['거래대금'] },
+        stop(...months[2], .3, .02),
+    ];
+    const [left, right] = comparedTogether(now, after).map(stops => pastCurve(stops));
+    assert.deepEqual([left.length, right.length], [2, 2]);
+    near(left.at(-1)!.at(-1)!.picks, 1.1 * 1.1 - 1);
+    near(right.at(-1)!.at(-1)!.picks, 1.2 * 1.3 - 1);
+    near(left.at(-1)!.at(-1)!.everyone, right.at(-1)!.at(-1)!.everyone);
+
+    const none = comparedTogether(now, months.map(([month, from, to]) => stop(month, from, to, null)));
+    assert.deepEqual(none.map(stops => pastCurve(stops).length), [0, 0]);
 });

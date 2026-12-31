@@ -86,6 +86,11 @@ export function holding(stop: RecordedStop, size: PickSize): PastStop {
 
 export const isCompared = (stop: PastStop): stop is ComparedStop => stop.kind === 'visited' && stop.average !== null && stop.everyone !== null;
 
+export function comparedTogether(now: PastStop[], after: PastStop[]) {
+    const both = now.map((stop, index) => isCompared(stop) && isCompared(after[index]));
+    return [now, after].map(stops => stops.map((stop, index): PastStop => both[index] || stop.kind === 'skipped' ? stop : { ...stop, average: null }));
+}
+
 export function pastCurve(stops: PastStop[]): CurvePoint[][] {
     const runs: CurvePoint[][] = [];
     let picks = 1, everyone = 1, joined = false;

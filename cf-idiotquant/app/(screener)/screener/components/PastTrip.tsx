@@ -2,31 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { aheadOf, beatEveryone, changeIn, fullBar, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize, type RecordedStop } from '@/lib/pastTrip';
+import { aheadOf, beatEveryone, changeIn, fullBar, holding, isCompared, pastCurve, PICK_SIZES, type PastPick, type PickSize } from '@/lib/pastTrip';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import type { RankAnswer } from '@/lib/buildRank';
 import { BuildRank } from './BuildRank';
 import { percent } from './Changes';
 import { HoldButton } from './HoldButton';
 import { CompareCurve, CompareTable, dateOf, PastCurve, PastTable } from './PastCurve';
+import { askPast, loadMonths, loadStops } from './pastRecords';
 import { ClockTravel, prefersStill, SeasonCalendar } from './TimeScene';
 import { WoodSheet } from './WoodSheet';
 import land from './land.module.css';
 import styles from './expedition.module.css';
-
-const KEEP_ANSWERS = 60 * 60_000;
-const answers = new Map<string, { answer: unknown; until: number }>();
-
-const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) => {
-    const asked = `${new URLSearchParams(query)}`, key = `${document.documentElement.lang}?${asked}`, kept = answers.get(key);
-    if (kept && Date.now() < kept.until) return kept.answer as T;
-    const response = await fetch(`/api/user/expedition/past?${asked}`, { signal, cache: 'no-store' });
-    if (!response.ok) throw new Error('past_trip_unavailable');
-    const answer = await response.json() as T;
-    answers.set(key, { answer, until: Date.now() + KEEP_ANSWERS });
-    return answer;
-};
-const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
 
 export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, onClose, onFinish }: {
     code: string;
@@ -40,8 +27,8 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
 }) {
     const t = useTranslations('expedition.past'), shared = useTranslations('expedition'), format = useFormatter();
     const months = useClientQuery(loadMonths), known = months.result?.data;
-    const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: RecordedStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
-    const trip = useClientQuery(known?.length ? loadStops : null), found = trip.result?.data;
+    const loadTrip = useCallback((signal: AbortSignal) => loadStops(known!, code, signal), [known, code]);
+    const trip = useClientQuery(known?.length ? loadTrip : null), found = trip.result?.data;
     const loadRank = useCallback((size: PickSize, signal: AbortSignal) => askPast<RankAnswer>({ rank: String(size), code }, signal), [code]);
     const left = useRef(false);
     useEffect(() => {

@@ -25,6 +25,7 @@ import { trialPoints, withinTrialPoints } from "./trial";
 import { useAttendance, useAttendanceSettled } from "@/components/attendance";
 import { DiscoveryEditor, RecipeLands, useDiscoveryText } from "./components/DiscoveryEditor";
 import { DiscoveryRecords } from "./components/DiscoveryRecords";
+import { PastCompare } from "./components/PastCompare";
 import { ExpeditionButton } from "./components/ExpeditionButton";
 import { ForgeButton } from "./components/ForgeButton";
 import { HeroPanel } from "./components/HeroPanel";
@@ -719,7 +720,8 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
-                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
+                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar}
+                        compareLands={accountId && (bothMarkets || country === 'KR') ? comparison => <PastCompare {...comparison} /> : undefined} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}

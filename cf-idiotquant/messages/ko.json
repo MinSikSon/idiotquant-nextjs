@@ -6824,6 +6824,7 @@
       "stocks": "종목",
       "takeAll": "{cost}P로 모두 점령",
       "plan": "이어 찍기",
+      "compare": "과거로 비교",
       "planned": "땅 {count}곳 찍는 중",
       "short": "{points}P 부족",
       "reward": "보너스 +{points}P",
@@ -7417,6 +7418,14 @@
       "sizes": "종목 수",
       "together": "모두",
       "togetherShort": "보기",
+      "compare": {
+        "land": "{name} 점령 전후",
+        "lands": "땅 {count}곳 점령 전후",
+        "how": "지난 {months}달, 달마다 상위 {count}종목을 골랐어요.",
+        "now": "지금 빌드",
+        "after": "점령한 뒤",
+        "stocks": "{count, number}종목"
+      },
       "compareTitle": "종목 수를 바꾸면 이렇게 달라졌어요",
       "until": "{day}까지",
       "joined": "이어 본 수익률",
