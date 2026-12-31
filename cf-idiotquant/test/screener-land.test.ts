@@ -96,6 +96,11 @@ test("장비는 두 단계마다 등급이 오르고 등급이 오를수록 빛�
         assert.equal(glow[0], 0, id);
         glow.slice(1).forEach((count, index) => assert.ok(count > glow[index], id));
     }
+    for (const { id } of HERO_SKILLS) for (const plus of PLUSES) {
+        const picture = gearGlowPicture(id, plus), { detail = 1 } = picture;
+        assert.deepEqual([picture.width / detail, picture.height / detail], [32, 32], `${id} +${plus}`);
+        assert.ok(picture.pixels.every(({ x, y, color }) => x >= 0 && y >= 0 && x < picture.width && y < picture.height && color?.every(Number.isFinite)), `${id} +${plus}`);
+    }
 });
 
 test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며 입으면 모습이 달라진다", () => {

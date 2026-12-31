@@ -7,11 +7,12 @@ import { prefersStill } from './TimeScene';
 
 const FRAME_MS = 110;
 
-export function ItemStage({ paint, flashes, className }: { paint: (pixels: Pixels, moment: Moment) => void; flashes: boolean; className: string }) {
+export function ItemStage({ paint, flashes, className, detail = 1 }: { paint: (pixels: Pixels, moment: Moment) => void; flashes: boolean; className: string; detail?: number }) {
     const canvas = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
         const pixels = canvas.current!.getContext('2d')!, still = prefersStill();
+        pixels.setTransform(detail, 0, 0, detail, 0, 0);
         let time = 0, flash = !still && flashes ? FLASH_FRAMES : 0;
         paint(pixels, { time, flash });
         if (still) return;
@@ -20,7 +21,7 @@ export function ItemStage({ paint, flashes, className }: { paint: (pixels: Pixel
             paint(pixels, { time: ++time, flash });
         }, FRAME_MS);
         return () => clearInterval(timer);
-    }, [paint, flashes]);
+    }, [paint, flashes, detail]);
 
-    return <canvas ref={canvas} width={STAGE} height={STAGE} className={className} aria-hidden="true" />;
+    return <canvas ref={canvas} width={STAGE * detail} height={STAGE * detail} className={className} aria-hidden="true" />;
 }
