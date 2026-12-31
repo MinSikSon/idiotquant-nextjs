@@ -7,6 +7,7 @@ import { recipeNodes, starCost, type DiscoveryRecipe } from '../discovery';
 import { craftable, enhanceable, enhanceCost, gearLands, GEARS, LAND_MATERIALS, LOG, losesLevel, MAX_PLUS, pastCooldown, RECIPE, successRate, tripCooldown, type Material, type Plus } from '../land/forge';
 import { drawGear } from '../land/gears';
 import type { Moment } from '../land/glow';
+import { gearDetail } from '../land/heroes';
 import { gearGlowImage, gearImage, materialImage } from '../land/images';
 import type { Pixels } from '../land/seasons';
 import { gearRank, GEAR_STEPS, landSkill, TIERS, type HeroSkillId } from '../land/skills';
@@ -152,5 +153,5 @@ function Need({ material, have, need }: { material: Material; have: number; need
 
 function GearStage({ gear, plus, flashes }: { gear: HeroSkillId; plus: Plus; flashes: boolean }) {
     const paint = useCallback((pixels: Pixels, moment: Moment) => drawGear(pixels, gear, plus, moment), [gear, plus]);
-    return <ItemStage paint={paint} flashes={flashes} className={styles.stage} />;
+    return <ItemStage paint={paint} flashes={flashes} className={styles.stage} detail={gearDetail(gear)} />;
 }

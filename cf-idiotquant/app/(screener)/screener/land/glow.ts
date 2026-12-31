@@ -18,8 +18,8 @@ const SPARKLES = [[39, 14], [14, 20], [33, 37], [27, 8]];
 const GLINT_EVERY = 34, GLINT_SPEED = 2.7;
 const FINE = 1, RARE = 2, LEGEND = 4;
 
-export function glowing({ width: size, height, pixels }: Picture, { rank, color }: Grade, reach: number): Picture {
-    const width = rank ? Math.min(GLOW_ALPHAS.length, reach) : 0;
+export function glowing({ width: size, height, detail = 1, pixels }: Picture, { rank, color }: Grade, reach: number): Picture {
+    const width = rank ? Math.min(GLOW_ALPHAS.length, reach) * detail : 0;
     const shade = [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)) as [number, number, number];
     const reached = new Set(pixels.map(({ x, y }) => y * size + x));
     const glow: Picture['pixels'][number][] = [];
@@ -31,11 +31,11 @@ export function glowing({ width: size, height, pixels }: Picture, { rank, color 
             if (x < 0 || y < 0 || x >= size || y >= height || reached.has(to)) continue;
             reached.add(to);
             next.push(to);
-            if (distance < width || width === 1 || (x + y) % 2 === 0) glow.push({ x, y, color: shade, alpha: GLOW_ALPHAS[distance - 1] });
+            if (distance < width || width === detail || (x + y) % 2 === 0) glow.push({ x, y, color: shade, alpha: GLOW_ALPHAS[Math.ceil(distance / detail) - 1] });
         }
         edge = next;
     }
-    return { width: size, height, pixels: [...glow, ...pixels] };
+    return { width: size, height, detail, pixels: [...glow, ...pixels] };
 }
 
 export function dot(pixels: Pixels, color: string, x: number, y: number, alpha = 1) {
@@ -85,16 +85,26 @@ function drawOrbs(pixels: Pixels, color: string, count: number, time: number) {
 }
 
 export function drawGlowing(pixels: Pixels, { picture, wider, rank, color, rays, rings, embers, sparkles, orbs }: Glowing, { time, flash }: Moment, mark?: Mark) {
-    const shown = rank && time % 10 > 4 ? wider : picture, inset = (STAGE - picture.width) / 2, glint = time % GLINT_EVERY * GLINT_SPEED;
+    const shown = rank && time % 10 > 4 ? wider : picture, { detail = 1 } = picture, inset = (STAGE - picture.width / detail) / 2, glint = time % GLINT_EVERY * GLINT_SPEED;
     pixels.clearRect(0, 0, STAGE, STAGE);
     if (rank === LEGEND) drawRays(pixels, rays, time);
     if (rings) drawRing(pixels, rank === LEGEND ? '#fff0a0' : '#e0b0ff', 20, time * .04, 3);
     if (rings > 1) drawRing(pixels, color, 16.5, -time * .04, 2);
     if (mark && !mark.front) mark.draw(pixels, time);
-    for (const { x, y, color: [red, green, blue], alpha = 255 } of shown.pixels) dot(pixels, `rgb(${red} ${green} ${blue})`, x + inset, y + inset, alpha / 255);
+    for (const { x, y, color: [red, green, blue], alpha = 255 } of shown.pixels) {
+        pixels.globalAlpha = alpha / 255;
+        pixels.fillStyle = `rgb(${red} ${green} ${blue})`;
+        pixels.fillRect(x / detail + inset, y / detail + inset, 1 / detail, 1 / detail);
+    }
+    pixels.globalAlpha = 1;
     if (rank >= FINE) for (const { x, y, alpha } of picture.pixels) {
-        const past = x + picture.width - 1 - y - glint;
-        if (alpha === undefined && past > -.6 && past < (rank >= EPIC ? 2 : 1)) dot(pixels, '#ffffff', x + inset, y + inset, .8);
+        const past = (x + picture.width - 1 - y) / detail - glint;
+        if (alpha === undefined && past > -.6 && past < (rank >= EPIC ? 2 : 1)) {
+            pixels.globalAlpha = .8;
+            pixels.fillStyle = '#ffffff';
+            pixels.fillRect(x / detail + inset, y / detail + inset, 1 / detail, 1 / detail);
+            pixels.globalAlpha = 1;
+        }
     }
     if (mark?.front) mark.draw(pixels, time);
     if (rank >= RARE) drawEmbers(pixels, color, rank, embers, time);

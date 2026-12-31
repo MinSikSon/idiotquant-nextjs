@@ -9,6 +9,7 @@ export type HeroGear = Readonly<Partial<Record<HeroSkillId, Plus>>>;
 const PORTRAIT = { width: 24, height: 30, top: 9 };
 const FIGURE = { width: 34, height: 40 };
 const GEAR_ICON = 24;
+const JEWEL_DETAIL = 2;
 const HELMET_FROM = 5;
 const HELMET_RIM = 16;
 const RIM_SHADOW: Readonly<Record<number, readonly number[]>> = { 17: [.72, .62, .66], 18: [.92, .84, .84] };
@@ -35,10 +36,15 @@ export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
     };
     const headgear = worn('pbr'), helmeted = (gear.pbr ?? 0) >= HELMET_FROM;
     return { ...FIGURE, pixels: [
-        ...stacked([worn('liquid'), worn('w52'), back, body, worn('per'), collar, worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('ncav')]),
+        ...stacked([worn('liquid'), worn('w52'), back, body, worn('per'), collar, worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('ncav')]),
         ...helmeted ? headBelowHelmet(body, hair, fringe) : pixelsOf(hair),
-        ...stacked([!headgear && knot, headgear || worn('roe'), worn('clean')]),
+        ...stacked([!headgear && knot, headgear, worn('clean')]),
     ] };
 }
 
-export const gearPicture = (id: HeroSkillId, plus: Plus): Picture => ({ width: GEAR_ICON, height: GEAR_ICON, pixels: pixelsOf(GEAR_ICONS[id][plus]) });
+export const gearDetail = (id: HeroSkillId) => id === 'roe' || id === 'ncav' ? JEWEL_DETAIL : 1;
+
+export function gearPicture(id: HeroSkillId, plus: Plus): Picture {
+    const detail = gearDetail(id), size = GEAR_ICON * detail;
+    return { width: size, height: size, detail, pixels: pixelsOf(GEAR_ICONS[id][plus]) };
+}

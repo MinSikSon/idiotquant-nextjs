@@ -1,7 +1,7 @@
 import type { Picture } from './drawing';
 import type { Plus } from './forge';
 import { dot, drawGlowing, EPIC, glowing, STAGE, type Glowing, type Moment } from './glow';
-import { gearPicture } from './heroes';
+import { gearDetail, gearPicture } from './heroes';
 import { fill, scatter, type Pixels } from './seasons';
 import { gearRank, type HeroSkillId } from './skills';
 
@@ -72,8 +72,8 @@ export const GEAR_MARKS: Record<HeroSkillId, Mark> = {
 };
 
 export function gearGlowPicture(id: HeroSkillId, plus: Plus, wider = 0): Picture {
-    const { width, height, pixels } = gearPicture(id, plus);
-    const padded = { width: width + PADDING * 2, height: height + PADDING * 2, pixels: pixels.map(pixel => ({ ...pixel, x: pixel.x + PADDING, y: pixel.y + PADDING })) };
+    const { width, height, detail, pixels } = gearPicture(id, plus), padding = PADDING * gearDetail(id);
+    const padded = { width: width + padding * 2, height: height + padding * 2, detail, pixels: pixels.map(pixel => ({ ...pixel, x: pixel.x + padding, y: pixel.y + padding })) };
     return glowing(padded, gearRank(plus), GLOW_WIDTHS[plus] + wider);
 }
 
