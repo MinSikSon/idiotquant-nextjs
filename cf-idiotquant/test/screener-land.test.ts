@@ -113,9 +113,9 @@ test("장비와 검은 그림이 모두 다르고 세 언어 이름이 있으며
     }
 });
 
-test("모자나 투구를 쓰면 왕관이 숨고, 얼굴과 옆머리는 맨몸과 같은 자리에 그대로 보인다", () => {
+test("모자나 투구를 써도 팔찌와 반지가 보이고, 얼굴과 옆머리는 맨몸과 같은 자리에 그대로 보인다", () => {
     const seen = (form: HeroForm, gear: HeroGear) => new Map(gearedPicture(form, gear).pixels.map(({ x, y, color }) => [`${x},${y}`, String(color)]));
-    for (const plus of PLUSES) assert.deepEqual(seen("rookie", { pbr: plus, roe: 9 }), seen("rookie", { pbr: plus }));
+    for (const plus of PLUSES) for (const id of ["roe", "ncav"] as const) assert.notDeepEqual(seen("rookie", { pbr: plus, [id]: plus }), seen("rookie", { pbr: plus }), `${id} +${plus}`);
     const face = Array.from({ length: 6 * 8 }, (_, index) => `${8 + index % 8},${19 + Math.floor(index / 8)}`);
     for (const form of ["rookie", "warrior", "mage", "guardian"] as const) {
         const bare = seen(form, {});
