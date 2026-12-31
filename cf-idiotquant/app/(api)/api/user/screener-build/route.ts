@@ -48,7 +48,7 @@ export async function PUT(req: Request) {
     if (!saved) return NextResponse.json({ error: t("invalidBuild") }, { status: 400 });
     await ensureTable(db);
     await db.prepare(`INSERT INTO user_screener_builds (user_id, code, view, updated_at) VALUES (?, ?, ?, strftime('%s', 'now'))
-        ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, view = excluded.view, updated_at = excluded.updated_at`)
+        ON CONFLICT(user_id) DO UPDATE SET code = excluded.code, view = excluded.view, updated_at = CASE WHEN code = excluded.code THEN updated_at ELSE excluded.updated_at END`)
         .bind(userId, storedScreenerBuildCode(saved), saved.view).run();
     return NextResponse.json({ build: saved });
 }
