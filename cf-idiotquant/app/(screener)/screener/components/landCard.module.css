@@ -25,16 +25,9 @@
 .card .plan::after { content: ""; position: absolute; inset: -6px -4px; }
 .card .plan[aria-pressed="true"] { background: #5c2a24; color: #fffbeb; }
 .card button:focus-visible { outline: 3px solid #1d1f27; outline-offset: 3px; }
-.more { grid-column: 1 / -1; margin-top: 10px; }
-
-.card[data-open="true"] { align-items: start; padding: 14px 14px 16px 10px; }
-.card[data-open="true"] .tile { top: -36px; bottom: auto; }
-.card[data-open="true"] .words { grid-column: 2 / -1; min-height: 78px; }
-.card[data-open="true"] h3 svg { rotate: 180deg; }
-.card[data-open="true"] .notes { display: block; }
-.card[data-open="true"] .plan:not([aria-pressed="true"]) { background: none; }
-.card[data-open="true"] .plan { position: relative; top: auto; right: auto; grid-column: 1; justify-self: start; min-height: 44px; margin-top: 12px; padding: 0 4px; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
-.card[data-open="true"] .take { grid-column: 2 / -1; margin: 12px 3px 2px; }
+.summary { cursor: pointer; }
+.summary .tile { pointer-events: auto; }
+.summary[data-lifted] { visibility: hidden; }
 
 @keyframes rise { from { transform: translateY(60px); } }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; } }

@@ -58,3 +58,13 @@ test('모바일 특수 땅 카드는 펼치지 않아도 못 갖게 되는 땅�
     assert.match(other, /keystoneOther/);
     assert.match(other, /<span>keystones\.smallCap\.name<\/span>/);
 });
+
+test('땅 TCG 카드는 단계·설명·유물·종목 수 변화와 점령 버튼을 보인다', () => {
+    const html = renderToString(createElement(require('next-intl').NextIntlClientProvider, { locale: 'ko', messages: {}, timeZone: 'Asia/Seoul' }, createElement(load('LandTcg', { ...images, relicImage: String }).LandTcg, {
+        t: (key: string) => key, land: 'pbr.6', stage: 0, name: 'PBR 0.5배 이하', level: '6 / 10', desc: '설명', notes: ['보너스'],
+        changes: [{ label: '', before: 50, after: 41 }], relics: [{ id: 'near_ncav', text: '금화 주머니' }],
+        take: { label: '1P 점령', isDisabled: false, run() {} }, liftFrom() {}, onClose() {},
+    })));
+    assert.match(html, /role="dialog"/);
+    for (const text of ['PBR 0.5배 이하', '6 / 10', '설명', '보너스', '41', '금화 주머니', '1P 점령']) assert.ok(html.includes(text), text);
+});

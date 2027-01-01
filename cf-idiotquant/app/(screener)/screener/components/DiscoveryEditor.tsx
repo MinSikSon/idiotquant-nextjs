@@ -14,12 +14,13 @@ import {
     discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, LANE_REWARD, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
     KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
-import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
+import { STAR_NODES, starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
 import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
 import type { Lead } from '../land/isle';
 import { relicSpots } from '../land/relicSpots';
+import { landSkill } from '../land/skills';
 import { GROWING, growthStage, isIsland, seaLane } from '../land/realm';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
@@ -176,12 +177,12 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
     const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];
     const relics = relicSpots(foundRelics(recipe), [...nodes]);
-    const relicNotes = relics.filter(relic => relic.land === selected?.id).map(({ id }) => t('land.relic', { name: t(`relics.${id}.name`), strategy: t(`collectionStrategies.${id}.name`) }));
+    const landRelics = relics.filter(relic => relic.land === selected?.id).map(({ id }) => ({ id, text: t('land.relic', { name: t(`relics.${id}.name`), strategy: t(`collectionStrategies.${id}.name`) }) }));
     const planned = pins.length > 0 && t('land.planned', { count: cost });
     const landInfo = selected && selectedSkill && <div className={styles.landInfo}>
         <h3 id="land-title">{planned || levelLabel(selected)}</h3>
         {!pins.length && <p className={styles.landDesc}>{words.levelDesc(selectedSkill, selected.level - 1)}</p>}
-        {isOwned ? <><p>{ownedText}</p>{relicNotes.map(note => <p key={note}>{note}</p>)}</>
+        {isOwned ? <><p>{ownedText}</p>{landRelics.map(({ id, text }) => <p key={id}>{text}</p>)}</>
             : pendingRecipe ? <>
                 {countChange}
                 {previewDropped && previewDropped.count > 0 && <p className={styles.landDropped}>
@@ -200,12 +201,13 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         {shortfall || t(pins.length ? 'land.takeAll' : 'land.take', { cost })}
     </button>;
     const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
-    const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} stage={growthStage(new Set([...nodes, selected.id]), selected.id)} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
-        notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), ...relicNotes, alongText, ...voyageNotes, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
+    const levels = STAR_NODES.filter(node => node.condition === selected?.condition).length;
+    const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} stage={growthStage(new Set([...nodes, selected.id]), selected.id)} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} level={planned || levels < 2 ? undefined : `${selected.level} / ${levels}`} relics={landRelics} changes={countChanges}
+        notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, ...voyageNotes, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
         desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
         plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
         take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined}>
-        {isOwned && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={[]} />}
+        {isOwned && landSkill(selected.id) && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={[]} isShort />}
     </LandCard>;
     const tapLand = (land: StarNodeId) => {
         setKeystoneOpen(null);
