@@ -116,6 +116,7 @@ test("출석으로 레벨이 올라가도 새 검을 무료로 받지 않으며,
     const initial = await staminaExpeditionState(db, user, start);
     assert.equal(initial.sword, 1);
     assert.equal(initial.nextSwordCost, 20);
+    assert.equal(initial.nextSwordRate, 95);
     const command = { choice: "safe", location: "forest" } as const;
     await playStaminaExpedition(db, user, { ...command, id: "first" }, start);
     sqlite.exec("UPDATE user_attendance SET xp = 40 WHERE user_id = 'hero'");
@@ -129,8 +130,8 @@ test("출석으로 레벨이 올라가도 새 검을 무료로 받지 않으며,
     }
     const upgrade = { id: "upgrade-1", expectedSword: 1 };
     const [first, retry] = await Promise.all([
-        upgradeExpeditionSword(db, user, upgrade, start),
-        upgradeExpeditionSword(db, user, upgrade, start),
+        upgradeExpeditionSword(db, user, upgrade, start, 94.99),
+        upgradeExpeditionSword(db, user, upgrade, start, 94.99),
     ]);
     assert("result" in first && "result" in retry);
     assert.deepEqual(first.result, { kind: "upgrade", sword: 2, cost: 20 });
@@ -138,6 +139,50 @@ test("출석으로 레벨이 올라가도 새 검을 무료로 받지 않으며,
     assert.equal(retry.state.gold, 0);
     assert.equal(retry.state.sword, 2);
     assert.equal(retry.state.nextSwordCost, 30);
+});
+
+test("검 강화 실패는 금화만 한 번 소모하고, 같은 요청을 다시 보내도 최초 결과를 돌려준다", async () => {
+    const { db } = expeditionDatabase();
+    await playStaminaExpedition(db, user, { id: "dragon", location: "dragon", choice: "safe" }, start);
+    const upgrade = { id: "failed-sword", expectedSword: 1 };
+    const [first, concurrent] = await Promise.all([
+        upgradeExpeditionSword(db, user, upgrade, start, 95),
+        upgradeExpeditionSword(db, user, upgrade, start, 99),
+    ]);
+    assert("result" in first && "result" in concurrent);
+    assert.deepEqual(first.result, { kind: "upgrade_failed", sword: 1, cost: 20 });
+    assert.deepEqual(concurrent.result, first.result);
+    assert.equal(concurrent.state.gold, 25);
+    assert.equal(concurrent.state.sword, 1);
+
+    const mismatch = await upgradeExpeditionSword(db, user, { ...upgrade, expectedSword: 2 }, start, 0);
+    assert.equal("error" in mismatch && mismatch.error, "request_conflict");
+    const fresh = await upgradeExpeditionSword(db, user, { id: "new-sword", expectedSword: 1 }, start, 0);
+    assert("result" in fresh && fresh.result.kind === "upgrade");
+    assert.equal(fresh.state.sword, 2);
+    const replay = await upgradeExpeditionSword(db, user, upgrade, start, 0);
+    assert("result" in replay);
+    assert.deepEqual(replay.result, first.result);
+    assert.equal(replay.state.gold, 5);
+    assert.equal(replay.state.sword, 2);
+});
+
+test("마지막 검 단계의 강화 확률은 45%이며, 최고 단계에서는 금화를 쓰지 않는다", async () => {
+    const { db, sqlite } = expeditionDatabase();
+    await staminaExpeditionState(db, user, start);
+    sqlite.exec("UPDATE stamina_expedition_profiles SET sword = 19, gold = 5000 WHERE user_id = 'hero'");
+    const before = await staminaExpeditionState(db, user, start);
+    assert.equal(before.nextSwordRate, 45);
+
+    const success = await upgradeExpeditionSword(db, user, { id: "last-sword", expectedSword: 19 }, start, 44.99);
+    assert("result" in success);
+    assert.deepEqual(success.result, { kind: "upgrade", sword: 20, cost: 2000 });
+    assert.equal(success.state.nextSwordRate, null);
+    assert.equal(success.state.nextSwordCost, null);
+
+    const maxed = await upgradeExpeditionSword(db, user, { id: "max-sword", expectedSword: 20 }, start, 0);
+    assert.equal("error" in maxed && maxed.error, "sword_changed");
+    assert.equal(maxed.state.gold, 3000);
 });
 
 test("기존 회원의 검 단계가 현재 계정 레벨에서 한 번만 이전된다", async () => {

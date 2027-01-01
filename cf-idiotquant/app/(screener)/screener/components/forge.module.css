@@ -1,7 +1,7 @@
 .empty { display: grid; gap: 12px; justify-items: center; padding: 28px 8px; color: var(--wood-quiet); font-size: .875rem; text-align: center; }
 .notice { margin: 0 0 8px; color: #a82420; font-size: .8125rem; text-align: center; }
 
-.gears { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.gears { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .gear { position: relative; display: grid; align-content: center; justify-items: center; gap: 0; width: 100%; height: 56px; padding: 0; border: 2px solid #8a3c0c; border-radius: 0; background: color-mix(in srgb, var(--tier) 26%, #fff4dc); box-shadow: none; color: inherit; font: inherit; font-size: .8125rem; line-height: 1.2; }
 .gear img { width: 48px; margin: -6px; image-rendering: pixelated; }
 .gear[data-off] { border-style: dashed; border-color: #a8643c; background: var(--wood-well); color: var(--wood-ink); }
@@ -22,6 +22,12 @@
 .show[data-outcome="striking"] canvas { animation: strike .16s steps(2) infinite; }
 .show:is([data-outcome="success"], [data-outcome="made"]) canvas { animation: pop .3s ease-out; }
 .show:is([data-outcome="kept"], [data-outcome="dropped"]) canvas { animation: shake .3s steps(4); }
+.swordShow img { width: min(108px, 94%); }
+.swordShow[data-outcome="striking"] img { animation: strike .16s steps(2) infinite; }
+.swordShow[data-outcome="success"] img { animation: pop .3s ease-out; }
+.swordShow[data-outcome="kept"] img { animation: shake .3s steps(4); }
+.swordResult { margin: 0 0 8px; font-size: .8125rem; text-align: center; }
+.swordResult:empty { margin: 0; }
 .info { min-width: 0; padding: 10px 12px; }
 .info h3 { margin: 0; font-size: 1.0625rem; }
 .info p { margin: 8px 0 0; color: var(--wood-quiet); font-size: .8125rem; line-height: 1.5; }
@@ -92,10 +98,11 @@
 @keyframes strike { 50% { translate: 0 6px; rotate: -4deg; } }
 @keyframes pop { 0% { scale: .6; } 60% { scale: 1.25; } 100% { scale: 1; } }
 @keyframes shake { 25% { translate: -6px 0; } 50% { translate: 6px 0; } 75% { translate: -4px 0; } }
-@media (prefers-reduced-motion: reduce) { .show canvas { animation: none !important; } .find { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .show canvas, .swordShow img { animation: none !important; } .find { animation: none; } }
 @media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (max-width: 1279px) and (orientation: portrait) {
   .gears { float: left; width: 47%; margin: 0; }
   .gear { height: 92px; }
   .bench { margin: 0 0 0 calc(47% + 16px); }
   .folds { clear: both; padding-top: 6px; }
 }
+@media (max-width: 479px) { .bench:has(.swordShow) { grid-template-columns: minmax(88px, 29%) minmax(0, 1fr); } }

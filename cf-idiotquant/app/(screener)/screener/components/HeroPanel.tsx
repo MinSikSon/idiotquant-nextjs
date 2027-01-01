@@ -19,9 +19,6 @@ import { SwordStage } from './SwordStage';
 import { durationText, openForge, useForge } from './useForge';
 import { RewardGoals, earnedPoints, type RewardSources } from './RewardGoals';
 import { useHydrated } from './useHydrated';
-import { useStaminaExpedition } from './useStaminaExpedition';
-import { useExpeditionFailure } from './StaminaExpedition';
-import upgradeStyles from './expedition.module.css';
 import { useWideScreen } from './useWideScreen';
 import { WoodSheet, showDetail, showFromRow } from './WoodSheet';
 import screenerStyles from '../screener.module.css';
@@ -47,20 +44,19 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
     const [selected, setSelected] = useState<Selected | null>(null);
     const { forge } = useForge(userId);
     const swordOpen = selected?.kind === 'sword';
-    const expedition = useStaminaExpedition(userId, open && swordOpen);
     const records = progressionRecords(recipe, country);
     const rewards = progressionRewards(recipe);
     const found = records.filter(record => record.revealed);
     const missing = records.filter(record => !record.revealed).map(record => record.missing).sort((a, b) => a - b);
     const skills = HERO_SKILLS;
     const { form, attack, defence } = heroStance(recipeNodes(recipe));
-    const lands = recipePoints(recipe), accountLevel = expedition.state?.level ?? sources.attendance?.level ?? 1, sword = expedition.state?.sword ?? forge?.sword ?? 1;
+    const lands = recipePoints(recipe), accountLevel = sources.attendance?.level ?? 1, sword = forge?.sword ?? 1;
     const record = selected?.kind === 'relic' && found.find(entry => entry.id === selected.id);
     const swordName = `${t(`hero.swords.${sword}`)} · ${upgradeText('swordStage', { stage: sword })}`;
     const goal = rewards.discovered < 3 ? { need: 3, points: 2 } : rewards.discovered < 6 ? { need: 6, points: 4 } : null;
     const earned = earnedPoints(rewards.earned, sources);
     const close = () => { setOpen(false); setSelected(null); };
-    const toForge = (gear: HeroSkillId) => { close(); openForge({ gear }); };
+    const toForge = (gear: HeroSkillId | 'sword') => { close(); openForge({ gear }); };
     const toggle = (item: Selected, opened: boolean) => setSelected(opened ? null : item);
     const slots = (side: HeroSkill['side']) => <ul data-side={side}>{skills.filter(skill => skill.side === side).map(({ id }) => {
         const plus = forge?.gear[id];
@@ -100,7 +96,7 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
             <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword - 1]}</b>{sword > 1 && <> · <b data-up>{t('hero.swordTrip', { time: durationText(t, swordSaving(sword, forge?.relics)) })}</b></>}</small></span>
             {swordOpen ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
         </button>
-        {swordOpen && <SwordDetail key={sword} held={sword} relics={forge?.relics} expedition={expedition} signedIn={!!userId} />}
+        {swordOpen && <SwordDetail key={sword} held={sword} relics={forge?.relics} onForge={() => toForge('sword')} />}
         <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
         <ul className={styles.relics}>
             {found.map(({ id }, index) => <li key={id} style={{ order: rowOf(index) }}><button type="button" className={styles.itemSlot} aria-label={t(`relics.${id}.name`)} aria-expanded={!!record && record.id === id} onClick={() => toggle({ kind: 'relic', id }, !!record && record.id === id)}><img alt="" src={relicImage(id)} /></button></li>)}
@@ -140,14 +136,9 @@ function SwordSlot({ level }: { level: number }) {
     return <span className={styles.swordSlot} data-rank={rank} style={{ '--tier': color } as CSSProperties}><img alt="" src={swordImage(level)} /></span>;
 }
 
-function SwordDetail({ held, relics, expedition, signedIn }: { held: number; relics: Relics | undefined; expedition: ReturnType<typeof useStaminaExpedition>; signedIn: boolean }) {
+function SwordDetail({ held, relics, onForge }: { held: number; relics: Relics | undefined; onForge: () => void }) {
     const t = useDiscoveryText();
     const upgradeText = useTranslations('expedition.stamina');
-    const { state, result, pending, error, loading, upgrade, reload } = expedition;
-    const failure = useExpeditionFailure(error);
-    const hasNext = held < SWORD_POWERS.length;
-    const cost = state?.nextSwordCost;
-    const gold = state?.gold ?? 0;
     const [shown, setShown] = useState(held);
     const rank = swordRank(shown), saved = (level: number) => level > 1 ? `−${durationText(t, swordSaving(level, relics))}` : t('forge.seconds', { seconds: 0 });
     const power = SWORD_POWERS[shown - 1], compared = shown === held ? held - 1 : held;
@@ -162,26 +153,8 @@ function SwordDetail({ held, relics, expedition, signedIn }: { held: number; rel
                 {shown > 1 && <small>{t('hero.swordWait')} <b data-up>{saved(shown)}</b></small>}
             </div>
         </div>
-        {result?.kind === 'upgrade' && result.sword === held && <p className={styles.hint} role="status">{upgradeText('upgraded', { sword: t(`hero.swords.${held}`) })}</p>}
-        {!hasNext ? <p className={styles.hint}>{t('hero.swordDone')}</p> : <>
-            <div className={styles.nextSword}>
-                <span className={styles.lockedSlot}><img alt="" src={swordImage(held + 1)} /></span>
-                <div><p>{t('hero.swordNextTitle')}<strong>{t(`hero.swords.${held + 1}`)}</strong></p>
-                    <p>{t('hero.swordPower')}<b>{SWORD_POWERS[held - 1]} → {SWORD_POWERS[held]}</b></p>
-                    <p>{t('hero.swordWait')}<b>{saved(held)} → {saved(held + 1)}</b></p>
-                </div>
-            </div>
-            <div className={upgradeStyles.swordUpgrade}>
-                {state && cost != null ? <>
-                    <strong>{upgradeText('gold', { gold })}</strong>
-                    <button type="button" className={`${styles.pixelButton} ${styles.primary}`} disabled={pending || loading || gold < cost} onClick={() => void upgrade(held)}>{upgradeText('upgrade', { cost })}</button>
-                    {gold < cost && <small>{upgradeText('needGold', { gold: cost - gold })}</small>}
-                </> : signedIn ? failure ? <button type="button" className={styles.pixelButton} onClick={reload}>{upgradeText('reload')}</button>
-                    : loading && <p role="status">{upgradeText('loading')}</p>
-                    : <p>{upgradeText('guestUpgrade')}</p>}
-                {failure && <p role="alert">{failure}</p>}
-            </div>
-        </>}
+        {held === SWORD_POWERS.length ? <p className={styles.hint}>{t('hero.swordDone')}</p>
+            : <button type="button" className={`${styles.pixelButton} ${styles.primary} ${styles.swordForge}`} onClick={onForge}>{t('forge.sword.open')}</button>}
         <h3>{t('hero.swordOwned')}<span>{held} / {SWORD_POWERS.length}</span></h3>
         <div className={styles.armory}>{TIERS.slice(0, swordRank(held).rank + 1).map(({ id, color }, tier) => <section key={id} style={{ '--tier': color } as CSSProperties}>
             <h4>{t(`hero.tiers.${id}`)}</h4>

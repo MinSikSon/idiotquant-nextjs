@@ -122,7 +122,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     const portals = worldGate ? portalsOf(owned) : [];
     const ownedSet = new Set(owned), nearSet = new Set([...reachable, ...path]);
 
-    const forging = useForging(), { forge } = useForge(userId), gear = forging?.gear;
+    const forging = useForging(), { forge } = useForge(userId), gear = forging?.gear === 'sword' ? undefined : forging?.gear;
     const sources = gear && forge ? forge.lands.filter(id => nodes.has(id) && landSkill(id) === gear) : [];
     const ghosts = gear && !sources.length ? shown.filter(node => landSkill(node.id) === gear && reachable.includes(node.id)).map(node => node.id) : [];
     const focus: LandId[] = gear ? [...forge?.gear[gear] !== undefined && sources.length ? [] : ['root' as const], ...sources, ...ghosts] : [];

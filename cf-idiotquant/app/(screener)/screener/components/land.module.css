@@ -124,8 +124,6 @@
 .sheetBody h3 { display: flex; margin: 18px 0 8px; font-size: 1rem; }
 .sheetBody h3 span { margin-left: auto; color: var(--wood-quiet); font-size: .875rem; }
 .itemSlot { position: relative; display: grid; place-items: center; width: 100%; padding: 0; border: 2px solid #5c2a24; border-radius: 0; background: #fed284; box-shadow: inset 0 0 0 2px #da7914, inset 0 0 0 4px #b25100, inset 0 0 0 5px #ffeeb4; color: inherit; font: inherit; }
-.lockedSlot { display: grid; place-items: center; border: 2px solid #2b2826; background: #5a5550; }
-.lockedSlot img { filter: brightness(0) opacity(.75); }
 .doll { display: grid; grid-template: "attack stage defence" / 64px minmax(0, 1fr) 64px; gap: 8px; }
 .doll ul { display: grid; align-content: space-between; gap: 8px; color: var(--wood-quiet); font-size: .75rem; line-height: 1.3; text-align: center; }
 .doll [data-side="attack"] { grid-area: attack; }
@@ -197,14 +195,8 @@
 .swordCard small { display: inline-block; padding: 3px 7px 4px; border: 2px solid var(--wood-line); background: #ffeec4; font-size: .8125rem; }
 .swordCard p > span { color: #234a88; font-size: 1.0625rem; }
 .swordCard :is(p > span, small b)[data-up] { color: #246028; }
-.nextSword { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; }
-.nextSword .lockedSlot { height: 52px; }
-.nextSword img { width: 32px; }
-.nextSword p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-bottom: 6px; font-size: .875rem; }
-.nextSword .growth + p { margin: 6px 0 0; }
 :is(.swordRow, .swordCard) small b { white-space: nowrap; }
-.nextSword p b { color: #246028; }
-.nextSword p span { color: var(--wood-quiet); }
+.swordForge { min-height: 44px; margin-top: 12px; }
 .armory { display: grid; gap: 8px; }
 .armory section { display: grid; grid-template-columns: 44px repeat(4, minmax(0, 1fr)); gap: 6px; }
 .armory h4 { display: grid; place-content: center; margin: 0; border: 2px solid #3c2018; background: var(--tier); color: #1c1008; font-size: .8125rem; text-align: center; }
