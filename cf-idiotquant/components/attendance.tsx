@@ -13,7 +13,11 @@ type Notice = { gained: number; before: AttendanceLevel; after: AttendanceLevel 
 let checked: Checked | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
-const publish = (next: Checked) => { checked = next; listeners.forEach(listener => listener()); };
+const publish = (next: Checked) => {
+    if (checked?.userId === next.userId && checked.xp !== null && (next.xp === null || checked.xp >= next.xp)) return;
+    checked = next;
+    listeners.forEach(listener => listener());
+};
 
 export const updateAttendance = (userId: string, xp: number) => publish({ userId, xp });
 
@@ -40,7 +44,7 @@ export function AttendanceCheckIn() {
     const [notice, setNotice] = useState<Notice | null>(null);
 
     useEffect(() => {
-        if (!userId || checked?.userId === userId) return;
+        if (!userId) return;
         let cancelled = false;
         fetch("/api/user/attendance", { method: "POST" })
             .then(response => response.ok ? response.json() as Promise<{ xp: number; gained: number }> : Promise.reject())

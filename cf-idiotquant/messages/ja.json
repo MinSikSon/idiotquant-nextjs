@@ -49,7 +49,7 @@
       "level": "Lv.<n>{level}</n>",
       "passDaysLeft": "パス 残り<n>{days}日</n>",
       "passActive": "パス 利用中",
-      "nextLevel": "次まで{days}日",
+      "nextLevel": "出席であと{days}日",
       "theme": "画面モード"
     }
   },
@@ -1296,7 +1296,7 @@
     "verifySent": "認証メールを送りました。リンクを開いてアドレスを確認してください。",
     "confirmed": "受信アドレスを認証しました。",
     "summary": "毎日午前9時（韓国時間）に、英雄の手紙と上位{count}銘柄をメールで送ります。",
-    "whichBuild": "遠征中は着ていったビルド、休みの日は保存したビルドの銘柄です。"
+    "whichBuild": "スクリーナーに保存したビルドの銘柄をお届けします。"
   },
   "investmentBuild": {
     "dropped": "−{count} 脱落",
@@ -6802,8 +6802,8 @@
     "rewardRemaining": "あと{count}",
     "rewardDone": "達成",
     "rewardAttendance": "出席レベル Lv.{level}",
-    "rewardAttendanceNext": "次のレベルまで{days}日 · Lv.{level} +{points}",
-    "rewardAttendanceDays": "次のレベルまで{days}日",
+    "rewardAttendanceNext": "出席であと{days}日 · Lv.{level} +{points}",
+    "rewardAttendanceDays": "出席であと{days}日",
     "rewardAttendanceMax": "最大レベル · 達成",
     "ticketMissing": "あと{points}ポイント",
     "ticketStart": "出発",
@@ -7049,7 +7049,7 @@
       "graham_number": {
         "name": "知恵の書",
         "reason": "グレアムが決めた値段を守ります",
-        "effect": "遠征の経験 40 → 45"
+        "effect": "旧遠征日誌の経験値 40 → 45"
       },
       "magic_formula": {
         "name": "魔法使いの杖",
@@ -7220,7 +7220,7 @@
   "attendance": {
     "level": "出席レベル Lv.{level}",
     "bonus": "Lv.{level} +{points} P",
-    "daysToNext": "次のレベルまで{days}日",
+    "daysToNext": "出席であと{days}日",
     "maxLevel": "最大レベルに到達しました",
     "howItWorks": "1日の最初のアクセスごとに +{xp} XP · レベルごとにビルドポイント +1、10レベルごとに +5",
     "gained": "出席 +{xp} XP",
@@ -7382,6 +7382,58 @@
     }
   },
   "expedition": {
+    "stamina": {
+      "title": "投資遠征",
+      "guest": "体力を使って遠征に出かけ、集めた金貨で剣を強化しましょう。",
+      "level": "勇者 Lv.{level}",
+      "hp": "体力 {hp} / {max}",
+      "gold": "金貨 {gold}",
+      "recovery": "{time}後に体力が1回復",
+      "full": "体力は満タンです。",
+      "levelXp": "レベル経験値",
+      "maxLevel": "最大レベル",
+      "dailyXp": "今日の遠征経験値 {xp} / {limit}",
+      "destination": "遠征先",
+      "destinationOption": "{place} · 体力{cost}",
+      "runs": "この場所にはあと{count}回行けます。",
+      "lowHp": "出発には体力が{cost}必要です。",
+      "safe": "安全に探索",
+      "fight": "戦う",
+      "safeReward": "金貨{gold}枚確定",
+      "odds": "勝率{chance}%",
+      "fightReward": "勝利 金貨{win}枚 · 敗北 金貨{loss}枚",
+      "result": "{place} · {outcome}",
+      "safeResult": "探索完了",
+      "won": "戦闘に勝利",
+      "lost": "戦闘から撤退",
+      "gainedGold": "金貨 +{gold}",
+      "gainedLogs": "丸太 +{count}",
+      "loot": "安全な探索か戦闘の勝利で丸太{count}本",
+      "gainedXp": "経験値 +{xp}",
+      "levelUp": "Lv.{level}に到達！体力が全回復しました。",
+      "swordStage": "{stage}段階",
+      "upgrade": "金貨{cost}枚で強化",
+      "needGold": "遠征であと{gold}枚の金貨を集めましょう。",
+      "upgraded": "{sword}に強化しました。",
+      "guestUpgrade": "ログインして遠征で金貨を集め、剣を強化しましょう。",
+      "loading": "遠征を準備中…",
+      "reload": "再読み込み",
+      "errors": {
+        "unavailable": "遠征情報を読み込めませんでした。",
+        "stamina": "体力が足りません。",
+        "gold": "金貨が足りません。",
+        "sword_changed": "剣の段階が変わりました。新しい強化費用を確認してください。",
+        "request_conflict": "遠征の操作はすでに処理されました。",
+        "busy": "遠征情報が更新されました。もう一度お試しください。"
+      },
+      "places": {
+        "forest": "初心者の森",
+        "camp": "ゴブリンの野営地",
+        "mine": "廃鉱山",
+        "castle": "盗賊の城",
+        "dragon": "竜の巣"
+      }
+    },
     "isle": {
       "title": "KOSPI島",
       "mine": "マイビルド",

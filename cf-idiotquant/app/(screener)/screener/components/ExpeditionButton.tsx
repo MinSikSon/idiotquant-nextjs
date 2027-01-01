@@ -14,8 +14,8 @@ import { useClientQuery } from '@/lib/utils/clientQuery';
 import { readDiscoveryCode, recipeNodes, recipePoints, type DiscoveryRecipe } from '../discovery';
 import { gearedImage, heroImage, swordImage } from '../land/images';
 import type { HeroGear } from '../land/heroes';
-import { heroStance, heroSword, type HeroForm } from '../land/skills';
-import { SCREENER_BUILD_GENERATION, type SavedScreenerBuild } from '../savedBuild';
+import { heroStance, type HeroForm } from '../land/skills';
+import { type SavedScreenerBuild } from '../savedBuild';
 import { useRecipeText } from './useRecipeText';
 import { Changes, percent } from './Changes';
 import { Ground, Road, type Traveler } from './ExpeditionRoad';
@@ -23,17 +23,17 @@ import { MailingPage, type MailingSettings } from './MailingPage';
 import { Conditions, PastTrip } from './PastTrip';
 import { WoodSheet, showFromRow } from './WoodSheet';
 import { useDiscoveryText } from './DiscoveryEditor';
-import { filling, TimeBar } from './TimeBar';
 import { moreJournalXp } from '../land/relicEffects';
 import { durationText, useForge, usePastWait } from './useForge';
 import { useHydrated } from './useHydrated';
+import { useStaminaExpedition } from './useStaminaExpedition';
+import { StaminaExpedition } from './StaminaExpedition';
 import screenerStyles from '../screener.module.css';
 import land from './land.module.css';
 import styles from './expedition.module.css';
 
 type View = { kind: 'now' } | { kind: 'past' } | { kind: 'mail' } | { kind: 'album' } | { kind: 'journal'; id: number };
 type Tab = 'now' | 'album' | 'mail';
-type Destination = 'past' | 'future';
 type Answer = { state?: ExpeditionState; attendance?: { xp: number; gained: number }; error?: string };
 
 const loadExpedition = async (signal: AbortSignal) => {
@@ -47,7 +47,7 @@ const portraitOf = ({ form, build }: { form: string; build: SavedScreenerBuild |
     return recipe ? geared(recipe, gear) : heroImage(form as HeroForm);
 };
 
-export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailing, onDeparted, wearing, initialOpen, onSettled }: {
+export function ExpeditionButton({ userId, attendance, country, recipe, build, blocked, mailing, wearing, initialOpen, onSettled }: {
     userId: string | undefined;
     attendance: AttendanceLevel | null;
     country: 'KR' | 'US';
@@ -55,7 +55,6 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     build: SavedScreenerBuild;
     blocked: boolean;
     mailing: { settings: MailingSettings | null | undefined; buildSaved: boolean; confirmToken: string | null; onSettings: (settings: MailingSettings) => void; onReload: () => void };
-    onDeparted: (build: SavedScreenerBuild) => void;
     wearing: { blocked: (build: SavedScreenerBuild) => boolean; wear: (build: SavedScreenerBuild) => void };
     initialOpen: 'now' | 'mail' | null;
     onSettled: () => void;
@@ -65,11 +64,11 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const { name: buildName, conditions } = useRecipeText(country, recipe);
     const { result, retry } = useClientQuery(userId ? loadExpedition : null, userId ?? '');
     const { forge, leavePast } = useForge(userId), gear = forge?.gear ?? {}, past = usePastWait(forge), journalXp = EXPEDITION_XP + moreJournalXp(forge?.relics);
-    const words = useDiscoveryText(), pastAgain = past.wait > 0 ? t('past.again', { time: durationText(words, past.wait) }) : null, filled = filling(past.share);
+    const words = useDiscoveryText(), pastAgain = past.wait > 0 ? t('past.again', { time: durationText(words, past.wait) }) : null;
     const [updated, setUpdated] = useState<{ userId: string; state: ExpeditionState }>();
     const [open, setOpen] = useState(!!initialOpen);
     const [view, setView] = useState<View>({ kind: initialOpen ?? 'now' });
-    const [chosen, setChosen] = useState<Destination>('past');
+    const stamina = useStaminaExpedition(userId, open && view.kind === 'now');
     const [confirmToken, setConfirmToken] = useState(mailing.confirmToken);
     const [pending, setPending] = useState(false);
     const [grown, setGrown] = useState<{ xp: number; gained: number }>();
@@ -78,9 +77,9 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
     const trip = state?.trip ?? null, journals = state?.journals ?? [];
     const headline = trip && (trip.home ? t('homeTitle') : trip.day ? t('dayTitle', { day: trip.day }) : t('justLeft'));
     const journal = view.kind === 'journal' ? journals.find(item => item.id === view.id) : undefined;
-    const sword = () => swordImage(heroSword(attendance?.level ?? 1).level);
+    const sword = () => swordImage(stamina.state?.sword ?? forge?.sword ?? 1);
     const traveler = (portrait: string): Traveler => ({ portrait, sword: sword() });
-    const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US', destination = pastOpen ? chosen : 'future';
+    const empty = recipePoints(recipe) === 0, pastOpen = build.view !== 'US';
     const awake = empty ? t('past.empty') : !pastOpen ? t('past.onlyKr') : blocked ? t('past.blocked') : null;
 
     const show = (next: View) => { setError(null); setView(next); };
@@ -97,7 +96,6 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
         onAnswer(answer);
     };
     const goPast = () => show({ kind: 'past' });
-    const depart = () => ask({ action: 'depart', ...build, generation: SCREENER_BUILD_GENERATION }, () => onDeparted(build));
     const receive = () => ask({ action: 'receive' }, ({ state: next, attendance: grown }) => {
         if (!grown || !next) return;
         updateAttendance(userId!, grown.xp);
@@ -111,27 +109,31 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             title: t('prepare'), body: <Prepare traveler={traveler(geared(recipe, gear))} buildName={buildName} />,
             footer: <Link className={`${land.pixelButton} ${land.primary} ${styles.link}`} href={`/login?${new URLSearchParams({ callbackUrl: '/screener?expedition=1' })}`}>{t('signIn')}</Link>,
         };
-        if (!state) return {
-            title: t('short'), body: result?.error ? <p role="alert">{t('loadFailed')}</p> : <p role="status">{t('loading')}</p>,
-            footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
-        };
-        if (trip?.home) return {
-            title: t('homeTitle'), body: <Returned trip={trip} traveler={traveler(portraitOf(trip, gear))} attendance={attendance} xp={journalXp} />,
-            footer: <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button>,
-        };
-        if (trip) return {
-            title: headline!, body: <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip, gear))} />,
-            footer: <button type="button" className={`${land.pixelButton} ${styles.traveler} ${pastAgain ? filled.className : ''}`} style={filled.style} disabled={!!awake || !!pastAgain} onClick={goPast}>
-                <i aria-hidden="true"><img alt="" src={geared(recipe, gear)} /></i><span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.atCastle')}</small></span>{!awake && !pastAgain && <em>{t('past.practice')}</em>}
+        return {
+            title: t('stamina.title'),
+            body: <StaminaExpedition {...stamina} traveler={traveler(geared(recipe, gear))} />,
+            footer: <button type="button" className={`${land.pixelButton} ${styles.traveler}`} disabled={!!awake || !!pastAgain} onClick={goPast}>
+                <i aria-hidden="true"><img alt="" src={geared(recipe, gear)} /></i>
+                <span>{t('past.past')}<small>{awake ?? pastAgain ?? t('past.practice')}</small></span>
             </button>,
         };
+    };
+    const album = (): { title: string; body: ReactNode; footer?: ReactNode } => {
+        const title = t('tabs.album');
+        if (!state) return {
+            title,
+            body: <p role={result?.error ? 'alert' : 'status'}>{t(result?.error ? 'loadFailed' : 'loading')}</p>,
+            footer: result?.error ? <button type="button" className={`${land.pixelButton} ${land.primary}`} onClick={retry}>{t('reload')}</button> : undefined,
+        };
         return {
-            title: t(empty ? 'prepare' : 'past.choose'), body: <>
-                {empty ? <p>{t('empty')}</p> : <Destinations xp={journalXp} chosen={destination} pastOpen={pastOpen} pastWait={pastAgain && <TimeBar share={past.share} />} traveler={traveler(geared(recipe, gear))} onChoose={setChosen} />}
-                <div className={styles.build}><span>{t('wearing')}</span><strong>{buildName}</strong><Conditions conditions={conditions} /></div>
+            title,
+            body: <>
+                {trip && (trip.home
+                    ? <Returned trip={trip} traveler={traveler(portraitOf(trip, gear))} attendance={attendance} xp={journalXp} />
+                    : <Away key={trip.day} trip={trip} traveler={traveler(portraitOf(trip, gear))} />)}
+                <Album journals={journals} blocked={wearing.blocked} onWear={wear} />
             </>,
-            footer: destination === 'past' && pastAgain && !empty ? <button type="button" className={`${land.pixelButton} ${land.primary} ${filled.className}`} style={filled.style} disabled>{pastAgain}</button>
-                : <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending || blocked || empty} onClick={() => destination === 'past' ? goPast() : void depart()}>{t(pending ? 'sending' : `past.leave.${destination}`)}</button>,
+            footer: trip?.home ? <button type="button" className={`${land.pixelButton} ${land.primary}`} disabled={pending} onClick={() => void receive()}>{t(pending ? 'receiving' : 'receive')}</button> : undefined,
         };
     };
     const page = (): { title: string; tab?: Tab; body: ReactNode; footer?: ReactNode } => {
@@ -151,19 +153,19 @@ export function ExpeditionButton({ userId, attendance, country, recipe, build, b
             body: <MailingPage signedIn={!!userId} settings={mailing.settings} buildSaved={mailing.buildSaved} onSettings={mailing.onSettings} onReload={mailing.onReload}
                 confirmToken={confirmToken} onConfirmed={() => { setConfirmToken(null); onSettled(); }} />,
         };
-        if (view.kind === 'album') return { title: t('tabs.album'), tab: 'album', body: <Album journals={journals} blocked={wearing.blocked} onWear={wear} /> };
+        if (view.kind === 'album') return { ...album(), tab: 'album' };
         return { ...now(), tab: 'now' };
     };
     const travelling = open && view.kind === 'past', shown = hydrated && open && !travelling ? page() : null;
 
     return <>
         <button type="button" className={screenerStyles.expeditionToggle} data-home={trip?.home || undefined} aria-haspopup="dialog" aria-expanded={open}
-            aria-label={`${t('open')}${headline ? ` · ${headline}` : ''}`} onClick={() => setOpen(true)}>
+            aria-label={`${t('open')}${headline ? ` · ${headline}` : ''}`} onClick={() => { if (trip?.home) show({ kind: 'album' }); setOpen(true); }}>
             <span className={screenerStyles.toolIcon}><Tent /></span>
             <span className={screenerStyles.toolLabel}>{t('short')}</span>
             {trip?.home && <em aria-hidden="true">!</em>}
         </button>
-        {header?.infoTarget && (trip || !mobile) && createPortal(<button type="button" data-land-trip className={screenerStyles.tripCell} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        {header?.infoTarget && (trip || !mobile) && createPortal(<button type="button" data-land-trip className={screenerStyles.tripCell} aria-haspopup="dialog" aria-expanded={open} onClick={() => { if (trip?.home) show({ kind: 'album' }); setOpen(true); }}>
             <small>{headline ?? t('short')}</small>
             {trip && !trip.home ? <span className={screenerStyles.tripDays} role="img" aria-label={t('remaining', { days: trip.days - trip.day })}>{Array.from({ length: trip.days }, (_, day) => <i key={day} data-gone={day < trip.day || undefined} />)}</span>
                 : <span>{t(trip ? 'receive' : 'prepare')}</span>}
@@ -190,21 +192,8 @@ function Prepare({ traveler, buildName }: { traveler: Traveler; buildName: strin
     return <>
         <div className={styles.town}><Ground terrain="town" lit traveler={traveler} /></div>
         <p className={styles.build}><span>{t('wearing')}</span><strong>{buildName}</strong></p>
-        <p>{t('explain')} <strong>{t('returns', { days: EXPEDITION_DAYS })}</strong></p>
+        <p>{t('stamina.guest')}</p>
     </>;
-}
-
-function Destinations({ xp, chosen, pastOpen, pastWait, traveler, onChoose }: { xp: number; chosen: Destination; pastOpen: boolean; pastWait: ReactNode; traveler: Traveler; onChoose: (destination: Destination) => void }) {
-    const t = useTranslations('expedition');
-    const places = [
-        { to: 'past', terrain: 'desert', text: t(pastOpen ? 'past.pastText' : 'past.onlyKr'), reward: t('past.practice'), wait: pastOpen && pastWait },
-        { to: 'future', terrain: 'grass', text: t('past.futureText', { days: EXPEDITION_DAYS }), reward: t('xp', { xp }), wait: null },
-    ] as const;
-    return <div role="group" aria-label={t('past.choose')} className={styles.places}>{places.map(({ to, terrain, text, reward, wait }) =>
-        <button key={to} type="button" className={styles.place} aria-pressed={chosen === to} disabled={to === 'past' && !pastOpen} onClick={() => onChoose(to)}>
-            <Ground terrain={terrain} lit={chosen === to} traveler={chosen === to ? traveler : undefined} />
-            <strong>{t(`past.${to}`)}</strong><small>{text}</small>{wait ? <span className={styles.again}>{wait}</span> : <em>{reward}</em>}
-        </button>)}</div>;
 }
 
 function Away({ trip, traveler }: { trip: ExpeditionTripView; traveler: Traveler }) {

@@ -80,21 +80,25 @@ function forgeDb(t: TestContext, lands: StarNodeId[]) {
             bind(...next: unknown[]) { values = next as (string | number)[]; return self; },
             async run() { return statement.run(...values); },
             async first() { return statement.get(...values) ?? null; },
-            async all() { return { results: statement.all(...values) }; },
+            all() { return { results: statement.all(...values) }; },
         };
         return self;
     };
     const db = { prepare, async batch(statements: ReturnType<typeof prepare>[]) {
         sqlite.exec('BEGIN');
-        const results = [];
-        for (const statement of statements) results.push(await statement.all());
-        sqlite.exec('COMMIT');
-        return results;
+        try {
+            const results = statements.map(statement => statement.all());
+            sqlite.exec('COMMIT');
+            return results;
+        } catch (error) {
+            sqlite.exec('ROLLBACK');
+            throw error;
+        }
     } } as unknown as ExpeditionDatabase;
     const recipe = lands.reduce((recipe, land) => takeStar(recipe, land, 99, 'KR'), PROGRESSION_RECIPE);
     sqlite.exec('CREATE TABLE user_screener_builds (user_id TEXT PRIMARY KEY, code TEXT NOT NULL, view TEXT NOT NULL, updated_at INTEGER)');
     sqlite.prepare("INSERT INTO user_screener_builds (user_id, code, view) VALUES ('me', ?, 'KR')").run(`v4:${discoveryCode('KR', recipe)}`);
-    sqlite.exec('CREATE TABLE user_attendance (user_id TEXT PRIMARY KEY, xp INTEGER NOT NULL DEFAULT 0)');
+    sqlite.exec("CREATE TABLE user_attendance (user_id TEXT PRIMARY KEY, xp INTEGER NOT NULL DEFAULT 0, last_day TEXT NOT NULL DEFAULT '')");
     t.after(() => sqlite.close());
     return db;
 }
@@ -206,10 +210,11 @@ test('과거로 떠나면 쉬는 동안 다시 못 떠나고 먼저 만든 표�
     assert.equal((await leavePast(db, 'me', now + 10 * MINUTE) as ForgeView).past, now + 10 * MINUTE);
 });
 
-test('서버는 출석 레벨의 검만큼 과거 여행을 앞당기고 그만큼 기다리지 않으면 막는다', async t => {
+test('기존 검을 보존하고 출석 레벨이 올라가도 같은 검으로 과거 여행 대기 시간을 계산한다', async t => {
     const db = forgeDb(t, ['mktcap.1']), now = Date.UTC(2026, 11, 26);
-    assert.equal((await forgeState(db, 'me', now)).sword, 1);
     await db.prepare("INSERT INTO user_attendance (user_id, xp) VALUES ('me', 240)").run();
+    assert.equal((await forgeState(db, 'me', now)).sword, 5);
+    await db.prepare("UPDATE user_attendance SET xp = 9999 WHERE user_id = 'me'").run();
     assert.equal((await leavePast(db, 'me', now) as ForgeView).sword, 5);
     assert.equal(await leavePast(db, 'me', now + 10 * MINUTE - 40_001), 'pastNotReady');
     assert.equal((await leavePast(db, 'me', now + 10 * MINUTE - 40_000) as ForgeView).past, now + 10 * MINUTE - 40_000);

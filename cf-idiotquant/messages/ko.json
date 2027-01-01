@@ -49,7 +49,7 @@
       "level": "Lv.<n>{level}</n>",
       "passDaysLeft": "이용권 <n>{days}일</n> 남음",
       "passActive": "이용권 이용 중",
-      "nextLevel": "다음까지 {days}일",
+      "nextLevel": "출석 기준 {days}일",
       "theme": "화면 모드"
     }
   },
@@ -1296,7 +1296,7 @@
     "verifySent": "인증 메일을 보냈어요. 메일의 링크를 열어 주소를 확인해 주세요.",
     "confirmed": "수신 주소를 인증했어요.",
     "summary": "매일 오전 9시에 영웅의 편지와 상위 {count}종목을 메일로 보내요.",
-    "whichBuild": "원정 중에는 입고 떠난 빌드, 쉬는 날에는 저장한 빌드의 종목이에요."
+    "whichBuild": "스크리너에 저장한 투자 빌드의 종목을 보내 드려요."
   },
   "investmentBuild": {
     "dropped": "−{count} 탈락",
@@ -6802,8 +6802,8 @@
     "rewardRemaining": "{count}개 남음",
     "rewardDone": "달성",
     "rewardAttendance": "출석 레벨 Lv.{level}",
-    "rewardAttendanceNext": "다음 레벨까지 {days}일 · Lv.{level} +{points}",
-    "rewardAttendanceDays": "다음 레벨까지 {days}일",
+    "rewardAttendanceNext": "출석 기준 {days}일 · Lv.{level} +{points}",
+    "rewardAttendanceDays": "출석 기준 {days}일",
     "rewardAttendanceMax": "최대 레벨 · 달성",
     "ticketMissing": "{points}포인트 더",
     "ticketStart": "출발",
@@ -7049,7 +7049,7 @@
       "graham_number": {
         "name": "지혜의 책",
         "reason": "그레이엄이 정한 값을 지켜요",
-        "effect": "원정 경험 40 → 45"
+        "effect": "기존 원정 일지 경험치 40 → 45"
       },
       "magic_formula": {
         "name": "마법사의 지팡이",
@@ -7220,7 +7220,7 @@
   "attendance": {
     "level": "출석 레벨 Lv.{level}",
     "bonus": "Lv.{level} +{points} P",
-    "daysToNext": "다음 레벨까지 {days}일",
+    "daysToNext": "출석 기준 {days}일",
     "maxLevel": "최대 레벨에 도달했어요",
     "howItWorks": "하루 첫 접속마다 +{xp} XP · 레벨마다 빌드 포인트 +1, 10레벨마다 +5",
     "gained": "출석 +{xp} XP",
@@ -7382,6 +7382,58 @@
     }
   },
   "expedition": {
+    "stamina": {
+      "title": "투자원정",
+      "guest": "체력을 써서 원정을 떠나고, 모은 금화로 검을 강화해요.",
+      "level": "영웅 Lv.{level}",
+      "hp": "체력 {hp} / {max}",
+      "gold": "금화 {gold}",
+      "recovery": "{time} 뒤 체력 1 회복",
+      "full": "체력이 가득 찼어요.",
+      "levelXp": "레벨 경험치",
+      "maxLevel": "최대 레벨",
+      "dailyXp": "오늘 원정 경험치 {xp} / {limit}",
+      "destination": "원정지",
+      "destinationOption": "{place} · 체력 {cost}",
+      "runs": "이 원정지에 {count}회 더 갈 수 있어요.",
+      "lowHp": "출발하려면 체력이 {cost} 필요해요.",
+      "safe": "안전하게 탐색",
+      "fight": "전투하기",
+      "safeReward": "금화 {gold} 확정",
+      "odds": "승률 {chance}%",
+      "fightReward": "승리 금화 {win} · 패배 금화 {loss}",
+      "result": "{place} · {outcome}",
+      "safeResult": "탐색을 마쳤어요",
+      "won": "전투에서 이겼어요",
+      "lost": "전투에서 물러났어요",
+      "gainedGold": "금화 +{gold}",
+      "gainedLogs": "통나무 +{count}",
+      "loot": "안전 탐색 또는 전투 승리 시 통나무 {count}개",
+      "gainedXp": "경험치 +{xp}",
+      "levelUp": "Lv.{level} 달성! 체력이 가득 찼어요.",
+      "swordStage": "{stage}단계",
+      "upgrade": "금화 {cost} 써서 강화하기",
+      "needGold": "원정에서 금화를 {gold} 더 모아 보세요.",
+      "upgraded": "강화 완료 · {sword}",
+      "guestUpgrade": "로그인하고 원정에서 금화를 모아 검을 강화하세요.",
+      "loading": "원정 준비 중…",
+      "reload": "다시 불러오기",
+      "errors": {
+        "unavailable": "원정 정보를 불러오지 못했어요.",
+        "stamina": "체력이 모자라요.",
+        "gold": "금화가 모자라요.",
+        "sword_changed": "검 단계가 바뀌었어요. 새 강화 비용을 확인하세요.",
+        "request_conflict": "원정 요청이 이미 처리됐어요.",
+        "busy": "정보가 갱신됐어요. 다시 시도해 주세요."
+      },
+      "places": {
+        "forest": "초보자의 숲",
+        "camp": "고블린 야영지",
+        "mine": "버려진 광산",
+        "castle": "도적의 성",
+        "dragon": "용의 둥지"
+      }
+    },
     "isle": {
       "title": "코스피 섬",
       "mine": "내 빌드",

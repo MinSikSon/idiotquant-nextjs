@@ -749,7 +749,6 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         {draftRecipe.progression && sessionStatus !== 'loading' && <ExpeditionButton userId={accountId} attendance={attendance} country={country} recipe={draftRecipe} build={draftToSave}
                             blocked={discoveryOverBudget} mailing={{ settings: mailing, buildSaved: !!accountBuild, confirmToken: mailingConfirm && /^[a-f0-9-]{36}$/.test(mailingConfirm) ? mailingConfirm : null,
                                 onSettings: setMailingUpdate, onReload: () => { setMailingUpdate(undefined); retryMailing(); } }}
-                            onDeparted={build => { keepAsOwn(build); setSavedNow(build); if (accountId) refreshForge(accountId); setSaving('saved'); }}
                             wearing={{ blocked: build => !isAdmin && dropsLands(build), wear: wearBuild }}
                             initialOpen={expeditionOpen} onSettled={() => { if (expeditionOpen) router.replace(SCREENER_PATH, { scroll: false }); }} />}
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}

@@ -77,9 +77,9 @@ test('이용권 카드는 남은 날·기간 없는 이용·잠김을 구분한�
 });
 
 test('계정 카드는 출석 레벨과 다음 레벨까지 남은 날을 보여주고 최대 레벨과 불러오기 전을 구분한다', () => {
-  assert.match(render({}), /Lv\.<b>12<\/b>.*경험치 막대.*다음까지 2일/);
+  assert.match(render({}), /Lv\.<b>12<\/b>.*경험치 막대.*출석 기준 2일/);
   const max = render({}, undefined, Number.MAX_SAFE_INTEGER);
   assert.match(max, /Lv\.<b>99<\/b>.*최대 레벨/);
-  assert.doesNotMatch(max, /다음까지/);
+  assert.doesNotMatch(max, /출석 기준/);
   assert.doesNotMatch(render({}, undefined, null), /Lv\.|경험치 막대/);
 });

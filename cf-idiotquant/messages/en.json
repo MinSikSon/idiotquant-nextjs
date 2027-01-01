@@ -49,7 +49,7 @@
       "level": "Lv.<n>{level}</n>",
       "passDaysLeft": "Pass: <n>{days, plural, one {# day} other {# days}}</n> left",
       "passActive": "Pass active",
-      "nextLevel": "Next in {days}d",
+      "nextLevel": "Check-in only: {days}d",
       "theme": "Theme"
     }
   },
@@ -1296,7 +1296,7 @@
     "verifySent": "Verification email sent. Open its link to confirm your address.",
     "confirmed": "Your address is verified.",
     "summary": "Every day at 9 a.m. KST we email your hero's letter and the top {count} stocks.",
-    "whichBuild": "During an expedition the stocks follow the build your hero left with. On rest days they follow your saved build."
+    "whichBuild": "The email uses stocks from your saved screener build."
   },
   "investmentBuild": {
     "dropped": "−{count} dropped",
@@ -6802,8 +6802,8 @@
     "rewardRemaining": "{count} to go",
     "rewardDone": "Done",
     "rewardAttendance": "Attendance Lv.{level}",
-    "rewardAttendanceNext": "{days} days to next level · Lv.{level} +{points}",
-    "rewardAttendanceDays": "{days} days to next level",
+    "rewardAttendanceNext": "{days} days of check-ins · Lv.{level} +{points}",
+    "rewardAttendanceDays": "{days} days of check-ins",
     "rewardAttendanceMax": "Max level · Done",
     "ticketMissing": "{points} more pts",
     "ticketStart": "Start",
@@ -7049,7 +7049,7 @@
       "graham_number": {
         "name": "Book of Wisdom",
         "reason": "Keeps to the price Graham set",
-        "effect": "Expedition XP 40 → 45"
+        "effect": "Legacy expedition journal XP 40 → 45"
       },
       "magic_formula": {
         "name": "Wizard’s Staff",
@@ -7220,7 +7220,7 @@
   "attendance": {
     "level": "Attendance Lv.{level}",
     "bonus": "Lv.{level} +{points} P",
-    "daysToNext": "{days} days to next level",
+    "daysToNext": "{days} days of check-ins",
     "maxLevel": "You reached the max level",
     "howItWorks": "+{xp} XP on your first visit each day · +1 build point per level, +5 every 10 levels",
     "gained": "Attendance +{xp} XP",
@@ -7382,6 +7382,58 @@
     }
   },
   "expedition": {
+    "stamina": {
+      "title": "Expedition",
+      "guest": "Spend stamina on expeditions and use the gold you earn to upgrade your sword.",
+      "level": "Hero Lv. {level}",
+      "hp": "Stamina {hp} / {max}",
+      "gold": "Gold {gold}",
+      "recovery": "+1 stamina in {time}",
+      "full": "Stamina is full.",
+      "levelXp": "Level XP",
+      "maxLevel": "Max level",
+      "dailyXp": "Expedition XP today {xp} / {limit}",
+      "destination": "Destination",
+      "destinationOption": "{place} · {cost} stamina",
+      "runs": "{count, plural, one {# run} other {# runs}} available here.",
+      "lowHp": "You need {cost} stamina to depart.",
+      "safe": "Explore safely",
+      "fight": "Fight",
+      "safeReward": "{gold} guaranteed gold",
+      "odds": "{chance}% win chance",
+      "fightReward": "Win {win} gold · Loss {loss} gold",
+      "result": "{place} · {outcome}",
+      "safeResult": "Exploration complete",
+      "won": "Battle won",
+      "lost": "Retreated from battle",
+      "gainedGold": "+{gold} gold",
+      "gainedLogs": "+{count, plural, one {# log} other {# logs}}",
+      "loot": "Explore safely or win to get {count, plural, one {# log} other {# logs}}",
+      "gainedXp": "+{xp} XP",
+      "levelUp": "Reached Lv. {level}! Stamina is full.",
+      "swordStage": "Tier {stage}",
+      "upgrade": "Upgrade for {cost} gold",
+      "needGold": "Earn {gold} more gold on expeditions.",
+      "upgraded": "Upgraded to {sword}.",
+      "guestUpgrade": "Sign in and earn expedition gold to upgrade your sword.",
+      "loading": "Preparing expedition…",
+      "reload": "Reload",
+      "errors": {
+        "unavailable": "Could not load the expedition.",
+        "stamina": "You are low on stamina.",
+        "gold": "You are short on gold.",
+        "sword_changed": "Your sword tier changed. Check the new upgrade cost.",
+        "request_conflict": "The expedition request was already processed.",
+        "busy": "Your expedition changed. Try again."
+      },
+      "places": {
+        "forest": "Beginner’s forest",
+        "camp": "Goblin camp",
+        "mine": "Abandoned mine",
+        "castle": "Bandit castle",
+        "dragon": "Dragon’s lair"
+      }
+    },
     "isle": {
       "title": "KOSPI Island",
       "mine": "My build",

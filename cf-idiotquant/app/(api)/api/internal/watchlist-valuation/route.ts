@@ -1,7 +1,6 @@
 import { loadNewsletterHistory } from "@/lib/server/newsletterHistory";
 import { isMailingLocale, loadMailingScan, screenerMailingPicks } from "@/lib/server/mailingScan";
 import { readMailedBuildCode } from "@/app/(screener)/screener/savedBuild";
-import { expeditionDatabase, expeditionMail } from "@/lib/server/expedition";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
 import { createBackendHeaders } from "@/lib/server/proxyIdentity";
 import { latestCompletedQuarter, parseStockKey, seoulDate, valuationQuarters } from "@/lib/utils/newsletterValuation";
@@ -34,11 +33,9 @@ export async function GET(request: Request) {
     const market = searchParams.get("market");
     if (searchParams.get("mode") === "expeditions") {
         const accounts = (searchParams.get("accounts") ?? "").split(",").filter(Boolean);
-        const locale = searchParams.get("locale") ?? "ko", db = expeditionDatabase();
+        const locale = searchParams.get("locale") ?? "ko";
         if (!accounts.length || accounts.length > EXPEDITIONS_PER_REQUEST || !isMailingLocale(locale)) return new Response(null, { status: 400, headers });
-        if (!db) return new Response(null, { status: 503, headers });
-        const mails = await Promise.allSettled(accounts.map(async account => [account, await expeditionMail(db, account, locale)] as const));
-        return Response.json(Object.fromEntries(mails.flatMap(result => result.status === "fulfilled" && result.value[1] ? [result.value] : [])), { headers });
+        return Response.json({}, { headers });
     }
     if (searchParams.get("mode") === "screener-picks") {
         const builds = [...new Set((searchParams.get("builds") ?? "").split(",").filter(Boolean))];
