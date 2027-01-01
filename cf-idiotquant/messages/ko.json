@@ -6504,6 +6504,7 @@
     "progressionIneligible": "현재 포인트로는 이 빌드의 해금 조건에 도달할 수 없어요.",
     "resumeProgression": "내 투자 빌드로 돌아가기",
     "rewardCollectionSix": "전략 6종 수집",
+    "rewardLane": "뱃길 개통",
     "rewardCollection": "전략 3종 수집",
     "rewardSkills": "조건 3종 점령",
     "rewardDiscovered": "{count}종 발견 · 전략마다 지급",
@@ -6829,6 +6830,8 @@
       "reward": "보너스 +{points}P",
       "unreachable": "이 땅까지 가는 길이 막혔어요.",
       "overSea": "바다 건너 섬",
+      "isle": "코스피",
+      "isleOpen": "코스피 섬: 지난 1년 수익률 비교",
       "relic": "유물: {name} ({strategy})",
       "laneOpens": "뱃길 열림",
       "laneOpened": "뱃길이 열렸어요",
@@ -7349,6 +7352,19 @@
     }
   },
   "expedition": {
+    "isle": {
+      "title": "코스피 섬",
+      "mine": "내 빌드",
+      "index": "코스피",
+      "ahead": "지난 1년, 코스피보다 <b>{gap}%p</b> 앞섰어요",
+      "behind": "지난 1년, 코스피보다 <b>{gap}%p</b> 뒤처졌어요",
+      "even": "지난 1년, 코스피와 같았어요",
+      "empty": "땅을 먼저 점령하면 코스피와 비교할 수 있어요.",
+      "signInFirst": "로그인하면 지난 1년 수익률을 코스피와 비교할 수 있어요.",
+      "signIn": "로그인",
+      "blocked": "포인트를 넘긴 빌드는 비교할 수 없어요.",
+      "caution": "달마다 새로 고른 종목으로 갈아탄 것으로 이어 계산했어요. 코스피는 지수를 따라가는 ETF(KODEX 코스피) 가격이에요. 수수료·세금·배당은 뺐고, 앞으로의 수익을 뜻하지 않아요."
+    },
     "short": "원정",
     "open": "원정 열기",
     "close": "닫기",

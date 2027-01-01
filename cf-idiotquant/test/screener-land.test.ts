@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { SCENE_HEIGHT, SCENE_WIDTH, drawTown } from '@/app/(screener)/screener/land/town';
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, foundRelics, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
+import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, canReachRecipe, foundRelics, LANE_REWARD, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, ISLE_CELL, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { cartsOn, crossingsFor, trailsFor } from "../app/(screener)/screener/land/links.ts";
 import { relicSpots } from "../app/(screener)/screener/land/relicSpots.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { MAP_SPRITES } from "../app/(screener)/screener/land/mapSprites.ts";
-import { GROWING, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, gloomAt, grownBetween, growthStage, isIsland, isSea, isSpecial, landCells, landMiddle, laneCourse, mapCell, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
+import { GROWING, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, gloomAt, grownBetween, growthStage, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, laneCourse, mapCell, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -279,6 +279,23 @@ test("찾은 유물만 점령한 땅에 겹치지 않게 전시한다", () => {
     const few: LandId[] = ["liquid.1", "per.2", "pbr.1"];
     assert.deepEqual(relicSpots(["graham_number", "low_pbr"], few).map(({ id, land }) => [id, land]), [["graham_number", "per.2"], ["low_pbr", "pbr.1"]]);
     assert.deepEqual(relicSpots(["graham_number"], ["liquid.1"]), []);
+});
+
+test("뱃길이 열리면 보너스를 한 번 준다", () => {
+    const lane = ["liquid.1", "liquid.2", "mktcap.6", "mktcap.5"] as const;
+    const open = withStar(PROGRESSION_RECIPE, new Set(lane)), shut = withStar(PROGRESSION_RECIPE, new Set(lane.slice(0, 3)));
+    assert.equal(progressionRewards(shut).isLaneOpen, false);
+    assert.equal(progressionRewards(open).earned - progressionRewards(shut).earned, LANE_REWARD);
+    assert.ok(canReachRecipe(open, lane.length));
+    assert.ok(!canReachRecipe(open, lane.length - 1));
+    const further = withStar(PROGRESSION_RECIPE, new Set([...lane, "pbr.1", "per.1"]));
+    assert.ok(canReachRecipe(further, lane.length));
+    assert.ok(spoilsOf(shut, open).relics.every(relic => relic.bonus < LANE_REWARD));
+});
+
+test("코스피 섬은 어느 땅도 쓰지 않는 바깥 칸에 있다", () => {
+    assert.equal(landOn(ISLE_CELL), undefined);
+    assert.ok(neighborCells(ISLE_CELL).every(cell => landOn(cell) === undefined));
 });
 
 test("성에서 먼 땅일수록 어두워지고 성 옆은 밝다", () => {

@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { buildRankAnswer, readPickSize } from "@/lib/server/buildRank";
+import { pastIndex } from "@/lib/server/pastIndex";
 import { pastMonths, pastStop } from "@/lib/server/pastTrip";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
 
@@ -15,6 +16,7 @@ export async function GET(req: Request) {
     try {
         const size = readPickSize(query.get("rank"));
         if (size) return NextResponse.json(await buildRankAnswer(userId, size, query.get("code") ?? ""), { headers: NO_STORE });
+        if (query.get("index")) return NextResponse.json({ closes: await pastIndex(Date.now()) }, { headers: NO_STORE });
         if (!month) return NextResponse.json({ months: await pastMonths() }, { headers: NO_STORE });
         const stop = await pastStop(month, query.get("code") ?? "", locale);
         if (stop === undefined) return NextResponse.json({ error: t("invalidBuild") }, { status: 400, headers: NO_STORE });

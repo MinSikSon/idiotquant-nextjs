@@ -50,8 +50,9 @@ function Chart({ plot: { ticks, x, y, months, height, right }, days, label, onTo
 const Marker = ({ x, y, color }: { x: number; y: number; color: string }) => <rect x={x - 4} y={y - 4} width="8" height="8" fill={color} stroke="#ffe0a8" strokeWidth="2" />;
 const Guide = ({ plot: { x, height }, day }: { plot: Plot; day: string }) => <line x1={x(day)} x2={x(day)} y1={TOP - 6} y2={height - BOTTOM} stroke="#5a2a22" strokeDasharray="2 2" />;
 
-export function PastCurve({ stops, all, size }: { stops: PastStop[]; all: PastStop[]; size: PickSize }) {
+export function PastCurve({ stops, all, size, names }: { stops: PastStop[]; all: PastStop[]; size: PickSize; names?: { picks: string; everyone: string } }) {
     const t = useTranslations('expedition.past'), format = useFormatter();
+    const named = names ?? { picks: t('picks'), everyone: t('everyoneShort') };
     const [day, setDay] = useState<string | null>(null);
     const runs = pastCurve(stops), points = runs.flat(), end = points.at(-1);
     if (!end) return null;
@@ -60,17 +61,17 @@ export function PastCurve({ stops, all, size }: { stops: PastStop[]; all: PastSt
     const apart = Math.max(END_GAP, Math.abs(y(end.picks) - y(end.everyone))) / 2, above = end.picks >= end.everyone ? -1 : 1;
     const middle = Math.min((y(end.picks) + y(end.everyone)) / 2, ALONE.height - BOTTOM - 15 - apart);
     const endY = { picks: middle + above * apart, everyone: middle - above * apart };
-    return <Chart plot={plot} days={points.map(({ date }) => date)} onTouch={setDay} label={`${t('picks')} ${percent(end.picks)}, ${t('everyone')} ${percent(end.everyone)}`}>
+    return <Chart plot={plot} days={points.map(({ date }) => date)} onTouch={setDay} label={`${named.picks} ${percent(end.picks)}, ${names?.everyone ?? t('everyone')} ${percent(end.everyone)}`}>
         {lines.map(({ key, color, width, dash }) => <g key={key}>
             {runs.map(run => <polyline key={run[0].date} points={run.map(step => `${x(step.date)},${y(step[key])}`).join(' ')} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />)}
             {(key === 'picks' ? points : [end]).map((step, index) => <Marker key={index} x={x(step.date)} y={y(step[key])} color={color} />)}
             <rect x={x(end.date) + 6} y={endY[key] - 13} width="66" height="28" fill="#ffe0a8" />
-            <text data-strong x={x(end.date) + 8} y={endY[key] - 2}>{t(key === 'picks' ? 'picks' : 'everyoneShort')}</text>
+            <text data-strong x={x(end.date) + 8} y={endY[key] - 2}>{named[key]}</text>
             <text data-strong x={x(end.date) + 8} y={endY[key] + 11}>{percent(end[key])}</text>
         </g>)}
         {touched && <g>
             <Guide plot={plot} day={touched.date} />
-            <text data-strong x={WIDTH / 2} y="14" textAnchor="middle">{`${format.dateTime(dateOf(touched.date), { month: 'long', day: 'numeric', timeZone: 'UTC' })} · ${t('picks')} ${percent(touched.picks)} · ${t('everyoneShort')} ${percent(touched.everyone)}`}</text>
+            <text data-strong x={WIDTH / 2} y="14" textAnchor="middle">{`${format.dateTime(dateOf(touched.date), { month: 'long', day: 'numeric', timeZone: 'UTC' })} · ${named.picks} ${percent(touched.picks)} · ${named.everyone} ${percent(touched.everyone)}`}</text>
         </g>}
     </Chart>;
 }

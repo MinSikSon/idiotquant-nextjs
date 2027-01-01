@@ -81,6 +81,10 @@
 .against i[data-down] { top: calc(5px + var(--half)); bottom: auto; background: #2c5aa0; }
 .headline { font-size: 1rem; text-align: center; }
 .headline b { color: #a82420; font-size: 1.5rem; }
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.versus > div { padding: 8px 12px; border: 2px solid var(--wood-ink); background: var(--wood-card); }
+.versus dt { color: var(--wood-quiet); font-size: .8125rem; }
+.versus dd { margin: 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .curve { display: block; width: 100%; border: 2px solid var(--wood-ink); background: #ffe0a8; touch-action: pan-y; }
 .curve text { fill: #6b4a38; font-size: 11px; }
 .curve text[data-strong] { fill: #5a2a22; }

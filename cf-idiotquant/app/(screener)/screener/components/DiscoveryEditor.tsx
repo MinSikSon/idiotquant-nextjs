@@ -11,13 +11,14 @@ import type { ConditionId } from '../build';
 import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
-    discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
+    discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, LANE_REWARD, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
     KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
 import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
+import type { Lead } from '../land/isle';
 import { relicSpots } from '../land/relicSpots';
 import { GROWING, growthStage, isIsland, seaLane } from '../land/realm';
 import styles from './build.module.css';
@@ -52,7 +53,7 @@ export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe:
     return lands.length > 0 && <LandCards lands={lands} small />;
 }
 
-export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market }: {
+export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, isle, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market }: {
     userId?: string;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
@@ -69,6 +70,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     selectedLand: StarNodeId | null;
     onSelectLand: (land: StarNodeId | null) => void;
     onHero?: (land: LandId) => void;
+    isle?: { lead: Lead; onOpen: () => void };
     points?: number;
     blocked?: boolean;
     signupBonus?: number;
@@ -243,6 +245,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             cost={id => starCost(recipe, id, country)}
             selected={selectedLand ?? (keystoneOpen && keystoneLand(keystoneOpen))}
             pins={pins} relics={relics}
+            isle={isle && { isLit: nodes.size > 0, lead: isle.lead, name: t('land.isle'), label: t('land.isleOpen'), onOpen: () => { closePlan(); setKeystoneOpen(null); isle.onOpen(); } }}
             path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
             onTap={node => tapLand(node.id)}
             onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
@@ -254,7 +257,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
             }}
             labels={{
-                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: t('land.laneCourse'),
+                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: `${t('land.laneCourse')} · ${t('land.reward', { points: LANE_REWARD })}`,
                 grown: land => t(`land.grown.${GROWING[land]!.name}`), grownBy: (condition, count) => t('land.grownBy', { condition: words.icon(condition), count }),
                 condition: id => words.icon(id),
                 node: (node, state) => landLabel(levelLabel(node), state),
