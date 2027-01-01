@@ -5,8 +5,8 @@ import { useLocale } from 'next-intl';
 import { ChevronUp } from 'lucide-react';
 import type { BuildTranslate } from '../buildWords';
 import type { LandId } from '../land/grid';
-import { tileImage } from '../land/images';
 import type { CountChange } from './DiscoveryEditor';
+import { LandTile } from './LandTile';
 import { SheetHead } from './SheetHead';
 import styles from './landCard.module.css';
 
@@ -27,7 +27,7 @@ export function LandCard({ t, land, name, shortName, changes, notes, desc, child
     const [isOpen, setOpen] = useState(false);
     return <div className={styles.card} data-open={isOpen}>
         <SheetHead closeLabel={t('close')} onClose={onClose} />
-        <img alt="" src={tileImage(land)} className={styles.tile} />
+        <LandTile land={land} className={styles.tile} />
         <div className={styles.words}>
             <h3 id="land-title"><button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>{isOpen ? name : shortName}<ChevronUp size={16} aria-hidden="true" /></button></h3>
             {changes.map(({ label, before, after }) => <p key={label} className={`tabular-nums ${styles.count}`} data-pair={changes.length > 1 || undefined} aria-live="polite">

@@ -5,10 +5,10 @@ import type { ConditionId } from '../build';
 import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
-import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_RISE, LAND_WIDTH, TILE_LIFT, TILE_TEXT_RISE, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
+import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
-import { landCells } from '../land/soil';
+import { landCells, seaLane, tileTextShift } from '../land/realm';
 import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
@@ -16,24 +16,20 @@ import styles from './land.module.css';
 
 type PopoverStyle = CSSProperties & Record<'--arrow' | '--room', string>;
 type Glide = { from: View; aim: () => View };
-type Label = Point & { id: LandId; text: string };
 
 const READABLE_ZOOM = .92;
 const LABEL_ZOOM = .7;
 const HOME_MARGIN = 90;
+const HOME_ZOOM = { narrow: 1.2, wide: 1.5 };
 const TOOL_COLUMN = 64;
 const FLOATING_BAR = 72;
 const MINI_ROOM = 360;
 const GLIDE_MS = 360;
 const TAP_SLOP = 6;
-const LABEL_BELOW = 15;
-const CASTLE_LABEL_BELOW = 23;
-const LABEL_LINE = 14;
-const TILE_FONT = 12.5;
-const TILE_LINE = 15;
+const LABEL_FONT = 12;
+const TILE_FONT = 9;
 const TILE_ROOM = .84;
 const TILE_LONG = 7;
-const LABEL_GAP = 4;
 const BADGE_ABOVE = 26;
 const ARROW_STEP = 44;
 const POPOVER = { width: 300, height: 380, edge: 12, above: 14, below: 34 };
@@ -47,8 +43,9 @@ export type LandMapLabels = {
     mini: string;
     mine: string;
     all: string;
+    laneOpened: string;
+    laneCourse: string;
     condition: (id: ConditionId) => string;
-    short: (node: StarNode) => string;
     node: (node: StarNode, state: LandState) => string;
     keystoneName: (id: KeystoneId) => string;
     keystone: (id: KeystoneId, state: LandState) => string;
@@ -71,16 +68,6 @@ function middleOf(lands: readonly LandId[]) {
     const points = lands.map(landCenter), xs = points.map(point => point.x), ys = points.map(point => point.y);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
     return { x: (left + right) / 2, y: (top + bottom) / 2, width: right - left, height: bottom - top };
-}
-
-function placeLabels(labels: Label[], { width }: Size) {
-    const placed: (Label & { width: number; height: number })[] = [];
-    for (const label of labels) {
-        const wide = labelWidth(label.text);
-        const box = { ...label, x: Math.round(clamp(label.x, wide / 2 + LABEL_GAP, width - wide / 2 - LABEL_GAP)), y: Math.round(label.y), width: wide, height: LABEL_LINE };
-        if (placed.every(other => Math.abs(other.x - box.x) >= (other.width + box.width) / 2 || box.y >= other.y + other.height || other.y >= box.y + box.height)) placed.push(box);
-    }
-    return placed;
 }
 
 function tileLines(text: string) {
@@ -152,13 +139,15 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
 
     const home = ({ width, height }: Size): View => {
         const area = middleOf(['root', ...owned]), bar = width < 768 ? FLOATING_BAR : 0;
-        const zoom = clamp(Math.min(width / PIXEL / (area.width + HOME_MARGIN), (height - bar) / PIXEL / (area.height + HOME_MARGIN)), READABLE_ZOOM, 1);
+        const zoom = clamp(Math.min(width / PIXEL / (area.width + HOME_MARGIN), (height - bar) / PIXEL / (area.height + HOME_MARGIN)), READABLE_ZOOM, width < 768 ? HOME_ZOOM.narrow : HOME_ZOOM.wide);
         return held({ x: area.x + (width < 768 ? TOOL_COLUMN / 4 / zoom / PIXEL : 0), y: area.y + bar / 2 / zoom / PIXEL, zoom });
     };
     const wanted = moved ?? (size && home(size));
     const view = wanted && size && inFrame(wanted, size);
+    const [laneOpenedAt, setLaneOpenedAt] = useState<string | null>(null);
     if (seen.ownedKey !== ownedKey || seen.selected !== selected || seen.cover !== cover || seen.focusKey !== focusKey) {
         setSeen({ owned, ownedKey, selected, cover, focusKey });
+        if (seen.ownedKey !== ownedKey) setLaneOpenedAt(!seaLane(new Set(seen.owned)).length && seaLane(ownedSet).length ? ownedKey : null);
         if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {
             const back = rest ?? view;
             setMoved(view);
@@ -257,29 +246,19 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     useLayoutEffect(() => { if (view && size) world.current?.map.look({ x: view.x, y: view.y, scale, ...size }); });
     const toScreen = ({ x, y }: Point): Point => view && size ? { x: (x - view.x) * scale + size.width / 2, y: (y - view.y) * scale + size.height / 2 } : { x: 0, y: 0 };
     const onScreen = ({ x, y }: Point) => !!size && x > 0 && y > 0 && x < size.width && y < size.height;
-    const standCenter = (id: LandId): Point => {
-        const { x, y } = landCenter(id);
-        return { x, y: id === 'root' || ownedSet.has(id) ? y - LAND_RISE : y };
-    };
     const hit = (id: LandId) => {
-        const { x, y } = toScreen(standCenter(id));
+        const { x, y } = toScreen(landCenter(id));
         return { x: x - CELL_WIDTH * scale / 2, y: y - CELL_HEIGHT * scale / 2, width: CELL_WIDTH * scale, height: CELL_HEIGHT * scale };
     };
-    const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.short(node) })),
+    const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.condition(node.condition) })),
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
     const isReadable = !!size && !!view && !focusKey && view.zoom >= LABEL_ZOOM;
-    const named = !isReadable ? [] : placeLabels([
-        { id: 'root' as LandId, text: labels.castle, below: CASTLE_LABEL_BELOW },
-        ...lands.filter(({ id }) => ownedSet.has(id)).map(land => ({ ...land, below: LABEL_BELOW })),
-    ].filter(({ id }) => onScreen(toScreen(landCenter(id)))).map(({ id, text, below }) => {
-        const center = standCenter(id);
-        return { id, text, ...toScreen({ x: center.x, y: center.y + below }) };
-    }), size);
     const tileTexts = !isReadable ? [] : lands.filter(({ id }) => !ownedSet.has(id) && (nearSet.has(id) || id === selected) && onScreen(toScreen(landCenter(id)))).map(({ id, text }) => {
-        const rows = tileLines(text), drop = drops.get(id), at = toScreen(landCenter(id)), room = CELL_WIDTH * scale * TILE_ROOM;
-        return { id, rows, drop, x: at.x, y: at.y + 4 - TILE_TEXT_RISE * scale - (rows.length - (drop ? 0 : 1)) * TILE_LINE / 2 - (id === selected ? TILE_LIFT * scale : 0), size: Math.min(TILE_FONT, TILE_FONT * room / Math.max(...rows.map(labelWidth))) };
+        const rows = tileLines(text), drop = drops.get(id), { x, y } = landCenter(id), line = Math.min(TILE_FONT, CELL_WIDTH * TILE_ROOM * LABEL_FONT / Math.max(...rows.map(labelWidth)));
+        const lift = id === selected ? TILE_LIFT : 0, middle = y + tileTextShift(id, ownedSet) - lift, count = rows.length + (drop === undefined ? 0 : 1);
+        return { id, rows, drop, line: line * scale, ...toScreen({ x, y: middle - (count / 2 - .85) * line }) };
     });
-    const areas = focusKey ? [] : [...new Set(shown.map(node => node.condition))].flatMap(condition => {
+    const areas = isReadable || focusKey ? [] : [...new Set(shown.map(node => node.condition))].flatMap(condition => {
         const far = shown.filter(node => node.condition === condition && !ownedSet.has(node.id) && !nearSet.has(node.id) && node.id !== selected && !locked.includes(node.id)).map(node => ({ id: node.id as LandId, ...landCenter(node.id) }));
         return far.length < 2 ? [] : [{ condition, ...toScreen(middlemost(far)) }];
     });
@@ -294,7 +273,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     };
     const popoverPlace = () => {
         if (!popover || !selected || !view || !size) return;
-        const at = toScreen(standCenter(selected)), half = CELL_HEIGHT * scale / 2;
+        const at = toScreen(landCenter(selected)), half = CELL_HEIGHT * scale / 2;
         if (!onScreen(at)) return;
         const above = at.y - half - POPOVER.above, below = size.height - at.y - half - POPOVER.below;
         const up = above >= POPOVER.height ? below < POPOVER.height || at.y < toScreen(landCenter('root')).y : above > below;
@@ -323,15 +302,14 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 {keystones.map(mark => <rect key={mark.id} role="button" tabIndex={mark.state === 'blocked' ? -1 : 0} data-land={mark.land} aria-disabled={mark.state === 'blocked' || undefined}
                     aria-haspopup="dialog" aria-label={labels.keystone(mark.id, mark.state === 'on' ? 'on' : mark.cost === null ? 'blocked' : { cost: mark.cost })}
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
-                <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(standCenter('root')), scale)} {...press(onCastle)} />
+                <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 <g aria-hidden="true">
-                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(({ x, y }) => toScreen({ x, y: y - LAND_RISE })).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
-                    {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area={view.zoom < LABEL_ZOOM ? 'small' : ''}>{labels.condition(area.condition)}</text>)}
-                    {tileTexts.map(({ id, rows, drop, x, y, size: fontSize }) => <text key={id} data-name={id} data-state="near" style={{ fontSize }}>
-                        {rows.map((row, index) => <tspan key={row} x={x} y={y + index * TILE_LINE}>{row}</tspan>)}
-                        {!!drop && <tspan x={x} y={y + rows.length * TILE_LINE} data-drop>−{drop.toLocaleString()}</tspan>}
+                    {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
+                    {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area>{labels.condition(area.condition)}</text>)}
+                    {tileTexts.map(({ id, rows, drop, line, x, y }) => <text key={id} data-name={id} data-state="near" style={{ fontSize: line }}>
+                        {rows.map((row, index) => <tspan key={row} x={x} y={y + index * line}>{row}</tspan>)}
+                        {drop !== undefined && <tspan x={x} y={y + rows.length * line + scale} data-drop={drop ? 'some' : 'none'}>{drop ? `−${drop.toLocaleString()}` : 0}</tspan>}
                     </text>)}
-                    {named.map(label => <text key={label.id} x={label.x} y={label.y} data-name={label.id} data-state="owned">{label.text}</text>)}
                     {badges.map(badge => <g key={badge.id} data-badge={badge.kind}>
                         <rect x={badge.x - badge.width / 2} y={badge.y - 12} width={badge.width} height={24} />
                         <text x={badge.x} y={badge.y + 5}>{badge.text}</text>
@@ -340,7 +318,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
             </svg>}
             {view && size && <LandFinds userId={userId} owned={nodes} ghosts={ghosts} focus={gear} size={clamp(view.zoom / LABEL_ZOOM, .55, 1)}
                 press={action => () => { if (!dragged.current) action(); }}
-                place={id => { const at = toScreen(standCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
+                place={id => { const at = toScreen(landCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
         </div>
         <button type="button" className={styles.mini} hidden={!!focusKey || !!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
             <canvas ref={mini} width={LAND_WIDTH} height={LAND_HEIGHT} />
@@ -356,6 +334,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 if (size) setMoved(held({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: Math.min(size.width / LAND_WIDTH, size.height / LAND_HEIGHT) / PIXEL }));
             }}>{labels.all}</button>
         </div>
+        {laneOpenedAt === ownedKey && <div role="status" className={`${styles.itemToast} ${styles.panel}`} onAnimationEnd={() => setLaneOpenedAt(null)}><p><strong>{labels.laneOpened}</strong>{labels.laneCourse}</p></div>}
         {place && !forging && <div className={`${styles.popover} ${styles.panel}`} data-side={place.side} style={place.style}>{popover}</div>}
     </div>;
 }

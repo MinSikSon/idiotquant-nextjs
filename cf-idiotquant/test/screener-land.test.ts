@@ -4,9 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
-import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_RISE, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
+import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
-import { boxAround, isSpecial, landCells, paintLands, paintSoil, sproutDistance, type Sprouting } from "../app/(screener)/screener/land/soil.ts";
+import { MAP_SPRITES } from "../app/(screener)/screener/land/mapSprites.ts";
+import { buildingOn, castleSteps, gloomAt, isIsland, isSea, isSpecial, landMiddle, laneCourse, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -224,67 +225,60 @@ test("빌드 그림에서 통과한 조건의 땅만 색이 있고 나머지는 
     assert.deepEqual(LAND_IDS.filter(colored).sort(), ["pbr.1", "root"]);
 });
 
-const soilOf = (owned: LandId[], sprouting?: Sprouting) => {
-    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
-    paintSoil({ data }, new Set(owned), sprouting);
-    return data;
-};
-const isPainted = (data: Uint8ClampedArray, { x, y }: { x: number; y: number }) => data[(Math.floor(y) * LAND_WIDTH + Math.floor(x)) * 4 + 3] === 255;
+const ownedLands = (...ids: LandId[]) => new Set<LandId>(ids);
 
-test("길은 점령한 땅끼리만 놓이고, 고른 땅까지는 점선으로 미리 보인다", () => {
-    const art = landArt();
-    const paved = (data: Uint8ClampedArray, from: LandId, to: LandId) => [...art.roads.get(roadKey(from, to))!.paving]
-        .filter(([index, color]) => color.every((value, channel) => data[index * 4 + channel] === new Uint8ClampedArray([value])[0])).length;
-    const bare = soilOf([]);
-    for (const [from, to] of LAND_LINKS) assert.ok(paved(bare, from, to) < 5, `${from} - ${to}`);
-    assert.ok(paved(soilOf(["pbr.1"]), "root", "pbr.1") > 40);
-    assert.equal(trailTo({ owned: new Set(["pbr.1"]), path: new Set() }).length, 0);
-    const line = art.roads.get(roadKey("root", "pbr.1"))!.line, trail = trailTo({ owned: new Set(), path: new Set<LandId>(["pbr.1"]) });
-    assert.ok(trail.length > 0 && trail.every(point => line.includes(point)));
-});
-
-test("도트 땅은 점령한 칸과 그 옆면에만 칠해지고 맞닿은 칸 사이에는 테두리가 없다", () => {
-    const data = soilOf(["pbr.1", "pbr.2"]), rim = "255,196,40";
-    assert.deepEqual(LAND_IDS.filter(id => isPainted(data, landCenter(id))).sort(), ["pbr.1", "pbr.2", "root"]);
-    const [from, to] = [landCenter("pbr.1"), landCenter("pbr.2")];
-    for (let step = 0; step <= 20; step++) {
-        const x = Math.round(from.x + (to.x - from.x) * step / 20), y = Math.round(from.y + (to.y - from.y) * step / 20), at = (y * LAND_WIDTH + x) * 4;
-        assert.equal(data[at + 3], 255);
-        assert.notEqual(String(data.slice(at, at + 3)), rim);
+test("고른 땅까지 가는 길은 점선으로 미리 보이고 칸 이름을 가리지 않는다", () => {
+    assert.equal(trailTo({ owned: ownedLands("pbr.1"), path: ownedLands() }).length, 0);
+    const trail = trailTo({ owned: ownedLands("pbr.1"), path: ownedLands("pbr.2", "pbr.4") });
+    assert.ok(trail.length > 0);
+    for (const id of ["pbr.1", "pbr.2", "pbr.4"] as const) {
+        const { x, y } = landCenter(id);
+        assert.ok(trail.every(point => Math.hypot(point.x - x, point.y - y) > 14), id);
     }
 });
 
-test("점령한 땅은 어디서나 같은 높이로 솟는다", () => {
-    const wallUnder = (id: LandId) => {
-        const data = soilOf([id]), { x, y } = landCenter(id);
-        let rows = 0;
-        while (isPainted(data, { x, y: y + rows })) rows++;
-        return rows;
-    };
-    const castle = landCenter("root"), isAboveCastle = (id: LandId) => landCenter(id).y < castle.y && Math.abs(landCenter(id).x - castle.x) < CELL_WIDTH * 1.5;
-    const heights = LAND_IDS.filter(id => landCells(id).length === 1 && !isAboveCastle(id)).map(wallUnder);
-    assert.ok(Math.min(...heights) >= CELL_HEIGHT / 2 + LAND_RISE);
-    assert.ok(Math.max(...heights) - Math.min(...heights) <= 1, String([...new Set(heights)]));
+test("모든 땅에 지도 그림이 있고 쓰는 그림은 모두 그림표에 있다", () => {
+    const drawn = new Set(["contrarian", "deepValue", "quality", "smallCap", "volcano", "explorer"]);
+    for (const id of LAND_IDS) {
+        const puts = buildingOn(id);
+        assert.ok(puts.length > 0, id);
+        for (const { name } of puts) assert.ok(drawn.has(name) || name in MAP_SPRITES, `${id}: ${name}`);
+    }
+    for (const file of ["land", "ground", "ships"]) assert.ok(existsSync(new URL(`../public/images/map/${file}.webp`, import.meta.url)), file);
 });
 
-test("땅 카드에 쓰는 그림에는 고른 땅만 담긴다", () => {
-    const data = new Uint8ClampedArray(LAND_WIDTH * LAND_HEIGHT * 4);
-    paintLands({ data }, new Set(["pbr.1"]), undefined, boxAround(["pbr.1"]));
-    assert.deepEqual(LAND_IDS.filter(id => isPainted(data, landCenter(id))), ["pbr.1"]);
+test("성에서 먼 땅일수록 어두워지고 성 옆은 밝다", () => {
+    for (const id of LAND_IDS.filter(id => castleSteps(id) <= 1)) assert.ok(gloomAt(landMiddle(id)) < .1, id);
+    for (const id of LAND_IDS.filter(id => castleSteps(id) >= 5)) assert.ok(gloomAt(landMiddle(id)) > .6, id);
 });
 
-test("새 땅은 내 땅과 맞닿은 쪽부터 번지고 끝나면 처음부터 칠한 것과 같다", () => {
-    const owned: LandId[] = ["pbr.1", "pbr.2"], lands = new Set<LandId>(["pbr.2"]);
-    const { distance, farthest } = sproutDistance(new Set(owned), lands);
-    const [from, to] = [landCenter("pbr.1"), landCenter("pbr.2")], along = (share: number) => ({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share });
-    const half = soilOf(owned, { lands, distance, reach: farthest / 2, progress: .3 });
-    assert.ok(isPainted(half, along(.6)));
-    assert.ok(!isPainted(half, along(1.35)));
-    assert.deepEqual(soilOf(owned, { lands, distance, reach: farthest + 2, progress: 1 }), soilOf(owned));
-    const patched = soilOf(owned, { lands, distance, reach: -Infinity, progress: 0 });
-    paintSoil({ data: patched }, new Set(owned), { lands, distance, reach: farthest + 2, progress: 1 }, boxAround(lands));
-    const { x, y } = landCenter("pbr.2"), at = (y * LAND_WIDTH + x) * 4;
-    assert.deepEqual(patched.slice(at, at + 4), soilOf(owned).slice(at, at + 4));
+test("거래대금 땅은 모두 바다이고 섬은 바다를 건너야 닿는 시총 땅이다", () => {
+    for (const node of STAR_NODES.filter(node => node.condition === "liquid")) assert.ok(isSea(node.id), node.id);
+    const islands = STAR_NODES.filter(node => isIsland(node.id));
+    assert.equal(islands.length, 6);
+    const isDry = (id: LandId) => !isSea(id);
+    for (const { id, condition } of islands) {
+        assert.equal(condition, "mktcap");
+        assert.equal(pathBetween("root", id, isDry).length, 0, id);
+    }
+});
+
+test("교역 부두와 해상 원정 관문을 점령한 바다로 이어야만 뱃길이 열린다", () => {
+    const west: LandId[] = ["liquid.1", "liquid.2", "liquid.3", "liquid.4", "liquid.6", "liquid.8"];
+    assert.deepEqual(seaLane(ownedLands(...west)), west);
+    assert.deepEqual(seaLane(ownedLands(...west.filter(id => id !== "liquid.6"))), []);
+    assert.deepEqual(seaLane(ownedLands(...west.slice(1))), []);
+    const course = laneCourse(west);
+    assert.ok(course.length > 50);
+    for (const [index, point] of course.slice(1).entries()) assert.ok(Math.hypot(point.x - course[index].x, point.y - course[index].y) < 6);
+    const byCaps = seaLane(ownedLands("liquid.1", "liquid.2", "mktcap.6", "mktcap.5"));
+    assert.equal(byCaps[0], "liquid.1");
+    assert.equal(byCaps.at(-1), "mktcap.5");
+});
+
+test("벽에 윗부분이 가리는 칸은 이름을 아래로 내린다", () => {
+    assert.equal(tileTextShift("pbr.4", ownedLands()), 0);
+    assert.equal(tileTextShift("clean.1", ownedLands()), 4.5);
 });
 
 test("키스톤 네 곳과 화산·호수만 점령하기 전부터 특별한 색으로 보인다", () => {

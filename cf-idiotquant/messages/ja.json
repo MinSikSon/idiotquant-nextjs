@@ -6828,6 +6828,10 @@
       "short": "{points}P不足",
       "reward": "ボーナス +{points}P",
       "unreachable": "この土地への道がふさがっています。",
+      "overSea": "海の向こうの島",
+      "laneOpens": "航路が開通",
+      "laneOpened": "航路が開きました",
+      "laneCourse": "交易埠頭から海上遠征の関門まで",
       "labels": {
         "pbr": "PBR {value}",
         "per": "PER {value}",

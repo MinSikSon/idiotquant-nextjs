@@ -2,23 +2,23 @@
 
 .map, .sheet, .found, .itemToast, .heroCard { --land-ink: #0c0c10; --land-gold: #ffdc5e; font-family: "Galmuri11", var(--font-sans); font-weight: 700; letter-spacing: 0; }
 .map { position: relative; margin-top: 12px; color: #fff; }
-.viewport { position: relative; height: 760px; overflow: clip; background-color: #dbe5e6; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.viewport { position: relative; height: 760px; overflow: clip; background-color: #d6dfe6; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .world { position: absolute; inset: 0; width: 100%; height: 100%; }
 .overlay .ring { fill: none; stroke: #fff; stroke-width: 4; animation: ringBlink .8s steps(2) infinite; }
 @keyframes ringBlink { 50% { opacity: .35; } }
-:global(.dark) .viewport { background-color: #121419; }
+:global(.dark) .viewport { background-color: #282d36; }
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .overlay > rect { fill: transparent; cursor: pointer; outline: none; }
 .overlay > rect:focus-visible { stroke: #fff; stroke-width: 3; }
 .overlay text { fill: #fff; stroke: var(--land-ink); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font-size: 12px; text-anchor: middle; pointer-events: none; }
-.overlay text[data-state="owned"] { fill: #fffbeb; stroke: #3a1a10; }
-.overlay text[data-state="near"], .overlay text[data-area] { fill: #1d1f27; stroke: none; font-family: var(--font-sans); letter-spacing: -.02em; }
-.overlay text[data-area] { fill: #4e585d; font-size: 14px; }
-.overlay text[data-area="small"] { font-size: 11px; }
-.overlay [data-drop] { fill: #5a636b; font-size: 12px; font-weight: 500; }
+.overlay text[data-state="near"], .overlay text[data-area] { fill: #20252b; stroke: none; }
+.overlay text[data-area] { fill: #4e585d; font-size: 11px; }
+.overlay [data-drop="some"] { fill: #b8430f; }
+.overlay [data-drop="none"] { fill: #6f757a; }
 :global(.dark) .overlay text[data-state="near"] { fill: #fff; }
 :global(.dark) .overlay text[data-area] { fill: #9aa1ad; }
-:global(.dark) .overlay [data-drop] { fill: #c3c8d2; }
+:global(.dark) .overlay [data-drop="some"] { fill: #ffb27a; }
+:global(.dark) .overlay [data-drop="none"] { fill: #c3c8d2; }
 .overlay [data-badge] { pointer-events: none; }
 .overlay [data-badge] rect { stroke: var(--land-ink); stroke-width: 2; }
 .overlay [data-badge] text { stroke: none; }

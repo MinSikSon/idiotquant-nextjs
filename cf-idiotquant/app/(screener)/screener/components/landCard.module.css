@@ -4,7 +4,7 @@
 .card > header > button { height: 24px; }
 .card > header > button::before { width: 32px; height: 4px; border-radius: 0; background: #a8643c; opacity: .7; }
 .card > header > button::after { inset: -14px 0 0; }
-.tile { position: absolute; bottom: 12px; left: 10px; width: 84px; height: 124px; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgb(58 26 16 / 28%)); pointer-events: none; }
+.tile { position: absolute; bottom: 12px; left: 10px; width: 84px; height: 124px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 0 rgb(58 26 16 / 28%)); pointer-events: none; }
 .words { grid-column: 2; min-width: 0; }
 .words h3 { font-size: 1.0625rem; line-height: 24px; }
 .card h3 button { position: relative; display: flex; max-width: 100%; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; }
