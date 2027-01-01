@@ -128,7 +128,7 @@ test('재료 이름을 바꾸기 전에 모은 개수가 그 장비의 새 재�
     await forgeState(db, 'me');
     const before = { iron: 1, hide: 2, coin: 3, feather: 4, gold: 5, fur: 6, reed: 7, shell: 8, log: 9 };
     for (const [material, count] of Object.entries(before)) await db.prepare('INSERT INTO screener_forge_materials (user_id, material, count) VALUES (?, ?, ?)').bind('me', material, count).run();
-    assert.deepEqual((await forgeState(db, 'me')).materials, { yarn: 1, ingot: 2, gem: 3, feather: 4, coins: 5, leather: 6, cloth: 7, shell: 8, log: 9 });
+    assert.deepEqual((await forgeState(db, 'me')).materials, { yarn: 1, ingot: 2, gem: 3, spring: 4, coins: 5, leather: 6, cloth: 7, shell: 8, log: 9 });
     const made = await craftGear(db, 'me', 'roe') as ForgeView;
     assert.deepEqual([made.gear.roe, made.materials.coins, made.materials.log], [0, 5 - RECIPE.main, 9 - RECIPE.log]);
 });

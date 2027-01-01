@@ -57,11 +57,14 @@ export const GEAR_MARKS: Record<HeroSkillId, Mark> = {
         fill(pixels, '#ffd848', x, y, width, 3);
         dot(pixels, '#fff8c0', x, y);
     }) },
-    w52: { front: false, draw: (pixels, time, strength, color) => times(strength * 3, feather => {
-        const age = (time * .8 + scatter(feather) * 34) % 34, x = 8 + scatter(feather * 5 + 1) * 32 + Math.sin(age * .35 + feather) * 4, y = 6 + age * 1.1;
-        plate(pixels, '#ffffff', x, y, 3, 1, 1 - age / 40);
-        plate(pixels, color, x + 1, y + 1, 3, 1, 1 - age / 40);
-    }) },
+    w52: { front: false, draw: (pixels, time, strength, color) => {
+        const hour = Math.floor(time / 3) % 12;
+        times(12, mark => {
+            const angle = mark * Math.PI / 6, behind = (hour - mark + 12) % 12, size = mark % 3 ? 2 : 3;
+            plate(pixels, behind ? color : '#ffffff', CENTER + Math.sin(angle) * 21 - size / 2, CENTER - Math.cos(angle) * 21 - size / 2, size, size, Math.max(.25, 1 - behind / (strength * 4)));
+        });
+        times(20, step => plate(pixels, '#fff8c0', CENTER + Math.sin(hour * Math.PI / 6) * step, CENTER - Math.cos(hour * Math.PI / 6) * step, 1, 1, .8));
+    } },
     clean: { front: false, draw: (pixels, time, strength) => times(6, side => {
         const from = time * .05 + side * Math.PI / 3, to = from + Math.PI / 3, size = strength > 1 ? 2 : 1;
         times(20, step => {

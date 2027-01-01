@@ -36,13 +36,13 @@ export function gearedPicture(form: HeroForm, gear: HeroGear): Picture {
     };
     const headgear = worn('pbr'), helmeted = (gear.pbr ?? 0) >= HELMET_FROM;
     return { ...FIGURE, pixels: [
-        ...stacked([worn('liquid'), worn('w52'), back, body, worn('per'), collar, worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('ncav')]),
+        ...stacked([worn('liquid'), back, body, worn('per'), collar, worn('mktcap'), (gear.liquid ?? 0) >= FURRED_FROM && !worn('mktcap') && CAPE_FUR, worn('roe'), worn('w52'), worn('ncav')]),
         ...helmeted ? headBelowHelmet(body, hair, fringe) : pixelsOf(hair),
         ...stacked([!headgear && knot, headgear, worn('clean')]),
     ] };
 }
 
-export const gearDetail = (id: HeroSkillId) => id === 'roe' || id === 'ncav' || id === 'clean' ? JEWEL_DETAIL : 1;
+export const gearDetail = (id: HeroSkillId) => id === 'pbr' ? 1 : JEWEL_DETAIL;
 
 export function gearPicture(id: HeroSkillId, plus: Plus): Picture {
     const detail = gearDetail(id), size = GEAR_ICON * detail;
