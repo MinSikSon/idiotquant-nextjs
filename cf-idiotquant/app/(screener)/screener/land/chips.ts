@@ -1,6 +1,6 @@
 import { addHex, bakeContinent } from './continent';
 import type { LandId } from './grid';
-import { canvasOf, type MapArt } from './mapArt';
+import { canvasOf, shrink, type MapArt } from './mapArt';
 import { HEX_RADIUS, HEX_WIDTH, landMiddle, type GrowthStage } from './realm';
 import { HERO_SKILLS, type HeroSkillId } from './skills';
 import type { WorldLands } from './worldRules';
@@ -21,7 +21,7 @@ const SLOPE = 1 / Math.sqrt(3);
 const PLATE_RIM = 4;
 const STAGES = [90, 250] as const;
 
-const buildingStage = (count: number) => STAGES.filter(least => count >= least).length as GrowthStage;
+export const buildingStage = (count: number) => STAGES.filter(least => count >= least).length as GrowthStage;
 
 export function bakePlates(art: MapArt, lands: WorldLands): Plates {
     return Object.fromEntries(HERO_SKILLS.map(({ id }) => {
@@ -59,7 +59,6 @@ function drawChip(brush: CanvasRenderingContext2D, x: number, foot: number, widt
 export function paintPiles(brush: CanvasRenderingContext2D, plates: Plates, { piles, width: wide, thick: tall }: LandStack, pixel: number) {
     const width = wide / pixel, thick = tall / pixel, scale = width / HEX_WIDTH;
     brush.clearRect(0, 0, brush.canvas.width, brush.canvas.height);
-    brush.imageSmoothingQuality = 'high';
     for (const { id, x: left, y: foot, chips } of piles) {
         const x = Math.round(left / pixel), y = Math.round(foot / pixel), { canvas, left: plateLeft, top } = plates[id], base = new Path2D();
         addHex(base, { x, y }, width * SLOPE);
@@ -70,6 +69,7 @@ export function paintPiles(brush: CanvasRenderingContext2D, plates: Plates, { pi
         brush.fill(base);
         brush.restore();
         for (let chip = 0; chip < chips; chip++) drawChip(brush, x + SLIPS[chip % SLIPS.length] * width / 70, y - chip * thick, width, thick, TONES[id], MARKS[chip % MARKS.length]);
-        brush.drawImage(canvas, x + plateLeft * scale, y - chips * thick + top * scale, canvas.width * scale, canvas.height * scale);
+        const wider = canvas.width * scale, taller = canvas.height * scale;
+        brush.drawImage(shrink(canvas, wider, taller), x + plateLeft * scale, y - chips * thick + top * scale, wider, taller);
     }
 }

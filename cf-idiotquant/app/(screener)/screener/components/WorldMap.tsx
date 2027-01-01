@@ -1,27 +1,36 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { holeHeight, paintHole, type HoleTone } from '../land/blackHole';
-import { bakePlates, paintPiles, type Plates } from '../land/chips';
+import { bakePlates, buildingStage, paintPiles, type Plates } from '../land/chips';
 import { bakeContinent } from '../land/continent';
+import { FALL_MS, paintFall } from '../land/fall';
+import { LAND_MATERIALS } from '../land/forge';
 import { gearedImage } from '../land/heroImages';
-import { loadMapArt } from '../land/mapArt';
+import { gearedPicture } from '../land/heroes';
+import { materialImage } from '../land/images';
+import { loadMapArt, shrink } from '../land/mapArt';
 import { paintNebula } from '../land/nebula';
 import { drawPortal } from '../land/portal';
-import { growthStage } from '../land/realm';
+import type { Point } from '../land/grid';
+import { growthStage, isStar } from '../land/realm';
+import { landSkill, type HeroSkillId } from '../land/skills';
 import { BOARDS, type BoardId, type Ranking, type RankRow, type WorldLands, type WorldMe } from '../land/worldRules';
 import { LABEL, PIXEL, placeMiniature, stackLands, worldLayout, type Box, type Size, type WorldEntry } from '../land/worldView';
+import type { BuildTranslate } from '../buildWords';
+import { LandTcg } from './LandTcg';
 import land from './land.module.css';
 import styles from './worldMap.module.css';
 
 type Joined = { board: BoardId; ranking?: Ranking; hasFailed?: boolean };
+type Shown = { id: HeroSkillId; opener: HTMLElement; tile: Size };
 type Miniature = Box & { canvas: HTMLCanvasElement };
 
 const FRAME_MS = 80;
-const FALL_MS = 620;
 const MAX_HOLE = 300;
 const MAX_SKY = 720;
 const TONES: Record<BoardId, HoleTone> = { level: 'ember', lands: 'ice', gear: 'rose' };
@@ -85,13 +94,29 @@ function MyLand({ picture, map }: { picture: Miniature; map: Box }) {
     useEffect(() => {
         const brush = canvas.current!.getContext('2d')!;
         brush.clearRect(0, 0, width, height);
-        brush.imageSmoothingQuality = 'high';
-        brush.drawImage(picture.canvas, 0, 0, width, height);
+        brush.drawImage(shrink(picture.canvas, width, height), 0, 0, width, height);
     }, [picture, width, height]);
     return <canvas ref={canvas} className={styles.land} aria-hidden="true" width={width} height={height} style={{ left: map.left, top: map.top, width: map.width, height: map.height }} />;
 }
 
-function Lands({ lands, size }: { lands: WorldLands; size: Size }) {
+function Fall({ me, from, hole, size }: { me: WorldMe; from: Point; hole: Point & { size: number }; size: Size }) {
+    const canvas = useRef<HTMLCanvasElement>(null), fall = useRef({ me, from, hole });
+    useEffect(() => {
+        const brush = canvas.current!.getContext('2d')!, { me, from, hole } = fall.current, hero = gearedPicture(me.form, me.gear);
+        const start = performance.now(), body = { x: from.x, y: from.y - hero.height / 2 };
+        let frame = 0;
+        const step = (now: number) => {
+            const elapsed = Math.max(0, now - start);
+            paintFall(brush, hero, body, hole, elapsed);
+            if (elapsed < FALL_MS) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(frame);
+    }, []);
+    return <canvas ref={canvas} className={styles.fall} aria-hidden="true" width={size.width} height={size.height} />;
+}
+
+function Lands({ lands, size, shown, onShow }: { lands: WorldLands; size: Size; shown?: HeroSkillId; onShow: (shown: Shown) => void }) {
     const t = useTranslations('world'), locale = useLocale();
     const canvas = useRef<HTMLCanvasElement>(null), [plates, setPlates] = useState<Plates | null>(null), { width, height } = size;
     useEffect(() => {
@@ -100,10 +125,11 @@ function Lands({ lands, size }: { lands: WorldLands; size: Size }) {
         return () => { isGone = true; };
     }, [lands]);
     useEffect(() => { if (plates) paintPiles(canvas.current!.getContext('2d')!, plates, stackLands(lands, { width, height }), PIXEL); }, [plates, lands, width, height]);
-    const { piles, width: wide } = stackLands(lands, size);
+    const { piles, width: wide, thick } = stackLands(lands, size), radius = wide / Math.sqrt(3);
     return <>
         <canvas ref={canvas} className={styles.sky} aria-hidden="true" width={Math.ceil(width / PIXEL)} height={Math.ceil(height / PIXEL)} />
-        <ul>{piles.map(({ id, x, y }) => <li key={id} className={styles.pile} style={at(x, y + wide / Math.sqrt(3) + 2)}>{t(`lands.${id}`)} {lands[id].toLocaleString(locale, lands[id] < SHORTENED_FROM ? undefined : { notation: 'compact', maximumFractionDigits: 1 })}</li>)}</ul>
+        {piles.map(({ id, x, y, chips }) => <button key={id} type="button" className={styles.pile} style={{ ...at(x, y - chips * thick - radius), width: wide, height: chips * thick + radius * 2 + LABEL }} aria-haspopup="dialog" aria-expanded={shown === id}
+            onClick={({ currentTarget }) => onShow({ id, opener: currentTarget, tile: { width: wide, height: radius * 2 } })}><span>{t(`lands.${id}`)} {lands[id].toLocaleString(locale, lands[id] < SHORTENED_FROM ? undefined : { notation: 'compact', maximumFractionDigits: 1 })}</span></button>)}
     </>;
 }
 
@@ -129,6 +155,8 @@ export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onE
     }, [entry]);
     const layout = size && worldLayout(size), mini = layout && picture && placeMiniature(entry, picture, layout.home);
     const [joined, setJoined] = useState<Joined | null>(null), [falling, setFalling] = useState<BoardId | null>(null);
+    const [shown, setShown] = useState<Shown | null>(null);
+    const closeLand = () => { flushSync(() => setShown(null)); shown?.opener.focus({ preventScroll: true }); };
     const [named, setNamed] = useState<boolean | null>(null);
     const join = async (board: BoardId) => {
         if (falling) return;
@@ -140,13 +168,12 @@ export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onE
         setJoined(await asked);
         setFalling(null);
     };
-    const goal = falling && layout?.holes[falling];
-    return <dialog ref={openModal} aria-label={t('title')} className={`${land.map} ${styles.world}`} onClose={onClose}>
+    return <dialog ref={openModal} aria-label={t('title')} className={`${land.map} ${styles.world}`} onCancel={event => { if (shown) { event.preventDefault(); closeLand(); } }} onClose={onClose}>
         <h2 className={`${land.panel} ${styles.title}`}>{t('title')}</h2>
         <div ref={space} className={styles.space} role="group" aria-label={t('map')}>
             {size && layout && <>
                 <Sky size={size} />
-                {me && <Lands lands={me.lands} size={size} />}
+                {me && <Lands lands={me.lands} size={size} shown={shown?.id} onShow={setShown} />}
                 {mini && <MyLand picture={picture} map={mini.map} />}
                 {mini?.gate && <div className={styles.gate} style={at(mini.gate.x, mini.gate.y)}><Moving {...PORTAL} paint={paintGate} /></div>}
                 <button type="button" className={styles.home} style={layout.home} onClick={onClose}>
@@ -154,13 +181,14 @@ export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onE
                 </button>
                 {me && BOARDS.map(board => {
                     const { x, y, size } = layout.holes[board], art = holeSize(size);
-                    return <button key={board} type="button" className={styles.hole} style={{ ...at(x, y), width: size }} aria-pressed={(falling ?? joined?.board) === board} disabled={!!falling} onClick={() => void join(board)}>
+                    return <button key={board} type="button" className={styles.hole} style={{ ...at(x, y), width: size }} aria-pressed={(falling ?? joined?.board) === board} data-falling={falling === board || undefined} disabled={!!falling} onClick={() => void join(board)}>
                         <Moving key={art.width} {...art} paint={HOLE_PAINTS[board]} /><span>{t(`boards.${board}`)}</span>
                     </button>;
                 })}
-                {me && mini && <div className={styles.me} data-falling={!!goal || undefined} data-side={mini.hero.x > mini.label.x ? 'left' : 'right'} style={goal ? at(goal.x, goal.y) : at(mini.hero.x, mini.hero.y)}>
+                {me && mini && <div className={styles.me} data-falling={!!falling || undefined} data-side={mini.hero.x > mini.label.x ? 'left' : 'right'} style={at(mini.hero.x, mini.hero.y)}>
                     <img alt="" draggable={false} src={gearedImage(me.form, me.gear)} /><span>{t('me')}</span>
                 </div>}
+                {me && mini && falling && !isStill() && <Fall me={me} from={mini.hero} hole={layout.holes[falling]} size={size} />}
             </>}
         </div>
         {!me && <div className={`${land.panel} ${styles.panel}`}>
@@ -172,7 +200,19 @@ export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onE
             {joined.ranking ? <><p>{t('joined', { rank: joined.ranking.mine.rank })}</p><Ranks board={joined.board} ranking={joined.ranking} /><NameSwitch hasName={me.hasName} isNamed={named ?? me.isNamed} onChange={setNamed} /></>
                 : joined.hasFailed ? <p role="alert">{t('joinFailed')}</p> : <p>{t('joining')}</p>}
         </div>}
+        {me && shown && <LandPanel {...shown} lands={me.lands} owned={entry.lands} onClose={closeLand} />}
     </dialog>;
+}
+
+function LandPanel({ id, opener, tile, lands, owned, onClose }: Shown & { lands: WorldLands; owned: WorldEntry['lands']; onClose: () => void }) {
+    const t = useTranslations('world'), words = useTranslations('discovery') as unknown as BuildTranslate, locale = useLocale(), material = LAND_MATERIALS[id];
+    const mine = owned.filter(land => isStar(land) && landSkill(land) === id).length;
+    return <LandTcg t={words} land={`${id}.1`} stage={buildingStage(lands[id])} name={t(`lands.${id}`)} changes={[]} notes={[t('landNote')]} relics={[]} desc={t(`details.${id}`)}
+        liftFrom={() => { const { left, top } = opener.getBoundingClientRect(); return new DOMRect(left, top, tile.width, tile.height); }} onClose={onClose}>
+        <span>{t('landAll')} <b>{lands[id].toLocaleString(locale)}</b></span>
+        <span>{t('landMine')} <b>{mine.toLocaleString(locale)}</b></span>
+        <span><img alt="" src={materialImage(material)} />{words(`forge.materials.${material}`)}</span>
+    </LandTcg>;
 }
 
 function Ranks({ board, ranking: { top, mine } }: { board: BoardId; ranking: Ranking }) {
