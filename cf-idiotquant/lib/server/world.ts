@@ -2,13 +2,15 @@ import { readDiscoveryCode, recipeNodes } from "@/app/(screener)/screener/discov
 import { GEARS, isPlus } from "@/app/(screener)/screener/land/forge";
 import type { LandId } from "@/app/(screener)/screener/land/grid";
 import type { HeroGear } from "@/app/(screener)/screener/land/heroes";
-import { heroStance, type HeroForm, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
-import { BOARDS, reachesMapEnd, type BoardId, type Ranking, type RankRow, type WorldHero, type WorldMe } from "@/app/(screener)/screener/land/worldRules";
+import { isStar } from "@/app/(screener)/screener/land/realm";
+import { heroStance, landSkill, type HeroForm, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
+import { BOARDS, reachesMapEnd, type BoardId, type Ranking, type RankRow, type WorldHero, type WorldLands, type WorldMe } from "@/app/(screener)/screener/land/worldRules";
 import { readStoredScreenerBuild } from "@/app/(screener)/screener/savedBuild";
 import { attendanceLevel } from "@/lib/attendance";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 
 export const SNAPSHOT_MS = 5 * 60_000;
+export const LANDS_MS = 60 * 60_000;
 export const RANKS_SHOWN = 10;
 
 type Scores = Record<BoardId, number | null>;
@@ -32,6 +34,12 @@ const TABLES = [
     body TEXT
 )`,
     "INSERT OR IGNORE INTO world_ranks (id, made_at) VALUES (1, 0)",
+    `CREATE TABLE IF NOT EXISTS world_lands (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    made_at INTEGER NOT NULL,
+    body TEXT
+)`,
+    "INSERT OR IGNORE INTO world_lands (id, made_at) VALUES (1, 0)",
 ];
 const COLUMNS = "user_id, named, form, worn, level, lands, gear";
 
@@ -40,6 +48,8 @@ const unlessMissing = <T>(read: Promise<T>, fallback: T) => read.catch(failure =
     if (!isMissingTable(failure)) throw failure;
     return fallback;
 });
+
+const makeTables = (db: ExpeditionDatabase) => db.batch(TABLES.map(query => db.prepare(query)));
 
 const heroRow = (db: ExpeditionDatabase, userId: string) => db.prepare(`SELECT ${COLUMNS} FROM world_heroes WHERE user_id = ?`).bind(userId).first<HeroRow>();
 
@@ -50,15 +60,18 @@ async function readHero(db: ExpeditionDatabase, userId: string) {
         return await heroRow(db, userId);
     } catch (failure) {
         if (!isMissingTable(failure)) throw failure;
-        await db.batch(TABLES.map(query => db.prepare(query)));
+        await makeTables(db);
         return null;
     }
 }
 
-async function builtLands(db: ExpeditionDatabase, userId: string): Promise<LandId[]> {
-    const row = await unlessMissing(db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>(), null);
+function landsIn(row: { code: string; view: string } | null): LandId[] {
     const saved = row && readStoredScreenerBuild(row), recipe = saved && readDiscoveryCode(saved.code)?.recipe;
     return recipe ? [...recipeNodes(recipe)] : [];
+}
+
+async function builtLands(db: ExpeditionDatabase, userId: string) {
+    return landsIn(await unlessMissing(db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>(), null));
 }
 
 const nicknameOf = async (db: ExpeditionDatabase, userId: string) =>
@@ -102,16 +115,33 @@ async function gatherRanks(db: ExpeditionDatabase): Promise<Shared> {
     }])) as Shared;
 }
 
-async function storedRanks(db: ExpeditionDatabase) {
-    return (await db.prepare("SELECT body FROM world_ranks WHERE id = ?").bind(1).first<{ body: string | null }>())?.body ?? null;
+async function gatherLands(db: ExpeditionDatabase): Promise<WorldLands> {
+    const lands = Object.fromEntries(GEARS.map(gear => [gear, 0])) as WorldLands;
+    const builds = (await unlessMissing(db.prepare("SELECT code, view, COUNT(*) AS people FROM user_screener_builds GROUP BY code, view").all<{ code: string; view: string; people: number }>(), { results: [] })).results;
+    for (const { people, ...build } of builds) for (const land of landsIn(build)) {
+        const skill = isStar(land) && landSkill(land);
+        if (skill) lands[skill] += people;
+    }
+    return lands;
 }
 
-async function sharedRanks(db: ExpeditionDatabase, now: number): Promise<Shared> {
-    const due = await db.prepare("UPDATE world_ranks SET made_at = ? WHERE id = 1 AND made_at <= ? RETURNING id").bind(now, now - SNAPSHOT_MS).first();
-    const body = due ? null : await storedRanks(db);
-    if (body) return JSON.parse(body) as Shared;
-    const fresh = await gatherRanks(db);
-    await db.prepare("UPDATE world_ranks SET body = ? WHERE id = 1").bind(JSON.stringify(fresh)).run();
+type SharedTable = "world_ranks" | "world_lands";
+
+async function storedBody(db: ExpeditionDatabase, table: SharedTable) {
+    return (await db.prepare(`SELECT body FROM ${table} WHERE id = ?`).bind(1).first<{ body: string | null }>())?.body ?? null;
+}
+
+async function shared<T>(db: ExpeditionDatabase, table: SharedTable, every: number, now: number, gather: (db: ExpeditionDatabase) => Promise<T>): Promise<T> {
+    const claim = () => db.prepare(`UPDATE ${table} SET made_at = ? WHERE id = 1 AND made_at <= ? RETURNING id`).bind(now, now - every).first();
+    const due = await claim().catch(async failure => {
+        if (!isMissingTable(failure)) throw failure;
+        await makeTables(db);
+        return claim();
+    });
+    const body = due ? null : await storedBody(db, table);
+    if (body) return JSON.parse(body) as T;
+    const fresh = await gather(db);
+    await db.prepare(`UPDATE ${table} SET body = ? WHERE id = 1`).bind(JSON.stringify(fresh)).run();
     return fresh;
 }
 
@@ -120,14 +150,14 @@ const aheadOf = (score: number, counts: Record<string, number>) => Object.entrie
 export async function enterWorld(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<WorldMe | "closed"> {
     const hero = await syncHero(db, userId, now);
     if (!hero) return "closed";
-    const name = await nicknameOf(db, userId);
-    return { ...lookOf(hero, name), isNamed: hero.named === 1, hasName: !!name };
+    const [name, lands] = await Promise.all([nicknameOf(db, userId), shared(db, "world_lands", LANDS_MS, now, gatherLands)]);
+    return { ...lookOf(hero, name), isNamed: hero.named === 1, hasName: !!name, lands };
 }
 
 export async function joinRanking(db: ExpeditionDatabase, userId: string, board: BoardId, now = Date.now()): Promise<Ranking | "closed"> {
     const hero = await syncHero(db, userId, now, board);
     if (!hero) return "closed";
-    const { top, counts } = (await sharedRanks(db, now))[board], score = hero[board]!;
+    const { top, counts } = (await shared(db, "world_ranks", SNAPSHOT_MS, now, gatherRanks))[board], score = hero[board]!;
     const listed = top.find(({ id }) => id === userId), others = { ...counts };
     if (listed) others[listed.score] -= 1;
     const mine: RankRow = { ...lookOf(hero, null), score, rank: aheadOf(score, others) + 1, isMe: true };
@@ -136,7 +166,7 @@ export async function joinRanking(db: ExpeditionDatabase, userId: string, board:
 }
 
 async function hideName(db: ExpeditionDatabase, userId: string) {
-    const body = await storedRanks(db);
+    const body = await storedBody(db, "world_ranks");
     if (!body) return;
     const shared = JSON.parse(body) as Shared;
     for (const board of BOARDS) for (const hero of shared[board].top) if (hero.id === userId) hero.name = null;

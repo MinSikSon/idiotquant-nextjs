@@ -7599,6 +7599,16 @@
     "close": "닫기",
     "me": "나",
     "neighbor": "이웃",
+    "lands": {
+      "pbr": "PBR",
+      "per": "PER",
+      "ncav": "NCAV",
+      "roe": "ROE",
+      "mktcap": "시가총액",
+      "liquid": "거래대금",
+      "w52": "52주 가격",
+      "clean": "제외 조건"
+    },
     "boards": {
       "level": "레벨 랭킹",
       "lands": "점령한 땅 랭킹",

@@ -5,21 +5,21 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useClientQuery } from '@/lib/utils/clientQuery';
 import { holeHeight, paintHole, type HoleTone } from '../land/blackHole';
+import { bakePlates, paintPiles, type Plates } from '../land/chips';
 import { bakeContinent } from '../land/continent';
 import { gearedImage } from '../land/heroImages';
 import { loadMapArt } from '../land/mapArt';
 import { paintNebula } from '../land/nebula';
 import { drawPortal } from '../land/portal';
 import { growthStage } from '../land/realm';
-import { BOARDS, type BoardId, type Ranking, type RankRow, type WorldMe } from '../land/worldRules';
-import { placeMiniature, worldLayout, type Box, type Size, type WorldEntry } from '../land/worldView';
+import { BOARDS, type BoardId, type Ranking, type RankRow, type WorldLands, type WorldMe } from '../land/worldRules';
+import { LABEL, PIXEL, placeMiniature, stackLands, worldLayout, type Box, type Size, type WorldEntry } from '../land/worldView';
 import land from './land.module.css';
 import styles from './worldMap.module.css';
 
 type Joined = { board: BoardId; ranking?: Ranking; hasFailed?: boolean };
 type Miniature = Box & { canvas: HTMLCanvasElement };
 
-const PIXEL = 2;
 const FRAME_MS = 80;
 const FALL_MS = 620;
 const MAX_HOLE = 300;
@@ -27,6 +27,7 @@ const MAX_SKY = 720;
 const TONES: Record<BoardId, HoleTone> = { level: 'ember', lands: 'ice', gear: 'rose' };
 const PORTAL = { width: 96, height: 96 };
 const PORTAL_SCALE = .44;
+const SHORTENED_FROM = 10_000;
 const at = (left: number, top: number) => ({ left, top });
 
 async function askWorld<T>(method: 'POST' | 'PUT' | 'PATCH', body?: object, signal?: AbortSignal) {
@@ -90,6 +91,22 @@ function MyLand({ picture, map }: { picture: Miniature; map: Box }) {
     return <canvas ref={canvas} className={styles.land} aria-hidden="true" width={width} height={height} style={{ left: map.left, top: map.top, width: map.width, height: map.height }} />;
 }
 
+function Lands({ lands, size }: { lands: WorldLands; size: Size }) {
+    const t = useTranslations('world'), locale = useLocale();
+    const canvas = useRef<HTMLCanvasElement>(null), [plates, setPlates] = useState<Plates | null>(null), { width, height } = size;
+    useEffect(() => {
+        let isGone = false;
+        loadMapArt().then(art => { if (!isGone) setPlates(bakePlates(art, lands)); }).catch(console.error);
+        return () => { isGone = true; };
+    }, [lands]);
+    useEffect(() => { if (plates) paintPiles(canvas.current!.getContext('2d')!, plates, stackLands(lands, { width, height }), PIXEL); }, [plates, lands, width, height]);
+    const { piles, width: wide } = stackLands(lands, size);
+    return <>
+        <canvas ref={canvas} className={styles.sky} aria-hidden="true" width={Math.ceil(width / PIXEL)} height={Math.ceil(height / PIXEL)} />
+        <ul>{piles.map(({ id, x, y }) => <li key={id} className={styles.pile} style={at(x, y + wide / Math.sqrt(3) + 2)}>{t(`lands.${id}`)} {lands[id].toLocaleString(locale, lands[id] < SHORTENED_FROM ? undefined : { notation: 'compact', maximumFractionDigits: 1 })}</li>)}</ul>
+    </>;
+}
+
 export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onEntered: () => void; onClose: () => void }) {
     const t = useTranslations('world');
     const { result, retry } = useClientQuery(loadMe), me = result?.data;
@@ -129,10 +146,11 @@ export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onE
         <div ref={space} className={styles.space} role="group" aria-label={t('map')}>
             {size && layout && <>
                 <Sky size={size} />
+                {me && <Lands lands={me.lands} size={size} />}
                 {mini && <MyLand picture={picture} map={mini.map} />}
                 {mini?.gate && <div className={styles.gate} style={at(mini.gate.x, mini.gate.y)}><Moving {...PORTAL} paint={paintGate} /></div>}
                 <button type="button" className={styles.home} style={layout.home} onClick={onClose}>
-                    <span style={mini ? at(mini.label.x - layout.home.left, mini.label.y - layout.home.top) : at(layout.home.width / 2, layout.home.height / 2)}>{t('home')}</span>
+                    <span style={mini ? at(mini.label.x - layout.home.left, Math.min(mini.label.y, size.height - LABEL) - layout.home.top) : at(layout.home.width / 2, layout.home.height / 2)}>{t('home')}</span>
                 </button>
                 {me && BOARDS.map(board => {
                     const { x, y, size } = layout.holes[board], art = holeSize(size);

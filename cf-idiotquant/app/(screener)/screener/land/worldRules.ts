@@ -1,12 +1,13 @@
 import { CASTLE_CELLS, COLUMNS, ISLE_CELL, LAND_CELLS, LAND_IDS, LANDMARK_CELLS, ROWS, aroundCell, landCenter, spotCenter, type LandId, type Point } from './grid';
 import type { HeroGear } from './heroes';
 import { landCells } from './realm';
-import type { HeroForm } from './skills';
+import type { HeroForm, HeroSkillId } from './skills';
 
 export const BOARDS = ['level', 'lands', 'gear'] as const;
 export type BoardId = typeof BOARDS[number];
 export type WorldHero = { name: string | null; form: HeroForm; gear: HeroGear };
-export type WorldMe = WorldHero & { isNamed: boolean; hasName: boolean };
+export type WorldLands = Record<HeroSkillId, number>;
+export type WorldMe = WorldHero & { isNamed: boolean; hasName: boolean; lands: WorldLands };
 export type RankRow = WorldHero & { rank: number; score: number; isMe: boolean };
 export type Ranking = { top: RankRow[]; mine: RankRow };
 

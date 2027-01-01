@@ -34,7 +34,7 @@ export const isSpecial = (id: LandId) => id.startsWith('key.') || id in LANDMARK
 const landsByCell = new Map<number, LandId>([...CASTLE_CELLS.map(cell => [cell, 'root'] as const), ...(Object.keys(LAND_CELLS) as LandId[]).flatMap(id => landCells(id).map(cell => [cell, id] as const))]);
 export const landOn = (cell: number) => landsByCell.get(cell);
 
-const isStar = (id: LandId): id is StarNodeId => id !== 'root' && !id.startsWith('key.');
+export const isStar = (id: LandId): id is StarNodeId => id !== 'root' && !id.startsWith('key.');
 export const conditionOf = (id: LandId) => isStar(id) ? starNode(id).condition : undefined;
 const levelOf = (id: LandId) => isStar(id) ? starNode(id).level : 0;
 export const isSea = (id: LandId) => conditionOf(id) === 'liquid' || conditionOf(id) === 'mktcap' && SEA_CAPS.has(levelOf(id));

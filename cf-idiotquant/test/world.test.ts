@@ -4,11 +4,12 @@ import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, recipeNodes, takeStar } from '../app/(screener)/screener/discovery.ts';
 import { holeHeight, paintHole } from '../app/(screener)/screener/land/blackHole.ts';
 import { cellCenter, LAND_CELLS } from '../app/(screener)/screener/land/grid.ts';
-import { isMapEnd, portalsOf, reachesMapEnd, type Ranking, type WorldMe } from '../app/(screener)/screener/land/worldRules.ts';
-import { placeMiniature, worldLayout } from '../app/(screener)/screener/land/worldView.ts';
+import { isMapEnd, portalsOf, reachesMapEnd, type Ranking, type WorldLands, type WorldMe } from '../app/(screener)/screener/land/worldRules.ts';
+import { HERO_SKILLS, landSkill } from '../app/(screener)/screener/land/skills.ts';
+import { placeMiniature, stackLands, worldLayout } from '../app/(screener)/screener/land/worldView.ts';
 import { STAR_NODES, starPath, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
-import { enterWorld, isWorldOpen, joinRanking, RANKS_SHOWN, showName, SNAPSHOT_MS } from '../lib/server/world.ts';
+import { enterWorld, isWorldOpen, joinRanking, LANDS_MS, RANKS_SHOWN, showName, SNAPSHOT_MS } from '../lib/server/world.ts';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 const NOW = Date.UTC(2027, 0, 1);
@@ -150,4 +151,41 @@ test('별명은 켠 사람만 보이고 끄면 바로 사라진다', async t => 
     assert.equal(await nameOfYou(NOW + SNAPSHOT_MS * 2), '도토리');
     await showName(db, 'you', false);
     assert.equal(await nameOfYou(NOW + SNAPSHOT_MS * 2 + 1), null);
+});
+
+const countsOf = (counts: readonly number[]) => Object.fromEntries(HERO_SKILLS.map(({ id }, index) => [id, counts[index]])) as WorldLands;
+
+test('월드맵 땅은 빌드를 저장한 모두가 찍은 수를 재료별로 더하고 1시간 동안 다시 세지 않는다', async t => {
+    const { db, save, queries } = worldDb(t);
+    const saved = [save('me', ['pbr.9']), save('same', ['pbr.9']), save('unopened', ['per.1', 'cash.1'])].flat();
+    const expected = countsOf(HERO_SKILLS.map(({ id }) => saved.filter(land => !land.startsWith('key.') && landSkill(land as StarNodeId) === id).length));
+    const first = await enter(db, 'me');
+    assert.deepEqual(first.lands, expected);
+    assert.ok(first.lands.per > 0 && first.lands.roe > 0);
+    save('late', ['per.1']);
+    queries.length = 0;
+    assert.deepEqual((await enter(db, 'me', NOW + LANDS_MS - 1)).lands, expected);
+    assert.equal(queries.filter(query => /GROUP BY code/.test(query)).length, 0);
+    assert.ok((await enter(db, 'me', NOW + LANDS_MS)).lands.per > expected.per);
+});
+
+test('월드맵이 이미 열린 데이터베이스에도 땅 합계 표를 만든다', async t => {
+    const { db, save, sqlite } = worldDb(t);
+    save('me', ['pbr.9']);
+    await enter(db, 'me');
+    sqlite.exec('DROP TABLE world_lands');
+    assert.ok((await enter(db, 'me', NOW + 1)).lands.pbr > 0);
+});
+
+test('땅은 50개마다 칩이 하나씩 쌓이고 아무리 많아도 위 블랙홀 이름이나 다른 줄을 가리지 않는다', () => {
+    const phone = { width: 390, height: 844 }, chips = (counts: readonly number[]) => Object.fromEntries(stackLands(countsOf(counts), phone).piles.map(pile => [pile.id, pile.chips]));
+    assert.deepEqual(chips([0, 49, 50, 405, 100, 0, 0, 0]), { ...countsOf([1, 1, 2, 9, 3, 1, 1, 1]) });
+    const many = [[0, 0, 0, 0, 0, 0, 0, 0], [905, 780, 640, 380, 300, 260, 210, 150], [9000, 1, 1, 1, 1, 1, 1, 1], Array<number>(8).fill(123_456)];
+    for (const size of [phone, { width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 1440, height: 810 }, { width: 1920, height: 1080 }]) for (const counts of many) {
+        const { piles, width, thick } = stackLands(countsOf(counts), size), radius = width / Math.sqrt(3), crown = ({ y, chips }: typeof piles[number]) => y - chips * thick - radius;
+        const back = piles.slice(0, 4), front = piles.slice(4), label = `${size.width} ${counts[0]}`;
+        assert.ok(Math.min(...back.map(crown)) >= size.height * (size.width > size.height ? .07 : .2) - 1, label);
+        assert.ok(Math.min(...front.map(crown)) >= back[0].y + radius + 20, label);
+        assert.ok(Math.min(...back.map(pile => pile.chips)) >= Math.max(...front.map(pile => pile.chips)), label);
+    }
 });
