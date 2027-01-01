@@ -6832,6 +6832,17 @@
       "laneOpens": "航路が開通",
       "laneOpened": "航路が開きました",
       "laneCourse": "交易埠頭から海上遠征の関門まで",
+      "grown": {
+        "harbor": "交易埠頭が大きくなりました",
+        "tide": "潮力発電所が大きくなりました",
+        "warehouse": "倉庫が大きくなりました",
+        "cottageA": "果樹園が大きくなりました",
+        "vault": "金庫が大きくなりました",
+        "mineA": "金鉱が大きくなりました",
+        "gateA": "城門が大きくなりました",
+        "observatory": "天文台が大きくなりました"
+      },
+      "grownBy": "{condition}の土地を{count}か所占領",
       "labels": {
         "pbr": "PBR {value}",
         "per": "PER {value}",

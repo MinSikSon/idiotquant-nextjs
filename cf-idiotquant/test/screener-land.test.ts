@@ -8,7 +8,7 @@ import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH
 import { cartsOn, crossingsFor, trailsFor } from "../app/(screener)/screener/land/links.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { MAP_SPRITES } from "../app/(screener)/screener/land/mapSprites.ts";
-import { buildingOn, castleSteps, gloomAt, isIsland, isSea, isSpecial, landMiddle, laneCourse, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
+import { GROWING, buildingOn, castleSteps, gloomAt, grownBetween, growthStage, isIsland, isSea, isSpecial, landMiddle, laneCourse, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -245,7 +245,22 @@ test("모든 땅에 지도 그림이 있고 쓰는 그림은 모두 그림표에
         assert.ok(puts.length > 0, id);
         for (const { name } of puts) assert.ok(drawn.has(name) || name in MAP_SPRITES, `${id}: ${name}`);
     }
-    for (const file of ["land", "ground", "ships"]) assert.ok(existsSync(new URL(`../public/images/map/${file}.webp`, import.meta.url)), file);
+    for (const file of ["land", "grown", "ground", "ships"]) assert.ok(existsSync(new URL(`../public/images/map/${file}.webp`, import.meta.url)), file);
+});
+
+test("같은 조건의 땅을 3곳, 6곳 점령하면 대표 건물이 한 단계씩 커진다", () => {
+    const capture = (condition: string, count: number) => ownedLands(...STAR_NODES.filter(node => node.condition === condition).slice(0, count).map(node => node.id));
+    assert.deepEqual([1, 2, 3, 5, 6].map(count => growthStage(capture("pbr", count), "pbr.1")), [0, 0, 1, 1, 2]);
+    assert.equal(growthStage(capture("pbr", 6), "pbr.2"), 0);
+    assert.equal(growthStage(capture("pbr", 6), "per.1"), 0);
+    assert.deepEqual(grownBetween(capture("roe", 2), capture("roe", 3)), ["roe.1"]);
+    assert.deepEqual(grownBetween(capture("roe", 3), capture("roe", 4)), []);
+    assert.deepEqual(grownBetween(capture("roe", 3), capture("roe", 2)), []);
+    assert.deepEqual(grownBetween(capture("liquid", 5), capture("liquid", 6)), ["liquid.1"]);
+    for (const id of Object.keys(GROWING) as LandId[]) {
+        assert.ok(buildingOn(id).some(put => put.name === GROWING[id]!.name), id);
+        for (const stage of [1, 2] as const) assert.ok(buildingOn(id, stage).every(({ name }) => name in MAP_SPRITES), id);
+    }
 });
 
 test("성에서 먼 땅일수록 어두워지고 성 옆은 밝다", () => {

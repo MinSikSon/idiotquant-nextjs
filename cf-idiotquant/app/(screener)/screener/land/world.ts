@@ -181,7 +181,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
             const islands = far.filter(isIsland);
             drawTile(middles(islands), palette.island, palette.islandEdge);
             view.globalAlpha = .8;
-            for (const put of islands.flatMap(buildingOn)) art.drawGrey(view, put);
+            for (const put of islands.flatMap(id => buildingOn(id))) art.drawGrey(view, put);
             view.globalAlpha = 1;
         }
         drawLocks(locked);
