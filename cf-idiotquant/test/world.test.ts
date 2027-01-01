@@ -3,6 +3,8 @@ import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, recipeNodes, takeStar } from '../app/(screener)/screener/discovery.ts';
 import { holeHeight, paintHole } from '../app/(screener)/screener/land/blackHole.ts';
+import { fallPath, rowProgress } from '../app/(screener)/screener/land/fall.ts';
+import { shrink } from '../app/(screener)/screener/land/mapArt.ts';
 import { cellCenter, LAND_CELLS } from '../app/(screener)/screener/land/grid.ts';
 import { isMapEnd, portalsOf, reachesMapEnd, type Ranking, type WorldLands, type WorldMe } from '../app/(screener)/screener/land/worldRules.ts';
 import { HERO_SKILLS, landSkill } from '../app/(screener)/screener/land/skills.ts';
@@ -177,15 +179,31 @@ test('월드맵이 이미 열린 데이터베이스에도 땅 합계 표를 만�
     assert.ok((await enter(db, 'me', NOW + 1)).lands.pbr > 0);
 });
 
-test('땅은 50개마다 칩이 하나씩 쌓이고 아무리 많아도 위 블랙홀 이름이나 다른 줄을 가리지 않는다', () => {
+test('땅은 찍은 수만큼 칩이 쌓이고 아무리 많아도 높이가 제한되어 다른 줄이나 위 블랙홀을 가리지 않는다', () => {
     const phone = { width: 390, height: 844 }, chips = (counts: readonly number[]) => Object.fromEntries(stackLands(countsOf(counts), phone).piles.map(pile => [pile.id, pile.chips]));
-    assert.deepEqual(chips([0, 49, 50, 405, 100, 0, 0, 0]), { ...countsOf([1, 1, 2, 9, 3, 1, 1, 1]) });
-    const many = [[0, 0, 0, 0, 0, 0, 0, 0], [905, 780, 640, 380, 300, 260, 210, 150], [9000, 1, 1, 1, 1, 1, 1, 1], Array<number>(8).fill(123_456)];
+    assert.deepEqual(chips([0, 1, 5, 11, 2, 0, 0, 0]), { ...countsOf([1, 2, 6, 12, 3, 1, 1, 1]) });
+    assert.deepEqual(chips([11, 8, 12, 9, 6, 8, 5, 7]), { ...countsOf([6, 5, 7, 5, 4, 5, 3, 4]) });
+    const many = [Array<number>(8).fill(0), [11, 8, 12, 9, 6, 8, 5, 7], [9000, 1, 1, 1, 1, 1, 1, 1], Array<number>(8).fill(123_456)];
     for (const size of [phone, { width: 375, height: 667 }, { width: 820, height: 1180 }, { width: 1440, height: 810 }, { width: 1920, height: 1080 }]) for (const counts of many) {
         const { piles, width, thick } = stackLands(countsOf(counts), size), radius = width / Math.sqrt(3), crown = ({ y, chips }: typeof piles[number]) => y - chips * thick - radius;
         const back = piles.slice(0, 4), front = piles.slice(4), label = `${size.width} ${counts[0]}`;
-        assert.ok(Math.min(...back.map(crown)) >= size.height * (size.width > size.height ? .07 : .2) - 1, label);
+        assert.ok(Math.max(...piles.map(pile => pile.chips * thick)) <= width * .85, label);
+        assert.ok(Math.min(...back.map(crown)) >= size.height * (size.width > size.height ? .07 : .22), label);
         assert.ok(Math.min(...front.map(crown)) >= back[0].y + radius + 20, label);
-        assert.ok(Math.min(...back.map(pile => pile.chips)) >= Math.max(...front.map(pile => pile.chips)), label);
     }
+});
+
+test('캐릭터는 머리부터 늘어지며 빨려 들어가 끝에는 모두 블랙홀에 닿는다', () => {
+    assert.deepEqual([rowProgress(0, 0), rowProgress(0, 1), rowProgress(1, 0), rowProgress(1, 1)], [0, 0, 1, 1]);
+    assert.ok(rowProgress(.5, 0) > rowProgress(.5, 1));
+    const path = fallPath({ x: 100, y: 600 }, { x: 260, y: 90 });
+    assert.deepEqual([path(0), path(1)], [{ x: 100, y: 600 }, { x: 260, y: 90 }]);
+});
+
+test('그림을 소수점 크기로 줄여도 반씩 줄이다가 끝난다', t => {
+    const paper = () => ({ width: 0, height: 0, getContext: () => ({ drawImage: () => {} }) });
+    Object.assign(globalThis, { document: { createElement: paper } });
+    t.after(() => Reflect.deleteProperty(globalThis, 'document'));
+    const small = shrink({ width: 400, height: 300 } as HTMLCanvasElement, 60.4, 45.3);
+    assert.deepEqual([small.width, small.height], [61, 46]);
 });

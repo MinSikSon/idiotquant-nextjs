@@ -25,6 +25,15 @@ export const canvasOf = (width: number, height: number, willReadFrequently = fal
     canvas.width = Math.ceil(width); canvas.height = Math.ceil(height);
     return [canvas, canvas.getContext('2d', { willReadFrequently })!] as const;
 };
+export function shrink(picture: HTMLCanvasElement, width: number, height: number) {
+    let current = picture;
+    while (current.width > Math.ceil(width)) {
+        const isLast = current.width < width * 2, [next, brush] = canvasOf(isLast ? width : current.width / 2, isLast ? height : current.height / 2);
+        brush.drawImage(current, 0, 0, next.width, next.height);
+        current = next;
+    }
+    return current;
+}
 const loadImage = (name: string) => new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);

@@ -7609,6 +7609,19 @@
       "w52": "52-week",
       "clean": "Excluded"
     },
+    "landAll": "Everyone",
+    "landMine": "Mine",
+    "landNote": "The more it is captured, the higher the chips stack. Everyone's count is refreshed hourly.",
+    "details": {
+      "pbr": "Finds companies priced low against their net assets. A PBR of 1 means the market cap equals net assets. Graham lands, which multiply PER by PBR, are counted here too.",
+      "per": "Finds companies priced low against their earnings. A PER of 10 means the market cap is ten times one year's net profit.",
+      "ncav": "Finds companies whose current assets, minus all debt, are large against their market cap. It checks whether the price is low even against what would remain if the company were wound up.",
+      "roe": "Finds companies that earn well on their own capital. Lands for profit, cash flow and tax are counted here too.",
+      "mktcap": "Filters out companies that are too small, judged by market cap.",
+      "liquid": "Filters out stocks that trade too little. With thin trading, it can be hard to sell at the price you want.",
+      "w52": "Finds stocks trading near their 52-week low. A big drop may have a reason, so look at other lands as well.",
+      "clean": "Filters out stocks you may want to skip first, such as those under supervision or suspended, with extreme figures, preferred shares and holding companies."
+    },
     "boards": {
       "level": "Level ranking",
       "lands": "Land ranking",

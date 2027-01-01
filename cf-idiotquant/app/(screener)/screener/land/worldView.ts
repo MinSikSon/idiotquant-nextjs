@@ -7,27 +7,27 @@ export type Size = { width: number; height: number };
 export type Box = Size & { left: number; top: number };
 export type WorldEntry = { lands: readonly LandId[]; door?: LandId };
 type Spot = readonly [x: number, y: number, size: number];
-type Layout = { base: Size; holes: Record<BoardId, Spot>; home: readonly [x: number, y: number, width: number, height: number]; lands: { columns: readonly number[]; front: number; top: number; gap: number; width: number } };
+type Layout = { base: Size; holes: Record<BoardId, Spot>; home: readonly [x: number, y: number, width: number, height: number]; lands: { columns: readonly number[]; front: number; gap: number; width: number } };
 export type LandStack = { piles: { id: HeroSkillId; x: number; y: number; chips: number }[]; width: number; thick: number };
 
 const TALL: Layout = {
     base: { width: 390, height: 844 },
     holes: { level: [.66, .1, 252], lands: [.78, .725, 192], gear: [.22, .71, 172] },
     home: [.5, .889, 170, 116],
-    lands: { columns: [.128, .376, .624, .872], front: .585, top: .2, gap: 156, width: 76 },
+    lands: { columns: [.128, .376, .624, .872], front: .585, gap: 156, width: 76 },
 };
 const WIDE: Layout = {
     base: { width: 1440, height: 810 },
     holes: { level: [.84, .27, 400], lands: [.9, .74, 240], gear: [.74, .84, 216] },
     home: [.115, .56, 260, 400],
-    lands: { columns: [.278, .394, .511, .628], front: .86, top: .07, gap: 276, width: 140 },
+    lands: { columns: [.278, .394, .511, .628], front: .81, gap: 276, width: 140 },
 };
 const EDGE = 60;
 const MAX_SCALE = .68;
 const PORTAL_AWAY = 52;
 const FOOT = 10;
-const CHIP_WORTH = 50;
-const MOST_CHIPS = 32;
+const MOST_CHIPS = 12;
+const MOST_RISE = .75;
 const CHIP_SHARE = .1;
 export const PIXEL = 2;
 export const LABEL = 28;
@@ -45,14 +45,14 @@ export function worldLayout({ width, height }: Size) {
 }
 
 export function stackLands(counts: WorldLands, size: Size): LandStack {
-    const { base, lands: { columns, front, top, gap, width: wide } } = size.width > size.height ? WIDE : TALL, unit = Math.min(size.width / base.width, size.height / base.height);
+    const { base, lands: { columns, front, gap, width: wide } } = size.width > size.height ? WIDE : TALL, unit = Math.min(size.width / base.width, size.height / base.height);
     const ranked = HERO_SKILLS.map(({ id }) => id).sort((a, b) => counts[b] - counts[a]), first = counts[ranked[0]], fifth = counts[ranked[BACK_ORDER.length]];
-    let worth = CHIP_WORTH;
+    let worth = 1;
     const chipsOf = (count: number) => 1 + Math.floor(count / worth);
-    while (chipsOf(first) + chipsOf(fifth) > MOST_CHIPS) worth *= 2;
-    const width = wide * unit, radius = width / Math.sqrt(3), frontY = front * size.height, backMost = chipsOf(first), frontMost = chipsOf(fifth), room = frontY - top * size.height - radius;
-    const tallest = Math.min(width * CHIP_SHARE + 1, (room - radius * 2 - LABEL) / (backMost + frontMost), (room - gap * unit) / backMost), thick = PIXEL * Math.max(2, Math.floor(tallest / PIXEL));
-    const backY = frontY - Math.max(gap * unit, frontMost * thick + radius * 2 + LABEL);
+    while (chipsOf(first) > MOST_CHIPS) worth *= 2;
+    const width = wide * unit, radius = width / Math.sqrt(3), frontY = front * size.height;
+    const tallest = Math.min(width * CHIP_SHARE + 1, width * MOST_RISE / chipsOf(first)), thick = PIXEL * Math.max(2, Math.floor(tallest / PIXEL));
+    const backY = frontY - Math.max(gap * unit, chipsOf(fifth) * thick + radius * 2 + LABEL);
     const row = (order: readonly number[], y: number) => order.map((rank, column) => ({ id: ranked[rank], x: columns[column] * size.width, y, chips: chipsOf(counts[ranked[rank]]) }));
     return { piles: [...row(BACK_ORDER, backY), ...row(FRONT_ORDER, frontY)], width, thick };
 }
