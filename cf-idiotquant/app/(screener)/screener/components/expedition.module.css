@@ -126,16 +126,6 @@
 .road button[aria-pressed="true"] { background: var(--wood-ink); color: #fee0a8; }
 .road button:disabled { color: var(--wood-quiet); }
 .town .ground { --drop: 28%; --tile: cover; --hero: 3px; aspect-ratio: 173 / 92; border: 2px solid #8a3c0c; }
-.places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.place { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 0 0 8px; border: 2px solid var(--wood-line); border-radius: 0; background: #e4ac78; color: inherit; font: inherit; text-align: left; }
-.place[aria-pressed="true"] { outline: 3px solid #a82420; outline-offset: -1px; background: var(--wood-card); }
-.place:focus-visible { outline: 3px solid var(--wood-ink); outline-offset: -1px; }
-.place .ground { --drop: -176px; --tile: 208px auto; --hero: 4px; width: 100%; height: 168px; margin-bottom: 4px; }
-.place > :not(.ground) { margin-inline: 8px; }
-.place strong { font-size: 1rem; }
-.place small { font-size: .8125rem; line-height: 1.45; word-break: keep-all; }
-.place .again { align-self: stretch; margin-top: auto; padding-bottom: 6px; }
-.place em { margin-top: auto; padding: 1px 6px; border: 2px solid var(--wood-line); font-size: .75rem; font-style: normal; }
 .gained { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .worn { display: grid; gap: 6px; }
 .worn p { display: flex; justify-content: space-between; gap: 12px; }
@@ -171,5 +161,31 @@
   .page { gap: 7px; }
   .road[data-labeled] .ground { --drop: -128px; --hero: 1px; height: 60px; }
   .page > .changes li { min-height: 31px; }
-  .place .ground { --drop: -136px; --tile: 156px auto; --hero: 3px; height: 124px; }
 }
+
+.expeditionScene { position: relative; border: 2px solid var(--wood-ink); }
+.expeditionScene .ground { --drop: 62%; --tile: cover; --hero: 3px; height: clamp(100px, 18dvh, 150px); }
+.expeditionScene > strong { position: absolute; top: 8px; left: 8px; padding: 2px 8px; }
+.vitals { gap: 4px; }
+.vitals p { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.vitals b { color: #664206; }
+.vitals progress { background-color: #66422d; }
+.vitals progress::-webkit-progress-bar { background-color: #66422d; }
+.vitals progress { display: block; width: 100%; height: 13px; border: 2px solid var(--wood-ink); border-radius: 0; appearance: none; }
+.vitals progress::-webkit-progress-value { background: #e96f51; }
+.vitals progress::-moz-progress-bar { background: #e96f51; }
+.vitals progress[data-xp] { height: 9px; }
+.vitals progress[data-xp]::-webkit-progress-value { background: #a4d778; }
+.vitals progress[data-xp]::-moz-progress-bar { background: #a4d778; }
+.vitals small, .expeditionChoices small { color: var(--wood-quiet); }
+.expeditionActions { gap: 6px; }
+.expeditionActions label { font-weight: 700; }
+.expeditionActions select { width: 100%; min-height: 42px; padding: 4px 8px; border: 2px solid var(--wood-ink); background: #fff3d0; color: var(--wood-ink); font: inherit; }
+.expeditionChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.expeditionChoices > div { display: grid; align-content: start; gap: 4px; }
+.expeditionChoices button { width: 100%; min-height: 44px; }
+.expeditionChoices small { font-size: .75rem; }
+.swordUpgrade { display: grid; gap: 6px; margin: 8px 0 14px; padding: 8px; border: 2px solid var(--wood-line); background: var(--wood-card); }
+.swordUpgrade button { min-height: 44px; padding-inline: 8px; }
+.swordUpgrade small { color: var(--wood-quiet); }
+:is(.expeditionChoices, .swordUpgrade) button:disabled { border-style: dashed; background: var(--wood-card); color: var(--wood-quiet); box-shadow: none; cursor: default; }

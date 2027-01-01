@@ -1,7 +1,7 @@
 import { craftable, emptyMaterials, enhanceCost, enhanceResult, failRefund, finds, gearLands, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, RECIPE, type Enhanced, type ForgeState, type Material, type OwnedForge } from "@/app/(screener)/screener/land/forge";
-import { heroSword, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
+import type { HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import type { StarNodeId } from "@/app/(screener)/screener/starBuild";
-import { attendanceLevel } from "@/lib/attendance";
+import { FORGE_MATERIALS_TABLE, staminaExpeditionState } from "@/lib/server/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
 import { savedLands } from "@/lib/server/savedLands";
 
@@ -14,12 +14,7 @@ const STORED_MATERIALS: Record<Material, string> = {
 };
 
 const TABLES = [
-    `CREATE TABLE IF NOT EXISTS screener_forge_materials (
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    material TEXT NOT NULL,
-    count INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (user_id, material)
-)`,
+    FORGE_MATERIALS_TABLE,
     `CREATE TABLE IF NOT EXISTS screener_forge_gear (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     gear TEXT NOT NULL,
@@ -39,11 +34,6 @@ const TABLES = [
     left_at INTEGER NOT NULL
 )`,
 ];
-
-async function ownSword(db: ExpeditionDatabase, userId: string): Promise<number> {
-    const row = await db.prepare("SELECT xp FROM user_attendance WHERE user_id = ?").bind(userId).first<{ xp: number }>().catch(() => null);
-    return heroSword(attendanceLevel(row?.xp ?? 0).level).level;
-}
 
 const selects = (db: ExpeditionDatabase, userId: string) => [
     db.prepare("SELECT material, count FROM screener_forge_materials WHERE user_id = ?").bind(userId),
@@ -73,8 +63,8 @@ async function readTables(db: ExpeditionDatabase, userId: string) {
 }
 
 export async function forgeState(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<ForgeView> {
-    const [tables, saved, sword] = await Promise.all([readTables(db, userId), savedLands(db, userId), ownSword(db, userId)]);
-    return { ...readState(tables, sword, now), ...saved };
+    const [tables, saved, expedition] = await Promise.all([readTables(db, userId), savedLands(db, userId), staminaExpeditionState(db, userId, now)]);
+    return { ...readState(tables, expedition.sword, now), ...saved };
 }
 
 async function writeForge(db: ExpeditionDatabase, userId: string, before: ForgeView, statements: Parameters<ExpeditionDatabase["batch"]>[0]): Promise<ForgeView> {
