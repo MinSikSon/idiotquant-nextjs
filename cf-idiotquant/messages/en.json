@@ -7599,6 +7599,16 @@
     "close": "Close",
     "me": "Me",
     "neighbor": "Neighbor",
+    "lands": {
+      "pbr": "PBR",
+      "per": "PER",
+      "ncav": "NCAV",
+      "roe": "ROE",
+      "mktcap": "Mkt cap",
+      "liquid": "Turnover",
+      "w52": "52-week",
+      "clean": "Excluded"
+    },
     "boards": {
       "level": "Level ranking",
       "lands": "Land ranking",

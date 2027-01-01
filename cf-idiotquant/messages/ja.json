@@ -7599,6 +7599,16 @@
     "close": "閉じる",
     "me": "自分",
     "neighbor": "ご近所さん",
+    "lands": {
+      "pbr": "PBR",
+      "per": "PER",
+      "ncav": "NCAV",
+      "roe": "ROE",
+      "mktcap": "時価総額",
+      "liquid": "売買代金",
+      "w52": "52週価格",
+      "clean": "除外条件"
+    },
     "boards": {
       "level": "レベルランキング",
       "lands": "占領した土地ランキング",
