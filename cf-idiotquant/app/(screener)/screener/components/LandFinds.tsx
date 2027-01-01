@@ -89,7 +89,7 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, press }: 
     </>;
 }
 
-export function LandYield({ userId, land: id, nodes, taking }: { userId: string | undefined; land: StarNodeId; nodes: StarBuild; taking: readonly StarNodeId[] }) {
+export function LandYield({ userId, land: id, nodes, taking, isShort }: { userId: string | undefined; land: StarNodeId; nodes: StarBuild; taking: readonly StarNodeId[]; isShort?: boolean }) {
     const t = useDiscoveryText();
     const { forge } = useForge(userId);
     const waitOf = useGearWait(forge), gear = landSkill(id);
@@ -97,14 +97,19 @@ export function LandYield({ userId, land: id, nodes, taking }: { userId: string 
     const lands = gearLands([...nodes], gear), count = gearMain(forge?.trips ?? {}, lands, gear, forge?.relics), more = gearLands(taking, gear).length;
     const grown = count + moreMain(forge?.relics, gear, lands.length + more) - moreMain(forge?.relics, gear, lands.length), [least, most] = mainRange(forge?.relics).map(each => grown + more * each);
     const saved = !!forge?.lands.includes(id) && nodes.has(id), wait = saved ? waitOf(gear) : 0, hours = gearCooldown(forge ?? { gear: {} }, gear) / HOUR;
-    const material = LAND_MATERIALS[gear], every = t('forge.yield.every', { hours });
+    const material = LAND_MATERIALS[gear], every = t('forge.yield.every', { hours }), next = wait ? t('forge.yield.after', { time: waitText(t, wait) }) : t('forge.yield.now');
+    if (isShort) return <>
+        <span><img alt={t(`forge.materials.${material}`)} src={materialImage(material)} />{t('forge.count', { count: least })}</span>
+        <span>{saved ? next : every}</span>
+        {forge && !saved && <p>{t('forge.yield.save')}</p>}
+    </>;
     return <div className={styles.yield}>
         <YieldStep label={t('forge.yield.land', { land: forgeSkillName(t, gear) })}>{more > 0 && <>{lands.length}<Arrow /></>}<b data-more={more > 0 || undefined}>{t('forge.yield.places', { count: lands.length + more })}</b></YieldStep>
         <Arrow />
         <YieldStep label={t(`forge.materials.${material}`)}><img alt="" src={materialImage(material)} />{more > 0 && <>{count}<Arrow /></>}
             <b data-more={more > 0 || undefined}>{more > 0 && least < most ? t('forge.yield.range', { from: least, to: most }) : t('forge.count', { count: least })}</b></YieldStep>
         <Arrow />
-        {saved ? <YieldStep label={every}><b>{wait ? t('forge.yield.after', { time: waitText(t, wait) }) : t('forge.yield.now')}</b></YieldStep>
+        {saved ? <YieldStep label={every}><b>{next}</b></YieldStep>
             : <YieldStep label={t('forge.yield.interval')}><b>{t('forge.hours', { hours })}</b></YieldStep>}
         {forge && wait > 0 && <TimeBar share={gearShare(forge, gear, wait)} />}
         {forge && nodes.has(id) && !saved && <p>{t('forge.yield.save')}</p>}
