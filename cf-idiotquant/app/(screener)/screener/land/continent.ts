@@ -1,4 +1,5 @@
 import { neighborCells, type LandId, type Point } from './grid';
+import { buildBridge, cartsOn, crossingsFor, trailsFor } from './links';
 import { canvasOf, darken, type MapArt } from './mapArt';
 import type { MapSprite } from './mapSprites';
 import { hash, noise } from './pixels';
@@ -21,6 +22,8 @@ const SHORE_REACH = [3, 6, 10, 14];
 const SHORE_FOAM = [105, 34, 62, 14];
 const BEACH = 6;
 const ROAD_WIDTH = 17;
+const TRAIL_WIDTH = 12;
+const ROOF = { side: 4, top: 10, foot: 30 };
 const HOUSES: readonly MapSprite[] = ['cottageA', 'cottageC', 'cottageB'];
 const VILLAGE_STEPS = 2;
 const TREES: Record<typeof Ground.Grass | typeof Ground.Rock | typeof Ground.Sand, { share: number; names: readonly MapSprite[] }> = {
@@ -120,18 +123,21 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
     const xs = centers.map(center => center.x), ys = centers.map(center => center.y);
     const left = Math.floor(Math.min(...xs) - HEX_WIDTH / 2) - 2, right = Math.ceil(Math.max(...xs) + HEX_WIDTH / 2) + 2;
     const top = Math.floor(Math.min(...ys) - HEX_RADIUS) - 2, bottom = Math.ceil(Math.max(...ys) + HEX_RADIUS) + 2, width = right - left, height = bottom - top;
-    const lane = seaLane(owned), isLaneOpen = lane.length > 0, puts = lands.flatMap(id => buildingOn(id).filter(put => put.name !== 'explorer' || !lane.includes(id)));
-    const roads = roadsFrom(lands);
+    const roads = roadsFrom(lands), trails = owned.has('root') ? trailsFor(lands, roads) : [], crossings = owned.has('root') ? crossingsFor(lands) : [], bridged = new Set(crossings.map(({ over }) => over));
+    const lane = seaLane(owned), isLaneOpen = lane.length > 0, puts = lands.filter(id => !bridged.has(id)).flatMap(id => buildingOn(id).filter(put => put.name !== 'explorer' || !lane.includes(id)));
 
     const [, road] = canvasOf(width, height, true);
     road.translate(-left, -top);
     road.lineCap = road.lineJoin = 'round';
-    road.lineWidth = ROAD_WIDTH;
-    for (const { line } of roads.values()) {
+    const pave = (line: readonly Point[], wide: number) => {
+        road.lineWidth = wide;
         road.beginPath();
         line.forEach(({ x, y }, index) => index ? road.lineTo(x, y) : road.moveTo(x, y));
         road.stroke();
-    }
+    };
+    for (const { line } of roads.values()) pave(line, ROAD_WIDTH);
+    for (const { line } of trails) pave(line, TRAIL_WIDTH);
+    for (const { line } of crossings) { pave(line.slice(0, 2), TRAIL_WIDTH); pave(line.slice(-2), TRAIL_WIDTH); }
     const paved = road.getImageData(0, 0, width, height).data;
     const isPaved = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && paved[((y | 0) * width + (x | 0)) * 4 + 3] > 120;
 
@@ -225,6 +231,9 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
             homes++;
         }
     }
+    const roofs = puts.filter(put => !isAfloat(put) && put.size > .3).map(put => art.boxOf(put));
+    const isClear = ({ line }: { line: readonly Point[] }) => !line.some(({ x, y }) => roofs.some(roof => x > roof.left + ROOF.side && x < roof.right - ROOF.side && y > roof.top + ROOF.top && y < roof.bottom - ROOF.foot));
+    const walks = [...[...roads].flatMap(([to, { from, line }]) => isSea(to) || isSea(from) ? [] : [{ from, to, line }]), ...trails].filter(isClear);
     const solid = puts.map(put => art.boxOf(put, 1)), growth: Put[] = [];
     for (let j = Math.floor(top / 23); j * 23 < bottom; j++) for (let i = Math.floor(left / 27); i * 27 < right; i++) {
         const random = (seed: number) => hash(i, j, seed), x = i * 27 + random(1) * 20, y = j * 23 + random(2) * 16;
@@ -258,6 +267,9 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
         }
     }
 
+    const bridges = crossings.map(({ ends }) => buildBridge(ends));
+    for (const bridge of bridges) paint.drawImage(bridge.picture, bridge.left, bridge.top);
+
     const glows = [...puts, ...growth].flatMap((put): Glow[] => {
         const lamp = LAMPS[put.name], power = FLAMES.has(put.name) ? .55 : gloomAt(put) * .6;
         if (!lamp || power <= .08 || put.name === 'seaLight' && !isLaneOpen) return [];
@@ -266,7 +278,7 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
     });
     const mill = puts.find(put => put.name === 'mill'), gate = puts.find(put => isLaneOpen && put.name === 'seaGate' && Math.abs(put.x - landMiddle(lane.at(-1)!).x) < 2);
     return {
-        canvas, box, owned, roads, shape: hexesOf(centers, HEX_RADIUS), glows, lane: laneCourse(lane),
+        canvas, box, owned, roads, bridges, carts: cartsOn([...walks, ...crossings]), shape: hexesOf(centers, HEX_RADIUS), glows, lane: laneCourse(lane),
         gate: gate && { put: gate, sheet: shadeFor(gate) },
         floats: puts.filter(isAfloat),
         beams: puts.filter(put => isLaneOpen && put.name === 'seaLight').map((put): Point => { const area = art.boxOf(put); return { x: put.x, y: area.top + (area.bottom - area.top) * .18 }; }),

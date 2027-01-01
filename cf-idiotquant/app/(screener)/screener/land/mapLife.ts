@@ -16,6 +16,8 @@ const MOORED = [{ kind: 'sailboat', x: -34, y: 48, heading: 9 }, { kind: 'mercha
 const BEAM = { reach: 260, squash: .62, half: .17, turn: 2.2 };
 const GATE_TOWERS = [[0, .345], [.655, 1]] as const;
 const BATS = 5;
+const CART = { size: .78, speed: 30, jolt: 130 };
+const UNDER_BRIDGE = { reach: 90, front: 8 };
 const SMOKE = { puffs: 5, ms: 3600 };
 
 const puff = (paint: Paint, x: number, y: number, size: number) => {
@@ -157,6 +159,30 @@ function drawWake(paint: Paint, lane: readonly Point[], { along, isOut, fade }: 
     paint.globalAlpha = 1;
 }
 
+function drawBridgesOver(paint: Paint, { bridges }: Continent) {
+    for (const { picture, left, top } of bridges) paint.drawImage(picture, left, top);
+}
+
+function drawCarts(paint: Paint, art: MapArt, { carts }: Continent, now: number) {
+    for (const { line, name, starts } of carts) {
+        const lengths = line.slice(1).map((point, index) => Math.hypot(point.x - line[index].x, point.y - line[index].y)), total = lengths.reduce((sum, length) => sum + length, 0);
+        const lap = (starts * total * 2 + now / 1000 * CART.speed) % (total * 2), isBack = lap > total, jolt = Math.sin(now / CART.jolt + starts * 9);
+        let left = isBack ? total * 2 - lap : lap, leg = 0;
+        while (leg < lengths.length - 1 && left > lengths[leg]) left -= lengths[leg++];
+        const from = line[leg], to = line[leg + 1], share = lengths[leg] ? left / lengths[leg] : 0, x = from.x + (to.x - from.x) * share, y = from.y + (to.y - from.y) * share + 4;
+        paint.fillStyle = 'rgb(20 16 10 / 32%)';
+        paint.beginPath();
+        paint.ellipse(x + 1, y - 1, 15, 4.5, 0, 0, Math.PI * 2);
+        paint.fill();
+        paint.save();
+        paint.translate(x, y - Math.abs(jolt) * 1.4);
+        if ((to.x - from.x) * (isBack ? -1 : 1) < 0) paint.scale(-1, 1);
+        paint.rotate(jolt * .035);
+        art.drawPlain(paint, { name, x: 0, y: 0, size: CART.size });
+        paint.restore();
+    }
+}
+
 function drawFloats(paint: Paint, art: MapArt, { floats }: Continent, ships: HTMLImageElement | null, now: number) {
     for (const put of floats) {
         if (put.name === 'explorer') {
@@ -224,11 +250,15 @@ export function createLife(art: MapArt) {
             if (land.lane.length) {
                 drawLane(paint, land.lane, since, now);
                 for (const boat of boats) drawWake(paint, land.lane, boat);
-                for (const boat of boats) {
+                const isUnder = ({ x, y }: Boat) => land.bridges.some(({ middle }) => Math.abs(x - middle.x) < UNDER_BRIDGE.reach && Math.abs(y - middle.y) < UNDER_BRIDGE.reach && y < middle.y + UNDER_BRIDGE.front);
+                const sail = (boat: Boat) => {
                     paint.globalAlpha = boat.fade;
                     drawShip(paint, ships, boat.kind, { x: boat.x, y: boat.y + 5 + Math.sin(now / 420 + boat.along * .1) * 1.4 }, boat.heading, SHIP_SIZE);
-                }
-                paint.globalAlpha = 1;
+                    paint.globalAlpha = 1;
+                };
+                boats.filter(isUnder).forEach(sail);
+                drawBridgesOver(paint, land);
+                boats.filter(boat => !isUnder(boat)).forEach(sail);
                 drawGateTowers(paint, art, land);
             } else if (land.owned.has(HARBOR)) {
                 const middle = landMiddle(HARBOR);
@@ -237,6 +267,7 @@ export function createLife(art: MapArt) {
             drawFloats(paint, art, land, ships, now);
             withinLand(paint, land, () => drawBeams(paint, land, boats, elapsed));
         },
+        drawCarts(paint: Paint, land: Continent, now: number) { drawCarts(paint, art, land, now); },
         drawSky(paint: Paint, land: Continent, now: number) { if (land.owned.size > 1) drawBirds(paint, art, now); },
     };
 }
