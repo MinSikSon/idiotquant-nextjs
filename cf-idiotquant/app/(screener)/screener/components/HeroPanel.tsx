@@ -10,6 +10,7 @@ import { gearGlowImage, gearImage, gearedImage, relicImage, swordImage } from '.
 import type { LandId } from '../land/grid';
 import { LEANING_SHARE, SWORD_LEVELS, SWORD_POWERS, SWORD_STEPS, TIERS, HERO_SKILLS, heroStance, heroSword, gearRank, swordRank, type HeroSkill, type HeroSkillId } from '../land/skills';
 import { swordSaving } from '../land/forge';
+import type { Relics } from '../land/relicEffects';
 import { terrainOf } from '../land/biomes';
 import { useDiscoveryText } from './DiscoveryEditor';
 import { forgeSkillName } from './LandFinds';
@@ -90,15 +91,15 @@ export function HeroPanel({ userId, country, recipe, points, count, land, ...sou
         {form === 'rookie' && <p className={styles.formHint}>{t('hero.formHint')}</p>}
         <button type="button" className={styles.swordRow} aria-label={`${swordName}, ${t('hero.swordPower')} ${SWORD_POWERS[sword.level - 1]}`} aria-expanded={swordOpen} onClick={() => toggle({ kind: 'sword' }, swordOpen)}>
             <SwordSlot level={sword.level} />
-            <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.level > 1 ? <b data-up>{t('hero.swordTrip', { time: durationText(t, swordSaving(sword.level)) })}</b> : t('hero.swordNext', { level: SWORD_LEVELS[1] })}</small><NextSword accountLevel={accountLevel} /></span>
+            <span><strong>{swordName}</strong><small><b>{t('hero.swordPower')} {SWORD_POWERS[sword.level - 1]}</b> · {sword.level > 1 ? <b data-up>{t('hero.swordTrip', { time: durationText(t, swordSaving(sword.level, forge?.relics)) })}</b> : t('hero.swordNext', { level: SWORD_LEVELS[1] })}</small><NextSword accountLevel={accountLevel} /></span>
             {swordOpen ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
         </button>
-        {swordOpen && <SwordDetail accountLevel={accountLevel} />}
+        {swordOpen && <SwordDetail accountLevel={accountLevel} relics={forge?.relics} />}
         <h3>{t('hero.relics')}<span>{found.length} / {records.length}</span></h3>
         <ul className={styles.relics}>
             {found.map(({ id }, index) => <li key={id} style={{ order: rowOf(index) }}><button type="button" className={styles.itemSlot} aria-label={t(`relics.${id}.name`)} aria-expanded={!!record && record.id === id} onClick={() => toggle({ kind: 'relic', id }, !!record && record.id === id)}><img alt="" src={relicImage(id)} /></button></li>)}
             {missing.map((need, index) => <li key={index} style={{ order: rowOf(found.length + index) }}><span className={styles.slot} role="img" aria-label={Number.isFinite(need) ? t('hero.missing', { points: need }) : t('hero.unknown')}>{Number.isFinite(need) && `${need}P`}</span></li>)}
-            {record && <li className={styles.relicDetail} style={{ order: rowOf(found.indexOf(record)) }}><RelicDetail key={record.id} country={country} record={record} /></li>}
+            {record && <li className={styles.relicDetail} style={{ order: rowOf(found.indexOf(record)) }}><RelicDetail key={record.id} country={country} record={record} isWaiting={!!forge && !forge.relics.includes(record.id)} /></li>}
         </ul>
         {missing.length > 0 && <p className={styles.hint}>{t('hero.hint')} {goal && t('hero.next', { count: goal.need - rewards.discovered, points: goal.points })}</p>}
         <details className={styles.goals} open={sources.signup && !sources.signup.done}>
@@ -138,11 +139,11 @@ function SwordSlot({ level }: { level: number }) {
     return <span className={styles.swordSlot} data-rank={rank} style={{ '--tier': color } as CSSProperties}><img alt="" src={swordImage(level)} /></span>;
 }
 
-function SwordDetail({ accountLevel }: { accountLevel: number }) {
+function SwordDetail({ accountLevel, relics }: { accountLevel: number; relics: Relics | undefined }) {
     const t = useDiscoveryText();
     const { level: held, next } = heroSword(accountLevel);
     const [shown, setShown] = useState(held);
-    const rank = swordRank(shown), saved = (level: number) => `−${durationText(t, swordSaving(level))}`;
+    const rank = swordRank(shown), saved = (level: number) => `−${durationText(t, swordSaving(level, relics))}`;
     const power = SWORD_POWERS[shown - 1], compared = shown === held ? held - 1 : held;
     const gap = compared > 0 && power - SWORD_POWERS[compared - 1];
     return <div ref={showFromRow} className={styles.detail}>
@@ -173,7 +174,7 @@ function SwordDetail({ accountLevel }: { accountLevel: number }) {
     </div>;
 }
 
-function RelicDetail({ country, record: { id, requirements } }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number] }) {
+function RelicDetail({ country, record: { id, requirements }, isWaiting }: { country: 'KR' | 'US'; record: ReturnType<typeof progressionRecords>[number]; isWaiting: boolean }) {
     const t = useDiscoveryText();
     const words = buildWords(t, country);
     const skills = discoverySkillsFor(country, null, true);
@@ -182,6 +183,7 @@ function RelicDetail({ country, record: { id, requirements } }: { country: 'KR' 
         <h3>{t(`relics.${id}.name`)}</h3>
         <p>{t(`relics.${id}.reason`)}</p>
         <ul>
+            <li><strong>{t(`relics.${id}.effect`)}</strong><small>{t(isWaiting ? 'hero.effectSave' : 'hero.effect')}</small></li>
             <li><strong>{t(`collectionStrategies.${id}.name`)}</strong><small>{t('hero.strategy')}</small></li>
             {requirements.map(({ id: condition, level }) => {
                 const skill = skills.find(item => item.id === condition);

@@ -13,6 +13,7 @@ export function RelicFound({ t, relic: { id, bonus }, onKeep }: { t: BuildTransl
         <div className={`${styles.itemSlot} ${styles.foundSlot}`}><img alt="" src={relicImage(id)} /></div>
         <h2>{name}</h2>
         <p>{t(`relics.${id}.reason`)}</p>
+        <p><strong>{t(`relics.${id}.effect`)}</strong></p>
         {bonus > 0 && <p className={styles.foundBonus}>{t('hero.bonus', { points: bonus })}</p>}
         <button type="button" data-primary className={`${styles.pixelButton} ${styles.primary}`} onClick={onKeep}>{t('hero.keep')}</button>
     </WoodDialog>;

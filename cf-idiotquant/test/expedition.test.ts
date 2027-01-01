@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
+import { ATTENDANCE_XP } from '../lib/attendance.ts';
+import { checkIn } from '../lib/server/attendance.ts';
 import { discoveryCode, PROGRESSION_RECIPE, takeStar } from '../app/(screener)/screener/discovery.ts';
+import type { StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import { closeRange, completedThrough, EXPEDITION_XP, expeditionEvents, followExpedition, type ExpeditionPick, type ExpeditionTrip } from '../lib/expedition.ts';
 import { departExpedition, expeditionMail, expeditionState, receiveJournal, type ExpeditionDatabase } from '../lib/server/expedition.ts';
 
@@ -143,4 +146,17 @@ test('가격을 못 불러오면 하루를 세지 않고 실패로 알린다', a
     await departExpedition(db, 'me', { code: CHEAP, view: 'KR' }, 'ko', left);
     fail();
     await assert.rejects(expeditionState(db, 'me', 'ko', left), /expedition_prices_unavailable/);
+});
+
+test('저장한 빌드에 지혜의 책과 용기의 훈장이 있으면 원정과 출석 경험이 더 오른다', async t => {
+    const { db, sqlite } = setup(t), left = at('2026-12-21T10:00');
+    const save = (lands: StarNodeId[]) => sqlite.prepare("UPDATE user_screener_builds SET code = ? WHERE user_id = 'me'")
+        .run(`v4:${discoveryCode('KR', lands.reduce((recipe, land) => takeStar(recipe, land, 99, 'KR'), PROGRESSION_RECIPE))}`);
+    assert.equal(await departExpedition(db, 'me', { code: CHEAP, view: 'KR' }, 'ko', left), 'departed');
+    save(['pbr.1', 'profit.1', 'graham.1']);
+    assert.deepEqual(await receiveJournal(db, 'me', 'ko', at('2026-12-29T09:00')), { xp: EXPEDITION_XP + 5, gained: EXPEDITION_XP + 5 });
+    assert.equal((await checkIn('me', '2026-12-29'))?.gained, ATTENDANCE_XP);
+    save(['per.1', 'per.2', 'per.3', 'per.4', 'per.5', 'per.6', 'profit.1', 'roe.1', 'roe.2', 'roe.3', 'roe.4', 'roe.5', 'roe.6']);
+    assert.equal((await checkIn('me', '2026-12-30'))?.gained, ATTENDANCE_XP + 1);
+    assert.equal((await checkIn('me', '2026-12-30'))?.gained, 0);
 });

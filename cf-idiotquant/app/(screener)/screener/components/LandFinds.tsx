@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { buildWords, type BuildTranslate } from '../buildWords';
-import { gearLands, gearMain, GEARS, LAND_MATERIALS, MAIN_RANGE, tripCooldown } from '../land/forge';
+import { gearCooldown, gearLands, gearMain, GEARS, LAND_MATERIALS, mainRange } from '../land/forge';
 import type { LandId, Point } from '../land/grid';
 import { materialImage } from '../land/images';
+import { moreMain } from '../land/relicEffects';
 import { landSkill, type HeroSkillId } from '../land/skills';
 import { starNode, type StarBuild, type StarNodeId } from '../starBuild';
 import { useDiscoveryText } from './DiscoveryEditor';
@@ -69,7 +70,7 @@ export function LandFinds({ userId, owned, ghosts, focus, place, size, press }: 
                 const spot = at(nearest(gearLands(lands, gear)));
                 if (!spot) return null;
                 const material = LAND_MATERIALS[gear], name = t(`forge.materials.${material}`), image = materialImage(material);
-                const wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear), isAsked = wait > 0 && asked === gear;
+                const wait = waitOf(gear), count = gearMain(forge.trips, forge.lands, gear, forge.relics), isAsked = wait > 0 && asked === gear;
                 const after = t('forge.yield.after', { time: waitText(t, wait) });
                 const scale = !wait || isAsked ? Math.max(READY_SCALE, size) : Math.max(WAIT_SCALE, size * WAIT_SHRINK);
                 return <button key={gear} type="button" data-find={gear} data-wait={wait > 0 || undefined} className={styles.find} style={{ ...spot, scale }} aria-expanded={wait > 0 ? isAsked : undefined}
@@ -93,14 +94,15 @@ export function LandYield({ userId, land: id, nodes, taking }: { userId: string 
     const { forge } = useForge(userId);
     const waitOf = useGearWait(forge), gear = landSkill(id);
     if (!gear) return null;
-    const lands = gearLands([...nodes], gear), count = gearMain(forge?.trips ?? {}, lands, gear), more = gearLands(taking, gear).length;
-    const saved = !!forge?.lands.includes(id) && nodes.has(id), wait = saved ? waitOf(gear) : 0, hours = tripCooldown(forge?.gear[gear]) / HOUR;
+    const lands = gearLands([...nodes], gear), count = gearMain(forge?.trips ?? {}, lands, gear, forge?.relics), more = gearLands(taking, gear).length;
+    const grown = count + moreMain(forge?.relics, gear, lands.length + more) - moreMain(forge?.relics, gear, lands.length), [least, most] = mainRange(forge?.relics).map(each => grown + more * each);
+    const saved = !!forge?.lands.includes(id) && nodes.has(id), wait = saved ? waitOf(gear) : 0, hours = gearCooldown(forge ?? { gear: {} }, gear) / HOUR;
     const material = LAND_MATERIALS[gear], every = t('forge.yield.every', { hours });
     return <div className={styles.yield}>
         <YieldStep label={t('forge.yield.land', { land: forgeSkillName(t, gear) })}>{more > 0 && <>{lands.length}<Arrow /></>}<b data-more={more > 0 || undefined}>{t('forge.yield.places', { count: lands.length + more })}</b></YieldStep>
         <Arrow />
         <YieldStep label={t(`forge.materials.${material}`)}><img alt="" src={materialImage(material)} />{more > 0 && <>{count}<Arrow /></>}
-            <b data-more={more > 0 || undefined}>{more > 0 ? t('forge.yield.range', { from: count + more * MAIN_RANGE[0], to: count + more * MAIN_RANGE[1] }) : t('forge.count', { count })}</b></YieldStep>
+            <b data-more={more > 0 || undefined}>{more > 0 && least < most ? t('forge.yield.range', { from: least, to: most }) : t('forge.count', { count: least })}</b></YieldStep>
         <Arrow />
         {saved ? <YieldStep label={every}><b>{wait ? t('forge.yield.after', { time: waitText(t, wait) }) : t('forge.yield.now')}</b></YieldStep>
             : <YieldStep label={t('forge.yield.interval')}><b>{t('forge.hours', { hours })}</b></YieldStep>}
