@@ -546,10 +546,13 @@ function missingLands(recipe: DiscoveryRecipe, required: Partial<Build>, country
     return star.size - nodes.size;
 }
 
+const collectionOf = (recipe: DiscoveryRecipe) => Object.keys(recipe.progression ? PROGRESSION_REQUIREMENTS : LEGACY_PROGRESSION_REQUIREMENTS) as CollectionStrategy[];
+const collectionNeeds = (recipe: DiscoveryRecipe, id: CollectionStrategy) => recipe.progression ? PROGRESSION_REQUIREMENTS[id] : startingConditions(id as DiscoveryStrategy);
+export const foundRelics = (recipe: DiscoveryRecipe) => collectionOf(recipe).filter(id => hasRequirements(recipe.build, collectionNeeds(recipe, id)));
+
 export function progressionRecords(recipe: DiscoveryRecipe, country: Country = 'KR') {
-    const ids = Object.keys(recipe.progression ? PROGRESSION_REQUIREMENTS : LEGACY_PROGRESSION_REQUIREMENTS) as CollectionStrategy[];
-    return ids.map(id => {
-        const required = recipe.progression ? PROGRESSION_REQUIREMENTS[id] : startingConditions(id as DiscoveryStrategy);
+    return collectionOf(recipe).map(id => {
+        const required = collectionNeeds(recipe, id);
         const requirements = DISCOVERY_SKILLS.flatMap(skill => {
             const level = conditionLevel(required, skill.id);
             return level > 0 ? [{ id: skill.id, level }] : [];

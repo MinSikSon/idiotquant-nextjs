@@ -6829,6 +6829,7 @@
       "reward": "ボーナス +{points}P",
       "unreachable": "この土地への道がふさがっています。",
       "overSea": "海の向こうの島",
+      "relic": "遺物: {name} ({strategy})",
       "laneOpens": "航路が開通",
       "laneOpened": "航路が開きました",
       "laneCourse": "交易埠頭から海上遠征の関門まで",

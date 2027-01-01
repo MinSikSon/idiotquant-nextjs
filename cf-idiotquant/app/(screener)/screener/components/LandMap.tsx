@@ -9,6 +9,8 @@ import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, keystoneLa
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
+import type { RelicSpot } from '../land/relicSpots';
+import { relicPicture } from '../land/relics';
 import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
@@ -84,12 +86,13 @@ function middlemost(points: readonly (Point & { id: LandId })[]) {
     return points.reduce((best, point) => Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y) ? point : best);
 }
 
-export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
+export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, relics, drops, popover }: {
     userId: string | undefined;
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
     pins: readonly LandId[];
+    relics: readonly RelicSpot[];
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -191,7 +194,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     }, []);
     useEffect(() => world.current?.map.dress(theme), [theme]);
 
-    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins].join('|');
+    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id)].join('|');
     useEffect(() => {
         const { map, shown: last } = world.current!;
         if (last?.key === sceneKey) return;
@@ -199,7 +202,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
         world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero }, fresh);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })) }, fresh);
     });
 
     const pointers = useRef(new Map<number, Point>());

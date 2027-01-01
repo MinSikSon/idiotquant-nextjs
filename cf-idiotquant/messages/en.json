@@ -6829,6 +6829,7 @@
       "reward": "+{points}P bonus",
       "unreachable": "No open path leads to this land.",
       "overSea": "Island across the sea",
+      "relic": "Relic: {name} ({strategy})",
       "laneOpens": "Opens the sea lane",
       "laneOpened": "The sea lane is open",
       "laneCourse": "From the trading harbor to the sea gate",

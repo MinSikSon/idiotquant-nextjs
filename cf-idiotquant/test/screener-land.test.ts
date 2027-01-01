@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { SCENE_HEIGHT, SCENE_WIDTH, drawTown } from '@/app/(screener)/screener/land/town';
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
+import { applyDiscoveryLevel, KEYSTONE_IDS, PROGRESSION_RECIPE, foundRelics, progressionRecords, progressionRewards, recipeNodes, withStar, type DiscoveryRecipe } from "../app/(screener)/screener/discovery.ts";
 import { STAR_NODES, starNode, type StarNodeId } from "../app/(screener)/screener/starBuild.ts";
 import { CASTLE_CELLS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, CELL_HEIGHT, CELL_WIDTH, cellCenter, keystoneLand, landCenter, neighborCells, type LandId } from "../app/(screener)/screener/land/grid.ts";
 import { cartsOn, crossingsFor, trailsFor } from "../app/(screener)/screener/land/links.ts";
+import { relicSpots } from "../app/(screener)/screener/land/relicSpots.ts";
 import { drawLand } from "../app/(screener)/screener/land/scene.ts";
 import { MAP_SPRITES } from "../app/(screener)/screener/land/mapSprites.ts";
-import { GROWING, buildingOn, castleSteps, gloomAt, grownBetween, growthStage, isIsland, isSea, isSpecial, landMiddle, laneCourse, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
+import { GROWING, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, gloomAt, grownBetween, growthStage, isIsland, isSea, isSpecial, landCells, landMiddle, laneCourse, mapCell, pathBetween, seaLane, tileTextShift } from "../app/(screener)/screener/land/realm.ts";
 import { trailTo } from "../app/(screener)/screener/land/world.ts";
 import { landArt, LANDMARKS, roadKey } from "../app/(screener)/screener/land/terrain.ts";
 import { biomeOf, terrainOf } from "../app/(screener)/screener/land/biomes.ts";
@@ -261,6 +262,23 @@ test("같은 조건의 땅을 3곳, 6곳 점령하면 대표 건물이 한 단�
         assert.ok(buildingOn(id).some(put => put.name === GROWING[id]!.name), id);
         for (const stage of [1, 2] as const) assert.ok(buildingOn(id, stage).every(({ name }) => name in MAP_SPRITES), id);
     }
+});
+
+test("찾은 유물만 점령한 땅에 겹치지 않게 전시한다", () => {
+    const all = progressionRecords(PROGRESSION_RECIPE).map(({ id }) => id);
+    assert.deepEqual(foundRelics(PROGRESSION_RECIPE), []);
+    assert.deepEqual(relicSpots([], LAND_IDS), []);
+    const everywhere = relicSpots(all, LAND_IDS);
+    assert.deepEqual(everywhere.map(({ id }) => id), all);
+    assert.equal(new Set(everywhere.map(({ x, y }) => `${x},${y}`)).size, all.length);
+    const isInside = (land: LandId, x: number, y: number) => landCells(land).some(cell => {
+        const middle = mapCell(cell), across = Math.abs(x - middle.x);
+        return across <= HEX_WIDTH / 2 && Math.abs(y - middle.y) <= HEX_RADIUS - across / Math.sqrt(3);
+    });
+    for (const { id, land, x, y } of everywhere) assert.ok(isInside(land, x - 16, y) && isInside(land, x + 16, y), id);
+    const few: LandId[] = ["liquid.1", "per.2", "pbr.1"];
+    assert.deepEqual(relicSpots(["graham_number", "low_pbr"], few).map(({ id, land }) => [id, land]), [["graham_number", "per.2"], ["low_pbr", "pbr.1"]]);
+    assert.deepEqual(relicSpots(["graham_number"], ["liquid.1"]), []);
 });
 
 test("성에서 먼 땅일수록 어두워지고 성 옆은 밝다", () => {

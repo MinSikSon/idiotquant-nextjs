@@ -6829,6 +6829,7 @@
       "reward": "보너스 +{points}P",
       "unreachable": "이 땅까지 가는 길이 막혔어요.",
       "overSea": "바다 건너 섬",
+      "relic": "유물: {name} ({strategy})",
       "laneOpens": "뱃길 열림",
       "laneOpened": "뱃길이 열렸어요",
       "laneCourse": "교역 부두에서 해상 원정 관문까지",

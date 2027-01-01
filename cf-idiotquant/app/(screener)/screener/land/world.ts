@@ -2,7 +2,7 @@ import { bakeContinent, hexesOf, type Continent } from './continent';
 import { COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_LIFT, landCenter, type LandId, type Point } from './grid';
 import { heroImage } from './heroImages';
 import { loadMapArt, loadShips, type MapArt } from './mapArt';
-import { createLife } from './mapLife';
+import { createLife, type Exhibit } from './mapLife';
 import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap } from './realm';
 import { heroStance } from './skills';
 
@@ -15,6 +15,7 @@ export type WorldScene = {
     selected: LandId | null;
     pins: readonly LandId[];
     hero: LandId;
+    relics?: readonly Exhibit[];
 };
 export type Eye = Point & { scale: number; width: number; height: number };
 type Tint = readonly [red: number, green: number, blue: number];
@@ -289,8 +290,9 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         drawTiles();
         drawContinent(view, now);
         const isLively = !!land && !!life && !spread;
+        if (isLively) life!.drawLand(view, land!, beat);
+        if (land && life && scene?.relics) life.drawRelics(view, scene.relics, beat);
         if (isLively) {
-            life!.drawLand(view, land!, beat);
             life!.drawSea(view, land!, ships, beat, isStill ? Infinity : elapsed, openedAt);
             life!.drawCarts(view, land!, beat);
         }
