@@ -17,7 +17,7 @@ import styles from './expedition.module.css';
 const KEEP_ANSWERS = 60 * 60_000;
 const answers = new Map<string, { answer: unknown; until: number }>();
 
-const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) => {
+export const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) => {
     const asked = `${new URLSearchParams(query)}`, key = `${document.documentElement.lang}?${asked}`, kept = answers.get(key);
     if (kept && Date.now() < kept.until) return kept.answer as T;
     const response = await fetch(`/api/user/expedition/past?${asked}`, { signal, cache: 'no-store' });
@@ -26,7 +26,9 @@ const askPast = async <T,>(query: Record<string, string>, signal: AbortSignal) =
     answers.set(key, { answer, until: Date.now() + KEEP_ANSWERS });
     return answer;
 };
-const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
+export const loadMonths = async (signal: AbortSignal) => (await askPast<{ months: string[] }>({}, signal)).months;
+export const loadStops = async (months: string[], code: string, signal: AbortSignal) =>
+    (await Promise.all(months.map(month => askPast<{ stop: RecordedStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []);
 
 export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, onClose, onFinish }: {
     code: string;
@@ -40,8 +42,8 @@ export function PastTrip({ code, buildName, conditions, hero, sword, onLeave, on
 }) {
     const t = useTranslations('expedition.past'), shared = useTranslations('expedition'), format = useFormatter();
     const months = useClientQuery(loadMonths), known = months.result?.data;
-    const loadStops = useCallback(async (signal: AbortSignal) => (await Promise.all(known!.map(month => askPast<{ stop: RecordedStop | null }>({ month, code }, signal)))).flatMap(({ stop }) => stop ?? []), [known, code]);
-    const trip = useClientQuery(known?.length ? loadStops : null), found = trip.result?.data;
+    const loadKnown = useCallback((signal: AbortSignal) => loadStops(known!, code, signal), [known, code]);
+    const trip = useClientQuery(known?.length ? loadKnown : null), found = trip.result?.data;
     const loadRank = useCallback((size: PickSize, signal: AbortSignal) => askPast<RankAnswer>({ rank: String(size), code }, signal), [code]);
     const left = useRef(false);
     useEffect(() => {
@@ -134,7 +136,7 @@ export function Conditions({ conditions }: { conditions: string[] }) {
     return conditions.length > 0 && <ul className={styles.conditions}>{conditions.map(condition => <li key={condition}>{condition}</li>)}</ul>;
 }
 
-function Sizes({ size, changeWith, onSize, onAll }: { size: PickSize | null; onAll?: () => void; changeWith: (size: PickSize) => number | null; onSize: (size: PickSize) => void }) {
+export function Sizes({ size, changeWith, onSize, onAll }: { size: PickSize | null; onAll?: () => void; changeWith: (size: PickSize) => number | null; onSize: (size: PickSize) => void }) {
     const t = useTranslations('expedition.past');
     return <div role="group" aria-label={t('sizes')} className={styles.sizes}>{PICK_SIZES.map(count => {
         const change = changeWith(count);

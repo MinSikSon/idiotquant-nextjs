@@ -1,8 +1,9 @@
 import { bakeContinent, hexesOf, type Continent } from './continent';
-import { COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_LIFT, landCenter, type LandId, type Point } from './grid';
+import { ISLE_CELL, COLUMNS, LAND_HEIGHT, LAND_IDS, LAND_WIDTH, ROWS, TILE_LIFT, landCenter, type LandId, type Point } from './grid';
 import { heroImage } from './heroImages';
 import { loadMapArt, loadShips, type MapArt } from './mapArt';
-import { createLife } from './mapLife';
+import { bakeIsle, type Isle } from './isle';
+import { createLife, type Exhibit } from './mapLife';
 import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap } from './realm';
 import { heroStance } from './skills';
 
@@ -15,6 +16,8 @@ export type WorldScene = {
     selected: LandId | null;
     pins: readonly LandId[];
     hero: LandId;
+    relics?: readonly Exhibit[];
+    isle?: Isle;
 };
 export type Eye = Point & { scale: number; width: number; height: number };
 type Tint = readonly [red: number, green: number, blue: number];
@@ -289,16 +292,20 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         drawTiles();
         drawContinent(view, now);
         const isLively = !!land && !!life && !spread;
+        if (isLively) life!.drawLand(view, land!, beat);
+        if (land && life && scene?.relics) life.drawRelics(view, scene.relics, beat);
         if (isLively) {
-            life!.drawLand(view, land!, beat);
             life!.drawSea(view, land!, ships, beat, isStill ? Infinity : elapsed, openedAt);
             life!.drawCarts(view, land!, beat);
         }
+        if (art && scene?.isle) drawIsle(view, scene.isle, beat);
         drawPlan();
         drawHero(beat);
         if (isLively) life!.drawSky(view, land!, beat);
         if (walk || spread || isMoving || isSeen && !isStill && land) wake();
     }
+    let paintIsle: ReturnType<typeof bakeIsle> | undefined;
+    const drawIsle = (paint: CanvasRenderingContext2D, isle: Isle, now: number) => (paintIsle ??= bakeIsle(art!))(paint, mapCell(ISLE_CELL), isle, now);
     const drawMini = () => {
         if (!small || !scene) return;
         small.setTransform(1, 0, 0, 1, 0, 0);
@@ -313,6 +320,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
         }
         small.imageSmoothingQuality = 'high';
         if (land) small.drawImage(land.canvas, land.box.left, land.box.top); else drawUnpainted(small);
+        if (art && scene.isle) drawIsle(small, scene.isle, 0);
     };
     const bake = () => {
         if (!art || !scene) return;

@@ -1,9 +1,11 @@
 import type { Continent } from './continent';
 import type { Point } from './grid';
-import { HEADINGS, drawShip, type MapArt, type ShipKind } from './mapArt';
+import type { Picture } from './drawing';
+import { HEADINGS, canvasOf, drawShip, type MapArt, type ShipKind } from './mapArt';
 import { hash } from './pixels';
 import { CASTLE, HARBOR, landMiddle } from './realm';
 
+export type Exhibit = Point & { id: string; picture: Picture };
 type Paint = CanvasRenderingContext2D;
 type Boat = Point & { kind: ShipKind; along: number; isOut: boolean; heading: number; fade: number };
 
@@ -17,6 +19,13 @@ const BEAM = { reach: 260, squash: .62, half: .17, turn: 2.2 };
 const GATE_TOWERS = [[0, .345], [.655, 1]] as const;
 const BATS = 5;
 const CART = { size: .78, speed: 30, jolt: 130 };
+const RELIC = { size: 32, lift: 58, sway: 700, sparkle: 2400 };
+const STAND = { width: 64, height: 84, foot: 76 };
+const PLINTH: readonly (readonly [color: string, left: number, top: number, width: number, height: number])[] = [
+    ['#38302f', -16, -8, 32, 9], ['#8f8578', -14, -6, 28, 5], ['#c9bda8', -14, -7, 28, 2],
+    ['#38302f', -13, -20, 26, 13], ['#a89c8b', -11, -18, 22, 10], ['#8a7f72', 5, -18, 6, 10], ['#7d5310', -7, -16, 14, 6], ['#ffcf57', -6, -15, 12, 4],
+    ['#38302f', -16, -26, 32, 7], ['#efe5d2', -14, -24, 28, 2], ['#bdb09c', -14, -22, 28, 2],
+];
 const UNDER_BRIDGE = { reach: 90, front: 8 };
 const SMOKE = { puffs: 5, ms: 3600 };
 
@@ -159,6 +168,28 @@ function drawWake(paint: Paint, lane: readonly Point[], { along, isOut, fade }: 
     paint.globalAlpha = 1;
 }
 
+function buildStand() {
+    const [stand, paint] = canvasOf(STAND.width, STAND.height);
+    paint.translate(STAND.width / 2, STAND.foot);
+    paint.fillStyle = 'rgb(20 16 10 / 34%)';
+    paint.beginPath();
+    paint.ellipse(2, 0, 19, 5, 0, 0, Math.PI * 2);
+    paint.fill();
+    for (const [color, left, top, width, height] of PLINTH) { paint.fillStyle = color; paint.fillRect(left, top, width, height); }
+    const glow = paint.createRadialGradient(0, -42, 2, 0, -42, 30);
+    glow.addColorStop(0, 'rgb(255 240 170 / 62%)');
+    glow.addColorStop(1, 'rgb(255 236 150 / 0%)');
+    paint.fillStyle = glow;
+    paint.fillRect(-30, -72, 60, 50);
+    return stand;
+}
+
+function buildRelic({ width, height, pixels }: Picture) {
+    const [relic, paint] = canvasOf(width, height);
+    for (const { x, y, color } of pixels) { paint.fillStyle = `rgb(${color.join()})`; paint.fillRect(x, y, 1, 1); }
+    return relic;
+}
+
 function drawBridgesOver(paint: Paint, { bridges }: Continent) {
     for (const { picture, left, top } of bridges) paint.drawImage(picture, left, top);
 }
@@ -212,7 +243,8 @@ function drawGateTowers(paint: Paint, art: MapArt, { gate }: Continent) {
 }
 
 export function createLife(art: MapArt) {
-    const beamTurns: number[] = [];
+    const beamTurns: number[] = [], relicPictures = new Map<string, HTMLCanvasElement>();
+    let stand: HTMLCanvasElement | undefined;
     const drawBeams = (paint: Paint, { beams }: Continent, boats: readonly Boat[], elapsed: number) => beams.forEach((lamp, index) => {
         const target = boats.reduce<Boat | null>((near, boat) => near && Math.hypot(near.x - lamp.x, near.y - lamp.y) <= Math.hypot(boat.x - lamp.x, boat.y - lamp.y) ? near : boat, null);
         if (!target || Math.hypot(target.x - lamp.x, target.y - lamp.y) < 30) return;
@@ -241,6 +273,20 @@ export function createLife(art: MapArt) {
             drawMill(paint, art, land, now);
             withinLand(paint, land, () => drawGlows(paint, land, now));
             drawBats(paint, art, land, now);
+        },
+        drawRelics(paint: Paint, relics: readonly Exhibit[], now: number) {
+            for (const { id, x, y, picture } of relics) {
+                const relic = relicPictures.get(id) ?? buildRelic(picture), seed = hash(x, y, 1) * 9;
+                relicPictures.set(id, relic);
+                paint.drawImage(stand ??= buildStand(), x - STAND.width / 2, y - STAND.foot);
+                paint.imageSmoothingEnabled = false;
+                paint.drawImage(relic, x - RELIC.size / 2, y - RELIC.lift + Math.round(Math.sin(now / RELIC.sway + seed) * 1.5), RELIC.size, RELIC.size);
+                paint.imageSmoothingEnabled = true;
+                const turn = now / RELIC.sparkle + seed, reach = Math.sin(turn % 1 * Math.PI) * 5, right = x + (Math.floor(turn) % 2 ? 12 : -12), down = y - 52;
+                paint.fillStyle = '#fffbe0';
+                paint.fillRect(right - reach, down - 1, reach * 2, 2);
+                paint.fillRect(right - 1, down - reach, 2, reach * 2);
+            }
         },
         drawSea(paint: Paint, land: Continent, ships: HTMLImageElement | null, now: number, elapsed: number, openedAt: number | null) {
             const since = openedAt === null ? Infinity : now - openedAt;

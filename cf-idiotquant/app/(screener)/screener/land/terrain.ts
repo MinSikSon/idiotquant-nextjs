@@ -1,5 +1,5 @@
 import {
-    CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, COLUMNS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, OFFSET_X, OFFSET_Y, ROWS,
+    CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, COLUMNS, LAND_CELLS, LAND_HEIGHT, LAND_IDS, LAND_LINKS, LAND_WIDTH, LANDMARK_CELLS, OFFSET_X, OFFSET_Y, ROWS,
     cellCenter, landCenter, type LandId, type Point,
 } from './grid';
 import { biomeOf, groundColor } from './biomes';
@@ -17,8 +17,8 @@ const CORNER_GROWTH = .6;
 type Scenery = ReturnType<typeof sceneryBrush>;
 type Landmark = { land: LandId; cells: readonly number[]; base: number; draw: (scenery: Scenery) => void };
 export const LANDMARKS: readonly Landmark[] = [
-    { land: 'pbr.9', cells: [1, 2], base: 64, draw: scenery => scenery.volcano(98, 64, 92, 54) },
-    { land: 'liquid.7', cells: [110, 111, 121, 122], base: 0, draw: scenery => scenery.lotusLake(66, 440, 31, 27) },
+    { land: 'pbr.9', cells: LANDMARK_CELLS['pbr.9']!, base: 64, draw: scenery => scenery.volcano(98, 64, 92, 54) },
+    { land: 'liquid.7', cells: LANDMARK_CELLS['liquid.7']!, base: 0, draw: scenery => scenery.lotusLake(66, 440, 31, 27) },
 ];
 
 export type Road = { line: readonly Point[]; paving: ReadonlyMap<number, Color> };

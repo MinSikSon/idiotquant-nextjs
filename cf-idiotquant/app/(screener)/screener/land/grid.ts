@@ -34,6 +34,9 @@ export const LAND_CELLS = {
     'key.contrarian': 90, 'key.deepValue': 34, 'key.quality': 64, 'key.smallCap': 68,
 } as const;
 
+export const LANDMARK_CELLS: Partial<Record<LandId, readonly number[]>> = { 'pbr.9': [1, 2], 'liquid.7': [110, 111, 121, 122] };
+export const ISLE_CELL = 120;
+
 export type KeystoneLand = `key.${KeystoneId}`;
 export type LandId = 'root' | keyof typeof LAND_CELLS;
 export type StarNodeId = Exclude<LandId, 'root' | KeystoneLand>;

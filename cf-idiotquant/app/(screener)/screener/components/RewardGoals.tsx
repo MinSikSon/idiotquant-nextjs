@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { BONUS_POINTS, daysToNextLevel, type AttendanceLevel } from '@/lib/attendance';
-import type { progressionRewards } from '../discovery';
+import { LANE_REWARD, type progressionRewards } from '../discovery';
 import { useDiscoveryText } from './DiscoveryEditor';
 import styles from '../screener.module.css';
 
@@ -25,6 +25,7 @@ export function RewardGoals({ rewards, signup, attendance }: { rewards: ReturnTy
             <RewardGoal label={t('rewardSkills')} points={1} have={rewards.skilled} need={3} />
             <RewardGoal label={t('rewardCollection')} points={2} have={rewards.discovered} need={3} />
             <RewardGoal label={t('rewardCollectionSix')} points={4} have={rewards.discovered} need={6} />
+            <RewardGoal label={t('rewardLane')} points={LANE_REWARD} have={rewards.isLaneOpen ? 1 : 0} need={1} />
         </ul>
     </>;
 }

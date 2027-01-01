@@ -30,6 +30,8 @@ import { ForgeButton } from "./components/ForgeButton";
 import { HeroPanel } from "./components/HeroPanel";
 import { refreshForge } from "./components/useForge";
 import type { StarNodeId } from './starBuild';
+import { IsleSheet } from "./components/IsleSheet";
+import type { Lead } from "./land/isle";
 import { HeroTransform, RelicFound } from "./components/RelicFound";
 import { spoilsOf, type Spoils } from "./land/spoils";
 import type { MailingSettings } from "./components/MailingPage";
@@ -110,6 +112,8 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
     const [selectedLand, setSelectedLand] = useState<StarNodeId | null>(null);
     const mobile = useMobileViewport();
     const [heroLand, setHeroLand] = useState<LandId>('root');
+    const [isleOpen, setIsleOpen] = useState(false);
+    const [led, setLed] = useState<{ code: string; lead: Lead }>();
     const { data: session, status: sessionStatus } = useSession();
     const isLoggedIn = !!session;
     const accountId = session?.user?.id;
@@ -173,6 +177,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
 
     const otherCountry: 'KR' | 'US' = country === 'KR' ? 'US' : 'KR';
     const draftCode = discoveryCode(country, draftRecipe);
+    const onLead = useCallback((lead: Lead) => setLed({ code: draftCode, lead }), [draftCode]);
     const otherDraftCode = discoveryCode(otherCountry, discoveryRecipeFor(otherCountry, draftRecipe));
     const appliedCode = appliedRecipe && discoveryCode(country, appliedRecipe);
     const trialDraftEligible = !!trial && sessionStatus !== 'loading' && withinTrialPoints(draftRecipe, isLoggedIn, attendancePoints);
@@ -719,7 +724,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
-                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} onApply={applyFromBar} />
+                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} isle={country === 'KR' ? { lead: led?.code === draftCode ? led.lead : null, onOpen: () => setIsleOpen(true) } : undefined} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
@@ -735,6 +740,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
+                    {isleOpen && <IsleSheet userId={accountId} code={draftCode} hasLands={recipePoints(draftRecipe) > 0} isBlocked={discoveryOverBudget} onLead={onLead} onClose={() => setIsleOpen(false)} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}
                     {!spoils.relics[0] && spoils.transform && <HeroTransform t={discoveryText} transform={spoils.transform}

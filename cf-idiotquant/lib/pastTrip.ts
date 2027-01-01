@@ -13,6 +13,8 @@ export type PastStop = { month: string; from: string; to: string } & ((Visit & {
 export type ComparedStop = Extract<PastStop, { kind: 'visited' }> & { average: number; everyone: number };
 export type CurvePoint = { date: string; picks: number; everyone: number };
 
+export type DailyIndex = { date: string; price: number };
+
 export const PAST_MONTHS = 12;
 export const PICK_SIZES = [3, 5, 10, 20, 30] as const;
 export type PickSize = typeof PICK_SIZES[number];
@@ -103,3 +105,12 @@ export function pastCurve(stops: PastStop[]): CurvePoint[][] {
 const shown = (change: number) => Math.round(change * 1000);
 export const aheadOf = (change: number, everyone: number) => (shown(change) - shown(everyone)) / 1000;
 export const beatEveryone = ({ average, everyone }: ComparedStop) => aheadOf(average, everyone) > 0;
+
+export function againstIndex(stops: RecordedStop[], closes: readonly DailyIndex[]): RecordedStop[] {
+    const priceOn = (day: string) => closes.findLast(({ date }) => date.replaceAll('-', '') <= day)?.price;
+    return stops.map(stop => {
+        if (stop.kind === 'skipped') return stop;
+        const was = priceOn(stop.from), now = priceOn(stop.to);
+        return { ...stop, everyone: was && now ? now / was - 1 : null };
+    });
+}

@@ -1,7 +1,6 @@
 import { starNode, type StarNodeId } from '../starBuild';
-import { CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, LAND_CELLS, cellCenter, landCenter, neighborCells, type LandId, type Point } from './grid';
+import { CASTLE_CELLS, CELL_HEIGHT, CELL_WIDTH, LAND_CELLS, LANDMARK_CELLS, cellCenter, landCenter, neighborCells, type LandId, type Point } from './grid';
 import type { MapSprite } from './mapSprites';
-import { LANDMARKS } from './terrain';
 
 export type DrawnPicture = 'contrarian' | 'deepValue' | 'quality' | 'smallCap' | 'volcano';
 export type Put = { name: MapSprite | DrawnPicture | 'explorer'; x: number; y: number; size: number };
@@ -30,8 +29,8 @@ export const CASTLE: Point = { x: (castleCells[0].x + castleCells[1].x) / 2, y: 
 export const landMiddle = (id: LandId) => id === 'root' ? CASTLE : toMap(landCenter(id));
 
 export const landCells = (id: LandId): readonly number[] => id === 'root' ? CASTLE_CELLS
-    : [LAND_CELLS[id], ...LANDMARKS.filter(mark => mark.land === id).flatMap(mark => mark.cells)];
-export const isSpecial = (id: LandId) => id.startsWith('key.') || LANDMARKS.some(mark => mark.land === id);
+    : [LAND_CELLS[id], ...LANDMARK_CELLS[id] ?? []];
+export const isSpecial = (id: LandId) => id.startsWith('key.') || id in LANDMARK_CELLS;
 const landsByCell = new Map<number, LandId>([...CASTLE_CELLS.map(cell => [cell, 'root'] as const), ...(Object.keys(LAND_CELLS) as LandId[]).flatMap(id => landCells(id).map(cell => [cell, id] as const))]);
 export const landOn = (cell: number) => landsByCell.get(cell);
 

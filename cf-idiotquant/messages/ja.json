@@ -6504,6 +6504,7 @@
     "progressionIneligible": "現在のポイントでは、このビルドの解放条件に到達できません。",
     "resumeProgression": "自分の投資ビルドに戻る",
     "rewardCollectionSix": "戦略6種類を収集",
+    "rewardLane": "航路の開通",
     "rewardCollection": "戦略3種類を収集",
     "rewardSkills": "スキル3種類を解放",
     "rewardDiscovered": "{count}種類を発見・発見ごとに付与",
@@ -6829,6 +6830,9 @@
       "reward": "ボーナス +{points}P",
       "unreachable": "この土地への道がふさがっています。",
       "overSea": "海の向こうの島",
+      "isle": "KOSPI",
+      "isleOpen": "KOSPI島: 過去1年の収益率を比較",
+      "relic": "遺物: {name} ({strategy})",
       "laneOpens": "航路が開通",
       "laneOpened": "航路が開きました",
       "laneCourse": "交易埠頭から海上遠征の関門まで",
@@ -7348,6 +7352,19 @@
     }
   },
   "expedition": {
+    "isle": {
+      "title": "KOSPI島",
+      "mine": "マイビルド",
+      "index": "KOSPI",
+      "ahead": "過去1年、KOSPIより<b>{gap}%p</b>上回りました",
+      "behind": "過去1年、KOSPIより<b>{gap}%p</b>下回りました",
+      "even": "過去1年、KOSPIと同じでした",
+      "empty": "先に土地を占領するとKOSPIと比較できます。",
+      "signInFirst": "ログインすると過去1年の収益率をKOSPIと比較できます。",
+      "signIn": "ログイン",
+      "blocked": "ポイントを超えたビルドは比較できません。",
+      "caution": "毎月新しく選んだ銘柄に乗り換えたものとして計算しました。KOSPIは指数に連動するETF(KODEX KOSPI)の価格です。手数料・税金・配当は含まず、将来の収益を示すものではありません。"
+    },
     "short": "遠征",
     "open": "遠征を開く",
     "close": "閉じる",

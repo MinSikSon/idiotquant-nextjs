@@ -5,10 +5,13 @@ import type { ConditionId } from '../build';
 import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type StarNodeId } from '../starBuild';
-import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
+import { CELL_HEIGHT, CELL_WIDTH, ISLE_CELL, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, cellCenter, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
+import type { RelicSpot } from '../land/relicSpots';
+import type { Isle } from '../land/isle';
+import { relicPicture } from '../land/relics';
 import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
@@ -84,12 +87,14 @@ function middlemost(points: readonly (Point & { id: LandId })[]) {
     return points.reduce((best, point) => Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y) ? point : best);
 }
 
-export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, drops, popover }: {
+export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, relics, isle, drops, popover }: {
     userId: string | undefined;
     nodes: StarBuild;
     selected: LandId | null;
     path: readonly LandId[];
     pins: readonly LandId[];
+    relics: readonly RelicSpot[];
+    isle?: Isle & { name: string; label: string; onOpen: () => void };
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -191,7 +196,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     }, []);
     useEffect(() => world.current?.map.dress(theme), [theme]);
 
-    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins].join('|');
+    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id), isle && [isle.isLit, isle.lead]].join('|');
     useEffect(() => {
         const { map, shown: last } = world.current!;
         if (last?.key === sceneKey) return;
@@ -199,7 +204,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
         world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero }, fresh);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead } }, fresh);
     });
 
     const pointers = useRef(new Map<number, Point>());
@@ -254,10 +259,11 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     useLayoutEffect(() => { if (view && size) world.current?.map.look({ x: view.x, y: view.y, scale, ...size }); });
     const toScreen = ({ x, y }: Point): Point => view && size ? { x: (x - view.x) * scale + size.width / 2, y: (y - view.y) * scale + size.height / 2 } : { x: 0, y: 0 };
     const onScreen = ({ x, y }: Point) => !!size && x > 0 && y > 0 && x < size.width && y < size.height;
-    const hit = (id: LandId) => {
-        const { x, y } = toScreen(landCenter(id));
+    const hitAt = (center: Point) => {
+        const { x, y } = toScreen(center);
         return { x: x - CELL_WIDTH * scale / 2, y: y - CELL_HEIGHT * scale / 2, width: CELL_WIDTH * scale, height: CELL_HEIGHT * scale };
     };
+    const hit = (id: LandId) => hitAt(landCenter(id)), isleCenter = cellCenter(ISLE_CELL);
     const lands = [...shown.map(node => ({ id: node.id as LandId, text: labels.condition(node.condition) })),
         ...keystones.map(mark => ({ id: mark.land as LandId, text: labels.keystoneName(mark.id) }))];
     const isReadable = !!size && !!view && !focusKey && view.zoom >= LABEL_ZOOM;
@@ -311,6 +317,8 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                     aria-haspopup="dialog" aria-label={labels.keystone(mark.id, mark.state === 'on' ? 'on' : mark.cost === null ? 'blocked' : { cost: mark.cost })}
                     {...hit(mark.land)} {...press(() => onKeystoneTap(mark.id))} />)}
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
+                {isle && <rect role="button" tabIndex={0} data-isle aria-haspopup="dialog" aria-label={isle.label} {...hitAt(isleCenter)} {...press(isle.onOpen)}
+                    onFocus={event => { if (event.currentTarget.matches(':focus-visible') && !onScreen(toScreen(isleCenter))) setMoved(held({ ...view, ...isleCenter })); }} />}
                 <g aria-hidden="true">
                     {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
                     {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area>{labels.condition(area.condition)}</text>)}
@@ -318,6 +326,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                         {rows.map((row, index) => <tspan key={row} x={x} y={y + index * line}>{row}</tspan>)}
                         {drop !== undefined && <tspan x={x} y={y + rows.length * line + scale} data-drop={drop ? 'some' : 'none'}>{drop ? `−${drop.toLocaleString()}` : 0}</tspan>}
                     </text>)}
+                    {isle && (() => { const at = toScreen({ x: isleCenter.x, y: isleCenter.y + CELL_HEIGHT * 1.16 }); return <text x={at.x} y={at.y} data-area>{isle.name}</text>; })()}
                     {badges.map(badge => <g key={badge.id} data-badge={badge.kind}>
                         <rect x={badge.x - badge.width / 2} y={badge.y - 12} width={badge.width} height={24} />
                         <text x={badge.x} y={badge.y + 5}>{badge.text}</text>

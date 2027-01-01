@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, takeKeystone, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastOutcome, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { againstIndex, aheadOf, beatEveryone, fullBar, holding, pastChange, pastCurve, pastOutcome, pastPrices, type ComparedStop, type PastStop, type PickSize, type RecordedStop } from '../lib/pastTrip.ts';
+import { indexRanges } from '../lib/server/pastIndex.ts';
 import { pastMonths, pastStop, visitMonth } from '../lib/server/pastTrip.ts';
 
 const stock = (day: string, price: number, count: number | null, extra: object = {}) =>
@@ -221,4 +222,22 @@ test('막대는 가장 큰 변화에 맞추고, 혼자 세 배 넘게 튄 종목
     assert.equal(fullBar([.06, .02, -.023]), .06);
     assert.equal(Math.round(fullBar([.082, 1.633, .08, .294, -.085]) * 1000), 470);
     assert.deepEqual([fullBar([.05]), fullBar([null, 0]), fullBar([])], [.05, .01, .01]);
+});
+
+test('지수와 견줄 때 달마다 그날이나 그 앞 마지막 지수 가격을 쓴다', () => {
+    const closes = [{ date: '2026-01-30', price: 100 }, { date: '2026-02-27', price: 110 }, { date: '2026-03-31', price: 99 }];
+    const stop = (from: string, to: string): RecordedStop => ({ month: '2026-01', from, to, kind: 'visited', found: 0, picks: [], everyone: .5 });
+    const changes = againstIndex([stop('20260131', '20260228'), stop('20260228', '20260331'), stop('20260101', '20260131')], closes)
+        .map(found => found.kind === 'visited' && found.everyone !== null ? Math.round(found.everyone * 1000) / 1000 : null);
+    assert.deepEqual(changes, [.1, -.1, null]);
+});
+
+test('지수 가격은 한 번에 받을 수 있는 길이로 나눠 지난 기록 전부를 빈틈없이 덮는다', () => {
+    const ranges = indexRanges(Date.UTC(2027, 0, 1)), day = (date: string) => Date.parse(date) / 86_400_000;
+    assert.equal(ranges.at(-1)!.through, '2027-01-01');
+    assert.ok(day(ranges.at(-1)!.through) - day(ranges[0].from) > 400);
+    for (const [index, { from, through }] of ranges.entries()) {
+        assert.ok(day(through) - day(from) < 100);
+        if (index) assert.equal(day(from) - day(ranges[index - 1].through), 1);
+    }
 });
