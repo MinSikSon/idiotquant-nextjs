@@ -1,6 +1,8 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { errorText, requestLocale } from "@/lib/server/requestLocale";
+import { expeditionDatabase } from "@/lib/server/expedition";
+import { isWorldOpen } from "@/lib/server/world";
 import { readScreenerBuildSubmission, readStoredScreenerBuild, storedScreenerBuildCode } from "@/app/(screener)/screener/savedBuild";
 
 export const runtime = "edge";
@@ -35,8 +37,12 @@ export async function GET(req: Request) {
     if (!userId) return NextResponse.json({ error: t("signInRequired") }, { status: 401 });
     if (!db) return NextResponse.json({ error: t("storageUnavailable") }, { status: 503 });
     await ensureTable(db);
-    const row = await db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>();
-    return NextResponse.json({ build: readStoredScreenerBuild(row) }, { headers: { "Cache-Control": "no-store" } });
+    const world = expeditionDatabase();
+    const [row, isOpen] = await Promise.all([
+        db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>(),
+        world ? isWorldOpen(world, userId).catch(() => false) : false,
+    ]);
+    return NextResponse.json({ build: readStoredScreenerBuild(row), isWorldOpen: isOpen }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(req: Request) {

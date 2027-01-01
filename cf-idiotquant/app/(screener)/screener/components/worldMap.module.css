@@ -1,0 +1,38 @@
+dialog.world { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #070812; word-break: keep-all; }
+.title { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; display: grid; place-items: center; min-height: 44px; padding: 0 14px; font-size: 1rem; }
+.space { position: absolute; inset: 0; overflow: hidden; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.land { position: absolute; max-width: none; image-rendering: pixelated; }
+.gate, .hole, .me { position: absolute; display: grid; justify-items: center; }
+.gate { translate: -50% -50%; pointer-events: none; }
+.home { position: absolute; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.home span, .hole span, .me span { padding: 5px 8px; border: 1.5px solid #151515; background: #fffef6; color: #151515; font-size: .8125rem; line-height: 1; white-space: nowrap; }
+.home span { position: absolute; translate: -50% 0; }
+.hole { padding: 0; border: 0; background: none; box-shadow: none; translate: -50% -50%; cursor: pointer; }
+.hole canvas { width: 100%; max-width: none; height: auto; image-rendering: pixelated; }
+.hole span { position: absolute; top: 95%; background: #e9dcff; }
+.hole:hover canvas, .hole[aria-pressed="true"] canvas { filter: brightness(1.15); }
+.home:focus-visible, .hole:focus-visible { outline: none; }
+.home:focus-visible span, .hole:focus-visible span { outline: 3px solid var(--land-gold); }
+.me { translate: -50% -100%; pointer-events: none; }
+.me img { max-width: none; image-rendering: pixelated; }
+.me span { position: absolute; top: 12px; left: calc(100% + 2px); background: #ffdc5e; }
+.me[data-side="left"] span { right: calc(100% + 2px); left: auto; }
+.me[data-falling] { translate: -50% -50%; rotate: 540deg; scale: 0; transition: top .6s cubic-bezier(.5, 0, .8, .5), left .6s cubic-bezier(.3, 0, .9, .7), rotate .6s ease-in, scale .6s cubic-bezier(.7, 0, 1, .6); }
+.panel { position: absolute; z-index: 2; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 10px; display: grid; gap: 10px; max-height: 58dvh; padding: 14px; overflow-y: auto; font-size: .9375rem; }
+.panel h3 { padding-right: 40px; font-size: 1.125rem; }
+.close { position: absolute; top: 0; right: 0; width: 48px; height: 48px; font-size: 1.375rem; }
+.ranks { display: grid; gap: 6px; }
+.ranks li { display: grid; grid-template-columns: 30px 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 0 10px; border: 2px solid var(--wood-line); background: var(--wood-card); }
+.ranks li[data-me] { border-color: #8a3c0c; background: #ffdc5e; }
+.ranks img { width: 40px; image-rendering: pixelated; }
+.ranks span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { display: grid; gap: 4px; }
+.name label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.name input { width: 20px; height: 20px; accent-color: #8a3c0c; }
+.name a { display: grid; place-items: center; }
+.name p { color: var(--wood-quiet); font-size: .8125rem; }
+@media (min-width: 768px) {
+    .panel { top: 50%; right: auto; bottom: auto; left: 24px; width: 400px; max-height: calc(100dvh - 48px); translate: 0 -50%; }
+}
+@media (prefers-reduced-motion: reduce) { .me[data-falling] { transition: none; } }

@@ -3009,7 +3009,9 @@
     "forgeCrafted": "You already made this gear.",
     "forgeMissing": "Make the gear first.",
     "forgeMaxed": "This gear is already +9.",
-    "forgeBusy": "Another screen got there first. Please check again."
+    "forgeBusy": "Another screen got there first. Please check again.",
+    "worldClosed": "Save a build that holds a land at the edge of the map to open the world map.",
+    "worldNameless": "Set a nickname in your profile first."
   },
   "admin": {
     "logo": {
@@ -6866,7 +6868,13 @@
         "graham": "P/E×P/B 22.5",
         "tax": "Pays tax"
       },
-      "off": "This condition is off. Turn it back on in My castle."
+      "off": "This condition is off. Turn it back on in My castle.",
+      "world": "Go to world map",
+      "worldSave": "Save and go to world map",
+      "worldOpens": "Edge of the map: opens the world map",
+      "worldOpened": "You reached the edge",
+      "worldWay": "Tap the portal to save and go to the world map",
+      "worldName": "World map"
     },
     "hero": {
       "swordNext": "Next sword at level {level}",
@@ -7580,5 +7588,33 @@
     "readXp": "+{xp} XP for reading",
     "gotXp": "You earned +{xp} XP",
     "wearDrops": "You own lands this build does not have, so it cannot be worn."
+  },
+  "world": {
+    "title": "World map",
+    "home": "My map",
+    "map": "World map cells",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the world map.",
+    "reload": "Reload",
+    "close": "Close",
+    "me": "Me",
+    "neighbor": "Neighbor",
+    "boards": {
+      "level": "Level ranking",
+      "lands": "Land ranking",
+      "gear": "Gear ranking"
+    },
+    "scores": {
+      "level": "Lv.{score}",
+      "lands": "{score} lands",
+      "gear": "+{score}"
+    },
+    "joining": "Entering the black hole…",
+    "joined": "You're ranked #{rank}",
+    "joinFailed": "Couldn't register. Tap the black hole again.",
+    "showName": "Show my nickname to others",
+    "nameOff": "When off, you appear as “Neighbor”.",
+    "setName": "Set a nickname",
+    "saveFailed": "Couldn't change it. Please try again."
   }
 }

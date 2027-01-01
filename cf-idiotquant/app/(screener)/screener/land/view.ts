@@ -7,11 +7,12 @@ export const PIXEL = 2;
 const MIN_ZOOM = .3;
 const MAX_ZOOM = 2;
 const REVEAL_MARGIN = 48;
+const RIM = 34;
 const FIT = { side: 30, above: 36, below: 24, badge: 24 };
 
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 export const held = ({ x, y, zoom }: View): View => ({ x: clamp(x, 0, LAND_WIDTH), y: clamp(y, 0, LAND_HEIGHT), zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) });
-const within = (at: number, whole: number, shown: number) => shown >= whole ? whole / 2 : clamp(at, shown / 2, whole - shown / 2);
+const within = (at: number, whole: number, shown: number) => shown >= whole + RIM * 2 ? whole / 2 : clamp(at, shown / 2 - RIM, whole + RIM - shown / 2);
 export const inFrame = (view: View, { width, height }: Size): View => width < 768 ? view
     : { ...view, x: within(view.x, LAND_WIDTH, width / PIXEL / view.zoom), y: within(view.y, LAND_HEIGHT, height / PIXEL / view.zoom) };
 export const reveal = (view: View, land: Point, { width, height }: Size, covered: number): View => {

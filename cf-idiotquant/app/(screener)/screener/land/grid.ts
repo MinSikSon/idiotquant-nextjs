@@ -45,10 +45,14 @@ export const KEYSTONE_ANCHORS = {
     contrarian: 'w52.3', deepValue: 'ncav.3', quality: 'roe.3', smallCap: 'outlier.1',
 } as const satisfies Record<KeystoneId, StarNodeId>;
 
-export function neighborCells(cell: number) {
+export function aroundCell(cell: number) {
     const row = Math.floor(cell / COLUMNS), column = cell % COLUMNS, shift = row & 1;
     return [[1, 0], [-1, 0], [shift, 1], [shift - 1, 1], [shift, -1], [shift - 1, -1]]
-        .map(([dx, dy]) => ({ column: column + dx, row: row + dy }))
+        .map(([dx, dy]) => ({ column: column + dx, row: row + dy }));
+}
+
+export function neighborCells(cell: number) {
+    return aroundCell(cell)
         .filter(next => next.column >= 0 && next.column < COLUMNS && next.row >= 0 && next.row < ROWS)
         .map(next => next.row * COLUMNS + next.column);
 }
@@ -67,10 +71,9 @@ export const LAND_LINKS: readonly (readonly [LandId, LandId])[] = [
 ];
 export const keystoneLand = (id: KeystoneId): KeystoneLand => `key.${id}`;
 
-export const cellCenter = (cell: number): Point => {
-    const row = Math.floor(cell / COLUMNS);
-    return { x: OFFSET_X + (cell % COLUMNS) * CELL_WIDTH + (row & 1) * CELL_WIDTH / 2, y: OFFSET_Y + row * CELL_HEIGHT };
-};
+export const spotCenter = ({ column, row }: { column: number; row: number }): Point =>
+    ({ x: OFFSET_X + column * CELL_WIDTH + (row & 1) * CELL_WIDTH / 2, y: OFFSET_Y + row * CELL_HEIGHT });
+export const cellCenter = (cell: number): Point => spotCenter({ column: cell % COLUMNS, row: Math.floor(cell / COLUMNS) });
 
 const HEX_RADIUS = CELL_WIDTH / Math.sqrt(3);
 export const tileCorners = (cell: number, inset: number): Point[] => {

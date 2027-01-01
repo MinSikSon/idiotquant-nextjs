@@ -32,7 +32,7 @@ export function savedSinceDraft(base: SavedScreenerBuild | null, account: SavedS
 }
 
 export const fetchSavedScreenerBuild = (signal: AbortSignal) => fetch('/api/user/screener-build', { signal })
-    .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null }> : null);
+    .then(response => response.ok ? response.json() as Promise<{ build: SavedScreenerBuild | null; isWorldOpen?: boolean }> : null);
 
 export function storedScreenerBuildCode(build: SavedScreenerBuild) {
     return `${STORAGE_PREFIX}${build.code}`;
