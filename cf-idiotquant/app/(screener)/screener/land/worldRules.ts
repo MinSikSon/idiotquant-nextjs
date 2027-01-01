@@ -1,15 +1,14 @@
-import type { ConditionId } from '../build';
-import { COLUMNS, ROWS, LAND_IDS, type LandId } from './grid';
+import { CASTLE_CELLS, COLUMNS, ISLE_CELL, LAND_CELLS, LAND_IDS, LANDMARK_CELLS, ROWS, aroundCell, landCenter, spotCenter, type LandId, type Point } from './grid';
 import type { HeroGear } from './heroes';
-import { conditionOf, isSea, landCells, type GrowthStage } from './realm';
+import { landCells } from './realm';
 import type { HeroForm } from './skills';
 
-export const VILLAGE_GROWS_AT = [20, 100] as const;
-export const GREETINGS = ['hello', 'together', 'cheer', 'newHere'] as const;
-export type Greeting = typeof GREETINGS[number];
-export type WorldHero = { name: string | null; land: LandId; form: HeroForm; gear: HeroGear; level: number; lands: number; best: ConditionId | null; greeting: Greeting | null };
-export type WorldMe = WorldHero & { owned: LandId[]; isNamed: boolean; hasName: boolean };
-export type WorldView = { members: number; lands: Partial<Record<LandId, number>>; heroes: WorldHero[]; me: WorldMe };
+export const BOARDS = ['level', 'lands', 'gear'] as const;
+export type BoardId = typeof BOARDS[number];
+export type WorldHero = { name: string | null; form: HeroForm; gear: HeroGear };
+export type WorldMe = WorldHero & { isNamed: boolean; hasName: boolean };
+export type RankRow = WorldHero & { rank: number; score: number; isMe: boolean };
+export type Ranking = { top: RankRow[]; mine: RankRow };
 
 const isRim = (cell: number) => {
     const row = Math.floor(cell / COLUMNS), column = cell % COLUMNS;
@@ -19,20 +18,18 @@ const edges: ReadonlySet<LandId> = new Set(LAND_IDS.filter(id => id !== 'root' &
 export const isMapEnd = (id: LandId) => edges.has(id);
 export const reachesMapEnd = (lands: Iterable<LandId>) => [...lands].some(isMapEnd);
 
-export const VILLAGES = [
-    { condition: 'pbr', land: 'pbr.1' }, { condition: 'per', land: 'per.1' }, { condition: 'ncav', land: 'ncav.1' }, { condition: 'roe', land: 'roe.1' },
-    { condition: 'mktcap', land: 'mktcap.1' }, { condition: 'liquid', land: 'liquid.1' }, { condition: 'w52', land: 'w52.1' },
-] as const satisfies readonly { condition: ConditionId; land: LandId }[];
-export type VillageId = typeof VILLAGES[number]['condition'];
-
-export const landsOf = (lands: WorldView['lands'], condition: ConditionId) =>
-    Object.entries(lands).reduce((sum, [land, count]) => conditionOf(land as LandId) === condition ? sum + count : sum, 0);
-export const villageStage = (count: number): GrowthStage => count >= VILLAGE_GROWS_AT[1] ? 2 : count >= VILLAGE_GROWS_AT[0] ? 1 : 0;
-
-export const standsOn = (lands: readonly LandId[]): LandId => lands.findLast(land => !isSea(land)) ?? 'root';
-
-export function bestCondition(lands: readonly LandId[]): ConditionId | null {
-    const counts = new Map<ConditionId, number>();
-    for (const land of lands) { const condition = conditionOf(land); if (condition) counts.set(condition, (counts.get(condition) ?? 0) + 1); }
-    return [...counts].reduce<[ConditionId, number] | null>((best, next) => !best || next[1] > best[1] ? next : best, null)?.[0] ?? null;
+const filled: ReadonlySet<number> = new Set([...CASTLE_CELLS, ...Object.values(LAND_CELLS), ...Object.values(LANDMARK_CELLS).flat(), ISLE_CELL]);
+const castleAway = ({ x, y }: Point) => Math.hypot(x - landCenter('root').x, y - landCenter('root').y);
+const isVoid = ({ column, row }: { column: number; row: number }) =>
+    column < 0 || column >= COLUMNS || row < 0 || row >= ROWS || !filled.has(row * COLUMNS + column);
+export type Portal = { land: LandId; at: Point };
+const portalBeyond = (land: LandId): Point => landCells(land).flatMap(aroundCell).filter(isVoid).map(spotCenter)
+    .reduce((far, spot) => castleAway(spot) > castleAway(far) ? spot : far);
+export function portalsOf(lands: Iterable<LandId>): Portal[] {
+    const portals = new Map<string, Portal>();
+    for (const land of lands) if (isMapEnd(land)) {
+        const at = portalBeyond(land);
+        portals.set(`${at.x},${at.y}`, { land, at });
+    }
+    return [...portals.values()];
 }

@@ -9,14 +9,13 @@ import { CELL_HEIGHT, CELL_WIDTH, ISLE_CELL, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT,
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
-import { isMapEnd, reachesMapEnd } from '../land/worldRules';
+import { portalsOf, reachesMapEnd } from '../land/worldRules';
 import type { RelicSpot } from '../land/relicSpots';
 import type { Isle } from '../land/isle';
 import { relicPicture } from '../land/relics';
 import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
-import { useMapDrag } from './useMapDrag';
 import styles from './land.module.css';
 
 type PopoverStyle = CSSProperties & Record<'--arrow' | '--room', string>;
@@ -30,6 +29,7 @@ const TOOL_COLUMN = 64;
 const FLOATING_BAR = 72;
 const MINI_ROOM = 360;
 const GLIDE_MS = 360;
+const TAP_SLOP = 6;
 const LABEL_FONT = 12;
 const TILE_FONT = 9;
 const TILE_ROOM = .84;
@@ -98,7 +98,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     pins: readonly LandId[];
     relics: readonly RelicSpot[];
     isle?: Isle & { name: string; label: string; onOpen: () => void };
-    world?: { isOpened: boolean };
+    world?: { isOpened: boolean; name: string; label: string; onEnter: () => void };
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -119,6 +119,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     const reachable: LandId[] = [...starFrontier(nodes, blocked), ...keystones.filter(mark => mark.state !== 'on' && mark.cost === 1).map(mark => mark.land)];
     const locked: LandId[] = effect ? [...shown.filter(node => locks.includes(node.condition)).map(node => node.id), ...keystones.filter(mark => mark.state === 'blocked').map(mark => mark.land)] : [];
     const hiddenLands: LandId[] = STAR_NODES.filter(node => hidden.has(node.condition)).map(node => node.id);
+    const portals = worldGate ? portalsOf(owned) : [];
     const ownedSet = new Set(owned), nearSet = new Set([...reachable, ...path]);
 
     const forging = useForging(), { forge } = useForge(userId), gear = forging?.gear;
@@ -166,7 +167,11 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 ...grownBetween(before, ownedSet).map(land => ({ title: labels.grown(land), words: labels.grownBy(conditionOf(land)!, GROWS_AT[growthStage(ownedSet, land) - 1]) })),
             ]);
         }
-        if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {
+        const portal = seen.ownedKey !== ownedKey && portals.find(({ land }) => !seen.owned.includes(land));
+        if (portal && size && view) {
+            setMoved(view);
+            setGlide({ from: view, aim: () => inFrame(held({ ...view, ...portal.at }), size) });
+        } else if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {
             const back = rest ?? view;
             setMoved(view);
             setRest(focusKey ? back : null);
@@ -209,10 +214,35 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
         world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead }, portals: worldGate && owned.filter(isMapEnd) }, fresh);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead }, portals }, fresh);
     });
 
-    const { dragged, handlers } = useMapDrag(view, setMoved);
+    const pointers = useRef(new Map<number, Point>());
+    const dragged = useRef(false);
+    const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+        pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        dragged.current = pointers.current.size > 1;
+    };
+    const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const previous = pointers.current.get(event.pointerId);
+        if (!previous || !view) return;
+        const next = { x: event.clientX, y: event.clientY };
+        const other = [...pointers.current].find(([id]) => id !== event.pointerId)?.[1];
+        if (other) {
+            const stretch = Math.hypot(next.x - other.x, next.y - other.y) / Math.max(1, Math.hypot(previous.x - other.x, previous.y - other.y));
+            setMoved(held({ ...view, zoom: view.zoom * stretch }));
+        } else {
+            if (!dragged.current && Math.hypot(next.x - previous.x, next.y - previous.y) < TAP_SLOP) return;
+            if (!dragged.current) event.currentTarget.setPointerCapture(event.pointerId);
+            dragged.current = true;
+            setMoved(held({ ...view, x: view.x - (next.x - previous.x) / view.zoom / PIXEL, y: view.y - (next.y - previous.y) / view.zoom / PIXEL }));
+        }
+        pointers.current.set(event.pointerId, next);
+    };
+    const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+        pointers.current.delete(event.pointerId);
+        setTimeout(() => { if (!pointers.current.size) dragged.current = false; });
+    };
     const miniAim = useRef<View | null>(null);
     const jump = (event: PointerEvent<HTMLButtonElement>) => {
         event.stopPropagation();
@@ -280,7 +310,8 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     const place = popoverPlace();
 
     return <div className={styles.map} style={{ '--cover': `${cover}px` } as CSSProperties} onPointerDownCapture={() => setGlide(null)}>
-        <div ref={bindBox} className={styles.viewport} {...handlers}>
+        <div ref={bindBox} className={styles.viewport} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
             <canvas ref={canvas} aria-hidden="true" className={styles.world} />
             {view && size && <svg role="group" aria-label={labels.map} className={styles.overlay} onFocus={event => {
                 const id = (event.target as Element).getAttribute('data-land') as LandId | null;
@@ -298,6 +329,8 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 {isle && <rect role="button" tabIndex={0} data-isle aria-haspopup="dialog" aria-label={isle.label} {...hitAt(isleCenter)} {...press(isle.onOpen)}
                     onFocus={event => { if (event.currentTarget.matches(':focus-visible') && !onScreen(toScreen(isleCenter))) setMoved(held({ ...view, ...isleCenter })); }} />}
+                {portals.map(({ land, at }) => <rect key={land} role="button" tabIndex={0} data-portal={land} aria-haspopup="dialog" aria-label={worldGate?.label} {...hitAt(at)} {...press(() => worldGate?.onEnter())}
+                    onFocus={event => { if (event.currentTarget.matches(':focus-visible') && !onScreen(toScreen(at))) setMoved(held({ ...view, ...at })); }} />)}
                 <g aria-hidden="true">
                     {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
                     {areas.map(area => <text key={area.condition} x={area.x} y={area.y + 5} data-area>{labels.condition(area.condition)}</text>)}
@@ -305,6 +338,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                         {rows.map((row, index) => <tspan key={row} x={x} y={y + index * line}>{row}</tspan>)}
                         {drop !== undefined && <tspan x={x} y={y + rows.length * line + scale} data-drop={drop ? 'some' : 'none'}>{drop ? `−${drop.toLocaleString()}` : 0}</tspan>}
                     </text>)}
+                    {portals.map(({ land, at }) => { const spot = toScreen({ x: at.x, y: at.y - CELL_HEIGHT * .5 }); return <text key={land} x={spot.x} y={spot.y}>{worldGate?.name}</text>; })}
                     {isle && (() => { const at = toScreen({ x: isleCenter.x, y: isleCenter.y + CELL_HEIGHT * 1.16 }); return <text x={at.x} y={at.y} data-area>{isle.name}</text>; })()}
                     {badges.map(badge => <g key={badge.id} data-badge={badge.kind}>
                         <rect x={badge.x - badge.width / 2} y={badge.y - 12} width={badge.width} height={24} />

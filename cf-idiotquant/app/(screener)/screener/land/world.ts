@@ -4,8 +4,9 @@ import { heroImage } from './heroImages';
 import { loadMapArt, loadShips, type MapArt } from './mapArt';
 import { bakeIsle, type Isle } from './isle';
 import { createLife, type Exhibit } from './mapLife';
-import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap, type GrowthStage } from './realm';
+import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap } from './realm';
 import { drawPortals } from './portal';
+import type { Portal } from './worldRules';
 import { heroStance } from './skills';
 
 export type WorldScene = {
@@ -19,9 +20,7 @@ export type WorldScene = {
     hero: LandId;
     relics?: readonly Exhibit[];
     isle?: Isle;
-    stageOf?: (land: LandId) => GrowthStage;
-    isCrowd?: boolean;
-    portals?: readonly LandId[];
+    portals?: readonly Portal[];
 };
 export type Eye = Point & { scale: number; width: number; height: number };
 type Tint = readonly [red: number, green: number, blue: number];
@@ -303,9 +302,9 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
             life!.drawCarts(view, land!, beat);
         }
         if (art && scene?.isle) drawIsle(view, scene.isle, beat);
-        if (land && scene.portals) drawPortals(view, scene.portals, beat);
+        if (land && scene?.portals) drawPortals(view, scene.portals, beat);
         drawPlan();
-        if (!scene.isCrowd) drawHero(beat);
+        drawHero(beat);
         if (isLively) life!.drawSky(view, land!, beat);
         if (walk || spread || isMoving || isSeen && !isStill && land) wake();
     }
@@ -329,7 +328,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
     };
     const bake = () => {
         if (!art || !scene) return;
-        land = bakeContinent(art, ['root', ...scene.owned], scene.stageOf);
+        land = bakeContinent(art, ['root', ...scene.owned]);
         if (!ships && (land.owned.has(HARBOR) || land.floats.some(isAfloat))) loadShips().then(image => { ships = image; wake(); }, console.error);
     };
     const settle = () => {

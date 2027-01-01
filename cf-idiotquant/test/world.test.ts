@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test, { type TestContext } from 'node:test';
 import { discoveryCode, PROGRESSION_RECIPE, recipeNodes, takeStar } from '../app/(screener)/screener/discovery.ts';
-import { conditionOf, GROWING, isSea } from '../app/(screener)/screener/land/realm.ts';
-import type { LandId } from '../app/(screener)/screener/land/grid.ts';
-import { isMapEnd, landsOf, reachesMapEnd, standsOn, VILLAGES, villageStage, type WorldView } from '../app/(screener)/screener/land/worldRules.ts';
+import { HOLE, paintHole } from '../app/(screener)/screener/land/blackHole.ts';
+import { cellCenter, LAND_CELLS } from '../app/(screener)/screener/land/grid.ts';
+import { isMapEnd, portalsOf, reachesMapEnd, type Ranking, type WorldMe } from '../app/(screener)/screener/land/worldRules.ts';
 import { STAR_NODES, starPath, type StarNodeId } from '../app/(screener)/screener/starBuild.ts';
 import type { ExpeditionDatabase } from '../lib/server/expedition.ts';
-import { changeLook, enterWorld, HEROES_SHOWN, isWorldOpen, SNAPSHOT_MS } from '../lib/server/world.ts';
+import { enterWorld, isWorldOpen, joinRanking, RANKS_SHOWN, showName, SNAPSHOT_MS } from '../lib/server/world.ts';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 const NOW = Date.UTC(2027, 0, 1);
@@ -40,7 +40,8 @@ function worldDb(t: TestContext) {
     t.after(() => sqlite.close());
     return { db, sqlite, save, nickname, queries };
 }
-const enter = async (db: ExpeditionDatabase, userId: string, now = NOW) => await enterWorld(db, userId, now) as WorldView;
+const enter = async (db: ExpeditionDatabase, userId: string, now = NOW) => await enterWorld(db, userId, now) as WorldMe;
+const join = async (db: ExpeditionDatabase, userId: string, now = NOW) => await joinRanking(db, userId, 'lands', now) as Ranking;
 
 test('맵 끝은 맨 바깥 줄의 땅 17곳이고 기본 7포인트로 모두 닿는다', () => {
     const ends = STAR_NODES.filter(node => isMapEnd(node.id));
@@ -50,11 +51,22 @@ test('맵 끝은 맨 바깥 줄의 땅 17곳이고 기본 7포인트로 모두 �
     assert.equal(reachesMapEnd(['pbr.1', 'pbr.9']), true);
 });
 
-test('마을은 건물이 자라는 조건마다 하나이고 캐릭터는 바다에 서지 않는다', () => {
-    assert.deepEqual(new Set(VILLAGES.map(village => village.condition)), new Set((Object.keys(GROWING) as LandId[]).map(conditionOf)));
-    assert.deepEqual([19, 20, 99, 100].map(villageStage), [0, 1, 1, 2]);
-    assert.equal(isSea(standsOn(['pbr.1', 'liquid.1'])), false);
-    assert.equal(standsOn(['liquid.1']), 'root');
+test('포탈은 맵 끝 땅에 맞닿은 빈 칸에 뜨고 어떤 땅과도 겹치지 않는다', () => {
+    const taken = new Set(Object.values(LAND_CELLS).map(cell => JSON.stringify(cellCenter(cell))));
+    for (const { id } of STAR_NODES.filter(node => isMapEnd(node.id))) {
+        const portals = portalsOf(['pbr.1', id]);
+        assert.equal(portals.length, 1, id);
+        assert.equal(taken.has(JSON.stringify(portals[0].at)), false, id);
+    }
+    assert.deepEqual(portalsOf(['pbr.1']), []);
+});
+
+test('블랙홀은 가운데가 검고 둘레가 빛나며 시간이 지나면 움직인다', () => {
+    const shot = (now: number) => { const image = { data: new Uint8ClampedArray(HOLE.width * HOLE.height * 4) } as ImageData; paintHole(image, 'ember', now); return image.data; };
+    const first = shot(0), middle = (HOLE.height / 2 - 8) * HOLE.width + HOLE.width / 2;
+    assert.ok(first[middle * 4] < 20 && first[middle * 4 + 3] === 255);
+    assert.ok(first.some((value, index) => index % 4 === 0 && value > 240));
+    assert.notDeepEqual(first, shot(900));
 });
 
 test('맵 끝에 닿은 빌드를 저장해야 열리고 한 번 열리면 빌드를 비워도 닫히지 않는다', async t => {
@@ -62,60 +74,64 @@ test('맵 끝에 닿은 빌드를 저장해야 열리고 한 번 열리면 빌�
     assert.equal(await isWorldOpen(db, 'me'), false);
     assert.equal(await enterWorld(db, 'me', NOW), 'closed');
     save('me', ['pbr.2']);
-    assert.equal(await enterWorld(db, 'me', NOW), 'closed');
-    const lands = save('me', ['pbr.9']);
-    const world = await enter(db, 'me');
-    assert.deepEqual([world.members, world.me.lands, new Set(world.me.owned)], [1, lands.length, new Set(lands)]);
+    assert.equal(await joinRanking(db, 'me', 'lands', NOW), 'closed');
+    save('me', ['pbr.9']);
+    assert.equal((await enter(db, 'me')).hasName, false);
     assert.equal(await isWorldOpen(db, 'me'), true);
     save('me', []);
-    assert.equal((await enter(db, 'me', NOW + 1)).me.lands, 0);
+    assert.notEqual(await enterWorld(db, 'me', NOW), 'closed');
 });
 
-test('같은 땅은 사람마다 한 번만 세고 모두의 땅을 더한다', async t => {
-    const { db, save } = worldDb(t);
+test('블랙홀을 누른 사람만 누른 랭킹에 오른다', async t => {
+    const { db, save, sqlite } = worldDb(t);
     save('me', ['pbr.9']);
     save('you', ['pbr.9', 'per.1']);
-    await enter(db, 'me');
-    await enter(db, 'you', NOW + 1);
-    for (let again = 0; again < 3; again++) await enter(db, 'me', NOW + 2);
-    const world = await enter(db, 'me', NOW + SNAPSHOT_MS);
-    assert.deepEqual([world.members, world.lands['pbr.9'], world.lands['per.1']], [2, 2, 1]);
-    assert.equal(landsOf(world.lands, 'per'), 1);
+    await enter(db, 'you');
+    assert.deepEqual((await join(db, 'me')).top.map(row => row.isMe), [true]);
+    assert.deepEqual({ ...sqlite.prepare("SELECT level, gear FROM world_heroes WHERE user_id = 'me'").get() }, { level: null, gear: null });
+    const mine = (await join(db, 'you', NOW + 1)).mine;
+    assert.equal(mine.rank, 1);
+    const later = await join(db, 'me', NOW + SNAPSHOT_MS);
+    assert.deepEqual([later.mine.rank, later.top.map(row => [row.rank, row.isMe])], [2, [[1, false], [2, true]]]);
+    assert.doesNotMatch(JSON.stringify(later), /"you"|"me"/);
 });
 
-test('5분 안에는 모두의 빌드를 다시 읽지 않고 한 줄만 나눠 쓴다', async t => {
+test('등록한 기록은 월드맵에 다시 들어오면 새로워진다', async t => {
+    const { db, save, sqlite } = worldDb(t);
+    const before = save('me', ['pbr.9']).length;
+    assert.equal((await join(db, 'me')).mine.score, before);
+    const after = save('me', ['pbr.9', 'per.2']).length;
+    await enter(db, 'me', NOW + 1);
+    assert.equal(sqlite.prepare("SELECT lands FROM world_heroes WHERE user_id = 'me'").get()?.lands, after);
+});
+
+test('5분 안에는 모두의 기록을 다시 읽지 않고, 상위 10명 밖이어도 내 순위를 안다', async t => {
     const { db, save, queries } = worldDb(t);
+    for (let index = 0; index < RANKS_SHOWN + 2; index++) { save(`user-${index}`, ['pbr.9', 'per.1']); await join(db, `user-${index}`, NOW + index); }
     save('me', ['pbr.9']);
-    await enter(db, 'me');
+    await join(db, 'me', NOW + SNAPSHOT_MS + 50);
+    const all = (query: string) => /FROM world_heroes ORDER BY/.test(query);
     queries.length = 0;
-    for (let visit = 1; visit <= 20; visit++) await enter(db, 'me', NOW + visit);
-    assert.equal(queries.filter(query => query === 'SELECT lands FROM world_members').length, 0);
+    for (let visit = 1; visit <= 20; visit++) await join(db, 'me', NOW + SNAPSHOT_MS + 50 + visit);
+    assert.equal(queries.filter(all).length, 0);
     assert.equal(queries.filter(query => /^INSERT/.test(query)).length, 0);
-    await Promise.all([enter(db, 'me', NOW + SNAPSHOT_MS), enter(db, 'me', NOW + SNAPSHOT_MS)]);
-    assert.equal(queries.filter(query => query === 'SELECT lands FROM world_members').length, 1);
-});
-
-test('캐릭터는 30명까지 보이고 내 캐릭터와 계정 번호는 섞이지 않는다', async t => {
-    const { db, save } = worldDb(t);
-    for (let index = 0; index < HEROES_SHOWN + 5; index++) { save(`user-${index}`, ['pbr.9']); await enter(db, `user-${index}`, NOW + index); }
-    const world = await enter(db, 'user-34', NOW + SNAPSHOT_MS + 100);
-    assert.equal(world.members, HEROES_SHOWN + 5);
-    assert.equal(world.heroes.length, HEROES_SHOWN - 1);
-    assert.doesNotMatch(JSON.stringify(world), /user-\d/);
+    const { top, mine } = await join(db, 'me', NOW + SNAPSHOT_MS * 2 + 50);
+    assert.equal(queries.filter(all).length, 1);
+    assert.deepEqual([top.length, top.some(row => row.isMe), mine.rank], [RANKS_SHOWN, false, RANKS_SHOWN + 3]);
 });
 
 test('별명은 켠 사람만 보이고 끄면 바로 사라진다', async t => {
     const { db, save, nickname } = worldDb(t);
     save('me', ['pbr.9']);
     save('you', ['per.11']);
-    assert.equal(await changeLook(db, 'you', { isNamed: true }, NOW), 'closed');
-    await enter(db, 'you');
-    assert.equal(await changeLook(db, 'you', { isNamed: true }, NOW), 'nameless');
+    assert.equal(await showName(db, 'you', true), 'closed');
+    await join(db, 'you');
+    assert.equal(await showName(db, 'you', true), 'nameless');
     nickname('you', '도토리');
-    assert.equal((await enter(db, 'me', NOW + SNAPSHOT_MS)).heroes[0].name, null);
-    assert.deepEqual(await changeLook(db, 'you', { isNamed: true, greeting: 'hello' }, NOW), { isNamed: true, greeting: 'hello' });
-    const shown = await enter(db, 'me', NOW + SNAPSHOT_MS * 2);
-    assert.deepEqual([shown.heroes[0].name, shown.heroes[0].greeting], ['도토리', 'hello']);
-    await changeLook(db, 'you', { isNamed: false }, NOW);
-    assert.equal((await enter(db, 'me', NOW + SNAPSHOT_MS * 2 + 1)).heroes[0].name, null);
+    const nameOfYou = async (now: number) => (await join(db, 'me', now)).top.find(row => !row.isMe)?.name;
+    assert.equal(await nameOfYou(NOW + SNAPSHOT_MS), null);
+    assert.deepEqual(await showName(db, 'you', true), { isNamed: true });
+    assert.equal(await nameOfYou(NOW + SNAPSHOT_MS * 2), '도토리');
+    await showName(db, 'you', false);
+    assert.equal(await nameOfYou(NOW + SNAPSHOT_MS * 2 + 1), null);
 });

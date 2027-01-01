@@ -6870,10 +6870,11 @@
       },
       "off": "꺼 둔 조건이에요. 내 성에서 다시 켤 수 있어요.",
       "world": "월드맵 가기",
-      "worldSave": "저장하고 들어가요",
+      "worldSave": "저장하고 월드맵 가기",
       "worldOpens": "맵 끝: 월드맵 열림",
       "worldOpened": "맵 끝에 닿았어요",
-      "worldWay": "빛나는 문을 눌러 보세요"
+      "worldWay": "포탈을 누르면 저장하고 이동해요",
+      "worldName": "월드맵"
     },
     "hero": {
       "swordNext": "레벨 {level}에 다음 검",
@@ -7591,52 +7592,29 @@
   "world": {
     "title": "월드맵",
     "home": "내 지도로",
-    "map": "모두가 함께 키우는 지도",
+    "map": "월드맵 칸",
     "loading": "불러오는 중…",
     "loadFailed": "월드맵을 불러오지 못했어요.",
     "reload": "다시 불러오기",
     "close": "닫기",
     "me": "나",
     "neighbor": "이웃",
-    "members": "{count}명이 함께 키워요",
-    "lands": "모두가 점령한 땅",
-    "places": "{count}곳",
-    "watch": "캐릭터 구경하기",
-    "next": "다음 캐릭터",
-    "alone": "아직 다른 캐릭터가 없어요.",
-    "form": "모습",
-    "formLevel": "{form} Lv.{level}",
-    "heroLands": "점령한 땅",
-    "best": "가장 많이 키운 곳",
-    "bestLands": "{condition} 땅",
-    "mine": "내 캐릭터",
-    "mineFind": "내 캐릭터 보기",
+    "boards": {
+      "level": "레벨 랭킹",
+      "lands": "점령한 땅 랭킹",
+      "gear": "장비 강화 랭킹"
+    },
+    "scores": {
+      "level": "Lv.{score}",
+      "lands": "{score}곳",
+      "gear": "+{score}"
+    },
+    "joining": "블랙홀로 들어가는 중…",
+    "joined": "{rank}위로 등록됐어요",
+    "joinFailed": "등록하지 못했어요. 블랙홀을 다시 눌러 주세요.",
     "showName": "다른 사람에게 별명 보이기",
     "nameOff": "끄면 ‘이웃’으로 보여요.",
     "setName": "별명 정하기",
-    "greeting": "인사말",
-    "quiet": "없음",
-    "saveFailed": "바꾸지 못했어요. 다시 눌러 주세요.",
-    "villageLabel": "{name}, {stage}단계",
-    "village": "{stage}단계",
-    "now": "지금 {stage}단계",
-    "grown": "다 자란 마을이에요",
-    "toNext": "다음까지 {count}곳",
-    "given": "내가 보탠 땅",
-    "greetings": {
-      "hello": "안녕하세요",
-      "together": "여기 같이 키워요",
-      "cheer": "오늘도 힘내요",
-      "newHere": "처음 왔어요"
-    },
-    "villages": {
-      "pbr": "창고 마을",
-      "per": "과수원 마을",
-      "ncav": "금고 마을",
-      "roe": "금광 마을",
-      "mktcap": "성문 마을",
-      "liquid": "항구 마을",
-      "w52": "천문대 마을"
-    }
+    "saveFailed": "바꾸지 못했어요. 다시 눌러 주세요."
   }
 }

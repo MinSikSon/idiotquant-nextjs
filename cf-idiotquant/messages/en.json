@@ -6870,10 +6870,11 @@
       },
       "off": "This condition is off. Turn it back on in My castle.",
       "world": "Go to world map",
-      "worldSave": "Saves your build first",
+      "worldSave": "Save and go to world map",
       "worldOpens": "Edge of the map: opens the world map",
       "worldOpened": "You reached the edge",
-      "worldWay": "Tap the glowing gate"
+      "worldWay": "Tap the portal to save and go to the world map",
+      "worldName": "World map"
     },
     "hero": {
       "swordNext": "Next sword at level {level}",
@@ -7591,52 +7592,29 @@
   "world": {
     "title": "World map",
     "home": "My map",
-    "map": "The map everyone grows together",
+    "map": "World map cells",
     "loading": "Loading…",
     "loadFailed": "Couldn't load the world map.",
     "reload": "Reload",
     "close": "Close",
     "me": "Me",
     "neighbor": "Neighbor",
-    "members": "{count, plural, one {# person growing it} other {# people growing it together}}",
-    "lands": "Lands captured by everyone",
-    "places": "{count}",
-    "watch": "Look at characters",
-    "next": "Next character",
-    "alone": "No other characters yet.",
-    "form": "Form",
-    "formLevel": "{form} Lv.{level}",
-    "heroLands": "Lands captured",
-    "best": "Most grown",
-    "bestLands": "{condition} lands",
-    "mine": "My character",
-    "mineFind": "Find me",
+    "boards": {
+      "level": "Level ranking",
+      "lands": "Land ranking",
+      "gear": "Gear ranking"
+    },
+    "scores": {
+      "level": "Lv.{score}",
+      "lands": "{score} lands",
+      "gear": "+{score}"
+    },
+    "joining": "Entering the black hole…",
+    "joined": "You're ranked #{rank}",
+    "joinFailed": "Couldn't register. Tap the black hole again.",
     "showName": "Show my nickname to others",
     "nameOff": "When off, you appear as “Neighbor”.",
     "setName": "Set a nickname",
-    "greeting": "Greeting",
-    "quiet": "None",
-    "saveFailed": "Couldn't change it. Please try again.",
-    "villageLabel": "{name}, stage {stage}",
-    "village": "Stage {stage}",
-    "now": "Now stage {stage}",
-    "grown": "Fully grown",
-    "toNext": "{count} to go",
-    "given": "Lands I added",
-    "greetings": {
-      "hello": "Hello",
-      "together": "Let's grow this",
-      "cheer": "Keep it up",
-      "newHere": "I'm new here"
-    },
-    "villages": {
-      "pbr": "Warehouse village",
-      "per": "Orchard village",
-      "ncav": "Vault village",
-      "roe": "Gold mine village",
-      "mktcap": "Gate village",
-      "liquid": "Harbor village",
-      "w52": "Observatory village"
-    }
+    "saveFailed": "Couldn't change it. Please try again."
   }
 }
