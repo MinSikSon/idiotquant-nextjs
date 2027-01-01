@@ -6832,6 +6832,17 @@
       "laneOpens": "Opens the sea lane",
       "laneOpened": "The sea lane is open",
       "laneCourse": "From the trading harbor to the sea gate",
+      "grown": {
+        "harbor": "The trading harbor has grown",
+        "tide": "The tide mill has grown",
+        "warehouse": "The warehouse has grown",
+        "cottageA": "The orchard has grown",
+        "vault": "The vault has grown",
+        "mineA": "The gold mine has grown",
+        "gateA": "The castle gate has grown",
+        "observatory": "The observatory has grown"
+      },
+      "grownBy": "{count} {condition} lands captured",
       "labels": {
         "pbr": "PBR {value}",
         "per": "PER {value}",

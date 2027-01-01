@@ -163,7 +163,26 @@ function spotsOn(id: LandId): readonly Spot[] {
     if (isIsland(id)) return ISLAND_BUILDINGS[level];
     return (castleSteps(id) >= DUNGEON_STEPS ? DUNGEON[condition] : undefined)?.[stage] ?? VILLAGE[condition]?.[stage] ?? COTTAGE;
 }
-export const buildingOn = (id: LandId): Put[] => {
-    const { x, y } = landMiddle(id);
+
+type GrowingName = 'harbor' | 'tide' | 'warehouse' | 'cottageA' | 'vault' | 'mineA' | 'gateA' | 'observatory';
+export type GrowthStage = 0 | 1 | 2;
+export const GROWS_AT = [3, 6] as const;
+export const GROWING: Partial<Record<LandId, { name: GrowingName; down: number; size: number }>> = {
+    'liquid.1': { name: 'harbor', down: 48, size: .57 }, 'liquid.5': { name: 'tide', down: 48, size: .64 }, 'pbr.1': { name: 'warehouse', down: 22, size: .56 }, 'per.1': { name: 'cottageA', down: 32, size: .58 },
+    'ncav.1': { name: 'vault', down: 40, size: .56 }, 'roe.1': { name: 'mineA', down: 46, size: .6 }, 'mktcap.1': { name: 'gateA', down: 36, size: .64 }, 'w52.1': { name: 'observatory', down: 42, size: .6 },
+};
+export function growthStage(owned: ReadonlySet<LandId>, id: LandId): GrowthStage {
+    if (!GROWING[id]) return 0;
+    const condition = conditionOf(id), count = [...owned].filter(land => conditionOf(land) === condition).length;
+    return count >= GROWS_AT[1] ? 2 : count >= GROWS_AT[0] ? 1 : 0;
+}
+export function grownBetween(before: ReadonlySet<LandId>, after: ReadonlySet<LandId>) {
+    const grown = (Object.keys(GROWING) as LandId[]).filter(id => before.has(id) && after.has(id) && growthStage(after, id) > growthStage(before, id));
+    return grown.filter((id, index) => grown.findIndex(other => conditionOf(other) === conditionOf(id)) === index);
+}
+
+export const buildingOn = (id: LandId, stage: GrowthStage = 0): Put[] => {
+    const { x, y } = landMiddle(id), growing = GROWING[id];
+    if (stage && growing) return [{ name: `${growing.name}${stage}`, x, y: y + growing.down, size: growing.size }];
     return spotsOn(id).map(([name, right, down, size]) => ({ name, x: x + right, y: y + down, size }));
 };

@@ -68,6 +68,22 @@ export const MAP_SPRITES = {
     weather: [638, 0, 179, 184],
     whites: [0, 994, 53, 42],
     witch: [369, 662, 97, 129],
+    cottageA1: [395, 1688, 225, 140],
+    cottageA2: [0, 1290, 239, 204],
+    gateA1: [624, 1688, 196, 125],
+    gateA2: [0, 1036, 196, 250],
+    harbor1: [243, 1290, 252, 195],
+    harbor2: [447, 1036, 265, 230],
+    mineA1: [179, 1688, 212, 157],
+    mineA2: [716, 1036, 250, 214],
+    observatory1: [0, 1688, 175, 162],
+    observatory2: [688, 1290, 220, 191],
+    tide1: [236, 1498, 185, 168],
+    tide2: [499, 1290, 185, 191],
+    vault1: [425, 1498, 232, 163],
+    vault2: [0, 1498, 232, 186],
+    warehouse1: [661, 1498, 220, 162],
+    warehouse2: [200, 1036, 243, 248],
 } as const satisfies Record<string, readonly [x: number, y: number, width: number, height: number]>;
 
 export type MapSprite = keyof typeof MAP_SPRITES;

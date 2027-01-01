@@ -18,7 +18,7 @@ import { starFrontier, starNode, starNodeId, starPath, type StarNode, type StarN
 import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
-import { isIsland, seaLane } from '../land/realm';
+import { GROWING, growthStage, isIsland, seaLane } from '../land/realm';
 import styles from './build.module.css';
 import { CastleSheet } from './CastleSheet';
 import { ConditionRows, type ConditionRow } from './ConditionRows';
@@ -195,7 +195,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         {shortfall || t(pins.length ? 'land.takeAll' : 'land.take', { cost })}
     </button>;
     const planLands = pendingRecipe && <button type="button" aria-pressed={planning} className={`service-button ${styles.planLands}`} onClick={() => setPlanning(!planning)}>{t('land.plan')}</button>;
-    const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
+    const landCard = selected && selectedSkill && <LandCard t={t} land={selected.id} stage={growthStage(new Set([...nodes, selected.id]), selected.id)} name={planned || levelLabel(selected)} shortName={planned || shortName(selected)} changes={countChanges}
         notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, ...voyageNotes, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
         desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
         plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
@@ -252,6 +252,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             }}
             labels={{
                 map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: t('land.laneCourse'),
+                grown: land => t(`land.grown.${GROWING[land]!.name}`), grownBy: (condition, count) => t('land.grownBy', { condition: words.icon(condition), count }),
                 condition: id => words.icon(id),
                 node: (node, state) => landLabel(levelLabel(node), state),
                 keystoneName,

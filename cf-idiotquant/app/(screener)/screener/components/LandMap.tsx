@@ -8,7 +8,7 @@ import { STAR_NODES, starFrontier, starNode, type StarBuild, type StarNode, type
 import { CELL_HEIGHT, CELL_WIDTH, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT, keystoneLand, landCenter, tileCorners, type LandId, type Point } from '../land/grid';
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
-import { landCells, seaLane, tileTextShift } from '../land/realm';
+import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
 import { createWorld } from '../land/world';
 import { LandFinds } from './LandFinds';
 import { useForge, useForging } from './useForge';
@@ -45,6 +45,8 @@ export type LandMapLabels = {
     all: string;
     laneOpened: string;
     laneCourse: string;
+    grown: (land: LandId) => string;
+    grownBy: (condition: ConditionId, count: number) => string;
     condition: (id: ConditionId) => string;
     node: (node: StarNode, state: LandState) => string;
     keystoneName: (id: KeystoneId) => string;
@@ -144,10 +146,16 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     };
     const wanted = moved ?? (size && home(size));
     const view = wanted && size && inFrame(wanted, size);
-    const [laneOpenedAt, setLaneOpenedAt] = useState<string | null>(null);
+    const [news, setNews] = useState<readonly { title: string; words: string }[]>([]);
     if (seen.ownedKey !== ownedKey || seen.selected !== selected || seen.cover !== cover || seen.focusKey !== focusKey) {
         setSeen({ owned, ownedKey, selected, cover, focusKey });
-        if (seen.ownedKey !== ownedKey) setLaneOpenedAt(!seaLane(new Set(seen.owned)).length && seaLane(ownedSet).length ? ownedKey : null);
+        if (seen.ownedKey !== ownedKey) {
+            const before = new Set(seen.owned), isLaneNew = !seaLane(before).length && seaLane(ownedSet).length > 0;
+            setNews([
+                ...isLaneNew ? [{ title: labels.laneOpened, words: labels.laneCourse }] : [],
+                ...grownBetween(before, ownedSet).map(land => ({ title: labels.grown(land), words: labels.grownBy(conditionOf(land)!, GROWS_AT[growthStage(ownedSet, land) - 1]) })),
+            ]);
+        }
         if (focusKey !== seen.focusKey && size && view && (focusKey || !selected || selected === seen.selected)) {
             const back = rest ?? view;
             setMoved(view);
@@ -334,7 +342,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 if (size) setMoved(held({ x: LAND_WIDTH / 2, y: LAND_HEIGHT / 2, zoom: Math.min(size.width / LAND_WIDTH, size.height / LAND_HEIGHT) / PIXEL }));
             }}>{labels.all}</button>
         </div>
-        {laneOpenedAt === ownedKey && <div role="status" className={`${styles.itemToast} ${styles.panel}`} onAnimationEnd={() => setLaneOpenedAt(null)}><p><strong>{labels.laneOpened}</strong>{labels.laneCourse}</p></div>}
+        {news.length > 0 && <div key={news[0].title} role="status" className={`${styles.itemToast} ${styles.panel}`} onAnimationEnd={() => setNews(news.slice(1))}><p><strong>{news[0].title}</strong>{news[0].words}</p></div>}
         {place && !forging && <div className={`${styles.popover} ${styles.panel}`} data-side={place.side} style={place.style}>{popover}</div>}
     </div>;
 }

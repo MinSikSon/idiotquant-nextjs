@@ -4,7 +4,7 @@ import { canvasOf, darken, type MapArt } from './mapArt';
 import type { MapSprite } from './mapSprites';
 import { hash, noise } from './pixels';
 import {
-    CASTLE, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, conditionOf, curve, gloomAt, isAfloat, isSea, landCells, landMiddle, landOn, laneCourse, mapCell, seaLane, standing, type Put,
+    CASTLE, HEX_RADIUS, HEX_WIDTH, buildingOn, castleSteps, conditionOf, curve, gloomAt, isAfloat, isSea, landCells, landMiddle, landOn, laneCourse, mapCell, seaLane, standing, growthStage, type GrowthStage, type Put,
 } from './realm';
 
 const Ground = { Grass: 0, Rock: 1, Sand: 2, Path: 3, Sea: 4 } as const;
@@ -34,16 +34,17 @@ const TREES: Record<typeof Ground.Grass | typeof Ground.Rock | typeof Ground.San
 const RUINS = { share: .52, names: ['dead', 'deadB', 'grave', 'skull', 'spikes', 'shroom', 'crystalP', 'rocks', 'pillar', 'torch', 'pineB', 'dead', 'rocks'] as readonly MapSprite[] };
 const TALL: ReadonlySet<Put['name']> = new Set(['pine', 'pineB', 'pineC', 'oak', 'oakB', 'apple', 'lilac', 'lilacB', 'roses', 'bush', 'dead', 'deadB', 'pillar']);
 const ALREADY_DARK: ReadonlySet<Put['name']> = new Set(['dead', 'deadB', 'grave', 'skull', 'torch', 'pillar', 'shroom', 'spikes', 'crystalP']);
-const SHADELESS: ReadonlySet<Put['name']> = new Set(['seaGate', 'seaLight', 'harbor', 'fisher', 'tide', 'weather', 'castle', 'mineA', 'mineB', 'birch', 'arch', 'watermill', 'daisies', 'pinks', 'whites', 'oranges', 'crystal', 'crystalP', 'gold', 'volcano']);
+const SHADELESS: ReadonlySet<Put['name']> = new Set(['seaGate', 'seaLight', 'harbor', 'harbor1', 'harbor2', 'fisher', 'tide', 'tide1', 'tide2', 'mineA1', 'mineA2', 'weather', 'castle', 'mineA', 'mineB', 'birch', 'arch', 'watermill', 'daisies', 'pinks', 'whites', 'oranges', 'crystal', 'crystalP', 'gold', 'volcano']);
 const LAMPS: Partial<Record<Put['name'], readonly [x: number, y: number, reach: number, color: string]>> = {
     seaLight: [.5, .18, 60, '255 190 80'], harbor: [.4, .5, 40, '255 180 70'], fisher: [.4, .5, 40, '255 180 70'], weather: [.5, .6, 40, '255 180 70'], tide: [.7, .5, 36, '255 180 70'],
     torch: [.5, .2, 46, '255 150 50'], caveA: [.48, .6, 62, '170 80 255'], caveB: [.48, .5, 60, '170 80 255'], crystalP: [.5, .5, 30, '210 90 255'], shroom: [.4, .4, 34, '190 90 255'],
     forge: [.5, .78, 58, '255 140 40'], warehouse: [.5, .6, 40, '255 180 70'], vault: [.5, .7, 40, '255 180 70'], lighthouse: [.5, .1, 74, '255 190 70'], witch: [.5, .4, 40, '255 180 70'],
     observatory: [.45, .7, 44, '255 180 70'], watermill: [.3, .5, 40, '255 180 70'], library: [.5, .5, 44, '255 180 70'], lamp: [.7, .35, 34, '255 200 90'], gateB: [.5, .4, 34, '255 180 70'],
-    hutA: [.4, .8, 40, '255 170 60'], mineA: [.5, .6, 40, '255 160 60'], mineB: [.5, .6, 40, '255 160 60'], volcano: [.5, .05, 90, '255 110 30'],
+    tide1: [.4, .4, 46, '255 180 70'], tide2: [.4, .45, 46, '255 180 70'], vault1: [.5, .7, 40, '255 180 70'], vault2: [.5, .7, 40, '255 180 70'], mineA1: [.68, .66, 40, '255 160 60'], mineA2: [.56, .7, 40, '255 160 60'],
+    observatory1: [.35, .7, 44, '255 180 70'], observatory2: [.5, .7, 44, '255 180 70'], hutA: [.4, .8, 40, '255 170 60'], mineA: [.5, .6, 40, '255 160 60'], mineB: [.5, .6, 40, '255 160 60'], volcano: [.5, .05, 90, '255 110 30'],
 };
 const FLAMES: ReadonlySet<Put['name']> = new Set(['caveA', 'caveB', 'crystalP', 'shroom', 'torch', 'volcano']);
-const CHIMNEYS: Partial<Record<Put['name'], number>> = { warehouse: .77, forge: .49, watermill: .68, hutA: .67, cottageB: .78, volcano: .5 };
+const CHIMNEYS: Partial<Record<Put['name'], number>> = { warehouse: .77, forge: .49, watermill: .68, hutA: .67, cottageB: .78, volcano: .5, harbor1: .845, warehouse1: .557, mineA2: .7 };
 const MILL_CAP = { ink: '#17203f', dark: '#22356f', blue: '#3557b5', shine: '#5b82dd' };
 const LAMP_GLASS = { x: .415, y: .14, width: .19, height: .115 };
 
@@ -115,7 +116,7 @@ function paintMillCap(context: CanvasRenderingContext2D, { x: center, y: foot }:
     }
 }
 
-export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
+export function bakeContinent(art: MapArt, lands: readonly LandId[], stageOf?: (id: LandId) => GrowthStage) {
     const owned = new Set(lands), cells = lands.flatMap(id => landCells(id).map(cell => ({ id, cell, ...mapCell(cell) })));
     const centers = cells.map(({ id, x, y }): Point & { ground: Ground } => ({
         x, y, ground: isSea(id) ? Ground.Sea : id === 'pbr.9' || conditionOf(id) === 'pbr' && castleSteps(id) >= 2 ? Ground.Rock : conditionOf(id) === 'roe' || conditionOf(id) === 'tax' ? Ground.Sand : Ground.Grass,
@@ -124,7 +125,7 @@ export function bakeContinent(art: MapArt, lands: readonly LandId[]) {
     const left = Math.floor(Math.min(...xs) - HEX_WIDTH / 2) - 2, right = Math.ceil(Math.max(...xs) + HEX_WIDTH / 2) + 2;
     const top = Math.floor(Math.min(...ys) - HEX_RADIUS) - 2, bottom = Math.ceil(Math.max(...ys) + HEX_RADIUS) + 2, width = right - left, height = bottom - top;
     const roads = roadsFrom(lands), trails = owned.has('root') ? trailsFor(lands, roads) : [], crossings = owned.has('root') ? crossingsFor(lands) : [], bridged = new Set(crossings.map(({ over }) => over));
-    const lane = seaLane(owned), isLaneOpen = lane.length > 0, puts = lands.filter(id => !bridged.has(id)).flatMap(id => buildingOn(id).filter(put => put.name !== 'explorer' || !lane.includes(id)));
+    const lane = seaLane(owned), isLaneOpen = lane.length > 0, puts = lands.filter(id => !bridged.has(id)).flatMap(id => buildingOn(id, stageOf ? stageOf(id) : growthStage(owned, id)).filter(put => put.name !== 'explorer' || !lane.includes(id)));
 
     const [, road] = canvasOf(width, height, true);
     road.translate(-left, -top);

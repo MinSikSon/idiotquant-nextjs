@@ -6832,6 +6832,17 @@
       "laneOpens": "뱃길 열림",
       "laneOpened": "뱃길이 열렸어요",
       "laneCourse": "교역 부두에서 해상 원정 관문까지",
+      "grown": {
+        "harbor": "교역 부두가 커졌어요",
+        "tide": "조력 발전소가 커졌어요",
+        "warehouse": "창고가 커졌어요",
+        "cottageA": "과수원이 커졌어요",
+        "vault": "금고가 커졌어요",
+        "mineA": "금광이 커졌어요",
+        "gateA": "성문이 커졌어요",
+        "observatory": "천문대가 커졌어요"
+      },
+      "grownBy": "{condition} 땅 {count}곳 점령",
       "labels": {
         "pbr": "PBR {value}",
         "per": "PER {value}",

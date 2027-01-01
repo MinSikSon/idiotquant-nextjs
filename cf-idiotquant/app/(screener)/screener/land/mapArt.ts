@@ -45,19 +45,20 @@ function volcanoSprite(): Sprite {
 }
 
 async function readArt() {
-    const [land, ground] = await Promise.all([loadImage('land'), loadImage('ground')]);
+    const [land, grown, ground] = await Promise.all([loadImage('land'), loadImage('grown'), loadImage('ground')]), cutHeight = land.naturalHeight + grown.naturalHeight;
     const pictures = DRAWN.map(name => {
         const pixels = name === 'volcano' ? volcanoSprite() : buildingSprite(keystoneLand(name)), xs = pixels.map(pixel => Math.floor(pixel.x)), ys = pixels.map(pixel => Math.floor(pixel.y));
         return { name, pixels, left: Math.min(...xs), top: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs) + 1, height: Math.max(...ys) - Math.min(...ys) + 1 };
     });
-    const [atlas, paint] = canvasOf(land.naturalWidth, land.naturalHeight + Math.max(...pictures.map(picture => picture.height)));
+    const [atlas, paint] = canvasOf(land.naturalWidth, cutHeight + Math.max(...pictures.map(picture => picture.height)));
     paint.drawImage(land, 0, 0);
+    paint.drawImage(grown, 0, land.naturalHeight);
     let across = 0;
     const drawn = Object.fromEntries(pictures.map(({ name, pixels, left, top, width, height }) => {
-        const box: Box = [across, land.naturalHeight, width, height];
+        const box: Box = [across, cutHeight, width, height];
         for (const { x, y, color } of pixels) {
             paint.fillStyle = `rgb(${color.join()})`;
-            paint.fillRect(across + Math.floor(x) - left, land.naturalHeight + Math.floor(y) - top, 1, 1);
+            paint.fillRect(across + Math.floor(x) - left, cutHeight + Math.floor(y) - top, 1, 1);
         }
         across += width + 2;
         return [name, box];
