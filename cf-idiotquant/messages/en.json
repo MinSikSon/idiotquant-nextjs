@@ -6824,6 +6824,7 @@
       "stocks": "stocks",
       "takeAll": "Take all for {cost}P",
       "plan": "Keep picking",
+      "compare": "Look back",
       "planned": "{count} lands picked",
       "short": "{points}P short",
       "reward": "+{points}P bonus",
@@ -7417,6 +7418,14 @@
       "sizes": "Stocks",
       "together": "View",
       "togetherShort": "all",
+      "compare": {
+        "land": "Before and after {name}",
+        "lands": "Before and after {count} lands",
+        "how": "We picked the top {count} stocks each month over {months} recorded {months, plural, one {month} other {months}}.",
+        "now": "Now",
+        "after": "After",
+        "stocks": "{count, number} {count, plural, one {stock} other {stocks}}"
+      },
       "compareTitle": "How the number of stocks changed it",
       "until": "Until {day}",
       "joined": "Joined return",

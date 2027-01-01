@@ -21,9 +21,10 @@
 .card .take { grid-column: 3; min-height: 46px; margin: 0 3px 2px 0; padding: 0 14px; border: 0; border-radius: 0; background: #f7a501; box-shadow: 0 -3px 0 #2a120c, 0 3px 0 #2a120c, 3px 0 0 #2a120c, -3px 0 0 #2a120c, inset 0 3px 0 #ffd166, inset 0 -4px 0 #d97f00; color: #2a120c; font: inherit; font-size: 1.0625rem; white-space: nowrap; }
 .card .take:not(:disabled):active { translate: 0 2px; box-shadow: 0 -3px 0 #2a120c, 0 1px 0 #2a120c, 3px 0 0 #2a120c, -3px 0 0 #2a120c, inset 0 3px 0 #d97f00; }
 .card .take:disabled { background: #ecd3a4; box-shadow: none; color: #6b4a3a; opacity: 1; }
-.card .plan { position: absolute; top: -52px; right: 2px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: #fff4dc; box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), 2px 0 0 var(--edge), -2px 0 0 var(--edge), 0 5px 0 var(--floor); color: #5c2a24; font: inherit; font-size: .875rem; }
-.card .plan::after { content: ""; position: absolute; inset: -6px -4px; }
-.card .plan[aria-pressed="true"] { background: #5c2a24; color: #fffbeb; }
+.tools { position: absolute; top: -52px; right: 2px; display: flex; gap: 12px; }
+.card :is(.plan, .compare) { position: relative; min-height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: #fff4dc; box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), 2px 0 0 var(--edge), -2px 0 0 var(--edge), 0 5px 0 var(--floor); color: #5c2a24; font: inherit; font-size: .875rem; }
+.card :is(.plan, .compare)::after { content: ""; position: absolute; inset: -6px -4px; }
+.card :is(.plan[aria-pressed="true"], .compare) { background: #5c2a24; color: #fffbeb; }
 .card button:focus-visible { outline: 3px solid #1d1f27; outline-offset: 3px; }
 .more { grid-column: 1 / -1; margin-top: 10px; }
 
@@ -33,7 +34,7 @@
 .card[data-open="true"] h3 svg { rotate: 180deg; }
 .card[data-open="true"] .notes { display: block; }
 .card[data-open="true"] .plan:not([aria-pressed="true"]) { background: none; }
-.card[data-open="true"] .plan { position: relative; top: auto; right: auto; grid-column: 1; justify-self: start; min-height: 44px; margin-top: 12px; padding: 0 4px; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.card[data-open="true"] .plan { grid-column: 1; justify-self: start; min-height: 44px; margin-top: 12px; padding: 0 4px; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 .card[data-open="true"] .take { grid-column: 2 / -1; margin: 12px 3px 2px; }
 
 @keyframes rise { from { transform: translateY(60px); } }

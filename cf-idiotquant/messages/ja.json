@@ -6824,6 +6824,7 @@
       "stocks": "銘柄",
       "takeAll": "{cost}Pでまとめて占領",
       "plan": "続けて選ぶ",
+      "compare": "過去で比べる",
       "planned": "{count}か所を選択中",
       "short": "{points}P不足",
       "reward": "ボーナス +{points}P",
@@ -7417,6 +7418,14 @@
       "sizes": "銘柄数",
       "together": "すべて",
       "togetherShort": "見る",
+      "compare": {
+        "land": "{name} 占領の前後",
+        "lands": "土地{count}か所 占領の前後",
+        "how": "過去{months}か月、毎月上位{count}銘柄を選びました。",
+        "now": "今のビルド",
+        "after": "占領した後",
+        "stocks": "{count, number}銘柄"
+      },
       "compareTitle": "銘柄数を変えるとこう変わりました",
       "until": "{day}まで",
       "joined": "つないだ収益率",
