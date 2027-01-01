@@ -14,10 +14,30 @@ export const LOCATIONS = {
 export type ExpeditionLocation = keyof typeof LOCATIONS;
 export type ExpeditionChoice = "safe" | "fight";
 
-const SWORD_COSTS = [20, 30, 50, 70, 100, 140, 180, 230, 300, 380, 460, 550, 660, 800, 960, 1150, 1380, 1660, 2000];
+const SWORD_UPGRADES = [
+    { cost: 20, rate: 95 },
+    { cost: 30, rate: 95 },
+    { cost: 50, rate: 90 },
+    { cost: 70, rate: 90 },
+    { cost: 100, rate: 85 },
+    { cost: 140, rate: 85 },
+    { cost: 180, rate: 80 },
+    { cost: 230, rate: 80 },
+    { cost: 300, rate: 75 },
+    { cost: 380, rate: 75 },
+    { cost: 460, rate: 70 },
+    { cost: 550, rate: 70 },
+    { cost: 660, rate: 65 },
+    { cost: 800, rate: 65 },
+    { cost: 960, rate: 60 },
+    { cost: 1150, rate: 60 },
+    { cost: 1380, rate: 55 },
+    { cost: 1660, rate: 50 },
+    { cost: 2000, rate: 45 },
+] as const;
 
 export const maxStamina = (level: number) => 29 + level;
-export const nextSwordCost = (sword: number) => SWORD_COSTS[sword - 1] ?? null;
+export const nextSwordUpgrade = (sword: number) => SWORD_UPGRADES[sword - 1] ?? null;
 export const isExpeditionLocation = (value: unknown): value is ExpeditionLocation =>
     typeof value === "string" && Object.hasOwn(LOCATIONS, value);
 export const isExpeditionChoice = (value: unknown): value is ExpeditionChoice => value === "safe" || value === "fight";
@@ -39,6 +59,7 @@ export type StaminaExpeditionState = {
     gold: number;
     sword: number;
     nextSwordCost: number | null;
+    nextSwordRate: number | null;
     dailyXp: number;
     dailyXpLimit: number;
     now: number;
@@ -49,7 +70,8 @@ export type StaminaUpgradeCommand = { id: string; expectedSword: number };
 
 export type StaminaResult =
     | { kind: "expedition"; location: ExpeditionLocation; choice: ExpeditionChoice; won: boolean | null; gold: number; logs: number; xp: number; levelsGained: number }
-    | { kind: "upgrade"; sword: number; cost: number };
+    | { kind: "upgrade"; sword: number; cost: number }
+    | { kind: "upgrade_failed"; sword: number; cost: number };
 
 export type StaminaMutation =
     | { state: StaminaExpeditionState; result: StaminaResult }

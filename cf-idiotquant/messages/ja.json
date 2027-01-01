@@ -6884,7 +6884,6 @@
       "swordFromHeld": "今の剣より",
       "swordHeld": "今の剣",
       "swordGot": "Lv.{level}で獲得",
-      "swordNextTitle": "次の剣",
       "swordOwned": "手に入れた剣",
       "promoted": "{tier}等級になりました！",
       "swordStep": "{tier} {step}段階",
@@ -7143,6 +7142,21 @@
     "livePeek": "{count}銘柄",
     "ticketShow": "戦略図鑑を見る",
     "forge": {
+      "sword": {
+        "retry": "強化結果を再確認",
+        "open": "鍛冶場で強化",
+        "slot": "剣 {stage}段階",
+        "transition": "{from}段階 → {to}段階",
+        "rate": "成功確率",
+        "balance": "所持金貨",
+        "amount": "{gold, number}",
+        "kept": "金貨を消費・段階維持",
+        "enhance": "{stage}段階に強化",
+        "cost": "金貨 {gold, number}",
+        "need": "遠征で金貨をあと{gold, number}枚集めましょう。",
+        "success": "強化成功・剣が{stage}段階に上がりました。",
+        "failure": "強化失敗・金貨{cost, number}枚を消費し、{stage}段階を維持しました。"
+      },
       "title": "鍛冶場",
       "openWork": "鍛冶場、できること{count}件",
       "materials": {
@@ -7412,10 +7426,6 @@
       "gainedXp": "経験値 +{xp}",
       "levelUp": "Lv.{level}に到達！体力が全回復しました。",
       "swordStage": "{stage}段階",
-      "upgrade": "金貨{cost}枚で強化",
-      "needGold": "遠征であと{gold}枚の金貨を集めましょう。",
-      "upgraded": "{sword}に強化しました。",
-      "guestUpgrade": "ログインして遠征で金貨を集め、剣を強化しましょう。",
       "loading": "遠征を準備中…",
       "reload": "再読み込み",
       "errors": {

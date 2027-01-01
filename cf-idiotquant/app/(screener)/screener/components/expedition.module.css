@@ -185,7 +185,4 @@
 .expeditionChoices > div { display: grid; align-content: start; gap: 4px; }
 .expeditionChoices button { width: 100%; min-height: 44px; }
 .expeditionChoices small { font-size: .75rem; }
-.swordUpgrade { display: grid; gap: 6px; margin: 8px 0 14px; padding: 8px; border: 2px solid var(--wood-line); background: var(--wood-card); }
-.swordUpgrade button { min-height: 44px; padding-inline: 8px; }
-.swordUpgrade small { color: var(--wood-quiet); }
-:is(.expeditionChoices, .swordUpgrade) button:disabled { border-style: dashed; background: var(--wood-card); color: var(--wood-quiet); box-shadow: none; cursor: default; }
+.expeditionChoices button:disabled { border-style: dashed; background: var(--wood-card); color: var(--wood-quiet); box-shadow: none; cursor: default; }

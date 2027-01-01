@@ -9,7 +9,7 @@ type Action = { action: 'pick'; gears: HeroSkillId[] } | { action: 'past' } | { 
 type Answer = { state?: ForgeView; result?: Enhanced; error?: string };
 type Change = (forge: Forge) => Forge;
 export type Forge = ForgeView & { offset: number };
-export type Forging = { gear?: HeroSkillId };
+export type Forging = { gear?: HeroSkillId | 'sword' };
 export type Outcome = { gear: HeroSkillId; kind: Enhanced['kind'] | 'made' | 'striking' };
 type Shown = { forge?: Forge; failed: boolean; error?: string | true; outcome?: Outcome };
 type Store = { shown: Shown; confirmed?: Forge; pending: Change[]; loading?: Promise<void>; queue: Promise<unknown>; listeners: Set<() => void> };

@@ -1,7 +1,7 @@
 import { attendanceLevel, kstDay, MAX_LEVEL } from "@/lib/attendance";
 import { heroSword } from "@/app/(screener)/screener/land/skills";
 import {
-    EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, maxStamina, nextSwordCost,
+    EXPEDITION_DAILY_XP, LOCATIONS, STAMINA_RECOVERY_MS, expeditionWinChance, maxStamina, nextSwordUpgrade,
     type StaminaExpeditionCommand, type StaminaExpeditionState, type StaminaMutation, type StaminaResult, type StaminaUpgradeCommand,
 } from "@/lib/staminaExpedition";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
@@ -91,12 +91,14 @@ function snapshot(profile: Profile, requestedAt: number): Snapshot {
     const hp = level > profile.account_level ? maxHp : Math.min(maxHp, profile.hp + recovered);
     const recoveredAt = hp === maxHp ? now : profile.recovered_at + recovered * STAMINA_RECOVERY_MS;
     const dailyXp = day === profile.xp_day ? profile.daily_xp : 0;
+    const upgrade = nextSwordUpgrade(profile.sword);
     return {
         profile, day, recoveredAt,
         state: {
             level, xp, need, totalXp: profile.total_xp, hp, maxHp, now, gold: profile.gold, sword: profile.sword,
             nextRecoveryAt: hp === maxHp ? null : recoveredAt + STAMINA_RECOVERY_MS,
-            nextSwordCost: nextSwordCost(profile.sword), dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP,
+            nextSwordCost: upgrade?.cost ?? null, nextSwordRate: upgrade?.rate ?? null,
+            dailyXp, dailyXpLimit: EXPEDITION_DAILY_XP,
         },
     };
 }
@@ -105,17 +107,22 @@ export async function staminaExpeditionState(db: ExpeditionDatabase, userId: str
     return snapshot(await loadProfile(db, userId, now), now).state;
 }
 
-type Action = ({ kind: "expedition"; roll: number } & StaminaExpeditionCommand) | ({ kind: "upgrade" } & StaminaUpgradeCommand);
+type Action = { roll: number } & (
+    | ({ kind: "expedition" } & StaminaExpeditionCommand)
+    | ({ kind: "upgrade" } & StaminaUpgradeCommand)
+);
 type MutationError = Extract<StaminaMutation, { error: string }>["error"];
 type Update = { result: StaminaResult; hp: number; gold: number; sword: number; xp: number; level: number };
 
 function calculate(action: Action, state: StaminaExpeditionState): Update | MutationError {
     if (action.kind === "upgrade") {
-        if (state.sword !== action.expectedSword || state.nextSwordCost === null) return "sword_changed";
-        if (state.gold < state.nextSwordCost) return "gold";
-        const cost = state.nextSwordCost, sword = state.sword + 1;
+        const { nextSwordCost: cost, nextSwordRate: rate } = state;
+        if (state.sword !== action.expectedSword || cost === null || rate === null) return "sword_changed";
+        if (state.gold < cost) return "gold";
+        const succeeded = action.roll < rate;
+        const sword = succeeded ? state.sword + 1 : state.sword;
         return {
-            result: { kind: "upgrade", sword, cost },
+            result: { kind: succeeded ? "upgrade" : "upgrade_failed", sword, cost },
             hp: state.hp, gold: state.gold - cost, sword, xp: 0, level: state.level,
         };
     }
@@ -141,6 +148,7 @@ async function readReceipt(db: ExpeditionDatabase, userId: string, id: string): 
 
 function matchesResult(action: Action, result: StaminaResult): boolean {
     if (action.kind === "upgrade" && result.kind === "upgrade") return result.sword === action.expectedSword + 1;
+    if (action.kind === "upgrade" && result.kind === "upgrade_failed") return result.sword === action.expectedSword;
     if (action.kind === "expedition" && result.kind === "expedition") {
         return result.location === action.location && result.choice === action.choice;
     }
@@ -197,5 +205,5 @@ async function mutate(db: ExpeditionDatabase, userId: string, action: Action, no
 export const playStaminaExpedition = (db: ExpeditionDatabase, userId: string, command: StaminaExpeditionCommand, now = Date.now()) =>
     mutate(db, userId, { kind: "expedition", roll: Math.random() * 100, ...command }, now);
 
-export const upgradeExpeditionSword = (db: ExpeditionDatabase, userId: string, command: StaminaUpgradeCommand, now = Date.now()) =>
-    mutate(db, userId, { kind: "upgrade", ...command }, now);
+export const upgradeExpeditionSword = (db: ExpeditionDatabase, userId: string, command: StaminaUpgradeCommand, now = Date.now(), roll = Math.random() * 100) =>
+    mutate(db, userId, { ...command, kind: "upgrade", roll }, now);

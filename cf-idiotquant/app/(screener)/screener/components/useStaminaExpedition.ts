@@ -93,8 +93,12 @@ export function useStaminaExpedition(userId: string | undefined, enabled = true)
         };
     }, [store, serverTime]);
 
+    const retry = store?.retry?.command;
     return {
         ...view,
+        retryUpgrade: store && userId && retry?.action === 'upgrade' && !view.pending
+            ? () => { void submit(store, userId, retry); }
+            : undefined,
         reload: () => { if (store) void load(store); },
         play: (location: ExpeditionLocation, choice: ExpeditionChoice) => {
             if (store && userId) void submit(store, userId, { action: 'play', location, choice });

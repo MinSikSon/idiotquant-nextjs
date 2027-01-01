@@ -6884,7 +6884,6 @@
       "swordFromHeld": "지금 검보다",
       "swordHeld": "지금 든 검",
       "swordGot": "Lv.{level}에 얻음",
-      "swordNextTitle": "다음 검",
       "swordOwned": "얻은 검",
       "promoted": "{tier} 등급이 됐어요!",
       "swordStep": "{tier} {step}단계",
@@ -7143,6 +7142,21 @@
     "livePeek": "종목 {count}",
     "ticketShow": "전략 도감 보기",
     "forge": {
+      "sword": {
+        "retry": "강화 결과 다시 확인",
+        "open": "대장간에서 강화",
+        "slot": "검 {stage}단계",
+        "transition": "{from}단계 → {to}단계",
+        "rate": "성공 확률",
+        "balance": "보유 금화",
+        "amount": "{gold, number}",
+        "kept": "금화 소모 · 단계 유지",
+        "enhance": "{stage}단계 강화",
+        "cost": "금화 {gold, number}",
+        "need": "원정에서 금화를 {gold, number} 더 모아 보세요.",
+        "success": "강화 성공 · 검 {stage}단계",
+        "failure": "강화 실패 · 금화 {cost, number} 소모 · {stage}단계 유지"
+      },
       "title": "대장간",
       "openWork": "대장간, 할 수 있는 일 {count}개",
       "materials": {
@@ -7412,10 +7426,6 @@
       "gainedXp": "경험치 +{xp}",
       "levelUp": "Lv.{level} 달성! 체력이 가득 찼어요.",
       "swordStage": "{stage}단계",
-      "upgrade": "금화 {cost} 써서 강화하기",
-      "needGold": "원정에서 금화를 {gold} 더 모아 보세요.",
-      "upgraded": "강화 완료 · {sword}",
-      "guestUpgrade": "로그인하고 원정에서 금화를 모아 검을 강화하세요.",
       "loading": "원정 준비 중…",
       "reload": "다시 불러오기",
       "errors": {

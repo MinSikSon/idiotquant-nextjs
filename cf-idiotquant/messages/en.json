@@ -6884,7 +6884,6 @@
       "swordFromHeld": "vs current",
       "swordHeld": "In hand",
       "swordGot": "Earned at Lv.{level}",
-      "swordNextTitle": "Next sword",
       "swordOwned": "Earned swords",
       "promoted": "Now {tier} grade!",
       "swordStep": "{tier} {step}",
@@ -7143,6 +7142,21 @@
     "livePeek": "{count} stocks",
     "ticketShow": "See strategy guide",
     "forge": {
+      "sword": {
+        "retry": "Check upgrade result again",
+        "open": "Upgrade at the forge",
+        "slot": "Sword, stage {stage}",
+        "transition": "Stage {from} → {to}",
+        "rate": "Success chance",
+        "balance": "Gold held",
+        "amount": "{gold, number}",
+        "kept": "Spend gold, keep stage",
+        "enhance": "Upgrade to stage {stage}",
+        "cost": "{gold, number} gold",
+        "need": "Earn {gold, number} more gold on an expedition.",
+        "success": "Upgrade succeeded. Sword stage {stage}.",
+        "failure": "Upgrade failed. Spent {cost, number} gold and kept stage {stage}."
+      },
       "title": "Forge",
       "openWork": "Forge, {count} things to do",
       "materials": {
@@ -7412,10 +7426,6 @@
       "gainedXp": "+{xp} XP",
       "levelUp": "Reached Lv. {level}! Stamina is full.",
       "swordStage": "Tier {stage}",
-      "upgrade": "Upgrade for {cost} gold",
-      "needGold": "Earn {gold} more gold on expeditions.",
-      "upgraded": "Upgraded to {sword}.",
-      "guestUpgrade": "Sign in and earn expedition gold to upgrade your sword.",
       "loading": "Preparing expedition…",
       "reload": "Reload",
       "errors": {
