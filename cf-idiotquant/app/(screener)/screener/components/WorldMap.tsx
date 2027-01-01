@@ -1,27 +1,33 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useClientQuery } from '@/lib/utils/clientQuery';
-import { HOLE, paintHole, type HoleTone } from '../land/blackHole';
+import { holeHeight, paintHole, type HoleTone } from '../land/blackHole';
+import { bakeContinent } from '../land/continent';
 import { gearedImage } from '../land/heroImages';
+import { loadMapArt } from '../land/mapArt';
+import { paintNebula } from '../land/nebula';
 import { drawPortal } from '../land/portal';
+import { growthStage } from '../land/realm';
 import { BOARDS, type BoardId, type Ranking, type RankRow, type WorldMe } from '../land/worldRules';
+import { placeMiniature, worldLayout, type Box, type Size, type WorldEntry } from '../land/worldView';
 import land from './land.module.css';
 import styles from './worldMap.module.css';
 
-type Cell = { column: number; row: number };
 type Joined = { board: BoardId; ranking?: Ranking; hasFailed?: boolean };
+type Miniature = Box & { canvas: HTMLCanvasElement };
 
+const PIXEL = 2;
 const FRAME_MS = 80;
 const FALL_MS = 620;
-const PORTAL = { width: 150, height: 173 };
-const HOME: Cell = { column: -1, row: 0 };
-const HOLES: Record<BoardId, Cell & { tone: HoleTone }> = {
-    level: { column: 0, row: -2, tone: 'ember' }, lands: { column: .5, row: 1.75, tone: 'ice' }, gear: { column: -.5, row: 3.5, tone: 'rose' },
-};
-const placeOf = ({ column, row }: Cell) => ({ '--column': column, '--row': row }) as CSSProperties;
+const MAX_HOLE = 300;
+const MAX_SKY = 720;
+const TONES: Record<BoardId, HoleTone> = { level: 'ember', lands: 'ice', gear: 'rose' };
+const PORTAL = { width: 96, height: 96 };
+const PORTAL_SCALE = .44;
+const at = (left: number, top: number) => ({ left, top });
 
 async function askWorld<T>(method: 'POST' | 'PUT' | 'PATCH', body?: object, signal?: AbortSignal) {
     const response = await fetch('/api/user/world', { method, signal, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -48,46 +54,95 @@ function Moving({ width, height, paint }: { width: number; height: number; paint
 }
 
 const holePaint = (tone: HoleTone) => (brush: CanvasRenderingContext2D, now: number) => {
-    const image = brush.createImageData(HOLE.width, HOLE.height);
+    const image = brush.createImageData(brush.canvas.width, brush.canvas.height);
     paintHole(image, tone, now);
     brush.putImageData(image, 0, 0);
 };
-const HOLE_PAINTS = { level: holePaint(HOLES.level.tone), lands: holePaint(HOLES.lands.tone), gear: holePaint(HOLES.gear.tone) };
+const HOLE_PAINTS = { level: holePaint(TONES.level), lands: holePaint(TONES.lands), gear: holePaint(TONES.gear) };
+const holeSize = (size: number) => { const width = Math.min(MAX_HOLE, Math.round(size / PIXEL)); return { width, height: holeHeight(width) }; };
 const paintGate = (brush: CanvasRenderingContext2D, now: number) => {
     brush.clearRect(0, 0, PORTAL.width, PORTAL.height);
-    drawPortal(brush, { x: PORTAL.width / 2, y: PORTAL.height * .44 }, now);
+    brush.save();
+    brush.scale(PORTAL_SCALE, PORTAL_SCALE);
+    drawPortal(brush, { x: PORTAL.width / 2 / PORTAL_SCALE, y: PORTAL.height / 2 / PORTAL_SCALE }, now);
+    brush.restore();
 };
 
-export function WorldMap({ onEntered, onClose }: { onEntered: () => void; onClose: () => void }) {
+function Sky({ size }: { size: Size }) {
+    const canvas = useRef<HTMLCanvasElement>(null), pixel = Math.max(PIXEL, size.width / MAX_SKY);
+    const width = Math.ceil(size.width / pixel), height = Math.ceil(size.height / pixel);
+    useEffect(() => {
+        const brush = canvas.current!.getContext('2d')!, image = brush.createImageData(width, height), { holes } = worldLayout({ width, height });
+        paintNebula(image, Object.values(holes));
+        brush.putImageData(image, 0, 0);
+    }, [width, height]);
+    return <canvas ref={canvas} className={styles.sky} aria-hidden="true" width={width} height={height} />;
+}
+
+function MyLand({ picture, map }: { picture: Miniature; map: Box }) {
+    const canvas = useRef<HTMLCanvasElement>(null), width = Math.ceil(map.width / PIXEL), height = Math.ceil(map.height / PIXEL);
+    useEffect(() => {
+        const brush = canvas.current!.getContext('2d')!;
+        brush.clearRect(0, 0, width, height);
+        brush.imageSmoothingQuality = 'high';
+        brush.drawImage(picture.canvas, 0, 0, width, height);
+    }, [picture, width, height]);
+    return <canvas ref={canvas} className={styles.land} aria-hidden="true" width={width} height={height} style={{ left: map.left, top: map.top, width: map.width, height: map.height }} />;
+}
+
+export function WorldMap({ entry, onEntered, onClose }: { entry: WorldEntry; onEntered: () => void; onClose: () => void }) {
     const t = useTranslations('world');
     const { result, retry } = useClientQuery(loadMe), me = result?.data;
     const isEntered = !!me;
     useEffect(() => { if (isEntered) onEntered(); }, [isEntered, onEntered]);
+    const space = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size | null>(null), [picture, setPicture] = useState<Miniature | null>(null);
+    useEffect(() => {
+        const box = space.current!, observer = new ResizeObserver(() => setSize({ width: box.clientWidth, height: box.clientHeight }));
+        observer.observe(box);
+        return () => observer.disconnect();
+    }, []);
+    useEffect(() => {
+        let isGone = false;
+        loadMapArt().then(art => {
+            if (isGone) return;
+            const owned = new Set(entry.lands), { canvas, box } = bakeContinent(art, entry.lands, id => growthStage(owned, id));
+            setPicture({ canvas, ...box });
+        }).catch(console.error);
+        return () => { isGone = true; };
+    }, [entry]);
+    const layout = size && worldLayout(size), mini = layout && picture && placeMiniature(entry, picture, layout.home);
     const [joined, setJoined] = useState<Joined | null>(null), [falling, setFalling] = useState<BoardId | null>(null);
     const [named, setNamed] = useState<boolean | null>(null);
     const join = async (board: BoardId) => {
         if (falling) return;
         setFalling(board);
+        setJoined(null);
+        const asked = askWorld<Ranking>('PUT', { board }).then((ranking): Joined => ({ board, ranking }), (): Joined => ({ board, hasFailed: true }));
+        await new Promise(done => setTimeout(done, isStill() ? 0 : FALL_MS));
         setJoined({ board });
-        const fall = new Promise(done => setTimeout(done, isStill() ? 0 : FALL_MS));
-        try {
-            const [ranking] = await Promise.all([askWorld<Ranking>('PUT', { board }), fall]);
-            setJoined({ board, ranking });
-        } catch { setJoined({ board, hasFailed: true }); }
+        setJoined(await asked);
         setFalling(null);
     };
+    const goal = falling && layout?.holes[falling];
     return <dialog ref={openModal} aria-label={t('title')} className={`${land.map} ${styles.world}`} onClose={onClose}>
         <h2 className={`${land.panel} ${styles.title}`}>{t('title')}</h2>
-        <div className={styles.space} role="group" aria-label={t('map')}>
-            <div className={styles.board} aria-hidden="true" />
-            <button type="button" className={styles.home} style={placeOf(HOME)} onClick={onClose}><Moving {...PORTAL} paint={paintGate} /><span>{t('home')}</span></button>
-            {me && <>
-                {BOARDS.map(board => <button key={board} type="button" className={styles.hole} style={placeOf(HOLES[board])} aria-pressed={joined?.board === board} disabled={!!falling} onClick={() => void join(board)}>
-                    <Moving {...HOLE} paint={HOLE_PAINTS[board]} /><span>{t(`boards.${board}`)}</span>
-                </button>)}
-                <div className={styles.me} data-falling={!!falling || undefined} style={placeOf(falling ? HOLES[falling] : { column: 0, row: 0 })}>
+        <div ref={space} className={styles.space} role="group" aria-label={t('map')}>
+            {size && layout && <>
+                <Sky size={size} />
+                {mini && <MyLand picture={picture} map={mini.map} />}
+                {mini?.gate && <div className={styles.gate} style={at(mini.gate.x, mini.gate.y)}><Moving {...PORTAL} paint={paintGate} /></div>}
+                <button type="button" className={styles.home} style={layout.home} onClick={onClose}>
+                    <span style={mini ? at(mini.label.x - layout.home.left, mini.label.y - layout.home.top) : at(layout.home.width / 2, layout.home.height / 2)}>{t('home')}</span>
+                </button>
+                {me && BOARDS.map(board => {
+                    const { x, y, size } = layout.holes[board], art = holeSize(size);
+                    return <button key={board} type="button" className={styles.hole} style={{ ...at(x, y), width: size }} aria-pressed={(falling ?? joined?.board) === board} disabled={!!falling} onClick={() => void join(board)}>
+                        <Moving key={art.width} {...art} paint={HOLE_PAINTS[board]} /><span>{t(`boards.${board}`)}</span>
+                    </button>;
+                })}
+                {me && mini && <div className={styles.me} data-falling={!!goal || undefined} data-side={mini.hero.x > mini.label.x ? 'left' : 'right'} style={goal ? at(goal.x, goal.y) : at(mini.hero.x, mini.hero.y)}>
                     <img alt="" draggable={false} src={gearedImage(me.form, me.gear)} /><span>{t('me')}</span>
-                </div>
+                </div>}
             </>}
         </div>
         {!me && <div className={`${land.panel} ${styles.panel}`}>

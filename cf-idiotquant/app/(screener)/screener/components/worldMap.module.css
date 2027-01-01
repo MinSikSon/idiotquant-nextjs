@@ -1,22 +1,24 @@
-dialog.world { --hex: min(112px, 13.2dvh); --middle-x: 50%; --middle-y: 40%; position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #0b0d18; word-break: keep-all; }
+dialog.world { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #070812; word-break: keep-all; }
 .title { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; display: grid; place-items: center; min-height: 44px; padding: 0 14px; font-size: 1rem; }
 .space { position: absolute; inset: 0; overflow: hidden; }
-.board { position: absolute; top: var(--middle-y); left: var(--middle-x); width: 4000px; height: 4000px; translate: -50% -50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1732' fill='none' stroke='%23232840' stroke-width='14'%3E%3Cpath d='M0 577V1155M1000 577V1155M0 577 500 289 1000 577M0 1155 500 1443 1000 1155M500 0V289M500 1443V1732'/%3E%3C/svg%3E") center / var(--hex) calc(var(--hex) * 1.732); }
-.home, .hole, .me { position: absolute; top: calc(var(--middle-y) + var(--row) * var(--hex) * .866); left: calc(var(--middle-x) + var(--column) * var(--hex)); display: grid; justify-items: center; padding: 0; border: 0; background: none; box-shadow: none; translate: -50% -50%; }
-.home canvas, .hole canvas, .me img { max-width: none; image-rendering: pixelated; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.land { position: absolute; max-width: none; image-rendering: pixelated; }
+.gate, .hole, .me { position: absolute; display: grid; justify-items: center; }
+.gate { translate: -50% -50%; pointer-events: none; }
+.home { position: absolute; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
 .home span, .hole span, .me span { padding: 5px 8px; border: 1.5px solid #151515; background: #fffef6; color: #151515; font-size: .8125rem; line-height: 1; white-space: nowrap; }
-.home { width: var(--hex); height: calc(var(--hex) * 1.155); align-content: center; background: #1b2747; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-.home canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home span { position: absolute; bottom: 20%; }
-.hole { width: calc(var(--hex) * 2.143); cursor: pointer; }
-.hole canvas { width: 100%; height: auto; }
-.hole span { margin-top: -6px; }
+.home span { position: absolute; translate: -50% 0; }
+.hole { padding: 0; border: 0; background: none; box-shadow: none; translate: -50% -50%; cursor: pointer; }
+.hole canvas { width: 100%; max-width: none; height: auto; image-rendering: pixelated; }
+.hole span { position: absolute; top: 95%; background: #e9dcff; }
 .hole:hover canvas, .hole[aria-pressed="true"] canvas { filter: brightness(1.15); }
+.home:focus-visible, .hole:focus-visible { outline: none; }
 .home:focus-visible span, .hole:focus-visible span { outline: 3px solid var(--land-gold); }
-.me { pointer-events: none; }
-.me img { width: calc(var(--hex) * .607); translate: 8%; }
-.me span { background: #ffdc5e; }
-.me[data-falling] { rotate: 540deg; scale: 0; transition: top .6s cubic-bezier(.5, 0, .8, .5), left .6s cubic-bezier(.3, 0, .9, .7), rotate .6s ease-in, scale .6s cubic-bezier(.7, 0, 1, .6); }
+.me { translate: -50% -100%; pointer-events: none; }
+.me img { max-width: none; image-rendering: pixelated; }
+.me span { position: absolute; top: 12px; left: calc(100% + 2px); background: #ffdc5e; }
+.me[data-side="left"] span { right: calc(100% + 2px); left: auto; }
+.me[data-falling] { translate: -50% -50%; rotate: 540deg; scale: 0; transition: top .6s cubic-bezier(.5, 0, .8, .5), left .6s cubic-bezier(.3, 0, .9, .7), rotate .6s ease-in, scale .6s cubic-bezier(.7, 0, 1, .6); }
 .panel { position: absolute; z-index: 2; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 10px; display: grid; gap: 10px; max-height: 58dvh; padding: 14px; overflow-y: auto; font-size: .9375rem; }
 .panel h3 { padding-right: 40px; font-size: 1.125rem; }
 .close { position: absolute; top: 0; right: 0; width: 48px; height: 48px; font-size: 1.375rem; }
@@ -31,9 +33,6 @@ dialog.world { --hex: min(112px, 13.2dvh); --middle-x: 50%; --middle-y: 40%; pos
 .name a { display: grid; place-items: center; }
 .name p { color: var(--wood-quiet); font-size: .8125rem; }
 @media (min-width: 768px) {
-    dialog.world { --hex: min(150px, 18.5dvh); --middle-x: 36%; --middle-y: 46%; }
-    .panel { top: 50%; right: 24px; bottom: auto; left: auto; width: 400px; max-height: calc(100dvh - 48px); translate: 0 -50%; }
-    .hole:nth-of-type(3) { --row: 1 !important; --column: 1.5 !important; }
-    .hole:nth-of-type(4) { --row: 2 !important; --column: -.5 !important; }
+    .panel { top: 50%; right: auto; bottom: auto; left: 24px; width: 400px; max-height: calc(100dvh - 48px); translate: 0 -50%; }
 }
 @media (prefers-reduced-motion: reduce) { .me[data-falling] { transition: none; } }

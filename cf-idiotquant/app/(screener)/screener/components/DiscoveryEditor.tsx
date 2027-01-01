@@ -12,12 +12,13 @@ import { buildWords, type BuildTranslate } from '../buildWords';
 import {
     DISCOVERY_BASE_POINTS, DISCOVERY_TREES, discoverySkillsFor, changeCondition, conditionLevel, conditionUnlocked,
     discoveryCode, discoveryPoints, discoverySteps, keystoneLocks, foundRelics, LANE_REWARD, progressionRewards, startingConditions, applyDiscoveryLevel, withDiscoveryBuild, withoutApplied, type DiscoveryRecipe,
-    KEYSTONES, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
+    KEYSTONES, KEYSTONE_IDS, PROGRESSION_RECIPE, PROGRESSION_SKILLS, keystoneCost, keystonePath, keystoneState, recipeNodes, recipePoints, recipeTitle, starBlocked, starCost, takeStar, withStar, type KeystoneId, type RankStep,
 } from '../discovery';
 import { STAR_NODES, starFrontier, starNode, starNodeId, starPath, type StarNode, type StarNodeId } from '../starBuild';
 import type { SaveState } from '../savedBuild';
 import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
+import type { WorldEntry } from '../land/worldView';
 import type { Lead } from '../land/isle';
 import { relicSpots } from '../land/relicSpots';
 import { isMapEnd, reachesMapEnd } from '../land/worldRules';
@@ -73,7 +74,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     onSelectLand: (land: StarNodeId | null) => void;
     onHero?: (land: LandId) => void;
     isle?: { lead: Lead; onOpen: () => void };
-    world?: { isOpen: boolean; needsSave: boolean; onEnter: () => void };
+    world?: { isOpen: boolean; needsSave: boolean; onEnter: (entry: WorldEntry) => void };
     points?: number;
     blocked?: boolean;
     signupBonus?: number;
@@ -176,7 +177,10 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     </span>)}</p>;
     const isOwned = !!selected && nodes.has(selected.id);
     const canEnterWorld = !!world && !!star && !blocked && available >= 0;
-    const enterWorld = () => { closePlan(); world?.onEnter(); };
+    const enterWorld = (door?: LandId) => {
+        closePlan();
+        world?.onEnter({ lands: ['root', ...nodes, ...KEYSTONE_IDS.filter(id => keystoneState(recipe, id, points, country) === 'taken').map(keystoneLand)], door });
+    };
     const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
     const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];

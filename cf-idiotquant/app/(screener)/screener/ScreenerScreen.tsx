@@ -44,6 +44,7 @@ import { rankMoves } from "./rankRace";
 import { useMobileViewport } from "@/components/mobile-page-header";
 import { SheetHead } from "./components/SheetHead";
 import type { LandId } from "./land/grid";
+import type { WorldEntry } from "./land/worldView";
 import { KEYSTONE_RACE_SIZE } from "./components/KeystoneSlot";
 import { progressKey, saveStateOf, fetchSavedScreenerBuild, readDraftBase, readOwnScreenerBuild, savedSinceDraft, readSavedScreenerBuild, SCREENER_BUILD_GENERATION, type MarketView, type SavedScreenerBuild } from "./savedBuild";
 import { applyDiscovery, canReachRecipe, droppedByDiscovery, rankSteps, discoveryBudget, discoveryCode, discoveryRecipeFor, progressionRewards, PROGRESSION_RECIPE, rankDiscovery, readDiscoveryCode, recipePoints, takeStar, topDiscovery, TRIAL_PICKS, type DiscoveryRecipe, recipeNodes, recipeTitle, strongestStrategy } from "./discovery";
@@ -114,7 +115,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
     const mobile = useMobileViewport();
     const [heroLand, setHeroLand] = useState<LandId>('root');
     const [isleOpen, setIsleOpen] = useState(false);
-    const [worldShown, setWorldShown] = useState(false);
+    const [worldEntry, setWorldEntry] = useState<WorldEntry | null>(null);
     const [worldEntered, setWorldEntered] = useState(false);
     const [led, setLed] = useState<{ code: string; lead: Lead }>();
     const { data: session, status: sessionStatus } = useSession();
@@ -544,13 +545,13 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
         return true;
     };
     const isWorldOpen = worldEntered || !!savedBuild?.data?.isWorldOpen, needsSave = !saveState;
-    const enterWorld = async () => {
+    const enterWorld = async (entry: WorldEntry) => {
         if (!accountId) {
             router.push(`/login?callbackUrl=${encodeURIComponent(`${SCREENER_PATH}${window.location.search}`)}`);
             return;
         }
         if (saveState === 'saving' || !isWorldOpen && needsSave && !await saveBuild()) return;
-        setWorldShown(true);
+        setWorldEntry(entry);
     };
     const savesFromBar = !trial && (previewVisible || !!draftRecipe.progression);
     const showResults = () => {
@@ -738,7 +739,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         droppedFor={trial || scanLoading || resultsFailed ? undefined : (from, to) => droppedByDiscovery(baseList, country, from, to, DROPPED_SHOWN)}
                         raceFor={raceReady ? (from, to) => rankSteps(baseList, country, [{ label: discoveryText('raceNow'), recipe: from }, { label: discoveryText('raceAfter'), recipe: to }], KEYSTONE_RACE_SIZE, raceName) : undefined}
                         stocks={<LiveStocks t={discoveryText} markets={shownMarkets} size={LIVE_SIZE} disabled={discoveryOverBudget} onOpen={openPreviewStock} onShowAll={applyRecipe} />}
-                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} world={{ isOpen: isWorldOpen, needsSave: !!accountId && needsSave, onEnter: () => void enterWorld() }} isle={country === 'KR' ? { lead: led?.code === draftCode ? led.lead : null, onOpen: () => setIsleOpen(true) } : undefined} onApply={applyFromBar} />
+                        market={mobile ? marketSelect : marketGroup} onShowAll={showResults} selectedLand={selectedLand} onSelectLand={setSelectedLand} onHero={setHeroLand} world={{ isOpen: isWorldOpen, needsSave: !!accountId && needsSave, onEnter: entry => void enterWorld(entry) }} isle={country === 'KR' ? { lead: led?.code === draftCode ? led.lead : null, onOpen: () => setIsleOpen(true) } : undefined} onApply={applyFromBar} />
                     <div className={styles.discoverySide}>
                         {draftRecipe.progression
                             ? <HeroPanel country={country} recipe={draftRecipe} points={points} count={draftCount} land={heroLand} userId={accountId}
@@ -754,7 +755,7 @@ function ScreenerContent({ trial }: ScreenerScreenProps) {
                         <BuildPreview t={discoveryText} disabled={discoveryOverBudget} markets={shownMarkets} onOpen={openPreviewStock}
                             onShowAll={applyRecipe} />
                     </div>
-                    {worldShown && <WorldMap onEntered={onWorldEntered} onClose={() => setWorldShown(false)} />}
+                    {worldEntry && <WorldMap entry={worldEntry} onEntered={onWorldEntered} onClose={() => setWorldEntry(null)} />}
                     {isleOpen && <IsleSheet userId={accountId} code={draftCode} hasLands={recipePoints(draftRecipe) > 0} isBlocked={discoveryOverBudget} onLead={onLead} onClose={() => setIsleOpen(false)} />}
                     {spoils.relics[0] && <RelicFound key={spoils.relics[0].id} t={discoveryText} relic={spoils.relics[0]}
                         onKeep={() => setSpoils(current => ({ ...current, relics: current.relics.slice(1) }))} />}

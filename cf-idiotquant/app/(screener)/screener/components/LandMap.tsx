@@ -98,7 +98,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     pins: readonly LandId[];
     relics: readonly RelicSpot[];
     isle?: Isle & { name: string; label: string; onOpen: () => void };
-    world?: { isOpened: boolean; name: string; label: string; onEnter: () => void };
+    world?: { isOpened: boolean; name: string; label: string; onEnter: (door: LandId) => void };
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -329,7 +329,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
                 <rect role="button" tabIndex={0} data-land="root" aria-haspopup="dialog" aria-label={labels.castle} {...castleBox(toScreen(landCenter('root')), scale)} {...press(onCastle)} />
                 {isle && <rect role="button" tabIndex={0} data-isle aria-haspopup="dialog" aria-label={isle.label} {...hitAt(isleCenter)} {...press(isle.onOpen)}
                     onFocus={event => { if (event.currentTarget.matches(':focus-visible') && !onScreen(toScreen(isleCenter))) setMoved(held({ ...view, ...isleCenter })); }} />}
-                {portals.map(({ land, at }) => <rect key={land} role="button" tabIndex={0} data-portal={land} aria-haspopup="dialog" aria-label={worldGate?.label} {...hitAt(at)} {...press(() => worldGate?.onEnter())}
+                {portals.map(({ land, at }) => <rect key={land} role="button" tabIndex={0} data-portal={land} aria-haspopup="dialog" aria-label={worldGate?.label} {...hitAt(at)} {...press(() => worldGate?.onEnter(land))}
                     onFocus={event => { if (event.currentTarget.matches(':focus-visible') && !onScreen(toScreen(at))) setMoved(held({ ...view, ...at })); }} />)}
                 <g aria-hidden="true">
                     {sources.flatMap(landCells).map(cell => <polygon key={cell} className={styles.ring} points={tileCorners(cell, 2).map(toScreen).map(({ x, y }) => `${x},${y}`).join(' ')} />)}
