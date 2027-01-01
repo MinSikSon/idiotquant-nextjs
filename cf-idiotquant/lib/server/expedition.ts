@@ -2,10 +2,12 @@ import { createTranslator } from "next-intl";
 import { averageChange, changeOf, closeRange, completedThrough, EXPEDITION_DAYS, EXPEDITION_XP, expeditionEvents, followExpedition, pickKey, type DailyClose, type ExpeditionEvent, type ExpeditionMarket, type ExpeditionPath, type ExpeditionTrip } from "@/lib/expedition";
 import type { ExpeditionJournal, ExpeditionLetter, ExpeditionState } from "@/lib/expeditionView";
 import { storedScreenerBuildCode, type SavedScreenerBuild } from "@/app/(screener)/screener/savedBuild";
+import { moreJournalXp } from "@/app/(screener)/screener/land/relicEffects";
 import { attendanceXp, ensureAttendance } from "@/lib/server/attendance";
 import { openExpeditionBuild } from "@/lib/server/expeditionBuild";
 import { loadMailingScan, type MailingLocale } from "@/lib/server/mailingScan";
 import { newsletterMarketBase } from "@/lib/server/newsletterMarket";
+import { savedLands } from "@/lib/server/savedLands";
 import { serverMessages } from "@/lib/server/requestLocale";
 import { historyQuotes } from "@/lib/utils/newsletterHistory";
 
@@ -158,13 +160,14 @@ export async function receiveJournal(db: ExpeditionDatabase, userId: string, loc
         index: before && after ? { name: fund.name, change: after / before - 1 } : null,
     };
     await ensureAttendance();
+    const gained = EXPEDITION_XP + moreJournalXp((await savedLands(db, userId)).relics);
     const [, received] = await db.batch([
         db.prepare(`INSERT INTO user_attendance (user_id, xp, last_day)
             SELECT user_id, ?, '' FROM screener_expeditions WHERE id = ? AND received_at IS NULL
-            ON CONFLICT(user_id) DO UPDATE SET xp = xp + excluded.xp`).bind(EXPEDITION_XP, row.id),
+            ON CONFLICT(user_id) DO UPDATE SET xp = xp + excluded.xp`).bind(gained, row.id),
         db.prepare("UPDATE screener_expeditions SET journal = ?, received_at = ? WHERE id = ? AND received_at IS NULL RETURNING id").bind(JSON.stringify(journal), now, row.id),
     ]);
-    return received.results?.length ? { xp: await attendanceXp(userId), gained: EXPEDITION_XP } : null;
+    return received.results?.length ? { xp: await attendanceXp(userId), gained } : null;
 }
 
 export type ExpeditionMail = {

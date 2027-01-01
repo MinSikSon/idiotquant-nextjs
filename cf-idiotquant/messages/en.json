@@ -6986,7 +6986,9 @@
       "bonus": "Bonus +{points}P",
       "keep": "Take the relic",
       "strategy": "Strategy",
-      "unmade": "Not made"
+      "unmade": "Not made",
+      "effect": "Effect",
+      "effectSave": "Applies once saved"
     },
     "castle": {
       "conditions": "{count, plural, one {# condition} other {# conditions}} captured",
@@ -7003,79 +7005,98 @@
     "relics": {
       "ncav": {
         "name": "Endless Sack of Gold",
-        "reason": "Cash is left even if the firm closes"
+        "reason": "Cash is left even if the firm closes",
+        "effect": "+2 when you pick up gold coins"
       },
       "near_ncav": {
         "name": "Purse of Gold",
-        "reason": "Priced close to liquidation value"
+        "reason": "Priced close to liquidation value",
+        "effect": "+1 when you pick up gold coins"
       },
       "graham_net_net": {
         "name": "Ancient Key",
-        "reason": "Graham’s oldest method"
+        "reason": "Graham’s oldest method",
+        "effect": "+2 when you pick up gems"
       },
       "low_pbr": {
         "name": "Steel Helmet",
-        "reason": "Buys assets for less"
+        "reason": "Buys assets for less",
+        "effect": "+1 when you pick up iron bars"
       },
       "low_per": {
         "name": "Magic Hourglass",
-        "reason": "Earnings pay back the price soon"
+        "reason": "Earnings pay back the price soon",
+        "effect": "All materials appear 1 hour sooner"
       },
       "s_rim": {
         "name": "Crystal Ball",
-        "reason": "Looks ahead to future earnings"
+        "reason": "Looks ahead to future earnings",
+        "effect": "Upgrade success +3%p"
       },
       "balanced_value": {
         "name": "Twin Swords of Balance",
-        "reason": "Weighs assets and earnings together"
+        "reason": "Weighs assets and earnings together",
+        "effect": "Each sword saves 15s instead of 10s"
       },
       "graham_number": {
         "name": "Book of Wisdom",
-        "reason": "Keeps to the price Graham set"
+        "reason": "Keeps to the price Graham set",
+        "effect": "Expedition XP 40 → 45"
       },
       "magic_formula": {
         "name": "Wizard’s Staff",
-        "reason": "A formula for good firms at low prices"
+        "reason": "A formula for good firms at low prices",
+        "effect": "Upgrade success +5%p from +6"
       },
       "quality_value": {
         "name": "Royal Crown",
-        "reason": "Keeps only firms that earn well"
+        "reason": "Keeps only firms that earn well",
+        "effect": "+2 of materials with 3 or more lands"
       },
       "extreme_value": {
         "name": "Miner’s Pickaxe",
-        "reason": "Digs down to the cheapest prices"
+        "reason": "Digs down to the cheapest prices",
+        "effect": "+1 when you pick up iron bars or gems"
       },
       "contrarian_value": {
         "name": "Reversed Compass",
-        "reason": "Heads where everyone has left"
+        "reason": "Heads where everyone has left",
+        "effect": "+2 logs when you pick up a material"
       },
       "profitable_bottom": {
         "name": "Four-Leaf Clover",
-        "reason": "Profitable even at the bottom"
+        "reason": "Profitable even at the bottom",
+        "effect": "Every land always gives 3"
       },
       "cash_quality": {
         "name": "Bottomless Flask",
-        "reason": "Its cash does not run down"
+        "reason": "Its cash does not run down",
+        "effect": "Cloth and turtle shells appear 2 hours sooner"
       },
       "high_return_value": {
         "name": "Golden Horseshoe",
-        "reason": "Grows its capital fast"
+        "reason": "Grows its capital fast",
+        "effect": "Past trips are ready 1 minute sooner"
       },
       "asset_quality": {
         "name": "Jeweled Ring",
-        "reason": "Holds solid assets"
+        "reason": "Holds solid assets",
+        "effect": "Upgrades cost 1 less material (at least 1)"
       },
       "defensive_value": {
         "name": "Guardian Shield",
-        "reason": "Keeps out small, risky firms"
+        "reason": "Keeps out small, risky firms",
+        "effect": "Get half the material back when an upgrade fails"
       },
       "margin_of_safety": {
         "name": "Armor of Safety",
-        "reason": "Hurts less when you are wrong"
+        "reason": "Hurts less when you are wrong",
+        "effect": "No level loss when +6 or +7 fails"
       },
       "profitable_value": {
         "name": "Medal of Courage",
-        "reason": "Firms that keep earning"
+        "reason": "Firms that keep earning",
+        "effect": "Daily visit XP 10 → 11"
       }
     },
     "stockRank": "Rank",
@@ -7182,7 +7203,8 @@
         "every": "Every {hours}h",
         "after": "in {time}",
         "now": "Ready now"
-      }
+      },
+      "keptSome": "{count} material only"
     },
     "keystoneFinal": "This choice is permanent. Lands that conflict with this keystone can no longer be taken.",
     "leftPoints": "Points left"

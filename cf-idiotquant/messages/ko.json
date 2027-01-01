@@ -6986,7 +6986,9 @@
       "bonus": "보너스 +{points}P",
       "keep": "유물 챙기기",
       "strategy": "전략",
-      "unmade": "미제작"
+      "unmade": "미제작",
+      "effect": "효과",
+      "effectSave": "저장하면 적용"
     },
     "castle": {
       "conditions": "점령한 조건 {count}개",
@@ -7003,79 +7005,98 @@
     "relics": {
       "ncav": {
         "name": "끝없는 금화 자루",
-        "reason": "회사를 정리해도 돈이 남아요"
+        "reason": "회사를 정리해도 돈이 남아요",
+        "effect": "금화를 주울 때 2개 더"
       },
       "near_ncav": {
         "name": "금화 주머니",
-        "reason": "청산가치에 거의 닿은 값이에요"
+        "reason": "청산가치에 거의 닿은 값이에요",
+        "effect": "금화를 주울 때 1개 더"
       },
       "graham_net_net": {
         "name": "고대의 열쇠",
-        "reason": "그레이엄의 오래된 방법이에요"
+        "reason": "그레이엄의 오래된 방법이에요",
+        "effect": "보석을 주울 때 2개 더"
       },
       "low_pbr": {
         "name": "강철 투구",
-        "reason": "자산보다 싸게 사요"
+        "reason": "자산보다 싸게 사요",
+        "effect": "철괴를 주울 때 1개 더"
       },
       "low_per": {
         "name": "마법의 모래시계",
-        "reason": "이익으로 본전을 빨리 찾아요"
+        "reason": "이익으로 본전을 빨리 찾아요",
+        "effect": "모든 재료가 1시간 일찍 나와요"
       },
       "s_rim": {
         "name": "수정 구슬",
-        "reason": "앞으로 낼 이익을 내다봐요"
+        "reason": "앞으로 낼 이익을 내다봐요",
+        "effect": "강화 성공 확률 +3%p"
       },
       "balanced_value": {
         "name": "균형의 쌍검",
-        "reason": "자산과 이익을 함께 봐요"
+        "reason": "자산과 이익을 함께 봐요",
+        "effect": "검이 줄이는 시간 10초 → 15초"
       },
       "graham_number": {
         "name": "지혜의 책",
-        "reason": "그레이엄이 정한 값을 지켜요"
+        "reason": "그레이엄이 정한 값을 지켜요",
+        "effect": "원정 경험 40 → 45"
       },
       "magic_formula": {
         "name": "마법사의 지팡이",
-        "reason": "좋은 회사를 싸게 고르는 공식이에요"
+        "reason": "좋은 회사를 싸게 고르는 공식이에요",
+        "effect": "+6부터 강화 성공 확률 +5%p"
       },
       "quality_value": {
         "name": "왕의 관",
-        "reason": "돈을 잘 버는 회사만 남겨요"
+        "reason": "돈을 잘 버는 회사만 남겨요",
+        "effect": "땅이 3곳 이상인 재료는 2개 더"
       },
       "extreme_value": {
         "name": "광부의 곡괭이",
-        "reason": "가장 싼 곳까지 파고들어요"
+        "reason": "가장 싼 곳까지 파고들어요",
+        "effect": "철괴와 보석을 주울 때 1개씩 더"
       },
       "contrarian_value": {
         "name": "거꾸로 나침반",
-        "reason": "모두가 떠난 쪽으로 가요"
+        "reason": "모두가 떠난 쪽으로 가요",
+        "effect": "재료를 주울 때 통나무 2개 더"
       },
       "profitable_bottom": {
         "name": "네잎클로버",
-        "reason": "바닥에서도 이익을 내요"
+        "reason": "바닥에서도 이익을 내요",
+        "effect": "땅마다 재료가 늘 3개"
       },
       "cash_quality": {
         "name": "마르지 않는 물병",
-        "reason": "현금이 줄지 않아요"
+        "reason": "현금이 줄지 않아요",
+        "effect": "옷감과 등껍질이 2시간 일찍 나와요"
       },
       "high_return_value": {
         "name": "황금 편자",
-        "reason": "자본을 빠르게 불려요"
+        "reason": "자본을 빠르게 불려요",
+        "effect": "과거 여행을 1분 일찍 떠나요"
       },
       "asset_quality": {
         "name": "보석 반지",
-        "reason": "튼튼한 자산을 가졌어요"
+        "reason": "튼튼한 자산을 가졌어요",
+        "effect": "강화 재료 1개 덜 (최소 1개)"
       },
       "defensive_value": {
         "name": "수호의 방패",
-        "reason": "작고 위험한 회사를 막아요"
+        "reason": "작고 위험한 회사를 막아요",
+        "effect": "강화에 실패하면 재료 절반을 돌려받아요"
       },
       "margin_of_safety": {
         "name": "안전의 갑옷",
-        "reason": "틀려도 덜 다쳐요"
+        "reason": "틀려도 덜 다쳐요",
+        "effect": "+6과 +7은 실패해도 안 내려가요"
       },
       "profitable_value": {
         "name": "용기의 훈장",
-        "reason": "꾸준히 이익을 낸 회사예요"
+        "reason": "꾸준히 이익을 낸 회사예요",
+        "effect": "출석 경험 10 → 11"
       }
     },
     "stockRank": "순위",
@@ -7182,7 +7203,8 @@
         "every": "{hours}시간마다",
         "after": "{time} 뒤",
         "now": "지금 줍기"
-      }
+      },
+      "keptSome": "재료 {count}개만 써요"
     },
     "keystoneFinal": "한 번 고르면 되돌릴 수 없어요. 이 키스톤과 맞지 않는 땅은 점령할 수 없게 돼요.",
     "leftPoints": "남은 포인트"

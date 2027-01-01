@@ -1,10 +1,9 @@
-import { readDiscoveryCode, recipeNodes } from "@/app/(screener)/screener/discovery";
-import { craftable, emptyMaterials, enhanceCost, enhanceResult, gearLands, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, readyLands, RECIPE, TRIP_LOG, tripMain, type Enhanced, type ForgeState, type Material, type OwnedForge } from "@/app/(screener)/screener/land/forge";
-import { heroSword, landSkill, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
-import { readStoredScreenerBuild } from "@/app/(screener)/screener/savedBuild";
+import { craftable, emptyMaterials, enhanceCost, enhanceResult, failRefund, finds, gearLands, GEARS, isPlus, LAND_MATERIALS, LOG, MATERIALS, MAX_PLUS, pastReadyAt, RECIPE, type Enhanced, type ForgeState, type Material, type OwnedForge } from "@/app/(screener)/screener/land/forge";
+import { heroSword, type HeroSkillId } from "@/app/(screener)/screener/land/skills";
 import type { StarNodeId } from "@/app/(screener)/screener/starBuild";
 import { attendanceLevel } from "@/lib/attendance";
 import type { ExpeditionDatabase } from "@/lib/server/expedition";
+import { savedLands } from "@/lib/server/savedLands";
 
 export type ForgeView = OwnedForge;
 export type ForgeFailure = "notReady" | "pastNotReady" | "notOwned" | "short" | "crafted" | "missing" | "maxed" | "busy";
@@ -41,13 +40,6 @@ const TABLES = [
 )`,
 ];
 
-async function ownLands(db: ExpeditionDatabase, userId: string): Promise<StarNodeId[]> {
-    const row = await db.prepare("SELECT code, view FROM user_screener_builds WHERE user_id = ?").bind(userId).first<{ code: string; view: string }>().catch(() => null);
-    const saved = row && readStoredScreenerBuild(row);
-    const recipe = saved && readDiscoveryCode(saved.code)?.recipe;
-    return recipe ? [...recipeNodes(recipe)].filter(land => landSkill(land)) : [];
-}
-
 async function ownSword(db: ExpeditionDatabase, userId: string): Promise<number> {
     const row = await db.prepare("SELECT xp FROM user_attendance WHERE user_id = ?").bind(userId).first<{ xp: number }>().catch(() => null);
     return heroSword(attendanceLevel(row?.xp ?? 0).level).level;
@@ -81,13 +73,13 @@ async function readTables(db: ExpeditionDatabase, userId: string) {
 }
 
 export async function forgeState(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<ForgeView> {
-    const [tables, lands, sword] = await Promise.all([readTables(db, userId), ownLands(db, userId), ownSword(db, userId)]);
-    return { ...readState(tables, sword, now), lands };
+    const [tables, saved, sword] = await Promise.all([readTables(db, userId), savedLands(db, userId), ownSword(db, userId)]);
+    return { ...readState(tables, sword, now), ...saved };
 }
 
 async function writeForge(db: ExpeditionDatabase, userId: string, before: ForgeView, statements: Parameters<ExpeditionDatabase["batch"]>[0]): Promise<ForgeView> {
     const results = await db.batch([...statements, ...selects(db, userId)]);
-    return { ...readState(results.slice(statements.length), before.sword, before.now), lands: before.lands };
+    return { ...readState(results.slice(statements.length), before.sword, before.now), lands: before.lands, relics: before.relics };
 }
 
 const addMaterial = (db: ExpeditionDatabase, userId: string, material: Material, count: number, guard: string, ...guardValues: unknown[]) => db.prepare(
@@ -104,20 +96,20 @@ const HAVE = "(SELECT count FROM screener_forge_materials WHERE user_id = ? AND 
 export async function pickMaterials(db: ExpeditionDatabase, userId: string, gears: HeroSkillId[], now = Date.now()): Promise<ForgeView | ForgeFailure> {
     const state = await forgeState(db, userId, now);
     if (gears.some(gear => gearLands(state.lands, gear).length === 0)) return "notOwned";
-    const lands = readyLands(state, gears, now);
-    if (lands.length === 0) return "notReady";
-    const statements = lands.flatMap(land => {
+    const found = finds(state, gears, now);
+    if (found.length === 0) return "notReady";
+    const statements = found.flatMap(({ land, gear, main, log }) => {
         const stamp = crypto.randomUUID(), readyFrom = state.trips[land] ?? 0;
         const sent = "EXISTS (SELECT 1 FROM screener_forge_trips WHERE user_id = ? AND land = ? AND stamp = ?)";
         return [
             db.prepare(`INSERT INTO screener_forge_trips (user_id, land, sent_at, stamp) VALUES (?, ?, ?, ?)
                 ON CONFLICT (user_id, land) DO UPDATE SET sent_at = excluded.sent_at, stamp = excluded.stamp WHERE sent_at = ?`).bind(userId, land, now, stamp, readyFrom),
-            addMaterial(db, userId, LAND_MATERIALS[landSkill(land)!], tripMain(land, readyFrom), sent, userId, land, stamp),
-            addMaterial(db, userId, LOG, TRIP_LOG, sent, userId, land, stamp),
+            addMaterial(db, userId, LAND_MATERIALS[gear], main, sent, userId, land, stamp),
+            addMaterial(db, userId, LOG, log, sent, userId, land, stamp),
         ];
     });
     const after = await writeForge(db, userId, state, statements);
-    return lands.some(land => after.trips[land] === now) ? after : "busy";
+    return found.some(({ land }) => after.trips[land] === now) ? after : "busy";
 }
 
 export async function leavePast(db: ExpeditionDatabase, userId: string, now = Date.now()): Promise<ForgeView | ForgeFailure> {
@@ -150,11 +142,12 @@ export async function enhanceGear(db: ExpeditionDatabase, userId: string, gear: 
     const state = await forgeState(db, userId, now), plus = state.gear[gear];
     if (plus === undefined) return "missing";
     if (plus >= MAX_PLUS) return "maxed";
-    const cost = enhanceCost(plus + 1), main = LAND_MATERIALS[gear];
+    const cost = enhanceCost(plus + 1, state.relics), main = LAND_MATERIALS[gear];
     if (state.materials[main] < cost) return "short";
-    const result = enhanceResult(plus, rolls()), stamp = crypto.randomUUID();
+    const result = enhanceResult(plus, rolls(), state.relics), stamp = crypto.randomUUID();
+    const spent = cost - (result.kind === "success" ? 0 : failRefund(plus + 1, state.relics));
     const changed = db.prepare(`UPDATE screener_forge_gear SET plus = ?, stamp = ? WHERE user_id = ? AND gear = ? AND plus = ? AND ${HAVE} >= ?`)
         .bind(result.plus, stamp, userId, gear, plus, userId, STORED_MATERIALS[main], cost);
-    const after = await writeForge(db, userId, state, [changed, spendMaterial(db, userId, main, cost, "EXISTS (SELECT 1 FROM screener_forge_gear WHERE user_id = ? AND gear = ? AND stamp = ?)", userId, gear, stamp)]);
-    return after.materials[main] === state.materials[main] - cost ? { state: after, result } : "busy";
+    const after = await writeForge(db, userId, state, [changed, spendMaterial(db, userId, main, spent, "EXISTS (SELECT 1 FROM screener_forge_gear WHERE user_id = ? AND gear = ? AND stamp = ?)", userId, gear, stamp)]);
+    return after.materials[main] === state.materials[main] - spent ? { state: after, result } : "busy";
 }
