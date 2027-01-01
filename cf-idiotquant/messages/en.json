@@ -6869,11 +6869,11 @@
         "tax": "Pays tax"
       },
       "off": "This condition is off. Turn it back on in My castle.",
-      "world": "World map",
-      "worldSave": "Save and enter world",
+      "world": "Go to world map",
+      "worldSave": "Saves your build first",
       "worldOpens": "Edge of the map: opens the world map",
       "worldOpened": "You reached the edge",
-      "worldWay": "The gate to the world map is open"
+      "worldWay": "Tap the glowing gate"
     },
     "hero": {
       "swordNext": "Next sword at level {level}",

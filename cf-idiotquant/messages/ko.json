@@ -6869,11 +6869,11 @@
         "tax": "법인세 납부"
       },
       "off": "꺼 둔 조건이에요. 내 성에서 다시 켤 수 있어요.",
-      "world": "월드맵",
-      "worldSave": "저장하고 월드맵",
+      "world": "월드맵 가기",
+      "worldSave": "저장하고 들어가요",
       "worldOpens": "맵 끝: 월드맵 열림",
       "worldOpened": "맵 끝에 닿았어요",
-      "worldWay": "월드맵 문이 열렸어요"
+      "worldWay": "빛나는 문을 눌러 보세요"
     },
     "hero": {
       "swordNext": "레벨 {level}에 다음 검",

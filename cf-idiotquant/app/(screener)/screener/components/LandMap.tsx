@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { DoorOpen } from 'lucide-react';
 import type { ConditionId } from '../build';
 import { useTheme } from '@/lib/themePreference';
 import { KEYSTONE_IDS, type KeystoneId } from '../discovery';
@@ -10,7 +9,7 @@ import { CELL_HEIGHT, CELL_WIDTH, ISLE_CELL, LAND_HEIGHT, LAND_WIDTH, TILE_LIFT,
 import { PIXEL, clamp, fit, held, inFrame, reveal, type Size, type View } from '../land/view';
 import { landSkill } from '../land/skills';
 import { GROWS_AT, conditionOf, grownBetween, growthStage, landCells, seaLane, tileTextShift } from '../land/realm';
-import { reachesMapEnd } from '../land/worldRules';
+import { isMapEnd, reachesMapEnd } from '../land/worldRules';
 import type { RelicSpot } from '../land/relicSpots';
 import type { Isle } from '../land/isle';
 import { relicPicture } from '../land/relics';
@@ -36,7 +35,6 @@ const TILE_FONT = 9;
 const TILE_ROOM = .84;
 const TILE_LONG = 7;
 const BADGE_ABOVE = 26;
-const GATE_AWAY = 20;
 const ARROW_STEP = 44;
 const POPOVER = { width: 300, height: 380, edge: 12, above: 14, below: 34 };
 
@@ -92,7 +90,7 @@ function middlemost(points: readonly (Point & { id: LandId })[]) {
     return points.reduce((best, point) => Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y) ? point : best);
 }
 
-export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, relics, isle, gate, drops, popover }: {
+export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone, onKeystoneTap, onCastle, onHero, effect, labels, selected, path, pins, relics, isle, world: worldGate, drops, popover }: {
     userId: string | undefined;
     nodes: StarBuild;
     selected: LandId | null;
@@ -100,7 +98,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     pins: readonly LandId[];
     relics: readonly RelicSpot[];
     isle?: Isle & { name: string; label: string; onOpen: () => void };
-    gate?: { land: LandId; isOpened: boolean; label: string; onOpen: () => void };
+    world?: { isOpened: boolean };
     drops: ReadonlyMap<LandId, number>;
     blocked: ReadonlySet<ConditionId>;
     hidden: ReadonlySet<ConditionId>;
@@ -163,7 +161,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         if (seen.ownedKey !== ownedKey) {
             const before = new Set(seen.owned), isLaneNew = !seaLane(before).length && seaLane(ownedSet).length > 0;
             setNews([
-                ...gate && !gate.isOpened && !reachesMapEnd(before) && reachesMapEnd(ownedSet) ? [{ title: labels.worldOpened, words: labels.worldWay }] : [],
+                ...worldGate && !worldGate.isOpened && !reachesMapEnd(before) && reachesMapEnd(ownedSet) ? [{ title: labels.worldOpened, words: labels.worldWay }] : [],
                 ...isLaneNew ? [{ title: labels.laneOpened, words: labels.laneCourse }] : [],
                 ...grownBetween(before, ownedSet).map(land => ({ title: labels.grown(land), words: labels.grownBy(conditionOf(land)!, GROWS_AT[growthStage(ownedSet, land) - 1]) })),
             ]);
@@ -203,7 +201,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
     }, []);
     useEffect(() => world.current?.map.dress(theme), [theme]);
 
-    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id), isle && [isle.isLit, isle.lead]].join('|');
+    const sceneKey = [ownedKey, reachable, locked, hiddenLands, path, selected, pins, relics.map(relic => relic.id), isle && [isle.isLit, isle.lead], !!worldGate].join('|');
     useEffect(() => {
         const { map, shown: last } = world.current!;
         if (last?.key === sceneKey) return;
@@ -211,7 +209,7 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
         const hero = fresh.at(-1) ?? (last && owned.includes(last.hero) ? last.hero : 'root');
         world.current!.shown = { key: sceneKey, owned, hero };
         onHero?.(hero);
-        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead } }, fresh);
+        map.show({ owned: new Set(owned), reachable: new Set(reachable), hidden: new Set(hiddenLands), locked: new Set(locked), path: new Set(path), selected, pins, hero, relics: relics.map(relic => ({ ...relic, picture: relicPicture(relic.id) })), isle: isle && { isLit: isle.isLit, lead: isle.lead }, portals: worldGate && owned.filter(isMapEnd) }, fresh);
     });
 
     const { dragged, handlers } = useMapDrag(view, setMoved);
@@ -317,10 +315,6 @@ export function LandMap({ userId, nodes, blocked, hidden, cost, onTap, keystone,
             {view && size && <LandFinds userId={userId} owned={nodes} ghosts={ghosts} focus={gear} size={clamp(view.zoom / LABEL_ZOOM, .55, 1)}
                 press={action => () => { if (!dragged.current) action(); }}
                 place={id => { const at = toScreen(landCenter(id)); return at.x > -40 && at.y > -40 && at.x < size.width + 40 && at.y < size.height + 40 ? at : null; }} />}
-            {gate && view && size && !focusKey && (() => {
-                const center = landCenter(gate.land), isHigh = center.y < LAND_HEIGHT / 3, at = toScreen({ x: center.x, y: center.y + (isHigh ? GATE_AWAY : -GATE_AWAY) });
-                return <button type="button" className={`${styles.pixelButton} ${styles.gate}`} data-below={isHigh || undefined} style={{ left: at.x, top: at.y }} onClick={() => { if (!dragged.current) gate.onOpen(); }}><DoorOpen size={16} aria-hidden="true" />{gate.label}</button>;
-            })()}
         </div>
         <button type="button" className={styles.mini} hidden={!!focusKey || !!size && !!cover && size.height - cover < MINI_ROOM} aria-label={labels.mini} onPointerDown={jump} onPointerMove={jump} onKeyDown={steer}>
             <canvas ref={mini} width={LAND_WIDTH} height={LAND_HEIGHT} />

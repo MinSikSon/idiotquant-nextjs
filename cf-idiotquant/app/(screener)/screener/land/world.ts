@@ -5,6 +5,7 @@ import { loadMapArt, loadShips, type MapArt } from './mapArt';
 import { bakeIsle, type Isle } from './isle';
 import { createLife, type Exhibit } from './mapLife';
 import { CASTLE, DETAIL, HARBOR, HEX_HEIGHT, HEX_RADIUS, HEX_WIDTH, buildingOn, gloomAt, isAfloat, isIsland, isSea, isSpecial, landCells, landMiddle, landOn, mapCell, pathBetween, seaLane, standing, toLand, toMap, type GrowthStage } from './realm';
+import { drawPortals } from './portal';
 import { heroStance } from './skills';
 
 export type WorldScene = {
@@ -20,6 +21,7 @@ export type WorldScene = {
     isle?: Isle;
     stageOf?: (land: LandId) => GrowthStage;
     isCrowd?: boolean;
+    portals?: readonly LandId[];
 };
 export type Eye = Point & { scale: number; width: number; height: number };
 type Tint = readonly [red: number, green: number, blue: number];
@@ -301,6 +303,7 @@ export function createWorld(canvas: HTMLCanvasElement, mini?: HTMLCanvasElement)
             life!.drawCarts(view, land!, beat);
         }
         if (art && scene?.isle) drawIsle(view, scene.isle, beat);
+        if (land && scene.portals) drawPortals(view, scene.portals, beat);
         drawPlan();
         if (!scene.isCrowd) drawHero(beat);
         if (isLively) life!.drawSky(view, land!, beat);

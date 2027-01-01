@@ -175,13 +175,14 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         {change.label} {change.before.toLocaleString(locale)} → <b>{t('starCountAfter', { count: change.after })}</b>
     </span>)}</p>;
     const isOwned = !!selected && nodes.has(selected.id);
-    const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
+    const canEnterWorld = !!world && !!star && !blocked && available >= 0;
+    const enterWorld = () => { closePlan(); world?.onEnter(); };
+    const isGate = canEnterWorld && !!selected && nodes.has(selected.id) && isMapEnd(selected.id);
+    const ownedText = isGate && world.needsSave && !world.isOpen ? t('land.worldSave') : selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
     const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];
     const isWorldReached = reachesMapEnd(nodes), willOpenWorld = !!world && !world.isOpen && !isWorldReached && !!pendingPath && reachesMapEnd(pendingPath);
     if (willOpenWorld) voyageNotes.push(t('land.worldOpens'));
-    const worldLabel = t(world?.needsSave && !world.isOpen ? 'land.worldSave' : 'land.world');
-    const gateLand = selected && isMapEnd(selected.id) && nodes.has(selected.id) ? selected.id : [...nodes].findLast(isMapEnd) ?? (world?.isOpen ? 'root' as const : undefined);
     const relics = relicSpots(foundRelics(recipe), [...nodes]);
     const landRelics = relics.filter(relic => relic.land === selected?.id).map(({ id }) => ({ id, text: t('land.relic', { name: t(`relics.${id}.name`), strategy: t(`collectionStrategies.${id}.name`) }) }));
     const planned = pins.length > 0 && t('land.planned', { count: cost });
@@ -212,7 +213,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
         notes={[isOwned ? ownedText : !pendingRecipe && t('land.unreachable'), alongText, ...voyageNotes, reward > 0 && t('land.reward', { points: reward })].flatMap(note => note || [])}
         desc={planned ? undefined : words.levelDesc(selectedSkill, selected.level - 1)} onClose={closePlan}
         plan={pendingRecipe ? { isOn: planning, toggle: () => setPlanning(!planning) } : undefined}
-        take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : undefined}>
+        take={pendingRecipe ? { label: shortfall || t('land.grab', { cost }), isDisabled: cannotTake, run: take } : isGate ? { label: t('land.world'), isDisabled: false, run: enterWorld } : undefined}>
         {isOwned && landSkill(selected.id) && <LandYield userId={userId} land={selected.id} nodes={nodes} taking={[]} isShort />}
     </LandCard>;
     const tapLand = (land: StarNodeId) => {
@@ -254,13 +255,13 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             selected={selectedLand ?? (keystoneOpen && keystoneLand(keystoneOpen))}
             pins={pins} relics={relics}
             isle={isle && { isLit: nodes.size > 0, lead: isle.lead, name: t('land.isle'), label: t('land.isleOpen'), onOpen: () => { closePlan(); setKeystoneOpen(null); isle.onOpen(); } }}
-            gate={world && star && !blocked && available >= 0 && gateLand ? { land: gateLand, isOpened: world.isOpen, label: worldLabel, onOpen: () => { closePlan(); world.onEnter(); } } : undefined}
+            world={canEnterWorld ? { isOpened: world.isOpen } : undefined}
             path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
             onTap={node => tapLand(node.id)}
             onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
             keystone={id => ({ state: KEYSTONE_MARKS[keystoneState(recipe, id, points, country)], cost: keystoneCost(recipe, id, country) })}
             onKeystoneTap={id => { closePlan(); setKeystoneOpen(mobile && keystoneOpen === id ? null : id); }}
-            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{planLands}{takeLand}</div></div>}
+            popover={!mobile && landInfo && <div role="dialog" aria-labelledby="land-title" className={styles.landPopover}>{closeLand}{landInfo}<div className={styles.popoverActions}>{planLands}{takeLand}{isGate && <button type="button" className="service-button min-h-12 bg-brand px-4 text-base font-semibold text-brand-on" onClick={enterWorld}>{t('land.world')}</button>}</div></div>}
             effect={recipe.keystone && {
                 boost: KEYSTONES[recipe.keystone].boost, locks: KEYSTONES[recipe.keystone].locks,
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
@@ -279,6 +280,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                 applyDisabled={(savesInCastle && !!applyState) || blocked || available < 0 || total === null}
                 onApply={() => { setCastleOpen(false); if (savesInCastle) onApply(); else onShowAll(); }}
                 onLevel={applyCondition} onReset={askReset && (() => { setCastleOpen(false); askReset(); })}
+                onWorld={canEnterWorld && world.isOpen && !isWorldReached ? () => { setCastleOpen(false); enterWorld(); } : undefined}
                 onPick={pickLand} onClose={() => setCastleOpen(false)} />}
         </> : undefined}
         activation={recipe.progression ? undefined : {
