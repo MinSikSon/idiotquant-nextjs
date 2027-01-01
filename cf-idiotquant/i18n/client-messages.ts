@@ -12,7 +12,7 @@ export const routeNamespaces = {
     ledger: ['ledger'],
     legal: ['legal.nav'],
     profile: ['balanceTrading.review', 'billing', 'planPicker', 'profile'],
-    screener: ['admin.logo', 'analysis', 'expedition', 'home', 'liquidity', 'mailingSettings', 'screener', 'watchlist'],
+    screener: ['admin.logo', 'analysis', 'expedition', 'home', 'liquidity', 'mailingSettings', 'screener', 'watchlist', 'world'],
     share: ['analysis', 'calculator', 'finance', 'financialLabels', 'metrics', 'share'],
     watchlist: ['admin.logo', 'analysis', 'home', 'liquidity', 'watchlist'],
 } satisfies Record<string, string[]>;

@@ -20,6 +20,7 @@ import { castleBuildings } from '../land/castle';
 import { keystoneLand, type LandId } from '../land/grid';
 import type { Lead } from '../land/isle';
 import { relicSpots } from '../land/relicSpots';
+import { isMapEnd, reachesMapEnd } from '../land/worldRules';
 import { landSkill } from '../land/skills';
 import { GROWING, growthStage, isIsland, seaLane } from '../land/realm';
 import styles from './build.module.css';
@@ -54,7 +55,7 @@ export function RecipeLands({ country, recipe }: { country: 'KR' | 'US'; recipe:
     return lands.length > 0 && <LandCards lands={lands} small />;
 }
 
-export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, isle, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market }: {
+export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, marketCountFor, droppedFor, raceFor, stocks, onApply, applyLabel, applyState, onShowAll, selectedLand, onSelectLand, onHero, isle, world, points = DISCOVERY_BASE_POINTS, blocked = false, signupBonus, canReset = false, market }: {
     userId?: string;
     country: 'KR' | 'US';
     recipe: DiscoveryRecipe;
@@ -72,6 +73,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     onSelectLand: (land: StarNodeId | null) => void;
     onHero?: (land: LandId) => void;
     isle?: { lead: Lead; onOpen: () => void };
+    world?: { isOpen: boolean; needsSave: boolean; onEnter: () => void };
     points?: number;
     blocked?: boolean;
     signupBonus?: number;
@@ -176,6 +178,10 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
     const ownedText = selected && t(recipe.applied?.[selected.condition] === 0 ? 'land.off' : 'land.owned');
     const alongText = alongNames.length > 0 && (pins.length ? alongNames.join(' · ') : t('land.along', { names: alongNames.join(', ') }));
     const voyageNotes = selected && pendingPath?.length ? [isIsland(selected.id) && t('land.overSea'), !seaLane(nodes).length && seaLane(new Set([...nodes, ...pendingPath])).length > 0 && t('land.laneOpens')].flatMap(note => note || []) : [];
+    const isWorldReached = reachesMapEnd(nodes), willOpenWorld = !!world && !world.isOpen && !isWorldReached && !!pendingPath && reachesMapEnd(pendingPath);
+    if (willOpenWorld) voyageNotes.push(t('land.worldOpens'));
+    const worldLabel = t(world?.needsSave && !world.isOpen ? 'land.worldSave' : 'land.world');
+    const gateLand = selected && isMapEnd(selected.id) && nodes.has(selected.id) ? selected.id : [...nodes].findLast(isMapEnd) ?? (world?.isOpen ? 'root' as const : undefined);
     const relics = relicSpots(foundRelics(recipe), [...nodes]);
     const landRelics = relics.filter(relic => relic.land === selected?.id).map(({ id }) => ({ id, text: t('land.relic', { name: t(`relics.${id}.name`), strategy: t(`collectionStrategies.${id}.name`) }) }));
     const planned = pins.length > 0 && t('land.planned', { count: cost });
@@ -248,6 +254,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
             selected={selectedLand ?? (keystoneOpen && keystoneLand(keystoneOpen))}
             pins={pins} relics={relics}
             isle={isle && { isLit: nodes.size > 0, lead: isle.lead, name: t('land.isle'), label: t('land.isleOpen'), onOpen: () => { closePlan(); setKeystoneOpen(null); isle.onOpen(); } }}
+            gate={world && star && !blocked && available >= 0 && gateLand ? { land: gateLand, isOpened: world.isOpen, label: worldLabel, onOpen: () => { closePlan(); world.onEnter(); } } : undefined}
             path={pendingPath ?? (keystoneOpen && keystoneCost(recipe, keystoneOpen, country) !== null ? [...keystonePath(nodes, keystoneOpen, country)!, keystoneLand(keystoneOpen)] : [])}
             onTap={node => tapLand(node.id)}
             onCastle={() => { closePlan(); setCastleOpen(true); }} onHero={onHero}
@@ -259,7 +266,7 @@ export function DiscoveryEditor({ userId, country, recipe, onChange, countFor, m
                 gain: t(`keystones.${recipe.keystone}.badge`), locked: count => t('keystoneLockChip', { count }),
             }}
             labels={{
-                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: `${t('land.laneCourse')} · ${t('land.reward', { points: LANE_REWARD })}`,
+                map: t('land.map'), castle: t('land.castle'), mini: t('land.mini'), mine: t('land.mine'), worldOpened: t('land.worldOpened'), worldWay: t('land.worldWay'), all: t('land.all'), laneOpened: t('land.laneOpened'), laneCourse: `${t('land.laneCourse')} · ${t('land.reward', { points: LANE_REWARD })}`,
                 grown: land => t(`land.grown.${GROWING[land]!.name}`), grownBy: (condition, count) => t('land.grownBy', { condition: words.icon(condition), count }),
                 condition: id => words.icon(id),
                 node: (node, state) => landLabel(levelLabel(node), state),

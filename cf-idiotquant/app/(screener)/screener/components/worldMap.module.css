@@ -1,0 +1,45 @@
+dialog.world { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #d6dfe6; word-break: keep-all; }
+:global(.dark) dialog.world { background: #282d36; }
+dialog.world .viewport { height: 100%; }
+.head { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+.head h2 { display: grid; place-items: center; min-height: 44px; padding: 0 14px; font-size: 1rem; }
+.head button { pointer-events: auto; }
+.panel { position: absolute; z-index: 2; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 10px; display: grid; gap: 10px; max-width: 420px; max-height: 60dvh; padding: 14px; overflow-y: auto; font-size: .875rem; }
+.panel h3 { display: flex; align-items: baseline; gap: 8px; padding-right: 40px; font-size: 1.125rem; overflow-wrap: anywhere; }
+.panel h3 small { font-size: .8125rem; color: var(--wood-quiet); }
+.panel dl { display: grid; gap: 8px; }
+.panel dl div { display: flex; justify-content: space-between; gap: 8px; }
+.panel dt { color: var(--wood-quiet); }
+.panel .main { background: #ffdc5e; }
+.close { position: absolute; top: 0; right: 0; width: 48px; height: 48px; font-size: 1.375rem; }
+.hero { display: flex; gap: 14px; }
+.hero > span { display: grid; flex: none; place-items: center; width: 112px; height: 132px; border: 2px solid var(--wood-line); background: var(--wood-card); }
+.hero img { width: 102px; image-rendering: pixelated; }
+.hero dl { flex: 1; align-content: space-evenly; }
+button.figure { position: absolute; display: grid; justify-items: center; padding: 0; border: 0; background: none; box-shadow: none; translate: -50% calc(-100% + 20px); }
+.figure img { max-width: none; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgb(0 0 0 / 30%)); }
+.figure span, .village { border: 1.5px solid #151515; background: #fffef6; color: #151515; font-size: .75rem; line-height: 1; white-space: nowrap; }
+.figure span { max-width: 96px; padding: 3px 5px; overflow: hidden; text-overflow: ellipsis; }
+.figure:not([data-picked]) [data-nameless] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; clip-path: inset(50%); }
+.figure[data-me] span { background: #ffdc5e; }
+.figure[data-picked] { z-index: 1; }
+.figure[data-picked] img { filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff); }
+.figure q { padding: 5px 7px; border: 1.5px solid #151515; background: #fffef6; color: #151515; font-size: .75rem; line-height: 1; white-space: nowrap; quotes: none; }
+.figure:focus-visible, .village:focus-visible { outline: 3px solid var(--land-gold); }
+button.village { position: absolute; display: flex; align-items: center; gap: 5px; padding: 4px 6px; translate: -50% -100%; border-color: #8a3c0c; border-radius: 0; background: #fee0a8; box-shadow: none; color: #5c2a24; }
+.village::after { content: ""; position: absolute; inset: -11px 0; }
+.village b { padding: 1px 4px; background: #8a3c0c; color: #fff2cc; }
+.stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stages li { display: grid; justify-items: center; gap: 4px; padding: 4px 4px 8px; border: 2px solid var(--wood-line); background: var(--wood-card); font-size: .8125rem; }
+.stages li[data-now] { border-color: #8a3c0c; background: #fff2cc; }
+.stages li[data-later] canvas { filter: grayscale(1); opacity: .45; }
+.stages canvas { width: 88px; height: 88px; object-fit: contain; }
+.bar { height: 16px; border: 2px solid #8a3c0c; background: var(--wood-well); }
+.bar i { display: block; height: 100%; background: #58b868; }
+.look { display: grid; gap: 8px; }
+.look label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.look input { width: 20px; height: 20px; accent-color: #8a3c0c; }
+.look a { display: grid; place-items: center; }
+.look > p { color: var(--wood-quiet); font-size: .8125rem; }
+.look [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.look [aria-pressed="true"] { background: #ffdc5e; }

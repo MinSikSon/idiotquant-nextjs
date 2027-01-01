@@ -3009,7 +3009,9 @@
     "forgeCrafted": "この装備はもう作りました。",
     "forgeMissing": "先に装備を作ってください。",
     "forgeMaxed": "この装備はすでに+9です。",
-    "forgeBusy": "別の画面で先に処理されました。もう一度確認してください。"
+    "forgeBusy": "別の画面で先に処理されました。もう一度確認してください。",
+    "worldClosed": "地図の端の土地を占領したビルドを保存すると、ワールドマップが開きます。",
+    "worldNameless": "先にプロフィールでニックネームを決めてください。"
   },
   "admin": {
     "logo": {
@@ -6866,7 +6868,12 @@
         "graham": "PER×PBR 22.5",
         "tax": "法人税あり"
       },
-      "off": "オフにした条件です。自分の城でまたオンにできます。"
+      "off": "オフにした条件です。自分の城でまたオンにできます。",
+      "world": "ワールドマップ",
+      "worldSave": "保存してワールドへ",
+      "worldOpens": "地図の端: ワールドマップが開きます",
+      "worldOpened": "地図の端に着きました",
+      "worldWay": "ワールドマップの門が開きました"
     },
     "hero": {
       "swordNext": "レベル{level}で次の剣",
@@ -7580,5 +7587,56 @@
     "readXp": "読むと経験 +{xp}",
     "gotXp": "経験 +{xp} をもらいました",
     "wearDrops": "占領中の土地にこのビルドにない場所があるため、着られません。"
+  },
+  "world": {
+    "title": "ワールドマップ",
+    "home": "自分の地図へ",
+    "map": "みんなで育てる地図",
+    "loading": "読み込み中…",
+    "loadFailed": "ワールドマップを読み込めませんでした。",
+    "reload": "再読み込み",
+    "close": "閉じる",
+    "me": "自分",
+    "neighbor": "隣人",
+    "members": "{count}人で育てています",
+    "lands": "みんなが占領した土地",
+    "places": "{count}か所",
+    "watch": "キャラクターを見る",
+    "next": "次のキャラクター",
+    "alone": "ほかのキャラクターはまだいません。",
+    "form": "姿",
+    "formLevel": "{form} Lv.{level}",
+    "heroLands": "占領した土地",
+    "best": "いちばん育てた所",
+    "bestLands": "{condition}の土地",
+    "mine": "自分のキャラクター",
+    "mineFind": "自分を見る",
+    "showName": "ほかの人にニックネームを見せる",
+    "nameOff": "オフにすると「隣人」と表示されます。",
+    "setName": "ニックネームを決める",
+    "greeting": "あいさつ",
+    "quiet": "なし",
+    "saveFailed": "変更できませんでした。もう一度押してください。",
+    "villageLabel": "{name}、{stage}段階",
+    "village": "{stage}段階",
+    "now": "今{stage}段階",
+    "grown": "最後まで育ちました",
+    "toNext": "次まで{count}か所",
+    "given": "自分が加えた土地",
+    "greetings": {
+      "hello": "こんにちは",
+      "together": "一緒に育てましょう",
+      "cheer": "今日も頑張りましょう",
+      "newHere": "はじめて来ました"
+    },
+    "villages": {
+      "pbr": "倉庫の村",
+      "per": "果樹園の村",
+      "ncav": "金庫の村",
+      "roe": "金鉱の村",
+      "mktcap": "城門の村",
+      "liquid": "港の村",
+      "w52": "天文台の村"
+    }
   }
 }
